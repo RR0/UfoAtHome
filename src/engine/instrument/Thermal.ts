@@ -65,12 +65,31 @@ export interface ThermalMedium {
   netdK: number
 }
 
+/**
+ * How a surface's own temperature departs from the air's: what it takes in of the Sun, what it loses to a clear sky, and the heat it holds.
+ *
+ * A thin surface (a leaf, a sheet roof) follows the Sun at once and cools under a clear night sky below the air, by a few kelvins on a
+ * calm night: that is how frost forms on a roof at 3 °C. A massive one (a road, a wall, the ground) answers slowly: it takes in the day
+ * and gives it back at night, warmer than the air then. Quasi-steady, from the balance of the moment (see Thermal.surfaceExcessK), plus
+ * a residual for what is held.
+ */
+export interface SurfaceBalance {
+  /** The share of the sunlight it sends back, 0 to 1 (asphalt 0.05–0.1, soil and grass 0.2, concrete and pale roofs 0.3–0.4). */
+  albedo: number
+  /** The share of the Sun of the moment it does not answer to, 0 (a leaf) to 1 (a deep body of water), for its heat capacity. */
+  inertia: number
+  /** What it holds over the air from the days before, kelvins (ASSUMED per material, see Thermal.MATERIALS). */
+  storedK: number
+}
+
 /** How a surface gives off and sends back infrared light. */
 export interface ThermalSurface {
   /** Its own temperature, kelvins. */
   temperatureK: number
   /** The share of a black body's radiance it gives off, seen face on, 0 to 1. What it does not give off, it reflects (of the sky). */
   emissivity: number
+  /** Its balance with the Sun and the sky, when its temperature is not stated outright but the air's moved by them. */
+  balance?: SurfaceBalance
   /** Whether it is a smooth water surface, whose emissivity falls off at grazing angles as Fresnel's law says (see Thermal.waterEmissivity). */
   water?: boolean
 }
@@ -132,6 +151,84 @@ export class Thermal {
 
   /** A bird's plumage, a painted surface, sand: nearly black in the thermal infrared (0.9 to 0.98). */
   static readonly DEFAULT_EMISSIVITY = 0.95
+
+  /** Stefan–Boltzmann's constant, W/(m²·K⁴). */
+  static readonly SIGMA = 5.670374e-8
+
+  /** The Sun's photosphere seen as a black body, kelvins, and its half-width, radians. */
+  static readonly SUN_K = 5778
+  static readonly SUN_RADIUS_RAD = 0.2666 * Math.PI / 180
+
+  /**
+   * The materials of what the scene draws, as a thermal camera sees them (ASSUMED, typical figures): what decides that at night a road and
+   * a wall stand out warm against the grass and a roof cold against the sky, and by day the sunlit faces of everything warm.
+   */
+  static readonly MATERIALS = {
+    /** Soil and grass, what the relief is drawn as. */
+    ground: { albedo: 0.2, inertia: 0.5, storedK: 0.5 },
+    asphalt: { albedo: 0.08, inertia: 0.7, storedK: 2.5 },
+    /** Walls and roofs: masonry, and the heat that leaks from inside. */
+    building: { albedo: 0.3, inertia: 0.6, storedK: 1.5 },
+    stone: { albedo: 0.3, inertia: 0.7, storedK: 1 },
+    /** Leaves and crops: thin, and cooled by what they transpire. */
+    leaves: { albedo: 0.2, inertia: 0, storedK: -0.5 },
+    /** Poles, signs, wires, a lattice tower: thin metal, painted. */
+    metal: { albedo: 0.4, inertia: 0, storedK: 0 }
+  } as const satisfies Record<string, SurfaceBalance>
+
+  /** The dew point of air at `temperatureC` and `relativeHumidity` (0 to 1), °C (Magnus's formula, inverted). */
+  static dewPointC(temperatureC: number, relativeHumidity: number): number {
+    const g = Math.log(Math.max(relativeHumidity, 1e-3)) + 17.62 * temperatureC / (243.12 + temperatureC)
+    return 243.12 * g / (17.62 - g)
+  }
+
+  /**
+   * The share of a black body's radiance the sky sends down, hemispherically: a clear sky's from its dew point (Berdahl & Martin 1984),
+   * a cloud's lower deck closing it toward one (ASSUMED 0.8 of the gap per cover: low cloud is nearly black).
+   */
+  static skyEmissivity(dewPointC: number, cloudCover: number): number {
+    const td = dewPointC / 100
+    const clear = Math.min(1, Math.max(0.5, 0.711 + 0.56 * td + 0.73 * td * td))
+    return clear + (1 - clear) * 0.8 * Math.min(Math.max(cloudCover, 0), 1)
+  }
+
+  /** How fast the wind carries heat from a surface, W/(m²·K), for a wind of `windMs` (McAdams's 5.7 + 3.8 U). */
+  static convection(windMs: number): number {
+    return 5.7 + 3.8 * Math.max(windMs, 0)
+  }
+
+  /**
+   * The Sun's irradiance on a surface square to it at the ground, W/m²: the solar constant through the air mass of its altitude (Kasten &
+   * Young's), Meinel's attenuation, and the cloud cover's (Kasten & Czeplak's 1 − 0.75 N^3.4). Nothing under the horizon.
+   */
+  static sunIrradiance(altitudeDeg: number, cloudCover: number): number {
+    if (altitudeDeg <= 0) return 0
+    const airMass = 1 / (Math.sin(altitudeDeg * Math.PI / 180) + 0.50572 * (altitudeDeg + 6.07995) ** -1.6364)
+    return 1361 * 0.7 ** (airMass ** 0.678) * (1 - 0.75 * Math.min(Math.max(cloudCover, 0), 1) ** 3.4)
+  }
+
+  /**
+   * How far a surface's temperature stands from the air's, kelvins, for its `balance`, facing up by `up` (the vertical component of its
+   * normal, 1 a roof, 0 a wall), taking in `sunOnFace` W/m² of the Sun's direct light (that irradiance times the cosine on the face), under
+   * a sky of emissivity `skyEmissivity`, in air at `airK`, with a wind giving `convection`.
+   *
+   * The linearised balance: what it takes in of the Sun (direct, and a sixth more as the sky's diffuse light, on what sees the sky), less
+   * what it loses to the sky over what the sky sends back, divided by what carries heat away (the wind, and its own radiation), the Sun of
+   * the moment counted as far as the surface answers it (see SurfaceBalance.inertia), and what it holds added.
+   */
+  static surfaceExcessK(balance: SurfaceBalance, up: number, sunOnFace: number, sunIrradiance: number, skyEmissivity: number,
+                        airK: number, convection: number, emissivity = Thermal.DEFAULT_EMISSIVITY): number {
+    const skyView = 0.5 + 0.5 * up
+    const radiating = 4 * emissivity * Thermal.SIGMA * airK ** 3
+    const lost = emissivity * Thermal.SIGMA * airK ** 4 * (1 - skyEmissivity) * skyView
+    const taken = (1 - balance.albedo) * (Math.max(sunOnFace, 0) + 0.15 * sunIrradiance * skyView)
+    return ((1 - balance.inertia) * taken - lost) / (convection + radiating) + balance.storedK
+  }
+
+  /** The variance of the slopes of a sea's facets under a wind of `windMs` (Cox & Munk 1954): what spreads the Sun's glint over the sea. */
+  static seaSlopeVariance(windMs: number): number {
+    return 0.003 + 0.00512 * Math.max(windMs, 0)
+  }
 
   /** Planck's law: the spectral radiance of a black body at `temperatureK`, W/(m²·sr·µm), at `wavelengthUm`. */
   static radiance(wavelengthUm: number, temperatureK: number): number {

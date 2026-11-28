@@ -19,6 +19,13 @@ export interface ThermalConditions {
   vapourGm3: number
   /** The scene's height of sea level: −(the site's elevation), since the scene's ground under its origin is at 0. */
   seaLevelY: number
+  /** Toward the Sun, in the scene's frame (y up), and its altitude, degrees. */
+  sunDirection: Vector3
+  sunAltitudeDeg: number
+  /** The weather's cloud cover (0 to 1), wind (m/s) and dew point (°C): the sky's emissivity, the wind's cooling, the sea's roughness. */
+  cloudCover: number
+  windMs: number
+  dewPointC: number
 }
 
 /**
@@ -48,6 +55,15 @@ uniform float uSeaK;
 uniform float uSeaY;
 uniform float uVapourK0;
 uniform float uHazeK0;
+/** The Sun: its direction, its band radiance above the air (0 under the horizon), the cosine of its half-width; its irradiance at the
+ * ground (W/m²), and what the scene's surfaces answer it and the sky with (see Thermal.surfaceExcessK, Thermal.seaSlopeVariance). */
+uniform vec3 uSunDir;
+uniform float uSunL;
+uniform float uSunCos;
+uniform float uSunE;
+uniform float uSkyEps;
+uniform float uConvection;
+uniform float uSlopeVar;
 /** The radiance and the temperature every pixel is written relative to (see packed): the surface air's. */
 uniform float uRefL;
 uniform float uRefK;
@@ -79,12 +95,15 @@ vec2 path(float h1, float h2, float len) {
   float hw = (h1 * e1 + h2 * e2) / (e1 + e2);
   return vec2(tau, (1.0 - tau) * planck(airK(hw)));
 }
-/** The sky's radiance from height h, along a direction whose sine of elevation is s: the air above, to space (a plane-parallel air, its
- * path lengthened toward the horizon but bounded there). */
-float sky(float h, float s) {
+/** What the air above height h lets through to space along a direction whose sine of elevation is s (a plane-parallel air, its path
+ * lengthened toward the horizon but bounded there). */
+float toSpace(float h, float s) {
   float m = 1.0 / max(s, 0.035);
-  float d = (uVapourK0 * VAPOUR_H * exp(-max(h, 0.0) / VAPOUR_H) + uHazeK0 * HAZE_H * exp(-max(h, 0.0) / HAZE_H)) * m;
-  float tau = exp(-d);
+  return exp(-(uVapourK0 * VAPOUR_H * exp(-max(h, 0.0) / VAPOUR_H) + uHazeK0 * HAZE_H * exp(-max(h, 0.0) / HAZE_H)) * m);
+}
+/** The sky's radiance from height h, along a direction whose sine of elevation is s: the air above, to space. */
+float sky(float h, float s) {
+  float tau = toSpace(h, s);
   // The glow comes mostly from the first scale height of vapour above h.
   return (1.0 - tau) * planck(airK(h + 0.5 * VAPOUR_H));
 }
@@ -100,6 +119,25 @@ vec4 packed(float l) {
 }
 float waterEmissivity(float cosi) {
   return 1.0 - (R0 + (1.0 - R0) * pow(1.0 - clamp(cosi, 0.0, 1.0), 5.0));
+}
+/**
+ * The Sun's glint off a wavy water surface whose mean normal is n, seen along v (from the eye), at height h: the facets turned to send it
+ * along v, as many as Cox and Munk's slopes for the wind give (uSlopeVar), each a Fresnel mirror. The Sun's disc is small enough to
+ * count as its irradiance (radiance times its solid angle).
+ */
+float glint(vec3 v, vec3 n, float h) {
+  if (uSunL <= 0.0) return 0.0;
+  vec3 toEye = -v;
+  vec3 hv = normalize(toEye + uSunDir);
+  float cosb = dot(hv, n);
+  if (cosb <= 0.0 || dot(uSunDir, n) <= 0.0) return 0.0;
+  float cosv = max(dot(toEye, n), 0.02);
+  float tan2 = (1.0 - cosb * cosb) / (cosb * cosb);
+  float p = exp(-tan2 / uSlopeVar) / (3.14159265 * uSlopeVar);
+  float cosi = clamp(dot(hv, uSunDir), 0.0, 1.0);
+  float r = R0 + (1.0 - R0) * pow(1.0 - cosi, 5.0);
+  float solidAngle = 6.8e-5;
+  return r * uSunL * toSpace(h, uSunDir.y) * solidAngle * p / (4.0 * cosv * pow(cosb, 4.0));
 }
 /** The sea seen at height hs, from a direction whose sine of elevation is -s (s > 0 looking down), its own glow and the sky it mirrors. */
 float sea(float hs, float s) {
@@ -145,6 +183,10 @@ uniform float uTempK;
 uniform float uEmissivity;
 uniform float uWater;
 uniform float uGround;
+uniform float uBalance;
+uniform float uAlbedo;
+uniform float uInertia;
+uniform float uStoredK;
 varying vec3 vWorld;
 varying vec3 vNormalWorld;
 void main() {
@@ -159,7 +201,16 @@ void main() {
   float cosi = clamp(-dot(n, v), 0.0, 1.0);
   float eps = uWater > 0.5 ? waterEmissivity(cosi) : uEmissivity;
   vec3 r = reflect(v, n);
-  float own = eps * planck(uTempK) + (1.0 - eps) * sky(max(h, 0.0), max(r.y, 0.0));
+  float t = uTempK;
+  if (uBalance > 0.5) {
+    // Its own balance with the Sun and the sky (see Thermal.surfaceExcessK), from the face the eye sees.
+    float skyView = 0.5 + 0.5 * n.y;
+    float radiating = 4.0 * uEmissivity * 5.670374e-8 * t * t * t;
+    float lost = uEmissivity * 5.670374e-8 * t * t * t * t * (1.0 - uSkyEps) * skyView;
+    float taken = (1.0 - uAlbedo) * (uSunE * max(dot(n, uSunDir), 0.0) + 0.15 * uSunE * skyView);
+    t += ((1.0 - uInertia) * taken - lost) / (uConvection + radiating) + uStoredK;
+  }
+  float own = eps * planck(t) + (1.0 - eps) * sky(max(h, 0.0), max(r.y, 0.0)) + (uWater > 0.5 ? glint(v, n, max(h, 0.0)) : 0.0);
   vec2 air = path(cameraPosition.y - uSeaY, h, len);
   float l = air.x * own + air.y;
   gl_FragColor = packed(l);
@@ -189,9 +240,11 @@ void main() {
     vec3 up = normalize(hit - centre);
     float s = clamp(-dot(dir, up), 0.0, 1.0);
     vec2 air = path(h0, 0.0, t);
-    l = air.x * sea(0.0, s) + air.y;
+    l = air.x * (sea(0.0, s) + glint(dir, up, 0.0)) + air.y;
   } else {
     l = sky(h0, dir.y);
+    // The Sun's disc, through the air above the eye.
+    if (uSunL > 0.0 && dot(dir, uSunDir) > uSunCos) l += uSunL * toSpace(h0, dir.y);
   }
   gl_FragColor = packed(l);
 }
@@ -407,7 +460,9 @@ export class ThermalPass {
     this.overlay = new WebGLRenderTarget(Math.max(1, width), Math.max(1, height), { type: HalfFloatType, samples: ThermalPass.SAMPLES })
     const shared = {
       uLambda: { value: 4 }, uSurfaceAirK: { value: 288 }, uSeaK: { value: 288 }, uSeaY: { value: 0 },
-      uVapourK0: { value: 0 }, uHazeK0: { value: 0 }, uRefL: { value: 1 }, uRefK: { value: 288 }
+      uVapourK0: { value: 0 }, uHazeK0: { value: 0 }, uRefL: { value: 1 }, uRefK: { value: 288 },
+      uSunDir: { value: new Vector3(0, 1, 0) }, uSunL: { value: 0 }, uSunCos: { value: Math.cos(Thermal.SUN_RADIUS_RAD) }, uSunE: { value: 0 },
+      uSkyEps: { value: 0.8 }, uConvection: { value: Thermal.convection(0) }, uSlopeVar: { value: Thermal.seaSlopeVariance(0) }
     }
     const one = () => new WebGLRenderTarget(1, 1, { type: FloatType, format: RGBAFormat, depthBuffer: false, minFilter: NearestFilter, magFilter: NearestFilter })
     this.gains = [one(), one()]
@@ -433,7 +488,8 @@ export class ThermalPass {
     })
     this.histogramScene.add(new Mesh(new PlaneGeometry(2, 2), this.histogram))
     this.surface = new ShaderMaterial({
-      uniforms: { ...shared, uTempK: { value: 288 }, uEmissivity: { value: Thermal.DEFAULT_EMISSIVITY }, uWater: { value: 0 }, uGround: { value: 0 } },
+      uniforms: { ...shared, uTempK: { value: 288 }, uEmissivity: { value: Thermal.DEFAULT_EMISSIVITY }, uWater: { value: 0 }, uGround: { value: 0 },
+        uBalance: { value: 0 }, uAlbedo: { value: 0 }, uInertia: { value: 0 }, uStoredK: { value: 0 } },
       vertexShader: SURFACE_VERTEX,
       fragmentShader: SURFACE_FRAGMENT,
       side: DoubleSide
@@ -483,6 +539,15 @@ export class ThermalPass {
       u.uRefL.value = Thermal.radiance(band.wavelengthUm, conditions.surfaceAirK)
       u.uRefK.value = conditions.surfaceAirK
     }
+    // Shared by both materials (one set of uniform objects): the Sun and what the surfaces answer it with.
+    const su = this.surface.uniforms
+    ;(su.uSunDir.value as Vector3).copy(conditions.sunDirection)
+    const sunUp = conditions.sunAltitudeDeg > -Thermal.SUN_RADIUS_RAD * 180 / Math.PI
+    su.uSunL.value = sunUp ? Thermal.radiance(band.wavelengthUm, Thermal.SUN_K) * (1 - 0.75 * conditions.cloudCover ** 3.4) : 0
+    su.uSunE.value = Thermal.sunIrradiance(conditions.sunAltitudeDeg, conditions.cloudCover)
+    su.uSkyEps.value = Thermal.skyEmissivity(conditions.dewPointC, conditions.cloudCover)
+    su.uConvection.value = Thermal.convection(conditions.windMs)
+    su.uSlopeVar.value = Thermal.seaSlopeVariance(conditions.windMs)
     camera.updateMatrixWorld()
     this.inverseViewProjection.multiplyMatrices(camera.matrixWorld, camera.projectionMatrixInverse)
     ;(this.background.uniforms.uCamera.value as Vector3).setFromMatrixPosition(camera.matrixWorld)
@@ -605,6 +670,13 @@ export class ThermalPass {
     u.uEmissivity.value = surface.emissivity
     u.uWater.value = surface.water ? 1 : 0
     u.uGround.value = (surface as ThermalGround).ground ? 1 : 0
+    const balance = surface.balance
+    u.uBalance.value = balance ? 1 : 0
+    if (balance) {
+      u.uAlbedo.value = balance.albedo
+      u.uInertia.value = balance.inertia
+      u.uStoredK.value = balance.storedK
+    }
     this.surface.uniformsNeedUpdate = true
   }
 

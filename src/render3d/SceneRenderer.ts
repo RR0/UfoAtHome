@@ -2667,6 +2667,8 @@ export class SceneRenderer {
       const group = DecorSystem.build(object, object.lit ?? false)
       this.scene.add(group)
       this.decorGroups.set(object.id, group)
+      // What it is made of, for a thermal camera (see thermalRoleOf).
+      group.userData.decorKind = object.kind
       // Built regardless of the object's own *initial* lit state (unlike before this session) —
       // lit can now change mid-recording (see Decor.ts's own resolveDecorLitAt), so a streetlight
       // that starts off but switches on later still needs a real light waiting to be revealed,
@@ -6554,7 +6556,12 @@ export class SceneRenderer {
       surfaceAirK: airC + Thermal.ZERO_C_K,
       seaK: (this.weather.seaSurfaceTemperatureC ?? airC) + Thermal.ZERO_C_K,
       vapourGm3: this.weather.relativeHumidity !== undefined ? Thermal.vapourDensity(airC, this.weather.relativeHumidity) : Thermal.DEFAULT_VAPOUR_G_M3,
-      seaLevelY: -this.siteElevationM
+      seaLevelY: -this.siteElevationM,
+      sunDirection: this.thermalSun.copy(this.lastAstronomy ? SceneRenderer.directionOf(this.lastAstronomy.sun) : this.thermalSun.set(0, -1, 0)),
+      sunAltitudeDeg: this.lastAstronomy?.sun.altitudeDeg ?? -90,
+      cloudCover: this.weather.cloudCover,
+      windMs: this.weather.windSpeed,
+      dewPointC: Thermal.dewPointC(airC, this.weather.relativeHumidity ?? SceneRenderer.THERMAL_DEFAULT_HUMIDITY)
     }
     const key = `${conditions.surfaceAirK} ${conditions.seaK} ${conditions.seaLevelY}`
     if (key !== this.thermalRolesKey) {
@@ -6572,7 +6579,16 @@ export class SceneRenderer {
    * the surface, and the sea where it lies under sea level; water is the sea's; a phenomenon's body, and everything else, the air's at its
    * own height, as anything left long in it is at night, unless it states its own (`userData.thermal`).
    */
-  private thermalRoleOf(object: Object3D, conditions: { surfaceAirK: number, seaK: number, seaLevelY: number }): import("./ThermalPass.js").ThermalRole {
+  /** Whether an ancestor of `object` was found to be a surface (see thermalRoleOf), which it then is part of. */
+  private thermalSurfaceAbove(object: Object3D): boolean {
+    for (let parent = object.parent; parent; parent = parent.parent) {
+      const role = this.thermalRoles.get(parent)
+      if (role !== undefined && role !== "inherit") return true
+    }
+    return false
+  }
+
+  private thermalRoleOf(object: Object3D, conditions: import("./ThermalPass.js").ThermalConditions): import("./ThermalPass.js").ThermalRole {
     const stated = object.userData.thermal as import("./ThermalPass.js").ThermalRole | undefined
     if (stated) return stated
     const known = this.thermalRoles.get(object)
@@ -6581,12 +6597,27 @@ export class SceneRenderer {
     if (object === this.celestialGroup || object === this.lensFlare?.mesh || object === this.cloudMesh || object === this.cirrusMesh
       || this.layeredClouds?.meshes.includes(object as Mesh)) role = "hidden"
     else if (object === this.groundMesh || object === this.terrainMesh || object === this.farRing?.mesh || object === this.lookPatch?.mesh) {
-      role = { temperatureK: conditions.surfaceAirK, emissivity: SceneRenderer.GROUND_EMISSIVITY, ground: true } as import("./ThermalPass.js").ThermalGround
+      role = { temperatureK: conditions.surfaceAirK, emissivity: SceneRenderer.GROUND_EMISSIVITY, ground: true, balance: Thermal.MATERIALS.ground } as import("./ThermalPass.js").ThermalGround
     } else if (object === this.waterSystem?.group) role = { temperatureK: conditions.seaK, emissivity: 1, water: true }
     // A body moves: the air it is in is read where it is at each frame (see ThermalPass).
     else if (object === this.bodySystem.group) role = "in-air"
+    // What the decor is made of, at the air's temperature where it stands, moved by the Sun and the sky (see Thermal.surfaceExcessK).
+    else if (object === this.roadSystem.group || object.userData.decorKind !== undefined) {
+      role = {
+        temperatureK: Thermal.airTemperatureK(conditions.surfaceAirK, object.matrixWorld.elements[13] - conditions.seaLevelY),
+        emissivity: Thermal.DEFAULT_EMISSIVITY,
+        balance: object === this.roadSystem.group ? Thermal.MATERIALS.asphalt : SceneRenderer.thermalMaterialOf(object.userData.decorKind as string)
+      }
+    }
+    // Under something that has a surface already: that surface (a building's walls, a road's markings).
+    else if (this.thermalSurfaceAbove(object)) role = "inherit"
     else if (!(object instanceof Mesh)) role = "inherit"
-    else role = { temperatureK: Thermal.airTemperatureK(conditions.surfaceAirK, object.matrixWorld.elements[13] - conditions.seaLevelY), emissivity: Thermal.DEFAULT_EMISSIVITY }
+    else {
+      role = {
+        temperatureK: Thermal.airTemperatureK(conditions.surfaceAirK, object.matrixWorld.elements[13] - conditions.seaLevelY),
+        emissivity: Thermal.DEFAULT_EMISSIVITY, balance: Thermal.MATERIALS.stone
+      }
+    }
     // Kept for the next frames, since none of it moves; the temperatures it holds are the weather's, so a new weather forgets them all.
     this.thermalRoles.set(object, role)
     return role
@@ -6594,6 +6625,22 @@ export class SceneRenderer {
 
   /** Sand, soil, a field: nearly black in the thermal infrared (0.9 to 0.95). */
   static readonly GROUND_EMISSIVITY = 0.93
+
+  /** The relative humidity a thermal scene's sky is drawn with when its weather states none (a temperate 75%). */
+  static readonly THERMAL_DEFAULT_HUMIDITY = 0.75
+
+  private readonly thermalSun = new Vector3()
+
+  /** What each kind of decor is made of, to a thermal camera (see Thermal.MATERIALS). */
+  private static thermalMaterialOf(kind: string | undefined): import("../engine/instrument/Thermal.js").SurfaceBalance {
+    switch (kind) {
+      case "tree": case "shrub": case "crop": return Thermal.MATERIALS.leaves
+      case "wall": case "terrace": case "bridge": case "mound": return Thermal.MATERIALS.stone
+      case "streetlight": case "trafficlight": case "roadsign": case "wire": case "entity": return Thermal.MATERIALS.metal
+      case "crossing": return Thermal.MATERIALS.asphalt
+      default: return Thermal.MATERIALS.building
+    }
+  }
 
   private usableEquidistantPass(): EquidistantProjectionPass | undefined {
     if (this.projectionKind !== "equidistant" || this.eyeAsLens) return undefined
