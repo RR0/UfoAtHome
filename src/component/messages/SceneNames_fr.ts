@@ -130,6 +130,7 @@ export const sceneNames_fr: SceneNames = {
     "phone-portrait": "Téléphone, tenu debout",
     dashcam: "Caméra de tableau de bord",
     cctv: "Caméra de surveillance",
+    "airborne-thermal-turret": "Tourelle thermique aéroportée",
     ...DigitalSlrs.names(),
     ...VisualAids.names()
   },

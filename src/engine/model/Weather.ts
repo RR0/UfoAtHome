@@ -86,6 +86,17 @@ export interface Weather {
    * @minimum 0
    */
   visibilityKm?: number
+  /**
+   * The air's temperature two metres above the surface, °C. Not seen by an eye, but it is what a thermal camera sees (see Thermal):
+   * the air at every height is drawn from it by the standard lapse rate, and with it everything in equilibrium with the air (a building
+   * at night, a bird's plumage). Undefined means nobody stated it, and 15 °C stands in.
+   */
+  temperatureC?: number
+  /**
+   * The temperature of the sea's skin, °C: what open water is drawn at by a thermal camera. A daily analysis such as NOAA's OISST
+   * gives it. Undefined means nobody stated it, and the air's stands in.
+   */
+  seaSurfaceTemperatureC?: number
   precipitationType: PrecipitationType
   /** 0-1; meaningless while precipitationType is "none". What KIND of rain: its drops, their speed,
    * their streaks. How much of it is falling at this moment is precipitationAmount. */

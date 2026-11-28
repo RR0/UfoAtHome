@@ -36,6 +36,7 @@ export const sceneNames_en = {
     "phone-portrait": "Phone, held upright",
     dashcam: "Dashcam",
     cctv: "Security camera",
+    "airborne-thermal-turret": "Airborne thermal turret",
     ...DigitalSlrs.names(),
     ...VisualAids.names()
   },

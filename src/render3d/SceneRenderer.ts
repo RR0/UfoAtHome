@@ -1,5 +1,6 @@
 import { LayeredCloudSystem } from "./LayeredCloudSystem.js"
 import { FilmExposure } from "../engine/instrument/FilmExposure.js"
+import { Thermal, type ThermalMedium } from "../engine/instrument/Thermal.js"
 import type { CloudRendering } from "./LayeredCloudSystem.js"
 // Named imports (not `import * as THREE`) so Rollup can tree-shake the unused 95% of
 // three.js — a namespace import defeats tree-shaking since property access on it isn't
@@ -206,6 +207,8 @@ function weatherEquals(a: Weather, b: Weather): boolean {
     a.lowerCloudCover === b.lowerCloudCover &&
     a.relativeHumidity === b.relativeHumidity &&
     a.visibilityKm === b.visibilityKm &&
+    a.temperatureC === b.temperatureC &&
+    a.seaSurfaceTemperatureC === b.seaSurfaceTemperatureC &&
     a.precipitationType === b.precipitationType &&
     a.precipitationIntensity === b.precipitationIntensity &&
     a.precipitationAmount === b.precipitationAmount &&
@@ -1366,7 +1369,8 @@ export class SceneRenderer {
   private exposureInstants = 1
   /** Whether this scene draws its frames as a pose rather than as an instant — see setExposure. */
   private get developingExposure(): boolean {
-    return this.exposureInstants > 1 && this.exposureInstantAt !== undefined
+    // A thermal sensor integrates for a few milliseconds whatever its video's frame rate: its frames are instants (see ThermalPass).
+    return this.exposureInstants > 1 && this.exposureInstantAt !== undefined && this.medium?.kind !== "thermal"
   }
 
   /** How long one animation frame may spend adding instants to the film. Long enough to make real
@@ -3830,7 +3834,7 @@ export class SceneRenderer {
 
   /** What the picture is recorded on and how it was exposed — see setMedium. */
   private medium?: { kind: RecordingMedium["kind"], iso: number, autoExposure: boolean, maxIso?: number, metering: MeteringMode, exposureSeconds: number, fNumber: number,
-    development?: RecordingMedium["development"], exposureFollowMs?: number, print?: RecordingMedium["print"], monochrome?: boolean }
+    development?: RecordingMedium["development"], exposureFollowMs?: number, print?: RecordingMedium["print"], monochrome?: boolean, thermal?: RecordingMedium["thermal"] }
 
   /**
    * What the picture is recorded on, and the exposure it was given: the shutter, the f-number and
@@ -3844,7 +3848,7 @@ export class SceneRenderer {
       ? {
         kind: medium.kind, iso: iso ?? medium.iso, autoExposure: medium.autoExposure === true && iso === undefined, maxIso: medium.maxIso,
         metering: metering ?? medium.metering ?? "average", exposureSeconds, fNumber, development: medium.development,
-        exposureFollowMs: medium.exposureFollowMs, print: medium.print, monochrome: medium.monochrome
+        exposureFollowMs: medium.exposureFollowMs, print: medium.print, monochrome: medium.monochrome, thermal: medium.thermal
       }
       : undefined
     if (JSON.stringify(next) === JSON.stringify(this.medium)) return
@@ -3870,6 +3874,8 @@ export class SceneRenderer {
       EYE_UNIFORMS.uMedium.value = 0
       return
     }
+    // A thermal picture has no exposure: its display sets its own gain from the frame (see ThermalPass).
+    if (medium.kind === "thermal") return
     const developed = medium.kind === "sensor" && medium.development === "computational"
     EYE_UNIFORMS.uMedium.value = medium.kind === "negative" ? 1 : medium.kind === "slide" ? 2 : developed ? 4 : 3
     // A device setting its own exposure reads its own frame (see FrameMeter); until it has, and for a sky nobody stated, the light the
@@ -5860,6 +5866,10 @@ export class SceneRenderer {
     // Every path draws light into targets of its own and finishes it once (see FinishPass); the
     // sky's glow is therefore always added to linear light, never to an encoded canvas.
     this.skyGlow?.setDestinationEncoded(false)
+    if (this.medium?.thermal) {
+      this.renderThermal(this.medium.thermal, overlays)
+      return
+    }
     if (!pass) {
       this.updateLensFlarePosition()
       const blur = this.usableDepthOfFieldPass()
@@ -6510,6 +6520,81 @@ export class SceneRenderer {
     else this.finishPass.resize(size.x, size.y)
     return this.finishPass
   }
+
+  /** The thermal camera's pass (see ThermalPass), loaded the first time a recording's instrument is a thermal one. */
+  private thermalPass?: import("./ThermalPass.js").ThermalPass
+  private thermalPassLoading?: Promise<void>
+  /** What each object that does not move is in a thermal picture (see thermalRoleOf): kept, since the decor's heights never change. */
+  private thermalRoles = new WeakMap<Object3D, import("./ThermalPass.js").ThermalRole>()
+
+  /**
+   * Draws the frame as a thermal camera records it (see ThermalPass). Until the pass's chunk has arrived, the frame is left black: what a
+   * thermal camera shows is no part of the visible frame, which would flash for nothing.
+   */
+  private renderThermal(medium: ThermalMedium, overlays?: (camera?: PerspectiveCamera) => void): void {
+    if (!this.thermalPass) {
+      this.thermalPassLoading ??= import("./ThermalPass.js").then(({ ThermalPass }) => {
+        const size = this.renderer.getDrawingBufferSize(new Vector2())
+        this.thermalPass = new ThermalPass(size.x, size.y)
+        this.render()
+      })
+      this.renderer.setRenderTarget(null)
+      this.renderer.clear()
+      return
+    }
+    const size = this.renderer.getDrawingBufferSize(new Vector2())
+    this.thermalPass.resize(size.x, size.y)
+    const airC = this.weather.temperatureC ?? SceneRenderer.THERMAL_DEFAULT_AIR_C
+    const conditions = {
+      surfaceAirK: airC + Thermal.ZERO_C_K,
+      seaK: (this.weather.seaSurfaceTemperatureC ?? airC) + Thermal.ZERO_C_K,
+      vapourGm3: this.weather.relativeHumidity !== undefined ? Thermal.vapourDensity(airC, this.weather.relativeHumidity) : Thermal.DEFAULT_VAPOUR_G_M3,
+      seaLevelY: -this.siteElevationM
+    }
+    this.thermalPass.render(this.renderer, this.scene, this.camera, medium, conditions, object => this.thermalRoleOf(object, conditions),
+      overlays ? () => overlays() : undefined)
+  }
+
+  /** The air's temperature a thermal scene is drawn at when its weather states none, °C. */
+  static readonly THERMAL_DEFAULT_AIR_C = 15
+
+  /**
+   * What `object` is in a thermal picture (see ThermalRole). Nothing of the sky's visible light (the stars, the sky's dome and glows, the
+   * clouds as drawn for an eye, the lens's flare) is drawn: the pass draws its own sky and sea. The ground is the air's temperature at
+   * the surface, and the sea where it lies under sea level; water is the sea's; a phenomenon's body, and everything else, the air's at its
+   * own height, as anything left long in it is at night, unless it states its own (`userData.thermal`).
+   */
+  private thermalRoleOf(object: Object3D, conditions: { surfaceAirK: number, seaK: number, seaLevelY: number }): import("./ThermalPass.js").ThermalRole {
+    const stated = object.userData.thermal as import("./ThermalPass.js").ThermalRole | undefined
+    if (stated) return stated
+    if (object === this.celestialGroup || object === this.lensFlare?.mesh || object === this.cloudMesh || object === this.cirrusMesh
+      || this.layeredClouds?.meshes.includes(object as Mesh)) return "hidden"
+    const air = (y: number) => Thermal.airTemperatureK(conditions.surfaceAirK, y - conditions.seaLevelY)
+    if (object === this.groundMesh || object === this.terrainMesh || object === this.farRing?.mesh || object === this.lookPatch?.mesh) {
+      return { temperatureK: conditions.surfaceAirK, emissivity: SceneRenderer.GROUND_EMISSIVITY, ground: true } as import("./ThermalPass.js").ThermalGround
+    }
+    if (object === this.waterSystem?.group) return { temperatureK: conditions.seaK, emissivity: 1, water: true }
+    if (object === this.bodySystem.group) return "inherit"
+    // A body moves: its air is read where it is now. It and its parts are under the bodies' group.
+    if (this.isUnderBodies(object)) {
+      return object instanceof Mesh ? { temperatureK: air(object.matrixWorld.elements[13]), emissivity: Thermal.DEFAULT_EMISSIVITY } : "inherit"
+    }
+    if (!(object instanceof Mesh)) return "inherit"
+    const known = this.thermalRoles.get(object)
+    if (known) return known
+    const role = { temperatureK: air(object.matrixWorld.elements[13]), emissivity: Thermal.DEFAULT_EMISSIVITY }
+    this.thermalRoles.set(object, role)
+    return role
+  }
+
+  /** Sand, soil, a field: nearly black in the thermal infrared (0.9 to 0.95). */
+  static readonly GROUND_EMISSIVITY = 0.93
+
+  private isUnderBodies(object: Object3D): boolean {
+    for (let parent = object.parent; parent; parent = parent.parent) if (parent === this.bodySystem.group) return true
+    return false
+  }
+
   private usableEquidistantPass(): EquidistantProjectionPass | undefined {
     if (this.projectionKind !== "equidistant" || this.eyeAsLens) return undefined
     const size = this.renderer.getDrawingBufferSize(new Vector2())

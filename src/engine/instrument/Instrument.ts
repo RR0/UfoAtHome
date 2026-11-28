@@ -3,6 +3,7 @@ import type { FilmFormat } from "./FilmStock.js"
 import type { LensGhost } from "./LensGhost.js"
 import { DigitalSlrs } from "./DigitalSlrs.js"
 import { VisualAids } from "./VisualAids.js"
+import type { ThermalMedium } from "./Thermal.js"
 
 /**
  * What the observation was made THROUGH — an eye, a camera, a camcorder — and, for now, the one
@@ -107,7 +108,12 @@ export type MeteringMode = "average" | "highlights"
 export const METERING_MODES: readonly MeteringMode[] = ["average", "highlights"]
 
 export interface RecordingMedium {
-  kind: "negative" | "slide" | "sensor"
+  /** "thermal": a sensor of the light things give off rather than the light they send back (see Thermal), which then states how in
+   * `thermal`. Its picture does not come from the scene's light at all, so nothing else here applies to it but `iso` (kept for the
+   * shape). */
+  kind: "negative" | "slide" | "sensor" | "thermal"
+  /** How a thermal sensor records: its band, its display's polarity, its blur and its noise. Present exactly when `kind` is "thermal". */
+  thermal?: ThermalMedium
   iso: number
   /** A device that sets its own exposure from the scene, as a phone does: its speed then follows
    * the light, like an eye's, and only its curve is its own. */
@@ -556,6 +562,29 @@ export const INSTRUMENTS: Instrument[] = [
     // Its electronic shutter and gain set its exposure from the whole frame. Half a second to follow: the default of such a camera's
     // "exposure response" setting, which its installer can slow to fifteen (a security camera's manual, ASSUMED typical).
     medium: { kind: "sensor", iso: 100, autoExposure: true, maxIso: 1600, metering: "average", exposureFollowMs: 500 }
+  },
+  {
+    // The thermal camera of a drone's or an aircraft's sensor turret, as the PURSUE videos show it: an MQ-9's MTS-B, most likely, whose
+    // specifications are not public. What is stated here is what its pictures show. A 16:9 frame of square pixels (the lattice tower of
+    // Qaruh Island in DOW-UAP-PR135 comes out at its true height only so), a point's image 3.9 pixels wide at half its height on a 1280-
+    // pixel frame, the black-hot display of that video (Haqq-Misra et al. 2026, arXiv:2610.08692). Its zoom goes from a few tenths of a
+    // degree to about thirty: the focal length below is where it sits until a recording states its field (PR135: 0.85 degree across).
+    // The mid-wave band is that of a cooled sensor, which the turrets have (ASSUMED for this one), its noise a cooled sensor's 25 mK.
+    id: "airborne-thermal-turret",
+    mounted: true,
+    category: "video",
+    name: "Airborne thermal turret",
+    projection: "rectilinear",
+    frame: { widthMm: 9.6, heightMm: 5.4, focalLengthMm: 650 },
+    // Its readout: a video's thirtieth of a second, whose integration time is far shorter and not stated (ASSUMED 1/30 s for motion blur).
+    exposureSeconds: 1 / 30,
+    // A cooled sensor's cold stop: f/4 (ASSUMED, the usual figure).
+    fNumber: 4,
+    years: { from: 2001 },
+    apertureBlades: undefined,
+    // A 15 µm detector pitch behind a 1280-pixel readout of 9.6 mm (ASSUMED): the picture's own pixel.
+    detailUm: 7.5,
+    medium: { kind: "thermal", iso: 100, thermal: { band: "mwir", polarity: "black-hot", blurFwhmPx: 3.9, widthPx: 1280, netdK: 0.025 } }
   },
   // Sensors from Stellarium's Oculars catalogue (see DigitalSlrs): the digital bodies a recent
   // photograph is most likely to have been made with.
