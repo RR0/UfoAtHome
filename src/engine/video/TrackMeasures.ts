@@ -20,6 +20,11 @@ export interface TrackMeasure {
   /** The frames it lasted, and the share of them it was seen in, not merged with another. */
   frames: number
   cleanShare: number
+  /**
+   * Its size on the screen: the diameter of a disc of as many pixels as stand out round it, the median over the frames it was seen alone in,
+   * pixels. An upper bound on its own width (a point is at least as wide as the camera's blur, and a clipped core spreads), not its shape.
+   */
+  sizePx?: number
   /** Its rate across the picture, pixels a second (x to the right, y down), and its speed. */
   rate: { xPxS: number, yPxS: number, speedPxS: number }
   /** The beat of its light (see FoundPoint.flux), and of its size (the pixels standing out round it): undefined over too short a stretch. */
@@ -71,6 +76,10 @@ export class TrackMeasures {
         cleanShare: track.samples.length ? cleanCount / track.samples.length : 0,
         rate: TrackMeasures.rateOf(track)
       }
+      const diameters = track.samples.filter((_, i) => clean[i]).map(sample => 2 * Math.sqrt(sample.point!.area / Math.PI)).sort((a, b) => a - b)
+      const median = diameters[Math.floor(diameters.length / 2)]
+      // None of its pixels stood out enough round it to have a size (a faint point over a textured scene): no size, rather than nought.
+      if (median > 0) measure.sizePx = median
       if (track.samples.length / frameRate < TrackMeasures.MIN_S || cleanCount < 8) return measure
       const flux = TrackMeasures.filled(track.samples.map((sample, i) => clean[i] ? sample.point!.flux : undefined))
       const area = TrackMeasures.filled(track.samples.map((sample, i) => clean[i] ? sample.point!.area : undefined))

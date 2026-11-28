@@ -43,4 +43,29 @@ export interface VideoAnalysisMessages {
   spectrumHint: string
   frequency: string
   others: string
+  world: string
+  worldHint: string
+  field: string
+  fieldHint: string
+  perPixel: string
+  reference: string
+  referenceLength: string
+  referenceOnScreen: string
+  referenceHint: string
+  referenceDistance: string
+  distances: string
+  distancesHint: string
+  camera: string
+  cameraSpeed: string
+  cameraIndicated: string
+  cameraHeight: string
+  cameraDepression: string
+  cameraHint: string
+  sizeOnScreen: string
+  atReference: string
+  atDistance: string
+  groundSpeed: string
+  stillHeight: string
+  sizeThere: string
+  noHeight: string
 }
