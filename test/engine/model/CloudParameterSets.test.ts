@@ -16,10 +16,16 @@ describe("CloudParameterSets", () => {
       ["type", "baseM", "thicknessM", "coverage", "sizeM", "density", "darkness", "iceCrystalAlignment", "windDirectionDeg", "windSpeed", "seed"])
   })
 
-  test("an individual cloud has a place, a size, a turn and a density", () => {
+  test("an individual cloud has a place, a size, a turn, a density and a form", () => {
     // The place is one field, east and north together (see PositionParameter).
     expect(CloudParameterSets.INSTANCE.parameters.map(p => p.type === "position" ? `${p.key}+${p.secondKey}` : p.key)).toEqual(
-      ["eastM+northM", "baseM", "thicknessM", "widthM", "depthM", "rotationDeg", "density", "darkness"])
+      ["eastM+northM", "baseM", "thicknessM", "widthM", "depthM", "rotationDeg", "density", "darkness", "form", "plates"])
+  })
+
+  test("only a lenticular is stacked of plates", () => {
+    const plates = CloudParameterSets.INSTANCE.parameters.find(p => p.key === "plates")!
+    expect(plates.visibleWhen!({ form: "lenticular" })).toBe(true)
+    expect(plates.visibleWhen!({})).toBe(false)
   })
 
   test("coverage is stored from 0 to 1 and typed in percent", () => {

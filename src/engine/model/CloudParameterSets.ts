@@ -1,6 +1,7 @@
 import type { NumberParameter, ParameterSet, ParameterSpec } from "../interpretation/Parameters.js"
 import type { SaidText } from "./SaidText.js"
 import { DEFAULT_ICE_CRYSTAL_ALIGNMENT } from "./Weather.js"
+import { MAX_LENTICULAR_PLATES } from "./CloudLayer.js"
 
 /** What the editor knows of the weather round a layer, which a layer alone cannot say. */
 export interface CloudLayerContext {
@@ -79,6 +80,14 @@ export class CloudParameterSets {
       CloudParameterSets.number("density", "cloudDensity", 0, 2, 0.01, { required: true }),
       CloudParameterSets.number("darkness", "darkness", 0, 1, 0.01, {
         placeholder: "layerDarkness"
+      }),
+      // Absent, the cloud is a piece of its layer's field; a lenticular stands where it is put (see CloudForm).
+      {
+        type: "choice", key: "form", label: "cloudForm", empty: "formOfLayer",
+        choices: [{ value: "lenticular", label: "lenticular" }]
+      },
+      CloudParameterSets.number("plates", "lenticularPlates", 1, MAX_LENTICULAR_PLATES, 1, {
+        visibleWhen: instance => instance.form === "lenticular", effective: () => 1
       })
     ] satisfies ParameterSpec[])
   }

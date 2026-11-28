@@ -15,7 +15,7 @@ export const cloudEditorMessages_es: CloudEditorMessages = {
   pointAtCloud: "Apuntar a la nube",
   deleteCloud: "Eliminar nube",
   manipulate: "Seleccionar y arrastrar nubes en el cielo",
-  individualHelp: "Las nubes individuales siguen presentes con un 0 % de cobertura global. Arrastrar cambia la posición y la altitud; los campos numéricos fijan las dimensiones con precisión. Las nubes siguen el viento de su capa.",
+  individualHelp: "Las nubes individuales siguen presentes con un 0 % de cobertura global. Arrastrar cambia la posición y la altitud; los campos numéricos fijan las dimensiones con precisión. Las nubes siguen el viento de su capa, salvo una lenticular, que el viento atraviesa sin moverla.",
   none: "Ninguna",
   cloud: "Nube",
   savedAcrossObservation: "Guardado en toda la observación; vientos conservados.",

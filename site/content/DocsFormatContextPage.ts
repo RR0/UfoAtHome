@@ -169,6 +169,7 @@ ${sections}
       <tr><td><code>baseM</code>, <code>thicknessM</code></td><td>Its own base and height, metres — a cloud can sit lower or stand taller than its deck</td></tr>
       <tr><td><code>widthM</code>, <code>depthM</code>, <code>rotationDeg</code></td><td>Its footprint, metres, and the bearing that footprint is turned to</td></tr>
       <tr><td><code>density</code>, <code>darkness</code></td><td>Its own; darkness absent means the layer's</td></tr>
+      <tr><td><code>form</code>, <code>plates</code></td><td>Absent, it is a piece of its layer's field. <code>"lenticular"</code>: a standing lens, the crest of a wave the wind makes over a relief — the air blows through it, so it stays where it was put while the wind carries the rest of its layer, and <code>eastM</code>/<code>northM</code> are where it stands, at any time. <code>plates</code>: how many lenses it is stacked of (1 to 6), clear air between each</td></tr>
     </table>
     </div>
     <pre data-json="weatherTrack.keyframes"><code>{
@@ -336,6 +337,7 @@ ${sections}
       <tr><td><code>baseM</code>, <code>thicknessM</code></td><td>Sa propre base et sa propre hauteur, en mètres — un nuage peut être plus bas ou plus haut que sa nappe</td></tr>
       <tr><td><code>widthM</code>, <code>depthM</code>, <code>rotationDeg</code></td><td>Son emprise, en mètres, et le cap vers lequel cette emprise est tournée</td></tr>
       <tr><td><code>density</code>, <code>darkness</code></td><td>Les siens ; une obscurité absente est celle de la couche</td></tr>
+      <tr><td><code>form</code>, <code>plates</code></td><td>Absente, c'est un morceau du champ de sa couche. <code>"lenticular"</code> : une lentille immobile, la crête d'une onde que le vent forme au-dessus d'un relief — l'air la traverse, elle reste donc là où on l'a mise pendant que le vent emporte le reste de sa couche, et <code>eastM</code>/<code>northM</code> sont où elle se tient, à tout instant. <code>plates</code> : de combien de lentilles elle est empilée (1 à 6), de l'air clair entre chacune</td></tr>
     </table>
     </div>
     <pre data-json="weatherTrack.keyframes"><code>{
@@ -504,6 +506,7 @@ ${sections}
       <tr><td><code>baseM</code>, <code>thicknessM</code></td><td>Su propia base y su propia altura, en metros — una nube puede estar más baja o alzarse más que su manto</td></tr>
       <tr><td><code>widthM</code>, <code>depthM</code>, <code>rotationDeg</code></td><td>Su huella, en metros, y el rumbo hacia el que está girada esa huella</td></tr>
       <tr><td><code>density</code>, <code>darkness</code></td><td>Las suyas propias; si falta la oscuridad, la de la capa</td></tr>
+      <tr><td><code>form</code>, <code>plates</code></td><td>Si falta, es un trozo del campo de su capa. <code>"lenticular"</code>: una lente inmóvil, la cresta de una onda que el viento forma sobre un relieve — el aire la atraviesa, así que se queda donde se puso mientras el viento se lleva el resto de su capa, y <code>eastM</code>/<code>northM</code> son donde está, en todo momento. <code>plates</code>: de cuántas lentes está apilada (1 a 6), con aire claro entre cada una</td></tr>
     </table>
     </div>
     <pre data-json="weatherTrack.keyframes"><code>{
@@ -671,6 +674,7 @@ ${sections}
       <tr><td><code>baseM</code>, <code>thicknessM</code></td><td>La sua base e la sua altezza, in metri — una nuvola può stare più in basso o elevarsi più della sua coltre</td></tr>
       <tr><td><code>widthM</code>, <code>depthM</code>, <code>rotationDeg</code></td><td>La sua impronta, in metri, e la direzione verso cui quell'impronta è ruotata</td></tr>
       <tr><td><code>density</code>, <code>darkness</code></td><td>Le proprie; se manca l'oscurità, quella dello strato</td></tr>
+      <tr><td><code>form</code>, <code>plates</code></td><td>Se manca, è un pezzo del campo del suo strato. <code>"lenticular"</code>: una lente immobile, la cresta di un'onda che il vento forma sopra un rilievo — l'aria la attraversa, quindi resta dove è stata messa mentre il vento porta via il resto del suo strato, e <code>eastM</code>/<code>northM</code> sono dove si trova, in ogni istante. <code>plates</code>: di quante lenti è impilata (da 1 a 6), con aria limpida tra l'una e l'altra</td></tr>
     </table>
     </div>
     <pre data-json="weatherTrack.keyframes"><code>{

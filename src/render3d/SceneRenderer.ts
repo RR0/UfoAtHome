@@ -2012,6 +2012,13 @@ export class SceneRenderer {
       // Built round the patch's own centre: where the patch stands now is where the ring stands (and placeTerrain moves both from here on).
       mesh.position.x = nearMesh.position.x
       mesh.position.z = nearMesh.position.z
+      // The far plane reaches the ring now, not at the next anchoring of the decor (see updateDecorAnchoring): built after it, on a scene left
+      // paused, the ring stood past a far plane 2 km out, and a mountain 68 km off (Rainier from Tacoma) was nowhere.
+      const needed = radiusM * Math.SQRT2 * 1.05
+      if (needed > this.camera.far) {
+        this.camera.far = needed
+        this.camera.updateProjectionMatrix()
+      }
       this.compileNextFrameOffThread()
       this.render()
     }, error => console.warn("Far ground unavailable, the patch of the place stays the only ground:", error))

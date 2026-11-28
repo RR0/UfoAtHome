@@ -15,7 +15,7 @@ export const cloudEditorMessages_fr: CloudEditorMessages = {
   pointAtCloud: "Pointer le nuage",
   deleteCloud: "Supprimer ce nuage",
   manipulate: "Sélectionner et déplacer les nuages dans le ciel",
-  individualHelp: "Les nuages individuels restent présents à 0 % de couverture globale. Le glissement change la position et l’altitude ; les champs règlent précisément les dimensions. Les nuages suivent le vent de leur couche.",
+  individualHelp: "Les nuages individuels restent présents à 0 % de couverture globale. Le glissement change la position et l’altitude ; les champs règlent précisément les dimensions. Les nuages suivent le vent de leur couche, sauf un lenticulaire, que le vent traverse sans le déplacer.",
   none: "Aucun",
   cloud: "Nuage",
   savedAcrossObservation: "Modifications enregistrées sur toute l’observation, vents conservés.",

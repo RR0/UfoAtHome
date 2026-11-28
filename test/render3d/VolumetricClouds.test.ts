@@ -141,6 +141,61 @@ describe("local cloud masses", () => {
   })
 })
 
+describe("lenticular clouds", () => {
+  const lens = { id: "lens", eastM: 0, northM: 0, baseM: 4000, thicknessM: 600, widthM: 6000, depthM: 2500, rotationDeg: 0, density: 1,
+    form: "lenticular" as const }
+  const deckOf = (instance: typeof lens & { plates?: number }, coverage = 0) => {
+    const clouds = new LayeredCloudSystem(new Group(), 700, "volume")
+    clouds.update({ ...DEFAULT_WEATHER, cloudLayers: [{ ...layer, coverage, instances: [instance] }] }, 2)
+    const deck = clouds.volumes.find(volume => volume.uniforms.localSize.value.x > 0)!
+    return { clouds, deck }
+  }
+  const middle = 4300 - 2
+  it("is a lens: full on its axis, thinning to a sharp rim, nothing past it", () => {
+    const { clouds, deck } = deckOf(lens)
+    expect(deck.uniforms.lens.value).toBe(1)
+    expect(deck.densityAt({ x: 0, y: middle, z: 0 })).toBeGreaterThan(0.6)
+    // Half way out (rho 0.5), it is thick to |y| < 0.65 of its half thickness ((1 - rho^2)^1.5), no thicker.
+    expect(deck.densityAt({ x: 1500, y: middle + 0.3 * 300, z: 0 })).toBeGreaterThan(0.3)
+    expect(deck.densityAt({ x: 1500, y: middle + 0.9 * 300, z: 0 })).toBe(0)
+    // Near its tip (rho 0.9), a sliver.
+    expect(deck.densityAt({ x: 2700, y: middle + 0.3 * 300, z: 0 })).toBe(0)
+    // Past its rim, nothing: a cumulus's billows would have frayed far further.
+    expect(deck.densityAt({ x: 3100, y: middle, z: 0 })).toBe(0)
+    expect(deck.densityAt({ x: 0, y: middle, z: 1300 })).toBe(0)
+    clouds.dispose()
+  })
+  it("is smooth: no billows bite into it, as they do into a mass of the field", () => {
+    const { clouds, deck } = deckOf(lens)
+    const samples = Array.from({ length: 30 }, (_, i) => deck.densityAt({ x: -1200 + i * 80, y: middle, z: 0 }))
+    expect(Math.min(...samples)).toBeGreaterThan(0.6)
+    clouds.dispose()
+  })
+  it("stands where it is put while the wind carries its layer, and the layer's hole stays round it", () => {
+    const { clouds, deck } = deckOf(lens, 0.5)
+    const field = clouds.volumes.find(volume => volume.uniforms.localSize.value.x === 0)!
+    clouds.setOffsets({ x: 0, z: 0 }, { [layer.id]: { x: 5000, z: 0 } })
+    expect(deck.densityAt({ x: 0, y: middle, z: 0 })).toBeGreaterThan(0.6)
+    expect(field.densityAt({ x: 0, y: middle, z: 0 })).toBe(0)
+    expect(clouds.pickInstance(new Vector3(0, 1, 0))?.instanceId).toBe("lens")
+    // A mass of the field went with the wind, as before.
+    const mass = deckOf({ ...lens, form: undefined as unknown as "lenticular" })
+    mass.clouds.setOffsets({ x: 0, z: 0 }, { [layer.id]: { x: 5000, z: 0 } })
+    expect(mass.deck.densityAt({ x: 0, y: middle, z: 0 })).toBe(0)
+    mass.clouds.dispose()
+    clouds.dispose()
+  })
+  it("is stacked of plates, clear air between each and the next", () => {
+    const { clouds, deck } = deckOf({ ...lens, plates: 3 })
+    expect(deck.uniforms.lensPlates.value).toBe(3)
+    const column = Array.from({ length: 60 }, (_, i) => deck.densityAt({ x: 0, y: 4000 - 2 + 5 + i * 10, z: 0 }))
+    // Three runs of cloud, two gaps between them.
+    const runs = column.map(d => d > 0.05).reduce((count, inside, i, all) => count + (inside && !all[i - 1] ? 1 : 0), 0)
+    expect(runs).toBe(3)
+    clouds.dispose()
+  })
+})
+
 describe("the cloud noise", () => {
   it("is worked out once, however many renderers ask: each gets a texture of its own over the same bytes", () => {
     const first = createCloudNoise()

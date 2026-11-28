@@ -26,6 +26,10 @@ export interface CloudParameterTexts {
   cloudWidth: string
   cloudDepth: string
   cloudRotation: string
+  cloudForm: string
+  formOfLayer: string
+  lenticular: string
+  lenticularPlates: string
   cloudDensity: string
   layerDarkness: string
   cumulus: string

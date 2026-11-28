@@ -1,7 +1,7 @@
 import { Messages } from "../i18n/MessageCatalog.js"
 import type { SceneElement } from "./SceneElement.js"
 import type { CloudInstance, CloudLayer } from "../engine/model/CloudLayer.js"
-import { resolveCloudLayers } from "../engine/model/CloudLayer.js"
+import { cloudInstanceStands, resolveCloudLayers } from "../engine/model/CloudLayer.js"
 import { editCloudLayer, editCloudLayers } from "../engine/model/CloudEditing.js"
 import { cloudOffsetAt } from "../render3d/CloudMotion.js"
 import { resolveObserverPoseAt, resolveWeatherAt } from "../engine/model/Sighting.js"
@@ -230,7 +230,9 @@ export function setupCloudEditor(controls: HTMLElement, scene: SceneElement, bef
     scene.ufoElement.pause()
     const sighting = scene.ufoElement.sighting, time = scene.ufoElement.currentTime
     const pose = resolveObserverPoseAt(sighting, time)
-    const offset = cloudOffsetAt(time, sighting.weatherTrack, resolveWeatherAt(sighting, 0), resolveObserverPoseAt(sighting, 0), pose, layer.id)
+    // A lenticular is where it was put, whatever the wind has carried its layer to since (see CloudForm).
+    const offset = cloudInstanceStands(instance) ? { x: 0, z: 0 }
+      : cloudOffsetAt(time, sighting.weatherTrack, resolveWeatherAt(sighting, 0), resolveObserverPoseAt(sighting, 0), pose, layer.id)
     const east = instance.eastM - offset.x, north = instance.northM + offset.z
     const horizontal = Math.hypot(east, north)
     // Same curved layer altitude as the volume, relative to the current observer's eye.

@@ -165,7 +165,7 @@ export class LayeredCloudSystem {
   setOffsets(globalM: { x: number; z: number }, layersM: Record<string, { x: number; z: number }>): void {
     for (const deck of this.decks.values()) {
       const offset = layersM[deck.parentId] ?? globalM
-      deck.volume?.uniforms.offsetM.value.set(offset.x, 0, offset.z)
+      deck.volume?.setOffset(offset.x, offset.z)
       const scale = 0.25 * 1400 / Math.max(50, deck.layer.sizeM)
       const seed = cloudSeed(deck.layer)
       deck.uniforms?.fieldOffset.value.set(offset.x * scale + seed % 97, 0, offset.z * scale + seed % 37)

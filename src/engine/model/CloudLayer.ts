@@ -2,7 +2,18 @@ import type { SaidPosition } from "./SaidPosition.js"
 import type { Weather } from "./Weather.js"
 import { DEFAULT_CLOUD_BASE_M } from "./Weather.js"
 
-/** A local cloud mass, advected by its parent layer's wind from recording time zero. */
+/**
+ * What an individual cloud is shaped as, when not a mass of its layer's own field:
+ * - "lenticular": a standing lens (altocumulus lenticularis), the crest of a wave the wind makes over a relief. The air blows through
+ *   it, condensing on its windward edge and evaporating on its lee, so it stays where it stands while its layer's clouds go by: its
+ *   position is the ground's, not the wind's. Smooth, with a sharp rim, thinning to its edge.
+ */
+export type CloudForm = "lenticular"
+
+/** How many plates a lenticular is stacked of, at most ("pile d'assiettes"). */
+export const MAX_LENTICULAR_PLATES = 6
+
+/** A local cloud mass, advected by its parent layer's wind from recording time zero — unless its form stands (see CloudForm). */
 export interface CloudInstance {
   id: string
   /** Position relative to the recording's initial observer, in metres east/north. */
@@ -19,6 +30,15 @@ export interface CloudInstance {
   /** Visual shading, 0 (white) to 1 (very dark); absent inherits the parent layer. */
   darkness?: number
   seed?: number
+  /** Its shape when not a piece of its layer's field (see CloudForm); absent, it is one. */
+  form?: CloudForm
+  /** For a lenticular: how many lenses are stacked in its thickness, each over the clear air of the next; 1 when absent. */
+  plates?: number
+}
+
+/** Whether an individual cloud stays where it stands while the wind carries its layer (see CloudForm). */
+export function cloudInstanceStands(instance: CloudInstance): boolean {
+  return instance.form === "lenticular"
 }
 
 /** One persistent cloud layer; its properties belong to each weather-track keyframe. */

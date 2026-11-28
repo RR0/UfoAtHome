@@ -1,5 +1,6 @@
 import { BackSide, Color, Data3DTexture, LinearFilter, Mesh, RedFormat, RepeatWrapping, ShaderMaterial, SphereGeometry, Vector3 } from "three"
 import type { CloudInstance, CloudLayer } from "../engine/model/CloudLayer.js"
+import { cloudInstanceStands, MAX_LENTICULAR_PLATES } from "../engine/model/CloudLayer.js"
 
 export const CLOUD_EARTH_RADIUS_M = 6371000
 const NOISE_SIZE = 64
@@ -144,6 +145,8 @@ uniform vec3 sunDir, sunColor, ambientColor, hazeColor;
 uniform vec3 offsetM, seedOffset;
 uniform vec3 localCenter, localSize;
 uniform float localRotation;
+// An individual cloud shaped as a lens (see CloudForm), and how many plates it is stacked of.
+uniform float lens, lensPlates;
 uniform float baseM, thicknessM, eyeM, coverage, sizeM, density, darkness, flatness;
 // Where this layer's own individual clouds stand: the field is carved out there, because each of
 // them is drawn by a deck of its own, and drawing the field under it too would sum the two.
@@ -171,12 +174,16 @@ float coverageThreshold(float coverage) {
   float c = clamp(coverage, 0.001, 0.999);
   return 0.564 - 0.2516 * 0.5513 * log(c / (1.0 - c));
 }
-// How far a point is from an ellipsoid's centre in units of its semi-axes: 1 on its surface.
-float ellipsoidRadius(vec3 p, float alt, vec3 center, vec3 size, float rotation) {
+// Where a point is in a box's own frame, turned with it, in units of its half sizes: within [-1, 1] inside it.
+vec3 localCoords(vec3 p, float alt, vec3 center, vec3 size, float rotation) {
   vec3 relative = vec3(p.x + offsetM.x - center.x, alt - center.y, p.z + offsetM.z - center.z);
   float c = cos(rotation), s = sin(rotation);
   relative.xz = vec2(c * relative.x - s * relative.z, s * relative.x + c * relative.z);
-  return length(relative / (size * 0.5));
+  return relative / (size * 0.5);
+}
+// How far a point is from an ellipsoid's centre in units of its semi-axes: 1 on its surface.
+float ellipsoidRadius(vec3 p, float alt, vec3 center, vec3 size, float rotation) {
+  return length(localCoords(p, alt, center, size, rotation));
 }
 vec2 roots(float dy, float height) {
   float b = (R + eyeM) * dy;
@@ -231,6 +238,27 @@ float densityAt(vec3 p) {
   float distant = smoothstep(8000.0, 40000.0, length(p));
   float billow = mix(textureLod(noiseMap, uv * vec3(2.0, 3.0, 2.0), 0.0).r, 0.5, distant);
   float detail = mix(textureLod(noiseMap, uv * 7.0, 0.0).r, 0.5, distant);
+  // A lenticular is no piece of the field: a lens, its thickness falling off to a sharp rim (rho, the distance from its
+  // axis in units of its half width, 1 at the rim). Smooth, as air
+  // condensing in a laminar wave is: no billows, only thin layers stacked in its height (the noise read along the height,
+  // which the wind slides through it), and its edge barely frayed. Stacked of plates, clear air parts each from the next.
+  // It does not fade with the distance: smooth, it does not alias, and a lens is seen from fifty kilometres.
+  if (local && lens > 0.5) {
+    vec3 q = localCoords(p, alt, localCenter, localSize, localRotation);
+    // Each plate is a lens of its own, as wide as the stack's envelope at its height, in the middle seven tenths of its slice.
+    float slot = clamp((q.y * 0.5 + 0.5) * lensPlates, 0.0, lensPlates - 0.0001);
+    float k = floor(slot);
+    float plateHalf = lensPlates > 1.5 ? 0.35 : 0.5;
+    float y = (slot - k - 0.5) / plateHalf;
+    float reach = sqrt(max(0.05, 1.0 - pow(abs((k + 0.5) / lensPlates * 2.0 - 1.0), 0.6667)));
+    // Thickness falling off as (1 - rho^2)^1.5: an almond, its tips drawn out, not a parabola's blunt ones.
+    float r = sqrt(dot(q.xz, q.xz) / (reach * reach) + pow(min(abs(y), 1.5), 0.6667)) + (detail - 0.5) * 0.04;
+    float shape = 1.0 - smoothstep(0.9, 1.0, r);
+    if (shape < 0.001) return 0.0;
+    // Thin layers stacked in its height, as the photographs show them: the noise read fast along the height, slowly across.
+    float lamina = textureLod(noiseMap, vec3(uv.x * 0.25, 0.5 + q.y * 1.6 * lensPlates, uv.z * 0.25), 0.0).r;
+    return shape * (0.55 + 0.9 * lamina) * density;
+  }
   float threshold = coverageThreshold(coverage);
   float carve = 1.0, core = 0.0;
   if (local) {
@@ -380,7 +408,9 @@ void main() {
     if (d > 0.001) {
       if (firstM < 0.0) firstM = start + (float(i) + 0.5) * ds;
       float lightDepth = 0.0;
-      float lightStep = thicknessM / 3.0;
+      // A lens is lit through its width, not its height: a low Sun crosses kilometres of it to reach its core, which is why
+      // its thick middle stays dark at sunset while its thin rim glows. Three steps of a third of its thickness never left it.
+      float lightStep = lens > 0.5 ? max(thicknessM, 0.5 * max(localSize.x, localSize.z) * (1.0 - abs(sunDir.y))) / 3.0 : thicknessM / 3.0;
       for (int j = 0; j < 3; j++) {
         lightDepth += densityAt(p + sunDir * ((float(j) + 0.5) * lightStep)) * lightStep;
       }
@@ -461,7 +491,7 @@ float transmissionAt(vec3 dir, float distanceM) {
   }
   return transmission;
 }`
-  const names = /\b(noiseMap|sunDir|sunColor|ambientColor|hazeColor|offsetM|seedOffset|localCenter|localSize|localRotation|baseM|thicknessM|eyeM|coverage|sizeM|density|darkness|flatness|SLICE|MAX_HOLES|holeCount|holeCenter|holeSize|holeRotation|R|roots|altitude|coverageThreshold|ellipsoidRadius|clipLocal|densityAt|transmissionAt)\b/g
+  const names = /\b(noiseMap|sunDir|sunColor|ambientColor|hazeColor|offsetM|seedOffset|localCenter|localSize|localRotation|lens|lensPlates|baseM|thicknessM|eyeM|coverage|sizeM|density|darkness|flatness|SLICE|MAX_HOLES|holeCount|holeCenter|holeSize|holeRotation|R|roots|altitude|coverageThreshold|localCoords|ellipsoidRadius|clipLocal|densityAt|transmissionAt)\b/g
   return (definitions + body).replace(names, name => prefix + name)
 }
 
@@ -482,6 +512,7 @@ export class VolumetricCloudLayer {
       ambientColor: { value: new Color(0.4, 0.45, 0.5) }, hazeColor: { value: new Color(0.5, 0.6, 0.7) },
       offsetM: { value: new Vector3() }, seedOffset: { value: new Vector3() },
       localCenter: { value: new Vector3() }, localSize: { value: new Vector3() }, localRotation: { value: 0 },
+      lens: { value: 0 }, lensPlates: { value: 1 },
       holeCount: { value: 0 },
       holeCenter: { value: Array.from({ length: MAX_HOLES }, () => new Vector3()) },
       holeSize: { value: Array.from({ length: MAX_HOLES }, () => new Vector3()) },
@@ -506,14 +537,19 @@ export class VolumetricCloudLayer {
   update(layer: CloudLayer, eyeM: number, instance?: CloudInstance, holes: readonly CloudInstance[] = []): void {
     const u = this.uniforms
     u.localSize.value.set(instance?.widthM ?? 0, instance?.thicknessM ?? 0, instance?.depthM ?? 0)
-    u.localCenter.value.set(instance?.eastM ?? 0, instance ? instance.baseM + instance.thicknessM / 2 : 0, -(instance?.northM ?? 0))
+    this.center.set(instance?.eastM ?? 0, instance ? instance.baseM + instance.thicknessM / 2 : 0, -(instance?.northM ?? 0))
+    this.stands = instance !== undefined && cloudInstanceStands(instance)
     u.localRotation.value = (instance?.rotationDeg ?? 0) * Math.PI / 180
+    u.lens.value = instance?.form === "lenticular" ? 1 : 0
+    u.lensPlates.value = Math.max(1, Math.min(MAX_LENTICULAR_PLATES, Math.round(instance?.plates ?? 1)))
     u.holeCount.value = Math.min(MAX_HOLES, holes.length)
     holes.slice(0, MAX_HOLES).forEach((hole, i) => {
-      u.holeCenter.value[i].set(hole.eastM, hole.baseM + hole.thicknessM / 2, -hole.northM)
+      this.holeCenters[i].set(hole.eastM, hole.baseM + hole.thicknessM / 2, -hole.northM)
+      this.holeStands[i] = cloudInstanceStands(hole)
       u.holeSize.value[i].set(hole.widthM, hole.thicknessM, hole.depthM)
       u.holeRotation.value[i] = hole.rotationDeg * Math.PI / 180
     })
+    this.placeStanding()
     u.baseM.value = Math.max(0, layer.baseM)
     u.thicknessM.value = Math.max(10, layer.thicknessM)
     u.coverage.value = Math.max(0, Math.min(1, layer.coverage))
@@ -528,6 +564,32 @@ export class VolumetricCloudLayer {
     this.mesh.visible = u.density.value > 0 && (instance !== undefined || u.coverage.value > 0)
     CloudDepth.below(this.mesh.material, layer.baseM < eyeM)
   }
+
+  /**
+   * Moves the deck's field with its layer's wind: `x`, `z`, how far the wind has carried it since time zero, in metres. A cloud that stands
+   * (a lenticular, see CloudForm) is not carried: it is placed in the field as far back as the field went forward, and stays where it is.
+   */
+  setOffset(x: number, z: number): void {
+    this.uniforms.offsetM.value.set(x, 0, z)
+    this.placeStanding()
+  }
+
+  /** The centres of this deck's cloud and of its holes, in the field, those that stand moved back by what the wind has carried the field. */
+  private placeStanding(): void {
+    const u = this.uniforms, offset = u.offsetM.value
+    u.localCenter.value.copy(this.center)
+    if (this.stands) u.localCenter.value.add(offset)
+    for (let i = 0; i < u.holeCount.value; i++) {
+      u.holeCenter.value[i].copy(this.holeCenters[i])
+      if (this.holeStands[i]) u.holeCenter.value[i].add(offset)
+    }
+  }
+
+  /** Where this deck's own cloud is centred at time zero (see placeStanding), and whether it stands. */
+  private readonly center = new Vector3()
+  private stands = false
+  private readonly holeCenters = Array.from({ length: MAX_HOLES }, () => new Vector3())
+  private readonly holeStands = new Array<boolean>(MAX_HOLES).fill(false)
 
   /**
    * Lights the deck from below with `lights` (see CloudLight), seen from `eye`: the first MAX_CLOUD_LIGHTS, each as bright as what the
@@ -602,12 +664,13 @@ export class VolumetricCloudLayer {
     const h = (altitude - u.baseM.value) / u.thicknessM.value
     const local = u.localSize.value.x > 0
     if (h <= 0 || h >= 1 || (u.coverage.value <= 0 && !local)) return 0
-    const ellipsoidRadius = (center: Vector3, size: Vector3, rotation: number): number => {
+    const localCoords = (center: Vector3, size: Vector3, rotation: number): [number, number, number] => {
       const x = point.x + u.offsetM.value.x - center.x
       const z = point.z + u.offsetM.value.z - center.z
       const c = Math.cos(rotation), s = Math.sin(rotation)
-      return Math.hypot((c * x - s * z) / (size.x * 0.5), (altitude - center.y) / (size.y * 0.5), (s * x + c * z) / (size.z * 0.5))
+      return [(c * x - s * z) / (size.x * 0.5), (altitude - center.y) / (size.y * 0.5), (s * x + c * z) / (size.z * 0.5)]
     }
+    const ellipsoidRadius = (center: Vector3, size: Vector3, rotation: number): number => Math.hypot(...localCoords(center, size, rotation))
     const radius = local ? ellipsoidRadius(u.localCenter.value, u.localSize.value, u.localRotation.value) : 0
     if (radius > 1.3) return 0
     const uv = [point.x, point.y, point.z].map((v, i) =>
@@ -635,6 +698,20 @@ export class VolumetricCloudLayer {
     const distant = smooth(8000, 40000, Math.hypot(point.x, point.y, point.z))
     const billow = mix(sample(uv[0] * 2, uv[1] * 3, uv[2] * 2), 0.5, distant)
     const detail = mix(sample(uv[0] * 7, uv[1] * 7, uv[2] * 7), 0.5, distant)
+    if (local && u.lens.value > 0.5) {
+      const [qx, qy, qz] = localCoords(u.localCenter.value, u.localSize.value, u.localRotation.value)
+      const plates = u.lensPlates.value
+      const slot = Math.min(plates - 0.0001, Math.max(0, (qy * 0.5 + 0.5) * plates))
+      const k = Math.floor(slot)
+      const half = plates > 1.5 ? 0.35 : 0.5
+      const y = (slot - k - 0.5) / half
+      const reach = Math.sqrt(Math.max(0.05, 1 - Math.abs((k + 0.5) / plates * 2 - 1) ** 0.6667))
+      const r = Math.sqrt((qx * qx + qz * qz) / (reach * reach) + Math.min(Math.abs(y), 1.5) ** 0.6667) + (detail - 0.5) * 0.04
+      const shape = 1 - smooth(0.9, 1, r)
+      if (shape < 0.001) return 0
+      const lamina = sample(uv[0] * 0.25, 0.5 + qy * 1.6 * plates, uv[2] * 0.25)
+      return shape * (0.55 + 0.9 * lamina) * u.density.value
+    }
     let threshold = VolumetricCloudLayer.thresholdFor(u.coverage.value)
     let carve = 1, core = 0
     if (local) {

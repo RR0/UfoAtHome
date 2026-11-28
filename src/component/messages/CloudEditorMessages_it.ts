@@ -15,7 +15,7 @@ export const cloudEditorMessages_it: CloudEditorMessages = {
   pointAtCloud: "Punta la nuvola",
   deleteCloud: "Elimina nuvola",
   manipulate: "Seleziona e trascina le nuvole nel cielo",
-  individualHelp: "Le nuvole singole restano presenti allo 0 % di copertura globale. Il trascinamento cambia posizione e quota; i campi numerici fissano con precisione le dimensioni. Le nuvole seguono il vento del loro strato.",
+  individualHelp: "Le nuvole singole restano presenti allo 0 % di copertura globale. Il trascinamento cambia posizione e quota; i campi numerici fissano con precisione le dimensioni. Le nuvole seguono il vento del loro strato, tranne una lenticolare, che il vento attraversa senza spostarla.",
   none: "Nessuna",
   cloud: "Nuvola",
   savedAcrossObservation: "Salvato su tutta l’osservazione; venti conservati.",

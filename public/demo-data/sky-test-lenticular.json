@@ -1,0 +1,182 @@
+{
+  "version": 4,
+  "id": "sky-test-lenticular",
+  "tags": [
+    "clouds",
+    "weather",
+    "lenticular"
+  ],
+  "description": {
+    "fr": "Ciel synthétique : des nuages lenticulaires sur le mont Rainier, vus de Tacoma au coucher du soleil, à 68 km. Un chapeau posé sur le sommet et, sous le vent, une pile de trois lentilles. Le vent du sud-ouest (18 m/s) emporte les cumulus, les lentilles restent où elles sont. Aucun compte rendu.",
+    "en": "A synthetic sky: lenticular clouds over Mount Rainier, seen from Tacoma at sunset, 68 km away. A cap on the summit and, downwind, a stack of three lenses. The south-west wind (18 m/s) carries the cumulus away; the lenses stay where they are. No account.",
+    "es": "Un cielo sintético: nubes lenticulares sobre el monte Rainier, vistas desde Tacoma al atardecer, a 68 km. Un capuchón sobre la cumbre y, a sotavento, una pila de tres lentes. El viento del suroeste (18 m/s) se lleva los cúmulos; las lentes se quedan donde están. Sin relato.",
+    "it": "Un cielo sintetico: nubi lenticolari sul monte Rainier, viste da Tacoma al tramonto, a 68 km. Un cappello sulla vetta e, sottovento, una pila di tre lenti. Il vento da sud-ovest (18 m/s) porta via i cumuli; le lenti restano dove sono. Nessun resoconto."
+  },
+  "time": "2020-06-21T20:55",
+  "utcOffsetHours": -7,
+  "durationSeconds": 120,
+  "place": {
+    "locations": [
+      {
+        "lat": 47.2559,
+        "lng": -122.4405
+      }
+    ]
+  },
+  "weatherTrack": {
+    "keyframes": [
+      {
+        "t": 0,
+        "weather": {
+          "cloudLayers": [
+            {
+              "id": "low",
+              "type": "cumulus",
+              "baseM": 1800,
+              "thicknessM": 700,
+              "coverage": 0.12,
+              "sizeM": 1500,
+              "density": 1,
+              "darkness": 0.1,
+              "seed": 17
+            },
+            {
+              "id": "wave",
+              "type": "stratus",
+              "baseM": 4300,
+              "thicknessM": 1800,
+              "coverage": 0,
+              "sizeM": 2500,
+              "density": 1,
+              "seed": 23,
+              "instances": [
+                {
+                  "id": "cap",
+                  "eastM": 51581,
+                  "northM": -44713,
+                  "baseM": 4250,
+                  "thicknessM": 450,
+                  "widthM": 4200,
+                  "depthM": 3200,
+                  "rotationDeg": -40,
+                  "density": 0.35,
+                  "form": "lenticular"
+                },
+                {
+                  "id": "stack",
+                  "eastM": 58081,
+                  "northM": -38213,
+                  "baseM": 5000,
+                  "thicknessM": 1100,
+                  "widthM": 9000,
+                  "depthM": 3600,
+                  "rotationDeg": -45,
+                  "density": 0.3,
+                  "form": "lenticular",
+                  "plates": 3
+                }
+              ]
+            }
+          ],
+          "cloudCover": 0.12,
+          "cloudDarkness": 0.1,
+          "precipitationType": "none",
+          "precipitationIntensity": 0,
+          "windDirectionDeg": 45,
+          "windSpeed": 18,
+          "storm": false,
+          "visibilityKm": 120,
+          "relativeHumidity": 0.45
+        }
+      },
+      {
+        "t": 120000,
+        "weather": {
+          "cloudLayers": [
+            {
+              "id": "low",
+              "type": "cumulus",
+              "baseM": 1800,
+              "thicknessM": 700,
+              "coverage": 0.12,
+              "sizeM": 1500,
+              "density": 1,
+              "darkness": 0.1,
+              "seed": 17
+            },
+            {
+              "id": "wave",
+              "type": "stratus",
+              "baseM": 4300,
+              "thicknessM": 1800,
+              "coverage": 0,
+              "sizeM": 2500,
+              "density": 1,
+              "seed": 23,
+              "instances": [
+                {
+                  "id": "cap",
+                  "eastM": 51581,
+                  "northM": -44713,
+                  "baseM": 4250,
+                  "thicknessM": 450,
+                  "widthM": 4200,
+                  "depthM": 3200,
+                  "rotationDeg": -40,
+                  "density": 0.35,
+                  "form": "lenticular"
+                },
+                {
+                  "id": "stack",
+                  "eastM": 58081,
+                  "northM": -38213,
+                  "baseM": 5000,
+                  "thicknessM": 1100,
+                  "widthM": 9000,
+                  "depthM": 3600,
+                  "rotationDeg": -45,
+                  "density": 0.3,
+                  "form": "lenticular",
+                  "plates": 3
+                }
+              ]
+            }
+          ],
+          "cloudCover": 0.12,
+          "cloudDarkness": 0.1,
+          "precipitationType": "none",
+          "precipitationIntensity": 0,
+          "windDirectionDeg": 45,
+          "windSpeed": 18,
+          "storm": false,
+          "visibilityKm": 120,
+          "relativeHumidity": 0.45
+        }
+      }
+    ]
+  },
+  "timeline": {
+    "keyframes": [],
+    "order": [],
+    "groups": []
+  },
+  "observerTrack": {
+    "keyframes": [
+      {
+        "t": 0,
+        "pose": {
+          "lat": 47.2559,
+          "lng": -122.4405,
+          "elevationM": 0,
+          "headingDeg": 130.9,
+          "pitchDeg": 4.5,
+          "fovDeg": 12
+        }
+      }
+    ]
+  },
+  "soundTrack": {
+    "keyframes": []
+  },
+  "decor": []
+}
