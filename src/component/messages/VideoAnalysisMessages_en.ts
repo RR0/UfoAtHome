@@ -63,5 +63,9 @@ export const videoAnalysisMessages_en = {
   groundSpeed: "over the ground",
   stillHeight: "still, it would be at",
   sizeThere: "a pixel there",
-  noHeight: "none"
+  noHeight: "none",
+  addToAccount: "Add to the account",
+  addToAccountHint: "Each object followed becomes a shape of the account, where its pixels point from the camera's registration at each instant (every tenth of a second), its size the angle its pixels span. The video must be lined up on the scene first, and laid at the instant of the recording it shows.",
+  shapeTitle: "Object {label}, measured on the video",
+  added: "{count} shapes added to the account"
 } satisfies VideoAnalysisMessages

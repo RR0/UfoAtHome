@@ -23,6 +23,8 @@ export const sightingLabels_fr: SightingLabels = {
   swayTitle: "Combien le corps qui tient l'instrument fait bouger la vue hors de la marche : 1 pour une personne debout, 0 pour un trépied. Vide : 1 (0 si le compte rendu dit le témoin paralysé)",
   referenceGhosts: "Reflets dans la photo",
   referenceFindGhosts: "Chercher les reflets",
+  referenceAnalysis: "Objets de la vidéo",
+  referenceAnalyseVideo: "Analyser la vidéo",
   referenceGhostsSearching: "Recherche…",
   referenceGhostsFound: "{count} reflets trouvés, chacun à l'opposé de sa lumière par rapport à l'axe de l'objectif.",
   referenceGhostsFoundScaled: "{count} reflets trouvés, chacun à {scale} fois l'écart de sa lumière à l'axe de l'objectif.",

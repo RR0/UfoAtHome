@@ -23,6 +23,8 @@ export const sightingLabels_en: SightingLabels = {
   swayTitle: "How much the body holding the instrument moves the view when not walking: 1 for a person standing, 0 for a tripod. Blank: 1 (0 if the account says the witness was paralysed)",
   referenceGhosts: "Ghosts in the picture",
   referenceFindGhosts: "Look for ghosts",
+  referenceAnalysis: "Objects in the video",
+  referenceAnalyseVideo: "Analyse the video",
   referenceGhostsSearching: "Looking…",
   referenceGhostsFound: "{count} ghosts found, each across the lens's axis from its light.",
   referenceGhostsFoundScaled: "{count} ghosts found, each at {scale} times its light's offset from the lens's axis.",

@@ -68,4 +68,10 @@ export interface VideoAnalysisMessages {
   stillHeight: string
   sizeThere: string
   noHeight: string
+  addToAccount: string
+  addToAccountHint: string
+  /** "{label}": the object's letter. */
+  shapeTitle: string
+  /** "{count}" shapes added. */
+  added: string
 }

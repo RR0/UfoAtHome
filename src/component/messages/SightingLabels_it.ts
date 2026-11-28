@@ -23,6 +23,8 @@ export const sightingLabels_it: SightingLabels = {
   swayTitle: "Quanto il corpo che regge lo strumento muove la vista quando non cammina: 1 per una persona in piedi, 0 per un treppiede. Vuoto: 1 (0 se il resoconto dice che il testimone era paralizzato)",
   referenceGhosts: "Riflessi nella foto",
   referenceFindGhosts: "Cerca i riflessi",
+  referenceAnalysis: "Oggetti del video",
+  referenceAnalyseVideo: "Analizza il video",
   referenceGhostsSearching: "Ricerca…",
   referenceGhostsFound: "{count} riflessi trovati, ciascuno dalla parte opposta della sua luce rispetto all'asse dell'obiettivo.",
   referenceGhostsFoundScaled: "{count} riflessi trovati, ciascuno a {scale} volte la distanza della sua luce dall'asse dell'obiettivo.",

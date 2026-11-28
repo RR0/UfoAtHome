@@ -84,6 +84,8 @@ export interface SightingLabels {
   /** The search for the ghosts of the lens in a picture — see GhostSearchView. */
   referenceGhosts: string
   referenceFindGhosts: string
+  referenceAnalysis: string
+  referenceAnalyseVideo: string
   referenceGhostsSearching: string
   referenceGhostsFound: string
   referenceGhostsFoundScaled: string

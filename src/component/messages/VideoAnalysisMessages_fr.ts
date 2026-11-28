@@ -63,5 +63,9 @@ export const videoAnalysisMessages_fr = {
   groundSpeed: "au sol",
   stillHeight: "immobile, il serait à",
   sizeThere: "un pixel là",
-  noHeight: "aucune"
+  noHeight: "aucune",
+  addToAccount: "Ajouter au témoignage",
+  addToAccountHint: "Chaque objet suivi devient une forme du témoignage, dans la direction que montrent ses pixels d'après le calage de la caméra à chaque instant (tous les dixièmes de seconde), sa taille l'angle que couvrent ses pixels. La vidéo doit d'abord être calée sur la scène, et placée à l'instant de l'enregistrement qu'elle montre.",
+  shapeTitle: "Objet {label}, relevé sur la vidéo",
+  added: "{count} formes ajoutées au témoignage"
 } satisfies VideoAnalysisMessages

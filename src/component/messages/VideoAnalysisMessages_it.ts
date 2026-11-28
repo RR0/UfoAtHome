@@ -63,5 +63,9 @@ export const videoAnalysisMessages_it = {
   groundSpeed: "al suolo",
   stillHeight: "immobile, sarebbe a",
   sizeThere: "un pixel lì",
-  noHeight: "nessuna"
+  noHeight: "nessuna",
+  addToAccount: "Aggiungi alla testimonianza",
+  addToAccountHint: "Ogni oggetto seguito diventa una forma della testimonianza, nella direzione indicata dai suoi pixel secondo l'allineamento della telecamera a ogni istante (ogni decimo di secondo), la sua dimensione l'angolo coperto dai suoi pixel. Il video deve prima essere allineato alla scena e posto all'istante della registrazione che mostra.",
+  shapeTitle: "Oggetto {label}, misurato sul video",
+  added: "{count} forme aggiunte alla testimonianza"
 } satisfies VideoAnalysisMessages

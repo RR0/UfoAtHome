@@ -1067,6 +1067,11 @@ export class SightingEditorElement extends HTMLElement {
   /** Whether the ghosts found are drawn over the scene: the reader may hide them to see the picture under them, and show them again. */
   private ghostsShown = true
   private readonly ghostsShownButton: HTMLButtonElement
+  private readonly analysisSection: HTMLElement
+  private readonly analyseVideoButton: HTMLButtonElement
+  private readonly analysisHost: HTMLElement
+  /** The analysis of a video reference, once one was asked for (see openVideoAnalysis). */
+  private videoAnalysis?: import("./video/VideoAnalysisElement.js").VideoAnalysisElement
   private readonly labelReferenceLandmarks: HTMLElement
   private readonly labelReferenceLandmarkLabel: HTMLElement
   private readonly referenceAdoptPoseButton: HTMLButtonElement
@@ -1899,6 +1904,10 @@ export class SightingEditorElement extends HTMLElement {
     this.ghostsStatus = this.shadow.getElementById("reference-ghosts-status")!
     this.findGhostsButton.addEventListener("click", () => void this.findGhosts())
     this.ghostsShownButton = this.shadow.getElementById("reference-ghosts-shown") as HTMLButtonElement
+    this.analysisSection = this.shadow.getElementById("reference-analysis-section") as HTMLElement
+    this.analyseVideoButton = this.shadow.getElementById("reference-analyse-video") as HTMLButtonElement
+    this.analysisHost = this.shadow.getElementById("reference-analysis-host") as HTMLElement
+    this.analyseVideoButton.addEventListener("click", () => void this.openVideoAnalysis())
     this.ghostsShownButton.addEventListener("click", () => {
       this.ghostsShown = !this.ghostsShown
       this.syncGhostsShown()
@@ -10535,6 +10544,45 @@ export class SightingEditorElement extends HTMLElement {
     }
   }
 
+  /**
+   * Opens the analysis of the video reference selected (see VideoAnalysisElement), loaded the first time, its file read from the reference's
+   * address and its stretch preset to the reference's own; what it follows it offers to add to the account (see addTracksToAccount).
+   */
+  private async openVideoAnalysis(): Promise<void> {
+    const reference = this.ufoElement.sighting.references.find(candidate => candidate.id === this.currentReferenceId)
+    if (!reference?.src || reference.kind !== "video") return
+    const [{ VideoAnalysisElement }, { addTracksToAccount }] = await Promise.all([import("./video/VideoAnalysisElement.js"), import("./video/TracksToAccount.js")])
+    this.tracksToAccount = addTracksToAccount
+    const analysis = this.videoAnalysis ??= document.createElement(VideoAnalysisElement.TAG) as InstanceType<typeof VideoAnalysisElement>
+    analysis.dataset.reference = reference.id
+    this.analysisHost.replaceChildren(analysis)
+    await analysis.ready
+    analysis.onAdd = result => this.addVideoTracks(reference.id, result)
+    const blob = await (await fetch(reference.src)).blob()
+    const name = reference.src.startsWith("data:") ? "video" : decodeURIComponent(reference.src.split("/").pop() ?? "video")
+    analysis.load(new File([blob], name, { type: blob.type }), reference.video?.fromS, reference.video?.toS)
+  }
+
+  /** Adds the objects an analysis followed to the account, as shapes of their own (see addTracksToAccount), and shows them. */
+  private addVideoTracks(referenceId: string, result: import("./video/VideoAnalysisElement.js").VideoAnalysisResult): number {
+    const sighting = this.ufoElement.sighting
+    const reference = sighting.references.find(candidate => candidate.id === referenceId)
+    const analysis = this.videoAnalysis
+    if (!reference || !analysis || !this.tracksToAccount) return 0
+    const ids = this.newSourceIds(result.tracks.length)
+    const count = this.tracksToAccount(sighting, reference, result, ids, label => this.said.write(undefined, analysis.shapeTitle(label), this.writingLanguage) ?? analysis.shapeTitle(label))
+    if (count > 0) {
+      this.currentSourceId = ids[0]
+      this.selectedSourceIds = new Set(ids.slice(0, count))
+    }
+    this.refreshSourceList()
+    this.ufoElement.refresh()
+    return count
+  }
+
+  /** addTracksToAccount, once the analysis's chunk has brought it (see openVideoAnalysis). */
+  private tracksToAccount?: typeof import("./video/TracksToAccount.js").addTracksToAccount
+
   /** The toggle of the ghosts found: there only when some were, saying what a click does, in the current language (never only when the
    * messages are applied: English, the template's own, is not — see loadLocaleMessages). */
   private syncGhostsShown(): void {
@@ -10551,6 +10599,10 @@ export class SightingEditorElement extends HTMLElement {
     const unreadable = !reference?.src || this.sceneElement.referenceFailure(reference.src) !== undefined
     // The search reads one still picture, which a video is not.
     this.findGhostsButton.disabled = this.searchingGhosts || unreadable || reference?.kind === "video"
+    // A video's objects are followed and measured instead (see openVideoAnalysis); an analysis open on another reference is put away.
+    this.analysisSection.hidden = reference?.kind !== "video"
+    this.analyseVideoButton.disabled = unreadable
+    if (this.videoAnalysis && this.videoAnalysis.dataset.reference !== reference?.id) this.analysisHost.replaceChildren()
     this.addReferenceLandmarkButton.disabled = unreadable
     if (unreadable && (this.armingLandmark || this.pendingLandmark)) this.disarmLandmark()
   }
@@ -12273,6 +12325,8 @@ export class SightingEditorElement extends HTMLElement {
     this.label("label-lens-glass", messages.lensGlass)
     this.label("label-reference-ghosts", messages.referenceGhosts)
     this.findGhostsButton.textContent = messages.referenceFindGhosts
+    this.label("label-reference-analysis", messages.referenceAnalysis)
+    this.analyseVideoButton.textContent = messages.referenceAnalyseVideo
     this.syncGhostsShown()
     this.label("lens-glass-none", messages.lensGlassNone)
     this.label("lens-glass-filter", messages.lensGlassFilter)

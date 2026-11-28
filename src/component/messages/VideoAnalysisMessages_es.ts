@@ -63,5 +63,9 @@ export const videoAnalysisMessages_es = {
   groundSpeed: "sobre el suelo",
   stillHeight: "inmóvil, estaría a",
   sizeThere: "un píxel allí",
-  noHeight: "ninguna"
+  noHeight: "ninguna",
+  addToAccount: "Añadir al testimonio",
+  addToAccountHint: "Cada objeto seguido se convierte en una forma del testimonio, en la dirección que indican sus píxeles según el ajuste de la cámara en cada instante (cada décima de segundo), su tamaño el ángulo que cubren sus píxeles. El vídeo debe estar primero ajustado a la escena y situado en el instante de la grabación que muestra.",
+  shapeTitle: "Objeto {label}, medido en el vídeo",
+  added: "{count} formas añadidas al testimonio"
 } satisfies VideoAnalysisMessages

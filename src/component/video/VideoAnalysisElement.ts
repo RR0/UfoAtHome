@@ -8,6 +8,14 @@ import { SpectrumChart, seriesColour } from "./SpectrumChart.js"
 import { Kinematics } from "../../engine/video/Kinematics.js"
 import type { AnalysedFrame, VideoAnalysis, VideoMeta } from "./VideoAnalysis.js"
 
+/** What an analysis hands on: the objects followed, what was measured of them, and the size of the video's frames. */
+export interface VideoAnalysisResult {
+  tracks: readonly PointTrack[]
+  measures: readonly TrackMeasure[]
+  width: number
+  height: number
+}
+
 /**
  * The analysis of a video someone gives: the stretch to read, what to look for, and the video itself with the moving points of the frame
  * shown circled over it (see MovingPoints), read in a worker as the video was encoded (see VideoAnalysis). Nothing leaves the page.
@@ -79,6 +87,13 @@ h3 { margin: 0 0 8px; font-size: 14px; }
     return input
   }
   private readonly runButton = document.createElement("button")
+  private readonly addButton = document.createElement("button")
+
+  /**
+   * Who takes the objects followed into an account (an editor, see SightingEditorElement): given, the element offers to add them, and says
+   * how many shapes it made of them. Absent, it only analyses.
+   */
+  onAdd?: (result: VideoAnalysisResult) => number
   private readonly video = document.createElement("video")
   private readonly overlay = document.createElement("canvas")
   private readonly status = document.createElement("p")
@@ -135,8 +150,10 @@ h3 { margin: 0 0 8px; font-size: 14px; }
     this.videoUrl = undefined
   }
 
-  /** Gives the element a video to analyse, as if it had been picked (a recording's reference, a test). */
-  load(file: File | undefined): void {
+  /** Gives the element a video to analyse, as if it had been picked (a recording's reference, a test), and the stretch to read when known. */
+  load(file: File | undefined, fromS?: number, toS?: number): void {
+    if (fromS !== undefined) this.fromInput.value = String(fromS)
+    if (toS !== undefined) this.toInput.value = String(toS)
     this.stop()
     this.file = file
     this.frames = []
@@ -194,6 +211,12 @@ h3 { margin: 0 0 8px; font-size: 14px; }
     this.runButton.className = "run"
     this.runButton.textContent = this.running ? m.stop : m.analyse
     this.runButton.disabled = !this.file
+    this.addButton.type = "button"
+    this.addButton.className = "add"
+    this.addButton.textContent = m.addToAccount
+    this.addButton.title = m.addToAccountHint
+    this.addButton.hidden = true
+    this.addButton.addEventListener("click", () => this.addToAccount())
     const form = document.createElement("div")
     form.className = "form"
     form.append(
@@ -230,7 +253,7 @@ h3 { margin: 0 0 8px; font-size: 14px; }
         label(m.cameraHeight, this.cameraHeightInput, "m"), label(m.cameraDepression, this.cameraDepressionInput, "°")),
       this.worldTable)
     this.world.hidden = true
-    this.shadowRoot!.replaceChildren(style, heading, form, stage, this.status, this.trackList, this.table, this.chart.element, this.world)
+    this.shadowRoot!.replaceChildren(style, heading, form, stage, this.status, this.addButton, this.trackList, this.table, this.chart.element, this.world)
     this.chart.element.hidden = true
   }
 
@@ -305,6 +328,7 @@ h3 { margin: 0 0 8px; font-size: 14px; }
       this.status.textContent = m.tracked.replace("{count}", String(this.tracks.length))
     }
     this.measures = this.tracks.length ? TrackMeasures.of(this.tracks, this.meta?.frameRate || 30) : []
+    this.addButton.hidden = !this.onAdd || this.tracks.length === 0
     this.showMeasures()
     this.drawPoints()
   }
@@ -357,6 +381,19 @@ h3 { margin: 0 0 8px; font-size: 14px; }
     })
     this.chart.show(this.measures, { frequency: m.frequency, title: m.spectrum, others: m.others })
     this.showWorld()
+  }
+
+  /** Hands the objects followed to whoever takes them into an account, and says how many shapes it made of them. */
+  private addToAccount(): void {
+    const m = this.messages
+    if (!this.onAdd || !m || !this.tracks.length) return
+    const count = this.onAdd({ tracks: this.tracks, measures: this.measures, width: this.meta?.width ?? this.video.videoWidth, height: this.meta?.height ?? this.video.videoHeight })
+    this.status.textContent = m.added.replace("{count}", String(count))
+  }
+
+  /** The title of the shape an object becomes, in this element's language. */
+  shapeTitle(label: string): string {
+    return (this.messages?.shapeTitle ?? "{label}").replace("{label}", label)
   }
 
   /** A number the person entered, undefined when blank or not one. */

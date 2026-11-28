@@ -705,6 +705,13 @@ export const html = `
     <button id="reference-ghosts-shown" type="button" aria-pressed="true" hidden></button>
     <span id="reference-ghosts-status" class="apparent-size"></span>
     </div>
+    <!-- The objects moving in a video reference, followed and measured (see VideoAnalysisElement), which can be added to the account as
+         shapes: offered for a video only, the analysis loaded when asked for. -->
+    <div class="form-section" id="reference-analysis-section" hidden>
+    <h3 class="section-title"><span id="label-reference-analysis"></span></h3>
+    <button id="reference-analyse-video" type="button"></button>
+    <div id="reference-analysis-host"></div>
+    </div>
     </div>
     <div class="form-section" data-fold="all">
     <!-- What an investigator drew over the place, from their own file (see InvestigatorTrace): lines
