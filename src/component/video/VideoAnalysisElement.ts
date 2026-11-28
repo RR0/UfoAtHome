@@ -62,6 +62,7 @@ h3 { margin: 0 0 8px; font-size: 14px; }
   private readonly toInput = document.createElement("input")
   private readonly polaritySelect = document.createElement("select")
   private readonly objectsInput = document.createElement("input")
+  private readonly heldInput = document.createElement("input")
   private readonly trackList = document.createElement("ul")
   private tracks: PointTrack[] = []
   private measures: TrackMeasure[] = []
@@ -126,6 +127,7 @@ h3 { margin: 0 0 8px; font-size: 14px; }
       input.step = "0.01"
     }
     this.fromInput.value = "0"
+    this.heldInput.type = "checkbox"
     this.objectsInput.type = "number"
     this.objectsInput.min = "1"
     this.objectsInput.step = "1"
@@ -257,6 +259,7 @@ h3 { margin: 0 0 8px; font-size: 14px; }
       label(m.to, this.toInput, "s", m.toHint),
       label(m.polarity, this.polaritySelect, undefined, m.polarityHint),
       label(m.objects, this.objectsInput, undefined, m.objectsHint),
+      VideoAnalysisElement.checkbox(this.heldInput, m.heldBackground, m.heldBackgroundHint),
       this.runButton
     )
     const stage = document.createElement("div")
@@ -304,7 +307,7 @@ h3 { margin: 0 0 8px; font-size: 14px; }
     const polarity = this.polaritySelect.value === "dark" ? "dark" : "light"
     let total = 0
     try {
-      await this.analysis.run(this.file, fromS, toS, { polarity }, meta => {
+      await this.analysis.run(this.file, fromS, toS, { polarity }, this.heldInput.checked, meta => {
         this.meta = meta
         total = Math.round(((toS ?? meta.durationS) - fromS) * meta.frameRate)
         this.analysedStretch = { fromS, toS: toS ?? meta.durationS }
@@ -428,6 +431,7 @@ h3 { margin: 0 0 8px; font-size: 14px; }
       video: { name: this.file.name, width: this.meta.width, height: this.meta.height, frameRate: this.meta.frameRate, durationS: this.meta.durationS },
       fromS: this.analysedStretch.fromS, toS: this.analysedStretch.toS,
       options: { polarity: this.polaritySelect.value === "dark" ? "dark" as const : "light" as const },
+      ...(this.heldInput.checked ? { heldBackground: true } : {}),
       ...(objects !== undefined ? { objects } : {}),
       analysedAt: new Date().toISOString(),
       software: `UfoAtHome ${__APP_VERSION__}`
@@ -446,6 +450,13 @@ h3 { margin: 0 0 8px; font-size: 14px; }
   /** The title of the shape an object becomes, in this element's language. */
   shapeTitle(label: string): string {
     return (this.messages?.shapeTitle ?? "{label}").replace("{label}", label)
+  }
+
+  /** A checkbox with its label after it and its hint. */
+  private static checkbox(input: HTMLInputElement, text: string, hint: string): HTMLLabelElement {
+    const element = document.createElement("label")
+    element.append(input, " ", text, HintElement.of(hint))
+    return element
   }
 
   /** A number the person entered, undefined when blank or not one. */

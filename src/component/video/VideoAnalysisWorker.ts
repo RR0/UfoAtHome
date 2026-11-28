@@ -1,4 +1,5 @@
 import { ALL_FORMATS, BlobSource, Input, VideoSampleSink, type VideoSample } from "mediabunny"
+import { HeldBackground } from "../../engine/video/HeldBackground.js"
 import { MovingPoints, type FoundPoint, type LumaFrame, type MovingPointsOptions } from "../../engine/video/MovingPoints.js"
 
 /** What the page asks of the worker: the moving points of every frame of a stretch of a video. */
@@ -9,6 +10,8 @@ export interface VideoAnalysisRequest {
   fromS: number
   toS?: number
   options?: MovingPointsOptions
+  /** Whether the camera holds a scene, which is then taken away from each frame before the points are looked for (see HeldBackground). */
+  heldBackground?: boolean
 }
 
 /** What the worker answers, as it goes. */
@@ -20,6 +23,10 @@ export type VideoAnalysisMessage =
 
 /** How many frames before a frame its points are tested against for having moved (see MovingPoints.find): a tenth of a second at 30/s. */
 const EARLIER = 3
+/** How long before the stretch the held background is built from, seconds: a second, about what it averages (see HeldBackground.RATE). */
+const WARM_UP_S = 1
+/** How far a point stands over what is left once the held scene is taken away: less than over a scene, which a point's own ring reads. */
+const HELD_CONTRAST = 20
 
 /**
  * The luma of a decoded frame, a byte per pixel at full range: the first plane of a YUV frame as the decoder gives it (brought from the
@@ -63,9 +70,25 @@ async function analyse(request: VideoAnalysisRequest, post: (message: VideoAnaly
   post({ kind: "meta", width: track.displayWidth, height: track.displayHeight, frameRate: stats.averagePacketRate, durationS })
   const earlier: LumaFrame[] = []
   let index = 0
-  for await (const sample of new VideoSampleSink(track).samples(request.fromS, request.toS ?? durationS)) {
+  const background = request.heldBackground ? new HeldBackground() : undefined
+  const startS = background ? Math.max(0, request.fromS - WARM_UP_S) : request.fromS
+  for await (const sample of new VideoSampleSink(track).samples(startS, request.toS ?? durationS)) {
     try {
       const luma = await lumaOf(sample)
+      if (background) {
+        const residual = background.update(luma)
+        // What the background leaves of the scene (its sharpest edges, lined up to the whole pixel only) stays where the scene is, frame after
+        // frame: tested against the residual of a few frames before, as a raw frame is, it is left out, and what crosses is not.
+        const before = earlier.length >= EARLIER ? earlier[earlier.length - EARLIER] : undefined
+        earlier.push(residual)
+        if (earlier.length > EARLIER) earlier.shift()
+        // Before the stretch, only built from.
+        if (sample.timestamp < request.fromS - 1e-6) continue
+        const points = MovingPoints.find(residual, before, { contrast: HELD_CONTRAST, moved: HELD_CONTRAST * 0.75, ...request.options })
+        post({ kind: "frame", index, t: sample.timestamp, points })
+        index++
+        continue
+      }
       const points = MovingPoints.find(luma, earlier.length >= EARLIER ? earlier[earlier.length - EARLIER] : undefined, request.options)
       post({ kind: "frame", index, t: sample.timestamp, points })
       earlier.push(luma)

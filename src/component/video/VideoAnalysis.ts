@@ -29,7 +29,7 @@ export class VideoAnalysis {
    * Reads the stretch `fromS` to `toS` of `file` and calls `onFrame` for each frame, `onMeta` first, and resolves with every frame once the
    * stretch is read.
    */
-  run(file: Blob, fromS: number, toS: number | undefined, options: MovingPointsOptions,
+  run(file: Blob, fromS: number, toS: number | undefined, options: MovingPointsOptions, heldBackground: boolean,
       onMeta: (meta: VideoMeta) => void, onFrame: (frame: AnalysedFrame) => void): Promise<AnalysedFrame[]> {
     this.stop()
     const worker = this.worker = new AnalysisWorker()
@@ -53,7 +53,7 @@ export class VideoAnalysis {
         this.stop()
         reject(new Error(event.message))
       }
-      const request: VideoAnalysisRequest = { kind: "analyse", file, fromS, toS, options }
+      const request: VideoAnalysisRequest = { kind: "analyse", file, fromS, toS, options, heldBackground }
       worker.postMessage(request)
     })
   }

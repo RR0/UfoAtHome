@@ -9,6 +9,8 @@ export interface VideoAnalysisSettings {
   fromS: number
   toS: number
   options: MovingPointsOptions
+  /** Whether the scene the camera held was taken away before the points were looked for (see HeldBackground). */
+  heldBackground?: boolean
   /** How many objects were looked for, when said. */
   objects?: number
   /** When it was analysed, an ISO date-time. */

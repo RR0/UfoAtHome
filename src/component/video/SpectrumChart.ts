@@ -27,6 +27,8 @@ export class SpectrumChart {
   private readonly tooltip = document.createElement("div")
   private readonly legend = document.createElement("div")
   private measures: readonly TrackMeasure[] = []
+  /** Each object's place among all those measured: its colour, which follows it whether or not the others have a spectrum. */
+  private slots = new Map<TrackMeasure, number>()
   private texts?: SpectrumChartTexts
   private hoverHz?: number
   private static readonly PAD = { left: 44, right: 12, top: 10, bottom: 34 }
@@ -58,17 +60,18 @@ figure.spectrum .tip i { display: inline-block; width: 8px; height: 8px; border-
   }
 
   show(measures: readonly TrackMeasure[], texts: SpectrumChartTexts): void {
+    this.slots = new Map(measures.map((measure, k) => [measure, k]))
     this.measures = measures.filter(measure => measure.brightnessSpectrum)
     this.texts = texts
     const caption = document.createElement("figcaption")
     caption.textContent = texts.title
-    this.legend.replaceChildren(...this.measures.slice(0, SERIES_LIGHT.length).map((measure, k) => {
+    this.legend.replaceChildren(...this.measures.map(measure => {
       const item = document.createElement("span")
-      item.style.setProperty("--colour", seriesColour(k, this.dark))
+      item.style.setProperty("--colour", this.colourOf(measure))
       item.textContent = measure.label
       return item
     }))
-    if (this.measures.length > SERIES_LIGHT.length) {
+    if (measures.length > SERIES_LIGHT.length) {
       const others = document.createElement("span")
       others.style.setProperty("--colour", OTHERS)
       others.textContent = texts.others
@@ -77,6 +80,10 @@ figure.spectrum .tip i { display: inline-block; width: 8px; height: 8px; border-
     this.element.replaceChildren(caption, this.legend, this.canvas, this.tooltip)
     this.element.hidden = this.measures.length === 0
     this.draw()
+  }
+
+  private colourOf(measure: TrackMeasure): string {
+    return seriesColour(this.slots.get(measure) ?? 0, this.dark)
   }
 
   private get dark(): boolean {
@@ -95,10 +102,10 @@ figure.spectrum .tip i { display: inline-block; width: 8px; height: 8px; border-
       return
     }
     const hz = this.hoverHz
-    const rows = this.measures.map((measure, k) => {
+    const rows = this.measures.map(measure => {
       const spectrum = measure.brightnessSpectrum!
       const value = spectrum.amplitudes[Math.round(hz / spectrum.hzPerBin)] ?? 0
-      return `<div><i style="--colour:${seriesColour(k, this.dark)}"></i>${measure.label} ${(value * 100).toFixed(1)} %</div>`
+      return `<div><i style="--colour:${this.colourOf(measure)}"></i>${measure.label} ${(value * 100).toFixed(1)} %</div>`
     })
     this.tooltip.innerHTML = `<div>${hz.toFixed(2)} Hz</div>${rows.join("")}`
     this.tooltip.hidden = false
@@ -152,9 +159,9 @@ figure.spectrum .tip i { display: inline-block; width: 8px; height: 8px; border-
     // One line per object, 2 px, in its colour.
     context.lineWidth = 2
     context.lineJoin = "round"
-    this.measures.forEach((measure, k) => {
+    this.measures.forEach(measure => {
       const spectrum = measure.brightnessSpectrum!
-      context.strokeStyle = seriesColour(k, this.dark)
+      context.strokeStyle = this.colourOf(measure)
       context.beginPath()
       spectrum.amplitudes.forEach((a, i) => {
         const hz = i * spectrum.hzPerBin

@@ -87,4 +87,6 @@ export interface VideoAnalysisMessages extends InputFileMessages {
   reportKnown: string
   reportPrintButton: string
   reportMethod: string
+  heldBackground: string
+  heldBackgroundHint: string
 }
