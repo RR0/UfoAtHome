@@ -1,0 +1,243 @@
+import { HostLocale, selectLocale } from "../../i18n/locale.js"
+import { HintElement } from "../HintElement.js"
+import type { VideoAnalysisMessages } from "../messages/VideoAnalysisMessages.js"
+import { UFO_SUPPORTED_LANGUAGES, VIDEO_ANALYSIS_MESSAGES, type UfoLanguage } from "../messages/index.js"
+import type { AnalysedFrame, VideoAnalysis, VideoMeta } from "./VideoAnalysis.js"
+
+/**
+ * The analysis of a video someone gives: the stretch to read, what to look for, and the video itself with the moving points of the frame
+ * shown circled over it (see MovingPoints), read in a worker as the video was encoded (see VideoAnalysis). Nothing leaves the page.
+ *
+ * The first step of what the mcDonald UAP Toolkit does on the desktop (Haqq-Misra 2026), here in the browser, meant to end in the account a
+ * recording holds: the points, then their tracks, their measures and the shapes they become.
+ *
+ * Loaded by `import()` where a video is to be analysed; its worker and the decoder with it only when an analysis starts.
+ */
+export class VideoAnalysisElement extends HTMLElement {
+  static readonly TAG = "rr0-video-analysis"
+
+  private static readonly CSS = `
+:host { display: block; font-size: 13px; line-height: 1.4; color: var(--ink, inherit); }
+.form { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 0 0 8px; }
+.form label { display: inline-flex; gap: 6px; align-items: center; }
+input[type=number] { width: 6em; }
+.stage { position: relative; display: inline-block; max-width: 100%; background: #000; }
+video { display: block; max-width: 100%; }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.status { margin: 6px 0 0; color: var(--ink-dim, inherit); min-height: 1.4em; }
+.error { color: var(--error, #d64545); }
+h3 { margin: 0 0 8px; font-size: 14px; }
+`
+
+  private messages?: VideoAnalysisMessages
+  private language?: UfoLanguage
+  private readonly fileInput = document.createElement("input")
+  private readonly fromInput = document.createElement("input")
+  private readonly toInput = document.createElement("input")
+  private readonly polaritySelect = document.createElement("select")
+  private readonly runButton = document.createElement("button")
+  private readonly video = document.createElement("video")
+  private readonly overlay = document.createElement("canvas")
+  private readonly status = document.createElement("p")
+  private file?: File
+  private videoUrl?: string
+  private meta?: VideoMeta
+  private frames: AnalysedFrame[] = []
+  private analysis?: VideoAnalysis
+  private running = false
+  private frameCallback?: number
+
+  /** Resolves once the element's words are in. */
+  readonly ready: Promise<void>
+
+  constructor() {
+    super()
+    this.attachShadow({ mode: "open" })
+    this.fileInput.type = "file"
+    this.fileInput.accept = "video/*"
+    for (const input of [this.fromInput, this.toInput]) {
+      input.type = "number"
+      input.min = "0"
+      input.step = "0.01"
+    }
+    this.fromInput.value = "0"
+    this.video.controls = true
+    this.video.muted = true
+    this.video.playsInline = true
+    this.fileInput.addEventListener("change", () => this.load(this.fileInput.files?.[0]))
+    this.runButton.addEventListener("click", () => this.running ? this.stop() : this.analyse())
+    this.video.addEventListener("loadedmetadata", () => this.sizeOverlay())
+    this.video.addEventListener("seeked", () => this.drawPoints())
+    this.video.addEventListener("timeupdate", () => this.drawPoints())
+    this.ready = this.loadLocale()
+  }
+
+  connectedCallback(): void {
+    if (!this.shadowRoot!.childElementCount && this.messages) this.build()
+  }
+
+  disconnectedCallback(): void {
+    this.stop()
+    if (this.videoUrl) URL.revokeObjectURL(this.videoUrl)
+    this.videoUrl = undefined
+  }
+
+  /** Gives the element a video to analyse, as if it had been picked (a recording's reference, a test). */
+  load(file: File | undefined): void {
+    this.stop()
+    this.file = file
+    this.frames = []
+    this.meta = undefined
+    if (this.videoUrl) URL.revokeObjectURL(this.videoUrl)
+    this.videoUrl = file ? URL.createObjectURL(file) : undefined
+    if (this.videoUrl) this.video.src = this.videoUrl
+    else this.video.removeAttribute("src")
+    this.runButton.disabled = !file
+    this.status.textContent = ""
+    this.drawPoints()
+  }
+
+  /** The frames analysed so far. */
+  get analysed(): readonly AnalysedFrame[] {
+    return this.frames
+  }
+
+  private async loadLocale(): Promise<void> {
+    const language = selectLocale(HostLocale.preferencesFor(this), UFO_SUPPORTED_LANGUAGES) as UfoLanguage
+    this.messages = await VIDEO_ANALYSIS_MESSAGES.load(language)
+    this.language = language
+    this.build()
+  }
+
+  private build(): void {
+    const m = this.messages!
+    HintElement.register()
+    const style = document.createElement("style")
+    style.textContent = VideoAnalysisElement.CSS + HintElement.CSS
+    const heading = document.createElement("h3")
+    heading.append(m.heading, " ", HintElement.of(m.hint))
+    const label = (text: string, field: HTMLElement, unit?: string, hint?: string) => {
+      const element = document.createElement("label")
+      element.append(text, " ", field)
+      if (unit) element.append(" ", unit)
+      if (hint) element.append(HintElement.of(hint))
+      return element
+    }
+    this.polaritySelect.replaceChildren(
+      new Option(m.polarityLight, "light"),
+      new Option(m.polarityDark, "dark")
+    )
+    this.runButton.type = "button"
+    this.runButton.className = "run"
+    this.runButton.textContent = this.running ? m.stop : m.analyse
+    this.runButton.disabled = !this.file
+    const form = document.createElement("div")
+    form.className = "form"
+    form.append(
+      label(m.file, this.fileInput),
+      label(m.from, this.fromInput, "s"),
+      label(m.to, this.toInput, "s", m.toHint),
+      label(m.polarity, this.polaritySelect, undefined, m.polarityHint),
+      this.runButton
+    )
+    const stage = document.createElement("div")
+    stage.className = "stage"
+    stage.append(this.video, this.overlay)
+    this.status.className = "status"
+    this.shadowRoot!.replaceChildren(style, heading, form, stage, this.status)
+  }
+
+  private async analyse(): Promise<void> {
+    const m = this.messages
+    if (!this.file || !m) return
+    const { VideoAnalysis } = await import("./VideoAnalysis.js")
+    this.analysis ??= new VideoAnalysis()
+    this.frames = []
+    this.running = true
+    this.runButton.textContent = m.stop
+    this.status.classList.remove("error")
+    const fromS = Number(this.fromInput.value) || 0
+    const toS = this.toInput.value === "" ? undefined : Number(this.toInput.value)
+    const polarity = this.polaritySelect.value === "dark" ? "dark" : "light"
+    let total = 0
+    try {
+      await this.analysis.run(this.file, fromS, toS, { polarity }, meta => {
+        this.meta = meta
+        total = Math.round(((toS ?? meta.durationS) - fromS) * meta.frameRate)
+      }, frame => {
+        this.frames.push(frame)
+        if (frame.index % 10 === 0) this.status.textContent = m.progress.replace("{done}", String(frame.index + 1)).replace("{total}", String(total))
+      })
+      this.summarize()
+    } catch (error) {
+      if (this.running) {
+        this.status.classList.add("error")
+        this.status.textContent = m.failed + (error instanceof Error ? error.message : String(error))
+      }
+    } finally {
+      this.running = false
+      this.runButton.textContent = m.analyse
+      this.drawPoints()
+    }
+  }
+
+  private stop(): void {
+    this.analysis?.stop()
+    if (this.running && this.messages) this.summarize()
+    this.running = false
+    if (this.messages) this.runButton.textContent = this.messages.analyse
+  }
+
+  private summarize(): void {
+    const m = this.messages!
+    const counts = this.frames.map(frame => frame.points.length)
+    const mean = counts.length ? counts.reduce((a, b) => a + b, 0) / counts.length : 0
+    const format = new Intl.NumberFormat(this.language, { maximumFractionDigits: 1 })
+    this.status.textContent = m.summary.replace("{frames}", String(counts.length)).replace("{points}", format.format(mean))
+      .replace("{most}", String(counts.length ? Math.max(...counts) : 0))
+  }
+
+  private sizeOverlay(): void {
+    this.overlay.width = this.video.videoWidth
+    this.overlay.height = this.video.videoHeight
+    this.drawPoints()
+  }
+
+  /** The frame analysed nearest the video's current time, if one is within half a frame of it. */
+  private frameAt(t: number): AnalysedFrame | undefined {
+    if (!this.frames.length) return undefined
+    let best = this.frames[0]
+    for (const frame of this.frames) if (Math.abs(frame.t - t) < Math.abs(best.t - t)) best = frame
+    const half = 0.5 / (this.meta?.frameRate || 30)
+    return Math.abs(best.t - t) <= half ? best : undefined
+  }
+
+  /** Circles the moving points of the frame shown, following the video frame by frame while it plays. */
+  private drawPoints(): void {
+    const context = this.overlay.getContext("2d")
+    if (!context) return
+    context.clearRect(0, 0, this.overlay.width, this.overlay.height)
+    const frame = this.frameAt(this.video.currentTime)
+    if (frame) {
+      context.strokeStyle = "#ff3b30"
+      context.lineWidth = Math.max(1.5, this.overlay.width / 640)
+      const r = Math.max(6, this.overlay.width / 160)
+      for (const point of frame.points) {
+        context.beginPath()
+        context.arc(point.x, point.y, r, 0, 2 * Math.PI)
+        context.stroke()
+      }
+      if (!this.running && this.messages) {
+        this.status.textContent = this.messages.framePoints.replace("{count}", String(frame.points.length))
+      }
+    }
+    if (!this.video.paused && this.frameCallback === undefined && "requestVideoFrameCallback" in this.video) {
+      this.frameCallback = this.video.requestVideoFrameCallback(() => {
+        this.frameCallback = undefined
+        this.drawPoints()
+      })
+    }
+  }
+}
+
+if (!customElements.get(VideoAnalysisElement.TAG)) customElements.define(VideoAnalysisElement.TAG, VideoAnalysisElement)

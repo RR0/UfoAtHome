@@ -1,6 +1,7 @@
 import { Messages } from "../../i18n/MessageCatalog.js"
 import type { CaseExportMessages } from "./CaseExportMessages.js"
 import type { ReadingSensitivityMessages } from "./ReadingSensitivityMessages.js"
+import type { VideoAnalysisMessages } from "./VideoAnalysisMessages.js"
 import type { HvsMessages } from "./HvsMessages.js"
 import type { ScenarioSweepMessages } from "./ScenarioSweepMessages.js"
 import type { UfoMessages } from "./UfoMessages.js"
@@ -148,6 +149,14 @@ const readingSensitivityLoaders: Record<UfoLanguage, () => Promise<ReadingSensit
 
 /** The texts of a reading's sensitivity, shown by the case's player and its editor alike (see ReadingSensitivityElement). */
 export const READING_SENSITIVITY_MESSAGES = Messages.catalog<ReadingSensitivityMessages>(readingSensitivityLoaders)
+
+/** The texts of the analysis of a video (see VideoAnalysisElement). */
+export const VIDEO_ANALYSIS_MESSAGES = Messages.catalog<VideoAnalysisMessages>({
+  en: () => import("./VideoAnalysisMessages_en.js").then(m => m.videoAnalysisMessages_en),
+  fr: () => import("./VideoAnalysisMessages_fr.js").then(m => m.videoAnalysisMessages_fr),
+  es: () => import("./VideoAnalysisMessages_es.js").then(m => m.videoAnalysisMessages_es),
+  it: () => import("./VideoAnalysisMessages_it.js").then(m => m.videoAnalysisMessages_it)
+})
 
 const hvsLoaders: Record<UfoLanguage, () => Promise<HvsMessages>> = {
   en: () => import("./HvsMessages_en.js").then(m => m.hvsMessages_en),
