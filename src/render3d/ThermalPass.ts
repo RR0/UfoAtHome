@@ -23,9 +23,11 @@ export interface ThermalConditions {
 
 /**
  * What an object of the scene is in a thermal picture: a surface at a temperature, or nothing at all ("hidden": the stars, the sky's dome
- * and glows, the lens's flare, what only exists in visible light), or whatever its parent is ("inherit").
+ * and glows, the lens's flare, what only exists in visible light), or whatever its parent is ("inherit"), or, for it and everything under
+ * it, at the temperature of the air wherever it is at this frame ("in-air": what moves, a phenomenon's body, a bird), unless a part
+ * states its own (`userData.thermal`, a ThermalSurface: an engine's exhaust).
  */
-export type ThermalRole = ThermalSurface | "hidden" | "inherit"
+export type ThermalRole = ThermalSurface | "hidden" | "inherit" | "in-air"
 
 /** A ground mesh: drawn as a surface, except where it lies under the sea, which the pass draws itself (see ThermalPass). */
 export interface ThermalGround extends ThermalSurface {
@@ -331,7 +333,7 @@ export class ThermalPass {
     this.inverseViewProjection.multiplyMatrices(camera.matrixWorld, camera.projectionMatrixInverse)
     ;(this.background.uniforms.uCamera.value as Vector3).setFromMatrixPosition(camera.matrixWorld)
 
-    this.sortScene(scene, roleOf)
+    this.sortScene(scene, roleOf, conditions)
     const background = scene.background
     const autoClear = renderer.autoClear
     scene.background = null
@@ -375,28 +377,26 @@ export class ThermalPass {
    * Finds what every object is, as the tree inherits it: a surface to draw with its temperature, or hidden for this frame (restored once
    * the frame is drawn). What cannot be drawn as a surface (points, lines, sprites) is hidden whatever its role.
    */
-  private sortScene(scene: Scene, roleOf: (object: Object3D) => ThermalRole): void {
-    const visit = (object: Object3D, inherited: ThermalSurface | undefined): void => {
+  private sortScene(scene: Scene, roleOf: (object: Object3D) => ThermalRole, conditions: ThermalConditions): void {
+    const visit = (object: Object3D, inherited: ThermalSurface | "in-air" | undefined): void => {
       if (!object.visible) return
-      const role = roleOf(object)
-      if (role === "hidden") {
+      // Under what moves, nothing is asked of the scene's own roles: only what a part states of itself.
+      const role: ThermalRole = inherited === "in-air" ? (object.userData.thermal as ThermalSurface | undefined) ?? "in-air" : roleOf(object)
+      if (role === "hidden" || object instanceof Points || object instanceof Line || object instanceof Sprite) {
         object.visible = false
         this.hidden.push(object)
         return
       }
       const surface = role === "inherit" ? inherited : role
-      if (object instanceof Points || object instanceof Line || object instanceof Sprite) {
-        object.visible = false
-        this.hidden.push(object)
-        return
-      }
       if (object instanceof Mesh) {
         if (!surface) {
           object.visible = false
           this.hidden.push(object)
           return
         }
-        this.surfaces.set(object, surface)
+        this.surfaces.set(object, surface === "in-air"
+          ? { temperatureK: Thermal.airTemperatureK(conditions.surfaceAirK, object.matrixWorld.elements[13] - conditions.seaLevelY), emissivity: Thermal.DEFAULT_EMISSIVITY }
+          : surface)
       }
       for (const child of object.children) visit(child, surface)
     }

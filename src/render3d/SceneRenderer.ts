@@ -6527,6 +6527,7 @@ export class SceneRenderer {
   private thermalPassLoading?: Promise<void>
   /** What each object that does not move is in a thermal picture (see thermalRoleOf): kept, since the decor's heights never change. */
   private thermalRoles = new WeakMap<Object3D, import("./ThermalPass.js").ThermalRole>()
+  private thermalRolesKey = ""
 
   /**
    * Draws the frame as a thermal camera records it (see ThermalPass). Until the pass's chunk has arrived, the frame is left black: what a
@@ -6552,6 +6553,11 @@ export class SceneRenderer {
       vapourGm3: this.weather.relativeHumidity !== undefined ? Thermal.vapourDensity(airC, this.weather.relativeHumidity) : Thermal.DEFAULT_VAPOUR_G_M3,
       seaLevelY: -this.siteElevationM
     }
+    const key = `${conditions.surfaceAirK} ${conditions.seaK} ${conditions.seaLevelY}`
+    if (key !== this.thermalRolesKey) {
+      this.thermalRoles = new WeakMap()
+      this.thermalRolesKey = key
+    }
     this.thermalPass.render(this.renderer, this.scene, this.camera, medium, conditions, object => this.thermalRoleOf(object, conditions),
       overlays ? () => overlays() : undefined)
   }
@@ -6568,33 +6574,25 @@ export class SceneRenderer {
   private thermalRoleOf(object: Object3D, conditions: { surfaceAirK: number, seaK: number, seaLevelY: number }): import("./ThermalPass.js").ThermalRole {
     const stated = object.userData.thermal as import("./ThermalPass.js").ThermalRole | undefined
     if (stated) return stated
-    if (object === this.celestialGroup || object === this.lensFlare?.mesh || object === this.cloudMesh || object === this.cirrusMesh
-      || this.layeredClouds?.meshes.includes(object as Mesh)) return "hidden"
-    const air = (y: number) => Thermal.airTemperatureK(conditions.surfaceAirK, y - conditions.seaLevelY)
-    if (object === this.groundMesh || object === this.terrainMesh || object === this.farRing?.mesh || object === this.lookPatch?.mesh) {
-      return { temperatureK: conditions.surfaceAirK, emissivity: SceneRenderer.GROUND_EMISSIVITY, ground: true } as import("./ThermalPass.js").ThermalGround
-    }
-    if (object === this.waterSystem?.group) return { temperatureK: conditions.seaK, emissivity: 1, water: true }
-    if (object === this.bodySystem.group) return "inherit"
-    // A body moves: its air is read where it is now. It and its parts are under the bodies' group.
-    if (this.isUnderBodies(object)) {
-      return object instanceof Mesh ? { temperatureK: air(object.matrixWorld.elements[13]), emissivity: Thermal.DEFAULT_EMISSIVITY } : "inherit"
-    }
-    if (!(object instanceof Mesh)) return "inherit"
     const known = this.thermalRoles.get(object)
     if (known) return known
-    const role = { temperatureK: air(object.matrixWorld.elements[13]), emissivity: Thermal.DEFAULT_EMISSIVITY }
+    let role: import("./ThermalPass.js").ThermalRole
+    if (object === this.celestialGroup || object === this.lensFlare?.mesh || object === this.cloudMesh || object === this.cirrusMesh
+      || this.layeredClouds?.meshes.includes(object as Mesh)) role = "hidden"
+    else if (object === this.groundMesh || object === this.terrainMesh || object === this.farRing?.mesh || object === this.lookPatch?.mesh) {
+      role = { temperatureK: conditions.surfaceAirK, emissivity: SceneRenderer.GROUND_EMISSIVITY, ground: true } as import("./ThermalPass.js").ThermalGround
+    } else if (object === this.waterSystem?.group) role = { temperatureK: conditions.seaK, emissivity: 1, water: true }
+    // A body moves: the air it is in is read where it is at each frame (see ThermalPass).
+    else if (object === this.bodySystem.group) role = "in-air"
+    else if (!(object instanceof Mesh)) role = "inherit"
+    else role = { temperatureK: Thermal.airTemperatureK(conditions.surfaceAirK, object.matrixWorld.elements[13] - conditions.seaLevelY), emissivity: Thermal.DEFAULT_EMISSIVITY }
+    // Kept for the next frames, since none of it moves; the temperatures it holds are the weather's, so a new weather forgets them all.
     this.thermalRoles.set(object, role)
     return role
   }
 
   /** Sand, soil, a field: nearly black in the thermal infrared (0.9 to 0.95). */
   static readonly GROUND_EMISSIVITY = 0.93
-
-  private isUnderBodies(object: Object3D): boolean {
-    for (let parent = object.parent; parent; parent = parent.parent) if (parent === this.bodySystem.group) return true
-    return false
-  }
 
   private usableEquidistantPass(): EquidistantProjectionPass | undefined {
     if (this.projectionKind !== "equidistant" || this.eyeAsLens) return undefined
