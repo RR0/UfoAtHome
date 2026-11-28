@@ -259,8 +259,9 @@ void main() {
 `
 
 /**
- * The display's gain, as a camera's automatic gain follows its frame: the mean temperature of this frame and its spread (the radiance
- * target read on a 64 by 36 grid, in one pixel, so nothing is read back to the processor), let into the gain held so far by `uFollow`, the share of the way a
+ * The display's gain, as a camera's automatic gain follows its frame: the mean temperature of this frame, its mean square, its coldest and
+ * its warmest (the radiance target read on a 160 by 90 grid, in one pixel, so nothing is read back to the processor: fine enough that the
+ * Sun's disc, ten pixels across in a 50° field, is not missed), let into the gain held so far by `uFollow`, the share of the way a
  * display's gain goes in the time since the last frame (see ThermalPass.GAIN_FOLLOW_S).
  */
 const GAIN_FRAGMENT = `
@@ -268,31 +269,46 @@ precision highp float;
 uniform sampler2D uRadiance;
 uniform sampler2D uPrevious;
 uniform float uFollow;
-const int COLUMNS = 64;
-const int ROWS = 36;
+const int COLUMNS = 160;
+const int ROWS = 90;
 void main() {
-  // The frame's mean and mean square, from a grid of its pixels, each read between four (a 902-pixel frame is read every 14 pixels).
   vec2 sum = vec2(0.0);
+  float low = 1e9;
+  float high = -1e9;
   for (int j = 0; j < ROWS; j++) {
     for (int i = 0; i < COLUMNS; i++) {
-      sum += texture2D(uRadiance, (vec2(float(i), float(j)) + 0.5) / vec2(float(COLUMNS), float(ROWS))).gb;
+      vec2 k = texture2D(uRadiance, (vec2(float(i), float(j)) + 0.5) / vec2(float(COLUMNS), float(ROWS))).gb;
+      sum += k;
+      low = min(low, k.x);
+      high = max(high, k.x);
     }
   }
-  vec2 now = sum / float(COLUMNS * ROWS);
-  vec2 before = texture2D(uPrevious, vec2(0.5)).rg;
-  gl_FragColor = vec4(mix(before, now, uFollow), 0.0, 1.0);
+  vec4 now = vec4(sum / float(COLUMNS * ROWS), low, high);
+  vec4 before = texture2D(uPrevious, vec2(0.5));
+  gl_FragColor = mix(before, now, uFollow);
 }
 `
 
 /** How many classes of temperature the equalizing gain counts the frame in (see HISTOGRAM_FRAGMENT). */
-const BINS = 64
-/** How many spreads of the frame's temperatures on either side of its mean the classes cover. */
-const HISTOGRAM_SPREADS = "4.0"
+const BINS = 128
+
+/**
+ * The scale the equalizing gain's classes are drawn on: a temperature's distance from the frame's mean in spreads, compressed beyond a
+ * spread or two (asinh: straight near the mean, logarithmic far from it). The classes span the frame's coldest to its warmest, so that
+ * the scene keeps classes fine enough for its few kelvins and the Sun at 650 °C and its glint at 150 °C still fall in classes of their
+ * own: on a straight scale a thermal core needs thousands of classes for that, on this one a hundred do.
+ */
+const SCALE_GLSL = `
+float scaleOf(float k, vec4 gain) {
+  float spread = max(sqrt(max(gain.y - gain.x * gain.x, 0.0)), 0.5);
+  return asinh((k - gain.x) / spread);
+}
+`
 
 /**
  * The equalizing gain's histogram (see ThermalGainMode): one pixel per class of temperature, counting the share of the frame's grid in it,
  * clipped at a plateau so that no one temperature (a sky, a sea) takes all the greys, then let into the histogram held so far as the
- * gain is (see GAIN_FRAGMENT). The classes cover the held mean plus or minus four held spreads.
+ * gain is (see GAIN_FRAGMENT). The classes cover the frame's coldest to its warmest on a compressed scale (see SCALE_GLSL).
  */
 const HISTOGRAM_FRAGMENT = `
 precision highp float;
@@ -304,17 +320,17 @@ uniform float uPlateau;
 const int COLUMNS = 64;
 const int ROWS = 36;
 const float BINS = ${BINS}.0;
+${SCALE_GLSL}
 void main() {
-  vec2 moments = texture2D(uGain, vec2(0.5)).rg;
-  float spread = max(sqrt(max(moments.y - moments.x * moments.x, 0.0)), 0.5);
-  float low = moments.x - ${HISTOGRAM_SPREADS} * spread;
-  float width = 2.0 * ${HISTOGRAM_SPREADS} * spread / BINS;
+  vec4 gain = texture2D(uGain, vec2(0.5));
+  float low = scaleOf(gain.z, gain);
+  float width = max(scaleOf(gain.w, gain) - low, 1e-3) / BINS;
   float bin = floor(gl_FragCoord.x);
   float count = 0.0;
   for (int j = 0; j < ROWS; j++) {
     for (int i = 0; i < COLUMNS; i++) {
       float k = texture2D(uRadiance, (vec2(float(i), float(j)) + 0.5) / vec2(float(COLUMNS), float(ROWS))).g;
-      float b = clamp(floor((k - low) / width), 0.0, BINS - 1.0);
+      float b = clamp(floor((scaleOf(k, gain) - low) / width), 0.0, BINS - 1.0);
       count += b == bin ? 1.0 : 0.0;
     }
   }
@@ -350,6 +366,7 @@ uniform float uLevelK;
 uniform float uSpanK;
 uniform sampler2D uHistogram;
 const float BINS = ${BINS}.0;
+${SCALE_GLSL}
 varying vec2 vUv;
 float brightnessK(float l) {
   return 14387.77 / (uLambda * log(1.0 + 1.191042e8 / (pow(uLambda, 5.0) * max(l, 1e-12))));
@@ -383,9 +400,15 @@ void main() {
   float k = brightnessK(l) + noise;
   float g;
   if (uGainMode > 1.5) {
-    // Equalized: the share of the (clipped) histogram below this temperature, the class it falls in counted in proportion.
-    float low = meanK - ${HISTOGRAM_SPREADS} * spreadK;
-    float x = clamp((k - low) / (2.0 * ${HISTOGRAM_SPREADS} * spreadK) * BINS, 0.0, BINS);
+    // Equalized: the share of the (clipped) histogram below this temperature, the class it falls in counted in proportion, half and half
+    // with where it stands on the compressed scale (ASSUMED share): the rank alone gives the scene its detail but puts the Sun and its
+    // glint, a few pixels each at the top of the ranks, at the same black; the scale keeps them in their order.
+    vec4 gain = texture2D(uGain, vec2(0.5));
+    float kRel = k - uRefK;
+    float low = scaleOf(gain.z, gain);
+    float range = max(scaleOf(gain.w, gain) - low, 1e-3);
+    float position = clamp((scaleOf(kRel, gain) - low) / range, 0.0, 1.0);
+    float x = position * BINS;
     float below = 0.0;
     float total = 0.0;
     for (int i = 0; i < ${BINS}; i++) {
@@ -393,7 +416,7 @@ void main() {
       below += share * clamp(x - float(i), 0.0, 1.0);
       total += share;
     }
-    g = total > 0.0 ? below / total : 0.5;
+    g = 0.5 * (total > 0.0 ? below / total : 0.5) + 0.5 * position;
   } else if (uGainMode > 0.5) {
     // Manual: the operator's level at mid-grey, their span from black to white.
     g = clamp(0.5 + (k - uLevelK) / uSpanK, 0.0, 1.0);
