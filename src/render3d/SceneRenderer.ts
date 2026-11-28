@@ -6507,7 +6507,8 @@ export class SceneRenderer {
   }
 
   private usableGhostPass(): GhostPass | undefined {
-    if (!this.ghostOptics?.ghosts.length) return undefined
+    // A thermal camera's ghosts are of its own (its optics' narcissus, the hot spot in the middle of PURSUE's pictures), not modelled.
+    if (!this.ghostOptics?.ghosts.length || this.medium?.thermal) return undefined
     const size = this.renderer.getDrawingBufferSize(new Vector2())
     if (!this.ghostPass) this.ghostPass = new GhostPass(size.x, size.y)
     else this.ghostPass.resize(size.x, size.y)
