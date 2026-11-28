@@ -71,5 +71,14 @@ export const videoAnalysisMessages_it = {
   addToAccount: "Aggiungi alla testimonianza",
   addToAccountHint: "Ogni oggetto seguito diventa una forma della testimonianza, nella direzione indicata dai suoi pixel secondo l'allineamento della telecamera a ogni istante (ogni decimo di secondo), la sua dimensione l'angolo coperto dai suoi pixel. Il video deve prima essere allineato alla scena e posto all'istante della registrazione che mostra.",
   shapeTitle: "Oggetto {label}, misurato sul video",
-  added: "{count} forme aggiunte alla testimonianza"
+  added: "{count} forme aggiunte alla testimonianza",
+  reportHtml: "Rapporto (HTML)",
+  reportJson: "Dati (JSON)",
+  reportPrint: "Stampa / PDF",
+  reportTitle: "Analisi del video {name}",
+  reportMeta: "{frames} immagini lette, da {from} s a {to} s, analizzate il {date} con {software}.",
+  reportTracks: "Traiettorie nell'immagine",
+  reportKnown: "Ciò che si sa della telecamera e della scena",
+  reportPrintButton: "Stampa",
+  reportMethod: "Ogni immagine del tratto è stata letta così com'era codificata (WebCodecs, tramite mediabunny), la sola luminosità. In ognuna si sono tenute le piccole macchie che spiccano da un anello di 10 pixel attorno, ricadute entro 5 pixel e non altrettanto chiare nello stesso punto tre immagini prima: ciò che lo schermo disegna sopra l'immagine senza mai muoversi è stato scartato. Le macchie sono state seguite da un'immagine all'altra in una traccia per oggetto, ogni oggetto atteso dove la sua velocità lo portava, le macchie attribuite agli oggetti con la minima distanza totale (metodo ungherese di Kuhn), un oggetto senza macchia prolungato per 8 immagini al massimo. Il metodo segue quello del mcDonald UAP Toolkit (Haqq-Misra 2026)."
 } satisfies VideoAnalysisMessages

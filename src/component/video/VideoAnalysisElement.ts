@@ -6,7 +6,7 @@ import { UFO_SUPPORTED_LANGUAGES, VIDEO_ANALYSIS_MESSAGES, type UfoLanguage } fr
 import { PointTracks, type PointTrack } from "../../engine/video/PointTracks.js"
 import { TrackMeasures, type Beat, type TrackMeasure } from "../../engine/video/TrackMeasures.js"
 import { SpectrumChart, seriesColour } from "./SpectrumChart.js"
-import { Kinematics } from "../../engine/video/Kinematics.js"
+import { Kinematics, type WorldInputs } from "../../engine/video/Kinematics.js"
 import type { AnalysedFrame, VideoAnalysis, VideoMeta } from "./VideoAnalysis.js"
 
 /** What an analysis hands on: the objects followed, what was measured of them, and the size of the video's frames. */
@@ -89,6 +89,9 @@ h3 { margin: 0 0 8px; font-size: 14px; }
   }
   private readonly runButton = document.createElement("button")
   private readonly addButton = document.createElement("button")
+  private readonly exportBar = document.createElement("div")
+  /** The stretch the frames analysed were read from, and how many objects were looked for. */
+  private analysedStretch?: { fromS: number, toS: number, objects?: number }
 
   /**
    * Who takes the objects followed into an account (an editor, see SightingEditorElement): given, the element offers to add them, and says
@@ -237,6 +240,15 @@ h3 { margin: 0 0 8px; font-size: 14px; }
     this.addButton.hidden = true
     this.addButton.addEventListener("click", () => this.addToAccount())
     this.fileInput.messages = m
+    this.exportBar.className = "form exports"
+    this.exportBar.hidden = true
+    this.exportBar.replaceChildren(...([["html", m.reportHtml], ["json", m.reportJson], ["print", m.reportPrint]] as const).map(([format, text]) => {
+      const button = document.createElement("button")
+      button.type = "button"
+      button.textContent = text
+      button.addEventListener("click", () => void this.export(format))
+      return button
+    }))
     const form = document.createElement("div")
     form.className = "form"
     form.append(
@@ -273,7 +285,7 @@ h3 { margin: 0 0 8px; font-size: 14px; }
         label(m.cameraHeight, this.cameraHeightInput, "m"), label(m.cameraDepression, this.cameraDepressionInput, "°")),
       this.worldTable)
     this.world.hidden = true
-    this.shadowRoot!.replaceChildren(style, heading, form, stage, this.status, this.addButton, this.trackList, this.table, this.chart.element, this.world)
+    this.shadowRoot!.replaceChildren(style, heading, form, stage, this.status, this.addButton, this.trackList, this.table, this.chart.element, this.world, this.exportBar)
     this.chart.element.hidden = true
   }
 
@@ -288,12 +300,14 @@ h3 { margin: 0 0 8px; font-size: 14px; }
     this.status.classList.remove("error")
     const fromS = Number(this.fromInput.value) || 0
     const toS = this.toInput.value === "" ? undefined : Number(this.toInput.value)
+    this.analysedStretch = { fromS, toS: toS ?? 0 }
     const polarity = this.polaritySelect.value === "dark" ? "dark" : "light"
     let total = 0
     try {
       await this.analysis.run(this.file, fromS, toS, { polarity }, meta => {
         this.meta = meta
         total = Math.round(((toS ?? meta.durationS) - fromS) * meta.frameRate)
+        this.analysedStretch = { fromS, toS: toS ?? meta.durationS }
       }, frame => {
         this.frames.push(frame)
         if (frame.index % 10 === 0) this.status.textContent = m.progress.replace("{done}", String(frame.index + 1)).replace("{total}", String(total))
@@ -349,6 +363,7 @@ h3 { margin: 0 0 8px; font-size: 14px; }
     }
     this.measures = this.tracks.length ? TrackMeasures.of(this.tracks, this.meta?.frameRate || 30) : []
     this.addButton.hidden = !this.onAdd || this.tracks.length === 0
+    this.exportBar.hidden = this.measures.length === 0
     this.showMeasures()
     this.drawPoints()
   }
@@ -403,6 +418,23 @@ h3 { margin: 0 0 8px; font-size: 14px; }
     this.showWorld()
   }
 
+  /** Hands out the analysis as a page, its data, or the page printed (see VideoAnalysisExport, loaded only now). */
+  private async export(format: "html" | "json" | "print"): Promise<void> {
+    const m = this.messages
+    if (!m || !this.file || !this.meta || !this.analysedStretch) return
+    const { VideoAnalysisExport } = await import("./VideoAnalysisExport.js")
+    const objects = this.objectsInput.value === "" ? undefined : Math.max(1, Math.round(Number(this.objectsInput.value)))
+    const settings = {
+      video: { name: this.file.name, width: this.meta.width, height: this.meta.height, frameRate: this.meta.frameRate, durationS: this.meta.durationS },
+      fromS: this.analysedStretch.fromS, toS: this.analysedStretch.toS,
+      options: { polarity: this.polaritySelect.value === "dark" ? "dark" as const : "light" as const },
+      ...(objects !== undefined ? { objects } : {}),
+      analysedAt: new Date().toISOString(),
+      software: `UfoAtHome ${__APP_VERSION__}`
+    }
+    VideoAnalysisExport.export(format, settings, this.frames.length, this.tracks, this.measures, this.worldInputs, m, this.language ?? "en")
+  }
+
   /** Hands the objects followed to whoever takes them into an account, and says how many shapes it made of them. */
   private addToAccount(): void {
     const m = this.messages
@@ -433,29 +465,15 @@ h3 { margin: 0 0 8px; font-size: 14px; }
     this.world.hidden = this.measures.length === 0
     this.worldTable.replaceChildren()
     if (!this.measures.length) return
-    const width = this.meta?.width ?? this.video.videoWidth
-    const field = VideoAnalysisElement.valueOf(this.fieldInput)
-    const radPerPx = field && width ? Kinematics.radiansPerPixel(field, width) : undefined
+    const world = Kinematics.world(this.measures, this.worldInputs, this.meta?.width ?? this.video.videoWidth)
     const decimals = (digits: number) => new Intl.NumberFormat(this.language, { maximumFractionDigits: digits, minimumFractionDigits: 0 })
-    this.fieldOutput.textContent = radPerPx ? "= " + m.perPixel.replace("{value}", decimals(1).format(radPerPx * 1e6)) : ""
+    this.fieldOutput.textContent = world.radPerPx ? "= " + m.perPixel.replace("{value}", decimals(1).format(world.radPerPx * 1e6)) : ""
     const distanceText = (metres: number) => metres >= 1000 ? `${decimals(1).format(metres / 1000)} km` : `${decimals(0).format(metres)} m`
     const speedText = (ms: number) => `${decimals(0).format(ms * 3.6)} km/h`
     // In miles an hour as well where it is what a military report states: the speed a targeting system gives over the ground.
     const reportedSpeedText = (ms: number) => `${speedText(ms)} (${decimals(0).format(ms / Kinematics.MPH_MS)} mph)`
-    const sizeText = (metres: number) => metres >= 1 ? `${decimals(1).format(metres)} m` : `${decimals(0).format(metres * 100)} cm`
-    // A known length: metres a pixel at its distance, and that distance if the field is known.
-    const lengthM = VideoAnalysisElement.valueOf(this.referenceMInput)
-    const lengthPx = VideoAnalysisElement.valueOf(this.referencePxInput)
-    const reference = lengthM && lengthPx ? Kinematics.metresPerPixel(lengthM, lengthPx) : undefined
-    this.referenceOutput.textContent = reference && radPerPx && lengthM && lengthPx
-      ? m.referenceDistance.replace("{distance}", distanceText(Kinematics.distanceOf(lengthM, lengthPx, radPerPx))) : ""
-    const distances = radPerPx ? this.distancesInput.value.split(/[\s;]+/).map(v => Number(v.replace(",", "."))).filter(v => Number.isFinite(v) && v > 0).map(km => km * 1000) : []
-    // A camera on an aircraft holding the ground.
-    const knots = VideoAnalysisElement.valueOf(this.cameraSpeedInput)
-    const cameraHeight = VideoAnalysisElement.valueOf(this.cameraHeightInput)
-    const depression = VideoAnalysisElement.valueOf(this.cameraDepressionInput)
-    const airborne = radPerPx && knots && cameraHeight && depression
-      ? (this.cameraIndicatedInput.checked ? Kinematics.trueAirspeed(knots * Kinematics.KNOT_MS, cameraHeight) : knots * Kinematics.KNOT_MS) : undefined
+    const sizeText = (metres?: number) => metres === undefined ? "–" : metres >= 1 ? `${decimals(1).format(metres)} m` : `${decimals(0).format(metres * 100)} cm`
+    this.referenceOutput.textContent = world.referenceDistanceM !== undefined ? m.referenceDistance.replace("{distance}", distanceText(world.referenceDistanceM)) : ""
     const head = this.worldTable.createTHead().insertRow()
     const th = (text: string) => {
       const cell = document.createElement("th")
@@ -464,33 +482,47 @@ h3 { margin: 0 0 8px; font-size: 14px; }
     }
     th(m.object)
     th(m.sizeOnScreen)
-    if (reference) th(m.atReference)
-    for (const metres of distances) th(m.atDistance.replace("{distance}", distanceText(metres)))
+    const first = world.objects[0]
+    if (first?.atReference) th(m.atReference)
+    for (const at of first?.atDistances ?? []) th(m.atDistance.replace("{distance}", distanceText(at.distanceM)))
+    const airborne = world.trueAirspeedMs !== undefined
     if (airborne) {
       th(m.groundSpeed)
       th(m.stillHeight)
       th(m.sizeThere)
     }
     const body = this.worldTable.createTBody()
-    this.measures.forEach((measure, k) => {
+    world.objects.forEach((object, k) => {
       const row = body.insertRow()
       const name = row.insertCell()
       const swatch = document.createElement("i")
       swatch.style.setProperty("--colour", VideoAnalysisElement.colourOf(k))
-      name.append(swatch, measure.label)
-      const sizePx = measure.sizePx
-      row.insertCell().textContent = sizePx === undefined ? "–" : `${decimals(1).format(sizePx)} px`
-      const both = (metresPerPixel: number) => `${speedText(measure.rate.speedPxS * metresPerPixel)} · ${sizePx === undefined ? "–" : sizeText(sizePx * metresPerPixel)}`
-      if (reference) row.insertCell().textContent = both(reference)
-      for (const metres of distances) row.insertCell().textContent = both(radPerPx! * metres)
+      name.append(swatch, object.label)
+      row.insertCell().textContent = object.sizePx === undefined ? "–" : `${decimals(1).format(object.sizePx)} px`
+      if (object.atReference) row.insertCell().textContent = `${speedText(object.atReference.speedMs)} · ${sizeText(object.atReference.sizeM)}`
+      for (const at of object.atDistances) row.insertCell().textContent = `${speedText(at.speedMs)} · ${sizeText(at.sizeM)}`
       if (airborne) {
-        const ground = Kinematics.groundProjected(measure.rate.yPxS, measure.rate.xPxS, radPerPx!, depression!, cameraHeight!)
-        row.insertCell().textContent = reportedSpeedText(ground.speedMs)
-        const height = Kinematics.heightFor(ground.alongMs, airborne, cameraHeight!)
-        row.insertCell().textContent = height === undefined ? m.noHeight : distanceText(height)
-        row.insertCell().textContent = height === undefined ? "–" : sizeText(Kinematics.metresPerPixelAt(height, cameraHeight!, ground.metresPerPixel))
+        row.insertCell().textContent = object.airborne ? reportedSpeedText(object.airborne.groundSpeedMs) : "–"
+        row.insertCell().textContent = object.airborne?.stillHeightM === undefined ? m.noHeight : distanceText(object.airborne.stillHeightM)
+        row.insertCell().textContent = sizeText(object.airborne?.metresPerPixelThere)
       }
     })
+  }
+
+  /** What is entered of the camera and the scene (see Kinematics.world). */
+  get worldInputs(): WorldInputs {
+    const valueOf = VideoAnalysisElement.valueOf
+    const lengthM = valueOf(this.referenceMInput)
+    const lengthPx = valueOf(this.referencePxInput)
+    const knots = valueOf(this.cameraSpeedInput)
+    const heightM = valueOf(this.cameraHeightInput)
+    const depressionDeg = valueOf(this.cameraDepressionInput)
+    return {
+      fieldDeg: valueOf(this.fieldInput),
+      reference: lengthM && lengthPx ? { lengthM, lengthPx } : undefined,
+      distancesM: this.distancesInput.value.split(/[\s;]+/).map(v => Number(v.replace(",", "."))).filter(v => Number.isFinite(v) && v > 0).map(km => km * 1000),
+      camera: knots && heightM && depressionDeg ? { knots, indicated: this.cameraIndicatedInput.checked, heightM, depressionDeg } : undefined
+    }
   }
 
   private sizeOverlay(): void {

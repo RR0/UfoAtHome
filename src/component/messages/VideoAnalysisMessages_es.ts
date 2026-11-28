@@ -71,5 +71,14 @@ export const videoAnalysisMessages_es = {
   addToAccount: "Añadir al testimonio",
   addToAccountHint: "Cada objeto seguido se convierte en una forma del testimonio, en la dirección que indican sus píxeles según el ajuste de la cámara en cada instante (cada décima de segundo), su tamaño el ángulo que cubren sus píxeles. El vídeo debe estar primero ajustado a la escena y situado en el instante de la grabación que muestra.",
   shapeTitle: "Objeto {label}, medido en el vídeo",
-  added: "{count} formas añadidas al testimonio"
+  added: "{count} formas añadidas al testimonio",
+  reportHtml: "Informe (HTML)",
+  reportJson: "Datos (JSON)",
+  reportPrint: "Imprimir / PDF",
+  reportTitle: "Análisis del vídeo {name}",
+  reportMeta: "{frames} imágenes leídas, de {from} s a {to} s, analizadas el {date} con {software}.",
+  reportTracks: "Trayectorias en la imagen",
+  reportKnown: "Lo que se sabe de la cámara y la escena",
+  reportPrintButton: "Imprimir",
+  reportMethod: "Cada imagen del tramo se leyó tal como estaba codificada (WebCodecs, mediante mediabunny), solo su luminosidad. En cada una se conservaron las pequeñas manchas que destacan de un anillo de 10 píxeles a su alrededor, que decaen en 5 píxeles y no eran igual de claras en el mismo lugar tres imágenes antes: lo que la pantalla dibuja sobre la imagen sin moverse nunca se descartó. Las manchas se siguieron de una imagen a otra en una pista por objeto, cada objeto esperado donde lo llevaba su velocidad, las manchas atribuidas a los objetos por la menor distancia total (método húngaro de Kuhn), un objeto sin mancha prolongado durante 8 imágenes como máximo. El método sigue el del mcDonald UAP Toolkit (Haqq-Misra 2026)."
 } satisfies VideoAnalysisMessages

@@ -71,5 +71,14 @@ export const videoAnalysisMessages_en = {
   addToAccount: "Add to the account",
   addToAccountHint: "Each object followed becomes a shape of the account, where its pixels point from the camera's registration at each instant (every tenth of a second), its size the angle its pixels span. The video must be lined up on the scene first, and laid at the instant of the recording it shows.",
   shapeTitle: "Object {label}, measured on the video",
-  added: "{count} shapes added to the account"
+  added: "{count} shapes added to the account",
+  reportHtml: "Report (HTML)",
+  reportJson: "Data (JSON)",
+  reportPrint: "Print / PDF",
+  reportTitle: "Analysis of the video {name}",
+  reportMeta: "{frames} frames read, from {from} s to {to} s, analysed on {date} with {software}.",
+  reportTracks: "Tracks in the picture",
+  reportKnown: "What is known of the camera and the scene",
+  reportPrintButton: "Print",
+  reportMethod: "Every frame of the stretch was read as it was encoded (WebCodecs, through mediabunny), its brightness alone. In each, the small spots standing out from a ring 10 pixels round them, fallen off within 5 pixels, and not as bright at the same place three frames before, were kept: what the display draws over the picture and never moves was left out. The spots were followed from frame to frame into one track per object, each object expected where its velocity was taking it, the spots given to the objects by the least total distance (Kuhn's Hungarian method), an object no spot came to carried on for up to 8 frames. The method follows the mcDonald UAP Toolkit's (Haqq-Misra 2026)."
 } satisfies VideoAnalysisMessages

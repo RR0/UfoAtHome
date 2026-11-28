@@ -32,4 +32,21 @@ describe("Kinematics", () => {
     expect(Kinematics.metresPerPixelAt(height, 5800, 0.32)).toBeCloseTo(0.07, 2)
     expect(Kinematics.heightFor(500, 83, 5800)).toBeUndefined()
   })
+
+  it("gives each object at a known length, at the distances supposed, and over the ground from an aircraft, from what is known", () => {
+    const measure = { label: "A", frames: 90, cleanShare: 1, rate: { xPxS: -69, yPxS: 198.1, speedPxS: Math.hypot(69, 198.1) }, sizePx: 4 }
+    const world = Kinematics.world([measure], {
+      fieldDeg: 0.85, reference: { lengthM: 175, lengthPx: 920 }, distancesM: [1000], camera: { knots: 120, indicated: true, heightM: 5800, depressionDeg: 12.1 }
+    }, 1280)
+    expect(world.radPerPx).toBeCloseTo(0.85 * Math.PI / 180 / 1280, 12)
+    expect(world.trueAirspeedMs).toBeCloseTo(83, 0)
+    const [a] = world.objects
+    expect(a.atReference!.sizeM).toBeCloseTo(4 * 175 / 920, 6)
+    expect(a.atDistances[0].sizeM).toBeCloseTo(4 * world.radPerPx! * 1000, 9)
+    expect(a.airborne!.groundSpeedMs / Kinematics.MPH_MS).toBeGreaterThan(626)
+    expect(a.airborne!.stillHeightM! / 5800).toBeGreaterThan(0.74)
+    expect(a.airborne!.stillHeightM! / 5800).toBeLessThan(0.82)
+    // Nothing known: nothing in the world.
+    expect(Kinematics.world([measure], {}, 1280).objects[0]).toEqual({ label: "A", sizePx: 4, atDistances: [] })
+  })
 })

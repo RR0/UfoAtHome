@@ -76,4 +76,15 @@ export interface VideoAnalysisMessages extends InputFileMessages {
   shapeTitle: string
   /** "{count}" shapes added. */
   added: string
+  reportHtml: string
+  reportJson: string
+  reportPrint: string
+  /** "{name}": the video's. */
+  reportTitle: string
+  /** "{frames}", "{from}", "{to}", "{date}", "{software}". */
+  reportMeta: string
+  reportTracks: string
+  reportKnown: string
+  reportPrintButton: string
+  reportMethod: string
 }

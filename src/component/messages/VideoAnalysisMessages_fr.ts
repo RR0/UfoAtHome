@@ -71,5 +71,14 @@ export const videoAnalysisMessages_fr = {
   addToAccount: "Ajouter au témoignage",
   addToAccountHint: "Chaque objet suivi devient une forme du témoignage, dans la direction que montrent ses pixels d'après le calage de la caméra à chaque instant (tous les dixièmes de seconde), sa taille l'angle que couvrent ses pixels. La vidéo doit d'abord être calée sur la scène, et placée à l'instant de l'enregistrement qu'elle montre.",
   shapeTitle: "Objet {label}, relevé sur la vidéo",
-  added: "{count} formes ajoutées au témoignage"
+  added: "{count} formes ajoutées au témoignage",
+  reportHtml: "Rapport (HTML)",
+  reportJson: "Données (JSON)",
+  reportPrint: "Imprimer / PDF",
+  reportTitle: "Analyse de la vidéo {name}",
+  reportMeta: "{frames} images lues, de {from} s à {to} s, analysées le {date} avec {software}.",
+  reportTracks: "Trajectoires dans l'image",
+  reportKnown: "Ce qui est connu de la caméra et de la scène",
+  reportPrintButton: "Imprimer",
+  reportMethod: "Chaque image du passage a été lue telle qu'elle était encodée (WebCodecs, par mediabunny), sa luminosité seule. Dans chacune, on a gardé les petites taches qui ressortent d'un anneau de 10 pixels autour d'elles, retombées en 5 pixels, et pas aussi claires au même endroit trois images plus tôt : ce que l'affichage dessine par-dessus l'image sans jamais bouger a été écarté. Les taches ont été suivies d'une image à l'autre en une piste par objet, chaque objet attendu là où sa vitesse le menait, les taches attribuées aux objets par la moindre distance totale (méthode hongroise de Kuhn), un objet sans tache prolongé pendant 8 images au plus. La méthode suit celle du mcDonald UAP Toolkit (Haqq-Misra 2026)."
 } satisfies VideoAnalysisMessages
