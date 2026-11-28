@@ -236,6 +236,9 @@ const TEMPLATE = `
      with no clone and no padlock (an interview) keeps room for its removal alone. */
   .event-main { margin-right: 40px; }
   .event-card:has(.event-tool) .event-main { margin-right: 100px; }
+  /* And the fold of its readings before them, some 44px more. */
+  .event-card:has(.event-tools .event-fold) .event-main { margin-right: 148px; }
+  .event-tools .event-fold { align-self: center; margin-right: 4px; }
   /* The filter over the list: a button per kind, lit while its events are shown, with how many of them the case holds. */
   .event-filter { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
   .events-search { box-sizing: border-box; width: 100%; margin: 0 0 10px; padding: 5px 12px; border: 1px solid var(--line-strong);
@@ -311,6 +314,7 @@ const TEMPLATE = `
     .event-main, .event-card:has(.event-tool) .event-main { margin-right: 0; }
     .kind-pill { margin-right: 40px; }
     .event-card:has(.event-tool) .kind-pill { margin-right: 100px; }
+    .event-card:has(.event-tools .event-fold) .kind-pill { margin-right: 148px; }
     .editor-head { flex-wrap: wrap; }
     .editor-head .head-actions { flex: 0 1 auto; flex-wrap: wrap; min-width: 0; }
   }
@@ -626,7 +630,7 @@ export class CaseEditorElement extends HTMLElement {
     })
     this.byId("save-case").addEventListener("click", () => void this.exportCase(this.input("save-also").checked).then(() => this.refreshDirty()))
     this.byId("make-case").addEventListener("click", () => this.makeCase())
-    this.byId("delete").addEventListener("click", () => this.askDelete())
+    this.byId("delete").addEventListener("click", () => this.askDelete(this.byId("delete")))
     this.byId("event-author").addEventListener("input", () => this.writeEventAuthor())
     this.byId("thaw").addEventListener("click", () => {
       const track = this.current
@@ -1680,8 +1684,11 @@ export class CaseEditorElement extends HTMLElement {
     remove.title = sealed ? m.deleteFrozen : m.deleteRecording
     remove.setAttribute("aria-label", remove.title)
     remove.disabled = sealed
-    remove.addEventListener("click", () => void this.deleteFromList(index))
+    remove.addEventListener("click", () => void this.deleteFromList(index, remove))
     tools.append(remove)
+    // What folds an observation's readings joins the corner's tools, first: on its own it stood in that same corner, under them.
+    const fold = body.querySelector(":scope > .event-fold")
+    if (fold) tools.prepend(fold)
     if (findings && findings.length > 0) body.append(this.findingsList(findings))
     if (item.track?.kind === "reading" && item.track.recording) {
       // How much it owes to what it supposed, said as the case's player says it (see ReadingSensitivityElement).
@@ -1869,15 +1876,24 @@ export class CaseEditorElement extends HTMLElement {
     this.editor.toggleAttribute("inert", frozen)
   }
 
-  /** Asks to delete an event from the list: it is made the one the deletion is about, without leaving the list. */
-  private async deleteFromList(index: number): Promise<void> {
+  /**
+   * Asks to delete an event from the list: it is made the one the deletion is about, without leaving the list, and asked beside the bin
+   * that was pressed (`button`), not in a window at the top of a page the reader had scrolled down.
+   */
+  private async deleteFromList(index: number, button: HTMLElement): Promise<void> {
     const session = this.session
     const item = session ? (this.items(session) as { track?: CaseTrack, interview?: InterviewEvent }[])[index] : undefined
     if (!item) return
     ;(this.byId("track") as HTMLSelectElement).value = String(index)
     if (item.interview) await this.showInterview(item.interview)
     else await this.showTrack(item.track!)
-    this.askDelete()
+    // Asked under the bin still on screen: showing the event may have drawn the list again, and the one pressed with it.
+    this.askDelete(button.isConnected ? button : this.deleteButtonAt(index) ?? button)
+  }
+
+  /** The bin of the card at `index` in the list as it is drawn now. */
+  private deleteButtonAt(index: number): HTMLElement | undefined {
+    return (this.shadow.querySelectorAll<HTMLElement>(".event-card .event-delete"))[index]
   }
 
   /** Whether there is anything to save: Save, on or off, is all the header says of it. */
@@ -2451,10 +2467,11 @@ export class CaseEditorElement extends HTMLElement {
     ;(this.input("export-recordings")).checked = true
   }
 
-  private askDelete(): void {
+  /** @param anchor The button it was asked from: the question is put under it (see openDialog). */
+  private askDelete(anchor?: HTMLElement): void {
     const session = this.session
     if (session && this.currentInterview) {
-      this.openDialog("delete", this.messages.deleteRecording, this.messages.deleteInterviewQuestion)
+      this.openDialog("delete", this.messages.deleteRecording, this.messages.deleteInterviewQuestion, undefined, anchor)
       return
     }
     const track = this.current
@@ -2462,12 +2479,12 @@ export class CaseEditorElement extends HTMLElement {
     if (track.kind === "observer") {
       const readings = session.readingsOf(track).length
       if (readings > 0) {
-        this.openDialog("delete", this.messages.deleteRecording, this.messages.deleteRefused.replace("{n}", String(readings)))
+        this.openDialog("delete", this.messages.deleteRecording, this.messages.deleteRefused.replace("{n}", String(readings)), undefined, anchor)
         this.byId("ok").hidden = true
         return
       }
     }
-    this.openDialog("delete", this.messages.deleteRecording, track.kind === "reading" ? this.messages.deleteReadingQuestion : this.messages.deleteObservationQuestion)
+    this.openDialog("delete", this.messages.deleteRecording, track.kind === "reading" ? this.messages.deleteReadingQuestion : this.messages.deleteObservationQuestion, undefined, anchor)
   }
 
   private async submitDialog(): Promise<void> {

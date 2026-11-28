@@ -1199,6 +1199,17 @@ describe("CaseEditorElement's events", () => {
     expect((track.recording as { description?: { en: string } }).description!.en).toBe("typed once thawed")
   })
 
+  it("asks before deleting an event beside the bin that was pressed, not in a window at the top of the page", async () => {
+    const element = await open()
+    await wait()
+    const root = element.shadowRoot!
+    root.querySelector<HTMLButtonElement>(".event-card .event-delete")!.click()
+    await wait()
+    const dialog = root.getElementById("dialog") as HTMLDialogElement
+    expect(dialog.open).toBe(true)
+    expect(dialog.classList.contains("anchored")).toBe(true)
+  })
+
   it("offers Save only when the case is not saved, and says nothing else of it in its header", async () => {
     const element = await open()
     const root = element.shadowRoot!
