@@ -9,6 +9,12 @@ export interface VideoAnalysisMessages {
   polarityLight: string
   polarityDark: string
   polarityHint: string
+  objects: string
+  objectsHint: string
+  /** "{count}" objects followed. */
+  tracked: string
+  /** "{label}" seen in "{seen}" frames of "{frames}". */
+  trackSeen: string
   analyse: string
   stop: string
   /** "{done}" frames read of "{total}". */

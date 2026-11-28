@@ -2,6 +2,7 @@ import { HostLocale, selectLocale } from "../../i18n/locale.js"
 import { HintElement } from "../HintElement.js"
 import type { VideoAnalysisMessages } from "../messages/VideoAnalysisMessages.js"
 import { UFO_SUPPORTED_LANGUAGES, VIDEO_ANALYSIS_MESSAGES, type UfoLanguage } from "../messages/index.js"
+import { PointTracks, type PointTrack } from "../../engine/video/PointTracks.js"
 import type { AnalysedFrame, VideoAnalysis, VideoMeta } from "./VideoAnalysis.js"
 
 /**
@@ -26,6 +27,8 @@ video { display: block; max-width: 100%; }
 canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .status { margin: 6px 0 0; color: var(--ink-dim, inherit); min-height: 1.4em; }
 .error { color: var(--error, #d64545); }
+ul.tracks { margin: 4px 0 0; padding: 0 0 0 1.2em; columns: 2; }
+ul.tracks li::marker { color: var(--colour); }
 h3 { margin: 0 0 8px; font-size: 14px; }
 `
 
@@ -35,6 +38,9 @@ h3 { margin: 0 0 8px; font-size: 14px; }
   private readonly fromInput = document.createElement("input")
   private readonly toInput = document.createElement("input")
   private readonly polaritySelect = document.createElement("select")
+  private readonly objectsInput = document.createElement("input")
+  private readonly trackList = document.createElement("ul")
+  private tracks: PointTrack[] = []
   private readonly runButton = document.createElement("button")
   private readonly video = document.createElement("video")
   private readonly overlay = document.createElement("canvas")
@@ -61,6 +67,10 @@ h3 { margin: 0 0 8px; font-size: 14px; }
       input.step = "0.01"
     }
     this.fromInput.value = "0"
+    this.objectsInput.type = "number"
+    this.objectsInput.min = "1"
+    this.objectsInput.step = "1"
+    this.objectsInput.addEventListener("input", () => this.follow())
     this.video.controls = true
     this.video.muted = true
     this.video.playsInline = true
@@ -95,6 +105,11 @@ h3 { margin: 0 0 8px; font-size: 14px; }
     this.runButton.disabled = !file
     this.status.textContent = ""
     this.drawPoints()
+  }
+
+  /** The objects followed through the frames analysed (see PointTracks). */
+  get followed(): readonly PointTrack[] {
+    return this.tracks
   }
 
   /** The frames analysed so far. */
@@ -138,13 +153,15 @@ h3 { margin: 0 0 8px; font-size: 14px; }
       label(m.from, this.fromInput, "s"),
       label(m.to, this.toInput, "s", m.toHint),
       label(m.polarity, this.polaritySelect, undefined, m.polarityHint),
+      label(m.objects, this.objectsInput, undefined, m.objectsHint),
       this.runButton
     )
     const stage = document.createElement("div")
     stage.className = "stage"
     stage.append(this.video, this.overlay)
     this.status.className = "status"
-    this.shadowRoot!.replaceChildren(style, heading, form, stage, this.status)
+    this.trackList.className = "tracks"
+    this.shadowRoot!.replaceChildren(style, heading, form, stage, this.status, this.trackList)
   }
 
   private async analyse(): Promise<void> {
@@ -169,6 +186,7 @@ h3 { margin: 0 0 8px; font-size: 14px; }
         if (frame.index % 10 === 0) this.status.textContent = m.progress.replace("{done}", String(frame.index + 1)).replace("{total}", String(total))
       })
       this.summarize()
+      this.follow()
     } catch (error) {
       if (this.running) {
         this.status.classList.add("error")
@@ -183,7 +201,10 @@ h3 { margin: 0 0 8px; font-size: 14px; }
 
   private stop(): void {
     this.analysis?.stop()
-    if (this.running && this.messages) this.summarize()
+    if (this.running && this.messages) {
+      this.summarize()
+      this.follow()
+    }
     this.running = false
     if (this.messages) this.runButton.textContent = this.messages.analyse
   }
@@ -195,6 +216,30 @@ h3 { margin: 0 0 8px; font-size: 14px; }
     const format = new Intl.NumberFormat(this.language, { maximumFractionDigits: 1 })
     this.status.textContent = m.summary.replace("{frames}", String(counts.length)).replace("{points}", format.format(mean))
       .replace("{most}", String(counts.length ? Math.max(...counts) : 0))
+  }
+
+  /** Follows the points of the frames analysed into tracks (see PointTracks), as many as are looked for, and lists them. */
+  private follow(): void {
+    const m = this.messages
+    const objects = this.objectsInput.value === "" ? undefined : Math.max(1, Math.round(Number(this.objectsInput.value)))
+    this.tracks = this.frames.length ? PointTracks.follow(this.frames, { objects }) : []
+    this.trackList.replaceChildren()
+    if (m && this.tracks.length) {
+      const total = this.frames.length
+      this.trackList.append(...this.tracks.map((track, k) => {
+        const item = document.createElement("li")
+        item.style.setProperty("--colour", VideoAnalysisElement.colourOf(k))
+        item.textContent = m.trackSeen.replace("{label}", track.label).replace("{seen}", String(track.seen)).replace("{frames}", String(total))
+        return item
+      }))
+      this.status.textContent = m.tracked.replace("{count}", String(this.tracks.length))
+    }
+    this.drawPoints()
+  }
+
+  /** The colour a track is drawn in, the k-th: hues apart round the wheel, bright on a dark or a light picture. */
+  private static colourOf(k: number): string {
+    return `hsl(${(k * 137.508) % 360} 95% 55%)`
   }
 
   private sizeOverlay(): void {
@@ -212,13 +257,47 @@ h3 { margin: 0 0 8px; font-size: 14px; }
     return Math.abs(best.t - t) <= half ? best : undefined
   }
 
+  /**
+   * Each object followed as it is in the frame shown: a circle in its colour where it was seen (dashed where it was only expected), its
+   * letter beside, and its last half second behind it.
+   */
+  private drawTracks(context: CanvasRenderingContext2D, frame: AnalysedFrame): void {
+    const scale = this.overlay.width / 640
+    const r = Math.max(6, 4 * scale)
+    context.lineWidth = Math.max(1.5, scale)
+    context.font = `${Math.round(Math.max(11, 8 * scale))}px system-ui, sans-serif`
+    const trail = Math.round((this.meta?.frameRate || 30) / 2)
+    this.tracks.forEach((track, k) => {
+      const at = track.samples.findIndex(sample => sample.index === frame.index)
+      if (at < 0) return
+      const colour = VideoAnalysisElement.colourOf(k)
+      context.strokeStyle = colour
+      context.fillStyle = colour
+      context.setLineDash([])
+      context.beginPath()
+      track.samples.slice(Math.max(0, at - trail), at + 1).forEach((sample, i) => i ? context.lineTo(sample.x, sample.y) : context.moveTo(sample.x, sample.y))
+      context.globalAlpha = 0.6
+      context.stroke()
+      context.globalAlpha = 1
+      const sample = track.samples[at]
+      context.setLineDash(sample.point ? [] : [3, 3])
+      context.beginPath()
+      context.arc(sample.x, sample.y, r, 0, 2 * Math.PI)
+      context.stroke()
+      context.setLineDash([])
+      context.fillText(track.label, sample.x + r + 2, sample.y - r)
+    })
+  }
+
   /** Circles the moving points of the frame shown, following the video frame by frame while it plays. */
   private drawPoints(): void {
     const context = this.overlay.getContext("2d")
     if (!context) return
     context.clearRect(0, 0, this.overlay.width, this.overlay.height)
     const frame = this.frameAt(this.video.currentTime)
-    if (frame) {
+    if (frame && this.tracks.length) {
+      this.drawTracks(context, frame)
+    } else if (frame) {
       context.strokeStyle = "#ff3b30"
       context.lineWidth = Math.max(1.5, this.overlay.width / 640)
       const r = Math.max(6, this.overlay.width / 160)
