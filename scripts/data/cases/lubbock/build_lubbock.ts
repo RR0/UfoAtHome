@@ -108,10 +108,15 @@ const along = (t: number) => 45 + 90 * (t - T0) / CROSSING_MS
 /** The middle of the formation at `t`, and the way it goes (south along the meridian, over the zenith). */
 function centre(t: number): { at: Vec, ahead: Vec } {
   const phi = along(t) * DEG
-  return { at: [0, Math.cos(phi), Math.sin(phi)], ahead: [0, Math.sin(phi), -Math.cos(phi)] }
+  // Ahead is the way it goes: south over the top of the sky, the derivative of `at` along the meridian. It pointed north, and the
+  // semicircle went hollow side first, the other way from the middle light ahead its lights are said to have (see lightsAt).
+  return { at: [0, Math.cos(phi), Math.sin(phi)], ahead: [0, -Math.sin(phi), Math.cos(phi)] }
 }
 
-/** Each light of the semicircle at `t`: its middle light ahead, the two ends trailing by a half-width (ASSUMED: which way it was open is not said). */
+/**
+ * Each light of the semicircle at `t`: its middle light ahead, the two ends trailing by a half-width. ASSUMED: which way it was open is not
+ * said; the bow ahead is how the same evening's witnesses at Albuquerque saw theirs, lights along the trailing edge of a wing.
+ */
 function lightsAt(t: number) {
   const { at, ahead } = centre(t)
   const side = cross(at, ahead)
