@@ -3,6 +3,10 @@ import type { VideoAnalysisMessages } from "./VideoAnalysisMessages.js"
 export const videoAnalysisMessages_en = {
   heading: "Video analysis",
   file: "Video",
+  inputFileFromFile: "from your disk",
+  inputFileFromUrl: "from an address",
+  inputFileModeHint: "Click to give it the other way: a file of yours, or an address",
+  inputFileLoad: "Load",
   from: "From",
   to: "to",
   toHint: "The end of the stretch read: the video's end when blank.",

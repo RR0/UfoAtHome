@@ -1,5 +1,7 @@
-/** The texts of the analysis of a video (see VideoAnalysisElement). */
-export interface VideoAnalysisMessages {
+import type { InputFileMessages } from "../InputFileElement.js"
+
+/** The texts of the analysis of a video (see VideoAnalysisElement), its file field's among them. */
+export interface VideoAnalysisMessages extends InputFileMessages {
   heading: string
   file: string
   from: string

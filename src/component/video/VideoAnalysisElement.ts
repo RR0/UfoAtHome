@@ -1,5 +1,6 @@
 import { HostLocale, selectLocale } from "../../i18n/locale.js"
 import { HintElement } from "../HintElement.js"
+import { InputFileElement, INPUT_FILE_ELEMENT_NAME, register as registerInputFile, type InputFilePick } from "../InputFileElement.js"
 import type { VideoAnalysisMessages } from "../messages/VideoAnalysisMessages.js"
 import { UFO_SUPPORTED_LANGUAGES, VIDEO_ANALYSIS_MESSAGES, type UfoLanguage } from "../messages/index.js"
 import { PointTracks, type PointTrack } from "../../engine/video/PointTracks.js"
@@ -56,7 +57,7 @@ h3 { margin: 0 0 8px; font-size: 14px; }
 
   private messages?: VideoAnalysisMessages
   private language?: UfoLanguage
-  private readonly fileInput = document.createElement("input")
+  private readonly fileInput: InputFileElement
   private readonly fromInput = document.createElement("input")
   private readonly toInput = document.createElement("input")
   private readonly polaritySelect = document.createElement("select")
@@ -111,8 +112,11 @@ h3 { margin: 0 0 8px; font-size: 14px; }
   constructor() {
     super()
     this.attachShadow({ mode: "open" })
-    this.fileInput.type = "file"
-    this.fileInput.accept = "video/*"
+    // A video of the reader's own, or one at an address (whose server has to let this page read it), as every file of the project is given.
+    registerInputFile()
+    this.fileInput = document.createElement(INPUT_FILE_ELEMENT_NAME) as InputFileElement
+    this.fileInput.setAttribute("name", "video")
+    this.fileInput.setAttribute("accept", "video/*,.mp4,.mov,.webm,.mkv")
     for (const input of [this.fromInput, this.toInput]) {
       input.type = "number"
       input.min = "0"
@@ -132,7 +136,7 @@ h3 { margin: 0 0 8px; font-size: 14px; }
     this.video.controls = true
     this.video.muted = true
     this.video.playsInline = true
-    this.fileInput.addEventListener("change", () => this.load(this.fileInput.files?.[0]))
+    this.fileInput.addEventListener("filepick", event => void this.picked((event as CustomEvent<InputFilePick>).detail))
     this.runButton.addEventListener("click", () => this.running ? this.stop() : this.analyse())
     this.video.addEventListener("loadedmetadata", () => this.sizeOverlay())
     this.video.addEventListener("seeked", () => this.drawPoints())
@@ -148,6 +152,21 @@ h3 { margin: 0 0 8px; font-size: 14px; }
     this.stop()
     if (this.videoUrl) URL.revokeObjectURL(this.videoUrl)
     this.videoUrl = undefined
+  }
+
+  /** A video picked from the disk, or read from an address it was given. */
+  private async picked(pick: InputFilePick): Promise<void> {
+    if (pick.file) {
+      this.load(pick.file)
+      return
+    }
+    try {
+      const blob = await (await fetch(pick.url)).blob()
+      this.load(new File([blob], decodeURIComponent(new URL(pick.url, location.href).pathname.split("/").pop() || "video"), { type: blob.type }))
+    } catch (error) {
+      this.status.classList.add("error")
+      this.status.textContent = (this.messages?.failed ?? "") + (error instanceof Error ? error.message : String(error))
+    }
   }
 
   /** Gives the element a video to analyse, as if it had been picked (a recording's reference, a test), and the stretch to read when known. */
@@ -217,6 +236,7 @@ h3 { margin: 0 0 8px; font-size: 14px; }
     this.addButton.title = m.addToAccountHint
     this.addButton.hidden = true
     this.addButton.addEventListener("click", () => this.addToAccount())
+    this.fileInput.messages = m
     const form = document.createElement("div")
     form.className = "form"
     form.append(
