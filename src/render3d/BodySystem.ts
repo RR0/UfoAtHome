@@ -250,6 +250,8 @@ export class BodySystem {
       if (entry.motions) BodySystem.move(entry.motions, state.motions ?? {})
       if (state.turns) BodySystem.turn(entry, state.turns)
       if (state.lightFromBelow && entry.loaded) LightFromBelow.set(holder, this.belowOf(state.lightFromBelow))
+      // What a thermal camera reads of it, relative to the air where it is (see ThermalPass's "in-air").
+      holder.userData.thermalInAir = state.thermal
       this.lightAloft(entry, state, frame)
       this.shine(state, holder, whole ? undefined : glowing, frame)
       if (whole && glowing) this.hideSpecks(holder, glowing, frame)

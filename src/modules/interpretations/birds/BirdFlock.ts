@@ -1,5 +1,5 @@
 import type { SaidText } from "../../../engine/model/SaidText.js"
-import type { BodyJson, BodyKeyframe } from "../../../engine/interpretation/Interpretation.js"
+import type { BodyJson, BodyKeyframe, BodyThermal } from "../../../engine/interpretation/Interpretation.js"
 import { BirdSpecies } from "./BirdSpecies.js"
 import type { BirdColourKey, BirdFlightStyle } from "./BirdSpecies.js"
 import { FlockSimulation } from "./FlockSimulation.js"
@@ -43,6 +43,8 @@ export interface BirdFlockJson {
    * absent: the scene's own light is all there is (see BodyJson.lightFromBelow).
    */
   lightFromBelow?: { lux: number, color?: string }
+  /** What its birds are to a thermal camera (see BodyJson.thermal): BirdFlock.PLUMAGE when absent. */
+  thermal?: BodyThermal
   /** The height above sea level of the ground at the recording's origin, m: what sets how thin the air they beat their wings in is. */
   originElevationM?: number
   /** The phenomena of the account the flock claims to be, together (see BodyJson.ensemble): a whole flock taken for one craft. */
@@ -123,6 +125,15 @@ export class BirdFlock {
   private static readonly computed = new Map<string, BodyJson[]>()
 
   /**
+   * A bird's surface to a thermal camera, when its flock states none (see BodyJson.thermal): its plumage a few kelvins over the air, the
+   * body under it at forty degrees but insulated by it, the bare parts (eyes, bill, legs) and the thin plumage under the wings warmer
+   * still. ASSUMED, 4 K over the whole bird: thermal images of birds in flight show the plumage 2 to 8 K over the air and the head and
+   * the base of the wings up to 10 to 15 K over it (Ward et al. 1999, "Heat transfer from starlings Sturnus vulgaris during flight",
+   * J. Exp. Biol. 202, 1589–1602). Feathers are nearly black in the thermal infrared.
+   */
+  static readonly PLUMAGE: Required<BodyThermal> = { excessK: 4, emissivity: 0.95 }
+
+  /**
    * The bodies of one flock, one per bird; computed once for the same statement among the same decor. A flock that flies itself goes round
    * or over the solid decor it meets (see Obstacles); one in a set arrangement flies its path as stated.
    */
@@ -183,6 +194,7 @@ export class BirdFlock {
         shadow: false,
         ...(Object.keys(colours).length > 0 ? { modelParameters: colours } : {}),
         ...(flock.lightFromBelow ? { lightFromBelow: flock.lightFromBelow } : {}),
+        thermal: flock.thermal ?? BirdFlock.PLUMAGE,
         track: keys
       }
       return body

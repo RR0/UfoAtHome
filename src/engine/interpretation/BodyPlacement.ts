@@ -1,4 +1,4 @@
-import type { BodyAppearance, BodyAttitude, BodyFlame, BodyJson, BodyKeyframe, BodySize } from "./Interpretation.js"
+import type { BodyAppearance, BodyAttitude, BodyFlame, BodyJson, BodyThermal, BodyKeyframe, BodySize } from "./Interpretation.js"
 import type { DecorLight, DecorModelRef } from "../model/Decor.js"
 import type { Sighting } from "../model/Sighting.js"
 import { resolveObserverPoseAt } from "../model/Sighting.js"
@@ -43,6 +43,8 @@ export interface BodyState {
   shadow?: boolean
   /** See BodyJson.lightFromBelow. */
   lightFromBelow?: { lux: number, color?: string }
+  /** See BodyJson.thermal. */
+  thermal?: BodyThermal
   /** See BodyJson.outlineNode. */
   outlineNode?: string
   eastM: number
@@ -303,6 +305,7 @@ export class BodyPlacement {
       ...(this.body.ensemble ? { ensemble: this.body.ensemble } : {}),
       ...(this.body.shadow === false ? { shadow: false } : {}),
       ...(this.body.lightFromBelow ? { lightFromBelow: this.body.lightFromBelow } : {}),
+      ...(this.body.thermal ? { thermal: this.body.thermal } : {}),
       outlineNode: this.body.outlineNode,
       eastM,
       northM,

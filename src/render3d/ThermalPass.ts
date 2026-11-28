@@ -1,6 +1,6 @@
 import {
-  BufferGeometry, DoubleSide, HalfFloatType, Line, LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh, Object3D,
-  OrthographicCamera, PerspectiveCamera, PlaneGeometry, Points, RGFormat, Scene, ShaderMaterial, Sprite, Vector3, WebGLRenderTarget,
+  BufferGeometry, DoubleSide, HalfFloatType, Line, LinearFilter, FloatType, Matrix4, Mesh, NearestFilter, Object3D,
+  OrthographicCamera, PerspectiveCamera, PlaneGeometry, Points, RGBAFormat, Scene, ShaderMaterial, Sprite, Vector3, WebGLRenderTarget,
   type WebGLRenderer
 } from "three"
 import { Thermal, type ThermalMedium, type ThermalSurface } from "../engine/instrument/Thermal.js"
@@ -29,6 +29,13 @@ export interface ThermalConditions {
  */
 export type ThermalRole = ThermalSurface | "hidden" | "inherit" | "in-air"
 
+/** What moves, at the air's temperature where it is at each frame, over it by `excessK`. */
+interface InAir {
+  inAir: true
+  excessK: number
+  emissivity: number
+}
+
 /** A ground mesh: drawn as a surface, except where it lies under the sea, which the pass draws itself (see ThermalPass). */
 export interface ThermalGround extends ThermalSurface {
   ground: true
@@ -41,6 +48,9 @@ uniform float uSeaK;
 uniform float uSeaY;
 uniform float uVapourK0;
 uniform float uHazeK0;
+/** The radiance and the temperature every pixel is written relative to (see packed): the surface air's. */
+uniform float uRefL;
+uniform float uRefK;
 const float VAPOUR_H = ${Thermal.VAPOUR_SCALE_HEIGHT_M.toFixed(1)};
 const float HAZE_H = ${Thermal.HAZE_SCALE_HEIGHT_M.toFixed(1)};
 const float LAPSE = ${Thermal.LAPSE_RATE_K_PER_M};
@@ -77,6 +87,16 @@ float sky(float h, float s) {
   float tau = exp(-d);
   // The glow comes mostly from the first scale height of vapour above h.
   return (1.0 - tau) * planck(airK(h + 0.5 * VAPOUR_H));
+}
+/**
+ * What a pixel holds: its radiance relative to the surface air's (red), and its brightness temperature less the surface air's (green) and
+ * that squared (blue), whose averages are the frame's mean and mean square, for the gain (see GAIN_FRAGMENT). Relative to the surface
+ * air rather than as they are, because a half float keeps three decimal digits: a mean square of radiances a thousand times their
+ * spread loses the spread altogether, and the gain read from it jumped from frame to frame.
+ */
+vec4 packed(float l) {
+  float k = 14387.77 / (uLambda * log(1.0 + 1.191042e8 / (pow(uLambda, 5.0) * max(l, 1e-12)))) - uRefK;
+  return vec4(l / uRefL - 1.0, k, k * k, 1.0);
 }
 float waterEmissivity(float cosi) {
   return 1.0 - (R0 + (1.0 - R0) * pow(1.0 - clamp(cosi, 0.0, 1.0), 5.0));
@@ -142,7 +162,7 @@ void main() {
   float own = eps * planck(uTempK) + (1.0 - eps) * sky(max(h, 0.0), max(r.y, 0.0));
   vec2 air = path(cameraPosition.y - uSeaY, h, len);
   float l = air.x * own + air.y;
-  gl_FragColor = vec4(l, l * l, 0.0, 1.0);
+  gl_FragColor = packed(l);
 }
 `
 
@@ -173,7 +193,7 @@ void main() {
   } else {
     l = sky(h0, dir.y);
   }
-  gl_FragColor = vec4(l, l * l, 0.0, 1.0);
+  gl_FragColor = packed(l);
 }
 `
 
@@ -186,8 +206,34 @@ void main() {
 `
 
 /**
+ * The display's gain, as a camera's automatic gain follows its frame: the mean temperature of this frame and its spread (the radiance
+ * target read on a 64 by 36 grid, in one pixel, so nothing is read back to the processor), let into the gain held so far by `uFollow`, the share of the way a
+ * display's gain goes in the time since the last frame (see ThermalPass.GAIN_FOLLOW_S).
+ */
+const GAIN_FRAGMENT = `
+precision highp float;
+uniform sampler2D uRadiance;
+uniform sampler2D uPrevious;
+uniform float uFollow;
+const int COLUMNS = 64;
+const int ROWS = 36;
+void main() {
+  // The frame's mean and mean square, from a grid of its pixels, each read between four (a 902-pixel frame is read every 14 pixels).
+  vec2 sum = vec2(0.0);
+  for (int j = 0; j < ROWS; j++) {
+    for (int i = 0; i < COLUMNS; i++) {
+      sum += texture2D(uRadiance, (vec2(float(i), float(j)) + 0.5) / vec2(float(COLUMNS), float(ROWS))).gb;
+    }
+  }
+  vec2 now = sum / float(COLUMNS * ROWS);
+  vec2 before = texture2D(uPrevious, vec2(0.5)).rg;
+  gl_FragColor = vec4(mix(before, now, uFollow), 0.0, 1.0);
+}
+`
+
+/**
  * The display: the radiance turned back into the temperature the sensor reads, blurred as its optics blur, grained as its detector is,
- * and spread over the greys by its automatic gain, from the frame's own mean and spread (the radiance's lowest mip, so nothing is read
+ * and spread over the greys by its automatic gain, from the frame's own mean and spread (see GAIN_FRAGMENT, so nothing is read
  * back to the processor), lighter for warmer or for colder as its polarity says. Then whatever is laid over the scene, as on any picture.
  */
 const FINISH_FRAGMENT = `
@@ -197,7 +243,9 @@ uniform float uLambda;
 uniform sampler2D uRadiance;
 uniform sampler2D uOverlay;
 uniform float uHasOverlay;
-uniform float uMaxLod;
+uniform sampler2D uGain;
+uniform float uRefL;
+uniform float uRefK;
 uniform vec2 uTexel;
 uniform float uSigmaPx;
 uniform float uNetdK;
@@ -228,14 +276,10 @@ void main() {
       weights += w;
     }
   }
-  float l = sum / weights;
-  vec2 moments = textureLod(uRadiance, vec2(0.5), uMaxLod).rg;
-  float mean = moments.x;
-  float spread = sqrt(max(moments.y - mean * mean, 0.0));
-  float meanK = brightnessK(mean);
-  // A kelvin's worth of radiance about the mean, to turn the spread into kelvins.
-  float perK = max(brightnessK(mean + 1e-3 * mean) - meanK, 1e-6) / (1e-3 * mean);
-  float spreadK = max(spread * perK, 0.5);
+  float l = uRefL * (1.0 + sum / weights);
+  vec2 moments = texture2D(uGain, vec2(0.5)).rg;
+  float meanK = uRefK + moments.x;
+  float spreadK = max(sqrt(max(moments.y - moments.x * moments.x, 0.0)), 0.5);
   float noise = (hash(gl_FragCoord.xy) + hash(gl_FragCoord.yx + 7.1) - 1.0) * 2.45 * uNetdK;
   float k = brightnessK(l) + noise;
   // The gain: the frame's mean at mid-grey, three spreads from it to either end (ASSUMED, a histogram-based gain's usual reach).
@@ -270,17 +314,37 @@ export class ThermalPass {
   private readonly hidden: Object3D[] = []
   private readonly inverseViewProjection = new Matrix4()
   private frameCount = 0
+  /** The gain held from frame to frame (see GAIN_FRAGMENT): two one-pixel targets, one read while the other is written. */
+  private readonly gains: [WebGLRenderTarget, WebGLRenderTarget]
+  private readonly gainScene = new Scene()
+  private readonly gain: ShaderMaterial
+  private lastFrameMs?: number
+
+  /**
+   * How long the display's gain takes to go about two thirds of the way to a new frame's, seconds (ASSUMED: a turret's automatic gain
+   * settles in about a second; a gain that followed every frame made the picture breathe as the horizon moved in it).
+   */
+  static readonly GAIN_FOLLOW_S = 0.4
 
   constructor(width: number, height: number) {
     this.radiance = new WebGLRenderTarget(Math.max(1, width), Math.max(1, height), {
-      type: HalfFloatType, format: RGFormat, samples: ThermalPass.SAMPLES, generateMipmaps: true,
-      minFilter: LinearMipmapLinearFilter, magFilter: LinearFilter
+      type: HalfFloatType, format: RGBAFormat, samples: ThermalPass.SAMPLES, minFilter: LinearFilter, magFilter: LinearFilter
     })
     this.overlay = new WebGLRenderTarget(Math.max(1, width), Math.max(1, height), { type: HalfFloatType, samples: ThermalPass.SAMPLES })
     const shared = {
       uLambda: { value: 4 }, uSurfaceAirK: { value: 288 }, uSeaK: { value: 288 }, uSeaY: { value: 0 },
-      uVapourK0: { value: 0 }, uHazeK0: { value: 0 }
+      uVapourK0: { value: 0 }, uHazeK0: { value: 0 }, uRefL: { value: 1 }, uRefK: { value: 288 }
     }
+    const one = () => new WebGLRenderTarget(1, 1, { type: FloatType, format: RGBAFormat, depthBuffer: false, minFilter: NearestFilter, magFilter: NearestFilter })
+    this.gains = [one(), one()]
+    this.gain = new ShaderMaterial({
+      uniforms: { uRadiance: { value: this.radiance.texture }, uPrevious: { value: this.gains[0].texture }, uFollow: { value: 1 } },
+      vertexShader: QUAD_VERTEX,
+      fragmentShader: GAIN_FRAGMENT,
+      depthTest: false,
+      depthWrite: false
+    })
+    this.gainScene.add(new Mesh(new PlaneGeometry(2, 2), this.gain))
     this.surface = new ShaderMaterial({
       uniforms: { ...shared, uTempK: { value: 288 }, uEmissivity: { value: Thermal.DEFAULT_EMISSIVITY }, uWater: { value: 0 }, uGround: { value: 0 } },
       vertexShader: SURFACE_VERTEX,
@@ -298,7 +362,7 @@ export class ThermalPass {
     this.finish = new ShaderMaterial({
       uniforms: {
         uLambda: { value: 4 }, uRadiance: { value: this.radiance.texture }, uOverlay: { value: this.overlay.texture }, uHasOverlay: { value: 0 },
-        uMaxLod: { value: 0 }, uTexel: { value: [1, 1] }, uSigmaPx: { value: 1 }, uNetdK: { value: 0 }, uBlackHot: { value: 0 }, uSeed: { value: 0 }
+        uGain: { value: this.gains[1].texture }, uRefL: { value: 1 }, uRefK: { value: 288 }, uTexel: { value: [1, 1] }, uSigmaPx: { value: 1 }, uNetdK: { value: 0 }, uBlackHot: { value: 0 }, uSeed: { value: 0 }
       },
       vertexShader: QUAD_VERTEX,
       fragmentShader: FINISH_FRAGMENT,
@@ -328,6 +392,8 @@ export class ThermalPass {
       u.uSeaY.value = conditions.seaLevelY
       u.uVapourK0.value = extinction.vapour
       u.uHazeK0.value = extinction.haze
+      u.uRefL.value = Thermal.radiance(band.wavelengthUm, conditions.surfaceAirK)
+      u.uRefK.value = conditions.surfaceAirK
     }
     camera.updateMatrixWorld()
     this.inverseViewProjection.multiplyMatrices(camera.matrixWorld, camera.projectionMatrixInverse)
@@ -355,15 +421,27 @@ export class ThermalPass {
       renderer.setRenderTarget(this.overlay)
       overlays()
     }
+    // The gain: this frame's let into the one held, by the time since the last frame (the first frame, or one long after, takes its own).
+    const now = performance.now()
+    const elapsedS = this.lastFrameMs === undefined ? Infinity : (now - this.lastFrameMs) / 1000
+    this.lastFrameMs = now
+    const [previous, next] = this.gains
+    this.gain.uniforms.uPrevious.value = previous.texture
+    this.gain.uniforms.uFollow.value = elapsedS > 2 ? 1 : 1 - Math.exp(-elapsedS / ThermalPass.GAIN_FOLLOW_S)
+    renderer.setRenderTarget(next)
+    renderer.render(this.gainScene, this.quadCamera)
+    this.gains.reverse()
     renderer.autoClear = autoClear
     renderer.setRenderTarget(destination)
 
     const u = this.finish.uniforms
+    u.uGain.value = next.texture
+    u.uRefL.value = this.surface.uniforms.uRefL.value
+    u.uRefK.value = conditions.surfaceAirK
     const width = this.radiance.width
     const height = this.radiance.height
     u.uLambda.value = band.wavelengthUm
     u.uHasOverlay.value = overlays ? 1 : 0
-    u.uMaxLod.value = Math.floor(Math.log2(Math.max(width, height)))
     u.uTexel.value = [1 / width, 1 / height]
     // The blur is stated in the sensor's own pixels; the canvas has its own number of them across the same frame.
     u.uSigmaPx.value = medium.blurFwhmPx / 2.355 * width / medium.widthPx
@@ -378,10 +456,19 @@ export class ThermalPass {
    * the frame is drawn). What cannot be drawn as a surface (points, lines, sprites) is hidden whatever its role.
    */
   private sortScene(scene: Scene, roleOf: (object: Object3D) => ThermalRole, conditions: ThermalConditions): void {
-    const visit = (object: Object3D, inherited: ThermalSurface | "in-air" | undefined): void => {
+    const visit = (object: Object3D, inherited: ThermalSurface | InAir | undefined): void => {
       if (!object.visible) return
-      // Under what moves, nothing is asked of the scene's own roles: only what a part states of itself.
-      const role: ThermalRole = inherited === "in-air" ? (object.userData.thermal as ThermalSurface | undefined) ?? "in-air" : roleOf(object)
+      // Under what moves, nothing is asked of the scene's own roles: only what a body states of its surface (BodyJson.thermal, carried
+      // on its holder), or a part of its own temperature.
+      let role: ThermalRole | InAir
+      if (inherited && "inAir" in inherited) {
+        const own = object.userData.thermal as ThermalSurface | undefined
+        const body = object.userData.thermalInAir as { excessK?: number, emissivity?: number } | undefined
+        role = own ?? (body ? { inAir: true, excessK: body.excessK ?? 0, emissivity: body.emissivity ?? Thermal.DEFAULT_EMISSIVITY } : inherited)
+      } else {
+        const asked = roleOf(object)
+        role = asked === "in-air" ? ThermalPass.AIR : asked
+      }
       if (role === "hidden" || object instanceof Points || object instanceof Line || object instanceof Sprite) {
         object.visible = false
         this.hidden.push(object)
@@ -394,14 +481,20 @@ export class ThermalPass {
           this.hidden.push(object)
           return
         }
-        this.surfaces.set(object, surface === "in-air"
-          ? { temperatureK: Thermal.airTemperatureK(conditions.surfaceAirK, object.matrixWorld.elements[13] - conditions.seaLevelY), emissivity: Thermal.DEFAULT_EMISSIVITY }
+        this.surfaces.set(object, "inAir" in surface
+          ? {
+            temperatureK: Thermal.airTemperatureK(conditions.surfaceAirK, object.matrixWorld.elements[13] - conditions.seaLevelY) + surface.excessK,
+            emissivity: surface.emissivity
+          }
           : surface)
       }
       for (const child of object.children) visit(child, surface)
     }
     for (const child of scene.children) visit(child, undefined)
   }
+
+  /** What moves and says nothing of its surface: at the air's temperature where it is. */
+  private static readonly AIR: InAir = { inAir: true, excessK: 0, emissivity: Thermal.DEFAULT_EMISSIVITY }
 
   private setSurfaceOf(object: Object3D): void {
     const surface = this.surfaces.get(object)
@@ -425,6 +518,9 @@ export class ThermalPass {
     this.surface.dispose()
     this.background.dispose()
     this.finish.dispose()
+    this.gain.dispose()
+    for (const target of this.gains) target.dispose()
+    ;((this.gainScene.children[0] as Mesh).geometry as BufferGeometry).dispose()
     for (const scene of [this.backgroundScene, this.finishScene]) ((scene.children[0] as Mesh).geometry as BufferGeometry).dispose()
   }
 }

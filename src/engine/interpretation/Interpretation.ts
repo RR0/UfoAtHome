@@ -222,6 +222,14 @@ export type BodyPrimitive = typeof BODY_PRIMITIVES[number]
  * Several phenomena seen at once are several bodies. Its `track` says where it stands and what it
  * looks like at each instant, in the recording's own milliseconds.
  */
+/** See BodyJson.thermal. */
+export interface BodyThermal {
+  /** Its surface's temperature over the air's where it is, kelvins (negative under it). */
+  excessK?: number
+  /** @minimum 0 @maximum 1 */
+  emissivity?: number
+}
+
 export interface BodyJson {
   id: string
   title?: SaidText
@@ -279,6 +287,12 @@ export interface BodyJson {
    * own light when absent (see LightFromBelow).
    */
   lightFromBelow?: { lux: number, color?: string }
+  /**
+   * What it is to a thermal camera (see Thermal): how much warmer its surface is than the air it is in, kelvins, and how nearly black it is
+   * there (0 to 1). A bird's plumage is a few kelvins over the air, its body inside at forty degrees; a balloon's skin is at the air's;
+   * an engine's casing far over it. The air's temperature, and a 0.95 emissivity, when absent.
+   */
+  thermal?: BodyThermal
   /**
    * Whether the observer carries it: its keyframes, stated FROM THE OBSERVER, are offsets from their eye that go with the eye, instead
    * of points of the world fixed where the eye was at each keyframe's instant. What a thing that is part of the place they stand in
