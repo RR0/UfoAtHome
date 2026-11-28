@@ -19,11 +19,38 @@ export type ThermalBand = "mwir" | "lwir"
 /** Which way the display maps temperature to grey: "white-hot" shows warmer lighter, "black-hot" shows colder lighter. */
 export type ThermalPolarity = "white-hot" | "black-hot"
 
+/**
+ * How a thermal display spreads the temperatures of its frame over its greys — what its operator sets, as a photographer sets a shutter.
+ *
+ * - "auto": a straight line through the frame's mean, three spreads to either end, followed as the frame changes. Simple and faithful
+ *   to temperature differences, but a frame with a cold sky over a warm ground spends its greys on that one step: what lies within the
+ *   ground is crushed into one grey.
+ * - "equalized": the histogram of the frame, flattened, its peaks clipped at a plateau first ("plateau equalization", the default of
+ *   most thermal cores): each temperature gets greys in proportion to how much of the frame is near it, so the few kelvins between a
+ *   roof and a road show as well as the sky's step, at the price of greys no longer proportional to kelvins.
+ * - "manual": a level and a span the operator sets, kelvins, which nothing in the frame changes: what a measurement is made with.
+ */
+export type ThermalGainMode = "auto" | "equalized" | "manual"
+
+export const THERMAL_GAIN_MODES: readonly ThermalGainMode[] = ["auto", "equalized", "manual"]
+
+/** How a recording's thermal display was set (see Sighting.thermalDisplay): each absent value is the device's own (ThermalMedium). */
+export interface ThermalDisplay {
+  gain?: ThermalGainMode
+  /** The temperature shown mid-grey, °C, in "manual". */
+  levelC?: number
+  /** The temperatures from black to white, kelvins, in "manual". */
+  spanK?: number
+  polarity?: ThermalPolarity
+}
+
 /** How a thermal device records (see RecordingMedium.thermal). */
 export interface ThermalMedium {
   band: ThermalBand
   /** How the display was set. A turret's operator switches it at will; a recording states which, when it can be told. */
   polarity: ThermalPolarity
+  /** How it spreads its temperatures over its greys until its operator says otherwise (see ThermalGainMode). */
+  gain: ThermalGainMode
   /**
    * The blur of the sensor and its optics, as the full width at half maximum of a point's image, in pixels of a picture `widthPx` wide.
    * What makes a bird six kilometres off a round spot four pixels wide whatever its shape.
@@ -61,6 +88,21 @@ export interface ThermalBandProperties {
 }
 
 export class Thermal {
+  /** The air's temperature a thermal scene is drawn at when its weather states none, °C. */
+  static readonly DEFAULT_AIR_C = 15
+  /** What "manual" shows when a recording states no level or span: the surface air at mid-grey, 20 K from black to white. */
+  static readonly DEFAULT_SPAN_K = 20
+
+  /** What a recording's display (see ThermalDisplay) leaves of the device's own settings, resolved: the gain, its level and span, the polarity. */
+  static displayOf(medium: ThermalMedium, stated: ThermalDisplay | undefined, surfaceAirC: number): Required<ThermalDisplay> {
+    return {
+      gain: stated?.gain ?? medium.gain,
+      levelC: stated?.levelC ?? surfaceAirC,
+      spanK: stated?.spanK ?? Thermal.DEFAULT_SPAN_K,
+      polarity: stated?.polarity ?? medium.polarity
+    }
+  }
+
   /** First and second radiation constants, for a spectral radiance in W/(m²·sr·µm) and a wavelength in µm. */
   static readonly C1 = 1.191042e8
   static readonly C2 = 14387.77

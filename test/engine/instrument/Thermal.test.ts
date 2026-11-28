@@ -36,4 +36,11 @@ describe("Thermal", () => {
     expect(Thermal.waterEmissivity(0)).toBeCloseTo(0.98, 6)
     expect(Thermal.waterEmissivity(Math.PI / 2 * 0.999)).toBeLessThan(0.05)
   })
+
+  it("leaves each display setting a recording does not state to the device, the level to the surface air", () => {
+    const medium = { band: "mwir", polarity: "black-hot", gain: "auto", blurFwhmPx: 3.9, widthPx: 1280, netdK: 0.025 } as const
+    expect(Thermal.displayOf(medium, undefined, 38)).toEqual({ gain: "auto", levelC: 38, spanK: Thermal.DEFAULT_SPAN_K, polarity: "black-hot" })
+    expect(Thermal.displayOf(medium, { gain: "manual", spanK: 6, polarity: "white-hot" }, 38))
+      .toEqual({ gain: "manual", levelC: 38, spanK: 6, polarity: "white-hot" })
+  })
 })

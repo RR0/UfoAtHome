@@ -97,7 +97,8 @@ import type { SightingTime } from "../engine/model/Sighting.js"
 import { ImageProjection } from "../engine/instrument/ImageProjection.js"
 import { ObserverAge } from "../engine/model/ObserverAge.js"
 import { INSTRUMENTS, Instruments } from "../engine/instrument/Instrument.js"
-import type { Instrument, InstrumentCategory } from "../engine/instrument/Instrument.js"
+import type { Instrument, InstrumentCategory, RecordingMedium } from "../engine/instrument/Instrument.js"
+import { Thermal, type ThermalDisplay } from "../engine/instrument/Thermal.js"
 import { LightRigs } from "../engine/model/LightRig.js"
 import { DARK_SKY_LIMITING_MAGNITUDE, MeteorShowers } from "../engine/astronomy/MeteorShowers.js"
 import { Comets } from "../engine/astronomy/Comets.js"
@@ -589,6 +590,10 @@ export class SightingEditorElement extends HTMLElement {
   private readonly isoInput: HTMLInputElement
   private readonly filmStockSelect: HTMLSelectElement
   private readonly meteringSelect: HTMLSelectElement
+  private readonly thermalGainSelect: HTMLSelectElement
+  private readonly thermalLevelInput: HTMLInputElement
+  private readonly thermalSpanInput: HTMLInputElement
+  private readonly thermalPolaritySelect: HTMLSelectElement
   private readonly lensDropsInput: HTMLInputElement
   private readonly lensCondensationInput: HTMLInputElement
   private readonly lensDirtInput: HTMLInputElement
@@ -1461,6 +1466,10 @@ export class SightingEditorElement extends HTMLElement {
     this.isoInput = this.shadow.getElementById("iso") as HTMLInputElement
     this.filmStockSelect = this.shadow.getElementById("filmStock") as HTMLSelectElement
     this.meteringSelect = this.shadow.getElementById("metering") as HTMLSelectElement
+    this.thermalGainSelect = this.shadow.getElementById("thermalGain") as HTMLSelectElement
+    this.thermalLevelInput = this.shadow.getElementById("thermalLevel") as HTMLInputElement
+    this.thermalSpanInput = this.shadow.getElementById("thermalSpan") as HTMLInputElement
+    this.thermalPolaritySelect = this.shadow.getElementById("thermalPolarity") as HTMLSelectElement
     this.lensDropsInput = this.shadow.getElementById("lens-drops") as HTMLInputElement
     this.lensCondensationInput = this.shadow.getElementById("lens-condensation") as HTMLInputElement
     this.lensDirtInput = this.shadow.getElementById("lens-dirt") as HTMLInputElement
@@ -2207,6 +2216,8 @@ export class SightingEditorElement extends HTMLElement {
     this.isoInput.addEventListener("input", () => this.updateExposureSettings())
     this.filmStockSelect.addEventListener("change", () => this.updateExposureSettings())
     this.meteringSelect.addEventListener("change", () => this.updateExposureSettings())
+    for (const field of [this.thermalGainSelect, this.thermalPolaritySelect]) field.addEventListener("change", () => this.updateThermalDisplay())
+    for (const field of [this.thermalLevelInput, this.thermalSpanInput]) field.addEventListener("input", () => this.updateThermalDisplay())
     // Told before the fields' own listeners above, since it made them first: how the place was said is known when it is written.
     this.observerPosition.addEventListener("positionchange", event => {
       this.observerSaid = (event as CustomEvent<PositionChange>).detail.said
@@ -9112,6 +9123,7 @@ export class SightingEditorElement extends HTMLElement {
     this.meteringSelect.value = sighting.metering ?? ""
     this.setRowVisible(this.meteringSelect, medium?.autoExposure === true)
     this.meteringSelect.disabled = sighting.iso !== undefined
+    this.syncThermalDisplay(sighting, medium, own)
 
     // Only ever askable of something that can be focused at all, which is to say something with a
     // lens and a diaphragm: an eye is not focused BY the observer, and its depth of field is not
@@ -10575,6 +10587,50 @@ export class SightingEditorElement extends HTMLElement {
 
   /** What the list of films was last built for. */
   private filmStockKey?: string
+
+  /**
+   * Shows a thermal device's display settings (see Sighting.thermalDisplay), for a thermal device only: its level and span only when its
+   * gain is set by hand, each blank meaning the device's own (its placeholder says which).
+   */
+  private syncThermalDisplay(sighting: Sighting, medium: RecordingMedium | undefined, own: boolean): void {
+    const thermal = medium?.thermal
+    const display = sighting.thermalDisplay
+    const gain = display?.gain ?? thermal?.gain
+    this.setRowVisible(this.thermalGainSelect, thermal !== undefined)
+    this.setRowVisible(this.thermalPolaritySelect, thermal !== undefined)
+    this.setRowVisible(this.thermalLevelInput, thermal !== undefined && gain === "manual")
+    this.setRowVisible(this.thermalSpanInput, thermal !== undefined && gain === "manual")
+    // A device that records no colour is not asked for ISO or a film: what it records is not exposed by light.
+    if (thermal) {
+      this.setRowVisible(this.isoInput, false)
+      this.setRowVisible(this.filmStockSelect, false)
+    }
+    if (!thermal) return
+    this.thermalGainSelect.value = display?.gain ?? ""
+    this.thermalPolaritySelect.value = display?.polarity ?? ""
+    if (this.thermalLevelInput !== this.shadow.activeElement) this.thermalLevelInput.value = display?.levelC === undefined ? "" : String(display.levelC)
+    if (this.thermalSpanInput !== this.shadow.activeElement) this.thermalSpanInput.value = display?.spanK === undefined ? "" : String(display.spanK)
+    this.thermalLevelInput.placeholder = String(resolveWeatherAt(sighting, this.ufoElement.currentTime).temperatureC ?? Thermal.DEFAULT_AIR_C)
+    for (const field of [this.thermalGainSelect, this.thermalLevelInput, this.thermalSpanInput, this.thermalPolaritySelect]) field.disabled = !own
+  }
+
+  /** Writes how the thermal display was set (see Sighting.thermalDisplay) onto the recording: nothing at all when nothing is set. */
+  private updateThermalDisplay(): void {
+    const sighting = this.ufoElement.sighting
+    const gain = this.thermalGainSelect.value
+    const polarity = this.thermalPolaritySelect.value
+    const display: ThermalDisplay = {
+      ...(gain === "auto" || gain === "equalized" || gain === "manual" ? { gain } : {}),
+      ...(gain === "manual" && this.numberOrUndefined(this.thermalLevelInput.value) !== undefined ? { levelC: this.numberOrUndefined(this.thermalLevelInput.value) } : {}),
+      ...(gain === "manual" && this.numberOrUndefined(this.thermalSpanInput.value) !== undefined ? { spanK: this.numberOrUndefined(this.thermalSpanInput.value) } : {}),
+      ...(polarity === "white-hot" || polarity === "black-hot" ? { polarity } : {})
+    }
+    sighting.thermalDisplay = Object.keys(display).length > 0 ? display : undefined
+    const manual = (sighting.thermalDisplay?.gain ?? sighting.instrument.medium?.thermal?.gain) === "manual"
+    this.setRowVisible(this.thermalLevelInput, manual)
+    this.setRowVisible(this.thermalSpanInput, manual)
+    this.ufoElement.refresh()
+  }
 
   /** Writes the film's speed and how the device metered (see Sighting.iso, Sighting.metering) onto the recording. */
   private updateExposureSettings(): void {
@@ -12199,6 +12255,21 @@ export class SightingEditorElement extends HTMLElement {
     this.label("metering-device", messages.meteringDevice)
     this.label("metering-average", messages.meteringAverage)
     this.label("metering-highlights", messages.meteringHighlights)
+    this.label("label-thermal-gain", messages.thermalGain)
+    this.thermalGainSelect.title = messages.thermalGainTitle
+    this.label("thermal-gain-device", messages.thermalGainDevice)
+    this.label("thermal-gain-auto", messages.thermalGainAuto)
+    this.label("thermal-gain-equalized", messages.thermalGainEqualized)
+    this.label("thermal-gain-manual", messages.thermalGainManual)
+    this.label("label-thermal-level", messages.thermalLevel)
+    this.thermalLevelInput.title = messages.thermalLevelTitle
+    this.label("label-thermal-span", messages.thermalSpan)
+    this.thermalSpanInput.title = messages.thermalSpanTitle
+    this.label("label-thermal-polarity", messages.thermalPolarity)
+    this.thermalPolaritySelect.title = messages.thermalPolarityTitle
+    this.label("thermal-polarity-device", messages.thermalPolarityDevice)
+    this.label("thermal-polarity-white", messages.thermalPolarityWhite)
+    this.label("thermal-polarity-black", messages.thermalPolarityBlack)
     this.label("label-lens-glass", messages.lensGlass)
     this.label("label-reference-ghosts", messages.referenceGhosts)
     this.findGhostsButton.textContent = messages.referenceFindGhosts

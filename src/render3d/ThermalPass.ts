@@ -3,7 +3,7 @@ import {
   OrthographicCamera, PerspectiveCamera, PlaneGeometry, Points, RGBAFormat, Scene, ShaderMaterial, Sprite, Vector3, WebGLRenderTarget,
   type WebGLRenderer
 } from "three"
-import { Thermal, type ThermalMedium, type ThermalSurface } from "../engine/instrument/Thermal.js"
+import { Thermal, type ThermalDisplay, type ThermalMedium, type ThermalSurface } from "../engine/instrument/Thermal.js"
 import { SRGB_ENCODE_GLSL, type UnfinishedFrame } from "./colorSpace.js"
 import { EquidistantProjectionPass } from "./EquidistantProjectionPass.js"
 
@@ -231,6 +231,46 @@ void main() {
 }
 `
 
+/** How many classes of temperature the equalizing gain counts the frame in (see HISTOGRAM_FRAGMENT). */
+const BINS = 64
+/** How many spreads of the frame's temperatures on either side of its mean the classes cover. */
+const HISTOGRAM_SPREADS = "4.0"
+
+/**
+ * The equalizing gain's histogram (see ThermalGainMode): one pixel per class of temperature, counting the share of the frame's grid in it,
+ * clipped at a plateau so that no one temperature (a sky, a sea) takes all the greys, then let into the histogram held so far as the
+ * gain is (see GAIN_FRAGMENT). The classes cover the held mean plus or minus four held spreads.
+ */
+const HISTOGRAM_FRAGMENT = `
+precision highp float;
+uniform sampler2D uRadiance;
+uniform sampler2D uGain;
+uniform sampler2D uPrevious;
+uniform float uFollow;
+uniform float uPlateau;
+const int COLUMNS = 64;
+const int ROWS = 36;
+const float BINS = ${BINS}.0;
+void main() {
+  vec2 moments = texture2D(uGain, vec2(0.5)).rg;
+  float spread = max(sqrt(max(moments.y - moments.x * moments.x, 0.0)), 0.5);
+  float low = moments.x - ${HISTOGRAM_SPREADS} * spread;
+  float width = 2.0 * ${HISTOGRAM_SPREADS} * spread / BINS;
+  float bin = floor(gl_FragCoord.x);
+  float count = 0.0;
+  for (int j = 0; j < ROWS; j++) {
+    for (int i = 0; i < COLUMNS; i++) {
+      float k = texture2D(uRadiance, (vec2(float(i), float(j)) + 0.5) / vec2(float(COLUMNS), float(ROWS))).g;
+      float b = clamp(floor((k - low) / width), 0.0, BINS - 1.0);
+      count += b == bin ? 1.0 : 0.0;
+    }
+  }
+  float share = min(count / float(COLUMNS * ROWS), uPlateau / BINS);
+  float before = texture2D(uPrevious, vec2((bin + 0.5) / BINS, 0.5)).r;
+  gl_FragColor = vec4(mix(before, share, uFollow), 0.0, 0.0, 1.0);
+}
+`
+
 /**
  * The display: the radiance turned back into the temperature the sensor reads, blurred as its optics blur, grained as its detector is,
  * and spread over the greys by its automatic gain, from the frame's own mean and spread (see GAIN_FRAGMENT, so nothing is read
@@ -251,6 +291,12 @@ uniform float uSigmaPx;
 uniform float uNetdK;
 uniform float uBlackHot;
 uniform float uSeed;
+/** 0 for "auto", 1 for "manual", 2 for "equalized" (see ThermalGainMode). */
+uniform float uGainMode;
+uniform float uLevelK;
+uniform float uSpanK;
+uniform sampler2D uHistogram;
+const float BINS = ${BINS}.0;
 varying vec2 vUv;
 float brightnessK(float l) {
   return 14387.77 / (uLambda * log(1.0 + 1.191042e8 / (pow(uLambda, 5.0) * max(l, 1e-12))));
@@ -282,8 +328,26 @@ void main() {
   float spreadK = max(sqrt(max(moments.y - moments.x * moments.x, 0.0)), 0.5);
   float noise = (hash(gl_FragCoord.xy) + hash(gl_FragCoord.yx + 7.1) - 1.0) * 2.45 * uNetdK;
   float k = brightnessK(l) + noise;
-  // The gain: the frame's mean at mid-grey, three spreads from it to either end (ASSUMED, a histogram-based gain's usual reach).
-  float g = clamp(0.5 + (k - meanK) / (6.0 * spreadK), 0.0, 1.0);
+  float g;
+  if (uGainMode > 1.5) {
+    // Equalized: the share of the (clipped) histogram below this temperature, the class it falls in counted in proportion.
+    float low = meanK - ${HISTOGRAM_SPREADS} * spreadK;
+    float x = clamp((k - low) / (2.0 * ${HISTOGRAM_SPREADS} * spreadK) * BINS, 0.0, BINS);
+    float below = 0.0;
+    float total = 0.0;
+    for (int i = 0; i < ${BINS}; i++) {
+      float share = texture2D(uHistogram, vec2((float(i) + 0.5) / BINS, 0.5)).r;
+      below += share * clamp(x - float(i), 0.0, 1.0);
+      total += share;
+    }
+    g = total > 0.0 ? below / total : 0.5;
+  } else if (uGainMode > 0.5) {
+    // Manual: the operator's level at mid-grey, their span from black to white.
+    g = clamp(0.5 + (k - uLevelK) / uSpanK, 0.0, 1.0);
+  } else {
+    // Auto: the frame's mean at mid-grey, three spreads from it to either end (ASSUMED, a linear gain's usual reach).
+    g = clamp(0.5 + (k - meanK) / (6.0 * spreadK), 0.0, 1.0);
+  }
   if (uBlackHot > 0.5) g = 1.0 - g;
   vec4 overlay = texture2D(uOverlay, vUv) * uHasOverlay;
   vec3 linear = vec3(decodeSrgb(g)) * (1.0 - overlay.a) + overlay.rgb;
@@ -319,6 +383,16 @@ export class ThermalPass {
   private readonly gainScene = new Scene()
   private readonly gain: ShaderMaterial
   private lastFrameMs?: number
+  /** The equalizing gain's histogram, held as the gain is (see HISTOGRAM_FRAGMENT): two targets one class wide each. */
+  private readonly histograms: [WebGLRenderTarget, WebGLRenderTarget]
+  private readonly histogramScene = new Scene()
+  private readonly histogram: ShaderMaterial
+
+  /**
+   * The plateau the equalizing gain clips each class of its histogram at, in times the share one class would have if the frame's
+   * temperatures were spread evenly (ASSUMED: thermal cores set it at a few times that; at one, the gain is linear again).
+   */
+  static readonly PLATEAU = 3
 
   /**
    * How long the display's gain takes to go about two thirds of the way to a new frame's, seconds (ASSUMED: a turret's automatic gain
@@ -345,6 +419,19 @@ export class ThermalPass {
       depthWrite: false
     })
     this.gainScene.add(new Mesh(new PlaneGeometry(2, 2), this.gain))
+    const row = () => new WebGLRenderTarget(BINS, 1, { type: FloatType, format: RGBAFormat, depthBuffer: false, minFilter: NearestFilter, magFilter: NearestFilter })
+    this.histograms = [row(), row()]
+    this.histogram = new ShaderMaterial({
+      uniforms: {
+        uRadiance: { value: this.radiance.texture }, uGain: { value: this.gains[1].texture }, uPrevious: { value: this.histograms[0].texture },
+        uFollow: { value: 1 }, uPlateau: { value: ThermalPass.PLATEAU }
+      },
+      vertexShader: QUAD_VERTEX,
+      fragmentShader: HISTOGRAM_FRAGMENT,
+      depthTest: false,
+      depthWrite: false
+    })
+    this.histogramScene.add(new Mesh(new PlaneGeometry(2, 2), this.histogram))
     this.surface = new ShaderMaterial({
       uniforms: { ...shared, uTempK: { value: 288 }, uEmissivity: { value: Thermal.DEFAULT_EMISSIVITY }, uWater: { value: 0 }, uGround: { value: 0 } },
       vertexShader: SURFACE_VERTEX,
@@ -362,7 +449,8 @@ export class ThermalPass {
     this.finish = new ShaderMaterial({
       uniforms: {
         uLambda: { value: 4 }, uRadiance: { value: this.radiance.texture }, uOverlay: { value: this.overlay.texture }, uHasOverlay: { value: 0 },
-        uGain: { value: this.gains[1].texture }, uRefL: { value: 1 }, uRefK: { value: 288 }, uTexel: { value: [1, 1] }, uSigmaPx: { value: 1 }, uNetdK: { value: 0 }, uBlackHot: { value: 0 }, uSeed: { value: 0 }
+        uGain: { value: this.gains[1].texture }, uRefL: { value: 1 }, uRefK: { value: 288 },
+        uGainMode: { value: 0 }, uLevelK: { value: 288 }, uSpanK: { value: 20 }, uHistogram: { value: this.histograms[1].texture }, uTexel: { value: [1, 1] }, uSigmaPx: { value: 1 }, uNetdK: { value: 0 }, uBlackHot: { value: 0 }, uSeed: { value: 0 }
       },
       vertexShader: QUAD_VERTEX,
       fragmentShader: FINISH_FRAGMENT,
@@ -379,8 +467,8 @@ export class ThermalPass {
    *
    * `into` is not supported: a thermal frame is one instant (see SceneRenderer.developingExposure), and is drawn straight.
    */
-  render(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera, medium: ThermalMedium, conditions: ThermalConditions,
-         roleOf: (object: Object3D) => ThermalRole, overlays?: () => void, _into?: UnfinishedFrame): void {
+  render(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera, medium: ThermalMedium, display: Required<ThermalDisplay>,
+         conditions: ThermalConditions, roleOf: (object: Object3D) => ThermalRole, overlays?: () => void, _into?: UnfinishedFrame): void {
     const destination = renderer.getRenderTarget()
     const band = Thermal.BANDS[medium.band]
     const extinction = Thermal.extinctionAtSeaLevelPerM(medium.band, conditions.vapourGm3)
@@ -431,11 +519,24 @@ export class ThermalPass {
     renderer.setRenderTarget(next)
     renderer.render(this.gainScene, this.quadCamera)
     this.gains.reverse()
+    const [previousHistogram, nextHistogram] = this.histograms
+    if (display.gain === "equalized") {
+      this.histogram.uniforms.uGain.value = next.texture
+      this.histogram.uniforms.uPrevious.value = previousHistogram.texture
+      this.histogram.uniforms.uFollow.value = this.gain.uniforms.uFollow.value
+      renderer.setRenderTarget(nextHistogram)
+      renderer.render(this.histogramScene, this.quadCamera)
+      this.histograms.reverse()
+    }
     renderer.autoClear = autoClear
     renderer.setRenderTarget(destination)
 
     const u = this.finish.uniforms
     u.uGain.value = next.texture
+    u.uHistogram.value = nextHistogram.texture
+    u.uGainMode.value = display.gain === "equalized" ? 2 : display.gain === "manual" ? 1 : 0
+    u.uLevelK.value = display.levelC + Thermal.ZERO_C_K
+    u.uSpanK.value = Math.max(display.spanK, 0.01)
     u.uRefL.value = this.surface.uniforms.uRefL.value
     u.uRefK.value = conditions.surfaceAirK
     const width = this.radiance.width
@@ -446,7 +547,7 @@ export class ThermalPass {
     // The blur is stated in the sensor's own pixels; the canvas has its own number of them across the same frame.
     u.uSigmaPx.value = medium.blurFwhmPx / 2.355 * width / medium.widthPx
     u.uNetdK.value = medium.netdK
-    u.uBlackHot.value = medium.polarity === "black-hot" ? 1 : 0
+    u.uBlackHot.value = display.polarity === "black-hot" ? 1 : 0
     u.uSeed.value = (this.frameCount++ % 997) / 997
     renderer.render(this.finishScene, this.quadCamera)
   }
@@ -519,6 +620,9 @@ export class ThermalPass {
     this.background.dispose()
     this.finish.dispose()
     this.gain.dispose()
+    this.histogram.dispose()
+    for (const target of this.histograms) target.dispose()
+    ;((this.histogramScene.children[0] as Mesh).geometry as BufferGeometry).dispose()
     for (const target of this.gains) target.dispose()
     ;((this.gainScene.children[0] as Mesh).geometry as BufferGeometry).dispose()
     for (const scene of [this.backgroundScene, this.finishScene]) ((scene.children[0] as Mesh).geometry as BufferGeometry).dispose()

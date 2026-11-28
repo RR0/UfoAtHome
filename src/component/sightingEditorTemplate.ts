@@ -217,6 +217,15 @@ export const html = `
       <label class="adv"><span id="label-metering"></span> <select id="metering">
         <option value="" id="metering-device"></option><option value="average" id="metering-average"></option>
         <option value="highlights" id="metering-highlights"></option></select></label>
+      <!-- A thermal device's display (see Sighting.thermalDisplay, ThermalGainMode): shown only for one. -->
+      <label><span id="label-thermal-gain"></span> <select id="thermalGain">
+        <option value="" id="thermal-gain-device"></option><option value="auto" id="thermal-gain-auto"></option>
+        <option value="equalized" id="thermal-gain-equalized"></option><option value="manual" id="thermal-gain-manual"></option></select></label>
+      <label><span id="label-thermal-level"></span> <input id="thermalLevel" type="number" min="-80" max="300" step="0.5"/> &deg;C</label>
+      <label><span id="label-thermal-span"></span> <input id="thermalSpan" type="number" min="0.5" max="300" step="0.5" placeholder="20"/> K</label>
+      <label><span id="label-thermal-polarity"></span> <select id="thermalPolarity">
+        <option value="" id="thermal-polarity-device"></option><option value="white-hot" id="thermal-polarity-white"></option>
+        <option value="black-hot" id="thermal-polarity-black"></option></select></label>
       <label class="adv"><span id="label-focus-distance"></span> <input id="focusDistance" type="number" min="0.1" max="30000" step="0.1" placeholder="&#8734;"/> m</label>
       <!-- With the instrument and not with the place: latitude and heading say where the observer
            stood and which way they faced, and this says nothing about either. It is how the device

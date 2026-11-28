@@ -2496,7 +2496,7 @@ export class SceneElement extends HTMLElement {
     )
     // And how the picture answers it: a film's own curve at the exposure it was given, not an
     // eye's adapting response (see RecordingMedium).
-    this.sceneRenderer.setMedium(FilmStocks.mediumOf(instrument.medium, FilmStocks.byId(sighting.filmAt(t))), sighting.exposureAt(t), pose?.fNumber ?? instrument.fNumber, sighting.isoAt(t), sighting.meteringAt(t))
+    this.sceneRenderer.setMedium(FilmStocks.mediumOf(instrument.medium, FilmStocks.byId(sighting.filmAt(t))), sighting.exposureAt(t), pose?.fNumber ?? instrument.fNumber, sighting.isoAt(t), sighting.meteringAt(t), sighting.thermalDisplayAt(t))
     // And the ghosts its glass lays over every light of the picture, when it records one, at the aperture it is set to, with those of what
     // it was taken through and the halos of what is on that glass — the drops of the rain falling now among them (see LensGhosts.optics).
     this.sceneRenderer.setLensGhosts(LensGhosts.optics(instrument, pose?.fNumber ?? instrument.fNumber, sighting.lensAt(t),

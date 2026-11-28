@@ -1,4 +1,5 @@
 import type { MeteringMode } from "../instrument/Instrument.js"
+import type { ThermalDisplay } from "../instrument/Thermal.js"
 import { Arounds, type Around } from "../model/Around.js"
 import type { RecordingSource } from "../model/RecordingSource.js"
 import type { LensStateJson } from "../instrument/LensGhost.js"
@@ -136,6 +137,8 @@ export interface SightingRecordingJson {
   film?: string
   /** How the device metered the light it exposed by — see Sighting.metering. Absent means the device's own. */
   metering?: MeteringMode
+  /** How a thermal device's display was set — see Sighting.thermalDisplay. Absent means the device's own. */
+  thermalDisplay?: ThermalDisplay
   /** How often a keyframe is taken, ms — see Sighting.sampleMs. Absent means each way of taking them keeps its own. */
   sampleMs?: number
   /** See Sighting.lens. */
@@ -249,6 +252,7 @@ export function plainSightingJson(sighting: Sighting, expanded = false): Sightin
     iso: sighting.iso,
     film: sighting.film,
     metering: sighting.metering,
+    thermalDisplay: sighting.thermalDisplay,
     sampleMs: sighting.sampleMs,
     lens: sighting.lens,
     lighting: sighting.lighting,
@@ -347,6 +351,7 @@ function fromPlainSightingJson(json: SightingRecordingJson): Sighting {
   sighting.iso = json.iso
   sighting.film = json.film
   sighting.metering = json.metering
+  sighting.thermalDisplay = json.thermalDisplay
   sighting.sampleMs = json.sampleMs
   sighting.lens = json.lens
   sighting.lighting = json.lighting

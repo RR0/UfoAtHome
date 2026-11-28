@@ -1,6 +1,6 @@
 import { LayeredCloudSystem } from "./LayeredCloudSystem.js"
 import { FilmExposure } from "../engine/instrument/FilmExposure.js"
-import { Thermal, type ThermalMedium } from "../engine/instrument/Thermal.js"
+import { Thermal, type ThermalDisplay, type ThermalMedium } from "../engine/instrument/Thermal.js"
 import type { CloudRendering } from "./LayeredCloudSystem.js"
 // Named imports (not `import * as THREE`) so Rollup can tree-shake the unused 95% of
 // three.js — a namespace import defeats tree-shaking since property access on it isn't
@@ -3834,7 +3834,8 @@ export class SceneRenderer {
 
   /** What the picture is recorded on and how it was exposed — see setMedium. */
   private medium?: { kind: RecordingMedium["kind"], iso: number, autoExposure: boolean, maxIso?: number, metering: MeteringMode, exposureSeconds: number, fNumber: number,
-    development?: RecordingMedium["development"], exposureFollowMs?: number, print?: RecordingMedium["print"], monochrome?: boolean, thermal?: RecordingMedium["thermal"] }
+    development?: RecordingMedium["development"], exposureFollowMs?: number, print?: RecordingMedium["print"], monochrome?: boolean, thermal?: RecordingMedium["thermal"],
+    display?: ThermalDisplay }
 
   /**
    * What the picture is recorded on, and the exposure it was given: the shutter, the f-number and
@@ -3842,13 +3843,15 @@ export class SceneRenderer {
    * answer is the same whatever the sky (see RecordingMedium): the exposure a relative unit gives it
    * is worked out from those three, in middle greys, when the picture is finished (applyMedium).
    */
-  setMedium(medium: RecordingMedium | undefined, exposureSeconds: number | undefined, fNumber: number | undefined, iso?: number, metering?: MeteringMode): void {
+  setMedium(medium: RecordingMedium | undefined, exposureSeconds: number | undefined, fNumber: number | undefined, iso?: number, metering?: MeteringMode,
+            display?: ThermalDisplay): void {
     // A speed stated for a device that sets its own is the device set by hand (a phone's manual mode): it then meters nothing.
     const next = medium && exposureSeconds !== undefined && exposureSeconds > 0 && fNumber !== undefined && fNumber > 0
       ? {
         kind: medium.kind, iso: iso ?? medium.iso, autoExposure: medium.autoExposure === true && iso === undefined, maxIso: medium.maxIso,
         metering: metering ?? medium.metering ?? "average", exposureSeconds, fNumber, development: medium.development,
-        exposureFollowMs: medium.exposureFollowMs, print: medium.print, monochrome: medium.monochrome, thermal: medium.thermal
+        exposureFollowMs: medium.exposureFollowMs, print: medium.print, monochrome: medium.monochrome, thermal: medium.thermal,
+        display: medium.thermal ? display : undefined
       }
       : undefined
     if (JSON.stringify(next) === JSON.stringify(this.medium)) return
@@ -5867,7 +5870,7 @@ export class SceneRenderer {
     // sky's glow is therefore always added to linear light, never to an encoded canvas.
     this.skyGlow?.setDestinationEncoded(false)
     if (this.medium?.thermal) {
-      this.renderThermal(this.medium.thermal, overlays)
+      this.renderThermal(this.medium.thermal, this.medium.display, overlays)
       return
     }
     if (!pass) {
@@ -6533,7 +6536,7 @@ export class SceneRenderer {
    * Draws the frame as a thermal camera records it (see ThermalPass). Until the pass's chunk has arrived, the frame is left black: what a
    * thermal camera shows is no part of the visible frame, which would flash for nothing.
    */
-  private renderThermal(medium: ThermalMedium, overlays?: (camera?: PerspectiveCamera) => void): void {
+  private renderThermal(medium: ThermalMedium, stated: ThermalDisplay | undefined, overlays?: (camera?: PerspectiveCamera) => void): void {
     if (!this.thermalPass) {
       this.thermalPassLoading ??= import("./ThermalPass.js").then(({ ThermalPass }) => {
         const size = this.renderer.getDrawingBufferSize(new Vector2())
@@ -6546,7 +6549,7 @@ export class SceneRenderer {
     }
     const size = this.renderer.getDrawingBufferSize(new Vector2())
     this.thermalPass.resize(size.x, size.y)
-    const airC = this.weather.temperatureC ?? SceneRenderer.THERMAL_DEFAULT_AIR_C
+    const airC = this.weather.temperatureC ?? Thermal.DEFAULT_AIR_C
     const conditions = {
       surfaceAirK: airC + Thermal.ZERO_C_K,
       seaK: (this.weather.seaSurfaceTemperatureC ?? airC) + Thermal.ZERO_C_K,
@@ -6558,12 +6561,10 @@ export class SceneRenderer {
       this.thermalRoles = new WeakMap()
       this.thermalRolesKey = key
     }
-    this.thermalPass.render(this.renderer, this.scene, this.camera, medium, conditions, object => this.thermalRoleOf(object, conditions),
+    this.thermalPass.render(this.renderer, this.scene, this.camera, medium, Thermal.displayOf(medium, stated, airC), conditions, object => this.thermalRoleOf(object, conditions),
       overlays ? () => overlays() : undefined)
   }
 
-  /** The air's temperature a thermal scene is drawn at when its weather states none, °C. */
-  static readonly THERMAL_DEFAULT_AIR_C = 15
 
   /**
    * What `object` is in a thermal picture (see ThermalRole). Nothing of the sky's visible light (the stars, the sky's dome and glows, the

@@ -101,6 +101,21 @@ export interface SightingLabels {
   meteringAverage: string
   meteringHighlights: string
   meteringTitle: string
+  thermalGain: string
+  thermalGainDevice: string
+  thermalGainAuto: string
+  thermalGainEqualized: string
+  thermalGainManual: string
+  thermalGainTitle: string
+  thermalLevel: string
+  thermalLevelTitle: string
+  thermalSpan: string
+  thermalSpanTitle: string
+  thermalPolarity: string
+  thermalPolarityDevice: string
+  thermalPolarityWhite: string
+  thermalPolarityBlack: string
+  thermalPolarityTitle: string
   /** What the picture was taken through besides the lens, and what was on that glass — see LensStateJson. */
   lensGlass: string
   lensGlassNone: string

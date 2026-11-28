@@ -1,4 +1,5 @@
 import type { Around } from "./Around.js"
+import type { ThermalDisplay } from "../instrument/Thermal.js"
 import { DurationText } from "./DurationText.js"
 import type { LensStateJson } from "../instrument/LensGhost.js"
 import type { SightingLighting } from "../persistence/sightingJson.js"
@@ -558,6 +559,11 @@ export class Sighting {
    */
   metering?: MeteringMode
   /**
+   * How a thermal device's display was set (see ThermalDisplay): its gain, its level and span when set by hand, its polarity. Absent means
+   * the device's own (Instrument.medium.thermal). Meaningless for anything but a thermal device.
+   */
+  thermalDisplay?: ThermalDisplay
+  /**
    * What the picture was taken through besides the lens (a filter, a window, a windscreen) and what was on that glass (drops, condensation,
    * dirt): what lays more ghosts and halos over every light of it — see LensStateJson. Nothing when absent, but the drops the rain or snow of
    * the recording leaves on an unsheltered glass. Meaningless for an eye.
@@ -660,6 +666,11 @@ export class Sighting {
   /** The metering at `t` (see metering): the recording's through its own instrument only. */
   meteringAt(t: number): MeteringMode | undefined {
     return this.ownInstrumentAt(t) ? this.metering : undefined
+  }
+
+  /** The thermal display's settings at `t` (see thermalDisplay): the recording's through its own instrument only. */
+  thermalDisplayAt(t: number): ThermalDisplay | undefined {
+    return this.ownInstrumentAt(t) ? this.thermalDisplay : undefined
   }
 
   /** The glass in front at `t` (see lens): the recording's through its own instrument only. */

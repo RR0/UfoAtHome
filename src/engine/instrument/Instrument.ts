@@ -584,7 +584,7 @@ export const INSTRUMENTS: Instrument[] = [
     apertureBlades: undefined,
     // A 15 µm detector pitch behind a 1280-pixel readout of 9.6 mm (ASSUMED): the picture's own pixel.
     detailUm: 7.5,
-    medium: { kind: "thermal", iso: 100, thermal: { band: "mwir", polarity: "black-hot", blurFwhmPx: 3.9, widthPx: 1280, netdK: 0.025 } }
+    medium: { kind: "thermal", iso: 100, thermal: { band: "mwir", polarity: "black-hot", gain: "auto", blurFwhmPx: 3.9, widthPx: 1280, netdK: 0.025 } }
   },
   // Sensors from Stellarium's Oculars catalogue (see DigitalSlrs): the digital bodies a recent
   // photograph is most likely to have been made with.
