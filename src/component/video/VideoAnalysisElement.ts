@@ -3,6 +3,8 @@ import { HintElement } from "../HintElement.js"
 import type { VideoAnalysisMessages } from "../messages/VideoAnalysisMessages.js"
 import { UFO_SUPPORTED_LANGUAGES, VIDEO_ANALYSIS_MESSAGES, type UfoLanguage } from "../messages/index.js"
 import { PointTracks, type PointTrack } from "../../engine/video/PointTracks.js"
+import { TrackMeasures, type Beat, type TrackMeasure } from "../../engine/video/TrackMeasures.js"
+import { SpectrumChart, seriesColour } from "./SpectrumChart.js"
 import type { AnalysedFrame, VideoAnalysis, VideoMeta } from "./VideoAnalysis.js"
 
 /**
@@ -24,11 +26,18 @@ export class VideoAnalysisElement extends HTMLElement {
 input[type=number] { width: 6em; }
 .stage { position: relative; display: inline-block; max-width: 100%; background: #000; }
 video { display: block; max-width: 100%; }
-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .status { margin: 6px 0 0; color: var(--ink-dim, inherit); min-height: 1.4em; }
 .error { color: var(--error, #d64545); }
 ul.tracks { margin: 4px 0 0; padding: 0 0 0 1.2em; columns: 2; }
 ul.tracks li::marker { color: var(--colour); }
+table.measures { border-collapse: collapse; margin: 10px 0 0; font-variant-numeric: tabular-nums; }
+table.measures caption { text-align: left; font-weight: 600; margin: 0 0 4px; }
+table.measures th, table.measures td { padding: 2px 8px; text-align: right; border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent); }
+table.measures th:first-child, table.measures td:first-child { text-align: left; }
+table.measures thead th { font-weight: 600; color: var(--ink-dim, inherit); }
+table.measures thead tr:first-child th { text-align: center; }
+table.measures i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--colour); }
 h3 { margin: 0 0 8px; font-size: 14px; }
 `
 
@@ -41,6 +50,9 @@ h3 { margin: 0 0 8px; font-size: 14px; }
   private readonly objectsInput = document.createElement("input")
   private readonly trackList = document.createElement("ul")
   private tracks: PointTrack[] = []
+  private measures: TrackMeasure[] = []
+  private readonly table = document.createElement("table")
+  private readonly chart = new SpectrumChart()
   private readonly runButton = document.createElement("button")
   private readonly video = document.createElement("video")
   private readonly overlay = document.createElement("canvas")
@@ -107,6 +119,11 @@ h3 { margin: 0 0 8px; font-size: 14px; }
     this.drawPoints()
   }
 
+  /** What is measured of each object followed (see TrackMeasures). */
+  get measured(): readonly TrackMeasure[] {
+    return this.measures
+  }
+
   /** The objects followed through the frames analysed (see PointTracks). */
   get followed(): readonly PointTrack[] {
     return this.tracks
@@ -128,7 +145,7 @@ h3 { margin: 0 0 8px; font-size: 14px; }
     const m = this.messages!
     HintElement.register()
     const style = document.createElement("style")
-    style.textContent = VideoAnalysisElement.CSS + HintElement.CSS
+    style.textContent = VideoAnalysisElement.CSS + HintElement.CSS + SpectrumChart.CSS
     const heading = document.createElement("h3")
     heading.append(m.heading, " ", HintElement.of(m.hint))
     const label = (text: string, field: HTMLElement, unit?: string, hint?: string) => {
@@ -161,7 +178,9 @@ h3 { margin: 0 0 8px; font-size: 14px; }
     stage.append(this.video, this.overlay)
     this.status.className = "status"
     this.trackList.className = "tracks"
-    this.shadowRoot!.replaceChildren(style, heading, form, stage, this.status, this.trackList)
+    this.table.className = "measures"
+    this.shadowRoot!.replaceChildren(style, heading, form, stage, this.status, this.trackList, this.table, this.chart.element)
+    this.chart.element.hidden = true
   }
 
   private async analyse(): Promise<void> {
@@ -234,12 +253,58 @@ h3 { margin: 0 0 8px; font-size: 14px; }
       }))
       this.status.textContent = m.tracked.replace("{count}", String(this.tracks.length))
     }
+    this.measures = this.tracks.length ? TrackMeasures.of(this.tracks, this.meta?.frameRate || 30) : []
+    this.showMeasures()
     this.drawPoints()
   }
 
-  /** The colour a track is drawn in, the k-th: hues apart round the wheel, bright on a dark or a light picture. */
+  /** The colour a track is drawn in over the video: its series colour (see SpectrumChart), the light steps, which a grey picture shows. */
   private static colourOf(k: number): string {
-    return `hsl(${(k * 137.508) % 360} 95% 55%)`
+    return seriesColour(k, false)
+  }
+
+  /** The table of what is measured of each object, and the chart of their light's spectra. */
+  private showMeasures(): void {
+    const m = this.messages
+    this.table.replaceChildren()
+    if (!m || !this.measures.length) {
+      this.chart.element.hidden = true
+      return
+    }
+    const number = (digits: number) => new Intl.NumberFormat(this.language, { minimumFractionDigits: digits, maximumFractionDigits: digits })
+    const hz = (beat?: Beat) => beat ? `${number(2).format(beat.hz)} Hz` : "–"
+    const percent = (share?: number) => share === undefined ? "–" : `${number(0).format(share * 100)} %`
+    const times = (beat?: Beat) => beat ? `×${number(0).format(beat.prominence)}` : "–"
+    const px = (value?: number) => value === undefined ? "–" : `${number(2).format(value)} px`
+    const caption = this.table.createCaption()
+    caption.append(m.measures, HintElement.of(m.measuresHint))
+    const head = this.table.createTHead()
+    const groups = head.insertRow()
+    const cell = (row: HTMLTableRowElement, text: string, span = 1) => {
+      const th = document.createElement("th")
+      th.textContent = text
+      th.colSpan = span
+      row.append(th)
+    }
+    cell(groups, "")
+    cell(groups, "")
+    cell(groups, m.light, 4)
+    cell(groups, m.size)
+    cell(groups, m.position, 2)
+    const names = head.insertRow()
+    for (const text of [m.object, m.rate, m.lightBeat, m.amplitude, m.standsOut, m.half, m.sizeBeat, m.atBeat, m.atHalf]) cell(names, text)
+    const body = this.table.createTBody()
+    this.measures.forEach((measure, k) => {
+      const row = body.insertRow()
+      const name = row.insertCell()
+      const swatch = document.createElement("i")
+      swatch.style.setProperty("--colour", VideoAnalysisElement.colourOf(k))
+      name.append(swatch, measure.label)
+      const b = measure.brightness
+      for (const text of [`${number(0).format(measure.rate.speedPxS)} px/s`, hz(b), percent(b?.amplitude), times(b), percent(b?.halfShare), hz(measure.size),
+        px(measure.position?.atBeatPx), px(measure.position?.atHalfPx)]) row.insertCell().textContent = text
+    })
+    this.chart.show(this.measures, { frequency: m.frequency, title: m.spectrum, others: m.others })
   }
 
   private sizeOverlay(): void {

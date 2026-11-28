@@ -25,4 +25,22 @@ export interface VideoAnalysisMessages {
   framePoints: string
   failed: string
   hint: string
+  measures: string
+  object: string
+  rate: string
+  light: string
+  lightBeat: string
+  amplitude: string
+  standsOut: string
+  half: string
+  size: string
+  sizeBeat: string
+  position: string
+  atBeat: string
+  atHalf: string
+  measuresHint: string
+  spectrum: string
+  spectrumHint: string
+  frequency: string
+  others: string
 }

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import type { FoundPoint } from "../../../src/engine/video/MovingPoints.js"
 import { PointTracks, type PointsFrame } from "../../../src/engine/video/PointTracks.js"
 
-const at = (x: number, y: number): FoundPoint => ({ x, y, peak: 255, area: 9, background: 140 })
+const at = (x: number, y: number): FoundPoint => ({ x, y, peak: 255, area: 9, background: 140, flux: 500 })
 
 /** Frames of objects moving straight, each `[x0, y0, vx, vy]`, every frame; `drop(i, k)` says whether object k is unseen in frame i. */
 function frames(objects: number[][], count: number, drop: (i: number, k: number) => boolean = () => false, extra: (i: number) => FoundPoint[] = () => []): PointsFrame[] {

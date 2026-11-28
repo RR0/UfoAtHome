@@ -18,6 +18,11 @@ export interface FoundPoint {
   area: number
   /** The median of a ring 10 pixels round it: what it stands out from. */
   background: number
+  /**
+   * Its light: the sum, over a disc of `APERTURE_RADIUS` round it, of what each pixel stands over the background (aperture photometry).
+   * What a clipped core still measures, since the pixels round it are not clipped: the brightness whose beat a flapping wing makes.
+   */
+  flux: number
 }
 
 export interface MovingPointsOptions {
@@ -46,6 +51,8 @@ export class MovingPoints {
   static readonly RING_RADIUS = 10
   /** The radius at which a point has fallen off, pixels: a spot of a few pixels has; a surface's corner has not. */
   static readonly FALL_OFF_RADIUS = 5
+  /** The radius of the disc a point's light is summed over, pixels (see FoundPoint.flux). */
+  static readonly APERTURE_RADIUS = 4
   /** How far round a point its area is counted, pixels. */
   static readonly AREA_RADIUS = 7
   /** How much over the background a pixel must be to count in a point's area. */
@@ -125,11 +132,16 @@ export class MovingPoints {
           }
         }
         if (area > maxArea) continue
+        let flux = 0
+        const aperture = MovingPoints.APERTURE_RADIUS
+        for (let dy = -aperture; dy <= aperture; dy++) {
+          for (let dx = -aperture; dx <= aperture; dx++) if (dx * dx + dy * dy <= aperture * aperture) flux += at(px + dx, py + dy) - background
+        }
         if (earlier) {
           const before = sign > 0 ? earlier.data[py * w + px] : 255 - earlier.data[py * w + px]
           if (v - before <= moved) continue
         }
-        found.push({ x: px, y: py, peak: frame.data[py * w + px], area, background: sign > 0 ? background : 255 - background })
+        found.push({ x: px, y: py, peak: frame.data[py * w + px], area, background: sign > 0 ? background : 255 - background, flux })
       }
     }
     return found
