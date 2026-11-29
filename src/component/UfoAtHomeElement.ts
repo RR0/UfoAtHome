@@ -2,6 +2,7 @@ import { MODE_CHANGE_EVENT } from "./ReadEditEvents.js"
 import { ReadEditSwitch } from "./ReadEditSwitch.js"
 import { register as registerInputFile, type InputFileElement, type InputFilePick } from "./InputFileElement.js"
 import { RecentFiles, type RecentFile } from "./RecentFiles.js"
+import { WatchedFiles } from "./WatchedFiles.js"
 import { OpenFiles } from "../engine/net/OpenFiles.js"
 import { CaseFile } from "../engine/persistence/caseJson.js"
 import { EditorTheme } from "./EditorTheme.js"
@@ -28,7 +29,7 @@ ${EditorTheme.fields(".open-menu")}
 ${MessageStyle.CSS}
 .bar { display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 10px; }
 .bar .status { margin-right: auto; }
-.status[hidden] { display: none; }
+.status[hidden], .reload[hidden] { display: none; }
 .open-menu { width: min(30em, calc(100vw - 2em)); padding: 14px 16px; border: 1px solid var(--line-strong); border-radius: 12px;
   background: var(--ground-raised); color: var(--ink); box-shadow: 0 8px 28px rgba(0, 0, 0, .25); font: 400 14px/1.4 var(--sans);
   text-transform: none; letter-spacing: normal; text-align: left; }
@@ -60,6 +61,7 @@ ${MessageStyle.CSS}
 </style>
 <div class="bar">
   <p id="status" class="status" role="status" hidden></p>
+  <button id="reload" type="button" class="pill-btn reload" hidden></button>
   <button id="new" type="button" class="pill-btn">${ICON_NEW}<span id="label-new"></span></button>
   <div id="new-menu" class="open-menu" popover>
     <h2 id="starts-heading"></h2>
@@ -131,6 +133,7 @@ export class UfoAtHomeElement extends HTMLElement {
     })
     this.byId("template-file").addEventListener("filepick", event => void this.keepTemplate((event as CustomEvent<InputFilePick>).detail))
     this.byId("template-forget").addEventListener("click", () => void this.forgetTemplate())
+    this.byId("reload").addEventListener("click", () => void this.reloadPending())
   }
 
   connectedCallback(): void {
@@ -155,6 +158,7 @@ export class UfoAtHomeElement extends HTMLElement {
 
   disconnectedCallback(): void {
     window.removeEventListener("resize", this.fitHeight)
+    this.unwatch()
   }
 
   /**
@@ -175,7 +179,31 @@ export class UfoAtHomeElement extends HTMLElement {
    * opened with it) comes here too. Kept among the recent files, by its handles when there are, else by a copy.
    */
   async openFiles(files: readonly File[], handles?: readonly FileSystemFileHandle[]): Promise<void> {
-    const read = (await Promise.all(files.map(async file => {
+    this.unwatch()
+    const read = await UfoAtHomeElement.parse(files)
+    if (read.length === 0) {
+      this.say(this.messages?.noJson, "warning")
+      return
+    }
+    const base = OpenFiles.localBase()
+    UfoAtHomeElement.hold(read, base)
+    const opened = read.find(file => CaseFile.isCase(file.json)) ?? read[0]
+    this.say(undefined)
+    await this.switcher.open(new URL(opened.name, base).href)
+    // Read again from the disk each time something else writes them, as long as they are what is open (see WatchedFiles).
+    if (handles && handles.length === files.length) {
+      this.watchedBase = base
+      const watched = this.watched = new WatchedFiles(handles, changed => this.diskChanged(changed, opened.name))
+      watched.start(files)
+    }
+    await RecentFiles.add(handles && handles.length
+      ? { kind: "handles", name: opened.name, openedAt: Date.now(), handles }
+      : { kind: "copy", name: opened.name, openedAt: Date.now(), copies: read.map(({ name, text }) => ({ name, text })) })
+  }
+
+  /** The files that hold JSON, read: by their names, their text, and what it says. */
+  private static async parse(files: readonly File[]): Promise<{ name: string, text: string, json: unknown }[]> {
+    return (await Promise.all(files.map(async file => {
       const text = await UfoAtHomeElement.textOf(file)
       try {
         return { name: file.name, text, json: JSON.parse(text) as unknown }
@@ -183,18 +211,66 @@ export class UfoAtHomeElement extends HTMLElement {
         return undefined
       }
     }))).filter(file => file !== undefined)
-    if (read.length === 0) {
-      this.say(this.messages?.noJson, "warning")
+  }
+
+  /** Holds `read` together under `base` (see OpenFiles.localBase), as files of the reader's own. */
+  private static hold(read: readonly { name: string, json: unknown }[], base: string): void {
+    OpenFiles.hold(new Map(read.map(file => [new URL(file.name, base).href, { json: file.json, changed: false, local: true }])))
+  }
+
+  /** The files open, watched on the disk: none for an address or a copy. */
+  private watched?: WatchedFiles
+  /** Where the files watched are held (see OpenFiles.localBase): another, once the editor reloads them. */
+  private watchedBase?: string
+  /** What the disk holds now of the files open, when they were not read again at once: what Reload reads, `name` being the one open. */
+  private pending?: { read: { name: string, json: unknown }[], name: string }
+
+  private unwatch(): void {
+    this.watched?.stop()
+    this.watched = undefined
+    this.pending = undefined
+    this.watchedBase = undefined
+    this.byId("reload").hidden = true
+  }
+
+  /**
+   * The files open were written on the disk since they were read (by an editor, by an AI writing them): read again in the reader at once, on
+   * what it had open and where the replay stood. Not in the editor, nor over what the editor handed to the reader and was not saved: there,
+   * offered by Reload, the editor asking before it loses anything. Throws for a file written half, for the next look to read it whole.
+   */
+  private async diskChanged(files: readonly File[], name: string): Promise<void> {
+    const read = await UfoAtHomeElement.parse(files)
+    if (read.length < files.length) throw new Error("Not JSON yet: being written")
+    const base = this.watchedBase!
+    const m = this.messages
+    const held = read.map(file => new URL(file.name, base).href)
+    if (this.switcher.reading && !OpenFiles.changed(...held)) {
+      UfoAtHomeElement.hold(read, base)
+      await this.switcher.reread()
+      this.say(m?.diskReloaded.replace("{name}", name).replace("{time}", new Date().toLocaleTimeString(this.language)))
       return
     }
-    const base = OpenFiles.localBase()
-    OpenFiles.hold(new Map(read.map(file => [new URL(file.name, base).href, { json: file.json, changed: false, local: true }])))
-    const opened = read.find(file => CaseFile.isCase(file.json)) ?? read[0]
+    this.pending = { read, name }
+    this.say(m?.diskChanged.replace("{name}", name))
+    this.byId("reload").hidden = false
+  }
+
+  /** Reload: what the disk holds now, opened where the author is (the editor asks before it loses what was not saved). */
+  private async reloadPending(): Promise<void> {
+    const pending = this.pending
+    if (!pending) return
+    this.pending = undefined
+    this.byId("reload").hidden = true
     this.say(undefined)
-    await this.switcher.open(new URL(opened.name, base).href)
-    await RecentFiles.add(handles && handles.length
-      ? { kind: "handles", name: opened.name, openedAt: Date.now(), handles }
-      : { kind: "copy", name: opened.name, openedAt: Date.now(), copies: read.map(({ name, text }) => ({ name, text })) })
+    if (this.switcher.reading) {
+      UfoAtHomeElement.hold(pending.read, this.watchedBase!)
+      await this.switcher.reread()
+      return
+    }
+    // Under addresses of their own: the editor reads a file again only at another address than the one it holds.
+    const base = this.watchedBase = OpenFiles.localBase()
+    UfoAtHomeElement.hold(pending.read, base)
+    await this.switcher.open(new URL(pending.name, base).href)
   }
 
   /** What a file holds, as text: by a FileReader, which every browser has (as InputFileElement.bytesOf reads them). */
@@ -209,6 +285,7 @@ export class UfoAtHomeElement extends HTMLElement {
 
   /** Opens the file at `url`, an address, where the author is (see ReadEditSwitch.open), and keeps it among the recent files. */
   async openAddress(url: string): Promise<void> {
+    this.unwatch()
     const absolute = new URL(url, location.href).href
     this.say(undefined)
     await this.switcher.open(absolute)
@@ -239,6 +316,7 @@ export class UfoAtHomeElement extends HTMLElement {
    * template names are loaded first, the page having asked for them.
    */
   async startNew(): Promise<void> {
+    this.unwatch()
     let template: CaseTemplate | undefined
     try {
       template = await this.template()
@@ -500,6 +578,8 @@ export class UfoAtHomeElement extends HTMLElement {
     this.byId("template-heading").textContent = m.templateHeading
     this.byId("template-hint").textContent = m.templateLoadHint
     this.byId("template-forget").textContent = m.templateForget
+    this.byId("reload").textContent = m.diskReload
+    this.byId("reload").title = m.diskReloadHint
   }
 
   private byId(id: string): HTMLElement {

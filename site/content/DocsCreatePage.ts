@@ -130,7 +130,11 @@ ${FormatVersion.schemaUrl("sighting")} .
     <ul>
       <li><strong>Play it.</strong> Open it in <a href="/play/">the player</a>, from your computer
         with the photos it names. Is the phenomenon where the drawings put it, against the right
-        trees, at the right height above the horizon? Say what is off, and have it corrected.</li>
+        trees, at the right height above the horizon? Say what is off, and have it corrected.
+        When the assistant writes the files on your computer (Claude Code, for instance), open them
+        together with <em>Open</em> in <a href="/app/">the app</a>, in Chrome or Edge: each time it
+        writes them again, the reader reads them again by itself, at the moment you were looking
+        at, with nothing to open again.</li>
       <li><strong>Read the <code>assumed</code> values.</strong> They are the list of what nobody
         said. Each is a question for the witness, or a place where the reconstruction stands on a
         guess.</li>
@@ -233,7 +237,10 @@ ${FormatVersion.schemaUrl("sighting")} .
       <li><strong>Rejouez-le.</strong> Ouvrez-le dans <a href="/play/">le lecteur</a>, depuis votre
         ordinateur avec les photos qu'il nomme. Le phénomène est-il là où les dessins le mettent,
         devant les bons arbres, à la bonne hauteur au-dessus de l'horizon ? Dites ce qui cloche, et
-        faites-le corriger.</li>
+        faites-le corriger. Quand l'assistant écrit les fichiers sur votre ordinateur (Claude Code,
+        par exemple), ouvrez-les ensemble avec <em>Ouvrir</em> dans <a href="/app/">l'application</a>,
+        sous Chrome ou Edge : chaque fois qu'il les réécrit, le lecteur les relit de lui-même, à
+        l'instant que vous regardiez, sans rien rouvrir.</li>
       <li><strong>Lisez les valeurs <code>assumed</code>.</strong> C'est la liste de ce que
         personne n'a dit. Chacune est une question pour le témoin, ou un endroit où la
         reconstitution repose sur une supposition.</li>
@@ -335,7 +342,10 @@ ${FormatVersion.schemaUrl("sighting")} .
       <li><strong>Reprodúcela.</strong> Ábrela en <a href="/play/">el reproductor</a>, desde tu
         ordenador con las fotos que nombra. ¿Está el fenómeno donde lo sitúan los dibujos, delante de
         los árboles correctos, a la altura correcta sobre el horizonte? Di lo que no encaja, y haz
-        que lo corrija.</li>
+        que lo corrija. Cuando el asistente escribe los archivos en tu ordenador (Claude Code, por
+        ejemplo), ábrelos juntos con <em>Abrir</em> en <a href="/app/">la aplicación</a>, en Chrome o
+        Edge: cada vez que los vuelve a escribir, el reproductor los vuelve a leer solo, en el
+        instante que mirabas, sin nada que volver a abrir.</li>
       <li><strong>Lee los valores <code>assumed</code>.</strong> Son la lista de lo que nadie dijo.
         Cada uno es una pregunta para el testigo, o un punto donde la reconstrucción se apoya en
         una suposición.</li>
@@ -436,7 +446,10 @@ ${FormatVersion.schemaUrl("sighting")} .
     <ul>
       <li><strong>Riproducila.</strong> Aprila nel <a href="/play/">lettore</a>, dal tuo computer
         con le foto che nomina. Il fenomeno è dove lo mettono i disegni, davanti agli alberi giusti,
-        alla giusta altezza sopra l'orizzonte? Di' che cosa non torna, e fallo correggere.</li>
+        alla giusta altezza sopra l'orizzonte? Di' che cosa non torna, e fallo correggere. Quando
+        l'assistente scrive i file sul tuo computer (Claude Code, per esempio), aprili insieme con
+        <em>Apri</em> nell'<a href="/app/">applicazione</a>, in Chrome o Edge: ogni volta che li
+        riscrive, il lettore li rilegge da solo, all'istante che guardavi, senza riaprire nulla.</li>
       <li><strong>Leggi i valori <code>assumed</code>.</strong> Sono l'elenco di ciò che nessuno ha
         detto. Ognuno è una domanda per il testimone, o un punto in cui la ricostruzione poggia su
         un'ipotesi.</li>

@@ -774,6 +774,11 @@ export class CaseElement extends HTMLElement {
     return this.players()[0]?.sightingData
   }
 
+  /** What is open, as OPEN_EVENTS_ATTRIBUTE says it (see openKeys): for the case to be read again as it is looked at (see ReadEditSwitch.reread). */
+  get openedKeys(): string {
+    return this.openKeys()
+  }
+
   /** The first player open, for a page that has to reach one (the share dialog, a start time). */
   get player(): SightingElement | undefined {
     return this.players()[0]

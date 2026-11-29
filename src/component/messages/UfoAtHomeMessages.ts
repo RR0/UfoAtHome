@@ -25,6 +25,14 @@ export interface UfoAtHomeMessages extends InputFileMessages, ConsentMessages {
   noJson: string
   /** When what was asked could not be opened. */
   openFailed: string
+  /**
+   * Files of the reader's own, open, written on their disk since (see WatchedFiles): read again in the reader at `{time}`; or, in the editor,
+   * changed, with what reads them again (Reload) and its tooltip. `{name}` is the file open.
+   */
+  diskReloaded: string
+  diskChanged: string
+  diskReload: string
+  diskReloadHint: string
   /** When the case template the page names (see UfoAtHomeElement's `case-template`) could not be read: New starts nothing. */
   caseTemplateFailed: string
   /**

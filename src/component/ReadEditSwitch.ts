@@ -5,6 +5,13 @@ import { SightingFetch } from "../engine/net/SightingFetch.js"
 import type { CaseStart } from "../engine/questionnaire/CaseTemplate.js"
 import { EDIT_EVENT, IN_PLACE_ATTRIBUTE, READ_EVENT, type ReadEditDetail, type ReadEditMode } from "./ReadEditEvents.js"
 
+/** What the switch needs of a player (`<rr0-sighting>`) to show it again where it stood. */
+interface ReplayPlayer {
+  readonly playedSeconds: number
+  readonly loaded: Promise<void>
+  seekTo(seconds: number): void
+}
+
 /** The editor's side of it: what the switch needs of `<rr0-case-editor>`. */
 export interface SwitchedEditor extends HTMLElement {
   /** Opens the recording of the open case at `url`, the editor being shown again on it. */
@@ -74,7 +81,7 @@ export class ReadEditSwitch {
    * Shows the reader of the file at `src`, opening a case on `track`: the case's reader for a case, the observation's for a recording, told
    * apart by what the file holds.
    */
-  async read({ src, track }: ReadEditDetail): Promise<void> {
+  async read({ src, track }: ReadEditDetail, opened?: string): Promise<void> {
     const [{ register: registerCase, CASE_ELEMENT_NAME, OPEN_EVENTS_ATTRIBUTE }, { registerSighting, SIGHTING_ELEMENT_NAME }] = await Promise.all([
       import("./CaseElement.js"), import("./SightingElement.js")
     ])
@@ -88,6 +95,8 @@ export class ReadEditSwitch {
     reader.setAttribute("show-labels", "")
     // The case opens on the event being edited, named by its file (see OPEN_EVENTS_ATTRIBUTE).
     if (isCase && track) reader.setAttribute(OPEN_EVENTS_ATTRIBUTE, ReadEditSwitch.fileKey(track))
+    // Or on what was open, read again (see reread).
+    else if (isCase && opened) reader.setAttribute(OPEN_EVENTS_ATTRIBUTE, opened)
     reader.setAttribute("src", src)
     reader.addEventListener(EDIT_EVENT, event => {
       event.preventDefault()
@@ -98,6 +107,39 @@ export class ReadEditSwitch {
     if (this.editor) this.editor.hidden = true
     this.reader = reader
     this.changed({ mode: "read", src, ...(track ? { track } : {}) })
+  }
+
+  /**
+   * Shows the reader again on what it reads, made anew on the files as they are held now (see OpenFiles), as it was looked at: a case on the
+   * events it had open, the replay at the moment it stood at. Nothing when the reader is not on show.
+   */
+  async reread(): Promise<void> {
+    const before = this.reader
+    const src = before?.getAttribute("src")
+    if (!before || !src) return
+    const opened = (before as { openedKeys?: string }).openedKeys
+    const seconds = ReadEditSwitch.playerOf(before)?.playedSeconds
+    await this.read({ src }, opened || undefined)
+    const reader = this.reader
+    if (seconds === undefined || !reader) return
+    // A case opens its players once it is read: looked for until one is there, for a while.
+    for (let waited = 0; waited < ReadEditSwitch.PLAYER_WAIT_MS && this.reader === reader; waited += 50) {
+      const player = ReadEditSwitch.playerOf(reader)
+      if (player) {
+        await player.loaded
+        if (this.reader === reader) player.seekTo(seconds)
+        return
+      }
+      await new Promise(resolve => setTimeout(resolve, 50))
+    }
+  }
+
+  private static readonly PLAYER_WAIT_MS = 10_000
+
+  /** The player of a reader: the reader itself for a recording alone, the first open for a case. */
+  private static playerOf(reader: HTMLElement): ReplayPlayer | undefined {
+    const player = (reader as { player?: ReplayPlayer }).player ?? reader as Partial<ReplayPlayer>
+    return typeof player.seekTo === "function" && player.loaded !== undefined ? player as ReplayPlayer : undefined
   }
 
   /**
