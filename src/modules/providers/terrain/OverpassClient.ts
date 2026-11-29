@@ -90,6 +90,13 @@ export class OverpassClient {
   private static readonly HANG_MS = 40000
   /** How long to wait before the one retry a busy or rate-limited answer gets. */
   private static readonly RETRY_MS = 4000
+  /**
+   * How long an instance that did not answer, or refused, is asked last rather than first: an instance at capacity or silent stays so for
+   * hours (2026-11-29, all afternoon), and asking it first again cost every query of a scene 80 s of waiting before the one that answered.
+   */
+  static readonly REST_MS = 10 * 60 * 1000
+  /** Until when each instance that failed rests, page time (see REST_MS). */
+  private static readonly resting = new Map<string, number>()
 
   /** Runs the query after whatever is already waiting, whoever asked for it. */
   query(query: string): Promise<OverpassResponse> {
@@ -114,25 +121,49 @@ export class OverpassClient {
    */
   private async ask(query: string): Promise<OverpassResponse> {
     let last: Error | undefined
-    for (const endpoint of this.endpoints ?? OverpassClient.endpointsFor(query)) {
+    for (const endpoint of OverpassClient.rested(this.endpoints ?? OverpassClient.endpointsFor(query))) {
       for (let attempt = 0; attempt < 2; attempt++) {
         try {
           // An instance that hangs is no answer: past the query's own timeout, it is let go and the next one asked.
           const response = await this.fetchImpl(`${endpoint}?data=${encodeURIComponent(query)}`, { signal: AbortSignal.timeout(OverpassClient.HANG_MS) })
-          if (response.ok) return (await response.json()) as OverpassResponse
+          if (response.ok) {
+            OverpassClient.resting.delete(endpoint)
+            return (await response.json()) as OverpassResponse
+          }
           last = new Error(`${new URL(endpoint).host} refused (${response.status})`)
-          if (response.status !== 429 && response.status !== 504) break
+          if (response.status !== 429 && response.status !== 504) {
+            OverpassClient.rest(endpoint)
+            break
+          }
+          if (attempt === 1) OverpassClient.rest(endpoint)
         } catch (error) {
           // Not answering at all — down, or refusing this address's connections outright, which is
           // what a day of asking earns. The next instance is a different server run by different
           // people, so it is worth asking; waiting first is not.
           last = new Error(`${new URL(endpoint).host} unreachable (${String(error)})`)
+          OverpassClient.rest(endpoint)
           break
         }
         await new Promise(resolve => setTimeout(resolve, OverpassClient.RETRY_MS))
       }
     }
     throw last ?? new Error("No Overpass instance answered")
+  }
+
+  /** `endpoints` in their order, those resting after the others: still asked, last, when no other answers. */
+  static rested(endpoints: readonly string[], now = Date.now()): string[] {
+    const resting = (endpoint: string) => (OverpassClient.resting.get(endpoint) ?? 0) > now
+    return [...endpoints.filter(endpoint => !resting(endpoint)), ...endpoints.filter(resting)]
+  }
+
+  /** Puts `endpoint` last for REST_MS. */
+  static rest(endpoint: string, now = Date.now()): void {
+    OverpassClient.resting.set(endpoint, now + OverpassClient.REST_MS)
+  }
+
+  /** Forgets every instance's rest: a test's, or a page's that knows the service is back. */
+  static wake(): void {
+    OverpassClient.resting.clear()
   }
 
 }
