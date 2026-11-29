@@ -38,6 +38,7 @@ import type { InterviewJson, InterviewMedium, InterviewPassage } from "../engine
 import type { SourceChoices } from "./BasisInputElement.js"
 import { FormatVersion, FormatVersionError } from "../engine/persistence/FormatVersion.js"
 import type { InterviewEditorElement, InterviewEvent } from "./InterviewEditorElement.js"
+import { InlineTitle } from "./InlineTitle.js"
 import type { SightingFileEditor } from "./SightingFileEditor.js"
 import type { SightingEditorMessages } from "./messages/SightingEditorMessages.js"
 import { register as registerSightingEditor } from "./SightingEditorElement.js"
@@ -204,7 +205,7 @@ const TEMPLATE = `
   .case.in-case > .group-panel { margin: 0; padding: 20px 18px 24px; border: 0; border-radius: 0; background: none; color: var(--ink); }
   .case.in-case #events-row { display: none !important; }
   #event-item.in-case { border: 0; padding: 0; margin: 0; }
-  /* The case's own fields: its title the whole width, its date and its id under it. */
+  /* The case's own fields: its date and its id; its title is its heading, written in place (see InlineTitle). */
   .case-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px 16px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
   .case-fields > :is(label, .field) { display: flex; flex-direction: column; align-items: stretch; gap: 6px; font: 600 13px/1.3 var(--sans); color: var(--ink-dim); }
   .case-fields > .wide { grid-column: 1 / -1; }
@@ -223,6 +224,7 @@ const TEMPLATE = `
   /* The chronology is common to the case's reader (see CaseTimeline), in the editor's tokens; what follows is the editor's own. */
   ${CaseTimeline.CSS}
   ${ColumnResize.CSS}
+  ${InlineTitle.CSS}
   /* The case's column at its narrowest: its events' marks, nothing of the case's fields or of the list's head. */
   @container case-overview (max-width: 6rem) {
     #case-overview > :not(.event-list) { display: none !important; }
@@ -354,10 +356,10 @@ const TEMPLATE = `
 </section>
   <section class="group-panel" id="group-events" aria-labelledby="label-events-group">
     <div id="column-resize" class="column-resize"></div>
-    <!-- The case itself while no event is open: its title, its date, its id, then its events in the order of time (see renderEvents). -->
+    <!-- The case itself while no event is open: its date, its id (its title is the heading's, written in place: see InlineTitle), then its
+         events in the order of time (see renderEvents). -->
     <div id="case-overview" class="case-overview" hidden>
       <div class="case-fields">
-        <label class="wide"><span id="label-case-title"></span> <input id="case-title" type="text" size="24"/></label>
         <div class="field"><span id="label-case-time"></span> <rr0-date-input id="case-date" name="case-time"></rr0-date-input></div>
         <label><span id="label-case-id"></span> <input id="case-id" type="text" size="18"/></label>
       </div>
@@ -557,9 +559,8 @@ export class CaseEditorElement extends HTMLElement {
       this.openDialog("discard", this.messages.discardTitle, this.messages.discardQuestion)
     })
     for (const type of ["input", "change", "datechange", "click", "pointerup", "keyup"]) this.shadow.addEventListener(type, () => this.scheduleDirtyCheck(), true)
-    for (const [id, field] of [["case-id", "id"], ["case-title", "title"]] as const) {
-      this.input(id).addEventListener("input", () => this.writeCaseField(field, this.input(id).value))
-    }
+    this.input("case-id").addEventListener("input", () => this.writeCaseField("id", this.input("case-id").value))
+    this.caseTitle = new InlineTitle(this.byId("case-heading"), title => this.writeCaseField("title", title))
     // A case dates itself as a recording does — see DateInputElement — and writes the date as RR0 does.
     this.caseDate = this.byId("case-date") as DateInputElement
     this.caseDate.addEventListener("datechange", event => {
@@ -828,7 +829,6 @@ export class CaseEditorElement extends HTMLElement {
     text("label-read-case", m.readButton)
     this.byId("read-case").title = m.readTitle
     text("label-case-id", m.caseId)
-    text("label-case-title", m.caseTitle)
     text("label-case-time", m.caseTime)
     text("label-events-group", m.eventsTab)
     text("label-case-file-group", m.fileTab)
@@ -1444,7 +1444,7 @@ export class CaseEditorElement extends HTMLElement {
     this.byId("event-item").hidden = session !== undefined && this.listShown
     this.byId("group-events").classList.toggle("one-open", session !== undefined && !this.listShown)
     this.byId("events-count").textContent = session ? String(this.items(session).length) : ""
-    this.byId("case-heading").textContent = (session && String((session.json as Record<string, unknown>).title ?? "")) || this.messages.caseHeading
+    this.caseTitle.show(session ? String((session.json as Record<string, unknown>).title ?? "") : "", this.messages.caseTitle, this.messages.caseTitleHint)
     if (!session) return
     const events = this.eventsInTime(session)
     this.renderEvents(session, events)
@@ -1521,6 +1521,8 @@ export class CaseEditorElement extends HTMLElement {
   private grouping = CaseTimeline.groupingRemembered()
   /** The grip between the case's events and the one open beside them. */
   private readonly columns: ColumnResize
+  /** The case's title, its heading, written where it is shown. */
+  private readonly caseTitle: InlineTitle
   /** The observations whose readings are folded away while grouped, by their place among the events. */
   private readonly folded = new Set<number>()
   private readonly kindsShown = new Set<"observation" | "interview" | "reading">(["observation", "interview", "reading"])
@@ -2304,10 +2306,8 @@ export class CaseEditorElement extends HTMLElement {
       return
     }
     const active = this.shadow.activeElement
-    for (const [id, field] of [["case-id", "id"], ["case-title", "title"]] as const) {
-      const input = this.input(id)
-      if (input !== active) input.value = String((session.json as Record<string, unknown>)[field] ?? "")
-    }
+    const idInput = this.input("case-id")
+    if (idInput !== active) idInput.value = String((session.json as Record<string, unknown>).id ?? "")
     if (!active?.closest?.("rr0-date-input")) this.showCaseTime(session)
     const select = this.byId("track") as HTMLSelectElement
     const items = this.items(session) as { track?: CaseTrack, interview?: InterviewEvent }[]

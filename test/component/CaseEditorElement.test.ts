@@ -451,9 +451,9 @@ describe("CaseEditorElement", () => {
   it("edits the case's own fields, and writes them with the case", async () => {
     const element = await open(undefined, { id: "X", title: "Old", time: "1950" })
     const { field } = parts(element)
-    expect(field("case-title").value).toBe("Old")
-    field("case-title").value = "New"
-    field("case-title").dispatchEvent(new Event("input"))
+    expect(element.shadowRoot!.getElementById("case-heading")!.textContent).toBe("Old")
+    element.shadowRoot!.getElementById("case-heading")!.textContent = "New"
+    element.shadowRoot!.getElementById("case-heading")!.dispatchEvent(new Event("input"))
     field("case-time").value = ""
     field("case-time").dispatchEvent(new Event("input"))
     const json = element.caseSession!.json as unknown as Record<string, unknown>
@@ -587,8 +587,8 @@ describe("CaseEditorElement", () => {
       expect(element.dirty).toBe(false)
       expect(leave().defaultPrevented).toBe(false)
       const { field } = parts(element)
-      field("case-title").value = "Another title"
-      field("case-title").dispatchEvent(new Event("input"))
+      element.shadowRoot!.getElementById("case-heading")!.textContent = "Another title"
+      element.shadowRoot!.getElementById("case-heading")!.dispatchEvent(new Event("input"))
       expect(element.dirty).toBe(true)
       expect(leave().defaultPrevented).toBe(true)
     })
@@ -598,8 +598,8 @@ describe("CaseEditorElement", () => {
       const root = element.shadowRoot!
       const indicator = root.getElementById("dirty")!
       expect(indicator.hidden).toBe(true)
-      parts(element).field("case-title").value = "Another title"
-      parts(element).field("case-title").dispatchEvent(new Event("input"))
+      element.shadowRoot!.getElementById("case-heading")!.textContent = "Another title"
+      element.shadowRoot!.getElementById("case-heading")!.dispatchEvent(new Event("input"))
       await wait(700)
       expect(indicator.hidden).toBe(false)
       const click = HTMLAnchorElement.prototype.click
@@ -619,8 +619,8 @@ describe("CaseEditorElement", () => {
 
     it("asks before replacing what is open by what the editor loads, and loads nothing if the author declines", async () => {
       const element = await open()
-      parts(element).field("case-title").value = "Another title"
-      parts(element).field("case-title").dispatchEvent(new Event("input"))
+      element.shadowRoot!.getElementById("case-heading")!.textContent = "Another title"
+      element.shadowRoot!.getElementById("case-heading")!.dispatchEvent(new Event("input"))
       files["https://example.org/d/plain.json"] = { version: 4, id: "plain", timeline: { keyframes: [] } }
       const editorRoot = element.sightingEditor.shadowRoot!
       const load = () => {
@@ -705,8 +705,8 @@ describe("CaseEditorElement", () => {
 
     it("asks in the page before one of its links is followed with changes not exported, and follows nothing if declined", async () => {
       const element = await open()
-      parts(element).field("case-title").value = "Another title"
-      parts(element).field("case-title").dispatchEvent(new Event("input"))
+      element.shadowRoot!.getElementById("case-heading")!.textContent = "Another title"
+      element.shadowRoot!.getElementById("case-heading")!.dispatchEvent(new Event("input"))
       const link = document.createElement("a")
       link.href = "https://example.org/elsewhere"
       document.body.appendChild(link)
@@ -1362,8 +1362,8 @@ describe("CaseEditorElement's events", () => {
     files["https://example.org/other/case.json"] = { id: "Other", events: [{ type: "event", eventType: "sighting", id: "o", title: "Other witness", url: "account.json" }] }
     files["https://example.org/other/account.json"] = account
     const root = element.shadowRoot!
-    parts(element).field("case-title").value = "Changed"
-    parts(element).field("case-title").dispatchEvent(new Event("input", { bubbles: true }))
+    element.shadowRoot!.getElementById("case-heading")!.textContent = "Changed"
+    element.shadowRoot!.getElementById("case-heading")!.dispatchEvent(new Event("input", { bubbles: true }))
     ;(root.getElementById("import-url") as HTMLInputElement).value = "https://example.org/other/case.json"
     ;(root.getElementById("import-url-button") as HTMLButtonElement).click()
     await wait(60)
