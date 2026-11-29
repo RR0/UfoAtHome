@@ -3558,8 +3558,27 @@ export class SceneRenderer {
    * Falls back to 0 with no patch, and outside the patch's own edge (a building beyond it, an object
    * placed kilometres out) — which is exactly where decor stood before any of this existed.
    */
+  /**
+   * Where the ground and the sea curve away from in the scene (x, z): the centre of the widest patch of relief built curving (see bodyGround,
+   * TerrainMeshBuilder), or, with none, the eye's.
+   */
+  private curveCentre(): { x: number, z: number } {
+    const curved = this.farRing?.mesh ?? (this.terrainMesh && this.terrainRadius > TerrainReach.ROADS_MAX_RADIUS_M ? this.terrainMesh : undefined)
+    return curved ? { x: curved.position.x, z: curved.position.z } : { x: this.camera.position.x, z: this.camera.position.z }
+  }
+
+  /** The height of the sea's surface at (x, z) of the scene: sea level, lowered by the Earth's curve away from the curve's centre. */
+  private seaSurfaceYAt(x: number, z: number): number {
+    const centre = this.curveCentre()
+    return -this.siteElevationM - TerrainReach.curvatureDropM(Math.hypot(x - centre.x, z - centre.z))
+  }
+
   private groundYUnder(x: number, z: number): number {
-    const relief = this.terrainYUnder(x, z)
+    // Nothing stands under the sea: offshore, the relief is the seabed (Terrarium's bathymetry), and an island, a ship, an aircraft's height
+    // above the ground stand on and count from the sea's surface, which curves away with the Earth as the relief does (see seaSurfaceYAt).
+    // An aircraft 5.8 km up over a sea 34 m deep was 34 m lower than said. Land under sea level (a polder, the shore of the Dead Sea) is
+    // lifted to it too: rare in a case, where an island drowned on its seabed was not.
+    const relief = Math.max(this.terrainYUnder(x, z), this.seaSurfaceYAt(x, z))
     // A terrace is part of the ground its people stand on: what stands on it (an observer, a body, a
     // cabin) stands on its top, which is the relief raised by the level's own height (see fitTerrace).
     let raised = relief
@@ -6557,6 +6576,7 @@ export class SceneRenderer {
       seaK: (this.weather.seaSurfaceTemperatureC ?? airC) + Thermal.ZERO_C_K,
       vapourGm3: this.weather.relativeHumidity !== undefined ? Thermal.vapourDensity(airC, this.weather.relativeHumidity) : Thermal.DEFAULT_VAPOUR_G_M3,
       seaLevelY: -this.siteElevationM,
+      curveCentre: this.curveCentre(),
       sunDirection: this.thermalSun.copy(this.lastAstronomy ? SceneRenderer.directionOf(this.lastAstronomy.sun) : this.thermalSun.set(0, -1, 0)),
       sunAltitudeDeg: this.lastAstronomy?.sun.altitudeDeg ?? -90,
       cloudCover: this.weather.cloudCover,

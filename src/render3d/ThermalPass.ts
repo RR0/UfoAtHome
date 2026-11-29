@@ -1,11 +1,12 @@
 import {
   BufferGeometry, DoubleSide, HalfFloatType, Line, LinearFilter, FloatType, Matrix4, Mesh, NearestFilter, Object3D,
-  OrthographicCamera, PerspectiveCamera, PlaneGeometry, Points, RGBAFormat, Scene, ShaderMaterial, Sprite, Vector3, WebGLRenderTarget,
+  OrthographicCamera, PerspectiveCamera, PlaneGeometry, Points, RGBAFormat, Scene, ShaderMaterial, Sprite, Vector2, Vector3, WebGLRenderTarget,
   type WebGLRenderer
 } from "three"
 import { Thermal, type ThermalDisplay, type ThermalMedium, type ThermalSurface } from "../engine/instrument/Thermal.js"
 import { SRGB_ENCODE_GLSL, type UnfinishedFrame } from "./colorSpace.js"
 import { EquidistantProjectionPass } from "./EquidistantProjectionPass.js"
+import { TerrainReach } from "./terrain/TerrainReach.js"
 
 /**
  * The air and the surface a thermal scene is drawn in (see ThermalPass.render).
@@ -19,6 +20,8 @@ export interface ThermalConditions {
   vapourGm3: number
   /** The scene's height of sea level: −(the site's elevation), since the scene's ground under its origin is at 0. */
   seaLevelY: number
+  /** Where the ground curves away from, in the scene (x, z): the far ring's centre, as the relief is built round (see TerrainMeshBuilder). */
+  curveCentre: { x: number, z: number }
   /** Toward the Sun, in the scene's frame (y up), and its altitude, degrees. */
   sunDirection: Vector3
   sunAltitudeDeg: number
@@ -72,7 +75,14 @@ const float HAZE_H = ${Thermal.HAZE_SCALE_HEIGHT_M.toFixed(1)};
 const float LAPSE = ${Thermal.LAPSE_RATE_K_PER_M};
 const float TROPOPAUSE = ${Thermal.TROPOPAUSE_M.toFixed(1)};
 const float R0 = ${Thermal.WATER_NORMAL_REFLECTANCE};
-const float EARTH_R = 6371000.0;
+/** The Earth's radius a line of sight bends round (see TerrainReach.SIGHT_EARTH_RADIUS_M), and where the ground curves away from. */
+const float EARTH_R = ${TerrainReach.SIGHT_EARTH_RADIUS_M.toFixed(1)};
+uniform vec2 uCurveCentre;
+/** How far under the plane of the scene the sea is at a point, by the Earth's curve. */
+float curveDrop(vec2 xz) {
+  vec2 d = xz - uCurveCentre;
+  return dot(d, d) / (2.0 * EARTH_R);
+}
 
 float planck(float t) {
   return 1.191042e8 / (pow(uLambda, 5.0) * (exp(14387.77 / (uLambda * max(t, 1.0))) - 1.0));
@@ -190,7 +200,8 @@ uniform float uStoredK;
 varying vec3 vWorld;
 varying vec3 vNormalWorld;
 void main() {
-  float h = vWorld.y - uSeaY;
+  // Heights above the sea where it is: the ground curves away with the Earth (see TerrainReach.curvatureDropM), and so does the sea.
+  float h = vWorld.y - uSeaY + curveDrop(vWorld.xz);
   // A ground mesh under sea level is the sea's floor, which the sea hides: the background draws the sea there.
   if (uGround > 0.5 && h < -0.3) discard;
   vec3 toSurface = vWorld - cameraPosition;
@@ -211,7 +222,7 @@ void main() {
     t += ((1.0 - uInertia) * taken - lost) / (uConvection + radiating) + uStoredK;
   }
   float own = eps * planck(t) + (1.0 - eps) * sky(max(h, 0.0), max(r.y, 0.0)) + (uWater > 0.5 ? glint(v, n, max(h, 0.0)) : 0.0);
-  vec2 air = path(cameraPosition.y - uSeaY, h, len);
+  vec2 air = path(cameraPosition.y - uSeaY + curveDrop(cameraPosition.xz), h, len);
   float l = air.x * own + air.y;
   gl_FragColor = packed(l);
 }
@@ -226,10 +237,10 @@ varying vec2 vUv;
 void main() {
   vec4 far = uInverseViewProjection * vec4(vUv * 2.0 - 1.0, 1.0, 1.0);
   vec3 dir = normalize(far.xyz / far.w - uCamera);
-  float h0 = uCamera.y - uSeaY;
+  float h0 = uCamera.y - uSeaY + curveDrop(uCamera.xz);
   float l;
   // The sea, a sphere of the Earth's radius under the scene's origin: what a downward look meets where no mesh is drawn.
-  vec3 centre = vec3(0.0, uSeaY - EARTH_R, 0.0);
+  vec3 centre = vec3(uCurveCentre.x, uSeaY - EARTH_R, uCurveCentre.y);
   vec3 oc = uCamera - centre;
   float b = dot(oc, dir);
   float c = dot(oc, oc) - EARTH_R * EARTH_R;
@@ -485,7 +496,7 @@ export class ThermalPass {
       uLambda: { value: 4 }, uSurfaceAirK: { value: 288 }, uSeaK: { value: 288 }, uSeaY: { value: 0 },
       uVapourK0: { value: 0 }, uHazeK0: { value: 0 }, uRefL: { value: 1 }, uRefK: { value: 288 },
       uSunDir: { value: new Vector3(0, 1, 0) }, uSunL: { value: 0 }, uSunCos: { value: Math.cos(Thermal.SUN_RADIUS_RAD) }, uSunE: { value: 0 },
-      uSkyEps: { value: 0.8 }, uConvection: { value: Thermal.convection(0) }, uSlopeVar: { value: Thermal.seaSlopeVariance(0) }
+      uCurveCentre: { value: new Vector2() }, uSkyEps: { value: 0.8 }, uConvection: { value: Thermal.convection(0) }, uSlopeVar: { value: Thermal.seaSlopeVariance(0) }
     }
     const one = () => new WebGLRenderTarget(1, 1, { type: FloatType, format: RGBAFormat, depthBuffer: false, minFilter: NearestFilter, magFilter: NearestFilter })
     this.gains = [one(), one()]
@@ -571,6 +582,7 @@ export class ThermalPass {
     su.uSkyEps.value = Thermal.skyEmissivity(conditions.dewPointC, conditions.cloudCover)
     su.uConvection.value = Thermal.convection(conditions.windMs)
     su.uSlopeVar.value = Thermal.seaSlopeVariance(conditions.windMs)
+    ;(su.uCurveCentre.value as Vector2).set(conditions.curveCentre.x, conditions.curveCentre.z)
     camera.updateMatrixWorld()
     this.inverseViewProjection.multiplyMatrices(camera.matrixWorld, camera.projectionMatrixInverse)
     ;(this.background.uniforms.uCamera.value as Vector3).setFromMatrixPosition(camera.matrixWorld)
