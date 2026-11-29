@@ -1,3 +1,4 @@
+import { EarthCurve } from "../model/EarthCurve.js"
 import type { Sighting } from "../model/Sighting.js"
 import { Provenance } from "../persistence/Provenance.js"
 import { BodyGlare } from "./BodyGlare.js"
@@ -130,7 +131,8 @@ export class ReadingSensitivity {
   /** How many steps outward before the edge is refined, and how many halvings refine it. */
   private static readonly STEPS = 12
   private static readonly HALVINGS = 8
-  private static readonly FLAT: Ground = { heightAt: () => 0 }
+  /** The ground bodies are placed on: the Earth curving away round the account's start (see EarthCurve.GROUND), as the renderer's. */
+  private static readonly FLAT: Ground = EarthCurve.GROUND
 
   private readonly confrontation: BodyConfrontation
   /** What the reading as written explains, as "instant/phenomenon": a turn that leaves one of them unexplained has broken it, even
@@ -152,7 +154,7 @@ export class ReadingSensitivity {
   constructor(account: Sighting, private readonly instants: readonly number[], tolerance?: ConfrontationTolerance,
               private readonly said?: ReadonlyMap<string, SaidAspects>,
               private readonly references: Partial<Record<SensitivityKnob, { lower: number, upper: number }>> = {}) {
-    this.confrontation = new BodyConfrontation(account.timeline, tolerance, BodyConfrontation.sizeHows(account.timeline, account.provenance), BodyGlare.seeingOf(account))
+    this.confrontation = new BodyConfrontation(account.timeline, tolerance, BodyConfrontation.statedBases(account.timeline, account.provenance), BodyGlare.seeingOf(account))
     this.eyeAt = (t: number) => BodyPlacement.eyeOf(account, t, ReadingSensitivity.FLAT)
   }
 

@@ -1,3 +1,4 @@
+import { EarthCurve } from "../model/EarthCurve.js"
 import type { BodyJson } from "../interpretation/Interpretation.js"
 import { BodyPlacement, type BodyState } from "../interpretation/BodyPlacement.js"
 import { resolveWeatherAt, type Sighting } from "../model/Sighting.js"
@@ -129,7 +130,7 @@ export interface PoherSelfRank {
  * colour. The rest (the Sun, the duration, the weather, the observers, the naked eye) is the account's, the reading leaving it as it is.
  */
 export class PoherSelfCheck {
-  private static readonly FLAT = { heightAt: () => 0 }
+  private static readonly FLAT = EarthCurve.GROUND
 
   /**
    * The facts of the observation the reading's bodies make, from where the account was seen.

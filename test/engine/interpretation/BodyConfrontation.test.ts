@@ -114,9 +114,31 @@ describe("BodyConfrontation", () => {
     const { provenance } = Provenance.strip({ timeline: { keyframes: [
       { t: 0, shapes: [{ sourceId: "ufo", shape: { angular: { value: { widthDeg: 0.52, heightDeg: 0.52 }, basis: "stated", how: "recalled-object" } } }] }
     ] } } as never)
-    const howOf = BodyConfrontation.sizeHows(timeline, provenance)
-    expect(howOf(500, "ufo")).toBe("recalled-object")
-    expect(howOf(1500, "ufo")).toBe("recalled-object")
-    expect(howOf(500, "other")).toBeUndefined()
+    const basesOf = BodyConfrontation.statedBases(timeline, provenance)
+    expect(basesOf(500, "ufo").size?.how).toBe("recalled-object")
+    expect(basesOf(1500, "ufo").size?.how).toBe("recalled-object")
+    expect(basesOf(500, "other").size).toBeUndefined()
+  })
+
+  it("holds a direction read off a picture to the instrument's error, not to how witnesses estimate one", () => {
+    // Seen from an aircraft, 12° below the horizon: an estimate's law of elevation (overestimated above the horizon) does not apply.
+    const stated = { aim: { azimuthDeg: 325, altitudeDeg: -12 } }
+    const predicted = { aim: { azimuthDeg: 325.01, altitudeDeg: -12.01 }, angular: { widthDeg: 0.002, heightDeg: 0.002 } }
+    const tolerance = BodyConfrontation.lawsOf(WitnessError.MODELS[0])
+    const measured = { basis: "measured" as const }
+    expect(BodyConfrontation.compare("ufo", "bird", { ...stated, bases: { direction: { azimuth: measured, altitude: measured } } }, predicted, tolerance).disagreements).toEqual([])
+    // Four degrees off is beyond the instrument's two.
+    const far = { ...predicted, aim: { azimuthDeg: 325, altitudeDeg: -16 } }
+    expect(BodyConfrontation.compare("ufo", "bird", { ...stated, bases: { direction: { azimuth: measured, altitude: measured } } }, far, tolerance).disagreements).toContain("direction")
+  })
+
+  it("reads on what a direction rests from the provenance of the last keyframe stating it, angle by angle", () => {
+    const timeline = { allKeyframes: [{ t: 0, shapes: [{ sourceId: "ufo", shape: { aim: { azimuthDeg: 1, altitudeDeg: 1 } } }] }] } as never
+    const { provenance } = Provenance.strip({ timeline: { keyframes: [
+      { t: 0, shapes: [{ sourceId: "ufo", shape: { aim: { azimuthDeg: { value: 1, basis: "measured" }, altitudeDeg: { value: 1, basis: "stated", how: "landmark" } } } }] }
+    ] } } as never)
+    const direction = BodyConfrontation.statedBases(timeline, provenance)(0, "ufo").direction
+    expect(direction?.azimuth?.basis).toBe("measured")
+    expect(direction?.altitude).toEqual({ basis: "stated", how: "landmark" })
   })
 })

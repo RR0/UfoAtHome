@@ -1,3 +1,4 @@
+import { EarthCurve } from "../model/EarthCurve.js"
 import type { Sighting } from "../model/Sighting.js"
 import type { Basis } from "../persistence/Provenance.js"
 import { BodyPlacement, type Ground } from "../interpretation/BodyPlacement.js"
@@ -23,7 +24,7 @@ export interface Approach {
 export class NearestApproach {
   /** The ground the interpretation's bodies are measured on without the relief: flat, at the observer's own height. A distance of tens
    * of metres moves by centimetres with the relief under it. */
-  private static readonly FLAT: Ground = { heightAt: () => 0 }
+  private static readonly FLAT: Ground = EarthCurve.GROUND
 
   static of(sighting: Sighting): Approach | undefined {
     const walked = sighting.timeline.sourceIds

@@ -97,6 +97,7 @@ ${HintElement.CSS}
     this.load = load
     this.loaded = rows.every(row => row.account && row.reading)
     this.draw()
+    void this.prepare(rows)
     if (this.opened) void this.loadRows()
   }
 
@@ -112,6 +113,15 @@ ${HintElement.CSS}
     this.loaded = true
     this.rows = await this.load()
     this.draw()
+    void this.prepare(this.rows)
+  }
+
+  /** Loads the code of the kinds the readings of `rows` state, and draws them again with the bodies it computes, if they are still shown. */
+  private async prepare(rows: readonly ComparedReading[]): Promise<void> {
+    const waiting = rows.filter(row => row.reading && !ReadingSensitivityElement.ready(row.reading))
+    if (waiting.length === 0) return
+    await Promise.all(waiting.map(row => ReadingSensitivityElement.prepare(row.reading!)))
+    if (this.rows === rows) this.draw()
   }
 
   private draw(): void {

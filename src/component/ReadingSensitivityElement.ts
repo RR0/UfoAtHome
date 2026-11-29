@@ -4,6 +4,8 @@ import { SaidTexts } from "../engine/model/SaidText.js"
 import { Provenance } from "../engine/persistence/Provenance.js"
 import type { SightingRecordingJson } from "../engine/persistence/sightingJson.js"
 import { HostLocale, selectLocale } from "../i18n/locale.js"
+import { InterpretationKinds } from "../modules/interpretations/InterpretationKind.js"
+import { InterpretationRegistry } from "../modules/interpretations/interpretationSources.js"
 import { HintElement } from "./HintElement.js"
 import type { ReadingSensitivityMessages } from "./messages/ReadingSensitivityMessages.js"
 import { READING_SENSITIVITY_MESSAGES, UFO_SUPPORTED_LANGUAGES, type UfoLanguage } from "./messages/index.js"
@@ -65,6 +67,19 @@ ${HintElement.CSS}
   show(account: SightingRecordingJson | undefined, reading: SightingRecordingJson | undefined): void {
     this.shown = account && reading ? { account, reading } : undefined
     this.draw()
+    if (reading && !ReadingSensitivityElement.ready(reading)) {
+      void ReadingSensitivityElement.prepare(reading).then(() => { if (this.shown?.reading === reading) this.draw() })
+    }
+  }
+
+  /** Whether the code of every kind `reading` states (birds, lanterns, balloons…) is here, so that resultOf confronts the bodies they compute. */
+  static ready(reading: SightingRecordingJson): boolean {
+    return InterpretationKinds.loaded(Provenance.strip(reading).recording.interpretation, InterpretationRegistry.kinds())
+  }
+
+  /** Loads the code of the kinds `reading` states: what resultOf needs to confront the bodies they compute rather than only those it states. */
+  static prepare(reading: SightingRecordingJson): Promise<void> {
+    return InterpretationKinds.load(Provenance.strip(reading).recording.interpretation, InterpretationRegistry.kinds())
   }
 
   /** What `reading` comes to against `account`: undefined for a reading that places no body. */
@@ -72,7 +87,11 @@ ${HintElement.CSS}
     const known = ReadingSensitivityElement.found.get(reading)
     if (known?.account === account) return known.result
     const { recording, provenance } = Provenance.strip(reading)
-    const bodies = recording.interpretation?.bodies ?? []
+    // With the bodies its kinds compute (birds, lanterns, balloons, drones…) from their plain values, as the scene draws them: a reading of
+    // a flock states no body of its own. Until their code has come (see prepare), only the bodies it states, and nothing kept.
+    const kinds = InterpretationRegistry.kinds()
+    const complete = InterpretationKinds.loaded(recording.interpretation, kinds)
+    const bodies = ReadingSensitivityElement.bodiesOf(reading)
     if (bodies.length === 0) return undefined
     let sensitivity = ReadingSensitivityElement.sensitivities.get(account)
     if (!sensitivity) {
@@ -84,8 +103,14 @@ ${HintElement.CSS}
       ReadingSensitivityElement.sensitivities.set(account, sensitivity)
     }
     const result = sensitivity.of(bodies, provenance)
-    ReadingSensitivityElement.found.set(reading, { account, result })
+    if (complete) ReadingSensitivityElement.found.set(reading, { account, result })
     return result
+  }
+
+  /** The bodies `reading` places: those it states, and those its kinds compute once their code has come. */
+  static bodiesOf(reading: SightingRecordingJson): BodyJson[] {
+    const interpretation = Provenance.strip(reading).recording.interpretation
+    return InterpretationKinds.expand(interpretation, InterpretationRegistry.kinds())?.bodies ?? []
   }
 
   private async loadLocale(): Promise<void> {
@@ -106,7 +131,7 @@ ${HintElement.CSS}
       this.shadowRoot!.replaceChildren()
       return
     }
-    const bodies = Provenance.strip(shown.reading).recording.interpretation?.bodies ?? []
+    const bodies = ReadingSensitivityElement.bodiesOf(shown.reading)
     const style = document.createElement("style")
     style.textContent = ReadingSensitivityElement.CSS
     // Something to unfold only when there is more than the line: a line alone is a paragraph, with no arrow that opens nothing.

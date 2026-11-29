@@ -1,3 +1,4 @@
+import { EarthCurve } from "../model/EarthCurve.js"
 import type { ReadingCheck } from "../interpretation/ReadingCheck.js"
 import { ReadingSensitivity, type ReadingComparison, type ReadingSensitivityResult } from "../interpretation/ReadingSensitivity.js"
 import type { AgentRef, BodyJson, FindingGround, FindingOutcome } from "../interpretation/Interpretation.js"
@@ -308,7 +309,7 @@ export class CaseReport {
    */
   private static pathsOf(bodies: readonly BodyJson[], accountJson: SightingRecordingJson, instants: readonly number[]): ReportReading["paths"] {
     const account = fromSightingJson(accountJson)
-    const flat = { heightAt: () => 0 }
+    const flat = EarthCurve.GROUND
     const eyeAt = (t: number) => BodyPlacement.eyeOf(account, t, flat)
     return bodies.filter(body => (body.explains?.length ?? 0) > 0).map(body => {
       const placement = new BodyPlacement(body, flat, eyeAt)

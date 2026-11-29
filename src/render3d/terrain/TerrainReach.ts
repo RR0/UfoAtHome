@@ -1,4 +1,5 @@
 import type { DecorObject } from "../../engine/model/Decor.js"
+import { EarthCurve } from "../../engine/model/EarthCurve.js"
 import type { BeamJson } from "../../modules/sky-events/beams/LaserBeam.js"
 import { geoToLocalMeters } from "./GeoProjection.js"
 
@@ -128,7 +129,7 @@ export class TerrainReach {
    * at a distance d from where it is built round, d² / 2R: 10 m at 12 km, 540 m at 90 km, where Mount Adams stood a third of a degree too high
    * on a flat ground.
    */
-  static readonly SIGHT_EARTH_RADIUS_M = 6_371_000 * 7 / 6
+  static readonly SIGHT_EARTH_RADIUS_M = EarthCurve.SIGHT_RADIUS_M
 
   /**
    * How far the far ring reaches on a day of `visibilityKm`: as far as the air lets anyone see, when the recording says so and it is more than
