@@ -5361,9 +5361,9 @@ describe("SightingEditorElement inferred weather", () => {
     it("keeps the record the author picks over the one the recording states", async () => {
       installAcme()
       const { element, record } = await openedFromAcme()
-      picker(element).value = "era5"
+      picker(element).value = "open-meteo-best-match"
       picker(element).dispatchEvent(new Event("change"))
-      expect(picker(element).value).toBe("era5")
+      expect(picker(element).value).toBe("open-meteo-best-match")
       expect(credit(element).textContent).not.toBe("© ACME")
       expect(record).not.toHaveBeenCalled()
     })
@@ -5395,7 +5395,7 @@ describe("SightingEditorElement inferred weather", () => {
     }
     expect(sourceLink(element).href).toBe(SOURCE.url)
     // The record that answered is named by the picker of where the weather comes from, not baked into the line.
-    expect((weatherField(element, "weatherSource") as HTMLSelectElement).value).toBe("era5")
+    expect((weatherField(element, "weatherSource") as HTMLSelectElement).value).toBe("open-meteo-best-match")
     // 05:00 on the UTC+1 clock the sighting declares — a wrong time zone shows up here first.
     expect(sourceLink(element).textContent).toContain("1965-07-01 04:00 UTC")
   })
@@ -6238,7 +6238,7 @@ describe("SightingEditorElement data sources", () => {
     weather.dispatchEvent(new Event("change"))
     expect(element.sightingData.snapshots?.weather).toEqual({})
     expect((element.shadowRoot!.getElementById("weatherInferred") as HTMLInputElement).checked).toBe(false)
-    weather.value = "era5"
+    weather.value = "open-meteo-best-match"
     weather.dispatchEvent(new Event("change"))
     expect(element.sightingData.snapshots?.weather).toBeUndefined()
   })

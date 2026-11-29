@@ -53,8 +53,9 @@ describe("OpenMeteoWeatherProvider", () => {
     const { provider } = providerReturning(hourly())
     const observation = await provider.getWeather({ points: [{ lat: 43.8, lng: 6, time: AT_04 }] })
 
-    expect(observation?.source.id).toBe("era5")
-    expect(observation?.source.name).toContain("ERA5")
+    // The service's best match, which for 1965 is ERA5 (and ERA5-Land for the temperatures).
+    expect(observation?.source.id).toBe("open-meteo-best-match")
+    expect(observation?.source.name).toBe("ERA5 and ERA5-Land (Open-Meteo best match)")
     // The exact request, so the claim stays checkable rather than merely asserted.
     expect(observation?.source.url).toContain("start_date=1965-07-01")
   })
@@ -330,11 +331,23 @@ describe("OpenMeteoWeatherProvider", () => {
       expect(fetchMock.mock.calls[0][0]).toContain("api.open-meteo.com/v1/forecast")
     })
 
-    it("goes back to ERA5 once it has caught up", async () => {
+    it("goes back to the archive once it has caught up", async () => {
       const { provider, fetchMock } = recentProvider()
       const observation = await provider.getWeather({ points: [{ lat: 48.9, lng: 2.2, time: recent(6) }] })
       expect(fetchMock.mock.calls[0][0]).toContain("archive-api.open-meteo.com/v1/archive")
-      expect(observation?.source.id).toBe("era5")
+      expect(observation?.source.id).toBe("open-meteo-best-match")
+      expect(observation?.source.name).toBe("ECMWF IFS (Open-Meteo best match)")
+    })
+
+    it("reads the forecast for ERA5 too, which has no model to choose there", async () => {
+      const fetchMock = vi.fn().mockImplementation((url: string) => {
+        const date = new URL(url).searchParams.get("start_date")!
+        return Promise.resolve({ ok: true, json: () => Promise.resolve({ hourly: { ...hourly(), time: [`${date}T00:00`, `${date}T23:00`] } }) })
+      })
+      const provider = new OpenMeteoWeatherProvider({ model: "era5", fetchImpl: fetchMock as unknown as typeof fetch, now: () => NOW })
+      const observation = await provider.getWeather({ points: [{ lat: 48.9, lng: 2.2, time: recent(0) }] })
+      expect(fetchMock.mock.calls[0][0]).not.toContain("models=")
+      expect(observation?.source.id).toBe("open-meteo-forecast")
     })
 
     it("treats a date the forecast no longer holds as 'no record'", async () => {
@@ -348,6 +361,70 @@ describe("OpenMeteoWeatherProvider", () => {
     const { provider } = providerReturning(hourly())
     const result = await provider.getWeather({ points: [{ lat: 43.8, lng: 6, time: AT_04 }] })
     expect(result!.samples[0].weather.cloudLayers!.map(layer => layer.coverage)).toEqual([0, 0, 0])
+  })
+
+  describe("models", () => {
+    const AT_2025 = new Date(Date.UTC(2025, 6, 29, 20, 22))
+    const modelProvider = (model?: "best_match" | "era5") => {
+      const fetchMock = vi.fn().mockImplementation((url: string) => {
+        const date = new URL(url).searchParams.get("start_date")!
+        return Promise.resolve({ ok: true, json: () => Promise.resolve({ hourly: { ...hourly(), time: [`${date}T00:00`, `${date}T23:00`] } }) })
+      })
+      return { provider: new OpenMeteoWeatherProvider({ model, fetchImpl: fetchMock as unknown as typeof fetch }), fetchMock }
+    }
+
+    it("asks the best match as the service's own default, with no model named", async () => {
+      const { provider, fetchMock } = modelProvider()
+      const observation = await provider.getWeather({ points: [{ lat: 28.82, lng: 48.78, time: AT_2025 }] })
+
+      expect(fetchMock.mock.calls[0][0]).not.toContain("models=")
+      expect(observation?.source).toMatchObject({ id: "open-meteo-best-match", name: "ECMWF IFS (Open-Meteo best match)" })
+    })
+
+    it("names the best match's model for the date: ERA5 before 2017, ECMWF IFS from it", async () => {
+      const { provider } = modelProvider("best_match")
+      const before = await provider.getWeather({ points: [{ lat: 48.85, lng: 2.35, time: new Date(Date.UTC(2016, 11, 31, 12)) }] })
+      const after = await provider.getWeather({ points: [{ lat: 48.85, lng: 2.35, time: new Date(Date.UTC(2017, 0, 1, 12)) }] })
+
+      expect(before?.source.name).toBe("ERA5 and ERA5-Land (Open-Meteo best match)")
+      expect(after?.source.name).toBe("ECMWF IFS (Open-Meteo best match)")
+    })
+
+    it("asks ERA5 by name, and credits it", async () => {
+      const { provider, fetchMock } = modelProvider("era5")
+      const observation = await provider.getWeather({ points: [{ lat: 28.82, lng: 48.78, time: AT_2025 }] })
+
+      expect(fetchMock.mock.calls[0][0]).toContain("models=era5")
+      expect(observation?.source).toMatchObject({ id: "open-meteo-era5", name: "ERA5 (Open-Meteo)" })
+      expect(observation?.source.url).toContain("models=era5")
+    })
+
+    it("tells apart two places ~8 km apart in the best match's finer grid, not in ERA5's", async () => {
+      const points = [
+        { lat: 43.8, lng: 6.0, time: AT_2025 },
+        { lat: 43.8, lng: 6.1, time: AT_2025 }
+      ]
+      const fine = modelProvider("best_match")
+      const coarse = modelProvider("era5")
+      fine.fetchMock.mockResolvedValue({ ok: true, json: () => Promise.resolve([{ hourly: { ...hourly(), time: ["2025-07-29T20:00", "2025-07-29T21:00"] } }, { hourly: { ...hourly(), time: ["2025-07-29T20:00", "2025-07-29T21:00"] } }]) })
+      coarse.fetchMock.mockResolvedValue({ ok: true, json: () => Promise.resolve({ hourly: { ...hourly(), time: ["2025-07-29T20:00", "2025-07-29T21:00"] } }) })
+      await fine.provider.getWeather({ points })
+      await coarse.provider.getWeather({ points })
+
+      expect(fine.fetchMock.mock.calls[0][0]).toContain("longitude=6%2C6.1")
+      expect(coarse.fetchMock.mock.calls[0][0]).toContain("longitude=6&")
+    })
+
+    it("reads a recording's legacy 'era5' source as the best match it was", () => {
+      const legacy = { id: "era5", name: "ERA5 (Open-Meteo)", url: "https://archive-api.open-meteo.com/v1/archive?latitude=1&start_date=2025-07-29&end_date=2025-07-29" }
+      expect(OpenMeteoWeatherProvider.currentSource(legacy)).toEqual({ ...legacy, id: "open-meteo-best-match", name: "ECMWF IFS (Open-Meteo best match)" })
+      const old = { ...legacy, url: legacy.url.replaceAll("2025-07-29", "1965-07-01") }
+      expect(OpenMeteoWeatherProvider.currentSource(old).name).toBe("ERA5 and ERA5-Land (Open-Meteo best match)")
+      expect(OpenMeteoWeatherProvider.currentSource({ ...legacy, url: "u" }).name).toBe("Open-Meteo best match")
+      const station = { id: "meteo-france", name: "Météo-France", url: "u" }
+      expect(OpenMeteoWeatherProvider.currentSource(station)).toBe(station)
+      expect(OpenMeteoWeatherProvider.currentSource(undefined)).toBeUndefined()
+    })
   })
 
   describe("temperatures, for a thermal camera", () => {

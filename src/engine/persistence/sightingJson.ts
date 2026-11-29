@@ -36,6 +36,7 @@ import { Provenance } from "./Provenance.js"
 import { FormatVersion } from "./FormatVersion.js"
 import type { RecordingEventJson } from "../events/RecordingEvent.js"
 import { RecordingEvents } from "../events/RecordingEvents.js"
+import { OpenMeteoWeatherProvider } from "../../modules/providers/weather/OpenMeteoWeatherProvider.js"
 
 /**
  * Standalone "one JSON file per case" format (e.g. a future sighting.json
@@ -325,7 +326,8 @@ function fromPlainSightingJson(json: SightingRecordingJson): Sighting {
       const { plain: _plain, ...facade } = object.facade
       return { ...object, facade: { ...facade, openings: "plain" as const } }
     }),
-    json.weatherSource,
+    // Read as the model it was, for a lookup credited to the legacy id (see OpenMeteoWeatherProvider.currentSource), and written back so.
+    OpenMeteoWeatherProvider.currentSource(json.weatherSource),
     json.instrument,
     // A shutter speed used to be written on every pose, back when it could vary along the timeline.
     // The first one stated is the one that recording was photographed with — reading it here is

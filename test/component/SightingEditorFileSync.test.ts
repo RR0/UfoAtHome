@@ -599,7 +599,8 @@ describe("the weather of a recording", () => {
     ;(element.shadowRoot!.getElementById("file-ask-keep") as HTMLButtonElement).click()
 
     expect(ask.open).toBe(false)
-    expect(element.sightingData.weatherSource?.id).toBe("era5")
+    // The legacy id it was stated under, read as the best match it was (see OpenMeteoWeatherProvider.currentSource).
+    expect(element.sightingData.weatherSource?.id).toBe("open-meteo-best-match")
     expect(element.sightingData.weatherTrack?.keyframes[0].weather.cloudCover).toBe(0.25)
   })
 

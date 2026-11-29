@@ -9,10 +9,23 @@ const ERA5_EPOCH_MS = Date.UTC(1940, 0, 1)
 
 const HOUR_MS = 3_600_000
 
-/** ERA5's own grid step. Two positions inside one cell read the exact same numbers whatever their
- * precise coordinates, so they are one query: a observer has to travel some 28 km before the record
- * has anything different to say about them. */
-const ERA5_GRID_DEG = 0.25
+/** The first day Open-Meteo's best match reads from ECMWF's IFS rather than from ERA5 (checked against its archive: the IFS series
+ * starts in the last hours of 2016-12-31). */
+const IFS_EPOCH_MS = Date.UTC(2017, 0, 1)
+
+/**
+ * Which of Open-Meteo's archive models answers.
+ * - `best_match`, the service's own default: ECMWF's IFS analysis (9 km) from 2017 on; before that ERA5 (0.25°), with ERA5-Land
+ *   (0.1°) for the fields it has over land (the temperatures, not the clouds). The finest record for each date, not one record.
+ * - `era5`: the ECMWF reanalysis alone, from 1940 on, one model and one 0.25° grid for every date: the one to compare two dates with,
+ *   or to match a study that cites ERA5.
+ */
+export type OpenMeteoModel = "best_match" | "era5"
+
+/** Each model's grid step. Two positions inside one cell read the exact same numbers whatever their precise coordinates, so they are
+ * one query: an observer has to travel some 28 km in ERA5 (a tenth of a degree, ~10 km, in the best match's finer grids) before the
+ * record has anything different to say about them. */
+const GRID_DEG: Record<OpenMeteoModel, number> = { best_match: 0.1, era5: 0.25 }
 
 /** Each layer's own contribution to how dark a deck looks, weighted by how much sky it covers:
  * a low stratus deck is the grey one, cirrus is bright even at full cover. */
@@ -120,6 +133,8 @@ interface HourlyRecord {
 const ERA5_LAG_DAYS = 5
 
 export interface OpenMeteoWeatherProviderOptions {
+  /** Defaults to the service's own best match (see OpenMeteoModel). */
+  model?: OpenMeteoModel
   fetchImpl?: typeof fetch
   /** Defaults to Open-Meteo's public, keyless historical archive endpoint. */
   baseUrl?: string
@@ -130,9 +145,10 @@ export interface OpenMeteoWeatherProviderOptions {
 }
 
 /**
- * Real recorded weather from ERA5, the ECMWF reanalysis, served by Open-Meteo's historical archive
- * API — hourly, worldwide, from 1940 on, no API key, CORS-open (verified against rr0.org's own
- * origin), which is what makes it usable straight from a browser-embedded recorder.
+ * Real recorded weather from ECMWF's models, served by Open-Meteo's historical archive API — hourly, worldwide, from 1940 on, no API
+ * key, CORS-open (verified against rr0.org's own origin), which is what makes it usable straight from a browser-embedded recorder.
+ * Which model answers is the provider's own (see OpenMeteoModel): one registered source per model, each naming itself in the source a
+ * lookup returns, so a recording says which record it holds (an IFS 2025 sky is not ERA5's, by two degrees at Qaruh Island).
  *
  * For the last few days, which ERA5 has not caught up with (see ERA5_LAG_DAYS), the forecast
  * endpoint is read instead: the same variables, from the forecast model's analysis of those hours.
@@ -152,6 +168,41 @@ export interface OpenMeteoWeatherProviderOptions {
  * both are exactly the kind of thing a observer may overrule by unlocking the field.
  */
 export class OpenMeteoWeatherProvider implements WeatherProvider {
+  /** The id of the source each model's lookups are credited to, and of the registered source that asks it (see weatherSources.ts). */
+  static readonly SOURCE_IDS: Readonly<Record<OpenMeteoModel, string>> = { best_match: "open-meteo-best-match", era5: "open-meteo-era5" }
+  /** What the recent days are credited to, whichever model was chosen: neither has them yet (see ERA5_LAG_DAYS). */
+  static readonly FORECAST_SOURCE_ID = "open-meteo-forecast"
+  /** What every lookup was credited to before the models were told apart. It never asked for a model, so it got the best match. */
+  static readonly LEGACY_SOURCE_ID = "era5"
+
+  /**
+   * A source as a recording states it, brought up to what it was: a lookup credited to the legacy `era5` asked no model and got the
+   * best match (IFS from 2017, ERA5 and ERA5-Land before), so it is renamed as such, the date read back from its own request. Any other
+   * source is returned as it is.
+   */
+  static currentSource<S extends WeatherSource | undefined>(source: S): S {
+    if (source?.id !== OpenMeteoWeatherProvider.LEGACY_SOURCE_ID) return source
+    let start: number | undefined
+    try {
+      const date = new URL(source.url).searchParams.get("start_date")
+      start = date === null ? undefined : Date.parse(`${date}T00:00:00Z`)
+    } catch {
+      start = undefined
+    }
+    return {
+      ...source,
+      id: OpenMeteoWeatherProvider.SOURCE_IDS.best_match,
+      name: start === undefined || Number.isNaN(start) ? "Open-Meteo best match" : OpenMeteoWeatherProvider.sourceName("best_match", start)
+    }
+  }
+
+  /** What a lookup of `model` starting at `startMs` names its record: the model that actually answered for that date. */
+  static sourceName(model: OpenMeteoModel, startMs: number): string {
+    if (model === "era5") return "ERA5 (Open-Meteo)"
+    return startMs >= IFS_EPOCH_MS ? "ECMWF IFS (Open-Meteo best match)" : "ERA5 and ERA5-Land (Open-Meteo best match)"
+  }
+
+  private readonly model: OpenMeteoModel
   private readonly fetchImpl: typeof fetch
   private readonly baseUrl: string
   private readonly forecastUrl: string
@@ -168,6 +219,7 @@ export class OpenMeteoWeatherProvider implements WeatherProvider {
     // fetch.bind(globalThis), not the bare reference — see AwsTerrariumElevationProvider's own
     // comment on the "Illegal invocation" this avoids.
     this.fetchImpl = options.fetchImpl ?? fetch.bind(globalThis)
+    this.model = options.model ?? "best_match"
     this.baseUrl = options.baseUrl ?? "https://archive-api.open-meteo.com/v1/archive"
     this.forecastUrl = options.forecastUrl ?? "https://api.open-meteo.com/v1/forecast"
     this.now = options.now ?? (() => new Date())
@@ -208,8 +260,8 @@ export class OpenMeteoWeatherProvider implements WeatherProvider {
     }
 
     const source: WeatherSource = recent
-      ? { id: "open-meteo-forecast", name: "Open-Meteo (forecast model)", url }
-      : { id: "era5", name: "ERA5 (Open-Meteo)", url }
+      ? { id: OpenMeteoWeatherProvider.FORECAST_SOURCE_ID, name: "Open-Meteo (forecast model)", url }
+      : { id: OpenMeteoWeatherProvider.SOURCE_IDS[this.model], name: OpenMeteoWeatherProvider.sourceName(this.model, startMs), url }
     const samples = query.points.map(point =>
       this.sampleAt(perCell[cells.get(this.cellKey(point))!.index].hourly!, point.time)
     )
@@ -218,7 +270,8 @@ export class OpenMeteoWeatherProvider implements WeatherProvider {
   }
 
   private cellKey(point: WeatherPoint): string {
-    return `${Math.round(point.lat / ERA5_GRID_DEG)},${Math.round(point.lng / ERA5_GRID_DEG)}`
+    const step = GRID_DEG[this.model]
+    return `${Math.round(point.lat / step)},${Math.round(point.lng / step)}`
   }
 
   /** Comma-separated coordinate lists are how the archive takes several locations in ONE request —
@@ -234,7 +287,10 @@ export class OpenMeteoWeatherProvider implements WeatherProvider {
       // m/s is what Weather.windSpeed is in — asking for it beats converting km/h here and
       // getting the factor wrong in a place nobody would look at again.
       wind_speed_unit: "ms",
-      timezone: "UTC"
+      timezone: "UTC",
+      // The best match is the service's default and asked as such, with no parameter: the request a recording holds stays the one it
+      // always was. The forecast has no reanalysis to choose.
+      ...(this.model !== "best_match" && !recent ? { models: this.model } : {})
     })
     return `${recent ? this.forecastUrl : this.baseUrl}?${params}`
   }
