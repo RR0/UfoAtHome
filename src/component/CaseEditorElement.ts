@@ -219,6 +219,8 @@ const TEMPLATE = `
   .case-fields input[type="text"] { box-sizing: border-box; width: 100%; height: 38px; font-weight: 400; }
   .events-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin: 18px 0 12px; }
   .events-head > h3 { margin-right: auto; }
+  .events-title { display: inline-flex; align-items: center; gap: 6px; }
+  .events-title > svg { flex: none; width: 14px; height: 14px; }
   #group-readings[aria-pressed="true"] { background: var(--glow-solid); border-color: var(--glow-solid); color: var(--glow-on-solid); }
   .section-title { margin: 0; font: 600 12px/1.3 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--glow-dim); }
   /* The chronology is common to the case's reader (see CaseTimeline), in the editor's tokens; what follows is the editor's own. */
@@ -304,10 +306,6 @@ const TEMPLATE = `
   .crumbs > .crumb-sep { grid-area: sep; color: var(--ink-faint); }
   .crumbs > .kind-pill { grid-area: kind; justify-self: start; }
   .crumbs > .crumb-title { grid-area: title; font: 600 20px/1.3 var(--serif); }
-  /* An interview's own title, after whom it was held with, in brackets as the list says it. */
-  .crumb-own.after::before { content: "("; }
-  .crumb-own.after::after { content: ")"; }
-  .crumb-own > .inline-title { margin-inline: 0; padding: 0 2px; }
   .crumbs > .crumb-nav { grid-area: nav; display: flex; gap: 6px; }
   .crumbs > .crumb-nav[hidden] { display: none; }
   .cited { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0 0 14px; padding: 10px 14px;
@@ -368,7 +366,8 @@ const TEMPLATE = `
         <label><span id="label-case-id"></span> <input id="case-id" type="text" size="18"/></label>
       </div>
       <div class="events-head">
-        <h3 id="label-events-in-time" class="section-title"></h3>
+        <!-- What the list is, as its tab says it: the events' clock, and their name (dicté 2026-11-29); the order of time goes without saying. -->
+        <h3 class="section-title events-title">${Icons.CLOCK}<span id="label-events-in-time"></span></h3>
         <button id="group-readings" type="button" class="icon-btn" aria-pressed="false"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="4" cy="3.5" r="1.6"/><path d="M4 5.1v7.4M4 8.5h3.5M4 12.5h3.5"/><path d="M9.5 8.5h4M9.5 12.5h4"/></svg></button>
         <button id="add" type="button" class="pill-btn"><svg class="icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v10M3 8h10"/></svg><span id="label-add"></span></button>
       </div>
@@ -395,8 +394,8 @@ const TEMPLATE = `
       <button id="back-to-case" type="button" class="pill-btn"><svg class="icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg><span id="label-back-to-case"></span></button>
       <span class="crumb-sep" aria-hidden="true">›</span>
       <span id="crumb-kind" class="kind-pill"></span>
-      <!-- What the event is called; an interview's own title in it is written in place (see InlineTitle), whom it was held with is not. -->
-      <span id="crumb-title" class="crumb-title"><span id="crumb-label"></span><span id="crumb-own" class="crumb-own" hidden><span id="crumb-own-title"></span></span></span>
+      <!-- What the event is called, freely, written in place (see InlineTitle): the chip before it says what kind of event it is. -->
+      <span id="crumb-title" class="crumb-title"></span>
       <!-- The observation's Undo and Redo, where the events before and after were stepped to: the history beside it does that
            (dicté 2026-11-21, « pour gagner de la hauteur »; see SightingEditorElement.historyControls). -->
       <span id="history-slot" class="history-slot crumb-nav"></span>
@@ -566,7 +565,7 @@ export class CaseEditorElement extends HTMLElement {
     for (const type of ["input", "change", "datechange", "click", "pointerup", "keyup"]) this.shadow.addEventListener(type, () => this.scheduleDirtyCheck(), true)
     this.input("case-id").addEventListener("input", () => this.writeCaseField("id", this.input("case-id").value))
     this.caseTitle = new InlineTitle(this.byId("case-heading"), title => this.writeCaseField("title", title))
-    this.eventTitle = new InlineTitle(this.byId("crumb-own-title"), title => this.writeEventTitle(title))
+    this.eventTitle = new InlineTitle(this.byId("crumb-title"), title => this.writeEventTitle(title))
     // A case dates itself as a recording does — see DateInputElement — and writes the date as RR0 does.
     this.caseDate = this.byId("case-date") as DateInputElement
     this.caseDate.addEventListener("datechange", event => {
@@ -825,7 +824,7 @@ export class CaseEditorElement extends HTMLElement {
     const text = (id: string, value: string): void => { this.byId(id).textContent = value }
     text("case-kicker", m.caseHeading)
     text("label-back-to-case", m.caseHeading)
-    text("label-events-in-time", m.eventsInTime)
+    text("label-events-in-time", m.eventsTab)
     text("label-back-to-interview", m.backToInterview)
     text("label-add", m.addTitle)
     text("label-save-also", m.exportAlso)
@@ -1323,10 +1322,17 @@ export class CaseEditorElement extends HTMLElement {
     return session.intervieweesOf(interview).map(witness => this.labelOf(witness, session.tracks.indexOf(witness))).join(", ")
   }
 
-  /** What an option says of an event: whose account it is, whom the interview was held with. A reading is called what its interpretation is. */
-  private optionLabel(item: { track?: CaseTrack, interview?: InterviewEvent }, index: number): string {
+  /**
+   * What an option says of an event: whose account it is, whom the interview was held with. A reading is called what its interpretation is.
+   * Where a chip says what kind of event it is (its card, the line over it open), the name does not say it again (dicté 2026-11-29 : « soit
+   * on préfixe, soit on tag avec un chip, mais pas les deux »): "Kenneth Arnold" under an Observation chip, not "Observation of Kenneth Arnold".
+   */
+  private optionLabel(item: { track?: CaseTrack, interview?: InterviewEvent }, index: number, chipped = false): string {
     const session = this.session!
     if (item.interview) {
+      // Under its chip, an interview is called what its title says, freely; whom it was held with only while it says nothing.
+      const titled = chipped ? this.said.read(item.interview.title as never) : undefined
+      if (titled) return titled
       const witnesses = session.intervieweesOf(item.interview)
       const name = this.interviewName(session, item.interview) || this.said.read(item.interview.title as never)
       if (!name) return this.messages.untitledInterview.replace("{n}", String(session.interviews.indexOf(item.interview) + 1))
@@ -1335,11 +1341,12 @@ export class CaseEditorElement extends HTMLElement {
       const own = item.interview.title ? this.said.read(item.interview.title as never) : ""
       const several = witnesses.length > 0 && session.interviews.some(other => other !== item.interview
         && session.intervieweesOf(other).some(witness => witnesses.includes(witness)))
-      return several && own ? `${this.messages.interviewOf} ${name} (${own})` : `${this.messages.interviewOf} ${name}`
+      const said = chipped ? name : `${this.messages.interviewOf} ${name}`
+      return several && own ? `${said} (${own})` : said
     }
     const track = item.track!
     const label = this.labelOf(track, index)
-    return track.kind === "observer" ? `${this.messages.accountOf} ${label}` : label
+    return track.kind === "observer" && !chipped ? `${this.messages.accountOf} ${label}` : label
   }
 
   /** Shows an interview of the case where the recording was: the picker is then on it, and no recording is. */
@@ -1470,22 +1477,15 @@ export class CaseEditorElement extends HTMLElement {
       const pill = this.byId("crumb-kind")
       pill.textContent = this.kindLabel(kind)
       pill.dataset.kind = kind
+      // Its title, freely, all of it written in place: the chip before it says what kind of event it is (dicté 2026-11-29 : « le titre doit
+      // être complètement libre, le record qu'il désigne est typé »), an interview being "Call with somebody" as well as anything else.
       const interview = current.item.interview
-      const own = this.byId("crumb-own")
       if (interview) {
-        own.hidden = false
-        const name = this.interviewName(session, interview)
-        this.byId("crumb-label").textContent = name ? `${this.messages.interviewOf} ${name} ` : ""
-        own.classList.toggle("after", name !== "")
         this.eventTitle.editable = !this.interviewElement.hasAttribute("readonly")
-        this.eventTitle.show(this.said.read(interview.title as never) ?? "", this.messages.caseTitle, this.messages.titleHint)
+        // Untitled, it says whom it was held with, as a placeholder.
+        this.eventTitle.show(this.said.read(interview.title as never) ?? "", this.optionLabel(current.item, current.index, true) || this.messages.caseTitle, this.messages.titleHint)
       } else {
-        // An account says whose it is, a reading what it reads: that name is written in place, "Account of" before it is not.
         const track = current.item.track!
-        const prefix = track.kind === "observer" ? this.messages.accountOf : ""
-        this.byId("crumb-label").textContent = prefix ? `${prefix} ` : ""
-        own.hidden = false
-        own.classList.remove("after")
         this.eventTitle.editable = !CaseSession.sealed(track.event)
         const title = this.titleOf(track)
         this.eventTitle.show(title ?? "", title === undefined ? this.labelOf(track, current.index) || this.messages.caseTitle : this.messages.caseTitle, this.messages.titleHint)
@@ -1553,7 +1553,7 @@ export class CaseEditorElement extends HTMLElement {
   private readonly columns: ColumnResize
   /** The case's title, its heading, written where it is shown. */
   private readonly caseTitle: InlineTitle
-  /** The open event's own title, in the line over it (an interview's, a reading's, whose account it is), written there too. */
+  /** The open event's title, in the line over it under its chip (an interview's, a reading's, an observation's), written there too. */
   private readonly eventTitle: InlineTitle
   /** The observations whose readings are folded away while grouped, by their place among the events. */
   private readonly folded = new Set<number>()
@@ -1631,7 +1631,7 @@ export class CaseEditorElement extends HTMLElement {
       const kind = this.kindOf(item)
       const event = (item.track?.event ?? item.interview)!
       const card: CaseTimelineCard = {
-        at: index, kind, title: this.optionLabel(item, index),
+        at: index, kind, title: this.optionLabel(item, index, true),
         meta: [event.time ? String(event.time).replace("T", " ") : "", event.id ?? ""].filter(Boolean).join(" · "),
         // Whose reading it is, whose interview it was, said as a sentence rather than as a label: "Interpretation of X and Y by Z". An
         // account's author is the witness it is the account of, so it says none.

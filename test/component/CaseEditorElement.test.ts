@@ -853,8 +853,9 @@ describe("CaseEditorElement's events", () => {
     await choose(element, 1)
     expect(root.getElementById("interview-section")!.hidden).toBe(false)
     expect(root.getElementById("recording")!.hidden).toBe(true)
-    // Its own title, after whom it was held with, written where it is shown rather than in a field of the interview's.
-    const own = root.getElementById("crumb-own-title")!
+    // Its title, freely ("Call with somebody" as well), under its Interview chip, written where it is shown rather than in a field of the
+    // interview's; and its card says it as it is, whom it was held with being no part of it.
+    const own = root.getElementById("crumb-title")!
     expect(own.textContent).toBe("Video interview")
     expect(own.getAttribute("contenteditable")).toBe("plaintext-only")
     expect(interviewPart(element).shadowRoot!.getElementById("title")).toBeNull()
@@ -862,6 +863,7 @@ describe("CaseEditorElement's events", () => {
     own.dispatchEvent(new Event("input"))
     expect(element.caseSession!.interviews[0].title).toMatchObject({ en: "Phone interview" })
     expect(element.dirty).toBe(true)
+    expect([...root.querySelectorAll<HTMLElement>(".event-card")].map(card => card.querySelector(".event-open")!.textContent)).toContain("Phone interview")
     expect(interviewField(element, "time").value).toBe("2026-10-13 21:27")
     expect([...interviewPart(element).shadowRoot!.querySelectorAll<HTMLInputElement>("#witness input:checked")].map(box => box.value)).toEqual(["w"])
     await choose(element, 0)
@@ -1009,7 +1011,7 @@ describe("CaseEditorElement's events", () => {
     await wait()
     const cards = [...element.shadowRoot!.querySelectorAll<HTMLElement>(".event-card")]
     // A reading nobody dated takes the time of the account it reads: not before it.
-    expect(cards.map(card => card.querySelector(".event-open")!.textContent)).toEqual(["Observation of An account", "Undated", "A model"])
+    expect(cards.map(card => card.querySelector(".event-open")!.textContent)).toEqual(["An account", "Undated", "A model"])
     // Every event on the same footing, in the order of time: a reading is no longer drawn inside the account it reads, it names it.
     expect(cards.map(card => card.dataset.kind)).toEqual(["observation", "reading", "reading"])
     expect(cards[1].querySelector(".event-links")!.textContent).toContain("Reading of An account")
@@ -1183,26 +1185,24 @@ describe("CaseEditorElement's events", () => {
     const aimed = () => [...root.querySelectorAll<HTMLElement>(".event-card.event-aimed")]
       .map(card => card.querySelector(".event-open")!.textContent)
     refs[1].dispatchEvent(new Event("mouseenter"))
-    expect(aimed()).toEqual(["Observation of A close-up"])
+    expect(aimed()).toEqual(["A close-up"])
     refs[1].dispatchEvent(new Event("mouseleave"))
     expect(aimed()).toEqual([])
     refs[1].click()
     await wait()
     expect(root.getElementById("event-item")!.hidden).toBe(false)
-    expect(root.getElementById("crumb-title")!.textContent).toBe("Observation of A close-up")
-    // Whose account it is is written in place, over it; "Observation of" is not, and the case's event is what takes the title.
-    const own = root.getElementById("crumb-own-title")!
-    expect(root.getElementById("crumb-label")!.textContent).toBe("Observation of ")
+    // Its title, freely, under the chip that says it is an observation: no "Observation of" before it, and written in place, the case's
+    // event taking it.
+    const own = root.getElementById("crumb-title")!
     expect(own.textContent).toBe("A close-up")
     expect(own.getAttribute("contenteditable")).toBe("plaintext-only")
     own.textContent = "A closer look"
     own.dispatchEvent(new Event("input"))
     expect(element.caseSession!.tracks.find(track => track.event.id === "close")!.event.title).toMatchObject({ en: "A closer look" })
-    expect([...root.querySelectorAll<HTMLElement>(".event-card")].some(card => card.textContent!.includes("Observation of A closer look"))).toBe(true)
+    expect([...root.querySelectorAll<HTMLElement>(".event-card")].some(card => card.querySelector(".event-open")!.textContent === "A closer look")).toBe(true)
     // A reading's title is all of what is said over it, and written there just as well.
     reading.querySelector<HTMLElement>(".event-open")!.click()
     await wait()
-    expect(root.getElementById("crumb-label")!.textContent).toBe("")
     expect(own.textContent).toBe("A model")
     own.textContent = "A hubcap"
     own.dispatchEvent(new Event("input"))

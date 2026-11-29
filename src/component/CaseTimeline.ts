@@ -151,6 +151,10 @@ button.event-mark:focus-visible { outline: 2px solid var(--tl-sky); outline-offs
    reference, below it has the whole of it. */
 .event-body { display: grid; grid-template-columns: minmax(96px, auto) minmax(0, 1fr); grid-template-areas: "pill main" "links links";
   align-items: center; gap: 4px 12px; min-width: 0; padding: 12px 14px; }
+/* The pill's column keeps room for the longest kind, so that the titles of the cards in line, whatever their kind, start at the same place.
+   Under a card, the cards are its readings, all of a kind: theirs is as wide as their pill (dicté 2026-11-29). Of no more weight than
+   .event-body's, for a narrow list to stack them as it does every card. */
+:where(.event-card[data-nested]) .event-body { grid-template-columns: auto minmax(0, 1fr); }
 .kind-pill { grid-area: pill; justify-self: start; padding: 2px 10px; border-radius: 999px; background: var(--kind-bg); color: var(--tl-ink);
   font: 700 12px/1.5 var(--tl-sans); white-space: nowrap; }
 .event-main { grid-area: main; display: flex; flex-direction: column; gap: 2px; min-width: 0; }

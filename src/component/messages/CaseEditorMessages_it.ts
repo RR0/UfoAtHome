@@ -8,7 +8,6 @@ export const caseEditorMessages_it: CaseEditorMessages = {
   untitledInterview: "Intervista {n}",
   deleteInterviewQuestion: "Eliminare questa intervista dal caso? Nulla viene scritto prima del salvataggio del caso.",
   untitledReading: "Lettura {n}",
-  eventsInTime: "Eventi · in ordine di tempo",
   citedMoment: "Momento {k}, citato in {title}: «{quote}»",
   backToInterview: "Torna all'intervista",
   openEvent: "Apri",
