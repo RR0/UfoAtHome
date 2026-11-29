@@ -6227,6 +6227,13 @@ export class SceneRenderer {
       SceneRenderer.markDecorDepth(group, occludes)
       if (occludes) occluders++
     }
+    // The place mesh hides a phenomenon behind its trees and roofs as the decor does (see setPlaceMesh).
+    if (this.placeMeshShown) {
+      this.placeMesh!.group.traverseVisible(object => {
+        if (object instanceof Mesh) object.layers.enable(DECOR_DEPTH_LAYER)
+      })
+      occluders++
+    }
     if (occluders > 0) {
       camera.layers.set(DECOR_DEPTH_LAYER)
       this.scene.overrideMaterial = this.decorDepthMaterial
@@ -7013,7 +7020,7 @@ export class SceneRenderer {
    */
   private isOccludedToward(target: Vector3, offsetRightDeg = 0, offsetUpDeg = 0): boolean {
     const decor = this.raycastableDecor()
-    if (!this.groundMesh && !this.terrainMesh && decor.length === 0) return false
+    if (!this.groundMesh && !this.terrainMesh && !this.placeMeshShown && decor.length === 0) return false
     const direction = this.sunOcclusionDirectionScratch.copy(target).sub(this.camera.position)
     const distanceToSun = direction.length()
     direction.normalize()
@@ -7033,6 +7040,8 @@ export class SceneRenderer {
     // The ground by its own height grid (see groundBlocks); only the decor, a few boxes and models,
     // is worth a real raycast. Matrices are refreshed by the caller, see sunVisibleFraction.
     if (this.groundBlocks(this.camera.position, direction, distanceToSun)) return true
+    // The place's own mesh, its trees and roofs, when it is drawn instead of the relief (see setPlaceMesh).
+    if (this.placeMeshBlocks(this.camera.position, direction, distanceToSun)) return true
     // The cabin the eye is in by its silhouette (see CabinMask), the rest of the decor by a ray.
     if (this.cabinMask.hides(direction)) return true
     const around = this.cabinMask.any ? decor.filter(group => !this.cabinGroups.includes(group)) : decor
@@ -7351,11 +7360,34 @@ export class SceneRenderer {
    * both, and it is one cast, only once a candidate has been found.
    */
   private groundHides(ndcX: number, ndcY: number, distanceM = Infinity): boolean {
-    if (!this.terrainMesh && !this.groundMesh) return false
+    if (!this.terrainMesh && !this.groundMesh && !this.placeMeshShown) return false
     this.aimAtScreenPoint(this.ufoOcclusionRaycaster, ndcX, ndcY)
     const ray = this.ufoOcclusionRaycaster.ray
     return this.groundBlocks(ray.origin, ray.direction, distanceM, UFO_OCCLUSION_MIN_DISTANCE_M)
+      || this.placeMeshBlocks(ray.origin, ray.direction, distanceM, UFO_OCCLUSION_MIN_DISTANCE_M)
   }
+
+  /** Whether the place mesh is on screen in the stead of the relief (see alignPlaceMesh). */
+  private get placeMeshShown(): boolean {
+    return this.placeMesh !== undefined && this.placeMeshAlignedAt !== undefined
+  }
+
+  /**
+   * Whether the place mesh (see setPlaceMesh) stands between `origin` and the point `maxDistance` away along `direction`: a crown, a
+   * roof, a hill of the photograph. Through the tiles' own hierarchy and the tree of boxes each tile is given (see MeshRaycast), so a
+   * line visits a few tiles and a few dozen boxes in each.
+   */
+  private placeMeshBlocks(origin: Vector3, direction: Vector3, maxDistance: number, minDistance = 0): boolean {
+    if (!this.placeMeshShown) return false
+    const raycaster = this.placeMeshRaycaster
+    raycaster.set(origin, direction)
+    raycaster.near = minDistance
+    raycaster.far = maxDistance
+    return raycaster.intersectObject(this.placeMesh!.group, true).length > 0
+  }
+
+  /** Its own, for firstHitOnly: the nearest crossing is all an occlusion asks. */
+  private readonly placeMeshRaycaster = Object.assign(new Raycaster(), { firstHitOnly: true })
 
   /** Finds which decor object (if any) sits under normalized device coordinates — same NDC
    * convention as pickBodyAt, for the editor's own right-click "view this observer's account"
