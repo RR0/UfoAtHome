@@ -78,8 +78,9 @@ export class SoundTrack {
     return this.keyframes
   }
 
+  /** A copy of its keyframes, not the array it goes on adding to (see WeatherTrack.toJSON). */
   toJSON(): SoundTrackJson {
-    return { keyframes: this.keyframes }
+    return { keyframes: [...this.keyframes] }
   }
 
   static fromJSON(json: SoundTrackJson): SoundTrack {

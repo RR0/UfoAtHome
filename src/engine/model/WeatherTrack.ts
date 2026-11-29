@@ -227,8 +227,9 @@ export class WeatherTrack {
     return this.keyframes
   }
 
+  /** A copy of its keyframes, not the array it goes on adding to: a recording written out does not change when the weather is looked up after. */
   toJSON(): WeatherTrackJson {
-    return { keyframes: this.keyframes }
+    return { keyframes: [...this.keyframes] }
   }
 
   static fromJSON(json: WeatherTrackJson): WeatherTrack {

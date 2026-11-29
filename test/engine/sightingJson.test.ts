@@ -430,3 +430,19 @@ describe("observer count", () => {
     expect(restored.traces).toEqual(sighting.traces)
   })
 })
+
+describe("A recording written out", () => {
+  it("does not change when the tracks it was written from go on being edited: the weather looked up after, a pose, a sound, a shape", () => {
+    const sighting = Sighting.create({ year: 2026, month: 8, day: 14 }, [{ lat: 45, lng: 5 }])
+    sighting.observerTrack.addKeyframe(0, { elevationM: 0, pitchDeg: 0, fovDeg: 60 })
+    sighting.timeline.addKeyframe(0, [{ sourceId: "ufo-1", shape: createOval({ x: 10, y: 20, width: 40, height: 24 }) }])
+    const written = toSightingJson(sighting)
+    const before = JSON.stringify(written)
+    // What an editor does a moment after showing a recording, without anybody touching it: the weather of that date and place, from a record.
+    sighting.weatherTrack.addKeyframe(0, { ...sighting.weatherTrack.getInterpolatedWeatherAt(0) ?? {} } as never)
+    sighting.observerTrack.addKeyframe(1000, { elevationM: 0, pitchDeg: 10, fovDeg: 60 })
+    sighting.soundTrack.addKeyframe(0, { kind: "none", volume: 0, pitchHz: 0 } as never)
+    sighting.timeline.addKeyframe(1000, [{ sourceId: "ufo-1", shape: createOval({ x: 30, y: 20, width: 40, height: 24 }) }])
+    expect(JSON.stringify(written)).toBe(before)
+  })
+})

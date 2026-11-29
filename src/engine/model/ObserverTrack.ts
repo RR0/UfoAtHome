@@ -485,8 +485,9 @@ export class ObserverTrack {
     return this.keyframes
   }
 
+  /** A copy of its keyframes, not the array it goes on adding to (see WeatherTrack.toJSON). */
   toJSON(): ObserverTrackJson {
-    return { keyframes: this.keyframes }
+    return { keyframes: [...this.keyframes] }
   }
 
   static fromJSON(json: ObserverTrackJson): ObserverTrack {

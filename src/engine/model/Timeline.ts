@@ -407,10 +407,11 @@ export class Timeline {
     return this.keyframes
   }
 
+  /** Copies of its keyframes and order, not the arrays it goes on editing (see WeatherTrack.toJSON), as its groups already are. */
   toJSON(): TimelineJson {
     return this.span > 0
-      ? { keyframes: this.keyframes, order: this.order, groups: this.groupsJson(), span: this.span }
-      : { keyframes: this.keyframes, order: this.order, groups: this.groupsJson() }
+      ? { keyframes: [...this.keyframes], order: [...this.order], groups: this.groupsJson(), span: this.span }
+      : { keyframes: [...this.keyframes], order: [...this.order], groups: this.groupsJson() }
   }
 
   /** The groups as the file writes them: copies, so that a later edit does not change what was written. */
