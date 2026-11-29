@@ -1841,12 +1841,15 @@ ${SightingHypotheses.CSS}
   /* The map's colour for a named moment, and not the bar's own blue, which it would vanish into. */
   background: #ffd27a;
 }
+/* Switched by a click, as every switch of the editors says (see UnitSwitch): dotted, plain while hovered. */
 .time-label.switchable {
   cursor: pointer;
+  text-decoration: underline dotted;
+  text-underline-offset: .15em;
 }
 .time-label.switchable:hover,
 .time-label.switchable:focus-visible {
-  text-decoration: underline;
+  text-decoration-style: solid;
 }
 .time-label {
   font-variant-numeric: tabular-nums;

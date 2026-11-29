@@ -33,8 +33,8 @@ type HandlePicker = (options: { multiple?: boolean, types?: { description?: stri
 const STYLE = `
 rr0-input-file { display: inline-flex; align-items: center; gap: .3em; }
 /* As the date's own switch (see DateInputElement): it reads as part of the label, before the field. */
-rr0-input-file .input-file-mode { order: -1; font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-decoration: underline; text-underline-offset: .15em; }
-rr0-input-file .input-file-mode:hover { text-decoration-thickness: 2px; }
+rr0-input-file .input-file-mode { order: -1; font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: .15em; }
+rr0-input-file .input-file-mode:hover { text-decoration-style: solid; }
 rr0-input-file .input-file-mode:focus-visible { outline: 2px solid #4af; outline-offset: 2px; border-radius: 2px; }
 /* As long as the address it holds, from 18em: an annex's is longer than that, and cut it says nothing of where it is. */
 rr0-input-file input[type="url"] { field-sizing: content; min-width: 18em; max-width: min(100%, 60vw); }

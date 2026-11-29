@@ -72,8 +72,8 @@ export interface PositionChange {
 const STYLE = `${BasisInputElement.CSS}
 rr0-input-position { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .3em .5em; }
 /* As the date's own switch (see DateInputElement): it reads as part of the label, before the fields. */
-rr0-input-position .position-mode { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-decoration: underline; text-underline-offset: .15em; }
-rr0-input-position .position-mode:hover:not(:disabled) { text-decoration-thickness: 2px; }
+rr0-input-position .position-mode { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: .15em; }
+rr0-input-position .position-mode:hover:not(:disabled) { text-decoration-style: solid; }
 rr0-input-position .position-mode:disabled { cursor: default; text-decoration: none; opacity: .75; }
 rr0-input-position .position-mode:focus-visible { outline: 2px solid #4af; outline-offset: 2px; border-radius: 2px; }
 rr0-input-position .position-axis { display: inline-flex; align-items: center; gap: .3em; white-space: nowrap; }

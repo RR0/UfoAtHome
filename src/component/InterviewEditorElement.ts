@@ -218,8 +218,9 @@ const TEMPLATE = `
   .form-choices { display: flex; flex-wrap: wrap; gap: 6px 16px; font: 400 14px/1.3 var(--sans); }
   .form-choices label { display: inline-flex; align-items: center; gap: 4px; }
   /* How a date or a time is said reads as part of its question, as in the case's date: a link, not a button. */
-  .form-when-mode { min-height: 0; padding: 0; border: 0; background: none; color: inherit; font: 400 13px/1.3 var(--sans); text-decoration: underline;
+  .form-when-mode { min-height: 0; padding: 0; border: 0; background: none; color: inherit; font: 400 13px/1.3 var(--sans); text-decoration: underline; text-decoration-style: dotted;
     text-underline-offset: .15em; cursor: pointer; }
+  .form-when-mode:hover:not(:disabled) { background: none; text-decoration-style: solid; }
   .form-when-mode:disabled { text-decoration: none; cursor: default; }
   /* The questionnaire's pictures are drawn on white: on a dark page they keep the paper they were drawn for. */
   .form-figure { margin: 0; justify-self: start; max-width: min(100%, 16rem); }
