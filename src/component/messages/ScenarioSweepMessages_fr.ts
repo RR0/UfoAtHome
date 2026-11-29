@@ -43,7 +43,7 @@ export const scenarioSweepMessages_fr = {
   said: "Dit",
   drawn: "Dessiné",
   summary: "{agreed} / {compared} directions, écart médian {median}",
-  windValue: "vers {toward}°, {speed} m/s",
+  windValue: "vers {toward}°, {speed}",
   keep: "Garder comme lectures les scénarios cochés",
   kept: "{n} lectures ajoutées au dossier.",
   bodies: { Moon: "Lune", Venus: "Vénus", Mars: "Mars", Jupiter: "Jupiter", Saturn: "Saturne", ISS: "ISS" },

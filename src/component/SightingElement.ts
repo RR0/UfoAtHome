@@ -1,3 +1,4 @@
+import { QuantityElement } from "./QuantityElement.js"
 import { FormatVersion } from "../engine/persistence/FormatVersion.js"
 import { ReadingSensitivityElement } from "./ReadingSensitivityElement.js"
 import { PlayerIcons } from "./PlayerIcons.js"
@@ -1855,7 +1856,8 @@ export class SightingElement extends HTMLElement {
     }
     const value = document.createElement("span")
     value.className = "param-label-value"
-    value.textContent = entry.unit === "" ? entry.value : `${entry.value} ${entry.unit}`
+    // A unit that converts shows the value in another once clicked (see QuantityElement).
+    QuantityElement.fill(value, entry.value, entry.unit)
     item.append(value)
     const detail = this.hvsDetail
     SightingHypotheses.fold(item, value, entry, this.unfoldedChips,

@@ -1,3 +1,4 @@
+import { QuantityElement } from "./QuantityElement.js"
 import type { CaseJson } from "../engine/persistence/caseJson.js"
 import type { SightingRecordingJson } from "../engine/persistence/sightingJson.js"
 import type { SaidText } from "../engine/model/SaidText.js"
@@ -282,7 +283,7 @@ ${HintElement.CSS}
       })
       const cell = document.createElement("td")
       cell.append(tick)
-      const wind = outcome.groundWind ? m.windValue.replace("{toward}", String(Math.round(outcome.groundWind.towardDeg))).replace("{speed}", outcome.groundWind.speedMS.toFixed(1)) : ""
+      const wind = outcome.groundWind ? m.windValue.replace("{toward}", String(Math.round(outcome.groundWind.towardDeg))).replace("{speed}", QuantityElement.say(outcome.groundWind.speedMS, "m/s", 1)) : ""
       row.append(cell, Object.assign(document.createElement("td"), { textContent: `${outcome.plausible ? "✓" : "✗"} ${words.scenario(outcome.scenario)}` }),
         Object.assign(document.createElement("td"), { className: "number", textContent: outcome.error ?? summaryOf(outcome.said) }),
         Object.assign(document.createElement("td"), { className: "number", textContent: outcome.error ? "" : summaryOf(outcome.drawn) }),

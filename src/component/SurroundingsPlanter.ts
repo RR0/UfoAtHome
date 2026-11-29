@@ -1,3 +1,4 @@
+import { QuantityElement } from "./QuantityElement.js"
 import type { DecorObject } from "../engine/model/Decor.js"
 import type { RecordingSource } from "../engine/model/RecordingSource.js"
 import type { Surroundings, SurroundingsProvider, SurveyCredit } from "../render3d/terrain/SurroundingsProvider.js"
@@ -312,7 +313,7 @@ export class SurroundingsPlanter {
     if (planted.length > 0 || this.host.decor().length !== kept.length) this.host.setDecor([...kept, ...planted])
     if (planted.length === 0) {
       this.furnitureSaid = ""
-      this.surveyed = handPlaced ? this.messages.surveyKept : this.messages.surveyNone.replace("{radius}", String(this.radiusM))
+      this.surveyed = handPlaced ? this.messages.surveyKept : this.messages.surveyNone.replace("{radius}", QuantityElement.say(this.radiusM, "m"))
       this.say(this.surveyed, found.incomplete ? this.messages.surveyFurniturePending : "")
       return
     }

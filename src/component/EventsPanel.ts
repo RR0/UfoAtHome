@@ -1,3 +1,4 @@
+import { QuantityInputElement } from "./QuantityInputElement.js"
 import type { Sighting } from "../engine/model/Sighting.js"
 import type { RecordingEventJson } from "../engine/events/RecordingEvent.js"
 import { RecordingEvents } from "../engine/events/RecordingEvents.js"
@@ -740,8 +741,7 @@ export class EventsPanel {
       if (input.value === "" || !Number.isFinite(typed)) return
       this.edited(() => set(typed), path)
     })
-    label.append(input)
-    if (unit) label.append(` ${unit}`)
+    label.append(...QuantityInputElement.withUnit(input, unit))
     return label
   }
 

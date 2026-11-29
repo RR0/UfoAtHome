@@ -1,3 +1,4 @@
+import { QuantityElement } from "./QuantityElement.js"
 import type { AircraftFlightView } from "./SceneElement.js"
 
 /** The words of the list, from the editor's messages. */
@@ -113,10 +114,13 @@ export class AircraftFlightsPanel {
     const { row } = cells
     const sky = flight.sky
     const number = (value: number, digits = 0) => value.toLocaleString(undefined, { maximumFractionDigits: digits })
-    cells.distance.textContent = sky ? `${number(sky.distanceKm, sky.distanceKm < 10 ? 1 : 0)} km` : ""
+    // Distances and altitudes in units the reader can switch with a click (see QuantityElement).
+    if (sky) QuantityElement.fill(cells.distance, String(Number(sky.distanceKm.toFixed(sky.distanceKm < 10 ? 1 : 0))), "km")
+    else cells.distance.textContent = ""
     cells.direction.textContent = sky ? `${this.compassPoint(sky.azimuthDeg)} ${number(sky.azimuthDeg)}°` : ""
     cells.height.textContent = sky ? `${number(sky.altitudeDeg, 1)}°` : ""
-    cells.altitude.textContent = flight.altitudeFt !== undefined ? `${number(flight.altitudeFt)} ft` : ""
+    if (flight.altitudeFt !== undefined) QuantityElement.fill(cells.altitude, String(Math.round(flight.altitudeFt)), "ft")
+    else cells.altitude.textContent = ""
     row.classList.toggle("absent", !sky)
     row.setAttribute("aria-disabled", String(!sky && flight.firstMs === undefined))
     const said = sky ? texts.aircraftFlightAim : flight.firstMs !== undefined ? texts.aircraftFlightLater : texts.aircraftFlightAbsent

@@ -1,3 +1,5 @@
+import { QuantityElement } from "./QuantityElement.js"
+import { UnitPreferences } from "./Units.js"
 import type { TrafficTexts } from "./messages/SceneNames.js"
 import type { TrafficInfo } from "../engine/traffic/TrafficInfo.js"
 
@@ -14,6 +16,13 @@ export class TrafficTooltip {
   /** A pitch is worth mentioning past this much, as a fraction. */
   private static readonly PITCH_NOTICED = 0.03
 
+  /** An altitude in feet, in the unit the reader chose, to the hundred feet or the ten metres a transponder's is worth. */
+  static altitude(altitudeFt: number, locale?: string): string {
+    const shown = UnitPreferences.inShown(altitudeFt, "ft")
+    const step = shown.unit === "ft" ? 100 : 10
+    return `${(Math.round(shown.value / step) * step).toLocaleString(locale)} ${shown.unit}`
+  }
+
   /**
    * The label. `towards` says where a bearing is ("au NO", "towards NW"), `locale` how numbers are written.
    */
@@ -24,13 +33,13 @@ export class TrafficTooltip {
     const name = [info.registration, info.name].filter(Boolean).join(" · ")
     lines.push(name || fill(texts.unnamed, { hex: info.hex }))
     const flight = [
-      fill(texts.altitude, { value: number(Math.round(info.altitudeFt / 100) * 100) }),
-      info.groundSpeedKt === undefined ? undefined : fill(texts.speed, { value: number(Math.round(info.groundSpeedKt)) }),
+      fill(texts.altitude, { value: TrafficTooltip.altitude(info.altitudeFt, locale) }),
+      info.groundSpeedKt === undefined ? undefined : fill(texts.speed, { value: QuantityElement.say(Math.round(info.groundSpeedKt), "kt", 0, locale) }),
       info.trackDeg === undefined ? undefined : fill(texts.heading, { value: number(Math.round(info.trackDeg)) })
     ].filter(Boolean)
     lines.push(flight.join(" · "))
     lines.push(fill(texts.position, {
-      distance: number(info.sky.distanceKm, info.sky.distanceKm < 10 ? 1 : 0),
+      distance: QuantityElement.say(info.sky.distanceKm, "km", info.sky.distanceKm < 10 ? 1 : 0, locale),
       elevation: number(Math.round(info.sky.altitudeDeg)),
       bearing: towards(info.sky.azimuthDeg)
     }))

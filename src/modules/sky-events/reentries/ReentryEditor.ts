@@ -1,3 +1,4 @@
+import { QuantityElement } from "../../../component/QuantityElement.js"
 import { REENTRY_PARAMETER_TEXTS } from "./messages/ReentryParameterTexts.js"
 import type { ReentryParameterTexts } from "./messages/ReentryParameterTexts.js"
 import { ParameterTexts } from "../../../engine/interpretation/Parameters.js"
@@ -308,24 +309,24 @@ export class ReentryEditor {
           return fill(m.knownFireball, { id: record.id, time: time(record.t), offset: offsetMinutes, stations: record.stations, mag: number(record.peakMagnitude), heading: headingOffDeg })
         } else {
           const { record, timeMs, seenKm } = finding.candidate
-          const values = { name: record.name, cospar: record.cosparId ?? record.norad, time: time(timeMs), when: record.precision === "day" ? day(timeMs) : time(timeMs), place: record.seenFrom, km: seenKm === undefined ? undefined : Math.round(seenKm) }
+          const values = { name: record.name, cospar: record.cosparId ?? record.norad, time: time(timeMs), when: record.precision === "day" ? day(timeMs) : time(timeMs), place: record.seenFrom, km: seenKm === undefined ? undefined : QuantityElement.say(seenKm, "km") }
           return fill(finding.by === "object" ? m.knownObject : m.knownSeen, values)
         }
       case "possible": {
         const { record, timeMs, seenKm, offsetMinutes } = finding.candidate
-        const values = { name: record.name, cospar: record.cosparId ?? record.norad, time: time(timeMs), day: day(timeMs), hours: record.uncertaintyHours, place: record.seenFrom, km: seenKm === undefined ? undefined : Math.round(seenKm), offset: offsetMinutes }
+        const values = { name: record.name, cospar: record.cosparId ?? record.norad, time: time(timeMs), day: day(timeMs), hours: record.uncertaintyHours, place: record.seenFrom, km: seenKm === undefined ? undefined : QuantityElement.say(seenKm, "km"), offset: offsetMinutes }
         return fill(record.precision === "minute" ? m.possibleSeen : record.precision === "hours" ? m.possibleWindow : m.possibleDay, values)
       }
       case "expectedAbsent":
         return finding.source === "gmn"
-          ? fill(m.expectedFireball, { mag: number(finding.absoluteMagnitude), count: finding.watchedCount, km: ReentryEvidence.WATCHED_KM })
+          ? fill(m.expectedFireball, { mag: number(finding.absoluteMagnitude), count: finding.watchedCount, km: QuantityElement.say(ReentryEvidence.WATCHED_KM, "km") })
           : m.expectedCatalogue
       case "impossible":
         return m.impossibleOrbit
       case "uninformative":
         if (finding.source === "none") return m.typeUnknown
         return finding.reason === "faint" ? m.faintFireball : finding.reason === "beforeArchive" ? m.beforeGmn
-          : finding.reason === "daylight" ? m.daylightGmn : fill(m.unwatchedGmn, { km: ReentryEvidence.WATCHED_KM })
+          : finding.reason === "daylight" ? m.daylightGmn : fill(m.unwatchedGmn, { km: QuantityElement.say(ReentryEvidence.WATCHED_KM, "km") })
       case "compatible":
         return fill(m.compatibleShower, { shower: this.sceneNames?.showers[finding.showerId] ?? finding.showerId, off: finding.offDeg, zhr: finding.zhr, margin: ReentryEvidence.SHOWER_MARGIN_DEG })
       case "sporadic":

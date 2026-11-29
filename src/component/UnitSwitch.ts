@@ -46,7 +46,7 @@ span.quantity-unit { cursor: inherit; text-decoration: none; }
    * @param shown called once it shows another unit, with the unit it showed before.
    * @param difference whether the quantity is a difference of two (see Units.convert).
    */
-  constructor(private readonly host: HTMLElement, stored: UnitSymbol, listed: string | null, private readonly shown: (before: UnitSymbol) => void,
+  constructor(host: HTMLElement, stored: UnitSymbol, listed: string | null, private readonly shown: (before: UnitSymbol) => void,
               private readonly difference = false) {
     this.cycle = Units.cycleOf(stored, listed, difference)
     this.shownUnit = UnitPreferences.shownOf(this.cycle)
@@ -59,6 +59,8 @@ span.quantity-unit { cursor: inherit; text-decoration: none; }
       element.addEventListener("click", event => {
         // Inside a label, a click goes on to the field it labels: switching the unit is not typing in it.
         event.preventDefault()
+        // Nor is it a click on what holds it: a chip that leads to its panel stays where it is.
+        event.stopPropagation()
         this.next()
       })
     }

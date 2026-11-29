@@ -1,3 +1,4 @@
+import { QuantityElement } from "../../../component/QuantityElement.js"
 import type { SkyEventKind } from "../SkyEventKind.js"
 import type { LaunchJson, PlumePuffView } from "./LaunchPlume.js"
 import { LAUNCH_KIND_MESSAGES } from "./messages/LaunchKindMessages.js"
@@ -24,7 +25,7 @@ export const LAUNCH_KIND: SkyEventKind<LaunchJson, LaunchKindMessages> = {
       name,
       detail: texts.detail.replace("{name}", name).replace("{part}", part)
         .replace("{distance}", distance(puff.centre.distanceKm * 1000))
-        .replace("{height}", Math.round(puff.heightKm ?? 0).toLocaleString())
+        .replace("{height}", QuantityElement.say(puff.heightKm ?? 0, "km"))
     }
   }
 }

@@ -1,3 +1,4 @@
+import { QuantityInputElement } from "./QuantityInputElement.js"
 import { Parameters } from "../engine/interpretation/Parameters.js"
 import type { ChoiceParameter, NumberParameter, ParameterHolder, ParameterSet, ParameterSpec, PositionParameter } from "../engine/interpretation/Parameters.js"
 import type { Basis } from "../engine/persistence/Provenance.js"
@@ -299,10 +300,9 @@ export class ParameterForm {
           input.value = typeof stated === "string" ? stated : ""
         })
       }
-      label.append(input)
+      // The unit stands AFTER the field, never in the label before it; one that converts shows the field in another once clicked.
+      label.append(...QuantityInputElement.withUnit(input, unit))
     }
-    // The unit stands AFTER the field, never in the label before it.
-    if (unit) label.append(` ${unit}`)
     return label
   }
 

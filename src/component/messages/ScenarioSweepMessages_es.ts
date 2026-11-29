@@ -43,7 +43,7 @@ export const scenarioSweepMessages_es = {
   said: "Dicho",
   drawn: "Dibujado",
   summary: "{agreed} / {compared} direcciones, mediana {median}",
-  windValue: "hacia {toward}°, {speed} m/s",
+  windValue: "hacia {toward}°, {speed}",
   keep: "Guardar como lecturas los escenarios marcados",
   kept: "{n} lecturas añadidas al caso.",
   bodies: { Moon: "Luna", Venus: "Venus", Mars: "Marte", Jupiter: "Júpiter", Saturn: "Saturno", ISS: "ISS" },

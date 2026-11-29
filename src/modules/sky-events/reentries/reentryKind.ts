@@ -1,3 +1,4 @@
+import { QuantityElement } from "../../../component/QuantityElement.js"
 import type { SkyEventKind } from "../SkyEventKind.js"
 import type { ReentryFragmentView, ReentryJson } from "./Reentry.js"
 import { REENTRY_KIND_MESSAGES } from "./messages/ReentryKindMessages.js"
@@ -32,8 +33,8 @@ export const REENTRY_KIND: SkyEventKind<ReentryJson, ReentryKindMessages> = {
       name: (shed ? texts.fragment : texts.piece)
         .replace("{name}", name)
         .replace("{mag}", picked.magnitude.toLocaleString(undefined, { maximumFractionDigits: 1 }))
-        .replace("{height}", Math.round(heightKm).toLocaleString())
-        .replace("{distance}", Math.round(head.distanceKm).toLocaleString())
+        .replace("{height}", QuantityElement.say(heightKm, "km"))
+        .replace("{distance}", QuantityElement.say(head.distanceKm, "km"))
     }
   }
 }

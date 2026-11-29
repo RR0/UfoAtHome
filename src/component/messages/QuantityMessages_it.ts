@@ -10,7 +10,7 @@ export const quantityMessages_it: QuantityMessages = {
     "m/s": "metri al secondo",
     "km/h": "chilometri orari",
     "mph": "miglia orarie",
-    "kn": "nodi",
+    "kt": "nodi",
     "km/s": "chilometri al secondo",
     "mi/s": "miglia al secondo",
     "K": "kelvin",

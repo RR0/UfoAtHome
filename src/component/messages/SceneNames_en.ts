@@ -67,7 +67,7 @@ export const sceneNames_en = {
   starTooltip: "{name} — mag {mag}, {alt}° above the horizon",
   starTooltipBelow: "{name} — mag {mag}, {alt}° below the horizontal",
   decorTooltip: "{name} — {size}, {distance} away",
-  satelliteTooltip: "{name} — satellite, mag {mag}, {height} km up",
+  satelliteTooltip: "{name} — satellite, mag {mag}, {height} up",
   afterimageTooltip: {
   name: "Afterimage, in the eye",
   detail: "{name}: where the image of a light brighter than the Sun fell, the retina's pigment is bleached: for a few seconds it goes on glowing, white then coloured, and then what is seen there looks darker. It stays where it is in the field of view whichever way the eye turns, and takes minutes to fade."
@@ -100,10 +100,10 @@ export const sceneNames_en = {
 },
   trafficTooltip: {
     unnamed: "Aircraft {hex}",
-    altitude: "{value} ft",
-    speed: "{value} kt",
+    altitude: "{value}",
+    speed: "{value}",
     heading: "heading {value}°",
-    position: "{distance} km away, {elevation}° above the horizon, {bearing}",
+    position: "{distance} away, {elevation}° above the horizon, {bearing}",
     heard: "Heard at {level} dB(A), left the aircraft {delay} s ago, {lag}° behind it: {character}{pitch}",
     rumble: "a low rumble, nothing above {cutoff} Hz",
     muffled: "a dull noise, nothing above {cutoff} Hz",
@@ -124,8 +124,8 @@ export const sceneNames_en = {
     service: "Siding",
     singleTrack: "single track",
     tracks: "{count} tracks",
-    overhead: "overhead wire {height} m above the rail",
-    overheadVoltage: "overhead wire at {voltage}, {height} m above the rail",
+    overhead: "overhead wire {height} above the rail",
+    overheadVoltage: "overhead wire at {voltage}, {height} above the rail",
     thirdRail: "third rail",
     thirdRailVoltage: "third rail at {voltage}",
     notElectrified: "not electrified",

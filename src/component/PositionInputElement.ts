@@ -1,3 +1,4 @@
+import { QuantityInputElement } from "./QuantityInputElement.js"
 import type { Basis } from "../engine/persistence/Provenance.js"
 import { BasisInputElement, register as registerBasisInput, type BasisEntry } from "./BasisInputElement.js"
 import type { GeoPoint, LocalPoint, PositionFrame, PositionReference, SaidPosition } from "../engine/model/SaidPosition.js"
@@ -165,7 +166,7 @@ export class PositionInputElement extends HTMLElement {
       const row = doc.createElement("label")
       row.className = "position-axis"
       const label = doc.createElement("span")
-      row.append(label, field, unit)
+      row.append(label, ...(unit === "°" ? [field, unit] : QuantityInputElement.withUnit(field, unit)))
       return { row, label }
     }
     const range = Number(this.getAttribute("range") ?? 30000)

@@ -1,5 +1,5 @@
 /** The units a quantity of the interface can be shown in (see QuantityInputElement, QuantityElement). */
-export type UnitSymbol = "m" | "km" | "ft" | "mi" | "m/s" | "km/h" | "mph" | "kn" | "km/s" | "mi/s" | "K" | "°C" | "°F"
+export type UnitSymbol = "m" | "km" | "ft" | "mi" | "m/s" | "km/h" | "mph" | "kt" | "km/s" | "mi/s" | "K" | "°C" | "°F"
 
 /** What a unit measures: units of one dimension convert into each other, and are shown alike once one of them is chosen. */
 export type UnitDimension = "length" | "speed" | "temperature"
@@ -32,7 +32,7 @@ export class Units {
     "m/s": { dimension: "speed", system: "metric", factor: 1 },
     "km/h": { dimension: "speed", system: "metric", factor: 1 / 3.6 },
     "mph": { dimension: "speed", system: "imperial", factor: 0.44704 },
-    "kn": { dimension: "speed", system: "nautical", factor: 1852 / 3600 },
+    "kt": { dimension: "speed", system: "nautical", factor: 1852 / 3600 },
     "km/s": { dimension: "speed", system: "metric", factor: 1000 },
     "mi/s": { dimension: "speed", system: "imperial", factor: 1609.344 },
     "K": { dimension: "temperature", system: "metric", factor: 1 },
@@ -46,10 +46,10 @@ export class Units {
     "km": ["km", "mi"],
     "ft": ["ft", "m"],
     "mi": ["mi", "km"],
-    "m/s": ["m/s", "km/h", "mph", "kn"],
-    "km/h": ["km/h", "mph", "kn", "m/s"],
-    "mph": ["mph", "km/h", "kn"],
-    "kn": ["kn", "km/h", "mph"],
+    "m/s": ["m/s", "km/h", "mph", "kt"],
+    "km/h": ["km/h", "mph", "kt", "m/s"],
+    "mph": ["mph", "km/h", "kt"],
+    "kt": ["kt", "km/h", "mph"],
     "km/s": ["km/s", "mi/s"],
     "mi/s": ["mi/s", "km/s"],
     "K": ["K", "°C", "°F"],
@@ -164,6 +164,16 @@ export class UnitPreferences {
     if (!chosen) return cycle[0]
     if (cycle.includes(chosen)) return chosen
     return cycle.find(unit => Units.systemOf(unit) === Units.systemOf(chosen)) ?? cycle[0]
+  }
+
+  /**
+   * A value stored in `stored`, in the unit the reader chose for its dimension: for a text that cannot be clicked (a tooltip, an overlay),
+   * which says it as every quantity around it does. A unit that does not convert comes back as it is.
+   */
+  static inShown(value: number, stored: string, units?: string): { value: number, unit: string } {
+    if (!Units.known(stored)) return { value, unit: stored }
+    const unit = UnitPreferences.shownOf(Units.cycleOf(stored, units))
+    return { value: Units.convert(value, stored, unit), unit }
   }
 
   /** Chooses a unit for its dimension, and shows every quantity of it in it. */

@@ -39,12 +39,27 @@ export class QuantityInputElement extends HTMLElement {
   private input?: HTMLInputElement
   private switcher?: UnitSwitch
   /** The bounds in the stored unit, which the field's own attributes say in the unit shown. */
-  private readonly bounds = { min: "", max: "", step: "" }
+  private readonly bounds = { min: "", max: "", step: "", placeholder: "" }
   /** The last value set, in the stored unit, and what it was shown as: read back as it was set, not as converted twice. */
   private written?: { stored: string, shown: string }
 
   static register(): void {
     if (!customElements.get(QUANTITY_INPUT_ELEMENT_NAME)) customElements.define(QUANTITY_INPUT_ELEMENT_NAME, QuantityInputElement)
+  }
+
+  /**
+   * A field with its unit after it, as a form puts it in a label: in a quantity element when its unit converts, the field then the unit as
+   * text when it does not, the field alone when it has none.
+   */
+  static withUnit(input: HTMLInputElement, unit: string | undefined, units?: string): Node[] {
+    if (!unit) return [input]
+    if (!Units.known(unit)) return [input, input.ownerDocument.createTextNode(` ${unit}`)]
+    QuantityInputElement.register()
+    const quantity = input.ownerDocument.createElement(QUANTITY_INPUT_ELEMENT_NAME)
+    quantity.setAttribute("unit", unit)
+    if (units) quantity.setAttribute("units", units)
+    quantity.append(input)
+    return [quantity]
   }
 
   /** Makes the switch, once, around the field it holds. */
@@ -54,11 +69,11 @@ export class QuantityInputElement extends HTMLElement {
     const stored = this.getAttribute("unit") ?? ""
     if (!input || !Units.known(stored)) return
     this.input = input
-    for (const bound of ["min", "max", "step"] as const) this.bounds[bound] = input.getAttribute(bound) ?? ""
+    for (const bound of ["min", "max", "step", "placeholder"] as const) this.bounds[bound] = input.getAttribute(bound) ?? ""
     const value = NATIVE.value.get!.call(input) as string
     this.switcher = new UnitSwitch(this, stored, this.getAttribute("units"), before => this.reshow(before), this.hasAttribute("difference"))
     this.intercept(input)
-    this.append("\u00a0", this.switcher.element)
+    this.append(" ", this.switcher.element)
     if (this.isConnected) UnitSwitch.styleFor(this, STYLE, QUANTITY_INPUT_ELEMENT_NAME)
     NumberFields.showsOwn(input, this.shownNumber(input))
     // What it held before it was built was in the stored unit.
@@ -182,6 +197,14 @@ export class QuantityInputElement extends HTMLElement {
     const step = this.shownStep()
     if (step === "") input.removeAttribute("step")
     else input.setAttribute("step", step)
+    // What stands in an empty field, when it is a value (a cloud base of 1000 m), is one too.
+    const placeholder = this.bounds.placeholder
+    const number = Number(placeholder)
+    if (placeholder === "") input.removeAttribute("placeholder")
+    else {
+      input.setAttribute("placeholder", !this.converting || placeholder.trim() === "" || !Number.isFinite(number) ? placeholder
+        : Units.shown(this.convert(number), Units.decimalsOf(step)))
+    }
   }
 
   /** Shown in another unit than before: the same value, said in it, its bounds with it. */
@@ -255,7 +278,7 @@ export class QuantityInputElement extends HTMLElement {
       },
       set: (value: number) => this.setStored(Number.isFinite(value) ? String(value) : "")
     })
-    for (const bound of ["min", "max", "step"] as const) {
+    for (const bound of ["min", "max", "step", "placeholder"] as const) {
       Object.defineProperty(input, bound, {
         configurable: true,
         get: () => this.bounds[bound],

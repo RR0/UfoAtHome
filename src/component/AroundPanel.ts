@@ -1,3 +1,4 @@
+import { QuantityInputElement } from "./QuantityInputElement.js"
 import type { Sighting } from "../engine/model/Sighting.js"
 import { Arounds, type Around, type AroundRoad } from "../engine/model/Around.js"
 import { AroundNoise } from "../engine/traffic/AroundNoise.js"
@@ -162,8 +163,7 @@ export class AroundPanel {
       basis.hidden = next === undefined
       set(next)
     })
-    label.append(name, " ", basis, input)
-    if (unit) label.append(` ${unit}`)
+    label.append(name, " ", basis, ...QuantityInputElement.withUnit(input, unit, unit === "m" ? "m km ft mi" : undefined))
     return label
   }
 

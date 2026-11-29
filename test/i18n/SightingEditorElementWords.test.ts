@@ -50,6 +50,11 @@ vi.mock("../../src/component/messages/SightingEditorMessages_en.js", async origi
   const actual = await original<typeof import("../../src/component/messages/SightingEditorMessages_en.js")>()
   return { ...actual, sightingEditorMessages_en: WordsAudit.pseudo(actual.sightingEditorMessages_en) }
 })
+vi.mock("../../src/component/messages/QuantityMessages_en.js", async original => {
+  const { WordsAudit } = await import("./WordsAudit.js")
+  const actual = await original<typeof import("../../src/component/messages/QuantityMessages_en.js")>()
+  return { ...actual, quantityMessages_en: WordsAudit.pseudo(actual.quantityMessages_en) }
+})
 vi.mock("../../src/component/messages/SightingLabels_en.js", async original => {
   const { WordsAudit } = await import("./WordsAudit.js")
   const actual = await original<typeof import("../../src/component/messages/SightingLabels_en.js")>()

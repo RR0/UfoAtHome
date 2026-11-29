@@ -46,11 +46,11 @@ export interface RailwayTexts {
 export interface TrafficTexts {
   /** An aircraft the record does not name: {hex}. */
   readonly unnamed: string
-  /** The fields of the line of flight: {value}. */
+  /** The fields of the line of flight: {value}, with its unit, in the one the reader chose (see UnitPreferences). */
   readonly altitude: string
   readonly speed: string
   readonly heading: string
-  /** Where it is in the sky: {distance}, {elevation}, {bearing}. */
+  /** Where it is in the sky: {distance} with its unit, {elevation}, {bearing}. */
   readonly position: string
   /** Its sound when it is heard: {level}, {delay}, {lag}, {character}, {pitch}. */
   readonly heard: string

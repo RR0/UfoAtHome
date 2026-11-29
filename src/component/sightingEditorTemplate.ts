@@ -223,11 +223,11 @@ export const html = `
         <option value="" id="thermal-gain-device"></option><option value="auto" id="thermal-gain-auto"></option>
         <option value="equalized" id="thermal-gain-equalized"></option><option value="manual" id="thermal-gain-manual"></option></select></label>
       <label><span id="label-thermal-level"></span> <input id="thermalLevel" type="number" min="-80" max="300" step="0.5"/> &deg;C</label>
-      <label><span id="label-thermal-span"></span> <input id="thermalSpan" type="number" min="0.5" max="300" step="0.5" placeholder="20"/> K</label>
+      <label><span id="label-thermal-span"></span> <rr0-input-quantity unit="K" difference><input id="thermalSpan" type="number" min="0.5" max="300" step="0.5" placeholder="20"/></rr0-input-quantity></label>
       <label><span id="label-thermal-polarity"></span> <select id="thermalPolarity">
         <option value="" id="thermal-polarity-device"></option><option value="white-hot" id="thermal-polarity-white"></option>
         <option value="black-hot" id="thermal-polarity-black"></option></select></label>
-      <label class="adv"><span id="label-focus-distance"></span> <input id="focusDistance" type="number" min="0.1" max="30000" step="0.1" placeholder="&#8734;"/> m</label>
+      <label class="adv"><span id="label-focus-distance"></span> <rr0-input-quantity unit="m"><input id="focusDistance" type="number" min="0.1" max="30000" step="0.1" placeholder="&#8734;"/></rr0-input-quantity></label>
       <!-- With the instrument and not with the place: latitude and heading say where the observer
            stood and which way they faced, and this says nothing about either. It is how the device
            was HELD — a camera askew, a head leaned over — which is why it belongs beside the focal
@@ -283,7 +283,7 @@ export const html = `
     <!-- As degrees, or from a decor object ("20 m south of the house"): see PositionInputElement. The fields keep the ids lat and lng. -->
     <div class="observer-position"><span id="label-position"></span> <rr0-input-position name="observer" native="geo" lat-id="lat" lng-id="lng"></rr0-input-position></div>
     <label><span id="label-elevation"></span>
-      <input id="elevation" type="number" min="-500" max="9000" step="1" value="0"/> m</label>
+      <rr0-input-quantity unit="m"><input id="elevation" type="number" min="-500" max="9000" step="1" value="0"/></rr0-input-quantity></label>
     <output id="ground-elevation" class="ground-elevation" for="lat lng"></output>
     </div>
     <div class="form-section">
@@ -351,7 +351,7 @@ export const html = `
     <div id="scenery" class="decor-scenery form-section">
       <h3 class="section-title"><span id="label-section-survey"></span></h3>
       <span id="scenery-picker"><span id="label-scenery-source" hidden></span><select id="scenery-source"><option value="none" id="option-scenery-none"></option></select>
-      <label id="scenery-radius-row"><span id="label-scenery-radius"></span> <input type="number" id="scenery-radius" min="20" max="3000" step="10" value="100"/> m</label>
+      <label id="scenery-radius-row"><span id="label-scenery-radius"></span> <rr0-input-quantity unit="m"><input type="number" id="scenery-radius" min="20" max="3000" step="10" value="100"/></rr0-input-quantity></label>
       <button id="scenery-file-link" type="button" class="source-file-link" hidden></button></span>
       <span id="scenery-status" role="status" aria-live="polite"></span>
       <span id="scenery-warning" class="scenery-warning" role="alert" hidden></span>
@@ -577,13 +577,13 @@ export const html = `
       <label hidden><span id="label-rare-ice"></span> <input id="rareIceCrystals" class="weather-field" type="range" min="0" max="1" step="0.05" value="0.05"/></label>
       <label hidden><span id="label-cloud-darkness"></span> <input id="cloudDarkness" class="weather-field" type="range" min="0" max="1" step="0.05" value="0"/></label>
       <label hidden><span id="label-cloud-base"></span>
-        <input id="cloudBase" class="weather-field" type="number" min="0" max="20000" step="50" placeholder="1000"/> m</label>
+        <rr0-input-quantity unit="m" units="m km ft mi"><input id="cloudBase" class="weather-field" type="number" min="0" max="20000" step="50" placeholder="1000"/></rr0-input-quantity></label>
     </div>
   </section>
   <section class="subgroup-panel" id="weather-wind" aria-labelledby="label-wind-group" hidden>
     <div class="toolbar">
       <label><span id="label-wind-direction"></span> <input id="windDirection" class="weather-field" type="number" min="0" max="360" step="1" value="0"/> &deg;</label>
-      <label><span id="label-wind-speed"></span> <input id="windSpeed" class="weather-field" type="number" min="0" max="30" step="0.5" value="0"/> m/s</label>
+      <label><span id="label-wind-speed"></span> <rr0-input-quantity unit="m/s"><input id="windSpeed" class="weather-field" type="number" min="0" max="30" step="0.5" value="0"/></rr0-input-quantity></label>
     </div>
   </section>
   <!-- The aircraft a record says were around the witness: searched for like the weather, never written into the recording. -->
@@ -794,9 +794,9 @@ export const html = `
       <input id="apparentWidth" type="number" min="0" max="180" step="0.1"/>°
       <output id="apparent-size" class="apparent-size inline" for="apparentWidth"></output></label>
     <label><span id="label-real-width"></span>
-      <input id="realWidth" type="number" min="0" max="30000" step="0.1"/> m</label>
+      <rr0-input-quantity unit="m"><input id="realWidth" type="number" min="0" max="30000" step="0.1"/></rr0-input-quantity></label>
     <label><span id="label-object-distance"></span>
-      <input id="objectDistance" type="number" min="0" max="30000" step="1"/> m</label>
+      <rr0-input-quantity unit="m" units="m km ft mi"><input id="objectDistance" type="number" min="0" max="30000" step="1"/></rr0-input-quantity></label>
     <!-- The shape's turn on the drawing (BaseShape.angle), as its handle sets it: clockwise on screen, in degrees. -->
     <label><span id="label-shape-rotation"></span>
       <input id="shapeRotation" type="number" min="-180" max="180" step="1"/> &deg;</label>
@@ -2275,6 +2275,8 @@ ${EditorTheme.fields(".app")}
 .form-section :is(rr0-date-input, rr0-duration-input) input { box-sizing: border-box; min-width: 0; max-width: 100%; width: 100%; }
 .form-section > :is(label, .field) > input[type="color"] { flex: 1 1 0; height: 38px; padding: 3px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--ground); }
 .form-section > :is(label, .field) > input[type="number"] { flex: none; font-weight: 400; }
+.form-section > :is(label, .field) > rr0-input-quantity { flex: none; }
+.form-section > :is(label, .field) > rr0-input-quantity > input[type="number"] { font-weight: 400; }
 .form-section > :is(label, .field) > output { flex: 1 0 100%; font-weight: 400; }
 .form-section > label:has(> input[type="checkbox"]) { display: flex; align-items: center; gap: 8px; font: 600 13px/1.3 var(--sans); color: var(--ink-dim); }
 /* The fields of a row line up on their labels, which a value said under one of them (an output) does not move; a slider stands as tall as

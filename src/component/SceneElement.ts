@@ -1,3 +1,4 @@
+import { QuantityElement } from "./QuantityElement.js"
 import { FormatVersion } from "../engine/persistence/FormatVersion.js"
 import { RoadGrade } from "../engine/place/RoadGrade.js"
 import { VehicleAudio } from "../audio/VehicleAudio.js"
@@ -677,7 +678,7 @@ export class SceneElement extends HTMLElement {
         name: names.satelliteTooltip
           .replace("{name}", satellite.name)
           .replace("{mag}", satellite.magnitude.toLocaleString(undefined, { maximumFractionDigits: 1 }))
-          .replace("{height}", Math.round(satellite.heightKm).toLocaleString())
+          .replace("{height}", QuantityElement.say(Math.round(satellite.heightKm), "km"))
       }
     }
     // A burning piece of a re-entry or a fireball, or one of the fragments it shed: what the recording calls it, how bright, how high, how far.
@@ -894,19 +895,19 @@ export class SceneElement extends HTMLElement {
 
   /** A distance from the eye as the page writes it: "540 m", "1,7 km". */
   private distanceText(distanceM: number): string {
-    return distanceM >= 1000
-      ? `${(distanceM / 1000).toLocaleString(undefined, { maximumFractionDigits: 1 })} km`
-      : `${distanceM.toLocaleString(undefined, { maximumFractionDigits: distanceM < 10 ? 1 : 0 })} m`
+    // In the system the reader shows lengths in (see QuantityElement): "1,772 ft", "1.1 mi" once feet were chosen.
+    return QuantityElement.distance(distanceM)
   }
 
   /** The name of a decor object with what it measures and how far it stands from the eye: "Tree 19 — 2 × 2 × 11.8 m, 540 m away". */
   private decorTooltip(decor: DecorObject, name: string): string {
-    const metres = (value: number) => value.toLocaleString(undefined, { maximumFractionDigits: value < 10 ? 1 : 0 })
+    // Each in the unit the reader shows lengths in (see QuantityElement).
+    const metres = (value: number) => QuantityElement.say(value, "m", value < 10 ? 1 : 0)
     const size = DecorSystem.sizeOf(decor)
     const distance = this.sceneRenderer.decorDistanceM(decor.id)
     const far = distance === undefined ? "" : this.distanceText(distance)
     const template = this.naming.names.decorTooltip
-    const text = template.replace("{name}", name).replace("{size}", `${metres(size.widthM)} × ${metres(size.lengthM)} × ${metres(size.heightM)} m`)
+    const text = template.replace("{name}", name).replace("{size}", `${metres(size.widthM)} × ${metres(size.lengthM)} × ${metres(size.heightM)}`)
     const note = this.said.read(decor.note)
     return note ? `${text.replace("{distance}", far)}. ${note}` : text.replace("{distance}", far)
   }

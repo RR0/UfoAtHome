@@ -1,3 +1,4 @@
+import { QuantityInputElement } from "./QuantityInputElement.js"
 import type { ObserverProvider, ObserverSetting, ObserverSettings, ObserverSettingValue } from "../engine/observer/ObserverProvider.js"
 import { NumberFields } from "./NumberFields.js"
 import { HostLocale } from "../i18n/locale.js"
@@ -122,8 +123,7 @@ export class ProviderSettingsElement extends HTMLElement {
         const value = input.value.trim() === "" ? undefined : Number(input.value)
         this.edit(provider, setting, Number.isFinite(value) ? value : undefined)
       })
-      label.append(input)
-      if (setting.unit) label.append(doc.createTextNode(` ${setting.unit}`))
+      label.append(...QuantityInputElement.withUnit(input, setting.unit))
       const also = setting.also
       if (also) {
         // The same value in the unit the reader may know better, following what is typed.

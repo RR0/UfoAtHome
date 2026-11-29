@@ -1,3 +1,4 @@
+import { UnitPreferences } from "./Units.js"
 import type { RailwayTexts } from "./messages/SceneNames.js"
 import type { RailwayLine } from "../render3d/terrain/RailwayProvider.js"
 
@@ -48,7 +49,9 @@ export class RailwayTooltip {
     parts.push(line.tracks > 1 ? texts.tracks.replace("{count}", String(line.tracks)) : texts.singleTrack)
     const voltage = line.voltageV ? RailwayTooltip.voltage(line.voltageV, locale) : undefined
     if (pick.contactM !== undefined) {
-      const height = pick.contactM.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+      // To the centimetre, in the unit the reader shows lengths in (see UnitPreferences).
+      const wire = UnitPreferences.inShown(pick.contactM, "m")
+      const height = `${wire.value.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${wire.unit}`
       parts.push((voltage ? texts.overheadVoltage.replace("{voltage}", voltage) : texts.overhead).replace("{height}", height))
     } else if (line.electrification === "third_rail") parts.push(voltage ? texts.thirdRailVoltage.replace("{voltage}", voltage) : texts.thirdRail)
     else if (line.electrification === "none") parts.push(texts.notElectrified)

@@ -27,7 +27,7 @@ describe("Units", () => {
   it("converts lengths, speeds and temperatures", () => {
     expect(Units.clean(Units.convert(10, "ft", "m"))).toBe(3.048)
     expect(Units.clean(Units.convert(10, "m/s", "km/h"))).toBe(36)
-    expect(Units.convert(10, "m/s", "kn")).toBeCloseTo(19.438, 3)
+    expect(Units.convert(10, "m/s", "kt")).toBeCloseTo(19.438, 3)
     expect(Units.clean(Units.convert(0, "°C", "°F"))).toBe(32)
     expect(Units.clean(Units.convert(273.15, "K", "°C"))).toBe(0)
   })
@@ -44,7 +44,7 @@ describe("Units", () => {
 
   it("takes a field's own units, its stored unit first", () => {
     expect(Units.cycleOf("m", "km ft mi")).toEqual(["m", "km", "ft", "mi"])
-    expect(Units.cycleOf("m", "kn")).toEqual(["m", "ft"])
+    expect(Units.cycleOf("m", "kt")).toEqual(["m", "ft"])
   })
 })
 
@@ -55,7 +55,7 @@ describe("rr0-input-quantity", () => {
     expect(shown()).toBe("100")
     expect(unitButton().textContent).toBe("m")
     expect(unitButton().tagName).toBe("BUTTON")
-    expect(input.nextSibling?.textContent).toBe(" ")
+    expect(input.nextSibling?.textContent).toBe(" ")
   })
 
   it("shows the value in the next unit once its unit is clicked, its value staying in the stored one", () => {
@@ -153,7 +153,7 @@ describe("rr0-quantity", () => {
     element.nextUnit()
     expect(element.text).toBe("7.2 mph")
     element.nextUnit()
-    expect(element.text).toBe("6.2 kn")
+    expect(element.text).toBe("6.2 kt")
   })
 
   it("follows a unit chosen in a field", () => {

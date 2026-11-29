@@ -1,3 +1,4 @@
+import { QuantityElement } from "./QuantityElement.js"
 import { TimeSpan } from "../engine/model/TimeSpan.js"
 import { LensGhosts, type LensStateJson } from "../engine/instrument/LensGhost.js"
 import type { BasisSourceMessages, SourceChoices } from "./BasisInputElement.js"
@@ -88,6 +89,7 @@ import { ObserverProviders } from "../engine/observer/ObserverProviders.js"
 import { register as registerPopoverPicker } from "./PopoverPickerElement.js"
 import type { PopoverPickerElement, PickerNode } from "./PopoverPickerElement.js"
 import { DATE_INPUT_ELEMENT_NAME, register as registerDateInput } from "./DateInputElement.js"
+import { QuantityInputElement } from "./QuantityInputElement.js"
 import { MediaMetadataElement } from "./media/MediaMetadataElement.js"
 import { INPUT_FILE_ELEMENT_NAME, InputFileElement, register as registerInputFile, type InputFilePick } from "./InputFileElement.js"
 import { DURATION_INPUT_ELEMENT_NAME, register as registerDurationInput } from "./DurationInputElement.js"
@@ -233,6 +235,7 @@ registerUfo()
 registerScene()
 ShareDialogElement.register()
 MediaMetadataElement.register()
+QuantityInputElement.register()
 
 const DEFAULT_SHAPE_SIZE = { width: 48, height: 28 }
 /** How long a tuned sound keeps playing after the last edit to it — long enough to judge the
@@ -3717,6 +3720,11 @@ export class SightingEditorElement extends HTMLElement {
     }
   }
 
+  /** A value stored in `unit`, in the unit the reader shows it in (see UnitPreferences); nothing for no value. */
+  private inUnitShown(value: number | undefined, unit: string, digits: number, units?: string): string | undefined {
+    return value === undefined ? undefined : QuantityElement.say(value, unit, digits, this.language, units)
+  }
+
   private numberOrUndefined(value: string): number | undefined {
     return value === "" ? undefined : Number(value)
   }
@@ -3953,7 +3961,7 @@ export class SightingEditorElement extends HTMLElement {
       said.push(this.messages.aircraftPartial
         .replace("{traced}", String(partial.traced))
         .replace("{seen}", `${partial.seen}${partial.moreSeen ? "+" : ""}`)
-        .replace("{km}", String(partial.withinKm)))
+        .replace("{km}", QuantityElement.say(partial.withinKm, "km")))
     }
     if (creditsSpent) said.push(this.messages.aircraftCredits.replace("{credits}", String(creditsSpent)))
     if (problem) MessageStyle.show(this.aircraftStatus, [this.messages.aircraftProblems[problem], ...said].join(" "), "warning")
@@ -5665,12 +5673,12 @@ export class SightingEditorElement extends HTMLElement {
     const any = this.streetPictures.length > 0
     this.referenceStreetSelect.hidden = !any
     this.referenceStreetAddButton.hidden = !any
-    this.referenceStatus.textContent = any ? "" : this.messages.referenceStreetNone.replace("{m}", String(radiusM))
+    this.referenceStatus.textContent = any ? "" : this.messages.referenceStreetNone.replace("{m}", QuantityElement.say(radiusM, "m"))
   }
 
   private streetPictureLabel(picture: StreetPicture, pattern: string): string {
     return pattern
-      .replace("{distance}", String(Math.round(picture.distanceM)))
+      .replace("{distance}", QuantityElement.say(picture.distanceM, "m"))
       .replace("{bearing}", String(Math.round(picture.bearingDeg)))
       .replace("{date}", picture.takenAt.slice(0, 10))
       .replace("{panorama}", picture.panorama ? this.messages.referenceStreetPanorama : "")
@@ -6670,7 +6678,7 @@ export class SightingEditorElement extends HTMLElement {
     this.elevationInput.title = ground === undefined ? "" : this.messages.altitudeAboveSeaLevel
     // Where the ground is, said only when the observer stands above it: at ground level, the altitude says it already.
     this.groundElevationOutput.textContent =
-      ground === undefined || Math.round(heightAboveGroundM) === 0 ? "" : this.messages.groundAt.replace("{m}", String(ground))
+      ground === undefined || Math.round(heightAboveGroundM) === 0 ? "" : this.messages.groundAt.replace("{m}", QuantityElement.say(ground, "m"))
   }
 
   /** A freshly loaded recording is somewhere else: until its own ground height resolves, the
@@ -7390,14 +7398,19 @@ export class SightingEditorElement extends HTMLElement {
       }
       const b = shape.bounds
       // What the three fields say, those that say something: an unknown is left out rather than shown as a question mark.
-      const parts: Array<[number | undefined, string, number]> = [[number(this.apparentWidthInput), "°", 1], [number(this.realWidthInput), " m", 1], [number(this.objectDistanceInput), " m", 0]]
-      const label = parts.filter(([value]) => value !== undefined).map(([value, unit, digits]) => `${shown(value, digits)}${unit}`).join(" · ")
+      const width = number(this.apparentWidthInput)
+      // In the units its fields are shown in (see QuantityInputElement).
+      const label = [
+        width === undefined ? undefined : `${shown(width, 1)}°`,
+        this.inUnitShown(number(this.realWidthInput), "m", 1),
+        this.inUnitShown(number(this.objectDistanceInput), "m", 0, "m km ft mi")
+      ].filter(part => part !== undefined).join(" · ")
       overlay.measure((b.x + b.width / 2) / canvas.width, (b.y + b.height / 2) / canvas.height, (Math.max(b.width, b.height) * 1.3) / canvas.width, label)
     } else if (field === "windDirection" || field === "windSpeed") {
       const toward = number(this.windDirectionInput) ?? 0
       // Turned from where the observer faces, so "toward the right of the picture" reads as an arrow to the right.
       const bearing = toward - (number(this.headingInput) ?? 0)
-      overlay.wind(bearing, m.overlayWind.replaceAll("{point}", this.naming.point(toward)).replaceAll("{speed}", shown(number(this.windSpeedInput))))
+      overlay.wind(bearing, m.overlayWind.replaceAll("{point}", this.naming.point(toward)).replaceAll("{speed}", this.inUnitShown(number(this.windSpeedInput) ?? 0, "m/s", 1)!))
     } else {
       overlay.hide()
     }
@@ -8558,7 +8571,8 @@ export class SightingEditorElement extends HTMLElement {
     }
     const value = document.createElement("span")
     value.className = "param-chip-value"
-    value.textContent = chip.unit === "" ? chip.value : `${chip.value} ${chip.unit}`
+    // A unit that converts shows the value in another once clicked (see QuantityElement).
+    QuantityElement.fill(value, chip.value, chip.unit)
     button.append(value)
     SightingHypotheses.fold(button, value, chip, this.unfoldedChips)
     return button
@@ -9700,7 +9714,8 @@ export class SightingEditorElement extends HTMLElement {
 
   private meters(value: number): string {
     const digits = value < 1 ? 2 : value < 10 ? 1 : 0
-    return value.toLocaleString(undefined, { maximumFractionDigits: digits })
+    // With its unit, the one the reader shows lengths in (see QuantityInputElement).
+    return QuantityElement.say(value, "m", digits)
   }
 
   /** Name is mandatory for a shape too, same reasoning and same "flagged, not blocked"
@@ -11375,7 +11390,7 @@ export class SightingEditorElement extends HTMLElement {
       : distance >= LunarDisc.MICROMOON_DISTANCE_KM ? this.messages.skyMicromoon : undefined
     if (sized) {
       parts.push(sized
-        .replace("{distance}", (Math.round(distance / 100) * 100).toLocaleString(this.showerLanguage()))
+        .replace("{distance}", QuantityElement.say(distance, "km", 0, this.showerLanguage(), undefined, 100))
         .replace("{diameter}", this.decimal(LunarDisc.radiusAtKm(distance) * 2, 3))
         .replace("{percent}", String(Math.round(Math.abs(relative) * 100))))
     }
@@ -11432,7 +11447,7 @@ export class SightingEditorElement extends HTMLElement {
       const daylight = bright.length === 1 ? this.messages.skySatellitesDaylightOne : this.messages.skySatellitesDaylight
       return daylight.replace("{eras}", named)
     }
-    const height = Math.round(sky.shadowHeightKm).toLocaleString()
+    const height = QuantityElement.say(sky.shadowHeightKm, "km")
     // Present for every date past the first launch, which this branch already is.
     const count = (sky.trackedObjects ?? 0).toLocaleString()
     const filled = (template: string): string => template.replace("{height}", height).replace("{count}", count)
@@ -11492,7 +11507,7 @@ export class SightingEditorElement extends HTMLElement {
     const offset = candidate.offsetMinutes ? this.messages.skyReentryOffset.replace("{minutes}", String(candidate.offsetMinutes)) : ""
     if (record.seenFrom && candidate.seenKm !== undefined) {
       return this.messages.skyReentrySeen.replace("{name}", name).replace("{time}", time).replace("{place}", record.seenFrom)
-        .replace("{distance}", String(Math.round(candidate.seenKm / 10) * 10)) + offset
+        .replace("{distance}", QuantityElement.say(candidate.seenKm, "km", 0, undefined, undefined, 10)) + offset
     }
     return this.messages.skyReentryObserved.replace("{name}", name).replace("{time}", time) + offset
   }
@@ -11670,7 +11685,7 @@ export class SightingEditorElement extends HTMLElement {
       .replace("{time}", this.observerClock(new Date(brightest.record.t)))
       .replace("{altitude}", String(Math.round(brightest.peak.altitudeDeg)))
       .replace("{bearing}", this.naming.towards(brightest.peak.azimuthDeg))
-      .replace("{distance}", String(Math.round(brightest.peak.distanceKm / 10) * 10))
+      .replace("{distance}", QuantityElement.say(brightest.peak.distanceKm, "km", 0, undefined, undefined, 10))
       .replace("{stations}", String(brightest.record.stations ?? 2))
   }
 
