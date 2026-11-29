@@ -1,7 +1,7 @@
 /**
- * Writes the DOW-UAP-PR135 case (public/demo-data/case-pr135.json and the files it names): the first ten seconds of the infrared video of a
- * military aircraft's sensor turret over the northern Persian Gulf on 29 July 2025, 23:22 local time, while the turret holds Qaruh Island and
- * six points cross it; the account the video itself gives of them, measured by UfoAtHome's own video analysis; and two readings of it, the
+ * Writes the DOW-UAP-PR135 case (public/demo-data/case-pr135.json and the files it names): the infrared video of a military aircraft's sensor
+ * turret over the northern Persian Gulf on 29 July 2025, 23:22 local time, to 0:48, while the turret holds Qaruh Island and six points cross
+ * it, then slews down to them and follows the group; the account the video itself gives of them, measured by UfoAtHome's own video analysis; and two readings of it, the
  * crew's six spheres taken literally (at the sea, at the speed a targeting system gives them) and Haqq-Misra et al.'s six birds.
  *
  * Sources: the video (DVIDS 1023397, public domain) and its mission report DOW-UAP-D108 (PURSUE release 6, 18 September 2026); J. Haqq-Misra,
@@ -12,12 +12,15 @@
  * What is STATED: the video; the report's six "small spherical objects grouped together", "48OMPH" south-east at FL220, all estimated, the
  * aircraft north-west at 120 knots indicated, the contact at 2022:32Z, the clear weather. What is DERIVED by the article from the pixels and a
  * map, and taken from it: the geometry above. What is MEASURED here: the six objects' directions, by the video analysis of the crossing
- * (scripts/data/cases/pr135/pr135-crossing-analysis.json, exported from rr0-video-analysis with the held scene taken away). What is ASSUMED:
+ * (scripts/data/cases/pr135/pr135-crossing-analysis.json, exported from rr0-video-analysis with the held scene taken away), then the slew,
+ * the north pointer and the six followed (pr135-tracking-analysis.json, written by measure_pr135.ts with the same analysis). What is ASSUMED:
  * that the aircraft flew straight at its true airspeed toward the line of sight (no wind), that the video's first frame is 2022:26Z (so that
  * the crossing brackets the contact's 2022:32Z), and where the turret pointed between the instants the island fixes it.
  *
- * Only the first ten seconds: after them the turret follows the group over open water, and nothing on the released video says how far down it
- * then looked.
+ * While it follows the group (0:11.5 to 0:48), how far down the turret looks is ASSUMED: the display's line-of-sight elevation is redacted,
+ * and over open water the sea's texture, under the sensor's own fixed pattern, gives no fixed point to measure the turret's turn by (tried:
+ * no shift of the sea between frames stands out). It is held where the slew had brought it when the island left the frame; the six's
+ * directions then are written as assumed, and only their sizes are set against the readings.
  *
  * Run with: node --import tsx scripts/data/cases/pr135/build_pr135.ts
  */
@@ -78,7 +81,10 @@ const TRACK_DEG = 325
 /** Its range to the island at 3 s (the middle of the frames the article averaged), metres, and so its distance along the ground. */
 const RANGE_AT_3S_M = 28000
 const GROUND_AT_3S_M = Math.sqrt(RANGE_AT_3S_M ** 2 - HEIGHT_M ** 2)
-const DURATION_MS = 10000
+/** The island phase, as it was first built: the turret holds the island until 0:10.4, when it slews down to the group. */
+const ISLAND_MS = 10000
+/** The end of what is followed: at 0:48 the display flashes white and changes mode, and the objects are not seen again. */
+const DURATION_MS = 48000
 
 /** Where the aircraft is at `t` ms, east and north of the tower's base, metres. */
 function aircraftFromTower(t: number): { east: number, north: number } {
@@ -107,8 +113,8 @@ const FIELD_ACROSS_DEG = 0.85
 const DEG_PER_PX = FIELD_ACROSS_DEG / WIDTH
 const FOV_VERTICAL_DEG = r5(FIELD_ACROSS_DEG * HEIGHT / WIDTH)
 
-/** Where the turret points at `t`: at the tower's base from the aircraft, then the boresight's offset from it on the picture. */
-function aimAt(t: number): { headingDeg: number, pitchDeg: number } {
+/** Where the turret points at `t` while it holds the island: at the tower's base from the aircraft, then the boresight's offset from it on the picture. */
+function islandAimAt(t: number): { headingDeg: number, pitchDeg: number } {
   const a = aircraftAt(t)
   const tower = local(TOWER.lat, TOWER.lng)
   const east = tower.east - a.east
@@ -124,9 +130,70 @@ function aimAt(t: number): { headingDeg: number, pitchDeg: number } {
   }
 }
 
+/**
+ * What measure_pr135.ts measured of the tracking phase: the tower's base through the slew from the island, the north pointer, and the six
+ * objects followed from 0:12 to 0:48.
+ */
+const tracking = JSON.parse(readFileSync(path.join(here, "pr135-tracking-analysis.json"), "utf8")) as {
+  slew: [number, number, number, number][]
+  pointer: [number, number, number][]
+  objects: { label: string, frames: number, cleanShare: number, rate: TrackMeasure["rate"], sizePx?: number, beatHz?: number, track: [number, number, number][] }[]
+}
+/** A series of [seconds, …values] read at `seconds`, linearly between its samples, held beyond them. */
+function seriesAt(series: readonly (readonly number[])[], seconds: number, column: number): number {
+  if (seconds <= series[0][0]) return series[0][column]
+  for (let i = 1; i < series.length; i++) {
+    const [t1] = series[i]
+    if (seconds <= t1) {
+      const [t0] = series[i - 1]
+      const f = (seconds - t0) / (t1 - t0)
+      return series[i - 1][column] + f * (series[i][column] - series[i - 1][column])
+    }
+  }
+  return series[series.length - 1][column]
+}
+/** The slew's samples while the tower's base was still in the frame (its last ones, once it reached the frame's top, are left out). */
+const SLEW = tracking.slew.slice(0, Math.max(1, tracking.slew.findIndex(([, , dy]) => TOWER_PX.y + dy <= 40)))
+/** When the island left the frame, seconds: what the slew is measured to. */
+const SLEW_END_S = SLEW[SLEW.length - 1][0]
+/** The slew from the island measured while it could be seen: the turret turned down by as many pixels as the island rose. */
+function slewAimAt(seconds: number): { headingDeg: number, pitchDeg: number } {
+  const t = seconds * 1000
+  const island = islandAimAt(t)
+  const dx = seriesAt(SLEW, seconds, 1)
+  const dy = seriesAt(SLEW, seconds, 2)
+  return {
+    headingDeg: r5(island.headingDeg - dx * DEG_PER_PX / Math.cos(-island.pitchDeg * DEG)),
+    pitchDeg: r5(island.pitchDeg + dy * DEG_PER_PX)
+  }
+}
+const SLEW_END_AIM = slewAimAt(SLEW_END_S)
+/** The north pointer's angle when the island left: the turret's azimuth turns from there as the pointer turns the other way. */
+const POINTER_AT_SLEW_END = seriesAt(tracking.pointer, SLEW_END_S, 1)
+
+/**
+ * Where the turret points at `t`. Holding the island (to 0:10), at the tower's base; through the slew down to the group, by as much as the
+ * island rose in the frame, while it could be seen (to 0:11.5, 0.21° down); then, following the group, its azimuth as the display's north
+ * pointer turns (2.9° to 0:48) and its depression held where the slew had brought it when the island left (ASSUMED: how far down it looks
+ * is redacted on the display, and the sea gives no fixed point to measure it by).
+ */
+function aimAt(t: number): { headingDeg: number, pitchDeg: number } {
+  const seconds = t / 1000
+  if (seconds <= SLEW[0][0]) return islandAimAt(t)
+  if (seconds <= SLEW_END_S) return slewAimAt(seconds)
+  const turned = seriesAt(tracking.pointer, seconds, 1) - POINTER_AT_SLEW_END
+  return { headingDeg: r5((SLEW_END_AIM.headingDeg - turned + 360) % 360), pitchDeg: SLEW_END_AIM.pitchDeg }
+}
+
 // ---- The video, and the account it gives ----
 
-const keys = [0, 3000, 6000, 8000, DURATION_MS]
+/** The turret's pose sampled: the island phase as before, every tenth of a second through the slew, every half second while it follows. */
+const keys = [
+  0, 3000, 6000, 8000, ISLAND_MS,
+  ...SLEW.filter((_, i) => i % 3 === 0).map(([seconds]) => Math.round(seconds * 1000)).filter(t => t > ISLAND_MS),
+  Math.round(SLEW_END_S * 1000),
+  ...Array.from({ length: Math.floor((DURATION_MS - 12000) / 500) + 1 }, (_, i) => 12000 + i * 500)
+].filter((t, i, all) => all.indexOf(t) === i).sort((a, b) => a - b)
 const REFERENCE: SceneReference = {
   id: "pr135-video",
   kind: "video",
@@ -153,6 +220,14 @@ const tracks: PointTrack[] = analysis.objects.map(o => ({
 }))
 const measures: TrackMeasure[] = analysis.objects.map(o => ({ label: o.label, frames: o.frames, cleanShare: o.cleanShare, rate: o.rate, ...(o.sizePx !== undefined ? { sizePx: o.sizePx } : {}) }))
 const shapes = TrackShapes.of(tracks, measures, REFERENCE, WIDTH, HEIGHT)
+const followedTracks: PointTrack[] = tracking.objects.map(o => ({
+  label: o.label,
+  seen: o.track.length,
+  samples: o.track.map(([t, x, y], index) => ({ index, t, x, y, point: { x, y, peak: 255, area: 0, background: 0, flux: 0 } }))
+}))
+const followedMeasures: TrackMeasure[] = tracking.objects.map(o => ({ label: o.label, frames: o.frames, cleanShare: o.cleanShare, rate: o.rate, ...(o.sizePx !== undefined ? { sizePx: o.sizePx } : {}) }))
+/** The six followed from 0:12 to 0:48, a key every half second: their directions rest on an assumed depression, their sizes do not. */
+const followed = TrackShapes.of(followedTracks, followedMeasures, REFERENCE, WIDTH, HEIGHT, 500)
 /** The video, as the source of what is measured on it. */
 const VIDEO: ValueSourceJson = { document: { en: "DOW-UAP-PR135 (DVIDS 1023397), measured with UfoAtHome's video analysis", fr: "DOW-UAP-PR135 (DVIDS 1023397), mesuré par l'analyse vidéo d'UfoAtHome" }, url: DVIDS_URL }
 const MEASURED_AIM = {
@@ -163,6 +238,11 @@ const MEASURED_SIZE = {
   en: "the angle the spot's standing-out pixels span (the diameter of as many pixels, median over the frames it was seen alone in): an upper bound, a point being at least as wide as the sensor's blur",
   fr: "l'angle que couvrent les pixels de la tache qui ressortent (le diamètre d'autant de pixels, médiane sur les images où elle était seule) : une borne supérieure, un point étant au moins aussi large que le flou du capteur"
 }
+const FOLLOWED_AIM = {
+  en: "where the object's spot is in the frame, followed by the video analysis (the held scene taken away), turned into a direction by the turret's pointing at that instant, which is not known: its azimuth follows the display's north pointer, but how far down it looks is redacted on the display, and the sea gives no fixed point to measure it by once the island has left the frame; held at what the slew down to the group had reached when the island left (0.21° under the island's line of sight at 0:11.5, ASSUMED: a least, the turret still turning then)",
+  fr: "où est la tache de l'objet dans l'image, suivie par l'analyse vidéo (la scène tenue retirée), changée en direction par le pointage de la tourelle à cet instant, qui n'est pas connu : son azimut suit l'indicateur du nord de l'affichage, mais jusqu'où elle regarde vers le bas est caviardé sur l'affichage, et la mer ne donne aucun point fixe pour le mesurer une fois l'île sortie de l'image ; tenu là où le pivot vers le groupe était arrivé quand l'île est sortie (0,21° sous la visée de l'île à 0:11,5, SUPPOSÉ : un minimum, la tourelle tournant encore)"
+}
+const followedId = (label: string) => `followed-${label.toLowerCase()}`
 const COLOURS = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300"]
 const sourceId = (label: string) => `object-${label.toLowerCase()}`
 
@@ -182,11 +262,29 @@ function timeline() {
     })
     byT.set(key.t, list)
   }))
+  followed.forEach((shape, k) => shape.keys.forEach((key, i) => {
+    const list = byT.get(key.t) ?? []
+    list.push({
+      sourceId: followedId(shape.label),
+      shape: i === 0
+        ? {
+          kind: "oval", title: { en: `Object ${shape.label} followed, measured on the video`, fr: `Objet ${shape.label} suivi, relevé sur la vidéo` }, color: COLOURS[k], transparency: 0, brightness: 0, blur: 0, haloScale: 0, angle: 0,
+          angular: said(key.angular, "measured", MEASURED_SIZE.en, MEASURED_SIZE.fr, VIDEO),
+          aim: said(key.aim, "assumed", FOLLOWED_AIM.en, FOLLOWED_AIM.fr, VIDEO)
+        }
+        : { angular: key.angular, aim: key.aim }
+    })
+    byT.set(key.t, list)
+  }))
   const ids = shapes.map(shape => sourceId(shape.label))
+  const followedIds = followed.map(shape => followedId(shape.label))
   return {
     keyframes: [...byT.entries()].sort((a, b) => a[0] - b[0]).map(([t, list]) => ({ t, shapes: list })),
-    order: ids,
-    groups: [{ id: "six-objects", title: { en: "The six objects", fr: "Les six objets" }, members: ids }],
+    order: [...ids, ...followedIds],
+    groups: [
+      { id: "six-objects", title: { en: "The six objects crossing the island", fr: "Les six objets traversant l'île" }, members: ids },
+      { id: "six-followed", title: { en: "The six objects followed", fr: "Les six objets suivis" }, members: followedIds }
+    ],
     span: DURATION_MS
   }
 }
@@ -246,7 +344,7 @@ const PLACE_RATIONALE = {
 }
 
 function common() {
-  const legs = [0, DURATION_MS].map(t => {
+  const legs = keys.map(t => {
     const a = aircraftAt(t)
     const geo = localMetersToGeo(a.east, -a.north, PLACE.lat, PLACE.lng)
     return { t, lat: r5(geo.lat), lng: r5(geo.lng) }
@@ -256,7 +354,7 @@ function common() {
     time: said("2025-07-29T23:22:26", "assumed", "the contact is at 2022:32Z on 29 July 2025 (report D108); the video's first frame is put six seconds before, so that the crossing (0:06 to 0:09) brackets it. Arabia Standard Time, UTC+3", "le contact est à 2022:32Z le 29 juillet 2025 (rapport D108) ; la première image de la vidéo est placée six secondes avant, pour que la traversée (0:06 à 0:09) l'encadre. Heure d'Arabie, UTC+3", REPORT),
     utcOffsetHours: said(3, "derived", "Arabia Standard Time", "heure normale d'Arabie"),
     timeZone: "Asia/Kuwait",
-    durationSeconds: said(DURATION_MS / 1000, "stated", "the first ten seconds of the one-minute video: the island held, the six crossing it; after them the turret follows the group, and how far down it then looks is not on the video", "les dix premières secondes de la vidéo d'une minute : l'île tenue, les six qui la traversent ; ensuite la tourelle suit le groupe, et jusqu'où elle regarde vers le bas n'est pas sur la vidéo"),
+    durationSeconds: said(DURATION_MS / 1000, "stated", "the video to 0:48, when its display flashes white and changes mode and the objects are not seen again: the island held and the six crossing it (to 0:10), the turret slewing down to the group (0:10.4 to 0:12), then following it", "la vidéo jusqu'à 0:48, quand son affichage flashe en blanc et change de mode et que les objets ne sont plus revus : l'île tenue et les six qui la traversent (jusqu'à 0:10), la tourelle qui pivote vers le bas jusqu'au groupe (0:10,4 à 0:12), puis qui le suit"),
     place: said({ name: "Over the northern Persian Gulf, south-east of Qaruh Island, Kuwait", locations: [{ lat: r5(PLACE.lat), lng: r5(PLACE.lng) }] }, "derived", PLACE_RATIONALE.en, PLACE_RATIONALE.fr, PAPER),
     instrument: "airborne-thermal-turret",
     observerTrack: {
@@ -293,8 +391,8 @@ function recording() {
     observer: { id: "65SOS", title: { en: "Crew of the 65th Special Operations Squadron (the sensor's video)", fr: "Équipage du 65th Special Operations Squadron (la vidéo du capteur)" } },
     account: { source: said("report", "stated", "the mission report DOW-UAP-D108 and the video DOW-UAP-PR135, released by the Department of War on 18 September 2026", "le compte rendu de mission DOW-UAP-D108 et la vidéo DOW-UAP-PR135, publiés par le Department of War le 18 septembre 2026", REPORT) },
     description: {
-      en: "On 29 July 2025 at 2022Z, an aircraft of the 65th Special Operations Squadron flying north-west at 120 knots over the northern Persian Gulf recorded with its infrared turret \"6X SMALL SPHERICAL OBJECTS GROUPED TOGETHER\" that \"SEEMED TO BE AGILE, FREQUENTLY CHANGING DIRECTION\", their speed estimated at 480 mph, south-east, at flight level 220 (report D108). The account here is what the video shows of them in its first ten seconds: the turret holds Qaruh Island, and from 0:06 to 0:09 the six cross the picture from top to bottom, each followed and measured by the video analysis.",
-      fr: "Le 29 juillet 2025 à 2022Z, un appareil du 65th Special Operations Squadron volant vers le nord-ouest à 120 nœuds au-dessus du nord du golfe Persique enregistre avec sa tourelle infrarouge « 6X SMALL SPHERICAL OBJECTS GROUPED TOGETHER » qui « SEEMED TO BE AGILE, FREQUENTLY CHANGING DIRECTION », leur vitesse estimée à 480 mph, vers le sud-est, au niveau de vol 220 (rapport D108). Le témoignage est ici ce que la vidéo en montre dans ses dix premières secondes : la tourelle tient l'île de Qaruh, et de 0:06 à 0:09 les six traversent l'image de haut en bas, chacun suivi et mesuré par l'analyse vidéo."
+      en: "On 29 July 2025 at 2022Z, an aircraft of the 65th Special Operations Squadron flying north-west at 120 knots over the northern Persian Gulf recorded with its infrared turret \"6X SMALL SPHERICAL OBJECTS GROUPED TOGETHER\" that \"SEEMED TO BE AGILE, FREQUENTLY CHANGING DIRECTION\", their speed estimated at 480 mph, south-east, at flight level 220 (report D108). The account here is what the video shows of them to 0:48, each followed and measured by the video analysis: the turret holds Qaruh Island, and from 0:06 to 0:09 the six cross the picture from top to bottom; at 0:10.4 it slews down to them and follows the group to 0:48. Where it looks while it follows is only half known: its azimuth turns with the display's north pointer, but how far down it looks is redacted, and is held at what the slew had reached when the island left the frame (assumed): the directions of the six then are not set against the readings, only their sizes.",
+      fr: "Le 29 juillet 2025 à 2022Z, un appareil du 65th Special Operations Squadron volant vers le nord-ouest à 120 nœuds au-dessus du nord du golfe Persique enregistre avec sa tourelle infrarouge « 6X SMALL SPHERICAL OBJECTS GROUPED TOGETHER » qui « SEEMED TO BE AGILE, FREQUENTLY CHANGING DIRECTION », leur vitesse estimée à 480 mph, vers le sud-est, au niveau de vol 220 (rapport D108). Le témoignage est ici ce que la vidéo en montre jusqu'à 0:48, chacun suivi et mesuré par l'analyse vidéo : la tourelle tient l'île de Qaruh, et de 0:06 à 0:09 les six traversent l'image de haut en bas ; à 0:10,4 elle pivote vers le bas jusqu'à eux et suit le groupe jusqu'à 0:48. Où elle regarde pendant qu'elle suit n'est connu qu'à moitié : son azimut tourne avec l'indicateur du nord de l'affichage, mais jusqu'où elle regarde vers le bas est caviardé, et tenu là où le pivot était arrivé quand l'île est sortie de l'image (supposé) : les directions des six ne sont alors pas confrontées aux lectures, seulement leurs tailles."
     },
     tags: ["PURSUE", "infrared", "military"],
     sources: SOURCES,
@@ -369,7 +467,8 @@ function birdsReading() {
         wingbeatHz: WINGBEATS_HZ[k % WINGBEATS_HZ.length],
         title: { en: `Bird ${shape.label}`, fr: `Oiseau ${shape.label}` },
         originElevationM: 0,
-        explains: [sourceId(shape.label)],
+        // The six followed too: which of them each is, across the slew, is not known, and the bird that answers one best is the one taken.
+        explains: [sourceId(shape.label), ...followed.map(other => followedId(other.label))],
         path: [0, p.t0, p.t1, DURATION_MS].map(t => ({ t, ...p.at(t), altitudeM: BIRD_HEIGHT_M }))
       },
       speedMs: p.speedMs, headingDeg: p.headingDeg
@@ -401,7 +500,7 @@ function seaReading() {
       body: {
         id: `sphere-${shape.label.toLowerCase()}`,
         title: { en: `Sphere ${shape.label}`, fr: `Sphère ${shape.label}` },
-        explains: [sourceId(shape.label)],
+        explains: [sourceId(shape.label), ...followed.map(other => followedId(other.label))],
         model: { id: "sphere" },
         track: [0, p.t0, p.t1, DURATION_MS].map(t => ({ t, ...p.at(t), altitudeM: 0.6, sizeM: { widthM: 1.2, heightM: 1.2, lengthM: 1.2 }, appearance: { color: "#d8d8d8", albedo: 0.5 } }))
       },
@@ -439,8 +538,8 @@ function main(): void {
     id: "PR135-2025",
     title: "DOW-UAP-PR135",
     summary: {
-      en: "29 July 2025, 23:22, over the northern Persian Gulf. The infrared turret of a military aircraft holds Qaruh Island when six points cross it, which the crew reported as six small spheres at 480 mph. The first ten seconds of the video, the six measured on it by UfoAtHome's video analysis, and two readings: the crew's spheres taken as a targeting system takes them, at the sea, and Haqq-Misra et al.'s six birds at 4.5 km.",
-      fr: "29 juillet 2025, 23 h 22, au-dessus du nord du golfe Persique. La tourelle infrarouge d'un appareil militaire tient l'île de Qaruh quand six points la traversent, que l'équipage rapporte comme six petites sphères à 480 mph. Les dix premières secondes de la vidéo, les six mesurés dessus par l'analyse vidéo d'UfoAtHome, et deux lectures : les sphères de l'équipage prises comme un système de visée les prend, à la mer, et les six oiseaux à 4,5 km de Haqq-Misra et al."
+      en: "29 July 2025, 23:22, over the northern Persian Gulf. The infrared turret of a military aircraft holds Qaruh Island when six points cross it, which the crew reported as six small spheres at 480 mph. The video to 0:48, the island and the group the turret then follows, the six measured on it by UfoAtHome's video analysis, and two readings: the crew's spheres taken as a targeting system takes them, at the sea, and Haqq-Misra et al.'s six birds at 4.5 km.",
+      fr: "29 juillet 2025, 23 h 22, au-dessus du nord du golfe Persique. La tourelle infrarouge d'un appareil militaire tient l'île de Qaruh quand six points la traversent, que l'équipage rapporte comme six petites sphères à 480 mph. La vidéo jusqu'à 0:48, l'île puis le groupe que la tourelle suit, les six mesurés dessus par l'analyse vidéo d'UfoAtHome, et deux lectures : les sphères de l'équipage prises comme un système de visée les prend, à la mer, et les six oiseaux à 4,5 km de Haqq-Misra et al."
     },
     time: "2025-07-29 23:22",
     events: [
