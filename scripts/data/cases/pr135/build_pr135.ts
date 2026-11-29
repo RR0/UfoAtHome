@@ -320,27 +320,37 @@ function onLineOfSight(t: number, aim: { azimuthDeg: number, altitudeDeg: number
   return { east: a.east + direction.x * range, north: a.north - direction.z * range, up: heightM }
 }
 
-/** A straight path at constant speed through where an object's measured directions meet a height, fitted by least squares, and its speed. */
-function fittedPath(shape: typeof shapes[number], heightM: number) {
-  const points = shape.keys.map(key => ({ t: key.t, ...onLineOfSight(key.t, key.aim, heightM) }))
-  const fit = (value: (p: typeof points[number]) => number) => {
-    const mt = points.reduce((a, p) => a + p.t, 0) / points.length
-    const mv = points.reduce((a, p) => a + value(p), 0) / points.length
-    let num = 0, den = 0
-    for (const p of points) {
-      num += (p.t - mt) * (value(p) - mv)
-      den += (p.t - mt) ** 2
-    }
-    const slope = den > 0 ? num / den : 0
-    return (t: number) => mv + slope * (t - mt)
-  }
-  const east = fit(p => p.east)
-  const north = fit(p => p.north)
-  const t0 = points[0].t
-  const t1 = points[points.length - 1].t
-  const speedMs = Math.hypot(east(t1) - east(t0), north(t1) - north(t0)) / ((t1 - t0) / 1000)
-  const headingDeg = (Math.atan2(east(t1) - east(t0), north(t1) - north(t0)) / DEG + 360) % 360
-  return { at: (t: number) => ({ eastM: r1(east(t)), northM: r1(north(t)) }), t0, t1, speedMs, headingDeg }
+/**
+ * Straight paths at one shared speed and direction through where each object's measured directions meet a height, fitted together by least
+ * squares (each its own place, all one velocity), and that speed and direction. A group: the report's six were "grouped together" and changed
+ * direction "simultaneously", and an object followed over a few frames does not say its own direction (A, 15 frames over 0.47 s: at 4.5 km
+ * and 12° under the horizontal, a pixel up or down is 0.34 m along the line of sight, and its 2.7 m of path turn by some twenty degrees for
+ * one pixel); the group's frames together do.
+ */
+function fittedGroup(group: readonly (typeof shapes[number])[], heightM: number) {
+  const tracks = group.map(shape => shape.keys.map(key => ({ t: key.t, ...onLineOfSight(key.t, key.aim, heightM) })))
+  const means = tracks.map(points => ({
+    t: points.reduce((a, p) => a + p.t, 0) / points.length,
+    east: points.reduce((a, p) => a + p.east, 0) / points.length,
+    north: points.reduce((a, p) => a + p.north, 0) / points.length
+  }))
+  let ve = 0, vn = 0, den = 0
+  tracks.forEach((points, i) => points.forEach(p => {
+    const dt = p.t - means[i].t
+    ve += dt * (p.east - means[i].east)
+    vn += dt * (p.north - means[i].north)
+    den += dt * dt
+  }))
+  const east = den > 0 ? ve / den : 0
+  const north = den > 0 ? vn / den : 0
+  const speedMs = Math.hypot(east, north) * 1000
+  const headingDeg = (Math.atan2(east, north) / DEG + 360) % 360
+  return group.map((shape, i) => ({
+    at: (t: number) => ({ eastM: r1(means[i].east + east * (t - means[i].t)), northM: r1(means[i].north + north * (t - means[i].t)) }),
+    t0: tracks[i][0].t,
+    t1: tracks[i][tracks[i].length - 1].t,
+    speedMs, headingDeg
+  }))
 }
 
 /** The six wingbeats Haqq-Misra et al. measured over 41.3 to 46.3 s (A and C 7.85, E and F 7.60–7.64, B 7.38, D 7.11 Hz): which object of the crossing each is, 30 s earlier, is not known, and they are given in order. */
@@ -349,8 +359,10 @@ const WINGBEATS_HZ = [7.85, 7.38, 7.85, 7.11, 7.6, 7.64]
 const BIRD_HEIGHT_M = Math.round(0.78 * HEIGHT_M)
 
 function birdsReading() {
-  const flocks = shapes.filter(shape => shape.keys.length >= 2).map((shape, k) => {
-    const p = fittedPath(shape, BIRD_HEIGHT_M)
+  const followed = shapes.filter(shape => shape.keys.length >= 2)
+  const paths = fittedGroup(followed, BIRD_HEIGHT_M)
+  const flocks = followed.map((shape, k) => {
+    const p = paths[k]
     return {
       flock: {
         id: `bird-${shape.label.toLowerCase()}`, species: "american-golden-plover", count: 1, formation: { kind: "single" }, seed: 135 + k,
@@ -364,8 +376,8 @@ function birdsReading() {
     }
   })
   const speeds = flocks.map(f => f.speedMs)
-  const en = `Haqq-Misra et al. (2026): each object's brightness beats at 7.1 to 7.9 Hz, each at its own rate and out of step with the others, as the wings of birds do in infrared video, and a slow object at about three quarters of the aircraft's height shows over the sea the speed the crew estimated, by parallax alone. Placed here at ${BIRD_HEIGHT_M} m, 78 % of the aircraft's 5.8 km, on each object's measured directions, the six move at ${Math.min(...speeds).toFixed(1)} to ${Math.max(...speeds).toFixed(1)} m/s (a straight path fitted through them): a bird's speed. Drawn as American golden plovers (68 cm across), the nearest of the project's models to the grey plover the article counts among the species beating at those rates; each beats at one of the six rates measured 30 s later. At that height a pixel is 7 cm, and the article bounds them at 0.3 m across: a plover fits only seen within 20 to 27° of side on. Their plumage is 4 K over the air there (ASSUMED, see BirdFlock.PLUMAGE), which is 8 °C, against a sea at 33 °C: colder, light on a black-hot display, as the video shows them.`
-  const fr = `Haqq-Misra et al. (2026) : la luminosité de chaque objet bat de 7,1 à 7,9 Hz, chacun à son rythme et décalé des autres, comme les ailes des oiseaux dans une vidéo infrarouge, et un objet lent aux trois quarts environ de la hauteur de l'avion montre au-dessus de la mer la vitesse estimée par l'équipage, par la seule parallaxe. Placés ici à ${BIRD_HEIGHT_M} m, 78 % des 5,8 km de l'avion, sur les directions mesurées de chaque objet, les six vont de ${Math.min(...speeds).toFixed(1).replace(".", ",")} à ${Math.max(...speeds).toFixed(1).replace(".", ",")} m/s (un trajet rectiligne ajusté) : une vitesse d'oiseau. Dessinés en pluviers bronzés (68 cm d'envergure), le plus proche des modèles du projet du pluvier argenté que l'article compte parmi les espèces battant à ces rythmes ; chacun bat à l'un des six rythmes mesurés 30 s plus tard. À cette hauteur un pixel fait 7 cm, et l'article les borne à 0,3 m de large : un pluvier n'y tient que vu à moins de 20 à 27° du profil. Leur plumage est à 4 K au-dessus de l'air (SUPPOSÉ, voir BirdFlock.PLUMAGE), à 8 °C là-haut, contre une mer à 33 °C : plus froid, clair sur un affichage noir chaud, comme la vidéo les montre.`
+  const en = `Haqq-Misra et al. (2026): each object's brightness beats at 7.1 to 7.9 Hz, each at its own rate and out of step with the others, as the wings of birds do in infrared video, and a slow object at about three quarters of the aircraft's height shows over the sea the speed the crew estimated, by parallax alone. Placed here at ${BIRD_HEIGHT_M} m, 78 % of the aircraft's 5.8 km, on each object's measured directions, the six move together at ${speeds[0].toFixed(1)} m/s (straight paths at one velocity fitted through them all, a group's: the report saw them grouped, changing direction simultaneously): a bird's speed. Drawn as American golden plovers (68 cm across), the nearest of the project's models to the grey plover the article counts among the species beating at those rates; each beats at one of the six rates measured 30 s later. At that height a pixel is 7 cm, and the article bounds them at 0.3 m across: a plover fits only seen within 20 to 27° of side on. Their plumage is 4 K over the air there (ASSUMED, see BirdFlock.PLUMAGE), which is 8 °C, against a sea at 33 °C: colder, light on a black-hot display, as the video shows them.`
+  const fr = `Haqq-Misra et al. (2026) : la luminosité de chaque objet bat de 7,1 à 7,9 Hz, chacun à son rythme et décalé des autres, comme les ailes des oiseaux dans une vidéo infrarouge, et un objet lent aux trois quarts environ de la hauteur de l'avion montre au-dessus de la mer la vitesse estimée par l'équipage, par la seule parallaxe. Placés ici à ${BIRD_HEIGHT_M} m, 78 % des 5,8 km de l'avion, sur les directions mesurées de chaque objet, les six vont ensemble à ${speeds[0].toFixed(1).replace(".", ",")} m/s (des trajets rectilignes à une même vitesse ajustés sur tous, ceux d'un groupe : le rapport les a vus groupés, changeant de direction simultanément) : une vitesse d'oiseau. Dessinés en pluviers bronzés (68 cm d'envergure), le plus proche des modèles du projet du pluvier argenté que l'article compte parmi les espèces battant à ces rythmes ; chacun bat à l'un des six rythmes mesurés 30 s plus tard. À cette hauteur un pixel fait 7 cm, et l'article les borne à 0,3 m de large : un pluvier n'y tient que vu à moins de 20 à 27° du profil. Leur plumage est à 4 K au-dessus de l'air (SUPPOSÉ, voir BirdFlock.PLUMAGE), à 8 °C là-haut, contre une mer à 33 °C : plus froid, clair sur un affichage noir chaud, comme la vidéo les montre.`
   return {
     ...common(),
     id: "2025-07-29-PR135-birds",
@@ -381,8 +393,10 @@ function birdsReading() {
 }
 
 function seaReading() {
-  const bodies = shapes.filter(shape => shape.keys.length >= 2).map((shape, k) => {
-    const p = fittedPath(shape, 0.6)
+  const followed = shapes.filter(shape => shape.keys.length >= 2)
+  const paths = fittedGroup(followed, 0.6)
+  const bodies = followed.map((shape, k) => {
+    const p = paths[k]
     return {
       body: {
         id: `sphere-${shape.label.toLowerCase()}`,
@@ -396,8 +410,8 @@ function seaReading() {
   })
   const speeds = bodies.map(b => b.speedMs)
   const mph = (ms: number) => Math.round(ms / Kinematics.MPH_MS)
-  const en = `The crew's six "small spherical objects grouped together" taken as a targeting system takes a spot when no laser has measured its range: where its line of sight meets the sea. On each object's measured directions, at the sea, they move at ${mph(Math.min(...speeds))} to ${mph(Math.max(...speeds))} mph toward the south-east (a straight path fitted through them), the speed and direction of the report's estimate (480 mph, south-east) and of the article's measure against the island (665 mph). The size is the article's bound for an object there, 1.2 m (a pixel at the sea is 0.32 m). The altitude the report gives, flight level 220 (6.7 km), is above the aircraft's 5.8 km, where nothing seen 12° under the horizontal can be. Their temperature is not known: drawn at the air's, which over a 33 °C sea at night is warmer, dark on a black-hot display, where the video shows them light.`
-  const fr = `Les six « petits objets sphériques groupés » de l'équipage pris comme un système de visée prend une tache quand aucun laser n'a mesuré sa distance : là où sa ligne de visée rencontre la mer. Sur les directions mesurées de chaque objet, à la mer, ils vont de ${mph(Math.min(...speeds))} à ${mph(Math.max(...speeds))} mph vers le sud-est (un trajet rectiligne ajusté), la vitesse et la direction de l'estimation du rapport (480 mph, sud-est) et de la mesure de l'article contre l'île (665 mph). La taille est la borne de l'article pour un objet là, 1,2 m (un pixel à la mer fait 0,32 m). L'altitude que donne le rapport, le niveau de vol 220 (6,7 km), est au-dessus des 5,8 km de l'avion, où rien de ce qui est vu à 12° sous l'horizontale ne peut être. Leur température n'est pas connue : dessinés à celle de l'air, plus chaude la nuit qu'une mer à 33 °C, sombres sur un affichage noir chaud, là où la vidéo les montre clairs.`
+  const en = `The crew's six "small spherical objects grouped together" taken as a targeting system takes a spot when no laser has measured its range: where its line of sight meets the sea. On each object's measured directions, at the sea, they move together at ${mph(speeds[0])} mph toward the south-east (straight paths at one velocity fitted through them all, a group's, as the report saw them), the speed and direction of the report's estimate (480 mph, south-east) and of the article's measure against the island (665 mph). The size is the article's bound for an object there, 1.2 m (a pixel at the sea is 0.32 m). The altitude the report gives, flight level 220 (6.7 km), is above the aircraft's 5.8 km, where nothing seen 12° under the horizontal can be. Their temperature is not known: drawn at the air's, which over a 33 °C sea at night is warmer, dark on a black-hot display, where the video shows them light.`
+  const fr = `Les six « petits objets sphériques groupés » de l'équipage pris comme un système de visée prend une tache quand aucun laser n'a mesuré sa distance : là où sa ligne de visée rencontre la mer. Sur les directions mesurées de chaque objet, à la mer, ils vont ensemble à ${mph(speeds[0])} mph vers le sud-est (des trajets rectilignes à une même vitesse ajustés sur tous, ceux d'un groupe, comme le rapport les a vus), la vitesse et la direction de l'estimation du rapport (480 mph, sud-est) et de la mesure de l'article contre l'île (665 mph). La taille est la borne de l'article pour un objet là, 1,2 m (un pixel à la mer fait 0,32 m). L'altitude que donne le rapport, le niveau de vol 220 (6,7 km), est au-dessus des 5,8 km de l'avion, où rien de ce qui est vu à 12° sous l'horizontale ne peut être. Leur température n'est pas connue : dessinés à celle de l'air, plus chaude la nuit qu'une mer à 33 °C, sombres sur un affichage noir chaud, là où la vidéo les montre clairs.`
   return {
     ...common(),
     id: "2025-07-29-PR135-sea",
