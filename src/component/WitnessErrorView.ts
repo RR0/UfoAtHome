@@ -161,7 +161,16 @@ export class WitnessErrorView {
       return
     }
     const value = field.value()
-    this.showLaw(law, value === undefined ? [] : this.lawNodes(this.model.law({ kind: field.kind, value, basis, how: entry?.how }, this.conditions), field.kind))
+    const resolutionDeg = field.kind === "angularSize" ? this.resolutionAt(field.path()) : undefined
+    const extra = resolutionDeg !== undefined ? { resolutionDeg } : {}
+    this.showLaw(law, value === undefined ? [] : this.lawNodes(this.model.law({ kind: field.kind, value, basis, how: entry?.how, ...extra }, this.conditions), field.kind))
+  }
+
+  /** The finest detail the instrument kept at the keyframe a field's path is in (see Sighting.resolutionDegAt): what a size measured then is known to within. */
+  private resolutionAt(path: string | undefined): number | undefined {
+    const k = path?.match(/^timeline\.keyframes\.(\d+)\./)?.[1]
+    const key = k === undefined ? undefined : this.host.sighting.timeline.allKeyframes[Number(k)]
+    return key ? this.host.sighting.resolutionDegAt(key.t) : undefined
   }
 
   /** Puts `nodes` under a field, unless what is there already says the same. */

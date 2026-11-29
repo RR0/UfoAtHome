@@ -54,6 +54,33 @@ describe("WitnessError", () => {
   })
 })
 
+describe("an angular size measured on a picture", () => {
+  const model = WitnessError.MODELS[0]
+
+  it("is held to the instrument's resolution, not to how witnesses estimate one", () => {
+    // 0.01° measured through an instrument that keeps 0.002°: within one resolution element either way, nothing of an arm's length.
+    const law = model.law({ kind: "angularSize", value: 0.01, basis: "measured", resolutionDeg: 0.002 })
+    expect(law.note).toBe("sizeResolved")
+    expect(law.low).toBeCloseTo(0.008)
+    expect(law.high).toBeCloseTo(0.012)
+  })
+
+  it("says only that the thing was no larger when it is under the resolution", () => {
+    // 2.8 pixels of a turret whose blur is 3.9 (DOW-UAP-PR135): anything smaller makes the same image.
+    const law = model.law({ kind: "angularSize", value: 0.0018, basis: "measured", resolutionDeg: 0.0026 })
+    expect(law.note).toBe("sizeUnresolved")
+    expect(law.low).toBe(0)
+    expect(law.high).toBe(0.0026)
+  })
+
+  it("is within a fifth when the resolution is not known, and is not the Moon gauge's either", () => {
+    const law = model.law({ kind: "angularSize", value: 0.5, basis: "measured" }, { moonShownDeg: 1.56 })
+    expect(law.note).toBe("sizeMeasured")
+    expect(law.low).toBeCloseTo(0.5 / 1.2)
+    expect(law.high).toBeCloseTo(0.6)
+  })
+})
+
 describe("BodyConfrontation with an error model", () => {
   it("contradicts a direction only outside the laws, not merely beside the account", async () => {
     const { BodyConfrontation } = await import("../../../src/engine/interpretation/BodyConfrontation.js")

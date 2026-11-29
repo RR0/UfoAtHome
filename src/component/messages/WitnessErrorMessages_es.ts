@@ -77,6 +77,9 @@ export const witnessErrorMessages_es: WitnessErrorMessages = {
     "sizeRecalled": "{low} a {high}: referida a un objeto conocido, ~30 % demasiado grande",
     "sizeArm": "{low} a {high}: sobreestimada ×{from} a ×{to} con el brazo extendido",
     "sizeGauge": "{low} a {high}: calibre, ± {percent} %",
+    "sizeResolved": "{low} a {high}: medido en la imagen, con la resolución del instrumento ({resolution}°)",
+    "sizeUnresolved": "{low} a {high}: medido por debajo de la resolución del instrumento ({resolution}°), solo un límite",
+    "sizeMeasured": "{low} a {high}: medido en la imagen, ± {percent} %",
     "distanceAnchored": "Anclada: su error sigue al de aquello de lo que se deduce",
     "distanceNotData": "No es un dato: errónea en un factor {factor} o más sin anclaje"
   },

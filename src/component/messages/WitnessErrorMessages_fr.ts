@@ -77,6 +77,9 @@ export const witnessErrorMessages_fr: WitnessErrorMessages = {
     "sizeRecalled": "{low} à {high} : rapportée à un objet connu, ~30 % trop grande",
     "sizeArm": "{low} à {high} : surestimée ×{from} à ×{to} à bout de bras",
     "sizeGauge": "{low} à {high} : jauge, ± {percent} %",
+    "sizeResolved": "{low} à {high} : mesurée sur l'image, à une résolution de l'instrument près ({resolution}°)",
+    "sizeUnresolved": "{low} à {high} : mesurée sous la résolution de l'instrument ({resolution}°), une borne seulement",
+    "sizeMeasured": "{low} à {high} : mesurée sur l'image, ± {percent} %",
     "distanceAnchored": "Ancrée : l'erreur suit celle de ce dont elle est déduite",
     "distanceNotData": "Pas une donnée : faux d'un facteur {factor} et plus sans ancrage"
   },

@@ -668,6 +668,15 @@ export class Sighting {
     return this.ownInstrumentAt(t) ? this.metering : undefined
   }
 
+  /**
+   * The finest detail kept of the sky at `t`, degrees: that of the instrument then looked through, at the field then framed (see
+   * Instruments.resolutionDeg). Undefined through an eye.
+   */
+  resolutionDegAt(t: number): number | undefined {
+    const pose = resolveObserverPoseAt(this, t)
+    return Instruments.resolutionDeg(this.instrumentAt(t), pose?.fovDeg ?? Instruments.fieldOfViewDeg(this.instrumentAt(t)))
+  }
+
   /** The thermal display's settings at `t` (see thermalDisplay): the recording's through its own instrument only. */
   thermalDisplayAt(t: number): ThermalDisplay | undefined {
     return this.ownInstrumentAt(t) ? this.thermalDisplay : undefined

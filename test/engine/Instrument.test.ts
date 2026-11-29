@@ -146,4 +146,27 @@ describe("binoculars and telescopes (Stellarium catalogue)", () => {
       expect(Instruments.starPointsOf(camera)).toBe(0)
     }
   })
+
+  describe("the finest detail an instrument keeps of the sky", () => {
+    it("is its thermal image's blur, through a turret", () => {
+      // 3.9 pixels of 1280 across a frame 9.6 mm wide behind 650 mm: 0.0025°, above the diffraction of its 162 mm opening at 4 µm.
+      const turret = Instruments.byId("airborne-thermal-turret")
+      const fov = Instruments.fieldOfViewDeg(turret)
+      const resolution = Instruments.resolutionDeg(turret, fov)!
+      const widthDeg = 2 * Math.atan(9.6 / 1300) * 180 / Math.PI
+      expect(resolution).toBeCloseTo(widthDeg / 1280 * 3.9, 6)
+    })
+
+    it("is its film's grain behind the focal its field means, and grows as the field widens", () => {
+      const camera = INSTRUMENTS.find(instrument => instrument.detailUm !== undefined && instrument.frame && instrument.medium?.kind !== "thermal")!
+      const fov = Instruments.fieldOfViewDeg(camera)
+      const resolution = Instruments.resolutionDeg(camera, fov)!
+      expect(resolution).toBeGreaterThanOrEqual(camera.detailUm! * 1e-3 / camera.frame!.focalLengthMm * 180 / Math.PI * 0.999)
+      expect(Instruments.resolutionDeg(camera, fov * 2)!).toBeGreaterThan(resolution)
+    })
+
+    it("is not known through an eye", () => {
+      expect(Instruments.resolutionDeg(Instruments.byId(undefined), 60)).toBeUndefined()
+    })
+  })
 })

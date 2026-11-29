@@ -29,7 +29,8 @@ export interface ErrorLaw {
 
 export type WitnessLawNote =
   | "timeClock" | "timeAnchored" | "timeEstimated" | "duration" | "elevationOver" | "measuredInstrument" | "measuredLandmark"
-  | "headingCross" | "sizeMoon" | "sizeShown" | "sizeRecalled" | "sizeArm" | "sizeGauge" | "distanceAnchored" | "distanceNotData"
+  | "headingCross" | "sizeMoon" | "sizeShown" | "sizeRecalled" | "sizeArm" | "sizeGauge" | "sizeResolved" | "sizeUnresolved" | "sizeMeasured"
+  | "distanceAnchored" | "distanceNotData"
 
 /** One of the few parameters through which one observer's errors are tied together: the same factor on every size, the same offset on every time. */
 export interface WitnessParameter {
@@ -49,6 +50,11 @@ export interface WitnessValue {
   value: number
   basis?: Basis
   how?: string
+  /**
+   * The finest detail the instrument a measured value was read through keeps, degrees (see Instruments.resolutionDeg): what a size
+   * measured on its picture is known to within, and what one under it says nothing of but that the thing was no larger.
+   */
+  resolutionDeg?: number
 }
 
 /**
@@ -98,6 +104,7 @@ export class ConsolidatedErrorModel implements ErrorModel {
         if (value.how === "landmark") return { shape: "range", low: v - 10, high: v + 10, note: "measuredLandmark", params: { degrees: 10 }, status: "argued", sources: [] }
         return { shape: "range", low: v - 45, high: v + 45, note: "headingCross", params: { degrees: 45 }, status: "consolidated", sources: ["Rospars 2023", "Passot 2023"] }
       case "angularSize":
+        if (measured) return this.measuredSizeLaw(v, value.resolutionDeg)
         return this.sizeLaw(v, value.how, conditions)
       case "distance":
         if (measured || ["occlusion", "known-size", "triangulation"].includes(value.how ?? "") || value.basis === "derived") {
@@ -105,6 +112,24 @@ export class ConsolidatedErrorModel implements ErrorModel {
         }
         return { shape: "uninformative", note: "distanceNotData", params: { factor: 10 }, status: "consolidated", sources: ["Hartmann 1968", "Rospars 2023"] }
     }
+  }
+
+  /**
+   * An angular size read off a picture rather than estimated: what its instrument resolves, not how witnesses err.
+   *
+   * - Larger than the instrument resolves: known to within one resolution element either way, each edge being blurred by half of one.
+   * - Not larger: the thing was unresolved, its image the instrument's own blur (or what a threshold kept of it), and the size says only
+   *   that it was no larger than that; anything smaller makes the same image.
+   * - The resolution unknown: within a fifth either way, as a gauge is.
+   */
+  protected measuredSizeLaw(v: number, resolutionDeg: number | undefined): ErrorLaw {
+    if (resolutionDeg === undefined || !(resolutionDeg > 0)) {
+      return { shape: "range", low: v / 1.2, high: v * 1.2, note: "sizeMeasured", params: { percent: 20 }, status: "argued", sources: [] }
+    }
+    if (v <= resolutionDeg) {
+      return { shape: "range", low: 0, high: resolutionDeg, note: "sizeUnresolved", params: { resolution: resolutionDeg }, status: "argued", sources: [] }
+    }
+    return { shape: "range", low: v - resolutionDeg, high: v + resolutionDeg, note: "sizeResolved", params: { resolution: resolutionDeg }, status: "argued", sources: [] }
   }
 
   /** An angular size: the observer's own factor when the Moon gauge was taken, else the law of how it was given. */

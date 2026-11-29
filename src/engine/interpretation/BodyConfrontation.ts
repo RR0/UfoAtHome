@@ -30,8 +30,9 @@ export interface ConfrontationTolerance {
   /**
    * @param how How the size was given, when the recording says (see StatedValue.how): a size compared with a known object is not an arm's length.
    * @param basis On what it rests, when the recording says.
+   * @param resolutionDeg The finest detail the instrument then kept, degrees: what a measured size is known to within.
    */
-  size(stated: number, predicted: number, how?: string, basis?: Basis): boolean
+  size(stated: number, predicted: number, how?: string, basis?: Basis, resolutionDeg?: number): boolean
 }
 
 /** On what each angle of a stated direction rests, and how it was given, where the provenance says. */
@@ -43,7 +44,7 @@ export interface SaidDirection {
 /** On what a phenomenon's stated values at an instant rest, where the provenance says: its direction, and its size. */
 export interface StatedBases {
   direction?: SaidDirection
-  size?: { basis?: Basis, how?: string }
+  size?: { basis?: Basis, how?: string, resolutionDeg?: number }
 }
 
 /**
@@ -133,7 +134,8 @@ export class BodyConfrontation {
    * stating each. "Like the full Moon" is a `recalled-object`, which its law does not shrink as it does a size estimated at arm's length;
    * a direction read off a picture is `measured`, held to the instrument's error rather than to a law of how witnesses estimate.
    */
-  static statedBases(timeline: Pick<Timeline, "allKeyframes">, provenance: Provenance): StatedBasesOf {
+  /** @param resolutionAt The finest detail the instrument keeps at an instant, degrees (see Sighting.resolutionDegAt): given to a measured size. */
+  static statedBases(timeline: Pick<Timeline, "allKeyframes">, provenance: Provenance, resolutionAt?: (t: number) => number | undefined): StatedBasesOf {
     const entryAt = (path: string, axis: string) => {
       const entry = provenance.at(`${path}.${axis}`) ?? provenance.at(path)
       return entry ? { ...(entry.basis ? { basis: entry.basis } : {}), ...(entry.how ? { how: entry.how } : {}) } : undefined
@@ -156,6 +158,10 @@ export class BodyConfrontation {
           bases.direction = { ...(azimuth ? { azimuth } : {}), ...(altitude ? { altitude } : {}) }
         }
       }
+      if (bases.size?.basis === "measured" || bases.size?.basis === "established") {
+        const resolutionDeg = resolutionAt?.(t)
+        if (resolutionDeg !== undefined) bases.size = { ...bases.size, resolutionDeg }
+      }
       return bases
     }
   }
@@ -172,8 +178,8 @@ export class BodyConfrontation {
           || predicted.altitudeDeg > (elevation.high ?? stated.altitudeDeg) + slack
           || predicted.altitudeDeg < (elevation.low ?? stated.altitudeDeg) - slack
       },
-      size(stated, predicted, how, basis) {
-        const law = model.law({ kind: "angularSize", value: stated, how, ...(basis ? { basis } : {}) }, conditions)
+      size(stated, predicted, how, basis, resolutionDeg) {
+        const law = model.law({ kind: "angularSize", value: stated, how, ...(basis ? { basis } : {}), ...(resolutionDeg !== undefined ? { resolutionDeg } : {}) }, conditions)
         return predicted < (law.low ?? stated) / BodyConfrontation.SIZE_TOLERANCE || predicted > (law.high ?? stated) * BodyConfrontation.SIZE_TOLERANCE
       }
     }
@@ -255,7 +261,7 @@ export class BodyConfrontation {
     }
     const widthRatio = stated.angular && stated.angular.widthDeg > 0 ? predicted.angular.widthDeg / stated.angular.widthDeg : undefined
     const heightRatio = stated.angular && stated.angular.heightDeg > 0 ? predicted.angular.heightDeg / stated.angular.heightDeg : undefined
-    const sizeOff = (ratio: number, statedDeg: number) => tolerance ? tolerance.size(statedDeg, statedDeg * ratio, stated.sizeHow, stated.bases?.size?.basis) : !BodyConfrontation.withinSize(ratio)
+    const sizeOff = (ratio: number, statedDeg: number) => tolerance ? tolerance.size(statedDeg, statedDeg * ratio, stated.sizeHow, stated.bases?.size?.basis, stated.bases?.size?.resolutionDeg) : !BodyConfrontation.withinSize(ratio)
     if (widthRatio !== undefined && sizeOff(widthRatio, stated.angular!.widthDeg)) disagreements.push("width")
     if (heightRatio !== undefined && sizeOff(heightRatio, stated.angular!.heightDeg)) disagreements.push("height")
     return { sourceId, bodyId, stated, predicted, separationDeg, widthRatio, heightRatio, disagreements }

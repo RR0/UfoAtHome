@@ -701,6 +701,34 @@ export class Instruments {
    * one the device sits at — which is what a zoom IS. Undefined for anything with no frame: there
    * is no focal length to set on an eye.
    */
+  /** The wavelength a thermal band is imaged at, metres, and that of visible light (see resolutionDeg). */
+  private static readonly WAVELENGTH_M = { visible: 0.55e-6, mwir: 4e-6, lwir: 10e-6 } as const
+
+  /**
+   * The finest detail an instrument keeps of the sky, degrees, through a field of `fovDeg` (the height of its frame): the largest of
+   * - its receptor's detail (detailUm) behind the focal that field means,
+   * - its thermal image's blur (ThermalMedium.blurFwhmPx), and the pixel of that image,
+   * - the diffraction of its opening, 1.22 λ/D (D the focal over the f-number), at the wavelength it images.
+   * What a size measured on its picture is known to within (see ConsolidatedErrorModel.measuredSizeLaw). Undefined for an eye, or an
+   * instrument with no frame: none of these is known.
+   */
+  static resolutionDeg(instrument: Instrument, fovDeg: number): number | undefined {
+    const frame = instrument.frame
+    if (!frame || !(fovDeg > 0)) return undefined
+    const fovRad = fovDeg * Math.PI / 180
+    const focalMm = instrument.projection === "equidistant" ? frame.heightMm / fovRad : frame.heightMm / (2 * Math.tan(fovRad / 2))
+    const widthRad = instrument.projection === "equidistant" ? frame.widthMm / focalMm : 2 * Math.atan(frame.widthMm / (2 * focalMm))
+    const parts: number[] = []
+    if (instrument.detailUm !== undefined) parts.push(instrument.detailUm * 1e-3 / focalMm)
+    const thermal = instrument.medium?.kind === "thermal" ? instrument.medium.thermal : undefined
+    if (thermal && thermal.widthPx > 0) parts.push(widthRad / thermal.widthPx * Math.max(1, thermal.blurFwhmPx))
+    if (instrument.fNumber !== undefined && instrument.fNumber > 0) {
+      const wavelengthM = thermal ? Instruments.WAVELENGTH_M[thermal.band] : Instruments.WAVELENGTH_M.visible
+      parts.push(1.22 * wavelengthM / (focalMm * 1e-3 / instrument.fNumber))
+    }
+    return parts.length > 0 ? Math.max(...parts) * 180 / Math.PI : undefined
+  }
+
   static fieldOfViewDegAt(instrument: Instrument, focalLengthMm: number): number | undefined {
     const frame = instrument.frame
     if (!frame || focalLengthMm <= 0) return undefined
