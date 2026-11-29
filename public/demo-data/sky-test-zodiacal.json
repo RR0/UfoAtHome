@@ -122,7 +122,7 @@
       "attribution": "Roads © OpenStreetMap contributors, as surveyed today"
     },
     "water": {
-      "src": "sky-test-zodiacal.water.json",
+      "src": "sky-test-zodiacal.railways.json",
       "takenOn": "2026-10-20",
       "attribution": "Water © OpenStreetMap contributors"
     },

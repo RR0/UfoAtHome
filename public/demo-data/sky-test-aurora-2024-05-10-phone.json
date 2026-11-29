@@ -76,5 +76,37 @@
  },
  "soundTrack": {
   "keyframes": []
+ },
+ "snapshots": {
+  "relief": {
+   "src": "sky-test-aurora-2024-05-10-phone.relief.zip",
+   "takenOn": "2026-11-29",
+   "attribution": "Relief © IGN, LiDAR HD and RGE ALTI (Licence Ouverte 2.0) in France; © AWS Open Data (SRTM, ETOPO1) elsewhere"
+  },
+  "imagery": {
+   "src": "sky-test-aurora-2024-05-10-phone.imagery.zip",
+   "takenOn": "2026-11-29",
+   "attribution": "Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community"
+  },
+  "roads": {
+   "src": "sky-test-aurora-2024-05-10-phone.roads.json",
+   "takenOn": "2026-11-29",
+   "attribution": "Roads © IGN, BD TOPO, in France; © OpenStreetMap contributors elsewhere, as drawn today"
+  },
+  "water": {
+   "src": "sky-test-aurora-2024-05-10-phone.water.json",
+   "takenOn": "2026-11-29",
+   "attribution": "Water © IGN, BD TOPO, in France; © OpenStreetMap contributors elsewhere"
+  },
+  "railways": {
+   "src": "sky-test-aurora-2024-05-10-phone.railways.json",
+   "takenOn": "2026-11-29",
+   "attribution": "Railways © IGN, BD TOPO, in France; © OpenStreetMap contributors elsewhere, as drawn today"
+  },
+  "map": {
+   "src": "sky-test-aurora-2024-05-10-phone.map.zip",
+   "takenOn": "2026-11-29",
+   "attribution": "Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community"
+  }
  }
 }
