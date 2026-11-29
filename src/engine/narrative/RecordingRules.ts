@@ -264,6 +264,27 @@ export class RecordingRules {
    absent, it sounds like a narrow-body jet.`
     },
     {
+      file: `A thermal camera (a drone's or an aircraft's sensor turret, the Department of War's PURSUE videos) is \`instrument\`
+   "airborne-thermal-turret": it records the temperature of things, not their light (mid-wave infrared, black-hot, automatic gain),
+   so it has no exposure, ISO, film, lens ghosts or shadows. Set its display only from what the video shows, in \`thermalDisplay\`:
+   \`gain\` ("auto", "equalized", or "manual" with \`levelC\`, the °C at mid-grey, and \`spanK\`, the kelvins from black to white)
+   and \`polarity\` ("white-hot", warmer lighter, or "black-hot", colder lighter); absent is the device's own. Its scene is drawn
+   from the weather's \`temperatureC\` (air at 2 m, °C; 15 when absent), \`seaSurfaceTemperatureC\` (the sea's skin, from a daily
+   analysis such as NOAA's OISST; the air's when absent) and \`relativeHumidity\`: give them from a record named in
+   \`weatherSource\`, "derived". A body of a reading is at the air's temperature where it is, unless its \`thermal\` says
+   {excessK: kelvins over the air (negative under), emissivity: 0 to 1, 0.95 when absent}: an engine's casing far over, a balloon's
+   skin 0. Birds get 4 K for their plumage by themselves.`
+    },
+    {
+      file: `A direction or a size read off a picture or a video (a spot followed from frame to frame through the picture's registration
+   on the scene, as the editor's video analysis does in "Objects in the video") is "measured", with \`source\` {"picture": the
+   reference's id}. A reading is then held to the instrument, not to an observer's estimate: a direction to 2° in elevation and 5° in
+   heading, a size to the instrument's resolution at the field it framed (its detail, a thermal image's blur, diffraction), so state
+   that \`fovDeg\` (a turret's zoom, from the video's overlay or whoever measured it). A size no larger than that resolution (a point a
+   few pixels wide, the optics' own blur) is a bound only: the thing was no larger, and anything smaller makes the same image. Write
+   the size measured, never one enlarged to show.`
+    },
+    {
       file: `The observer's own estimate in metres ("60 m long, 175 m away, 10 m up") is not an observation
    but a conclusion: it goes in \`interpretation\` (bodies in metres, see the format page), never in
    the shapes. When it contradicts the angles the observer measured, keep it anyway and say so in

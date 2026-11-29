@@ -127,6 +127,42 @@ and an optional `how`, from a closed list per kind of value, because that is wha
 
 Existing files are untouched: no `how` means the law for an unqualified estimate.
 
+### Measured values: the instrument's law, not the witness's
+
+A value whose basis is `measured` or `established` owes nothing to the witness's memory, so it is held to
+the error of what it was read off rather than to a law of estimation (`ConsolidatedErrorModel.law`): a
+time within a minute (`timeClock`), an elevation within 2°, a heading within 5° (`measuredInstrument`), a
+distance anchored. `BodyConfrontation.statedBases` gives the confrontation the basis each angle and size
+of a shape rests on, so that a direction read off a picture is held to that law: under the witness's
+elevation law, one-sided above the horizon, a direction measured 12° below it had an empty range.
+
+An angular size measured on a picture is held to what the instrument **resolves**
+(`ConsolidatedErrorModel.measuredSizeLaw`), not to how witnesses err (whose arm's-length law is three to
+four times too wide for it). The resolution is `Instruments.resolutionDeg` at the field framed at that
+instant (`Sighting.resolutionDegAt`): the largest of
+
+- the receptor's detail (`detailUm`) behind the focal length that field means;
+- for a thermal camera, its blur and its pixel (`blurFwhmPx` pixels of a `widthPx`-wide frame);
+- the diffraction of the opening, 1.22 λ/D (D the focal length over the f-number), at the wavelength
+  imaged: 0.55 µm in visible light, 4 µm in the mid-wave infrared, 10 µm in the long-wave.
+
+Then:
+
+| Measured size          | Law                                   | Note             |
+|------------------------|---------------------------------------|------------------|
+| Larger than resolved   | ± one resolution element              | `sizeResolved`   |
+| Not larger             | from 0 to the resolution: a bound only | `sizeUnresolved` |
+| Resolution unknown     | ± 20 % (an eye, an instrument with no frame) | `sizeMeasured` |
+
+A size no larger than the resolution says only that the thing was no larger: its image is the
+instrument's own blur, or what a threshold kept of it, and anything smaller makes the same image. On
+DOW-UAP-PR135 this is what separates the two readings: the spheres reproduce 6 of the 6 indications,
+the birds 5 (object A, 8 px wide as placed, against 2.8 px measured under a 3.9 px blur).
+
+The objects followed in a video by the editor's video analysis (Pictures tab, "Objects in the video",
+`TracksToAccount`) become shapes whose first `aim` and `angular` carry basis `measured`, with the
+video named in the rationale: without it the confrontation had nothing to compare them with.
+
 ### Per witness: the conditions
 
 Fields on the witness (or on each version of their account), each an input of some law:
@@ -327,10 +363,15 @@ image in the reader (`rr0-sighting`, so `rr0-case`). The case report (HTML, JSON
 
 ### Limits
 
-- The relief is not known to this computation: the ground is flat at the observer's feet.
+- The relief is not known to this computation: the ground is at the observer's height, curving away
+  with the Earth round where they stood at the start (`EarthCurve.GROUND`: d²/2R with R 7/6 of the
+  Earth's radius for standard refraction, 10 m at 12 km, 51 m at 27 km), as the renderer's far ground
+  does. On a flat ground a body 27 km off, drawn where the video shows it, was judged 0.1° above it
+  (DOW-UAP-PR135). The case report, the nearest approach and Poher's self-check place bodies the same way.
 - Each knob is turned alone; margins of two knobs turned together are not computed.
 - A reading whose bodies do not say what they explain (no `explains`) has nothing to be confronted
-  with, so it has no margins.
+  with, so it has no margins. The bodies a reading's kinds compute (birds, lanterns, balloons...) are
+  confronted once their code has loaded.
 
 ## Caveats
 
@@ -354,6 +395,8 @@ image in the reader (`rr0-sighting`, so `rr0-case`). The case report (HTML, JSON
    editor (abfefc1b).
 5. The search, variants as interpretations, verdict chips. **Done** (abfefc1b, e0c4b471).
 6. `established` and `fitted`, and the sensitivity of a reading. **Done** (November 2026).
+7. Measured directions and sizes held to the instrument (its resolution for a size), bodies placed on
+   the curved Earth. **Done** (November 2026, 9b29fff2, 4fe16db7).
 
 ## Not done yet
 

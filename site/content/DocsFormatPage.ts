@@ -356,6 +356,15 @@ if (movedTo) {
       <code>landmark</code> or <code>estimated</code>; a distance by <code>occlusion</code>, a <code>known-size</code>,
       <code>triangulation</code> or <code>estimated</code>. <code>{ "value": { "widthDeg": 0.52, "heightDeg": 0.52 }, "basis": "stated", "how": "recalled-object" }</code></p>
 
+    <p>A value <code>measured</code> or <code>established</code> owes nothing to the witness's memory, so a reading is held to the error of
+      what it was read off, not to a law of estimation: a direction within 2° in elevation and 5° in heading, a time within a minute. An
+      angular size measured on a picture is held to what the instrument resolves at the field it framed: the largest of its receptor's
+      detail behind that focal length, a thermal image's blur and pixel, and the diffraction of its opening at the wavelength it images.
+      Larger than that, it is known to within one such element either way; no larger, it is a bound only (the thing was no larger:
+      anything smaller makes the same image); through an eye, whose resolution is not known, within a fifth. The objects the editor
+      follows in a video (Pictures, <em>Objects in the video</em>) are written so: their first direction and size <code>measured</code>, the
+      video named in the rationale.</p>
+
     <p><code>range</code> says how far what is known lets a value be, when that is more than the value: a number's least and greatest
       (<code>[50, 52]</code>), <code>null</code> on a side nothing bounds (<code>[350, null]</code>: at least 350, a distance behind the
       first obstacle, open beyond it), or a time's EDTF interval (<code>"1976-06/1976-07"</code>). The value is the one chosen within it to draw the
@@ -658,6 +667,16 @@ if (movedTo) {
       (<code>occlusion</code>), une taille connue (<code>known-size</code>), une triangulation (<code>triangulation</code>) ou estimée.
       <code>{ "value": { "widthDeg": 0.52, "heightDeg": 0.52 }, "basis": "stated", "how": "recalled-object" }</code></p>
 
+    <p>Une valeur <code>measured</code> ou <code>established</code> ne doit rien à la mémoire du témoin : une lecture est donc tenue à l'erreur
+      de ce sur quoi elle a été lue, pas à une loi d'estimation : une direction à 2° près en hauteur et 5° en cap, une heure à une minute.
+      Une taille angulaire mesurée sur une image est tenue à ce que l'instrument résout au champ qu'il cadrait : la plus grande de la
+      finesse de son récepteur derrière cette focale, du flou et du pixel d'une image thermique, et de la diffraction de son ouverture à
+      la longueur d'onde qu'il image. Plus grande que cela, elle est connue à un tel élément près de part et d'autre ; pas plus grande,
+      c'est une borne seulement (la chose n'était pas plus grande : tout ce qui est plus petit donne la même image) ; à travers un œil,
+      dont la résolution n'est pas connue, à un cinquième près. Les objets que l'éditeur suit dans une vidéo (Photos, <em>Objets de la
+      vidéo</em>) sont écrits ainsi : leur première direction et leur première taille <code>measured</code>, la vidéo nommée dans la
+      justification.</p>
+
     <p><code>range</code> dit jusqu'où ce qu'on sait permet d'aller pour une valeur, quand ce qu'on sait ne se réduit pas à cette valeur : le plus petit et le plus
       grand d'un nombre (<code>[50, 52]</code>), <code>null</code> du côté que rien ne borne (<code>[350, null]</code> : au moins 350, une
       distance au-delà du premier obstacle, ouverte derrière lui), ou l'intervalle EDTF d'une date (<code>"1976-06/1976-07"</code>). La valeur est celle choisie
@@ -956,6 +975,15 @@ if (movedTo) {
       (<code>instrument</code>), por un punto de referencia (<code>landmark</code>) o estimada; una distancia por ocultación
       (<code>occlusion</code>), un tamaño conocido (<code>known-size</code>), triangulación (<code>triangulation</code>) o estimada.
       <code>{ "value": { "widthDeg": 0.52, "heightDeg": 0.52 }, "basis": "stated", "how": "recalled-object" }</code></p>
+
+    <p>Un valor <code>measured</code> o <code>established</code> no debe nada a la memoria del testigo: una lectura se mide entonces con el
+      error de aquello en que se leyó, no con una ley de estimación: una dirección a 2° en altura y 5° en rumbo, una hora a un minuto.
+      Un tamaño angular medido en una imagen se mide con lo que el instrumento resuelve en el campo que encuadraba: el mayor entre el
+      detalle de su receptor tras esa focal, el desenfoque y el píxel de una imagen térmica, y la difracción de su abertura en la
+      longitud de onda que capta. Mayor que eso, se conoce con un elemento así a cada lado; no mayor, es solo un límite (la cosa no era
+      mayor: cualquier cosa más pequeña da la misma imagen); a través de un ojo, cuya resolución no se conoce, con un quinto. Los objetos
+      que el editor sigue en un vídeo (Fotos, <em>Objetos del vídeo</em>) se escriben así: su primera dirección y su primer tamaño
+      <code>measured</code>, con el vídeo nombrado en la justificación.</p>
 
     <p><code>range</code> dice hasta dónde lo que se sabe deja ir un valor, cuando es más que el valor: el menor y el mayor de un número
       (<code>[50, 52]</code>), <code>null</code> del lado que nada acota (<code>[350, null]</code>: al menos 350, una distancia más allá
@@ -1256,6 +1284,16 @@ if (movedTo) {
       (<code>instrument</code>), da un punto di riferimento (<code>landmark</code>) o stimata; una distanza per occultazione
       (<code>occlusion</code>), una dimensione nota (<code>known-size</code>), una triangolazione (<code>triangulation</code>) o stimata.
       <code>{ "value": { "widthDeg": 0.52, "heightDeg": 0.52 }, "basis": "stated", "how": "recalled-object" }</code></p>
+
+    <p>Un valore <code>measured</code> o <code>established</code> non deve nulla alla memoria del testimone: una lettura è quindi tenuta
+      all'errore di ciò su cui è stato letto, non a una legge di stima: una direzione entro 2° in altezza e 5° in rotta, un'ora entro un
+      minuto. Una dimensione angolare misurata su un'immagine è tenuta a ciò che lo strumento risolve al campo che inquadrava: il più
+      grande tra il dettaglio del suo ricettore dietro quella focale, la sfocatura e il pixel di un'immagine termica, e la diffrazione
+      della sua apertura alla lunghezza d'onda che riprende. Più grande di così, è nota entro un tale elemento da ogni parte; non più
+      grande, è solo un limite (la cosa non era più grande: qualsiasi cosa più piccola dà la stessa immagine); attraverso un occhio, la
+      cui risoluzione non è nota, entro un quinto. Gli oggetti che l'editor segue in un video (Foto, <em>Oggetti del video</em>) sono
+      scritti così: la loro prima direzione e la loro prima dimensione <code>measured</code>, con il video nominato nella
+      giustificazione.</p>
 
     <p><code>range</code> dice fin dove ciò che si sa lascia andare un valore, quando è più del valore: il minimo e il massimo di un
       numero (<code>[50, 52]</code>), <code>null</code> dal lato che nulla limita (<code>[350, null]</code>: almeno 350, una distanza oltre il

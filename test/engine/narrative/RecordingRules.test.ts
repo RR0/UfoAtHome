@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import { RecordingRules } from "../../../src/engine/narrative/RecordingRules.js"
 import { tagNames_fr } from "../../../src/component/messages/TagNames_fr.js"
 import schema from "../../../src/generated/sightingSchema.json"
+import { Instruments } from "../../../src/engine/instrument/Instrument.js"
 
 describe("RecordingRules", () => {
   it("offers exactly the tags a translation is known for", () => {
@@ -49,5 +50,27 @@ describe("RecordingRules", () => {
     expect(file).toContain("metres above the GROUND")
     expect(file).toContain("WITHOUT declaring it")
     expect(file).not.toContain("pixels from the top-left of its")
+  })
+
+  it("names the thermal instrument, display and temperatures the format has, for the file audience", () => {
+    const file = RecordingRules.text("file")
+    expect(Instruments.byId("airborne-thermal-turret").id).toBe("airborne-thermal-turret")
+    expect(Instruments.byId("airborne-thermal-turret").medium?.kind).toBe("thermal")
+    expect(file).toContain('"airborne-thermal-turret"')
+    const fields = schema as Record<string, { fields?: Record<string, unknown> }>
+    expect(file).toContain("`thermalDisplay`")
+    for (const field of ["gain", "levelC", "spanK", "polarity"]) {
+      expect(Object.keys(fields.thermalDisplay.fields ?? {})).toContain(field)
+      expect(file).toContain(`\`${field}\``)
+    }
+    expect(file).toContain("`temperatureC`")
+    expect(file).toContain("`seaSurfaceTemperatureC`")
+    expect(file).toContain("excessK")
+  })
+
+  it("tells a file that what is read off a video is measured, and a size under the resolution a bound only", () => {
+    const file = RecordingRules.text("file")
+    expect(file).toContain("is \"measured\"")
+    expect(file).toContain("a bound only")
   })
 })

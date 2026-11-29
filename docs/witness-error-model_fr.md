@@ -141,6 +141,47 @@ une loi :
 Les fichiers existants ne changent pas : pas de `how` veut dire la loi d'une estimation sans
 précision.
 
+### Valeurs mesurées : la loi de l'instrument, pas celle du témoin
+
+Une valeur de fondement `measured` ou `established` ne doit rien à la mémoire du témoin : elle est
+tenue à l'erreur de ce sur quoi elle a été lue plutôt qu'à une loi d'estimation
+(`ConsolidatedErrorModel.law`) : une heure à une minute près (`timeClock`), une hauteur à 2°, un cap à
+5° (`measuredInstrument`), une distance ancrée. `BodyConfrontation.statedBases` donne à la confrontation
+le fondement de chaque angle et de chaque taille d'une forme, pour qu'une direction lue sur une image
+soit tenue à cette loi : avec la loi de hauteur du témoin, d'un seul côté au-dessus de l'horizon, une
+direction mesurée 12° en dessous avait un intervalle vide.
+
+Une taille angulaire mesurée sur une image est tenue à ce que l'instrument **résout**
+(`ConsolidatedErrorModel.measuredSizeLaw`), pas à la façon dont les témoins se trompent (dont la loi à
+bout de bras est trois à quatre fois trop large pour elle). La résolution est
+`Instruments.resolutionDeg` au champ cadré à cet instant (`Sighting.resolutionDegAt`) : la plus grande
+de
+
+- la finesse du récepteur (`detailUm`) derrière la focale que ce champ veut dire ;
+- pour une caméra thermique, son flou et son pixel (`blurFwhmPx` pixels d'une image de `widthPx` de
+  large) ;
+- la diffraction de l'ouverture, 1,22 λ/D (D la focale sur le nombre d'ouverture), à la longueur
+  d'onde imagée : 0,55 µm en lumière visible, 4 µm en infrarouge moyen, 10 µm en infrarouge lointain.
+
+Alors :
+
+| Taille mesurée           | Loi                                        | Note             |
+|--------------------------|--------------------------------------------|------------------|
+| Plus grande que résolue  | ± un élément de résolution                 | `sizeResolved`   |
+| Pas plus grande          | de 0 à la résolution : une borne seulement | `sizeUnresolved` |
+| Résolution inconnue      | ± 20 % (un œil, un instrument sans cadre)  | `sizeMeasured`   |
+
+Une taille qui ne dépasse pas la résolution dit seulement que la chose n'était pas plus grande : son
+image est le flou propre de l'instrument, ou ce qu'un seuil en a gardé, et tout ce qui est plus petit
+donne la même image. Sur DOW-UAP-PR135, c'est ce qui départage les deux lectures : les sphères
+reproduisent 6 des 6 indications, les oiseaux 5 (l'objet A, large de 8 px tel que placé, contre 2,8 px
+mesurés sous un flou de 3,9 px).
+
+Les objets suivis dans une vidéo par l'analyse vidéo de l'éditeur (onglet Photos, « Objets de la
+vidéo », `TracksToAccount`) deviennent des formes dont le premier `aim` et le premier `angular` sont de
+fondement `measured`, la vidéo nommée dans la justification : sans lui, la confrontation n'avait rien à
+leur comparer.
+
 ### Par témoin : les conditions
 
 Des champs sur le témoin (ou sur chaque version de son compte rendu), chacun une entrée d'une loi :
@@ -354,11 +395,17 @@ avec les tolérances fixes.
 
 ### Limites
 
-- Le relief n'est pas connu de ce calcul : le sol est plat aux pieds du témoin.
+- Le relief n'est pas connu de ce calcul : le sol est à la hauteur du témoin et s'incurve avec la
+  Terre autour de là où il se tenait au départ (`EarthCurve.GROUND` : d²/2R, R valant 7/6 du rayon
+  terrestre pour la réfraction standard, 10 m à 12 km, 51 m à 27 km), comme le sol lointain du rendu.
+  Sur un sol plat, un corps à 27 km, dessiné là où la vidéo le montre, était jugé 0,1° au-dessus
+  (DOW-UAP-PR135). Le rapport de dossier, le plus proche passage et l'autocontrôle de Poher placent les
+  corps de la même façon.
 - Chaque réglage est tourné seul ; les marges de deux réglages tournés ensemble ne sont pas
   calculées.
 - Une lecture dont les corps ne disent pas ce qu'ils expliquent (pas d'`explains`) n'a rien à quoi
-  être confrontée, et n'a donc pas de marges.
+  être confrontée, et n'a donc pas de marges. Les corps que calculent les
+  types d'une lecture (oiseaux, lanternes, ballons...) sont confrontés dès que leur code est arrivé.
 
 ## Réserves
 
@@ -387,6 +434,8 @@ avec les tolérances fixes.
 5. La recherche, les variantes comme interprétations, les puces de verdict. **Fait** (abfefc1b,
    e0c4b471).
 6. `established` et `fitted`, et la sensibilité d'une lecture. **Fait** (novembre 2026).
+7. Directions et tailles mesurées tenues à l'instrument (sa résolution pour une taille), corps placés
+   sur la Terre courbe. **Fait** (novembre 2026, 9b29fff2, 4fe16db7).
 
 ## Pas encore fait
 
