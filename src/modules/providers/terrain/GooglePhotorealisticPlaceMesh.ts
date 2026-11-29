@@ -74,7 +74,7 @@ export class GooglePhotorealisticPlaceMesh implements PlaceMesh {
     this.compose()
   }
 
-  groundUnderObserver(): number | undefined {
+  groundUnderObserver(expectedM: number, toleranceM: number): number | undefined {
     if (!this.observer || this.tiles.visibleTiles.size === 0) return undefined
     this.group.updateMatrixWorld(true)
     const reach = GooglePhotorealisticPlaceMesh.GROUND_SEARCH_M
@@ -83,11 +83,15 @@ export class GooglePhotorealisticPlaceMesh implements PlaceMesh {
     const down = new Vector3(0, -1, 0)
     let lowest: number | undefined
     for (const [x, z] of feet) {
-      this.raycaster.set(new Vector3(x, 9_000, z), down)
-      const hit = this.raycaster.intersectObject(this.group, true)[0]
-      if (hit && (lowest === undefined || hit.point.y < lowest)) lowest = hit.point.y
+      this.raycaster.set(new Vector3(x, this.offsetM + expectedM + toleranceM, z), down)
+      for (const hit of this.raycaster.intersectObject(this.group, true)) {
+        const height = hit.point.y - this.offsetM
+        if (Math.abs(height - expectedM) > toleranceM) continue
+        if (lowest === undefined || height < lowest) lowest = height
+        break
+      }
     }
-    return lowest === undefined ? undefined : lowest - this.offsetM
+    return lowest
   }
 
   get loading(): boolean {

@@ -2161,9 +2161,9 @@ export class SceneElement extends HTMLElement {
 
   /**
    * Draws the place as the mesh `source` streams (see PlaceMeshProvider), or with none. Resolves to why it could not be opened, if it
-   * could not (no key); a key the service refuses is said later, by the renderer, which goes back to the relief.
+   * could not (no key); a key the service refuses is said later, to `onRefused`, as the renderer goes back to the relief.
    */
-  async setPlaceMeshSource(source: DataSource<PlaceMeshProvider>): Promise<string | undefined> {
+  async setPlaceMeshSource(source: DataSource<PlaceMeshProvider>, onRefused?: (error: Error) => void): Promise<string | undefined> {
     const token = ++this.placeMeshToken
     try {
       const mesh = await source.create().open()
@@ -2171,6 +2171,7 @@ export class SceneElement extends HTMLElement {
         mesh?.dispose()
         return undefined
       }
+      if (mesh && onRefused) mesh.onError(onRefused)
       this.sceneRenderer.setPlaceMesh(mesh)
       return undefined
     } catch (error) {

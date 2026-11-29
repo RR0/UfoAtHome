@@ -27,10 +27,11 @@ export interface PlaceMesh {
   /** Puts the observer, at (lat, lng), at the scene's origin; the mesh's vertical offset is then the one alignTo gave. */
   placeAt(latDeg: number, lngDeg: number): void
   /**
-   * The height of the mesh's own ground under the observer above the frame's origin, or undefined until the tiles under them are
-   * in: what the scene lifts or lowers the mesh by to put that ground where its own relief is.
+   * The height of the mesh's own ground under the observer over the ellipsoid, or undefined until tiles fine enough are in: what the
+   * scene lifts or lowers the mesh by to put that ground where its own relief is. Only a ground within `toleranceM` of `expectedM` is
+   * one: the coarse tiles loaded first are chords of the globe, kilometres under the real ground.
    */
-  groundUnderObserver(): number | undefined
+  groundUnderObserver(expectedM: number, toleranceM: number): number | undefined
   /** Whether tiles the camera needs are still coming. */
   readonly loading: boolean
   /** Moves the mesh up by `offsetM` from where placeAt put it. */

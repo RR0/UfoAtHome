@@ -6241,6 +6241,21 @@ describe("SightingEditorElement data sources", () => {
     SourceCredentials.forget()
   })
 
+  it("says under the mesh of the place that a key is needed, when a source that needs one is chosen without it", async () => {
+    SourceCredentials.forget()
+    const element = await mount()
+    const status = element.shadowRoot!.getElementById("place-mesh-status")!
+    expect(status.hidden).toBe(true)
+    const source = select(element, "place-mesh")
+    source.value = "google-photorealistic"
+    source.dispatchEvent(new Event("change"))
+    await waitFor(() => !status.hidden)
+    expect(status.textContent).toBe(element["messages"].placeMeshNoKey)
+    source.value = "none"
+    source.dispatchEvent(new Event("change"))
+    await waitFor(() => status.hidden)
+  })
+
   it("shows the weather's source and the air aloft's in the Weather group, one at a time", async () => {
     const element = await mount()
     const kind = element.shadowRoot!.getElementById("weather-source-kind") as HTMLSelectElement

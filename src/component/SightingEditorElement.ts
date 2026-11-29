@@ -3796,7 +3796,7 @@ export class SightingEditorElement extends HTMLElement {
       }, this.sectionChoice("lightPollution", () => this.scheduleLightPollutionLookup()))],
       ["elevation", this.messages.sourceElevation, this.sourcePicker("elevation", ELEVATION_SOURCES, () => this.applyTerrainSources(), this.groupChoice(["relief"]))],
       ["imagery", this.messages.sourceImagery, this.sourcePicker("imagery", IMAGERY_SOURCES, () => this.applyTerrainSources(), this.groupChoice(["imagery", "map"]))],
-      ["place-mesh", this.messages.sourcePlaceMesh, this.sourcePicker("place-mesh", PLACE_MESH_SOURCES, () => this.applyPlaceMeshSource())],
+      ["place-mesh", this.messages.sourcePlaceMesh, this.placeMeshPicker()],
       ["roads", this.messages.snapshotRoads, this.sourcePicker("roads", [SightingEditorElement.LIVE_ROADS], () => undefined, this.groupChoice(["roads"]))],
       ["water", this.messages.snapshotWater, this.sourcePicker("water", [SightingEditorElement.LIVE_WATER], () => undefined, this.groupChoice(["water"]))],
       ["railways", this.messages.snapshotRailways, this.sourcePicker("railways", [SightingEditorElement.LIVE_RAILWAYS], () => undefined, this.groupChoice(["railways"]))],
@@ -4122,13 +4122,39 @@ export class SightingEditorElement extends HTMLElement {
     this.ufoElement.refresh()
   }
 
+  /** The picker of the mesh of the place, and under it what the service said of the key, when it refused it. */
+  private placeMeshPicker(): DocumentFragment {
+    const fragment = this.sourcePicker("place-mesh", PLACE_MESH_SOURCES, () => this.applyPlaceMeshSource())
+    const status = this.placeMeshStatus = document.createElement("p")
+    status.id = "place-mesh-status"
+    status.hidden = true
+    fragment.append(status)
+    return fragment
+  }
+
+  private placeMeshStatus?: HTMLElement
+
   /** The mesh of the place chosen, opened on the key typed for it (see SceneElement.setPlaceMeshSource): nothing is asked without a key. */
   private applyPlaceMeshSource(): void {
     const source = dataSourceById(PLACE_MESH_SOURCES, this.chosenSourceId.get("place-mesh"))
-    void this.sceneElement.setPlaceMeshSource(source).then(reason => {
-      if (reason) console.warn(reason)
+    const say = (text: string | undefined, kind: "info" | "error"): void => {
+      if (this.placeMeshStatus) MessageStyle.show(this.placeMeshStatus, text, kind)
+    }
+    say(undefined, "info")
+    void this.sceneElement.setPlaceMeshSource(source, error => say(this.placeMeshRefusal(error), "error")).then(reason => {
+      // Answered after the editor was taken out of the page: nothing to say it in.
+      if (!this.isConnected) return
+      if (reason) say(source.keyUrl && !SourceCredentials.of(source.id) ? this.messages.placeMeshNoKey : this.messages.placeMeshRefused.replace("{reason}", reason), "info")
       this.ufoElement.refresh()
     })
+  }
+
+  /** What a refusal of the mesh's service means for the one who typed the key: the code of the answer is all the tiles' reader passes on. */
+  private placeMeshRefusal(error: Error): string {
+    const code = /\b(400|401|403|429)\b/.exec(error.message)?.[1]
+    if (code === "400") return this.messages.placeMeshKeyInvalid
+    if (code === "401" || code === "403") return this.messages.placeMeshKeyDenied
+    return this.messages.placeMeshRefused.replace("{reason}", error.message)
   }
 
   /** The air traffic around the observer is read again from the source now chosen — see

@@ -1565,14 +1565,24 @@ export class SceneRenderer {
     const last = this.placeMeshAlignedAt
     const moved = last ? Math.hypot(geoToLocalMeters(observer.lat, observer.lng, last.lat, last.lng).x, geoToLocalMeters(observer.lat, observer.lng, last.lat, last.lng).z) : Infinity
     if (last && last.settled && moved < SceneRenderer.PLACE_MESH_REALIGN_M) return
-    const ground = mesh.groundUnderObserver()
-    if (ground === undefined) return
-    mesh.alignTo(this.groundYUnder(0, 0) - ground)
+    // The mesh's heights are over the ellipsoid, the relief's over the geoid: the ground under the observer is expected at the relief's
+    // own height there, give or take the geoid's undulation (within a hundred metres everywhere on Earth).
+    const reliefY = this.groundYUnder(0, 0)
+    const expectedM = this.siteElevationM + reliefY
+    const ground = mesh.groundUnderObserver(expectedM, SceneRenderer.PLACE_MESH_GEOID_TOLERANCE_M)
+    if (ground === undefined) {
+      // Until then, laid as if the geoid were the ellipsoid: near enough for the tiles the camera needs to be chosen and come.
+      if (!last) mesh.alignTo(reliefY - expectedM)
+      return
+    }
+    mesh.alignTo(reliefY - ground)
     this.placeMeshAlignedAt = { lat: observer.lat, lng: observer.lng, settled: !mesh.loading }
     this.showProceduralGround(false)
   }
 
   private static readonly PLACE_MESH_REALIGN_M = 5
+  /** How far the geoid is from the ellipsoid at most (−106 to +85 m), with a margin. */
+  private static readonly PLACE_MESH_GEOID_TOLERANCE_M = 150
 
   /** The surfaces of the relief, its imagery and what is laid on it, which the place mesh replaces while it is shown. */
   private showProceduralGround(visible: boolean): void {

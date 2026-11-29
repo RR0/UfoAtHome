@@ -275,6 +275,14 @@ export interface SightingEditorMessages extends SectionFoldMessages, TimelineTra
   sourceImagery: string
   /** The picker of a mesh of the place streamed instead of the relief and its imagery (Google's photogrammetry). */
   sourcePlaceMesh: string
+  /** Under that picker: a source that needs a key was chosen, and none typed. */
+  placeMeshNoKey: string
+  /** The service does not know the key (HTTP 400). */
+  placeMeshKeyInvalid: string
+  /** The service knows the key but refuses it this service from this page (HTTP 403). */
+  placeMeshKeyDenied: string
+  /** Any other refusal; {reason} is what the service said. */
+  placeMeshRefused: string
   /** The label of the air traffic source picker: where the aircraft around the observer are read from. */
   sourceAircraft: string
   /** Under the flights a record gives: an aircraft nobody recorded is put in the decor, where it has its path (see addOwnAircraft). */
