@@ -2,7 +2,7 @@ import type { ScenarioSweepMessages } from "./ScenarioSweepMessages.js"
 
 export const scenarioSweepMessages_fr = {
   heading: "Lieu et date incertains :",
-  hint: "Quand le dossier laisse le lieu ou la date ouverts, chaque lecture est rejouée dans chacun des scénarios que donnent ses candidats (par défaut à leurs bornes : chaque lieu candidat, la première et la dernière date), ce qu'elle tient du lieu et de la date remplacé par ce que donne ce scénario : le vent archivé à ce lieu et à cette heure, pour tout ce que l'air emporte. Les candidats du ciel (la Lune, les planètes, les étoiles brillantes, l'ISS) sont cherchés depuis chaque lieu et à chaque instant. Un verdict est robuste quand il est le même dans tous les scénarios, conditionnel sinon. Une lecture est plausible dans un scénario quand elle reproduit au moins la moitié de ce que le témoin a dit selon les sources. La position du témoin et le décor ne sont pas déplacés avec le lieu.",
+  hint: "Quand le dossier laisse le lieu ou la date ouverts, chaque lecture est rejouée dans chacun des scénarios que donnent ses candidats (par défaut à leurs bornes : chaque lieu candidat, la première et la dernière date), ce qu'elle tient du lieu et de la date remplacé par ce que donne ce scénario : le vent archivé à ce lieu et à cette heure, pour tout ce que l'air emporte. Les candidats du ciel (la Lune, les planètes, les étoiles brillantes, l'ISS) sont cherchés depuis chaque lieu et à chaque instant. Un verdict est robuste quand il est le même dans tous les scénarios, conditionnel sinon. Une lecture est plausible dans un scénario quand elle reproduit au moins la moitié de ce que le témoin a dit selon les sources. Le relief autour de chaque lieu est lu (60 km alentour, AWS Terrain Tiles) : ce qu'une crête cache depuis ce lieu, un astre sous la ligne de crête ou un corps plus loin qu'une crête, n'est pas ce qui a été vu. La position du témoin et le décor ne sont pas déplacés avec le lieu.",
   noConditions: "Le dossier n'énonce ni lieu ni date incertains : chaque témoignage est joué là et quand il le dit.",
   open: "Ouvert : {places} lieux candidats ; {dates}.",
   run: "Jouer tous les scénarios",
@@ -29,6 +29,8 @@ export const scenarioSweepMessages_fr = {
   independent: "ne dépend d'aucune des conditions jouées",
   holdsIn: "tient dans {holds} scénarios sur {played}",
   dependsWind: "dépend du vent",
+  dependsRelief: "dépend du relief",
+  hiddenByRelief: "{n} derrière le relief",
   alertsHeading: "Alertes du ciel",
   alertExcluded: "{name} incompatible dans tous les scénarios",
   alertPlausible: "{name} compatible dans tous les scénarios",
@@ -47,5 +49,57 @@ export const scenarioSweepMessages_fr = {
   keep: "Garder comme lectures les scénarios cochés",
   kept: "{n} lectures ajoutées au dossier.",
   bodies: { Moon: "Lune", Venus: "Vénus", Mars: "Mars", Jupiter: "Jupiter", Saturn: "Saturne", ISS: "ISS" },
-  scenarioTitle: "{title}, jouée {place} le {date}"
+  scenarioTitle: "{title}, jouée {place} le {date}",
+  form: {
+    heading: "Ce que le dossier laisse ouvert",
+    intro: "Énoncez ici ce que le dossier laisse ouvert : un intervalle de dates et des lieux candidats, chacun avec ses raisons. Rien n'est tiré au hasard : seuls les candidats énoncés sont joués.",
+    dates: "Dates",
+    from: "Du",
+    to: "Au",
+    each: "Chaque candidat",
+    eachInstant: "un instant",
+    eachDay: "un jour, à l'heure de chaque témoignage",
+    sweep: "Parcourus",
+    modes: {
+      bounds: "à leurs bornes",
+      step: "par pas",
+      points: "ceux listés",
+      deltas: "par écarts autour de chaque témoignage"
+    },
+    placeModes: {
+      bounds: "chaque candidat",
+      step: "une grille",
+      points: "ceux listés",
+      deltas: "par écarts autour de chaque témoignage"
+    },
+    stepMinutes: "Pas",
+    points: "Dates",
+    pointsHint: "Des dates (2023-10-15, jouées à l'heure de chaque témoignage) ou des instants (2023-10-15T19:30), séparés par des virgules",
+    deltasMinutes: "Écarts",
+    deltasMinutesHint: "Des minutes depuis l'instant de chaque témoignage, séparées par des virgules : -60, 60",
+    rationale: "Pourquoi",
+    places: "Lieux candidats",
+    add: "Ajouter un lieu candidat",
+    remove: "Retirer",
+    name: "Nom",
+    lat: "Latitude",
+    lng: "Longitude",
+    "for": "Pour",
+    forHint: "Les témoignages dont ce lieu est candidat : des témoins éloignés ont chacun le leur, des témoins ensemble en partagent un. Tous les témoignages quand aucun n'est coché.",
+    own: "Jouer aussi le lieu de chaque témoignage",
+    stepKm: "Pas",
+    placePoints: "Lieux",
+    placePointsHint: "Les lieux candidats à jouer",
+    deltasKm: "Écarts",
+    deltasKmHint: "Est,nord depuis le lieu de chaque témoignage, en kilomètres, couples séparés par des points-virgules : 5,0; -5,0",
+    keep: "Lectures proposées",
+    keepHint: "Quels scénarios sont cochés, une fois jugés, pour être gardés comme lectures du dossier",
+    keeps: {
+      telling: "les plus parlants",
+      robust: "ceux des verdicts robustes",
+      conditional: "ceux des verdicts conditionnels",
+      all: "tous",
+      none: "aucun"
+    }
+  }
 } satisfies ScenarioSweepMessages

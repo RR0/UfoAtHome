@@ -14,6 +14,7 @@ import { SatellitePasses } from "../astronomy/SatellitePasses.js"
 import type { OrbitingObject } from "../astronomy/TleArchive.js"
 import { UncertainConditions, type AccountConditions, type Scenario, type ScenarioKeep, type UncertainConditionsJson } from "./UncertainConditions.js"
 import { Winds, type Wind, type WindProfile, type WindSource } from "./WindProfiles.js"
+import type { ReliefHorizon } from "./ReliefHorizon.js"
 
 /** The three verdicts of a reading over its scenarios (see docs/uncertain-conditions.md, "A verdict of robustness"). */
 export type Robustness = "robust-plausible" | "robust-exclusion" | "conditional"
@@ -43,6 +44,8 @@ export interface ReadingOutcome {
   groundWind?: Wind
   /** Why it could not be played, when it could not: the archive had no wind there and then, say. */
   error?: string
+  /** How many of the comparisons judged the relief of the scenario's place hides (see ReliefHorizon): none when it hides none. */
+  hidden?: number
 }
 
 /** Where a conditional verdict holds: at some places whatever the date, on some dates whatever the place, or in some scenarios only. */
@@ -66,15 +69,15 @@ export interface RobustnessVerdict {
   independent?: boolean
 }
 
-/** What a reading depends on among the conditions a scenario moves. */
-export type Dependency = "wind"
+/** What a reading depends on among the conditions a scenario moves: the wind, or the relief of the place, which hides some of it somewhere. */
+export type Dependency = "wind" | "relief"
 
 /** A reading of an account replayed over the account's scenarios. */
 export interface ReadingReplay {
   url: string
   title?: unknown
   depends: Dependency[]
-  asWritten: { said: JudgeSummary, drawn: JudgeSummary, plausible: boolean }
+  asWritten: { said: JudgeSummary, drawn: JudgeSummary, plausible: boolean, hidden?: number }
   outcomes: ReadingOutcome[]
   verdict: RobustnessVerdict
   /** The scenarios kept as readings (see ScenarioKeep). */
@@ -87,7 +90,7 @@ export interface SkyReplay {
   label: string
   /** "body", "star" or "satellite". */
   kind: "body" | "star" | "satellite"
-  outcomes: { scenario: Scenario, verdict: CandidateVerdict, cost: number, reason?: string }[]
+  outcomes: { scenario: Scenario, verdict: CandidateVerdict, cost: number, reason?: string, hidden?: boolean }[]
   verdict: RobustnessVerdict
 }
 
@@ -131,6 +134,11 @@ export interface SweepSources {
   /** What the candidates of the sky are called. */
   names?: (id: string) => string | undefined
   model?: ErrorModel
+  /**
+   * The skyline the relief draws around a place (see ReliefHorizon.around), or undefined where it cannot be read: the ground is then flat
+   * there. None, and every place is flat.
+   */
+  relief?: (lat: number, lng: number) => Promise<ReliefHorizon | undefined>
 }
 
 /** What is swept, of a case. */
@@ -157,7 +165,9 @@ export interface SweepOptions {
  * In each scenario, a reading is played with what it takes from the place and the date replaced by what that scenario gives: the wind
  * archived there and then, for whatever the air carries (see InterpretationKind.inWind, BodyJson.drifting). It is judged twice, against
  * what the witness is on record as having said and against everything the account's timeline draws (see ReadingSensitivity). The
- * witness's own position and the bodies' geometry are not moved with the place: what is carried over is what the place changes.
+ * witness's own position and the bodies' geometry are not moved with the place: what is carried over is what the place changes. The relief
+ * of each place is read (see SweepSources.relief): what a ridge hides from there is not seen, its direction contradicted, a body of the sky
+ * below the skyline as much as a body farther than a ridge that stands over it.
  *
  * The candidates of the sky are searched for in each scenario as the editor searches them (CandidateSearch), from the scenario's place and
  * at its instant, the date not shifted further since the dates are scenarios already.
@@ -171,11 +181,43 @@ export class ScenarioSweep {
   /** How many stars are tried, as in the editor. */
   static readonly STARS = 6
   static readonly STAR_MAG = 1.5
+  /** The reason of a candidate of the sky the relief hides in a scenario. */
+  static readonly RELIEF = "relief"
 
   private readonly model: ErrorModel
+  /** The skylines read, by place: each is read once however many scenarios and readings stand there. */
+  private readonly skylines = new Map<string, Promise<ReliefHorizon | undefined>>()
 
   constructor(private readonly sources: SweepSources) {
     this.model = sources.model ?? WitnessError.MODELS[0]
+  }
+
+  /** The skyline around `lat`, `lng`, read once; undefined where there is no relief to read, or it could not be. */
+  skylineAt(lat: number, lng: number): Promise<ReliefHorizon | undefined> {
+    const relief = this.sources.relief
+    if (!relief) return Promise.resolve(undefined)
+    const key = `${lat.toFixed(4)},${lng.toFixed(4)}`
+    let found = this.skylines.get(key)
+    if (!found) {
+      found = relief(lat, lng).catch(() => undefined)
+      this.skylines.set(key, found)
+    }
+    return found
+  }
+
+  /**
+   * The comparisons as the relief of the place leaves them: one whose body the skyline hides (ReliefHorizon.hides) is contradicted in its
+   * direction, the witness having seen something there that cannot be it. How many it hid.
+   */
+  static behindRelief(comparisons: readonly ReadingComparison[], skyline: ReliefHorizon | undefined): { comparisons: ReadingComparison[], hidden: number } {
+    if (!skyline) return { comparisons: [...comparisons], hidden: 0 }
+    let hidden = 0
+    const out = comparisons.map(comparison => {
+      if (!skyline.hides(comparison.predicted.azimuthDeg, comparison.predicted.altitudeDeg, comparison.distanceM)) return comparison
+      hidden++
+      return { ...comparison, agrees: false, contradicted: [...new Set([...(comparison.contradicted ?? []), "direction" as const])] }
+    })
+    return { comparisons: out, hidden }
   }
 
   /** The sweep of `json`, a case, its recordings read through `sources.load`. */
@@ -205,7 +247,8 @@ export class ScenarioSweep {
           scenarios.forEach(step)
           continue
         }
-        const replay = await this.replay(reading.url!, reading.title, interpretation, scenarios, judges, step)
+        const own = ScenarioSweep.conditionsOf(accountJson, event.id)
+        const replay = await this.replay(reading.url!, reading.title, interpretation, scenarios, judges, step, own)
         replay.kept = ScenarioSweep.kept(replay, options.keep ?? conditions?.keep ?? "telling")
         sweep.readings.push(replay)
       }
@@ -289,29 +332,37 @@ export class ScenarioSweep {
   }
 
   private async replay(url: string, title: unknown, interpretation: InterpretationJson, scenarios: Scenario[],
-                       judges: { said: ReadingSensitivity, drawn: ReadingSensitivity }, step: () => void): Promise<ReadingReplay> {
+                       judges: { said: ReadingSensitivity, drawn: ReadingSensitivity }, step: () => void,
+                       own: { lat: number, lng: number }): Promise<ReadingReplay> {
     const depends = this.dependsOn(interpretation)
-    const judged = (bodies: BodyJson[]) => {
-      const said = ScenarioSweep.summary(judges.said.comparisons(bodies)), drawn = ScenarioSweep.summary(judges.drawn.comparisons(bodies))
-      return { said, drawn, plausible: ScenarioSweep.plausible(said, drawn) }
+    const compared = (bodies: BodyJson[]) => ({ said: judges.said.comparisons(bodies), drawn: judges.drawn.comparisons(bodies) })
+    const judged = (comparisons: { said: ReadingComparison[], drawn: ReadingComparison[] }, skyline: ReliefHorizon | undefined) => {
+      const saidSeen = ScenarioSweep.behindRelief(comparisons.said, skyline), drawnSeen = ScenarioSweep.behindRelief(comparisons.drawn, skyline)
+      const said = ScenarioSweep.summary(saidSeen.comparisons), drawn = ScenarioSweep.summary(drawnSeen.comparisons)
+      const hidden = said.compared > 0 ? saidSeen.hidden : drawnSeen.hidden
+      return { said, drawn, plausible: ScenarioSweep.plausible(said, drawn), ...(hidden > 0 ? { hidden } : {}) }
     }
-    const asWritten = judged(await this.bodiesOf(interpretation))
+    const written = compared(await this.bodiesOf(interpretation))
+    // As written: at the account's own place, its relief included, as the editor's scene stands it.
+    const asWritten = judged(written, await this.skylineAt(own.lat, own.lng))
     const outcomes: ReadingOutcome[] = []
     for (const scenario of scenarios) {
       step()
-      if (depends.length === 0) {
-        // Nothing it takes from the place or the date is moved: it is as written in every scenario.
-        outcomes.push({ scenario, ...asWritten })
+      const skyline = await this.skylineAt(scenario.lat, scenario.lng)
+      if (!depends.includes("wind")) {
+        // Nothing it takes from the date is moved: only what the relief of the place hides of it.
+        outcomes.push({ scenario, ...judged(written, skyline) })
         continue
       }
       try {
         const profile = await this.sources.wind.profile(scenario.lat, scenario.lng, scenario.date)
-        outcomes.push({ scenario, ...judged(await this.bodiesOf(this.inWind(interpretation, profile))), groundWind: Winds.at(profile, 10) })
+        outcomes.push({ scenario, ...judged(compared(await this.bodiesOf(this.inWind(interpretation, profile))), skyline), groundWind: Winds.at(profile, 10) })
       }
       catch (error) {
-        outcomes.push({ scenario, ...asWritten, plausible: asWritten.plausible, error: (error as Error).message })
+        outcomes.push({ scenario, ...judged(written, skyline), error: (error as Error).message })
       }
     }
+    if (asWritten.hidden || outcomes.some(outcome => outcome.hidden)) depends.push("relief")
     const played = outcomes.filter(outcome => !outcome.error)
     const verdict = ScenarioSweep.verdict(asWritten.plausible ? "plausible" : "excluded", played.map(outcome => ({ scenario: outcome.scenario, plausible: outcome.plausible })))
     if (depends.length === 0) verdict.independent = true
@@ -422,14 +473,19 @@ export class ScenarioSweep {
       ]
       const iss = await this.issTrack(start, t)
       if (iss) tracks.push({ track: iss, kind: "satellite" })
+      const skyline = await this.skylineAt(scenario.lat, scenario.lng)
       for (const { track, kind } of tracks) {
-        const variant = search.fit(statement, track)
+        const fitted = search.fit(statement, track)
+        // Where the variant has it, a body below the skyline of the place is not what was seen.
+        const aim = fitted.verdict === "incompatible" ? undefined : track.at(fitted.parameters.clockMinutes)?.aim
+        const hidden = !!aim && !!skyline?.hides(aim.azimuthDeg, aim.altitudeDeg)
+        const variant = hidden ? { ...fitted, verdict: "incompatible" as const, reason: ScenarioSweep.RELIEF } : fitted
         let replay = byCandidate.get(track.id)
         if (!replay) {
           replay = { candidate: track.id, label: track.label, kind, outcomes: [], verdict: undefined as unknown as RobustnessVerdict }
           byCandidate.set(track.id, replay)
         }
-        replay.outcomes.push({ scenario, verdict: variant.verdict, cost: variant.cost, ...(variant.reason ? { reason: variant.reason } : {}) })
+        replay.outcomes.push({ scenario, verdict: variant.verdict, cost: variant.cost, ...(variant.reason ? { reason: variant.reason } : {}), ...(hidden ? { hidden } : {}) })
       }
     }
     const replays = [...byCandidate.values()]

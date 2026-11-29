@@ -2,7 +2,7 @@ import type { ScenarioSweepMessages } from "./ScenarioSweepMessages.js"
 
 export const scenarioSweepMessages_en = {
   heading: "Uncertain place and date:",
-  hint: "When the case leaves the place or the date open, each reading is played again in every scenario its candidates give (by default at their bounds: every candidate place, the first and the last date), with what it takes from the place and the date replaced by what that scenario gives: the wind archived there and then, for whatever the air carries. The candidates of the sky (the Moon, the planets, the bright stars, the ISS) are searched for from each place and at each instant. A verdict is robust when it is the same in every scenario, conditional otherwise. A reading is plausible in a scenario when it reproduces at least half of what the witness is on record as having said. The witness's position and the decor are not moved with the place.",
+  hint: "When the case leaves the place or the date open, each reading is played again in every scenario its candidates give (by default at their bounds: every candidate place, the first and the last date), with what it takes from the place and the date replaced by what that scenario gives: the wind archived there and then, for whatever the air carries. The candidates of the sky (the Moon, the planets, the bright stars, the ISS) are searched for from each place and at each instant. A verdict is robust when it is the same in every scenario, conditional otherwise. A reading is plausible in a scenario when it reproduces at least half of what the witness is on record as having said. The relief around each place is read (60 km around it, AWS Terrain Tiles): what a ridge hides from there, a body of the sky below the skyline or a body farther than a ridge, is not what was seen. The witness's position and the decor are not moved with the place.",
   noConditions: "The case states no uncertain place or date: every account is played where and when it says.",
   open: "Open: {places} candidate places; {dates}.",
   run: "Play every scenario",
@@ -29,6 +29,8 @@ export const scenarioSweepMessages_en = {
   independent: "depends on none of the conditions played",
   holdsIn: "holds in {holds} of {played} scenarios",
   dependsWind: "depends on the wind",
+  dependsRelief: "depends on the relief",
+  hiddenByRelief: "{n} behind the relief",
   alertsHeading: "Sky alerts",
   alertExcluded: "{name} incompatible in every scenario",
   alertPlausible: "{name} compatible in every scenario",
@@ -47,5 +49,57 @@ export const scenarioSweepMessages_en = {
   keep: "Keep the ticked scenarios as readings",
   kept: "{n} readings added to the case.",
   bodies: { Moon: "Moon", Venus: "Venus", Mars: "Mars", Jupiter: "Jupiter", Saturn: "Saturn", ISS: "ISS" },
-  scenarioTitle: "{title}, played {place} on {date}"
+  scenarioTitle: "{title}, played {place} on {date}",
+  form: {
+    heading: "What the case leaves open",
+    intro: "State here what the case leaves open: an interval of dates and candidate places, each with its reasons. Nothing is sampled: only the candidates stated are played.",
+    dates: "Dates",
+    from: "From",
+    to: "To",
+    each: "Each candidate",
+    eachInstant: "an instant",
+    eachDay: "a day, at each account's own time",
+    sweep: "Gone through",
+    modes: {
+      bounds: "their bounds",
+      step: "by steps",
+      points: "those listed",
+      deltas: "by deltas around each account"
+    },
+    placeModes: {
+      bounds: "every candidate",
+      step: "a grid",
+      points: "those listed",
+      deltas: "by deltas around each account"
+    },
+    stepMinutes: "Step",
+    points: "Dates",
+    pointsHint: "Dates (2023-10-15, played at each account's own time) or instants (2023-10-15T19:30), separated by commas",
+    deltasMinutes: "Deltas",
+    deltasMinutesHint: "Minutes from each account's own instant, separated by commas: -60, 60",
+    rationale: "Why",
+    places: "Candidate places",
+    add: "Add a candidate place",
+    remove: "Remove",
+    name: "Name",
+    lat: "Latitude",
+    lng: "Longitude",
+    "for": "For",
+    forHint: "The accounts this place is a candidate for: witnesses who stood apart each have their own, those who stood together share one. Every account when none is ticked.",
+    own: "Play each account's own place as well",
+    stepKm: "Step",
+    placePoints: "Places",
+    placePointsHint: "The candidate places to play",
+    deltasKm: "Deltas",
+    deltasKmHint: "East,north from each account's own place, in kilometres, pairs separated by semicolons: 5,0; -5,0",
+    keep: "Readings offered",
+    keepHint: "Which scenarios are ticked, once judged, to be kept as readings of the case",
+    keeps: {
+      telling: "the telling ones",
+      robust: "those of robust verdicts",
+      conditional: "those of conditional verdicts",
+      all: "all",
+      none: "none"
+    }
+  }
 } satisfies ScenarioSweepMessages

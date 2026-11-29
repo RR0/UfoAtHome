@@ -18,6 +18,11 @@ export interface AwsTerrariumElevationProviderOptions {
   fetchImpl?: typeof fetch
   /** {z}/{x}/{y} placeholders. Defaults to AWS's public, keyless elevation-tiles-prod bucket. */
   tileUrlTemplate?: string
+  /**
+   * The RGBA pixels of a tile's PNG, 256 × 256: a canvas draws it when absent, which only a page has. A script decodes it itself (see
+   * scripts/PngPixels.ts).
+   */
+  decodeTile?: (png: ArrayBuffer) => Promise<Uint8Array | Uint8ClampedArray>
 }
 
 /**
@@ -28,6 +33,7 @@ export interface AwsTerrariumElevationProviderOptions {
 export class AwsTerrariumElevationProvider implements ElevationProvider {
   private readonly fetchImpl: typeof fetch
   private readonly tileUrlTemplate: string
+  private readonly decodeTile: (png: ArrayBuffer) => Promise<Uint8Array | Uint8ClampedArray>
 
   constructor(options: AwsTerrariumElevationProviderOptions = {}) {
     // fetch.bind(globalThis), not the bare `fetch` reference — an unbound fetch loses its
@@ -35,6 +41,7 @@ export class AwsTerrariumElevationProvider implements ElevationProvider {
     // as `this.fetchImpl(url)` here.
     this.fetchImpl = options.fetchImpl ?? fetch.bind(globalThis)
     this.tileUrlTemplate = options.tileUrlTemplate ?? "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"
+    this.decodeTile = options.decodeTile ?? (png => AwsTerrariumElevationProvider.drawn(png))
   }
 
   async getElevationGrid(bounds: GeoBounds, resolution: { width: number; height: number }): Promise<ElevationGrid> {
@@ -78,14 +85,7 @@ export class AwsTerrariumElevationProvider implements ElevationProvider {
     const url = this.tileUrlTemplate.replace("{z}", String(tile.z)).replace("{x}", String(tile.x)).replace("{y}", String(tile.y))
     const response = await this.fetchImpl(url)
     if (!response.ok) throw new Error(`Elevation tile fetch failed (${response.status}): ${url}`)
-    const bitmap = await createImageBitmap(await response.blob())
-    const canvas = document.createElement("canvas")
-    canvas.width = TILE_SIZE_PX
-    canvas.height = TILE_SIZE_PX
-    const ctx = canvas.getContext("2d")
-    if (!ctx) throw new Error("2D canvas context unavailable")
-    ctx.drawImage(bitmap, 0, 0)
-    const { data } = ctx.getImageData(0, 0, TILE_SIZE_PX, TILE_SIZE_PX)
+    const data = await this.decodeTile(await response.arrayBuffer())
     const offsetX = (tile.x - originTile.x) * TILE_SIZE_PX
     const offsetY = (tile.y - originTile.y) * TILE_SIZE_PX
     for (let py = 0; py < TILE_SIZE_PX; py++) {
@@ -97,6 +97,18 @@ export class AwsTerrariumElevationProvider implements ElevationProvider {
         combined[dstY * rasterSize + dstX] = height
       }
     }
+  }
+
+  /** The RGBA pixels of a tile's PNG, as a canvas draws it. */
+  private static async drawn(png: ArrayBuffer): Promise<Uint8ClampedArray> {
+    const bitmap = await createImageBitmap(new Blob([png]))
+    const canvas = document.createElement("canvas")
+    canvas.width = TILE_SIZE_PX
+    canvas.height = TILE_SIZE_PX
+    const ctx = canvas.getContext("2d")
+    if (!ctx) throw new Error("2D canvas context unavailable")
+    ctx.drawImage(bitmap, 0, 0)
+    return ctx.getImageData(0, 0, TILE_SIZE_PX, TILE_SIZE_PX).data
   }
 
   private sampleAt(lat: number, lng: number, zoom: number, originTile: TileCoord, combined: Float32Array, rasterSize: number): number {

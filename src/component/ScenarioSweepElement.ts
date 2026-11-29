@@ -3,11 +3,13 @@ import type { CaseJson } from "../engine/persistence/caseJson.js"
 import type { SightingRecordingJson } from "../engine/persistence/sightingJson.js"
 import type { SaidText } from "../engine/model/SaidText.js"
 import type { CaseSweep, JudgeSummary, ReadingReplay } from "../engine/scenario/ScenarioSweep.js"
-import type { Scenario } from "../engine/scenario/UncertainConditions.js"
+import type { Scenario, UncertainConditionsJson } from "../engine/scenario/UncertainConditions.js"
 import type { WindSource } from "../engine/scenario/WindProfiles.js"
 import { HostLocale, selectLocale } from "../i18n/locale.js"
 import { HintElement } from "./HintElement.js"
 import { ScenarioSweepWords } from "./ScenarioSweepWords.js"
+import { UncertainConditionsForm } from "./UncertainConditionsForm.js"
+import { InputFont } from "./InputFont.js"
 import type { ScenarioSweepMessages } from "./messages/ScenarioSweepMessages.js"
 import { SCENARIO_SWEEP_MESSAGES, UFO_SUPPORTED_LANGUAGES, type UfoLanguage } from "./messages/index.js"
 
@@ -19,6 +21,8 @@ export interface ScenarioSweepHost {
   load(url: string): Promise<SightingRecordingJson>
   /** Adds the readings kept, each as a reading of the account the reading it was played from reads; says how many were added. */
   keep(readings: { recording: SightingRecordingJson, title: SaidText, readingUrl: string }[]): number
+  /** Writes the case's uncertain conditions, undefined when it leaves nothing open: absent, and the conditions are only read. */
+  setConditions?(conditions: UncertainConditionsJson | undefined): void
 }
 
 /**
@@ -27,7 +31,8 @@ export interface ScenarioSweepHost {
  * the scenarios it was played in, the telling ones ticked; those ticked are added to the case as readings when asked. The alerts of the
  * sky follow.
  *
- * Shown only for a case that states uncertain conditions. The sweep's code, and the archive of the wind, are fetched when it is run.
+ * The conditions themselves are stated in a form above it (see UncertainConditionsForm), where the host lets them be written; shown only
+ * for a case that states them otherwise. The sweep's code, the archive of the wind and the relief are fetched when it is run.
  */
 export class ScenarioSweepElement extends HTMLElement {
   static readonly TAG = "rr0-scenario-sweep"
@@ -53,6 +58,9 @@ th { font-weight: 600; opacity: .75; white-space: nowrap; }
 td.number { white-space: nowrap; font-variant-numeric: tabular-nums; }
 tr[data-plausible="false"] td { opacity: .7; }
 ul.alerts { margin: 4px 0; padding-left: 18px; }
+details.conditions > summary { font: 600 13px/1.4 var(--rr0-sans, system-ui, sans-serif); letter-spacing: 0; text-transform: none; opacity: 1; margin: 6px 0; }
+${InputFont.CSS}
+${UncertainConditionsForm.CSS}
 .note { opacity: .75; }
 ${HintElement.CSS}
 `
@@ -66,6 +74,8 @@ ${HintElement.CSS}
   private error?: string
   private note?: string
   private opened = false
+  /** Whether the form of the conditions is unfolded: at first, when the case states none yet. */
+  private formOpened?: boolean
   /** The scenarios ticked, by reading and scenario id. */
   private readonly ticked = new Set<string>()
   /** The wind archive of the last sweep, kept for the readings it writes. */
@@ -117,13 +127,18 @@ ${HintElement.CSS}
       const kept = new Map<string, string>()
       const wind = new OpenMeteoWindProfiles({ cache: { get: async key => kept.get(key), set: async (key, text) => { kept.set(key, text) } } })
       this.wind = wind
+      const [{ ReliefHorizon }, { AwsTerrariumElevationProvider }] = await Promise.all([
+        import("../engine/scenario/ReliefHorizon.js"), import("../modules/providers/terrain/AwsTerrariumElevationProvider.js")
+      ])
+      const elevation = new AwsTerrariumElevationProvider()
       const tle = new TleArchive()
       const m = this.messages!
       const sweeper = new ScenarioSweep({
         wind, load: url => host.load(url), limitAt: sun => visibleMagnitudeLimit(sun),
         kinds: INTERPRETATION_SOURCES.map(source => InterpretationKinds.of(source)),
         satellites: async date => (await tle.at(date))?.objects,
-        names: id => (m.bodies as Record<string, string>)[id]
+        names: id => (m.bodies as Record<string, string>)[id],
+        relief: (lat, lng) => ReliefHorizon.around(elevation, lat, lng)
       })
       let shown = 0
       this.result = await sweeper.sweep(host.caseJson(), {
@@ -195,9 +210,11 @@ ${HintElement.CSS}
 
   private draw(): void {
     const m = this.messages
-    const conditions = this.host?.caseJson().conditions
-    this.hidden = !conditions
-    if (!m || !conditions) {
+    const host = this.host
+    const conditions = host?.caseJson().conditions
+    const editable = !!host?.setConditions
+    this.hidden = !conditions && !editable
+    if (!m || !host || this.hidden) {
       this.shadowRoot!.replaceChildren()
       return
     }
@@ -208,20 +225,62 @@ ${HintElement.CSS}
     details.addEventListener("toggle", () => { this.opened = details.open })
     const summary = document.createElement("summary")
     summary.append(m.heading, HintElement.of(m.hint))
-    const words = this.words(m)
-    const places = conditions.places?.candidates?.length ?? 0
-    const dates = conditions.time ? `${words.instant(conditions.time.from)} – ${words.instant(conditions.time.to)}` : "–"
-    const open = Object.assign(document.createElement("p"), { textContent: m.open.replace("{places}", String(places)).replace("{dates}", dates) })
+    const open = document.createElement("p")
     const actions = document.createElement("div")
     actions.className = "actions"
-    const run = Object.assign(document.createElement("button"), { type: "button", className: "pill", textContent: m.run, disabled: this.state === "running" })
+    const run = Object.assign(document.createElement("button"), { type: "button", className: "pill", textContent: m.run })
     run.addEventListener("click", () => void this.run())
+    const said = () => {
+      const now = host.caseJson().conditions
+      open.textContent = this.openLine(now, m)
+      run.disabled = this.state === "running" || !now
+    }
+    said()
     actions.append(run)
     if (this.state === "running") actions.append(Object.assign(document.createElement("span"), { textContent: m.running.replace("{done}", String(this.progress.done)).replace("{total}", String(this.progress.total || "…")) }))
     if (this.state === "failed") actions.append(Object.assign(document.createElement("span"), { className: "note", textContent: m.failed.replace("{error}", this.error ?? "") }))
-    details.append(summary, open, actions)
-    if (this.result && this.state !== "running") details.append(...this.results(this.result, m, words))
+    details.append(summary)
+    if (editable) {
+      const fold = document.createElement("details")
+      fold.className = "conditions"
+      fold.open = this.formOpened ?? !conditions
+      fold.addEventListener("toggle", () => { this.formOpened = fold.open })
+      const form = new UncertainConditionsForm({
+        conditions: () => host.caseJson().conditions,
+        set: next => {
+          host.setConditions!(next)
+          said()
+        },
+        accounts: () => this.accounts(),
+        messages: () => m.form
+      })
+      fold.append(Object.assign(document.createElement("summary"), { textContent: m.form.heading }), form.element())
+      details.append(fold)
+    }
+    details.append(open, actions)
+    if (this.result && this.state !== "running") details.append(...this.results(this.result, m, this.words(m)))
     this.shadowRoot!.replaceChildren(style, details)
+  }
+
+  /** What the case leaves open, in a line: nothing, or its candidate places and its dates. */
+  private openLine(conditions: UncertainConditionsJson | undefined, m: ScenarioSweepMessages): string {
+    if (!conditions) return m.noConditions
+    const words = this.words(m)
+    const places = conditions.places?.candidates?.length ?? 0
+    const dates = conditions.time ? `${words.instant(conditions.time.from)} – ${words.instant(conditions.time.to)}` : "–"
+    return m.open.replace("{places}", String(places)).replace("{dates}", dates)
+  }
+
+  /** The accounts of the case a candidate place may be for: its observations, by event id, as they are called. */
+  private accounts(): { id: string, title: string }[] {
+    const json = this.host!.caseJson()
+    return (json.events ?? []).filter(event => event.eventType === "sighting" && !event.interpretationOf && event.id)
+      .map(event => ({ id: event.id!, title: this.said(event.title) || event.id! }))
+  }
+
+  private said(text: unknown): string {
+    return typeof text === "string" ? text
+      : typeof text === "object" && text !== null ? String((text as Record<string, string>)[this.language] ?? Object.values(text)[0] ?? "") : ""
   }
 
   private results(result: CaseSweep, m: ScenarioSweepMessages, words: ScenarioSweepWords): Node[] {
@@ -241,7 +300,8 @@ ${HintElement.CSS}
         box.dataset.robustness = reading.verdict.robustness
         box.append(Object.assign(document.createElement("div"), { textContent: titleOf(reading.url) }),
           Object.assign(document.createElement("div"), { className: "verdict", textContent: words.sentence(reading.verdict) }))
-        if (reading.depends.includes("wind")) box.append(Object.assign(document.createElement("div"), { className: "note", textContent: m.dependsWind }))
+        const depends = [reading.depends.includes("wind") ? m.dependsWind : "", reading.depends.includes("relief") ? m.dependsRelief : ""].filter(Boolean)
+        if (depends.length > 0) box.append(Object.assign(document.createElement("div"), { className: "note", textContent: depends.join(", ") }))
         if (!reading.verdict.independent) box.append(this.scenarioTable(reading, m, words, summaryOf))
         nodes.push(box)
       }
@@ -285,7 +345,8 @@ ${HintElement.CSS}
       cell.append(tick)
       const wind = outcome.groundWind ? m.windValue.replace("{toward}", String(Math.round(outcome.groundWind.towardDeg))).replace("{speed}", QuantityElement.say(outcome.groundWind.speedMS, "m/s", 1)) : ""
       row.append(cell, Object.assign(document.createElement("td"), { textContent: `${outcome.plausible ? "✓" : "✗"} ${words.scenario(outcome.scenario)}` }),
-        Object.assign(document.createElement("td"), { className: "number", textContent: outcome.error ?? summaryOf(outcome.said) }),
+        Object.assign(document.createElement("td"), { className: "number", textContent: outcome.error
+          ?? `${summaryOf(outcome.said)}${outcome.hidden ? `, ${m.hiddenByRelief.replace("{n}", String(outcome.hidden))}` : ""}` }),
         Object.assign(document.createElement("td"), { className: "number", textContent: outcome.error ? "" : summaryOf(outcome.drawn) }),
         Object.assign(document.createElement("td"), { className: "number", textContent: wind }))
     }

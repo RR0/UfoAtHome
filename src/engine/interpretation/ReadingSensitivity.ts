@@ -53,6 +53,8 @@ export interface ReadingComparison {
   said?: { azimuthDeg: number, altitudeDeg: number }
   /** Where the body is seen. */
   predicted: { azimuthDeg: number, altitudeDeg: number }
+  /** How far from the eye the body seen is, in metres: what a ridge nearer than it hides it behind (see ReliefHorizon). */
+  distanceM?: number
   /** Degrees between the two, when a direction was said. */
   separationDeg?: number
   /** Whether nothing said then contradicts it. */
@@ -404,6 +406,7 @@ export class ReadingSensitivity {
           t, sourceId: reading.sourceId,
           ...(aspects.direction && reading.stated.aim ? { said: { azimuthDeg: reading.stated.aim.azimuthDeg, altitudeDeg: reading.stated.aim.altitudeDeg } } : {}),
           predicted: { azimuthDeg: reading.predicted.aim.azimuthDeg, altitudeDeg: reading.predicted.aim.altitudeDeg },
+          ...ReadingSensitivity.distanceOf(states, reading.bodyId, eye),
           ...(aspects.direction && reading.separationDeg !== undefined ? { separationDeg: reading.separationDeg } : {}),
           agrees: counted.length === 0,
           ...(counted.length > 0 ? { contradicted: [...new Set(counted)] as ("direction" | "size")[] } : {})
@@ -411,6 +414,13 @@ export class ReadingSensitivity {
       }
     }
     return found
+  }
+
+  /** How far the body `bodyId` stands from `eye`, the nearest of an ensemble's members when it is one (see BodyJson.ensemble). */
+  private static distanceOf(states: readonly BodyState[], bodyId: string, eye: LocalPoint): { distanceM?: number } {
+    const members = states.filter(state => state.id === bodyId || state.ensemble === bodyId)
+    if (members.length === 0) return {}
+    return { distanceM: Math.min(...members.map(state => Math.hypot(state.eastM - eye.eastM, state.northM - eye.northM, state.upM - eye.upM))) }
   }
 
   /** The share of what the reading as written explains that `outcomes` reproduces: a comparison gone missing (a body moved later is not

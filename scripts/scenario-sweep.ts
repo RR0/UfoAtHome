@@ -14,6 +14,7 @@
  *   --json=out.json            writes the whole sweep as JSON
  *   --readings=a.json,b.json   only these readings; --accounts=w1-1,w3-1 only these accounts; --no-sky: no candidate of the sky
  *   --conditions=c.json        the uncertain conditions to sweep, instead of the case's own
+ *   --no-relief                every place flat: its relief is not read (AWS Terrain Tiles, s3.amazonaws.com, 60 km around each place)
  *   --cache=dir                where the winds fetched are kept (node_modules/.cache/scenario-wind when absent): Open-Meteo is asked
  *                              each day of each place once, again later when it refuses (429)
  */
@@ -31,6 +32,9 @@ import type { CaseJson, CaseEventJson } from "../src/engine/persistence/caseJson
 import type { SightingRecordingJson } from "../src/engine/persistence/sightingJson.js"
 import { Provenance } from "../src/engine/persistence/Provenance.js"
 import { ScenarioSweepWords } from "../src/component/ScenarioSweepWords.js"
+import { ReliefHorizon } from "../src/engine/scenario/ReliefHorizon.js"
+import { AwsTerrariumElevationProvider } from "../src/modules/providers/terrain/AwsTerrariumElevationProvider.js"
+import { PngPixels } from "./PngPixels.js"
 import type { ScenarioSweepMessages } from "../src/component/messages/ScenarioSweepMessages.js"
 import { scenarioSweepMessages_en } from "../src/component/messages/ScenarioSweepMessages_en.js"
 import { scenarioSweepMessages_fr } from "../src/component/messages/ScenarioSweepMessages_fr.js"
@@ -69,8 +73,10 @@ const load = async (url: string) => {
   if (!recordings.has(url)) recordings.set(url, JSON.parse(readFileSync(join(dir, url), "utf8")))
   return recordings.get(url)!
 }
+const elevation = new AwsTerrariumElevationProvider({ decodeTile: async png => PngPixels.decode(png).rgba })
 const sweeper = new ScenarioSweep({
   wind, kinds, load, limitAt: sun => visibleMagnitudeLimit(sun),
+  ...(flag("no-relief") ? {} : { relief: (lat: number, lng: number) => ReliefHorizon.around(elevation, lat, lng) }),
   satellites: async date => (await tle.at(date))?.objects,
   names: id => (m.bodies as Record<string, string>)[id]
 })
@@ -105,13 +111,13 @@ for (const account of result.accounts) {
   console.log(`\n${m.account} ${account.eventId ?? account.url}: ${said(account.title)}`)
   for (const reading of account.readings) {
     console.log(`  ${m.reading} ${reading.url}`)
-    console.log(`    ${words.sentence(reading.verdict)}${reading.depends.includes("wind") ? ` — ${m.dependsWind}` : ""}`)
+    console.log(`    ${words.sentence(reading.verdict)}${reading.depends.includes("wind") ? `, ${m.dependsWind}` : ""}${reading.depends.includes("relief") ? `, ${m.dependsRelief}` : ""}`)
     if (reading.verdict.independent) continue
     console.log(`    ${m.asWritten.padEnd(44)} ${m.said} ${summary(reading.asWritten.said)} | ${m.drawn} ${summary(reading.asWritten.drawn)}`)
     for (const outcome of reading.outcomes) {
       const w = outcome.groundWind ? m.windValue.replace("{toward}", String(Math.round(outcome.groundWind.towardDeg))).replace("{speed}", outcome.groundWind.speedMS.toFixed(1)) : ""
       const kept = reading.kept.includes(outcome.scenario) ? " *" : ""
-      console.log(`    ${(outcome.scenario.id + kept).padEnd(44)} ${outcome.error ? outcome.error : `${outcome.plausible ? "+" : "-"} ${m.said} ${summary(outcome.said)} | ${m.drawn} ${summary(outcome.drawn)} | ${w}`}`)
+      console.log(`    ${(outcome.scenario.id + kept).padEnd(44)} ${outcome.error ? outcome.error : `${outcome.plausible ? "+" : "-"} ${m.said} ${summary(outcome.said)} | ${m.drawn} ${summary(outcome.drawn)} | ${w}${outcome.hidden ? ` | ${m.hiddenByRelief.replace("{n}", String(outcome.hidden))}` : ""}`}`)
     }
   }
   if (account.skyNote) console.log(`  (${account.skyNote})`)

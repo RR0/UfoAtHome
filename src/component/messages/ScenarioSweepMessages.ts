@@ -43,8 +43,11 @@ export interface ScenarioSweepMessages {
   independent: string
   /** It holds in `{holds}` scenarios of `{played}`. */
   holdsIn: string
-  /** What the reading depends on: the wind. */
+  /** What the reading depends on: the wind, the relief of the place. */
   dependsWind: string
+  dependsRelief: string
+  /** In a scenario: `{n}` of the comparisons the relief of the place hides. */
+  hiddenByRelief: string
   /** The alerts of the sky: a candidate incompatible, compatible, or compatible only `{where}`, in every scenario of an account. */
   alertsHeading: string
   alertExcluded: string
@@ -72,4 +75,50 @@ export interface ScenarioSweepMessages {
   bodies: { Moon: string, Venus: string, Mars: string, Jupiter: string, Saturn: string, ISS: string }
   /** The title of a reading played under a scenario: `{title}`, `{place}` with its preposition (see atPlaces, atOwnPlace), on `{date}`. */
   scenarioTitle: string
+  /** The form of the conditions themselves (see UncertainConditionsForm). */
+  form: ScenarioSweepFormMessages
+}
+
+/** What the form of a case's uncertain conditions says. */
+export interface ScenarioSweepFormMessages {
+  /** Its fold, and what the case's conditions are, before the fields. */
+  heading: string
+  intro: string
+  dates: string
+  from: string
+  to: string
+  /** Whether a candidate date is a day, played at each account's own time of day, or an instant. */
+  each: string
+  eachInstant: string
+  eachDay: string
+  /** How the candidates are gone through, dates and places. */
+  sweep: string
+  modes: { bounds: string, step: string, points: string, deltas: string }
+  placeModes: { bounds: string, step: string, points: string, deltas: string }
+  stepMinutes: string
+  points: string
+  pointsHint: string
+  deltasMinutes: string
+  deltasMinutesHint: string
+  rationale: string
+  places: string
+  add: string
+  remove: string
+  name: string
+  lat: string
+  lng: string
+  /** The accounts a place is a candidate for, every one when none is ticked. */
+  for: string
+  forHint: string
+  /** Whether each account's own place is played as well. */
+  own: string
+  stepKm: string
+  placePoints: string
+  placePointsHint: string
+  deltasKm: string
+  deltasKmHint: string
+  /** Which scenarios are offered as readings once judged. */
+  keep: string
+  keepHint: string
+  keeps: { telling: string, robust: string, conditional: string, all: string, none: string }
 }

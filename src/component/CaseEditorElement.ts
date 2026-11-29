@@ -2160,8 +2160,8 @@ export class CaseEditorElement extends HTMLElement {
   }
 
   /**
-   * Offers to play the case's readings over the scenarios its uncertain place and date give (see ScenarioSweepElement), under the events,
-   * for a case that states them: the readings kept are added to the case as readings of the accounts they read.
+   * Offers to state what the case leaves open of its place and date, and to play its readings over the scenarios they give (see
+   * ScenarioSweepElement), under the events: the readings kept are added to the case as readings of the accounts they read.
    */
   private sweepScenarios(session: CaseSession): void {
     ScenarioSweepElement.register()
@@ -2185,6 +2185,12 @@ export class CaseEditorElement extends HTMLElement {
         }
         if (added > 0) this.refreshOverview()
         return added
+      },
+      setConditions: conditions => {
+        if (conditions) session.json.conditions = conditions
+        else delete session.json.conditions
+        session.touch()
+        this.scheduleDirtyCheck()
       }
     })
   }
