@@ -24,7 +24,7 @@
  *
  * Run with: node --import tsx scripts/data/cases/pr135/build_pr135.ts
  */
-import { readFileSync, writeFileSync } from "node:fs"
+import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import type { SceneReference } from "../../../../src/engine/model/Reference.js"
@@ -525,9 +525,18 @@ function seaReading() {
 }
 
 function main(): void {
+  // Written over the file already there, keeping what other tools added to it, as Lubbock's generator does: its cover, and its snapshots
+  // taken by scripts/snapshot.
   const write = (name: string, value: Record<string, unknown>) => {
     const { speeds: _speeds, ...recording } = value
-    writeFileSync(path.join(demoData, name), JSON.stringify(recording) + "\n")
+    const file = path.join(demoData, name)
+    const kept: Record<string, unknown> = {}
+    if (existsSync(file)) {
+      const before = JSON.parse(readFileSync(file, "utf8")) as Record<string, unknown>
+      if (before.image !== undefined) kept.image = before.image
+      if (before.snapshots !== undefined) kept.snapshots = before.snapshots
+    }
+    writeFileSync(file, JSON.stringify({ ...recording, ...kept }) + "\n")
   }
   write("observer-pr135.json", recording())
   const birds = birdsReading()

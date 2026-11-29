@@ -255,6 +255,20 @@ export class DemoCatalogue {
           }
         },
         {
+          id: "pr135",
+          src: "/demo-data/observer-pr135.json",
+          // The case, for the player: the video's own account and both readings, the crew's spheres and the article's birds.
+          playSrc: "/demo-data/case-pr135.json",
+          title: { en: "DOW-UAP-PR135, 2025", fr: "DOW-UAP-PR135, 2025", es: "DOW-UAP-PR135, 2025", it: "DOW-UAP-PR135, 2025" },
+          titleIsName: true,
+          blurb: {
+            en: "29 July 2025, 23:22, over the Persian Gulf. A military aircraft's infrared turret holds Qaruh Island when six points cross it, which the crew reported as six spheres at 480 mph; it then slews down to them and follows the group. Replayed in thermal from the released video, the six measured on it by the video analysis, with the crew's spheres at the sea and Haqq-Misra et al.'s birds at 4.5 km: both fit the directions, and the wingbeats are the birds'. How far down the turret looks while it follows is redacted, and assumed.",
+            fr: "29 juillet 2025, 23 h 22, au-dessus du golfe Persique. La tourelle infrarouge d'un appareil militaire tient l'île de Qaruh quand six points la traversent, que l'équipage rapporte comme six sphères à 480 mph ; elle pivote ensuite vers eux et suit le groupe. Rejoué en thermique d'après la vidéo publiée, les six mesurés dessus par l'analyse vidéo, avec les sphères de l'équipage à la mer et les oiseaux de Haqq-Misra et al. à 4,5 km : les deux s'accordent aux directions, et les battements sont ceux d'oiseaux. Jusqu'où la tourelle regarde vers le bas pendant qu'elle suit est caviardé, et supposé.",
+            es: "29 de julio de 2025, 23:22, sobre el golfo Pérsico. La torreta infrarroja de un avión militar mantiene la isla de Qaruh cuando seis puntos la cruzan, que la tripulación describió como seis esferas a 480 mph; luego gira hacia ellos y sigue al grupo. Reproducido en térmico a partir del vídeo publicado, los seis medidos en él por el análisis de vídeo, con las esferas de la tripulación al nivel del mar y las aves de Haqq-Misra et al. a 4,5 km: ambas encajan con las direcciones, y los aleteos son de aves. Hasta dónde mira hacia abajo la torreta mientras sigue al grupo está censurado, y se supone.",
+            it: "29 luglio 2025, 23:22, sopra il golfo Persico. La torretta a infrarossi di un aereo militare inquadra l'isola di Qaruh quando sei punti la attraversano, che l'equipaggio descrisse come sei sfere a 480 mph; poi ruota verso di loro e segue il gruppo. Riprodotto in termico dal video pubblicato, i sei misurati su di esso dall'analisi video, con le sfere dell'equipaggio al livello del mare e gli uccelli di Haqq-Misra et al. a 4,5 km: entrambe concordano con le direzioni, e i battiti d'ala sono di uccelli. Quanto in basso guarda la torretta mentre segue il gruppo è oscurato, e ipotizzato."
+          }
+        },
+        {
           id: "trans-en-provence",
           src: "/demo-data/observer-trans-en-provence.json",
           playSrc: "/demo-data/case-trans-en-provence.json",
