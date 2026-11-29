@@ -10,6 +10,8 @@ import { InterpretationKinds } from "../../../src/modules/interpretations/Interp
 import { INTERPRETATION_SOURCES } from "../../../src/modules/interpretations/interpretationSources.js"
 import { computeBodyPosition } from "../../../src/engine/astronomy/CelestialPositions.js"
 import { visibleMagnitudeLimit } from "../../../src/render3d/skyColors.js"
+import { ReliefHorizon } from "../../../src/engine/scenario/ReliefHorizon.js"
+import { TestRelief } from "./TestRelief.js"
 
 const kinds = INTERPRETATION_SOURCES.map(source => InterpretationKinds.of(source))
 const said = (value: unknown) => ({ value, basis: "stated", rationale: "the witness's sketch" })
@@ -215,5 +217,42 @@ describe("The verdict over the scenarios", () => {
     const outcomes = [["own", "2020-04-15T22:00", true], ["own", "2020-04-16T22:00", false], ["far", "2020-04-15T22:00", false], ["far", "2020-04-16T22:00", false]] as const
     const verdict = ScenarioSweep.verdict("plausible", outcomes.map(([p, l, plausible]) => ({ scenario: scenario(p, l), plausible })))
     expect(verdict.onlyIf).toEqual({ scenarios: ["own@2020-04-15T22:00"] })
+  })
+})
+
+describe("The relief of each place a scenario is played at", () => {
+  /** A light 20 km east, 10° up, standing still: what the witness says, at home. */
+  const far20 = {
+    version: 4, id: "2020-04-15-Test-far-light", time: "2020-04-15T22:00:00", place: { name: "Home", locations: [{ lat: 48, lng: 2 }] },
+    interpretation: {
+      title: { en: "A light far east" },
+      bodies: [{ id: "lamp", explains: ["light"], model: { id: "ellipsoid" },
+        track: [0, 10000].map(t => ({ t, eastM: 20_000, northM: 0, altitudeM: 20_000 * Math.tan(10 * Math.PI / 180), sizeM: { widthM: 30, lengthM: 30, heightM: 30 } })) }]
+    }
+  } as unknown as SightingRecordingJson
+  /** Flat at home; far away, a massif 5 km east stands 2000 m high, some 21° up. */
+  const relief = async (lat: number, lng: number) => ReliefHorizon.of(TestRelief.grid(
+    { south: lat - 0.6, north: lat + 0.6, west: lng - 0.8, east: lng + 0.8 }, lat < 40 ? TestRelief.ridgeEast(5000, 2000) : () => 100), lat, lng)
+
+  it("hides what stands behind a ridge there: a reading that depends on no wind becomes conditional on the place", async () => {
+    const sweep = await new ScenarioSweep({ wind: winds, kinds, load: async url => ({ "account.json": account(), "gossamer.json": far20 } as Record<string, SightingRecordingJson>)[url], limitAt: sun => visibleMagnitudeLimit(sun), relief })
+      .sweep(caseOf({ time: twoDays, places: { candidates: [far] } }), { sky: false })
+    const replay = sweep.accounts[0].readings[0]
+    expect(replay.depends).toEqual(["relief"])
+    expect(replay.asWritten.plausible).toBe(true)
+    expect(replay.outcomes.map(o => [o.scenario.placeId, o.plausible, o.hidden ?? 0])).toEqual([
+      ["own", true, 0], ["own", true, 0], ["far", false, 3], ["far", false, 3]
+    ])
+    expect(replay.verdict).toMatchObject({ robustness: "conditional", onlyIf: { places: ["own"] } })
+  })
+
+  it("leaves a comparison alone when the ground is flat or the body nearer than the ridge", async () => {
+    const skyline = await relief(30, 2)
+    const comparison = { t: 0, sourceId: "light", predicted: { azimuthDeg: 90, altitudeDeg: 10 }, agrees: true }
+    expect(ScenarioSweep.behindRelief([comparison], undefined).hidden).toBe(0)
+    expect(ScenarioSweep.behindRelief([{ ...comparison, distanceM: 1000 }], skyline).hidden).toBe(0)
+    const hidden = ScenarioSweep.behindRelief([{ ...comparison, distanceM: 20_000 }], skyline)
+    expect(hidden.hidden).toBe(1)
+    expect(hidden.comparisons[0]).toMatchObject({ agrees: false, contradicted: ["direction"] })
   })
 })

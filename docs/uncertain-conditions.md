@@ -237,7 +237,10 @@ the GEIPAN considers for 2027, with its robustness to the place and the date.
   reading's verdict and its scenarios (`*` marks those kept), then the alerts; `--write` writes the kept scenarios as readings
   beside the case and adds them after their account's readings. Behind a proxy (the sandbox), Node's `fetch` needs
   `NODE_USE_ENV_PROXY=1`.
-- The case editor, under the events (`rr0-scenario-sweep`, shown only for a case that states `conditions`): a button plays every
+- The case editor, under the events (`rr0-scenario-sweep`): its fold "What the case leaves open" (`UncertainConditionsForm`, 2026-11-29)
+  writes the `conditions` themselves (the two instants, a day or an instant, how they are gone through, why; each candidate place with
+  its name, latitude, longitude, why and the accounts it is for; whether each account's own place is played; which scenarios are
+  offered), unfolded at first when the case states none; the block goes from the case when nothing is left open. A button plays every
   scenario, each reading's verdict is shown with its scenarios, the telling ones ticked; the ticked ones are added to the case as
   readings, titled in four languages.
 - `CandidateSearch` now also tries a **date shifted** by a day either way (2 % of witnesses, 2.05 σ, `single`) and a **heading
@@ -267,11 +270,26 @@ compatible only on the 15th and Saturn in every scenario for witness 4's second 
 Antares and Fomalhaut compatible in every scenario for some evening accounts, Arcturus only on the 14th for
 witness 5 at 19:37. A compatible star is the laws' ±45° on a heading estimated by eye, not a finding.
 
+### The relief of each place (2026-11-29)
+
+The sweep reads the ground around each place it plays (`SweepSources.relief`, `ReliefHorizon`): AWS Terrain Tiles (SRTM, keyless),
+60 km around, a grid of 257 postings a side (some 470 m apart), walked along each degree of azimuth from an eye 1.7 m above the
+ground, each sample lowered by the Earth's curve as a refraction of 0.13 leaves it. What a ridge hides is not what was seen:
+
+- a body of a reading farther than a ridge that stands over it (by more than 0.1°, ground within 500 m or 3 % of the body not counted,
+  so that a light on a summit stands on it) has its direction contradicted in that scenario, and is counted as hidden ("1353 behind the
+  relief"); a reading so hidden somewhere depends on the relief (`Dependency` "relief"), and is no longer "independent";
+- a candidate of the sky below the skyline where the variant has it is incompatible in that scenario (reason `relief`);
+- the reading as written is judged with the relief of the account's own place.
+
+The script reads the tiles without a canvas (`scripts/PngPixels.ts`, `--no-relief` to keep every place flat). On the Western U.S.
+Event, the Black Mountain lights (62 km) are hidden behind the relief from the Pahranagat refuge in every comparison and seen from the
+place assumed: "conditional (only if at the place assumed)".
+
 ### Limits
 
-- The witness's own position, road and decor are not moved with the place, nor the relief: a horizon, an obstruction light hidden
-  by a ridge, is not played (the Black Mountain lights, Jupiter clearing the ranges). The relief at each candidate place is the next
-  dependency to add.
+- The witness's own position, road and decor are not moved with the place: the bodies of a reading stay where they were from the
+  witness, the relief of the new place judging them there. Bodies within 500 m of the eye are never hidden: the grid is coarser.
 - Only the wind is taken from the place and the date for what a reading places; what a kind computes from the date otherwise
   (a satellite, a re-entry in a reading) is not replayed.
 - The size is not judged in a scenario's verdict (above).

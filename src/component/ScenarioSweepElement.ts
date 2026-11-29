@@ -343,11 +343,13 @@ ${HintElement.CSS}
       })
       const cell = document.createElement("td")
       cell.append(tick)
+      // What the relief hid, beside the judge that counted it: what was said, or what is drawn when nothing was said.
+      const saidJudges = outcome.said.compared > 0
+      const hidden = outcome.hidden ? `, ${m.hiddenByRelief.replace("{n}", String(outcome.hidden))}` : ""
       const wind = outcome.groundWind ? m.windValue.replace("{toward}", String(Math.round(outcome.groundWind.towardDeg))).replace("{speed}", QuantityElement.say(outcome.groundWind.speedMS, "m/s", 1)) : ""
       row.append(cell, Object.assign(document.createElement("td"), { textContent: `${outcome.plausible ? "✓" : "✗"} ${words.scenario(outcome.scenario)}` }),
-        Object.assign(document.createElement("td"), { className: "number", textContent: outcome.error
-          ?? `${summaryOf(outcome.said)}${outcome.hidden ? `, ${m.hiddenByRelief.replace("{n}", String(outcome.hidden))}` : ""}` }),
-        Object.assign(document.createElement("td"), { className: "number", textContent: outcome.error ? "" : summaryOf(outcome.drawn) }),
+        Object.assign(document.createElement("td"), { className: "number", textContent: outcome.error ?? `${summaryOf(outcome.said)}${saidJudges ? hidden : ""}` }),
+        Object.assign(document.createElement("td"), { className: "number", textContent: outcome.error ? "" : `${summaryOf(outcome.drawn)}${saidJudges ? "" : hidden}` }),
         Object.assign(document.createElement("td"), { className: "number", textContent: wind }))
     }
     const scroll = document.createElement("div")

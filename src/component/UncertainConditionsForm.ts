@@ -32,7 +32,9 @@ export class UncertainConditionsForm {
 .conditions-form .row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
 .conditions-form label { display: inline-flex; align-items: center; gap: 6px; }
 .conditions-form label.wide { display: grid; gap: 4px; width: 100%; }
-.conditions-form textarea { width: 100%; box-sizing: border-box; min-height: 3.2em; resize: vertical; }
+.conditions-form :is(input:not([type="checkbox"]), textarea) { box-sizing: border-box; padding: .3em .5em; border: 1px solid var(--line-strong, color-mix(in srgb, currentColor 40%, transparent));
+  border-radius: var(--rr0-field-radius, 4px); background: var(--ground, Field); color: var(--ink, FieldText); color-scheme: light dark; }
+.conditions-form textarea { width: 100%; min-height: 3.2em; resize: vertical; }
 .conditions-form input[type="number"] { width: 7em; }
 .conditions-form input.coordinate { width: 10em; }
 .conditions-form input.name { width: 26em; max-width: 100%; }

@@ -49,6 +49,55 @@ describe("The sweep of a case's uncertain place and date, in its editor", () => 
     expect(element.hidden).toBe(true)
   })
 
+  it("states what the case leaves open in a form, when the case can be written: dates, candidate places and the accounts they are for", async () => {
+    ScenarioSweepElement.register()
+    const element = document.createElement(ScenarioSweepElement.TAG) as ScenarioSweepElement
+    document.body.append(element)
+    const json: CaseJson = { events: [{ type: "event", eventType: "sighting", id: "w1", title: "The light", url: "account.json" }] }
+    const written: unknown[] = []
+    element.show({
+      caseJson: () => json, load: async () => account, keep: () => 0,
+      setConditions: conditions => {
+        if (conditions) json.conditions = conditions
+        else delete json.conditions
+        written.push(structuredClone(conditions))
+      }
+    })
+    await expect.poll(() => element.shadowRoot!.querySelector(".conditions-form")).toBeTruthy()
+    const root = element.shadowRoot!
+    expect(element.hidden).toBe(false)
+    expect(root.textContent).toContain("The case states no uncertain place or date")
+    expect(root.querySelector<HTMLButtonElement>("button.pill")!.disabled).toBe(true)
+    const type = (field: HTMLInputElement | HTMLTextAreaElement, value: string) => {
+      field.value = value
+      field.dispatchEvent(new Event("input"))
+    }
+    const [from, to] = [...root.querySelectorAll<HTMLInputElement>("input[type=datetime-local]")]
+    type(from, "2020-04-15T12:00")
+    expect(json.conditions).toBeUndefined()
+    type(to, "2020-04-16T23:00")
+    expect(json.conditions).toEqual({ time: { from: "2020-04-15T12:00", to: "2020-04-16T23:00" } })
+    expect(root.querySelector<HTMLButtonElement>("button.pill")!.disabled).toBe(false)
+    expect(root.textContent).toContain("Open: 0 candidate places")
+    ;[...root.querySelectorAll<HTMLButtonElement>("button")].find(button => button.textContent === "Add a candidate place")!.click()
+    const box = root.querySelector(".candidate")!
+    type(box.querySelector<HTMLInputElement>("input.name")!, "Far away")
+    const [lat, lng] = [...box.querySelectorAll<HTMLInputElement>("input.coordinate")]
+    type(lat, "30")
+    type(lng, "2")
+    type(box.querySelector("textarea")!, "the road the witness named")
+    const tick = box.querySelector<HTMLInputElement>("input[type=checkbox][data-account=w1]")!
+    tick.checked = true
+    tick.dispatchEvent(new Event("change"))
+    expect(json.conditions!.places).toEqual({ candidates: [{ id: "place", place: { name: "Far away", locations: [{ lat: 30, lng: 2 }] }, rationale: "the road the witness named", for: ["w1"] }] })
+    expect(root.textContent).toContain("Open: 1 candidate places")
+    // Its dates emptied and its place removed, the case leaves nothing open.
+    type(from, "")
+    ;[...root.querySelectorAll<HTMLButtonElement>("button")].find(button => button.textContent === "Remove")!.click()
+    expect(json.conditions).toBeUndefined()
+    expect(written.at(-1)).toBeUndefined()
+  })
+
   it("plays every scenario, says each reading's verdict and the sky's alerts, and keeps the scenarios ticked", async () => {
     vi.stubGlobal("fetch", vi.fn(async (url: string) => String(url).includes("open-meteo") ? new Response(JSON.stringify(answer(String(url)))) : new Response("", { status: 404 })))
     ScenarioSweepElement.register()
