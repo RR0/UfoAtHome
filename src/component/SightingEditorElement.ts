@@ -88,6 +88,7 @@ import { ObserverProviders } from "../engine/observer/ObserverProviders.js"
 import { register as registerPopoverPicker } from "./PopoverPickerElement.js"
 import type { PopoverPickerElement, PickerNode } from "./PopoverPickerElement.js"
 import { DATE_INPUT_ELEMENT_NAME, register as registerDateInput } from "./DateInputElement.js"
+import { MediaMetadataElement } from "./media/MediaMetadataElement.js"
 import { INPUT_FILE_ELEMENT_NAME, InputFileElement, register as registerInputFile, type InputFilePick } from "./InputFileElement.js"
 import { DURATION_INPUT_ELEMENT_NAME, register as registerDurationInput } from "./DurationInputElement.js"
 import { POSITION_INPUT_ELEMENT_NAME, register as registerPositionInput } from "./PositionInputElement.js"
@@ -231,6 +232,7 @@ const EMPTY_SOURCE_IDS: ReadonlySet<string> = new Set()
 registerUfo()
 registerScene()
 ShareDialogElement.register()
+MediaMetadataElement.register()
 
 const DEFAULT_SHAPE_SIZE = { width: 48, height: 28 }
 /** How long a tuned sound keeps playing after the last edit to it — long enough to judge the
@@ -1035,6 +1037,8 @@ export class SightingEditorElement extends HTMLElement {
   private readonly referenceTitleInput: HTMLInputElement
   /** Where the selected picture is: embedded from a file of the author's, or at an address (see InputFileElement). */
   private readonly referenceSourceInput: InputFileElement
+  /** What the selected reference's file says of itself (see MediaMetadataElement). */
+  private readonly referenceMetadata: MediaMetadataElement
   private readonly referenceKindSelect: HTMLSelectElement
   private readonly referenceCreditInput: HTMLInputElement
   private readonly referenceCreditUrlInput: HTMLInputElement
@@ -1875,6 +1879,7 @@ export class SightingEditorElement extends HTMLElement {
     this.deleteReferenceButton = this.shadow.getElementById("delete-reference") as HTMLButtonElement
     this.referenceTitleInput = this.shadow.getElementById("referenceTitle") as HTMLInputElement
     this.referenceSourceInput = this.shadow.getElementById("reference-source") as InputFileElement
+    this.referenceMetadata = this.shadow.getElementById("reference-metadata") as MediaMetadataElement
     this.referenceKindSelect = this.shadow.getElementById("referenceKind") as HTMLSelectElement
     this.referenceCreditInput = this.shadow.getElementById("referenceCredit") as HTMLInputElement
     this.referenceCreditUrlInput = this.shadow.getElementById("referenceCreditUrl") as HTMLInputElement
@@ -4899,6 +4904,10 @@ export class SightingEditorElement extends HTMLElement {
     this.referenceSourceInput.disabled = !hasSelection
     this.refreshLandmarkList()
     this.syncCanvasMode()
+    // A picture next to the recording is named relative to its file (mcminnville/mm1.jpg), read from there.
+    const src = reference?.src
+    this.referenceMetadata.source = !src ? undefined
+      : this.sourceUrl && !/^([a-z][a-z0-9+.-]*:|\/)/i.test(src) ? new URL(src, this.sourceUrl).href : src
     if (!reference) {
       this.referenceStatus.textContent = ""
       return

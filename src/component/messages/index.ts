@@ -1,6 +1,7 @@
 import { Messages } from "../../i18n/MessageCatalog.js"
 import type { CaseExportMessages } from "./CaseExportMessages.js"
 import type { ReadingSensitivityMessages } from "./ReadingSensitivityMessages.js"
+import type { MediaMetadataMessages } from "./MediaMetadataMessages.js"
 import type { VideoAnalysisMessages } from "./VideoAnalysisMessages.js"
 import type { HvsMessages } from "./HvsMessages.js"
 import type { ScenarioSweepMessages } from "./ScenarioSweepMessages.js"
@@ -149,6 +150,14 @@ const readingSensitivityLoaders: Record<UfoLanguage, () => Promise<ReadingSensit
 
 /** The texts of a reading's sensitivity, shown by the case's player and its editor alike (see ReadingSensitivityElement). */
 export const READING_SENSITIVITY_MESSAGES = Messages.catalog<ReadingSensitivityMessages>(readingSensitivityLoaders)
+
+/** The texts of what a picture's or a video's file says of itself (see MediaMetadataElement). */
+export const MEDIA_METADATA_MESSAGES = Messages.catalog<MediaMetadataMessages>({
+  en: () => import("./MediaMetadataMessages_en.js").then(m => m.mediaMetadataMessages_en),
+  fr: () => import("./MediaMetadataMessages_fr.js").then(m => m.mediaMetadataMessages_fr),
+  es: () => import("./MediaMetadataMessages_es.js").then(m => m.mediaMetadataMessages_es),
+  it: () => import("./MediaMetadataMessages_it.js").then(m => m.mediaMetadataMessages_it)
+})
 
 /** The texts of the analysis of a video (see VideoAnalysisElement). */
 export const VIDEO_ANALYSIS_MESSAGES = Messages.catalog<VideoAnalysisMessages>({

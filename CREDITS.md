@@ -21,6 +21,10 @@ attribution for.
   packs the film of an observation made by the player's video button into an MP4 file
   (`src/component/VideoExport.ts`). Loaded only when a film is asked for. Used unmodified; its source
   is that of the npm package `mediabunny`, at the version `package.json` names.
+- **[ExifReader](https://github.com/mattiasw/ExifReader)** by Mattias Wallander, [MPL 2.0](https://www.mozilla.org/MPL/2.0/):
+  reads the EXIF, XMP, IPTC, ICC and PNG text of a picture, for what its file says of itself
+  (`src/component/media/MediaMetadataReader.ts`). Loaded only when a picture's metadata is shown. Used
+  unmodified; its source is that of the npm package `exifreader`, at the version `package.json` names.
 
 ## Lunar relief (`src/assets/lunar-relief.bin.gz`)
 

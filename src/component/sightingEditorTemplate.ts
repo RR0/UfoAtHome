@@ -651,6 +651,7 @@ export const html = `
     <h3 class="section-title"><span id="label-section-picture"></span></h3>
     <label><span id="label-reference-title"></span> <input id="referenceTitle" class="reference-field" type="text"/></label>
     <span class="input-file-row"><span id="label-reference-src"></span> <rr0-input-file id="reference-source" name="reference-source" accept="image/*,video/*" no-button placeholder="https://…/photo.jpg"></rr0-input-file></span>
+    <rr0-media-metadata id="reference-metadata"></rr0-media-metadata>
     <!-- Why the picture could not be read, right under where it was asked for (see PictureFailure). -->
     <span id="reference-failure" class="reference-failure" role="alert" hidden></span>
     <label><span id="label-reference-kind"></span>

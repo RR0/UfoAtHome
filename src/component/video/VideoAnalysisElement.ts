@@ -1,5 +1,6 @@
 import { HostLocale, selectLocale } from "../../i18n/locale.js"
 import { HintElement } from "../HintElement.js"
+import { MediaMetadataElement } from "../media/MediaMetadataElement.js"
 import { InputFileElement, INPUT_FILE_ELEMENT_NAME, register as registerInputFile, type InputFilePick } from "../InputFileElement.js"
 import type { VideoAnalysisMessages } from "../messages/VideoAnalysisMessages.js"
 import { UFO_SUPPORTED_LANGUAGES, VIDEO_ANALYSIS_MESSAGES, type UfoLanguage } from "../messages/index.js"
@@ -100,6 +101,8 @@ h3 { margin: 0 0 8px; font-size: 14px; }
    */
   onAdd?: (result: VideoAnalysisResult) => number
   private readonly video = document.createElement("video")
+  /** What the video's file says of itself (see MediaMetadataElement), under the form: its device, its software, a warning when generated. */
+  private readonly metadata = document.createElement(MediaMetadataElement.TAG) as MediaMetadataElement
   private readonly overlay = document.createElement("canvas")
   private readonly status = document.createElement("p")
   private file?: File
@@ -118,6 +121,7 @@ h3 { margin: 0 0 8px; font-size: 14px; }
     this.attachShadow({ mode: "open" })
     // A video of the reader's own, or one at an address (whose server has to let this page read it), as every file of the project is given.
     registerInputFile()
+    MediaMetadataElement.register()
     this.fileInput = document.createElement(INPUT_FILE_ELEMENT_NAME) as InputFileElement
     this.fileInput.setAttribute("name", "video")
     this.fileInput.setAttribute("accept", "video/*,.mp4,.mov,.webm,.mkv")
@@ -180,6 +184,7 @@ h3 { margin: 0 0 8px; font-size: 14px; }
     if (toS !== undefined) this.toInput.value = String(toS)
     this.stop()
     this.file = file
+    this.metadata.source = file
     this.frames = []
     this.meta = undefined
     if (this.videoUrl) URL.revokeObjectURL(this.videoUrl)
@@ -288,7 +293,7 @@ h3 { margin: 0 0 8px; font-size: 14px; }
         label(m.cameraHeight, this.cameraHeightInput, "m"), label(m.cameraDepression, this.cameraDepressionInput, "°")),
       this.worldTable)
     this.world.hidden = true
-    this.shadowRoot!.replaceChildren(style, heading, form, stage, this.status, this.addButton, this.trackList, this.table, this.chart.element, this.world, this.exportBar)
+    this.shadowRoot!.replaceChildren(style, heading, form, this.metadata, stage, this.status, this.addButton, this.trackList, this.table, this.chart.element, this.world, this.exportBar)
     this.chart.element.hidden = true
   }
 
