@@ -8,6 +8,7 @@ export const ufoMessages_fr: UfoMessages = {
   currentPosition: "Position actuelle",
   duration: "Durée",
   switchToElapsed: "cliquer pour afficher la durée écoulée",
+  clockTimeSeparator: "à",
   switchToClockTime: "cliquer pour afficher l'heure de l'observation",
   fullscreen: "Plein écran",
   exitFullscreen: "Quitter le plein écran",

@@ -175,6 +175,8 @@ export class UfoElement extends HTMLElement {
   private readonly milestoneCaption: HTMLElement
   private readonly timeStartLabel: HTMLElement
   private readonly timeEndLabel: HTMLElement
+  /** What stands between the two counters: "/" or, for the time of day, a word (see updateTimeLabelTitles). */
+  private readonly timeSeparator: HTMLElement
   /** The one shape the position and the length share, and the one thing to click to switch them. */
   private readonly timePill: HTMLElement
   private readonly muteButton: HTMLButtonElement
@@ -808,6 +810,7 @@ export class UfoElement extends HTMLElement {
     this.timeStartLabel = this.shadow.getElementById("time-start")!
     this.timeEndLabel = this.shadow.getElementById("time-end")!
     this.timePill = this.shadow.getElementById("time")!
+    this.timeSeparator = this.timePill.querySelector(".time-separator")!
     this.muteButton = this.shadow.getElementById("mute") as HTMLButtonElement
     this.controlsRight = this.shadow.getElementById("controls-right")!
     this.seekSegments = this.shadow.getElementById("seek-segments")!
@@ -3485,6 +3488,8 @@ export class UfoElement extends HTMLElement {
     this.timeStartLabel.title = (this.messages?.currentPosition ?? "") + suffix
     this.timeEndLabel.title = (this.messages?.duration ?? "") + suffix
     this.timePill.classList.toggle("switchable", this.canSwitchTimeDisplay)
+    // "16:10 à 16:12" for the time of day, "0:12 / 2:00" for the time elapsed (see UfoMessages.clockTimeSeparator).
+    this.timeSeparator.textContent = this.canShowClockTime ? (this.messages?.clockTimeSeparator ?? "/") : "/"
     if (this.canSwitchTimeDisplay) {
       this.timePill.setAttribute("role", "button")
       this.timePill.setAttribute("tabindex", "0")

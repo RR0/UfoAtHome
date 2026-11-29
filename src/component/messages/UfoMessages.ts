@@ -13,6 +13,9 @@ export interface UfoMessages {
   /** Appended to both counters' titles to say what clicking one does. Only ever shown when the
    * observation has a start time, since with no clock there is nothing to switch to. */
   switchToElapsed: string
+  /** Between the two counters when they show the time of day: a span of time reads "16:10 to 16:12", where "16:10 / 16:12" read as
+   * a fraction. Elapsed time keeps the slash, the position over the length, as on every video player. */
+  clockTimeSeparator: string
   switchToClockTime: string
   fullscreen: string
   exitFullscreen: string
