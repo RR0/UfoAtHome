@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs"
 import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -98,11 +99,26 @@ class SiteBuilder {
     }
   }
 
+  /**
+   * The cover picture a demo's recording states (its `image`), as a page links it: from the site's root when it is one of the site's own
+   * pictures, so that the project's server shows the one it has (see ScenePoster.resolve). Undefined when the recording has none.
+   */
+  private coverOf(src: string): string | undefined {
+    try {
+      const json = JSON.parse(readFileSync(join(this.root, "public", src), "utf8")) as { image?: unknown }
+      if (typeof json.image !== "string" || json.image.trim() === "") return undefined
+      const url = new URL(json.image.trim(), `${Layout.ORIGIN}${src}`)
+      return url.origin === Layout.ORIGIN ? url.pathname : url.href
+    } catch {
+      return undefined
+    }
+  }
+
   async build(): Promise<void> {
     const version = JSON.parse(await readFile(join(this.root, "package.json"), "utf8")).version as string
     const example = await readFile(join(this.root, "public", "demo-data", "example-minimal.json"), "utf8")
     this.pages = [
-      new HomePage(), new PlayerPage(), new EditorPage(), new AppPage(), new DemosPage(), ...new DemoCatalogue().sections.map(section => new DemoSectionPage(section, new DemoCatalogue())), new DocsPage(),
+      new HomePage(), new PlayerPage(), new EditorPage(), new AppPage(), new DemosPage(), ...new DemoCatalogue().sections.map(section => new DemoSectionPage(section, new DemoCatalogue(), src => this.coverOf(src))), new DocsPage(),
       // The documentation pages sit under the hub above and stay out of the navigation, which names
       // only it — see DocsSection for why they are split by question rather than by subject.
       new DocsCreatePage(), new DocsCreateEventPage("interpretation"), new DocsCreateEventPage("interview"), new DocsCasePage(), new DocsFormatPage(example.trim()), new DocsFormatContextPage(), new DocsFormatReadingsPage(), new DocsFormatComponentsPage(), new DocsFormatSourcesPage(), new DocsInterviewPage(), new DocsSharePage(), new DocsModulesPage(),

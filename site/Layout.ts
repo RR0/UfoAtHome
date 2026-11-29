@@ -196,10 +196,14 @@ export class Layout {
       .map(other => `<link rel="alternate" hreflang="${other}" href="${Layout.ORIGIN}${this.fileUrl(meta, other)}">`)
       .concat(`<link rel="alternate" hreflang="x-default" href="${Layout.ORIGIN}${this.path(meta)}">`)
       .join("\n  ")
-    const modules = (meta.modules ?? [])
+    const modules = meta.modulesOnDemand ? "" : (meta.modules ?? [])
       .map(src => `<link rel="modulepreload" href="${this.versioned(src)}">`)
       .join("\n  ")
-    const loader = this.moduleLoader(meta.modules ?? [])
+    const awaited = this.moduleLoader(meta.modules ?? [])
+    // On demand (see PageMeta.modulesOnDemand), the same loading, once, when the page's script first asks for it.
+    const loader = awaited && meta.modulesOnDemand
+      ? `let modulesLoading\nconst loadModules = () => modulesLoading ??= (async () => ${awaited.trim()})()\n`
+      : awaited
     const script = page.script?.(language)
     const app = meta.shell === "app"
     let content = this.shots.insert(this.headings.withAnchors(page.render(language), words.sectionLink, this.anchors(page, language)), meta.slug, language)

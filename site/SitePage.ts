@@ -32,6 +32,11 @@ export interface PageMeta {
   readonly description: Said<string>
   /** Module URLs this page needs, root-absolute (e.g. `/lib/rr0-scene.mjs`). */
   readonly modules?: readonly string[]
+  /**
+   * Whether the modules are only loaded when the page's script asks, by `await loadModules()`: neither preloaded in the head nor awaited
+   * before the script runs. For a page whose first view needs none of them (the demo cards, covers until the mouse goes over one).
+   */
+  readonly modulesOnDemand?: boolean
   /** Kept out of the top navigation — reached from the pages that have a reason to link to it, and
    * from the footer. For something worth publishing but not worth a permanent tab. */
   readonly asideFromNav?: boolean

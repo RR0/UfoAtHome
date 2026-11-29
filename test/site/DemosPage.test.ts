@@ -28,6 +28,23 @@ describe("DemoSectionPage", () => {
     expect(html).toContain('<figure class="demo-card" id="aircraft"')
   })
 
+  it("shows each card as its cover until the mouse goes over it, nothing of the player loaded before", () => {
+    const covered = catalogue.sections.map(section => new DemoSectionPage(section, catalogue, src => `/covers${src}.jpg`))
+    const page = covered[0].render("fr")
+    expect(page).toContain('<img class="demo-cover" src="/covers/demo-data/')
+    expect(page).toContain('data-cover="/covers/demo-data/')
+    expect(page).not.toContain("<rr0-scene")
+    expect(covered[0].meta.modulesOnDemand).toBe(true)
+    const script = covered[0].script("fr")
+    expect(script).toContain("await loadModules()")
+    expect(script).toContain('addEventListener("pointerenter"')
+  })
+
+  it("shows a dark frame for a recording without a cover", () => {
+    expect(html).toContain('<span class="demo-cover" aria-hidden="true"></span>')
+    expect(html).not.toContain('class="loading"')
+  })
+
   it("puts every demo of the catalogue on exactly one sub-page", () => {
     const count = catalogue.groups.reduce((total, group) => total + group.demos.length, 0)
     expect([...html.matchAll(/<figure class="demo-card"/g)]).toHaveLength(count)
