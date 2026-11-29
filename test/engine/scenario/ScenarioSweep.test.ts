@@ -139,6 +139,22 @@ describe("A reading played over the scenarios its case leaves open", () => {
     expect(Provenance.strip(written as SightingRecordingJson).recording.interpretation?.scenario?.id).toBe(scenario.id)
   })
 
+  it("writes a scenario's reading under `value` when the reading says on what its interpretation rests as a whole", async () => {
+    const sweep = await sweeper({ "account.json": account(), "gossamer.json": gossamer }).sweep(caseOf({ time: twoDays, places: { candidates: [far] } }), { sky: false, keep: "all" })
+    const scenario = sweep.accounts[0].readings[0].kept.find(s => s.id === "far@2020-04-16T22:00")!
+    const wrapped = { ...structuredClone(gossamer), interpretation: { value: structuredClone(gossamer.interpretation), basis: "assumed", rationale: "a paper's" } } as unknown as SightingRecordingJson
+    const profile = await winds.profile(scenario.lat, scenario.lng, scenario.date)
+    const written = ScenarioReadings.recording(wrapped, "gossamer.json", scenario, profile, kinds, { title: { en: "Gossamer far away" } }) as unknown as Record<string, any>
+    // Nothing beside `value`, where it was lost on reading; on what the interpretation rests is kept as written.
+    expect(Object.keys(written.interpretation).sort()).toEqual(["basis", "rationale", "value"])
+    const plain = Provenance.strip(written as SightingRecordingJson).recording.interpretation!
+    expect(plain.scenario?.id).toBe(scenario.id)
+    expect(plain.title).toEqual({ en: "Gossamer far away" })
+    // Its body moved with the scenario's wind, as an interpretation written plain is.
+    const unwrapped = ScenarioReadings.recording(structuredClone(gossamer) as SightingRecordingJson, "gossamer.json", scenario, profile, kinds, { title: { en: "Gossamer far away" } })
+    expect(plain.bodies).toEqual(Provenance.strip(unwrapped).recording.interpretation!.bodies)
+  })
+
   it("replaces the wind of a kind the air carries, at the heights the kind says", () => {
     const sweep = sweeper({})
     const profile: WindProfile = { lat: 0, lng: 0, elevationM: 0, hour: "", credit: "test", levels: [

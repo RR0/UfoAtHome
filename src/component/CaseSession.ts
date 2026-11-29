@@ -1,5 +1,6 @@
 import type { SealRecipient } from "../engine/questionnaire/QuestionnaireSeal.js"
 import { FormatVersion } from "../engine/persistence/FormatVersion.js"
+import { Provenance } from "../engine/persistence/Provenance.js"
 import type { CaseEventJson, CaseJson } from "../engine/persistence/caseJson.js"
 import { CaseFile } from "../engine/persistence/caseJson.js"
 import type { SightingRecordingJson } from "../engine/persistence/sightingJson.js"
@@ -219,7 +220,9 @@ export class CaseSession {
     track.recording = recording
     if (fresh) track.loaded = JSON.stringify(recording)
     // What a reading is called is what its own interpretation says: the case's event follows it.
-    if (track.kind === "reading" && recording.interpretation?.title !== undefined) track.event.title = recording.interpretation.title
+    // As a reader of the file has it: the interpretation may say on what it rests as a whole, its title then being under `value`.
+    const title = track.kind === "reading" && recording.interpretation !== undefined ? Provenance.strip(Provenance.within(recording.interpretation).title).recording : undefined
+    if (title !== undefined) track.event.title = title
   }
 
   /**

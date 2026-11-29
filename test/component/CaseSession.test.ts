@@ -59,6 +59,13 @@ describe("A case being edited", () => {
     expect(session.tracks[1].event.title).toEqual({ en: "A hubcap" })
   })
 
+  it("names a reading as its own interpretation does, when that says on what it rests as a whole, the title being under `value`", () => {
+    const session = new CaseSession(caseJson(), url)
+    const reading = { ...account, interpretation: { value: { title: { value: { en: "A hubcap" }, basis: "assumed" }, bodies: [] }, basis: "assumed" } } as unknown as SightingRecordingJson
+    session.keep(session.tracks[1], reading)
+    expect(session.tracks[1].event.title).toEqual({ en: "A hubcap" })
+  })
+
   it("writes the case and what changed, relative to the case, and nothing it did not touch", () => {
     const session = new CaseSession(caseJson(), url)
     session.keep(session.tracks[0], account, true)

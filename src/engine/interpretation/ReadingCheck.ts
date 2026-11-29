@@ -52,13 +52,17 @@ export class ReadingCheck {
       const found = this.lightingFinding(lighting, account.provenance.at("lighting"), reading)
       if (found) findings.push(found)
     }
-    findings.push(...this.bestCasesOf(accountJson, readingJson))
+    findings.push(...this.bestCasesOf(accountJson, readingJson, reading))
     return findings
   }
 
-  /** The findings of the reading's best case (see BestCaseSearch), found once for a reading and its account as they are. */
-  private bestCasesOf(account: SightingRecordingJson, reading: SightingRecordingJson): ReadingFinding[] {
-    const key = JSON.stringify([reading.interpretation?.mechanism, reading.lens, reading.instrument])
+  /**
+   * The findings of the reading's best case (see BestCaseSearch), found once for a reading and its account as they are. What they hang on
+   * is read as plain values (`plain`): the interpretation may say on what it rests as a whole, its mechanism then under `value`, and read
+   * raw, a mechanism changed did not find them again.
+   */
+  private bestCasesOf(account: SightingRecordingJson, reading: SightingRecordingJson, plain: SightingRecordingJson): ReadingFinding[] {
+    const key = JSON.stringify([plain.interpretation?.mechanism, plain.lens, plain.instrument])
     const known = this.found.get(reading)
     if (known && known.account === account && known.key === key) return known.findings
     const findings = this.bestCases.findingsOf(account, reading)

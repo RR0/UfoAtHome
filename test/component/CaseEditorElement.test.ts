@@ -8,6 +8,7 @@ import { EDIT_EVENT, IN_PLACE_ATTRIBUTE, MODE_CHANGE_EVENT } from "../../src/com
 import { OpenFiles } from "../../src/engine/net/OpenFiles.js"
 import { register as registerUfoAtHome, type UfoAtHomeElement } from "../../src/component/UfoAtHomeElement.js"
 import { SightingFetch } from "../../src/engine/net/SightingFetch.js"
+import { Provenance } from "../../src/engine/persistence/Provenance.js"
 import { QuestionnaireTemplates, type QuestionnaireTemplate } from "../../src/engine/questionnaire/QuestionnaireTemplate.js"
 import { LocalCaseTemplate } from "../../src/engine/questionnaire/CaseTemplate.js"
 import { ModuleConsent } from "../../src/modules/ModuleConsent.js"
@@ -1046,6 +1047,43 @@ describe("CaseEditorElement's events", () => {
     // The reading's own recording says it too, so that it stands alone when it is shared on its own.
     expect(element.caseSession!.tracks[1].recording!.interpretation!.by).toEqual(written.by)
     expect(card().querySelector(".event-links")!.textContent).toContain("by CousynAntoine and GEIPAN")
+  })
+
+  it("writes the author of a reading that says on what its interpretation rests as a whole under `value`, where its file is read", async () => {
+    const wrapped = { ...reading, interpretation: { value: { title: { en: "A model" }, bodies: [] }, basis: "assumed", rationale: { en: "a paper's" } } }
+    const element = await open(undefined, {
+      events: [
+        { type: "event", eventType: "sighting", id: "x-1", time: "1950", title: "An account", url: "account.json" },
+        { type: "event", eventType: "sighting", interpretationOf: "x-1", time: "2013-04", title: { en: "A model" }, url: "reading.json" }
+      ]
+    }, wrapped)
+    await wait(80)
+    const root = element.shadowRoot!
+    ;[...root.querySelectorAll<HTMLElement>(".event-card")].find(one => one.dataset.kind === "reading")!.querySelector<HTMLButtonElement>(".event-open")!.click()
+    await wait()
+    const author = parts(element).field("event-author")
+    author.value = "GEIPAN"
+    author.dispatchEvent(new Event("input", { bubbles: true }))
+    await wait()
+    const interpretation = element.caseSession!.tracks[1].recording!.interpretation as unknown as Record<string, unknown>
+    expect((interpretation.value as Record<string, unknown>).by).toEqual([{ title: "GEIPAN" }])
+    expect(interpretation.by).toBeUndefined()
+    // The rest of the file keeps on what it rests, as written.
+    expect(interpretation.basis).toBe("assumed")
+    expect(interpretation.rationale).toEqual({ en: "a paper's" })
+    expect(Provenance.strip(interpretation).recording).toEqual({ title: { en: "A model" }, bodies: [], by: [{ title: "GEIPAN" }] })
+  })
+
+  it("calls a reading whose event has no title what its interpretation says, when that is written with its provenance as a whole", async () => {
+    const wrapped = { ...reading, interpretation: { value: { title: { en: "A wrapped model" }, bodies: [] }, basis: "assumed" } }
+    const element = await open(undefined, {
+      events: [
+        { type: "event", eventType: "sighting", id: "x-1", time: "1950", title: "An account", url: "account.json" },
+        { type: "event", eventType: "sighting", interpretationOf: "x-1", time: "2013-04", url: "reading.json" }
+      ]
+    }, wrapped)
+    await until(() => [...parts(element).select.options].some(option => option.textContent?.includes("A wrapped model")))
+    expect([...parts(element).select.options].map(option => option.textContent)).toContainEqual(expect.stringContaining("A wrapped model"))
   })
 
   it("filters the list by kind of event, saying how many of each the case holds, and never empties it", async () => {

@@ -4,6 +4,7 @@ import type { BasisSourceMessages, SourceChoices } from "./BasisInputElement.js"
 import { PlayerIcons } from "./PlayerIcons.js"
 import { RecordingText } from "../engine/persistence/RecordingText.js"
 import type { NumberRange } from "../engine/persistence/Provenance.js"
+import { Provenance } from "../engine/persistence/Provenance.js"
 import { setupCloudEditor } from "./CloudEditor.js"
 import { Icons } from "./Icons.js"
 import { WindowClose } from "./WindowClose.js"
@@ -7013,9 +7014,17 @@ export class SightingEditorElement extends HTMLElement {
   /** Where a body of the interpretation is in the text, read off the text itself (the model keeps it apart from the recording's own). */
   private bodyPath(id: string): JsonPath | undefined {
     try {
-      const bodies = (JSON.parse(this.fileEditor!.text) as { interpretation?: { bodies?: Array<{ id?: string }> } }).interpretation?.bodies ?? []
-      const index = bodies.findIndex(body => body.id === id)
-      return index >= 0 ? ["interpretation", "bodies", index] : undefined
+      // Through the wrappers of what says on what it rests as a whole ({ value, basis }): the interpretation, its list of bodies, a body.
+      const path: (string | number)[] = ["interpretation"]
+      const within = (json: unknown, at: (string | number)[]): unknown => {
+        for (; Provenance.isWrapper(json); json = json.value) at.push("value")
+        return json
+      }
+      const interpretation = within((JSON.parse(this.fileEditor!.text) as { interpretation?: unknown }).interpretation, path) as { bodies?: unknown } | undefined
+      path.push("bodies")
+      const bodies = within(interpretation?.bodies, path)
+      const index = Array.isArray(bodies) ? bodies.findIndex(body => (within(body, []) as { id?: string } | undefined)?.id === id) : -1
+      return index >= 0 ? [...path, index] : undefined
     } catch {
       return undefined
     }

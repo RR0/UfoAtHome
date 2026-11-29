@@ -3,6 +3,7 @@ import { BestCaseSearch } from "../../../src/engine/interpretation/BestCaseSearc
 import { ReadingCheck } from "../../../src/engine/interpretation/ReadingCheck.js"
 import { readingCheckTexts_en } from "../../../src/engine/interpretation/messages/ReadingCheckTexts_en.js"
 import type { SightingRecordingJson } from "../../../src/engine/persistence/sightingJson.js"
+import { Provenance } from "../../../src/engine/persistence/Provenance.js"
 import concorde from "../../../public/demo-data/observer-concorde-1976.json"
 import concordeGlint from "../../../public/demo-data/interpretation-concorde-1976-glint.json"
 import concordeObject from "../../../public/demo-data/interpretation-concorde-1976-object.json"
@@ -68,6 +69,17 @@ describe("BestCaseSearch", () => {
       .toBe(first.find(finding => finding.path === "interpretation.mechanism"))
   })
 
+  it("finds a reading's best case again once its mechanism changes, when the interpretation is written with its provenance as a whole", () => {
+    const account = accountOf(i => ({ azimuthDeg: i % 2 === 0 ? 2 : 4, altitudeDeg: 1 }))
+    const plain = { bodies: [], mechanism: { kind: "fixed-in-frame", explains: "orb" } }
+    const reading = { ...account, interpretation: { value: plain, basis: "assumed" } } as unknown as SightingRecordingJson
+    const check = new ReadingCheck(readingCheckTexts_en)
+    const best = () => check.findingsOf(account, reading).find(finding => finding.path === "interpretation.mechanism")!.text
+    const still = best()
+    plain.mechanism = { kind: "driven-one-way", explains: "orb" }
+    expect(best()).not.toBe(still)
+  })
+
   it("finds, for the Concorde's orb, how near each thing on the film the readings name can come to it", () => {
     const account = concorde as unknown as SightingRecordingJson
     const of = (kind: string) => search.findingsOf(account, { ...readingOf(account, kind), lens: { reachDeg: 90 } } as SightingRecordingJson)
@@ -101,6 +113,22 @@ describe("BestCaseSearch", () => {
       expect(keyframe.altitudeDeg).toBeCloseTo(1, 1)
     }
     expect(body.track.at(-1)).toMatchObject({ present: false })
+  })
+
+  it("lays its body where a reader of the file finds it when the reading says on what its interpretation rests as a whole", () => {
+    const account = accountOf(i => ({ azimuthDeg: i % 2 === 0 ? 2 : 4, altitudeDeg: 1 }))
+    const said = { id: "speck", explains: ["orb"], model: { id: "sphere" }, track: [{ t: 0, present: true, distanceM: { value: 50, basis: "assumed" } }] }
+    const reading = { ...account, interpretation: { value: { bodies: [said], mechanism: { kind: "fixed-in-frame", explains: "orb" } }, basis: "assumed", rationale: "a paper's" } } as unknown as SightingRecordingJson
+    const scene = search.bestSceneOf(account, reading)!
+    const interpretation = scene.interpretation as unknown as { value: { bodies: { id: string, track: { distanceM?: number }[] }[] }, basis: string, bodies?: unknown }
+    // Nothing beside `value`, where it was lost on reading; on what the interpretation rests is kept as written.
+    expect(interpretation.bodies).toBeUndefined()
+    expect(interpretation.basis).toBe("assumed")
+    expect(interpretation.value.bodies.map(body => body.id)).toEqual(["speck"])
+    // At the distance the reading said, read as a plain value, and laid along the account's phenomenon.
+    expect(interpretation.value.bodies[0].track[0].distanceM).toBe(50)
+    expect(interpretation.value.bodies[0].track.length).toBeGreaterThan(2)
+    expect(Provenance.strip(scene).recording.interpretation!.bodies[0].track[0]).toMatchObject({ present: true, distanceM: 50 })
   })
 
   it("lays one drop on the glass that follows the phenomenon one way, and holds where it turns back", () => {

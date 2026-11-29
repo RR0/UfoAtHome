@@ -1123,12 +1123,14 @@ export class SightingElement extends HTMLElement {
     // findings measure it, whatever its file placed there.
     const laid = entry && fetched && "timeline" in fetched ? this.bestCases?.bestSceneOf(entry.sighting, fetched) : undefined
     const reading = laid ?? fetched
-    // Only the tracks it sets: the models the interpretation read keep the addresses it made absolute (see CaseFile.withModelsFrom).
-    const interpretation = laid?.interpretation && stated ? {
+    // Only the tracks it sets: the models the interpretation read keep the addresses it made absolute (see CaseFile.withModelsFrom). Its
+    // plain values: the file may say on what its interpretation rests as a whole, the bodies then being under `value`.
+    const laidBodies = laid?.interpretation === undefined ? undefined : Provenance.strip(laid.interpretation).recording.bodies ?? []
+    const interpretation = laidBodies && stated ? {
       ...stated,
       bodies: [
-        ...stated.bodies.map(body => { const set = laid.interpretation!.bodies.find(other => other.id === body.id); return set ? { ...body, track: set.track } : body }),
-        ...laid.interpretation.bodies.filter(body => !stated.bodies.some(other => other.id === body.id))
+        ...stated.bodies.map(body => { const set = laidBodies.find(other => other.id === body.id); return set ? { ...body, track: set.track } : body }),
+        ...laidBodies.filter(body => !stated.bodies.some(other => other.id === body.id))
       ]
     } : stated
     // A reading is the observation as whoever reads it holds it, in its own recording: another Sun, another lens, a heading moved. It is
@@ -1219,7 +1221,8 @@ export class SightingElement extends HTMLElement {
   private showReadingFindings(entry: ObserverEntry | undefined, reading: SightingRecordingJson | undefined): void {
     const box = this.readingFindingsElement
     const m = this.messages
-    const written = reading?.interpretation?.findings ?? []
+    // As a reader of the file has them: the interpretation may be written with its provenance as a whole, its findings then under `value`.
+    const written = (reading?.interpretation === undefined ? undefined : Provenance.strip(reading.interpretation).recording.findings) ?? []
     const checked = entry && reading && this.readingCheck ? this.readingCheck.findingsOf(entry.sighting, reading) : []
     const findings = [...written, ...checked]
     const verdict = ReadingVerdicts.of(findings)

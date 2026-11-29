@@ -76,6 +76,15 @@ describe("A report on a case", () => {
     expect(witness.indications[0].uncertainty).toEqual({ azimuthDeg: [-45, 45], altitudeDeg: [3, 10] })
   })
 
+  it("calls a reading with no title of its own in the case what its interpretation says, written with its provenance as a whole", () => {
+    const untitled = { ...caseJson, events: caseJson.events!.map(event => event.url === "balloon.json" ? { ...event, title: undefined } : event) } as CaseJson
+    const wrapped = reading() as unknown as { interpretation: unknown }
+    wrapped.interpretation = { value: wrapped.interpretation, basis: "assumed", rationale: "a paper's" }
+    const files = new Map([[`${base}q.json`, account()], [`${base}balloon.json`, wrapped as unknown as SightingRecordingJson]])
+    const [balloon] = CaseReport.of(untitled, `${base}case.json`, files, new SaidTexts(["en"]), new ReadingCheck(readingCheckTexts_en), new Date("2026-11-14T12:00:00Z")).readings
+    expect(balloon.title).toBe("A balloon")
+  })
+
   it("sets out each reading: who made it, what it supposed, how it compares with what was said, and how robust that is", () => {
     const data = report()
     const [balloon] = data.readings

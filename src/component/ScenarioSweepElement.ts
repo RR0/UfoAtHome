@@ -154,8 +154,9 @@ ${HintElement.CSS}
   private async keepTicked(): Promise<void> {
     const host = this.host, result = this.result
     if (!host || !result) return
-    const [{ ScenarioReadings }, { InterpretationKinds }, { INTERPRETATION_SOURCES }] = await Promise.all([
-      import("../engine/scenario/ScenarioReadings.js"), import("../modules/interpretations/InterpretationKind.js"), import("../modules/interpretations/interpretationSources.js")
+    const [{ ScenarioReadings }, { InterpretationKinds }, { INTERPRETATION_SOURCES }, { Provenance }] = await Promise.all([
+      import("../engine/scenario/ScenarioReadings.js"), import("../modules/interpretations/InterpretationKind.js"), import("../modules/interpretations/interpretationSources.js"),
+      import("../engine/persistence/Provenance.js")
     ])
     const kinds = INTERPRETATION_SOURCES.map(source => InterpretationKinds.of(source))
     const languages = await Promise.all(UFO_SUPPORTED_LANGUAGES.map(async language => ({ language, m: await SCENARIO_SWEEP_MESSAGES.load(language as UfoLanguage) })))
@@ -169,7 +170,9 @@ ${HintElement.CSS}
           if (!this.ticked.has(this.key(reading, outcome.scenario))) continue
           const scenario = outcome.scenario
           const profile = reading.depends.includes("wind") && this.wind ? await this.wind.profile(scenario.lat, scenario.lng, scenario.date) : undefined
-          const base = (event?.title ?? readingJson.interpretation?.title) as SaidText | undefined
+          // As a reader of the file has it: the interpretation may say on what it rests as a whole, its title then being under `value`.
+          const base = (event?.title ?? (readingJson.interpretation === undefined ? undefined
+            : Provenance.strip(Provenance.within(readingJson.interpretation).title).recording)) as SaidText | undefined
           const title = Object.fromEntries(languages.map(({ language, m }) => {
             const text = typeof base === "string" ? base : (base as Record<string, string> | undefined)?.[language] ?? (base as Record<string, string> | undefined)?.en ?? reading.url
             return [language, this.words(m, language).title(text, scenario)]

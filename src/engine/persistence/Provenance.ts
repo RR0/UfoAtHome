@@ -333,12 +333,24 @@ export class Provenance {
     return restored as unknown as T
   }
 
+  /**
+   * What `json` holds once the wrappers around it are taken off, and only those: the very object of the file, not a copy, so that a field
+   * written to it is written where a reader of the file finds it. An interpretation may say on what it rests as a whole
+   * ({ value: { bodies… }, basis, source }): its fields are then under `value`, and one written beside `value` is lost on reading (see
+   * strip). What it holds is left as it is, wrapped values and all.
+   */
+  static within<T>(json: T | StatedValue<T>): T {
+    let held: unknown = json
+    while (Provenance.isWrapper(held)) held = held.value
+    return held as T
+  }
+
   /** True when `value` is a wrapper rather than a plain object of the recording's own.
    *
    * The test is the presence of a `value` key, and it is deliberately not cleverer than that: no
    * field of a recording is an object with a `value` key of its own, and a rule that also demanded
    * a `basis` would silently drop a rationale written without one. */
-  private static isWrapper(value: unknown): value is StatedValue {
+  static isWrapper(value: unknown): value is StatedValue {
     return typeof value === "object" && value !== null && !Array.isArray(value) && "value" in value
   }
 

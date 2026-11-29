@@ -181,17 +181,24 @@ export class BestCaseSearch {
     if (!BestCaseSearch.lays(mechanism)) return undefined
     const setting = BestCaseSearch.settingOf(accountJson, mechanism!.explains)
     if (!setting) return undefined
+    // The scene is the file as it is, its provenance kept: what is said of the body is read as plain values (`reading`), and what is laid
+    // written where a reader of the file finds it, under `value` when a part says on what it rests as a whole (see Provenance.within).
+    // Written beside `value`, the laid body was lost on reading.
     const scene = structuredClone(readingJson)
     if (mechanism!.kind === "fixed-in-frame" || mechanism!.kind === "real-object") {
-      const interpretation = scene.interpretation ?? { bodies: [] }
-      const bodies = interpretation.bodies ?? []
-      const index = bodies.findIndex(body => body.explains?.includes(mechanism!.explains))
-      const said = index >= 0 ? bodies[index] : undefined
+      const interpretation = scene.interpretation === undefined ? undefined : Provenance.within(scene.interpretation)
+      const bodies = (interpretation?.bodies === undefined ? undefined : Provenance.within(interpretation.bodies)) ?? []
+      const index = (reading.interpretation?.bodies ?? []).findIndex(body => body.explains?.includes(mechanism!.explains))
+      const said = index >= 0 ? reading.interpretation!.bodies[index] : undefined
       const body = mechanism!.kind === "fixed-in-frame" ? BestCaseSearch.stillBody(setting, mechanism!.explains, said) : BestCaseSearch.sightLineBody(setting, mechanism!.explains, said)
-      scene.interpretation = { ...interpretation, bodies: index >= 0 ? bodies.map((other, i) => i === index ? body : other) : [...bodies, body] }
+      // The body the file wrote keeps what it says of itself, with its provenance: only its track is the one laid.
+      const laid = index >= 0 ? BestCaseSearch.withTrack(bodies[index], body.track) : body
+      const laidBodies = index >= 0 ? bodies.map((other, i) => i === index ? laid : other) : [...bodies, body]
+      if (interpretation) interpretation.bodies = laidBodies
+      else scene.interpretation = { bodies: laidBodies }
     } else {
       const { track } = BestCaseSearch.oneWay(setting.samples)
-      const said = scene.lens?.placedDrops?.[0]
+      const said = reading.lens?.placedDrops?.[0]
       const first = setting.samples[0]
       const radius = said?.radius ?? BestCaseSearch.round(setting.sizeDeg / first.frame.fovDeg, 4)
       const placed = setting.samples.map((sample, i) => {
@@ -202,9 +209,18 @@ export class BestCaseSearch {
           y: BestCaseSearch.round(0.5 - track[i].y / (2 * halfHeight), 4)
         }
       })
-      scene.lens = { ...scene.lens, placedDrops: [{ radius, track: placed }] }
+      const lens = scene.lens === undefined ? undefined : Provenance.within(scene.lens)
+      if (lens) lens.placedDrops = [{ radius, track: placed }]
+      else scene.lens = { placedDrops: [{ radius, track: placed }] }
     }
     return scene
+  }
+
+  /** `body` as its file wrote it, with `track` in place of its own: inside its wrapper when it says on what it rests as a whole. */
+  private static withTrack(body: BodyJson, track: BodyJson["track"]): BodyJson {
+    if (!Provenance.isWrapper(body)) return { ...body, track }
+    const wrapper = body as unknown as { value: BodyJson }
+    return { ...wrapper, value: BestCaseSearch.withTrack(wrapper.value, track) } as unknown as BodyJson
   }
 
   /** A body standing still in the frame at its best, carried with the camera at every pose of its track while the phenomenon is shown. */

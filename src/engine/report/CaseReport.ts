@@ -270,7 +270,8 @@ export class CaseReport {
                            accountJson: SightingRecordingJson | undefined, said: SaidTexts, check?: ReadingCheck): ReportReading {
     const reading: ReportReading = {
       ...(event.id ? { id: event.id } : {}),
-      title: said.read(event.title as never) ?? said.read(json?.interpretation?.title as never) ?? url,
+      // As a reader of the file has it: the interpretation may say on what it rests as a whole, its title then being under `value`.
+      title: said.read(event.title as never) ?? said.read((json?.interpretation === undefined ? undefined : Provenance.strip(json.interpretation).recording.title) as never) ?? url,
       url, reads: witness?.title ?? "", by: CaseReport.names(event.by, said), ...(event.time ? { time: event.time } : {}),
       supposed: [], findings: [], comparisons: [], paths: []
     }

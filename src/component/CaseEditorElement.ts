@@ -1871,7 +1871,9 @@ export class CaseEditorElement extends HTMLElement {
     const by = this.authorsFrom(this.input("event-author").value, event.by)
     if (by) event.by = by
     else delete event.by
-    const interpretation = track?.recording?.interpretation
+    // Where a reader of the file finds it: under `value` when the reading says on what its interpretation rests as a whole. Written
+    // beside `value`, it was lost on reading. The rest of the file keeps its provenance as written.
+    const interpretation = track?.recording?.interpretation === undefined ? undefined : Provenance.within(track.recording.interpretation)
     if (interpretation) {
       if (by) interpretation.by = by
       else delete interpretation.by
@@ -2163,7 +2165,11 @@ export class CaseEditorElement extends HTMLElement {
   }
 
   private labelOf(track: CaseTrack, index: number): string {
-    const said = this.said.read(track.event.title as never) ?? this.said.read(track.recording?.interpretation?.title as never)
+    // Its title as a reader of the file has it: the interpretation may be written with its provenance as a whole, the title too. Only the
+    // title is unwrapped: this is read for every card of the list.
+    const interpretation = track.recording?.interpretation === undefined ? undefined : Provenance.within(track.recording.interpretation)
+    const title = Provenance.strip(interpretation?.title).recording
+    const said = this.said.read(track.event.title as never) ?? this.said.read(title as never)
     if (said) return said
     if (track.kind === "observer") return this.said.read(track.recording?.observer?.title as never) ?? track.event.url ?? ""
     const number = this.session!.tracks.filter(other => other.kind === "reading").indexOf(track) + 1

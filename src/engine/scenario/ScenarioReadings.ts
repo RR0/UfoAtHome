@@ -38,7 +38,9 @@ export class ScenarioReadings {
                    kinds: readonly InterpretationKind[], options: { title?: unknown, placeRationale?: string, timeRationale?: string, verdict?: Robustness } = {}): SightingRecordingJson {
     const raw = structuredClone(readingJson) as unknown as Json
     const plain = Provenance.strip(readingJson).recording
-    const interpretation = raw.interpretation as Json | undefined
+    // Where a reader of the file finds its fields: under `value` when it says on what it rests as a whole. A title or a scenario written
+    // beside `value` was lost on reading, and the winds of its kinds were looked for where there were none.
+    const interpretation = raw.interpretation === undefined ? undefined : Provenance.within(raw.interpretation) as Json | undefined
     if (!interpretation || !plain.interpretation) throw new Error(`${readingUrl} states no interpretation`)
     raw.id = `${plain.id ?? readingUrl.replace(/\.json$/, "")}-scenario-${scenario.id}`
     if (!scenario.ownPlace) {
@@ -67,7 +69,7 @@ export class ScenarioReadings {
     for (const kind of kinds) {
       const items = InterpretationKinds.itemsOf(plain, kind.key)
       if (!kind.inWind || items.length === 0) continue
-      const rawItems = raw[kind.key] as Json[]
+      const rawItems = Provenance.within(raw[kind.key]) as Json[]
       items.forEach((item, i) => {
         const moved = kind.inWind!(item, wind) as Json
         for (const key of Object.keys(moved)) {

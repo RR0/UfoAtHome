@@ -171,6 +171,17 @@ describe("Provenance.restore and what it is given", () => {
   })
 })
 
+describe("Provenance.within", () => {
+  it("is what a value holds once the wrappers around it are taken off, the very object of the file, what it holds left wrapped", () => {
+    const interpretation = { title: { value: "A model", basis: "assumed" }, bodies: [] }
+    expect(Provenance.within({ value: interpretation, basis: "assumed", source: { tool: "x" } })).toBe(interpretation)
+    expect(Provenance.within({ value: { value: interpretation, basis: "derived" } })).toBe(interpretation)
+    expect(Provenance.within(interpretation)).toBe(interpretation)
+    expect(Provenance.within(undefined)).toBeUndefined()
+    expect(Provenance.within(["a"])).toEqual(["a"])
+  })
+})
+
 describe("Provenance.free", () => {
   it("is true of what a reading may move: what nobody settled, and what was turned for a hypothesis", () => {
     expect(Provenance.free({ basis: "assumed" })).toBe(true)
