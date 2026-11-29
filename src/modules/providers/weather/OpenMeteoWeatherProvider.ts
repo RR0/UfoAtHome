@@ -57,8 +57,13 @@ const HOURLY_FIELDS = [
   "wind_speed_10m",
   "wind_direction_10m",
   "temperature_2m",
-  "dew_point_2m"
+  "dew_point_2m",
+  // Only for the dates the service holds it (see HourlyRecord.seaSurfaceTemperatureC): a null series otherwise, at no extra request.
+  "sea_surface_temperature"
 ] as const
+
+/** Tenths of a degree: the record's own precision, and finer than anything a thermal camera's level is set to. */
+const DEGREE_TENTHS = 10
 
 /** The subset of Open-Meteo's response this reads — declared rather than `any` so a renamed field
  * upstream fails to compile here instead of quietly producing NaN weather. */
@@ -78,6 +83,8 @@ interface OpenMeteoArchiveResponse {
     wind_direction_10m: number[]
     temperature_2m: number[]
     dew_point_2m: number[]
+    /** null for every hour the service has no sea for (see HourlyRecord.seaSurfaceTemperatureC). */
+    sea_surface_temperature?: (number | null)[]
   }
 }
 
@@ -95,6 +102,13 @@ interface HourlyRecord {
   windFromDeg: number
   temperatureC: number
   dewPointC: number
+  /**
+   * The sea's surface temperature, °C, or undefined where the record has none. Optional, unlike the rest of the row: Open-Meteo's
+   * archive holds it only from the spring of 2025 on (its forecast endpoint for the recent days), so for nearly every sighting there is
+   * none, and a row without it is still a whole row. Gridded, so it is given over the land too (the nearest sea's), which is harmless:
+   * only open water is drawn at it.
+   */
+  seaSurfaceTemperatureC?: number
 }
 
 /**
@@ -280,7 +294,9 @@ export class OpenMeteoWeatherProvider implements WeatherProvider {
       temperatureC: hourly.temperature_2m[index],
       dewPointC: hourly.dew_point_2m[index]
     }
-    return Object.values(record).some(value => value === undefined || Number.isNaN(value)) ? undefined : record
+    if (Object.values(record).some(value => value === undefined || Number.isNaN(value))) return undefined
+    const sea = hourly.sea_surface_temperature?.[index]
+    return typeof sea === "number" && !Number.isNaN(sea) ? { ...record, seaSurfaceTemperatureC: sea } : record
   }
 
   /** Blends the raw record, not the mapped Weather: everything derived from it (deck darkness,
@@ -304,7 +320,11 @@ export class OpenMeteoWeatherProvider implements WeatherProvider {
       windSpeedMs: lerp(from.windSpeedMs, to.windSpeedMs),
       windFromDeg: (((from.windFromDeg + delta * fraction) % 360) + 360) % 360,
       temperatureC: lerp(from.temperatureC, to.temperatureC),
-      dewPointC: lerp(from.dewPointC, to.dewPointC)
+      dewPointC: lerp(from.dewPointC, to.dewPointC),
+      // An hour with no sea has no midpoint with one that has it: unstated, the air's stands in (see Weather.seaSurfaceTemperatureC).
+      ...(from.seaSurfaceTemperatureC !== undefined && to.seaSurfaceTemperatureC !== undefined
+        ? { seaSurfaceTemperatureC: lerp(from.seaSurfaceTemperatureC, to.seaSurfaceTemperatureC) }
+        : {})
     }
   }
 
@@ -337,6 +357,9 @@ export class OpenMeteoWeatherProvider implements WeatherProvider {
       lowerCloudCover: Math.max(record.cloudCoverLow, record.cloudCoverMid),
       // Two decimals: the haze it decides is built in steps far coarser than a hundredth.
       relativeHumidity: Math.round(HumidHaze.relativeHumidity(record.temperatureC, record.dewPointC) * 100) / 100,
+      // What a thermal camera sees the air, and everything in equilibrium with it, at (see Weather.temperatureC).
+      temperatureC: this.tenths(record.temperatureC),
+      ...(record.seaSurfaceTemperatureC === undefined ? {} : { seaSurfaceTemperatureC: this.tenths(record.seaSurfaceTemperatureC) }),
       precipitationType,
       precipitationIntensity:
         precipitationType === "none" ? 0 : this.clamp(Math.sqrt(record.precipitationMm / HEAVY_PRECIPITATION_MM), 0, 1),
@@ -394,6 +417,10 @@ export class OpenMeteoWeatherProvider implements WeatherProvider {
     if (highest <= 0) return undefined
     if (highest === record.cloudCoverLow) return Math.round(lowBaseM)
     return highest === record.cloudCoverMid ? MID_BASE_M : HIGH_BASE_M
+  }
+
+  private tenths(value: number): number {
+    return Math.round(value * DEGREE_TENTHS) / DEGREE_TENTHS
   }
 
   private clamp(value: number, min: number, max: number): number {

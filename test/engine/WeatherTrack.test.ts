@@ -119,6 +119,22 @@ describe("WeatherTrack", () => {
   })
 })
 
+describe("lerpWeather temperatures", () => {
+  it("blends two stated air and sea temperatures", () => {
+    const a = { ...DEFAULT_WEATHER, temperatureC: 36, seaSurfaceTemperatureC: 32 }
+    const b = { ...DEFAULT_WEATHER, temperatureC: 38, seaSurfaceTemperatureC: 33 }
+    const middle = lerpWeather(a, b, 0.5)
+    expect(middle.temperatureC).toBe(37)
+    expect(middle.seaSurfaceTemperatureC).toBe(32.5)
+  })
+
+  it("has no midpoint with an unstated side", () => {
+    const middle = lerpWeather({ ...DEFAULT_WEATHER, temperatureC: 36, seaSurfaceTemperatureC: 32 }, { ...DEFAULT_WEATHER, temperatureC: 38 }, 0.5)
+    expect(middle.temperatureC).toBe(37)
+    expect(middle.seaSurfaceTemperatureC).toBeUndefined()
+  })
+})
+
 describe("lerpWeather windDirectionDeg", () => {
   it("interpolates through the shorter arc across the 0/360 boundary", () => {
     const result = lerpWeather({ ...weatherAt(0), windDirectionDeg: 350 }, { ...weatherAt(0), windDirectionDeg: 10 }, 0.5)

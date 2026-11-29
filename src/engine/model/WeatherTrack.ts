@@ -118,6 +118,12 @@ export function lerpWeather(a: Weather, b: Weather, t: number): Weather {
     relativeHumidity:
       a.relativeHumidity === undefined || b.relativeHumidity === undefined ? undefined : lerpNumber(a.relativeHumidity, b.relativeHumidity, t),
     visibilityKm: a.visibilityKm === undefined || b.visibilityKm === undefined ? undefined : lerpNumber(a.visibilityKm, b.visibilityKm, t),
+    // The air warms and cools during an observation, and between two hours of a record it is read between them, like the rest.
+    temperatureC: a.temperatureC === undefined || b.temperatureC === undefined ? undefined : lerpNumber(a.temperatureC, b.temperatureC, t),
+    seaSurfaceTemperatureC:
+      a.seaSurfaceTemperatureC === undefined || b.seaSurfaceTemperatureC === undefined
+        ? undefined
+        : lerpNumber(a.seaSurfaceTemperatureC, b.seaSurfaceTemperatureC, t),
     precipitationType: t < 1 ? a.precipitationType : b.precipitationType,
     precipitationIntensity: lerpNumber(a.precipitationIntensity, b.precipitationIntensity, t),
     windDirectionDeg: lerpAngleDeg(a.windDirectionDeg, b.windDirectionDeg, t),

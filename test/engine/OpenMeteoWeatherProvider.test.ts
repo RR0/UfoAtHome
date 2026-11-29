@@ -350,4 +350,57 @@ describe("OpenMeteoWeatherProvider", () => {
     expect(result!.samples[0].weather.cloudLayers!.map(layer => layer.coverage)).toEqual([0, 0, 0])
   })
 
+  describe("temperatures, for a thermal camera", () => {
+    /** Qaruh Island, 2025-07-29, the 20 and 21 UTC rows of Open-Meteo's live archive answer (default models), DOW-UAP-PR135's hour. */
+    const qaruh = (sea: (number | null)[]): Record<string, unknown> => ({
+      ...hourly({ temperature_2m: 0, dew_point_2m: 0 }),
+      time: ["2025-07-29T20:00", "2025-07-29T21:00"],
+      temperature_2m: [36.2, 36.5],
+      dew_point_2m: [24.1, 24.3],
+      sea_surface_temperature: sea
+    })
+    const AT_2022 = new Date(Date.UTC(2025, 6, 29, 20, 22))
+
+    it("asks for the sea's temperature in the same request", async () => {
+      const { provider, fetchMock } = providerReturning(qaruh([32.3, 32.3]))
+      await provider.getWeather({ points: [{ lat: 28.82, lng: 48.78, time: AT_2022 }] })
+
+      expect(fetchMock).toHaveBeenCalledTimes(1)
+      expect(fetchMock.mock.calls[0][0]).toContain("sea_surface_temperature")
+    })
+
+    it("states the air's temperature, read between the hours, to a tenth of a degree", async () => {
+      const { provider } = providerReturning(qaruh([32.3, 32.3]))
+      const weather = (await provider.getWeather({ points: [{ lat: 28.82, lng: 48.78, time: AT_2022 }] }))!.samples[0].weather
+
+      // 22 minutes past 20:00, 36.2 + 0.3 × 22/60.
+      expect(weather.temperatureC).toBe(36.3)
+      expect(weather.seaSurfaceTemperatureC).toBe(32.3)
+    })
+
+    it("states no sea where the record holds none, so the air's stands in", async () => {
+      const { provider } = providerReturning(qaruh([null, null]))
+      const weather = (await provider.getWeather({ points: [{ lat: 28.82, lng: 48.78, time: AT_2022 }] }))!.samples[0].weather
+
+      expect(weather.temperatureC).toBe(36.3)
+      expect(weather.seaSurfaceTemperatureC).toBeUndefined()
+      expect("seaSurfaceTemperatureC" in weather).toBe(false)
+    })
+
+    it("does not blend a sea with an hour that has none", async () => {
+      const { provider } = providerReturning(qaruh([32.3, null]))
+      const weather = (await provider.getWeather({ points: [{ lat: 28.82, lng: 48.78, time: AT_2022 }] }))!.samples[0].weather
+
+      expect(weather.seaSurfaceTemperatureC).toBeUndefined()
+    })
+
+    it("still reads a response that has no sea series at all", async () => {
+      const { provider } = providerReturning(hourly({ temperature_2m: 21.04 }))
+      const weather = (await provider.getWeather({ points: [{ lat: 43.8, lng: 6, time: AT_04 }] }))!.samples[0].weather
+
+      expect(weather.temperatureC).toBe(21)
+      expect(weather.seaSurfaceTemperatureC).toBeUndefined()
+    })
+  })
+
 })
