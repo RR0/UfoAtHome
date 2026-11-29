@@ -108,6 +108,45 @@ export class ZodiacalLight {
     return this.radianceTowards(longitudeGapDeg, latitudeDeg) * this.anchor()
   }
 
+  /**
+   * The same, read from the map rather than integrated: what the map has around that direction, weighed by how near each of its four
+   * texels is — as the scene's shader reads it. Only once the map is whole (see walk, or fromMap for the one built with the site).
+   *
+   * Six hundred directions integrated were some ninety milliseconds of a page; read, they are under one, and they differ by 0.0002
+   * magnitude at the median, 0.017 at the worst (measured 2026-11-29).
+   */
+  mappedS10(longitudeGapDeg: number, latitudeDeg: number): number {
+    const width = ZodiacalLight.LONGITUDE_STEPS
+    const height = ZodiacalLight.LATITUDE_STEPS
+    // Clamped at both ends of both axes, as the texture is: elongation runs from the Sun to the antisolar point, and no further.
+    const x = SurfaceBrightness.columnCoordOfAngle(longitudeGapDeg) * width - 0.5
+    const y = SurfaceBrightness.rowCoordOfLatitude(latitudeDeg) * height - 0.5
+    const x0 = Math.max(0, Math.min(width - 1, Math.floor(x)))
+    const x1 = Math.min(width - 1, x0 + 1)
+    const fx = Math.max(0, Math.min(1, x - x0))
+    const y0 = Math.max(0, Math.min(height - 1, Math.floor(y)))
+    const y1 = Math.min(height - 1, y0 + 1)
+    const fy = Math.max(0, Math.min(1, y - y0))
+    const at = (row: number, column: number) => this.values[row * width + column]
+    const top = at(y0, x0) + (at(y0, x1) - at(y0, x0)) * fx
+    const bottom = at(y1, x0) + (at(y1, x1) - at(y1, x0)) * fx
+    return (top + (bottom - top) * fy) * this.anchor()
+  }
+
+  /** A dust cloud whose map is already made (see GlowMapFile): nothing left to walk. */
+  static fromMap(values: Float32Array): ZodiacalLight {
+    if (values.length !== ZodiacalLight.LONGITUDE_STEPS * ZodiacalLight.LATITUDE_STEPS) throw new Error(`A map of ${values.length} values is not this dust's`)
+    const dust = new ZodiacalLight()
+    dust.values.set(values)
+    dust.walked = ZodiacalLight.LATITUDE_STEPS
+    return dust
+  }
+
+  /** The map as walked, before any anchor: what GlowMapFile writes. */
+  get map(): Float32Array {
+    return this.values
+  }
+
   /** One line of sight, kept once found: the whole model hangs off this single measurement. */
   private anchored?: number
 

@@ -132,6 +132,7 @@ import { DEEP_STAR_CATALOG_MAGNITUDE_LIMIT } from "../render3d/StarCatalog.js"
 import { visibleMagnitudeLimit } from "../render3d/skyColors.js"
 import type { CometAppearance } from "../engine/astronomy/Comets.js"
 import { SkyGlowVisibility } from "../engine/astronomy/SkyGlowVisibility.js"
+import { GlowMapFile } from "../engine/astronomy/GlowMapFile.js"
 import { resolveDecorPlacementAt } from "../engine/model/Decor.js"
 import { SightingShapes } from "../engine/persistence/SightingShapes.js"
 import { IdentityGuard, type IdentityFinding } from "../engine/persistence/IdentityGuard.js"
@@ -11273,7 +11274,7 @@ export class SightingEditorElement extends HTMLElement {
       date?.getTime(), place?.lat, place?.lng, this.groundElevationM, sighting.instrumentId, sighting.exposureSeconds, sighting.lightPollution,
       resolveWeatherAt(sighting, 0), this.messages.skyLine, this.meteorRankFor,
       this.sceneElement.satelliteState.status, this.satelliteSpanMs(), this.sceneElement.fireballState.status,
-      this.sceneElement.groundKey, sighting.skySources
+      this.sceneElement.groundKey, sighting.skySources, this.glows !== undefined
     ])
     if (key === this.skyCandidatesKey) return
     this.skyCandidatesKey = key
@@ -11919,7 +11920,13 @@ export class SightingEditorElement extends HTMLElement {
     // Civil twilight not yet over: there is no sky here to have a glow in, and saying so on every
     // daylight sighting in the archive would be noise.
     if (sun.altitudeDeg > GLOW_QUESTION_LIVE_BELOW_DEG) return undefined
-    const seen = this.glows.assess(date, observer, this.ufoElement.sighting.lightPollution)
+    // The glows' maps, fetched only now that there is a sky to ask them of (see GlowMapFile): stated once they have come.
+    const glows = this.glows
+    if (!glows) {
+      this.fetchGlowMaps()
+      return undefined
+    }
+    const seen = glows.assess(date, observer, this.ufoElement.sighting.lightPollution)
     const stated: string[] = []
     if (seen.milkyWay) {
       stated.push(
@@ -11984,8 +11991,20 @@ export class SightingEditorElement extends HTMLElement {
   }
 
   /** One sweep of the sky, kept between restatements: it holds nothing about a date or a place, and
-   * building a new one on every keystroke would throw away the anchor it works out on first use. */
-  private readonly glows = new SkyGlowVisibility()
+   * building a new one on every keystroke would throw away the anchor it works out on first use. Over the Galaxy's map once it has come,
+   * and the dust's (see fetchGlowMaps); absent until then. */
+  private glows?: SkyGlowVisibility
+  private glowMapsRequested = false
+
+  /** Fetches the glows' maps, once, and states the sky line again with them; walks the models if they cannot be had, as it always did. */
+  private fetchGlowMaps(): void {
+    if (this.glowMapsRequested) return
+    this.glowMapsRequested = true
+    void GlowMapFile.load().then(models => {
+      this.glows = new SkyGlowVisibility(models?.galaxy, models?.dust)
+      this.refreshSkyCandidates()
+    })
+  }
 
   /**
    * Names one bow, with the radius it stands at and how high its top reached.

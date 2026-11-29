@@ -80,8 +80,12 @@ export class SkyGlowVisibility {
    * one is ever reported as anything. */
   static readonly CONE_SEPARATION_DEG = 60
 
-  private readonly galaxy = new MilkyWay()
-  private readonly dust = new ZodiacalLight()
+  /**
+   * @param galaxy The Galaxy the band is read from, and `dust` the cloud the cone is: their maps, once they are made (see GlowMapFile),
+   * which are the same glows to a hundredth of a magnitude for a fiftieth of the cost; walked direction by direction otherwise.
+   */
+  constructor(private readonly galaxy: MilkyWay = new MilkyWay(), private readonly dust: ZodiacalLight = new ZodiacalLight()) {
+  }
 
   /**
    * Sweeps the sky above the observer and keeps, for each glow, the patch that stood out most
@@ -118,6 +122,12 @@ export class SkyGlowVisibility {
       SkyGlowVisibility.reject(sunDirection, eclipticPole)
     )
 
+    const band = this.galaxy.done
+      ? (lDeg: number, bDeg: number) => this.galaxy.mappedS10(lDeg, bDeg)
+      : (lDeg: number, bDeg: number) => this.galaxy.surfaceBrightnessS10(lDeg, bDeg)
+    const cone = this.dust.done
+      ? (gapDeg: number, latitudeDeg: number) => this.dust.mappedS10(gapDeg, latitudeDeg)
+      : (gapDeg: number, latitudeDeg: number) => this.dust.surfaceBrightnessS10(gapDeg, latitudeDeg)
     let milkyWay: GlowSighting | undefined
     let zodiacal: GlowSighting | undefined
     let darkestSkyMagPerArcsec2 = 0
@@ -139,7 +149,7 @@ export class SkyGlowVisibility {
         (-0.4 * NightSkyBrightness.EXTINCTION_PER_AIR_MASS * (NightSkyBrightness.airMass(altitudeDeg) - 1))
 
       const bandS10 =
-        this.galaxy.surfaceBrightnessS10(
+        band(
           (Math.atan2(SkyGlowVisibility.dot(look, rotation), SkyGlowVisibility.dot(look, centre)) * 180) / Math.PI,
           (Math.asin(Math.max(-1, Math.min(1, SkyGlowVisibility.dot(look, pole)))) * 180) / Math.PI
         ) * through
@@ -148,7 +158,7 @@ export class SkyGlowVisibility {
       const sine = Math.max(-1, Math.min(1, SkyGlowVisibility.dot(look, eclipticPole)))
       const inPlane = SkyGlowVisibility.normalize(SkyGlowVisibility.reject(look, eclipticPole))
       const coneS10 =
-        this.dust.surfaceBrightnessS10(
+        cone(
           SkyGlowVisibility.between(inPlane, sunLongitude),
           (Math.asin(sine) * 180) / Math.PI
         ) * through

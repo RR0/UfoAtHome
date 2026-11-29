@@ -1,20 +1,13 @@
-import { MilkyWay } from "../engine/astronomy/MilkyWay.js"
-import { ZodiacalLight } from "../engine/astronomy/ZodiacalLight.js"
 import { HaloSky } from "../engine/atmosphere/HaloSky.js"
-import { GlowTexels } from "./GlowTexels.js"
 import { HaloTexels } from "./HaloTexels.js"
 
-/** What the page asks of a worker: a display or the glow maps to work out, or the end of one it no
- * longer wants. */
+/** What the page asks of a worker: a display to work out, or the end of one it no longer wants. */
 export type TraceRequest =
   | { type: "halo"; id: number; altitudeDeg: number; alignment: number; rare: number; rays: number }
-  | { type: "glow"; id: number }
   | { type: "cancel"; id: number }
 
 /** A finished job, as the texels the shader reads (the buffers are handed over, not copied). */
-export type TraceResult =
-  | { id: number; texels: Uint16Array }
-  | { id: number; milkyWay: Uint16Array; zodiacal: Uint16Array }
+export type TraceResult = { id: number; texels: Uint16Array }
 
 /** The part of a worker's global scope this uses (the page's own lib has no worker scope). */
 export interface TraceWorkerScope {
@@ -27,13 +20,12 @@ type Job = Exclude<TraceRequest, { type: "cancel" }>
 /**
  * Works out, away from the page's thread, what a sky is made of that depends on no scene.
  *
- * Two things, both arithmetic on typed arrays. An ice-halo display: nine hundred thousand rays
- * through a crystal is half a second of one core, and a page of cases has several scenes that each
- * want one. And the Milky Way and zodiacal light maps: some nine million steps of line-of-sight
- * integral, the same for every scene, which the page used to walk in slices of its own making that
- * still never let it go idle. The page receives textures and copies them.
+ * An ice-halo display, arithmetic on typed arrays: nine hundred thousand rays through a crystal is
+ * half a second of one core, and a page of cases has several scenes that each want one. The page
+ * receives textures and copies them. (The Milky Way and zodiacal light maps, walked here too until
+ * 2026-11-29, now come made with the site: see GlowMapFile.)
  *
- * Both are done in batches with a yield between them, only so that a "cancel" can be heard: a
+ * Done in batches with a yield between them, only so that a "cancel" can be heard: a
  * reader who seeks elsewhere has no use for the display being traced, and finishing it would keep
  * the next one waiting.
  */
@@ -41,8 +33,6 @@ export class TraceWorker {
 
   /** Rays between two looks at the queue. Large enough that the yield is lost in the noise. */
   private static readonly RAYS_PER_BATCH = 60_000
-  /** Rows of each glow map between two looks at the queue (a row is a few tens of thousands of steps). */
-  private static readonly ROWS_PER_BATCH = 4
 
   private readonly sky = new HaloSky()
   private readonly cancelled = new Set<number>()
@@ -66,8 +56,7 @@ export class TraceWorker {
     this.working = true
     try {
       for (let job = this.queue.shift(); job; job = this.queue.shift()) {
-        if (job.type === "halo") await this.traceHalo(job)
-        else await this.walkGlow(job.id)
+        await this.traceHalo(job)
       }
     } finally {
       this.working = false
@@ -91,23 +80,6 @@ export class TraceWorker {
     HaloTexels.fromRadiance(map.data, texels)
     const result: TraceResult = { id: job.id, texels }
     this.scope.postMessage(result, [texels.buffer])
-  }
-
-  private async walkGlow(id: number): Promise<void> {
-    const galaxy = new MilkyWay()
-    const dust = new ZodiacalLight()
-    while (!(galaxy.done && dust.done) && !this.cancelled.has(id)) {
-      galaxy.walk(TraceWorker.ROWS_PER_BATCH)
-      dust.walk(TraceWorker.ROWS_PER_BATCH)
-      await TraceWorker.yield()
-    }
-    if (this.cancelled.delete(id)) return
-    const milkyWay = new Uint16Array(MilkyWay.LONGITUDE_STEPS * MilkyWay.LATITUDE_STEPS * 4)
-    const zodiacal = new Uint16Array(ZodiacalLight.LONGITUDE_STEPS * ZodiacalLight.LATITUDE_STEPS * 4)
-    GlowTexels.fromMap(galaxy.harvest(), milkyWay)
-    GlowTexels.fromMap(dust.harvest(), zodiacal)
-    const result: TraceResult = { id, milkyWay, zodiacal }
-    this.scope.postMessage(result, [milkyWay.buffer, zodiacal.buffer])
   }
 }
 

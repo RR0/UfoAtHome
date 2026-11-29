@@ -7,7 +7,7 @@ export interface TraceJob {
 }
 
 /** What a job asks, without the id the pool gives it. */
-type JobRequest = { type: "halo"; altitudeDeg: number; alignment: number; rare: number; rays: number } | { type: "glow" }
+type JobRequest = { type: "halo"; altitudeDeg: number; alignment: number; rare: number; rays: number }
 
 interface PendingJob {
   id: number
@@ -75,14 +75,6 @@ export class OffThreadTracer {
         done: (texels: Uint16Array) => void, failed: () => void): TraceJob {
     return this.submit({ type: "halo", altitudeDeg, alignment, rare, rays },
       result => done((result as { texels: Uint16Array }).texels), failed)
-  }
-
-  /** Walks the Milky Way and zodiacal light maps, and hands back their texels. */
-  glow(done: (milkyWay: Uint16Array, zodiacal: Uint16Array) => void, failed: () => void): TraceJob {
-    return this.submit({ type: "glow" }, result => {
-      const maps = result as { milkyWay: Uint16Array; zodiacal: Uint16Array }
-      done(maps.milkyWay, maps.zodiacal)
-    }, failed)
   }
 
   private submit(request: JobRequest, done: (result: TraceResult) => void, failed: () => void): TraceJob {

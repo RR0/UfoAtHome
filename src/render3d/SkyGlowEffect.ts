@@ -14,12 +14,11 @@ import {
   Vector3
 } from "three"
 import { MilkyWay } from "../engine/astronomy/MilkyWay.js"
+import { GlowMapFile } from "../engine/astronomy/GlowMapFile.js"
 import { ZodiacalLight } from "../engine/astronomy/ZodiacalLight.js"
 import { NightSkyBrightness } from "../engine/atmosphere/NightSkyBrightness.js"
 import { SRGB_ENCODE_GLSL } from "./colorSpace.js"
 import { GlowTexels } from "./GlowTexels.js"
-import type { TraceJob } from "./OffThreadTracer.js"
-import { TracerPool } from "./TracerPool.js"
 
 /**
  * The two things left in a naked-eye sky that are neither a star nor weather: the Milky Way, and the
@@ -399,15 +398,18 @@ export class SkyGlowEffect {
 }
 
 /**
- * The Milky Way and zodiacal light maps, walked once per page.
+ * The Milky Way and zodiacal light maps, made once per page.
  *
  * Neither depends on the scene: the band is mapped in galactic longitude and latitude, the cone in
  * elongation from the Sun and ecliptic latitude, and each texel is a line-of-sight integral of a
- * model of the Galaxy or of the dust cloud — some nine million steps between them, two seconds of
- * a main thread at the budget below. Every scene used to walk its own: a catalogue page mounting
- * a dozen skies as the reader scrolled spent eight seconds of its fourteen on this, the same
- * numbers a dozen times over. One walk, one pair of arrays; each scene keeps its own textures over
- * them, since each has its own graphics context to upload them into.
+ * model of the Galaxy or of the dust cloud — some nine million steps between them. Every scene used
+ * to walk its own: a catalogue page mounting a dozen skies as the reader scrolled spent eight seconds
+ * of its fourteen on this, the same numbers a dozen times over. Then one walk a page, in a worker.
+ * Now none: both come made with the site (see GlowMapFile), fetched the first time a sky dark enough
+ * to show them asks, and never on a page that has none. Each scene keeps its own textures over them,
+ * since each has its own graphics context to upload them into.
+ *
+ * Walked on the page's own thread, a frame's worth at a time, only when the file cannot be had.
  */
 export class SkyGlowMaps {
   private static instance?: SkyGlowMaps
@@ -417,7 +419,7 @@ export class SkyGlowMaps {
   }
 
   /**
-   * How long a frame is allowed to spend walking the two maps.
+   * How long a frame is allowed to spend walking the maps, when it must.
    *
    * A BUDGET AND NOT A ROW COUNT, which is the difference between a scene that stays smooth on
    * every machine and one that stays smooth on the machine it was written on. Measured here: four
@@ -430,48 +432,43 @@ export class SkyGlowMaps {
 
   readonly milkyWayTexels = new Uint16Array(MilkyWay.LONGITUDE_STEPS * MilkyWay.LATITUDE_STEPS * 4)
   readonly zodiacalTexels = new Uint16Array(ZodiacalLight.LONGITUDE_STEPS * ZodiacalLight.LATITUDE_STEPS * 4)
+  /** Walked here only when the made maps could not be fetched (see request). */
   private readonly galaxy = new MilkyWay()
   private readonly dust = new ZodiacalLight()
   private readonly waiting = new Set<() => void>()
   private workHandle?: number
   private published = false
+  private fetching = false
+  /** The made maps could not be had: the page walks them, as it once did. */
+  private walking = false
 
   get done(): boolean {
     return this.published
   }
 
-  /** Walks the maps if they are not done yet, and calls `ready` once they are — at once if they
-   * already are. In a worker where there is one (see TraceWorker), on the page's own thread, a
-   * frame's worth at a time, where there is not or where the worker dies. */
+  /** Makes the maps if they are not made yet, and calls `ready` once they are — at once if they
+   * already are. */
   request(ready: () => void): void {
     if (this.published) {
       ready()
       return
     }
     this.waiting.add(ready)
-    if (this.workHandle !== undefined || this.job || this.starting) return
-    this.starting = true
-    TracerPool.with(pool => {
-      this.starting = false
-      if (this.waiting.size === 0) return
-      this.job = pool.glow((milkyWay, zodiacal) => {
-        this.job = undefined
-        this.milkyWayTexels.set(milkyWay)
-        this.zodiacalTexels.set(zodiacal)
-        this.finish()
-      }, () => {
-        this.job = undefined
-        this.walkHere()
-      })
-    }, () => {
-      this.starting = false
+    if (this.walking) {
       this.walkHere()
+      return
+    }
+    if (this.fetching) return
+    this.fetching = true
+    void GlowMapFile.load().then(models => {
+      this.fetching = false
+      if (models) this.publish(models.galaxy, models.dust)
+      else {
+        this.walking = true
+        this.walkHere()
+      }
     })
   }
-
-  private job?: TraceJob
-  /** Whether the pool is being fetched, so that a second scene does not ask for it again. */
-  private starting = false
 
   private walkHere(): void {
     if (this.waiting.size === 0 || this.workHandle !== undefined) return
@@ -484,34 +481,24 @@ export class SkyGlowMaps {
         this.galaxy.walk(1)
         this.dust.walk(1)
       }
-      if (this.galaxy.done && this.dust.done) {
-        this.publish()
-        return
-      }
-      this.workHandle = requestAnimationFrame(step)
+      if (this.galaxy.done && this.dust.done) this.publish(this.galaxy, this.dust)
+      else this.workHandle = requestAnimationFrame(step)
     }
     this.workHandle = requestAnimationFrame(step)
   }
 
   /** Forgets a scene that no longer wants to hear; the walk goes on for the others, or stops when
-   * nobody is left. */
+   * nobody is left. A fetch is not called off: it is one small file, and the next sky will want it. */
   cancel(ready: () => void): void {
     this.waiting.delete(ready)
-    if (this.waiting.size > 0) return
-    this.job?.cancel()
-    this.job = undefined
-    if (this.workHandle === undefined) return
+    if (this.waiting.size > 0 || this.workHandle === undefined) return
     cancelAnimationFrame(this.workHandle)
     this.workHandle = undefined
   }
 
-  private publish(): void {
-    GlowTexels.fromMap(this.galaxy.harvest(), this.milkyWayTexels)
-    GlowTexels.fromMap(this.dust.harvest(), this.zodiacalTexels)
-    this.finish()
-  }
-
-  private finish(): void {
+  private publish(galaxy: MilkyWay, dust: ZodiacalLight): void {
+    GlowTexels.fromMap(galaxy.harvest(), this.milkyWayTexels)
+    GlowTexels.fromMap(dust.harvest(), this.zodiacalTexels)
     this.published = true
     const listeners = [...this.waiting]
     this.waiting.clear()

@@ -54,6 +54,7 @@
     "build:satellites": "tsx scripts/build-satellite-catalog.ts",
     "build:schema": "tsx scripts/build-sighting-schema.ts",
     "build:lunar-limb": "tsx scripts/build-lunar-limb.ts",
+    "build:sky-glows": "node --import tsx scripts/build-sky-glows.ts",
     "sync:cases": "tsx scripts/sync-case-recordings.ts",
     "pretest": "npm run build:schema",
     "build:embed-sighting-editor": "npm run build:schema && tsc --noEmit && vite build --config vite.embed-sighting-editor.config.ts",
