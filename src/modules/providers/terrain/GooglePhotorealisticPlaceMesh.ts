@@ -22,7 +22,7 @@ const DEG_TO_RAD = Math.PI / 180
  *   there (see groundUnderObserver), which is what the eye, the decor and the bodies already stand on.
  * - The light. The photographs carry the light of the day they were taken in; drawn as they are (unlit, as three's glTF loader gives
  *   them) a night scene would show a sunlit town. Their colours are taken as the albedo of the surface instead, lit by the scene's own
- *   Sun, Moon and sky like the relief's imagery (see TerrainMeshBuilder), with the facets' own normals since the tiles have none.
+ *   Sun, Moon and sky like the relief's imagery (see TerrainMeshBuilder), with normals computed for them since the tiles have none.
  */
 export class GooglePhotorealisticPlaceMesh implements PlaceMesh {
   /** Re-anchored beyond this, where the tangent frame of the anchor would start to lean from the observer's own (0,05° at 5 km). */
@@ -154,7 +154,10 @@ export class GooglePhotorealisticPlaceMesh implements PlaceMesh {
       const mesh = object as Mesh
       if (!mesh.isMesh) return
       const before = mesh.material as Material & { map?: Texture | null }
-      mesh.material = new MeshLambertMaterial({ map: before.map ?? null, flatShading: true, fog: true })
+      // The tiles carry no normals: computed once, as each tile arrives (0.3 ms for a tile of Montclair), rather than each facet lit on
+      // its own, which turned every crown and wall into dark shards.
+      if (!mesh.geometry.getAttribute("normal")) mesh.geometry.computeVertexNormals()
+      mesh.material = new MeshLambertMaterial({ map: before.map ?? null, fog: true })
       before.dispose()
     })
   }
