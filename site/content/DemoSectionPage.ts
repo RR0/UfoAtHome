@@ -1,4 +1,5 @@
 import { DemoCatalogue, demoPlayUrl, type DemoSection } from "./DemoCatalogue.js"
+import { DemoSearch } from "./DemoSearch.js"
 import type { PageMeta, Said, SiteLanguage, SitePage } from "../SitePage.js"
 
 /**
@@ -32,7 +33,7 @@ export class DemoSectionPage implements SitePage {
 
   /**
    * Mounts a scene as its card nears the viewport, plays it while it is actually on screen, and
-   * takes the oldest ones down once too many are alive at once.
+   * takes the oldest ones down once too many are alive at once. Then the search over this part's demos.
    */
   script(language: SiteLanguage): string {
     const loading = DemoSectionPage.LOADING[language]
@@ -117,7 +118,10 @@ for (const card of cards) {
   // The picture is the way in, as its title is: a thumbnail's click opens the recording in the full player.
   const link = card.querySelector("h3 a")
   card.querySelector(".demo-mount").addEventListener("click", () => { if (link) location.href = link.href })
-}`
+}
+
+// The search, over this part's demos only: its cards filtered in place (see DemoSearch).
+${DemoSearch.script(language, this.section.id)}`
   }
 
   /** The placeholder a card shows while its scene is not mounted. */
@@ -172,6 +176,7 @@ for (const card of cards) {
 
 <section class="band">
   <div class="wrap">
+    ${DemoSearch.form(language)}
 ${groups}
   </div>
 </section>

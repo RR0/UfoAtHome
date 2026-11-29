@@ -59,3 +59,24 @@ describe("demoPlayUrl", () => {
     expect(url.searchParams.get("timeline")).toBe("0")
   })
 })
+
+describe("The demos' search", () => {
+  const catalogue = new DemoCatalogue()
+
+  it("is on every part of the catalogue as on its hub, over that part's demos only, filtering its cards in place", () => {
+    for (const section of catalogue.sections) {
+      const page = new DemoSectionPage(section, catalogue)
+      expect(page.render("fr")).toContain('id="demo-search"')
+      const script = page.script("fr")
+      expect(script).toContain(`const section = ${JSON.stringify(section.id)}`)
+      expect(script).toContain('document.querySelectorAll(".demo-card")')
+    }
+    expect(new DemosPage().render("fr")).toContain('id="demo-search"')
+    expect(new DemosPage().script("fr")).toContain("const section = null")
+  })
+
+  it("splits what is typed on spaces, not on the letter s", () => {
+    // The pattern as the page's script reads it, out of the template it is written in.
+    expect(new DemosPage().script("fr")).toContain("split(/\\s+/)")
+  })
+})
