@@ -649,8 +649,10 @@ export const html = `
     <div class="element-list-body" id="reference-item">
     <div class="form-section">
     <h3 class="section-title"><span id="label-section-picture"></span></h3>
-    <label class="wide"><span id="label-reference-title"></span> <input id="referenceTitle" class="reference-field" type="text"/></label>
-    <span class="input-file-row"><span id="label-reference-src"></span> <rr0-input-file id="reference-source" name="reference-source" accept="image/*,video/*" no-button placeholder="https://…/photo.jpg"></rr0-input-file></span>
+    <div class="field-pair">
+      <label><span id="label-reference-title"></span> <input id="referenceTitle" class="reference-field" type="text"/></label>
+      <span class="input-file-row"><span id="label-reference-src"></span> <rr0-input-file id="reference-source" name="reference-source" accept="image/*,video/*" no-button placeholder="https://…/photo.jpg"></rr0-input-file></span>
+    </div>
     <rr0-media-metadata id="reference-metadata"></rr0-media-metadata>
     <!-- Why the picture could not be read, right under where it was asked for (see PictureFailure). -->
     <span id="reference-failure" class="reference-failure" role="alert" hidden></span>
@@ -2247,9 +2249,14 @@ ${EditorTheme.fields(".app")}
   color: var(--ink-dim);
 }
 .form-section > :is(label, .field):not(:has(> input[type="checkbox"], > input[type="radio"])) > :first-child { flex: 1 0 100%; }
-/* A field whose value is a long text (a picture's name, "MM1, plate 23 of the Condon report"): the whole line, as an address has it, not
-   one column cut short beside nothing. */
-.form-section > label.wide { grid-column: 1 / -1; }
+/* Two fields whose values are long texts (a picture's name, "MM1, plate 23 of the Condon report", and its address): side by side, sharing
+   the line, where it is wide enough for both, one under the other where it is not, never one cut short in a column beside nothing. */
+.form-section > .field-pair { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 14px 16px; min-width: 0; }
+.field-pair > :is(label, .input-file-row) { flex: 1 1 28ch; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0;
+  font: 600 13px/1.3 var(--sans); color: var(--ink-dim); }
+.field-pair > :is(label, .input-file-row) > :first-child { flex: 1 0 100%; }
+.field-pair > :is(label, .input-file-row) > :is(input, rr0-input-file) { flex: 1 1 0; min-width: 0; font-weight: 400; }
+.field-pair > .input-file-row > rr0-input-file > input:not([type="file"]) { flex: 1 1 auto; width: auto; min-width: 0; }
 /* A file or an address: laid out as a field, but on a line of its own, an address being long, and never over the next field. */
 .form-section > .input-file-row { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0;
   font: 600 13px/1.3 var(--sans); color: var(--ink-dim); }
