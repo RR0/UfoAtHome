@@ -134,9 +134,9 @@ describe("CandidatesView with a version of the matrix", () => {
     await new Promise(resolve => setTimeout(resolve, 0))
     expect(read).toEqual(["rr0-2026"])
     const block = () => section.querySelector(".poher-block")!
-    expect(block().querySelector("h4")!.textContent).toBe("From the matrix of Poher extended by RR0 (2026)")
+    expect(block().querySelector("h4")!.textContent).toBe("From the matrix of Poher extended (2026)")
     const lantern = [...block().querySelectorAll("li")].find(li => li.textContent!.includes("sky lantern"))!
-    expect(lantern.textContent).toContain("added by RR0")
+    expect(lantern.textContent).toContain("added in 2026")
     const select = section.querySelector<HTMLSelectElement>(".poher-version select")!
     select.value = "poher-1977"
     select.dispatchEvent(new Event("change"))
