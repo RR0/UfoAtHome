@@ -586,7 +586,6 @@ describe("CaseEditorElement", () => {
       const element = await open()
       expect(element.dirty).toBe(false)
       expect(leave().defaultPrevented).toBe(false)
-      const { field } = parts(element)
       element.shadowRoot!.getElementById("case-heading")!.textContent = "Another title"
       element.shadowRoot!.getElementById("case-heading")!.dispatchEvent(new Event("input"))
       expect(element.dirty).toBe(true)
@@ -854,7 +853,15 @@ describe("CaseEditorElement's events", () => {
     await choose(element, 1)
     expect(root.getElementById("interview-section")!.hidden).toBe(false)
     expect(root.getElementById("recording")!.hidden).toBe(true)
-    expect(interviewField(element, "title").value).toBe("Video interview")
+    // Its own title, after whom it was held with, written where it is shown rather than in a field of the interview's.
+    const own = root.getElementById("crumb-own-title")!
+    expect(own.textContent).toBe("Video interview")
+    expect(own.getAttribute("contenteditable")).toBe("plaintext-only")
+    expect(interviewPart(element).shadowRoot!.getElementById("title")).toBeNull()
+    own.textContent = "Phone interview"
+    own.dispatchEvent(new Event("input"))
+    expect(element.caseSession!.interviews[0].title).toMatchObject({ en: "Phone interview" })
+    expect(element.dirty).toBe(true)
     expect(interviewField(element, "time").value).toBe("2026-10-13 21:27")
     expect([...interviewPart(element).shadowRoot!.querySelectorAll<HTMLInputElement>("#witness input:checked")].map(box => box.value)).toEqual(["w"])
     await choose(element, 0)

@@ -59,7 +59,7 @@ export const caseEditorMessages_es: CaseEditorMessages = {
   idDuplicated: "Dos eventos del caso tienen el identificador «{id}»: una lectura que lo designa es ambigua.",
   readingUnresolved: "Una lectura designa «{id}», que ningún evento del caso tiene como identificador, ni ninguna grabación que enumera.",
   caseTitle: "Título",
-  caseTitleHint: "Haga clic para modificar el título",
+  titleHint: "Haga clic para modificar el título",
   caseTime: "Fecha",
   eventsTab: "Eventos",
   fileTab: "Archivo",

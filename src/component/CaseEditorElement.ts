@@ -304,6 +304,11 @@ const TEMPLATE = `
   .crumbs > .crumb-sep { grid-area: sep; color: var(--ink-faint); }
   .crumbs > .kind-pill { grid-area: kind; justify-self: start; }
   .crumbs > .crumb-title { grid-area: title; font: 600 20px/1.3 var(--serif); }
+  /* An interview's own title, after whom it was held with, in brackets as the list says it. */
+  .crumb-own.after { margin-left: .3em; }
+  .crumb-own.after::before { content: "("; }
+  .crumb-own.after::after { content: ")"; }
+  .crumb-own > .inline-title { margin-inline: 0; padding: 0 2px; }
   .crumbs > .crumb-nav { grid-area: nav; display: flex; gap: 6px; }
   .crumbs > .crumb-nav[hidden] { display: none; }
   .cited { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0 0 14px; padding: 10px 14px;
@@ -391,7 +396,8 @@ const TEMPLATE = `
       <button id="back-to-case" type="button" class="pill-btn"><svg class="icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg><span id="label-back-to-case"></span></button>
       <span class="crumb-sep" aria-hidden="true">›</span>
       <span id="crumb-kind" class="kind-pill"></span>
-      <span id="crumb-title" class="crumb-title"></span>
+      <!-- What the event is called; an interview's own title in it is written in place (see InlineTitle), whom it was held with is not. -->
+      <span id="crumb-title" class="crumb-title"><span id="crumb-label"></span><span id="crumb-own" class="crumb-own" hidden><span id="crumb-own-title"></span></span></span>
       <!-- The observation's Undo and Redo, where the events before and after were stepped to: the history beside it does that
            (dicté 2026-11-21, « pour gagner de la hauteur »; see SightingEditorElement.historyControls). -->
       <span id="history-slot" class="history-slot crumb-nav"></span>
@@ -561,6 +567,7 @@ export class CaseEditorElement extends HTMLElement {
     for (const type of ["input", "change", "datechange", "click", "pointerup", "keyup"]) this.shadow.addEventListener(type, () => this.scheduleDirtyCheck(), true)
     this.input("case-id").addEventListener("input", () => this.writeCaseField("id", this.input("case-id").value))
     this.caseTitle = new InlineTitle(this.byId("case-heading"), title => this.writeCaseField("title", title))
+    this.interviewTitle = new InlineTitle(this.byId("crumb-own-title"), title => this.interviewElement.writeTitle(title))
     // A case dates itself as a recording does — see DateInputElement — and writes the date as RR0 does.
     this.caseDate = this.byId("case-date") as DateInputElement
     this.caseDate.addEventListener("datechange", event => {
@@ -1312,12 +1319,17 @@ export class CaseEditorElement extends HTMLElement {
     return [...session.tracks.map(track => ({ track })), ...session.interviews.map(interview => ({ interview }))] as never
   }
 
+  /** Whom an interview was held with, by their names; "" when it names nobody of the case. */
+  private interviewName(session: CaseSession, interview: InterviewEvent): string {
+    return session.intervieweesOf(interview).map(witness => this.labelOf(witness, session.tracks.indexOf(witness))).join(", ")
+  }
+
   /** What an option says of an event: whose account it is, whom the interview was held with. A reading is called what its interpretation is. */
   private optionLabel(item: { track?: CaseTrack, interview?: InterviewEvent }, index: number): string {
     const session = this.session!
     if (item.interview) {
       const witnesses = session.intervieweesOf(item.interview)
-      const name = witnesses.length > 0 ? witnesses.map(witness => this.labelOf(witness, session.tracks.indexOf(witness))).join(", ") : this.said.read(item.interview.title as never)
+      const name = this.interviewName(session, item.interview) || this.said.read(item.interview.title as never)
       if (!name) return this.messages.untitledInterview.replace("{n}", String(session.interviews.indexOf(item.interview) + 1))
       // Whom it was held with, and, where they were heard more than once, which time: one witness's accounts (a radio interview, a
       // newspaper's, a letter, a book) were all "Interview of" them, and could not be told apart.
@@ -1444,7 +1456,7 @@ export class CaseEditorElement extends HTMLElement {
     this.byId("event-item").hidden = session !== undefined && this.listShown
     this.byId("group-events").classList.toggle("one-open", session !== undefined && !this.listShown)
     this.byId("events-count").textContent = session ? String(this.items(session).length) : ""
-    this.caseTitle.show(session ? String((session.json as Record<string, unknown>).title ?? "") : "", this.messages.caseTitle, this.messages.caseTitleHint)
+    this.caseTitle.show(session ? String((session.json as Record<string, unknown>).title ?? "") : "", this.messages.caseTitle, this.messages.titleHint)
     if (!session) return
     const events = this.eventsInTime(session)
     this.renderEvents(session, events)
@@ -1459,7 +1471,19 @@ export class CaseEditorElement extends HTMLElement {
       const pill = this.byId("crumb-kind")
       pill.textContent = this.kindLabel(kind)
       pill.dataset.kind = kind
-      this.byId("crumb-title").textContent = this.optionLabel(current.item, current.index)
+      const interview = current.item.interview
+      const own = this.byId("crumb-own")
+      own.hidden = interview === undefined
+      if (interview) {
+        const name = this.interviewName(session, interview)
+        this.byId("crumb-label").textContent = name ? `${this.messages.interviewOf} ${name}` : ""
+        own.classList.toggle("after", name !== "")
+        this.interviewTitle.editable = !this.interviewElement.hasAttribute("readonly")
+        this.interviewTitle.show(this.said.read(interview.title as never) ?? "", this.messages.caseTitle, this.messages.titleHint)
+      } else {
+        this.byId("crumb-label").textContent = this.optionLabel(current.item, current.index)
+        this.interviewTitle.show("", this.messages.caseTitle, this.messages.titleHint)
+      }
     }
   }
 
@@ -1523,6 +1547,8 @@ export class CaseEditorElement extends HTMLElement {
   private readonly columns: ColumnResize
   /** The case's title, its heading, written where it is shown. */
   private readonly caseTitle: InlineTitle
+  /** The open interview's own title, in the line over it, written there too. */
+  private readonly interviewTitle: InlineTitle
   /** The observations whose readings are folded away while grouped, by their place among the events. */
   private readonly folded = new Set<number>()
   private readonly kindsShown = new Set<"observation" | "interview" | "reading">(["observation", "interview", "reading"])

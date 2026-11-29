@@ -84,8 +84,8 @@ export interface CaseEditorMessages extends InputFileMessages {
   /** With `{id}`. */
   readingUnresolved: string
   caseTitle: string
-  /** Said by the case's title, hovered: that it is written where it is shown. */
-  caseTitleHint: string
+  /** Said by a title written where it is shown (the case's, an interview's), hovered. */
+  titleHint: string
   caseTime: string
   /** The case editor's two groups, as the recording's editor has its own: the events, and the file `case.json` as text. */
   eventsTab: string

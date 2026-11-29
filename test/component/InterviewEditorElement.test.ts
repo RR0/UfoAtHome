@@ -56,7 +56,9 @@ describe("InterviewEditorElement's groups", () => {
     expect(tabs(element).map(tab => tab.getAttribute("aria-expanded"))).toEqual(["true", "false", "false"])
     expect(part(element, "group-summary").hidden).toBe(false)
     expect(part(element, "group-transcript").hidden).toBe(true)
-    expect(part(element, "group-summary").contains(part(element, "title"))).toBe(true)
+    // Its title is the case's to show, and written where it shows it (see CaseEditorElement): no field of its own here.
+    expect(element.shadowRoot!.getElementById("title")).toBeNull()
+    expect(element.interviewTitle).toBe("Video interview")
     expect(part(element, "group-summary").contains(part(element, "summary"))).toBe(true)
     expect((part(element, "summary") as HTMLTextAreaElement).value).toBe("It fixed the figures.")
     expect(part(element, "group-summary").contains(part(element, "medium"))).toBe(true)
@@ -314,7 +316,7 @@ describe("What the summary shows is what the file holds, and the other way round
     expect(element.event).toMatchObject({ title: { en: "Renamed" }, time: "2026-10-14", interviewOf: "other" })
     expect(element.event!.summary).toBeUndefined()
     expect(element.event!.by).toBeUndefined()
-    expect((part(element, "title") as HTMLInputElement).value).toBe("Renamed")
+    expect(element.interviewTitle).toBe("Renamed")
     expect((part(element, "summary") as HTMLTextAreaElement).value).toBe("")
     expect(changes.map(change => change.field)).toContain("file")
   })
@@ -330,7 +332,7 @@ describe("What the summary shows is what the file holds, and the other way round
     expect(element.event).toMatchObject({ title: { en: "From the file" }, summary: { en: "Its own summary." }, time: "2026-10-13 21:27", interviewOf: "qb" })
     // And the text now says what the summary has that the file did not.
     expect(fileJson(element)).toMatchObject({ title: { en: "From the file" }, time: "2026-10-13 21:27", interviewOf: "qb", by: [{ people: "BeauJerome" }] })
-    expect((part(element, "title") as HTMLInputElement).value).toBe("From the file")
+    expect(element.interviewTitle).toBe("From the file")
   })
 
   it("reconciles a file fetched at the interview's address the same way, and says it changed the summary", async () => {

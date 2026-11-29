@@ -256,9 +256,7 @@ const TEMPLATE = `
   <button class="group-tab" type="button" aria-controls="group-transcript" aria-expanded="false">${Icons.FILES}<span id="label-file-group"></span></button>
 </div>
 <section class="group-panel" id="group-summary" aria-labelledby="label-summary-group">
-  <div class="row">
-    <label class="fill"><span id="label-title"></span> <input id="title" type="text"/></label>
-  </div>
+  <!-- No title here: the case shows it over the interview, and it is written there, where it is shown (see CaseEditorElement, InlineTitle). -->
   <div class="row">
     <fieldset id="witness" class="witnesses"><legend id="label-witness"></legend></fieldset>
     <label><span id="label-medium"></span> <select id="medium"></select></label>
@@ -384,7 +382,7 @@ export class InterviewEditorElement extends HTMLElement {
     // Made now, since its controls are looked up below and an element of a shadow root is not upgraded before the root is in a page.
     customElements.upgrade(this.shadow)
     this.importInput.build()
-    for (const id of ["title", "time", "by", "url", "summary", "witness", "medium"]) {
+    for (const id of ["time", "by", "url", "summary", "witness", "medium"]) {
       this.shadow.getElementById(id)!.addEventListener(id === "witness" || id === "medium" ? "change" : "input", () => this.write(id))
     }
     for (const tab of this.shadow.querySelectorAll<HTMLButtonElement>("#tabs .group-tab")) {
@@ -556,7 +554,7 @@ export class InterviewEditorElement extends HTMLElement {
 
   private applyReadonly(): void {
     const readonly = this.hasAttribute("readonly")
-    for (const id of ["title", "time", "by", "url", "summary"]) this.field(id).readOnly = readonly
+    for (const id of ["time", "by", "url", "summary"]) this.field(id).readOnly = readonly
     for (const box of this.shadow.querySelectorAll<HTMLInputElement>("#witness input")) box.disabled = readonly
     this.field("medium").disabled = readonly
     this.importInput.disabled = readonly
@@ -583,7 +581,6 @@ export class InterviewEditorElement extends HTMLElement {
     const formTab = this.shadow.getElementById("form-tab")!
     formTab.hidden = !this.heldThroughQuestionnaire
     if (!this.heldThroughQuestionnaire && this.group === "form") this.openGroup("summary")
-    text("label-title", m.title)
     text("label-witness", m.witness)
     text("label-medium", m.medium)
     text("label-time", m.time)
@@ -613,7 +610,6 @@ export class InterviewEditorElement extends HTMLElement {
     const event = this.current
     const active = this.shadow.activeElement
     const set = (id: string, value: string): void => { if (this.field(id) !== active) this.field(id).value = value }
-    set("title", this.said.read(event?.title as SaidText | undefined) ?? "")
     set("time", event?.time ?? "")
     set("by", InterviewEditorElement.byText(event?.by))
     set("url", event?.url ?? "")
@@ -646,11 +642,21 @@ export class InterviewEditorElement extends HTMLElement {
     this.applyReadonly()
   }
 
+  /** The interview's title, in the language of the page: written by whoever shows it (see CaseEditorElement), not in a field here. */
+  get interviewTitle(): string {
+    return this.said.read(this.current?.title as SaidText | undefined) ?? ""
+  }
+
+  /** Writes the interview's title as it was typed where it is shown, as a field of its own would have. */
+  writeTitle(title: string): void {
+    this.write("title", title)
+  }
+
   /** What was typed goes to the event, as it was typed; an emptied field is not kept. */
-  private write(id: string): void {
+  private write(id: string, typed?: string): void {
     const event = this.current
     if (!event) return
-    const value = id === "witness" ? "" : this.field(id).value
+    const value = typed ?? (id === "witness" ? "" : this.field(id).value)
     switch (id) {
       case "title": {
         const written = this.said.write(event.title as SaidText | undefined, value, this.language)

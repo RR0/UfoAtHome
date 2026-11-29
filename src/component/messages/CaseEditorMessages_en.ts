@@ -59,7 +59,7 @@ export const caseEditorMessages_en: CaseEditorMessages = {
   idDuplicated: "Two events of the case have the ID “{id}”: a reading that names it is ambiguous.",
   readingUnresolved: "A reading names “{id}”, which no event of the case has as its ID, nor any recording it lists.",
   caseTitle: "Title",
-  caseTitleHint: "Click to edit the title",
+  titleHint: "Click to edit the title",
   caseTime: "When",
   eventsTab: "Events",
   fileTab: "File",

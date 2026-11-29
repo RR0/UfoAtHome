@@ -49,6 +49,12 @@ export class InlineTitle {
     })
   }
 
+  /** Whether the title takes the caret: one that is only read (a frozen event's) shows as any heading does. */
+  set editable(editable: boolean) {
+    this.element.setAttribute("contenteditable", editable ? "plaintext-only" : "false")
+    this.element.classList.toggle("inline-title", editable)
+  }
+
   /** The title as typed, on one line. */
   get text(): string {
     return (this.element.textContent ?? "").replace(/\s+/g, " ").trim()

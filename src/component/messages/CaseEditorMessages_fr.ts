@@ -59,7 +59,7 @@ export const caseEditorMessages_fr: CaseEditorMessages = {
   idDuplicated: "Deux événements du dossier portent l'identifiant « {id} » : une lecture qui le désigne est ambiguë.",
   readingUnresolved: "Une lecture désigne « {id} », qu'aucun événement du dossier ne porte comme identifiant, ni aucun enregistrement qu'il liste.",
   caseTitle: "Titre",
-  caseTitleHint: "Cliquer pour modifier le titre",
+  titleHint: "Cliquer pour modifier le titre",
   caseTime: "Date",
   eventsTab: "Événements",
   fileTab: "Fichier",
