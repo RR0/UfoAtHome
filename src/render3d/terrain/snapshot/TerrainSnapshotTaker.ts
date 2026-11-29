@@ -13,7 +13,7 @@ import { IMAGERY_SOURCES } from "../../../modules/providers/terrain/terrainSourc
 import { SnapshotPatches, type SnapshotPatch } from "./SnapshotPatches.js"
 import { ReliefAnnex, type SnapshotReliefPatch } from "./ReliefAnnex.js"
 import { ImageryAnnex, TileRecorder } from "./ImageryAnnex.js"
-import type { SnapshotVectorPatch, VectorAnnexData } from "./VectorAnnex.js"
+import { VectorAnnex, type SnapshotVectorPatch } from "./VectorAnnex.js"
 import { ObserverPath } from "../../../engine/place/ObserverPath.js"
 import { ObserverMapView } from "../../../render/ObserverMapView.js"
 import type { GeoBounds } from "../GeoBounds.js"
@@ -217,7 +217,7 @@ export class TerrainSnapshotTaker {
       report(i + 1)
     }
     if (taken.length === 0) return undefined
-    const annex: VectorAnnexData<T> = { version: 1, takenOn, attribution: provider.attribution, contemporary: contemporary?.(provider), patches: taken }
+    const annex = VectorAnnex.of({ takenOn, attribution: provider.attribution, contemporary: contemporary?.(provider) }, taken)
     const bytes = new TextEncoder().encode(JSON.stringify(annex))
     return { bytes, attribution: provider.attribution, takenOn, answered: taken.length, patches: patches.length }
   }

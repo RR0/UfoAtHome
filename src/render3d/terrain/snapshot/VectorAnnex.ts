@@ -9,17 +9,64 @@ export interface SnapshotVectorPatch<T> extends SnapshotPatch {
   items: T[]
 }
 
+/** A patch of a version 2 annex: which of the annex's items lie on it, by their place in its list. */
+export interface SnapshotVectorPatchRef extends SnapshotPatch {
+  at: number[]
+}
+
 /**
  * A roads, water or railways annex (`<recording>.roads.json`…): plain JSON, as the archives of public/roads are, so that what a recording
  * stands on can be read by anybody who opens it.
+ *
+ * Version 2 holds each item once, and each patch the places of its own in that list. A recording whose eye rises or falls is played on patches
+ * nested one in the other (Lubbock's Hart, from 2 m to the ground: seventeen, from 4.6 km down to 900 m), and version 1, which held every
+ * patch's items whole, held the same streets up to seventeen times: 19.6 MB, 1.3 MB of them different.
  */
-export interface VectorAnnexData<T> {
-  version: 1
+export type VectorAnnexData<T> = VectorAnnexV1<T> | VectorAnnexV2<T>
+
+interface VectorAnnexHead {
   takenOn: string
   attribution: string
   /** For roads and railways: whether they are today's (see RoadProvider.contemporary), which freezing them does not change. */
   contemporary?: boolean
+}
+
+export interface VectorAnnexV1<T> extends VectorAnnexHead {
+  version: 1
   patches: SnapshotVectorPatch<T>[]
+}
+
+export interface VectorAnnexV2<T> extends VectorAnnexHead {
+  version: 2
+  items: T[]
+  patches: SnapshotVectorPatchRef[]
+}
+
+export class VectorAnnex {
+  /** An annex holding each item of `patches` once (version 2): two items alike to the last field are one. */
+  static of<T>(head: VectorAnnexHead, patches: readonly SnapshotVectorPatch<T>[]): VectorAnnexV2<T> {
+    const items: T[] = []
+    const placeOf = new Map<string, number>()
+    const refs = patches.map(({ items: own, ...patch }) => ({
+      ...patch,
+      at: own.map(item => {
+        const key = JSON.stringify(item)
+        let place = placeOf.get(key)
+        if (place === undefined) {
+          place = items.push(item) - 1
+          placeOf.set(key, place)
+        }
+        return place
+      })
+    }))
+    return { version: 2, ...head, items, patches: refs }
+  }
+
+  /** The patches of an annex of either version, each with its items. */
+  static patchesOf<T>(annex: VectorAnnexData<T>): SnapshotVectorPatch<T>[] {
+    if (annex.version === 1) return annex.patches
+    return annex.patches.map(({ at, ...patch }) => ({ ...patch, items: at.map(place => annex.items[place]) }))
+  }
 }
 
 /** The items of the patch asked for, of an annex still on its way. */
@@ -35,7 +82,7 @@ class SnapshotVectorReader<T> {
     const annex = await this.annex
     this.attributionRead = annex.attribution
     this.contemporaryRead = annex.contemporary
-    return annex.patches.find(patch => SnapshotPatches.sameBounds(SnapshotPatches.boundsOf(patch), bounds))?.items ?? []
+    return VectorAnnex.patchesOf(annex).find(patch => SnapshotPatches.sameBounds(SnapshotPatches.boundsOf(patch), bounds))?.items ?? []
   }
 }
 
