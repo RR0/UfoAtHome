@@ -10,6 +10,8 @@ const GRID_SIZE = 3
 const FINE_GRID_FROM = 129
 /** The most tiles a fine grid fetches: 7 × 7, some forty kilobytes each. */
 const MAX_FINE_TILES_A_SIDE = 7
+/** The finest zoom AWS's elevation-tiles-prod holds: every tile of zoom 16 answers 404, and one missing tile fails the whole grid. */
+const AWS_MAX_ZOOM = 15
 // Terrarium PNG encoding (Mapzen convention, still what AWS's public elevation-tiles-prod serves):
 // height (meters) = (R * 256 + G + B / 256) - 32768
 const TERRARIUM_OFFSET = 32768
@@ -18,6 +20,8 @@ export interface AwsTerrariumElevationProviderOptions {
   fetchImpl?: typeof fetch
   /** {z}/{x}/{y} placeholders. Defaults to AWS's public, keyless elevation-tiles-prod bucket. */
   tileUrlTemplate?: string
+  /** The finest zoom the tiles exist at: a patch asking for finer is read from the tiles of this one. AWS's, 15, by default. */
+  maxZoom?: number
   /**
    * The RGBA pixels of a tile's PNG, 256 × 256: a canvas draws it when absent, which only a page has. A script decodes it itself (see
    * scripts/PngPixels.ts).
@@ -33,6 +37,7 @@ export interface AwsTerrariumElevationProviderOptions {
 export class AwsTerrariumElevationProvider implements ElevationProvider {
   private readonly fetchImpl: typeof fetch
   private readonly tileUrlTemplate: string
+  private readonly maxZoom: number
   private readonly decodeTile: (png: ArrayBuffer) => Promise<Uint8Array | Uint8ClampedArray>
 
   constructor(options: AwsTerrariumElevationProviderOptions = {}) {
@@ -41,6 +46,7 @@ export class AwsTerrariumElevationProvider implements ElevationProvider {
     // as `this.fetchImpl(url)` here.
     this.fetchImpl = options.fetchImpl ?? fetch.bind(globalThis)
     this.tileUrlTemplate = options.tileUrlTemplate ?? "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"
+    this.maxZoom = options.maxZoom ?? AWS_MAX_ZOOM
     this.decodeTile = options.decodeTile ?? (png => AwsTerrariumElevationProvider.drawn(png))
   }
 
@@ -50,13 +56,13 @@ export class AwsTerrariumElevationProvider implements ElevationProvider {
     const widthM = Math.abs(geoToLocalMeters(centerLat, bounds.east, centerLat, bounds.west).x)
     const heightM = Math.abs(geoToLocalMeters(bounds.north, centerLng, bounds.south, centerLng).z)
     const spanM = Math.max(widthM, heightM)
-    let zoom = chooseZoomForTileEdge(centerLat, spanM)
+    let zoom = Math.min(chooseZoomForTileEdge(centerLat, spanM), this.maxZoom)
     let gridSize = GRID_SIZE
     if (resolution.width >= FINE_GRID_FROM) {
       // A pixel half a posting apart, so that a summit between postings is not shaved off by a pixel twice their spacing: a far ring of 120 km
       // at the one zoom whose tile spans it all read Mount Rainier 600 m short. As many tiles as cover it, at most MAX_FINE_TILES_A_SIDE a side.
       const sides = (z: number) => 2 * Math.ceil((spanM / tileEdgeM(centerLat, z) + 1) / 2) + 1
-      let fine = chooseZoomForPixelSize(centerLat, spanM / (resolution.width - 1) / 2)
+      let fine = Math.min(chooseZoomForPixelSize(centerLat, spanM / (resolution.width - 1) / 2), this.maxZoom)
       while (fine > zoom && sides(fine) > MAX_FINE_TILES_A_SIDE) fine--
       if (fine > zoom) {
         zoom = fine

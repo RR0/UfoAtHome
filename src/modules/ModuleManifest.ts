@@ -17,6 +17,8 @@ export interface TileSourceJson {
   creditUrl: string
   /** The address of one tile, with `{z}`, `{x}` and `{y}`: "https://tiles.example.org/ortho/{z}/{x}/{y}.jpg". */
   tiles: string
+  /** Relief only: the finest zoom its tiles exist at, when finer than AWS's 15 (see AwsTerrariumElevationProvider). */
+  maxZoom?: number
 }
 
 /** A model a manifest lists: an entry of UFO@home's own index (public/models/index.json), its `file` relative to the manifest. */
@@ -125,7 +127,7 @@ export class ModuleManifest {
     if (stated.elevation?.length) {
       contributions.elevation = stated.elevation.map((source): DataSource<ElevationProvider> => ({
         id: source.id, name: source.name, credit: source.credit, creditUrl: source.creditUrl,
-        create: fetchImpl => new AwsTerrariumElevationProvider({ tileUrlTemplate: ModuleManifest.absoluteTemplate(source.tiles, url), fetchImpl })
+        create: fetchImpl => new AwsTerrariumElevationProvider({ tileUrlTemplate: ModuleManifest.absoluteTemplate(source.tiles, url), maxZoom: source.maxZoom, fetchImpl })
       }))
     }
     if (stated.models?.length) {
