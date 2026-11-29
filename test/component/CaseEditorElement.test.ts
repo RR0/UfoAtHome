@@ -241,10 +241,10 @@ const until = async (check: () => boolean, ms = 10000): Promise<void> => {
   for (const end = Date.now() + ms; !check() && Date.now() < end;) await wait(10)
 }
 
-const open = async (track?: string, own?: Record<string, unknown>): Promise<CaseEditorElement> => {
+const open = async (track?: string, own?: Record<string, unknown>, readingJson: unknown = reading): Promise<CaseEditorElement> => {
   files["https://example.org/d/case.json"] = { ...caseJson(), ...own }
   files["https://example.org/d/account.json"] = account
-  files["https://example.org/d/reading.json"] = reading
+  files["https://example.org/d/reading.json"] = readingJson
   vi.stubGlobal("fetch", vi.fn(async (url: string) => ({
     ok: true, json: () => Promise.resolve(structuredClone(files[url])), arrayBuffer: () => Promise.resolve(new ArrayBuffer(0))
   })))
@@ -284,6 +284,16 @@ describe("CaseEditorElement", () => {
     expect(row.hidden).toBe(false)
     expect([...select.options]).toHaveLength(2)
     expect(element.sightingData.id).toBe("x-1")
+  })
+
+  it("opens an account whose reading says on what its interpretation rests as a whole, the interpretation then being under `value`", async () => {
+    const body = { id: "b", track: [] }
+    const wrapped = { ...reading, interpretation: { value: { title: { en: "A model" }, bodies: [body] }, basis: "assumed", rationale: { en: "a paper's" } } }
+    const element = await open(undefined, undefined, wrapped)
+    await until(() => element.sightingData.id === "x-1")
+    expect(element.sightingData.id).toBe("x-1")
+    expect(parts(element).error.hidden).toBe(true)
+    expect(element.sightingEditor.readings.map(candidate => candidate.interpretation.bodies)).toEqual([[body]])
   })
 
   it("opens on the recording the track attribute names", async () => {

@@ -1112,9 +1112,13 @@ export class CaseEditorElement extends HTMLElement {
         await this.loadTrack(reading).catch(() => undefined)
         this.layMostFavourable(reading)
       }
-      this.editor.readings = readings.filter(reading => reading.recording?.interpretation?.bodies.length || InterpretationKinds.computes(reading.recording?.interpretation, InterpretationRegistry.kinds()))
-        // Its plain values: a kind computes from numbers, and a value written with its provenance ({ value, basis }) is not one.
-        .map(reading => ({ id: reading.event.id ?? session.proposedId(reading), label: this.labelOf(reading, session.tracks.indexOf(reading)), interpretation: Provenance.strip(reading.recording!).recording.interpretation! }))
+      // Their plain values: a kind computes from numbers, and a value written with its provenance ({ value, basis }) is not one. That holds
+      // of the interpretation as a whole too: a reading may say on what it rests as a whole ({ value: { bodies… }, basis, source }), and its
+      // bodies are then under `value`. Read raw, such a reading had no `bodies` and failed the whole recording's loading.
+      this.editor.readings = readings
+        .map(reading => ({ reading, interpretation: CaseEditorElement.plainInterpretation(reading.recording) }))
+        .filter(({ interpretation }) => interpretation?.bodies?.length || InterpretationKinds.computes(interpretation, InterpretationRegistry.kinds()))
+        .map(({ reading, interpretation }) => ({ id: reading.event.id ?? session.proposedId(reading), label: this.labelOf(reading, session.tracks.indexOf(reading)), interpretation: interpretation! }))
       this.editor.hvs = track.kind === "observer" ? this.hvsOf(session, track) : undefined
       this.editor.sightingData = structuredClone(track.recording!)
       // Loaded again, the editor's fields hold no marks: checked whatever was checked before.
@@ -1287,6 +1291,14 @@ export class CaseEditorElement extends HTMLElement {
     this.showCited(from, track, target)
     // The link was followed from the interview's form, above the render: the render is what is wanted in view.
     this.editor.showRender()
+  }
+
+  /**
+   * A recording's interpretation as plain values, whether its values or the interpretation as a whole are written with their provenance
+   * (see Provenance.strip). Only the interpretation is unwrapped: the rest of a recording can weigh megabytes, and is not looked at here.
+   */
+  private static plainInterpretation(recording: SightingRecordingJson | undefined): SightingRecordingJson["interpretation"] {
+    return recording?.interpretation === undefined ? undefined : Provenance.strip(recording.interpretation).recording
   }
 
   private static shapesOf(recording: SightingRecordingJson): string[] {
@@ -1714,7 +1726,7 @@ export class CaseEditorElement extends HTMLElement {
       }
       if (!track.recording) return undefined
     }
-    const written = track.recording!.interpretation?.findings ?? []
+    const written = CaseEditorElement.plainInterpretation(track.recording)?.findings ?? []
     // What comes of it by itself, set against the account it reads: its values within what is known of the account's, its Sun lighting
     // the scene as the picture does (see ReadingCheck). Written first, the author's own tests.
     const checked = account?.recording && this.readingCheck ? this.readingCheck.findingsOf(account.recording, track.recording!) : []
