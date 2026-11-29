@@ -47,7 +47,6 @@ const r2 = (v: number) => Math.round(v * 100) / 100
 const r5 = (v: number) => Math.round(v * 1e5) / 1e5
 const DEG = Math.PI / 180
 
-const VIDEO_URL = "https://d34w7g4gy10iej.cloudfront.net/video/2609/DOD_111985782/DOD_111985782.mp4"
 const DVIDS_URL = "https://www.dvidshub.net/video/1023397"
 const REPORT_URL = "https://www.war.gov/medialink/ufo/sept-18/release-06/assets/DOW-UAP-D108_Mission-Report-Middle-East-2025.pdf"
 const PAPER_URL = "https://arxiv.org/abs/2610.08692"
@@ -197,7 +196,9 @@ const keys = [
 const REFERENCE: SceneReference = {
   id: "pr135-video",
   kind: "video",
-  src: VIDEO_URL,
+  // A copy of DVIDS's file beside the recordings (public domain, the same bytes as DVIDS's own copy, d34w7g4gy10iej.cloudfront.net/video/2609/DOD_111985782/DOD_111985782.mp4): a case played from its snapshots asks no other
+  // server for anything, and DVIDS's address may not last.
+  src: "pr135/DOW-UAP-PR135.mp4",
   title: { en: "DOW-UAP-PR135 (the turret's infrared video, black hot)", fr: "DOW-UAP-PR135 (la vidéo infrarouge de la tourelle, noir chaud)" },
   credit: "U.S. Department of War / AARO, via DVIDS (public domain)",
   creditUrl: DVIDS_URL,
