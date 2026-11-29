@@ -10,7 +10,28 @@
  * A field with no bound of its own (a distance in metres, an altitude) gets room for four digits,
  * which covers what a sighting states without going back to one size for everything.
  */
+/** What a field shows, where it is not what its `value` says: a quantity shown in another unit than its own (see QuantityInputElement). */
+export interface ShownNumber {
+  value: string
+  readonly min: string
+  readonly max: string
+  readonly step: string
+}
+
 export class NumberFields {
+  /** The fields that show another number than their `value`, and how to reach what they show. */
+  private static readonly shownBy = new WeakMap<HTMLInputElement, ShownNumber>()
+
+  /** Says that a field shows another number than its `value` says, which is what it is sized by and held to. */
+  static showsOwn(field: HTMLInputElement, shown: ShownNumber): void {
+    NumberFields.shownBy.set(field, shown)
+  }
+
+  /** What a field shows, and its bounds as it shows them: its own, unless it said otherwise. */
+  private static shownOf(field: HTMLInputElement): ShownNumber {
+    return NumberFields.shownBy.get(field) ?? field
+  }
+
   /** Room for the spinner and the padding, over the characters themselves. */
   private static readonly CHROME = "2.6em"
   /** What a field with no max of its own is given room for. */
@@ -22,7 +43,7 @@ export class NumberFields {
     for (const field of fields) {
       // Sized again at every call, since a field whose bounds change with what it is showing (the
       // focal length, which is a field of view for an eye) is re-fitted then; listened to once.
-      field.style.width = `calc(${NumberFields.charsFor(field)}ch + ${NumberFields.CHROME})`
+      field.style.width = `calc(${NumberFields.charsFor(NumberFields.shownOf(field))}ch + ${NumberFields.CHROME})`
       // Its floor only if it is not being typed in: an editor re-fits its fields at every change it
       // makes, and the very first digit typed is one (a "5" on its way to "50" became the lens's 18).
       NumberFields.hold(field, !NumberFields.isFocused(field))
@@ -43,9 +64,10 @@ export class NumberFields {
    * reads the field as the author typed it.
    */
   static hold(field: HTMLInputElement, leaving = false): void {
-    const held = NumberFields.heldValue(field.value, field, leaving)
-    if (held === field.value) return
-    field.value = held
+    const shown = NumberFields.shownOf(field)
+    const held = NumberFields.heldValue(shown.value, shown, leaving)
+    if (held === shown.value) return
+    shown.value = held
     field.dispatchEvent(new Event("input", { bubbles: true }))
   }
 
