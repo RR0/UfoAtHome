@@ -3811,6 +3811,9 @@ export class SightingEditorElement extends HTMLElement {
     ])
   }
 
+  /** How long the typing of a key pauses before the key is taken (see sourcePicker). */
+  private static readonly KEY_PAUSE_MS = 800
+
   /** A picker over one registry, plus the attribution its licence requires as its own title and a
    * link beside it. Built in script rather than spelled out in the template because the options ARE
    * the registry: adding a second geocoder, or a third imagery tileset, must not also mean adding
@@ -3860,10 +3863,30 @@ export class SightingEditorElement extends HTMLElement {
     keyLink.rel = "noopener noreferrer"
     keyLink.textContent = this.messages.sourceKeyGet
     keyLabel.append(document.createTextNode(`${this.messages.sourceKey} `), keyInput, document.createTextNode(" "), keyLink)
-    keyInput.addEventListener("change", () => {
+    // Taken once the typing pauses, when the field is left, and when the panel holding it is closed, whichever comes first: never at
+    // each letter (each key may be asked at a price), never lost because the panel was closed before the field was left.
+    let keyPause: ReturnType<typeof setTimeout> | undefined
+    const takeKey = (): void => {
+      clearTimeout(keyPause)
+      if (select.value === SightingEditorElement.FILE_SOURCE) return
       const source = dataSourceById(sources, select.value)
+      if ((SourceCredentials.of(source.id) ?? "") === keyInput.value.trim()) return
       SourceCredentials.set(source.id, keyInput.value)
       apply(source, true)
+    }
+    keyInput.addEventListener("change", takeKey)
+    keyInput.addEventListener("input", () => {
+      clearTimeout(keyPause)
+      keyPause = setTimeout(takeKey, SightingEditorElement.KEY_PAUSE_MS)
+    })
+    let panelWatched = false
+    keyInput.addEventListener("focus", () => {
+      const panel = keyInput.closest<HTMLElement>("[popover]")
+      if (panelWatched || !panel) return
+      panelWatched = true
+      panel.addEventListener("toggle", event => {
+        if ((event as ToggleEvent).newState === "closed") takeKey()
+      })
     })
     const showCredit = (): void => {
       const fromFile = select.value === SightingEditorElement.FILE_SOURCE

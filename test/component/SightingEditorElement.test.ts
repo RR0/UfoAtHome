@@ -44,6 +44,7 @@ vi.mock("../../src/render3d/SceneRenderer.js", () => ({
     setTraces(): void {}
     setTracesShown(): void {}
     setTerrainProviders(): void {}
+    setPlaceMesh(): void {}
     get currentTerrainAttribution(): undefined {
       return undefined
     }
@@ -6216,6 +6217,28 @@ describe("SightingEditorElement data sources", () => {
     source.value = "adsb-lol"
     source.dispatchEvent(new Event("change"))
     expect(key.closest("label")!.hidden).toBe(true)
+  })
+
+  it("takes a key once its typing pauses, or as the panel holding it closes, without waiting for the field to be left", async () => {
+    SourceCredentials.forget()
+    const element = await mount()
+    const source = select(element, "place-mesh")
+    source.value = "google-photorealistic"
+    source.dispatchEvent(new Event("change"))
+    const key = element.shadowRoot!.getElementById("place-meshSourceKey") as HTMLInputElement
+    expect(key.closest("label")!.hidden).toBe(false)
+
+    key.value = "typed-key"
+    key.dispatchEvent(new Event("input"))
+    expect(SourceCredentials.of("google-photorealistic")).toBeUndefined()
+    await waitFor(() => SourceCredentials.of("google-photorealistic") === "typed-key")
+
+    key.dispatchEvent(new Event("focus"))
+    key.value = "pasted-then-closed"
+    key.dispatchEvent(new Event("input"))
+    key.closest("[popover]")!.dispatchEvent(Object.assign(new Event("toggle"), { newState: "closed" }))
+    expect(SourceCredentials.of("google-photorealistic")).toBe("pasted-then-closed")
+    SourceCredentials.forget()
   })
 
   it("shows the weather's source and the air aloft's in the Weather group, one at a time", async () => {
