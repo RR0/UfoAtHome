@@ -172,6 +172,7 @@ export const sightingEditorMessages_en: SightingEditorMessages = {
   according: "according to",
   sourceElevation: "Relief",
   sourceImagery: "Imagery",
+  sourcePlaceMesh: "3D mesh of the place",
   sourceAircraft: "Air traffic",
   aircraftOwnHint: "An aircraft no record gives (a witness's, a hypothesis) is entered in the Environment, where it is given its path.",
   addOwnAircraft: "Add an aircraft",

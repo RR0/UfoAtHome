@@ -171,6 +171,7 @@ import { HumidHaze } from "../engine/atmosphere/HumidHaze.js"
 import { AerialPerspective } from "../engine/atmosphere/AerialPerspective.js"
 import type { Rgb } from "../engine/atmosphere/AerialPerspective.js"
 import { AerialFog } from "./AerialFog.js"
+import type { PlaceMesh } from "./terrain/PlaceMeshProvider.js"
 import { LunarDisc } from "../engine/astronomy/LunarDisc.js"
 import type { LimbProfile } from "../engine/astronomy/LunarLimb.js"
 import { SolarEclipse, type SolarEclipseView } from "../engine/astronomy/SolarEclipse.js"
@@ -1034,6 +1035,11 @@ export class SceneRenderer {
   private terrainAttribution?: string
   /** The roads laid on the patch, and the credit their survey requires — see RoadSystem. */
   private readonly roadSystem = new RoadSystem()
+  /** The mesh of the place streamed instead of the relief and its imagery, when one is chosen (see setPlaceMesh). */
+  private placeMesh?: PlaceMesh
+  /** Where the place mesh was last laid on the relief, and whether it was laid with tiles still coming (see alignPlaceMesh). */
+  private placeMeshAlignedAt?: { lat: number, lng: number, settled: boolean }
+  private placeMeshObserver?: { lat: number, lng: number }
   private roadAttribution?: string
   /** The ways last fetched, and the place they were fetched for. A patch is rebuilt far more often
    * than a observer moves to another county, and Overpass is a free service answering in tens of
@@ -1516,7 +1522,66 @@ export class SceneRenderer {
   /** Verbatim attribution text required by the currently active imagery provider's license, once a
    * real terrain patch has been built — undefined until then (see setTerrainOrigin). */
   get currentTerrainAttribution(): string | undefined {
-    return this.terrainAttribution
+    const mesh = this.placeMesh && this.placeMeshAlignedAt ? this.placeMesh.attribution() : undefined
+    return mesh ? (this.terrainAttribution ? `${mesh}; ${this.terrainAttribution}` : mesh) : this.terrainAttribution
+  }
+
+  /**
+   * Draws the place as `mesh` streams it instead of the relief and its imagery (see PlaceMeshProvider), or as before with none. The
+   * relief is still built and still what everything stands on: only its surfaces are hidden while the mesh is shown (see
+   * showProceduralGround), and they come back as they were when it is taken away or refused.
+   */
+  setPlaceMesh(mesh: PlaceMesh | undefined): void {
+    if (this.placeMesh === mesh) return
+    if (this.placeMesh) {
+      this.scene.remove(this.placeMesh.group)
+      this.placeMesh.dispose()
+    }
+    this.placeMesh = mesh
+    this.placeMeshAlignedAt = undefined
+    if (mesh) {
+      this.scene.add(mesh.group)
+      mesh.onChange(() => {
+        if (this.placeMesh === mesh) this.render()
+      })
+      mesh.onError(error => {
+        console.warn("The mesh of the place was refused:", error.message)
+        if (this.placeMesh === mesh) this.setPlaceMesh(undefined)
+      })
+      if (this.placeMeshObserver) mesh.placeAt(this.placeMeshObserver.lat, this.placeMeshObserver.lng)
+    }
+    this.showProceduralGround(true)
+    this.render()
+  }
+
+  /**
+   * Lays the place mesh so that its ground under the observer is the relief's there (see PlaceMesh.groundUnderObserver): again when
+   * the observer has moved a few metres, and until the tiles under them have stopped coming (a coarser tile has its ground metres off).
+   */
+  private alignPlaceMesh(): void {
+    const mesh = this.placeMesh
+    const observer = this.placeMeshObserver
+    if (!mesh || !observer) return
+    const last = this.placeMeshAlignedAt
+    const moved = last ? Math.hypot(geoToLocalMeters(observer.lat, observer.lng, last.lat, last.lng).x, geoToLocalMeters(observer.lat, observer.lng, last.lat, last.lng).z) : Infinity
+    if (last && last.settled && moved < SceneRenderer.PLACE_MESH_REALIGN_M) return
+    const ground = mesh.groundUnderObserver()
+    if (ground === undefined) return
+    mesh.alignTo(this.groundYUnder(0, 0) - ground)
+    this.placeMeshAlignedAt = { lat: observer.lat, lng: observer.lng, settled: !mesh.loading }
+    this.showProceduralGround(false)
+  }
+
+  private static readonly PLACE_MESH_REALIGN_M = 5
+
+  /** The surfaces of the relief, its imagery and what is laid on it, which the place mesh replaces while it is shown. */
+  private showProceduralGround(visible: boolean): void {
+    for (const mesh of [this.terrainMesh, this.farRing?.mesh, this.lookPatch?.mesh, this.fadingTerrain?.mesh, this.groundMesh]) {
+      if (mesh) mesh.visible = visible
+    }
+    this.roadSystem.group.visible = visible
+    if (this.waterSystem) this.waterSystem.group.visible = visible
+    if (this.railwaySystem) this.railwaySystem.group.visible = visible
   }
 
   /** The same, for the roads drawn on that patch — and it carries more than a licence: it is where
@@ -1635,7 +1700,11 @@ export class SceneRenderer {
     // (see updateDecorAnchoring) — otherwise it travels with the observer while the scenery standing
     // on it does not, and a walk of eighty metres sank Masse's own clapier four metres into ground
     // that had quietly slid out from under it.
-    if (pose.lat !== undefined && pose.lng !== undefined) this.placeTerrain(pose.lat, pose.lng, 0, 0)
+    if (pose.lat !== undefined && pose.lng !== undefined) {
+      this.placeTerrain(pose.lat, pose.lng, 0, 0)
+      this.placeMeshObserver = { lat: pose.lat, lng: pose.lng }
+      this.placeMesh?.placeAt(pose.lat, pose.lng)
+    }
     // And the eye stands on it: 1.6 m above whatever soil is under it, not 1.6 m above a fixed
     // plane. The observer climbs what the ground climbs, which is a metre over Masse's own approach
     // and eleven hundred over Zamora's drive, and is nothing at all wherever the ground is level —
@@ -5844,6 +5913,13 @@ export class SceneRenderer {
    * poses long enough to move the sky existed. */
   private renderOnce(target?: UnfinishedFrame): void {
     this.aimBeams()
+    if (this.placeMesh) {
+      this.camera.updateMatrixWorld()
+      this.placeMesh.update(this.camera, this.renderer)
+      this.alignPlaceMesh()
+      // A patch built since (see setTerrainOrigin) is shown by default: hidden again while the mesh is.
+      if (this.placeMeshAlignedAt) this.showProceduralGround(false)
+    }
     // A lit window is in candelas, which the eye's adaptation turns into the scene's light anew at every frame (see DecorSystem.setWindowLuminance).
     DecorSystem.setWindowLuminance(this.relativeScale)
     if (this.onMapSubjectBounds) {
@@ -7553,6 +7629,7 @@ export class SceneRenderer {
   private static readonly RAILWAY_GROUND_MARGIN_M = 1
 
   dispose(): void {
+    this.setPlaceMesh(undefined)
     this.stopTerrainFade()
     this.stopTwinkle()
     this.cancelFlush()

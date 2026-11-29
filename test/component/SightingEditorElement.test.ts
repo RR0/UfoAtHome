@@ -6170,7 +6170,7 @@ describe("SightingEditorElement data sources", () => {
   it("shows the source of one kind of data at a time, the kind picked first", async () => {
     const element = await mount()
     const kind = element.shadowRoot!.getElementById("source-kind") as HTMLSelectElement
-    expect([...kind.options].map(option => option.value)).toEqual(["place", "light-pollution", "elevation", "imagery", "roads", "water", "railways"])
+    expect([...kind.options].map(option => option.value)).toEqual(["place", "light-pollution", "elevation", "imagery", "place-mesh", "roads", "water", "railways"])
     const shown = () => [...element.shadowRoot!.querySelectorAll<HTMLElement>("#terrain-source-rows .source-picker")].filter(span => !span.hidden).map(span => span.dataset.kind)
     expect(shown()).toEqual(["place"])
     kind.value = "elevation"

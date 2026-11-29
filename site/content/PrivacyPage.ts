@@ -130,6 +130,16 @@ export class PrivacyPage implements SitePage {
       }
     },
     {
+      name: "Google Map Tiles API (Photorealistic 3D Tiles)", host: "tile.googleapis.com",
+      where: { en: "United States", fr: "États-Unis", es: "Estados Unidos", it: "Stati Uniti" },
+      why: {
+        en: "Only when you choose it as the 3D mesh of the place in the editor: the tiles round the place, as the view needs them, with your own key.",
+        fr: "Seulement quand vous le choisissez comme maillage 3D du lieu dans l'éditeur : les tuiles autour du lieu, au fil de ce que la vue demande, avec votre propre clé.",
+        es: "Solo cuando lo eliges como malla 3D del lugar en el editor: las teselas alrededor del lugar, a medida que la vista las pide, con tu propia clave.",
+        it: "Solo quando lo scegli come mesh 3D del luogo nell'editor: le tessere intorno al luogo, man mano che la vista le chiede, con la tua chiave."
+      }
+    },
+    {
       name: "Hugging Face, jsDelivr", host: "huggingface.co, cdn.jsdelivr.net",
       where: { en: "United States, worldwide network", fr: "États-Unis, réseau mondial", es: "Estados Unidos, red mundial", it: "Stati Uniti, rete mondiale" },
       why: {

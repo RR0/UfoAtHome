@@ -60,6 +60,7 @@ export class ModuleConformance {
     upperAir: ["between"],
     elevation: ["getElevationGrid"],
     imagery: ["attribution", "getImageryTexture"],
+    placeMesh: ["attribution", "open"],
     surroundings: ["id", "name", "attribution", "creditUrl", "contemporary", "covers", "getSurroundings"],
     decorModels: ["attribution", "entries", "entry"],
     skyEvents: ["key", "messages", "simulation"],

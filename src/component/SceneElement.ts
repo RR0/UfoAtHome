@@ -121,6 +121,7 @@ import { Obstacles } from "../modules/interpretations/Obstacles.js"
 import { DecorAircraft, resolveDecorSeatAt } from "../engine/model/Decor.js"
 import { ObserverRide } from "../engine/place/ObserverRide.js"
 import type { DataSource } from "../engine/source/DataSource.js"
+import type { PlaceMeshProvider } from "../render3d/terrain/PlaceMeshProvider.js"
 import { FireballArchive } from "../engine/astronomy/FireballArchive.js"
 import { GeomagneticArchive } from "../engine/astronomy/GeomagneticArchive.js"
 import { Geomagnetism } from "../engine/astronomy/Geomagnetism.js"
@@ -2157,6 +2158,28 @@ export class SceneElement extends HTMLElement {
     this.snapshotKey = undefined
     this.applySnapshots(this.ufoElement.sighting.snapshots)
   }
+
+  /**
+   * Draws the place as the mesh `source` streams (see PlaceMeshProvider), or with none. Resolves to why it could not be opened, if it
+   * could not (no key); a key the service refuses is said later, by the renderer, which goes back to the relief.
+   */
+  async setPlaceMeshSource(source: DataSource<PlaceMeshProvider>): Promise<string | undefined> {
+    const token = ++this.placeMeshToken
+    try {
+      const mesh = await source.create().open()
+      if (token !== this.placeMeshToken) {
+        mesh?.dispose()
+        return undefined
+      }
+      this.sceneRenderer.setPlaceMesh(mesh)
+      return undefined
+    } catch (error) {
+      if (token === this.placeMeshToken) this.sceneRenderer.setPlaceMesh(undefined)
+      return error instanceof Error ? error.message : String(error)
+    }
+  }
+
+  private placeMeshToken = 0
 
   /** The sources the ground is asked of live: the editor's choice, or the renderer's default. What a group the recording froze replaces. */
   private liveTerrainProviders?: TerrainProviders

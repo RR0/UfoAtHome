@@ -11,6 +11,7 @@ import type { DecorModelProvider } from "../render3d/decor/DecorModelProvider.js
 import type { ElevationProvider } from "../render3d/terrain/ElevationProvider.js"
 import type { ImageryProvider } from "../render3d/terrain/ImageryProvider.js"
 import type { SurroundingsProvider } from "../render3d/terrain/SurroundingsProvider.js"
+import type { PlaceMeshProvider } from "../render3d/terrain/PlaceMeshProvider.js"
 import type { SkyEventKind } from "./sky-events/SkyEventKind.js"
 import type { InterpretationKind } from "./interpretations/InterpretationKind.js"
 import type { ObserverProvider } from "../engine/observer/ObserverProvider.js"
@@ -50,6 +51,8 @@ export interface ExtensionPointTypes {
   imagery: ImageryProvider
   /** Which survey the trees, buildings and lines round a place are taken from (see SurroundingsProvider). */
   surroundings: SurroundingsProvider
+  /** Which mesh of the place, streamed, is drawn instead of the relief and its imagery (see PlaceMeshProvider): Google's photogrammetry. */
+  placeMesh: PlaceMeshProvider
   /** Which catalogues the 3D models of the decor and of bodies come from (see DecorModelProvider). */
   decorModels: DecorModelProvider
   /** The kinds of events of the sky a recording can state, drawn and edited (see SkyEventKind): its `id` is the kind's key. */

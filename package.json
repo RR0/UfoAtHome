@@ -76,6 +76,7 @@
     "@rr0/data": "^0.3.55",
     "@rr0/place": "^0.5.5",
     "@rr0/time": "^2.2.0",
+    "3d-tiles-renderer": "^0.5.4",
     "astronomy-engine": "^2.1.19",
     "exifreader": "4.57.0",
     "mediabunny": "1.62.1",

@@ -172,6 +172,7 @@ export const sightingEditorMessages_fr: SightingEditorMessages = {
   according: "selon",
   sourceElevation: "Relief",
   sourceImagery: "Imagerie",
+  sourcePlaceMesh: "Maillage 3D du lieu",
   sourceAircraft: "Trafic aérien",
   aircraftOwnHint: "Un aéronef qu'aucun relevé ne donne (celui d'un témoin, une hypothèse) se saisit dans le Décor, où il reçoit sa trajectoire.",
   addOwnAircraft: "Ajouter un aéronef",

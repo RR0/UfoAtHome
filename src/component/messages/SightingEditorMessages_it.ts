@@ -172,6 +172,7 @@ export const sightingEditorMessages_it: SightingEditorMessages = {
   according: "secondo",
   sourceElevation: "Rilievo",
   sourceImagery: "Immagini",
+  sourcePlaceMesh: "Mesh 3D del luogo",
   sourceAircraft: "Traffico aereo",
   aircraftOwnHint: "Un velivolo che nessun registro riporta (quello di un testimone, un'ipotesi) si inserisce nell'Ambiente, dove riceve la sua traiettoria.",
   addOwnAircraft: "Aggiungere un velivolo",

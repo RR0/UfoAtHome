@@ -191,6 +191,7 @@ import { SourceCredentials } from "../engine/source/SourceCredentials.js"
 import { SOUND_KINDS } from "../engine/model/Sound.js"
 import type { SightingSound, SoundKind } from "../engine/model/Sound.js"
 import { ELEVATION_SOURCES, IMAGERY_SOURCES } from "../modules/providers/terrain/terrainSources.js"
+import { PLACE_MESH_SOURCES } from "../modules/providers/terrain/placeMeshSources.js"
 import { DECOR_MODEL_SOURCES } from "../modules/models/decorModelSources.js"
 import { ModelCatalogues } from "../modules/models/ModelCatalogues.js"
 import { ModuleRegistry } from "../modules/ModuleRegistry.js"
@@ -3795,6 +3796,7 @@ export class SightingEditorElement extends HTMLElement {
       }, this.sectionChoice("lightPollution", () => this.scheduleLightPollutionLookup()))],
       ["elevation", this.messages.sourceElevation, this.sourcePicker("elevation", ELEVATION_SOURCES, () => this.applyTerrainSources(), this.groupChoice(["relief"]))],
       ["imagery", this.messages.sourceImagery, this.sourcePicker("imagery", IMAGERY_SOURCES, () => this.applyTerrainSources(), this.groupChoice(["imagery", "map"]))],
+      ["place-mesh", this.messages.sourcePlaceMesh, this.sourcePicker("place-mesh", PLACE_MESH_SOURCES, () => this.applyPlaceMeshSource())],
       ["roads", this.messages.snapshotRoads, this.sourcePicker("roads", [SightingEditorElement.LIVE_ROADS], () => undefined, this.groupChoice(["roads"]))],
       ["water", this.messages.snapshotWater, this.sourcePicker("water", [SightingEditorElement.LIVE_WATER], () => undefined, this.groupChoice(["water"]))],
       ["railways", this.messages.snapshotRailways, this.sourcePicker("railways", [SightingEditorElement.LIVE_RAILWAYS], () => undefined, this.groupChoice(["railways"]))],
@@ -4095,6 +4097,15 @@ export class SightingEditorElement extends HTMLElement {
     // without this the new source took effect at some arbitrary later moment, or never. Same
     // "surface the edit as a timeupdate" idiom every other editor change here uses.
     this.ufoElement.refresh()
+  }
+
+  /** The mesh of the place chosen, opened on the key typed for it (see SceneElement.setPlaceMeshSource): nothing is asked without a key. */
+  private applyPlaceMeshSource(): void {
+    const source = dataSourceById(PLACE_MESH_SOURCES, this.chosenSourceId.get("place-mesh"))
+    void this.sceneElement.setPlaceMeshSource(source).then(reason => {
+      if (reason) console.warn(reason)
+      this.ufoElement.refresh()
+    })
   }
 
   /** The air traffic around the observer is read again from the source now chosen — see

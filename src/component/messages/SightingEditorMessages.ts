@@ -273,6 +273,8 @@ export interface SightingEditorMessages extends SectionFoldMessages, TimelineTra
   according: string
   sourceElevation: string
   sourceImagery: string
+  /** The picker of a mesh of the place streamed instead of the relief and its imagery (Google's photogrammetry). */
+  sourcePlaceMesh: string
   /** The label of the air traffic source picker: where the aircraft around the observer are read from. */
   sourceAircraft: string
   /** Under the flights a record gives: an aircraft nobody recorded is put in the decor, where it has its path (see addOwnAircraft). */

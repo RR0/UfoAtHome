@@ -10,7 +10,7 @@ Every implementation UFO@home can be given a choice of lives here, one folder pe
 | `providers/narrative/` | `narrative` | `engine/narrative/NarrativeProvider.ts` |
 | `providers/light-pollution/` | `lightPollution` | `engine/atmosphere/LightPollutionProvider.ts` |
 | `providers/traffic/` | `aircraft`, `upperAir` | `engine/traffic/AircraftProvider.ts`, `UpperAirProvider.ts` |
-| `providers/terrain/` | `elevation`, `imagery`, `surroundings` (and the roads, railways and water the surveys use) | `render3d/terrain/*Provider.ts` |
+| `providers/terrain/` | `elevation`, `imagery`, `surroundings`, `placeMesh` (and the roads, railways and water the surveys use) | `render3d/terrain/*Provider.ts` |
 | `assessors/` | `assessment` | `engine/assessment/Assessor.ts` |
 | `models/` | `decorModels` | `render3d/decor/DecorModelProvider.ts` |
 | `sky-events/<kind>/` | `skyEvents` | `sky-events/SkyEventKind.ts` |
