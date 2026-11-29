@@ -44,7 +44,7 @@ export const interviewMessages_en: InterviewMessages = {
   notAQuestionnaire: "That file holds no field of a questionnaire (a question and its answer).",
   loadFailed: "That transcript could not be read.",
   editorLabel: "Interview transcript as JSON",
-  byHint: "RR0 people ids, separated by commas",
+  byHint: "People ids, separated by commas",
   exchangesTab: "Exchanges",
   exchangesEmpty: "Nothing was said yet.",
   redacted: "Passage removed",

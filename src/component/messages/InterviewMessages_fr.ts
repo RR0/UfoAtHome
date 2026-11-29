@@ -44,7 +44,7 @@ export const interviewMessages_fr: InterviewMessages = {
   notAQuestionnaire: "Ce fichier ne contient aucun champ de questionnaire (une question et sa réponse).",
   loadFailed: "Cette transcription n'a pas pu être lue.",
   editorLabel: "Transcription de l'interview en JSON",
-  byHint: "Identifiants de personnes RR0, séparés par des virgules",
+  byHint: "Identifiants des personnes, séparés par des virgules",
   exchangesTab: "Échanges",
   exchangesEmpty: "Rien n'a encore été dit.",
   redacted: "Passage retiré",
