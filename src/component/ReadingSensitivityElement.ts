@@ -37,6 +37,8 @@ ${HintElement.CSS}
   private static readonly sensitivities = new WeakMap<SightingRecordingJson, ReadingSensitivity>()
   /** What was found, by reading: a card is drawn again at every change of the list, and the reading is the same. */
   private static readonly found = new WeakMap<SightingRecordingJson, { account: SightingRecordingJson, result: ReadingSensitivityResult }>()
+  /** The bodies each reading places, once the code of its kinds has come (see bodiesOf). */
+  private static readonly placed = new WeakMap<SightingRecordingJson, BodyJson[]>()
 
   private messages?: ReadingSensitivityMessages
   private language: UfoLanguage = "en"
@@ -107,10 +109,21 @@ ${HintElement.CSS}
     return result
   }
 
-  /** The bodies `reading` places: those it states, and those its kinds compute once their code has come. */
+  /**
+   * The bodies `reading` places: those it states, and those its kinds compute once their code has come — kept, by reading, once they have.
+   *
+   * Kept as `found` is, and for the same reason: every card of the case's list is drawn again at each of its changes, and computing them is
+   * integrating every flare of a salvo and every lantern's flight. Selecting an observation of the Western US Event did it again for each of
+   * its thirty-six readings, a third of a second; and a reading placing no body, never kept by `found`, did it at every drawing.
+   */
   static bodiesOf(reading: SightingRecordingJson): BodyJson[] {
+    const known = ReadingSensitivityElement.placed.get(reading)
+    if (known) return known
     const interpretation = Provenance.strip(reading).recording.interpretation
-    return InterpretationKinds.expand(interpretation, InterpretationRegistry.kinds())?.bodies ?? []
+    const kinds = InterpretationRegistry.kinds()
+    const bodies = InterpretationKinds.expand(interpretation, kinds)?.bodies ?? []
+    if (InterpretationKinds.loaded(interpretation, kinds)) ReadingSensitivityElement.placed.set(reading, bodies)
+    return bodies
   }
 
   private async loadLocale(): Promise<void> {

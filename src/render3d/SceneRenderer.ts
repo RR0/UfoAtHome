@@ -46,7 +46,7 @@ import {
   SpriteMaterial,
   Vector2,
   Vector3,
-  WebGLRenderer, Matrix4, Ray } from "three"
+  WebGLRenderer, WebGLRenderTarget, Matrix4, Ray } from "three"
 import type { Material, Texture } from "three"
 import type { ControlPasses, ControlPassFrame } from "./ControlPasses.js"
 import { ExposureAccumulation } from "./ExposureAccumulation.js"
@@ -5287,6 +5287,8 @@ export class SceneRenderer {
   }
 
   private compileBeforeNextDraw = false
+  /** Only bound while compiling, never drawn into: what has the programs for drawing off the screen compiled (see compileOffThread). */
+  private readonly compileTarget = new WebGLRenderTarget(1, 1)
   private compiling?: Promise<void>
 
   /** How long a frame waits for its shaders before drawing with whatever is ready. */
@@ -5302,15 +5304,27 @@ export class SceneRenderer {
    */
   private compileOffThread(): Promise<void> {
     const materials = this.renderer.compile(this.scene, this.camera)
+    // And as drawn off the screen: three gives a material drawn into a render target another program than on the canvas (no tone
+    // mapping, the working colour space), and the scene is drawn into some every frame (the reflection probe's six views, the
+    // phenomena's pass). Compiled only for the canvas, those were linked on the spot in the frame that first drew them: selecting an
+    // observation of the Western US Event linked fourteen of them there, frames of 400 to 800 ms. Any target will do: the program
+    // depends on there being one, not on which.
+    const drawing = this.renderer.getRenderTarget()
+    this.renderer.setRenderTarget(this.compileTarget)
+    for (const material of this.renderer.compile(this.scene, this.camera)) materials.add(material)
+    this.renderer.setRenderTarget(drawing)
     if (!this.renderer.extensions.get("KHR_parallel_shader_compile")) return Promise.resolve()
-    const properties = this.renderer.properties as { get(material: Material): { currentProgram?: { isReady(): boolean } } | undefined }
+    const properties = this.renderer.properties as {
+      get(material: Material): { programs?: Map<string, { isReady(): boolean }> } | undefined
+    }
     const until = performance.now() + SceneRenderer.COMPILE_WAIT_MS
     return new Promise(resolve => {
       const check = () => {
         if (this.contextReleased) return resolve()
         for (const material of materials) {
-          const program = properties.get(material)?.currentProgram
-          if (!program || program.isReady()) materials.delete(material)
+          // Every variant of it, the canvas's and the target's, not only the one compiled last.
+          const programs = properties.get(material)?.programs
+          if (!programs || [...programs.values()].every(program => program.isReady())) materials.delete(material)
         }
         if (materials.size === 0 || performance.now() > until) resolve()
         else setTimeout(check, 10)
@@ -7782,6 +7796,7 @@ export class SceneRenderer {
       ;(this.lensFlare.mesh.material as ShaderMaterial).dispose()
       this.lensFlare = undefined
     }
+    this.compileTarget.dispose()
     this.renderer.dispose()
   }
 
