@@ -66,4 +66,6 @@ const writer: Plugin = {
   }
 }
 
-export default mergeConfig(base, defineConfig({ plugins: [writer] }))
+// No watching and no reloading: a run takes an hour over dozens of recordings, and the tree it is served from is shared with other work,
+// whose every edit reloaded the page and started the run over (2026-11-29: an hour, nothing taken). The code is the one the run began with.
+export default mergeConfig(base, defineConfig({ plugins: [writer], server: { hmr: false, watch: null } }))
