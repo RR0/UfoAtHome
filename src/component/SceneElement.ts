@@ -1,3 +1,4 @@
+import { VariantTransform, type VariantParameters } from "../engine/witness/VariantTransform.js"
 import { QuantityElement } from "./QuantityElement.js"
 import { FormatVersion } from "../engine/persistence/FormatVersion.js"
 import { RoadGrade } from "../engine/place/RoadGrade.js"
@@ -352,6 +353,8 @@ export class SceneElement extends HTMLElement {
   private lastTimeMs = 0
   /** The interpretation whose bodies stand in the scene, if one does — see `interpretation`. */
   private interpretationShown?: InterpretationJson
+  /** A variant of the account on show over it (see CandidatesView), before or without being kept: see `variant`. */
+  private variantShown?: VariantTransform
   /** What its bodies say against the account at the instant on show — see `confrontation`. */
   private confrontationReadings: ConfrontationReading[] = []
   /**
@@ -2569,7 +2572,10 @@ export class SceneElement extends HTMLElement {
 
     const lat = pose?.lat ?? DEFAULT_OBSERVER_POSE.lat!
     const lng = pose?.lng ?? DEFAULT_OBSERVER_POSE.lng!
-    const startDate = sightingTimeToDate(sighting.event.time ?? {}, lng, sighting.event.utcOffsetHours)
+    const stated = sightingTimeToDate(sighting.event.time ?? {}, lng, sighting.event.utcOffsetHours)
+    // A variant on show is the sky the observer would have seen it in: later or earlier by its clock offset and date shift.
+    const shiftMs = this.variantOnShow?.skyShiftMs ?? 0
+    const startDate = stated && shiftMs !== 0 ? new Date(stated.getTime() + shiftMs) : stated
     const observer: ObserverGeo = { lat, lng, elevationM: this.altitudeOf(pose) }
     // Every instant, like the decor: a satellite crosses a pixel in a fraction of a frame, and a pose
     // long enough to trail the stars trails a satellite across the whole picture.
@@ -3692,9 +3698,14 @@ export class SceneElement extends HTMLElement {
     /** Shapes with no stated direction whose pixel is outside the picture: they were not painted
      * before and must not be stood anywhere now. */
     const offScreen = new Set<string>()
+    const variant = this.variantOnShow
     for (const sourceId of timeline.sourceIds) {
-      const shape = timeline.getInterpolatedShapeAt(t, sourceId)
-      if (!shape) continue
+      const said = timeline.getInterpolatedShapeAt(variant ? variant.accountT(t) : t, sourceId)
+      if (!said) continue
+      // A variant on show draws the account as it reads it: each direction and size moved by the biases it invokes.
+      const shape: Shape = variant ? {
+        ...said, ...(said.aim ? { aim: variant.aim(said.aim) } : {}), ...(said.angular ? { angular: variant.angular(said.angular) } : {})
+      } as Shape : said
       const shifted: Shape = { ...shape, bounds: { ...shape.bounds, x: shape.bounds.x + shift.x, y: shape.bounds.y + shift.y } }
       shapes.set(sourceId, shifted)
       // Where on the picture the shape is: from its own stated direction when it has one, which
@@ -3770,8 +3781,8 @@ export class SceneElement extends HTMLElement {
         // But only what was SEEN at this instant: a shape the account makes invisible (Silly-le-Long's
         // rear rectangles, not seen before the bridge) has no outline to answer, and drew one where
         // nothing was.
-        hidden: offScreen.has(sourceId) || (this.interpretationShown !== undefined && (!this.comparing || shape.transparency >= 1)),
-        ghost: this.interpretationShown !== undefined && this.comparing
+        hidden: offScreen.has(sourceId) || (this.replacesAccount && (!this.comparing || shape.transparency >= 1)),
+        ghost: this.replacesAccount && this.comparing
       })
     }
     // The instrument's own aperture and roll, which the painter needs for a dazzling light's spikes
@@ -3819,6 +3830,33 @@ export class SceneElement extends HTMLElement {
     this.ufoElement.repaintChrome()
   }
 
+  /**
+   * A variant of the account to show (see CandidatesView, VariantTransform): the phenomenon drawn where and as the observer would have seen
+   * it had they erred the way the variant says, in the sky of the instant it moves the account to. Undefined, and the account is drawn as
+   * given (or as a kept variant on show as the interpretation reads it).
+   */
+  set variant(parameters: VariantParameters | undefined) {
+    this.variantShown = parameters ? new VariantTransform(parameters) : undefined
+    this.updateAstronomy(this.lastTimeMs)
+    this.ufoElement.repaintChrome()
+  }
+
+  /** The variant the account is drawn as: the one on show, else the one the interpretation on show keeps (see VariantJson). */
+  private get variantOnShow(): VariantTransform | undefined {
+    if (this.variantShown) return this.variantShown
+    const kept = this.interpretationShown?.variant?.parameters
+    return kept ? new VariantTransform(kept) : undefined
+  }
+
+  /**
+   * Whether the interpretation on show stands in place of the account: one with bodies does; a variant of a body of the sky has none, the sky
+   * has it, and the account is then drawn as the variant reads it.
+   */
+  private get replacesAccount(): boolean {
+    const shown = this.interpretationShown
+    return shown !== undefined && !(shown.variant && shown.bodies.length === 0)
+  }
+
   /** Draws the events of the sky again (see SkyEventsJson): an editor has just written one, which the instant on show must show. */
   redrawSky(): void {
     this.updateAstronomy(this.lastTimeMs)
@@ -3838,7 +3876,7 @@ export class SceneElement extends HTMLElement {
    */
   /** The account's shapes are not drawn when an interpretation stands alone, and they then name nothing under the pointer either. */
   private syncAccountHidden(): void {
-    this.ufoElement.accountHidden = this.interpretationShown !== undefined && !this.comparing
+    this.ufoElement.accountHidden = this.replacesAccount && !this.comparing
   }
 
   get accountInTheRound(): boolean {

@@ -72,6 +72,18 @@ describe("CandidatesView", () => {
     expect(heading.querySelector(".variant-value")).toBeNull()
   })
 
+  it("has the scene draw the account as the variant on show reads it, and as given again once back to the account", () => {
+    const drawn: unknown[] = []
+    const { view, card, section } = make({ azimuthDeg: venus.azimuthDeg - 20, altitudeDeg: venus.altitudeDeg * 1.5 }, { drawVariant: (parameters: unknown) => drawn.push(parameters) })
+    view.refresh()
+    const row = [...section.querySelectorAll(".candidate")].find(candidate => candidate.querySelector(".candidate-head")!.textContent!.includes("Venus"))!
+    row.querySelector<HTMLButtonElement>(".candidate-head")!.click()
+    ;[...row.querySelectorAll<HTMLButtonElement>("button")].find(button => button.textContent === "See this variant")!.click()
+    expect(drawn.at(-1)).toMatchObject({ headingDeg: expect.closeTo(20, 0), elevationFactor: expect.closeTo(1 / 1.5, 1) })
+    card.querySelector<HTMLButtonElement>(".variant-badge button")!.click()
+    expect(drawn.at(-1)).toBeUndefined()
+  })
+
   it("says there is nothing to confront when the account places nothing in the sky", () => {
     const { view, section } = make({ azimuthDeg: 0, altitudeDeg: 0 })
     ;(view as unknown as { statement: () => undefined }).statement = () => undefined

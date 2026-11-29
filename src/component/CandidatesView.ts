@@ -31,6 +31,8 @@ export interface CandidatesHost {
   fieldLabels(): Partial<Record<MovedValue["field"], HTMLElement>>
   /** Where the label of the variant on show goes: over the scene, always in view. */
   sceneCard(): HTMLElement
+  /** Draws the account in the scene as `parameters` read it (see VariantTransform), or as given when undefined. */
+  drawVariant?(parameters: Variant["parameters"] | undefined): void
   /** A version of Poher's matrix as rr0.org publishes it, with its labels in the reader's language (see PoherMatrix.load). */
   poher(version: PoherMatrixVersion): Promise<{ matrix: PoherMatrix, labels: Record<string, string> }>
   /** What the recording says that the matrix asks about. */
@@ -736,6 +738,7 @@ export class CandidatesView {
   /** Shows `variant` — its label over the scene, the account's values struck in their fields — or, undefined, the account again. */
   show(variant: Variant | undefined): void {
     this.shown = variant
+    this.host.drawVariant?.(variant?.parameters)
     const card = this.host.sceneCard()
     card.querySelector(".variant-badge")?.remove()
     for (const label of Object.values(this.host.fieldLabels())) label?.querySelector(".variant-value")?.remove()

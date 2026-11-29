@@ -42,7 +42,11 @@ As of November 2026 (UFO@home 0.178):
   record, and the account's own interpretations and readings), the witness parameters that bring the
   account closest to it, the values they move, the cost and the verdict. Structural variants are
   declared by candidates. A variant can be seen over the scene, and kept in the recording's
-  `variants` as an interpretation carrying its parameters, cost, verdict and error model.
+  `variants` as an interpretation carrying its parameters, cost, verdict and error model. Seen, or
+  replayed once kept, it moves the phenomenon in the scene (`VariantTransform`, 2026-11-29): each
+  direction mirrored and turned by the heading's bias and raised by the elevation's, each size
+  divided by the size's, the motion slowed by the duration's, and the sky shown at the instant the
+  clock offset and the date shift give. The account itself never changes.
 - **The sensitivity of a reading** (`src/engine/interpretation/ReadingSensitivity.ts`,
   `<rr0-reading-sensitivity>`): see [Sensitivity of a reading](#sensitivity-of-a-reading).
 

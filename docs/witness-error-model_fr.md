@@ -46,7 +46,11 @@ En novembre 2026 (UFO@home 0.178) :
   les valeurs qu'ils déplacent, le coût et le verdict. Les variantes structurelles sont déclarées par
   les candidats. Une variante peut être vue par-dessus la scène, et gardée dans les `variants` de
   l'enregistrement comme une interprétation portant ses paramètres, son coût, son verdict et son
-  modèle d'erreur.
+  modèle d'erreur. Vue, ou rejouée une fois gardée, elle déplace le phénomène dans la scène
+  (`VariantTransform`, 2026-11-29) : chaque direction inversée et tournée par le biais du cap et
+  relevée par celui de la hauteur, chaque taille divisée par celui de la taille, le mouvement ralenti
+  par celui de la durée, et le ciel montré à l'instant que donnent le décalage d'horloge et de date.
+  Le compte rendu lui-même ne change jamais.
 - **La sensibilité d'une lecture** (`src/engine/interpretation/ReadingSensitivity.ts`,
   `<rr0-reading-sensitivity>`) : voir [Sensibilité d'une lecture](#sensibilité-dune-lecture).
 

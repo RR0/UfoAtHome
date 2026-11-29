@@ -7546,6 +7546,7 @@ export class SightingEditorElement extends HTMLElement {
       limitAt: sunAltitudeDeg => visibleMagnitudeLimit(sunAltitudeDeg, this.instrumentGain()),
       fieldLabels: () => ({ time: label(start), heading: label(this.headingInput), size: label(this.apparentWidthInput), duration: label(this.durationInput) }),
       sceneCard: () => this.shadow.querySelector<HTMLElement>(".scene-card")!,
+      drawVariant: parameters => { this.sceneElement.variant = parameters },
       poher: version => this.poherLoaded(version),
       facts: () => this.poherFacts(),
       satellites: () => {
