@@ -32,6 +32,7 @@ vi.mock("../../src/render3d/SceneRenderer.js", () => ({
     setTracesShown(): void {}
     setTerrainProviders(): void {}
     setPlaceMesh(): void {}
+    setPlaceMeshHides(): void {}
     get currentTerrainAttribution(): undefined {
       return undefined
     }

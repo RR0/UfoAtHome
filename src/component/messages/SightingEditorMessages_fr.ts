@@ -173,6 +173,8 @@ export const sightingEditorMessages_fr: SightingEditorMessages = {
   sourceElevation: "Relief",
   sourceImagery: "Imagerie",
   sourcePlaceMesh: "Maillage 3D du lieu",
+  placeMeshHides: "Masqués sous ce maillage",
+  placeMeshHidesHint: "Les objets de ces relevés ne sont pas dessinés tant que ce maillage l'est : il les montre déjà, photographiés. Enregistré dans le fichier.",
   placeMeshNoKey: "Tapez votre clé du service pour voir le maillage du lieu.",
   placeMeshKeyInvalid: "Clé refusée : le service ne la connaît pas (une clé Google commence par AIza et compte 39 caractères).",
   placeMeshKeyDenied: "Clé refusée pour ce service depuis cette page : vérifiez que la Map Tiles API est activée pour son projet, autorisée par la clé, et que l'adresse de cette page fait partie de celles que la clé accepte.",

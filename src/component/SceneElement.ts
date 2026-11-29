@@ -123,6 +123,7 @@ import { DecorAircraft, resolveDecorSeatAt } from "../engine/model/Decor.js"
 import { ObserverRide } from "../engine/place/ObserverRide.js"
 import type { DataSource } from "../engine/source/DataSource.js"
 import type { PlaceMeshProvider } from "../render3d/terrain/PlaceMeshProvider.js"
+import { PlaceMeshHides } from "../engine/model/PlaceMeshHides.js"
 import { FireballArchive } from "../engine/astronomy/FireballArchive.js"
 import { GeomagneticArchive } from "../engine/astronomy/GeomagneticArchive.js"
 import { Geomagnetism } from "../engine/astronomy/Geomagnetism.js"
@@ -2175,6 +2176,8 @@ export class SceneElement extends HTMLElement {
         return undefined
       }
       if (mesh && onRefused) mesh.onError(onRefused)
+      this.placeMeshSourceId = mesh ? source.id : undefined
+      this.sceneRenderer.setPlaceMeshHides(PlaceMeshHides.of(this.ufoElement.sighting.placeMeshHides, this.placeMeshSourceId))
       this.sceneRenderer.setPlaceMesh(mesh)
       return undefined
     } catch (error) {
@@ -2184,6 +2187,13 @@ export class SceneElement extends HTMLElement {
   }
 
   private placeMeshToken = 0
+  /** The source of the mesh of the place drawn, if one is: what the recording's placeMeshHides is read for. */
+  private placeMeshSourceId?: string
+
+  /** The id of the source of the mesh of the place drawn, if one is (see setPlaceMeshSource). */
+  get currentPlaceMeshSourceId(): string | undefined {
+    return this.placeMeshSourceId
+  }
 
   /** The sources the ground is asked of live: the editor's choice, or the renderer's default. What a group the recording froze replaces. */
   private liveTerrainProviders?: TerrainProviders
@@ -2556,6 +2566,8 @@ export class SceneElement extends HTMLElement {
     // play was pressed. The decor is re-anchored by the renderer itself at that moment (see
     // SceneRenderer.setTerrainOrigin); the bodies are this element's, so this is where it happens.
     this.applySnapshots(sighting.snapshots)
+    // What the mesh of the place shows already, as the recording says (see Sighting.placeMeshHides): read at every tick, as an edit may change it.
+    this.sceneRenderer.setPlaceMeshHides(PlaceMeshHides.of(sighting.placeMeshHides, this.placeMeshSourceId))
     this.sceneRenderer.setObserverRoute(this.routeOf(sighting.observerTrack))
     this.sceneRenderer.setObserverHeadlights(this.observerHeadlightsAt(sighting, t))
     this.sceneRenderer.setTerrainOrigin(pose?.lat, pose?.lng, () => {

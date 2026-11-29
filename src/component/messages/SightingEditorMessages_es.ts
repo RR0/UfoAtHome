@@ -173,6 +173,8 @@ export const sightingEditorMessages_es: SightingEditorMessages = {
   sourceElevation: "Relieve",
   sourceImagery: "Imágenes",
   sourcePlaceMesh: "Malla 3D del lugar",
+  placeMeshHides: "Ocultos bajo esta malla",
+  placeMeshHidesHint: "Los objetos de estos levantamientos no se dibujan mientras se dibuja esta malla: ya los muestra, fotografiados. Se guarda en el archivo.",
   placeMeshNoKey: "Escribe tu clave del servicio para ver la malla del lugar.",
   placeMeshKeyInvalid: "Clave rechazada: el servicio no la conoce (una clave de Google empieza por AIza y tiene 39 caracteres).",
   placeMeshKeyDenied: "Clave rechazada para este servicio desde esta página: comprueba que la Map Tiles API está activada en su proyecto, permitida por la clave, y que la dirección de esta página está entre las que la clave acepta.",

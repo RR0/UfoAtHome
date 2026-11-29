@@ -45,6 +45,7 @@ vi.mock("../../src/render3d/SceneRenderer.js", () => ({
     setTracesShown(): void {}
     setTerrainProviders(): void {}
     setPlaceMesh(): void {}
+    setPlaceMeshHides(): void {}
     get currentTerrainAttribution(): undefined {
       return undefined
     }
@@ -6254,6 +6255,33 @@ describe("SightingEditorElement data sources", () => {
     source.value = "none"
     source.dispatchEvent(new Event("change"))
     await waitFor(() => status.hidden)
+  })
+
+  it("offers to hide, under the mesh of the place chosen, each survey the decor holds objects of, and writes it in the recording", async () => {
+    const element = await mount()
+    const sighting = (element as unknown as { ufoElement: { sighting: { decor?: unknown[], placeMeshHides?: Record<string, string[]> } } }).ufoElement.sighting
+    sighting.decor = [
+      { id: "b1", kind: "building", eastM: 10, northM: 0, origin: "ms-buildings" },
+      { id: "b2", kind: "building", eastM: 20, northM: 0, origin: "ms-buildings" },
+      { id: "shed", kind: "building", eastM: 30, northM: 0 }
+    ]
+    const row = element.shadowRoot!.getElementById("place-mesh-hides")!
+    const source = select(element, "place-mesh")
+    source.value = "google-photorealistic"
+    source.dispatchEvent(new Event("change"))
+    expect(row.hidden).toBe(false)
+    const boxes = [...row.querySelectorAll<HTMLInputElement>("input[type=checkbox]")]
+    expect(boxes.map(box => box.value)).toEqual(["ms-buildings"])
+    expect(row.textContent).toContain("ms-buildings (2)")
+    boxes[0].checked = true
+    boxes[0].dispatchEvent(new Event("change"))
+    expect(sighting.placeMeshHides).toEqual({ "google-photorealistic": ["ms-buildings"] })
+    boxes[0].checked = false
+    boxes[0].dispatchEvent(new Event("change"))
+    expect(sighting.placeMeshHides).toBeUndefined()
+    source.value = "none"
+    source.dispatchEvent(new Event("change"))
+    expect(row.hidden).toBe(true)
   })
 
   it("shows the weather's source and the air aloft's in the Weather group, one at a time", async () => {

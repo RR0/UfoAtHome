@@ -173,6 +173,8 @@ export const sightingEditorMessages_en: SightingEditorMessages = {
   sourceElevation: "Relief",
   sourceImagery: "Imagery",
   sourcePlaceMesh: "3D mesh of the place",
+  placeMeshHides: "Hidden under this mesh",
+  placeMeshHidesHint: "The objects of these surveys are not drawn while this mesh is: it already shows them, photographed. Saved in the recording.",
   placeMeshNoKey: "Type your key of the service to see the place's mesh.",
   placeMeshKeyInvalid: "Key refused: the service does not know it (a Google key starts with AIza and has 39 characters).",
   placeMeshKeyDenied: "Key refused for this service from this page: check that the Map Tiles API is enabled for its project, allowed by the key, and that this page's address is among those the key accepts.",

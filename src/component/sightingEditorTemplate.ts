@@ -1224,6 +1224,22 @@ input.invalid {
 .source-status:empty {
   display: none;
 }
+/* The surveys hidden under the mesh of the place: a box each, under its picker. */
+.place-mesh-hides {
+  border: 0;
+  margin: 0.4em 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2em 0.8em;
+}
+.place-mesh-hides legend {
+  padding: 0;
+  margin-bottom: 0.2em;
+}
+.place-mesh-hides[hidden] {
+  display: none;
+}
 /* Where a source read from the recording's file is: a link to its item of the Files group, as the credit of a source asked live is. */
 /* The survey's radius means nothing while no survey is asked: the labels of the toolbar are flex, which [hidden] alone does not undo. */
 #scenery-radius-row[hidden] {

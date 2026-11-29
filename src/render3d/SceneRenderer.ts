@@ -1551,7 +1551,8 @@ export class SceneRenderer {
       if (this.placeMeshObserver) mesh.placeAt(this.placeMeshObserver.lat, this.placeMeshObserver.lng)
     }
     this.showProceduralGround(true)
-    this.render()
+    if (this.placeMeshHiddenSurveys.size > 0) this.reanchorDecor()
+    else this.render()
   }
 
   /**
@@ -1576,8 +1577,10 @@ export class SceneRenderer {
       return
     }
     mesh.alignTo(reliefY - ground)
+    const shownBefore = last !== undefined
     this.placeMeshAlignedAt = { lat: observer.lat, lng: observer.lng, settled: !mesh.loading }
     this.showProceduralGround(false)
+    if (!shownBefore && this.placeMeshHiddenSurveys.size > 0) this.reanchorDecor()
   }
 
   private static readonly PLACE_MESH_REALIGN_M = 5
@@ -3557,13 +3560,18 @@ export class SceneRenderer {
       const groundY = sharesTheEye ? this.poseCameraY - 1.6 - this.poseStatedElevationM : group.userData.footprintGroundY
       const y = object.id.startsWith(TrafficIds.ID_PREFIX) ? SceneRenderer.trafficHeight(placement.altitudeM, group.userData.footprintGroundY) : groundY + placement.altitudeM
       group.position.set(x, y, z)
+      let visible = true
       if (object.kind === "crop") {
         const distance = Math.hypot(x, z)
-        group.visible = distance <= CROP_VISIBLE_DISTANCE_M
+        visible = distance <= CROP_VISIBLE_DISTANCE_M
       }
       const presence = this.decorPresence.get(object.id)
       const absent = presence !== undefined && (t < presence.fromMs || t > presence.untilMs)
-      if (presence) group.visible = !absent
+      if (presence) visible = !absent
+      // What the place mesh shows already, when the recording says so (see Sighting.placeMeshHides).
+      const underMesh = this.hiddenUnderPlaceMesh(object)
+      group.userData.underPlaceMesh = underMesh
+      group.visible = visible && !underMesh
       const sunlight = this.decorSunlight.get(object.id)
       if (sunlight && !absent) this.lightFromAbove(group, sunlight)
       if (placement.headingDeg !== undefined) group.rotation.y = -placement.headingDeg * DEG_TO_RAD
@@ -6223,7 +6231,7 @@ export class SceneRenderer {
       // A crop row is a filler laid down by the score, not a thing anybody placed (see DecorKind's
       // "crop"), and decorDistancesAt leaves it out of every crossing for the same reason: a row
       // that hid the feet of Masse's craft would be the generator deciding what he saw.
-      const occludes = object.kind !== "crop" && this.mayHide(group, camera, frustum, furthestM)
+      const occludes = object.kind !== "crop" && !group.userData.underPlaceMesh && this.mayHide(group, camera, frustum, furthestM)
       SceneRenderer.markDecorDepth(group, occludes)
       if (occludes) occluders++
     }
@@ -7005,7 +7013,7 @@ export class SceneRenderer {
     for (const object of this.decorObjects) {
       if (object.kind === "crop") continue
       const group = this.decorGroups.get(object.id)
-      if (group) groups.push(group)
+      if (group && !group.userData.underPlaceMesh) groups.push(group)
     }
     return groups
   }
@@ -7179,7 +7187,7 @@ export class SceneRenderer {
     for (const object of this.decorObjects) {
       if (object.kind === "crop") continue
       const group = this.decorGroups.get(object.id)
-      if (!group) continue
+      if (!group || group.userData.underPlaceMesh) continue
       // Only what hides a phenomenon in the picture too (see markDecorDepth): a cockpit's window panes are the
       // nearest thing on every ray through them, and counting them put a phenomenon seen THROUGH the glass in
       // front of the pillar beside it.
@@ -7365,6 +7373,27 @@ export class SceneRenderer {
     const ray = this.ufoOcclusionRaycaster.ray
     return this.groundBlocks(ray.origin, ray.direction, distanceM, UFO_OCCLUSION_MIN_DISTANCE_M)
       || this.placeMeshBlocks(ray.origin, ray.direction, distanceM, UFO_OCCLUSION_MIN_DISTANCE_M)
+  }
+
+  /** The surveys whose objects are not drawn while the place mesh is (see Sighting.placeMeshHides, setPlaceMeshHides). */
+  private placeMeshHiddenSurveys: ReadonlySet<string> = new Set()
+
+  /** Hides the objects of the surveys `surveys` while the place mesh is on screen (see Sighting.placeMeshHides). */
+  setPlaceMeshHides(surveys: ReadonlySet<string>): void {
+    const same = surveys.size === this.placeMeshHiddenSurveys.size && [...surveys].every(survey => this.placeMeshHiddenSurveys.has(survey))
+    if (same) return
+    this.placeMeshHiddenSurveys = surveys
+    this.reanchorDecor()
+  }
+
+  private hiddenUnderPlaceMesh(object: DecorObject): boolean {
+    return object.origin !== undefined && this.placeMeshShown && this.placeMeshHiddenSurveys.has(object.origin)
+  }
+
+  /** The decor placed again where it is, its visibility with it: what decides it changed without the observer moving. */
+  private reanchorDecor(): void {
+    if (this.decorCurrentPose) this.updateDecorAnchoring(this.decorReferencePose, this.decorCurrentPose, this.decorTime)
+    this.render()
   }
 
   /** Whether the place mesh is on screen in the stead of the relief (see alignPlaceMesh). */

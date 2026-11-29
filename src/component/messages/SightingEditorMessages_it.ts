@@ -173,6 +173,8 @@ export const sightingEditorMessages_it: SightingEditorMessages = {
   sourceElevation: "Rilievo",
   sourceImagery: "Immagini",
   sourcePlaceMesh: "Mesh 3D del luogo",
+  placeMeshHides: "Nascosti sotto questa mesh",
+  placeMeshHidesHint: "Gli oggetti di questi rilievi non sono disegnati finché lo è questa mesh: li mostra già, fotografati. Salvato nel file.",
   placeMeshNoKey: "Digita la tua chiave del servizio per vedere la mesh del luogo.",
   placeMeshKeyInvalid: "Chiave rifiutata: il servizio non la conosce (una chiave Google inizia con AIza e ha 39 caratteri).",
   placeMeshKeyDenied: "Chiave rifiutata per questo servizio da questa pagina: verifica che la Map Tiles API sia attivata per il suo progetto, consentita dalla chiave, e che l'indirizzo di questa pagina sia tra quelli che la chiave accetta.",

@@ -487,6 +487,15 @@ export class Sighting {
   skySources?: boolean
 
   /**
+   * The surveys whose objects are not drawn while a given mesh of the place is drawn, by the id of the mesh's source
+   * ("google-photorealistic") and the ids of the surveys (DecorObject.origin: "osm-buildings", "ms-buildings"): what that mesh
+   * already shows, photographed, would otherwise stand twice, the survey's boxes in the photograph's houses. The author's to say,
+   * since it depends on both: a survey of today's trees under a photograph of the same trees is a double, a recording's buildings
+   * of 1965 under it are not. Absent hides none. Objects placed by hand (no origin) are never hidden by it.
+   */
+  placeMeshHides?: Record<string, string[]>
+
+  /**
    * The data its scene would otherwise ask third parties for as it plays (the relief, the photograph of the ground, the roads…), kept in
    * annexes beside the recording's file — see Snapshots. Absent is every group asked for live, as every recording made before this did.
    */

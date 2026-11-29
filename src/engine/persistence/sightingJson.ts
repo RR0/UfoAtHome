@@ -37,6 +37,7 @@ import { FormatVersion } from "./FormatVersion.js"
 import type { RecordingEventJson } from "../events/RecordingEvent.js"
 import { RecordingEvents } from "../events/RecordingEvents.js"
 import { OpenMeteoWeatherProvider } from "../../modules/providers/weather/OpenMeteoWeatherProvider.js"
+import { PlaceMeshHides } from "../model/PlaceMeshHides.js"
 
 /**
  * Standalone "one JSON file per case" format (e.g. a future sighting.json
@@ -179,6 +180,8 @@ export interface SightingRecordingJson {
    * showers and the sporadic background, the fireballs a camera network recorded, the re-entries on record, the satellites tracked.
    * Absent is true. False is a sky entered by hand: only the events the recording states (see skyEvents) are in it. */
   skySources?: boolean
+  /** The surveys whose objects are not drawn while a given mesh of the place is (see Sighting.placeMeshHides). Absent hides none. */
+  placeMeshHides?: Record<string, string[]>
   /** Where the data its scene would otherwise ask third parties for is kept, beside this file — see Snapshots. Absent means all of it is
    * asked for live. */
   snapshots?: Snapshots
@@ -264,6 +267,7 @@ export function plainSightingJson(sighting: Sighting, expanded = false): Sightin
     variants: sighting.variants.length > 0 ? sighting.variants : undefined,
     skyEvents: SkyEvents.written(sighting.skyEvents),
     skySources: sighting.skySources === false ? false : undefined,
+    placeMeshHides: PlaceMeshHides.written(sighting.placeMeshHides),
     snapshots: sighting.snapshots,
     modules: sighting.modules?.length ? sighting.modules : undefined
   }
@@ -369,6 +373,7 @@ function fromPlainSightingJson(json: SightingRecordingJson): Sighting {
   sighting.variants = Array.isArray(json.variants) ? json.variants : []
   sighting.skyEvents = stated.skyEvents
   sighting.skySources = json.skySources === false ? false : undefined
+  sighting.placeMeshHides = PlaceMeshHides.read(json.placeMeshHides)
   sighting.snapshots = json.snapshots
   sighting.modules = Array.isArray(json.modules) ? json.modules.filter((url): url is string => typeof url === "string") : undefined
   sighting.loadIssues = issues

@@ -275,6 +275,9 @@ export interface SightingEditorMessages extends SectionFoldMessages, TimelineTra
   sourceImagery: string
   /** The picker of a mesh of the place streamed instead of the relief and its imagery (Google's photogrammetry). */
   sourcePlaceMesh: string
+  /** Under that picker: the surveys of the decor not drawn while the mesh is (see Sighting.placeMeshHides). */
+  placeMeshHides: string
+  placeMeshHidesHint: string
   /** Under that picker: a source that needs a key was chosen, and none typed. */
   placeMeshNoKey: string
   /** The service does not know the key (HTTP 400). */

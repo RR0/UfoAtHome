@@ -191,7 +191,8 @@ import { SourceCredentials } from "../engine/source/SourceCredentials.js"
 import { SOUND_KINDS } from "../engine/model/Sound.js"
 import type { SightingSound, SoundKind } from "../engine/model/Sound.js"
 import { ELEVATION_SOURCES, IMAGERY_SOURCES } from "../modules/providers/terrain/terrainSources.js"
-import { PLACE_MESH_SOURCES } from "../modules/providers/terrain/placeMeshSources.js"
+import { PLACE_MESH_SOURCES, PlaceMeshSources } from "../modules/providers/terrain/placeMeshSources.js"
+import { PlaceMeshHides } from "../engine/model/PlaceMeshHides.js"
 import { DECOR_MODEL_SOURCES } from "../modules/models/decorModelSources.js"
 import { ModelCatalogues } from "../modules/models/ModelCatalogues.js"
 import { ModuleRegistry } from "../modules/ModuleRegistry.js"
@@ -4128,8 +4129,58 @@ export class SightingEditorElement extends HTMLElement {
     const status = this.placeMeshStatus = document.createElement("p")
     status.id = "place-mesh-status"
     status.hidden = true
-    fragment.append(status)
+    const hides = this.placeMeshHidesRow = document.createElement("fieldset")
+    hides.id = "place-mesh-hides"
+    hides.className = "place-mesh-hides"
+    hides.hidden = true
+    fragment.append(status, hides)
     return fragment
+  }
+
+  private placeMeshHidesRow?: HTMLElement
+
+  /**
+   * One box per survey the decor holds objects of, ticked when the recording hides it under the mesh chosen (see
+   * Sighting.placeMeshHides): shown only with a mesh chosen and surveyed objects to hide.
+   */
+  private renderPlaceMeshHides(): void {
+    const row = this.placeMeshHidesRow
+    if (!row) return
+    const meshId = dataSourceById(PLACE_MESH_SOURCES, this.chosenSourceId.get("place-mesh")).id
+    const counts = new Map<string, number>()
+    for (const object of this.ufoElement.sighting.decor ?? []) if (object.origin) counts.set(object.origin, (counts.get(object.origin) ?? 0) + 1)
+    row.hidden = meshId === PlaceMeshSources.NONE_ID || counts.size === 0
+    if (row.hidden) {
+      row.replaceChildren()
+      return
+    }
+    const legend = document.createElement("legend")
+    legend.textContent = this.messages.placeMeshHides
+    legend.title = this.messages.placeMeshHidesHint
+    const hidden = PlaceMeshHides.of(this.ufoElement.sighting.placeMeshHides, meshId)
+    const boxes = [...counts].sort(([a], [b]) => a.localeCompare(b)).map(([survey, count]) => {
+      const label = document.createElement("label")
+      const box = document.createElement("input")
+      box.type = "checkbox"
+      box.value = survey
+      box.checked = hidden.has(survey)
+      box.addEventListener("change", () => this.setPlaceMeshHidden(meshId, survey, box.checked))
+      label.append(box, document.createTextNode(` ${survey} (${count})`))
+      return label
+    })
+    row.replaceChildren(legend, ...boxes)
+  }
+
+  /** Hides (or no longer) the survey `survey` under the mesh `meshId`, in the recording (see Sighting.placeMeshHides). */
+  private setPlaceMeshHidden(meshId: string, survey: string, hidden: boolean): void {
+    const sighting = this.ufoElement.sighting
+    const hides = { ...sighting.placeMeshHides }
+    const surveys = new Set(hides[meshId] ?? [])
+    if (hidden) surveys.add(survey)
+    else surveys.delete(survey)
+    hides[meshId] = [...surveys]
+    sighting.placeMeshHides = PlaceMeshHides.written(hides)
+    this.ufoElement.refresh()
   }
 
   private placeMeshStatus?: HTMLElement
@@ -4141,6 +4192,7 @@ export class SightingEditorElement extends HTMLElement {
       if (this.placeMeshStatus) MessageStyle.show(this.placeMeshStatus, text, kind)
     }
     say(undefined, "info")
+    this.renderPlaceMeshHides()
     void this.sceneElement.setPlaceMeshSource(source, error => say(this.placeMeshRefusal(error), "error")).then(reason => {
       // Answered after the editor was taken out of the page: nothing to say it in.
       if (!this.isConnected) return
@@ -6798,6 +6850,7 @@ export class SightingEditorElement extends HTMLElement {
     this.lensDirtInput.value = lens?.dirt?.toString() ?? ""
     this.lensShelteredInput.checked = lens?.sheltered === true
     this.skySourcesInput.checked = sighting.skySources !== false
+    this.renderPlaceMeshHides()
     this.lightPollutionInput.value = sighting.lightPollution?.toString() ?? ""
   }
 
