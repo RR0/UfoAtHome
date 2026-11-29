@@ -305,7 +305,6 @@ const TEMPLATE = `
   .crumbs > .kind-pill { grid-area: kind; justify-self: start; }
   .crumbs > .crumb-title { grid-area: title; font: 600 20px/1.3 var(--serif); }
   /* An interview's own title, after whom it was held with, in brackets as the list says it. */
-  .crumb-own.after { margin-left: .3em; }
   .crumb-own.after::before { content: "("; }
   .crumb-own.after::after { content: ")"; }
   .crumb-own > .inline-title { margin-inline: 0; padding: 0 2px; }
@@ -567,7 +566,7 @@ export class CaseEditorElement extends HTMLElement {
     for (const type of ["input", "change", "datechange", "click", "pointerup", "keyup"]) this.shadow.addEventListener(type, () => this.scheduleDirtyCheck(), true)
     this.input("case-id").addEventListener("input", () => this.writeCaseField("id", this.input("case-id").value))
     this.caseTitle = new InlineTitle(this.byId("case-heading"), title => this.writeCaseField("title", title))
-    this.interviewTitle = new InlineTitle(this.byId("crumb-own-title"), title => this.interviewElement.writeTitle(title))
+    this.eventTitle = new InlineTitle(this.byId("crumb-own-title"), title => this.writeEventTitle(title))
     // A case dates itself as a recording does — see DateInputElement — and writes the date as RR0 does.
     this.caseDate = this.byId("case-date") as DateInputElement
     this.caseDate.addEventListener("datechange", event => {
@@ -1473,16 +1472,23 @@ export class CaseEditorElement extends HTMLElement {
       pill.dataset.kind = kind
       const interview = current.item.interview
       const own = this.byId("crumb-own")
-      own.hidden = interview === undefined
       if (interview) {
+        own.hidden = false
         const name = this.interviewName(session, interview)
-        this.byId("crumb-label").textContent = name ? `${this.messages.interviewOf} ${name}` : ""
+        this.byId("crumb-label").textContent = name ? `${this.messages.interviewOf} ${name} ` : ""
         own.classList.toggle("after", name !== "")
-        this.interviewTitle.editable = !this.interviewElement.hasAttribute("readonly")
-        this.interviewTitle.show(this.said.read(interview.title as never) ?? "", this.messages.caseTitle, this.messages.titleHint)
+        this.eventTitle.editable = !this.interviewElement.hasAttribute("readonly")
+        this.eventTitle.show(this.said.read(interview.title as never) ?? "", this.messages.caseTitle, this.messages.titleHint)
       } else {
-        this.byId("crumb-label").textContent = this.optionLabel(current.item, current.index)
-        this.interviewTitle.show("", this.messages.caseTitle, this.messages.titleHint)
+        // An account says whose it is, a reading what it reads: that name is written in place, "Account of" before it is not.
+        const track = current.item.track!
+        const prefix = track.kind === "observer" ? this.messages.accountOf : ""
+        this.byId("crumb-label").textContent = prefix ? `${prefix} ` : ""
+        own.hidden = false
+        own.classList.remove("after")
+        this.eventTitle.editable = !CaseSession.sealed(track.event)
+        const title = this.titleOf(track)
+        this.eventTitle.show(title ?? "", title === undefined ? this.labelOf(track, current.index) || this.messages.caseTitle : this.messages.caseTitle, this.messages.titleHint)
       }
     }
   }
@@ -1547,8 +1553,8 @@ export class CaseEditorElement extends HTMLElement {
   private readonly columns: ColumnResize
   /** The case's title, its heading, written where it is shown. */
   private readonly caseTitle: InlineTitle
-  /** The open interview's own title, in the line over it, written there too. */
-  private readonly interviewTitle: InlineTitle
+  /** The open event's own title, in the line over it (an interview's, a reading's, whose account it is), written there too. */
+  private readonly eventTitle: InlineTitle
   /** The observations whose readings are folded away while grouped, by their place among the events. */
   private readonly folded = new Set<number>()
   private readonly kindsShown = new Set<"observation" | "interview" | "reading">(["observation", "interview", "reading"])
@@ -2193,15 +2199,44 @@ export class CaseEditorElement extends HTMLElement {
   }
 
   private labelOf(track: CaseTrack, index: number): string {
+    const title = this.titleOf(track)
+    if (title) return title
+    if (track.kind === "observer") return track.event.url ?? ""
+    const number = this.session!.tracks.filter(other => other.kind === "reading").indexOf(track) + 1
+    return this.messages.untitledReading.replace("{n}", String(number || index + 1))
+  }
+
+  /** What an event of the case is titled, where it says it: the case's event first, else its recording (whose account, what reading). */
+  private titleOf(track: CaseTrack): string | undefined {
     // Its title as a reader of the file has it: the interpretation may be written with its provenance as a whole, the title too. Only the
     // title is unwrapped: this is read for every card of the list.
     const interpretation = track.recording?.interpretation === undefined ? undefined : Provenance.within(track.recording.interpretation)
     const title = Provenance.strip(interpretation?.title).recording
     const said = this.said.read(track.event.title as never) ?? this.said.read(title as never)
     if (said) return said
-    if (track.kind === "observer") return this.said.read(track.recording?.observer?.title as never) ?? track.event.url ?? ""
-    const number = this.session!.tracks.filter(other => other.kind === "reading").indexOf(track) + 1
-    return this.messages.untitledReading.replace("{n}", String(number || index + 1))
+    if (track.kind === "observer") return this.said.read(track.recording?.observer?.title as never) || undefined
+    return undefined
+  }
+
+  /**
+   * The open event's title, as typed over it: an interview's is its own (see InterviewEditorElement.writeTitle); a recording's is the case's
+   * event's, which the case's file holds and which comes before what the recording says (see titleOf). Emptied, the recording's shows again.
+   */
+  private writeEventTitle(title: string): void {
+    if (this.currentInterview) {
+      this.interviewElement.writeTitle(title)
+      return
+    }
+    const track = this.current
+    const session = this.session
+    if (!track || !session) return
+    const event = track.event as { title?: unknown }
+    const written = this.said.write(event.title as never, title, this.language)
+    if (written === undefined) delete event.title
+    else event.title = written
+    session.touch()
+    this.refreshRow()
+    this.scheduleDirtyCheck()
   }
 
   /**

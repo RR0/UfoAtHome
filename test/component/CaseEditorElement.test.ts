@@ -1190,6 +1190,23 @@ describe("CaseEditorElement's events", () => {
     await wait()
     expect(root.getElementById("event-item")!.hidden).toBe(false)
     expect(root.getElementById("crumb-title")!.textContent).toBe("Observation of A close-up")
+    // Whose account it is is written in place, over it; "Observation of" is not, and the case's event is what takes the title.
+    const own = root.getElementById("crumb-own-title")!
+    expect(root.getElementById("crumb-label")!.textContent).toBe("Observation of ")
+    expect(own.textContent).toBe("A close-up")
+    expect(own.getAttribute("contenteditable")).toBe("plaintext-only")
+    own.textContent = "A closer look"
+    own.dispatchEvent(new Event("input"))
+    expect(element.caseSession!.tracks.find(track => track.event.id === "close")!.event.title).toMatchObject({ en: "A closer look" })
+    expect([...root.querySelectorAll<HTMLElement>(".event-card")].some(card => card.textContent!.includes("Observation of A closer look"))).toBe(true)
+    // A reading's title is all of what is said over it, and written there just as well.
+    reading.querySelector<HTMLElement>(".event-open")!.click()
+    await wait()
+    expect(root.getElementById("crumb-label")!.textContent).toBe("")
+    expect(own.textContent).toBe("A model")
+    own.textContent = "A hubcap"
+    own.dispatchEvent(new Event("input"))
+    expect(element.caseSession!.tracks.find(track => track.kind === "reading")!.event.title).toMatchObject({ en: "A hubcap" })
   })
 
   it("clones an event of the case, beside its removal: the copy has a file and an id of its own, reads what the original read, and opens", async () => {
