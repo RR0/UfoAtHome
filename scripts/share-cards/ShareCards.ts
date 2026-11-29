@@ -115,13 +115,14 @@ class ShareCards {
     const text = readFileSync(file, "utf8")
     const layout = /^( *)"version":( ?)/m.exec(text)
     if (!layout && /^\{ ?"version"/.test(text)) {
-      // A recording written on one line: the field goes after its id, on that line.
-      const inline = /"id": ?"[^"]*",/
-      const existingInline = /"image": ?"[^"]*", ?/
+      // A recording written on one line: the field goes right after its version, the first key and the only one surely at the top level
+      // (its first "id" may be a decor object's or a reference's, which is where the picture went for Lubbock and PR135).
+      const version = /^\{ ?"version": ?("[^"]*"|[^,]*), ?/
+      const existingInline = /^(\{ ?"version": ?(?:"[^"]*"|[^,]*), ?)"image": ?"[^"]*", ?/
       const withField = existingInline.test(text)
-        ? text.replace(existingInline, `"image": ${JSON.stringify(image)}, `)
-        : text.replace(inline, match => `${match} "image": ${JSON.stringify(image)},`)
-      JSON.parse(withField)
+        ? text.replace(existingInline, (_, head) => `${head}"image": ${JSON.stringify(image)}, `)
+        : text.replace(version, match => `${match}"image": ${JSON.stringify(image)}, `)
+      if (JSON.parse(withField).image !== image) throw new Error(`${name}.json: the image did not land at the top level`)
       writeFileSync(file, withField)
       console.log(`${name}.json: ${image}`)
       return
