@@ -36,7 +36,10 @@ export class OverpassClient {
   private static readonly ENDPOINTS = [
     "https://overpass-api.de/api/interpreter",
     "https://overpass.kumi.systems/api/interpreter",
-    "https://overpass.private.coffee/api/interpreter"
+    "https://overpass.private.coffee/api/interpreter",
+    // VK Maps' instance (the OpenStreetMap wiki lists it among the public ones), for the whole planet, slower but answering a page: on
+    // 2026-11-29 the three above were at capacity or silent all afternoon, and no recording could be snapshot, while this one answered.
+    "https://maps.mail.ru/osm/tools/overpass/api/interpreter"
   ]
 
   /**
