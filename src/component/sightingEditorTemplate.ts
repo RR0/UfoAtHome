@@ -649,7 +649,7 @@ export const html = `
     <div class="element-list-body" id="reference-item">
     <div class="form-section">
     <h3 class="section-title"><span id="label-section-picture"></span></h3>
-    <label><span id="label-reference-title"></span> <input id="referenceTitle" class="reference-field" type="text"/></label>
+    <label class="wide"><span id="label-reference-title"></span> <input id="referenceTitle" class="reference-field" type="text"/></label>
     <span class="input-file-row"><span id="label-reference-src"></span> <rr0-input-file id="reference-source" name="reference-source" accept="image/*,video/*" no-button placeholder="https://…/photo.jpg"></rr0-input-file></span>
     <rr0-media-metadata id="reference-metadata"></rr0-media-metadata>
     <!-- Why the picture could not be read, right under where it was asked for (see PictureFailure). -->
@@ -2247,6 +2247,9 @@ ${EditorTheme.fields(".app")}
   color: var(--ink-dim);
 }
 .form-section > :is(label, .field):not(:has(> input[type="checkbox"], > input[type="radio"])) > :first-child { flex: 1 0 100%; }
+/* A field whose value is a long text (a picture's name, "MM1, plate 23 of the Condon report"): the whole line, as an address has it, not
+   one column cut short beside nothing. */
+.form-section > label.wide { grid-column: 1 / -1; }
 /* A file or an address: laid out as a field, but on a line of its own, an address being long, and never over the next field. */
 .form-section > .input-file-row { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0;
   font: 600 13px/1.3 var(--sans); color: var(--ink-dim); }
