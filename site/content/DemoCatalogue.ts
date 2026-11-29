@@ -109,10 +109,10 @@ export class DemoCatalogue {
       section: "sightings",
       heading: { en: "Real sightings", fr: "Des observations réelles", es: "Avistamientos reales", it: "Avvistamenti reali" },
       intro: {
-        en: "Sixteen documented cases, each replayed in the sky of its own reported date, time and place.",
-        fr: "Seize dossiers documentés, chacun rejoué dans le ciel de sa propre date, heure et lieu déclarés.",
-        es: "Dieciséis casos documentados, cada uno reproducido en el cielo de su propia fecha, hora y lugar declarados.",
-        it: "Sedici casi documentati, ciascuno riprodotto nel cielo della propria data, ora e luogo dichiarati."
+        en: "Twenty documented cases, each replayed in the sky of its own reported date, time and place.",
+        fr: "Vingt dossiers documentés, chacun rejoué dans le ciel de sa propre date, heure et lieu déclarés.",
+        es: "Veinte casos documentados, cada uno reproducido en el cielo de su propia fecha, hora y lugar declarados.",
+        it: "Venti casi documentati, ciascuno riprodotto nel cielo della propria data, ora e luogo dichiarati."
       },
       demos: [
         {
@@ -237,6 +237,20 @@ export class DemoCatalogue {
             fr: "24 juin 1947, 14 h 59, depuis le poste à 9 200 pieds. Kenneth Arnold chronomètre une chaîne de neuf objets étincelants du mont Rainier au mont Adams, à 90 km par un jour d'une clarté de cristal. Rejoué d'après son rapport, avec sa lecture, celle des pélicans, que ses chronométrages placent à 5,6 km de lui, et des engins aussi grands que les analystes de l'Army Air Force les jugèrent nécessaires pour être vus.",
             es: "24 de junio de 1947, 14:59, desde la cabina a 9.200 pies. Kenneth Arnold cronometra una cadena de nueve objetos destellantes del monte Rainier al monte Adams, a 90 km en un día claro como el cristal. Reproducido según su informe, con su lectura, la de los pelícanos, que sus cronometrajes sitúan a 5,6 km de él, y aparatos tan grandes como los analistas de la Army Air Force calcularon que debían ser para verse.",
             it: "24 giugno 1947, 14:59, dalla cabina a 9.200 piedi. Kenneth Arnold cronometra una catena di nove oggetti scintillanti dal monte Rainier al monte Adams, a 90 km in una giornata limpida come il cristallo. Riprodotto dal suo rapporto, con la sua lettura, quella dei pellicani, che i suoi cronometraggi collocano a 5,6 km da lui, e velivoli grandi quanto gli analisti della Army Air Force calcolarono che dovessero essere per essere visti."
+          }
+        },
+        {
+          id: "lubbock",
+          // The professors' account as Dr Robinson gave it; the player opens the case: the four professors, Carl Hart Jr. and the bird readings.
+          src: "/demo-data/observer-lubbock-robinson.json",
+          playSrc: "/demo-data/case-lubbock.json",
+          title: { en: "Lubbock, 1951", fr: "Lubbock, 1951", es: "Lubbock, 1951", it: "Lubbock, 1951" },
+          titleIsName: true,
+          blurb: {
+            en: "25 August 1951, 21:20. Four Texas Tech professors drinking tea in a back yard look up as a semicircle of bluish green lights crosses the sky over their heads in three seconds, without a sound. Six nights later, from his own home, Carl Hart Jr. sees three passes, the first by eye, and photographs the next two with his Kodak 35: a perfect V. Each is replayed with the Air Force's ducks and Ruppelt's plovers, lit from below by the town: they may account for what the professors saw, but would not have marked Hart's film. Yards, seats and flights assumed.",
+            fr: "25 août 1951, 21 h 20. Quatre professeurs de Texas Tech prenant le thé dans un jardin lèvent les yeux quand un demi-cercle de lumières bleu-vert traverse le ciel au-dessus de leurs têtes en trois secondes, sans un bruit. Six nuits plus tard, de chez lui, Carl Hart Jr. voit trois passages, le premier à l'œil, et photographie les deux suivants avec son Kodak 35 : un V parfait. Chacun est rejoué avec les canards de l'Air Force et les pluviers de Ruppelt, éclairés par en dessous par la ville : ils peuvent expliquer ce que les professeurs ont vu, mais n'auraient pas marqué le film de Hart. Jardins, places et vols supposés.",
+            es: "25 de agosto de 1951, 21:20. Cuatro profesores de Texas Tech que toman té en un jardín alzan la vista cuando un semicírculo de luces verdiazules cruza el cielo sobre sus cabezas en tres segundos, sin un ruido. Seis noches después, desde su casa, Carl Hart Jr. ve tres pasos, el primero a simple vista, y fotografía los dos siguientes con su Kodak 35: una V perfecta. Cada uno se reproduce con los patos de la Air Force y los chorlitos de Ruppelt, iluminados desde abajo por la ciudad: pueden explicar lo que vieron los profesores, pero no habrían impresionado la película de Hart. Jardines, asientos y vuelos supuestos.",
+            it: "25 agosto 1951, 21:20. Quattro professori della Texas Tech che prendono il tè in un giardino alzano gli occhi quando un semicerchio di luci verde-azzurre attraversa il cielo sopra le loro teste in tre secondi, senza un rumore. Sei notti dopo, da casa sua, Carl Hart Jr. vede tre passaggi, il primo a occhio nudo, e fotografa i due seguenti con la sua Kodak 35: una V perfetta. Ognuno è riprodotto con le anatre della Air Force e i pivieri di Ruppelt, illuminati dal basso dalla città: possono spiegare ciò che videro i professori, ma non avrebbero impressionato la pellicola di Hart. Giardini, posti e voli ipotizzati."
           }
         },
         {
@@ -593,21 +607,6 @@ export class DemoCatalogue {
             fr: "Au coucher du soleil, éclairés par l'arrière par le soleil couchant, un téléphone suit un V de goélands argentés qui traverse le port de Lorient, puis un seul dans l'autre sens, qui bat des ailes, plane et rase l'eau au-dessus de son reflet, au soixantième de seconde : son battement et son vol étalés en la « soucoupe » floue de tant de photos. Le quai est réel ; la date et les goélands sont supposés.",
             es: "Al atardecer, iluminadas por detrás por el sol poniente, un teléfono sigue una V de gaviotas argénteas que cruza el puerto de Lorient, y luego una sola en sentido contrario, que aletea, planea y roza el agua sobre su propio reflejo, a un sesentavo de segundo: su aleteo y su vuelo difuminados en el «platillo» borroso de tantas fotos. El muelle es real; la fecha y las gaviotas son supuestas.",
             it: "Al tramonto, illuminati da dietro dal sole calante, un telefono segue una V di gabbiani reali che attraversa il porto di Lorient, poi uno solo nell'altro senso, che batte le ali, plana e sfiora l'acqua sopra il proprio riflesso, a un sessantesimo di secondo: il battito e il volo sfumati nel «disco» sfocato di tante foto. Il molo è reale; la data e i gabbiani sono ipotizzati."
-          }
-        },
-        {
-          id: "lubbock",
-          // The ducks of the Air Force's conclusion as Dr Robinson would have seen them; the player opens the case, the four professors and both bird readings.
-          src: "/demo-data/interpretation-lubbock-robinson-ducks.json",
-          playSrc: "/demo-data/case-lubbock.json",
-          openEvents: "interpretation-lubbock-robinson-ducks",
-          title: { en: "Lubbock, 1951", fr: "Lubbock, 1951", es: "Lubbock, 1951", it: "Lubbock, 1951" },
-          titleIsName: true,
-          blurb: {
-            en: "25 August 1951, 21:20. Four Texas Tech professors drinking tea in a back yard look up as a semicircle of bluish green lights crosses the sky over their heads in three seconds, without a sound. Replayed for each of them with the Air Force's reading: ducks flying low, their bellies lit from below by the mercury-vapour lamps of the boulevard near by — and Ruppelt's plovers. Yard, seats and flight assumed.",
-            fr: "25 août 1951, 21 h 20. Quatre professeurs de Texas Tech prenant le thé dans un jardin lèvent les yeux quand un demi-cercle de lumières bleu-vert traverse le ciel au-dessus de leurs têtes en trois secondes, sans un bruit. Rejoué pour chacun d'eux avec la lecture de l'Air Force : des canards volant bas, le ventre éclairé par en dessous par les lampes à vapeur de mercure du boulevard voisin — et les pluviers de Ruppelt. Jardin, places et vol supposés.",
-            es: "25 de agosto de 1951, 21:20. Cuatro profesores de Texas Tech que toman té en un jardín alzan la vista cuando un semicírculo de luces verdiazules cruza el cielo sobre sus cabezas en tres segundos, sin un ruido. Reproducido para cada uno con la lectura de la Air Force: patos que vuelan bajo, el vientre iluminado desde abajo por las lámparas de vapor de mercurio del bulevar cercano — y los chorlitos de Ruppelt. Jardín, asientos y vuelo supuestos.",
-            it: "25 agosto 1951, 21:20. Quattro professori della Texas Tech che prendono il tè in un giardino alzano gli occhi quando un semicerchio di luci verde-azzurre attraversa il cielo sopra le loro teste in tre secondi, senza un rumore. Riprodotto per ciascuno di loro con la lettura della Air Force: anatre in volo basso, il ventre illuminato dal basso dalle lampade a vapori di mercurio del viale vicino — e i pivieri di Ruppelt. Giardino, posti e volo ipotizzati."
           }
         },
         {
