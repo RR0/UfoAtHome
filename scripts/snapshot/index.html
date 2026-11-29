@@ -31,6 +31,8 @@
     console.log(line)
   }
   const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
+  /** How long one recording's snapshots may take before the run goes on without them. */
+  const GIVE_UP_MS = 8 * 60 * 1000
 
   async function put(name, body, snapshotsBlock) {
     const response = await fetch(`/__snapshot/${encodeURIComponent(name)}`, {
@@ -71,7 +73,12 @@
     const results = []
     for (const base of bases) {
       try {
-        const result = await snapshotOne(base)
+        // A server that never answers (Overpass at capacity holds a request open) would stop the whole run on one recording: it is given
+        // up after a while, said, and the run goes on with the next.
+        const result = await Promise.race([
+          snapshotOne(base),
+          new Promise((_, reject) => setTimeout(() => reject(new Error(`gave up after ${GIVE_UP_MS / 60000} min (a server never answered)`)), GIVE_UP_MS))
+        ])
         const total = result.files.reduce((sum, [, size]) => sum + size, 0)
         log(`${base}: ${result.files.map(([name, size]) => `${name.slice(base.length + 1)} ${(size / 1e3).toFixed(0)} kB`).join(", ") || "nothing to take"} = ${(total / 1e3).toFixed(0)} kB`)
         results.push(result)
