@@ -180,6 +180,7 @@ export const html = `
       <option id="option-source-letter" value="letter"></option>
       <option id="option-source-social-media" value="social-media"></option>
       <option id="option-source-press" value="press"></option>
+      <option id="option-source-report" value="report"></option>
     </select></label>
     <label><span id="label-account-url"></span> <input id="accountUrl" type="url" placeholder="https://…"/></label>
     <!-- Three states and not a checkbox: a report that says nothing about follow-up is not a report

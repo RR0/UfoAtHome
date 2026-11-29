@@ -31,6 +31,9 @@ export type AccountSource =
   | "social-media"
   /** Taken from a newspaper or a broadcast, with no contact with the observer at all. */
   | "press"
+  /** Written by the observer for an official body, as their duty asks: a mission report, a statement to the police or the gendarmerie. Written
+   * first-hand on a form, as a questionnaire is, but prompted by a procedure rather than by an investigator. */
+  | "report"
 
 /**
  * Who saw it and how their account travelled — everything the evaluation methods need and the

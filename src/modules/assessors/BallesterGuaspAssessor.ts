@@ -128,6 +128,7 @@ export class BallesterGuaspAssessor implements Assessor {
       case "telephone":
         return timed(30, 0.7, 0.6)
       case "questionnaire":
+      case "report":
         return account.followedUp ? written(BallesterGuaspAssessor.PAGE_WORDS, 0.7, 0.6) : { value: 0.6, basis: sourceBasis, paths: ["account.source"] }
       case "letter":
       case "social-media":

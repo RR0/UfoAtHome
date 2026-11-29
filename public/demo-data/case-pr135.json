@@ -1,0 +1,39 @@
+{
+ "id": "PR135-2025",
+ "title": "DOW-UAP-PR135",
+ "summary": {
+  "en": "29 July 2025, 23:22, over the northern Persian Gulf. The infrared turret of a military aircraft holds Qaruh Island when six points cross it, which the crew reported as six small spheres at 480 mph. The first ten seconds of the video, the six measured on it by UfoAtHome's video analysis, and two readings: the crew's spheres taken as a targeting system takes them, at the sea, and Haqq-Misra et al.'s six birds at 4.5 km.",
+  "fr": "29 juillet 2025, 23 h 22, au-dessus du nord du golfe Persique. La tourelle infrarouge d'un appareil militaire tient l'île de Qaruh quand six points la traversent, que l'équipage rapporte comme six petites sphères à 480 mph. Les dix premières secondes de la vidéo, les six mesurés dessus par l'analyse vidéo d'UfoAtHome, et deux lectures : les sphères de l'équipage prises comme un système de visée les prend, à la mer, et les six oiseaux à 4,5 km de Haqq-Misra et al."
+ },
+ "time": "2025-07-29 23:22",
+ "events": [
+  {
+   "type": "event",
+   "eventType": "sighting",
+   "id": "turret",
+   "time": "2025-07-29 23:22",
+   "title": "DOW-UAP-PR135",
+   "url": "observer-pr135.json"
+  },
+  {
+   "type": "event",
+   "eventType": "sighting",
+   "interpretationOf": "turret",
+   "title": {
+    "en": "Six spheres skimming the sea at about 670 mph (the crew's estimate, taken as a targeting system takes it)",
+    "fr": "Six sphères au ras de la mer à quelque 670 mph (l'estimation de l'équipage, prise comme un système de visée la prend)"
+   },
+   "url": "interpretation-pr135-sea.json"
+  },
+  {
+   "type": "event",
+   "eventType": "sighting",
+   "interpretationOf": "turret",
+   "title": {
+    "en": "Six birds at 4.5 km, beating their wings at 7.1–7.9 Hz (Haqq-Misra et al.)",
+    "fr": "Six oiseaux à 4,5 km, battant des ailes à 7,1–7,9 Hz (Haqq-Misra et al.)"
+   },
+   "url": "interpretation-pr135-birds.json"
+  }
+ ]
+}

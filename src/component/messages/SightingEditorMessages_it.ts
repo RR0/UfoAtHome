@@ -592,6 +592,7 @@ export const sightingEditorMessages_it: SightingEditorMessages = {
   accountSourceLetter: "l'ha scritto il testimone",
   accountSourceSocialMedia: "l'ha pubblicato il testimone in rete",
   accountSourcePress: "stampa o radiotelevisione",
+  accountSourceReport: "rapporto ufficiale (missione, polizia)",
   accountFollowedUp: "Ricontattato",
   accountEvaluation: {
     "occupationKind": "Categoria",

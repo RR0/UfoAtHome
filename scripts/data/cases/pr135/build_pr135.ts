@@ -1,0 +1,430 @@
+/**
+ * Writes the DOW-UAP-PR135 case (public/demo-data/case-pr135.json and the files it names): the first ten seconds of the infrared video of a
+ * military aircraft's sensor turret over the northern Persian Gulf on 29 July 2025, 23:22 local time, while the turret holds Qaruh Island and
+ * six points cross it; the account the video itself gives of them, measured by UfoAtHome's own video analysis; and two readings of it, the
+ * crew's six spheres taken literally (at the sea, at the speed a targeting system gives them) and Haqq-Misra et al.'s six birds.
+ *
+ * Sources: the video (DVIDS 1023397, public domain) and its mission report DOW-UAP-D108 (PURSUE release 6, 18 September 2026); J. Haqq-Misra,
+ * R. Kopparapu, R. Cloete, O. Eldadi, M. Shermer, A. Loeb, "Six objects reported at 480 mph in a declassified military infrared video show
+ * brightness flicker at bird wingbeat rates", arXiv:2610.08692 (v5), for the island, the viewing geometry (0.32 m a pixel at the island, 12.1°
+ * under the horizontal toward 325°, a 0.85° field, the island 28 km away, the aircraft 5.8 km up) and the six wingbeats.
+ *
+ * What is STATED: the video; the report's six "small spherical objects grouped together", "48OMPH" south-east at FL220, all estimated, the
+ * aircraft north-west at 120 knots indicated, the contact at 2022:32Z, the clear weather. What is DERIVED by the article from the pixels and a
+ * map, and taken from it: the geometry above. What is MEASURED here: the six objects' directions, by the video analysis of the crossing
+ * (scripts/data/cases/pr135/pr135-crossing-analysis.json, exported from rr0-video-analysis with the held scene taken away). What is ASSUMED:
+ * that the aircraft flew straight at its true airspeed toward the line of sight (no wind), that the video's first frame is 2022:26Z (so that
+ * the crossing brackets the contact's 2022:32Z), and where the turret pointed between the instants the island fixes it.
+ *
+ * Only the first ten seconds: after them the turret follows the group over open water, and nothing on the released video says how far down it
+ * then looked.
+ *
+ * Run with: node --import tsx scripts/data/cases/pr135/build_pr135.ts
+ */
+import { readFileSync, writeFileSync } from "node:fs"
+import path from "node:path"
+import { fileURLToPath } from "node:url"
+import type { SceneReference } from "../../../../src/engine/model/Reference.js"
+import { PictureRegistration } from "../../../../src/engine/reference/PictureRegistration.js"
+import { Kinematics } from "../../../../src/engine/video/Kinematics.js"
+import type { PointTrack } from "../../../../src/engine/video/PointTracks.js"
+import type { TrackMeasure } from "../../../../src/engine/video/TrackMeasures.js"
+import { TrackShapes } from "../../../../src/engine/video/TrackShapes.js"
+import { geoToLocalMeters, localMetersToGeo } from "../../../../src/render3d/terrain/GeoProjection.js"
+
+const here = path.dirname(fileURLToPath(import.meta.url))
+const root = path.join(here, "..", "..", "..", "..")
+const demoData = path.join(root, "public", "demo-data")
+
+type Text = { en: string, fr: string }
+interface ValueSourceJson { document: Text, url: string }
+const said = (value: unknown, basis: string, en: string, fr: string, source?: ValueSourceJson) => ({ value, basis, rationale: { en, fr }, ...(source ? { source } : {}) })
+const r1 = (v: number) => Math.round(v * 10) / 10
+const r2 = (v: number) => Math.round(v * 100) / 100
+const r5 = (v: number) => Math.round(v * 1e5) / 1e5
+const DEG = Math.PI / 180
+
+const VIDEO_URL = "https://d34w7g4gy10iej.cloudfront.net/video/2609/DOD_111985782/DOD_111985782.mp4"
+const DVIDS_URL = "https://www.dvidshub.net/video/1023397"
+const REPORT_URL = "https://www.war.gov/medialink/ufo/sept-18/release-06/assets/DOW-UAP-D108_Mission-Report-Middle-East-2025.pdf"
+const PAPER_URL = "https://arxiv.org/abs/2610.08692"
+const PAPER: ValueSourceJson = {
+  document: { en: "Haqq-Misra et al., \"Six objects reported at 480 mph in a declassified military infrared video show brightness flicker at bird wingbeat rates\" (2026), arXiv:2610.08692", fr: "Haqq-Misra et al., « Six objects reported at 480 mph in a declassified military infrared video show brightness flicker at bird wingbeat rates » (2026), arXiv:2610.08692" },
+  url: PAPER_URL
+}
+const REPORT: ValueSourceJson = { document: { en: "Mission report DOW-UAP-D108 (65th Special Operations Squadron, 2025)", fr: "Compte rendu de mission DOW-UAP-D108 (65th Special Operations Squadron, 2025)" }, url: REPORT_URL }
+const SOURCES = [
+  { title: "DOW-UAP-PR135, Unresolved UAP Report, Middle East, 2025", authors: ["All-domain Anomaly Resolution Office"], url: DVIDS_URL, publication: { publisher: "DVIDS", time: "2026-09-18" } },
+  { title: "DOW-UAP-D108, Mission Report, Middle East, 2025", authors: ["65th Special Operations Squadron"], url: REPORT_URL, publication: { publisher: "U.S. Department of War (PURSUE release 6)", time: "2026-09-18" } },
+  { title: "Six objects reported at 480 mph in a declassified military infrared video show brightness flicker at bird wingbeat rates", authors: ["Jacob Haqq-Misra", "Ravi Kopparapu", "Richard Cloete", "Omer Eldadi", "Michael Shermer", "Abraham Loeb"], url: PAPER_URL, publication: { publisher: "arXiv", time: "2026-11-20" } }
+]
+
+// ---- Where, when, from how high ----
+
+const osm = JSON.parse(readFileSync(path.join(here, "qaruh-osm.json"), "utf8")) as { ways: { id: number, tags: Record<string, string>, points: [number, number][] }[] }
+const towerWay = osm.ways.find(way => way.tags.man_made === "tower")!
+const centroid = (points: [number, number][]) => {
+  const ring = points.slice(0, -1)
+  return { lat: ring.reduce((a, p) => a + p[0], 0) / ring.length, lng: ring.reduce((a, p) => a + p[1], 0) / ring.length }
+}
+/** The base of the lattice tower, the middle of its mapped footprint: what the turret holds. */
+const TOWER = centroid(towerWay.points)
+/** The aircraft's height above the sea (Haqq-Misra et al. 2026, from the crossing's curvature and the island's growth: 5.4 to 6.3 km). */
+const HEIGHT_M = 5800
+/** Its true airspeed for 120 knots indicated at that height (standard atmosphere), m/s. */
+const SPEED_MS = Kinematics.trueAirspeed(120 * Kinematics.KNOT_MS, HEIGHT_M)
+/** The direction it flew, toward the line of sight it held (ASSUMED, no wind: the report says north-west, the north pointer turns 2.7° in 36 s). */
+const TRACK_DEG = 325
+/** Its range to the island at 3 s (the middle of the frames the article averaged), metres, and so its distance along the ground. */
+const RANGE_AT_3S_M = 28000
+const GROUND_AT_3S_M = Math.sqrt(RANGE_AT_3S_M ** 2 - HEIGHT_M ** 2)
+const DURATION_MS = 10000
+
+/** Where the aircraft is at `t` ms, east and north of the tower's base, metres. */
+function aircraftFromTower(t: number): { east: number, north: number } {
+  const along = -GROUND_AT_3S_M + SPEED_MS * (t / 1000 - 3)
+  return { east: along * Math.sin(TRACK_DEG * DEG), north: along * Math.cos(TRACK_DEG * DEG) }
+}
+const start = aircraftFromTower(0)
+const towerToGeo = (east: number, north: number) => localMetersToGeo(east, -north, TOWER.lat, TOWER.lng)
+/** The recording's place: the aircraft at the first frame. */
+const PLACE = towerToGeo(start.east, start.north)
+/** East and north of the place, metres, of a point of the map. */
+const local = (lat: number, lng: number) => {
+  const m = geoToLocalMeters(lat, lng, PLACE.lat, PLACE.lng)
+  return { east: m.x, north: -m.z }
+}
+const aircraftAt = (t: number) => {
+  const a = aircraftFromTower(t)
+  return { east: a.east - start.east, north: a.north - start.north }
+}
+
+/** Where the tower's base is in the picture (pixels, from the frame at 8 s): the boresight is that far right of it and below it. */
+const TOWER_PX = { x: 505, y: 345 }
+const WIDTH = 1280
+const HEIGHT = 720
+const FIELD_ACROSS_DEG = 0.85
+const DEG_PER_PX = FIELD_ACROSS_DEG / WIDTH
+const FOV_VERTICAL_DEG = r5(FIELD_ACROSS_DEG * HEIGHT / WIDTH)
+
+/** Where the turret points at `t`: at the tower's base from the aircraft, then the boresight's offset from it on the picture. */
+function aimAt(t: number): { headingDeg: number, pitchDeg: number } {
+  const a = aircraftAt(t)
+  const tower = local(TOWER.lat, TOWER.lng)
+  const east = tower.east - a.east
+  const north = tower.north - a.north
+  const ground = Math.hypot(east, north)
+  // The sea curves away under a line of sight 28 km long (see TerrainReach.SIGHT_EARTH_RADIUS_M): the tower's base is that much lower.
+  const drop = ground * ground / (2 * 6_371_000 * 7 / 6)
+  const azimuth = (Math.atan2(east, north) / DEG + 360) % 360
+  const depression = Math.atan2(HEIGHT_M + drop, ground) / DEG
+  return {
+    headingDeg: r5(azimuth + (WIDTH / 2 - TOWER_PX.x) * DEG_PER_PX / Math.cos(depression * DEG)),
+    pitchDeg: r5(-depression - (HEIGHT / 2 - TOWER_PX.y) * DEG_PER_PX)
+  }
+}
+
+// ---- The video, and the account it gives ----
+
+const keys = [0, 3000, 6000, 8000, DURATION_MS]
+const REFERENCE: SceneReference = {
+  id: "pr135-video",
+  kind: "video",
+  src: VIDEO_URL,
+  title: { en: "DOW-UAP-PR135 (the turret's infrared video, black hot)", fr: "DOW-UAP-PR135 (la vidéo infrarouge de la tourelle, noir chaud)" },
+  credit: "U.S. Department of War / AARO, via DVIDS (public domain)",
+  creditUrl: DVIDS_URL,
+  t: 0,
+  // No `from`: the picture was taken from the turret wherever it was, not from one spot the eye could leave (see SceneReference.from), and
+  // stated, it faded the video out as the aircraft flew on.
+  opacity: 0.5,
+  video: { fromS: 0, toS: DURATION_MS / 1000 },
+  registration: { ...aimAt(0), fovDeg: FOV_VERTICAL_DEG },
+  registrationTrack: keys.map(t => ({ t, ...aimAt(t) }))
+}
+
+const analysis = JSON.parse(readFileSync(path.join(here, "pr135-crossing-analysis.json"), "utf8")) as {
+  objects: { label: string, frames: number, cleanShare: number, rate: TrackMeasure["rate"], sizePx?: number, track: [number, number, number][] }[]
+}
+const tracks: PointTrack[] = analysis.objects.map(o => ({
+  label: o.label,
+  seen: o.track.length,
+  samples: o.track.map(([t, x, y], index) => ({ index, t, x, y, point: { x, y, peak: 255, area: 0, background: 0, flux: 0 } }))
+}))
+const measures: TrackMeasure[] = analysis.objects.map(o => ({ label: o.label, frames: o.frames, cleanShare: o.cleanShare, rate: o.rate, ...(o.sizePx !== undefined ? { sizePx: o.sizePx } : {}) }))
+const shapes = TrackShapes.of(tracks, measures, REFERENCE, WIDTH, HEIGHT)
+const COLOURS = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300"]
+const sourceId = (label: string) => `object-${label.toLowerCase()}`
+
+function timeline() {
+  const byT = new Map<number, { sourceId: string, shape: Record<string, unknown> }[]>()
+  shapes.forEach((shape, k) => shape.keys.forEach((key, i) => {
+    const list = byT.get(key.t) ?? []
+    list.push({
+      sourceId: sourceId(shape.label),
+      shape: i === 0
+        ? { kind: "oval", title: { en: `Object ${shape.label}, measured on the video`, fr: `Objet ${shape.label}, relevé sur la vidéo` }, color: COLOURS[k], transparency: 0, brightness: 0, blur: 0, haloScale: 0, angle: 0, angular: key.angular, aim: key.aim }
+        : { angular: key.angular, aim: key.aim }
+    })
+    byT.set(key.t, list)
+  }))
+  const ids = shapes.map(shape => sourceId(shape.label))
+  return {
+    keyframes: [...byT.entries()].sort((a, b) => a[0] - b[0]).map(([t, list]) => ({ t, shapes: list })),
+    order: ids,
+    groups: [{ id: "six-objects", title: { en: "The six objects", fr: "Les six objets" }, members: ids }],
+    span: DURATION_MS
+  }
+}
+
+// ---- The island ----
+
+function decor() {
+  const coast = osm.ways.find(way => way.tags.natural === "coastline")!
+  const lats = coast.points.map(p => p[0])
+  const lngs = coast.points.map(p => p[1])
+  const middle = local((Math.min(...lats) + Math.max(...lats)) / 2, (Math.min(...lngs) + Math.max(...lngs)) / 2)
+  const span = (from: [number, number], to: [number, number]) => {
+    const a = local(from[0], from[1])
+    const b = local(to[0], to[1])
+    return Math.hypot(b.east - a.east, b.north - a.north)
+  }
+  const island = {
+    id: "qaruh-island", kind: "mound", title: { en: "Qaruh Island (sand)", fr: "Île de Qaruh (sable)" },
+    eastM: r1(middle.east), northM: r1(middle.north), headingDeg: 0,
+    sizeM: {
+      widthM: r1(span([lats[0], Math.min(...lngs)], [lats[0], Math.max(...lngs)])),
+      lengthM: r1(span([Math.min(...lats), lngs[0]], [Math.max(...lats), lngs[0]])),
+      heightM: 2
+    },
+    origin: "osm"
+  }
+  const tower = local(TOWER.lat, TOWER.lng)
+  const towerDecor = {
+    id: "qaruh-tower", kind: "building", title: { en: "Qaruh's communication tower (lattice, 86 m)", fr: "Tour de télécommunication de Qaruh (treillis, 86 m)" },
+    eastM: r1(tower.east), northM: r1(tower.north), headingDeg: 41,
+    sizeM: { widthM: 12.5, lengthM: 13, heightM: 86 }, floors: 1, origin: "osm"
+  }
+  const buildings = osm.ways.filter(way => way.tags.building && !way.tags.man_made).map((way, i) => {
+    const c = centroid(way.points)
+    const at = local(c.lat, c.lng)
+    const la = way.points.map(p => p[0])
+    const ln = way.points.map(p => p[1])
+    return {
+      id: `qaruh-building-${i + 1}`, kind: "building", title: { en: `Building ${i + 1}`, fr: `Bâtiment ${i + 1}` },
+      eastM: r1(at.east), northM: r1(at.north), headingDeg: 0,
+      sizeM: {
+        widthM: r1(Math.max(3, span([la[0], Math.min(...ln)], [la[0], Math.max(...ln)]))),
+        lengthM: r1(Math.max(3, span([Math.min(...la), ln[0]], [Math.max(...la), ln[0]]))),
+        heightM: 4
+      },
+      floors: 1, origin: "osm"
+    }
+  })
+  return [island, towerDecor, ...buildings]
+}
+
+// ---- The recording ----
+
+const PLACE_RATIONALE = {
+  en: `the aircraft at the video's first frame: ${(GROUND_AT_3S_M / 1000).toFixed(1)} km south-east of Qaruh Island's tower at 3 s, where the island seen 12.1° under the horizontal toward 325° at a range of 28 km puts it (Haqq-Misra et al.), flying ${TRACK_DEG}° at ${SPEED_MS.toFixed(1)} m/s, its true airspeed for the report's 120 knots indicated at 5.8 km (no wind ASSUMED)`,
+  fr: `l'avion à la première image de la vidéo : à ${(GROUND_AT_3S_M / 1000).toFixed(1).replace(".", ",")} km au sud-est de la tour de l'île de Qaruh à 3 s, là où l'île vue à 12,1° sous l'horizontale vers 325° à 28 km la place (Haqq-Misra et al.), volant au ${TRACK_DEG}° à ${SPEED_MS.toFixed(1).replace(".", ",")} m/s, sa vitesse vraie pour les 120 nœuds indiqués du rapport à 5,8 km (pas de vent SUPPOSÉ)`
+}
+
+function common() {
+  const legs = [0, DURATION_MS].map(t => {
+    const a = aircraftAt(t)
+    const geo = localMetersToGeo(a.east, -a.north, PLACE.lat, PLACE.lng)
+    return { t, lat: r5(geo.lat), lng: r5(geo.lng) }
+  })
+  return {
+    version: 4,
+    time: said("2025-07-29T23:22:26", "assumed", "the contact is at 2022:32Z on 29 July 2025 (report D108); the video's first frame is put six seconds before, so that the crossing (0:06 to 0:09) brackets it. Arabia Standard Time, UTC+3", "le contact est à 2022:32Z le 29 juillet 2025 (rapport D108) ; la première image de la vidéo est placée six secondes avant, pour que la traversée (0:06 à 0:09) l'encadre. Heure d'Arabie, UTC+3", REPORT),
+    utcOffsetHours: said(3, "derived", "Arabia Standard Time", "heure normale d'Arabie"),
+    timeZone: "Asia/Kuwait",
+    durationSeconds: said(DURATION_MS / 1000, "stated", "the first ten seconds of the one-minute video: the island held, the six crossing it; after them the turret follows the group, and how far down it then looks is not on the video", "les dix premières secondes de la vidéo d'une minute : l'île tenue, les six qui la traversent ; ensuite la tourelle suit le groupe, et jusqu'où elle regarde vers le bas n'est pas sur la vidéo"),
+    place: said({ name: "Over the northern Persian Gulf, south-east of Qaruh Island, Kuwait", locations: [{ lat: r5(PLACE.lat), lng: r5(PLACE.lng) }] }, "derived", PLACE_RATIONALE.en, PLACE_RATIONALE.fr, PAPER),
+    instrument: "airborne-thermal-turret",
+    observerTrack: {
+      keyframes: legs.map(leg => ({
+        t: leg.t,
+        pose: { lat: leg.lat, lng: leg.lng, elevationM: HEIGHT_M, ...aimAt(leg.t), fovDeg: FOV_VERTICAL_DEG }
+      }))
+    },
+    weatherTrack: {
+      keyframes: [{
+        t: 0,
+        weather: {
+          cloudCover: said(0, "stated", "\"(UNCLASSIFIED) CLEAR WX\" (report D108)", "« (UNCLASSIFIED) CLEAR WX » (rapport D108)", REPORT),
+          cloudDarkness: 0, lowerCloudCover: 0, highCloudCover: 0,
+          temperatureC: said(38, "derived", "the air 2 m above the sea at the island, 38.1 and 37.7 °C at 20:00 and 21:00 UTC (ERA5, as Haqq-Misra et al. read it)", "l'air à 2 m au-dessus de la mer à l'île, 38,1 et 37,7 °C à 20 h et 21 h UTC (ERA5, lu par Haqq-Misra et al.)", PAPER),
+          seaSurfaceTemperatureC: said(33.3, "derived", "the sea near the island that day, NOAA's daily OISST v2.1 (as Haqq-Misra et al. read it)", "la mer près de l'île ce jour-là, OISST v2.1 quotidien de la NOAA (lu par Haqq-Misra et al.)", PAPER),
+          relativeHumidity: said(0.15, "derived", "a dew point of 7 °C for 38 °C (Kuwait International Airport, 20:00 and 21:00 UTC)", "un point de rosée de 7 °C pour 38 °C (aéroport international de Koweït, 20 h et 21 h UTC)", PAPER),
+          precipitationType: "none", precipitationIntensity: 0,
+          windDirectionDeg: said(130, "derived", "from 300–320° at 5–8 m/s at Kuwait International Airport: blowing toward 130°", "du 300–320° à 5–8 m/s à l'aéroport international de Koweït : soufflant vers le 130°", PAPER),
+          windSpeed: 6.5, storm: false
+        }
+      }]
+    },
+    soundTrack: { keyframes: [{ t: 0, sound: said({ kind: "none", volume: 0, pitchHz: 0 }, "stated", "the video has no sound of the scene", "la vidéo n'a pas de son de la scène") }] },
+    references: [REFERENCE],
+    decor: decor()
+  }
+}
+
+function recording() {
+  return {
+    ...common(),
+    id: "2025-07-29-PR135",
+    observer: { id: "65SOS", title: { en: "Crew of the 65th Special Operations Squadron (the sensor's video)", fr: "Équipage du 65th Special Operations Squadron (la vidéo du capteur)" } },
+    account: { source: said("report", "stated", "the mission report DOW-UAP-D108 and the video DOW-UAP-PR135, released by the Department of War on 18 September 2026", "le compte rendu de mission DOW-UAP-D108 et la vidéo DOW-UAP-PR135, publiés par le Department of War le 18 septembre 2026", REPORT) },
+    description: {
+      en: "On 29 July 2025 at 2022Z, an aircraft of the 65th Special Operations Squadron flying north-west at 120 knots over the northern Persian Gulf recorded with its infrared turret \"6X SMALL SPHERICAL OBJECTS GROUPED TOGETHER\" that \"SEEMED TO BE AGILE, FREQUENTLY CHANGING DIRECTION\", their speed estimated at 480 mph, south-east, at flight level 220 (report D108). The account here is what the video shows of them in its first ten seconds: the turret holds Qaruh Island, and from 0:06 to 0:09 the six cross the picture from top to bottom, each followed and measured by the video analysis.",
+      fr: "Le 29 juillet 2025 à 2022Z, un appareil du 65th Special Operations Squadron volant vers le nord-ouest à 120 nœuds au-dessus du nord du golfe Persique enregistre avec sa tourelle infrarouge « 6X SMALL SPHERICAL OBJECTS GROUPED TOGETHER » qui « SEEMED TO BE AGILE, FREQUENTLY CHANGING DIRECTION », leur vitesse estimée à 480 mph, vers le sud-est, au niveau de vol 220 (rapport D108). Le témoignage est ici ce que la vidéo en montre dans ses dix premières secondes : la tourelle tient l'île de Qaruh, et de 0:06 à 0:09 les six traversent l'image de haut en bas, chacun suivi et mesuré par l'analyse vidéo."
+    },
+    tags: ["PURSUE", "infrared", "military"],
+    sources: SOURCES,
+    timeline: timeline()
+  }
+}
+
+// ---- The two readings ----
+
+/** Where the line of sight along `aim` from the aircraft at `t` is at the height `heightM` above the sea, east and north of the place. */
+function onLineOfSight(t: number, aim: { azimuthDeg: number, altitudeDeg: number }, heightM: number): { east: number, north: number, up: number } {
+  const a = aircraftAt(t)
+  const direction = PictureRegistration.worldDirection(aim)
+  // Down by (aircraft − object) along a line whose vertical share is direction.y (negative, looking down), to a height counted from the sea
+  // where the object is, which the Earth's curve lowers there as the renderer's ground (see TerrainReach.SIGHT_EARTH_RADIUS_M): a few fixed
+  // point steps, the drop depending on the distance it gives.
+  let range = (heightM - HEIGHT_M) / direction.y
+  for (let i = 0; i < 4; i++) {
+    const ground = range * Math.hypot(direction.x, direction.z)
+    const drop = ground * ground / (2 * 6_371_000 * 7 / 6)
+    range = (heightM - drop - HEIGHT_M) / direction.y
+  }
+  return { east: a.east + direction.x * range, north: a.north - direction.z * range, up: heightM }
+}
+
+/** A straight path at constant speed through where an object's measured directions meet a height, fitted by least squares, and its speed. */
+function fittedPath(shape: typeof shapes[number], heightM: number) {
+  const points = shape.keys.map(key => ({ t: key.t, ...onLineOfSight(key.t, key.aim, heightM) }))
+  const fit = (value: (p: typeof points[number]) => number) => {
+    const mt = points.reduce((a, p) => a + p.t, 0) / points.length
+    const mv = points.reduce((a, p) => a + value(p), 0) / points.length
+    let num = 0, den = 0
+    for (const p of points) {
+      num += (p.t - mt) * (value(p) - mv)
+      den += (p.t - mt) ** 2
+    }
+    const slope = den > 0 ? num / den : 0
+    return (t: number) => mv + slope * (t - mt)
+  }
+  const east = fit(p => p.east)
+  const north = fit(p => p.north)
+  const t0 = points[0].t
+  const t1 = points[points.length - 1].t
+  const speedMs = Math.hypot(east(t1) - east(t0), north(t1) - north(t0)) / ((t1 - t0) / 1000)
+  const headingDeg = (Math.atan2(east(t1) - east(t0), north(t1) - north(t0)) / DEG + 360) % 360
+  return { at: (t: number) => ({ eastM: r1(east(t)), northM: r1(north(t)) }), t0, t1, speedMs, headingDeg }
+}
+
+/** The six wingbeats Haqq-Misra et al. measured over 41.3 to 46.3 s (A and C 7.85, E and F 7.60–7.64, B 7.38, D 7.11 Hz): which object of the crossing each is, 30 s earlier, is not known, and they are given in order. */
+const WINGBEATS_HZ = [7.85, 7.38, 7.85, 7.11, 7.6, 7.64]
+/** A still object showing the measured 665 mph over the sea is at 78 % of the aircraft's height (Haqq-Misra et al., 76 to 81 %). */
+const BIRD_HEIGHT_M = Math.round(0.78 * HEIGHT_M)
+
+function birdsReading() {
+  const flocks = shapes.filter(shape => shape.keys.length >= 2).map((shape, k) => {
+    const p = fittedPath(shape, BIRD_HEIGHT_M)
+    return {
+      flock: {
+        id: `bird-${shape.label.toLowerCase()}`, species: "american-golden-plover", count: 1, formation: { kind: "single" }, seed: 135 + k,
+        wingbeatHz: WINGBEATS_HZ[k % WINGBEATS_HZ.length],
+        title: { en: `Bird ${shape.label}`, fr: `Oiseau ${shape.label}` },
+        originElevationM: 0,
+        explains: [sourceId(shape.label)],
+        path: [0, p.t0, p.t1, DURATION_MS].map(t => ({ t, ...p.at(t), altitudeM: BIRD_HEIGHT_M }))
+      },
+      speedMs: p.speedMs, headingDeg: p.headingDeg
+    }
+  })
+  const speeds = flocks.map(f => f.speedMs)
+  const en = `Haqq-Misra et al. (2026): each object's brightness beats at 7.1 to 7.9 Hz, each at its own rate and out of step with the others, as the wings of birds do in infrared video, and a slow object at about three quarters of the aircraft's height shows over the sea the speed the crew estimated, by parallax alone. Placed here at ${BIRD_HEIGHT_M} m, 78 % of the aircraft's 5.8 km, on each object's measured directions, the six move at ${Math.min(...speeds).toFixed(1)} to ${Math.max(...speeds).toFixed(1)} m/s (a straight path fitted through them): a bird's speed. Drawn as American golden plovers (68 cm across), the nearest of the project's models to the grey plover the article counts among the species beating at those rates; each beats at one of the six rates measured 30 s later. At that height a pixel is 7 cm, and the article bounds them at 0.3 m across: a plover fits only seen within 20 to 27° of side on. Their plumage is 4 K over the air there (ASSUMED, see BirdFlock.PLUMAGE), which is 8 °C, against a sea at 33 °C: colder, light on a black-hot display, as the video shows them.`
+  const fr = `Haqq-Misra et al. (2026) : la luminosité de chaque objet bat de 7,1 à 7,9 Hz, chacun à son rythme et décalé des autres, comme les ailes des oiseaux dans une vidéo infrarouge, et un objet lent aux trois quarts environ de la hauteur de l'avion montre au-dessus de la mer la vitesse estimée par l'équipage, par la seule parallaxe. Placés ici à ${BIRD_HEIGHT_M} m, 78 % des 5,8 km de l'avion, sur les directions mesurées de chaque objet, les six vont de ${Math.min(...speeds).toFixed(1).replace(".", ",")} à ${Math.max(...speeds).toFixed(1).replace(".", ",")} m/s (un trajet rectiligne ajusté) : une vitesse d'oiseau. Dessinés en pluviers bronzés (68 cm d'envergure), le plus proche des modèles du projet du pluvier argenté que l'article compte parmi les espèces battant à ces rythmes ; chacun bat à l'un des six rythmes mesurés 30 s plus tard. À cette hauteur un pixel fait 7 cm, et l'article les borne à 0,3 m de large : un pluvier n'y tient que vu à moins de 20 à 27° du profil. Leur plumage est à 4 K au-dessus de l'air (SUPPOSÉ, voir BirdFlock.PLUMAGE), à 8 °C là-haut, contre une mer à 33 °C : plus froid, clair sur un affichage noir chaud, comme la vidéo les montre.`
+  return {
+    ...common(),
+    id: "2025-07-29-PR135-birds",
+    tags: ["PURSUE", "birds", "misidentification"],
+    timeline: { keyframes: [], order: [], groups: [] },
+    interpretation: said({
+      title: { en: "Six birds at 4.5 km, beating their wings at 7.1–7.9 Hz (Haqq-Misra et al.)", fr: "Six oiseaux à 4,5 km, battant des ailes à 7,1–7,9 Hz (Haqq-Misra et al.)" },
+      bodies: [],
+      birds: flocks.map(f => f.flock)
+    }, "assumed", en, fr, PAPER),
+    speeds
+  }
+}
+
+function seaReading() {
+  const bodies = shapes.filter(shape => shape.keys.length >= 2).map((shape, k) => {
+    const p = fittedPath(shape, 0.6)
+    return {
+      body: {
+        id: `sphere-${shape.label.toLowerCase()}`,
+        title: { en: `Sphere ${shape.label}`, fr: `Sphère ${shape.label}` },
+        explains: [sourceId(shape.label)],
+        model: { id: "sphere" },
+        track: [0, p.t0, p.t1, DURATION_MS].map(t => ({ t, ...p.at(t), altitudeM: 0.6, sizeM: { widthM: 1.2, heightM: 1.2, lengthM: 1.2 }, appearance: { color: "#d8d8d8", albedo: 0.5 } }))
+      },
+      speedMs: p.speedMs, headingDeg: p.headingDeg, k
+    }
+  })
+  const speeds = bodies.map(b => b.speedMs)
+  const mph = (ms: number) => Math.round(ms / Kinematics.MPH_MS)
+  const en = `The crew's six "small spherical objects grouped together" taken as a targeting system takes a spot when no laser has measured its range: where its line of sight meets the sea. On each object's measured directions, at the sea, they move at ${mph(Math.min(...speeds))} to ${mph(Math.max(...speeds))} mph toward the south-east (a straight path fitted through them), the speed and direction of the report's estimate (480 mph, south-east) and of the article's measure against the island (665 mph). The size is the article's bound for an object there, 1.2 m (a pixel at the sea is 0.32 m). The altitude the report gives, flight level 220 (6.7 km), is above the aircraft's 5.8 km, where nothing seen 12° under the horizontal can be. Their temperature is not known: drawn at the air's, which over a 33 °C sea at night is warmer, dark on a black-hot display, where the video shows them light.`
+  const fr = `Les six « petits objets sphériques groupés » de l'équipage pris comme un système de visée prend une tache quand aucun laser n'a mesuré sa distance : là où sa ligne de visée rencontre la mer. Sur les directions mesurées de chaque objet, à la mer, ils vont de ${mph(Math.min(...speeds))} à ${mph(Math.max(...speeds))} mph vers le sud-est (un trajet rectiligne ajusté), la vitesse et la direction de l'estimation du rapport (480 mph, sud-est) et de la mesure de l'article contre l'île (665 mph). La taille est la borne de l'article pour un objet là, 1,2 m (un pixel à la mer fait 0,32 m). L'altitude que donne le rapport, le niveau de vol 220 (6,7 km), est au-dessus des 5,8 km de l'avion, où rien de ce qui est vu à 12° sous l'horizontale ne peut être. Leur température n'est pas connue : dessinés à celle de l'air, plus chaude la nuit qu'une mer à 33 °C, sombres sur un affichage noir chaud, là où la vidéo les montre clairs.`
+  return {
+    ...common(),
+    id: "2025-07-29-PR135-sea",
+    tags: ["PURSUE"],
+    timeline: { keyframes: [], order: [], groups: [] },
+    interpretation: said({
+      title: { en: "Six spheres skimming the sea at about 670 mph (the crew's estimate, taken as a targeting system takes it)", fr: "Six sphères au ras de la mer à quelque 670 mph (l'estimation de l'équipage, prise comme un système de visée la prend)" },
+      bodies: bodies.map(b => b.body)
+    }, "assumed", en, fr, REPORT),
+    speeds
+  }
+}
+
+function main(): void {
+  const write = (name: string, value: Record<string, unknown>) => {
+    const { speeds: _speeds, ...recording } = value
+    writeFileSync(path.join(demoData, name), JSON.stringify(recording) + "\n")
+  }
+  write("observer-pr135.json", recording())
+  const birds = birdsReading()
+  const sea = seaReading()
+  write("interpretation-pr135-birds.json", birds)
+  write("interpretation-pr135-sea.json", sea)
+  writeFileSync(path.join(demoData, "case-pr135.json"), JSON.stringify({
+    id: "PR135-2025",
+    title: "DOW-UAP-PR135",
+    summary: {
+      en: "29 July 2025, 23:22, over the northern Persian Gulf. The infrared turret of a military aircraft holds Qaruh Island when six points cross it, which the crew reported as six small spheres at 480 mph. The first ten seconds of the video, the six measured on it by UfoAtHome's video analysis, and two readings: the crew's spheres taken as a targeting system takes them, at the sea, and Haqq-Misra et al.'s six birds at 4.5 km.",
+      fr: "29 juillet 2025, 23 h 22, au-dessus du nord du golfe Persique. La tourelle infrarouge d'un appareil militaire tient l'île de Qaruh quand six points la traversent, que l'équipage rapporte comme six petites sphères à 480 mph. Les dix premières secondes de la vidéo, les six mesurés dessus par l'analyse vidéo d'UfoAtHome, et deux lectures : les sphères de l'équipage prises comme un système de visée les prend, à la mer, et les six oiseaux à 4,5 km de Haqq-Misra et al."
+    },
+    time: "2025-07-29 23:22",
+    events: [
+      { type: "event", eventType: "sighting", id: "turret", time: "2025-07-29 23:22", title: "DOW-UAP-PR135", url: "observer-pr135.json" },
+      { type: "event", eventType: "sighting", interpretationOf: "turret", title: (sea.interpretation as { value: { title: Text } }).value.title, url: "interpretation-pr135-sea.json" },
+      { type: "event", eventType: "sighting", interpretationOf: "turret", title: (birds.interpretation as { value: { title: Text } }).value.title, url: "interpretation-pr135-birds.json" }
+    ]
+  }, null, 1) + "\n")
+  console.log(`place ${PLACE.lat.toFixed(5)}, ${PLACE.lng.toFixed(5)}; aim at 0 s ${JSON.stringify(aimAt(0))}, at 8 s ${JSON.stringify(aimAt(8000))}`)
+  console.log(`shapes: ${shapes.map(s => `${s.label} ${s.keys.length}`).join(", ")}`)
+  console.log(`birds at ${BIRD_HEIGHT_M} m: ${birds.speeds.map(v => v.toFixed(1)).join(", ")} m/s`)
+  console.log(`spheres at the sea: ${sea.speeds.map(v => Math.round(v / Kinematics.MPH_MS)).join(", ")} mph`)
+}
+
+main()
