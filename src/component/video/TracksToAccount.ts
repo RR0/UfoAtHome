@@ -14,6 +14,11 @@ import type { VideoAnalysisResult } from "./VideoAnalysisElement.js"
  *
  * @returns how many shapes were added.
  */
+/** Why a direction measured on a video reference is what it is, in the words every recording keeps (a technical note, in English). */
+function measuredOf(reference: SceneReference): SaidText {
+  return `measured on the video ${reference.id}: where the object's spot is in the frame, followed from frame to frame, turned into a direction by the video's registration at that instant`
+}
+
 export function addTracksToAccount(sighting: Sighting, reference: SceneReference, result: VideoAnalysisResult, ids: readonly string[],
                                    titleOf: (label: string) => SaidText): number {
   const shapes = TrackShapes.of(result.tracks, result.measures, reference, result.width, result.height).filter(shape => shape.keys.length > 0)
@@ -23,6 +28,17 @@ export function addTracksToAccount(sighting: Sighting, reference: SceneReference
     for (const key of shape.keys) {
       sighting.timeline.addKeyframe(key.t, [{ sourceId: ids[k], shape: { ...oval, title, aim: key.aim, angular: key.angular } }])
     }
+  })
+  // Each shape's first direction and size were measured on the video, read off it as off an instrument (see Basis "measured"): what the
+  // confrontation of a reading needs to know before it compares anything with them.
+  shapes.forEach((shape, k) => {
+    const first = shape.keys[0]
+    const index = sighting.timeline.allKeyframes.findIndex(keyframe => keyframe.t === first.t)
+    const slot = sighting.timeline.allKeyframes[index]?.shapes.findIndex(state => state.sourceId === ids[k]) ?? -1
+    if (index < 0 || slot < 0) return
+    const rationale = measuredOf(reference)
+    sighting.provenance.set(`timeline.keyframes.${index}.shapes.${slot}.shape.aim`, { basis: "measured", rationale, of: first.aim })
+    sighting.provenance.set(`timeline.keyframes.${index}.shapes.${slot}.shape.angular`, { basis: "measured", rationale, of: first.angular })
   })
   const added = ids.slice(0, shapes.length)
   if (added.length > 1) sighting.timeline.group(added)

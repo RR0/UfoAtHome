@@ -153,6 +153,16 @@ const tracks: PointTrack[] = analysis.objects.map(o => ({
 }))
 const measures: TrackMeasure[] = analysis.objects.map(o => ({ label: o.label, frames: o.frames, cleanShare: o.cleanShare, rate: o.rate, ...(o.sizePx !== undefined ? { sizePx: o.sizePx } : {}) }))
 const shapes = TrackShapes.of(tracks, measures, REFERENCE, WIDTH, HEIGHT)
+/** The video, as the source of what is measured on it. */
+const VIDEO: ValueSourceJson = { document: { en: "DOW-UAP-PR135 (DVIDS 1023397), measured with UfoAtHome's video analysis", fr: "DOW-UAP-PR135 (DVIDS 1023397), mesuré par l'analyse vidéo d'UfoAtHome" }, url: DVIDS_URL }
+const MEASURED_AIM = {
+  en: "where the object's spot is in the frame, followed from frame to frame by the video analysis (the held scene taken away), turned into a direction by the turret's pointing at that instant: the tower's base held at its measured pixel, the field 0.85° across",
+  fr: "où est la tache de l'objet dans l'image, suivie d'image en image par l'analyse vidéo (la scène tenue retirée), changée en direction par le pointage de la tourelle à cet instant : la base de la tour tenue à son pixel mesuré, le champ de 0,85° de large"
+}
+const MEASURED_SIZE = {
+  en: "the angle the spot's standing-out pixels span (the diameter of as many pixels, median over the frames it was seen alone in): an upper bound, a point being at least as wide as the sensor's blur",
+  fr: "l'angle que couvrent les pixels de la tache qui ressortent (le diamètre d'autant de pixels, médiane sur les images où elle était seule) : une borne supérieure, un point étant au moins aussi large que le flou du capteur"
+}
 const COLOURS = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300"]
 const sourceId = (label: string) => `object-${label.toLowerCase()}`
 
@@ -163,7 +173,11 @@ function timeline() {
     list.push({
       sourceId: sourceId(shape.label),
       shape: i === 0
-        ? { kind: "oval", title: { en: `Object ${shape.label}, measured on the video`, fr: `Objet ${shape.label}, relevé sur la vidéo` }, color: COLOURS[k], transparency: 0, brightness: 0, blur: 0, haloScale: 0, angle: 0, angular: key.angular, aim: key.aim }
+        ? {
+          kind: "oval", title: { en: `Object ${shape.label}, measured on the video`, fr: `Objet ${shape.label}, relevé sur la vidéo` }, color: COLOURS[k], transparency: 0, brightness: 0, blur: 0, haloScale: 0, angle: 0,
+          angular: said(key.angular, "measured", MEASURED_SIZE.en, MEASURED_SIZE.fr, VIDEO),
+          aim: said(key.aim, "measured", MEASURED_AIM.en, MEASURED_AIM.fr, VIDEO)
+        }
         : { angular: key.angular, aim: key.aim }
     })
     byT.set(key.t, list)
