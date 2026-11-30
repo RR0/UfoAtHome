@@ -37,6 +37,8 @@ export interface BasisSourceMessages {
   segmentUnnamed: string
   /** The one interview of a case that says nothing of which it is. */
   interviewOnly: string
+  /** Takes the author to the passage picked, in its interview (see BasisInputElement.OPEN_SAID_EVENT). */
+  openSaid: string
 }
 
 /** Which kind of thing a value rests on: one of ValueSource's, or none. */
@@ -118,6 +120,8 @@ rr0-input-basis[data-pointing] .basis-mark { opacity: 1; outline: 2px solid var(
 .basis-source h4 { margin: 0 0 10px; font: 600 13px/1.3 var(--sans); color: var(--ink-dim); }
 .basis-source-free { margin: 0; font: 400 13px/1.45 var(--sans); color: var(--ink-dim); }
 .basis-window input { box-sizing: border-box; width: 100%; font-weight: 400; }
+.basis-window .basis-open-said { min-height: 0; margin: -4px 0 8px; padding: 0; border: 0; background: none; color: var(--sky, var(--glow)); font: 600 13px/1.4 var(--sans); text-decoration: underline; cursor: pointer; }
+.basis-window .basis-open-said[hidden] { display: none; }
 `
 
   /** The ways a value of its kind can have been obtained, for the window's list (none: the list is not shown). */
@@ -177,6 +181,9 @@ rr0-input-basis[data-pointing] .basis-mark { opacity: 1; outline: 2px solid var(
   disconnectedCallback(): void {
     BasisInputElement.connected.delete(this)
   }
+
+  /** Sent, bubbling out of its shadow roots, when the author asks to see the passage a value rests on: `detail.said` (see ValueSource.said). */
+  static readonly OPEN_SAID_EVENT = "basisopensaid"
 
   /** Those on a page: what a passage may be linked to is looked for among them, not through a whole editor (see point). */
   private static readonly connected = new Set<BasisInputElement>()
@@ -434,7 +441,21 @@ rr0-input-basis[data-pointing] .basis-mark { opacity: 1; outline: 2px solid var(
       fill()
       which.addEventListener("change", () => { fill(); write() })
       segment.addEventListener("change", write)
-      fields.replaceChildren(labelled(m.interviewField, which), labelled(m.segmentField, segment))
+      // Back to where it was said: the host shows the interview at that turn (a case; nothing listens elsewhere, and nothing is offered).
+      const open = document.createElement("button")
+      open.type = "button"
+      open.className = "basis-open-said"
+      open.textContent = m.openSaid
+      const openable = () => { open.hidden = segment.value === "" }
+      segment.addEventListener("change", openable)
+      openable()
+      open.addEventListener("click", () => {
+        const chosen = interviews.find(candidate => (candidate.id ?? "") === which.value)
+        const said = { ...(chosen?.id !== undefined ? { interview: chosen.id } : {}), segment: Number(segment.value), ...(of.said?.range && of.said.segment === Number(segment.value) ? { range: of.said.range } : {}) }
+        if (typeof this.window?.hidePopover === "function" && this.window.matches(":popover-open")) this.window.hidePopover()
+        this.dispatchEvent(new CustomEvent(BasisInputElement.OPEN_SAID_EVENT, { detail: { said }, bubbles: true, composed: true }))
+      })
+      fields.replaceChildren(labelled(m.interviewField, which), labelled(m.segmentField, segment), open)
       return () => {
         if (segment.value === "") return undefined
         const chosen = interviews.find(candidate => (candidate.id ?? "") === which.value)

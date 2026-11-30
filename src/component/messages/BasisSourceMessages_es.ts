@@ -18,5 +18,6 @@ export const basisSourceMessages_es: BasisSourceMessages = {
   toolField: "Herramienta (IPACO, QGIS, un teodolito)",
   free: "Una hipótesis de trabajo no se basa en nada: es lo que dice esta base.",
   segmentUnnamed: "Turno de palabra {n}",
+  openSaid: "Verlo en la entrevista",
   interviewOnly: "La entrevista del caso"
 }

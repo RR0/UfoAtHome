@@ -552,6 +552,8 @@ export class CaseEditorElement extends HTMLElement {
     // A reading edited is set against its account again: what it took beyond what is known shows on the fields once the changes stop.
     // Not at each of them: the editor says "sightingchange" at every tick of its playback too, and the check, which searches the whole
     // sky for the reading's best case, took 300 ms of every frame there (some 3 images a second on Mount Rainier).
+    // A value's basis window asked for the passage it rests on: its interview, at that turn (see BasisInputElement.OPEN_SAID_EVENT).
+    this.editor.addEventListener("basisopensaid", event => void this.openSaid((event as CustomEvent<{ said: { interview?: string, segment: number, range?: [number, number] } }>).detail.said))
     this.editor.addEventListener("sightingchange", () => {
       clearTimeout(this.checkReadingTimer)
       this.checkReadingTimer = setTimeout(() => this.checkReading(), CaseEditorElement.CHECK_READING_AFTER_MS)
@@ -1309,7 +1311,7 @@ export class CaseEditorElement extends HTMLElement {
     if (field === undefined || this.current !== track) return
     this.listShown = false
     await this.showInterview(interview)
-    this.interviewElement.revealSegment(link.segment)
+    void this.interviewElement.revealSegment(link.segment, link.range)
   }
 
   /**
@@ -1343,6 +1345,19 @@ export class CaseEditorElement extends HTMLElement {
       }
     }
     if (this.currentInterview === interview) this.interviewElement.valueLinks = links
+  }
+
+  /** Shows the turn of an interview a value rests on: the interview it names, or the case's only one. */
+  private async openSaid(said: { interview?: string, segment: number, range?: [number, number] }): Promise<void> {
+    const session = this.session
+    if (!session) return
+    const interview = said.interview === undefined
+      ? (session.interviews.length === 1 ? session.interviews[0] : undefined)
+      : session.interviews.find(candidate => candidate.id === said.interview)
+    if (!interview) return
+    this.listShown = false
+    await this.showInterview(interview)
+    void this.interviewElement.revealSegment(said.segment, said.range)
   }
 
   /** Shows a value an interview's turn is the source of, in its observation. */

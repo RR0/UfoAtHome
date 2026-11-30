@@ -167,6 +167,7 @@ const TEMPLATE = `
     border: 1px solid var(--glow-dim); border-radius: 999px; background: none; color: var(--ink); font: 600 12px/1.6 var(--sans); cursor: pointer; }
   #exchanges .turn .value-ref q { font-weight: 400; color: var(--ink-dim); }
   /* The words the popover is about, still marked once typing the reason has taken the selection away. */
+  ::highlight(rr0-said-cited) { background-color: var(--warn-bg, #fde9b0); color: inherit; }
   ::highlight(rr0-redact-pending) { background-color: var(--warn-bg, #fde9b0); color: inherit; text-decoration: underline 2px var(--glow-dim, #c90); }
   .redact-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 8px; }
   .redact-actions button[hidden] { display: none; }
@@ -1564,12 +1565,56 @@ export class InterviewEditorElement extends HTMLElement {
     }
   }
 
-  /** Opens the dialogue at the segment that tells of an observation's moment, and shows where it is. */
-  async revealSegment(index: number): Promise<void> {
+  /**
+   * Opens the dialogue at the segment that tells of an observation's moment, and shows where it is; with `range`, the words a value rests
+   * on are marked and brought into view, a turn of a whole minute being longer than the screen (Saint-Lô's 33rd).
+   */
+  async revealSegment(index: number, range?: [number, number]): Promise<void> {
     this.openGroup("exchanges")
     await this.showExchanges()
     const reader = this.shadow.getElementById("exchanges") as InterviewElement
     reader.revealSegment(index)
+    const said = range && this.shadow.querySelector<HTMLElement>(`#exchanges .turn[data-segment="${index}"] .said`)
+    const words = said ? InterviewEditorElement.rangeIn(said, range[0], range[1]) : undefined
+    if (!words) return
+    const highlights = (globalThis as { CSS?: { highlights?: Map<string, unknown> } }).CSS?.highlights
+    const Highlight = (globalThis as { Highlight?: new (...ranges: Range[]) => unknown }).Highlight
+    if (highlights && Highlight) {
+      highlights.set(InterviewEditorElement.CITED, new Highlight(words))
+      window.setTimeout(() => highlights.delete(InterviewEditorElement.CITED), 8000)
+    }
+    // The words in view, not the turn: the list of turns scrolls, else the page does.
+    const at = words.getBoundingClientRect?.()
+    const list = said!.closest<HTMLElement>(".rr0-interview-turns")
+    if (!at) return
+    if (list && list.scrollHeight > list.clientHeight) list.scrollBy({ top: at.top - list.getBoundingClientRect().top - list.clientHeight / 3 })
+    else window.scrollBy({ top: at.top - window.innerHeight / 3 })
+  }
+
+  /** The name the words a value rests on are marked by for a moment (see revealSegment and the ::highlight rule). */
+  private static readonly CITED = "rr0-said-cited"
+
+  /** The words from `from` to `to` of a turn's text as drawn, in the offsets of offsetIn (passages taken out not counted). */
+  private static rangeIn(said: HTMLElement, from: number, to: number): Range | undefined {
+    const walker = document.createTreeWalker(said, NodeFilter.SHOW_TEXT, {
+      acceptNode: text => (text.parentElement?.closest(".bar") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT)
+    })
+    const range = document.createRange()
+    let at = 0
+    let started = false
+    for (let text = walker.nextNode(); text; text = walker.nextNode()) {
+      const length = (text.textContent ?? "").length
+      if (!started && from <= at + length) {
+        range.setStart(text, from - at)
+        started = true
+      }
+      if (started && to <= at + length) {
+        range.setEnd(text, to - at)
+        return range
+      }
+      at += length
+    }
+    return undefined
   }
 
   // -- Transcribing the recording (see TranscriptionProvider) ---------------------------------------------------------------------

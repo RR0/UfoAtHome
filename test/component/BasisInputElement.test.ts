@@ -8,7 +8,7 @@ const sourceMessages = {
   interviewField: "Interview", segmentField: "Passage", documentField: "Title", atField: "Where in it", urlField: "Address",
   pictureField: "Picture", toolField: "Tool",
   free: "A working hypothesis rests on nothing.",
-  segmentUnnamed: "Turn {n}", interviewOnly: "The case's interview"
+  segmentUnnamed: "Turn {n}", interviewOnly: "The case's interview", openSaid: "See it in the interview"
 }
 
 const messages = {
@@ -91,6 +91,26 @@ describe("BasisInputElement", () => {
     expect(reported.at(-1)).toEqual({ basis: "stated", source: { said: { interview: "interview-1", segment: 1 } } })
     // A value that names what it rests on says so on its pill, without being opened.
     expect(element.pill.dataset.sourced).toBe("yes")
+  })
+
+  it("takes the author back to the passage a value rests on, once one is picked", () => {
+    const element = mounted()
+    element.sourceMessages = sourceMessages
+    element.choices = { interviews: [{ id: "interview-1", label: "Interview of Q. B.", segments: [{ index: 0, label: "a" }, { index: 1, label: "b" }] }] }
+    element.entry = { basis: "stated", source: { said: { interview: "interview-1", segment: 1, range: [3, 9] } } }
+    const asked: unknown[] = []
+    element.addEventListener(BasisInputElement.OPEN_SAID_EVENT, event => asked.push((event as CustomEvent).detail.said))
+    element.pill.click()
+    const window = element.openWindow!
+    const open = window.querySelector<HTMLButtonElement>(".basis-open-said")!
+    expect(open.hidden).toBe(false)
+    open.click()
+    expect(asked).toEqual([{ interview: "interview-1", segment: 1, range: [3, 9] }])
+    // No passage picked: nowhere to go.
+    const turn = [...window.querySelectorAll("select")].at(-1)!
+    turn.value = ""
+    turn.dispatchEvent(new Event("change"))
+    expect(open.hidden).toBe(true)
   })
 
   it("names a document with where in it and its address, and a picture only among the recording's", () => {
