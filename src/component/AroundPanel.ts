@@ -163,12 +163,12 @@ export class AroundPanel {
       basis.hidden = next === undefined
       set(next)
     })
-    label.append(name, " ", basis, ...QuantityInputElement.withUnit(input, unit, unit === "m" ? "m km ft mi" : undefined))
+    label.append(BasisInputElement.labelled(name, basis), ...QuantityInputElement.withUnit(input, unit, unit === "m" ? "m km ft mi" : undefined))
     return label
   }
 
   /** What a figure rests on (see BasisInputElement): said, and edited, beside it. */
-  private basis(path: string): HTMLElement {
+  private basis(path: string): BasisInputElement {
     registerBasisInput()
     const element = document.createElement(BasisInputElement.TAG) as BasisInputElement
     element.anchorKey = path

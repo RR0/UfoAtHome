@@ -115,8 +115,20 @@ describe("PositionInputElement", () => {
     PositionBasis.pick(basis, "assumed")
     expect(bases).toEqual(["assumed"])
     expect(element.basis).toBe("assumed")
-    // Its host keeps a basis, not a rationale: none asked.
-    expect(basis.openWindow!.querySelector("textarea")).toBeNull()
+    // One position, one basis: the pill under each of its numbers says the same.
+    const pills = [...element.querySelectorAll<BasisInputElement>(".position-basis")].map(mark => mark.pill.dataset.basis)
+    expect(pills).toEqual(["assumed", "assumed", "assumed", "assumed"])
+    // What a position stands on is kept whole, as any value's: why too.
+    expect(basis.openWindow!.querySelector("textarea")).not.toBeNull()
+  })
+
+  it("puts what it stands on under each number's name, and the way it is said after the numbers", () => {
+    const { element } = make()
+    const axis = element.eastInput.closest(".position-axis")!
+    const label = axis.firstElementChild!
+    expect(label.className).toBe("basis-label")
+    expect([...label.children].map(child => child.tagName.toLowerCase())).toEqual(["span", "rr0-input-basis"])
+    expect(label.nextElementSibling!.contains(element.eastInput)).toBe(true)
   })
 })
 
@@ -134,7 +146,7 @@ describe("a position in a ParameterForm", () => {
       parameters: [{ type: "position", key: "eastM", secondKey: "northM", saidKey: "saidPosition", native: "local", label: { en: "Position" } }]
     }, new ParameterTarget(() => element, apply => apply(element), undefined, {
       frame: () => FRAME, messages: () => positionInputMessages_en,
-      basis: { read: () => "measured", write: (_spec, basis) => bases.push(basis) }
+      basis: { read: () => ({ basis: "measured" }), write: (_spec, entry) => bases.push(entry) }
     }), () => undefined)
     const east = container.querySelector("#decorBase\\.eastM") as HTMLInputElement
     expect(east.value).toBe("120")
@@ -146,7 +158,7 @@ describe("a position in a ParameterForm", () => {
     east.dispatchEvent(new Event("input"))
     expect(element).toEqual({ eastM: 130, northM: 50, saidPosition: { relativeTo: "house", eastM: 30, northM: 0 } })
     PositionBasis.pick(container.querySelector(".position-basis") as BasisInputElement, "assumed")
-    expect(bases).toEqual(["assumed"])
+    expect(bases).toEqual([{ basis: "assumed" }])
   })
 })
 

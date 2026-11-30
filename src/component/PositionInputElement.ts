@@ -1,6 +1,6 @@
 import { QuantityInputElement } from "./QuantityInputElement.js"
 import type { Basis } from "../engine/persistence/Provenance.js"
-import { BasisInputElement, register as registerBasisInput, type BasisEntry } from "./BasisInputElement.js"
+import { BasisInputElement, register as registerBasisInput, type BasisEntry, type BasisSourceMessages, type SourceChoices } from "./BasisInputElement.js"
 import type { GeoPoint, LocalPoint, PositionFrame, PositionReference, SaidPosition } from "../engine/model/SaidPosition.js"
 import { SaidPositions } from "../engine/model/SaidPosition.js"
 
@@ -36,6 +36,8 @@ export interface PositionInputMessages {
   positionBasisFitted: string
   /** The basis's field in its window. */
   positionBasisField: string
+  /** The field of its window where why is said (see StatedValue.rationale). */
+  positionRationaleField: string
 }
 
 export const positionInputMessages_en: PositionInputMessages = {
@@ -57,7 +59,8 @@ export const positionInputMessages_en: PositionInputMessages = {
   positionBasisDerived: "derived",
   positionBasisAssumed: "assumed",
   positionBasisFitted: "fitted",
-  positionBasisField: "Basis"
+  positionBasisField: "Basis",
+  positionRationaleField: "Rationale"
 }
 
 /**
@@ -83,9 +86,11 @@ rr0-input-position .position-from { display: inline-flex; align-items: center; g
 rr0-input-position .position-from select { width: auto; max-width: 14em; }
 rr0-input-position input[type="number"] { width: 7em; }
 rr0-input-position .position-geo input[type="number"] { width: 9.5em; }
-/* What it stands on (see BasisInputElement): before the switch, as a date's. */
-rr0-input-position .position-basis { order: -2; }
-rr0-input-position .position-mode { order: -1; }
+/* The way it is said after the numbers it is said with, held to the last of them so that it never goes to a line alone, and what it is
+   said from after the way: "East 3 m North 5 m relative from the observer". What each number stands on is under its name (see
+   BasisInputElement.labelled). */
+rr0-input-position .position-tail { display: inline-flex; align-items: center; gap: .3em .5em; white-space: nowrap; }
+rr0-input-position .position-axis .basis-label { align-self: center; }
 rr0-input-position [hidden] { display: none !important; }
 `
 
@@ -115,11 +120,15 @@ export class PositionInputElement extends HTMLElement {
   private fromSelect?: HTMLSelectElement
   private localRow?: HTMLElement
   private geoRow?: HTMLElement
+  /** The last number of each way with what follows it, the switch and, said from something, what (see show). */
+  private localTail?: HTMLElement
+  private geoTail?: HTMLElement
   private eastField?: HTMLInputElement
   private northField?: HTMLInputElement
   private latField?: HTMLInputElement
   private lngField?: HTMLInputElement
-  private basisSelect?: BasisInputElement
+  /** What it stands on, under the name of each of its numbers: one position, one basis, so they all say the same (see entry). */
+  private basisMarks: BasisInputElement[] = []
   private eastLabel?: HTMLElement
   private northLabel?: HTMLElement
   private latLabel?: HTMLElement
@@ -127,7 +136,7 @@ export class PositionInputElement extends HTMLElement {
   private wording: PositionInputMessages = positionInputMessages_en
   private shownFrame: PositionFrame = { references: [] }
   private shownValue?: LocalPoint | GeoPoint
-  private shownBasis?: Basis
+  private shownEntry?: BasisEntry
   private relativeShown = true
   /** The reference picked, by id; undefined is the observer. */
   private referenceId?: string
@@ -162,11 +171,12 @@ export class PositionInputElement extends HTMLElement {
       input.autocomplete = "off"
       return input
     }
+    registerBasisInput()
     const axis = (field: HTMLInputElement, unit: string): { row: HTMLElement, label: HTMLElement } => {
       const row = doc.createElement("label")
       row.className = "position-axis"
       const label = doc.createElement("span")
-      row.append(label, ...(unit === "°" ? [field, unit] : QuantityInputElement.withUnit(field, unit)))
+      row.append(BasisInputElement.labelled(label, this.basisMark(name)), ...(unit === "°" ? [field, unit] : QuantityInputElement.withUnit(field, unit)))
       return { row, label }
     }
     const range = Number(this.getAttribute("range") ?? 30000)
@@ -178,29 +188,23 @@ export class PositionInputElement extends HTMLElement {
     localRow.className = "position-local"
     const eastAxis = axis(east, "m")
     const northAxis = axis(north, "m")
-    localRow.append(eastAxis.row, northAxis.row)
+    const localTail = doc.createElement("span")
+    localTail.className = "position-tail"
+    localTail.append(northAxis.row)
+    localRow.append(eastAxis.row, localTail)
     const geoRow = doc.createElement("span")
     geoRow.className = "position-geo"
     const latAxis = axis(lat, "°")
     const lngAxis = axis(lng, "°")
-    geoRow.append(latAxis.row, lngAxis.row)
+    const geoTail = doc.createElement("span")
+    geoTail.className = "position-tail"
+    geoTail.append(lngAxis.row)
+    geoRow.append(latAxis.row, geoTail)
     for (const field of [east, north]) field.addEventListener("input", () => this.typedLocal())
     for (const field of [lat, lng]) field.addEventListener("input", () => this.typedGeo())
-    registerBasisInput()
-    const basis = doc.createElement(BasisInputElement.TAG) as BasisInputElement
-    basis.id = `${name}-basis`
-    basis.className = "position-basis"
-    // Its host keeps what a position stands on, not why, and not what it rests on.
-    basis.rationaleKept = false
-    basis.sourceKept = false
-    basis.anchorKey = `${name}-basis`
-    basis.addEventListener("basischange", event => {
-      event.stopPropagation()
-      const entry = (event as CustomEvent<{ entry?: BasisEntry }>).detail.entry
-      this.shownBasis = entry?.basis === "stated" ? undefined : entry?.basis
-      this.dispatchEvent(new CustomEvent("basischange", { detail: { basis: this.shownBasis }, bubbles: true, composed: true }))
-    })
-    this.append(style, mode, fromRow, localRow, geoRow, basis)
+    this.append(style, localRow, geoRow)
+    this.localTail = localTail
+    this.geoTail = geoTail
     this.modeButton = mode
     this.fromRow = fromRow
     this.fromSelect = from
@@ -210,7 +214,6 @@ export class PositionInputElement extends HTMLElement {
     this.northField = north
     this.latField = lat
     this.lngField = lng
-    this.basisSelect = basis
     this.eastLabel = eastAxis.label
     this.northLabel = northAxis.label
     this.latLabel = latAxis.label
@@ -222,6 +225,26 @@ export class PositionInputElement extends HTMLElement {
 
   connectedCallback(): void {
     this.build()
+  }
+
+  /**
+   * One of the pills of what the position stands on, the one under a number's name. Each says the whole position's basis: a change in one
+   * is said by all and told once, as the position's.
+   */
+  private basisMark(name: string): BasisInputElement {
+    const basis = this.ownerDocument.createElement(BasisInputElement.TAG) as BasisInputElement
+    if (this.basisMarks.length === 0) basis.id = `${name}-basis`
+    basis.className = "position-basis"
+    basis.anchorKey = `${name}-basis-${this.basisMarks.length}`
+    basis.addEventListener("basischange", event => {
+      event.stopPropagation()
+      const entry = (event as CustomEvent<{ entry?: BasisEntry }>).detail.entry
+      this.shownEntry = entry
+      this.markBasis()
+      this.dispatchEvent(new CustomEvent("basischange", { detail: { basis: this.basis, entry }, bubbles: true, composed: true }))
+    })
+    this.basisMarks.push(basis)
+    return basis
   }
 
   /** Whether what the recording keeps is a latitude and a longitude rather than metres. */
@@ -309,11 +332,21 @@ export class PositionInputElement extends HTMLElement {
 
   /** What the position stands on (see Basis); undefined is stated, the default. */
   get basis(): Basis | undefined {
-    return this.shownBasis
+    const basis = this.shownEntry?.basis
+    return basis === "stated" ? undefined : basis
   }
 
   set basis(basis: Basis | undefined) {
-    this.shownBasis = basis === "stated" ? undefined : basis
+    this.entry = basis === undefined || basis === "stated" ? undefined : { basis }
+  }
+
+  /** What the position stands on, why, and what it rests on (see BasisEntry); undefined is stated, with nothing more said. */
+  get entry(): BasisEntry | undefined {
+    return this.shownEntry
+  }
+
+  set entry(entry: BasisEntry | undefined) {
+    this.shownEntry = entry
     this.build()
     this.markBasis()
   }
@@ -321,7 +354,16 @@ export class PositionInputElement extends HTMLElement {
   /** Whether what the position stands on is shown, and can be picked: only where the host keeps it. */
   set basisShown(shown: boolean) {
     this.build()
-    this.basisSelect!.hidden = !shown
+    for (const mark of this.basisMarks) mark.hidden = !shown
+  }
+
+  /** The words and the lists the window needs to say what the position rests on (see BasisInputElement.sourceMessages): none, it says nothing of it. */
+  set sources(sources: { messages: BasisSourceMessages, choices: SourceChoices } | undefined) {
+    this.build()
+    for (const mark of this.basisMarks) {
+      mark.sourceMessages = sources?.messages
+      mark.choices = sources?.choices ?? {}
+    }
   }
 
   /** Words it again. */
@@ -362,18 +404,19 @@ export class PositionInputElement extends HTMLElement {
     this.latLabel!.textContent = wording.positionLatitude
     this.lngLabel!.textContent = wording.positionLongitude
     this.fromRow!.querySelector(".position-from-text")!.textContent = wording.positionFrom
-    this.basisSelect!.messages = {
-      title: wording.positionBasisHint, basisField: wording.positionBasisField, howField: "", rationaleField: "",
+    const messages = {
+      title: wording.positionBasisHint, basisField: wording.positionBasisField, howField: "", rationaleField: wording.positionRationaleField,
       basis: {
         established: wording.positionBasisEstablished, stated: wording.positionBasisStated, measured: wording.positionBasisMeasured,
         derived: wording.positionBasisDerived, assumed: wording.positionBasisAssumed, fitted: wording.positionBasisFitted
       }
     }
+    for (const mark of this.basisMarks) mark.messages = messages
     this.markBasis()
   }
 
   private markBasis(): void {
-    if (this.basisSelect) this.basisSelect.entry = this.shownBasis ? { basis: this.shownBasis } : undefined
+    for (const mark of this.basisMarks) mark.entry = this.shownEntry
   }
 
   /** The references, the observer first, and the one picked if it is still there. */
@@ -424,6 +467,10 @@ export class PositionInputElement extends HTMLElement {
     if (this.referenceId !== undefined && !references.some(reference => reference.id === this.referenceId)) this.referenceId = undefined
     from.value = this.referenceId ?? ids[0] ?? ""
     this.fromRow!.hidden = !this.relativeShown
+    // The switch goes after the last number of the way shown, and what it is said from after the switch.
+    const tail = this.relativeShown ? this.localTail! : this.geoTail!
+    if (mode.parentElement !== tail) tail.append(mode)
+    if (this.relativeShown && this.fromRow!.parentElement !== this.localRow) this.localRow!.append(this.fromRow!)
     this.localRow!.hidden = !this.relativeShown
     this.geoRow!.hidden = this.relativeShown
     const active = (this.getRootNode() as Document | ShadowRoot).activeElement

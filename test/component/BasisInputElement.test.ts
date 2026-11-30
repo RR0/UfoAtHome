@@ -75,12 +75,17 @@ describe("BasisInputElement", () => {
     const which = selects[selects.indexOf(kind) + 1]!
     which.value = "interview-2"
     which.dispatchEvent(new Event("change"))
+    // No passage is taken for the author: an interview picked says nothing until one of its turns is.
+    expect(reported.at(-1)).toBeUndefined()
+    const turn = [...window.querySelectorAll("select")].at(-1)!
+    turn.value = "0"
+    turn.dispatchEvent(new Event("change"))
     expect(reported.at(-1)).toEqual({ basis: "stated", source: { said: { interview: "interview-2", segment: 0 } } })
     // A turn whose text is not known is still one to point at.
     which.value = "interview-1"
     which.dispatchEvent(new Event("change"))
     const segment = [...window.querySelectorAll("select")].at(-1)!
-    expect([...segment.options].map(option => option.text)).toEqual(["Q. B.: a light over the wood", "Turn 2"])
+    expect([...segment.options].map(option => option.text)).toEqual(["—", "Q. B.: a light over the wood", "Turn 2"])
     segment.value = "1"
     segment.dispatchEvent(new Event("change"))
     expect(reported.at(-1)).toEqual({ basis: "stated", source: { said: { interview: "interview-1", segment: 1 } } })

@@ -1,7 +1,7 @@
 import { QuantityElement } from "./QuantityElement.js"
 import { TimeSpan } from "../engine/model/TimeSpan.js"
 import { LensGhosts, type LensStateJson } from "../engine/instrument/LensGhost.js"
-import type { BasisSourceMessages, SourceChoices } from "./BasisInputElement.js"
+import type { BasisEntry, BasisSourceMessages, SourceChoices } from "./BasisInputElement.js"
 import { PlayerIcons } from "./PlayerIcons.js"
 import { RecordingText } from "../engine/persistence/RecordingText.js"
 import type { NumberRange } from "../engine/persistence/Provenance.js"
@@ -2256,7 +2256,7 @@ export class SightingEditorElement extends HTMLElement {
       this.updateObserver()
       this.keepDecorInPlace(from, this.plantingCentre())
     })
-    this.observerPosition.addEventListener("basischange", event => this.writeObserverBasis((event as CustomEvent).detail.basis))
+    this.observerPosition.addEventListener("basischange", event => this.writeObserverBasis((event as CustomEvent).detail.entry))
     this.searchPlaceButton.addEventListener("click", () => void this.searchPlace())
     // Enter in the name field runs the same search — the reflex in any search box, and the reason
     // the field isn't inside a <form> that would try to submit the page instead.
@@ -10963,9 +10963,10 @@ export class SightingEditorElement extends HTMLElement {
       frame: () => this.positionFrame(this.currentDecorId),
       messages: () => this.messages,
       basis: {
-        read: () => this.ufoElement.sighting.provenance.at(paths()[0] ?? "")?.basis,
-        write: (_spec, basis) => this.writePositionBasis(paths(), basis)
-      }
+        read: () => this.positionEntry(paths()),
+        write: (_spec, entry) => this.writePositionBasis(paths(), entry)
+      },
+      sources: () => this.valueSources()
     }
   }
 
@@ -11002,7 +11003,16 @@ export class SightingEditorElement extends HTMLElement {
       this.observerSaidShown = signature
       this.observerPosition.said = this.observerSaid
     }
-    this.observerPosition.basis = sighting.provenance.at(this.observerPositionPaths()[0] ?? "")?.basis
+    this.observerPosition.entry = this.positionEntry(this.observerPositionPaths())
+    this.observerPosition.sources = this.valueSources()
+  }
+
+  /** What a position kept at `paths` stands on, why, and what it rests on: its first number's, which the others say too (see writePositionBasis). */
+  private positionEntry(paths: string[]): BasisEntry | undefined {
+    const entry = this.ufoElement.sighting.provenance.at(paths[0] ?? "")
+    if (!entry) return undefined
+    const { of: _value, ...said } = entry
+    return said
   }
 
   /** Where the provenance of the observer's place at the playhead is kept: its keyframe's latitude and longitude. None while it has no keyframe there. */
@@ -11013,17 +11023,20 @@ export class SightingEditorElement extends HTMLElement {
   }
 
   /** Says what the observer's place stands on, at a keyframe of its own at the playhead. */
-  private writeObserverBasis(basis: Basis | undefined): void {
+  private writeObserverBasis(entry: BasisEntry | undefined): void {
     if (this.observerPositionPaths().length === 0) this.updateObserver()
-    this.writePositionBasis(this.observerPositionPaths(), basis)
+    this.writePositionBasis(this.observerPositionPaths(), entry)
   }
 
-  /** Says what a position stands on, at each of the paths it is kept at; stated, the default, is said by saying nothing. */
-  private writePositionBasis(paths: string[], basis: Basis | undefined): void {
+  /**
+   * Says what a position stands on, why and what it rests on, at each of the paths it is kept at (its latitude and its longitude, its east
+   * and its north): one position, one saying. Stated with nothing more said, the default, is said by saying nothing.
+   */
+  private writePositionBasis(paths: string[], entry: BasisEntry | undefined): void {
     const provenance = this.ufoElement.sighting.provenance
     for (const path of paths) {
-      if (basis === undefined || basis === "stated") provenance.clear(path)
-      else provenance.set(path, { basis })
+      if (entry === undefined) provenance.clear(path)
+      else provenance.set(path, { ...entry })
     }
     this.dispatchEvent(new CustomEvent("sightingchange"))
   }

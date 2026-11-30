@@ -1,7 +1,7 @@
 import { QuantityInputElement } from "./QuantityInputElement.js"
 import { Parameters } from "../engine/interpretation/Parameters.js"
 import type { ChoiceParameter, NumberParameter, ParameterHolder, ParameterSet, ParameterSpec, PositionParameter } from "../engine/interpretation/Parameters.js"
-import type { Basis } from "../engine/persistence/Provenance.js"
+import type { BasisEntry, BasisSourceMessages, SourceChoices } from "./BasisInputElement.js"
 import type { GeoPoint, LocalPoint, PositionFrame, SaidPosition } from "../engine/model/SaidPosition.js"
 import type { SaidText } from "../engine/model/SaidText.js"
 import { SaidTexts } from "../engine/model/SaidText.js"
@@ -17,7 +17,10 @@ import type { PositionChange, PositionInputElement, PositionInputMessages } from
 export interface PositionPlace {
   frame(): PositionFrame
   messages(): PositionInputMessages
-  basis?: { read(spec: PositionParameter): Basis | undefined, write(spec: PositionParameter, basis: Basis | undefined): void }
+  /** What the position stands on, why, and what it rests on (see BasisEntry); undefined is stated, with nothing more said. */
+  basis?: { read(spec: PositionParameter): BasisEntry | undefined, write(spec: PositionParameter, entry: BasisEntry | undefined): void }
+  /** The words and the lists the basis window needs to say what the position rests on (see BasisInputElement): none, it says nothing of it. */
+  sources?(): { messages: BasisSourceMessages, choices: SourceChoices } | undefined
 }
 
 /**
@@ -340,7 +343,7 @@ export class ParameterForm {
       const { value, said } = (event as CustomEvent<PositionChange>).detail
       this.writePosition(spec, value, said)
     })
-    element.addEventListener("basischange", event => this.target?.place?.basis?.write(spec, (event as CustomEvent).detail.basis))
+    element.addEventListener("basischange", event => this.target?.place?.basis?.write(spec, (event as CustomEvent).detail.entry))
     return element
   }
 
@@ -366,7 +369,8 @@ export class ParameterForm {
       element.dataset.said = signature
       element.said = said
     }
-    element.basis = place?.basis?.read(spec)
+    element.entry = place?.basis?.read(spec)
+    element.sources = place?.sources?.()
   }
 
   private writePosition(spec: PositionParameter, value: LocalPoint | GeoPoint, said: SaidPosition | undefined): void {

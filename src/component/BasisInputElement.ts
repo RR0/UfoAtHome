@@ -89,6 +89,10 @@ rr0-input-basis[hidden] { display: none; }
 /* Always there, so that nothing moves when it shows: "stated", the default, said quietly, and fully on the hover of its field. */
 .basis-mark[data-basis="stated"] { border-style: dashed; opacity: .55; }
 :is(label, .field, .event-param-label):is(:hover, :focus-within) .basis-mark, .basis-mark:is(:hover, :focus-visible) { opacity: 1; }
+/* A field's name with what its value stands on under it, the two left of the value (see labelled): the way every field with a basis is
+   laid out, so that the pill is found at the same place everywhere and never pushes the value aside. */
+.basis-label { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.basis-label > rr0-input-basis .basis-mark { margin-left: 0; }
 .basis-mark[data-basis="assumed"], .basis-mark[data-basis="derived"] { font-style: italic; }
 /* Turned to make a hypothesis fit: nothing is judged against it (see Basis), and it does not read as one of the account's own. */
 .basis-mark[data-basis="fitted"] { font-style: italic; border-style: dotted; }
@@ -182,6 +186,17 @@ rr0-input-basis[hidden] { display: none; }
     this.shown = entry && (entry.basis !== "stated" || entry.how !== undefined || entry.rationale !== undefined || entry.source !== undefined)
       ? { ...entry } : undefined
     this.say()
+  }
+
+  /**
+   * A field's name with `basis` under it, the two to be put left of the value: the one way a field with a basis is laid out (see
+   * `.basis-label`).
+   */
+  static labelled(name: Node | string, basis: BasisInputElement): HTMLElement {
+    const label = document.createElement("span")
+    label.className = "basis-label"
+    label.append(typeof name === "string" ? Object.assign(document.createElement("span"), { textContent: name }) : name, basis)
+    return label
   }
 
   /** The pill, as `.basis-mark` (for a host that lays it out). */
@@ -310,7 +325,9 @@ rr0-input-basis[hidden] { display: none; }
     const kind = document.createElement("select")
     for (const value of kinds) kind.append(new Option(m.kinds[value], value))
     const held = this.shown?.source
-    const wanted = BasisInputElement.kindOf(held)
+    // A value the observer stated was stated somewhere: when nothing says where yet and the case has interviews, a passage of one is
+    // offered first, which is where a statement is to be found.
+    const wanted = held === undefined && basis === "stated" && interviews.length > 0 ? "said" : BasisInputElement.kindOf(held)
     kind.value = kinds.includes(wanted) ? wanted : "none"
     const fields = document.createElement("div")
     let read: () => ValueSource | undefined = () => undefined
@@ -343,7 +360,8 @@ rr0-input-basis[hidden] { display: none; }
       const segment = document.createElement("select")
       const fill = () => {
         const chosen = interviews.find(candidate => (candidate.id ?? "") === which.value) ?? interviews[0]
-        segment.replaceChildren(...(chosen?.segments ?? []).map(turn => new Option(turn.label || m.segmentUnnamed.replace("{n}", String(turn.index + 1)), String(turn.index))))
+        // No passage picked until one is: the kind offered first for a statement (see drawSource) writes nothing until then.
+        segment.replaceChildren(new Option("—", ""), ...(chosen?.segments ?? []).map(turn => new Option(turn.label || m.segmentUnnamed.replace("{n}", String(turn.index + 1)), String(turn.index))))
         if (of.said && segment.querySelector(`option[value="${of.said.segment}"]`)) segment.value = String(of.said.segment)
       }
       fill()

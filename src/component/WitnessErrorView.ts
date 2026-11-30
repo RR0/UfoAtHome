@@ -51,18 +51,10 @@ export interface WitnessField {
 export class WitnessErrorView {
   static readonly CSS = `${BasisInputElement.CSS}${HintElement.CSS}
 :is(label, .field)[data-basis="assumed"] :is(input, .edtf-field input) { font-style: italic; }
-/* ("> .basis-mark" in :has keeps the weight the rule had when the mark was the label's own child, over the form's flex labels.)
-   A field with its basis: its name and the mark on the first line, the value and its unit on the next, the law under them. Left to
-   the field's own flow, the mark (hidden but for the hover) opened the second line and pushed the value aside. */
-.app .form-section > :is(label, .field):has(> rr0-input-basis > .basis-mark) {
-  display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 6px;
-}
-.app .form-section > :is(label, .field):has(> rr0-input-basis > .basis-mark) > :first-child { grid-column: 1; }
-.app .form-section > :is(label, .field):has(> rr0-input-basis > .basis-mark) > rr0-input-basis { grid-column: 2 / -1; justify-self: start; }
-.app .form-section > :is(label, .field) > rr0-input-basis .basis-mark { margin-left: 0; }
-/* What is said of the value (an output: "0.1× the Moon") too: left on the value's line, it got the third track only, and ran under the
-   next field. */
-.app .form-section > :is(label, .field):has(> rr0-input-basis > .basis-mark) > :is(.law, output, rr0-date-input, rr0-duration-input) { grid-column: 1 / -1; }
+/* A field with its basis: its name with the pill under it, the two left of the value and its unit (see BasisInputElement.labelled), and
+   what is said of the value under them all, the law or an output ("0.1× the Moon"). */
+.app .form-section > :is(label, .field):has(> .basis-label > rr0-input-basis) > .basis-label { flex: 0 1 auto; min-width: 0; }
+.app .form-section > :is(label, .field):has(> .basis-label > rr0-input-basis) > :is(.law, output) { flex: 1 0 100%; }
 .law { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font: 400 12px/1.4 var(--sans); color: var(--ink-dim); }
 .law-symbol { color: var(--glow-dim); font-weight: 700; }
 .law-reset { color: var(--glow); }
@@ -107,9 +99,12 @@ export class WitnessErrorView {
     this.fields.push(field)
     const mark = document.createElement(BasisInputElement.TAG) as BasisInputElement
     mark.addEventListener("basischange", event => this.said(field, (event as CustomEvent<{ entry?: BasisEntry }>).detail.entry))
+    // Its name with the pill under it, the two left of the value: the one way a field with a basis is laid out.
     const name = field.label.firstElementChild
-    if (name) name.after(mark)
-    else field.label.prepend(mark)
+    if (name) {
+      const after = name.nextSibling
+      field.label.insertBefore(BasisInputElement.labelled(name, mark), after)
+    } else field.label.prepend(mark)
     const law = document.createElement("span")
     law.className = "law"
     field.label.append(law)

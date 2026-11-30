@@ -160,6 +160,7 @@ export const sightingEditorMessages_fr: SightingEditorMessages = {
   positionBasisAssumed: "supposée",
   positionBasisFitted: "ajustée",
   positionBasisField: "Base",
+  positionRationaleField: "Justification",
   importError: "Impossible de charger cet enregistrement — vérifiez le fichier ou l'URL et réessayez.",
   importErrorCors: "Cette adresse répond, mais le navigateur n'a pas le droit de la lire depuis cette page. Le fichier lui-même est bon : c'est son serveur qui doit envoyer l'en-tête « Access-Control-Allow-Origin: * » avec. Si ce serveur n'est pas le vôtre, c'est ce qu'il faut demander à son administrateur.",
   importErrorMixedContent: "Une page sécurisée ne peut pas charger une adresse commençant par http://. Utilisez https:// si ce serveur le propose.",
