@@ -237,6 +237,28 @@ Not done yet: making the sets depend on the light's brightness when a reading gi
 brighter than about +1 for red and blue, 0 for green and yellow, to see a hue at all; fainter than +2, none),
 on the witness's adaptation and on the street lighting, and the confusion of opposites near the horizon.
 
+### Stars between the lights
+
+A witness who saw lights moving together often describes a dark body they outline, and the absence of stars between them is the usual
+ground for it (Hartmann 1968; Bullard 2014). That absence is worth what there was to see. A group of three lights or more may say what
+the witness said (`starsBetween`: `none` or `seen`), and `StarsBetween` walks the stars of the catalogue through the space the lights
+enclosed, instant by instant, down to the faintest magnitude the sky let the witness see (light pollution and Moon included), and one
+magnitude short of it for a star to be noticed by a witness whose attention is on the lights (argued from inattentional blindness, Mack &
+Rock 1998, Simons & Chabris 1999, never measured on stars).
+
+- **"No stars", and no noticeable star passed**: it says nothing. A triangle five degrees across under a suburban sky (limit about 4.5)
+  holds a fifth of a star on average; under a dark sky (6), one.
+- **One or two, or watched less than five seconds**: a slight hint.
+- **Three or more, five seconds or more**: a hint that something hid them, never a proof.
+- **"Seen", and stars were there**: a body filling that space is excluded. **"Seen", and none bright enough passed**: another light, or
+  a detail added afterwards; said, not decided.
+
+The strongest account, a named star that vanished and came back, is to be checked against the catalogue at its instant. **Not done yet**:
+the glare round bright lights, which hides the stars nearest them (Vos, CIE 146:2002) and would only lower the count; the silhouette of a
+dark body against a lit background (twilight, town glow, moonlit cloud), the one case where "black" can be tested directly. Neither
+Phoenix 1997 nor Hudson Valley 1983-84 has a published test of their witnesses' occultation claims. **Status: counting established,
+attention penalty and threshold argued.**
+
 ## Variants are observations, found from a hypothesis
 
 ### Not field variations

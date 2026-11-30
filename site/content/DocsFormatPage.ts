@@ -298,7 +298,10 @@ if (movedTo) {
     <p><code>timeline.order</code> is the back-to-front paint order, <code>timeline.groups</code> the
       groups of shapes, <code>{ id, title, members }</code>: a member is a shape's <code>sourceId</code> or another group's
       <code>id</code>, so that a group may hold groups (a phenomenon and the lights of it that blink together); a shape or a group
-      is in one group at most, and a group has 2 members at least. Both optional.</p>
+      is in one group at most, and a group has 2 members at least. Both optional. A group of three lights or more may say what the
+      witness said of the sky between them, <code>starsBetween</code>: <code>"none"</code> (no star showed between them) or
+      <code>"seen"</code>. The editor's sky line then says what it is worth, from the stars that passed between the lights down to
+      what the witness could see, one magnitude short of it for a witness looking at the lights.</p>
 
     ${this.further("en")}
 
@@ -605,7 +608,10 @@ if (movedTo) {
       <code>timeline.groups</code> les groupes de formes, <code>{ id, title, members }</code> : un membre est le
       <code>sourceId</code> d'une forme ou l'<code>id</code> d'un autre groupe, si bien qu'un groupe peut contenir des groupes (un
       phénomène et ceux de ses feux qui clignotent ensemble) ; une forme ou un groupe est dans un groupe au plus, et un groupe a
-      au moins 2 membres. Les deux sont facultatifs.</p>
+      au moins 2 membres. Les deux sont facultatifs. Un groupe d'au moins trois lumières peut dire ce que le témoin a dit du ciel
+      entre elles, <code>starsBetween</code> : <code>"none"</code> (aucune étoile ne se voyait entre elles) ou <code>"seen"</code>.
+      La ligne du ciel de l'éditeur dit alors ce que cela vaut, d'après les étoiles passées entre les lumières jusqu'à ce que le
+      témoin pouvait voir, une magnitude de moins pour un témoin qui regarde les lumières.</p>
 
     ${this.further("fr")}
 
@@ -917,7 +923,10 @@ if (movedTo) {
     <p><code>timeline.order</code> es el orden de pintado de atrás hacia delante, <code>timeline.groups</code> los
       grupos de formas, <code>{ id, title, members }</code>: un miembro es el <code>sourceId</code> de una forma o el
       <code>id</code> de otro grupo, de modo que un grupo puede contener grupos (un fenómeno y aquellas de sus luces que parpadean
-      juntas); una forma o un grupo está en un grupo como mucho, y un grupo tiene al menos 2 miembros. Ambos opcionales.</p>
+      juntas); una forma o un grupo está en un grupo como mucho, y un grupo tiene al menos 2 miembros. Ambos opcionales. Un grupo de tres luces o más puede decir lo que el testigo dijo del
+      cielo entre ellas, <code>starsBetween</code>: <code>"none"</code> (no se veía ninguna estrella entre ellas) o <code>"seen"</code>.
+      La línea del cielo del editor dice entonces lo que vale, según las estrellas que pasaron entre las luces hasta lo que el
+      testigo podía ver, una magnitud menos para un testigo que mira las luces.</p>
 
     ${this.further("es")}
 
@@ -1225,7 +1234,10 @@ if (movedTo) {
     <p><code>timeline.order</code> è l'ordine di disegno da dietro in avanti, <code>timeline.groups</code> i
       gruppi di forme, <code>{ id, title, members }</code>: un membro è il <code>sourceId</code> di una forma o l'<code>id</code>
       di un altro gruppo, così che un gruppo può contenere gruppi (un fenomeno e quelle delle sue luci che lampeggiano insieme);
-      una forma o un gruppo è in un gruppo al massimo, e un gruppo ha almeno 2 membri. Entrambi facoltativi.</p>
+      una forma o un gruppo è in un gruppo al massimo, e un gruppo ha almeno 2 membri. Entrambi facoltativi. Un gruppo di tre luci o più può dire ciò che il testimone ha detto del
+      cielo tra loro, <code>starsBetween</code>: <code>"none"</code> (nessuna stella si vedeva tra loro) o <code>"seen"</code>.
+      La riga del cielo dell'editor dice allora quanto vale, dalle stelle passate tra le luci fino a ciò che il testimone poteva
+      vedere, una magnitudine in meno per un testimone che guarda le luci.</p>
 
     ${this.further("it")}
 

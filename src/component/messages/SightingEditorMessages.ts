@@ -677,6 +677,20 @@ export interface SightingEditorMessages extends SectionFoldMessages, TimelineTra
   /** A sky so bright that not even the brightest star clears the threshold — daylight, mostly.
    * States it as an absence rather than offering a negative magnitude nobody can read. */
   skyStarsNone: string
+  /**
+   * What the witness said of the stars between the lights of a group, against the stars that were there (see StarsBetween): `{group}` the
+   * group, `{verdict}` one of the five below, which say `{stars}` (the stars that passed, the noticeable ones), `{n}` their number and
+   * `{area}` the square degrees the lights enclosed.
+   */
+  skyStarsBetween: string
+  starsBetweenUninformative: string
+  starsBetweenWeak: string
+  starsBetweenTelling: string
+  starsBetweenConsistent: string
+  starsBetweenInconsistent: string
+  /** One star of such a list, `{name}` and `{mag}`, or `{mag}` alone for one without a name. */
+  starsBetweenNamed: string
+  starsBetweenUnnamed: string
   /** The date or the place is missing, so nothing can be worked out — distinct from "there was
    * nothing", the same way the weather distinguishes the two. */
   skyUnknown: string

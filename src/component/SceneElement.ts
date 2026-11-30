@@ -372,6 +372,10 @@ export class SceneElement extends HTMLElement {
   /** What the sky now standing was computed from — see applySceneAt. */
   private lastSkyKey?: string
   private starCatalog?: StarCatalog
+  /** The stars the scene has loaded, brightest first; undefined until they have come (see loadStars). */
+  get stars(): StarCatalog | undefined {
+    return this.starCatalog
+  }
   /** Which loadStars() call is the current one — see loadStars on why the last ASK wins rather than
    * the last arrival. */
   private starCatalogRequest = 0

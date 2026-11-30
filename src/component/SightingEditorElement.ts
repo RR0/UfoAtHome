@@ -130,13 +130,14 @@ import type { LightPollutionLookup, LightPollutionProvider } from "../engine/atm
 import { LimitingMagnitude } from "../engine/instrument/LimitingMagnitude.js"
 import { DEEP_STAR_CATALOG_MAGNITUDE_LIMIT } from "../render3d/StarCatalog.js"
 import { visibleMagnitudeLimit } from "../render3d/skyColors.js"
+import { StarsBetween } from "../engine/witness/StarsBetween.js"
 import type { CometAppearance } from "../engine/astronomy/Comets.js"
 import { SkyGlowVisibility } from "../engine/astronomy/SkyGlowVisibility.js"
 import { GlowMapFile } from "../engine/astronomy/GlowMapFile.js"
 import { resolveDecorPlacementAt } from "../engine/model/Decor.js"
 import { SightingShapes } from "../engine/persistence/SightingShapes.js"
 import { IdentityGuard, type IdentityFinding } from "../engine/persistence/IdentityGuard.js"
-import type { Appearance, PolygonShape, Shape, ShapeBounds, ShapePresetId } from "../engine/shape/Shape.js"
+import type { Appearance, PolygonShape, Shape, ShapeAim, ShapeBounds, ShapePresetId } from "../engine/shape/Shape.js"
 import type { ShapeState } from "../engine/model/Keyframe.js"
 import { ShapeHandles, ShapeGroup, MIN_SHAPE_SIZE, MIN_POLYGON_VERTICES } from "../engine/shape/ShapeHandles.js"
 import type { HandleId, ResizeAxis } from "../engine/shape/ShapeHandles.js"
@@ -11274,7 +11275,7 @@ export class SightingEditorElement extends HTMLElement {
       date?.getTime(), place?.lat, place?.lng, this.groundElevationM, sighting.instrumentId, sighting.exposureSeconds, sighting.lightPollution,
       resolveWeatherAt(sighting, 0), this.messages.skyLine, this.meteorRankFor,
       this.sceneElement.satelliteState.status, this.satelliteSpanMs(), this.sceneElement.fireballState.status,
-      this.sceneElement.groundKey, sighting.skySources, this.glows !== undefined
+      this.sceneElement.groundKey, sighting.skySources, this.glows !== undefined, this.starsBetweenKey()
     ])
     if (key === this.skyCandidatesKey) return
     this.skyCandidatesKey = key
@@ -11304,7 +11305,8 @@ export class SightingEditorElement extends HTMLElement {
       sourced ? this.fireballClause(date, observer) : undefined,
       this.opticsClause(date, observer),
       this.rainbowClause(date, observer),
-      this.glowClause(date, observer)
+      this.glowClause(date, observer),
+      ...this.starsBetweenClauses(date, observer)
     ].filter(part => part !== undefined)
     if (!sourced) {
       this.showMeteorButton.disabled = true
@@ -11364,6 +11366,55 @@ export class SightingEditorElement extends HTMLElement {
    * DEEP_STAR_CATALOG_MAGNITUDE_LIMIT) rather than of the photograph, and the kind of thing a
    * reconstruction owes the reader.
    */
+  /** What the stars-between clauses are stated from: the groups that say something of them, their lights' keyframes, and the stars once come. */
+  private starsBetweenKey(): string | undefined {
+    const timeline = this.ufoElement.sighting.timeline
+    const groups = timeline.allGroups.filter(group => group.starsBetween !== undefined)
+    if (groups.length === 0) return undefined
+    return JSON.stringify([groups, timeline.toJSON().keyframes.length, timeline.duration, this.sceneElement.stars !== undefined])
+  }
+
+  /**
+   * For each group of lights the witness said something of the stars between, what it is worth against the stars that were there (see
+   * StarsBetween): through the witness's eye, whatever the recording was made with, since it is the witness who saw or did not.
+   */
+  private starsBetweenClauses(start: Date, observer: { lat: number; lng: number; elevationM: number }): string[] {
+    const stars = this.sceneElement.stars
+    const sighting = this.ufoElement.sighting
+    const timeline = sighting.timeline
+    const m = this.messages
+    const number = (value: number) => value.toLocaleString(undefined, { maximumFractionDigits: 1 })
+    return timeline.allGroups.flatMap(group => {
+      if (group.starsBetween === undefined || !stars) return []
+      const leaves = timeline.leavesOf(group.id)
+      const result = StarsBetween.of({
+        said: group.starsBetween,
+        aimsAt: t => {
+          const aims = leaves.map(id => {
+            const shape = timeline.getInterpolatedShapeAt(t, id)
+            return shape && shape.transparency < 1 ? shape.aim : undefined
+          })
+          return aims.every(aim => aim !== undefined) ? aims as ShapeAim[] : undefined
+        },
+        durationMs: timeline.duration,
+        dateAt: t => new Date(start.getTime() + t),
+        observer,
+        limitAt: date => visibleMagnitudeLimit(computeBodyPosition("Sun", date, observer).altitudeDeg, 0, this.skyLossAt(date, observer)),
+        stars
+      })
+      if (!result) return []
+      const listed = result.stars.filter(star => result.said === "seen" || star.noticeable)
+      const names = this.listed(listed.map(star => star.name
+        ? m.starsBetweenNamed.replace("{name}", this.naming.star({ name: star.name })).replace("{mag}", number(star.mag))
+        : m.starsBetweenUnnamed.replace("{mag}", number(star.mag))))
+      const verdict = {
+        uninformative: m.starsBetweenUninformative, weak: m.starsBetweenWeak, telling: m.starsBetweenTelling,
+        consistent: m.starsBetweenConsistent, inconsistent: m.starsBetweenInconsistent
+      }[result.verdict].replace("{stars}", names).replace("{n}", String(result.noticeable)).replace("{area}", number(result.areaDeg2))
+      return [m.skyStarsBetween.replace("{group}", this.said.read(group.title) ?? group.id).replace("{verdict}", verdict)]
+    })
+  }
+
   private starsClause(date: Date, observer: { lat: number; lng: number; elevationM: number }): string | undefined {
     const sunAltitudeDeg = computeBodyPosition("Sun", date, observer).altitudeDeg
     const gain = this.instrumentGain()

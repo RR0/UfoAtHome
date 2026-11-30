@@ -16,6 +16,12 @@ export interface ShapeGroupJson {
   id: string
   title?: SaidText
   members: string[]
+  /**
+   * What the witness said of the sky between the lights of the group: that no star showed between them (`none`, the usual ground for a
+   * dark body they outline), or that stars did (`seen`). Absent: nothing was said. What it is worth depends on the stars that were there
+   * to see, which StarsBetween counts.
+   */
+  starsBetween?: "none" | "seen"
 }
 
 export interface TimelineJson {

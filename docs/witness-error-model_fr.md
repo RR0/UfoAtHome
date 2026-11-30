@@ -259,6 +259,28 @@ Reste à faire : faire dépendre les ensembles de l'éclat de la lumière quand 
 qu'environ +1 pour le rouge et le bleu, 0 pour le vert et le jaune, pour voir une teinte ; plus faible que +2,
 aucune), de l'adaptation du témoin et de l'éclairage public, et la confusion des opposés près de l'horizon.
 
+### Les étoiles entre les lumières
+
+Un témoin qui a vu des lumières bouger ensemble décrit souvent un corps sombre qu'elles dessinent, et l'absence d'étoiles entre elles en
+est l'argument habituel (Hartmann 1968 ; Bullard 2014). Cette absence vaut ce qu'il y avait à voir. Un groupe d'au moins trois lumières
+peut dire ce que le témoin a dit (`starsBetween` : `none` ou `seen`), et `StarsBetween` fait passer les étoiles du catalogue dans
+l'espace que les lumières enfermaient, instant par instant, jusqu'à la magnitude la plus faible que le ciel laissait voir au témoin
+(pollution lumineuse et Lune comprises), et une magnitude de moins pour qu'une étoile soit remarquée par un témoin dont l'attention est sur
+les lumières (argumenté d'après la cécité d'inattention, Mack & Rock 1998, Simons & Chabris 1999, jamais mesuré sur des étoiles).
+
+- **« Pas d'étoiles », et aucune étoile remarquable n'est passée** : cela ne dit rien. Un triangle de cinq degrés de côté sous un ciel
+  de banlieue (limite vers 4,5) contient en moyenne un cinquième d'étoile ; sous un ciel noir (6), une.
+- **Une ou deux, ou regardées moins de cinq secondes** : un faible indice.
+- **Trois ou plus, cinq secondes ou plus** : un indice que quelque chose les cachait, jamais une preuve.
+- **« Vues », et il y en avait** : un corps occupant cet espace est exclu. **« Vues », alors qu'aucune assez brillante n'est passée** :
+  une autre lumière, ou un détail ajouté après coup ; dit, pas tranché.
+
+Le témoignage le plus fort, une étoile nommée disparue puis revenue, est à vérifier sur le catalogue à son instant. **Reste à faire** :
+l'éblouissement autour des lumières brillantes, qui cache les étoiles les plus proches (Vos, CIE 146:2002) et ne ferait que baisser le
+compte ; la silhouette d'un corps sombre sur un fond éclairé (crépuscule, lueur des villes, nuages éclairés par la Lune), le seul cas où
+« noir » se teste directement. Ni Phoenix 1997 ni Hudson Valley 1983-84 n'ont de test publié des occultations rapportées par leurs témoins.
+**Statut : comptage établi, pénalité d'attention et seuil argumentés.**
+
 ## Les variantes sont des observations, trouvées à partir d'une hypothèse
 
 ### Pas des variations de champs
