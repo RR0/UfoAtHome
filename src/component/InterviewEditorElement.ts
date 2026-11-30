@@ -190,6 +190,15 @@ const TEMPLATE = `
   #exchanges .turn > :not(.who, .turn-time) { grid-column: 2; }
   #exchanges .turn > .said, #exchanges .turn > .redacted { grid-row: 1 / span 2; }
   #exchanges .turn.goes-on > .who, #exchanges .turn.is-redacted > .who { display: block; visibility: hidden; }
+  /* The name is the menu of whose voice it is (see speakerMenu): a turn going on with the same voice shows it on its hover, to be said
+     another's. */
+  #exchanges .turn.goes-on > .who:has(.who-pick) { visibility: visible; opacity: 0; }
+  #exchanges .turn.goes-on:is(:hover, :focus-within) > .who:has(.who-pick) { opacity: 1; }
+  /* The whole chip is the button, not its words. */
+  #exchanges .turn .who:has(> .who-pick) { padding: 0; }
+  #exchanges .turn .who-pick { display: block; box-sizing: border-box; width: 100%; min-height: 0; padding: 1px 9px; border: 0; border-radius: inherit; background: none;
+    color: inherit; font: inherit; text-align: start; cursor: pointer; }
+  #exchanges .turn .who-pick:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--speaker) 22%, transparent); }
   /* The time is on the turn itself here: the reader's tooltip of it would say it twice. */
   #exchanges .turn[data-time]::after { content: none !important; display: none !important; }
   .turn-time { justify-self: start; min-height: 0; padding: 0; border: 0; background: none; color: var(--sky); font: 600 13px/1.4 var(--mono); cursor: pointer; }
@@ -1168,8 +1177,35 @@ export class InterviewEditorElement extends HTMLElement {
       })
       const values = this.shownValueLinks.filter(link => link.segment === index)
       if (values.length > 0) turn.append(this.valueRefs(segment, values, readonly))
+      if (!readonly && !segment.redacted) this.speakerMenu(turn, json, index, segment)
       if (!readonly) turn.append(this.turnTools(json, index, segment, moments))
     }
+  }
+
+  /**
+   * Whose voice it is, said by a click on the name: what a transcription leaves to say, once per voice a service told apart, else turn by
+   * turn (see InterviewImport.attribute), and what an import may get wrong.
+   */
+  private speakerMenu(turn: HTMLElement, json: InterviewJson, index: number, segment: InterviewSegment): void {
+    const name = turn.querySelector<HTMLElement>(":scope > .who > span")
+    if (!name) return
+    const button = document.createElement("button")
+    button.type = "button"
+    button.className = "who-pick"
+    button.textContent = name.textContent
+    button.title = this.messages.whoSpeaks
+    name.replaceWith(button)
+    const menu = new AddMenu(button, `speaker-menu-${index}`, id => void import("../engine/persistence/interviewImport.js").then(({ InterviewImport }) => this.editTranscript(next => {
+      InterviewImport.attribute(next, index, id)
+    })), id => `speaker-${index}-${id}`)
+    menu.setKinds(Object.keys(json.speakers ?? {}).map(id => ({
+      value: id,
+      label: this.speakerLabel(json, id),
+      ...(id === segment.speaker ? { disabledReason: this.speakerLabel(json, id) } : {})
+    })))
+    // Under the name and toward the turn: a menu of "+" opens toward the left, where the name has no room.
+    const panel = button.nextElementSibling as HTMLElement | null
+    panel?.style.setProperty("position-area", "bottom span-right")
   }
 
   /** The values a turn is the source of: each opens its value in the observation, and has its own way out. */
@@ -1230,20 +1266,6 @@ export class InterviewEditorElement extends HTMLElement {
         : [{ value: "", label: m.noMoments, disabledReason: m.noMoments }])
     }
     if (!segment.redacted) tools.append(button(m.editTurn, () => this.editTurn(index)))
-    // Whose voice it is: what a transcription leaves to say, once per voice a service told apart, else turn by turn (see
-    // InterviewImport.attribute), and what an import may get wrong.
-    if (!segment.redacted && !this.hasAttribute("readonly")) {
-      const who = button(m.whoSpeaks, () => undefined)
-      tools.append(who)
-      const menu = new AddMenu(who, `speaker-menu-${index}`, id => void import("../engine/persistence/interviewImport.js").then(({ InterviewImport }) => this.editTranscript(next => {
-        InterviewImport.attribute(next, index, id)
-      })), id => `speaker-${index}-${id}`)
-      menu.setKinds(Object.keys(json.speakers ?? {}).map(id => ({
-        value: id,
-        label: this.speakerLabel(json, id),
-        ...(id === segment.speaker ? { disabledReason: this.speakerLabel(json, id) } : {})
-      })))
-    }
     const restorable = this.takenOut.has(`${index}:all`) || [...this.takenOut.keys()].some(key => key.startsWith(`${index}:`))
     if (segment.redacted || (segment.parts && restorable)) {
       const back = button(m.restoreAll, () => void this.restoreAll(index))

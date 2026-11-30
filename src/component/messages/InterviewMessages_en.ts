@@ -95,7 +95,7 @@ export const interviewMessages_en: InterviewMessages = {
   roles: { interviewer: "Interviewer", interviewee: "Interviewee", witness: "Witness", unattributed: "Voice to attribute" },
   transcribe: "Transcribe the recording",
   transcribeWith: "with",
-  transcribeHint: "Turns the interview's recording into turns of speech, with their times. Whose each voice is stays to say, turn by turn (Who speaks), then to have proofread.",
+  transcribeHint: "Turns the interview's recording into turns of speech, with their times. Whose each voice is stays to say, turn by turn (click its name), then to have proofread.",
   transcribeLocal: "Nothing leaves your computer. The first time, the model (about {mb} MB) is downloaded, then kept by the browser.",
   transcribeSends: "The recording will be sent to {name} to be transcribed.",
   transcribeReplaces: "The current transcript will be replaced.",
@@ -110,7 +110,7 @@ export const interviewMessages_en: InterviewMessages = {
   transcribeWaiting: "{name} is transcribing the recording…",
   transcribeProgress: "Transcribing: {done} of {total}",
   transcribeStop: "Stop",
-  transcribeDone: "Transcribed by {engine}. Say whose each voice is (Who speaks), then have it proofread.",
+  transcribeDone: "Transcribed by {engine}. Say whose each voice is (click its name), then have it proofread.",
   transcribeStopped: "Transcription stopped: nothing was changed.",
   transcribeErrors: {
     noKey: "Type your key for this service first.",

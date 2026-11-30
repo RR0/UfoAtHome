@@ -95,7 +95,7 @@ export const interviewMessages_es: InterviewMessages = {
   roles: { interviewer: "Entrevistador", interviewee: "Entrevistado", witness: "Testigo", unattributed: "Voz por atribuir" },
   transcribe: "Transcribir la grabación",
   transcribeWith: "con",
-  transcribeHint: "Convierte la grabación de la entrevista en turnos de palabra, con sus tiempos. De quién es cada voz queda por decir, turno por turno (Quién habla), y luego por hacer revisar.",
+  transcribeHint: "Convierte la grabación de la entrevista en turnos de palabra, con sus tiempos. De quién es cada voz queda por decir, turno por turno (clic en su nombre), y luego por hacer revisar.",
   transcribeLocal: "Nada sale de su ordenador. La primera vez, el modelo (unos {mb} MB) se descarga y el navegador lo conserva.",
   transcribeSends: "La grabación se enviará a {name} para ser transcrita.",
   transcribeReplaces: "La transcripción actual será reemplazada.",
@@ -110,7 +110,7 @@ export const interviewMessages_es: InterviewMessages = {
   transcribeWaiting: "{name} transcribe la grabación…",
   transcribeProgress: "Transcribiendo: {done} de {total}",
   transcribeStop: "Detener",
-  transcribeDone: "Transcrito por {engine}. Indique de quién es cada voz (Quién habla) y luego hágalo revisar.",
+  transcribeDone: "Transcrito por {engine}. Indique de quién es cada voz (clic en su nombre) y luego hágalo revisar.",
   transcribeStopped: "Transcripción detenida: no se ha cambiado nada.",
   transcribeErrors: {
     noKey: "Escriba primero su clave para este servicio.",

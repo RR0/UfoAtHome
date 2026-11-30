@@ -406,7 +406,10 @@ describe("What the summary shows is what the file holds, and the other way round
     tabs(element)[1].click()
     await wait(100)
     const turns = [...element.shadowRoot!.querySelectorAll<HTMLElement>("#exchanges .turn")]
-    expect(turns.map(turn => turn.querySelector(".who span")!.textContent)).toEqual(["Jerome Beau", "Q. B.", "", "Q. B.", "Q. B."])
+    expect(turns.map(turn => turn.querySelector(".who > :is(span, .who-pick)")!.textContent)).toEqual(["Jerome Beau", "Q. B.", "", "Q. B.", "Q. B."])
+    // Whose voice a turn is, said by a click on its name: no other tool says it.
+    expect(turns[1].querySelector(".who > .who-pick")!.getAttribute("popovertarget")).toBe("speaker-menu-1")
+    expect([...turns[1].querySelectorAll(".turn-tools button")].map(button => button.textContent)).not.toContain("Who speaks…")
     expect(turns[1].querySelector(".said")!.textContent).toBe("In the park.")
     expect(turns[2].classList.contains("is-redacted")).toBe(true)
     // The reason is said, not left to a tooltip.

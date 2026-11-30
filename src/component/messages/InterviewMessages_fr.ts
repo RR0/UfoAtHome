@@ -95,7 +95,7 @@ export const interviewMessages_fr: InterviewMessages = {
   roles: { interviewer: "Intervieweur", interviewee: "Interviewé", witness: "Témoin", unattributed: "Voix à attribuer" },
   transcribe: "Transcrire l'enregistrement",
   transcribeWith: "avec",
-  transcribeHint: "Fait de l'enregistrement de l'entretien des tours de parole, avec leurs instants. À qui est chaque voix reste à dire, tour par tour (Qui parle), puis à faire relire.",
+  transcribeHint: "Fait de l'enregistrement de l'entretien des tours de parole, avec leurs instants. À qui est chaque voix reste à dire, tour par tour (clic sur son nom), puis à faire relire.",
   transcribeLocal: "Rien ne quitte votre ordinateur. La première fois, le modèle (environ {mb} Mo) est téléchargé, puis gardé par le navigateur.",
   transcribeSends: "L'enregistrement sera envoyé à {name} pour être transcrit.",
   transcribeReplaces: "La transcription actuelle sera remplacée.",
@@ -110,7 +110,7 @@ export const interviewMessages_fr: InterviewMessages = {
   transcribeWaiting: "{name} transcrit l'enregistrement…",
   transcribeProgress: "Transcription : {done} sur {total}",
   transcribeStop: "Arrêter",
-  transcribeDone: "Transcrit par {engine}. Dites à qui est chaque voix (Qui parle), puis faites relire.",
+  transcribeDone: "Transcrit par {engine}. Dites à qui est chaque voix (clic sur son nom), puis faites relire.",
   transcribeStopped: "Transcription arrêtée : rien n'a été changé.",
   transcribeErrors: {
     noKey: "Saisissez d'abord votre clé pour ce service.",
