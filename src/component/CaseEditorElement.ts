@@ -24,12 +24,9 @@ import { CompactTabs } from "./CompactTabs.js"
 import { READING_CHECK_TEXTS } from "../engine/interpretation/messages/ReadingCheckTexts.js"
 import type { ReadingFinding } from "../engine/interpretation/Interpretation.js"
 import { HostLocale, selectLocale } from "../i18n/locale.js"
-import { formatEdtfTime, parseEdtfTime } from "../engine/model/Sighting.js"
 import { CaseSession } from "./CaseSession.js"
 import { ElementList } from "./ElementList.js"
-import { EdtfDateField } from "./EdtfDateField.js"
 import { register as registerDateInput } from "./DateInputElement.js"
-import type { DateInputElement } from "./DateInputElement.js"
 import type { SightingTime } from "../engine/model/Sighting.js"
 import type { CaseTrack } from "./CaseSession.js"
 import type { AgentRef } from "../engine/interpretation/Interpretation.js"
@@ -207,22 +204,13 @@ const TEMPLATE = `
   .case.in-case > .group-panel { margin: 0; padding: 20px 18px 24px; border: 0; border-radius: 0; background: none; color: var(--ink); }
   .case.in-case #events-row { display: none !important; }
   #event-item.in-case { border: 0; padding: 0; margin: 0; }
-  /* The case's own fields: its date and its id; its title is its heading, written in place (see InlineTitle). */
-  .case-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px 16px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
-  .case-fields > :is(label, .field) { display: flex; flex-direction: column; align-items: stretch; gap: 6px; font: 600 13px/1.3 var(--sans); color: var(--ink-dim); }
-  .case-fields > .wide { grid-column: 1 / -1; }
-  /* How the date is said (precise, imprecise) reads as part of its label, "Date imprécise", on the label's line: under it, it pushed the date's
-     field a line below the id's beside it. */
-  .case-fields > .field { display: grid; grid-template-columns: auto 1fr; column-gap: .35em; row-gap: 6px; align-items: baseline; }
-  .case-fields > .field > rr0-date-input { display: contents; }
-  .case-fields > .field > span { grid-row: 1; grid-column: 1; }
-  .case-fields > .field .edtf-mode { grid-row: 1; grid-column: 2; justify-self: start; min-height: 0; }
-  .case-fields > .field .edtf-field { grid-row: 2; grid-column: 1 / -1; }
-  .case-fields input[type="text"] { box-sizing: border-box; width: 100%; height: 38px; font-weight: 400; }
-  .events-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin: 18px 0 12px; }
-  .events-head > h3 { margin-right: auto; }
-  .events-title { display: inline-flex; align-items: center; gap: 6px; }
-  .events-title > svg { flex: none; width: 14px; height: 14px; }
+  /* What it is and its id on one line, the id in code, quieter: "DOSSIER 232JKB". Written in place, as the title (see InlineTitle). */
+  .kicker-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+  .kicker-line > .kicker { display: inline; }
+  .case-id { font: 500 12px/1.3 var(--mono, ui-monospace, monospace); color: var(--ink-faint); letter-spacing: 0; text-transform: none; min-width: 3em; }
+  .case-id:empty::before { font-family: var(--sans); font-style: italic; }
+  /* The list's buttons, at its end: the tab says what the list is. */
+  .events-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 12px; margin: 4px 0 12px; }
   #group-readings[aria-pressed="true"] { background: var(--glow-solid); border-color: var(--glow-solid); color: var(--glow-on-solid); }
   .section-title { margin: 0; font: 600 12px/1.3 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--glow-dim); }
   /* The chronology is common to the case's reader (see CaseTimeline), in the editor's tokens; what follows is the editor's own. */
@@ -331,7 +319,8 @@ const TEMPLATE = `
 <section id="case-panel" class="case-panel" aria-labelledby="case-heading" hidden>
   <header class="editor-head header">
     <div class="head-text title">
-      <span id="case-kicker" class="kicker"></span>
+      <!-- What it is, and its id beside it, written where it is shown as the title is (dicté 2026-12-01 : « Dossier 232JKB » en code). -->
+      <div class="kicker-line"><span id="case-kicker" class="kicker"></span><span id="case-id" class="case-id"></span></div>
       <h1 id="case-heading" class="editor-title"></h1>
       <span id="dirty" class="dirty" role="status" hidden></span>
     </div>
@@ -360,16 +349,11 @@ const TEMPLATE = `
 </section>
   <section class="group-panel" id="group-events" aria-labelledby="label-events-group">
     <div id="column-resize" class="column-resize"></div>
-    <!-- The case itself while no event is open: its date, its id (its title is the heading's, written in place: see InlineTitle), then its
-         events in the order of time (see renderEvents). -->
+    <!-- The case itself while no event is open: its events in the order of time (see renderEvents). Its title and its id are the head's,
+         written in place (see InlineTitle). No date: dates are its events' (dicté 2026-12-01 : « les dates ne sont que pour les
+         événements »); rr0.org dates a case by its first observation. The tab says what the list is: no heading over it. -->
     <div id="case-overview" class="case-overview" hidden>
-      <div class="case-fields">
-        <div class="field"><span id="label-case-time"></span> <rr0-date-input id="case-date" name="case-time"></rr0-date-input></div>
-        <label><span id="label-case-id"></span> <input id="case-id" type="text" size="18"/></label>
-      </div>
       <div class="events-head">
-        <!-- What the list is, as its tab says it: the events' clock, and their name (dicté 2026-11-29); the order of time goes without saying. -->
-        <h3 class="section-title events-title">${Icons.CLOCK}<span id="label-events-in-time"></span></h3>
         <button id="group-readings" type="button" class="icon-btn" aria-pressed="false"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="4" cy="3.5" r="1.6"/><path d="M4 5.1v7.4M4 8.5h3.5M4 12.5h3.5"/><path d="M9.5 8.5h4M9.5 12.5h4"/></svg></button>
         <button id="add" type="button" class="pill-btn"><svg class="icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v10M3 8h10"/></svg><span id="label-add"></span></button>
       </div>
@@ -518,9 +502,6 @@ export class CaseEditorElement extends HTMLElement {
   /** What loading waits for, while the author is asked about changes that would be lost. */
   private pendingLoad?: () => void
   private dirtyTimer?: number
-  private caseDate!: DateInputElement
-  /** The case the date field last opened its way in for: a mode is the author's once it is shown. */
-  private dateModeFor?: CaseSession
 
   constructor() {
     super()
@@ -529,7 +510,6 @@ export class CaseEditorElement extends HTMLElement {
     ShareDialogElement.register()
     this.shadow.innerHTML = TEMPLATE
     customElements.upgrade(this.shadow)
-    ;(this.shadow.getElementById("case-date") as DateInputElement).build()
     for (const input of this.shadow.querySelectorAll<InputFileElement>("rr0-input-file")) input.build()
     this.editor = this.shadow.getElementById("editor") as SightingEditorElement
     // The same width as the case's reader keeps: one history, read or edited.
@@ -570,15 +550,10 @@ export class CaseEditorElement extends HTMLElement {
       this.openDialog("discard", this.messages.discardTitle, this.messages.discardQuestion)
     })
     for (const type of ["input", "change", "datechange", "click", "pointerup", "keyup"]) this.shadow.addEventListener(type, () => this.scheduleDirtyCheck(), true)
-    this.input("case-id").addEventListener("input", () => this.writeCaseField("id", this.input("case-id").value))
+    this.caseId = new InlineTitle(this.byId("case-id"), id => this.writeCaseField("id", id))
+    this.byId("case-id").spellcheck = false
     this.caseTitle = new InlineTitle(this.byId("case-heading"), title => this.writeCaseField("title", title))
     this.eventTitle = new InlineTitle(this.byId("crumb-title"), title => this.writeEventTitle(title))
-    // A case dates itself as a recording does — see DateInputElement — and writes the date as RR0 does.
-    this.caseDate = this.byId("case-date") as DateInputElement
-    this.caseDate.addEventListener("datechange", event => {
-      const { time } = (event as CustomEvent<{ time: SightingTime | undefined }>).detail
-      this.writeCaseField("time", time ? CaseEditorElement.rr0TimeOf(formatEdtfTime(time)) : "")
-    })
     this.byId("track").addEventListener("change", () => {
       // The list goes at once: the event takes its place while it loads. What was quoted is no longer what is on show.
       this.byId("cited").hidden = true
@@ -813,7 +788,6 @@ export class CaseEditorElement extends HTMLElement {
     this.messages = messages
     this.readingCheck = new ReadingCheck(checkWords)
     this.bestCases = new BestCaseSearch(checkWords)
-    this.caseDate.messages = editorMessages
     this.editorMessages = editorMessages
     this.applyMessages()
     this.refreshRow()
@@ -833,7 +807,6 @@ export class CaseEditorElement extends HTMLElement {
     const text = (id: string, value: string): void => { this.byId(id).textContent = value }
     text("case-kicker", m.caseHeading)
     text("label-back-to-case", m.caseHeading)
-    text("label-events-in-time", m.eventsTab)
     text("label-back-to-interview", m.backToInterview)
     text("label-add", m.addTitle)
     text("label-save-also", m.exportAlso)
@@ -842,8 +815,6 @@ export class CaseEditorElement extends HTMLElement {
     this.byId("save-options").setAttribute("aria-label", m.saveOptions)
     text("label-read-case", m.readButton)
     this.byId("read-case").title = m.readTitle
-    text("label-case-id", m.caseId)
-    text("label-case-time", m.caseTime)
     text("label-events-group", m.eventsTab)
     text("label-case-file-group", m.fileTab)
     text("label-import-file", m.importFile)
@@ -1663,6 +1634,8 @@ export class CaseEditorElement extends HTMLElement {
   private readonly columns: ColumnResize
   /** The case's title, its heading, written where it is shown. */
   private readonly caseTitle: InlineTitle
+  /** The case's id, beside what it is, written in place as its title is. */
+  private readonly caseId: InlineTitle
   /** The open event's title, in the line over it under its chip (an interview's, a reading's, an observation's), written there too. */
   private readonly eventTitle: InlineTitle
   /** The observations whose readings are folded away while grouped, by their place among the events. */
@@ -2380,7 +2353,6 @@ export class CaseEditorElement extends HTMLElement {
     this.listShown = false
     this.current = this.session.tracks[0]
     this.session.keep(this.current, recording)
-    this.dateModeFor = undefined
     this.refreshRow()
     if (withQuestionnaires) void this.addStartQuestionnaires()
   }
@@ -2455,26 +2427,6 @@ export class CaseEditorElement extends HTMLElement {
     return edtf.replace(/^(\d{4}-\d\d-\d\d)T/, "$1 ")
   }
 
-  private static edtfOf(rr0: string): string {
-    return rr0.replace(/^(\d{4}-\d\d-\d\d) (?=\d)/, "$1T")
-  }
-
-  /** Shows the case's date in the field: opens in the picker for a full instant, in the text for anything less (or anything it cannot read). */
-  private showCaseTime(session: CaseSession): void {
-    const raw = String((session.json as Record<string, unknown>).time ?? "")
-    const time = raw === "" ? undefined : parseEdtfTime(CaseEditorElement.edtfOf(raw))
-    this.caseDate.time = time
-    if (raw !== "" && !time) {
-      // A date this field cannot read is shown as it is written, in the text, and left alone until it is edited.
-      const text = this.input("case-time")
-      text.value = raw
-    }
-    if (this.dateModeFor !== session) {
-      this.caseDate.setPrecise(!(raw !== "" && !time) && EdtfDateField.opensPrecise(time))
-      this.dateModeFor = session
-    }
-  }
-
   /** The case on top, when there is one, and the picker of its recordings with what can be done with the one on show. */
   private refreshRow(): void {
     const session = this.session
@@ -2489,10 +2441,7 @@ export class CaseEditorElement extends HTMLElement {
       this.refreshDirty()
       return
     }
-    const active = this.shadow.activeElement
-    const idInput = this.input("case-id")
-    if (idInput !== active) idInput.value = String((session.json as Record<string, unknown>).id ?? "")
-    if (!active?.closest?.("rr0-date-input")) this.showCaseTime(session)
+    this.caseId.show(String((session.json as Record<string, unknown>).id ?? ""), this.messages.caseId, this.messages.caseId)
     const select = this.byId("track") as HTMLSelectElement
     const items = this.items(session) as { track?: CaseTrack, interview?: InterviewEvent }[]
     select.replaceChildren(...items.map((item, index) => new Option(this.optionLabel(item, index), String(index))))

@@ -450,39 +450,21 @@ describe("CaseEditorElement", () => {
     expect(root.getElementById("recording-heading")).toBeNull()
   })
 
-  it("edits the case's own fields, and writes them with the case", async () => {
+  it("edits the case's own fields in its head, its title and its id, and has no date of its own: one its file has is kept as it is", async () => {
     const element = await open(undefined, { id: "X", title: "Old", time: "1950" })
-    const { field } = parts(element)
-    expect(element.shadowRoot!.getElementById("case-heading")!.textContent).toBe("Old")
-    element.shadowRoot!.getElementById("case-heading")!.textContent = "New"
-    element.shadowRoot!.getElementById("case-heading")!.dispatchEvent(new Event("input"))
-    field("case-time").value = ""
-    field("case-time").dispatchEvent(new Event("input"))
+    const root = element.shadowRoot!
+    expect(root.getElementById("case-heading")!.textContent).toBe("Old")
+    expect(root.getElementById("case-id")!.textContent).toBe("X")
+    root.getElementById("case-heading")!.textContent = "New"
+    root.getElementById("case-heading")!.dispatchEvent(new Event("input"))
+    root.getElementById("case-id")!.textContent = "Y2"
+    root.getElementById("case-id")!.dispatchEvent(new Event("input"))
     const json = element.caseSession!.json as unknown as Record<string, unknown>
     expect(json.title).toBe("New")
-    expect("time" in json).toBe(false)
-  })
-
-  it("dates the case as a recording is dated: a picker for a full instant, the text for less, written as RR0 writes", async () => {
-    const full = await open(undefined, { time: "1950-05-11 19:45" })
-    const root = full.shadowRoot!
-    const picker = root.querySelector("rr0-date-input input[type=datetime-local]") as HTMLInputElement
-    const text = root.getElementById("case-time") as HTMLInputElement
-    expect(picker.hidden).toBe(false)
-    expect(picker.value).toBe("1950-05-11T19:45")
-    picker.value = "1950-05-12T20:10"
-    picker.dispatchEvent(new Event("change"))
-    expect((full.caseSession!.json as unknown as Record<string, unknown>).time).toBe("1950-05-12 20:10")
-    document.body.innerHTML = ""
-
-    const bare = await open(undefined, { time: "1954" })
-    const bareText = bare.shadowRoot!.getElementById("case-time") as HTMLInputElement
-    expect(bareText.hidden).toBe(false)
-    expect(bareText.value).toBe("1954")
-    bareText.value = "1954-03"
-    bareText.dispatchEvent(new Event("input"))
-    expect((bare.caseSession!.json as unknown as Record<string, unknown>).time).toBe("1954-03")
-    expect(text).not.toBe(bareText)
+    expect(json.id).toBe("Y2")
+    // Dates are the events' (rr0.org dates a case by its first observation): no field, and the file's left alone.
+    expect(root.querySelector("rr0-date-input")).toBeNull()
+    expect(json.time).toBe("1950")
   })
 
   it("adds a blank observation to the case and opens it", async () => {
