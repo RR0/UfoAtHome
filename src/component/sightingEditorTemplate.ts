@@ -91,6 +91,8 @@ export const html = `
   <!-- What an element that holds this editor puts after the last tab (see CaseEditorElement): a mark of its own, which takes its room whether it shows or not. -->
   <slot name="tab-status"></slot>
 </nav>
+<!-- A passage of an interview is being linked to a value: what to do, and the way out (see SightingEditorElement.pointSource). -->
+<div id="point-banner" class="point-banner" role="status" hidden><span id="point-text"></span><button id="point-cancel" type="button"></button></div>
 <!-- The tracks, laid out after the sections' chips rather than under the scene: the chips stay where they are when the tracks unfold. -->
 <div id="timeline-tracks" hidden></div>
 <!-- Given the width, the titles of the open group's sections, each a link to its section shown under the render (see SectionFolds.indexIn). -->
@@ -2110,6 +2112,11 @@ ${EditorTheme.HEAD}
 }
 /* In a case, under the event's own head and its line: one line between them, not two. */
 .app.embedded > #group-tabs.section-chips { border-top: 0; }
+.point-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin: 8px 0; padding: 8px 12px;
+  border: 1px solid var(--glow-dim); border-radius: 10px; background: var(--neutral-bg); font: 400 13px/1.45 var(--sans); color: var(--ink); }
+.point-banner[hidden] { display: none; }
+.point-banner[data-state="done"] { border-color: transparent; }
+.point-banner[data-state="done"] button { display: none; }
 .section-chips > .group-tab {
   --tab-state: var(--ok);
   flex: none;

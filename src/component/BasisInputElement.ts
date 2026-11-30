@@ -94,6 +94,11 @@ rr0-input-basis[hidden] { display: none; }
 .basis-label { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 2px; }
 .basis-label > rr0-input-basis .basis-mark { margin-left: 0; }
 .basis-mark[data-basis="assumed"], .basis-mark[data-basis="derived"] { font-style: italic; }
+/* A passage of an interview is being linked to a value (see SightingEditorElement.pointSource): every value it may be linked to says so. */
+rr0-input-basis[data-pointing] .basis-mark { opacity: 1; outline: 2px solid var(--glow); outline-offset: 2px; }
+:is(label, .field):has(rr0-input-basis[data-pointing]:not([hidden])) { cursor: copy; }
+:is(label, .field):has(rr0-input-basis[data-pointing]:not([hidden])) :is(input, select, textarea, rr0-input-quantity, rr0-date-input, rr0-duration-input) {
+  pointer-events: none; }
 /* Turned to make a hypothesis fit: nothing is judged against it (see Basis), and it does not read as one of the account's own. */
 .basis-mark[data-basis="fitted"] { font-style: italic; border-style: dotted; }
 .basis-window { width: min(26em, 92vw); padding: 18px 20px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--ground-raised); color: var(--ink); box-shadow: 0 12px 32px rgba(0, 0, 0, .3); }
@@ -165,6 +170,39 @@ rr0-input-basis[hidden] { display: none; }
 
   connectedCallback(): void {
     this.build()
+    BasisInputElement.connected.add(this)
+    this.toggleAttribute("data-pointing", BasisInputElement.pointedIn !== undefined && BasisInputElement.within(this, BasisInputElement.pointedIn))
+  }
+
+  disconnectedCallback(): void {
+    BasisInputElement.connected.delete(this)
+  }
+
+  /** Those on a page: what a passage may be linked to is looked for among them, not through a whole editor (see point). */
+  private static readonly connected = new Set<BasisInputElement>()
+  /** The root a passage is being linked to a value in (see point), for a pill drawn meanwhile (a section opened) to say it may be picked. */
+  private static pointedIn?: ShadowRoot | Document
+
+  /**
+   * Says on every pill under `root`, through the shadow roots between them, that a value may be picked for a passage (see
+   * SightingEditorElement.pointSource), or no longer when `root` is undefined; returns those that have a value to say it of.
+   */
+  static point(root: ShadowRoot | Document | undefined): BasisInputElement[] {
+    BasisInputElement.pointedIn = root
+    const marks: BasisInputElement[] = []
+    for (const mark of BasisInputElement.connected) {
+      const inside = root !== undefined && BasisInputElement.within(mark, root)
+      mark.toggleAttribute("data-pointing", inside)
+      if (inside && !mark.hidden) marks.push(mark)
+    }
+    return marks
+  }
+
+  /** Whether `element` is under `root`, through the shadow roots between them. */
+  static within(element: Element, root: ShadowRoot | Document): boolean {
+    let at: Node = element.getRootNode()
+    while (at !== root && at instanceof ShadowRoot) at = at.host.getRootNode()
+    return at === root
   }
 
   set messages(messages: BasisInputMessages) {
@@ -180,6 +218,17 @@ rr0-input-basis[hidden] { display: none; }
   /** What the value stands on; undefined is "stated", with nothing more said. */
   get entry(): BasisEntry | undefined {
     return this.shown
+  }
+
+  /**
+   * Says the value rests on `source`, picked from where it was said rather than in the window (a passage of an interview pointed at a
+   * field): reported as a change in the window is. A free basis (assumed, fitted) rests on nothing: what the witness said makes it "stated".
+   */
+  adoptSource(source: ValueSource): void {
+    const held = this.shown
+    const basis: Basis = !held || held.basis === "assumed" || held.basis === "fitted" ? "stated" : held.basis
+    this.entry = { ...held, basis, source }
+    this.dispatchEvent(new CustomEvent("basischange", { detail: { entry: this.shown }, bubbles: true, composed: true }))
   }
 
   set entry(entry: BasisEntry | undefined) {

@@ -16,7 +16,7 @@ import type { UfoLanguage } from "./messages/index.js"
 import type { InterviewMessages } from "./messages/InterviewMessages.js"
 import type { SightingFileEditor } from "./SightingFileEditor.js"
 import { InterviewMedia } from "./messages/InterviewMedia.js"
-import { INTERVIEW_CHANGE_EVENT, INTERVIEW_SEEK_EVENT, QUESTIONNAIRE_FEED_EVENT, QUESTIONNAIRE_SEND_EVENT, type QuestionnaireSend } from "./interviewEvents.js"
+import { INTERVIEW_CHANGE_EVENT, INTERVIEW_LINK_VALUE_EVENT, INTERVIEW_SEEK_EVENT, QUESTIONNAIRE_FEED_EVENT, type InterviewLinkValue, QUESTIONNAIRE_SEND_EVENT, type QuestionnaireSend } from "./interviewEvents.js"
 import type { QuestionnaireForm } from "./QuestionnaireForm.js"
 import { register as registerInterview } from "./InterviewElement.js"
 import type { InterviewElement } from "./InterviewElement.js"
@@ -365,6 +365,17 @@ export class InterviewEditorElement extends HTMLElement {
    * What was taken out in this session, to put it back while the page stays: by `segment:nth` for a stretch (the nth taken out of that
    * segment), `segment:all` for a whole turn. Never written anywhere: the file published keeps no trace of it.
    */
+  /**
+   * Whether a turn of the witness offers to be linked to a value of their observation (see INTERVIEW_LINK_VALUE_EVENT): set by a host that
+   * links it. An attribute, `links-values`: the case editor says it before this element is loaded, which a field would have lost.
+   */
+  get linksValues(): boolean {
+    return this.hasAttribute("links-values")
+  }
+
+  set linksValues(links: boolean) {
+    this.toggleAttribute("links-values", links)
+  }
   private readonly takenOut = new Map<string, string>()
   /** What the popover is about: words selected in a passage, as offsets in it, or a passage taken out (its whole when "all"). */
   private redactTarget?: { kind: "selection", index: number, from: number, to: number } | { kind: "bar", index: number, nth: number | "all", restorable?: string }
@@ -1149,6 +1160,14 @@ export class InterviewEditorElement extends HTMLElement {
       menu.setKinds(moments.length > 0
         ? moments.map(moment => ({ value: String(moment.at), label: m.momentLabel.replace("{k}", moment.label).replace("{text}", moment.note ?? InterviewFile.clock(moment.at)) }))
         : [{ value: "", label: m.noMoments, disabledReason: m.noMoments }])
+    }
+    // What the witness says here is the source of a value of their observation, pointed at in its editor by the host (see
+    // SightingEditorElement.pointSource): offered where a host does it, a case.
+    if (this.linksValues && json.speakers?.[segment.speaker]?.role === "witness" && !segment.redacted) {
+      tools.append(button(m.linkValue, () => {
+        const detail: InterviewLinkValue = { segment: index, refs: (segment.refs ?? []).map(ref => ({ ...ref })), quote: InterviewFile.said(segment) ?? "" }
+        this.dispatchEvent(new CustomEvent(INTERVIEW_LINK_VALUE_EVENT, { bubbles: true, composed: true, detail }))
+      }))
     }
     if (!segment.redacted) tools.append(button(m.editTurn, () => this.editTurn(index)))
     // Whose voice it is: what a transcription leaves to say, once per voice a service told apart, else turn by turn (see

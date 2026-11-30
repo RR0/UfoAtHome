@@ -68,6 +68,8 @@ export interface InterviewMessages extends InputFileMessages {
   selectionOnePassage: string
   reviewedBy: string
   linkMoment: string
+  /** Links a turn to a value of the recording it tells of, pointed at in the recording's editor (see ValueSource.said). */
+  linkValue: string
   momentLabel: string
   unlinkMoment: string
   noMoments: string

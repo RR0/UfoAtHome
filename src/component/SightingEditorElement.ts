@@ -1,7 +1,8 @@
 import { QuantityElement } from "./QuantityElement.js"
 import { TimeSpan } from "../engine/model/TimeSpan.js"
 import { LensGhosts, type LensStateJson } from "../engine/instrument/LensGhost.js"
-import type { BasisEntry, BasisSourceMessages, SourceChoices } from "./BasisInputElement.js"
+import { BasisInputElement, type BasisEntry, type BasisSourceMessages, type SourceChoices } from "./BasisInputElement.js"
+import type { ValueSource } from "../engine/persistence/Provenance.js"
 import { PlayerIcons } from "./PlayerIcons.js"
 import { RecordingText } from "../engine/persistence/RecordingText.js"
 import type { NumberRange } from "../engine/persistence/Provenance.js"
@@ -2110,6 +2111,9 @@ export class SightingEditorElement extends HTMLElement {
     this.sourceSelect.addEventListener("change", () => this.selectUnit(this.sourceSelect.value))
     this.shapeTitleInput.addEventListener("input", () => this.updateShapeTitle())
     this.starsBetweenSelect.addEventListener("change", () => this.updateStarsBetween())
+    // Before anything under it: a field pointed at for a passage is picked, not edited (see pointSource).
+    this.shadow.addEventListener("click", event => this.pointed(event), true)
+    this.shadow.getElementById("point-cancel")!.addEventListener("click", () => this.endPointing(undefined))
     this.shapeRotationInput.addEventListener("input", () => this.updateShapeRotation())
     this.apparentWidthInput.addEventListener("input", () => this.typing(this.apparentWidthInput, () => this.onApparentWidthInput()))
     this.realWidthInput.addEventListener("input", () => this.typing(this.realWidthInput, () => this.onRealWidthInput()))
@@ -8045,6 +8049,76 @@ export class SightingEditorElement extends HTMLElement {
   set interviewSources(interviews: SourceChoices["interviews"]) {
     this.saidInterviews = interviews
     this.witnessErrorView?.refreshFields()
+  }
+
+  /** The passage being linked to a value (see pointSource), and what is told once one is picked or none. */
+  private pointing?: { source: ValueSource, done: (field: string | undefined) => void }
+  private pointDoneTimer?: ReturnType<typeof setTimeout>
+
+  /**
+   * Links a passage of an interview to the value it states, pointed at here rather than picked in a list: every value with a pill says it
+   * may be picked (the sections and tabs still open as ever, to reach the one wanted), a click on its field makes the passage its source
+   * (see BasisInputElement.adoptSource), and Escape or Cancel gives up. Resolves with the field's name, or undefined when given up.
+   *
+   * The value is the one the form shows, at the playhead, of the shape picked: "the colour at 02:30:03" is linked by going there, as it is
+   * typed. A menu of the recording's values would have had to name them by their place in its lists, and shown none.
+   */
+  pointSource(source: ValueSource, quote: string): Promise<string | undefined> {
+    this.endPointing(undefined)
+    clearTimeout(this.pointDoneTimer)
+    const banner = this.shadow.getElementById("point-banner")!
+    this.shadow.getElementById("point-text")!.textContent = this.messages.pointValue.replace("{quote}", quote)
+    this.shadow.getElementById("point-cancel")!.textContent = this.messages.pointCancel
+    banner.dataset.state = "pointing"
+    banner.hidden = false
+    BasisInputElement.point(this.shadow)
+    document.addEventListener("keydown", this.pointingKey, true)
+    return new Promise(resolve => { this.pointing = { source, done: resolve } })
+  }
+
+  private readonly pointingKey = (event: KeyboardEvent) => {
+    if (event.key !== "Escape" || !this.pointing) return
+    event.preventDefault()
+    this.endPointing(undefined)
+  }
+
+  /** A click while a passage is being linked: on a field with a pill, the passage is its source; anywhere else, the click is the page's. */
+  private pointed(event: Event): void {
+    const pointing = this.pointing
+    if (!pointing) return
+    let mark: BasisInputElement | undefined
+    for (const target of event.composedPath()) {
+      if (target === this) break
+      if (!(target instanceof Element)) continue
+      if (target.id === "point-banner") return
+      if (target instanceof BasisInputElement) mark = target
+      else if (target.matches("label, .field")) mark = target.querySelector<BasisInputElement>(`${BasisInputElement.TAG}[data-pointing]:not([hidden])`) ?? undefined
+      if (mark) break
+    }
+    if (!mark || mark.hidden) return
+    event.preventDefault()
+    event.stopPropagation()
+    mark.adoptSource(pointing.source)
+    const name = mark.closest(".basis-label")?.firstChild?.textContent?.trim()
+      ?? mark.closest("label, .field")?.textContent?.trim() ?? ""
+    this.endPointing(name)
+  }
+
+  /** Ends the linking of a passage, saying which field it went to for a moment, or nothing when it was given up. */
+  private endPointing(field: string | undefined): void {
+    const pointing = this.pointing
+    if (!pointing) return
+    this.pointing = undefined
+    BasisInputElement.point(undefined)
+    document.removeEventListener("keydown", this.pointingKey, true)
+    const banner = this.shadow.getElementById("point-banner")!
+    if (field === undefined) banner.hidden = true
+    else {
+      banner.dataset.state = "done"
+      this.shadow.getElementById("point-text")!.textContent = this.messages.pointDone.replace("{field}", field)
+      this.pointDoneTimer = setTimeout(() => { banner.hidden = true }, 4000)
+    }
+    pointing.done(field)
   }
 
   /**

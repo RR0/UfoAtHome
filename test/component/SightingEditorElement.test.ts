@@ -7932,6 +7932,29 @@ describe("SightingEditorElement witness error model", () => {
     expect(label.querySelector(".law")!.textContent).toBe("")
   })
 
+  it("links a passage to the value clicked while pointing, and gives up on Escape", async () => {
+    const element = await mount()
+    const root = element.shadowRoot!
+    root.getElementById("add-shape")!.click()
+    const sighting = (element as unknown as { ufoElement: { sighting: { provenance: { paths(): string[], at(path: string): { basis: string, source?: unknown } | undefined } } } }).ufoElement.sighting
+    // Given up: nothing is linked, and the banner goes.
+    const givenUp = element.pointSource({ said: { segment: 1 } }, "“green”")
+    expect(root.getElementById("point-banner")!.hidden).toBe(false)
+    expect(root.getElementById("color")!.closest("label")!.querySelector("rr0-input-basis")!.hasAttribute("data-pointing")).toBe(true)
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }))
+    expect(await givenUp).toBeUndefined()
+    expect(root.getElementById("point-banner")!.hidden).toBe(true)
+    expect(root.getElementById("color")!.closest("label")!.querySelector("rr0-input-basis")!.hasAttribute("data-pointing")).toBe(false)
+    // Pointed at: the click on the field's label links it, and edits nothing.
+    const linked = element.pointSource({ said: { segment: 2 } }, "“green”")
+    const label = root.getElementById("color")!.closest("label")!
+    label.click()
+    expect(await linked).toBe(label.querySelector(".basis-label")!.firstChild!.textContent!.trim())
+    const path = sighting.provenance.paths().find(candidate => candidate.endsWith(".shape.color"))!
+    expect(sighting.provenance.at(path)).toMatchObject({ basis: "stated", source: { said: { segment: 2 } } })
+    expect(root.getElementById("point-text")!.textContent).toContain(label.querySelector(".basis-label")!.firstChild!.textContent!.trim())
+  })
+
   it("keeps the witness's Moon gauge in the account, and makes their size factor individual", async () => {
     const element = await mount()
     const root = element.shadowRoot!

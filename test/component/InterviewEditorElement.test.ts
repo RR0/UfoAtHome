@@ -441,6 +441,24 @@ describe("What the summary shows is what the file holds, and the other way round
     expect(edited(changes).proofreading.witness.status).toBe("approved")
   })
 
+  it("offers, where its host links them, to link a turn of the witness to the value it states", async () => {
+    files["https://example.org/d/interview.json"] = dialogue
+    const { element } = await make({ ...event(), url: "interview.json" })
+    const tool = () => [...element.shadowRoot!.querySelectorAll<HTMLButtonElement>(`#exchanges .turn[data-segment="4"] .turn-tools button`)]
+      .find(button => button.textContent === "Link to a value…")
+    tabs(element)[1].click()
+    await wait(100)
+    expect(tool()).toBeUndefined()
+    element.linksValues = true
+    tabs(element)[0].click()
+    tabs(element)[1].click()
+    await wait(100)
+    const asked: unknown[] = []
+    element.addEventListener("interviewlinkvalue", event => asked.push((event as CustomEvent).detail))
+    tool()!.click()
+    expect(asked).toEqual([expect.objectContaining({ segment: 4, quote: "Then it left." })])
+  })
+
   it("takes a whole turn out and puts it back while its text is known", async () => {
     files["https://example.org/d/interview.json"] = dialogue
     const { element, changes } = await make({ ...event(), url: "interview.json" })

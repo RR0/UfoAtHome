@@ -33,7 +33,7 @@ import type { SightingTime } from "../engine/model/Sighting.js"
 import type { CaseTrack } from "./CaseSession.js"
 import type { AgentRef } from "../engine/interpretation/Interpretation.js"
 import { CaseTemplates, type CaseStart } from "../engine/questionnaire/CaseTemplate.js"
-import { INTERVIEW_CHANGE_EVENT, INTERVIEW_SEEK_EVENT, QUESTIONNAIRE_FEED_EVENT, QUESTIONNAIRE_SEND_EVENT, type QuestionnaireSend } from "./interviewEvents.js"
+import { INTERVIEW_CHANGE_EVENT, INTERVIEW_LINK_VALUE_EVENT, INTERVIEW_SEEK_EVENT, QUESTIONNAIRE_FEED_EVENT, type InterviewLinkValue, QUESTIONNAIRE_SEND_EVENT, type QuestionnaireSend } from "./interviewEvents.js"
 import type { InterviewJson, InterviewMedium, InterviewPassage } from "../engine/persistence/interviewJson.js"
 import type { SourceChoices } from "./BasisInputElement.js"
 import { FormatVersion, FormatVersionError } from "../engine/persistence/FormatVersion.js"
@@ -538,6 +538,9 @@ export class CaseEditorElement extends HTMLElement {
     this.interviewElement.addEventListener(QUESTIONNAIRE_SEND_EVENT, event => void this.sendCase((event as CustomEvent<QuestionnaireSend>).detail))
     this.interviewElement.addEventListener(QUESTIONNAIRE_FEED_EVENT, event => void this.feedObservation((event as CustomEvent<{ event: InterviewEvent, json: InterviewJson, report: (count: number) => void }>).detail))
     this.interviewElement.addEventListener(INTERVIEW_SEEK_EVENT, event => void this.followToObservation((event as CustomEvent<{ sighting?: string, at: number }>).detail))
+    // A turn of the witness linked to the value it states, pointed at in their observation (see SightingEditorElement.pointSource).
+    this.interviewElement.setAttribute("links-values", "")
+    this.interviewElement.addEventListener(INTERVIEW_LINK_VALUE_EVENT, event => void this.linkValue((event as CustomEvent<InterviewLinkValue>).detail))
     this.editor.addEventListener("caseloaded", event => {
       event.preventDefault()
       const { json, url } = (event as CustomEvent<{ json: unknown, url?: string }>).detail
@@ -1278,6 +1281,30 @@ export class CaseEditorElement extends HTMLElement {
         open: () => void this.showInterview(interview).then(() => this.interviewElement.revealSegment(passage.index))
       }
     })
+  }
+
+  /**
+   * A turn of the interview on show is to be linked to the value it states: the observation it tells of is shown (the one of its first
+   * moment, else the one of whom the interview was held with), at that moment when it is linked to one, and the value is pointed at there.
+   */
+  private async linkValue(link: InterviewLinkValue): Promise<void> {
+    const session = this.session
+    const interview = this.currentInterview
+    // One of several interviews without an id cannot be named in what is written (see SaidIn.interview).
+    if (!session || !interview || (session.interviews.length > 1 && interview.id === undefined)) return
+    const ref = link.refs[0]
+    const observers = session.tracks.filter(candidate => candidate.kind === "observer")
+    const track = (ref?.sighting === undefined ? undefined : observers.find(candidate => (candidate.event.id ?? session.proposedId(candidate)) === ref.sighting))
+      ?? session.intervieweesOf(interview).find(candidate => candidate.kind === "observer")
+      ?? observers[0]
+    if (!track) return
+    this.listShown = false
+    await this.showTrack(track)
+    if (ref) this.editor.seekTo(ref.at)
+    // As the window's list of passages names it (see showInterviewSources): the only interview of a case needs no id.
+    const said = { ...(session.interviews.length === 1 ? {} : { interview: interview.id }), segment: link.segment }
+    const quote = link.quote.length > 120 ? `${link.quote.slice(0, 117)}…` : link.quote
+    await this.editor.pointSource({ said }, this.messages.quoted.replace("{text}", quote))
   }
 
   /** A passage of an interview was followed to the moment it tells of: the observation is shown at that time. */

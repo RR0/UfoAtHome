@@ -81,6 +81,7 @@ export const interviewMessages_es: InterviewMessages = {
   selectionOnePassage: "La selección debe caber en un solo pasaje no retirado.",
   reviewedBy: "{name} ha revisado",
   linkMoment: "Vincular a un momento…",
+  linkValue: "Vincular a un valor…",
   momentLabel: "Momento {k} · {text}",
   unlinkMoment: "Quitar este vínculo",
   noMoments: "La observación aún no tiene momentos con nombre.",

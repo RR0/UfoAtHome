@@ -81,6 +81,7 @@ export const interviewMessages_en: InterviewMessages = {
   selectionOnePassage: "The selection has to stay within one passage not taken out.",
   reviewedBy: "{name} has proofread",
   linkMoment: "Link to a moment…",
+  linkValue: "Link to a value…",
   momentLabel: "Moment {k} · {text}",
   unlinkMoment: "Remove this link",
   noMoments: "The observation has no named moment yet.",

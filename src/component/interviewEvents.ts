@@ -13,6 +13,20 @@ export const INTERVIEW_CHANGE_EVENT = "interviewchange"
 export const INTERVIEW_SEEK_EVENT = "interviewseek"
 
 /**
+ * Sent, and bubbling, when the author asks to link a turn to the value of the observation it states (see ValueSource.said): `detail` is the turn's
+ * `segment` index, the moments it is linked to (`refs`, the observation shown at the first), and what is said in it (`quote`). Offered only
+ * where a host does it (see InterviewEditorElement.linksValues).
+ */
+export const INTERVIEW_LINK_VALUE_EVENT = "interviewlinkvalue"
+
+/** What a link to a value asks (see INTERVIEW_LINK_VALUE_EVENT). */
+export interface InterviewLinkValue {
+  segment: number
+  refs: { sighting?: string, at: number }[]
+  quote: string
+}
+
+/**
  * Sent, and bubbling, when the author asks that a questionnaire's answers be set in the witness's observation (see QuestionnaireFeed): `detail` holds
  * the interview's `event` and its transcript `json`; the host that does it calls `detail.report` with how many values it set.
  */

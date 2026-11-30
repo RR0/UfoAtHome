@@ -15,6 +15,11 @@ import type { SightingLabels } from "./SightingLabels.js"
  * via `loadSightingEditorMessages`. */
 export interface SightingEditorMessages extends SectionFoldMessages, TimelineTracksMessages, InputFileMessages, PositionInputMessages, SightingLabels {
   sectionIndex: string
+  /** A passage of an interview is being linked to a value (see SightingEditorElement.pointSource): what to do, with the passage as {quote}. */
+  pointValue: string
+  pointCancel: string
+  /** Said once linked, with the field's name as {field}. */
+  pointDone: string
   /** The grip between the index of a group's sections and the section shown beside the render (see SectionFolds.indexIn). */
   resizeSectionIndex: string
   oval: string
