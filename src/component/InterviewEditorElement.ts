@@ -184,11 +184,13 @@ const TEMPLATE = `
   .redact-note:empty { display: none; }
   .redact-note.error { color: var(--error); }
   /* Each turn: its time, which plays from there; what is taken out as a label that says how much, and puts it back while it is known. */
-  #exchanges .turn { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); column-gap: 14px; padding: 8px 10px; }
-  #exchanges .turn > .turn-time { grid-row: 1; grid-column: 1; }
+  /* The time and the name at the top of a long turn: a third row takes what the words need beyond them (two rows shared it, and put the
+     name half way down a turn of a minute). */
+  #exchanges .turn { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: 14px; padding: 8px 10px; }
+  #exchanges .turn > .turn-time { grid-row: 1; grid-column: 1; align-self: start; }
   #exchanges .turn > .who { grid-column: 1; align-self: start; }
   #exchanges .turn > :not(.who, .turn-time) { grid-column: 2; }
-  #exchanges .turn > .said, #exchanges .turn > .redacted { grid-row: 1 / span 2; }
+  #exchanges .turn > .said, #exchanges .turn > .redacted { grid-row: 1 / span 3; }
   #exchanges .turn.goes-on > .who, #exchanges .turn.is-redacted > .who { display: block; visibility: hidden; }
   /* The name is the menu of whose voice it is (see speakerMenu): a turn going on with the same voice shows it on its hover, to be said
      another's. */
