@@ -76,10 +76,14 @@ describe("PoherAnswers", () => {
     expect(answers.of({ durationSeconds: 20 })[0].firm).toBe(false)
   })
 
-  it("names a red light red-orange and a green one green, a question only RR0's version asks; nothing of a blue one", () => {
-    expect(answers.of({ colors: ["#ff6020"] })).toEqual([{ question: "Color.RedOrange", firm: true }])
-    expect(answers.of({ colors: ["#39ff14"] })).toEqual([{ question: "Color.Green", firm: true }])
-    expect(answers.of({ colors: ["#2040ff"] })).toEqual([])
+  it("names a red light red-orange firmly, a green one green not firmly, and a blue one green not firmly, a light called blue being so often green", () => {
+    expect(answers.of({ colors: ["#ff2010"] })).toEqual([{ question: "Color.RedOrange", firm: true }])
+    expect(answers.of({ colors: ["#39ff14"] })).toEqual([{ question: "Color.Green", firm: false }])
+    expect(answers.of({ colors: ["#2040ff"] })).toEqual([{ question: "Color.Green", firm: false }])
+    // A dim light has no hue: a white one may have been any colour.
+    expect(answers.of({ colors: ["#ffffff"] })).toEqual([{ question: "Color.White", firm: false }])
+    // Orange may have been yellow, which is in none of the classes.
+    expect(answers.of({ colors: ["#ff9900"] })).toEqual([{ question: "Color.RedOrange", firm: false }])
   })
 
   it("answers what an eye saw as seen with the naked eye, which only RR0's version asks about", () => {

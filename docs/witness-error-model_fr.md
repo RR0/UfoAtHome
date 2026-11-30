@@ -220,6 +220,45 @@ qu'une marge par image clé :
 
 Moins de dix dimensions, chacune avec sa loi. C'est ce qui garde la recherche ci-dessous traitable.
 
+### Couleur : des catégories, pas un angle
+
+Une couleur n'est pas un nombre avec une dispersion : c'est un nom, et ce qu'un nom dit de la couleur réelle de
+la lumière est un ensemble de catégories (`ColourReport`), tiré de ce que la littérature trouve sur les petites
+lumières de nuit (novembre 2026, après la remarque d'A. Cousyn : des témoins disent bleue une lumière verte) :
+
+- **Sous un certain éclat, aucune teinte.** Entre le seuil où l'on voit une lumière ponctuelle et celui où l'on
+  en voit la teinte (*l'intervalle photochromatique*), elle paraît blanche. L'intervalle est petit pour le
+  rouge, nommé jusqu'aux plus faibles lumières, et grand pour le vert, le bleu et le jaune `[Holmes 1941]`
+  `[Hill 1947]`. À l'œil nu, on ne voit au mieux que la couleur des étoiles de première magnitude. Une lumière
+  dite blanche peut donc avoir été de n'importe quelle couleur.
+- **Le vert et le bleu ne se distinguent pas dans une petite lumière faible.** Montré par les travaux de l'US
+  Navy sur les signaux colorés (1947, DTIC AD0636631) et par la tritanopie des petits champs
+  `[Willmer & Wright 1945]` ; c'est pourquoi le feu de navigation vert est si souvent rapporté bleu
+  `[Hendry 1979]`.
+- **La nuit déplace les teintes.** La part des bâtonnets les déplace vers le bleu-vert (Purkinje ;
+  `[Pokorny et al. 2006]`), l'intensité vers le jaune ou le bleu (Bezold-Brücke, `[Purdy 1931]`), l'éclairage
+  public au sodium ou à LED déplace le point blanc (argumenté, sans mesure sur des témoins), et un tout petit
+  point faible change de couleur d'un éclat à l'autre.
+- **La mémoire tire vers la catégorie.** Même après une seconde, une couleur est rappelée plus près du centre
+  de sa catégorie et loin de ses frontières `[Bae et al. 2015]` ; dans les langues qui n'ont qu'un mot pour le
+  vert et le bleu (`[Lindsey & Brown 2002]`), bleu contre vert ne dit rien.
+
+Les ensembles : blanc → toutes ; rouge → rouge, orange ; orange → orange, rouge, jaune ; jaune → jaune, blanc,
+orange ; vert → vert, bleu ; bleu → bleu, vert, violet, blanc ; violet → violet, bleu. Les opposés (rouge et vert)
+ne sont jamais confondus, sauf par un témoin daltonien ou dans la scintillation d'une étoile ou d'une planète
+basse sur l'horizon, chacun un cas à part. **Statut : mécanismes consolidés, ensembles argumentés** : il n'existe
+pas de matrice de confusion publiée des noms de couleur pour des lumières ponctuelles de nuit, et les ensembles
+sont à calibrer sur les tableaux de Hill.
+
+Où il sert : la question de couleur de la matrice de Poher (`PoherAnswers`) n'est répondue fermement que si
+toutes les couleurs que la lumière a pu avoir tombent dans la même classe. Une lumière rouge est rouge à orange
+à coup sûr ; une blanche, verte ou orange ne l'est pas ; une bleue répond vert, pas fermement. Seule une réponse
+ferme écarte un phénomène.
+
+Reste à faire : faire dépendre les ensembles de l'éclat de la lumière quand une lecture le donne (plus brillante
+qu'environ +1 pour le rouge et le bleu, 0 pour le vert et le jaune, pour voir une teinte ; plus faible que +2,
+aucune), de l'adaptation du témoin et de l'éclairage public, et la confusion des opposés près de l'horizon.
+
 ## Les variantes sont des observations, trouvées à partir d'une hypothèse
 
 ### Pas des variations de champs

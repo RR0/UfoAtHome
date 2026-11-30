@@ -314,6 +314,11 @@ witnesses of the 1962 Green Bank meteor shower gave "almost every colour" `[Drak
 **Use**: down-weight colour for brief, bright or dim nocturnal stimuli; map a reported blue light to
 green in the aircraft model.
 
+Done (November 2026): `ColourReport` gives the categories a reported colour may truly have been in, from the
+photochromatic interval `[Holmes 1941]` `[Hill 1947]`, green/blue confusion of small dim lights (US Navy 1947,
+`[Willmer & Wright 1945]`), the shifts of night vision and memory `[Bae et al. 2015]`; Poher's colour answer is
+firm only when they fall in one class. See witness-error-model.md, "Colour".
+
 ### Stereotypes and vocabulary
 **Status: consolidated (two independent drawing studies), single study for vocabulary.**
 - People who claim a sighting draw fewer stereotype features (domes, portholes, legs) than

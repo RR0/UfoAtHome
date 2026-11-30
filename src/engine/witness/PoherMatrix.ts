@@ -1,3 +1,4 @@
+import { ColourReport, type ColourCategory } from "./ColourReport.js"
 import type { ErrorKind, ErrorModel } from "./WitnessError.js"
 import type { WitnessConditions } from "../model/Account.js"
 
@@ -223,9 +224,14 @@ export class PoherAnswers {
     if (facts.count !== undefined) add(facts.count > 1 ? "ObjectsCount.Several" : "ObjectsCount.Single")
     if (facts.aligned) add("Formation.Line")
     if (facts.round !== undefined) add(facts.round ? "ObjectShape.Round" : "ObjectShape.Other", false)
-    if (facts.colors && facts.colors.length > 0) {
-      const color = facts.colors.length > 1 ? "Color.MutipleLights" : PoherAnswers.colorClass(facts.colors[0])
-      if (color) add(color)
+    if (facts.colors && facts.colors.length > 1) add("Color.MutipleLights")
+    else if (facts.colors?.length === 1) {
+      // Firm only when every colour the light may truly have had falls in the same class (see ColourReport): a red one stays red to
+      // orange, a white or a green one may have been another colour, and a blue one most likely green, so it answers green, not firmly.
+      const reported = ColourReport.category(facts.colors[0])
+      const answered = reported === "blue" ? "green" : reported
+      const color = answered && PoherAnswers.colorClass(answered)
+      if (reported && color) add(color, ColourReport.firmIn(reported, PoherAnswers.colorClass))
     }
     if (facts.brightness !== undefined && facts.brightness >= 0.5) add("Luminosity.Intense", false)
     if (facts.observers !== undefined) add(facts.observers > 1 ? "IndependentWitnessesCount.Several" : "IndependentWitnessesCount.Single", this.conditions?.independent !== false)
@@ -234,16 +240,8 @@ export class PoherAnswers {
     return answers
   }
 
-  /** White, red to orange, or green to blue-green, by its hue: what the colour classes ask (green being RR0's); none for another colour. */
-  private static colorClass(color: string): string | undefined {
-    const match = /^#([0-9a-f]{6})$/i.exec(color)
-    if (!match) return undefined
-    const value = parseInt(match[1], 16)
-    const [r, g, b] = [(value >> 16) & 255, (value >> 8) & 255, value & 255]
-    const max = Math.max(r, g, b)
-    const min = Math.min(r, g, b)
-    if (max - min < 40) return "Color.White"
-    if (r === max && g < r * 0.85 && b < r * 0.6) return "Color.RedOrange"
-    return g === max && r < g * 0.7 ? "Color.Green" : undefined
+  /** White, red to orange, or green to blue-green: what the colour classes ask (green being RR0's); none for another colour. */
+  private static colorClass(category: ColourCategory): string | undefined {
+    return category === "white" ? "Color.White" : category === "red" || category === "orange" ? "Color.RedOrange" : category === "green" ? "Color.Green" : undefined
   }
 }

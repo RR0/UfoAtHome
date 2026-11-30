@@ -201,6 +201,42 @@ keyframe:
 
 Fewer than ten dimensions, each with a law. This is what keeps the search below tractable.
 
+### Colour: categories, not an angle
+
+A colour is not a number with a spread: it is a name, and what a name says of the light's true colour is a set
+of categories (`ColourReport`), drawn from what the literature finds of small lights at night (November 2026,
+after A. Cousyn's remark that witnesses say blue of a green light):
+
+- **Below a brightness, no hue at all.** Between the threshold at which a point light is seen and the one at
+  which its hue is (the *photochromatic interval*), it looks white. The interval is small for red, which is
+  named down to the faintest lights, and large for green, blue and yellow `[Holmes 1941]` `[Hill 1947]`.
+  Naked-eye observers see the colour of first-magnitude stars at best. A light called white may therefore
+  have been any colour.
+- **Green and blue are not told apart in a small dim light.** Shown by the US Navy's work on coloured
+  signals (1947, DTIC AD0636631) and by small-field tritanopia `[Willmer & Wright 1945]`; it is why the green
+  navigation light is so often reported blue `[Hendry 1979]`.
+- **Night moves hues.** The rods' share moves them toward blue-green (Purkinje; `[Pokorny et al. 2006]`),
+  intensity toward yellow or blue (Bezold-Brücke, `[Purdy 1931]`), sodium or LED street lighting moves the
+  white point (argued, no measure on witnesses), and a tiny faint spot changes colour from flash to flash.
+- **Memory pulls toward the category.** Even after a second, a colour is recalled nearer its category's
+  centre and away from the boundaries `[Bae et al. 2015]`; in languages with one word for green and blue
+  (`[Lindsey & Brown 2002]`), blue against green says nothing.
+
+The sets: white → any; red → red, orange; orange → orange, red, yellow; yellow → yellow, white, orange;
+green → green, blue; blue → blue, green, violet, white; violet → violet, blue. Opposites (red and green)
+are never confused, except by a colour-blind witness or in the scintillation of a star or a planet low on
+the horizon, each a case of its own. **Status: mechanisms consolidated, sets argued**: there is no published
+confusion matrix of colour names for point lights at night, and the sets are to be calibrated on Hill's
+tables.
+
+Where it is used: Poher's colour question (`PoherAnswers`) is answered firmly only when every colour the
+light may truly have had falls in the same class. A red light is red to orange for sure; a white, green or
+orange one is not; a blue one answers green, not firmly. Only a firm answer rules a phenomenon out.
+
+Not done yet: making the sets depend on the light's brightness when a reading gives it (a magnitude
+brighter than about +1 for red and blue, 0 for green and yellow, to see a hue at all; fainter than +2, none),
+on the witness's adaptation and on the street lighting, and the confusion of opposites near the horizon.
+
 ## Variants are observations, found from a hypothesis
 
 ### Not field variations
