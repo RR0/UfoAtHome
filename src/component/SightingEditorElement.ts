@@ -7979,7 +7979,7 @@ export class SightingEditorElement extends HTMLElement {
   }
 
   /** The moments the case's interviews tell of (see passages), marked on the bar. */
-  private cited: { at: number, quote: string }[] = []
+  private cited: { at: number, quote: string, open: () => void }[] = []
   private citedDrawn = ""
 
   /** Marks `cited` on the bar, each going to its instant when pressed: drawn again when the recording's length is known or changes. */
@@ -7999,7 +7999,8 @@ export class SightingEditorElement extends HTMLElement {
       mark.style.left = `${Math.min(Math.max((moment.at * 1000) / duration, 0), 1) * 100}%`
       mark.title = moment.quote
       mark.setAttribute("aria-label", moment.quote)
-      mark.addEventListener("click", () => this.seekTo(moment.at))
+      // Its passage, in the interview: what the mark is the sign of (a seek alone showed nothing new, the playhead being there already).
+      mark.addEventListener("click", () => moment.open())
       return mark
     }))
   }
@@ -8067,7 +8068,7 @@ export class SightingEditorElement extends HTMLElement {
     this.cited = (passages ?? []).map(passage => {
       const moment = momentAt(passage.at)
       const name = moment ? this.said.read(moment.label) : undefined
-      return { at: passage.at, quote: name ? `${name} · ${passage.said}` : passage.said }
+      return { at: passage.at, quote: name ? `${name} · ${passage.said}` : passage.said, open: passage.open }
     })
     this.refreshCitedMarks()
     const list = this.shadow.getElementById("moment-passages")!

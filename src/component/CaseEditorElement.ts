@@ -1284,7 +1284,7 @@ export class CaseEditorElement extends HTMLElement {
         clock: InterviewFile.clock(passage.at, true),
         said: said === "" ? where : `${InterviewFile.speakerName(json, passage.speaker)}${this.messages.colon}${this.messages.quoted.replace("{text}", said.length > 120 ? `${said.slice(0, 117)}…` : said)}`,
         where,
-        open: () => void this.showInterview(interview).then(() => this.interviewElement.revealSegment(passage.index))
+        open: () => void this.showInterview(interview).then(() => this.interviewElement.revealSegment(passage.index, passage.range))
       }
     })
   }

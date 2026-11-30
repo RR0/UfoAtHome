@@ -643,13 +643,25 @@ export class CaseElement extends HTMLElement {
       const player = block.querySelector(SIGHTING_ELEMENT_NAME) as SightingElement | null
       if (!entry || !player) continue
       const id = entry.event.id
-      const moments: { at: number, quote?: string }[] = []
+      const moments: { at: number, quote?: string, open?: () => void }[] = []
       if (id !== undefined) interviews.forEach((interview, at) => {
         const json = transcripts[at]
         if (!json || !Array.isArray(json.segments)) return
         // An interview's file may not say whom it was held with: the case's event does.
         const held = { ...json, interviewOf: json.interviewOf ?? interview.event.interviewOf } as Parameters<typeof InterviewFile.passagesAbout>[0]
-        for (const passage of InterviewFile.passagesAbout(held, id)) moments.push({ at: passage.at, quote: passage.text ?? "" })
+        // Pressed, the mark opens the interview beside the replay, which it then follows to the passage (see followReplay), the replay put
+        // back at the moment once the interview is open.
+        const index = this.entries.indexOf(interview)
+        for (const passage of InterviewFile.passagesAbout(held, id)) {
+          const open = () => void (async () => {
+            if (!this.shown.has(index)) await this.open(index)
+            // This very player, without naming its account: named, the player loads it again (see SightingElement.seekTo), back at 0.
+            player.seekTo(passage.at)
+            // Its transcript may still be on its way: followed again once it has come.
+            for (const after of [300, 1200]) window.setTimeout(() => this.followReplay(), after)
+          })()
+          moments.push({ at: passage.at, quote: passage.text ?? "", open })
+        }
       })
       player.citedMoments = moments.sort((a, b) => a.at - b.at)
     }
@@ -671,7 +683,17 @@ export class CaseElement extends HTMLElement {
     const rank = new Map(this.listed().map(({ index }, place) => [index, place]))
     const blocks = [...this.shown.entries()].sort(([a], [b]) => (rank.get(a) ?? a) - (rank.get(b) ?? b)).map(([, block]) => block)
     if (blocks.length === this.openEvents.children.length && blocks.every((block, place) => this.openEvents.children[place] === block)) return
-    this.openEvents.replaceChildren(...blocks)
+    // Only what is out of place is moved, the rest left where it is: laid out all again, a player taken out and put back started its
+    // replay over (an interview opened beside it from a mark of its bar put it back at 0). Moved without being taken out where the
+    // browser can (moveBefore), the replay it holds then going on.
+    const list = this.openEvents as HTMLElement & { moveBefore?: (node: Node, child: Node | null) => void }
+    for (const child of [...list.children]) if (!blocks.includes(child as HTMLElement)) child.remove()
+    blocks.forEach((block, place) => {
+      const there = list.children[place] ?? null
+      if (there === block) return
+      if (typeof list.moveBefore === "function" && block.isConnected && block.parentNode === list) list.moveBefore(block, there)
+      else list.insertBefore(block, there)
+    })
   }
 
   /** The events as the history lists them: in the order of time, or each reading under the observation it reads (see grouping). */

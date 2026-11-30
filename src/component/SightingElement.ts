@@ -640,7 +640,7 @@ export class SightingElement extends HTMLElement {
   }
 
   /** The moments of the observation on show that something outside it points at (see UfoElement.citedMoments). */
-  set citedMoments(moments: ReadonlyArray<{ at: number, quote?: string }>) {
+  set citedMoments(moments: ReadonlyArray<{ at: number, quote?: string, open?: () => void }>) {
     this.sceneElement.ufoElement.citedMoments = moments
   }
 
