@@ -1306,9 +1306,10 @@ export class CaseEditorElement extends HTMLElement {
     // As the window's list of passages names it (see showInterviewSources): the only interview of a case needs no id.
     const said = { ...(session.interviews.length === 1 ? {} : { interview: interview.id }), segment: link.segment, ...(link.range ? { range: link.range } : {}) }
     const quote = link.quote.length > 120 ? `${link.quote.slice(0, 117)}…` : link.quote
-    const field = await this.editor.pointSource({ said }, this.messages.quoted.replace("{text}", quote))
-    // Linked: back to the turn, which now says what it is the source of. Given up: the observation stays, as the author may look on.
-    if (field === undefined || this.current !== track) return
+    await this.editor.pointSource({ said }, this.messages.quoted.replace("{text}", quote))
+    // Back to where the author left the interview, linked or given up: the turn, which says what it is now the source of. Not when they
+    // went elsewhere meanwhile (another event opened).
+    if (this.current !== track) return
     this.listShown = false
     await this.showInterview(interview)
     void this.interviewElement.revealSegment(link.segment, link.range)
