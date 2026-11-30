@@ -115,7 +115,7 @@ describe("The sweep of a case's uncertain place and date, in its editor", () => 
     expect(element.shadowRoot!.querySelector(".verdict")!.textContent).toBe("conditional (only if at the place assumed): plausible as written, becomes conditional (holds in 2 of 4 scenarios)")
     expect(text).toContain("depends on the wind")
     expect(text).toContain("Sky alerts")
-    expect(text).toMatch(/Mars incompatible in every scenario: w1/)
+    expect(text).toMatch(/Mars incompatible in the 4 scenarios explored: w1/)
     // The telling scenarios are ticked: the best where it holds, the worst where it fails.
     const ticks = [...element.shadowRoot!.querySelectorAll<HTMLInputElement>("input[type=checkbox]")]
     expect(ticks.filter(tick => tick.checked)).toHaveLength(2)

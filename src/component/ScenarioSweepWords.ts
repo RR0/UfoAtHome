@@ -15,11 +15,16 @@ export class ScenarioSweepWords {
   constructor(private readonly m: ScenarioSweepMessages, private readonly placeName: (placeId: string) => string, private readonly language: string) {
   }
 
-  /** "conditional (only if at Groom Lake Road)", "robust exclusion". */
+  /**
+   * "conditional (only if at Groom Lake Road)", "excluded in the 4 scenarios explored". A verdict the same in every scenario is said with how
+   * many were played, never as robust: it holds over the scenarios explored and says nothing of the others (A. Cousyn, November 2026). With
+   * none played, the conditions do not touch it, and it is the verdict as written.
+   */
   robustness(verdict: RobustnessVerdict): string {
+    if (verdict.robustness !== "conditional" && verdict.played === 0) return verdict.asWritten === "plausible" ? this.m.asWrittenPlausible : this.m.asWrittenExcluded
     switch (verdict.robustness) {
-      case "robust-plausible": return this.m.robustPlausible
-      case "robust-exclusion": return this.m.robustExclusion
+      case "robust-plausible": return this.m.robustPlausible.replace("{played}", String(verdict.played))
+      case "robust-exclusion": return this.m.robustExclusion.replace("{played}", String(verdict.played))
       case "conditional": return this.m.conditional.replace("{where}", this.where(verdict.onlyIf))
     }
   }
@@ -34,9 +39,10 @@ export class ScenarioSweepWords {
     return `${from}, ${to}`
   }
 
-  /** The whole verdict, with how many scenarios it holds in. */
+  /** The whole verdict, with how many scenarios a conditional one holds in (one the same in all already says how many). */
   sentence(verdict: RobustnessVerdict): string {
-    const held = verdict.independent ? "" : ` (${this.m.holdsIn.replace("{holds}", String(verdict.holds)).replace("{played}", String(verdict.played))})`
+    if (verdict.robustness !== "conditional" && verdict.played === 0) return this.evolution(verdict)
+    const held = verdict.independent || verdict.robustness !== "conditional" ? "" : ` (${this.m.holdsIn.replace("{holds}", String(verdict.holds)).replace("{played}", String(verdict.played))})`
     return `${this.robustness(verdict)}${this.m.colon}${this.evolution(verdict)}${held}`
   }
 
@@ -51,7 +57,7 @@ export class ScenarioSweepWords {
   static grouped(alerts: readonly SkyAlert[]): (SkyAlert & { accounts: string[] })[] {
     const groups = new Map<string, SkyAlert & { accounts: string[] }>()
     for (const alert of alerts) {
-      const key = `${alert.candidate}|${alert.robustness}|${JSON.stringify(alert.onlyIf ?? {})}`
+      const key = `${alert.candidate}|${alert.robustness}|${alert.played ?? ""}|${JSON.stringify(alert.onlyIf ?? {})}`
       const group = groups.get(key) ?? { ...alert, accounts: [] }
       if (alert.eventId) group.accounts.push(alert.eventId)
       groups.set(key, group)
@@ -60,10 +66,10 @@ export class ScenarioSweepWords {
     return [...groups.values()].sort((a, b) => rank[a.robustness] - rank[b.robustness])
   }
 
-  /** An alert of the sky: "Venus incompatible in every scenario". */
+  /** An alert of the sky: "Venus incompatible in the 4 scenarios explored". */
   alert(alert: SkyAlert): string {
     const template = alert.robustness === "robust-exclusion" ? this.m.alertExcluded : alert.robustness === "robust-plausible" ? this.m.alertPlausible : this.m.alertConditional
-    return template.replace("{name}", alert.label).replace("{where}", this.where(alert.onlyIf))
+    return template.replace("{name}", alert.label).replace("{played}", String(alert.played ?? 0)).replace("{where}", this.where(alert.onlyIf))
   }
 
   /** A scenario, as a reader reads it: its place, on its date at its time. */

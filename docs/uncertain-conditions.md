@@ -231,6 +231,13 @@ robust", "excluded in every scenario: only its own choice made it plausible", "b
 verdicts are the **alerts**, grouped by candidate: "Venus incompatible in every scenario: w3-1, w2-1, …", the astronomical alert
 the GEIPAN considers for 2027, with its robustness to the place and the date.
 
+**Said without "robust" (2026-11-30).** A. Cousyn's reservation: a verdict the same in every scenario holds over the scenarios
+explored, and says nothing of those that were not, all the more when the places and dates stay uncertain. "Robust" claimed more.
+The interface now says it with the count: "plausible explanation in the 4 scenarios explored", "excluded in the 4 scenarios
+explored", "plausible as written, stays so in each", "Venus incompatible in the 6 scenarios explored"; a verdict no condition moves
+is the verdict as written. The format's values (`robust-plausible`, `keep: "robust"`) are unchanged, so no file has to be rewritten;
+this note keeps the old word where it records what was found before.
+
 ### Where it runs
 
 - `node --import tsx scripts/scenario-sweep.ts <case.json> [--lang=fr] [--keep=…] [--write] [--json=out.json]`: prints each

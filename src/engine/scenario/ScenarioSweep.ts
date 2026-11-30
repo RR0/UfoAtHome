@@ -106,13 +106,15 @@ export interface AccountSweep {
   skyNote?: string
 }
 
-/** The alert of a candidate of the sky whose verdict is robust, or conditional: "Venus incompatible in every scenario". */
+/** The alert of a candidate of the sky whose verdict is the same in every scenario played, or conditional: "Venus incompatible in the 4 scenarios explored". */
 export interface SkyAlert {
   eventId?: string
   candidate: string
   label: string
   robustness: Robustness
   onlyIf?: OnlyIf
+  /** How many scenarios it was played in: a verdict the same in all of them holds over those and says nothing of the others. */
+  played?: number
 }
 
 /** What the sweep made of a whole case. */
@@ -519,7 +521,7 @@ export class ScenarioSweep {
       .filter(replay => replay.kind !== "star" || replay.verdict.robustness !== "robust-exclusion")
       .map(replay => ({
         ...(account.eventId ? { eventId: account.eventId } : {}), candidate: replay.candidate, label: replay.label,
-        robustness: replay.verdict.robustness, ...(replay.verdict.onlyIf ? { onlyIf: replay.verdict.onlyIf } : {})
+        robustness: replay.verdict.robustness, played: replay.verdict.played, ...(replay.verdict.onlyIf ? { onlyIf: replay.verdict.onlyIf } : {})
       })))
   }
 }

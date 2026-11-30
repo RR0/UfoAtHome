@@ -12,7 +12,7 @@ export interface ScenarioSweepMessages {
   /** While it runs: `{done}` steps of `{total}`. */
   running: string
   failed: string
-  /** The three verdicts. */
+  /** The verdicts the same in the `{played}` scenarios explored: never said robust, which would claim more than the scenarios explored. */
   robustPlausible: string
   robustExclusion: string
   /** Conditional, `{where}` saying where it holds. */
