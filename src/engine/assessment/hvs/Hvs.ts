@@ -15,6 +15,12 @@ export interface HvsExplanation {
   explained: boolean
   by: "confrontation" | "declared"
   readings?: number
+  /**
+   * True when only a reading resting on values fitted to it reproduces the element: it is then not explained, the agreement being the
+   * fitting and not a finding (see Basis "fitted"), and counts only in the upper end of the coverage's envelope. A hypothesis is not to be
+   * credited with what was turned to make it fit (A. Cousyn, November 2026).
+   */
+  fitted?: boolean
 }
 
 /** What a hypothesis is worth against one observation. */
@@ -73,6 +79,8 @@ export interface HvsReading {
   /** The phenomena its bodies are instances of (see InterpretationKinds.phenomena). */
   phenomena: ReadonlySet<string>
   outcomes?: ReadingOutcomes
+  /** The paths of its values marked "fitted": turned to make it fit, so that what it reproduces only through them is no finding. */
+  fitted?: readonly string[]
 }
 
 /**
@@ -187,37 +195,45 @@ export class Hvs {
     for (const element of counted) {
       const confronted = element.phenomenon ? Hvs.confronted(element, readings) : undefined
       found[element.id] = confronted === undefined ? { explained: declared.has(element.id), by: "declared" }
-        : { explained: confronted.explained, by: "confrontation", ...(confronted.readings > 1 ? { readings: confronted.readings } : {}) }
+        : {
+          explained: confronted.explained, by: "confrontation", ...(confronted.readings > 1 ? { readings: confronted.readings } : {}),
+          ...(confronted.fitted ? { fitted: true } : {})
+        }
     }
     return found
   }
 
   /**
    * Whether a reading reproduces what was said of the element's phenomenon, at its instant or at every one, and how many readings were
-   * confronted on it: undefined when none of them compared anything of that phenomenon. A reading that reproduces it is enough.
+   * confronted on it: undefined when none of them compared anything of that phenomenon. A reading that reproduces it is enough, unless it
+   * rests on values fitted to it: then `fitted` says that only such a reading does, and the element is not explained.
    */
-  private static confronted(element: CaseElementJson, readings: readonly HvsReading[]): { explained: boolean, readings: number } | undefined {
+  private static confronted(element: CaseElementJson, readings: readonly HvsReading[]): { explained: boolean, readings: number, fitted: boolean } | undefined {
     const { sourceId, t } = element.phenomenon!
     const verdicts = readings.flatMap(reading => {
       const pairs = Object.entries(reading.outcomes ?? {}).filter(([pair]) => {
         const slash = pair.indexOf("/")
         return pair.slice(slash + 1) === sourceId && (t === undefined || Number(pair.slice(0, slash)) === t)
       })
-      return pairs.length === 0 ? [] : [pairs.every(([, agrees]) => agrees)]
+      return pairs.length === 0 ? [] : [{ agrees: pairs.every(([, agrees]) => agrees), fitted: (reading.fitted?.length ?? 0) > 0 }]
     })
-    return verdicts.length === 0 ? undefined : { explained: verdicts.some(Boolean), readings: verdicts.length }
+    if (verdicts.length === 0) return undefined
+    const explained = verdicts.some(verdict => verdict.agrees && !verdict.fitted)
+    return { explained, readings: verdicts.length, fitted: !explained && verdicts.some(verdict => verdict.agrees) }
   }
 
   /**
    * The share of `elements` explained. Its envelope runs from the share explained when no inference counts (the protocol counts them "and
-   * marks them as less sure": this is how sure) up to the share preferred.
+   * marks them as less sure": this is how sure) up to the share preferred, or up to the share a reading reproduces through values fitted to
+   * it, which is how much the fitting could claim and no more.
    */
   private static coverage(elements: readonly CaseElementJson[], found: Record<string, HvsExplanation>): HvsScore {
     if (elements.length === 0) return { preferred: 0, envelope: [0, 0] }
     const explained = elements.filter(element => found[element.id]?.explained)
     const sure = explained.filter(element => element.status === "observed")
+    const fitted = elements.filter(element => found[element.id]?.fitted)
     const preferred = explained.length / elements.length
-    return { preferred, envelope: [sure.length / elements.length, preferred] }
+    return { preferred, envelope: [sure.length / elements.length, (explained.length + fitted.length) / elements.length] }
   }
 
   /**

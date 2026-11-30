@@ -118,6 +118,17 @@ describe("One evaluation per observation", () => {
     expect(result.hypotheses[0].explanations.E1).toEqual({ explained: true, by: "confrontation", readings: 2 })
   })
 
+  it("credits no hypothesis with what only a reading resting on fitted values reproduces, which it counts in the upper end of the coverage only", () => {
+    const elements = [element("E1", "observed", { phenomenon: { sourceId: "light" } }), element("E2")]
+    const fitted = (id: string, outcomes: Record<string, boolean>): HvsReading => ({ ...reading(id, ["SkyLantern"], outcomes), fitted: ["interpretation.wind.fromDeg"] })
+    const alone = one(elements, { hypotheses: [{ id: "l", phenomenon: "SkyLantern", explains: ["E2"] }] }, [fitted("v1", { "0/light": true })])
+    expect(alone.hypotheses[0].explanations.E1).toEqual({ explained: false, by: "confrontation", fitted: true })
+    expect(alone.hypotheses[0].csRaw).toEqual({ preferred: 0.5, envelope: [0.5, 1] })
+    // A variant that reproduces it on nothing fitted explains it, whatever a fitted one does.
+    const both = one(elements, { hypotheses: [{ id: "l", phenomenon: "SkyLantern" }] }, [fitted("v1", { "0/light": true }), reading("v2", ["SkyLantern"], { "0/light": true })])
+    expect(both.hypotheses[0].explanations.E1).toEqual({ explained: true, by: "confrontation", readings: 2 })
+  })
+
   it("takes the context factor said for an observation in place of the hypothesis's own", () => {
     const hvs: HvsJson = {
       hypotheses: [{ id: "drone", explains: ["E1", "E2", "E3"], plausibility: { existence: 0.8, frequency: 0.8, compatibility: 0.8, context: 0.5 } }],

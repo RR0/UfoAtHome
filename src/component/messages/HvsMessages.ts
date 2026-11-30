@@ -54,6 +54,8 @@ export interface HvsMessages {
     explainedDeclared: string
     notExplainedDeclared: string
     /** Beside an element confronted with several readings of a hypothesis, the best of which counts: `{n}`. */
+    /** Reproduced only by a reading resting on values fitted to it: not explained, the agreement being the fitting. */
+    fittedOnly: string
     variants: string
   }
   hypotheses: {

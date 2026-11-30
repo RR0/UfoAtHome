@@ -36,6 +36,7 @@ export const hvsMessages_fr = {
     notExplainedByReading: "non expliqué : la lecture ne le reproduit pas",
     explainedDeclared: "expliqué, selon l'analyste",
     notExplainedDeclared: "non expliqué, selon l'analyste",
+    fittedOnly: "non expliqué : seule une lecture reposant sur des valeurs ajustées pour elle le reproduit, et cet accord est l'ajustement, pas un constat",
     variants: "la meilleure de {n} lectures confrontées"
   },
   hypotheses: {

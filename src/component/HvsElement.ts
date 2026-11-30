@@ -75,6 +75,7 @@ td.number { text-align: right; }
 td.mark[data-explained="true"] { color: var(--ok, #2e8b3e); }
 td.mark[data-explained="false"] { color: color-mix(in srgb, currentColor 60%, transparent); }
 td.mark[data-by="confrontation"] { font-weight: 700; }
+td.mark[data-fitted] { color: var(--warn, #d9822b); }
 tr[data-discriminating] td:first-child::after { content: " ◆"; font-size: 10px; opacity: .7; }
 tr[data-counted="false"] td { color: color-mix(in srgb, currentColor 55%, transparent); }
 tr[data-dominant] td { font-weight: 600; }
@@ -234,13 +235,20 @@ ${HintElement.CSS}
           id: event.id!,
           label: this.said.read(event.title as SaidText | undefined) ?? event.id!,
           phenomena: InterpretationKinds.phenomena(interpretation, kinds),
-          ...(result ? { outcomes: result.outcomes } : {})
+          ...(result ? { outcomes: result.outcomes } : {}),
+          fitted: HvsElement.fittedOf(recording)
         })
       }
       if (this.input !== input) return
       this.loaded.set(id, { ...(account ? { account } : {}), readings })
     }
     this.draw()
+  }
+
+  /** The paths of a reading's values marked "fitted" (see HvsReading.fitted). */
+  private static fittedOf(recording: unknown): string[] {
+    const { provenance } = Provenance.strip(recording as never)
+    return provenance.paths().filter(path => provenance.at(path)?.basis === "fitted")
   }
 
   private draw(): void {
@@ -419,9 +427,10 @@ ${HintElement.CSS}
         if (!explanation) continue
         cell.dataset.explained = String(explanation.explained)
         cell.dataset.by = explanation.by
-        cell.textContent = explanation.explained ? "✓" : "✗"
+        if (explanation.fitted) cell.dataset.fitted = ""
+        cell.textContent = explanation.explained ? "✓" : explanation.fitted ? "≈" : "✗"
         const how = explanation.by === "confrontation"
-          ? explanation.explained ? e.explainedByReading : e.notExplainedByReading
+          ? explanation.explained ? e.explainedByReading : explanation.fitted ? e.fittedOnly : e.notExplainedByReading
           : explanation.explained ? e.explainedDeclared : e.notExplainedDeclared
         cell.title = explanation.readings ? `${how} · ${e.variants.replace("{n}", String(explanation.readings))}` : how
       }
