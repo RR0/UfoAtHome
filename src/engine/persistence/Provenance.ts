@@ -156,6 +156,18 @@ export interface ProvenanceEntry {
   of?: unknown
 }
 
+/**
+ * The element of a list a path goes through, said otherwise than by its place: what it is known by (`id=…`, `sourceId=…`, `t=…`,
+ * whichever it has first), and how long the list was. A keyframe has nothing to be known by but its instant, which moving it changes;
+ * the length tells such a move, the list as long as it was, from a keyframe taken away.
+ */
+export interface StepAnchor {
+  /** What the element is known by, or undefined for an element that has nothing to be: its place is then all there is. */
+  identity?: string
+  /** How many elements the list held. */
+  length: number
+}
+
 /** A plain JSON object — what the walk descends into. Arrays are walked too, by index. */
 type JsonObject = Record<string, unknown>
 
@@ -177,6 +189,13 @@ type JsonObject = Record<string, unknown>
  * (see NarrativeClaim.path) — one vocabulary, so a claim can be stored without translation.
  */
 export class Provenance {
+
+  /**
+   * Which element of each list on its way a path goes through, kept so the path can follow it (see follow): one per step of the path,
+   * set only at the steps that are an index. Never written to the file, where what a value rests on sits on the value itself; it is only
+   * the path in memory that an index can leave behind. Apart from the entries, which are what was said and are handed out as they are.
+   */
+  private readonly anchors = new Map<string, (StepAnchor | undefined)[]>()
 
   private constructor(private readonly entries: Map<string, ProvenanceEntry>) {
   }
@@ -267,6 +286,72 @@ export class Provenance {
     } else {
       this.entries.set(path, entry)
     }
+    // Said anew by a caller that named the place it holds now: anchored there at the next follow.
+    this.anchors.delete(path)
+  }
+
+  /**
+   * Moves every path to where its value now is in `json`, the recording as it is about to be written, and forgets the paths whose value
+   * is gone.
+   *
+   * A path names the elements of a list by their place ("timeline.keyframes.3"), and the place of an element changes whenever one is put
+   * before it or taken away: a keyframe added at the start would hand the colour said of the fourth to the fifth. So each entry keeps what
+   * the elements on its way are known by (see StepAnchor) and the path is put back on them here: an element found elsewhere in its list
+   * takes its path there; one with nothing to be known by keeps its place; one known by nothing found any more is the same element moved
+   * (a keyframe moved in time) when its list is as long as it was, and gone with its provenance otherwise. An entry not yet anchored (just
+   * set, by a caller that named the place it holds now) is anchored on what is there.
+   *
+   * Paths stay what everything else names a value by, the file, the claims of a draft and a report's table alike: only the index in them
+   * moves.
+   */
+  follow(json: unknown): void {
+    const followed: [string, ProvenanceEntry, (StepAnchor | undefined)[]][] = []
+    for (const [path, entry] of this.entries) {
+      const steps = path.split(".")
+      const anchors: (StepAnchor | undefined)[] = []
+      let at: unknown = json
+      let gone = false
+      for (let index = 0; index < steps.length && !gone; index++) {
+        if (Array.isArray(at) && /^\d+$/.test(steps[index])) {
+          const kept = this.anchors.get(path)?.[index]
+          const place = Provenance.placeOf(at, Number(steps[index]), kept)
+          if (place === undefined) {
+            gone = true
+            break
+          }
+          steps[index] = String(place)
+          anchors[index] = { identity: Provenance.identityOf(at[place]), length: at.length }
+        }
+        at = typeof at === "object" && at !== null ? (at as JsonObject)[steps[index]] : undefined
+      }
+      if (gone) continue
+      followed.push([steps.join("."), entry, anchors])
+    }
+    this.entries.clear()
+    this.anchors.clear()
+    for (const [path, entry, anchors] of followed) {
+      this.entries.set(path, entry)
+      if (anchors.length > 0) this.anchors.set(path, anchors)
+    }
+  }
+
+  /** Where in `list` the element `anchor` knew at `place` is now, or undefined when it is gone (see follow). */
+  private static placeOf(list: unknown[], place: number, anchor: StepAnchor | undefined): number | undefined {
+    if (anchor === undefined || anchor.identity === undefined) return place
+    if (place < list.length && Provenance.identityOf(list[place]) === anchor.identity) return place
+    const found = list.findIndex(element => Provenance.identityOf(element) === anchor.identity)
+    if (found >= 0) return found
+    return list.length === anchor.length && place < list.length ? place : undefined
+  }
+
+  /** What an element of a list is known by, whatever moves it: its `id`, its `sourceId` (a shape in a keyframe), or its instant `t`. */
+  private static identityOf(element: unknown): string | undefined {
+    if (typeof element !== "object" || element === null || Array.isArray(element)) return undefined
+    const held = element as JsonObject
+    if (typeof held.id === "string") return `id=${held.id}`
+    if (typeof held.sourceId === "string") return `sourceId=${held.sourceId}`
+    if (typeof held.t === "number") return `t=${held.t}`
+    return undefined
   }
 
   /** Forgets everything known about `path` and everything under it — what an author editing a
@@ -275,6 +360,7 @@ export class Provenance {
     for (const known of this.entries.keys()) {
       if (known === path || known.startsWith(`${path}.`)) {
         this.entries.delete(known)
+        this.anchors.delete(known)
       }
     }
   }
@@ -289,6 +375,7 @@ export class Provenance {
   static strip<T>(json: T): { recording: T, provenance: Provenance } {
     const provenance = new Provenance(new Map())
     const recording = Provenance.stripValue(json, [], provenance) as T
+    provenance.follow(recording)
     return { recording, provenance }
   }
 

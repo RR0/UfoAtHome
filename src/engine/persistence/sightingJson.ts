@@ -195,7 +195,10 @@ export interface SightingRecordingJson {
 
 
 export function toSightingJson(sighting: Sighting): SightingRecordingJson {
-  return Provenance.restore(plainSightingJson(sighting), sighting.provenance)
+  const plain = plainSightingJson(sighting)
+  // Each path put back on the element it was said of, wherever the editing since has moved it (see Provenance.follow).
+  sighting.provenance.follow(plain)
+  return Provenance.restore(plain, sighting.provenance)
 }
 
 /**

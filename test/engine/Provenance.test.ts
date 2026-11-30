@@ -255,4 +255,57 @@ describe("Provenance and what a value rests on", () => {
     expect(provenance.at("time")?.rationale).toEqual(rationale)
     expect(Provenance.restore(stripped, provenance)).toEqual({ time: { value: "1950", basis: "derived", rationale } })
   })
+
+  describe("follow", () => {
+    const said = { interview: "i1", segment: 4 }
+    const colour = (t: number, ids: string[]) => ({ t, shapes: ids.map(sourceId => ({ sourceId, shape: { color: "orange" } })) })
+    const wrapped = { value: "orange", basis: "stated", source: { said } }
+
+    it("keeps a value's source on its keyframe when one is put before it", () => {
+      const { recording, provenance } = Provenance.strip({ timeline: { keyframes: [{ t: 0, shapes: [{ sourceId: "a", shape: { color: wrapped } }] }] } })
+      const edited = { timeline: { keyframes: [colour(-500, ["a"]), ...recording.timeline.keyframes] } }
+
+      provenance.follow(edited)
+
+      expect(provenance.paths()).toEqual(["timeline.keyframes.1.shapes.0.shape.color"])
+      expect(Provenance.restore(edited, provenance).timeline.keyframes[1].shapes[0].shape.color).toEqual({ value: "orange", source: { said } })
+      expect(edited.timeline.keyframes[0].shapes[0].shape.color).toBe("orange")
+    })
+
+    it("follows a shape whose place in its keyframe changed, by its sourceId", () => {
+      const { recording, provenance } = Provenance.strip({ timeline: { keyframes: [{ t: 0, shapes: [
+        { sourceId: "a", shape: { color: "white" } }, { sourceId: "b", shape: { color: wrapped } }] }] } })
+      const [a, b] = recording.timeline.keyframes[0].shapes
+
+      provenance.follow({ timeline: { keyframes: [{ t: 0, shapes: [b, { sourceId: "c", shape: { color: "red" } }, a] }] } })
+
+      expect(provenance.paths()).toEqual(["timeline.keyframes.0.shapes.0.shape.color"])
+    })
+
+    it("keeps it on a keyframe moved in time, the list as long as it was", () => {
+      const { provenance } = Provenance.strip({ timeline: { keyframes: [colour(0, ["a"]), { t: 1000, shapes: [{ sourceId: "a", shape: { color: wrapped } }] }] } })
+
+      provenance.follow({ timeline: { keyframes: [colour(0, ["a"]), colour(1500, ["a"])] } })
+
+      expect(provenance.at("timeline.keyframes.1.shapes.0.shape.color")?.source).toEqual({ said })
+    })
+
+    it("forgets it with the element taken away, rather than handing it to the next", () => {
+      const { provenance } = Provenance.strip({ decor: [{ id: "lamp", eastM: { value: 3, basis: "measured" } }, { id: "wall", eastM: 8 }] })
+
+      provenance.follow({ decor: [{ id: "wall", eastM: 8 }] })
+
+      expect(provenance.paths()).toEqual([])
+    })
+
+    it("anchors a path just set where it points now", () => {
+      const provenance = Provenance.empty()
+      provenance.set("timeline.groups.1.starsBetween", { basis: "stated", source: { said } })
+      provenance.follow({ timeline: { groups: [{ id: "g1" }, { id: "g2", starsBetween: "none" }] } })
+
+      provenance.follow({ timeline: { groups: [{ id: "g0" }, { id: "g1" }, { id: "g2", starsBetween: "none" }] } })
+
+      expect(provenance.paths()).toEqual(["timeline.groups.2.starsBetween"])
+    })
+  })
 })
