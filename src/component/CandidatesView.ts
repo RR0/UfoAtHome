@@ -43,6 +43,11 @@ export interface CandidatesHost {
   burning(): { reentries: ReentryJson[], fireballs: ReentryJson[] }
   /** The aircraft of the traffic record, the recording's start in ms UTC, and what is known of each — while there is a record. */
   traffic(): { tracks: AircraftTrack[], startMs: number, describe(track: AircraftTrack): AircraftDescription | undefined } | undefined
+  /**
+   * The recording as it would be written, for the search to be run again only when something it reads has changed (see refresh): the
+   * account, the place, the time, the instrument and the readings kept are all in it.
+   */
+  recordingText?(): string
   /** The interpretations of the account: its own, and the readings of it a case holds, each with what it is called. */
   interpretations(): { id: string, label: string, interpretation: InterpretationJson }[]
   /**
@@ -152,6 +157,24 @@ export class CandidatesView {
   private readonly phenomenonOf = new Map<string, Tracked>()
 
   private variants: Variant[] = []
+  /** What the variants were last searched from (see searchKey). */
+  private searched?: string
+
+  /**
+   * What the search reads, as one text: the recording as written, the error model, the words (a variant's label is in them), and what came
+   * later than it (the satellites' archive, the traffic record, the case's readings). Undefined where the host cannot say: searched always.
+   */
+  private searchKey(words: string): string | undefined {
+    const text = this.host.recordingText?.()
+    if (text === undefined) return undefined
+    const traffic = this.host.traffic()
+    const burning = this.host.burning()
+    return JSON.stringify([
+      text, this.host.model().id, words, this.host.satellites()?.passes.length ?? -1, traffic ? [traffic.tracks.length, traffic.startMs] : -1,
+      burning.reentries.length, burning.fireballs.length,
+      this.host.interpretations().map(({ id, label, interpretation }) => [id, label, interpretation])
+    ])
+  }
   private shown?: Variant
   private readonly open = new Set<string>()
 
@@ -377,7 +400,13 @@ export class CandidatesView {
     const m = this.host.messages().candidates
     const statement = this.statement()
     const start = this.host.start()
-    this.variants = statement && start ? new CandidateSearch(this.host.model(), this.host.conditions()).search(statement, this.tracks(statement)) : []
+    // The search goes through every body of the sky, satellite, aircraft and reading: 1.4 s for Saint-Lô, which every opening of the
+    // Summary paid though nothing had changed. Run again only when what it reads has.
+    const searched = this.searchKey(m.title)
+    if (searched === undefined || searched !== this.searched) {
+      this.variants = statement && start ? new CandidateSearch(this.host.model(), this.host.conditions()).search(statement, this.tracks(statement)) : []
+      this.searched = searched
+    }
     const title = Object.assign(document.createElement("h3"), { className: "section-title", textContent: m.title })
     const nodes: Node[] = [title]
     this.loadPoher()

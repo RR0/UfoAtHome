@@ -7060,7 +7060,8 @@ export class SightingEditorElement extends HTMLElement {
     if (open && tab.getAttribute("aria-controls") === "group-weather") this.syncSkyParts()
     if (open && tab.getAttribute("aria-controls") === "group-shape") this.showPhenomenonPartWithContent()
     // The candidates read the account, the place and the time as they stand now, which another section may just have changed.
-    if (open && tab.getAttribute("aria-controls") === "group-observation") this.candidatesView?.refresh()
+    // After the tab is drawn: the first search of a recording takes a second and more (Saint-Lô 1.4 s), the tab showing meanwhile.
+    if (open && tab.getAttribute("aria-controls") === "group-observation") requestAnimationFrame(() => setTimeout(() => this.candidatesView?.refresh(), 0))
     this.placeDecorItem()
     this.syncCanvasMode()
     this.refreshTimelineMarks()
@@ -7637,6 +7638,7 @@ export class SightingEditorElement extends HTMLElement {
     const label = (element: Element | null) => element?.closest<HTMLElement>("label") ?? undefined
     this.candidatesView = new CandidatesView({
       get sighting() { return editor.ufoElement.sighting },
+      recordingText: () => this.fileText(),
       messages: () => this.messages.witnessError,
       model: () => this.witnessErrorView.errorModel,
       conditions: () => this.ufoElement.sighting.account?.conditions,
