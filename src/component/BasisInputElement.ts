@@ -282,7 +282,7 @@ rr0-input-basis[hidden] { display: none; }
       readSource = this.drawSource(source, basis.value as Basis, labelled, () => write())
     }
     // A basis turned to a free one takes its source away with it: a hypothesis rests on nothing (see ValueSource).
-    basis.addEventListener("change", () => { drawSource(); write() })
+    basis.addEventListener("change", () => { drawSource(); write(); this.place() })
     const window = this.windowElement()
     const sourceShown = this.sourceKept && this.sourceWording !== undefined
     if (sourceShown) drawSource()
@@ -290,6 +290,24 @@ rr0-input-basis[hidden] { display: none; }
     WindowClose.popover(window, m.title)
     if (typeof window.showPopover === "function" && window.isConnected) window.showPopover()
     else window.hidden = false
+    this.place()
+    // The kind of source picked draws its own fields, which may make it too tall for where it stands.
+    source.addEventListener("change", () => this.place())
+  }
+
+  /**
+   * Above its pill when it does not fit under it and fits better above. The fallbacks of the CSS would say so, but Chrome kept it under
+   * a pill low in a panel that scrolls, half out of the screen (the stars between the lights of Saint-Lô, 2026-11-30): it is measured.
+   */
+  private place(): void {
+    const window = this.window
+    const mark = this.mark
+    if (!window || !mark || typeof window.showPopover !== "function" || !window.matches(":popover-open")) return
+    window.style.removeProperty("position-area")
+    const box = window.getBoundingClientRect()
+    const pill = mark.getBoundingClientRect()
+    const below = innerHeight - pill.bottom
+    if (box.bottom > innerHeight && pill.top > below) window.style.setProperty("position-area", "top span-right")
   }
 
   /** Which kind of thing a source names (see ValueSource): one at a time, which is how it is written. */

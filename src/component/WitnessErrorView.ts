@@ -26,17 +26,18 @@ export interface WitnessErrorHost {
   valueSources?(): { messages: BasisSourceMessages, choices: SourceChoices } | undefined
 }
 
-/** A field whose value an observer gave, and whose error the view says. */
+/** A field whose value an observer gave: its basis is said, and its error too when the studies measured one of its kind. */
 export interface WitnessField {
-  kind: ErrorKind
+  /** The kind of its error, for the law under it: none for a value whose error nobody measured (a colour, a halo), which has its basis only. */
+  kind?: ErrorKind
   /** The element its label and value stand in (see the form-section labels of sightingEditorTemplate). */
   label: HTMLElement
   /** What fires when the author types in it, for the basis to expire. */
   input: HTMLElement
   /** Where its provenance is kept (see Provenance), or undefined while it has no value to keep one about. */
   path(): string | undefined
-  /** Its value, in the unit of its kind. */
-  value(): number | undefined
+  /** Its value, in the unit of its kind: none asked of a field without a kind. */
+  value?(): number | undefined
 }
 
 /**
@@ -52,9 +53,11 @@ export class WitnessErrorView {
   static readonly CSS = `${BasisInputElement.CSS}${HintElement.CSS}
 :is(label, .field)[data-basis="assumed"] :is(input, .edtf-field input) { font-style: italic; }
 /* A field with its basis: its name with the pill under it, the two left of the value and its unit (see BasisInputElement.labelled), and
-   what is said of the value under them all, the law or an output ("0.1× the Moon"). */
-.app .form-section > :is(label, .field):has(> .basis-label > rr0-input-basis) > .basis-label { flex: 0 1 auto; min-width: 0; }
+   what is said of the value under them all, the law or an output ("0.1× the Moon"). A long name goes on two lines rather than the unit
+   alone on the next one (the ° of "Apparent width" in a column of 245 px). */
+.app .form-section > :is(label, .field):has(> .basis-label > rr0-input-basis) > .basis-label { flex: 0 1 auto; min-width: 0; max-width: 40%; }
 .app .form-section > :is(label, .field):has(> .basis-label > rr0-input-basis) > :is(.law, output) { flex: 1 0 100%; }
+.law:empty { display: none; }
 .law { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font: 400 12px/1.4 var(--sans); color: var(--ink-dim); }
 .law-symbol { color: var(--glow-dim); font-weight: 700; }
 .law-reset { color: var(--glow); }
@@ -105,6 +108,7 @@ export class WitnessErrorView {
       const after = name.nextSibling
       field.label.insertBefore(BasisInputElement.labelled(name, mark), after)
     } else field.label.prepend(mark)
+    // Under it, the law of its error, or, for a field without one, only the word that its basis went back to "stated".
     const law = document.createElement("span")
     law.className = "law"
     field.label.append(law)
@@ -142,7 +146,7 @@ export class WitnessErrorView {
     const basis: Basis = entry?.basis ?? "stated"
     const mark = field.label.querySelector<BasisInputElement>(BasisInputElement.TAG)!
     // Said again in the words of the moment, as the rest of the mark is.
-    mark.hows = WitnessError.HOW[field.kind].map(value => ({ value, label: m.how[value] ?? value }))
+    mark.hows = (field.kind ? WitnessError.HOW[field.kind] : []).map(value => ({ value, label: m.how[value] ?? value }))
     mark.messages = { title: m.basisTitle, basis: m.basis, basisField: m.basisField, howField: m.howField, rationaleField: m.rationaleField }
     const sources = this.host.valueSources?.()
     mark.sourceMessages = sources?.messages
@@ -150,15 +154,16 @@ export class WitnessErrorView {
     mark.entry = entry
     mark.hidden = field.path() === undefined
     field.label.dataset.basis = basis
-    const law = field.label.querySelector<HTMLElement>(".law")!
+    const kind = field.kind
+    const law = field.label.querySelector<HTMLElement>(":scope > .law")!
     if (reset) {
       this.showLaw(law, [Object.assign(document.createElement("span"), { className: "law-reset", textContent: m.basisReset.replace("{basis}", m.basis[reset]) })])
       return
     }
-    const value = field.value()
-    const resolutionDeg = field.kind === "angularSize" ? this.resolutionAt(field.path()) : undefined
+    const value = kind ? field.value?.() : undefined
+    const resolutionDeg = kind === "angularSize" ? this.resolutionAt(field.path()) : undefined
     const extra = resolutionDeg !== undefined ? { resolutionDeg } : {}
-    this.showLaw(law, value === undefined ? [] : this.lawNodes(this.model.law({ kind: field.kind, value, basis, how: entry?.how, ...extra }, this.conditions), field.kind))
+    this.showLaw(law, value === undefined || !kind ? [] : this.lawNodes(this.model.law({ kind, value, basis, how: entry?.how, ...extra }, this.conditions), kind))
   }
 
   /** The finest detail the instrument kept at the keyframe a field's path is in (see Sighting.resolutionDegAt): what a size measured then is known to within. */
@@ -228,7 +233,10 @@ export class WitnessErrorView {
     const path = field.path()
     if (path === undefined) return
     if (!entry) this.host.sighting.provenance.clear(path)
-    else this.host.sighting.provenance.set(path, { ...entry, ...(field.value() !== undefined ? { of: this.valueAt(path) } : {}) })
+    else {
+      const of = this.valueAt(path)
+      this.host.sighting.provenance.set(path, { ...entry, ...(of !== undefined ? { of } : {}) })
+    }
     this.host.changed()
     this.refreshField(field)
   }

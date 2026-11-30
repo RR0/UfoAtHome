@@ -7563,26 +7563,54 @@ export class SightingEditorElement extends HTMLElement {
       times.forEach((at, i) => { if (at <= t()) index = i })
       return index === -1 && times.length > 0 ? 0 : index
     }
+    // The observer's own keyframe at or before the playhead, which holds the pose shown.
+    const posePath = (input: HTMLInputElement, field: string) => () => {
+      const index = before(sighting().observerTrack.allKeyframes.map(keyframe => keyframe.t))
+      return index === -1 || input.value === "" ? undefined : `observerTrack.keyframes.${index}.pose.${field}`
+    }
+    // The picked shape's keyframe at or before the playhead, which holds the appearance and the size shown.
+    const shapePath = (field: string, input?: HTMLInputElement) => () => {
+      const keyframes = sighting().timeline.allKeyframes
+      const holdings = keyframes.filter(keyframe => keyframe.shapes.some(state => state.sourceId === this.currentSourceId))
+      const index = before(holdings.map(keyframe => keyframe.t))
+      if (index === -1 || input?.value === "") return undefined
+      const holding = holdings[index]
+      const shape = holding.shapes.findIndex(state => state.sourceId === this.currentSourceId)
+      // A look the shape does not hold (no rotation given) is not said: nothing to say a basis about, and the file would drop it.
+      if ((holding.shapes[shape].shape as unknown as Record<string, unknown>)[field] === undefined) return undefined
+      return `timeline.keyframes.${keyframes.indexOf(holding)}.shapes.${shape}.shape.${field}`
+    }
     this.witnessErrorView.attach({
       kind: "heading", label: this.headingInput.closest("label")!, input: this.headingInput,
-      path: () => {
-        const index = before(sighting().observerTrack.allKeyframes.map(keyframe => keyframe.t))
-        return index === -1 || this.headingInput.value === "" ? undefined : `observerTrack.keyframes.${index}.pose.headingDeg`
-      },
+      path: posePath(this.headingInput, "headingDeg"),
       value: () => this.numberOrUndefined(this.headingInput.value)
     })
     this.witnessErrorView.attach({
+      kind: "elevation", label: this.pitchInput.closest("label")!, input: this.pitchInput,
+      path: posePath(this.pitchInput, "pitchDeg"),
+      value: () => this.numberOrUndefined(this.pitchInput.value)
+    })
+    this.witnessErrorView.attach({ label: this.elevationInput.closest("label")!, input: this.elevationInput, path: posePath(this.elevationInput, "elevationM") })
+    this.witnessErrorView.attach({
       kind: "angularSize", label: this.apparentWidthInput.closest("label")!, input: this.apparentWidthInput,
-      path: () => {
-        const keyframes = sighting().timeline.allKeyframes
-        const index = before(keyframes.filter(keyframe => keyframe.shapes.some(state => state.sourceId === this.currentSourceId)).map(keyframe => keyframe.t))
-        if (index === -1 || this.apparentWidthInput.value === "") return undefined
-        const holding = keyframes.filter(keyframe => keyframe.shapes.some(state => state.sourceId === this.currentSourceId))[index]
-        const k = keyframes.indexOf(holding)
-        const shape = holding.shapes.findIndex(state => state.sourceId === this.currentSourceId)
-        return `timeline.keyframes.${k}.shapes.${shape}.shape.angular`
-      },
+      path: shapePath("angular", this.apparentWidthInput),
       value: () => this.numberOrUndefined(this.apparentWidthInput.value)
+    })
+    // What the witness said of the shape's look, whose error no study measured: its basis only, and the passage it comes from.
+    const looks: [HTMLInputElement, string][] = [
+      [this.colorInput, "color"], [this.transparencyInput, "transparency"], [this.haloScaleInput, "haloScale"],
+      [this.brightnessInput, "brightness"], [this.blurInput, "blur"], [this.shapeRotationInput, "angle"]
+    ]
+    for (const [input, field] of looks) this.witnessErrorView.attach({ label: input.closest("label")!, input, path: shapePath(field) })
+    // The stars between the lights is said of their group: its basis is the group's, found again by its id (see Provenance.follow).
+    this.witnessErrorView.attach({
+      label: this.starsBetweenRow, input: this.starsBetweenSelect,
+      path: () => {
+        const group = this.starsBetweenGroup()
+        if (!group?.starsBetween) return undefined
+        const index = (sighting().timeline.toJSON().groups ?? []).findIndex(written => written.id === group.id)
+        return index === -1 ? undefined : `timeline.groups.${index}.starsBetween`
+      }
     })
     const perception = this.shadow.getElementById("observerPerception")!.closest<HTMLElement>(".form-section")!
     this.witnessErrorView.placeObserverSections(perception)

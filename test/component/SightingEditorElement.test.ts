@@ -7918,6 +7918,20 @@ describe("SightingEditorElement witness error model", () => {
     expect(root.getElementById("heading")!.closest("label")!.querySelector(".law")!.textContent).toContain("45")
   })
 
+  it("marks the basis of the other values the witness gave, the shape's look and the gaze's tilt, with no law under them", async () => {
+    const element = await mount()
+    const root = element.shadowRoot!
+    root.getElementById("add-shape")!.click()
+    const label = root.getElementById("color")!.closest("label")!
+    expect(label.querySelector(".basis-label > rr0-input-basis")).not.toBeNull()
+    expect(root.getElementById("pitch")!.closest("label")!.querySelector(".basis-label > rr0-input-basis")).not.toBeNull()
+    label.querySelector("rr0-input-basis")!.dispatchEvent(new CustomEvent("basischange", { detail: { entry: { basis: "assumed", rationale: "the photo" } } }))
+    const sighting = (element as unknown as { ufoElement: { sighting: { provenance: { paths(): string[] } } } }).ufoElement.sighting
+    expect(sighting.provenance.paths().some(path => /^timeline\.keyframes\.\d+\.shapes\.\d+\.shape\.color$/.test(path))).toBe(true)
+    expect(label.dataset.basis).toBe("assumed")
+    expect(label.querySelector(".law")!.textContent).toBe("")
+  })
+
   it("keeps the witness's Moon gauge in the account, and makes their size factor individual", async () => {
     const element = await mount()
     const root = element.shadowRoot!
