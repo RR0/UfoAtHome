@@ -124,6 +124,13 @@ button.event-mark:focus-visible { outline: 2px solid var(--tl-sky); outline-offs
   bottom: calc(100% - var(--dot-y) - 1px); width: 1px; transform: translateX(-50%); background: var(--tl-line); pointer-events: none; }
 .event-card[data-nested]:has(+ .event-card[data-nested])::before { bottom: -1px; }
 .event-card[data-nested] .event-open::after { left: calc(-24px - 1px - var(--nest)); }
+/* The rail ends at the last event in time that is not set under another: past it, beside what is grouped under that one, it led nowhere
+   (Saint-Lô's interview under its only observation). Not where the column shows the marks alone: there those grouped stand on the rail, which goes on to
+   them. */
+@container not (max-width: 3rem) {
+  .event-card:not([data-nested]):not(:has(~ .event-card:not([data-nested], [hidden])))::after { bottom: calc(100% - var(--dot-y) - 1px); }
+  .event-card[data-nested]:not(:has(~ .event-card:not([data-nested], [hidden])))::after { display: none; }
+}
 /* A column made narrower than its cards (dicté 2026-11-21 : « afficher les icônes seulement »): the marks alone on the rail, one under
    the other, each opening its event by the title's hit area, which still covers it; the title said by its tooltip (see card). */
 @container (max-width: 3rem) {
