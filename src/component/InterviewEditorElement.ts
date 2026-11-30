@@ -16,7 +16,7 @@ import type { UfoLanguage } from "./messages/index.js"
 import type { InterviewMessages } from "./messages/InterviewMessages.js"
 import type { SightingFileEditor } from "./SightingFileEditor.js"
 import { InterviewMedia } from "./messages/InterviewMedia.js"
-import { INTERVIEW_CHANGE_EVENT, INTERVIEW_LINK_VALUE_EVENT, INTERVIEW_SEEK_EVENT, QUESTIONNAIRE_FEED_EVENT, type InterviewLinkValue, QUESTIONNAIRE_SEND_EVENT, type QuestionnaireSend } from "./interviewEvents.js"
+import { INTERVIEW_CHANGE_EVENT, INTERVIEW_LINK_VALUE_EVENT, INTERVIEW_SEEK_EVENT, QUESTIONNAIRE_FEED_EVENT, type InterviewLinkValue, type InterviewValueLink, QUESTIONNAIRE_SEND_EVENT, type QuestionnaireSend } from "./interviewEvents.js"
 import type { QuestionnaireForm } from "./QuestionnaireForm.js"
 import { register as registerInterview } from "./InterviewElement.js"
 import type { InterviewElement } from "./InterviewElement.js"
@@ -159,6 +159,13 @@ const TEMPLATE = `
   .redact-pop { position: fixed; inset: auto; margin: 0; text-align: start; width: min(24em, calc(100vw - 32px)); box-sizing: border-box; padding: 10px 12px;
     border: 1px solid var(--line-strong); border-radius: 10px; background: var(--ground-raised); color: var(--ink); box-shadow: 0 6px 24px rgba(0, 0, 0, .18); }
   .redact-pop[hidden] { display: none; }
+  .selection-choice { display: flex; flex-wrap: wrap; gap: 8px; }
+  .selection-choice[hidden], .redact-pop.choosing :is(.redact-reason, .redact-note, .redact-actions) { display: none; }
+  /* The values of the observation a turn is the source of (see valueLinks), as its links to moments are said. */
+  #exchanges .turn .value-refs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 6px; }
+  #exchanges .turn .value-ref { min-height: 0; max-width: calc(100% - 2em); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 1px 9px;
+    border: 1px solid var(--glow-dim); border-radius: 999px; background: none; color: var(--ink); font: 600 12px/1.6 var(--sans); cursor: pointer; }
+  #exchanges .turn .value-ref q { font-weight: 400; color: var(--ink-dim); }
   /* The words the popover is about, still marked once typing the reason has taken the selection away. */
   ::highlight(rr0-redact-pending) { background-color: var(--warn-bg, #fde9b0); color: inherit; text-decoration: underline 2px var(--glow-dim, #c90); }
   .redact-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 8px; }
@@ -291,6 +298,11 @@ const TEMPLATE = `
   </div>
   <div id="review" class="review" hidden></div>
   <div id="redact-pop" class="redact-pop" role="dialog" hidden>
+    <!-- What to do with the words selected, where they may also be linked (see linksValues): link them to a value, or take them out. -->
+    <div id="selection-choice" class="selection-choice" hidden>
+      <button id="selection-link" type="button" class="pill-btn primary"></button>
+      <button id="selection-take-out" type="button" class="pill-btn"></button>
+    </div>
     <label class="redact-reason"><span id="label-redact-reason"></span><input id="redact-reason" type="text" list="redact-reasons" autocomplete="off"/></label>
     <datalist id="redact-reasons"></datalist>
     <p id="redact-note" class="redact-note" role="status"></p>
@@ -369,6 +381,18 @@ export class InterviewEditorElement extends HTMLElement {
    * Whether a turn of the witness offers to be linked to a value of their observation (see INTERVIEW_LINK_VALUE_EVENT): set by a host that
    * links it. An attribute, `links-values`: the case editor says it before this element is loaded, which a field would have lost.
    */
+  private shownValueLinks: InterviewValueLink[] = []
+
+  /** The values of the observations each turn is the source of, said under it (see InterviewValueLink): given by the host, which knows them. */
+  set valueLinks(links: InterviewValueLink[]) {
+    this.shownValueLinks = links
+    if (this.drawn) this.drawExchanges(this.drawn)
+  }
+
+  get valueLinks(): InterviewValueLink[] {
+    return this.shownValueLinks
+  }
+
   get linksValues(): boolean {
     return this.hasAttribute("links-values")
   }
@@ -378,7 +402,7 @@ export class InterviewEditorElement extends HTMLElement {
   }
   private readonly takenOut = new Map<string, string>()
   /** What the popover is about: words selected in a passage, as offsets in it, or a passage taken out (its whole when "all"). */
-  private redactTarget?: { kind: "selection", index: number, from: number, to: number } | { kind: "bar", index: number, nth: number | "all", restorable?: string }
+  private redactTarget?: { kind: "selection", index: number, from: number, to: number, quote?: string } | { kind: "bar", index: number, nth: number | "all", restorable?: string }
   /** The exchanges being drawn again after the last edit. */
   private exchangesShown: Promise<void> = Promise.resolve()
   /** The reason last given to take words out, given again to what is taken out next. */
@@ -442,6 +466,13 @@ export class InterviewEditorElement extends HTMLElement {
       }
     })
     this.shadow.getElementById("redact-take")!.addEventListener("click", () => void this.redactSelection())
+    // Words selected in a witness's turn: linked to the value they state, pointed at in the observation by the host, or taken out, why asked.
+    this.shadow.getElementById("selection-link")!.addEventListener("click", () => this.linkSelection())
+    this.shadow.getElementById("selection-take-out")!.addEventListener("click", () => {
+      this.shadow.getElementById("redact-pop")!.classList.remove("choosing")
+      this.shadow.getElementById("selection-choice")!.hidden = true
+      this.field("redact-reason").focus({ preventScroll: true })
+    })
     this.shadow.getElementById("redact-restore")!.addEventListener("click", () => {
       const target = this.redactTarget
       this.closeRedactPop()
@@ -603,6 +634,8 @@ export class InterviewEditorElement extends HTMLElement {
     text("redact-take", m.redactSelection)
     text("redact-restore", m.redactRestore)
     text("label-redact-reason", m.redactReasonLabel)
+    text("selection-link", m.linkValue)
+    text("selection-take-out", m.takeOutChoice)
     const reason = this.field("redact-reason")
     reason.placeholder = m.redactReason
     reason.title = m.redactReasonHint
@@ -1132,8 +1165,42 @@ export class InterviewEditorElement extends HTMLElement {
         }))
         button.after(unlink)
       })
+      const values = this.shownValueLinks.filter(link => link.segment === index)
+      if (values.length > 0) turn.append(this.valueRefs(segment, values, readonly))
       if (!readonly) turn.append(this.turnTools(json, index, segment, moments))
     }
+  }
+
+  /** The values a turn is the source of: each opens its value in the observation, and has its own way out. */
+  private valueRefs(segment: InterviewSegment, links: InterviewValueLink[], readonly: boolean): HTMLElement {
+    const m = this.messages
+    const refs = document.createElement("div")
+    refs.className = "value-refs"
+    refs.append(m.valueLinksLabel)
+    const said = InterviewFile.said(segment) ?? ""
+    for (const link of links) {
+      const button = document.createElement("button")
+      button.type = "button"
+      button.className = "value-ref"
+      button.append(link.label)
+      if (link.range) {
+        const words = said.slice(link.range[0], link.range[1])
+        button.append(" ", Object.assign(document.createElement("q"), { textContent: words.length > 40 ? `${words.slice(0, 39)}…` : words }))
+        button.title = words
+      }
+      button.addEventListener("click", () => link.open())
+      refs.append(button)
+      if (readonly || !link.unlink) continue
+      const unlink = document.createElement("button")
+      unlink.type = "button"
+      unlink.className = "ref-unlink"
+      unlink.textContent = "×"
+      unlink.title = m.unlinkValue
+      unlink.setAttribute("aria-label", m.unlinkValue)
+      unlink.addEventListener("click", () => link.unlink!())
+      refs.append(unlink)
+    }
+    return refs
   }
 
   /** What can be done to a turn: link it to a moment (a witness's), edit it as text, take it all out or back, delete it. */
@@ -1160,14 +1227,6 @@ export class InterviewEditorElement extends HTMLElement {
       menu.setKinds(moments.length > 0
         ? moments.map(moment => ({ value: String(moment.at), label: m.momentLabel.replace("{k}", moment.label).replace("{text}", moment.note ?? InterviewFile.clock(moment.at)) }))
         : [{ value: "", label: m.noMoments, disabledReason: m.noMoments }])
-    }
-    // What the witness says here is the source of a value of their observation, pointed at in its editor by the host (see
-    // SightingEditorElement.pointSource): offered where a host does it, a case.
-    if (this.linksValues && json.speakers?.[segment.speaker]?.role === "witness" && !segment.redacted) {
-      tools.append(button(m.linkValue, () => {
-        const detail: InterviewLinkValue = { segment: index, refs: (segment.refs ?? []).map(ref => ({ ...ref })), quote: InterviewFile.said(segment) ?? "" }
-        this.dispatchEvent(new CustomEvent(INTERVIEW_LINK_VALUE_EVENT, { bubbles: true, composed: true, detail }))
-      }))
     }
     if (!segment.redacted) tools.append(button(m.editTurn, () => this.editTurn(index)))
     // Whose voice it is: what a transcription leaves to say, once per voice a service told apart, else turn by turn (see
@@ -1235,7 +1294,10 @@ export class InterviewEditorElement extends HTMLElement {
     const index = Number(said.closest<HTMLElement>(".turn")!.dataset.segment)
     const from = InterviewEditorElement.offsetIn(said, range.startContainer, range.startOffset)
     const to = InterviewEditorElement.offsetIn(said, range.endContainer, range.endOffset)
-    this.openRedactPop({ kind: "selection", index, from: Math.min(from, to), to: Math.max(from, to) }, rect)
+    const segment = this.drawn?.segments[index]
+    // What a witness says may be the source of a value of their observation, where a host links them: asked first which is meant.
+    const linkable = this.linksValues && segment !== undefined && this.drawn?.speakers?.[segment.speaker]?.role === "witness"
+    this.openRedactPop({ kind: "selection", index, from: Math.min(from, to), to: Math.max(from, to), quote: range.toString().trim() }, rect, undefined, linkable)
     InterviewEditorElement.markPending(range)
   }
 
@@ -1268,8 +1330,10 @@ export class InterviewEditorElement extends HTMLElement {
     this.openRedactPop({ kind: "bar", index, nth: which, restorable: this.takenOut.has(key) ? key : undefined }, bar.getBoundingClientRect())
   }
 
-  private openRedactPop(target: InterviewEditorElement["redactTarget"] & object, rect: DOMRect, error?: string): void {
+  private openRedactPop(target: InterviewEditorElement["redactTarget"] & object, rect: DOMRect, error?: string, choosing = false): void {
     const pop = this.shadow.getElementById("redact-pop")!
+    pop.classList.toggle("choosing", choosing)
+    this.shadow.getElementById("selection-choice")!.hidden = !choosing
     const reason = this.field("redact-reason")
     InterviewEditorElement.markPending()
     this.redactTarget = target
@@ -1294,7 +1358,25 @@ export class InterviewEditorElement extends HTMLElement {
     const below = rect.bottom + 6 + height <= window.innerHeight
     pop.style.top = `${Math.max(8, below ? rect.bottom + 6 : rect.top - 6 - height)}px`
     pop.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - width - 8))}px`
-    if (!error) reason.focus({ preventScroll: true })
+    if (!error && !choosing) reason.focus({ preventScroll: true })
+    else if (choosing) this.shadow.getElementById("selection-link")!.focus({ preventScroll: true })
+  }
+
+  /** The words selected are to be linked to the value they state: the host points at it in the observation (see INTERVIEW_LINK_VALUE_EVENT). */
+  private linkSelection(): void {
+    const target = this.redactTarget
+    this.closeRedactPop()
+    if (target?.kind !== "selection" || target.index < 0) return
+    const segment = this.drawn?.segments[target.index]
+    if (!segment) return
+    const whole = target.from === 0 && target.to >= (InterviewFile.said(segment) ?? "").length
+    const detail: InterviewLinkValue = {
+      segment: target.index,
+      ...(whole ? {} : { range: [target.from, target.to] as [number, number] }),
+      refs: (segment.refs ?? []).map(ref => ({ ...ref })),
+      quote: target.quote ?? ""
+    }
+    this.dispatchEvent(new CustomEvent(INTERVIEW_LINK_VALUE_EVENT, { bubbles: true, composed: true, detail }))
   }
 
   private closeRedactPop(): void {

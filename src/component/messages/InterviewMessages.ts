@@ -70,6 +70,11 @@ export interface InterviewMessages extends InputFileMessages {
   linkMoment: string
   /** Links a turn to a value of the recording it tells of, pointed at in the recording's editor (see ValueSource.said). */
   linkValue: string
+  /** Beside linkValue, for words selected: taking them out, whose reason is asked next. */
+  takeOutChoice: string
+  /** Under a turn, what it is the source of: the values of the observation it is linked to (see InterviewEditorElement.valueLinks). */
+  valueLinksLabel: string
+  unlinkValue: string
   momentLabel: string
   unlinkMoment: string
   noMoments: string

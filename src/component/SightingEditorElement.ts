@@ -7567,10 +7567,20 @@ export class SightingEditorElement extends HTMLElement {
       times.forEach((at, i) => { if (at <= t()) index = i })
       return index === -1 && times.length > 0 ? 0 : index
     }
-    // The observer's own keyframe at or before the playhead, which holds the pose shown.
+    // Where the pose shown is written: the observer's own keyframe at or before the playhead, or, when their track is what the events made
+    // of them (and so is not written, see RecordingEvents.observerTrackIsExpanded), the last event of theirs by then that gives it (a
+    // "look" at 110°). Saint-Lô's heading said a basis of a keyframe worked out from its look, never written: the basis was lost at saving.
     const posePath = (input: HTMLInputElement, field: string) => () => {
+      if (input.value === "") return undefined
+      if (RecordingEvents.observerTrackIsExpanded(sighting())) {
+        let found = -1
+        sighting().events?.forEach((event, i) => {
+          if (event.who === "observer" && event.t <= t() && event.params !== undefined && field in event.params) found = i
+        })
+        return found === -1 ? undefined : `events.${found}.params.${field}`
+      }
       const index = before(sighting().observerTrack.allKeyframes.map(keyframe => keyframe.t))
-      return index === -1 || input.value === "" ? undefined : `observerTrack.keyframes.${index}.pose.${field}`
+      return index === -1 ? undefined : `observerTrack.keyframes.${index}.pose.${field}`
     }
     // The picked shape's keyframe at or before the playhead, which holds the appearance and the size shown.
     const shapePath = (field: string, input?: HTMLInputElement) => () => {
@@ -8049,6 +8059,78 @@ export class SightingEditorElement extends HTMLElement {
   set interviewSources(interviews: SourceChoices["interviews"]) {
     this.saidInterviews = interviews
     this.witnessErrorView?.refreshFields()
+  }
+
+  /** The fields of the values a passage may be the source of, by the last step of their path (see placeOfValue). */
+  private static readonly VALUE_FIELDS: Readonly<Record<string, string>> = {
+    headingDeg: "heading", pitchDeg: "pitch", elevationM: "elevation", color: "color", transparency: "transparency", haloScale: "haloScale",
+    brightness: "brightness", blur: "blur", angle: "shapeRotation", angular: "apparentWidth", starsBetween: "starsBetween"
+  }
+
+  /**
+   * Where the value at `path` of `recording` is said in this form: its field, and the instant (ms) and the shape it is held at when it is
+   * one of a keyframe's. Undefined for a value this form has no field of.
+   */
+  private placeOfValue(path: string, recording: SightingRecordingJson): { field: Element, name: string, t?: number, sourceId?: string, shape?: string } | undefined {
+    const plain = <T>(value: T) => Provenance.within(value as never) as T
+    const nameOf = (field: Element | null | undefined) => {
+      const label = field?.closest("label, .field, .observer-position")
+      const name = label?.querySelector(".basis-label")?.firstChild?.textContent ?? label?.firstElementChild?.textContent
+      return name?.trim() ?? ""
+    }
+    const byId = (id: string) => this.shadow.getElementById(id)
+    let match = path.match(/^observerTrack\.keyframes\.(\d+)\.pose\.(\w+)$/)
+    if (match) {
+      const t = plain(recording.observerTrack?.keyframes?.[Number(match[1])]?.t)
+      if (match[2] === "lat" || match[2] === "lng") return { field: this.observerPosition, name: byId("label-position")?.textContent?.trim() ?? "", t }
+      const field = byId(SightingEditorElement.VALUE_FIELDS[match[2]] ?? "")
+      return field ? { field, name: nameOf(field), t } : undefined
+    }
+    match = path.match(/^timeline\.keyframes\.(\d+)\.shapes\.(\d+)\.shape\.(\w+)$/)
+    if (match) {
+      const keyframe = recording.timeline?.keyframes?.[Number(match[1])]
+      const state = keyframe?.shapes?.[Number(match[2])]
+      const field = byId(SightingEditorElement.VALUE_FIELDS[match[3]] ?? "")
+      if (!field || !state) return undefined
+      const title = plain((state.shape as { title?: unknown } | undefined)?.title)
+      return { field, name: nameOf(field), t: plain(keyframe!.t), sourceId: state.sourceId, shape: typeof title === "string" && title !== "" ? title : state.sourceId }
+    }
+    match = path.match(/^events\.(\d+)\.params\.(\w+)$/)
+    if (match) {
+      const event = recording.events?.[Number(match[1])]
+      const field = byId(SightingEditorElement.VALUE_FIELDS[match[2]] ?? "")
+      return field && event?.who === "observer" ? { field, name: nameOf(field), t: plain(event.t) } : undefined
+    }
+    if (/^timeline\.groups\.\d+\.starsBetween$/.test(path)) return { field: this.starsBetweenSelect, name: nameOf(this.starsBetweenSelect) }
+    if (path === "time") {
+      const field = this.shadow.querySelector('rr0-date-input[name="obs-time"]')
+      return field ? { field, name: nameOf(field) } : undefined
+    }
+    if (path === "durationSeconds") return { field: this.durationElement, name: nameOf(this.durationElement) }
+    return undefined
+  }
+
+  /**
+   * How the value at `path` of `recording` is called, for an interview to say what a turn of it is the source of: its field's name, the
+   * shape it is of, and the instant it is held at (ms since the start), or undefined for a value this form has no field of.
+   */
+  valueName(path: string, recording: SightingRecordingJson): { field: string, shape?: string, t?: number } | undefined {
+    const place = this.placeOfValue(path, recording)
+    return place && { field: place.name, ...(place.shape ? { shape: place.shape } : {}), ...(place.t !== undefined ? { t: place.t } : {}) }
+  }
+
+  /** Shows the value at `path` of the recording on show: at its instant, its shape picked, its section opened, its field in view and marked. */
+  revealValue(path: string): void {
+    const place = this.placeOfValue(path, this.sightingData)
+    if (!place) return
+    if (place.t !== undefined) this.seekTo(place.t / 1000)
+    if (place.sourceId !== undefined && place.sourceId !== this.currentSourceId) this.selectUnit(place.sourceId)
+    const panel = place.field.closest<HTMLElement>(".group-panel")
+    if (panel) this.openSection(panel.id)
+    this.sectionFolds.reveal(place.field)
+    const label = place.field.closest<HTMLElement>("label, .field, .observer-position") ?? place.field as HTMLElement
+    label.scrollIntoView?.({ block: "center" })
+    label.animate?.([{ outline: "2px solid var(--glow)", outlineOffset: "3px" }, { outline: "2px solid transparent", outlineOffset: "3px" }], { duration: 2000 })
   }
 
   /** The passage being linked to a value (see pointSource), and what is told once one is picked or none. */

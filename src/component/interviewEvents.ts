@@ -14,14 +14,29 @@ export const INTERVIEW_SEEK_EVENT = "interviewseek"
 
 /**
  * Sent, and bubbling, when the author asks to link a turn to the value of the observation it states (see ValueSource.said): `detail` is the turn's
- * `segment` index, the moments it is linked to (`refs`, the observation shown at the first), and what is said in it (`quote`). Offered only
+ * `segment` index, the words selected in it (`range`), the moments it is linked to (`refs`, the observation shown at the first), and what is said in it (`quote`). Offered only
  * where a host does it (see InterviewEditorElement.linksValues).
  */
 export const INTERVIEW_LINK_VALUE_EVENT = "interviewlinkvalue"
 
+/** A value of an observation a turn is the source of, as the host names it (see InterviewEditorElement.valueLinks). */
+export interface InterviewValueLink {
+  segment: number
+  /** The words of the turn it rests on, as `[from, to)` character offsets; none for the whole turn. */
+  range?: [number, number]
+  /** The value, as the observation's editor names it ("Orientation · A"). */
+  label: string
+  /** Shows the value in its observation. */
+  open(): void
+  /** Takes the turn away from what the value rests on. */
+  unlink?(): void
+}
+
 /** What a link to a value asks (see INTERVIEW_LINK_VALUE_EVENT). */
 export interface InterviewLinkValue {
   segment: number
+  /** The words selected, as `[from, to)` character offsets in the turn's text; none for the whole turn. */
+  range?: [number, number]
   refs: { sighting?: string, at: number }[]
   quote: string
 }

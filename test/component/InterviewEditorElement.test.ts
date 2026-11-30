@@ -441,22 +441,64 @@ describe("What the summary shows is what the file holds, and the other way round
     expect(edited(changes).proofreading.witness.status).toBe("approved")
   })
 
-  it("offers, where its host links them, to link a turn of the witness to the value it states", async () => {
+  it("asks, of words a witness said, whether to link them to a value or take them out, where its host links them", async () => {
     files["https://example.org/d/interview.json"] = dialogue
-    const { element } = await make({ ...event(), url: "interview.json" })
-    const tool = () => [...element.shadowRoot!.querySelectorAll<HTMLButtonElement>(`#exchanges .turn[data-segment="4"] .turn-tools button`)]
-      .find(button => button.textContent === "Link to a value…")
-    tabs(element)[1].click()
-    await wait(100)
-    expect(tool()).toBeUndefined()
+    const { element, changes } = await make({ ...event(), url: "interview.json" })
     element.linksValues = true
-    tabs(element)[0].click()
     tabs(element)[1].click()
     await wait(100)
+    const root = element.shadowRoot!
+    const select = (segment: number, from: number, to: number) => {
+      const said = root.querySelector(`#exchanges .turn[data-segment='${segment}'] .said`)!
+      const text = [...said.childNodes].find(node => node.nodeType === Node.TEXT_NODE)!
+      const range = document.createRange()
+      range.setStart(text, from)
+      range.setEnd(text, to)
+      ;(root as ShadowRoot & { getSelection: () => unknown }).getSelection = () => ({ rangeCount: 1, getRangeAt: () => range, removeAllRanges: () => undefined })
+      root.querySelector("#exchanges")!.dispatchEvent(new Event("pointerup"))
+    }
+    const choice = root.querySelector<HTMLElement>("#selection-choice")!
     const asked: unknown[] = []
     element.addEventListener("interviewlinkvalue", event => asked.push((event as CustomEvent).detail))
-    tool()!.click()
-    expect(asked).toEqual([expect.objectContaining({ segment: 4, quote: "Then it left." })])
+    // "it left", of "Then it left.": linked, with the words it rests on.
+    select(4, 5, 12)
+    await wait(10)
+    expect(choice.hidden).toBe(false)
+    root.querySelector<HTMLButtonElement>("#selection-link")!.click()
+    expect(asked).toEqual([{ segment: 4, range: [5, 12], refs: [], quote: "it left" }])
+    expect(root.querySelector<HTMLElement>("#redact-pop")!.hidden).toBe(true)
+    // Taken out instead: the reason is asked, as ever.
+    select(4, 0, 4)
+    await wait(10)
+    root.querySelector<HTMLButtonElement>("#selection-take-out")!.click()
+    expect(choice.hidden).toBe(true)
+    root.querySelector<HTMLInputElement>("#redact-reason")!.value = "noise"
+    root.querySelector<HTMLButtonElement>("#redact-take")!.click()
+    await wait(100)
+    expect(edited(changes).segments[4].parts![0]).toEqual({ redacted: { reason: "noise", words: 1 } })
+    // What the interviewer says is not a value: taken out only.
+    select(0, 0, 5)
+    await wait(10)
+    expect(choice.hidden).toBe(true)
+  })
+
+  it("says under a turn the values it is the source of, each opening its value and with its way out", async () => {
+    files["https://example.org/d/interview.json"] = dialogue
+    const { element } = await make({ ...event(), url: "interview.json" })
+    tabs(element)[1].click()
+    await wait(100)
+    const opened: string[] = []
+    element.valueLinks = [
+      { segment: 4, label: "Heading · A", open: () => opened.push("heading"), unlink: () => opened.push("unlinked") },
+      { segment: 4, range: [5, 12], label: "Colour", open: () => opened.push("colour") }
+    ]
+    const refs = element.shadowRoot!.querySelector("#exchanges .turn[data-segment='4'] .value-refs")!
+    const buttons = [...refs.querySelectorAll<HTMLButtonElement>(".value-ref")]
+    expect(buttons.map(button => button.textContent)).toEqual(["Heading · A", "Colour it left"])
+    buttons[1].click()
+    refs.querySelector<HTMLButtonElement>(".ref-unlink")!.click()
+    expect(opened).toEqual(["colour", "unlinked"])
+    expect(element.shadowRoot!.querySelector("#exchanges .turn[data-segment='1'] .value-refs")).toBeNull()
   })
 
   it("takes a whole turn out and puts it back while its text is known", async () => {

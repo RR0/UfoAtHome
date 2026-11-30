@@ -33,7 +33,7 @@ import type { SightingTime } from "../engine/model/Sighting.js"
 import type { CaseTrack } from "./CaseSession.js"
 import type { AgentRef } from "../engine/interpretation/Interpretation.js"
 import { CaseTemplates, type CaseStart } from "../engine/questionnaire/CaseTemplate.js"
-import { INTERVIEW_CHANGE_EVENT, INTERVIEW_LINK_VALUE_EVENT, INTERVIEW_SEEK_EVENT, QUESTIONNAIRE_FEED_EVENT, type InterviewLinkValue, QUESTIONNAIRE_SEND_EVENT, type QuestionnaireSend } from "./interviewEvents.js"
+import { INTERVIEW_CHANGE_EVENT, INTERVIEW_LINK_VALUE_EVENT, INTERVIEW_SEEK_EVENT, QUESTIONNAIRE_FEED_EVENT, type InterviewLinkValue, type InterviewValueLink, QUESTIONNAIRE_SEND_EVENT, type QuestionnaireSend } from "./interviewEvents.js"
 import type { InterviewJson, InterviewMedium, InterviewPassage } from "../engine/persistence/interviewJson.js"
 import type { SourceChoices } from "./BasisInputElement.js"
 import { FormatVersion, FormatVersionError } from "../engine/persistence/FormatVersion.js"
@@ -1302,9 +1302,70 @@ export class CaseEditorElement extends HTMLElement {
     await this.showTrack(track)
     if (ref) this.editor.seekTo(ref.at)
     // As the window's list of passages names it (see showInterviewSources): the only interview of a case needs no id.
-    const said = { ...(session.interviews.length === 1 ? {} : { interview: interview.id }), segment: link.segment }
+    const said = { ...(session.interviews.length === 1 ? {} : { interview: interview.id }), segment: link.segment, ...(link.range ? { range: link.range } : {}) }
     const quote = link.quote.length > 120 ? `${link.quote.slice(0, 117)}…` : link.quote
-    await this.editor.pointSource({ said }, this.messages.quoted.replace("{text}", quote))
+    const field = await this.editor.pointSource({ said }, this.messages.quoted.replace("{text}", quote))
+    // Linked: back to the turn, which now says what it is the source of. Given up: the observation stays, as the author may look on.
+    if (field === undefined || this.current !== track) return
+    this.listShown = false
+    await this.showInterview(interview)
+    this.interviewElement.revealSegment(link.segment)
+  }
+
+  /**
+   * Gives the interview on show what each of its turns is the source of: the values of the observations whose source is said to be it
+   * (see ValueSource.said), named as the observation's editor names its fields, at the moment they are held at.
+   */
+  private async refreshValueLinks(interview: InterviewEvent): Promise<void> {
+    const session = this.session
+    if (!session) return
+    const { InterviewFile } = await import("../engine/persistence/interviewJson.js")
+    const only = session.interviews.length === 1
+    const observers = session.tracks.filter(track => track.kind === "observer" && track.recording)
+    const links: InterviewValueLink[] = []
+    for (const track of observers) {
+      const recording = track.recording!
+      for (const { path, source } of Provenance.strip(recording).provenance.sourced()) {
+        const said = source.said
+        if (!said || !(said.interview === interview.id || (said.interview === undefined && only))) continue
+        const name = this.editor.valueName(path, recording)
+        if (!name) continue
+        const moment = name.t === undefined ? undefined : this.momentsOf(track).find(candidate => Math.abs(candidate.at - name.t! / 1000) < 0.05)
+        const when = moment?.label ?? (name.t !== undefined && name.t > 0 ? InterviewFile.clock(name.t / 1000) : undefined)
+        const whose = observers.length > 1 ? this.labelOf(track, session.tracks.indexOf(track)) : undefined
+        links.push({
+          segment: said.segment,
+          ...(said.range ? { range: said.range } : {}),
+          label: [whose, name.field, name.shape, when].filter(Boolean).join(" · "),
+          open: () => void this.openValue(track, path),
+          unlink: () => this.unlinkValue(track, path, interview)
+        })
+      }
+    }
+    if (this.currentInterview === interview) this.interviewElement.valueLinks = links
+  }
+
+  /** Shows a value an interview's turn is the source of, in its observation. */
+  private async openValue(track: CaseTrack, path: string): Promise<void> {
+    this.listShown = false
+    await this.showTrack(track)
+    this.editor.revealValue(path)
+  }
+
+  /** Takes an interview's turn away from what a value rests on: the value keeps its basis, and rests on nothing named. */
+  private unlinkValue(track: CaseTrack, path: string, interview: InterviewEvent): void {
+    const session = this.session
+    if (!session || !track.recording) return
+    const { recording, provenance } = Provenance.strip(track.recording)
+    const entry = provenance.at(path)
+    if (!entry) return
+    const { source: _, ...rest } = entry
+    provenance.set(path, rest)
+    session.keep(track, Provenance.restore(recording, provenance))
+    session.touch()
+    this.refreshRow()
+    this.scheduleDirtyCheck()
+    void this.refreshValueLinks(interview)
   }
 
   /** A passage of an interview was followed to the moment it tells of: the observation is shown at that time. */
@@ -1397,7 +1458,9 @@ export class CaseEditorElement extends HTMLElement {
     // The transcript is the case's to keep between visits, and what its address is relative to is the case's.
     this.interviewElement.documentUrl = session.url
     this.interviewElement.transcriptText = session.transcriptText(interview)
+    this.interviewElement.valueLinks = []
     this.interviewElement.event = interview
+    void this.refreshValueLinks(interview)
   }
 
   /** Fetches and defines `<rr0-interview-editor>`, once: the editor of an interview is a chunk of its own that a case without interviews never loads. */
