@@ -719,7 +719,7 @@ export class CaseElement extends HTMLElement {
       // folded away while the history is searched: a reading that holds what is looked for is found where it is.
       .filter(({ index, under }) => under === undefined || this.query.trim() !== "" || !this.folded.has(accountAt.get(under)!) || this.shown.has(index))
       .map(({ item, index, under }) => {
-        const card = this.card(item, index, under)
+        const card = this.card(item, index, under, new Set(listed.filter(other => other.under === item).map(other => other.index)))
         const count = this.grouping && item.kind === "observation" ? readingsOf(item) : 0
         return count > 0 ? { ...card, readings: { count, folded: this.folded.has(index) } } : card
       }), m)
@@ -739,9 +739,10 @@ export class CaseElement extends HTMLElement {
    * `under` whose data it replays, it no longer names that one, where it stands says it; the others it compares it with are what it is
    * "also about", not what it is a reading of.
    */
-  private card(entry: CaseEntry, index: number, under?: CaseEntry): CaseTimelineCard {
+  private card(entry: CaseEntry, index: number, under?: CaseEntry, grouped?: ReadonlySet<number>): CaseTimelineCard {
     const linked = this.linkedTo(entry)
-    const to = (linked?.to ?? []).filter(other => this.entries[other] !== under)
+    // Nor, of an observation, the interviews set under it (`grouped`): where they stand says it.
+    const to = (linked?.to ?? []).filter(other => this.entries[other] !== under && !grouped?.has(other))
     const heading = under ? this.messages!.alsoAbout : linked?.heading ?? ""
     return {
       at: index, kind: entry.kind, title: entry.title, meta: entry.when.replace("T", " "), open: this.shown.has(index),

@@ -1758,7 +1758,9 @@ export class CaseEditorElement extends HTMLElement {
       const count = this.grouping && kind === "observation" ? listed.filter(other => other.under === item).length : 0
       if (count > 0) card.readings = { count, folded: this.folded.has(index) }
       if (item.track?.kind === "observer") {
-        const told = session.interviews.filter(interview => session.intervieweesOf(interview).includes(item.track!))
+        // Not those set under it: where they stand says it (see CaseTimeline.grouped).
+        const told = session.interviews.filter(interview => session.intervieweesOf(interview).includes(item.track!)
+          && !listed.some(other => other.under === item && other.item.interview === interview))
           .map(interview => ({ at: session.tracks.length + session.interviews.indexOf(interview), title: this.optionLabel({ interview }, 0) }))
         if (told.length > 0) card.links = { heading: m.passagesHeading, to: told }
       } else if (item.track) {

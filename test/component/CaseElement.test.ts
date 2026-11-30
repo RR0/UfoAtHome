@@ -461,12 +461,14 @@ describe("<rr0-case>, a case read", () => {
     expect(group.getAttribute("aria-pressed")).toBe("false")
     expect(cards()[1].hasAttribute("data-nested")).toBe(false)
     expect(cards()[1].querySelector(".event-links")!.textContent).toContain("Reading of Q. B.")
+    expect(cards()[0].textContent).toContain("Told in")
     group.click()
     expect(group.getAttribute("aria-pressed")).toBe("true")
     expect(cards().map(card => card.dataset.at)).toEqual(["0", "1", "2"])
     expect(cards()[1].hasAttribute("data-nested")).toBe(true)
-    // The interview held with Q. B. goes under the observation too, after its reading.
+    // The interview held with Q. B. goes under the observation too, after its reading, which no longer says it was told in it.
     expect(cards()[2].hasAttribute("data-nested")).toBe(true)
+    expect(cards()[0].textContent).not.toContain("Told in")
     // Where it stands says what it reads; who made it is still said.
     expect(cards()[1].querySelector(".event-links")!.textContent).not.toContain("Reading of")
     expect(cards()[1].querySelector(".event-links")!.textContent).toContain("by CousynAntoine and GEIPAN")
