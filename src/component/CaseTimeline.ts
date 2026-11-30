@@ -225,14 +225,16 @@ button.event-mark:focus-visible { outline: 2px solid var(--tl-sky); outline-offs
    * The events of `ordered` (in the order of time, see inTime) with every reading moved under the observation whose data it replays — the
    * first it reads — after that observation's earlier readings: what each witness's account has been read as, together. A reading is made
    * from one observation's data, so it stands under that one only: McMinnville's readings, which compare the two photographs, are copies of
-   * the first one's recording, and put under both they looked like two readings of different data. Interviews, observations and readings
-   * of nothing in the case keep their place in time. `under` is the observation a moved reading stands under.
+   * the first one's recording, and put under both they looked like two readings of different data. An interview goes under the observation
+   * of the first witness it was held with (`read` gives them), once: put under each of several, it would look like several interviews.
+   * Observations, and readings or interviews of nothing in the case, keep their place in time. `under` is the observation a moved event
+   * stands under.
    */
   static grouped<T>(ordered: readonly { item: T, index: number }[], order: Pick<CaseTimelineOrder<T>, "kind" | "read">): { item: T, index: number, under?: T }[] {
     const accounts = new Set(ordered.filter(({ item }) => order.kind(item) === "observation").map(({ item }) => item))
     const underOf = new Map<T, T>()
     for (const { item } of ordered) {
-      if (order.kind(item) !== "reading") continue
+      if (order.kind(item) !== "reading" && order.kind(item) !== "interview") continue
       const account = order.read(item).find(read => accounts.has(read))
       if (account !== undefined) underOf.set(item, account)
     }

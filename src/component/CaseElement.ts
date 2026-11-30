@@ -402,7 +402,8 @@ export class CaseElement extends HTMLElement {
 
   /** Every account a reading reads, among the case's events, in the order of time. */
   private accountsOf(entry: CaseEntry): CaseEntry[] {
-    const ids = [entry.event.interpretationOf].flat().filter((id): id is string => id !== undefined)
+    // A reading, of the observation it reads; an interview, of whom it was held with (see CaseTimeline.grouped).
+    const ids = [entry.kind === "interview" ? entry.event.interviewOf : entry.event.interpretationOf].flat().filter((id): id is string => id !== undefined)
     return this.entries.filter(other => other.kind === "observation" && ids.includes(other.event.id ?? ""))
   }
 
@@ -709,7 +710,7 @@ export class CaseElement extends HTMLElement {
     group.setAttribute("aria-label", m.groupReadings)
     this.columns.label(m.resizeColumns)
     group.setAttribute("aria-pressed", String(this.grouping))
-    group.hidden = !this.entries.some(entry => entry.kind === "reading")
+    group.hidden = !this.entries.some(entry => entry.kind === "reading" || (entry.kind === "interview" && this.accountsOf(entry).length > 0))
     const listed = this.listed()
     const readingsOf = (account: CaseEntry) => listed.filter(({ under }) => under === account).length
     const accountAt = new Map(this.entries.map((entry, at) => [entry, at]))

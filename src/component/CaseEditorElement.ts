@@ -1718,11 +1718,16 @@ export class CaseEditorElement extends HTMLElement {
     this.byId("events-count").textContent = String(inTime.length)
     type Item = { track?: CaseTrack, interview?: InterviewEvent }
     const readOf = (item: Item): Item[] => {
+      // An interview, of whom it was held with (see CaseTimeline.grouped).
+      if (item.interview) {
+        const witnesses = session.intervieweesOf(item.interview)
+        return witnesses.flatMap(witness => inTime.map(({ item: other }) => other).filter(other => other.track === witness))
+      }
       const ids = [item.track?.event.interpretationOf].flat().filter((id): id is string => id !== undefined)
       return inTime.map(({ item: other }) => other)
         .filter(other => other.track?.kind === "observer" && ids.some(id => other.track!.event.id === id || other.track!.recording?.id === id))
     }
-    const hasReadings = inTime.some(({ item }) => this.kindOf(item) === "reading")
+    const hasReadings = inTime.some(({ item }) => this.kindOf(item) === "reading" || (item.interview !== undefined && session.intervieweesOf(item.interview).length > 0))
     const group = this.byId("group-readings")
     group.hidden = !hasReadings
     group.setAttribute("aria-pressed", String(this.grouping))

@@ -465,6 +465,8 @@ describe("<rr0-case>, a case read", () => {
     expect(group.getAttribute("aria-pressed")).toBe("true")
     expect(cards().map(card => card.dataset.at)).toEqual(["0", "1", "2"])
     expect(cards()[1].hasAttribute("data-nested")).toBe(true)
+    // The interview held with Q. B. goes under the observation too, after its reading.
+    expect(cards()[2].hasAttribute("data-nested")).toBe(true)
     // Where it stands says what it reads; who made it is still said.
     expect(cards()[1].querySelector(".event-links")!.textContent).not.toContain("Reading of")
     expect(cards()[1].querySelector(".event-links")!.textContent).toContain("by CousynAntoine and GEIPAN")
@@ -472,9 +474,9 @@ describe("<rr0-case>, a case read", () => {
     // The observation folds its readings away, and unfolds them again.
     const fold = () => cards()[0].querySelector<HTMLButtonElement>(".event-fold")!
     expect(fold().getAttribute("aria-expanded")).toBe("true")
-    expect(fold().textContent).toBe("1")
+    expect(fold().textContent).toBe("2")
     fold().click()
-    expect(cards().map(card => card.dataset.at)).toEqual(["0", "2"])
+    expect(cards().map(card => card.dataset.at)).toEqual(["0"])
     expect(fold().getAttribute("aria-expanded")).toBe("false")
     fold().click()
     expect(cards().map(card => card.dataset.at)).toEqual(["0", "1", "2"])
@@ -482,7 +484,7 @@ describe("<rr0-case>, a case read", () => {
     cards()[1].querySelector<HTMLButtonElement>(".event-open")!.click()
     for (let left = 200; left > 0 && root.querySelector('.open-event[data-at="1"]') === null; left--) await new Promise(resolve => setTimeout(resolve, 5))
     fold().click()
-    expect(cards().map(card => card.dataset.at)).toEqual(["0", "1", "2"])
+    expect(cards().map(card => card.dataset.at)).toEqual(["0", "1"])
     expect(fold().getAttribute("aria-expanded")).toBe("false")
     fold().click()
     group.click()

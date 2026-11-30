@@ -47,6 +47,23 @@ describe("CaseTimeline", () => {
     expect(grouped.map(({ under }) => under?.id)).toEqual([undefined, "a", "a", "a", undefined, "b", undefined, undefined])
   })
 
+  it("sets an interview under the observation of the first witness it was held with, once, and one with nobody of the case in its time", () => {
+    const items: Item[] = [
+      { id: "a", kind: "observation", when: "1990-01" },
+      { id: "b", kind: "observation", when: "1990-02" },
+      { id: "reading of a", kind: "reading", when: "1990-03", reads: "a" },
+      { id: "interview of a", kind: "interview", when: "1990-04", reads: "a" },
+      { id: "interview of b and a", kind: "interview", when: "1990-05", reads: "b a" },
+      { id: "interview of nobody", kind: "interview", when: "1990-06" }
+    ]
+    const byId = new Map(items.map(item => [item.id, item]))
+    const grouped = CaseTimeline.grouped(items.map((item, index) => ({ item, index })), {
+      kind: item => item.kind, read: item => item.reads ? item.reads.split(" ").map(id => byId.get(id)!) : []
+    })
+    expect(grouped.map(({ item }) => item.id)).toEqual(["a", "reading of a", "interview of a", "b", "interview of b and a", "interview of nobody"])
+    expect(grouped.map(({ under }) => under?.id)).toEqual([undefined, "a", "a", undefined, "b", undefined])
+  })
+
   it("lets the mark on the rail show an event beside the others, where the host lets several be open", () => {
     const list = document.createElement("ol")
     const toggled: number[] = []
