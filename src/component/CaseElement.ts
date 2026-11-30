@@ -600,20 +600,57 @@ export class CaseElement extends HTMLElement {
   }
 
   /**
-   * Puts on each player's bar the moments its observation is cited at, gathered from the dialogues open beside it: a reader sees from the
-   * bar alone where the witness said something about, and goes there in one click.
+   * Puts on each player's bar the moments its observation is cited at, from every interview of the case: a reader sees from the bar alone
+   * where the witness said something about, and goes there in one click. Not only from the dialogues open beside it, as they first were:
+   * an observation opened alone (Saint-Lô's, its interview shut) showed none.
    */
   private markCitedMoments(): void {
+    void this.markCitedMomentsOf(++this.citedToken)
+  }
+
+  private citedToken = 0
+  /** The transcripts of the case's interviews, by their address, each read once (see markCitedMoments). */
+  private readonly transcripts = new Map<string, Promise<{ interviewOf?: string | string[], segments?: unknown[] } | undefined>>()
+
+  private transcriptOf(entry: CaseEntry): Promise<{ interviewOf?: string | string[], segments?: unknown[] } | undefined> {
+    const url = entry.url
+    if (!url) return Promise.resolve(undefined)
+    let read = this.transcripts.get(url)
+    if (!read) {
+      read = fetch(url).then(response => response.ok ? response.json() : undefined).catch(() => undefined)
+      this.transcripts.set(url, read)
+    }
+    return read
+  }
+
+  private async markCitedMomentsOf(token: number): Promise<void> {
+    const interviews = this.entries.filter(entry => entry.kind === "interview")
+    const observed = [...this.shown.keys()].some(index => this.entries[index]?.kind !== "interview")
+    if (interviews.length === 0 || !observed) {
+      for (const block of this.shown.values()) {
+        const player = block.querySelector(SIGHTING_ELEMENT_NAME) as SightingElement | null
+        if (player) player.citedMoments = []
+      }
+      return
+    }
+    const [{ InterviewFile }, transcripts] = await Promise.all([
+      import("../engine/persistence/interviewJson.js"),
+      Promise.all(interviews.map(interview => this.transcriptOf(interview)))
+    ])
+    if (token !== this.citedToken) return
     for (const [index, block] of this.shown) {
       const entry = this.entries[index]
       const player = block.querySelector(SIGHTING_ELEMENT_NAME) as SightingElement | null
       if (!entry || !player) continue
+      const id = entry.event.id
       const moments: { at: number, quote?: string }[] = []
-      for (const [other, mounted] of this.shown) {
-        if (this.entries[other]?.kind !== "interview") continue
-        const reader = mounted.querySelector("rr0-interview") as (HTMLElement & { momentsCited?: (of?: string) => { at: number, quote: string }[] }) | null
-        moments.push(...(reader?.momentsCited?.(entry.event.id) ?? []))
-      }
+      if (id !== undefined) interviews.forEach((interview, at) => {
+        const json = transcripts[at]
+        if (!json || !Array.isArray(json.segments)) return
+        // An interview's file may not say whom it was held with: the case's event does.
+        const held = { ...json, interviewOf: json.interviewOf ?? interview.event.interviewOf } as Parameters<typeof InterviewFile.passagesAbout>[0]
+        for (const passage of InterviewFile.passagesAbout(held, id)) moments.push({ at: passage.at, quote: passage.text ?? "" })
+      })
       player.citedMoments = moments.sort((a, b) => a.at - b.at)
     }
   }

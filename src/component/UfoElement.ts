@@ -1429,7 +1429,10 @@ export class UfoElement extends HTMLElement {
       // What points at it is an interview: its icon, the one the case gives interviews everywhere else, not a keyframe's diamond.
       mark.innerHTML = Icons.INTERVIEW
       mark.style.left = `${Math.min(Math.max((moment.at * 1000) / duration, 0), 1) * 100}%`
-      const name = moment.quote ?? ""
+      // Named by the moment it tells of, when the recording names one there ("B · « … »"), as the moment's own tick is.
+      const named = this.sighting.milestones.find(milestone => Math.abs(milestone.t - moment.at * 1000) < 50)
+      const label = named ? this.said.read(named.label) : undefined
+      const name = [label, moment.quote].filter(Boolean).join(" · ")
       mark.title = name
       mark.setAttribute("aria-label", name)
       mark.addEventListener("click", () => this.player.seek(moment.at * 1000))

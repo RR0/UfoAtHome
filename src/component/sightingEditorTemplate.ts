@@ -1835,14 +1835,15 @@ ${SightingHypotheses.CSS}
   flex: 1;
   min-width: 0;
 }
-/* The moments an interview tells of, as the case's reader shows them (see UfoElement's .cited-mark): said, not hidden until pointed at,
-   these being the only sign on the bar that a witness spoke of that instant; and pressed, unlike the marks, to go there. */
+/* The moments an interview tells of, marked as the case's reader marks them (see UfoElement's .cited-mark): said, not hidden until
+   pointed at, these being the only sign on the bar that a witness spoke of that instant; and pressed, unlike the marks, to go there. Its
+   colours said more precisely than the scene card's buttons' (a light ink, over the scene), which won, and its icon read white on yellow. */
 .cited-marks { position: absolute; inset: 0; pointer-events: none; }
-.cited-mark { position: absolute; top: 50%; z-index: 1; width: 18px; height: 18px; min-height: 0; padding: 0; display: grid; place-items: center;
-  transform: translate(-50%, -50%); border: 1px solid rgba(0, 0, 0, .55); border-radius: 50%; background: #fc3; color: #1a1a1a;
-  pointer-events: auto; cursor: pointer; }
-.cited-mark svg { width: 12px; height: 12px; stroke-width: 2; }
-.cited-mark:hover, .cited-mark:focus-visible { outline: 2px solid #fff; outline-offset: 1px; background: #fc3; }
+.scene-card .seek-track .cited-mark.cited-mark { position: absolute; top: 50%; z-index: 1; width: 18px; height: 18px; min-height: 0; padding: 0; display: grid;
+  place-items: center; transform: translate(-50%, -50%); border: 1px solid rgba(0, 0, 0, .55); border-radius: 50%; background: #fc3;
+  color: #1a1a1a; pointer-events: auto; cursor: pointer; }
+.scene-card .seek-track .cited-mark svg { width: 12px; height: 12px; stroke-width: 2; }
+.scene-card .seek-track .cited-mark.cited-mark:is(:hover, :focus-visible) { outline: 2px solid #fff; outline-offset: 1px; background: #fc3; color: #1a1a1a; }
 /* Over the bar and transparent to the pointer: the bar itself snaps a press to the nearest mark. */
 .timeline-marks {
   position: absolute;

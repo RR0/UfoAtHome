@@ -8062,7 +8062,13 @@ export class SightingEditorElement extends HTMLElement {
    * none, and the links were found only by opening the Moments.
    */
   set passages(passages: MomentPassage[] | undefined) {
-    this.cited = (passages ?? []).map(passage => ({ at: passage.at, quote: passage.said }))
+    // Each named by the moment it tells of, when the recording names one there ("B · Q. B.: « … »"), as the moment's own tick is.
+    const momentAt = (at: number) => this.ufoElement.sighting.milestones.find(milestone => Math.abs(milestone.t - at * 1000) < 50)
+    this.cited = (passages ?? []).map(passage => {
+      const moment = momentAt(passage.at)
+      const name = moment ? this.said.read(moment.label) : undefined
+      return { at: passage.at, quote: name ? `${name} · ${passage.said}` : passage.said }
+    })
     this.refreshCitedMarks()
     const list = this.shadow.getElementById("moment-passages")!
     list.replaceChildren(...(passages ?? []).map(passage => {
