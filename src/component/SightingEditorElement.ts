@@ -7978,7 +7978,34 @@ export class SightingEditorElement extends HTMLElement {
     return this.accountViewSelect.value === "bodies"
   }
 
+  /** The moments the case's interviews tell of (see passages), marked on the bar. */
+  private cited: { at: number, quote: string }[] = []
+  private citedDrawn = ""
+
+  /** Marks `cited` on the bar, each going to its instant when pressed: drawn again when the recording's length is known or changes. */
+  private refreshCitedMarks(): void {
+    const layer = this.shadow.getElementById("cited-marks")
+    if (!layer) return
+    const duration = this.ufoElement.seekableDuration
+    // Called with the bar's other marks, often: drawn again only when what it shows has changed.
+    const drawn = `${duration}|${this.cited.map(moment => `${moment.at}:${moment.quote}`).join("|")}`
+    if (drawn === this.citedDrawn) return
+    this.citedDrawn = drawn
+    layer.replaceChildren(...(duration > 0 ? this.cited : []).map(moment => {
+      const mark = document.createElement("button")
+      mark.type = "button"
+      mark.className = "cited-mark"
+      mark.innerHTML = Icons.INTERVIEW
+      mark.style.left = `${Math.min(Math.max((moment.at * 1000) / duration, 0), 1) * 100}%`
+      mark.title = moment.quote
+      mark.setAttribute("aria-label", moment.quote)
+      mark.addEventListener("click", () => this.seekTo(moment.at))
+      return mark
+    }))
+  }
+
   private refreshTimelineMarks(): void {
+    this.refreshCitedMarks()
     const sighting = this.ufoElement.sighting
     const keyframes = (label: string, times: Iterable<number>): TimelineMark[] =>
       [...times].map(t => ({ t, kind: "keyframe" as const, label: `${this.messages.keyframeMark} (${label})` }))
@@ -8031,8 +8058,12 @@ export class SightingEditorElement extends HTMLElement {
   /**
    * What the interviews of a case say of this observation's moments, listed under its Moments: each a button to its moment and its quotation,
    * which opens the passage. Given by the case that holds both (this editor knows no interview); none, or `undefined`, lists nothing.
+   * Marked on the editor's bar too, each by the icon of an interview, as the case's reader marks them (see UfoElement.citedMoments): it had
+   * none, and the links were found only by opening the Moments.
    */
   set passages(passages: MomentPassage[] | undefined) {
+    this.cited = (passages ?? []).map(passage => ({ at: passage.at, quote: passage.said }))
+    this.refreshCitedMarks()
     const list = this.shadow.getElementById("moment-passages")!
     list.replaceChildren(...(passages ?? []).map(passage => {
       const item = document.createElement("li")
