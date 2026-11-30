@@ -1583,10 +1583,14 @@ export class InterviewEditorElement extends HTMLElement {
     const turn = this.shadow.querySelector<HTMLElement>(`#exchanges .turn[data-segment="${current}"]`)
     if (!turn) return
     turn.classList.add("current")
+    // Measured in the list that scrolls: a turn's offsetTop counts from a positioned ancestor above it, the list being none, and the list
+    // was scrolled past it by the height of what stands over it (a click on a turn's time showed another one, the same voice's next).
     const list = turn.closest<HTMLElement>(".rr0-interview-turns")
-    if (list && (turn.offsetTop < list.scrollTop || turn.offsetTop > list.scrollTop + list.clientHeight - turn.offsetHeight)) {
-      list.scrollTo({ top: turn.offsetTop - list.clientHeight / 3, behavior: "smooth" })
-    }
+    if (!list) return
+    const top = turn.getBoundingClientRect().top - list.getBoundingClientRect().top
+    // Its start in view is enough for a turn taller than the list.
+    const bottom = top + Math.min(turn.offsetHeight, list.clientHeight)
+    if (top < 0 || bottom > list.clientHeight) list.scrollBy({ top: top - list.clientHeight / 3, behavior: "smooth" })
   }
 
   /**
