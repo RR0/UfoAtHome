@@ -253,6 +253,9 @@ Rock 1998, Simons & Chabris 1999, never measured on stars).
 - **"Seen", and stars were there**: a body filling that space is excluded. **"Seen", and none bright enough passed**: another light, or
   a detail added afterwards; said, not decided.
 
+The editor sets it in the shapes' form ("Stars between these lights", shown while the shape is in a group of three lights or more) and
+says the verdict on its sky line; the reader puts it on a chip of the Assessment nest, the whole sentence a click away.
+
 The strongest account, a named star that vanished and came back, is to be checked against the catalogue at its instant. **Not done yet**:
 the glare round bright lights, which hides the stars nearest them (Vos, CIE 146:2002) and would only lower the count; the silhouette of a
 dark body against a lit background (twilight, town glow, moonlit cloud), the one case where "black" can be tested directly. Neither

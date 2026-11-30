@@ -17,6 +17,31 @@ export interface SightingLabels {
    * An assessor states ids and never prose, exactly as a tag is stored in English and named here
    * (see AssessmentCriterion). */
   assessmentVerdicts: Record<string, string>
+  /**
+   * What the witness said of the stars between the lights of a group, against the stars that were there (see StarsBetween, StarsBetweenWords).
+   * Here, with the labels both components share, because it is a reading of the account: the editor says it on its sky line and sets it
+   * in the shapes' form, the reader puts it on a chip of the Assessment nest.
+   */
+  starsBetween: {
+    /** The sky line's clause: `{group}` the group, `{verdict}` one of the five below, which say `{stars}` (the stars that passed, the
+     * noticeable ones), `{n}` their number and `{area}` the square degrees the lights enclosed. */
+    sky: string
+    uninformative: string
+    weak: string
+    telling: string
+    consistent: string
+    inconsistent: string
+    /** One star of such a list, `{name}` and `{mag}`, or `{mag}` alone for one without a name. */
+    named: string
+    unnamed: string
+    /** The reader's chip, `{group}` the group, and its value: the verdict in a few words, the whole sentence a click away. */
+    chip: string
+    short: Record<"uninformative" | "weak" | "telling" | "consistent" | "inconsistent", string>
+    /** The shapes' form: what the witness said of the stars between the lights of the group the shape is in, and its (?). */
+    field: string
+    said: { unsaid: string, none: string, seen: string }
+    fieldHint: string
+  }
   /** Names the nest holding what the hypotheses' evaluators make of the observation (see SightingHypotheses): Poher's matrix, the HVS
    * protocol. Beside the assessment's, not in it: an assessment rates the account, these weigh what could explain it. */
   hypothesisGroup: string

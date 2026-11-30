@@ -16,6 +16,7 @@ import type { ConfrontationReading } from "../engine/interpretation/BodyConfront
 import { SightingSummary } from "./SightingSummary.js"
 import { SceneCredits } from "./SceneCredits.js"
 import { SightingAssessments } from "./SightingAssessments.js"
+import { StarsBetweenWords } from "./StarsBetweenWords.js"
 import { SightingHypotheses } from "./SightingHypotheses.js"
 import type { HvsResult } from "../engine/assessment/hvs/Hvs.js"
 import type { SummaryEntry } from "./SightingSummary.js"
@@ -193,6 +194,8 @@ export class SightingElement extends HTMLElement {
   /** What the assessors made of the recording on show, kept between renders because it arrives
    * after it — see runAssessments. */
   private assessmentEntries: SummaryEntry[] = []
+  /** The stars-between chips, and what they were stated from (see starsBetweenEntries): restated only when that changes, never per tick. */
+  private starsBetweenCache?: { key: string, entries: SummaryEntry[] }
 
   /** Drops a reading that resolved after the recording it described was already replaced. */
   private assessmentToken = 0
@@ -1757,6 +1760,7 @@ export class SightingElement extends HTMLElement {
       ...reading,
       ...stated.slice(lastSummary + 1),
       ...this.assessmentEntries,
+      ...this.starsBetweenEntries(),
       ...this.hypothesisEntries
     ]
     const signature = entries.map(entry => `${entry.field}=${entry.label}=${entry.value}${entry.unit}${entry.full ?? ""}${entry.fromSource ? "*" : ""}`).join("|")
@@ -1821,6 +1825,36 @@ export class SightingElement extends HTMLElement {
         this.openDescription = undefined
         this.syncDescription(entries)
       })
+  }
+
+  /**
+   * What the witness said of the stars between the lights of each group, weighed against the stars that were there (see StarsBetweenWords):
+   * one chip per group in the Assessment nest, the verdict in a few words and the whole sentence a click away, as the editor says it on its
+   * sky line. Nothing until the stars have come.
+   */
+  private starsBetweenEntries(): SummaryEntry[] {
+    if (!this.messages) return []
+    const sighting = this.sceneElement.ufoElement.sighting
+    const stars = this.sceneElement.stars
+    const stated = StarsBetweenWords.key(sighting, stars)
+    if (stated === undefined || !stars) return []
+    const key = `${stated}|${this.language}`
+    if (this.starsBetweenCache?.key === key) return this.starsBetweenCache.entries
+    const place = sighting.event.place?.[0]
+    const time = sighting.event.time
+    const start = place && place.lat !== undefined && place.lng !== undefined && time?.year !== undefined
+      ? sightingTimeToDate(time, place.lng, sighting.event.utcOffsetHours)
+      : undefined
+    const words = new StarsBetweenWords(this.messages.starsBetween, this.sceneElement.naming, this.language)
+    const entries: SummaryEntry[] = !start || !place || place.lat === undefined || place.lng === undefined ? [] : StarsBetweenWords
+      .read(sighting, stars, start, { lat: place.lat, lng: place.lng, elevationM: 0 })
+      .map(({ group, result }) => {
+        const name = this.said.read(group.title) ?? group.id
+        const { label, value } = words.chip(name, result)
+        return { group: "assessment", field: `starsBetween.${group.id}`, label, value, unit: "", fromSource: false, full: words.verdict(result) }
+      })
+    this.starsBetweenCache = { key, entries }
+    return entries
   }
 
   private paramItem(entry: SummaryEntry): HTMLElement {

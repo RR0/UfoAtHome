@@ -275,6 +275,9 @@ les lumières (argumenté d'après la cécité d'inattention, Mack & Rock 1998, 
 - **« Vues », et il y en avait** : un corps occupant cet espace est exclu. **« Vues », alors qu'aucune assez brillante n'est passée** :
   une autre lumière, ou un détail ajouté après coup ; dit, pas tranché.
 
+L'éditeur le règle dans le formulaire des formes (« Étoiles entre ces lumières », montré quand la forme est dans un groupe d'au moins trois
+lumières) et dit le verdict dans sa ligne Ciel ; le lecteur le met sur une pastille du groupe Évaluation, la phrase entière à un clic.
+
 Le témoignage le plus fort, une étoile nommée disparue puis revenue, est à vérifier sur le catalogue à son instant. **Reste à faire** :
 l'éblouissement autour des lumières brillantes, qui cache les étoiles les plus proches (Vos, CIE 146:2002) et ne ferait que baisser le
 compte ; la silhouette d'un corps sombre sur un fond éclairé (crépuscule, lueur des villes, nuages éclairés par la Lune), le seul cas où

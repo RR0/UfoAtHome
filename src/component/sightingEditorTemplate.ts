@@ -768,6 +768,10 @@ export const html = `
     <div class="form-section">
     <h3 class="section-title"><span id="label-section-appearance"></span></h3>
     <label><span id="label-shape-title"></span> <input id="shapeTitle" type="text"/></label>
+    <!-- What the witness said of the stars between the lights of the group this shape is in (see StarsBetween): a property of the group,
+         shown only while the shape is in one of three lights or more, the outermost, which is what one click on it selects. -->
+    <label id="stars-between-row" hidden><span id="label-stars-between"></span>
+      <select id="starsBetween"><option value=""></option><option value="none"></option><option value="seen"></option></select></label>
     <label><span id="label-color"></span> <input id="color" type="color" value="#39ff14"/></label>
     <label><span id="label-transparency"></span> <input id="transparency" type="range" min="0" max="1" step="0.05" value="0"/></label>
     <label><span id="label-halo"></span> <input id="haloScale" type="range" min="0" max="3" step="0.1" value="1.5"/></label>

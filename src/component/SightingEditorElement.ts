@@ -130,14 +130,15 @@ import type { LightPollutionLookup, LightPollutionProvider } from "../engine/atm
 import { LimitingMagnitude } from "../engine/instrument/LimitingMagnitude.js"
 import { DEEP_STAR_CATALOG_MAGNITUDE_LIMIT } from "../render3d/StarCatalog.js"
 import { visibleMagnitudeLimit } from "../render3d/skyColors.js"
-import { StarsBetween } from "../engine/witness/StarsBetween.js"
+import { StarsBetweenWords } from "./StarsBetweenWords.js"
+import type { ShapeGroupJson } from "../engine/model/Timeline.js"
 import type { CometAppearance } from "../engine/astronomy/Comets.js"
 import { SkyGlowVisibility } from "../engine/astronomy/SkyGlowVisibility.js"
 import { GlowMapFile } from "../engine/astronomy/GlowMapFile.js"
 import { resolveDecorPlacementAt } from "../engine/model/Decor.js"
 import { SightingShapes } from "../engine/persistence/SightingShapes.js"
 import { IdentityGuard, type IdentityFinding } from "../engine/persistence/IdentityGuard.js"
-import type { Appearance, PolygonShape, Shape, ShapeAim, ShapeBounds, ShapePresetId } from "../engine/shape/Shape.js"
+import type { Appearance, PolygonShape, Shape, ShapeBounds, ShapePresetId } from "../engine/shape/Shape.js"
 import type { ShapeState } from "../engine/model/Keyframe.js"
 import { ShapeHandles, ShapeGroup, MIN_SHAPE_SIZE, MIN_POLYGON_VERTICES } from "../engine/shape/ShapeHandles.js"
 import type { HandleId, ResizeAxis } from "../engine/shape/ShapeHandles.js"
@@ -446,6 +447,9 @@ export class SightingEditorElement extends HTMLElement {
   private readonly blurBoundOutput: HTMLElement
   private readonly sourceSelect: HTMLSelectElement
   private readonly shapeTitleInput: HTMLInputElement
+  /** What the witness said of the stars between the lights of the shape's group (see syncStarsBetween). */
+  private readonly starsBetweenRow: HTMLElement
+  private readonly starsBetweenSelect: HTMLSelectElement
   /** The shape's turn on the drawing, in degrees (BaseShape.angle, in radians). */
   private readonly shapeRotationInput: HTMLInputElement
   /** The observer's own reported size/distance for the selected shape — the pair that makes
@@ -1358,6 +1362,8 @@ export class SightingEditorElement extends HTMLElement {
     this.blurBoundOutput = this.shadow.getElementById("blur-bound")!
     this.sourceSelect = this.shadow.getElementById("source") as HTMLSelectElement
     this.shapeTitleInput = this.shadow.getElementById("shapeTitle") as HTMLInputElement
+    this.starsBetweenRow = this.shadow.getElementById("stars-between-row")!
+    this.starsBetweenSelect = this.shadow.getElementById("starsBetween") as HTMLSelectElement
     this.shapeRotationInput = this.shadow.getElementById("shapeRotation") as HTMLInputElement
     this.utcOffsetInput = this.shadow.getElementById("utcOffsetHours") as HTMLInputElement
     this.timeZoneSelect = this.shadow.getElementById("timeZone") as HTMLSelectElement
@@ -2103,6 +2109,7 @@ export class SightingEditorElement extends HTMLElement {
     // itself already resyncs the toolbar, no separate onSelectionOrTimeChanged() call needed).
     this.sourceSelect.addEventListener("change", () => this.selectUnit(this.sourceSelect.value))
     this.shapeTitleInput.addEventListener("input", () => this.updateShapeTitle())
+    this.starsBetweenSelect.addEventListener("change", () => this.updateStarsBetween())
     this.shapeRotationInput.addEventListener("input", () => this.updateShapeRotation())
     this.apparentWidthInput.addEventListener("input", () => this.typing(this.apparentWidthInput, () => this.onApparentWidthInput()))
     this.realWidthInput.addEventListener("input", () => this.typing(this.realWidthInput, () => this.onRealWidthInput()))
@@ -8781,6 +8788,7 @@ export class SightingEditorElement extends HTMLElement {
     this.syncDecorBaseFromTimeline()
     this.syncIndoorLookReset()
     this.updateAppearanceFieldsDisabledState()
+    this.syncStarsBetween()
     // Called unconditionally (not nested inside syncAppearanceFromTimeline's own early-return
     // branches) so switching to a multi-selection or away from any selection always re-evaluates
     // — its own missing/selectedSourceIds.size===1 guard is what actually clears a stale red
@@ -8917,6 +8925,36 @@ export class SightingEditorElement extends HTMLElement {
     if (!shape) return
     this.commitShapes(t, [{ sourceId: this.currentSourceId, shape: { ...shape, angle: deg * Math.PI / 180 } }])
     this.ufoElement.refresh()
+  }
+
+  /** The group whose stars-between the form says: the outermost the shape is in, when it holds enough lights for a space between them. */
+  private starsBetweenGroup(): ShapeGroupJson | undefined {
+    const timeline = this.ufoElement.sighting.timeline
+    const top = timeline.topOf(this.currentSourceId)
+    const group = timeline.groupOf(top)
+    return group && timeline.leavesOf(top).length >= StarsBetweenWords.LIGHTS ? group : undefined
+  }
+
+  /** Shows what the witness said of the stars between the lights of the shape's group, or hides the field when it is in none. */
+  private syncStarsBetween(): void {
+    const group = this.starsBetweenGroup()
+    this.starsBetweenRow.hidden = group === undefined
+    if (group && this.shadow.activeElement !== this.starsBetweenSelect) this.starsBetweenSelect.value = group.starsBetween ?? ""
+  }
+
+  /** Writes the field onto the group: unsaid drops it from the file. */
+  private updateStarsBetween(): void {
+    const target = this.starsBetweenGroup()
+    if (!target) return
+    const said = this.starsBetweenSelect.value
+    const timeline = this.ufoElement.sighting.timeline
+    timeline.setGroups(timeline.allGroups.map(group => {
+      if (group.id !== target.id) return group
+      const { starsBetween: _, ...rest } = group
+      return said === "none" || said === "seen" ? { ...rest, starsBetween: said } : rest
+    }), false)
+    this.ufoElement.refresh()
+    this.refreshSkyCandidates()
   }
 
   /** Writes the Name field straight onto the shape at the current playhead — a plain
@@ -11366,53 +11404,16 @@ export class SightingEditorElement extends HTMLElement {
    * DEEP_STAR_CATALOG_MAGNITUDE_LIMIT) rather than of the photograph, and the kind of thing a
    * reconstruction owes the reader.
    */
-  /** What the stars-between clauses are stated from: the groups that say something of them, their lights' keyframes, and the stars once come. */
+  /** What the stars-between clauses are stated from (see StarsBetweenWords.key). */
   private starsBetweenKey(): string | undefined {
-    const timeline = this.ufoElement.sighting.timeline
-    const groups = timeline.allGroups.filter(group => group.starsBetween !== undefined)
-    if (groups.length === 0) return undefined
-    return JSON.stringify([groups, timeline.toJSON().keyframes.length, timeline.duration, this.sceneElement.stars !== undefined])
+    return StarsBetweenWords.key(this.ufoElement.sighting, this.sceneElement.stars)
   }
 
-  /**
-   * For each group of lights the witness said something of the stars between, what it is worth against the stars that were there (see
-   * StarsBetween): through the witness's eye, whatever the recording was made with, since it is the witness who saw or did not.
-   */
+  /** For each group of lights the witness said something of the stars between, what it is worth against the stars that were there. */
   private starsBetweenClauses(start: Date, observer: { lat: number; lng: number; elevationM: number }): string[] {
-    const stars = this.sceneElement.stars
-    const sighting = this.ufoElement.sighting
-    const timeline = sighting.timeline
-    const m = this.messages
-    const number = (value: number) => value.toLocaleString(undefined, { maximumFractionDigits: 1 })
-    return timeline.allGroups.flatMap(group => {
-      if (group.starsBetween === undefined || !stars) return []
-      const leaves = timeline.leavesOf(group.id)
-      const result = StarsBetween.of({
-        said: group.starsBetween,
-        aimsAt: t => {
-          const aims = leaves.map(id => {
-            const shape = timeline.getInterpolatedShapeAt(t, id)
-            return shape && shape.transparency < 1 ? shape.aim : undefined
-          })
-          return aims.every(aim => aim !== undefined) ? aims as ShapeAim[] : undefined
-        },
-        durationMs: timeline.duration,
-        dateAt: t => new Date(start.getTime() + t),
-        observer,
-        limitAt: date => visibleMagnitudeLimit(computeBodyPosition("Sun", date, observer).altitudeDeg, 0, this.skyLossAt(date, observer)),
-        stars
-      })
-      if (!result) return []
-      const listed = result.stars.filter(star => result.said === "seen" || star.noticeable)
-      const names = this.listed(listed.map(star => star.name
-        ? m.starsBetweenNamed.replace("{name}", this.naming.star({ name: star.name })).replace("{mag}", number(star.mag))
-        : m.starsBetweenUnnamed.replace("{mag}", number(star.mag))))
-      const verdict = {
-        uninformative: m.starsBetweenUninformative, weak: m.starsBetweenWeak, telling: m.starsBetweenTelling,
-        consistent: m.starsBetweenConsistent, inconsistent: m.starsBetweenInconsistent
-      }[result.verdict].replace("{stars}", names).replace("{n}", String(result.noticeable)).replace("{area}", number(result.areaDeg2))
-      return [m.skyStarsBetween.replace("{group}", this.said.read(group.title) ?? group.id).replace("{verdict}", verdict)]
-    })
+    const words = new StarsBetweenWords(this.messages.starsBetween, this.naming, this.showerLanguage())
+    return StarsBetweenWords.read(this.ufoElement.sighting, this.sceneElement.stars, start, observer)
+      .map(({ group, result }) => words.sky(this.said.read(group.title) ?? group.id, result))
   }
 
   private starsClause(date: Date, observer: { lat: number; lng: number; elevationM: number }): string | undefined {
@@ -12382,6 +12383,10 @@ export class SightingEditorElement extends HTMLElement {
     this.sourceSelect.setAttribute("aria-label", messages.shape)
     this.shadow.getElementById("shape-empty")!.textContent = messages.emptyShapes
     this.labelShapeTitle.textContent = messages.shapeTitle
+    this.shadow.getElementById("label-stars-between")!.textContent = messages.starsBetween.field
+    for (const option of this.starsBetweenSelect.options) {
+      option.textContent = option.value === "" ? messages.starsBetween.said.unsaid : messages.starsBetween.said[option.value as "none" | "seen"]
+    }
     this.labelUtcOffset.textContent = messages.utcOffset
     this.utcOffsetInput.placeholder = messages.utcOffsetPlaceholder
     const say = (id: string, attribute: "title" | "placeholder", text: string): void => {
@@ -12397,6 +12402,7 @@ export class SightingEditorElement extends HTMLElement {
     say("windDirection", "title", messages.windDirectionHint)
     say("soundPitch", "title", messages.soundPitchHint)
     say("brightness", "title", messages.brightnessHint)
+    say("starsBetween", "title", messages.starsBetween.fieldHint)
     say("blur", "title", messages.blurHint)
     say("apparentWidth", "title", messages.apparentWidthHint)
     say("realWidth", "title", messages.realWidthHint)

@@ -89,6 +89,21 @@ export const sightingLabels_en: SightingLabels = {
     "poher.4": "4/5 · landing with traces",
     "poher.5": "5/5 · landing with occupants"
   },
+  starsBetween: {
+    sky: "between the lights of {group}: {verdict}",
+    uninformative: "\"no stars\" says nothing, no star bright enough to be noticed passed between them ({area} deg²)",
+    weak: "\"no stars\" is a slight hint; between them passed: {stars}",
+    telling: "\"no stars\" suggests something hid them, without proving it: {n} noticeable stars passed between them ({stars})",
+    consistent: "stars seen between them exclude a body filling that space; there passed: {stars}",
+    inconsistent: "stars said to be seen between them where none bright enough passed: another light, or a detail added afterwards",
+    named: "{name} (magnitude {mag})",
+    unnamed: "a star of magnitude {mag}",
+    chip: "Stars between the lights ({group})",
+    short: { uninformative: "says nothing", weak: "slight hint", telling: "hint of a body", consistent: "no body between", inconsistent: "inconsistent" },
+    field: "Stars between these lights",
+    said: { unsaid: "not said", none: "none seen", seen: "seen" },
+    fieldHint: "What the witness said of the sky between the lights of this group: that no star showed between them (the usual ground for a dark body they outline), or that stars did. Weighed against the stars that were there, in the sky line and in the reader. Needs at least three lights."
+  },
   hypothesisGroup: "Hypotheses",
   hypotheses: {
     poher: { "poher-1977": "Poher matrix (1977)", "rr0-2026": "Extended Poher matrix" },

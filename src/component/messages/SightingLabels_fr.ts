@@ -89,6 +89,21 @@ export const sightingLabels_fr: SightingLabels = {
     "poher.4": "4/5 · atterrissage avec traces",
     "poher.5": "5/5 · atterrissage avec occupants"
   },
+  starsBetween: {
+    sky: "entre les lumières de {group} : {verdict}",
+    uninformative: "« pas d'étoiles » ne dit rien, aucune étoile assez brillante pour être remarquée n'est passée entre elles ({area} deg²)",
+    weak: "« pas d'étoiles » est un faible indice ; entre elles passaient : {stars}",
+    telling: "« pas d'étoiles » suggère que quelque chose les cachait, sans le prouver : {n} étoiles remarquables sont passées entre elles ({stars})",
+    consistent: "des étoiles vues entre elles excluent un corps occupant cet espace ; y passaient : {stars}",
+    inconsistent: "des étoiles dites vues entre elles alors qu'aucune assez brillante n'y est passée : une autre lumière, ou un détail ajouté après coup",
+    named: "{name} (magnitude {mag})",
+    unnamed: "une étoile de magnitude {mag}",
+    chip: "Étoiles entre les lumières ({group})",
+    short: { uninformative: "ne dit rien", weak: "faible indice", telling: "indice d'un corps", consistent: "pas de corps entre elles", inconsistent: "incohérent" },
+    field: "Étoiles entre ces lumières",
+    said: { unsaid: "non dit", none: "aucune vue", seen: "vues" },
+    fieldHint: "Ce que le témoin a dit du ciel entre les lumières de ce groupe : qu'aucune étoile ne se voyait entre elles (l'appui habituel d'un corps sombre qu'elles dessineraient), ou qu'il en voyait. Confronté aux étoiles qui y étaient, dans la ligne Ciel et dans le lecteur. Demande au moins trois lumières."
+  },
   hypothesisGroup: "Hypothèses",
   hypotheses: {
     poher: { "poher-1977": "Matrice de Poher (1977)", "rr0-2026": "Matrice de Poher étendue" },

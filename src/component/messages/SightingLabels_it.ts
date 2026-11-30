@@ -89,6 +89,21 @@ export const sightingLabels_it: SightingLabels = {
     "poher.4": "4/5 · atterraggio con tracce",
     "poher.5": "5/5 · atterraggio con occupanti"
   },
+  starsBetween: {
+    sky: "tra le luci di {group}: {verdict}",
+    uninformative: "«niente stelle» non dice nulla, nessuna stella abbastanza luminosa da essere notata è passata tra loro ({area} deg²)",
+    weak: "«niente stelle» è un debole indizio; tra loro passavano: {stars}",
+    telling: "«niente stelle» suggerisce che qualcosa le nascondeva, senza provarlo: {n} stelle notevoli sono passate tra loro ({stars})",
+    consistent: "le stelle viste tra loro escludono un corpo che occupi quello spazio; lì passavano: {stars}",
+    inconsistent: "stelle dette viste tra loro quando nessuna abbastanza luminosa è passata: un'altra luce, o un dettaglio aggiunto dopo",
+    named: "{name} (magnitudine {mag})",
+    unnamed: "una stella di magnitudine {mag}",
+    chip: "Stelle tra le luci ({group})",
+    short: { uninformative: "non dice nulla", weak: "debole indizio", telling: "indizio di un corpo", consistent: "nessun corpo tra loro", inconsistent: "incoerente" },
+    field: "Stelle tra queste luci",
+    said: { unsaid: "non detto", none: "nessuna vista", seen: "viste" },
+    fieldHint: "Ciò che il testimone ha detto del cielo tra le luci di questo gruppo: che nessuna stella si vedeva tra loro (l'appoggio abituale di un corpo scuro che disegnerebbero), o che se ne vedevano. Confrontato con le stelle che c'erano, nella riga Cielo e nel lettore. Richiede almeno tre luci."
+  },
   hypothesisGroup: "Ipotesi",
   hypotheses: {
     poher: { "poher-1977": "Matrice di Poher (1977)", "rr0-2026": "Matrice di Poher estesa" },

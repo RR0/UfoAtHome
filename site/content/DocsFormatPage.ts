@@ -301,7 +301,8 @@ if (movedTo) {
       is in one group at most, and a group has 2 members at least. Both optional. A group of three lights or more may say what the
       witness said of the sky between them, <code>starsBetween</code>: <code>"none"</code> (no star showed between them) or
       <code>"seen"</code>. The editor's sky line then says what it is worth, from the stars that passed between the lights down to
-      what the witness could see, one magnitude short of it for a witness looking at the lights.</p>
+      what the witness could see, one magnitude short of it for a witness looking at the lights, and the reader puts it on a chip
+      of the Assessment nest. It is set in the shapes' form, "Stars between these lights".</p>
 
     ${this.further("en")}
 
@@ -611,7 +612,8 @@ if (movedTo) {
       au moins 2 membres. Les deux sont facultatifs. Un groupe d'au moins trois lumières peut dire ce que le témoin a dit du ciel
       entre elles, <code>starsBetween</code> : <code>"none"</code> (aucune étoile ne se voyait entre elles) ou <code>"seen"</code>.
       La ligne du ciel de l'éditeur dit alors ce que cela vaut, d'après les étoiles passées entre les lumières jusqu'à ce que le
-      témoin pouvait voir, une magnitude de moins pour un témoin qui regarde les lumières.</p>
+      témoin pouvait voir, une magnitude de moins pour un témoin qui regarde les lumières, et le lecteur le met sur une pastille
+      du groupe Évaluation. Il se règle dans le formulaire des formes, « Étoiles entre ces lumières ».</p>
 
     ${this.further("fr")}
 
@@ -926,7 +928,8 @@ if (movedTo) {
       juntas); una forma o un grupo está en un grupo como mucho, y un grupo tiene al menos 2 miembros. Ambos opcionales. Un grupo de tres luces o más puede decir lo que el testigo dijo del
       cielo entre ellas, <code>starsBetween</code>: <code>"none"</code> (no se veía ninguna estrella entre ellas) o <code>"seen"</code>.
       La línea del cielo del editor dice entonces lo que vale, según las estrellas que pasaron entre las luces hasta lo que el
-      testigo podía ver, una magnitud menos para un testigo que mira las luces.</p>
+      testigo podía ver, una magnitud menos para un testigo que mira las luces, y el lector lo pone en una etiqueta del grupo
+      Evaluación. Se ajusta en el formulario de las formas, «Estrellas entre estas luces».</p>
 
     ${this.further("es")}
 
@@ -1237,7 +1240,8 @@ if (movedTo) {
       una forma o un gruppo è in un gruppo al massimo, e un gruppo ha almeno 2 membri. Entrambi facoltativi. Un gruppo di tre luci o più può dire ciò che il testimone ha detto del
       cielo tra loro, <code>starsBetween</code>: <code>"none"</code> (nessuna stella si vedeva tra loro) o <code>"seen"</code>.
       La riga del cielo dell'editor dice allora quanto vale, dalle stelle passate tra le luci fino a ciò che il testimone poteva
-      vedere, una magnitudine in meno per un testimone che guarda le luci.</p>
+      vedere, una magnitudine in meno per un testimone che guarda le luci, e il lettore lo mette su un'etichetta del gruppo
+      Valutazione. Si imposta nel modulo delle forme, «Stelle tra queste luci».</p>
 
     ${this.further("it")}
 

@@ -89,6 +89,21 @@ export const sightingLabels_es: SightingLabels = {
     "poher.4": "4/5 · aterrizaje con huellas",
     "poher.5": "5/5 · aterrizaje con ocupantes"
   },
+  starsBetween: {
+    sky: "entre las luces de {group}: {verdict}",
+    uninformative: "«sin estrellas» no dice nada, ninguna estrella lo bastante brillante para ser notada pasó entre ellas ({area} deg²)",
+    weak: "«sin estrellas» es un leve indicio; entre ellas pasaban: {stars}",
+    telling: "«sin estrellas» sugiere que algo las ocultaba, sin probarlo: {n} estrellas apreciables pasaron entre ellas ({stars})",
+    consistent: "las estrellas vistas entre ellas excluyen un cuerpo que ocupe ese espacio; por ahí pasaban: {stars}",
+    inconsistent: "estrellas que se dicen vistas entre ellas cuando ninguna lo bastante brillante pasó: otra luz, o un detalle añadido después",
+    named: "{name} (magnitud {mag})",
+    unnamed: "una estrella de magnitud {mag}",
+    chip: "Estrellas entre las luces ({group})",
+    short: { uninformative: "no dice nada", weak: "leve indicio", telling: "indicio de un cuerpo", consistent: "ningún cuerpo entre ellas", inconsistent: "incoherente" },
+    field: "Estrellas entre estas luces",
+    said: { unsaid: "no dicho", none: "ninguna vista", seen: "vistas" },
+    fieldHint: "Lo que el testigo dijo del cielo entre las luces de este grupo: que no se veía ninguna estrella entre ellas (el apoyo habitual de un cuerpo oscuro que dibujarían), o que sí se veían. Confrontado con las estrellas que había, en la línea Cielo y en el lector. Necesita al menos tres luces."
+  },
   hypothesisGroup: "Hipótesis",
   hypotheses: {
     poher: { "poher-1977": "Matriz de Poher (1977)", "rr0-2026": "Matriz de Poher ampliada" },
