@@ -7,6 +7,7 @@ import { PlayerIcons } from "./PlayerIcons.js"
 import { RecordingText } from "../engine/persistence/RecordingText.js"
 import type { NumberRange } from "../engine/persistence/Provenance.js"
 import { Provenance } from "../engine/persistence/Provenance.js"
+import { CompactTabs } from "./CompactTabs.js"
 import { setupCloudEditor } from "./CloudEditor.js"
 import { Icons } from "./Icons.js"
 import { WindowClose } from "./WindowClose.js"
@@ -8742,13 +8743,7 @@ export class SightingEditorElement extends HTMLElement {
   private fitGroupTabs(): void {
     const strip = this.groupTabs[0]?.parentElement
     if (!strip) return
-    // Without the folds' transition, both ways: measured halfway through one, the names would not fit yet; and the strip's state, put
-    // back at once, must not then unfold and fold again at every resize.
-    strip.classList.add("measuring")
-    strip.classList.remove("compact")
-    strip.classList.toggle("compact", strip.scrollWidth > strip.clientWidth)
-    void strip.offsetWidth
-    strip.classList.remove("measuring")
+    CompactTabs.fit(strip)
   }
 
   /** What a group tab says when pointed at, besides its name (which a tab showing only its pictogram unfolds then): what the section is

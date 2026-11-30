@@ -23,6 +23,7 @@ import type { InterviewElement } from "./InterviewElement.js"
 import type { InterviewAttachment, InterviewJson, InterviewRedaction, InterviewSegment } from "../engine/persistence/interviewJson.js"
 import { InterviewAttachments } from "../engine/persistence/InterviewAttachments.js"
 import { InterviewFile } from "../engine/persistence/interviewJson.js"
+import { CompactTabs } from "./CompactTabs.js"
 import { InterviewEdits } from "../engine/persistence/InterviewEdits.js"
 import { InterviewPlayer } from "./InterviewPlayer.js"
 import { AddMenu } from "./AddMenu.js"
@@ -109,7 +110,8 @@ const TEMPLATE = `
   .recordings-window :is(button, input, select) { font: inherit; }
   .recordings-window .pill-btn { min-height: 36px; }
   /* Its parts, underlined, as the case's are. */
-  #tabs { display: flex; gap: 6px; padding: 0; border-bottom: 1px solid var(--line); }
+  #tabs { --compact-tabs-gap: 8px; display: flex; gap: 6px; padding: 0; border-bottom: 1px solid var(--line); }
+  ${CompactTabs.CSS}
   #tabs .group-tab {
     display: inline-flex; align-items: center; gap: 8px; min-height: 0; margin: 0 0 -1px; padding: 12px 10px;
     border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; box-shadow: none; color: var(--ink-dim); font: 600 15px/1.2 var(--sans);
@@ -436,6 +438,8 @@ export class InterviewEditorElement extends HTMLElement {
     for (const tab of this.shadow.querySelectorAll<HTMLButtonElement>("#tabs .group-tab")) {
       tab.addEventListener("click", () => this.openGroup(InterviewEditorElement.GROUPS[tab.getAttribute("aria-controls")!] ?? "summary"))
     }
+    // Its pictograms alone where its names do not fit, rather than on two lines.
+    CompactTabs.watch(this.shadow.getElementById("tabs")!)
     // A new address for the transcript, once typed: the file there is what is shown, unless the author has already worked on the text.
     this.shadow.getElementById("url")!.addEventListener("change", () => {
       this.shownFor = undefined

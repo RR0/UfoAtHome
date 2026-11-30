@@ -20,6 +20,7 @@ import { HvsElement, type HvsInput } from "./HvsElement.js"
 import { ScenarioSweepElement } from "./ScenarioSweepElement.js"
 import { CaseExportElement } from "./CaseExportElement.js"
 import { Provenance } from "../engine/persistence/Provenance.js"
+import { CompactTabs } from "./CompactTabs.js"
 import { READING_CHECK_TEXTS } from "../engine/interpretation/messages/ReadingCheckTexts.js"
 import type { ReadingFinding } from "../engine/interpretation/Interpretation.js"
 import { HostLocale, selectLocale } from "../i18n/locale.js"
@@ -61,6 +62,7 @@ const TEMPLATE = `
 <style>
   /* What the layout adapts to: the width this editor is given, never the window's. */
   :host { display: block; container-type: inline-size; }
+  ${CompactTabs.CSS}
   /* Hidden while a reader shows what it holds (see ReadEditSwitch): the display above would otherwise keep it on show. */
   :host([hidden]) { display: none; }
   ${WindowClose.CSS}
@@ -191,7 +193,7 @@ const TEMPLATE = `
   .save-menu .check { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; white-space: nowrap; }
   .editor-head .dirty { display: none !important; }
   /* Two tabs, underlined. */
-  #case-tabs { display: flex; gap: 6px; padding: 0 18px; border-bottom: 1px solid var(--line); }
+  #case-tabs { --compact-tabs-gap: 8px; display: flex; gap: 6px; padding: 0 18px; border-bottom: 1px solid var(--line); }
   #case-tabs .group-tab {
     display: inline-flex; align-items: center; gap: 8px; min-height: 0; margin: 0 0 -1px; padding: 12px 10px;
     border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; box-shadow: none; color: var(--ink-dim); font: 600 15px/1.2 var(--sans);
@@ -587,6 +589,8 @@ export class CaseEditorElement extends HTMLElement {
       if (item.interview) void this.showInterview(item.interview)
       else void this.showTrack(item.track)
     })
+    // Its pictograms alone where its names do not fit, rather than on two lines.
+    CompactTabs.watch(this.byId("case-tabs"))
     for (const tab of this.shadow.querySelectorAll<HTMLButtonElement>("#case-tabs .group-tab")) {
       tab.addEventListener("click", () => this.openGroup(tab.getAttribute("aria-controls") === "group-case-file" ? "file" : "events"))
     }
