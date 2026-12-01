@@ -50,6 +50,8 @@ const RECORDINGS: CaseRecording[] = [
   { published: "observer-wilcox.json", dossier: "Wilcox/sighting.json" },
   { published: "observer-cussac.json", dossier: "Cussac/sighting.json" },
   { published: "observer-cussac-anne-marie.json", dossier: "Cussac/observer-cussac-anne-marie.json" },
+  { published: "interpretation-cussac-alouette.json", dossier: "Cussac/interpretation-cussac-alouette.json" },
+  { published: "interpretation-cussac-ballon.json", dossier: "Cussac/interpretation-cussac-ballon.json" },
   { published: "observer-chiles.json", dossier: "ChilesWhitted/observer-chiles.json" },
   { published: "observer-whitted.json", dossier: "ChilesWhitted/observer-whitted.json" },
   { published: "observer-maffliers.json", dossier: "Maffliers/observer-maffliers.json" },
