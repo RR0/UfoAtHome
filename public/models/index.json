@@ -2508,6 +2508,20 @@
       }
     },
     {
+      "id": "irahulrajput-brown-cow",
+      "kind": "animal",
+      "name": "Brown cow, standing (a Salers of the Cantal is this red-brown)",
+      "file": "irahulrajput-brown-cow/scene.glb",
+      "headingOffsetDeg": 180,
+      "sizeM": { "widthM": 0.57, "lengthM": 2.3, "heightM": 1.35 },
+      "credit": {
+        "title": "Brown Cow 3d model (simplified to 16,500 triangles, textures 1024 px)",
+        "author": "iRahulRajput",
+        "license": "CC BY 4.0",
+        "sourceUrl": "https://sketchfab.com/3d-models/brown-cow-3d-model-14a5bf64cd93490682e841292b318d1b"
+      }
+    },
+    {
       "id": "ufoathome-drone-quadcopter",
       "kind": "aircraft",
       "name": "Consumer quadcopter drone (DJI Mavic size)",
