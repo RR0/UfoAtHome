@@ -641,9 +641,6 @@ td { color: var(--ink-dim); }
 .tag-chip[aria-pressed="true"] { color: inherit; border-color: var(--glow); background: var(--card-to); }
 .demo-status { margin: 0.8rem 0 0; font-size: 0.9rem; color: var(--ink-dim); }
 .use .demo-meta { margin-top: 0.6rem; font-size: 0.8rem; }
-.uses-root { margin-bottom: 0; }
-/* Sub-topics of the card above: the observations and the interviews are what a case holds, so they hang from it. */
-.uses-sub { margin: 0.75rem 0 1.5rem 1.25rem; padding-left: 1.25rem; border-left: 3px solid var(--rule, rgba(128, 128, 128, 0.35)); }
 .uses[hidden], .demo-search[hidden], .demo-card[hidden], .demo-group[hidden] { display: none; }
 .visually-hidden {
   position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
@@ -810,4 +807,46 @@ td { color: var(--ink-dim); }
 
 @media print {
   .page-outline { display: none; }
+}
+
+/* The documentation's map (DocsMap): a case, its events and the people behind them. */
+.docs-map { overflow-x: auto; margin: 0.5rem 0 2rem; }
+.docs-map svg { display: block; width: 100%; min-width: 40rem; max-width: 52rem; margin: 0 auto; font-family: var(--sans); }
+.docs-map .case { fill: var(--ground-sunken); stroke: var(--line-strong); stroke-width: 1.5; stroke-dasharray: 6 5; }
+.docs-map .case-label { fill: var(--ink); font-size: 18px; font-weight: 700; }
+.docs-map .box { fill: var(--ground-raised); stroke: var(--line-strong); stroke-width: 1.5; }
+.docs-map .box.primary { stroke: var(--glow); stroke-width: 2; }
+.docs-map .box.back { fill: var(--ground-raised); opacity: 0.8; }
+.docs-map a:hover .box, .docs-map a:focus .box { stroke: var(--sky); stroke-width: 2.5; }
+.docs-map .name { fill: var(--ink); font-size: 17px; font-weight: 600; text-anchor: middle; }
+.docs-map .sub { fill: var(--ink-dim); font-size: 13px; text-anchor: middle; }
+.docs-map .note { fill: var(--ink-faint); font-size: 12px; font-style: italic; text-anchor: middle; }
+.docs-map .link { stroke: var(--ink-dim); stroke-width: 1.6; }
+.docs-map .link.dashed { stroke-dasharray: 5 4; }
+.docs-map .role { stroke: var(--sky); stroke-width: 1.4; }
+.docs-map .head { fill: var(--ink-dim); }
+.docs-map .label { fill: var(--ink-dim); font-size: 13px; text-anchor: middle; }
+.docs-map .person circle, .docs-map .person path { fill: var(--sky-dim); stroke: var(--sky); stroke-width: 1.5; }
+.docs-map .person text { fill: var(--ink); font-size: 15px; font-weight: 600; text-anchor: middle; }
+.docs-map .label.start { text-anchor: start; }
+.docs-map .label.end { text-anchor: end; }
+.docs-map .replayed { fill: var(--sky); fill-opacity: 0.1; stroke: var(--sky-dim); stroke-width: 1; }
+.docs-map .replayed-label { fill: var(--sky); font-size: 12.5px; font-weight: 600; text-anchor: end; }
+.docs-map .play { fill: var(--sky); }
+/* A concept named in the text and its place in the map light up together, whichever of the two is pointed at (DocsPage, DocsMap). */
+body:has(a[data-concept="observation"]:is(:hover, :focus-visible)) .docs-map a[data-concept="observation"] .box:not(.back),
+body:has(a[data-concept="reading"]:is(:hover, :focus-visible)) .docs-map a[data-concept="reading"] .box,
+body:has(a[data-concept="interview"]:is(:hover, :focus-visible)) .docs-map a[data-concept="interview"] .box {
+  stroke: var(--sky); stroke-width: 3; fill: var(--ground-sunken);
+}
+body:has(a[data-concept="case"]:is(:hover, :focus-visible)) .docs-map a[data-concept="case"] .case { stroke: var(--sky); stroke-width: 2.5; stroke-dasharray: none; }
+body:has(a[data-concept="observation"]:is(:hover, :focus-visible)) p a[data-concept="observation"],
+body:has(a[data-concept="reading"]:is(:hover, :focus-visible)) p a[data-concept="reading"],
+body:has(a[data-concept="interview"]:is(:hover, :focus-visible)) p a[data-concept="interview"],
+body:has(a[data-concept="case"]:is(:hover, :focus-visible)) p a[data-concept="case"] {
+  background: var(--neutral-bg); outline: 2px solid var(--sky-dim); border-radius: 3px;
+}
+body:has(a[data-concept="witness"]:is(:hover, :focus-visible)) .docs-map a[data-concept="witness"] .person :is(circle, path) { fill: var(--sky); stroke-width: 3; }
+body:has(a[data-concept="witness"]:is(:hover, :focus-visible)) p a[data-concept="witness"] {
+  background: var(--neutral-bg); outline: 2px solid var(--sky-dim); border-radius: 3px;
 }

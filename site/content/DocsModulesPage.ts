@@ -21,7 +21,7 @@ export class DocsModulesPage extends DocsSection {
   readonly meta: PageMeta = {
     slug: "docs/modules",
     navLabel: { en: "Modules", fr: "Modules", es: "Módulos", it: "Moduli" },
-    title: { en: "Add your own modules", fr: "Ajouter vos propres modules", es: "Añadir tus propios módulos", it: "Aggiungere i tuoi moduli" },
+    title: { en: "Extend UFO@home with your own modules", fr: "Étendre UFO@home avec vos propres modules", es: "Ampliar UFO@home con tus propios módulos", it: "Estendere UFO@home con i tuoi moduli" },
     description: {
       en: "How to add a weather source, draw a phenomenon in the sky or bring your own imagery, relief and 3D models, step by step and with code that works.",
       fr: "Comment ajouter une source météo, dessiner un phénomène dans le ciel ou apporter votre imagerie, votre relief et vos modèles 3D, pas à pas et avec du code qui marche.",

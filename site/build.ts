@@ -22,6 +22,8 @@ import { DocsFormatComponentsPage } from "./content/DocsFormatComponentsPage.js"
 import { DocsFormatSourcesPage } from "./content/DocsFormatSourcesPage.js"
 import { DocsSharePage } from "./content/DocsSharePage.js"
 import { DocsModulesPage } from "./content/DocsModulesPage.js"
+import { DocsInstallPage } from "./content/DocsInstallPage.js"
+import { DocsWitnessPage } from "./content/DocsWitnessPage.js"
 import { DocsInterviewPage } from "./content/DocsInterviewPage.js"
 import { DocsCasePage } from "./content/DocsCasePage.js"
 import { DocsCreateEventPage } from "./content/DocsCreateEventPage.js"
@@ -121,7 +123,7 @@ class SiteBuilder {
       new HomePage(), new PlayerPage(), new EditorPage(), new AppPage(), new DemosPage(), ...new DemoCatalogue().sections.map(section => new DemoSectionPage(section, new DemoCatalogue(), src => this.coverOf(src))), new DocsPage(),
       // The documentation pages sit under the hub above and stay out of the navigation, which names
       // only it — see DocsSection for why they are split by question rather than by subject.
-      new DocsCreatePage(), new DocsCreateEventPage("interpretation"), new DocsCreateEventPage("interview"), new DocsCasePage(), new DocsFormatPage(example.trim()), new DocsFormatContextPage(), new DocsFormatReadingsPage(), new DocsFormatComponentsPage(), new DocsFormatSourcesPage(), new DocsInterviewPage(), new DocsSharePage(), new DocsModulesPage(),
+      new DocsCreatePage(), new DocsCreateEventPage("interpretation"), new DocsCreateEventPage("interview"), new DocsCasePage(), new DocsFormatPage(example.trim()), new DocsFormatContextPage(), new DocsFormatReadingsPage(), new DocsFormatComponentsPage(), new DocsFormatSourcesPage(), new DocsInterviewPage(), new DocsSharePage(), new DocsModulesPage(), new DocsInstallPage(), new DocsWitnessPage(),
       new FaqPage(),
       new PrivacyPage(),
       // Written as HTML, with its sub-pages as sub-directories — see HtmlPage and HtmlPageTree.

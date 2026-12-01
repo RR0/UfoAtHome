@@ -81,6 +81,15 @@ export class Shots {
       }
     },
     {
+      page: "docs/witness", after: "what-a-recording-says-of-its-witness", name: "edit-observer",
+      caption: {
+        en: "The Witness tab of the editor: identity, profile, testimony, then the sections folded under them. Under the name fields, the reminder to name someone only with their consent.",
+        fr: "L'onglet Témoin de l'éditeur : identité, profil, témoignage, puis les sections repliées dessous. Sous les champs du nom, le rappel de ne nommer quelqu'un qu'avec son accord.",
+        es: "La pestaña Testigo del editor: identidad, perfil, testimonio, y las secciones plegadas debajo. Bajo los campos del nombre, el recordatorio de no nombrar a nadie sin su acuerdo.",
+        it: "La scheda Testimone dell'editor: identità, profilo, testimonianza, poi le sezioni ripiegate sotto. Sotto i campi del nome, il promemoria di nominare qualcuno solo con il suo consenso."
+      }
+    },
+    {
       page: "edit", after: "location", name: "edit-location",
       caption: {
         en: "Location: where the witness stood, and the sources of relief and imagery around.",
