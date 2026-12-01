@@ -35,6 +35,24 @@ const DEG_TO_RAD = Math.PI / 180
  * when it cannot be had. Supplied by the renderer, which already resolves the decor's. */
 export type BodyModelLoader = (ref: DecorModelRef) => Promise<{ scene: Object3D, credit: unknown, headingOffsetDeg?: number, bindings?: ModelParameters["bindings"] } | undefined>
 
+/**
+ * Why a body's model could not be had, thrown by a BodyModelLoader that can tell: `retryable` when asking again may bring it (the
+ * catalogue or the file could not be reached), not when it is known not to exist (a catalogue that was read and has no such model).
+ */
+export class BodyModelError extends Error {
+  constructor(message: string, readonly retryable: boolean) {
+    super(message)
+    this.name = "BodyModelError"
+  }
+}
+
+/** A body drawn without the model it names: which body, which model, and whether asking again may bring it (see BodyModelError). */
+export interface BodyModelFailure {
+  readonly bodyId: string
+  readonly modelId?: string
+  readonly retryable: boolean
+}
+
 
 /** A material of a loaded model that glows of itself: what a body's stated luminance sets the
  * brightness of (see BodyAppearance.luminanceCdM2). */
@@ -133,6 +151,33 @@ export class BodySystem {
   /** Bumped whenever the set of bodies is replaced, so a model arriving for a previous one is
    * dropped. */
   private token = 0
+  /** Marks the ellipsoid a body holds while its model is on its way, or for good when it never comes: held, never shown (see build). */
+  private static readonly STAND_IN = "bodyStandIn"
+  /** Each body whose model could not be had, by id (see modelFailures). */
+  private readonly failed = new Map<string, BodyModelFailure>()
+  /** Called whenever the bodies drawn without their model change (see modelFailures): the player says so, and offers to ask again. */
+  onModelFailures: (failures: BodyModelFailure[]) => void = () => {}
+
+  /**
+   * The bodies on show that are drawn without the model they name. Such a body is not drawn at all: its stand-in, an ellipsoid of its
+   * size, read as a flying saucer where the reading said a helicopter (Cussac, the Alouette II of Maillot's reading, when the page came
+   * from the offline copy that did not have it yet), which is worse than an error saying the model is missing.
+   */
+  get modelFailures(): BodyModelFailure[] {
+    return [...this.failed.values()].filter(failure => this.built.has(failure.bodyId))
+  }
+
+  /** Asks again for the models that could not be had and may come this time (see BodyModelError.retryable). */
+  retryModels(): void {
+    const retried = [...this.failed.values()].filter(failure => failure.retryable)
+    if (retried.length === 0) return
+    for (const { bodyId } of retried) {
+      this.failed.delete(bodyId)
+      this.remove(bodyId)
+    }
+    this.onModelFailures(this.modelFailures)
+    if (this.lastSet) this.set(...this.lastSet)
+  }
   private readonly credits = new Map<string, unknown>()
   /** The flames being thrown, by body id — see BodyFlame. */
   private readonly flames = new Map<string, FlameEffect>()
@@ -258,7 +303,7 @@ export class BodySystem {
       // Drawn as a point under a pixel or two (see shine), its shape shows only its share of the light, and none at all under a pixel and a
       // half: hit or missed by the rasteriser, it lit a pixel with its whole luminance one frame and nothing the next.
       const shape = this.shapeShares.get(state.id) ?? 1
-      for (const child of holder.children) child.visible = shape > 0
+      for (const child of holder.children) child.visible = shape > 0 && child.userData[BodySystem.STAND_IN] !== true
       if (shape < 1) BodySystem.fade(holder, 1 - (1 - state.appearance.transparency) * shape)
       // A device setting its own exposure follows the light over a second or so, not a flame's wavering (see BodyJson.flicker).
       const metered = this.metered.get(state.id)
@@ -1124,6 +1169,10 @@ export class BodySystem {
   clear(): void {
     this.token++
     for (const id of [...this.built.keys()]) this.remove(id)
+    if (this.failed.size > 0) {
+      this.failed.clear()
+      this.onModelFailures([])
+    }
     this.pointLights.clear()
     for (const points of this.points ?? []) {
       points.geometry.dispose()
@@ -1164,18 +1213,29 @@ export class BodySystem {
       BodySystem.overlay(holder)
       return { holder, signature, material }
     }
-    // A model arrives later; until then (and if it never does) the body is its bounding ellipsoid,
-    // which is what the confrontation measures it by anyway.
+    // A model arrives later. Until then the body holds its bounding ellipsoid, which is what the confrontation measures it by and what
+    // pointing at it finds, but does not show it: drawn, it passed for the body's shape, a saucer for a helicopter, and stayed one when
+    // the model never came (see modelFailures).
     const material = new MeshStandardMaterial({ roughness: 0.45, metalness: 0 })
     BodySystem.paint(material, state)
     const placeholder = new Mesh(BodySystem.unitGeometry("ellipsoid"), material)
+    placeholder.visible = false
+    placeholder.userData[BodySystem.STAND_IN] = true
     placeholder.castShadow = state.shadow !== false
     placeholder.receiveShadow = true
     holder.add(placeholder)
     BodySystem.overlay(holder)
     const token = this.token
+    const fail = (error: unknown) => {
+      if (token !== this.token || this.built.get(state.id)?.holder !== holder) return
+      const retryable = error instanceof BodyModelError ? error.retryable : error !== undefined
+      if (error !== undefined && !(error instanceof BodyModelError)) console.warn(`No model for body "${state.id}":`, error)
+      this.failed.set(state.id, { bodyId: state.id, modelId: state.model.id, retryable })
+      this.onModelFailures(this.modelFailures)
+    }
     void this.modelFor(state.model).then(loaded => {
-      if (!loaded || token !== this.token || this.built.get(state.id)?.holder !== holder) return
+      if (!loaded) return fail(undefined)
+      if (token !== this.token || this.built.get(state.id)?.holder !== holder) return
       holder.remove(placeholder)
       placeholder.geometry.dispose()
       material.dispose()
@@ -1201,7 +1261,7 @@ export class BodySystem {
       // ellipsoid had thrown down its underside — Chiles's craft a "T" until playback moved on.
       if (this.lastSet) this.set(...this.lastSet)
       this.onModelArrived()
-    }).catch(error => console.warn(`Keeping the ellipsoid for body "${state.id}":`, error))
+    }).catch(fail)
     return { holder, signature, material }
   }
 

@@ -154,8 +154,8 @@ import type { DecorModelCredit, DecorModelRef } from "../engine/model/Decor.js"
 import type { DecorModelEntry, DecorModelProvider } from "./decor/DecorModelProvider.js"
 import { ModelCatalogues } from "../modules/models/ModelCatalogues.js"
 import { loadGltfScene } from "./decor/loadGltfScene.js"
-import { BodySystem, BODY_OVER_LAYER } from "./BodySystem.js"
-import type { BodyFrame } from "./BodySystem.js"
+import { BodySystem, BodyModelError, BODY_OVER_LAYER } from "./BodySystem.js"
+import type { BodyFrame, BodyModelFailure } from "./BodySystem.js"
 import type { BodyState, Ground } from "../engine/interpretation/BodyPlacement.js"
 import type { SmokeSource } from "../engine/interpretation/Interpretation.js"
 import { PhenomenonSystem, PHENOMENON_LAYER } from "./PhenomenonSystem.js"
@@ -849,6 +849,17 @@ export class SceneRenderer {
   private referenceClock?: ReferenceClock
   /** Told whenever a picture has arrived or could not be had — see SceneElement.REFERENCES_CHANGE_EVENT. */
   onReferencesSettled?: () => void
+
+  /** Told whenever the bodies drawn without the model they name change — see BodySystem.modelFailures. */
+  set onBodyModelFailures(listener: (failures: BodyModelFailure[]) => void) {
+    this.bodySystem.onModelFailures = listener
+  }
+
+  /** Asks again for the bodies' models that could not be had and may come this time — see BodySystem.retryModels. */
+  retryBodyModels(): void {
+    this.bodySystem.retryModels()
+  }
+
   private readonly camera: PerspectiveCamera
 
   /** Everything that is, physically, at infinity: the sky dome, the stars, the Sun/Moon/planets
@@ -3284,8 +3295,16 @@ export class SceneRenderer {
     const entry = ref.url ? undefined : ref.id ? await this.decorModelProvider.entry(ref.id) : undefined
     const url = this.modelUrl(ref) ?? entry?.url
     const credit = ref.credit ?? entry?.credit
-    if (!url || !credit) return undefined
-    return { scene: await loadGltfScene(url), credit, headingOffsetDeg: ref.headingOffsetDeg ?? entry?.headingOffsetDeg, bindings: entry?.parameters?.bindings }
+    if (!url || !credit) {
+      // No catalogue could be read at all (offline): asking again may bring it. A catalogue read without this model will not.
+      const reachable = await this.decorModelProvider.entries().then(entries => entries.length > 0, () => false)
+      throw new BodyModelError(`No model "${ref.id ?? ref.url}"${reachable ? " in the catalogue" : ": no catalogue could be read"}`, !reachable)
+    }
+    try {
+      return { scene: await loadGltfScene(url), credit, headingOffsetDeg: ref.headingOffsetDeg ?? entry?.headingOffsetDeg, bindings: entry?.parameters?.bindings }
+    } catch (error) {
+      throw new BodyModelError(`Model "${ref.id ?? url}" could not be loaded: ${error instanceof Error ? error.message : String(error)}`, true)
+    }
   }
 
   /**

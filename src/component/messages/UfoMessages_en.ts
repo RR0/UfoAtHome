@@ -54,5 +54,8 @@ export const ufoMessages_en: UfoMessages = {
   observerHere: "The witness, here",
   decorHere: "Scenery",
   recordingIssues: "{count} problem(s) in this recording: it may not play as its author meant",
-  issueTemplates: RecordingIssues.EN
+  issueTemplates: RecordingIssues.EN,
+  modelNotLoaded: "The 3D model of “{body}” could not be loaded: it is not drawn.",
+  modelUnknown: "The 3D model of “{body}” is not in the catalogue: it is not drawn.",
+  retryModels: "Try again"
 }

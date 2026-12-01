@@ -88,4 +88,11 @@ export interface UfoMessages {
   recordingIssues: string
   /** One line per problem, {path} being where in the file. */
   issueTemplates: RecordingIssueTemplates
+  /** Over a body whose 3D model could not be loaded, and which is therefore not drawn rather than drawn as a shape it is not (see
+   * BodySystem.modelFailures). {body} is the body's title. */
+  modelNotLoaded: string
+  /** The same, for a model the catalogue does not have: asking again will not bring it. */
+  modelUnknown: string
+  /** The button that asks again for the models that could not be loaded. */
+  retryModels: string
 }

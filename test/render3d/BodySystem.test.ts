@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { BoxGeometry, Group, Mesh, MeshBasicMaterial, Vector3 } from "three"
-import { BodySystem } from "../../src/render3d/BodySystem.js"
+import { BodySystem, BodyModelError, type BodyModelFailure } from "../../src/render3d/BodySystem.js"
 import { GlassMaterial } from "../../src/render3d/GlassMaterial.js"
 import type { BodyState } from "../../src/engine/interpretation/BodyPlacement.js"
 import type { Veil } from "../../src/render3d/Veil.js"
@@ -130,5 +130,58 @@ describe("BodySystem veil", () => {
       expect(system.maskedShare("ball", wallAt(500))).toBe(0)
       expect(system.maskedShare("nobody", wallAt(0))).toBeUndefined()
     })
+  })
+})
+
+describe("BodySystem models that cannot be had", () => {
+  const helicopter: BodyState = { ...glowing(0), id: "alouette", model: { id: "helijah-alouette-ii" } }
+  const frame = { originX: 0, originZ: 0, originGroundY: 0, eye: new Vector3(0, 1.6, 0) }
+  const settle = () => new Promise(resolve => setTimeout(resolve, 0))
+  const shownMeshes = (system: BodySystem) => {
+    const meshes: Mesh[] = []
+    system.group.traverseVisible(object => { if (object instanceof Mesh) meshes.push(object) })
+    return meshes
+  }
+
+  it("draws no stand-in shape while the model comes, nor once it has not come, and says so", async () => {
+    const told: BodyModelFailure[][] = []
+    const system = new BodySystem(async () => { throw new BodyModelError("offline", true) }, () => undefined, () => 1e-5)
+    system.onModelFailures = failures => told.push(failures)
+    system.set([helicopter], frame)
+    expect(shownMeshes(system)).toHaveLength(0)
+    await settle()
+    system.set([helicopter], frame)
+    expect(shownMeshes(system)).toHaveLength(0)
+    expect(system.modelFailures).toEqual([{ bodyId: "alouette", modelId: "helijah-alouette-ii", retryable: true }])
+    expect(told.at(-1)).toEqual(system.modelFailures)
+  })
+
+  it("asks again for a model that may come, and draws it when it does", async () => {
+    let asked = 0
+    const system = new BodySystem(async () => {
+      asked++
+      if (asked === 1) throw new BodyModelError("offline", true)
+      const scene = new Group()
+      scene.add(new Mesh(new BoxGeometry(1, 1, 1), new MeshBasicMaterial()))
+      return { scene, credit: {} }
+    }, () => undefined, () => 1e-5)
+    system.set([helicopter], frame)
+    await settle()
+    system.retryModels()
+    await settle()
+    expect(asked).toBe(2)
+    expect(system.modelFailures).toHaveLength(0)
+    expect(shownMeshes(system)).toHaveLength(1)
+  })
+
+  it("does not ask again for a model the catalogue does not have", async () => {
+    let asked = 0
+    const system = new BodySystem(async () => { asked++; throw new BodyModelError("unknown", false) }, () => undefined, () => 1e-5)
+    system.set([helicopter], frame)
+    await settle()
+    system.retryModels()
+    await settle()
+    expect(asked).toBe(1)
+    expect(system.modelFailures).toEqual([{ bodyId: "alouette", modelId: "helijah-alouette-ii", retryable: false }])
   })
 })

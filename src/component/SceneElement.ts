@@ -1393,6 +1393,10 @@ export class SceneElement extends HTMLElement {
       if ((event as ToggleEvent).newState === "open") SceneCredits.fill(creditsList, this)
     })
     this.sceneRenderer.onMapSubjectBounds = bounds => this.ufoElement.setMapSubjectBounds(bounds)
+    // A body whose model could not be had is said, not drawn as a shape it is not (see BodySystem.modelFailures).
+    this.sceneRenderer.onBodyModelFailures = failures => this.ufoElement.showModelFailures(failures.map(({ bodyId, retryable }) => ({
+      title: this.interpretationShown?.bodies.find(body => body.id === bodyId)?.title ?? bodyId, retryable
+    })), () => this.sceneRenderer.retryBodyModels())
     this.ufoElement.addEventListener("timeupdate", this.handleTimeUpdate)
     // Playing is what takes the cover away — the scene behind it is shown at once if whole, else behind the loader.
     this.ufoElement.addEventListener("revealrequest", () => this.poster.release())

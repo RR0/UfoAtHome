@@ -1205,6 +1205,35 @@ export class UfoElement extends HTMLElement {
     this.dispatchEvent(new CustomEvent(RECORDING_ISSUES_EVENT, { detail: { issues: this.issues }, bubbles: true, composed: true }))
   }
 
+  /**
+   * Says which bodies are not drawn because their 3D model could not be had, and offers to ask again when that may bring it (see
+   * BodySystem.modelFailures): set by the element that draws the scene, with nothing to clear it. A body that names a model is never drawn
+   * as some other shape in its place.
+   */
+  showModelFailures(failures: ReadonlyArray<{ title: SaidText, retryable: boolean }>, retry: () => void): void {
+    this.modelFailures = failures
+    this.retryModels = retry
+    this.renderModelFailures()
+  }
+
+  private modelFailures: ReadonlyArray<{ title: SaidText, retryable: boolean }> = []
+  private retryModels?: () => void
+
+  private renderModelFailures(): void {
+    const box = this.shadow.getElementById("model-failures")!
+    const retry = this.shadow.getElementById("model-failures-retry") as HTMLButtonElement
+    box.hidden = !this.messages || this.modelFailures.length === 0
+    if (box.hidden) return
+    this.shadow.getElementById("model-failures-list")!.replaceChildren(...this.modelFailures.map(({ title, retryable }) => {
+      const item = document.createElement("li")
+      item.textContent = (retryable ? this.messages!.modelNotLoaded : this.messages!.modelUnknown).replace("{body}", this.said.read(title) ?? "")
+      return item
+    }))
+    retry.textContent = this.messages!.retryModels
+    retry.hidden = !this.modelFailures.some(failure => failure.retryable)
+    retry.onclick = () => this.retryModels?.()
+  }
+
   /** The ⚠ over the picture, in the reader's language, or nothing when the recording has nothing
    * to say. A new recording starts with its list closed. */
   private renderIssues(): void {
@@ -3527,6 +3556,7 @@ export class UfoElement extends HTMLElement {
     this.updateTracesButton()
     this.updateMilestonesButton()
     this.renderIssues()
+    this.renderModelFailures()
   }
 
   /**

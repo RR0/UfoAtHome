@@ -62,5 +62,8 @@ export const ufoMessages_fr: UfoMessages = {
     "unplaced": "{path} : ni aim ni bounds, dessiné au milieu de la vue",
     "unsized": "{path} : ni taille angulaire ni bounds, dessiné large d'un pixel",
     "pixels-over-angles": "{path} : bounds redonné sans aim ni angular, la forme suit les pixels"
-  }
+  },
+  modelNotLoaded: "Le modèle 3D de « {body} » n'a pas pu être chargé : il n'est pas dessiné.",
+  modelUnknown: "Le modèle 3D de « {body} » n'existe pas dans le catalogue : il n'est pas dessiné.",
+  retryModels: "Réessayer"
 }

@@ -65,6 +65,13 @@ export const html = `
       <ul id="issues-list"></ul>
     </div>
   </div>
+  <!-- A body whose 3D model could not be had, said rather than drawn as a shape it is not (see
+       BodySystem.modelFailures), with a way to ask again when that may bring it. Not hidden with the
+       controls: the picture lacks something while it is up. -->
+  <div class="model-failures" id="model-failures" role="alert" hidden>
+    <ul id="model-failures-list"></ul>
+    <button id="model-failures-retry" type="button" hidden></button>
+  </div>
   <!-- The account's own sentence and the controls, stacked from the bottom edge up. One box rather
        than two independently-anchored ones: the caption used to sit at a fixed 2.6em from the
        bottom, which is a guess at the toolbar's height, and a caption long enough to wrap to two
@@ -930,6 +937,45 @@ canvas[data-cursor="rotate"] {
   width: 100%;
   margin: 0;
   accent-color: #f03;
+}
+.model-failures {
+  position: absolute;
+  top: 2.6em;
+  left: 50%;
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  max-width: calc(100% - 0.8em);
+  padding: 0.5em 0.8em;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.82);
+  color: #ff8a80;
+  font-size: 0.85em;
+  line-height: 1.3;
+  z-index: 3;
+}
+.model-failures[hidden], .model-failures button[hidden] {
+  display: none;
+}
+.model-failures ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.model-failures li + li {
+  margin-top: 0.2em;
+}
+.model-failures button {
+  margin-top: 0.4em;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 3px;
+  padding: 0.2em 0.7em;
+  cursor: pointer;
+  font: inherit;
+  background: transparent;
+  color: #fff;
+}
+.model-failures button:hover, .model-failures button:focus-visible {
+  background: rgba(255, 255, 255, 0.15);
 }
 .issues-panel {
   margin-top: 0.3em;

@@ -62,5 +62,8 @@ export const ufoMessages_es: UfoMessages = {
     "unplaced": "{path}: sin aim (ni bounds), dibujado en el centro de la vista",
     "unsized": "{path}: sin tamaño angular (ni bounds), dibujado de un píxel de ancho",
     "pixels-over-angles": "{path}: bounds repetido sin aim ni angular, así que la forma sigue los píxeles"
-  }
+  },
+  modelNotLoaded: "No se pudo cargar el modelo 3D de «{body}»: no se dibuja.",
+  modelUnknown: "El modelo 3D de «{body}» no está en el catálogo: no se dibuja.",
+  retryModels: "Reintentar"
 }
