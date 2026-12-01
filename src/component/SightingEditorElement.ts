@@ -1818,7 +1818,7 @@ export class SightingEditorElement extends HTMLElement {
       { value: "wire", label: "Overhead line" }, { value: "crop", label: "Crop row" }, { value: "terrace", label: "Terrace (restanque)" },
       { value: "mound", label: "Stone heap" }, { value: "wall", label: "Dry-stone wall" }, { value: "streetlight", label: "Streetlight" },
       { value: "trafficlight", label: "Traffic light" }, { value: "peak", label: "Peak" }, { value: "crossing", label: "Pedestrian crossing" }, { value: "roadsign", label: "Road sign" },
-      { value: "vehicle", label: "Vehicle" }, { value: "aircraft", label: "Aircraft" }, { value: "entity", label: "Being" },
+      { value: "vehicle", label: "Vehicle" }, { value: "aircraft", label: "Aircraft" }, { value: "animal", label: "Animal" }, { value: "entity", label: "Being" },
       { value: "observer", label: "Other observer", hidden: true }
     ])
     this.decorList.setLabels({ list: "Environment", remove: "Delete decor", add: "Add", empty: "No decor", actions: { "look-at-decor": "Look at it" } })
@@ -12858,7 +12858,7 @@ export class SightingEditorElement extends HTMLElement {
       { value: "terrace", label: messages.decorTerrace }, { value: "mound", label: messages.decorMound }, { value: "wall", label: messages.decorWall },
       { value: "streetlight", label: messages.decorStreetlight }, { value: "trafficlight", label: messages.decorTrafficLight }, { value: "peak", label: messages.decorPeak },
       { value: "crossing", label: messages.decorCrossing }, { value: "roadsign", label: messages.decorRoadSign }, { value: "vehicle", label: messages.decorVehicle },
-      { value: "aircraft", label: messages.decorAircraft }, { value: "entity", label: messages.decorEntity },
+      { value: "aircraft", label: messages.decorAircraft }, { value: "animal", label: messages.decorAnimal }, { value: "entity", label: messages.decorEntity },
       // Added from its own button (the Observer group's): not offered here, but still named, for the label of one that is there.
       { value: "observer", label: messages.decorObserver, hidden: true }
     ])

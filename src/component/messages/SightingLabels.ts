@@ -279,6 +279,8 @@ export interface SightingLabels {
   decorBuilding: string
   decorTree: string
   decorShrub: string
+  /** An animal of the place: a cow of the herd, the witness's dog (see DecorKind "animal"). */
+  decorAnimal: string
   decorBridge: string
   decorWire: string
   /** One row of a cultivated field — see DecorKind's own "crop". */

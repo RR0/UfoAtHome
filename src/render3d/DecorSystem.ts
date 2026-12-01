@@ -700,6 +700,8 @@ const FACE_INDICATOR_COLOR: RgbColor = [0.95, 0.9, 0.82]
 
 /** How pale a reported being stands against a companion who was simply there — see buildEntity. */
 const ENTITY_BODY_COLOR: RgbColor = [0.72, 0.74, 0.78]
+/** An animal drawn without its model: a cow's brown, the beast most often met in a field. */
+const ANIMAL_COLOR: RgbColor = [0.42, 0.27, 0.17]
 
 /**
  * A being the observer reported — the same silhouette as a person, in a colour of its own.
@@ -723,6 +725,20 @@ function buildEntity(): Group {
   const nose = addPart(group, new ConeGeometry(0.07, 0.16, 8), FACE_INDICATOR_COLOR, 1.74)
   nose.rotation.x = -Math.PI / 2
   nose.position.z = -0.22
+  return group
+}
+
+/** An animal of the place without a model of its own: a body on four legs and a head forward, facing -Z (see DecorKind "animal"). */
+function buildAnimal(): Group {
+  const group = new Group()
+  addPart(group, new BoxGeometry(0.6, 0.7, 1.6), ANIMAL_COLOR, 1.05)
+  const head = addPart(group, new BoxGeometry(0.32, 0.36, 0.5), ANIMAL_COLOR, 1.2)
+  head.position.z = -0.95
+  for (const [x, z] of [[-0.2, -0.6], [0.2, -0.6], [-0.2, 0.6], [0.2, 0.6]]) {
+    const leg = addPart(group, new CylinderGeometry(0.07, 0.06, 0.7, 6), ANIMAL_COLOR, 0.35)
+    leg.position.x = x
+    leg.position.z = z
+  }
   return group
 }
 
@@ -1315,7 +1331,9 @@ export class DecorSystem {
                 ? buildAircraft()
                 : object.kind === "entity"
                   ? buildEntity()
-                  : buildObserver()
+                  : object.kind === "animal"
+                    ? buildAnimal()
+                    : buildObserver()
     // The primitive is built at its own natural size and then stretched to whatever the recording
     // measured, rather than every builder taking three more parameters: the builders place their
     // parts by proportion (a headlight at -length/2, a window row per floor), so a scale on the
@@ -1406,7 +1424,9 @@ export class DecorSystem {
                 ? buildAircraft()
                 : kind === "entity"
                   ? buildEntity()
-                  : buildObserver()
+                  : kind === "animal"
+                    ? buildAnimal()
+                    : buildObserver()
     const box = new Box3().setFromObject(probe)
     const size: MeasuredDecorSize = {
       widthM: box.max.x - box.min.x,

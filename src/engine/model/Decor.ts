@@ -127,6 +127,12 @@ export type DecorKind =
    * IMPLIES a close encounter, which is the same thing HynekAssessor concludes from it.
    */
   | "entity"
+  /**
+   * An animal of the place, not of the phenomenon: a herd in the meadow, a dog beside the witness. Its model says which (a cow, a dog);
+   * without one it is drawn as a plain four-legged figure, `sizeM` stretching it. Not an `entity`: a cow in the field implies nothing
+   * about the observation, while a being does (see HynekAssessor). Cussac's children were minding about ten of their family's cows.
+   */
+  | "animal"
 
 /** A side of a decor object, relative to its own headingDeg ("front" is whichever way the object
  * itself faces) rather than a compass direction — a decor object can be rotated, so "north"

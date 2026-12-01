@@ -510,6 +510,7 @@ export class SightingSummary {
       case "building": return this.labels.decorBuilding
       case "tree": return this.labels.decorTree
       case "shrub": return this.labels.decorShrub
+      case "animal": return this.labels.decorAnimal
       case "bridge": return this.labels.decorBridge
       case "wire": return this.labels.decorWire
       case "crop": return this.labels.decorCrop

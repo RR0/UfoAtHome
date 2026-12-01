@@ -186,6 +186,7 @@ export const sightingLabels_fr: SightingLabels = {
   decor: "Décor",
   decorBuilding: "Bâtiment",
   decorTree: "Arbre",
+  decorAnimal: "Animal",
   decorShrub: "Buisson",
   decorBridge: "Pont",
   decorWire: "Ligne aérienne",
