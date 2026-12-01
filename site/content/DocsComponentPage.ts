@@ -756,7 +756,7 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
     <table>
       <tr><th>Member</th><th>Kind</th><th>What it does</th></tr>
       <tr><td><code>ufoElement</code></td><td>property (read)</td><td>Reaches through to the canvas, the timeline and the appearance work</td></tr>
-      <tr><td><code>appearance</code></td><td>property</td><td>What the next shape drawn will look like: <code>{ presetId, color, transparency, haloScale, blur, brightness }</code>, <code>presetId</code> being <code>"oval"</code> or <code>"polygon"</code> and the others the <a href="/docs/format/#what-was-seen">shape fields</a> of the same names. Setting it takes only the fields you give</td></tr>
+      <tr><td><code>appearance</code></td><td>property</td><td>What the next shape drawn will look like: <code>{ presetId, color, transparency, haloScale, blur, brightness }</code>, <code>presetId</code> being <code>"oval"</code> or <code>"polygon"</code> and the others the <a href="/docs/format/timeline/#what-was-seen">shape fields</a> of the same names. Setting it takes only the fields you give</td></tr>
       <tr><td><code>sightingchange</code></td><td>event</td><td>Fires after every edit — the single signal that the recording has changed</td></tr>
     </table>
     </div>
@@ -777,7 +777,7 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
     <table>
       <tr><th>Membre</th><th>Nature</th><th>Rôle</th></tr>
       <tr><td><code>ufoElement</code></td><td>propriété (lecture)</td><td>Donne accès au canevas, à la chronologie et aux réglages d'apparence</td></tr>
-      <tr><td><code>appearance</code></td><td>propriété</td><td>L'allure de la prochaine forme dessinée : <code>{ presetId, color, transparency, haloScale, blur, brightness }</code>, <code>presetId</code> valant <code>"oval"</code> ou <code>"polygon"</code> et les autres étant les <a href="/docs/format/#what-was-seen">champs de forme</a> de même nom. Lui affecter un objet ne modifie que les champs fournis</td></tr>
+      <tr><td><code>appearance</code></td><td>propriété</td><td>L'allure de la prochaine forme dessinée : <code>{ presetId, color, transparency, haloScale, blur, brightness }</code>, <code>presetId</code> valant <code>"oval"</code> ou <code>"polygon"</code> et les autres étant les <a href="/docs/format/timeline/#what-was-seen">champs de forme</a> de même nom. Lui affecter un objet ne modifie que les champs fournis</td></tr>
       <tr><td><code>sightingchange</code></td><td>événement</td><td>Émis après chaque modification — le signal unique que l'enregistrement a changé</td></tr>
     </table>
     </div>
@@ -798,7 +798,7 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
     <table>
       <tr><th>Miembro</th><th>Tipo</th><th>Qué hace</th></tr>
       <tr><td><code>ufoElement</code></td><td>propiedad (lectura)</td><td>Da acceso al lienzo, a la línea de tiempo y al trabajo de apariencia</td></tr>
-      <tr><td><code>appearance</code></td><td>propiedad</td><td>Cómo será la próxima forma dibujada: <code>{ presetId, color, transparency, haloScale, blur, brightness }</code>, siendo <code>presetId</code> <code>"oval"</code> o <code>"polygon"</code> y los demás los <a href="/docs/format/#what-was-seen">campos de forma</a> del mismo nombre. Asignarla solo toma los campos que le des</td></tr>
+      <tr><td><code>appearance</code></td><td>propiedad</td><td>Cómo será la próxima forma dibujada: <code>{ presetId, color, transparency, haloScale, blur, brightness }</code>, siendo <code>presetId</code> <code>"oval"</code> o <code>"polygon"</code> y los demás los <a href="/docs/format/timeline/#what-was-seen">campos de forma</a> del mismo nombre. Asignarla solo toma los campos que le des</td></tr>
       <tr><td><code>sightingchange</code></td><td>evento</td><td>Se emite tras cada edición — la única señal de que la grabación ha cambiado</td></tr>
     </table>
     </div>
@@ -819,7 +819,7 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
     <table>
       <tr><th>Membro</th><th>Tipo</th><th>Cosa fa</th></tr>
       <tr><td><code>ufoElement</code></td><td>proprietà (lettura)</td><td>Dà accesso al canvas, alla cronologia e al lavoro sull'aspetto</td></tr>
-      <tr><td><code>appearance</code></td><td>proprietà</td><td>L'aspetto che avrà la prossima forma disegnata: <code>{ presetId, color, transparency, haloScale, blur, brightness }</code>, dove <code>presetId</code> vale <code>"oval"</code> o <code>"polygon"</code> e gli altri sono i <a href="/docs/format/#what-was-seen">campi di forma</a> con lo stesso nome. Impostarla prende solo i campi che fornisci</td></tr>
+      <tr><td><code>appearance</code></td><td>proprietà</td><td>L'aspetto che avrà la prossima forma disegnata: <code>{ presetId, color, transparency, haloScale, blur, brightness }</code>, dove <code>presetId</code> vale <code>"oval"</code> o <code>"polygon"</code> e gli altri sono i <a href="/docs/format/timeline/#what-was-seen">campi di forma</a> con lo stesso nome. Impostarla prende solo i campi che fornisci</td></tr>
       <tr><td><code>sightingchange</code></td><td>evento</td><td>Emesso dopo ogni modifica — l'unico segnale che la registrazione è cambiata</td></tr>
     </table>
     </div>

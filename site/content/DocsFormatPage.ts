@@ -6,6 +6,8 @@ import { DocsFormatContextPage } from "./DocsFormatContextPage.js"
 import { DocsFormatReadingsPage } from "./DocsFormatReadingsPage.js"
 import { DocsFormatComponentsPage } from "./DocsFormatComponentsPage.js"
 import { DocsFormatSourcesPage } from "./DocsFormatSourcesPage.js"
+import { DocsFormatTimelinePage } from "./DocsFormatTimelinePage.js"
+import { DocsUseCases } from "./DocsUseCases.js"
 
 /**
  * "What is in the file?" — the recording format, field by field.
@@ -34,11 +36,14 @@ export class DocsFormatPage extends DocsSection {
   }
 
   private readonly lede: Said<string> = {
-    en: "An observation is <em>what one witness reports of what they saw</em>: when, where, what it looked like, how it moved, and what the sky and the weather were. It is the event UFO@home <em>replays</em>. A <a href=\"/docs/case/\">case</a> holds at least one, and may hold others: other witnesses of the same event, each with their own account, and <a href=\"/docs/format/readings/#another-reading-an-interpretation-is-another-sighting\">alternative explanations</a>, which are observations too. An observation can be referred to by <a href=\"/docs/interview/\">an interview</a> held with the witness, and refer back to it.",
-    fr: "Une observation est <em>ce qu'un témoin rapporte de ce qu'il a vu</em> : quand, où, à quoi cela ressemblait, comment cela bougeait, et ce qu'étaient le ciel et la météo. C'est l'événement qu'UFO@home <em>rejoue</em>. Un <a href=\"/docs/case/\">dossier</a> en contient au moins une, et peut en contenir d'autres : d'autres témoins du même événement, chacun avec son propre compte rendu, et des <a href=\"/docs/format/readings/#another-reading-an-interpretation-is-another-sighting\">explications alternatives</a>, qui sont aussi des observations. Une observation peut être désignée par <a href=\"/docs/interview/\">une interview</a> menée avec le témoin, et y renvoyer en retour.",
-    es: "Una observación es <em>lo que un testigo relata de lo que vio</em>: cuándo, dónde, qué aspecto tenía, cómo se movía y cómo estaban el cielo y el tiempo. Es el evento que UFO@home <em>reproduce</em>. Un <a href=\"/docs/case/\">caso</a> contiene al menos una, y puede contener otras: otros testigos del mismo suceso, cada uno con su propio relato, y <a href=\"/docs/format/readings/#another-reading-an-interpretation-is-another-sighting\">explicaciones alternativas</a>, que también son observaciones. Una observación puede ser designada por <a href=\"/docs/interview/\">una entrevista</a> mantenida con el testigo, y remitir a ella a su vez.",
-    it: "Un'osservazione è <em>ciò che un testimone riferisce di ciò che ha visto</em>: quando, dove, che aspetto aveva, come si muoveva e com'erano il cielo e il tempo. È l'evento che UFO@home <em>riproduce</em>. Un <a href=\"/docs/case/\">caso</a> ne contiene almeno una e può contenerne altre: altri testimoni dello stesso fatto, ciascuno con il proprio resoconto, e <a href=\"/docs/format/readings/#another-reading-an-interpretation-is-another-sighting\">spiegazioni alternative</a>, che sono anch'esse osservazioni. Un'osservazione può essere designata da <a href=\"/docs/interview/\">un'intervista</a> condotta con il testimone, e rimandarvi a sua volta."
+    en: "The different types of observation in UFO@home.",
+    fr: "Les différents types d'observation dans UFO@home.",
+    es: "Los distintos tipos de observación en UFO@home.",
+    it: "I diversi tipi di osservazione in UFO@home."
   }
+
+  /** The cards about an observation, the same as the documentation hub's (see DocsUseCases). */
+  private readonly useCases = new DocsUseCases()
 
   /** The whole of `public/demo-data/example-minimal.json`, read at build time and quoted verbatim
    * below — see SiteBuilder.pages for why it is passed in rather than written out here. */
@@ -72,6 +77,7 @@ export class DocsFormatPage extends DocsSection {
    * or saved, is sent on from here (see `script`). A section that became a whole page is sent to that page's top.
    */
   static readonly MOVED: ReadonlyArray<readonly [string, string]> = [
+    ["what-was-seen", "/docs/format/timeline/#what-was-seen"],
     ["everything-around-it", "/docs/format/context/#everything-around-it"],
     ["what-it-was-interpretations", "/docs/format/readings/#what-it-was-interpretations"],
     ["events-of-the-sky", "/docs/format/context/#events-of-the-sky"],
@@ -103,6 +109,12 @@ export class DocsFormatPage extends DocsSection {
   private further(language: SiteLanguage): string {
     const heading: Said<string> = { en: "Continued on other pages", fr: "La suite, sur d'autres pages", es: "La continuación, en otras páginas", it: "Il seguito, in altre pagine" }
     const pages: ReadonlyArray<readonly [string, Said<string>, Said<string>]> = [
+      ["/docs/format/timeline/", DocsFormatTimelinePage.TITLE, {
+        en: "what was seen, instant by instant: the shapes of the phenomenon, where they were in the witness's sky and how large.",
+        fr: "ce qui a été vu, instant par instant : les formes du phénomène, leur place dans le ciel du témoin et leur taille.",
+        es: "lo que se vio, instante a instante: las formas del fenómeno, dónde estaban en el cielo del testigo y de qué tamaño.",
+        it: "ciò che è stato visto, istante per istante: le forme del fenomeno, dove erano nel cielo del testimone e quanto grandi."
+      }],
       ["/docs/format/context/", DocsFormatContextPage.TITLE, {
         en: "the witness's movements and what they did, the instrument, the sound, the decor and the vehicles, what happened in the sky, and the weather with its clouds.",
         fr: "les déplacements du témoin et ce qu'il a fait, l'instrument, le son, le décor et les véhicules, ce qui s'est passé dans le ciel, et la météo avec ses nuages.",
@@ -163,7 +175,13 @@ if (movedTo) {
     return `
 <section class="band">
   <div class="wrap prose-wide">
-    <h2>Technical part: the observation file</h2>
+        <p>In UFO@home there are two types of observation: the one the witness reports, and those the investigators theorize, the <a data-concept="reading" href="/docs/format/readings/">readings</a>. Both lead to simulations, which confront them with reality, that is with the known circumstances, simulated too.</p>
+    <div class="uses">
+${this.useCases.grid(this.useCases.observationCards("en"))}
+    </div>
+
+    <h2>The observation file (advanced)</h2>
+    <p>Whether it stands for a testimony or for a reading (an interpretation) of it, an observation has properties of its own by which it is represented. These properties can be exported to a text file (JSON).</p>
     <p>What follows is for whoever writes these files by hand, generates them or reads them in code. In the editor none of it has to be known.</p>
     <p>A recording is a plain JSON file. Nothing in it is a binary blob, an id into a database, or a
       reference to this site — you can write one by hand, generate one from your own archive, or diff
@@ -172,28 +190,70 @@ if (movedTo) {
       an object and press <kbd>Ctrl</kbd>+<kbd>Space</kbd> (<kbd>⌥</kbd>+<kbd>I</kbd> on a Mac) to
       list every key that could go there, with what the model says of each.</p>
 
-    <h2>The observation</h2>
+    <h3>Summary</h3>
     <div class="table-scroll">
     <table>
       <tr><th>Field</th><th>Meaning</th></tr>
       <tr><td><code>version</code></td><td>The version of the format: <code>4</code> (see Versions of the format)</td></tr>
       <tr><td><code>id</code></td><td>Which account this is, unique across every recording anywhere: the day, then who saw it (<code>"1964-04-24-ZamoraLonnie"</code>), or where for an anonymous witness (<code>"1964-04-24-Socorro"</code>). What a case names it by is not this id but its event's own (see below).</td></tr>
+      <tr><td><code>description</code></td><td>The account in prose — one string, or one per language (see below)</td></tr>
+      <tr><td><code>image</code>, <code>summary</code>, <code>summaryTime</code></td><td>What stands for the observation where it is only linked to and never played: the card a shared link shows (see <a href="/docs/share/">Sharing</a>). <code>image</code> is a picture, an address (absolute, relative to the file, or an RR0 path from the site root); <code>summary</code> a sentence or two, one string or one per language. Absent, the card shows the logo and says who saw it, in which case and when, as far as the file tells. <code>summaryTime</code> is the second of the recording at which the picture of the card is photographed (0 by default: the first image), for a recording whose first image does not show the phenomenon; only the project's capture tool reads it, never the player</td></tr>
+      <tr><td><code>tags</code></td><td>A list of strings, written in English: they are technical terms, and two recordings that share one have to match on it. Each reader is shown them in their own language where a translation is known, which is the case today for ${this.tags()}. The list is not closed: anything else is shown as written, and classification codes (<code>"RR3"</code>, <code>"NL"</code>) or case references (<code>"Blue Book 8729"</code>) are written as they are. One changes the replay: <code>paralysis</code> keeps the witness's view still</td></tr>
+      <tr><td><code>sources</code></td><td>Where the account can be read as it was given, in the shape of an <a href="https://www.npmjs.com/package/@rr0/data">RR0 source</a>: <code>[{ type, title, authors, url, publication: { publisher, time }, index }]</code>, <code>type</code> being <code>book</code> or <code>article</code>, or nothing for a web page or a post, which is then simply its <code>url</code>. Shown in the player's <q>?</q> panel, linked when it has an address; copied unchanged into an RR0 case</td></tr>
+    </table>
+    </div>
+
+    <h3>Witness</h3>
+    <p>Who saw it, and how their account was collected: see also <a data-concept="witness" href="/docs/witness/">The witness</a>.</p>
+    <div class="table-scroll">
+    <table>
+      <tr><th>Field</th><th>Meaning</th></tr>
+      <tr><td><code>observer</code></td><td><code>{ id, title, lastName, firstNames }</code>, all optional; omit entirely for an anonymous witness. <code>id</code> is a reference to the person (on RR0, their directory: <code>"ZamoraLonnie"</code>); the other fields describe them when they have no <code>id</code> yet</td></tr>
+      <tr><td><code>account</code></td><td>Who saw it and how the account travelled: <code>observerAgeYears</code> (at the time), <code>observerBirth</code> (birth date, kept in step with it), <code>observerPerception</code> (colour vision, alcohol, fatigue: only what differs from a typical witness), <code>observerOccupation</code>, <code>source</code> (how it reached whoever wrote the recording: <code>on-site</code>, <code>interview</code>, <code>telephone</code>, <code>questionnaire</code>, <code>letter</code>, <code>social-media</code>, <code>press</code>) and <code>followedUp</code> (whether the witness was gone back to afterwards), and for the evaluation methods (see <a href="https://rr0.org/science/crypto/ufo/enquete/methode/Ballester-Guasp.html">Ballester-Guasp</a>): <code>observerOccupationKind</code> (<code>student</code>, <code>worker</code>, <code>farmer</code>, <code>homemaker</code>, <code>merchant</code>, <code>business</code>, <code>employee</code>, <code>artist</code>, <code>technician</code>, <code>police</code>, <code>pilot</code>, <code>military</code>), <code>observerGraduate</code>, <code>enquiryMinutes</code> (time the investigator spent with the witness), <code>observersRelation</code> (<code>friends</code>, <code>family</code>, <code>professional</code>, <code>none</code>), <code>activity</code> (<code>leisure</code>, <code>travelling</code>, <code>cultural</code>, <code>working</code>) and <code>strangeness</code> (each of the seven factors the investigators judged, true or false: <code>appearance</code>, <code>movement</code>, <code>incongruity</code>, <code>detection</code>, <code>close</code>, <code>beings</code>, <code>traces</code>)</td></tr>
+    </table>
+    </div>
+
+    <h3>Location</h3>
+    <div class="table-scroll">
+    <table>
+      <tr><th>Field</th><th>Meaning</th></tr>
+      <tr><td><code>place</code></td><td>Where it happened, as RR0's events write a place (<a href="https://www.npmjs.com/package/@rr0/place"><code>@rr0/place</code></a>'s <code>PlaceJson</code>): <code>{ name, locations: [{ lat, lng }] }</code>, <code>name</code> being the fully qualified place name the coordinates were resolved from</td></tr>
+      <tr><td><code>roads</code></td><td>The roads or paths the account's own plan draws, when the map does not have them: <code>[{ id, title, surface, widthM, path, source }]</code>, <code>surface</code> being <code>paved</code>, <code>gravel</code> or <code>dirt</code>, <code>path</code> the centre line as <code>[{ eastM, northM }]</code> from the witness's place at the start, and <code>source</code> the plan or survey it was read off</td></tr>
+    </table>
+    </div>
+
+    <h3>Date</h3>
+    <div class="table-scroll">
+    <table>
+      <tr><th>Field</th><th>Meaning</th></tr>
       <tr><td><code>time</code>, <code>endTime</code></td><td>The date as written in <a href="https://www.loc.gov/standards/datetime/">EDTF</a>, in the legal time of <code>utcOffsetHours</code>, as RR0's events write it: <code>"1964-04-24T17:50"</code>, <code>"1954"</code>, <code>"1948-07-24T02:45~"</code> (approximate), <code>"2025-06?"</code> (uncertain), <code>"1965-07-01%"</code> (both), <code>"19XX"</code> (a masked year), <code>"2022-21"</code> (the spring of 2022), or <code>"05:00"</code> alone for a time of day remembered without its date. Each part is optional from the right, which is how the format states “1954” or “around 05:00”. It is a subset of EDTF (level 0, these qualifiers on the whole date, masked years, seasons); <a href="https://www.npmjs.com/package/@rr0/time"><code>@rr0/time</code></a> is RR0's full EDTF model, into which UFO@home's own tooling converts a recording's dates</td></tr>
       <tr><td><code>durationSeconds</code></td><td>An alternative to <code>endTime</code>, and it wins if both are given</td></tr>
       <tr><td><code>durationText</code></td><td>The length as it was stated when it was not exact: an ISO 8601 duration with a doubt (<code>PT10M~</code>) or a range (<code>PT5M/PT10M</code>). <code>durationSeconds</code> is then the one length played at, chosen from it</td></tr>
       <tr><td><code>utcOffsetHours</code></td><td>The LEGAL time the witness's clock was on (+1 for France in 1965). Absent means it is approximated from the longitude, which cannot know legal time or a daylight-saving switch</td></tr>
       <tr><td><code>timeZone</code></td><td>The IANA zone the offset was derived from (<code>"Europe/Paris"</code>): the rule, where <code>utcOffsetHours</code> is the number it gave at that date. Only the number is read to place the sky; the zone is what lets the offset be derived again when the date changes</td></tr>
-      <tr><td><code>place</code></td><td>Where it happened, as RR0's events write a place (<a href="https://www.npmjs.com/package/@rr0/place"><code>@rr0/place</code></a>'s <code>PlaceJson</code>): <code>{ name, locations: [{ lat, lng }] }</code>, <code>name</code> being the fully qualified place name the coordinates were resolved from</td></tr>
-      <tr><td><code>observer</code></td><td><code>{ id, title, lastName, firstNames }</code>, all optional; omit entirely for an anonymous witness. <code>id</code> is a reference to the person (on RR0, their directory: <code>"ZamoraLonnie"</code>); the other fields describe them when they have no <code>id</code> yet</td></tr>
-      <tr><td><code>description</code></td><td>The account in prose — one string, or one per language (see below)</td></tr>
-      <tr><td><code>image</code>, <code>summary</code>, <code>summaryTime</code></td><td>What stands for the observation where it is only linked to and never played: the card a shared link shows (see <a href="/docs/share/">Sharing</a>). <code>image</code> is a picture, an address (absolute, relative to the file, or an RR0 path from the site root); <code>summary</code> a sentence or two, one string or one per language. Absent, the card shows the logo and says who saw it, in which case and when, as far as the file tells. <code>summaryTime</code> is the second of the recording at which the picture of the card is photographed (0 by default: the first image), for a recording whose first image does not show the phenomenon; only the project's capture tool reads it, never the player</td></tr>
-      <tr><td><code>tags</code></td><td>A list of strings, written in English: they are technical terms, and two recordings that share one have to match on it. Each reader is shown them in their own language where a translation is known, which is the case today for ${this.tags()}. The list is not closed: anything else is shown as written, and classification codes (<code>"RR3"</code>, <code>"NL"</code>) or case references (<code>"Blue Book 8729"</code>) are written as they are. One changes the replay: <code>paralysis</code> keeps the witness's view still</td></tr>
-      <tr><td><code>account</code></td><td>Who saw it and how the account travelled: <code>observerAgeYears</code> (at the time), <code>observerBirth</code> (birth date, kept in step with it), <code>observerPerception</code> (colour vision, alcohol, fatigue: only what differs from a typical witness), <code>observerOccupation</code>, <code>source</code> (how it reached whoever wrote the recording: <code>on-site</code>, <code>interview</code>, <code>telephone</code>, <code>questionnaire</code>, <code>letter</code>, <code>social-media</code>, <code>press</code>) and <code>followedUp</code> (whether the witness was gone back to afterwards), and for the evaluation methods (see <a href="https://rr0.org/science/crypto/ufo/enquete/methode/Ballester-Guasp.html">Ballester-Guasp</a>): <code>observerOccupationKind</code> (<code>student</code>, <code>worker</code>, <code>farmer</code>, <code>homemaker</code>, <code>merchant</code>, <code>business</code>, <code>employee</code>, <code>artist</code>, <code>technician</code>, <code>police</code>, <code>pilot</code>, <code>military</code>), <code>observerGraduate</code>, <code>enquiryMinutes</code> (time the investigator spent with the witness), <code>observersRelation</code> (<code>friends</code>, <code>family</code>, <code>professional</code>, <code>none</code>), <code>activity</code> (<code>leisure</code>, <code>travelling</code>, <code>cultural</code>, <code>working</code>) and <code>strangeness</code> (each of the seven factors the investigators judged, true or false: <code>appearance</code>, <code>movement</code>, <code>incongruity</code>, <code>detection</code>, <code>close</code>, <code>beings</code>, <code>traces</code>)</td></tr>
-      <tr><td><code>sources</code></td><td>Where the account can be read as it was given, in the shape of an <a href="https://www.npmjs.com/package/@rr0/data">RR0 source</a>: <code>[{ type, title, authors, url, publication: { publisher, time }, index }]</code>, <code>type</code> being <code>book</code> or <code>article</code>, or nothing for a web page or a post, which is then simply its <code>url</code>. Shown in the player's <q>?</q> panel, linked when it has an address; copied unchanged into an RR0 case</td></tr>
-      <tr><td><code>milestones</code></td><td>The named moments of the account, shown on the seek bar: <code>[{ t, label, note }]</code>, <code>label</code> being the letter or number the account itself uses (<code>"A"</code>, <code>"B"</code>) or a couple of words, <code>note</code> what happened then, in the account's words where possible (one string, or one per language)</td></tr>
-      <tr><td><code>roads</code></td><td>The roads or paths the account's own plan draws, when the map does not have them: <code>[{ id, title, surface, widthM, path, source }]</code>, <code>surface</code> being <code>paved</code>, <code>gravel</code> or <code>dirt</code>, <code>path</code> the centre line as <code>[{ eastM, northM }]</code> from the witness's place at the start, and <code>source</code> the plan or survey it was read off</td></tr>
     </table>
     </div>
+
+    <h3>Environment</h3>
+    <p>The witness's movements and what they did, the instrument, the decor and the vehicles: see <a href="/docs/format/context/#everything-around-it">${DocsFormatContextPage.TITLE.en}</a>.</p>
+
+    <h3>Sky</h3>
+    <p>What happened in the sky, and the weather with its clouds: see <a href="/docs/format/context/#events-of-the-sky">the events of the sky</a> and <a href="/docs/format/context/#the-weather-and-its-clouds">the weather</a>.</p>
+
+    <h3>Phenomenon</h3>
+    <p>What was seen, instant by instant, is the observation's <strong>timeline</strong>, one of its most important properties: it has <a href="/docs/format/timeline/">a page of its own</a>. What the phenomenon may have been is a <a data-concept="reading" href="/docs/format/readings/">reading</a>.</p>
+    <div class="table-scroll">
+    <table>
+      <tr><th>Field</th><th>Meaning</th></tr>
+      <tr><td><code>milestones</code></td><td>The named moments of the account, shown on the seek bar: <code>[{ t, label, note }]</code>, <code>label</code> being the letter or number the account itself uses (<code>"A"</code>, <code>"B"</code>) or a couple of words, <code>note</code> what happened then, in the account's words where possible (one string, or one per language)</td></tr>
+    </table>
+    </div>
+
+    <h3>Sound</h3>
+    <p>The sound track: see <a href="/docs/format/context/#everything-around-it">${DocsFormatContextPage.TITLE.en}</a>.</p>
+
+    <h3>Pictures</h3>
+    <p>The pictures of the place laid over the scene (<code>references</code>): see <a href="/docs/format/context/#everything-around-it">${DocsFormatContextPage.TITLE.en}</a>.</p>
 
     <h2 id="several-observers-the-case">Several witnesses: the case</h2>
     <p>Each witness has a recording of their own, and a recording does not say which case it
@@ -252,59 +312,7 @@ if (movedTo) {
       so opening a file in the other language and typing is how a translation gets added, and one
       author cannot delete another's.</p>
 
-    <h2>What was seen</h2>
-    <p><code>timeline.keyframes</code> is a list of <code>{ t, shapes }</code>, <code>t</code> in
-      milliseconds from the start. Each shape carries a <code>sourceId</code> — several shapes can
-      share one timeline (the phenomenon, a trailing flame, a second light) — and a <code>shape</code>. <code>timeline.span</code>
-      states how long the observation lasts, in milliseconds, when it outlasts the last keyframe: a phenomenon that leaves the
-      picture before the film ends. Without it the timeline is taken to end with its last keyframe and is stretched over the
-      observation's declared length, so everything the recording places moves slower than the film it is laid over.</p>
-    <pre data-json="timeline.keyframes.shapes.shape"><code>{
-  "kind": "oval",
-  "bounds": { "x": 0, "y": 0, "width": 0, "height": 0 },
-  "color": "#39ff14",
-  "angle": 0,
-  "transparency": 0,
-  "haloScale": 1.5,
-  "brightness": 0,
-  "blur": 0,
-  "selected": false,
-  "title": "the phenomenon",
-  "angular": { "widthDeg": 1.2, "heightDeg": 0.4 },
-  "aim": { "azimuthDeg": 353.6, "altitudeDeg": 0.6 }
-}</code></pre>
-    <div class="table-scroll">
-    <table>
-      <tr><th>Field</th><th>Meaning</th></tr>
-      <tr><td><code>kind</code></td><td><code>oval</code>, or <code>polygon</code>, which then also takes <code>points</code>: <code>[{ x, y }]</code> in pixels from the top-left corner of <code>bounds</code>, spanning its width and height, so that the outline is stretched with it when the angle resizes the box. When <code>bounds</code> is left out (the usual case: it is derived from <code>aim</code> and <code>angular</code>), write <code>points</code> as FRACTIONS of the box, 0 to 1, not pixels</td></tr>
-      <tr><td><code>title</code></td><td>Its name, shown when the pointer is over it; one string, or one per language</td></tr>
-      <tr><td><code>color</code></td><td>Any CSS colour</td></tr>
-      <tr><td><code>angle</code></td><td>Its tilt, in radians about its own centre, positive clockwise on screen</td></tr>
-      <tr><td><code>transparency</code></td><td>0 opaque to 1 invisible</td></tr>
-      <tr><td><code>haloScale</code></td><td>The glow around it; 0 is none</td></tr>
-      <tr><td><code>brightness</code></td><td>How dazzling: a veil, aperture spikes, a core clipped to white</td></tr>
-      <tr><td><code>blur</code></td><td>How indistinct the witness said the edges looked</td></tr>
-      <tr><td><code>angular</code></td><td>Its apparent size in degrees — see below</td></tr>
-      <tr><td><code>aim</code></td><td>Where it was in the witness's sky: the direction of its centre, <code>azimuthDeg</code> clockwise from true north and <code>altitudeDeg</code> above the horizon. Not the way the witness was facing, which is the pose's <code>headingDeg</code> and <code>pitchDeg</code> (see <a href="/docs/format/context/#everything-around-it">${DocsFormatContextPage.TITLE.en}</a>)</td></tr>
-    </table>
-    </div>
-    <p><strong><code>aim</code> places it, <code>angular</code> sizes it.</strong> <code>bounds</code>
-      is those two projected onto the fixed 640×360 canvas at the pose's own heading and field of
-      view, through the recording's own instrument; it is re-derived on load, so a file survives a
-      change of canvas, of field of view, of instrument, or of where the witness was looking. If the
-      pixels and the angles ever disagree, the angles win: moving <code>bounds</code> in a file does
-      nothing while <code>aim</code> is there. A file written by hand can leave <code>bounds</code>
-      out entirely.</p>
-    <p><code>timeline.order</code> is the back-to-front paint order, <code>timeline.groups</code> the
-      groups of shapes, <code>{ id, title, members }</code>: a member is a shape's <code>sourceId</code> or another group's
-      <code>id</code>, so that a group may hold groups (a phenomenon and the lights of it that blink together); a shape or a group
-      is in one group at most, and a group has 2 members at least. Both optional. A group of three lights or more may say what the
-      witness said of the sky between them, <code>starsBetween</code>: <code>"none"</code> (no star showed between them) or
-      <code>"seen"</code>. The editor's sky line then says what it is worth, from the stars that passed between the lights down to
-      what the witness could see, one magnitude short of it for a witness looking at the lights, and the reader puts it on a chip
-      of the Assessment nest. It is set in the shapes' form, "Stars between these lights".</p>
-
-    ${this.further("en")}
+        ${this.further("en")}
 
     <h2>Where each value comes from</h2>
     <p>Any value in a recording can be written bare, or wrapped with where it came from:</p>
@@ -470,7 +478,13 @@ if (movedTo) {
     return `
 <section class="band">
   <div class="wrap prose-wide">
-    <h2>Partie technique : le fichier d'observation</h2>
+        <p>Dans UFO@home, il existe deux types d'observations : celle que rapporte le témoin, et celles que théorisent les enquêteurs, les <a data-concept="reading" href="/docs/format/readings/">lectures</a>. Toutes deux débouchent sur des simulations, qui les confrontent au réel, c'est-à-dire aux circonstances connues, simulées elles aussi.</p>
+    <div class="uses">
+${this.useCases.grid(this.useCases.observationCards("fr"))}
+    </div>
+
+    <h2>Le fichier d'observation (avancé)</h2>
+    <p>Qu'elle représente un témoignage ou une lecture (une interprétation) de celui-ci, une observation dispose de propriétés qui permettent de la représenter. Ces propriétés peuvent être exportées dans un fichier texte (JSON).</p>
     <p>Ce qui suit est pour qui écrit ces fichiers à la main, les génère ou les lit en code. Dans l'éditeur, rien de cela n'a besoin d'être connu.</p>
     <p>Un enregistrement est un simple fichier JSON. Rien dedans n'est un blob binaire, un
       identifiant dans une base de données, ni une référence à ce site — vous pouvez en écrire un à
@@ -481,28 +495,70 @@ if (movedTo) {
       (<kbd>⌥</kbd>+<kbd>I</kbd> sur Mac) pour lister toutes les clés qui pourraient y figurer, avec ce
       que le modèle dit de chacune.</p>
 
-    <h2>L'observation</h2>
+    <h3>Résumé</h3>
     <div class="table-scroll">
     <table>
       <tr><th>Champ</th><th>Sens</th></tr>
       <tr><td><code>version</code></td><td>La version du format : <code>4</code> (voir Versions du format)</td></tr>
       <tr><td><code>id</code></td><td>L'identifiant de ce compte rendu, unique parmi tous les enregistrements : le jour, puis qui l'a vu (<code>"1964-04-24-ZamoraLonnie"</code>), ou le lieu pour un témoin anonyme (<code>"1964-04-24-Socorro"</code>). Un dossier ne le désigne pas par cet id, mais par l'id de l'événement qui le liste (voir plus bas).</td></tr>
+      <tr><td><code>description</code></td><td>Le récit en prose — une chaîne, ou une par langue (voir plus bas)</td></tr>
+      <tr><td><code>image</code>, <code>summary</code>, <code>summaryTime</code></td><td>Ce qui représente l'observation là où elle est seulement citée, sans être jouée : la carte qu'affiche un lien partagé (voir <a href="/docs/share/">Partager</a>). <code>image</code> est une image, une adresse (absolue, relative au fichier, ou un chemin RR0 depuis la racine du site) ; <code>summary</code> une phrase ou deux, une chaîne ou une par langue. S'ils sont absents, la carte montre le logo et dit qui l'a vue, dans quel dossier et quand, pour autant que le fichier le dise. <code>summaryTime</code> est la seconde de l'enregistrement à laquelle est capturée l'image de la carte (0 par défaut : la première image), pour un enregistrement dont la première image ne montre pas le phénomène ; seul l'outil de capture du projet le lit, jamais le lecteur</td></tr>
+      <tr><td><code>tags</code></td><td>Une liste de chaînes, écrites en anglais : ce sont des termes techniques, et deux enregistrements qui portent le même tag doivent l'écrire à l'identique. Chacun les voit dans sa langue lorsqu'une traduction est connue, ce qui est le cas aujourd'hui de ${this.tags()}. La liste n'est pas fermée : tout autre tag est affiché tel qu'écrit, et les codes de classement (<code>"RR3"</code>, <code>"NL"</code>) ou les références de dossier (<code>"Blue Book 8729"</code>) s'écrivent tels quels. Un seul change le rejeu : <code>paralysis</code> immobilise la vue du témoin</td></tr>
+      <tr><td><code>sources</code></td><td>Où lire le récit tel qu'il a été donné, sous la forme d'une <a href="https://www.npmjs.com/package/@rr0/data">source RR0</a> : <code>[{ type, title, authors, url, publication: { publisher, time }, index }]</code>, <code>type</code> valant <code>book</code> ou <code>article</code>, ou absent pour une page web ou un post, qui se réduit alors à son <code>url</code>. Affichées dans le panneau <q>?</q> du lecteur, en lien quand elles ont une adresse ; reprises telles quelles dans un dossier RR0</td></tr>
+    </table>
+    </div>
+
+    <h3>Témoin</h3>
+    <p>Qui l'a vu, et comment son récit a été recueilli : voir aussi <a data-concept="witness" href="/docs/witness/">Le témoin</a>.</p>
+    <div class="table-scroll">
+    <table>
+      <tr><th>Champ</th><th>Sens</th></tr>
+      <tr><td><code>observer</code></td><td><code>{ id, title, lastName, firstNames }</code>, tous facultatifs ; à omettre entièrement pour un témoin anonyme. <code>id</code> est une référence à la personne (sur RR0, son répertoire : <code>"ZamoraLonnie"</code>) ; les autres champs la décrivent quand elle n'a pas encore d'<code>id</code></td></tr>
+      <tr><td><code>account</code></td><td>Qui l'a vu et comment le récit a circulé : <code>observerAgeYears</code> (à l'époque), <code>observerBirth</code> (date de naissance, tenue en accord avec l'âge), <code>observerPerception</code> (vision des couleurs, alcool, fatigue : seulement ce qui diffère d'un témoin typique), <code>observerOccupation</code>, <code>source</code> (comment le récit est parvenu à l'auteur de l'enregistrement : <code>on-site</code>, <code>interview</code>, <code>telephone</code>, <code>questionnaire</code>, <code>letter</code>, <code>social-media</code>, <code>press</code>) et <code>followedUp</code> (si le témoin a été revu ensuite), et pour les méthodes d'évaluation (voir <a href="https://rr0.org/science/crypto/ufo/enquete/methode/Ballester-Guasp.html">Ballester-Guasp</a>) : <code>observerOccupationKind</code> (<code>student</code>, <code>worker</code>, <code>farmer</code>, <code>homemaker</code>, <code>merchant</code>, <code>business</code>, <code>employee</code>, <code>artist</code>, <code>technician</code>, <code>police</code>, <code>pilot</code>, <code>military</code>), <code>observerGraduate</code>, <code>enquiryMinutes</code> (temps passé par l'enquêteur avec le témoin), <code>observersRelation</code> (<code>friends</code>, <code>family</code>, <code>professional</code>, <code>none</code>), <code>activity</code> (<code>leisure</code>, <code>travelling</code>, <code>cultural</code>, <code>working</code>) et <code>strangeness</code> (chacun des sept facteurs jugés par les enquêteurs, vrai ou faux : <code>appearance</code>, <code>movement</code>, <code>incongruity</code>, <code>detection</code>, <code>close</code>, <code>beings</code>, <code>traces</code>)</td></tr>
+    </table>
+    </div>
+
+    <h3>Lieu</h3>
+    <div class="table-scroll">
+    <table>
+      <tr><th>Champ</th><th>Sens</th></tr>
+      <tr><td><code>place</code></td><td>Où cela s'est passé, comme les événements de RR0 écrivent un lieu (le <code>PlaceJson</code> de <a href="https://www.npmjs.com/package/@rr0/place"><code>@rr0/place</code></a>) : <code>{ name, locations: [{ lat, lng }] }</code>, <code>name</code> étant le nom qualifié depuis lequel les coordonnées ont été résolues</td></tr>
+      <tr><td><code>roads</code></td><td>Les routes ou chemins que dessine le plan du récit, quand la carte ne les a pas : <code>[{ id, title, surface, widthM, path, source }]</code>, <code>surface</code> valant <code>paved</code>, <code>gravel</code> ou <code>dirt</code>, <code>path</code> étant l'axe en <code>[{ eastM, northM }]</code> depuis le lieu du témoin au départ, et <code>source</code> le plan ou le relevé d'où il est tiré</td></tr>
+    </table>
+    </div>
+
+    <h3>Chronologie</h3>
+    <div class="table-scroll">
+    <table>
+      <tr><th>Champ</th><th>Sens</th></tr>
       <tr><td><code>time</code>, <code>endTime</code></td><td>La date écrite en <a href="https://www.loc.gov/standards/datetime/">EDTF</a>, à l'heure légale de <code>utcOffsetHours</code>, comme l'écrivent les événements de RR0 : <code>"1964-04-24T17:50"</code>, <code>"1954"</code>, <code>"1948-07-24T02:45~"</code> (approximative), <code>"2025-06?"</code> (incertaine), <code>"1965-07-01%"</code> (les deux), <code>"19XX"</code> (une année masquée), <code>"2022-21"</code> (le printemps 2022), ou <code>"05:00"</code> seul pour une heure dont on a oublié la date. Chaque partie est facultative en partant de la droite : c'est ainsi que le format énonce « 1954 » ou « vers 05:00 ». C'est un sous-ensemble d'EDTF (niveau 0, ces qualificatifs sur la date entière, années masquées, saisons) ; <a href="https://www.npmjs.com/package/@rr0/time"><code>@rr0/time</code></a> est le modèle EDTF complet de RR0, dans lequel l'outillage d'UFO@home convertit les dates d'un enregistrement</td></tr>
       <tr><td><code>durationSeconds</code></td><td>Une alternative à <code>endTime</code>, et c'est elle qui l'emporte si les deux sont là</td></tr>
       <tr><td><code>durationText</code></td><td>La durée telle qu'elle a été énoncée quand elle n'était pas exacte : une durée ISO 8601 avec un doute (<code>PT10M~</code>) ou une plage (<code>PT5M/PT10M</code>). <code>durationSeconds</code> est alors la seule durée rejouée, choisie d'après cet énoncé</td></tr>
       <tr><td><code>utcOffsetHours</code></td><td>Le décalage de l'heure LÉGALE qu'indiquait la montre du témoin (+1 pour la France en 1965). S'il est absent, il est estimé d'après la longitude, qui ne peut connaître ni l'heure légale ni un changement d'heure</td></tr>
       <tr><td><code>timeZone</code></td><td>Le fuseau IANA d'où le décalage a été tiré (<code>"Europe/Paris"</code>). Le fuseau est la règle, et <code>utcOffsetHours</code> le nombre que cette règle donnait à cette date. Seul le nombre sert à placer le ciel ; le fuseau permet de recalculer le décalage quand la date change</td></tr>
-      <tr><td><code>place</code></td><td>Où cela s'est passé, comme les événements de RR0 écrivent un lieu (le <code>PlaceJson</code> de <a href="https://www.npmjs.com/package/@rr0/place"><code>@rr0/place</code></a>) : <code>{ name, locations: [{ lat, lng }] }</code>, <code>name</code> étant le nom qualifié depuis lequel les coordonnées ont été résolues</td></tr>
-      <tr><td><code>observer</code></td><td><code>{ id, title, lastName, firstNames }</code>, tous facultatifs ; à omettre entièrement pour un témoin anonyme. <code>id</code> est une référence à la personne (sur RR0, son répertoire : <code>"ZamoraLonnie"</code>) ; les autres champs la décrivent quand elle n'a pas encore d'<code>id</code></td></tr>
-      <tr><td><code>description</code></td><td>Le récit en prose — une chaîne, ou une par langue (voir plus bas)</td></tr>
-      <tr><td><code>image</code>, <code>summary</code>, <code>summaryTime</code></td><td>Ce qui représente l'observation là où elle est seulement citée, sans être jouée : la carte qu'affiche un lien partagé (voir <a href="/docs/share/">Partager</a>). <code>image</code> est une image, une adresse (absolue, relative au fichier, ou un chemin RR0 depuis la racine du site) ; <code>summary</code> une phrase ou deux, une chaîne ou une par langue. S'ils sont absents, la carte montre le logo et dit qui l'a vue, dans quel dossier et quand, pour autant que le fichier le dise. <code>summaryTime</code> est la seconde de l'enregistrement à laquelle est capturée l'image de la carte (0 par défaut : la première image), pour un enregistrement dont la première image ne montre pas le phénomène ; seul l'outil de capture du projet le lit, jamais le lecteur</td></tr>
-      <tr><td><code>tags</code></td><td>Une liste de chaînes, écrites en anglais : ce sont des termes techniques, et deux enregistrements qui portent le même tag doivent l'écrire à l'identique. Chacun les voit dans sa langue lorsqu'une traduction est connue, ce qui est le cas aujourd'hui de ${this.tags()}. La liste n'est pas fermée : tout autre tag est affiché tel qu'écrit, et les codes de classement (<code>"RR3"</code>, <code>"NL"</code>) ou les références de dossier (<code>"Blue Book 8729"</code>) s'écrivent tels quels. Un seul change le rejeu : <code>paralysis</code> immobilise la vue du témoin</td></tr>
-      <tr><td><code>account</code></td><td>Qui l'a vu et comment le récit a circulé : <code>observerAgeYears</code> (à l'époque), <code>observerBirth</code> (date de naissance, tenue en accord avec l'âge), <code>observerPerception</code> (vision des couleurs, alcool, fatigue : seulement ce qui diffère d'un témoin typique), <code>observerOccupation</code>, <code>source</code> (comment le récit est parvenu à l'auteur de l'enregistrement : <code>on-site</code>, <code>interview</code>, <code>telephone</code>, <code>questionnaire</code>, <code>letter</code>, <code>social-media</code>, <code>press</code>) et <code>followedUp</code> (si le témoin a été revu ensuite), et pour les méthodes d'évaluation (voir <a href="https://rr0.org/science/crypto/ufo/enquete/methode/Ballester-Guasp.html">Ballester-Guasp</a>) : <code>observerOccupationKind</code> (<code>student</code>, <code>worker</code>, <code>farmer</code>, <code>homemaker</code>, <code>merchant</code>, <code>business</code>, <code>employee</code>, <code>artist</code>, <code>technician</code>, <code>police</code>, <code>pilot</code>, <code>military</code>), <code>observerGraduate</code>, <code>enquiryMinutes</code> (temps passé par l'enquêteur avec le témoin), <code>observersRelation</code> (<code>friends</code>, <code>family</code>, <code>professional</code>, <code>none</code>), <code>activity</code> (<code>leisure</code>, <code>travelling</code>, <code>cultural</code>, <code>working</code>) et <code>strangeness</code> (chacun des sept facteurs jugés par les enquêteurs, vrai ou faux : <code>appearance</code>, <code>movement</code>, <code>incongruity</code>, <code>detection</code>, <code>close</code>, <code>beings</code>, <code>traces</code>)</td></tr>
-      <tr><td><code>sources</code></td><td>Où lire le récit tel qu'il a été donné, sous la forme d'une <a href="https://www.npmjs.com/package/@rr0/data">source RR0</a> : <code>[{ type, title, authors, url, publication: { publisher, time }, index }]</code>, <code>type</code> valant <code>book</code> ou <code>article</code>, ou absent pour une page web ou un post, qui se réduit alors à son <code>url</code>. Affichées dans le panneau <q>?</q> du lecteur, en lien quand elles ont une adresse ; reprises telles quelles dans un dossier RR0</td></tr>
-      <tr><td><code>milestones</code></td><td>Les moments nommés du récit, affichés sur la barre de lecture : <code>[{ t, label, note }]</code>, <code>label</code> étant la lettre ou le numéro qu'utilise le récit lui-même (<code>"A"</code>, <code>"B"</code>) ou deux ou trois mots, <code>note</code> ce qui s'est passé alors, dans les mots du récit si possible (une chaîne, ou une par langue)</td></tr>
-      <tr><td><code>roads</code></td><td>Les routes ou chemins que dessine le plan du récit, quand la carte ne les a pas : <code>[{ id, title, surface, widthM, path, source }]</code>, <code>surface</code> valant <code>paved</code>, <code>gravel</code> ou <code>dirt</code>, <code>path</code> étant l'axe en <code>[{ eastM, northM }]</code> depuis le lieu du témoin au départ, et <code>source</code> le plan ou le relevé d'où il est tiré</td></tr>
     </table>
     </div>
+
+    <h3>Décor</h3>
+    <p>Les déplacements du témoin et ce qu'il a fait, l'instrument, le décor et les véhicules : voir <a href="/docs/format/context/#everything-around-it">${DocsFormatContextPage.TITLE.fr}</a>.</p>
+
+    <h3>Ciel</h3>
+    <p>Ce qui s'est passé dans le ciel, et la météo avec ses nuages : voir <a href="/docs/format/context/#events-of-the-sky">les événements du ciel</a> et <a href="/docs/format/context/#the-weather-and-its-clouds">la météo</a>.</p>
+
+    <h3>Phénomène</h3>
+    <p>Ce qui a été vu, instant par instant, est la <strong>timeline</strong> de l'observation, l'une de ses propriétés les plus importantes : elle a <a href="/docs/format/timeline/">sa propre page</a>. Ce que le phénomène a pu être est une <a data-concept="reading" href="/docs/format/readings/">lecture</a>.</p>
+    <div class="table-scroll">
+    <table>
+      <tr><th>Champ</th><th>Sens</th></tr>
+      <tr><td><code>milestones</code></td><td>Les moments nommés du récit, affichés sur la barre de lecture : <code>[{ t, label, note }]</code>, <code>label</code> étant la lettre ou le numéro qu'utilise le récit lui-même (<code>"A"</code>, <code>"B"</code>) ou deux ou trois mots, <code>note</code> ce qui s'est passé alors, dans les mots du récit si possible (une chaîne, ou une par langue)</td></tr>
+    </table>
+    </div>
+
+    <h3>Son</h3>
+    <p>La piste sonore : voir <a href="/docs/format/context/#everything-around-it">${DocsFormatContextPage.TITLE.fr}</a>.</p>
+
+    <h3>Photos</h3>
+    <p>Les photos des lieux posées sur la scène (<code>references</code>) : voir <a href="/docs/format/context/#everything-around-it">${DocsFormatContextPage.TITLE.fr}</a>.</p>
 
     <h2>Plusieurs témoins : le dossier</h2>
     <p>Chaque témoin a son propre enregistrement, et un enregistrement ne dit pas à quel dossier il
@@ -561,61 +617,7 @@ if (movedTo) {
       pour ajouter une traduction, on ouvre donc le fichier dans l'autre langue et on tape le texte, et un auteur
       ne peut pas effacer la traduction d'un autre.</p>
 
-    <h2>Ce qui a été vu</h2>
-    <p><code>timeline.keyframes</code> est une liste de <code>{ t, shapes }</code>, <code>t</code> en
-      millisecondes depuis le début. Chaque forme porte un <code>sourceId</code> et
-      une <code>shape</code> ; plusieurs formes peuvent partager une même chronologie (le phénomène, une flamme qui traîne, une seconde lumière).
-      <code>timeline.span</code> indique la durée de l'observation, en millisecondes, quand elle se prolonge au-delà de la
-      dernière image clé (par exemple un phénomène qui quitte l'image avant la fin du film). Sans ce champ, la chronologie est censée finir
-      à sa dernière image clé et elle est étirée sur toute la durée déclarée de l'observation : tout ce que place
-      l'enregistrement avance alors moins vite que le film sur lequel il est posé.</p>
-    <pre data-json="timeline.keyframes.shapes.shape"><code>{
-  "kind": "oval",
-  "bounds": { "x": 0, "y": 0, "width": 0, "height": 0 },
-  "color": "#39ff14",
-  "angle": 0,
-  "transparency": 0,
-  "haloScale": 1.5,
-  "brightness": 0,
-  "blur": 0,
-  "selected": false,
-  "title": "le phénomène",
-  "angular": { "widthDeg": 1.2, "heightDeg": 0.4 },
-  "aim": { "azimuthDeg": 353.6, "altitudeDeg": 0.6 }
-}</code></pre>
-    <div class="table-scroll">
-    <table>
-      <tr><th>Champ</th><th>Sens</th></tr>
-      <tr><td><code>kind</code></td><td><code>oval</code>, ou <code>polygon</code>, qui prend alors aussi <code>points</code> : <code>[{ x, y }]</code> en pixels depuis le coin haut gauche de <code>bounds</code>, couvrant sa largeur et sa hauteur, pour que le contour s'étire avec lui quand l'angle redimensionne la boîte. Quand <code>bounds</code> est omis (le cas courant : il est déduit de <code>aim</code> et <code>angular</code>), écrivez <code>points</code> en FRACTIONS de la boîte, de 0 à 1, et non en pixels</td></tr>
-      <tr><td><code>title</code></td><td>Son nom, affiché au survol ; une chaîne, ou une par langue</td></tr>
-      <tr><td><code>color</code></td><td>N'importe quelle couleur CSS</td></tr>
-      <tr><td><code>angle</code></td><td>Son inclinaison, en radians autour de son propre centre, positive dans le sens horaire à l'écran</td></tr>
-      <tr><td><code>transparency</code></td><td>De 0 opaque à 1 invisible</td></tr>
-      <tr><td><code>haloScale</code></td><td>La lueur autour ; 0 pour aucune</td></tr>
-      <tr><td><code>brightness</code></td><td>L'éblouissement : un voile, les aigrettes du diaphragme, un cœur saturé au blanc</td></tr>
-      <tr><td><code>blur</code></td><td>À quel point le témoin a dit les contours indistincts</td></tr>
-      <tr><td><code>angular</code></td><td>Sa taille apparente en degrés — voir plus bas</td></tr>
-      <tr><td><code>aim</code></td><td>Où il était dans le ciel du témoin : la direction de son centre, <code>azimuthDeg</code> dans le sens horaire depuis le nord vrai et <code>altitudeDeg</code> au-dessus de l'horizon. Pas la direction où regardait le témoin, donnée par le <code>headingDeg</code> et le <code>pitchDeg</code> de la pose (voir <a href="/docs/format/context/#everything-around-it">${DocsFormatContextPage.TITLE.fr}</a>)</td></tr>
-    </table>
-    </div>
-    <p><strong><code>aim</code> le place, <code>angular</code> le dimensionne.</strong>
-      <code>bounds</code> est la projection des deux sur le canevas fixe de 640×360, au cap et au
-      champ de la pose, à travers l'instrument de l'enregistrement ; il est recalculé au chargement, si
-      bien qu'un fichier reste valable après un changement de canevas, de champ, d'instrument, ou de direction
-      du regard. Si les pixels et les angles divergent, les angles gagnent : déplacer
-      <code>bounds</code> dans un fichier ne fait rien tant que <code>aim</code> est là. Un fichier
-      écrit à la main peut omettre <code>bounds</code> entièrement.</p>
-    <p><code>timeline.order</code> est l'ordre de tracé de l'arrière vers l'avant,
-      <code>timeline.groups</code> les groupes de formes, <code>{ id, title, members }</code> : un membre est le
-      <code>sourceId</code> d'une forme ou l'<code>id</code> d'un autre groupe, si bien qu'un groupe peut contenir des groupes (un
-      phénomène et ceux de ses feux qui clignotent ensemble) ; une forme ou un groupe est dans un groupe au plus, et un groupe a
-      au moins 2 membres. Les deux sont facultatifs. Un groupe d'au moins trois lumières peut dire ce que le témoin a dit du ciel
-      entre elles, <code>starsBetween</code> : <code>"none"</code> (aucune étoile ne se voyait entre elles) ou <code>"seen"</code>.
-      La ligne du ciel de l'éditeur dit alors ce que cela vaut, d'après les étoiles passées entre les lumières jusqu'à ce que le
-      témoin pouvait voir, une magnitude de moins pour un témoin qui regarde les lumières, et le lecteur le met sur une pastille
-      du groupe Évaluation. Il se règle dans le formulaire des formes, « Étoiles entre ces lumières ».</p>
-
-    ${this.further("fr")}
+        ${this.further("fr")}
 
     <h2>D'où vient chaque valeur</h2>
     <p>Toute valeur d'un enregistrement peut s'écrire nue, ou enveloppée de sa provenance :</p>
@@ -789,7 +791,13 @@ if (movedTo) {
     return `
 <section class="band">
   <div class="wrap prose-wide">
-    <h2>Parte técnica: el archivo de observación</h2>
+        <p>En UFO@home hay dos tipos de observación: la que relata el testigo, y las que teorizan los investigadores, las <a data-concept="reading" href="/docs/format/readings/">lecturas</a>. Ambas desembocan en simulaciones, que las confrontan con lo real, es decir con las circunstancias conocidas, simuladas también.</p>
+    <div class="uses">
+${this.useCases.grid(this.useCases.observationCards("es"))}
+    </div>
+
+    <h2>El archivo de observación (avanzado)</h2>
+    <p>Represente un testimonio o una lectura (una interpretación) de él, una observación tiene propiedades propias que permiten representarla. Esas propiedades pueden exportarse a un archivo de texto (JSON).</p>
     <p>Lo que sigue es para quien escribe estos archivos a mano, los genera o los lee en código. En el editor no hace falta saber nada de ello.</p>
     <p>Una grabación es un simple archivo JSON. Nada en ella es un blob binario, un identificador de
       una base de datos ni una referencia a este sitio — puedes escribir una a mano, generarla desde tu
@@ -798,28 +806,70 @@ if (movedTo) {
       cursor dentro de un objeto y pulsa <kbd>Ctrl</kbd>+<kbd>Espacio</kbd> (<kbd>⌥</kbd>+<kbd>I</kbd> en un Mac) para
       listar todas las claves que podrían ir allí, con lo que el modelo dice de cada una.</p>
 
-    <h2>La observación</h2>
+    <h3>Resumen</h3>
     <div class="table-scroll">
     <table>
       <tr><th>Campo</th><th>Significado</th></tr>
       <tr><td><code>version</code></td><td>La versión del formato: <code>4</code> (ver Versiones del formato)</td></tr>
       <tr><td><code>id</code></td><td>Qué relato es este, único entre todas las grabaciones de cualquier parte: el día, y luego quién lo vio (<code>"1964-04-24-ZamoraLonnie"</code>), o dónde para un testigo anónimo (<code>"1964-04-24-Socorro"</code>). Aquello por lo que un caso lo nombra no es este id sino el de su evento (véase más abajo).</td></tr>
+      <tr><td><code>description</code></td><td>El relato en prosa — una cadena, o una por idioma (véase más abajo)</td></tr>
+      <tr><td><code>image</code>, <code>summary</code>, <code>summaryTime</code></td><td>Lo que representa la observación donde solo se enlaza y nunca se reproduce: la tarjeta que muestra un enlace compartido (véase <a href="/docs/share/">Compartir</a>). <code>image</code> es una imagen, una dirección (absoluta, relativa al archivo, o una ruta RR0 desde la raíz del sitio); <code>summary</code> una o dos frases, una cadena o una por idioma. Ausentes, la tarjeta muestra el logotipo y dice quién la vio, en qué caso y cuándo, hasta donde lo diga el archivo. <code>summaryTime</code> es el segundo de la grabación en que se fotografía la imagen de la tarjeta (0 por defecto: la primera imagen), para una grabación cuya primera imagen no muestra el fenómeno; solo la herramienta de captura del proyecto lo lee, nunca el reproductor</td></tr>
+      <tr><td><code>tags</code></td><td>Una lista de cadenas, escritas en inglés: son términos técnicos, y dos grabaciones que comparten uno tienen que coincidir en él. A cada lector se le muestran en su propio idioma cuando se conoce una traducción, que hoy es el caso de ${this.tags()}. La lista no está cerrada: cualquier otra se muestra tal como está escrita, y los códigos de clasificación (<code>"RR3"</code>, <code>"NL"</code>) o las referencias de caso (<code>"Blue Book 8729"</code>) se escriben tal cual. Una cambia la reproducción: <code>paralysis</code> mantiene inmóvil la vista del testigo</td></tr>
+      <tr><td><code>sources</code></td><td>Dónde leer el relato tal como se dio, con la forma de una <a href="https://www.npmjs.com/package/@rr0/data">fuente RR0</a>: <code>[{ type, title, authors, url, publication: { publisher, time }, index }]</code>, siendo <code>type</code> <code>book</code> o <code>article</code>, o nada para una página web o una publicación, que entonces es solo su <code>url</code>. Se muestran en el panel <q>?</q> del reproductor, enlazadas cuando tienen dirección; se copian tal cual en un expediente RR0</td></tr>
+    </table>
+    </div>
+
+    <h3>Testigo</h3>
+    <p>Quién lo vio, y cómo se recogió su relato: ver también <a data-concept="witness" href="/docs/witness/">El testigo</a>.</p>
+    <div class="table-scroll">
+    <table>
+      <tr><th>Campo</th><th>Significado</th></tr>
+      <tr><td><code>observer</code></td><td><code>{ id, title, lastName, firstNames }</code>, todos opcionales; se omite por completo para un testigo anónimo. <code>id</code> es una referencia a la persona (en RR0, su directorio: <code>"ZamoraLonnie"</code>); los demás campos la describen cuando aún no tiene <code>id</code></td></tr>
+      <tr><td><code>account</code></td><td>Quién lo vio y cómo viajó el relato: <code>observerAgeYears</code> (en aquel momento), <code>observerBirth</code> (fecha de nacimiento, mantenida en fase con él), <code>observerPerception</code> (visión del color, alcohol, fatiga: solo lo que difiere de un testigo típico), <code>observerOccupation</code>, <code>source</code> (cómo llegó a quien escribió la grabación: <code>on-site</code>, <code>interview</code>, <code>telephone</code>, <code>questionnaire</code>, <code>letter</code>, <code>social-media</code>, <code>press</code>) y <code>followedUp</code> (si se volvió a contactar al testigo después), y para los métodos de evaluación (véase <a href="https://rr0.org/science/crypto/ufo/enquete/methode/Ballester-Guasp.html">Ballester-Guasp</a>): <code>observerOccupationKind</code> (<code>student</code>, <code>worker</code>, <code>farmer</code>, <code>homemaker</code>, <code>merchant</code>, <code>business</code>, <code>employee</code>, <code>artist</code>, <code>technician</code>, <code>police</code>, <code>pilot</code>, <code>military</code>), <code>observerGraduate</code>, <code>enquiryMinutes</code> (tiempo que el encuestador pasó con el testigo), <code>observersRelation</code> (<code>friends</code>, <code>family</code>, <code>professional</code>, <code>none</code>), <code>activity</code> (<code>leisure</code>, <code>travelling</code>, <code>cultural</code>, <code>working</code>) y <code>strangeness</code> (cada uno de los siete factores juzgados por los encuestadores, verdadero o falso: <code>appearance</code>, <code>movement</code>, <code>incongruity</code>, <code>detection</code>, <code>close</code>, <code>beings</code>, <code>traces</code>)</td></tr>
+    </table>
+    </div>
+
+    <h3>Lugar</h3>
+    <div class="table-scroll">
+    <table>
+      <tr><th>Campo</th><th>Significado</th></tr>
+      <tr><td><code>place</code></td><td>Dónde ocurrió, como los eventos de RR0 escriben un lugar (el <code>PlaceJson</code> de <a href="https://www.npmjs.com/package/@rr0/place"><code>@rr0/place</code></a>): <code>{ name, locations: [{ lat, lng }] }</code>, siendo <code>name</code> el nombre completo del lugar a partir del cual se resolvieron las coordenadas</td></tr>
+      <tr><td><code>roads</code></td><td>Las carreteras o caminos que dibuja el propio plano del relato, cuando el mapa no los tiene: <code>[{ id, title, surface, widthM, path, source }]</code>, siendo <code>surface</code> <code>paved</code>, <code>gravel</code> o <code>dirt</code>, <code>path</code> el eje como <code>[{ eastM, northM }]</code> desde el lugar del testigo al inicio, y <code>source</code> el plano o levantamiento del que se tomó</td></tr>
+    </table>
+    </div>
+
+    <h3>Fecha</h3>
+    <div class="table-scroll">
+    <table>
+      <tr><th>Campo</th><th>Significado</th></tr>
       <tr><td><code>time</code>, <code>endTime</code></td><td>La fecha escrita en <a href="https://www.loc.gov/standards/datetime/">EDTF</a>, en la hora legal de <code>utcOffsetHours</code>, como la escriben los eventos de RR0: <code>"1964-04-24T17:50"</code>, <code>"1954"</code>, <code>"1948-07-24T02:45~"</code> (aproximada), <code>"2025-06?"</code> (incierta), <code>"1965-07-01%"</code> (ambas), <code>"19XX"</code> (un año enmascarado), <code>"2022-21"</code> (la primavera de 2022), o <code>"05:00"</code> solo para una hora recordada sin su fecha. Cada parte es opcional empezando por la derecha: así expresa el formato “1954” o “hacia las 05:00”. Es un subconjunto de EDTF (nivel 0, estos calificativos sobre la fecha entera, años enmascarados, estaciones); <a href="https://www.npmjs.com/package/@rr0/time"><code>@rr0/time</code></a> es el modelo EDTF completo de RR0, al que las herramientas de UFO@home convierten las fechas de una grabación</td></tr>
       <tr><td><code>durationSeconds</code></td><td>Una alternativa a <code>endTime</code>, y prevalece si se dan las dos</td></tr>
       <tr><td><code>durationText</code></td><td>La duración tal como se enunció cuando no era exacta: una duración ISO 8601 con una duda (<code>PT10M~</code>) o un rango (<code>PT5M/PT10M</code>). <code>durationSeconds</code> es entonces la única duración a la que se reproduce, elegida a partir de ella</td></tr>
       <tr><td><code>utcOffsetHours</code></td><td>La hora LEGAL que marcaba el reloj del testigo (+1 para Francia en 1965). Si falta, se aproxima a partir de la longitud, que no puede conocer la hora legal ni un cambio de horario de verano</td></tr>
       <tr><td><code>timeZone</code></td><td>La zona IANA de la que se derivó el desfase (<code>"Europe/Paris"</code>): la regla, mientras que <code>utcOffsetHours</code> es el número que daba en esa fecha. Solo se lee el número para situar el cielo; la zona es lo que permite derivar de nuevo el desfase cuando cambia la fecha</td></tr>
-      <tr><td><code>place</code></td><td>Dónde ocurrió, como los eventos de RR0 escriben un lugar (el <code>PlaceJson</code> de <a href="https://www.npmjs.com/package/@rr0/place"><code>@rr0/place</code></a>): <code>{ name, locations: [{ lat, lng }] }</code>, siendo <code>name</code> el nombre completo del lugar a partir del cual se resolvieron las coordenadas</td></tr>
-      <tr><td><code>observer</code></td><td><code>{ id, title, lastName, firstNames }</code>, todos opcionales; se omite por completo para un testigo anónimo. <code>id</code> es una referencia a la persona (en RR0, su directorio: <code>"ZamoraLonnie"</code>); los demás campos la describen cuando aún no tiene <code>id</code></td></tr>
-      <tr><td><code>description</code></td><td>El relato en prosa — una cadena, o una por idioma (véase más abajo)</td></tr>
-      <tr><td><code>image</code>, <code>summary</code>, <code>summaryTime</code></td><td>Lo que representa la observación donde solo se enlaza y nunca se reproduce: la tarjeta que muestra un enlace compartido (véase <a href="/docs/share/">Compartir</a>). <code>image</code> es una imagen, una dirección (absoluta, relativa al archivo, o una ruta RR0 desde la raíz del sitio); <code>summary</code> una o dos frases, una cadena o una por idioma. Ausentes, la tarjeta muestra el logotipo y dice quién la vio, en qué caso y cuándo, hasta donde lo diga el archivo. <code>summaryTime</code> es el segundo de la grabación en que se fotografía la imagen de la tarjeta (0 por defecto: la primera imagen), para una grabación cuya primera imagen no muestra el fenómeno; solo la herramienta de captura del proyecto lo lee, nunca el reproductor</td></tr>
-      <tr><td><code>tags</code></td><td>Una lista de cadenas, escritas en inglés: son términos técnicos, y dos grabaciones que comparten uno tienen que coincidir en él. A cada lector se le muestran en su propio idioma cuando se conoce una traducción, que hoy es el caso de ${this.tags()}. La lista no está cerrada: cualquier otra se muestra tal como está escrita, y los códigos de clasificación (<code>"RR3"</code>, <code>"NL"</code>) o las referencias de caso (<code>"Blue Book 8729"</code>) se escriben tal cual. Una cambia la reproducción: <code>paralysis</code> mantiene inmóvil la vista del testigo</td></tr>
-      <tr><td><code>account</code></td><td>Quién lo vio y cómo viajó el relato: <code>observerAgeYears</code> (en aquel momento), <code>observerBirth</code> (fecha de nacimiento, mantenida en fase con él), <code>observerPerception</code> (visión del color, alcohol, fatiga: solo lo que difiere de un testigo típico), <code>observerOccupation</code>, <code>source</code> (cómo llegó a quien escribió la grabación: <code>on-site</code>, <code>interview</code>, <code>telephone</code>, <code>questionnaire</code>, <code>letter</code>, <code>social-media</code>, <code>press</code>) y <code>followedUp</code> (si se volvió a contactar al testigo después), y para los métodos de evaluación (véase <a href="https://rr0.org/science/crypto/ufo/enquete/methode/Ballester-Guasp.html">Ballester-Guasp</a>): <code>observerOccupationKind</code> (<code>student</code>, <code>worker</code>, <code>farmer</code>, <code>homemaker</code>, <code>merchant</code>, <code>business</code>, <code>employee</code>, <code>artist</code>, <code>technician</code>, <code>police</code>, <code>pilot</code>, <code>military</code>), <code>observerGraduate</code>, <code>enquiryMinutes</code> (tiempo que el encuestador pasó con el testigo), <code>observersRelation</code> (<code>friends</code>, <code>family</code>, <code>professional</code>, <code>none</code>), <code>activity</code> (<code>leisure</code>, <code>travelling</code>, <code>cultural</code>, <code>working</code>) y <code>strangeness</code> (cada uno de los siete factores juzgados por los encuestadores, verdadero o falso: <code>appearance</code>, <code>movement</code>, <code>incongruity</code>, <code>detection</code>, <code>close</code>, <code>beings</code>, <code>traces</code>)</td></tr>
-      <tr><td><code>sources</code></td><td>Dónde leer el relato tal como se dio, con la forma de una <a href="https://www.npmjs.com/package/@rr0/data">fuente RR0</a>: <code>[{ type, title, authors, url, publication: { publisher, time }, index }]</code>, siendo <code>type</code> <code>book</code> o <code>article</code>, o nada para una página web o una publicación, que entonces es solo su <code>url</code>. Se muestran en el panel <q>?</q> del reproductor, enlazadas cuando tienen dirección; se copian tal cual en un expediente RR0</td></tr>
-      <tr><td><code>milestones</code></td><td>Los momentos con nombre del relato, mostrados en la barra de reproducción: <code>[{ t, label, note }]</code>, siendo <code>label</code> la letra o el número que usa el propio relato (<code>"A"</code>, <code>"B"</code>) o un par de palabras, y <code>note</code> lo que ocurrió entonces, con las palabras del relato cuando sea posible (una cadena, o una por idioma)</td></tr>
-      <tr><td><code>roads</code></td><td>Las carreteras o caminos que dibuja el propio plano del relato, cuando el mapa no los tiene: <code>[{ id, title, surface, widthM, path, source }]</code>, siendo <code>surface</code> <code>paved</code>, <code>gravel</code> o <code>dirt</code>, <code>path</code> el eje como <code>[{ eastM, northM }]</code> desde el lugar del testigo al inicio, y <code>source</code> el plano o levantamiento del que se tomó</td></tr>
     </table>
     </div>
+
+    <h3>Entorno</h3>
+    <p>Los desplazamientos del testigo y lo que hizo, el instrumento, el decorado y los vehículos: ver <a href="/docs/format/context/#everything-around-it">${DocsFormatContextPage.TITLE.es}</a>.</p>
+
+    <h3>Cielo</h3>
+    <p>Lo que ocurrió en el cielo, y el tiempo con sus nubes: ver <a href="/docs/format/context/#events-of-the-sky">los sucesos del cielo</a> y <a href="/docs/format/context/#the-weather-and-its-clouds">el tiempo</a>.</p>
+
+    <h3>Fenómeno</h3>
+    <p>Lo que se vio, instante a instante, es la <strong>línea de tiempo</strong> de la observación, una de sus propiedades más importantes: tiene <a href="/docs/format/timeline/">su propia página</a>. Lo que pudo ser el fenómeno es una <a data-concept="reading" href="/docs/format/readings/">lectura</a>.</p>
+    <div class="table-scroll">
+    <table>
+      <tr><th>Campo</th><th>Significado</th></tr>
+      <tr><td><code>milestones</code></td><td>Los momentos con nombre del relato, mostrados en la barra de reproducción: <code>[{ t, label, note }]</code>, siendo <code>label</code> la letra o el número que usa el propio relato (<code>"A"</code>, <code>"B"</code>) o un par de palabras, y <code>note</code> lo que ocurrió entonces, con las palabras del relato cuando sea posible (una cadena, o una por idioma)</td></tr>
+    </table>
+    </div>
+
+    <h3>Sonido</h3>
+    <p>La pista sonora: ver <a href="/docs/format/context/#everything-around-it">${DocsFormatContextPage.TITLE.es}</a>.</p>
+
+    <h3>Fotos</h3>
+    <p>Las fotos del lugar puestas sobre la escena (<code>references</code>): ver <a href="/docs/format/context/#everything-around-it">${DocsFormatContextPage.TITLE.es}</a>.</p>
 
     <h2>Varios testigos: el caso</h2>
     <p>Cada testigo tiene su propia grabación, y una grabación no dice a qué caso
@@ -878,60 +928,7 @@ if (movedTo) {
       así que abrir un archivo en el otro idioma y escribir es como se añade una traducción, y un
       autor no puede borrar la de otro.</p>
 
-    <h2>Lo que se vio</h2>
-    <p><code>timeline.keyframes</code> es una lista de <code>{ t, shapes }</code>, con <code>t</code> en
-      milisegundos desde el inicio. Cada forma lleva un <code>sourceId</code> — varias formas pueden
-      compartir una línea de tiempo (el fenómeno, una llama que lo sigue, una segunda luz) — y una <code>shape</code>. <code>timeline.span</code>
-      indica cuánto dura la observación, en milisegundos, cuando dura más que el último fotograma clave: un fenómeno que sale de la
-      imagen antes de que acabe la película. Sin él, se considera que la línea de tiempo termina en su último fotograma clave y queda
-      estirada sobre la duración declarada de la observación, de modo que todo lo que la grabación coloca avanza más despacio que la
-      película superpuesta.</p>
-    <pre data-json="timeline.keyframes.shapes.shape"><code>{
-  "kind": "oval",
-  "bounds": { "x": 0, "y": 0, "width": 0, "height": 0 },
-  "color": "#39ff14",
-  "angle": 0,
-  "transparency": 0,
-  "haloScale": 1.5,
-  "brightness": 0,
-  "blur": 0,
-  "selected": false,
-  "title": "el fenómeno",
-  "angular": { "widthDeg": 1.2, "heightDeg": 0.4 },
-  "aim": { "azimuthDeg": 353.6, "altitudeDeg": 0.6 }
-}</code></pre>
-    <div class="table-scroll">
-    <table>
-      <tr><th>Campo</th><th>Significado</th></tr>
-      <tr><td><code>kind</code></td><td><code>oval</code>, o <code>polygon</code>, que entonces también toma <code>points</code>: <code>[{ x, y }]</code> en píxeles desde la esquina superior izquierda de <code>bounds</code>, abarcando su anchura y su altura, para que el contorno se estire con ella cuando el ángulo redimensiona la caja. Cuando se omite <code>bounds</code> (el caso habitual: se deriva de <code>aim</code> y <code>angular</code>), escribir <code>points</code> como FRACCIONES de la caja, de 0 a 1, y no en píxeles</td></tr>
-      <tr><td><code>title</code></td><td>Su nombre, mostrado al pasar el puntero por encima; una cadena, o una por idioma</td></tr>
-      <tr><td><code>color</code></td><td>Cualquier color CSS</td></tr>
-      <tr><td><code>angle</code></td><td>Su inclinación, en radianes alrededor de su propio centro, positiva en sentido horario en pantalla</td></tr>
-      <tr><td><code>transparency</code></td><td>De 0 opaco a 1 invisible</td></tr>
-      <tr><td><code>haloScale</code></td><td>El resplandor a su alrededor; 0 es ninguno</td></tr>
-      <tr><td><code>brightness</code></td><td>Cuánto deslumbra: un velo, las puntas del diafragma, un núcleo saturado a blanco</td></tr>
-      <tr><td><code>blur</code></td><td>Lo difusos que el testigo dijo que se veían los bordes</td></tr>
-      <tr><td><code>angular</code></td><td>Su tamaño aparente en grados — véase más abajo</td></tr>
-      <tr><td><code>aim</code></td><td>Dónde estaba en el cielo del testigo: la dirección de su centro, <code>azimuthDeg</code> en sentido horario desde el norte verdadero y <code>altitudeDeg</code> sobre el horizonte. No hacia dónde miraba el testigo, que es el <code>headingDeg</code> y el <code>pitchDeg</code> de la pose (véase <a href="/docs/format/context/#everything-around-it">${DocsFormatContextPage.TITLE.es}</a>)</td></tr>
-    </table>
-    </div>
-    <p><strong><code>aim</code> lo sitúa, <code>angular</code> lo dimensiona.</strong> <code>bounds</code>
-      es la proyección de ambos sobre el lienzo fijo de 640×360 con el rumbo y el campo de visión de
-      la pose, a través del propio instrumento de la grabación; se vuelve a derivar al cargar, así que
-      un archivo sobrevive a un cambio de lienzo, de campo de visión, de instrumento, o de hacia dónde
-      miraba el testigo. Si los píxeles y los ángulos llegan a discrepar, ganan los ángulos: mover
-      <code>bounds</code> en un archivo no hace nada mientras <code>aim</code> esté ahí. Un archivo
-      escrito a mano puede omitir <code>bounds</code> por completo.</p>
-    <p><code>timeline.order</code> es el orden de pintado de atrás hacia delante, <code>timeline.groups</code> los
-      grupos de formas, <code>{ id, title, members }</code>: un miembro es el <code>sourceId</code> de una forma o el
-      <code>id</code> de otro grupo, de modo que un grupo puede contener grupos (un fenómeno y aquellas de sus luces que parpadean
-      juntas); una forma o un grupo está en un grupo como mucho, y un grupo tiene al menos 2 miembros. Ambos opcionales. Un grupo de tres luces o más puede decir lo que el testigo dijo del
-      cielo entre ellas, <code>starsBetween</code>: <code>"none"</code> (no se veía ninguna estrella entre ellas) o <code>"seen"</code>.
-      La línea del cielo del editor dice entonces lo que vale, según las estrellas que pasaron entre las luces hasta lo que el
-      testigo podía ver, una magnitud menos para un testigo que mira las luces, y el lector lo pone en una etiqueta del grupo
-      Evaluación. Se ajusta en el formulario de las formas, «Estrellas entre estas luces».</p>
-
-    ${this.further("es")}
+        ${this.further("es")}
 
     <h2>De dónde viene cada valor</h2>
     <p>Cualquier valor de una grabación puede escribirse tal cual, o envuelto con su procedencia:</p>
@@ -1101,7 +1098,13 @@ if (movedTo) {
     return `
 <section class="band">
   <div class="wrap prose-wide">
-    <h2>Parte tecnica: il file di osservazione</h2>
+        <p>In UFO@home esistono due tipi di osservazione: quella che riferisce il testimone, e quelle che teorizzano gli investigatori, le <a data-concept="reading" href="/docs/format/readings/">letture</a>. Entrambe sfociano in simulazioni, che le confrontano con il reale, cioè con le circostanze note, simulate anch'esse.</p>
+    <div class="uses">
+${this.useCases.grid(this.useCases.observationCards("it"))}
+    </div>
+
+    <h2>Il file di osservazione (avanzato)</h2>
+    <p>Che rappresenti una testimonianza o una lettura (un'interpretazione) di essa, un'osservazione ha proprietà proprie che permettono di rappresentarla. Queste proprietà possono essere esportate in un file di testo (JSON).</p>
     <p>Quanto segue è per chi scrive questi file a mano, li genera o li legge nel codice. Nell'editor non serve conoscerne nulla.</p>
     <p>Una registrazione è un semplice file JSON. Niente al suo interno è un blob binario, un
       identificativo in un database o un riferimento a questo sito — puoi scriverne una a mano,
@@ -1110,28 +1113,70 @@ if (movedTo) {
       cursore dentro un oggetto e premi <kbd>Ctrl</kbd>+<kbd>Spazio</kbd> (<kbd>⌥</kbd>+<kbd>I</kbd> su Mac) per
       elencare tutte le chiavi che potrebbero stare lì, con ciò che il modello dice di ciascuna.</p>
 
-    <h2>L'osservazione</h2>
+    <h3>Riepilogo</h3>
     <div class="table-scroll">
     <table>
       <tr><th>Campo</th><th>Significato</th></tr>
       <tr><td><code>version</code></td><td>La versione del formato: <code>4</code> (vedi Versioni del formato)</td></tr>
       <tr><td><code>id</code></td><td>Quale resoconto è, unico fra tutte le registrazioni ovunque: il giorno, poi chi l'ha visto (<code>"1964-04-24-ZamoraLonnie"</code>), o il luogo per un testimone anonimo (<code>"1964-04-24-Socorro"</code>). Ciò con cui un caso lo designa non è questo id ma quello del suo evento (vedi più sotto).</td></tr>
+      <tr><td><code>description</code></td><td>Il resoconto in prosa — una stringa, o una per lingua (vedi sotto)</td></tr>
+      <tr><td><code>image</code>, <code>summary</code>, <code>summaryTime</code></td><td>Ciò che rappresenta l'osservazione dove è solo collegata e mai riprodotta: la scheda che mostra un link condiviso (vedi <a href="/docs/share/">Condividere</a>). <code>image</code> è un'immagine, un indirizzo (assoluto, relativo al file, o un percorso RR0 dalla radice del sito); <code>summary</code> una o due frasi, una stringa o una per lingua. Assenti, la scheda mostra il logo e dice chi l'ha vista, in quale caso e quando, per quanto lo dica il file. <code>summaryTime</code> è il secondo della registrazione in cui si fotografa l'immagine della scheda (0 per default: la prima immagine), per una registrazione la cui prima immagine non mostra il fenomeno; solo lo strumento di cattura del progetto lo legge, mai il lettore</td></tr>
+      <tr><td><code>tags</code></td><td>Un elenco di stringhe, scritte in inglese: sono termini tecnici, e due registrazioni che ne condividono uno devono coincidere su di esso. A ogni lettore vengono mostrati nella sua lingua quando se ne conosce una traduzione, come avviene oggi per ${this.tags()}. L'elenco non è chiuso: qualsiasi altro viene mostrato come è scritto, e i codici di classificazione (<code>"RR3"</code>, <code>"NL"</code>) o i riferimenti di caso (<code>"Blue Book 8729"</code>) si scrivono così come sono. Uno cambia la riproduzione: <code>paralysis</code> tiene immobile la vista del testimone</td></tr>
+      <tr><td><code>sources</code></td><td>Dove leggere il resoconto così come è stato dato, nella forma di una <a href="https://www.npmjs.com/package/@rr0/data">fonte RR0</a>: <code>[{ type, title, authors, url, publication: { publisher, time }, index }]</code>, con <code>type</code> <code>book</code> o <code>article</code>, o niente per una pagina web o un post, che è allora solo il suo <code>url</code>. Mostrate nel pannello <q>?</q> del lettore, come link quando hanno un indirizzo; riprese così come sono in un fascicolo RR0</td></tr>
+    </table>
+    </div>
+
+    <h3>Testimone</h3>
+    <p>Chi l'ha visto, e come è stato raccolto il suo racconto: vedi anche <a data-concept="witness" href="/docs/witness/">Il testimone</a>.</p>
+    <div class="table-scroll">
+    <table>
+      <tr><th>Campo</th><th>Significato</th></tr>
+      <tr><td><code>observer</code></td><td><code>{ id, title, lastName, firstNames }</code>, tutti facoltativi; da omettere del tutto per un testimone anonimo. <code>id</code> è un riferimento alla persona (su RR0, la sua directory: <code>"ZamoraLonnie"</code>); gli altri campi la descrivono quando non ha ancora un <code>id</code></td></tr>
+      <tr><td><code>account</code></td><td>Chi l'ha visto e come ha viaggiato il resoconto: <code>observerAgeYears</code> (all'epoca), <code>observerBirth</code> (data di nascita, tenuta in fase con esso), <code>observerPerception</code> (visione dei colori, alcol, stanchezza: solo ciò che differisce da un testimone tipico), <code>observerOccupation</code>, <code>source</code> (come è arrivato a chi ha scritto la registrazione: <code>on-site</code>, <code>interview</code>, <code>telephone</code>, <code>questionnaire</code>, <code>letter</code>, <code>social-media</code>, <code>press</code>) e <code>followedUp</code> (se il testimone è stato ricontattato in seguito), e per i metodi di valutazione (vedi <a href="https://rr0.org/science/crypto/ufo/enquete/methode/Ballester-Guasp.html">Ballester-Guasp</a>): <code>observerOccupationKind</code> (<code>student</code>, <code>worker</code>, <code>farmer</code>, <code>homemaker</code>, <code>merchant</code>, <code>business</code>, <code>employee</code>, <code>artist</code>, <code>technician</code>, <code>police</code>, <code>pilot</code>, <code>military</code>), <code>observerGraduate</code>, <code>enquiryMinutes</code> (tempo passato dall'inquirente con il testimone), <code>observersRelation</code> (<code>friends</code>, <code>family</code>, <code>professional</code>, <code>none</code>), <code>activity</code> (<code>leisure</code>, <code>travelling</code>, <code>cultural</code>, <code>working</code>) e <code>strangeness</code> (ciascuno dei sette fattori giudicati dagli inquirenti, vero o falso: <code>appearance</code>, <code>movement</code>, <code>incongruity</code>, <code>detection</code>, <code>close</code>, <code>beings</code>, <code>traces</code>)</td></tr>
+    </table>
+    </div>
+
+    <h3>Luogo</h3>
+    <div class="table-scroll">
+    <table>
+      <tr><th>Campo</th><th>Significato</th></tr>
+      <tr><td><code>place</code></td><td>Dove è successo, come gli eventi di RR0 scrivono un luogo (il <code>PlaceJson</code> di <a href="https://www.npmjs.com/package/@rr0/place"><code>@rr0/place</code></a>): <code>{ name, locations: [{ lat, lng }] }</code>, dove <code>name</code> è il nome completo del luogo da cui sono state ricavate le coordinate</td></tr>
+      <tr><td><code>roads</code></td><td>Le strade o i sentieri che disegna la pianta del resoconto stesso, quando la mappa non li ha: <code>[{ id, title, surface, widthM, path, source }]</code>, dove <code>surface</code> è <code>paved</code>, <code>gravel</code> o <code>dirt</code>, <code>path</code> la linea mediana come <code>[{ eastM, northM }]</code> dal luogo del testimone all'inizio, e <code>source</code> la pianta o il rilievo da cui è stata ricavata</td></tr>
+    </table>
+    </div>
+
+    <h3>Data</h3>
+    <div class="table-scroll">
+    <table>
+      <tr><th>Campo</th><th>Significato</th></tr>
       <tr><td><code>time</code>, <code>endTime</code></td><td>La data scritta in <a href="https://www.loc.gov/standards/datetime/">EDTF</a>, nell'ora legale di <code>utcOffsetHours</code>, come la scrivono gli eventi di RR0: <code>"1964-04-24T17:50"</code>, <code>"1954"</code>, <code>"1948-07-24T02:45~"</code> (approssimativa), <code>"2025-06?"</code> (incerta), <code>"1965-07-01%"</code> (entrambe), <code>"19XX"</code> (un anno mascherato), <code>"2022-21"</code> (la primavera del 2022), o <code>"05:00"</code> da solo per un'ora ricordata senza la sua data. Ogni parte è facoltativa partendo da destra: è così che il formato esprime “1954” o “verso le 05:00”. È un sottoinsieme di EDTF (livello 0, questi qualificatori sull'intera data, anni mascherati, stagioni); <a href="https://www.npmjs.com/package/@rr0/time"><code>@rr0/time</code></a> è il modello EDTF completo di RR0, in cui gli strumenti di UFO@home convertono le date di una registrazione</td></tr>
       <tr><td><code>durationSeconds</code></td><td>Un'alternativa a <code>endTime</code>, e prevale se sono date entrambe</td></tr>
       <tr><td><code>durationText</code></td><td>La durata come è stata enunciata quando non era esatta: una durata ISO 8601 con un dubbio (<code>PT10M~</code>) o un intervallo (<code>PT5M/PT10M</code>). <code>durationSeconds</code> è allora l'unica durata a cui si riproduce, scelta a partire da essa</td></tr>
       <tr><td><code>utcOffsetHours</code></td><td>L'ora LEGALE su cui era regolato l'orologio del testimone (+1 per la Francia nel 1965). Se manca, viene approssimata dalla longitudine, che non può conoscere l'ora legale né un passaggio all'ora estiva</td></tr>
       <tr><td><code>timeZone</code></td><td>Il fuso IANA da cui è stato ricavato lo scarto (<code>"Europe/Paris"</code>): la regola, mentre <code>utcOffsetHours</code> è il numero che dava a quella data. Per collocare il cielo si legge solo il numero; il fuso è ciò che permette di ricavare di nuovo lo scarto quando la data cambia</td></tr>
-      <tr><td><code>place</code></td><td>Dove è successo, come gli eventi di RR0 scrivono un luogo (il <code>PlaceJson</code> di <a href="https://www.npmjs.com/package/@rr0/place"><code>@rr0/place</code></a>): <code>{ name, locations: [{ lat, lng }] }</code>, dove <code>name</code> è il nome completo del luogo da cui sono state ricavate le coordinate</td></tr>
-      <tr><td><code>observer</code></td><td><code>{ id, title, lastName, firstNames }</code>, tutti facoltativi; da omettere del tutto per un testimone anonimo. <code>id</code> è un riferimento alla persona (su RR0, la sua directory: <code>"ZamoraLonnie"</code>); gli altri campi la descrivono quando non ha ancora un <code>id</code></td></tr>
-      <tr><td><code>description</code></td><td>Il resoconto in prosa — una stringa, o una per lingua (vedi sotto)</td></tr>
-      <tr><td><code>image</code>, <code>summary</code>, <code>summaryTime</code></td><td>Ciò che rappresenta l'osservazione dove è solo collegata e mai riprodotta: la scheda che mostra un link condiviso (vedi <a href="/docs/share/">Condividere</a>). <code>image</code> è un'immagine, un indirizzo (assoluto, relativo al file, o un percorso RR0 dalla radice del sito); <code>summary</code> una o due frasi, una stringa o una per lingua. Assenti, la scheda mostra il logo e dice chi l'ha vista, in quale caso e quando, per quanto lo dica il file. <code>summaryTime</code> è il secondo della registrazione in cui si fotografa l'immagine della scheda (0 per default: la prima immagine), per una registrazione la cui prima immagine non mostra il fenomeno; solo lo strumento di cattura del progetto lo legge, mai il lettore</td></tr>
-      <tr><td><code>tags</code></td><td>Un elenco di stringhe, scritte in inglese: sono termini tecnici, e due registrazioni che ne condividono uno devono coincidere su di esso. A ogni lettore vengono mostrati nella sua lingua quando se ne conosce una traduzione, come avviene oggi per ${this.tags()}. L'elenco non è chiuso: qualsiasi altro viene mostrato come è scritto, e i codici di classificazione (<code>"RR3"</code>, <code>"NL"</code>) o i riferimenti di caso (<code>"Blue Book 8729"</code>) si scrivono così come sono. Uno cambia la riproduzione: <code>paralysis</code> tiene immobile la vista del testimone</td></tr>
-      <tr><td><code>account</code></td><td>Chi l'ha visto e come ha viaggiato il resoconto: <code>observerAgeYears</code> (all'epoca), <code>observerBirth</code> (data di nascita, tenuta in fase con esso), <code>observerPerception</code> (visione dei colori, alcol, stanchezza: solo ciò che differisce da un testimone tipico), <code>observerOccupation</code>, <code>source</code> (come è arrivato a chi ha scritto la registrazione: <code>on-site</code>, <code>interview</code>, <code>telephone</code>, <code>questionnaire</code>, <code>letter</code>, <code>social-media</code>, <code>press</code>) e <code>followedUp</code> (se il testimone è stato ricontattato in seguito), e per i metodi di valutazione (vedi <a href="https://rr0.org/science/crypto/ufo/enquete/methode/Ballester-Guasp.html">Ballester-Guasp</a>): <code>observerOccupationKind</code> (<code>student</code>, <code>worker</code>, <code>farmer</code>, <code>homemaker</code>, <code>merchant</code>, <code>business</code>, <code>employee</code>, <code>artist</code>, <code>technician</code>, <code>police</code>, <code>pilot</code>, <code>military</code>), <code>observerGraduate</code>, <code>enquiryMinutes</code> (tempo passato dall'inquirente con il testimone), <code>observersRelation</code> (<code>friends</code>, <code>family</code>, <code>professional</code>, <code>none</code>), <code>activity</code> (<code>leisure</code>, <code>travelling</code>, <code>cultural</code>, <code>working</code>) e <code>strangeness</code> (ciascuno dei sette fattori giudicati dagli inquirenti, vero o falso: <code>appearance</code>, <code>movement</code>, <code>incongruity</code>, <code>detection</code>, <code>close</code>, <code>beings</code>, <code>traces</code>)</td></tr>
-      <tr><td><code>sources</code></td><td>Dove leggere il resoconto così come è stato dato, nella forma di una <a href="https://www.npmjs.com/package/@rr0/data">fonte RR0</a>: <code>[{ type, title, authors, url, publication: { publisher, time }, index }]</code>, con <code>type</code> <code>book</code> o <code>article</code>, o niente per una pagina web o un post, che è allora solo il suo <code>url</code>. Mostrate nel pannello <q>?</q> del lettore, come link quando hanno un indirizzo; riprese così come sono in un fascicolo RR0</td></tr>
-      <tr><td><code>milestones</code></td><td>I momenti con un nome del resoconto, mostrati sulla barra di riproduzione: <code>[{ t, label, note }]</code>, dove <code>label</code> è la lettera o il numero che usa il resoconto stesso (<code>"A"</code>, <code>"B"</code>) o un paio di parole, e <code>note</code> ciò che è accaduto allora, con le parole del resoconto quando possibile (una stringa, o una per lingua)</td></tr>
-      <tr><td><code>roads</code></td><td>Le strade o i sentieri che disegna la pianta del resoconto stesso, quando la mappa non li ha: <code>[{ id, title, surface, widthM, path, source }]</code>, dove <code>surface</code> è <code>paved</code>, <code>gravel</code> o <code>dirt</code>, <code>path</code> la linea mediana come <code>[{ eastM, northM }]</code> dal luogo del testimone all'inizio, e <code>source</code> la pianta o il rilievo da cui è stata ricavata</td></tr>
     </table>
     </div>
+
+    <h3>Ambiente</h3>
+    <p>Gli spostamenti del testimone e ciò che ha fatto, lo strumento, lo scenario e i veicoli: vedi <a href="/docs/format/context/#everything-around-it">${DocsFormatContextPage.TITLE.it}</a>.</p>
+
+    <h3>Cielo</h3>
+    <p>Ciò che è accaduto nel cielo, e il meteo con le sue nuvole: vedi <a href="/docs/format/context/#events-of-the-sky">gli eventi del cielo</a> e <a href="/docs/format/context/#the-weather-and-its-clouds">il meteo</a>.</p>
+
+    <h3>Fenomeno</h3>
+    <p>Ciò che è stato visto, istante per istante, è la <strong>timeline</strong> dell'osservazione, una delle sue proprietà più importanti: ha <a href="/docs/format/timeline/">una pagina sua</a>. Ciò che il fenomeno può essere stato è una <a data-concept="reading" href="/docs/format/readings/">lettura</a>.</p>
+    <div class="table-scroll">
+    <table>
+      <tr><th>Campo</th><th>Significato</th></tr>
+      <tr><td><code>milestones</code></td><td>I momenti con un nome del resoconto, mostrati sulla barra di riproduzione: <code>[{ t, label, note }]</code>, dove <code>label</code> è la lettera o il numero che usa il resoconto stesso (<code>"A"</code>, <code>"B"</code>) o un paio di parole, e <code>note</code> ciò che è accaduto allora, con le parole del resoconto quando possibile (una stringa, o una per lingua)</td></tr>
+    </table>
+    </div>
+
+    <h3>Suono</h3>
+    <p>La traccia sonora: vedi <a href="/docs/format/context/#everything-around-it">${DocsFormatContextPage.TITLE.it}</a>.</p>
+
+    <h3>Foto</h3>
+    <p>Le foto del luogo poste sulla scena (<code>references</code>): vedi <a href="/docs/format/context/#everything-around-it">${DocsFormatContextPage.TITLE.it}</a>.</p>
 
     <h2>Più testimoni: il caso</h2>
     <p>Ogni testimone ha una registrazione propria, e una registrazione non dice a quale caso
@@ -1190,60 +1235,7 @@ if (movedTo) {
       quindi aprire un file nell'altra lingua e scrivere è il modo in cui si aggiunge una traduzione, e un
       autore non può cancellare quella di un altro.</p>
 
-    <h2>Ciò che è stato visto</h2>
-    <p><code>timeline.keyframes</code> è un elenco di <code>{ t, shapes }</code>, con <code>t</code> in
-      millisecondi dall'inizio. Ogni forma porta un <code>sourceId</code> — più forme possono
-      condividere una linea temporale (il fenomeno, una fiamma che lo segue, una seconda luce) — e una <code>shape</code>. <code>timeline.span</code>
-      indica quanto dura l'osservazione, in millisecondi, quando dura più dell'ultimo fotogramma chiave: un fenomeno che lascia
-      l'immagine prima della fine del film. Senza di esso la linea temporale si considera finita al suo ultimo fotogramma chiave ed è
-      allungata sulla durata dichiarata dell'osservazione, così che tutto ciò che la registrazione colloca avanza più lentamente del
-      film sovrapposto.</p>
-    <pre data-json="timeline.keyframes.shapes.shape"><code>{
-  "kind": "oval",
-  "bounds": { "x": 0, "y": 0, "width": 0, "height": 0 },
-  "color": "#39ff14",
-  "angle": 0,
-  "transparency": 0,
-  "haloScale": 1.5,
-  "brightness": 0,
-  "blur": 0,
-  "selected": false,
-  "title": "il fenomeno",
-  "angular": { "widthDeg": 1.2, "heightDeg": 0.4 },
-  "aim": { "azimuthDeg": 353.6, "altitudeDeg": 0.6 }
-}</code></pre>
-    <div class="table-scroll">
-    <table>
-      <tr><th>Campo</th><th>Significato</th></tr>
-      <tr><td><code>kind</code></td><td><code>oval</code>, oppure <code>polygon</code>, che allora prende anche <code>points</code>: <code>[{ x, y }]</code> in pixel dall'angolo in alto a sinistra di <code>bounds</code>, estesi sulla sua larghezza e altezza, così che il contorno si allunghi con esso quando l'angolo ridimensiona il riquadro. Quando <code>bounds</code> è omesso (il caso comune: è derivato da <code>aim</code> e <code>angular</code>), scrivere <code>points</code> come FRAZIONI del riquadro, da 0 a 1, e non in pixel</td></tr>
-      <tr><td><code>title</code></td><td>Il suo nome, mostrato quando il puntatore ci passa sopra; una stringa, o una per lingua</td></tr>
-      <tr><td><code>color</code></td><td>Qualsiasi colore CSS</td></tr>
-      <tr><td><code>angle</code></td><td>La sua inclinazione, in radianti attorno al proprio centro, positiva in senso orario sullo schermo</td></tr>
-      <tr><td><code>transparency</code></td><td>Da 0 opaco a 1 invisibile</td></tr>
-      <tr><td><code>haloScale</code></td><td>Il bagliore intorno; 0 per nessuno</td></tr>
-      <tr><td><code>brightness</code></td><td>Quanto abbaglia: un velo, le punte del diaframma, un nucleo saturato al bianco</td></tr>
-      <tr><td><code>blur</code></td><td>Quanto indistinti il testimone ha detto che apparivano i bordi</td></tr>
-      <tr><td><code>angular</code></td><td>La sua dimensione apparente in gradi — vedi sotto</td></tr>
-      <tr><td><code>aim</code></td><td>Dove si trovava nel cielo del testimone: la direzione del suo centro, <code>azimuthDeg</code> in senso orario dal nord vero e <code>altitudeDeg</code> sopra l'orizzonte. Non la direzione in cui guardava il testimone, che è l'<code>headingDeg</code> e il <code>pitchDeg</code> della posa (vedi <a href="/docs/format/context/#everything-around-it">${DocsFormatContextPage.TITLE.it}</a>)</td></tr>
-    </table>
-    </div>
-    <p><strong><code>aim</code> lo colloca, <code>angular</code> lo dimensiona.</strong> <code>bounds</code>
-      è la proiezione di entrambi sulla tela fissa di 640×360 con la direzione e il campo visivo della
-      posa, attraverso lo strumento della registrazione stessa; viene ricavato di nuovo al caricamento, così
-      un file sopravvive a un cambiamento di tela, di campo visivo, di strumento, o di dove guardava
-      il testimone. Se i pixel e gli angoli dovessero divergere, vincono gli angoli: spostare
-      <code>bounds</code> in un file non ha effetto finché c'è <code>aim</code>. Un file scritto a mano
-      può omettere <code>bounds</code> del tutto.</p>
-    <p><code>timeline.order</code> è l'ordine di disegno da dietro in avanti, <code>timeline.groups</code> i
-      gruppi di forme, <code>{ id, title, members }</code>: un membro è il <code>sourceId</code> di una forma o l'<code>id</code>
-      di un altro gruppo, così che un gruppo può contenere gruppi (un fenomeno e quelle delle sue luci che lampeggiano insieme);
-      una forma o un gruppo è in un gruppo al massimo, e un gruppo ha almeno 2 membri. Entrambi facoltativi. Un gruppo di tre luci o più può dire ciò che il testimone ha detto del
-      cielo tra loro, <code>starsBetween</code>: <code>"none"</code> (nessuna stella si vedeva tra loro) o <code>"seen"</code>.
-      La riga del cielo dell'editor dice allora quanto vale, dalle stelle passate tra le luci fino a ciò che il testimone poteva
-      vedere, una magnitudine in meno per un testimone che guarda le luci, e il lettore lo mette su un'etichetta del gruppo
-      Valutazione. Si imposta nel modulo delle forme, «Stelle tra queste luci».</p>
-
-    ${this.further("it")}
+        ${this.further("it")}
 
     <h2>Da dove viene ogni valore</h2>
     <p>Qualsiasi valore di una registrazione può essere scritto così com'è, o avvolto con la sua provenienza:</p>
