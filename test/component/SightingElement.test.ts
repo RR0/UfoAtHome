@@ -335,7 +335,7 @@ describe("SightingElement", () => {
     await new Promise(resolve => setTimeout(resolve, 0))
 
     const account = element.shadowRoot!.getElementById("account") as HTMLElement
-    expect(account.textContent).toContain("Observation of")
+    expect(account.textContent).toContain("Sighting of")
     expect(account.textContent).toContain("Clarence Chiles")
   })
 
@@ -985,7 +985,7 @@ describe("SightingElement i18n", () => {
     // Long enough for a French decision taken at construction to have landed, had it survived.
     await new Promise(resolve => setTimeout(resolve, 20))
     expect(description(element)).toContain("A craft standing on its legs")
-    expect(element.shadowRoot!.getElementById("account-prefix")!.textContent).toBe("Observation of")
+    expect(element.shadowRoot!.getElementById("account-prefix")!.textContent).toBe("Sighting of")
     spy.mockRestore()
   })
 
@@ -994,7 +994,7 @@ describe("SightingElement i18n", () => {
     const element = mount()
     await new Promise(resolve => setTimeout(resolve, 20))
 
-    expect(element.shadowRoot!.getElementById("account-prefix")!.textContent).toBe("Observation of")
+    expect(element.shadowRoot!.getElementById("account-prefix")!.textContent).toBe("Sighting of")
     spy.mockRestore()
   })
 })

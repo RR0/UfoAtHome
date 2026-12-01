@@ -388,7 +388,7 @@ ${this.form("en")}
       <code>ufoathome.org/play/?file=</code> followed by the address of a reconstruction.
       That is the link to hand someone when you want them to see an account rather than read it —
       in an email, a post, a forum that allows nothing but text.
-      Add <code>&amp;d=125</code> (or <code>1:30</code>, <code>1m30s</code>) to open it 125 seconds in, <code>&amp;t=02:33:15</code> to open it at a time said during the observation, <code>&amp;labels=0</code> to hide the summary chips, <code>&amp;map=1</code> to open the witness's map, <code>&amp;moments=0</code> to hide the named moments or <code>&amp;compare=1</code> to compare the account with a reading; <a href="/docs/share/">the sharing page</a> writes them for you.</p>
+      Add <code>&amp;d=125</code> (or <code>1:30</code>, <code>1m30s</code>) to open it 125 seconds in, <code>&amp;t=02:33:15</code> to open it at a time said during the sighting, <code>&amp;labels=0</code> to hide the summary chips, <code>&amp;map=1</code> to open the witness's map, <code>&amp;moments=0</code> to hide the named moments or <code>&amp;compare=1</code> to compare the account with a reading; <a href="/docs/share/">the sharing page</a> writes them for you.</p>
     <p>It is also what every published reconstruction's own <q>i</q> panel hands out. The address is
       always a whole one, starting with https://: a bare name, or a path of this site alone, is not opened.</p>
     <p>To change what you are looking at rather than only watch it, <a href="/edit/">the

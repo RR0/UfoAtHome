@@ -58,19 +58,19 @@ export class DocsCreateEventPage extends DocsSection {
     interpretation: {
       en: {
         title: "Create a reading",
-        description: "Add an alternative explanation of what a witness saw, as an observation of its own, in the case editor or by writing the file.",
-        lede: "A reading is an alternative explanation of what was seen (a kite, a planet, an aircraft), written as an observation of its own and replayed beside the witness's.",
+        description: "Add an alternative explanation of what a witness saw, as a sighting of its own, in the case editor or by writing the file.",
+        lede: "A reading is an alternative explanation of what was seen (a kite, a planet, an aircraft), written as a sighting of its own and replayed beside the witness's.",
         editorHeading: "In the case editor",
-        editorLead: 'In the case editor, a reading is added with the + button, as an observation that names the one it reads.',
+        editorLead: 'In the case editor, a reading is added with the + button, as a sighting that names the one it reads.',
         editorSteps: [
-          "Open the case, or add the witness's observation to a new one. The reading needs a <em>primary observation</em> to be a reading of.",
-          "Press <strong>+ Add an event</strong> and choose the type <em>Reading</em>. In <em>Reading of</em>, choose the primary observation: that is what makes it a reading and not another witness. It is dated today.",
+          "Open the case, or add the witness's sighting to a new one. The reading needs a <em>primary sighting</em> to be a reading of.",
+          "Press <strong>+ Add an event</strong> and choose the type <em>Reading</em>. In <em>Reading of</em>, choose the primary sighting: that is what makes it a reading and not another witness. It is dated today.",
           "In <em>Source</em>, choose where it starts: <em>A blank recording</em>, or <em>An existing recording</em> (a file from your disk or an address). Give it a <em>Title of the reading</em> (“A kite”) and its <em>Investigator</em>, then press <strong>OK</strong>.",
-          "It opens in the observation editor. Describe what the alternative would have looked like: the bodies it is made of (the <em>Bodies</em> part of the <em>Phenomenon</em> group), and which <em>shapes of the witness's account</em> each one explains. The player then shows the two side by side.",
-          "Save the case. The primary observation cannot be deleted while a reading refers to it: delete the readings first."],
+          "It opens in the sighting editor. Describe what the alternative would have looked like: the bodies it is made of (the <em>Bodies</em> part of the <em>Phenomenon</em> group), and which <em>shapes of the witness's account</em> each one explains. The player then shows the two side by side.",
+          "Save the case. The primary sighting cannot be deleted while a reading refers to it: delete the readings first."],
         handHeading: "By hand",
-        hand: "In <code>case.json</code>, a reading is an event of type <code>sighting</code> that names, in <code>interpretationOf</code>, the <code>id</code> of the observation it reads (or several), and has a <code>url</code> of its own:",
-        handOutro: "Its recording is written like any observation, with <code>bodies</code> that say which shapes they <code>explain</code>.",
+        hand: "In <code>case.json</code>, a reading is an event of type <code>sighting</code> that names, in <code>interpretationOf</code>, the <code>id</code> of the sighting it reads (or several), and has a <code>url</code> of its own:",
+        handOutro: "Its recording is written like any sighting, with <code>bodies</code> that say which shapes they <code>explain</code>.",
         nextHeading: "To go on",
         next: "<a href=\"/docs/case/\">What a case is</a>, how events are linked, and <a href=\"/docs/format/readings/#another-reading-an-interpretation-is-another-sighting\">how a reading is written</a>, field by field."
       },
@@ -135,19 +135,19 @@ export class DocsCreateEventPage extends DocsSection {
         description: "Add an interview held with a witness to a case, with its transcript if you have one, in the case editor or by writing the files.",
         lede: "An interview is a conversation held with a witness. Add it to the case, say who took part and how, and give it its transcript if you have one.",
         editorHeading: "In the case editor",
-        editorLead: 'In the case editor, an interview is added with the + button, attached to the observation of the witness it was held with.',
+        editorLead: 'In the case editor, an interview is added with the + button, attached to the sighting of the witness it was held with.',
         editorSteps: [
-          "Open the case. The witness's observation has to be in it: an interview is attached to the observation of the witness it was held with.",
+          "Open the case. The witness's sighting has to be in it: an interview is attached to the sighting of the witness it was held with.",
           "Press <strong>+ Add an event</strong> and choose the type <em>Interview</em>. Say whom it was held with (<em>Witness</em>), its title, who held it (<em>Interviewer</em>, one name or several separated by commas), the <em>Medium</em> and the date.",
           "It opens in the interview editor. The <strong>Summary</strong> group holds what it established; tick more witnesses if several were interviewed together.",
           "To add the transcript, open the <strong>File</strong> group and <em>Load a file</em>: your own format, or a WebVTT or SRT file from a recording tool, a text with a name before each turn, or plain paragraphs. What cannot be guessed (who speaks) is corrected in the text.",
           "In the <strong>Exchanges</strong> group, read it as a dialogue. Take out what must not be published (private life, an exact place) by selecting its words: why they go is asked right there, and kept as the passage's <code>redacted</code>; and note who has approved the transcript.",
           "Save the case: the interview and its transcript are written beside it."],
         handHeading: "By hand",
-        hand: "In <code>case.json</code>, an interview is an event of type <code>interview</code>, with the <code>id</code> of the observation it was held with in <code>interviewOf</code>, and the transcript's file as its <code>url</code>:",
+        hand: "In <code>case.json</code>, an interview is an event of type <code>interview</code>, with the <code>id</code> of the sighting it was held with in <code>interviewOf</code>, and the transcript's file as its <code>url</code>:",
         handOutro: "The transcript is a file of its own, with its speakers and its turns of speech.",
         nextHeading: "To go on",
-        next: "<a href=\"/docs/interview/\">What an interview is</a>, passages taken out, approvals, links to the observation, and <a href=\"/docs/interview/#technical-part-the-files\">the transcript file</a>, field by field."
+        next: "<a href=\"/docs/interview/\">What an interview is</a>, passages taken out, approvals, links to the sighting, and <a href=\"/docs/interview/#technical-part-the-files\">the transcript file</a>, field by field."
       },
       fr: {
         title: "Créer une interview",

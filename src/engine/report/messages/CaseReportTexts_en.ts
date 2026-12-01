@@ -6,7 +6,7 @@ export const caseReportTexts_en = {
   method: "This report sets out, for each witness, the directions and sizes the recording traces to them, saying what they rest on, and the other values that say so; then, for each reading (an investigator's proposed explanation), what it supposed, its findings and its sensitivity. A reading is set only against the witness's indications, seen from where they stood at the same instant; a gap is a contradiction only beyond what a witness's estimate of that kind may be off by (the witness error laws). The margins say how far each value the reading supposed can be moved before it reproduces less; a margin is sufficient when it covers at least half of the value's uncertainty each way. The relief is not taken into account.",
   print: "Print or save as PDF",
   witnesses: "Witnesses",
-  witnessHeading: "Observation by {witness}",
+  witnessHeading: "Sighting by {witness}",
   indications: "The witness's indications",
   noIndication: "The recording traces no direction and no size to the witness, saying what it rests on.",
   values: "Values and what they rest on",

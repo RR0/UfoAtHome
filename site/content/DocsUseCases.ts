@@ -26,26 +26,26 @@ export class DocsUseCases {
     en: [
       {
         heading: "Publish",
-        intro: `An observation, an interview or a case is a file (JSON) that UFO@home's player or editor reads. The file can be anywhere: on
+        intro: `A sighting, an interview or a case is a file (JSON) that UFO@home's player or editor reads. The file can be anywhere: on
           your disk, loaded locally, but also on a server from which it can be downloaded, if you want it shared or shown on the web.`,
         cards: [
-          [DocsUseCases.LINK, "Share an observation", "A link to ufoathome.org's player, to send: it opens your file as it is. With an example to try and copy."],
-          [DocsUseCases.EMBED, "Show an observation", "Two lines of HTML to show it on your own page, in the embedded player."],
+          [DocsUseCases.LINK, "Share a sighting", "A link to ufoathome.org's player, to send: it opens your file as it is. With an example to try and copy."],
+          [DocsUseCases.EMBED, "Show a sighting", "Two lines of HTML to show it on your own page, in the embedded player."],
           [DocsUseCases.OPTIONS, "Share an interview", "A link to its case, opened on the interview the link names."],
-          ["/docs/interview/#rr0-interview", "Show an interview", "<code>&lt;rr0-interview&gt;</code> on your page: the transcript, in step with the observation's player."],
-          [DocsUseCases.LINK, "Share a case", "The same link as for an observation, to the <code>case.json</code>: all its witnesses and its readings."],
+          ["/docs/interview/#rr0-interview", "Show an interview", "<code>&lt;rr0-interview&gt;</code> on your page: the transcript, in step with the sighting's player."],
+          [DocsUseCases.LINK, "Share a case", "The same link as for a sighting, to the <code>case.json</code>: all its witnesses and its readings."],
           [DocsUseCases.EMBED, "Show a case", "The embedded player reads a <code>case.json</code> too: the whole case on your page."]
         ]
       },
       {
         heading: "Create",
-        intro: `Creating an observation is sometimes enough. Often, though, it needs an interview of the witness alongside, and above all
+        intro: `Creating a sighting is sometimes enough. Often, though, it needs an interview of the witness alongside, and above all
           hypotheses to explain it: readings. Everything is then gathered in a case.`,
         cards: [
-          ["/docs/create/", "Create an observation", "In the editor, or by writing the file yourself. Both produce the same thing: one JSON file that is yours."],
-          ["/docs/case/#in-the-case-editor", "Create a case", "In the editor, around an observation: add interviews and readings to it, in the order of time."],
+          ["/docs/create/", "Create a sighting", "In the editor, or by writing the file yourself. Both produce the same thing: one JSON file that is yours."],
+          ["/docs/case/#in-the-case-editor", "Create a case", "In the editor, around a sighting: add interviews and readings to it, in the order of time."],
           ["/docs/create/interview/", "Create an interview", "In the case editor, or in the files: who took part, how, and the transcript if you have one."],
-          ["/docs/create/interpretation/", "Create a reading", "In the case editor, or in the case file: an alternative explanation of what was seen, as an observation of its own."]
+          ["/docs/create/interpretation/", "Create a reading", "In the case editor, or in the case file: an alternative explanation of what was seen, as a sighting of its own."]
         ]
       },
       {

@@ -22,13 +22,13 @@ export class DocsCreatePage extends DocsSection {
   readonly meta: PageMeta = {
     slug: "docs/create",
     navLabel: {
-      en: "Creating an observation",
+      en: "Creating a sighting",
       fr: "Créer une observation",
       es: "Crear una observación",
       it: "Creare un'osservazione"
     },
     title: {
-      en: "Create an observation",
+      en: "Create a sighting",
       fr: "Créer une observation",
       es: "Crear una observación",
       it: "Creare un'osservazione"

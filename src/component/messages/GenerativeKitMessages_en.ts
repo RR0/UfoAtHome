@@ -5,7 +5,7 @@ export const generativeKitMessages_en = {
   label: "Generated reconstruction, not real footage",
   readme: `# Generative AI kit: {title}
 
-This kit is for making, with a video generator (Runway, Kling, Luma, Veo…), a realistic version of the UFO@home reconstruction of this observation, without letting the generator invent the testimony.
+This kit is for making, with a video generator (Runway, Kling, Luma, Veo…), a realistic version of the UFO@home reconstruction of this sighting, without letting the generator invent the testimony.
 
 Source: {source}
 Made with UFO@home (https://ufoathome.org) on {date}.

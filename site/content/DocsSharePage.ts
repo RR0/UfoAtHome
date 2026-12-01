@@ -17,13 +17,13 @@ export class DocsSharePage extends DocsSection {
   readonly meta: PageMeta = {
     slug: "docs/share",
     navLabel: {
-      en: "Sharing an observation",
+      en: "Sharing a sighting",
       fr: "Partager une observation",
       es: "Compartir una observación",
       it: "Condividere un'osservazione"
     },
     title: {
-      en: "Share an observation",
+      en: "Share a sighting",
       fr: "Partager une observation",
       es: "Compartir una observación",
       it: "Condividere un'osservazione"
@@ -248,7 +248,7 @@ embedCopy.addEventListener("click", () => copyFrom(embedCopy, embedMarkup(embedF
     <div class="table-scroll"><table>
       <tr><th>Option</th><th>In the address</th><th>On the element</th></tr>
       <tr><td>Start <code>n</code> seconds in (or <code>1:30</code>, <code>1m30s</code>, <code>PT1M30S</code>)</td><td><code>d=n</code></td><td><code>start-time="n"</code></td></tr>
-      <tr><td>Start at a time said during the observation (<code>02:33:15</code>, or <code>2026-08-11T02:33:15</code>)</td><td><code>t=02:33:15</code></td><td><code>start-clock="02:33:15"</code></td></tr>
+      <tr><td>Start at a time said during the sighting (<code>02:33:15</code>, or <code>2026-08-11T02:33:15</code>)</td><td><code>t=02:33:15</code></td><td><code>start-clock="02:33:15"</code></td></tr>
       <tr><td>Show summary chips</td><td>nothing — they are on; <code>labels=0</code> hides them</td><td><code>show-labels</code></td></tr>
       <tr><td>Open map</td><td><code>map=1</code></td><td><code>show-observer-map</code></td></tr>
       <tr><td>Show moments</td><td><code>moments=0</code> hides them</td><td><code>hide-milestones</code> when off</td></tr>
@@ -263,7 +263,7 @@ embedCopy.addEventListener("click", () => copyFrom(embedCopy, embedMarkup(embedF
   <div class="wrap prose-wide">
     <h2>1. A link to ufoathome's player</h2>
     <p>The simplest of the three, and the only one that needs nothing at all of the place you are
-      sending it to. Anybody who follows it sees the observation played in the real sky of the date
+      sending it to. Anybody who follows it sees the sighting played in the real sky of the date
       and place it states, in their own language.</p>
 
     <div class="doc-try">
@@ -283,7 +283,7 @@ embedCopy.addEventListener("click", () => copyFrom(embedCopy, embedMarkup(embedF
       a copy of it.</p>
     <p>Where the link is shown as a card (a social network, a messaging app, a forum that unfolds
       links), the card can say more than the project's logo. The server reads your file when the link is
-      fetched: the card shows the observation's name, its <code>image</code> (an address, absolute or relative to the
+      fetched: the card shows the sighting's name, its <code>image</code> (an address, absolute or relative to the
       file) and its <code>summary</code> (a sentence or two, as a plain string or one per language). Without a
       <code>summary</code>, the card says who saw it, in which case and when, as far as the file and its address
       tell; without an <code>image</code>, it shows the logo. A case file takes the same two fields. <code>summaryTime</code> (seconds) tells the project's capture tool which instant of the simulation to photograph for the <code>image</code>, when the first one does not show the phenomenon.</p>
@@ -333,17 +333,17 @@ embedCopy.addEventListener("click", () => copyFrom(embedCopy, embedMarkup(embedF
 <section class="band">
   <div class="wrap prose-wide">
     <h2>3. As a video file</h2>
-    <p>The player's <strong>Record a video of the observation</strong> button (the camera, among its controls) makes an MP4 of the
+    <p>The player's <strong>Record a video of the sighting</strong> button (the camera, among its controls) makes an MP4 of the
       reconstruction, with its sound, to send or publish wherever a video goes. It opens the settings the video is made with:</p>
     <ul>
       <li><strong>Size</strong>: as on screen, or 720, 1080 or 2160 lines, in the picture's proportions;</li>
       <li><strong>Caption</strong>, <strong>Time</strong>, <strong>Map</strong>: what of the player's words and map is written over the picture;</li>
-      <li><strong>Start</strong> and <strong>End</strong>: the part of the observation filmed, as the counter reads it (<strong>Here</strong> takes where the playback stands); the whole of it by default.</li>
+      <li><strong>Start</strong> and <strong>End</strong>: the part of the sighting filmed, as the counter reads it (<strong>Here</strong> takes where the playback stands); the whole of it by default.</li>
     </ul>
     <p><strong>Record</strong> makes it. Each frame is drawn and waited for, however long it takes, so the video runs at 30 frames a second
       whatever the machine, and the same recording always makes the same video; the button shows how far it has got, and a click on it
-      stops it. Nothing leaves your browser. The file says what it is: a faint logo in a corner, and in its metadata the observation, the
-      address of the recording and the words <em>a simulation, not a recording of the observation</em>. Only in browsers that can encode
+      stops it. Nothing leaves your browser. The file says what it is: a faint logo in a corner, and in its metadata the sighting, the
+      address of the recording and the words <em>a simulation, not a recording of the sighting</em>. Only in browsers that can encode
       video (WebCodecs): elsewhere the button is not shown.</p>
     <h3>A kit for a video generator</h3>
     <p>The same panel's <strong>Generative AI kit</strong> button makes, from the same size, start and end, a zip for making a realistic

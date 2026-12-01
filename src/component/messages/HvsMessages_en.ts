@@ -2,16 +2,16 @@ import type { HvsMessages } from "./HvsMessages.js"
 
 export const hvsMessages_en = {
   heading: "Hypotheses weighed (HVS)",
-  hint: "Stéphane Baron's HVS protocol weighs, for this observation, each hypothesis by its coverage (CS), the share of the file's elements it explains, and by its plausibility (PS), apart from the case: HVS = CS × PS, a value preferred and its envelope, never a probability. The raw CS is over every element counted (inferences of association are not), the discriminating CS over those that tell the hypotheses apart; that one names the dominant hypothesis. A hypothesis is admissible only if it covers at least half of the elements. A direction or a size a reading reconstructs is explained or not by its confrontation with the testimony; the rest, as the analyst declares. The plausibility and the context factor are the analyst's: UFO@home supplies no prior probability.",
-  hintCase: "Stéphane Baron's HVS protocol weighs the case's hypotheses observation by observation: each witness has their own elements, and so their own evaluation, detailed in the summary of their observation. Here, what dominates for each.",
+  hint: "Stéphane Baron's HVS protocol weighs, for this sighting, each hypothesis by its coverage (CS), the share of the file's elements it explains, and by its plausibility (PS), apart from the case: HVS = CS × PS, a value preferred and its envelope, never a probability. The raw CS is over every element counted (inferences of association are not), the discriminating CS over those that tell the hypotheses apart; that one names the dominant hypothesis. A hypothesis is admissible only if it covers at least half of the elements. A direction or a size a reading reconstructs is explained or not by its confrontation with the testimony; the rest, as the analyst declares. The plausibility and the context factor are the analyst's: UFO@home supplies no prior probability.",
+  hintCase: "Stéphane Baron's HVS protocol weighs the case's hypotheses sighting by sighting: each witness has their own elements, and so their own evaluation, detailed in the summary of their sighting. Here, what dominates for each.",
   credit: "Stéphane Baron's HVS protocol {protocol}",
   taxonomy: "taxonomy {taxonomy}",
   notSealed: "The list of elements is not frozen: it has to be before the hypotheses are weighed.",
   noElements: "No elements: the file lists none.",
   noHypotheses: "No hypothesis weighed.",
-  unassigned: "The elements {ids} do not say which observation they are of: they count in no evaluation.",
+  unassigned: "The elements {ids} do not say which sighting they are of: they count in no evaluation.",
   caseLine: {
-    intro: "One evaluation per observation, detailed in each:",
+    intro: "One evaluation per sighting, detailed in each:",
     item: "{observation}: {verdict}",
     dominant: "dominant {hypothesis} (HVS {hvs})",
     none: "no dominant hypothesis"

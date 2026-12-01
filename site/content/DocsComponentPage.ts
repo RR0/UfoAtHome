@@ -104,7 +104,7 @@ export class DocsComponentPage extends DocsSection {
       en: `${tag === "rr0-sighting-editor" ? "" : `<code>sighting.json</code> is a <a href="/docs/format/">sighting file</a>. `}Or, after <code>npm install @rr0/ufoathome</code>: <code>import "@rr0/ufoathome/${this.doc.subpath}"</code>.
          The bundle is ${this.doc.size.en} gzipped and registers the tag itself — nothing else to call.
          <a href="/docs/format/components/#putting-one-in-your-application">The overview above</a> says what else that involves, and
-         <a href="/docs/share/">sharing an observation</a> has the whole example, to try and to copy.`,
+         <a href="/docs/share/">sharing a sighting</a> has the whole example, to try and to copy.`,
       es: `${tag === "rr0-sighting-editor" ? "" : `<code>sighting.json</code> es un <a href="/docs/format/">archivo de avistamiento</a>. `}O bien, tras <code>npm install @rr0/ufoathome</code>: <code>import "@rr0/ufoathome/${this.doc.subpath}"</code>.
          El bundle pesa ${this.doc.size.es} comprimido con gzip y registra la etiqueta por sí mismo — no hay nada más que llamar.
          <a href="/docs/format/components/#putting-one-in-your-application">La presentación de arriba</a> explica qué más supone, y
@@ -226,7 +226,7 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
       <tr><td><code>currentTime</code></td><td>property</td><td>The playhead, in the timeline's own units — <em>not</em> real milliseconds, see <code>positionLabel</code></td></tr>
       <tr><td><code>seekableDuration</code></td><td>property (read)</td><td>The range <code>currentTime</code> can take</td></tr>
       <tr><td><code>autoReplayEnabled</code></td><td>property</td><td>Looping, off by default: a replay plays once, then fires <code>ended</code>. Turn it <strong>on</strong> for a loop</td></tr>
-      <tr><td><code>positionLabel</code> / <code>durationLabel</code></td><td>property (read)</td><td>The position and length already formatted by the element: clock time when the observation states a date and its length is known, elapsed time otherwise. Clicking either counter under the bar (or Enter on it) switches between the two, and fires <code>timedisplaychange</code></td></tr>
+      <tr><td><code>positionLabel</code> / <code>durationLabel</code></td><td>property (read)</td><td>The position and length already formatted by the element: clock time when the sighting states a date and its length is known, elapsed time otherwise. Clicking either counter under the bar (or Enter on it) switches between the two, and fires <code>timedisplaychange</code></td></tr>
       <tr><td><code>refresh()</code></td><td>method</td><td>Re-reads the duration and repaints — call it after mutating <code>sighting.timeline</code> from outside</td></tr>
       <tr><td><code>canvasElement</code> / <code>renderer</code></td><td>property (read)</td><td>The <code>&lt;canvas&gt;</code>, and the renderer painting on it</td></tr>
       <tr><td><code>enableClickToPlay</code></td><td>property</td><td>Whether a click toggles playback and a double-click toggles fullscreen (both, or neither). The double-click also puts playback back as it was before its first click. Set false where the canvas is yours for something else</td></tr>
@@ -496,7 +496,7 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
   <div class="wrap prose-wide">
     <p>The default for a real sighting, one witness or several. It composes an
       <code>&lt;rr0-scene&gt;</code> and adds the toolbar: who is testifying, and the <q>i</q> panel
-      with the observation's own metadata and its credits, and a share button: the link that replays it, and its embed lines.</p>
+      with the sighting's own metadata and its credits, and a share button: the link that replays it, and its embed lines.</p>
     <pre><code>&lt;rr0-sighting src="sighting.json"&gt;&lt;/rr0-sighting&gt;
 &lt;rr0-sighting src="case.json"&gt;&lt;/rr0-sighting&gt;  &lt;!-- a case, and all its witnesses --&gt;</code></pre>
     <div class="table-scroll">
@@ -507,10 +507,10 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
       <tr><td><code>sightingData</code></td><td>property</td><td>One recording, set directly — for a page holding one in memory rather than at a URL</td></tr>
       <tr><td><code>scene</code></td><td>property (read)</td><td>The composed <code>&lt;rr0-scene&gt;</code>, and through <code>scene.ufoElement</code> the playback members</td></tr>
       <tr><td><code>loadFromSrc(url)</code></td><td>method (async)</td><td>What the attribute triggers</td></tr>
-      <tr><td><code>show-labels</code></td><td>attribute</td><td>The strip of chips stating the recording under the picture, boxed by group (summary, observation, position, time, weather, sound, witness): the date said in words with its weekday, and a <q>Description</q> chip that shows the first words of the account and opens the whole text, scrolling past a height cap, in place of the chips. Off by default on the element — the player's own page turns it on — and a reader can open or close it from the <q>i</q> panel</td></tr>
+      <tr><td><code>show-labels</code></td><td>attribute</td><td>The strip of chips stating the recording under the picture, boxed by group (summary, sighting, position, time, weather, sound, witness): the date said in words with its weekday, and a <q>Description</q> chip that shows the first words of the account and opens the whole text, scrolling past a height cap, in place of the chips. Off by default on the element — the player's own page turns it on — and a reader can open or close it from the <q>i</q> panel</td></tr>
       <tr><td><code>show-observer-map</code> / <code>hide-milestones</code></td><td>attribute</td><td>Passed down through the composed <code>&lt;rr0-scene&gt;</code> to the player that owns them</td></tr>
       <tr><td><code>start-time</code></td><td>attribute</td><td>Where the recording opens, as a length of time from its start: seconds (<code>125</code>), <code>1:30</code>, <code>1m30s</code> or an ISO 8601 duration (<code>PT1M30S</code>). Applied once, to the recording the element loads next; a value past the end opens at the end</td></tr>
-      <tr><td><code>start-clock</code></td><td>attribute</td><td>Where the recording opens, as a time said during the observation, in its local time: <code>02:33:15</code>, or with the day <code>2026-08-11T02:33:15</code>. The recording's own start places it; it wins over <code>start-time</code> when it can, and is ignored for a recording that does not say its time of day</td></tr>
+      <tr><td><code>start-clock</code></td><td>attribute</td><td>Where the recording opens, as a time said during the sighting, in its local time: <code>02:33:15</code>, or with the day <code>2026-08-11T02:33:15</code>. The recording's own start places it; it wins over <code>start-time</code> when it can, and is ignored for a recording that does not say its time of day</td></tr>
       <tr><td><code>compare-account</code></td><td>attribute</td><td>Starts with the witness's account shown beside any reading chosen, and measured against it</td></tr>
     </table>
     </div>
@@ -524,7 +524,7 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
       account and the tags; date, place and tags leave it while the <code>show-labels</code> strip
       already states them. The date is on the witness's own clock (<code>utcOffsetHours</code>, or
       one approximated from the longitude), not the reader's. The version at its foot opens this
-      observation in the editor. The description leaves it too while the chips show: it is in their
+      sighting in the editor. The description leaves it too while the chips show: it is in their
       <q>Summary</q> box, opened with a click.</p>
     <p>The <q>Share</q> button, among the player's own, opens one dialog giving the link or the embed code
       (the code in an editor that wraps its lines and can be edited), for the player or for the editor, with
@@ -746,7 +746,7 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
 <section class="band">
   <div class="wrap prose-wide">
     <p>A scene (<code>&lt;rr0-scene&gt;</code>) plus the authoring toolbar. Put it on a page where people should be able to
-      describe or correct an observation themselves.</p>
+      describe or correct a sighting themselves.</p>
     <pre><code>&lt;rr0-sighting-editor&gt;&lt;/rr0-sighting-editor&gt;
 &lt;rr0-sighting-editor src="sighting.json"&gt;&lt;/rr0-sighting-editor&gt;</code></pre>
     <p>Its canvas is an editing surface, so <code>enableClickToPlay</code> is off there: a click

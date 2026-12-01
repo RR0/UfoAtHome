@@ -23,7 +23,7 @@ export class DocsComponentsPage extends DocsSection {
 
   private readonly lede: Said<string> = {
     en: "Three standard Web Components — the browser's own, not a framework's. Each registers itself "
-      + "on import, each takes the same description of an observation as its input, and each "
+      + "on import, each takes the same description of a sighting as its input, and each "
       + "composes the one before it.",
     fr: "Trois composants web standards — ceux du navigateur, pas ceux d'un framework. Chacun "
       + "s'enregistre à l'import, chacun prend en entrée la même description d'observation, et "
@@ -142,10 +142,10 @@ export class DocsComponentsPage extends DocsSection {
         weather and ground of a stated date, hour and place — hidden by what stood in front of it.
         Useful on its own too, for a sky with nothing in it at all.</li>
       <li><strong><code>&lt;rr0-sighting&gt;</code> — the account, to watch.</strong>
-        A scene plus who is testifying, the observation's own metadata, its credits, and the lines
+        A scene plus who is testifying, the sighting's own metadata, its credits, and the lines
         that let a reader take it elsewhere. This is what a published sighting looks like.</li>
       <li><strong><code>&lt;rr0-sighting-editor&gt;</code> — the account, to reconstruct.</strong>
-        Everything above plus the authoring toolbar: describe an observation, or correct one.</li>
+        Everything above plus the authoring toolbar: describe a sighting, or correct one.</li>
 
       <li><strong><code>&lt;rr0-case-editor&gt;</code> — a case, to assemble.</strong>
         Holds a <code>&lt;rr0-sighting-editor&gt;</code> and gives it one recording of a
@@ -155,13 +155,13 @@ export class DocsComponentsPage extends DocsSection {
       <li><strong><code>&lt;rr0-ufoathome&gt;</code> — the whole application.</strong>
         What <a href="/app/">/app/</a> is: New, Open and the recent files, a case read or edited in place. Its
         <code>case-template</code> attribute names the case template (a JSON file) that says what <em>New</em> offers: without one,
-        a blank observation; with one, its starts (the only one taken without asking), the questionnaires a new case asks its
+        a blank sighting; with one, its starts (the only one taken without asking), the questionnaires a new case asks its
         witness to fill in, the modules they need (whose scripts run, since the page asked for them) and the recipient of the
         confidential answers (see <a href="/docs/interview/">the interview</a>). The reader may pick one of their own from a file, in its Open menu: kept in their browser until they forget it, it goes before the page's, its modules without their scripts. Opened blank, it starts as <em>New</em> would. Its address may be on any site that lets the app read it: that site answers <code>Access-Control-Allow-Origin: https://ufoathome.org</code> (the app's origin; <code>*</code> for files public anyway, see <a href="/docs/modules/">the modules</a>) for the template, its questionnaires and its modules' manifests and scripts; the pictures need none. The modules' code then runs only once the reader agrees to their sites, in a dialog that names them; the agreement is kept per site.</li>
 
       <li><strong><code>&lt;rr0-date-input&gt;</code> — a date, with its precision.</strong>
         A picker for a full instant, a text for anything less (EDTF), and how sure it is. The editors use it for an
-        observation's start and end and for a case's date; it tells what it holds by a <code>datechange</code> event.</li>
+        sighting's start and end and for a case's date; it tells what it holds by a <code>datechange</code> event.</li>
     </ul>
 
     <h2>How they fit together</h2>
@@ -213,7 +213,7 @@ sighting.scene.ufoElement.play()  // so playback is two properties away</code></
     <div class="uses">
       <a class="use" href="/docs/components/scene/"><h3><code>&lt;rr0-scene&gt;</code></h3><p>The shape and its playback, in the real sky and horizon of the recording's own date and place.</p></a>
       <a class="use" href="/docs/components/sighting/"><h3><code>&lt;rr0-sighting&gt;</code></h3><p>The standard view of a real account: one witness or several, with their toolbar.</p></a>
-      <a class="use" href="/docs/components/edit/"><h3><code>&lt;rr0-sighting-editor&gt;</code></h3><p>The whole authoring toolbar, for describing an observation or correcting one.</p></a>
+      <a class="use" href="/docs/components/edit/"><h3><code>&lt;rr0-sighting-editor&gt;</code></h3><p>The whole authoring toolbar, for describing a sighting or correcting one.</p></a>
     </div>
 
     <h2>Putting one in your application</h2>

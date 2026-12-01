@@ -32,7 +32,7 @@ export const CONTEXT_SECTIONS: readonly ContextSection[] = [
       reach that far. Past magnitude 9 it is the data that stops, and the tool reports the limit
       rather than drawing a sky emptier than the photograph held.</p>
     <p>The catalogue is written for the year 2000, and the axis the sky turns about has moved since.
-      Every star is carried to the date of the observation: a degree in 1918, fourteen in 1006,
+      Every star is carried to the date of the sighting: a degree in 1918, fourteen in 1006,
       which is the difference between two constellations.</p>
     <p>The Milky Way and the zodiacal light are integrated along the line of sight rather than
       painted as a texture — which is why they move correctly with the season, the hour and the
@@ -295,7 +295,7 @@ export const CONTEXT_SECTIONS: readonly ContextSection[] = [
       heating, so the Earth's shadow does not put it out. Which re-entries could have been in a
       sky is stated from the record (CORDS since 2000, the satellite catalogue's decay days since
       1957), each with its precision: a sighting on record near enough in time and place, a
-      prediction whose window meets the observation, or a bare day. An orbit that never comes within
+      prediction whose window meets the sighting, or a bare day. An orbit that never comes within
       sight of the witness's latitude is never listed.</p>
 `,
       fr: `    <p>Chacun de ces éléments est une explication candidate, donc chacun doit répondre à la même
@@ -522,7 +522,7 @@ export const CONTEXT_SECTIONS: readonly ContextSection[] = [
       en: `    <p>Cloud cover, cloud base, rain, snow, hail, storms and their thunder, and wind are read from
       ERA5, the ECMWF reanalysis: hourly, worldwide, from 1940 on (for the last five days, which it has
       not caught up with, the forecast model's own analysis). They are keyframed along the
-      observation, so a sky that cleared during those four minutes clears in the reconstruction.</p>
+      sighting, so a sky that cleared during those four minutes clears in the reconstruction.</p>
     <p>A record says how much of the sky each layer covered, never where: the arrangement of the clouds
       is the reconstruction's own. It is drifted along the day by the record's wind and set apart from
       one day to the next, so that scrolling through the hours shows clouds that move and change, but
@@ -629,7 +629,7 @@ export const CONTEXT_SECTIONS: readonly ContextSection[] = [
       <a href="/demos/instruments/#instrument-eye">the same sighting through three of them</a>.</p>
     <p>Only what that device could actually have been set to is offered: an Instamatic had one
       aperture and one shutter speed, so there is nothing to choose, and a camera that did not exist
-      yet is flagged against the observation's own date.</p>
+      yet is flagged against the sighting's own date.</p>
     <p>And the instrument decides how faint a thing could be recorded at all. That same Instamatic
       stops at magnitude 4.2 — two short of the witness holding it, which is half of why so many
       “the sky was full of stars” accounts come with an empty black photograph. A 50 mm at f/2 for

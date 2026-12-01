@@ -282,10 +282,10 @@ export class PrivacyPage implements SitePage {
       description. Before publishing an account about someone else, make sure they know and agree, or use initials and an
       approximate place: a precise place and date can identify a person even without a name. To help, the editor shows what a recording names or locates (a name, an address, an e-mail address, a telephone number) when you save it, and offers to write names as initials; it decides nothing for you.</p>
 
-    <h2>No AI is used while an observation plays</h2>
+    <h2>No AI is used while a sighting plays</h2>
     <p>UFO@home reads a JSON file, however it was made: by hand, with the editor, or with an AI that turned a description into
       one. AI is only an <em>option</em> for those who want to produce a recording faster, never an obligation. The different
-      ways to create a recording are on <a href="/docs/create/">Create an observation</a>. If you use it, the editor sends the
+      ways to create a recording are on <a href="/docs/create/">Create a sighting</a>. If you use it, the editor sends the
       description you wrote to the model you chose, with your key, only when you ask; what you send, and checking what comes
       back, is your responsibility.</p>
 

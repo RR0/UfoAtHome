@@ -13,7 +13,7 @@ export abstract class DocsFormatSubpage extends DocsSection {
   /** The way back, to the observation's page. */
   private static readonly CRUMB = {
     href: "/docs/format/",
-    label: { en: "Observations", fr: "Les observations", es: "Las observaciones", it: "Le osservazioni" } satisfies Said<string>
+    label: { en: "Sightings", fr: "Les observations", es: "Las observaciones", it: "Le osservazioni" } satisfies Said<string>
   }
 
   readonly meta: PageMeta

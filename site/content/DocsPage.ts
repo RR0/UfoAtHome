@@ -22,7 +22,7 @@ export class DocsPage implements SitePage {
     // The tab reads "Documentation — UFO@home" already (see Layout); the heading names it in full.
     title: { en: "Documentation", fr: "Documentation", es: "Documentación", it: "Documentazione" },
     description: {
-      en: "What a UFO case is, its observations and interviews, how to create a recording, share a reconstruction by link "
+      en: "What a UFO case is, its sightings and interviews, how to create a recording, share a reconstruction by link "
         + "or on your own page, drive the components, and see where every piece of data comes from.",
       fr: "Ce qu'est un dossier ufologique, ses observations et ses interviews, comment créer un enregistrement, partager une reconstitution "
         + "par lien ou sur votre page, piloter les composants, et voir d'où vient chaque donnée.",
@@ -39,9 +39,9 @@ export class DocsPage implements SitePage {
     const intro: ReadonlyArray<string> = ({
       en: [
         `UFO@home is first of all a tool for testing by simulation. It is against "reality", meaning the most faithful simulation possible of
-         the context and of the laws of physics, that a reported <a data-concept="observation" href="/docs/format/">observation</a> can be put in context and understood, and so can any hypothesis
+         the context and of the laws of physics, that a reported <a data-concept="observation" href="/docs/format/">sighting</a> can be put in context and understood, and so can any hypothesis
          put forward to explain it. The testimony and the <a data-concept="reading" href="/docs/format/readings/">readings</a> of a same <a data-concept="case" href="/docs/case/">case</a> are treated as equals: each is a simulation, replayed under the same conditions.`,
-        `For a <a data-concept="witness" href="/docs/witness/">witness</a>'s observation, one or more <a data-concept="interview" href="/docs/interview/">interviews</a> (audio, video, text…) can help to produce the simulation and then to refine it,
+        `For a <a data-concept="witness" href="/docs/witness/">witness</a>'s sighting, one or more <a data-concept="interview" href="/docs/interview/">interviews</a> (audio, video, text…) can help to produce the simulation and then to refine it,
          by synchronizing what the witness said with the features of the rendering.`
       ],
       fr: [

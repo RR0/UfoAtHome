@@ -35,11 +35,11 @@ export class DocsMap {
   private readonly text: Said<DocsMapText> = {
     en: {
       title: "A case and what it holds",
-      desc: "A case gathers observations, one per witness, each replayed; readings, each another explanation of an observation; "
-        + "and interviews, each about an observation. The witness tells the observation and answers the interview; the investigator conducts "
+      desc: "A case gathers sightings, one per witness, each replayed; readings, each another explanation of a sighting; "
+        + "and interviews, each about a sighting. The witness tells the sighting and answers the interview; the investigator conducts "
         + "the interview and proposes readings.",
       case: "Case",
-      observation: "Observation",
+      observation: "Sighting",
       observationSub: "a testimony",
       observationMany: "one per witness",
       replayed: "visual simulations, replayed in the player",

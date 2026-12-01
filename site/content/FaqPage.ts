@@ -198,7 +198,7 @@ export class FaqPage implements SitePage {
 
     <div class="faq-item">
       <h3>Does it replace the investigation?</h3>
-      <p>No: it rests on it. A recording is a simulation of the observation, built from what the investigation
+      <p>No: it rests on it. A recording is a simulation of the sighting, built from what the investigation
         established: the account, the place and time, the weather, the measurements. Laid beside the investigation, it can
         help check that an account is plausible, verify a measurement, show what another witness or another point of view
         would have seen, bring out the gaps between accounts or between an account and the record, and test a hypothesis
@@ -334,7 +334,7 @@ export class FaqPage implements SitePage {
       <p>Yes. UFO@home is a web app you can install: in Chrome or Edge use the install button of the
         address bar, on an iPhone or iPad choose <em>Share</em> then <em>Add to Home Screen</em>, on
         Android choose <em>Install app</em> in the browser menu. It then opens in its own window, with
-        its own icon, on a blank editor: <em>New</em> starts another observation, <em>Open</em> takes a file of yours (several at once, a case with its observations), one at an address, or one of the recent files, and a file is read or edited in the same place, the pencil of the reader leading to the editor and <em>Read</em> back.</p>
+        its own icon, on a blank editor: <em>New</em> starts another sighting, <em>Open</em> takes a file of yours (several at once, a case with its sightings), one at an address, or one of the recent files, and a file is read or edited in the same place, the pencil of the reader leading to the editor and <em>Read</em> back.</p>
       <p>Offline, the home page, the player and the component are kept on your device, and so is every
         page, recording, model and map tile you have opened since — enough to replay an account again
         in the field with no signal. What needs the network stays out of reach without it: the weather

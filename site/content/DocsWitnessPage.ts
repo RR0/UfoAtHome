@@ -27,7 +27,7 @@ export class DocsWitnessPage extends DocsSection {
     navLabel: { en: "Witness", fr: "Témoin", es: "Testigo", it: "Testimone" },
     title: { en: "The witness", fr: "Le témoin", es: "El testigo", it: "Il testimone" },
     description: {
-      en: "What an observation can say of its witness, section by section of the editor's Witness tab, and the precautions to take before publishing it.",
+      en: "What a sighting can say of its witness, section by section of the editor's Witness tab, and the precautions to take before publishing it.",
       fr: "Ce qu'une observation peut dire de son témoin, section par section de l'onglet Témoin de l'éditeur, et les précautions à prendre avant de la publier.",
       es: "Lo que una observación puede decir de su testigo, sección por sección de la pestaña Testigo del editor, y las precauciones que tomar antes de publicarla.",
       it: "Ciò che un'osservazione può dire del suo testimone, sezione per sezione della scheda Testimone dell'editor, e le precauzioni da prendere prima di pubblicarla."
@@ -37,9 +37,9 @@ export class DocsWitnessPage extends DocsSection {
 
   private readonly text: Said<WitnessDocText> = {
     en: {
-      lede: "An observation is one witness's account. What is known of that person (who they are, how their account was collected, through what they looked) changes how far each of their values can be trusted, and the simulation along with it.",
+      lede: "A sighting is one witness's account. What is known of that person (who they are, how their account was collected, through what they looked) changes how far each of their values can be trusted, and the simulation along with it.",
       saysHeading: "What a recording says of its witness",
-      saysIntro: "Everything is optional: an observation can be replayed with no witness named at all. In the editor, it is the <strong>Witness</strong> tab, section by section:",
+      saysIntro: "Everything is optional: a sighting can be replayed with no witness named at all. In the editor, it is the <strong>Witness</strong> tab, section by section:",
       sections: [
         ["Identity", "A title (what the witness is called on screen), a last name, first names. Under <em>More settings</em>, an identifier pointing at a person already documented (on RR0, their directory)."],
         ["Profile", "Age at the time, birth date, occupation, its category and whether they are a graduate: the last two are what the evaluation methods (Ballester-Guasp) ask for."],
@@ -53,7 +53,7 @@ export class DocsWitnessPage extends DocsSection {
         ["This witness's error parameters", "How far this witness's values may be off, computed from the above and from the studies: never typed in."]
       ],
       severalHeading: "Several witnesses",
-      several: "Each witness has an observation of their own, and the observations of the same event are gathered in a <a data-concept=\"case\" href=\"/docs/case/\">case</a>. An <a data-concept=\"interview\" href=\"/docs/interview/\">interview</a> names the witnesses who took part in it, by their observation.",
+      several: "Each witness has a sighting of their own, and the sightings of the same event are gathered in a <a data-concept=\"case\" href=\"/docs/case/\">case</a>. An <a data-concept=\"interview\" href=\"/docs/interview/\">interview</a> names the witnesses who took part in it, by their sighting.",
       privacyHeading: "Privacy",
       privacyIntro: "A witness is a real person, who did not necessarily ask to be published. Whoever publishes a recording answers for what it contains.",
       privacy: [

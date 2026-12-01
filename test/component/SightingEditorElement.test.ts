@@ -3951,7 +3951,7 @@ describe("SightingEditorElement playback controls", () => {
     const element = await mount()
     const playPauseButton = element.shadowRoot!.getElementById("play-pause") as HTMLButtonElement
     expect(playPauseButton.disabled).toBe(true)
-    expect(playPauseButton.title).toBe("No observation duration")
+    expect(playPauseButton.title).toBe("No sighting duration")
 
     setDuration(element, "5")
 

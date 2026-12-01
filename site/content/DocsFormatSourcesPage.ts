@@ -17,7 +17,7 @@ export class DocsFormatSourcesPage extends DocsFormatSubpage {
 
   constructor() {
     super("docs/format/sources", DocsFormatSourcesPage.TITLE, DocsFormatSourcesPage.SOURCES.lede, {
-      en: "Every source the scene of an observation reads (sky, air, satellites, aircraft, weather, ground, decor), its credit, and the choices made about it.",
+      en: "Every source the scene of a sighting reads (sky, air, satellites, aircraft, weather, ground, decor), its credit, and the choices made about it.",
       fr: "Chaque source que lit la scène d'une observation (ciel, air, satellites, avions, météo, sol, décor), son crédit, et les choix faits à son sujet.",
       es: "Cada fuente que lee la escena de una observación (cielo, aire, satélites, aviones, tiempo, suelo, decorado), su crédito y las decisiones tomadas sobre ella.",
       it: "Ogni fonte che legge la scena di un'osservazione (cielo, aria, satelliti, aerei, meteo, suolo, scenario), il suo credito e le scelte fatte al riguardo."

@@ -517,8 +517,8 @@ describe("UfoElement", () => {
   it("explains why Play is disabled instead of leaving a stale label", async () => {
     const element = await mount()
     const button = element.shadowRoot!.getElementById("play-pause") as HTMLButtonElement
-    expect(button.title).toBe("No observation duration")
-    expect(button.getAttribute("aria-label")).toBe("No observation duration")
+    expect(button.title).toBe("No sighting duration")
+    expect(button.getAttribute("aria-label")).toBe("No sighting duration")
 
     element.sightingData = twoKeyframeSighting()
     expect(button.title).toBe("Play")

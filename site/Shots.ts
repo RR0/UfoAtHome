@@ -65,7 +65,7 @@ export class Shots {
     {
       page: "edit", after: "summary", name: "edit-summary",
       caption: {
-        en: "Summary: the identifier, tags and description of the observation, and the candidate explanations it is set against.",
+        en: "Summary: the identifier, tags and description of the sighting, and the candidate explanations it is set against.",
         fr: "Résumé : l'identifiant, les mots-clés et la description de l'observation, et les explications candidates qui lui sont confrontées.",
         es: "Resumen: el identificador, las etiquetas y la descripción de la observación, y las explicaciones candidatas con las que se contrasta.",
         it: "Riepilogo: l'identificatore, le parole chiave e la descrizione dell'osservazione, e le spiegazioni candidate con cui è confrontata."
@@ -282,7 +282,7 @@ export class Shots {
     {
       page: "docs/interview", after: "in-the-interview-editor", name: "interview-exchanges",
       caption: {
-        en: 'Exchanges: the interview as a dialogue, a turn that tells of a moment of the observation with its link.',
+        en: 'Exchanges: the interview as a dialogue, a turn that tells of a moment of the sighting with its link.',
         fr: "Échanges : l'interview comme un dialogue, un tour qui raconte un moment de l'observation avec son lien.",
         es: 'Intercambios: la entrevista como un diálogo, un turno que cuenta un momento de la observación con su enlace.',
         it: "Scambi: l'intervista come un dialogo, un turno che racconta un momento dell'osservazione con il suo link."
@@ -300,7 +300,7 @@ export class Shots {
     {
       page: "docs/create/interpretation", after: "in-the-case-editor", name: "case-add-interpretation",
       caption: {
-        en: 'Under + Add an event, for a reading: the observation it is a reading of is chosen.',
+        en: 'Under + Add an event, for a reading: the sighting it is a reading of is chosen.',
         fr: "Sous + Ajouter un événement, pour une lecture : on choisit l'observation dont elle est une lecture.",
         es: 'Bajo + Añadir un evento, para una lectura: se elige la observación de la que es una lectura.',
         it: "Sotto + Aggiungi un evento, per una lettura: si sceglie l'osservazione di cui è una lettura."

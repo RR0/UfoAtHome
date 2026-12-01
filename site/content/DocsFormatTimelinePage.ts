@@ -17,7 +17,7 @@ export class DocsFormatTimelinePage extends DocsFormatSubpage {
       es: "Lo que vio el testigo, instante a instante: las formas del fenómeno, dónde estaban en su cielo y de qué tamaño, de un fotograma clave al siguiente.",
       it: "Ciò che il testimone ha visto, istante per istante: le forme del fenomeno, dove erano nel suo cielo e quanto grandi, da un fotogramma chiave al successivo."
     }, {
-      en: "How an observation's file states what was seen: keyframes, shapes, their direction and apparent size, their order and groups.",
+      en: "How a sighting's file states what was seen: keyframes, shapes, their direction and apparent size, their order and groups.",
       fr: "Comment le fichier d'une observation dit ce qui a été vu : images clés, formes, leur direction et leur taille apparente, leur ordre et leurs groupes.",
       es: "Cómo dice el archivo de una observación lo que se vio: fotogramas clave, formas, su dirección y su tamaño aparente, su orden y sus grupos.",
       it: "Come il file di un'osservazione dice ciò che è stato visto: fotogrammi chiave, forme, la loro direzione e dimensione apparente, il loro ordine e i loro gruppi."
@@ -41,9 +41,9 @@ ${sections}
     <p><code>timeline.keyframes</code> is a list of <code>{ t, shapes }</code>, <code>t</code> in
       milliseconds from the start. Each shape carries a <code>sourceId</code> — several shapes can
       share one timeline (the phenomenon, a trailing flame, a second light) — and a <code>shape</code>. <code>timeline.span</code>
-      states how long the observation lasts, in milliseconds, when it outlasts the last keyframe: a phenomenon that leaves the
+      states how long the sighting lasts, in milliseconds, when it outlasts the last keyframe: a phenomenon that leaves the
       picture before the film ends. Without it the timeline is taken to end with its last keyframe and is stretched over the
-      observation's declared length, so everything the recording places moves slower than the film it is laid over.</p>
+      sighting's declared length, so everything the recording places moves slower than the film it is laid over.</p>
     <pre data-json="timeline.keyframes.shapes.shape"><code>{
   "kind": "oval",
   "bounds": { "x": 0, "y": 0, "width": 0, "height": 0 },

@@ -20,10 +20,10 @@ export class DocsFormatPage extends DocsSection {
 
   readonly meta: PageMeta = {
     slug: "docs/format",
-    navLabel: { en: "Observations", fr: "Les observations", es: "Las observaciones", it: "Le osservazioni" },
-    title: { en: "Observations", fr: "Les observations", es: "Las observaciones", it: "Le osservazioni" },
+    navLabel: { en: "Sightings", fr: "Les observations", es: "Las observaciones", it: "Le osservazioni" },
+    title: { en: "Sightings", fr: "Les observations", es: "Las observaciones", it: "Le osservazioni" },
     description: {
-      en: "What an observation is, then what its file holds, field by field: what was seen, the case that lists several "
+      en: "What a sighting is, then what its file holds, field by field: what was seen, the case that lists several "
         + "witnesses, where each value comes from, and a whole working example to type in; the rest on the pages under it.",
       fr: "Ce qu'est une observation, puis ce que contient son fichier, champ par champ : ce qui a été vu, le dossier qui "
         + "liste plusieurs témoins, d'où vient chaque valeur, et un exemple entier à taper ; la suite sur les pages qui en dépendent.",
@@ -36,7 +36,7 @@ export class DocsFormatPage extends DocsSection {
   }
 
   private readonly lede: Said<string> = {
-    en: "The different types of observation in UFO@home and their format.",
+    en: "The different types of sighting in UFO@home and their format.",
     fr: "Les différents types d'observation dans UFO@home et leur format.",
     es: "Los distintos tipos de observación en UFO@home y su formato.",
     it: "I diversi tipi di osservazione in UFO@home e il loro formato."
@@ -122,13 +122,13 @@ export class DocsFormatPage extends DocsSection {
         it: "gli spostamenti del testimone e ciò che ha fatto, lo strumento, il suono, lo scenario e i veicoli, ciò che è accaduto nel cielo, e il meteo con le sue nuvole."
       }],
       ["/docs/format/readings/", DocsFormatReadingsPage.TITLE, {
-        en: "what the phenomenon may have been, stood in the scene and tested against the account, and why another reading is another observation.",
+        en: "what the phenomenon may have been, stood in the scene and tested against the account, and why another reading is another sighting.",
         fr: "ce que le phénomène a pu être, placé dans la scène et mis à l'épreuve du compte rendu, et pourquoi une autre lecture est une autre observation.",
         es: "lo que pudo ser el fenómeno, situado en la escena y puesto a prueba frente al relato, y por qué otra lectura es otra observación.",
         it: "ciò che il fenomeno può essere stato, collocato nella scena e messo alla prova del resoconto, e perché un'altra lettura è un'altra osservazione."
       }],
       ["/docs/format/components/", DocsFormatComponentsPage.TITLE, {
-        en: "the scene, the player and the editor that put an observation on a page, and how to load them.",
+        en: "the scene, the player and the editor that put a sighting on a page, and how to load them.",
         fr: "la scène, le lecteur et l'éditeur qui mettent une observation dans une page, et comment les charger.",
         es: "la escena, el reproductor y el editor que ponen una observación en una página, y cómo cargarlos.",
         it: "la scena, il lettore e l'editor che mettono un'osservazione in una pagina, e come caricarli."
@@ -175,13 +175,13 @@ if (movedTo) {
     return `
 <section class="band">
   <div class="wrap prose-wide">
-        <p>In UFO@home there are two types of observation: the one the witness reports, and those the investigators theorize, the <a data-concept="reading" href="/docs/format/readings/">readings</a>. Both lead to simulations, which confront them with reality, that is with the known circumstances, simulated too.</p>
+        <p>In UFO@home there are two types of sighting: the one the witness reports, and those the investigators theorize, the <a data-concept="reading" href="/docs/format/readings/">readings</a>. Both lead to simulations, which confront them with reality, that is with the known circumstances, simulated too.</p>
     <div class="uses">
 ${this.useCases.grid(this.useCases.observationCards("en"))}
     </div>
 
-    <h2>The observation file (advanced)</h2>
-    <p>Whether it stands for a testimony or for a reading (an interpretation) of it, an observation has properties of its own by which it is represented. These properties can be exported to a text file (JSON) at home, or published on a server of your choice where a UFO@home player or editor can read them.</p>
+    <h2>The sighting file (advanced)</h2>
+    <p>Whether it stands for a testimony or for a reading (an interpretation) of it, a sighting has properties of its own by which it is represented. These properties can be exported to a text file (JSON) at home, or published on a server of your choice where a UFO@home player or editor can read them.</p>
 
     <h3>Summary</h3>
     <div class="table-scroll">
@@ -190,7 +190,7 @@ ${this.useCases.grid(this.useCases.observationCards("en"))}
       <tr><td><code>version</code></td><td>The version of the format: <code>4</code> (see Versions of the format)</td></tr>
       <tr><td><code>id</code></td><td>Which account this is, unique across every recording anywhere: the day, then who saw it (<code>"1964-04-24-ZamoraLonnie"</code>), or where for an anonymous witness (<code>"1964-04-24-Socorro"</code>). What a case names it by is not this id but its event's own (see below).</td></tr>
       <tr><td><code>description</code></td><td>The account in prose — one string, or one per language (see below)</td></tr>
-      <tr><td><code>image</code>, <code>summary</code>, <code>summaryTime</code></td><td>What stands for the observation where it is only linked to and never played: the card a shared link shows (see <a href="/docs/share/">Sharing</a>). <code>image</code> is a picture, an address (absolute, relative to the file, or an RR0 path from the site root); <code>summary</code> a sentence or two, one string or one per language. Absent, the card shows the logo and says who saw it, in which case and when, as far as the file tells. <code>summaryTime</code> is the second of the recording at which the picture of the card is photographed (0 by default: the first image), for a recording whose first image does not show the phenomenon; only the project's capture tool reads it, never the player</td></tr>
+      <tr><td><code>image</code>, <code>summary</code>, <code>summaryTime</code></td><td>What stands for the sighting where it is only linked to and never played: the card a shared link shows (see <a href="/docs/share/">Sharing</a>). <code>image</code> is a picture, an address (absolute, relative to the file, or an RR0 path from the site root); <code>summary</code> a sentence or two, one string or one per language. Absent, the card shows the logo and says who saw it, in which case and when, as far as the file tells. <code>summaryTime</code> is the second of the recording at which the picture of the card is photographed (0 by default: the first image), for a recording whose first image does not show the phenomenon; only the project's capture tool reads it, never the player</td></tr>
       <tr><td><code>tags</code></td><td>A list of strings, written in English: they are technical terms, and two recordings that share one have to match on it. Each reader is shown them in their own language where a translation is known, which is the case today for ${this.tags()}. The list is not closed: anything else is shown as written, and classification codes (<code>"RR3"</code>, <code>"NL"</code>) or case references (<code>"Blue Book 8729"</code>) are written as they are. One changes the replay: <code>paralysis</code> keeps the witness's view still</td></tr>
       <tr><td><code>sources</code></td><td>Where the account can be read as it was given, in the shape of an <a href="https://www.npmjs.com/package/@rr0/data">RR0 source</a>: <code>[{ type, title, authors, url, publication: { publisher, time }, index }]</code>, <code>type</code> being <code>book</code> or <code>article</code>, or nothing for a web page or a post, which is then simply its <code>url</code>. Shown in the player's <q>?</q> panel, linked when it has an address; copied unchanged into an RR0 case</td></tr>
     </table>
@@ -224,7 +224,7 @@ ${this.useCases.grid(this.useCases.observationCards("en"))}
       <tr><td><code>durationText</code></td><td>The length as it was stated when it was not exact: an ISO 8601 duration with a doubt (<code>PT10M~</code>) or a range (<code>PT5M/PT10M</code>). <code>durationSeconds</code> is then the one length played at, chosen from it</td></tr>
       <tr><td><code>utcOffsetHours</code></td><td>The LEGAL time the witness's clock was on (+1 for France in 1965). Absent means it is approximated from the longitude, which cannot know legal time or a daylight-saving switch</td></tr>
       <tr><td><code>timeZone</code></td><td>The IANA zone the offset was derived from (<code>"Europe/Paris"</code>): the rule, where <code>utcOffsetHours</code> is the number it gave at that date. Only the number is read to place the sky; the zone is what lets the offset be derived again when the date changes</td></tr>
-      <tr><td><code>timeline</code></td><td>What was seen, instant by instant: one of an observation's most important properties, told on <a href="/docs/format/timeline/">its own page</a></td></tr>
+      <tr><td><code>timeline</code></td><td>What was seen, instant by instant: one of a sighting's most important properties, told on <a href="/docs/format/timeline/">its own page</a></td></tr>
     </table>
     </div>
 
@@ -374,7 +374,7 @@ ${this.useCases.grid(this.useCases.observationCards("en"))}
     <p><code>range</code> says how far what is known lets a value be, when that is more than the value: a number's least and greatest
       (<code>[50, 52]</code>), <code>null</code> on a side nothing bounds (<code>[350, null]</code>: at least 350, a distance behind the
       first obstacle, open beyond it), or a time's EDTF interval (<code>"1976-06/1976-07"</code>). The value is the one chosen within it to draw the
-      scene. A reading of the observation may move it anywhere within its range, and contradicts what is known beyond it; a stated or
+      scene. A reading of the sighting may move it anywhere within its range, and contradicts what is known beyond it; a stated or
       derived value with no range is what is known, an assumed one with none is free.</p>
 
     <h2>Checking a file</h2>

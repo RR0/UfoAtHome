@@ -361,7 +361,7 @@ ${DocsModulesPage.POINTS.map(row => `        <tr><td><code>${row.point}</code></
       weatherRules: [
         "<strong>Units.</strong> Cover and intensity go from 0 to 1, and the wind is in metres a second.",
         "<strong>The wind's direction is reversed.</strong> <code>windDirectionDeg</code> is where the wind blows <em>towards</em>, in degrees clockwise from north, while most services give where it comes from. Hence the 180° above.",
-        "<strong>One sample per point, in the same order.</strong> There is one per hour of the observation, up to 25. If your service can answer several instants in a single request, use that rather than this loop.",
+        "<strong>One sample per point, in the same order.</strong> There is one per hour of the sighting, up to 25. If your service can answer several instants in a single request, use that rather than this loop.",
         "<strong>No record is not a failure.</strong> Return <code>undefined</code> when the service has nothing for that place and date (the editor says so, and the fields stay editable), and throw when it could not be asked.",
         "<strong><code>source</code> is what the recording will keep.</strong> Its <code>id</code> is the one you declared, and its <code>url</code> the exact request, so that the value can be checked years later.",
         "<strong>The other fields are optional.</strong> Cloud layers, cloud base, humidity: see <a href=\"https://github.com/RR0/UfoAtHome/blob/master/src/engine/model/Weather.ts\"><code>Weather.ts</code></a>."
