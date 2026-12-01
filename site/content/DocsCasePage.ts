@@ -243,7 +243,6 @@ export class DocsCasePage extends DocsSection {
 
     <h2>${t.techHeading}</h2>
     <p>${t.techIntro}</p>
-    <p class="small">${this.excerptNote(language)}</p>
     <h3>${t.exampleHeading}</h3>
     <pre data-schema="case"><code>${EXAMPLE.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</code></pre>
     <h3>${t.caseHeading}</h3>${table(t.caseRows)}

@@ -784,7 +784,6 @@ interview.addEventListener("interviewchange", event => console.log(event.detail.
     <h4>${t.segmentHeading}</h4>
     <p>${t.segmentIntro}</p>${table(t.segmentRows)}
 
-    <p class="small">${this.excerptNote(language)}</p>
     <h4>${t.exampleHeading}</h4>
     <pre data-schema="interview"><code>${EXAMPLE.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</code></pre>
 

@@ -29,7 +29,6 @@ export class DocsFormatTimelinePage extends DocsFormatSubpage {
     return `
 <section class="band">
   <div class="wrap prose-wide">
-    <p class="small">${this.excerptNote(language)}</p>
 ${sections}
   </div>
 </section>

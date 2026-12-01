@@ -779,6 +779,12 @@ td { color: var(--ink-dim); }
     position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
   }
   .page-outline-back + details summary { padding-left: 0.8rem; }
+  /* While the page's title is still in sight, the bar names where its arrow leads ("← Documentation") rather than
+     "On this page"; once the title is gone, the arrow stands alone again and the title heads the bar. */
+  .page-outline-back:has(+ details .page-outline-label:not(.page-title)) .page-outline-back-text {
+    position: static; width: auto; height: auto; overflow: visible; clip-path: none;
+  }
+  .page-outline-back + details .page-outline-label:not(.page-title) { display: none; }
   .page-outline summary {
     display: flex; align-items: baseline; gap: 0.6rem; padding: 0.55rem clamp(1rem, 4vw, 2.5rem);
   }
@@ -850,3 +856,11 @@ body:has(a[data-concept="witness"]:is(:hover, :focus-visible)) .docs-map a[data-
 body:has(a[data-concept="witness"]:is(:hover, :focus-visible)) p a[data-concept="witness"] {
   background: var(--neutral-bg); outline: 2px solid var(--sky-dim); border-radius: 3px;
 }
+
+/* The file a JSON excerpt is from, and a (?) saying what can be done with it (ExcerptHeads). */
+.excerpt-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem; margin: 1rem 0 0.3rem; font-size: 0.85rem; color: var(--ink-dim); }
+.excerpt-head > code { font-size: 0.85rem; }
+.excerpt-hint { display: contents; }
+.excerpt-hint > summary { cursor: help; list-style: none; color: var(--sky); font-weight: 600; }
+.excerpt-hint > summary::-webkit-details-marker { display: none; }
+.excerpt-hint > p { flex-basis: 100%; margin: 0.2rem 0 0.2rem; max-width: 52rem; color: var(--ink-dim); }

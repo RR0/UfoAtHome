@@ -2,6 +2,7 @@ import { EmbedScript } from "../src/component/EmbedScript.js"
 import { Licence } from "./Licence.js"
 import { Headings } from "./Headings.js"
 import { Shots } from "./Shots.js"
+import { ExcerptHeads } from "./ExcerptHeads.js"
 import { OfflineKit } from "./OfflineKit.js"
 import { ShareCard } from "./ShareCard.js"
 import { PageOutline } from "./PageOutline.js"
@@ -89,6 +90,7 @@ export class Layout {
 
   private readonly headings = new Headings()
   private readonly shots = new Shots()
+  private readonly excerptHeads = new ExcerptHeads()
   private readonly outline = new PageOutline()
 
   constructor(private readonly pages: readonly SitePage[], private readonly version: string) {
@@ -206,7 +208,7 @@ export class Layout {
       : awaited
     const script = page.script?.(language)
     const app = meta.shell === "app"
-    let content = this.shots.insert(this.headings.withAnchors(page.render(language), words.sectionLink, this.anchors(page, language)), meta.slug, language)
+    let content = this.excerptHeads.insert(this.shots.insert(this.headings.withAnchors(page.render(language), words.sectionLink, this.anchors(page, language)), meta.slug, language), language)
     // The hero's way back goes to the top of the outline, when there is one (see PageOutline.render).
     const crumb = /<p class="eyebrow">\s*(<a class="crumb"[^>]*>[\s\S]*?<\/a>)\s*<\/p>/.exec(content)
     const outline = app ? undefined : this.outline.render(content, words.onThisPage, crumb?.[1])

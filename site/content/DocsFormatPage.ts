@@ -36,10 +36,10 @@ export class DocsFormatPage extends DocsSection {
   }
 
   private readonly lede: Said<string> = {
-    en: "The different types of observation in UFO@home.",
-    fr: "Les différents types d'observation dans UFO@home.",
-    es: "Los distintos tipos de observación en UFO@home.",
-    it: "I diversi tipi di osservazione in UFO@home."
+    en: "The different types of observation in UFO@home and their format.",
+    fr: "Les différents types d'observation dans UFO@home et leur format.",
+    es: "Los distintos tipos de observación en UFO@home y su formato.",
+    it: "I diversi tipi di osservazione in UFO@home e il loro formato."
   }
 
   /** The cards about an observation, the same as the documentation hub's (see DocsUseCases). */
@@ -181,14 +181,7 @@ ${this.useCases.grid(this.useCases.observationCards("en"))}
     </div>
 
     <h2>The observation file (advanced)</h2>
-    <p>Whether it stands for a testimony or for a reading (an interpretation) of it, an observation has properties of its own by which it is represented. These properties can be exported to a text file (JSON).</p>
-    <p>What follows is for whoever writes these files by hand, generates them or reads them in code. In the editor none of it has to be known.</p>
-    <p>A recording is a plain JSON file. Nothing in it is a binary blob, an id into a database, or a
-      reference to this site — you can write one by hand, generate one from your own archive, or diff
-      two of them in a code review.</p>
-    <p class="small">Every excerpt below is read-only, and each knows the format: put the caret inside
-      an object and press <kbd>Ctrl</kbd>+<kbd>Space</kbd> (<kbd>⌥</kbd>+<kbd>I</kbd> on a Mac) to
-      list every key that could go there, with what the model says of each.</p>
+    <p>Whether it stands for a testimony or for a reading (an interpretation) of it, an observation has properties of its own by which it is represented. These properties can be exported to a text file (JSON) at home, or published on a server of your choice where a UFO@home player or editor can read them.</p>
 
     <h3>Summary</h3>
     <div class="table-scroll">
@@ -484,16 +477,7 @@ ${this.useCases.grid(this.useCases.observationCards("fr"))}
     </div>
 
     <h2>Le fichier d'observation (avancé)</h2>
-    <p>Qu'elle représente un témoignage ou une lecture (une interprétation) de celui-ci, une observation dispose de propriétés qui permettent de la représenter. Ces propriétés peuvent être exportées dans un fichier texte (JSON).</p>
-    <p>Ce qui suit est pour qui écrit ces fichiers à la main, les génère ou les lit en code. Dans l'éditeur, rien de cela n'a besoin d'être connu.</p>
-    <p>Un enregistrement est un simple fichier JSON. Rien dedans n'est un blob binaire, un
-      identifiant dans une base de données, ni une référence à ce site — vous pouvez en écrire un à
-      la main, en engendrer depuis vos propres archives, ou en comparer deux dans une relecture de
-      code.</p>
-    <p class="small">Chaque extrait ci-dessous est en lecture seule, et chacun connaît le format :
-      placez le curseur dans un objet et faites <kbd>Ctrl</kbd>+<kbd>Espace</kbd>
-      (<kbd>⌥</kbd>+<kbd>I</kbd> sur Mac) pour lister toutes les clés qui pourraient y figurer, avec ce
-      que le modèle dit de chacune.</p>
+    <p>Qu'elle représente un témoignage ou une lecture (une interprétation) de celui-ci, une observation dispose de propriétés qui permettent de la représenter. Ces propriétés peuvent être exportées dans un fichier texte (JSON) chez vous, ou publiées sur un serveur de votre choix où un lecteur ou éditeur de UFO@home pourra les lire.</p>
 
     <h3>Résumé</h3>
     <div class="table-scroll">
@@ -797,14 +781,7 @@ ${this.useCases.grid(this.useCases.observationCards("es"))}
     </div>
 
     <h2>El archivo de observación (avanzado)</h2>
-    <p>Represente un testimonio o una lectura (una interpretación) de él, una observación tiene propiedades propias que permiten representarla. Esas propiedades pueden exportarse a un archivo de texto (JSON).</p>
-    <p>Lo que sigue es para quien escribe estos archivos a mano, los genera o los lee en código. En el editor no hace falta saber nada de ello.</p>
-    <p>Una grabación es un simple archivo JSON. Nada en ella es un blob binario, un identificador de
-      una base de datos ni una referencia a este sitio — puedes escribir una a mano, generarla desde tu
-      propio archivo, o comparar dos en una revisión de código.</p>
-    <p class="small">Cada extracto de abajo es de solo lectura, y cada uno conoce el formato: sitúa el
-      cursor dentro de un objeto y pulsa <kbd>Ctrl</kbd>+<kbd>Espacio</kbd> (<kbd>⌥</kbd>+<kbd>I</kbd> en un Mac) para
-      listar todas las claves que podrían ir allí, con lo que el modelo dice de cada una.</p>
+    <p>Represente un testimonio o una lectura (una interpretación) de él, una observación tiene propiedades propias que permiten representarla. Esas propiedades pueden exportarse a un archivo de texto (JSON) en tu equipo, o publicarse en un servidor de tu elección donde un reproductor o editor de UFO@home podrá leerlas.</p>
 
     <h3>Resumen</h3>
     <div class="table-scroll">
@@ -1104,14 +1081,7 @@ ${this.useCases.grid(this.useCases.observationCards("it"))}
     </div>
 
     <h2>Il file di osservazione (avanzato)</h2>
-    <p>Che rappresenti una testimonianza o una lettura (un'interpretazione) di essa, un'osservazione ha proprietà proprie che permettono di rappresentarla. Queste proprietà possono essere esportate in un file di testo (JSON).</p>
-    <p>Quanto segue è per chi scrive questi file a mano, li genera o li legge nel codice. Nell'editor non serve conoscerne nulla.</p>
-    <p>Una registrazione è un semplice file JSON. Niente al suo interno è un blob binario, un
-      identificativo in un database o un riferimento a questo sito — puoi scriverne una a mano,
-      generarla dal tuo archivio, o confrontarne due in una revisione del codice.</p>
-    <p class="small">Ogni estratto qui sotto è in sola lettura, e ognuno conosce il formato: metti il
-      cursore dentro un oggetto e premi <kbd>Ctrl</kbd>+<kbd>Spazio</kbd> (<kbd>⌥</kbd>+<kbd>I</kbd> su Mac) per
-      elencare tutte le chiavi che potrebbero stare lì, con ciò che il modello dice di ciascuna.</p>
+    <p>Che rappresenti una testimonianza o una lettura (un'interpretazione) di essa, un'osservazione ha proprietà proprie che permettono di rappresentarla. Queste proprietà possono essere esportate in un file di testo (JSON) sul tuo computer, o pubblicate su un server di tua scelta dove un lettore o un editor di UFO@home potrà leggerle.</p>
 
     <h3>Riepilogo</h3>
     <div class="table-scroll">
