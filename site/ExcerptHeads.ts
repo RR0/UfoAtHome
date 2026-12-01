@@ -40,8 +40,7 @@ export class ExcerptHeads {
   }
 
   /**
-   * The file an excerpt is from, by the format it is checked against: `data-schema` when it names one, a case for an excerpt that is not
-   * a recording (`data-json="none"`, the cases that list readings), and a recording otherwise.
+   * The file an excerpt is from, by the format it is checked against: `data-schema` when it names one, and a recording otherwise.
    */
   private fileOf(attributes: string): string {
     const schema = /\bdata-schema="([^"]*)"/.exec(attributes)?.[1]
@@ -51,6 +50,6 @@ export class ExcerptHeads {
     if (schema) {
       return `${schema}.json`
     }
-    return /\bdata-json="none"/.test(attributes) ? "case.json" : "sighting.json"
+    return "sighting.json"
   }
 }

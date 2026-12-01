@@ -94,7 +94,7 @@ ${sections}
       is not part of the account: it is another observation, the one that took place as its author holds
       it. So it is listed in the case like the original, as an event of type <code>sighting</code>, marked as a
       reading by <code>interpretationOf</code>, and has a recording of its own at <code>url</code>:</p>
-    <pre data-json="none"><code>{
+    <pre data-schema="case"><code>{
   "id": "McMinnville1950",
   "events": [
     { "type": "event", "eventType": "sighting", "id": "trent", "title": "Paul Trent", "url": "observer-mcminnville.json" },
@@ -221,7 +221,7 @@ ${sections}
       son auteur. Elle est donc listée dans le dossier comme l'original, en événement de type
       <code>sighting</code>, marqué comme lecture par <code>interpretationOf</code>, et a un enregistrement à elle à
       <code>url</code> :</p>
-    <pre data-json="none"><code>{
+    <pre data-schema="case"><code>{
   "id": "McMinnville1950",
   "events": [
     { "type": "event", "eventType": "sighting", "id": "trent", "title": "Paul Trent", "url": "observer-mcminnville.json" },
@@ -346,7 +346,7 @@ ${sections}
       ponerla a prueba) no forma parte del relato: es otra observación, la que ocurrió tal como la sostiene su autor.
       Por eso se lista en el caso como el original, como un evento de tipo <code>sighting</code>, marcado como lectura
       con <code>interpretationOf</code>, y tiene una grabación propia en <code>url</code>:</p>
-    <pre data-json="none"><code>{
+    <pre data-schema="case"><code>{
   "id": "McMinnville1950",
   "events": [
     { "type": "event", "eventType": "sighting", "id": "trent", "title": "Paul Trent", "url": "observer-mcminnville.json" },
@@ -469,7 +469,7 @@ ${sections}
       metterla alla prova) non fa parte del resoconto: è un'altra osservazione, quella che c'è stata come la sostiene il
       suo autore. Perciò è elencata nel caso come l'originale, come evento di tipo <code>sighting</code>, contrassegnato
       come lettura da <code>interpretationOf</code>, e ha una registrazione propria a <code>url</code>:</p>
-    <pre data-json="none"><code>{
+    <pre data-schema="case"><code>{
   "id": "McMinnville1950",
   "events": [
     { "type": "event", "eventType": "sighting", "id": "trent", "title": "Paul Trent", "url": "observer-mcminnville.json" },

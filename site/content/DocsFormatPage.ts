@@ -257,7 +257,7 @@ ${this.useCases.grid(this.useCases.observationCards("en"))}
       title, date and classification, and lists everything that happened in it as
       <code>events</code>. Its events of type <code>sighting</code> are its accounts, each pointing
       at one witness's recording:</p>
-    <pre data-json="none"><code>{
+    <pre data-schema="case"><code>{
   "id": "ChilesWhitted",
   "title": "Chiles et Whitted",
   "time": "1948-07-24 02:45",
@@ -554,7 +554,7 @@ ${this.useCases.grid(this.useCases.observationCards("fr"))}
       la date et la classification du dossier, et liste tout ce qui lui est arrivé en
       <code>events</code>. Ses événements de type <code>sighting</code> sont ses comptes rendus, chacun
       pointant vers l'enregistrement d'un témoin :</p>
-    <pre data-json="none"><code>{
+    <pre data-schema="case"><code>{
   "id": "ChilesWhitted",
   "title": "Chiles et Whitted",
   "time": "1948-07-24 02:45",
@@ -859,7 +859,7 @@ ${this.useCases.grid(this.useCases.observationCards("es"))}
       título, la fecha y la clasificación del caso, y enumera todo lo que ocurrió en él como
       <code>events</code>. Sus eventos de tipo <code>sighting</code> son sus relatos, cada uno apuntando
       a la grabación de un testigo:</p>
-    <pre data-json="none"><code>{
+    <pre data-schema="case"><code>{
   "id": "ChilesWhitted",
   "title": "Chiles et Whitted",
   "time": "1948-07-24 02:45",
@@ -1160,7 +1160,7 @@ ${this.useCases.grid(this.useCases.observationCards("it"))}
       titolo, la data e la classificazione del caso, ed elenca tutto ciò che vi è accaduto come
       <code>events</code>. I suoi eventi di tipo <code>sighting</code> sono i suoi resoconti, ciascuno dei quali
       punta alla registrazione di un testimone:</p>
-    <pre data-json="none"><code>{
+    <pre data-schema="case"><code>{
   "id": "ChilesWhitted",
   "title": "Chiles et Whitted",
   "time": "1948-07-24 02:45",
