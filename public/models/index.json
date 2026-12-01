@@ -2522,6 +2522,20 @@
       }
     },
     {
+      "id": "neighbor-dog",
+      "kind": "animal",
+      "name": "Dog, standing (a farm dog of middle size)",
+      "file": "neighbor-dog/scene.glb",
+      "headingOffsetDeg": 180,
+      "sizeM": { "widthM": 0.23, "lengthM": 1.0, "heightM": 0.55 },
+      "credit": {
+        "title": "dog (simplified to 15,800 triangles, its colour texture 1024 px, specular-glossiness turned into metal-roughness)",
+        "author": "neighbor",
+        "license": "CC BY 4.0",
+        "sourceUrl": "https://sketchfab.com/3d-models/dog-e395f26615ca445ab32f01ded17ff3bf"
+      }
+    },
+    {
       "id": "ufoathome-drone-quadcopter",
       "kind": "aircraft",
       "name": "Consumer quadcopter drone (DJI Mavic size)",
