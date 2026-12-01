@@ -1119,6 +1119,27 @@ export class CaseEditorElement extends HTMLElement {
     this.refreshRow()
     void this.showPassages(track)
     void this.showInterviewSources()
+    this.showUncertainParts(track)
+  }
+
+  /**
+   * Gives the observation on show the parts of the case's uncertain conditions that are said of it (see SightingEditorElement.uncertainParts):
+   * its dates, its places. None for a reading, which reads an account's.
+   */
+  private showUncertainParts(track: CaseTrack): void {
+    const session = this.session
+    const panel = this.byId("scenario-sweep") as ScenarioSweepElement
+    if (typeof panel.releaseParts === "function") panel.releaseParts()
+    if (!session || track.kind !== "observer" || typeof panel.conditionsPart !== "function") {
+      this.editor.uncertainParts = undefined
+      return
+    }
+    this.editor.uncertainParts = {
+      time: panel.conditionsPart("time"),
+      places: panel.conditionsPart("places"),
+      timeStated: () => session.json.conditions?.time !== undefined,
+      placesStated: () => session.json.conditions?.places !== undefined
+    }
   }
 
   private passagesToken = 0
@@ -2281,6 +2302,7 @@ export class CaseEditorElement extends HTMLElement {
         else delete session.json.conditions
         session.touch()
         this.scheduleDirtyCheck()
+        this.editor.refreshUncertainParts()
       }
     })
   }

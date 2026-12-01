@@ -244,12 +244,13 @@ this note keeps the old word where it records what was found before.
   reading's verdict and its scenarios (`*` marks those kept), then the alerts; `--write` writes the kept scenarios as readings
   beside the case and adds them after their account's readings. Behind a proxy (the sandbox), Node's `fetch` needs
   `NODE_USE_ENV_PROXY=1`.
-- The case editor, under the events (`rr0-scenario-sweep`): its fold "What the case leaves open" (`UncertainConditionsForm`, 2026-11-29)
-  writes the `conditions` themselves (the two instants, a day or an instant, how they are gone through, why; each candidate place with
-  its name, latitude, longitude, why and the accounts it is for; whether each account's own place is played; which scenarios are
-  offered), unfolded at first when the case states none; the block goes from the case when nothing is left open. A button plays every
-  scenario, each reading's verdict is shown with its scenarios, the telling ones ticked; the ticked ones are added to the case as
-  readings, titled in four languages.
+- The case editor writes the `conditions` themselves where they are said of an observation (`UncertainConditionsForm`, 2026-11-29; moved
+  2026-12-01): its dates (the two instants, a day or an instant, how they are gone through, why) under its start, in its Date, while that
+  date is imprecise or the case states some; its places (each candidate with its name, latitude, longitude, why and the accounts it is
+  for; whether each account's own place is played) under its place, in its Place, while its switch says it uncertain or the case states
+  some. The block goes from the case when nothing is left open. Under the events (`rr0-scenario-sweep`), shown only while something is
+  open: which scenarios are offered, and a button that plays every scenario; each reading's verdict is shown with its scenarios, the
+  telling ones ticked; the ticked ones are added to the case as readings, titled in four languages.
 - `CandidateSearch` now also tries a **date shifted** by a day either way (2 % of witnesses, 2.05 σ, `single`) and a **heading
   mirrored** east for west (argued, 2.5 σ): only when that brings the account nearer, and contested at best.
 

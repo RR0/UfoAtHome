@@ -2115,6 +2115,12 @@ export class SightingEditorElement extends HTMLElement {
     // Before anything under it: a field pointed at for a passage is picked, not edited (see pointSource).
     this.shadow.addEventListener("click", event => this.pointed(event), true)
     this.shadow.getElementById("point-cancel")!.addEventListener("click", () => this.endPointing(undefined))
+    // The date made imprecise shows the dates a case may leave open; the place said uncertain, its places (see uncertainParts).
+    this.shadow.addEventListener("datemodechange", () => this.refreshUncertainParts())
+    this.shadow.getElementById("place-uncertain")!.addEventListener("click", () => {
+      this.placeUncertainAsked = !this.placeUncertainAsked
+      this.refreshUncertainParts()
+    })
     this.shapeRotationInput.addEventListener("input", () => this.updateShapeRotation())
     this.apparentWidthInput.addEventListener("input", () => this.typing(this.apparentWidthInput, () => this.onApparentWidthInput()))
     this.realWidthInput.addEventListener("input", () => this.typing(this.realWidthInput, () => this.onRealWidthInput()))
@@ -6676,6 +6682,7 @@ export class SightingEditorElement extends HTMLElement {
     // Each date opens the way it can be said: precise (the picker) for an exact full instant, EDTF (the text) for anything less or in doubt. Its own toggle changes that after.
     this.startDate.setPrecise(EdtfDateField.opensPrecise(event.time))
     this.endDate.setPrecise(EdtfDateField.opensPrecise(event.endTime))
+    this.refreshUncertainParts()
   }
 
   private syncObservationTimeFields(): void {
@@ -8100,6 +8107,40 @@ export class SightingEditorElement extends HTMLElement {
   set interviewSources(interviews: SourceChoices["interviews"]) {
     this.saidInterviews = interviews
     this.witnessErrorView?.refreshFields()
+  }
+
+  /** What a case leaves open of this observation's date and place, and whether it states some (see uncertainParts). */
+  private uncertain?: { time: HTMLElement, places: HTMLElement, timeStated: () => boolean, placesStated: () => boolean }
+  /** The place said uncertain by its switch, before any place it may have been is stated. */
+  private placeUncertainAsked = false
+
+  /**
+   * What the case this observation is in leaves open of its date and place, as parts of a form (see ScenarioSweepElement.conditionsPart),
+   * shown where they are said: the dates under its start while that is imprecise or the case states some, the places under its place
+   * while it is said uncertain (its switch) or the case states some (dicté 2026-12-01 : « que si les lieux et/ou date sont incertains »).
+   * None outside a case.
+   */
+  set uncertainParts(parts: { time: HTMLElement, places: HTMLElement, timeStated: () => boolean, placesStated: () => boolean } | undefined) {
+    this.uncertain = parts
+    this.placeUncertainAsked = false
+    this.shadow.getElementById("uncertain-time")!.replaceChildren(...(parts ? [parts.time] : []))
+    this.shadow.getElementById("uncertain-place")!.replaceChildren(...(parts ? [parts.places] : []))
+    this.refreshUncertainParts()
+  }
+
+  /** Shows or hides the parts as the date's way and what the case states now say. */
+  refreshUncertainParts(): void {
+    const parts = this.uncertain
+    const date = this.shadow.querySelector<HTMLElement & { precise?: boolean }>('rr0-date-input[name="obs-time"]')
+    const imprecise = date?.precise === false
+    this.shadow.getElementById("uncertain-time")!.hidden = !parts || !(parts.timeStated() || imprecise)
+    const placeOpen = parts !== undefined && (parts.placesStated() || this.placeUncertainAsked)
+    this.shadow.getElementById("uncertain-place")!.hidden = !placeOpen
+    const toggle = this.shadow.getElementById("place-uncertain")!
+    toggle.hidden = !parts
+    toggle.textContent = placeOpen ? this.messages.placeUncertain : this.messages.placeCertain
+    // Stated, the places are taken back in the form, not by the switch: it would hide what the case still says.
+    toggle.toggleAttribute("disabled", parts?.placesStated() === true)
   }
 
   /** The fields of the values a passage may be the source of, by the last step of their path (see placeOfValue). */
@@ -12586,6 +12627,7 @@ export class SightingEditorElement extends HTMLElement {
 
   private applyMessages(messages: SightingEditorMessages): void {
     this.worded = true
+    queueMicrotask(() => this.refreshUncertainParts())
     // The constructor's very first shape gets its auto-generated title (see shapeLabel/
     // shapeTitleInput's own doc comments) synchronously, before this async locale load can ever
     // resolve — English's baked-in default, same as every other label here, EXCEPT this one gets

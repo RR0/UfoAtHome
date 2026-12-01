@@ -16,6 +16,9 @@ import type { SightingLabels } from "./SightingLabels.js"
 export interface SightingEditorMessages extends SectionFoldMessages, TimelineTracksMessages, InputFileMessages, PositionInputMessages, SightingLabels {
   sectionIndex: string
   /** A passage of an interview is being linked to a value (see SightingEditorElement.pointSource): what to do, with the passage as {quote}. */
+  /** Whether the place of an observation is certain, as its switch says it (see uncertainParts). */
+  placeCertain: string
+  placeUncertain: string
   pointValue: string
   pointCancel: string
   /** Said once linked, with the field's name as {field}. */

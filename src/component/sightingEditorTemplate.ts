@@ -8,6 +8,7 @@ import { WindowClose } from "./WindowClose.js"
 import { SectionFolds } from "./SectionFolds.js"
 import { ColumnResize } from "./ColumnResize.js"
 import { TimelineTracks } from "./TimelineTracks.js"
+import { UncertainConditionsForm } from "./UncertainConditionsForm.js"
 import { EventsPanel } from "./EventsPanel.js"
 import { SceneFieldOverlay } from "./SceneFieldOverlay.js"
 import { WitnessErrorView } from "./WitnessErrorView.js"
@@ -277,11 +278,14 @@ export const html = `
       <label><span id="label-place-name"></span>
         <input id="placeName" type="text" autocomplete="off" class="place-name"/></label>
       <button id="search-place" type="button"></button>
+      <!-- Whether the place is certain: uncertain, the places it may have been are said under (see uncertainParts). In a case only. -->
+      <button id="place-uncertain" type="button" class="place-uncertain" hidden></button>
       <label id="place-match-row" hidden><span id="label-place-match"></span> <select id="placeMatch"></select></label>
       <!-- "2 lieux trouvés selon [Nominatim]" — the picker sits where the count is reported, not in
            a settings drawer: who answered is part of the answer. See DataSource.ts. -->
       <output id="place-status" class="place-status" for="placeName"><span id="place-status-text"></span><span id="place-source-row" class="inline-source" hidden></span></output>
     </div>
+    <div id="uncertain-place" class="uncertain-part" hidden></div>
     <div class="form-section">
     <h3 class="section-title"><span id="label-section-coordinates"></span></h3>
     <!-- As degrees, or from a decor object ("20 m south of the house"): see PositionInputElement. The fields keep the ids lat and lng. -->
@@ -383,6 +387,8 @@ export const html = `
            end of the value, or before one of its parts, as @rr0/time reads it: see parseEdtfTime). See DateInputElement
            for the controls it makes (obs-time-native, obs-time) and the button that swaps them. -->
       <rr0-date-input name="obs-time"></rr0-date-input></label>
+    <!-- The dates a case leaves open, shown while this date is imprecise or the case states some (see uncertainParts). -->
+    <div id="uncertain-time" class="uncertain-part" hidden></div>
     <label><span id="label-observation-end-time"></span>
       <rr0-date-input name="obs-end-time"></rr0-date-input></label>
     <!-- Beside the dates it reads, not after the duration, and never held back: a time read in the wrong zone is hours off.
@@ -875,7 +881,7 @@ export const html = `
 </div>
 `
 
-export const css = `${InputFont.CSS}${ElementList.CSS}${Icons.CSS}${WindowClose.CSS}${SectionFolds.CSS}${SectionFolds.INDEX_CSS}${ColumnResize.CSS}${TimelineTracks.CSS}${EventsPanel.CSS}${SceneFieldOverlay.CSS}${WitnessErrorView.CSS}${CandidatesView.CSS}
+export const css = `${UncertainConditionsForm.CSS}${InputFont.CSS}${ElementList.CSS}${Icons.CSS}${WindowClose.CSS}${SectionFolds.CSS}${SectionFolds.INDEX_CSS}${ColumnResize.CSS}${TimelineTracks.CSS}${EventsPanel.CSS}${SceneFieldOverlay.CSS}${WitnessErrorView.CSS}${CandidatesView.CSS}
 :host {
   color-scheme: light dark;
   display: block;
@@ -1273,6 +1279,11 @@ input.invalid {
 }
 /* Wide enough for a real place name with its region and country, which is what gets stored (see
    PlaceMatch.name) — a name short enough to fit a default input is exactly the ambiguous kind. */
+.uncertain-part { grid-column: 1 / -1; }
+.uncertain-part[hidden] { display: none; }
+/* Said as the date's precise/imprecise is (see DateInputElement's .edtf-mode): a word with a link's underline, nothing of a button. */
+.place-uncertain { min-height: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; }
+.place-uncertain[hidden] { display: none; }
 .place-name {
   width: 24em;
 }

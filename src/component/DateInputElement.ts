@@ -92,6 +92,9 @@ export class DateInputElement extends HTMLElement {
     help.addEventListener("click", () => this.toggleHelp())
     // How the date is said is part of its label (see .edtf-mode): saying it another way goes on to the field that says it so.
     mode.addEventListener("click", () => this.focus())
+    // Said once the field has changed its way (its own listener, set before): what depends on a date being imprecise follows (an
+    // observation's uncertain dates, see SightingEditorElement.uncertainParts).
+    mode.addEventListener("click", () => this.dispatchEvent(new CustomEvent("datemodechange", { detail: { precise: this.precise }, bubbles: true, composed: true })))
     this.shown = undefined
     this.fillHelp()
   }

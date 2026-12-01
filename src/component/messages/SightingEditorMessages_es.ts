@@ -161,6 +161,8 @@ export const sightingEditorMessages_es: SightingEditorMessages = {
   positionBasisFitted: "ajustada",
   positionBasisField: "Base",
   positionRationaleField: "Justificación",
+  placeCertain: "lugar cierto",
+  placeUncertain: "lugar incierto",
   pointValue: "Haga clic en el valor que dice este pasaje: {quote}",
   pointCancel: "Cancelar",
   pointDone: "Vinculado a «{field}».",

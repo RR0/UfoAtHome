@@ -8,7 +8,7 @@ import type { WindSource } from "../engine/scenario/WindProfiles.js"
 import { HostLocale, selectLocale } from "../i18n/locale.js"
 import { HintElement } from "./HintElement.js"
 import { ScenarioSweepWords } from "./ScenarioSweepWords.js"
-import { UncertainConditionsForm } from "./UncertainConditionsForm.js"
+import { UncertainConditionsForm, type UncertainConditionsPart } from "./UncertainConditionsForm.js"
 import { InputFont } from "./InputFont.js"
 import type { ScenarioSweepMessages } from "./messages/ScenarioSweepMessages.js"
 import { SCENARIO_SWEEP_MESSAGES, UFO_SUPPORTED_LANGUAGES, type UfoLanguage } from "./messages/index.js"
@@ -31,8 +31,10 @@ export interface ScenarioSweepHost {
  * the scenarios it was played in, the telling ones ticked; those ticked are added to the case as readings when asked. The alerts of the
  * sky follow.
  *
- * The conditions themselves are stated in a form above it (see UncertainConditionsForm), where the host lets them be written; shown only
- * for a case that states them otherwise. The sweep's code, the archive of the wind and the relief are fetched when it is run.
+ * Shown only while the case leaves something open (dicté 2026-12-01 : « ne devrait être montré que si les lieux et/ou date sont
+ * incertains »). What is open is stated where it is said of an observation, its dates in its Date, its places in its Place (see
+ * conditionsPart); here, only which scenarios are offered with the results. The sweep's code, the archive of the wind and the relief are
+ * fetched when it is run.
  */
 export class ScenarioSweepElement extends HTMLElement {
   static readonly TAG = "rr0-scenario-sweep"
@@ -74,8 +76,8 @@ ${HintElement.CSS}
   private error?: string
   private note?: string
   private opened = false
-  /** Whether the form of the conditions is unfolded: at first, when the case states none yet. */
-  private formOpened?: boolean
+  /** The parts of the form shown elsewhere (see conditionsPart), drawn once the words have come. */
+  private readonly parts: { part: UncertainConditionsPart, holder: HTMLElement }[] = []
   /** The scenarios ticked, by reading and scenario id. */
   private readonly ticked = new Set<string>()
   /** The wind archive of the last sweep, kept for the readings it writes. */
@@ -97,13 +99,47 @@ ${HintElement.CSS}
   /** The case to sweep. Its last results are kept until it is swept again. */
   show(host: ScenarioSweepHost): void {
     this.host = host
+    for (const { part, holder } of this.parts) this.drawPart(part, holder)
     this.draw()
+  }
+
+  /**
+   * A part of the conditions' form (the dates, the places), for the host to show where it belongs: in an observation's Date and Place.
+   * Written through the host, as the whole form was; drawn once the words have come.
+   */
+  conditionsPart(part: UncertainConditionsPart): HTMLElement {
+    const holder = document.createElement("div")
+    this.parts.push({ part, holder })
+    this.drawPart(part, holder)
+    return holder
+  }
+
+  /** Lets go of the parts given so far: the observation they were shown in is no longer on show. */
+  releaseParts(): void {
+    this.parts.length = 0
+  }
+
+  private drawPart(part: UncertainConditionsPart, holder: HTMLElement): void {
+    const m = this.messages
+    const host = this.host
+    if (!m || !host?.setConditions) return
+    const form = new UncertainConditionsForm({
+      conditions: () => host.caseJson().conditions,
+      set: next => {
+        host.setConditions!(next)
+        this.draw()
+      },
+      accounts: () => this.accounts(),
+      messages: () => m.form
+    }, part)
+    holder.replaceChildren(form.element())
   }
 
   private async loadLocale(): Promise<void> {
     const language = selectLocale(HostLocale.preferencesFor(this), UFO_SUPPORTED_LANGUAGES) as UfoLanguage
     this.messages = await SCENARIO_SWEEP_MESSAGES.load(language)
     this.language = language
+    for (const { part, holder } of this.parts) this.drawPart(part, holder)
     this.draw()
   }
 
@@ -213,7 +249,7 @@ ${HintElement.CSS}
     const host = this.host
     const conditions = host?.caseJson().conditions
     const editable = !!host?.setConditions
-    this.hidden = !conditions && !editable
+    this.hidden = !conditions
     if (!m || !host || this.hidden) {
       this.shadowRoot!.replaceChildren()
       return
@@ -240,12 +276,9 @@ ${HintElement.CSS}
     if (this.state === "running") actions.append(Object.assign(document.createElement("span"), { textContent: m.running.replace("{done}", String(this.progress.done)).replace("{total}", String(this.progress.total || "…")) }))
     if (this.state === "failed") actions.append(Object.assign(document.createElement("span"), { className: "note", textContent: m.failed.replace("{error}", this.error ?? "") }))
     details.append(summary)
+    // Which scenarios are offered with the results: the rest of what is open is said in the observations.
     if (editable) {
-      const fold = document.createElement("details")
-      fold.className = "conditions"
-      fold.open = this.formOpened ?? !conditions
-      fold.addEventListener("toggle", () => { this.formOpened = fold.open })
-      const form = new UncertainConditionsForm({
+      const keep = new UncertainConditionsForm({
         conditions: () => host.caseJson().conditions,
         set: next => {
           host.setConditions!(next)
@@ -253,9 +286,8 @@ ${HintElement.CSS}
         },
         accounts: () => this.accounts(),
         messages: () => m.form
-      })
-      fold.append(Object.assign(document.createElement("summary"), { textContent: m.form.heading }), form.element())
-      details.append(fold)
+      }, "keep")
+      details.append(keep.element())
     }
     details.append(open, actions)
     if (this.result && this.state !== "running") details.append(...this.results(this.result, m, this.words(m)))

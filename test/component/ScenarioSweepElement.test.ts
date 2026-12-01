@@ -49,7 +49,7 @@ describe("The sweep of a case's uncertain place and date, in its editor", () => 
     expect(element.hidden).toBe(true)
   })
 
-  it("states what the case leaves open in a form, when the case can be written: dates, candidate places and the accounts they are for", async () => {
+  it("is shown only while the case leaves something open, which its parts state where the host shows them: dates, candidate places and the accounts they are for", async () => {
     ScenarioSweepElement.register()
     const element = document.createElement(ScenarioSweepElement.TAG) as ScenarioSweepElement
     document.body.append(element)
@@ -63,24 +63,28 @@ describe("The sweep of a case's uncertain place and date, in its editor", () => 
         written.push(structuredClone(conditions))
       }
     })
-    await expect.poll(() => element.shadowRoot!.querySelector(".conditions-form")).toBeTruthy()
+    // The dates in an observation's Date, the places in its Place (see SightingEditorElement.uncertainParts).
+    const dates = element.conditionsPart("time")
+    const places = element.conditionsPart("places")
+    document.body.append(dates, places)
+    await expect.poll(() => dates.querySelector(".conditions-form")).toBeTruthy()
     const root = element.shadowRoot!
-    expect(element.hidden).toBe(false)
-    expect(root.textContent).toContain("The case states no uncertain place or date")
-    expect(root.querySelector<HTMLButtonElement>("button.pill")!.disabled).toBe(true)
+    // Nothing open: the panel is not shown.
+    expect(element.hidden).toBe(true)
     const type = (field: HTMLInputElement | HTMLTextAreaElement, value: string) => {
       field.value = value
       field.dispatchEvent(new Event("input"))
     }
-    const [from, to] = [...root.querySelectorAll<HTMLInputElement>("input[type=datetime-local]")]
+    const [from, to] = [...dates.querySelectorAll<HTMLInputElement>("input[type=datetime-local]")]
     type(from, "2020-04-15T12:00")
     expect(json.conditions).toBeUndefined()
     type(to, "2020-04-16T23:00")
     expect(json.conditions).toEqual({ time: { from: "2020-04-15T12:00", to: "2020-04-16T23:00" } })
+    expect(element.hidden).toBe(false)
     expect(root.querySelector<HTMLButtonElement>("button.pill")!.disabled).toBe(false)
     expect(root.textContent).toContain("Open: 0 candidate places")
-    ;[...root.querySelectorAll<HTMLButtonElement>("button")].find(button => button.textContent === "Add a candidate place")!.click()
-    const box = root.querySelector(".candidate")!
+    ;[...places.querySelectorAll<HTMLButtonElement>("button")].find(button => button.textContent === "Add a candidate place")!.click()
+    const box = places.querySelector(".candidate")!
     type(box.querySelector<HTMLInputElement>("input.name")!, "Far away")
     const [lat, lng] = [...box.querySelectorAll<HTMLInputElement>("input.coordinate")]
     type(lat, "30")
@@ -91,11 +95,12 @@ describe("The sweep of a case's uncertain place and date, in its editor", () => 
     tick.dispatchEvent(new Event("change"))
     expect(json.conditions!.places).toEqual({ candidates: [{ id: "place", place: { name: "Far away", locations: [{ lat: 30, lng: 2 }] }, rationale: "the road the witness named", for: ["w1"] }] })
     expect(root.textContent).toContain("Open: 1 candidate places")
-    // Its dates emptied and its place removed, the case leaves nothing open.
+    // Its dates emptied and its place removed, the case leaves nothing open, and the panel goes.
     type(from, "")
-    ;[...root.querySelectorAll<HTMLButtonElement>("button")].find(button => button.textContent === "Remove")!.click()
+    ;[...places.querySelectorAll<HTMLButtonElement>("button")].find(button => button.textContent === "Remove")!.click()
     expect(json.conditions).toBeUndefined()
     expect(written.at(-1)).toBeUndefined()
+    expect(element.hidden).toBe(true)
   })
 
   it("plays every scenario, says each reading's verdict and the sky's alerts, and keeps the scenarios ticked", async () => {

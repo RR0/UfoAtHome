@@ -4,6 +4,9 @@ import { NumberFields } from "./NumberFields.js"
 import { QuantityInputElement } from "./QuantityInputElement.js"
 import type { ScenarioSweepFormMessages } from "./messages/ScenarioSweepMessages.js"
 
+/** A part of the form, shown where it belongs (see UncertainConditionsForm's constructor). */
+export type UncertainConditionsPart = "time" | "places" | "keep"
+
 /** What the form edits, and what it says it with. */
 export interface UncertainConditionsFormHost {
   /** The conditions as the case states them now. */
@@ -50,7 +53,11 @@ export class UncertainConditionsForm {
 
   private readonly root = document.createElement("div")
 
-  constructor(private readonly host: UncertainConditionsFormHost) {
+  /**
+   * @param part The part of the form drawn: the dates in an observation's Date, the places in its Place, what is kept with the scenarios'
+   * results in the case (see ScenarioSweepElement.conditionsPart); all of it when none.
+   */
+  constructor(private readonly host: UncertainConditionsFormHost, private readonly part?: UncertainConditionsPart) {
     this.root.className = "conditions-form"
   }
 
@@ -63,9 +70,11 @@ export class UncertainConditionsForm {
   private draw(): void {
     const m = this.host.messages()
     const c = this.host.conditions() ?? {}
-    this.root.replaceChildren(
-      Object.assign(document.createElement("p"), { className: "note", textContent: m.intro }),
-      this.timeSet(c, m), this.placesSet(c, m), this.keepRow(c, m))
+    const part = this.part
+    this.root.replaceChildren(...part === "time" ? [this.timeSet(c, m)]
+      : part === "places" ? [this.placesSet(c, m)]
+      : part === "keep" ? [this.keepRow(c, m)]
+      : [Object.assign(document.createElement("p"), { className: "note", textContent: m.intro }), this.timeSet(c, m), this.placesSet(c, m), this.keepRow(c, m)])
   }
 
   private timeSet(c: UncertainConditionsJson, m: ScenarioSweepFormMessages): HTMLElement {
