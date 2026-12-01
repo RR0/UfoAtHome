@@ -18,6 +18,7 @@ export const caseMessages_es: CaseMessages = {
   interpretationOf: "Lectura de",
   passagesHeading: "Relatado en",
   byAuthor: "por",
+  readingBy: "según",
   linkAnd: "y",
   caseSummary: "Lo que este caso dice de sí mismo",
   editCase: "Editar este caso",

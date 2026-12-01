@@ -19,6 +19,11 @@ export interface CaseTimelineWords {
   linkAnd: string
   /** Before the authors a card names: "… by Z". */
   byAuthor: string
+  /**
+   * Before the authors of a reading: "… after Z". Not "by": the reading is what UFO@home made of their hypothesis, and "by" would say
+   * they made, or vouched for, the simulation shown.
+   */
+  readingBy: string
 }
 
 /** One card of the chronology, as its host says it: nothing here knows a case file. */
@@ -401,7 +406,7 @@ button.event-mark:focus-visible { outline: 2px solid var(--tl-sky); outline-offs
       said.push(`${card.links.heading} `, ...refs.flatMap((ref, rank) =>
         rank === 0 ? [ref] : [document.createTextNode(rank === refs.length - 1 ? ` ${words.linkAnd} ` : ", "), ref]))
     }
-    if (card.by) said.push(`${said.length > 0 ? " " : ""}${words.byAuthor} ${card.by}`)
+    if (card.by) said.push(`${said.length > 0 ? " " : ""}${card.kind === "reading" ? words.readingBy : words.byAuthor} ${card.by}`)
     return said
   }
 

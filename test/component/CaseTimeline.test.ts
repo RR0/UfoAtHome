@@ -8,7 +8,7 @@ interface Item {
   reads?: string
 }
 
-const words = { kindObservation: "Observation", kindReading: "Reading", kindInterview: "Interview", openEvent: "Open", linkAnd: "and", byAuthor: "by" }
+const words = { kindObservation: "Observation", kindReading: "Reading", kindInterview: "Interview", openEvent: "Open", linkAnd: "and", byAuthor: "by", readingBy: "after" }
 
 describe("CaseTimeline", () => {
   it("puts an undated reading after the account it reads, and an account before its readings at the same time", () => {
@@ -99,7 +99,7 @@ describe("CaseTimeline", () => {
     const cards = [...list.querySelectorAll<HTMLElement>(".event-card")]
     expect(cards.map(card => card.dataset.kind)).toEqual(["observation", "observation", "observation", "reading"])
     expect(cards[3].dataset.open).toBe("")
-    expect(cards[3].querySelector(".event-links")!.textContent).toBe("Reading of A, B and C by Z")
+    expect(cards[3].querySelector(".event-links")!.textContent).toBe("Reading of A, B and C after Z")
     const ref = cards[3].querySelectorAll<HTMLElement>(".event-ref")[1]
     ref.dispatchEvent(new Event("mouseenter"))
     expect([...list.querySelectorAll<HTMLElement>(".event-aimed")].map(card => card.dataset.at)).toEqual(["1"])

@@ -31,6 +31,8 @@ export interface CaseMessages {
   passagesHeading: string
   /** Before the authors a card names: "… by Z". */
   byAuthor: string
+  /** Before the authors of a reading: what UFO@home made of their hypothesis, not a simulation they made or vouched for. */
+  readingBy: string
   /** Between the last two things a card names. */
   linkAnd: string
   /** What the i opens: what the case says of itself. */

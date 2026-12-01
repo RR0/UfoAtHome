@@ -16,6 +16,7 @@ export const caseEditorMessages_fr: CaseEditorMessages = {
   kindInterviews: "Interviews",
   linkAnd: "et",
   byAuthor: "par",
+  readingBy: "d'après",
   kindReading: "Lecture",
   readingsCount: "{n} lecture(s)",
   readingVerdict: { incompatible: "Contredit ce qui est établi", unsettled: "Non tranchée", compatible: "Compatible" },

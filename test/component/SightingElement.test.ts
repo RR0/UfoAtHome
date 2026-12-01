@@ -471,7 +471,7 @@ describe("SightingElement", () => {
     expect((shadow.getElementById("interpretation-choice") as HTMLElement).hidden).toBe(false)
     // One account, not a raw one and the observer's own beside it: what they said it was is how
     // their account is drawn, and what they saw is what it is compared with.
-    expect([...select.options].map(option => option.textContent)).toEqual(["Account", "Balloon, by Josef Allen Hynek"])
+    expect([...select.options].map(option => option.textContent)).toEqual(["Account", "Balloon, after Josef Allen Hynek"])
     expect(select.value).toBe("account")
     expect(element.scene.interpretation?.title).toBe("Own")
 

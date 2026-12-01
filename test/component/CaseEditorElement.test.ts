@@ -1025,7 +1025,7 @@ describe("CaseEditorElement's events", () => {
     // An account says no author: its author is the witness it is the account of.
     expect([...root.querySelectorAll<HTMLElement>(".event-card")].find(one => one.dataset.kind === "observation")!
       .querySelector(".event-links")!.textContent).not.toContain(" by ")
-    expect(card().querySelector(".event-links")!.textContent).toContain("Reading of An account by CousynAntoine")
+    expect(card().querySelector(".event-links")!.textContent).toContain("Reading of An account after CousynAntoine")
     card().querySelector<HTMLButtonElement>(".event-open")!.click()
     await wait()
     const author = parts(element).field("event-author")
@@ -1039,7 +1039,7 @@ describe("CaseEditorElement's events", () => {
     expect(written.by).toEqual([{ people: "CousynAntoine" }, { title: "GEIPAN" }])
     // The reading's own recording says it too, so that it stands alone when it is shared on its own.
     expect(element.caseSession!.tracks[1].recording!.interpretation!.by).toEqual(written.by)
-    expect(card().querySelector(".event-links")!.textContent).toContain("by CousynAntoine and GEIPAN")
+    expect(card().querySelector(".event-links")!.textContent).toContain("after CousynAntoine and GEIPAN")
   })
 
   it("writes the author of a reading that says on what its interpretation rests as a whole under `value`, where its file is read", async () => {

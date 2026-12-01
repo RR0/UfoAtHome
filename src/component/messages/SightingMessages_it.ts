@@ -31,7 +31,7 @@ export const sightingMessages_it: SightingMessages = {
   showLabels: "Mostra ciò che indica",
   interpretation: "Lettura",
   account: "Resoconto",
-  interpretationBy: "{title}, di {by}",
+  interpretationBy: "{title}, secondo {by}",
   confrontation: "A confronto con il resoconto",
   confrontationDirection: "scarto di {deg}°",
   readingVerdict: { incompatible: "Contraddice ciò che è accertato", unsettled: "Non decisa", compatible: "Compatibile" },

@@ -391,7 +391,7 @@ describe("<rr0-case>, a case read", () => {
     const element = await mount()
     const links = [...element.shadowRoot!.querySelectorAll<HTMLElement>(".event-card")][1].querySelector(".event-links")!
     expect(links.textContent).toContain("Reading of Q. B.")
-    expect(links.textContent).toContain("by CousynAntoine and GEIPAN")
+    expect(links.textContent).toContain("after CousynAntoine and GEIPAN")
     // The observation says where it was told.
     const told = [...element.shadowRoot!.querySelectorAll<HTMLElement>(".event-card")][0].querySelector(".event-links")!
     expect(told.textContent).toContain("Told in Interview of Q. B.")
@@ -471,7 +471,7 @@ describe("<rr0-case>, a case read", () => {
     expect(cards()[0].textContent).not.toContain("Told in")
     // Where it stands says what it reads; who made it is still said.
     expect(cards()[1].querySelector(".event-links")!.textContent).not.toContain("Reading of")
-    expect(cards()[1].querySelector(".event-links")!.textContent).toContain("by CousynAntoine and GEIPAN")
+    expect(cards()[1].querySelector(".event-links")!.textContent).toContain("after CousynAntoine and GEIPAN")
     expect(localStorage.getItem("rr0-case-group-readings")).toBe("1")
     // The observation folds its readings away, and unfolds them again.
     const fold = () => cards()[0].querySelector<HTMLButtonElement>(".event-fold")!
