@@ -777,7 +777,7 @@ const FOLLOW_EASE_MS = 400
  * much the eyes follow it rather than the keyframes alone, rising from 0 to 1 over the event's first FOLLOW_EASE_MS and back over its last:
  * a look turning to a thing and away rather than snapping.
  */
-export function followedAt(sighting: Sighting, t: number): { phenomenon: string, share: number } | undefined {
+export function followedAt(sighting: Sighting, t: number): { phenomenon: string, share: number, event: RecordingEventJson } | undefined {
   const event = (sighting.events ?? []).find(each => each.eventType === "follow" && RecordingActors.isObserver(sighting, each)
     && each.t <= t && t <= (each.until ?? Infinity))
   if (!event) return undefined
@@ -788,7 +788,37 @@ export function followedAt(sighting: Sighting, t: number): { phenomenon: string,
   const until = event.until ?? Infinity
   const ease = Math.min(FOLLOW_EASE_MS, (until - event.t) / 2)
   const edge = ease <= 0 ? 1 : Math.min(1, (t - event.t) / ease, (until - t) / ease)
-  return { phenomenon, share: edge * edge * (3 - 2 * edge) }
+  return { phenomenon, share: edge * edge * (3 - 2 * edge), event }
+}
+
+/** How often the framing of a followed phenomenon is measured over the event (see framingOf), ms. */
+const FRAMING_STEP_MS = 100
+
+/** The framing of each follow event, by event: worked out once (see framingOf). */
+const framings = new WeakMap<RecordingEventJson, { headingDeg: number, pitchDeg: number } | undefined>()
+
+/**
+ * How the witness framed what they followed, over the whole event: how far their look was, on average, from where the account has the
+ * phenomenon. An average and not the gap at each instant: eyes that follow a sphere climbing in a spiral lag behind it and overshoot it,
+ * and that gap, carried onto a balloon that climbs straight, swung the look round it by ±5° for nothing.
+ */
+function framingOf(sighting: Sighting, event: RecordingEventJson, phenomenon: string): { headingDeg: number, pitchDeg: number } | undefined {
+  if (framings.has(event)) return framings.get(event)
+  let east = 0, north = 0, pitch = 0, count = 0
+  const until = event.until ?? sighting.observerTrack.duration
+  for (let t = event.t; t <= until; t += FRAMING_STEP_MS) {
+    const pose = sighting.observerTrack.getInterpolatedPoseAt(t)
+    const aim = sighting.timeline.getInterpolatedShapeAt(t, phenomenon)?.aim
+    if (pose?.headingDeg === undefined || !aim) continue
+    const gap = (pose.headingDeg - aim.azimuthDeg) * Math.PI / 180
+    east += Math.sin(gap)
+    north += Math.cos(gap)
+    pitch += (pose.pitchDeg ?? 0) - aim.altitudeDeg
+    count++
+  }
+  const framing = count === 0 ? undefined : { headingDeg: Math.atan2(east, north) * 180 / Math.PI, pitchDeg: pitch / count }
+  framings.set(event, framing)
+  return framing
 }
 
 /**
@@ -803,22 +833,24 @@ function followed(sighting: Sighting, t: number, pose: ObserverPose): ObserverPo
   const follow = followedAt(sighting, t)
   if (!follow) return pose
   // Both read with the look the keyframes give: a shape drawn on the screen has its direction worked out from the pose, and with the
-  // followed one it would be wherever the target is, and the look would never turn.
-  let account: { azimuthDeg: number, altitudeDeg: number } | undefined
+  // followed one it would be wherever the target is.
+  let framing: { headingDeg: number, pitchDeg: number } | undefined
   let target: { azimuthDeg: number, altitudeDeg: number } | undefined
   followingGaze = true
   try {
-    account = sighting.timeline.getInterpolatedShapeAt(t, follow.phenomenon)?.aim
-    target = account ? sighting.gazeTarget(follow.phenomenon, t) : undefined
+    framing = framingOf(sighting, follow.event, follow.phenomenon)
+    target = framing ? sighting.gazeTarget(follow.phenomenon, t) : undefined
   } finally {
     followingGaze = false
   }
-  if (!account || !target) return pose
-  const turn = ((((target.azimuthDeg - account.azimuthDeg) % 360) + 540) % 360) - 180
+  if (!framing || !target) return pose
+  // The target, framed as the witness framed the phenomenon, blended with the keyframes' look where the eyes come onto it or leave it.
+  const heading = target.azimuthDeg + framing.headingDeg
+  const turn = ((((heading - pose.headingDeg) % 360) + 540) % 360) - 180
   return {
     ...pose,
     headingDeg: (((pose.headingDeg + follow.share * turn) % 360) + 360) % 360,
-    pitchDeg: Math.max(-90, Math.min(90, (pose.pitchDeg ?? 0) + follow.share * (target.altitudeDeg - account.altitudeDeg)))
+    pitchDeg: Math.max(-90, Math.min(90, (pose.pitchDeg ?? 0) + follow.share * (target.altitudeDeg + framing.pitchDeg - (pose.pitchDeg ?? 0))))
   }
 }
 

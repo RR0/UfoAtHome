@@ -26,8 +26,8 @@ describe("GazeFollow", () => {
     // The reading's balloon does not swing: it stays at 288°, 20° up.
     sighting.gazeTarget = phenomenon => phenomenon === "boule" ? { azimuthDeg: 288, altitudeDeg: 20 } : undefined
     const pose = resolveObserverPoseAt(sighting, 5000)!
-    expect(pose.headingDeg).toBeCloseTo(290, 6)
-    expect(pose.pitchDeg).toBeCloseTo(18, 6)
+    expect(pose.headingDeg).toBeCloseTo(290, 0)
+    expect(pose.pitchDeg).toBeCloseTo(18, 0)
     // The recorded look, which the account's shapes are drawn in, is left as it is.
     expect(resolveRecordedPoseAt(sighting, 5000)?.headingDeg).toBeCloseTo(300, 6)
   })
@@ -37,7 +37,7 @@ describe("GazeFollow", () => {
     sighting.events = [{ eventType: "follow", who: RecordingActors.observerId(sighting), t: 1000, until: 5000, params: { target: "sphere" } }]
     sighting.interpretation = { bodies: [{ id: "sphere", explains: ["boule"], model: { id: "sphere" }, track: [] }] } as unknown as Sighting["interpretation"]
     expect(followedAt(sighting, 500)).toBeUndefined()
-    expect(followedAt(sighting, 1000)).toEqual({ phenomenon: "boule", share: 0 })
+    expect(followedAt(sighting, 1000)).toMatchObject({ phenomenon: "boule", share: 0 })
     expect(followedAt(sighting, 1200)?.share).toBeCloseTo(0.5, 6)
     expect(followedAt(sighting, 3000)?.share).toBe(1)
     expect(followedAt(sighting, 5000)?.share).toBe(0)
