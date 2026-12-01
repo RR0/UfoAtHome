@@ -2062,33 +2062,18 @@
    {
     "t": 0,
     "sound": {
-     "kind": "none",
-     "volume": 0,
-     "pitchHz": 0
-    }
-   },
-   {
-    "t": 14000,
-    "sound": {
-     "kind": "whistle",
-     "volume": 0.45,
-     "pitchHz": 2400
-    }
-   },
-   {
-    "t": 25000,
-    "sound": {
-     "kind": "whistle",
-     "volume": 0.55,
-     "pitchHz": 3200
-    }
-   },
-   {
-    "t": 25300,
-    "sound": {
-     "kind": "none",
-     "volume": 0,
-     "pitchHz": 0
+     "value": {
+      "kind": "none",
+      "volume": 0,
+      "pitchHz": 0
+     },
+     "basis": "assumed",
+     "rationale": {
+      "fr": "Ce qui s'entend est l'Alouette elle-même : sa turbine et son rotor, de la distance où elle est. Le sifflement que les enfants rapportent serait sa turbine, pour Maillot.",
+      "en": "What is heard is the Alouette itself: its turbine and its rotor, from where it is. The whistle the children report would be its turbine, for Maillot.",
+      "es": "Lo que se oye es el propio Alouette: su turbina y su rotor, desde donde está. El silbido que cuentan los niños sería su turbina, para Maillot.",
+      "it": "Ciò che si sente è l'Alouette stesso: la turbina e il rotore, da dove si trova. Il fischio che riferiscono i bambini sarebbe la turbina, per Maillot."
+     }
     }
    }
   ]
@@ -9326,6 +9311,21 @@
    "attribution": "Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community"
   }
  },
+ "events": [
+  {
+   "type": "event",
+   "eventType": "follow",
+   "t": 14000,
+   "until": 23500,
+   "params": {
+    "target": {
+     "value": "boule",
+     "basis": "derived",
+     "rationale": "Ses yeux suivent la sphère de son décollage jusqu'à ce qu'il s'en détourne, son regard étant celui de ses images clés."
+    }
+   }
+  }
+ ],
  "interpretation": {
   "title": {
    "fr": "Une Alouette II qui se pose, embarque son équipage et repart (hypothèse d'Éric Maillot)",
@@ -9347,6 +9347,9 @@
     ],
     "model": {
      "id": "helijah-alouette-ii"
+    },
+    "sound": {
+     "kind": "helicopter-light"
     },
     "track": {
      "value": [

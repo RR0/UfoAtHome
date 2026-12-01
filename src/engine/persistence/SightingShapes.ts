@@ -1,7 +1,7 @@
 import { ApparentSize } from "../shape/ApparentSize.js"
 import { ImageProjection } from "../instrument/ImageProjection.js"
 import type { Shape, ShapeAim, ShapeBounds } from "../shape/Shape.js"
-import { Sighting, resolveObserverPoseAt } from "../model/Sighting.js"
+import { Sighting, resolveRecordedPoseAt } from "../model/Sighting.js"
 import type { ObserverPose } from "../model/ObserverTrack.js"
 import { Instruments } from "../instrument/Instrument.js"
 import type { Instrument } from "../instrument/Instrument.js"
@@ -28,7 +28,7 @@ export class SightingShapes {
    * degrees and for a 50 mm lens is twenty-seven. Only ever reached by a file too old to carry a
    * observerTrack, or one that never stated a pose. */
   static fovOf(sighting: Sighting, t: number): number {
-    return resolveObserverPoseAt(sighting, t)?.fovDeg ?? Instruments.fieldOfViewDeg(sighting.instrumentAt(t))
+    return resolveRecordedPoseAt(sighting, t)?.fovDeg ?? Instruments.fieldOfViewDeg(sighting.instrumentAt(t))
   }
 
   /**
@@ -123,7 +123,7 @@ export class SightingShapes {
   static aimOf(sighting: Sighting, t: number, bounds: ShapeBounds): ShapeAim | undefined {
     const instrument = sighting.instrumentAt(t)
     const projection = ImageProjection.of(instrument, ApparentSize.CANVAS_HEIGHT_PX, this.fovOf(sighting, t))
-    return this.aimFrom(instrument, projection, resolveObserverPoseAt(sighting, t), bounds)
+    return this.aimFrom(instrument, projection, resolveRecordedPoseAt(sighting, t), bounds)
   }
 
   private static aimFrom(
@@ -175,7 +175,7 @@ export class SightingShapes {
     const held = new Map<string, Shape>()
     const previous = new Map<string, Shape>()
     sighting.timeline.allKeyframes.forEach((keyframe, index) => {
-      const pose = resolveObserverPoseAt(sighting, keyframe.t)
+      const pose = resolveRecordedPoseAt(sighting, keyframe.t)
       const instrument = sighting.instrumentAt(keyframe.t)
       const projection = ImageProjection.of(instrument, ApparentSize.CANVAS_HEIGHT_PX, this.fovOf(sighting, keyframe.t))
       for (const { sourceId, shape } of keyframe.shapes) {
@@ -328,7 +328,7 @@ export class SightingShapes {
   ): void {
     const { timeline } = sighting
     for (const keyframe of [...timeline.allKeyframes]) {
-      const pose = resolveObserverPoseAt(sighting, keyframe.t)
+      const pose = resolveRecordedPoseAt(sighting, keyframe.t)
       const fovDeg = this.fovOf(sighting, keyframe.t)
       // Through the instrument looked through then (see Sighting.instrumentAt): its frame is the one the shapes were drawn in.
       const instrument = sighting.instrumentAt(keyframe.t)

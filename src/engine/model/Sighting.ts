@@ -1,4 +1,5 @@
 import type { Around } from "./Around.js"
+import { RecordingActors } from "../events/RecordingActors.js"
 import type { ThermalDisplay } from "../instrument/Thermal.js"
 import { DurationText } from "./DurationText.js"
 import type { LensStateJson } from "../instrument/LensGhost.js"
@@ -469,6 +470,13 @@ export class Sighting {
    */
   interpretation?: InterpretationJson
 
+  /**
+   * Where what a phenomenon of the account is said to be stands in the witness's sky at `t`, by whoever draws it: the body of the reading
+   * on show that explains it, which the witness's eyes then follow where the recording says they followed the phenomenon (see followedAt). Not part of the recording; absent, a followed phenomenon is where the account has it, and
+   * the look is the keyframes'.
+   */
+  gazeTarget?: (phenomenon: string, t: number) => { azimuthDeg: number, altitudeDeg: number } | undefined
+
   /** The variants of the account that were kept — see InterpretationJson.variant. */
   variants: InterpretationJson[] = []
 
@@ -729,6 +737,17 @@ const DEFAULT_PITCH_DEG = 0
 /** Resolves the observer's pose at t: prefers observerTrack (interpolated), falls back to the
  * legacy static place[0] when the track has no keyframes. undefined only when neither exists. */
 export function resolveObserverPoseAt(sighting: Sighting, t: number): ObserverPose | undefined {
+  const pose = resolveRecordedPoseAt(sighting, t)
+  return pose && sighting.observerTrack.getInterpolatedPoseAt(t) ? followed(sighting, t, pose) : pose
+}
+
+/**
+ * The observer's pose at t as the recording has it, the look its keyframes give, before it is carried onto what a reading says the
+ * witness followed (see followedAt): the frame the account's shapes are drawn in, which a shape's box and its direction are turned into
+ * each other with (see SightingShapes). Read through the followed look instead, a phenomenon drawn on the screen would be wherever the
+ * reading's body is, and written back so.
+ */
+export function resolveRecordedPoseAt(sighting: Sighting, t: number): ObserverPose | undefined {
   const trackPose = sighting.observerTrack.getInterpolatedPoseAt(t)
   if (trackPose) return trackPose
   const location = sighting.event.place?.[0]
@@ -743,6 +762,63 @@ export function resolveObserverPoseAt(sighting: Sighting, t: number): ObserverPo
     // in 27 degrees and one simply looked at took in sixty, and neither is a preference. A
     // recording that states its own field per keyframe overrides this, which is the branch above.
     fovDeg: Instruments.fieldOfViewDeg(sighting.instrument)
+  }
+}
+
+/** Set while a followed phenomenon's place is asked for: placing it needs where the eye is, which is this same pose, its look aside. */
+let followingGaze = false
+
+/** How long the eyes take to come onto a followed phenomenon, and to leave it (see followedAt), ms. */
+const FOLLOW_EASE_MS = 400
+
+/**
+ * The phenomenon of the account the witness follows with their eyes at `t`, by the recording's `follow` event of the observer (see
+ * FollowParams): the phenomenon its target is (a shape of the account), or explains (a body of the account's own interpretation). With how
+ * much the eyes follow it rather than the keyframes alone, rising from 0 to 1 over the event's first FOLLOW_EASE_MS and back over its last:
+ * a look turning to a thing and away rather than snapping.
+ */
+export function followedAt(sighting: Sighting, t: number): { phenomenon: string, share: number } | undefined {
+  const event = (sighting.events ?? []).find(each => each.eventType === "follow" && RecordingActors.isObserver(sighting, each)
+    && each.t <= t && t <= (each.until ?? Infinity))
+  if (!event) return undefined
+  const stated = (event.params as { target?: unknown } | undefined)?.target
+  const target = typeof stated === "object" && stated !== null && "value" in stated ? (stated as { value: unknown }).value : stated
+  if (typeof target !== "string") return undefined
+  const phenomenon = sighting.interpretation?.bodies.find(body => body.id === target)?.explains?.[0] ?? target
+  const until = event.until ?? Infinity
+  const ease = Math.min(FOLLOW_EASE_MS, (until - event.t) / 2)
+  const edge = ease <= 0 ? 1 : Math.min(1, (t - event.t) / ease, (until - t) / ease)
+  return { phenomenon, share: edge * edge * (3 - 2 * edge) }
+}
+
+/**
+ * The pose with the witness's look carried onto what the reading on show says they were following (see followedAt, Sighting.gazeTarget):
+ * turned by how far that stands from where the account has the phenomenon, so that the framing the keyframes gave is kept. A witness who
+ * followed a sphere climbing in a spiral does not go on turning their head round a balloon that climbs straight up (Cussac, Stéphane
+ * Baron's reading). The keyframes' own pose where nothing is followed, where the account has no direction for the phenomenon then, or
+ * where nothing is said to stand for it.
+ */
+function followed(sighting: Sighting, t: number, pose: ObserverPose): ObserverPose {
+  if (followingGaze || !sighting.gazeTarget || pose.headingDeg === undefined) return pose
+  const follow = followedAt(sighting, t)
+  if (!follow) return pose
+  // Both read with the look the keyframes give: a shape drawn on the screen has its direction worked out from the pose, and with the
+  // followed one it would be wherever the target is, and the look would never turn.
+  let account: { azimuthDeg: number, altitudeDeg: number } | undefined
+  let target: { azimuthDeg: number, altitudeDeg: number } | undefined
+  followingGaze = true
+  try {
+    account = sighting.timeline.getInterpolatedShapeAt(t, follow.phenomenon)?.aim
+    target = account ? sighting.gazeTarget(follow.phenomenon, t) : undefined
+  } finally {
+    followingGaze = false
+  }
+  if (!account || !target) return pose
+  const turn = ((((target.azimuthDeg - account.azimuthDeg) % 360) + 540) % 360) - 180
+  return {
+    ...pose,
+    headingDeg: (((pose.headingDeg + follow.share * turn) % 360) + 360) % 360,
+    pitchDeg: Math.max(-90, Math.min(90, (pose.pitchDeg ?? 0) + follow.share * (target.altitudeDeg - account.altitudeDeg)))
   }
 }
 

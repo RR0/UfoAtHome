@@ -4014,6 +4014,25 @@ export class SceneElement extends HTMLElement {
   }
 
   /**
+   * Where the body of the reading on show that stands for a phenomenon of the account is in the witness's sky at `t` (see GazeFollow): the
+   * first one there then that explains it, or that is it. Asked for at every pose resolved, so the last answer is kept for its instant.
+   */
+  private readonly gazeTargetAt = (phenomenon: string, t: number): { azimuthDeg: number, altitudeDeg: number } | undefined => {
+    const last = this.lastGazeTarget
+    if (last && last.phenomenon === phenomenon && last.t === t && last.interpretation === this.interpretationShown) return last.aim
+    let aim: { azimuthDeg: number, altitudeDeg: number } | undefined
+    for (const body of this.interpretationShown?.bodies ?? []) {
+      if (body.id !== phenomenon && !body.explains?.includes(phenomenon)) continue
+      aim = this.bodyProjectionAt(body, t)?.aim
+      if (aim) break
+    }
+    this.lastGazeTarget = { phenomenon, t, interpretation: this.interpretationShown, aim }
+    return aim
+  }
+
+  private lastGazeTarget?: { phenomenon: string, t: number, interpretation: unknown, aim?: { azimuthDeg: number, altitudeDeg: number } }
+
+  /**
    * Stands the interpretation's bodies where it puts them at `t`, on the relief the renderer holds,
    * and reads them against the account. Placed afresh every instant rather than once: the relief
    * arrives after the recording does, and a body on the ground must stand on the ground that is
@@ -4022,6 +4041,9 @@ export class SceneElement extends HTMLElement {
   private placeBodiesAt(t: number, announce: boolean): void {
     const interpretation = this.interpretationShown
     const sighting = this.ufoElement.sighting
+    // A witness looks where the reading on show puts what they followed (see followedAt): over their account as over a reading's own file.
+    // An account showing its own interpretation is the witness's own look.
+    sighting.gazeTarget = sighting.account && interpretation === sighting.interpretation ? undefined : this.gazeTargetAt
     let states: BodyState[] = []
     let readings: ConfrontationReading[] = []
     const ground = this.sceneRenderer.bodyGround

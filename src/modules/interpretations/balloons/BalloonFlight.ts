@@ -60,10 +60,31 @@ export interface BalloonFlightJson {
   partColors?: Record<string, string>
   /** How long each flight is computed for from when it is let go, s, instead of its type's: it may burst or land before. */
   durationS?: number
+  /** Its climb in a spiral (see BalloonSpiral): straight, then turning round as its wake breaks. Straight up all the way when absent. */
+  spiral?: BalloonSpiral
   /** The phenomena of the account it claims to be, the balloons together (see BodyJson.ensemble). */
   explains?: string[]
   /** The phenomenon of the account each balloon claims to be, in order, instead of `explains`; a balloon past the list explains nothing. */
   explainsEach?: string[]
+}
+
+/**
+ * A free balloon's climb in a spiral. A sphere rising through air leaves a wake that does not stay behind it: past a few diameters of climb
+ * it is shed on one side, then the next, round and round, and the sphere goes round with it, a helix about its mean path (the path
+ * instability of rising spheres; measured on balloons by Murrow & Henry 1965, "Self-induced balloon motions", and MacCready & Jex 1964).
+ * Its turn takes the time the wake takes to be shed once round, the diameter over the Strouhal number times the climb speed
+ * (BalloonFlight.STROUHAL); how far it strays from straight up is stated, the measurements spreading widely (Murrow & Henry: 20 to 40° in
+ * the first minute).
+ */
+export interface BalloonSpiral {
+  /** How far its path strays from straight up, degrees: its sideways speed is its climb's times the tangent of this. */
+  deviationDeg: number
+  /** How high above where it was let go it starts turning, m. Three of its diameters when absent: the climb a wake takes to break. */
+  aboveM?: number
+  /** One turn, s, instead of the wake's (see BalloonFlight.STROUHAL). */
+  periodS?: number
+  /** Which way it turns, seen from below: clockwise unless false. */
+  clockwiseFromBelow?: boolean
 }
 
 /** Where balloons are let go: metres east and north of the recording's origin, and above the ground there (see BodyKeyframe.altitudeM). */
@@ -165,6 +186,11 @@ export class BalloonFlight {
   /** The most keyframes one balloon is given: a long flight is sampled more sparsely. */
   static readonly MAX_KEYFRAMES = 6000
   private static readonly STEP_S = 0.05
+  /** The Strouhal number of a sphere's wake at a balloon's Reynolds numbers: the wake is shed once round in the diameter over this times
+   * the climb speed (see BalloonSpiral). */
+  static readonly STROUHAL = 0.2
+  /** How often a balloon that turns in a spiral is sampled, ms: its turn takes a few seconds, which a sample a second would miss. */
+  static readonly SPIRAL_SAMPLE_MS = 200
   static readonly G = 9.80665
   /** The universal gas constant, J/(mol·K), and dry air's molar mass, kg/mol. */
   private static readonly R = 8.314462
@@ -343,7 +369,9 @@ export class BalloonFlight {
     const durationS = flight.durationS ?? type.durationS
     const step = BalloonFlight.STEP_S
     const steps = Math.ceil(durationS / step)
-    sampleMs = Math.max(sampleMs, Math.ceil(durationS * 1000 / BalloonFlight.MAX_KEYFRAMES / 500) * 500)
+    const fewest = Math.ceil(durationS * 1000 / BalloonFlight.MAX_KEYFRAMES / 500) * 500
+    sampleMs = flight.spiral ? Math.max(Math.min(sampleMs, BalloonFlight.SPIRAL_SAMPLE_MS), Math.ceil(durationS * 1000 / BalloonFlight.MAX_KEYFRAMES / 100) * 100)
+      : Math.max(sampleMs, fewest)
     const perSample = Math.max(1, Math.round(sampleMs / 1000 / step))
     const anchor = { x: site.eastM + (release.eastM ?? 0), y: site.northM + (release.northM ?? 0) }
     const tether = type.tethered ? flight.tetherM ?? BalloonFlight.TETHER_M : undefined
@@ -378,6 +406,13 @@ export class BalloonFlight {
       return type.envelope === "elastic" ? natural : Math.min(natural, type.maxVolumeM3)
     }
     const at0 = air(startZ)
+    // The spiral's turn so far and its radius, about the path the drift alone gives (see BalloonSpiral).
+    const spiral = flight.spiral
+    const turning = spiral?.clockwiseFromBelow === false ? -1 : 1
+    const deviation = Math.tan(Math.min(80, Math.max(0, spiral?.deviationDeg ?? 0)) * Math.PI / 180)
+    let spiralPhase = 0, spiralRadius = 0
+    const spiralled = (x: number, y: number) => spiral
+      ? { x: x + spiralRadius * Math.sin(spiralPhase), y: y + spiralRadius * Math.cos(spiralPhase) } : { x, y }
     const samples: BalloonSample[] = [{ t: release.t, x: state.x, y: state.y, z: state.z, widthM: BalloonFlight.widthOf(type, volumeOf(at0)), burning: false, flame: BalloonFlight.flameShare(type, 0) }]
     const gust = BalloonFlight.gusts(flight.turbulence ?? BalloonFlight.TURBULENCE, BalloonFlight.seedOf(release), step)
     let end: BalloonEnd = "time"
@@ -391,12 +426,12 @@ export class BalloonFlight {
       // An anti-hail balloon's altimeter lights its torch at its height, which bursts it (see BalloonTorch, torchBody).
       if (type.torch && state.z - ground >= (flight.triggerM ?? type.torch.aboveM)) {
         end = "lit"
-        samples.push({ t: release.t + Math.round(s * 1000), x: state.x, y: state.y, z: state.z, widthM: BalloonFlight.widthOf(type, volume), burning: false, flame: 0 })
+        samples.push({ t: release.t + Math.round(s * 1000), ...spiralled(state.x, state.y), z: state.z, widthM: BalloonFlight.widthOf(type, volume), burning: false, flame: 0 })
         break
       }
       if (type.envelope === "elastic" && volume >= type.maxVolumeM3) {
         end = "burst"
-        samples.push({ t: release.t + Math.round(s * 1000), x: state.x, y: state.y, z: state.z, widthM: BalloonFlight.widthOf(type, type.maxVolumeM3), burning: false, flame: 0 })
+        samples.push({ t: release.t + Math.round(s * 1000), ...spiralled(state.x, state.y), z: state.z, widthM: BalloonFlight.widthOf(type, type.maxVolumeM3), burning: false, flame: 0 })
         break
       }
       if (type.envelope === "vented") {
@@ -465,6 +500,15 @@ export class BalloonFlight {
       state.y += state.vy * step
       state.z = Math.max(ground, state.z + state.vz * step)
       if (tether !== undefined) BalloonFlight.heldBy(state, anchor, ground, tether)
+      if (spiral) {
+        // Seen from below, clockwise is the heading going down: the angle from north, as seen from above, going the other way.
+        const climb = Math.max(0, state.vz)
+        const periodS = spiral.periodS ?? width / (BalloonFlight.STROUHAL * Math.max(climb, 0.1))
+        spiralPhase -= turning * 2 * Math.PI * step / periodS
+        const wanted = state.z - ground < (spiral.aboveM ?? 3 * width) ? 0 : climb * deviation * periodS / (2 * Math.PI)
+        // The wake breaks over about a turn, not at once.
+        spiralRadius += (wanted - spiralRadius) * Math.min(1, step / periodS)
+      }
       // Down again and staying there, a free balloon's flight is over (a hot-air balloon has landed; a party balloon is in a tree).
       restingS = resting && s > 10 ? restingS + step : 0
       const landed = restingS > 30 && !type.tethered
@@ -472,8 +516,9 @@ export class BalloonFlight {
       if (i % perSample === 0 || i === steps || switching || landed) {
         const t = release.t + Math.round(s * 1000)
         // A burner starting or stopping is stated by two keys a millisecond apart (see BodyKeyframe.lights).
-        if (switching) samples.push({ t: t - 1, x: state.x, y: state.y, z: state.z, widthM: width, burning: !burning, flame })
-        samples.push({ t, x: state.x, y: state.y, z: state.z, widthM: width, burning, flame })
+        const { x, y } = spiralled(state.x, state.y)
+        if (switching) samples.push({ t: t - 1, x, y, z: state.z, widthM: width, burning: !burning, flame })
+        samples.push({ t, x, y, z: state.z, widthM: width, burning, flame })
       }
       if (landed) {
         end = "landed"

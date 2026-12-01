@@ -221,4 +221,28 @@ describe("BalloonFlight", () => {
       expect(performance.now() - start, type.id).toBeLessThan(1000)
     }
   })
+
+  test("climbs straight up, then in a spiral once its wake breaks, turning the way it is said to, as far from straight up as it is said to", () => {
+    const spiralled = flight("superpressure", { balloon: { id: "superpressure", launchVolumeM3: 50, massKg: 40 }, durationS: 30,
+      spiral: { deviationDeg: 30, aboveM: 10 } })
+    const { samples } = BalloonFlight.trajectory(spiralled, { t: 0 })
+    const away = (sample: BalloonSample) => Math.hypot(sample.x, sample.y)
+    // Below 10 m, straight up over where it was let go.
+    for (const sample of samples.filter(sample => sample.z < 10)) expect(away(sample)).toBeLessThan(0.01)
+    // Higher, round its path: its sideways speed the climb's times tan 30°, a turn in the wake's time.
+    const high = samples.filter(sample => sample.t >= 20000)
+    const radius = Math.max(...high.map(away))
+    const climb = climbOver(samples, 20, 30)
+    const width = 4.6
+    const periodS = width / (BalloonFlight.STROUHAL * climb)
+    expect(radius).toBeGreaterThan(0.6 * climb * Math.tan(Math.PI / 6) * periodS / (2 * Math.PI))
+    expect(radius).toBeLessThan(1.4 * climb * Math.tan(Math.PI / 6) * periodS / (2 * Math.PI))
+    // Clockwise seen from below, the sky being mirrored there: seen from above, the bearing from the axis goes down.
+    const bearing = (sample: BalloonSample) => Math.atan2(sample.x, sample.y)
+    const a = high[0], b = high[1]
+    expect(Math.sin(bearing(b) - bearing(a))).toBeLessThan(0)
+    // Without a spiral stated, straight up in still air.
+    const straight = BalloonFlight.trajectory(flight("superpressure", { durationS: 30 }), { t: 0 }).samples
+    for (const sample of straight) expect(away(sample)).toBeLessThan(0.01)
+  })
 })

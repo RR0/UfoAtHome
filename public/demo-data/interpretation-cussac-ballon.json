@@ -2062,33 +2062,18 @@
    {
     "t": 0,
     "sound": {
-     "kind": "none",
-     "volume": 0,
-     "pitchHz": 0
-    }
-   },
-   {
-    "t": 14000,
-    "sound": {
-     "kind": "whistle",
-     "volume": 0.45,
-     "pitchHz": 2400
-    }
-   },
-   {
-    "t": 25000,
-    "sound": {
-     "kind": "whistle",
-     "volume": 0.55,
-     "pitchHz": 3200
-    }
-   },
-   {
-    "t": 25300,
-    "sound": {
-     "kind": "none",
-     "volume": 0,
-     "pitchHz": 0
+     "value": {
+      "kind": "none",
+      "volume": 0,
+      "pitchHz": 0
+     },
+     "basis": "assumed",
+     "rationale": {
+      "fr": "Un ballon qui monte ne fait pas de bruit que UFO@home sache rendre. Baron attribue le sifflement au vent sur l'enveloppe : ce n'est pas reproduit.",
+      "en": "A rising balloon makes no noise UFO@home can render. Baron puts the whistle down to the wind on the envelope: this is not reproduced.",
+      "es": "Un globo que sube no hace ningún ruido que UFO@home sepa reproducir. Baron atribuye el silbido al viento sobre la envoltura: no se reproduce.",
+      "it": "Un pallone che sale non fa rumore che UFO@home sappia riprodurre. Baron attribuisce il fischio al vento sull'involucro: non è riprodotto."
+     }
     }
    }
   ]
@@ -9326,6 +9311,21 @@
    "attribution": "Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community"
   }
  },
+ "events": [
+  {
+   "type": "event",
+   "eventType": "follow",
+   "t": 14000,
+   "until": 23500,
+   "params": {
+    "target": {
+     "value": "boule",
+     "basis": "derived",
+     "rationale": "Ses yeux suivent la sphère de son décollage jusqu'à ce qu'il s'en détourne, son regard étant celui de ses images clés."
+    }
+   }
+  }
+ ],
  "interpretation": {
   "title": {
    "fr": "Un ballon espion en Mylar lâché du pré (hypothèse exploratoire de Stéphane Baron)",
@@ -9374,10 +9374,10 @@
      ],
      "basis": "assumed",
      "rationale": {
-      "fr": "Stéphane Baron : un ballon espion américain en Mylar aluminisé d'environ 4 m, sous-gonflé, posé dans le pré pendant sa préparation. Ici une sphère de 4,6 m, le volume de gaz du lâcher (50 m³), et une masse de 40 kg, qui le fait monter à 4 m/s pour atteindre à 24,6 s les 29° de hauteur angulaire que donne François : SUPPOSÉS. Le balancement de ±20 à 40° qu'il décrit n'est pas reproduit (le ballon ne se balance que de quelques degrés).",
-      "en": "Stéphane Baron: an American spy balloon of aluminised Mylar, some 4 m across, under-inflated, standing in the meadow while it was made ready. Here a 4.6 m sphere, the gas let go with (50 m³), and a mass of 40 kg, which makes it climb at 4 m/s to reach at 24.6 s the 29° of angular height François gives: ASSUMED. The ±20 to 40° swing he describes is not reproduced (the balloon only sways a few degrees).",
-      "es": "Stéphane Baron: un globo espía estadounidense de Mylar aluminizado de unos 4 m, poco inflado, en el prado mientras lo preparaban. Aquí una esfera de 4,6 m, el gas con que se suelta (50 m³) y una masa de 40 kg, que lo hace subir a 4 m/s para alcanzar a los 24,6 s los 29° de altura angular que da François: SUPUESTOS. El balanceo de ±20 a 40° que describe no se reproduce (el globo solo se balancea unos grados).",
-      "it": "Stéphane Baron: un pallone spia americano in Mylar alluminato di circa 4 m, poco gonfio, nel prato mentre lo si preparava. Qui una sfera di 4,6 m, il gas con cui è lanciato (50 m³) e una massa di 40 kg, che lo fa salire a 4 m/s per raggiungere a 24,6 s i 29° di altezza angolare che dà François: SUPPOSTI. L'oscillazione di ±20-40° che descrive non è riprodotta (il pallone oscilla solo di pochi gradi)."
+      "fr": "Stéphane Baron : un ballon espion américain en Mylar aluminisé d'environ 4 m, sous-gonflé, posé dans le pré pendant sa préparation. Ici une sphère de 4,6 m, le volume de gaz du lâcher (50 m³), et une masse de 40 kg, qui le fait monter à 4 m/s pour atteindre à 24,6 s les 29° de hauteur angulaire que donne François : SUPPOSÉS. Il monte droit, puis en spirale une fois son sillage rompu (au-delà de trois diamètres), sa trajectoire s'écartant de 30° de la verticale : le milieu des ±20 à 40° que Baron cite de Murrow & Henry (1965) ; un tour dans le temps que met son sillage à se détacher (nombre de Strouhal 0,2).",
+      "en": "Stéphane Baron: an American spy balloon of aluminised Mylar, some 4 m across, under-inflated, standing in the meadow while it was made ready. Here a 4.6 m sphere, the gas let go with (50 m³), and a mass of 40 kg, which makes it climb at 4 m/s to reach at 24.6 s the 29° of angular height François gives: ASSUMED. It climbs straight, then in a spiral once its wake breaks (past three diameters), its path 30° off the vertical: the middle of the ±20 to 40° Baron cites from Murrow & Henry (1965); a turn in the time its wake takes to be shed (Strouhal number 0.2).",
+      "es": "Stéphane Baron: un globo espía estadounidense de Mylar aluminizado de unos 4 m, poco inflado, en el prado mientras lo preparaban. Aquí una esfera de 4,6 m, el gas con que se suelta (50 m³) y una masa de 40 kg, que lo hace subir a 4 m/s para alcanzar a los 24,6 s los 29° de altura angular que da François: SUPUESTOS. Sube recto y luego en espiral cuando su estela se rompe (más allá de tres diámetros), su trayectoria apartándose 30° de la vertical: el centro de los ±20 a 40° que Baron cita de Murrow y Henry (1965); una vuelta en el tiempo que tarda su estela en desprenderse (número de Strouhal 0,2).",
+      "it": "Stéphane Baron: un pallone spia americano in Mylar alluminato di circa 4 m, poco gonfio, nel prato mentre lo si preparava. Qui una sfera di 4,6 m, il gas con cui è lanciato (50 m³) e una massa di 40 kg, che lo fa salire a 4 m/s per raggiungere a 24,6 s i 29° di altezza angolare che dà François: SUPPOSTI. Sale dritto, poi a spirale quando la sua scia si rompe (oltre tre diametri), la traiettoria scostata di 30° dalla verticale: il centro dei ±20-40° che Baron cita da Murrow e Henry (1965); un giro nel tempo che la scia impiega a staccarsi (numero di Strouhal 0,2)."
      },
      "source": {
       "document": "Baron, S. : « OVNI : démystification du cas de Cussac », UFO Conscience, 2025 ; L'affaire de Cussac, UAP-Blog",
@@ -9592,6 +9592,9 @@
       "speedMS": 9
      }
     ],
+    "spiral": {
+     "deviationDeg": 30
+    },
     "durationS": 40,
     "explains": [
      "boule"
