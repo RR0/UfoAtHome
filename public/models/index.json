@@ -2487,6 +2487,27 @@
       }
     },
     {
+      "id": "helijah-alouette-ii",
+      "kind": "aircraft",
+      "name": "Sud-Aviation SE.3130 Alouette II, a light turbine helicopter of the 1950s and 1960s, its main rotor a part named \"rotor\" that turns",
+      "parameters": {
+        "sound": "helicopter-light"
+      },
+      "file": "helijah-alouette-ii/scene.gltf",
+      "headingOffsetDeg": 90,
+      "sizeM": {
+        "widthM": 7.81,
+        "lengthM": 11.43,
+        "heightM": 2.44
+      },
+      "credit": {
+        "title": "SNCASE SE.3130 Alouette II (main rotor given a pivot on its mast)",
+        "author": "helijah",
+        "license": "CC BY 4.0",
+        "sourceUrl": "https://sketchfab.com/3d-models/sncase-se3130-alouette-ii-ebfc77d41a0641d6a4f422f23e8a4a36"
+      }
+    },
+    {
       "id": "ufoathome-drone-quadcopter",
       "kind": "aircraft",
       "name": "Consumer quadcopter drone (DJI Mavic size)",

@@ -15,6 +15,7 @@
     {
       "type": "event",
       "eventType": "sighting",
+      "id": "francois",
       "time": "1967-08-29 10:30",
       "title": "François Delpeuch",
       "url": "observer-cussac.json"
@@ -25,6 +26,44 @@
       "time": "1967-08-29 10:30",
       "title": "Anne-Marie Delpeuch",
       "url": "observer-cussac-anne-marie.json"
+    },
+    {
+      "type": "event",
+      "eventType": "sighting",
+      "id": "alouette",
+      "interpretationOf": "francois",
+      "time": "2004",
+      "by": [
+        {
+          "title": "Éric Maillot"
+        }
+      ],
+      "title": {
+        "fr": "Une Alouette II qui se pose, embarque son équipage et repart (hypothèse d'Éric Maillot)",
+        "en": "An Alouette II that lands, takes its crew aboard and leaves (Éric Maillot's hypothesis)",
+        "es": "Un Alouette II que aterriza, embarca a su tripulación y se va (hipótesis de Éric Maillot)",
+        "it": "Un Alouette II che atterra, imbarca l'equipaggio e riparte (ipotesi di Éric Maillot)"
+      },
+      "url": "interpretation-cussac-alouette.json"
+    },
+    {
+      "type": "event",
+      "eventType": "sighting",
+      "id": "ballon",
+      "interpretationOf": "francois",
+      "time": "2025",
+      "by": [
+        {
+          "title": "Stéphane Baron"
+        }
+      ],
+      "title": {
+        "fr": "Un ballon espion en Mylar lâché du pré (hypothèse exploratoire de Stéphane Baron)",
+        "en": "A Mylar spy balloon let go from the meadow (Stéphane Baron's exploratory hypothesis)",
+        "es": "Un globo espía de Mylar soltado desde el prado (hipótesis exploratoria de Stéphane Baron)",
+        "it": "Un pallone spia in Mylar lanciato dal prato (ipotesi esplorativa di Stéphane Baron)"
+      },
+      "url": "interpretation-cussac-ballon.json"
     }
   ]
 }
