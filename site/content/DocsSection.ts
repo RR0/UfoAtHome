@@ -83,12 +83,20 @@ export abstract class DocsSection implements SitePage {
 if (excerpts.length > 0) {
   void (async () => {
     try {
-      const { JsonEditor } = await import(SITE_LIB + "/site-json-editor.mjs")
+      const { JsonEditor, HintElement } = await import(SITE_LIB + "/site-json-editor.mjs")
+      // The (?) beside the name of each excerpt's file, the editor's own (see ExcerptHeads), its style once for the page.
+      const hintStyle = document.createElement("style")
+      hintStyle.textContent = HintElement.CSS
+      document.head.append(hintStyle)
       // One module for them all: once it is in, each further excerpt is an editor for nothing.
       for (const pre of excerpts) {
         const mount = document.createElement("div")
         mount.className = "code-view"
         pre.after(mount)
+        const head = pre.previousElementSibling
+        if (head?.classList.contains("excerpt-head") && head.dataset.hint) {
+          head.append(HintElement.of(head.dataset.hint))
+        }
         // Where in a recording the excerpt stands, for what its completion lists; "none" for JSON that
         // is not a recording. data-schema names the format the excerpt is in: a case's or an interview's, when it is not a recording's. Read-only: nothing on this page plays what would be typed (see JsonEditor).
         const at = pre.dataset.json

@@ -9,6 +9,9 @@ import interviewSchema from "../../src/generated/interviewSchema.json"
 import moduleSchema from "../../src/generated/moduleSchema.json"
 import type { CompletionContext, CompletionResult } from "@codemirror/autocomplete"
 
+// The (?) of the editor's fields, which a page of documentation puts beside the name of each excerpt's file (see ExcerptHeads).
+export { HintElement } from "../../src/component/HintElement.js"
+
 /**
  * The JSON editor behind the Player page's "paste a recording" panel.
  *

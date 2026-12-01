@@ -857,10 +857,11 @@ body:has(a[data-concept="witness"]:is(:hover, :focus-visible)) p a[data-concept=
   background: var(--neutral-bg); outline: 2px solid var(--sky-dim); border-radius: 3px;
 }
 
-/* The file a JSON excerpt is from, and a (?) saying what can be done with it (ExcerptHeads). */
-.excerpt-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem; margin: 1rem 0 0.3rem; font-size: 0.85rem; color: var(--ink-dim); }
-.excerpt-head > code { font-size: 0.85rem; }
-.excerpt-hint { display: contents; }
-.excerpt-hint > summary { cursor: help; list-style: none; color: var(--sky); font-weight: 600; }
-.excerpt-hint > summary::-webkit-details-marker { display: none; }
-.excerpt-hint > p { flex-basis: 100%; margin: 0.2rem 0 0.2rem; max-width: 52rem; color: var(--ink-dim); }
+/* The file a JSON excerpt is from, on a bar joined to the top of its code view, with the editor's (?) beside it (ExcerptHeads). */
+.excerpt-head {
+  display: flex; align-items: center; gap: 0.1rem; margin: 0.8rem 0 0; padding: 0.3rem 0.7rem;
+  background: var(--ground-raised); border: 1px solid var(--line); border-bottom: 0; border-radius: 8px 8px 0 0;
+  font-size: 0.85rem; color: var(--ink-dim);
+}
+.excerpt-head > code { background: none; padding: 0; font-size: 0.85rem; color: var(--ink); }
+.excerpt-head + pre, .excerpt-head + pre + .code-view { margin-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
