@@ -17,16 +17,16 @@ export class ExcerptHeads {
 
   private static readonly HINT: Said<{ text: string }> = {
     en: {
-      text: "A read-only excerpt, which knows the format: put the caret inside an object and press Ctrl+Space (⌥+I on a Mac) to list every key that could go there, with what the model says of each."
+      text: "A read-only excerpt, which knows the format: put the caret inside an object and press Ctrl+Space (⌥+I on a Mac) to list every key that could go there, with what the model says of each. The same completion is offered in UFO@home's editor, in the tab that shows the file as text, where it can also be changed."
     },
     fr: {
-      text: "Un extrait en lecture seule, qui connaît le format : placez le curseur dans un objet et faites Ctrl+Espace (⌥+I sur Mac) pour lister toutes les clés qui pourraient y figurer, avec ce que le modèle dit de chacune."
+      text: "Un extrait en lecture seule, qui connaît le format : placez le curseur dans un objet et faites Ctrl+Espace (⌥+I sur Mac) pour lister toutes les clés qui pourraient y figurer, avec ce que le modèle dit de chacune. La même complétion est proposée dans l'éditeur d'UFO@home, dans l'onglet qui montre le fichier en texte, où l'on peut aussi le modifier."
     },
     es: {
-      text: "Un extracto de solo lectura, que conoce el formato: pon el cursor dentro de un objeto y pulsa Ctrl+Espacio (⌥+I en Mac) para listar todas las claves que podrían ir ahí, con lo que el modelo dice de cada una."
+      text: "Un extracto de solo lectura, que conoce el formato: pon el cursor dentro de un objeto y pulsa Ctrl+Espacio (⌥+I en Mac) para listar todas las claves que podrían ir ahí, con lo que el modelo dice de cada una. La misma completación se ofrece en el editor de UFO@home, en la pestaña que muestra el archivo como texto, donde también puede modificarse."
     },
     it: {
-      text: "Un estratto in sola lettura, che conosce il formato: metti il cursore dentro un oggetto e premi Ctrl+Spazio (⌥+I su Mac) per elencare tutte le chiavi che potrebbero andarci, con ciò che il modello dice di ciascuna."
+      text: "Un estratto in sola lettura, che conosce il formato: metti il cursore dentro un oggetto e premi Ctrl+Spazio (⌥+I su Mac) per elencare tutte le chiavi che potrebbero andarci, con ciò che il modello dice di ciascuna. Lo stesso completamento è offerto nell'editor di UFO@home, nella scheda che mostra il file come testo, dove lo si può anche modificare."
     }
   }
 
