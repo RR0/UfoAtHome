@@ -218,7 +218,7 @@ ${this.useCases.grid(this.useCases.observationCards("en"))}
     </div>
 
     <h3 id="date"><code>time</code>: the date</h3>
-    <p>When it happened, how long it lasted, and what was seen in the meantime.</p>
+    <p>When it happened and how long it lasted.</p>
     <div class="table-scroll">
     <table>
       <tr><th>Field</th><th>Meaning</th></tr>
@@ -227,7 +227,6 @@ ${this.useCases.grid(this.useCases.observationCards("en"))}
       <tr><td><code>durationText</code></td><td>The length as it was stated when it was not exact: an ISO 8601 duration with a doubt (<code>PT10M~</code>) or a range (<code>PT5M/PT10M</code>). <code>durationSeconds</code> is then the one length played at, chosen from it</td></tr>
       <tr><td><code>utcOffsetHours</code></td><td>The LEGAL time the witness's clock was on (+1 for France in 1965). Absent means it is approximated from the longitude, which cannot know legal time or a daylight-saving switch</td></tr>
       <tr><td><code>timeZone</code></td><td>The IANA zone the offset was derived from (<code>"Europe/Paris"</code>): the rule, where <code>utcOffsetHours</code> is the number it gave at that date. Only the number is read to place the sky; the zone is what lets the offset be derived again when the date changes</td></tr>
-      <tr><td><code>timeline</code></td><td>What was seen, instant by instant: one of a sighting's most important properties, told on <a href="/docs/format/timeline/">its own page</a></td></tr>
     </table>
     </div>
 
@@ -238,10 +237,11 @@ ${this.useCases.grid(this.useCases.observationCards("en"))}
     <p>What happened in the sky, and the weather with its clouds: see <a href="/docs/format/context/#events-of-the-sky">the events of the sky</a> and <a href="/docs/format/context/#the-weather-and-its-clouds">the weather</a>.</p>
 
     <h3 id="phenomenon"><code>timeline</code>: the phenomenon</h3>
-    <p>The shapes of the phenomenon, where they were and how large, are told instant by instant by the <a href="/docs/format/timeline/">timeline</a> (see Date). What the phenomenon may have been is a <a data-concept="reading" href="/docs/format/readings/">reading</a>.</p>
+    <p>The shapes of the phenomenon, where they were and how large, are told instant by instant by the <a href="/docs/format/timeline/">timeline</a>. What the phenomenon may have been is a <a data-concept="reading" href="/docs/format/readings/">reading</a>.</p>
     <div class="table-scroll">
     <table>
       <tr><th>Field</th><th>Meaning</th></tr>
+      <tr><td><code>timeline</code></td><td>What was seen, instant by instant: one of a sighting's most important properties, told on <a href="/docs/format/timeline/">its own page</a></td></tr>
       <tr><td><code>milestones</code></td><td>The named moments of the account, shown on the seek bar: <code>[{ t, label, note }]</code>, <code>label</code> being the letter or number the account itself uses (<code>"A"</code>, <code>"B"</code>) or a couple of words, <code>note</code> what happened then, in the account's words where possible (one string, or one per language)</td></tr>
     </table>
     </div>
@@ -519,7 +519,7 @@ ${this.useCases.grid(this.useCases.observationCards("fr"))}
     </div>
 
     <h3 id="date"><code>time</code> : la chronologie</h3>
-    <p>Quand cela s'est passé, combien de temps cela a duré, et ce qui a été vu pendant ce temps.</p>
+    <p>Quand cela s'est passé et combien de temps cela a duré.</p>
     <div class="table-scroll">
     <table>
       <tr><th>Champ</th><th>Sens</th></tr>
@@ -528,7 +528,6 @@ ${this.useCases.grid(this.useCases.observationCards("fr"))}
       <tr><td><code>durationText</code></td><td>La durée telle qu'elle a été énoncée quand elle n'était pas exacte : une durée ISO 8601 avec un doute (<code>PT10M~</code>) ou une plage (<code>PT5M/PT10M</code>). <code>durationSeconds</code> est alors la seule durée rejouée, choisie d'après cet énoncé</td></tr>
       <tr><td><code>utcOffsetHours</code></td><td>Le décalage de l'heure LÉGALE qu'indiquait la montre du témoin (+1 pour la France en 1965). S'il est absent, il est estimé d'après la longitude, qui ne peut connaître ni l'heure légale ni un changement d'heure</td></tr>
       <tr><td><code>timeZone</code></td><td>Le fuseau IANA d'où le décalage a été tiré (<code>"Europe/Paris"</code>). Le fuseau est la règle, et <code>utcOffsetHours</code> le nombre que cette règle donnait à cette date. Seul le nombre sert à placer le ciel ; le fuseau permet de recalculer le décalage quand la date change</td></tr>
-      <tr><td><code>timeline</code></td><td>Ce qui a été vu, instant par instant : l'une des propriétés les plus importantes d'une observation, décrite sur <a href="/docs/format/timeline/">sa propre page</a></td></tr>
     </table>
     </div>
 
@@ -539,10 +538,11 @@ ${this.useCases.grid(this.useCases.observationCards("fr"))}
     <p>Ce qui s'est passé dans le ciel, et la météo avec ses nuages : voir <a href="/docs/format/context/#events-of-the-sky">les événements du ciel</a> et <a href="/docs/format/context/#the-weather-and-its-clouds">la météo</a>.</p>
 
     <h3 id="phenomenon"><code>timeline</code> : le phénomène</h3>
-    <p>Les formes du phénomène, leur place et leur taille, sont dites instant par instant par la <a href="/docs/format/timeline/">timeline</a> (voir Chronologie). Ce que le phénomène a pu être est une <a data-concept="reading" href="/docs/format/readings/">lecture</a>.</p>
+    <p>Les formes du phénomène, leur place et leur taille, sont dites instant par instant par la <a href="/docs/format/timeline/">timeline</a>. Ce que le phénomène a pu être est une <a data-concept="reading" href="/docs/format/readings/">lecture</a>.</p>
     <div class="table-scroll">
     <table>
       <tr><th>Champ</th><th>Sens</th></tr>
+      <tr><td><code>timeline</code></td><td>Ce qui a été vu, instant par instant : l'une des propriétés les plus importantes d'une observation, décrite sur <a href="/docs/format/timeline/">sa propre page</a></td></tr>
       <tr><td><code>milestones</code></td><td>Les moments nommés du récit, affichés sur la barre de lecture : <code>[{ t, label, note }]</code>, <code>label</code> étant la lettre ou le numéro qu'utilise le récit lui-même (<code>"A"</code>, <code>"B"</code>) ou deux ou trois mots, <code>note</code> ce qui s'est passé alors, dans les mots du récit si possible (une chaîne, ou une par langue)</td></tr>
     </table>
     </div>
@@ -828,7 +828,7 @@ ${this.useCases.grid(this.useCases.observationCards("es"))}
     </div>
 
     <h3 id="date"><code>time</code>: la fecha</h3>
-    <p>Cuándo ocurrió, cuánto duró, y lo que se vio entretanto.</p>
+    <p>Cuándo ocurrió y cuánto duró.</p>
     <div class="table-scroll">
     <table>
       <tr><th>Campo</th><th>Significado</th></tr>
@@ -837,7 +837,6 @@ ${this.useCases.grid(this.useCases.observationCards("es"))}
       <tr><td><code>durationText</code></td><td>La duración tal como se enunció cuando no era exacta: una duración ISO 8601 con una duda (<code>PT10M~</code>) o un rango (<code>PT5M/PT10M</code>). <code>durationSeconds</code> es entonces la única duración a la que se reproduce, elegida a partir de ella</td></tr>
       <tr><td><code>utcOffsetHours</code></td><td>La hora LEGAL que marcaba el reloj del testigo (+1 para Francia en 1965). Si falta, se aproxima a partir de la longitud, que no puede conocer la hora legal ni un cambio de horario de verano</td></tr>
       <tr><td><code>timeZone</code></td><td>La zona IANA de la que se derivó el desfase (<code>"Europe/Paris"</code>): la regla, mientras que <code>utcOffsetHours</code> es el número que daba en esa fecha. Solo se lee el número para situar el cielo; la zona es lo que permite derivar de nuevo el desfase cuando cambia la fecha</td></tr>
-      <tr><td><code>timeline</code></td><td>Lo que se vio, instante a instante: una de las propiedades más importantes de una observación, descrita en <a href="/docs/format/timeline/">su propia página</a></td></tr>
     </table>
     </div>
 
@@ -848,10 +847,11 @@ ${this.useCases.grid(this.useCases.observationCards("es"))}
     <p>Lo que ocurrió en el cielo, y el tiempo con sus nubes: ver <a href="/docs/format/context/#events-of-the-sky">los sucesos del cielo</a> y <a href="/docs/format/context/#the-weather-and-its-clouds">el tiempo</a>.</p>
 
     <h3 id="phenomenon"><code>timeline</code>: el fenómeno</h3>
-    <p>Las formas del fenómeno, dónde estaban y de qué tamaño, las dice instante a instante la <a href="/docs/format/timeline/">línea de tiempo</a> (ver Fecha). Lo que pudo ser el fenómeno es una <a data-concept="reading" href="/docs/format/readings/">lectura</a>.</p>
+    <p>Las formas del fenómeno, dónde estaban y de qué tamaño, las dice instante a instante la <a href="/docs/format/timeline/">línea de tiempo</a>. Lo que pudo ser el fenómeno es una <a data-concept="reading" href="/docs/format/readings/">lectura</a>.</p>
     <div class="table-scroll">
     <table>
       <tr><th>Campo</th><th>Significado</th></tr>
+      <tr><td><code>timeline</code></td><td>Lo que se vio, instante a instante: una de las propiedades más importantes de una observación, descrita en <a href="/docs/format/timeline/">su propia página</a></td></tr>
       <tr><td><code>milestones</code></td><td>Los momentos con nombre del relato, mostrados en la barra de reproducción: <code>[{ t, label, note }]</code>, siendo <code>label</code> la letra o el número que usa el propio relato (<code>"A"</code>, <code>"B"</code>) o un par de palabras, y <code>note</code> lo que ocurrió entonces, con las palabras del relato cuando sea posible (una cadena, o una por idioma)</td></tr>
     </table>
     </div>
@@ -1133,7 +1133,7 @@ ${this.useCases.grid(this.useCases.observationCards("it"))}
     </div>
 
     <h3 id="date"><code>time</code>: la data</h3>
-    <p>Quando è accaduto, quanto è durato, e ciò che si è visto nel frattempo.</p>
+    <p>Quando è accaduto e quanto è durato.</p>
     <div class="table-scroll">
     <table>
       <tr><th>Campo</th><th>Significato</th></tr>
@@ -1142,7 +1142,6 @@ ${this.useCases.grid(this.useCases.observationCards("it"))}
       <tr><td><code>durationText</code></td><td>La durata come è stata enunciata quando non era esatta: una durata ISO 8601 con un dubbio (<code>PT10M~</code>) o un intervallo (<code>PT5M/PT10M</code>). <code>durationSeconds</code> è allora l'unica durata a cui si riproduce, scelta a partire da essa</td></tr>
       <tr><td><code>utcOffsetHours</code></td><td>L'ora LEGALE su cui era regolato l'orologio del testimone (+1 per la Francia nel 1965). Se manca, viene approssimata dalla longitudine, che non può conoscere l'ora legale né un passaggio all'ora estiva</td></tr>
       <tr><td><code>timeZone</code></td><td>Il fuso IANA da cui è stato ricavato lo scarto (<code>"Europe/Paris"</code>): la regola, mentre <code>utcOffsetHours</code> è il numero che dava a quella data. Per collocare il cielo si legge solo il numero; il fuso è ciò che permette di ricavare di nuovo lo scarto quando la data cambia</td></tr>
-      <tr><td><code>timeline</code></td><td>Ciò che è stato visto, istante per istante: una delle proprietà più importanti di un'osservazione, descritta nella <a href="/docs/format/timeline/">sua pagina</a></td></tr>
     </table>
     </div>
 
@@ -1153,10 +1152,11 @@ ${this.useCases.grid(this.useCases.observationCards("it"))}
     <p>Ciò che è accaduto nel cielo, e il meteo con le sue nuvole: vedi <a href="/docs/format/context/#events-of-the-sky">gli eventi del cielo</a> e <a href="/docs/format/context/#the-weather-and-its-clouds">il meteo</a>.</p>
 
     <h3 id="phenomenon"><code>timeline</code>: il fenomeno</h3>
-    <p>Le forme del fenomeno, dove erano e quanto grandi, le dice istante per istante la <a href="/docs/format/timeline/">timeline</a> (vedi Data). Ciò che il fenomeno può essere stato è una <a data-concept="reading" href="/docs/format/readings/">lettura</a>.</p>
+    <p>Le forme del fenomeno, dove erano e quanto grandi, le dice istante per istante la <a href="/docs/format/timeline/">timeline</a>. Ciò che il fenomeno può essere stato è una <a data-concept="reading" href="/docs/format/readings/">lettura</a>.</p>
     <div class="table-scroll">
     <table>
       <tr><th>Campo</th><th>Significato</th></tr>
+      <tr><td><code>timeline</code></td><td>Ciò che è stato visto, istante per istante: una delle proprietà più importanti di un'osservazione, descritta nella <a href="/docs/format/timeline/">sua pagina</a></td></tr>
       <tr><td><code>milestones</code></td><td>I momenti con un nome del resoconto, mostrati sulla barra di riproduzione: <code>[{ t, label, note }]</code>, dove <code>label</code> è la lettera o il numero che usa il resoconto stesso (<code>"A"</code>, <code>"B"</code>) o un paio di parole, e <code>note</code> ciò che è accaduto allora, con le parole del resoconto quando possibile (una stringa, o una per lingua)</td></tr>
     </table>
     </div>
