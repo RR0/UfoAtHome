@@ -127,6 +127,8 @@ h1, h2, h3, h4 { font-family: var(--serif); font-weight: 600; line-height: 1.2; 
 h1 { font-size: clamp(2.1rem, 5.5vw, 3.4rem); margin: 0 0 0.4em; }
 h2 { font-size: clamp(1.5rem, 3.2vw, 2rem); margin: 2rem 0 0.5em; }
 h3 { font-size: 1.2rem; margin: 2rem 0 0.4em; }
+/* A section of a section, as the sighting file's: a footer's or a card's h4 has its own look. */
+h4[id] { font-size: 1.05rem; margin: 1.7rem 0 0.4em; }
 p { margin: 0 0 1.1em; }
 code, kbd { font-family: var(--mono); font-size: 0.875em; }
 code { background: var(--ground-sunken); border: 1px solid var(--line); border-radius: 4px; padding: 0.1em 0.35em; }
@@ -408,7 +410,7 @@ a.card:focus-visible { outline: 2px solid var(--glow); outline-offset: 2px; }
 h2:hover > .heading-anchor, h3:hover > .heading-anchor, .heading-anchor:focus-visible { opacity: 1; }
 .heading-anchor:hover { color: var(--glow); }
 /* A heading landed on from a link is not left under the sticky header. */
-h2[id], h3[id] { scroll-margin-top: 4.5rem; }
+h2[id], h3[id], h4[id] { scroll-margin-top: 4.5rem; }
 
 /* ------------------------------------------------------- try-it blocks in the docs */
 
@@ -738,6 +740,7 @@ td { color: var(--ink-dim); }
   border-left: 2px solid var(--line);
 }
 .page-outline li.h3 a { padding-left: 1.5rem; font-size: 0.95em; color: var(--ink-faint); }
+.page-outline li.h4 a { padding-left: 2.4rem; font-size: 0.95em; color: var(--ink-faint); }
 .page-outline a:hover { color: var(--ink); border-left-color: var(--line-strong); }
 /* The section being read, as the script measures it (PageOutline). */
 .page-outline a[aria-current] { color: var(--ink); border-left-color: var(--glow); background: var(--warn-bg); }
@@ -795,8 +798,9 @@ td { color: var(--ink-dim); }
   }
   .page-outline details[open] > ol a { padding-left: clamp(1rem, 4vw, 2.5rem); }
   .page-outline details[open] > ol li.h3 a { padding-left: calc(clamp(1rem, 4vw, 2.5rem) + 1rem); }
+  .page-outline details[open] > ol li.h4 a { padding-left: calc(clamp(1rem, 4vw, 2.5rem) + 2rem); }
   /* A heading landed on stops below the bar too, not only below the header. */
-  .has-outline h2[id], .has-outline h3[id] { scroll-margin-top: calc(var(--site-header-height, 3.2rem) + 3rem); }
+  .has-outline h2[id], .has-outline h3[id], .has-outline h4[id] { scroll-margin-top: calc(var(--site-header-height, 3.2rem) + 3rem); }
 }
 
 /* On a wide screen the column says where one is by its marked item: the bar's copy of it is not wanted there. */

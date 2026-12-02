@@ -30,6 +30,9 @@ export class Headings {
 
   private static readonly HEADING = /<(h[23])([^>]*)>([\s\S]*?)<\/\1>/g
 
+  /** What sections lists: an <h4> too, where it has an id, which only a hand gives it (see HEADING). */
+  private static readonly SECTION = /<(h[234])([^>]*)>([\s\S]*?)<\/\1>/g
+
   /** Named entities this site's headings actually contain — the markup is generated, so the set is
    * small and known rather than open-ended. */
   private static readonly ENTITIES: ReadonlyArray<readonly [RegExp, string]> = [
@@ -80,15 +83,15 @@ export class Headings {
   }
 
   /**
-   * The page's sections, in order: every <h2> and <h3> that has an id, whether generated or written by hand, except a card's title, inside a
+   * The page's sections, in order: every <h2>, <h3> and <h4> that has an id, whether generated or written by hand, except a card's title, inside a
    * link (see withAnchors) or a figure's caption (a demo card), which is not a part of the page one would go to. Read on the anchored page, for its outline (PageOutline).
    *
    * @return Each section's heading level, id, and text as markup-free (but still escaped) HTML.
    */
-  sections(html: string): Array<{ level: "h2" | "h3", id: string, text: string }> {
+  sections(html: string): Array<{ level: "h2" | "h3" | "h4", id: string, text: string }> {
     const outside = [...this.linkSpans(html), ...this.spans(html, "figure")]
-    const found: Array<{ level: "h2" | "h3", id: string, text: string }> = []
-    for (const match of html.matchAll(Headings.HEADING)) {
+    const found: Array<{ level: "h2" | "h3" | "h4", id: string, text: string }> = []
+    for (const match of html.matchAll(Headings.SECTION)) {
       const [, tag, attributes, inner] = match
       const id = /\bid\s*=\s*["']([^"']*)["']/.exec(attributes)?.[1]
       const offset = match.index
@@ -97,7 +100,7 @@ export class Headings {
       }
       const text = inner.replace(/<a class="heading-anchor"[^>]*>[\s\S]*?<\/a>/g, "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim()
       if (text) {
-        found.push({ level: tag as "h2" | "h3", id, text })
+        found.push({ level: tag as "h2" | "h3" | "h4", id, text })
       }
     }
     return found

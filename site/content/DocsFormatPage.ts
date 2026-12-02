@@ -181,9 +181,26 @@ ${this.useCases.grid(this.useCases.observationCards("en"))}
 
     <h2>The sighting file (advanced)</h2>
     <p>Whether it stands for a testimony or for a reading (an interpretation) of it, a sighting has properties of its own by which it is represented. These properties can be exported to a text file (JSON) at home, or published on a server of your choice where a UFO@home player or editor can read them.</p>
+
+    <h3 id="a-whole-file">Example</h3>
+    <p>The smallest recording that still states something — one silent oval crossing the sky over
+      twelve seconds, on a real date at a real place. Everything else in the format is optional, and
+      everything below is doing work:</p>
+    <pre data-json=""><code>${this.escape(this.example)}</code></pre>
+    <p class="small">To change it and see it play, paste it into <a href="/edit/">the editor</a>,
+      which completes on every key the format has, offers the words each one accepts, and
+      says what the model says about it.</p>
+    <p>It is <a href="/demo-data/example-minimal.json"><code>/demo-data/example-minimal.json</code></a>
+      on this site, so you can fetch it, and
+      <a href="/play/?file=https://ufoathome.org/demo-data/example-minimal.json">play it</a> before changing
+      anything. Note that <code>angular</code> and <code>bounds</code> both appear: the angle is what
+      the file MEANS, and the pixels are re-derived from it on load — write the angle, and let a
+      wrong guess at the pixels be corrected for you.</p>
+
+    <h3>Sections</h3>
     <p>The sections of the file are described below one by one, in the order of the editor's tabs. Each is headed by the property (or properties) of the file that holds the main part of it, and brings together the fields about the same subject; in the file, all these fields are at the same level.</p>
 
-    <h3 id="summary"><code>description</code>: the summary</h3>
+    <h4 id="summary"><code>description</code>: the summary</h4>
     <p>What identifies the sighting and presents it: its identifier, its account in prose, what represents it where it is only cited, its tags and its sources.</p>
     <div class="table-scroll">
     <table>
@@ -197,7 +214,7 @@ ${this.useCases.grid(this.useCases.observationCards("en"))}
     </table>
     </div>
 
-    <h3 id="witness"><code>observer</code>: the witness</h3>
+    <h4 id="witness"><code>observer</code>: the witness</h4>
     <p>Who saw it, and how their account was collected: see also <a data-concept="witness" href="/docs/witness/">The witness</a>.</p>
     <div class="table-scroll">
     <table>
@@ -207,7 +224,7 @@ ${this.useCases.grid(this.useCases.observationCards("en"))}
     </table>
     </div>
 
-    <h3 id="location"><code>place</code>: the location</h3>
+    <h4 id="location"><code>place</code>: the location</h4>
     <p>Where it happened, and the roads the map does not have.</p>
     <div class="table-scroll">
     <table>
@@ -217,7 +234,7 @@ ${this.useCases.grid(this.useCases.observationCards("en"))}
     </table>
     </div>
 
-    <h3 id="date"><code>time</code>: the date</h3>
+    <h4 id="date"><code>time</code>: the date</h4>
     <p>When it happened and how long it lasted.</p>
     <div class="table-scroll">
     <table>
@@ -230,13 +247,13 @@ ${this.useCases.grid(this.useCases.observationCards("en"))}
     </table>
     </div>
 
-    <h3 id="environment"><code>decor</code>: the environment</h3>
+    <h4 id="environment"><code>decor</code>: the environment</h4>
     <p>The witness's movements and what they did, the instrument, the decor and the vehicles: see <a href="/docs/format/context/#everything-around-it">${DocsFormatContextPage.TITLE.en}</a>.</p>
 
-    <h3 id="sky"><code>skyEvents</code>, <code>weatherTrack</code>: the sky</h3>
+    <h4 id="sky"><code>skyEvents</code>, <code>weatherTrack</code>: the sky</h4>
     <p>What happened in the sky, and the weather with its clouds: see <a href="/docs/format/context/#events-of-the-sky">the events of the sky</a> and <a href="/docs/format/context/#the-weather-and-its-clouds">the weather</a>.</p>
 
-    <h3 id="phenomenon"><code>timeline</code>: the phenomenon</h3>
+    <h4 id="phenomenon"><code>timeline</code>: the phenomenon</h4>
     <p>The shapes of the phenomenon, where they were and how large, are told instant by instant by the <a href="/docs/format/timeline/">timeline</a>. What the phenomenon may have been is a <a data-concept="reading" href="/docs/format/readings/">reading</a>.</p>
     <div class="table-scroll">
     <table>
@@ -246,10 +263,10 @@ ${this.useCases.grid(this.useCases.observationCards("en"))}
     </table>
     </div>
 
-    <h3 id="sound"><code>soundTrack</code>: the sound</h3>
+    <h4 id="sound"><code>soundTrack</code>: the sound</h4>
     <p>The sound track: see <a href="/docs/format/context/#everything-around-it">${DocsFormatContextPage.TITLE.en}</a>.</p>
 
-    <h3 id="pictures"><code>references</code>: the pictures</h3>
+    <h4 id="pictures"><code>references</code>: the pictures</h4>
     <p>The pictures of the place laid over the scene (<code>references</code>): see <a href="/docs/format/context/#everything-around-it">${DocsFormatContextPage.TITLE.en}</a>.</p>
 
     <h2 id="several-observers-the-case">Several witnesses: the case</h2>
@@ -412,21 +429,6 @@ ${this.useCases.grid(this.useCases.observationCards("en"))}
       was written against in <code>"$schema"</code>, which editors such as VS Code use to check it
       as it is typed; the player does not read it.</p>
 
-    <h2>A whole file</h2>
-    <p>The smallest recording that still states something — one silent oval crossing the sky over
-      twelve seconds, on a real date at a real place. Everything else in the format is optional, and
-      everything below is doing work:</p>
-    <pre data-json=""><code>${this.escape(this.example)}</code></pre>
-    <p class="small">To change it and see it play, paste it into <a href="/edit/">the editor</a>,
-      which completes on every key the format has, offers the words each one accepts, and
-      says what the model says about it.</p>
-    <p>It is <a href="/demo-data/example-minimal.json"><code>/demo-data/example-minimal.json</code></a>
-      on this site, so you can fetch it, and
-      <a href="/play/?file=https://ufoathome.org/demo-data/example-minimal.json">play it</a> before changing
-      anything. Note that <code>angular</code> and <code>bounds</code> both appear: the angle is what
-      the file MEANS, and the pixels are re-derived from it on load — write the angle, and let a
-      wrong guess at the pixels be corrected for you.</p>
-
     <h2 id="larger-ones-to-read">Larger example files to read</h2>
     <p>Every demo on this site is a plain file you can open. These eight are the ones worth reading
       to see how a real recording is put together:</p>
@@ -482,9 +484,26 @@ ${this.useCases.grid(this.useCases.observationCards("fr"))}
 
     <h2>Le fichier d'observation (avancé)</h2>
     <p>Qu'elle représente un témoignage ou une lecture (une interprétation) de celui-ci, une observation dispose de propriétés qui permettent de la représenter. Ces propriétés peuvent être exportées dans un fichier texte (JSON) chez vous, ou publiées sur un serveur de votre choix où un lecteur ou éditeur de UFO@home pourra les lire.</p>
+
+    <h3 id="a-whole-file">Exemple</h3>
+    <p>Voici le plus petit enregistrement qui dise encore quelque chose : un ovale silencieux traversant
+      le ciel en douze secondes, à une date réelle et en un lieu réel. Tout le reste du format est
+      facultatif, et chaque ligne de ce qui suit a son utilité :</p>
+    <pre data-json=""><code>${this.escape(this.example)}</code></pre>
+    <p class="small">Pour le modifier et le voir jouer, collez-le dans <a href="/edit/">l'éditeur</a>,
+      qui complète sur chaque clé du format, propose les mots que chacune accepte, et dit
+      ce que le modèle en dit.</p>
+    <p>C'est <a href="/demo-data/example-minimal.json"><code>/demo-data/example-minimal.json</code></a>
+      sur ce site : vous pouvez le récupérer, et
+      <a href="/play/?file=https://ufoathome.org/demo-data/example-minimal.json">le jouer</a> avant d'y toucher.
+      Remarquez que <code>angular</code> et <code>bounds</code> y figurent tous deux : l'angle est ce
+      que le fichier SIGNIFIE, et les pixels en sont recalculés au chargement : écrivez l'angle, et
+      une estimation erronée des pixels sera corrigée pour vous.</p>
+
+    <h3>Sections</h3>
     <p>Les sections du fichier sont décrites ci-après une par une, dans l'ordre des onglets de l'éditeur. Chacune a pour titre la propriété du fichier (ou les propriétés) qui en porte l'essentiel, et réunit les champs d'un même sujet ; dans le fichier, tous ces champs sont au même niveau.</p>
 
-    <h3 id="summary"><code>description</code> : le résumé</h3>
+    <h4 id="summary"><code>description</code> : le résumé</h4>
     <p>Ce qui identifie l'observation et la présente : son identifiant, son récit en prose, ce qui la représente là où elle est seulement citée, ses tags et ses sources.</p>
     <div class="table-scroll">
     <table>
@@ -498,7 +517,7 @@ ${this.useCases.grid(this.useCases.observationCards("fr"))}
     </table>
     </div>
 
-    <h3 id="witness"><code>observer</code> : le témoin</h3>
+    <h4 id="witness"><code>observer</code> : le témoin</h4>
     <p>Qui l'a vu, et comment son récit a été recueilli : voir aussi <a data-concept="witness" href="/docs/witness/">Le témoin</a>.</p>
     <div class="table-scroll">
     <table>
@@ -508,7 +527,7 @@ ${this.useCases.grid(this.useCases.observationCards("fr"))}
     </table>
     </div>
 
-    <h3 id="location"><code>place</code> : le lieu</h3>
+    <h4 id="location"><code>place</code> : le lieu</h4>
     <p>Où cela s'est passé, et les routes que la carte n'a pas.</p>
     <div class="table-scroll">
     <table>
@@ -518,7 +537,7 @@ ${this.useCases.grid(this.useCases.observationCards("fr"))}
     </table>
     </div>
 
-    <h3 id="date"><code>time</code> : la chronologie</h3>
+    <h4 id="date"><code>time</code> : la chronologie</h4>
     <p>Quand cela s'est passé et combien de temps cela a duré.</p>
     <div class="table-scroll">
     <table>
@@ -531,13 +550,13 @@ ${this.useCases.grid(this.useCases.observationCards("fr"))}
     </table>
     </div>
 
-    <h3 id="environment"><code>decor</code> : le décor</h3>
+    <h4 id="environment"><code>decor</code> : le décor</h4>
     <p>Les déplacements du témoin et ce qu'il a fait, l'instrument, le décor et les véhicules : voir <a href="/docs/format/context/#everything-around-it">${DocsFormatContextPage.TITLE.fr}</a>.</p>
 
-    <h3 id="sky"><code>skyEvents</code>, <code>weatherTrack</code> : le ciel</h3>
+    <h4 id="sky"><code>skyEvents</code>, <code>weatherTrack</code> : le ciel</h4>
     <p>Ce qui s'est passé dans le ciel, et la météo avec ses nuages : voir <a href="/docs/format/context/#events-of-the-sky">les événements du ciel</a> et <a href="/docs/format/context/#the-weather-and-its-clouds">la météo</a>.</p>
 
-    <h3 id="phenomenon"><code>timeline</code> : le phénomène</h3>
+    <h4 id="phenomenon"><code>timeline</code> : le phénomène</h4>
     <p>Les formes du phénomène, leur place et leur taille, sont dites instant par instant par la <a href="/docs/format/timeline/">timeline</a>. Ce que le phénomène a pu être est une <a data-concept="reading" href="/docs/format/readings/">lecture</a>.</p>
     <div class="table-scroll">
     <table>
@@ -547,10 +566,10 @@ ${this.useCases.grid(this.useCases.observationCards("fr"))}
     </table>
     </div>
 
-    <h3 id="sound"><code>soundTrack</code> : le son</h3>
+    <h4 id="sound"><code>soundTrack</code> : le son</h4>
     <p>La piste sonore : voir <a href="/docs/format/context/#everything-around-it">${DocsFormatContextPage.TITLE.fr}</a>.</p>
 
-    <h3 id="pictures"><code>references</code> : les photos</h3>
+    <h4 id="pictures"><code>references</code> : les photos</h4>
     <p>Les photos des lieux posées sur la scène (<code>references</code>) : voir <a href="/docs/format/context/#everything-around-it">${DocsFormatContextPage.TITLE.fr}</a>.</p>
 
     <h2>Plusieurs témoins : le dossier</h2>
@@ -721,21 +740,6 @@ ${this.useCases.grid(this.useCases.observationCards("fr"))}
       celle d'après laquelle il a été écrit dans <code>"$schema"</code>, dont se servent des
       éditeurs comme VS Code pour le vérifier pendant la frappe ; le lecteur ne le lit pas.</p>
 
-    <h2>Un fichier complet, le plus petit possible</h2>
-    <p>Voici le plus petit enregistrement qui dise encore quelque chose : un ovale silencieux traversant
-      le ciel en douze secondes, à une date réelle et en un lieu réel. Tout le reste du format est
-      facultatif, et chaque ligne de ce qui suit a son utilité :</p>
-    <pre data-json=""><code>${this.escape(this.example)}</code></pre>
-    <p class="small">Pour le modifier et le voir jouer, collez-le dans <a href="/edit/">l'éditeur</a>,
-      qui complète sur chaque clé du format, propose les mots que chacune accepte, et dit
-      ce que le modèle en dit.</p>
-    <p>C'est <a href="/demo-data/example-minimal.json"><code>/demo-data/example-minimal.json</code></a>
-      sur ce site : vous pouvez le récupérer, et
-      <a href="/play/?file=https://ufoathome.org/demo-data/example-minimal.json">le jouer</a> avant d'y toucher.
-      Remarquez que <code>angular</code> et <code>bounds</code> y figurent tous deux : l'angle est ce
-      que le fichier SIGNIFIE, et les pixels en sont recalculés au chargement : écrivez l'angle, et
-      une estimation erronée des pixels sera corrigée pour vous.</p>
-
     <h2 id="larger-ones-to-read">D'autres exemples, plus complets</h2>
     <p>Chaque démo de ce site est un simple fichier que vous pouvez ouvrir. Ces huit fichiers valent la
       lecture pour voir comment un vrai enregistrement est construit :</p>
@@ -791,9 +795,26 @@ ${this.useCases.grid(this.useCases.observationCards("es"))}
 
     <h2>El archivo de observación (avanzado)</h2>
     <p>Represente un testimonio o una lectura (una interpretación) de él, una observación tiene propiedades propias que permiten representarla. Esas propiedades pueden exportarse a un archivo de texto (JSON) en tu equipo, o publicarse en un servidor de tu elección donde un reproductor o editor de UFO@home podrá leerlas.</p>
+
+    <h3 id="a-whole-file">Ejemplo</h3>
+    <p>La grabación más pequeña que aún expresa algo — un óvalo silencioso que cruza el cielo en
+      doce segundos, en una fecha real y en un lugar real. Todo lo demás del formato es opcional, y
+      todo lo que sigue cumple una función:</p>
+    <pre data-json=""><code>${this.escape(this.example)}</code></pre>
+    <p class="small">Para modificarlo y verlo reproducirse, pégalo en <a href="/edit/">el editor</a>,
+      que completa cada clave que tiene el formato, ofrece las palabras que acepta cada una, y
+      dice lo que el modelo dice de ella.</p>
+    <p>Es <a href="/demo-data/example-minimal.json"><code>/demo-data/example-minimal.json</code></a>
+      en este sitio, así que puedes descargarlo, y
+      <a href="/play/?file=https://ufoathome.org/demo-data/example-minimal.json">reproducirlo</a> antes de cambiar
+      nada. Observa que aparecen tanto <code>angular</code> como <code>bounds</code>: el ángulo es lo que
+      el archivo SIGNIFICA, y los píxeles se vuelven a derivar de él al cargar — escribe el ángulo, y deja
+      que se te corrija una estimación errónea de los píxeles.</p>
+
+    <h3>Secciones</h3>
     <p>Las secciones del archivo se describen a continuación una a una, en el orden de las pestañas del editor. Cada una lleva por título la propiedad del archivo (o las propiedades) que contiene lo esencial de ella, y reúne los campos de un mismo tema; en el archivo, todos esos campos están al mismo nivel.</p>
 
-    <h3 id="summary"><code>description</code>: el resumen</h3>
+    <h4 id="summary"><code>description</code>: el resumen</h4>
     <p>Lo que identifica la observación y la presenta: su identificador, su relato en prosa, lo que la representa allí donde solo se cita, sus etiquetas y sus fuentes.</p>
     <div class="table-scroll">
     <table>
@@ -807,7 +828,7 @@ ${this.useCases.grid(this.useCases.observationCards("es"))}
     </table>
     </div>
 
-    <h3 id="witness"><code>observer</code>: el testigo</h3>
+    <h4 id="witness"><code>observer</code>: el testigo</h4>
     <p>Quién lo vio, y cómo se recogió su relato: ver también <a data-concept="witness" href="/docs/witness/">El testigo</a>.</p>
     <div class="table-scroll">
     <table>
@@ -817,7 +838,7 @@ ${this.useCases.grid(this.useCases.observationCards("es"))}
     </table>
     </div>
 
-    <h3 id="location"><code>place</code>: el lugar</h3>
+    <h4 id="location"><code>place</code>: el lugar</h4>
     <p>Dónde ocurrió, y las carreteras que el mapa no tiene.</p>
     <div class="table-scroll">
     <table>
@@ -827,7 +848,7 @@ ${this.useCases.grid(this.useCases.observationCards("es"))}
     </table>
     </div>
 
-    <h3 id="date"><code>time</code>: la fecha</h3>
+    <h4 id="date"><code>time</code>: la fecha</h4>
     <p>Cuándo ocurrió y cuánto duró.</p>
     <div class="table-scroll">
     <table>
@@ -840,13 +861,13 @@ ${this.useCases.grid(this.useCases.observationCards("es"))}
     </table>
     </div>
 
-    <h3 id="environment"><code>decor</code>: el entorno</h3>
+    <h4 id="environment"><code>decor</code>: el entorno</h4>
     <p>Los desplazamientos del testigo y lo que hizo, el instrumento, el decorado y los vehículos: ver <a href="/docs/format/context/#everything-around-it">${DocsFormatContextPage.TITLE.es}</a>.</p>
 
-    <h3 id="sky"><code>skyEvents</code>, <code>weatherTrack</code>: el cielo</h3>
+    <h4 id="sky"><code>skyEvents</code>, <code>weatherTrack</code>: el cielo</h4>
     <p>Lo que ocurrió en el cielo, y el tiempo con sus nubes: ver <a href="/docs/format/context/#events-of-the-sky">los sucesos del cielo</a> y <a href="/docs/format/context/#the-weather-and-its-clouds">el tiempo</a>.</p>
 
-    <h3 id="phenomenon"><code>timeline</code>: el fenómeno</h3>
+    <h4 id="phenomenon"><code>timeline</code>: el fenómeno</h4>
     <p>Las formas del fenómeno, dónde estaban y de qué tamaño, las dice instante a instante la <a href="/docs/format/timeline/">línea de tiempo</a>. Lo que pudo ser el fenómeno es una <a data-concept="reading" href="/docs/format/readings/">lectura</a>.</p>
     <div class="table-scroll">
     <table>
@@ -856,10 +877,10 @@ ${this.useCases.grid(this.useCases.observationCards("es"))}
     </table>
     </div>
 
-    <h3 id="sound"><code>soundTrack</code>: el sonido</h3>
+    <h4 id="sound"><code>soundTrack</code>: el sonido</h4>
     <p>La pista sonora: ver <a href="/docs/format/context/#everything-around-it">${DocsFormatContextPage.TITLE.es}</a>.</p>
 
-    <h3 id="pictures"><code>references</code>: las fotos</h3>
+    <h4 id="pictures"><code>references</code>: las fotos</h4>
     <p>Las fotos del lugar puestas sobre la escena (<code>references</code>): ver <a href="/docs/format/context/#everything-around-it">${DocsFormatContextPage.TITLE.es}</a>.</p>
 
     <h2>Varios testigos: el caso</h2>
@@ -1026,21 +1047,6 @@ ${this.useCases.grid(this.useCases.observationCards("es"))}
       con la que se escribió en <code>"$schema"</code>, que editores como VS Code usan para comprobarlo
       mientras se escribe; el reproductor no lo lee.</p>
 
-    <h2>Un archivo completo</h2>
-    <p>La grabación más pequeña que aún expresa algo — un óvalo silencioso que cruza el cielo en
-      doce segundos, en una fecha real y en un lugar real. Todo lo demás del formato es opcional, y
-      todo lo que sigue cumple una función:</p>
-    <pre data-json=""><code>${this.escape(this.example)}</code></pre>
-    <p class="small">Para modificarlo y verlo reproducirse, pégalo en <a href="/edit/">el editor</a>,
-      que completa cada clave que tiene el formato, ofrece las palabras que acepta cada una, y
-      dice lo que el modelo dice de ella.</p>
-    <p>Es <a href="/demo-data/example-minimal.json"><code>/demo-data/example-minimal.json</code></a>
-      en este sitio, así que puedes descargarlo, y
-      <a href="/play/?file=https://ufoathome.org/demo-data/example-minimal.json">reproducirlo</a> antes de cambiar
-      nada. Observa que aparecen tanto <code>angular</code> como <code>bounds</code>: el ángulo es lo que
-      el archivo SIGNIFICA, y los píxeles se vuelven a derivar de él al cargar — escribe el ángulo, y deja
-      que se te corrija una estimación errónea de los píxeles.</p>
-
     <h2 id="larger-ones-to-read">Otros ejemplos, más completos</h2>
     <p>Cada demo de este sitio es un simple archivo que puedes abrir. Estos ocho son los que vale la
       pena leer para ver cómo se construye una grabación real:</p>
@@ -1096,9 +1102,26 @@ ${this.useCases.grid(this.useCases.observationCards("it"))}
 
     <h2>Il file di osservazione (avanzato)</h2>
     <p>Che rappresenti una testimonianza o una lettura (un'interpretazione) di essa, un'osservazione ha proprietà proprie che permettono di rappresentarla. Queste proprietà possono essere esportate in un file di testo (JSON) sul tuo computer, o pubblicate su un server di tua scelta dove un lettore o un editor di UFO@home potrà leggerle.</p>
+
+    <h3 id="a-whole-file">Esempio</h3>
+    <p>La registrazione più piccola che esprima ancora qualcosa — un ovale silenzioso che attraversa il cielo in
+      dodici secondi, in una data reale e in un luogo reale. Tutto il resto del formato è facoltativo, e
+      tutto ciò che segue ha una funzione:</p>
+    <pre data-json=""><code>${this.escape(this.example)}</code></pre>
+    <p class="small">Per modificarlo e vederlo riprodotto, incollalo nell'<a href="/edit/">editor</a>,
+      che completa ogni chiave del formato, propone le parole che ciascuna accetta, e
+      dice ciò che il modello ne dice.</p>
+    <p>È <a href="/demo-data/example-minimal.json"><code>/demo-data/example-minimal.json</code></a>
+      su questo sito, quindi puoi scaricarlo, e
+      <a href="/play/?file=https://ufoathome.org/demo-data/example-minimal.json">riprodurlo</a> prima di cambiare
+      qualsiasi cosa. Nota che compaiono sia <code>angular</code> sia <code>bounds</code>: l'angolo è ciò che
+      il file SIGNIFICA, e i pixel ne vengono ricavati di nuovo al caricamento — scrivi l'angolo, e lascia
+      che una stima errata dei pixel venga corretta per te.</p>
+
+    <h3>Sezioni</h3>
     <p>Le sezioni del file sono descritte qui di seguito una per una, nell'ordine delle schede dell'editor. Ciascuna ha per titolo la proprietà del file (o le proprietà) che ne contiene l'essenziale, e riunisce i campi di uno stesso argomento; nel file, tutti questi campi sono allo stesso livello.</p>
 
-    <h3 id="summary"><code>description</code>: il riepilogo</h3>
+    <h4 id="summary"><code>description</code>: il riepilogo</h4>
     <p>Ciò che identifica l'osservazione e la presenta: il suo identificatore, il suo racconto in prosa, ciò che la rappresenta dove è solo citata, i suoi tag e le sue fonti.</p>
     <div class="table-scroll">
     <table>
@@ -1112,7 +1135,7 @@ ${this.useCases.grid(this.useCases.observationCards("it"))}
     </table>
     </div>
 
-    <h3 id="witness"><code>observer</code>: il testimone</h3>
+    <h4 id="witness"><code>observer</code>: il testimone</h4>
     <p>Chi l'ha visto, e come è stato raccolto il suo racconto: vedi anche <a data-concept="witness" href="/docs/witness/">Il testimone</a>.</p>
     <div class="table-scroll">
     <table>
@@ -1122,7 +1145,7 @@ ${this.useCases.grid(this.useCases.observationCards("it"))}
     </table>
     </div>
 
-    <h3 id="location"><code>place</code>: il luogo</h3>
+    <h4 id="location"><code>place</code>: il luogo</h4>
     <p>Dove è accaduto, e le strade che la mappa non ha.</p>
     <div class="table-scroll">
     <table>
@@ -1132,7 +1155,7 @@ ${this.useCases.grid(this.useCases.observationCards("it"))}
     </table>
     </div>
 
-    <h3 id="date"><code>time</code>: la data</h3>
+    <h4 id="date"><code>time</code>: la data</h4>
     <p>Quando è accaduto e quanto è durato.</p>
     <div class="table-scroll">
     <table>
@@ -1145,13 +1168,13 @@ ${this.useCases.grid(this.useCases.observationCards("it"))}
     </table>
     </div>
 
-    <h3 id="environment"><code>decor</code>: l'ambiente</h3>
+    <h4 id="environment"><code>decor</code>: l'ambiente</h4>
     <p>Gli spostamenti del testimone e ciò che ha fatto, lo strumento, lo scenario e i veicoli: vedi <a href="/docs/format/context/#everything-around-it">${DocsFormatContextPage.TITLE.it}</a>.</p>
 
-    <h3 id="sky"><code>skyEvents</code>, <code>weatherTrack</code>: il cielo</h3>
+    <h4 id="sky"><code>skyEvents</code>, <code>weatherTrack</code>: il cielo</h4>
     <p>Ciò che è accaduto nel cielo, e il meteo con le sue nuvole: vedi <a href="/docs/format/context/#events-of-the-sky">gli eventi del cielo</a> e <a href="/docs/format/context/#the-weather-and-its-clouds">il meteo</a>.</p>
 
-    <h3 id="phenomenon"><code>timeline</code>: il fenomeno</h3>
+    <h4 id="phenomenon"><code>timeline</code>: il fenomeno</h4>
     <p>Le forme del fenomeno, dove erano e quanto grandi, le dice istante per istante la <a href="/docs/format/timeline/">timeline</a>. Ciò che il fenomeno può essere stato è una <a data-concept="reading" href="/docs/format/readings/">lettura</a>.</p>
     <div class="table-scroll">
     <table>
@@ -1161,10 +1184,10 @@ ${this.useCases.grid(this.useCases.observationCards("it"))}
     </table>
     </div>
 
-    <h3 id="sound"><code>soundTrack</code>: il suono</h3>
+    <h4 id="sound"><code>soundTrack</code>: il suono</h4>
     <p>La traccia sonora: vedi <a href="/docs/format/context/#everything-around-it">${DocsFormatContextPage.TITLE.it}</a>.</p>
 
-    <h3 id="pictures"><code>references</code>: le foto</h3>
+    <h4 id="pictures"><code>references</code>: le foto</h4>
     <p>Le foto del luogo poste sulla scena (<code>references</code>): vedi <a href="/docs/format/context/#everything-around-it">${DocsFormatContextPage.TITLE.it}</a>.</p>
 
     <h2>Più testimoni: il caso</h2>
@@ -1332,21 +1355,6 @@ ${this.useCases.grid(this.useCases.observationCards("it"))}
       <code>/sighting.schema.json</code> è sempre la versione corrente. Un file può nominare quella
       secondo cui è stato scritto in <code>"$schema"</code>, che editor come VS Code usano per
       verificarlo durante la digitazione; il lettore non lo legge.</p>
-
-    <h2>Un file completo</h2>
-    <p>La registrazione più piccola che esprima ancora qualcosa — un ovale silenzioso che attraversa il cielo in
-      dodici secondi, in una data reale e in un luogo reale. Tutto il resto del formato è facoltativo, e
-      tutto ciò che segue ha una funzione:</p>
-    <pre data-json=""><code>${this.escape(this.example)}</code></pre>
-    <p class="small">Per modificarlo e vederlo riprodotto, incollalo nell'<a href="/edit/">editor</a>,
-      che completa ogni chiave del formato, propone le parole che ciascuna accetta, e
-      dice ciò che il modello ne dice.</p>
-    <p>È <a href="/demo-data/example-minimal.json"><code>/demo-data/example-minimal.json</code></a>
-      su questo sito, quindi puoi scaricarlo, e
-      <a href="/play/?file=https://ufoathome.org/demo-data/example-minimal.json">riprodurlo</a> prima di cambiare
-      qualsiasi cosa. Nota che compaiono sia <code>angular</code> sia <code>bounds</code>: l'angolo è ciò che
-      il file SIGNIFICA, e i pixel ne vengono ricavati di nuovo al caricamento — scrivi l'angolo, e lascia
-      che una stima errata dei pixel venga corretta per te.</p>
 
     <h2 id="larger-ones-to-read">Altri esempi, più completi</h2>
     <p>Ogni demo di questo sito è un semplice file che puoi aprire. Questi otto sono quelli che vale la pena
