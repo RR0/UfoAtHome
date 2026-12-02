@@ -410,14 +410,6 @@ h2:hover > .heading-anchor, h3:hover > .heading-anchor, .heading-anchor:focus-vi
 /* A heading landed on from a link is not left under the sticky header. */
 h2[id], h3[id] { scroll-margin-top: 4.5rem; }
 
-/* What a heading is the title of, on a chip before it: a section of the file described, not a part of the page. Generated
-   content, so that neither the heading's anchor nor the page's outline carries it. */
-h3[data-kind]::before {
-  content: attr(data-kind); display: inline-block; vertical-align: 0.15em; margin-right: 0.6em; padding: 0.1rem 0.55rem;
-  font-family: var(--sans); font-size: 0.72rem; font-weight: 600; line-height: 1.5; color: var(--ink-dim);
-  background: var(--neutral-bg); border: 1px solid var(--line); border-radius: 999px;
-}
-
 /* ------------------------------------------------------- try-it blocks in the docs */
 
 /* A worked example the reader can run rather than read: the field arrives holding a real recording,
