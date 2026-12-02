@@ -95,7 +95,6 @@ export class DocsFormatPage extends DocsSection {
     ["rr0-sighting-editor", "/docs/format/components/#rr0-sighting-editor"],
     ["sources-and-choices", "/docs/format/sources/"],
     ["the-principles", "/docs/format/sources/#the-principles"],
-    ["sky", "/docs/format/sources/#sky"],
     ["air", "/docs/format/sources/#air"],
     ["satellites", "/docs/format/sources/#satellites"],
     ["aircraft", "/docs/format/sources/#aircraft"],
@@ -182,8 +181,10 @@ ${this.useCases.grid(this.useCases.observationCards("en"))}
 
     <h2>The sighting file (advanced)</h2>
     <p>Whether it stands for a testimony or for a reading (an interpretation) of it, a sighting has properties of its own by which it is represented. These properties can be exported to a text file (JSON) at home, or published on a server of your choice where a UFO@home player or editor can read them.</p>
+    <p>The sections of the file are described below one by one, under the names of the editor's tabs: each brings together the fields about one subject. The sections are there to find one's way: in the file, the fields follow one another, without a heading.</p>
 
-    <h3>Summary</h3>
+    <h3 data-kind="section">Summary</h3>
+    <p>What identifies the sighting and presents it: its identifier, its account in prose, what represents it where it is only cited, its tags and its sources.</p>
     <div class="table-scroll">
     <table>
       <tr><th>Field</th><th>Meaning</th></tr>
@@ -196,7 +197,7 @@ ${this.useCases.grid(this.useCases.observationCards("en"))}
     </table>
     </div>
 
-    <h3>Witness</h3>
+    <h3 data-kind="section">Witness</h3>
     <p>Who saw it, and how their account was collected: see also <a data-concept="witness" href="/docs/witness/">The witness</a>.</p>
     <div class="table-scroll">
     <table>
@@ -206,7 +207,8 @@ ${this.useCases.grid(this.useCases.observationCards("en"))}
     </table>
     </div>
 
-    <h3>Location</h3>
+    <h3 data-kind="section">Location</h3>
+    <p>Where it happened, and the roads the map does not have.</p>
     <div class="table-scroll">
     <table>
       <tr><th>Field</th><th>Meaning</th></tr>
@@ -215,7 +217,8 @@ ${this.useCases.grid(this.useCases.observationCards("en"))}
     </table>
     </div>
 
-    <h3>Date</h3>
+    <h3 data-kind="section">Date</h3>
+    <p>When it happened, how long it lasted, and what was seen in the meantime.</p>
     <div class="table-scroll">
     <table>
       <tr><th>Field</th><th>Meaning</th></tr>
@@ -228,13 +231,13 @@ ${this.useCases.grid(this.useCases.observationCards("en"))}
     </table>
     </div>
 
-    <h3>Environment</h3>
+    <h3 data-kind="section">Environment</h3>
     <p>The witness's movements and what they did, the instrument, the decor and the vehicles: see <a href="/docs/format/context/#everything-around-it">${DocsFormatContextPage.TITLE.en}</a>.</p>
 
-    <h3>Sky</h3>
+    <h3 data-kind="section">Sky</h3>
     <p>What happened in the sky, and the weather with its clouds: see <a href="/docs/format/context/#events-of-the-sky">the events of the sky</a> and <a href="/docs/format/context/#the-weather-and-its-clouds">the weather</a>.</p>
 
-    <h3>Phenomenon</h3>
+    <h3 data-kind="section">Phenomenon</h3>
     <p>The shapes of the phenomenon, where they were and how large, are told instant by instant by the <a href="/docs/format/timeline/">timeline</a> (see Date). What the phenomenon may have been is a <a data-concept="reading" href="/docs/format/readings/">reading</a>.</p>
     <div class="table-scroll">
     <table>
@@ -243,10 +246,10 @@ ${this.useCases.grid(this.useCases.observationCards("en"))}
     </table>
     </div>
 
-    <h3>Sound</h3>
+    <h3 data-kind="section">Sound</h3>
     <p>The sound track: see <a href="/docs/format/context/#everything-around-it">${DocsFormatContextPage.TITLE.en}</a>.</p>
 
-    <h3>Pictures</h3>
+    <h3 data-kind="section">Pictures</h3>
     <p>The pictures of the place laid over the scene (<code>references</code>): see <a href="/docs/format/context/#everything-around-it">${DocsFormatContextPage.TITLE.en}</a>.</p>
 
     <h2 id="several-observers-the-case">Several witnesses: the case</h2>
@@ -479,8 +482,10 @@ ${this.useCases.grid(this.useCases.observationCards("fr"))}
 
     <h2>Le fichier d'observation (avancé)</h2>
     <p>Qu'elle représente un témoignage ou une lecture (une interprétation) de celui-ci, une observation dispose de propriétés qui permettent de la représenter. Ces propriétés peuvent être exportées dans un fichier texte (JSON) chez vous, ou publiées sur un serveur de votre choix où un lecteur ou éditeur de UFO@home pourra les lire.</p>
+    <p>Les sections du fichier sont décrites ci-après une par une, sous le nom des onglets de l'éditeur : chacune réunit les champs d'un même sujet. Elles servent à s'y retrouver : dans le fichier, les champs se suivent, sans rubrique.</p>
 
-    <h3>Résumé</h3>
+    <h3 data-kind="section">Résumé</h3>
+    <p>Ce qui identifie l'observation et la présente : son identifiant, son récit en prose, ce qui la représente là où elle est seulement citée, ses tags et ses sources.</p>
     <div class="table-scroll">
     <table>
       <tr><th>Champ</th><th>Sens</th></tr>
@@ -493,7 +498,7 @@ ${this.useCases.grid(this.useCases.observationCards("fr"))}
     </table>
     </div>
 
-    <h3>Témoin</h3>
+    <h3 data-kind="section">Témoin</h3>
     <p>Qui l'a vu, et comment son récit a été recueilli : voir aussi <a data-concept="witness" href="/docs/witness/">Le témoin</a>.</p>
     <div class="table-scroll">
     <table>
@@ -503,7 +508,8 @@ ${this.useCases.grid(this.useCases.observationCards("fr"))}
     </table>
     </div>
 
-    <h3>Lieu</h3>
+    <h3 data-kind="section">Lieu</h3>
+    <p>Où cela s'est passé, et les routes que la carte n'a pas.</p>
     <div class="table-scroll">
     <table>
       <tr><th>Champ</th><th>Sens</th></tr>
@@ -512,7 +518,8 @@ ${this.useCases.grid(this.useCases.observationCards("fr"))}
     </table>
     </div>
 
-    <h3>Chronologie</h3>
+    <h3 data-kind="section">Chronologie</h3>
+    <p>Quand cela s'est passé, combien de temps cela a duré, et ce qui a été vu pendant ce temps.</p>
     <div class="table-scroll">
     <table>
       <tr><th>Champ</th><th>Sens</th></tr>
@@ -525,13 +532,13 @@ ${this.useCases.grid(this.useCases.observationCards("fr"))}
     </table>
     </div>
 
-    <h3>Décor</h3>
+    <h3 data-kind="section">Décor</h3>
     <p>Les déplacements du témoin et ce qu'il a fait, l'instrument, le décor et les véhicules : voir <a href="/docs/format/context/#everything-around-it">${DocsFormatContextPage.TITLE.fr}</a>.</p>
 
-    <h3>Ciel</h3>
+    <h3 data-kind="section">Ciel</h3>
     <p>Ce qui s'est passé dans le ciel, et la météo avec ses nuages : voir <a href="/docs/format/context/#events-of-the-sky">les événements du ciel</a> et <a href="/docs/format/context/#the-weather-and-its-clouds">la météo</a>.</p>
 
-    <h3>Phénomène</h3>
+    <h3 data-kind="section">Phénomène</h3>
     <p>Les formes du phénomène, leur place et leur taille, sont dites instant par instant par la <a href="/docs/format/timeline/">timeline</a> (voir Chronologie). Ce que le phénomène a pu être est une <a data-concept="reading" href="/docs/format/readings/">lecture</a>.</p>
     <div class="table-scroll">
     <table>
@@ -540,10 +547,10 @@ ${this.useCases.grid(this.useCases.observationCards("fr"))}
     </table>
     </div>
 
-    <h3>Son</h3>
+    <h3 data-kind="section">Son</h3>
     <p>La piste sonore : voir <a href="/docs/format/context/#everything-around-it">${DocsFormatContextPage.TITLE.fr}</a>.</p>
 
-    <h3>Photos</h3>
+    <h3 data-kind="section">Photos</h3>
     <p>Les photos des lieux posées sur la scène (<code>references</code>) : voir <a href="/docs/format/context/#everything-around-it">${DocsFormatContextPage.TITLE.fr}</a>.</p>
 
     <h2>Plusieurs témoins : le dossier</h2>
@@ -784,8 +791,10 @@ ${this.useCases.grid(this.useCases.observationCards("es"))}
 
     <h2>El archivo de observación (avanzado)</h2>
     <p>Represente un testimonio o una lectura (una interpretación) de él, una observación tiene propiedades propias que permiten representarla. Esas propiedades pueden exportarse a un archivo de texto (JSON) en tu equipo, o publicarse en un servidor de tu elección donde un reproductor o editor de UFO@home podrá leerlas.</p>
+    <p>Las secciones del archivo se describen a continuación una a una, con el nombre de las pestañas del editor: cada una reúne los campos de un mismo tema. Sirven para orientarse: en el archivo, los campos se suceden, sin epígrafes.</p>
 
-    <h3>Resumen</h3>
+    <h3 data-kind="sección">Resumen</h3>
+    <p>Lo que identifica la observación y la presenta: su identificador, su relato en prosa, lo que la representa allí donde solo se cita, sus etiquetas y sus fuentes.</p>
     <div class="table-scroll">
     <table>
       <tr><th>Campo</th><th>Significado</th></tr>
@@ -798,7 +807,7 @@ ${this.useCases.grid(this.useCases.observationCards("es"))}
     </table>
     </div>
 
-    <h3>Testigo</h3>
+    <h3 data-kind="sección">Testigo</h3>
     <p>Quién lo vio, y cómo se recogió su relato: ver también <a data-concept="witness" href="/docs/witness/">El testigo</a>.</p>
     <div class="table-scroll">
     <table>
@@ -808,7 +817,8 @@ ${this.useCases.grid(this.useCases.observationCards("es"))}
     </table>
     </div>
 
-    <h3>Lugar</h3>
+    <h3 data-kind="sección">Lugar</h3>
+    <p>Dónde ocurrió, y las carreteras que el mapa no tiene.</p>
     <div class="table-scroll">
     <table>
       <tr><th>Campo</th><th>Significado</th></tr>
@@ -817,7 +827,8 @@ ${this.useCases.grid(this.useCases.observationCards("es"))}
     </table>
     </div>
 
-    <h3>Fecha</h3>
+    <h3 data-kind="sección">Fecha</h3>
+    <p>Cuándo ocurrió, cuánto duró, y lo que se vio entretanto.</p>
     <div class="table-scroll">
     <table>
       <tr><th>Campo</th><th>Significado</th></tr>
@@ -830,13 +841,13 @@ ${this.useCases.grid(this.useCases.observationCards("es"))}
     </table>
     </div>
 
-    <h3>Entorno</h3>
+    <h3 data-kind="sección">Entorno</h3>
     <p>Los desplazamientos del testigo y lo que hizo, el instrumento, el decorado y los vehículos: ver <a href="/docs/format/context/#everything-around-it">${DocsFormatContextPage.TITLE.es}</a>.</p>
 
-    <h3>Cielo</h3>
+    <h3 data-kind="sección">Cielo</h3>
     <p>Lo que ocurrió en el cielo, y el tiempo con sus nubes: ver <a href="/docs/format/context/#events-of-the-sky">los sucesos del cielo</a> y <a href="/docs/format/context/#the-weather-and-its-clouds">el tiempo</a>.</p>
 
-    <h3>Fenómeno</h3>
+    <h3 data-kind="sección">Fenómeno</h3>
     <p>Las formas del fenómeno, dónde estaban y de qué tamaño, las dice instante a instante la <a href="/docs/format/timeline/">línea de tiempo</a> (ver Fecha). Lo que pudo ser el fenómeno es una <a data-concept="reading" href="/docs/format/readings/">lectura</a>.</p>
     <div class="table-scroll">
     <table>
@@ -845,10 +856,10 @@ ${this.useCases.grid(this.useCases.observationCards("es"))}
     </table>
     </div>
 
-    <h3>Sonido</h3>
+    <h3 data-kind="sección">Sonido</h3>
     <p>La pista sonora: ver <a href="/docs/format/context/#everything-around-it">${DocsFormatContextPage.TITLE.es}</a>.</p>
 
-    <h3>Fotos</h3>
+    <h3 data-kind="sección">Fotos</h3>
     <p>Las fotos del lugar puestas sobre la escena (<code>references</code>): ver <a href="/docs/format/context/#everything-around-it">${DocsFormatContextPage.TITLE.es}</a>.</p>
 
     <h2>Varios testigos: el caso</h2>
@@ -1085,8 +1096,10 @@ ${this.useCases.grid(this.useCases.observationCards("it"))}
 
     <h2>Il file di osservazione (avanzato)</h2>
     <p>Che rappresenti una testimonianza o una lettura (un'interpretazione) di essa, un'osservazione ha proprietà proprie che permettono di rappresentarla. Queste proprietà possono essere esportate in un file di testo (JSON) sul tuo computer, o pubblicate su un server di tua scelta dove un lettore o un editor di UFO@home potrà leggerle.</p>
+    <p>Le sezioni del file sono descritte qui di seguito una per una, con il nome delle schede dell'editor: ciascuna riunisce i campi di uno stesso argomento. Servono a orientarsi: nel file, i campi si susseguono, senza titoli.</p>
 
-    <h3>Riepilogo</h3>
+    <h3 data-kind="sezione">Riepilogo</h3>
+    <p>Ciò che identifica l'osservazione e la presenta: il suo identificatore, il suo racconto in prosa, ciò che la rappresenta dove è solo citata, i suoi tag e le sue fonti.</p>
     <div class="table-scroll">
     <table>
       <tr><th>Campo</th><th>Significato</th></tr>
@@ -1099,7 +1112,7 @@ ${this.useCases.grid(this.useCases.observationCards("it"))}
     </table>
     </div>
 
-    <h3>Testimone</h3>
+    <h3 data-kind="sezione">Testimone</h3>
     <p>Chi l'ha visto, e come è stato raccolto il suo racconto: vedi anche <a data-concept="witness" href="/docs/witness/">Il testimone</a>.</p>
     <div class="table-scroll">
     <table>
@@ -1109,7 +1122,8 @@ ${this.useCases.grid(this.useCases.observationCards("it"))}
     </table>
     </div>
 
-    <h3>Luogo</h3>
+    <h3 data-kind="sezione">Luogo</h3>
+    <p>Dove è accaduto, e le strade che la mappa non ha.</p>
     <div class="table-scroll">
     <table>
       <tr><th>Campo</th><th>Significato</th></tr>
@@ -1118,7 +1132,8 @@ ${this.useCases.grid(this.useCases.observationCards("it"))}
     </table>
     </div>
 
-    <h3>Data</h3>
+    <h3 data-kind="sezione">Data</h3>
+    <p>Quando è accaduto, quanto è durato, e ciò che si è visto nel frattempo.</p>
     <div class="table-scroll">
     <table>
       <tr><th>Campo</th><th>Significato</th></tr>
@@ -1131,13 +1146,13 @@ ${this.useCases.grid(this.useCases.observationCards("it"))}
     </table>
     </div>
 
-    <h3>Ambiente</h3>
+    <h3 data-kind="sezione">Ambiente</h3>
     <p>Gli spostamenti del testimone e ciò che ha fatto, lo strumento, lo scenario e i veicoli: vedi <a href="/docs/format/context/#everything-around-it">${DocsFormatContextPage.TITLE.it}</a>.</p>
 
-    <h3>Cielo</h3>
+    <h3 data-kind="sezione">Cielo</h3>
     <p>Ciò che è accaduto nel cielo, e il meteo con le sue nuvole: vedi <a href="/docs/format/context/#events-of-the-sky">gli eventi del cielo</a> e <a href="/docs/format/context/#the-weather-and-its-clouds">il meteo</a>.</p>
 
-    <h3>Fenomeno</h3>
+    <h3 data-kind="sezione">Fenomeno</h3>
     <p>Le forme del fenomeno, dove erano e quanto grandi, le dice istante per istante la <a href="/docs/format/timeline/">timeline</a> (vedi Data). Ciò che il fenomeno può essere stato è una <a data-concept="reading" href="/docs/format/readings/">lettura</a>.</p>
     <div class="table-scroll">
     <table>
@@ -1146,10 +1161,10 @@ ${this.useCases.grid(this.useCases.observationCards("it"))}
     </table>
     </div>
 
-    <h3>Suono</h3>
+    <h3 data-kind="sezione">Suono</h3>
     <p>La traccia sonora: vedi <a href="/docs/format/context/#everything-around-it">${DocsFormatContextPage.TITLE.it}</a>.</p>
 
-    <h3>Foto</h3>
+    <h3 data-kind="sezione">Foto</h3>
     <p>Le foto del luogo poste sulla scena (<code>references</code>): vedi <a href="/docs/format/context/#everything-around-it">${DocsFormatContextPage.TITLE.it}</a>.</p>
 
     <h2>Più testimoni: il caso</h2>
