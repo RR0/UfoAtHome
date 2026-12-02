@@ -503,7 +503,7 @@ writeFileSync(path.join(outDir, "moduleSchema.json"), `${JSON.stringify(textKeys
 
 // And what all four say of their keys, by language.
 writeFileSync(path.join(outDir, "formatTexts_en.json"), `${JSON.stringify(textKeys.texts(), null, 2)}\n`)
-for (const language of ["fr"]) {
+for (const language of ["fr", "es", "it"]) {
   const translations = JSON.parse(readFileSync(path.join(scriptDir, "formatTexts", `${language}.json`), "utf8")) as Record<string, string>
   writeFileSync(path.join(outDir, `formatTexts_${language}.json`), `${JSON.stringify(textKeys.texts(translations), null, 2)}\n`)
 }
