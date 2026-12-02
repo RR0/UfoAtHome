@@ -1,0 +1,49 @@
+import { Vector2, Vector3 } from "three"
+import { expect, test, vi } from "vitest"
+import { ScatteredSky, type ScatteredSkyState } from "../../src/render3d/ScatteredSky.js"
+
+/** A sky without a graphics card, whose views are read back as they are asked for. */
+function skyWithoutCard() {
+  const sky = Object.create(ScatteredSky.prototype) as ScatteredSky & Record<string, any>
+  const readSkyView = vi.fn(() => Promise.resolve(new Float32Array(0)))
+  const onChange = vi.fn()
+  Object.assign(sky, {
+    onChange, hasViews: true, ambientColours: {}, drawnKey: "", readKey: "", adaptationHeld: false, reading: false, readAgain: false,
+    drawnSunScale: 1, drawnGlow: 0, drawnFlareScale: 0,
+    effectiveSunScale: () => 1, adaptFromViews: vi.fn(),
+    tables: { ready: true, renderSkyViews: vi.fn(), readSkyView },
+    material: { uniforms: new Proxy({} as Record<string, any>, {
+      get: (target, name: string) => target[name] ??= { value: name.endsWith("Azimuth") ? new Vector2() : new Vector3() }
+    }) }
+  })
+  vi.spyOn(ScatteredSky as any, "excessOf").mockReturnValue([])
+  return { sky, readSkyView, onChange }
+}
+
+const at = (moonAltitudeDeg: number): ScatteredSkyState => ({
+  altitudeM: 30, sun: { altitudeDeg: -15.4, azimuthDeg: 270 }, moon: { altitudeDeg: moonAltitudeDeg, azimuthDeg: 60, magnitude: -11.8 }
+} as ScatteredSkyState)
+
+test("the instants of a pose are not adapted to: reading them back asked for the pose again, for ever", async () => {
+  const { sky, readSkyView } = skyWithoutCard()
+  sky.update(at(-0.68))
+  expect(readSkyView).toHaveBeenCalledTimes(2)
+  await new Promise(resolve => setTimeout(resolve))
+  sky.holdAdaptation(true)
+  sky.update(at(-0.74))
+  sky.update(at(-0.68))
+  sky.holdAdaptation(false)
+  await new Promise(resolve => setTimeout(resolve))
+  expect(readSkyView).toHaveBeenCalledTimes(2)
+})
+
+test("an instant first drawn within a pose is adapted to once it is the one shown", async () => {
+  const { sky, readSkyView } = skyWithoutCard()
+  sky.update(at(-0.68))
+  await new Promise(resolve => setTimeout(resolve))
+  sky.holdAdaptation(true)
+  sky.update(at(-0.74))
+  sky.holdAdaptation(false)
+  sky.update(at(-0.74))
+  expect(readSkyView).toHaveBeenCalledTimes(4)
+})

@@ -302,7 +302,10 @@ export class ScatteredSky {
   setConditions(conditions: AtmosphereConditions): void {
     this.tables.setMedium(new AtmosphereProfile(conditions))
     // New air, new views as soon as its tables exist; the old views stay on the dome until then.
-    if (!this.tables.ready) this.drawnKey = ""
+    if (!this.tables.ready) {
+      this.drawnKey = ""
+      this.readKey = ""
+    }
   }
 
   /** Builds at most `draws` more blocks of the tables; draws the views as soon as they exist. */
@@ -315,8 +318,22 @@ export class ScatteredSky {
   invalidate(): void {
     this.tables.invalidate()
     this.drawnKey = ""
+    this.readKey = ""
     this.hasViews = false
   }
+
+  /**
+   * Keeps the eye's (or the device's) adaptation as it is while the sky is put into the instants of a pose: one photograph has one
+   * exposure. Adapting to each instant, and announcing it, asked for the photograph again: at dusk the first and last instants of a
+   * 20-second pose read more than a hundredth apart (see alike), and it was developed again and again for ever.
+   */
+  holdAdaptation(held: boolean): void {
+    this.adaptationHeld = held
+  }
+
+  private adaptationHeld = false
+  /** The sky last read back for the adaptation, as draw names it: the views held through a pose have not been. */
+  private readKey = ""
 
   update(state: ScatteredSkyState): void {
     this.state = state
@@ -362,7 +379,7 @@ export class ScatteredSky {
     if (flareRedrawn) {
       this.tables.renderFlareView(state.altitudeM, flare.altitudeDeg)
       this.drawnFlareAltitude = flare.altitudeDeg
-      if (!redrawn) void this.readBack()
+      if (!redrawn && !this.adaptationHeld) void this.readBack()
     }
     if (!flare) this.drawnFlareAltitude = undefined
     if (redrawn) {
@@ -373,10 +390,14 @@ export class ScatteredSky {
       if (first && !this.ambientColours) {
         this.adaptFromViews(this.tables.readSkyViewNow("sun"), this.tables.readSkyViewNow("moon"), state, flare ? this.tables.readSkyViewNow("flare") : undefined)
       }
-      // And the asynchronous read after it in every case: it is the one that cannot come back empty,
-      // and it is cheap to have the first frame's adaptation confirmed a frame later.
+    }
+    // And the asynchronous read after it in every case: it is the one that cannot come back empty,
+    // and it is cheap to have the first frame's adaptation confirmed a frame later.
+    if (key !== this.readKey && !this.adaptationHeld) {
+      this.readKey = key
       void this.readBack()
     }
+    if (this.adaptationHeld) return
     // A Sun that has dimmed or come back without moving (an eclipse) changes no key above, and the
     // views it is drawn from are the same: only what the eye makes of them is stale.
     if (sunScale !== this.drawnSunScale || glow !== this.drawnGlow || flareScale !== this.drawnFlareScale) {
@@ -463,6 +484,7 @@ export class ScatteredSky {
       // adapt: the views are drawn again, and read again, when the context comes back.
       failed = true
       this.drawnKey = ""
+      this.readKey = ""
     } finally {
       this.reading = false
     }

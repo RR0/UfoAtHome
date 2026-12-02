@@ -2427,17 +2427,24 @@ export class SceneElement extends HTMLElement {
     // A turn of the camera that comes from a key set for its instant alone (see ObserverKeyframe.viewOnly) is not part of the picture:
     // the camera stands still through the pose, pointed as it is at the instant shown.
     const viewAt = this.ufoElement.sighting.observerTrack.turnIsViewOnly(window.fromMs, t) ? t : undefined
-    this.sceneRenderer.setExposure(instants, instant =>
-      this.applySceneAt(window.fromMs + (window.ms * instant) / (instants - 1), {
+    const last = instants - 1
+    const skyStep = (instant: number): number => Math.floor((instant * sky) / instants)
+    // The instant the sky now stands at: the one shown, which is the last of the pose.
+    let skyAt = last
+    this.sceneRenderer.setExposure(instants, instant => {
+      const restated = skyStep(instant) !== skyStep(skyAt) || (instant === last && skyAt !== last)
+      if (restated) skyAt = instant
+      this.applySceneAt(window.fromMs + (window.ms * instant) / last, {
         viewAt,
         // The sky is restated only on the instants the SKY asks for, which is what makes a
         // scene-driven pose affordable at all: restating it costs about 8 ms and moving the decor
         // costs a twentieth of one, and a pose sampled 300 times for an aeroplane must not rebuild
-        // 300 skies to draw a drift of four pixels.
-        sky: Math.floor((instant * sky) / instants) !== Math.floor(((instant - 1) * sky) / instants),
+        // 300 skies to draw a drift of four pixels. And when the renderer comes back to the instant shown,
+        // between two frames of the pose, or goes on from it.
+        sky: restated,
         stepMs: window.ms / instants
       })
-    )
+    })
   }
 
   /** How long this recording says the shutter was open — its own setting, or the device's when it

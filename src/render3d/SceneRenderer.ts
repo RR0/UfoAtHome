@@ -6432,11 +6432,11 @@ export class SceneRenderer {
       this.exposureInstantsDone++
       added++
     } while (this.exposureInstantsDone < this.exposureInstants && performance.now() < until && added < atMost)
-    // Back to the instant the recording is actually at, EVERY time round: everything that ASKS the
-    // scene rather than drawing it — the shape occlusion raycasts, the decor distances behind
+    // Back to the instant the recording is actually at, the last of the pose (see
+    // ExposureSampling.windowEndingAt), EVERY time round: everything that ASKS the scene rather than drawing it — the shape occlusion raycasts, the decor distances behind
     // SceneElement's own size estimates, the hover picks — reads the scene graph where this leaves
     // it, and between two frames of this that reader is the observer moving their pointer.
-    this.restateAt(instantAt, 0)
+    this.restateAt(instantAt, this.exposureInstants - 1)
     this.presentExposure()
     this.resolution.endDrawing()
     if (this.exposureInstantsDone < this.exposureInstants) {
@@ -6540,9 +6540,11 @@ export class SceneRenderer {
    * asks for the whole pose again, which would recurse. */
   private restateAt(instantAt: (index: number) => void, instant: number): void {
     this.restatingExposure = true
+    this.scatteredSky?.holdAdaptation(true)
     try {
       instantAt(instant)
     } finally {
+      this.scatteredSky?.holdAdaptation(false)
       this.restatingExposure = false
     }
   }
