@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest"
+import { Euler, Quaternion, Vector3 } from "three"
+import { EquidistantProjectionPass } from "../../src/render3d/EquidistantProjectionPass.js"
+import { PhenomenonSystem } from "../../src/render3d/PhenomenonSystem.js"
 import { fromSightingJson } from "../../src/engine/persistence/sightingJson.js"
 import { SightingShapes } from "../../src/engine/persistence/SightingShapes.js"
 import { ApparentSize } from "../../src/engine/shape/ApparentSize.js"
@@ -180,6 +183,13 @@ describe("a shape's stated direction", () => {
     } as never)
   }
 
+  // Beside the axis on the picture's own middle line, which is a great circle: looking down, not a line of one altitude.
+  const R = Math.PI / 180
+  const DRAWN = {
+    azimuthDeg: HEADING + Math.atan2(Math.sin(OFF_AXIS_DEG * R), Math.cos(OFF_AXIS_DEG * R) * Math.cos(PITCH * R)) / R,
+    altitudeDeg: Math.asin(Math.cos(OFF_AXIS_DEG * R) * Math.sin(PITCH * R)) / R
+  }
+
   function shapeOf(sighting: Sighting) {
     return [...sighting.timeline.allKeyframes[0].shapes][0].shape
   }
@@ -188,8 +198,8 @@ describe("a shape's stated direction", () => {
     const sighting = recordingAimedAt(HEADING)
     SightingShapes.toAim(sighting)
     const aim = shapeOf(sighting).aim!
-    expect(aim.azimuthDeg).toBeCloseTo(HEADING + OFF_AXIS_DEG, 2)
-    expect(aim.altitudeDeg).toBeCloseTo(PITCH, 2)
+    expect(aim.azimuthDeg).toBeCloseTo(DRAWN.azimuthDeg, 6)
+    expect(aim.altitudeDeg).toBeCloseTo(DRAWN.altitudeDeg, 6)
   })
 
   it("moves the drawing when the observer turns, instead of taking the sky along", () => {
@@ -204,8 +214,8 @@ describe("a shape's stated direction", () => {
     }
     SightingShapes.toPosition(sighting)
 
-    const projection = ImageProjection.of(Instruments.default, ApparentSize.CANVAS_HEIGHT_PX, 60)
-    const moved = projection.angleDegToRadiusPx(OFF_AXIS_DEG + 30) - projection.angleDegToRadiusPx(OFF_AXIS_DEG)
+    const seen = (headingDeg: number) => onTheScene(DRAWN, { headingDeg, pitchDeg: PITCH, fovDeg: 60 }).x
+    const moved = seen(HEADING - 30) - seen(HEADING)
     expect(shapeOf(sighting).bounds.x - before).toBeCloseTo(moved, 1)
   })
 
@@ -232,7 +242,7 @@ describe("a shape's stated direction", () => {
     }
     SightingShapes.toPosition(sighting)
     const written = toSightingJson(sighting)
-    expect(written.timeline.keyframes[0].shapes[0].shape.aim!.azimuthDeg).toBeCloseTo(HEADING + OFF_AXIS_DEG, 6)
+    expect(written.timeline.keyframes[0].shapes[0].shape.aim!.azimuthDeg).toBeCloseTo(DRAWN.azimuthDeg, 6)
   })
 
   it("still reads a direction off a shape that has been moved", () => {
@@ -248,7 +258,54 @@ describe("a shape's stated direction", () => {
   it("survives being written and read again", () => {
     const sighting = recordingAimedAt(HEADING)
     const reread = fromSightingJson(toSightingJson(sighting))
-    expect(shapeOf(reread).aim!.azimuthDeg).toBeCloseTo(HEADING + OFF_AXIS_DEG, 2)
+    expect(shapeOf(reread).aim!.azimuthDeg).toBeCloseTo(DRAWN.azimuthDeg, 2)
     expect(shapeOf(reread).bounds.x).toBeCloseTo(shapeOf(sighting).bounds.x, 1)
+  })
+
+  /** Where the scene puts a direction, worked out with the scene's own camera and the eye's own projection, in the picture's pixels. */
+  function onTheScene(aim: { azimuthDeg: number, altitudeDeg: number }, pose: { headingDeg: number, pitchDeg: number, rollDeg?: number, fovDeg: number }) {
+    const RAD = Math.PI / 180
+    const camera = new Quaternion().setFromEuler(new Euler(pose.pitchDeg * RAD, -pose.headingDeg * RAD, (pose.rollDeg ?? 0) * RAD, "YXZ"))
+    const local = PhenomenonSystem.directionOf(aim, new Vector3()).applyQuaternion(camera.invert())
+    const ndc = EquidistantProjectionPass.ndcFor(local, pose.fovDeg, ApparentSize.CANVAS_WIDTH_PX / ApparentSize.CANVAS_HEIGHT_PX)!
+    return { x: ((ndc.ndcX + 1) / 2) * ApparentSize.CANVAS_WIDTH_PX, y: ((1 - ndc.ndcY) / 2) * ApparentSize.CANVAS_HEIGHT_PX }
+  }
+
+  function crossing(pitchDeg: number, rollDeg: number): Sighting {
+    const shape = (x: number, y: number) => ({
+      kind: "oval", bounds: { x, y, width: 10, height: 4 }, color: "#fff", angle: 0, transparency: 0, haloScale: 0, selected: false
+    })
+    const sighting = fromSightingJson({
+      version: 4,
+      time: "2024-08-12T22:30",
+      place: { locations: [{ lat: 45.19, lng: 5.72 }] },
+      observerTrack: { keyframes: [{ t: 0, pose: { lat: 45.19, lng: 5.72, elevationM: 0, headingDeg: 215, pitchDeg, rollDeg, fovDeg: 60 } }] },
+      timeline: {
+        keyframes: [
+          { t: 0, shapes: [{ sourceId: "ufo-1", shape: shape(150, 150) }] },
+          { t: 12000, shapes: [{ sourceId: "ufo-1", shape: shape(480, 130) }] }
+        ]
+      }
+    } as never)
+    SightingShapes.toAim(sighting)
+    return sighting
+  }
+
+  it.each([[0, 0], [20, 0], [20, 15], [70, -10]])("keeps the box where the scene draws the direction, at and between the keyframes (pitch %d, roll %d)", (pitchDeg, rollDeg) => {
+    const sighting = crossing(pitchDeg, rollDeg)
+    // What was drawn is not moved by having its direction stated.
+    const first = shapeOf(sighting).bounds
+    expect(first.x).toBeCloseTo(150, 6)
+    SightingShapes.toPosition(sighting)
+    expect(shapeOf(sighting).bounds.x).toBeCloseTo(150, 6)
+    expect(shapeOf(sighting).bounds.y).toBeCloseTo(150, 6)
+    for (const t of [0, 3000, 6000, 9000, 12000]) {
+      const { aim, bounds } = sighting.timeline.getInterpolatedShapeAt(t, "ufo-1")!
+      const seen = onTheScene(aim!, { headingDeg: 215, pitchDeg, rollDeg, fovDeg: 60 })
+      expect(bounds.x + bounds.width / 2).toBeCloseTo(seen.x, 4)
+      expect(bounds.y + bounds.height / 2).toBeCloseTo(seen.y, 4)
+      // And it is there that a click finds it.
+      expect(sighting.timeline.hitTest(t, seen.x, seen.y)?.sourceId).toBe("ufo-1")
+    }
   })
 })

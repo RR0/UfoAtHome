@@ -65,6 +65,8 @@ describe("PoherAssessor", () => {
   it("reads a sudden disappearance and oscillations off the phenomenon's events", async () => {
     const base = light([90, 20], [95, 20], [100, 20])
     expect((await assess({ ...base, events: [{ eventType: "vanish", who: "light", t: 2000 }] } as Partial<SightingRecordingJson>)).verdict).toBe("3")
+    // Faded, it was not gone at once.
+    expect((await assess({ ...base, events: [{ eventType: "vanish", who: "light", t: 1000, until: 2000 }] } as Partial<SightingRecordingJson>)).verdict).not.toBe("3")
     expect((await assess({ ...base, events: [{ eventType: "vibrate", who: "light", t: 0, until: 2000 }] } as Partial<SightingRecordingJson>)).verdict).toBe("3")
   })
 })

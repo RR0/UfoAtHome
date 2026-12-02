@@ -23,7 +23,7 @@ export interface RecordingEventJson {
   who?: string
   /** When it starts, ms from the start of the recording. */
   t: number
-  /** When it ends, ms: the end of the recording when absent. */
+  /** When it ends, ms: the end of the recording when absent. An `appear` or a `vanish` with none is at once, at `t`; with one, gradual up to it. */
   until?: number
   /** What it was, as the kind of event says (see each one's parameters). */
   params?: Record<string, unknown>

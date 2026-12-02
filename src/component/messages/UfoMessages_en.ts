@@ -4,6 +4,7 @@ import { RecordingIssues } from "../../engine/persistence/RecordingIssue.js"
 export const ufoMessages_en: UfoMessages = {
   play: "Play",
   clickToPlay: "Click to play",
+  shape: "Shape",
   pause: "Pause",
   noDuration: "No sighting duration",
   currentPosition: "Current position",

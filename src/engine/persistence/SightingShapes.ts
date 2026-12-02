@@ -134,10 +134,29 @@ export class SightingShapes {
   ): ShapeAim | undefined {
     if (pose?.headingDeg === undefined) return undefined
     const centre = this.frameCentre(instrument)
-    const offAxisX = projection.radiusPxToAngleDeg(bounds.x + bounds.width / 2 - centre.x)
-    const offAxisY = projection.radiusPxToAngleDeg(centre.y - (bounds.y + bounds.height / 2))
-    return { azimuthDeg: (((pose.headingDeg + offAxisX) % 360) + 360) % 360, altitudeDeg: pose.pitchDeg + offAxisY }
+    const dx = bounds.x + bounds.width / 2 - centre.x
+    const dy = centre.y - (bounds.y + bounds.height / 2)
+    const radius = Math.hypot(dx, dy)
+    // How far from the axis the point is, and which way round it: the two a picture has of a direction, whatever the projection.
+    const offAxis = projection.radiusPxToAngleDeg(radius) * SightingShapes.RAD
+    const across = radius === 0 ? 0 : (dx / radius) * Math.sin(offAxis)
+    const up = radius === 0 ? 0 : (dy / radius) * Math.sin(offAxis)
+    const ahead = Math.cos(offAxis)
+    const roll = (pose.rollDeg ?? 0) * SightingShapes.RAD
+    const pitch = pose.pitchDeg * SightingShapes.RAD
+    // Out of the camera: its roll, then its pitch, then its heading, as the scene turns it (see SceneRenderer.setObserverPose).
+    const right = across * Math.cos(roll) - up * Math.sin(roll)
+    const above = across * Math.sin(roll) + up * Math.cos(roll)
+    const forward = ahead * Math.cos(pitch) - above * Math.sin(pitch)
+    const height = ahead * Math.sin(pitch) + above * Math.cos(pitch)
+    const turn = Math.atan2(right, forward) / SightingShapes.RAD
+    return {
+      azimuthDeg: (((pose.headingDeg + turn) % 360) + 360) % 360,
+      altitudeDeg: Math.asin(Math.max(-1, Math.min(1, height))) / SightingShapes.RAD
+    }
   }
+
+  private static readonly RAD = Math.PI / 180
 
   /**
    * Re-derives every shape's drawn POSITION from the direction it states — run just after reading a
@@ -155,6 +174,23 @@ export class SightingShapes {
    */
   static toPosition(sighting: Sighting): void {
     this.eachKeyframe(sighting, (shape, projection, pose, instrument) => this.placedByAim(instrument, shape, projection, pose))
+  }
+
+  /**
+   * A shape resolved at `t`, its box where the direction it states puts it through the pose of that instant: between two keyframes the
+   * direction goes along the sky, a curve on the picture, where the box alone went straight from one pixel to the other, and a frame or a
+   * click beside the phenomenon the scene draws. The very shape given when its box is already there, or when it states no direction.
+   */
+  static drawnAt(sighting: Sighting, t: number, shape: Shape): Shape {
+    if (!shape.aim) return shape
+    const pose = resolveRecordedPoseAt(sighting, t)
+    if (pose?.headingDeg === undefined) return shape
+    const instrument = sighting.instrumentAt(t)
+    const projection = ImageProjection.of(instrument, ApparentSize.CANVAS_HEIGHT_PX, pose.fovDeg)
+    const position = this.positionOf(instrument, shape.aim, shape.bounds, projection, pose)
+    if (!position) return shape
+    const unmoved = Math.abs(position.x - shape.bounds.x) < SightingShapes.UNMOVED_PX && Math.abs(position.y - shape.bounds.y) < SightingShapes.UNMOVED_PX
+    return unmoved ? shape : { ...shape, bounds: { ...shape.bounds, ...position } }
   }
 
   /** One shape as toPosition draws it: its box where its direction puts it, when the pose has a heading to put it from. */
@@ -222,11 +258,24 @@ export class SightingShapes {
     { x: number; y: number } | undefined {
     if (pose?.headingDeg === undefined) return undefined
     const centre = this.frameCentre(instrument)
-    const offAxisX = this.shortestArc(aim.azimuthDeg - pose.headingDeg)
-    const offAxisY = aim.altitudeDeg - pose.pitchDeg
+    const turn = (aim.azimuthDeg - pose.headingDeg) * SightingShapes.RAD
+    const altitude = aim.altitudeDeg * SightingShapes.RAD
+    const pitch = pose.pitchDeg * SightingShapes.RAD
+    const roll = (pose.rollDeg ?? 0) * SightingShapes.RAD
+    const right = Math.cos(altitude) * Math.sin(turn)
+    const forward = Math.cos(altitude) * Math.cos(turn)
+    const height = Math.sin(altitude)
+    // Into the camera: aimFrom read backwards.
+    const ahead = forward * Math.cos(pitch) + height * Math.sin(pitch)
+    const above = height * Math.cos(pitch) - forward * Math.sin(pitch)
+    const across = right * Math.cos(roll) + above * Math.sin(roll)
+    const up = above * Math.cos(roll) - right * Math.sin(roll)
+    const sideways = Math.hypot(across, up)
+    const radius = this.offAxisPx(projection, Math.atan2(sideways, ahead) / SightingShapes.RAD)
     return {
-      x: centre.x + this.offAxisPx(projection, offAxisX) - bounds.width / 2,
-      y: centre.y - this.offAxisPx(projection, offAxisY) - bounds.height / 2
+      // Straight behind, any way out of the picture is as good as another.
+      x: centre.x + radius * (sideways === 0 ? 1 : across / sideways) - bounds.width / 2,
+      y: centre.y - radius * (sideways === 0 ? 0 : up / sideways) - bounds.height / 2
     }
   }
 
@@ -238,23 +287,15 @@ export class SightingShapes {
     }
   }
 
-  /** Shortest way round: 359 degrees to 1 is two degrees, not three hundred and fifty-eight. */
-  private static shortestArc(deg: number): number {
-    return ((((deg % 360) + 540) % 360) - 180)
-  }
-
-  /** How far off the axis that direction falls, pixels — pushed frankly off the canvas past the
-   * quarter turn where no flat projection has an answer (a rectilinear one's tangent would fold it
-   * back into view, pointing behind the observer at something in front of them). */
+  /** How far off the axis that direction falls, pixels — pushed frankly off the canvas past where its projection has an answer (a
+   * rectilinear one's tangent would fold it back into view, pointing behind the observer at something in front of them). */
   private static offAxisPx(projection: ImageProjection, offAxisDeg: number): number {
-    if (Math.abs(offAxisDeg) >= SightingShapes.OFF_CANVAS_DEG) {
-      return Math.sign(offAxisDeg) * SightingShapes.OFF_CANVAS_PX
-    }
-    return projection.angleDegToRadiusPx(offAxisDeg)
+    return offAxisDeg >= SightingShapes.OFF_CANVAS_DEG[projection.kind] ? SightingShapes.OFF_CANVAS_PX : projection.angleDegToRadiusPx(offAxisDeg)
   }
 
-  /** Past this far off the axis, a direction is simply not in the picture. */
-  private static readonly OFF_CANVAS_DEG = 89
+  /** Past this far off the axis, a direction is simply not in the picture: a lens never reaches the quarter turn, an eye's picture does
+   * once its field is wide enough (see EquidistantProjectionPass.cornerHalfAngleDeg). */
+  private static readonly OFF_CANVAS_DEG = { rectilinear: 89, equidistant: 135 }
   /** Far enough outside any canvas this project draws that nothing of the shape reaches it. */
   private static readonly OFF_CANVAS_PX = 100000
 

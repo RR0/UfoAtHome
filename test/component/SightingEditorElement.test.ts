@@ -2276,7 +2276,7 @@ describe("SightingEditorElement drag-to-move/resize/rotate", () => {
 
   it("with Alt held, a landscape drag sets the view of its instant alone, and says so while it turns", async () => {
     const element = await mount()
-    element.sightingData = oneShapeJson()
+    element.sightingData = { ...oneShapeJson(), instrument: "rectilinear-lens", exposureSeconds: 4 }
     const canvas = nestedCanvas(element)
     const hint = element.shadowRoot!.getElementById("view-drag-hint")!
     canvas.dispatchEvent(new MouseEvent("pointerdown", { clientX: 300, clientY: 300 }))
@@ -2292,6 +2292,16 @@ describe("SightingEditorElement drag-to-move/resize/rotate", () => {
     // Again without Alt: a key like any other.
     dragFromTo(canvas, { x: 300, y: 300 }, { x: 320, y: 300 })
     expect(element.sightingData.observerTrack?.keyframes[0].viewOnly).toBeUndefined()
+  })
+
+  it.each([["an eye", {}], ["a snapshot", { instrument: "rectilinear-lens" }]])("says nothing of the pose while the view turns through %s, whose picture has no trail", async (_name, through) => {
+    const element = await mount()
+    element.sightingData = { ...oneShapeJson(), ...through }
+    const hint = element.shadowRoot!.getElementById("view-drag-hint")!
+    nestedCanvas(element).dispatchEvent(new MouseEvent("pointerdown", { clientX: 300, clientY: 300 }))
+    document.dispatchEvent(new MouseEvent("pointermove", { clientX: 340, clientY: 300, altKey: true }))
+    expect(hint.hidden).toBe(true)
+    document.dispatchEvent(new MouseEvent("pointerup", { clientX: 340, clientY: 300 }))
   })
 
   it("a landscape drag keeps a flying witness's altitude above the sea, and the height their cabin was stated against", async () => {

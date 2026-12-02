@@ -138,6 +138,29 @@ export class Timeline {
    * the sky at full size while the craft they belong to faded out.
    */
   getInterpolatedShapeAt(t: number, sourceId: string): Shape | undefined {
+    const shape = this.blendedShapeAt(t, sourceId)
+    return shape && this.drawn ? this.drawn(t, shape) : shape
+  }
+
+  /**
+   * How a shape resolved at an instant is drawn then, given by the recording, which alone knows how the observer looked (see
+   * SightingShapes.drawnAt): everything that asks where a shape is, its frame, its handles, a click on it, then agrees with the scene.
+   */
+  drawn?: (t: number, shape: Shape) => Shape
+
+  /**
+   * The shape as it was seen at `t`: with what the recording's events say of it (see SeenShapes), which getInterpolatedShapeAt leaves out, as
+   * an edit writes what it reads into a keyframe. What draws it, or asks whether it could be seen, reads this one.
+   */
+  getSeenShapeAt(t: number, sourceId: string): Shape | undefined {
+    const shape = this.getInterpolatedShapeAt(t, sourceId)
+    return shape && this.seen ? this.seen(t, sourceId, shape) : shape
+  }
+
+  /** How a shape resolved at an instant was seen then, given by the recording, which alone has its events (see SeenShapes.at). */
+  seen?: (t: number, sourceId: string, shape: Shape) => Shape
+
+  private blendedShapeAt(t: number, sourceId: string): Shape | undefined {
     const from = this.findShapeAtOrBefore(t, sourceId)
     if (from?.t === t) return from.shape
     const to = this.findShapeAtOrAfter(t, sourceId)

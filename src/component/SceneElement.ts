@@ -3727,7 +3727,7 @@ export class SceneElement extends HTMLElement {
     const offScreen = new Set<string>()
     const variant = this.variantOnShow
     for (const sourceId of timeline.sourceIds) {
-      const said = timeline.getInterpolatedShapeAt(variant ? variant.accountT(t) : t, sourceId)
+      const said = timeline.getSeenShapeAt(variant ? variant.accountT(t) : t, sourceId)
       if (!said) continue
       // A variant on show draws the account as it reads it: each direction and size moved by the biases it invokes.
       const shape: Shape = variant ? {

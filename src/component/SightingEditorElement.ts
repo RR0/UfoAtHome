@@ -7972,13 +7972,13 @@ export class SightingEditorElement extends HTMLElement {
     this.refreshTracks()
   }
 
-  /** What a shape or a group of shapes of the account is called: its title, else its id. */
+  /** What a shape or a group of shapes of the account is called: its title, else what a shape goes by without one (see UfoElement.shapeName), a group its id. */
   private shapesLabel(id: string): string {
     const sighting = this.ufoElement.sighting
     const group = sighting.timeline.groupOf(id)
     if (group) return this.said.read(group.title) ?? id
     const drawn = sighting.timeline.allKeyframes.map(keyframe => keyframe.shapes.find(shape => shape.sourceId === id)?.shape.title).find(title => title !== undefined)
-    return this.said.read(drawn) ?? id
+    return UfoElement.shapeName(this.said.read(drawn), id, this.messages.shape)
   }
 
   /** Whether the account is drawn as its bodies (the 3D view), not its shapes. */
@@ -10136,10 +10136,7 @@ export class SightingEditorElement extends HTMLElement {
   /** Name is mandatory for a shape too, same reasoning and same "flagged, not blocked"
    * convention as DecorObject's own updateDecorTitleValidity — addShape() always fills it with a
    * real generated label from the start (see shapeLabel), so an empty field here only ever means
-   * it was cleared afterward. shapeLabel()'s own fallback then derives a display label back from
-   * the sourceId for the dropdown/delete-confirmation, but UfoElement's own on-canvas tooltip
-   * shows nothing at all for an untitled shape (deliberately — see its own doc comment on why no
-   * generated label is surfaced there), which is exactly the silently-degraded state this flag
+   * it was cleared afterward, and that the shape goes by its number wherever it is named (see UfoElement.shapeName), which this flag
    * steers away from. Not raised at all while multiple shapes are selected — the field is already
    * disabled then (see updateAppearanceFieldsDisabledState), showing blank because
    * there's no single value to display, not because anything's actually missing. */
@@ -10149,28 +10146,11 @@ export class SightingEditorElement extends HTMLElement {
     this.shapeTitleInput.setAttribute("aria-invalid", String(missing))
   }
 
-  /** A shape/source's display label — its title if one's been given (at the current playhead),
-   * else derived straight from its own sourceId ("ufo-3" -> "Shape 3") rather than showing that
-   * raw id. This is the exact same label addShape() auto-fills a fresh shape's title with (see
-   * its own doc comment) — one formula, not two independently-tracked numbering schemes, so a
-   * cleared title falls back to reading the identical text it started with instead of visibly
-   * jumping to a different-looking generated name. Using the sourceId's own number (not a
-   * recount of how many shapes currently exist) also means deleting an earlier shape can never
-   * shift a later, unrelated one's label — a plain count would drift the moment sourceIds and
-   * display numbers disagree after any deletion. Only a sourceId that doesn't follow this
-   * project's own "ufo-N" convention (hand-written data, an older import predating it) falls back
-   * to the raw sourceId itself, same as before. Used for the source dropdown and the
-   * delete-confirmation prompt; NOT used for the on-canvas hover tooltip (UfoElement.ts), which
-   * deliberately shows nothing rather than any generated label for a genuinely title-less shape —
-   * that surface is end-user-facing (a real rr0.org sighting page), where a observer who never
-   * named a shape shouldn't have one invented for them; this method's own generated fallback is
-   * only ever shown inside this editor's own authoring UI. */
+  /** A shape/source's display label: its title if one's been given (at the current playhead), else the name it goes by without one,
+   * which is what addShape() fills a fresh shape's title with and what pointing at it says (see UfoElement.shapeName). */
   private shapeLabel(sourceId: string): string {
     const shape = this.ufoElement.sighting.timeline.getInterpolatedShapeAt(this.ufoElement.currentTime, sourceId)
-    const title = this.said.read(shape?.title)
-    if (title) return title
-    const match = /^ufo-(\d+)$/.exec(sourceId)
-    return match ? `${this.messages.shape} ${match[1]}` : sourceId
+    return UfoElement.shapeName(this.said.read(shape?.title), sourceId, this.messages.shape)
   }
 
   /** Creates a genuinely new, independent shape/source, staggered diagonally away from
@@ -14121,15 +14101,22 @@ export class SightingEditorElement extends HTMLElement {
     }
   }
 
+  /** From this long a pose, s, what Alt does to a view turned by a drag is said (see showViewDragHint). */
+  private static readonly TRAILING_EXPOSURE_S = 1
+
   /**
    * Says over the scene, while its view is turned by a drag, what Alt does to the key the drag sets (see ObserverKeyframe.viewOnly): the one
-   * thing about the gesture that nothing else on the screen tells. `altKey` undefined takes the saying away, at the end of the drag.
+   * thing about the gesture that nothing else on the screen tells. Only through a device whose shutter stays open long enough for the turn
+   * to show on its picture: an eye, or a snapshot, has no trail to leave out. `altKey` undefined takes the saying away, at the end of the drag.
    */
   private showViewDragHint(altKey: boolean | undefined): void {
     const hint = this.shadow.getElementById("view-drag-hint")
     if (!hint) return
-    hint.hidden = altKey === undefined
-    if (altKey === undefined) return
+    const sighting = this.ufoElement.sighting
+    const t = this.ufoElement.currentTime
+    const trails = sighting.instrumentAt(t).category !== "eye" && (sighting.exposureAt(t) ?? 0) >= SightingEditorElement.TRAILING_EXPOSURE_S
+    hint.hidden = altKey === undefined || !trails
+    if (altKey === undefined || !trails) return
     hint.textContent = altKey ? this.messages.viewDragHintHeld : this.messages.viewDragHint
     hint.toggleAttribute("data-held", altKey)
   }

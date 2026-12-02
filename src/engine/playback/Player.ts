@@ -131,7 +131,7 @@ export class Player {
   private resolveFrame(t: number): void {
     const shapesBySource = new Map<string, Shape>()
     for (const sourceId of this.timeline.sourceIds) {
-      const shape = this.timeline.getInterpolatedShapeAt(t, sourceId)
+      const shape = this.timeline.getSeenShapeAt(t, sourceId)
       if (shape) shapesBySource.set(sourceId, shape)
     }
     this.onFrame(t, shapesBySource)

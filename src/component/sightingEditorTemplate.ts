@@ -1972,7 +1972,7 @@ ${SightingHypotheses.CSS}
 .context-menu[hidden] {
   display: none;
 }
-.context-menu button {
+.context-menu button:not(.window-close) {
   display: block;
   width: 100%;
   padding: 0.4em 0.8em;
@@ -1983,14 +1983,14 @@ ${SightingHypotheses.CSS}
   color: inherit;
   font: inherit;
 }
-.context-menu button:hover {
+.context-menu button:not(.window-close):hover {
   background: light-dark(#eef, #3a3d46);
 }
-.context-menu button:disabled {
+.context-menu button:not(.window-close):disabled {
   cursor: default;
   opacity: 0.4;
 }
-.context-menu button:disabled:hover {
+.context-menu button:not(.window-close):disabled:hover {
   background: none;
 }
 .context-menu hr {

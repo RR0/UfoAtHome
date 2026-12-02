@@ -13,6 +13,16 @@ export interface EventsMessages {
   /** The same, for the phenomenon's events and the account's shapes. */
   derivedShapesNote: string
   overriddenShapesNote: string
+  /** The account draws its shapes, and the phenomenon's events apply to them (see SeenShapes). */
+  drawnShapesNote: string
+  /** Why a kind of event is not to be added to shapes drawn by hand. */
+  needsDrawnByEvents: string
+  /** Why what is seen at the playhead cannot appear then, and what is lost cannot vanish. */
+  alreadyThere: string
+  alreadyGone: string
+  /** Whether something appears or vanishes over a while rather than at once. */
+  gradual: string
+  gradualHint: string
   /** The same, for the bodies' events and their keyframes. */
   derivedBodiesNote: string
   overriddenBodiesNote: string

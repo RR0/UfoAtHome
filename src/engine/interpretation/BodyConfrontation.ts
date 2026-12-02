@@ -215,7 +215,7 @@ export class BodyConfrontation {
       const predicted = body.predicted
       if (!predicted) continue
       for (const sourceId of body.explains) {
-        const shape = this.timeline.getInterpolatedShapeAt(t, sourceId)
+        const shape = this.timeline.getSeenShapeAt(t, sourceId)
         // A phenomenon the observer did not see at this instant (fully transparent) states nothing
         // to measure a body against.
         if (!shape || shape.transparency >= 1) continue

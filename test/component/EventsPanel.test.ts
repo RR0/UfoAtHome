@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest"
 import silly from "../../public/demo-data/observer-silly-le-long.json"
+import minimal from "../../public/demo-data/example-minimal.json"
 import valensole from "../../public/demo-data/observer-valensole.json"
 import { EventsPanel } from "../../src/component/EventsPanel.js"
 import { eventsMessages_fr } from "../../src/component/messages/EventsMessages_fr.js"
@@ -52,6 +53,61 @@ describe("EventsPanel", () => {
     expect(root.querySelector(".events-fields")!.textContent).toContain("Déplace l'œil de")
     expect(root.querySelector(".events-fields")!.textContent).not.toContain("Vitesses")
     expect(root.querySelector(".events-note")!.textContent).toBe(eventsMessages_fr.derivedNote)
+  })
+
+  it("says what the picked event is, at its instant, or from its start to its end when it has one", () => {
+    const { root, panel, sighting } = mounted("phenomenon", valensole)
+    const who = sighting.timeline.sourceIds[0]
+    sighting.events = [
+      { type: "event", eventType: "vanish", who, t: 1800 },
+      { type: "event", eventType: "blink", who, t: 1000, until: 3000, params: { onS: 1, offS: 1 } }
+    ]
+    const head = (index: number) => {
+      panel.pick(index)
+      return [...root.querySelector(".event-head")!.childNodes].map(node => node.textContent!.trim()).filter(Boolean)
+    }
+    expect(head(0).slice(0, 2)).toEqual(["Disparaît", "à"])
+    expect(head(0)).not.toContain("de")
+    // An instant is on the timeline too, pressable.
+    expect(root.querySelector<HTMLElement>('.events-timeline .span[data-id="0"]')!.hidden).toBe(false)
+    expect(head(1)[0]).toBe("Clignote")
+    expect(head(1)).toEqual(expect.arrayContaining(["de", "à"]))
+  })
+
+  it("applies what appears and vanishes to the shapes drawn, offers no events back over them, and makes it gradual when ticked", () => {
+    const { root, sighting, calls } = mounted("phenomenon", minimal, 1800)
+    const poses = JSON.stringify(sighting.observerTrack.toJSON())
+    root.querySelector<HTMLButtonElement>("#phenomenon-event-kind-vanish")!.click()
+    expect(root.querySelector(".events-note")!.textContent).toBe(eventsMessages_fr.drawnShapesNote)
+    expect(root.querySelector<HTMLElement>(".events-reset")!.hidden).toBe(true)
+    expect(root.querySelector("#phenomenon-event-kind-turn")!.getAttribute("aria-disabled")).toBe("true")
+    const seen = (t: number) => sighting.timeline.getSeenShapeAt(t, "ufo-1")!.transparency
+    expect([1799, 1800, 5000].map(seen)).toEqual([0, 1, 1])
+    const gradual = () => root.querySelector<HTMLInputElement>(".event-gradual input")!
+    gradual().click()
+    expect(sighting.events![0].until).toBe(2800)
+    expect(seen(2300)).toBeCloseTo(0.5, 6)
+    gradual().click()
+    expect("until" in sighting.events![0]).toBe(false)
+    expect(JSON.stringify(sighting.observerTrack.toJSON())).toBe(poses)
+    expect(calls.changed).toBe(3)
+  })
+
+  it("offers to appear only what has vanished at the playhead, and to vanish only what is there", () => {
+    const { root, panel, sighting } = mounted("phenomenon", minimal, 2000)
+    const offered = (events: [string, number][]) => {
+      sighting.events = events.map(([eventType, t]) => ({ type: "event", eventType, who: "ufo-1", t }))
+      panel.render()
+      root.querySelector<HTMLButtonElement>("#phenomenon-event-add")!.click()
+      return ["appear", "vanish"].filter(kind => root.querySelector(`#phenomenon-event-kind-${kind}`)!.getAttribute("aria-disabled") === null)
+    }
+    expect(offered([])).toEqual(["vanish"])
+    expect(offered([["vanish", 1000]])).toEqual(["appear"])
+    expect(root.querySelector<HTMLElement>("#phenomenon-event-kind-vanish")!.title).toBe(eventsMessages_fr.alreadyGone)
+    expect(offered([["vanish", 1000], ["appear", 1500]])).toEqual(["vanish"])
+    // What happens later says nothing of now, but that what first appears later is not there yet.
+    expect(offered([["vanish", 3000]])).toEqual(["vanish"])
+    expect(offered([["appear", 3000]])).toEqual(["appear"])
   })
 
   it("works the poses out again when a speed is typed, and writes the events alone", () => {

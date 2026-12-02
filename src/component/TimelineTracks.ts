@@ -325,7 +325,8 @@ export class TimelineTracks {
       for (const bar of lane.querySelectorAll<HTMLElement>(".span")) {
         const from = Math.max(this.windowStart, Number(bar.dataset.t))
         const until = Math.min(end, Number(bar.dataset.until))
-        bar.hidden = until <= from
+        // An event of an instant has no width of its own and is in view all the same; one that only touches the view's edge is not.
+        bar.hidden = until < from || (until === from && bar.dataset.t !== bar.dataset.until)
         bar.style.left = `${this.x(from)}%`
         bar.style.width = `${this.x(until) - this.x(from)}%`
       }

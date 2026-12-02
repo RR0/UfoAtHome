@@ -306,9 +306,21 @@ export class RecordingEvents {
     RecordingEvents.again(sighting, observer, shapes)
   }
 
-  /** Gives the recording the values of its events again, whatever poses, tracks or shapes it was given since. */
-  static reset(sighting: Sighting): void {
-    RecordingEvents.again(sighting, true, RecordingEvents.stands(sighting).length > 0)
+  /**
+   * Gives the recording the values of the events of `actor` again, whatever poses and tracks (the observer's) or shapes (the phenomenon's, when
+   * its events draw them) it was given since; those of the others as refresh does, what the author wrote of them kept.
+   */
+  static reset(sighting: Sighting, actor: "observer" | "phenomenon" | "bodies"): void {
+    const observer = actor === "observer" || sighting.observerTrack.allKeyframes.length === 0 || RecordingEvents.observerTrackIsExpanded(sighting)
+    const shapes = (actor === "phenomenon" && RecordingEvents.drawShapes(sighting))
+      || sighting.timeline.allKeyframes.length === 0 || RecordingEvents.timelineIsExpanded(sighting)
+    RecordingEvents.again(sighting, observer, shapes)
+  }
+
+  /** Whether the events draw the account's shapes, as they say where a phenomenon is: those of an account that draws its own apply to them
+   * (see SeenShapes). */
+  static drawShapes(sighting: Sighting): boolean {
+    return RecordingEvents.stands(sighting).length > 0
   }
 
   private static again(sighting: Sighting, observer: boolean, shapes: boolean): void {
@@ -369,7 +381,7 @@ export class RecordingEvents {
   private static phenomenonPitchAt(sighting: Sighting, t: number): number {
     let largest: { area: number, altitude: number } | undefined
     for (const id of sighting.timeline.sourceIds) {
-      const shape = sighting.timeline.getInterpolatedShapeAt(t, id)
+      const shape = sighting.timeline.getSeenShapeAt(t, id)
       const altitude = shape?.aim?.altitudeDeg
       if (!shape || shape.transparency >= 1 || altitude === undefined) continue
       const area = (shape.angular?.widthDeg ?? 0) * (shape.angular?.heightDeg ?? 0)

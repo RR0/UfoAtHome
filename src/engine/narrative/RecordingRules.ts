@@ -113,8 +113,10 @@ export class RecordingRules {
    the recording. Give a keyframe only for a moment the account distinguishes (where it arrived,
    when it changed, where it went); the player interpolates between them. A keyframe need only
    restate what changes: every field a shape leaves out is held from the keyframe before. To make a
-   shape vanish, keyframe it at \`transparency: 1\`. There is no field for blinking: write a flash as
-   keyframes a few milliseconds apart, per \`sourceId\` (interpolation is per source). A rotation of more
+   shape vanish, appear or blink, add to \`events\` a \`vanish\`, an \`appear\` or a \`blink\` about it
+   (\`who\` its \`sourceId\`, or its group's id), not keyframes: \`vanish\` and \`appear\` are at once at
+   \`t\`, or gradual up to \`until\` when the account says it faded; \`blink\` takes \`onS\`, \`offS\` and
+   \`off: { transparency: 1 }\`. A rotation of more
    than half a turn between two keyframes needs intermediate keyframes with unrolled angles, or the
    shape turns the short way round. Motion the account calls continuous or slowing down (a landing,
    a take-off) needs a path sampled about every 100 ms and eased, not six keyframes joined by

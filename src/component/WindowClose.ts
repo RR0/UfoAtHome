@@ -15,7 +15,9 @@ export class WindowClose {
 }
 .window-close:hover, .window-close:focus-visible { opacity: 1; background: color-mix(in srgb, currentColor 12%, transparent); }
 :is(dialog, [popover], .context-menu):has(> .window-close) { position: relative; padding-right: 44px; }
-.context-menu:has(> .window-close) { position: fixed; }
+.context-menu:has(> .window-close) { position: fixed; padding-right: 0; }
+.context-menu > .window-close { top: 2px; right: 4px; }
+.context-menu > .window-close + :is(button, div):not(.window-close) { padding-right: 44px; }
 `
 
   /** The ✕ of `window`, put first in it, labelled `label`, doing `close` when pressed. */

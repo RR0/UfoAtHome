@@ -35,6 +35,8 @@ import { Level2Date } from "@rr0/time/core"
 import { Level2DateParser } from "@rr0/time/parsers"
 import type { RecordingEventJson } from "../events/RecordingEvent.js"
 import type { EventsExpansion } from "../events/RecordingEvents.js"
+import { SightingShapes } from "../persistence/SightingShapes.js"
+import { SeenShapes } from "../events/SeenShapes.js"
 
 /**
  * A fuzzy date, structurally aligned with @rr0/time's Level2Date fields
@@ -425,6 +427,8 @@ export class Sighting {
      * above. Empty for every recording that carries none. */
     public traces: InvestigatorTrace[] = []
   ) {
+    timeline.drawn = (t, shape) => SightingShapes.drawnAt(this, t, shape)
+    timeline.seen = (t, sourceId, shape) => SeenShapes.at(this, t, sourceId, shape)
   }
 
   /**

@@ -1024,13 +1024,17 @@ describe("UfoElement hover tooltip", () => {
     expect(tooltip.textContent).toBe("Vaisseau principal")
   })
 
-  it("keeps the tooltip hidden when hovering an untitled shape", async () => {
+  it.each([
+    ["by its number", "ufo-2", 0, "Shape 2"],
+    ["by its id when that is not a number", "insignia", 0, "insignia"],
+    ["not at all when nobody sees it", "ufo-2", 1, undefined]
+  ])("names an untitled shape %s", async (_how, sourceId, transparency, said) => {
     const element = await mount()
     element.sightingData = {
       version: 4,
       timeline: {
         keyframes: [
-          { t: 0, shapes: [{ sourceId: "ufo-1", shape: { kind: "oval", bounds: { x: 0, y: 0, width: 10, height: 10 }, color: "#39ff14", angle: 0, transparency: 0, haloScale: 1, selected: false } }] }
+          { t: 0, shapes: [{ sourceId, shape: { kind: "oval", bounds: { x: 0, y: 0, width: 10, height: 10 }, color: "#39ff14", angle: 0, transparency, haloScale: 1, selected: false } }] }
         ]
       }
     }
@@ -1039,7 +1043,7 @@ describe("UfoElement hover tooltip", () => {
 
     moveTo(canvas, 5, 5)
 
-    expect(tooltip.hidden).toBe(true)
+    expect(tooltip.hidden ? undefined : tooltip.textContent).toBe(said)
   })
 
   it("keeps the tooltip hidden when hovering empty canvas", async () => {

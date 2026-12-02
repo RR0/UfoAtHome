@@ -562,20 +562,16 @@ export class UfoElement extends HTMLElement {
     if (event.key === "Escape") this.exitSimulatedFullscreen()
   }
 
-  /** Identifies whatever VISIBLE shape (if any) is under the pointer and shows/moves/hides a text
-   * label next to it, but only when that shape actually has a title — an untitled shape's raw
-   * sourceId (e.g. "ufo-2") is an internal authoring detail, not something an end-user-facing
-   * tooltip should ever surface (contrast SightingEditorElement's own shapeLabel(), which deliberately
-   * does fall back to the sourceId for its own source-picker dropdown). Mirrors SceneElement's
-   * near-identical hoverTooltip/handlePointerMove for celestial bodies/decor. Excludes
-   * occludedSourceIds from the hit test (see Timeline.hitTest's own doc comment) — a shape hidden
-   * behind decor isn't visually there for the pointer to be hovering, so its name shouldn't surface
-   * either; SceneElement's own handlePointerMove instead shows whatever decor actually occludes it
-   * there (see its hasVisibleShapeAt check). */
+  /** Identifies whatever VISIBLE shape (if any) is under the pointer and shows/moves/hides its name next to it (see shapeName): a
+   * phenomenon can always be found by its name, the one its author gave it or, without one, the one it goes by in the editor. Mirrors
+   * SceneElement's near-identical hoverTooltip/handlePointerMove for celestial bodies/decor. A shape nobody sees (transparency 1) is named
+   * only when its author named it: nothing is there for a default name to be about. */
   private readonly handlePointerMove = (event: PointerEvent): void => {
     const point = this.canvasPointFromEvent(event)
     const hit = point && this.shapeAt(point.x, point.y)
-    const title = this.namesHeldValue ? undefined : this.said.read(hit?.shape.title)
+    const title = this.namesHeldValue || !hit ? undefined
+      : this.unseen(hit) ? this.said.read(hit.shape.title)
+        : UfoElement.shapeName(this.said.read(hit.shape.title), hit.sourceId, this.messages?.shape ?? "")
     if (!title) {
       this.tooltip.hidden = true
       return
@@ -587,6 +583,22 @@ export class UfoElement extends HTMLElement {
     const stageRect = this.stageElement.getBoundingClientRect()
     this.tooltip.style.left = `${event.clientX - stageRect.left + 12}px`
     this.tooltip.style.top = `${event.clientY - stageRect.top + 12}px`
+  }
+
+  /** Whether nobody sees a shape found under the pointer, at any instant of the exposure: transparent as drawn, or as the events say. */
+  private unseen(hit: { sourceId: string, shape: Shape }): boolean {
+    if (hit.shape.transparency >= 1) return true
+    return this.exposureTimes().every(t => (this.currentSighting.timeline.getSeenShapeAt(t, hit.sourceId)?.transparency ?? 1) >= 1)
+  }
+
+  /**
+   * What a shape is called: its title, else the number of its own id after the word for a shape ("ufo-3": "Shape 3"), else that id as
+   * written. From the id and not from a count, so that deleting a shape never renames another. The editor's list says the same.
+   */
+  static shapeName(title: string | undefined, sourceId: string, word: string): string {
+    if (title) return title
+    const match = /^ufo-(\d+)$/.exec(sourceId)
+    return match && word ? `${word} ${match[1]}` : sourceId
   }
 
   /**
@@ -1577,8 +1589,8 @@ export class UfoElement extends HTMLElement {
    * drawing space, at the current playhead. Exposed so a composing SceneElement's own hover
    * tooltip (handlePointerMove) can check this first before falling through to a celestial body
    * or decor object's name — whenever a shape is there, it (not whatever's behind it) is what the
-   * pointer is actually hovering; this element's own tooltip already handles that case (title-only,
-   * see handlePointerMove's own doc comment). A shape the decor hides in the scene still answers
+   * pointer is actually hovering; this element's own tooltip already handles that case
+   * (see handlePointerMove's own doc comment). A shape the decor hides in the scene still answers
    * here: what is hidden per pixel is not known to this layer, and a name for a thing just out of
    * sight behind a car is not a wrong answer. */
   hasVisibleShapeAt(x: number, y: number): boolean {
@@ -2300,7 +2312,7 @@ export class UfoElement extends HTMLElement {
   private shapesAt(t: number): Map<string, Shape> {
     const shapes = new Map<string, Shape>()
     for (const sourceId of this.currentSighting.timeline.sourceIds) {
-      const shape = this.currentSighting.timeline.getInterpolatedShapeAt(t, sourceId)
+      const shape = this.currentSighting.timeline.getSeenShapeAt(t, sourceId)
       if (shape) shapes.set(sourceId, shape)
     }
     return shapes

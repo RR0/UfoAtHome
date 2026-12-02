@@ -454,7 +454,9 @@ ${this.useCases.grid(this.useCases.observationCards("en"))}
         everything else (restating <code>bounds</code> without <code>aim</code> or
         <code>angular</code> is taken as moving it by its pixels); one whose first keyframe is at five seconds is already
         painted, in that state, from zero. To make something stop being visible, keyframe it at
-        <code>transparency: 1</code>.</li>
+        <code>transparency: 1</code>; or, its keyframes left as they are, say it as
+        an event about it: <code>{ eventType: "vanish", who: sourceId, t }</code>, and <code>appear</code> for what comes
+        back or is not there yet, at once at <code>t</code>, or gradually up to <code>until</code>.</li>
       <li><strong>Angles only.</strong> No real size and no real distance is stored anywhere. Metres
         are derived, as inequalities, from what the phenomenon was stated to pass behind or in front of
         (<code>decor[].occludesSourceIds</code>).</li>
@@ -765,7 +767,9 @@ ${this.useCases.grid(this.useCases.observationCards("fr"))}
         déplace la forme et garde tout le reste (énoncer <code>bounds</code> sans <code>aim</code> ni
         <code>angular</code> est lu comme la déplacer par ses pixels) ; une forme dont le premier keyframe est
         à cinq secondes est déjà dessinée, dans cet état, dès l'instant zéro. Pour qu'une chose cesse d'être
-        visible, posez-lui un keyframe à <code>transparency: 1</code>.</li>
+        visible, posez-lui un keyframe à <code>transparency: 1</code> ; ou, sans toucher à ses keyframes,
+        dites-le par un événement : <code>{ eventType: "vanish", who: sourceId, t }</code>, et <code>appear</code> pour
+        ce qui revient ou n'est pas encore là, d'un coup à <code>t</code>, ou progressivement jusqu'à <code>until</code>.</li>
       <li><strong>Des angles, rien d'autre.</strong> Aucune taille ni distance réelle n'est stockée
         où que ce soit. Les mètres sont déduits, en inégalités, de ce que le phénomène a été déclaré
         passer derrière ou devant (<code>decor[].occludesSourceIds</code>).</li>
@@ -1072,7 +1076,9 @@ ${this.useCases.grid(this.useCases.observationCards("es"))}
         todo lo demás (volver a indicar <code>bounds</code> sin <code>aim</code> ni
         <code>angular</code> se entiende como moverla por sus píxeles); una cuyo primer fotograma clave está a los cinco segundos ya está
         pintada, en ese estado, desde cero. Para que algo deje de ser visible, ponle un fotograma clave con
-        <code>transparency: 1</code>.</li>
+        <code>transparency: 1</code>; o, sin tocar sus
+        fotogramas clave, dilo con un evento: <code>{ eventType: "vanish", who: sourceId, t }</code>, y <code>appear</code>
+        para lo que vuelve o aún no está, de golpe en <code>t</code>, o progresivamente hasta <code>until</code>.</li>
       <li><strong>Solo ángulos.</strong> No se guarda en ninguna parte ningún tamaño real ni ninguna distancia real. Los metros
         se deducen, como desigualdades, de aquello por detrás o por delante de lo cual se dijo que pasó el fenómeno
         (<code>decor[].occludesSourceIds</code>).</li>
@@ -1381,7 +1387,9 @@ ${this.useCases.grid(this.useCases.observationCards("it"))}
         tutto il resto (indicare di nuovo <code>bounds</code> senza <code>aim</code> né
         <code>angular</code> viene inteso come spostarla tramite i suoi pixel); una il cui primo fotogramma chiave è a cinque secondi è già
         dipinta, in quello stato, da zero. Per fare in modo che qualcosa smetta di essere visibile, dagli un fotogramma chiave con
-        <code>transparency: 1</code>.</li>
+        <code>transparency: 1</code>; oppure, senza toccare i
+        suoi fotogrammi chiave, dillo con un evento: <code>{ eventType: "vanish", who: sourceId, t }</code>, e <code>appear</code>
+        per ciò che torna o non c'è ancora, di colpo a <code>t</code>, o gradualmente fino a <code>until</code>.</li>
       <li><strong>Solo angoli.</strong> Nessuna dimensione reale e nessuna distanza reale sono memorizzate da nessuna parte. I metri
         vengono ricavati, come disuguaglianze, da ciò dietro o davanti a cui si è detto che il fenomeno passava
         (<code>decor[].occludesSourceIds</code>).</li>

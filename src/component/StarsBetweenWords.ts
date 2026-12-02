@@ -46,7 +46,7 @@ export class StarsBetweenWords {
         said: group.starsBetween,
         aimsAt: t => {
           const aims = leaves.map(id => {
-            const shape = timeline.getInterpolatedShapeAt(t, id)
+            const shape = timeline.getSeenShapeAt(t, id)
             return shape && shape.transparency < 1 ? shape.aim : undefined
           })
           return aims.every(aim => aim !== undefined) ? aims as ShapeAim[] : undefined

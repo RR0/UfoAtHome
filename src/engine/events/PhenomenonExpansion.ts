@@ -3,7 +3,9 @@ import type { Keyframe, ShapeState } from "../model/Keyframe.js"
 import type { TimelineJson } from "../model/Timeline.js"
 import { DriveExpansion } from "./DriveExpansion.js"
 import type { BlinkParams, EventPlace, AppearanceParams, LookPart, RecordingEventJson, StandParams } from "./RecordingEvent.js"
+import { Presence } from "./Presence.js"
 import { SkyPath } from "./SkyPath.js"
+import { RecordingActors } from "./RecordingActors.js"
 import { SkyMotion } from "./SkyMotion.js"
 
 /** A look and when it lasts. */
@@ -14,8 +16,8 @@ interface Look {
 }
 
 /**
- * The account's shapes worked out from what the phenomenon did (see StandParams, AppearanceParams, BlinkParams, and `vanish`: it is no longer seen
- * from then on): its parts where its place is in the observer's sky at each instant, at the size its metres make at that distance, as each
+ * The account's shapes worked out from what the phenomenon did (see StandParams, AppearanceParams, BlinkParams, and `appear` and `vanish`, see
+ * Presence): its parts where its place is in the observer's sky at each instant, at the size its metres make at that distance, as each
  * look draws them, blinking as they blinked.
  *
  * Or, going across the sky with no place (see TravelParams, SkyTurnParams), its parts laid along the way it goes on the observer's picture: the
@@ -37,7 +39,9 @@ export class PhenomenonExpansion {
 
   private readonly looks: Look[]
   private readonly blinks: { t: number, until: number, parts: string[], params: BlinkParams }[]
-  private readonly vanishAt: number | undefined
+  /** When the phenomenon, or a part of it, is there to be seen. */
+  private readonly presences: RecordingEventJson[]
+  private readonly partPresences = new Map<string, Presence>()
   /** Its way across the sky, when it has no place (see TravelParams). */
   private readonly path: SkyPath | undefined
   /** How it banks, vibrates and spirals on that way (see SkyMotion). */
@@ -45,8 +49,9 @@ export class PhenomenonExpansion {
 
   constructor(private readonly sighting: Sighting, private readonly stand: RecordingEventJson, events: RecordingEventJson[], end: number) {
     const looks = events.filter(event => event.eventType === "appearance").sort((a, b) => a.t - b.t)
-    this.vanishAt = events.find(event => event.eventType === "vanish")?.t
-    const last = this.vanishAt ?? end
+    this.presences = events.filter(event => Presence.KINDS.has(event.eventType))
+    const final = new Presence(this.presences.filter(event => event.who === stand.who)).events.at(-1)
+    const last = final?.eventType === "vanish" ? Presence.endOf(final) : end
     this.path = stand.eventType === "travel" ? new SkyPath(stand, events.filter(event => event.eventType === "turn"), end) : undefined
     this.motion = this.path ? new SkyMotion(events, stand.until ?? end) : undefined
     this.looks = looks.map((event, k) => ({ t: event.t, until: event.until ?? looks[k + 1]?.t ?? last, parts: (event.params as unknown as AppearanceParams).parts }))
@@ -87,7 +92,15 @@ export class PhenomenonExpansion {
         }
       }
     }
-    if (this.vanishAt !== undefined) for (const sourceId of order) put(this.vanishAt, sourceId)
+    for (const sourceId of order) {
+      for (const event of this.presenceOf(sourceId).events) {
+        const end = Presence.endOf(event)
+        // At once: as it was a millisecond before, so that nothing fades up to it.
+        if (end === event.t && event.t > 0) put(event.t - 1, sourceId)
+        put(event.t, sourceId)
+        put(end, sourceId)
+      }
+    }
     const keyframes: Keyframe[] = [...frames.keys()].sort((a, b) => a - b).map(t => ({ t, shapes: [...frames.get(t)!.values()] }))
     // A shape turned with its motion goes the short way from one keyframe to the next: the player blends its angle as a number.
     const previous = new Map<string, number>()
@@ -102,6 +115,15 @@ export class PhenomenonExpansion {
       }
     }
     return { keyframes, order, groups: [] }
+  }
+
+  /** When a part is there to be seen: what is said of the whole phenomenon, of that part, or of a group that holds it. */
+  private presenceOf(sourceId: string): Presence {
+    const known = this.partPresences.get(sourceId)
+    if (known) return known
+    const presence = new Presence(this.presences.filter(event => event.who === this.stand.who || RecordingActors.within(this.sighting, event.who!).has(sourceId)))
+    this.partPresences.set(sourceId, presence)
+    return presence
   }
 
   /** The blink's phases, [from, to) each, on first. */
@@ -135,17 +157,17 @@ export class PhenomenonExpansion {
       ?? [...this.looks].reverse().find(look => look.parts.some(part => part.sourceId === sourceId))
     const part = definer?.parts.find(candidate => candidate.sourceId === sourceId)
     if (!part) return undefined
-    const hidden = !own || (this.vanishAt !== undefined && t >= this.vanishAt)
-    const off = hidden ? undefined : this.off(sourceId, t)
-    if (this.path) return { sourceId, shape: this.onPath(part, t, off, hidden) }
-    return { sourceId, shape: PhenomenonExpansion.shape(part, this.geometry(t), off, hidden) }
+    const share = own ? this.presenceOf(sourceId).shareAt(t) : 0
+    const off = share === 0 ? undefined : this.off(sourceId, t)
+    if (this.path) return { sourceId, shape: this.onPath(part, t, off, share) }
+    return { sourceId, shape: PhenomenonExpansion.shape(part, this.geometry(t), off, share) }
   }
 
   /**
    * A part of a phenomenon going across the sky (see TravelParams), at `t`: placed and turned on the observer's picture as it goes, ahead of
    * or behind where it is by its `alongShare` of its size, to its left by its `upShare`.
    */
-  private onPath(part: LookPart, t: number, off: BlinkParams["off"] | undefined, hidden: boolean): ShapeState["shape"] {
+  private onPath(part: LookPart, t: number, off: BlinkParams["off"] | undefined, share: number): ShapeState["shape"] {
     const path = this.path!
     const pose = this.sighting.observerTrack.getInterpolatedPoseAt(t) ?? this.sighting.observerTrack.getLatestPoseAt(t)
     const heading = pose?.headingDeg ?? 0, pitch = pose?.pitchDeg ?? 0
@@ -175,7 +197,7 @@ export class PhenomenonExpansion {
     const along = Math.tan(size * (banked.alongShare ?? 0) * Math.PI / 180)
     const left = Math.tan(size * (banked.upShare ?? 0) * Math.PI / 180)
     const aim = SkyPath.fromScreen(here[0] + along * mx - left * my, here[1] + along * my + left * mx, heading, pitch)
-    const shape = PhenomenonExpansion.shape(banked, { ...aim, sizeDeg: size }, off, hidden, true) as unknown as Record<string, unknown>
+    const shape = PhenomenonExpansion.shape(banked, { ...aim, sizeDeg: size }, off, share, true) as unknown as Record<string, unknown>
     shape.angle = Math.atan2(-my, mx)
     return shape as unknown as ShapeState["shape"]
   }
@@ -202,9 +224,9 @@ export class PhenomenonExpansion {
     }
   }
 
-  /** A part as a shape of the account, at the phenomenon's place and size; switched off as `off` says, or hidden. */
+  /** A part as a shape of the account, at the phenomenon's place and size; switched off as `off` says, the `share` of it seen. */
   /** `placed`: `at` is the part's own direction already (see onPath), not the phenomenon's. */
-  private static shape(part: LookPart, at: { azimuthDeg: number, altitudeDeg: number, sizeDeg: number }, off: BlinkParams["off"] | undefined, hidden: boolean,
+  private static shape(part: LookPart, at: { azimuthDeg: number, altitudeDeg: number, sizeDeg: number }, off: BlinkParams["off"] | undefined, share: number,
                        placed = false): ShapeState["shape"] {
     const size = at.sizeDeg
     const width = Math.max(part.minWidthDeg ?? 0, size * part.widthShare)
@@ -220,14 +242,14 @@ export class PhenomenonExpansion {
         }
       : { kind: "oval", bounds: { x: 320, y: 180, width: 2, height: 2 } }
     Object.assign(shape, {
-      color: off?.color ?? part.color, angle: 0, transparency: hidden ? 1 : off?.transparency ?? part.transparency ?? 0, haloScale: part.halo ?? 0, selected: false,
+      color: off?.color ?? part.color, angle: 0, transparency: Presence.transparency(off?.transparency ?? part.transparency ?? 0, share), haloScale: part.halo ?? 0, selected: false,
       ...(part.blur === undefined ? {} : { blur: part.blur }),
       ...(part.title === undefined ? {} : { title: part.title }),
       angular: { widthDeg: round(width, 4), heightDeg: round(height, 4) },
       aim: { azimuthDeg: round(((azimuth % 360) + 360) % 360, 3), altitudeDeg: round(altitude, 3) }
     })
     const brightness = off && "brightness" in off ? off.brightness : part.brightness
-    if (brightness !== undefined && brightness !== null) shape.brightness = hidden ? 0 : brightness
+    if (brightness !== undefined && brightness !== null) shape.brightness = brightness * share
     return shape as unknown as ShapeState["shape"]
   }
 }

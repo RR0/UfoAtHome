@@ -1,6 +1,8 @@
 import { QuantityInputElement } from "./QuantityInputElement.js"
 import type { Sighting } from "../engine/model/Sighting.js"
 import type { RecordingEventJson } from "../engine/events/RecordingEvent.js"
+import { Presence } from "../engine/events/Presence.js"
+import { SeenShapes } from "../engine/events/SeenShapes.js"
 import { RecordingEvents } from "../engine/events/RecordingEvents.js"
 import { RecordingActors, type ActorKind } from "../engine/events/RecordingActors.js"
 import type { EventsMessages } from "./messages/EventsMessages.js"
@@ -91,14 +93,20 @@ export class EventsPanel {
 .event-row-step { font-size: 13px; white-space: nowrap; }
 .event-direction-point { font-size: 13px; color: var(--ink-dim); }
 .event-direction-look { font-size: 13px; }
+.event-gradual { font-size: 14px; white-space: nowrap; }
 `
 
   /** What an author can add by hand, by actor: the kinds whose parameters this panel edits (a drive's route comes from a survey). */
   private static readonly ADDABLE: Record<EventsActor, string[]> = {
     observer: ["look", "walk", "follow"],
-    phenomenon: ["stand", "blink", "turn", "roll", "vibrate", "spiral", "vanish"],
+    phenomenon: ["stand", "blink", "turn", "roll", "vibrate", "spiral", "appear", "vanish"],
     bodies: ["motion", "spin", "rise", "turn", "ride", "light", "blink", "vanish"]
   }
+
+  /** Of the phenomenon's, those that apply to the shapes an account draws itself (see SeenShapes): the others need its events to draw them. */
+  private static readonly ON_DRAWN: ReadonlySet<string> = new Set(["appear", "vanish", "blink"])
+  /** How long an appearance or a disappearance takes when it is first said to be gradual, ms. */
+  private static readonly FADE_MS = 1000
 
   /**
    * The parameters whose values the player knows, by name: picked among them, in the editor's words (EventsMessages.choices,
@@ -147,7 +155,7 @@ export class EventsPanel {
     this.reset.className = "events-reset"
     this.reset.addEventListener("click", () => {
       this.host.editing()
-      RecordingEvents.reset(this.host.sighting())
+      RecordingEvents.reset(this.host.sighting(), this.actor)
       this.host.changed()
     })
     const row = document.createElement("div")
@@ -163,6 +171,8 @@ export class EventsPanel {
     this.addButton.type = "button"
     this.addButton.id = `${actor}-event-add`
     this.addButton.className = "events-add"
+    // Before the menu opens: the playhead or the shape picked may have changed since.
+    this.addButton.addEventListener("click", () => this.syncKinds())
     // In its place before its menu is made: the menu is put after it.
     row.append(timeline, this.empty, this.addButton)
     this.addMenu = new AddMenu(this.addButton, `${actor}-event-kinds`, kind => this.add(kind), kind => `${actor}-event-kind-${kind}`)
@@ -307,13 +317,16 @@ export class EventsPanel {
     const events = this.events()
     if (!events.some(({ index }) => index === this.picked)) this.picked = events[0]?.index
     const theirs = this.shownTheirs
+    // Shapes the account draws, with no event saying where the phenomenon is: its events apply to them, and have no shapes to give back.
+    const drawn = this.actor === "phenomenon" && !RecordingEvents.drawShapes(this.host.sighting())
+    this.syncKinds()
     this.note.hidden = events.length === 0
     this.note.textContent = this.actor === "observer"
       ? theirs ? this.messages.derivedNote : this.messages.overriddenNote
       : this.actor === "phenomenon"
-        ? theirs ? this.messages.derivedShapesNote : this.messages.overriddenShapesNote
+        ? theirs ? this.messages.derivedShapesNote : drawn ? this.messages.drawnShapesNote : this.messages.overriddenShapesNote
         : theirs ? this.messages.derivedBodiesNote : this.messages.overriddenBodiesNote
-    this.reset.hidden = events.length === 0 || theirs
+    this.reset.hidden = events.length === 0 || theirs || drawn
     this.reset.textContent = this.messages.resetToEvents
     this.empty.hidden = events.length > 0
     this.timelineHost.hidden = events.length === 0
@@ -323,6 +336,24 @@ export class EventsPanel {
     // At the end of the line saying when it is: what it removes is the event of that line.
     details[0]?.append(this.deleteButton)
     this.fields.replaceChildren(...details)
+  }
+
+  /**
+   * Which kinds can be added now: what needs the events to draw the phenomenon, only where they do; at the playhead, "appears" only of what
+   * has vanished, "vanishes" only of what is there.
+   */
+  private syncKinds(): void {
+    if (!this.words) return
+    const sighting = this.host.sighting()
+    const drawn = this.actor === "phenomenon" && !RecordingEvents.drawShapes(sighting)
+    const who = this.who()
+    const there = who === undefined || new Presence((sighting.events ?? []).filter(event => SeenShapes.concerns(sighting, event, who))).isThereAt(Math.round(this.host.now()))
+    for (const kind of EventsPanel.ADDABLE[this.actor]) {
+      this.addMenu.setDisabled(kind, drawn && !EventsPanel.ON_DRAWN.has(kind) ? this.messages.needsDrawnByEvents
+        : kind === "appear" && there ? this.messages.alreadyThere
+        : kind === "vanish" && !there ? this.messages.alreadyGone
+        : undefined)
+    }
   }
 
   /** Adds an event of `kind` at the playhead, with what a first draft of it says, and picks it. */
@@ -340,6 +371,7 @@ export class EventsPanel {
       follow: { until: t + 5000, params: { target: firstBody } },
       stand: { params: { place: { ...here }, metres: [{ t, widthM: 1, heightM: 1 }] } },
       blink: { until: t + 5000, params: { onS: 0.5, offS: 0.5, off: { transparency: 1 } } },
+      appear: {},
       vanish: {},
       motion: { until: t + 2000, params: { motion: "", to: 1 } },
       spin: { until: t + 5000, params: { motion: "", turnsPerS: 0.5 } },
@@ -390,12 +422,18 @@ export class EventsPanel {
     this.host.changed()
   }
 
-  /** The picked event's fields: when it starts and ends, then its parameters, each with what the recording says of where it came from. */
+  /** The picked event's fields: what it is, when it starts and ends, then its parameters, each with what the recording says of where it came from. */
   private details(event: RecordingEventJson, index: number): HTMLElement[] {
     const head = document.createElement("div")
     head.className = "event-head"
-    head.append(this.messages.from, this.seconds(event.t, value => { event.t = value }, `events.${index}.t`))
+    // What it is, as the menu it was added from called it: its bar on the timeline is too narrow to say so.
+    const kind = document.createElement("strong")
+    kind.className = "event-kind"
+    kind.textContent = this.messages.kinds[event.eventType] ?? event.eventType
+    // "From" is said only where a "to" answers it: without an end, the event is at its instant.
+    head.append(kind, event.until === undefined ? this.messages.at : this.messages.from, this.seconds(event.t, value => { event.t = value }, `events.${index}.t`))
     if (event.until !== undefined) head.append(this.messages.to, this.seconds(event.until, value => { event.until = value }, `events.${index}.until`))
+    if (this.actor === "phenomenon" && Presence.KINDS.has(event.eventType)) head.append(this.gradual(event, index))
     const params = document.createElement("div")
     params.className = "event-params"
     // An event of the phenomenon is about one of its shapes or groups: the whole of it, or the part that does this.
@@ -433,6 +471,17 @@ export class EventsPanel {
       params.append(label, cell)
     }
     return [head, params]
+  }
+
+  /** Whether it appears or vanishes gradually, up to the end then stated, rather than at once. */
+  private gradual(event: RecordingEventJson, index: number): HTMLElement {
+    const label = document.createElement("label")
+    label.className = "event-gradual"
+    label.append(this.check(event.until !== undefined, ticked => {
+      if (ticked) event.until = event.t + EventsPanel.FADE_MS
+      else delete event.until
+    }, `events.${index}.until`), ` ${this.messages.gradual}`, HintElement.of(this.messages.gradualHint))
+    return label
   }
 
   /** Which of the account's shapes or groups of shapes an event is about, picked among them: groups first, as they hold the shapes. */

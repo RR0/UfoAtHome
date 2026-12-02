@@ -6,6 +6,8 @@ export interface UfoMessages {
   play: string
   /** The title of a recording not yet played, over its cover or its first frame: what a click on it does. */
   clickToPlay: string
+  /** Before a shape's number, what one nobody named is called (see UfoElement.shapeName). */
+  shape: string
   pause: string
   noDuration: string
   currentPosition: string

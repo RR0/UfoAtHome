@@ -119,11 +119,11 @@ export class PoherAssessor implements Assessor {
   }
 
   /**
-   * A `vanish` of the phenomenon: the account saying it was gone at once. Not read off a shape no longer seen, which is as often the
+   * A `vanish` of the phenomenon with no end: the account saying it was gone at once (one with an end faded). Not read off a shape no longer seen, which is as often the
    * phenomenon going out of sight, behind a cloud or a roof, or the observer looking away: the instants cannot say it was sudden.
    */
   private vanish(sighting: Sighting): Fact {
-    const stated = (sighting.events ?? []).findIndex(event => event.eventType === "vanish" && RecordingActors.isPhenomenon(sighting, event))
+    const stated = (sighting.events ?? []).findIndex(event => event.eventType === "vanish" && event.until === undefined && RecordingActors.isPhenomenon(sighting, event))
     return stated >= 0 ? { shown: true, basis: "stated", paths: [`events.${stated}`] } : { shown: false, paths: [] }
   }
 
