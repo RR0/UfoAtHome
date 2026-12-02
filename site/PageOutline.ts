@@ -26,12 +26,13 @@ export class PageOutline {
    *   header, at every width and every point of the page, naming the section being read; a tap opens the list below
    *   it, and the choice of a section or a tap elsewhere closes it. A button in a corner was there too, and was not
    *   seen.
-   * - The section being read is the browser's to say: the list is a `scroll-target-group`, so the link whose
-   *   section is being read matches `:target-current`, and the style sheet marks it with nothing from here. The
-   *   script only reads it back, for what CSS cannot do: name it in the narrow bar, say it to assistive technology
-   *   (`aria-current`), and scroll the outline itself (never the page) to keep it in sight. A browser without
-   *   them (Firefox and Safari in 2026) gets the same from a measure: the last section whose heading has gone above
-   *   the first third of the window.
+   * - The section being read is the last one whose heading has come up to where a link to it lands, right under the
+   *   header (and the narrow bar), and the last section at the very end of the page, where its heading may never get
+   *   that high. Above the first section (the hero, the introduction) there is none. The browser's own answer
+   *   (`scroll-target-group`, `:target-current`) is not used: Chrome names a section hundreds of pixels before its
+   *   heading gets there, and the first one from the top of the page on.
+   * - It is named in the narrow bar, said to assistive technology (`aria-current`), and the outline itself (never the
+   *   page) is scrolled to keep it in sight.
    * - A heading not shown (the panel of a tab not chosen, as the editor's ten groups) is neither listed nor read.
    * - Once the page's title has gone out of sight, the outline is headed by it instead of "On this page": the
    *   reader deep in a long page still sees which page it is. Either one is a way back to the top of the page, to
@@ -58,7 +59,6 @@ export class PageOutline {
         this.watchTitle(0)
       }
       this.wide = matchMedia("(min-width: 56rem)")
-      this.native = CSS.supports("scroll-target-group: auto") && CSS.supports("selector(:target-current)")
       this.entries = Array.from(this.list.querySelectorAll("a"), link => ({
         link, heading: document.getElementById(decodeURIComponent(link.hash.substring(1)))
       })).filter(entry => entry.heading)
@@ -89,8 +89,6 @@ export class PageOutline {
         }
       })
       addEventListener("scroll", () => this.schedule(), {passive: true})
-      // The browser settles :target-current as the scroll goes; read once more where it stops.
-      addEventListener("scrollend", () => this.schedule())
       addEventListener("resize", () => this.schedule(), {passive: true})
       this.update()
     }
@@ -119,17 +117,13 @@ export class PageOutline {
       this.details.open = this.wide.matches
     }
 
-    /**
-     * Updates at most once per frame, however many scroll events come. On the frame AFTER the scroll: the browser
-     * settles :target-current as it renders the scroll, so read in the scroll's own frame it is still the previous
-     * section's.
-     */
+    /** Updates at most once per frame, however many scroll events come. */
     schedule() {
       if (!this.pending) {
-        this.pending = requestAnimationFrame(() => requestAnimationFrame(() => {
+        this.pending = requestAnimationFrame(() => {
           this.pending = 0
           this.update()
-        }))
+        })
       }
     }
 
@@ -139,7 +133,7 @@ export class PageOutline {
         entry.link.parentElement.hidden = !visible
         return visible
       })
-      const reading = this.native ? shown.find(entry => entry.link.matches(":target-current")) : this.measured(shown)
+      const reading = this.measured(shown)
       if (reading === this.current) {
         return
       }
@@ -156,12 +150,16 @@ export class PageOutline {
       }
     }
 
-    /** Where :target-current is not known: the last section whose heading has gone above the first third of the window. */
+    /** The last section whose heading has come up to where a link to it lands; none above the first one. */
     measured(shown) {
-      const line = innerHeight / 3
+      const page = document.documentElement
+      if (scrollY > 0 && scrollY + innerHeight >= page.scrollHeight - 1) {
+        return shown[shown.length - 1]
+      }
       let reading
       for (const entry of shown) {
-        if (entry.heading.getBoundingClientRect().top > line) {
+        // A pixel of slack: a link may land on a fraction of one.
+        if (entry.heading.getBoundingClientRect().top > parseFloat(getComputedStyle(entry.heading).scrollMarginTop) + 1) {
           break
         }
         reading = entry
