@@ -29,6 +29,8 @@ export interface SightingFileEditorOptions {
   /** What is offered as the author types: the description of the keys of the format being edited (see SightingCompletion). Default: a recording's.
    * A case has its own, generated from its own type (caseSchema.json). */
   schema?: ConstructorParameters<typeof SightingCompletion>[1]
+  /** The language what is said of each key is in, the reader's: English by default. */
+  language?: string
   /** Called with the place of the caret, when the author moves it — what the picture selects. */
   caretMoved?: (path: JsonPath) => void
 }
@@ -222,7 +224,7 @@ export class SightingFileEditor {
         EditorState.tabSize.of(2),
         syntaxHighlighting(SightingFileEditor.COLOURS, { fallback: true }),
         json(),
-        jsonLanguage.data.of({ autocomplete: new SightingCompletion([], options.schema).source }),
+        jsonLanguage.data.of({ autocomplete: new SightingCompletion([], options.schema, options.language).source }),
         lintGutter(),
         // Out of the page, the text is not checked: it is when it is put back (see placeWhileShown), not at every change no one sees.
         linter(view => view.dom.isConnected ? SightingFileEditor.JSON_LINT(view) : []),

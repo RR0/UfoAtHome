@@ -902,7 +902,7 @@ export class CaseEditorElement extends HTMLElement {
         const text = this.fileText()
         this.fileApplied = text
         this.fileEditor = new SightingFileEditor(this.byId("case-file-editor"), text, edited => this.onFileEdited(edited), this.editorMessages!.fileEditorLabel,
-          { baseline: text, phrases: this.editorMessages!.fileSearchPhrases, schema: schema as never })
+          { baseline: text, phrases: this.editorMessages!.fileSearchPhrases, schema: schema as never, language: this.language })
         return this.fileEditor
       } catch (error) {
         this.fileEditorLoading = undefined

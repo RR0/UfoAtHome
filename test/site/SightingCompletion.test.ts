@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { EditorState } from "@codemirror/state"
-import { CompletionContext } from "@codemirror/autocomplete"
+import { CompletionContext, type Completion } from "@codemirror/autocomplete"
 import { json } from "@codemirror/lang-json"
 import { SightingCompletion } from "../../src/component/SightingCompletion.js"
 
@@ -137,9 +137,21 @@ describe("SightingCompletion", () => {
   })
 
   describe("what it says about a key", () => {
-    it("carries the model's own comment, so the format explains itself as it is typed", () => {
-      const intensity = at('{ "weather": { | } }')?.options.find(option => option.label === '"precipitationIntensity"')
-      expect(intensity?.info).toBe('0-1; meaningless while precipitationType is "none".')
+    /** What is shown beside the key, once its text has come. */
+    const infoOf = async (completion: SightingCompletion, label: string): Promise<string | undefined> => {
+      const doc = '{ "weather": {  } }'
+      const state = EditorState.create({ doc, extensions: [json()] })
+      const option = completion.source(new CompletionContext(state, doc.indexOf("  }") + 1, true))?.options.find(candidate => candidate.label === label)
+      const node = await (option!.info as (option: Completion) => Promise<Node>)(option!)
+      return node.textContent ?? undefined
+    }
+
+    it("carries the model's own comment, so the format explains itself as it is typed", async () => {
+      expect(await infoOf(completion, '"precipitationIntensity"')).toBe('0-1; meaningless while precipitationType is "none".')
+    })
+
+    it("says it in the reader's language", async () => {
+      expect(await infoOf(new SightingCompletion([], undefined, "fr"), '"precipitationIntensity"')).toBe('De 0 à 1 ; sans objet tant que precipitationType vaut "none".')
     })
 
     it("names the words an enum accepts without opening it", () => {

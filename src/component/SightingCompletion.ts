@@ -1,10 +1,12 @@
 import { syntaxTree } from "@codemirror/language"
-import type { CompletionContext, CompletionResult, Completion } from "@codemirror/autocomplete"
+import type { CompletionContext, CompletionInfo, CompletionResult, Completion } from "@codemirror/autocomplete"
 import type { SyntaxNode } from "@lezer/common"
 import schema from "../generated/sightingSchema.json"
+import { FORMAT_TEXTS } from "../engine/persistence/messages/FormatTexts.js"
 
 /** One key of the format, as scripts/build-sighting-schema.ts writes it out of the TypeScript. */
 interface SchemaField {
+  /** The key, among the format's texts, of what the model says of it (see FormatTexts). */
   doc?: string
   type: string
   values?: string[]
@@ -34,8 +36,17 @@ export class SightingCompletion {
   /** `at`: where in a recording the edited text's own top-level object stands, as the keys leading
    * to it (arrays contribute nothing, see pathTo) — empty for a whole recording, and for an excerpt
    * such as one weather keyframe, `["weatherTrack", "keyframes"]`, so that it is offered the keys a
-   * weather keyframe has rather than a recording's. */
-  constructor(private readonly at: readonly string[] = [], private readonly format: Record<string, SchemaField> = SightingCompletion.FIELDS) {
+   * weather keyframe has rather than a recording's.
+   *
+   * `language`: the reader's, which is the only one whose texts are fetched, and only once a key's text is to be shown. */
+  constructor(private readonly at: readonly string[] = [], private readonly format: Record<string, SchemaField> = SightingCompletion.FIELDS,
+              private readonly language = "en") {
+  }
+
+  /** What the model says of a key, in the reader's language; nothing beside the key when it cannot be had (offline). */
+  private async infoOf(doc: string): Promise<CompletionInfo> {
+    const text = await FORMAT_TEXTS.load(this.language).then(texts => texts[doc], () => undefined)
+    return text === undefined ? null : document.createTextNode(text)
   }
 
   /** Fields of the object at `path`, or undefined when the path leads nowhere the format knows —
@@ -75,7 +86,7 @@ export class SightingCompletion {
       apply: `"${name}": `,
       type: field.type === "enum" ? "enum" : field.type === "object" || field.type === "array" ? "class" : "property",
       detail: field.type === "enum" ? field.values?.join(" | ") : field.type,
-      ...(field.doc === undefined ? {} : { info: field.doc })
+      ...(field.doc === undefined ? {} : { info: () => this.infoOf(field.doc!) })
     }))
   }
 

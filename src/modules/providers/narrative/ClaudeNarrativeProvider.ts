@@ -1,6 +1,7 @@
 import type Anthropic from "@anthropic-ai/sdk"
 import { NarrativeError } from "../../../engine/narrative/NarrativeError.js"
 import { RecordingRules } from "../../../engine/narrative/RecordingRules.js"
+import { FORMAT_TEXTS } from "../../../engine/persistence/messages/FormatTexts.js"
 import { RecordingDigest } from "../../../engine/narrative/RecordingDigest.js"
 import { CLAUDE_NARRATIVE_TEXTS, type ClaudeNarrativeTexts } from "./messages/ClaudeNarrativeTexts.js"
 import type { Basis } from "../../../engine/persistence/Provenance.js"
@@ -184,9 +185,16 @@ export class ClaudeNarrativeProvider implements NarrativeProvider {
    * editor's own bundle for everyone else. */
   private format?: string
 
+  /** The format's description, each key's text put back in place of its name (in English, whatever the reader's language: it is for the
+   * model, and speaks of the code). */
+  private static async loadFormat(): Promise<string> {
+    const [{ default: schema }, texts] = await Promise.all([import("../../../generated/sightingSchema.json"), FORMAT_TEXTS.load("en")])
+    return JSON.stringify(schema, (key, value) => key === "doc" && typeof value === "string" ? texts[value] ?? value : value)
+  }
+
   async draft(request: NarrativeRequest, signal?: AbortSignal): Promise<NarrativeDraft> {
     const client = await this.clientFor(request.settings.key, request.settings.workspace)
-    const format = this.format ??= JSON.stringify((await import("../../../generated/sightingSchema.json")).default)
+    const format = this.format ??= await ClaudeNarrativeProvider.loadFormat()
     const stream = client.messages.stream({
       model: request.settings.model || ClaudeNarrativeProvider.DEFAULT_MODEL,
       max_tokens: 16000,

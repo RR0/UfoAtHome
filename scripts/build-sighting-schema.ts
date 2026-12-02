@@ -14,14 +14,16 @@
  * Run with: npm run build:schema (and by build:site, which needs it before the bundle).
  */
 import ts from "typescript"
-import { mkdirSync, writeFileSync } from "node:fs"
+import { createHash } from "node:crypto"
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import path from "node:path"
 import { FormatVersion } from "../src/engine/persistence/FormatVersion.js"
 
 /** One key the editor can offer, and what is known about what may follow it. */
 interface SchemaField {
-  /** What the doc comment says, first sentence only — a completion list is not a manual. */
+  /** What the doc comment says, first sentence only — a completion list is not a manual. In the files written for the editors, the key of
+   * that text in the formatTexts files (see TextKeys). */
   doc?: string
   /** "string" | "number" | "boolean" | "object" | "array" | "enum", for the icon and the snippet. */
   type: string
@@ -425,6 +427,42 @@ interface JsonSchemaOptions {
   provenance: boolean
 }
 
+/**
+ * The texts of the descriptions, kept out of them: one file of texts per language, the one the reader reads the only one ever fetched
+ * (see src/engine/persistence/messages/FormatTexts.ts).
+ *
+ * The English is what the doc comments say; a translation is written by hand in scripts/formatTexts/<language>.json, from the English text
+ * to its own. A text is named by a hash of its English, so a comment that changes is a text not translated yet, shown in English, rather
+ * than a translation of what it used to say: test/i18n/FormatTexts.test.ts says which.
+ */
+class TextKeys {
+
+  private readonly english: Record<string, string> = {}
+
+  /** `fields`, each text replaced by its key. */
+  keyed(fields: Record<string, SchemaField>): Record<string, SchemaField> {
+    return Object.fromEntries(Object.entries(fields).map(([name, field]) => [name, {
+      ...field,
+      ...(field.doc === undefined ? {} : { doc: this.keyOf(field.doc) }),
+      ...(field.fields === undefined ? {} : { fields: this.keyed(field.fields) })
+    }]))
+  }
+
+  private keyOf(text: string): string {
+    const key = createHash("sha1").update(text).digest("hex").slice(0, 8)
+    if (this.english[key] !== undefined && this.english[key] !== text) {
+      throw new Error(`Two texts of the format have the key ${key}: ${text}`)
+    }
+    this.english[key] = text
+    return key
+  }
+
+  /** The texts by key, in English or in the language of `translations` (from English), in English where it has none. */
+  texts(translations: Record<string, string> = {}): Record<string, string> {
+    return Object.fromEntries(Object.entries(this.english).map(([key, text]) => [key, translations[text] ?? text]))
+  }
+}
+
 const scriptDir = path.dirname(fileURLToPath(import.meta.url))
 const root = path.join(scriptDir, "..")
 const program = ts.createProgram([path.join(root, "src", "engine", "persistence", "sightingJson.ts"), path.join(root, "src", "engine", "persistence", "caseJson.ts"), path.join(root, "src", "engine", "persistence", "interviewJson.ts"), path.join(root, "src", "modules", "ModuleManifest.ts")], {
@@ -444,23 +482,31 @@ const schema = builder.fieldsOf(builder.typeNamed("SightingRecordingJson"))
 const outDir = path.join(root, "src", "generated")
 mkdirSync(outDir, { recursive: true })
 const outPath = path.join(outDir, "sightingSchema.json")
-writeFileSync(outPath, `${JSON.stringify(schema, null, 2)}\n`)
+const textKeys = new TextKeys()
+writeFileSync(outPath, `${JSON.stringify(textKeys.keyed(schema), null, 2)}\n`)
 // Beside it, and copied to the site's root by site/build.ts.
 writeFileSync(path.join(outDir, "sighting.schema.json"), `${JSON.stringify(JsonSchemaExport.of(schema), null, 2)}\n`)
 
 // The case file's own, for the editor of a case (see CaseEditorElement): the same description of what a case holds.
 const caseSchema = builder.fieldsOf(builder.typeNamed("CaseJson"))
-writeFileSync(path.join(outDir, "caseSchema.json"), `${JSON.stringify(caseSchema, null, 2)}\n`)
+writeFileSync(path.join(outDir, "caseSchema.json"), `${JSON.stringify(textKeys.keyed(caseSchema), null, 2)}\n`)
 writeFileSync(path.join(outDir, "case.schema.json"), `${JSON.stringify(JsonSchemaExport.of(caseSchema, JsonSchemaExport.CASE), null, 2)}\n`)
 
 // And the transcript of an interview, which the editor of an interview completes from (see InterviewElement).
 const interviewSchema = builder.fieldsOf(builder.typeNamed("InterviewJson"))
-writeFileSync(path.join(outDir, "interviewSchema.json"), `${JSON.stringify(interviewSchema, null, 2)}\n`)
+writeFileSync(path.join(outDir, "interviewSchema.json"), `${JSON.stringify(textKeys.keyed(interviewSchema), null, 2)}\n`)
 writeFileSync(path.join(outDir, "interview.schema.json"), `${JSON.stringify(JsonSchemaExport.of(interviewSchema, JsonSchemaExport.INTERVIEW), null, 2)}\n`)
 
 // And a module's manifest, which the documentation of modules completes from (see DocsModulesPage, ModuleManifest).
 const moduleSchema = builder.fieldsOf(builder.typeNamed("ModuleManifestJson"))
-writeFileSync(path.join(outDir, "moduleSchema.json"), `${JSON.stringify(moduleSchema, null, 2)}\n`)
+writeFileSync(path.join(outDir, "moduleSchema.json"), `${JSON.stringify(textKeys.keyed(moduleSchema), null, 2)}\n`)
+
+// And what all four say of their keys, by language.
+writeFileSync(path.join(outDir, "formatTexts_en.json"), `${JSON.stringify(textKeys.texts(), null, 2)}\n`)
+for (const language of ["fr"]) {
+  const translations = JSON.parse(readFileSync(path.join(scriptDir, "formatTexts", `${language}.json`), "utf8")) as Record<string, string>
+  writeFileSync(path.join(outDir, `formatTexts_${language}.json`), `${JSON.stringify(textKeys.texts(translations), null, 2)}\n`)
+}
 
 const count = (fields: Record<string, SchemaField>): number =>
   Object.values(fields).reduce((total, field) => total + 1 + (field.fields ? count(field.fields) : 0), 0)

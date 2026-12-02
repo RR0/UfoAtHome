@@ -100,7 +100,7 @@ if (excerpts.length > 0) {
         // Where in a recording the excerpt stands, for what its completion lists; "none" for JSON that
         // is not a recording. data-schema names the format the excerpt is in: a case's or an interview's, when it is not a recording's. Read-only: nothing on this page plays what would be typed (see JsonEditor).
         const at = pre.dataset.json
-        new JsonEditor(mount, pre.textContent.trimEnd(), { at: at === "none" ? null : at ? at.split(".") : [], readOnly: true, schema: pre.dataset.schema || "sighting" })
+        new JsonEditor(mount, pre.textContent.trimEnd(), { at: at === "none" ? null : at ? at.split(".") : [], readOnly: true, schema: pre.dataset.schema || "sighting", language: document.documentElement.lang })
         pre.hidden = true
       }
     } catch {

@@ -7098,7 +7098,8 @@ export class SightingEditorElement extends HTMLElement {
         this.fileTextApplied = this.historySnapshot
         this.fileEditor = new SightingFileEditor(this.fileEditorHost, this.historySnapshot, text => this.onFileTextEdited(text),
           this.messages.fileEditorLabel, {
-            baseline: this.touched ? this.savedFileText : this.fileText(), phrases: this.messages.fileSearchPhrases, caretMoved: path => this.onFileCaret(path)
+            baseline: this.touched ? this.savedFileText : this.fileText(), phrases: this.messages.fileSearchPhrases, language: this.language,
+            caretMoved: path => this.onFileCaret(path)
           })
         return this.fileEditor
       } catch (error) {

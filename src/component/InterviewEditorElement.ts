@@ -1930,7 +1930,7 @@ export class InterviewEditorElement extends HTMLElement {
         const [{ SightingFileEditor }, { default: schema }, editorMessages] = await Promise.all([
           import("./SightingFileEditor.js"), import("../generated/interviewSchema.json"), loadSightingEditorMessages(this.language)])
         this.fileEditor = new SightingFileEditor(this.shadow.getElementById("file-editor")!, text, edited => this.onEdited(edited), this.messages.editorLabel,
-          { baseline: text, phrases: editorMessages.fileSearchPhrases, schema: schema as never })
+          { baseline: text, phrases: editorMessages.fileSearchPhrases, schema: schema as never, language: this.language })
         return this.fileEditor
       } catch (error) {
         this.fileEditorLoading = undefined
