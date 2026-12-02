@@ -459,7 +459,7 @@ export class DocsInterviewPage extends DocsSection {
     const said = (en: string, fr: string, es: string, it: string): Said<string> => ({ en, fr, es, it })
     return this.componentSection(language, "rr0-interview",
       said(
-        "An interview read as a dialogue: who said what, as the HTML it may be, the passages taken out as bars that say why, the time of each turn when it is pointed at, and the passages that tell of a moment of the observation as buttons that go there. It draws in the page itself, not in a shadow root, so the page's styles reach the text and its links.",
+        "An interview read as a dialogue: who said what, as the HTML it may be, the passages taken out as bars that say why, the time of each turn when it is pointed at, and the passages that tell of a moment of the sighting as buttons that go there. It draws in the page itself, not in a shadow root, so the page's styles reach the text and its links.",
         "Une interview lue comme un dialogue : qui a dit quoi, avec la mise en forme HTML de chaque tour, les passages retirés sous forme de barres qui disent pourquoi, l'heure de chaque tour au survol, et des boutons qui mènent au moment de l'observation dont parle un passage. Le composant s'affiche dans la page elle-même, pas dans un <i lang=\"en\">shadow root</i> : les styles de la page s'appliquent donc au texte et à ses liens.",
         "Una entrevista leída como un diálogo: quién dijo qué, tal como lo dice su HTML, los pasajes retirados como barras que dicen por qué, la hora de cada turno al pasar el puntero, y los pasajes que cuentan un momento de la observación como botones que llevan a él. Dibuja en la propia página, no en una raíz oculta: los estilos de la página alcanzan el texto y sus enlaces.",
         "Un'intervista letta come un dialogo: chi ha detto cosa, come lo dice il suo HTML, i passaggi rimossi come barre che dicono perché, l'ora di ogni turno al passaggio del puntatore, e i passaggi che raccontano un momento dell'osservazione come pulsanti che ci portano. Disegna nella pagina stessa, non in una radice ombra: gli stili della pagina raggiungono il testo e i suoi link."),
@@ -478,7 +478,7 @@ export class DocsInterviewPage extends DocsSection {
           "El archivo de la entrevista, relativo a la página. Sus enlaces son relativos a él.",
           "Il file dell'intervista, relativo alla pagina. I suoi link sono relativi ad esso.")],
         ["player", "attribute", said(
-          "The <code>id</code> of an <code>&lt;rr0-sighting&gt;</code> of the page: a passage followed to its moment shows the observation there, at that moment.",
+          "The <code>id</code> of an <code>&lt;rr0-sighting&gt;</code> of the page: a passage followed to its moment shows the sighting there, at that moment.",
           "L'<code>id</code> d'un <code>&lt;rr0-sighting&gt;</code> de la page : un passage suivi jusqu'à son moment y montre l'observation, à ce moment.",
           "El <code>id</code> de un <code>&lt;rr0-sighting&gt;</code> de la página: un pasaje seguido hasta su momento muestra allí la observación, en ese momento.",
           "L'<code>id</code> di un <code>&lt;rr0-sighting&gt;</code> della pagina: un passaggio seguito fino al suo momento vi mostra l'osservazione, in quel momento.")],
@@ -498,7 +498,7 @@ export class DocsInterviewPage extends DocsSection {
           "Muestra ese turno y dónde está.",
           "Mostra quel turno e dove si trova.")],
         ["interviewseek", "event", said(
-          "Sent, and bubbling, when a reader follows a turn to the moment of the observation it tells of: <code>detail</code> is <code>{ sighting, at }</code>.",
+          "Sent, and bubbling, when a reader follows a turn to the moment of the sighting it tells of: <code>detail</code> is <code>{ sighting, at }</code>.",
           "Envoyé, en remontant, quand un lecteur suit un tour jusqu'au moment de l'observation qu'il raconte : <code>detail</code> vaut <code>{ sighting, at }</code>.",
           "Enviado, y propagado, cuando un lector sigue un turno hasta el momento de la observación que cuenta: <code>detail</code> es <code>{ sighting, at }</code>.",
           "Inviato, e propagato, quando un lettore segue un turno fino al momento dell'osservazione che racconta: <code>detail</code> è <code>{ sighting, at }</code>.")]
@@ -561,7 +561,7 @@ interview.addEventListener("interviewchange", event => console.log(event.detail.
           "Enviado, y propagado, en cada edición: <code>detail</code> es <code>{ field, event, text? }</code>, con el texto de la transcripción en <code>text</code>.",
           "Inviato, e propagato, a ogni modifica: <code>detail</code> è <code>{ field, event, text? }</code>, con il testo della trascrizione in <code>text</code>.")],
         ["interviewseek", "event", said(
-          "Sent, and bubbling, when a reader follows a turn to the moment of the observation it tells of: <code>detail</code> is <code>{ sighting, at }</code>, <code>at</code> in seconds since the start of the observation.",
+          "Sent, and bubbling, when a reader follows a turn to the moment of the sighting it tells of: <code>detail</code> is <code>{ sighting, at }</code>, <code>at</code> in seconds since the start of the sighting.",
           "Envoyé, en remontant, quand un lecteur suit un tour jusqu'au moment de l'observation qu'il raconte : <code>detail</code> vaut <code>{ sighting, at }</code>, <code>at</code> en secondes depuis le début de l'observation.",
           "Enviado, y propagado, cuando un lector sigue un turno hasta el momento de la observación que cuenta: <code>detail</code> es <code>{ sighting, at }</code>, con <code>at</code> en segundos desde el inicio de la observación.",
           "Inviato, e propagato, quando un lettore segue un turno fino al momento dell'osservazione che racconta: <code>detail</code> è <code>{ sighting, at }</code>, con <code>at</code> in secondi dall'inizio dell'osservazione.")]

@@ -502,7 +502,7 @@ export class DemoCatalogue {
           src: "/demo-data/sky-test-nova.json",
           title: { en: "A new star", fr: "Une étoile nouvelle", es: "Una estrella nueva", it: "Una stella nuova" },
           blurb: {
-            en: "Nova Aquilae over Paris, 10 June 1918, 23:30, magnitude 0.2 where nothing shone the night before. Its brightness is interpolated between the AAVSO's own sightings.",
+            en: "Nova Aquilae over Paris, 10 June 1918, 23:30, magnitude 0.2 where nothing shone the night before. Its brightness is interpolated between the AAVSO's own observations.",
             fr: "La nova de l'Aigle au-dessus de Paris, 10 juin 1918, 23 h 30, magnitude 0,2 là où rien ne brillait la veille. Son éclat est interpolé entre les observations de l'AAVSO.",
             es: "Nova Aquilae sobre París, 10 de junio de 1918, 23:30, magnitud 0,2 donde la noche anterior no brillaba nada. Su brillo se interpola entre las observaciones de la propia AAVSO.",
             it: "Nova Aquilae sopra Parigi, 10 giugno 1918, 23:30, magnitudine 0,2 dove la notte prima non brillava nulla. La sua luminosità è interpolata tra le osservazioni dell'AAVSO."
@@ -777,7 +777,7 @@ export class DemoCatalogue {
         it: "Un avvistamento, tre strumenti"
       },
       intro: {
-        en: "The same account, the same second, the same sky — changed in one field. What an "
+        en: "The same account, the same second, the same sky — changed in one field. What a "
           + "sighting was made THROUGH decides the geometry of every frame, and the three below "
           + "differ in nothing else. Note also what each one lets you set: an Instamatic's owner had "
           + "one aperture and one shutter speed, so the editor offers them nothing to choose. A "

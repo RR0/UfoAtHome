@@ -259,7 +259,7 @@ ${carousel}
         <a class="card" href="/context/weather/">
           <h4>The weather that day</h4>
           <p>Cloud, rain, snow, storms and wind, read from a worldwide hourly reanalysis going back to
-            1940 and keyframed along the observation. Clouds form separate metre-based layers with
+            1940 and keyframed along the sighting. Clouds form separate metre-based layers with
             their own type, thickness, size, density and motion; individual volumes can be moved to
             test whether they really hide the phenomenon. The exact query stays checkable.</p>
         </a>

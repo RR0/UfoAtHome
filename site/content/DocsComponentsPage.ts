@@ -160,7 +160,7 @@ export class DocsComponentsPage extends DocsSection {
         confidential answers (see <a href="/docs/interview/">the interview</a>). The reader may pick one of their own from a file, in its Open menu: kept in their browser until they forget it, it goes before the page's, its modules without their scripts. Opened blank, it starts as <em>New</em> would. Its address may be on any site that lets the app read it: that site answers <code>Access-Control-Allow-Origin: https://ufoathome.org</code> (the app's origin; <code>*</code> for files public anyway, see <a href="/docs/modules/">the modules</a>) for the template, its questionnaires and its modules' manifests and scripts; the pictures need none. The modules' code then runs only once the reader agrees to their sites, in a dialog that names them; the agreement is kept per site.</li>
 
       <li><strong><code>&lt;rr0-date-input&gt;</code> — a date, with its precision.</strong>
-        A picker for a full instant, a text for anything less (EDTF), and how sure it is. The editors use it for an
+        A picker for a full instant, a text for anything less (EDTF), and how sure it is. The editors use it for a
         sighting's start and end and for a case's date; it tells what it holds by a <code>datechange</code> event.</li>
     </ul>
 
