@@ -4,6 +4,7 @@ import type { UfoElement } from "../../src/component/UfoElement.js"
 import { css as ufoCss } from "../../src/component/ufoTemplate.js"
 import { ApparentSize } from "../../src/engine/shape/ApparentSize.js"
 import { ImageProjection } from "../../src/engine/instrument/ImageProjection.js"
+import { Instruments } from "../../src/engine/instrument/Instrument.js"
 import type { SightingRecordingJson } from "../../src/engine/persistence/sightingJson.js"
 
 registerUfo()
@@ -678,9 +679,39 @@ describe("UfoElement", () => {
       expect(element.shapeAt(x + margin, y)).toBeDefined()
     })
 
-    it("keeps the frame whole on a screen narrower than it", async () => {
-      const { canvas } = await fullscreenOn(1440, 900)
+    it("shows more sky above and below on a screen narrower than the frame, its whole width kept", async () => {
+      const { element, canvas } = await fullscreenOn(1440, 900)
       expect(canvas.width).toBe(640)
+      expect(canvas.height).toBe(400)
+      expect(element.frameShiftPx).toEqual({ x: 0, y: 20 })
+    })
+
+    it("finds a shape where it is painted, in the taller picture", async () => {
+      const { element } = await fullscreenOn(768, 1024)
+      const { x: dx, y: dy } = element.frameShiftPx
+      expect(dy).toBeGreaterThan(0)
+      const timeline = element.sighting.timeline
+      const shape = timeline.getInterpolatedShapeAt(element.currentTime, [...timeline.sourceIds][0])!
+      expect(element.shapeAt(shape.bounds.x + shape.bounds.width / 2 + dx, shape.bounds.y + shape.bounds.height / 2 + dy)).toBeDefined()
+    })
+
+    it("never shows more than an eye takes in: 200 degrees across, 135 from top to bottom, the rest of the screen black", async () => {
+      // At the 60 degrees the frame's height holds, a degree is six pixels.
+      const wide = await fullscreenOn(5000, 1000)
+      expect(wide.canvas.width).toBe(1200)
+      expect(wide.canvas.height).toBe(360)
+      wide.element.remove()
+      const tall = await fullscreenOn(390, 2000)
+      expect(tall.canvas.width).toBe(640)
+      expect(tall.canvas.height).toBe(810)
+    })
+
+    it("keeps a device's frame, which is what it recorded", async () => {
+      const { element, canvas } = await fullscreenOn(2560, 1080)
+      element.sighting.instrumentId = "phone-landscape"
+      element.refresh()
+      expect(canvas.height).toBe(360)
+      expect(canvas.width).toBe(Instruments.frameWidthPx(Instruments.byId("phone-landscape"), 360))
     })
 
     it("never widens in an editor, which stores what is drawn in the frame's own pixels", async () => {
@@ -693,6 +724,7 @@ describe("UfoElement", () => {
       const { element, button, canvas } = await fullscreenOn(2560, 1080)
       button.click()
       expect(canvas.width).toBe(640)
+      expect(canvas.height).toBe(360)
       expect(element.frameShiftPx.x).toBe(0)
     })
   })

@@ -164,6 +164,7 @@ vi.mock("../../src/render3d/SceneRenderer.js", () => ({
     setPerception(): void {}
     setSkyUnknown(): void {}
     setLensOptics(): void {}
+    setFieldStretch(): void {}
     setExposure(): void {}
     setMeteorShower(): void {}
     get meteorSchedule(): unknown[] {

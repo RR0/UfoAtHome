@@ -184,6 +184,15 @@ export interface Instrument {
    * back to the shape this project draws its own scene in (see Instruments.UNAIDED_ASPECT).
    */
   frame?: InstrumentFrame
+  /**
+   * The widest it takes in at once, degrees, where that is known and wider than any picture drawn of it: what a picture widened to a
+   * screen may show and never more (see UfoElement.displayFrameSizePx).
+   *
+   * An eye's is its binocular visual field, as perimetry measures it: each eye reaches some 60° above the line of sight, 75° below,
+   * 100° to the temple and 60° to the nose, the two together some 200° across and 135° from top to bottom. A device with a frame has
+   * its frame for a limit, and one whose field is not known gets none: showing more than it recorded would be inventing.
+   */
+  fieldDeg?: { horizontal: number, vertical: number }
   /** When such a device existed. Absent means the question does not arise: an eye, or a camera
    * stated so generically that no date bounds it. */
   years?: InstrumentYears
@@ -285,6 +294,7 @@ export const INSTRUMENTS: Instrument[] = [
     category: "eye",
     name: "Naked eye",
     projection: "equidistant",
+    fieldDeg: { horizontal: 200, vertical: 135 },
     // Not quite 1: the reflex is very good and is not perfect, and the residue it leaves is the
     // difference between a reconstruction that is dead still because nobody thought about it and
     // one that is nearly still because somebody did.

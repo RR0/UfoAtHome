@@ -1747,11 +1747,42 @@ export class SceneRenderer {
     // celestialGroup. x/z never move (this renderer keeps the camera on the vertical axis and
     // shifts the world around it instead — see updateDecorAnchoring), so only y is tracked.
     this.celestialGroup.position.y = this.camera.position.y
-    if (this.camera.fov !== pose.fovDeg) {
-      this.camera.fov = pose.fovDeg
-      this.camera.updateProjectionMatrix()
-      this.updateCompassScale()
-    }
+    this.poseFovDeg = pose.fovDeg
+    this.applyField()
+  }
+
+  /** The vertical field the recording states, before any stretch (see setFieldStretch). */
+  private poseFovDeg?: number
+  /** How many times the frame's height the picture is (see setFieldStretch). */
+  private fieldStretch = 1
+
+  /**
+   * Makes the picture that many times the frame's height, at the same scale: the camera takes in that much more field above and below.
+   * What an eye's picture does in fullscreen on a screen narrower than its frame (see UfoElement.displayFrameSizePx).
+   */
+  setFieldStretch(stretch: number): void {
+    if (stretch === this.fieldStretch) return
+    this.fieldStretch = stretch
+    this.applyField()
+  }
+
+  /** The camera's field: the stated one, stretched (see setFieldStretch) the way the picture spreads its angles. */
+  private applyField(): void {
+    const fovDeg = this.displayedFovDeg(this.poseFovDeg ?? this.camera.fov)
+    if (this.camera.fov === fovDeg) return
+    this.camera.fov = fovDeg
+    this.camera.updateProjectionMatrix()
+    this.updateCompassScale()
+  }
+
+  /** A stated vertical field as the picture shows it, stretched: evenly in angle for an eye resampled to its own projection (see
+   * EquidistantProjectionPass), in the tangent of one through a pinhole. */
+  private displayedFovDeg(fovDeg: number): number {
+    const stretch = this.fieldStretch
+    if (stretch === 1) return fovDeg
+    const evenly = fovDeg * stretch
+    if (this.projectionKind === "equidistant" && !this.lensOptics && evenly > SceneRenderer.EYE_LENS_MAX_FOV_DEG) return evenly
+    return 2 * Math.atan(stretch * Math.tan((fovDeg / 2) * DEG_TO_RAD)) / DEG_TO_RAD
   }
 
   /**
@@ -5832,7 +5863,7 @@ export class SceneRenderer {
     const pose = past.pose
     const orientation = this.historicQuaternion.setFromEuler(this.historicEuler.set(
       (pose?.pitchDeg ?? 0) * DEG_TO_RAD, -(pose?.headingDeg ?? 0) * DEG_TO_RAD, (pose?.rollDeg ?? 0) * DEG_TO_RAD, "YXZ")).invert()
-    const fovDeg = pose?.fovDeg ?? this.camera.fov
+    const fovDeg = pose?.fovDeg !== undefined ? this.displayedFovDeg(pose.fovDeg) : this.camera.fov
     const sources: BleachingSource[] = []
     for (const view of past.views) {
       const emitter = this.farEmitterOf(view.head, view.magnitude)

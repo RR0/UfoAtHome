@@ -1092,7 +1092,9 @@ export class SceneElement extends HTMLElement {
     const t = this.ufoElement.currentTime
     const canvas = this.ufoElement.canvasElement
     if (!shape.aim && (canvas.width === 0 || canvas.height === 0)) return undefined
-    const aim = shape.aim ?? this.aimOfCanvasPoint((shape.bounds.x + shape.bounds.width / 2) / canvas.width, (shape.bounds.y + shape.bounds.height / 2) / canvas.height)
+    // Where it is painted, not where the timeline keeps it: the picture may be turned, or larger than the frame (see UfoElement.frameShiftPx).
+    const shift = this.ufoElement.frameShiftPx
+    const aim = shape.aim ?? this.aimOfCanvasPoint((shape.bounds.x + shift.x + shape.bounds.width / 2) / canvas.width, (shape.bounds.y + shift.y + shape.bounds.height / 2) / canvas.height)
     const projection = this.projectionAt(t)
     return ShapeTooltip.detail(title, {
       aim,
@@ -2405,10 +2407,11 @@ export class SceneElement extends HTMLElement {
   applyFrameFormat(t: number = this.ufoElement.currentTime): void {
     const instrument = this.ufoElement.sighting.instrumentAt(t)
     this.framedInstrumentId = instrument.id
-    const height = ApparentSize.CANVAS_HEIGHT_PX
-    // The overlay's width, not the instrument's alone: in fullscreen an eye's picture widens to the screen (see
-    // UfoElement.displayFrameWidthPx), and the sky has to widen with the shapes painted over it.
-    const width = this.ufoElement.displayFrameWidthPx(instrument)
+    // The overlay's size, not the instrument's frame alone: in fullscreen an eye's picture takes the screen's shape (see
+    // UfoElement.displayFrameSizePx), and the sky has to follow the shapes painted over it. A taller picture holds more field at the
+    // same scale, so the camera's field grows with it.
+    const { width, height } = this.ufoElement.displayFrameSizePx(t)
+    this.sceneRenderer.setFieldStretch(height / ApparentSize.CANVAS_HEIGHT_PX)
     // The ResizeObserver on this very element then resizes the 3D canvas and its camera's aspect,
     // so nothing else has to be told.
     this.frameElement.style.setProperty("--frame-aspect", `${width} / ${height}`)
