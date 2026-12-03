@@ -4474,6 +4474,23 @@ describe("SightingEditorElement decor group", () => {
     expect(element.sightingData.decor![0]).toMatchObject({ observerSide: "front", occupiedFloor: 1, observerBay: 1 })
   })
 
+  it("takes the witness out of the building they were in when they are put at a window of another: one witness, one place", async () => {
+    const element = await mount()
+    const shadow = element.shadowRoot!
+    const putAt = (side: string) => {
+      const select = shadow.getElementById("decorParam.observerSide") as HTMLSelectElement
+      select.value = side
+      select.dispatchEvent(new Event("input", { bubbles: true }))
+    }
+    ;(shadow.getElementById("option-decor-building") as HTMLButtonElement).click()
+    putAt("front")
+    ;(shadow.getElementById("option-decor-building") as HTMLButtonElement).click()
+    putAt("behind")
+    const [first, second] = element.sightingData.decor!
+    expect(first.observerSide).toBeUndefined()
+    expect(second.observerSide).toBe("behind")
+  })
+
   it("never writes floors/occupiedFloor/observerSide onto a non-building/non-observer-holding kind, even if the shared inputs still display a leftover value from a previously selected building", async () => {
     // Regression test: editing an unrelated field (heading) on a freshly added vehicle right
     // after a building was selected used to silently write the building's own leftover `floors`

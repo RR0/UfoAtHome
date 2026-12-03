@@ -11350,6 +11350,7 @@ export class SightingEditorElement extends HTMLElement {
     change(view as unknown as ParameterHolder)
     const sighting = this.ufoElement.sighting
     sighting.decor = sighting.decor.map(candidate => candidate.id === decor.id ? DecorBase.apply(candidate, view, key, t) : candidate)
+    if (key === "observerSide") this.witnessOnlyIn(decor.id)
     if (key === "model.id") void this.adoptCatalogueSize(decor, view.model?.id)
     const edited = sighting.decor.find(candidate => candidate.id === decor.id)!
     if (key === "title") this.decorList.rename(edited.id, this.decorLabel(edited))
@@ -11419,6 +11420,7 @@ export class SightingEditorElement extends HTMLElement {
           this.pickedWindow = { decorId: id, place }
           return edited
         })
+        this.witnessOnlyIn(id)
       },
       (): DecorParameterContext => {
         const candidate = this.ufoElement.sighting.decor.find(found => found.id === id)
@@ -11427,6 +11429,21 @@ export class SightingEditorElement extends HTMLElement {
     this.decorParameterForm.show(set, target, () => {
       this.syncDecorVisibility()
       this.ufoElement.refresh()
+    })
+  }
+
+  /**
+   * A recording has one witness, so one place for them: put in this object (a building's window, a car's seat), they leave whichever other one
+   * they were in, the way the renderer would otherwise keep them in the first it finds (see SceneRenderer.updateDecorAnchoring).
+   */
+  private witnessOnlyIn(id: string): void {
+    const sighting = this.ufoElement.sighting
+    if (sighting.decor.find(candidate => candidate.id === id)?.observerSide === undefined) return
+    if (!sighting.decor.some(candidate => candidate.id !== id && candidate.observerSide !== undefined)) return
+    sighting.decor = sighting.decor.map(candidate => {
+      if (candidate.id === id || candidate.observerSide === undefined) return candidate
+      const { observerSide: _left, ...rest } = candidate
+      return rest
     })
   }
 
