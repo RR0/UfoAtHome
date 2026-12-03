@@ -1407,3 +1407,26 @@ describe("the scenery spinner", () => {
     expect(element.shadowRoot!.getElementById("scene-busy-note")!.textContent).toBe("")
   })
 })
+
+describe("what the scene establishes of a phenomenon's size", () => {
+  it("reads it again from what is played after the decor is edited: a crossing read before the edit is not kept", async () => {
+    const element = mount()
+    const internal = element as unknown as { applySceneAt(t: number): void, sceneCanvas: HTMLCanvasElement, sceneRenderer: { decorDistancesAt(): object } }
+    element.ufoElement.canvasElement.width = 800
+    element.ufoElement.canvasElement.height = 600
+    const distances = vi.spyOn(internal.sceneRenderer, "decorDistancesAt").mockReturnValue({ inFrontM: 5, inFrontId: "car" })
+    internal.applySceneAt(0)
+    expect(element.sizeRangeOf("ufo-1").maxM).toBeDefined()
+    expect(element.sizeBasisOf("ufo-1").upper).toMatchObject({ decorId: "car", t: 0, distanceM: 5 })
+    // The car is declared to hide it: it was behind the car, and never in front of it.
+    distances.mockReturnValue({ behindM: 5, behindId: "car" })
+    element.ufoElement.sighting.decor = [{ id: "car", kind: "vehicle", eastM: 0, northM: 5, occludesSourceIds: ["ufo-1"] }]
+    internal.applySceneAt(0)
+    expect(element.sizeRangeOf("ufo-1").maxM).toBeUndefined()
+    expect(element.sizeRangeOf("ufo-1").minM).toBeDefined()
+    expect(element.sizeContradictory("ufo-1")).toBe(false)
+    // What loads after the first frame is let be before the page goes.
+    await new Promise(resolve => setTimeout(resolve, 50))
+    element.remove()
+  })
+})

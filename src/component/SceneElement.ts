@@ -79,7 +79,7 @@ import type { TleCoverage, TleSnapshot } from "../engine/astronomy/TleArchive.js
 import type { SatellitePosition, SatellitePass, SatellitePasses } from "../engine/astronomy/SatellitePasses.js"
 import type { SceneSatellite } from "../render3d/SatelliteField.js"
 import { SizeEstimate } from "../engine/shape/SizeEstimate.js"
-import type { MeterRange } from "../engine/shape/SizeEstimate.js"
+import type { MeterRange, SizeBasis } from "../engine/shape/SizeEstimate.js"
 import { ApparentSize } from "../engine/shape/ApparentSize.js"
 import { Instruments } from "../engine/instrument/Instrument.js"
 import { LimitingMagnitude } from "../engine/instrument/LimitingMagnitude.js"
@@ -325,6 +325,12 @@ export class SceneElement extends HTMLElement {
    * UfoElement's own setter), and a stale estimate carried across recordings is worse than none:
    * bounds only ever tighten, so one wrong crossing from a previous case would poison the next. */
   private sizeEstimatesFor?: Sighting
+  /**
+   * What of the recording the estimates were read from, besides which one it is: the decor (a new array at every edit of it), where each shape
+   * was drawn and how wide, and where the observer stood. Bounds only tighten, so a crossing read before an edit (the shape dragged elsewhere,
+   * a building moved, a mask declared) stays for good unless this changes: the estimates are then read again from the instants played since.
+   */
+  private sizeEstimatesKey?: { decor: readonly DecorObject[], scene: string }
   /**
    * What the observer's own approach establishes of each shape (see ShapeDistance.of), and what of the recording it was worked out from:
    * the instants, the shapes' widths and directions there, and where the observer was. It reads the whole recording, every pair of its
@@ -3726,6 +3732,11 @@ export class SceneElement extends HTMLElement {
       sighting.observerTrack.allKeyframes, sighting.event.place?.[0]
     ])
     if (approachKey !== this.approaches.key) this.approaches = { key: approachKey, of: new Map() }
+    const estimatesScene = approachKey + JSON.stringify(sighting.timeline.allKeyframes.map(keyframe => keyframe.shapes.map(state => state.shape.bounds)))
+    if (this.sizeEstimatesKey?.decor !== sighting.decor || this.sizeEstimatesKey.scene !== estimatesScene) {
+      this.sizeEstimates.clear()
+      this.sizeEstimatesKey = { decor: sighting.decor, scene: estimatesScene }
+    }
     const timeline = sighting.timeline
     const canvas = this.ufoElement.canvasElement
     const shift = this.ufoElement.frameShiftPx
@@ -3765,7 +3776,7 @@ export class SceneElement extends HTMLElement {
       if (onScreen || shape.aim) offScreen.delete(sourceId)
       const widthDeg = shape.angular?.widthDeg ?? projection.pxToDeg(shape.bounds.width)
       const estimate = this.sizeEstimateOf(sourceId)
-      estimate.add(widthDeg, crossing)
+      estimate.add(widthDeg, crossing, t)
       // What the observer's own walk establishes, read at this instant's apparent width — see
       // ShapeDistance, which says what it assumes.
       const approach = this.approachOf(sighting, sourceId)
@@ -4153,6 +4164,12 @@ export class SceneElement extends HTMLElement {
 
   /** Whether what the recording states about this object cannot all be true at once — see
    * SizeEstimate.contradictory. */
+  /** What set each bound of that object's size: the decor it passed behind or in front of, when, and how far that stood (see SizeEstimate). */
+  sizeBasisOf(sourceId: string): { lower?: SizeBasis, upper?: SizeBasis } {
+    const estimate = this.sizeEstimateOf(sourceId)
+    return { lower: estimate.lowerBasis, upper: estimate.upperBasis }
+  }
+
   sizeContradictory(sourceId: string): boolean {
     return this.sizeEstimateOf(sourceId).contradictory
   }

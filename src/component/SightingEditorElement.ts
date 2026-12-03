@@ -154,6 +154,7 @@ import type { PrecipitationType, Weather } from "../engine/model/Weather.js"
 import type { People } from "../engine/model/People.js"
 import type { Account } from "../engine/model/Account.js"
 import type { DecorObject } from "../engine/model/Decor.js"
+import type { SizeBasis } from "../engine/shape/SizeEstimate.js"
 import { geoToLocalMeters, localMetersToGeo } from "../render3d/terrain/GeoProjection.js"
 import type { RecordingSource } from "../engine/model/RecordingSource.js"
 import { sortedMilestones } from "../engine/model/Milestone.js"
@@ -9803,37 +9804,45 @@ export class SightingEditorElement extends HTMLElement {
       return
     }
     const sourceId = this.currentSourceId
-    if (this.sceneElement.sizeContradictory(sourceId)) {
-      this.realSizeOutput.textContent = this.messages.realSizeContradiction
-      return
-    }
     const { minM, maxM } = this.sceneElement.sizeRangeOf(sourceId)
     if (minM === undefined && maxM === undefined) {
       this.realSizeOutput.textContent = this.messages.realSizeUnknown
       return
     }
+    // What set each bound, said as the inequality on distance it is: that is what the account established, the width only follows from it.
+    const basis = this.sceneElement.sizeBasisOf(sourceId)
+    const crossings = [
+      basis.lower && this.crossingSentence(this.messages.realBehind, basis.lower),
+      basis.upper && this.crossingSentence(this.messages.realInFront, basis.upper)
+    ].filter((sentence): sentence is string => sentence !== undefined)
+    if (this.sceneElement.sizeContradictory(sourceId)) {
+      this.realSizeOutput.textContent = [this.messages.realSizeContradiction, ...crossings].join(" ")
+      return
+    }
+    const size = minM !== undefined && maxM !== undefined
+      ? this.messages.realSizeBetween.replace("{min}", this.meters(minM)).replace("{max}", this.meters(maxM))
+      : minM !== undefined ? this.messages.realSizeAtLeast.replace("{min}", this.meters(minM)) : this.messages.realSizeAtMost.replace("{max}", this.meters(maxM!))
+    // How far it was at the playhead, read back from the size through how wide it looked there: one bound is enough for one inequality.
+    const here = this.sceneElement.distanceRangeAt(sourceId, this.ufoElement.currentTime)
+    const distance = here.minM !== undefined && here.maxM !== undefined
+      ? this.messages.realDistanceHere.replace("{min}", this.meters(here.minM)).replace("{max}", this.meters(here.maxM))
+      : here.minM !== undefined ? this.messages.realDistanceHereAtLeast.replace("{min}", this.meters(here.minM))
+        : here.maxM !== undefined ? this.messages.realDistanceHereAtMost.replace("{max}", this.meters(here.maxM)) : undefined
     // The field above shows what the DRAWING distance implies; this line says what the scene
     // ESTABLISHES. The two are different things, and when they disagree the reader is told so
     // rather than left to notice a number outside its own bounds.
     const shownM = this.numberOrUndefined(this.realWidthInput.value)
-    const outside =
-      shownM !== undefined && ((minM !== undefined && shownM < minM) || (maxM !== undefined && shownM > maxM))
-        ? this.messages.realSizeOutside
-        : ""
-    if (minM !== undefined && maxM !== undefined) {
-      const here = this.sceneElement.distanceRangeAt(sourceId, this.ufoElement.currentTime)
-      const distance =
-        here.minM === undefined || here.maxM === undefined
-          ? ""
-          : this.messages.realDistanceHere.replace("{min}", this.meters(here.minM)).replace("{max}", this.meters(here.maxM))
-      this.realSizeOutput.textContent =
-        this.messages.realSizeBetween.replace("{min}", this.meters(minM)).replace("{max}", this.meters(maxM)) + distance + outside
-      return
-    }
-    this.realSizeOutput.textContent =
-      (minM !== undefined
-        ? this.messages.realSizeAtLeast.replace("{min}", this.meters(minM))
-        : this.messages.realSizeAtMost.replace("{max}", this.meters(maxM!))) + outside
+    const outside = shownM !== undefined && ((minM !== undefined && shownM < minM) || (maxM !== undefined && shownM > maxM))
+    this.realSizeOutput.textContent = [size, ...crossings, distance, outside ? this.messages.realSizeOutside : undefined]
+      .filter((sentence): sentence is string => sentence !== undefined).join(" ")
+  }
+
+  /** A crossing that set a bound, as a sentence: the decor crossed, when, and the distance it stood at, which the phenomenon was beyond or short of. */
+  private crossingSentence(template: string, basis: SizeBasis): string {
+    const decor = this.ufoElement.sighting.decor.find(candidate => candidate.id === basis.decorId)
+    const what = decor ? this.decorLabel(decor) : basis.decorId ?? ""
+    const when = basis.t === undefined ? "" : `${this.decimal(basis.t / 1000, 1)} s`
+    return template.replace("{what}", what).replace("{when}", when).replace("{distance}", this.meters(basis.distanceM))
   }
 
   /** A length in meters at the precision it is actually known to — two decimals under a meter, one

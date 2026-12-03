@@ -88,4 +88,15 @@ describe("SizeEstimate", () => {
     estimate.clear()
     expect(estimate.empty).toBe(true)
   })
+
+  it("keeps what set each bound: the decor crossed, when, and how far it stood, the tightest crossing winning", () => {
+    const estimate = new SizeEstimate()
+    estimate.add(WIDTH_DEG, { behindM: 200, behindId: "shed" }, 1000)
+    estimate.add(WIDTH_DEG, { behindM: 400, behindId: "hangar", inFrontM: 900, inFrontId: "hill" }, 3000)
+    estimate.add(WIDTH_DEG, { behindM: 300, behindId: "shed" }, 5000)
+    expect(estimate.lowerBasis).toEqual({ decorId: "hangar", t: 3000, distanceM: 400 })
+    expect(estimate.upperBasis).toEqual({ decorId: "hill", t: 3000, distanceM: 900 })
+    estimate.clear()
+    expect(estimate.lowerBasis).toBeUndefined()
+  })
 })

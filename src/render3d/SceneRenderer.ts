@@ -151,6 +151,7 @@ import { StreetFurnitureGeometry } from "./StreetFurnitureGeometry.js"
 import type { DecorObject, FacadeWindowPlace, StreetLampSpec } from "../engine/model/Decor.js"
 import { resolveDecorGazeAt, resolveDecorHeadlightsAt, resolveDecorLitAt, resolveDecorPlacementAt, canHoldObserver, decorModelOf, DEFAULT_DECOR_MODEL } from "../engine/model/Decor.js"
 import type { DecorModelCredit, DecorModelRef } from "../engine/model/Decor.js"
+import type { DecorDistances } from "../engine/shape/SizeEstimate.js"
 import type { DecorModelEntry, DecorModelProvider } from "./decor/DecorModelProvider.js"
 import { ModelCatalogues } from "../modules/models/ModelCatalogues.js"
 import { loadGltfScene } from "./decor/loadGltfScene.js"
@@ -7214,11 +7215,13 @@ export class SceneRenderer {
    * this shape is not listed as hidden by, but whose silhouette it crosses, is decor it passed in
    * front of.
    */
-  decorDistancesAt(ndcX: number, ndcY: number, sourceId: string): { behindM?: number; inFrontM?: number } {
+  decorDistancesAt(ndcX: number, ndcY: number, sourceId: string): DecorDistances {
     this.aimAtScreenPoint(this.ufoOcclusionRaycaster, ndcX, ndcY)
     this.ufoOcclusionRaycaster.near = UFO_OCCLUSION_MIN_DISTANCE_M
     let behindM: number | undefined
     let inFrontM: number | undefined
+    let behindId: string | undefined
+    let inFrontId: string | undefined
     for (const object of this.decorObjects) {
       if (object.kind === "crop") continue
       const group = this.decorGroups.get(object.id)
@@ -7229,12 +7232,16 @@ export class SceneRenderer {
       const hit = this.ufoOcclusionRaycaster.intersectObject(group, true).find(candidate => SceneRenderer.isSolidSurface(candidate.object))
       if (!hit) continue
       if (object.occludesSourceIds?.includes(sourceId)) {
-        behindM = behindM === undefined ? hit.distance : Math.max(behindM, hit.distance)
-      } else {
-        inFrontM = inFrontM === undefined ? hit.distance : Math.min(inFrontM, hit.distance)
+        if (behindM === undefined || hit.distance > behindM) {
+          behindM = hit.distance
+          behindId = object.id
+        }
+      } else if (inFrontM === undefined || hit.distance < inFrontM) {
+        inFrontM = hit.distance
+        inFrontId = object.id
       }
     }
-    return { behindM, inFrontM }
+    return { behindM, inFrontM, behindId, inFrontId }
   }
 
 

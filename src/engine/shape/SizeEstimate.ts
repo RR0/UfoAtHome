@@ -7,6 +7,17 @@ export interface DecorDistances {
   behindM?: number
   /** The object passed in front of decor standing this far away: it was AT MOST this far. */
   inFrontM?: number
+  /** The decor object `behindM` is the distance of. */
+  behindId?: string
+  /** The decor object `inFrontM` is the distance of. */
+  inFrontId?: string
+}
+
+/** What set a bound: the decor object crossed, when, and how far it stood along the line of sight then. */
+export interface SizeBasis {
+  decorId?: string
+  t?: number
+  distanceM: number
 }
 
 /** A quantity in meters that is known only within bounds — either end may be missing, which is
@@ -40,6 +51,8 @@ export interface MeterRange {
 export class SizeEstimate {
   private lowerM?: number
   private upperM?: number
+  private lowerBy?: SizeBasis
+  private upperBy?: SizeBasis
 
   /**
    * Folds in one instant's crossings, given how wide the object looked at that same instant.
@@ -49,16 +62,32 @@ export class SizeEstimate {
    * angular width of zero — a shape drawn with no width states nothing about size, and dividing
    * by it would manufacture an infinity.
    */
-  add(angularWidthDeg: number, distances: DecorDistances): void {
+  add(angularWidthDeg: number, distances: DecorDistances, t?: number): void {
     if (angularWidthDeg <= 0) return
     if (distances.behindM !== undefined) {
       const atLeast = ApparentSize.sizeMAt(distances.behindM, angularWidthDeg)
-      this.lowerM = this.lowerM === undefined ? atLeast : Math.max(this.lowerM, atLeast)
+      if (this.lowerM === undefined || atLeast > this.lowerM) {
+        this.lowerM = atLeast
+        this.lowerBy = { decorId: distances.behindId, t, distanceM: distances.behindM }
+      }
     }
     if (distances.inFrontM !== undefined) {
       const atMost = ApparentSize.sizeMAt(distances.inFrontM, angularWidthDeg)
-      this.upperM = this.upperM === undefined ? atMost : Math.min(this.upperM, atMost)
+      if (this.upperM === undefined || atMost < this.upperM) {
+        this.upperM = atMost
+        this.upperBy = { decorId: distances.inFrontId, t, distanceM: distances.inFrontM }
+      }
     }
+  }
+
+  /** What set the lower bound: the decor the object passed behind, when, and how far it stood. */
+  get lowerBasis(): SizeBasis | undefined {
+    return this.lowerBy
+  }
+
+  /** What set the upper bound: the decor the object passed in front of, when, and how far it stood. */
+  get upperBasis(): SizeBasis | undefined {
+    return this.upperBy
   }
 
   /** Everything established so far about the object's real width. */
@@ -105,5 +134,7 @@ export class SizeEstimate {
   clear(): void {
     this.lowerM = undefined
     this.upperM = undefined
+    this.lowerBy = undefined
+    this.upperBy = undefined
   }
 }

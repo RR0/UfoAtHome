@@ -76,7 +76,7 @@ export interface SightingEditorMessages extends SectionFoldMessages, TimelineTra
   apparentSize: string
   /** utcOffset's placeholder: left empty, the time zone is approximated from the longitude. */
   utcOffsetPlaceholder: string
-  /** Appended to a bound when the real width shown in the field — what the drawing distance
+  /** Said after a bound when the real width shown in the field — what the drawing distance
    * implies — falls outside what the scene establishes. */
   realSizeOutside: string
   /** What the scene actually establishes about the object's real width, from the moments it was
@@ -102,9 +102,16 @@ export interface SightingEditorMessages extends SectionFoldMessages, TimelineTra
   /** The declared crossings cannot all be true of one rigid object — see
    * SizeEstimate.contradictory. */
   realSizeContradiction: string
-  /** Appended to a two-sided size once it can be read back as a distance at the playhead's own
-   * instant (see SizeEstimate.distanceRangeAt). {min}/{max} are in meters. */
+  /** How far it was at the playhead's own instant, read back from the size's bounds (see SizeEstimate.distanceRangeAt). {min}/{max} are in
+   * meters. */
   realDistanceHere: string
+  /** The same, when only a floor or only a ceiling of the size is known: how far it was at least, or at most. */
+  realDistanceHereAtLeast: string
+  realDistanceHereAtMost: string
+  /** What set a bound, as the inequality on distance it is: the decor it passed behind (or in front of), {what}; the instant, {when}; how far
+   * that stood along the line of sight then, {distance}. */
+  realBehind: string
+  realInFront: string
   /** The button that withdraws a distance of the reader's own — the hypothesis of where the shape
    * is DRAWN, never the recording's (see PhenomenonDepth and SceneElement.setDistanceHypothesis) —
    * and its title, saying what comes back. */
