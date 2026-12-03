@@ -129,6 +129,7 @@ export const sightingEditorMessages_it: SightingEditorMessages = {
   keepOfferHint: "Ciò che è spuntato viene rilevato ora e non sarà più chiesto alle fonti: l'osservazione si riprodurrà uguale tra dieci anni. Il resto viene richiesto a ogni lettura: un file più leggero, che beneficia degli aggiornamenti delle fonti.",
   keepOfferKeep: "Conserva la selezione",
   keepOfferLive: "Chiedi tutto in diretta",
+  keepOfferDecor: "Oggetti della scenografia (edifici, alberi, arredo urbano)",
   identityHint: "Nomina qualcuno solo se vi ha acconsentito o ha pubblicato lui stesso la propria testimonianza; altrimenti bastano le iniziali.",
   identityAsk: "Questa registrazione nomina o colloca una persona. Rispondi di ciò che pubblichi: nomina qualcuno solo se vi ha acconsentito, o se ha pubblicato lui stesso la propria testimonianza. Altrimenti bastano le iniziali.",
   identityLastName: "Cognome: {value}",

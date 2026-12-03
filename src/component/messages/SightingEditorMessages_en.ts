@@ -129,6 +129,7 @@ export const sightingEditorMessages_en: SightingEditorMessages = {
   keepOfferHint: "What is checked is taken now and no longer asked of its sources: the observation will play the same in ten years. The rest is asked again at every play: a lighter file, which benefits from the sources' updates.",
   keepOfferKeep: "Keep the selection",
   keepOfferLive: "Ask everything live",
+  keepOfferDecor: "Decor objects (buildings, trees, street furniture)",
   identityHint: "Name someone only if they agreed to it or published their own account; otherwise initials are enough.",
   identityAsk: "This recording names or locates a person. You answer for what you publish: name someone only if they agreed to it, or published their own account. Otherwise initials are enough.",
   identityLastName: "Last name: {value}",

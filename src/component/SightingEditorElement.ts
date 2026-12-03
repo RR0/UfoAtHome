@@ -1357,6 +1357,8 @@ export class SightingEditorElement extends HTMLElement {
     // happens later (when this recorder itself is inserted), so canvasElement/renderer/sighting
     // would still be undefined here.
     this.sceneElement = document.createElement(SCENE_ELEMENT_NAME) as SceneElement
+    // The scenery a recording asks of its survey at every play came: listed with the rest of the decor, not an edit of the author's.
+    this.sceneElement.onLiveScenery = () => this.refreshDecorList()
     // No show-compass: the editor draws the points of the compass over the scene itself, while a drag turns the view or the heading is
     // typed (see showOrientation), sharper than in the picture and never at every pass of the pointer.
     // The map of where the observer stood follows the RECORDING being edited, as it does in the player: open when the recording says so, or when
@@ -2637,6 +2639,9 @@ export class SightingEditorElement extends HTMLElement {
     // keep writing into the newly-loaded one
     this.ufoElement.sightingData = json
     this.sceneElement.requireModules(json.modules)
+    // A recording asking its scenery of its survey at every play has it asked now, and listed once it has come. Not for its own text applied
+    // again (an undo, an edit of the text), which holds what came already.
+    if (!this.applyingFileText) this.sceneElement.requireLiveScenery()
     // The scene takes the shape of the picture the recording was made in, as the shapes' own canvas just did: through the player alone it never heard
     // of the format, and a Roamer's frame was drawn over a sixteen-by-nine sky, every handle and every pick standing off by the difference.
     this.sceneElement.applyFrameFormat()
@@ -3029,6 +3034,9 @@ export class SightingEditorElement extends HTMLElement {
       }
     }
     const json = this.sightingData
+    // A recording asking its scenery of its survey at every play holds only the surveyed objects its author changed (see LiveScenery).
+    const sighting = this.ufoElement.sighting
+    if (LiveScenery.surveyOf(sighting)) LiveScenery.strip(json as unknown as Record<string, unknown>, LiveScenery.unchanged(sighting))
     // What the recording keeps of its own text beside it is written there, and not inside it too.
     for (const name of RecordingSections.NAMES) {
       const section = this.sectionFilePanel.annex(name)
@@ -10587,7 +10595,7 @@ export class SightingEditorElement extends HTMLElement {
   private setPlantedDecor(decor: DecorObject[]): void {
     this.ufoElement.sighting.decor = decor
     // As the survey gave them: what is left out of a recording asking its scenery live, unless the author changes it.
-    LiveScenery.remember(this.ufoElement.sighting, decor)
+    LiveScenery.remember(decor)
     if (!decor.some(object => object.id === this.currentDecorId)) this.currentDecorId = decor[0]?.id
     this.refreshDecorList()
     this.ufoElement.refresh()

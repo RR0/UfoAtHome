@@ -46,10 +46,15 @@ export class SurveyedDecor {
     }
     const already = [...kept, ...(options.others ?? [])]
     const taken = new Set(already.map(object => object.id))
-    let serial = 0
-    const nextId = (): string => {
-      let id: string
-      do id = `${providerId}-${++serial}`; while (taken.has(id))
+    // Named after what it is and where it stands, to the metre: the same survey asked again (by a recording that asks its scenery live, see
+    // LiveScenery) gives each object the id it had, whatever else the survey gained or lost meanwhile, and what the recording says of it
+    // (an event, a building the witness stands in) still finds it. Two of a kind within a metre are told apart by a number.
+    const nextId = (kind: SurveyedKind, eastM: number, northM: number): string => {
+      const east = Math.round(eastM)
+      const north = Math.round(northM)
+      const wanted = `${providerId}-${kind}-${east < 0 ? "w" : "e"}${Math.abs(east)}${north < 0 ? "s" : "n"}${Math.abs(north)}`
+      let id = wanted
+      for (let n = 2; taken.has(id); n++) id = `${wanted}-${n}`
       taken.add(id)
       return id
     }
@@ -83,7 +88,7 @@ export class SurveyedDecor {
     if (!hand.tree) {
       for (const tree of found.trees) {
         planted.push({
-          id: nextId(), kind: "tree", title: titled("tree", undefined), eastM: tree.eastM, northM: tree.northM, headingDeg: 0, lit: false,
+          id: nextId("tree", tree.eastM, tree.northM), kind: "tree", title: titled("tree", undefined), eastM: tree.eastM, northM: tree.northM, headingDeg: 0, lit: false,
           sizeM: { widthM: tree.widthM, lengthM: tree.widthM, heightM: tree.heightM }, origin: providerId, ...newest(dates.laser)
         })
       }
@@ -91,7 +96,7 @@ export class SurveyedDecor {
     if (!hand.building) {
       for (const building of found.buildings) {
         planted.push({
-          id: nextId(), kind: "building", title: titled("building", building.name), eastM: building.eastM, northM: building.northM,
+          id: nextId("building", building.eastM, building.northM), kind: "building", title: titled("building", building.name), eastM: building.eastM, northM: building.northM,
           headingDeg: building.headingDeg, lit: false,
           sizeM: { widthM: building.widthM, lengthM: building.lengthM, heightM: building.heightM },
           // A church or a monument has no floors to count: its walls are of one height (see DecorFacade.openings).
@@ -105,7 +110,7 @@ export class SurveyedDecor {
     if (!hand.bridge) {
       for (const bridge of found.bridges) {
         planted.push({
-          id: nextId(), kind: "bridge", title: titled("bridge", bridge.name ? `${options.kindName("bridge")} (${bridge.name})` : undefined),
+          id: nextId("bridge", bridge.eastM, bridge.northM), kind: "bridge", title: titled("bridge", bridge.name ? `${options.kindName("bridge")} (${bridge.name})` : undefined),
           eastM: bridge.eastM, northM: bridge.northM, headingDeg: bridge.headingDeg, lit: false,
           sizeM: { lengthM: bridge.lengthM, widthM: bridge.widthM, heightM: bridge.heightM }, origin: providerId, ...newest(dates.map, dates.laser)
         })
@@ -114,7 +119,7 @@ export class SurveyedDecor {
     if (!hand.wire) {
       for (const line of found.lines) {
         planted.push({
-          id: nextId(), kind: "wire", title: titled("wire", `${options.kindName("wire")} (${line.voltage})`), eastM: line.eastM, northM: line.northM,
+          id: nextId("wire", line.eastM, line.northM), kind: "wire", title: titled("wire", `${options.kindName("wire")} (${line.voltage})`), eastM: line.eastM, northM: line.northM,
           headingDeg: line.headingDeg, lit: false,
           sizeM: { lengthM: line.lengthM, heightM: line.heightM },
           wire: { strands: line.acrossM.map(acrossM => ({ heightM: line.heightM, acrossM })), poles: "both", poleHeightM: line.poleHeightM },
@@ -127,7 +132,7 @@ export class SurveyedDecor {
         // No `lit`: a public lamp is lit by the dark, not by the author (see SceneRenderer's photocell).
         const spec = { ...(lamp.colorTemperatureK ? { colorTemperatureK: lamp.colorTemperatureK } : {}), ...(lamp.lumens ? { lumens: lamp.lumens } : {}), ...(lamp.mount === "wall" ? { mount: "wall" as const } : {}), ...(lamp.supposed ? { supposed: true } : {}) }
         planted.push({
-          id: nextId(), kind: "streetlight", title: titled("streetlight", undefined), eastM: lamp.eastM, northM: lamp.northM, headingDeg: 0,
+          id: nextId("streetlight", lamp.eastM, lamp.northM), kind: "streetlight", title: titled("streetlight", undefined), eastM: lamp.eastM, northM: lamp.northM, headingDeg: 0,
           ...(lamp.heightM ? { sizeM: { heightM: lamp.heightM } } : {}), ...(Object.keys(spec).length > 0 ? { lamp: spec } : {}), origin: providerId, ...newest(dates.lamps)
         })
       }
@@ -136,7 +141,7 @@ export class SurveyedDecor {
       for (const signal of found.signals ?? []) {
         // Its lamps are its cycle (see TrafficSignals), which is on day and night: a traffic light is not switched by the dark.
         planted.push({
-          id: nextId(), kind: "trafficlight", title: titled("trafficlight", undefined), eastM: signal.eastM, northM: signal.northM, headingDeg: signal.headingDeg,
+          id: nextId("trafficlight", signal.eastM, signal.northM), kind: "trafficlight", title: titled("trafficlight", undefined), eastM: signal.eastM, northM: signal.northM, headingDeg: signal.headingDeg,
           lights: signal.for === "pedestrians" ? TrafficSignals.pedestrianLights(signal.phase) : TrafficSignals.vehicleLights(signal.phase),
           origin: providerId, ...newest(dates.lamps)
         })
@@ -145,7 +150,7 @@ export class SurveyedDecor {
     if (!hand.crossing) {
       for (const crossing of found.crossings ?? []) {
         planted.push({
-          id: nextId(), kind: "crossing", title: titled("crossing", undefined), eastM: crossing.eastM, northM: crossing.northM, headingDeg: crossing.headingDeg,
+          id: nextId("crossing", crossing.eastM, crossing.northM), kind: "crossing", title: titled("crossing", undefined), eastM: crossing.eastM, northM: crossing.northM, headingDeg: crossing.headingDeg,
           sizeM: { widthM: crossing.widthM, lengthM: SurveyedDecor.CROSSING_LENGTH_M }, origin: providerId, ...newest(dates.lamps)
         })
       }
@@ -153,7 +158,7 @@ export class SurveyedDecor {
     if (!hand.roadsign) {
       for (const sign of found.signs ?? []) {
         planted.push({
-          id: nextId(), kind: "roadsign", title: titled("roadsign", undefined), eastM: sign.eastM, northM: sign.northM, headingDeg: sign.headingDeg,
+          id: nextId("roadsign", sign.eastM, sign.northM), kind: "roadsign", title: titled("roadsign", undefined), eastM: sign.eastM, northM: sign.northM, headingDeg: sign.headingDeg,
           sign: { face: sign.face, ...(sign.code ? { code: sign.code } : {}), ...(sign.value ? { value: sign.value } : {}) }, origin: providerId, ...newest(dates.lamps)
         })
       }

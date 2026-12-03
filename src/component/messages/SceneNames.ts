@@ -60,6 +60,16 @@ export interface SkyBodyTexts {
   readonly phases: Readonly<Record<MoonPhaseName, string>>
 }
 
+/** What the scene says of a recording asking its scenery of a survey at every play (see LiveScenery). */
+export interface LiveSceneryTexts {
+  /** The survey no longer gives what the recording names: {source} the survey, {ids} the ids not found. */
+  readonly missing: string
+  /** The survey did not answer: {source}. */
+  readonly failed: string
+  /** The label of the button that closes the message. */
+  readonly close: string
+}
+
 /** The words of what a shape pointed at says with Alt held (see ShapeTooltip). */
 export interface ShapeTooltipTexts {
   /** Where it stands and how big it looks: {name}, {alt} (degrees), {az} (degrees), {point} (of the compass), {size}. */
@@ -136,6 +146,7 @@ export interface SceneNames {
   readonly skyBodyTooltip: SkyBodyTexts
   /** What a shape says with Alt held: see ShapeTooltipTexts. */
   readonly shapeTooltip: ShapeTooltipTexts
+  readonly liveScenery: LiveSceneryTexts
   /** A decor object's hover tooltip: {name}, {size} (width × length × height, metres) and {distance} from the eye. */
   readonly decorTooltip: string
   /** A satellite's hover tooltip: {name}, {mag}, {height}. */

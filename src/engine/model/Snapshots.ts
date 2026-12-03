@@ -33,6 +33,20 @@ export interface Snapshot {
    * What a person editing the file by hand writes to have one group taken again.
    */
   refresh?: boolean
+  /** Of the scenery (`decor`) only, asked live: the survey its objects are taken from again at every play. */
+  survey?: DecorSurvey
+}
+
+/**
+ * The survey of the place a recording asks its scenery of at every play, rather than holding the objects it gave (see LiveScenery): the
+ * file stays light and gains what the survey gains, but an object the survey no longer gives is gone, and what the recording says of it
+ * (an event, a building the witness stands in) is then reported as not found.
+ */
+export interface DecorSurvey {
+  /** The survey, by its id among the editor's (`ign-lidar-topo`, `osm-buildings`), as DecorObject.origin names it. */
+  source: string
+  /** How far round the witness's path it is asked, in metres. */
+  radiusM: number
 }
 
 /**
@@ -73,6 +87,8 @@ export interface Snapshots {
    * The scenery (`decor`), read from the recording's file rather than taken again from a survey of the place as the observer moves, when
    * present: inside the recording, or in the annex `src` names. The annex holds only what a survey gave (the objects with an `origin`, see
    * DecorObject.origin): what the observer or the author stated stays in the recording, which is the account and not the survey's.
+   * With `live` and `survey`, the surveyed objects are asked of the survey again at every play instead: the recording holds only those the
+   * author changed, which stand in for the survey's of the same id.
    */
   decor?: Snapshot
 }

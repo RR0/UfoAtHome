@@ -253,6 +253,8 @@ export interface SightingEditorMessages extends SectionFoldMessages, TimelineTra
   keepOfferKeep: string
   /** Keeps none: everything goes on being asked live. */
   keepOfferLive: string
+  /** The objects of the decor the survey gave, among what the question offers to keep. */
+  keepOfferDecor: string
   /** What the editor says before a recording that names or locates a person leaves the author's hands (see IdentityGuard). `{value}` is what was found. */
   identityHint: string
   identityAsk: string

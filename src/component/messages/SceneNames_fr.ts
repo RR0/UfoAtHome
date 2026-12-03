@@ -166,6 +166,11 @@ export const sceneNames_fr: SceneNames = {
   towards: point => /^[EO]/.test(point) ? `à l'${point}` : `au ${point}`,
   starTooltip: "{name} — mag {mag}, {alt}° au-dessus de l'horizon",
   starTooltipBelow: "{name} — mag {mag}, {alt}° sous l'horizontale",
+  liveScenery: {
+    missing: "Décor introuvable : {ids}. Cette observation redemande son décor à {source} à chaque lecture, et ce relevé ne donne plus ce qu'elle nomme : le choix de son auteur, qui en a accepté le risque.",
+    failed: "Cette observation redemande son décor à {source} à chaque lecture, et ce relevé n'a pas répondu : elle est jouée sans lui.",
+    close: "Fermer"
+  },
   shapeTooltip: {
     above: "{name} — {alt}° au-dessus de l'horizon, azimut {az}° ({point}), taille apparente {size}",
     below: "{name} — {alt}° sous l'horizontale, azimut {az}° ({point}), taille apparente {size}",
