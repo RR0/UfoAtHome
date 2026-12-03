@@ -976,6 +976,17 @@ export class SightingEditorElement extends HTMLElement {
   private readonly labelSceneryRadius: HTMLElement
   /** The id of the survey the author chose, "none" for none; undefined while they have not chosen, which is the registry's first. */
   private sceneryChoice?: string
+  /**
+   * Where the scenery of the recording loaded comes from, which the picker says rather than what the browser remembers: the survey its objects were
+   * taken from, or none, for a recording that stands somewhere and was given none (its scenery is the author's, see SurroundingsPlanter). Undefined
+   * for one that stands nowhere yet, whose scenery the survey the browser remembers will give when a place is set. A survey picked replaces it.
+   */
+  private recordingScenery?: string
+
+  /** The survey the scenery of the recording is taken from, or "none": its own (see recordingScenery), else the one the browser remembers. */
+  private get sceneryInUse(): string | undefined {
+    return this.recordingScenery ?? this.sceneryChoice
+  }
   /** Which set of lamps the selected decor object carries — see LightRig.ts. Rebuilt for each
    * selection, since the rigs that make sense on a tree are not the ones that make sense on an
    * aircraft. */
@@ -1852,7 +1863,7 @@ export class SightingEditorElement extends HTMLElement {
     }, this.messages,
     async (lat, lng) => this.surroundingsProvider
       ? (this.surroundingsProvider.covers(lat, lng) ? this.surroundingsProvider : undefined)
-      : (await import("../modules/providers/terrain/surroundingsSources.js")).SurroundingsSources.providerFor(this.sceneryChoice, lat, lng),
+      : (await import("../modules/providers/terrain/surroundingsSources.js")).SurroundingsSources.providerFor(this.sceneryInUse, lat, lng),
     { radiusM: Number(this.sceneryRadius.value) })
     // The first survey of the registry unless the author chose another, or none, which the browser remembers: asking sends the place to a
     // service, and that is the author's to allow.
@@ -1867,7 +1878,7 @@ export class SightingEditorElement extends HTMLElement {
         this.syncSceneryPicker()
         return
       }
-      this.sceneryChoice = this.scenerySource.value
+      this.sceneryChoice = this.recordingScenery = this.scenerySource.value
       this.writeSceneryChoice(this.sceneryChoice)
       this.surroundings.setEnabled(this.sceneryAsked())
       this.syncSceneryPicker()
@@ -2635,6 +2646,8 @@ export class SightingEditorElement extends HTMLElement {
     // A recording that is loaded stands where it stands, and its scenery is its own: nothing is asked of the survey.
     const standing = this.plantingCentre()
     this.surroundings.placeLoaded(standing?.lat, standing?.lng)
+    this.recordingScenery = this.ufoElement.sighting.decor.find(object => object.origin !== undefined)?.origin
+      ?? (standing ? SightingEditorElement.NO_SCENERY : undefined)
     this.syncSceneryPicker()
     this.syncWeatherOwnership()
     this.snapshotsPanel.render()
@@ -3827,7 +3840,6 @@ export class SightingEditorElement extends HTMLElement {
     this.shadow.getElementById("add-own-aircraft")!.textContent = this.messages.addOwnAircraft
     this.shadow.getElementById("aircraft-source-row")!.replaceChildren(this.aircraftPicker())
     this.sourcePickers(this.shadow.getElementById("decor-source-rows")!, "decor-source-kind", "decor", [
-      ["scenery", this.messages.fileItemDecor, this.shadow.getElementById("scenery-picker")!],
       ["decor-model", this.messages.decorModel, this.sourcePicker("decor-model", DECOR_MODEL_SOURCES, () => this.applyDecorModelSource())]
     ])
   }
@@ -10468,7 +10480,7 @@ export class SightingEditorElement extends HTMLElement {
 
   /** Whether a survey is asked for the scenery: one chosen, and the scenery not read from the recording's file. */
   private sceneryAsked(): boolean {
-    return this.sceneryChoice !== SightingEditorElement.NO_SCENERY && !this.sectionFromFile("decor")
+    return this.sceneryInUse !== SightingEditorElement.NO_SCENERY && !this.sectionFromFile("decor")
   }
 
   /** The scenery picker as the recording and the browser say: the file, or the survey remembered (or none). */
@@ -10476,11 +10488,11 @@ export class SightingEditorElement extends HTMLElement {
     const fromFile = this.sectionFromFile("decor")
     if (this.surveyIds) {
       this.scenerySource.value = fromFile ? SightingEditorElement.FILE_SOURCE
-        : this.sceneryChoice === SightingEditorElement.NO_SCENERY ? SightingEditorElement.NO_SCENERY
-        : this.surveyIds.includes(this.sceneryChoice ?? "") ? this.sceneryChoice! : this.defaultSurveyId ?? this.surveyIds[0]
+        : this.sceneryInUse === SightingEditorElement.NO_SCENERY ? SightingEditorElement.NO_SCENERY
+        : this.surveyIds.includes(this.sceneryInUse ?? "") ? this.sceneryInUse! : this.defaultSurveyId ?? this.surveyIds[0]
     }
     this.surroundings.setEnabled(this.sceneryAsked())
-    ;(this.shadow.getElementById("scenery-radius-row") as HTMLElement).hidden = fromFile || this.sceneryChoice === SightingEditorElement.NO_SCENERY
+    ;(this.shadow.getElementById("scenery-radius-row") as HTMLElement).hidden = fromFile || this.sceneryInUse === SightingEditorElement.NO_SCENERY
     const link = this.shadow.getElementById("scenery-file-link")!
     link.hidden = !fromFile
     if (fromFile) {

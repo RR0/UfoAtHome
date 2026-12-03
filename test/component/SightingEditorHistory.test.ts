@@ -400,6 +400,27 @@ describe("the scenery taken from a survey of the place", () => {
     expect(element.sightingData.decor ?? []).toHaveLength(0)
   })
 
+  it("says a recording loaded where it stands with no scenery of a survey takes none, and one with some takes the survey it came from", async () => {
+    const KEY = "rr0-sighting-editor.surroundings"
+    localStorage.removeItem(KEY)
+    try {
+      const element = await mount()
+      const select = element.shadowRoot!.getElementById("scenery-source") as HTMLSelectElement
+      await waitFor(() => select.options.length > 1)
+      element.surroundingsProvider = surveyOf(FOUND)
+      element.sightingData = { ...element.sightingData, place: { locations: [{ lat: 49.1049, lng: -1.0754 }] } }
+      expect(select.value).toBe("none")
+      expect((element.shadowRoot!.getElementById("scenery-radius-row") as HTMLElement).hidden).toBe(true)
+      const building = { id: "b1", kind: "building", eastM: 10, northM: 0, origin: "osm-buildings" }
+      element.sightingData = { ...element.sightingData, decor: [building] } as typeof element.sightingData
+      expect(select.value).toBe("osm-buildings")
+      // What the browser remembers is left as it was: the recording says what it takes, not the reader's preference.
+      expect(localStorage.getItem(KEY)).toBeNull()
+    } finally {
+      localStorage.removeItem(KEY)
+    }
+  })
+
   it("offers the surveys of the registry, and none, takes the first by default, and remembers what the author chose: none asks nothing, another asks at once for the place", async () => {
     const KEY = "rr0-sighting-editor.surroundings"
     localStorage.removeItem(KEY)

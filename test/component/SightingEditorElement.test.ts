@@ -6191,10 +6191,12 @@ describe("SightingEditorElement data sources", () => {
     expect([...select(element, "elevation").options].map(option => option.value)).toContain("file")
   })
 
-  it("shows the scenery's survey and the models' in the Environment group, one at a time", async () => {
+  it("has the models' source behind the Environment group's gear, and the scenery's survey in its own section, with its radius", async () => {
     const element = await mount()
     const kind = element.shadowRoot!.getElementById("decor-source-kind") as HTMLSelectElement
-    expect([...kind.options].map(option => option.value)).toEqual(["scenery", "decor-model"])
+    expect([...kind.options].map(option => option.value)).toEqual(["decor-model"])
+    expect(element.shadowRoot!.querySelector("#scenery #scenery-source")).not.toBeNull()
+    expect(element.shadowRoot!.querySelector("#scenery #scenery-radius")).not.toBeNull()
   })
 
   it("has the air traffic's source in a tab of the Sky group, with no file to read it from: it is searched for, never written", async () => {
