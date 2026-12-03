@@ -67,11 +67,6 @@ export const sceneNames_en = {
   towards: (point: string) => `to the ${point}`,
   starTooltip: "{name} — mag {mag}, {alt}° above the horizon",
   starTooltipBelow: "{name} — mag {mag}, {alt}° below the horizontal",
-  liveScenery: {
-    missing: "Scenery not found: {ids}. This observation asks {source} for its scenery at every play, and the survey no longer gives what it names: its author's choice, and a risk they took.",
-    failed: "This observation asks {source} for its scenery at every play, and the survey did not answer: it plays without it.",
-    close: "Close"
-  },
   shapeTooltip: {
     above: "{name} — {alt}° above the horizon, azimuth {az}° ({point}), {size} across",
     below: "{name} — {alt}° below the horizontal, azimuth {az}° ({point}), {size} across",

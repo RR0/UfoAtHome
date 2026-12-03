@@ -62,7 +62,9 @@ export const ufoMessages_it: UfoMessages = {
     "defaulted": "{path}: assente, usato {expected}",
     "unplaced": "{path}: nessun aim (né bounds), disegnato al centro della vista",
     "unsized": "{path}: nessuna dimensione angolare (né bounds), disegnato largo un pixel",
-    "pixels-over-angles": "{path}: bounds ripetuto senza aim né angular, quindi la forma segue i pixel"
+    "pixels-over-angles": "{path}: bounds ripetuto senza aim né angular, quindi la forma segue i pixel",
+    "decor-not-found": "{path}: {found} non trovato; questa osservazione richiede la sua scenografia a {expected} a ogni lettura, e non lo dà più",
+    "survey-unanswered": "{path}: {expected} non ha risposto; questa osservazione gli richiede la sua scenografia a ogni lettura, e viene riprodotta senza"
   },
   modelNotLoaded: "Non è stato possibile caricare il modello 3D di «{body}»: non viene disegnato.",
   modelUnknown: "Il modello 3D di «{body}» non è nel catalogo: non viene disegnato.",

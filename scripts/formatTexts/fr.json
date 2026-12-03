@@ -746,5 +746,8 @@
  "The face it is on.": "La façade où elle est.",
  "The floor, from 0 (the ground floor).": "L'étage, à partir de 0 (le rez-de-chaussée).",
  "The bay, from 1, counted from the left of someone outside facing the wall.": "La travée, à partir de 1, comptée depuis la gauche de quelqu'un dehors face au mur.",
- "Kind \"building\" only, meaningful once observerSide is set: the bay of the window the witness stands at, from 1, counted from the left of someone outside facing that face (see FacadeWindowPlace).": "Type « building » seulement, utile dès qu'observerSide est donné : la travée de la fenêtre où se tient le témoin, à partir de 1, comptée depuis la gauche de quelqu'un dehors face à cette façade (voir FacadeWindowPlace)."
+ "Kind \"building\" only, meaningful once observerSide is set: the bay of the window the witness stands at, from 1, counted from the left of someone outside facing that face (see FacadeWindowPlace).": "Type « building » seulement, utile dès qu'observerSide est donné : la travée de la fenêtre où se tient le témoin, à partir de 1, comptée depuis la gauche de quelqu'un dehors face à cette façade (voir FacadeWindowPlace).",
+  "How far round the witness's path it is asked, in metres.": "À quelle distance autour du trajet du témoin il est demandé, en mètres.",
+  "Of the scenery (`decor`) only, asked live: the survey its objects are taken from again at every play.": "Du décor (`decor`) seulement, demandé en direct : le relevé dont ses objets sont repris à chaque lecture.",
+  "The survey, by its id among the editor's (`ign-lidar-topo`, `osm-buildings`), as DecorObject.origin names it.": "Le relevé, par son identifiant parmi ceux de l'éditeur (`ign-lidar-topo`, `osm-buildings`), tel que DecorObject.origin le nomme."
 }

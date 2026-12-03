@@ -36,8 +36,6 @@ export const html = `
     <line class="ghost-path-halo"/><line class="ghost-path-line"/><circle class="ghost-path-centre" r="3"/><circle class="ghost-path-source" r="9"/>
   </svg>
   <div id="hover-tooltip" class="hover-tooltip" popover="manual" hidden></div>
-  <!-- What the scene says of a recording asking its scenery of a survey at every play, when that went wrong (see SceneElement.requireLiveScenery). -->
-  <div id="scene-alert" class="scene-alert" role="alert" hidden><span id="scene-alert-text"></span><button id="scene-alert-close" class="scene-alert-close" type="button">×</button></div>
   <button id="credits-button" class="credits-btn" type="button" popovertarget="credits-panel" aria-label="Credits" title="Credits">©</button>
   <div id="credits-panel" class="credits-panel" popover>
     <ul id="credits-list" class="credits-list"></ul>
@@ -50,16 +48,6 @@ export const css = `
   color-scheme: light dark;
   display: block;
 }
-/* What the scene says when the scenery it asks a survey for at every play could not be had whole: across the top, until closed. */
-.scene-alert {
-  position: absolute; top: 8px; left: 8px; right: 8px; z-index: 3;
-  display: flex; gap: .6em; align-items: flex-start;
-  padding: .5em .7em; border-radius: 4px; font: 13px/1.35 system-ui, sans-serif;
-  background: rgba(120, 20, 20, .88); color: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, .35);
-}
-.scene-alert[hidden] { display: none; }
-.scene-alert > span { flex: 1; }
-.scene-alert-close { border: 0; background: none; color: inherit; font-size: 1.2em; line-height: 1; cursor: pointer; padding: 0 .2em; }
 /* What this scene owes for what it shows, behind a small button in its corner — the terrain's
    imagery, the map's, the models, the pictures of the place, a sound. Not printed over the picture:
    a licence in small type across the observer's map was in the way of what the map is for. Hidden

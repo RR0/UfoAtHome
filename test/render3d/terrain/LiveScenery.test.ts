@@ -76,7 +76,7 @@ describe("LiveScenery", () => {
   it("says what the recording names that the survey no longer gives, and when the survey did not answer", async () => {
     const sighting = recording({ events: [{ eventType: "vanish", who: "fake-lidar-tree-e9n16", t: 0 }] } as unknown as Partial<SightingRecordingJson>)
     const result = await LiveScenery.plant(sighting, async () => new FakeSurvey(Scene.of([BEECH])), kindName)
-    expect(result.missing).toEqual(["fake-lidar-tree-e9n16"])
+    expect(result.missing).toEqual([{ path: "events.0.who", id: "fake-lidar-tree-e9n16" }])
     const found = recording({ events: [{ eventType: "vanish", who: "fake-lidar-tree-e9n16", t: 0 }] } as unknown as Partial<SightingRecordingJson>)
     expect((await LiveScenery.plant(found, async () => new FakeSurvey(Scene.of([OAK])), kindName)).missing).toEqual([])
     const down = recording()

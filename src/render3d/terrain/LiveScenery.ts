@@ -9,12 +9,18 @@ import { SurveyedDecor, type SurveyedKind } from "./SurveyedDecor.js"
 /** How the survey a recording names is found for its place: by the registry of surveys, loaded only for a recording that asks one. */
 export type LiveSurveyLoader = (source: string, lat: number, lng: number) => Promise<SurroundingsProvider | undefined>
 
+/** An id a recording names that nothing of it has: where (as RecordingIssue.path writes it), and which. */
+export interface MissingDecor {
+  path: string
+  id: string
+}
+
 /** What asking a recording's scenery of its survey gave. */
 export interface LiveSceneryResult {
   /** The objects the survey gave, added to the recording's decor. */
   planted: number
-  /** The ids the recording names (an event's subject, a vehicle) that nothing of it has any more. */
-  missing: string[]
+  /** The ids the recording names (an event's subject, a vehicle) that nothing of it has any more, and where it names them. */
+  missing: MissingDecor[]
   /** What the survey is called ("IGN LiDAR HD + BD TOPO"), once it was found. */
   sourceName?: string
   /** The survey could not be asked: nothing was added. */
@@ -119,13 +125,15 @@ export class LiveScenery {
   }
 
   /** The ids the recording names that nothing of it has: the subject of an event, the vehicle a drive takes. */
-  static missing(sighting: Sighting): string[] {
+  static missing(sighting: Sighting): MissingDecor[] {
     const ids = RecordingActors.ids(sighting)
-    const missing = new Set(RecordingActors.issues(sighting).filter(issue => issue.kind === "unknown-who" && issue.id !== "").map(issue => issue.id))
-    for (const event of sighting.events ?? []) {
+    const missing: MissingDecor[] = RecordingActors.issues(sighting)
+      .filter(issue => issue.kind === "unknown-who" && issue.id !== "")
+      .map(issue => ({ path: issue.path, id: issue.id }))
+    ;(sighting.events ?? []).forEach((event, index) => {
       const vehicle = (event.params as { vehicle?: unknown } | undefined)?.vehicle
-      if (typeof vehicle === "string" && !ids.has(vehicle)) missing.add(vehicle)
-    }
-    return [...missing]
+      if (typeof vehicle === "string" && !ids.has(vehicle)) missing.push({ path: `events.${index}.params.vehicle`, id: vehicle })
+    })
+    return missing
   }
 }

@@ -1,3 +1,4 @@
+import type { MissingDecor } from "../render3d/terrain/LiveScenery.js"
 import { VariantTransform, type VariantParameters } from "../engine/witness/VariantTransform.js"
 import { QuantityElement } from "./QuantityElement.js"
 import { FormatVersion } from "../engine/persistence/FormatVersion.js"
@@ -278,8 +279,6 @@ export interface ScenePick {
 
 export class SceneElement extends HTMLElement {
   private creditsButton!: HTMLButtonElement
-  /** What the scene says when the scenery it asks a survey for at every play could not be had whole (see requireLiveScenery). */
-  private sceneAlert!: HTMLElement
 
   /**
    * Whether this scene shows its credits behind its own button — true alone, false inside an
@@ -1465,8 +1464,6 @@ export class SceneElement extends HTMLElement {
     // never prints its licence over the ground.
     this.ufoElement.creditShownExternally = true
     this.creditsButton = this.shadow.getElementById("credits-button") as HTMLButtonElement
-    this.sceneAlert = this.shadow.getElementById("scene-alert")!
-    this.shadow.getElementById("scene-alert-close")!.addEventListener("click", () => { this.sceneAlert.hidden = true })
     const creditsPanel = this.shadow.getElementById("credits-panel")!
     const creditsList = this.shadow.getElementById("credits-list")!
     creditsPanel.addEventListener("beforetoggle", event => {
@@ -1967,14 +1964,15 @@ export class SceneElement extends HTMLElement {
   /**
    * Asks the survey a recording names for its scenery, when it asks it at every play rather than holding it (see LiveScenery), the frame held
    * meanwhile; what comes late (the furniture of the streets) is added when it comes. Says when the survey did not answer, or no longer gives
-   * what the recording names. A chunk of its own, loaded only for a recording that asks. The editor, which gives the recording to the player
+   * what the recording names, under the player's ⚠ with what else did not play as written. A chunk of its own, loaded only for a recording that asks. The editor, which gives the recording to the player
    * itself, calls it too, and is told what was planted (see onLiveScenery).
    */
   requireLiveScenery(): void {
-    this.sceneAlert.hidden = true
+    this.ufoElement.setSceneIssues([])
     const sighting = this.ufoElement.sighting
     const survey = sighting.snapshots?.decor
     if (survey?.live !== true || !survey.survey) return
+    const path = "snapshots.decor.survey"
     const ready = import("../render3d/terrain/LiveScenery.js").then(async ({ LiveScenery }) => {
       const result = await LiveScenery.plant(sighting,
         async (id, lat, lng) => (await import("../modules/providers/terrain/surroundingsSources.js")).SurroundingsSources.providerFor(id, lat, lng),
@@ -1983,12 +1981,12 @@ export class SceneElement extends HTMLElement {
       const source = result.sourceName ?? survey.survey!.source
       if (result.planted > 0) this.ufoElement.refresh()
       this.onLiveScenery?.()
-      const texts = this.naming.names.liveScenery
       // What the recording names may be among what comes late: said missing only once all of it has come.
-      const report = (missing: readonly string[]) => {
-        if (missing.length > 0 && this.ufoElement.sighting === sighting) this.alert(texts.missing.replaceAll("{source}", source).replaceAll("{ids}", missing.join(", ")))
+      const report = (missing: readonly MissingDecor[]) => {
+        if (this.ufoElement.sighting !== sighting) return
+        this.ufoElement.setSceneIssues(missing.map(({ path, id }) => ({ kind: "decor-not-found", path, found: id, expected: source })))
       }
-      if (result.failed) this.alert(texts.failed.replaceAll("{source}", source))
+      if (result.failed) this.ufoElement.setSceneIssues([{ kind: "survey-unanswered", path, expected: source }])
       else if (!result.late) report(result.missing)
       void result.late?.then(count => {
         if (this.ufoElement.sighting !== sighting) return
@@ -2004,12 +2002,6 @@ export class SceneElement extends HTMLElement {
 
   /** Told when the scenery asked of a survey at every play was put in the recording on show (see requireLiveScenery). */
   onLiveScenery?: () => void
-
-  private alert(text: string): void {
-    this.shadow.getElementById("scene-alert-text")!.textContent = text
-    this.shadow.getElementById("scene-alert-close")!.setAttribute("aria-label", this.naming.names.liveScenery.close)
-    this.sceneAlert.hidden = false
-  }
 
   /** A kind of event of the sky a module brought or took away is drawn, or no longer, at once. */
   private readonly onModulesChanged = (event: Event): void => {

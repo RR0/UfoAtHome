@@ -159,11 +159,6 @@ export const sceneNames_it: SceneNames = {
   towards: point => `verso ${point}`,
   starTooltip: "{name} — mag {mag}, {alt}° sopra l'orizzonte",
   starTooltipBelow: "{name} — mag {mag}, {alt}° sotto l'orizzontale",
-  liveScenery: {
-    missing: "Scenografia non trovata: {ids}. Questa osservazione richiede la sua scenografia a {source} a ogni lettura, e il rilievo non dà più ciò che nomina: la scelta del suo autore, che ne ha accettato il rischio.",
-    failed: "Questa osservazione richiede la sua scenografia a {source} a ogni lettura, e il rilievo non ha risposto: viene riprodotta senza.",
-    close: "Chiudi"
-  },
   shapeTooltip: {
     above: "{name} — {alt}° sopra l'orizzonte, azimut {az}° ({point}), dimensione apparente {size}",
     below: "{name} — {alt}° sotto l'orizzontale, azimut {az}° ({point}), dimensione apparente {size}",

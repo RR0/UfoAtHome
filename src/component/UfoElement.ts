@@ -253,6 +253,10 @@ export class UfoElement extends HTMLElement {
   private currentSighting: Sighting = Sighting.create()
   /** What the last recording loaded had wrong with it — see reportIssues. */
   private issues: ReadonlyArray<RecordingIssue> = []
+  /** What loading and the format's check found, without what the scene found since (see setSceneIssues). */
+  private loadedIssues: ReadonlyArray<RecordingIssue> = []
+  /** What the scene found as it played the recording: scenery its survey no longer gives (see SceneElement.requireLiveScenery). */
+  private sceneIssues: ReadonlyArray<RecordingIssue> = []
   /** Counts loads, so a check that finishes after another recording was loaded is dropped. */
   private issueCheck = 0
   /** The sighting's own sound (see SoundTrack), owned here rather than by SceneElement: it is part
@@ -1228,8 +1232,24 @@ export class UfoElement extends HTMLElement {
       // The description could not be had (offline, blocked): what loading itself saw still stands.
     }
     if (turn !== this.issueCheck) return
-    this.issues = [...checked, ...sighting.loadIssues]
-    RecordingIssues.warn(this.issues, sighting.id)
+    this.loadedIssues = [...checked, ...sighting.loadIssues]
+    RecordingIssues.warn(this.loadedIssues, sighting.id)
+    this.publishIssues()
+  }
+
+  /**
+   * Says, with what loading found, what the scene found as it played the recording (see RecordingIssue's "decor-not-found"): under the same
+   * ⚠, the one place a reader is told a recording did not play as written. Empty to say nothing more.
+   */
+  setSceneIssues(issues: ReadonlyArray<RecordingIssue>): void {
+    if (issues.length === 0 && this.sceneIssues.length === 0) return
+    this.sceneIssues = issues
+    RecordingIssues.warn(issues, this.currentSighting?.id)
+    this.publishIssues()
+  }
+
+  private publishIssues(): void {
+    this.issues = [...this.loadedIssues, ...this.sceneIssues]
     this.renderIssues()
     this.dispatchEvent(new CustomEvent(RECORDING_ISSUES_EVENT, { detail: { issues: this.issues }, bubbles: true, composed: true }))
   }

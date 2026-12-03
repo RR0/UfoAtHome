@@ -30,6 +30,11 @@ export interface RecordingIssue {
     /** A keyframe restated the pixel box without the angles, so the angles held from before were
      * dropped and the shape follows the pixels. */
     | "pixels-over-angles"
+    /** The recording asks its survey for its scenery at every play (see LiveScenery), and the survey no longer gives an object it names:
+     * `found` the id, `expected` the survey. The author's choice, and its risk. */
+    | "decor-not-found"
+    /** The recording asks its survey for its scenery at every play, and the survey did not answer: it plays without it. */
+    | "survey-unanswered"
   /** Where, as dot-joined keys and array indices ("timeline.keyframes.2.shapes.0.shape.kind"),
    * counted in the file as written. */
   path: string
@@ -54,7 +59,9 @@ export class RecordingIssues {
     "defaulted": "{path}: missing, {expected} used",
     "unplaced": "{path}: no aim (and no bounds), drawn at the middle of the view",
     "unsized": "{path}: no angular size (and no bounds), drawn one pixel wide",
-    "pixels-over-angles": "{path}: bounds restated without aim or angular, so the shape follows the pixels"
+    "pixels-over-angles": "{path}: bounds restated without aim or angular, so the shape follows the pixels",
+    "decor-not-found": "{path}: {found} not found; this observation asks {expected} for its scenery at every play, and it no longer gives it",
+    "survey-unanswered": "{path}: {expected} did not answer; this observation asks it for its scenery at every play, and plays without it"
   }
 
   static text(issue: RecordingIssue, templates: RecordingIssueTemplates = RecordingIssues.EN): string {

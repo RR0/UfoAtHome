@@ -162,11 +162,6 @@ export const sceneNames_es: SceneNames = {
   towards: point => `al ${point}`,
   starTooltip: "{name} — mag {mag}, {alt}° sobre el horizonte",
   starTooltipBelow: "{name} — mag {mag}, {alt}° bajo la horizontal",
-  liveScenery: {
-    missing: "Decorado no encontrado: {ids}. Esta observación vuelve a pedir su decorado a {source} en cada lectura, y el levantamiento ya no da lo que nombra: la elección de su autor, que asumió el riesgo.",
-    failed: "Esta observación vuelve a pedir su decorado a {source} en cada lectura, y el levantamiento no respondió: se reproduce sin él.",
-    close: "Cerrar"
-  },
   shapeTooltip: {
     above: "{name} — {alt}° sobre el horizonte, acimut {az}° ({point}), tamaño aparente {size}",
     below: "{name} — {alt}° bajo la horizontal, acimut {az}° ({point}), tamaño aparente {size}",
