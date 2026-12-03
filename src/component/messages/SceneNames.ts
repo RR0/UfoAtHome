@@ -4,6 +4,7 @@ import type { RailwayKind } from "../../render3d/terrain/RailwayProvider.js"
 import { Compass } from "../../engine/astronomy/Compass.js"
 import { Messages } from "../../i18n/MessageCatalog.js"
 import type { GhostCause } from "../../engine/instrument/LensGhost.js"
+import type { MoonPhaseName } from "../../engine/astronomy/SkyBodyAspect.js"
 
 /**
  * What the things a scene and its catalogues hold are CALLED, for one language other than English.
@@ -43,6 +44,20 @@ export interface RailwayTexts {
 }
 
 /** The sentences of the label of an aircraft pointed at, with their {fields}: see TrafficTooltip. */
+/** The words of what the Sun, the Moon or a planet pointed at says with Alt held (see SkyBodyTooltip). */
+export interface SkyBodyTexts {
+  /** Where it stands and how big it looks: {name}, {alt} (degrees), {az} (degrees), {point} (of the compass), {size}. */
+  readonly above: string
+  /** The same for a body below the horizontal. */
+  readonly below: string
+  /** A body the Sun lights from aside: {name}, {lit} (per cent of its disc). */
+  readonly lit: string
+  /** The Moon, its phase said: {name}, {phase}, {lit}. */
+  readonly moon: string
+  /** The Moon's eight phases. */
+  readonly phases: Readonly<Record<MoonPhaseName, string>>
+}
+
 export interface TrafficTexts {
   /** An aircraft the record does not name: {hex}. */
   readonly unnamed: string
@@ -101,6 +116,8 @@ export interface SceneNames {
   readonly starTooltip: string
   /** The same for a star standing below the horizontal. */
   readonly starTooltipBelow: string
+  /** What the Sun, the Moon or a planet says with Alt held: see SkyBodyTexts. */
+  readonly skyBodyTooltip: SkyBodyTexts
   /** A decor object's hover tooltip: {name}, {size} (width × length × height, metres) and {distance} from the eye. */
   readonly decorTooltip: string
   /** A satellite's hover tooltip: {name}, {mag}, {height}. */

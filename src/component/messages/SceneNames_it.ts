@@ -159,6 +159,16 @@ export const sceneNames_it: SceneNames = {
   towards: point => `verso ${point}`,
   starTooltip: "{name} — mag {mag}, {alt}° sopra l'orizzonte",
   starTooltipBelow: "{name} — mag {mag}, {alt}° sotto l'orizzontale",
+  skyBodyTooltip: {
+    above: "{name} — {alt}° sopra l'orizzonte, azimut {az}° ({point}), {size} di diametro",
+    below: "{name} — {alt}° sotto l'orizzontale, azimut {az}° ({point}), {size} di diametro",
+    lit: "{name}, {lit} % del disco illuminato",
+    moon: "{name} ({phase}), {lit} % del disco illuminato",
+    phases: {
+      new: "nuova", waxingCrescent: "falce crescente", firstQuarter: "primo quarto", waxingGibbous: "gibbosa crescente",
+      full: "piena", waningGibbous: "gibbosa calante", lastQuarter: "ultimo quarto", waningCrescent: "falce calante"
+    }
+  },
   decorTooltip: "{name} — {size}, a {distance}",
   satelliteTooltip: "{name} — satellite, mag {mag}, a {height} di quota",
   afterimageTooltip: { name: "Immagine residua, nell'occhio", detail: "{name}: dove è caduta l'immagine di una luce più brillante del Sole, il pigmento della retina è sbiadito: per qualche secondo continua a brillare, bianca e poi colorata, poi ciò che vi si vede appare più scuro. Resta nello stesso punto del campo visivo ovunque si volga lo sguardo, e impiega minuti a svanire." },

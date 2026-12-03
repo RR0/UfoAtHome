@@ -166,6 +166,16 @@ export const sceneNames_fr: SceneNames = {
   towards: point => /^[EO]/.test(point) ? `à l'${point}` : `au ${point}`,
   starTooltip: "{name} — mag {mag}, {alt}° au-dessus de l'horizon",
   starTooltipBelow: "{name} — mag {mag}, {alt}° sous l'horizontale",
+  skyBodyTooltip: {
+    above: "{name} — {alt}° au-dessus de l'horizon, azimut {az}° ({point}), {size} de diamètre",
+    below: "{name} — {alt}° sous l'horizontale, azimut {az}° ({point}), {size} de diamètre",
+    lit: "{name}, {lit} % du disque éclairé",
+    moon: "{name} ({phase}), {lit} % du disque éclairé",
+    phases: {
+      new: "nouvelle", waxingCrescent: "premier croissant", firstQuarter: "premier quartier", waxingGibbous: "gibbeuse croissante",
+      full: "pleine", waningGibbous: "gibbeuse décroissante", lastQuarter: "dernier quartier", waningCrescent: "dernier croissant"
+    }
+  },
   decorTooltip: "{name} — {size}, à {distance}",
   satelliteTooltip: "{name} — satellite, mag {mag}, à {height} d'altitude",
   afterimageTooltip: { name: "Image rémanente, dans l'œil", detail: "{name} : là où est tombée l'image d'une lumière plus brillante que le Soleil, le pigment de la rétine est décoloré : quelques secondes elle luit encore, blanche puis colorée, puis ce qu'on y voit paraît plus sombre. Elle reste à la même place dans le champ de vision, où que se tourne le regard, et met des minutes à s'effacer." },

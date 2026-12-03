@@ -67,6 +67,16 @@ export const sceneNames_en = {
   towards: (point: string) => `to the ${point}`,
   starTooltip: "{name} — mag {mag}, {alt}° above the horizon",
   starTooltipBelow: "{name} — mag {mag}, {alt}° below the horizontal",
+  skyBodyTooltip: {
+    above: "{name} — {alt}° above the horizon, azimuth {az}° ({point}), {size} across",
+    below: "{name} — {alt}° below the horizontal, azimuth {az}° ({point}), {size} across",
+    lit: "{name}, {lit} % of the disc lit",
+    moon: "{name} ({phase}), {lit} % of the disc lit",
+    phases: {
+      new: "new", waxingCrescent: "waxing crescent", firstQuarter: "first quarter", waxingGibbous: "waxing gibbous",
+      full: "full", waningGibbous: "waning gibbous", lastQuarter: "last quarter", waningCrescent: "waning crescent"
+    }
+  },
   decorTooltip: "{name} — {size}, {distance} away",
   satelliteTooltip: "{name} — satellite, mag {mag}, {height} up",
   afterimageTooltip: {

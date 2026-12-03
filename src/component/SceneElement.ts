@@ -38,7 +38,9 @@ import {
   sightingTimeToDate,
   TRACKED_PLANETS
 } from "../engine/astronomy/CelestialPositions.js"
-import type { ObserverGeo } from "../engine/astronomy/CelestialPositions.js"
+import type { CelestialBody, ObserverGeo } from "../engine/astronomy/CelestialPositions.js"
+import { SkyBodyAspects } from "../engine/astronomy/SkyBodyAspect.js"
+import { SkyBodyTooltip } from "./SkyBodyTooltip.js"
 import { LunarLimb } from "../engine/astronomy/LunarLimb.js"
 import type { LimbProfile, LunarRelief } from "../engine/astronomy/LunarLimb.js"
 import { LunarReliefLoader } from "../engine/astronomy/LunarReliefLoader.js"
@@ -436,6 +438,9 @@ export class SceneElement extends HTMLElement {
   private traffic?: { key: string; status: "loading" | "ready" | "outside" | "unavailable" | "byHand"; problem?: AircraftProblem; partial?: AircraftTrafficPart; creditsSpent?: number; nearestPassKm?: Map<string, number>; set?: TrafficDecorSet; startMs?: number; observer?: { lat: number; lng: number }; tracks?: AircraftTrack[]; models?: Map<string, AircraftModel>; descriptions?: Map<string, AircraftDescription>; audible?: Set<string>; air?: UpperAirSample[]; airSource?: UpperAirSource; contrails?: ContrailTrail[]; trailSet?: TrafficDecorSet }
   /** Where the Sun stood at the last restatement of the sky, from the observer: what the aircraft are lit by, each from its own place. */
   private lastSun?: { altitudeDeg: number; azimuthDeg: number }
+  /** The instant and place the sky was last drawn for, none for a sky with no date: what the Sun, the Moon and the planets pointed at with
+   * Alt held are worked out for (see skyBodyPick). */
+  private skyFrame?: { date: Date, observer: ObserverGeo }
 
   /**
    * The Sun's altitude at the instant on show, once the sky has been worked out: what switches a lamp on its photocell (see switchedByPhotocell).
@@ -640,7 +645,7 @@ export class SceneElement extends HTMLElement {
       return { kind: "drop", name, detail: () => texts.dropDetail.replace("{name}", name) }
     }
     const bodyKey = this.sceneRenderer.pickBodyAt(ndcX, ndcY)
-    if (bodyKey) return { kind: "sky", id: bodyKey, name: this.bodyName(bodyKey) }
+    if (bodyKey) return this.skyBodyPick(bodyKey)
     // What the account says was there — a craft, a being, a person — by the name the interpretation gives it.
     const standing = this.interpretationShown ? this.sceneRenderer.pickInterpretationBodyAt(ndcX, ndcY) : undefined
     const standingBody = standing ? this.interpretationShown?.bodies.find(body => body.id === standing) : undefined
@@ -1057,6 +1062,27 @@ export class SceneElement extends HTMLElement {
       return undefined
     }).filter((name): name is string => !!name)
     return names.length ? names.join(", ") : undefined
+  }
+
+  /**
+   * The Sun, the Moon or a planet pointed at: its name, and with Alt held its phase or how much of it is lit, its height, azimuth and size
+   * at the instant on show (see SkyBodyTooltip). A comet or a nova says its name only.
+   */
+  private skyBodyPick(bodyKey: string): ScenePick {
+    const name = this.bodyName(bodyKey)
+    const body = SceneElement.CELESTIAL_BODIES[bodyKey]
+    const frame = this.skyFrame
+    if (!body || !frame || !this.naming.loaded) return { kind: "sky", id: bodyKey, name }
+    return {
+      kind: "sky", id: bodyKey, name,
+      detail: () => SkyBodyTooltip.detail(name, SkyBodyAspects.of(body, frame.date, frame.observer), this.naming.names.skyBodyTooltip,
+        azimuthDeg => this.naming.point(azimuthDeg))
+    }
+  }
+
+  /** The bodies of the sky the scene draws, by the key it picks them by (see SceneRenderer.pickBodyAt). */
+  private static readonly CELESTIAL_BODIES: Readonly<Record<string, CelestialBody>> = {
+    sun: "Sun", moon: "Moon", Venus: "Venus", Mars: "Mars", Jupiter: "Jupiter", Saturn: "Saturn"
   }
 
   /** What to call the thing under the pointer. The comets are not in BODY_NAMES because there are
@@ -2670,6 +2696,7 @@ export class SceneElement extends HTMLElement {
     // With no date the sky is a placeholder: a camera meters it rather than record its made-up light.
     this.sceneRenderer.setSkyUnknown(!startDate)
     if (!startDate) {
+      this.skyFrame = undefined
       this.sceneRenderer.setAstronomy(DEFAULT_ASTRONOMY)
       return
     }
@@ -2701,6 +2728,7 @@ export class SceneElement extends HTMLElement {
       return
     }
     this.lastSkyKey = skyKey
+    this.skyFrame = { date, observer }
     const sunPosition = computeBodyPosition("Sun", date, observer)
     const moonPosition = computeBodyPosition("Moon", date, observer)
     // Worked out for every date and place, never declared: the ephemeris is only asked once the two

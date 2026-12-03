@@ -162,6 +162,16 @@ export const sceneNames_es: SceneNames = {
   towards: point => `al ${point}`,
   starTooltip: "{name} — mag {mag}, {alt}° sobre el horizonte",
   starTooltipBelow: "{name} — mag {mag}, {alt}° bajo la horizontal",
+  skyBodyTooltip: {
+    above: "{name} — {alt}° sobre el horizonte, acimut {az}° ({point}), {size} de diámetro",
+    below: "{name} — {alt}° bajo la horizontal, acimut {az}° ({point}), {size} de diámetro",
+    lit: "{name}, {lit} % del disco iluminado",
+    moon: "{name} ({phase}), {lit} % del disco iluminado",
+    phases: {
+      new: "nueva", waxingCrescent: "creciente", firstQuarter: "cuarto creciente", waxingGibbous: "gibosa creciente",
+      full: "llena", waningGibbous: "gibosa menguante", lastQuarter: "cuarto menguante", waningCrescent: "menguante"
+    }
+  },
   decorTooltip: "{name} — {size}, a {distance}",
   satelliteTooltip: "{name} — satélite, mag {mag}, a {height} de altitud",
   afterimageTooltip: { name: "Imagen remanente, en el ojo", detail: "{name}: donde cayó la imagen de una luz más brillante que el Sol, el pigmento de la retina está decolorado: durante unos segundos sigue brillando, blanca y luego de colores, y después lo que se ve allí parece más oscuro. Se queda en el mismo lugar del campo de visión hacia donde se gire la mirada, y tarda minutos en borrarse." },
