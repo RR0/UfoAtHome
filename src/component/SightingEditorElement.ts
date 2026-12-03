@@ -216,7 +216,11 @@ import { TimeZones } from "../engine/time/TimeZones.js"
 import { dataSourceById } from "../engine/source/DataSource.js"
 import { SnapshotsPanel } from "./SnapshotsPanel.js"
 import { SectionFilePanel } from "./SectionFilePanel.js"
-import { SnapshotGroups, RecordingSections, type Snapshots, type SnapshotGroupName, type RecordingSectionName } from "../engine/model/Snapshots.js"
+import { SnapshotGroups, RecordingSections, type Snapshots, type SnapshotGroupName, type RecordingSectionName, type DecorSurvey } from "../engine/model/Snapshots.js"
+import { LiveScenery } from "../render3d/terrain/LiveScenery.js"
+
+/** What the question asked once the scenery has come offers to keep: a group of data asked of sources, or the objects of the survey. */
+type KeepOfferItem = SnapshotGroupName | "decor"
 import { SnapshotAnnexes } from "../render3d/terrain/snapshot/SnapshotAnnexes.js"
 import type { SnapshotSources } from "../render3d/terrain/snapshot/TerrainSnapshotTaker.js"
 import { defaultRailwayProvider, defaultRoadProvider, defaultWaterProvider } from "../render3d/terrain/defaultTerrainProviders.js"
@@ -327,6 +331,10 @@ const STEP_SHIFT_FACTOR = 10
 /** Px per arrow-key press, for both moving and resizing the selected shape — see
  * moveOrResizeSelectedShape. Small enough for fine nudges, still visible in one press. */
 const ARROW_KEY_STEP_PX = 4
+/** How far, in screen pixels, a press may stray and still be a click (see SightingEditorElement.pressOnSelected). */
+const CLICK_SLOP_PX = 3
+/** How far an arrow key turns the selected body round the observer or raises it, degrees: tenfold with Shift. See moveSelectedBody. */
+const BODY_KEY_STEP_DEG = 1
 const DEFAULT_SOURCE_ID = "ufo-1"
 const DEFAULT_APPEARANCE: Appearance = { presetId: "oval", color: "#39ff14", transparency: 0, haloScale: 1.5, blur: 0, brightness: 0 }
 
@@ -975,7 +983,7 @@ export class SightingEditorElement extends HTMLElement {
   /** What is asked once the scenery of a place has come: which groups of data to keep in the observation (see offerToKeep). */
   private readonly keepOffer: HTMLElement
   /** The groups already offered to keep since the recording was loaded: one the author left live is not asked about again. */
-  private readonly keepOffered = new Set<SnapshotGroupName>()
+  private readonly keepOffered = new Set<KeepOfferItem>()
   /** Which survey the scenery is taken from: one of the registry's (see SURROUNDINGS_SOURCES), or none. */
   private readonly scenerySource: HTMLSelectElement
   private readonly labelScenerySource: HTMLElement
@@ -1284,26 +1292,40 @@ export class SightingEditorElement extends HTMLElement {
       // The File group's text editor is a contenteditable, not one of those: its arrows and Delete are the text's.
       if (target instanceof HTMLElement && (target.isContentEditable || target.closest(".cm-editor"))) return
       if (ARROW_KEYS.has(event.key)) {
-        // With nothing selected and the scene itself in focus (a press on it focuses the editor: see the constructor), the arrows walk the observer.
-        if (this.selectedMembers().length === 0 && target === this) this.walkOrTurn(event)
-        else this.moveOrResizeSelectedShapes(event)
+        // Only what is selected on the canvas moves; with nothing selected and the scene itself in focus (a press on it focuses the editor:
+        // see the constructor), the arrows walk the observer.
+        const moved = this.arrowKeyTarget()
+        if (moved === "shapes") this.moveOrResizeSelectedShapes(event)
+        else if (moved === "decor") this.moveSelectedDecor(event)
+        else if (moved === "body") this.moveSelectedBody(event)
+        else if (moved === "observer" && target === this) this.walkOrTurn(event)
       } else {
         // deleteShape() and deleteDecor() are the single entry points every deletion path
-        // (this key, the toolbar button, the context menu) funnels through. What the key deletes is what the canvas is editing: the decor
-        // object framed in the Environment group, the shapes elsewhere.
-        if (this.canvasMode() === "decor") this.deleteDecor()
-        else this.deleteShape()
+        // (this key, the toolbar button, the context menu) funnels through. What the key deletes is what is selected on the canvas: the
+        // decor object framed in the Environment group, the shapes selected in the Phenomenon group, nothing else.
+        const mode = this.canvasMode()
+        if (mode === "decor") this.deleteDecor()
+        else if (mode === "shape") this.deleteShape()
       }
     }
   }
-  private readonly handleDragPointerMove = (event: PointerEvent) => this.onDragPointerMove(event)
+  private readonly handleDragPointerMove = (event: PointerEvent) => {
+    // A press that moves is a drag, not the click that deselects (see pressOnSelected).
+    if (this.pressOnSelected && Math.hypot(event.clientX - this.pressOnSelected.x, event.clientY - this.pressOnSelected.y) > CLICK_SLOP_PX) this.pressOnSelected = undefined
+    this.onDragPointerMove(event)
+  }
+  /** A press on what was already selected: released without moving, it is a click again on it, which deselects it. */
+  private pressOnSelected?: { x: number, y: number, deselect: () => void }
   /** Ends the drag; a press on a decor object that never moved was a click on it, and selects it —
    * here and not in endDrag, which also runs when a recording is loaded mid-press. */
   private readonly handleDragPointerUp = () => {
     const clicked = this.cameraDragState && !this.cameraDragState.moved ? this.cameraDragState.pressedDecorId : undefined
     const clickedBody = this.cameraDragState && !this.cameraDragState.moved ? this.cameraDragState.pressedBodyId : undefined
     const clickedWindow = this.cameraDragState && !this.cameraDragState.moved ? this.cameraDragState.pressedWindow : undefined
+    const deselect = this.pressOnSelected?.deselect
+    this.pressOnSelected = undefined
     this.endDrag()
+    deselect?.()
     if (clickedBody !== undefined) this.showBody(clickedBody)
     if (clicked !== undefined) {
       if (clickedWindow?.decorId === clicked) this.pickedWindow = clickedWindow
@@ -10564,6 +10586,8 @@ export class SightingEditorElement extends HTMLElement {
   /** Puts the decor the planting made in place of the recording's, as every other edit of the decor does: a new array. */
   private setPlantedDecor(decor: DecorObject[]): void {
     this.ufoElement.sighting.decor = decor
+    // As the survey gave them: what is left out of a recording asking its scenery live, unless the author changes it.
+    LiveScenery.remember(this.ufoElement.sighting, decor)
     if (!decor.some(object => object.id === this.currentDecorId)) this.currentDecorId = decor[0]?.id
     this.refreshDecorList()
     this.ufoElement.refresh()
@@ -10582,7 +10606,6 @@ export class SightingEditorElement extends HTMLElement {
     this.sceneryWarning.textContent = late ? this.messages.surveyWarning.replace("{survey}", late.survey).replace("{observation}", late.observation) : ""
   }
 
-  /** Says where something the recording was made from came from, once. */
   /**
    * Once the scenery the author asked for a place has come, asks what of the data asked of sources to keep in the observation from now on:
    * each group asked live that could be, checked, and not asked about before since the recording was loaded. What is kept is taken at once;
@@ -10592,17 +10615,23 @@ export class SightingEditorElement extends HTMLElement {
    * theirs to choose, group by group, and the moment the place's data has come is the moment they know what it is.
    */
   private offerToKeep(): void {
-    const names = this.snapshotsPanel.keepable().filter(name => !this.keepOffered.has(name))
-    if (names.length === 0) return
-    for (const name of names) this.keepOffered.add(name)
+    // The objects the survey gave are asked of it at every play as well, until the author keeps them; once kept, a survey of another place
+    // keeps its own too.
+    const decorKept = this.keepOffered.has("decor") && LiveScenery.surveyOf(this.ufoElement.sighting) === undefined
+    if (!decorKept) this.askSceneryLive()
+    const names: KeepOfferItem[] = this.snapshotsPanel.keepable()
+    if (!decorKept && this.ufoElement.sighting.decor.some(object => object.origin !== undefined)) names.unshift("decor")
+    const offered = names.filter(name => !this.keepOffered.has(name))
+    if (offered.length === 0) return
+    for (const name of offered) this.keepOffered.add(name)
     const list = this.shadow.getElementById("keep-offer-groups")!
-    list.replaceChildren(...names.map(name => {
+    list.replaceChildren(...offered.map(name => {
       const label = document.createElement("label")
       const box = document.createElement("input")
       box.type = "checkbox"
       box.value = name
       box.checked = true
-      label.append(box, ` ${this.snapshotsPanel.groupName(name)}`)
+      label.append(box, ` ${name === "decor" ? this.messages.keepOfferDecor : this.snapshotsPanel.groupName(name)}`)
       return label
     }))
     if (!this.keepOfferOpen()) this.keepOffer.showPopover?.()
@@ -10624,11 +10653,39 @@ export class SightingEditorElement extends HTMLElement {
   /** Keeps the groups checked in the question asked once the scenery has come (see offerToKeep): taken now, from their sources. */
   private keepChecked(): void {
     const names = [...this.shadow.getElementById("keep-offer-groups")!.querySelectorAll<HTMLInputElement>("input:checked")]
-      .map(box => box.value as SnapshotGroupName)
+      .map(box => box.value as KeepOfferItem)
     this.closeKeepOffer()
-    if (names.length > 0) void this.snapshotsPanel.keepNow(names)
+    if (names.includes("decor")) this.setSceneryLive(undefined)
+    const groups = names.filter((name): name is SnapshotGroupName => name !== "decor")
+    if (groups.length > 0) void this.snapshotsPanel.keepNow(groups)
   }
 
+  /** Has the objects of the survey in use asked of it at every play (see LiveScenery), round the radius asked now. */
+  private askSceneryLive(): void {
+    const source = this.sceneryInUse
+    if (source === undefined || source === SightingEditorElement.NO_SCENERY) return
+    this.setSceneryLive({ source, radiusM: Number(this.sceneryRadius.value) })
+  }
+
+  /**
+   * Has the surveyed objects of the recording asked of `survey` at every play, or held by the recording (undefined): what Snapshots.decor
+   * says. An edit of the recording, written into its history.
+   */
+  private setSceneryLive(survey: DecorSurvey | undefined): void {
+    const sighting = this.ufoElement.sighting
+    const current = LiveScenery.surveyOf(sighting)
+    if (current?.source === survey?.source && current?.radiusM === survey?.radiusM) return
+    const snapshots = { ...(sighting.snapshots ?? {}) }
+    if (survey) snapshots.decor = { live: true, survey }
+    else delete snapshots.decor
+    sighting.snapshots = Object.keys(snapshots).length > 0 ? snapshots : undefined
+    this.touch()
+    this.scheduleFileSync()
+    this.refreshFileItems()
+    this.scheduleHistoryRecord()
+  }
+
+  /** Says where something the recording was made from came from, once. */
   private citeSource(source: RecordingSource): void {
     const sighting = this.ufoElement.sighting
     if ((sighting.sources ?? []).some(existing => existing.url === source.url)) return
@@ -10723,6 +10780,7 @@ export class SightingEditorElement extends HTMLElement {
    * dropdown itself having been touched. */
   private selectDecor(id: string): void {
     this.currentDecorId = id
+    this.deselectedDecorId = undefined
     // With the text on show, what is selected is framed on the picture as in its own group (see canvasMode).
     if (this.isGroupIdOpen("group-file")) this.fileFocus = "decor"
     this.decorList.show(id)
@@ -13266,10 +13324,11 @@ export class SightingEditorElement extends HTMLElement {
       if (handle) {
         if (playing) return // don't fight the player's per-frame repaint
         this.dragState = { kind: "group-resize", group, handle: handle as Exclude<HandleId, "rotate"> }
+        this.deselectOnClick(event, point)
         this.startDragListening()
         return
       }
-    } else {
+    } else if (this.selectedSourceIds.has(this.currentSourceId)) {
       const selected = timeline.getInterpolatedShapeAt(t, this.currentSourceId)
       // Vertex handles are checked before the bbox ones: they're drawn on top (see
       // CanvasRenderer.paintSelectionHandles) and a polygon corner can sit close enough to a bbox
@@ -13279,6 +13338,7 @@ export class SightingEditorElement extends HTMLElement {
       if (selected?.kind === "polygon" && vertexIndex !== undefined) {
         if (playing) return // don't fight the player's per-frame repaint
         this.dragState = { kind: "vertex", sourceId: this.currentSourceId, original: selected, vertexIndex }
+        this.deselectOnClick(event, point)
         this.startDragListening()
         return
       }
@@ -13286,6 +13346,7 @@ export class SightingEditorElement extends HTMLElement {
       if (selected && handle) {
         if (playing) return // don't fight the player's per-frame repaint
         this.beginDrag(handle === "rotate" ? "rotate" : "resize", this.currentSourceId, selected, point, handle)
+        this.deselectOnClick(event, point)
         return
       }
     }
@@ -13320,7 +13381,9 @@ export class SightingEditorElement extends HTMLElement {
         // A building's window under the press is the one its Interior fields show, once the press is a click (see handleDragPointerUp).
         const ndc = this.ndcOf(event)
         const window = ndc ? this.sceneElement.pickFacadeWindowAt(ndc.x, ndc.y) : undefined
-        if (playing) {
+        if (playing && mode === "decor" && decorId === this.currentDecorId) {
+          this.deselectDecor()
+        } else if (playing) {
           if (window?.decorId === decorId) this.pickedWindow = window
           this.selectDecor(decorId)
           this.revealDecorPanel()
@@ -13342,6 +13405,13 @@ export class SightingEditorElement extends HTMLElement {
     // building is clicked (see selectDecor).
     this.revealShapePanel()
     this.flash(this.shapeTitleInput.closest("label"))
+    // A plain click on a shape already selected (and shown so, in its own group) takes it out of the selection, once the press proves to be a
+    // click and not the start of a move of the selection.
+    const alreadySelected = shapeMode && !event.shiftKey && this.selectedSourceIds.has(hit.sourceId)
+    if (alreadySelected && playing) {
+      this.deselectUnit(hit.sourceId)
+      return
+    }
     if (event.shiftKey) {
       this.toggleUnitSelection(hit.sourceId)
     } else if (!this.selectedSourceIds.has(hit.sourceId)) {
@@ -13363,11 +13433,13 @@ export class SightingEditorElement extends HTMLElement {
       original: sourceId === hit.sourceId ? hit.shape : (timeline.getInterpolatedShapeAt(t, sourceId) ?? hit.shape)
     }))
     this.dragState = { kind: "move", sources, startPointer: point }
+    if (alreadySelected) this.pressOnSelected = { x: event.clientX, y: event.clientY, deselect: () => this.deselectUnit(hit.sourceId) }
     this.startDragListening()
   }
 
   /** Opens the Bodies part of the Phenomenon group on a body clicked on the picture — the same move the summary's chip makes. */
   private showBody(id: string): void {
+    this.deselectedBodyId = undefined
     // With the text on show, the body is shown there, where it is written, as a decor object or a shape is: the group stays.
     if (this.fileSyncActive()) {
       this.showInFile(this.bodyPath(id))
@@ -13444,6 +13516,29 @@ export class SightingEditorElement extends HTMLElement {
    * the entire group, never leaving it half-selected. No-op if removing would empty the selection
    * entirely (mirrors deleteShape()'s own "always keep at least one shape" rule — see
    * selectedSourceIds's own doc comment). */
+  /** A press on a handle that lies over a selected shape (a small shape is all handles) is still a press on that shape: released without
+   * moving, it is a click again on it, which deselects it (see pressOnSelected). */
+  private deselectOnClick(event: PointerEvent, point: { x: number, y: number }): void {
+    if (event.shiftKey) return
+    const hit = this.ufoElement.shapeAt(point.x, point.y, EMPTY_SOURCE_IDS)
+    if (hit && this.selectedSourceIds.has(hit.sourceId)) this.pressOnSelected = { x: event.clientX, y: event.clientY, deselect: () => this.deselectUnit(hit.sourceId) }
+  }
+
+  /** Takes `sourceId`'s unit (its group, if grouped) out of the selection — what a click again on a selected shape does. Unlike
+   * toggleUnitSelection, the selection may end empty: nothing is then selected, and the arrows walk the observer (see arrowKeyTarget). The
+   * shape stays the one the fields describe. */
+  private deselectUnit(sourceId: string): void {
+    const unit = this.ufoElement.sighting.timeline.groupMembers(sourceId) ?? [sourceId]
+    this.selectedSourceIds = new Set([...this.selectedSourceIds].filter(id => !unit.includes(id)))
+    if (this.selectedSourceIds.size > 0 && !this.selectedSourceIds.has(this.currentSourceId)) {
+      const order = this.ufoElement.sighting.timeline.sourceIds
+      this.currentSourceId = [...this.selectedSourceIds].sort((a, b) => order.indexOf(a) - order.indexOf(b)).pop()!
+    }
+    this.refreshSourceList()
+    this.onSelectionOrTimeChanged()
+    this.ufoElement.refresh()
+  }
+
   private toggleUnitSelection(sourceId: string): void {
     const timeline = this.ufoElement.sighting.timeline
     const unit = timeline.groupMembers(sourceId) ?? [sourceId]
@@ -13802,7 +13897,9 @@ export class SightingEditorElement extends HTMLElement {
     const editor = this.bodyEditor
     const id = ndc && editor ? this.sceneElement.pickPlacedBodyAt(ndc.x, ndc.y) : undefined
     if (!id || !editor) return false
+    const alreadySelected = id === this.selectedBodyId()
     editor.show(id)
+    this.deselectedBodyId = undefined
     const reading = editor.readingNow()
     const pointer = this.skyDirectionOf(event)
     if (!reading || !pointer) return false
@@ -13813,6 +13910,7 @@ export class SightingEditorElement extends HTMLElement {
       bodyAzimuthDeg: reading.azimuthDeg,
       bodyAltitudeDeg: reading.altitudeDeg
     }
+    if (alreadySelected) this.pressOnSelected = { x: event.clientX, y: event.clientY, deselect: () => this.deselectBody() }
     this.setCanvasCursor("move")
     this.startDragListening()
     return true
@@ -13831,7 +13929,7 @@ export class SightingEditorElement extends HTMLElement {
   /** The frame the body on show covers on the canvas, in canvas pixels — what its handles are
    * drawn round (see paintBodyOverlay) and hit-tested against. */
   private bodyCanvasBounds(): ShapeBounds | undefined {
-    const id = this.bodyEditor?.currentBodyId
+    const id = this.selectedBodyId()
     return this.canvasBoundsOf(id === undefined ? undefined : this.sceneElement.bodyScreenBox(id))
   }
 
@@ -13942,6 +14040,21 @@ export class SightingEditorElement extends HTMLElement {
     })
   }
 
+  /** The body a click again on it deselected: still the one the Bodies fields describe, but no longer framed nor moved by the arrows.
+   * A press on any body selects it again (see beginBodyDrag), as does showing another in the fields. */
+  private deselectedBodyId?: string
+
+  /** The body selected on the canvas: the one on show in the fields, unless a click again on it deselected it. */
+  private selectedBodyId(): string | undefined {
+    const id = this.bodyEditor?.currentBodyId
+    return id !== this.deselectedBodyId ? id : undefined
+  }
+
+  private deselectBody(): void {
+    this.deselectedBodyId = this.bodyEditor?.currentBodyId
+    this.ufoElement.repaintOverlay()
+  }
+
   /** The body on show, as a frame to size and turn. */
   private readonly bodyFrame: FrameTarget = {
     bounds: () => this.bodyCanvasBounds(),
@@ -13992,8 +14105,20 @@ export class SightingEditorElement extends HTMLElement {
   /** The selected decor object, when the mouse may handle it: not while the observer is inside it,
    * where the picture is its inside. */
   private editableDecor(): DecorObject | undefined {
+    if (this.currentDecorId === this.deselectedDecorId) return undefined
     const decor = this.ufoElement.sighting.decor.find(d => d.id === this.currentDecorId)
     return decor && decor.observerSide === undefined ? decor : undefined
+  }
+
+  /** The decor object a click again on it deselected: still the one the Environment fields describe (the list always shows one), but no
+   * longer framed nor moved, on the canvas or by the arrows. Selecting any object again, this one included, clears it (see selectDecor). */
+  private deselectedDecorId?: string
+
+  /** Deselects the decor object framed on the canvas (see deselectedDecorId). */
+  private deselectDecor(): void {
+    this.deselectedDecorId = this.currentDecorId
+    this.syncCanvasMode()
+    this.ufoElement.refresh()
   }
 
   /** The frame the selected decor object covers on the canvas, in canvas pixels. */
@@ -14072,6 +14197,7 @@ export class SightingEditorElement extends HTMLElement {
       metresPerNdcY: this.sceneElement.decorMetresPerNdcY?.(decor.id) ?? 0,
       startEastM: start.eastM, startNorthM: start.northM
     }
+    this.pressOnSelected = { x: event.clientX, y: event.clientY, deselect: () => this.deselectDecor() }
     this.setCanvasCursor("move")
     this.startDragListening()
     return true
@@ -14294,6 +14420,59 @@ export class SightingEditorElement extends HTMLElement {
   }
 
   /**
+   * What the arrow keys move: only what is selected on the canvas, which is what the open group shows framed or with its handles (see
+   * canvasMode) — the shapes selected in the Phenomenon group, the decor object framed in the Environment group, the body framed in the
+   * Bodies part — and the observer when nothing is. A picture being lined up is not moved by them, nor is anything else under it.
+   */
+  private arrowKeyTarget(): "shapes" | "decor" | "body" | "observer" | undefined {
+    switch (this.canvasMode()) {
+      case "picture":
+        return undefined
+      case "shape":
+        return this.selectedMembers().length > 0 ? "shapes" : "observer"
+      case "decor":
+        return "decor" // canvasMode says "decor" only while one is selected (see editableDecor)
+      case "body":
+        return this.selectedBodyId() !== undefined ? "body" : "observer"
+      default:
+        return "observer"
+    }
+  }
+
+  /**
+   * The arrows carry the selected decor object over the ground, as the view sees it: up away from the observer along their heading, down
+   * back towards them, left and right sideways, a stride a press (tenfold with Shift) — written as a drag of it writes (see
+   * onDecorMovePointerMove), so that an undo takes it back.
+   */
+  private moveSelectedDecor(event: KeyboardEvent): void {
+    event.preventDefault() // arrow keys otherwise scroll the page
+    if (this.isRecording || this.ufoElement.playbackState === "playing" || !this.editableDecor()) return
+    const stepM = WALK_STEP_M * (event.shiftKey ? STEP_SHIFT_FACTOR : 1)
+    const heading = (this.numberOrUndefined(this.headingInput.value) ?? 0) * Math.PI / 180
+    const forward = event.key === "ArrowUp" ? stepM : event.key === "ArrowDown" ? -stepM : 0
+    const right = event.key === "ArrowRight" ? stepM : event.key === "ArrowLeft" ? -stepM : 0
+    const east = Math.sin(heading) * forward + Math.cos(heading) * right
+    const north = Math.cos(heading) * forward - Math.sin(heading) * right
+    this.commitDecorBase(view => {
+      view.eastM = this.roundedMeters(Number(view.eastM ?? 0) + east)
+      view.northM = this.roundedMeters(Number(view.northM ?? 0) + north)
+    }, "eastM")
+  }
+
+  /** The arrows turn the selected body round the observer (left, right) and raise or lower it in their sky (up, down), a degree a press
+   * (tenfold with Shift) — the direction a drag of it changes (see onBodyDragPointerMove), written the same way. */
+  private moveSelectedBody(event: KeyboardEvent): void {
+    event.preventDefault() // arrow keys otherwise scroll the page
+    if (this.isRecording || this.ufoElement.playbackState === "playing") return
+    const reading = this.bodyEditor?.readingNow()
+    if (!reading) return
+    const stepDeg = BODY_KEY_STEP_DEG * (event.shiftKey ? STEP_SHIFT_FACTOR : 1)
+    const turn = event.key === "ArrowRight" ? stepDeg : event.key === "ArrowLeft" ? -stepDeg : 0
+    const rise = event.key === "ArrowUp" ? stepDeg : event.key === "ArrowDown" ? -stepDeg : 0
+    this.bodyEditor?.dragTo(reading.azimuthDeg + turn, reading.altitudeDeg + rise)
+  }
+
+  /**
    * The arrows walk the observer through the scene, as a game does: up a step forward along their heading, down a step back, left and right a
    * turn. Written into the place and the heading as typing them would (see updateObserver), so it is the recording's own pose that moves, at the
    * playhead, and an undo takes it back. Not while playing or recording, nor from inside a decor object (a room or a car), whose view turns apart.
@@ -14468,7 +14647,7 @@ export class SightingEditorElement extends HTMLElement {
         // The group's own bounding box is never rotated (see ShapeHandles.groupBoundsFor), so its
         // handles resize along plain screen axes whatever its members' individual angles are.
         if (handle) return this.cursorForHandle(handle, 0)
-      } else {
+      } else if (this.selectedSourceIds.has(this.currentSourceId)) {
         const selected = timeline.getInterpolatedShapeAt(t, this.currentSourceId)
         if (selected?.kind === "polygon" && ShapeHandles.hitTestVertex(selected, point) !== undefined) return "vertex"
         const handle = selected && ShapeHandles.hitTestHandle(selected, point)

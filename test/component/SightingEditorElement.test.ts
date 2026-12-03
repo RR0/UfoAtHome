@@ -1640,9 +1640,10 @@ describe("SightingEditorElement click-to-select", () => {
     const centerX = 640 / 2
     const centerY = 360 / 2
 
-    clickAt(canvas, centerX, centerY)
-
     const ufo = nestedUfo(element) as unknown as { selectedSourceIds: Set<string> }
+    clickAt(canvas, centerX, centerY) // selected from the start: a click on it deselects it
+    expect([...ufo.selectedSourceIds]).toEqual([])
+    clickAt(canvas, centerX, centerY)
     expect([...ufo.selectedSourceIds]).toEqual(["ufo-1"])
   })
 
@@ -2534,6 +2535,104 @@ describe("SightingEditorElement arrow-key move/resize", () => {
     recordButton.click()
 
     expect(element.sightingData.timeline.keyframes[0].shapes[0].shape.bounds).toEqual({ x: 100, y: 100, width: 20, height: 20 })
+  })
+
+  describe("moving only what is selected", () => {
+    const openGroup = (element: SightingEditorElement, groupId: string) => {
+      const tab = [...element.shadowRoot!.querySelectorAll<HTMLButtonElement>(".group-tab")].find(candidate => candidate.getAttribute("aria-controls") === groupId)!
+      if (tab.getAttribute("aria-expanded") !== "true") tab.click()
+    }
+    const canvasOf = (element: SightingEditorElement) => {
+      const canvas = nestedUfo(element)!.shadowRoot!.getElementById("canvas") as HTMLCanvasElement
+      canvas.getBoundingClientRect = () => ({ left: 0, top: 0, width: 640, height: 360 } as DOMRect)
+      return canvas
+    }
+    const click = (canvas: HTMLCanvasElement, x: number, y: number) => {
+      canvas.dispatchEvent(new MouseEvent("pointerdown", { clientX: x, clientY: y }))
+      document.dispatchEvent(new MouseEvent("pointerup", { clientX: x, clientY: y }))
+    }
+    const withOakFacingNorth = () => ({
+      ...oneShapeJson(),
+      place: { locations: [{ lat: 48.8946, lng: 2.196 }] },
+      observerTrack: { keyframes: [{ t: 0, pose: { lat: 48.8946, lng: 2.196, elevationM: 0, headingDeg: 0, pitchDeg: 0, fovDeg: 60 } }] },
+      decor: [{ id: "oak", kind: "tree" as const, eastM: 5, northM: 20 }]
+    })
+    const shapeBounds = (element: SightingEditorElement) => element.sightingData.timeline.keyframes[0].shapes[0].shape.bounds
+    const oak = (element: SightingEditorElement) => element.sightingData.decor!.find(object => object.id === "oak")!
+    const pose = (element: SightingEditorElement) => element.sightingData.observerTrack!.keyframes[0].pose
+
+    it("moves the decor object selected in the Environment group, not the phenomenon's shapes", async () => {
+      const element = await mount()
+      element.sightingData = withOakFacingNorth()
+      openGroup(element, "group-decor")
+      pressKey(element, "ArrowUp")
+      pressKey(element, "ArrowRight", { shiftKey: true })
+      expect(oak(element).northM).toBeCloseTo(21, 3)
+      expect(oak(element).eastM).toBeCloseTo(15, 3)
+      expect(shapeBounds(element)).toEqual({ x: 100, y: 100, width: 20, height: 20 })
+    })
+
+    it("walks the observer once the decor object is deselected, and Delete then deletes nothing", async () => {
+      const element = await mount()
+      element.sightingData = withOakFacingNorth()
+      openGroup(element, "group-decor");
+      (element as unknown as { deselectDecor(): void }).deselectDecor()
+      pressKey(element, "ArrowRight")
+      pressKey(element, "Delete")
+      expect(pose(element).headingDeg).toBe(5)
+      expect(oak(element).northM).toBe(20)
+      expect(element.sightingData.decor).toHaveLength(1)
+      expect(element.sightingData.timeline.keyframes[0].shapes).toHaveLength(1)
+    })
+
+    it("a click again on a selected shape deselects it: the arrows then walk the observer, and a click once more selects it", async () => {
+      const element = await mount()
+      element.sightingData = withOakFacingNorth()
+      openGroup(element, "group-shape")
+      const canvas = canvasOf(element)
+      click(canvas, 110, 110)
+      pressKey(element, "ArrowRight")
+      expect(shapeBounds(element)).toEqual({ x: 100, y: 100, width: 20, height: 20 })
+      expect(pose(element).headingDeg).toBe(5)
+      click(canvas, 110, 110)
+      pressKey(element, "ArrowRight")
+      expect(shapeBounds(element)).toEqual({ x: 104, y: 100, width: 20, height: 20 })
+      expect(pose(element).headingDeg).toBe(5)
+    })
+
+    it("a click on a selected shape so small that it is all handles still deselects it", async () => {
+      const element = await mount()
+      const tiny = oneShapeJson()
+      tiny.timeline.keyframes[0].shapes[0].shape.bounds = { x: 150, y: 150, width: 10, height: 3 }
+      element.sightingData = tiny
+      openGroup(element, "group-shape")
+      const canvas = canvasOf(element)
+      click(canvas, 155, 151)
+      const ufo = nestedUfo(element) as unknown as { selectedSourceIds: Set<string> }
+      expect([...ufo.selectedSourceIds]).toEqual([])
+      expect(shapeBounds(element)).toEqual({ x: 150, y: 150, width: 10, height: 3 })
+    })
+
+    it("a drag of a selected shape moves it and keeps it selected", async () => {
+      const element = await mount()
+      element.sightingData = oneShapeJson()
+      openGroup(element, "group-shape")
+      const canvas = canvasOf(element)
+      canvas.dispatchEvent(new MouseEvent("pointerdown", { clientX: 110, clientY: 110 }))
+      document.dispatchEvent(new MouseEvent("pointermove", { clientX: 130, clientY: 110 }))
+      document.dispatchEvent(new MouseEvent("pointerup", { clientX: 130, clientY: 110 }))
+      pressKey(element, "ArrowDown")
+      expect(shapeBounds(element)).toEqual({ x: 120, y: 104, width: 20, height: 20 })
+    })
+
+    it("moves no shape from a group that does not select them", async () => {
+      const element = await mount()
+      element.sightingData = withOakFacingNorth()
+      openGroup(element, "group-weather")
+      pressKey(element, "ArrowLeft")
+      expect(shapeBounds(element)).toEqual({ x: 100, y: 100, width: 20, height: 20 })
+      expect(pose(element).headingDeg).toBe(355)
+    })
   })
 })
 
@@ -3625,7 +3724,7 @@ describe("SightingEditorElement multi-select", () => {
     const element = await mount()
     element.sightingData = twoShapesJson()
     const canvas = nestedCanvas(element)
-    clickAt(canvas, 10, 10) // selects ufo-1
+    // ufo-1 is selected on load: a click on it would deselect it.
 
     clickAt(canvas, 105, 105, { shiftKey: true }) // adds ufo-2
 
@@ -3636,7 +3735,7 @@ describe("SightingEditorElement multi-select", () => {
     const element = await mount()
     element.sightingData = twoShapesJson()
     const canvas = nestedCanvas(element)
-    clickAt(canvas, 10, 10)
+    // ufo-1 is selected on load: a click on it would deselect it.
     clickAt(canvas, 105, 105, { shiftKey: true }) // both selected
 
     clickAt(canvas, 105, 105, { shiftKey: true }) // removes ufo-2 again
@@ -3671,7 +3770,7 @@ describe("SightingEditorElement multi-select", () => {
     const element = await mount()
     element.sightingData = twoShapesJson()
     const canvas = nestedCanvas(element)
-    clickAt(canvas, 10, 10)
+    // ufo-1 is selected on load: a click on it would deselect it.
     clickAt(canvas, 105, 105, { shiftKey: true }) // both ufo-1 and ufo-2 selected
 
     dragFromTo(canvas, { x: 10, y: 10 }, { x: 30, y: 25 }) // dx=+20, dy=+15, starting inside ufo-1's body
@@ -3686,7 +3785,7 @@ describe("SightingEditorElement multi-select", () => {
     const element = await mount()
     element.sightingData = threeShapesJson()
     const canvas = nestedCanvas(element)
-    clickAt(canvas, 10, 10)
+    // ufo-1 is selected on load: a click on it would deselect it.
     clickAt(canvas, 105, 105, { shiftKey: true })
     const groupButton = element.shadowRoot!.getElementById("context-group") as HTMLButtonElement
     rightClickAt(canvas, 105, 105) // re-open the menu for the current ufo-1+ufo-2 selection
@@ -3706,12 +3805,14 @@ describe("SightingEditorElement multi-select", () => {
     const element = await mount()
     element.sightingData = twoShapesJson()
     const canvas = nestedCanvas(element)
-    clickAt(canvas, 10, 10)
+    // ufo-1 is selected on load: a click on it would deselect it.
     clickAt(canvas, 105, 105, { shiftKey: true })
     const groupButton = element.shadowRoot!.getElementById("context-group") as HTMLButtonElement
     rightClickAt(canvas, 105, 105)
     groupButton.click()
 
+    clickAt(canvas, 10, 10) // a click again on a member of the selected group deselects the whole group
+    expect(selectedIdsOf(element)).toEqual([])
     clickAt(canvas, 10, 10) // plain click on just one member
 
     expect(selectedIdsOf(element)).toEqual(["ufo-1", "ufo-2"])
@@ -3776,7 +3877,7 @@ describe("SightingEditorElement multi-select", () => {
     const element = await mount()
     element.sightingData = twoShapesJson()
     const canvas = nestedCanvas(element)
-    clickAt(canvas, 10, 10)
+    // ufo-1 is selected on load: a click on it would deselect it.
     clickAt(canvas, 105, 105, { shiftKey: true }) // ufo-1 + ufo-2
     const groupButton = element.shadowRoot!.getElementById("context-group") as HTMLButtonElement
     rightClickAt(canvas, 105, 105)
@@ -3795,14 +3896,14 @@ describe("SightingEditorElement multi-select", () => {
     const element = await mount()
     element.sightingData = twoShapesJson()
     const canvas = nestedCanvas(element)
-    clickAt(canvas, 10, 10)
+    // ufo-1 is selected on load: a click on it would deselect it.
     clickAt(canvas, 105, 105, { shiftKey: true }) // both selected — deleting both empties the recording's shapes
 
     const deleteShapeButton = element.shadowRoot!.getElementById("delete-shape") as HTMLButtonElement
     expect(deleteShapeButton.disabled).toBe(false)
 
     element.sightingData = threeShapesJson()
-    clickAt(canvas, 10, 10)
+    // ufo-1 is selected on load: a click on it would deselect it.
     clickAt(canvas, 105, 105, { shiftKey: true }) // 2 of 3 selected — a real, allowed bulk delete
 
     deleteShapeButton.click()
@@ -3815,7 +3916,7 @@ describe("SightingEditorElement multi-select", () => {
     const element = await mount()
     element.sightingData = threeShapesJson() // z-order: ufo-1, ufo-2, ufo-3
     const canvas = nestedCanvas(element)
-    clickAt(canvas, 10, 10) // ufo-1
+    // ufo-1 is selected on load: a click on it would deselect it.
     clickAt(canvas, 205, 205, { shiftKey: true }) // + ufo-3 (non-adjacent to ufo-1)
     const frontButton = element.shadowRoot!.getElementById("context-bring-to-front") as HTMLButtonElement
     rightClickAt(canvas, 10, 10)
@@ -3843,7 +3944,7 @@ describe("SightingEditorElement multi-select", () => {
     const element = await mount()
     element.sightingData = twoShapesJson() // ufo-1 (0,0,20,20), ufo-2 (100,100,20,20) -> group bbox (0,0,120,120)
     const canvas = nestedCanvas(element)
-    clickAt(canvas, 10, 10)
+    // ufo-1 is selected on load: a click on it would deselect it.
     clickAt(canvas, 105, 105, { shiftKey: true })
 
     // "se" handle of the shared bbox is at (120,120); drag it out to (240,240) -> scale x2.
@@ -3858,7 +3959,7 @@ describe("SightingEditorElement multi-select", () => {
     const element = await mount()
     element.sightingData = twoShapesJson() // ufo-1 (0,0,20,20), ufo-2 (100,100,20,20) -> group bbox (0,0,120,120), center (60,60)
     const canvas = nestedCanvas(element)
-    clickAt(canvas, 10, 10)
+    // ufo-1 is selected on load: a click on it would deselect it.
     clickAt(canvas, 105, 105, { shiftKey: true })
 
     // Rotate handle sits at (60,-24) (center.x, bbox.top - 24). Drag it to (144,60) — a quarter
@@ -3886,7 +3987,7 @@ describe("SightingEditorElement multi-select", () => {
     const element = await mount()
     element.sightingData = twoShapesJson()
     const canvas = nestedCanvas(element)
-    clickAt(canvas, 10, 10)
+    // ufo-1 is selected on load: a click on it would deselect it.
     clickAt(canvas, 105, 105, { shiftKey: true })
 
     pressKey(element, "ArrowRight")
@@ -3901,7 +4002,7 @@ describe("SightingEditorElement multi-select", () => {
     const element = await mount()
     element.sightingData = twoShapesJson() // group bbox (0,0,120,120)
     const canvas = nestedCanvas(element)
-    clickAt(canvas, 10, 10)
+    // ufo-1 is selected on load: a click on it would deselect it.
     clickAt(canvas, 105, 105, { shiftKey: true })
 
     pressKey(element, "ArrowRight", { shiftKey: true }) // group bbox width 120 -> 124, symmetric about center
