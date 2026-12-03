@@ -366,6 +366,15 @@ export const html = `
     </div>
   </div>
 </section>
+<!-- Asked once the scenery of a place has come (see SightingEditorElement.offerToKeep): what of the data asked of sources to keep in the
+     observation from now on, each group checked, and what to go on asking at every play. Closing it otherwise keeps everything live. Out of every group, since the place
+     is often set where the Environment group is hidden, and a popover inside a hidden group is never shown. -->
+<div id="keep-offer" class="group-settings-panel keep-offer" popover role="dialog" aria-labelledby="keep-offer-title">
+  <span id="keep-offer-title" class="group-settings-title"></span>
+  <span id="keep-offer-hint" class="keep-offer-hint"></span>
+  <div id="keep-offer-groups" class="keep-offer-groups"></div>
+  <div class="keep-offer-buttons"><button id="keep-offer-keep" type="button"></button><button id="keep-offer-live" type="button"></button></div>
+</div>
 <section class="group-panel" id="group-temporal" aria-labelledby="label-temporal-group" hidden>
   <div class="toolbar">
     <!-- Two ways to say the same thing, and the native picker is the default because a
@@ -1459,6 +1468,11 @@ select.weather-field:disabled {
   .group-settings-panel:popover-open { inset: auto; position-area: bottom span-left; margin: .2em 0 0 0; }
 }
 .group-settings-title { font-weight: 600; font-size: .9em; }
+/* In the middle of the page, wherever the author is: the place that brought the scenery is set in more than one group. */
+.keep-offer:popover-open { inset: 0; margin: auto; position-area: none; width: max-content; height: max-content; }
+.keep-offer-hint { font-size: .85em; opacity: .85; }
+.keep-offer-groups { display: flex; flex-direction: column; gap: .2em; }
+.keep-offer-buttons { display: flex; gap: .5em; justify-content: flex-end; }
 .group-settings-panel .terrain-source-rows { flex-direction: column; align-items: flex-start; }
 .group-panel[hidden], .subgroup-panel[hidden] {
   display: none;

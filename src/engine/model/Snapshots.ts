@@ -22,7 +22,7 @@ export interface Snapshot {
    * recording itself. Absent for a group asked live.
    */
   src?: string
-  /** Asked of its source at every play, and never taken at save: what an author chooses by picking a source rather than the file. */
+  /** Asked of its source at every play, the annex `src` names kept only until the next save: what an author chooses by picking a source rather than the file. */
   live?: boolean
   /** The day it was taken from its source, YYYY-MM-DD: what the data is a picture of (a road network, a survey) is that day's. */
   takenOn?: string
@@ -38,12 +38,14 @@ export interface Snapshot {
 /**
  * What a recording carries of the data its scene would otherwise ask third parties for (see SnapshotGroupName), in files beside it.
  *
- * A recording that is finished must play the same way in ten years, and without asking anybody for anything: the IGN, Esri or Overpass
- * may answer differently, or not at all, and a reader of a case dossier never asked them. So what was taken while it was made is kept,
- * and a group with no annex is the one group still asked for live.
+ * A recording is light by default: every group is asked of its source at every play, and the recording replays the same way as long as
+ * the sources answer the same. Its author keeps what must play the same way in ten years and without asking anybody for anything (the
+ * IGN, Esri or Overpass may answer differently, or not at all, and a reader of a case dossier never asked them): each group kept is taken
+ * at once (see SnapshotsPanel.keepNow) and goes beside the recording when it is saved. A recording may keep some groups and not others: a
+ * group with no annex is asked for live, alongside the annexes of the rest.
  */
 export interface Snapshots {
-  /** Every group asked of its source at every play, and nothing taken at save: off (absent) by default. */
+  /** Every group asked of its source at every play, whatever annexes are named: what older recordings said to keep nothing. */
   live?: boolean
   relief?: Snapshot
   imagery?: Snapshot
@@ -169,9 +171,13 @@ export class SnapshotGroups {
     return group && !group.live && !group.refresh && group.src !== undefined ? group as HeldGroup : undefined
   }
 
-  /** Whether the group is asked of its source at every play: chosen so for itself, or for every group. Never taken at save, then. */
+  /**
+   * Whether the group is asked of its source at every play: it has no annex (what a recording is until its author keeps something, see
+   * SnapshotsPanel.keepNow), or was chosen so for itself, or for every group. Nothing is ever taken at save of a group asked live.
+   */
   static isLive(data: Snapshots | undefined, name: SnapshotGroupName): boolean {
-    return data?.live === true || data?.[name]?.live === true
+    const group = data?.[name]
+    return data?.live === true || group?.src === undefined || group.live === true
   }
 
   /** The annex's file name for a recording saved as `base` (its file name without `.json`). */

@@ -236,7 +236,6 @@ export interface SightingEditorMessages extends SectionFoldMessages, TimelineTra
   /** Said when a file given as an annex is not one. */
   annexUnreadable: string
   snapshotTakenOn: string
-  snapshotPending: string
   snapshotLiveState: string
   snapshotRefresh: string
   /** While a group is being taken: `{group}`, and `{done}` patches of `{of}`. */
@@ -247,6 +246,13 @@ export interface SightingEditorMessages extends SectionFoldMessages, TimelineTra
   snapshotMissing: string
   /** After an export with annexes: `{count}` of them, `{size}` the archive's. */
   snapshotExported: string
+  /** The question asked once the scenery of a place has come: what to keep from now on, and what to go on asking live (see SightingEditorElement.offerToKeep). */
+  keepOfferTitle: string
+  keepOfferHint: string
+  /** Keeps the groups checked. */
+  keepOfferKeep: string
+  /** Keeps none: everything goes on being asked live. */
+  keepOfferLive: string
   /** What the editor says before a recording that names or locates a person leaves the author's hands (see IdentityGuard). `{value}` is what was found. */
   identityHint: string
   identityAsk: string

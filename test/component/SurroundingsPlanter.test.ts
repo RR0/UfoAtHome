@@ -40,6 +40,8 @@ class FakeEditor {
   readonly status = document.createElement("span")
   /** What the reader was told about waiting, in order: the label while it waits, empty when it is over. */
   readonly busy: string[] = []
+  /** How many times the editor was told the scenery it asked for has come. */
+  surveyed = 0
 
   /** Where the observer goes after the place he starts from, if he moves. */
   path: { lat: number, lng: number }[] = []
@@ -52,7 +54,8 @@ class FakeEditor {
       setDecor: decor => { this.decor = decor },
       kindName: kind => kind,
       cite: source => { this.sources.push(source) },
-      busy: (_on, label) => { this.busy.push(label) }
+      busy: (_on, label) => { this.busy.push(label) },
+      surveyed: () => { this.surveyed++ }
     }, sightingEditorMessages_en, async () => survey, { debounceMs: 5 })
   }
 
@@ -218,6 +221,14 @@ describe("SurroundingsPlanter", () => {
     survey.answer = new SurroundingsUnavailableError("no-coverage", "not here")
     await editor.planter(survey).survey(50.85, 4.35)
     expect(editor.text).toBe("")
+  })
+
+  it("tells the editor once the scenery it asked for has come, for it to ask what to keep, and not when the survey failed", async () => {
+    const editor = new FakeEditor()
+    await editor.planter(new FakeSurvey(Scene.of([OAK], []))).survey(PLACE.lat, PLACE.lng)
+    expect(editor.surveyed).toBe(1)
+    await editor.planter(new FakeSurvey(new SurroundingsUnavailableError("unreachable", "503"))).survey(PLACE.lat, PLACE.lng)
+    expect(editor.surveyed).toBe(1)
   })
 
   it("says the survey is out of reach when it is, and leaves the scenery as it was", async () => {

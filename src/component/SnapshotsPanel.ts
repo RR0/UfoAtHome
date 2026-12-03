@@ -36,8 +36,8 @@ export interface SnapshotsHost {
  * The Files group's account of one annex of the data the recording carries frozen (see Snapshots): where it is (a file beside the
  * recording, at an address, or inside the recording itself as a data: URL), when and from whom it was taken, with a button to take it
  * again, a way to give it another file, a button to save it, and its text to edit when it is JSON. And what makes the annexes at export:
- * the groups not taken yet, or taken for other patches of ground than the recording now plays through, are taken then, and every annex
- * kept beside the recording goes into the archive with it.
+ * nothing the author did not keep (a recording is light by default, see keepNow); a kept group taken for other patches of ground than the
+ * recording now plays through is taken again then, and every annex kept beside the recording goes into the archive with it.
  */
 export class SnapshotsPanel {
   private messages!: SightingEditorMessages
@@ -87,8 +87,7 @@ export class SnapshotsPanel {
   /** Where an annex is, in words: what a source picker's link to it says in its tooltip. */
   where(name: SnapshotGroupName): string {
     const group = this.annex(name)
-    return this.isLive(name) ? this.messages.snapshotLiveState
-      : !group || group.refresh ? this.messages.snapshotPending
+    return this.isLive(name) || !group ? this.messages.snapshotLiveState
       : SnapshotsPanel.isInline(group.src) ? this.messages.annexStorageInline
       : group.src
   }
@@ -105,28 +104,107 @@ export class SnapshotsPanel {
     return group?.src !== undefined ? group as HeldGroup : undefined
   }
 
+  /**
+   * The groups asked live now that could be kept: those of the ground once there is ground to take, the map once there is one to fit, the
+   * air aloft once the scene was answered it.
+   */
+  keepable(): SnapshotGroupName[] {
+    const sighting = this.host.sighting()
+    const ground = TerrainSnapshotTaker.plan(sighting).length > 0
+    return SnapshotGroups.NAMES.filter(name => this.isLive(name) && (name === "upperAir" ? this.host.upperAirHeard() !== undefined
+      : name === "map" ? TerrainSnapshotTaker.mapGround(sighting) !== undefined : ground))
+  }
+
   /** Whether `name` is asked of its source at every play. */
   isLive(name: SnapshotGroupName): boolean {
     return SnapshotGroups.isLive(this.host.sighting().snapshots, name)
   }
 
   /**
-   * Has `name` asked of its source at every play (`live`), or read from its file: the annex it names, or one taken at the next save. An annex
-   * named stays named while the group is asked live, for the file to be chosen again, and is dropped only once the recording is saved so.
+   * Has `name` asked of its source at every play (`live`), or read from its file: the annex it names, or one taken now when it names none.
+   * An annex named stays named while the group is asked live, for the file to be chosen again, and is dropped only once the recording is
+   * saved so.
    */
-  setLive(name: SnapshotGroupName, live: boolean): void {
-    if (this.isLive(name) === live) return
-    const snapshots: Snapshots = { ...(this.host.sighting().snapshots ?? {}) }
-    if (snapshots.live) {
-      // Every group was asked live: each but this one stays so, said of itself.
-      delete snapshots.live
-      for (const other of SnapshotGroups.NAMES) snapshots[other] = { ...(snapshots[other] ?? {}), live: true }
+  async setLive(name: SnapshotGroupName, live: boolean): Promise<void> {
+    await this.setLiveAll([name], live)
+  }
+
+  /** The same for several groups at once (a source picker that gives several): those to take are taken together. */
+  async setLiveAll(names: readonly SnapshotGroupName[], live: boolean): Promise<void> {
+    const changing = names.filter(name => this.isLive(name) !== live)
+    if (changing.length === 0) return
+    const snapshots = SnapshotsPanel.eachOwn({ ...(this.host.sighting().snapshots ?? {}) })
+    const toTake: SnapshotGroupName[] = []
+    for (const name of changing) {
+      if (!live && snapshots[name]?.src === undefined) {
+        toTake.push(name)
+        continue
+      }
+      const group = { ...(snapshots[name] ?? {}) }
+      if (live) group.live = true
+      else delete group.live
+      snapshots[name] = Object.keys(group).length > 0 ? group : undefined
     }
-    const group = { ...(snapshots[name] ?? {}) }
-    if (live) group.live = true
-    else delete group.live
-    snapshots[name] = Object.keys(group).length > 0 ? group : undefined
     this.setSnapshots(snapshots)
+    if (toTake.length > 0) await this.keepNow(toTake)
+  }
+
+  /** Snapshots that asked every group live (`live`, of older recordings) as each group saying so of itself, for one to be kept on its own. */
+  private static eachOwn(snapshots: Snapshots): Snapshots {
+    if (!snapshots.live) return snapshots
+    delete snapshots.live
+    for (const name of SnapshotGroups.NAMES) if (snapshots[name]?.src !== undefined) snapshots[name] = { ...snapshots[name], live: true }
+    return snapshots
+  }
+
+  /**
+   * Keeps `names` from now on: each is taken from its source at once, as the scene asks it now, and goes beside the recording when it is
+   * saved; the others stay asked live. What the author answers once the scenery of a place has come (see SightingEditorElement.offerToKeep),
+   * or picks the file for a group. Says the groups whose source did not answer, which stay live.
+   */
+  async keepNow(names: readonly SnapshotGroupName[]): Promise<SnapshotGroupName[]> {
+    const failed: SnapshotGroupName[] = []
+    if (this.busy) return [...names]
+    this.busy = true
+    this.render()
+    const snapshots = SnapshotsPanel.eachOwn({ ...(this.host.sighting().snapshots ?? {}) })
+    try {
+      const sighting = this.host.sighting()
+      const plan = TerrainSnapshotTaker.plan(sighting)
+      let sources: SnapshotSources | undefined
+      for (const name of names) {
+        const previous = snapshots[name]
+        if (previous?.live) snapshots[name] = { ...previous, live: undefined }
+        const src = previous?.src
+        const base = (src && !SnapshotsPanel.isInline(src) ? SnapshotsPanel.baseOf(src) : undefined) ?? this.host.base()
+        const taken = name === "upperAir" ? this.takeUpperAir(snapshots, base)
+          : name === "map" ? await this.takeMap(snapshots, sources ??= this.host.sources(), base)
+          : await this.take(name, snapshots, plan, sources ??= this.host.sources(), base)
+        if (!taken) {
+          failed.push(name)
+          if (previous === undefined || previous.src === undefined) delete snapshots[name]
+          else snapshots[name] = previous
+        }
+      }
+    } finally {
+      this.busy = false
+    }
+    this.setSnapshots(snapshots)
+    if (failed.length > 0) {
+      MessageStyle.show(this.note, failed.map(name => this.messages.snapshotFailed.replaceAll("{group}", this.groupName(name))).join(" "), "warning")
+    }
+    return failed
+  }
+
+  /** Takes the air aloft the scene was last answered into `snapshots`, as `take` does a group of the ground. False when it was answered none. */
+  private takeUpperAir(snapshots: Snapshots, base: string): boolean {
+    const heard = this.host.upperAirHeard()
+    if (!heard) return false
+    const takenOn = new Date().toISOString().slice(0, 10)
+    const annex: UpperAirAnnexData = { version: 1, takenOn, attribution: heard.answer.source.name, answers: [heard] }
+    const bytes = new TextEncoder().encode(JSON.stringify(annex))
+    snapshots.upperAir = { src: this.place("upperAir", snapshots.upperAir?.src, base, bytes), takenOn, attribution: heard.answer.source.name }
+    return true
   }
 
   /** Shows the annex of `name`. */
@@ -142,12 +220,11 @@ export class SnapshotsPanel {
     const live = this.isLive(name)
     const group = this.annex(name)
     const state = this.root.querySelector<HTMLElement>("#snapshot-state")!
-    state.textContent = live ? this.messages.snapshotLiveState
-      : group && !group.refresh ? [this.messages.snapshotTakenOn.replaceAll("{date}", group.takenOn ?? "?"), group.attribution].filter(Boolean).join(" · ")
-      : this.messages.snapshotPending
+    state.textContent = live || !group ? this.messages.snapshotLiveState
+      : [this.messages.snapshotTakenOn.replaceAll("{date}", group.takenOn ?? "?"), group.attribution].filter(Boolean).join(" · ")
     const refresh = this.root.querySelector<HTMLButtonElement>("#snapshot-refresh")!
     refresh.disabled = this.busy || live
-    const held = group !== undefined && !group.refresh && !live
+    const held = group !== undefined && !live
     const inline = held && SnapshotsPanel.isInline(group.src)
     // Kept inside the recording, it is in the recording's own file.
     this.sourceInput.url = !held ? "" : inline ? this.host.masterUrl() : this.address(group.src)
@@ -329,40 +406,20 @@ export class SnapshotsPanel {
   /** Takes `group` again from its source now, in place of what the recording holds. */
   async refresh(name: SnapshotGroupName): Promise<void> {
     if (this.busy) return
-    const snapshots: Snapshots = { ...(this.host.sighting().snapshots ?? {}) }
-    if (name === "upperAir") {
-      // The air aloft is what the scene was answered, and the scene asks it again once this is said: it is taken at the next export.
-      const group = snapshots.upperAir
-      if (group) snapshots.upperAir = { ...group, refresh: true }
-      this.setSnapshots(snapshots)
-      return
-    }
-    this.busy = true
-    this.render()
-    try {
-      const src = snapshots[name]?.src
-      const base = (src && !SnapshotsPanel.isInline(src) ? SnapshotsPanel.baseOf(src) : undefined) ?? this.host.base()
-      const taken = name === "map" ? await this.takeMap(snapshots, this.host.sources(), base)
-        : await this.take(name, snapshots, TerrainSnapshotTaker.plan(this.host.sighting()), this.host.sources(), base)
-      if (!taken) MessageStyle.show(this.note, this.messages.snapshotFailed.replaceAll("{group}", this.groupName(name)), "warning")
-      else MessageStyle.show(this.note, undefined)
-    } finally {
-      this.busy = false
-    }
-    this.setSnapshots(snapshots)
+    const failed = await this.keepNow([name])
+    if (failed.length === 0) MessageStyle.show(this.note, undefined)
   }
 
-  /** Whether an export has anything to take or to carry: annexes the recording names, ground it stands on, or air it was answered. */
+  /** Whether an export has anything to carry: the annexes the recording names. A recording that keeps nothing is its file alone. */
   hasWork(): boolean {
-    const sighting = this.host.sighting()
-    if (!SnapshotGroups.isEmpty(sighting.snapshots)) return true
-    return this.host.upperAirHeard() !== undefined || TerrainSnapshotTaker.plan(sighting).length > 0
+    return !SnapshotGroups.isEmpty(this.host.sighting().snapshots)
   }
 
   /**
-   * Takes what is to be taken before an export (every group of a recording not asked for live, that has no annex yet, was asked to be
-   * refreshed, or was taken for other patches than the recording now plays through) and gives the annexes to write beside the recording, by
-   * the path the recording names them by. `base` is the recording's own file name without `.json`.
+   * Gives the annexes to write beside the recording at an export, by the path the recording names them by: those of the groups it keeps.
+   * Nothing is taken of a group asked live. A kept group taken for other patches of ground than the recording now plays through (the
+   * witness moved), or asked to be taken again by hand (`refresh`), is taken again first: what the author keeps is the ground the recording
+   * plays on. `base` is the recording's own file name without `.json`.
    */
   async prepare(base: string): Promise<Map<string, Uint8Array>> {
     const sighting = this.host.sighting()
@@ -373,42 +430,26 @@ export class SnapshotsPanel {
     try {
       const live = (name: SnapshotGroupName) => SnapshotGroups.isLive(snapshots, name)
       const named = (name: SnapshotGroupName) => snapshots[name]?.src !== undefined ? snapshots[name] as HeldGroup : undefined
-      // A group asked live keeps no annex once saved so: it would name a file the archive does not hold.
-      for (const name of SnapshotGroups.NAMES) if (!snapshots.live && snapshots[name]?.live) snapshots[name] = { live: true }
+      // A group asked live keeps no annex once saved so: it would name a file the archive does not hold. Absent, it says just that.
+      for (const name of SnapshotGroups.NAMES) if (!snapshots.live && snapshots[name]?.live) delete snapshots[name]
       const plan = TerrainSnapshotTaker.plan(sighting)
       let sources: SnapshotSources | undefined
       for (const name of SnapshotGroups.TERRAIN) {
-        if (live(name)) continue
         const group = named(name)
-        const stale = plan.length > 0 && (!group || group.refresh || !(await this.fits(name, group, plan)))
-        if (stale && await this.take(name, snapshots, plan, sources ??= this.host.sources(), base)) {
-          await this.keep(named(name)!, files)
-          continue
-        }
-        if (group?.refresh) snapshots[name] = { ...group, refresh: undefined }
-        if (named(name)) await this.keep(named(name)!, files)
+        if (live(name) || !group) continue
+        const stale = plan.length > 0 && (group.refresh || !(await this.fits(name, group, plan)))
+        if (stale && !(await this.take(name, snapshots, plan, sources ??= this.host.sources(), base)) && group.refresh) snapshots[name] = { ...group, refresh: undefined }
+        await this.keep(named(name)!, files)
       }
-      if (!live("map")) {
-        const map = named("map")
-        const mapStale = TerrainSnapshotTaker.mapGround(sighting) !== undefined && (!map || map.refresh || !(await this.fitsMap(map)))
-        if (mapStale && await this.takeMap(snapshots, sources ??= this.host.sources(), base)) {
-          await this.keep(named("map")!, files)
-        } else if (map) {
-          if (map.refresh) snapshots.map = { ...map, refresh: undefined }
-          await this.keep(named("map")!, files)
-        }
+      const map = named("map")
+      if (!live("map") && map) {
+        const mapStale = TerrainSnapshotTaker.mapGround(sighting) !== undefined && (map.refresh || !(await this.fitsMap(map)))
+        if (mapStale && !(await this.takeMap(snapshots, sources ??= this.host.sources(), base)) && map.refresh) snapshots.map = { ...map, refresh: undefined }
+        await this.keep(named("map")!, files)
       }
-      const heard = this.host.upperAirHeard()
       const air = named("upperAir")
-      if (!live("upperAir") && heard && (!air || air.refresh)) {
-        const takenOn = new Date().toISOString().slice(0, 10)
-        const annex: UpperAirAnnexData = { version: 1, takenOn, attribution: heard.answer.source.name, answers: [heard] }
-        const bytes = new TextEncoder().encode(JSON.stringify(annex))
-        const src = this.place("upperAir", air?.src, base, bytes)
-        snapshots.upperAir = { src, takenOn, attribution: heard.answer.source.name }
-        if (!SnapshotsPanel.isInline(src)) files.set(src, bytes)
-      } else if (air && !live("upperAir")) {
-        if (air.refresh) snapshots.upperAir = { ...air, refresh: undefined }
+      if (!live("upperAir") && air) {
+        if (air.refresh && !this.takeUpperAir(snapshots, base)) snapshots.upperAir = { ...air, refresh: undefined }
         await this.keep(named("upperAir")!, files)
       }
     } finally {

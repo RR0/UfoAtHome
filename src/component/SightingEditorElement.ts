@@ -972,6 +972,10 @@ export class SightingEditorElement extends HTMLElement {
   /** The survey the scenery is taken from, when one is chosen for it; else the one that covers the place (see surroundingsSources). Mainly for tests. */
   surroundingsProvider?: SurroundingsProvider
   private readonly sceneryStatus: HTMLElement
+  /** What is asked once the scenery of a place has come: which groups of data to keep in the observation (see offerToKeep). */
+  private readonly keepOffer: HTMLElement
+  /** The groups already offered to keep since the recording was loaded: one the author left live is not asked about again. */
+  private readonly keepOffered = new Set<SnapshotGroupName>()
   /** Which survey the scenery is taken from: one of the registry's (see SURROUNDINGS_SOURCES), or none. */
   private readonly scenerySource: HTMLSelectElement
   private readonly labelScenerySource: HTMLElement
@@ -1852,6 +1856,9 @@ export class SightingEditorElement extends HTMLElement {
     })
     this.observerList.setLabels({ list: "Observer", remove: "Delete observer", add: "Add observer", actions: { "look-at-observer": "Look at it" } })
     this.sceneryStatus = this.shadow.getElementById("scenery-status")!
+    this.keepOffer = this.shadow.getElementById("keep-offer")!
+    this.shadow.getElementById("keep-offer-keep")!.addEventListener("click", () => this.keepChecked())
+    this.shadow.getElementById("keep-offer-live")!.addEventListener("click", () => this.closeKeepOffer())
     this.sceneryWarning = this.shadow.getElementById("scenery-warning")!
     this.scenerySource = this.shadow.getElementById("scenery-source") as HTMLSelectElement
     this.labelScenerySource = this.shadow.getElementById("label-scenery-source")!
@@ -1863,6 +1870,7 @@ export class SightingEditorElement extends HTMLElement {
       setDecor: decor => this.setPlantedDecor(decor),
       kindName: kind => this.decorList.kindLabel(kind),
       cite: source => this.citeSource(source),
+      surveyed: () => this.offerToKeep(),
       busy: (on, label) => this.sceneElement.setBusy(on, label),
       centre: () => this.plantingCentre(),
       track: () => this.ufoElement.sighting.observerTrack.toJSON().keyframes
@@ -2654,6 +2662,8 @@ export class SightingEditorElement extends HTMLElement {
     // A recording that is loaded stands where it stands, and its scenery is its own: nothing is asked of the survey.
     const standing = this.plantingCentre()
     this.surroundings.placeLoaded(standing?.lat, standing?.lng)
+    this.keepOffered.clear()
+    this.closeKeepOffer()
     this.recordingScenery = this.ufoElement.sighting.decor.find(object => object.origin !== undefined)?.origin
       ?? (standing ? SightingEditorElement.NO_SCENERY : undefined)
     this.syncSceneryPicker()
@@ -4039,7 +4049,7 @@ export class SightingEditorElement extends HTMLElement {
     return {
       item: groups[0],
       fromFile: () => !this.snapshotsPanel.isLive(groups[0]),
-      setFromFile: fromFile => { for (const group of groups) this.snapshotsPanel.setLive(group, !fromFile) },
+      setFromFile: fromFile => void this.snapshotsPanel.setLiveAll(groups, !fromFile),
       label: () => this.snapshotsPanel.itemLabel(groups[0]),
       where: () => this.snapshotsPanel.where(groups[0])
     }
@@ -10573,6 +10583,52 @@ export class SightingEditorElement extends HTMLElement {
   }
 
   /** Says where something the recording was made from came from, once. */
+  /**
+   * Once the scenery the author asked for a place has come, asks what of the data asked of sources to keep in the observation from now on:
+   * each group asked live that could be, checked, and not asked about before since the recording was loaded. What is kept is taken at once;
+   * the rest goes on being asked at every play, and the observation stays light. Nothing is asked when nothing is left to keep.
+   *
+   * WHY: an observation saved need not carry megabytes of annexes its author did not ask for; what must stay the same in ten years is
+   * theirs to choose, group by group, and the moment the place's data has come is the moment they know what it is.
+   */
+  private offerToKeep(): void {
+    const names = this.snapshotsPanel.keepable().filter(name => !this.keepOffered.has(name))
+    if (names.length === 0) return
+    for (const name of names) this.keepOffered.add(name)
+    const list = this.shadow.getElementById("keep-offer-groups")!
+    list.replaceChildren(...names.map(name => {
+      const label = document.createElement("label")
+      const box = document.createElement("input")
+      box.type = "checkbox"
+      box.value = name
+      box.checked = true
+      label.append(box, ` ${this.snapshotsPanel.groupName(name)}`)
+      return label
+    }))
+    if (!this.keepOfferOpen()) this.keepOffer.showPopover?.()
+  }
+
+  /** Whether the question of what to keep is on show. A page without popovers (jsdom) never shows it. */
+  private keepOfferOpen(): boolean {
+    try {
+      return this.keepOffer.matches(":popover-open")
+    } catch {
+      return false
+    }
+  }
+
+  private closeKeepOffer(): void {
+    if (this.keepOfferOpen()) this.keepOffer.hidePopover()
+  }
+
+  /** Keeps the groups checked in the question asked once the scenery has come (see offerToKeep): taken now, from their sources. */
+  private keepChecked(): void {
+    const names = [...this.shadow.getElementById("keep-offer-groups")!.querySelectorAll<HTMLInputElement>("input:checked")]
+      .map(box => box.value as SnapshotGroupName)
+    this.closeKeepOffer()
+    if (names.length > 0) void this.snapshotsPanel.keepNow(names)
+  }
+
   private citeSource(source: RecordingSource): void {
     const sighting = this.ufoElement.sighting
     if ((sighting.sources ?? []).some(existing => existing.url === source.url)) return
@@ -12943,6 +12999,10 @@ export class SightingEditorElement extends HTMLElement {
     const noScenery = this.shadow.getElementById("option-scenery-none")
     if (noScenery) noScenery.textContent = messages.surveySourceNone
     this.sceneryStatus.setAttribute("aria-label", messages.surveyLabel)
+    this.shadow.getElementById("keep-offer-title")!.textContent = messages.keepOfferTitle
+    this.shadow.getElementById("keep-offer-hint")!.textContent = messages.keepOfferHint
+    this.shadow.getElementById("keep-offer-keep")!.textContent = messages.keepOfferKeep
+    this.shadow.getElementById("keep-offer-live")!.textContent = messages.keepOfferLive
     this.refreshSceneryWarning()
     this.labelMilestones.textContent = messages.milestones
     this.labelMilestoneLabel.textContent = messages.milestoneLabel

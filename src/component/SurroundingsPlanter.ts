@@ -27,6 +27,8 @@ export interface SurroundingsPlanterHost {
   busy(on: boolean, label: string): void
   /** Says where the scenery came from, among the recording's sources, if it does not already. */
   cite(source: RecordingSource): void
+  /** Told once the scenery the author asked for a place has come: the moment to ask what of it to keep (see SightingEditorElement.offerToKeep). */
+  surveyed?(): void
 }
 
 /** How the planter finds the survey that covers a place: loaded when it is first needed, since most readers never ask. */
@@ -276,6 +278,7 @@ export class SurroundingsPlanter {
       if (token !== this.token) return
       this.plant(provider, this.fromCentre(found, { lat, lng }))
       if (found.incomplete) this.awaitLate(provider, stops, token)
+      this.host.surveyed?.()
     } catch (error) {
       if (token !== this.token) return
       if (error instanceof SurroundingsUnavailableError && error.reason === "no-coverage") {
