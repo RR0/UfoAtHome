@@ -1314,6 +1314,14 @@ export class SightingElement extends HTMLElement {
       if (reading.heightRatio !== undefined) {
         parts.push([(this.messages?.confrontationHeight ?? "").replace("{ratio}", times.format(reading.heightRatio)), reading.disagreements.includes("height")])
       }
+      if (reading.masked) {
+        const masked = reading.masked
+        const decor = this.sceneElement.ufoElement.sighting.decor.find(object => object.id === masked.decorId)
+        const what = (decor && this.said.read(decor.title)) ?? masked.decorId
+        const metres = (value: number) => QuantityElement.say(value, "m", value < 10 ? 1 : 0)
+        parts.push([(this.messages?.confrontationMasked ?? "").replace("{what}", what).replace("{mask}", metres(masked.distanceM)).replace("{body}", metres(masked.bodyDistanceM)),
+          reading.disagreements.includes("masked")])
+      }
       parts.forEach(([text, disagrees], index) => {
         if (index > 0) item.append(" · ")
         const span = document.createElement("span")

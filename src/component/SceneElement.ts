@@ -129,8 +129,9 @@ import { GeomagneticArchive } from "../engine/astronomy/GeomagneticArchive.js"
 import { Geomagnetism } from "../engine/astronomy/Geomagnetism.js"
 import type { AuroraJson } from "../modules/sky-events/auroras/Aurora.js"
 import type { FireballRecord } from "../engine/astronomy/FireballArchive.js"
-import type { BodyState } from "../engine/interpretation/BodyPlacement.js"
+import type { BodyState, Ground } from "../engine/interpretation/BodyPlacement.js"
 import { BodyConfrontation } from "../engine/interpretation/BodyConfrontation.js"
+import { DecorMasks } from "../engine/interpretation/DecorMasks.js"
 import { BodyGlare } from "../engine/interpretation/BodyGlare.js"
 import type { ConfrontationReading, ConfrontationTolerance } from "../engine/interpretation/BodyConfrontation.js"
 import type { BodyAppearance, BodyAttitude, BodyJson, BodySize, InterpretationJson } from "../engine/interpretation/Interpretation.js"
@@ -962,6 +963,20 @@ export class SceneElement extends HTMLElement {
   private interpretationAsked?: InterpretationJson
   /** The solid decor the computed bodies on show were computed among, and the decor list it was made from (see obstaclesOf). */
   private interpretationObstacles = Obstacles.NONE
+  /**
+   * What the account says hid each phenomenon, for an interpretation to be measured by (see DecorMasks): made again when the decor is. Each
+   * object at the size it is drawn, on the relief the renderer holds when it is asked, the one the bodies stand on (see placeBodiesAt).
+   */
+  private decorMasksMadeOf?: { decor: readonly DecorObject[], masks: DecorMasks }
+
+  private decorMasksOf(decor: readonly DecorObject[]): DecorMasks {
+    if (this.decorMasksMadeOf?.decor !== decor) {
+      const ground: Ground = { heightAt: (eastM, northM) => this.sceneRenderer.bodyGround.heightAt(eastM, northM) }
+      this.decorMasksMadeOf = { decor, masks: new DecorMasks(decor, ground, object => DecorSystem.sizeOf(object)) }
+    }
+    return this.decorMasksMadeOf.masks
+  }
+
   private obstaclesMadeOf?: { decor: readonly DecorObject[], obstacles: Obstacles }
 
   /** The solid decor of `decor` (see Obstacles), made again only when the list itself is another (decor is replaced wholesale on edit). */
@@ -4090,7 +4105,8 @@ export class SceneElement extends HTMLElement {
     this.sceneRenderer.setBodies(states, t / 1000, interpretation?.bodies.map(body => body.id) ?? [], interpretation?.smoke ?? [], wind)
     const eye = interpretation && this.comparing ? eyeAt(t) : undefined
     if (eye) {
-      readings = new BodyConfrontation(sighting.timeline, this.confrontationTolerance, BodyConfrontation.statedBases(sighting.timeline, sighting.provenance, at => sighting.resolutionDegAt(at)), BodyGlare.seeingOf(sighting)).at(t, states, eye,
+      readings = new BodyConfrontation(sighting.timeline, this.confrontationTolerance, BodyConfrontation.statedBases(sighting.timeline, sighting.provenance, at => sighting.resolutionDegAt(at)), BodyGlare.seeingOf(sighting),
+        this.decorMasksOf(sighting.decor)).at(t, states, eye,
         state => state.outlineNode ? this.sceneRenderer.bodyOutline?.(state.id, state.outlineNode) : undefined)
     }
     this.confrontationReadings = readings

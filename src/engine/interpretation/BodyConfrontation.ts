@@ -1,3 +1,4 @@
+import type { DecorMasks } from "./DecorMasks.js"
 import type { BodyState, LocalPoint } from "./BodyPlacement.js"
 import { BODY_PRIMITIVES } from "./Interpretation.js"
 import type { AngularExtent } from "../shape/ApparentSize.js"
@@ -59,7 +60,8 @@ export interface LightSeeing {
 export type StatedBasesOf = (t: number, sourceId: string) => StatedBases
 
 /** Which part of the account an interpretation fails to reproduce. */
-export type Disagreement = "direction" | "width" | "height"
+/** "masked": nearer than what the account says hid it then (see DecorMasks), so it would have been seen in front of it. */
+export type Disagreement = "direction" | "width" | "height" | "masked"
 
 /** One phenomenon of the account, set beside the body that claims to be it, at one instant. */
 export interface ConfrontationReading {
@@ -78,6 +80,8 @@ export interface ConfrontationReading {
   /** Predicted over stated. */
   widthRatio?: number
   heightRatio?: number
+  /** What the account says hid it at this instant, how far that stood along the line of sight, and how far the body is. */
+  masked?: { decorId: string, distanceM: number, bodyDistanceM: number }
   disagreements: Disagreement[]
 }
 
@@ -109,7 +113,7 @@ export class BodyConfrontation {
   private static readonly SEGMENTS = 24
 
   constructor(private readonly timeline: Timeline, private readonly tolerance?: ConfrontationTolerance, private readonly basesOf?: StatedBasesOf,
-              private readonly seeing?: LightSeeing) {
+              private readonly seeing?: LightSeeing, private readonly masks?: DecorMasks) {
   }
 
   /**
@@ -197,7 +201,7 @@ export class BodyConfrontation {
     // Bodies of one ensemble are one thing to the account: a flock taken for a craft. Measured as one, by all their outlines together,
     // under the ensemble's id (see BodyJson.ensemble).
     const ensembles = new Map<string, BodyState[]>()
-    const measured: { id: string, explains: string[], predicted: (Projection & { lightSized?: boolean }) | undefined }[] = []
+    const measured: { id: string, explains: string[], predicted: (Projection & { lightSized?: boolean }) | undefined, members: BodyState[] }[] = []
     for (const body of bodies) {
       if (body.ensemble && body.explains.length > 0) {
         const members = ensembles.get(body.ensemble)
@@ -205,11 +209,11 @@ export class BodyConfrontation {
         else ensembles.set(body.ensemble, [body])
         continue
       }
-      measured.push({ id: body.id, explains: body.explains, predicted: this.projectionWithLights(body, eye, t, outlineOf?.(body)) })
+      measured.push({ id: body.id, explains: body.explains, predicted: this.projectionWithLights(body, eye, t, outlineOf?.(body)), members: [body] })
     }
     for (const [id, members] of ensembles) {
       const outline = members.flatMap(member => outlineOf?.(member) ?? BodyConfrontation.outlineOf(member))
-      measured.push({ id, explains: members[0].explains, predicted: BodyConfrontation.projectionOf(members[0], eye, outline) })
+      measured.push({ id, explains: members[0].explains, predicted: BodyConfrontation.projectionOf(members[0], eye, outline), members })
     }
     for (const body of measured) {
       const predicted = body.predicted
@@ -221,8 +225,17 @@ export class BodyConfrontation {
         if (!shape || shape.transparency >= 1) continue
         const bases = this.basesOf?.(t, sourceId)
         const sizeHow = bases?.size?.how
+        const reading = BodyConfrontation.compare(sourceId, body.id, { aim: shape.aim, angular: shape.angular, ...(sizeHow ? { sizeHow } : {}), ...(bases ? { bases } : {}) }, { aim: predicted.aim, angular: predicted.angular }, this.tolerance)
+        // Where the account says something hid it, the body must have been beyond that: along the direction the witness gave, whatever
+        // the direction the body is in (that is the direction's own disagreement). The nearest of an ensemble's members is the one seen first.
+        const mask = shape.aim && this.masks?.behindAt(t, sourceId, eye, shape.aim)
+        if (mask) {
+          const bodyDistanceM = Math.min(...body.members.map(member => Math.hypot(member.eastM - eye.eastM, member.northM - eye.northM, member.upM - eye.upM)))
+          reading.masked = { decorId: mask.decorId, distanceM: mask.distanceM, bodyDistanceM }
+          if (bodyDistanceM < mask.distanceM) reading.disagreements.push("masked")
+        }
         readings.push({
-          ...BodyConfrontation.compare(sourceId, body.id, { aim: shape.aim, angular: shape.angular, ...(sizeHow ? { sizeHow } : {}), ...(bases ? { bases } : {}) }, { aim: predicted.aim, angular: predicted.angular }, this.tolerance),
+          ...reading,
           ...(predicted.lightSized ? { lightSized: true } : {}),
           title: shape.title
         })

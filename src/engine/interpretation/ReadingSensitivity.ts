@@ -4,7 +4,8 @@ import { Provenance } from "../persistence/Provenance.js"
 import { BodyGlare } from "./BodyGlare.js"
 import { fromSightingJson, type SightingRecordingJson } from "../persistence/sightingJson.js"
 import { WitnessError } from "../witness/WitnessError.js"
-import { BodyConfrontation, type ConfrontationTolerance } from "./BodyConfrontation.js"
+import { BodyConfrontation, type ConfrontationTolerance, type Disagreement } from "./BodyConfrontation.js"
+import { DecorMasks } from "./DecorMasks.js"
 import { BodyPlacement, type BodyState, type Ground, type LocalPoint } from "./BodyPlacement.js"
 import type { BodyJson, BodyKeyframe } from "./Interpretation.js"
 
@@ -59,8 +60,8 @@ export interface ReadingComparison {
   separationDeg?: number
   /** Whether nothing said then contradicts it. */
   agrees: boolean
-  /** What of it is contradicted, when something is: its direction, its size. */
-  contradicted?: ("direction" | "size")[]
+  /** What of it is contradicted, when something is: its direction, its size, or that it went behind what the account says hid it. */
+  contradicted?: ("direction" | "size" | "masked")[]
 }
 
 /** A reading set against the account under every turn of what it leaves free. */
@@ -156,7 +157,9 @@ export class ReadingSensitivity {
   constructor(account: Sighting, private readonly instants: readonly number[], tolerance?: ConfrontationTolerance,
               private readonly said?: ReadonlyMap<string, SaidAspects>,
               private readonly references: Partial<Record<SensitivityKnob, { lower: number, upper: number }>> = {}) {
-    this.confrontation = new BodyConfrontation(account.timeline, tolerance, BodyConfrontation.statedBases(account.timeline, account.provenance, t => account.resolutionDegAt(t)), BodyGlare.seeingOf(account))
+    // What hid a phenomenon is as said as its direction: the author declared it (see DecorMasks). Each object at the size it states.
+    this.confrontation = new BodyConfrontation(account.timeline, tolerance, BodyConfrontation.statedBases(account.timeline, account.provenance, t => account.resolutionDegAt(t)), BodyGlare.seeingOf(account),
+      new DecorMasks(account.decor, ReadingSensitivity.FLAT))
     this.eyeAt = (t: number) => BodyPlacement.eyeOf(account, t, ReadingSensitivity.FLAT)
   }
 
@@ -401,7 +404,7 @@ export class ReadingSensitivity {
       for (const reading of this.confrontation.at(t, states, eye)) {
         const aspects = this.said ? this.said.get(`${t}/${reading.sourceId}`) : { direction: true, size: true }
         if (!aspects) continue
-        const counted = reading.disagreements.filter(off => off === "direction" ? aspects.direction : aspects.size)
+        const counted = ReadingSensitivity.countedOf(reading.disagreements, aspects)
         found.push({
           t, sourceId: reading.sourceId,
           ...(aspects.direction && reading.stated.aim ? { said: { azimuthDeg: reading.stated.aim.azimuthDeg, altitudeDeg: reading.stated.aim.altitudeDeg } } : {}),
@@ -409,11 +412,16 @@ export class ReadingSensitivity {
           ...ReadingSensitivity.distanceOf(states, reading.bodyId, eye),
           ...(aspects.direction && reading.separationDeg !== undefined ? { separationDeg: reading.separationDeg } : {}),
           agrees: counted.length === 0,
-          ...(counted.length > 0 ? { contradicted: [...new Set(counted)] as ("direction" | "size")[] } : {})
+          ...(counted.length > 0 ? { contradicted: [...new Set(counted.map(off => off === "width" || off === "height" ? "size" : off))] as ("direction" | "size" | "masked")[] } : {})
         })
       }
     }
     return found
+  }
+
+  /** The disagreements that count where the witness said these aspects: a direction, a size; what hid it, whenever it was declared. */
+  private static countedOf(disagreements: readonly Disagreement[], aspects: SaidAspects): Disagreement[] {
+    return disagreements.filter(off => off === "direction" ? aspects.direction : off === "masked" ? true : aspects.size)
   }
 
   /** How far the body `bodyId` stands from `eye`, the nearest of an ensemble's members when it is one (see BodyJson.ensemble). */
@@ -464,7 +472,7 @@ export class ReadingSensitivity {
         if (!aspects) continue
         compared = true
         if (aspects.size && reading.lightSized) lightSized = true
-        const counted = reading.disagreements.filter(off => off === "direction" ? aspects.direction : aspects.size)
+        const counted = ReadingSensitivity.countedOf(reading.disagreements, aspects)
         // Two bodies that explain the same phenomenon: it is reproduced when either does.
         outcomes.set(pair, outcomes.get(pair) === true || counted.length === 0)
         if (aspects.direction && reading.separationDeg !== undefined) separations.push(reading.separationDeg)

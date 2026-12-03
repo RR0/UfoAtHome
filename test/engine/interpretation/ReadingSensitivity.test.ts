@@ -85,6 +85,16 @@ describe("How much a reading's likeness owes to what it chose", () => {
     expect(result.margins).toEqual([])
   })
 
+  it("does not hold a reading whose body stands nearer than what the account says hid it", () => {
+    const hidden = account()
+    // A wall 300 m north, 40 m tall, declared to hide the phenomenon: seen 10° up, it was behind it, beyond 300 m.
+    hidden.decor = [{ id: "wall", kind: "building", eastM: 0, northM: 310, sizeM: { widthM: 100, lengthM: 20, heightM: 80 }, occludesSourceIds: ["ufo"] }]
+    const result = new ReadingSensitivity(hidden, [0, 1000]).of([sphere()], supposed())
+    expect(result.holds).toBe(false)
+    const [comparison] = new ReadingSensitivity(hidden, [0, 1000]).comparisons([sphere()])
+    expect(comparison.contradicted).toEqual(["masked"])
+  })
+
   it("keeps, for a reading that reproduces part of the account, how much of it it does", () => {
     // Said due north, then 2° east twice: a body that stays due north reproduces the first instant only.
     const result = new ReadingSensitivity(account(false, [0, 2, 2]), [0, 1000, 2000]).of([sphere()], supposed())

@@ -72,6 +72,9 @@ export interface SightingMessages extends SightingLabels {
   /** `{ratio}`: how many times wider (or taller) the body looks than the observer said. */
   confrontationWidth: string
   confrontationHeight: string
+  /** What the account says hid the phenomenon then, `{what}`, how far that stood along the line of sight, `{mask}`, and how far the body is,
+   * `{body}`: in red when the body is nearer, and would have been seen in front of it. */
+  confrontationMasked: string
   /** The toggle that shows the account beside an interpretation, as it reads each way. */
   showComparison: string
   hideComparison: string

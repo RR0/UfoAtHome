@@ -42,6 +42,7 @@ export const sightingMessages_es: SightingMessages = {
   readingChipOne: "{verdict} · 1 prueba",
   confrontationWidth: "anchura ×{ratio}",
   confrontationHeight: "altura ×{ratio}",
+  confrontationMasked: "detrás de {what}, a más de {mask}: a {body}",
   showComparison: "Comparar con el relato",
   hideComparison: "Dejar de comparar con el relato",
   hideLabels: "Ocultar lo que indica",
