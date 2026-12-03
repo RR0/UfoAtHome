@@ -10112,10 +10112,18 @@ export class SightingEditorElement extends HTMLElement {
       stated: this.messages.depthStated,
       hypothesis: this.messages.depthHypothesis,
       derived: this.messages.depthDerived,
-      bounded: this.messages.depthBounded,
+      bounded: this.boundedDepthMessage(),
       conventional: this.messages.depthConventional
     }[depth.basis]
     this.depthBasisOutput.textContent = message.replace("{m}", m)
+  }
+
+  /** How a depth drawn from what the phenomenon crossed is said: behind something, in front of something, or both, as the scene established. */
+  private boundedDepthMessage(): string {
+    const { minM, maxM } = this.sceneElement.sizeRangeOf(this.currentSourceId)
+    if (minM !== undefined && maxM === undefined) return this.messages.depthBehind
+    if (maxM !== undefined && minM === undefined) return this.messages.depthInFront
+    return this.messages.depthBounded
   }
 
   /**

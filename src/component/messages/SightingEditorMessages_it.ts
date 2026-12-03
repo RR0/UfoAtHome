@@ -53,6 +53,8 @@ export const sightingEditorMessages_it: SightingEditorMessages = {
   depthHypothesis: "Disegnato a {m}: la tua ipotesi — ciò che la scenografia ne nasconde è ciò che perderebbe una cosa così lontana",
   depthDerived: "Disegnato a {m}, in base alla camminata stessa del testimone",
   depthBounded: "Disegnato a {m}, in base a ciò dietro e davanti a cui passa",
+  depthBehind: "Disegnato a {m}, in base a ciò dietro cui passa",
+  depthInFront: "Disegnato a {m}, in base a ciò davanti a cui passa",
   depthConventional: "Disegnato a {m} per convenzione: nulla nella registrazione stabilisce una distanza",
   addShape: "Aggiungi forma",
   deleteShape: "Elimina forma",

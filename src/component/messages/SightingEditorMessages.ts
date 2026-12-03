@@ -122,6 +122,9 @@ export interface SightingEditorMessages extends SectionFoldMessages, TimelineTra
   depthHypothesis: string
   depthDerived: string
   depthBounded: string
+  /** The same, when what it crossed only says it was further than something (behind it), or only nearer (in front of it). */
+  depthBehind: string
+  depthInFront: string
   depthConventional: string
   addShape: string
   deleteShape: string

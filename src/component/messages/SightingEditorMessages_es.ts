@@ -53,6 +53,8 @@ export const sightingEditorMessages_es: SightingEditorMessages = {
   depthHypothesis: "Dibujado a {m}: tu hipótesis — lo que el decorado oculta de él es lo que perdería algo tan lejano",
   depthDerived: "Dibujado a {m}, según la propia marcha del testigo",
   depthBounded: "Dibujado a {m}, según lo que pasa por detrás y por delante",
+  depthBehind: "Dibujado a {m}, según lo que pasa por detrás",
+  depthInFront: "Dibujado a {m}, según lo que pasa por delante",
   depthConventional: "Dibujado a {m} por convención: nada en la grabación establece una distancia",
   addShape: "Añadir forma",
   deleteShape: "Eliminar forma",
