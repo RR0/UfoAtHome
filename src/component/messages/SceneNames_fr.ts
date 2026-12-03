@@ -166,6 +166,14 @@ export const sceneNames_fr: SceneNames = {
   towards: point => /^[EO]/.test(point) ? `à l'${point}` : `au ${point}`,
   starTooltip: "{name} — mag {mag}, {alt}° au-dessus de l'horizon",
   starTooltipBelow: "{name} — mag {mag}, {alt}° sous l'horizontale",
+  shapeTooltip: {
+    above: "{name} — {alt}° au-dessus de l'horizon, azimut {az}° ({point}), taille apparente {size}",
+    below: "{name} — {alt}° sous l'horizontale, azimut {az}° ({point}), taille apparente {size}",
+    size: "{width} × {height}",
+    atLeast: "à plus de {min}",
+    atMost: "à moins de {max}",
+    between: "entre {min} et {max}"
+  },
   skyBodyTooltip: {
     above: "{name} — {alt}° au-dessus de l'horizon, azimut {az}° ({point}), {size} de diamètre",
     below: "{name} — {alt}° sous l'horizontale, azimut {az}° ({point}), {size} de diamètre",

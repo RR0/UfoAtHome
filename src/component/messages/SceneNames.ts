@@ -60,6 +60,20 @@ export interface SkyBodyTexts {
   readonly phases: Readonly<Record<MoonPhaseName, string>>
 }
 
+/** The words of what a shape pointed at says with Alt held (see ShapeTooltip). */
+export interface ShapeTooltipTexts {
+  /** Where it stands and how big it looks: {name}, {alt} (degrees), {az} (degrees), {point} (of the compass), {size}. */
+  readonly above: string
+  /** The same for a shape below the horizontal. */
+  readonly below: string
+  /** A size of two different sides: {width} × {height}. */
+  readonly size: string
+  /** How far the scene established it was: farther than {min}, nearer than {max}, or both. */
+  readonly atLeast: string
+  readonly atMost: string
+  readonly between: string
+}
+
 export interface TrafficTexts {
   /** An aircraft the record does not name: {hex}. */
   readonly unnamed: string
@@ -120,6 +134,8 @@ export interface SceneNames {
   readonly starTooltipBelow: string
   /** What the Sun, the Moon or a planet says with Alt held: see SkyBodyTexts. */
   readonly skyBodyTooltip: SkyBodyTexts
+  /** What a shape says with Alt held: see ShapeTooltipTexts. */
+  readonly shapeTooltip: ShapeTooltipTexts
   /** A decor object's hover tooltip: {name}, {size} (width × length × height, metres) and {distance} from the eye. */
   readonly decorTooltip: string
   /** A satellite's hover tooltip: {name}, {mag}, {height}. */

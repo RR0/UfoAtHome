@@ -41,6 +41,7 @@ import {
 import type { CelestialBody, ObserverGeo } from "../engine/astronomy/CelestialPositions.js"
 import { SkyBodyAspects } from "../engine/astronomy/SkyBodyAspect.js"
 import { SkyBodyTooltip } from "./SkyBodyTooltip.js"
+import { ShapeTooltip } from "./ShapeTooltip.js"
 import { LunarLimb } from "../engine/astronomy/LunarLimb.js"
 import type { LimbProfile, LunarRelief } from "../engine/astronomy/LunarLimb.js"
 import { LunarReliefLoader } from "../engine/astronomy/LunarReliefLoader.js"
@@ -93,7 +94,7 @@ import { ExposureSampling } from "../engine/model/ExposureSampling.js"
 import { type ApproachEstimate, ShapeDistance } from "../engine/shape/ShapeDistance.js"
 import { PhenomenonDepth } from "../engine/shape/PhenomenonDepth.js"
 import type { ResolvedDepth } from "../engine/shape/PhenomenonDepth.js"
-import type { Shape } from "../engine/shape/Shape.js"
+import type { Shape, ShapeAim } from "../engine/shape/Shape.js"
 import { PhenomenonSystem } from "../render3d/PhenomenonSystem.js"
 import type { PlacedPhenomenon } from "../render3d/PhenomenonSystem.js"
 import { Vector3 } from "three"
@@ -1080,6 +1081,34 @@ export class SceneElement extends HTMLElement {
     }
   }
 
+  /**
+   * What a shape pointed at with Alt held says besides its name (see UfoElement.shapeDetail): where it stands in the witness's sky (the
+   * direction the recording states for it, else the one its place on the picture names), how big it looks, and how far it was, where the
+   * scene established it from what it passed behind or in front of (see distanceRangeAt).
+   */
+  private shapeDetail(sourceId: string, shape: Shape, title: string): string | undefined {
+    if (!this.naming.loaded) return undefined
+    const t = this.ufoElement.currentTime
+    const canvas = this.ufoElement.canvasElement
+    if (!shape.aim && (canvas.width === 0 || canvas.height === 0)) return undefined
+    const aim = shape.aim ?? this.aimOfCanvasPoint((shape.bounds.x + shape.bounds.width / 2) / canvas.width, (shape.bounds.y + shape.bounds.height / 2) / canvas.height)
+    const projection = this.projectionAt(t)
+    return ShapeTooltip.detail(title, {
+      aim,
+      widthDeg: shape.angular?.widthDeg ?? projection.pxToDeg(shape.bounds.width),
+      heightDeg: shape.angular?.heightDeg ?? projection.pxToDeg(shape.bounds.height),
+      distance: this.distanceRangeAt(sourceId, t)
+    }, this.naming.names.shapeTooltip, azimuthDeg => this.naming.point(azimuthDeg), metres => this.distanceText(metres))
+  }
+
+  /** The direction in the witness's sky of a point of the picture, in fractions of it from its top left. */
+  private aimOfCanvasPoint(x: number, y: number): ShapeAim {
+    // The scene's axes: x east, y up, z south.
+    const direction = this.sceneRenderer.directionAt(x * 2 - 1, 1 - y * 2)
+    const altitudeDeg = Math.asin(Math.max(-1, Math.min(1, direction.y))) * 180 / Math.PI
+    return { altitudeDeg, azimuthDeg: ((Math.atan2(direction.x, -direction.z) * 180 / Math.PI) + 360) % 360 }
+  }
+
   /** The bodies of the sky the scene draws, by the key it picks them by (see SceneRenderer.pickBodyAt). */
   private static readonly CELESTIAL_BODIES: Readonly<Record<string, CelestialBody>> = {
     sun: "Sun", moon: "Moon", Venus: "Venus", Mars: "Mars", Jupiter: "Jupiter", Saturn: "Saturn"
@@ -1479,6 +1508,7 @@ export class SceneElement extends HTMLElement {
     this.ufoElement.addEventListener("referenceview", event => this.applyReferenceView((event as CustomEvent<ReferenceViewDetail>).detail))
     this.ufoElement.addEventListener("traceview", event => this.sceneRenderer.setTracesShown((event as CustomEvent<{ shown: boolean }>).detail.shown))
     this.ufoElement.canvasElement.addEventListener("pointermove", this.handlePointerMove)
+    this.ufoElement.shapeDetail = (hit, title) => this.shapeDetail(hit.sourceId, hit.shape, title)
     this.ufoElement.canvasElement.addEventListener("pointerleave", this.handlePointerLeave)
     // On the element itself and while capturing, so any press inside it counts: the play button
     // of the playback bar above all, which is how a reader starts a replay, and which a listener on

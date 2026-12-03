@@ -576,14 +576,35 @@ export class UfoElement extends HTMLElement {
       this.tooltip.hidden = true
       return
     }
-    this.tooltip.textContent = title
-    this.tooltip.hidden = false
-    // Positioned relative to #stage (the tooltip's own offsetParent), not the page — clientX/Y
-    // are page-relative, so subtracting the stage's own origin converts them to that local frame.
-    const stageRect = this.stageElement.getBoundingClientRect()
-    this.tooltip.style.left = `${event.clientX - stageRect.left + 12}px`
-    this.tooltip.style.top = `${event.clientY - stageRect.top + 12}px`
+    // With Alt held, what is known of it besides its name, where the page that holds this player can say it (see shapeDetail).
+    this.showTooltip(event, (event.altKey && hit && this.shapeDetail?.(hit, title)) || title)
   }
+
+  /**
+   * Shows `text` beside the pointer, kept in the stage: to its left near the right edge, above it near the bottom, as the scene's own
+   * tooltip is kept in the window. Positioned relative to #stage (the tooltip's own offsetParent), not the page: clientX/Y are
+   * page-relative, so the stage's own origin is taken off them.
+   */
+  private showTooltip(event: { clientX: number, clientY: number }, text: string): void {
+    const tooltip = this.tooltip
+    tooltip.textContent = text
+    tooltip.hidden = false
+    const stage = this.stageElement.getBoundingClientRect()
+    const gap = 12
+    const margin = 4
+    const x = event.clientX - stage.left
+    const y = event.clientY - stage.top
+    const left = Math.min(x + gap, stage.width - tooltip.offsetWidth - margin)
+    const top = y + gap + tooltip.offsetHeight + margin > stage.height ? y - gap - tooltip.offsetHeight : y + gap
+    tooltip.style.left = `${Math.max(margin, left)}px`
+    tooltip.style.top = `${Math.max(margin, top)}px`
+  }
+
+  /**
+   * What a shape pointed at with Alt held says besides its name (`title`), as every other thing the scene names does: set by the scene
+   * that holds this player, which knows where the shape stands in the sky and how big it looks there. Undefined says the name alone.
+   */
+  shapeDetail?: (hit: { sourceId: string, shape: Shape }, title: string) => string | undefined
 
   /** Whether nobody sees a shape found under the pointer, at any instant of the exposure: transparent as drawn, or as the events say. */
   private unseen(hit: { sourceId: string, shape: Shape }): boolean {
@@ -626,11 +647,7 @@ export class UfoElement extends HTMLElement {
   }
 
   private showObserverMapTooltip(event: PointerEvent, label: string): void {
-    this.tooltip.textContent = label
-    this.tooltip.hidden = false
-    const stageRect = this.stageElement.getBoundingClientRect()
-    this.tooltip.style.left = `${event.clientX - stageRect.left + 12}px`
-    this.tooltip.style.top = `${event.clientY - stageRect.top + 12}px`
+    this.showTooltip(event, label)
   }
 
   /**

@@ -1560,6 +1560,8 @@ canvas[data-cursor="rotate"] {
   font-size: 0.85em;
   border-radius: 3px;
   pointer-events: none;
-  white-space: nowrap;
+  /* A name on one line; a longer saying (Alt held, see UfoElement.shapeDetail) wraps rather than leaving the stage. */
+  width: max-content;
+  max-width: min(26em, calc(100% - 8px));
 }
 `

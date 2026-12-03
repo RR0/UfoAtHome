@@ -67,6 +67,14 @@ export const sceneNames_en = {
   towards: (point: string) => `to the ${point}`,
   starTooltip: "{name} — mag {mag}, {alt}° above the horizon",
   starTooltipBelow: "{name} — mag {mag}, {alt}° below the horizontal",
+  shapeTooltip: {
+    above: "{name} — {alt}° above the horizon, azimuth {az}° ({point}), {size} across",
+    below: "{name} — {alt}° below the horizontal, azimuth {az}° ({point}), {size} across",
+    size: "{width} × {height}",
+    atLeast: "beyond {min}",
+    atMost: "nearer than {max}",
+    between: "between {min} and {max} away"
+  },
   skyBodyTooltip: {
     above: "{name} — {alt}° above the horizon, azimuth {az}° ({point}), {size} across",
     below: "{name} — {alt}° below the horizontal, azimuth {az}° ({point}), {size} across",
