@@ -54,6 +54,8 @@ export interface SkyBodyTexts {
   readonly lit: string
   /** The Moon, its phase said: {name}, {phase}, {lit}. */
   readonly moon: string
+  /** Which way its lit side faces, as on a clock face seen by the witness (12 the top, 3 the right): {clock}, said after its lit share. */
+  readonly litSide: string
   /** The Moon's eight phases. */
   readonly phases: Readonly<Record<MoonPhaseName, string>>
 }

@@ -72,6 +72,7 @@ export const sceneNames_en = {
     below: "{name} — {alt}° below the horizontal, azimuth {az}° ({point}), {size} across",
     lit: "{name}, {lit} % of the disc lit",
     moon: "{name} ({phase}), {lit} % of the disc lit",
+    litSide: "lit side towards {clock} o'clock",
     phases: {
       new: "new", waxingCrescent: "waxing crescent", firstQuarter: "first quarter", waxingGibbous: "waxing gibbous",
       full: "full", waningGibbous: "waning gibbous", lastQuarter: "last quarter", waningCrescent: "waning crescent"

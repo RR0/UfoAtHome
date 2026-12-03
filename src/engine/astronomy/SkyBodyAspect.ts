@@ -17,6 +17,11 @@ export interface SkyBodyAspect {
   illuminatedFraction?: number
   /** For the Moon: which of its eight phases it is in. */
   moonPhase?: MoonPhaseName
+  /**
+   * Which way its lit side faces, as the observer sees it: degrees clockwise from the top of the disc (the side towards the zenith), 90 its
+   * right. Absent for the Sun, and for a disc lit whole or nearly (see FULL_DISC), which has no lit side to tell.
+   */
+  litSideDeg?: number
 }
 
 /**
@@ -34,6 +39,9 @@ export class SkyBodyAspects {
     Saturn: 60_268
   }
   private static readonly AU_KM = 149_597_870.7
+  /** Lit this much, a disc shows no side lit more than another to the eye. */
+  static readonly FULL_DISC = 0.99
+  private static readonly DEG = Math.PI / 180
   private static readonly PHASES: readonly MoonPhaseName[] = ["new", "waxingCrescent", "firstQuarter", "waxingGibbous", "full", "waningGibbous", "lastQuarter", "waningCrescent"]
 
   /** How `body` looks from `observer` at `date`. */
@@ -46,13 +54,36 @@ export class SkyBodyAspects {
         // From where the observer stands, not the centre of the Earth: a degree's sixtieth closer overhead.
         diameterDeg: 2 * LunarDisc.apparentRadiusDeg(date, observer),
         illuminatedFraction: phase.illuminatedFraction,
-        moonPhase: SkyBodyAspects.moonPhaseName(phase.phaseFraction)
+        moonPhase: SkyBodyAspects.moonPhaseName(phase.phaseFraction),
+        ...SkyBodyAspects.litSide(body, phase.illuminatedFraction, date, observer)
       }
     }
     const illumination = Astronomy.Illumination(Astronomy.Body[body], date)
     const distanceKm = illumination.geo_dist * SkyBodyAspects.AU_KM
     const diameterDeg = 2 * Math.asin(SkyBodyAspects.RADIUS_KM[body] / distanceKm) * 180 / Math.PI
-    return body === "Sun" ? { ...position, diameterDeg } : { ...position, diameterDeg, illuminatedFraction: illumination.phase_fraction }
+    if (body === "Sun") return { ...position, diameterDeg }
+    return { ...position, diameterDeg, illuminatedFraction: illumination.phase_fraction, ...SkyBodyAspects.litSide(body, illumination.phase_fraction, date, observer) }
+  }
+
+  /**
+   * The side of `body` the Sun lights, turned to the observer's vertical: the position angle of the bright limb (the direction of the Sun
+   * from the body on the sky, from celestial north through east, Meeus 48.5) less the parallactic angle (how far celestial north at the body
+   * leans from the zenith, Meeus 14.1). Seen facing the body, east is to the left, so an angle from the top towards east is anticlockwise:
+   * the clockwise angle is its opposite. Why an evening crescent at the tropics lies on its back and one at Paris leans on its side.
+   */
+  private static litSide(body: CelestialBody, lit: number, date: Date, observer: ObserverGeo): { litSideDeg?: number } {
+    if (lit >= SkyBodyAspects.FULL_DISC) return {}
+    const where = new Astronomy.Observer(observer.lat, observer.lng, observer.elevationM)
+    const it = Astronomy.Equator(Astronomy.Body[body], date, where, true, true)
+    const sun = Astronomy.Equator(Astronomy.Body.Sun, date, where, true, true)
+    const d = SkyBodyAspects.DEG
+    const [ra, dec, sunRa, sunDec] = [it.ra * 15 * d, it.dec * d, sun.ra * 15 * d, sun.dec * d]
+    const brightLimb = Math.atan2(Math.cos(sunDec) * Math.sin(sunRa - ra), Math.sin(sunDec) * Math.cos(dec) - Math.cos(sunDec) * Math.sin(dec) * Math.cos(sunRa - ra))
+    const hourAngle = (Astronomy.SiderealTime(date) + observer.lng / 15) * 15 * d - ra
+    const latitude = observer.lat * d
+    const parallactic = Math.atan2(Math.sin(hourAngle), Math.tan(latitude) * Math.cos(dec) - Math.sin(dec) * Math.cos(hourAngle))
+    const clockwise = -(brightLimb - parallactic) / d
+    return { litSideDeg: ((clockwise % 360) + 360) % 360 }
   }
 
   /**

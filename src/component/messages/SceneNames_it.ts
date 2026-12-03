@@ -164,6 +164,7 @@ export const sceneNames_it: SceneNames = {
     below: "{name} — {alt}° sotto l'orizzontale, azimut {az}° ({point}), {size} di diametro",
     lit: "{name}, {lit} % del disco illuminato",
     moon: "{name} ({phase}), {lit} % del disco illuminato",
+    litSide: "lato illuminato a ore {clock}",
     phases: {
       new: "nuova", waxingCrescent: "falce crescente", firstQuarter: "primo quarto", waxingGibbous: "gibbosa crescente",
       full: "piena", waningGibbous: "gibbosa calante", lastQuarter: "ultimo quarto", waningCrescent: "falce calante"

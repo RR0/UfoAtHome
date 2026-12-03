@@ -31,6 +31,24 @@ describe("SkyBodyAspects", () => {
     expect(moon.illuminatedFraction!).toBeCloseTo(0.5, 1)
   })
 
+  it("turns the lit side towards the Sun below the horizon: right in a Paris evening, lower left in a Paris morning, down at the equator", () => {
+    // Evening crescent of 2024-08-08, the Sun set to its right (azimuths 255 and 301).
+    const evening = SkyBodyAspects.of("Moon", new Date("2024-08-08T19:45:00Z"), paris)
+    expect(evening.moonPhase).toBe("waxingCrescent")
+    expect(evening.litSideDeg!).toBeGreaterThan(80)
+    expect(evening.litSideDeg!).toBeLessThan(130)
+    // Morning crescent of 2024-08-01, the Sun about to rise to its lower left (azimuths 76 and 53).
+    const morning = SkyBodyAspects.of("Moon", new Date("2024-08-01T03:45:00Z"), paris)
+    expect(morning.litSideDeg!).toBeGreaterThan(190)
+    expect(morning.litSideDeg!).toBeLessThan(250)
+    // The same evening at Quito: the Sun went down nearly straight below it, and the crescent lies on its back.
+    const quito = SkyBodyAspects.of("Moon", new Date("2024-08-08T00:15:00Z"), { lat: -0.18, lng: -78.47, elevationM: 2850 })
+    expect(quito.litSideDeg!).toBeGreaterThan(145)
+    expect(quito.litSideDeg!).toBeLessThan(215)
+    // A full Moon has no lit side to tell.
+    expect(SkyBodyAspects.of("Moon", new Date("2024-08-19T22:00:00Z"), paris).litSideDeg).toBeUndefined()
+  })
+
   it("gives the Sun its half degree and no share lit, and Venus a crescent near inferior conjunction", () => {
     const sun = SkyBodyAspects.of("Sun", new Date("2024-01-03T12:00:00Z"), paris)
     expect(sun.illuminatedFraction).toBeUndefined()
@@ -49,14 +67,15 @@ describe("SkyBodyTooltip", () => {
   const point = (azimuthDeg: number) => Compass.point(azimuthDeg, sceneNames_fr.compassPoints)
 
   it("says the Moon's phase, its lit share, its height, azimuth and size", () => {
-    const text = SkyBodyTooltip.detail("Lune", { altitudeDeg: 23.4, azimuthDeg: 134.2, diameterDeg: 0.523, illuminatedFraction: 0.52, moonPhase: "firstQuarter" }, texts, point, "fr")
-    expect(text).toBe("Lune (premier quartier), 52 % du disque éclairé — 23° au-dessus de l'horizon, azimut 134° (SE), 0,52° de diamètre")
+    const text = SkyBodyTooltip.detail("Lune", { altitudeDeg: 23.4, azimuthDeg: 134.2, diameterDeg: 0.523, illuminatedFraction: 0.52, moonPhase: "firstQuarter", litSideDeg: 104 }, texts, point, "fr")
+    expect(text).toBe("Lune (premier quartier), 52 % du disque éclairé, côté éclairé vers 3 h — 23° au-dessus de l'horizon, azimut 134° (SE), 0,52° de diamètre")
   })
 
   it("says a planet's size in seconds of arc, its lit share only where it is not a full disc, and a body below the horizontal", () => {
+    expect([0, 14, 16, 90, 200, 345, 359].map(deg => SkyBodyTooltip.clock(deg))).toEqual([12, 12, 1, 3, 7, 12, 12])
     expect(SkyBodyTooltip.detail("Jupiter", { altitudeDeg: 40, azimuthDeg: 180, diameterDeg: 45 / 3600, illuminatedFraction: 0.995 }, texts, point, "fr"))
       .toBe("Jupiter — 40° au-dessus de l'horizon, azimut 180° (S), 45″ de diamètre")
-    expect(SkyBodyTooltip.detail("Vénus", { altitudeDeg: -2.36, azimuthDeg: 290, diameterDeg: 30 / 3600, illuminatedFraction: 0.48 }, texts, point, "fr"))
-      .toBe("Vénus, 48 % du disque éclairé — 2,4° sous l'horizontale, azimut 290° (ONO), 30″ de diamètre")
+    expect(SkyBodyTooltip.detail("Vénus", { altitudeDeg: -2.36, azimuthDeg: 290, diameterDeg: 30 / 3600, illuminatedFraction: 0.48, litSideDeg: 250 }, texts, point, "fr"))
+      .toBe("Vénus, 48 % du disque éclairé, côté éclairé vers 8 h — 2,4° sous l'horizontale, azimut 290° (ONO), 30″ de diamètre")
   })
 })
