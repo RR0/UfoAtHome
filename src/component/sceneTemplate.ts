@@ -105,6 +105,7 @@ export const css = `
     inset: auto;
     position-area: bottom span-right;
     margin: 0.3em 0 0 0;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
   }
 }
 .credits-list {

@@ -1,3 +1,4 @@
+import { PointMenu } from "./PointMenu.js"
 import { SightingHypotheses } from "./SightingHypotheses.js"
 import { SummaryDescription } from "./SummaryDescription.js"
 import { InputFont } from "./InputFont.js"
@@ -868,7 +869,9 @@ export const html = `
   </section>
 </section>
 </div>
-<div id="context-menu" class="context-menu" hidden role="menu">
+<!-- The point the context menus open at, which they are anchored to (see PointMenu). -->
+<div id="menu-point" class="menu-point" aria-hidden="true"></div>
+<div id="context-menu" class="context-menu point-menu" hidden popover="manual" role="menu">
   <button id="context-group" type="button" role="menuitem"></button>
   <button id="context-ungroup" type="button" role="menuitem"></button>
   <button id="context-duplicate" type="button" role="menuitem"></button>
@@ -881,7 +884,7 @@ export const html = `
   <hr/>
   <button id="context-delete" type="button" role="menuitem" class="context-delete"></button>
 </div>
-<div id="decor-context-menu" class="context-menu" hidden role="menu">
+<div id="decor-context-menu" class="context-menu point-menu" hidden popover="manual" role="menu">
   <button id="context-view-account" type="button" role="menuitem"></button>
   <div class="submenu-trigger">
     <span id="label-context-masks" class="submenu-label" role="menuitem" aria-haspopup="true"></span>
@@ -890,7 +893,7 @@ export const html = `
 </div>
 `
 
-export const css = `${UncertainConditionsForm.CSS}${InputFont.CSS}${ElementList.CSS}${Icons.CSS}${WindowClose.CSS}${SectionFolds.CSS}${SectionFolds.INDEX_CSS}${ColumnResize.CSS}${TimelineTracks.CSS}${EventsPanel.CSS}${SceneFieldOverlay.CSS}${WitnessErrorView.CSS}${CandidatesView.CSS}
+export const css = `${PointMenu.CSS}${UncertainConditionsForm.CSS}${InputFont.CSS}${ElementList.CSS}${Icons.CSS}${WindowClose.CSS}${SectionFolds.CSS}${SectionFolds.INDEX_CSS}${ColumnResize.CSS}${TimelineTracks.CSS}${EventsPanel.CSS}${SceneFieldOverlay.CSS}${WitnessErrorView.CSS}${CandidatesView.CSS}
 :host {
   color-scheme: light dark;
   display: block;
@@ -1465,7 +1468,7 @@ select.weather-field:disabled {
 }
 .group-settings-panel:popover-open { display: flex; flex-direction: column; gap: .5em; }
 @supports (position-area: bottom span-left) {
-  .group-settings-panel:popover-open { inset: auto; position-area: bottom span-left; margin: .2em 0 0 0; }
+  .group-settings-panel:popover-open { inset: auto; position-area: bottom span-left; margin: .2em 0 0 0; position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline; }
 }
 .group-settings-title { font-weight: 600; font-size: .9em; }
 /* In the middle of the page, wherever the author is: the place that brought the scenery is set in more than one group. */

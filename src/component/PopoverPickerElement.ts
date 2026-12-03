@@ -22,7 +22,7 @@ rr0-popover-picker { display: inline-block; }
 rr0-popover-picker .pp-trigger { anchor-name: --rr0-popover-picker; font-family: inherit; text-align: left; max-width: 100%; cursor: pointer; }
 rr0-popover-picker .pp-panel { padding: .3em 0; border: 1px solid light-dark(#ccc, #4a4c52); border-radius: 4px; background: light-dark(#fff, #1e1f22); color: light-dark(#222, #e6e6e6); max-height: 60vh; overflow-y: auto; box-shadow: 0 2px 8px rgba(0, 0, 0, .25); font-size: .9em; }
 @supports (position-area: bottom span-right) {
-  rr0-popover-picker .pp-panel:popover-open { position-anchor: --rr0-popover-picker; inset: auto; position-area: bottom span-right; margin: .2em 0 0 0; }
+  rr0-popover-picker .pp-panel:popover-open { position-anchor: --rr0-popover-picker; inset: auto; position-area: bottom span-right; margin: .2em 0 0 0; position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline; }
 }
 rr0-popover-picker .pp-heading { margin: .4em 0 .1em; padding: 0 .8em 0 calc(.8em + var(--pp-depth, 0) * 1em); font-weight: 600; opacity: .75; font-size: .85em; text-transform: uppercase; letter-spacing: .03em; }
 rr0-popover-picker .pp-choice { display: block; width: 100%; padding: .25em .8em .25em calc(.8em + var(--pp-depth, 0) * 1em); border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; white-space: nowrap; }

@@ -1,3 +1,4 @@
+import { PointMenu } from "./PointMenu.js"
 import { QuantityElement } from "./QuantityElement.js"
 import { TimeSpan } from "../engine/model/TimeSpan.js"
 import { LensGhosts, type LensStateJson } from "../engine/instrument/LensGhost.js"
@@ -13635,9 +13636,7 @@ export class SightingEditorElement extends HTMLElement {
   }
 
   private showContextMenu(clientX: number, clientY: number): void {
-    this.contextMenu.style.left = `${clientX}px`
-    this.contextMenu.style.top = `${clientY}px`
-    this.contextMenu.hidden = false
+    PointMenu.open(this.contextMenu, this.shadow.getElementById("menu-point")!, clientX, clientY)
     // Front/back reordering is meaningless with nothing else to reorder the selection against —
     // disabled when the selection already spans every known shape (checked first: trivially both
     // frontmost and backmost then, but "nothing else to reorder against" is the more useful
@@ -13687,7 +13686,7 @@ export class SightingEditorElement extends HTMLElement {
   }
 
   private hideContextMenu(): void {
-    this.contextMenu.hidden = true
+    PointMenu.close(this.contextMenu)
     this.contextMenuPoint = undefined
     document.removeEventListener("click", this.handleOutsideContextMenuClick)
   }
@@ -13708,9 +13707,7 @@ export class SightingEditorElement extends HTMLElement {
    * separate menu from the SHAPE one rather than folding a observer-only item into it. */
   private showDecorContextMenu(clientX: number, clientY: number, decor: DecorObject): void {
     this.contextMenuDecorId = decor.id
-    this.decorContextMenu.style.left = `${clientX}px`
-    this.decorContextMenu.style.top = `${clientY}px`
-    this.decorContextMenu.hidden = false
+    PointMenu.open(this.decorContextMenu, this.shadow.getElementById("menu-point")!, clientX, clientY)
     this.contextViewAccountButton.disabled = !decor.sightingUrl
     this.contextViewAccountButton.title = decor.sightingUrl ? "" : this.messages.noObserverRecording
     this.refreshContextMasksSubmenu(decor)
@@ -13718,7 +13715,7 @@ export class SightingEditorElement extends HTMLElement {
   }
 
   private hideDecorContextMenu(): void {
-    this.decorContextMenu.hidden = true
+    PointMenu.close(this.decorContextMenu)
     this.contextMenuDecorId = undefined
     document.removeEventListener("click", this.handleOutsideContextMenuClick)
   }

@@ -20,7 +20,7 @@ export class AddMenu {
 .add-menu { padding: .3em 0; border: 1px solid color-mix(in srgb, CanvasText 30%, transparent); border-radius: 4px; background: Canvas; color: CanvasText;
   box-shadow: 0 2px 8px rgba(0, 0, 0, .25); max-height: 60vh; overflow-y: auto; font-size: .9em; }
 @supports (position-area: bottom span-left) {
-  .add-menu:popover-open { inset: auto; position-area: bottom span-left; margin: .2em 0 0 0; }
+  .add-menu:popover-open { inset: auto; position-area: bottom span-left; margin: .2em 0 0 0; position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline; }
 }
 .add-menu-choice { display: block; width: 100%; padding: .25em .9em; border: 0; background: none; color: inherit; font: inherit; text-align: left;
   cursor: pointer; white-space: nowrap; }

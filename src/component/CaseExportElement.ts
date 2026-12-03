@@ -34,7 +34,7 @@ button.open { display: inline-flex; align-items: center; gap: 6px; cursor: point
 .option { display: flex; gap: 8px; align-items: flex-start; padding: 6px 10px; border-top: 1px solid var(--line, #ddd); margin-top: 4px; cursor: pointer; }
 .option input { margin: 2px 0 0; }
 ${HelpPopover.css(".menu")}
-.menu:popover-open { position-area: bottom span-left; margin: .35em 0 0; }
+.menu:popover-open { position-area: bottom span-left; margin: .35em 0 0; position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline; }
 `
 
   /** What the report is made from, given by the host: loaded only when a report is asked for. */
