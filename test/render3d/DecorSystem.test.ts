@@ -26,25 +26,39 @@ describe("DecorSystem.build window rendering", () => {
     expect(parts(group)).toHaveLength(1)
   })
 
-  it("adds exactly one window pane per floor per side with a present opacity value, however low", () => {
+  it("reads the per-side opacity an older recording states for a building without error, and draws none of it: its windows are its facade's", () => {
     const group = DecorSystem.build(building({ windows: { front: 0, behind: 60 } }), false)
-    // body (1) + front pane * 3 levels + behind pane * 3 levels = 7 — left/right stay absent, even
-    // though front is opacity 0 (fully transparent) it's still a PRESENT entry, so it still gets a
-    // (fully-see-through) pane rather than no mesh at all.
-    expect(parts(group)).toHaveLength(7)
+    expect(parts(group)).toHaveLength(1)
   })
 
-  it("adds a room enclosure (plain walls on windowless sides, floor+ceiling always) plus the occupant figure once observerSide is set", () => {
-    const noWindows = DecorSystem.build(building({ observerSide: "front" }), false)
-    // body (1) + occupant figure group (1) + room: 4 plain walls (all sides absent) + floor + ceiling = 6
-    expect(parts(noWindows)).toHaveLength(1 + 1 + 6)
+  it("stands a witness inside at a window of the facade, the same building as seen from the street, with a room behind it", () => {
+    const outside = DecorSystem.build(building(), false)
+    const inside = DecorSystem.build(building({ observerSide: "front", occupiedFloor: 1 }), false)
+    const wall = (group: Group) => parts(group)[0] as Mesh
+    expect(wall(inside).geometry).not.toBeInstanceOf(BoxGeometry)
+    // The window they stand at is cut out of its tile: the wall round its glass is four pieces in place of one.
+    expect(wall(inside).geometry.getAttribute("position").count).toBe(wall(outside).geometry.getAttribute("position").count + 3 * 6)
+    // The room: its floor, its ceiling, its back and its two sides, the wall round the window in four pieces, the glass and the witness.
+    expect(parts(inside)).toHaveLength(2)
+    expect(parts(inside)[1].children).toHaveLength(5 + 4 + 1 + 1)
   })
 
-  it("frames a windowed side (4 panels around the gap) instead of skipping its wall entirely — the real bug this fixes: an earlier version left the WHOLE side open (not just the window's own rectangle), reading as a giant unintended hole straight through to the sky rather than a wall with one window in it", () => {
-    const oneWindow = DecorSystem.build(building({ observerSide: "front", windows: { front: 0 } }), false)
-    // body (1) + front window pane * 3 levels (3) + occupant (1) + room: front framed (4 panels) +
-    // behind/left/right plain (3) + floor + ceiling (2) = 9
-    expect(parts(oneWindow)).toHaveLength(1 + 3 + 1 + 9)
+  it("shows in the witness's window what the recording states of it: a shutter, a curtain, no glass when it is open", () => {
+    const room = (window: object) => parts(DecorSystem.build(building({ observerSide: "front", facade: { windows: [{ face: "front", floor: 0, bay: 1, ...window }] } }), false))[1]
+    expect(room({}).children).toHaveLength(11)
+    expect(room({ open: true }).children).toHaveLength(10)
+    expect(room({ shutters: "closed", curtains: "sheer" }).children).toHaveLength(13)
+  })
+
+  it("writes what a recording states of each window of the facade into the attributes its shader reads, and nothing for the others", () => {
+    const wall = parts(DecorSystem.build(building({ facade: { windows: [{ face: "front", floor: 1, bay: 2, lit: true, shutters: "closed", curtains: "opaque", light: { level: "bright", tint: "cold" } }] } }), false))[0] as Mesh
+    const light = wall.geometry.getAttribute("windowLight")
+    const cover = wall.geometry.getAttribute("windowCover")
+    const stated: number[][] = []
+    for (let corner = 0; corner < light.count; corner += 6) {
+      if (light.getX(corner) !== 0 || cover.getX(corner) !== -1) stated.push([light.getX(corner), light.getY(corner), light.getZ(corner), cover.getX(corner), cover.getY(corner), cover.getZ(corner)])
+    }
+    expect(stated).toEqual([[1, 2, 2, 2, 1, 0]])
   })
 })
 
@@ -99,6 +113,16 @@ describe("DecorSystem.occupantView", () => {
     const view = DecorSystem.occupantView(building({ observerSide: "left", headingDeg: 40, occupiedFloor: 1 }))
     expect(view.eyeY).toBe(3 + 1.6) // occupiedFloor 1 * BUILDING_FLOOR_HEIGHT (3) + EYE_HEIGHT_M (1.6)
     expect(view.headingDeg).toBe(40 - 90) // heading - SIDE_YAW_DEG.left(90)
+  })
+
+  it("puts the eye of a witness in a building at the window they stand at: their face, their floor, their bay counted from the left seen from outside", () => {
+    const view = DecorSystem.occupantView(building({ sizeM: { widthM: 12, lengthM: 10, heightM: 12 }, observerSide: "front", occupiedFloor: 2, observerBay: 1, headingDeg: 0 }))
+    // Four bays of three metres along a front that runs from +x to -x seen from outside: the first is at x = 6 - 1.5.
+    expect(view.x).toBeCloseTo(4.5)
+    expect(view.z).toBeCloseTo(-5 + 1.2)
+    expect(view.eyeY).toBeCloseTo(6 + 1.6)
+    // No bay stated: the middle one.
+    expect(DecorSystem.occupantView(building({ sizeM: { widthM: 12, lengthM: 10, heightM: 12 }, observerSide: "behind" })).x).toBeCloseTo(-1.5)
   })
 
   it("places the camera at a fixed eye height matching the cabin's own vertical center (not a standing eye height, and not the visible figure's own base) regardless of occupiedFloor (meaningless for a vehicle)", () => {
@@ -700,12 +724,14 @@ describe("DecorSystem building facades", () => {
     expect((wall.material as MeshLambertMaterial).color.getHexString()).toBe(new Color("#a65f48").getHexString())
   })
 
-  it("keeps the box for a building lower than a storey with no facade, with no stated size, or with an observer inside", () => {
-    expect((DecorSystem.bodyOf(DecorSystem.build(building({ sizeM: { ...sized, heightM: 2.2 } }), false)).children[0] as Mesh).geometry).toBeInstanceOf(BoxGeometry)
+  it("keeps the box for a building lower than a storey with no facade, or one that states none, and draws the others' walls whatever they state of their size or of a witness", () => {
+    const walls = (object: DecorObject) => (DecorSystem.bodyOf(DecorSystem.build(object, false)).children[0] as Mesh).geometry
+    expect(walls(building({ sizeM: { ...sized, heightM: 2.2 } }))).toBeInstanceOf(BoxGeometry)
+    expect(walls(building({ sizeM: sized, facade: { openings: "none" } }))).toBeInstanceOf(BoxGeometry)
     // A storey high and more, it has a house's walls though it states no facade (see facadeOf).
-    expect((DecorSystem.bodyOf(DecorSystem.build(building({ sizeM: sized }), false)).children[0] as Mesh).geometry).not.toBeInstanceOf(BoxGeometry)
-    expect((DecorSystem.bodyOf(DecorSystem.build(building({ facade: { color: "#ffffff" } }), false)).children[0] as Mesh).geometry).toBeInstanceOf(BoxGeometry)
-    expect((DecorSystem.bodyOf(DecorSystem.build(building({ sizeM: sized, facade: { color: "#ffffff" }, observerSide: "front" }), false)).children[0] as Mesh).geometry).toBeInstanceOf(BoxGeometry)
+    expect(walls(building({ sizeM: sized }))).not.toBeInstanceOf(BoxGeometry)
+    expect(walls(building({ facade: { color: "#ffffff" } }))).not.toBeInstanceOf(BoxGeometry)
+    expect(walls(building({ sizeM: sized, facade: { color: "#ffffff" }, observerSide: "front" }))).not.toBeInstanceOf(BoxGeometry)
   })
 
   it("fills in what a roof edited by hand leaves unsaid: flat without a shape, three metres of rise for a pitched one, the plaster for a wall without a colour", () => {

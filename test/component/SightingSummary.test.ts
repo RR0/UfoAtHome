@@ -275,9 +275,10 @@ describe("SightingSummary", () => {
     const entries = (sighting: Sighting) => english.entriesFor(sighting, 0, { decorId: "d1" })
 
     it("states what the object states, each as a chip that leads to its own field, with its unit", () => {
-      const sighting = withDecor({ floors: 3, windows: { front: 40 } })
+      const sighting = withDecor({ floors: 3 })
       expect(entries(sighting).find(entry => entry.field === "decorParam.floors")).toMatchObject({ label: "Floors", value: "3" })
-      expect(entries(sighting).find(entry => entry.field === "decorParam.windows.front")).toMatchObject({ label: "Windows Front", value: "40", unit: "%" })
+      const car = withDecor({ kind: "vehicle", windows: { "front-left": 40 } })
+      expect(entries(car).find(entry => entry.field === "decorParam.windows.front-left")).toMatchObject({ label: "Windows Front-left", value: "40", unit: "%" })
     })
 
     it("says nothing of what is not stated, as before", () => {

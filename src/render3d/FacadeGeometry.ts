@@ -1,5 +1,7 @@
 import { BufferGeometry, Float32BufferAttribute } from "three"
 import { FacadeTexture } from "./FacadeTexture.js"
+import type { FacadeWindow, FacadeWindowPlace } from "../engine/model/Decor.js"
+import { FacadeLayout, FacadeWindows } from "../engine/model/FacadeLayout.js"
 
 /**
  * The walls of a building at its real size: four faces, each cut into bays of about three metres and into floors of about three, every bay
@@ -12,6 +14,12 @@ import { FacadeTexture } from "./FacadeTexture.js"
  *
  * Built at the size it is drawn at and never stretched afterwards (a stretched window is a different window), the way a roof is.
  *
+ * Each window also carries what the recording states of it (see DecorFacade.windows), as two attributes the facade's shader reads (see
+ * DecorSystem.buildFacade): `windowLight` (lit or dark whatever the hour, how bright, what colour) and `windowCover` (curtains, shutters, open).
+ * Every window of a building is one draw whatever is stated of it: a state is a number per corner, not an object per window.
+ *
+ * The window a witness stands at is cut out of the wall (see `cut`): its glass is a hole, through which they see out and the street sees in.
+ *
  * The openings are those of its kind (see DecorFacade.openings): a house's, an old building's tall windows on storeys as high as it states, or a church's
  * bays, six metres apart in tiers of about ten, every other tier from the top (a tower is bare stone below its belfry), with no door and nothing lit.
  */
@@ -22,62 +30,106 @@ export class FacadeGeometry {
     return value - Math.floor(value)
   }
 
-  /** A church's bays and tiers. */
-  private static readonly LANCET_BAY_M = 6
-  private static readonly LANCET_TIER_M = 10
+  /** `windowLight.x`: as the hour has it, lit whatever the hour, dark whatever the hour. */
+  static readonly LIT_BY_HOUR = 0
+  static readonly LIT_ON = 1
+  static readonly LIT_OFF = -1
+  /** `windowLight.y`: how bright, against the mean of a town's windows; 0 is the variety of the renderer (see DecorSystem.WINDOW_LEVEL_VARIETY_GLSL). */
+  static readonly LEVELS: Readonly<Record<"dim" | "normal" | "bright", number>> = { dim: 0.35, normal: 1, bright: 2 }
+  /** `windowLight.z`: the lamp's colour, 0 the variety of the renderer. */
+  static readonly TINTS: Readonly<Record<"warm" | "cold", number>> = { warm: 1, cold: 2 }
+  /** `windowCover.x`: the curtains, -1 the renderer's assumption. */
+  static readonly CURTAINS: Readonly<Record<"none" | "sheer" | "opaque", number>> = { none: 0, sheer: 1, opaque: 2 }
+  static readonly CURTAINS_ASSUMED = -1
 
-  static build(widthM: number, lengthM: number, heightM: number, openings = true, seed = 0, kind?: "tall" | "lancet", storeyM: number = FacadeTexture.FLOOR_M): BufferGeometry {
+  /** The two attributes of a window, from what the recording states of it. */
+  static stateOf(window: FacadeWindow | undefined): { light: [number, number, number], cover: [number, number, number] } {
+    const lit = window?.lit === undefined ? FacadeGeometry.LIT_BY_HOUR : window.lit ? FacadeGeometry.LIT_ON : FacadeGeometry.LIT_OFF
+    const level = window?.light?.level ? FacadeGeometry.LEVELS[window.light.level] : 0
+    const tint = window?.light?.tint ? FacadeGeometry.TINTS[window.light.tint] : 0
+    const curtains = window?.curtains ? FacadeGeometry.CURTAINS[window.curtains] : FacadeGeometry.CURTAINS_ASSUMED
+    return { light: [lit, level, tint], cover: [curtains, window?.shutters === "closed" ? 1 : 0, window?.open ? 1 : 0] }
+  }
+
+  static build(widthM: number, lengthM: number, heightM: number, openings = true, seed = 0, kind?: "tall" | "lancet", storeyM: number = FacadeTexture.FLOOR_M,
+    windows?: readonly FacadeWindow[], cut?: FacadeWindowPlace): BufferGeometry {
     const positions: number[] = []
     const uvs: number[] = []
     const ranks: number[] = []
-    const halfWidth = widthM / 2
-    const halfLength = lengthM / 2
+    const lights: number[] = []
+    const covers: number[] = []
     const lancet = kind === "lancet"
-    const levels = Math.max(1, Math.round(heightM / (lancet ? FacadeGeometry.LANCET_TIER_M : Math.max(storeyM, 1))))
-    const floor = heightM / levels
-    const bayM = lancet ? FacadeGeometry.LANCET_BAY_M : FacadeTexture.BAY_M
-    /** A face, given by where it starts and which way it runs (both on the ground plane) and its length: front is at -z and faces -z. */
-    const face = (start: [number, number], direction: [number, number], length: number, front: boolean): void => {
-      const bays = Math.max(1, Math.round(length / bayM))
-      const bay = length / bays
+    const layout = new FacadeLayout(widthM, lengthM, heightM, lancet, storeyM)
+    const floor = layout.floorM
+    const levels = layout.levels
+    const hole = cut && layout.clamp(cut)
+    for (const faceName of FacadeLayout.FACES) {
+      const { start, direction } = layout.frameOf(faceName)
+      const { bays, bayM: bay } = layout.faces[faceName]
+      const front = faceName === "front"
       for (let level = 0; level < levels; level++) {
         for (let at = 0; at < bays; at++) {
+          const place = { face: faceName, floor: level, bay: at + 1 }
+          const cutHere = hole !== undefined && FacadeWindows.same(hole, place)
           const door = front && level === 0 && at === Math.floor((bays - 1) / 2)
-          const tile = !openings ? FacadeTexture.PLAIN
+          const drawn = !openings ? FacadeTexture.PLAIN
             : lancet ? ((levels - 1 - level) % 2 === 0 ? FacadeTexture.LANCET : FacadeTexture.PLAIN)
               : door ? FacadeTexture.GROUND_DOOR
                 : kind === "tall" ? FacadeTexture.TALL
                   : level > 0 ? FacadeTexture.UPPER : FacadeTexture.GROUND_WINDOW
+          // The window a witness stands at is a window, whatever the wall had there: a door, a bare wall.
+          const tile = cutHere && !FacadeTexture.isWindow(drawn) ? (kind === "tall" ? FacadeTexture.TALL : level > 0 ? FacadeTexture.UPPER : FacadeTexture.GROUND_WINDOW) : drawn
           // The window is lit when the share of the lit ones reaches its rank (see DecorSystem): a door, a plain wall, a church's glass are never.
-          const rank = tile === FacadeTexture.UPPER || tile === FacadeTexture.GROUND_WINDOW || tile === FacadeTexture.TALL ? FacadeGeometry.hash(seed, positions.length) : 2
-          for (let corner = 0; corner < 6; corner++) ranks.push(rank)
-          const x0 = start[0] + direction[0] * bay * at
-          const z0 = start[1] + direction[1] * bay * at
-          const x1 = x0 + direction[0] * bay
-          const z1 = z0 + direction[1] * bay
-          const y0 = level * floor
-          const y1 = y0 + floor
+          const rank = FacadeTexture.isWindow(tile) ? FacadeGeometry.hash(seed, positions.length) : 2
+          const state = FacadeGeometry.stateOf(FacadeTexture.isWindow(tile) ? FacadeWindows.find(windows, place) : undefined)
           const u0 = tile / FacadeTexture.TILES + 0.002
           const u1 = (tile + 1) / FacadeTexture.TILES - 0.002
-          positions.push(x0, y0, z0, x1, y0, z1, x1, y1, z1, x0, y0, z0, x1, y1, z1, x0, y1, z0)
-          uvs.push(u0, 0.002, u1, 0.002, u1, 0.998, u0, 0.002, u1, 0.998, u0, 0.998)
+          /** A rectangle of the tile, from (a0, b0) to (a1, b1) across and up it as fractions, at its place on the wall and in the picture. */
+          const quad = (a0: number, b0: number, a1: number, b1: number): void => {
+            if (a1 <= a0 || b1 <= b0) return
+            const x0 = start[0] + direction[0] * bay * (at + a0)
+            const z0 = start[1] + direction[1] * bay * (at + a0)
+            const x1 = start[0] + direction[0] * bay * (at + a1)
+            const z1 = start[1] + direction[1] * bay * (at + a1)
+            const y0 = (level + b0) * floor
+            const y1 = (level + b1) * floor
+            const ua = u0 + (u1 - u0) * a0
+            const ub = u0 + (u1 - u0) * a1
+            const va = 0.002 + 0.996 * b0
+            const vb = 0.002 + 0.996 * b1
+            positions.push(x0, y0, z0, x1, y0, z1, x1, y1, z1, x0, y0, z0, x1, y1, z1, x0, y1, z0)
+            uvs.push(ua, va, ub, va, ub, vb, ua, va, ub, vb, ua, vb)
+            for (let corner = 0; corner < 6; corner++) {
+              ranks.push(rank)
+              lights.push(...state.light)
+              covers.push(...state.cover)
+            }
+          }
+          if (cutHere) {
+            // The wall round the glass: under the sill, over the head, and either side of it.
+            const glass = FacadeTexture.glassOf(tile)
+            quad(0, 0, 1, glass.v0)
+            quad(0, glass.v1, 1, 1)
+            quad(0, glass.v0, glass.u0, glass.v1)
+            quad(glass.u1, glass.v0, 1, glass.v1)
+          } else quad(0, 0, 1, 1)
         }
       }
     }
-    // Counter-clockwise seen from outside: the direction along each face is the one that keeps the outside on the left of an eye above it.
-    face([halfWidth, -halfLength], [-1, 0], widthM, true)
-    face([-halfWidth, halfLength], [1, 0], widthM, false)
-    face([-halfWidth, -halfLength], [0, 1], lengthM, false)
-    face([halfWidth, halfLength], [0, -1], lengthM, false)
     // The top, at the height of the walls, plain.
+    const halfWidth = widthM / 2
+    const halfLength = lengthM / 2
     const plain = FacadeTexture.PLAIN / FacadeTexture.TILES + 0.01
     positions.push(-halfWidth, heightM, -halfLength, -halfWidth, heightM, halfLength, halfWidth, heightM, halfLength,
       -halfWidth, heightM, -halfLength, halfWidth, heightM, halfLength, halfWidth, heightM, -halfLength)
-    for (let i = 0; i < 6; i++) { uvs.push(plain, 0.5); ranks.push(2) }
+    const none = FacadeGeometry.stateOf(undefined)
+    for (let i = 0; i < 6; i++) { uvs.push(plain, 0.5); ranks.push(2); lights.push(...none.light); covers.push(...none.cover) }
     const geometry = new BufferGeometry()
     geometry.setAttribute("position", new Float32BufferAttribute(positions, 3))
     geometry.setAttribute("uv", new Float32BufferAttribute(uvs, 2))
     geometry.setAttribute("litRank", new Float32BufferAttribute(ranks, 1))
+    geometry.setAttribute("windowLight", new Float32BufferAttribute(lights, 3))
+    geometry.setAttribute("windowCover", new Float32BufferAttribute(covers, 3))
     geometry.computeVertexNormals()
     return geometry
   }

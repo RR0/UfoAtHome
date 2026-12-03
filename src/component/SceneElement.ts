@@ -116,7 +116,7 @@ import type { ContrailTrail } from "../engine/traffic/AircraftContrails.js"
 import type { UpperAirProvider, UpperAirSample, UpperAirSource } from "../engine/traffic/UpperAirProvider.js"
 import { TrafficIds } from "../engine/traffic/TrafficIds.js"
 import type { TrafficDecorSet } from "../engine/traffic/TrafficDecor.js"
-import type { DecorObject } from "../engine/model/Decor.js"
+import type { DecorObject, FacadeWindowPlace } from "../engine/model/Decor.js"
 import { DecorSystem } from "../render3d/DecorSystem.js"
 import { Obstacles } from "../modules/interpretations/Obstacles.js"
 import { DecorAircraft, resolveDecorSeatAt } from "../engine/model/Decor.js"
@@ -1733,6 +1733,16 @@ export class SceneElement extends HTMLElement {
    * right-click handler (see its onContextMenu) to offer "view this observer's account". */
   pickDecorAt(ndcX: number, ndcY: number): string | undefined {
     return this.sceneRenderer.pickDecorAt(ndcX, ndcY)
+  }
+
+  /** The window of a building's facade under a point of the picture — see SceneRenderer.pickFacadeWindowAt. */
+  pickFacadeWindowAt(ndcX: number, ndcY: number): { decorId: string, place: FacadeWindowPlace } | undefined {
+    return this.sceneRenderer.pickFacadeWindowAt(ndcX, ndcY)
+  }
+
+  /** Where the glass of a window of a building is on the picture — see SceneRenderer.windowScreenQuad. */
+  windowScreenQuad(decorId: string, place: FacadeWindowPlace): Array<{ x: number, y: number }> | undefined {
+    return this.sceneRenderer.windowScreenQuad(decorId, place)
   }
 
   /** The rectangle a decor object covers on the picture — see SceneRenderer.decorScreenBox. */

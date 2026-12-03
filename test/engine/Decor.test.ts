@@ -143,13 +143,8 @@ describe("canHoldObserver", () => {
 })
 
 describe("defaultWindows", () => {
-  it("gives a building every side at DEFAULT_WINDOW_OPACITY_PERCENT — all 4 are openable", () => {
-    expect(defaultWindows("building")).toEqual({
-      front: DEFAULT_WINDOW_OPACITY_PERCENT,
-      behind: DEFAULT_WINDOW_OPACITY_PERCENT,
-      left: DEFAULT_WINDOW_OPACITY_PERCENT,
-      right: DEFAULT_WINDOW_OPACITY_PERCENT
-    })
+  it("gives a building none: its windows are its facade's, each stated where it is not as the renderer assumes it (see DecorFacade.windows)", () => {
+    expect(defaultWindows("building")).toBeUndefined()
   })
 
   it("gives a vehicle's fixed front/behind FIXED_WINDOW_MIN_OPACITY_PERCENT instead, since they can never open — its 4 door corners get DEFAULT_WINDOW_OPACITY_PERCENT like a building's own sides", () => {

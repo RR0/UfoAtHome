@@ -198,7 +198,8 @@ export const DEFAULT_WINDOW_OPACITY_PERCENT = 50
  * for a kind with no windows at all, so callers (SightingEditorElement.addDecor) can spread it in
  * unconditionally without an extra hasWindows check of their own. */
 export function defaultWindows(kind: DecorKind): Partial<Record<DecorSide, number>> | undefined {
-  if (!hasWindows(kind)) return undefined
+  // A building's windows are its facade's, each stated where it is not as the renderer assumes (see DecorFacade.windows).
+  if (kind !== "vehicle") return undefined
   const windows: Partial<Record<DecorSide, number>> = {}
   for (const side of decorSidesFor(kind)) {
     windows[side] = isWindowOpenable(kind, side) ? DEFAULT_WINDOW_OPACITY_PERCENT : FIXED_WINDOW_MIN_OPACITY_PERCENT
@@ -497,6 +498,48 @@ export interface DecorFacade {
    * has at the same hour (see DecorSystem.CLOSED_AT_NIGHT_SHARE). Absent is false: people live behind the windows of a building that says nothing.
    */
   closedAtNight?: boolean
+  /**
+   * The windows of the facade that are not as the renderer assumes them, each named by its face, its floor and its bay: open, shuttered,
+   * curtained, lit or dark whatever the hour. A window not listed is a closed one, curtained, lit at night as the share of a town's windows
+   * lit at that hour says (see WindowLighting).
+   */
+  windows?: FacadeWindow[]
+}
+
+/** A face of a building's walls, as the building's heading turns it: its front is the one it faces. */
+export type FacadeFace = "front" | "behind" | "left" | "right"
+
+/** Where a window of a facade is: on which face, on which floor, in which bay. */
+export interface FacadeWindowPlace {
+  /** The face it is on. */
+  face: FacadeFace
+  /** The floor, from 0 (the ground floor). */
+  floor: number
+  /** The bay, from 1, counted from the left of someone outside facing the wall. */
+  bay: number
+}
+
+/** How a lit window is lit, where it is not as the renderer varies it from one window to the next. */
+export interface FacadeWindowLight {
+  /** How bright the room is: "dim" a third of the usual, "bright" twice. Absent varies from one window to the next. */
+  level?: "dim" | "normal" | "bright"
+  /** The colour of its lamp: "warm" a bulb's, "cold" a white LED's or a screen's. Absent: one window in seven is cold. */
+  tint?: "warm" | "cold"
+}
+
+/** One window of a facade, as it was: see DecorFacade.windows. */
+export interface FacadeWindow extends FacadeWindowPlace {
+  /** Whether it is open: no glass between the room and the street. Absent is closed. */
+  open?: boolean
+  /** Its shutters: closed, they hide the window and its light. Absent is open, or none. */
+  shutters?: "open" | "closed"
+  /** Its curtains: a sheer veil lets the light through, an opaque one keeps most of it in and hides the room. Absent is the renderer's
+   * assumption, a curtain between the two. */
+  curtains?: "none" | "sheer" | "opaque"
+  /** Whether a lamp is on in the room: true lights it whatever the hour, false keeps it dark. Absent is as the hour has it. */
+  lit?: boolean
+  /** How it is lit, when it is. */
+  light?: FacadeWindowLight
 }
 
 export interface DecorObject {
@@ -558,7 +601,7 @@ export interface DecorObject {
    * same way SightingEditorElement.importFromUrl already does). Undefined means no known recording
    * for that observer, or not applicable for any other kind. */
   sightingUrl?: string
-  /** Per-side window opacity, 0 (fully open — the pane is invisible, and DecorSystem.addRoom's own
+  /** Kind "vehicle": per-side window opacity, 0 (fully open — the pane is invisible, and DecorSystem.addRoom's own
    * interior wall panel is skipped there too, same as no window at all) to 100 (fully closed — a
    * solid-looking pane). Replaces an earlier discrete "none"/"closed"/"open" choice — an "open"
    * pane rendered as a flat OPAQUE dark rectangle, reading as a physically-blocked-up window
@@ -571,7 +614,9 @@ export interface DecorObject {
    * a window at all for this kind, and which of those can go all the way down to 0 (e.g. a
    * vehicle's front/behind windshield/rear window are fixed — see
    * FIXED_WINDOW_MIN_OPACITY_PERCENT). Not keyframed (unlike lit): a window doesn't change during
-   * a sighting the way a streetlight's photocell does. */
+   * a sighting the way a streetlight's photocell does. A building's windows are its facade's (see
+   * DecorFacade.windows): what an older recording states here for one is read without error, and
+   * no longer drawn. */
   windows?: Partial<Record<DecorSide, number>>
   /** Which side of this object the recording observer is positioned at, looking outward through
    * that side, if they're inside this object at all — see canHoldObserver above for which kinds
@@ -650,6 +695,9 @@ export interface DecorObject {
   /** Kind "building" only, meaningful once observerSide is set: which floor the observer is on, 0
    * (ground floor) up to floors. Ignored for every other kind, and while observerSide is absent. */
   occupiedFloor?: number
+  /** Kind "building" only, meaningful once observerSide is set: the bay of the window the witness stands at, from 1, counted from the left
+   * of someone outside facing that face (see FacadeWindowPlace). Absent is the middle bay. */
+  observerBay?: number
   /** Shape sourceIds (see Timeline.sourceIds/Shape) this decor object sits in front of, from the
    * observer's own reported viewpoint — occluding that shape wherever their screen positions line
    * up (see SceneRenderer.isScreenPointOccluded). Absent/empty (what every new decor object starts

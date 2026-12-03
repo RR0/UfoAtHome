@@ -97,7 +97,8 @@ export class DecorBaseParameterSets {
         type: "choice", key: "observerSide", label: "witnessLocation",
         choices: [], empty: "notPresent",
         optionsOf: (_view, context) => [...((context as DecorBaseContext | undefined)?.seats ?? [])],
-        visibleWhen: (_view, context) => (context as DecorBaseContext | undefined)?.traits.observerSide === true
+        // A building's is the window the witness stands at, with the inside of the building (see DecorParameterSets.interior).
+        visibleWhen: (_view, context) => (context as DecorBaseContext | undefined)?.traits.observerSide === true && (context as DecorBaseContext | undefined)?.kind !== "building"
       }
     ] satisfies ParameterSpec[])
   }

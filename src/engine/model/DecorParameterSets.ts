@@ -1,10 +1,17 @@
 import { Parameters } from "../interpretation/Parameters.js"
 import type { ChoiceParameter, NumberParameter, ParameterHolder, ParameterSet, ParameterSpec } from "../interpretation/Parameters.js"
 import type { DecorObject, DecorSide } from "./Decor.js"
-import { DEFAULT_BUILDING_FLOORS, decorSidesFor, FIXED_WINDOW_MIN_OPACITY_PERCENT, hasWindows, isWindowOpenable } from "./Decor.js"
+import { decorSidesFor, DEFAULT_BUILDING_FLOORS, FIXED_WINDOW_MIN_OPACITY_PERCENT, isWindowOpenable } from "./Decor.js"
+import { FacadeLayout } from "./FacadeLayout.js"
 import { DecorTraits } from "./DecorTraits.js"
 import type { ModelParameters } from "./DecorTraits.js"
 import type { SaidText } from "./SaidText.js"
+
+/** What the editor knows of the building on show that its fields need: the facade it is drawn with, and whether its windows can be stated one by one. */
+export interface DecorParameterContext {
+  facade?: FacadeLayout
+  windows?: boolean
+}
 
 /**
  * What a decor object lets an author set beyond where it stands and how big it is, said as a
@@ -39,6 +46,7 @@ export class DecorParameterSets {
   }
 
   private static readonly WINDOWS = "windows"
+  private static readonly INTERIOR = "interior"
   private static readonly BUILDING = "building"
   private static readonly BRIDGE = "bridge"
   private static readonly RAILING = "railing"
@@ -53,8 +61,8 @@ export class DecorParameterSets {
   static of(object: Pick<DecorObject, "kind" | "model" | "observerSide">, published?: ModelParameters): ParameterSet | undefined {
     const parameters: ParameterSpec[] = []
     const model = DecorTraits.drawnAsModel(object)
-    if (!model && object.kind === "building") parameters.push(...DecorParameterSets.floors(), ...DecorParameterSets.walls(), ...DecorParameterSets.roof())
-    if (!model && hasWindows(object.kind)) parameters.push(...DecorParameterSets.windows(object.kind))
+    if (!model && object.kind === "building") parameters.push(...DecorParameterSets.floors(), ...DecorParameterSets.walls(), ...DecorParameterSets.roof(), ...DecorParameterSets.interior())
+    if (!model && object.kind === "vehicle") parameters.push(...DecorParameterSets.windows(object.kind))
     if (object.kind === "vehicle") parameters.push(...DecorParameterSets.engine())
     if (object.kind === "observer") parameters.push(...DecorParameterSets.observerRecording())
     if (object.kind === "aircraft") parameters.push(...DecorParameterSets.aircraftSound(published))
@@ -66,22 +74,138 @@ export class DecorParameterSets {
     return { kind: `decor-${object.kind}`, title: "properties", parameters }
   }
 
-  /** The floors of a building, and the one the observer is on. */
+  /** The floors of a building. */
   private static floors(): NumberParameter[] {
-    const floorsOf = (element: ParameterHolder) => (Parameters.read(element, "floors") as number | undefined) ?? DEFAULT_BUILDING_FLOORS
+    return [{
+      type: "number", key: "floors", min: 0, max: 20, step: 1, effective: () => DEFAULT_BUILDING_FLOORS,
+      label: "floors",
+      hint: "upperStoriesAboveTheGround",
+      group: DecorParameterSets.BUILDING
+    }]
+  }
+
+  /** What a face of a building is called: its sides' names (see sideLabel). */
+  private static readonly FACE_CHOICES = FacadeLayout.FACES.map(face => ({ value: face, label: DecorParameterSets.SIDE_LABELS[face] as SaidText }))
+
+  /** The facade the editor shows the building with, when it is drawn from one (see DecorParameterContext). */
+  private static layoutOf(context: unknown): FacadeLayout | undefined {
+    return (context as DecorParameterContext | undefined)?.facade
+  }
+
+  /** The floors of a facade, from 0, or of the box's floors where it has none. */
+  private static floorBounds(element: ParameterHolder, context: unknown): { max: number } {
+    const layout = DecorParameterSets.layoutOf(context)
+    return { max: layout ? layout.levels - 1 : (Parameters.read(element, "floors") as number | undefined) ?? DEFAULT_BUILDING_FLOORS }
+  }
+
+  /** The bays of a face, from 1. */
+  private static bayBounds(face: unknown, context: unknown): { max: number } {
+    const layout = DecorParameterSets.layoutOf(context)
+    const known = FacadeLayout.FACES.find(candidate => candidate === face)
+    return { max: layout && known ? layout.faces[known].bays : 20 }
+  }
+
+  /**
+   * The inside of a building: where the witness stands (at which window, on which face, floor and bay, looking which way), and the windows of
+   * the facade one at a time (see DecorFacade.windows), the one shown named by its face, floor and bay (picked in the scene, or typed). The
+   * editor's view of the building carries the one shown as `window` (see FacadeWindowView).
+   */
+  private static interior(): ParameterSpec[] {
+    const group: SaidText = DecorParameterSets.INTERIOR
+    const inside = (element: ParameterHolder) => Parameters.read(element, "observerSide") !== undefined
+    const settable = (_element: ParameterHolder, context?: unknown) => (context as DecorParameterContext | undefined)?.windows === true
+    const lampOn = (element: ParameterHolder, context?: unknown) => settable(element, context) && Parameters.read(element, "window.lamp") !== "off"
     return [
       {
-        type: "number", key: "floors", min: 0, max: 20, step: 1, effective: () => DEFAULT_BUILDING_FLOORS,
-        label: "floors",
-        hint: "upperStoriesAboveTheGround",
-        group: DecorParameterSets.BUILDING
+        type: "choice", key: "observerSide", group, label: "witnessAtAWindowOn", empty: "notPresent",
+        hint: "theFaceOfTheWindowThe",
+        choices: DecorParameterSets.FACE_CHOICES
       },
       {
-        type: "number", key: "occupiedFloor", min: 0, max: 20, step: 1, effective: () => 0,
-        bounds: element => ({ max: floorsOf(element) }),
+        type: "number", key: "occupiedFloor", min: 0, max: 200, step: 1, effective: () => 0, group,
+        bounds: DecorParameterSets.floorBounds,
         label: "occupiedFloor",
         hint: "theFloorTheWitnessIs",
-        group: DecorParameterSets.BUILDING
+        visibleWhen: inside
+      },
+      {
+        type: "number", key: "observerBay", min: 1, max: 200, step: 1, group,
+        effective: (element, context) => {
+          const layout = DecorParameterSets.layoutOf(context)
+          const face = FacadeLayout.FACES.find(candidate => candidate === Parameters.read(element, "observerSide"))
+          return layout && face ? layout.middleBay(face) : undefined
+        },
+        bounds: (element, context) => ({ min: 1, ...DecorParameterSets.bayBounds(Parameters.read(element, "observerSide"), context) }),
+        label: "bay",
+        hint: "theBayCountedFromThe",
+        visibleWhen: (element, context) => inside(element) && DecorParameterSets.layoutOf(context) !== undefined
+      },
+      {
+        type: "choice", key: "observerFacing", group, label: "looksToward", empty: "throughThatWindow",
+        choices: DecorParameterSets.FACE_CHOICES,
+        visibleWhen: inside
+      },
+      {
+        type: "choice", key: "window.face", group, subgroup: "window", required: true, label: "windowOn",
+        hint: "theWindowShownPickIt",
+        choices: DecorParameterSets.FACE_CHOICES,
+        visibleWhen: settable
+      },
+      {
+        type: "number", key: "window.floor", min: 0, max: 200, step: 1, required: true, group, subgroup: "window",
+        bounds: DecorParameterSets.floorBounds,
+        label: "windowFloor",
+        visibleWhen: settable
+      },
+      {
+        type: "number", key: "window.bay", min: 1, max: 200, step: 1, required: true, group, subgroup: "window",
+        bounds: (element, context) => ({ min: 1, ...DecorParameterSets.bayBounds(Parameters.read(element, "window.face"), context) }),
+        label: "windowBay",
+        visibleWhen: settable
+      },
+      { type: "boolean", key: "window.open", group, subgroup: "window", label: "open", visibleWhen: settable },
+      {
+        type: "choice", key: "window.shutters", group, subgroup: "window", label: "shutters", empty: "shuttersOpen",
+        hint: "closedShuttersHideThe",
+        choices: [{ value: "closed", label: "shuttersClosed" }],
+        visibleWhen: settable
+      },
+      {
+        type: "choice", key: "window.curtains", group, subgroup: "window", label: "curtains", empty: "curtainsAssumed",
+        hint: "aSheerOneLetsThe",
+        choices: [
+          { value: "none", label: "noCurtains" },
+          { value: "sheer", label: "sheer" },
+          { value: "opaque", label: "opaque" }
+        ],
+        visibleWhen: settable
+      },
+      {
+        type: "choice", key: "window.lamp", group, subgroup: "window", label: "lamp", empty: "byTheHour",
+        hint: "whetherALampIsOn",
+        choices: [
+          { value: "on", label: "on" },
+          { value: "off", label: "off" }
+        ],
+        visibleWhen: settable
+      },
+      {
+        type: "choice", key: "window.light.level", group, subgroup: "window", label: "brightness", empty: "varied",
+        choices: [
+          { value: "dim", label: "dim" },
+          { value: "normal", label: "normal" },
+          { value: "bright", label: "bright" }
+        ],
+        visibleWhen: lampOn
+      },
+      {
+        type: "choice", key: "window.light.tint", group, subgroup: "window", label: "lightColour", empty: "varied",
+        hint: "aBulbSWarmLight",
+        choices: [
+          { value: "warm", label: "warm" },
+          { value: "cold", label: "cold" }
+        ],
+        visibleWhen: lampOn
       }
     ]
   }
@@ -150,7 +274,7 @@ export class DecorParameterSets {
     ]
   }
 
-  /** The opacity of the window on each side, 0 (open) to 100 (shut), empty for no window there. A fixed pane never opens. */
+  /** The opacity of a vehicle's window on each side, 0 (open) to 100 (shut), empty for no window there. A fixed pane never opens. */
   private static windows(kind: DecorObject["kind"]): NumberParameter[] {
     return decorSidesFor(kind).map((side): NumberParameter => ({
       type: "number", key: `windows.${side}`, step: 5, unit: "%",

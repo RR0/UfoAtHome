@@ -92,6 +92,12 @@ vi.mock("../../src/render3d/SceneRenderer.js", () => ({
     decorDistanceM() {
       return undefined
     }
+    pickFacadeWindowAt(): undefined {
+      return undefined
+    }
+    windowScreenQuad(): undefined {
+      return undefined
+    }
     decorScreenBox(): undefined {
       return undefined
     }

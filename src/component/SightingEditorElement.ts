@@ -44,6 +44,9 @@ import { ParameterForm, ParameterTarget } from "./ParameterForm.js"
 import type { PositionPlace } from "./ParameterForm.js"
 import type { PositionFrame, PositionReference, SaidPosition } from "../engine/model/SaidPosition.js"
 import { DecorParameterSets } from "../engine/model/DecorParameterSets.js"
+import type { DecorParameterContext } from "../engine/model/DecorParameterSets.js"
+import { FacadeWindowView } from "../engine/model/FacadeLayout.js"
+import type { FacadeWindowPlace } from "../engine/model/Decor.js"
 import { DecorBase } from "../engine/model/DecorBase.js"
 import type { DecorBaseContext } from "../engine/model/DecorBase.js"
 import { DecorBaseParameterSets } from "../engine/model/DecorBaseParameterSets.js"
@@ -1211,6 +1214,8 @@ export class SightingEditorElement extends HTMLElement {
     pressedDecorId?: string
     /** The body the press landed on, if any: released without moving, it is selected in the Bodies part of the Phenomenon group. */
     pressedBodyId?: string
+    /** The window of a building's facade the press landed on, if any: released without moving, it is the window the Interior fields show. */
+    pressedWindow?: { decorId: string, place: FacadeWindowPlace }
     /** Whether the pointer has left the press point by more than a click's jitter. */
     moved?: boolean
   }
@@ -1292,9 +1297,11 @@ export class SightingEditorElement extends HTMLElement {
   private readonly handleDragPointerUp = () => {
     const clicked = this.cameraDragState && !this.cameraDragState.moved ? this.cameraDragState.pressedDecorId : undefined
     const clickedBody = this.cameraDragState && !this.cameraDragState.moved ? this.cameraDragState.pressedBodyId : undefined
+    const clickedWindow = this.cameraDragState && !this.cameraDragState.moved ? this.cameraDragState.pressedWindow : undefined
     this.endDrag()
     if (clickedBody !== undefined) this.showBody(clickedBody)
     if (clicked !== undefined) {
+      if (clickedWindow?.decorId === clicked) this.pickedWindow = clickedWindow
       this.selectDecor(clicked)
       this.revealDecorPanel()
       this.flash(this.shadow.querySelector("#decor-item label, #decor-item .field"))
@@ -11390,21 +11397,47 @@ export class SightingEditorElement extends HTMLElement {
     }
     this.decorParametersShownFor = signature
     const id = decor.id
+    // A building's windows are edited one at a time, the one on show carried by the view as `window` (see FacadeWindowView).
+    const shown = (candidate: DecorObject) => DecorSystem.hasSettableWindows(candidate) ? FacadeWindowView.of(candidate, this.windowShownIn(candidate)) : candidate
     const target = new ParameterTarget(
-      () => this.ufoElement.sighting.decor.find(candidate => candidate.id === id) as unknown as ParameterHolder | undefined,
+      () => {
+        const candidate = this.ufoElement.sighting.decor.find(found => found.id === id)
+        return candidate && shown(candidate) as unknown as ParameterHolder
+      },
       apply => {
         const sighting = this.ufoElement.sighting
         sighting.decor = sighting.decor.map(candidate => {
           if (candidate.id !== id) return candidate
-          const draft = structuredClone(candidate)
+          if (!DecorSystem.hasSettableWindows(candidate)) {
+            const draft = structuredClone(candidate)
+            apply(draft as unknown as ParameterHolder)
+            return draft
+          }
+          const draft = structuredClone(FacadeWindowView.of(candidate, this.windowShownIn(candidate)))
           apply(draft as unknown as ParameterHolder)
-          return draft
+          const { decor: edited, place } = FacadeWindowView.applied(draft, this.windowShownIn(candidate))
+          this.pickedWindow = { decorId: id, place }
+          return edited
         })
+      },
+      (): DecorParameterContext => {
+        const candidate = this.ufoElement.sighting.decor.find(found => found.id === id)
+        return candidate ? { facade: DecorSystem.facadeLayoutOf(candidate), windows: DecorSystem.hasSettableWindows(candidate) } : {}
       })
     this.decorParameterForm.show(set, target, () => {
       this.syncDecorVisibility()
       this.ufoElement.refresh()
     })
+  }
+
+  /** The window of a building's facade its Interior fields show: the one picked (in the scene or in the fields), or the witness's, or the first. */
+  private pickedWindow?: { decorId: string, place: FacadeWindowPlace }
+
+  private windowShownIn(decor: DecorObject): FacadeWindowPlace {
+    const layout = DecorSystem.facadeLayoutOf(decor)
+    const picked = this.pickedWindow?.decorId === decor.id ? this.pickedWindow.place : undefined
+    const place = picked ?? (layout && DecorSystem.witnessWindowOf(decor, layout)) ?? { face: "front" as const, floor: 0, bay: 1 }
+    return layout ? layout.clamp(place) : place
   }
 
   /** Called wherever the kind-dependent rows are re-gated: what applies to the object may have changed. */
@@ -13190,10 +13223,17 @@ export class SightingEditorElement extends HTMLElement {
         // it too: the press starts the same drag as over bare ground, and only a press released
         // without moving is taken as the click that selects it (see endDrag) — and opens the
         // Environment group, where the object is framed and carried, as a click on a shape opens its own.
+        // A building's window under the press is the one its Interior fields show, once the press is a click (see handleDragPointerUp).
+        const ndc = this.ndcOf(event)
+        const window = ndc ? this.sceneElement.pickFacadeWindowAt(ndc.x, ndc.y) : undefined
         if (playing) {
+          if (window?.decorId === decorId) this.pickedWindow = window
           this.selectDecor(decorId)
           this.revealDecorPanel()
-        } else this.beginCameraDrag(point, decorId)
+        } else {
+          this.beginCameraDrag(point, decorId)
+          if (this.cameraDragState && window?.decorId === decorId) this.cameraDragState.pressedWindow = window
+        }
         return
       }
       // Nothing at all under the pointer to select/move — the "landscape" itself becomes the drag
@@ -13873,6 +13913,12 @@ export class SightingEditorElement extends HTMLElement {
   private readonly paintDecorOverlay = (renderer: CanvasRenderer): void => {
     const bounds = this.decorCanvasBounds()
     if (bounds) renderer.paintGroupHandles(bounds)
+    // The window its Interior fields show, framed on the building (a witness's own building too, seen from another's window).
+    const decor = this.ufoElement.sighting.decor.find(d => d.id === this.currentDecorId)
+    if (!decor || !DecorSystem.hasSettableWindows(decor)) return
+    const quad = this.sceneElement.windowScreenQuad(decor.id, this.windowShownIn(decor))
+    const canvas = this.ufoElement.canvasElement
+    if (quad) renderer.paintWindowFrame(quad.map(point => ({ x: (point.x + 1) / 2 * canvas.width, y: (1 - point.y) / 2 * canvas.height })))
   }
 
   /** What a size field states, or else what the object is drawn at (its placeholder). */

@@ -100,6 +100,12 @@ vi.mock("../../src/render3d/SceneRenderer.js", () => ({
     decorDistanceM() {
       return undefined
     }
+    pickFacadeWindowAt(): undefined {
+      return undefined
+    }
+    windowScreenQuad(): undefined {
+      return undefined
+    }
     decorScreenBox(): undefined {
       return undefined
     }
@@ -4362,13 +4368,14 @@ describe("SightingEditorElement decor group", () => {
     expect(element.sightingData.decor![0].sightingUrl).toBe("https://example.org/observer-2/sighting.json")
   })
 
-  it("gives a freshly created building/vehicle real windows on every side by default (50%, or FIXED_WINDOW_MIN_OPACITY_PERCENT on a fixed side) instead of starting as a windowless box", async () => {
+  it("gives a freshly created vehicle real windows on every side by default (50%, or FIXED_WINDOW_MIN_OPACITY_PERCENT on a fixed side) instead of starting as a windowless box, and a building none of its own", async () => {
     const element = await mount()
     const shadow = element.shadowRoot!
     let kind = "building"
     kind = "building"
     ;(shadow.getElementById(`option-decor-${kind}`) as HTMLButtonElement).click()
-    expect(element.sightingData.decor![0].windows).toEqual({ front: 50, behind: 50, left: 50, right: 50 })
+    // A building's windows are its facade's (see DecorFacade.windows): nothing to state for one just added.
+    expect(element.sightingData.decor![0].windows).toBeUndefined()
 
     kind = "vehicle"
     ;(shadow.getElementById(`option-decor-${kind}`) as HTMLButtonElement).click()
@@ -4382,21 +4389,34 @@ describe("SightingEditorElement decor group", () => {
     })
   })
 
-  it("writes the 4 window opacity inputs back onto the selected decor object's windows record, leaving the other (already-defaulted) sides alone — empty means no window at all", async () => {
+  it("writes the state of the window on show into the building's facade, the window named by its face, its floor and its bay, and takes it away once it states nothing again", async () => {
     const element = await mount()
     const shadow = element.shadowRoot!
-    let kind = "building"
-    kind = "building"
-    ;(shadow.getElementById(`option-decor-${kind}`) as HTMLButtonElement).click()
+    ;(shadow.getElementById("option-decor-building") as HTMLButtonElement).click()
+    const set = (id: string, value: string) => {
+      const field = shadow.getElementById(`decorParam.${id}`) as HTMLInputElement | HTMLSelectElement
+      field.value = value
+      field.dispatchEvent(new Event("input", { bubbles: true }))
+    }
 
-    const frontInput = shadow.getElementById("decorParam.windows.front") as HTMLInputElement
-    frontInput.value = "0"
-    frontInput.dispatchEvent(new Event("input"))
-    const leftInput = shadow.getElementById("decorParam.windows.left") as HTMLInputElement
-    leftInput.value = "80"
-    leftInput.dispatchEvent(new Event("input"))
+    set("window.face", "left")
+    set("window.floor", "1")
+    set("window.bay", "2")
+    set("window.shutters", "closed")
+    set("window.lamp", "on")
+    expect(element.sightingData.decor![0].facade?.windows).toEqual([{ face: "left", floor: 1, bay: 2, shutters: "closed", lit: true }])
 
-    expect(element.sightingData.decor![0].windows).toEqual({ front: 0, behind: 50, left: 80, right: 50 })
+    // Another window shown, the first stays as it was set.
+    set("window.bay", "1")
+    expect((shadow.getElementById("decorParam.window.shutters") as HTMLSelectElement).value).toBe("")
+    set("window.curtains", "opaque")
+    expect(element.sightingData.decor![0].facade?.windows).toHaveLength(2)
+
+    set("window.curtains", "")
+    set("window.bay", "2")
+    set("window.shutters", "")
+    set("window.lamp", "")
+    expect(element.sightingData.decor![0].facade).toBeUndefined()
   })
 
   it("clamps a fixed (non-openable) side's opacity up to FIXED_WINDOW_MIN_OPACITY_PERCENT even if a lower value is typed, but leaves an openable door window free down to 0", async () => {
@@ -4430,27 +4450,28 @@ describe("SightingEditorElement decor group", () => {
     })
   })
 
-  it("shows the Occupied floor row alongside Floors as soon as it's a building, even before a observer location is picked", async () => {
+  it("asks where in a building the witness stands in its Interior: their window's face first, then its floor and its bay", async () => {
     const element = await mount()
     const shadow = element.shadowRoot!
-    let kind = "building"
-    kind = "building"
-    ;(shadow.getElementById(`option-decor-${kind}`) as HTMLButtonElement).click()
+    ;(shadow.getElementById("option-decor-building") as HTMLButtonElement).click()
 
     const occupiedFloorInput = shadow.getElementById("decorParam.occupiedFloor") as HTMLInputElement
+    expect(occupiedFloorInput.closest("label")!.hidden).toBe(true)
+    // The seat of the state fieldset is a vehicle's: a building's is in its Interior.
+    expect(shadow.getElementById("decorState.observerSide")!.closest("label")!.hidden).toBe(true)
+
+    const observerSideSelect = shadow.getElementById("decorParam.observerSide") as HTMLSelectElement
+    observerSideSelect.value = "front"
+    observerSideSelect.dispatchEvent(new Event("input", { bubbles: true }))
     expect(occupiedFloorInput.closest("label")!.hidden).toBe(false)
+    expect(element.sightingData.decor![0].observerSide).toBe("front")
 
     occupiedFloorInput.value = "1"
     occupiedFloorInput.dispatchEvent(new Event("input"))
-    expect(element.sightingData.decor![0].occupiedFloor).toBe(1)
-
-    const observerSideSelect = shadow.getElementById("decorState.observerSide") as HTMLSelectElement
-    observerSideSelect.value = "front"
-    observerSideSelect.dispatchEvent(new Event("input", { bubbles: true }))
-
-    expect(occupiedFloorInput.closest("label")!.hidden).toBe(false)
-    expect(element.sightingData.decor![0].observerSide).toBe("front")
-    expect(element.sightingData.decor![0].occupiedFloor).toBe(1) // the pre-set floor survives picking a location
+    const bayInput = shadow.getElementById("decorParam.observerBay") as HTMLInputElement
+    bayInput.value = "1"
+    bayInput.dispatchEvent(new Event("input"))
+    expect(element.sightingData.decor![0]).toMatchObject({ observerSide: "front", occupiedFloor: 1, observerBay: 1 })
   })
 
   it("never writes floors/occupiedFloor/observerSide onto a non-building/non-observer-holding kind, even if the shared inputs still display a leftover value from a previously selected building", async () => {

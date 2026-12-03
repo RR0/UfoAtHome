@@ -506,6 +506,19 @@ export class CanvasRenderer {
     this.paintHandleFrame(ShapeHandles.handlePointsFor({ bounds, angle: 0 }), { includeRotate: true })
   }
 
+  /** The window of a building the editor shows (see SightingEditorElement.paintDecorOverlay): its glass outlined, in canvas pixels. */
+  paintWindowFrame(corners: ReadonlyArray<{ x: number, y: number }>): void {
+    const ctx = this.ctx
+    ctx.save()
+    ctx.strokeStyle = "#ffc400"
+    ctx.lineWidth = 2
+    ctx.beginPath()
+    corners.forEach((point, index) => index === 0 ? ctx.moveTo(point.x, point.y) : ctx.lineTo(point.x, point.y))
+    ctx.closePath()
+    ctx.stroke()
+    ctx.restore()
+  }
+
   private paintOutline(points: Record<HandleId, { x: number; y: number }>): void {
     this.ctx.strokeStyle = "lightgray"
     this.ctx.beginPath()

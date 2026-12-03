@@ -4,7 +4,8 @@ import type { Material, Object3D } from "three"
 import type { ModelParameters } from "../engine/model/DecorTraits.js"
 import { DecorBase } from "../engine/model/DecorBase.js"
 import { LightRigs } from "../engine/model/LightRig.js"
-import type { DecorFacade, DecorKind, DecorLight, DecorObject, DecorSide, DecorSize, MeasuredDecorSize, StreetLampSpec } from "../engine/model/Decor.js"
+import type { DecorFacade, DecorKind, DecorLight, DecorObject, DecorSide, DecorSize, FacadeFace, FacadeWindow, FacadeWindowPlace, MeasuredDecorSize, StreetLampSpec } from "../engine/model/Decor.js"
+import { FacadeLayout, FacadeWindows } from "../engine/model/FacadeLayout.js"
 import { canHoldObserver, DECOR_LAMP_CANDELA, decorModelOf, DEFAULT_BUILDING_FLOORS, isLightOnAt, lightOnFractionBetween, lightStateAt } from "../engine/model/Decor.js"
 import type { RgbColor } from "./skyColors.js"
 import { BridgeGeometry } from "./BridgeGeometry.js"
@@ -893,6 +894,16 @@ export class DecorSystem {
   static occupantView(object: DecorObject, headingDeg = object.headingDeg): { x: number; z: number; eyeY: number; headingDeg: number } {
     const side = object.observerSide
     if (!side) throw new Error("occupantView requires object.observerSide to be set")
+    const facade = DecorSystem.facadeLayoutOf(object)
+    const place = facade && DecorSystem.witnessWindowOf(object, facade)
+    if (facade && place) {
+      // At the window they stand at, a little inside the room behind it (see addFacadeRoom), at a standing eye's height over its floor.
+      const foot = facade.footOf(place)
+      const { outward } = facade.frameOf(place.face)
+      const inset = Math.min(BUILDING_OBSERVER_INSET, DecorSystem.roomDepthOf(facade, place.face) / 2)
+      const lookDeg = (headingDeg ?? 0) - SIDE_YAW_RAD[object.observerFacing ?? side] / DEG_TO_RAD
+      return { x: foot.x - outward[0] * inset, z: foot.z - outward[1] * inset, eyeY: foot.y + EYE_HEIGHT_M, headingDeg: lookDeg }
+    }
     const { x, z } =
       object.kind === "vehicle"
         ? sideOffset(side, VEHICLE_CABIN_HALF_WIDTH, VEHICLE_CABIN_HALF_DEPTH, VEHICLE_OBSERVER_INSET)
@@ -1180,11 +1191,46 @@ export class DecorSystem {
   /** The wall of a facade that states no colour. */
   private static readonly PLASTER = "#d3cab8"
 
-  /** Whether the walls of this building are drawn from its facade (see DecorFacade) at the size it states, never stretched: a stated size, no observer inside. */
+  /**
+   * Whether the walls of this building are drawn from its facade (see DecorFacade) at its size, never stretched: the size it states, or the
+   * built-in shape's where it states none. A witness inside stands at one of its windows (see witnessWindowOf): the building is the same seen from
+   * the street and from the room, the one the box drew with a window a side was another building.
+   */
   private static hasFacade(object: DecorObject): boolean {
-    return object.kind === "building" && DecorSystem.facadeOf(object) !== undefined && !object.observerSide
-      && object.sizeM?.widthM !== undefined && object.sizeM.lengthM !== undefined && object.sizeM.heightM !== undefined
+    return object.kind === "building" && DecorSystem.facadeOf(object) !== undefined
   }
+
+  /** How the walls of a building drawn from its facade are cut into faces, floors and bays (see FacadeLayout); none for a building drawn as the box. */
+  static facadeLayoutOf(object: DecorObject): FacadeLayout | undefined {
+    if (!DecorSystem.hasFacade(object)) return undefined
+    const facade = DecorSystem.facadeOf(object)!
+    const size = DecorSystem.sizeOf(object)
+    // A height nobody stated is the walls' own, its floors', and a roof stands above them (see addRoof).
+    const wallsM = object.sizeM?.heightM === undefined ? size.heightM : DecorSystem.wallHeightOf(object, size.heightM)
+    return new FacadeLayout(size.widthM, size.lengthM, wallsM, facade.openings === "lancet", facade.storeyM)
+  }
+
+  /** Whether the windows of this building can be stated one by one (see DecorFacade.windows): a facade of a house's or an old building's. */
+  static hasSettableWindows(object: DecorObject): boolean {
+    const facade = DecorSystem.facadeOf(object)
+    return facade !== undefined && DecorSystem.hasFacade(object) && !DecorSystem.isBare(facade) && facade.openings !== "lancet"
+  }
+
+  /** The window the witness stands at in a building drawn from its facade: the face of their side, their floor, their bay or the middle one. */
+  static witnessWindowOf(object: DecorObject, layout: FacadeLayout): FacadeWindowPlace | undefined {
+    const side = object.observerSide
+    if (!side || !(FacadeLayout.FACES as readonly string[]).includes(side)) return undefined
+    const face = side as FacadeFace
+    return layout.clamp({ face, floor: object.occupiedFloor ?? 0, bay: object.observerBay ?? layout.middleBay(face) })
+  }
+
+  /** How deep the room behind a witness's window is: four metres, or less in a building too shallow for it. */
+  private static roomDepthOf(layout: FacadeLayout, face: FacadeFace): number {
+    const across = face === "front" || face === "behind" ? layout.lengthM : layout.widthM
+    return Math.max(1, Math.min(DecorSystem.ROOM_DEPTH_M, across - 0.3))
+  }
+
+  private static readonly ROOM_DEPTH_M = 4
 
   /**
    * The facade a building is drawn with: the one it states, or else a house's (a window every three metres of every floor, a door) where its
@@ -1199,10 +1245,10 @@ export class DecorSystem {
     // "none" is the author's: the plain box, whatever its height.
     if (object.facade?.openings === "none") return undefined
     if (object.facade) return object.facade
-    const heightM = object.sizeM?.heightM
-    if (heightM === undefined) return undefined
+    // A height nobody stated is the walls' of the built-in shape, its floors' (see naturalSize), with any roof above them (see addRoof).
+    const stated = object.sizeM?.heightM
     // The walls as tall as they are, not held to a storey as wallHeightOf holds them for drawing.
-    const wallsM = heightM - (object.roof ? RoofGeometry.normalised(object.roof).riseM : 0)
+    const wallsM = stated === undefined ? DecorSystem.naturalSize("building", object.floors).heightM : stated - (object.roof ? RoofGeometry.normalised(object.roof).riseM : 0)
     return wallsM >= BUILDING_FLOOR_HEIGHT ? DecorSystem.HOUSE_FACADE : undefined
   }
 
@@ -1220,7 +1266,10 @@ export class DecorSystem {
     const size = DecorSystem.sizeOf(object)
     const facade = DecorSystem.facadeOf(object)!
     const kind = facade.openings === "tall" || facade.openings === "lancet" ? facade.openings : undefined
-    const geometry = FacadeGeometry.build(size.widthM, size.lengthM, DecorSystem.wallHeightOf(object, size.heightM), !DecorSystem.isBare(facade), object.eastM * 7.31 + object.northM * 3.17, kind, facade.storeyM)
+    const layout = DecorSystem.facadeLayoutOf(object)!
+    const witness = DecorSystem.witnessWindowOf(object, layout)
+    const geometry = FacadeGeometry.build(size.widthM, size.lengthM, layout.heightM, !DecorSystem.isBare(facade), object.eastM * 7.31 + object.northM * 3.17, kind,
+      facade.storeyM, facade.windows, witness)
     if (facade.closedAtNight) {
       // A window is lit where its rank is under the share of those lit: ranks stretched over a wider span light a smaller share of them, the same rule.
       const ranks = geometry.getAttribute("litRank")
@@ -1234,17 +1283,146 @@ export class DecorSystem {
     material.onBeforeCompile = shader => {
       shader.uniforms.uLitShare = DecorSystem.litWindowShare
       shader.uniforms.uWindowLuminance = DecorSystem.windowLuminance
-      shader.vertexShader = `attribute float litRank;\nvarying float vLitRank;\n${shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvLitRank = litRank;")}`
-      shader.fragmentShader = `uniform float uLitShare;\nuniform float uWindowLuminance;\nvarying float vLitRank;\n${shader.fragmentShader.replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
-  totalEmissiveRadiance *= step(vLitRank, uLitShare) * uWindowLuminance * ${DecorSystem.WINDOW_VARIETY_GLSL};`)}`
+      shader.vertexShader = `attribute float litRank;\nattribute vec3 windowLight;\nattribute vec3 windowCover;\nvarying float vLitRank;\nvarying vec3 vWindowLight;\nvarying vec3 vWindowCover;\n${shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvLitRank = litRank;\nvWindowLight = windowLight;\nvWindowCover = windowCover;")}`
+      shader.fragmentShader = `uniform float uLitShare;\nuniform float uWindowLuminance;\nvarying float vLitRank;\nvarying vec3 vWindowLight;\nvarying vec3 vWindowCover;\n${shader.fragmentShader.replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+${DecorSystem.WINDOW_STATE_GLSL}`)}`
     }
     // One program for every facade, whatever its colour: the share is a uniform they all hold.
     material.customProgramCacheKey = () => "facade-lit-windows"
     const mesh = new Mesh(geometry, material)
     mesh.castShadow = true
     mesh.receiveShadow = true
+    mesh.userData = { facade: true }
     group.add(mesh)
+    if (witness) DecorSystem.addFacadeRoom(group, object, layout, witness, kind === "tall" ? FacadeTexture.TALL : FacadeTexture.UPPER)
     return group
+  }
+
+  /** The window of a facade at a point a ray met it (in the scene's frame), if what it met is a facade's wall (see buildFacade). */
+  static windowAt(object: DecorObject, hit: Object3D, point: Vector3): FacadeWindowPlace | undefined {
+    if (!hit.userData.facade) return undefined
+    const layout = DecorSystem.facadeLayoutOf(object)
+    if (!layout) return undefined
+    const local = hit.worldToLocal(point.clone())
+    return layout.placeAt(local.x, local.y, local.z)
+  }
+
+  /** The four corners of the glass of a window of the object's facade, in the object's own frame (before its heading), a little proud of the wall. */
+  static windowCorners(object: DecorObject, place: FacadeWindowPlace): Vector3[] | undefined {
+    const layout = DecorSystem.facadeLayoutOf(object)
+    if (!layout) return undefined
+    const at = layout.clamp(place)
+    const foot = layout.footOf(at)
+    const { direction, outward } = layout.frameOf(at.face)
+    const glass = FacadeTexture.glassOf(DecorSystem.facadeOf(object)?.openings === "tall" ? FacadeTexture.TALL : FacadeTexture.UPPER)
+    const half = (glass.u1 - glass.u0) * layout.faces[at.face].bayM / 2
+    const proud = 0.05
+    const corner = (across: number, up: number) =>
+      new Vector3(foot.x + direction[0] * across + outward[0] * proud, foot.y + up * layout.floorM, foot.z + direction[1] * across + outward[1] * proud)
+    return [corner(-half, glass.v0), corner(half, glass.v0), corner(half, glass.v1), corner(-half, glass.v1)]
+  }
+
+  /** A shutter's paint, a curtain's cloth, in the renderer's linear colour. */
+  private static readonly SHUTTER_RGB: RgbColor = [0.2, 0.2, 0.18]
+  private static readonly OPAQUE_CURTAIN_RGB: RgbColor = [0.28, 0.22, 0.17]
+  private static readonly SHEER_CURTAIN_RGB: RgbColor = [0.55, 0.54, 0.5]
+  /** What share of the light behind it a pane of window glass takes away, and how much of the room's light a curtain lets through, against the
+   * curtain WINDOW_LUMINANCE_CD_M2 assumes (0.3 to 0.5): none at all, a sheer one, a lined one. */
+  private static readonly GLASS_OPACITY = 0.15
+  private static readonly CURTAIN_THROUGH: Readonly<Record<"none" | "sheer" | "opaque", number>> = { none: 2.5, sheer: 1, opaque: 0.15 }
+
+  /**
+   * What the facade's shader does with each window's state (see FacadeGeometry.stateOf), on the glass of the tile only: shutters closed paint it
+   * with a shutter's slats and keep its light in; an open window shows the dark of the room, not the sky in a pane; a curtain shows its cloth by
+   * day and dims the room's light by night. A window lit or dark whatever the hour, of a level or a colour of its own, is lit so.
+   */
+  private static get WINDOW_STATE_GLSL(): string {
+    const vec = (rgb: readonly number[]) => `vec3(${rgb.map(c => c.toFixed(4)).join(", ")})`
+    const float = (value: number) => value.toFixed(4)
+    const house = FacadeTexture.glassOf(FacadeTexture.UPPER)
+    const tall = FacadeTexture.glassOf(FacadeTexture.TALL)
+    const tiles = float(FacadeTexture.TILES)
+    const through = DecorSystem.CURTAIN_THROUGH
+    return `
+  float facadeTile = floor(vMapUv.x * ${tiles});
+  float acrossTile = fract(vMapUv.x * ${tiles});
+  bool tallTile = abs(facadeTile - ${float(FacadeTexture.TALL)}) < 0.5;
+  float isWindowTile = (facadeTile < ${float(FacadeTexture.GROUND_WINDOW)} + 0.5 || tallTile) ? 1.0 : 0.0;
+  float sill = tallTile ? ${float(tall.v0)} : ${float(house.v0)};
+  float head = tallTile ? ${float(tall.v1)} : ${float(house.v1)};
+  float onGlass = isWindowTile * step(${float(house.u0)}, acrossTile) * step(acrossTile, ${float(house.u1)}) * step(sill, vMapUv.y) * step(vMapUv.y, head);
+  float curtains = vWindowCover.x;
+  float shut = vWindowCover.y;
+  float opened = vWindowCover.z;
+  vec3 pane = diffuseColor.rgb * mix(1.0, 0.45, opened);
+  pane = curtains > 1.5 ? ${vec(DecorSystem.OPAQUE_CURTAIN_RGB)} : curtains > 0.5 ? mix(pane, ${vec(DecorSystem.SHEER_CURTAIN_RGB)}, 0.55) : pane;
+  pane = mix(pane, ${vec(DecorSystem.SHUTTER_RGB)} * (0.8 + 0.2 * step(0.5, fract((vMapUv.y - sill) * 60.0))), shut);
+  diffuseColor.rgb = mix(diffuseColor.rgb, pane, onGlass);
+  float litNow = vWindowLight.x > 0.5 ? 1.0 : (vWindowLight.x < -0.5 ? 0.0 : step(vLitRank, uLitShare));
+  float roomLevel = vWindowLight.y > 0.0 ? vWindowLight.y : ${DecorSystem.WINDOW_LEVEL_VARIETY_GLSL};
+  vec3 roomTint = vWindowLight.z > 1.5 ? ${vec(LampColour.ofTemperature(DecorSystem.COLD_ROOM_LIGHT_K))} : (vWindowLight.z > 0.5 ? ${vec(LampColour.ofTemperature(DecorSystem.ROOM_LIGHT_K))} : ${DecorSystem.WINDOW_TINT_VARIETY_GLSL});
+  float curtained = curtains < -0.5 ? 1.0 : (curtains < 0.5 ? ${float(through.none)} : (curtains < 1.5 ? ${float(through.sheer)} : ${float(through.opaque)}));
+  totalEmissiveRadiance *= litNow * uWindowLuminance * roomLevel * roomTint * curtained * mix(1.0, 1.25, opened) * (1.0 - shut);`
+  }
+
+  /**
+   * The room behind the window a witness stands at, cut out of the wall (see FacadeGeometry's `cut`): one bay wide, a floor high, four metres deep,
+   * seen from inside only (see addRoomPanel), with the wall round the window, what is in the window (glass, a curtain, a shutter: its state from
+   * DecorFacade.windows, as the street sees it), and the witness standing at it. Built in the frame of the window: its face looks out along -z.
+   */
+  private static addFacadeRoom(group: Group, object: DecorObject, layout: FacadeLayout, place: FacadeWindowPlace, tile: number): void {
+    const room = new Group()
+    const foot = layout.footOf(place)
+    room.position.set(foot.x, foot.y, foot.z)
+    room.rotation.y = SIDE_YAW_RAD[place.face]
+    const width = layout.faces[place.face].bayM
+    const height = layout.floorM
+    const depth = DecorSystem.roomDepthOf(layout, place.face)
+    const t = ROOM_PANEL_THICKNESS
+    addRoomPanel(room, width, t, depth, 0, t / 2, depth / 2, ROOM_FLOOR_CEILING_COLOR)
+    addRoomPanel(room, width, t, depth, 0, height - t / 2, depth / 2, ROOM_FLOOR_CEILING_COLOR)
+    addRoomPanel(room, width, height, t, 0, height / 2, depth - t / 2, ROOM_WALL_COLOR)
+    addRoomPanel(room, t, height, depth, -(width / 2 - t / 2), height / 2, depth / 2, ROOM_WALL_COLOR)
+    addRoomPanel(room, t, height, depth, width / 2 - t / 2, height / 2, depth / 2, ROOM_WALL_COLOR)
+    // The wall round the window, from inside: under its sill, over its head, either side of it.
+    const glass = FacadeTexture.glassOf(tile)
+    const sill = glass.v0 * height
+    const head = glass.v1 * height
+    const side = glass.u0 * width
+    const glassWidth = width - 2 * side
+    const glassHeight = head - sill
+    addRoomPanel(room, width, sill, t, 0, sill / 2, t / 2, ROOM_WALL_COLOR)
+    addRoomPanel(room, width, height - head, t, 0, (head + height) / 2, t / 2, ROOM_WALL_COLOR)
+    addRoomPanel(room, side, glassHeight, t, -(width - side) / 2, (sill + head) / 2, t / 2, ROOM_WALL_COLOR)
+    addRoomPanel(room, side, glassHeight, t, (width - side) / 2, (sill + head) / 2, t / 2, ROOM_WALL_COLOR)
+    const state: FacadeWindow | undefined = FacadeWindows.find(DecorSystem.facadeOf(object)?.windows, place)
+    const leaf = (rgb: RgbColor, z: number, opacity = 1): void => {
+      const material = new MeshLambertMaterial({ color: new Color(...rgb), side: DoubleSide })
+      if (opacity < 1) Object.assign(material, { transparent: true, opacity, depthWrite: false })
+      const mesh = new Mesh(new BoxGeometry(glassWidth, glassHeight, 0.02), material)
+      mesh.position.set(0, (sill + head) / 2, z)
+      if (opacity < 1) mesh.renderOrder = 2
+      room.add(mesh)
+    }
+    // Shutters are outside the glass, curtains inside it; the curtains a witness looks out through are none, unless the recording says so.
+    if (state?.shutters === "closed") leaf(DecorSystem.SHUTTER_RGB, -0.03)
+    if (state?.curtains === "opaque") leaf(DecorSystem.OPAQUE_CURTAIN_RGB, 0.2)
+    else if (state?.curtains === "sheer") leaf(DecorSystem.SHEER_CURTAIN_RGB, 0.2, 0.45)
+    if (!state?.open) {
+      // Dark and unlit, as a pane of the box was (see addWindowPane): glass takes a little of what is behind it away and adds none of its own.
+      const pane = new Mesh(new BoxGeometry(glassWidth, glassHeight, WINDOW_THICKNESS),
+        new MeshBasicMaterial({ color: new Color(...WINDOW_COLOR).multiplyScalar(PANE_DARKNESS), transparent: true, opacity: DecorSystem.GLASS_OPACITY, depthWrite: false }))
+      pane.position.set(0, (sill + head) / 2, 0.02)
+      pane.renderOrder = 2
+      room.add(pane)
+    }
+    // The witness, standing where the eye is put (see occupantView), turned to what they look at.
+    const figure = buildObserver()
+    figure.scale.setScalar(0.72)
+    figure.rotation.y = SIDE_YAW_RAD[object.observerFacing ?? place.face] - SIDE_YAW_RAD[place.face]
+    figure.position.set(0, 0, Math.min(BUILDING_OBSERVER_INSET, depth / 2))
+    room.add(figure)
+    group.add(room)
   }
 
   /** The share of its windows a place nobody is in at night lights, against a home's at the same hour (see DecorFacade.closedAtNight). */
@@ -1272,12 +1450,14 @@ export class DecorSystem {
   /**
    * One room is not another: by its rank (see FacadeGeometry), each window is lit from a third to twice the mean, in the colour of a room's lamp
    * (ROOM_LIGHT_K), one in seven in a colder light (COLD_ROOM_LIGHT_K), each of unit luminance (see LampColour). The mean of the factor is about one.
+   * A window that states its level or its colour (see DecorFacade.windows) has that one instead.
    */
-  private static get WINDOW_VARIETY_GLSL(): string {
+  private static readonly WINDOW_LEVEL_VARIETY_GLSL = "mix(0.35, 2.0, fract(vLitRank * 97.13) * fract(vLitRank * 97.13))"
+  private static get WINDOW_TINT_VARIETY_GLSL(): string {
     const vec = (rgb: readonly number[]) => `vec3(${rgb.map(c => c.toFixed(4)).join(", ")})`
     const warm = LampColour.ofTemperature(DecorSystem.ROOM_LIGHT_K)
     const cold = LampColour.ofTemperature(DecorSystem.COLD_ROOM_LIGHT_K)
-    return `(mix(0.35, 2.0, fract(vLitRank * 97.13) * fract(vLitRank * 97.13)) * mix(${vec(warm)}, ${vec(cold)}, step(0.86, fract(vLitRank * 53.71))))`
+    return `mix(${vec(warm)}, ${vec(cold)}, step(0.86, fract(vLitRank * 53.71)))`
   }
 
   /** The luminance of a lit window in the scene's light, set at every frame: what a candela per square metre is changes with the eye (see SceneRenderer.relativeScale). */
@@ -1300,7 +1480,8 @@ export class DecorSystem {
       DecorSystem.hasFacade(object)
         ? DecorSystem.buildFacade(object)
         : object.kind === "building"
-        ? buildBuilding(object.floors ?? DEFAULT_BUILDING_FLOORS, object.windows, object.observerSide, object.occupiedFloor, object.observerFacing)
+        // The box (a building that states no facade, see facadeOf): its windows are a facade's, and it has none but the witness's opening.
+        ? buildBuilding(object.floors ?? DEFAULT_BUILDING_FLOORS, object.observerSide ? { [object.observerSide]: 0 } : undefined, object.observerSide, object.occupiedFloor, object.observerFacing)
         : object.kind === "tree"
           ? buildTree()
           : object.kind === "shrub"

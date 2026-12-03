@@ -29,6 +29,8 @@ interface ParameterBase {
   summary?: SaidText
   /** The fields that go together are drawn together, under this heading. */
   group?: SaidText
+  /** A part of the group, framed within it under its own heading: the window shown, in a building's Interior. */
+  subgroup?: SaidText
   /** Whether the field applies to the element as it stands now (a floor to occupy needs a building). Drawn only while it does. */
   visibleWhen?: (element: ParameterHolder, context?: unknown) => boolean
 }
@@ -276,7 +278,7 @@ export class ParameterTexts {
         title: text(set.title),
         parameters: set.parameters.map(spec => {
           const shown = {
-            ...spec, label: text(spec.label), hint: text(spec.hint), summary: text(spec.summary), group: text(spec.group),
+            ...spec, label: text(spec.label), hint: text(spec.hint), summary: text(spec.summary), group: text(spec.group), subgroup: text(spec.subgroup),
             ...("placeholder" in spec ? { placeholder: text(spec.placeholder) } : {}),
             ...("empty" in spec ? { empty: text(spec.empty) } : {})
           } as ParameterSpec
@@ -305,7 +307,7 @@ export class ParameterTexts {
     }
     see(set.title)
     for (const spec of set.parameters) {
-      see(spec.label); see(spec.hint); see(spec.summary); see(spec.group)
+      see(spec.label); see(spec.hint); see(spec.summary); see(spec.group); see(spec.subgroup)
       if ("placeholder" in spec) see(spec.placeholder)
       if ("empty" in spec) see(spec.empty)
       if (spec.type === "choice") for (const choice of spec.choices) see(choice.label)

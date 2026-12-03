@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest"
+import { FacadeLayout } from "../../../src/engine/model/FacadeLayout.js"
 import { DecorParameterSets } from "../../../src/engine/model/DecorParameterSets.js"
 import { FIXED_WINDOW_MIN_OPACITY_PERCENT } from "../../../src/engine/model/Decor.js"
 import type { DecorKind } from "../../../src/engine/model/Decor.js"
@@ -8,9 +9,29 @@ import type { NumberParameter } from "../../../src/engine/interpretation/Paramet
 const keys = (kind: DecorKind, extra: object = {}) => DecorParameterSets.of({ kind, ...extra })?.parameters.map(spec => spec.key)
 
 describe("DecorParameterSets", () => {
-  test("a building has floors, the floor occupied, its walls, its roof, and a window on each of its four sides", () => {
-    expect(keys("building")).toEqual(["floors", "occupiedFloor", "facade.color", "facade.openings", "roof.shape", "roof.riseM", "roof.ridge", "roof.color",
-      "windows.front", "windows.behind", "windows.left", "windows.right"])
+  test("a building has floors, its walls, its roof, and its interior: the window the witness stands at, and the windows one at a time", () => {
+    expect(keys("building")).toEqual(["floors", "facade.color", "facade.openings", "roof.shape", "roof.riseM", "roof.ridge", "roof.color",
+      "observerSide", "occupiedFloor", "observerBay", "observerFacing",
+      "window.face", "window.floor", "window.bay", "window.open", "window.shutters", "window.curtains", "window.lamp", "window.light.level", "window.light.tint"])
+  })
+
+  test("the interior asks where the witness stands only once they are in, a window's state only of a facade whose windows can be stated, and the lamp's light only of a lamp not off", () => {
+    const set = DecorParameterSets.of({ kind: "building" })!
+    const shown = (key: string, element: object, context?: object): boolean => set.parameters.find(spec => spec.key === key)!.visibleWhen?.(element as never, context) ?? true
+    expect(shown("occupiedFloor", {})).toBe(false)
+    expect(shown("occupiedFloor", { observerSide: "front" })).toBe(true)
+    expect(shown("window.open", {}, { windows: false })).toBe(false)
+    expect(shown("window.open", {}, { windows: true })).toBe(true)
+    expect(shown("window.light.level", { window: { lamp: "off" } }, { windows: true })).toBe(false)
+    expect(shown("window.light.level", { window: {} }, { windows: true })).toBe(true)
+  })
+
+  test("bounds the floors and the bays of a window by the facade the building is drawn with", () => {
+    const set = DecorParameterSets.of({ kind: "building" })!
+    const bounds = (key: string, element: object) => (set.parameters.find(spec => spec.key === key) as NumberParameter).bounds!(element as never, { facade: new FacadeLayout(15, 9, 12) })
+    expect(bounds("window.floor", {}).max).toBe(3)
+    expect(bounds("window.bay", { window: { face: "front" } }).max).toBe(5)
+    expect(bounds("window.bay", { window: { face: "left" } }).max).toBe(3)
   })
 
   test("the rise of a roof is asked of a pitched one only, the side of its ridge of a gable only, and the kind of facade of any building", () => {

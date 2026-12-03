@@ -148,7 +148,7 @@ import { MirrorSystem } from "./MirrorSystem.js"
 import { GlassMaterial } from "./GlassMaterial.js"
 import { CabinMask } from "./CabinMask.js"
 import { StreetFurnitureGeometry } from "./StreetFurnitureGeometry.js"
-import type { DecorObject, StreetLampSpec } from "../engine/model/Decor.js"
+import type { DecorObject, FacadeWindowPlace, StreetLampSpec } from "../engine/model/Decor.js"
 import { resolveDecorGazeAt, resolveDecorHeadlightsAt, resolveDecorLitAt, resolveDecorPlacementAt, canHoldObserver, decorModelOf, DEFAULT_DECOR_MODEL } from "../engine/model/Decor.js"
 import type { DecorModelCredit, DecorModelRef } from "../engine/model/Decor.js"
 import type { DecorModelEntry, DecorModelProvider } from "./decor/DecorModelProvider.js"
@@ -7635,6 +7635,38 @@ export class SceneRenderer {
     if (near && Math.hypot(x - near.position.x, z - near.position.z) <= this.terrainRadius) return this.terrainYUnder(x, z)
     const far = this.farRing?.mesh
     return far ? far.position.y + this.groundYOfPatch(far, x - far.position.x, z - far.position.z) : 0
+  }
+
+  /** Where the glass of a window of a building's facade is on the picture, as its four corners in normalised device coordinates; undefined
+   * when any is behind the eye. What the editor frames the window it shows with. */
+  windowScreenQuad(decorId: string, place: FacadeWindowPlace): Array<{ x: number, y: number }> | undefined {
+    const group = this.decorGroups.get(decorId)
+    const object = this.decorObjects.find(candidate => candidate.id === decorId)
+    const corners = group && object && DecorSystem.windowCorners(object, place)
+    if (!group || !corners) return undefined
+    const body = DecorSystem.bodyOf(group)
+    body.updateWorldMatrix(true, false)
+    const points: Array<{ x: number, y: number }> = []
+    for (const corner of corners) {
+      const ndc = this.screenPointOf(corner.applyMatrix4(body.matrixWorld).sub(this.camera.position).normalize())
+      if (!ndc) return undefined
+      points.push({ x: ndc.ndcX, y: ndc.ndcY })
+    }
+    return points
+  }
+
+  /** The window of a building's facade under a point of the picture, if the first thing there is a facade's wall (see DecorSystem.windowAt). */
+  pickFacadeWindowAt(ndcX: number, ndcY: number): { decorId: string, place: FacadeWindowPlace } | undefined {
+    this.aimAtScreenPoint(this.raycaster, ndcX, ndcY)
+    const entries = [...this.decorGroups.entries()]
+    const intersection = SceneRenderer.firstSolid(this.raycaster.intersectObjects(entries.map(([, group]) => group), true))
+    if (!intersection?.object.userData.facade) return undefined
+    let owner: Object3D | null = intersection.object
+    while (owner && !entries.some(([, group]) => group === owner)) owner = owner.parent
+    const decorId = entries.find(([, group]) => group === owner)?.[0]
+    const object = decorId === undefined ? undefined : this.decorObjects.find(candidate => candidate.id === decorId)
+    const place = object && DecorSystem.windowAt(object, intersection.object, intersection.point)
+    return decorId !== undefined && place ? { decorId, place } : undefined
   }
 
   pickDecorAt(ndcX: number, ndcY: number): string | undefined {

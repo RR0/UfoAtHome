@@ -118,6 +118,42 @@ export interface DecorParameterTexts {
   aircraftDrone: string
   aircraftGlider: string
   aircraftSilent: string
+  interior: string
+  witnessAtAWindowOn: string
+  theFaceOfTheWindowThe: string
+  bay: string
+  theBayCountedFromThe: string
+  looksToward: string
+  throughThatWindow: string
+  windowOn: string
+  window: string
+  theWindowShownPickIt: string
+  windowFloor: string
+  windowBay: string
+  open: string
+  shutters: string
+  shuttersOpen: string
+  shuttersClosed: string
+  closedShuttersHideThe: string
+  curtains: string
+  curtainsAssumed: string
+  aSheerOneLetsThe: string
+  noCurtains: string
+  sheer: string
+  opaque: string
+  lamp: string
+  byTheHour: string
+  whetherALampIsOn: string
+  on: string
+  brightness: string
+  varied: string
+  dim: string
+  normal: string
+  bright: string
+  lightColour: string
+  aBulbSWarmLight: string
+  warm: string
+  cold: string
 }
 
 export const DECOR_PARAMETER_TEXTS = Messages.catalog<DecorParameterTexts>({

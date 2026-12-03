@@ -115,7 +115,22 @@ export class ParameterForm {
         groups.set(heading, group)
         this.container.append(group)
       }
-      group.append(this.fieldOf(spec))
+      // A part of the group (a building's window, in its Interior) is framed within it, under its own heading.
+      const sub = this.read(spec.subgroup)
+      if (sub) {
+        const key = `${heading}\u0000${sub}`
+        let part = groups.get(key)
+        if (!part) {
+          part = document.createElement("fieldset")
+          part.className = "parameter-group parameter-subgroup"
+          const legend = document.createElement("legend")
+          legend.textContent = sub
+          part.append(legend)
+          groups.set(key, part)
+          group.append(part)
+        }
+        part.append(this.fieldOf(spec))
+      } else group.append(this.fieldOf(spec))
     }
     NumberFields.fit(this.container)
     this.sync()
@@ -197,8 +212,9 @@ export class ParameterForm {
       }
     }
     // A group with no field showing has no heading to show.
-    for (const group of this.container.querySelectorAll<HTMLElement>("fieldset.parameter-group")) {
-      group.hidden = [...group.querySelectorAll<HTMLElement>("label, .parameter-row")].filter(row => row.parentElement === group).every(row => row.hidden)
+    // The parts within a group first: a group whose fields are all in a part is shown while that part is.
+    for (const group of [...this.container.querySelectorAll<HTMLElement>("fieldset.parameter-group")].reverse()) {
+      group.hidden = [...group.querySelectorAll<HTMLElement>("label, .parameter-row, fieldset.parameter-group")].filter(row => row.parentElement === group).every(row => row.hidden)
     }
   }
 

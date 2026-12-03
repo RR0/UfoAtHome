@@ -29,6 +29,20 @@ export class FacadeTexture {
   static readonly BAY_M = 3
   static readonly FLOOR_M = 3
 
+  /** Whether a variant is a window: one that is lit at night, that a recording can open, shutter or curtain (see DecorFacade.windows). */
+  static isWindow(tile: number): boolean {
+    return tile === FacadeTexture.UPPER || tile === FacadeTexture.GROUND_WINDOW || tile === FacadeTexture.TALL
+  }
+
+  /**
+   * Where the glass of a window variant is, as fractions of its tile across and up (0 to 1, from its bottom left): what a shutter covers, a curtain
+   * hangs behind, and what is cut out of the wall for the window a witness stands at (see FacadeGeometry). A door's or a wall's is a house's window's.
+   */
+  static glassOf(tile: number): { u0: number, u1: number, v0: number, v1: number } {
+    const [bottom, top] = tile === FacadeTexture.TALL ? [FacadeTexture.TALL_SILL, FacadeTexture.TALL_HEAD] : [0.9, 2.3]
+    return { u0: 0.9 / FacadeTexture.BAY_M, u1: 2.1 / FacadeTexture.BAY_M, v0: bottom / FacadeTexture.FLOOR_M, v1: top / FacadeTexture.FLOOR_M }
+  }
+
   private static readonly PIXELS = 96
   private static shared?: DataTexture
   private static sharedEmissive?: DataTexture
