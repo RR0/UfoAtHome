@@ -111,6 +111,17 @@ describe("FacadeGeometry window ranks", () => {
     expect(ranks(99).rank).not.toEqual(first.rank)
   })
 
+  it("lights the same windows wherever the witness stands in the building: cutting their window open changes the rank of no other", () => {
+    const ranksWith = (bay?: number): number[] => {
+      const rank = FacadeGeometry.build(12, 9, 9, true, 1, undefined, undefined, undefined, bay === undefined ? undefined : { face: "front", floor: 1, bay }).getAttribute("litRank")
+      const values = Array.from({ length: rank.count }, (_, i) => rank.getX(i)).filter(value => value < 1)
+      return [...new Set(values)].sort()
+    }
+    const whole = ranksWith()
+    expect(ranksWith(1)).toEqual(whole)
+    expect(ranksWith(3)).toEqual(whole)
+  })
+
   it("lights about the share it is asked to, taken as the windows ranked under it", () => {
     const { rank, tile } = ranks(7)
     const windows = rank.filter((_, i) => tile[i] === FacadeTexture.UPPER || tile[i] === FacadeTexture.GROUND_WINDOW)

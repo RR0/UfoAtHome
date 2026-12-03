@@ -63,6 +63,9 @@ export class FacadeGeometry {
     const floor = layout.floorM
     const levels = layout.levels
     const hole = cut && layout.clamp(cut)
+    // A window's rank follows its tile's place on the walls, not what was drawn before it: cutting the witness's window open, which draws
+    // more there, must not change which of the others are lit. 18 is the floats of one tile's two triangles, as the rank first counted them.
+    let tileIndex = 0
     for (const faceName of FacadeLayout.FACES) {
       const { start, direction } = layout.frameOf(faceName)
       const { bays, bayM: bay } = layout.faces[faceName]
@@ -80,7 +83,8 @@ export class FacadeGeometry {
           // The window a witness stands at is a window, whatever the wall had there: a door, a bare wall.
           const tile = cutHere && !FacadeTexture.isWindow(drawn) ? (kind === "tall" ? FacadeTexture.TALL : level > 0 ? FacadeTexture.UPPER : FacadeTexture.GROUND_WINDOW) : drawn
           // The window is lit when the share of the lit ones reaches its rank (see DecorSystem): a door, a plain wall, a church's glass are never.
-          const rank = FacadeTexture.isWindow(tile) ? FacadeGeometry.hash(seed, positions.length) : 2
+          const rank = FacadeTexture.isWindow(tile) ? FacadeGeometry.hash(seed, tileIndex * 18) : 2
+          tileIndex++
           const state = FacadeGeometry.stateOf(FacadeTexture.isWindow(tile) ? FacadeWindows.find(windows, place) : undefined)
           const u0 = tile / FacadeTexture.TILES + 0.002
           const u1 = (tile + 1) / FacadeTexture.TILES - 0.002
