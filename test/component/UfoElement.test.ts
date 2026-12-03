@@ -648,6 +648,55 @@ describe("UfoElement", () => {
     expect(button.title).toBe("Exit fullscreen")
   })
 
+  describe("in fullscreen, an eye's picture widened to the screen (issue 1)", () => {
+    /** Fullscreen through the CSS stand-in, on a screen of that size. */
+    async function fullscreenOn(screenWidth: number, screenHeight: number, fillsScreen = true) {
+      const element = await mount()
+      element.fillsScreen = fillsScreen
+      element.sightingData = twoKeyframeSighting()
+      delete (document as { fullscreenEnabled?: boolean }).fullscreenEnabled
+      vi.spyOn(element.fullscreenTarget, "getBoundingClientRect").mockReturnValue({ width: screenWidth, height: screenHeight } as DOMRect)
+      const button = element.shadowRoot!.getElementById("fullscreen") as HTMLButtonElement
+      button.click()
+      return { element, button, canvas: element.canvasElement }
+    }
+
+    it("shows more sky to either side of a wider screen, at the same scale, its own frame in the middle", async () => {
+      const { element, canvas } = await fullscreenOn(2560, 1080)
+      expect(canvas.height).toBe(360)
+      expect(canvas.width).toBe(853)
+      expect(element.frameShiftPx.x).toBeCloseTo((853 - 640) / 2)
+    })
+
+    it("finds a shape where it is painted, in the widened picture", async () => {
+      const { element } = await fullscreenOn(2560, 1080)
+      const margin = element.frameShiftPx.x
+      const timeline = element.sighting.timeline
+      const shape = timeline.getInterpolatedShapeAt(element.currentTime, [...timeline.sourceIds][0])!
+      const x = shape.bounds.x + shape.bounds.width / 2
+      const y = shape.bounds.y + shape.bounds.height / 2
+      expect(element.shapeAt(x + margin, y)).toBeDefined()
+    })
+
+    it("keeps the frame whole on a screen narrower than it", async () => {
+      const { canvas } = await fullscreenOn(1440, 900)
+      expect(canvas.width).toBe(640)
+    })
+
+    it("never widens in an editor, which stores what is drawn in the frame's own pixels", async () => {
+      const { element, canvas } = await fullscreenOn(2560, 1080, false)
+      expect(canvas.width).toBe(640)
+      expect(element.frameShiftPx.x).toBe(0)
+    })
+
+    it("goes back to the frame on leaving fullscreen", async () => {
+      const { element, button, canvas } = await fullscreenOn(2560, 1080)
+      button.click()
+      expect(canvas.width).toBe(640)
+      expect(element.frameShiftPx.x).toBe(0)
+    })
+  })
+
   it("puts back exactly the inline styles the page had, on the way out", async () => {
     const element = await mount()
     delete (document as { fullscreenEnabled?: boolean }).fullscreenEnabled

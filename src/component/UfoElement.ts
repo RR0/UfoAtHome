@@ -1,7 +1,7 @@
 import { FormatVersion } from "../engine/persistence/FormatVersion.js"
 import { html, css } from "./ufoTemplate.js"
 import { SightingFetch } from "../engine/net/SightingFetch.js"
-import { Instruments } from "../engine/instrument/Instrument.js"
+import { Instruments, type Instrument } from "../engine/instrument/Instrument.js"
 import { Gait } from "../engine/place/Gait.js"
 import type { GaitOffset } from "../engine/place/Gait.js"
 import { resolveObserverPoseAt, Sighting, resolveSoundAt, sightingDurationMs, sightingTimeToMs } from "../engine/model/Sighting.js"
@@ -379,6 +379,7 @@ export class UfoElement extends HTMLElement {
   private readonly handleFullscreenChange = () => {
     this.updateFullscreenButton()
     this.updateMuteButton()
+    this.fitScreen()
     // Entering or leaving fullscreen resizes the stage under the map, and a canvas whose backing
     // store stays at the old size comes back as a blurred enlargement of itself.
     this.resizeObserverMap()
@@ -1048,6 +1049,7 @@ export class UfoElement extends HTMLElement {
 
   disconnectedCallback(): void {
     document.removeEventListener("fullscreenchange", this.handleFullscreenChange)
+    window.removeEventListener("resize", this.handleScreenResize)
     document.removeEventListener("pointerdown", this.handleMomentsDismiss, true)
     document.removeEventListener("keydown", this.handleMomentsDismiss, true)
     document.removeEventListener("visibilitychange", this.handleVisibility)
@@ -2326,6 +2328,8 @@ export class UfoElement extends HTMLElement {
     excludeSourceIds?: ReadonlySet<string>
   ): { sourceId: string; shape: Shape } | undefined {
     if (this.accountHidden) return undefined
+    // The timeline is in the frame's own pixels, the point in the picture's, which may be wider (see displayFrameWidthPx).
+    x -= this.screenMarginPx
     const instants = this.exposureTimes()
     const timeline = this.currentSighting.timeline
     for (const instant of instants) {
@@ -2384,14 +2388,68 @@ export class UfoElement extends HTMLElement {
    */
   private applyFrameFormat(t: number = this.currentTime): void {
     // The instrument looked through at `t`: a witness who ran for a camera halfway through is seen in the camera's frame from then on.
-    const width = Instruments.frameWidthPx(this.currentSighting.instrumentAt(t), this.canvas.height)
+    const width = this.displayFrameWidthPx(this.currentSighting.instrumentAt(t))
     if (this.canvas.width === width) return
     this.canvas.width = width
     // The displayed box has to follow, or a 360-wide canvas would be stretched back out to the
     // sixteen-by-nine the CSS was holding it at, and the square frame would not look square.
     const frame = this.canvas.parentElement as HTMLElement | null
     frame?.style.setProperty("--frame-aspect", `${width} / ${this.canvas.height}`)
+    // A composing scene gives its own frame the same width (see SceneElement.applyFrameFormat).
+    this.dispatchEvent(new CustomEvent(UfoElement.FRAME_FORMAT_EVENT))
   }
+
+  /** Fired when the picture's width changes — another instrument, or the screen filled (see fitScreen). */
+  static readonly FRAME_FORMAT_EVENT = "frameformatchange"
+
+  /**
+   * Whether the picture may widen to the screen's own shape in fullscreen (see displayFrameWidthPx). An editor turns it off: what an
+   * author draws is stored in the instrument's own frame, and drawing it in a wider one would store it off by the margin.
+   */
+  fillsScreen = true
+
+  /** The shape of the screen the stage fills, width over height, while it is fullscreen — undefined otherwise. */
+  private screenAspect?: number
+
+  /**
+   * How wide the picture is drawn for that instrument, in the pixels every shape is in: its own frame (see Instruments.frameWidthPx),
+   * or, in fullscreen, the screen's own shape when that is wider.
+   *
+   * An eye has no frame. Its sixteen by nine is only the shape this project draws a scene in, and in fullscreen it left the sides of a
+   * wider screen black (reported in issue 1). The HEIGHT still holds the field, so a degree stays the same number of pixels and nothing
+   * moves: the wider picture only shows more of the sky to either side, which is what an eye would have had. A camera keeps its frame,
+   * margins and all, since that frame is what it recorded. A screen NARROWER than the frame (16:10, 4:3, a phone upright) keeps the
+   * frame whole, letterboxed above and below: narrowing it would cut off sides of what the witness saw.
+   */
+  displayFrameWidthPx(instrument: Instrument): number {
+    const own = Instruments.frameWidthPx(instrument, this.canvas.height)
+    if (!this.fillsScreen || this.screenAspect === undefined || instrument.frame) return own
+    return Math.max(own, Math.round(this.canvas.height * this.screenAspect))
+  }
+
+  /** How far the picture's own frame stands from its left edge when it is widened to the screen (see displayFrameWidthPx), pixels. */
+  private get screenMarginPx(): number {
+    const instrument = this.currentSighting.instrumentAt(this.currentTime)
+    return (this.displayFrameWidthPx(instrument) - Instruments.frameWidthPx(instrument, this.canvas.height)) / 2
+  }
+
+  /** Measures the screen the stage now fills, or forgets it when it no longer fills one, and gives the picture its width. */
+  private fitScreen(): void {
+    const fills = this.simulatedFullscreen || document.fullscreenElement === this.fullscreenTarget
+    const rect = fills ? this.fullscreenTarget.getBoundingClientRect() : undefined
+    const width = rect?.width || window.innerWidth
+    const height = rect?.height || window.innerHeight
+    const aspect = fills && height > 0 ? width / height : undefined
+    if (aspect === this.screenAspect) return
+    this.screenAspect = aspect
+    if (fills) window.addEventListener("resize", this.handleScreenResize)
+    else window.removeEventListener("resize", this.handleScreenResize)
+    // The new width, and every shape painted again in it.
+    this.refresh()
+  }
+
+  /** A phone turned, a window resized while fullscreen: the screen has another shape. */
+  private readonly handleScreenResize = () => this.fitScreen()
 
   /** Converts a pointer event's CSS-pixel position into the canvas's fixed internal 640x360
    * drawing space (where Shape.bounds/Timeline.hitTest operate), correcting for the canvas being
@@ -2875,6 +2933,7 @@ export class UfoElement extends HTMLElement {
     document.addEventListener("keydown", this.handleSimulatedFullscreenKey)
     this.updateFullscreenButton()
     this.updateMuteButton()
+    this.fitScreen()
   }
 
   private exitSimulatedFullscreen(): void {
@@ -2889,6 +2948,7 @@ export class UfoElement extends HTMLElement {
     document.removeEventListener("keydown", this.handleSimulatedFullscreenKey)
     this.updateFullscreenButton()
     this.updateMuteButton()
+    this.fitScreen()
   }
 
   /**
@@ -3270,7 +3330,7 @@ export class UfoElement extends HTMLElement {
       // The instrument's real field, through its own projection — the wedge is only evidence if it
       // is the wedge this device actually took in. See ImageProjection.halfWidthAngleDeg.
       coneHalfAngleDeg: pose
-        ? ImageProjection.of(instrument, this.canvas.height, pose.fovDeg).halfWidthAngleDeg(Instruments.aspectOf(instrument))
+        ? ImageProjection.of(instrument, this.canvas.height, pose.fovDeg).halfWidthAngleDeg(this.canvas.width / this.canvas.height)
         : undefined,
       markers,
       traces: (this.tracesShownState ? this.currentSighting.traces : []).map(trace => ({
@@ -3409,10 +3469,12 @@ export class UfoElement extends HTMLElement {
     const gait = this.gaitAt(this.currentTime)
     const yawDeg = this.lookYawDeg + gait.yawDeg
     const pitchDeg = this.lookPitchDeg + gait.pitchDeg
-    if (yawDeg === 0 && pitchDeg === 0) return { x: 0, y: 0 }
+    // A picture widened to the screen keeps its own frame in the middle (see displayFrameWidthPx).
+    const margin = this.screenMarginPx
+    if (yawDeg === 0 && pitchDeg === 0) return { x: margin, y: 0 }
     const pose = resolveObserverPoseAt(this.currentSighting, this.currentTime)
     const projection = ImageProjection.of(this.currentSighting.instrumentAt(this.currentTime), this.canvas.height, pose?.fovDeg ?? 60)
-    return { x: -projection.angleDegToRadiusPx(yawDeg), y: projection.angleDegToRadiusPx(pitchDeg) }
+    return { x: margin - projection.angleDegToRadiusPx(yawDeg), y: projection.angleDegToRadiusPx(pitchDeg) }
   }
 
   /** What the observer's own walking is doing to the instrument at t — nothing for a observer who

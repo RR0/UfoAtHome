@@ -1374,6 +1374,8 @@ export class SightingEditorElement extends HTMLElement {
     // SceneElement.accountInTheRound.
     this.sceneElement.accountInTheRound = false
     this.ufoElement = this.sceneElement.ufoElement
+    // What is drawn here is stored in the instrument's own frame: never widened to the screen (see UfoElement.fillsScreen).
+    this.ufoElement.fillsScreen = false
     // A shape is lined up on the scene under the pointer: the scene holds still — see Stance.
     this.ufoElement.steadyObserver = true
     // No title over the scene: it covered its top, over what is pointed at and selected there, and the editor's heading says it already.

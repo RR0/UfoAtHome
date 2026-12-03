@@ -1459,6 +1459,8 @@ export class SceneElement extends HTMLElement {
     // Otherwise the nested <rr0-ufo>'s own fullscreen button would fullscreen just its own stage
     // (its transparent overlay canvas + toolbar), hiding the 3D backdrop — a sibling outside it.
     this.ufoElement.fullscreenTarget = this.stageElement
+    // The overlay widened to the screen, or narrowed back: the sky follows (see applyFrameFormat).
+    this.ufoElement.addEventListener(UfoElement.FRAME_FORMAT_EVENT, () => this.applyFrameFormat())
     this.shadow.getElementById("ufo-slot")!.replaceWith(this.ufoElement)
     // The credits: this element lists them behind its own button (see ownCredits), so the map
     // never prints its licence over the ground.
@@ -2404,7 +2406,9 @@ export class SceneElement extends HTMLElement {
     const instrument = this.ufoElement.sighting.instrumentAt(t)
     this.framedInstrumentId = instrument.id
     const height = ApparentSize.CANVAS_HEIGHT_PX
-    const width = Instruments.frameWidthPx(instrument, height)
+    // The overlay's width, not the instrument's alone: in fullscreen an eye's picture widens to the screen (see
+    // UfoElement.displayFrameWidthPx), and the sky has to widen with the shapes painted over it.
+    const width = this.ufoElement.displayFrameWidthPx(instrument)
     // The ResizeObserver on this very element then resizes the 3D canvas and its camera's aspect,
     // so nothing else has to be told.
     this.frameElement.style.setProperty("--frame-aspect", `${width} / ${height}`)
