@@ -913,6 +913,17 @@ export class DemoCatalogue {
             es: "De noche, muy cerca de la ventana de una granja, una pequeña luz inmóvil aparece en los campos oscuros. Es una pequeña bombilla detrás del testigo, en el cristal: se da la vuelta, la apaga y la luz de los campos ha desaparecido. Señala una luz para saber si está fuera o en el cristal.",
             it: "Di notte, vicinissimo alla finestra di una fattoria, una piccola luce immobile appare nei campi scuri. È una piccola lampadina dietro il testimone, nel vetro: si volta, la spegne, e la luce nei campi è sparita. Indica una luce per sapere se è fuori o nel vetro."
           }
+        },
+        {
+          id: "car-reflection",
+          src: "/demo-data/sky-test-car-reflection.json",
+          title: { en: "A reflection in the windshield", fr: "Un reflet dans le pare-brise", es: "Un reflejo en el parabrisas", it: "Un riflesso nel parabrezza" },
+          blurb: {
+            en: "At night, in a car stopped by the fields, a small still light seems to hang over them. It is the dome light, above and behind the driver, in the windshield: they turn round, switch it off, and the light is gone. Point at a light to see whether it is outside or in the glass.",
+            fr: "La nuit, dans une voiture arrêtée au bord des champs, une petite lumière immobile semble flotter au-dessus d'eux. C'est le plafonnier, au-dessus et en arrière du conducteur, dans le pare-brise : il se retourne, l'éteint, et la lumière a disparu. Pointez une lumière pour savoir si elle est dehors ou dans la vitre.",
+            es: "De noche, en un coche detenido junto a los campos, una pequeña luz inmóvil parece flotar sobre ellos. Es la luz del techo, encima y detrás del conductor, en el parabrisas: se da la vuelta, la apaga y la luz ha desaparecido. Señala una luz para saber si está fuera o en el cristal.",
+            it: "Di notte, in un'auto ferma accanto ai campi, una piccola luce immobile sembra sospesa sopra di essi. È la plafoniera, sopra e dietro il conducente, nel parabrezza: si volta, la spegne, e la luce è sparita. Indica una luce per sapere se è fuori o nel vetro."
+          }
         }
       ]
     }

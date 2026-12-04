@@ -9,7 +9,6 @@ import {
   AdditiveBlending,
   BoxGeometry,
   DoubleSide,
-  PlaneGeometry,
   CustomBlending,
   ZeroFactor,
   BackSide,
@@ -146,7 +145,7 @@ import { Instruments } from "../engine/instrument/Instrument.js"
 import type { Instrument, MeteringMode, ProjectionKind, RecordingMedium } from "../engine/instrument/Instrument.js"
 import type { LensFlareSystem } from "./LensFlareEffect.js"
 import { WindowLighting } from "./WindowLighting.js"
-import { DecorSystem } from "./DecorSystem.js"
+import { DecorSystem, type RoomBox, type RoomPane } from "./DecorSystem.js"
 import { MirrorSystem } from "./MirrorSystem.js"
 import { GlassMaterial } from "./GlassMaterial.js"
 import { CabinMask } from "./CabinMask.js"
@@ -1486,6 +1485,8 @@ export class SceneRenderer {
     // The display's own ratio at most, and less while the frames are late — see AdaptiveResolution.
     this.resolution = new AdaptiveResolution(Math.min(window.devicePixelRatio || 1, 2), this.renderer.getContext())
     this.renderer.setPixelRatio(this.resolution.pixelRatio)
+    // What a window's glass gives back is cut to that window (see SceneRenderer.throughPane): only those materials carry planes.
+    this.renderer.localClippingEnabled = true
     this.renderer.shadowMap.enabled = true
     // PCFSoftShadowMap (this project's original choice) is no longer its own WebGL shadow
     // algorithm in this three.js version (^0.185) — WebGLRenderer silently substitutes
@@ -2817,7 +2818,8 @@ export class SceneRenderer {
     }
     this.decorLamps = SceneRenderer.lampsOf(this.decorGroups.values())
     this.facadeMeshes = SceneRenderer.facadesOf(this.decorGroups.values())
-    this.facadeRoom = this.facadeMeshes.map(mesh => mesh.parent?.getObjectByName(DecorSystem.ROOM_NAME)).find(room => room !== undefined)
+    // The room the witness is in: the room behind their window, or the cabin of their car (see DecorSystem.describeRoom).
+    this.facadeRoom = [...this.decorGroups.values()].map(group => group.getObjectByName(DecorSystem.ROOM_NAME)).find(room => room !== undefined)
     this.witnessFacade = undefined
     if (!this.roomReflection.parent) this.scene.add(this.roomReflection)
     this.layStreetsIfWallsMoved(decor)
@@ -3550,10 +3552,9 @@ export class SceneRenderer {
       // groundYUnder. A observer sitting in a car parked on a rise looks out from that rise.
       this.camera.position.y = this.groundYUnder(anchorX, anchorZ) + view.eyeY
       seatEyeY = view.eyeY
-      // In a building the witness stands and turns their head as anyone outdoors does: the track's own heading and pitch
-      // say where they look, the window only where they stand. In a vehicle the seat faces forward and the look is a
-      // turn of the head from it (see setIndoorLook).
-      const posed = inhabited.kind === "building" && currentPose?.headingDeg !== undefined
+      // Inside, the witness turns their head as anyone outdoors does: the track's own heading and pitch say where they
+      // look, the window or the seat only where they are. A witness in a car that turns turns with it, as their track says.
+      const posed = currentPose?.headingDeg !== undefined
       const headingDeg = posed ? currentPose.headingDeg! : view.headingDeg
       const pitchDeg = posed ? currentPose.pitchDeg : 0
       this.camera.rotation.set((pitchDeg + this.indoorLookPitchDeg) * DEG_TO_RAD, -(headingDeg + this.indoorLookYawDeg) * DEG_TO_RAD, 0, "YXZ")
@@ -3662,6 +3663,11 @@ export class SceneRenderer {
         // Near enough now for its model to be worth fetching — see TRAFFIC_MODEL_RANGE_PER_METRE. Not awaited: nothing is held for it.
         if (distanceM < SceneRenderer.trafficModelRangeM(object) && this.pendingTrafficModels.delete(object.id)) void this.loadDecorModel(object, this.decorModelToken)
       }
+    }
+    // Once every vehicle stands where it is now: a lamp carried aboard one goes with it (see carryAboard).
+    for (const object of this.decorObjects) {
+      const group = object.aboard && this.decorGroups.get(object.id)
+      if (group) this.carryAboard(object, group)
     }
     // The seat is on the object, and the object stands where the loop above put it: on the HIGHEST
     // ground under its footprint (a car must not have a wheel in a slope), which on a hillside is
@@ -4314,7 +4320,7 @@ export class SceneRenderer {
 
   /** The walls of the buildings drawn with a facade, whose lit windows light what they look at (see castWindowLight). */
   private facadeMeshes: Mesh[] = []
-  /** The room of the window the witness stands at, if they stand at one (see DecorSystem.addFacadeRoom). */
+  /** The room the witness is in, if any: behind the window they stand at (see DecorSystem.addFacadeRoom), or their car's cabin. */
   private facadeRoom?: Object3D
 
   /**
@@ -4420,10 +4426,9 @@ export class SceneRenderer {
       // open ends (see DecorSystem.filtered).
       const hue = object.lamp?.shade ? DecorSystem.roomLampHue(object.lamp) : DecorSystem.filtered(DecorSystem.roomLampHue(object.lamp), object.color)
       const inside = room && SceneRenderer.isInRoom(room, room.worldToLocal(local.copy(position)))
-      // Held up by what a lamp in a room stands on or hangs from, between its floor and its ceiling (see DecorSystem.addFacadeRoom).
-      const thickness = DecorSystem.ROOM_PANEL_THICKNESS
-      const heightM = inside ? (room.userData.size as { heightM: number }).heightM : 0
-      DecorSystem.holdLamp(group, !!object.lamp?.shade, inside ? local.y - thickness : undefined, inside ? heightM - thickness - local.y : undefined)
+      // Held up by what a lamp in a room stands on or hangs from, between its floor and its ceiling (see DecorSystem.describeRoom).
+      const box = inside ? room.userData.box as RoomBox : undefined
+      DecorSystem.holdLamp(group, !!object.lamp?.shade, box ? local.y - box.min[1] : undefined, box ? box.max[1] - local.y : undefined)
       if (inside) {
         const candela = lumens / (4 * Math.PI) * this.relativeScale
         inRoom.push({ position, light: [hue[0] * candela, hue[1] * candela, hue[2] * candela], hue, lumens, group })
@@ -4431,94 +4436,148 @@ export class SceneRenderer {
       else if (lumens > 0) outside.push({ position, candela: lumens / (4 * Math.PI), colour: hue })
     }
     this.emitterLights.set("lamps", outside)
-    const mirror = room && room.userData.glazed ? SceneRenderer.mirrorOf(room) : undefined
-    this.reflectRoom(room, inRoom.map(lamp => lamp.group), mirror)
+    this.reflectRoom(room, inRoom.map(lamp => lamp.group))
     if (!room || inRoom.length === 0) {
-      DecorSystem.setRoomLamps([], undefined)
+      DecorSystem.setRoomLamps([])
       DecorSystem.setRoomLight(witness, share, this.relativeScale)
       return undefined
     }
     // The ones that light the room most straight are the brightest: past ROOM_LAMPS, they light it only through its walls.
     const ranked = [...inRoom].sort((a, b) => b.lumens - a.lumens)
-    DecorSystem.setRoomLamps(ranked.slice(0, DecorSystem.ROOM_LAMPS), mirror)
+    DecorSystem.setRoomLamps(ranked.slice(0, DecorSystem.ROOM_LAMPS))
     const flux: RgbColor = [0, 0, 0]
     for (const lamp of inRoom) for (let c = 0; c < 3; c++) flux[c] += lamp.hue[c] * lamp.lumens
-    DecorSystem.setRoomLightFromLamps(flux, room.userData.size, this.relativeScale)
+    DecorSystem.setRoomLightFromLamps(flux, room.userData.size, this.relativeScale, room.userData.albedo)
     return DecorSystem.roomWallLuminance
   }
 
-  /** Whether a point in the room's own frame (see DecorSystem.addFacadeRoom: the window's face at z = 0, the room toward +z) is inside it. */
+  /**
+   * Puts a lamp where the vehicle that carries it is (see DecorObject.aboard), turned as it is: once the vehicle is placed for this instant, or a
+   * lamp in a car that drives would follow it a frame late.
+   */
+  private carryAboard(object: DecorObject, group: Group): void {
+    const aboard = object.aboard!
+    const host = this.decorGroups.get(aboard.id)
+    if (!host) return
+    host.updateWorldMatrix(true, false)
+    const at = new Vector3(aboard.acrossM ?? 0, aboard.heightM ?? 0, -(aboard.forwardM ?? 0)).applyMatrix4(host.matrixWorld)
+    group.parent?.worldToLocal(at)
+    group.position.copy(at)
+    group.quaternion.copy(host.quaternion)
+    group.visible = group.visible && host.visible
+  }
+
+  /** Whether a point in the room's own frame is inside it (see DecorSystem.describeRoom). */
   private static isInRoom(room: Object3D, local: Vector3): boolean {
-    const size = room.userData.size as { widthM: number, heightM: number, depthM: number } | undefined
-    return !!size && Math.abs(local.x) <= size.widthM / 2 && local.y >= 0 && local.y <= size.heightM && local.z >= 0 && local.z <= size.depthM
+    const box = room.userData.box as RoomBox | undefined
+    return !!box && [local.x, local.y, local.z].every((value, axis) => value >= box.min[axis] && value <= box.max[axis])
   }
 
-  /** What the glass of the room's window mirrors a point of the scene to: the room's own z = 0 plane, the glass, in the scene. */
-  private static mirrorOf(room: Object3D): Matrix4 {
-    return new Matrix4().multiplyMatrices(room.matrixWorld, SceneRenderer.FLIP_Z).multiply(room.matrixWorld.clone().invert())
+  /** What a window's glass mirrors a point of the scene to, in the scene: the plane of its glass, in the room's frame (see RoomPane). */
+  private static mirrorOf(room: Object3D, pane: RoomPane, target: Matrix4): Matrix4 {
+    const [nx, ny, nz] = pane.normal
+    const d = nx * pane.center[0] + ny * pane.center[1] + nz * pane.center[2]
+    const local = new Matrix4().set(
+      1 - 2 * nx * nx, -2 * nx * ny, -2 * nx * nz, 2 * d * nx,
+      -2 * ny * nx, 1 - 2 * ny * ny, -2 * ny * nz, 2 * d * ny,
+      -2 * nz * nx, -2 * nz * ny, 1 - 2 * nz * nz, 2 * d * nz,
+      0, 0, 0, 1)
+    return target.multiplyMatrices(room.matrixWorld, local).multiply(room.matrixWorld.clone().invert())
   }
-
-  private static readonly FLIP_Z = new Matrix4().makeScale(1, 1, -1)
 
   /**
-   * The room and its lamps as the window's glass gives them back to whom is in the room (see DecorSystem.GLASS_REFLECTANCE): the same walls and
-   * lamps, mirrored through the glass, added to what is seen through it. The classic mistake: a lamp of the room seen floating in the night.
+   * What is seen through a window from `eye`, all in the scene: the side of its glass away from the room, within the four planes through the eye
+   * and each of its edges. What a window's glass gives back is seen through that window only: through the next one, another glass, at another
+   * angle, gives back the room otherwise.
+   */
+  private static throughPane(room: Object3D, pane: RoomPane, eye: Vector3, planes: Plane[]): void {
+    const c = new Vector3(...pane.center), u = new Vector3(...pane.u), v = new Vector3(...pane.v)
+    const corners = [c.clone().sub(u).sub(v), c.clone().add(u).sub(v), c.clone().add(u).add(v), c.clone().sub(u).add(v)].map(corner => corner.applyMatrix4(room.matrixWorld))
+    const middle = c.clone().applyMatrix4(room.matrixWorld)
+    const beyond = middle.clone().add(new Vector3(...pane.normal).transformDirection(room.matrixWorld))
+    for (let i = 0; i < 4; i++) {
+      planes[i].setFromCoplanarPoints(eye, corners[i], corners[(i + 1) % 4])
+      if (planes[i].distanceToPoint(beyond) < 0) planes[i].negate()
+    }
+    planes[4].setFromNormalAndCoplanarPoint(new Vector3(...pane.normal).transformDirection(room.matrixWorld), middle)
+  }
+
+  /**
+   * The room and its lamps as each window's glass gives them back to whom is in the room (see DecorSystem.GLASS_REFLECTANCE): the same walls and
+   * lamps, mirrored through that glass, added to what is seen through it. The classic mistake: a lamp of the room seen floating in the night.
    * Drawn only for an eye in the room, behind a closed window: from outside, and with the window open, there is no such image.
    */
-  private reflectRoom(room: Object3D | undefined, lamps: readonly Group[], mirror: Matrix4 | undefined): void {
+  private reflectRoom(room: Object3D | undefined, lamps: readonly Group[]): void {
     const reflection = this.roomReflection
     if (reflection.userData.room !== room) {
-      for (const copy of [...reflection.children]) SceneRenderer.disposeReflected(copy)
+      for (const image of [...reflection.children]) {
+        for (const copy of [...image.children]) SceneRenderer.disposeReflected(copy)
+        image.removeFromParent()
+      }
       reflection.userData.room = room
-      reflection.userData.lamps = new Map<Group, Object3D>()
-      if (room) for (const panel of room.children) if (panel instanceof Mesh && panel.userData.reflected && panel.geometry instanceof BoxGeometry) {
-        const copy = new Mesh(SceneRenderer.innerFaceOf(panel as Mesh<BoxGeometry>, room), SceneRenderer.reflectedMaterial(panel.material as Material))
-        copy.matrixAutoUpdate = false
-        // Its face is drawn in the room's frame (see innerFaceOf).
-        copy.userData.source = room
-        copy.userData.ownGeometry = true
-        SceneRenderer.drawnLast(copy)
-        reflection.add(copy)
+      const panes = (room?.userData.panes ?? []) as RoomPane[]
+      if (room) for (const pane of panes) if (pane.glazed) {
+        // One image a window: its own mirror, by which its copies are placed and lit (see DecorSystem.roomLitMaterial), and its own planes.
+        const image = new Group()
+        image.userData = { pane, mirror: { value: new Matrix4() }, planes: Array.from({ length: 5 }, () => new Plane()), lamps: new Map<Group, Object3D>() }
+        for (const panel of room.children) if (panel instanceof Mesh && panel.userData.reflected && panel.geometry instanceof BoxGeometry) {
+          const face = SceneRenderer.innerFaceOf(panel as Mesh<BoxGeometry>, room.userData.box as RoomBox)
+          if (!face) continue
+          const copy = new Mesh(face, SceneRenderer.reflectedMaterial(panel.material as Material, image))
+          copy.matrixAutoUpdate = false
+          // Its face is drawn in the room's frame (see innerFaceOf).
+          copy.userData.source = room
+          copy.userData.ownGeometry = true
+          SceneRenderer.drawnLast(copy)
+          image.add(copy)
+        }
+        reflection.add(image)
       }
     }
-    // Made here too: with no room from the first frame on, the room never changes and the map above is never made.
-    const copies = (reflection.userData.lamps ??= new Map<Group, Object3D>()) as Map<Group, Object3D>
-    // A lamp whose pole or cord was made again (see DecorSystem.holdLamp) is copied again with it.
-    for (const [source, copy] of copies) if (!lamps.includes(source) || copy.userData.holderKey !== source.userData.holderKey) {
-      copies.delete(source)
-      SceneRenderer.disposeReflected(copy)
-    }
-    for (const source of lamps) if (!copies.has(source)) {
-      const copy = source.clone(true)
-      copy.matrixAutoUpdate = false
-      copy.userData.source = source
-      copy.traverse(part => {
-        part.matrixAutoUpdate = part === copy ? false : part.matrixAutoUpdate
-        if (part instanceof Mesh) part.material = SceneRenderer.reflectedMaterial(part.material as Material)
-      })
-      copies.set(source, copy)
-      SceneRenderer.drawnLast(copy)
-      reflection.add(copy)
+    for (const image of reflection.children) {
+      const copies = image.userData.lamps as Map<Group, Object3D>
+      // A lamp whose pole or cord was made again (see DecorSystem.holdLamp) is copied again with it.
+      for (const [source, copy] of copies) if (!lamps.includes(source) || copy.userData.holderKey !== source.userData.holderKey) {
+        copies.delete(source)
+        SceneRenderer.disposeReflected(copy)
+      }
+      for (const source of lamps) if (!copies.has(source)) {
+        const copy = source.clone(true)
+        copy.matrixAutoUpdate = false
+        copy.userData.source = source
+        copy.traverse(part => {
+          part.matrixAutoUpdate = part === copy ? false : part.matrixAutoUpdate
+          if (part instanceof Mesh) part.material = SceneRenderer.reflectedMaterial(part.material as Material, image)
+        })
+        copies.set(source, copy)
+        SceneRenderer.drawnLast(copy)
+        image.add(copy)
+      }
     }
     const eye = room?.worldToLocal(this.camera.position.clone())
-    reflection.visible = !!room && !!mirror && room.visible && !!eye && SceneRenderer.isInRoom(room, eye)
-    if (!reflection.visible || !mirror) return
-    for (const copy of reflection.children) {
-      const source = copy.userData.source as Object3D
-      source.updateWorldMatrix(true, true)
-      copy.matrix.multiplyMatrices(mirror, source.matrixWorld)
-      copy.visible = source.visible
-      // A lamp's glow follows its lamp, lit or not (see DecorSystem.setLit), at what the glass gives back of it.
-      if (copy !== source && !(copy instanceof Mesh)) {
-        const parts: Mesh[] = []
-        copy.traverse(part => { if (part instanceof Mesh) parts.push(part) })
-        const originals: Mesh[] = []
-        source.traverse(part => { if (part instanceof Mesh) originals.push(part) })
-        parts.forEach((part, i) => {
-          const from = originals[i]?.material as MeshBasicMaterial | undefined
-          const to = part.material as MeshBasicMaterial
-          if (from?.color && to.color) to.color.copy(from.color).multiplyScalar(DecorSystem.GLASS_REFLECTANCE)
-        })
+    reflection.visible = !!room && room.visible && reflection.children.length > 0 && !!eye && SceneRenderer.isInRoom(room, eye)
+    if (!reflection.visible || !room) return
+    for (const image of reflection.children) {
+      const { pane, mirror, planes } = image.userData as { pane: RoomPane, mirror: { value: Matrix4 }, planes: Plane[] }
+      SceneRenderer.mirrorOf(room, pane, mirror.value)
+      SceneRenderer.throughPane(room, pane, this.camera.position, planes)
+      for (const copy of image.children) {
+        const source = copy.userData.source as Object3D
+        source.updateWorldMatrix(true, true)
+        copy.matrix.multiplyMatrices(mirror.value, source.matrixWorld)
+        copy.visible = source.visible
+        // A lamp's glow follows its lamp, lit or not (see DecorSystem.setLit), at what the glass gives back of it; what the room lights is lit by it.
+        if (copy !== source && !(copy instanceof Mesh)) {
+          const parts: Mesh[] = []
+          copy.traverse(part => { if (part instanceof Mesh) parts.push(part) })
+          const originals: Mesh[] = []
+          source.traverse(part => { if (part instanceof Mesh) originals.push(part) })
+          parts.forEach((part, i) => {
+            const from = originals[i]?.material as MeshBasicMaterial | undefined
+            const to = part.material as MeshBasicMaterial
+            if (from?.color && to.color && !to.userData.roomLit) to.color.copy(from.color).multiplyScalar(DecorSystem.GLASS_REFLECTANCE)
+          })
+        }
       }
     }
   }
@@ -4532,10 +4591,13 @@ export class SceneRenderer {
   })()
 
   /** The material of what the glass gives back of a surface: its light at GLASS_REFLECTANCE, added to what is seen through the glass. */
-  private static reflectedMaterial(source: Material): Material {
+  private static reflectedMaterial(source: Material, image: Object3D): Material {
+    const { mirror, planes } = image.userData as { mirror: { value: Matrix4 }, planes: Plane[] }
     const material = source.userData.roomLit && source instanceof MeshLambertMaterial
-      ? DecorSystem.roomLitMaterial(source.color.clone().multiplyScalar(DecorSystem.GLASS_REFLECTANCE).toArray() as RgbColor, DoubleSide, true)
+      ? DecorSystem.roomLitMaterial(source.color.clone().multiplyScalar(DecorSystem.GLASS_REFLECTANCE).toArray() as RgbColor, DoubleSide, mirror)
       : source.clone()
+    // Seen through its own window only (see throughPane).
+    material.clippingPlanes = planes
     material.transparent = true
     material.blending = AdditiveBlending
     material.depthWrite = false
@@ -4563,28 +4625,34 @@ export class SceneRenderer {
    * its face, which meets the next one at the corner and does not run past it. The panels' thickness, and their faces run to the panels' ends,
    * were added twice where two walls meet, and drew the corners of the mirrored room as lines brighter than its walls.
    */
-  private static innerFaceOf(panel: Mesh<BoxGeometry>, room: Object3D): PlaneGeometry {
+  private static innerFaceOf(panel: Mesh<BoxGeometry>, box: RoomBox): BufferGeometry | undefined {
     const { width, height, depth } = panel.geometry.parameters
-    const size = room.userData.size as { widthM: number, heightM: number, depthM: number }
-    const t = Math.min(width, height, depth)
-    const w = size.widthM - 2 * t, h = size.heightM - 2 * t, d = size.depthM - t
-    let face: PlaneGeometry
-    if (t === depth) {
-      // The back wall, looking toward the window.
-      face = new PlaneGeometry(w, h)
-      face.rotateY(Math.PI)
-      face.translate(0, size.heightM / 2, d)
-    } else if (t === width) {
-      const x = Math.sign(panel.position.x) * (size.widthM / 2 - t)
-      face = new PlaneGeometry(d, h)
-      face.rotateY(x < 0 ? Math.PI / 2 : -Math.PI / 2)
-      face.translate(x, size.heightM / 2, d / 2)
-    } else {
-      const floor = panel.position.y < size.heightM / 2
-      face = new PlaneGeometry(w, d)
-      face.rotateX(floor ? -Math.PI / 2 : Math.PI / 2)
-      face.translate(0, floor ? t : size.heightM - t, d / 2)
+    const size = [width, height, depth]
+    const centre = panel.position.toArray()
+    // Its thin side is the way it faces; it is the face of the box on the side of the room it stands on.
+    const axis = size.indexOf(Math.min(...size))
+    const atMax = centre[axis] > (box.min[axis] + box.max[axis]) / 2
+    const at = atMax ? box.max[axis] : box.min[axis]
+    const [a, b] = [0, 1, 2].filter(other => other !== axis)
+    const low = (i: number) => Math.max(centre[i] - size[i] / 2, box.min[i]), high = (i: number) => Math.min(centre[i] + size[i] / 2, box.max[i])
+    if (high(a) <= low(a) || high(b) <= low(b)) return undefined
+    const corner = (ua: number, ub: number): number[] => {
+      const point = [0, 0, 0]
+      point[axis] = at
+      point[a] = ua
+      point[b] = ub
+      return point
     }
+    const p = [corner(low(a), low(b)), corner(high(a), low(b)), corner(high(a), high(b)), corner(low(a), high(b))]
+    const normal = [0, 0, 0]
+    normal[axis] = atMax ? -1 : 1
+    // Wound to face into the room.
+    const e1 = new Vector3(...p[1]).sub(new Vector3(...p[0])), e2 = new Vector3(...p[2]).sub(new Vector3(...p[0]))
+    const order = e1.cross(e2).dot(new Vector3(...normal)) > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]
+    const face = new BufferGeometry()
+    face.setAttribute("position", new Float32BufferAttribute(p.flat(), 3))
+    face.setAttribute("normal", new Float32BufferAttribute([...normal, ...normal, ...normal, ...normal], 3))
+    face.setIndex(order)
     return face
   }
 
@@ -8117,14 +8185,18 @@ export class SceneRenderer {
     const eye = this.camera.position
     const up = new Vector3(0, 1, 0).applyQuaternion(this.camera.quaternion)
     const candidates: { id: string, reflected: boolean, at: Vector3 }[] = []
-    const copies = this.roomReflection.visible ? this.roomReflection.userData.lamps as Map<Group, Object3D> | undefined : undefined
+    const images = this.roomReflection.visible ? this.roomReflection.children : []
     for (const object of this.decorObjects) {
       if (object.kind !== "lamp") continue
       const group = this.decorGroups.get(object.id)
       if (!group?.visible) continue
       candidates.push({ id: object.id, reflected: false, at: group.getWorldPosition(new Vector3()) })
-      const copy = copies?.get(group)
-      if (copy?.visible) candidates.push({ id: object.id, reflected: true, at: new Vector3().setFromMatrixPosition(copy.matrix) })
+      // Its image in each window's glass, where that window shows it (see throughPane).
+      for (const image of images) {
+        const copy = (image.userData.lamps as Map<Group, Object3D>).get(group)
+        const at = copy?.visible ? new Vector3().setFromMatrixPosition(copy.matrix) : undefined
+        if (at && (image.userData.planes as Plane[]).every(plane => plane.distanceToPoint(at) >= 0)) candidates.push({ id: object.id, reflected: true, at })
+      }
     }
     let best: { id: string, reflected: boolean, px: number } | undefined
     for (const { id, reflected, at } of candidates) {

@@ -694,6 +694,12 @@ export interface DecorObject {
    * lamp on a column every streetlight was before this existed, and a lamp's 800 lumen warm bulb.
    */
   lamp?: StreetLampSpec
+  /**
+   * Kind "lamp" only: the vehicle that carries it, by its `id`, and where it is in it, metres from the middle of the vehicle on the ground: `acrossM`
+   * to the right of someone facing forward, `forwardM` ahead, `heightM` up. A car's dome light, a reading lamp, a phone's screen: it goes where the
+   * vehicle goes, and lights its cabin. Its own `eastM`/`northM` and `track` are then not read.
+   */
+  aboard?: { id: string, acrossM?: number, forwardM?: number, heightM?: number }
   /** Kind "roadsign" only: what its face says. Absent is a sign whose face is not known. */
   sign?: RoadSignFace
   /** Kind "building" only: number of upper stories above the ground floor, set when the building

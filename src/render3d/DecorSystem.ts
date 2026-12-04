@@ -188,13 +188,46 @@ function addWindowPane(group: Group, sizeX: number, sizeY: number, sizeZ: number
 }
 
 const ROOM_PANEL_THICKNESS = 0.05
+
+/** The inside of a room the witness is in, in its own frame (see DecorSystem.describeRoom). */
+export interface RoomBox {
+  min: [number, number, number]
+  max: [number, number, number]
+}
+
+/** A window of a room the witness is in, in the room's frame (see DecorSystem.describeRoom). */
+export interface RoomPane {
+  center: [number, number, number]
+  /** Out of the room. */
+  normal: [number, number, number]
+  /** Half its width and half its height, along the glass. */
+  u: [number, number, number]
+  v: [number, number, number]
+  /** Whether glass closes it, which gives the room back. */
+  glazed: boolean
+}
 const ROOM_WALL_COLOR: RgbColor = [0.6, 0.58, 0.53]
 const ROOM_FLOOR_CEILING_COLOR: RgbColor = [0.5, 0.5, 0.48]
 
+/** What a room's walls, floor and ceiling are painted, which is what they give back of its lamps, and in its windows' glass. */
+interface RoomColors {
+  wall: RgbColor
+  floor: RgbColor
+  ceiling: RgbColor
+}
+
+const HOUSE_ROOM_COLORS: RoomColors = { wall: ROOM_WALL_COLOR, floor: ROOM_FLOOR_CEILING_COLOR, ceiling: ROOM_FLOOR_CEILING_COLOR }
+
+/** A car's inside: dark door trims and carpet, a light headliner. Painted as a house's room, a lit cabin gave its whole box back in the windshield
+ * as brightly as a lit room's walls. */
+const CAR_CABIN_COLORS: RoomColors = { wall: [0.1, 0.1, 0.1], floor: [0.06, 0.06, 0.06], ceiling: [0.45, 0.44, 0.42] }
+
 function addRoomPanel(group: Group, sizeX: number, sizeY: number, sizeZ: number, x: number, y: number, z: number, color: RgbColor): void {
-  const material = new MeshLambertMaterial({ color: new Color(...color), side: BackSide })
-  const mesh = new Mesh(new BoxGeometry(sizeX, sizeY, sizeZ), material)
+  // Lit by the lamps inside as a room's walls are (see DecorSystem.roomLitMaterial), and given back by its windows' glass (see
+  // SceneRenderer.reflectRoom).
+  const mesh = new Mesh(new BoxGeometry(sizeX, sizeY, sizeZ), DecorSystem.roomLitMaterial(color, BackSide))
   mesh.position.set(x, y, z)
+  mesh.userData.reflected = true
   group.add(mesh)
 }
 
@@ -278,24 +311,25 @@ function addRoom(
   front: WallWindow[],
   behind: WallWindow[],
   left: WallWindow[],
-  right: WallWindow[]
+  right: WallWindow[],
+  colors: RoomColors = HOUSE_ROOM_COLORS
 ): void {
   const centerY = (floorY + ceilingY) / 2
   const height = ceilingY - floorY
   const wall = (windows: WallWindow[], mainIsX: boolean, fullMain: number, crossFixed: number) => {
     if (windows.length === 0) {
-      if (mainIsX) addRoomPanel(group, fullMain, height, ROOM_PANEL_THICKNESS, 0, centerY, crossFixed, ROOM_WALL_COLOR)
-      else addRoomPanel(group, ROOM_PANEL_THICKNESS, height, fullMain, crossFixed, centerY, 0, ROOM_WALL_COLOR)
+      if (mainIsX) addRoomPanel(group, fullMain, height, ROOM_PANEL_THICKNESS, 0, centerY, crossFixed, colors.wall)
+      else addRoomPanel(group, ROOM_PANEL_THICKNESS, height, fullMain, crossFixed, centerY, 0, colors.wall)
     } else {
-      addFramedRoomWall(group, mainIsX, fullMain, height, windows, windowHeight, crossFixed, centerY, ROOM_WALL_COLOR)
+      addFramedRoomWall(group, mainIsX, fullMain, height, windows, windowHeight, crossFixed, centerY, colors.wall)
     }
   }
   wall(front, true, halfWidth * 2, -halfDepth + ROOM_PANEL_THICKNESS)
   wall(behind, true, halfWidth * 2, halfDepth - ROOM_PANEL_THICKNESS)
   wall(left, false, halfDepth * 2, -halfWidth + ROOM_PANEL_THICKNESS)
   wall(right, false, halfDepth * 2, halfWidth - ROOM_PANEL_THICKNESS)
-  addRoomPanel(group, halfWidth * 2, ROOM_PANEL_THICKNESS, halfDepth * 2, 0, floorY + ROOM_PANEL_THICKNESS, 0, ROOM_FLOOR_CEILING_COLOR)
-  addRoomPanel(group, halfWidth * 2, ROOM_PANEL_THICKNESS, halfDepth * 2, 0, ceilingY - ROOM_PANEL_THICKNESS, 0, ROOM_FLOOR_CEILING_COLOR)
+  addRoomPanel(group, halfWidth * 2, ROOM_PANEL_THICKNESS, halfDepth * 2, 0, floorY + ROOM_PANEL_THICKNESS, 0, colors.floor)
+  addRoomPanel(group, halfWidth * 2, ROOM_PANEL_THICKNESS, halfDepth * 2, 0, ceilingY - ROOM_PANEL_THICKNESS, 0, colors.ceiling)
 }
 
 /** Local (x,z) offset, within a decor object's own UNROTATED local space, of where someone
@@ -668,8 +702,12 @@ function buildVehicle(lit: boolean, windows: DecorObject["windows"], observerSid
     }
     const windshield: WallWindow[] = windowOpacityPercent(windows, "front") !== undefined ? [{ main: VEHICLE_WINDSHIELD_WIDTH, center: 0 }] : []
     const rearWindow: WallWindow[] = windowOpacityPercent(windows, "behind") !== undefined ? [{ main: VEHICLE_WINDSHIELD_WIDTH, center: 0 }] : []
+    // The cabin is the witness's room: lit by what is lit in it, and given back by each of its windows' glass (see DecorSystem.describeRoom).
+    const cabin = new Group()
+    cabin.name = DecorSystem.ROOM_NAME
+    group.add(cabin)
     addRoom(
-      group,
+      cabin,
       VEHICLE_CABIN_HALF_WIDTH,
       VEHICLE_CABIN_HALF_DEPTH,
       VEHICLE_CABIN_Y - VEHICLE_CABIN_HEIGHT / 2,
@@ -678,8 +716,10 @@ function buildVehicle(lit: boolean, windows: DecorObject["windows"], observerSid
       windshield,
       rearWindow,
       doorWindow("front-left", "behind-left"),
-      doorWindow("front-right", "behind-right")
+      doorWindow("front-right", "behind-right"),
+      CAR_CABIN_COLORS
     )
+    DecorSystem.describeCabin(cabin, windows, sideOffset(observerSide, VEHICLE_CABIN_HALF_WIDTH, VEHICLE_CABIN_HALF_DEPTH, VEHICLE_OBSERVER_INSET))
   }
   return group
 }
@@ -1541,6 +1581,9 @@ ${DecorSystem.WINDOW_STATE_GLSL}`)}`
     // Its size, in its own frame (the window's face at z = 0, the room toward +z), and whether a glass closes the window, which mirrors it.
     room.userData.size = { widthM: width, heightM: height, depthM: depth }
     room.userData.glazed = !state?.open
+    DecorSystem.describeRoom(room, { min: [-(width / 2 - t), t, 0], max: [width / 2 - t, height - t, depth - t] }, [{
+      center: [0, (sill + head) / 2, 0], normal: [0, 0, -1], u: [glassWidth / 2, 0, 0], v: [0, glassHeight / 2, 0], glazed: !state?.open
+    }])
     group.add(room)
   }
 
@@ -1662,6 +1705,64 @@ ${DecorSystem.WINDOW_STATE_GLSL}`)}`
   /** The room of the window the witness stands at (see addFacadeRoom). */
   static readonly ROOM_NAME = "facade-room"
 
+  /**
+   * What a room the witness is in is to the scene (see SceneRenderer.lightRoom, reflectRoom): `box`, its inside, between the faces of its walls,
+   * floor and ceiling, in its own frame; `panes`, its windows, each its glass's middle, the way it faces out of the room, and half its width and
+   * height as vectors along it. A window without glass (open, or rolled down) gives nothing back.
+   */
+  static describeRoom(room: Object3D, box: RoomBox, panes: RoomPane[]): void {
+    room.userData.box = box
+    room.userData.panes = panes
+    room.userData.glazed = panes.some(pane => pane.glazed)
+  }
+
+  /**
+   * A car's cabin as the witness's room (see describeRoom): its box inside the panels addRoom puts round it, its six windows, glazed when their
+   * glass is there (`windows`, an opacity over 0), and what its windows are of the world seen from the witness's eye at `seat`.
+   */
+  static describeCabin(cabin: Object3D, windows: DecorObject["windows"], seat: { x: number, z: number }): void {
+    const t = ROOM_PANEL_THICKNESS
+    const halfWidth = VEHICLE_CABIN_HALF_WIDTH, halfDepth = VEHICLE_CABIN_HALF_DEPTH
+    const floorY = VEHICLE_CABIN_Y - VEHICLE_CABIN_HEIGHT / 2, ceilingY = VEHICLE_CABIN_Y + VEHICLE_CABIN_HEIGHT / 2
+    const box: RoomBox = { min: [-halfWidth + 1.5 * t, floorY + 1.5 * t, -halfDepth + 1.5 * t], max: [halfWidth - 1.5 * t, ceilingY - 1.5 * t, halfDepth - 1.5 * t] }
+    const halfHeight = VEHICLE_WINDOW_HEIGHT / 2
+    const pane = (side: DecorSide, center: [number, number, number], normal: [number, number, number], u: [number, number, number]): RoomPane[] => {
+      const opacity = windowOpacityPercent(windows, side)
+      return opacity === undefined ? [] : [{ center, normal, u, v: [0, halfHeight, 0], glazed: opacity > 0 }]
+    }
+    const y = VEHICLE_CABIN_Y
+    const panes = [
+      ...pane("front", [0, y, -halfDepth], [0, 0, -1], [VEHICLE_WINDSHIELD_WIDTH / 2, 0, 0]),
+      ...pane("behind", [0, y, halfDepth], [0, 0, 1], [VEHICLE_WINDSHIELD_WIDTH / 2, 0, 0]),
+      ...pane("front-left", [-halfWidth, y, -VEHICLE_DOOR_WINDOW_Z], [-1, 0, 0], [0, 0, VEHICLE_DOOR_WINDOW_LENGTH / 2]),
+      ...pane("behind-left", [-halfWidth, y, VEHICLE_DOOR_WINDOW_Z], [-1, 0, 0], [0, 0, VEHICLE_DOOR_WINDOW_LENGTH / 2]),
+      ...pane("front-right", [halfWidth, y, -VEHICLE_DOOR_WINDOW_Z], [1, 0, 0], [0, 0, VEHICLE_DOOR_WINDOW_LENGTH / 2]),
+      ...pane("behind-right", [halfWidth, y, VEHICLE_DOOR_WINDOW_Z], [1, 0, 0], [0, 0, VEHICLE_DOOR_WINDOW_LENGTH / 2])
+    ]
+    DecorSystem.describeRoom(cabin, box, panes)
+    cabin.userData.size = { widthM: 2 * halfWidth, heightM: VEHICLE_CABIN_HEIGHT, depthM: 2 * halfDepth }
+    // What its surfaces give back on the whole, each as much as it is large (see setRoomLightFromLamps).
+    const mean = (color: RgbColor) => (color[0] + color[1] + color[2]) / 3
+    const across = 4 * halfWidth * halfDepth, sides = 4 * (halfWidth + halfDepth) * VEHICLE_CABIN_HEIGHT
+    cabin.userData.albedo = (across * (mean(CAR_CABIN_COLORS.floor) + mean(CAR_CABIN_COLORS.ceiling)) + sides * mean(CAR_CABIN_COLORS.wall)) / (2 * across + sides)
+    const eye = new Vector3(seat.x, VEHICLE_EYE_Y, seat.z)
+    const solid = panes.reduce((sum, each) => sum + DecorSystem.paneSolidAngle(each, eye), 0)
+    cabin.userData.outsideShare = Math.min(1, solid / (4 * Math.PI))
+  }
+
+  /** The solid angle a window subtends from `eye`, steradians: its two triangles' (Van Oosterom and Strackee, 1983). */
+  static paneSolidAngle(pane: RoomPane, eye: Vector3): number {
+    const c = new Vector3(...pane.center), u = new Vector3(...pane.u), v = new Vector3(...pane.v)
+    const corners = [c.clone().sub(u).sub(v), c.clone().add(u).sub(v), c.clone().add(u).add(v), c.clone().sub(u).add(v)].map(corner => corner.sub(eye))
+    const triangle = (a: Vector3, b: Vector3, d: Vector3): number => {
+      const la = a.length(), lb = b.length(), ld = d.length()
+      const numerator = Math.abs(a.dot(new Vector3().crossVectors(b, d)))
+      const denominator = la * lb * ld + a.dot(b) * ld + a.dot(d) * lb + b.dot(d) * la
+      return 2 * Math.atan2(numerator, denominator)
+    }
+    return triangle(corners[0], corners[1], corners[2]) + triangle(corners[0], corners[2], corners[3])
+  }
+
   /** How thick the floor, ceiling and walls of the witness's room are drawn, metres (see addFacadeRoom). */
   static readonly ROOM_PANEL_THICKNESS = ROOM_PANEL_THICKNESS
 
@@ -1722,11 +1823,11 @@ ${DecorSystem.WINDOW_STATE_GLSL}`)}`
 
   /** How many lamps of the witness's room light it directly (see setRoomLamps): past them, a room is lit by what its walls give back. */
   static readonly ROOM_LAMPS = 4
+  private static readonly IDENTITY = { value: new Matrix4() }
 
   /** The lamps of the witness's room, where they are in the scene and the light they give, candela per channel in the scene's light (see
    * setRoomLamps); and the same lamps as the window's glass mirrors them, for the room it mirrors (see roomLitMaterial). */
   private static readonly roomLamps = DecorSystem.lampUniforms()
-  private static readonly mirroredRoomLamps = DecorSystem.lampUniforms()
 
   private static lampUniforms(): { position: { value: Vector3[] }, light: { value: Vector3[] } } {
     return {
@@ -1737,17 +1838,14 @@ ${DecorSystem.WINDOW_STATE_GLSL}`)}`
 
   /**
    * The lamps that light the witness's room straight (see roomLitMaterial), at most ROOM_LAMPS of them: where each is in the scene, and its
-   * intensity all round, candela, per channel of its colour, in the scene's light. `mirror` is the window's glass, which shows the same lamps where it
-   * mirrors them.
+   * intensity all round, candela, per channel of its colour, in the scene's light. What a window's glass gives back of the room is lit by the same
+   * lamps, where the room is (see roomLitMaterial).
    */
-  static setRoomLamps(lamps: readonly { position: Vector3, light: RgbColor }[], mirror: Matrix4 | undefined): void {
+  static setRoomLamps(lamps: readonly { position: Vector3, light: RgbColor }[]): void {
     for (let i = 0; i < DecorSystem.ROOM_LAMPS; i++) {
       const lamp = lamps[i]
       DecorSystem.roomLamps.position.value[i].copy(lamp?.position ?? DecorSystem.NOWHERE)
       DecorSystem.roomLamps.light.value[i].set(...(lamp?.light ?? [0, 0, 0]))
-      DecorSystem.mirroredRoomLamps.position.value[i].copy(lamp?.position ?? DecorSystem.NOWHERE)
-      if (mirror) DecorSystem.mirroredRoomLamps.position.value[i].applyMatrix4(mirror)
-      DecorSystem.mirroredRoomLamps.light.value[i].set(...(lamp?.light ?? [0, 0, 0]))
     }
   }
 
@@ -1759,9 +1857,9 @@ ${DecorSystem.WINDOW_STATE_GLSL}`)}`
    * light on them is drawn apart, see setRoomLamps). `lumens` is per channel of the lamps' colours. The luminance of its walls, with that first
    * light on average, is what an eye in it adapts to (see roomWallLuminance).
    */
-  static setRoomLightFromLamps(lumens: RgbColor, size: { widthM: number, heightM: number, depthM: number }, relativeScale: number): void {
+  static setRoomLightFromLamps(lumens: RgbColor, size: { widthM: number, heightM: number, depthM: number }, relativeScale: number,
+    albedo = DecorSystem.ROOM_WALL_ALBEDO): void {
     const area = 2 * (size.widthM * size.heightM + size.widthM * size.depthM + size.heightM * size.depthM)
-    const albedo = DecorSystem.ROOM_WALL_ALBEDO
     const between = albedo / (area * (1 - albedo) * Math.PI) * relativeScale
     DecorSystem.roomLight.value.set(lumens[0] * between, lumens[1] * between, lumens[2] * between)
     const luminous = 0.2126 * lumens[0] + 0.7152 * lumens[1] + 0.0722 * lumens[2]
@@ -1776,21 +1874,25 @@ ${DecorSystem.WINDOW_STATE_GLSL}`)}`
    * lamps straight (see setRoomLamps), as cos θ / d², giving back its colour's share of it. `mirrored` for the room the window's glass shows,
    * which is lit by the lamps the glass shows.
    */
-  static roomLitMaterial(color: RgbColor, side: Side, mirrored = false): MeshLambertMaterial {
+  static roomLitMaterial(color: RgbColor, side: Side, mirror?: { value: Matrix4 }): MeshLambertMaterial {
     // The image in the glass stands outside, where the scene's lights would light it as if it were out of doors, the Moon full on a wall it never
-    // reaches: it takes no light of the scene, only the room's, its colour given apart.
+    // reaches: it takes no light of the scene, only the room's, its colour given apart. It is lit where it stands in the room: `mirror`, the
+    // window's, takes it back there (a mirror is its own inverse), so that one set of lamps lights the room and its image in every window.
+    const mirrored = mirror !== undefined
     const material = new MeshLambertMaterial({ color: mirrored ? new Color(0, 0, 0) : new Color(...color), side })
     // The material's own colour where it has one, so that what repaints it repaints what the room's light gives back of it.
     const albedo = { value: mirrored ? new Color(...color) : material.color }
-    const lamps = mirrored ? DecorSystem.mirroredRoomLamps : DecorSystem.roomLamps
+    const lamps = DecorSystem.roomLamps
     const count = DecorSystem.ROOM_LAMPS
+    const toRoom = mirror ?? DecorSystem.IDENTITY
     material.onBeforeCompile = shader => {
       shader.uniforms.uRoomLight = DecorSystem.roomLight
       shader.uniforms.uRoomAlbedo = albedo
       shader.uniforms.uRoomLampPosition = lamps.position
       shader.uniforms.uRoomLampLight = lamps.light
-      shader.vertexShader = `varying vec3 vRoomWorld;\nvarying vec3 vRoomNormal;\n${shader.vertexShader.replace("#include <begin_vertex>",
-        "#include <begin_vertex>\nvRoomWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvRoomNormal = mat3(modelMatrix) * objectNormal;")}`
+      shader.uniforms.uRoomMirror = toRoom
+      shader.vertexShader = `uniform mat4 uRoomMirror;\nvarying vec3 vRoomWorld;\nvarying vec3 vRoomNormal;\n${shader.vertexShader.replace("#include <begin_vertex>",
+        "#include <begin_vertex>\nvRoomWorld = (uRoomMirror * modelMatrix * vec4(transformed, 1.0)).xyz;\nvRoomNormal = mat3(uRoomMirror * modelMatrix) * objectNormal;")}`
       shader.fragmentShader = `uniform vec3 uRoomLight;\nuniform vec3 uRoomAlbedo;\nuniform vec3 uRoomLampPosition[${count}];\nuniform vec3 uRoomLampLight[${count}];\nvarying vec3 vRoomWorld;\nvarying vec3 vRoomNormal;\n${shader.fragmentShader.replace("#include <emissivemap_fragment>",
         `#include <emissivemap_fragment>
 totalEmissiveRadiance += uRoomAlbedo * uRoomLight;

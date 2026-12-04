@@ -1229,13 +1229,6 @@ export class SightingEditorElement extends HTMLElement {
      * drag (see showOrientation). */
     headingTurned?: boolean
     pitchTurned?: boolean
-    /** Whether this drag started while the observer is inside a decor object (see
-     * isObserverInsideDecor) — routes the drag into indoorLookYawDeg/PitchDeg + SceneElement.
-     * setIndoorLook instead of observerTrack/updateObserver, since the outside observerTrack pose
-     * is a different reference frame entirely (see SceneRenderer.setIndoorLook's own doc
-     * comment) — checked once at drag-start rather than every pointermove so a drag that happens
-     * to cross the moment observerSide gets cleared mid-drag doesn't switch targets partway. */
-    insideDecor: boolean
     /** The decor object the press landed on, if any: a press that is released without moving is a
      * click on it and selects it; one that moves turns the view, as it does over bare sky or ground. */
     pressedDecorId?: string
@@ -1253,16 +1246,10 @@ export class SightingEditorElement extends HTMLElement {
    * pre-drag answer rather than a fresh hit test the pointer may not have moved to trigger. */
   private hoverCursor?: CanvasCursor
 
-  /** How far the observer has turned their head from center while looking through a decor
-   * object's window — mirrors cameraDragState's own startHeadingDeg/startPitchDeg role, just for
-   * the indoor-look case (see SceneRenderer.setIndoorLook). Reset to 0 by syncIndoorLookReset
-   * whenever the inhabited object/side changes. */
-  private indoorLookYawDeg = 0
-  private indoorLookPitchDeg = 0
   /** `${decor.id}:${observerSide}` of whichever decor object is currently inhabited, or undefined
    * — compared against on every syncIndoorLookReset tick purely to detect a CHANGE (a different
-   * object, a different side, or no longer inhabited at all) worth resetting indoorLookYawDeg/
-   * PitchDeg for; the value itself is never read for anything else. */
+   * object, a different side, or no longer inhabited at all) worth resetting the indoor look
+   * for; the value itself is never read for anything else. */
   private lastInhabitedKey?: string
 
   /** Bound once so document.removeEventListener (disconnectedCallback/endDrag) can actually
@@ -14468,18 +14455,16 @@ export class SightingEditorElement extends HTMLElement {
   }
 
   private beginCameraDrag(startPointer: { x: number; y: number }, pressedDecorId?: string, pressedBodyId?: string): void {
-    const insideDecor = this.isObserverInVehicle()
     this.cameraDragState = {
       pressedDecorId,
       pressedBodyId,
       moved: false,
       startPointer,
-      startHeadingDeg: insideDecor ? this.indoorLookYawDeg : (this.numberOrUndefined(this.headingInput.value) ?? 0),
-      startPitchDeg: insideDecor ? this.indoorLookPitchDeg : (this.numberOrUndefined(this.pitchInput.value) ?? 0),
-      insideDecor
+      startHeadingDeg: this.numberOrUndefined(this.headingInput.value) ?? 0,
+      startPitchDeg: this.numberOrUndefined(this.pitchInput.value) ?? 0
     }
-    // The compass and the degrees come only once the drag turns the view (see showOrientation), and never from inside a decor
-    // object, whose look around is not the observer's recorded heading (see SceneRenderer.setIndoorLook).
+    // The compass and the degrees come only once the drag turns the view (see showOrientation). Inside a building or a vehicle too,
+    // the drag turns the pose's heading and pitch, which orient the gaze there (see SceneRenderer.updateDecorAnchoring).
     // The only drag whose cursor differs from the hover cursor that led to it: hovering empty
     // canvas offers the landscape to grab ("pan"), pressing actually closes the hand on it.
     this.setCanvasCursor("panning")
@@ -14494,13 +14479,13 @@ export class SightingEditorElement extends HTMLElement {
     return this.ufoElement.sighting.decor.some(d => d.observerSide !== undefined && canHoldObserver(d.kind))
   }
 
-  /** Whether the witness sits in a vehicle, whose seat faces forward: their look is then a turn of the head from it (see
-   * SceneRenderer.setIndoorLook), not the track's heading, which a witness in a building turns as anyone outdoors does. */
+  /** Whether the witness sits in a vehicle: their seat is where they stay, so the arrows that step in a building's room do not move
+   * them, while their gaze follows the track's heading and pitch as anyone's does. */
   private isObserverInVehicle(): boolean {
     return this.ufoElement.sighting.decor.some(d => d.observerSide !== undefined && canHoldObserver(d.kind) && d.kind !== "building")
   }
 
-  /** Resets indoorLookYawDeg/PitchDeg (and pushes the reset into SceneRenderer) whenever which
+  /** Resets the indoor look offset in SceneRenderer whenever which
    * decor object/side is inhabited changes — a different window, or no longer inside one at all,
    * should always start centered rather than carrying over wherever the observer last happened to
    * be looking through a DIFFERENT window. Called every tick from onSelectionOrTimeChanged, same
@@ -14511,8 +14496,6 @@ export class SightingEditorElement extends HTMLElement {
     const key = inhabited ? `${inhabited.id}:${inhabited.observerSide}` : undefined
     if (key === this.lastInhabitedKey) return
     this.lastInhabitedKey = key
-    this.indoorLookYawDeg = 0
-    this.indoorLookPitchDeg = 0
     this.sceneElement.setIndoorLook(0, 0)
   }
 
@@ -14583,7 +14566,7 @@ export class SightingEditorElement extends HTMLElement {
     if (!this.cameraDragState) return
     const point = this.canvasPointFromEvent(event)
     if (!point) return
-    const { startPointer, startHeadingDeg, startPitchDeg, insideDecor } = this.cameraDragState
+    const { startPointer, startHeadingDeg, startPitchDeg } = this.cameraDragState
     // A click's own jitter must not turn the view, or clicking a building would nudge the heading.
     if (!this.cameraDragState.moved) {
       if (Math.hypot(point.x - startPointer.x, point.y - startPointer.y) < CAMERA_DRAG_CLICK_TOLERANCE_PX) return
@@ -14595,21 +14578,6 @@ export class SightingEditorElement extends HTMLElement {
     // up/down looks up/down, matching pitchDeg's own "positive = above horizontal" convention.
     const headingDeg = startHeadingDeg + (point.x - startPointer.x) * CAMERA_DRAG_DEG_PER_PX
     const pitchDeg = Math.max(-90, Math.min(90, startPitchDeg - (point.y - startPointer.y) * CAMERA_DRAG_DEG_PER_PX))
-    if (insideDecor) {
-      // Never touches observerTrack/updateObserver — a different reference frame entirely (the
-      // observer's real OUTSIDE recorded gaze), see SceneRenderer.setIndoorLook's own doc comment.
-      this.indoorLookYawDeg = headingDeg
-      this.indoorLookPitchDeg = pitchDeg
-      this.sceneElement.setIndoorLook(headingDeg, pitchDeg)
-      // setIndoorLook only stores the new offset — SceneRenderer.updateDecorAnchoring is what
-      // actually applies it to camera.rotation, and that only runs from the next tick
-      // (SceneElement.updateAstronomy, via this same refresh()). Without this call the drag would
-      // silently update indoorLookYawDeg/PitchDeg but the camera itself would never visibly turn
-      // until some UNRELATED tick happened to fire later — the real bug this fixes (found by
-      // testing the drag end-to-end rather than just setIndoorLook in isolation).
-      this.ufoElement.refresh()
-      return
-    }
     // Feeds the same field-parsing path updateObserver() already uses for typed input —
     // wrapDegrees() (called from within updateObserver) both normalizes headingDeg into [0,360)
     // and reflects that back into headingInput.value, so an unwrapped/out-of-range intermediate
@@ -14660,7 +14628,7 @@ export class SightingEditorElement extends HTMLElement {
       return
     }
     if (!this.dragState && !this.cameraDragState) return
-    const viewTurned = this.cameraDragState && !this.cameraDragState.insideDecor
+    const viewTurned = this.cameraDragState !== undefined
     this.showViewDragHint(undefined)
     this.dragState = undefined
     this.cameraDragState = undefined
@@ -14736,7 +14704,6 @@ export class SightingEditorElement extends HTMLElement {
   private walkOrTurn(event: KeyboardEvent): void {
     event.preventDefault() // arrow keys otherwise scroll the page
     if (this.isRecording || this.ufoElement.playbackState === "playing") return
-    if (this.isObserverInVehicle()) return
     const factor = event.shiftKey ? STEP_SHIFT_FACTOR : 1
     const headingDeg = this.numberOrUndefined(this.headingInput.value) ?? 0
     if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
@@ -14744,6 +14711,8 @@ export class SightingEditorElement extends HTMLElement {
       this.updateObserver()
       return
     }
+    // A seat is where the witness stays: up and down step only in a building's room.
+    if (this.isObserverInVehicle()) return
     if (this.isObserverInsideDecor()) {
       this.stepInRoom(event, headingDeg)
       return

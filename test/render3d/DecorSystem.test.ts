@@ -164,11 +164,12 @@ describe("DecorSystem.build vehicle door-window rendering", () => {
       vehicle({ observerSide: "front-left", windows: { "front-left": 50, "behind-left": 30 } }),
       false
     )
-    // base (8) + occupant (1) + 2 door panes (front-left, behind-left) + room:
+    // base (8) + occupant (1) + 2 door panes (front-left, behind-left) + the cabin, the witness's room (1), which holds:
     //   front wall (no window) plain (1) + behind wall (no window) plain (1) +
     //   left wall (2 gaps) framed = 2 caps + 3 strips (5) + right wall (no window) plain (1) +
     //   floor + ceiling (2) = 10
-    expect(parts(group)).toHaveLength(8 + 1 + 2 + 10)
+    expect(parts(group)).toHaveLength(8 + 1 + 2 + 1)
+    expect(DecorSystem.bodyOf(group).getObjectByName(DecorSystem.ROOM_NAME)!.children).toHaveLength(10)
   })
 })
 
