@@ -1174,7 +1174,10 @@
         "heightM": 1.42
       },
       "model": {
-        "id": "kenney-car-kit-police"
+        "id": "ddiaz-pontiac-gto-1965"
+      },
+      "modelParameters": {
+        "paintColor": "#f4f3ee"
       }
     },
     {

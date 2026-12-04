@@ -64,6 +64,50 @@
       }
     },
     {
+      "id": "ddiaz-pontiac-gto-1965",
+      "kind": "vehicle",
+      "name": "Pontiac GTO, 1965 (hardtop: seats, dashboard, headliner)",
+      "file": "ddiaz-pontiac-gto-1965/car.glb",
+      "headingOffsetDeg": 0,
+      "sizeM": { "widthM": 1.857, "lengthM": 5.243, "heightM": 1.392 },
+      "parameters": {
+        "lightRigs": ["car-headlights", "car-hazards"],
+        "parameters": [
+          {
+            "type": "colour",
+            "key": "paintColor",
+            "fallback": "#00154a",
+            "label": { "en": "Paint colour", "fr": "Couleur de la peinture", "es": "Color de la pintura", "it": "Colore della vernice" },
+            "hint": {
+              "en": "The colour of the body, over the model's own blue: the windows, the chrome, the lights and the inside keep theirs.",
+              "fr": "La couleur de la carrosserie, sur le bleu du modèle : les vitres, les chromes, les feux et l'intérieur gardent les leurs.",
+              "es": "El color de la carrocería, sobre el azul del modelo: las ventanillas, los cromados, las luces y el interior conservan los suyos.",
+              "it": "Il colore della carrozzeria, sopra il blu del modello: i vetri, le cromature, le luci e l'interno mantengono i loro."
+            }
+          }
+        ],
+        "bindings": { "paintColor": { "materials": ["^CarPaint$"] } }
+      },
+      "cabin": {
+        "box": { "min": [-0.69, 0.35, -0.95], "max": [0.69, 1.31, 1.25] },
+        "panes": [
+          { "side": "front", "center": [0, 1.135, -0.828], "normal": [0, 0.736, -0.677], "u": [0.752, 0, 0], "v": [0, 0.175, 0.2135] },
+          { "side": "behind", "center": [0, 1.1415, 1.0915], "normal": [0, 0.853, 0.522], "u": [0.668, 0, 0], "v": [0, 0.1415, -0.2315] },
+          { "side": "front-left", "center": [-0.736, 1.115, -0.405], "normal": [-0.954, 0.301, 0], "u": [0, 0, 0.425], "v": [0.0565, 0.179, 0] },
+          { "side": "behind-left", "center": [-0.736, 1.1215, 0.395], "normal": [-0.954, 0.301, 0], "u": [0, 0, 0.375], "v": [0.055, 0.1745, 0] },
+          { "side": "front-right", "center": [0.736, 1.115, -0.405], "normal": [0.954, 0.301, 0], "u": [0, 0, 0.425], "v": [-0.0565, 0.179, 0] },
+          { "side": "behind-right", "center": [0.736, 1.1215, 0.395], "normal": [0.954, 0.301, 0], "u": [0, 0, 0.375], "v": [-0.055, 0.1745, 0] }
+        ],
+        "eyes": { "front-left": [-0.38, 1.15, -0.05], "front-right": [0.38, 1.15, -0.05], "behind-left": [-0.4, 1.12, 0.8], "behind-right": [0.4, 1.12, 0.8] }
+      },
+      "credit": {
+        "title": "1965 Pontiac GTO (scaled to the real size, windows glazed)",
+        "author": "Ddiaz Design",
+        "license": "CC BY-NC-SA 4.0",
+        "sourceUrl": "https://sketchfab.com/3d-models/1965-pontiac-gto-b70ebfcb415146c7b8442ea2877af7ad"
+      }
+    },
+    {
       "id": "kenney-suburban-house",
       "kind": "building",
       "name": "Detached house, one storey (generic, stylised)",

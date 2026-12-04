@@ -4559,7 +4559,10 @@
         "heightM": 1.42
       },
       "model": {
-        "id": "kenney-car-kit-police"
+        "id": "ddiaz-pontiac-gto-1965"
+      },
+      "modelParameters": {
+        "paintColor": "#f4f3ee"
       },
       "track": [
         {
@@ -4790,8 +4793,8 @@
         "es": "Greasewood",
         "it": "Greasewood"
       },
-      "eastM": -561.77,
-      "northM": -935.78,
+      "eastM": -562.83,
+      "northM": -934.72,
       "sizeM": {
         "widthM": 0.93,
         "lengthM": 0.93,

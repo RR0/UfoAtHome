@@ -8,6 +8,7 @@ import type { DecorFacade, DecorKind, DecorLight, DecorObject, DecorSide, DecorS
 import { FacadeLayout, FacadeWindows } from "../engine/model/FacadeLayout.js"
 import { canHoldObserver, DECOR_LAMP_CANDELA, decorModelOf, DEFAULT_BUILDING_FLOORS, isLightOnAt, lightOnFractionBetween, lightStateAt } from "../engine/model/Decor.js"
 import type { RgbColor } from "./skyColors.js"
+import type { ModelCabin } from "./decor/DecorModelProvider.js"
 import { BridgeGeometry } from "./BridgeGeometry.js"
 import { RoofGeometry } from "./RoofGeometry.js"
 import { StoneSurface } from "./StoneSurface.js"
@@ -735,6 +736,8 @@ export interface ApplyModelOptions {
   /** What the real object this model depicts measures, per the catalogue — used only when the
    * recording itself measured nothing (see applyModel). */
   depictedSizeM?: DecorSize
+  /** The model's inside, which the witness sits in (see ModelCabin): the room is then its, not the kind's. */
+  cabin?: ModelCabin
 }
 
 /** The uniform factor that makes `natural` match the first axis `stated` actually states, in the
@@ -1750,6 +1753,38 @@ ${DecorSystem.WINDOW_STATE_GLSL}`)}`
     cabin.userData.outsideShare = Math.min(1, solid / (4 * Math.PI))
   }
 
+  /**
+   * The inside of a model the witness sits in, as their room (see describeRoom): what its catalogue entry says of it (see ModelCabin), placed
+   * as the model is (`at` a point, `along` half a side, `turned` a direction). It draws nothing: the model is what is seen of it. Its glass is
+   * there unless the recording says a window is open (`windows`, an opacity of 0), and the eye is the seat's.
+   */
+  static modelRoom(object: DecorObject, cabin: ModelCabin, at: (p: [number, number, number]) => [number, number, number],
+    along: (p: [number, number, number]) => [number, number, number], turned: (p: [number, number, number]) => [number, number, number]): Group {
+    const room = new Group()
+    room.name = DecorSystem.ROOM_NAME
+    const corners = [at(cabin.box.min), at(cabin.box.max)]
+    const box: RoomBox = {
+      min: [0, 1, 2].map(axis => Math.min(corners[0][axis], corners[1][axis])) as [number, number, number],
+      max: [0, 1, 2].map(axis => Math.max(corners[0][axis], corners[1][axis])) as [number, number, number]
+    }
+    const panes: RoomPane[] = cabin.panes.map(pane => ({
+      center: at(pane.center), normal: turned(pane.normal), u: along(pane.u), v: along(pane.v),
+      glazed: (windowOpacityPercent(object.windows, pane.side) ?? 100) > 0
+    }))
+    DecorSystem.describeRoom(room, box, panes)
+    room.userData.modelled = true
+    room.userData.size = { widthM: box.max[0] - box.min[0], heightM: box.max[1] - box.min[1], depthM: box.max[2] - box.min[2] }
+    room.userData.albedo = DecorSystem.CAR_CABIN_ALBEDO
+    const eye = at(cabin.eyes[object.observerSide!]!)
+    room.userData.seatEye = eye
+    const solid = panes.reduce((sum, each) => sum + DecorSystem.paneSolidAngle(each, new Vector3(...eye)), 0)
+    room.userData.outsideShare = Math.min(1, solid / (4 * Math.PI))
+    return room
+  }
+
+  /** A car's inside on the whole (see CAR_CABIN_COLORS): what is given back of its lamps from surface to surface. */
+  static readonly CAR_CABIN_ALBEDO = 0.19
+
   /** The solid angle a window subtends from `eye`, steradians: its two triangles' (Van Oosterom and Strackee, 1983). */
   static paneSolidAngle(pane: RoomPane, eye: Vector3): number {
     const c = new Vector3(...pane.center), u = new Vector3(...pane.u), v = new Vector3(...pane.v)
@@ -2080,10 +2115,14 @@ for (int i = 0; i < ${count}; i++) {
    * pillar between two door windows included. Looking out through a real model is the objective,
    * and it needs three things nothing here has yet: models with a modelled interior, glazing made
    * genuinely transparent rather than painted, and the occupant's viewpoint taken from the model
-   * instead of from the primitive's own seat.
+   * instead of from the primitive's own seat. A model whose catalogue entry says what its inside is (see ModelCabin) has all three: it is
+   * drawn, and the witness sits in it.
    */
-  static usesModel(object: DecorObject): boolean {
-    return decorModelOf(object) !== undefined && !(object.observerSide !== undefined && canHoldObserver(object.kind))
+  static usesModel(object: DecorObject, cabin?: ModelCabin): boolean {
+    if (decorModelOf(object) === undefined) return false
+    const side = object.observerSide !== undefined && canHoldObserver(object.kind) ? object.observerSide : undefined
+    // A model that says where the eye is at this seat is seen from within (see ModelCabin).
+    return side === undefined || cabin?.eyes[side] !== undefined
   }
 
   /**
@@ -2144,6 +2183,15 @@ for (int i = 0; i < ${count}; i++) {
     })
     holder.add(model)
     if (object.kind === "tree") holder.add(DecorSystem.trunkShadow(natural.heightM * scale))
+    if (options.cabin && object.observerSide && canHoldObserver(object.kind)) {
+      // Where the file's points are once the model is turned, scaled and set down as above.
+      model.updateMatrix()
+      const placed = model.matrix, offset = model.position
+      const at = (p: [number, number, number]) => new Vector3(...p).applyMatrix4(placed).toArray() as [number, number, number]
+      const along = (p: [number, number, number]) => new Vector3(...p).applyMatrix4(placed).sub(offset).toArray() as [number, number, number]
+      const turned = (p: [number, number, number]) => new Vector3(...p).transformDirection(placed).toArray() as [number, number, number]
+      holder.add(DecorSystem.modelRoom(object, options.cabin, at, along, turned))
+    }
     // Replaced rather than hidden: the primitive's geometry and materials are real GPU resources,
     // and a scene can rebuild its decor many times.
     if (body.parent) {

@@ -1,17 +1,19 @@
 {
  "version": 4,
  "id": "sky-test-car-reflection",
+ "image": "https://ufoathome.org/demo-data/share/sky-test-car-reflection.jpg",
  "tags": [
   "reflection",
   "misidentification"
  ],
  "description": {
-  "en": "A moonless late-summer night on the Valensole plateau, in a car stopped at the edge of a lavender field. Behind the wheel, the witness sees a small still light hanging over the dark fields, up and to the right. It is the car's dome light, above and behind them, seen in the windshield. They turn round, switch it off, look out again: the light over the fields is gone. Point at a light to see whether it is outside or in the glass.",
-  "fr": "Une nuit sans Lune de fin d'été sur le plateau de Valensole, dans une voiture arrêtée au bord d'un champ de lavande. Au volant, le témoin voit une petite lumière immobile au-dessus des champs sombres, en haut à droite. C'est le plafonnier de la voiture, au-dessus et en arrière de lui, vu dans le pare-brise. Il se retourne, l'éteint, regarde de nouveau dehors : la lumière au-dessus des champs a disparu. Pointez une lumière pour savoir si elle est dehors ou dans la vitre.",
-  "es": "Una noche sin luna de finales de verano en la meseta de Valensole, en un coche detenido al borde de un campo de lavanda. Al volante, el testigo ve una pequeña luz inmóvil sobre los campos oscuros, arriba a la derecha. Es la luz del techo del coche, encima y detrás de él, vista en el parabrisas. Se da la vuelta, la apaga y vuelve a mirar fuera: la luz sobre los campos ha desaparecido. Señala una luz para saber si está fuera o en el cristal.",
-  "it": "Una notte senza luna di fine estate sull'altopiano di Valensole, in un'auto ferma al bordo di un campo di lavanda. Al volante, il testimone vede una piccola luce immobile sopra i campi scuri, in alto a destra. È la plafoniera dell'auto, sopra e dietro di lui, vista nel parabrezza. Si volta, la spegne, guarda di nuovo fuori: la luce sopra i campi è sparita. Indica una luce per sapere se è fuori o nel vetro."
+  "en": "A moonless late-summer night on the Valensole plateau, in a car stopped at the edge of a lavender field, its radio on. Behind the wheel, the witness sees a small still light hanging over the dark fields, a little to the right. It is the lit dial of the radio, in the middle of the dashboard, seen in the raked windshield. They look down at it, switch the radio off, look out again: the light over the fields is gone. Point at a light to see whether it is outside or in the glass.",
+  "fr": "Une nuit sans Lune de fin d'été sur le plateau de Valensole, dans une voiture arrêtée au bord d'un champ de lavande, la radio allumée. Au volant, le témoin voit une petite lumière immobile au-dessus des champs sombres, un peu à droite. C'est le cadran éclairé de la radio, au milieu du tableau de bord, vu dans le pare-brise incliné. Il baisse les yeux vers elle, l'éteint, regarde de nouveau dehors : la lumière au-dessus des champs a disparu. Pointez une lumière pour savoir si elle est dehors ou dans la vitre.",
+  "es": "Una noche sin luna de finales de verano en la meseta de Valensole, en un coche detenido al borde de un campo de lavanda, con la radio encendida. Al volante, el testigo ve una pequeña luz inmóvil sobre los campos oscuros, un poco a la derecha. Es el dial iluminado de la radio, en el centro del salpicadero, visto en el parabrisas inclinado. Baja la vista hacia ella, la apaga y vuelve a mirar fuera: la luz sobre los campos ha desaparecido. Señala una luz para saber si está fuera o en el cristal.",
+  "it": "Una notte senza luna di fine estate sull'altopiano di Valensole, in un'auto ferma al bordo di un campo di lavanda, con la radio accesa. Al volante, il testimone vede una piccola luce immobile sopra i campi scuri, un po' a destra. È il quadrante illuminato della radio, al centro del cruscotto, visto nel parabrezza inclinato. Abbassa lo sguardo verso di essa, la spegne, guarda di nuovo fuori: la luce sopra i campi è sparita. Indica una luce per sapere se è fuori o nel vetro."
  },
  "time": "2024-09-03T22:30",
+ "summaryTime": 6,
  "utcOffsetHours": 2,
  "durationSeconds": 26,
  "place": {
@@ -35,7 +37,7 @@
      "lng": 5.9836,
      "elevationM": 0,
      "headingDeg": 150,
-     "pitchDeg": 2,
+     "pitchDeg": 1,
      "fovDeg": 70
     }
    },
@@ -45,8 +47,8 @@
      "lat": 43.8372,
      "lng": 5.9836,
      "elevationM": 0,
-     "headingDeg": 155,
-     "pitchDeg": 4,
+     "headingDeg": 156,
+     "pitchDeg": 2,
      "fovDeg": 70
     }
    },
@@ -56,8 +58,8 @@
      "lat": 43.8372,
      "lng": 5.9836,
      "elevationM": 0,
-     "headingDeg": 162,
-     "pitchDeg": 6.5,
+     "headingDeg": 164,
+     "pitchDeg": 3.5,
      "fovDeg": 70
     }
    },
@@ -67,8 +69,8 @@
      "lat": 43.8372,
      "lng": 5.9836,
      "elevationM": 0,
-     "headingDeg": 167.5,
-     "pitchDeg": 8.5,
+     "headingDeg": 169.5,
+     "pitchDeg": 4.2,
      "fovDeg": 70
     }
    },
@@ -78,8 +80,8 @@
      "lat": 43.8372,
      "lng": 5.9836,
      "elevationM": 0,
-     "headingDeg": 168.5,
-     "pitchDeg": 8,
+     "headingDeg": 170.5,
+     "pitchDeg": 4.4,
      "fovDeg": 70
     }
    },
@@ -89,8 +91,8 @@
      "lat": 43.8372,
      "lng": 5.9836,
      "elevationM": 0,
-     "headingDeg": 168,
-     "pitchDeg": 8,
+     "headingDeg": 170,
+     "pitchDeg": 4.2,
      "fovDeg": 70
     }
    },
@@ -100,8 +102,8 @@
      "lat": 43.8372,
      "lng": 5.9836,
      "elevationM": 0,
-     "headingDeg": 200,
-     "pitchDeg": 12,
+     "headingDeg": 174,
+     "pitchDeg": -4,
      "fovDeg": 70
     }
    },
@@ -111,8 +113,8 @@
      "lat": 43.8372,
      "lng": 5.9836,
      "elevationM": 0,
-     "headingDeg": 240,
-     "pitchDeg": 18,
+     "headingDeg": 178,
+     "pitchDeg": -12,
      "fovDeg": 70
     }
    },
@@ -122,8 +124,8 @@
      "lat": 43.8372,
      "lng": 5.9836,
      "elevationM": 0,
-     "headingDeg": 268,
-     "pitchDeg": 22,
+     "headingDeg": 180,
+     "pitchDeg": -16,
      "fovDeg": 70
     }
    },
@@ -133,8 +135,8 @@
      "lat": 43.8372,
      "lng": 5.9836,
      "elevationM": 0,
-     "headingDeg": 272,
-     "pitchDeg": 23,
+     "headingDeg": 180.5,
+     "pitchDeg": -17,
      "fovDeg": 70
     }
    },
@@ -144,8 +146,8 @@
      "lat": 43.8372,
      "lng": 5.9836,
      "elevationM": 0,
-     "headingDeg": 271,
-     "pitchDeg": 22,
+     "headingDeg": 180,
+     "pitchDeg": -16.5,
      "fovDeg": 70
     }
    },
@@ -155,8 +157,8 @@
      "lat": 43.8372,
      "lng": 5.9836,
      "elevationM": 0,
-     "headingDeg": 240,
-     "pitchDeg": 17,
+     "headingDeg": 177,
+     "pitchDeg": -9,
      "fovDeg": 70
     }
    },
@@ -166,8 +168,8 @@
      "lat": 43.8372,
      "lng": 5.9836,
      "elevationM": 0,
-     "headingDeg": 200,
-     "pitchDeg": 11,
+     "headingDeg": 173,
+     "pitchDeg": -1,
      "fovDeg": 70
     }
    },
@@ -177,8 +179,8 @@
      "lat": 43.8372,
      "lng": 5.9836,
      "elevationM": 0,
-     "headingDeg": 172,
-     "pitchDeg": 8.5,
+     "headingDeg": 170.5,
+     "pitchDeg": 3.5,
      "fovDeg": 70
     }
    },
@@ -188,8 +190,8 @@
      "lat": 43.8372,
      "lng": 5.9836,
      "elevationM": 0,
-     "headingDeg": 167.5,
-     "pitchDeg": 8.5,
+     "headingDeg": 170,
+     "pitchDeg": 4.3,
      "fovDeg": 70
     }
    },
@@ -199,8 +201,8 @@
      "lat": 43.8372,
      "lng": 5.9836,
      "elevationM": 0,
-     "headingDeg": 163,
-     "pitchDeg": 6,
+     "headingDeg": 166,
+     "pitchDeg": 3.5,
      "fovDeg": 70
     }
    },
@@ -210,8 +212,8 @@
      "lat": 43.8372,
      "lng": 5.9836,
      "elevationM": 0,
-     "headingDeg": 156,
-     "pitchDeg": 3.5,
+     "headingDeg": 159,
+     "pitchDeg": 2.2,
      "fovDeg": 70
     }
    },
@@ -221,8 +223,8 @@
      "lat": 43.8372,
      "lng": 5.9836,
      "elevationM": 0,
-     "headingDeg": 151,
-     "pitchDeg": 2,
+     "headingDeg": 152,
+     "pitchDeg": 1,
      "fovDeg": 70
     }
    }
@@ -251,16 +253,19 @@
     "behind-right": 12
    },
    "observerSide": "front-left",
-   "observerFacing": "front"
+   "observerFacing": "front",
+   "model": {
+    "id": "ddiaz-pontiac-gto-1965"
+   }
   },
   {
-   "id": "dome-light",
+   "id": "radio",
    "kind": "lamp",
    "title": {
-    "en": "Dome light",
-    "fr": "Plafonnier",
-    "es": "Luz de techo",
-    "it": "Plafoniera"
+    "en": "Radio dial",
+    "fr": "Cadran de la radio",
+    "es": "Dial de la radio",
+    "it": "Quadrante della radio"
    },
    "eastM": 0,
    "northM": 0,
@@ -278,11 +283,16 @@
    "aboard": {
     "id": "car",
     "acrossM": 0,
-    "forwardM": 0.2,
-    "heightM": 1.88
+    "forwardM": 0.7,
+    "heightM": 0.92
    },
    "lamp": {
-    "lumens": 20
+    "lumens": 3
+   },
+   "sizeM": {
+    "widthM": 0.012,
+    "lengthM": 0.012,
+    "heightM": 0.012
    }
   },
   {
@@ -337,30 +347,30 @@
    "t": 12500,
    "label": "B",
    "note": {
-    "fr": "Il se retourne : le plafonnier est allumé.",
-    "en": "They turn round: the dome light is on.",
-    "es": "Se da la vuelta: la luz del techo está encendida.",
-    "it": "Si volta: la plafoniera è accesa."
+    "fr": "Il baisse les yeux : le cadran de la radio est allumé.",
+    "en": "They look down: the radio's dial is lit.",
+    "es": "Baja la vista: el dial de la radio está encendido.",
+    "it": "Abbassa lo sguardo: il quadrante della radio è acceso."
    }
   },
   {
    "t": 13500,
    "label": "C",
    "note": {
-    "fr": "Il éteint le plafonnier.",
-    "en": "They switch the dome light off.",
-    "es": "Apaga la luz del techo.",
-    "it": "Spegne la plafoniera."
+    "fr": "Il éteint la radio.",
+    "en": "They switch the radio off.",
+    "es": "Apaga la radio.",
+    "it": "Spegne la radio."
    }
   },
   {
    "t": 18500,
    "label": "D",
    "note": {
-    "fr": "Dans le pare-brise, la lumière a disparu : c'était le reflet du plafonnier.",
-    "en": "In the windshield, the light is gone: it was the dome light's reflection.",
-    "es": "En el parabrisas, la luz ha desaparecido: era el reflejo de la luz del techo.",
-    "it": "Nel parabrezza, la luce è sparita: era il riflesso della plafoniera."
+    "fr": "Dans le pare-brise, la lumière a disparu : c'était le reflet du cadran.",
+    "en": "In the windshield, the light is gone: it was the dial's reflection.",
+    "es": "En el parabrisas, la luz ha desaparecido: era el reflejo del dial.",
+    "it": "Nel parabrezza, la luce è sparita: era il riflesso del quadrante."
    }
   }
  ]

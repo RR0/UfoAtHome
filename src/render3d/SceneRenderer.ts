@@ -2819,7 +2819,7 @@ export class SceneRenderer {
     this.decorLamps = SceneRenderer.lampsOf(this.decorGroups.values())
     this.facadeMeshes = SceneRenderer.facadesOf(this.decorGroups.values())
     // The room the witness is in: the room behind their window, or the cabin of their car (see DecorSystem.describeRoom).
-    this.facadeRoom = [...this.decorGroups.values()].map(group => group.getObjectByName(DecorSystem.ROOM_NAME)).find(room => room !== undefined)
+    this.findWitnessRoom()
     this.witnessFacade = undefined
     if (!this.roomReflection.parent) this.scene.add(this.roomReflection)
     this.layStreetsIfWallsMoved(decor)
@@ -3363,7 +3363,7 @@ export class SceneRenderer {
    * rebuilding the decor for an unrelated edit (a heading, a colour, a size) does not show the
    * built-in shape again for as long as the file takes to come back. Valid only while the object
    * names the same model (see reuseLoadedDecorModel). */
-  private readonly loadedDecorModels = new Map<string, { ref: string, scene: Object3D, headingOffsetDeg?: number, depictedSizeM?: DecorModelEntry["sizeM"], credit: DecorModelCredit, bindings?: NonNullable<DecorModelEntry["parameters"]>["bindings"] }>()
+  private readonly loadedDecorModels = new Map<string, { ref: string, scene: Object3D, headingOffsetDeg?: number, depictedSizeM?: DecorModelEntry["sizeM"], credit: DecorModelCredit, bindings?: NonNullable<DecorModelEntry["parameters"]>["bindings"], cabin?: DecorModelEntry["cabin"] }>()
 
   /** Draws the object's model at once from what a previous build loaded, when it is still the
    * model the object names. The scene is cloned, not moved: the old group is disposed with the
@@ -3371,12 +3371,12 @@ export class SceneRenderer {
    * tells DecorSystem.dispose to leave alone. */
   private reuseLoadedDecorModel(object: DecorObject, group: Object3D): boolean {
     const loaded = this.loadedDecorModels.get(object.id)
-    if (!loaded || loaded.ref !== JSON.stringify(decorModelOf(object)) || !DecorSystem.usesModel(object)) return false
+    if (!loaded || loaded.ref !== JSON.stringify(decorModelOf(object)) || !DecorSystem.usesModel(object, loaded.cabin)) return false
     this.applyLoadedDecorModel(object, group, loaded)
     return true
   }
 
-  private applyLoadedDecorModel(object: DecorObject, group: Object3D, loaded: { scene: Object3D, headingOffsetDeg?: number, depictedSizeM?: DecorModelEntry["sizeM"], credit: DecorModelCredit, bindings?: NonNullable<DecorModelEntry["parameters"]>["bindings"] }): void {
+  private applyLoadedDecorModel(object: DecorObject, group: Object3D, loaded: { scene: Object3D, headingOffsetDeg?: number, depictedSizeM?: DecorModelEntry["sizeM"], credit: DecorModelCredit, bindings?: NonNullable<DecorModelEntry["parameters"]>["bindings"], cabin?: DecorModelEntry["cabin"] }): void {
     // cloned with its skeleton: a figure's head is a joint (see scripts/people/split_head.py), which a plain clone would leave bound to the original's
     const copy = cloneWithSkeleton(loaded.scene)
     copy.traverse(child => {
@@ -3384,7 +3384,11 @@ export class SceneRenderer {
     })
     // What the model publishes as settings (a costume colour, the landing gear) reaches its parts.
     DecorSystem.applyModelParameters(copy, object.modelParameters, loaded.bindings)
-    DecorSystem.applyModel(group, object, copy, { headingOffsetDeg: loaded.headingOffsetDeg, depictedSizeM: loaded.depictedSizeM })
+    DecorSystem.applyModel(group, object, copy, { headingOffsetDeg: loaded.headingOffsetDeg, depictedSizeM: loaded.depictedSizeM, cabin: loaded.cabin })
+    // The room the witness sits in is now the model's, the kind's went with the shape it replaced, and the eye is at its seat: at once,
+    // not at the next instant played, or a still scene kept the eye where the kind's cabin had it, over the model's roof.
+    this.findWitnessRoom()
+    if (this.facadeRoom?.userData.seatEye && this.decorCurrentPose) this.updateDecorAnchoring(this.decorReferencePose, this.decorCurrentPose, this.decorTime)
     // What the model says is a mirror shows what is behind it (a van's door mirror, see MirrorSystem).
     this.mirrors.adopt(copy)
     this.decorModelCredits.set(object.id, loaded.credit)
@@ -3406,11 +3410,12 @@ export class SceneRenderer {
    */
   private async loadDecorModel(object: DecorObject, token: number, standIn = false): Promise<void> {
     const ref = standIn ? DEFAULT_DECOR_MODEL[object.kind] : decorModelOf(object)
-    // usesModel, not just "does it name one": a model is the EXTERIOR, and an object the observer is
-    // inside of is being looked at from within. See its own doc comment.
-    if (!ref || !DecorSystem.usesModel(object)) return
+    if (!ref) return
     try {
       const entry = ref.url ? undefined : ref.id ? await this.decorModelProvider.entry(ref.id) : undefined
+      // usesModel, not just "does it name one": a model is the EXTERIOR, and an object the observer is inside of is being looked at from
+      // within, which only a model that says what its inside is can be (see its own doc comment).
+      if (!DecorSystem.usesModel(object, standIn ? undefined : entry?.cabin)) return
       const url = this.modelUrl(ref) ?? entry?.url
       const credit = ref.credit ?? entry?.credit
       // A bare url with no credit is refused rather than drawn: an unattributed model is not a
@@ -3433,7 +3438,7 @@ export class SceneRenderer {
       }
       // Only the catalogue can say what the real thing is; a bare url states a file and nothing
       // about what it depicts (see DecorModelEntry.sizeM and DecorSystem.applyModel).
-      const loaded = { ref: JSON.stringify(ref), scene, headingOffsetDeg: ref.headingOffsetDeg ?? entry?.headingOffsetDeg, depictedSizeM: entry?.sizeM, credit, bindings: entry?.parameters?.bindings }
+      const loaded = { ref: JSON.stringify(ref), scene, headingOffsetDeg: ref.headingOffsetDeg ?? entry?.headingOffsetDeg, depictedSizeM: entry?.sizeM, credit, bindings: entry?.parameters?.bindings, cabin: standIn ? undefined : entry?.cabin }
       if (!standIn) this.loadedDecorModels.set(object.id, loaded)
       this.applyLoadedDecorModel(object, group, loaded)
       this.render()
@@ -3537,6 +3542,9 @@ export class SceneRenderer {
       // Read off eastM/northM/headingDeg, this was only ever right for a car that stands.
       const placed = resolveDecorPlacementAt(inhabited, t)
       const view = DecorSystem.occupantView(inhabited, placed.headingDeg)
+      // In a model that says where the eye is at this seat, it is there (see DecorSystem.modelRoom).
+      const seatEye = this.decorGroups.get(inhabited.id)?.getObjectByName(DecorSystem.ROOM_NAME)?.userData.seatEye as [number, number, number] | undefined
+      if (seatEye) [view.x, view.eyeY, view.z] = seatEye
       // Rotates the occupant's own LOCAL (x,z) by the inhabited object's world rotation (same
       // "-headingDeg, clockwise from north" convention DecorSystem.build applies to the whole
       // group) to get the world-space delta from that object's own anchor point to its exact
@@ -4323,6 +4331,11 @@ export class SceneRenderer {
   /** The room the witness is in, if any: behind the window they stand at (see DecorSystem.addFacadeRoom), or their car's cabin. */
   private facadeRoom?: Object3D
 
+  /** The room the witness is in, built with the decor or with the model that came for it since (see DecorSystem.modelRoom). */
+  private findWitnessRoom(): void {
+    this.facadeRoom = [...this.decorGroups.values()].map(group => group.getObjectByName(DecorSystem.ROOM_NAME)).find(room => room !== undefined)
+  }
+
   /**
    * What an eye adapts to in the witness's room with its lamp lit, from what it adapts to outside (`outside`, cd/m²): the room fills the half of the
    * world they face but the window, and the eye adapts to the logarithmic mean of what it sees. Seen from a room lit at some fifty candela a square
@@ -4426,14 +4439,16 @@ export class SceneRenderer {
       // open ends (see DecorSystem.filtered).
       const hue = object.lamp?.shade ? DecorSystem.roomLampHue(object.lamp) : DecorSystem.filtered(DecorSystem.roomLampHue(object.lamp), object.color)
       const inside = room && SceneRenderer.isInRoom(room, room.worldToLocal(local.copy(position)))
-      // Held up by what a lamp in a room stands on or hangs from, between its floor and its ceiling (see DecorSystem.describeRoom).
-      const box = inside ? room.userData.box as RoomBox : undefined
+      // Held up by what a lamp in a room stands on or hangs from, between its floor and its ceiling (see DecorSystem.describeRoom). A lamp a
+      // vehicle carries is one of its fittings (see DecorObject.aboard), set in its roof or its dashboard: nothing holds it up.
+      const box = inside && !object.aboard ? room.userData.box as RoomBox : undefined
       DecorSystem.holdLamp(group, !!object.lamp?.shade, box ? local.y - box.min[1] : undefined, box ? box.max[1] - local.y : undefined)
       if (inside) {
         const candela = lumens / (4 * Math.PI) * this.relativeScale
         inRoom.push({ position, light: [hue[0] * candela, hue[1] * candela, hue[2] * candela], hue, lumens, group })
       }
-      else if (lumens > 0) outside.push({ position, candela: lumens / (4 * Math.PI), colour: hue })
+      // A model's inside is drawn with the model's own materials, which only the scene's lights light.
+      if ((!inside || room.userData.modelled) && lumens > 0) outside.push({ position, candela: lumens / (4 * Math.PI), colour: hue })
     }
     this.emitterLights.set("lamps", outside)
     this.reflectRoom(room, inRoom.map(lamp => lamp.group))
@@ -4494,7 +4509,9 @@ export class SceneRenderer {
     const c = new Vector3(...pane.center), u = new Vector3(...pane.u), v = new Vector3(...pane.v)
     const corners = [c.clone().sub(u).sub(v), c.clone().add(u).sub(v), c.clone().add(u).add(v), c.clone().sub(u).add(v)].map(corner => corner.applyMatrix4(room.matrixWorld))
     const middle = c.clone().applyMatrix4(room.matrixWorld)
-    const beyond = middle.clone().add(new Vector3(...pane.normal).transformDirection(room.matrixWorld))
+    // What the eye sees through the middle of the glass, past it: along the glass's normal instead, a raked windscreen's (tilted 47 degrees
+    // in a 1965 car) put that point above the plane of its top edge, and cut away everything seen through it.
+    const beyond = middle.clone().multiplyScalar(2).sub(eye)
     for (let i = 0; i < 4; i++) {
       planes[i].setFromCoplanarPoints(eye, corners[i], corners[(i + 1) % 4])
       if (planes[i].distanceToPoint(beyond) < 0) planes[i].negate()

@@ -1,4 +1,4 @@
-import type { DecorKind, DecorModelCredit, DecorSize } from "../../engine/model/Decor.js"
+import type { DecorKind, DecorModelCredit, DecorSide, DecorSize } from "../../engine/model/Decor.js"
 import type { ModelParameters } from "../../engine/model/DecorTraits.js"
 
 /**
@@ -34,6 +34,25 @@ export interface DecorModelEntry {
   /** What the model says can be set on it, over the defaults of its kind (see DecorTraits): the
    * model publishes its own parameters, and the editor offers only those. */
   parameters?: ModelParameters
+  /** The inside of a model a witness can sit in (see ModelCabin): without it, a model is a hull, and an object the witness is in is drawn as
+   * the room its kind builds round them (see DecorSystem.usesModel). */
+  cabin?: ModelCabin
+}
+
+type Triple = [number, number, number]
+
+/**
+ * What a model that has an inside says of it, in the file's own frame, metres (its front towards -z once turned by headingOffsetDeg): what
+ * the witness's eye is in, the room its lamps light and its glass gives back (see DecorSystem.describeRoom), and where the eye is on each
+ * seat. A file draws its seats and its glass and says nothing of them: this is read off it (see scripts/extract-pontiac-gto.py).
+ */
+export interface ModelCabin {
+  /** The inside, as a box. */
+  box: { min: Triple, max: Triple }
+  /** Its windows, each as a flat quad on its glass: the middle, the side it faces out to, half its width and half its height along it. */
+  panes: { side: DecorSide, center: Triple, normal: Triple, u: Triple, v: Triple }[]
+  /** Where the eye of whom sits at each seat is. */
+  eyes: Partial<Record<DecorSide, Triple>>
 }
 
 /**

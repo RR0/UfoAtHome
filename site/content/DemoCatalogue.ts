@@ -919,10 +919,10 @@ export class DemoCatalogue {
           src: "/demo-data/sky-test-car-reflection.json",
           title: { en: "A reflection in the windshield", fr: "Un reflet dans le pare-brise", es: "Un reflejo en el parabrisas", it: "Un riflesso nel parabrezza" },
           blurb: {
-            en: "At night, in a car stopped by the fields, a small still light seems to hang over them. It is the dome light, above and behind the driver, in the windshield: they turn round, switch it off, and the light is gone. Point at a light to see whether it is outside or in the glass.",
-            fr: "La nuit, dans une voiture arrêtée au bord des champs, une petite lumière immobile semble flotter au-dessus d'eux. C'est le plafonnier, au-dessus et en arrière du conducteur, dans le pare-brise : il se retourne, l'éteint, et la lumière a disparu. Pointez une lumière pour savoir si elle est dehors ou dans la vitre.",
-            es: "De noche, en un coche detenido junto a los campos, una pequeña luz inmóvil parece flotar sobre ellos. Es la luz del techo, encima y detrás del conductor, en el parabrisas: se da la vuelta, la apaga y la luz ha desaparecido. Señala una luz para saber si está fuera o en el cristal.",
-            it: "Di notte, in un'auto ferma accanto ai campi, una piccola luce immobile sembra sospesa sopra di essi. È la plafoniera, sopra e dietro il conducente, nel parabrezza: si volta, la spegne, e la luce è sparita. Indica una luce per sapere se è fuori o nel vetro."
+            en: "At night, at the wheel of a 1965 car stopped by the fields, a small still light seems to hang over them. It is the lit dial of the radio, in the raked windshield: the driver looks down at it, switches it off, and the light is gone. Point at a light to see whether it is outside or in the glass.",
+            fr: "La nuit, au volant d'une voiture de 1965 arrêtée au bord des champs, une petite lumière immobile semble flotter au-dessus d'eux. C'est le cadran éclairé de la radio, dans le pare-brise incliné : le conducteur baisse les yeux, l'éteint, et la lumière a disparu. Pointez une lumière pour savoir si elle est dehors ou dans la vitre.",
+            es: "De noche, al volante de un coche de 1965 detenido junto a los campos, una pequeña luz inmóvil parece flotar sobre ellos. Es el dial iluminado de la radio, en el parabrisas inclinado: el conductor baja la vista, la apaga y la luz ha desaparecido. Señala una luz para saber si está fuera o en el cristal.",
+            it: "Di notte, al volante di un'auto del 1965 ferma accanto ai campi, una piccola luce immobile sembra sospesa sopra di essi. È il quadrante illuminato della radio, nel parabrezza inclinato: il conducente abbassa lo sguardo, la spegne, e la luce è sparita. Indica una luce per sapere se è fuori o nel vetro."
           }
         }
       ]
