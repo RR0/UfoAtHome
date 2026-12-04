@@ -4476,7 +4476,8 @@ export class SceneRenderer {
         reflection.add(copy)
       }
     }
-    const copies = reflection.userData.lamps as Map<Group, Object3D>
+    // Made here too: with no room from the first frame on, the room never changes and the map above is never made.
+    const copies = (reflection.userData.lamps ??= new Map<Group, Object3D>()) as Map<Group, Object3D>
     for (const [source, copy] of copies) if (!lamps.includes(source)) {
       copies.delete(source)
       SceneRenderer.disposeReflected(copy)
