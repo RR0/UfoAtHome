@@ -90,6 +90,19 @@ export class FacadeLayout {
     const along = (x - start[0]) * direction[0] + (z - start[1]) * direction[1]
     return this.clamp({ face, floor: Math.floor(y / this.floorM), bay: Math.floor(along / this.faces[face].bayM) + 1 })
   }
+
+  /**
+   * Whether a point of the walls is on the window of its bay, not on the wall round it: within `glass` (the share of the bay across, centred in it,
+   * and of the storey up, from its floor), widened by `margin` of each for the frame.
+   */
+  onWindow(x: number, y: number, z: number, glass: { u0: number, u1: number, v0: number, v1: number }, margin = 0.08): boolean {
+    const place = this.placeAt(x, y, z)
+    const { start, direction } = this.frameOf(place.face)
+    const along = (x - start[0]) * direction[0] + (z - start[1]) * direction[1]
+    const across = along / this.faces[place.face].bayM - (place.bay - 0.5)
+    const up = y / this.floorM - place.floor
+    return Math.abs(across) <= (glass.u1 - glass.u0) / 2 + margin && up >= glass.v0 - margin && up <= glass.v1 + margin
+  }
 }
 
 /**

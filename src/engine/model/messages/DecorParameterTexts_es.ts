@@ -121,6 +121,7 @@ export const decorParameterTexts_es = {
   throughThatWindow: "Por esa ventana",
   windowOn: "Fachada",
   window: "Ventana",
+  noWindowPicked: "Ninguna ventana seleccionada: haga clic en una sobre el edificio en la escena.",
   theWindowShownPickIt: "La ventana mostrada abajo: haga clic en ella sobre el edificio en la escena, o desígnela por su fachada, su planta y su vano. Una ventana no ajustada es como la supone el render: cerrada, con cortina, encendida de noche según la hora.",
   windowFloor: "Planta",
   windowBay: "Vano",

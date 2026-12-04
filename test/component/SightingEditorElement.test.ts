@@ -4500,6 +4500,12 @@ describe("SightingEditorElement decor group", () => {
       field.value = value
       field.dispatchEvent(new Event("input", { bubbles: true }))
     }
+    const windowRow = () => (shadow.getElementById("decorParam.window.face") as HTMLElement).closest("label")!
+    // None of its windows is picked by selecting the building: its Window part says so, until one is clicked in the scene.
+    expect(windowRow().hidden).toBe(true)
+    expect([...shadow.querySelectorAll<HTMLElement>(".parameter-note")].some(note => !note.hidden)).toBe(true)
+    ;(element as unknown as { toggleWindow(window: object): void }).toggleWindow({ decorId: element.sightingData.decor![0].id, place: { face: "front", floor: 0, bay: 1 } })
+    expect(windowRow().hidden).toBe(false)
 
     set("window.face", "left")
     set("window.floor", "1")

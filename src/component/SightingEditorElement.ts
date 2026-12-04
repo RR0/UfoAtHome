@@ -46,7 +46,7 @@ import type { PositionPlace } from "./ParameterForm.js"
 import type { PositionFrame, PositionReference, SaidPosition } from "../engine/model/SaidPosition.js"
 import { DecorParameterSets } from "../engine/model/DecorParameterSets.js"
 import type { DecorParameterContext } from "../engine/model/DecorParameterSets.js"
-import { FacadeWindowView } from "../engine/model/FacadeLayout.js"
+import { FacadeWindows, FacadeWindowView } from "../engine/model/FacadeLayout.js"
 import type { FacadeWindowPlace } from "../engine/model/Decor.js"
 import { DecorBase } from "../engine/model/DecorBase.js"
 import type { DecorBaseContext } from "../engine/model/DecorBase.js"
@@ -1229,7 +1229,6 @@ export class SightingEditorElement extends HTMLElement {
     /** The body the press landed on, if any: released without moving, it is selected in the Bodies part of the Phenomenon group. */
     pressedBodyId?: string
     /** The window of a building's facade the press landed on, if any: released without moving, it is the window the Interior fields show. */
-    pressedWindow?: { decorId: string, place: FacadeWindowPlace }
     /** Whether the pointer has left the press point by more than a click's jitter. */
     moved?: boolean
   }
@@ -1322,14 +1321,12 @@ export class SightingEditorElement extends HTMLElement {
   private readonly handleDragPointerUp = () => {
     const clicked = this.cameraDragState && !this.cameraDragState.moved ? this.cameraDragState.pressedDecorId : undefined
     const clickedBody = this.cameraDragState && !this.cameraDragState.moved ? this.cameraDragState.pressedBodyId : undefined
-    const clickedWindow = this.cameraDragState && !this.cameraDragState.moved ? this.cameraDragState.pressedWindow : undefined
     const deselect = this.pressOnSelected?.deselect
     this.pressOnSelected = undefined
     this.endDrag()
     deselect?.()
     if (clickedBody !== undefined) this.showBody(clickedBody)
     if (clicked !== undefined) {
-      if (clickedWindow?.decorId === clicked) this.pickedWindow = clickedWindow
       this.selectDecor(clicked)
       this.revealDecorPanel()
       this.flash(this.shadow.querySelector("#decor-item label, #decor-item .field"))
@@ -10790,6 +10787,7 @@ export class SightingEditorElement extends HTMLElement {
    * (e.g. onPointerDown's own decor-click selection) that changes currentDecorId without the
    * dropdown itself having been touched. */
   private selectDecor(id: string): void {
+    if (this.pickedWindow?.decorId !== id) this.pickedWindow = undefined
     this.currentDecorId = id
     this.deselectedDecorId = undefined
     // With the text on show, what is selected is framed on the picture as in its own group (see canvasMode).
@@ -11559,14 +11557,14 @@ export class SightingEditorElement extends HTMLElement {
           const draft = structuredClone(FacadeWindowView.of(candidate, this.windowShownIn(candidate)))
           apply(draft as unknown as ParameterHolder)
           const { decor: edited, place } = FacadeWindowView.applied(draft, this.windowShownIn(candidate))
-          this.pickedWindow = { decorId: id, place }
+          if (this.pickedWindow?.decorId === id) this.pickedWindow = { decorId: id, place }
           return edited
         })
         this.witnessOnlyIn(id)
       },
       (): DecorParameterContext => {
         const candidate = this.ufoElement.sighting.decor.find(found => found.id === id)
-        return candidate ? { facade: DecorSystem.facadeLayoutOf(candidate), windows: DecorSystem.hasSettableWindows(candidate) } : {}
+        return candidate ? { facade: DecorSystem.facadeLayoutOf(candidate), windows: DecorSystem.hasSettableWindows(candidate), windowPicked: this.pickedWindow?.decorId === id } : {}
       })
     this.decorParameterForm.show(set, target, () => {
       this.syncDecorVisibility()
@@ -11589,7 +11587,7 @@ export class SightingEditorElement extends HTMLElement {
     })
   }
 
-  /** The window of a building's facade its Interior fields show: the one picked (in the scene or in the fields), or the witness's, or the first. */
+  /** The window of a building's facade its Window fields show, once one is picked (clicked in the scene, then moved by the fields): none by itself. */
   private pickedWindow?: { decorId: string, place: FacadeWindowPlace }
 
   private windowShownIn(decor: DecorObject): FacadeWindowPlace {
@@ -13389,18 +13387,14 @@ export class SightingEditorElement extends HTMLElement {
         // it too: the press starts the same drag as over bare ground, and only a press released
         // without moving is taken as the click that selects it (see endDrag) — and opens the
         // Environment group, where the object is framed and carried, as a click on a shape opens its own.
-        // A building's window under the press is the one its Interior fields show, once the press is a click (see handleDragPointerUp).
-        const ndc = this.ndcOf(event)
-        const window = ndc ? this.sceneElement.pickFacadeWindowAt(ndc.x, ndc.y) : undefined
+        // None of a building's windows is picked by selecting it: a click on one of them once it is selected does (see beginDecorMove).
         if (playing && mode === "decor" && decorId === this.currentDecorId) {
           this.deselectDecor()
         } else if (playing) {
-          if (window?.decorId === decorId) this.pickedWindow = window
           this.selectDecor(decorId)
           this.revealDecorPanel()
         } else {
           this.beginCameraDrag(point, decorId)
-          if (this.cameraDragState && window?.decorId === decorId) this.cameraDragState.pressedWindow = window
         }
         return
       }
@@ -14122,7 +14116,16 @@ export class SightingEditorElement extends HTMLElement {
   private deselectedDecorId?: string
 
   /** Deselects the decor object framed on the canvas (see deselectedDecorId). */
+  /** Picks a window of the selected building, or takes back the one picked: what its Window fields show, framed on the picture. */
+  private toggleWindow(window: { decorId: string, place: FacadeWindowPlace }): void {
+    const picked = this.pickedWindow
+    this.pickedWindow = picked?.decorId === window.decorId && FacadeWindows.same(picked.place, window.place) ? undefined : window
+    this.decorParameterForm.sync(true)
+    this.ufoElement.refresh()
+  }
+
   private deselectDecor(): void {
+    this.pickedWindow = undefined
     this.deselectedDecorId = this.currentDecorId
     this.syncCanvasMode()
     this.ufoElement.refresh()
@@ -14141,7 +14144,7 @@ export class SightingEditorElement extends HTMLElement {
     if (bounds) renderer.paintGroupHandles(bounds)
     // The window its Interior fields show, framed on the building (a witness's own building too, seen from another's window).
     const decor = this.ufoElement.sighting.decor.find(d => d.id === this.currentDecorId)
-    if (!decor || !DecorSystem.hasSettableWindows(decor)) return
+    if (!decor || !DecorSystem.hasSettableWindows(decor) || this.pickedWindow?.decorId !== decor.id) return
     const quad = this.sceneElement.windowScreenQuad(decor.id, this.windowShownIn(decor))
     const canvas = this.ufoElement.canvasElement
     if (quad) renderer.paintWindowFrame(quad.map(point => ({ x: (point.x + 1) / 2 * canvas.width, y: (1 - point.y) / 2 * canvas.height })))
@@ -14204,7 +14207,10 @@ export class SightingEditorElement extends HTMLElement {
       metresPerNdcY: this.sceneElement.decorMetresPerNdcY?.(decor.id) ?? 0,
       startEastM: start.eastM, startNorthM: start.northM
     }
-    this.pressOnSelected = { x: event.clientX, y: event.clientY, deselect: () => this.deselectDecor() }
+    // A click on one of its windows picks that window, and on the window picked takes it back; a click elsewhere on it deselects it.
+    const window = this.sceneElement.pickFacadeWindowAt(ndc.x, ndc.y)
+    const onWindow = window?.decorId === decor.id ? window : undefined
+    this.pressOnSelected = { x: event.clientX, y: event.clientY, deselect: () => onWindow ? this.toggleWindow(onWindow) : this.deselectDecor() }
     this.setCanvasCursor("move")
     this.startDragListening()
     return true

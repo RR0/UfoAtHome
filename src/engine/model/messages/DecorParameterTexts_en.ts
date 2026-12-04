@@ -121,6 +121,7 @@ export const decorParameterTexts_en = {
   throughThatWindow: "Through that window",
   windowOn: "Face",
   window: "Window",
+  noWindowPicked: "No window selected: click one on the building in the scene.",
   theWindowShownPickIt: "The window shown below: click it on the building in the scene, or name it by its face, floor and bay. A window not set is as the renderer assumes it: closed, curtained, lit at night as the hour has it.",
   windowFloor: "Floor",
   windowBay: "Bay",

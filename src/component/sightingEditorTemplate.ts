@@ -1668,6 +1668,7 @@ select.weather-field:disabled {
   margin: 0;
 }
 .decor-parameters input.parameter-derived::placeholder { opacity: 0.65; }
+.decor-parameters .parameter-note { margin: 0; opacity: .75; font-size: .9em; }
 .decor-add-row {
   display: flex;
   flex-basis: 100%;

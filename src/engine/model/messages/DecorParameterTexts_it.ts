@@ -121,6 +121,7 @@ export const decorParameterTexts_it = {
   throughThatWindow: "Da quella finestra",
   windowOn: "Facciata",
   window: "Finestra",
+  noWindowPicked: "Nessuna finestra selezionata: cliccatene una sull'edificio nella scena.",
   theWindowShownPickIt: "La finestra mostrata sotto: cliccatela sull'edificio nella scena, o designatela per facciata, piano e campata. Una finestra non regolata è come la suppone il rendering: chiusa, con una tenda, accesa di notte secondo l'ora.",
   windowFloor: "Piano",
   windowBay: "Campata",

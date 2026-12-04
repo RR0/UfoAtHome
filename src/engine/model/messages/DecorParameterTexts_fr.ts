@@ -121,6 +121,7 @@ export const decorParameterTexts_fr = {
   throughThatWindow: "Par cette fenêtre",
   windowOn: "Façade",
   window: "Fenêtre",
+  noWindowPicked: "Aucune fenêtre sélectionnée : cliquez-en une sur le bâtiment dans la scène.",
   theWindowShownPickIt: "La fenêtre montrée ci-dessous : cliquez-la sur le bâtiment dans la scène, ou désignez-la par sa façade, son étage et sa travée. Une fenêtre non réglée est telle que le rendu la suppose : fermée, avec un rideau, allumée la nuit selon l'heure.",
   windowFloor: "Étage",
   windowBay: "Travée",

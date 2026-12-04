@@ -20,6 +20,17 @@ describe("FacadeLayout", () => {
     expect(layout.placeAt(7.5, 4, -4)).toEqual({ face: "right", floor: 1, bay: 3 })
   })
 
+  it("tells a point on a window from one on the wall round it", () => {
+    const glass = { u0: 0.3, u1: 0.7, v0: 0.3, v1: 0.75 }
+    const foot = layout.footOf({ face: "front", floor: 1, bay: 2 })
+    // The middle of the glass, then the foot of the bay and its edge: wall.
+    expect(layout.onWindow(foot.x, foot.y + layout.floorM * 0.5, foot.z, glass)).toBe(true)
+    expect(layout.onWindow(foot.x, foot.y + layout.floorM * 0.05, foot.z, glass)).toBe(false)
+    const { direction } = layout.frameOf("front")
+    const bayM = layout.faces.front.bayM
+    expect(layout.onWindow(foot.x + direction[0] * bayM * 0.45, foot.y + layout.floorM * 0.5, foot.z + direction[1] * bayM * 0.45, glass)).toBe(false)
+  })
+
   it("finds again the window it puts a foot to", () => {
     for (const face of FacadeLayout.FACES) {
       const place = { face, floor: 2, bay: 2 }

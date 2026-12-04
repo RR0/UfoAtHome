@@ -165,6 +165,16 @@ export interface ParameterSet {
   kind: string
   title: SaidText
   parameters: ReadonlyArray<ParameterSpec>
+  /** What a group or a part of one says where its fields do not apply (no window of a building picked yet): drawn after its fields. */
+  notes?: ReadonlyArray<ParameterNote>
+}
+
+/** A line of text in a group or a part of one, drawn while `visibleWhen` says so (see ParameterSet.notes). */
+export interface ParameterNote {
+  group?: SaidText
+  subgroup?: SaidText
+  text: SaidText
+  visibleWhen?: (element: ParameterHolder, context?: unknown) => boolean
 }
 
 /**
@@ -291,7 +301,8 @@ export class ParameterTexts {
             return { ...shown, options: (element: ParameterHolder, context?: unknown) => options(of(element, context)) }
           }
           return shown
-        })
+        }),
+        ...(set.notes ? { notes: set.notes.map(note => ({ ...note, group: text(note.group), subgroup: text(note.subgroup), text: text(note.text) })) } : {})
       }
       bySet.set(texts, resolved)
     }
@@ -311,6 +322,9 @@ export class ParameterTexts {
       if ("placeholder" in spec) see(spec.placeholder)
       if ("empty" in spec) see(spec.empty)
       if (spec.type === "choice") for (const choice of spec.choices) see(choice.label)
+    }
+    for (const note of set.notes ?? []) {
+      see(note.group); see(note.subgroup); see(note.text)
     }
     return [...keys]
   }

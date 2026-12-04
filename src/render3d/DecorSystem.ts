@@ -1304,7 +1304,9 @@ ${DecorSystem.WINDOW_STATE_GLSL}`)}`
     const layout = DecorSystem.facadeLayoutOf(object)
     if (!layout) return undefined
     const local = hit.worldToLocal(point.clone())
-    return layout.placeAt(local.x, local.y, local.z)
+    // The window, not the wall round it: a building picked by its wall picks none of its windows.
+    const glass = FacadeTexture.glassOf(DecorSystem.facadeOf(object)?.openings === "tall" ? FacadeTexture.TALL : FacadeTexture.UPPER)
+    return layout.onWindow(local.x, local.y, local.z, glass) ? layout.placeAt(local.x, local.y, local.z) : undefined
   }
 
   /** The four corners of the glass of a window of the object's facade, in the object's own frame (before its heading), a little proud of the wall. */

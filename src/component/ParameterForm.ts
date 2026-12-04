@@ -1,6 +1,6 @@
 import { QuantityInputElement } from "./QuantityInputElement.js"
 import { Parameters } from "../engine/interpretation/Parameters.js"
-import type { ChoiceParameter, NumberParameter, ParameterHolder, ParameterSet, ParameterSpec, PositionParameter } from "../engine/interpretation/Parameters.js"
+import type { ChoiceParameter, NumberParameter, ParameterHolder, ParameterNote, ParameterSet, ParameterSpec, PositionParameter } from "../engine/interpretation/Parameters.js"
 import type { BasisEntry, BasisSourceMessages, SourceChoices } from "./BasisInputElement.js"
 import type { GeoPoint, LocalPoint, PositionFrame, SaidPosition } from "../engine/model/SaidPosition.js"
 import type { SaidText } from "../engine/model/SaidText.js"
@@ -95,51 +95,63 @@ export class ParameterForm {
     this.changed = changed
     this.container.replaceChildren()
     const groups = new Map<string, HTMLElement>()
-    for (const spec of set.parameters) {
-      const heading = this.read(spec.group) ?? ""
-      let group = groups.get(heading)
-      if (!group) {
-        group = document.createElement("fieldset")
-        group.className = "parameter-group"
-        if (heading !== "") {
-          const legend = document.createElement("legend")
-          legend.textContent = heading
-          group.append(legend)
-        } else {
-          // A group with no title is not a group to the reader: its fields stand in the frame around them, with no frame of their own.
-          group.classList.add("parameter-group-untitled")
-          group.style.border = "0"
-          group.style.padding = "0"
-          group.style.marginInline = "0"
-        }
-        groups.set(heading, group)
-        this.container.append(group)
-      }
-      // A part of the group (a building's window, in its Interior) is framed within it, under its own heading.
-      const sub = this.read(spec.subgroup)
-      if (sub) {
-        const key = `${heading}\u0000${sub}`
-        let part = groups.get(key)
-        if (!part) {
-          part = document.createElement("fieldset")
-          part.className = "parameter-group parameter-subgroup"
-          const legend = document.createElement("legend")
-          legend.textContent = sub
-          part.append(legend)
-          groups.set(key, part)
-          group.append(part)
-        }
-        part.append(this.fieldOf(spec))
-      } else group.append(this.fieldOf(spec))
-    }
+    for (const spec of set.parameters) this.groupOf(groups, spec.group, spec.subgroup).append(this.fieldOf(spec))
+    this.notes = (set.notes ?? []).map(note => {
+      const line = document.createElement("p")
+      line.className = "parameter-row parameter-note"
+      line.textContent = this.read(note.text) ?? ""
+      this.groupOf(groups, note.group, note.subgroup).append(line)
+      return { note, line }
+    })
     NumberFields.fit(this.container)
     this.sync()
+  }
+
+  /** The lines of the set's notes, as drawn (see ParameterSet.notes). */
+  private notes: { note: ParameterNote, line: HTMLElement }[] = []
+
+  /** The fieldset a field or a note goes in: its group, and within it the part it names (a building's window, in its Interior), made the first time. */
+  private groupOf(groups: Map<string, HTMLElement>, groupText: SaidText | undefined, subgroupText: SaidText | undefined): HTMLElement {
+    const heading = this.read(groupText) ?? ""
+    let group = groups.get(heading)
+    if (!group) {
+      group = document.createElement("fieldset")
+      group.className = "parameter-group"
+      if (heading !== "") {
+        const legend = document.createElement("legend")
+        legend.textContent = heading
+        group.append(legend)
+      } else {
+        // A group with no title is not a group to the reader: its fields stand in the frame around them, with no frame of their own.
+        group.classList.add("parameter-group-untitled")
+        group.style.border = "0"
+        group.style.padding = "0"
+        group.style.marginInline = "0"
+      }
+      groups.set(heading, group)
+      this.container.append(group)
+    }
+    const sub = this.read(subgroupText)
+    if (!sub) return group
+    const key = `${heading}\u0000${sub}`
+    let part = groups.get(key)
+    if (!part) {
+      part = document.createElement("fieldset")
+      part.className = "parameter-group parameter-subgroup"
+      const legend = document.createElement("legend")
+      legend.textContent = sub
+      part.append(legend)
+      groups.set(key, part)
+      group.append(part)
+    }
+    return part
   }
 
   /** Empties the form, for an element that has none to show. */
   clear(): void {
     this.set = undefined
     this.target = undefined
+    this.notes = []
     this.container.replaceChildren()
   }
 
@@ -211,6 +223,7 @@ export class ParameterForm {
         }
       }
     }
+    for (const { note, line } of this.notes) line.hidden = note.visibleWhen !== undefined && !note.visibleWhen(element, context)
     // A group with no field showing has no heading to show.
     // The parts within a group first: a group whose fields are all in a part is shown while that part is.
     for (const group of [...this.container.querySelectorAll<HTMLElement>("fieldset.parameter-group")].reverse()) {

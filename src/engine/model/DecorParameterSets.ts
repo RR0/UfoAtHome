@@ -1,5 +1,5 @@
 import { Parameters } from "../interpretation/Parameters.js"
-import type { ChoiceParameter, NumberParameter, ParameterHolder, ParameterSet, ParameterSpec } from "../interpretation/Parameters.js"
+import type { ChoiceParameter, NumberParameter, ParameterHolder, ParameterNote, ParameterSet, ParameterSpec } from "../interpretation/Parameters.js"
 import type { DecorObject, DecorSide } from "./Decor.js"
 import { decorSidesFor, DEFAULT_BUILDING_FLOORS, FIXED_WINDOW_MIN_OPACITY_PERCENT, isWindowOpenable } from "./Decor.js"
 import { FacadeLayout } from "./FacadeLayout.js"
@@ -11,6 +11,8 @@ import type { SaidText } from "./SaidText.js"
 export interface DecorParameterContext {
   facade?: FacadeLayout
   windows?: boolean
+  /** Whether one of the building's windows is picked (clicked in the scene): its fields are shown only then. */
+  windowPicked?: boolean
 }
 
 /**
@@ -71,7 +73,19 @@ export class DecorParameterSets {
     // What the model publishes is written under `modelParameters`, so that no key of its can be taken for one of the object's own.
     if (published?.parameters) parameters.push(...published.parameters.map(spec => ({ ...spec, key: `modelParameters.${spec.key}` })))
     if (parameters.length === 0) return undefined
-    return { kind: `decor-${object.kind}`, title: "properties", parameters }
+    const notes = !model && object.kind === "building" ? [DecorParameterSets.noWindowPicked()] : undefined
+    return { kind: `decor-${object.kind}`, title: "properties", parameters, ...(notes ? { notes } : {}) }
+  }
+
+  /** What a building's Window part says until one of its windows is clicked in the scene: none is picked by itself. */
+  private static noWindowPicked(): ParameterNote {
+    return {
+      group: DecorParameterSets.INTERIOR, subgroup: "window", text: "noWindowPicked",
+      visibleWhen: (_element, context) => {
+        const known = context as DecorParameterContext | undefined
+        return known?.windows === true && known.windowPicked !== true
+      }
+    }
   }
 
   /** The floors of a building. */
@@ -113,7 +127,10 @@ export class DecorParameterSets {
   private static interior(): ParameterSpec[] {
     const group: SaidText = DecorParameterSets.INTERIOR
     const inside = (element: ParameterHolder) => Parameters.read(element, "observerSide") !== undefined
-    const settable = (_element: ParameterHolder, context?: unknown) => (context as DecorParameterContext | undefined)?.windows === true
+    const settable = (_element: ParameterHolder, context?: unknown) => {
+      const known = context as DecorParameterContext | undefined
+      return known?.windows === true && known.windowPicked === true
+    }
     const lampOn = (element: ParameterHolder, context?: unknown) => settable(element, context) && Parameters.read(element, "window.lamp") !== "off"
     return [
       {

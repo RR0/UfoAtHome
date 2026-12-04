@@ -20,10 +20,21 @@ describe("DecorParameterSets", () => {
     const shown = (key: string, element: object, context?: object): boolean => set.parameters.find(spec => spec.key === key)!.visibleWhen?.(element as never, context) ?? true
     expect(shown("occupiedFloor", {})).toBe(false)
     expect(shown("occupiedFloor", { observerSide: "front" })).toBe(true)
-    expect(shown("window.open", {}, { windows: false })).toBe(false)
-    expect(shown("window.open", {}, { windows: true })).toBe(true)
-    expect(shown("window.light.level", { window: { lamp: "off" } }, { windows: true })).toBe(false)
-    expect(shown("window.light.level", { window: {} }, { windows: true })).toBe(true)
+    expect(shown("window.open", {}, { windows: false, windowPicked: true })).toBe(false)
+    expect(shown("window.open", {}, { windows: true, windowPicked: true })).toBe(true)
+    expect(shown("window.light.level", { window: { lamp: "off" } }, { windows: true, windowPicked: true })).toBe(false)
+    expect(shown("window.light.level", { window: {} }, { windows: true, windowPicked: true })).toBe(true)
+  })
+
+  test("a building's window is set only once one is picked, and its Window part says so until then", () => {
+    const set = DecorParameterSets.of({ kind: "building" })!
+    const shown = (key: string, context: object): boolean => set.parameters.find(spec => spec.key === key)!.visibleWhen!({} as never, context)
+    const note = set.notes!.find(candidate => candidate.text === "noWindowPicked")!
+    expect(shown("window.face", { windows: true })).toBe(false)
+    expect(note.visibleWhen!({} as never, { windows: true })).toBe(true)
+    expect(shown("window.face", { windows: true, windowPicked: true })).toBe(true)
+    expect(note.visibleWhen!({} as never, { windows: true, windowPicked: true })).toBe(false)
+    expect(note.visibleWhen!({} as never, { windows: false })).toBe(false)
   })
 
   test("bounds the floors and the bays of a window by the facade the building is drawn with", () => {

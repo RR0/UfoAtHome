@@ -127,6 +127,8 @@ export interface DecorParameterTexts {
   throughThatWindow: string
   windowOn: string
   window: string
+  /** What a building's Window part says until one of its windows is clicked. */
+  noWindowPicked: string
   theWindowShownPickIt: string
   windowFloor: string
   windowBay: string
