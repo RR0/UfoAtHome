@@ -92,6 +92,20 @@
       }
     },
     {
+      "id": "mehdishahsavan-house-farm-wooden",
+      "kind": "building",
+      "name": "Wooden farmhouse, one storey, with a porch (realistic)",
+      "file": "mehdishahsavan-house-farm-wooden/house.glb",
+      "headingOffsetDeg": 0,
+      "sizeM": { "widthM": 5.94, "lengthM": 10.674, "heightM": 5.008 },
+      "credit": {
+        "title": "House Farm Wooden - 28MB (centred, set on the ground)",
+        "author": "Mehdi Shahsavan",
+        "license": "CC BY 4.0",
+        "sourceUrl": "https://sketchfab.com/3d-models/house-farm-wooden-28mb-c80626c8f11641efaf117249b92d64cf"
+      }
+    },
+    {
       "id": "jungle-jim-tree-large-a",
       "kind": "tree",
       "name": "Large broadleaf tree A (realistic)",

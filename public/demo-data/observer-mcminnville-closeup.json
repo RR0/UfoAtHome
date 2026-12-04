@@ -583,14 +583,9 @@
    },
    "eastM": 5.11,
    "northM": 20.25,
-   "headingDeg": 41.3,
-   "sizeM": {
-    "widthM": 12,
-    "lengthM": 8,
-    "heightM": 8
-   },
+   "headingDeg": 131.3,
    "model": {
-    "id": "kenney-suburban-house"
+    "id": "mehdishahsavan-house-farm-wooden"
    }
   },
   {
