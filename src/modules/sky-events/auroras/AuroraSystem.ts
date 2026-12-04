@@ -1,6 +1,6 @@
-import { AdditiveBlending, BackSide, Mesh, ShaderMaterial, SphereGeometry, Vector3, Vector4 } from "three"
+import { AdditiveBlending, BackSide, Mesh, ShaderMaterial, SphereGeometry, Vector2, Vector3, Vector4 } from "three"
 import type { HorizontalPosition } from "../../../engine/astronomy/CelestialPositions.js"
-import { AuroralHeights, AuroralLines } from "./Aurora.js"
+import { AuroralHeights, AuroralLines, AuroralOval } from "./Aurora.js"
 import type { AuroraView } from "./Aurora.js"
 
 /**
@@ -49,7 +49,8 @@ export class AuroraSystem {
         uGreenLight: { value: new Vector3() },
         uRedLight: { value: new Vector3() },
         uBlueLight: { value: new Vector3() },
-        uAir: { value: AuroraSystem.ALTITUDES.map(() => new Vector3(1, 1, 1)) }
+        uAir: { value: AuroraSystem.ALTITUDES.map(() => new Vector3(1, 1, 1)) },
+        uFootRange: { value: new Vector2(1, 0) }
       },
       vertexShader: `
         varying vec3 vDirection;
@@ -77,6 +78,8 @@ export class AuroraSystem {
         uniform vec3 uRedLight;
         uniform vec3 uBlueLight;
         uniform vec3 uAir[${AuroraSystem.ALTITUDES.length}];
+        /** The squared cosines of the lowest and highest latitudes where field lines that give off light come down (see footRange). */
+        uniform vec2 uFootRange;
 
         const float EARTH = ${f(H.EARTH_KM)};
         const float BOTTOM = ${f(H.BOTTOM_KM)};
@@ -128,19 +131,8 @@ export class AuroraSystem {
           return uAir[${AuroraSystem.ALTITUDES.length - 1}];
         }
 
-        void main() {
-          vec3 dir = normalize(vDirection);
-          // The shell along this line: from where it enters the lowest that gives off light to where it leaves the highest.
-          float b = uObserverKm * dir.y;
-          float cGround = uObserverKm * uObserverKm - EARTH * EARTH;
-          float dGround = b * b - cGround;
-          if (dGround > 0.0 && -b - sqrt(dGround) > 0.0) discard;
-          float dBottom = b * b - (uObserverKm * uObserverKm - (EARTH + BOTTOM) * (EARTH + BOTTOM));
-          float dTop = b * b - (uObserverKm * uObserverKm - (EARTH + TOP) * (EARTH + TOP));
-          float s0 = max(0.0, -b + sqrt(max(dBottom, 0.0)));
-          float s1 = -b + sqrt(max(dTop, 0.0));
-          float ds = (s1 - s0) / float(STEPS);
-          vec3 origin = vec3(0.0, uObserverKm, 0.0);
+        /** What a line of sight gathers of each line through the shell, from s0 in steps of ds: [green, red, blue], kR. */
+        vec3 marched(vec3 origin, vec3 dir, float s0, float ds) {
           float jitter = hash(gl_FragCoord.xy);
           float green = 0.0, red = 0.0, blue = 0.0;
           vec3 fieldA = fieldOf(origin + dir * s0, length(origin + dir * s0));
@@ -202,10 +194,54 @@ export class AuroraSystem {
             }
             fieldA = fieldB;
           }
-          float altitude = asin(clamp(dir.y, -1.0, 1.0)) * DEG;
-          vec3 light = (green * uGreenLight + red * uRedLight + blue * uBlueLight) * airTowards(altitude);
-          if (max(light.r, max(light.g, light.b)) <= 0.0) discard;
-          gl_FragColor = vec4(min(light, vec3(60000.0)), 1.0);
+          return vec3(green, red, blue);
+        }
+
+        /**
+         * Whether the march along this line can give anything: what it gives depends on where the field lines come down only at the ends of
+         * its steps, so if no end, and no step between two ends, reaches the latitudes that give off light (uFootRange), it gives nothing. The
+         * test is on the squared cosine of that latitude (see fieldOf), which falls as it rises: neither an arc cosine nor an arc tangent.
+         */
+        bool reaches(vec3 origin, vec3 dir, float s0, float ds) {
+          bool below = false, above = false;
+          for (int i = 0; i <= STEPS; i++) {
+            vec3 p = origin + dir * (s0 + float(i) * ds);
+            float r = length(p);
+            float s = dot(p, uAxis) / r;
+            float q = min(1.0, (1.0 - s * s) * (EARTH + 100.0) / r);
+            if (q > uFootRange.x) below = true;
+            else if (q < uFootRange.y) above = true;
+            else return true;
+          }
+          return below && above;
+        }
+
+        void main() {
+          vec3 dir = normalize(vDirection);
+          // The shell along this line: from where it enters the lowest that gives off light to where it leaves the highest.
+          float b = uObserverKm * dir.y;
+          // A line that meets the ground sees nothing beyond. The eye is a few metres up: the difference of the two squared radii, some 4e7
+          // km² each, is lost in single precision, and the line went on through the Earth to the oval of the other hemisphere.
+          float height = uObserverKm - EARTH;
+          float dGround = b * b - height * (2.0 * EARTH + height);
+          bool ground = b < 0.0 && dGround >= 0.0 && -b - sqrt(dGround) >= 0.0;
+          float dBottom = b * b - (uObserverKm * uObserverKm - (EARTH + BOTTOM) * (EARTH + BOTTOM));
+          float dTop = b * b - (uObserverKm * uObserverKm - (EARTH + TOP) * (EARTH + TOP));
+          float s0 = max(0.0, -b + sqrt(max(dBottom, 0.0)));
+          float s1 = -b + sqrt(max(dTop, 0.0));
+          float ds = (s1 - s0) / float(STEPS);
+          vec3 origin = vec3(0.0, uObserverKm, 0.0);
+          // The march in a branch of its own, never after a discard: a discard does not end the fragment where WebGL runs on Metal (ANGLE
+          // drops what follows it, a return included, and the fragment goes on as a helper), and every line would be walked all the same.
+          if (ground || !reaches(origin, dir, s0, ds)) {
+            discard;
+          } else {
+            vec3 lines = marched(origin, dir, s0, ds);
+            float altitude = asin(clamp(dir.y, -1.0, 1.0)) * DEG;
+            vec3 light = (lines.x * uGreenLight + lines.y * uRedLight + lines.z * uBlueLight) * airTowards(altitude);
+            if (max(light.r, max(light.g, light.b)) <= 0.0) discard;
+            else gl_FragColor = vec4(min(light, vec3(60000.0)), 1.0);
+          }
         }
       `,
       transparent: true,
@@ -247,6 +283,9 @@ export class AuroraSystem {
     u.uArcCount.value = arcs.length
     arcs.forEach((arc, index) => (u.uArcs.value as Vector4[])[index].set(arc.offsetDeg, arc.kr, arc.foldPhase, arc.rayPhase))
     u.uTime.value = view.timeS
+    const range = AuroraSystem.footRange(view)
+    const cos2 = (deg: number) => Math.cos(Math.min(Math.max(deg, 0), 90) * Math.PI / 180) ** 2
+    u.uFootRange.value.set(range ? cos2(range[0]) : -1, range ? cos2(range[1]) : -1)
     const scale = relativeScale * view.fade
     const lightOf = (line: { cdM2PerKR: number, colour: readonly number[] }, target: Vector3) =>
       target.set(line.colour[0], line.colour[1], line.colour[2]).multiplyScalar(line.cdM2PerKR * scale)
@@ -257,6 +296,24 @@ export class AuroraSystem {
       const through = air({ altitudeDeg: Math.max(altitudeDeg, 0), azimuthDeg: 0 })
       ;(u.uAir.value as Vector3[])[index].set(through[0], through[1], through[2])
     })
+  }
+
+  /**
+   * The lowest and highest latitudes, degrees, where the field lines that give off any light in `view` come down (fieldOf's foot), or nothing
+   * if none does. The shader moves the oval's edge up to 8° poleward towards noon and narrows it there, so each part's range takes in every
+   * hour: the diffuse band's smoothsteps, the storm red's gaussian to six of its widths (exp(-18) of its peak), each arc to the farthest its
+   * folds and its sheet are worked out.
+   */
+  static footRange(view: AuroraView): [number, number] | undefined {
+    const ranges: [number, number][] = []
+    const edge = view.edgeDeg, noon = AuroralOval.NOON_SHIFT_DEG
+    if (view.diffuseKR > 0) ranges.push([edge - 1, edge + noon + view.widthDeg + 1.5])
+    if (view.redKR > 0) ranges.push([edge - 1 - 18, edge + noon - 1 + 18])
+    const reach = 0.75 + 5 * AuroralHeights.ARC_THICKNESS_DEG
+    for (const arc of view.arcs.slice(0, AuroraSystem.MAX_ARCS)) ranges.push([edge + arc.offsetDeg - reach, edge + noon + arc.offsetDeg + reach])
+    if (!ranges.length) return undefined
+    const margin = 0.01
+    return [Math.min(...ranges.map(r => r[0])) - margin, Math.max(...ranges.map(r => r[1])) + margin]
   }
 
   dispose(): void {
