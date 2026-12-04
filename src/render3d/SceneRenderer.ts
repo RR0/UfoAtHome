@@ -146,6 +146,7 @@ import type { Instrument, MeteringMode, ProjectionKind, RecordingMedium } from "
 import type { LensFlareSystem } from "./LensFlareEffect.js"
 import { WindowLighting } from "./WindowLighting.js"
 import { DecorSystem, type RoomBox, type RoomPane } from "./DecorSystem.js"
+import { CabinSky } from "./CabinSky.js"
 import { MirrorSystem } from "./MirrorSystem.js"
 import { GlassMaterial } from "./GlassMaterial.js"
 import { CabinMask } from "./CabinMask.js"
@@ -4342,7 +4343,7 @@ export class SceneRenderer {
    * metre, a street at a hundredth of one is black: which is why who looks out at night puts the light out.
    */
   private adaptedInRoom(outside: number): number {
-    const room = DecorSystem.roomWallLuminance
+    const room = this.roomSeenLuminance ?? DecorSystem.roomWallLuminance
     if (!this.facadeRoom || room <= 0 || !(outside > 0)) return outside
     const share = Math.min(Math.max(this.facadeRoom.userData.outsideShare as number, 0), 1)
     return Math.exp(share * Math.log(outside) + (1 - share) * Math.log(room))
@@ -4413,6 +4414,8 @@ export class SceneRenderer {
 
   /** The facade the window the witness stands at is in (see castWindowLight). */
   private witnessFacade?: Mesh
+  /** What the eye sees of the witness's room lit by its own lamps, cd/m², or undefined when none lights it (see adaptedInRoom). */
+  private roomSeenLuminance?: number
   /** Whether each lamp of the decor is lit at the instant last drawn (see updateDecorLitState). */
   private readonly lampsLit = new Map<string, boolean>()
 
@@ -4455,6 +4458,8 @@ export class SceneRenderer {
     if (!room || inRoom.length === 0) {
       DecorSystem.setRoomLamps([])
       DecorSystem.setRoomLight(witness, share, this.relativeScale)
+      this.roomSeenLuminance = undefined
+      this.placeCabinSky(room)
       return undefined
     }
     // The ones that light the room most straight are the brightest: past ROOM_LAMPS, they light it only through its walls.
@@ -4463,7 +4468,20 @@ export class SceneRenderer {
     const flux: RgbColor = [0, 0, 0]
     for (const lamp of inRoom) for (let c = 0; c < 3; c++) flux[c] += lamp.hue[c] * lamp.lumens
     DecorSystem.setRoomLightFromLamps(flux, room.userData.size, this.relativeScale, room.userData.albedo)
+    // What the eye adapts to is what it sees of the room, the walls near it lit straight by the lamps (see DecorSystem.roomSeenLuminance). Its lamps
+    // all out, it adapts to what it sees outside (see adaptedInRoom): an unlit room is not a room seen at the floor of that mean.
+    this.roomSeenLuminance = DecorSystem.roomWallLuminance <= 0 ? undefined : DecorSystem.roomSeenLuminance(room.userData.box as RoomBox, room.worldToLocal(this.camera.getWorldPosition(new Vector3())),
+      inRoom.map(lamp => ({ position: room.worldToLocal(lamp.position.clone()), lumens: lamp.lumens })), DecorSystem.roomWallLuminance, room.userData.albedo)
+    this.placeCabinSky(room)
     return DecorSystem.roomWallLuminance
+  }
+
+  /**
+   * Inside the model the witness sits in, wherever the model is now: the sky that comes by its windows, and the light its walls give back of its lamps
+   * (see CabinSky).
+   */
+  private placeCabinSky(room: Object3D | undefined): void {
+    if (room?.userData.modelled && room.parent) CabinSky.place(room.parent, room, room.userData.outsideShare as number, DecorSystem.roomLightOverPi)
   }
 
   /**

@@ -924,6 +924,17 @@ export class DemoCatalogue {
             es: "De noche, al volante de un coche de 1965 detenido junto a los campos, una pequeña luz inmóvil parece flotar sobre ellos. Es el dial iluminado de la radio, en el parabrisas inclinado: el conductor baja la vista, la apaga y la luz ha desaparecido. Señala una luz para saber si está fuera o en el cristal.",
             it: "Di notte, al volante di un'auto del 1965 ferma accanto ai campi, una piccola luce immobile sembra sospesa sopra di essi. È il quadrante illuminato della radio, nel parabrezza inclinato: il conducente abbassa lo sguardo, la spegne, e la luce è sparita. Indica una luce per sapere se è fuori o nel vetro."
           }
+        },
+        {
+          id: "plane-reflection",
+          src: "/demo-data/sky-test-plane-reflection.json",
+          title: { en: "A reflection in the cabin window", fr: "Un reflet dans le hublot", es: "Un reflejo en la ventanilla", it: "Un riflesso nel finestrino" },
+          blurb: {
+            en: "On a night flight, at a window seat just ahead of the wing, a small light below the horizon keeps pace with the aircraft. It is the screen of the phone lit on the passenger's lap, in the window whose top leans inwards: they look down at it, lock it, and the light is gone. Point at a light to see whether it is outside or in the glass.",
+            fr: "Lors d'un vol de nuit, à un hublot juste devant l'aile, une petite lumière sous l'horizon suit l'avion. C'est l'écran du téléphone allumé sur les genoux du passager, dans le hublot dont le haut penche vers l'intérieur : il baisse les yeux, le verrouille, et la lumière a disparu. Pointez une lumière pour savoir si elle est dehors ou dans la vitre.",
+            es: "En un vuelo nocturno, en una ventanilla justo delante del ala, una pequeña luz bajo el horizonte sigue al avión. Es la pantalla del teléfono encendido sobre las rodillas del pasajero, en la ventanilla cuya parte superior se inclina hacia dentro: baja la vista, lo bloquea y la luz ha desaparecido. Señala una luz para saber si está fuera o en el cristal.",
+            it: "Durante un volo notturno, a un finestrino appena davanti all'ala, una piccola luce sotto l'orizzonte segue l'aereo. È lo schermo del telefono acceso sulle ginocchia del passeggero, nel finestrino la cui parte alta si inclina verso l'interno: abbassa lo sguardo, lo blocca, e la luce è sparita. Indica una luce per sapere se è fuori o nel vetro."
+          }
         }
       ]
     }

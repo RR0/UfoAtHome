@@ -6,6 +6,7 @@ import { DecorBase } from "../engine/model/DecorBase.js"
 import { LightRigs } from "../engine/model/LightRig.js"
 import type { DecorFacade, DecorKind, DecorLight, DecorObject, DecorSide, DecorSize, FacadeFace, FacadeWindow, FacadeWindowPlace, MeasuredDecorSize, StreetLampSpec } from "../engine/model/Decor.js"
 import { FacadeLayout, FacadeWindows } from "../engine/model/FacadeLayout.js"
+import { CabinSky } from "./CabinSky.js"
 import { canHoldObserver, DECOR_LAMP_CANDELA, decorModelOf, DEFAULT_BUILDING_FLOORS, isLightOnAt, lightOnFractionBetween, lightStateAt } from "../engine/model/Decor.js"
 import type { RgbColor } from "./skyColors.js"
 import type { ModelCabin } from "./decor/DecorModelProvider.js"
@@ -384,6 +385,8 @@ const BUILDING_WINDOW_WIDTH = 1.4
 const BUILDING_WINDOW_HEIGHT = BUILDING_FLOOR_HEIGHT * 0.5
 const BUILDING_OBSERVER_INSET = 1.2
 const VEHICLE_OBSERVER_INSET = 0.35
+/** Half the width of a narrow-body airliner's cabin at its windows (an A320's is 3.7 m), where a model does not say where its seats are. */
+const AIRLINER_CABIN_HALF_WIDTH = 1.85
 /** Where the visible occupant FIGURE's own base (feet) sits — a plausible seated pose relative to
  * the vehicle body, chosen purely by how the scaled-down buildObserver figure looks there. Not the
  * same thing as the camera's own eye height (VEHICLE_EYE_Y, defined near the vehicle's other
@@ -973,8 +976,11 @@ export class DecorSystem {
     const { x, z } =
       object.kind === "vehicle"
         ? sideOffset(side, VEHICLE_CABIN_HALF_WIDTH, VEHICLE_CABIN_HALF_DEPTH, VEHICLE_OBSERVER_INSET)
-        : sideOffset(side, BUILDING_WIDTH / 2, BUILDING_DEPTH / 2, BUILDING_OBSERVER_INSET)
-    const eyeY = object.kind === "vehicle" ? VEHICLE_EYE_Y : (object.occupiedFloor ?? 0) * BUILDING_FLOOR_HEIGHT + EYE_HEIGHT_M
+        : object.kind === "aircraft"
+          ? sideOffset(side, AIRLINER_CABIN_HALF_WIDTH, 0, VEHICLE_OBSERVER_INSET)
+          : sideOffset(side, BUILDING_WIDTH / 2, BUILDING_DEPTH / 2, BUILDING_OBSERVER_INSET)
+    // An airframe is built around its middle (see applyModel): a window seat's eye is about at its height.
+    const eyeY = object.kind === "vehicle" ? VEHICLE_EYE_Y : object.kind === "aircraft" ? 0 : (object.occupiedFloor ?? 0) * BUILDING_FLOOR_HEIGHT + EYE_HEIGHT_M
     const lookDeg = (headingDeg ?? 0) - SIDE_YAW_RAD[object.observerFacing ?? side] / DEG_TO_RAD
     // Scaled the same way the body is (see build/scaleFor): the seat is a place ON the object, so
     // in a car stated a meter longer than the primitive, the driver sits a proportionate distance
@@ -1774,7 +1780,7 @@ ${DecorSystem.WINDOW_STATE_GLSL}`)}`
     DecorSystem.describeRoom(room, box, panes)
     room.userData.modelled = true
     room.userData.size = { widthM: box.max[0] - box.min[0], heightM: box.max[1] - box.min[1], depthM: box.max[2] - box.min[2] }
-    room.userData.albedo = DecorSystem.CAR_CABIN_ALBEDO
+    room.userData.albedo = cabin.albedo ?? DecorSystem.CAR_CABIN_ALBEDO
     const eye = at(cabin.eyes[object.observerSide!]!)
     room.userData.seatEye = eye
     const solid = panes.reduce((sum, each) => sum + DecorSystem.paneSolidAngle(each, new Vector3(...eye)), 0)
@@ -1856,6 +1862,11 @@ ${DecorSystem.WINDOW_STATE_GLSL}`)}`
   /** The illuminance over π of the witness's room, per channel, in the scene's light (see setRoomLight). */
   private static readonly roomLight = { value: new Vector3() }
 
+  /** The illuminance over π its walls give back to one another in the witness's room, per channel, in the scene's light (see setRoomLightFromLamps). */
+  static get roomLightOverPi(): Vector3 {
+    return DecorSystem.roomLight.value
+  }
+
   /** How many lamps of the witness's room light it directly (see setRoomLamps): past them, a room is lit by what its walls give back. */
   static readonly ROOM_LAMPS = 4
   private static readonly IDENTITY = { value: new Matrix4() }
@@ -1900,6 +1911,58 @@ ${DecorSystem.WINDOW_STATE_GLSL}`)}`
     const luminous = 0.2126 * lumens[0] + 0.7152 * lumens[1] + 0.0722 * lumens[2]
     DecorSystem.roomWallLuminance = albedo * luminous / (area * (1 - albedo) * Math.PI)
   }
+
+  /**
+   * What an eye at `eye` sees of its room lit by `lamps` (all in the room's frame, see describeRoom), cd/m²: the logarithmic mean, over every
+   * direction, of the luminance of the wall it meets there, its lamps' light straight on it (cos θ / d², nothing in the way) and `between`, the
+   * light the walls give back (see setRoomLightFromLamps). In a room of a few metres the two are of a size; along the 24 metres of an airliner's
+   * cabin what its walls give back is spread over all of them, and what the eye sees most of is the near seats and wall a phone lights straight:
+   * an eye adapted to the mean of the walls saw the whole cabin lit to its last row by a screen.
+   */
+  static roomSeenLuminance(box: RoomBox, eye: Vector3, lamps: readonly { position: Vector3, lumens: number }[], between: number,
+    albedo = DecorSystem.ROOM_WALL_ALBEDO): number {
+    let logSum = 0
+    const hit = new Vector3(), normal = new Vector3(), toLamp = new Vector3()
+    for (const direction of DecorSystem.SEEN_DIRECTIONS) {
+      // Where the ray leaves the box, and the wall it leaves by, whose face looks back towards the eye.
+      let nearest = Infinity, axis = 0
+      for (let a = 0; a < 3; a++) {
+        const d = direction.getComponent(a)
+        if (Math.abs(d) < 1e-9) continue
+        const t = ((d > 0 ? box.max[a] : box.min[a]) - eye.getComponent(a)) / d
+        if (t >= 0 && t < nearest) {
+          nearest = t
+          axis = a
+        }
+      }
+      if (!Number.isFinite(nearest)) continue
+      hit.copy(direction).multiplyScalar(nearest).add(eye)
+      normal.set(0, 0, 0).setComponent(axis, direction.getComponent(axis) > 0 ? -1 : 1)
+      let illuminance = 0
+      for (const lamp of lamps) {
+        toLamp.subVectors(lamp.position, hit)
+        const squared = Math.max(toLamp.lengthSq(), DecorSystem.SEEN_NEAREST_M * DecorSystem.SEEN_NEAREST_M)
+        const cosine = toLamp.dot(normal) / Math.sqrt(squared)
+        if (cosine > 0) illuminance += lamp.lumens / (4 * Math.PI) * cosine / squared
+      }
+      logSum += Math.log(Math.max(albedo * illuminance / Math.PI + between, DecorSystem.SEEN_DARKEST_CD_M2))
+    }
+    return Math.exp(logSum / DecorSystem.SEEN_DIRECTIONS.length)
+  }
+
+  /** The directions roomSeenLuminance looks in: evenly over the sphere (a Fibonacci lattice). */
+  private static readonly SEEN_DIRECTIONS: readonly Vector3[] = Array.from({ length: 64 }, (_, i) => {
+    const y = 1 - (2 * i + 1) / 64
+    const radius = Math.sqrt(1 - y * y)
+    const angle = i * Math.PI * (3 - Math.sqrt(5))
+    return new Vector3(Math.cos(angle) * radius, y, Math.sin(angle) * radius)
+  })
+
+  /** Nearer than this to a lamp, a wall is lit as at this distance: a bulb is not a point. */
+  private static readonly SEEN_NEAREST_M = 0.1
+
+  /** The least luminance roomSeenLuminance counts, cd/m², so that an unlit corner does not make the mean nothing: below a starlit night's ground. */
+  private static readonly SEEN_DARKEST_CD_M2 = 1e-6
 
   /** What the glass of a window gives back of the room in front of it: four per cent at each of a pane's two faces, seen square on. */
   static readonly GLASS_REFLECTANCE = 0.08
@@ -2191,6 +2254,8 @@ for (int i = 0; i < ${count}; i++) {
       const along = (p: [number, number, number]) => new Vector3(...p).applyMatrix4(placed).sub(offset).toArray() as [number, number, number]
       const turned = (p: [number, number, number]) => new Vector3(...p).transformDirection(placed).toArray() as [number, number, number]
       holder.add(DecorSystem.modelRoom(object, options.cabin, at, along, turned))
+      // Lit inside by the sky its windows let in, not by the whole of it (see CabinSky).
+      CabinSky.apply(model)
     }
     // Replaced rather than hidden: the primitive's geometry and materials are real GPU resources,
     // and a scene can rebuild its decor many times.

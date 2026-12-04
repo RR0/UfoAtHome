@@ -178,7 +178,10 @@ export function decorSidesFor(kind: DecorKind): DecorSide[] {
  * other kind (today: building) has no such distinction — every side decorSidesFor returns for it
  * is equally "a wall you could stand next to" — so this is identical to decorSidesFor there. */
 export function observerSidesFor(kind: DecorKind): DecorSide[] {
-  return kind === "vehicle" ? ["front-left", "front-right", "behind-left", "behind-right"] : decorSidesFor(kind)
+  if (kind === "vehicle") return ["front-left", "front-right", "behind-left", "behind-right"]
+  // A passenger at a window: on the airframe's left or its right.
+  if (kind === "aircraft") return ["left", "right"]
+  return decorSidesFor(kind)
 }
 
 /** Minimum window opacity for a side that isWindowOpenable says can't be opened (e.g. a vehicle's
@@ -237,9 +240,9 @@ export function isWindowOpenable(kind: DecorKind, side: DecorSide): boolean {
 }
 
 /** Which kinds the recording observer can be positioned inside of — a tree/streetlight/other-
- * observer can't be "inside". */
+ * observer can't be "inside". An aircraft holds its passengers, at a window seat (see observerSidesFor). */
 export function canHoldObserver(kind: DecorKind): boolean {
-  return kind === "building" || kind === "vehicle"
+  return kind === "building" || kind === "vehicle" || kind === "aircraft"
 }
 
 /**

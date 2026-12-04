@@ -675,6 +675,33 @@
       }
     },
     {
+      "id": "mamontnikita-a320-interior",
+      "kind": "aircraft",
+      "name": "Airbus A320 with its cabin: seats, sidewalls, windows, bins, the wing outside",
+      "file": "mamontnikita-a320-interior/cabin.glb",
+      "headingOffsetDeg": 0,
+      "sizeM": { "widthM": 34.557, "lengthM": 42.926, "heightM": 11.945 },
+      "cabin": {
+        "box": { "min": [-2.0, 3.064, -15.7], "max": [2.0, 5.603, 8.8] },
+        "panes": [
+        { "side": "left", "center": [-1.9926, 4.285, -9.214], "normal": [-0.961, 0.278, 0], "u": [0, 0, 0.139], "v": [0.0708, 0.2449, 0] },
+        { "side": "left", "center": [-1.9926, 4.285, -8.688], "normal": [-0.961, 0.278, 0], "u": [0, 0, 0.139], "v": [0.0708, 0.2449, 0] },
+        { "side": "left", "center": [-1.9926, 4.285, -8.164], "normal": [-0.961, 0.278, 0], "u": [0, 0, 0.139], "v": [0.0708, 0.2449, 0] },
+        { "side": "right", "center": [1.9926, 4.285, -9.214], "normal": [0.961, 0.278, 0], "u": [0, 0, 0.139], "v": [-0.0708, 0.2449, 0] },
+        { "side": "right", "center": [1.9926, 4.285, -8.688], "normal": [0.961, 0.278, 0], "u": [0, 0, 0.139], "v": [-0.0708, 0.2449, 0] },
+        { "side": "right", "center": [1.9926, 4.285, -8.164], "normal": [0.961, 0.278, 0], "u": [0, 0, 0.139], "v": [-0.0708, 0.2449, 0] }
+        ],
+        "eyes": { "left": [-1.626, 4.275, -8.56], "right": [1.626, 4.275, -8.56] },
+        "albedo": 0.5
+      },
+      "credit": {
+        "title": "A320 interior (drawn in inches, scaled to metres; its fuselage is an A321's length, its seats 1.05 m apart)",
+        "author": "mamont nikita",
+        "license": "CC BY 4.0",
+        "sourceUrl": "https://sketchfab.com/3d-models/a320-interior-86ce43c9256148b4a4c86040c92dd4d6"
+      }
+    },
+    {
       "id": "ufoathome-duboc-seated",
       "kind": "entity",
       "name": "Captain Jean-Charles Duboc, seated at the left seat of a flight deck (realistic, MakeHuman)",

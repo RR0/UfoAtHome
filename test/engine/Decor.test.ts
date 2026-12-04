@@ -132,12 +132,17 @@ describe("observerSidesFor", () => {
   it("a vehicle's observer can only sit at one of its 4 door/seat positions, never at the fixed windshield/rear window", () => {
     expect(observerSidesFor("vehicle")).toEqual(["front-left", "front-right", "behind-left", "behind-right"])
   })
+
+  it("an aircraft's passenger sits at a window on its left or its right", () => {
+    expect(observerSidesFor("aircraft")).toEqual(["left", "right"])
+  })
 })
 
 describe("canHoldObserver", () => {
-  it("is true only for building and vehicle", () => {
+  it("is true only for building, vehicle and aircraft", () => {
     expect(canHoldObserver("building")).toBe(true)
     expect(canHoldObserver("vehicle")).toBe(true)
+    expect(canHoldObserver("aircraft")).toBe(true)
     for (const kind of NON_WINDOWED_KINDS) expect(canHoldObserver(kind)).toBe(false)
   })
 })

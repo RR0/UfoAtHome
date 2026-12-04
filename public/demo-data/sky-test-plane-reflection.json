@@ -1,0 +1,512 @@
+{
+ "version": 4,
+ "id": "sky-test-plane-reflection",
+ "image": "https://ufoathome.org/demo-data/share/sky-test-plane-reflection.jpg",
+ "tags": [
+  "reflection",
+  "misidentification",
+  "aerial observation"
+ ],
+ "description": {
+  "en": "A night flight over the centre of France, cruising at 35,000 feet, the cabin lights dimmed. At a window seat just ahead of the left wing, a passenger sees a small light below the horizon, keeping pace with the aircraft. It is the screen of the phone lit on their own lap, seen in the window, whose top leans inwards. They look down at it, lock it, look out again: the light that followed the aircraft is gone. Point at a light to see whether it is outside or in the glass.",
+  "fr": "Un vol de nuit au-dessus du centre de la France, en croisière à 10 700 m, les lumières de la cabine baissées. À un hublot juste devant l'aile gauche, un passager voit une petite lumière sous l'horizon, qui suit l'avion. C'est l'écran du téléphone allumé sur ses propres genoux, vu dans le hublot, dont le haut penche vers l'intérieur. Il baisse les yeux vers lui, le verrouille, regarde de nouveau dehors : la lumière qui suivait l'avion a disparu. Pointez une lumière pour savoir si elle est dehors ou dans la vitre.",
+  "es": "Un vuelo nocturno sobre el centro de Francia, en crucero a 10 700 m, con las luces de la cabina atenuadas. En una ventanilla justo delante del ala izquierda, un pasajero ve una pequeña luz bajo el horizonte, que sigue al avión. Es la pantalla del teléfono encendido sobre sus propias rodillas, vista en la ventanilla, cuya parte superior se inclina hacia dentro. Baja la vista hacia él, lo bloquea y vuelve a mirar fuera: la luz que seguía al avión ha desaparecido. Señala una luz para saber si está fuera o en el cristal.",
+  "it": "Un volo notturno sopra il centro della Francia, in crociera a 10 700 m, con le luci della cabina abbassate. A un finestrino appena davanti all'ala sinistra, un passeggero vede una piccola luce sotto l'orizzonte, che segue l'aereo. È lo schermo del telefono acceso sulle sue stesse ginocchia, visto nel finestrino, la cui parte alta si inclina verso l'interno. Abbassa lo sguardo verso di esso, lo blocca, guarda di nuovo fuori: la luce che seguiva l'aereo è sparita. Indica una luce per sapere se è fuori o nel vetro."
+ },
+ "time": "2024-09-03T23:30",
+ "summaryTime": 6,
+ "utcOffsetHours": 2,
+ "durationSeconds": 26,
+ "place": {
+  "name": "Over the centre of France, at 35,000 feet",
+  "locations": [
+   {
+    "lat": 46.52,
+    "lng": 2.48
+   }
+  ]
+ },
+ "timeline": {
+  "keyframes": []
+ },
+ "observerTrack": {
+  "keyframes": [
+   {
+    "t": 0,
+    "pose": {
+     "lat": 46.52,
+     "lng": 2.48,
+     "elevationM": 10668,
+     "headingDeg": 279,
+     "pitchDeg": -17.5,
+     "fovDeg": 70
+    }
+   },
+   {
+    "t": 2000,
+    "pose": {
+     "lat": 46.52,
+     "lng": 2.48,
+     "elevationM": 10668,
+     "headingDeg": 281,
+     "pitchDeg": -18.5,
+     "fovDeg": 70
+    }
+   },
+   {
+    "t": 4000,
+    "pose": {
+     "lat": 46.52,
+     "lng": 2.48,
+     "elevationM": 10668,
+     "headingDeg": 280.5,
+     "pitchDeg": -19.5,
+     "fovDeg": 70
+    }
+   },
+   {
+    "t": 6000,
+    "pose": {
+     "lat": 46.52,
+     "lng": 2.48,
+     "elevationM": 10668,
+     "headingDeg": 279.5,
+     "pitchDeg": -19,
+     "fovDeg": 70
+    }
+   },
+   {
+    "t": 8000,
+    "pose": {
+     "lat": 46.52,
+     "lng": 2.48,
+     "elevationM": 10668,
+     "headingDeg": 280,
+     "pitchDeg": -18.6,
+     "fovDeg": 70
+    }
+   },
+   {
+    "t": 9000,
+    "pose": {
+     "lat": 46.52,
+     "lng": 2.48,
+     "elevationM": 10668,
+     "headingDeg": 281,
+     "pitchDeg": -18,
+     "fovDeg": 70
+    }
+   },
+   {
+    "t": 10000,
+    "pose": {
+     "lat": 46.52,
+     "lng": 2.48,
+     "elevationM": 10668,
+     "headingDeg": 320,
+     "pitchDeg": -40,
+     "fovDeg": 70
+    }
+   },
+   {
+    "t": 11000,
+    "pose": {
+     "lat": 46.52,
+     "lng": 2.48,
+     "elevationM": 10668,
+     "headingDeg": 355,
+     "pitchDeg": -62,
+     "fovDeg": 70
+    }
+   },
+   {
+    "t": 12000,
+    "pose": {
+     "lat": 46.52,
+     "lng": 2.48,
+     "elevationM": 10668,
+     "headingDeg": 2,
+     "pitchDeg": -68,
+     "fovDeg": 70
+    }
+   },
+   {
+    "t": 12500,
+    "pose": {
+     "lat": 46.52,
+     "lng": 2.48,
+     "elevationM": 10668,
+     "headingDeg": 3,
+     "pitchDeg": -69,
+     "fovDeg": 70
+    }
+   },
+   {
+    "t": 14500,
+    "pose": {
+     "lat": 46.52,
+     "lng": 2.48,
+     "elevationM": 10668,
+     "headingDeg": 2,
+     "pitchDeg": -68,
+     "fovDeg": 70
+    }
+   },
+   {
+    "t": 15500,
+    "pose": {
+     "lat": 46.52,
+     "lng": 2.48,
+     "elevationM": 10668,
+     "headingDeg": 330,
+     "pitchDeg": -50,
+     "fovDeg": 70
+    }
+   },
+   {
+    "t": 16500,
+    "pose": {
+     "lat": 46.52,
+     "lng": 2.48,
+     "elevationM": 10668,
+     "headingDeg": 295,
+     "pitchDeg": -27,
+     "fovDeg": 70
+    }
+   },
+   {
+    "t": 17500,
+    "pose": {
+     "lat": 46.52,
+     "lng": 2.48,
+     "elevationM": 10668,
+     "headingDeg": 282,
+     "pitchDeg": -19.5,
+     "fovDeg": 70
+    }
+   },
+   {
+    "t": 19500,
+    "pose": {
+     "lat": 46.52,
+     "lng": 2.48,
+     "elevationM": 10668,
+     "headingDeg": 280,
+     "pitchDeg": -18.8,
+     "fovDeg": 70
+    }
+   },
+   {
+    "t": 21500,
+    "pose": {
+     "lat": 46.52,
+     "lng": 2.48,
+     "elevationM": 10668,
+     "headingDeg": 276,
+     "pitchDeg": -16,
+     "fovDeg": 70
+    }
+   },
+   {
+    "t": 23500,
+    "pose": {
+     "lat": 46.52,
+     "lng": 2.48,
+     "elevationM": 10668,
+     "headingDeg": 270,
+     "pitchDeg": -12,
+     "fovDeg": 70
+    }
+   },
+   {
+    "t": 26000,
+    "pose": {
+     "lat": 46.52,
+     "lng": 2.48,
+     "elevationM": 10668,
+     "headingDeg": 266,
+     "pitchDeg": -9,
+     "fovDeg": 70
+    }
+   }
+  ]
+ },
+ "decor": [
+  {
+   "id": "plane",
+   "kind": "aircraft",
+   "title": {
+    "en": "Airliner",
+    "fr": "Avion de ligne",
+    "es": "Avión de línea",
+    "it": "Aereo di linea"
+   },
+   "eastM": 0,
+   "northM": 0,
+   "headingDeg": 0,
+   "lit": false,
+   "track": [
+    {
+     "t": 0,
+     "eastM": 0,
+     "northM": 0,
+     "altitudeM": 10668,
+     "headingDeg": 0
+    }
+   ],
+   "observerSide": "left",
+   "observerFacing": "left",
+   "model": {
+    "id": "mamontnikita-a320-interior"
+   }
+  },
+  {
+   "id": "phone",
+   "kind": "lamp",
+   "title": {
+    "en": "Phone screen",
+    "fr": "Écran du téléphone",
+    "es": "Pantalla del teléfono",
+    "it": "Schermo del telefono"
+   },
+   "eastM": 0,
+   "northM": 0,
+   "lit": true,
+   "litKeyframes": [
+    {
+     "t": 0,
+     "lit": true
+    },
+    {
+     "t": 13500,
+     "lit": false
+    }
+   ],
+   "aboard": {
+    "id": "plane",
+    "acrossM": -1.62,
+    "forwardM": 8.722,
+    "heightM": -2.27
+   },
+   "lamp": {
+    "lumens": 2,
+    "colorTemperatureK": 6500
+   },
+   "sizeM": {
+    "widthM": 0.07,
+    "lengthM": 0.15,
+    "heightM": 0.008
+   }
+  },
+  {
+   "id": "cabin-light-1",
+   "kind": "lamp",
+   "title": {
+    "en": "Cabin lighting, dimmed",
+    "fr": "Éclairage de la cabine, tamisé",
+    "es": "Iluminación de la cabina, atenuada",
+    "it": "Illuminazione della cabina, attenuata"
+   },
+   "eastM": 0,
+   "northM": 0,
+   "lit": true,
+   "aboard": {
+    "id": "plane",
+    "acrossM": 0,
+    "forwardM": 14,
+    "heightM": -0.55
+   },
+   "lamp": {
+    "lumens": 250,
+    "colorTemperatureK": 4000
+   },
+   "sizeM": {
+    "widthM": 0.01,
+    "lengthM": 0.01,
+    "heightM": 0.01
+   }
+  },
+  {
+   "id": "cabin-light-2",
+   "kind": "lamp",
+   "title": {
+    "en": "Cabin lighting, dimmed",
+    "fr": "Éclairage de la cabine, tamisé",
+    "es": "Iluminación de la cabina, atenuada",
+    "it": "Illuminazione della cabina, attenuata"
+   },
+   "eastM": 0,
+   "northM": 0,
+   "lit": true,
+   "aboard": {
+    "id": "plane",
+    "acrossM": 0,
+    "forwardM": 10,
+    "heightM": -0.55
+   },
+   "lamp": {
+    "lumens": 250,
+    "colorTemperatureK": 4000
+   },
+   "sizeM": {
+    "widthM": 0.01,
+    "lengthM": 0.01,
+    "heightM": 0.01
+   }
+  },
+  {
+   "id": "cabin-light-3",
+   "kind": "lamp",
+   "title": {
+    "en": "Cabin lighting, dimmed",
+    "fr": "Éclairage de la cabine, tamisé",
+    "es": "Iluminación de la cabina, atenuada",
+    "it": "Illuminazione della cabina, attenuata"
+   },
+   "eastM": 0,
+   "northM": 0,
+   "lit": true,
+   "aboard": {
+    "id": "plane",
+    "acrossM": 0,
+    "forwardM": 6,
+    "heightM": -0.55
+   },
+   "lamp": {
+    "lumens": 250,
+    "colorTemperatureK": 4000
+   },
+   "sizeM": {
+    "widthM": 0.01,
+    "lengthM": 0.01,
+    "heightM": 0.01
+   }
+  },
+  {
+   "id": "cabin-light-4",
+   "kind": "lamp",
+   "title": {
+    "en": "Cabin lighting, dimmed",
+    "fr": "Éclairage de la cabine, tamisé",
+    "es": "Iluminación de la cabina, atenuada",
+    "it": "Illuminazione della cabina, attenuata"
+   },
+   "eastM": 0,
+   "northM": 0,
+   "lit": true,
+   "aboard": {
+    "id": "plane",
+    "acrossM": 0,
+    "forwardM": 2,
+    "heightM": -0.55
+   },
+   "lamp": {
+    "lumens": 250,
+    "colorTemperatureK": 4000
+   },
+   "sizeM": {
+    "widthM": 0.01,
+    "lengthM": 0.01,
+    "heightM": 0.01
+   }
+  },
+  {
+   "id": "cabin-light-5",
+   "kind": "lamp",
+   "title": {
+    "en": "Cabin lighting, dimmed",
+    "fr": "Éclairage de la cabine, tamisé",
+    "es": "Iluminación de la cabina, atenuada",
+    "it": "Illuminazione della cabina, attenuata"
+   },
+   "eastM": 0,
+   "northM": 0,
+   "lit": true,
+   "aboard": {
+    "id": "plane",
+    "acrossM": 0,
+    "forwardM": -2,
+    "heightM": -0.55
+   },
+   "lamp": {
+    "lumens": 250,
+    "colorTemperatureK": 4000
+   },
+   "sizeM": {
+    "widthM": 0.01,
+    "lengthM": 0.01,
+    "heightM": 0.01
+   }
+  },
+  {
+   "id": "cabin-light-6",
+   "kind": "lamp",
+   "title": {
+    "en": "Cabin lighting, dimmed",
+    "fr": "Éclairage de la cabine, tamisé",
+    "es": "Iluminación de la cabina, atenuada",
+    "it": "Illuminazione della cabina, attenuata"
+   },
+   "eastM": 0,
+   "northM": 0,
+   "lit": true,
+   "aboard": {
+    "id": "plane",
+    "acrossM": 0,
+    "forwardM": -6,
+    "heightM": -0.55
+   },
+   "lamp": {
+    "lumens": 250,
+    "colorTemperatureK": 4000
+   },
+   "sizeM": {
+    "widthM": 0.01,
+    "lengthM": 0.01,
+    "heightM": 0.01
+   }
+  }
+ ],
+ "milestones": [
+  {
+   "t": 3000,
+   "label": "A",
+   "note": {
+    "fr": "Une petite lumière sous l'horizon semble suivre l'avion.",
+    "en": "A small light below the horizon seems to follow the aircraft.",
+    "es": "Una pequeña luz bajo el horizonte parece seguir al avión.",
+    "it": "Una piccola luce sotto l'orizzonte sembra seguire l'aereo."
+   }
+  },
+  {
+   "t": 12500,
+   "label": "B",
+   "note": {
+    "fr": "Il baisse les yeux : l'écran de son téléphone est allumé.",
+    "en": "They look down: their phone's screen is lit.",
+    "es": "Baja la vista: la pantalla de su teléfono está encendida.",
+    "it": "Abbassa lo sguardo: lo schermo del suo telefono è acceso."
+   }
+  },
+  {
+   "t": 13500,
+   "label": "C",
+   "note": {
+    "fr": "Il verrouille le téléphone.",
+    "en": "They lock the phone.",
+    "es": "Bloquea el teléfono.",
+    "it": "Blocca il telefono."
+   }
+  },
+  {
+   "t": 18500,
+   "label": "D",
+   "note": {
+    "fr": "Dans le hublot, la lumière a disparu : c'était le reflet de l'écran.",
+    "en": "In the window, the light is gone: it was the screen's reflection.",
+    "es": "En la ventanilla, la luz ha desaparecido: era el reflejo de la pantalla.",
+    "it": "Nel finestrino, la luce è sparita: era il riflesso dello schermo."
+   }
+  }
+ ]
+}
