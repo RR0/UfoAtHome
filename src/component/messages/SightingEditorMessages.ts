@@ -959,11 +959,12 @@ export interface SightingEditorMessages extends SectionFoldMessages, TimelineTra
   /** Right-click menu item on the window picked on a building: the witness observes from it (see SightingEditorElement.observeFromWindow). */
   observeFromWindow: string
   /** The same item on the window the witness observes from, or anywhere on their building: they leave it. */
-  stopObservingFromWindow: string
+  /** The witness out of the building they observe from, {name} the building's: offered by the scene's menu wherever it is opened. */
+  leaveBuilding: string
   /** viewAccount's own disabled title when the right-clicked observer has no sightingUrl set. */
   noObserverRecording: string
-  /** Decor context menu's "Masks ▸" flyout trigger — the arrow itself is appended in code, not
-   * part of this translated string (see SightingEditorElement.applyMessages). Its submenu lists every
+  /** Decor context menu's "Masks ▸" flyout trigger — the arrow itself is drawn by the menu's CSS, not
+   * part of this translated string (see .submenu-label::after). Its submenu lists every
    * shape/source as a checkbox (see DecorObject.occludesSourceIds), which needs no translation of
    * its own since each entry is just that shape's own name/sourceId. */
   masks: string

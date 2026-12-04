@@ -545,7 +545,7 @@ export const sightingEditorMessages_en: SightingEditorMessages = {
   redo: "Redo",
   viewAccount: "View the account",
   observeFromWindow: "Observe from this window",
-  stopObservingFromWindow: "Stop observing from this window",
+  leaveBuilding: "Leave {name}",
   noObserverRecording: "No recording URL set for this witness",
   masks: "Is in front of",
   masksNone: "No phenomenon yet",

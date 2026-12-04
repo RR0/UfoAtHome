@@ -4505,7 +4505,7 @@ describe("SightingEditorElement decor group", () => {
     }
     const items = shadow.getElementById("context-window-items")!
     const choose = (label: string, choice: string) => {
-      const trigger = [...items.querySelectorAll(".submenu-trigger")].find(candidate => candidate.querySelector(".submenu-label")!.textContent === `${label} ▸`)!
+      const trigger = [...items.querySelectorAll(".submenu-trigger")].find(candidate => candidate.querySelector(".submenu-label")!.textContent === label)!
       const radio = [...trigger.querySelectorAll("label")].find(row => row.textContent === choice)!.querySelector("input")!
       radio.checked = true
       radio.dispatchEvent(new Event("change"))
@@ -4590,7 +4590,12 @@ describe("SightingEditorElement decor group", () => {
     item.click()
     expect(building()).toMatchObject({ observerSide: "front", occupiedFloor: 1, observerBay: 1 })
     expect((shadow.getElementById("decorParam.observerFacing") as HTMLElement).closest("label")!.hidden).toBe(false)
-    // From the room behind it, the same item takes them out.
+    // From anything else the menu is opened on (seen from their window, the scene is all outside), a way out of the building, named.
+    ;(shadow.getElementById("option-decor-tree") as HTMLButtonElement).click()
+    editor.showDecorContextMenu(10, 10, element.sightingData.decor![1])
+    expect(item.hidden).toBe(false)
+    expect(item.textContent).toBe(`Leave ${building().title}`)
+    // From the room behind it too.
     editor.showDecorContextMenu(10, 10, building())
     expect(item.hidden).toBe(false)
     item.click()

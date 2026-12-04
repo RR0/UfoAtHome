@@ -2036,9 +2036,15 @@ ${SightingHypotheses.CSS}
   position: relative;
 }
 .submenu-trigger > .submenu-label {
-  display: block;
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5em;
   padding: 0.4em 0.8em;
   cursor: default;
+}
+/* Every submenu's arrow at the right edge of the menu, one under the other. */
+.submenu-trigger > .submenu-label::after {
+  content: "▸";
 }
 .submenu-trigger:hover > .submenu-label,
 .submenu-trigger:focus-within > .submenu-label {

@@ -517,7 +517,7 @@ export class SightingEditorElement extends HTMLElement {
   private readonly contextDeleteVertexButton: HTMLButtonElement
   private readonly decorContextMenu: HTMLElement
   private readonly contextViewAccountButton: HTMLButtonElement
-  /** The decor menu's "Observe from this window" (or "Stop observing"), shown on a building's picked window or on the witness's building. */
+  /** The decor menu's "Observe from this window", on a window picked, or "Leave {building}", wherever the menu opens while the witness is in one. */
   private readonly contextWindowWitnessButton: HTMLButtonElement
   /** What that item does, worked out as the menu opens: the witness to this window of this building, or out of it (no place). */
   private contextWindowWitness?: { decorId: string, place?: FacadeWindowPlace }
@@ -13080,7 +13080,7 @@ export class SightingEditorElement extends HTMLElement {
     this.contextViewAccountButton.textContent = messages.viewAccount
     // The arrow is appended here, not part of the translated string — see SightingEditorMessages.
     // masks's own doc comment.
-    this.labelContextMasks.textContent = `${messages.masks} ▸`
+    this.labelContextMasks.textContent = messages.masks
     this.observerList.setLabels({ list: messages.observerGroup, remove: messages.deleteObserver, add: messages.addObserver,
       actions: { "look-at-observer": messages.lookAtDecor } })
     this.refreshObserverList()
@@ -13641,7 +13641,12 @@ export class SightingEditorElement extends HTMLElement {
     // Every kind, not just "observer" (this menu's original and, until now, only reason to open —
     // see showDecorContextMenu's own doc comment) — the "Masks" flyout applies just as much to a
     // building/tree/streetlight/vehicle as to another observer marker.
-    if (!decor) return
+    if (!decor) {
+      // Nothing under the pointer (the sky, from a window): still a way out of the building the witness is in.
+      const inside = this.witnessBuilding()
+      if (inside) this.showDecorContextMenu(event.clientX, event.clientY, inside)
+      return
+    }
     const ndc = this.ndcOf(event)
     const found = ndc ? this.sceneElement.pickFacadeWindowAt(ndc.x, ndc.y) : undefined
     const window = found?.decorId === decor.id && DecorSystem.hasSettableWindows(decor) ? found : undefined
@@ -13740,7 +13745,9 @@ export class SightingEditorElement extends HTMLElement {
     this.contextMenuDecorId = decor.id
     this.contextWindowWitness = this.windowWitnessChoice(decor, window)
     this.contextWindowWitnessButton.hidden = this.contextWindowWitness === undefined
-    this.contextWindowWitnessButton.textContent = this.contextWindowWitness?.place ? this.messages.observeFromWindow : this.messages.stopObservingFromWindow
+    const inside = this.ufoElement.sighting.decor.find(candidate => candidate.id === this.contextWindowWitness?.decorId)
+    this.contextWindowWitnessButton.textContent = this.contextWindowWitness?.place ? this.messages.observeFromWindow
+      : this.messages.leaveBuilding.replace("{name}", inside ? this.decorLabel(inside) : "")
     PointMenu.open(this.decorContextMenu, this.shadow.getElementById("menu-point")!, clientX, clientY)
     this.contextViewAccountButton.disabled = !decor.sightingUrl
     this.contextViewAccountButton.title = decor.sightingUrl ? "" : this.messages.noObserverRecording
@@ -13786,7 +13793,7 @@ export class SightingEditorElement extends HTMLElement {
       title.className = "submenu-label"
       title.setAttribute("role", "menuitem")
       title.setAttribute("aria-haspopup", "true")
-      title.textContent = `${word(label)} ▸`
+      title.textContent = word(label)
       if (hint) title.title = word(hint)
       const list = document.createElement("div")
       list.className = "submenu"
@@ -13904,11 +13911,18 @@ export class SightingEditorElement extends HTMLElement {
    */
   private windowWitnessChoice(decor: DecorObject, window: FacadeWindowPlace | undefined): { decorId: string, place?: FacadeWindowPlace } | undefined {
     const layout = DecorSystem.hasSettableWindows(decor) ? DecorSystem.facadeLayoutOf(decor) : undefined
-    if (!layout) return undefined
-    const witness = DecorSystem.witnessWindowOf(decor, layout)
-    const picked = this.pickedWindow?.decorId === decor.id && window && FacadeWindows.same(this.pickedWindow.place, window) ? window : undefined
-    if (picked) return witness && FacadeWindows.same(witness, picked) ? { decorId: decor.id } : { decorId: decor.id, place: picked }
-    return witness ? { decorId: decor.id } : undefined
+    const witness = layout && DecorSystem.witnessWindowOf(decor, layout)
+    const picked = layout && this.pickedWindow?.decorId === decor.id && window && FacadeWindows.same(this.pickedWindow.place, window) ? window : undefined
+    if (picked && !(witness && FacadeWindows.same(witness, picked))) return { decorId: decor.id, place: picked }
+    // Out of the building they are in, from wherever the menu is opened: seen from their window, the scene is all outside, and the room hard to find.
+    const inside = this.witnessBuilding()
+    return inside ? { decorId: inside.id } : undefined
+  }
+
+  /** The building the witness observes from, at one of its windows, if they do. */
+  private witnessBuilding(): DecorObject | undefined {
+    return this.ufoElement.sighting.decor.find(candidate => candidate.observerSide !== undefined && DecorSystem.hasSettableWindows(candidate)
+      && DecorSystem.facadeLayoutOf(candidate) !== undefined)
   }
 
   /** The witness to the window the decor menu was opened on, or out of the building they observe from (see windowWitnessChoice). */
