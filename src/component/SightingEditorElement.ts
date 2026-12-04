@@ -11634,7 +11634,7 @@ export class SightingEditorElement extends HTMLElement {
     sighting.decor = sighting.decor.map(candidate => {
       if (candidate.id === id || candidate.observerSide === undefined) return candidate
       // Where they stood in it goes with them: a floor, a bay, a way of looking are of a witness inside.
-      const { observerSide: _left, occupiedFloor: _floor, observerBay: _bay, observerFacing: _facing, ...rest } = candidate
+      const { observerSide: _left, occupiedFloor: _floor, observerBay: _bay, observerFacing: _facing, observerStand: _stand, ...rest } = candidate
       return rest
     })
   }
@@ -13960,7 +13960,8 @@ export class SightingEditorElement extends HTMLElement {
     const sighting = this.ufoElement.sighting
     sighting.decor = sighting.decor.map(candidate => {
       if (candidate.id !== choice.decorId) return candidate
-      const { observerSide: _side, occupiedFloor: _floor, observerBay: _bay, observerFacing: _facing, ...rest } = candidate
+      // Where they stood in the room of another window is no place in this one.
+      const { observerSide: _side, occupiedFloor: _floor, observerBay: _bay, observerFacing: _facing, observerStand: _stand, ...rest } = candidate
       return choice.place ? { ...rest, observerSide: choice.place.face, occupiedFloor: choice.place.floor, observerBay: choice.place.bay } : rest
     })
     this.witnessOnlyIn(choice.decorId)
@@ -14727,7 +14728,11 @@ export class SightingEditorElement extends HTMLElement {
    */
   private walkOrTurn(event: KeyboardEvent): void {
     event.preventDefault() // arrow keys otherwise scroll the page
-    if (this.isRecording || this.ufoElement.playbackState === "playing" || this.isObserverInsideDecor()) return
+    if (this.isRecording || this.ufoElement.playbackState === "playing") return
+    if (this.isObserverInsideDecor()) {
+      this.walkOrTurnInRoom(event)
+      return
+    }
     const factor = event.shiftKey ? STEP_SHIFT_FACTOR : 1
     const headingDeg = this.numberOrUndefined(this.headingInput.value) ?? 0
     if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
@@ -14749,6 +14754,33 @@ export class SightingEditorElement extends HTMLElement {
     // A step is more of the same ground, not another place: see SurroundingsPlanter.walked.
     this.surroundings.walked(to.lat, to.lng, headingDeg)
   }
+
+  /**
+   * The arrows in the room of the window the witness stands at: left and right turn their head as a drag does (see setIndoorLook), up and down a
+   * step where they look, written where they stand (see DecorObject.observerStand), within the room's walls. Nothing in a car, whose seat is
+   * fixed.
+   */
+  private walkOrTurnInRoom(event: KeyboardEvent): void {
+    const building = this.witnessBuilding()
+    if (!building) return
+    const factor = event.shiftKey ? STEP_SHIFT_FACTOR : 1
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      this.indoorLookYawDeg += (event.key === "ArrowRight" ? 1 : -1) * TURN_STEP_DEG * factor
+      this.sceneElement.setIndoorLook(this.indoorLookYawDeg, this.indoorLookPitchDeg)
+      this.ufoElement.refresh()
+      return
+    }
+    const stand = DecorSystem.stepInRoom(building, this.indoorLookYawDeg, (event.key === "ArrowUp" ? 1 : -1) * SightingEditorElement.ROOM_STEP_M * factor)
+    if (!stand) return
+    const round = (value: number) => Math.round(value * 100) / 100
+    const sighting = this.ufoElement.sighting
+    sighting.decor = sighting.decor.map(object => object === building ? { ...object, observerStand: { acrossM: round(stand.acrossM), backM: round(stand.backM) } } : object)
+    this.ufoElement.refresh()
+    this.dispatchEvent(new CustomEvent("sightingchange"))
+  }
+
+  /** A step in a room, metres: a short one, since a room is a few steps across. */
+  private static readonly ROOM_STEP_M = 0.25
 
   /**
    * The decor stands in the world, not round the observer, but is measured from where the recording sets off: moved from `from` to `to` (a walk

@@ -645,7 +645,9 @@ export interface DecorObject {
    *
    * Paints the object's own body and never its lights: a streetlight's lamp head and a vehicle's
    * headlights are light sources whose colour says whether they are ON (see setLit), and a recording
-   * repainting the car would otherwise put out its headlights.
+   * repainting the car would otherwise put out its headlights. A lamp (kind "lamp") is the exception: its
+   * colour is its lampshade's cloth, which its glow is seen through, or its bulb's glass, which all its
+   * light goes through (see DecorSystem.filtered).
    */
   color?: string
   observerSide?: DecorSide
@@ -705,6 +707,10 @@ export interface DecorObject {
   /** Kind "building" only, meaningful once observerSide is set: the bay of the window the witness stands at, from 1, counted from the left
    * of someone outside facing that face (see FacadeWindowPlace). Absent is the middle bay. */
   observerBay?: number
+  /** Kind "building" only, meaningful once observerSide is set: where the witness stands in the room behind their window, metres, `acrossM` to
+   * the right of the window's middle for whoever faces it from inside, `backM` back from its glass. Absent is before the middle of the window,
+   * 1.2 m back. A step back from a glass is what a lamp's image in it moves with. */
+  observerStand?: { acrossM?: number, backM?: number }
   /** Shape sourceIds (see Timeline.sourceIds/Shape) this decor object sits in front of, from the
    * observer's own reported viewpoint — occluding that shape wherever their screen positions line
    * up (see SceneRenderer.isScreenPointOccluded). Absent/empty (what every new decor object starts

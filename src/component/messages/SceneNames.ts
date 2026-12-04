@@ -142,6 +142,8 @@ export interface SceneNames {
   readonly satelliteTooltip: string
   /** What is said of the eye's afterimage pointed at: its name, and with Alt what it is ({name}). */
   readonly afterimageTooltip: { readonly name: string; readonly detail: string }
+  /** What is said of the image of a lamp of the room in the window's glass pointed at (see SceneRenderer.pickLampAt): {name} is the lamp's. */
+  readonly reflectionTooltip: { readonly name: string; readonly detail: string }
   /** What is said of a ghost of the lens pointed at: see GhostTooltipTexts. */
   readonly ghostTooltip: GhostTooltipTexts
   /** What an optical feature of the ice display says when pointed at, by feature, as "name — explanation": the name alone is the tooltip, the whole of it is what Alt adds. {angle} is a ring's radius. */

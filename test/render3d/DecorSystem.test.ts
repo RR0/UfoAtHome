@@ -69,6 +69,38 @@ describe("DecorSystem.build window rendering", () => {
     expect(DecorSystem.roomWindowCandela(window([0, 1, 0]), 50)).toBe(0)
   })
 
+  it("stands the witness where the recording says in the room of their window, the eye with them, and never in a wall", () => {
+    const at = (observerStand?: object) => DecorSystem.occupantView(building({ sizeM: { widthM: 12, lengthM: 10, heightM: 9 }, observerSide: "front", occupiedFloor: 1, headingDeg: 0, ...(observerStand ? { observerStand } : {}) } as Partial<DecorObject>))
+    const middle = at()
+    // The front looks north (-z): a step back from its glass is toward +z, to the right of whoever faces it is +x.
+    expect(at({ backM: 2.2 }).z - middle.z).toBeCloseTo(1, 5)
+    expect(at({ acrossM: 1, backM: 1.2 }).x - middle.x).toBeCloseTo(1, 5)
+    expect(at({ acrossM: 100 }).x - middle.x).toBeLessThan(2)
+    expect(at({ backM: -5 }).z - middle.z).toBeCloseTo(0.25 - 1.2, 5)
+  })
+
+  it("takes a step in the room where the witness looks: ahead to the window, turned right to its right", () => {
+    const home = building({ sizeM: { widthM: 12, lengthM: 10, heightM: 9 }, observerSide: "front", occupiedFloor: 1 })
+    expect(DecorSystem.stepInRoom(home, 0, 0.5)).toEqual({ acrossM: 0, backM: 0.7 })
+    const right = DecorSystem.stepInRoom(home, 90, 0.5)!
+    expect(right.acrossM).toBeCloseTo(0.5, 5)
+    expect(right.backM).toBeCloseTo(1.2, 5)
+    expect(DecorSystem.stepInRoom(building(), 0, 0.5)).toBeUndefined()
+  })
+
+  it("colours a lamp's light through its cloth or glass, the colour it states", () => {
+    expect(DecorSystem.filtered([1, 0.8, 0.6], undefined)).toEqual([1, 0.8, 0.6])
+    const red = DecorSystem.filtered([1, 0.8, 0.6], "#ff0000")
+    expect(red[0]).toBeCloseTo(1, 5)
+    expect(red[1]).toBe(0)
+    const group = DecorSystem.build({ id: "l", kind: "lamp", eastM: 0, northM: 3, color: "#ff0000", lamp: { shade: true } }, true)
+    DecorSystem.setLit(group, "lamp", true, 1, { shade: true }, "#ff0000")
+    let glow = new Color()
+    group.traverse(part => { if (part instanceof Mesh) glow = (part.material as MeshBasicMaterial).color })
+    expect(glow.r).toBeGreaterThan(0)
+    expect(glow.g).toBe(0)
+  })
+
   it("draws a lamp as a lampshade glowing with its bulb, or as the bare bulb, lit at its flux and dark when off", () => {
     const glow = (object: Partial<DecorObject>, lit: boolean) => {
       const group = DecorSystem.build({ id: "l", kind: "lamp", eastM: 0, northM: 3, ...object }, lit)

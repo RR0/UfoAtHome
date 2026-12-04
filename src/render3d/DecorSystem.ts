@@ -569,9 +569,9 @@ function buildStreetlight(lit: boolean, mount?: StreetLampSpec["mount"], lamp?: 
  * A lamp of a room or a terrace (see DecorKind "lamp"): a lampshade of cloth, open at both ends, glowing with the bulb it hides, or the bare bulb.
  * Emissive from the start whatever its state, as a streetlight's head is (see buildStreetlight): setLit gives it its light.
  */
-function buildRoomLamp(lit: boolean, lamp?: StreetLampSpec): Group {
+function buildRoomLamp(lit: boolean, lamp?: StreetLampSpec, filter?: string): Group {
   const group = new Group()
-  const hue = lit ? DecorSystem.roomLampHue(lamp) : [0, 0, 0] as RgbColor
+  const hue = lit ? DecorSystem.filtered(DecorSystem.roomLampHue(lamp), filter) : [0, 0, 0] as RgbColor
   const part = lamp?.shade
     ? addPart(group, new CylinderGeometry(ROOM_LAMP_SHADE_TOP_M, ROOM_LAMP_SHADE_RADIUS_M, ROOM_LAMP_SHADE_HEIGHT_M, 20, 1, true), hue, 0, true)
     : addPart(group, new SphereGeometry(ROOM_LAMP_BULB_RADIUS_M, 12, 8), hue, 0, true)
@@ -921,10 +921,11 @@ export class DecorSystem {
     if (facade && place) {
       // At the window they stand at, a little inside the room behind it (see addFacadeRoom), at a standing eye's height over its floor.
       const foot = facade.footOf(place)
-      const { outward } = facade.frameOf(place.face)
-      const inset = Math.min(BUILDING_OBSERVER_INSET, DecorSystem.roomDepthOf(facade, place.face) / 2)
+      const stand = DecorSystem.standInRoom(object, facade, place)
+      // In the room's own frame (see addFacadeRoom): across to +x, back from the glass to +z, turned to its face.
+      const at = new Vector3(stand.acrossM, 0, stand.backM).applyAxisAngle(DecorSystem.UP, SIDE_YAW_RAD[place.face])
       const lookDeg = (headingDeg ?? 0) - SIDE_YAW_RAD[object.observerFacing ?? side] / DEG_TO_RAD
-      return { x: foot.x - outward[0] * inset, z: foot.z - outward[1] * inset, eyeY: foot.y + EYE_HEIGHT_M, headingDeg: lookDeg }
+      return { x: foot.x + at.x, z: foot.z + at.z, eyeY: foot.y + EYE_HEIGHT_M, headingDeg: lookDeg }
     }
     const { x, z } =
       object.kind === "vehicle"
@@ -1273,6 +1274,37 @@ export class DecorSystem {
 
   private static readonly UP = new Vector3(0, 1, 0)
 
+  /**
+   * Where the witness stands in the room of their window (see DecorObject.observerStand), kept off its walls: across from the window's middle,
+   * to the right of whoever faces it, and back from its glass, metres.
+   */
+  static standInRoom(object: DecorObject, layout: FacadeLayout, place: FacadeWindowPlace): { acrossM: number, backM: number } {
+    const halfWidth = layout.faces[place.face].bayM / 2 - DecorSystem.STAND_OFF_WALL_M
+    const depth = DecorSystem.roomDepthOf(layout, place.face)
+    const back = object.observerStand?.backM ?? Math.min(BUILDING_OBSERVER_INSET, depth / 2)
+    return {
+      acrossM: Math.min(Math.max(object.observerStand?.acrossM ?? 0, -Math.max(halfWidth, 0)), Math.max(halfWidth, 0)),
+      backM: Math.min(Math.max(back, DecorSystem.STAND_OFF_WALL_M), depth - DecorSystem.STAND_OFF_WALL_M)
+    }
+  }
+
+  /** How near a wall of their room the witness stands at most, metres: a body's half. */
+  private static readonly STAND_OFF_WALL_M = 0.25
+
+  /**
+   * Where a step of `stepM` (back if negative) takes the witness in the room of their window, looking `lookYawDeg` to the right of the way the
+   * room puts their gaze (see SceneRenderer.setIndoorLook): undefined when they are in none.
+   */
+  static stepInRoom(object: DecorObject, lookYawDeg: number, stepM: number): { acrossM: number, backM: number } | undefined {
+    const layout = DecorSystem.facadeLayoutOf(object)
+    const place = layout && DecorSystem.witnessWindowOf(object, layout)
+    if (!layout || !place || !object.observerSide) return undefined
+    const from = DecorSystem.standInRoom(object, layout, place)
+    // In the room's frame the window is toward -z; the gaze is turned from it as the room turns the witness (see addFacadeRoom), then by their head.
+    const turn = SIDE_YAW_RAD[object.observerFacing ?? place.face] - SIDE_YAW_RAD[place.face] - lookYawDeg * DEG_TO_RAD
+    return DecorSystem.standInRoom({ ...object, observerStand: { acrossM: from.acrossM - stepM * Math.sin(turn), backM: from.backM - stepM * Math.cos(turn) } }, layout, place)
+  }
+
   /** The size of the room of the witness's window (see addFacadeRoom), across, high and deep, metres. */
   static roomSizeOf(object: DecorObject, place: FacadeWindowPlace): { widthM: number, heightM: number, depthM: number } | undefined {
     const layout = DecorSystem.facadeLayoutOf(object)
@@ -1495,8 +1527,9 @@ ${DecorSystem.WINDOW_STATE_GLSL}`)}`
     })
     figure.scale.setScalar(0.72)
     figure.rotation.y = SIDE_YAW_RAD[object.observerFacing ?? place.face] - SIDE_YAW_RAD[place.face]
-    const inset = Math.min(BUILDING_OBSERVER_INSET, depth / 2)
-    figure.position.set(0, 0, inset)
+    const stand = DecorSystem.standInRoom(object, layout, place)
+    const inset = stand.backM
+    figure.position.set(stand.acrossM, 0, inset)
     room.add(figure)
     // What the window is of the half of the world the witness faces, from where they stand: the rest of it is their room (see
     // SceneRenderer.adaptedInRoom). The solid angle of a rectangle seen square on from its middle.
@@ -1690,23 +1723,28 @@ ${DecorSystem.WINDOW_STATE_GLSL}`)}`
    * which is lit by the lamps the glass shows.
    */
   static roomLitMaterial(color: RgbColor, side: Side, mirrored = false): MeshLambertMaterial {
-    const material = new MeshLambertMaterial({ color: new Color(...color), side })
+    // The image in the glass stands outside, where the scene's lights would light it as if it were out of doors, the Moon full on a wall it never
+    // reaches: it takes no light of the scene, only the room's, its colour given apart.
+    const material = new MeshLambertMaterial({ color: mirrored ? new Color(0, 0, 0) : new Color(...color), side })
+    // The material's own colour where it has one, so that what repaints it repaints what the room's light gives back of it.
+    const albedo = { value: mirrored ? new Color(...color) : material.color }
     const lamps = mirrored ? DecorSystem.mirroredRoomLamps : DecorSystem.roomLamps
     const count = DecorSystem.ROOM_LAMPS
     material.onBeforeCompile = shader => {
       shader.uniforms.uRoomLight = DecorSystem.roomLight
+      shader.uniforms.uRoomAlbedo = albedo
       shader.uniforms.uRoomLampPosition = lamps.position
       shader.uniforms.uRoomLampLight = lamps.light
       shader.vertexShader = `varying vec3 vRoomWorld;\nvarying vec3 vRoomNormal;\n${shader.vertexShader.replace("#include <begin_vertex>",
         "#include <begin_vertex>\nvRoomWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvRoomNormal = mat3(modelMatrix) * objectNormal;")}`
-      shader.fragmentShader = `uniform vec3 uRoomLight;\nuniform vec3 uRoomLampPosition[${count}];\nuniform vec3 uRoomLampLight[${count}];\nvarying vec3 vRoomWorld;\nvarying vec3 vRoomNormal;\n${shader.fragmentShader.replace("#include <emissivemap_fragment>",
+      shader.fragmentShader = `uniform vec3 uRoomLight;\nuniform vec3 uRoomAlbedo;\nuniform vec3 uRoomLampPosition[${count}];\nuniform vec3 uRoomLampLight[${count}];\nvarying vec3 vRoomWorld;\nvarying vec3 vRoomNormal;\n${shader.fragmentShader.replace("#include <emissivemap_fragment>",
         `#include <emissivemap_fragment>
-totalEmissiveRadiance += diffuseColor.rgb * uRoomLight;
+totalEmissiveRadiance += uRoomAlbedo * uRoomLight;
 vec3 roomNormal = normalize(vRoomNormal) * (gl_FrontFacing ? 1.0 : -1.0);
 for (int i = 0; i < ${count}; i++) {
   vec3 toLamp = uRoomLampPosition[i] - vRoomWorld;
   float d2 = max(dot(toLamp, toLamp), 0.01);
-  totalEmissiveRadiance += diffuseColor.rgb * uRoomLampLight[i] * max(dot(roomNormal, toLamp * inversesqrt(d2)), 0.0) / (d2 * PI);
+  totalEmissiveRadiance += uRoomAlbedo * uRoomLampLight[i] * max(dot(roomNormal, toLamp * inversesqrt(d2)), 0.0) / (d2 * PI);
 }`)}`
     }
     material.customProgramCacheKey = () => mirrored ? "facade-room-mirrored" : "facade-room"
@@ -1760,7 +1798,7 @@ for (int i = 0; i < ${count}; i++) {
             : object.kind === "roadsign"
               ? StreetFurnitureGeometry.roadSign(object.sign)
             : object.kind === "lamp"
-              ? buildRoomLamp(lit, object.lamp)
+              ? buildRoomLamp(lit, object.lamp, object.color)
             : object.kind === "vehicle"
               ? buildVehicle(lit, object.windows, object.observerSide, object.observerFacing)
               : object.kind === "aircraft"
@@ -2155,14 +2193,14 @@ for (int i = 0; i < ${count}; i++) {
    * vehicle's two headlights always switch together) without needing to track parts individually.
    * A no-op for building/tree/observer: they have no emissive children (see addPart's own
    * `emissive` flag), so the loop below simply finds nothing to retint. */
-  static setLit(group: Group, kind: DecorKind, lit: boolean, relativeScale = 1, lamp?: StreetLampSpec): void {
+  static setLit(group: Group, kind: DecorKind, lit: boolean, relativeScale = 1, lamp?: StreetLampSpec, filter?: string): void {
     // Lit, its light over its own disc (see LAMP_CANDELA); dark, a glass that gives out nothing. A streetlight's lamp as its inventory says it is,
     // where it says (see DecorObject.lamp).
     const [candela, radiusM, hue] = kind === "streetlight"
       ? [STREETLIGHT_HEAD_CANDELA * DecorSystem.lampShare(lamp), STREETLIGHT_HEAD_RADIUS_M, DecorSystem.lampHue(lamp)]
       // A lamp's flux the same all round, over the disc its shade or its bulb shows.
       : kind === "lamp"
-        ? [DecorSystem.roomLampLumens(lamp) / (4 * Math.PI), lamp?.shade ? ROOM_LAMP_SHADE_RADIUS_M : ROOM_LAMP_BULB_RADIUS_M, DecorSystem.roomLampHue(lamp)]
+        ? [DecorSystem.roomLampLumens(lamp) / (4 * Math.PI), lamp?.shade ? ROOM_LAMP_SHADE_RADIUS_M : ROOM_LAMP_BULB_RADIUS_M, DecorSystem.filtered(DecorSystem.roomLampHue(lamp), filter)]
         : [HEADLIGHT_CANDELA, HEADLIGHT_RADIUS_M, LIT_HEADLIGHT_COLOR]
     const luminance = lit ? (candela * relativeScale) / (Math.PI * radiusM * radiusM) : 0
     // Held where the picture's half floats still tell the channels apart, as a declared lamp is (see LAMP_MAX_RELATIVE).
@@ -2202,6 +2240,17 @@ for (int i = 0; i < ${count}; i++) {
   /** A lamp's colour, of unit luminance: what it states, or a warm bulb's (ROOM_LIGHT_K). */
   static roomLampHue(lamp: StreetLampSpec | undefined): RgbColor {
     return LampColour.ofTemperature(lamp?.colorTemperatureK ?? DecorSystem.ROOM_LIGHT_K)
+  }
+
+  /**
+   * A light through a coloured cloth or glass, "#rrggbb" (see DecorObject.color): each channel times what the colour lets through of it. A lamp's
+   * colour is its lampshade's cloth, which its glow is seen through, or its bulb's glass, which all its light goes through (see
+   * SceneRenderer.lightRoom). No colour: white, which lets all through.
+   */
+  static filtered(hue: RgbColor, filter: string | undefined): RgbColor {
+    if (!filter) return hue
+    const through = new Color(filter)
+    return [hue[0] * through.r, hue[1] * through.g, hue[2] * through.b]
   }
 
   /** A sixty-watt incandescent bulb's flux, or the LED sold for it. */

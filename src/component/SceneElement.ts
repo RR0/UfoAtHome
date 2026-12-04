@@ -667,7 +667,15 @@ export class SceneElement extends HTMLElement {
       const texts = this.naming.names.afterimageTooltip
       return { kind: "afterimage", name: texts.name, detail: () => texts.detail.replace("{name}", texts.name) }
     }
-    const decorId = this.pickDecorAt(ndcX, ndcY) ?? this.sceneRenderer.pickPeakAt(ndcX, ndcY)
+    // A lamp, small however near, or its image in the window's glass (see SceneRenderer.pickLampAt): the classic light seen floating outside.
+    const lamp = this.sceneRenderer.pickLampAt(ndcX, ndcY)
+    const lampDecor = lamp ? this.ufoElement.sighting.decor.find(d => d.id === lamp.id) : undefined
+    if (lamp?.reflected && lampDecor) {
+      const lampName = this.said.read(lampDecor.title) || naming.decorKind(lampDecor.kind)
+      const texts = names.reflectionTooltip
+      return { kind: "decor", id: lampDecor.id, name: texts.name.replace("{name}", lampName), detail: () => texts.detail.replace("{name}", lampName) }
+    }
+    const decorId = lampDecor?.id ?? this.pickDecorAt(ndcX, ndcY) ?? this.sceneRenderer.pickPeakAt(ndcX, ndcY)
     const decor = decorId ? this.ufoElement.sighting.decor.find(d => d.id === decorId) : undefined
     if (decor) {
       const name = this.said.read(decor.title) || naming.decorKind(decor.kind)
@@ -1814,7 +1822,8 @@ export class SceneElement extends HTMLElement {
    * convention as setWeather/currentTerrainAttribution above. Used by SightingEditorElement's own
    * right-click handler (see its onContextMenu) to offer "view this observer's account". */
   pickDecorAt(ndcX: number, ndcY: number): string | undefined {
-    return this.sceneRenderer.pickDecorAt(ndcX, ndcY)
+    // A lamp is found near where it is drawn, and so is its image in the glass, which picks the lamp (see SceneRenderer.pickLampAt).
+    return this.sceneRenderer.pickLampAt(ndcX, ndcY)?.id ?? this.sceneRenderer.pickDecorAt(ndcX, ndcY)
   }
 
   /** The window of a building's facade under a point of the picture — see SceneRenderer.pickFacadeWindowAt. */

@@ -902,6 +902,17 @@ export class DemoCatalogue {
             es: "El mismo cruce a través de una ventana durante un chubasco: la lluvia de espaldas deja el cristal seco, luego el viento gira y las gotas caen, se funden y bajan, hasta las últimas cuando para. Señala un halo para ver de qué luz viene.",
             it: "Lo stesso incrocio attraverso una finestra durante un acquazzone: la pioggia alle spalle lascia il vetro asciutto, poi il vento gira e le gocce si posano, si fondono e scendono, fino alle ultime quando smette. Indica un alone per vedere da quale luce viene."
           }
+        },
+        {
+          id: "room-reflection",
+          src: "/demo-data/sky-test-room-reflection.json",
+          title: { en: "The room in the window", fr: "La pièce dans la vitre", es: "La habitación en el cristal", it: "La stanza nel vetro" },
+          blurb: {
+            en: "From the lit upstairs room of a farmhouse at night, the glass gives back the room and its lamps over the moonlit fields: a lampshade, then a bare bulb that stands still beside the Moon. Only when they go out does the landscape appear. Point at a light to see whether it is outside or in the glass.",
+            fr: "Depuis la pièce éclairée de l'étage d'une ferme, la nuit, la vitre renvoie la pièce et ses lampes par-dessus les champs sous la Lune : un abat-jour, puis une ampoule nue immobile à côté de la Lune. Le paysage n'apparaît que lorsqu'elles s'éteignent. Pointez une lumière pour savoir si elle est dehors ou dans la vitre.",
+            es: "Desde la habitación iluminada del piso de arriba de una granja, de noche, el cristal devuelve la habitación y sus lámparas sobre los campos bajo la Luna: una pantalla, luego una bombilla desnuda inmóvil junto a la Luna. El paisaje solo aparece cuando se apagan. Señala una luz para saber si está fuera o en el cristal.",
+            it: "Dalla stanza illuminata al piano di sopra di una fattoria, di notte, il vetro rimanda la stanza e le sue lampade sopra i campi sotto la Luna: un paralume, poi una lampadina nuda immobile accanto alla Luna. Il paesaggio appare solo quando si spengono. Indica una luce per sapere se è fuori o nel vetro."
+          }
         }
       ]
     }

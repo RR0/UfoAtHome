@@ -7,7 +7,9 @@ import type { CloudRendering } from "./LayeredCloudSystem.js"
 // statically analyzable, which was the difference between an ~850KB and an ~180KB bundle here.
 import {
   AdditiveBlending,
+  BoxGeometry,
   DoubleSide,
+  PlaneGeometry,
   CustomBlending,
   ZeroFactor,
   BackSide,
@@ -3615,7 +3617,9 @@ export class SceneRenderer {
       // metre apart, forty metres a second over a hilly country, those are two heights that differ by a few centimetres and by the second: the man in the
       // seat moved up and down on it.
       const sharesTheEye = placement.altitudeM > SceneRenderer.AIRBORNE_M && Math.hypot(x, z) < SceneRenderer.CABIN_MATE_RANGE_M
-      const groundY = sharesTheEye ? this.poseCameraY - 1.6 - this.poseStatedElevationM : group.userData.footprintGroundY
+      // A lamp in a building stands on its floors, whose ground is the building's (see floorGroundUnder), not the relief under the lamp's own point.
+      const floorY = object.kind === "lamp" ? this.floorGroundUnder(x, z, t) : undefined
+      const groundY = floorY ?? (sharesTheEye ? this.poseCameraY - 1.6 - this.poseStatedElevationM : group.userData.footprintGroundY)
       const y = object.id.startsWith(TrafficIds.ID_PREFIX) ? SceneRenderer.trafficHeight(placement.altitudeM, group.userData.footprintGroundY) : groundY + placement.altitudeM
       group.position.set(x, y, z)
       let visible = true
@@ -3716,6 +3720,28 @@ export class SceneRenderer {
   private seaSurfaceYAt(x: number, z: number): number {
     const centre = this.curveCentre()
     return -this.siteElevationM - TerrainReach.curvatureDropM(Math.hypot(x - centre.x, z - centre.z))
+  }
+
+  /**
+   * The ground a building whose footprint holds this point of the scene stands on (see groundUnderFootprint), which its floors are counted from:
+   * undefined out of every building. Where it stands now, as the frame places it.
+   */
+  private floorGroundUnder(x: number, z: number, t: number): number | undefined {
+    for (const building of this.decorObjects) {
+      if (building.kind !== "building") continue
+      const group = this.decorGroups.get(building.id)
+      if (!group) continue
+      const size = DecorSystem.sizeOf(building)
+      const heading = (resolveDecorPlacementAt(building, t).headingDeg ?? 0) * DEG_TO_RAD
+      const dx = x - group.position.x
+      const dz = z - group.position.z
+      // Into the building's own frame, which build turns by -heading round Y.
+      const lx = dx * Math.cos(heading) + dz * Math.sin(heading)
+      const lz = -dx * Math.sin(heading) + dz * Math.cos(heading)
+      if (Math.abs(lx) > size.widthM / 2 || Math.abs(lz) > size.lengthM / 2) continue
+      return (group.userData.footprintGroundY as number | undefined) ?? this.groundUnderFootprint(building, group.position.x, group.position.z, resolveDecorPlacementAt(building, t).headingDeg, 0)
+    }
+    return undefined
   }
 
   private groundYUnder(x: number, z: number): number {
@@ -4183,7 +4209,7 @@ export class SceneRenderer {
       // photocell (see switchedByPhotocell), which the Sun of this instant switches.
       const headlights = object.kind === "vehicle" ? resolveDecorHeadlightsAt(object, t) : undefined
       const lit = headlights !== undefined ? Headlights.lamps(headlights) : resolveDecorLitAt(object, t, this.lastAstronomy?.sun.altitudeDeg)
-      DecorSystem.setLit(group, object.kind, lit, this.relativeScale, object.lamp)
+      DecorSystem.setLit(group, object.kind, lit, this.relativeScale, object.lamp, object.kind === "lamp" ? object.color : undefined)
       if (object.kind === "lamp") this.lampsLit.set(object.id, lit)
       const light = this.streetlightLights.get(object.id)
       if (light) light.visible = lit
@@ -4373,7 +4399,7 @@ export class SceneRenderer {
    */
   private lightRoom(witness: FacadeWindowSource | undefined, share: number): number | undefined {
     const room = this.facadeRoom
-    const inRoom: { position: Vector3, light: RgbColor, lumens: number, group: Group }[] = []
+    const inRoom: { position: Vector3, light: RgbColor, hue: RgbColor, lumens: number, group: Group }[] = []
     const outside: NearEmitter[] = []
     if (room) room.updateWorldMatrix(true, false)
     const local = new Vector3()
@@ -4384,10 +4410,12 @@ export class SceneRenderer {
       const position = group.getWorldPosition(new Vector3())
       const lit = this.lampsLit.get(object.id) ?? false
       const lumens = lit ? DecorSystem.roomLampLumens(object.lamp) : 0
-      const hue = DecorSystem.roomLampHue(object.lamp)
+      // A coloured bulb gives all its light coloured; a lampshade colours the glow of its cloth, and the room is lit mostly by what leaves by its
+      // open ends (see DecorSystem.filtered).
+      const hue = object.lamp?.shade ? DecorSystem.roomLampHue(object.lamp) : DecorSystem.filtered(DecorSystem.roomLampHue(object.lamp), object.color)
       if (room && SceneRenderer.isInRoom(room, room.worldToLocal(local.copy(position)))) {
         const candela = lumens / (4 * Math.PI) * this.relativeScale
-        inRoom.push({ position, light: [hue[0] * candela, hue[1] * candela, hue[2] * candela], lumens, group })
+        inRoom.push({ position, light: [hue[0] * candela, hue[1] * candela, hue[2] * candela], hue, lumens, group })
       }
       else if (lumens > 0) outside.push({ position, candela: lumens / (4 * Math.PI), colour: hue })
     }
@@ -4403,10 +4431,7 @@ export class SceneRenderer {
     const ranked = [...inRoom].sort((a, b) => b.lumens - a.lumens)
     DecorSystem.setRoomLamps(ranked.slice(0, DecorSystem.ROOM_LAMPS), mirror)
     const flux: RgbColor = [0, 0, 0]
-    for (const lamp of inRoom) {
-      const hue = DecorSystem.roomLampHue(this.decorObjects.find(object => this.decorGroups.get(object.id) === lamp.group)?.lamp)
-      for (let c = 0; c < 3; c++) flux[c] += hue[c] * lamp.lumens
-    }
+    for (const lamp of inRoom) for (let c = 0; c < 3; c++) flux[c] += lamp.hue[c] * lamp.lumens
     DecorSystem.setRoomLightFromLamps(flux, room.userData.size, this.relativeScale)
     return DecorSystem.roomWallLuminance
   }
@@ -4435,10 +4460,13 @@ export class SceneRenderer {
       for (const copy of [...reflection.children]) SceneRenderer.disposeReflected(copy)
       reflection.userData.room = room
       reflection.userData.lamps = new Map<Group, Object3D>()
-      if (room) for (const panel of room.children) if (panel instanceof Mesh && panel.userData.reflected) {
-        const copy = new Mesh(panel.geometry, SceneRenderer.reflectedMaterial(panel.material as Material))
+      if (room) for (const panel of room.children) if (panel instanceof Mesh && panel.userData.reflected && panel.geometry instanceof BoxGeometry) {
+        const copy = new Mesh(SceneRenderer.innerFaceOf(panel as Mesh<BoxGeometry>, room), SceneRenderer.reflectedMaterial(panel.material as Material))
         copy.matrixAutoUpdate = false
-        copy.userData.source = panel
+        // Its face is drawn in the room's frame (see innerFaceOf).
+        copy.userData.source = room
+        copy.userData.ownGeometry = true
+        SceneRenderer.drawnLast(copy)
         reflection.add(copy)
       }
     }
@@ -4456,6 +4484,7 @@ export class SceneRenderer {
         if (part instanceof Mesh) part.material = SceneRenderer.reflectedMaterial(part.material as Material)
       })
       copies.set(source, copy)
+      SceneRenderer.drawnLast(copy)
       reflection.add(copy)
     }
     const eye = room?.worldToLocal(this.camera.position.clone())
@@ -4492,7 +4521,7 @@ export class SceneRenderer {
   /** The material of what the glass gives back of a surface: its light at GLASS_REFLECTANCE, added to what is seen through the glass. */
   private static reflectedMaterial(source: Material): Material {
     const material = source.userData.roomLit && source instanceof MeshLambertMaterial
-      ? DecorSystem.roomLitMaterial(source.color.clone().multiplyScalar(DecorSystem.GLASS_REFLECTANCE).toArray() as RgbColor, source.side, true)
+      ? DecorSystem.roomLitMaterial(source.color.clone().multiplyScalar(DecorSystem.GLASS_REFLECTANCE).toArray() as RgbColor, DoubleSide, true)
       : source.clone()
     material.transparent = true
     material.blending = AdditiveBlending
@@ -4500,9 +4529,50 @@ export class SceneRenderer {
     return material
   }
 
+  /**
+   * Drawn after everything else, the glass's pane included (see DecorSystem.addFacadeRoom): an image added over what is seen through the glass,
+   * which foliage drawn after it painted over, a tree twenty metres away hiding a lamp's image four metres off.
+   */
+  private static readonly REFLECTION_RENDER_ORDER = 10
+
+  private static drawnLast(copy: Object3D): void {
+    copy.traverse(part => { part.renderOrder = SceneRenderer.REFLECTION_RENDER_ORDER })
+  }
+
   private static disposeReflected(copy: Object3D): void {
     copy.removeFromParent()
     copy.traverse(part => { if (part instanceof Mesh) (part.material as Material).dispose() })
+    if (copy instanceof Mesh && copy.userData.ownGeometry) copy.geometry.dispose()
+  }
+
+  /**
+   * The face of a panel of the room that looks into it, in the room's own frame, cut to the room's inside: what the glass gives back of a wall is
+   * its face, which meets the next one at the corner and does not run past it. The panels' thickness, and their faces run to the panels' ends,
+   * were added twice where two walls meet, and drew the corners of the mirrored room as lines brighter than its walls.
+   */
+  private static innerFaceOf(panel: Mesh<BoxGeometry>, room: Object3D): PlaneGeometry {
+    const { width, height, depth } = panel.geometry.parameters
+    const size = room.userData.size as { widthM: number, heightM: number, depthM: number }
+    const t = Math.min(width, height, depth)
+    const w = size.widthM - 2 * t, h = size.heightM - 2 * t, d = size.depthM - t
+    let face: PlaneGeometry
+    if (t === depth) {
+      // The back wall, looking toward the window.
+      face = new PlaneGeometry(w, h)
+      face.rotateY(Math.PI)
+      face.translate(0, size.heightM / 2, d)
+    } else if (t === width) {
+      const x = Math.sign(panel.position.x) * (size.widthM / 2 - t)
+      face = new PlaneGeometry(d, h)
+      face.rotateY(x < 0 ? Math.PI / 2 : -Math.PI / 2)
+      face.translate(x, size.heightM / 2, d / 2)
+    } else {
+      const floor = panel.position.y < size.heightM / 2
+      face = new PlaneGeometry(w, d)
+      face.rotateX(floor ? -Math.PI / 2 : Math.PI / 2)
+      face.translate(0, floor ? t : size.heightM - t, d / 2)
+    }
+    return face
   }
 
   /** Places a real PointLight at a lit streetlight's own lamp-head position, as a CHILD of the
@@ -8021,6 +8091,54 @@ export class SceneRenderer {
     const place = object && DecorSystem.windowAt(object, intersection.object, intersection.point)
     return decorId !== undefined && place ? { decorId, place } : undefined
   }
+
+  /**
+   * The lamp of the decor under a point of the picture (see DecorKind "lamp"), or its image in the window's glass (see reflectRoom): a lampshade
+   * is a few pixels across from the far side of a room, and a bare bulb one, so either is found within LAMP_REACH_PX of where it is drawn, as a
+   * phenomenon is. Not one that something solid hides from the eye.
+   */
+  pickLampAt(ndcX: number, ndcY: number): { id: string, reflected: boolean } | undefined {
+    const canvas = this.renderer.domElement
+    const halfWidth = (canvas.clientWidth || canvas.width) / 2
+    const halfHeight = (canvas.clientHeight || canvas.height) / 2
+    const eye = this.camera.position
+    const up = new Vector3(0, 1, 0).applyQuaternion(this.camera.quaternion)
+    const candidates: { id: string, reflected: boolean, at: Vector3 }[] = []
+    const copies = this.roomReflection.visible ? this.roomReflection.userData.lamps as Map<Group, Object3D> | undefined : undefined
+    for (const object of this.decorObjects) {
+      if (object.kind !== "lamp") continue
+      const group = this.decorGroups.get(object.id)
+      if (!group?.visible) continue
+      candidates.push({ id: object.id, reflected: false, at: group.getWorldPosition(new Vector3()) })
+      const copy = copies?.get(group)
+      if (copy?.visible) candidates.push({ id: object.id, reflected: true, at: new Vector3().setFromMatrixPosition(copy.matrix) })
+    }
+    let best: { id: string, reflected: boolean, px: number } | undefined
+    for (const { id, reflected, at } of candidates) {
+      const to = at.clone().sub(eye)
+      const distanceM = to.length()
+      if (distanceM < 0.05) continue
+      const point = this.screenPointOf(to.clone().divideScalar(distanceM))
+      const rim = this.screenPointOf(at.clone().addScaledVector(up, SceneRenderer.LAMP_PICK_RADIUS_M).sub(eye).normalize())
+      if (!point || !rim) continue
+      const px = Math.hypot((point.ndcX - ndcX) * halfWidth, (point.ndcY - ndcY) * halfHeight)
+      const radiusPx = Math.hypot((rim.ndcX - point.ndcX) * halfWidth, (rim.ndcY - point.ndcY) * halfHeight)
+      if (px > Math.max(radiusPx, SceneRenderer.LAMP_REACH_PX) || (best && px >= best.px)) continue
+      // Hidden by what stands between: for an image in the glass, the wall round the window, which is all of the room but its glass.
+      this.raycaster.set(eye, to.clone().divideScalar(distanceM))
+      const hit = SceneRenderer.firstSolid(this.raycaster.intersectObjects([...this.decorGroups.values()], true))
+      const own = this.decorGroups.get(id)
+      let ofLamp = false
+      for (let part: Object3D | null = hit?.object ?? null; part; part = part.parent) if (part === own) ofLamp = true
+      if (hit && !ofLamp && hit.distance < distanceM - SceneRenderer.LAMP_PICK_RADIUS_M) continue
+      best = { id, reflected, px }
+    }
+    return best && { id: best.id, reflected: best.reflected }
+  }
+
+  /** How near a lamp, or its image, the pointer finds it, pixels; and how big a lamp is taken to be. */
+  private static readonly LAMP_REACH_PX = 8
+  private static readonly LAMP_PICK_RADIUS_M = 0.2
 
   pickDecorAt(ndcX: number, ndcY: number): string | undefined {
     this.aimAtScreenPoint(this.raycaster, ndcX, ndcY)

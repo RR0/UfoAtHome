@@ -66,6 +66,10 @@ vi.mock("../../src/render3d/SceneRenderer.js", () => ({
     pickBodyAt(): undefined {
       return undefined
     }
+    pickLampAt(): undefined {
+      return undefined
+    }
+
     pickDecorAt(): undefined {
       return undefined
     }
