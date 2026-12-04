@@ -270,6 +270,15 @@ export class FaqPage implements SitePage {
         public. The format's limits are part of the point: it has no field for a real size or a
         distance, so an assistant cannot slip a conclusion in among the facts, and what it does write
         is a short file anyone can read, replay, correct, and show the witness.</p>
+      <p>And a picture, however right, is only one piece of an inquiry. Its physics is held to on
+        purpose: the sky comes from ephemerides, the light from scattering and extinction in the
+        atmosphere, the weather from archived records, and an effect that no data or physics backs
+        is not drawn. Around that render, UFO@home keeps <a href="/docs/case/">the case</a>: several
+        witnesses, their sightings side by side, <a href="/docs/format/readings/">readings</a> that
+        put a hypothesis (a planet, an aircraft, a balloon) in the scene, each tested against the
+        testimony with a verdict and weighed beside the others, the
+        <a href="/docs/interview/">interviews</a> held with the witnesses, and every place and date
+        the case leaves open played again. An AI asked for a render gives none of that.</p>
       <p>That is also why the two are not in competition. An AI assistant is a good way to
         <a href="/docs/create/">write a recording</a> from a case file: on a GEIPAN case, one given
         only the public file and these pages produced a recording whose phenomenon matched the one
@@ -609,6 +618,15 @@ export class FaqPage implements SitePage {
         une taille réelle ni une distance, si bien qu'un assistant ne peut pas glisser une conclusion
         parmi les faits, et ce qu'il écrit est un fichier court que chacun peut lire, rejouer,
         corriger, et montrer au témoin.</p>
+      <p>Et une image, même juste, n'est qu'une pièce d'une enquête. Sa physique est respectée
+        exprès : le ciel vient des éphémérides, la lumière de la diffusion et de l'extinction dans
+        l'atmosphère, la météo des relevés archivés, et un effet qu'aucune donnée ni aucune physique ne
+        fonde n'est pas dessiné. Autour de ce rendu, UFO@home tient <a href="/docs/case/">le dossier</a> :
+        plusieurs témoins, leurs observations côte à côte, des <a href="/docs/format/readings/">lectures</a>
+        qui placent une hypothèse (une planète, un avion, un ballon) dans la scène, chacune confrontée
+        au témoignage avec un verdict et pesée à côté des autres, les
+        <a href="/docs/interview/">interviews</a> menées avec les témoins, et chaque lieu et chaque date
+        que le dossier laisse ouverts rejoués. Une IA à qui l'on demande un rendu ne donne rien de cela.</p>
       <p>C'est aussi pourquoi les deux ne sont pas en concurrence. Un assistant IA est un bon moyen
         d'<a href="/docs/create/">écrire un enregistrement</a> à partir d'un dossier : sur un dossier du
         GEIPAN, un assistant qui n'avait que le dossier public et ces pages a produit un
@@ -938,6 +956,15 @@ export class FaqPage implements SitePage {
         público. Los límites del formato son parte de la cuestión: no tiene campo para un tamaño real ni una
         distancia, así que un asistente no puede colar una conclusión entre los hechos, y lo que sí escribe
         es un archivo corto que cualquiera puede leer, reproducir, corregir y mostrar al testigo.</p>
+      <p>Y una imagen, por correcta que sea, es solo una pieza de una investigación. Su física se
+        respeta a propósito: el cielo sale de las efemérides, la luz de la dispersión y la extinción en
+        la atmósfera, el tiempo de los registros archivados, y un efecto que ningún dato ni ninguna física
+        respalda no se dibuja. Alrededor de ese render, UFO@home lleva <a href="/docs/case/">el caso</a>:
+        varios testigos, sus avistamientos uno junto a otro, <a href="/docs/format/readings/">lecturas</a>
+        que ponen una hipótesis (un planeta, un avión, un globo) en la escena, cada una contrastada con
+        el testimonio con un veredicto y sopesada junto a las demás, las
+        <a href="/docs/interview/">entrevistas</a> hechas a los testigos, y cada lugar y cada fecha que
+        el caso deja abiertos reproducidos de nuevo. Una IA a la que se pide un render no da nada de eso.</p>
       <p>Por eso tampoco compiten. Un asistente de IA es una buena manera de
         <a href="/docs/create/">escribir una grabación</a> a partir de un expediente: en un caso del GEIPAN, uno al que
         solo se le dio el expediente público y estas páginas produjo una grabación cuyo fenómeno coincidía con el
@@ -1261,6 +1288,15 @@ export class FaqPage implements SitePage {
         pubblico. I limiti del formato fanno parte del senso: non ha alcun campo per una grandezza reale o una
         distanza, così un assistente non può far passare una conclusione tra i fatti, e ciò che scrive
         è un file breve che chiunque può leggere, riprodurre, correggere e mostrare al testimone.</p>
+      <p>E un'immagine, per quanto giusta, è solo un pezzo di un'indagine. La sua fisica è rispettata
+        di proposito: il cielo viene dalle effemeridi, la luce dalla diffusione e dall'estinzione
+        nell'atmosfera, il meteo dai dati archiviati, e un effetto che nessun dato né alcuna fisica
+        sostiene non viene disegnato. Attorno a quel rendering, UFO@home tiene <a href="/docs/case/">il caso</a>:
+        più testimoni, i loro avvistamenti affiancati, <a href="/docs/format/readings/">letture</a>
+        che mettono un'ipotesi (un pianeta, un aereo, un pallone) nella scena, ciascuna confrontata con
+        la testimonianza con un verdetto e soppesata accanto alle altre, le
+        <a href="/docs/interview/">interviste</a> condotte con i testimoni, e ogni luogo e ogni data che
+        il caso lascia aperti rigiocati. Un'IA a cui si chiede un rendering non dà nulla di tutto ciò.</p>
       <p>È anche per questo che i due non sono in concorrenza. Un assistente IA è un buon modo per
         <a href="/docs/create/">scrivere una registrazione</a> a partire da un dossier: su un caso del GEIPAN, uno a cui erano stati dati
         solo il dossier pubblico e queste pagine ha prodotto una registrazione il cui fenomeno coincideva con quello
