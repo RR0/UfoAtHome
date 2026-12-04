@@ -1257,6 +1257,17 @@ export class DecorSystem {
     return facade.openings === "plain" || facade.plain === true
   }
 
+  /**
+   * A number from 0 up to 1000 for an object, the same as long as it is the same object: what draws which of a building's windows are lit.
+   * WHY by its id and not by where it stands: its place is the witness's (eastM, northM move as the witness does, see
+   * SightingEditorElement.keepDecorInPlace), so a building rebuilt after an edit of one of its windows lit others than before.
+   */
+  static seedOf(id: string): number {
+    let hash = 0x811c9dc5
+    for (let i = 0; i < id.length; i++) hash = Math.imul(hash ^ id.charCodeAt(i), 0x01000193) >>> 0
+    return (hash % 100000) / 100
+  }
+
   /** The facade of a building that states none and is at least a storey high: see facadeOf. */
   private static readonly HOUSE_FACADE: DecorFacade = {}
 
@@ -1268,7 +1279,7 @@ export class DecorSystem {
     const kind = facade.openings === "tall" || facade.openings === "lancet" ? facade.openings : undefined
     const layout = DecorSystem.facadeLayoutOf(object)!
     const witness = DecorSystem.witnessWindowOf(object, layout)
-    const geometry = FacadeGeometry.build(size.widthM, size.lengthM, layout.heightM, !DecorSystem.isBare(facade), object.eastM * 7.31 + object.northM * 3.17, kind,
+    const geometry = FacadeGeometry.build(size.widthM, size.lengthM, layout.heightM, !DecorSystem.isBare(facade), DecorSystem.seedOf(object.id), kind,
       facade.storeyM, facade.windows, witness)
     if (facade.closedAtNight) {
       // A window is lit where its rank is under the share of those lit: ranks stretched over a wider span light a smaller share of them, the same rule.

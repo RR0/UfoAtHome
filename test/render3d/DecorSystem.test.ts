@@ -764,6 +764,17 @@ describe("DecorSystem building facades", () => {
     expect(lit(closed, 0.5)).toBe(lit(home, 0.1))
   })
 
+  it("lights the same windows of a building wherever it stands from the witness, and others of another building", () => {
+    const ranks = (extra: object): number[] => {
+      const wall = DecorSystem.bodyOf(DecorSystem.build(building({ sizeM: sized, facade: { color: "#ffffff" }, ...extra }), false)).children[0] as Mesh
+      return Array.from(wall.geometry.getAttribute("litRank").array as Float32Array)
+    }
+    // Its place is the witness's: it moves as they walk, and the building rebuilt after an edit of a window must light the same others.
+    const here = ranks({ eastM: -13, northM: -19 })
+    expect(ranks({ eastM: -13.4, northM: -21.7 })).toEqual(here)
+    expect(ranks({ id: "another", eastM: -13, northM: -19 })).not.toEqual(here)
+  })
+
   it("holds one share of lit windows for every facade, kept between nothing and all", () => {
     DecorSystem.setLitWindowShare(0.4)
     const first = DecorSystem.build(building({ sizeM: sized, facade: { color: "#ffffff" } }), false)
