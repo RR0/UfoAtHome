@@ -138,5 +138,12 @@ export const decorParameterTexts_es = {
   lightColour: "Tono",
   aBulbSWarmLight: "La luz cálida de una bombilla, o la luz fría de un LED blanco o de una pantalla. Variada: una ventana de cada siete es fría.",
   warm: "Cálida",
-  cold: "Fría"
+  cold: "Fría",
+  lampGroup: "Lámpara",
+  lampFlux: "Flujo",
+  lampFluxHint: "Lo que da la bombilla, en lúmenes: 800 para una bombilla de 60 W o el LED vendido en su lugar, 450 para una de 40 W, 1500 para una de 100 W.",
+  lampTemperature: "Temperatura de color",
+  lampTemperatureHint: "Lo cálida que es su luz, en kelvins: 2700 para una bombilla, 4000 para un LED blanco, 6500 para la luz del día.",
+  lampshade: "Pantalla",
+  lampshadeHint: "En una pantalla, que oculta la bombilla y brilla sobre su tela. Sin marcar: una bombilla desnuda."
 } satisfies DecorParameterTexts

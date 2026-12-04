@@ -138,5 +138,12 @@ export const decorParameterTexts_en = {
   lightColour: "Light colour",
   aBulbSWarmLight: "A bulb's warm light, or the cold light of a white LED or a screen. Varied: one window in seven is cold.",
   warm: "Warm",
-  cold: "Cold"
+  cold: "Cold",
+  lampGroup: "Lamp",
+  lampFlux: "Flux",
+  lampFluxHint: "What the bulb gives out, lumens: 800 for a 60 W bulb or the LED sold for it, 450 for a 40 W one, 1500 for a 100 W one.",
+  lampTemperature: "Colour temperature",
+  lampTemperatureHint: "How warm its light is, kelvins: 2700 for a bulb, 4000 for a white LED, 6500 for daylight.",
+  lampshade: "Lampshade",
+  lampshadeHint: "In a lampshade, which hides the bulb and glows over its cloth. Unticked: a bare bulb."
 } satisfies DecorParameterTexts

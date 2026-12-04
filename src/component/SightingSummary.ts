@@ -522,6 +522,7 @@ export class SightingSummary {
       case "peak": return this.labels.decorPeak
       case "crossing": return this.labels.decorCrossing
       case "roadsign": return this.labels.decorRoadSign
+      case "lamp": return this.labels.decorLamp
       case "vehicle": return this.labels.decorVehicle
       case "aircraft": return this.labels.decorAircraft
       default: return this.labels.decorObserver

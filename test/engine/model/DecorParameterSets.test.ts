@@ -73,6 +73,13 @@ describe("DecorParameterSets", () => {
     expect(keys("wire")).toEqual(["wire.poles", "wire.diameterM", "wire.poleHeightM"])
   })
 
+  test("a lamp says how much light its bulb gives, how warm, and whether a lampshade hides it", () => {
+    expect(keys("lamp")).toEqual(["lamp.lumens", "lamp.colorTemperatureK", "lamp.shade"])
+    const lumens = DecorParameterSets.of({ kind: "lamp" })!.parameters[0] as NumberParameter
+    // A sixty-watt bulb, the one DecorSystem.ROOM_LAMP_LUMENS supposes.
+    expect(lumens.effective?.({})).toBe(800)
+  })
+
   test("kinds that have none say none, and a model drops what belonged to the shape", () => {
     expect(DecorParameterSets.of({ kind: "tree" })).toBeUndefined()
     expect(DecorParameterSets.of({ kind: "building", model: { id: "catalogue-house" } })).toBeUndefined()
@@ -87,7 +94,7 @@ describe("DecorParameterSets", () => {
   })
 
   test("every label is said in the four languages, so none has to fall back", () => {
-    for (const kind of ["building", "vehicle", "bridge", "wire"] as DecorKind[]) {
+    for (const kind of ["building", "vehicle", "bridge", "wire", "lamp"] as DecorKind[]) {
       for (const spec of DecorParameterSets.of({ kind })!.parameters) {
         for (const text of [spec.label, spec.group, spec.hint].filter((value): value is Record<string, string> => typeof value === "object")) {
           expect(Object.keys(text).sort(), `${spec.key}`).toEqual(["en", "es", "fr", "it"])

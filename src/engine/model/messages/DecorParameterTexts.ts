@@ -147,6 +147,13 @@ export interface DecorParameterTexts {
   aBulbSWarmLight: string
   warm: string
   cold: string
+  lampGroup: string
+  lampFlux: string
+  lampFluxHint: string
+  lampTemperature: string
+  lampTemperatureHint: string
+  lampshade: string
+  lampshadeHint: string
 }
 
 export const DECOR_PARAMETER_TEXTS = Messages.catalog<DecorParameterTexts>({

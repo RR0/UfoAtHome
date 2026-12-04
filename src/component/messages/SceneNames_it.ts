@@ -147,6 +147,7 @@ export const sceneNames_it: SceneNames = {
     peak: "Vetta",
     crossing: "Attraversamento pedonale",
     roadsign: "Segnale stradale",
+    lamp: "Lampada",
     vehicle: "Veicolo",
     observer: "Testimone",
     aircraft: "Aeromobile",

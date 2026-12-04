@@ -1,4 +1,5 @@
 import { describe, expect, it, afterEach, beforeAll, vi } from "vitest"
+import { DecorSystem } from "../../src/render3d/DecorSystem.js"
 import { InterpretationRegistry } from "../../src/modules/interpretations/interpretationSources.js"
 import { InterpretationKinds } from "../../src/modules/interpretations/InterpretationKind.js"
 import { SourceCredentials } from "../../src/engine/source/SourceCredentials.js"
@@ -4601,6 +4602,23 @@ describe("SightingEditorElement decor group", () => {
     item.click()
     expect(building().observerSide).toBeUndefined()
     expect(building().occupiedFloor).toBeUndefined()
+  })
+
+  it("adds a lamp lit under the ceiling of the room of the window the witness stands at, in a lampshade, so that it lights that room", async () => {
+    const element = await mount()
+    const home = { id: "home", kind: "building", eastM: 0, northM: 0, headingDeg: 215, sizeM: { widthM: 12, lengthM: 10, heightM: 9 }, observerSide: "front",
+      occupiedFloor: 1, observerBay: 2, lit: false, title: "Home" }
+    element.sightingData = { version: 4, timeline: { keyframes: [] }, durationSeconds: 5, decor: [home] } as never
+    ;(element.shadowRoot!.getElementById("option-decor-lamp") as HTMLButtonElement).click()
+    const lamp = element.sightingData.decor![1]
+    expect(lamp).toMatchObject({ kind: "lamp", lit: true, lamp: { shade: true } })
+    const room = DecorSystem.roomSizeOf(home as never, { face: "front", floor: 1, bay: 2 })!
+    const altitudeM = lamp.track![0].altitudeM!
+    // Floor 1 of three-metre floors, under its ceiling.
+    expect(altitudeM).toBeGreaterThan(room.heightM)
+    expect(altitudeM).toBeLessThan(2 * room.heightM)
+    // Inside the building, a few metres from its middle, not out in the street.
+    expect(Math.hypot(lamp.eastM, lamp.northM)).toBeLessThan(6)
   })
 
   it("names in the recording each object of the decor that came without a name, so that the name shown is one the file holds", async () => {

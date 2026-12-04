@@ -76,7 +76,7 @@ import { FrameMeter } from "./FrameMeter.js"
 import { CutoutCoverage } from "./CutoutCoverage.js"
 import { FiniteLight } from "./FiniteLight.js"
 import { RetinalBleaching, type BleachingSource } from "./RetinalBleaching.js"
-import { EmitterLights, type FarEmitter } from "./EmitterLights.js"
+import { EmitterLights, type FarEmitter, type NearEmitter } from "./EmitterLights.js"
 import type { FacadeWindowSource } from "./FacadeGeometry.js"
 import { PhoneDevelopment } from "../engine/instrument/PhoneDevelopment.js"
 import { BRIGHT_STARS } from "../engine/astronomy/brightStarCatalog.js"
@@ -2816,6 +2816,8 @@ export class SceneRenderer {
     this.decorLamps = SceneRenderer.lampsOf(this.decorGroups.values())
     this.facadeMeshes = SceneRenderer.facadesOf(this.decorGroups.values())
     this.facadeRoom = this.facadeMeshes.map(mesh => mesh.parent?.getObjectByName(DecorSystem.ROOM_NAME)).find(room => room !== undefined)
+    this.witnessFacade = undefined
+    if (!this.roomReflection.parent) this.scene.add(this.roomReflection)
     this.layStreetsIfWallsMoved(decor)
     // The code of the beams comes in only for a scene that has a vehicle, and a scene that has none never asks for it.
     if (decor.some(candidate => candidate.kind === "vehicle")) void this.loadHeadlights()
@@ -4174,7 +4176,7 @@ export class SceneRenderer {
           this.camera.position
         )
       }
-      if (object.kind !== "streetlight" && object.kind !== "vehicle") continue
+      if (object.kind !== "streetlight" && object.kind !== "vehicle" && object.kind !== "lamp") continue
       const group = this.decorGroups.get(object.id)
       if (!group) continue
       // A vehicle's lights are a setting (see HeadlightMode), and its lamps show whenever it is any but off. A public lamp a survey brought is on its
@@ -4182,6 +4184,7 @@ export class SceneRenderer {
       const headlights = object.kind === "vehicle" ? resolveDecorHeadlightsAt(object, t) : undefined
       const lit = headlights !== undefined ? Headlights.lamps(headlights) : resolveDecorLitAt(object, t, this.lastAstronomy?.sun.altitudeDeg)
       DecorSystem.setLit(group, object.kind, lit, this.relativeScale, object.lamp)
+      if (object.kind === "lamp") this.lampsLit.set(object.id, lit)
       const light = this.streetlightLights.get(object.id)
       if (light) light.visible = lit
       if (headlights !== undefined) {
@@ -4319,7 +4322,10 @@ export class SceneRenderer {
       mesh.updateWorldMatrix(true, false)
       const m = mesh.matrixWorld.elements
       for (const window of windows) {
-        if (window.witness) witness = window
+        if (window.witness) {
+          witness = window
+          this.witnessFacade = mesh
+        }
         const candela = DecorSystem.windowCandela(window, share)
         if (candela <= 0) continue
         const dx = m[0] * window.x + m[4] * window.y + m[8] * window.z + m[12] - eye.x
@@ -4332,8 +4338,19 @@ export class SceneRenderer {
         if (best.length > EmitterLights.FACING) best.pop()
       }
     }
-    DecorSystem.setRoomLight(witness, share, this.relativeScale)
-    this.emitterLights.set("windows", best.map(({ candela, window, mesh }) => {
+    const roomLit = this.lightRoom(witness, share)
+    // The witness's window shows the room its own lamps light, when it has some: their light on its walls, through its glass and its curtain.
+    if (roomLit !== undefined && witness) {
+      const entry = best.find(candidate => candidate.window === witness)
+      const candela = DecorSystem.roomWindowCandela(witness, roomLit)
+      if (entry) entry.candela = candela
+      // The window the eye is at lights round it most of all.
+      else if (candela > 0 && this.witnessFacade) {
+        best.unshift({ score: Infinity, candela, window: witness, mesh: this.witnessFacade })
+        if (best.length > EmitterLights.FACING) best.pop()
+      }
+    }
+    this.emitterLights.set("windows", best.filter(({ candela }) => candela > 0).map(({ candela, window, mesh }) => {
       // On the glass, a little out of the wall, so that the wall round it is not lit by it at all.
       const [ox, oz] = window.outward
       const position = new Vector3(window.x + ox * SceneRenderer.WINDOW_LIGHT_PROUD_M, window.y, window.z + oz * SceneRenderer.WINDOW_LIGHT_PROUD_M).applyMatrix4(mesh.matrixWorld)
@@ -4342,6 +4359,151 @@ export class SceneRenderer {
   }
 
   private static readonly WINDOW_LIGHT_PROUD_M = 0.05
+
+  /** The facade the window the witness stands at is in (see castWindowLight). */
+  private witnessFacade?: Mesh
+  /** Whether each lamp of the decor is lit at the instant last drawn (see updateDecorLitState). */
+  private readonly lampsLit = new Map<string, boolean>()
+
+  /**
+   * Lights the witness's room with its own lamps, the lamps of the decor that stand in it, and the others where they stand: each lamp lights the
+   * walls straight (see DecorSystem.setRoomLamps), and the room spreads what its walls give back (see DecorSystem.setRoomLightFromLamps). A room
+   * that has none is lit as its window is said to be (see DecorSystem.setRoomLight). Returns the luminance of the room's walls, cd/m², when its
+   * lamps light it, undefined when it has none. Also keeps the room's reflection in the glass where the room and its lamps are (see reflectRoom).
+   */
+  private lightRoom(witness: FacadeWindowSource | undefined, share: number): number | undefined {
+    const room = this.facadeRoom
+    const inRoom: { position: Vector3, light: RgbColor, lumens: number, group: Group }[] = []
+    const outside: NearEmitter[] = []
+    if (room) room.updateWorldMatrix(true, false)
+    const local = new Vector3()
+    for (const object of this.decorObjects) {
+      if (object.kind !== "lamp") continue
+      const group = this.decorGroups.get(object.id)
+      if (!group || !group.visible) continue
+      const position = group.getWorldPosition(new Vector3())
+      const lit = this.lampsLit.get(object.id) ?? false
+      const lumens = lit ? DecorSystem.roomLampLumens(object.lamp) : 0
+      const hue = DecorSystem.roomLampHue(object.lamp)
+      if (room && SceneRenderer.isInRoom(room, room.worldToLocal(local.copy(position)))) {
+        const candela = lumens / (4 * Math.PI) * this.relativeScale
+        inRoom.push({ position, light: [hue[0] * candela, hue[1] * candela, hue[2] * candela], lumens, group })
+      }
+      else if (lumens > 0) outside.push({ position, candela: lumens / (4 * Math.PI), colour: hue })
+    }
+    this.emitterLights.set("lamps", outside)
+    const mirror = room && room.userData.glazed ? SceneRenderer.mirrorOf(room) : undefined
+    this.reflectRoom(room, inRoom.map(lamp => lamp.group), mirror)
+    if (!room || inRoom.length === 0) {
+      DecorSystem.setRoomLamps([], undefined)
+      DecorSystem.setRoomLight(witness, share, this.relativeScale)
+      return undefined
+    }
+    // The ones that light the room most straight are the brightest: past ROOM_LAMPS, they light it only through its walls.
+    const ranked = [...inRoom].sort((a, b) => b.lumens - a.lumens)
+    DecorSystem.setRoomLamps(ranked.slice(0, DecorSystem.ROOM_LAMPS), mirror)
+    const flux: RgbColor = [0, 0, 0]
+    for (const lamp of inRoom) {
+      const hue = DecorSystem.roomLampHue(this.decorObjects.find(object => this.decorGroups.get(object.id) === lamp.group)?.lamp)
+      for (let c = 0; c < 3; c++) flux[c] += hue[c] * lamp.lumens
+    }
+    DecorSystem.setRoomLightFromLamps(flux, room.userData.size, this.relativeScale)
+    return DecorSystem.roomWallLuminance
+  }
+
+  /** Whether a point in the room's own frame (see DecorSystem.addFacadeRoom: the window's face at z = 0, the room toward +z) is inside it. */
+  private static isInRoom(room: Object3D, local: Vector3): boolean {
+    const size = room.userData.size as { widthM: number, heightM: number, depthM: number } | undefined
+    return !!size && Math.abs(local.x) <= size.widthM / 2 && local.y >= 0 && local.y <= size.heightM && local.z >= 0 && local.z <= size.depthM
+  }
+
+  /** What the glass of the room's window mirrors a point of the scene to: the room's own z = 0 plane, the glass, in the scene. */
+  private static mirrorOf(room: Object3D): Matrix4 {
+    return new Matrix4().multiplyMatrices(room.matrixWorld, SceneRenderer.FLIP_Z).multiply(room.matrixWorld.clone().invert())
+  }
+
+  private static readonly FLIP_Z = new Matrix4().makeScale(1, 1, -1)
+
+  /**
+   * The room and its lamps as the window's glass gives them back to whom is in the room (see DecorSystem.GLASS_REFLECTANCE): the same walls and
+   * lamps, mirrored through the glass, added to what is seen through it. The classic mistake: a lamp of the room seen floating in the night.
+   * Drawn only for an eye in the room, behind a closed window: from outside, and with the window open, there is no such image.
+   */
+  private reflectRoom(room: Object3D | undefined, lamps: readonly Group[], mirror: Matrix4 | undefined): void {
+    const reflection = this.roomReflection
+    if (reflection.userData.room !== room) {
+      for (const copy of [...reflection.children]) SceneRenderer.disposeReflected(copy)
+      reflection.userData.room = room
+      reflection.userData.lamps = new Map<Group, Object3D>()
+      if (room) for (const panel of room.children) if (panel instanceof Mesh && panel.userData.reflected) {
+        const copy = new Mesh(panel.geometry, SceneRenderer.reflectedMaterial(panel.material as Material))
+        copy.matrixAutoUpdate = false
+        copy.userData.source = panel
+        reflection.add(copy)
+      }
+    }
+    const copies = reflection.userData.lamps as Map<Group, Object3D>
+    for (const [source, copy] of copies) if (!lamps.includes(source)) {
+      copies.delete(source)
+      SceneRenderer.disposeReflected(copy)
+    }
+    for (const source of lamps) if (!copies.has(source)) {
+      const copy = source.clone(true)
+      copy.matrixAutoUpdate = false
+      copy.userData.source = source
+      copy.traverse(part => {
+        part.matrixAutoUpdate = part === copy ? false : part.matrixAutoUpdate
+        if (part instanceof Mesh) part.material = SceneRenderer.reflectedMaterial(part.material as Material)
+      })
+      copies.set(source, copy)
+      reflection.add(copy)
+    }
+    const eye = room?.worldToLocal(this.camera.position.clone())
+    reflection.visible = !!room && !!mirror && room.visible && !!eye && SceneRenderer.isInRoom(room, eye)
+    if (!reflection.visible || !mirror) return
+    for (const copy of reflection.children) {
+      const source = copy.userData.source as Object3D
+      source.updateWorldMatrix(true, true)
+      copy.matrix.multiplyMatrices(mirror, source.matrixWorld)
+      copy.visible = source.visible
+      // A lamp's glow follows its lamp, lit or not (see DecorSystem.setLit), at what the glass gives back of it.
+      if (copy !== source && !(copy instanceof Mesh)) {
+        const parts: Mesh[] = []
+        copy.traverse(part => { if (part instanceof Mesh) parts.push(part) })
+        const originals: Mesh[] = []
+        source.traverse(part => { if (part instanceof Mesh) originals.push(part) })
+        parts.forEach((part, i) => {
+          const from = originals[i]?.material as MeshBasicMaterial | undefined
+          const to = part.material as MeshBasicMaterial
+          if (from?.color && to.color) to.color.copy(from.color).multiplyScalar(DecorSystem.GLASS_REFLECTANCE)
+        })
+      }
+    }
+  }
+
+  /** The glass's image of the room and its lamps (see reflectRoom), out of the eye's photograph as the room is. */
+  private readonly roomReflection = (() => {
+    const group = new Group()
+    group.name = "room-reflection"
+    group.visible = false
+    return group
+  })()
+
+  /** The material of what the glass gives back of a surface: its light at GLASS_REFLECTANCE, added to what is seen through the glass. */
+  private static reflectedMaterial(source: Material): Material {
+    const material = source.userData.roomLit && source instanceof MeshLambertMaterial
+      ? DecorSystem.roomLitMaterial(source.color.clone().multiplyScalar(DecorSystem.GLASS_REFLECTANCE).toArray() as RgbColor, source.side, true)
+      : source.clone()
+    material.transparent = true
+    material.blending = AdditiveBlending
+    material.depthWrite = false
+    return material
+  }
+
+  private static disposeReflected(copy: Object3D): void {
+    copy.removeFromParent()
+    copy.traverse(part => { if (part instanceof Mesh) (part.material as Material).dispose() })
+  }
 
   /** Places a real PointLight at a lit streetlight's own lamp-head position, as a CHILD of the
    * decor group rather than a direct scene child at a one-time-computed world position — parented
@@ -5732,7 +5894,7 @@ export class SceneRenderer {
     const eyeHidden: Object3D[] = [...this.starTiers.map(tier => tier.points),
       ...[...this.bodyMeshes.values()].filter(mesh => mesh instanceof Points),
       ...[this.rainSystem?.points, this.precipitationPoints, this.rainSplashSystem?.points].filter((object): object is Points => object !== undefined),
-      ...this.cabinDecor(), ...this.enclosingDecor(), ...this.decorLamps, ...(this.facadeRoom ? [this.facadeRoom] : []), ...this.bodySystem.group.children.filter(holder => holder.name.startsWith("body:")),
+      ...this.cabinDecor(), ...this.enclosingDecor(), ...this.decorLamps, ...(this.facadeRoom ? [this.facadeRoom, this.roomReflection] : []), ...this.bodySystem.group.children.filter(holder => holder.name.startsWith("body:")),
       ...([this.meteorSystem?.object] as (Object3D | undefined)[]).filter((object): object is Object3D => object !== undefined),
       ...[...this.skyEventLayers.values()].filter(layer => layer.simulation?.hiddenFromEye).map(layer => layer.simulation!.object)]
     const scale = this.relativeScale
@@ -6898,7 +7060,7 @@ export class SceneRenderer {
     switch (kind) {
       case "tree": case "shrub": case "crop": return Thermal.MATERIALS.leaves
       case "wall": case "terrace": case "bridge": case "mound": return Thermal.MATERIALS.stone
-      case "streetlight": case "trafficlight": case "roadsign": case "wire": case "entity": return Thermal.MATERIALS.metal
+      case "streetlight": case "lamp": case "trafficlight": case "roadsign": case "wire": case "entity": return Thermal.MATERIALS.metal
       case "crossing": return Thermal.MATERIALS.asphalt
       default: return Thermal.MATERIALS.building
     }

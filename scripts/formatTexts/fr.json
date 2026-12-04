@@ -207,7 +207,8 @@
  "Which ends stand on a pole: both (default), the one the object's heading points away from (`start`) or towards (`end`), or none, for a line anchored on buildings at both ends.": "Quelles extrémités sont sur un poteau : les deux (par défaut), celle dont s'éloigne le cap de l'objet (`start`) ou celle vers laquelle il pointe (`end`), ou aucune, pour une ligne ancrée à des bâtiments aux deux bouts.",
  "How thick a strand is, metres.": "L'épaisseur d'un brin, en mètres.",
  "How tall a pole is, metres.": "La hauteur d'un poteau, en mètres.",
- "Kind \"streetlight\" only: the lamp it carries, where it is known (a town's inventory says it).": "Pour le type \"streetlight\" seulement : la lampe qu'il porte, quand on la connaît (l'inventaire d'une ville le dit).",
+ "Kind \"streetlight\" or \"lamp\": the lamp it carries, where it is known (a town's inventory says it).": "Pour les types \"streetlight\" ou \"lamp\" : la lampe qu'il porte, quand on la connaît (l'inventaire d'une ville le dit).",
+ "Kind \"lamp\" only: in a lampshade, which hides the bulb and glows over its cloth.": "Pour le type \"lamp\" seulement : dans un abat-jour, qui cache l'ampoule et luit sur sa toile.",
  "The colour of its light, kelvins: 2 000 a sodium lamp's orange, 2 700 to 3 000 a warm white LED's, 4 000 a cold one.": "La couleur de sa lumière, en kelvins : 2 000 pour l'orange d'une lampe au sodium, de 2 700 à 3 000 pour le blanc chaud d'une LED, 4 000 pour un blanc froid.",
  "Its luminous flux, lumens.": "Son flux lumineux, en lumens.",
  "\"wall\": a bracket on a facade, with no column of its own.": "\"wall\" : une console sur une façade, sans mât propre.",
@@ -747,7 +748,7 @@
  "The floor, from 0 (the ground floor).": "L'étage, à partir de 0 (le rez-de-chaussée).",
  "The bay, from 1, counted from the left of someone outside facing the wall.": "La travée, à partir de 1, comptée depuis la gauche de quelqu'un dehors face au mur.",
  "Kind \"building\" only, meaningful once observerSide is set: the bay of the window the witness stands at, from 1, counted from the left of someone outside facing that face (see FacadeWindowPlace).": "Type « building » seulement, utile dès qu'observerSide est donné : la travée de la fenêtre où se tient le témoin, à partir de 1, comptée depuis la gauche de quelqu'un dehors face à cette façade (voir FacadeWindowPlace).",
-  "How far round the witness's path it is asked, in metres.": "À quelle distance autour du trajet du témoin il est demandé, en mètres.",
-  "Of the scenery (`decor`) only, asked live: the survey its objects are taken from again at every play.": "Du décor (`decor`) seulement, demandé en direct : le relevé dont ses objets sont repris à chaque lecture.",
-  "The survey, by its id among the editor's (`ign-lidar-topo`, `osm-buildings`), as DecorObject.origin names it.": "Le relevé, par son identifiant parmi ceux de l'éditeur (`ign-lidar-topo`, `osm-buildings`), tel que DecorObject.origin le nomme."
+ "How far round the witness's path it is asked, in metres.": "À quelle distance autour du trajet du témoin il est demandé, en mètres.",
+ "Of the scenery (`decor`) only, asked live: the survey its objects are taken from again at every play.": "Du décor (`decor`) seulement, demandé en direct : le relevé dont ses objets sont repris à chaque lecture.",
+ "The survey, by its id among the editor's (`ign-lidar-topo`, `osm-buildings`), as DecorObject.origin names it.": "Le relevé, par son identifiant parmi ceux de l'éditeur (`ign-lidar-topo`, `osm-buildings`), tel que DecorObject.origin le nomme."
 }

@@ -138,5 +138,12 @@ export const decorParameterTexts_it = {
   lightColour: "Tonalità",
   aBulbSWarmLight: "La luce calda di una lampadina, o la luce fredda di un LED bianco o di uno schermo. Variata: una finestra su sette è fredda.",
   warm: "Calda",
-  cold: "Fredda"
+  cold: "Fredda",
+  lampGroup: "Lampada",
+  lampFlux: "Flusso",
+  lampFluxHint: "Ciò che dà la lampadina, in lumen: 800 per una lampadina da 60 W o il LED venduto al suo posto, 450 per una da 40 W, 1500 per una da 100 W.",
+  lampTemperature: "Temperatura di colore",
+  lampTemperatureHint: "Quanto è calda la sua luce, in kelvin: 2700 per una lampadina, 4000 per un LED bianco, 6500 per la luce del giorno.",
+  lampshade: "Paralume",
+  lampshadeHint: "In un paralume, che nasconde la lampadina e brilla sulla sua stoffa. Non spuntato: una lampadina nuda."
 } satisfies DecorParameterTexts

@@ -138,5 +138,12 @@ export const decorParameterTexts_fr = {
   lightColour: "Teinte",
   aBulbSWarmLight: "La lumière chaude d'une ampoule, ou la lumière froide d'une LED blanche ou d'un écran. Variée : une fenêtre sur sept est froide.",
   warm: "Chaude",
-  cold: "Froide"
+  cold: "Froide",
+  lampGroup: "Lampe",
+  lampFlux: "Flux",
+  lampFluxHint: "Ce que donne l'ampoule, en lumens : 800 pour une ampoule de 60 W ou la LED vendue à sa place, 450 pour une de 40 W, 1500 pour une de 100 W.",
+  lampTemperature: "Température de couleur",
+  lampTemperatureHint: "La chaleur de sa lumière, en kelvins : 2700 pour une ampoule, 4000 pour une LED blanche, 6500 pour la lumière du jour.",
+  lampshade: "Abat-jour",
+  lampshadeHint: "Dans un abat-jour, qui cache l'ampoule et luit sur sa toile. Décoché : une ampoule nue."
 } satisfies DecorParameterTexts

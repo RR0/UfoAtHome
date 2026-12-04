@@ -101,9 +101,9 @@ export class DecorTraits {
     return decorModelOf(object) !== undefined && !(object.observerSide !== undefined && canHoldObserver(object.kind))
   }
 
-  /** A street lamp's real light switches with the object whatever it is drawn as; a car's headlights
+  /** A street lamp's or a room lamp's real light switches with the object whatever it is drawn as; a car's headlights
    * are parts of the built-in shape. Nothing else has anything to switch. */
   private static litByDefault(kind: DecorKind, model: boolean): boolean {
-    return kind === "streetlight" || (kind === "vehicle" && !model)
+    return kind === "streetlight" || kind === "lamp" || (kind === "vehicle" && !model)
   }
 }

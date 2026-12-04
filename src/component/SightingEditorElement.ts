@@ -1879,7 +1879,7 @@ export class SightingEditorElement extends HTMLElement {
       { value: "building", label: "Building" }, { value: "tree", label: "Tree" }, { value: "shrub", label: "Shrub" }, { value: "bridge", label: "Bridge" },
       { value: "wire", label: "Overhead line" }, { value: "crop", label: "Crop row" }, { value: "terrace", label: "Terrace (restanque)" },
       { value: "mound", label: "Stone heap" }, { value: "wall", label: "Dry-stone wall" }, { value: "streetlight", label: "Streetlight" },
-      { value: "trafficlight", label: "Traffic light" }, { value: "peak", label: "Peak" }, { value: "crossing", label: "Pedestrian crossing" }, { value: "roadsign", label: "Road sign" },
+      { value: "trafficlight", label: "Traffic light" }, { value: "peak", label: "Peak" }, { value: "crossing", label: "Pedestrian crossing" }, { value: "roadsign", label: "Road sign" }, { value: "lamp", label: "Lamp" },
       { value: "vehicle", label: "Vehicle" }, { value: "aircraft", label: "Aircraft" }, { value: "animal", label: "Animal" }, { value: "entity", label: "Being" },
       { value: "observer", label: "Other observer", hidden: true }
     ])
@@ -10508,6 +10508,7 @@ export class SightingEditorElement extends HTMLElement {
       // A traffic light is its lamps and their cycle (see TrafficSignals); a sign starts as a stop, the one everybody can name.
       ...(kind === "trafficlight" ? { lights: LightRigs.byId("traffic-signal")?.create() } : {}),
       ...(kind === "roadsign" ? { sign: { face: "stop" as const } } : {}),
+      ...(kind === "lamp" ? this.newLamp() : {}),
       // Only a building has floors at all — see DecorObject.floors's own doc comment.
       ...(kind === "building" ? { floors: DEFAULT_BUILDING_FLOORS } : {}),
       // undefined (spread as a no-op) for a kind with no windows at all — see defaultWindows.
@@ -10518,6 +10519,23 @@ export class SightingEditorElement extends HTMLElement {
     this.refreshDecorList()
     this.ufoElement.refresh()
     if (kind !== "building") void this.adoptDefaultModel(decor.id, kind)
+  }
+
+  /**
+   * A lamp just added, lit and in its shade: at the ceiling of the room of the window the witness stands at, a metre and a half behind them, when
+   * they stand at one, which is where a lamp matters most to what they saw (it lights the room, and is seen mirrored in the glass); otherwise
+   * where any object is added, at a lamp's height.
+   */
+  private newLamp(): Partial<DecorObject> {
+    const building = this.witnessBuilding()
+    const layout = building && DecorSystem.facadeLayoutOf(building)
+    const window = building && layout && DecorSystem.witnessWindowOf(building, layout)
+    const size = building && window && DecorSystem.roomSizeOf(building, window)
+    const place = building && window && size && DecorSystem.roomPointOf(building, window, 0, 2.7, size.heightM - 0.45)
+    const sighting = this.ufoElement.sighting
+    const at = place ?? { eastM: 8 * sighting.decor.length, northM: 15, altitudeM: 1.5 }
+    // Up in the air, a still object is a trajectory of one place (see DecorBase).
+    return { lit: true, lamp: { shade: true }, eastM: at.eastM, northM: at.northM, track: [{ t: 0, ...at }] }
   }
 
   /** The survey the author chose, or "none"; undefined when they have chosen nothing, which is the first of the registry. */
@@ -13074,7 +13092,7 @@ export class SightingEditorElement extends HTMLElement {
       { value: "bridge", label: messages.decorBridge }, { value: "wire", label: messages.decorWire }, { value: "crop", label: messages.decorCrop },
       { value: "terrace", label: messages.decorTerrace }, { value: "mound", label: messages.decorMound }, { value: "wall", label: messages.decorWall },
       { value: "streetlight", label: messages.decorStreetlight }, { value: "trafficlight", label: messages.decorTrafficLight }, { value: "peak", label: messages.decorPeak },
-      { value: "crossing", label: messages.decorCrossing }, { value: "roadsign", label: messages.decorRoadSign }, { value: "vehicle", label: messages.decorVehicle },
+      { value: "crossing", label: messages.decorCrossing }, { value: "roadsign", label: messages.decorRoadSign }, { value: "lamp", label: messages.decorLamp }, { value: "vehicle", label: messages.decorVehicle },
       { value: "aircraft", label: messages.decorAircraft }, { value: "animal", label: messages.decorAnimal }, { value: "entity", label: messages.decorEntity },
       // Added from its own button (the Observer group's): not offered here, but still named, for the label of one that is there.
       { value: "observer", label: messages.decorObserver, hidden: true }

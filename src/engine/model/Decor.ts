@@ -70,6 +70,11 @@ export type DecorKind =
   | "crossing"
   /** A road sign on its post: what its face says is `sign`. `headingDeg` is the direction its face looks, toward the traffic that reads it. */
   | "roadsign"
+  /**
+   * A lamp of a room or a terrace: a bulb, bare or in a lampshade, `altitudeM` over the ground. `lamp` says its flux and its colour, `lit` whether
+   * it is on. In the room of the window a witness stands at, it lights that room and is seen mirrored in the window's glass, over what is outside.
+   */
+  | "lamp"
   /** A low bush: the greasewood of a New Mexico wash, the scrub of a garrigue — a clump of rounded
    * crowns on the ground, with no trunk. */
   | "shrub"
@@ -434,7 +439,7 @@ export interface PartGroupJson {
   members: string[]
 }
 
-/** The lamp of a streetlight (see DecorObject.lamp). */
+/** The lamp of a streetlight or of a lamp (see DecorObject.lamp). */
 export interface StreetLampSpec {
   /** The colour of its light, kelvins: 2 000 a sodium lamp's orange, 2 700 to 3 000 a warm white LED's, 4 000 a cold one. */
   colorTemperatureK?: number
@@ -448,6 +453,8 @@ export interface StreetLampSpec {
    * of where the street runs, unlike a lamp that was surveyed (see RoadSystem). Absent: it stands where it was surveyed or placed.
    */
   supposed?: boolean
+  /** Kind "lamp" only: in a lampshade, which hides the bulb and glows over its cloth. Absent: a bare bulb. */
+  shade?: boolean
 }
 
 /** What the face of a road sign says (see DecorObject.sign). */
@@ -681,8 +688,8 @@ export interface DecorObject {
    * other kind. */
   wire?: WireStructure
   /**
-   * Kind "streetlight" only: the lamp it carries, where it is known (a town's inventory says it). Absent is the 10 000 lumen warm white road lamp
-   * on a column every streetlight was before this existed.
+   * Kind "streetlight" or "lamp": the lamp it carries, where it is known (a town's inventory says it). Absent is the 10 000 lumen warm white road
+   * lamp on a column every streetlight was before this existed, and a lamp's 800 lumen warm bulb.
    */
   lamp?: StreetLampSpec
   /** Kind "roadsign" only: what its face says. Absent is a sign whose face is not known. */

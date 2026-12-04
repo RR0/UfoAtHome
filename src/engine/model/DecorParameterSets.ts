@@ -62,6 +62,7 @@ export class DecorParameterSets {
     if (object.kind === "aircraft") parameters.push(...DecorParameterSets.aircraftSound(published))
     if (object.kind === "bridge") parameters.push(...DecorParameterSets.bridge())
     if (object.kind === "wire") parameters.push(...DecorParameterSets.wire())
+    if (object.kind === "lamp") parameters.push(...DecorParameterSets.lamp())
     // What the model publishes is written under `modelParameters`, so that no key of its can be taken for one of the object's own.
     if (published?.parameters) parameters.push(...published.parameters.map(spec => ({ ...spec, key: `modelParameters.${spec.key}` })))
     if (parameters.length === 0) return undefined
@@ -257,6 +258,28 @@ export class DecorParameterSets {
       field("bridge.railing.heightM", "height", 0.1, 5, 0.05, "m", 1.05, DecorParameterSets.RAILING),
       field("bridge.railing.postSpacingM", "postSpacing", 0.2, 20, 0.1, "m", 1.5, DecorParameterSets.RAILING),
       field("bridge.railing.rails", "rails", 0, 8, 1, "", 2, DecorParameterSets.RAILING)
+    ]
+  }
+
+  /**
+   * The bulb of a lamp of a room or a terrace (see DecorKind "lamp"): how much light it gives, how warm, and whether a lampshade hides it. Where it
+   * stands decides what it lights: in the room of the witness's window, that room, and the glass mirrors it (see SceneRenderer.lightRoom).
+   */
+  private static lamp(): ParameterSpec[] {
+    const group: SaidText = "lampGroup"
+    return [
+      {
+        type: "number", key: "lamp.lumens", min: 10, max: 20000, step: 10, unit: "lm", group, effective: () => 800,
+        label: "lampFlux", hint: "lampFluxHint"
+      },
+      {
+        type: "number", key: "lamp.colorTemperatureK", min: 1800, max: 6500, step: 100, unit: "K", group, effective: () => 2900,
+        label: "lampTemperature", hint: "lampTemperatureHint"
+      },
+      {
+        type: "boolean", key: "lamp.shade", group,
+        label: "lampshade", hint: "lampshadeHint"
+      }
     ]
   }
 

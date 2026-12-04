@@ -565,6 +565,28 @@ function buildStreetlight(lit: boolean, mount?: StreetLampSpec["mount"], lamp?: 
   return group
 }
 
+/**
+ * A lamp of a room or a terrace (see DecorKind "lamp"): a lampshade of cloth, open at both ends, glowing with the bulb it hides, or the bare bulb.
+ * Emissive from the start whatever its state, as a streetlight's head is (see buildStreetlight): setLit gives it its light.
+ */
+function buildRoomLamp(lit: boolean, lamp?: StreetLampSpec): Group {
+  const group = new Group()
+  const hue = lit ? DecorSystem.roomLampHue(lamp) : [0, 0, 0] as RgbColor
+  const part = lamp?.shade
+    ? addPart(group, new CylinderGeometry(ROOM_LAMP_SHADE_TOP_M, ROOM_LAMP_SHADE_RADIUS_M, ROOM_LAMP_SHADE_HEIGHT_M, 20, 1, true), hue, 0, true)
+    : addPart(group, new SphereGeometry(ROOM_LAMP_BULB_RADIUS_M, 12, 8), hue, 0, true)
+  // A shade is seen from inside as well as out.
+  ;(part.material as MeshBasicMaterial).side = DoubleSide
+  LampMark.apply(part.material as MeshBasicMaterial)
+  return group
+}
+
+/** A lampshade's lower and upper radius and its height, metres, and a bare bulb's radius. */
+const ROOM_LAMP_SHADE_RADIUS_M = 0.2
+const ROOM_LAMP_SHADE_TOP_M = 0.14
+const ROOM_LAMP_SHADE_HEIGHT_M = 0.24
+const ROOM_LAMP_BULB_RADIUS_M = 0.04
+
 const WHEEL_COLOR: RgbColor = [0.08, 0.08, 0.08]
 const VEHICLE_CABIN_HALF_WIDTH = 0.8
 const VEHICLE_CABIN_HALF_DEPTH = 1.0
@@ -1233,6 +1255,33 @@ export class DecorSystem {
   private static readonly ROOM_DEPTH_M = 4
 
   /**
+   * Where a point of the room behind a window of a building is, as a decor object's place: `acrossM` from the middle of the window (to the right
+   * seen from inside), `depthM` into the room from it, `heightM` over its floor. A lamp added to the witness's room is put so (see
+   * SightingEditorElement.addDecor).
+   */
+  static roomPointOf(object: DecorObject, place: FacadeWindowPlace, acrossM: number, depthM: number, heightM: number): { eastM: number, northM: number, altitudeM: number } | undefined {
+    const layout = DecorSystem.facadeLayoutOf(object)
+    if (!layout) return undefined
+    const at = layout.clamp(place)
+    const foot = layout.footOf(at)
+    const depth = Math.min(depthM, DecorSystem.roomDepthOf(layout, at.face) - 0.2)
+    // The room is drawn turned to its face (see addFacadeRoom), and its building to its heading.
+    const point = new Vector3(-acrossM, heightM, depth).applyAxisAngle(DecorSystem.UP, SIDE_YAW_RAD[at.face])
+      .add(new Vector3(foot.x, foot.y, foot.z)).applyAxisAngle(DecorSystem.UP, -(object.headingDeg ?? 0) * DEG_TO_RAD)
+    return { eastM: object.eastM + point.x, northM: object.northM - point.z, altitudeM: point.y }
+  }
+
+  private static readonly UP = new Vector3(0, 1, 0)
+
+  /** The size of the room of the witness's window (see addFacadeRoom), across, high and deep, metres. */
+  static roomSizeOf(object: DecorObject, place: FacadeWindowPlace): { widthM: number, heightM: number, depthM: number } | undefined {
+    const layout = DecorSystem.facadeLayoutOf(object)
+    if (!layout) return undefined
+    const at = layout.clamp(place)
+    return { widthM: layout.faces[at.face].bayM, heightM: layout.floorM, depthM: DecorSystem.roomDepthOf(layout, at.face) }
+  }
+
+  /**
    * The facade a building is drawn with: the one it states, or else a house's (a window every three metres of every floor, a door) where its
    * walls are at least a storey high. A building that states none was a plain box, and a street of them, a block of flats at dawn, a row of
    * houses, had not a window between them (Chelyabinsk, Braine-le-Comte). Lower than a storey it is a shed, a hut, a pump's shelter, which has
@@ -1393,16 +1442,18 @@ ${DecorSystem.WINDOW_STATE_GLSL}`)}`
     const height = layout.floorM
     const depth = DecorSystem.roomDepthOf(layout, place.face)
     const t = ROOM_PANEL_THICKNESS
-    const panel = (sizeX: number, sizeY: number, sizeZ: number, x: number, y: number, z: number, color: RgbColor): void => {
+    const panel = (sizeX: number, sizeY: number, sizeZ: number, x: number, y: number, z: number, color: RgbColor, reflected = false): void => {
       const mesh = new Mesh(new BoxGeometry(sizeX, sizeY, sizeZ), DecorSystem.roomLitMaterial(color, BackSide))
       mesh.position.set(x, y, z)
+      // What the window's glass shows of the room (see SceneRenderer.reflectRoom): the wall the window is in is beside the glass, not before it.
+      mesh.userData.reflected = reflected
       room.add(mesh)
     }
-    panel(width, t, depth, 0, t / 2, depth / 2, ROOM_FLOOR_CEILING_COLOR)
-    panel(width, t, depth, 0, height - t / 2, depth / 2, ROOM_FLOOR_CEILING_COLOR)
-    panel(width, height, t, 0, height / 2, depth - t / 2, ROOM_WALL_COLOR)
-    panel(t, height, depth, -(width / 2 - t / 2), height / 2, depth / 2, ROOM_WALL_COLOR)
-    panel(t, height, depth, width / 2 - t / 2, height / 2, depth / 2, ROOM_WALL_COLOR)
+    panel(width, t, depth, 0, t / 2, depth / 2, ROOM_FLOOR_CEILING_COLOR, true)
+    panel(width, t, depth, 0, height - t / 2, depth / 2, ROOM_FLOOR_CEILING_COLOR, true)
+    panel(width, height, t, 0, height / 2, depth - t / 2, ROOM_WALL_COLOR, true)
+    panel(t, height, depth, -(width / 2 - t / 2), height / 2, depth / 2, ROOM_WALL_COLOR, true)
+    panel(t, height, depth, width / 2 - t / 2, height / 2, depth / 2, ROOM_WALL_COLOR, true)
     // The wall round the window, from inside: under its sill, over its head, either side of it.
     const glass = FacadeTexture.glassOf(tile)
     const sill = glass.v0 * height
@@ -1452,6 +1503,9 @@ ${DecorSystem.WINDOW_STATE_GLSL}`)}`
     const windowSr = 4 * Math.asin(glassWidth * glassHeight / Math.sqrt((glassWidth ** 2 + 4 * inset ** 2) * (glassHeight ** 2 + 4 * inset ** 2)))
     room.name = DecorSystem.ROOM_NAME
     room.userData.outsideShare = windowSr / (2 * Math.PI)
+    // Its size, in its own frame (the window's face at z = 0, the room toward +z), and whether a glass closes the window, which mirrors it.
+    room.userData.size = { widthM: width, heightM: height, depthM: depth }
+    room.userData.glazed = !state?.open
     group.add(room)
   }
 
@@ -1557,6 +1611,19 @@ ${DecorSystem.WINDOW_STATE_GLSL}`)}`
     room.set(r * overPi, g * overPi, b * overPi)
   }
 
+  /**
+   * The luminous intensity straight out of the window a witness stands at when its room is lit by its own lamps (see setRoomLightFromLamps): its
+   * walls' luminance `wallLuminance` seen through its glass and its curtain, over its area, as windowCandela has it for a room it supposes.
+   */
+  static roomWindowCandela(window: FacadeWindowSource, wallLuminance: number): number {
+    const [curtains, shut, open] = window.cover
+    const through = DecorSystem.CURTAIN_THROUGH
+    // CURTAIN_THROUGH counts against the curtain of an average window, which lets through some 0.4 of the room's light.
+    const curtained = 0.4 * (curtains < -0.5 ? 1 : curtains < 0.5 ? through.none : curtains < 1.5 ? through.sheer : through.opaque)
+    const glass = open > 0.5 ? 1 : DecorSystem.GLASS_THROUGH
+    return wallLuminance * glass * curtained * (1 - shut) * window.areaM2
+  }
+
   /** The room of the window the witness stands at (see addFacadeRoom). */
   static readonly ROOM_NAME = "facade-room"
 
@@ -1566,15 +1633,84 @@ ${DecorSystem.WINDOW_STATE_GLSL}`)}`
   /** The illuminance over π of the witness's room, per channel, in the scene's light (see setRoomLight). */
   private static readonly roomLight = { value: new Vector3() }
 
-  /** A surface of the witness's room: lit by the day and the street as any, and by the room's lamp, giving back its colour's share of it. */
-  private static roomLitMaterial(color: RgbColor, side: Side): MeshLambertMaterial {
+  /** How many lamps of the witness's room light it directly (see setRoomLamps): past them, a room is lit by what its walls give back. */
+  static readonly ROOM_LAMPS = 4
+
+  /** The lamps of the witness's room, where they are in the scene and the light they give, candela per channel in the scene's light (see
+   * setRoomLamps); and the same lamps as the window's glass mirrors them, for the room it mirrors (see roomLitMaterial). */
+  private static readonly roomLamps = DecorSystem.lampUniforms()
+  private static readonly mirroredRoomLamps = DecorSystem.lampUniforms()
+
+  private static lampUniforms(): { position: { value: Vector3[] }, light: { value: Vector3[] } } {
+    return {
+      position: { value: Array.from({ length: DecorSystem.ROOM_LAMPS }, () => new Vector3()) },
+      light: { value: Array.from({ length: DecorSystem.ROOM_LAMPS }, () => new Vector3()) }
+    }
+  }
+
+  /**
+   * The lamps that light the witness's room straight (see roomLitMaterial), at most ROOM_LAMPS of them: where each is in the scene, and its
+   * intensity all round, candela, per channel of its colour, in the scene's light. `mirror` is the window's glass, which shows the same lamps where it
+   * mirrors them.
+   */
+  static setRoomLamps(lamps: readonly { position: Vector3, light: RgbColor }[], mirror: Matrix4 | undefined): void {
+    for (let i = 0; i < DecorSystem.ROOM_LAMPS; i++) {
+      const lamp = lamps[i]
+      DecorSystem.roomLamps.position.value[i].copy(lamp?.position ?? DecorSystem.NOWHERE)
+      DecorSystem.roomLamps.light.value[i].set(...(lamp?.light ?? [0, 0, 0]))
+      DecorSystem.mirroredRoomLamps.position.value[i].copy(lamp?.position ?? DecorSystem.NOWHERE)
+      if (mirror) DecorSystem.mirroredRoomLamps.position.value[i].applyMatrix4(mirror)
+      DecorSystem.mirroredRoomLamps.light.value[i].set(...(lamp?.light ?? [0, 0, 0]))
+    }
+  }
+
+  private static readonly NOWHERE = new Vector3(0, -1e6, 0)
+
+  /**
+   * The illuminance over π of the witness's room lit by its own lamps, whatever their number: the light the walls give back from one to the other,
+   * which a room spreads evenly, as an integrating sphere does, the flux `lumens` over its walls' area times ρ / (1 - ρ) (each lamp's own first
+   * light on them is drawn apart, see setRoomLamps). `lumens` is per channel of the lamps' colours. The luminance of its walls, with that first
+   * light on average, is what an eye in it adapts to (see roomWallLuminance).
+   */
+  static setRoomLightFromLamps(lumens: RgbColor, size: { widthM: number, heightM: number, depthM: number }, relativeScale: number): void {
+    const area = 2 * (size.widthM * size.heightM + size.widthM * size.depthM + size.heightM * size.depthM)
+    const albedo = DecorSystem.ROOM_WALL_ALBEDO
+    const between = albedo / (area * (1 - albedo) * Math.PI) * relativeScale
+    DecorSystem.roomLight.value.set(lumens[0] * between, lumens[1] * between, lumens[2] * between)
+    const luminous = 0.2126 * lumens[0] + 0.7152 * lumens[1] + 0.0722 * lumens[2]
+    DecorSystem.roomWallLuminance = albedo * luminous / (area * (1 - albedo) * Math.PI)
+  }
+
+  /** What the glass of a window gives back of the room in front of it: four per cent at each of a pane's two faces, seen square on. */
+  static readonly GLASS_REFLECTANCE = 0.08
+
+  /**
+   * A surface of the witness's room: lit by the day and the street as any, by the light its walls give back (see setRoomLight), and by each of its
+   * lamps straight (see setRoomLamps), as cos θ / d², giving back its colour's share of it. `mirrored` for the room the window's glass shows,
+   * which is lit by the lamps the glass shows.
+   */
+  static roomLitMaterial(color: RgbColor, side: Side, mirrored = false): MeshLambertMaterial {
     const material = new MeshLambertMaterial({ color: new Color(...color), side })
+    const lamps = mirrored ? DecorSystem.mirroredRoomLamps : DecorSystem.roomLamps
+    const count = DecorSystem.ROOM_LAMPS
     material.onBeforeCompile = shader => {
       shader.uniforms.uRoomLight = DecorSystem.roomLight
-      shader.fragmentShader = `uniform vec3 uRoomLight;\n${shader.fragmentShader.replace("#include <emissivemap_fragment>",
-        "#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * uRoomLight;")}`
+      shader.uniforms.uRoomLampPosition = lamps.position
+      shader.uniforms.uRoomLampLight = lamps.light
+      shader.vertexShader = `varying vec3 vRoomWorld;\nvarying vec3 vRoomNormal;\n${shader.vertexShader.replace("#include <begin_vertex>",
+        "#include <begin_vertex>\nvRoomWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvRoomNormal = mat3(modelMatrix) * objectNormal;")}`
+      shader.fragmentShader = `uniform vec3 uRoomLight;\nuniform vec3 uRoomLampPosition[${count}];\nuniform vec3 uRoomLampLight[${count}];\nvarying vec3 vRoomWorld;\nvarying vec3 vRoomNormal;\n${shader.fragmentShader.replace("#include <emissivemap_fragment>",
+        `#include <emissivemap_fragment>
+totalEmissiveRadiance += diffuseColor.rgb * uRoomLight;
+vec3 roomNormal = normalize(vRoomNormal) * (gl_FrontFacing ? 1.0 : -1.0);
+for (int i = 0; i < ${count}; i++) {
+  vec3 toLamp = uRoomLampPosition[i] - vRoomWorld;
+  float d2 = max(dot(toLamp, toLamp), 0.01);
+  totalEmissiveRadiance += diffuseColor.rgb * uRoomLampLight[i] * max(dot(roomNormal, toLamp * inversesqrt(d2)), 0.0) / (d2 * PI);
+}`)}`
     }
-    material.customProgramCacheKey = () => "facade-room"
+    material.customProgramCacheKey = () => mirrored ? "facade-room-mirrored" : "facade-room"
+    material.userData.roomLit = true
     return material
   }
 
@@ -1623,6 +1759,8 @@ ${DecorSystem.WINDOW_STATE_GLSL}`)}`
               ? StreetFurnitureGeometry.crossing(DecorSystem.sizeOf(object).widthM, DecorSystem.sizeOf(object).lengthM)
             : object.kind === "roadsign"
               ? StreetFurnitureGeometry.roadSign(object.sign)
+            : object.kind === "lamp"
+              ? buildRoomLamp(lit, object.lamp)
             : object.kind === "vehicle"
               ? buildVehicle(lit, object.windows, object.observerSide, object.observerFacing)
               : object.kind === "aircraft"
@@ -1716,6 +1854,8 @@ ${DecorSystem.WINDOW_STATE_GLSL}`)}`
               ? StreetFurnitureGeometry.trafficLight(false)
             : kind === "roadsign"
               ? StreetFurnitureGeometry.roadSign(undefined)
+            : kind === "lamp"
+              ? buildRoomLamp(false, { shade: true })
             : kind === "vehicle"
               ? buildVehicle(false, undefined, undefined)
               : kind === "aircraft"
@@ -2020,7 +2160,10 @@ ${DecorSystem.WINDOW_STATE_GLSL}`)}`
     // where it says (see DecorObject.lamp).
     const [candela, radiusM, hue] = kind === "streetlight"
       ? [STREETLIGHT_HEAD_CANDELA * DecorSystem.lampShare(lamp), STREETLIGHT_HEAD_RADIUS_M, DecorSystem.lampHue(lamp)]
-      : [HEADLIGHT_CANDELA, HEADLIGHT_RADIUS_M, LIT_HEADLIGHT_COLOR]
+      // A lamp's flux the same all round, over the disc its shade or its bulb shows.
+      : kind === "lamp"
+        ? [DecorSystem.roomLampLumens(lamp) / (4 * Math.PI), lamp?.shade ? ROOM_LAMP_SHADE_RADIUS_M : ROOM_LAMP_BULB_RADIUS_M, DecorSystem.roomLampHue(lamp)]
+        : [HEADLIGHT_CANDELA, HEADLIGHT_RADIUS_M, LIT_HEADLIGHT_COLOR]
     const luminance = lit ? (candela * relativeScale) / (Math.PI * radiusM * radiusM) : 0
     // Held where the picture's half floats still tell the channels apart, as a declared lamp is (see LAMP_MAX_RELATIVE).
     const fit = Math.min(1, LAMP_MAX_RELATIVE / Math.max(hue[0] * luminance, hue[1] * luminance, hue[2] * luminance, 1e-30))
@@ -2050,6 +2193,19 @@ ${DecorSystem.WINDOW_STATE_GLSL}`)}`
   static lampHue(lamp: StreetLampSpec | undefined): RgbColor {
     return lamp?.colorTemperatureK ? LampColour.ofTemperature(lamp.colorTemperatureK) : LIT_LAMP_COLOR
   }
+
+  /** A lamp's flux, lumens: what it states, or a sixty-watt bulb's (see DecorKind "lamp"). */
+  static roomLampLumens(lamp: StreetLampSpec | undefined): number {
+    return lamp?.lumens ?? DecorSystem.ROOM_LAMP_LUMENS
+  }
+
+  /** A lamp's colour, of unit luminance: what it states, or a warm bulb's (ROOM_LIGHT_K). */
+  static roomLampHue(lamp: StreetLampSpec | undefined): RgbColor {
+    return LampColour.ofTemperature(lamp?.colorTemperatureK ?? DecorSystem.ROOM_LIGHT_K)
+  }
+
+  /** A sixty-watt incandescent bulb's flux, or the LED sold for it. */
+  static readonly ROOM_LAMP_LUMENS = 800
 
   /** Disposes every mesh's geometry/material — Group itself owns no GPU resource of its own.
    * Traversed rather than iterated over the direct children: the body group the stated size scales

@@ -43,6 +43,49 @@ describe("DecorSystem.build window rendering", () => {
     expect(parts(inside)[1].children).toHaveLength(5 + 4 + 1 + 1)
   })
 
+  it("mirrors in the window's glass the floor, the ceiling and the walls of the room before it, and nothing when the window is open", () => {
+    const room = (window: object) => parts(DecorSystem.build(building({ observerSide: "front", facade: { windows: [{ face: "front", floor: 0, bay: 1, ...window }] } }), false))[1]
+    expect(room({}).children.filter(part => part.userData.reflected)).toHaveLength(5)
+    expect(room({}).userData.glazed).toBe(true)
+    expect(room({ open: true }).userData.glazed).toBe(false)
+  })
+
+  it("lights a room by its lamps as an integrating sphere: their flux over its walls' area, times what the walls give back from one to the other", () => {
+    const size = { widthM: 3, heightM: 3, depthM: 4 }
+    DecorSystem.setRoomLightFromLamps([800, 800, 800], size, 1)
+    // One 800 lumen bulb in a room of 66 m² of walls that give back some 0.57 of it: 12 lux straight, 28 with what the walls give back, walls of
+    // 5 cd/m². A dim room; several lamps make an evening's 100 lux.
+    expect(DecorSystem.roomWallLuminance).toBeGreaterThan(4)
+    expect(DecorSystem.roomWallLuminance).toBeLessThan(6.5)
+    DecorSystem.setRoomLightFromLamps([0, 0, 0], size, 1)
+    expect(DecorSystem.roomWallLuminance).toBe(0)
+  })
+
+  it("gives the street the light of a room its lamps light, through its glass and its curtain, none through closed shutters", () => {
+    const window = (cover: [number, number, number]) => ({ x: 0, y: 0, z: 0, outward: [0, 1] as [number, number], areaM2: 1.7, rank: 0, light: [1, 0, 0] as [number, number, number], cover, witness: true })
+    const bare = DecorSystem.roomWindowCandela(window([0, 0, 0]), 50)
+    expect(bare).toBeCloseTo(50 * DecorSystem.GLASS_THROUGH * 1.7, 5)
+    expect(DecorSystem.roomWindowCandela(window([2, 0, 0]), 50)).toBeLessThan(bare / 5)
+    expect(DecorSystem.roomWindowCandela(window([0, 1, 0]), 50)).toBe(0)
+  })
+
+  it("draws a lamp as a lampshade glowing with its bulb, or as the bare bulb, lit at its flux and dark when off", () => {
+    const glow = (object: Partial<DecorObject>, lit: boolean) => {
+      const group = DecorSystem.build({ id: "l", kind: "lamp", eastM: 0, northM: 3, ...object }, lit)
+      DecorSystem.setLit(group, "lamp", lit, 1, object.lamp)
+      let colour = 0
+      group.traverse(part => { if (part instanceof Mesh) colour = Math.max(colour, (part.material as MeshBasicMaterial).color.g) })
+      return colour
+    }
+    expect(glow({ lamp: { shade: true } }, false)).toBe(0)
+    const shaded = glow({ lamp: { shade: true } }, true)
+    const bare = glow({}, true)
+    expect(shaded).toBeGreaterThan(0)
+    // The same flux over a bulb's small disc is far brighter than over a lampshade.
+    expect(bare).toBeGreaterThan(shaded)
+    expect(glow({ lamp: { shade: true, lumens: 1600 } }, true)).toBeGreaterThan(shaded)
+  })
+
   it("shows in the witness's window what the recording states of it: a shutter, a curtain, no glass when it is open", () => {
     const room = (window: object) => parts(DecorSystem.build(building({ observerSide: "front", facade: { windows: [{ face: "front", floor: 0, bay: 1, ...window }] } }), false))[1]
     expect(room({}).children).toHaveLength(11)

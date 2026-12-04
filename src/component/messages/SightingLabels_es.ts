@@ -199,6 +199,7 @@ export const sightingLabels_es: SightingLabels = {
   decorPeak: "Cumbre",
   decorCrossing: "Paso de peatones",
   decorRoadSign: "Señal de tráfico",
+  decorLamp: "Lámpara",
   decorVehicle: "Vehículo",
   decorObserver: "Otro testigo",
   decorEast: "Distancia al este",

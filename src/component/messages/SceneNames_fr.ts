@@ -149,6 +149,7 @@ export const sceneNames_fr: SceneNames = {
     peak: "Sommet",
     crossing: "Passage piéton",
     roadsign: "Panneau de signalisation",
+    lamp: "Lampe",
     vehicle: "Véhicule",
     observer: "Témoin",
     aircraft: "Aéronef",
