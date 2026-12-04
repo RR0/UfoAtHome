@@ -4608,13 +4608,24 @@ export class SceneRenderer {
           const originals: Mesh[] = []
           source.traverse(part => { if (part instanceof Mesh) originals.push(part) })
           parts.forEach((part, i) => {
-            const from = originals[i]?.material as MeshBasicMaterial | undefined
-            const to = part.material as MeshBasicMaterial
-            if (from?.color && to.color && !to.userData.roomLit) to.color.copy(from.color).multiplyScalar(DecorSystem.GLASS_REFLECTANCE)
+            const from = originals[i]?.material as Material | undefined
+            if (from) SceneRenderer.reflectGlow(from, part.material as Material)
           })
         }
       }
     }
+  }
+
+  /**
+   * What the glass gives back of a lamp's part `from`, put on its image `to`: its colour and its own light both, at GLASS_REFLECTANCE. A lamp that
+   * is only its light carries it in its colour; one that is a glass or a cloth lit by the room (see DecorSystem's buildRoomLamp) carries it in its
+   * emissive, and the image of a bulb switched off kept the light it had when it was copied, shining in the fields with nothing left to give it.
+   */
+  static reflectGlow(from: Material, to: Material): void {
+    if (to.userData.roomLit) return
+    const source = from as Partial<MeshLambertMaterial>, image = to as Partial<MeshLambertMaterial>
+    if (source.color && image.color) image.color.copy(source.color).multiplyScalar(DecorSystem.GLASS_REFLECTANCE)
+    if (source.emissive && image.emissive) image.emissive.copy(source.emissive).multiplyScalar(DecorSystem.GLASS_REFLECTANCE)
   }
 
   /** The glass's image of the room and its lamps (see reflectRoom), out of the eye's photograph as the room is. */

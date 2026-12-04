@@ -605,19 +605,24 @@ function buildStreetlight(lit: boolean, mount?: StreetLampSpec["mount"], lamp?: 
 
 /**
  * A lamp of a room or a terrace (see DecorKind "lamp"): a lampshade of cloth, open at both ends, glowing with the bulb it hides, or the bare bulb.
- * Emissive from the start whatever its state, as a streetlight's head is (see buildStreetlight): setLit gives it its light.
+ * Emissive from the start whatever its state, as a streetlight's head is (see buildStreetlight): setLit gives it its light. And, as that head is, a
+ * thing lit by what is around it, its light added over it: a lamp that was only its light was nothing once switched off, where a bulb out is a
+ * glass bulb, as a streetlight out is its globe.
  */
 function buildRoomLamp(lit: boolean, lamp?: StreetLampSpec, filter?: string): Group {
   const group = new Group()
   const hue = lit ? DecorSystem.filtered(DecorSystem.roomLampHue(lamp), filter) : [0, 0, 0] as RgbColor
   const part = lamp?.shade
-    ? addPart(group, new CylinderGeometry(ROOM_LAMP_SHADE_TOP_M, ROOM_LAMP_SHADE_RADIUS_M, ROOM_LAMP_SHADE_HEIGHT_M, 20, 1, true), hue, 0, true)
-    : addPart(group, new SphereGeometry(ROOM_LAMP_BULB_RADIUS_M, 12, 8), hue, 0, true)
+    ? addPart(group, new CylinderGeometry(ROOM_LAMP_SHADE_TOP_M, ROOM_LAMP_SHADE_RADIUS_M, ROOM_LAMP_SHADE_HEIGHT_M, 20, 1, true), hue, 0, true, ROOM_LAMP_SHADE_ALBEDO)
+    : addPart(group, new SphereGeometry(ROOM_LAMP_BULB_RADIUS_M, 12, 8), hue, 0, true, LAMP_GLASS_ALBEDO)
   // A shade is seen from inside as well as out.
-  ;(part.material as MeshBasicMaterial).side = DoubleSide
-  LampMark.apply(part.material as MeshBasicMaterial)
+  ;(part.material as MeshLambertMaterial).side = DoubleSide
+  LampMark.applyOpaque(part.material as MeshLambertMaterial)
   return group
 }
+
+/** The cloth of a lampshade: an off-white linen or cotton, which gives back some sixty per cent. */
+const ROOM_LAMP_SHADE_ALBEDO: RgbColor = [0.6, 0.58, 0.52]
 
 /** A lampshade's lower and upper radius and its height, metres, and a bare bulb's radius. */
 const ROOM_LAMP_SHADE_RADIUS_M = 0.2
@@ -2285,8 +2290,17 @@ for (int i = 0; i < ${count}; i++) {
     group.traverse(child => {
       const lightId = (child.userData as DecorMeshUserData).lightId
       const offset = lightId === undefined ? undefined : offsets.get(lightId)
-      if (offset) child.position.set(offset.x * x, offset.y * y, offset.z * z)
+      if (offset) child.position.copy(DecorSystem.lampPlace({ x: offset.x * x, y: offset.y * y, z: offset.z * z }))
     })
+  }
+
+  /**
+   * Where a lamp at `offset` (see DecorLight.offsetM: +z is the object's front) is in the object's group, whose front is its −z, where its heading
+   * points and a model's nose is (see beamShare). Taken as it was written, every front lamp was drawn at the back: a car's headlights at its boot
+   * and its tail lights at its bonnet, an airliner's white tail light on its nose and its landing lights at its tail.
+   */
+  static lampPlace(offset: { x: number, y: number, z: number }): Vector3 {
+    return new Vector3(offset.x, offset.y, -offset.z)
   }
 
   /**
@@ -2343,7 +2357,7 @@ for (int i = 0; i < ${count}; i++) {
         ? StreetFurnitureGeometry.pedestrianFigure(figure, 1.8 * (light.radiusM ?? LAMP_RADIUS_M))
         : new SphereGeometry(light.radiusM ?? LAMP_RADIUS_M, 8, 6)
       const mesh = addPart(group, geometry, colour, light.offsetM.y, true)
-      mesh.position.set(light.offsetM.x, light.offsetM.y, light.offsetM.z)
+      mesh.position.copy(DecorSystem.lampPlace(light.offsetM))
       mesh.userData = { emissive: true, lightId: light.id, lightColor: colour } satisfies DecorMeshUserData
       mesh.visible = false
       // A lamp ADDS its light to what is behind it: an opaque disc of the lamp's (small, relative) luminance would

@@ -233,8 +233,8 @@ export class TrafficSignals {
     const phase = Math.round((((1 - fromS / cycle) % 1) + 1) % 1 * 1e6) / 1e6
     return {
       id, color, intensity, radiusM: TrafficSignals.LENS_RADIUS_M, beamDeg: TrafficSignals.BEAM_DEG,
-      // In front of the head, which is where the object's heading points: its −z, as the front of every decor object is.
-      offsetM: { x: 0, y, z: -TrafficSignals.LENS_FRONT_M },
+      // In front of the head, which is where the object's heading points: its +z, as the front of every lamp's object is (see DecorLight.offsetM).
+      offsetM: { x: 0, y, z: TrafficSignals.LENS_FRONT_M },
       pattern: { kind: "flash", perMinute: 60 / cycle, dutyCycle: Math.round(forS / cycle * 1e6) / 1e6, ...(phase ? { phase } : {}) }
     }
   }

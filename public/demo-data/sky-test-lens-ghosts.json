@@ -263,7 +263,7 @@
      "offsetM": {
       "x": 0,
       "y": 3.1999999999999997,
-      "z": -0.13
+      "z": 0.13
      },
      "pattern": {
       "kind": "flash",
@@ -281,7 +281,7 @@
      "offsetM": {
       "x": 0,
       "y": 2.9,
-      "z": -0.13
+      "z": 0.13
      },
      "pattern": {
       "kind": "flash",
@@ -299,7 +299,7 @@
      "offsetM": {
       "x": 0,
       "y": 2.6,
-      "z": -0.13
+      "z": 0.13
      },
      "pattern": {
       "kind": "flash",
@@ -331,7 +331,7 @@
      "offsetM": {
       "x": 0,
       "y": 3.1999999999999997,
-      "z": -0.13
+      "z": 0.13
      },
      "pattern": {
       "kind": "flash",
@@ -349,7 +349,7 @@
      "offsetM": {
       "x": 0,
       "y": 2.9,
-      "z": -0.13
+      "z": 0.13
      },
      "pattern": {
       "kind": "flash",
@@ -367,7 +367,7 @@
      "offsetM": {
       "x": 0,
       "y": 2.6,
-      "z": -0.13
+      "z": 0.13
      },
      "pattern": {
       "kind": "flash",
@@ -465,13 +465,25 @@
   {
    "id": "car",
    "kind": "vehicle",
+   "title": {
+    "en": "A Pontiac GTO, 1965",
+    "fr": "Une Pontiac GTO de 1965",
+    "es": "Un Pontiac GTO de 1965",
+    "it": "Una Pontiac GTO del 1965"
+   },
    "eastM": 230,
    "northM": 7.8,
    "headingDeg": 270,
    "sizeM": {
-    "widthM": 1.8,
-    "lengthM": 4.4,
-    "heightM": 1.5
+    "widthM": 1.857,
+    "lengthM": 5.243,
+    "heightM": 1.392
+   },
+   "model": {
+    "id": "ddiaz-pontiac-gto-1965"
+   },
+   "modelParameters": {
+    "paintColor": "#f4f3ee"
    },
    "headlights": "dipped",
    "lit": true,

@@ -96,7 +96,7 @@ describe("DecorSystem.build window rendering", () => {
     const group = DecorSystem.build({ id: "l", kind: "lamp", eastM: 0, northM: 3, color: "#ff0000", lamp: { shade: true } }, true)
     DecorSystem.setLit(group, "lamp", true, 1, { shade: true }, "#ff0000")
     let glow = new Color()
-    group.traverse(part => { if (part instanceof Mesh) glow = (part.material as MeshBasicMaterial).color })
+    group.traverse(part => { if (part instanceof Mesh) glow = (part.material as MeshLambertMaterial).emissive })
     expect(glow.r).toBeGreaterThan(0)
     expect(glow.g).toBe(0)
   })
@@ -106,10 +106,14 @@ describe("DecorSystem.build window rendering", () => {
       const group = DecorSystem.build({ id: "l", kind: "lamp", eastM: 0, northM: 3, ...object }, lit)
       DecorSystem.setLit(group, "lamp", lit, 1, object.lamp)
       let colour = 0
-      group.traverse(part => { if (part instanceof Mesh) colour = Math.max(colour, (part.material as MeshBasicMaterial).color.g) })
+      group.traverse(part => { if (part instanceof Mesh) colour = Math.max(colour, (part.material as MeshLambertMaterial).emissive.g) })
       return colour
     }
     expect(glow({ lamp: { shade: true } }, false)).toBe(0)
+    // Off, still a thing: a glass bulb, a cloth shade, lit by what is around them as an unlit streetlight's globe is.
+    const off = parts(DecorSystem.build({ id: "l", kind: "lamp", eastM: 0, northM: 3 }, false))[0] as Mesh
+    expect(off.material).toBeInstanceOf(MeshLambertMaterial)
+    expect((off.material as MeshLambertMaterial).color.g).toBeGreaterThan(0.5)
     const shaded = glow({ lamp: { shade: true } }, true)
     const bare = glow({}, true)
     expect(shaded).toBeGreaterThan(0)
@@ -292,7 +296,7 @@ describe("DecorSystem stated size", () => {
     // DecorLight.offsetM is already in meters on the real object; scaling it with the body would
     // walk a wingtip strobe off the wingtip.
     const lamp = group.children.find(child => (child.userData as { lightId?: string }).lightId === "beacon")
-    expect(lamp?.position.toArray()).toEqual([0, 3, -2])
+    expect(lamp?.position.toArray()).toEqual([0, 3, 2])
     expect(lamp?.scale.toArray()).toEqual([1, 1, 1])
   })
 })
@@ -304,8 +308,15 @@ describe("DecorSystem lamps of a ready-made rig", () => {
   it("follow a stated size: a wingtip light stays on the wingtip of an aircraft twice as wide", () => {
     const group = DecorSystem.build(aircraft({ sizeM: { widthM: 68, lengthM: 72, heightM: 24 } }), false)
     expect(lamp(group, "nav-port").position.x).toBeCloseTo(-34, 6)
-    expect(lamp(group, "nav-tail").position.z).toBeCloseTo(-36, 6)
+    expect(lamp(group, "nav-tail").position.z).toBeCloseTo(36, 6)
     expect(lamp(group, "beacon-top").position.y).toBeCloseTo(4, 6)
+  })
+
+  it("put a front lamp at the front, where the heading points (−z), and a tail lamp behind", () => {
+    const car = DecorSystem.build({ id: "c", kind: "vehicle", eastM: 0, northM: 0, lights: LightRigs.byId("car-headlights")!.create() }, false)
+    expect(lamp(car, "head-left").position.z).toBeLessThan(0)
+    expect(lamp(car, "tail-left").position.z).toBeGreaterThan(0)
+    expect(lamp(DecorSystem.build(aircraft({}), false), "nav-tail").position.z).toBeGreaterThan(0)
   })
 
   it("keep the rig's own places when no size is stated", () => {
@@ -321,7 +332,7 @@ describe("DecorSystem lamps of a ready-made rig", () => {
     DecorSystem.applyModel(group, object, scene)
     // The model is 4 wide once fitted to 8 long: the rig, written for 34 metres of wing, is carried to it.
     expect(lamp(group, "nav-port").position.x).toBeCloseTo(-17 * 4 / 34, 6)
-    expect(lamp(group, "nav-tail").position.z).toBeCloseTo(-18 * 8 / 36, 6)
+    expect(lamp(group, "nav-tail").position.z).toBeCloseTo(18 * 8 / 36, 6)
   })
 
   it("leave lamps nobody's rig made where their author put them", () => {
@@ -464,7 +475,7 @@ describe("DecorSystem.applyModel", () => {
     const group = DecorSystem.build(object, false)
     DecorSystem.applyModel(group, object, loadedModel())
     const lamp = group.children.find(child => (child.userData as { lightId?: string }).lightId === "beacon")
-    expect(lamp?.position.toArray()).toEqual([0, 3, -2])
+    expect(lamp?.position.toArray()).toEqual([0, 3, 2])
   })
 })
 
