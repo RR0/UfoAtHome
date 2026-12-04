@@ -9,17 +9,18 @@ import type { NumberParameter } from "../../../src/engine/interpretation/Paramet
 const keys = (kind: DecorKind, extra: object = {}) => DecorParameterSets.of({ kind, ...extra })?.parameters.map(spec => spec.key)
 
 describe("DecorParameterSets", () => {
-  test("a building has floors, its walls, its roof, and its interior: the window the witness stands at, and the windows one at a time", () => {
+  test("a building has floors, its walls, its roof, and its interior: which way the witness looks from their window, and the windows one at a time", () => {
+    // The window the witness observes from is not a field: it is a window picked in the scene, through its menu (see SightingEditorElement.observeFromWindow).
     expect(keys("building")).toEqual(["floors", "facade.color", "facade.openings", "roof.shape", "roof.riseM", "roof.ridge", "roof.color",
-      "observerSide", "occupiedFloor", "observerBay", "observerFacing",
+      "observerFacing",
       "window.face", "window.floor", "window.bay", "window.open", "window.shutters", "window.curtains", "window.lamp", "window.light.level", "window.light.tint"])
   })
 
   test("the interior asks where the witness stands only once they are in, a window's state only of a facade whose windows can be stated, and the lamp's light only of a lamp not off", () => {
     const set = DecorParameterSets.of({ kind: "building" })!
     const shown = (key: string, element: object, context?: object): boolean => set.parameters.find(spec => spec.key === key)!.visibleWhen?.(element as never, context) ?? true
-    expect(shown("occupiedFloor", {})).toBe(false)
-    expect(shown("occupiedFloor", { observerSide: "front" })).toBe(true)
+    expect(shown("observerFacing", {})).toBe(false)
+    expect(shown("observerFacing", { observerSide: "front" })).toBe(true)
     expect(shown("window.open", {}, { windows: false, windowPicked: true })).toBe(false)
     expect(shown("window.open", {}, { windows: true, windowPicked: true })).toBe(true)
     expect(shown("window.light.level", { window: { lamp: "off" } }, { windows: true, windowPicked: true })).toBe(false)
@@ -111,11 +112,11 @@ describe("DecorParameterSets", () => {
     expect(keys("building", { model: { id: "catalogue-house" } })).toBeUndefined()
   })
 
-  test("the floor occupied goes no higher than the floors there are, whatever they are now", () => {
+  test("a window's floor goes no higher than the floors there are, whatever they are now", () => {
     const set = DecorParameterSets.of({ kind: "building" })!
-    const occupied = set.parameters.find(spec => spec.key === "occupiedFloor") as NumberParameter
-    expect(occupied.bounds!({}).max).toBe(2)
-    expect(occupied.bounds!({ floors: 7 }).max).toBe(7)
+    const floor = set.parameters.find(spec => spec.key === "window.floor") as NumberParameter
+    expect(floor.bounds!({}).max).toBe(2)
+    expect(floor.bounds!({ floors: 7 }).max).toBe(7)
     expect(Parameters.read({ floors: { value: 7, basis: "stated" } }, "floors")).toBe(7)
   })
 

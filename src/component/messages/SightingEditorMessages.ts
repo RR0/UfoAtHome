@@ -956,6 +956,10 @@ export interface SightingEditorMessages extends SectionFoldMessages, TimelineTra
   /** Right-click menu item on a observer decor object that has a sightingUrl — loads that
    * recording (see SightingEditorElement.viewObserverAccount). */
   viewAccount: string
+  /** Right-click menu item on the window picked on a building: the witness observes from it (see SightingEditorElement.observeFromWindow). */
+  observeFromWindow: string
+  /** The same item on the window the witness observes from, or anywhere on their building: they leave it. */
+  stopObservingFromWindow: string
   /** viewAccount's own disabled title when the right-clicked observer has no sightingUrl set. */
   noObserverRecording: string
   /** Decor context menu's "Masks ▸" flyout trigger — the arrow itself is appended in code, not

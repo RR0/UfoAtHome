@@ -518,6 +518,10 @@ export class SightingEditorElement extends HTMLElement {
   private readonly contextDeleteVertexButton: HTMLButtonElement
   private readonly decorContextMenu: HTMLElement
   private readonly contextViewAccountButton: HTMLButtonElement
+  /** The decor menu's "Observe from this window" (or "Stop observing"), shown on a building's picked window or on the witness's building. */
+  private readonly contextWindowWitnessButton: HTMLButtonElement
+  /** What that item does, worked out as the menu opens: the witness to this window of this building, or out of it (no place). */
+  private contextWindowWitness?: { decorId: string, place?: FacadeWindowPlace }
   /** The "Masks ▸" flyout's own container — rebuilt fresh (refreshContextMasksSubmenu) every time
    * the decor context menu opens, see DecorObject.occludesSourceIds's own doc comment. */
   private readonly contextMasksSubmenu: HTMLElement
@@ -1438,6 +1442,7 @@ export class SightingEditorElement extends HTMLElement {
     this.contextDeleteVertexButton = this.shadow.getElementById("context-delete-vertex") as HTMLButtonElement
     this.decorContextMenu = this.shadow.getElementById("decor-context-menu")!
     this.contextViewAccountButton = this.shadow.getElementById("context-view-account") as HTMLButtonElement
+    this.contextWindowWitnessButton = this.shadow.getElementById("context-window-witness") as HTMLButtonElement
     this.contextMasksSubmenu = this.shadow.getElementById("context-masks-submenu")!
     this.labelContextMasks = this.shadow.getElementById("label-context-masks")!
     this.playPauseButton = this.shadow.getElementById("play-pause") as HTMLButtonElement
@@ -2036,7 +2041,8 @@ export class SightingEditorElement extends HTMLElement {
       // the right thing on its own terms: it takes focus away from whatever field the author was
       // typing in, exactly as clicking anything else would.
       this.focus({ preventScroll: true })
-      this.onPointerDown(event)
+      // The right button opens the menu of what is under it (see onContextMenu): it neither drags nor clicks, and a selection it presses on stays.
+      if (event.button === 0) this.onPointerDown(event)
     })
     this.ufoElement.canvasElement.addEventListener("pointermove", event => this.onPointerMove(event))
     // While it plays, nothing on the scene can be edited, so a click on it is what it is in a player: the pause. Only a click (a press
@@ -2066,6 +2072,7 @@ export class SightingEditorElement extends HTMLElement {
     this.contextAddVertexButton.addEventListener("click", () => this.addVertexAtContextMenu())
     this.contextDeleteVertexButton.addEventListener("click", () => this.deleteVertexAtContextMenu())
     this.contextViewAccountButton.addEventListener("click", () => this.viewObserverAccount())
+    this.contextWindowWitnessButton.addEventListener("click", () => this.observeFromWindow())
     // Syncs synchronously right after each call rather than waiting for the next "timeupdate" —
     // play()/toggleLoop() take effect immediately but the first actual frame/tick (what
     // "timeupdate" fires on) is scheduled via requestAnimationFrame, so without this the button's
@@ -11582,7 +11589,8 @@ export class SightingEditorElement extends HTMLElement {
     if (!sighting.decor.some(candidate => candidate.id !== id && candidate.observerSide !== undefined)) return
     sighting.decor = sighting.decor.map(candidate => {
       if (candidate.id === id || candidate.observerSide === undefined) return candidate
-      const { observerSide: _left, ...rest } = candidate
+      // Where they stood in it goes with them: a floor, a bay, a way of looking are of a witness inside.
+      const { observerSide: _left, occupiedFloor: _floor, observerBay: _bay, observerFacing: _facing, ...rest } = candidate
       return rest
     })
   }
@@ -13615,7 +13623,10 @@ export class SightingEditorElement extends HTMLElement {
     // Every kind, not just "observer" (this menu's original and, until now, only reason to open —
     // see showDecorContextMenu's own doc comment) — the "Masks" flyout applies just as much to a
     // building/tree/streetlight/vehicle as to another observer marker.
-    if (decor) this.showDecorContextMenu(event.clientX, event.clientY, decor)
+    if (!decor) return
+    const ndc = this.ndcOf(event)
+    const window = ndc ? this.sceneElement.pickFacadeWindowAt(ndc.x, ndc.y) : undefined
+    this.showDecorContextMenu(event.clientX, event.clientY, decor, window?.decorId === decor.id ? window.place : undefined)
   }
 
   /** Converts a pointer event's page position to normalized device coordinates (each in [-1,1],
@@ -13701,8 +13712,11 @@ export class SightingEditorElement extends HTMLElement {
 
   /** The DECOR menu's own show/hide — see onContextMenu's own doc comment for why this is a
    * separate menu from the SHAPE one rather than folding a observer-only item into it. */
-  private showDecorContextMenu(clientX: number, clientY: number, decor: DecorObject): void {
+  private showDecorContextMenu(clientX: number, clientY: number, decor: DecorObject, window?: FacadeWindowPlace): void {
     this.contextMenuDecorId = decor.id
+    this.contextWindowWitness = this.windowWitnessChoice(decor, window)
+    this.contextWindowWitnessButton.hidden = this.contextWindowWitness === undefined
+    this.contextWindowWitnessButton.textContent = this.contextWindowWitness?.place ? this.messages.observeFromWindow : this.messages.stopObservingFromWindow
     PointMenu.open(this.decorContextMenu, this.shadow.getElementById("menu-point")!, clientX, clientY)
     this.contextViewAccountButton.disabled = !decor.sightingUrl
     this.contextViewAccountButton.title = decor.sightingUrl ? "" : this.messages.noObserverRecording
@@ -13713,6 +13727,7 @@ export class SightingEditorElement extends HTMLElement {
   private hideDecorContextMenu(): void {
     PointMenu.close(this.decorContextMenu)
     this.contextMenuDecorId = undefined
+    this.contextWindowWitness = undefined
     document.removeEventListener("click", this.handleOutsideContextMenuClick)
   }
 
@@ -13770,6 +13785,36 @@ export class SightingEditorElement extends HTMLElement {
       return { ...d, occludesSourceIds: next.length > 0 ? next : undefined }
     })
     this.ufoElement.refresh()
+  }
+
+  /**
+   * What the decor menu offers of the witness at a window: on the window picked on a building (see toggleWindow), to observe from it, or to stop
+   * if they already do; anywhere else on the building they observe from (its room, seen from inside), to stop. Nothing on any other object.
+   */
+  private windowWitnessChoice(decor: DecorObject, window: FacadeWindowPlace | undefined): { decorId: string, place?: FacadeWindowPlace } | undefined {
+    const layout = DecorSystem.hasSettableWindows(decor) ? DecorSystem.facadeLayoutOf(decor) : undefined
+    if (!layout) return undefined
+    const witness = DecorSystem.witnessWindowOf(decor, layout)
+    const picked = this.pickedWindow?.decorId === decor.id && window && FacadeWindows.same(this.pickedWindow.place, window) ? window : undefined
+    if (picked) return witness && FacadeWindows.same(witness, picked) ? { decorId: decor.id } : { decorId: decor.id, place: picked }
+    return witness ? { decorId: decor.id } : undefined
+  }
+
+  /** The witness to the window the decor menu was opened on, or out of the building they observe from (see windowWitnessChoice). */
+  private observeFromWindow(): void {
+    const choice = this.contextWindowWitness
+    this.hideDecorContextMenu()
+    if (!choice) return
+    const sighting = this.ufoElement.sighting
+    sighting.decor = sighting.decor.map(candidate => {
+      if (candidate.id !== choice.decorId) return candidate
+      const { observerSide: _side, occupiedFloor: _floor, observerBay: _bay, observerFacing: _facing, ...rest } = candidate
+      return choice.place ? { ...rest, observerSide: choice.place.face, occupiedFloor: choice.place.floor, observerBay: choice.place.bay } : rest
+    })
+    this.witnessOnlyIn(choice.decorId)
+    this.syncDecorFields()
+    this.ufoElement.refresh()
+    this.dispatchEvent(new CustomEvent("sightingchange"))
   }
 
   /** Loads the right-clicked observer's own sighting.json — replacing this recording entirely,

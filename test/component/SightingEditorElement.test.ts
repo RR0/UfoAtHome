@@ -4558,44 +4558,56 @@ describe("SightingEditorElement decor group", () => {
     })
   })
 
-  it("asks where in a building the witness stands in its Interior: their window's face first, then its floor and its bay", async () => {
+  it("puts the witness at the window picked on a building through its menu, and takes them out of it the same way", async () => {
     const element = await mount()
     const shadow = element.shadowRoot!
     ;(shadow.getElementById("option-decor-building") as HTMLButtonElement).click()
-
-    const occupiedFloorInput = shadow.getElementById("decorParam.occupiedFloor") as HTMLInputElement
-    expect(occupiedFloorInput.closest("label")!.hidden).toBe(true)
+    // Where they stand is no field of its Interior: a window picked in the scene, then its menu.
+    expect(shadow.getElementById("decorParam.observerSide")).toBeNull()
     // The seat of the state fieldset is a vehicle's: a building's is in its Interior.
     expect(shadow.getElementById("decorState.observerSide")!.closest("label")!.hidden).toBe(true)
-
-    const observerSideSelect = shadow.getElementById("decorParam.observerSide") as HTMLSelectElement
-    observerSideSelect.value = "front"
-    observerSideSelect.dispatchEvent(new Event("input", { bubbles: true }))
-    expect(occupiedFloorInput.closest("label")!.hidden).toBe(false)
-    expect(element.sightingData.decor![0].observerSide).toBe("front")
-
-    occupiedFloorInput.value = "1"
-    occupiedFloorInput.dispatchEvent(new Event("input"))
-    const bayInput = shadow.getElementById("decorParam.observerBay") as HTMLInputElement
-    bayInput.value = "1"
-    bayInput.dispatchEvent(new Event("input"))
-    expect(element.sightingData.decor![0]).toMatchObject({ observerSide: "front", occupiedFloor: 1, observerBay: 1 })
+    const editor = element as unknown as {
+      toggleWindow(window: object): void
+      showDecorContextMenu(x: number, y: number, decor: object, window?: object): void
+    }
+    const item = shadow.getElementById("context-window-witness") as HTMLButtonElement
+    const building = () => element.sightingData.decor![0]
+    const place = { face: "front", floor: 1, bay: 1 }
+    // Anywhere on a building nobody observes from, no such item.
+    editor.showDecorContextMenu(10, 10, building())
+    expect(item.hidden).toBe(true)
+    editor.toggleWindow({ decorId: building().id, place })
+    editor.showDecorContextMenu(10, 10, building(), place)
+    expect(item.hidden).toBe(false)
+    item.click()
+    expect(building()).toMatchObject({ observerSide: "front", occupiedFloor: 1, observerBay: 1 })
+    expect((shadow.getElementById("decorParam.observerFacing") as HTMLElement).closest("label")!.hidden).toBe(false)
+    // From the room behind it, the same item takes them out.
+    editor.showDecorContextMenu(10, 10, building())
+    expect(item.hidden).toBe(false)
+    item.click()
+    expect(building().observerSide).toBeUndefined()
+    expect(building().occupiedFloor).toBeUndefined()
   })
 
   it("takes the witness out of the building they were in when they are put at a window of another: one witness, one place", async () => {
     const element = await mount()
     const shadow = element.shadowRoot!
-    const putAt = (side: string) => {
-      const select = shadow.getElementById("decorParam.observerSide") as HTMLSelectElement
-      select.value = side
-      select.dispatchEvent(new Event("input", { bubbles: true }))
+    const editor = element as unknown as { toggleWindow(window: object): void, showDecorContextMenu(x: number, y: number, decor: object, window?: object): void }
+    const putAt = (index: number, face: string) => {
+      const decor = element.sightingData.decor![index]
+      const place = { face, floor: 1, bay: 1 }
+      editor.toggleWindow({ decorId: decor.id, place })
+      editor.showDecorContextMenu(10, 10, decor, place)
+      ;(shadow.getElementById("context-window-witness") as HTMLButtonElement).click()
     }
     ;(shadow.getElementById("option-decor-building") as HTMLButtonElement).click()
-    putAt("front")
+    putAt(0, "front")
     ;(shadow.getElementById("option-decor-building") as HTMLButtonElement).click()
-    putAt("behind")
+    putAt(1, "behind")
     const [first, second] = element.sightingData.decor!
     expect(first.observerSide).toBeUndefined()
+    expect(first.occupiedFloor).toBeUndefined()
     expect(second.observerSide).toBe("behind")
   })
 
@@ -4671,13 +4683,15 @@ describe("SightingEditorElement decor group", () => {
       expect(shadow.querySelector('[data-key="floors"]')).toBeNull()
     })
 
-    it("holds the occupied floor to the floors the building has, which follow what is typed", async () => {
+    it("holds a window's floor to the floors the building has, which follow what is typed", async () => {
       const { element, field, type } = await added("building")
-      expect(field("occupiedFloor").max).toBe("2")
+      ;(element as unknown as { toggleWindow(window: object): void }).toggleWindow({ decorId: element.sightingData.decor![0].id, place: { face: "front", floor: 0, bay: 1 } })
+      const before = Number(field("window.floor").max)
       type("floors", "5")
-      expect(field("occupiedFloor").max).toBe("5")
-      type("occupiedFloor", "9")
-      expect(element.sightingData.decor![0].occupiedFloor).toBe(5)
+      const after = Number(field("window.floor").max)
+      expect(after).toBeGreaterThan(before)
+      type("window.floor", "9")
+      expect((element as unknown as { pickedWindow: { place: { floor: number } } }).pickedWindow.place.floor).toBe(after)
     })
 
     it("an edit of the object elsewhere (its heading) does not undo a property typed here, nor the other way round", async () => {
@@ -4686,9 +4700,9 @@ describe("SightingEditorElement decor group", () => {
       const heading = shadow.getElementById("decorBase.headingDeg") as HTMLInputElement
       heading.value = "40"
       heading.dispatchEvent(new Event("input"))
-      type("occupiedFloor", "2")
+      type("roof.shape", "hip")
       const decor = element.sightingData.decor![0]
-      expect([decor.floors, decor.headingDeg, decor.occupiedFloor]).toEqual([4, 40, 2])
+      expect([decor.floors, decor.headingDeg, decor.roof?.shape]).toEqual([4, 40, "hip"])
     })
 
     it("a model that publishes a costume colour gets that field and not the single colour, which only a built-in shape has", async () => {

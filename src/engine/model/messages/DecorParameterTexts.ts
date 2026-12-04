@@ -21,8 +21,6 @@ export interface DecorParameterTexts {
   properties: string
   floors: string
   upperStoriesAboveTheGround: string
-  occupiedFloor: string
-  theFloorTheWitnessIs: string
   walls: string
   wallColour: string
   theColourOfTheWalls: string
@@ -119,10 +117,6 @@ export interface DecorParameterTexts {
   aircraftGlider: string
   aircraftSilent: string
   interior: string
-  witnessAtAWindowOn: string
-  theFaceOfTheWindowThe: string
-  bay: string
-  theBayCountedFromThe: string
   looksToward: string
   throughThatWindow: string
   windowOn: string

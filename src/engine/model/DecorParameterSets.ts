@@ -120,8 +120,8 @@ export class DecorParameterSets {
   }
 
   /**
-   * The inside of a building: where the witness stands (at which window, on which face, floor and bay, looking which way), and the windows of
-   * the facade one at a time (see DecorFacade.windows), the one shown named by its face, floor and bay (picked in the scene, or typed). The
+   * The inside of a building: which way the witness looks, once they observe from one of its windows (put there by the menu of a window picked in
+   * the scene: see SightingEditorElement.observeFromWindow), and the windows of the facade one at a time (see DecorFacade.windows), the one shown named by its face, floor and bay (picked in the scene, or typed). The
    * editor's view of the building carries the one shown as `window` (see FacadeWindowView).
    */
   private static interior(): ParameterSpec[] {
@@ -133,30 +133,6 @@ export class DecorParameterSets {
     }
     const lampOn = (element: ParameterHolder, context?: unknown) => settable(element, context) && Parameters.read(element, "window.lamp") !== "off"
     return [
-      {
-        type: "choice", key: "observerSide", group, label: "witnessAtAWindowOn", empty: "notPresent",
-        hint: "theFaceOfTheWindowThe",
-        choices: DecorParameterSets.FACE_CHOICES
-      },
-      {
-        type: "number", key: "occupiedFloor", min: 0, max: 200, step: 1, effective: () => 0, group,
-        bounds: DecorParameterSets.floorBounds,
-        label: "occupiedFloor",
-        hint: "theFloorTheWitnessIs",
-        visibleWhen: inside
-      },
-      {
-        type: "number", key: "observerBay", min: 1, max: 200, step: 1, group,
-        effective: (element, context) => {
-          const layout = DecorParameterSets.layoutOf(context)
-          const face = FacadeLayout.FACES.find(candidate => candidate === Parameters.read(element, "observerSide"))
-          return layout && face ? layout.middleBay(face) : undefined
-        },
-        bounds: (element, context) => ({ min: 1, ...DecorParameterSets.bayBounds(Parameters.read(element, "observerSide"), context) }),
-        label: "bay",
-        hint: "theBayCountedFromThe",
-        visibleWhen: (element, context) => inside(element) && DecorParameterSets.layoutOf(context) !== undefined
-      },
       {
         type: "choice", key: "observerFacing", group, label: "looksToward", empty: "throughThatWindow",
         choices: DecorParameterSets.FACE_CHOICES,

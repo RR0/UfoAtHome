@@ -885,6 +885,7 @@ export const html = `
   <button id="context-delete" type="button" role="menuitem" class="context-delete"></button>
 </div>
 <div id="decor-context-menu" class="context-menu point-menu" hidden popover="manual" role="menu">
+  <button id="context-window-witness" type="button" role="menuitem" hidden></button>
   <button id="context-view-account" type="button" role="menuitem"></button>
   <div class="submenu-trigger">
     <span id="label-context-masks" class="submenu-label" role="menuitem" aria-haspopup="true"></span>

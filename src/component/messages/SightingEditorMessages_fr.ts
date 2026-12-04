@@ -549,6 +549,8 @@ export const sightingEditorMessages_fr: SightingEditorMessages = {
   undo: "Annuler",
   redo: "Rétablir",
   viewAccount: "Voir le compte rendu",
+  observeFromWindow: "Observer depuis cette fenêtre",
+  stopObservingFromWindow: "Ne plus observer depuis cette fenêtre",
   noObserverRecording: "Aucune URL d'enregistrement définie pour ce témoin",
   masks: "Est devant",
   masksNone: "Aucun phénomène pour l'instant",
