@@ -305,78 +305,51 @@ uniform vec3 lightOrigin[MAX_LIGHTS];
 uniform vec3 lightAxis[MAX_LIGHTS];
 uniform float lightSharpness[MAX_LIGHTS];
 uniform vec3 lightIntensity[MAX_LIGHTS];
-// What a sample of cloud of density d gives back towards the eye of the beams that reach it: the irradiance I / r² of each where it falls
-// within the beam, less what the cloud below the sample took of it on the way up, turned towards the eye by the same two lobes the Sun's
-// light is, as a matt surface sends back what it receives (over pi). Seen from under the deck, it is the light thrown back: a bright patch
-// moving on the cloud base where the beam meets it, which is what a skytracker shows of itself from kilometres off where its beam is too
-// faint to see.
-// Two things of a real cloud the deck's own field does not have, without which the patch was a streak drawn up the beam, a comet's tail
-// half the deck high: how opaque a cloud really is to a beam (BEAM_OPACITY: a stratocumulus takes 30 to 50 of a light per kilometre, a mean
-// free path of 20 to 35 m, where the deck's field, drawn for how a cloud looks, lets a light through 170 m of it), and how the light the
-// droplets scatter, mostly forward, spreads round the beam as it goes in (BEAM_SPREAD: as wide as it is deep), which rounds the patch.
-// The beam's flux is kept as it spreads.
+// How a real cloud takes a beam (the deck's field is drawn for how a cloud looks, and lets a light through 170 m of it): a stratocumulus takes
+// 30 to 50 of a light per kilometre (BEAM_OPACITY times the drawn field's), and its droplets throw what they scatter forward (CLOUD_ASYMMETRY,
+// g of 0.85 for drops of ten micrometres).
 const float BEAM_OPACITY = 5.0;
-const float BEAM_SPREAD = 0.7;
+const float CLOUD_ASYMMETRY = 0.85;
 // The light the towns send up at the deck, as the base of a cloud lit by it from below shows it (a luminance in the scene's light, see
 // LayeredCloudSystem.setLightFromBelow): what makes a low overcast over a town an orange grey and not a black, the base the most lit.
 uniform vec3 belowColor;
-// The beams' light is read at this many points of each step of the march (see beamsLightOver): the patch a beam lights is some tens of metres
-// deep in the cloud, where a step looking slantwise at the deck is hundreds, and read once a step it came out in bands, a stair.
-const int BEAM_SUBSTEPS = 6;
-// How far round a beam's axis its light on the clouds may reach, metres, besides its own spread: the light spread round it as it goes in
-// (BEAM_SPREAD), for as deep as a real cloud lets it go.
-const float BEAM_REACH_M = 250.0;
-// Which beams a ray from the eye passes near enough to be lit by, one bit each: the ray's closest approach to each axis, against how wide
-// the beam is there, its profile down to a thousandth, plus BEAM_REACH_M. Worked out once a pixel, so that the deck's samples far from every
-// beam (nearly all of them) cost nothing more.
-int beamsNear(vec3 dir) {
-  int near = 0;
+// What the base of the deck sends back of the beams sent up at it, where the eye's ray meets the base: a luminance, as belowColor is.
+// A beam does not light a spot of the cloud as wide as itself, deep in it. Its light goes into the cloud, is scattered there many times,
+// mostly forward, and comes back out of the base round where it went in, over about the cloud's transport length (the mean free path over
+// 1 - g: 100 to 250 m in a stratocumulus, ten times a beam's width at a kilometre): the light of a point let into a deep scattering medium,
+// coming back out of its surface (the dipole of diffusion theory, R(rho) = z0 / 2pi (z0^2 + rho^2)^3/2, all of it over the surface). A flat,
+// pale patch of the base, a few hundred metres across, with no depth and no beam seen going in: what a skytracker shows of itself from
+// kilometres off. What comes back of the beam's flux is the deck's diffuse albedo, from its optical thickness (two streams); the beam's own
+// width is added to the spread.
+vec3 beamsPatch(vec3 dir) {
+  vec3 light = vec3(0.0);
+  vec2 base = roots(dir.y, baseM);
+  float toBase = base.x <= base.y ? (base.x > 0.0 ? base.x : base.y) : -1.0;
+  if (toBase <= 0.0) return light;
+  vec3 seen = dir * toBase;
+  float reduced = 0.006 * BEAM_OPACITY * density * (1.0 - CLOUD_ASYMMETRY);
+  if (reduced <= 0.0) return light;
+  float z0 = 1.0 / reduced;
+  float albedo = reduced * thicknessM / (1.3333333 + reduced * thicknessM);
   for (int k = 0; k < MAX_LIGHTS; k++) {
     if (k >= lightCount) break;
     vec3 a = lightAxis[k];
-    vec3 w = lightOrigin[k];
-    float ad = dot(a, dir);
-    float denominator = max(1e-6, 1.0 - ad * ad);
-    // Along the axis, from its lamp, to the point nearest the ray; along the ray to its own.
-    float along = max(0.0, (ad * dot(dir, w) - dot(a, w)) / denominator);
-    vec3 onAxis = w + a * along;
-    float onRay = max(0.0, dot(onAxis, dir));
-    float miss = length(onAxis - dir * onRay);
-    if (miss < along * sqrt(6.9 / lightSharpness[k]) + BEAM_REACH_M) near |= 1 << k;
-  }
-  return near;
-}
-vec3 beamsLight(vec3 p, vec3 dir, float d, int near) {
-  vec3 light = vec3(0.0);
-  float above = max(0.0, altitude(p) - baseM);
-  for (int k = 0; k < MAX_LIGHTS; k++) {
-    if (k >= lightCount) break;
-    if ((near & (1 << k)) == 0) continue;
-    vec3 fromSource = p - lightOrigin[k];
-    float r = length(fromSource);
-    vec3 way = fromSource / max(r, 1.0);
-    float c = dot(way, lightAxis[k]);
-    if (c <= 0.0) continue;
-    float depth = above / max(0.05, way.y);
-    float through = exp(-d * depth * 0.006 * BEAM_OPACITY);
-    if (through < 0.001) continue;
-    float spread = BEAM_SPREAD * depth / max(r, 1.0);
-    float sharpness = 1.0 / (1.0 / lightSharpness[k] + spread * spread / 2.7725887);
-    float profile = exp(-2.0 * (1.0 - c) * sharpness) * sharpness / lightSharpness[k];
-    if (profile < 0.001) continue;
-    float cosTurn = -dot(dir, way);
-    float forward = 1.36 - 1.2 * cosTurn, backward = 1.09 + 0.6 * cosTurn;
-    float phase = mix(0.64 / (forward * sqrt(forward)), 0.91 / (backward * sqrt(backward)), 0.3);
-    light += lightIntensity[k] * (profile * through * (0.12 + 0.8 * (0.5 + 0.5 * phase)) * 0.3183099 / max(r * r, 1.0));
+    if (a.y < 0.02) continue;
+    vec3 o = lightOrigin[k];
+    // Where the axis meets the base: as on a flat ground, then again for the Earth's curve there.
+    float along = (baseM - altitude(o)) / a.y;
+    if (along <= 0.0) continue;
+    along += (baseM - altitude(o + a * along)) / a.y;
+    vec3 hit = o + a * along;
+    vec3 aside = seen - hit;
+    // The beam's own width there (its Gaussian's variance, both ways), added to the transport length's.
+    float spread2 = z0 * z0 + along * along / lightSharpness[k];
+    float rho2 = dot(aside, aside);
+    float back = sqrt(spread2) / (6.2831853 * pow(spread2 + rho2, 1.5));
+    // The beam's flux, I pi / sharpness for a Gaussian, sent back over the surface, and its luminance as a matt surface (over pi).
+    light += lightIntensity[k] * (albedo * back / lightSharpness[k]);
   }
   return light;
-}
-vec3 beamsLightOver(vec3 p, vec3 dir, float d, int near, float ds) {
-  vec3 light = vec3(0.0);
-  for (int j = 0; j < BEAM_SUBSTEPS; j++) {
-    light += beamsLight(p + dir * (ds * ((float(j) + 0.5) / float(BEAM_SUBSTEPS) - 0.5)), dir, d, near);
-  }
-  return light / float(BEAM_SUBSTEPS);
 }
 void main() {
   vec3 dir = normalize(vCloudDirection);
@@ -401,7 +374,7 @@ void main() {
   float transmission = 1.0;
   vec3 radiance = vec3(0.0);
   float firstM = -1.0;
-  int near = lightCount > 0 ? beamsNear(dir) : 0;
+  vec3 beamPatch = lightCount > 0 ? beamsPatch(dir) : vec3(0.0);
   for (int i = 0; i < 48; i++) {
     vec3 p = dir * (start + (float(i) + 0.5) * ds);
     float d = densityAt(p);
@@ -434,14 +407,14 @@ void main() {
       vec3 lit = ambientColor * 0.35 + sunColor * sunUp * (0.12 + sunTransmission * 0.8 * (0.5 + 0.5 * phase));
       float clear = exp(-length(p) / 55000.0);
       lit = mix(hazeColor, lit, clear);
-      if (near != 0) lit += beamsLightOver(p, dir, d, near, ds) * clear;
       lit *= mix(1.0, 0.32, darkness);
       // The towns' light, after the deck's darkness, which is how the Sun's light is drawn and would take a fifth of it: what the base
       // shows of the towns is what a cloud's base sends back of them, belowColor itself (see SceneRenderer.TOWNS_UNDER_OVERCAST). Seen from
       // under the deck, the whole of it: what the eye sees first of a cloud from below IS its base, however deep in the march's first sample
       // falls (a step looking slantwise is a hundred metres; attenuated from where it fell, the base came out black, the clouds darker than the
       // sky between them). Seen from above, the light that went through the cloud from below, which the cloud's own depth there takes.
-      lit += eyeM < baseM ? belowColor : belowColor * exp(-d * max(0.0, altitude(p) - baseM) * 0.006);
+      // The beams' patches likewise: what the base sends back of them (see beamsPatch).
+      lit += eyeM < baseM ? belowColor + beamPatch : (belowColor + beamPatch) * exp(-d * max(0.0, altitude(p) - baseM) * 0.006);
       float opacity = 1.0 - exp(-d * ds * 0.006);
       radiance += transmission * opacity * lit;
       transmission *= 1.0 - opacity;
@@ -499,9 +472,9 @@ float transmissionAt(vec3 dir, float distanceM) {
  * The proxy is only a rasterization surface: ray/shell intersections set the cloud distance.
  */
 export class VolumetricCloudLayer {
-  /** The shader's BEAM_OPACITY and BEAM_SPREAD (see beamsLight). */
+  /** The shader's BEAM_OPACITY and CLOUD_ASYMMETRY (see beamsPatch). */
   static readonly BEAM_OPACITY = 5
-  static readonly BEAM_SPREAD = 0.7
+  static readonly CLOUD_ASYMMETRY = 0.85
   readonly mesh: Mesh<SphereGeometry, ShaderMaterial>
   readonly uniforms
 
@@ -609,33 +582,45 @@ export class VolumetricCloudLayer {
   }
 
   /**
-   * The CPU twin of what the deck gives back of `lights` at a point relative to the eye, per channel (see beamsLight in the shader), for the
-   * tests: what a cloud of density `density` there sends towards `direction`.
+   * The CPU twin of beamsPatch in the shader, for the tests: what the base of the deck sends back of `lights` towards the eye along
+   * `direction` (a unit vector from the eye), a luminance per channel in the scene's light.
    */
-  beamsLightAt(point: { x: number, y: number, z: number }, direction: { x: number, y: number, z: number }, density: number): [number, number, number] {
+  beamsPatchAt(direction: { x: number, y: number, z: number }): [number, number, number] {
     const u = this.uniforms
-    const y = u.eyeM.value + point.y
-    const delta = 2 * CLOUD_EARTH_RADIUS_M * y + point.x ** 2 + y ** 2 + point.z ** 2
-    const altitude = delta / (Math.sqrt(CLOUD_EARTH_RADIUS_M ** 2 + delta) + CLOUD_EARTH_RADIUS_M)
-    const above = Math.max(0, altitude - u.baseM.value)
+    const R = CLOUD_EARTH_RADIUS_M, eyeM = u.eyeM.value, baseM = u.baseM.value
+    const altitude = (p: { x: number, y: number, z: number }) => {
+      const y = eyeM + p.y
+      const delta = 2 * R * y + p.x ** 2 + y ** 2 + p.z ** 2
+      return delta / (Math.sqrt(R * R + delta) + R)
+    }
     const light: [number, number, number] = [0, 0, 0]
+    // The ray's crossing of the base, as the shader's roots finds it.
+    const b = (R + eyeM) * direction.y
+    const c = (eyeM - baseM) * (2 * R + eyeM + baseM)
+    const discriminant = b * b - c
+    if (discriminant < 0) return light
+    const q = -b - (b >= 0 ? 1 : -1) * Math.sqrt(discriminant)
+    const other = Math.abs(q) < 0.0001 ? 0 : c / q
+    const near = Math.min(q, other), far = Math.max(q, other)
+    const toBase = near > 0 ? near : far
+    if (toBase <= 0) return light
+    const seen = { x: direction.x * toBase, y: direction.y * toBase, z: direction.z * toBase }
+    const reduced = 0.006 * VolumetricCloudLayer.BEAM_OPACITY * u.density.value * (1 - VolumetricCloudLayer.CLOUD_ASYMMETRY)
+    if (reduced <= 0) return light
+    const z0 = 1 / reduced
+    const albedo = reduced * u.thicknessM.value / (4 / 3 + reduced * u.thicknessM.value)
     for (let k = 0; k < u.lightCount.value; k++) {
-      const origin = u.lightOrigin.value[k]
-      const from = { x: point.x - origin.x, y: point.y - origin.y, z: point.z - origin.z }
-      const r = Math.hypot(from.x, from.y, from.z)
-      const way = { x: from.x / Math.max(r, 1), y: from.y / Math.max(r, 1), z: from.z / Math.max(r, 1) }
-      const axis = u.lightAxis.value[k]
-      const c = way.x * axis.x + way.y * axis.y + way.z * axis.z
-      if (c <= 0) continue
-      const depth = above / Math.max(0.05, way.y)
-      const spread = VolumetricCloudLayer.BEAM_SPREAD * depth / Math.max(r, 1)
-      const sharpness = 1 / (1 / u.lightSharpness.value[k] + spread * spread / (4 * Math.LN2))
-      const profile = Math.exp(-2 * (1 - c) * sharpness) * sharpness / u.lightSharpness.value[k]
-      if (profile < 0.001) continue
-      const through = Math.exp(-density * depth * 0.006 * VolumetricCloudLayer.BEAM_OPACITY)
-      const cosTurn = -(direction.x * way.x + direction.y * way.y + direction.z * way.z)
-      const phase = 0.7 * 0.64 / (1.36 - 1.2 * cosTurn) ** 1.5 + 0.3 * 0.91 / (1.09 + 0.6 * cosTurn) ** 1.5
-      const factor = profile * through * (0.12 + 0.8 * (0.5 + 0.5 * phase)) / Math.PI / Math.max(r * r, 1)
+      const a = u.lightAxis.value[k], o = u.lightOrigin.value[k]
+      if (a.y < 0.02) continue
+      const at = (s: number) => ({ x: o.x + a.x * s, y: o.y + a.y * s, z: o.z + a.z * s })
+      let along = (baseM - altitude(o)) / a.y
+      if (along <= 0) continue
+      along += (baseM - altitude(at(along))) / a.y
+      const hit = at(along)
+      const spread2 = z0 * z0 + along * along / u.lightSharpness.value[k]
+      const rho2 = (seen.x - hit.x) ** 2 + (seen.y - hit.y) ** 2 + (seen.z - hit.z) ** 2
+      const back = Math.sqrt(spread2) / (2 * Math.PI * (spread2 + rho2) ** 1.5)
+      const factor = albedo * back / u.lightSharpness.value[k]
       const intensity = u.lightIntensity.value[k]
       light[0] += intensity.x * factor
       light[1] += intensity.y * factor

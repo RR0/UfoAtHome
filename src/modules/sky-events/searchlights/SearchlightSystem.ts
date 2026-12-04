@@ -24,10 +24,11 @@ export interface SearchlightHit {
  * (see SkyEventClouds.dim), and losing along its own way what the clouds it crosses take of it, so that a beam stops in the base of an
  * overcast and goes on through a gap.
  *
- * On the clouds, by the decks themselves (see SkyEventFrame.lightClouds, VolumetricClouds' beamsLight): each beam is a light the volumetric
- * decks are lit by from below, sample by sample, as bright as the beam is where it meets them, as wide as it has spread, moving with it. What
- * is drawn is the cloud lit, not a disc laid on it: where the beam meets a gap there is nothing, where it grazes a cloud's flank the flank is
- * lit, and the patch is an ellipse drawn out away from the lamp as the beam leans.
+ * On the clouds, by the decks themselves (see SkyEventFrame.lightClouds, VolumetricClouds' beamsPatch): what the base of a deck sends back
+ * of each beam, moving with it. Not a spot as wide as the beam and as bright as a matt surface lit by it, nor a glow going up into the cloud:
+ * the beam's light is scattered in the cloud many times and comes back out of the base over the cloud's transport length, a pale, flat patch
+ * a few hundred metres across, with nothing of it where the base is a gap. What is seen of a skytracker from far off: the patches, not the
+ * beams (a beam is a line of a few arc minutes, a patch some ten times wider, as bright or brighter).
  */
 export class SearchlightSystem implements SkyEventSimulation<SearchlightJson> {
   /** How wide a beam leaves its lamp, metres: a xenon searchlight's mirror. */
