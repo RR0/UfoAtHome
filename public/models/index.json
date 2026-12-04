@@ -3,21 +3,6 @@
   "attribution": "3D models re-hosted by UFO@home, each under its own author's licence",
   "models": [
     {
-      "id": "kenney-car-kit-sedan",
-      "kind": "vehicle",
-      "name": "Saloon car (generic, stylised)",
-      "parameters": { "lightRigs": ["car-headlights", "car-hazards"] },
-      "file": "kenney-car-kit/sedan.glb",
-      "headingOffsetDeg": 180,
-      "sizeM": { "widthM": 1.8, "lengthM": 4.6, "heightM": 1.45 },
-      "credit": {
-        "title": "Car Kit 3.1 — sedan",
-        "author": "Kenney",
-        "license": "CC0 1.0",
-        "sourceUrl": "https://kenney.nl/assets/car-kit"
-      }
-    },
-    {
       "id": "tonielpro-peugeot-expert-2012",
       "kind": "vehicle",
       "name": "Peugeot Expert van, 2012 (cab, side windows, seats and dashboard)",
@@ -46,21 +31,6 @@
         "author": "tonielpro520",
         "license": "CC BY 4.0",
         "sourceUrl": "https://sketchfab.com/3d-models/2012-peugeot-expert-685aadd153804845a8f022d3e9ea4a0f"
-      }
-    },
-    {
-      "id": "kenney-car-kit-police",
-      "kind": "vehicle",
-      "name": "Patrol car (generic, stylised)",
-      "parameters": { "lightRigs": ["car-headlights", "car-hazards", "emergency-beacons"] },
-      "file": "kenney-car-kit/police.glb",
-      "headingOffsetDeg": 180,
-      "sizeM": { "widthM": 1.8, "lengthM": 4.6, "heightM": 1.45 },
-      "credit": {
-        "title": "Car Kit 3.1 — police",
-        "author": "Kenney",
-        "license": "CC0 1.0",
-        "sourceUrl": "https://kenney.nl/assets/car-kit"
       }
     },
     {

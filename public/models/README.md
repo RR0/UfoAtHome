@@ -63,7 +63,7 @@ not guaranteed to last, take a copy, keep the credit with it, and serve it from 
    kept byte-for-byte as its author published it rather than rewritten to embed them.
 4. Drop the `.glb` in this directory, add its entry to `index.json`, and record where it came from
    in the `credit`. Keep the author's own licence file beside it (see
-   `kenney-car-kit.License.txt`) — a licence quoted in a JSON field is a summary, the file is the
+   `kenney-city-kit-suburban/License.txt`) — a licence quoted in a JSON field is a summary, the file is the
    grant.
 
 ## What is in here today
@@ -72,7 +72,7 @@ One or more stylised low-poly models for every decor kind:
 
 | Kind | Entries | Source |
 | --- | --- | --- |
-| vehicle | patrol car, saloon | Kenney, Car Kit 3.1 (CC0) |
+| vehicle | Peugeot Expert van 2012, Pontiac GTO 1965 (realistic, with their cabins) | tonielpro520 (CC BY 4.0), Ddiaz Design (CC BY-NC-SA 4.0) |
 | building | detached house | Kenney, City Kit Suburban 2.0 (CC0) |
 | tree | realistic broadleaf trees, pines and a juniper (see "The trees" below) | Jungle Jim, Jagobo, Nicholas-3D (CC BY 4.0) |
 | streetlight | curved-arm street lamp | Kenney, City Kit Roads 2.0 (CC0) |

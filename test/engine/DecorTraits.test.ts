@@ -11,7 +11,7 @@ describe("DecorTraits", () => {
 
   it("offers a vehicle the setting of its lights, drawn as a model or not, and nothing else the setting of its lights", () => {
     expect(DecorTraits.of({ kind: "vehicle" }).headlights).toBe(true)
-    expect(DecorTraits.of({ kind: "vehicle", model: { id: "kenney-car-kit-sedan" } }).headlights).toBe(true)
+    expect(DecorTraits.of({ kind: "vehicle", model: { id: "ddiaz-pontiac-gto-1965" } }).headlights).toBe(true)
     expect(DecorTraits.of({ kind: "streetlight" }).headlights).toBe(false)
     expect(DecorTraits.of({ kind: "aircraft" }).headlights).toBe(false)
   })
@@ -29,7 +29,7 @@ describe("DecorTraits", () => {
 
   it("keeps a car's headlights switch for its built-in shape only, and its lamp rigs for both", () => {
     expect(DecorTraits.of({ kind: "vehicle" })).toMatchObject({ lit: true, lights: true, windows: true, color: true })
-    expect(DecorTraits.of({ kind: "vehicle", model: { id: "kenney-car-kit-sedan" } })).toMatchObject({ lit: false, lights: true, windows: false, color: false })
+    expect(DecorTraits.of({ kind: "vehicle", model: { id: "ddiaz-pontiac-gto-1965" } })).toMatchObject({ lit: false, lights: true, windows: false, color: false })
   })
 
   it("keeps a street lamp's switch whatever it is drawn as", () => {

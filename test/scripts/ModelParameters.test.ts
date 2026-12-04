@@ -106,7 +106,7 @@ describe("the settings the catalogue's models publish", () => {
     }
     const airliners = catalogue.filter(entry => /^(amvlab-|poly-google-airliner)/.test(entry.id))
     for (const entry of airliners) expect(entry.parameters?.lightRigs, entry.id).toEqual(["airliner"])
-    expect(catalogue.find(entry => entry.id === "kenney-car-kit-sedan")!.parameters!.lightRigs).not.toContain("emergency-beacons")
+    expect(catalogue.find(entry => entry.id === "ddiaz-pontiac-gto-1965")!.parameters!.lightRigs).not.toContain("emergency-beacons")
   })
 })
 

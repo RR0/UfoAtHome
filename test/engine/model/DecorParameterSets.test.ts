@@ -48,8 +48,8 @@ describe("DecorParameterSets", () => {
   })
 
   test("a vehicle is heard running or not, and how loud, whatever it is drawn as", () => {
-    expect(keys("vehicle", { model: { id: "kenney-car-kit-sedan" } })).toEqual(["engine.kind", "engine.noise"])
-    const noise = DecorParameterSets.of({ kind: "vehicle", model: { id: "kenney-car-kit-sedan" } })!.parameters.find(spec => spec.key === "engine.noise")!
+    expect(keys("vehicle", { model: { id: "ddiaz-pontiac-gto-1965" } })).toEqual(["engine.kind", "engine.noise"])
+    const noise = DecorParameterSets.of({ kind: "vehicle", model: { id: "ddiaz-pontiac-gto-1965" } })!.parameters.find(spec => spec.key === "engine.noise")!
     // Its loudness means nothing for a parked car: it is not drawn until there is an engine.
     expect(noise.visibleWhen!({})).toBe(false)
     expect(noise.visibleWhen!({ engine: { kind: "van" } })).toBe(true)
