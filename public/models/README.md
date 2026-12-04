@@ -75,6 +75,7 @@ One or more models for every decor kind, realistic where one has been found:
 | vehicle | Peugeot Expert van 2012, Pontiac GTO 1965 (realistic, with their cabins) | tonielpro520 (CC BY 4.0), Ddiaz Design (CC BY-NC-SA 4.0) |
 | building | wooden farmhouse with a porch (realistic) | Mehdi Shahsavan (CC BY 4.0) |
 | tree | realistic broadleaf trees, pines and a juniper (see "The trees" below) | Jungle Jim, Jagobo, Nicholas-3D (CC BY 4.0) |
+| shrub | rosemary willow shrubs, two in leaf and two leafless (see "The trees" below) | PlantCatalog (CC BY 4.0) |
 | streetlight | curved-arm street lamp | Kenney, City Kit Roads 2.0 (CC0) |
 | aircraft | narrow-body airliner | Poly by Google (CC BY 3.0) |
 | observer, entity | five realistic people in plain country clothes, drawn by default (an observer or an entity that names no model is one of them, picked by its id: never a built-in shape) | MakeHuman system assets (CC0), built by `scripts/people/build_people.py` |
@@ -144,6 +145,13 @@ A tree that names no model is drawn as one of thirteen broadleaf trees, picked b
 in the catalogue and drawn only when a recording names them: a conifer says so by naming one
 (`jagobo-tree-pine-a`, `jagobo-tree-pine-b`, `jagobo-tree-juniper`). The bush of the
 first collection is a `shrub` of the catalogue, drawn by nobody until a recording names it.
+
+Four shrubs of PlantCatalog's "Realistic HD Rosemary willow" series (`plantcatalog-rosemary-willow/`, CC BY 4.0) are `shrub`s of the
+catalogue too, drawn only when a recording names them: two in leaf (`…-summer-7`, about a metre wide and 0.9 m high, and `…-summer-27`)
+and two leafless (`…-winter-69`, `…-winter-70`). A willow of the Alps stands in for a shrub of the same port, Socorro's greasewood:
+the right size and habit, not the species. `scripts/build-plant-catalog-shrubs.ts` takes each from 35 000 to 76 000 triangles to
+3 000 to 6 000, the leaves cut out. Their leaves and their wood each take a colour (`foliageColor`, `barkColor`), which multiplies the
+picture's own: white keeps it, a near black chars the wood of a burnt shrub.
 
 Each collection was one scene of a few trees (11 and 14 MB for the first two): `scripts/build-realistic-trees.ts` splits it into
 one file per tree, simplified to a few thousand triangles, with 256 px bark and 512 px leaf sheets, the leaves

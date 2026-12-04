@@ -302,6 +302,150 @@
       }
     },
     {
+      "id": "plantcatalog-rosemary-willow-summer-7",
+      "kind": "shrub",
+      "name": "Rosemary willow 7, in leaf, low and dense (realistic)",
+      "parameters": {
+        "parameters": [
+          {
+            "type": "colour",
+            "key": "foliageColor",
+            "fallback": "#ffffff",
+            "label": { "en": "Foliage colour", "fr": "Couleur du feuillage", "es": "Color del follaje", "it": "Colore del fogliame" },
+            "hint": {
+              "en": "A colour the leaves' own is multiplied by: white keeps it, a yellow dries them. The wood keeps its own.",
+              "fr": "Une couleur qui multiplie celle des feuilles : le blanc la garde, un jaune les dessèche. Le bois garde la sienne.",
+              "es": "Un color que multiplica el de las hojas: el blanco lo conserva, un amarillo las seca. La madera conserva el suyo.",
+              "it": "Un colore che moltiplica quello delle foglie: il bianco lo mantiene, un giallo le secca. Il legno mantiene il suo."
+            }
+          },
+          {
+            "type": "colour",
+            "key": "barkColor",
+            "fallback": "#ffffff",
+            "label": { "en": "Wood colour", "fr": "Couleur du bois", "es": "Color de la madera", "it": "Colore del legno" },
+            "hint": {
+              "en": "A colour the bark, twigs and cut ends are multiplied by: white keeps theirs, a near black chars them, as a fire leaves a shrub.",
+              "fr": "Une couleur qui multiplie celle de l'écorce, des rameaux et des coupes : le blanc garde la leur, un presque noir les charbonne, comme un feu laisse un buisson.",
+              "es": "Un color que multiplica el de la corteza, las ramillas y los cortes: el blanco conserva el suyo, un casi negro los carboniza, como deja un fuego un arbusto.",
+              "it": "Un colore che moltiplica quello della corteccia, dei rametti e dei tagli: il bianco mantiene il loro, un quasi nero li carbonizza, come un fuoco lascia un arbusto."
+            }
+          }
+        ],
+        "bindings": { "foliageColor": { "materials": ["^leaves-"] }, "barkColor": { "materials": ["^bark-"] } }
+      },
+      "file": "plantcatalog-rosemary-willow/summer-7.glb",
+      "sizeM": { "widthM": 1.13, "lengthM": 1.06, "heightM": 0.89 },
+      "credit": {
+        "title": "Realistic HD Rosemary willow (7/99)",
+        "author": "PlantCatalog",
+        "license": "CC BY 4.0",
+        "sourceUrl": "https://sketchfab.com/3d-models/realistic-hd-rosemary-willow-799-0be4a440cf614af28c3487fbd5537c1c"
+      }
+    },
+    {
+      "id": "plantcatalog-rosemary-willow-summer-27",
+      "kind": "shrub",
+      "name": "Rosemary willow 27, in leaf, wide (realistic)",
+      "parameters": {
+        "parameters": [
+          {
+            "type": "colour",
+            "key": "foliageColor",
+            "fallback": "#ffffff",
+            "label": { "en": "Foliage colour", "fr": "Couleur du feuillage", "es": "Color del follaje", "it": "Colore del fogliame" },
+            "hint": {
+              "en": "A colour the leaves' own is multiplied by: white keeps it, a yellow dries them. The wood keeps its own.",
+              "fr": "Une couleur qui multiplie celle des feuilles : le blanc la garde, un jaune les dessèche. Le bois garde la sienne.",
+              "es": "Un color que multiplica el de las hojas: el blanco lo conserva, un amarillo las seca. La madera conserva el suyo.",
+              "it": "Un colore che moltiplica quello delle foglie: il bianco lo mantiene, un giallo le secca. Il legno mantiene il suo."
+            }
+          },
+          {
+            "type": "colour",
+            "key": "barkColor",
+            "fallback": "#ffffff",
+            "label": { "en": "Wood colour", "fr": "Couleur du bois", "es": "Color de la madera", "it": "Colore del legno" },
+            "hint": {
+              "en": "A colour the bark, twigs and cut ends are multiplied by: white keeps theirs, a near black chars them, as a fire leaves a shrub.",
+              "fr": "Une couleur qui multiplie celle de l'écorce, des rameaux et des coupes : le blanc garde la leur, un presque noir les charbonne, comme un feu laisse un buisson.",
+              "es": "Un color que multiplica el de la corteza, las ramillas y los cortes: el blanco conserva el suyo, un casi negro los carboniza, como deja un fuego un arbusto.",
+              "it": "Un colore che moltiplica quello della corteccia, dei rametti e dei tagli: il bianco mantiene il loro, un quasi nero li carbonizza, come un fuoco lascia un arbusto."
+            }
+          }
+        ],
+        "bindings": { "foliageColor": { "materials": ["^leaves-"] }, "barkColor": { "materials": ["^bark-"] } }
+      },
+      "file": "plantcatalog-rosemary-willow/summer-27.glb",
+      "sizeM": { "widthM": 1.34, "lengthM": 1.33, "heightM": 1.12 },
+      "credit": {
+        "title": "Realistic HD Rosemary willow (27/99)",
+        "author": "PlantCatalog",
+        "license": "CC BY 4.0",
+        "sourceUrl": "https://sketchfab.com/3d-models/realistic-hd-rosemary-willow-2799-df67ee7329244e16a350c4e7fe313130"
+      }
+    },
+    {
+      "id": "plantcatalog-rosemary-willow-winter-69",
+      "kind": "shrub",
+      "name": "Rosemary willow 69, leafless, open (realistic)",
+      "parameters": {
+        "parameters": [
+          {
+            "type": "colour",
+            "key": "barkColor",
+            "fallback": "#ffffff",
+            "label": { "en": "Wood colour", "fr": "Couleur du bois", "es": "Color de la madera", "it": "Colore del legno" },
+            "hint": {
+              "en": "A colour the bark, twigs and cut ends are multiplied by: white keeps theirs, a near black chars them, as a fire leaves a shrub.",
+              "fr": "Une couleur qui multiplie celle de l'écorce, des rameaux et des coupes : le blanc garde la leur, un presque noir les charbonne, comme un feu laisse un buisson.",
+              "es": "Un color que multiplica el de la corteza, las ramillas y los cortes: el blanco conserva el suyo, un casi negro los carboniza, como deja un fuego un arbusto.",
+              "it": "Un colore che moltiplica quello della corteccia, dei rametti e dei tagli: il bianco mantiene il loro, un quasi nero li carbonizza, come un fuoco lascia un arbusto."
+            }
+          }
+        ],
+        "bindings": { "barkColor": { "materials": ["^bark-"] } }
+      },
+      "file": "plantcatalog-rosemary-willow/winter-69.glb",
+      "sizeM": { "widthM": 1.16, "lengthM": 1.09, "heightM": 0.88 },
+      "credit": {
+        "title": "Realistic HD Rosemary willow (69/99)",
+        "author": "PlantCatalog",
+        "license": "CC BY 4.0",
+        "sourceUrl": "https://sketchfab.com/3d-models/realistic-hd-rosemary-willow-6999-87991da39c59422bb51de636e4bb023f"
+      }
+    },
+    {
+      "id": "plantcatalog-rosemary-willow-winter-70",
+      "kind": "shrub",
+      "name": "Rosemary willow 70, leafless, low and twiggy (realistic)",
+      "parameters": {
+        "parameters": [
+          {
+            "type": "colour",
+            "key": "barkColor",
+            "fallback": "#ffffff",
+            "label": { "en": "Wood colour", "fr": "Couleur du bois", "es": "Color de la madera", "it": "Colore del legno" },
+            "hint": {
+              "en": "A colour the bark, twigs and cut ends are multiplied by: white keeps theirs, a near black chars them, as a fire leaves a shrub.",
+              "fr": "Une couleur qui multiplie celle de l'écorce, des rameaux et des coupes : le blanc garde la leur, un presque noir les charbonne, comme un feu laisse un buisson.",
+              "es": "Un color que multiplica el de la corteza, las ramillas y los cortes: el blanco conserva el suyo, un casi negro los carboniza, como deja un fuego un arbusto.",
+              "it": "Un colore che moltiplica quello della corteccia, dei rametti e dei tagli: il bianco mantiene il loro, un quasi nero li carbonizza, come un fuoco lascia un arbusto."
+            }
+          }
+        ],
+        "bindings": { "barkColor": { "materials": ["^bark-"] } }
+      },
+      "file": "plantcatalog-rosemary-willow/winter-70.glb",
+      "sizeM": { "widthM": 1.69, "lengthM": 1.69, "heightM": 1.42 },
+      "credit": {
+        "title": "Realistic HD Rosemary willow (70/99)",
+        "author": "PlantCatalog",
+        "license": "CC BY 4.0",
+        "sourceUrl": "https://sketchfab.com/3d-models/realistic-hd-rosemary-willow-7099-434afba12dc045309345a520e457134b"
+      }
+    },
+    {
       "id": "jagobo-tree-maple-a",
       "kind": "tree",
       "name": "Maple A (realistic)",

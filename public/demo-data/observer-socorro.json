@@ -4697,6 +4697,13 @@
         "widthM": 1.1,
         "lengthM": 1.1,
         "heightM": 0.9
+      },
+      "headingDeg": 228,
+      "model": {
+        "id": "plantcatalog-rosemary-willow-winter-69"
+      },
+      "modelParameters": {
+        "barkColor": "#2a2522"
       }
     },
     {
@@ -4714,6 +4721,13 @@
         "widthM": 1.1,
         "lengthM": 1.1,
         "heightM": 0.9
+      },
+      "headingDeg": 5,
+      "model": {
+        "id": "plantcatalog-rosemary-willow-winter-70"
+      },
+      "modelParameters": {
+        "barkColor": "#2a2522"
       }
     },
     {
@@ -4731,6 +4745,13 @@
         "widthM": 1.1,
         "lengthM": 1.1,
         "heightM": 0.9
+      },
+      "headingDeg": 142,
+      "model": {
+        "id": "plantcatalog-rosemary-willow-winter-69"
+      },
+      "modelParameters": {
+        "barkColor": "#2a2522"
       }
     },
     {
@@ -4748,6 +4769,13 @@
         "widthM": 1.1,
         "lengthM": 1.1,
         "heightM": 0.9
+      },
+      "headingDeg": 280,
+      "model": {
+        "id": "plantcatalog-rosemary-willow-winter-70"
+      },
+      "modelParameters": {
+        "barkColor": "#2a2522"
       }
     },
     {
@@ -4765,6 +4793,10 @@
         "widthM": 0.76,
         "lengthM": 0.76,
         "heightM": 0.61
+      },
+      "headingDeg": 138,
+      "model": {
+        "id": "plantcatalog-rosemary-willow-summer-7"
       }
     },
     {
@@ -4782,6 +4814,10 @@
         "widthM": 0.69,
         "lengthM": 0.69,
         "heightM": 0.55
+      },
+      "headingDeg": 275,
+      "model": {
+        "id": "plantcatalog-rosemary-willow-summer-27"
       }
     },
     {
@@ -4799,6 +4835,10 @@
         "widthM": 0.93,
         "lengthM": 0.93,
         "heightM": 0.74
+      },
+      "headingDeg": 52,
+      "model": {
+        "id": "plantcatalog-rosemary-willow-summer-7"
       }
     },
     {
@@ -4816,6 +4856,10 @@
         "widthM": 0.94,
         "lengthM": 0.94,
         "heightM": 0.75
+      },
+      "headingDeg": 190,
+      "model": {
+        "id": "plantcatalog-rosemary-willow-summer-27"
       }
     },
     {
@@ -4833,6 +4877,10 @@
         "widthM": 1.13,
         "lengthM": 1.13,
         "heightM": 0.9
+      },
+      "headingDeg": 328,
+      "model": {
+        "id": "plantcatalog-rosemary-willow-summer-7"
       }
     },
     {
@@ -4850,6 +4898,10 @@
         "widthM": 0.87,
         "lengthM": 0.87,
         "heightM": 0.7
+      },
+      "headingDeg": 105,
+      "model": {
+        "id": "plantcatalog-rosemary-willow-summer-27"
       }
     },
     {
@@ -4867,6 +4919,10 @@
         "widthM": 0.97,
         "lengthM": 0.97,
         "heightM": 0.78
+      },
+      "headingDeg": 242,
+      "model": {
+        "id": "plantcatalog-rosemary-willow-summer-7"
       }
     },
     {
@@ -4884,6 +4940,10 @@
         "widthM": 1.25,
         "lengthM": 1.25,
         "heightM": 1.0
+      },
+      "headingDeg": 20,
+      "model": {
+        "id": "plantcatalog-rosemary-willow-summer-27"
       }
     },
     {
@@ -4901,6 +4961,10 @@
         "widthM": 0.8,
         "lengthM": 0.8,
         "heightM": 0.64
+      },
+      "headingDeg": 158,
+      "model": {
+        "id": "plantcatalog-rosemary-willow-summer-7"
       }
     },
     {
@@ -4918,6 +4982,10 @@
         "widthM": 0.82,
         "lengthM": 0.82,
         "heightM": 0.66
+      },
+      "headingDeg": 295,
+      "model": {
+        "id": "plantcatalog-rosemary-willow-summer-27"
       }
     },
     {
@@ -4935,6 +5003,10 @@
         "widthM": 1.1,
         "lengthM": 1.1,
         "heightM": 0.88
+      },
+      "headingDeg": 72,
+      "model": {
+        "id": "plantcatalog-rosemary-willow-summer-7"
       }
     },
     {
@@ -4952,6 +5024,10 @@
         "widthM": 0.74,
         "lengthM": 0.74,
         "heightM": 0.59
+      },
+      "headingDeg": 210,
+      "model": {
+        "id": "plantcatalog-rosemary-willow-summer-27"
       }
     },
     {
@@ -4969,6 +5045,10 @@
         "widthM": 0.64,
         "lengthM": 0.64,
         "heightM": 0.51
+      },
+      "headingDeg": 348,
+      "model": {
+        "id": "plantcatalog-rosemary-willow-summer-7"
       }
     },
     {
@@ -4986,6 +5066,10 @@
         "widthM": 0.98,
         "lengthM": 0.98,
         "heightM": 0.78
+      },
+      "headingDeg": 125,
+      "model": {
+        "id": "plantcatalog-rosemary-willow-summer-27"
       }
     }
   ],
