@@ -1,4 +1,4 @@
-import { DirectionalLight, PointLight, type Object3D, Vector3 } from "three"
+import { DirectionalLight, PointLight, SpotLight, type Object3D, Vector3 } from "three"
 
 /**
  * Something that gives out light near enough to light what is round it from where it is: a sky lantern, a craft's flame. What it is, where
@@ -11,6 +11,11 @@ export interface NearEmitter {
   readonly candela: number
   /** The colour of its light, any scale (only the hue is kept). */
   readonly colour: readonly [number, number, number]
+  /**
+   * The way a luminous surface looks out (a lit window), a unit vector in the scene: it gives its `candela` straight out, that times cos θ at an
+   * angle θ from it, and nothing behind it. Absent, it gives the same all round (a lantern, a flame).
+   */
+  readonly facing?: Vector3
 }
 
 /**
@@ -60,6 +65,12 @@ export interface FarShadow {
 export class EmitterLights {
   /** How many near emitters light the scene at once: the ones that light the observer most. Past them, a further one lights it a hundredth as much. */
   static readonly NEAR = 4
+  /**
+   * How many near surfaces that look one way (lit windows) light the scene at once: the ones nearest the observer for what they give, which light
+   * the street they look at. Spot lights opened to a half-space with a full penumbra, which falls off as 3cos²θ - 2cos³θ: within a tenth of a
+   * lit surface's cos θ but at grazing angles.
+   */
+  static readonly FACING = 4
   /** How many far ones: a bolide and a re-entry at the same instant is already rare. */
   static readonly FAR = 2
   /** How far off a far emitter's light is put, in the direction it comes from: past anything it lights. */
@@ -80,7 +91,7 @@ export class EmitterLights {
     AuroraSystem: "emitters: an aurora, far, as one source where it is brightest, of the magnitude its whole sky gives (see AuroraSimulation.lightGround)",
     CloudSystem: "none: clouds are lit, they do not give out light",
     LayeredCloudSystem: "none: clouds are lit, they do not give out light",
-    DecorSystem: "own lights: the streetlamps, with shadows for the nearest (SceneRenderer.addStreetlightLight); NOT YET its lesser lamps (traffic lights, a car's rear lights), drawn lit but lighting nothing",
+    DecorSystem: "own lights: the streetlamps, with shadows for the nearest (SceneRenderer.addStreetlightLight); emitters: the lit windows of facades, facing out (see SceneRenderer.castWindowLight), and the room of the witness's window lit by its lamp (DecorSystem.setRoomLight); NOT YET its lesser lamps (traffic lights, a car's rear lights), drawn lit but lighting nothing",
     RoadSystem: "own lights: the lamps it places along a street are the decor's streetlamps (see DecorSystem)",
     RailwaySystem: "none: rails mirror the lamps, they give out no light",
     ContrailSystem: "none: a contrail is lit by the Sun, it gives out no light",
@@ -99,6 +110,7 @@ export class EmitterLights {
   }
 
   private near?: PointLight[]
+  private facing?: SpotLight[]
   private far?: DirectionalLight[]
   private readonly nearBy = new Map<string, readonly NearEmitter[]>()
   private readonly farBy = new Map<string, readonly FarEmitter[]>()
@@ -124,10 +136,29 @@ export class EmitterLights {
     const near = [...this.nearBy.values()].flat()
     const far = [...this.farBy.values()].flat()
     const perLux = this.sceneUnitsPerLux()
-    if (near.length > 0 || this.near) {
+    const atEye = (emitter: NearEmitter) => eye ? emitter.candela / Math.max(emitter.position.distanceToSquared(eye), 1e-6) : emitter.candela
+    const facing = near.filter(emitter => emitter.facing)
+    if (facing.length > 0 || this.facing) {
+      this.facing ??= this.build(EmitterLights.FACING, () => new SpotLight(0xffffff, 0, 0, Math.PI / 2, 1, 2))
+      const ranked = facing.sort((a, b) => atEye(b) - atEye(a))
+      this.facing.forEach((light, index) => {
+        const emitter = ranked[index]
+        if (!emitter) {
+          light.intensity = 0
+          return
+        }
+        light.position.copy(emitter.position)
+        light.target.position.copy(emitter.position).add(emitter.facing!)
+        light.target.updateMatrixWorld()
+        const luminance = EmitterLights.luminanceOf(emitter.colour)
+        light.color.setRGB(emitter.colour[0] / luminance, emitter.colour[1] / luminance, emitter.colour[2] / luminance)
+        light.intensity = emitter.candela * perLux
+      })
+    }
+    const all = near.filter(emitter => !emitter.facing)
+    if (all.length > 0 || this.near) {
       this.near ??= this.build(EmitterLights.NEAR, () => new PointLight(0xffffff, 0, 0, 2))
-      const atEye = (emitter: NearEmitter) => eye ? emitter.candela / Math.max(emitter.position.distanceToSquared(eye), 1e-6) : emitter.candela
-      const ranked = near.sort((a, b) => atEye(b) - atEye(a))
+      const ranked = all.sort((a, b) => atEye(b) - atEye(a))
       this.near.forEach((light, index) => {
         const emitter = ranked[index]
         if (!emitter) {
@@ -182,8 +213,8 @@ export class EmitterLights {
   }
 
   /** The lights, for what has to leave them out (none until something glowed). */
-  get all(): readonly (PointLight | DirectionalLight)[] {
-    return [...(this.near ?? []), ...(this.far ?? [])]
+  get all(): readonly (PointLight | SpotLight | DirectionalLight)[] {
+    return [...(this.near ?? []), ...(this.facing ?? []), ...(this.far ?? [])]
   }
 
   /** The far lights, the first of which (the brightest, once ranked) casts the shadow. */
@@ -209,12 +240,12 @@ export class EmitterLights {
     return lights
   }
 
-  private build<T extends PointLight | DirectionalLight>(count: number, make: () => T): T[] {
+  private build<T extends PointLight | SpotLight | DirectionalLight>(count: number, make: () => T): T[] {
     return Array.from({ length: count }, () => {
       const light = make()
       light.name = "emitter-light"
       this.parent.add(light)
-      if (light instanceof DirectionalLight) this.parent.add(light.target)
+      if (light instanceof DirectionalLight || light instanceof SpotLight) this.parent.add(light.target)
       return light
     })
   }

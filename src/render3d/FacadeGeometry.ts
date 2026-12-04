@@ -4,6 +4,26 @@ import type { FacadeWindow, FacadeWindowPlace } from "../engine/model/Decor.js"
 import { FacadeLayout, FacadeWindows } from "../engine/model/FacadeLayout.js"
 
 /**
+ * A window of a facade as a source of light (see DecorSystem.windowCandela): the middle of its glass and the way it looks out, in the building's
+ * frame, the area of its glass, and the rank and the state its tile has in the attributes the shader reads, so that what lights the street is
+ * the window the street sees lit.
+ */
+export interface FacadeWindowSource {
+  readonly x: number
+  readonly y: number
+  readonly z: number
+  /** Out of the wall, a unit vector on the ground plane: [east-west, north-south] as the frame has them. */
+  readonly outward: readonly [number, number]
+  readonly areaM2: number
+  /** See FacadeGeometry's rank: stretched afterwards for a place closed at night (see DecorSystem.buildFacade). */
+  rank: number
+  readonly light: readonly [number, number, number]
+  readonly cover: readonly [number, number, number]
+  /** The window the witness stands at: its room is lit from it (see DecorSystem.roomLight). */
+  readonly witness: boolean
+}
+
+/**
  * The walls of a building at its real size: four faces, each cut into bays of about three metres and into floors of about three, every bay
  * mapped to a variant of the facade picture (see FacadeTexture), so that a house of any size has windows the size of windows. A door is on the
  * ground floor of the front face, in the middle bay; the other faces have windows only. The top is plain: the roof covers it, or it is the flat roof.
@@ -58,6 +78,7 @@ export class FacadeGeometry {
     const ranks: number[] = []
     const lights: number[] = []
     const covers: number[] = []
+    const sources: FacadeWindowSource[] = []
     const lancet = kind === "lancet"
     const layout = new FacadeLayout(widthM, lengthM, heightM, lancet, storeyM)
     const floor = layout.floorM
@@ -86,6 +107,15 @@ export class FacadeGeometry {
           const rank = FacadeTexture.isWindow(tile) ? FacadeGeometry.hash(seed, tileIndex * 18) : 2
           tileIndex++
           const state = FacadeGeometry.stateOf(FacadeTexture.isWindow(tile) ? FacadeWindows.find(windows, place) : undefined)
+          if (FacadeTexture.isWindow(tile) && rank < 2) {
+            const glass = FacadeTexture.glassOf(tile)
+            const across = bay * (at + (glass.u0 + glass.u1) / 2)
+            const { outward } = layout.frameOf(faceName)
+            sources.push({
+              x: start[0] + direction[0] * across, y: (level + (glass.v0 + glass.v1) / 2) * floor, z: start[1] + direction[1] * across, outward,
+              areaM2: (glass.u1 - glass.u0) * bay * (glass.v1 - glass.v0) * floor, rank, light: state.light, cover: state.cover, witness: cutHere
+            })
+          }
           const u0 = tile / FacadeTexture.TILES + 0.002
           const u1 = (tile + 1) / FacadeTexture.TILES - 0.002
           /** A rectangle of the tile, from (a0, b0) to (a1, b1) across and up it as fractions, at its place on the wall and in the picture. */
@@ -135,6 +165,7 @@ export class FacadeGeometry {
     geometry.setAttribute("windowLight", new Float32BufferAttribute(lights, 3))
     geometry.setAttribute("windowCover", new Float32BufferAttribute(covers, 3))
     geometry.computeVertexNormals()
+    geometry.userData.windows = sources
     return geometry
   }
 }

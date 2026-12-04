@@ -77,6 +77,7 @@ import { CutoutCoverage } from "./CutoutCoverage.js"
 import { FiniteLight } from "./FiniteLight.js"
 import { RetinalBleaching, type BleachingSource } from "./RetinalBleaching.js"
 import { EmitterLights, type FarEmitter } from "./EmitterLights.js"
+import type { FacadeWindowSource } from "./FacadeGeometry.js"
 import { PhoneDevelopment } from "../engine/instrument/PhoneDevelopment.js"
 import { BRIGHT_STARS } from "../engine/astronomy/brightStarCatalog.js"
 import type { BrightStar } from "../engine/astronomy/brightStarCatalog.js"
@@ -2811,6 +2812,8 @@ export class SceneRenderer {
       else if (!this.reuseLoadedDecorModel(object, group)) void this.awaitArrival(this.loadDecorModel(object, this.decorModelToken))
     }
     this.decorLamps = SceneRenderer.lampsOf(this.decorGroups.values())
+    this.facadeMeshes = SceneRenderer.facadesOf(this.decorGroups.values())
+    this.facadeRoom = this.facadeMeshes.map(mesh => mesh.parent?.getObjectByName(DecorSystem.ROOM_NAME)).find(room => room !== undefined)
     this.layStreetsIfWallsMoved(decor)
     // The code of the beams comes in only for a scene that has a vehicle, and a scene that has none never asks for it.
     if (decor.some(candidate => candidate.kind === "vehicle")) void this.loadHeadlights()
@@ -4272,6 +4275,72 @@ export class SceneRenderer {
     this.headlightSystem.aim("observer", mode, origin, forward, OBSERVER_HEADLIGHT_HALF_TRACK_M, this.relativeScale, this.headlightScatterPerM())
   }
 
+  /** The walls of the buildings drawn with a facade, whose lit windows light what they look at (see castWindowLight). */
+  private facadeMeshes: Mesh[] = []
+  /** The room of the window the witness stands at, if they stand at one (see DecorSystem.addFacadeRoom). */
+  private facadeRoom?: Object3D
+
+  /**
+   * What an eye adapts to in the witness's room with its lamp lit, from what it adapts to outside (`outside`, cd/m²): the room fills the half of the
+   * world they face but the window, and the eye adapts to the logarithmic mean of what it sees. Seen from a room lit at some fifty candela a square
+   * metre, a street at a hundredth of one is black: which is why who looks out at night puts the light out.
+   */
+  private adaptedInRoom(outside: number): number {
+    const room = DecorSystem.roomWallLuminance
+    if (!this.facadeRoom || room <= 0 || !(outside > 0)) return outside
+    const share = Math.min(Math.max(this.facadeRoom.userData.outsideShare as number, 0), 1)
+    return Math.exp(share * Math.log(outside) + (1 - share) * Math.log(room))
+  }
+
+  private static facadesOf(groups: Iterable<Group>): Mesh[] {
+    const facades: Mesh[] = []
+    for (const group of groups) group.traverse(part => {
+      if (part instanceof Mesh && part.userData.facade && part.geometry.userData.windows) facades.push(part)
+    })
+    return facades
+  }
+
+  /**
+   * The lit windows light the street they look at, as surfaces that face out (see EmitterLights.FACING), each of the intensity its glass shows
+   * (see DecorSystem.windowCandela): the ones that light round the eye most, which a town's thousands of windows are not all. And the room of the
+   * window the witness stands at is lit by its lamp when the window is lit (see DecorSystem.setRoomLight). The windows lit are the ones the facades
+   * draw lit, at the same share.
+   */
+  private castWindowLight(): void {
+    const share = DecorSystem.litShare
+    const eye = this.camera.position
+    const best: { score: number, candela: number, window: FacadeWindowSource, mesh: Mesh }[] = []
+    let witness: FacadeWindowSource | undefined
+    for (const mesh of this.facadeMeshes) {
+      if (!mesh.visible || !mesh.parent?.visible) continue
+      const windows = mesh.geometry.userData.windows as readonly FacadeWindowSource[]
+      mesh.updateWorldMatrix(true, false)
+      const m = mesh.matrixWorld.elements
+      for (const window of windows) {
+        if (window.witness) witness = window
+        const candela = DecorSystem.windowCandela(window, share)
+        if (candela <= 0) continue
+        const dx = m[0] * window.x + m[4] * window.y + m[8] * window.z + m[12] - eye.x
+        const dy = m[1] * window.x + m[5] * window.y + m[9] * window.z + m[13] - eye.y
+        const dz = m[2] * window.x + m[6] * window.y + m[10] * window.z + m[14] - eye.z
+        const score = candela / Math.max(dx * dx + dy * dy + dz * dz, 1)
+        if (best.length === EmitterLights.FACING && score <= best[best.length - 1].score) continue
+        best.push({ score, candela, window, mesh })
+        best.sort((a, b) => b.score - a.score)
+        if (best.length > EmitterLights.FACING) best.pop()
+      }
+    }
+    DecorSystem.setRoomLight(witness, share, this.relativeScale)
+    this.emitterLights.set("windows", best.map(({ candela, window, mesh }) => {
+      // On the glass, a little out of the wall, so that the wall round it is not lit by it at all.
+      const [ox, oz] = window.outward
+      const position = new Vector3(window.x + ox * SceneRenderer.WINDOW_LIGHT_PROUD_M, window.y, window.z + oz * SceneRenderer.WINDOW_LIGHT_PROUD_M).applyMatrix4(mesh.matrixWorld)
+      return { position, candela, colour: DecorSystem.windowTint(window), facing: new Vector3(ox, 0, oz).transformDirection(mesh.matrixWorld) }
+    }))
+  }
+
+  private static readonly WINDOW_LIGHT_PROUD_M = 0.05
+
   /** Places a real PointLight at a lit streetlight's own lamp-head position, as a CHILD of the
    * decor group rather than a direct scene child at a one-time-computed world position — parented
    * this way, it automatically tracks the group's own position every time updateDecorAnchoring
@@ -5656,10 +5725,12 @@ export class SceneRenderer {
     // metres off, flickering and rising, was caught by each photograph in another state, and the light round the observer jumped by up to
     // three times between photographs, the terrace it was let go from lighting up and going dark as the lanterns rose. A device's meter
     // reads the same photograph (see FrameMeter): it meters the bodies on their own (see meteredBodies), as it always did.
+    // Nor the room of the witness's window, lit by its own lamp (see DecorSystem.setRoomLight): photographed, its walls lit the whole street as
+    // much as the room, the wall across it brighter than the windows in it. The eye adapts to it all the same (see adaptedInRoom).
     const eyeHidden: Object3D[] = [...this.starTiers.map(tier => tier.points),
       ...[...this.bodyMeshes.values()].filter(mesh => mesh instanceof Points),
       ...[this.rainSystem?.points, this.precipitationPoints, this.rainSplashSystem?.points].filter((object): object is Points => object !== undefined),
-      ...this.cabinDecor(), ...this.enclosingDecor(), ...this.decorLamps, ...this.bodySystem.group.children.filter(holder => holder.name.startsWith("body:")),
+      ...this.cabinDecor(), ...this.enclosingDecor(), ...this.decorLamps, ...(this.facadeRoom ? [this.facadeRoom] : []), ...this.bodySystem.group.children.filter(holder => holder.name.startsWith("body:")),
       ...([this.meteorSystem?.object] as (Object3D | undefined)[]).filter((object): object is Object3D => object !== undefined),
       ...[...this.skyEventLayers.values()].filter(layer => layer.simulation?.hiddenFromEye).map(layer => layer.simulation!.object)]
     const scale = this.relativeScale
@@ -5730,7 +5801,7 @@ export class SceneRenderer {
       const lit = !before || moved(before.up, next.up) || moved(before.down, next.down)
       if (lit) this.surroundings = next
       this.eyeSettledVersion = -1
-      const adapted = this.scatteredSky?.adaptToSurroundings(SceneRenderer.adaptingLuminance(Math.exp(light.logAverage) / scale, next.down)) ?? false
+      const adapted = this.scatteredSky?.adaptToSurroundings(this.adaptedInRoom(SceneRenderer.adaptingLuminance(Math.exp(light.logAverage) / scale, next.down))) ?? false
       if (!lit && !adapted) {
         this.eyeSettledVersion = version
         // A held frame may have been waiting for exactly this answer; and one photographed at a
@@ -6014,6 +6085,7 @@ export class SceneRenderer {
     // After the pass exists and before the camera is widened for it: a pixel names a direction
     // under the projection the pass implements, at the field the recording states.
     this.phenomena.setCloudLayers(this.layeredClouds?.volumes ?? [])
+    this.castWindowLight()
     // Every light of what glows (see EmitterLights), from where the eye is now.
     this.emitterLights.cast(this.camera.position)
     this.phenomena.place(

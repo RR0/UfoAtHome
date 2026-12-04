@@ -1,6 +1,6 @@
 import { GrassDetail } from "./terrain/GrassDetail.js"
 import { BackSide, Box3, DoubleSide, BoxGeometry, BufferGeometry, Color, ConeGeometry, CylinderGeometry, Float32BufferAttribute, Group, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, SphereGeometry, Uint32BufferAttribute, Vector3 } from "three"
-import type { Material, Object3D } from "three"
+import type { Material, Object3D, Side } from "three"
 import type { ModelParameters } from "../engine/model/DecorTraits.js"
 import { DecorBase } from "../engine/model/DecorBase.js"
 import { LightRigs } from "../engine/model/LightRig.js"
@@ -11,7 +11,7 @@ import type { RgbColor } from "./skyColors.js"
 import { BridgeGeometry } from "./BridgeGeometry.js"
 import { RoofGeometry } from "./RoofGeometry.js"
 import { StoneSurface } from "./StoneSurface.js"
-import { FacadeGeometry } from "./FacadeGeometry.js"
+import { FacadeGeometry, type FacadeWindowSource } from "./FacadeGeometry.js"
 import { FacadeTexture } from "./FacadeTexture.js"
 import { WireGeometry } from "./WireGeometry.js"
 import { DryStoneWall } from "./DryStoneWall.js"
@@ -1285,6 +1285,7 @@ export class DecorSystem {
       // A window is lit where its rank is under the share of those lit: ranks stretched over a wider span light a smaller share of them, the same rule.
       const ranks = geometry.getAttribute("litRank")
       for (let i = 0; i < ranks.count; i++) ranks.setX(i, ranks.getX(i) / DecorSystem.CLOSED_AT_NIGHT_SHARE)
+      for (const source of geometry.userData.windows as FacadeWindowSource[]) source.rank /= DecorSystem.CLOSED_AT_NIGHT_SHARE
     }
     const material = new MeshLambertMaterial({
       color: new Color(facade.color ?? DecorSystem.PLASTER), map: FacadeTexture.texture(),
@@ -1392,11 +1393,16 @@ ${DecorSystem.WINDOW_STATE_GLSL}`)}`
     const height = layout.floorM
     const depth = DecorSystem.roomDepthOf(layout, place.face)
     const t = ROOM_PANEL_THICKNESS
-    addRoomPanel(room, width, t, depth, 0, t / 2, depth / 2, ROOM_FLOOR_CEILING_COLOR)
-    addRoomPanel(room, width, t, depth, 0, height - t / 2, depth / 2, ROOM_FLOOR_CEILING_COLOR)
-    addRoomPanel(room, width, height, t, 0, height / 2, depth - t / 2, ROOM_WALL_COLOR)
-    addRoomPanel(room, t, height, depth, -(width / 2 - t / 2), height / 2, depth / 2, ROOM_WALL_COLOR)
-    addRoomPanel(room, t, height, depth, width / 2 - t / 2, height / 2, depth / 2, ROOM_WALL_COLOR)
+    const panel = (sizeX: number, sizeY: number, sizeZ: number, x: number, y: number, z: number, color: RgbColor): void => {
+      const mesh = new Mesh(new BoxGeometry(sizeX, sizeY, sizeZ), DecorSystem.roomLitMaterial(color, BackSide))
+      mesh.position.set(x, y, z)
+      room.add(mesh)
+    }
+    panel(width, t, depth, 0, t / 2, depth / 2, ROOM_FLOOR_CEILING_COLOR)
+    panel(width, t, depth, 0, height - t / 2, depth / 2, ROOM_FLOOR_CEILING_COLOR)
+    panel(width, height, t, 0, height / 2, depth - t / 2, ROOM_WALL_COLOR)
+    panel(t, height, depth, -(width / 2 - t / 2), height / 2, depth / 2, ROOM_WALL_COLOR)
+    panel(t, height, depth, width / 2 - t / 2, height / 2, depth / 2, ROOM_WALL_COLOR)
     // The wall round the window, from inside: under its sill, over its head, either side of it.
     const glass = FacadeTexture.glassOf(tile)
     const sill = glass.v0 * height
@@ -1404,13 +1410,14 @@ ${DecorSystem.WINDOW_STATE_GLSL}`)}`
     const side = glass.u0 * width
     const glassWidth = width - 2 * side
     const glassHeight = head - sill
-    addRoomPanel(room, width, sill, t, 0, sill / 2, t / 2, ROOM_WALL_COLOR)
-    addRoomPanel(room, width, height - head, t, 0, (head + height) / 2, t / 2, ROOM_WALL_COLOR)
-    addRoomPanel(room, side, glassHeight, t, -(width - side) / 2, (sill + head) / 2, t / 2, ROOM_WALL_COLOR)
-    addRoomPanel(room, side, glassHeight, t, (width - side) / 2, (sill + head) / 2, t / 2, ROOM_WALL_COLOR)
+    panel(width, sill, t, 0, sill / 2, t / 2, ROOM_WALL_COLOR)
+    panel(width, height - head, t, 0, (head + height) / 2, t / 2, ROOM_WALL_COLOR)
+    panel(side, glassHeight, t, -(width - side) / 2, (sill + head) / 2, t / 2, ROOM_WALL_COLOR)
+    panel(side, glassHeight, t, (width - side) / 2, (sill + head) / 2, t / 2, ROOM_WALL_COLOR)
     const state: FacadeWindow | undefined = FacadeWindows.find(DecorSystem.facadeOf(object)?.windows, place)
     const leaf = (rgb: RgbColor, z: number, opacity = 1): void => {
-      const material = new MeshLambertMaterial({ color: new Color(...rgb), side: DoubleSide })
+      // A curtain is lit by the room it hangs in; a shutter, outside, is not.
+      const material = z > 0 ? DecorSystem.roomLitMaterial(rgb, DoubleSide) : new MeshLambertMaterial({ color: new Color(...rgb), side: DoubleSide })
       if (opacity < 1) Object.assign(material, { transparent: true, opacity, depthWrite: false })
       const mesh = new Mesh(new BoxGeometry(glassWidth, glassHeight, 0.02), material)
       mesh.position.set(0, (sill + head) / 2, z)
@@ -1431,10 +1438,20 @@ ${DecorSystem.WINDOW_STATE_GLSL}`)}`
     }
     // The witness, standing where the eye is put (see occupantView), turned to what they look at.
     const figure = buildObserver()
+    // Lit by the lamp of the room they stand in, as its walls are.
+    figure.traverse(part => {
+      if (part instanceof Mesh && part.material instanceof MeshLambertMaterial) part.material = DecorSystem.roomLitMaterial(part.material.color.toArray() as RgbColor, part.material.side)
+    })
     figure.scale.setScalar(0.72)
     figure.rotation.y = SIDE_YAW_RAD[object.observerFacing ?? place.face] - SIDE_YAW_RAD[place.face]
-    figure.position.set(0, 0, Math.min(BUILDING_OBSERVER_INSET, depth / 2))
+    const inset = Math.min(BUILDING_OBSERVER_INSET, depth / 2)
+    figure.position.set(0, 0, inset)
     room.add(figure)
+    // What the window is of the half of the world the witness faces, from where they stand: the rest of it is their room (see
+    // SceneRenderer.adaptedInRoom). The solid angle of a rectangle seen square on from its middle.
+    const windowSr = 4 * Math.asin(glassWidth * glassHeight / Math.sqrt((glassWidth ** 2 + 4 * inset ** 2) * (glassHeight ** 2 + 4 * inset ** 2)))
+    room.name = DecorSystem.ROOM_NAME
+    room.userData.outsideShare = windowSr / (2 * Math.PI)
     group.add(room)
   }
 
@@ -1476,6 +1493,93 @@ ${DecorSystem.WINDOW_STATE_GLSL}`)}`
   /** The luminance of a lit window in the scene's light, set at every frame: what a candela per square metre is changes with the eye (see SceneRenderer.relativeScale). */
   static setWindowLuminance(relativeScale: number): void {
     DecorSystem.windowLuminance.value = DecorSystem.WINDOW_LUMINANCE_CD_M2 * relativeScale
+  }
+
+  /** The share of the windows lit now (see setLitWindowShare). */
+  static get litShare(): number {
+    return DecorSystem.litWindowShare.value
+  }
+
+  /** What a pane of window glass lets through (see WINDOW_LUMINANCE_CD_M2). */
+  static readonly GLASS_THROUGH = 0.8
+  /** The mean reflectance of the walls of a room (see ROOM_WALL_COLOR). */
+  private static readonly ROOM_WALL_ALBEDO = (ROOM_WALL_COLOR[0] + ROOM_WALL_COLOR[1] + ROOM_WALL_COLOR[2]) / 3
+
+  /** Whether a window is lit at this share of the windows lit, as the facade's shader has it (see WINDOW_STATE_GLSL): stated so, or by its rank. */
+  static windowLitAt(window: FacadeWindowSource, share: number): boolean {
+    return window.light[0] > 0.5 ? true : window.light[0] < -0.5 ? false : window.rank <= share
+  }
+
+  /** How bright the room of a window is lit, against the mean of a town's windows: stated, or the variety of WINDOW_LEVEL_VARIETY_GLSL. */
+  static windowLevel(window: FacadeWindowSource): number {
+    if (window.light[1] > 0) return window.light[1]
+    const f = DecorSystem.fract(window.rank * 97.13)
+    return 0.35 + (2 - 0.35) * f * f
+  }
+
+  /** The colour of the lamp of a window's room, of unit luminance: stated, or the variety of WINDOW_TINT_VARIETY_GLSL. */
+  static windowTint(window: FacadeWindowSource): RgbColor {
+    const cold = window.light[2] > 1.5 || (window.light[2] < 0.5 && DecorSystem.fract(window.rank * 53.71) >= 0.86)
+    return LampColour.ofTemperature(cold ? DecorSystem.COLD_ROOM_LIGHT_K : DecorSystem.ROOM_LIGHT_K)
+  }
+
+  /**
+   * The luminous intensity of a window straight out of it, candela, at this share of the windows lit: the luminance its glass shows (the same
+   * the facade's shader draws it with, see WINDOW_STATE_GLSL) times the area of that glass. A window is a lit surface, so out of its plane, at an
+   * angle θ from straight out, it gives that times cos θ (see EmitterLights' facing emitters): 25 candela for a curtained window of 1.7 m²,
+   * which puts half a lux on the wall across a street ten metres wide, more than the full Moon, and some 65 with no curtain at all.
+   */
+  static windowCandela(window: FacadeWindowSource, share: number): number {
+    if (!DecorSystem.windowLitAt(window, share)) return 0
+    const [curtains, shut, open] = window.cover
+    const through = DecorSystem.CURTAIN_THROUGH
+    const curtained = curtains < -0.5 ? 1 : curtains < 0.5 ? through.none : curtains < 1.5 ? through.sheer : through.opaque
+    return DecorSystem.WINDOW_LUMINANCE_CD_M2 * DecorSystem.windowLevel(window) * curtained * (1 + 0.25 * open) * (1 - shut) * window.areaM2
+  }
+
+  /**
+   * The illuminance of the room of the window a witness stands at, over π, that its walls, its floor, its curtain and the witness give back as
+   * much of as they reflect (see roomLitMaterial): 0 with its lamp out. The room seen bare through its glass is what a lit window shows from the
+   * street without its curtain, WINDOW_LUMINANCE_CD_M2 over what a curtain and the glass let through (some 47 cd/m²), on walls of
+   * ROOM_WALL_ALBEDO: about 250 lux, an evening's room. A room lit evenly is what a room is, its light given back from wall to wall.
+   */
+  static setRoomLight(window: FacadeWindowSource | undefined, share: number, relativeScale: number): void {
+    const room = DecorSystem.roomLight.value
+    if (!window || !DecorSystem.windowLitAt(window, share)) {
+      room.set(0, 0, 0)
+      DecorSystem.roomWallLuminance = 0
+      return
+    }
+    const wallLuminance = DecorSystem.WINDOW_LUMINANCE_CD_M2 * DecorSystem.CURTAIN_THROUGH.none / DecorSystem.GLASS_THROUGH * DecorSystem.windowLevel(window)
+    DecorSystem.roomWallLuminance = wallLuminance
+    const overPi = wallLuminance / DecorSystem.ROOM_WALL_ALBEDO * relativeScale
+    const [r, g, b] = DecorSystem.windowTint(window)
+    room.set(r * overPi, g * overPi, b * overPi)
+  }
+
+  /** The room of the window the witness stands at (see addFacadeRoom). */
+  static readonly ROOM_NAME = "facade-room"
+
+  /** The luminance of the walls of the witness's room, cd/m², 0 with its lamp out (see setRoomLight): what an eye in it adapts to. */
+  static roomWallLuminance = 0
+
+  /** The illuminance over π of the witness's room, per channel, in the scene's light (see setRoomLight). */
+  private static readonly roomLight = { value: new Vector3() }
+
+  /** A surface of the witness's room: lit by the day and the street as any, and by the room's lamp, giving back its colour's share of it. */
+  private static roomLitMaterial(color: RgbColor, side: Side): MeshLambertMaterial {
+    const material = new MeshLambertMaterial({ color: new Color(...color), side })
+    material.onBeforeCompile = shader => {
+      shader.uniforms.uRoomLight = DecorSystem.roomLight
+      shader.fragmentShader = `uniform vec3 uRoomLight;\n${shader.fragmentShader.replace("#include <emissivemap_fragment>",
+        "#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * uRoomLight;")}`
+    }
+    material.customProgramCacheKey = () => "facade-room"
+    return material
+  }
+
+  private static fract(value: number): number {
+    return value - Math.floor(value)
   }
 
   static setLitWindowShare(share: number): void {

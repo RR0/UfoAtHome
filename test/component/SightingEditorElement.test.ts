@@ -4439,9 +4439,9 @@ describe("SightingEditorElement decor group", () => {
     element.sightingData = {
       version: 4,
       timeline: { keyframes: [] },
-      decor: [{ id: "decor-1", kind: "streetlight", eastM: 5, northM: -8, lit: true }]
+      decor: [{ id: "decor-1", kind: "streetlight", eastM: 5, northM: -8, lit: true, title: "Lamp" }]
     }
-    expect(element.sightingData.decor).toEqual([{ id: "decor-1", kind: "streetlight", eastM: 5, northM: -8, lit: true }])
+    expect(element.sightingData.decor).toEqual([{ id: "decor-1", kind: "streetlight", eastM: 5, northM: -8, lit: true, title: "Lamp" }])
   })
 
   it("names a decor object via the Name field, updating both the data and the dropdown label", async () => {
@@ -4588,6 +4588,24 @@ describe("SightingEditorElement decor group", () => {
     item.click()
     expect(building().observerSide).toBeUndefined()
     expect(building().occupiedFloor).toBeUndefined()
+  })
+
+  it("names in the recording each object of the decor that came without a name, so that the name shown is one the file holds", async () => {
+    const element = await mount()
+    element.sightingData = {
+      version: 4, timeline: { keyframes: [] }, durationSeconds: 5,
+      decor: [
+        { id: "a", kind: "building", eastM: 0, northM: 10, headingDeg: 0, lit: false, title: "Building 2" },
+        { id: "opposite", kind: "building", eastM: 5, northM: 10, headingDeg: 0, lit: false },
+        { id: "t", kind: "tree", eastM: 9, northM: 10, headingDeg: 0, lit: false }
+      ]
+    } as never
+    const titles = element.sightingData.decor!.map(object => object.title)
+    expect(titles[0]).toBe("Building 2")
+    expect(titles[1]).toMatch(/ 3$/)
+    expect(titles[2]).toMatch(/ 1$/)
+    const options = [...(element.shadowRoot!.getElementById("decor") as HTMLSelectElement).options].map(option => option.textContent)
+    expect(options).toEqual(titles)
   })
 
   it("takes the witness out of the building they were in when they are put at a window of another: one witness, one place", async () => {

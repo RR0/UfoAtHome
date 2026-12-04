@@ -2494,6 +2494,7 @@ export class SightingEditorElement extends HTMLElement {
     // with a green oval already placed, which every recording then had to delete once the last
     // shape could be deleted and a recording could hold only bodies.
     this.refreshSourceList()
+    this.nameUnnamedDecor()
     this.currentDecorId = this.ufoElement.sighting.decor[0]?.id
     this.refreshDecorList()
     this.currentReferenceId = this.ufoElement.sighting.references[0]?.id
@@ -2668,6 +2669,7 @@ export class SightingEditorElement extends HTMLElement {
     this.currentSourceId = this.ufoElement.sighting.timeline.sourceIds[0] ?? DEFAULT_SOURCE_ID
     this.selectedSourceIds = new Set([this.currentSourceId])
     this.refreshSourceList()
+    this.nameUnnamedDecor()
     this.currentDecorId = this.ufoElement.sighting.decor[0]?.id
     this.refreshDecorList()
     this.currentReferenceId = this.ufoElement.sighting.references[0]?.id
@@ -10397,20 +10399,50 @@ export class SightingEditorElement extends HTMLElement {
     this.sourceSelect.value = this.currentSourceId
   }
 
-  /** Human-readable label for the decor dropdown — a capitalized kind plus its 1-based position
-   * among decor of the same kind (e.g. "Building 1", "Tree 2"), since decor objects have no
-   * name/title field of their own (unlike shapeLabel's shape.title, decor is scenery, not
-   * individually identified). */
-  /** decor.title wins when given (same "shape?.title || sourceId" precedence as shapeLabel) —
-   * falls back to a generic "{kind} {n}" label, since decor has no name of its own until the
-   * observer types one into the Name field. */
+  /** The name of a decor object in the lists and menus: its title, as the recording holds it (same "shape?.title || sourceId" precedence as
+   * shapeLabel). */
   private decorLabel(decor: DecorObject): string {
-    const title = this.said.read(decor.title)
-    if (title) return title
-    const sameKind = this.ufoElement.sighting.decor.filter(d => d.kind === decor.kind)
-    const index = sameKind.indexOf(decor) + 1
-    const kindLabel = this.decorList.kindLabel(decor.kind)
-    return `${kindLabel} ${index}`
+    // Every object has a name of its file (see nameUnnamedDecor): none is shown that the file does not hold. Its id stands for it if it lost it.
+    return this.said.read(decor.title) || decor.id
+  }
+
+  /**
+   * Gives a name, written in the recording, to each object of the decor that came without one ("Building 2"): the name shown is the one the file
+   * holds, never one made up for display alone. Numbered among the objects of its kind, skipping a name another object already has.
+   */
+  private nameUnnamedDecor(): void {
+    const decor = this.ufoElement.sighting.decor
+    // Those of a recording no longer shown are no longer anybody's.
+    for (const object of this.generatedDecorNames.keys()) if (!decor.includes(object)) this.generatedDecorNames.delete(object)
+    const taken = new Set(decor.map(object => this.said.read(object.title)).filter(Boolean))
+    for (const object of decor) {
+      if (this.said.read(object.title)) continue
+      const kindLabel = this.decorList.kindLabel(object.kind)
+      let n = decor.filter(other => other.kind === object.kind).indexOf(object) + 1
+      while (taken.has(`${kindLabel} ${n}`)) n++
+      object.title = `${kindLabel} ${n}`
+      taken.add(object.title)
+      this.generatedDecorNames.set(object, object.title)
+    }
+  }
+
+  /** The names nameUnnamedDecor gave, while nobody changed them: named again in the reader's language once it has come (see applyMessages). */
+  private readonly generatedDecorNames = new Map<DecorObject, string>()
+
+  /** Names again, in the language that has just come, the objects of the decor named before it came, which still bear the name they were given. */
+  private renameGeneratedDecor(): void {
+    let renamed = false
+    for (const [object, name] of this.generatedDecorNames) {
+      if (object.title !== name) continue
+      object.title = undefined
+      renamed = true
+    }
+    this.generatedDecorNames.clear()
+    if (!renamed) return
+    this.nameUnnamedDecor()
+    this.refreshDecorList()
+    // A name the editor gave is not an edit of the author's.
+    if (!this.touched) this.markClean()
   }
 
   /** Creates a new decor object, staggered along the east axis by how many decor objects already
@@ -13053,6 +13085,7 @@ export class SightingEditorElement extends HTMLElement {
       // Added from its own button (the Observer group's): not offered here, but still named, for the label of one that is there.
       { value: "observer", label: messages.decorObserver, hidden: true }
     ])
+    this.renameGeneratedDecor()
     this.decorList.setLabels({ list: messages.decor, remove: messages.deleteDecor, add: messages.addDecor, empty: messages.emptyDecor, actions: { "look-at-decor": messages.lookAtDecor } })
     this.labelSkyButtons()
     this.undoButton.title = messages.undo
