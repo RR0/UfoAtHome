@@ -37,8 +37,8 @@ describe("DecorTraits", () => {
   })
 
   it("draws a building as its shape again, with windows and floors, once the observer is inside", () => {
-    expect(DecorTraits.of({ kind: "building", model: { id: "kenney-suburban-house" } })).toMatchObject({ windows: false, floors: false })
-    expect(DecorTraits.of({ kind: "building", model: { id: "kenney-suburban-house" }, observerSide: "front" })).toMatchObject({ windows: true, floors: true, color: true })
+    expect(DecorTraits.of({ kind: "building", model: { id: "mehdishahsavan-house-farm-wooden" } })).toMatchObject({ windows: false, floors: false })
+    expect(DecorTraits.of({ kind: "building", model: { id: "mehdishahsavan-house-farm-wooden" }, observerSide: "front" })).toMatchObject({ windows: true, floors: true, color: true })
   })
 
   it("lets a model publish what it supports", () => {

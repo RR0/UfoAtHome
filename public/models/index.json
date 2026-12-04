@@ -78,20 +78,6 @@
       }
     },
     {
-      "id": "kenney-suburban-house",
-      "kind": "building",
-      "name": "Detached house, one storey (generic, stylised)",
-      "file": "kenney-city-kit-suburban/house.glb",
-      "headingOffsetDeg": 180,
-      "sizeM": { "widthM": 12.5, "lengthM": 10, "heightM": 8 },
-      "credit": {
-        "title": "City Kit (Suburban) 2.0 — building type A",
-        "author": "Kenney",
-        "license": "CC0 1.0",
-        "sourceUrl": "https://kenney.nl/assets/city-kit-suburban"
-      }
-    },
-    {
       "id": "mehdishahsavan-house-farm-wooden",
       "kind": "building",
       "name": "Wooden farmhouse, one storey, with a porch (realistic)",

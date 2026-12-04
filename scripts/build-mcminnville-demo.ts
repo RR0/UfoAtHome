@@ -184,12 +184,15 @@ const objectAt = (widthDeg: number, heightDeg: number, altitudeDeg: number, azim
  * centre) and plate 24 (10.2 left): the parallax of the two puts that corner about 15 m off, with
  * wide error bars (a degree of reading is 5 m), and a roof edge 14 degrees up in plate 23, which at
  * that distance is 5 m up: a big roof, as the overlay shows it. Its front is square to the
- * first sightline. The plans (Maccabee's) are not in the study, so this is a placement, not a measure. */
+ * first sightline. The plans (Maccabee's) are not in the study, so this is a placement, not a measure.
+ * It is drawn as a one-storey wooden farmhouse (MODEL), at that model's own size: its gable end, 5.9 m, square to the sightline, its long
+ * side, 10.7 m, going away along it, as the photographs show the house, 5.0 m to the ridge. The 12 x 8 x 8 m it had were a stylised
+ * model's own, not a measure either. */
 class House {
+  static readonly MODEL = "mehdishahsavan-house-farm-wooden"
   static readonly CORNER_DISTANCE_M = 15
-  static readonly WIDTH_M = 12
-  static readonly DEPTH_M = 8
-  static readonly RIDGE_M = 8
+  static readonly WIDTH_M = 5.94
+  static readonly DEPTH_M = 10.674
   static readonly CORNER_BEARING_DEG = Study.BEARING_FIRST_DEG - Study.OFFSET_FIRST.azimuthDeg - 13.6
 }
 const houseCorner = Geometry.along(first, House.CORNER_BEARING_DEG, House.CORNER_DISTANCE_M)
@@ -387,8 +390,7 @@ const observer = {
       eastM: house.centre.e,
       northM: house.centre.n,
       headingDeg: Geometry.round(headingFirst, 1),
-      sizeM: { widthM: House.WIDTH_M, lengthM: House.DEPTH_M, heightM: House.RIDGE_M },
-      model: { id: "kenney-suburban-house" }
+      model: { id: House.MODEL }
     },
     {
       id: "line",
