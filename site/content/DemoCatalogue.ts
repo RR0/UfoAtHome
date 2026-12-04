@@ -906,7 +906,7 @@ export class DemoCatalogue {
         {
           id: "room-reflection",
           src: "/demo-data/sky-test-room-reflection.json",
-          title: { en: "The room in the window", fr: "La pièce dans la vitre", es: "La habitación en el cristal", it: "La stanza nel vetro" },
+          title: { en: "A reflection in the window", fr: "Un reflet dans la vitre", es: "Un reflejo en el cristal", it: "Un riflesso nel vetro" },
           blurb: {
             en: "At night, close to the window of a farmhouse, a small still light shows out in the dark fields. It is a small bulb behind the witness, in the glass: they turn round, switch it off, and the light in the fields is gone. Point at a light to see whether it is outside or in the glass.",
             fr: "La nuit, tout près de la fenêtre d'une ferme, une petite lumière immobile apparaît dans les champs sombres. C'est une petite ampoule derrière le témoin, dans la vitre : il se retourne, l'éteint, et la lumière des champs a disparu. Pointez une lumière pour savoir si elle est dehors ou dans la vitre.",
