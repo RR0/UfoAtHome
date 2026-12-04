@@ -1832,6 +1832,11 @@ export class SceneElement extends HTMLElement {
     return this.sceneRenderer.decorScreenBox(id)
   }
 
+  /** A decor object's box as the picture bends it, with the points its handles stand on — see SceneRenderer.decorScreenFrame. */
+  decorScreenFrame(id: string): ReturnType<SceneRenderer["decorScreenFrame"]> {
+    return this.sceneRenderer.decorScreenFrame?.(id)
+  }
+
   /** How far from where it was put a decor object is drawn — see SceneRenderer.decorDrawnOffset. */
   decorDrawnOffset(id: string): { eastM: number, northM: number } | undefined {
     return this.sceneRenderer.decorDrawnOffset(id)

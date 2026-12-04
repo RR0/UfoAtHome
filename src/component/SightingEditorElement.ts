@@ -145,7 +145,7 @@ import { SightingShapes } from "../engine/persistence/SightingShapes.js"
 import { IdentityGuard, type IdentityFinding } from "../engine/persistence/IdentityGuard.js"
 import type { Appearance, PolygonShape, Shape, ShapeBounds, ShapePresetId } from "../engine/shape/Shape.js"
 import type { ShapeState } from "../engine/model/Keyframe.js"
-import { ShapeHandles, ShapeGroup, MIN_SHAPE_SIZE, MIN_POLYGON_VERTICES } from "../engine/shape/ShapeHandles.js"
+import { ShapeHandles, ShapeGroup, MIN_SHAPE_SIZE, MIN_POLYGON_VERTICES, ROTATE_HANDLE_OFFSET } from "../engine/shape/ShapeHandles.js"
 import type { HandleId, ResizeAxis } from "../engine/shape/ShapeHandles.js"
 import type { SightingRecordingJson } from "../engine/persistence/sightingJson.js"
 import { fromSightingJson, plainSightingJson, toSightingJson } from "../engine/persistence/sightingJson.js"
@@ -359,6 +359,15 @@ interface FrameTarget {
   turnTo(attitude: { headingDeg: number; pitchDeg: number; rollDeg: number }): void
   /** Degrees of turn per canvas pixel dragged on the rotation handle. */
   rotateDegPerPx: number
+  /** Where its handles stand when the frame is not the upright rectangle of bounds (a decor object's box as the projection bends it),
+   * in canvas pixels; the rectangle's own when undefined. */
+  handlePoints?(): Record<HandleId, { x: number; y: number }> | undefined
+}
+
+/** A frame drawn as the edges of a box the picture's projection bends, with the points its handles stand on, in canvas pixels. */
+interface CanvasFrameOutline {
+  edges: Array<{ points: Array<{ x: number, y: number }>, hidden: boolean }>
+  handles: Record<HandleId, { x: number; y: number }>
 }
 type CanvasCursor = "record" | "select" | "move" | "vertex" | "pan" | "panning" | "landmark" | "rotate" | `resize-${ResizeAxis}`
 
@@ -14164,7 +14173,7 @@ export class SightingEditorElement extends HTMLElement {
     const bounds = target.bounds()
     const reading = target.reading()
     if (!bounds || !reading) return false
-    const handle = ShapeHandles.hitTestHandle({ bounds, angle: 0 }, point)
+    const handle = ShapeHandles.hitTestPoints(this.frameHandlePoints(target, bounds), point)
     if (!handle) return false
     if (handle === "rotate") {
       this.dragState = { kind: "frame-rotate", target, startPointer: point, startAttitude: { ...reading.attitude } }
@@ -14239,6 +14248,7 @@ export class SightingEditorElement extends HTMLElement {
    * else what it is drawn at; it turns about the vertical only, so a pitch or a roll is dropped. */
   private readonly decorFrame: FrameTarget = {
     bounds: () => this.decorCanvasBounds(),
+    handlePoints: () => this.decorCanvasOutline()?.handles,
     reading: () => this.decorReading(),
     resize: sizeM => this.commitDecorBase(view => {
       Object.assign(view, { sizeM: { widthM: this.roundedMeters(sizeM.widthM), lengthM: this.roundedMeters(sizeM.lengthM), heightM: this.roundedMeters(sizeM.heightM) } })
@@ -14301,6 +14311,39 @@ export class SightingEditorElement extends HTMLElement {
     this.ufoElement.refresh()
   }
 
+  /**
+   * The selected decor object's own box as the picture draws it, in canvas pixels: its edges bent as the projection bends the object
+   * (a wide field's), and its handles on the box itself rather than on the corners of an upright rectangle round it. None, and the
+   * rectangle of decorCanvasBounds instead, when the box is too small on the picture for its handles to stay apart, or partly behind
+   * the eye.
+   */
+  private decorCanvasOutline(): CanvasFrameOutline | undefined {
+    const decor = this.editableDecor()
+    const frame = decor && this.sceneElement.decorScreenFrame?.(decor.id)
+    if (!frame) return undefined
+    const canvas = this.ufoElement.canvasElement
+    const toCanvas = (point: { ndcX: number, ndcY: number }) => ({ x: (point.ndcX + 1) / 2 * canvas.width, y: (1 - point.ndcY) / 2 * canvas.height })
+    const edges = frame.edges.map(edge => ({ points: edge.points.map(toCanvas), hidden: edge.hidden }))
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity
+    for (const edge of edges) for (const point of edge.points) {
+      minX = Math.min(minX, point.x)
+      maxX = Math.max(maxX, point.x)
+      minY = Math.min(minY, point.y)
+      maxY = Math.max(maxY, point.y)
+    }
+    if (maxX - minX < MIN_BODY_FRAME_PX || maxY - minY < MIN_BODY_FRAME_PX) return undefined
+    const handles = {} as Record<HandleId, { x: number; y: number }>
+    for (const [id, point] of Object.entries(frame.handles)) handles[id as HandleId] = toCanvas(point)
+    handles.rotate = { x: handles.n.x, y: Math.min(minY, handles.n.y) - ROTATE_HANDLE_OFFSET }
+    return { edges, handles }
+  }
+
+  /** Where the handles of a frame stand, in canvas pixels: on the box when it has its own (see FrameTarget.handlePoints), else round
+   * the upright rectangle. */
+  private frameHandlePoints(target: FrameTarget, bounds: ShapeBounds): Record<HandleId, { x: number; y: number }> {
+    return target.handlePoints?.() ?? ShapeHandles.handlePointsFor({ bounds, angle: 0 })
+  }
+
   /** The frame the selected decor object covers on the canvas, in canvas pixels. */
   private decorCanvasBounds(): ShapeBounds | undefined {
     const decor = this.editableDecor()
@@ -14310,8 +14353,12 @@ export class SightingEditorElement extends HTMLElement {
   /** The selected decor object framed with the shapes' own handles, as a body is: corners to size
    * it as a whole, sides to stretch it level, top and bottom to raise it, the stem to turn it. */
   private readonly paintDecorOverlay = (renderer: CanvasRenderer): void => {
-    const bounds = this.decorCanvasBounds()
-    if (bounds) renderer.paintGroupHandles(bounds)
+    const outline = this.decorCanvasOutline()
+    if (outline) renderer.paintFrameOutline(outline.edges, outline.handles)
+    else {
+      const bounds = this.decorCanvasBounds()
+      if (bounds) renderer.paintGroupHandles(bounds)
+    }
     // The window its Interior fields show, framed on the building (a witness's own building too, seen from another's window).
     const decor = this.ufoElement.sighting.decor.find(d => d.id === this.currentDecorId)
     if (!decor || !DecorSystem.hasSettableWindows(decor) || this.pickedWindow?.decorId !== decor.id) return
@@ -14818,7 +14865,7 @@ export class SightingEditorElement extends HTMLElement {
     }
     if (mode === "decor" && editable && this.decorMoveAxis(event)) {
       const bounds = this.decorCanvasBounds()
-      const handle = bounds && ShapeHandles.hitTestHandle({ bounds, angle: 0 }, point)
+      const handle = bounds && ShapeHandles.hitTestPoints(this.frameHandlePoints(this.decorFrame, bounds), point)
       if (handle) return this.cursorForHandle(handle, 0)
       const selected = this.editableDecor()
       if (selected && !this.ufoElement.shapeAt(point.x, point.y, EMPTY_SOURCE_IDS) && this.grabsDecor(event, point, selected)) return "move"

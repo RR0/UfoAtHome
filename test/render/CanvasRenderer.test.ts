@@ -142,6 +142,24 @@ describe("CanvasRenderer", () => {
     expect(ctx.stroke).toHaveBeenCalledTimes(2) // outline + rotate-handle connector line
     expect(ctx.ellipse).toHaveBeenCalledTimes(1) // rotate-handle glyph
   })
+
+  it("paintFrameOutline draws a box's edges, those at its back dashed, with the frame's 8 handles and rotate stem at the points given", () => {
+    const ctx = Object.assign(createMockContext(), { setLineDash: vi.fn() })
+    const renderer = new CanvasRenderer(ctx)
+    const points = ShapeHandles.handlePointsFor({ bounds: { x: 0, y: 0, width: 20, height: 10 }, angle: 0 })
+
+    renderer.paintFrameOutline([
+      { points: [{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 20, y: 0 }], hidden: false },
+      { points: [{ x: 0, y: 10 }, { x: 20, y: 10 }], hidden: true }
+    ], points)
+
+    expect(ctx.setLineDash).toHaveBeenCalledWith([4, 4])
+    expect(ctx.setLineDash).toHaveBeenCalledWith([])
+    expect(ctx.lineTo).toHaveBeenCalledWith(20, 0)
+    expect(ctx.lineTo).toHaveBeenCalledWith(20, 10)
+    expect(ctx.fillRect).toHaveBeenCalledTimes(8)
+    expect(ctx.ellipse).toHaveBeenCalledTimes(1)
+  })
 })
 
 describe("CanvasRenderer stated brilliance", () => {

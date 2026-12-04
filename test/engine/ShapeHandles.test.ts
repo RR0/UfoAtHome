@@ -33,6 +33,16 @@ describe("handlePointsFor", () => {
   })
 })
 
+describe("hitTestPoints", () => {
+  it("finds the handle a press is on among points that are not a rectangle's, and none away from them", () => {
+    const points = ShapeHandles.handlePointsFor({ bounds: { x: 0, y: 0, width: 100, height: 50 }, angle: 0 })
+    const bent = { ...points, n: { x: 60, y: 12 } }
+    expect(ShapeHandles.hitTestPoints(bent, { x: 62, y: 14 })).toBe("n")
+    expect(ShapeHandles.hitTestPoints(bent, { x: 50, y: 0 })).toBeUndefined()
+    expect(ShapeHandles.hitTestPoints(bent, { x: 100, y: 50 })).toBe("se")
+  })
+})
+
 describe("hitTestHandle", () => {
   it("hits each of the 9 handles at angle 0, within tolerance", () => {
     const shape = createOval({ x: 0, y: 0, width: 100, height: 50 })
