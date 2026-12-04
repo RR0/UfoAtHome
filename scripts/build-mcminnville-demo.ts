@@ -180,34 +180,37 @@ const antennaAt = (objectWidthDeg: number, objectHeightDeg: number, altitudeDeg:
 const objectAt = (widthDeg: number, heightDeg: number, altitudeDeg: number, azimuthDeg: number, rationale: string, transparency?: number, leanDeg = 0) =>
   [ovalAt(widthDeg, heightDeg, altitudeDeg, azimuthDeg, rationale, transparency, leanDeg), antennaAt(widthDeg, heightDeg, altitudeDeg, azimuthDeg, transparency)]
 
-/** The Trents' house, from where its right-hand end shows in plate 23 (13.6 degrees left of the
- * centre) and plate 24 (10.2 left): the parallax of the two puts that corner about 15 m off, with
- * wide error bars (a degree of reading is 5 m), and a roof edge 14 degrees up in plate 23, which at
- * that distance is 5 m up: a big roof, as the overlay shows it. Its front is square to the
- * first sightline. The plans (Maccabee's) are not in the study, so this is a placement, not a measure.
- * It is drawn as a one-storey wooden farmhouse (MODEL), at that model's own size: its gable end, 5.9 m, square to the sightline, its long
- * side, 10.7 m, going away along it, as the photographs show the house, 5.0 m to the ridge. The 12 x 8 x 8 m it had were a stylised
- * model's own, not a measure either. */
+/**
+ * The Trents' house, placed on plate 23. Its roof's lower edge runs down to the right to a tip, at pixel (157, 403) of the print
+ * (mm1.jpg, 800 x 645): through the plate's registration (heading, pitch, field) that is 28.38 degrees of azimuth and 10.31 up. That
+ * edge is the eave of its long side going away from the camera, in perspective, and the tip its far end. The plans (Maccabee's) are
+ * not in the study: the house is drawn as a one-storey wooden farmhouse (MODEL), at that model's own size, its gable end square to the
+ * first sightline and its long side going away along it, as the photographs show it. The model's far eave tip is 3.72 m over its ground,
+ * which the relief puts 0.17 m below the camera's: 2.04 m over the lens, so 11.2 m off to be 10.31 degrees up. That is a placement on
+ * the model's eave height, not a measure: plate 24 sees the same tip 1.6 degrees right of where it puts it, and its parallax alone,
+ * with the two cameras a metre apart, would put the tip nearer 18 m, and a roof that much higher.
+ */
 class House {
   static readonly MODEL = "mehdishahsavan-house-farm-wooden"
-  static readonly CORNER_DISTANCE_M = 15
-  static readonly WIDTH_M = 5.94
-  static readonly DEPTH_M = 10.674
-  static readonly CORNER_BEARING_DEG = Study.BEARING_FIRST_DEG - Study.OFFSET_FIRST.azimuthDeg - 13.6
+  static readonly TIP_AZIMUTH_DEG = 28.38
+  static readonly TIP_ALTITUDE_DEG = 10.31
+  static readonly TIP_OVER_LENS_M = 2.04
+  /** The far right eave tip in the model's own frame (x right, z to its front, which the house turns away from the camera). */
+  static readonly TIP_IN_MODEL = { x: 2.97, z: -5.337 }
 }
-const houseCorner = Geometry.along(first, House.CORNER_BEARING_DEG, House.CORNER_DISTANCE_M)
+const headingFirst = Study.BEARING_FIRST_DEG - Study.OFFSET_FIRST.azimuthDeg
 const house = (() => {
-  const toLeft = Geometry.along({ e: 0, n: 0 }, Study.BEARING_FIRST_DEG - Study.OFFSET_FIRST.azimuthDeg - 90, 1)
-  const away = Geometry.along({ e: 0, n: 0 }, Study.BEARING_FIRST_DEG - Study.OFFSET_FIRST.azimuthDeg, 1)
+  const tip = Geometry.along(first, House.TIP_AZIMUTH_DEG, House.TIP_OVER_LENS_M / Math.tan(House.TIP_ALTITUDE_DEG * Geometry.DEG))
+  // The model turned to the first heading: its x to the east-south-east of it, its -z along it.
+  const h = headingFirst * Geometry.DEG, { x, z } = House.TIP_IN_MODEL
   return {
     centre: {
-      e: Geometry.round(houseCorner.e + toLeft.e * House.WIDTH_M / 2 + away.e * House.DEPTH_M / 2, 2),
-      n: Geometry.round(houseCorner.n + toLeft.n * House.WIDTH_M / 2 + away.n * House.DEPTH_M / 2, 2)
+      e: Geometry.round(tip.e - (x * Math.cos(h) - z * Math.sin(h)), 2),
+      n: Geometry.round(tip.n - (-x * Math.sin(h) - z * Math.cos(h)), 2)
     }
   }
 })()
 
-const headingFirst = Study.BEARING_FIRST_DEG - Study.OFFSET_FIRST.azimuthDeg
 const headingSecond = Study.BEARING_SECOND_DEG - Study.OFFSET_SECOND.azimuthDeg
 
 /** The line: it runs across the first sightline, as in both plates, from the house's eave (anchored
