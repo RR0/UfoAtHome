@@ -886,6 +886,7 @@ export const html = `
 </div>
 <div id="decor-context-menu" class="context-menu point-menu" hidden popover="manual" role="menu">
   <button id="context-window-witness" type="button" role="menuitem" hidden></button>
+  <div id="context-window-items" class="context-window-items"></div>
   <button id="context-view-account" type="button" role="menuitem"></button>
   <div class="submenu-trigger">
     <span id="label-context-masks" class="submenu-label" role="menuitem" aria-haspopup="true"></span>
@@ -2076,6 +2077,20 @@ ${SightingHypotheses.CSS}
   padding: 0.3em 0.8em;
   color: #888;
   white-space: nowrap;
+}
+/* What the menu of a window sets of it (see refreshContextWindowItems): its items among the menu's own. */
+.context-window-items {
+  display: contents;
+}
+.context-window-items > label {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.4em 0.8em;
+  cursor: pointer;
+}
+.context-window-items > label:hover {
+  background: light-dark(#eef, #3a3d46);
 }
 .submenu label:hover {
   background: light-dark(#eef, #3a3d46);

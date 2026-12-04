@@ -1,49 +1,23 @@
 import { describe, expect, test } from "vitest"
-import { FacadeLayout } from "../../../src/engine/model/FacadeLayout.js"
 import { DecorParameterSets } from "../../../src/engine/model/DecorParameterSets.js"
 import { FIXED_WINDOW_MIN_OPACITY_PERCENT } from "../../../src/engine/model/Decor.js"
 import type { DecorKind } from "../../../src/engine/model/Decor.js"
-import { Parameters } from "../../../src/engine/interpretation/Parameters.js"
 import type { NumberParameter } from "../../../src/engine/interpretation/Parameters.js"
 
 const keys = (kind: DecorKind, extra: object = {}) => DecorParameterSets.of({ kind, ...extra })?.parameters.map(spec => spec.key)
 
 describe("DecorParameterSets", () => {
-  test("a building has floors, its walls, its roof, and its interior: which way the witness looks from their window, and the windows one at a time", () => {
-    // The window the witness observes from is not a field: it is a window picked in the scene, through its menu (see SightingEditorElement.observeFromWindow).
-    expect(keys("building")).toEqual(["floors", "facade.color", "facade.openings", "roof.shape", "roof.riseM", "roof.ridge", "roof.color",
-      "observerFacing",
-      "window.face", "window.floor", "window.bay", "window.open", "window.shutters", "window.curtains", "window.lamp", "window.light.level", "window.light.tint"])
+  test("a building has floors, its walls, its roof, and its interior: which way the witness looks from their window", () => {
+    // Neither the window the witness observes from nor the state of a window is a field: each is set through the menu of a window picked in the
+    // scene (see SightingEditorElement.observeFromWindow and refreshContextWindowItems).
+    expect(keys("building")).toEqual(["floors", "facade.color", "facade.openings", "roof.shape", "roof.riseM", "roof.ridge", "roof.color", "observerFacing"])
   })
 
-  test("the interior asks where the witness stands only once they are in, a window's state only of a facade whose windows can be stated, and the lamp's light only of a lamp not off", () => {
+  test("the interior asks which way the witness looks only once they are in", () => {
     const set = DecorParameterSets.of({ kind: "building" })!
-    const shown = (key: string, element: object, context?: object): boolean => set.parameters.find(spec => spec.key === key)!.visibleWhen?.(element as never, context) ?? true
+    const shown = (key: string, element: object): boolean => set.parameters.find(spec => spec.key === key)!.visibleWhen?.(element as never) ?? true
     expect(shown("observerFacing", {})).toBe(false)
     expect(shown("observerFacing", { observerSide: "front" })).toBe(true)
-    expect(shown("window.open", {}, { windows: false, windowPicked: true })).toBe(false)
-    expect(shown("window.open", {}, { windows: true, windowPicked: true })).toBe(true)
-    expect(shown("window.light.level", { window: { lamp: "off" } }, { windows: true, windowPicked: true })).toBe(false)
-    expect(shown("window.light.level", { window: {} }, { windows: true, windowPicked: true })).toBe(true)
-  })
-
-  test("a building's window is set only once one is picked, and its Window part says so until then", () => {
-    const set = DecorParameterSets.of({ kind: "building" })!
-    const shown = (key: string, context: object): boolean => set.parameters.find(spec => spec.key === key)!.visibleWhen!({} as never, context)
-    const note = set.notes!.find(candidate => candidate.text === "noWindowPicked")!
-    expect(shown("window.face", { windows: true })).toBe(false)
-    expect(note.visibleWhen!({} as never, { windows: true })).toBe(true)
-    expect(shown("window.face", { windows: true, windowPicked: true })).toBe(true)
-    expect(note.visibleWhen!({} as never, { windows: true, windowPicked: true })).toBe(false)
-    expect(note.visibleWhen!({} as never, { windows: false })).toBe(false)
-  })
-
-  test("bounds the floors and the bays of a window by the facade the building is drawn with", () => {
-    const set = DecorParameterSets.of({ kind: "building" })!
-    const bounds = (key: string, element: object) => (set.parameters.find(spec => spec.key === key) as NumberParameter).bounds!(element as never, { facade: new FacadeLayout(15, 9, 12) })
-    expect(bounds("window.floor", {}).max).toBe(3)
-    expect(bounds("window.bay", { window: { face: "front" } }).max).toBe(5)
-    expect(bounds("window.bay", { window: { face: "left" } }).max).toBe(3)
   })
 
   test("the rise of a roof is asked of a pitched one only, the side of its ridge of a gable only, and the kind of facade of any building", () => {
@@ -110,14 +84,6 @@ describe("DecorParameterSets", () => {
     const published = { parameters: [{ type: "number" as const, key: "mastM", label: "Mast", min: 1, max: 30, step: 1 }] }
     expect(DecorParameterSets.of({ kind: "tree", model: { id: "catalogue-mast" } }, published)?.parameters.map(spec => spec.key)).toEqual(["modelParameters.mastM"])
     expect(keys("building", { model: { id: "catalogue-house" } })).toBeUndefined()
-  })
-
-  test("a window's floor goes no higher than the floors there are, whatever they are now", () => {
-    const set = DecorParameterSets.of({ kind: "building" })!
-    const floor = set.parameters.find(spec => spec.key === "window.floor") as NumberParameter
-    expect(floor.bounds!({}).max).toBe(2)
-    expect(floor.bounds!({ floors: 7 }).max).toBe(7)
-    expect(Parameters.read({ floors: { value: 7, basis: "stated" } }, "floors")).toBe(7)
   })
 
   test("every label is said in the four languages, so none has to fall back", () => {

@@ -87,6 +87,8 @@ export interface DecorParameterTexts {
   n3DModel: string
   noModelBuiltInShape: string
   off: string
+  /** A room's lamp kept dark (see the menu of a window). */
+  lampOff: string
   positionLights: string
   dippedBeam: string
   mainBeam: string
@@ -119,13 +121,8 @@ export interface DecorParameterTexts {
   interior: string
   looksToward: string
   throughThatWindow: string
-  windowOn: string
   window: string
   /** What a building's Window part says until one of its windows is clicked. */
-  noWindowPicked: string
-  theWindowShownPickIt: string
-  windowFloor: string
-  windowBay: string
   open: string
   shutters: string
   shuttersOpen: string

@@ -4491,39 +4491,47 @@ describe("SightingEditorElement decor group", () => {
     })
   })
 
-  it("writes the state of the window on show into the building's facade, the window named by its face, its floor and its bay, and takes it away once it states nothing again", async () => {
+  it("sets a window through the menu opened on it, written where it is into the building's facade, and takes it away once it states nothing again", async () => {
     const element = await mount()
     const shadow = element.shadowRoot!
     ;(shadow.getElementById("option-decor-building") as HTMLButtonElement).click()
-    const set = (id: string, value: string) => {
-      const field = shadow.getElementById(`decorParam.${id}`) as HTMLInputElement | HTMLSelectElement
-      field.value = value
-      field.dispatchEvent(new Event("input", { bubbles: true }))
+    const editor = element as unknown as { toggleWindow(window: object): void, showDecorContextMenu(x: number, y: number, decor: object, window?: object): void }
+    // No Window part in the form: a window is set from its own menu.
+    expect(shadow.getElementById("decorParam.window.face")).toBeNull()
+    const menuOn = (place: object) => {
+      const decor = element.sightingData.decor![0]
+      editor.toggleWindow({ decorId: decor.id, place })
+      editor.showDecorContextMenu(10, 10, decor, place)
     }
-    const windowRow = () => (shadow.getElementById("decorParam.window.face") as HTMLElement).closest("label")!
-    // None of its windows is picked by selecting the building: its Window part says so, until one is clicked in the scene.
-    expect(windowRow().hidden).toBe(true)
-    expect([...shadow.querySelectorAll<HTMLElement>(".parameter-note")].some(note => !note.hidden)).toBe(true)
-    ;(element as unknown as { toggleWindow(window: object): void }).toggleWindow({ decorId: element.sightingData.decor![0].id, place: { face: "front", floor: 0, bay: 1 } })
-    expect(windowRow().hidden).toBe(false)
+    const items = shadow.getElementById("context-window-items")!
+    const choose = (label: string, choice: string) => {
+      const trigger = [...items.querySelectorAll(".submenu-trigger")].find(candidate => candidate.querySelector(".submenu-label")!.textContent === `${label} ▸`)!
+      const radio = [...trigger.querySelectorAll("label")].find(row => row.textContent === choice)!.querySelector("input")!
+      radio.checked = true
+      radio.dispatchEvent(new Event("change"))
+    }
+    const place = { face: "left", floor: 1, bay: 2 }
+    menuOn(place)
+    choose("Shutters", "Closed")
+    choose("Lamp inside", "On")
+    expect(element.sightingData.decor![0].facade?.windows).toEqual([{ ...place, shutters: "closed", lit: true }])
+    // Its submenus show it as it now is; a lamp kept dark has no brightness nor colour to choose.
+    expect(items.querySelectorAll(".submenu-trigger")).toHaveLength(5)
+    choose("Lamp inside", "Off")
+    expect(items.querySelectorAll(".submenu-trigger")).toHaveLength(3)
 
-    set("window.face", "left")
-    set("window.floor", "1")
-    set("window.bay", "2")
-    set("window.shutters", "closed")
-    set("window.lamp", "on")
-    expect(element.sightingData.decor![0].facade?.windows).toEqual([{ face: "left", floor: 1, bay: 2, shutters: "closed", lit: true }])
-
-    // Another window shown, the first stays as it was set.
-    set("window.bay", "1")
-    expect((shadow.getElementById("decorParam.window.shutters") as HTMLSelectElement).value).toBe("")
-    set("window.curtains", "opaque")
+    // Another window, the first stays as it was set.
+    menuOn({ face: "left", floor: 1, bay: 1 })
+    const open = items.querySelector<HTMLInputElement>("label > input[type=checkbox]")!
+    expect(open.checked).toBe(false)
+    open.checked = true
+    open.dispatchEvent(new Event("change"))
     expect(element.sightingData.decor![0].facade?.windows).toHaveLength(2)
 
-    set("window.curtains", "")
-    set("window.bay", "2")
-    set("window.shutters", "")
-    set("window.lamp", "")
+    items.querySelector<HTMLInputElement>("label > input[type=checkbox]")!.click()
+    menuOn(place)
+    choose("Shutters", "Open")
+    choose("Lamp inside", "As the hour has it")
     expect(element.sightingData.decor![0].facade).toBeUndefined()
   })
 
@@ -4699,17 +4707,6 @@ describe("SightingEditorElement decor group", () => {
       const { shadow } = await added("tree")
       expect(shadow.getElementById("decor-parameters")!.hidden).toBe(true)
       expect(shadow.querySelector('[data-key="floors"]')).toBeNull()
-    })
-
-    it("holds a window's floor to the floors the building has, which follow what is typed", async () => {
-      const { element, field, type } = await added("building")
-      ;(element as unknown as { toggleWindow(window: object): void }).toggleWindow({ decorId: element.sightingData.decor![0].id, place: { face: "front", floor: 0, bay: 1 } })
-      const before = Number(field("window.floor").max)
-      type("floors", "5")
-      const after = Number(field("window.floor").max)
-      expect(after).toBeGreaterThan(before)
-      type("window.floor", "9")
-      expect((element as unknown as { pickedWindow: { place: { floor: number } } }).pickedWindow.place.floor).toBe(after)
     })
 
     it("an edit of the object elsewhere (its heading) does not undo a property typed here, nor the other way round", async () => {

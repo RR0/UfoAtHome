@@ -45,9 +45,8 @@ import { ParameterForm, ParameterTarget } from "./ParameterForm.js"
 import type { PositionPlace } from "./ParameterForm.js"
 import type { PositionFrame, PositionReference, SaidPosition } from "../engine/model/SaidPosition.js"
 import { DecorParameterSets } from "../engine/model/DecorParameterSets.js"
-import type { DecorParameterContext } from "../engine/model/DecorParameterSets.js"
-import { FacadeWindows, FacadeWindowView } from "../engine/model/FacadeLayout.js"
-import type { FacadeWindowPlace } from "../engine/model/Decor.js"
+import { FacadeWindows } from "../engine/model/FacadeLayout.js"
+import type { FacadeWindow, FacadeWindowPlace } from "../engine/model/Decor.js"
 import { DecorBase } from "../engine/model/DecorBase.js"
 import type { DecorBaseContext } from "../engine/model/DecorBase.js"
 import { DecorBaseParameterSets } from "../engine/model/DecorBaseParameterSets.js"
@@ -525,6 +524,7 @@ export class SightingEditorElement extends HTMLElement {
   /** The "Masks ▸" flyout's own container — rebuilt fresh (refreshContextMasksSubmenu) every time
    * the decor context menu opens, see DecorObject.occludesSourceIds's own doc comment. */
   private readonly contextMasksSubmenu: HTMLElement
+  private readonly contextWindowItems: HTMLElement
   private readonly labelContextMasks: HTMLElement
   // External playback row — see the constructor's ufoElement.showToolbar comment for why this
   // recorder drives its own controls instead of the nested ufo's overlaid ones.
@@ -1444,6 +1444,7 @@ export class SightingEditorElement extends HTMLElement {
     this.contextViewAccountButton = this.shadow.getElementById("context-view-account") as HTMLButtonElement
     this.contextWindowWitnessButton = this.shadow.getElementById("context-window-witness") as HTMLButtonElement
     this.contextMasksSubmenu = this.shadow.getElementById("context-masks-submenu")!
+    this.contextWindowItems = this.shadow.getElementById("context-window-items")!
     this.labelContextMasks = this.shadow.getElementById("label-context-masks")!
     this.playPauseButton = this.shadow.getElementById("play-pause") as HTMLButtonElement
     this.seekInput = this.shadow.getElementById("seek") as HTMLInputElement
@@ -11577,33 +11578,17 @@ export class SightingEditorElement extends HTMLElement {
     }
     this.decorParametersShownFor = signature
     const id = decor.id
-    // A building's windows are edited one at a time, the one on show carried by the view as `window` (see FacadeWindowView).
-    const shown = (candidate: DecorObject) => DecorSystem.hasSettableWindows(candidate) ? FacadeWindowView.of(candidate, this.windowShownIn(candidate)) : candidate
     const target = new ParameterTarget(
-      () => {
-        const candidate = this.ufoElement.sighting.decor.find(found => found.id === id)
-        return candidate && shown(candidate) as unknown as ParameterHolder
-      },
+      () => this.ufoElement.sighting.decor.find(found => found.id === id) as unknown as ParameterHolder | undefined,
       apply => {
         const sighting = this.ufoElement.sighting
         sighting.decor = sighting.decor.map(candidate => {
           if (candidate.id !== id) return candidate
-          if (!DecorSystem.hasSettableWindows(candidate)) {
-            const draft = structuredClone(candidate)
-            apply(draft as unknown as ParameterHolder)
-            return draft
-          }
-          const draft = structuredClone(FacadeWindowView.of(candidate, this.windowShownIn(candidate)))
+          const draft = structuredClone(candidate)
           apply(draft as unknown as ParameterHolder)
-          const { decor: edited, place } = FacadeWindowView.applied(draft, this.windowShownIn(candidate))
-          if (this.pickedWindow?.decorId === id) this.pickedWindow = { decorId: id, place }
-          return edited
+          return draft
         })
         this.witnessOnlyIn(id)
-      },
-      (): DecorParameterContext => {
-        const candidate = this.ufoElement.sighting.decor.find(found => found.id === id)
-        return candidate ? { facade: DecorSystem.facadeLayoutOf(candidate), windows: DecorSystem.hasSettableWindows(candidate), windowPicked: this.pickedWindow?.decorId === id } : {}
       })
     this.decorParameterForm.show(set, target, () => {
       this.syncDecorVisibility()
@@ -13658,8 +13643,14 @@ export class SightingEditorElement extends HTMLElement {
     // building/tree/streetlight/vehicle as to another observer marker.
     if (!decor) return
     const ndc = this.ndcOf(event)
-    const window = ndc ? this.sceneElement.pickFacadeWindowAt(ndc.x, ndc.y) : undefined
-    this.showDecorContextMenu(event.clientX, event.clientY, decor, window?.decorId === decor.id ? window.place : undefined)
+    const found = ndc ? this.sceneElement.pickFacadeWindowAt(ndc.x, ndc.y) : undefined
+    const window = found?.decorId === decor.id && DecorSystem.hasSettableWindows(decor) ? found : undefined
+    // The menu of a window is of the window it was opened on: that one picked, framed on its building.
+    if (window && !(this.pickedWindow?.decorId === decor.id && FacadeWindows.same(this.pickedWindow.place, window.place))) {
+      if (this.currentDecorId !== decor.id || this.deselectedDecorId === decor.id) this.selectDecor(decor.id)
+      this.toggleWindow(window)
+    }
+    this.showDecorContextMenu(event.clientX, event.clientY, decor, window?.place)
   }
 
   /** Converts a pointer event's page position to normalized device coordinates (each in [-1,1],
@@ -13754,7 +13745,94 @@ export class SightingEditorElement extends HTMLElement {
     this.contextViewAccountButton.disabled = !decor.sightingUrl
     this.contextViewAccountButton.title = decor.sightingUrl ? "" : this.messages.noObserverRecording
     this.refreshContextMasksSubmenu(decor)
+    this.refreshContextWindowItems(decor.id, this.contextWindowWitness?.place ?? (window && this.pickedWindow?.decorId === decor.id
+      && FacadeWindows.same(this.pickedWindow.place, window) ? window : undefined))
     document.addEventListener("click", this.handleOutsideContextMenuClick)
+  }
+
+  /**
+   * What the menu of a window sets of it, where it is, from the menu opened on it (see onContextMenu): open or not, its shutters, its curtains, the
+   * lamp of its room, and how bright and what colour that lamp is. A choice is kept at once and the menu stays open, its items again as the window
+   * now is. Nothing when the menu is not on a window.
+   */
+  private refreshContextWindowItems(decorId: string, place: FacadeWindowPlace | undefined): void {
+    const host = this.contextWindowItems
+    host.replaceChildren()
+    const decor = this.ufoElement.sighting.decor.find(candidate => candidate.id === decorId)
+    if (!decor || !place || !DecorSystem.hasSettableWindows(decor)) return
+    const words = this.decorParameterTexts as Partial<Record<string, string>>
+    const word = (key: string) => words[key] ?? key
+    const window = FacadeWindows.find(decor.facade?.windows, place) ?? { ...place }
+    const set = (change: (window: FacadeWindow) => void) => {
+      const sighting = this.ufoElement.sighting
+      sighting.decor = sighting.decor.map(candidate => candidate.id === decorId ? FacadeWindows.changed(candidate, place, change) : candidate)
+      this.ufoElement.refresh()
+      this.dispatchEvent(new CustomEvent("sightingchange"))
+      this.refreshContextWindowItems(decorId, place)
+    }
+    const open = document.createElement("label")
+    const openBox = document.createElement("input")
+    openBox.type = "checkbox"
+    openBox.checked = window.open === true
+    openBox.addEventListener("change", () => set(changed => { if (openBox.checked) changed.open = true; else delete changed.open }))
+    open.append(openBox, word("open"))
+    host.append(open)
+    let menus = 0
+    /** A submenu of the window's choices, the one it states checked. */
+    const submenu = (label: string, hint: string | undefined, choices: { label: string, chosen: boolean, apply: (window: FacadeWindow) => void }[]) => {
+      const trigger = document.createElement("div")
+      trigger.className = "submenu-trigger"
+      const title = document.createElement("span")
+      title.className = "submenu-label"
+      title.setAttribute("role", "menuitem")
+      title.setAttribute("aria-haspopup", "true")
+      title.textContent = `${word(label)} ▸`
+      if (hint) title.title = word(hint)
+      const list = document.createElement("div")
+      list.className = "submenu"
+      list.setAttribute("role", "menu")
+      const name = `context-window-${menus++}`
+      for (const choice of choices) {
+        const row = document.createElement("label")
+        const radio = document.createElement("input")
+        radio.type = "radio"
+        radio.name = name
+        radio.checked = choice.chosen
+        radio.addEventListener("change", () => set(choice.apply))
+        row.append(radio, word(choice.label))
+        list.append(row)
+      }
+      trigger.append(title, list)
+      host.append(trigger)
+    }
+    submenu("shutters", "closedShuttersHideThe", [
+      { label: "shuttersOpen", chosen: window.shutters !== "closed", apply: changed => { delete changed.shutters } },
+      { label: "shuttersClosed", chosen: window.shutters === "closed", apply: changed => { changed.shutters = "closed" } }
+    ])
+    submenu("curtains", "aSheerOneLetsThe", ([undefined, "none", "sheer", "opaque"] as const).map(curtains => ({
+      label: curtains === undefined ? "curtainsAssumed" : curtains === "none" ? "noCurtains" : curtains,
+      chosen: window.curtains === curtains,
+      apply: changed => { if (curtains) changed.curtains = curtains; else delete changed.curtains }
+    })))
+    submenu("lamp", "whetherALampIsOn", ([undefined, true, false] as const).map(lit => ({
+      label: lit === undefined ? "byTheHour" : lit ? "on" : "lampOff",
+      chosen: window.lit === lit,
+      apply: changed => { if (lit === undefined) delete changed.lit; else changed.lit = lit }
+    })))
+    // How a lamp is lit says nothing of a window kept dark.
+    if (window.lit !== false) {
+      submenu("brightness", undefined, ([undefined, "dim", "normal", "bright"] as const).map(level => ({
+        label: level ?? "varied",
+        chosen: window.light?.level === level,
+        apply: changed => { changed.light = { ...changed.light, level } }
+      })))
+      submenu("lightColour", "aBulbSWarmLight", ([undefined, "warm", "cold"] as const).map(tint => ({
+        label: tint ?? "varied",
+        chosen: window.light?.tint === tint,
+        apply: changed => { changed.light = { ...changed.light, tint } }
+      })))
+    }
+    host.append(document.createElement("hr"))
   }
 
   private hideDecorContextMenu(): void {

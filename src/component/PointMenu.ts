@@ -22,7 +22,8 @@ export class PointMenu {
     position-anchor: --menu-point; position-area: bottom span-right;
     position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;
   }
-  .point-menu .submenu-trigger { anchor-name: --submenu-trigger; }
+  /* Each submenu at its own trigger: a menu has several. */
+  .point-menu .submenu-trigger { anchor-name: --submenu-trigger; anchor-scope: --submenu-trigger; }
   .point-menu .submenu {
     position: fixed; inset: auto; margin: 0;
     position-anchor: --submenu-trigger; position-area: right span-bottom;

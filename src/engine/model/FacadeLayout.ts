@@ -1,4 +1,4 @@
-import type { DecorObject, FacadeFace, FacadeWindow, FacadeWindowLight, FacadeWindowPlace } from "./Decor.js"
+import type { DecorObject, FacadeFace, FacadeWindow, FacadeWindowPlace } from "./Decor.js"
 
 /** One face of a facade: how long it is and how many bays it is cut into. */
 export interface FacadeFaceLayout {
@@ -142,55 +142,24 @@ export class FacadeWindows {
     all.sort((a, b) => FacadeLayout.FACES.indexOf(a.face) - FacadeLayout.FACES.indexOf(b.face) || a.floor - b.floor || a.bay - b.bay)
     return all.length > 0 ? all : undefined
   }
-}
 
-/** A window as the editor's fields show it (see DecorParameterSets.interior): its lamp a choice ("on", "off", or as the hour has it), not a switch. */
-export interface FacadeWindowFields extends FacadeWindowPlace {
-  open?: boolean
-  shutters?: "open" | "closed"
-  curtains?: "none" | "sheer" | "opaque"
-  lamp?: "on" | "off"
-  light?: FacadeWindowLight
-}
-
-/**
- * A building as the editor edits it: the object, with the window on show as `window` (see FacadeWindowFields). An edit of the window's place moves
- * what is on show to another window and changes nothing of the building; an edit of its state is written into the facade's windows (see
- * FacadeWindows.with), where a window that is back to what the renderer assumes is taken away.
- */
-export class FacadeWindowView {
-
-  static of<T extends DecorObject>(decor: T, place: FacadeWindowPlace): T & { window: FacadeWindowFields } {
+  /**
+   * The object with the window at `place` changed by `change` (see the menu of a window, SightingEditorElement.refreshContextWindowItems), written
+   * into its facade's windows: a window that is back to what the renderer assumes is taken away (see with), and a facade that is left with nothing.
+   * How a lamp is lit says nothing of a window kept dark.
+   */
+  static changed<T extends DecorObject>(decor: T, place: FacadeWindowPlace, change: (window: FacadeWindow) => void): T {
     const stated = FacadeWindows.find(decor.facade?.windows, place)
-    const window: FacadeWindowFields = { face: place.face, floor: place.floor, bay: place.bay }
-    if (stated?.open !== undefined) window.open = stated.open
-    if (stated?.shutters !== undefined) window.shutters = stated.shutters
-    if (stated?.curtains !== undefined) window.curtains = stated.curtains
-    if (stated?.lit !== undefined) window.lamp = stated.lit ? "on" : "off"
-    if (stated?.light) window.light = { ...stated.light }
-    return { ...decor, window }
-  }
-
-  /** The building the edited view stands for, and the window on show after the edit. */
-  static applied(view: DecorObject & { window?: FacadeWindowFields }, before: FacadeWindowPlace): { decor: DecorObject, place: FacadeWindowPlace } {
-    const { window: fields, ...decor } = view
-    if (!fields) return { decor, place: before }
-    const place: FacadeWindowPlace = { face: fields.face, floor: Number(fields.floor), bay: Number(fields.bay) }
-    if (!FacadeWindows.same(place, before)) return { decor, place }
-    const window: FacadeWindow = { ...place }
-    if (fields.open !== undefined) window.open = fields.open
-    if (fields.shutters !== undefined) window.shutters = fields.shutters
-    if (fields.curtains !== undefined) window.curtains = fields.curtains
-    if (fields.lamp !== undefined) window.lit = fields.lamp === "on"
-    // How a lamp is lit says nothing of a window kept dark.
-    if (fields.light && fields.lamp !== "off") window.light = { ...fields.light }
+    const window: FacadeWindow = stated ? structuredClone(stated) : { face: place.face, floor: place.floor, bay: place.bay }
+    change(window)
+    if (window.lit === false) delete window.light
     const windows = FacadeWindows.with(decor.facade?.windows, window)
     const facade = { ...(decor.facade ?? {}) }
     if (windows) facade.windows = windows
     else delete facade.windows
-    const next: DecorObject = { ...decor }
+    const next: T = { ...decor }
     if (Object.keys(facade).length > 0) next.facade = facade
     else delete next.facade
-    return { decor: next, place }
+    return next
   }
 }

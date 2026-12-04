@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { FacadeLayout, FacadeWindows, FacadeWindowView } from "../../../src/engine/model/FacadeLayout.js"
+import { FacadeLayout, FacadeWindows } from "../../../src/engine/model/FacadeLayout.js"
 import type { DecorObject } from "../../../src/engine/model/Decor.js"
 
 describe("FacadeLayout", () => {
@@ -45,37 +45,20 @@ describe("FacadeLayout", () => {
   })
 })
 
-describe("FacadeWindowView", () => {
+describe("FacadeWindows.changed", () => {
   const building: DecorObject = { id: "b", kind: "building", eastM: 0, northM: 0, facade: { color: "#ffffff" } }
+  const place = { face: "front" as const, floor: 1, bay: 2 }
 
   it("writes a window's state where it is, and takes the window away once it states nothing", () => {
-    const place = { face: "front" as const, floor: 1, bay: 2 }
-    const view = FacadeWindowView.of(building, place)
-    view.window.lamp = "off"
-    view.window.curtains = "opaque"
-    const shut = FacadeWindowView.applied(view, place)
-    expect(shut.decor.facade).toEqual({ color: "#ffffff", windows: [{ face: "front", floor: 1, bay: 2, curtains: "opaque", lit: false }] })
-    const back = FacadeWindowView.of(shut.decor, place)
-    expect(back.window).toMatchObject({ lamp: "off", curtains: "opaque" })
-    delete back.window.lamp
-    delete back.window.curtains
-    expect(FacadeWindowView.applied(back, place).decor.facade).toEqual({ color: "#ffffff" })
-  })
-
-  it("moves to another window when its place is edited, and changes nothing of the building", () => {
-    const view = FacadeWindowView.of(building, { face: "front", floor: 0, bay: 1 })
-    view.window.bay = 3
-    const moved = FacadeWindowView.applied(view, { face: "front", floor: 0, bay: 1 })
-    expect(moved.place).toEqual({ face: "front", floor: 0, bay: 3 })
-    expect(moved.decor).toEqual(building)
+    const shut = FacadeWindows.changed(building, place, window => Object.assign(window, { lit: false, curtains: "opaque" }))
+    expect(shut.facade).toEqual({ color: "#ffffff", windows: [{ face: "front", floor: 1, bay: 2, curtains: "opaque", lit: false }] })
+    const back = FacadeWindows.changed(shut, place, window => { delete window.lit; delete window.curtains })
+    expect(back.facade).toEqual({ color: "#ffffff" })
   })
 
   it("says nothing of how a lamp is lit for a window kept dark, nor of a window closed with its shutters open", () => {
-    const window = FacadeWindows.with(undefined, { face: "left", floor: 0, bay: 1, open: false, shutters: "open" })
-    expect(window).toBeUndefined()
-    const view = FacadeWindowView.of(building, { face: "left", floor: 0, bay: 1 })
-    view.window.lamp = "off"
-    view.window.light = { level: "bright" }
-    expect(FacadeWindowView.applied(view, { face: "left", floor: 0, bay: 1 }).decor.facade?.windows).toEqual([{ face: "left", floor: 0, bay: 1, lit: false }])
+    expect(FacadeWindows.with(undefined, { face: "left", floor: 0, bay: 1, open: false, shutters: "open" })).toBeUndefined()
+    const dark = FacadeWindows.changed(building, { face: "left", floor: 0, bay: 1 }, window => Object.assign(window, { lit: false, light: { level: "bright" } }))
+    expect(dark.facade?.windows).toEqual([{ face: "left", floor: 0, bay: 1, lit: false }])
   })
 })
