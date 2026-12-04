@@ -1,5 +1,5 @@
 import { GrassDetail } from "./terrain/GrassDetail.js"
-import { BackSide, Box3, DoubleSide, BoxGeometry, BufferGeometry, Color, ConeGeometry, CylinderGeometry, Float32BufferAttribute, Group, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, SphereGeometry, Uint32BufferAttribute, Vector3 } from "three"
+import { BackSide, Box3, DoubleSide, FrontSide, BoxGeometry, BufferGeometry, Color, ConeGeometry, CylinderGeometry, Float32BufferAttribute, Group, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, SphereGeometry, Uint32BufferAttribute, Vector3 } from "three"
 import type { Material, Object3D, Side } from "three"
 import type { ModelParameters } from "../engine/model/DecorTraits.js"
 import { DecorBase } from "../engine/model/DecorBase.js"
@@ -1475,7 +1475,9 @@ ${DecorSystem.WINDOW_STATE_GLSL}`)}`
     const depth = DecorSystem.roomDepthOf(layout, place.face)
     const t = ROOM_PANEL_THICKNESS
     const panel = (sizeX: number, sizeY: number, sizeZ: number, x: number, y: number, z: number, color: RgbColor, reflected = false): void => {
-      const mesh = new Mesh(new BoxGeometry(sizeX, sizeY, sizeZ), DecorSystem.roomLitMaterial(color, BackSide))
+      // The face of a panel that bounds the room is the one turned to it: its far face lies on the building's own shell (the ceiling of the top
+      // floor on the top of the walls and the foot of the roof), where the two fought for the same depth. The wall round the window is unchanged.
+      const mesh = new Mesh(new BoxGeometry(sizeX, sizeY, sizeZ), DecorSystem.roomLitMaterial(color, reflected ? FrontSide : BackSide))
       mesh.position.set(x, y, z)
       // What the window's glass shows of the room (see SceneRenderer.reflectRoom): the wall the window is in is beside the glass, not before it.
       mesh.userData.reflected = reflected

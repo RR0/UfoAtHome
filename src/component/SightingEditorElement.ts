@@ -14468,7 +14468,7 @@ export class SightingEditorElement extends HTMLElement {
   }
 
   private beginCameraDrag(startPointer: { x: number; y: number }, pressedDecorId?: string, pressedBodyId?: string): void {
-    const insideDecor = this.isObserverInsideDecor()
+    const insideDecor = this.isObserverInVehicle()
     this.cameraDragState = {
       pressedDecorId,
       pressedBodyId,
@@ -14492,6 +14492,12 @@ export class SightingEditorElement extends HTMLElement {
    * is actually being rendered. */
   private isObserverInsideDecor(): boolean {
     return this.ufoElement.sighting.decor.some(d => d.observerSide !== undefined && canHoldObserver(d.kind))
+  }
+
+  /** Whether the witness sits in a vehicle, whose seat faces forward: their look is then a turn of the head from it (see
+   * SceneRenderer.setIndoorLook), not the track's heading, which a witness in a building turns as anyone outdoors does. */
+  private isObserverInVehicle(): boolean {
+    return this.ufoElement.sighting.decor.some(d => d.observerSide !== undefined && canHoldObserver(d.kind) && d.kind !== "building")
   }
 
   /** Resets indoorLookYawDeg/PitchDeg (and pushes the reset into SceneRenderer) whenever which
@@ -14724,20 +14730,22 @@ export class SightingEditorElement extends HTMLElement {
   /**
    * The arrows walk the observer through the scene, as a game does: up a step forward along their heading, down a step back, left and right a
    * turn. Written into the place and the heading as typing them would (see updateObserver), so it is the recording's own pose that moves, at the
-   * playhead, and an undo takes it back. Not while playing or recording, nor from inside a decor object (a room or a car), whose view turns apart.
+   * playhead, and an undo takes it back. Not while playing or recording, nor from a car, whose seat is fixed. In a room, a step is taken
+   * within its walls (see walkOrTurnInRoom).
    */
   private walkOrTurn(event: KeyboardEvent): void {
     event.preventDefault() // arrow keys otherwise scroll the page
     if (this.isRecording || this.ufoElement.playbackState === "playing") return
-    if (this.isObserverInsideDecor()) {
-      this.walkOrTurnInRoom(event)
-      return
-    }
+    if (this.isObserverInVehicle()) return
     const factor = event.shiftKey ? STEP_SHIFT_FACTOR : 1
     const headingDeg = this.numberOrUndefined(this.headingInput.value) ?? 0
     if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
       this.headingInput.value = String(this.rounded(headingDeg + (event.key === "ArrowRight" ? 1 : -1) * TURN_STEP_DEG * factor))
       this.updateObserver()
+      return
+    }
+    if (this.isObserverInsideDecor()) {
+      this.stepInRoom(event, headingDeg)
       return
     }
     const lat = this.numberOrUndefined(this.latInput.value)
@@ -14756,21 +14764,15 @@ export class SightingEditorElement extends HTMLElement {
   }
 
   /**
-   * The arrows in the room of the window the witness stands at: left and right turn their head as a drag does (see setIndoorLook), up and down a
-   * step where they look, written where they stand (see DecorObject.observerStand), within the room's walls. Nothing in a car, whose seat is
-   * fixed.
+   * Up and down in the room of the window the witness stands at: a step where they look (`headingDeg`, the track's own), written where they
+   * stand (see DecorObject.observerStand), within the room's walls. Left and right turn them as outdoors (see walkOrTurn).
    */
-  private walkOrTurnInRoom(event: KeyboardEvent): void {
+  private stepInRoom(event: KeyboardEvent, headingDeg: number): void {
     const building = this.witnessBuilding()
     if (!building) return
     const factor = event.shiftKey ? STEP_SHIFT_FACTOR : 1
-    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
-      this.indoorLookYawDeg += (event.key === "ArrowRight" ? 1 : -1) * TURN_STEP_DEG * factor
-      this.sceneElement.setIndoorLook(this.indoorLookYawDeg, this.indoorLookPitchDeg)
-      this.ufoElement.refresh()
-      return
-    }
-    const stand = DecorSystem.stepInRoom(building, this.indoorLookYawDeg, (event.key === "ArrowUp" ? 1 : -1) * SightingEditorElement.ROOM_STEP_M * factor)
+    const windowHeadingDeg = DecorSystem.occupantView(building, resolveDecorPlacementAt(building, this.ufoElement.currentTime).headingDeg).headingDeg
+    const stand = DecorSystem.stepInRoom(building, headingDeg - windowHeadingDeg, (event.key === "ArrowUp" ? 1 : -1) * SightingEditorElement.ROOM_STEP_M * factor)
     if (!stand) return
     const round = (value: number) => Math.round(value * 100) / 100
     const sighting = this.ufoElement.sighting

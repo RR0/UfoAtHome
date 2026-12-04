@@ -3550,7 +3550,13 @@ export class SceneRenderer {
       // groundYUnder. A observer sitting in a car parked on a rise looks out from that rise.
       this.camera.position.y = this.groundYUnder(anchorX, anchorZ) + view.eyeY
       seatEyeY = view.eyeY
-      this.camera.rotation.set(this.indoorLookPitchDeg * DEG_TO_RAD, -(view.headingDeg + this.indoorLookYawDeg) * DEG_TO_RAD, 0, "YXZ")
+      // In a building the witness stands and turns their head as anyone outdoors does: the track's own heading and pitch
+      // say where they look, the window only where they stand. In a vehicle the seat faces forward and the look is a
+      // turn of the head from it (see setIndoorLook).
+      const posed = inhabited.kind === "building" && currentPose?.headingDeg !== undefined
+      const headingDeg = posed ? currentPose.headingDeg! : view.headingDeg
+      const pitchDeg = posed ? currentPose.pitchDeg : 0
+      this.camera.rotation.set((pitchDeg + this.indoorLookPitchDeg) * DEG_TO_RAD, -(headingDeg + this.indoorLookYawDeg) * DEG_TO_RAD, 0, "YXZ")
     }
     this.bodyOrigin = { x: offset.x + shift.x, z: offset.z + shift.z }
     const cabin = this.findCabin(t, offset, shift)

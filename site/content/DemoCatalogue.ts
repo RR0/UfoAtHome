@@ -908,10 +908,10 @@ export class DemoCatalogue {
           src: "/demo-data/sky-test-room-reflection.json",
           title: { en: "The room in the window", fr: "La pièce dans la vitre", es: "La habitación en el cristal", it: "La stanza nel vetro" },
           blurb: {
-            en: "From the lit upstairs room of a farmhouse at night, the glass gives back the room and its lamps over the moonlit fields: a lampshade, then a bare bulb that stands still beside the Moon. Only when they go out does the landscape appear. Point at a light to see whether it is outside or in the glass.",
-            fr: "Depuis la pièce éclairée de l'étage d'une ferme, la nuit, la vitre renvoie la pièce et ses lampes par-dessus les champs sous la Lune : un abat-jour, puis une ampoule nue immobile à côté de la Lune. Le paysage n'apparaît que lorsqu'elles s'éteignent. Pointez une lumière pour savoir si elle est dehors ou dans la vitre.",
-            es: "Desde la habitación iluminada del piso de arriba de una granja, de noche, el cristal devuelve la habitación y sus lámparas sobre los campos bajo la Luna: una pantalla, luego una bombilla desnuda inmóvil junto a la Luna. El paisaje solo aparece cuando se apagan. Señala una luz para saber si está fuera o en el cristal.",
-            it: "Dalla stanza illuminata al piano di sopra di una fattoria, di notte, il vetro rimanda la stanza e le sue lampade sopra i campi sotto la Luna: un paralume, poi una lampadina nuda immobile accanto alla Luna. Il paesaggio appare solo quando si spengono. Indica una luce per sapere se è fuori o nel vetro."
+            en: "At night, close to the window of a farmhouse, a small still light shows out in the dark fields. It is the bedside lamp behind the witness, in the glass: they turn round, switch it off, and the light in the fields is gone. Point at a light to see whether it is outside or in the glass.",
+            fr: "La nuit, tout près de la fenêtre d'une ferme, une petite lumière immobile apparaît dans les champs sombres. C'est la lampe de chevet derrière le témoin, dans la vitre : il se retourne, l'éteint, et la lumière des champs a disparu. Pointez une lumière pour savoir si elle est dehors ou dans la vitre.",
+            es: "De noche, muy cerca de la ventana de una granja, una pequeña luz inmóvil aparece en los campos oscuros. Es la lámpara de noche detrás del testigo, en el cristal: se da la vuelta, la apaga y la luz de los campos ha desaparecido. Señala una luz para saber si está fuera o en el cristal.",
+            it: "Di notte, vicinissimo alla finestra di una fattoria, una piccola luce immobile appare nei campi scuri. È la lampada da comodino dietro il testimone, nel vetro: si volta, la spegne, e la luce nei campi è sparita. Indica una luce per sapere se è fuori o nel vetro."
           }
         }
       ]

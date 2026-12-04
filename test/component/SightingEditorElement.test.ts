@@ -2578,7 +2578,7 @@ describe("SightingEditorElement arrow-key move/resize", () => {
       expect(shapeBounds(element)).toEqual({ x: 100, y: 100, width: 20, height: 20 })
     })
 
-    it("in the room of the window the witness stands at, steps where they look and turns their head, within the room's walls", async () => {
+    it("in the room of the window the witness stands at, steps where they look and turns their heading, within the room's walls", async () => {
       const element = await mount()
       // No shape to select, which the arrows would move.
       element.sightingData = {
@@ -2586,13 +2586,13 @@ describe("SightingEditorElement arrow-key move/resize", () => {
         decor: [{ id: "home", kind: "building" as const, eastM: 0, northM: 0, headingDeg: 0, sizeM: { widthM: 12, lengthM: 10, heightM: 9 }, observerSide: "front" as const, occupiedFloor: 1 }]
       }
       const stand = () => element.sightingData.decor![0].observerStand
-      const view = element as unknown as { indoorLookYawDeg: number }
       pressKey(element, "ArrowUp")
       // A step toward the window, from 1.2 m back.
       expect(stand()).toEqual({ acrossM: 0, backM: 0.95 })
       // Turned a quarter to the right, a step goes to the right of the window.
       for (let i = 0; i < 18; i++) pressKey(element, "ArrowRight")
-      expect(view.indoorLookYawDeg).toBe(90)
+      // The witness's own heading, as outdoors: the room does not turn them.
+      expect(pose(element).headingDeg).toBe(90)
       pressKey(element, "ArrowUp")
       expect(stand()!.acrossM).toBeCloseTo(0.25, 5)
       expect(stand()!.backM).toBeCloseTo(0.95, 5)

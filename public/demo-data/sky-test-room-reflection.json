@@ -1,15 +1,19 @@
 {
  "version": 4,
  "id": "sky-test-room-reflection",
+ "tags": [
+  "reflection",
+  "misidentification"
+ ],
  "description": {
-  "en": "A summer night on the Valensole plateau, at the upstairs window of a farmhouse, under the full Moon: the lamps of the room behind the witness show in the glass over the dark fields, as far beyond it as they are behind them. A floor lamp's shade first, then the bare bulb of the ceiling, a still point of light above the horizon. With the lamps out the landscape alone remains. Point at a light to see whether it is outside or in the glass.",
-  "fr": "Une nuit d'été sur le plateau de Valensole, à la fenêtre de l'étage d'une ferme, sous la pleine Lune : les lampes de la pièce derrière le témoin apparaissent dans la vitre par-dessus les champs sombres, aussi loin derrière elle qu'elles sont derrière lui. D'abord l'abat-jour d'une lampe sur pied, puis l'ampoule nue du plafond, un point lumineux immobile au-dessus de l'horizon. Lampes éteintes, il ne reste que le paysage. Pointez une lumière pour savoir si elle est dehors ou dans la vitre.",
-  "es": "Una noche de verano en la meseta de Valensole, en la ventana del piso de arriba de una granja, bajo la luna llena: las lámparas de la habitación detrás del testigo aparecen en el cristal sobre los campos oscuros, tan lejos detrás de él como están detrás del testigo. Primero la pantalla de una lámpara de pie, luego la bombilla desnuda del techo, un punto de luz inmóvil sobre el horizonte. Con las lámparas apagadas solo queda el paisaje. Señala una luz para saber si está fuera o en el cristal.",
-  "it": "Una notte d'estate sull'altopiano di Valensole, alla finestra del piano di sopra di una fattoria, sotto la luna piena: le lampade della stanza dietro il testimone appaiono nel vetro sopra i campi scuri, tanto lontano dietro di esso quanto sono dietro di lui. Prima il paralume di una lampada da terra, poi la lampadina nuda del soffitto, un punto di luce immobile sopra l'orizzonte. A lampade spente resta solo il paesaggio. Indica una luce per sapere se è fuori o nel vetro."
+  "en": "A summer night on the Valensole plateau, at the upstairs window of a farmhouse, under the full Moon. Close to the glass, the witness sees a small still light out in the dark fields. It is the bedside lamp at the back of the room, behind them, seen in the pane as far beyond it as it is behind them. They turn round, switch it off, look out again: the light in the fields is gone. Point at a light to see whether it is outside or in the glass.",
+  "fr": "Une nuit d'été sur le plateau de Valensole, à la fenêtre de l'étage d'une ferme, sous la pleine Lune. Tout près de la vitre, le témoin voit une petite lumière immobile dans les champs sombres. C'est la lampe de chevet au fond de la pièce, derrière lui, vue dans la vitre aussi loin derrière elle qu'elle est derrière lui. Il se retourne, l'éteint, regarde de nouveau dehors : la lumière des champs a disparu. Pointez une lumière pour savoir si elle est dehors ou dans la vitre.",
+  "es": "Una noche de verano en la meseta de Valensole, en la ventana del piso de arriba de una granja, bajo la luna llena. Muy cerca del cristal, el testigo ve una pequeña luz inmóvil en los campos oscuros. Es la lámpara de noche del fondo de la habitación, detrás de él, vista en el cristal tan lejos detrás de este como está detrás del testigo. Se da la vuelta, la apaga y vuelve a mirar fuera: la luz de los campos ha desaparecido. Señala una luz para saber si está fuera o en el cristal.",
+  "it": "Una notte d'estate sull'altopiano di Valensole, alla finestra del piano di sopra di una fattoria, sotto la luna piena. Vicinissimo al vetro, il testimone vede una piccola luce immobile nei campi scuri. È la lampada da comodino in fondo alla stanza, dietro di lui, vista nel vetro tanto lontano dietro di esso quanto è dietro il testimone. Si volta, la spegne, guarda di nuovo fuori: la luce nei campi è sparita. Indica una luce per sapere se è fuori o nel vetro."
  },
  "time": "2024-08-19T23:00",
  "utcOffsetHours": 2,
- "durationSeconds": 22,
+ "durationSeconds": 26,
  "place": {
   "name": "Valensole plateau, Alpes-de-Haute-Provence, France",
   "locations": [
@@ -30,8 +34,8 @@
      "lat": 43.8372,
      "lng": 5.9836,
      "elevationM": 0,
-     "headingDeg": 150.0,
-     "pitchDeg": 0.0,
+     "headingDeg": 150,
+     "pitchDeg": 0.5,
      "fovDeg": 70
     }
    },
@@ -41,8 +45,8 @@
      "lat": 43.8372,
      "lng": 5.9836,
      "elevationM": 0,
-     "headingDeg": 153.9,
-     "pitchDeg": 0.7,
+     "headingDeg": 147.5,
+     "pitchDeg": -1,
      "fovDeg": 70
     }
    },
@@ -52,8 +56,8 @@
      "lat": 43.8372,
      "lng": 5.9836,
      "elevationM": 0,
-     "headingDeg": 155.9,
-     "pitchDeg": 1.3,
+     "headingDeg": 145.2,
+     "pitchDeg": -2.5,
      "fovDeg": 70
     }
    },
@@ -63,8 +67,8 @@
      "lat": 43.8372,
      "lng": 5.9836,
      "elevationM": 0,
-     "headingDeg": 155.2,
-     "pitchDeg": 1.5,
+     "headingDeg": 144.6,
+     "pitchDeg": -3.4,
      "fovDeg": 70
     }
    },
@@ -74,8 +78,19 @@
      "lat": 43.8372,
      "lng": 5.9836,
      "elevationM": 0,
-     "headingDeg": 152.0,
-     "pitchDeg": 1.4,
+     "headingDeg": 145.4,
+     "pitchDeg": -3,
+     "fovDeg": 70
+    }
+   },
+   {
+    "t": 9000,
+    "pose": {
+     "lat": 43.8372,
+     "lng": 5.9836,
+     "elevationM": 0,
+     "headingDeg": 146,
+     "pitchDeg": -3,
      "fovDeg": 70
     }
    },
@@ -85,8 +100,19 @@
      "lat": 43.8372,
      "lng": 5.9836,
      "elevationM": 0,
-     "headingDeg": 147.9,
-     "pitchDeg": 0.9,
+     "headingDeg": 200,
+     "pitchDeg": -4,
+     "fovDeg": 70
+    }
+   },
+   {
+    "t": 11000,
+    "pose": {
+     "lat": 43.8372,
+     "lng": 5.9836,
+     "elevationM": 0,
+     "headingDeg": 280,
+     "pitchDeg": -6,
      "fovDeg": 70
     }
    },
@@ -96,63 +122,107 @@
      "lat": 43.8372,
      "lng": 5.9836,
      "elevationM": 0,
-     "headingDeg": 144.8,
-     "pitchDeg": 0.2,
+     "headingDeg": 330,
+     "pitchDeg": -7,
      "fovDeg": 70
     }
    },
    {
-    "t": 14000,
+    "t": 12500,
     "pose": {
      "lat": 43.8372,
      "lng": 5.9836,
      "elevationM": 0,
-     "headingDeg": 144.1,
-     "pitchDeg": -0.5,
+     "headingDeg": 335.4,
+     "pitchDeg": -7.1,
      "fovDeg": 70
     }
    },
    {
-    "t": 16000,
+    "t": 14500,
     "pose": {
      "lat": 43.8372,
      "lng": 5.9836,
      "elevationM": 0,
-     "headingDeg": 146.2,
-     "pitchDeg": -1.1,
+     "headingDeg": 334.6,
+     "pitchDeg": -6.6,
      "fovDeg": 70
     }
    },
    {
-    "t": 18000,
+    "t": 15500,
     "pose": {
      "lat": 43.8372,
      "lng": 5.9836,
      "elevationM": 0,
-     "headingDeg": 150.1,
-     "pitchDeg": -1.5,
+     "headingDeg": 280,
+     "pitchDeg": -5,
      "fovDeg": 70
     }
    },
    {
-    "t": 20000,
+    "t": 16500,
     "pose": {
      "lat": 43.8372,
      "lng": 5.9836,
      "elevationM": 0,
-     "headingDeg": 153.9,
-     "pitchDeg": -1.4,
+     "headingDeg": 200,
+     "pitchDeg": -3.5,
      "fovDeg": 70
     }
    },
    {
-    "t": 22000,
+    "t": 17500,
     "pose": {
      "lat": 43.8372,
      "lng": 5.9836,
      "elevationM": 0,
-     "headingDeg": 155.9,
-     "pitchDeg": -1.1,
+     "headingDeg": 150,
+     "pitchDeg": -3,
+     "fovDeg": 70
+    }
+   },
+   {
+    "t": 19500,
+    "pose": {
+     "lat": 43.8372,
+     "lng": 5.9836,
+     "elevationM": 0,
+     "headingDeg": 145,
+     "pitchDeg": -3.2,
+     "fovDeg": 70
+    }
+   },
+   {
+    "t": 21500,
+    "pose": {
+     "lat": 43.8372,
+     "lng": 5.9836,
+     "elevationM": 0,
+     "headingDeg": 147.5,
+     "pitchDeg": -2,
+     "fovDeg": 70
+    }
+   },
+   {
+    "t": 23500,
+    "pose": {
+     "lat": 43.8372,
+     "lng": 5.9836,
+     "elevationM": 0,
+     "headingDeg": 151,
+     "pitchDeg": -1,
+     "fovDeg": 70
+    }
+   },
+   {
+    "t": 26000,
+    "pose": {
+     "lat": 43.8372,
+     "lng": 5.9836,
+     "elevationM": 0,
+     "headingDeg": 153,
+     "pitchDeg": 0,
      "fovDeg": 70
     }
    }
@@ -188,19 +258,23 @@
    "observerSide": "front",
    "occupiedFloor": 1,
    "observerBay": 2,
-   "lit": false
+   "lit": false,
+   "observerStand": {
+    "acrossM": 0,
+    "backM": 0.4
+   }
   },
   {
-   "id": "floor-lamp",
+   "id": "table-lamp",
    "kind": "lamp",
    "title": {
-    "en": "Floor lamp",
-    "fr": "Lampe sur pied",
-    "es": "Lámpara de pie",
-    "it": "Lampada da terra"
+    "en": "Bedside lamp",
+    "fr": "Lampe de chevet",
+    "es": "Lámpara de noche",
+    "it": "Lampada da comodino"
    },
-   "eastM": 0.18,
-   "northM": -1.51,
+   "eastM": 0.46,
+   "northM": -0.2,
    "lit": true,
    "litKeyframes": [
     {
@@ -208,60 +282,21 @@
      "lit": true
     },
     {
-     "t": 9000,
+     "t": 13500,
      "lit": false
-    },
-    {
-     "t": 17000,
-     "lit": true
     }
    ],
    "track": [
     {
      "t": 0,
-     "eastM": 0.18,
-     "northM": -1.51,
-     "altitudeM": 4.45
+     "eastM": 0.46,
+     "northM": -0.2,
+     "altitudeM": 4.2
     }
    ],
    "lamp": {
-    "shade": true
+    "lumens": 40
    }
-  },
-  {
-   "id": "ceiling-bulb",
-   "kind": "lamp",
-   "title": {
-    "en": "Ceiling bulb",
-    "fr": "Ampoule du plafond",
-    "es": "Bombilla del techo",
-    "it": "Lampadina del soffitto"
-   },
-   "eastM": 0.64,
-   "northM": -1.71,
-   "lit": false,
-   "litKeyframes": [
-    {
-     "t": 0,
-     "lit": false
-    },
-    {
-     "t": 5000,
-     "lit": true
-    },
-    {
-     "t": 14000,
-     "lit": false
-    }
-   ],
-   "track": [
-    {
-     "t": 0,
-     "eastM": 0.64,
-     "northM": -1.71,
-     "altitudeM": 5.65
-    }
-   ]
   },
   {
    "id": "oak",
