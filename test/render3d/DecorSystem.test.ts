@@ -901,3 +901,45 @@ describe("DecorSystem facade kinds", () => {
     expect(DecorSystem.isBare({})).toBe(false)
   })
 })
+
+describe("DecorSystem.holdLamp", () => {
+  const holder = (group: Group) => group.getObjectByName(DecorSystem.LAMP_HOLDER_NAME)
+  const span = (group: Group) => {
+    group.updateWorldMatrix(true, true)
+    return new Box3().setFromObject(holder(group)!)
+  }
+
+  it("stands a lamp on the floor on a pole and a foot, down to the floor and no further", () => {
+    const group = new Group()
+    DecorSystem.holdLamp(group, false, 1.2, 1.7)
+    const box = span(group)
+    expect(box.min.y).toBeCloseTo(-1.2, 5)
+    expect(box.max.y).toBeLessThan(0)
+  })
+
+  it("hangs a bare bulb nearer the ceiling from it by its cord", () => {
+    const group = new Group()
+    DecorSystem.holdLamp(group, false, 2.2, 0.6)
+    const box = span(group)
+    expect(box.max.y).toBeCloseTo(0.6, 5)
+    expect(box.min.y).toBeGreaterThan(0)
+  })
+
+  it("stands a lampshade on the floor however near the ceiling it is", () => {
+    const group = new Group()
+    DecorSystem.holdLamp(group, true, 2.2, 0.6)
+    expect(span(group).min.y).toBeCloseTo(-2.2, 5)
+  })
+
+  it("is made again only when where the lamp stands changes, and taken away out of any room", () => {
+    const group = new Group()
+    DecorSystem.holdLamp(group, false, 1.2, 1.7)
+    const first = holder(group)
+    DecorSystem.holdLamp(group, false, 1.2, 1.7)
+    expect(holder(group)).toBe(first)
+    DecorSystem.holdLamp(group, false, 1.0, 1.9)
+    expect(holder(group)).not.toBe(first)
+    DecorSystem.holdLamp(group, false)
+    expect(holder(group)).toBeUndefined()
+  })
+})

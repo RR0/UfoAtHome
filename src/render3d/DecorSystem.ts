@@ -1662,6 +1662,58 @@ ${DecorSystem.WINDOW_STATE_GLSL}`)}`
   /** The room of the window the witness stands at (see addFacadeRoom). */
   static readonly ROOM_NAME = "facade-room"
 
+  /** How thick the floor, ceiling and walls of the witness's room are drawn, metres (see addFacadeRoom). */
+  static readonly ROOM_PANEL_THICKNESS = ROOM_PANEL_THICKNESS
+
+  /**
+   * What holds a lamp standing in a room up, `toFloorM` over its floor and `toCeilingM` under its ceiling: a bare bulb nearer the ceiling hangs
+   * from it by its cord, any other stands on the floor on its pole and foot. Nothing but the lamp where `toFloorM` is undefined (a lamp out of
+   * any room, whose floor nothing gives). Made again only when where it stands changes (see `userData.holderKey`).
+   */
+  static holdLamp(group: Group, shade: boolean, toFloorM?: number, toCeilingM?: number): void {
+    const key = toFloorM === undefined || toCeilingM === undefined ? undefined : `${toFloorM.toFixed(3)}:${toCeilingM.toFixed(3)}:${shade}`
+    if (group.userData.holderKey === key) return
+    const old = group.getObjectByName(DecorSystem.LAMP_HOLDER_NAME)
+    if (old) {
+      DecorSystem.dispose(old)
+      old.removeFromParent()
+    }
+    group.userData.holderKey = key
+    if (toFloorM === undefined || toCeilingM === undefined) return
+    const holder = new Group()
+    holder.name = DecorSystem.LAMP_HOLDER_NAME
+    // In metres of the world, whatever the lamp's group is scaled by.
+    const scale = group.getWorldScale(new Vector3()).y || 1
+    holder.scale.setScalar(1 / scale)
+    const part = (radiusM: number, fromM: number, toM: number): void => {
+      if (toM - fromM <= 0) return
+      const mesh = new Mesh(new CylinderGeometry(radiusM, radiusM, toM - fromM, 12), DecorSystem.roomLitMaterial(DecorSystem.LAMP_HOLDER_RGB, FrontSide))
+      mesh.position.y = (fromM + toM) / 2
+      mesh.userData = { emissive: false } satisfies DecorMeshUserData
+      holder.add(mesh)
+    }
+    const bulb = shade ? 0 : ROOM_LAMP_BULB_RADIUS_M
+    if (!shade && toCeilingM < toFloorM) {
+      part(DecorSystem.LAMP_SOCKET_RADIUS_M, bulb, bulb + DecorSystem.LAMP_SOCKET_M)
+      part(DecorSystem.LAMP_CORD_RADIUS_M, bulb + DecorSystem.LAMP_SOCKET_M, toCeilingM)
+    } else {
+      if (!shade) part(DecorSystem.LAMP_SOCKET_RADIUS_M, -bulb - DecorSystem.LAMP_SOCKET_M, -bulb)
+      part(DecorSystem.LAMP_POLE_RADIUS_M, -toFloorM + DecorSystem.LAMP_FOOT_M, -bulb - (shade ? 0 : DecorSystem.LAMP_SOCKET_M))
+      part(DecorSystem.LAMP_FOOT_RADIUS_M, -toFloorM, -toFloorM + DecorSystem.LAMP_FOOT_M)
+    }
+    group.add(holder)
+  }
+
+  static readonly LAMP_HOLDER_NAME = "lamp-holder"
+  /** A lamp's dark metal pole and foot, a bulb's socket and its cord, metres. */
+  private static readonly LAMP_HOLDER_RGB: RgbColor = [0.12, 0.11, 0.1]
+  private static readonly LAMP_POLE_RADIUS_M = 0.012
+  private static readonly LAMP_FOOT_RADIUS_M = 0.12
+  private static readonly LAMP_FOOT_M = 0.02
+  private static readonly LAMP_SOCKET_RADIUS_M = 0.016
+  private static readonly LAMP_SOCKET_M = 0.05
+  private static readonly LAMP_CORD_RADIUS_M = 0.004
+
   /** The luminance of the walls of the witness's room, cd/m², 0 with its lamp out (see setRoomLight): what an eye in it adapts to. */
   static roomWallLuminance = 0
 

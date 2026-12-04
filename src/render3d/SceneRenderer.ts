@@ -4419,7 +4419,12 @@ export class SceneRenderer {
       // A coloured bulb gives all its light coloured; a lampshade colours the glow of its cloth, and the room is lit mostly by what leaves by its
       // open ends (see DecorSystem.filtered).
       const hue = object.lamp?.shade ? DecorSystem.roomLampHue(object.lamp) : DecorSystem.filtered(DecorSystem.roomLampHue(object.lamp), object.color)
-      if (room && SceneRenderer.isInRoom(room, room.worldToLocal(local.copy(position)))) {
+      const inside = room && SceneRenderer.isInRoom(room, room.worldToLocal(local.copy(position)))
+      // Held up by what a lamp in a room stands on or hangs from, between its floor and its ceiling (see DecorSystem.addFacadeRoom).
+      const thickness = DecorSystem.ROOM_PANEL_THICKNESS
+      const heightM = inside ? (room.userData.size as { heightM: number }).heightM : 0
+      DecorSystem.holdLamp(group, !!object.lamp?.shade, inside ? local.y - thickness : undefined, inside ? heightM - thickness - local.y : undefined)
+      if (inside) {
         const candela = lumens / (4 * Math.PI) * this.relativeScale
         inRoom.push({ position, light: [hue[0] * candela, hue[1] * candela, hue[2] * candela], hue, lumens, group })
       }
@@ -4478,7 +4483,8 @@ export class SceneRenderer {
     }
     // Made here too: with no room from the first frame on, the room never changes and the map above is never made.
     const copies = (reflection.userData.lamps ??= new Map<Group, Object3D>()) as Map<Group, Object3D>
-    for (const [source, copy] of copies) if (!lamps.includes(source)) {
+    // A lamp whose pole or cord was made again (see DecorSystem.holdLamp) is copied again with it.
+    for (const [source, copy] of copies) if (!lamps.includes(source) || copy.userData.holderKey !== source.userData.holderKey) {
       copies.delete(source)
       SceneRenderer.disposeReflected(copy)
     }
