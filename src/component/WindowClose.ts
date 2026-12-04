@@ -17,7 +17,8 @@ export class WindowClose {
 :is(dialog, [popover], .context-menu):has(> .window-close) { position: relative; padding-right: 44px; }
 .context-menu:has(> .window-close) { position: fixed; padding-right: 0; }
 .context-menu > .window-close { top: 2px; right: 4px; }
-.context-menu > .window-close + :is(button, div):not(.window-close) { padding-right: 44px; }
+.context-menu > .window-close + :is(button, div):not(.window-close),
+.context-menu > .window-close + [hidden] + :is(button, div):not(.window-close) { padding-right: 44px; }
 `
 
   /** The ✕ of `window`, put first in it, labelled `label`, doing `close` when pressed. */

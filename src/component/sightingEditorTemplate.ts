@@ -2002,6 +2002,8 @@ ${SightingHypotheses.CSS}
   color: inherit;
   font: inherit;
 }
+/* An item that does not apply here is not offered: its own display above would show it anyway. */
+.context-menu button[hidden] { display: none; }
 .context-menu button:not(.window-close):hover {
   background: light-dark(#eef, #3a3d46);
 }
