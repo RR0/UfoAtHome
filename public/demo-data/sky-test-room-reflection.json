@@ -6,10 +6,10 @@
   "misidentification"
  ],
  "description": {
-  "en": "A summer night on the Valensole plateau, at the upstairs window of a farmhouse, under the full Moon. Close to the glass, the witness sees a small still light out in the dark fields. It is the bedside lamp at the back of the room, behind them, seen in the pane as far beyond it as it is behind them. They turn round, switch it off, look out again: the light in the fields is gone. Point at a light to see whether it is outside or in the glass.",
-  "fr": "Une nuit d'été sur le plateau de Valensole, à la fenêtre de l'étage d'une ferme, sous la pleine Lune. Tout près de la vitre, le témoin voit une petite lumière immobile dans les champs sombres. C'est la lampe de chevet au fond de la pièce, derrière lui, vue dans la vitre aussi loin derrière elle qu'elle est derrière lui. Il se retourne, l'éteint, regarde de nouveau dehors : la lumière des champs a disparu. Pointez une lumière pour savoir si elle est dehors ou dans la vitre.",
-  "es": "Una noche de verano en la meseta de Valensole, en la ventana del piso de arriba de una granja, bajo la luna llena. Muy cerca del cristal, el testigo ve una pequeña luz inmóvil en los campos oscuros. Es la lámpara de noche del fondo de la habitación, detrás de él, vista en el cristal tan lejos detrás de este como está detrás del testigo. Se da la vuelta, la apaga y vuelve a mirar fuera: la luz de los campos ha desaparecido. Señala una luz para saber si está fuera o en el cristal.",
-  "it": "Una notte d'estate sull'altopiano di Valensole, alla finestra del piano di sopra di una fattoria, sotto la luna piena. Vicinissimo al vetro, il testimone vede una piccola luce immobile nei campi scuri. È la lampada da comodino in fondo alla stanza, dietro di lui, vista nel vetro tanto lontano dietro di esso quanto è dietro il testimone. Si volta, la spegne, guarda di nuovo fuori: la luce nei campi è sparita. Indica una luce per sapere se è fuori o nel vetro."
+  "en": "A summer night on the Valensole plateau, at the upstairs window of a farmhouse, under the full Moon. Close to the glass, the witness sees a small still light out in the dark fields. It is a small bulb at the back of the room, behind them, seen in the pane as far beyond it as it is behind them. They turn round, switch it off, look out again: the light in the fields is gone. Point at a light to see whether it is outside or in the glass.",
+  "fr": "Une nuit d'été sur le plateau de Valensole, à la fenêtre de l'étage d'une ferme, sous la pleine Lune. Tout près de la vitre, le témoin voit une petite lumière immobile dans les champs sombres. C'est une petite ampoule au fond de la pièce, derrière lui, vue dans la vitre aussi loin derrière elle qu'elle est derrière lui. Il se retourne, l'éteint, regarde de nouveau dehors : la lumière des champs a disparu. Pointez une lumière pour savoir si elle est dehors ou dans la vitre.",
+  "es": "Una noche de verano en la meseta de Valensole, en la ventana del piso de arriba de una granja, bajo la luna llena. Muy cerca del cristal, el testigo ve una pequeña luz inmóvil en los campos oscuros. Es una pequeña bombilla al fondo de la habitación, detrás de él, vista en el cristal tan lejos detrás de este como está detrás del testigo. Se da la vuelta, la apaga y vuelve a mirar fuera: la luz de los campos ha desaparecido. Señala una luz para saber si está fuera o en el cristal.",
+  "it": "Una notte d'estate sull'altopiano di Valensole, alla finestra del piano di sopra di una fattoria, sotto la luna piena. Vicinissimo al vetro, il testimone vede una piccola luce immobile nei campi scuri. È una piccola lampadina in fondo alla stanza, dietro di lui, vista nel vetro tanto lontano dietro di esso quanto è dietro il testimone. Si volta, la spegne, guarda di nuovo fuori: la luce nei campi è sparita. Indica una luce per sapere se è fuori o nel vetro."
  },
  "time": "2024-08-19T23:00",
  "utcOffsetHours": 2,
@@ -45,8 +45,8 @@
      "lat": 43.8372,
      "lng": 5.9836,
      "elevationM": 0,
-     "headingDeg": 147.5,
-     "pitchDeg": -1,
+     "headingDeg": 146.5,
+     "pitchDeg": -2,
      "fovDeg": 70
     }
    },
@@ -56,8 +56,8 @@
      "lat": 43.8372,
      "lng": 5.9836,
      "elevationM": 0,
-     "headingDeg": 145.2,
-     "pitchDeg": -2.5,
+     "headingDeg": 143,
+     "pitchDeg": -5,
      "fovDeg": 70
     }
    },
@@ -67,8 +67,8 @@
      "lat": 43.8372,
      "lng": 5.9836,
      "elevationM": 0,
-     "headingDeg": 144.6,
-     "pitchDeg": -3.4,
+     "headingDeg": 142.2,
+     "pitchDeg": -6.6,
      "fovDeg": 70
     }
    },
@@ -78,8 +78,8 @@
      "lat": 43.8372,
      "lng": 5.9836,
      "elevationM": 0,
-     "headingDeg": 145.4,
-     "pitchDeg": -3,
+     "headingDeg": 143,
+     "pitchDeg": -6,
      "fovDeg": 70
     }
    },
@@ -89,8 +89,8 @@
      "lat": 43.8372,
      "lng": 5.9836,
      "elevationM": 0,
-     "headingDeg": 146,
-     "pitchDeg": -3,
+     "headingDeg": 144,
+     "pitchDeg": -6,
      "fovDeg": 70
     }
    },
@@ -101,7 +101,7 @@
      "lng": 5.9836,
      "elevationM": 0,
      "headingDeg": 200,
-     "pitchDeg": -4,
+     "pitchDeg": -7,
      "fovDeg": 70
     }
    },
@@ -112,7 +112,7 @@
      "lng": 5.9836,
      "elevationM": 0,
      "headingDeg": 280,
-     "pitchDeg": -6,
+     "pitchDeg": -9,
      "fovDeg": 70
     }
    },
@@ -122,8 +122,8 @@
      "lat": 43.8372,
      "lng": 5.9836,
      "elevationM": 0,
-     "headingDeg": 330,
-     "pitchDeg": -7,
+     "headingDeg": 332,
+     "pitchDeg": -10,
      "fovDeg": 70
     }
    },
@@ -133,8 +133,8 @@
      "lat": 43.8372,
      "lng": 5.9836,
      "elevationM": 0,
-     "headingDeg": 335.4,
-     "pitchDeg": -7.1,
+     "headingDeg": 337.8,
+     "pitchDeg": -10.2,
      "fovDeg": 70
     }
    },
@@ -144,8 +144,8 @@
      "lat": 43.8372,
      "lng": 5.9836,
      "elevationM": 0,
-     "headingDeg": 334.6,
-     "pitchDeg": -6.6,
+     "headingDeg": 337,
+     "pitchDeg": -9.6,
      "fovDeg": 70
     }
    },
@@ -156,7 +156,7 @@
      "lng": 5.9836,
      "elevationM": 0,
      "headingDeg": 280,
-     "pitchDeg": -5,
+     "pitchDeg": -8,
      "fovDeg": 70
     }
    },
@@ -167,7 +167,7 @@
      "lng": 5.9836,
      "elevationM": 0,
      "headingDeg": 200,
-     "pitchDeg": -3.5,
+     "pitchDeg": -6.5,
      "fovDeg": 70
     }
    },
@@ -178,7 +178,7 @@
      "lng": 5.9836,
      "elevationM": 0,
      "headingDeg": 150,
-     "pitchDeg": -3,
+     "pitchDeg": -6,
      "fovDeg": 70
     }
    },
@@ -188,8 +188,8 @@
      "lat": 43.8372,
      "lng": 5.9836,
      "elevationM": 0,
-     "headingDeg": 145,
-     "pitchDeg": -3.2,
+     "headingDeg": 142.5,
+     "pitchDeg": -6.5,
      "fovDeg": 70
     }
    },
@@ -199,8 +199,8 @@
      "lat": 43.8372,
      "lng": 5.9836,
      "elevationM": 0,
-     "headingDeg": 147.5,
-     "pitchDeg": -2,
+     "headingDeg": 146,
+     "pitchDeg": -4,
      "fovDeg": 70
     }
    },
@@ -210,8 +210,8 @@
      "lat": 43.8372,
      "lng": 5.9836,
      "elevationM": 0,
-     "headingDeg": 151,
-     "pitchDeg": -1,
+     "headingDeg": 150,
+     "pitchDeg": -2,
      "fovDeg": 70
     }
    },
@@ -265,16 +265,16 @@
    }
   },
   {
-   "id": "table-lamp",
+   "id": "bulb",
    "kind": "lamp",
    "title": {
-    "en": "Bedside lamp",
-    "fr": "Lampe de chevet",
-    "es": "Lámpara de noche",
-    "it": "Lampada da comodino"
+    "en": "Small bulb",
+    "fr": "Petite ampoule",
+    "es": "Bombilla pequeña",
+    "it": "Lampadina piccola"
    },
-   "eastM": 0.46,
-   "northM": -0.2,
+   "eastM": 0.96,
+   "northM": -1.06,
    "lit": true,
    "litKeyframes": [
     {
@@ -289,8 +289,8 @@
    "track": [
     {
      "t": 0,
-     "eastM": 0.46,
-     "northM": -0.2,
+     "eastM": 0.96,
+     "northM": -1.06,
      "altitudeM": 4.2
     }
    ],
@@ -332,6 +332,48 @@
     "widthM": 5,
     "lengthM": 5,
     "heightM": 5
+   }
+  }
+ ],
+ "milestones": [
+  {
+   "t": 3000,
+   "label": "A",
+   "note": {
+    "fr": "Une petite lumière immobile semble briller dans les champs.",
+    "en": "A small still light seems to shine out in the fields.",
+    "es": "Una pequeña luz inmóvil parece brillar en los campos.",
+    "it": "Una piccola luce immobile sembra brillare nei campi."
+   }
+  },
+  {
+   "t": 12500,
+   "label": "B",
+   "note": {
+    "fr": "Il se retourne : au fond de la pièce, une petite ampoule allumée.",
+    "en": "They turn round: at the back of the room, a small lit bulb.",
+    "es": "Se da la vuelta: al fondo de la habitación, una pequeña bombilla encendida.",
+    "it": "Si volta: in fondo alla stanza, una piccola lampadina accesa."
+   }
+  },
+  {
+   "t": 13500,
+   "label": "C",
+   "note": {
+    "fr": "Il éteint l'ampoule.",
+    "en": "They switch the bulb off.",
+    "es": "Apaga la bombilla.",
+    "it": "Spegne la lampadina."
+   }
+  },
+  {
+   "t": 18500,
+   "label": "D",
+   "note": {
+    "fr": "À la vitre, la lumière des champs a disparu : c'était le reflet de l'ampoule.",
+    "en": "At the window, the light in the fields is gone: it was the bulb's reflection.",
+    "es": "En la ventana, la luz de los campos ha desaparecido: era el reflejo de la bombilla.",
+    "it": "Alla finestra, la luce nei campi è sparita: era il riflesso della lampadina."
    }
   }
  ]

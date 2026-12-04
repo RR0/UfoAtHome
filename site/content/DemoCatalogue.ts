@@ -908,10 +908,10 @@ export class DemoCatalogue {
           src: "/demo-data/sky-test-room-reflection.json",
           title: { en: "The room in the window", fr: "La pièce dans la vitre", es: "La habitación en el cristal", it: "La stanza nel vetro" },
           blurb: {
-            en: "At night, close to the window of a farmhouse, a small still light shows out in the dark fields. It is the bedside lamp behind the witness, in the glass: they turn round, switch it off, and the light in the fields is gone. Point at a light to see whether it is outside or in the glass.",
-            fr: "La nuit, tout près de la fenêtre d'une ferme, une petite lumière immobile apparaît dans les champs sombres. C'est la lampe de chevet derrière le témoin, dans la vitre : il se retourne, l'éteint, et la lumière des champs a disparu. Pointez une lumière pour savoir si elle est dehors ou dans la vitre.",
-            es: "De noche, muy cerca de la ventana de una granja, una pequeña luz inmóvil aparece en los campos oscuros. Es la lámpara de noche detrás del testigo, en el cristal: se da la vuelta, la apaga y la luz de los campos ha desaparecido. Señala una luz para saber si está fuera o en el cristal.",
-            it: "Di notte, vicinissimo alla finestra di una fattoria, una piccola luce immobile appare nei campi scuri. È la lampada da comodino dietro il testimone, nel vetro: si volta, la spegne, e la luce nei campi è sparita. Indica una luce per sapere se è fuori o nel vetro."
+            en: "At night, close to the window of a farmhouse, a small still light shows out in the dark fields. It is a small bulb behind the witness, in the glass: they turn round, switch it off, and the light in the fields is gone. Point at a light to see whether it is outside or in the glass.",
+            fr: "La nuit, tout près de la fenêtre d'une ferme, une petite lumière immobile apparaît dans les champs sombres. C'est une petite ampoule derrière le témoin, dans la vitre : il se retourne, l'éteint, et la lumière des champs a disparu. Pointez une lumière pour savoir si elle est dehors ou dans la vitre.",
+            es: "De noche, muy cerca de la ventana de una granja, una pequeña luz inmóvil aparece en los campos oscuros. Es una pequeña bombilla detrás del testigo, en el cristal: se da la vuelta, la apaga y la luz de los campos ha desaparecido. Señala una luz para saber si está fuera o en el cristal.",
+            it: "Di notte, vicinissimo alla finestra di una fattoria, una piccola luce immobile appare nei campi scuri. È una piccola lampadina dietro il testimone, nel vetro: si volta, la spegne, e la luce nei campi è sparita. Indica una luce per sapere se è fuori o nel vetro."
           }
         }
       ]
