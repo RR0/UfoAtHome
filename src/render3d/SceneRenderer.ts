@@ -222,6 +222,8 @@ function weatherEquals(a: Weather, b: Weather): boolean {
 }
 
 const SKY_RADIUS = 900
+/** How many pieces each edge of a decor object's frame is drawn in, so that a wide field's projection bends it (see decorScreenFrame). */
+const DECOR_FRAME_SAMPLES_PER_EDGE = 16
 /** The layer the decor's solid parts are ALSO on, so that they alone can be drawn into the depth
  * the phenomena are tested against — see renderPhenomenaPass. */
 const DECOR_DEPTH_LAYER = RenderLayers.decorDepth
@@ -7594,6 +7596,8 @@ export class SceneRenderer {
   private readonly bodyBoxScratch = new Box3()
   private readonly bodyCornerScratch = new Vector3()
   private readonly decorFrameScratch = new Matrix4()
+  private readonly decorFaceCentreScratch = new Vector3()
+  private readonly decorFaceNormalScratch = new Vector3()
   private readonly decorPartMatrix = new Matrix4()
   private readonly decorPartScratch = new Box3()
 
@@ -7612,18 +7616,8 @@ export class SceneRenderer {
    */
   decorScreenBox(id: string): { minX: number, minY: number, maxX: number, maxY: number } | undefined {
     const group = this.decorGroups.get(id)
-    if (!group || !group.visible) return undefined
-    group.updateWorldMatrix(true, true)
-    const toGroup = this.decorFrameScratch.copy(group.matrixWorld).invert()
-    const box = this.bodyBoxScratch.makeEmpty()
-    group.traverse(object => {
-      const geometry = (object as { geometry?: { boundingBox: Box3 | null, computeBoundingBox(): void } }).geometry
-      if (!geometry || !object.visible) return
-      if (!geometry.boundingBox) geometry.computeBoundingBox()
-      if (!geometry.boundingBox) return
-      box.union(this.decorPartScratch.copy(geometry.boundingBox).applyMatrix4(this.decorPartMatrix.multiplyMatrices(toGroup, object.matrixWorld)))
-    })
-    if (box.isEmpty()) return undefined
+    const box = group && this.decorOwnBox(group)
+    if (!group || !box) return undefined
     let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity
     for (let corner = 0; corner < 8; corner++) {
       const point = this.bodyCornerScratch.set(
@@ -7636,6 +7630,93 @@ export class SceneRenderer {
       maxY = Math.max(maxY, ndc.ndcY)
     }
     return { minX, minY, maxX, maxY }
+  }
+
+  /**
+   * The decor object's own box as the picture draws it, in normalised device coordinates: its twelve edges, each sampled along its
+   * length so that a projection that bends straight lines (an eye's or a fisheye's wide field, see EquidistantProjectionPass) bends
+   * them as it bends the object, each told hidden when both faces it borders turn away from the eye (the box's own back, drawn
+   * dashed by the editor; what stands in front of it is not looked at), and the points its handles stand on — the highest middle of an edge of its top and the lowest of its bottom (raise), the
+   * leftmost and rightmost middles of its sides (stretch), the leftmost and rightmost corners of its top and bottom (size). What the
+   * editor frames the selected object with, in place of the upright rectangle of decorScreenBox. Undefined when any point of it is
+   * behind the eye.
+   */
+  decorScreenFrame(id: string, samplesPerEdge = DECOR_FRAME_SAMPLES_PER_EDGE): {
+    edges: Array<{ points: Array<{ ndcX: number, ndcY: number }>, hidden: boolean }>,
+    handles: Record<"nw" | "n" | "ne" | "e" | "se" | "s" | "sw" | "w", { ndcX: number, ndcY: number }>
+  } | undefined {
+    const group = this.decorGroups.get(id)
+    const box = group && this.decorOwnBox(group)
+    if (!group || !box) return undefined
+    const project = (x: number, y: number, z: number) =>
+      this.screenPointOf(this.bodyCornerScratch.set(x, y, z).applyMatrix4(group.matrixWorld).sub(this.camera.position).normalize())
+    const { min, max } = box
+    const cx = (min.x + max.x) / 2, cy = (min.y + max.y) / 2, cz = (min.z + max.z) / 2
+    // Which of the six faces turn towards the eye: bit 1 is x, 2 is y, 4 is z, and a face is on the low or the high side of its axis.
+    const eye = this.camera.position
+    const facesEye = (axis: number, high: boolean) => {
+      const centre = this.decorFaceCentreScratch.set(
+        axis === 1 ? (high ? max.x : min.x) : cx, axis === 2 ? (high ? max.y : min.y) : cy, axis === 4 ? (high ? max.z : min.z) : cz)
+      const outward = this.decorFaceNormalScratch.set(axis === 1 ? (high ? 1 : -1) : 0, axis === 2 ? (high ? 1 : -1) : 0, axis === 4 ? (high ? 1 : -1) : 0)
+        .add(centre).applyMatrix4(group.matrixWorld)
+      centre.applyMatrix4(group.matrixWorld)
+      outward.sub(centre)
+      return outward.dot(centre.sub(eye)) < 0
+    }
+    const edges: Array<{ points: Array<{ ndcX: number, ndcY: number }>, hidden: boolean }> = []
+    for (let corner = 0; corner < 8; corner++) {
+      for (const axis of [1, 2, 4]) {
+        if (corner & axis) continue // each edge once, from its corner nearer the minimum
+        const borders = [1, 2, 4].filter(other => other !== axis)
+        const hidden = !borders.some(other => facesEye(other, (corner & other) !== 0))
+        const edge: Array<{ ndcX: number, ndcY: number }> = []
+        for (let step = 0; step <= samplesPerEdge; step++) {
+          const along = step / samplesPerEdge
+          const at = (bit: number, low: number, high: number) => bit === axis ? low + (high - low) * along : corner & bit ? high : low
+          const ndc = project(at(1, min.x, max.x), at(2, min.y, max.y), at(4, min.z, max.z))
+          if (!ndc) return undefined
+          edge.push(ndc)
+        }
+        edges.push({ points: edge, hidden })
+      }
+    }
+    // The middles of the edges of the top and of the bottom: the highest of the top's and the lowest of the bottom's are on the box's
+    // outline, where the face centres sit inside it whenever the face is not seen (a roof from below).
+    const topMiddles = [project(cx, max.y, min.z), project(cx, max.y, max.z), project(min.x, max.y, cz), project(max.x, max.y, cz)]
+    const bottomMiddles = [project(cx, min.y, min.z), project(cx, min.y, max.z), project(min.x, min.y, cz), project(max.x, min.y, cz)]
+    if ([...topMiddles, ...bottomMiddles].some(point => !point)) return undefined
+    const top = topMiddles.reduce((a, b) => b!.ndcY > a!.ndcY ? b : a)
+    const bottom = bottomMiddles.reduce((a, b) => b!.ndcY < a!.ndcY ? b : a)
+    const sides = [project(min.x, cy, cz), project(max.x, cy, cz), project(cx, cy, min.z), project(cx, cy, max.z)]
+    const topCorners = [project(min.x, max.y, min.z), project(max.x, max.y, min.z), project(min.x, max.y, max.z), project(max.x, max.y, max.z)]
+    const bottomCorners = [project(min.x, min.y, min.z), project(max.x, min.y, min.z), project(min.x, min.y, max.z), project(max.x, min.y, max.z)]
+    if (!top || !bottom || [...sides, ...topCorners, ...bottomCorners].some(point => !point)) return undefined
+    const leftmost = (points: Array<{ ndcX: number, ndcY: number } | undefined>) => points.reduce((a, b) => b!.ndcX < a!.ndcX ? b : a)!
+    const rightmost = (points: Array<{ ndcX: number, ndcY: number } | undefined>) => points.reduce((a, b) => b!.ndcX > a!.ndcX ? b : a)!
+    return {
+      edges,
+      handles: {
+        n: top, s: bottom, w: leftmost(sides), e: rightmost(sides),
+        nw: leftmost(topCorners), ne: rightmost(topCorners), sw: leftmost(bottomCorners), se: rightmost(bottomCorners)
+      }
+    }
+  }
+
+  /** A decor object's box in its own frame (turned with it), the union of its visible parts', with its world matrix brought up to date;
+   * undefined when it is hidden or has nothing to draw. */
+  private decorOwnBox(group: Object3D): Box3 | undefined {
+    if (!group.visible) return undefined
+    group.updateWorldMatrix(true, true)
+    const toGroup = this.decorFrameScratch.copy(group.matrixWorld).invert()
+    const box = this.bodyBoxScratch.makeEmpty()
+    group.traverse(object => {
+      const geometry = (object as { geometry?: { boundingBox: Box3 | null, computeBoundingBox(): void } }).geometry
+      if (!geometry || !object.visible) return
+      if (!geometry.boundingBox) geometry.computeBoundingBox()
+      if (!geometry.boundingBox) return
+      box.union(this.decorPartScratch.copy(geometry.boundingBox).applyMatrix4(this.decorPartMatrix.multiplyMatrices(toGroup, object.matrixWorld)))
+    })
+    return box.isEmpty() ? undefined : box
   }
 
   /** How far from where it was put a decor object is drawn, east and north: a supposed lamp drawn at the kerb of its street (see lampsToKerb). */

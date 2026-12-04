@@ -17,7 +17,7 @@ export const RESIZE_HANDLE_IDS: HandleId[] = ["nw", "n", "ne", "e", "se", "s", "
  * cursors, see ufoTemplate's own canvas[data-cursor] rules). */
 export type ResizeAxis = "ew" | "nwse" | "ns" | "nesw"
 
-const ROTATE_HANDLE_OFFSET = 24 // px above the top edge, in the shape's local (unrotated) frame
+export const ROTATE_HANDLE_OFFSET = 24 // px above the top edge, in the shape's local (unrotated) frame
 export const MIN_SHAPE_SIZE = 8 // px resize floor — avoids degenerate/inverted bounds — shared with SightingEditorElement's arrow-key resize
 /** A polygon needs at least 3 points to remain a real shape — deleteVertex refuses to go below
  * this, the same "always keep a minimum" precedent as MIN_SHAPE_SIZE above (and deleteShape's own
@@ -88,6 +88,20 @@ export class ShapeHandles {
       result[id] = rotateAround(local[id], center, frame.angle)
     }
     return result
+  }
+
+  /** Which of these handle points (in canvas pixels) a press is on, the same tolerance as hitTestHandle: for a frame that is not a
+   * rectangle, such as a decor object's box as a wide field bends it. */
+  static hitTestPoints(
+    points: Record<HandleId, { x: number; y: number }>,
+    point: { x: number; y: number },
+    tolerance = 8,
+    handleIds: HandleId[] = [...RESIZE_HANDLE_IDS, "rotate"]
+  ): HandleId | undefined {
+    for (const id of handleIds) {
+      if (Math.hypot(point.x - points[id].x, point.y - points[id].y) <= tolerance) return id
+    }
+    return undefined
   }
 
   static hitTestHandle(

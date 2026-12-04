@@ -3,6 +3,9 @@ import { RESIZE_HANDLE_IDS, ShapeHandles, type HandleId } from "../engine/shape/
 
 const CORNER_SIZE = 6
 const HALF_CORNER_SIZE = CORNER_SIZE / 2
+/** How the edges at the back of a frame drawn as a box are drawn (see paintFrameOutline): fainter, and dashed, canvas pixels. */
+const HIDDEN_EDGE_ALPHA = 0.5
+const HIDDEN_EDGE_DASH = [4, 4]
 const HALO_BLUR_UNIT = 20
 /**
  * Canvas pixels of blur radius at a stated blur of 1 — the point at which an object has no edge
@@ -506,6 +509,26 @@ export class CanvasRenderer {
     this.paintHandleFrame(ShapeHandles.handlePointsFor({ bounds, angle: 0 }), { includeRotate: true })
   }
 
+  /** A frame that is not a rectangle — a decor object's box as the picture's projection bends it — drawn as its edges, those at its
+   * back dashed and fainter, with the same handles and rotation stem as paintGroupHandles, at the points given (canvas pixels). */
+  paintFrameOutline(edges: ReadonlyArray<{ points: ReadonlyArray<{ x: number, y: number }>, hidden: boolean }>, points: Record<HandleId, { x: number; y: number }>): void {
+    const ctx = this.ctx
+    ctx.save()
+    ctx.strokeStyle = "lightgray"
+    for (const hidden of [true, false]) {
+      ctx.globalAlpha = hidden ? HIDDEN_EDGE_ALPHA : 1
+      ctx.setLineDash(hidden ? HIDDEN_EDGE_DASH : [])
+      ctx.beginPath()
+      for (const edge of edges) {
+        if (edge.hidden !== hidden) continue
+        edge.points.forEach((point, index) => index === 0 ? ctx.moveTo(point.x, point.y) : ctx.lineTo(point.x, point.y))
+      }
+      ctx.stroke()
+    }
+    ctx.restore()
+    this.paintHandleFrame(points, { includeRotate: true, outline: false })
+  }
+
   /** The window of a building the editor shows (see SightingEditorElement.paintDecorOverlay): its glass outlined, in canvas pixels. */
   paintWindowFrame(corners: ReadonlyArray<{ x: number, y: number }>): void {
     const ctx = this.ctx
@@ -530,8 +553,8 @@ export class CanvasRenderer {
     this.ctx.stroke()
   }
 
-  private paintHandleFrame(points: Record<HandleId, { x: number; y: number }>, { includeRotate }: { includeRotate: boolean }): void {
-    this.paintOutline(points)
+  private paintHandleFrame(points: Record<HandleId, { x: number; y: number }>, { includeRotate, outline = true }: { includeRotate: boolean, outline?: boolean }): void {
+    if (outline) this.paintOutline(points)
     this.ctx.fillStyle = "lightgray"
     for (const id of RESIZE_HANDLE_IDS) {
       const p = points[id]
