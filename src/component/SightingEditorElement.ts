@@ -5175,8 +5175,7 @@ export class SightingEditorElement extends HTMLElement {
     this.syncCanvasMode()
     // A picture next to the recording is named relative to its file (mcminnville/mm1.jpg), read from there.
     const src = reference?.src
-    this.referenceMetadata.source = !src ? undefined
-      : this.sourceUrl && !/^([a-z][a-z0-9+.-]*:|\/)/i.test(src) ? new URL(src, this.sourceUrl).href : src
+    this.referenceMetadata.source = src ? this.referenceAddress(src) : undefined
     if (!reference) {
       this.referenceStatus.textContent = ""
       this.referenceLandmarkStatus.textContent = ""
@@ -11273,7 +11272,7 @@ export class SightingEditorElement extends HTMLElement {
         searching: messages.referenceGhostsSearching, found: messages.referenceGhostsFound, foundScaled: messages.referenceGhostsFoundScaled,
         low: messages.referenceGhostsLow, none: messages.referenceGhostsNone, cropped: messages.referenceGhostsCropped
       }
-      const search = await new GhostSearchView(this.ghostsStatus, texts).search(reference.src)
+      const search = await new GhostSearchView(this.ghostsStatus, texts).search(this.referenceAddress(reference.src))
       this.ghostFinding = search && search.pairs.length > 0 ? { referenceId: reference.id, src: reference.src, search } : undefined
       // A new search shows what it found.
       this.ghostsShown = true
@@ -11283,6 +11282,14 @@ export class SightingEditorElement extends HTMLElement {
       this.searchingGhosts = false
       this.syncFindGhosts(this.currentReference())
     }
+  }
+
+  /** Where a reference's file is read from: a picture next to the recording is named relative to its file (mcminnville/mm1.jpg), not to
+   * the page, as the scene reads it (see SceneRenderer.documentRelative). A recording opened by a case editor has no sourceUrl of its own,
+   * only the scene's documentUrl, which is why the analysis of PR135's video was handed the site's HTML fallback. */
+  private referenceAddress(src: string): string {
+    const base = this.sceneElement.documentUrl ?? this.sourceUrl
+    return base && !/^([a-z][a-z0-9+.-]*:|\/)/i.test(src) ? new URL(src, base).href : src
   }
 
   /**
@@ -11299,7 +11306,13 @@ export class SightingEditorElement extends HTMLElement {
     this.analysisHost.replaceChildren(analysis)
     await analysis.ready
     analysis.onAdd = result => this.addVideoTracks(reference.id, result)
-    const blob = await (await fetch(reference.src)).blob()
+    const response = await fetch(this.referenceAddress(reference.src))
+    // A missing file is not handed over as a video: a server's error page would only be "an unrecognized format".
+    if (!response.ok) {
+      analysis.load(undefined)
+      return
+    }
+    const blob = await response.blob()
     const name = reference.src.startsWith("data:") ? "video" : decodeURIComponent(reference.src.split("/").pop() ?? "video")
     analysis.load(new File([blob], name, { type: blob.type }), reference.video?.fromS, reference.video?.toS)
   }
