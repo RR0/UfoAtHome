@@ -307,21 +307,21 @@
    },
    "modelParameters":{
     "paintColor":"#1f2f55"
-   }
-  },
-  {
-   "id":"observer-vehicle",
-   "kind":"vehicle",
-   "eastM":0,
-   "northM":0,
-   "drawn":false,
+   },
    "observerSide":"front-left",
    "observerFacing":"front",
    "engine":{
     "kind":"van",
     "noise":1.5
    },
-   "headlights":"auto"
+   "headlights":"auto",
+   "windows":{
+    "front":12,
+    "front-left":12,
+    "front-right":12,
+    "behind-left":12,
+    "behind-right":12
+   }
   }
  ],
  "instrument":"eye",

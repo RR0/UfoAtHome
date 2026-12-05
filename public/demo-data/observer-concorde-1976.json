@@ -2565,13 +2565,23 @@
    ]
   },
   {
-   "id": "observer-vehicle",
+   "id": "business-jet",
    "kind": "aircraft",
    "eastM": 0,
    "northM": 0,
-   "drawn": false,
    "observerSide": "left",
-   "aircraftSound": "business-jet"
+   "aircraftSound": "business-jet",
+   "title": {
+    "fr": "L'avion d'affaires d'où le film fut tourné",
+    "en": "The business jet the film was shot from",
+    "es": "El avión de negocios desde el que se rodó la película",
+    "it": "L'aereo d'affari da cui fu girato il film"
+   },
+   "sizeM": {
+    "widthM": 10.8,
+    "lengthM": 14.5,
+    "heightM": 3.7
+   }
   }
  ],
  "references": [

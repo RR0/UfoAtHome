@@ -7,17 +7,39 @@ import type { DecorObject } from "../../../src/engine/model/Decor.js"
 const ride = (vehicle: Partial<ObserverVehicle>) => ({ kind: "van", ...vehicle }) as ObserverVehicle
 
 describe("ObserverRide", () => {
-  it("rides the vehicle of the decor the witness sits in and that is not drawn, as long as they sit in it", () => {
-    const van = { id: "van", kind: "vehicle", eastM: 0, northM: 0, drawn: false, engine: { kind: "van", noise: 1.5 }, windows: { "front-left": 0 },
+  it("rides the vehicle of the decor the witness sits in, as long as they sit in it", () => {
+    const van = { id: "van", kind: "vehicle", eastM: 0, northM: 0, engine: { kind: "van", noise: 1.5 }, windows: { "front-left": 0 },
       observerKeyframes: [{ t: 0, side: "front-left" }, { t: 5000 }] } as DecorObject
     expect(ObserverRide.of({ decor: [van] }, 1000)).toEqual({ kind: "van", windowsOpen: true, noise: 1.5, headlights: "auto" })
-    // Out of it, they ride nothing; and a drawn vehicle is seen and heard as every vehicle of the decor is, not ridden.
+    // Out of it, they ride nothing; and a vehicle nobody sits in is seen and heard as every vehicle of the decor is, not ridden.
     expect(ObserverRide.of({ decor: [van] }, 6000)).toBeUndefined()
     expect(ObserverRide.of({ decor: [van] })).toBeDefined()
-    expect(ObserverRide.of({ decor: [{ ...van, drawn: undefined }] }, 1000)).toBeUndefined()
+    expect(ObserverRide.of({ decor: [{ ...van, observerKeyframes: undefined }] }, 1000)).toBeUndefined()
     // An aircraft is heard as the cabin of its kind of sound.
-    const jet = { id: "jet", kind: "aircraft", eastM: 0, northM: 0, drawn: false, observerSide: "left", aircraftSound: "business-jet" } as DecorObject
+    const jet = { id: "jet", kind: "aircraft", eastM: 0, northM: 0, observerSide: "left", aircraftSound: "business-jet" } as DecorObject
     expect(ObserverRide.of({ decor: [jet] }, 0)?.kind).toBe("business-jet")
+  })
+
+  it("carries a seated vehicle with no track of its own along the witness's, heading where they go, while they sit in it", () => {
+    const van = { id: "van", kind: "vehicle", eastM: 0, northM: 0, observerKeyframes: [{ t: 0, side: "front-left" }, { t: 20_000 }] } as DecorObject
+    const origin = { lat: 48, lng: 2 }
+    const metre = 1 / 111_320
+    const keyframes = [
+      { t: 0, pose: { lat: 48, lng: 2, elevationM: 0 } },
+      { t: 10_000, pose: { lat: 48 + 100 * metre, lng: 2, elevationM: 0 } },   // 100 m north
+      { t: 15_000, pose: { lat: 48 + 100 * metre, lng: 2, elevationM: 0 } },   // stopped: the heading holds
+      { t: 30_000, pose: { lat: 48 + 300 * metre, lng: 2, elevationM: 0 } }    // out of it by then
+    ]
+    const track = ObserverRide.carriedTrack(van, keyframes as never, origin)!
+    expect(track.map(keyframe => keyframe.t)).toEqual([0, 10_000, 15_000])
+    expect(track[1].northM).toBeCloseTo(100, 0)
+    expect(track[1].eastM).toBeCloseTo(0, 3)
+    expect(track[0].headingDeg).toBeCloseTo(0, 3)
+    expect(track[2].headingDeg).toBeCloseTo(0, 3)
+    // A road vehicle stays on the ground; an aircraft flies at the witness's height.
+    expect(track.every(keyframe => keyframe.altitudeM === 0)).toBe(true)
+    const jet = { ...van, kind: "aircraft" } as DecorObject
+    expect(ObserverRide.carriedTrack(jet, [{ t: 0, pose: { lat: 48, lng: 2, elevationM: 3000 } }] as never, origin)![0].altitudeM).toBe(3000)
   })
 
   it("tells what is driven from what is flown, one word doing for both", () => {

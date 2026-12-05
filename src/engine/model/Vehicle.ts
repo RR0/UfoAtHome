@@ -14,8 +14,8 @@ export type VehicleKind = "car" | "van" | "truck" | "motorcycle" | "generic"
 export type RideKind = VehicleKind | AircraftKind
 
 /**
- * What is heard and lit of the vehicle the witness rides when it is not drawn (see DecorObject.drawn, and ObserverRide.of, which reads it off the
- * decor): what they HEARD of it, which is what made them hear nothing else, and the road its lights show ahead. Not a field of a recording.
+ * What is heard of the vehicle of the decor the witness sits in (see ObserverRide.of, which reads it off the decor): what they HEARD of it, which
+ * is what made them hear nothing else. Not a field of a recording.
  */
 export interface ObserverVehicle {
   /**

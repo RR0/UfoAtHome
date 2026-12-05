@@ -121,8 +121,9 @@ import type { TrafficDecorSet } from "../engine/traffic/TrafficDecor.js"
 import type { DecorObject, FacadeWindowPlace } from "../engine/model/Decor.js"
 import { DecorSystem } from "../render3d/DecorSystem.js"
 import { Obstacles } from "../modules/interpretations/Obstacles.js"
-import { DecorAircraft, resolveDecorSeatAt } from "../engine/model/Decor.js"
+import { DecorAircraft, resolveDecorLitAt, resolveDecorPlacementAt, resolveDecorSeatAt } from "../engine/model/Decor.js"
 import { ObserverRide } from "../engine/place/ObserverRide.js"
+import { SightingPositions } from "../engine/persistence/SightingPositions.js"
 import type { DataSource } from "../engine/source/DataSource.js"
 import type { PlaceMeshProvider } from "../render3d/terrain/PlaceMeshProvider.js"
 import { PlaceMeshHides } from "../engine/model/PlaceMeshHides.js"
@@ -1560,16 +1561,20 @@ export class SceneElement extends HTMLElement {
   private traceLabelsFor?: { traces: unknown; language: string; labels: ReadonlyMap<string, string> }
 
   /**
-   * How the lights of the undrawn vehicle the observer rides are set at t, and which way it goes: nothing where they ride none (then the observer
-   * has no beam, and a drawn vehicle has its own lamps), "auto" for one that says nothing of its lights (see ObserverRide.of). Nothing either for a machine that is flown (see
-   * ObserverRide.isRoad): an airliner's cockpit has no dipped beam on a road, and the two spot lights given to Duboc's A320 left every lit surface of
-   * the scene undrawn, its flight deck first.
+   * How the lights of the vehicle the witness sits in are set at t, and which way it goes: the witness's own beam, which the renderer gives the
+   * shadows the beams of the other vehicles go without (see HeadlightSystem). Its lamps are set as any vehicle's of the decor (see
+   * resolveDecorHeadlightsAt), "auto" going by the Sun. Nothing where they sit in none, or in a machine that is flown: an airliner's cockpit has no
+   * dipped beam on a road, and the two spot lights given to Duboc's A320 left every lit surface of the scene undrawn, its flight deck first.
    */
   private observerHeadlightsAt(sighting: Sighting, t: number): { setting: HeadlightMode | "auto", headingDeg: number } | undefined {
-    const vehicle = ObserverRide.of(sighting, t)
-    if (!vehicle || !ObserverRide.isRoad(vehicle.kind)) return undefined
-    const setting = Headlights.at<HeadlightMode | "auto">(vehicle.headlights ?? "auto", vehicle.headlightKeyframes, t) ?? "auto"
-    return { setting, headingDeg: this.travelHeadingAt(sighting, t) }
+    const vehicle = ObserverRide.decorOf(sighting, t)
+    if (vehicle?.kind !== "vehicle") return undefined
+    // A vehicle driven that says nothing of its lights has them as a driver does, "auto" (see ObserverVehicle.headlights); one that says it is lit
+    // or not, as it says.
+    const stated = Headlights.at<HeadlightMode | "auto">(vehicle.headlights, vehicle.headlightKeyframes, t)
+    const setting = stated ?? (vehicle.lit === undefined && !vehicle.litKeyframes?.length ? "auto" : resolveDecorLitAt(vehicle, t) ? "dipped" : "off")
+    const headingDeg = vehicle.track?.length ? resolveDecorPlacementAt(vehicle, t).headingDeg ?? this.travelHeadingAt(sighting, t) : this.travelHeadingAt(sighting, t)
+    return { setting, headingDeg }
   }
 
   /** The way the observer is going at t, degrees clockwise from north: that of his move over the next moments, or the one he faces where he does not move. */
@@ -3020,24 +3025,36 @@ export class SceneElement extends HTMLElement {
    * looked up, as the weather is, and not saved with it.
    */
   private decorWithTraffic(sighting: Sighting): DecorObject[] {
-    const drawn = this.drawnDecor(sighting.decor)
+    const carried = this.carriedDecor(sighting)
     const set = this.ensureTraffic(sighting)
-    if (!set || set.objects.length === 0) return drawn
+    if (!set || set.objects.length === 0) return carried
     const memo = this.decorMemo
-    if (memo && memo.base === drawn && memo.traffic === set.objects) return memo.merged
-    const merged = [...drawn, ...set.objects]
-    this.decorMemo = { base: drawn, traffic: set.objects, merged }
+    if (memo && memo.base === carried && memo.traffic === set.objects) return memo.merged
+    const merged = [...carried, ...set.objects]
+    this.decorMemo = { base: carried, traffic: set.objects, merged }
     return merged
   }
 
-  /** The decor that is drawn: all of it but a vehicle said not to be (see DecorObject.drawn), the same array while the decor is. */
-  private drawnDecor(decor: DecorObject[]): DecorObject[] {
-    if (!decor.some(object => object.drawn === false)) return decor
-    if (this.drawnMemo?.base !== decor) this.drawnMemo = { base: decor, drawn: decor.filter(object => object.drawn !== false) }
-    return this.drawnMemo.drawn
+  /**
+   * The decor with the vehicle the witness sits in going where they go, when it states no way of its own (see ObserverRide.carriedTrack): the
+   * same array as long as neither the decor nor the witness's track changes, and the decor itself when no such vehicle is in it.
+   */
+  private carriedDecor(sighting: Sighting): DecorObject[] {
+    const decor = sighting.decor
+    const ride = ObserverRide.decorOf(sighting)
+    if (!ride || ride.track?.length) return decor
+    const keyframes = sighting.observerTrack.allKeyframes
+    const stamp = keyframes.map(keyframe => `${keyframe.t}:${keyframe.pose.lat}:${keyframe.pose.lng}:${keyframe.pose.elevationM}`).join(";")
+    const memo = this.carriedMemo
+    if (memo && memo.base === decor && memo.stamp === stamp) return memo.carried
+    const origin = SightingPositions.originOf(sighting)
+    const track = origin ? ObserverRide.carriedTrack(ride, keyframes, origin) : undefined
+    const carried = track ? decor.map(object => object === ride ? { ...object, track } : object) : decor
+    this.carriedMemo = { base: decor, stamp, carried }
+    return carried
   }
 
-  private drawnMemo?: { base: DecorObject[], drawn: DecorObject[] }
+  private carriedMemo?: { base: DecorObject[], stamp: string, carried: DecorObject[] }
 
   /**
    * The decor as it stands at t for the one thing about it that CHANGES the object: who is inside.

@@ -24,18 +24,6 @@ describe("DecorBase", () => {
     expect(DecorBase.viewOf(right, 0).steering).toBe("right")
   })
 
-  test("a vehicle is drawn unless it says otherwise, and the panel takes it out of the picture and puts it back", () => {
-    const car = { id: "car", kind: "vehicle", eastM: 0, northM: 0 } as DecorObject
-    expect(DecorBase.viewOf(car, 0).drawn).toBe(true)
-    const hidden = DecorBase.apply(car, { ...DecorBase.viewOf(car, 0), drawn: false }, "drawn", 0)
-    expect(hidden.drawn).toBe(false)
-    expect(DecorBase.apply(hidden, { ...DecorBase.viewOf(hidden, 0), drawn: true }, "drawn", 0)).toEqual(car)
-    const drawn = DecorBaseParameterSets.BASE.parameters.find(candidate => candidate.key === "drawn") as unknown as { visibleWhen: (view: unknown, context: unknown) => boolean }
-    expect(drawn.visibleWhen({}, { kind: "vehicle" })).toBe(true)
-    expect(drawn.visibleWhen({}, { kind: "aircraft" })).toBe(true)
-    expect(drawn.visibleWhen({}, { kind: "tree" })).toBe(false)
-  })
-
   test("headlights on auto go by the Sun: on from the dusk, off by day, and the panel shows auto", () => {
     const car = { id: "car", kind: "vehicle", eastM: 0, northM: 0, headlights: "auto" } as DecorObject
     expect(DecorBase.viewOf(car, 0, -10).headlights).toBe("auto")

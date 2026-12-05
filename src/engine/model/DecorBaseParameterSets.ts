@@ -61,11 +61,6 @@ export class DecorBaseParameterSets {
         empty: "noModelBuiltInShape",
         optionsOf: (_view, context) => [...((context as DecorBaseContext | undefined)?.models ?? [])],
         effective: (_view, context) => (context as DecorBaseContext | undefined)?.defaultModelId
-      },
-      {
-        // Not drawn, the vehicle the witness rides leaves them the open view, and is still heard and lit (see DecorObject.drawn).
-        type: "boolean", key: "drawn", required: true, label: "drawn",
-        visibleWhen: (_view, context) => ["vehicle", "aircraft"].includes((context as DecorBaseContext | undefined)?.kind ?? "")
       }
     ] satisfies ParameterSpec[])
   }

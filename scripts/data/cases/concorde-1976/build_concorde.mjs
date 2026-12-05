@@ -146,11 +146,14 @@ const recording = {
   // What the film shows: fields under a clear air, no cloud in any frame. Stated, so that no record of a supposed date is asked for.
   weatherTrack: { keyframes: [{ t: 0, weather: { cloudCover: 0, cloudLayers: [], relativeHumidity: {"value": 0.85, "basis": "assumed", "rationale": "A humid summer afternoon over southern England; no record of the day, whose date is itself supposed"}, visibilityKm: {"value": 8, "basis": "derived", "rationale": "From the film: the haze that leaves the ground under the aircraft (5 km off) as detailed as the film shows it. The film loses the farther ground faster than any haze can, which is put down to its copy (a 480-line television transfer), not to the air"} } }] },
   timeline,
-  // The camera was aboard a Learjet (see the description), not drawn, which goes where the camera goes: its cabin is what anyone there heard,
-  // and its fuselage muffles the rest, the Concorde a hundred and fifty metres off included (see ObserverRide). SUPPOSED, like everything else
-  // about the chase aircraft.
+  // The camera was aboard a Learjet (see the description), a business jet that goes where the camera goes (it has no track of its own, see
+  // ObserverRide.carriedTrack): its cabin is what anyone there heard, and its fuselage muffles the rest, the Concorde a hundred and fifty metres
+  // off included (see ObserverRide). Drawn as a box of a Learjet 25's size, no model of one being at hand. SUPPOSED, like everything else about
+  // the chase aircraft.
   decor: [{ id: 'concorde', kind: 'aircraft', title: { fr: 'Concorde', en: 'Concorde' }, eastM: track[0].eastM, northM: track[0].northM, headingDeg: track[0].headingDeg, sizeM: { widthM: 25.64, lengthM: 61.66, heightM: 9.74 }, model: { id: 'mgg8-concorde-g-boac-gear-up' }, track },
-    { id: 'observer-vehicle', kind: 'aircraft', eastM: 0, northM: 0, drawn: false, observerSide: 'left', aircraftSound: 'business-jet' }],
+    { id: 'business-jet', kind: 'aircraft', eastM: 0, northM: 0, observerSide: 'left', aircraftSound: 'business-jet',
+      title: { fr: "L'avion d'affaires d'où le film fut tourné", en: 'The business jet the film was shot from', es: 'El avión de negocios desde el que se rodó la película', it: "L'aereo d'affari da cui fu girato il film" },
+      sizeM: { widthM: 10.8, lengthM: 14.5, heightM: 3.7 } }],
   references: [film('film', 0, FROM_S, TO_S, { fr: 'Le film', en: 'The film' }, keys)]
 }
 const OUT = process.env.OUT ?? join(here, '..', '..', '..', '..', 'public', 'demo-data', 'observer-concorde-1976.json')

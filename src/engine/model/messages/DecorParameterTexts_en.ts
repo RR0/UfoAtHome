@@ -102,7 +102,6 @@ export const decorParameterTexts_en = {
   engineRunning: "Running",
   engineStopped: "Stopped",
   headlightsAuto: "Auto (on from dusk)",
-  drawn: "Drawn",
   witnessLocation: "Witness location",
   notPresent: "Not present",
   aircraftNarrowBodyAirliner: "Narrow-body airliner",

@@ -3195,7 +3195,8 @@
    ],
    "occludesSourceIds": [
     "disc"
-   ]
+   ],
+   "aircraftSound": "airliner-narrow"
   },
   {
    "id": "af3532-captain",
@@ -3418,15 +3419,6 @@
    "occludesSourceIds": [
     "disc"
    ]
-  },
-  {
-   "id": "observer-vehicle",
-   "kind": "aircraft",
-   "eastM": 0,
-   "northM": 0,
-   "drawn": false,
-   "observerSide": "left",
-   "aircraftSound": "airliner-narrow"
   }
  ],
  "milestones": [

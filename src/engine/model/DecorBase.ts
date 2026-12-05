@@ -51,8 +51,6 @@ export interface DecorBaseView {
   /** How a vehicle's lights are set then (see HeadlightMode): never empty, what its `lit` switch says being the dipped beam or nothing; "auto" where
    * that is what is set (see Headlights.auto). */
   headlights: HeadlightMode | "auto"
-  /** Whether a vehicle or an aircraft is drawn (see DecorObject.drawn). */
-  drawn: boolean
   /** Which side a vehicle's steering wheel is on (see DecorObject.steering). */
   steering: "left" | "right"
   /** How a vehicle's indicators are set then (see IndicatorMode). */
@@ -94,7 +92,6 @@ export class DecorBase {
       sizeM: decor.sizeM ? { ...decor.sizeM } : undefined,
       lit: resolveDecorLitAt(decor, t, sunAltitudeDeg),
       headlights: Headlights.at<HeadlightMode | "auto">(decor.headlights, decor.headlightKeyframes, t) === "auto" ? "auto" : resolveDecorHeadlightsAt(decor, t, sunAltitudeDeg),
-      drawn: decor.drawn !== false,
       steering: decor.steering ?? "left",
       indicators: Indicators.at(decor, t),
       engine: decor.engine ? (Engine.runningAt(decor.engine.keyframes, t) ? "running" : "stopped") : "",
@@ -139,13 +136,6 @@ export class DecorBase {
       }
       case "steering":
         return { ...decor, steering: view.steering }
-      case "drawn": {
-        if (view.drawn) {
-          const { drawn: _, ...shown } = decor
-          return shown
-        }
-        return { ...decor, drawn: false }
-      }
       case "indicators": {
         const indicatorKeyframes = [...(decor.indicatorKeyframes ?? []).filter(keyframe => keyframe.t !== t), { t, mode: view.indicators }].sort((a, b) => a.t - b.t)
         return { ...decor, indicatorKeyframes }

@@ -108,7 +108,6 @@ export interface DecorParameterTexts {
   engineRunning: string
   engineStopped: string
   headlightsAuto: string
-  drawn: string
   witnessLocation: string
   notPresent: string
   aircraftNarrowBodyAirliner: string

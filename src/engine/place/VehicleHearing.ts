@@ -20,7 +20,7 @@ export interface HeardVehicle {
 }
 
 /**
- * Which road vehicles the observer hears, and how: the undrawn one they are in (see ObserverRide.of), from inside,
+ * Which road vehicles the observer hears, and how: the one they sit in (see ObserverRide.decorOf), from inside,
  * turning with their own journey; and every decor vehicle whose engine runs (DecorObject.engine),
  * from where the observer stands, turning with its own track.
  *
@@ -42,28 +42,31 @@ export class VehicleHearing {
       return { eastM: local.x, northM: -local.z }
     }
     const span = Math.max(sighting.observerTrack.duration, (sighting.event.durationSeconds ?? 0) * 1000)
-    // The one they rode, when it was driven on a road: an aircraft's cabin has no cylinders and no gears, and is heard by CabinHearing.
-    const vehicle = ObserverRide.of(sighting)
-    const road = ObserverRide.roadOf(vehicle)
-    if (vehicle && road) {
-      const profile = VehicleProfiles.of(road)
-      const drive = this.drive(`observer:${road}`, VehicleHearing.trackKey(sighting), () =>
-        VehicleDrive.of(profile, observerAt, 0, span, vehicle.engineKeyframes))
-      if (drive) heard.push({ id: "observer", profile, state: drive.at(tMs), noise: vehicle.noise ?? 1, inside: true, windowsOpen: vehicle.windowsOpen === true, distanceM: 0 })
-    }
     const here = observerAt(tMs)
+    // The one they ride: heard from inside while they sit in it, turning with the way it goes, its own or, when it states none, theirs.
+    const ride = ObserverRide.decorOf(sighting)
     for (const decor of sighting.decor) {
-      if (!decor.engine || !here || ObserverRide.isRide(decor)) continue
+      if (!decor.engine || decor.kind !== "vehicle") continue
       const profile = VehicleProfiles.of(decor.engine.kind)
-      const position = (t: number) => {
+      const carried = decor === ride && !decor.track?.length
+      const position = carried ? observerAt : (t: number) => {
         const placed = resolveDecorPlacementAt(decor, t)
         return { eastM: placed.eastM, northM: placed.northM }
       }
-      const drive = this.drive(`decor:${decor.id}`, VehicleHearing.decorKey(decor, span), () => VehicleDrive.of(profile, position, 0, span, decor.engine?.keyframes))
+      const key = carried ? VehicleHearing.trackKey(sighting, decor) : VehicleHearing.decorKey(decor, span)
+      const drive = this.drive(`decor:${decor.id}`, key, () => VehicleDrive.of(profile, position, 0, span, decor.engine?.keyframes))
       if (!drive) continue
-      const at = resolveDecorPlacementAt(decor, tMs)
-      const distanceM = Math.hypot(at.eastM - here.eastM, at.northM - here.northM, at.altitudeM)
-      heard.push({ id: `decor:${decor.id}`, profile, state: drive.at(tMs), noise: decor.engine.noise ?? 1, inside: false, windowsOpen: true, distanceM })
+      const inside = decor === ride && ObserverRide.isRide(decor, tMs)
+      const noise = decor.engine.noise ?? 1
+      if (inside) {
+        const windowsOpen = Object.values(decor.windows ?? {}).some(opacity => opacity === 0)
+        heard.push({ id: `decor:${decor.id}`, profile, state: drive.at(tMs), noise, inside: true, windowsOpen, distanceM: 0 })
+        continue
+      }
+      const at = carried ? position(tMs) : resolveDecorPlacementAt(decor, tMs)
+      if (!here || !at) continue
+      const distanceM = Math.hypot(at.eastM - here.eastM, at.northM - here.northM, carried ? 0 : resolveDecorPlacementAt(decor, tMs).altitudeM)
+      heard.push({ id: `decor:${decor.id}`, profile, state: drive.at(tMs), noise, inside: false, windowsOpen: true, distanceM })
     }
     return heard
   }
@@ -76,9 +79,9 @@ export class VehicleHearing {
     return drive
   }
 
-  private static trackKey(sighting: Sighting): string {
+  private static trackKey(sighting: Sighting, decor: DecorObject): string {
     const keyframes = sighting.observerTrack.allKeyframes
-    const engine = (ObserverRide.of(sighting)?.engineKeyframes ?? []).map(keyframe => `${keyframe.t}:${keyframe.running}`).join(";")
+    const engine = (decor.engine?.keyframes ?? []).map(keyframe => `${keyframe.t}:${keyframe.running}`).join(";")
     return keyframes.map(keyframe => `${keyframe.t}:${keyframe.pose.lat}:${keyframe.pose.lng}`).join(";") + `|${engine}`
   }
 

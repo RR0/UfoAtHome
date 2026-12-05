@@ -2027,7 +2027,7 @@ describe("the account's named moments", () => {
   it("enables the sound button for what the scene plays around the recording: the van it rode in", async () => {
     const element = await mount()
     element.ambientSound = sighting => ObserverRide.of(sighting) !== undefined
-    element.sightingData = { ...withMilestones(), decor: [{ id: "van", kind: "vehicle", eastM: 0, northM: 0, drawn: false, observerSide: "front-left", engine: { kind: "van" } }] } as never
+    element.sightingData = { ...withMilestones(), decor: [{ id: "van", kind: "vehicle", eastM: 0, northM: 0, observerSide: "front-left", engine: { kind: "van" } }] } as never
     const mute = element.shadowRoot!.getElementById("mute") as HTMLButtonElement
     expect(mute.disabled).toBe(false)
     element.sightingData = withMilestones() as never

@@ -84,7 +84,7 @@ describe("SightingMigration", () => {
 })
 
 describe("SightingMigration to version 5", () => {
-  it("makes the vehicle of version 4 a vehicle of the decor, not drawn, the observer at its wheel, heard and lit as it was", () => {
+  it("makes the vehicle of version 4 a vehicle of the decor, the observer at its wheel, heard and lit as it was", () => {
     const migrated = SightingMigration.toCurrent({
       version: 4, timeline: { keyframes: [] }, decor: [{ id: "observer-vehicle", kind: "tree", eastM: 3, northM: 0 }],
       vehicle: { kind: "van", windowsOpen: true, noise: 1.5, headlightKeyframes: [{ t: 0, mode: "off" }], engineKeyframes: [{ t: 2000, running: false }], indicators: "left" }
@@ -95,8 +95,8 @@ describe("SightingMigration to version 5", () => {
     // An object of the decor of the same id stays as it was: the vehicle takes another.
     expect(decor[0]).toEqual({ id: "observer-vehicle", kind: "tree", eastM: 3, northM: 0 })
     expect(decor[1]).toEqual({
-      id: "observer-vehicle-2", kind: "vehicle", eastM: 0, northM: 0, drawn: false, observerSide: "front-left", observerFacing: "front",
-      engine: { kind: "van", noise: 1.5, keyframes: [{ t: 2000, running: false }] }, windows: { "front-left": 0, "front-right": 0 },
+      id: "observer-vehicle-2", kind: "vehicle", eastM: 0, northM: 0, observerSide: "front-left", observerFacing: "front",
+      engine: { kind: "van", noise: 1.5, keyframes: [{ t: 2000, running: false }] }, windows: { front: 12, "front-left": 0, "front-right": 0 },
       headlights: "auto", headlightKeyframes: [{ t: 0, mode: "off" }], indicators: "left"
     })
     // And it is what the observer rides, as version 4 said.
@@ -106,7 +106,7 @@ describe("SightingMigration to version 5", () => {
 
   it("makes an aircraft ridden in version 4 an aircraft of the decor heard from its cabin", () => {
     const migrated = SightingMigration.toCurrent({ version: 4, timeline: { keyframes: [] }, vehicle: { kind: "business-jet" } } as never) as unknown as Record<string, unknown>
-    expect(migrated.decor).toEqual([{ id: "observer-vehicle", kind: "aircraft", eastM: 0, northM: 0, drawn: false, observerSide: "left", aircraftSound: "business-jet" }])
+    expect(migrated.decor).toEqual([{ id: "observer-vehicle", kind: "aircraft", eastM: 0, northM: 0, observerSide: "left", aircraftSound: "business-jet" }])
     expect(ObserverRide.aircraftOf(ObserverRide.of(fromSightingJson(migrated as never)))).toBe("business-jet")
   })
 })

@@ -412,7 +412,7 @@ ${this.useCases.grid(this.useCases.observationCards("en"))}
       <code>place</code> as one place instead of a list of locations each with its own name, so that a recording and an event
       of RR0 say “when” and “where” alike. Version 3 says whom every event is about by an id (<code>who</code>, see the events in
       <a href="/docs/format/context/#everything-around-it">${DocsFormatContextPage.TITLE.en}</a>), and writes a group of shapes as <code>{ id, members }</code> instead of the list of its members; the shapes a
-      <code>blink</code> listed in its <code>parts</code> become a group of their own. Version 4 calls <code>snapshots</code> what version 3 called <code>frozen</code>, since what it holds is a copy of what the sources answered, not the original frozen somewhere. Version 5 says the vehicle the observer rode as a vehicle of the decor, with <code>"drawn": false</code> when it is not drawn, where version 4 had a <code>vehicle</code> field for it: one vehicle, set in one place, drawn or not.</p>
+      <code>blink</code> listed in its <code>parts</code> become a group of their own. Version 4 calls <code>snapshots</code> what version 3 called <code>frozen</code>, since what it holds is a copy of what the sources answered, not the original frozen somewhere. Version 5 says the vehicle the observer rode as a vehicle of the decor the observer sits in, where version 4 had a <code>vehicle</code> field for it, not drawn: one vehicle, set in one place, the observer inside it or outside.</p>
     <p>Each version has its own schema, at an address that names it:
       <code>https://ufoathome.org/schema/5/sighting.schema.json</code> (and
       <code>case.schema.json</code>, <code>interview.schema.json</code> beside it).
@@ -711,7 +711,7 @@ ${this.useCases.grid(this.useCases.observationCards("fr"))}
       événement par un id (<code>who</code>, voir les événements dans <a href="/docs/format/context/#everything-around-it">${DocsFormatContextPage.TITLE.fr}</a>), et écrit un groupe de formes <code>{ id, members }</code>
       plutôt que la liste de ses membres ; les formes que listaient les <code>parts</code> d'un <code>blink</code> deviennent un
       groupe à elles. La version 4 appelle <code>snapshots</code> ce que la version 3 appelait <code>frozen</code>, puisque ce
-      qu'il contient est une copie de ce que les sources ont répondu, pas l'original figé quelque part. La version 5 dit le véhicule où se trouvait le témoin comme un véhicule du décor, avec <code>"drawn": false</code> quand il n'est pas dessiné, là où la version 4 avait pour lui un champ <code>vehicle</code> : un seul véhicule, réglé à un seul endroit, dessiné ou non.</p>
+      qu'il contient est une copie de ce que les sources ont répondu, pas l'original figé quelque part. La version 5 dit le véhicule où se trouvait le témoin comme un véhicule du décor, où le témoin est assis, là où la version 4 avait pour lui un champ <code>vehicle</code>, non dessiné : un seul véhicule, réglé à un seul endroit, le témoin dedans ou dehors.</p>
     <p>Chaque version a son schéma, à une adresse qui la nomme :
       <code>https://ufoathome.org/schema/5/sighting.schema.json</code> (et
       <code>case.schema.json</code>, <code>interview.schema.json</code> à côté).
@@ -1010,7 +1010,7 @@ ${this.useCases.grid(this.useCases.observationCards("es"))}
       (<code>who</code>, ver los eventos en <a href="/docs/format/context/#everything-around-it">${DocsFormatContextPage.TITLE.es}</a>), y escribe un grupo de formas como <code>{ id, members }</code> en lugar de la
       lista de sus miembros; las formas que un <code>blink</code> listaba en sus <code>parts</code> pasan a ser un grupo propio.
       La versión 4 llama <code>snapshots</code> a lo que la versión 3 llamaba <code>frozen</code>, ya que lo que contiene es una
-      copia de lo que respondieron las fuentes, no el original congelado en alguna parte. La versión 5 dice el vehículo en que iba el testigo como un vehículo del decorado, con <code>"drawn": false</code> cuando no se dibuja, donde la versión 4 tenía para él un campo <code>vehicle</code>: un solo vehículo, ajustado en un solo sitio, dibujado o no.</p>
+      copia de lo que respondieron las fuentes, no el original congelado en alguna parte. La versión 5 dice el vehículo en que iba el testigo como un vehículo del decorado, en que va sentado el testigo, donde la versión 4 tenía para él un campo <code>vehicle</code>, no dibujado: un solo vehículo, ajustado en un solo sitio, el testigo dentro o fuera.</p>
     <p>Cada versión tiene su esquema, en una dirección que la nombra:
       <code>https://ufoathome.org/schema/5/sighting.schema.json</code> (y
       <code>case.schema.json</code>, <code>interview.schema.json</code> al lado).
@@ -1309,7 +1309,7 @@ ${this.useCases.grid(this.useCases.observationCards("it"))}
       tramite un id (<code>who</code>, vedi gli eventi in <a href="/docs/format/context/#everything-around-it">${DocsFormatContextPage.TITLE.it}</a>), e scrive un gruppo di forme come <code>{ id, members }</code>
       anziché l'elenco dei suoi membri; le forme che un <code>blink</code> elencava nelle sue <code>parts</code> diventano un
       gruppo a sé. La versione 4 chiama <code>snapshots</code> ciò che la versione 3 chiamava <code>frozen</code>, poiché ciò che
-      contiene è una copia di quanto hanno risposto le fonti, non l'originale congelato da qualche parte. La versione 5 dice il veicolo su cui si trovava il testimone come un veicolo della scenografia, con <code>"drawn": false</code> quando non è disegnato, dove la versione 4 aveva per lui un campo <code>vehicle</code>: un solo veicolo, regolato in un solo punto, disegnato o no.</p>
+      contiene è una copia di quanto hanno risposto le fonti, non l'originale congelato da qualche parte. La versione 5 dice il veicolo su cui si trovava il testimone come un veicolo della scenografia, su cui siede il testimone, dove la versione 4 aveva per lui un campo <code>vehicle</code>, non disegnato: un solo veicolo, regolato in un solo punto, il testimone dentro o fuori.</p>
     <p>Ogni versione ha il suo schema, a un indirizzo che la nomina:
       <code>https://ufoathome.org/schema/5/sighting.schema.json</code> (e
       <code>case.schema.json</code>, <code>interview.schema.json</code> accanto).

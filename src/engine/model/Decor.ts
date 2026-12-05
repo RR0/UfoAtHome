@@ -665,13 +665,6 @@ export interface DecorObject {
    */
   color?: string
   observerSide?: DecorSide
-  /**
-   * Kind "vehicle" or "aircraft": false for one that is not drawn, which is how the vehicle the witness rides is said when the reconstruction wants
-   * the open view and not what its windows show: a driver watching something in the mirror, a passenger at a porthole nobody modelled. Not seen,
-   * and still everything else it was: heard from inside (its engine, the tick of its indicators, the roar of a cabin), muffling what is outside, its
-   * lights on the road ahead. It goes where the witness goes (see ObserverRide.of): the witness's own track is its track. Absent means drawn.
-   */
-  drawn?: false
   /** Which window the observer looks through, when it is not the one at their own seat: a driver sits
    * at "front-left" and looks through the windshield ("front"). Absent means the window of the seat
    * itself, which is what every recording written before this said by saying nothing. Meaningful
@@ -869,11 +862,10 @@ export class DecorAircraft {
 
   /**
    * What an aircraft sounds like in flight: what it says itself, else what its model says, else an airliner's. Undefined when it is
-   * silent, or not an aircraft, or does not fly (nothing is heard from a parked one, or from a craft sitting on the ground). Undefined too for
-   * one that is not drawn, which is the one the witness rides and is heard from inside (see ObserverRide.of).
+   * silent, or not an aircraft, or does not fly (nothing is heard from a parked one, or from a craft sitting on the ground).
    */
   static kindOf(decor: DecorObject, modelSays?: AircraftKind | "silent"): AircraftKind | undefined {
-    if (decor.kind !== "aircraft" || decor.drawn === false || !DecorAircraft.flies(decor)) return undefined
+    if (decor.kind !== "aircraft" || !DecorAircraft.flies(decor)) return undefined
     const says = decor.aircraftSound ?? modelSays ?? DecorAircraft.DEFAULT_KIND
     return says === "silent" ? undefined : says
   }

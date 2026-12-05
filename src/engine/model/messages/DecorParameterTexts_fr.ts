@@ -102,7 +102,6 @@ export const decorParameterTexts_fr = {
   engineRunning: "En marche",
   engineStopped: "Arrêté",
   headlightsAuto: "Auto (allumés à la nuit tombée)",
-  drawn: "Dessiné",
   witnessLocation: "Emplacement du témoin",
   notPresent: "Non présent",
   aircraftNarrowBodyAirliner: "Avion de ligne monocouloir",

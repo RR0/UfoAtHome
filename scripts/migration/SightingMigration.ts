@@ -6,7 +6,7 @@ import type { SightingLocation, Snapshots, SightingRecordingJson, TimelineJson }
  * The shapes the format had before the current version, which only this knows now: the engine reads one version (see FormatVersion), and
  * what the versions before it wrote lives here, with the code that brings a file forward from them.
  */
-/** A recording in version 4 of the format: the vehicle the observer rode, when it was not drawn, in a field of its own (see Version4Vehicle). */
+/** A recording in version 4 of the format: the vehicle the observer rode in a field of its own, not drawn (see Version4Vehicle). */
 export type SightingRecordingJsonV4 = Omit<SightingRecordingJson, "version"> & { version: 4, vehicle?: Version4Vehicle }
 
 /** A recording in version 3 of the format: its snapshots under the name `frozen`. */
@@ -74,10 +74,11 @@ interface Version1Location {
  * Version 4 (2026-11) calls `snapshots` what version 3 called `frozen`: the copies of what third parties answered, kept beside the recording
  * (see Snapshots). The data is copied, not the original frozen somewhere; the shape is the same.
  *
- * Version 5 (2026-12) says the vehicle the observer rode as a vehicle of the decor, which version 4 said in a field of its own (`vehicle`) when it
- * was not drawn: one vehicle, set in one place, drawn or not (see DecorObject.drawn). It becomes an object of the decor that is not drawn and that the
- * observer sits in, a road vehicle at the driver's seat, an aircraft at a window; what was heard and lit of it stays as it was. An engine of version 4
- * would draw that object, and seat the observer in it where it stands: the observer would no longer go where their track goes.
+ * Version 5 (2026-12) says the vehicle the observer rode as a vehicle of the decor, which version 4 said in a field of its own (`vehicle`) and did
+ * not draw: one vehicle, set in one place, the observer inside it or outside. It becomes an object of the decor that the observer sits in, a road
+ * vehicle at the driver's seat, an aircraft at a window, with no track of its own, so that it goes where the observer's track goes (see
+ * ObserverRide.carriedTrack); what was heard and lit of it stays as it was. An engine of version 4 would seat the observer in it where it stands:
+ * the observer would no longer go where their track goes.
  */
 export class SightingMigration {
 
@@ -98,10 +99,13 @@ export class SightingMigration {
   /** The id version 4's vehicle takes in the decor, unless an object there has it already. */
   static readonly RIDE_ID = "observer-vehicle"
 
+  /** The opacity of a clear pane of glass, % (see DecorObject.windows), as the cars of the demonstrations have it. */
+  private static readonly GLASS = 12
+
   /** The kinds version 4 wrote of a road vehicle: every other one was an aircraft. */
   private static readonly ROAD_KINDS: readonly string[] = ["car", "van", "truck", "motorcycle", "generic"]
 
-  /** Version 4's `vehicle` as an object of the decor, undrawn, the observer seated in it (see the class comment). */
+  /** Version 4's `vehicle` as an object of the decor, the observer seated in it (see the class comment). */
   private static fromVersion4(json: Record<string, unknown>): Record<string, unknown> {
     const { vehicle, ...rest } = json as Record<string, unknown> & { vehicle?: Version4Vehicle }
     const migrated: Record<string, unknown> = { ...rest, version: 5 }
@@ -114,13 +118,14 @@ export class SightingMigration {
     const said = <K extends keyof Version4Vehicle>(key: K) => vehicle[key] === undefined ? {} : { [key]: vehicle[key] }
     const ride: Record<string, unknown> = road
       ? {
-        id, kind: "vehicle", eastM: 0, northM: 0, drawn: false, observerSide: "front-left", observerFacing: "front",
+        id, kind: "vehicle", eastM: 0, northM: 0, observerSide: "front-left", observerFacing: "front",
         engine: { kind: vehicle.kind, ...said("noise"), ...(vehicle.engineKeyframes ? { keyframes: vehicle.engineKeyframes } : {}) },
-        ...(vehicle.windowsOpen === true ? { windows: { "front-left": 0, "front-right": 0 } } : {}),
+        // Drawn now, and seen out of: its windscreen and its front windows, glass a vehicle that states none would not have (see DecorObject.windows).
+        windows: { front: SightingMigration.GLASS, "front-left": vehicle.windowsOpen === true ? 0 : SightingMigration.GLASS, "front-right": vehicle.windowsOpen === true ? 0 : SightingMigration.GLASS },
         headlights: vehicle.headlights ?? "auto", ...said("headlightKeyframes"), ...said("indicators"), ...said("indicatorKeyframes")
       }
       : {
-        id, kind: "aircraft", eastM: 0, northM: 0, drawn: false, observerSide: "left", aircraftSound: vehicle.kind,
+        id, kind: "aircraft", eastM: 0, northM: 0, observerSide: "left", aircraftSound: vehicle.kind,
         ...(vehicle.noise === undefined ? {} : { engine: { noise: vehicle.noise } }),
         ...(vehicle.windowsOpen === true ? { windows: { left: 0 } } : {})
       }

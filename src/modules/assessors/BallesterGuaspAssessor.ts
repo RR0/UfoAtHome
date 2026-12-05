@@ -211,7 +211,7 @@ export class BallesterGuaspAssessor implements Assessor {
         }
     const activity: Reading = account.activity !== undefined
       ? { value: BallesterGuaspAssessor.ACTIVITIES[account.activity], basis: this.basis(sighting, "account.activity"), paths: ["account.activity"] }
-      // In the vehicle the witness rides, undrawn as it is when it goes with them (see ObserverRide.of): travelling, unless they were going to or from work, which only the account can say.
+      // In a vehicle of the decor the witness sits in (see ObserverRide.of): travelling, unless they were going to or from work, which only the account can say.
       : ObserverRide.of(sighting) !== undefined
         ? { value: BallesterGuaspAssessor.ACTIVITIES.travelling, basis: "derived", paths: ["decor"] }
         : { value: 0, paths: [] }

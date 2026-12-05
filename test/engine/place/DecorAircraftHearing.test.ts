@@ -36,6 +36,18 @@ describe("DecorAircraftHearing", () => {
     expect(DecorAircraftHearing.ridden(sighting, 0, { ...aloft, heightM: 2310 })).toBeUndefined()
   })
 
+  test("a pilot is aboard the flight deck the scene draws round them, however far they have flown", () => {
+    // 30 km north-east of where it set off, the flight deck where the scene puts it round the eye: its own place plus where the origin lies as
+    // seen from the observer's current place, the metres of longitude counted at the current latitude (see SceneRenderer.updateDecorAnchoring).
+    const here = { lat: ORIGIN.lat + 0.19, lng: ORIGIN.lng + 0.29 }
+    const metresPerDegree = 111_320
+    const eastM = (here.lng - ORIGIN.lng) * metresPerDegree * Math.cos(here.lat * Math.PI / 180)
+    const northM = (here.lat - ORIGIN.lat) * metresPerDegree
+    const deck: Partial<DecorObject> = { aircraftSound: "airliner-narrow", sizeM: { widthM: 3.3, lengthM: 2.6, heightM: 2.1 },
+      track: [{ t: 0, eastM, northM, altitudeM: 11_700, headingDeg: 30 }] }
+    expect(DecorAircraftHearing.ridden(recording(deck), 0, { ...here, heightM: 11_700 })?.kind).toBe("airliner-narrow")
+  })
+
   test("the decor is placed from the observer's first place, as the scene has it, not from the recording's", () => {
     const sighting = recording({ ...overhead, track: [{ t: 0, eastM: 0, northM: 0, altitudeM: 300, headingDeg: 90 }] })
     const away = { lat: ORIGIN.lat + 0.1, lng: ORIGIN.lng }

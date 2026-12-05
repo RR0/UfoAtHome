@@ -411,10 +411,10 @@ describe("the lamps of what the observer rides", () => {
     document.body.appendChild(element)
     headlightsSet.length = 0
     const road = ["car", "van", "truck", "motorcycle", "generic"].includes(kind)
-    // Not drawn, which is how the vehicle that goes with the witness is said (see DecorObject.drawn).
+    // Seated, with no track of its own: the vehicle that goes with the witness (see ObserverRide.carriedTrack).
     const ride = road
-      ? { id: "ride", kind: "vehicle", eastM: 0, northM: 0, drawn: false, observerSide: "front-left", engine: { kind } }
-      : { id: "ride", kind: "aircraft", eastM: 0, northM: 0, drawn: false, observerSide: "left", aircraftSound: kind }
+      ? { id: "ride", kind: "vehicle", eastM: 0, northM: 0, observerSide: "front-left", engine: { kind } }
+      : { id: "ride", kind: "aircraft", eastM: 0, northM: 0, observerSide: "left", aircraftSound: kind }
     element.sightingData = { ...rainyJson, place: { locations: [{ lat: 48.9, lng: 2.2 }] }, decor: [ride] } as never
     element.ufoElement.currentTime = 0
     const last = headlightsSet.at(-1)

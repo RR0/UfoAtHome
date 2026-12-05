@@ -7838,7 +7838,8 @@
    "occludesSourceIds": [
     "lens",
     "chevron"
-   ]
+   ],
+   "aircraftSound": "airliner-narrow"
   },
   {
    "id": "af3532-captain",
@@ -8476,15 +8477,6 @@
    "modelParameters": {
     "costumeColor": "#1c2b5e"
    }
-  },
-  {
-   "id": "observer-vehicle",
-   "kind": "aircraft",
-   "eastM": 0,
-   "northM": 0,
-   "drawn": false,
-   "observerSide": "left",
-   "aircraftSound": "airliner-narrow"
   }
  ],
  "milestones": [

@@ -6,8 +6,7 @@ import type { AircraftDescription, AircraftTrack } from "../traffic/AircraftProv
 import { TrafficSound } from "../traffic/TrafficSound.js"
 import type { AircraftVoice, TrafficSoundOptions } from "../traffic/TrafficSound.js"
 import { SightingPositions } from "../persistence/SightingPositions.js"
-import { ReentrySighting } from "../../modules/sky-events/reentries/Reentry.js"
-import { localMetersToGeo } from "../../render3d/terrain/GeoProjection.js"
+import { geoToLocalMeters, localMetersToGeo } from "../../render3d/terrain/GeoProjection.js"
 
 /**
  * The noise of the aircraft a recording places in its decor, heard as the aircraft of a record of air traffic are: from where the
@@ -43,6 +42,11 @@ export class DecorAircraftHearing {
    * The decor aircraft the observer is aboard at `t`, if any: the one that makes a sound and whose box they stand within (half its longest
    * side from its middle), as a pilot in their cockpit or a passenger in their cabin is. It is not one that passes them: what they hear
    * of it is its cabin (see CabinHearing), and what is outside is heard through its shell.
+   *
+   * Measured where the scene draws the aircraft round the eye (see SceneRenderer.updateDecorAnchoring: the decor's place, plus where its origin
+   * lies as seen from the observer's current place), and not by turning the decor's place into a latitude and a longitude from its origin: the two
+   * part by tens of metres after a few tens of kilometres flown, which takes a pilot out of a flight deck three metres wide that the scene shows
+   * them in.
    */
   static ridden(sighting: Sighting, t: number, observer: { lat: number, lng: number, heightM: number },
     modelSound: (decor: DecorObject) => AircraftKind | "silent" | undefined = () => undefined): { decor: DecorObject, kind: AircraftKind } | undefined {
@@ -55,9 +59,11 @@ export class DecorAircraftHearing {
       const size = decor.sizeM
       const reachM = Math.max(size?.widthM ?? 0, size?.lengthM ?? 0, size?.heightM ?? 0) / 2
       if (reachM <= 0) continue
-      const point = DecorAircraftHearing.pointAt(decor, t, origin)
-      const { distanceKm } = ReentrySighting.seenFrom(observer, { lat: point.lat, lng: point.lng, heightM: point.altitudeFt / DecorAircraftHearing.FT_PER_M })
-      if (distanceKm * 1000 <= reachM) return { decor, kind }
+      const placed = resolveDecorPlacementAt(decor, t)
+      const originSeen = geoToLocalMeters(origin.lat, origin.lng, observer.lat, observer.lng)
+      const eastM = placed.eastM + originSeen.x
+      const northM = placed.northM - originSeen.z
+      if (Math.hypot(eastM, northM, placed.altitudeM - observer.heightM) <= reachM) return { decor, kind }
     }
     return undefined
   }

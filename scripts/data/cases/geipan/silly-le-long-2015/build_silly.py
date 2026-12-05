@@ -474,8 +474,18 @@ aircraft = {
     ],
 }
 
+# The gendarmes' service van, the witness at its wheel: drawn, and carried along the witness's track (it has none of its own, see
+# ObserverRide.carriedTrack). "Moteur très bruyant", no radio, seen through the closed side window and the mirror (CR p.4, 8, 32): heard
+# from inside, windows shut, louder than an ordinary van. Its model is SUPPOSED.
+van = {"id": "van", "kind": "vehicle",
+       "title": {"fr": "Le fourgon des gendarmes (modèle supposé : Peugeot Expert)", "en": "The gendarmes' van (model supposed: Peugeot Expert)",
+                 "es": "La furgoneta de los gendarmes (modelo supuesto: Peugeot Expert)", "it": "Il furgone dei gendarmi (modello supposto: Peugeot Expert)"},
+       "eastM": 0, "northM": 0, "lit": False, "sizeM": {"widthM": 2.175, "lengthM": 4.838, "heightM": 1.908},
+       "model": {"id": "tonielpro-peugeot-expert-2012"}, "modelParameters": {"paintColor": "#1f2f55"},
+       "observerSide": "front-left", "observerFacing": "front", "engine": {"kind": "van", "noise": 1.5}, "headlights": "auto",
+       "windows": {"front": 12, "front-left": 12, "front-right": 12, "behind-left": 12, "behind-right": 12}}
 # Holcim's site and its buildings, from OSM (the report's BAT1/BAT2 are among them; heights ASSUMED 10 m).
-decor = [aircraft]
+decor = [aircraft, van]
 for el in osm["elements"]:
     if "building" not in el.get("tags", {}):
         continue
@@ -521,9 +531,6 @@ rec = {
     "timeZone": "Europe/Paris",
     "place": [{"lat": round(ORIGIN[0], 7), "lng": round(ORIGIN[1], 7), "name": "RN2, Le Plessis-Belleville / Silly-le-Long, Oise, France"}],
     "observer": {"id": "SillyLeLong-2015-T1", "title": {"fr": "T1, vitesse de la simulation du GEIPAN", "en": "T1, at the GEIPAN simulation's speed", "es": "T1, velocidad de la simulación del GEIPAN", "it": "T1, velocità della simulazione del GEIPAN"}},
-    # A service van, "moteur très bruyant", no radio, seen through the closed side window and the
-    # mirror (CR p.4, 8, 32): heard from inside, windows shut, louder than an ordinary van.
-    "vehicle": {"kind": "van", "windowsOpen": False, "noise": 1.5},
     "account": {"observerOccupation": {"fr": "gendarme, conducteur du fourgon", "en": "gendarme, driving the van", "es": "gendarme, al volante de la furgoneta", "it": "gendarme, alla guida del furgone"},
                 "source": "questionnaire", "followedUp": True},
     "description": {
@@ -686,7 +693,7 @@ if VARIANT == "temoins":
         first[key] = rec[key]
     first["id"] = f"{rec['id']}-temoins"
     first["observer"] = {"id": "SillyLeLong-2015-T1-temoins", "title": {"fr": "T1, vitesse des témoins", "en": "T1, at the witnesses' speed", "es": "T1, velocidad de los testigos", "it": "T1, velocità dei testimoni"}}
-    first["decor"] = [aircraft if d["id"] == "f-hobs" else d for d in first["decor"] if d["id"] != "van"]
+    first["decor"] = [aircraft if d["id"] == "f-hobs" else d for d in first["decor"]]
     with open(os.path.join(OUT, "observer-silly-le-long-temoins.json"), "w", encoding="utf-8") as f:
         json.dump(first, f, ensure_ascii=False, indent=1, separators=(",", ":"))
         f.write("\n")

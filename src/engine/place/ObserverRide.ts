@@ -1,11 +1,11 @@
 import type { AircraftKind } from "../traffic/AircraftModels.js"
 import type { ObserverVehicle, RideKind, VehicleKind } from "../model/Vehicle.js"
 import { DecorAircraft, resolveDecorSeatAt } from "../model/Decor.js"
-import type { DecorObject } from "../model/Decor.js"
+import type { DecorObject, DecorPlacementKeyframe } from "../model/Decor.js"
+import { geoToLocalMeters } from "../../render3d/terrain/GeoProjection.js"
 
 /**
- * What the observer rode in, and what riding in it does to everything they heard: the vehicle of the decor they sit in and that is not drawn
- * (see DecorObject.drawn).
+ * What the observer rode in, and what riding in it does to everything they heard: the vehicle of the decor they sit in.
  *
  * Two things, which go together and which a recording states with one word. Inside, its own noise is the loudest thing there is: a van's
  * cylinders and tyres, an aircraft's steady roar. Outside, its shell stands between the observer and the rest of the world, and takes more
@@ -41,22 +41,65 @@ export class ObserverRide {
   private static readonly CANOPIED: readonly string[] = ["glider", "balloon", "ultralight"]
 
   /**
-   * The vehicle the witness rides at `t` and that is not drawn (see DecorObject.drawn), as what is heard and lit of it: undefined when they ride none.
-   * At any instant when `t` is not given: whether they ride one at all during the recording.
-   *
-   * A drawn vehicle is not this: it is seen, and heard and lit as every vehicle of the decor is, from where it is.
+   * The vehicle the witness rides at `t`, as what is heard and lit of it: undefined when they ride none. At any instant when `t` is not given:
+   * whether they ride one at all during the recording.
    */
   static of(sighting: { decor: readonly DecorObject[] }, t?: number): ObserverVehicle | undefined {
-    const ridden = sighting.decor.find(decor => ObserverRide.isRide(decor, t))
+    const ridden = ObserverRide.decorOf(sighting, t)
     return ridden ? ObserverRide.viewOf(ridden) : undefined
   }
 
-  /** Whether `decor` is the undrawn vehicle the witness sits in at `t` (at any instant when `t` is not given). */
+  /** The vehicle or the aircraft of the decor the witness sits in at `t` (at any instant when `t` is not given). */
+  static decorOf(sighting: { decor: readonly DecorObject[] }, t?: number): DecorObject | undefined {
+    return sighting.decor.find(decor => ObserverRide.isRide(decor, t))
+  }
+
+  /** Whether `decor` is a vehicle or an aircraft the witness sits in at `t` (at any instant when `t` is not given). */
   static isRide(decor: DecorObject, t?: number): boolean {
-    if (decor.drawn !== false || (decor.kind !== "vehicle" && decor.kind !== "aircraft")) return false
+    if (decor.kind !== "vehicle" && decor.kind !== "aircraft") return false
     if (t !== undefined) return resolveDecorSeatAt(decor, t).side !== undefined
     return decor.observerSide !== undefined || (decor.observerKeyframes ?? []).some(keyframe => keyframe.side !== undefined)
   }
+
+  /**
+   * The way a vehicle the witness sits in goes, when it says none of its own: theirs. A car is where its driver is, and faces the way they drive;
+   * an aircraft flies at the height its passenger does. Carried from the moment they sit in it to the moment they leave it, where it stays.
+   * Undefined for anything else: a vehicle not ridden, or that states its own track.
+   *
+   * @param keyframes The witness's track, each instant with its place.
+   * @param origin Where the decor is placed from (see SightingPositions.originOf).
+   */
+  static carriedTrack(decor: DecorObject, keyframes: ReadonlyArray<{ t: number, pose: { lat?: number, lng?: number, elevationM?: number } }>,
+    origin: { lat: number, lng: number }): DecorPlacementKeyframe[] | undefined {
+    if (decor.track?.length || !ObserverRide.isRide(decor)) return undefined
+    const places: Array<{ t: number, eastM: number, northM: number, elevationM: number }> = []
+    let seated = false
+    for (const keyframe of keyframes) {
+      const { lat, lng, elevationM } = keyframe.pose
+      if (lat === undefined || lng === undefined) continue
+      const inside = resolveDecorSeatAt(decor, keyframe.t).side !== undefined
+      if (!inside && seated) break
+      if (!inside) continue
+      seated = true
+      const local = geoToLocalMeters(lat, lng, origin.lat, origin.lng)
+      places.push({ t: keyframe.t, eastM: local.x, northM: -local.z, elevationM: elevationM ?? 0 })
+    }
+    if (places.length === 0) return undefined
+    let headingDeg = decor.headingDeg ?? 0
+    return places.map((place, index) => {
+      // The way it goes to the next place, or came from the last one; held where it stands still.
+      const next = places[index + 1] ?? place
+      const previous = places[index - 1] ?? place
+      const [from, to] = next !== place ? [place, next] : [previous, place]
+      if (Math.hypot(to.eastM - from.eastM, to.northM - from.northM) >= ObserverRide.STILL_M) {
+        headingDeg = (Math.atan2(to.eastM - from.eastM, to.northM - from.northM) * 180 / Math.PI + 360) % 360
+      }
+      return { t: place.t, eastM: place.eastM, northM: place.northM, altitudeM: decor.kind === "aircraft" ? place.elevationM : 0, headingDeg }
+    })
+  }
+
+  /** Under this, between two places, a vehicle has not moved: it is turned by nothing (see carriedTrack). */
+  private static readonly STILL_M = 0.8
 
   /** What is heard and lit of a vehicle of the decor ridden: its kind of engine or of cabin, its windows, its settings. */
   private static viewOf(decor: DecorObject): ObserverVehicle {

@@ -3558,8 +3558,9 @@ export class SceneRenderer {
       shift.x = -(anchorX + worldDx)
       shift.z = -(anchorZ + worldDz)
       // Above the ground the object itself stands on, not above the observer's own — see
-      // groundYUnder. A observer sitting in a car parked on a rise looks out from that rise.
-      this.camera.position.y = this.groundYUnder(anchorX, anchorZ) + view.eyeY
+      // groundYUnder. A observer sitting in a car parked on a rise looks out from that rise, and one
+      // sitting in an aircraft from the height it flies at, as the aircraft itself is drawn there.
+      this.camera.position.y = this.groundYUnder(anchorX, anchorZ) + placed.altitudeM + view.eyeY
       seatEyeY = view.eyeY
       // Inside, the witness turns their head as anyone outdoors does: the track's own heading and pitch say where they
       // look, the window or the seat only where they are. A witness in a car that turns turns with it, as their track says.
@@ -4261,7 +4262,12 @@ export class SceneRenderer {
   private syncHeadlightBeams(): void {
     const system = this.headlightSystem
     if (!system) return
-    for (const object of this.decorObjects) if (object.kind === "vehicle") system.add(object.id)
+    // The vehicle the witness sits in has their own beam (see setObserverHeadlights), not one of the decor's.
+    for (const object of this.decorObjects) {
+      if (object.kind !== "vehicle") continue
+      if (object.observerSide === undefined) system.add(object.id)
+      else system.remove(object.id)
+    }
     if (this.observerHeadlights) system.add("observer")
     this.aimBeams()
   }

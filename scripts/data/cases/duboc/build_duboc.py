@@ -194,8 +194,10 @@ def airliner(total_s, seat="left", seen=("disc",)):
                      "steward": tr("Poste de pilotage de l'A320 (adossé à la cloison du fond : le chef steward)", "A320 flight deck (back to the rear bulkhead: the chief steward)")}[seat]
     objects = [airframe(total_s, "af3532-cockpit", cockpit_title,
                         "davidmarton-a320-cockpit", {"widthM": 3.257, "lengthM": 2.591, "heightM": 2.127}, *around(eye, COCKPIT_AT),
-                        # The disc was seen through the windows: the frame, the pillars and the captain are in front of it
-                        {"occludesSourceIds": list(seen)})]
+                        # The disc was seen through the windows: the frame, the pillars and the captain are in front of it. Aboard the A320, whose
+                        # flight deck holds the eye: its cabin is the loudest thing there is, and its fuselage muffles everything outside (see
+                        # DecorAircraftHearing.ridden).
+                        {"occludesSourceIds": list(seen), "aircraftSound": "airliner-narrow"})]
     # An observer (a companion who was there), not an entity: an entity is a being seen, and the engine would class the case "with occupants"
     if seat != "left":
         objects.append({**airframe(total_s, "af3532-captain", tr("Le commandant Duboc, au siège gauche", "Captain Duboc, at the left seat"),
@@ -344,8 +346,6 @@ def commander_recording():
                 "25. The recording keeps the pilot's angles and borrows that distance only to place them."),
         },
         "instrument": "eye",
-        # Aboard the A320: its cabin is the loudest thing there is, and its fuselage muffles everything outside (see ObserverRide).
-        "vehicle": {"kind": "airliner-narrow"},
         "observerTrack": track(total, aim_at, 1.0),
         "timeline": {"order": ["disc"], "groups": RecordingFiles.shape_groups(["disc"]), "keyframes": frames},
         "weatherTrack": weather(total, 101),
@@ -436,8 +436,6 @@ def copilot_recording():
                 "the captain's 1999 interview gives, 1000 m at her 25 nautical miles (borrowed), and when the object moves from 10 o'clock to 9 is chosen."),
         },
         "instrument": "eye",
-        # Aboard the A320: its cabin is the loudest thing there is, and its fuselage muffles everything outside (see ObserverRide).
-        "vehicle": {"kind": "airliner-narrow"},
         "observerTrack": track(total, aim_at, 1.0),
         "timeline": {"order": [lens, arrow], "groups": RecordingFiles.shape_groups([lens, arrow]), "keyframes": frames},
         "weatherTrack": weather(total, 120),
