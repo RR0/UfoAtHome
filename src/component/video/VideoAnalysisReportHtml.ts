@@ -51,11 +51,21 @@ dl.facts { display: grid; grid-template-columns: max-content 1fr; gap: .1rem .8r
     const hz = (beat?: Beat) => beat ? `${n(2).format(beat.hz)} Hz` : "–"
     const percent = (share?: number) => share === undefined ? "–" : `${n(0).format(share * 100)} %`
     const px = (value?: number) => value === undefined ? "–" : `${n(2).format(value)} px`
-    const rows = report.objects.map((o, k) => `<tr><td>${swatch(k)}${e(o.label)}</td><td class="n">${n(0).format(o.rate.speedPxS)} px/s</td>
+    // The same table as the analysis shows: how long each object was seen, what the picture shows of it, and, for what is known of the
+    // camera and the scene, the object in the world.
+    const world = VideoAnalysisReportHtml.worldColumns(report, m, language)
+    const frameRate = settings.video.frameRate || 30
+    const rows = report.objects.map((o, k) => {
+      const seen = o.track.filter(sample => sample.seen).length
+      return `<tr><td>${swatch(k)}${e(o.label)}</td><td class="n">${e(m.seconds.replace("{s}", n(1).format(seen / frameRate)))}</td><td class="n">${n(0).format(seen)}</td>
+<td class="n">${n(0).format(o.rate.speedPxS)} px/s</td>
 <td class="n">${hz(o.brightness)}</td><td class="n">${percent(o.brightness?.amplitude)}</td><td class="n">${o.brightness ? `×${n(0).format(o.brightness.prominence)}` : "–"}</td>
-<td class="n">${percent(o.brightness?.halfShare)}</td><td class="n">${hz(o.size)}</td><td class="n">${px(o.position?.atBeatPx)}</td><td class="n">${px(o.position?.atHalfPx)}</td></tr>`).join("")
-    const measures = `<div class="scroll"><table class="grouped"><thead><tr><th></th><th></th><th colspan="4">${e(m.light)}</th><th>${e(m.size)}</th><th colspan="2">${e(m.position)}</th></tr>
-<tr>${[m.object, m.rate, m.lightBeat, m.amplitude, m.standsOut, m.half, m.sizeBeat, m.atBeat, m.atHalf].map((text, i) => `<th${i ? ' class="n"' : ""}>${e(text)}</th>`).join("")}</tr></thead>
+<td class="n">${percent(o.brightness?.halfShare)}</td><td class="n">${o.sizePx === undefined ? "–" : `${n(1).format(o.sizePx)} px`}</td><td class="n">${hz(o.size)}</td>
+<td class="n">${px(o.position?.atBeatPx)}</td><td class="n">${px(o.position?.atHalfPx)}</td>${world.cells(k).map(text => `<td class="n">${e(text)}</td>`).join("")}</tr>`
+    }).join("")
+    const worldGroup = world.labels.length ? `<th colspan="${world.labels.length}">${e(m.world)}</th>` : ""
+    const measures = `<div class="scroll"><table class="grouped"><thead><tr><th></th><th></th><th></th><th></th><th colspan="4">${e(m.light)}</th><th colspan="2">${e(m.size)}</th><th colspan="2">${e(m.position)}</th>${worldGroup}</tr>
+<tr>${[m.object, m.seenFor, m.seenFrames, m.rate, m.lightBeat, m.amplitude, m.standsOut, m.half, m.onScreen, m.sizeBeat, m.atBeat, m.atHalf, ...world.labels].map((text, i) => `<th${i ? ' class="n"' : ""}>${e(text)}</th>`).join("")}</tr></thead>
 <tbody>${rows}</tbody></table></div>`
     return `<!doctype html>
 <html lang="${e(language)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -64,7 +74,7 @@ dl.facts { display: grid; grid-template-columns: max-content 1fr; gap: .1rem .8r
 <h1>${e(m.reportTitle.replace("{name}", settings.video.name))}</h1>
 <p class="meta">${e(meta)}</p>
 <p class="method">${e(m.reportMethod)}</p>
-<h2>${e(m.measures)}</h2>
+<h2>${e(m.measuresOf.replace("{count}", String(report.objects.length)))}</h2>
 <p class="method">${e(m.measuresHint)}</p>
 ${measures}
 ${VideoAnalysisReportHtml.spectrum(report, m)}
@@ -122,35 +132,49 @@ ${VideoAnalysisReportHtml.world(report, m, language)}
 <rect class="frame" x="0.5" y="0.5" width="${W - 1}" height="${H - 1}"/>${paths}</svg><figcaption>${width} × ${height} px</figcaption><ul class="legend">${legend}</ul></figure>`
   }
 
-  /** What was known of the camera and the scene, and the objects in the world for it. */
+  /**
+   * The measures' columns of the objects in the world, for what was known of the camera and the scene (see Kinematics.world): at the distance
+   * of the known length, at each distance supposed, and over the ground for a camera on an aircraft. None when nothing was known.
+   */
+  private static worldColumns(report: VideoAnalysisReportData, m: VideoAnalysisMessages, language: string): { labels: string[], cells: (k: number) => string[] } {
+    const result = report.world?.result
+    if (!result) return { labels: [], cells: () => [] }
+    const d = (digits: number) => new Intl.NumberFormat(language, { maximumFractionDigits: digits })
+    const distance = (metres: number) => metres >= 1000 ? `${d(1).format(metres / 1000)} km` : `${d(0).format(metres)} m`
+    const speed = (ms: number) => `${d(0).format(ms * 3.6)} km/h`
+    const size = (metres?: number) => metres === undefined ? "–" : metres >= 1 ? `${d(1).format(metres)} m` : `${d(0).format(metres * 100)} cm`
+    const first = result.objects[0]
+    const airborne = result.trueAirspeedMs !== undefined
+    const labels = [...(first?.atReference ? [m.atReference] : []), ...(first?.atDistances ?? []).map(a => m.atDistance.replace("{distance}", distance(a.distanceM))),
+      ...(airborne ? [m.groundSpeed, m.stillHeight, m.sizeThere] : [])]
+    const cells = (k: number): string[] => {
+      const o = result.objects[k]
+      if (!o) return labels.map(() => "–")
+      const texts: string[] = []
+      if (first?.atReference) texts.push(o.atReference ? `${speed(o.atReference.speedMs)} · ${size(o.atReference.sizeM)}` : "–")
+      for (const at of o.atDistances) texts.push(`${speed(at.speedMs)} · ${size(at.sizeM)}`)
+      if (airborne) {
+        texts.push(o.airborne ? `${speed(o.airborne.groundSpeedMs)} (${d(0).format(o.airborne.groundSpeedMs / Kinematics.MPH_MS)} mph)` : "–",
+          o.airborne?.stillHeightM === undefined ? m.noHeight : distance(o.airborne.stillHeightM), size(o.airborne?.metresPerPixelThere))
+      }
+      return texts
+    }
+    return { labels, cells }
+  }
+
+  /** What was known of the camera and the scene: the objects in the world for it are columns of the measures (see worldColumns). */
   private static world(report: VideoAnalysisReportData, m: VideoAnalysisMessages, language: string): string {
     const world = report.world
     if (!world) return ""
     const e = VideoAnalysisReportHtml.escape
     const d = (digits: number) => new Intl.NumberFormat(language, { maximumFractionDigits: digits })
     const distance = (metres: number) => metres >= 1000 ? `${d(1).format(metres / 1000)} km` : `${d(0).format(metres)} m`
-    const speed = (ms: number) => `${d(0).format(ms * 3.6)} km/h`
-    const size = (metres?: number) => metres === undefined ? "–" : metres >= 1 ? `${d(1).format(metres)} m` : `${d(0).format(metres * 100)} cm`
     const { inputs, result } = world
     const facts: string[] = []
     if (inputs.fieldDeg) facts.push(`<dt>${e(m.field)}</dt><dd>${d(3).format(inputs.fieldDeg)}° (${e(m.perPixel.replace("{value}", d(1).format((result.radPerPx ?? 0) * 1e6)))})</dd>`)
     if (inputs.reference) facts.push(`<dt>${e(m.reference)}</dt><dd>${d(2).format(inputs.reference.lengthM)} m, ${d(1).format(inputs.reference.lengthPx)} px${result.referenceDistanceM !== undefined ? ` (${e(m.referenceDistance.replace("{distance}", distance(result.referenceDistanceM)))})` : ""}</dd>`)
     if (inputs.camera) facts.push(`<dt>${e(m.camera)}</dt><dd>${d(0).format(inputs.camera.knots)} kt${inputs.camera.indicated ? ` ${e(m.cameraIndicated)}` : ""}${result.trueAirspeedMs !== undefined ? ` (${d(1).format(result.trueAirspeedMs)} m/s)` : ""}, ${e(m.cameraHeight)} ${d(0).format(inputs.camera.heightM)} m, ${e(m.cameraDepression)} ${d(2).format(inputs.camera.depressionDeg)}°</dd>`)
-    const first = result.objects[0]
-    const head = [m.object, m.sizeOnScreen, ...(first?.atReference ? [m.atReference] : []), ...(first?.atDistances ?? []).map(a => m.atDistance.replace("{distance}", distance(a.distanceM))),
-      ...(result.trueAirspeedMs !== undefined ? [m.groundSpeed, m.stillHeight, m.sizeThere] : [])]
-    const rows = result.objects.map((o, k) => {
-      const cells = [`<td>${SeriesStyle.swatch(k)}${e(o.label)}</td>`, `<td class="n">${o.sizePx === undefined ? "–" : `${d(1).format(o.sizePx)} px`}</td>`]
-      if (o.atReference) cells.push(`<td class="n">${speed(o.atReference.speedMs)} · ${size(o.atReference.sizeM)}</td>`)
-      for (const at of o.atDistances) cells.push(`<td class="n">${speed(at.speedMs)} · ${size(at.sizeM)}</td>`)
-      if (result.trueAirspeedMs !== undefined) {
-        cells.push(`<td class="n">${o.airborne ? `${speed(o.airborne.groundSpeedMs)} (${d(0).format(o.airborne.groundSpeedMs / Kinematics.MPH_MS)} mph)` : "–"}</td>`,
-          `<td class="n">${o.airborne?.stillHeightM === undefined ? e(m.noHeight) : distance(o.airborne.stillHeightM)}</td>`, `<td class="n">${size(o.airborne?.metresPerPixelThere)}</td>`)
-      }
-      return `<tr>${cells.join("")}</tr>`
-    }).join("")
     return `<h2>${e(m.world)}</h2><p class="method">${e(m.worldHint)}</p><h3>${e(m.reportKnown)}</h3><dl class="facts">${facts.join("")}</dl>
-<div class="scroll"><table><thead><tr>${head.map((text, i) => `<th${i ? ' class="n"' : ""}>${e(text)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>
 ${inputs.camera ? `<p class="method">${e(m.cameraHint)}</p>` : ""}`
   }
 

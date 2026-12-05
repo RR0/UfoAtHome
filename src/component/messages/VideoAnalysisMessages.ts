@@ -29,7 +29,6 @@ export interface VideoAnalysisMessages extends InputFileMessages {
   framePoints: string
   failed: string
   hint: string
-  measures: string
   /** The measures table's caption: of the "{count}" objects followed. */
   measuresOf: string
   object: string
@@ -71,7 +70,6 @@ export interface VideoAnalysisMessages extends InputFileMessages {
   cameraHeight: string
   cameraDepression: string
   cameraHint: string
-  sizeOnScreen: string
   /** Under the size\'s heading in the measures: its size in the picture, in pixels. */
   onScreen: string
   atReference: string
