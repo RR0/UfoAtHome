@@ -3567,7 +3567,10 @@ export class SceneRenderer {
       const posed = currentPose?.headingDeg !== undefined
       const headingDeg = posed ? currentPose.headingDeg! : view.headingDeg
       const pitchDeg = posed ? currentPose.pitchDeg : 0
-      this.camera.rotation.set((pitchDeg + this.indoorLookPitchDeg) * DEG_TO_RAD, -(headingDeg + this.indoorLookYawDeg) * DEG_TO_RAD, 0, "YXZ")
+      // And how the instrument was held, as outdoors (see setObserverPose): a film shot from an aircraft's seat keeps its tilt, or the film laid over
+      // the view comes out turned against it, its edge showing.
+      const rollDeg = posed ? currentPose.rollDeg ?? 0 : 0
+      this.camera.rotation.set((pitchDeg + this.indoorLookPitchDeg) * DEG_TO_RAD, -(headingDeg + this.indoorLookYawDeg) * DEG_TO_RAD, rollDeg * DEG_TO_RAD, "YXZ")
     }
     this.bodyOrigin = { x: offset.x + shift.x, z: offset.z + shift.z }
     const cabin = this.findCabin(t, offset, shift)
