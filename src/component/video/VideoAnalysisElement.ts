@@ -37,6 +37,9 @@ export class VideoAnalysisElement extends HTMLElement {
 input[type=number] { width: 6em; }
 .stage { position: relative; display: inline-block; max-width: 100%; background: #000; }
 video { display: block; max-width: 100%; }
+.stage .progress { position: absolute; top: 8px; left: 8px; padding: 3px 8px; border-radius: 4px; background: rgba(0, 0, 0, .7); color: #fff;
+  font: 600 12px/1.3 var(--sans, sans-serif); font-variant-numeric: tabular-nums; pointer-events: none; }
+.stage .progress[hidden] { display: none; }
 .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .status { margin: 6px 0 0; color: var(--ink-dim, inherit); min-height: 1.4em; }
 .error { color: var(--error, #d64545); }
@@ -115,6 +118,8 @@ h3 { margin: 0 0 8px; font-size: 14px; }
   private readonly metadata = document.createElement(MediaMetadataElement.TAG) as MediaMetadataElement
   private readonly overlay = document.createElement("canvas")
   private readonly status = document.createElement("p")
+  /** How far the analysis is, over the video while it runs. */
+  private readonly progress = document.createElement("div")
   private file?: File
   private videoUrl?: string
   private meta?: VideoMeta
@@ -297,7 +302,10 @@ h3 { margin: 0 0 8px; font-size: 14px; }
     )
     const stage = document.createElement("div")
     stage.className = "stage"
-    stage.append(this.video, this.overlay)
+    this.progress.className = "progress"
+    this.progress.hidden = true
+    this.progress.setAttribute("role", "status")
+    stage.append(this.video, this.overlay, this.progress)
     this.status.className = "status"
     this.trackList.className = "tracks"
     this.table.className = "measures"
@@ -334,6 +342,8 @@ h3 { margin: 0 0 8px; font-size: 14px; }
     this.running = true
     this.runButton.textContent = m.stop
     this.status.classList.remove("error")
+    this.status.textContent = ""
+    this.showRunning(true)
     const fromS = Number(this.fromInput.value) || 0
     const toS = this.toInput.value === "" ? undefined : Number(this.toInput.value)
     this.analysedStretch = { fromS, toS: toS ?? 0 }
@@ -346,7 +356,9 @@ h3 { margin: 0 0 8px; font-size: 14px; }
         this.analysedStretch = { fromS, toS: toS ?? meta.durationS }
       }, frame => {
         this.frames.push(frame)
-        if (frame.index % 10 === 0) this.status.textContent = m.progress.replace("{done}", String(frame.index + 1)).replace("{total}", String(total))
+        this.progress.textContent = m.progress.replace("{done}", String(frame.index + 1)).replace("{total}", String(total))
+        // The video follows the frames as they are read: it shows the one just analysed, and its points so far, once its last seek is done.
+        if (!this.video.seeking) this.video.currentTime = frame.t
       })
       this.summarize()
       this.follow()
@@ -357,6 +369,7 @@ h3 { margin: 0 0 8px; font-size: 14px; }
       }
     } finally {
       this.running = false
+      this.showRunning(false)
       this.runButton.textContent = m.analyse
       this.drawPoints()
     }
@@ -369,7 +382,18 @@ h3 { margin: 0 0 8px; font-size: 14px; }
       this.follow()
     }
     this.running = false
+    this.showRunning(false)
     if (this.messages) this.runButton.textContent = this.messages.analyse
+  }
+
+  /** While the analysis runs, the video is its to move: its controls are taken away and how far it is is said over it. */
+  private showRunning(running: boolean): void {
+    if (running) {
+      this.video.pause()
+      this.progress.textContent = ""
+    }
+    this.video.controls = !running
+    this.progress.hidden = !running
   }
 
   private summarize(): void {
