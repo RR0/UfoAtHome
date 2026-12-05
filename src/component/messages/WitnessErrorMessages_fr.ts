@@ -61,7 +61,8 @@ export const witnessErrorMessages_fr: WitnessErrorMessages = {
     "individual": "individuelle",
     "single": "étude unique",
     "argued": "argumentée",
-    "contested": "contestée"
+    "contested": "contestée",
+    "given": "son intervalle"
   },
   "laws": {
     "timeClock": "± {minutes} min (heure lue sur une horloge)",
@@ -81,7 +82,8 @@ export const witnessErrorMessages_fr: WitnessErrorMessages = {
     "sizeUnresolved": "{low} à {high} : mesurée sous la résolution de l'instrument ({resolution}°), une borne seulement",
     "sizeMeasured": "{low} à {high} : mesurée sur l'image, ± {percent} %",
     "distanceAnchored": "Ancrée : l'erreur suit celle de ce dont elle est déduite",
-    "distanceNotData": "Pas une donnée : faux d'un facteur {factor} et plus sans ancrage"
+    "distanceNotData": "Pas une donnée : faux d'un facteur {factor} et plus sans ancrage",
+    "measuredRange": "{low} à {high} : l'intervalle que l'enregistrement donne à cette mesure"
   },
   "parameterNames": {
     "clock": "Décalage d'horloge",

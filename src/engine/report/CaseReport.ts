@@ -253,7 +253,7 @@ export class CaseReport {
       if (directionSaid && shape.aim) {
         const lawOf = (kind: "heading" | "elevation", value: number, axis: string) => {
           const of = provenance.at(`${at}.aim.${axis}`) ?? provenance.at(`${at}.aim`)
-          const law = model.law({ kind, value, basis: of?.basis, how: of?.how }, conditions)
+          const law = WitnessError.law(model, { kind, value, basis: of?.basis, how: of?.how, range: of?.range }, conditions)
           return [law.low ?? value, law.high ?? value] as [number, number]
         }
         indication.uncertainty = {

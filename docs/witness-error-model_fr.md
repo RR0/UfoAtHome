@@ -148,9 +148,22 @@ précision.
 ### Valeurs mesurées : la loi de l'instrument, pas celle du témoin
 
 Une valeur de fondement `measured` ou `established` ne doit rien à la mémoire du témoin : elle est
-tenue à l'erreur de ce sur quoi elle a été lue plutôt qu'à une loi d'estimation
-(`ConsolidatedErrorModel.law`) : une heure à une minute près (`timeClock`), une hauteur à 2°, un cap à
-5° (`measuredInstrument`), une distance ancrée. `BodyConfrontation.statedBases` donne à la confrontation
+tenue à l'erreur de sa lecture, pas à une loi de perception : `MeasurementError`, à part des modèles
+d'erreur, quel que soit celui que choisit un lecteur (`WitnessError.law` le consulte d'abord). Son
+`range`, quand ses deux bornes sont données, est ce que vaut l'instrument (`measuredRange`). Sinon, pour
+un instrument inconnu, une valeur par défaut argumentée d'après ce que les sources disent de chaque
+instrument (aucune n'a été mesurée sur des témoins) :
+
+| Valeur   | Défaut   | Pourquoi                                                                                              |
+|----------|----------|-------------------------------------------------------------------------------------------------------|
+| Heure    | ± 1 min  | Lue à la minute, à une demi-minute près `[JCGM 100:2008]` ; réglée à une minute près environ, une montre mécanique dérivant de dizaines de secondes par jour `[Seiko 4R35]` |
+| Hauteur  | ± 2°     | Un clinomètre à 1/4° `[Suunto PM-5]`, un téléphone à 1,7° `[Lee 2013]`                                 |
+| Cap      | ± 5°     | Une boussole à un ou deux degrés, un téléphone à 2,6° dehors `[Lee 2013]`, 12° dedans `[IPIN 2013]` ; une déclinaison ignorée est un biais en plus |
+| Distance | ancrée   | Son erreur est celle de ce dont elle est tirée                                                        |
+| Durée    | aucune   | Un chronomètre et une vidéo diffèrent de plusieurs ordres de grandeur : son `range`, ou la loi de perception |
+
+Une horloge ou un instrument nommé par `how` sur une valeur *déclarée* reste le compte rendu par le
+témoin d'une lecture, et garde la loi du modèle (`timeClock`, `measuredInstrument`, `measuredLandmark`). `BodyConfrontation.statedBases` donne à la confrontation
 le fondement de chaque angle et de chaque taille d'une forme, pour qu'une direction lue sur une image
 soit tenue à cette loi : avec la loi de hauteur du témoin, d'un seul côté au-dessus de l'horizon, une
 direction mesurée 12° en dessous avait un intervalle vide.
@@ -171,9 +184,9 @@ Alors :
 
 | Taille mesurée           | Loi                                        | Note             |
 |--------------------------|--------------------------------------------|------------------|
-| Plus grande que résolue  | ± un élément de résolution                 | `sizeResolved`   |
+| Plus grande que résolue  | ± un élément de résolution, chaque bord à un demi près `[JCGM 100:2008]`, mieux par ajustement `[Steger 1998]` | `sizeResolved`   |
 | Pas plus grande          | de 0 à la résolution : une borne seulement | `sizeUnresolved` |
-| Résolution inconnue      | ± 20 % (un œil, un instrument sans cadre)  | `sizeMeasured`   |
+| Résolution inconnue      | ± 20 % (un œil, un instrument sans cadre) : une convention, aucune source ne donne de chiffre | `sizeMeasured`   |
 
 Une taille qui ne dépasse pas la résolution dit seulement que la chose n'était pas plus grande : son
 image est le flou propre de l'instrument, ou ce qu'un seuil en a gardé, et tout ce qui est plus petit

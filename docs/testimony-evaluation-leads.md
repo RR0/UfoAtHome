@@ -706,3 +706,9 @@ On rr0.org means the text (or a translation) is there; *cited* means only a refe
 | ISO 9613-1 | ISO 9613-1:1993, *Attenuation of sound during propagation outdoors, part 1: calculation of the absorption of sound by the atmosphere* | Absorption from temperature and humidity |
 | ISO 7029 | ISO 7029:2017, *Statistical distribution of hearing thresholds related to age and gender* | Age-related hearing loss |
 | ISO 226 | ISO 226:2023, *Normal equal-loudness-level contours* | Loudness by frequency |
+| JCGM 100:2008 | BIPM et al., *Evaluation of measurement data: Guide to the expression of uncertainty in measurement* (GUM), §F.2.2.1 | A scale read to its smallest mark: within half of it |
+| Seiko 4R35 | Seiko, cal. 4R35 instructions, accuracy +45 to −35 s/day | Drift of a mechanical watch |
+| Suunto PM-5 | Suunto PM-5/360 PC clinometer specification, accuracy 1/4°, graduation 1° | Elevation read on a clinometer |
+| Lee 2013 | Lee et al., "Smart Compass-Clinometer: a smartphone application for easy and rapid geological site investigation", *Computers & Geosciences* 61 | Phone against a compass-clinometer: 1.70° in dip, 2.63° in direction |
+| IPIN 2013 | UNSW, smartphone heading estimation (IPIN 2013) | Phone heading indoors, uncalibrated: 12.45° on average |
+| Steger 1998 | C. Steger, "Analytical and empirical performance evaluation of subpixel line and edge detection", ISPRS Comm. III | An edge located to a fraction of a pixel by fitting |

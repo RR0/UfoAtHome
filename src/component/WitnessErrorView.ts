@@ -172,7 +172,7 @@ export class WitnessErrorView {
     const value = kind ? field.value?.() : undefined
     const resolutionDeg = kind === "angularSize" ? this.resolutionAt(field.path()) : undefined
     const extra = resolutionDeg !== undefined ? { resolutionDeg } : {}
-    this.showLaw(law, value === undefined || !kind ? [] : this.lawNodes(this.model.law({ kind, value, basis, how: entry?.how, ...extra }, this.conditions), kind))
+    this.showLaw(law, value === undefined || !kind ? [] : this.lawNodes(WitnessError.law(this.model, { kind, value, basis, how: entry?.how, ...(said?.range !== undefined && entry === said ? { range: said.range } : {}), ...extra }, this.conditions), kind))
   }
 
   /** The finest detail the instrument kept at the keyframe a field's path is in (see Sighting.resolutionDegAt): what a size measured then is known to within. */

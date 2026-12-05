@@ -1,5 +1,7 @@
 import type { Basis } from "../persistence/Provenance.js"
 import type { WitnessConditions } from "../model/Account.js"
+import type { ValueRange } from "../persistence/Provenance.js"
+import { MeasurementError } from "./MeasurementError.js"
 
 /** The kinds of value an observer gives whose error the studies measured (see docs/witness-error-model.md). */
 export type ErrorKind = "time" | "duration" | "elevation" | "heading" | "angularSize" | "distance"
@@ -9,6 +11,8 @@ export type ErrorKind = "time" | "duration" | "elevation" | "heading" | "angular
  * measured on this observer, measured once, reasoned from cases, or disputed between sources.
  */
 export type LeadStatus = "consolidated" | "individual" | "single" | "argued" | "contested"
+  /** Not a lead: the range the recording gives a measured value (see MeasurementError). */
+  | "given"
 
 /** What the studies say of the error of one value. */
 export interface ErrorLaw {
@@ -30,7 +34,7 @@ export interface ErrorLaw {
 export type WitnessLawNote =
   | "timeClock" | "timeAnchored" | "timeEstimated" | "duration" | "elevationOver" | "measuredInstrument" | "measuredLandmark"
   | "headingCross" | "sizeMoon" | "sizeShown" | "sizeRecalled" | "sizeArm" | "sizeGauge" | "sizeResolved" | "sizeUnresolved" | "sizeMeasured"
-  | "distanceAnchored" | "distanceNotData"
+  | "distanceAnchored" | "distanceNotData" | "measuredRange"
 
 /** One of the few parameters through which one observer's errors are tied together: the same factor on every size, the same offset on every time. */
 export interface WitnessParameter {
@@ -55,6 +59,8 @@ export interface WitnessValue {
    * measured on its picture is known to within, and what one under it says nothing of but that the thing was no larger.
    */
   resolutionDeg?: number
+  /** What the recording says the value is known to within (see StatedValue.range): for a measured value, what its instrument is worth. */
+  range?: ValueRange
 }
 
 /**
@@ -65,7 +71,7 @@ export interface ErrorModel {
   id: string
   /** What it is called, in English: a reader's messages name it in theirs (see WitnessErrorMessages.models). */
   title: string
-  /** The law of `value`'s error, for an observer in `conditions`. */
+  /** The law of `value`'s error as a witness's perception, for an observer in `conditions`: a measurement's is not its (see WitnessError.law). */
   law(value: WitnessValue, conditions?: WitnessConditions): ErrorLaw
   /** The parameters that tie one observer's errors together, as this model reads them for this observer. */
   parameters(conditions?: WitnessConditions, timeHow?: string): WitnessParameter[]
@@ -83,53 +89,31 @@ export class ConsolidatedErrorModel implements ErrorModel {
 
   law(value: WitnessValue, conditions?: WitnessConditions): ErrorLaw {
     const v = value.value
-    // "established" with it: a value settled from a document or a register owes nothing to this observer's memory, so it is held
-    // to the instrument's error rather than to a law of estimation (see Basis).
-    const measured = value.basis === "measured" || value.basis === "established"
     switch (value.kind) {
       case "time": {
-        if (value.how === "clock" || measured) return { shape: "range", low: -1, high: 1, note: "timeClock", params: { minutes: 1 }, status: "argued", sources: ["Bullard 2014"] }
+        if (value.how === "clock") return { shape: "range", low: -1, high: 1, note: "timeClock", params: { minutes: 1 }, status: "argued", sources: ["Bullard 2014"] }
         if (value.how === "anchored") return { shape: "range", low: -2, high: 2, note: "timeAnchored", params: { minutes: 2 }, status: "argued", sources: ["Bullard 2014"] }
         return { shape: "range", low: -6, high: 6, note: "timeEstimated", params: { minutes: 6 }, status: "single", sources: ["Rospars 2023"] }
       }
       case "duration":
         return { shape: "range", low: v / 3, high: v * 3, note: "duration", params: { factor: 3 }, status: "consolidated", sources: ["Rospars 2023", "Peiniger 1998b"] }
       case "elevation":
-        if (value.how === "instrument" || measured) return { shape: "range", low: v - 2, high: v + 2, note: "measuredInstrument", params: { degrees: 2 }, status: "argued", sources: [] }
+        if (value.how === "instrument") return { shape: "range", low: v - 2, high: v + 2, note: "measuredInstrument", params: { degrees: 2 }, status: "argued", sources: [] }
         if (value.how === "landmark") return { shape: "range", low: v - 5, high: v + 5, note: "measuredLandmark", params: { degrees: 5 }, status: "argued", sources: [] }
         // Overestimated, and only downward: for estimates of 25-40°, 4 true objects in 10 were at 10° or lower.
         return { shape: "range", low: Math.max(0, v * 0.3), high: v, note: "elevationOver", status: "consolidated", sources: ["Wertheimer 1968", "van Utrecht 2023"] }
       case "heading":
-        if (value.how === "instrument" || measured) return { shape: "range", low: v - 5, high: v + 5, note: "measuredInstrument", params: { degrees: 5 }, status: "argued", sources: [] }
+        if (value.how === "instrument") return { shape: "range", low: v - 5, high: v + 5, note: "measuredInstrument", params: { degrees: 5 }, status: "argued", sources: [] }
         if (value.how === "landmark") return { shape: "range", low: v - 10, high: v + 10, note: "measuredLandmark", params: { degrees: 10 }, status: "argued", sources: [] }
         return { shape: "range", low: v - 45, high: v + 45, note: "headingCross", params: { degrees: 45 }, status: "consolidated", sources: ["Rospars 2023", "Passot 2023"] }
       case "angularSize":
-        if (measured) return this.measuredSizeLaw(v, value.resolutionDeg)
         return this.sizeLaw(v, value.how, conditions)
       case "distance":
-        if (measured || ["occlusion", "known-size", "triangulation"].includes(value.how ?? "") || value.basis === "derived") {
+        if (["occlusion", "known-size", "triangulation"].includes(value.how ?? "") || value.basis === "derived") {
           return { shape: "anchored", note: "distanceAnchored", status: "consolidated", sources: ["Hartmann 1968"] }
         }
         return { shape: "uninformative", note: "distanceNotData", params: { factor: 10 }, status: "consolidated", sources: ["Hartmann 1968", "Rospars 2023"] }
     }
-  }
-
-  /**
-   * An angular size read off a picture rather than estimated: what its instrument resolves, not how witnesses err.
-   *
-   * - Larger than the instrument resolves: known to within one resolution element either way, each edge being blurred by half of one.
-   * - Not larger: the thing was unresolved, its image the instrument's own blur (or what a threshold kept of it), and the size says only
-   *   that it was no larger than that; anything smaller makes the same image.
-   * - The resolution unknown: within a fifth either way, as a gauge is.
-   */
-  protected measuredSizeLaw(v: number, resolutionDeg: number | undefined): ErrorLaw {
-    if (resolutionDeg === undefined || !(resolutionDeg > 0)) {
-      return { shape: "range", low: v / 1.2, high: v * 1.2, note: "sizeMeasured", params: { percent: 20 }, status: "argued", sources: [] }
-    }
-    if (v <= resolutionDeg) {
-      return { shape: "range", low: 0, high: resolutionDeg, note: "sizeUnresolved", params: { resolution: resolutionDeg }, status: "argued", sources: [] }
-    }
-    return { shape: "range", low: v - resolutionDeg, high: v + resolutionDeg, note: "sizeResolved", params: { resolution: resolutionDeg }, status: "argued", sources: [] }
   }
 
   /** An angular size: the observer's own factor when the Moon gauge was taken, else the law of how it was given. */
@@ -194,6 +178,14 @@ export class WitnessError {
     elevation: ["instrument", "landmark", "estimated"],
     heading: ["instrument", "landmark", "estimated"],
     distance: ["occlusion", "known-size", "triangulation", "estimated"]
+  }
+
+  /**
+   * The law of `value`'s error: a measurement's (see MeasurementError) when it is one, whichever error model is picked, since a reading
+   * of how witnesses perceive has nothing to say of an instrument; else `model`'s, for an observer in `conditions`.
+   */
+  static law(model: ErrorModel, value: WitnessValue, conditions?: WitnessConditions): ErrorLaw {
+    return MeasurementError.law(value) ?? model.law(value, conditions)
   }
 
   static byId(id: string | undefined): ErrorModel {

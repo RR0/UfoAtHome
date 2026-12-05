@@ -195,7 +195,7 @@ export class ReadingSensitivity {
       const entryOf = (axis: string) => account.provenance.at(`${at}.aim.${axis}`) ?? account.provenance.at(`${at}.aim`)
       for (const [knob, kind, value, axis] of [["azimuth", "heading", aim.azimuthDeg, "azimuthDeg"], ["altitude", "elevation", aim.altitudeDeg, "altitudeDeg"]] as const) {
         const entry = entryOf(axis)
-        const law = model.law({ kind, value, basis: entry?.basis, how: entry?.how }, conditions)
+        const law = WitnessError.law(model, { kind, value, basis: entry?.basis, how: entry?.how, range: entry?.range }, conditions)
         if (law.low !== undefined && law.high !== undefined) narrow(knob, law.low - value, law.high - value)
       }
     }))

@@ -61,7 +61,8 @@ export const witnessErrorMessages_es: WitnessErrorMessages = {
     "individual": "individual",
     "single": "estudio único",
     "argued": "argumentada",
-    "contested": "discutida"
+    "contested": "discutida",
+    "given": "su intervalo"
   },
   "laws": {
     "timeClock": "± {minutes} min (leída en un reloj)",
@@ -81,7 +82,8 @@ export const witnessErrorMessages_es: WitnessErrorMessages = {
     "sizeUnresolved": "{low} a {high}: medido por debajo de la resolución del instrumento ({resolution}°), solo un límite",
     "sizeMeasured": "{low} a {high}: medido en la imagen, ± {percent} %",
     "distanceAnchored": "Anclada: su error sigue al de aquello de lo que se deduce",
-    "distanceNotData": "No es un dato: errónea en un factor {factor} o más sin anclaje"
+    "distanceNotData": "No es un dato: errónea en un factor {factor} o más sin anclaje",
+    "measuredRange": "{low} a {high}: el intervalo que la grabación da a esta medida"
   },
   "parameterNames": {
     "clock": "Desfase del reloj",

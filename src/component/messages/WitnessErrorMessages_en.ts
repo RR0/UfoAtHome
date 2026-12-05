@@ -61,7 +61,8 @@ export const witnessErrorMessages_en: WitnessErrorMessages = {
     "individual": "individual",
     "single": "single study",
     "argued": "argued",
-    "contested": "contested"
+    "contested": "contested",
+    "given": "its range"
   },
   "laws": {
     "timeClock": "± {minutes} min (read on a clock)",
@@ -81,7 +82,8 @@ export const witnessErrorMessages_en: WitnessErrorMessages = {
     "sizeUnresolved": "{low} to {high}: measured below the instrument's resolution ({resolution}°), a bound only",
     "sizeMeasured": "{low} to {high}: measured on the picture, ± {percent} %",
     "distanceAnchored": "Anchored: its error follows that of what it is derived from",
-    "distanceNotData": "No data: wrong by a factor {factor} or more unless anchored"
+    "distanceNotData": "No data: wrong by a factor {factor} or more unless anchored",
+    "measuredRange": "{low} to {high}: the range the recording gives this measurement"
   },
   "parameterNames": {
     "clock": "Clock offset",

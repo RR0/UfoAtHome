@@ -8,7 +8,26 @@ describe("WitnessError", () => {
   it("reads a time within 6 minutes, 2 when anchored, 1 on a clock", () => {
     expect(consolidated.law({ kind: "time", value: 0 })).toMatchObject({ low: -6, high: 6, status: "single" })
     expect(consolidated.law({ kind: "time", value: 0, how: "anchored" })).toMatchObject({ low: -2, high: 2, status: "argued" })
-    expect(consolidated.law({ kind: "time", value: 0, basis: "measured" })).toMatchObject({ low: -1, high: 1 })
+    expect(consolidated.law({ kind: "time", value: 0, how: "clock" })).toMatchObject({ low: -1, high: 1 })
+  })
+
+  it("leaves a measurement to the error of its reading, whichever model is picked", () => {
+    for (const model of WitnessError.MODELS) {
+      expect(WitnessError.law(model, { kind: "time", value: 0, basis: "measured" })).toMatchObject({ low: -1, high: 1, sources: ["JCGM 100:2008", "Seiko 4R35"] })
+      expect(WitnessError.law(model, { kind: "elevation", value: 30, basis: "established" })).toMatchObject({ low: 28, high: 32 })
+      expect(WitnessError.law(model, { kind: "angularSize", value: 4, basis: "measured" }).note).toBe("sizeMeasured")
+    }
+    // A measured elevation is no longer the model's: perception says it is overestimated, which says nothing of a clinometer.
+    expect(consolidated.law({ kind: "elevation", value: 30, basis: "measured" }).note).toBe("elevationOver")
+  })
+
+  it("takes the range a measurement is given over the default tolerance", () => {
+    expect(WitnessError.law(consolidated, { kind: "heading", value: 120, basis: "measured", range: [119.5, 120.5] }))
+      .toMatchObject({ low: 119.5, high: 120.5, note: "measuredRange", status: "given" })
+    // Open on a side: nothing bounds it there, so the default holds.
+    expect(WitnessError.law(consolidated, { kind: "heading", value: 120, basis: "measured", range: [100, null] }).note).toBe("measuredInstrument")
+    // A stated value's range is not a measurement's: the witness's law stays.
+    expect(WitnessError.law(consolidated, { kind: "heading", value: 120, range: [119, 121] }).note).toBe("headingCross")
   })
 
   it("reads a duration ×/÷3, log-normal", () => {
@@ -59,7 +78,7 @@ describe("an angular size measured on a picture", () => {
 
   it("is held to the instrument's resolution, not to how witnesses estimate one", () => {
     // 0.01° measured through an instrument that keeps 0.002°: within one resolution element either way, nothing of an arm's length.
-    const law = model.law({ kind: "angularSize", value: 0.01, basis: "measured", resolutionDeg: 0.002 })
+    const law = WitnessError.law(model, { kind: "angularSize", value: 0.01, basis: "measured", resolutionDeg: 0.002 })
     expect(law.note).toBe("sizeResolved")
     expect(law.low).toBeCloseTo(0.008)
     expect(law.high).toBeCloseTo(0.012)
@@ -67,14 +86,14 @@ describe("an angular size measured on a picture", () => {
 
   it("says only that the thing was no larger when it is under the resolution", () => {
     // 2.8 pixels of a turret whose blur is 3.9 (DOW-UAP-PR135): anything smaller makes the same image.
-    const law = model.law({ kind: "angularSize", value: 0.0018, basis: "measured", resolutionDeg: 0.0026 })
+    const law = WitnessError.law(model, { kind: "angularSize", value: 0.0018, basis: "measured", resolutionDeg: 0.0026 })
     expect(law.note).toBe("sizeUnresolved")
     expect(law.low).toBe(0)
     expect(law.high).toBe(0.0026)
   })
 
   it("is within a fifth when the resolution is not known, and is not the Moon gauge's either", () => {
-    const law = model.law({ kind: "angularSize", value: 0.5, basis: "measured" }, { moonShownDeg: 1.56 })
+    const law = WitnessError.law(model, { kind: "angularSize", value: 0.5, basis: "measured" }, { moonShownDeg: 1.56 })
     expect(law.note).toBe("sizeMeasured")
     expect(law.low).toBeCloseTo(0.5 / 1.2)
     expect(law.high).toBeCloseTo(0.6)

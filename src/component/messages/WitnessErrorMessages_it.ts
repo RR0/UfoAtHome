@@ -61,7 +61,8 @@ export const witnessErrorMessages_it: WitnessErrorMessages = {
     "individual": "individuale",
     "single": "studio unico",
     "argued": "argomentata",
-    "contested": "contestata"
+    "contested": "contestata",
+    "given": "il suo intervallo"
   },
   "laws": {
     "timeClock": "± {minutes} min (letta su un orologio)",
@@ -81,7 +82,8 @@ export const witnessErrorMessages_it: WitnessErrorMessages = {
     "sizeUnresolved": "da {low} a {high}: misurata sotto la risoluzione dello strumento ({resolution}°), solo un limite",
     "sizeMeasured": "da {low} a {high}: misurata sull'immagine, ± {percent} %",
     "distanceAnchored": "Ancorata: il suo errore segue quello di ciò da cui è dedotta",
-    "distanceNotData": "Non è un dato: sbagliata di un fattore {factor} o più senza ancoraggio"
+    "distanceNotData": "Non è un dato: sbagliata di un fattore {factor} o più senza ancoraggio",
+    "measuredRange": "da {low} a {high}: l'intervallo che la registrazione dà a questa misura"
   },
   "parameterNames": {
     "clock": "Scarto dell'orologio",

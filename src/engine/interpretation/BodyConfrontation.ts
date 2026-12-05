@@ -5,9 +5,9 @@ import type { AngularExtent } from "../shape/ApparentSize.js"
 import type { ShapeAim } from "../shape/Shape.js"
 import type { Timeline } from "../model/Timeline.js"
 import type { SaidText } from "../model/SaidText.js"
-import type { ErrorModel } from "../witness/WitnessError.js"
+import { WitnessError, type ErrorModel } from "../witness/WitnessError.js"
 import type { WitnessConditions } from "../model/Account.js"
-import type { Basis, Provenance } from "../persistence/Provenance.js"
+import type { Basis, Provenance, ValueRange } from "../persistence/Provenance.js"
 import { BodyGlare } from "./BodyGlare.js"
 
 const DEG_TO_RAD = Math.PI / 180
@@ -38,8 +38,8 @@ export interface ConfrontationTolerance {
 
 /** On what each angle of a stated direction rests, and how it was given, where the provenance says. */
 export interface SaidDirection {
-  azimuth?: { basis?: Basis, how?: string }
-  altitude?: { basis?: Basis, how?: string }
+  azimuth?: { basis?: Basis, how?: string, range?: ValueRange }
+  altitude?: { basis?: Basis, how?: string, range?: ValueRange }
 }
 
 /** On what a phenomenon's stated values at an instant rest, where the provenance says: its direction, and its size. */
@@ -142,7 +142,7 @@ export class BodyConfrontation {
   static statedBases(timeline: Pick<Timeline, "allKeyframes">, provenance: Provenance, resolutionAt?: (t: number) => number | undefined): StatedBasesOf {
     const entryAt = (path: string, axis: string) => {
       const entry = provenance.at(`${path}.${axis}`) ?? provenance.at(path)
-      return entry ? { ...(entry.basis ? { basis: entry.basis } : {}), ...(entry.how ? { how: entry.how } : {}) } : undefined
+      return entry ? { ...(entry.basis ? { basis: entry.basis } : {}), ...(entry.how ? { how: entry.how } : {}), ...(entry.range !== undefined ? { range: entry.range } : {}) } : undefined
     }
     // Looked up when a comparison asks, a few times a frame, rather than gathered: the editor changes the provenance in place.
     return (t, sourceId) => {
@@ -174,16 +174,16 @@ export class BodyConfrontation {
   static lawsOf(model: ErrorModel, conditions?: WitnessConditions): ConfrontationTolerance {
     return {
       direction(stated, predicted, halfWidthDeg, said) {
-        const heading = model.law({ kind: "heading", value: stated.azimuthDeg, ...said?.azimuth }, conditions)
+        const heading = WitnessError.law(model, { kind: "heading", value: stated.azimuthDeg, ...said?.azimuth }, conditions)
         const turn = Math.abs(((((predicted.azimuthDeg - stated.azimuthDeg) % 360) + 540) % 360) - 180)
-        const elevation = model.law({ kind: "elevation", value: stated.altitudeDeg, ...said?.altitude }, conditions)
+        const elevation = WitnessError.law(model, { kind: "elevation", value: stated.altitudeDeg, ...said?.altitude }, conditions)
         const slack = Math.max(BodyConfrontation.DIRECTION_TOLERANCE_DEG, halfWidthDeg)
         return turn > (heading.high ?? stated.azimuthDeg) - stated.azimuthDeg + slack
           || predicted.altitudeDeg > (elevation.high ?? stated.altitudeDeg) + slack
           || predicted.altitudeDeg < (elevation.low ?? stated.altitudeDeg) - slack
       },
       size(stated, predicted, how, basis, resolutionDeg) {
-        const law = model.law({ kind: "angularSize", value: stated, how, ...(basis ? { basis } : {}), ...(resolutionDeg !== undefined ? { resolutionDeg } : {}) }, conditions)
+        const law = WitnessError.law(model, { kind: "angularSize", value: stated, how, ...(basis ? { basis } : {}), ...(resolutionDeg !== undefined ? { resolutionDeg } : {}) }, conditions)
         return predicted < (law.low ?? stated) / BodyConfrontation.SIZE_TOLERANCE || predicted > (law.high ?? stated) * BodyConfrontation.SIZE_TOLERANCE
       }
     }
