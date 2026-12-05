@@ -134,6 +134,9 @@ h3 { margin: 0 0 8px; font-size: 14px; }
       input.type = "number"
       input.min = "0"
       input.step = "0.01"
+      input.addEventListener("input", () => {
+        if (this.boundMinSeen()) this.follow()
+      })
     }
     this.fromInput.value = "0"
     this.heldInput.type = "checkbox"
@@ -396,13 +399,21 @@ h3 { margin: 0 0 8px; font-size: 14px; }
     this.drawPoints()
   }
 
-  /** No object can be seen longer than the video lasts: the field stops at its duration, once known, and a longer value is brought back to it. */
-  private boundMinSeen(): void {
-    const durationS = this.meta?.durationS ?? this.video.duration
-    if (!Number.isFinite(durationS) || durationS <= 0) return
+  /**
+   * No object can be seen longer than the stretch read lasts (from "from" to "to", or to the end of the video): the field stops there, once
+   * known, and a longer value is brought back to it.
+   */
+  private boundMinSeen(): boolean {
+    const videoS = this.meta?.durationS ?? this.video.duration
+    const fromS = Number(this.fromInput.value) || 0
+    const toS = this.toInput.value === "" ? videoS : Math.min(Number(this.toInput.value), Number.isFinite(videoS) ? videoS : Infinity)
+    const durationS = toS - fromS
+    if (!Number.isFinite(durationS) || durationS <= 0) return false
     const max = Math.floor(durationS * 10) / 10
     this.minSeenInput.max = String(max)
-    if (this.minSeenInput.value !== "" && Number(this.minSeenInput.value) > max) this.minSeenInput.value = String(max)
+    if (this.minSeenInput.value === "" || Number(this.minSeenInput.value) <= max) return false
+    this.minSeenInput.value = String(max)
+    return true
   }
 
   /** The shortest an object must be seen for its track to be kept, in seconds, when said. */
