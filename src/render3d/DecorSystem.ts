@@ -996,12 +996,17 @@ export class DecorSystem {
     return { x: x * scale.x, z: z * scale.z, eyeY: eyeY * scale.y, headingDeg: lookDeg }
   }
 
+  /** The seat behind a vehicle's wheel: front-left, or front-right in a right-hand drive one (see DecorObject.steering). */
+  static driverSeat(object: DecorObject): DecorSide {
+    return object.steering === "right" ? "front-right" : "front-left"
+  }
+
   /**
-   * Where the driver's eye is in a vehicle drawn as its primitive, as the camera is put there (see occupantView): at the front-left seat, a left-hand
-   * drive's. A model with a cabin states its own (see ModelCabin.eyes).
+   * Where the driver's eye is in a vehicle drawn as its primitive, as the camera is put there (see occupantView): at the seat behind the wheel. A
+   * model with a cabin states its own (see ModelCabin.eyes).
    */
   static driverEye(object: DecorObject): { x: number, z: number, eyeY: number } {
-    return DecorSystem.occupantView({ ...object, observerSide: "front-left", observerFacing: "front" })
+    return DecorSystem.occupantView({ ...object, observerSide: DecorSystem.driverSeat(object), observerFacing: "front" })
   }
 
   /** headingDeg rotates the whole group around Y, same "-heading, clockwise from north" convention
@@ -2282,8 +2287,8 @@ for (int i = 0; i < ${count}; i++) {
       group.add(holder)
     }
     this.dispose(body)
-    // The driver's eye as the model's catalogue entry states it (see ModelCabin.eyes), which its dashboard is drawn for.
-    const driverSeat = options.cabin?.eyes["front-left"]
+    // The driver's eye as the model's catalogue entry states it (see ModelCabin.eyes), at the seat behind the wheel.
+    const driverSeat = options.cabin?.eyes[DecorSystem.driverSeat(object)]
     model.updateMatrix()
     const driverEye = driverSeat ? new Vector3(...driverSeat).applyMatrix4(model.matrix) : undefined
     DecorSystem.fitLights(group, object, { widthM: natural.widthM * scale, heightM: natural.heightM * scale, lengthM: natural.lengthM * scale },

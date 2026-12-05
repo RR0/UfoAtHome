@@ -98,6 +98,12 @@ export class DecorBaseParameterSets {
         visibleWhen: (_view, context) => (context as DecorBaseContext | undefined)?.traits.headlights === true
       },
       {
+        // Where the driver sits: the dashboard's tell-tales are in front of them (see Indicators).
+        type: "choice", key: "steering", required: true, label: "steering",
+        choices: [{ value: "left", label: "steeringLeft" }, { value: "right", label: "steeringRight" }],
+        visibleWhen: (_view, context) => (context as DecorBaseContext | undefined)?.traits.headlights === true
+      },
+      {
         type: "choice", key: "indicators", required: true, label: "indicators",
         choices: Indicators.MODES.map(mode => ({ value: mode, label: DecorBaseParameterSets.INDICATOR_LABELS[mode] })),
         visibleWhen: (_view, context) => (context as DecorBaseContext | undefined)?.traits.headlights === true

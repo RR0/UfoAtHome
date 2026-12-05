@@ -98,6 +98,9 @@ export interface DecorParameterTexts {
   headlights: string
   lights: string
   noLights: string
+  steering: string
+  steeringLeft: string
+  steeringRight: string
   indicators: string
   indicatorLeft: string
   indicatorRight: string

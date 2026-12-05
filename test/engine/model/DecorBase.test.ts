@@ -15,6 +15,14 @@ const aircraft = (): DecorObject => ({
 })
 
 describe("DecorBase", () => {
+  test("a car's wheel is on the left unless it says otherwise, and the panel says so", () => {
+    const car: DecorObject = { id: "c", kind: "vehicle", eastM: 0, northM: 0 }
+    expect(DecorBase.viewOf(car, 0).steering).toBe("left")
+    const right = DecorBase.apply(car, { ...DecorBase.viewOf(car, 0), steering: "right" }, "steering", 0)
+    expect(right.steering).toBe("right")
+    expect(DecorBase.viewOf(right, 0).steering).toBe("right")
+  })
+
   test("setting a car's indicators at the playhead writes a keyframe there, as its headlights", () => {
     const car: DecorObject = { id: "c", kind: "vehicle", eastM: 0, northM: 0 }
     const view = { ...DecorBase.viewOf(car, 3000), indicators: "left" as const }

@@ -1,4 +1,5 @@
 import { LightRigs } from "../../src/engine/model/LightRig.js"
+import { Indicators } from "../../src/engine/model/Indicators.js"
 import { describe, expect, it } from "vitest"
 import { Box3, CustomBlending, OneFactor, SrcAlphaFactor, ZeroFactor, BoxGeometry, Color, Group, Mesh, MeshBasicMaterial, MeshLambertMaterial, MeshStandardMaterial, Vector3, type Object3D } from "three"
 import { DecorSystem } from "../../src/render3d/DecorSystem.js"
@@ -953,5 +954,27 @@ describe("DecorSystem.holdLamp", () => {
     expect(holder(group)).not.toBe(first)
     DecorSystem.holdLamp(group, false)
     expect(holder(group)).toBeUndefined()
+  })
+})
+
+describe("DecorSystem, a vehicle's tell-tales", () => {
+  const arrowsOf = (steering?: "left" | "right") => {
+    const car = { id: "c", kind: "vehicle", eastM: 0, northM: 0, headingDeg: 0, steering, lights: Indicators.lamps({ indicators: "hazard" }) } as DecorObject
+    const arrows: number[] = []
+    DecorSystem.build(car, false).traverse(child => {
+      if (Indicators.isTelltale((child.userData as { lightId?: string }).lightId ?? "")) arrows.push(child.position.x)
+    })
+    return { arrows, eye: DecorSystem.driverEye(car) }
+  }
+
+  it("puts them before the driver, on whichever side the wheel is", () => {
+    const left = arrowsOf()
+    const right = arrowsOf("right")
+
+    expect(left.arrows).toHaveLength(2)
+    expect(left.eye.x).toBeLessThan(0)
+    expect(right.eye.x).toBeGreaterThan(0)
+    for (const x of left.arrows) expect(Math.abs(x - left.eye.x)).toBeLessThan(0.15)
+    for (const x of right.arrows) expect(Math.abs(x - right.eye.x)).toBeLessThan(0.15)
   })
 })

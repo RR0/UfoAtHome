@@ -45,7 +45,7 @@ export class Indicators {
    *
    * The arrows are placed from the driver's eye and not on the body (see isTelltale): wherever a vehicle puts its driver, its instruments are where
    * they can be read, some sixty centimetres ahead of the eye and some fifteen degrees under the line of sight, the arrows on either side of the
-   * cluster. A left-hand drive vehicle's driver, as the scene seats one.
+   * cluster. Wherever the wheel is (see DecorObject.steering).
    */
   private static readonly LAMPS: ReadonlyArray<{ id: string, side: "left" | "right", offsetM: DecorLight["offsetM"], color: string, radiusM: number, intensity: number }> = [
     { id: "front-left", side: "left", offsetM: { x: -0.8, y: 0.6, z: 2.15 }, color: Indicators.AMBER, radiusM: 0.08, intensity: 1 },

@@ -592,6 +592,11 @@ export interface DecorObject {
   headlights?: HeadlightMode
   /** Sorted by t. When the setting changes during the recording; absent means `headlights` (or `lit`) holds throughout. */
   headlightKeyframes?: HeadlightKeyframe[]
+  /**
+   * For a vehicle: which side its steering wheel is on, which is where its driver sits and reads the dashboard. "right" where traffic keeps to the
+   * left (the United Kingdom, Ireland, Japan, Australia, India and others), "left" elsewhere. Absent means left.
+   */
+  steering?: "left" | "right"
   /** For a vehicle: how its direction indicators are set (see IndicatorMode). Absent means off. */
   indicators?: IndicatorMode
   /** Sorted by t. When the setting changes during the recording, `indicators` holding until the first; absent means it holds throughout. */

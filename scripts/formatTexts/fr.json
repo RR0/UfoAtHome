@@ -166,6 +166,7 @@
  "Streetlight lamp / vehicle headlights switched on.": "Lampe du réverbère ou phares du véhicule allumés.",
  "For a vehicle: how its lights are set (see HeadlightMode).": "Pour un véhicule : comment ses feux sont réglés (voir HeadlightMode).",
  "For a vehicle: how its direction indicators are set (see IndicatorMode).": "Pour un véhicule : comment ses clignotants sont réglés (voir IndicatorMode).",
+ "For a vehicle: which side its steering wheel is on, which is where its driver sits and reads the dashboard.": "Pour un véhicule : de quel côté est son volant, c'est-à-dire où son conducteur est assis et lit le tableau de bord.",
  "The object's individual lamps, each with its own place on the body and its own rhythm — see DecorLight, and LIGHT_RIGS for the ready-made sets.": "Les lampes de l'objet une par une, chacune avec sa place sur le corps et son propre rythme : voir DecorLight, et LIGHT_RIGS pour les jeux tout prêts.",
  "Where it sits on the object, in meters relative to the object's own centre and heading: +x is its right, +y up, +z its front.": "Où elle est sur l'objet, en mètres par rapport à son centre et à son cap : +x est sa droite, +y le haut, +z son avant.",
  "CSS hex colour, as emitted — the regulated red/green/white of navigation lights, the amber of a hazard flasher.": "Couleur CSS hexadécimale, telle qu'émise : le rouge, le vert et le blanc réglementaires des feux de navigation, l'ambre des feux de détresse.",
