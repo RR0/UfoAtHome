@@ -65,6 +65,9 @@ export class HeadlightSystem {
       // The observer's lamps cast a shadow for as long as they are in the scene: a light that begins to cast one is a new program for every material of the
       // scene, compiled in the middle of a frame (hundreds of milliseconds on a fast card, seconds on a slow one). Off, they stop being drawn into the map instead.
       light.castShadow = id === "observer"
+      // Drawn once from the start, even off: a shadow map never drawn is no map at all, and the materials that read it then read garbage. A day
+      // scene seen from a car's seat, its lamps off for the whole recording, saw its whole cabin and the world through its glass under a white veil.
+      if (light.castShadow) light.shadow.needsUpdate = true
       light.shadow.mapSize.set(HeadlightSystem.SHADOW_MAP_PX, HeadlightSystem.SHADOW_MAP_PX)
       light.shadow.camera.near = 0.4
       light.shadow.camera.far = 110

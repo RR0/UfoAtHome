@@ -30,6 +30,13 @@ describe("HeadlightSystem", () => {
     for (const light of beams.lamps("car")) expect(light.castShadow).toBe(false)
   })
 
+  it("draws the observer's shadow maps once from the start, even with the lamps off: a map never drawn would veil the cabin seen from inside", () => {
+    const beams = system()
+    beams.add("observer")
+    beams.aim("observer", "off", new Vector3(0, 0.7, 0), north, 0.65, 1, 0)
+    for (const light of beams.lamps("observer")) expect(light.shadow.needsUpdate).toBe(true)
+  })
+
   it("never changes whether a lamp casts a shadow once it is made: that is a new program for every material, compiled in the middle of a frame", () => {
     const beams = system()
     beams.add("observer")
