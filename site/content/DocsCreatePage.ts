@@ -135,7 +135,7 @@ ${FormatVersion.schemaUrl("sighting")} .
         together with <em>Open</em> in <a href="/app/">the app</a>, in Chrome or Edge: each time it
         writes them again, the reader reads them again by itself, at the moment you were looking
         at, with nothing to open again.</li>
-      <li><strong>Read the <code>assumed</code> values.</strong> They are the list of what nobody
+      <li><strong>Read the <a href="/docs/format/#basis"><code>assumed</code></a> values.</strong> They are the list of what nobody
         said. Each is a question for the witness, or a place where the reconstruction stands on a
         guess.</li>
       <li><strong>Finish in <a href="/edit/">the editor</a></strong> what is easier to do with a mouse than with a
@@ -241,7 +241,7 @@ ${FormatVersion.schemaUrl("sighting")} .
         par exemple), ouvrez-les ensemble avec <em>Ouvrir</em> dans <a href="/app/">l'application</a>,
         sous Chrome ou Edge : chaque fois qu'il les réécrit, le lecteur les relit de lui-même, à
         l'instant que vous regardiez, sans rien rouvrir.</li>
-      <li><strong>Lisez les valeurs <code>assumed</code>.</strong> C'est la liste de ce que
+      <li><strong>Lisez les valeurs <a href="/docs/format/#basis"><code>assumed</code></a>.</strong> C'est la liste de ce que
         personne n'a dit. Chacune est une question pour le témoin, ou un endroit où la
         reconstitution repose sur une supposition.</li>
       <li><strong>Terminez dans <a href="/edit/">l'éditeur</a></strong> ce qui se fait mieux à la souris qu'avec une
@@ -346,7 +346,7 @@ ${FormatVersion.schemaUrl("sighting")} .
         ejemplo), ábrelos juntos con <em>Abrir</em> en <a href="/app/">la aplicación</a>, en Chrome o
         Edge: cada vez que los vuelve a escribir, el reproductor los vuelve a leer solo, en el
         instante que mirabas, sin nada que volver a abrir.</li>
-      <li><strong>Lee los valores <code>assumed</code>.</strong> Son la lista de lo que nadie dijo.
+      <li><strong>Lee los valores <a href="/docs/format/#basis"><code>assumed</code></a>.</strong> Son la lista de lo que nadie dijo.
         Cada uno es una pregunta para el testigo, o un punto donde la reconstrucción se apoya en
         una suposición.</li>
       <li><strong>Termina en <a href="/edit/">el editor</a></strong> lo que es más fácil hacer con un ratón que con una
@@ -450,7 +450,7 @@ ${FormatVersion.schemaUrl("sighting")} .
         l'assistente scrive i file sul tuo computer (Claude Code, per esempio), aprili insieme con
         <em>Apri</em> nell'<a href="/app/">applicazione</a>, in Chrome o Edge: ogni volta che li
         riscrive, il lettore li rilegge da solo, all'istante che guardavi, senza riaprire nulla.</li>
-      <li><strong>Leggi i valori <code>assumed</code>.</strong> Sono l'elenco di ciò che nessuno ha
+      <li><strong>Leggi i valori <a href="/docs/format/#basis"><code>assumed</code></a>.</strong> Sono l'elenco di ciò che nessuno ha
         detto. Ognuno è una domanda per il testimone, o un punto in cui la ricostruzione poggia su
         un'ipotesi.</li>
       <li><strong>Completa nell'<a href="/edit/">editor</a></strong> ciò che è più facile fare con il mouse che con una

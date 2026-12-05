@@ -210,26 +210,29 @@ ${this.useCases.grid(this.useCases.observationCards("en"))}
     <table>
       <tr><th>Field</th><th>Meaning</th></tr>
       <tr><td><code>value</code></td><td>The value itself, as it would be written bare</td></tr>
-      <tr><td><code>basis</code></td><td>What kind of value it is (see below)</td></tr>
+      <tr><td><code>basis</code></td><td>What kind of value it is (<a href="#basis">see below</a>)</td></tr>
       <tr><td><code>rationale</code></td><td>Why, or how it was worked out: one string, or one per language (<code>{ "fr": "…", "en": "…" }</code>), since a report on the case is read in its reader's language</td></tr>
-      <tr><td><code>source</code></td><td>Which thing it rests on, the one somebody would go and look at (see below)</td></tr>
-      <tr><td><code>how</code></td><td>How the witness came by it, which decides how far off it may be (see below)</td></tr>
+      <tr><td><code>source</code></td><td>Which thing it rests on, the one somebody would go and look at (<a href="#source">see below</a>)</td></tr>
+      <tr><td><code>how</code></td><td>How the witness came by it, which decides how far off it may be (<a href="#how">see below</a>)</td></tr>
       <tr><td><code>range</code></td><td>How far what is known lets it be: a number's least and greatest (<code>[50, 52]</code>), <code>null</code> on a side nothing bounds (<code>[350, null]</code>), or a time's EDTF interval (<code>"1976-06/1976-07"</code>). A reading may move the value within it, and contradicts what is known beyond it. Without one, a stated or derived value is what is known, and an assumed one is free</td></tr>
     </table>
     </div>
-    <p>The values of <code>basis</code>, strongest first:</p>
+    <h4 id="basis"><code>basis</code>: what kind of value</h4>
+    <p>The values of <code>basis</code>, from the most independent of the account to the freest:</p>
     <div class="table-scroll">
     <table>
       <tr><th>Value</th><th>Meaning</th></tr>
-      <tr><td><code>established</code></td><td>Settled away from the account and from the reconstruction: a document, a register, a survey, a third party's measurement (<code>rationale</code> names it). The only kind a reconstruction is judged against</td></tr>
-      <tr><td><code>measured</code></td><td>Read off an instrument or a gauge</td></tr>
+      <tr><td><code>established</code></td><td>Settled away from the sighting and from the reconstruction: a document, a register, a survey, a measurement made by others away from the event (a radar, a published orbit); <code>rationale</code> names it</td></tr>
+      <tr><td><code>measured</code></td><td>Read off an instrument during the sighting, by the witness or the investigator: a clock, a compass, a gauge, a picture</td></tr>
       <tr><td><code>stated</code></td><td>Said by the witness: what a bare value means</td></tr>
       <tr><td><code>derived</code></td><td>Worked out from what was said plus something checkable (a road's width, a map, a measured drawing); <code>rationale</code> gives the working</td></tr>
       <tr><td><code>assumed</code></td><td>Chosen so that the reconstruction has a value at all, on nothing the witness said: the list of what to go back to the witness or the file for</td></tr>
       <tr><td><code>fitted</code></td><td>Moved, within what is known, to see whether a hypothesis can be made to fit (<code>rationale</code> says which). Nothing is tested against it: moving it is no contradiction, and agreeing with it no finding</td></tr>
     </table>
     </div>
+    <p>Any value that is neither <code>assumed</code> nor <code>fitted</code> is one a reading is judged against. How precise it is comes from its source, to be said by <code>range</code>, not from its rank in this list.</p>
     <p>A value <code>measured</code> or <code>established</code> owes nothing to the witness's memory: it is held to the error of what it was read off, not to a law of estimation. That is 2° in elevation, 5° in heading and a minute in time; for an angular size measured on a picture, one element of what the instrument resolves at that field, and only a bound below it; through an eye, a fifth.</p>
+    <h4 id="source"><code>source</code>: what it rests on</h4>
     <p>The kinds of <code>source</code>, one at a time (none for an <code>assumed</code> or <code>fitted</code> value, which rests on nothing):</p>
     <div class="table-scroll">
     <table>
@@ -240,6 +243,7 @@ ${this.useCases.grid(this.useCases.observationCards("en"))}
       <tr><td><code>tool</code></td><td>What measured or computed it: IPACO, QGIS, a theodolite</td></tr>
     </table>
     </div>
+    <h4 id="how"><code>how</code>: how the witness came by it</h4>
     <p>The values of <code>how</code>, by kind of value:</p>
     <div class="table-scroll">
     <table>
@@ -501,26 +505,29 @@ ${this.useCases.grid(this.useCases.observationCards("fr"))}
     <table>
       <tr><th>Champ</th><th>Signification</th></tr>
       <tr><td><code>value</code></td><td>La valeur elle-même, telle qu'elle s'écrirait nue</td></tr>
-      <tr><td><code>basis</code></td><td>Quel type de valeur c'est (voir ci-dessous)</td></tr>
+      <tr><td><code>basis</code></td><td>Quel type de valeur c'est (<a href="#basis">voir ci-dessous</a>)</td></tr>
       <tr><td><code>rationale</code></td><td>Pourquoi, ou comment elle a été établie : une chaîne, ou une par langue (<code>{ "fr": "…", "en": "…" }</code>), car un rapport sur le cas se lit dans la langue de son lecteur</td></tr>
-      <tr><td><code>source</code></td><td>Sur quoi elle repose, ce qu'on irait regarder (voir ci-dessous)</td></tr>
-      <tr><td><code>how</code></td><td>Comment le témoin l'a obtenue, ce qui décide de combien elle peut s'écarter (voir ci-dessous)</td></tr>
+      <tr><td><code>source</code></td><td>Sur quoi elle repose, ce qu'on irait regarder (<a href="#source">voir ci-dessous</a>)</td></tr>
+      <tr><td><code>how</code></td><td>Comment le témoin l'a obtenue, ce qui décide de combien elle peut s'écarter (<a href="#how">voir ci-dessous</a>)</td></tr>
       <tr><td><code>range</code></td><td>Jusqu'où ce qu'on sait la laisse aller : le plus petit et le plus grand d'un nombre (<code>[50, 52]</code>), <code>null</code> du côté que rien ne borne (<code>[350, null]</code>), ou l'intervalle EDTF d'une date (<code>"1976-06/1976-07"</code>). Une lecture peut déplacer la valeur à l'intérieur, et contredit ce qu'on sait au-delà. Sans lui, une valeur dite ou déduite est ce qu'on sait, une valeur supposée est libre</td></tr>
     </table>
     </div>
-    <p>Les valeurs de <code>basis</code>, de la plus forte à la plus faible :</p>
+    <h4 id="basis"><code>basis</code> : le type de valeur</h4>
+    <p>Les valeurs de <code>basis</code>, de la plus indépendante du récit à la plus libre :</p>
     <div class="table-scroll">
     <table>
       <tr><th>Valeur</th><th>Signification</th></tr>
-      <tr><td><code>established</code></td><td>Établie hors du récit et hors de la reconstitution : un document, un registre, un relevé, la mesure d'un tiers (<code>rationale</code> la nomme). Le seul type auquel on confronte une reconstitution</td></tr>
-      <tr><td><code>measured</code></td><td>Lue sur un instrument ou une jauge</td></tr>
+      <tr><td><code>established</code></td><td>Fixée hors de l'observation et de la reconstitution : un document, un registre, un relevé, une mesure faite par d'autres hors de l'événement (un radar, une orbite publiée) ; <code>rationale</code> la nomme</td></tr>
+      <tr><td><code>measured</code></td><td>Lue sur un instrument pendant l'observation, par le témoin ou l'enquêteur : une horloge, une boussole, une jauge, une photo</td></tr>
       <tr><td><code>stated</code></td><td>Dite par le témoin : ce que veut dire une valeur nue</td></tr>
       <tr><td><code>derived</code></td><td>Déduite de ce qui a été dit et de quelque chose de vérifiable (la largeur d'une route, une carte, un dessin coté) ; <code>rationale</code> donne le calcul</td></tr>
       <tr><td><code>assumed</code></td><td>Choisie pour que la reconstitution ait une valeur, sur rien de ce qu'a dit le témoin : la liste de ce qu'il faut redemander au témoin ou au dossier</td></tr>
       <tr><td><code>fitted</code></td><td>Déplacée, dans les limites de ce qu'on sait, pour voir si une hypothèse peut convenir (<code>rationale</code> dit laquelle). Rien n'est jamais confronté à elle : la déplacer n'est pas une contradiction, s'accorder avec elle n'est pas un résultat</td></tr>
     </table>
     </div>
+    <p>Toute valeur qui n'est ni <code>assumed</code> ni <code>fitted</code> sert à juger une lecture. Sa précision est celle de sa source, à dire par <code>range</code>, pas son rang dans cette liste.</p>
     <p>Une valeur <code>measured</code> ou <code>established</code> ne doit rien à la mémoire du témoin : on lui applique l'erreur de ce sur quoi elle a été lue, pas une loi d'estimation. Soit 2° en hauteur, 5° en cap et une minute en temps ; pour une taille angulaire mesurée sur une image, un élément de ce que l'instrument résout à ce champ, et seulement une borne en dessous ; à l'œil, un cinquième.</p>
+    <h4 id="source"><code>source</code> : ce sur quoi elle repose</h4>
     <p>Les types de <code>source</code>, un seul à la fois (aucun pour une valeur <code>assumed</code> ou <code>fitted</code>, qui ne repose sur rien) :</p>
     <div class="table-scroll">
     <table>
@@ -531,6 +538,7 @@ ${this.useCases.grid(this.useCases.observationCards("fr"))}
       <tr><td><code>tool</code></td><td>Ce qui l'a mesurée ou calculée : IPACO, QGIS, un théodolite</td></tr>
     </table>
     </div>
+    <h4 id="how"><code>how</code> : comment le témoin l'a obtenue</h4>
     <p>Les valeurs de <code>how</code>, selon le type de valeur :</p>
     <div class="table-scroll">
     <table>
@@ -795,26 +803,29 @@ ${this.useCases.grid(this.useCases.observationCards("es"))}
     <table>
       <tr><th>Campo</th><th>Significado</th></tr>
       <tr><td><code>value</code></td><td>El propio valor, tal como se escribiría desnudo</td></tr>
-      <tr><td><code>basis</code></td><td>Qué tipo de valor es (ver abajo)</td></tr>
+      <tr><td><code>basis</code></td><td>Qué tipo de valor es (<a href="#basis">ver abajo</a>)</td></tr>
       <tr><td><code>rationale</code></td><td>Por qué, o cómo se obtuvo: una cadena, o una por idioma (<code>{ "fr": "…", "en": "…" }</code>), pues un informe sobre el caso se lee en el idioma de su lector</td></tr>
-      <tr><td><code>source</code></td><td>En qué se basa, lo que alguien iría a consultar (ver abajo)</td></tr>
-      <tr><td><code>how</code></td><td>Cómo lo obtuvo el testigo, lo que decide cuánto puede desviarse (ver abajo)</td></tr>
+      <tr><td><code>source</code></td><td>En qué se basa, lo que alguien iría a consultar (<a href="#source">ver abajo</a>)</td></tr>
+      <tr><td><code>how</code></td><td>Cómo lo obtuvo el testigo, lo que decide cuánto puede desviarse (<a href="#how">ver abajo</a>)</td></tr>
       <tr><td><code>range</code></td><td>Hasta dónde lo deja ir lo que se sabe: el menor y el mayor de un número (<code>[50, 52]</code>), <code>null</code> del lado que nada acota (<code>[350, null]</code>), o el intervalo EDTF de una fecha (<code>"1976-06/1976-07"</code>). Una lectura puede mover el valor dentro de él, y contradice lo que se sabe más allá. Sin él, un valor dicho o deducido es lo que se sabe, y uno supuesto es libre</td></tr>
     </table>
     </div>
-    <p>Los valores de <code>basis</code>, del más fuerte al más débil:</p>
+    <h4 id="basis"><code>basis</code>: el tipo de valor</h4>
+    <p>Los valores de <code>basis</code>, del más independiente del relato al más libre:</p>
     <div class="table-scroll">
     <table>
       <tr><th>Valor</th><th>Significado</th></tr>
-      <tr><td><code>established</code></td><td>Establecido fuera del relato y fuera de la reconstrucción: un documento, un registro, un levantamiento, la medida de un tercero (<code>rationale</code> lo nombra). El único tipo con el que se confronta una reconstrucción</td></tr>
-      <tr><td><code>measured</code></td><td>Leído en un instrumento o un calibre</td></tr>
+      <tr><td><code>established</code></td><td>Fijado fuera de la observación y de la reconstrucción: un documento, un registro, un levantamiento, una medida hecha por otros fuera del suceso (un radar, una órbita publicada); <code>rationale</code> lo nombra</td></tr>
+      <tr><td><code>measured</code></td><td>Leído en un instrumento durante la observación, por el testigo o el investigador: un reloj, una brújula, un calibre, una foto</td></tr>
       <tr><td><code>stated</code></td><td>Dicho por el testigo: lo que significa un valor desnudo</td></tr>
       <tr><td><code>derived</code></td><td>Deducido de lo dicho y de algo comprobable (la anchura de una carretera, un mapa, un dibujo acotado); <code>rationale</code> da el cálculo</td></tr>
       <tr><td><code>assumed</code></td><td>Elegido para que la reconstrucción tenga un valor, sobre nada de lo que dijo el testigo: la lista de lo que hay que volver a preguntar al testigo o al expediente</td></tr>
       <tr><td><code>fitted</code></td><td>Movido, dentro de lo que se sabe, para ver si una hipótesis puede encajar (<code>rationale</code> dice cuál). Nada se confronta nunca con él: moverlo no es una contradicción, y coincidir con él no es un hallazgo</td></tr>
     </table>
     </div>
+    <p>Todo valor que no sea <code>assumed</code> ni <code>fitted</code> sirve para juzgar una lectura. Su precisión es la de su fuente, que se dice con <code>range</code>, no su lugar en esta lista.</p>
     <p>Un valor <code>measured</code> o <code>established</code> no debe nada a la memoria del testigo: se le aplica el error de aquello en que se leyó, no una ley de estimación. Es decir, 2° en altura, 5° en rumbo y un minuto en tiempo; para un tamaño angular medido en una imagen, un elemento de lo que resuelve el instrumento en ese campo, y solo una cota por debajo; a simple vista, una quinta parte.</p>
+    <h4 id="source"><code>source</code>: en qué se basa</h4>
     <p>Los tipos de <code>source</code>, uno solo cada vez (ninguno para un valor <code>assumed</code> o <code>fitted</code>, que no se basa en nada):</p>
     <div class="table-scroll">
     <table>
@@ -825,6 +836,7 @@ ${this.useCases.grid(this.useCases.observationCards("es"))}
       <tr><td><code>tool</code></td><td>Lo que lo midió o calculó: IPACO, QGIS, un teodolito</td></tr>
     </table>
     </div>
+    <h4 id="how"><code>how</code>: cómo lo obtuvo el testigo</h4>
     <p>Los valores de <code>how</code>, según el tipo de valor:</p>
     <div class="table-scroll">
     <table>
@@ -1089,26 +1101,29 @@ ${this.useCases.grid(this.useCases.observationCards("it"))}
     <table>
       <tr><th>Campo</th><th>Significato</th></tr>
       <tr><td><code>value</code></td><td>Il valore stesso, come si scriverebbe nudo</td></tr>
-      <tr><td><code>basis</code></td><td>Che tipo di valore è (vedi sotto)</td></tr>
+      <tr><td><code>basis</code></td><td>Che tipo di valore è (<a href="#basis">vedi sotto</a>)</td></tr>
       <tr><td><code>rationale</code></td><td>Perché, o come è stato ricavato: una stringa, o una per lingua (<code>{ "fr": "…", "en": "…" }</code>), perché un rapporto sul caso si legge nella lingua di chi lo legge</td></tr>
-      <tr><td><code>source</code></td><td>Su che cosa si fonda, ciò che qualcuno andrebbe a consultare (vedi sotto)</td></tr>
-      <tr><td><code>how</code></td><td>Come il testimone l'ha ottenuto, il che decide di quanto può scostarsi (vedi sotto)</td></tr>
+      <tr><td><code>source</code></td><td>Su che cosa si fonda, ciò che qualcuno andrebbe a consultare (<a href="#source">vedi sotto</a>)</td></tr>
+      <tr><td><code>how</code></td><td>Come il testimone l'ha ottenuto, il che decide di quanto può scostarsi (<a href="#how">vedi sotto</a>)</td></tr>
       <tr><td><code>range</code></td><td>Fin dove ciò che si sa lo lascia andare: il minimo e il massimo di un numero (<code>[50, 52]</code>), <code>null</code> dal lato che nulla limita (<code>[350, null]</code>), o l'intervallo EDTF di una data (<code>"1976-06/1976-07"</code>). Una lettura può spostare il valore al suo interno, e contraddice ciò che si sa al di là. Senza di esso, un valore detto o ricavato è ciò che si sa, e uno supposto è libero</td></tr>
     </table>
     </div>
-    <p>I valori di <code>basis</code>, dal più forte al più debole:</p>
+    <h4 id="basis"><code>basis</code>: il tipo di valore</h4>
+    <p>I valori di <code>basis</code>, dal più indipendente dal racconto al più libero:</p>
     <div class="table-scroll">
     <table>
       <tr><th>Valore</th><th>Significato</th></tr>
-      <tr><td><code>established</code></td><td>Stabilito al di fuori del racconto e della ricostruzione: un documento, un registro, un rilievo, la misura di un terzo (<code>rationale</code> lo nomina). L'unico tipo con cui si confronta una ricostruzione</td></tr>
-      <tr><td><code>measured</code></td><td>Letto su uno strumento o un calibro</td></tr>
+      <tr><td><code>established</code></td><td>Fissato al di fuori dell'osservazione e della ricostruzione: un documento, un registro, un rilievo, una misura fatta da altri al di fuori dell'evento (un radar, un'orbita pubblicata); <code>rationale</code> lo nomina</td></tr>
+      <tr><td><code>measured</code></td><td>Letto su uno strumento durante l'osservazione, dal testimone o dall'inquirente: un orologio, una bussola, un calibro, una foto</td></tr>
       <tr><td><code>stated</code></td><td>Detto dal testimone: ciò che significa un valore nudo</td></tr>
       <tr><td><code>derived</code></td><td>Ricavato da ciò che è stato detto e da qualcosa di verificabile (la larghezza di una strada, una mappa, un disegno quotato); <code>rationale</code> dà il calcolo</td></tr>
       <tr><td><code>assumed</code></td><td>Scelto perché la ricostruzione abbia un valore, su nulla di ciò che ha detto il testimone: l'elenco di ciò che bisogna richiedere al testimone o al fascicolo</td></tr>
       <tr><td><code>fitted</code></td><td>Spostato, entro ciò che si sa, per vedere se un'ipotesi può adattarsi (<code>rationale</code> dice quale). Nulla viene mai confrontato con esso: spostarlo non è una contraddizione, e concordare con esso non è un risultato</td></tr>
     </table>
     </div>
+    <p>Ogni valore che non sia <code>assumed</code> né <code>fitted</code> serve a giudicare una lettura. La sua precisione è quella della sua fonte, da dire con <code>range</code>, non il suo posto in questo elenco.</p>
     <p>Un valore <code>measured</code> o <code>established</code> non deve nulla alla memoria del testimone: gli si applica l'errore di ciò su cui è stato letto, non una legge di stima. Cioè 2° in altezza, 5° in direzione e un minuto nel tempo; per una dimensione angolare misurata su un'immagine, un elemento di ciò che lo strumento risolve a quel campo, e solo un limite al di sotto; a occhio nudo, un quinto.</p>
+    <h4 id="source"><code>source</code>: su che cosa si fonda</h4>
     <p>I tipi di <code>source</code>, uno solo alla volta (nessuno per un valore <code>assumed</code> o <code>fitted</code>, che non si fonda su nulla):</p>
     <div class="table-scroll">
     <table>
@@ -1119,6 +1134,7 @@ ${this.useCases.grid(this.useCases.observationCards("it"))}
       <tr><td><code>tool</code></td><td>Ciò che l'ha misurato o calcolato: IPACO, QGIS, un teodolite</td></tr>
     </table>
     </div>
+    <h4 id="how"><code>how</code>: come il testimone l'ha ottenuto</h4>
     <p>I valori di <code>how</code>, secondo il tipo di valore:</p>
     <div class="table-scroll">
     <table>

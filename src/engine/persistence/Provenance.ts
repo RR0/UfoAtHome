@@ -18,12 +18,13 @@ import type { SaidText } from "../model/SaidText.js"
  * nothing may be judged against it.
  */
 export type Basis =
-  /** Settled away from the observation and away from the reconstruction: a document, a register, a survey, a third party's
-   * measurement — a crane's permit, a cadastre, a published orbit. It owes nothing to the account and nothing to the simulation,
-   * which is what makes it the one kind of value a reconstruction may be judged against. `rationale` names the source. */
+  /** Settled away from the observation and away from the reconstruction: a document, a register, a survey, a measurement made by
+   * others away from the event (a crane's permit, a cadastre, a radar, a published orbit). It owes nothing to the account and
+   * nothing to the simulation. It comes first for that independence, not for any precision: a document may be wrong or vague, and
+   * how precise it is goes in `range`. `rationale` names the source. */
   | "established"
-  /** Read off an instrument or a gauge — a clock, a compass, an arm's-length gauge — by the observer or an investigator: the
-   * strongest the observation itself gives, since its error is the instrument's and not a memory's (see docs/witness-error-model.md). */
+  /** Read off an instrument during the observation, by the observer or an investigator: a clock, a compass, an arm's-length gauge,
+   * a picture. Part of the account still, but its error is the instrument's and not a memory's (see docs/witness-error-model.md). */
   | "measured"
   /** The observer said it. The default when a file states no basis at all. */
   | "stated"
