@@ -16,11 +16,12 @@ export const basisSourceMessages_es: BasisSourceMessages = {
   urlField: "Dirección",
   pictureField: "Foto",
   toolField: "Herramienta (IPACO, QGIS, un teodolito)",
-  free: "Una hipótesis de trabajo no se basa en nada: es lo que dice esta base.",
+  fitted: "Ajustado por el autor de una lectura para poner a prueba una hipótesis: de ahí viene, y no se basa en nada más.",
   segmentUnnamed: "Turno de palabra {n}",
   openSaid: "Verlo en la entrevista",
   interviewOnly: "La entrevista del caso",
   incoherence: {
-    "established-on-said": "Establecido es lo que no debe nada al relato, y este valor se apoya en lo que dijo el testigo: declarado, o deducido cuando se saca de ello."
+    "established-on-said": "Establecido es lo que no debe nada al relato, y este valor se apoya en lo que dijo el testigo: declarado, o deducido cuando se saca de ello.",
+    "fitted-with-source": "Un valor ajustado lo ajusta el autor de una lectura para poner a prueba una hipótesis, y no se basa en nada más: un valor que nombra una fuente es declarado, deducido, medido o supuesto."
   }
 }

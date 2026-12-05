@@ -75,9 +75,10 @@ export interface SaidIn {
  * parameter should be tied to its origin — testimony, questionnaire, photograph, measurement,
  * outside calculation or working hypothesis — and the traceability has to be beyond reproach.
  *
- * One of these at a time, in the order they are declared. The last of their list has none on
- * purpose: a working hypothesis rests on nothing, which is what "assumed" and "fitted" already say,
- * and inventing a source for it would be the one lie this field exists to prevent.
+ * One of these at a time, in the order they are declared. An assumed value has one too: a guess is
+ * known by why it was made (its rationale) and by what it was made from, the night a book gives
+ * when the hour it does not give is the one assumed. A fitted value has none: it was turned by the
+ * author of a reading to test a hypothesis, which is all there is to say of where it comes from.
  */
 export interface ValueSource {
   /** What the observer said, and where — see SaidIn. */
@@ -96,7 +97,7 @@ export interface ValueSource {
 }
 
 /** What is wrong between a basis and the source it names (see Provenance.incoherence). */
-export type Incoherence = "established-on-said"
+export type Incoherence = "established-on-said" | "fitted-with-source"
 
 /** A value with its provenance beside it — what any field of a recording may be written as, in
  * place of the bare value. */
@@ -245,6 +246,9 @@ export class Provenance {
    * `established-on-said`: an established value that rests on what the witness said. Established is what owes nothing to the account
    * (see Basis); what the witness said is the account itself, so it is stated, or derived when worked out of what was said.
    *
+   * `fitted-with-source`: a fitted value that names a source. It was turned by the author of a reading to test a hypothesis, and that is
+   * where it comes from; a value that rests on something else is stated, derived, measured or assumed.
+   *
    * Every other pair holds: a measured value may rest on what was said (a witness who read a watch and says so), a stated one on a
    * document (the questionnaire filled in), and an assumed one on what bounds the guess (the night of August 31 that a book gives, when
    * the hour it does not give is the one assumed: Lubbock, 1951).
@@ -252,15 +256,17 @@ export class Provenance {
   static incoherence(entry: { basis?: Basis, source?: ValueSource } | undefined): Incoherence | undefined {
     const source = entry?.source
     if (entry?.basis === "established" && source?.said) return "established-on-said"
+    if (entry?.basis === "fitted" && source && Object.keys(source).length > 0) return "fitted-with-source"
     return undefined
   }
 
   /**
    * The basis a source proposes in place of `basis`, when `basis` does not hold with it (see incoherence): what the witness said makes an
-   * established value stated. Nothing when the pair holds together.
+   * established or a fitted value stated. Nothing when the pair holds together, or when the source settles nothing.
    */
   static basisFor(source: ValueSource | undefined, basis: Basis): Basis | undefined {
-    return Provenance.incoherence({ basis, source }) === "established-on-said" ? "stated" : undefined
+    const incoherence = Provenance.incoherence({ basis, source })
+    return incoherence === "established-on-said" || (incoherence === "fitted-with-source" && source?.said) ? "stated" : undefined
   }
 
   static empty(): Provenance {

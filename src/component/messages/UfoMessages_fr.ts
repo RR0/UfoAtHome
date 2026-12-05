@@ -65,7 +65,8 @@ export const ufoMessages_fr: UfoMessages = {
     "pixels-over-angles": "{path} : bounds redonné sans aim ni angular, la forme suit les pixels",
     "decor-not-found": "{path} : {found} introuvable ; cette observation redemande son décor à {expected} à chaque lecture, et ce relevé ne le donne plus",
     "survey-unanswered": "{path} : {expected} n'a pas répondu ; cette observation lui redemande son décor à chaque lecture, et est jouée sans lui",
-    "established-on-said": "{path} : établie, et pourtant elle repose sur ce que le témoin a dit ; c'est une valeur déclarée, ou déduite quand elle en est tirée"
+    "established-on-said": "{path} : établie, et pourtant elle repose sur ce que le témoin a dit ; c'est une valeur déclarée, ou déduite quand elle en est tirée",
+    "fitted-with-source": "{path} : ajustée, et pourtant elle nomme une source ; une valeur ajustée vient de la lecture qui l'a ajustée, une valeur qui repose sur autre chose est déclarée, déduite, mesurée ou supposée"
   },
   modelNotLoaded: "Le modèle 3D de « {body} » n'a pas pu être chargé : il n'est pas dessiné.",
   modelUnknown: "Le modèle 3D de « {body} » n'existe pas dans le catalogue : il n'est pas dessiné.",

@@ -37,6 +37,8 @@ export interface RecordingIssue {
     | "survey-unanswered"
     /** A value established that rests on what the witness said: what the account says is stated, or derived (see Provenance.incoherence). */
     | "established-on-said"
+    /** A value fitted that names a source: it comes from the reading that turned it (see Provenance.incoherence). */
+    | "fitted-with-source"
   /** Where, as dot-joined keys and array indices ("timeline.keyframes.2.shapes.0.shape.kind"),
    * counted in the file as written. */
   path: string
@@ -64,7 +66,8 @@ export class RecordingIssues {
     "pixels-over-angles": "{path}: bounds restated without aim or angular, so the shape follows the pixels",
     "decor-not-found": "{path}: {found} not found; this observation asks {expected} for its scenery at every play, and it no longer gives it",
     "survey-unanswered": "{path}: {expected} did not answer; this observation asks it for its scenery at every play, and plays without it",
-    "established-on-said": "{path}: established, yet it rests on what the witness said; that is stated, or derived when worked out of it"
+    "established-on-said": "{path}: established, yet it rests on what the witness said; that is stated, or derived when worked out of it",
+    "fitted-with-source": "{path}: fitted, yet it names a source; a fitted value comes from the reading that turned it, one that rests on something else is stated, derived, measured or assumed"
   }
 
   static text(issue: RecordingIssue, templates: RecordingIssueTemplates = RecordingIssues.EN): string {

@@ -7,9 +7,9 @@ const sourceMessages = {
   kinds: { none: "Nothing named", said: "What the witness said", document: "A document", picture: "A picture", tool: "A tool" },
   interviewField: "Interview", segmentField: "Passage", documentField: "Title", atField: "Where in it", urlField: "Address",
   pictureField: "Picture", toolField: "Tool",
-  free: "A working hypothesis rests on nothing.",
+  fitted: "Fitted by the author of a reading.",
   segmentUnnamed: "Turn {n}", interviewOnly: "The case's interview", openSaid: "See it in the interview",
-  incoherence: { "established-on-said": "Established owes nothing to the account." }
+  incoherence: { "established-on-said": "Established owes nothing to the account.", "fitted-with-source": "Fitted rests on nothing else." }
 }
 
 const messages = {
@@ -142,7 +142,7 @@ describe("BasisInputElement", () => {
     expect(reported.at(-1)).toEqual({ basis: "stated", source: { picture: "photo-1" } })
   })
 
-  it("leaves a free basis resting on nothing: no fields, and whatever was named goes", () => {
+  it("leaves a fitted value resting on the reading alone: no fields, and whatever was named goes", () => {
     const element = mounted()
     element.sourceMessages = sourceMessages
     element.entry = { basis: "derived", source: { tool: "QGIS" } }
@@ -153,8 +153,8 @@ describe("BasisInputElement", () => {
     const basis = window.querySelector("select")!
     basis.value = "fitted"
     basis.dispatchEvent(new Event("change"))
-    expect(window.querySelector(".basis-source-free")?.textContent).toBe(sourceMessages.free)
-    // Nothing to fill in, and the tool it rested on is not carried over: a hypothesis rests on nothing.
+    expect(window.querySelector(".basis-source-free")?.textContent).toBe(sourceMessages.fitted)
+    // Nothing to fill in, and the tool it rested on is not carried over: it comes from the reading that turned it.
     expect(reported.at(-1)).toEqual({ basis: "fitted" })
     expect(element.pill.dataset.sourced).toBeUndefined()
   })
@@ -189,6 +189,48 @@ describe("BasisInputElement", () => {
     expect(element.pill.title).toContain(sourceMessages.incoherence["established-on-said"])
   })
 
+  it("keeps what an assumed value was guessed from", () => {
+    const element = mounted()
+    element.sourceMessages = sourceMessages
+    element.entry = { basis: "assumed", rationale: "The hour is not given", source: { document: "Ruppelt", at: "ch. 8" } }
+    const reported: unknown[] = []
+    element.addEventListener("basischange", event => reported.push((event as CustomEvent).detail.entry))
+    element.pill.click()
+    const window = element.openWindow!
+    expect(window.querySelector(".basis-source-free")).toBeNull()
+    const rationale = window.querySelector("textarea")!
+    rationale.value = "The hour is not given; the night is"
+    rationale.dispatchEvent(new Event("change"))
+    expect(reported.at(-1)).toEqual({ basis: "assumed", rationale: "The hour is not given; the night is", source: { document: "Ruppelt", at: "ch. 8" } })
+    expect(element.pill.dataset.incoherent).toBeUndefined()
+  })
+
+  it("shows a document's title said in several languages in the reader's, and keeps the others when it is edited", () => {
+    const element = mounted()
+    element.sourceMessages = sourceMessages
+    element.entry = { basis: "assumed", source: { document: { en: "The Report", fr: "Le rapport" }, at: "ch. 8" } }
+    const reported: unknown[] = []
+    element.addEventListener("basischange", event => reported.push((event as CustomEvent).detail.entry))
+    element.pill.click()
+    const [title, at] = [...element.openWindow!.querySelectorAll("input")]
+    expect(title!.value).toBe("The Report")
+    at!.value = "ch. 9"
+    at!.dispatchEvent(new Event("change"))
+    expect(reported.at(-1)).toEqual({ basis: "assumed", source: { document: { en: "The Report", fr: "Le rapport" }, at: "ch. 9" } })
+    title!.value = "The Report on UFOs"
+    title!.dispatchEvent(new Event("change"))
+    expect(reported.at(-1)).toEqual({ basis: "assumed", source: { document: { en: "The Report on UFOs", fr: "Le rapport" }, at: "ch. 9" } })
+  })
+
+  it("says a fitted value that names a source does not hold", () => {
+    const element = mounted()
+    element.sourceMessages = sourceMessages
+    element.entry = { basis: "fitted", source: { tool: "QGIS" } }
+    expect(element.pill.dataset.incoherent).toBe("fitted-with-source")
+    element.pill.click()
+    expect(element.openWindow!.querySelector<HTMLElement>(".basis-incoherent")!.textContent).toBe(sourceMessages.incoherence["fitted-with-source"])
+  })
+
   it("makes an established value stated when a passage is pointed at for it", () => {
     const element = mounted()
     element.entry = { basis: "established" }
@@ -197,6 +239,13 @@ describe("BasisInputElement", () => {
     element.entry = { basis: "measured" }
     element.adoptSource({ said: { segment: 2 } })
     expect(element.pill.dataset.basis).toBe("measured")
+    // A guess made from what was said stays a guess; a fitted value owes nothing to the account, so resting on it makes it stated.
+    element.entry = { basis: "assumed" }
+    element.adoptSource({ said: { segment: 2 } })
+    expect(element.pill.dataset.basis).toBe("assumed")
+    element.entry = { basis: "fitted" }
+    element.adoptSource({ said: { segment: 2 } })
+    expect(element.pill.dataset.basis).toBe("stated")
   })
 
   it("is not asked for where its host does not keep it", () => {

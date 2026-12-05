@@ -16,11 +16,12 @@ export const basisSourceMessages_it: BasisSourceMessages = {
   urlField: "Indirizzo",
   pictureField: "Foto",
   toolField: "Strumento (IPACO, QGIS, un teodolito)",
-  free: "Un'ipotesi di lavoro non si basa su nulla: è ciò che dice questa base.",
+  fitted: "Adattato dall'autore di una lettura per mettere alla prova un'ipotesi: è da lì che viene, e non si basa su nient'altro.",
   segmentUnnamed: "Turno di parola {n}",
   openSaid: "Vederlo nell'intervista",
   interviewOnly: "L'intervista del dossier",
   incoherence: {
-    "established-on-said": "Accertato è ciò che non deve nulla al racconto, e questo valore poggia su ciò che il testimone ha detto: dichiarato, o dedotto quando ne è ricavato."
+    "established-on-said": "Accertato è ciò che non deve nulla al racconto, e questo valore poggia su ciò che il testimone ha detto: dichiarato, o dedotto quando ne è ricavato.",
+    "fitted-with-source": "Un valore adattato lo adatta l'autore di una lettura per mettere alla prova un'ipotesi, e non si basa su nient'altro: un valore che nomina una fonte è dichiarato, dedotto, misurato o supposto."
   }
 }

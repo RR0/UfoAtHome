@@ -32,8 +32,8 @@ export interface BasisSourceMessages {
   urlField: string
   pictureField: string
   toolField: string
-  /** Said in place of the fields when the basis is a free one: a working hypothesis rests on nothing (see Provenance.free). */
-  free: string
+  /** Said in place of the fields when the basis is "fitted": it comes from the reading that turned it (see ValueSource). */
+  fitted: string
   /** A turn of speech whose text is not known yet, in the list of passages ({n} its number). */
   segmentUnnamed: string
   /** The one interview of a case that says nothing of which it is. */
@@ -236,12 +236,12 @@ ${MessageStyle.rules([], [".basis-incoherent"])}
 
   /**
    * Says the value rests on `source`, picked from where it was said rather than in the window (a passage of an interview pointed at a
-   * field): reported as a change in the window is. A free basis (assumed, fitted) rests on nothing: what the witness said makes it "stated".
+   * field): reported as a change in the window is. An assumed value stays one, the passage being what the guess was made from; a fitted
+   * one, which owes its origin to a reading alone, is "stated" once it rests on what the witness said, as an established one is.
    */
   adoptSource(source: ValueSource): void {
     const held = this.shown
-    const kept: Basis = !held || held.basis === "assumed" || held.basis === "fitted" ? "stated" : held.basis
-    // What the witness said does not establish anything: a value established before is stated once it rests on a passage.
+    const kept: Basis = held?.basis ?? "stated"
     const basis = Provenance.basisFor(source, kept) ?? kept
     this.entry = { ...held, basis, source }
     this.dispatchEvent(new CustomEvent("basischange", { detail: { entry: this.shown }, bubbles: true, composed: true }))
@@ -363,7 +363,7 @@ ${MessageStyle.rules([], [".basis-incoherent"])}
         write()
       })
     }
-    // A basis turned to a free one takes its source away with it: a hypothesis rests on nothing (see ValueSource).
+    // A basis turned to fitted takes its source away with it: it comes from the reading that turned it (see ValueSource).
     basis.addEventListener("change", () => { drawSource(); write(); this.place() })
     const window = this.windowElement()
     const sourceShown = this.sourceKept && this.sourceWording !== undefined
@@ -406,8 +406,8 @@ ${MessageStyle.rules([], [".basis-incoherent"])}
    * The part of the window where what the value rests on is said: the kind of source, then the fields of that kind. Answers a reader of
    * what it now says, for the window to write it.
    *
-   * A free basis gets no fields at all, only the line that says why (see Provenance.free): a working hypothesis rests on nothing, and
-   * letting one be given a source would be the one lie this field exists to prevent.
+   * A fitted value gets no fields at all, only the line that says why (see ValueSource): it was turned by the author of a reading to test
+   * a hypothesis, which is where it comes from. An assumed one gets them: a guess is known by what it was made from.
    */
   private drawSource(container: HTMLElement, basis: Basis, labelled: (text: string, control: HTMLElement) => HTMLElement, write: () => void): () => ValueSource | undefined {
     const m = this.sourceWording
@@ -415,8 +415,8 @@ ${MessageStyle.rules([], [".basis-incoherent"])}
       container.replaceChildren()
       return () => undefined
     }
-    if (Provenance.free({ basis })) {
-      container.replaceChildren(Object.assign(document.createElement("p"), { className: "basis-source-free", textContent: m.free }))
+    if (basis === "fitted") {
+      container.replaceChildren(Object.assign(document.createElement("p"), { className: "basis-source-free", textContent: m.fitted }))
       return () => undefined
     }
     const interviews = this.choices.interviews ?? []
@@ -506,15 +506,18 @@ ${MessageStyle.rules([], [".basis-incoherent"])}
       return () => trimmed(tool) ? { tool: trimmed(tool)! } : undefined
     }
     if (kind === "document") {
-      // A title as the author writes it: a SaidText in one language is that language's string (see SaidText).
-      const title = text(typeof of.document === "string" ? of.document : undefined)
+      // A title as the author writes it: a plain string stays one; one per language (see SaidText) is shown in the reader's language, and
+      // edited in the interface's, the others kept, as a justification is (see rationaleWritten).
+      const shown = typeof of.document === "string" ? of.document : new SaidTexts(HostLocale.preferencesFor(this)).read(of.document as never)
+      const title = text(shown)
       const at = text(of.at)
       const url = text(of.url)
       fields.replaceChildren(labelled(m.documentField, title), labelled(m.atField, at), labelled(m.urlField, url))
       return () => {
-        const said = { ...(trimmed(title) ? { document: trimmed(title)! } : {}), ...(trimmed(at) ? { at: trimmed(at)! } : {}), ...(trimmed(url) ? { url: trimmed(url)! } : {}) }
-        // A document kept as it was said in several languages, with its title untouched here, stays whole.
-        if (typeof of.document === "object" && of.document !== null && trimmed(title) === undefined) return Object.keys(said).length > 0 || of.document ? { ...said, document: of.document } : undefined
+        const typed = trimmed(title) ?? ""
+        const document = typed === (shown ?? "") && of.document !== undefined ? of.document
+          : BasisInputElement.rationaleWritten(of.document, typed, this.rationaleLanguage()).rationale
+        const said = { ...(document !== undefined ? { document } : {}), ...(trimmed(at) ? { at: trimmed(at)! } : {}), ...(trimmed(url) ? { url: trimmed(url)! } : {}) }
         return Object.keys(said).length > 0 ? said : undefined
       }
     }

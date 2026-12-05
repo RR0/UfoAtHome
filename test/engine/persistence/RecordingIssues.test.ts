@@ -64,6 +64,7 @@ describe("recording issues", () => {
     expect(duration("stated", { said: { segment: 2 } })).toEqual([])
     expect(duration("measured", { said: { segment: 2 } })).toEqual([])
     expect(duration("assumed", { document: "Ruppelt", at: "ch. 8" })).toEqual([])
+    expect(duration("fitted", { tool: "QGIS" })).toEqual([{ kind: "fitted-with-source", path: "durationSeconds", found: "fitted" }])
     const established = duration("established", { said: { segment: 2 } })
     expect(established).toEqual([{ kind: "established-on-said", path: "durationSeconds", found: "established" }])
     expect(RecordingIssues.text(established[0])).toContain("rests on what the witness said")

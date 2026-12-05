@@ -226,14 +226,14 @@ ${this.useCases.grid(this.useCases.observationCards("en"))}
       <tr><td><code>measured</code></td><td>Read off an instrument during the sighting, by the witness or the investigator: a clock, a compass, a gauge, a picture</td></tr>
       <tr><td><code>stated</code></td><td>Said by the witness: what a bare value means</td></tr>
       <tr><td><code>derived</code></td><td>Worked out from what was said plus something checkable (a road's width, a map, a measured drawing); <code>rationale</code> gives the working</td></tr>
-      <tr><td><code>assumed</code></td><td>Chosen so that the reconstruction has a value at all, on nothing the witness said: the list of what to go back to the witness or the file for</td></tr>
+      <tr><td><code>assumed</code></td><td>Chosen so that the reconstruction has a value at all, where nothing settles it: <code>rationale</code> says why, <code>source</code> what the guess was made from. The list of what to go back to the witness or the file for</td></tr>
       <tr><td><code>fitted</code></td><td>Moved, within what is known, to see whether a hypothesis can be made to fit (<code>rationale</code> says which). Nothing is tested against it: moving it is no contradiction, and agreeing with it no finding</td></tr>
     </table>
     </div>
     <p>Any value that is neither <code>assumed</code> nor <code>fitted</code> is one a reading is judged against. How precise it is comes from its source, to be said by <code>range</code>, not from its rank in this list.</p>
     <p>A value <code>measured</code> or <code>established</code> owes nothing to the witness's memory: it is held to the error of what it was read off, not to a law of estimation. That is 2° in elevation, 5° in heading and a minute in time; for an angular size measured on a picture, one element of what the instrument resolves at that field, and only a bound below it; through an eye, a fifth.</p>
     <h4 id="source"><code>source</code>: what it rests on</h4>
-    <p>The kinds of <code>source</code>, one at a time (none for an <code>assumed</code> or <code>fitted</code> value, which rests on nothing):</p>
+    <p>The kinds of <code>source</code>, one at a time (none for a <code>fitted</code> value, turned by the author of a reading to test a hypothesis, which is where it comes from; for an <code>assumed</code> one, what the guess was made from):</p>
     <div class="table-scroll">
     <table>
       <tr><th>Kind</th><th>Fields</th></tr>
@@ -242,7 +242,7 @@ ${this.useCases.grid(this.useCases.observationCards("en"))}
       <tr><td><code>picture</code></td><td>The <code>id</code> of the picture of the recording it was measured on</td></tr>
       <tr><td><code>tool</code></td><td>What measured or computed it: IPACO, QGIS, a theodolite</td></tr>
     </table>
-    <p>A <code>basis</code> does not always hold with its <code>source</code>: an <code>established</code> value never rests on <code>said</code>, since what the witness said is the account itself. It is <code>stated</code>, or <code>derived</code> when worked out of it. The editor proposes <code>stated</code> when such a passage is picked, and the validator reports the pair.</p>
+    <p>A <code>basis</code> does not always hold with its <code>source</code>: an <code>established</code> value never rests on <code>said</code>, since what the witness said is the account itself. It is <code>stated</code>, or <code>derived</code> when worked out of it. Nor does a <code>fitted</code> value name any source. The editor proposes <code>stated</code> when a passage is picked for either, and the validator reports both pairs.</p>
     </div>
     <h4 id="how"><code>how</code>: how the witness came by it</h4>
     <p>The values of <code>how</code>, by kind of value:</p>
@@ -522,14 +522,14 @@ ${this.useCases.grid(this.useCases.observationCards("fr"))}
       <tr><td><code>measured</code></td><td>Lue sur un instrument pendant l'observation, par le témoin ou l'enquêteur : une horloge, une boussole, une jauge, une photo</td></tr>
       <tr><td><code>stated</code></td><td>Dite par le témoin : ce que veut dire une valeur nue</td></tr>
       <tr><td><code>derived</code></td><td>Déduite de ce qui a été dit et de quelque chose de vérifiable (la largeur d'une route, une carte, un dessin coté) ; <code>rationale</code> donne le calcul</td></tr>
-      <tr><td><code>assumed</code></td><td>Choisie pour que la reconstitution ait une valeur, sur rien de ce qu'a dit le témoin : la liste de ce qu'il faut redemander au témoin ou au dossier</td></tr>
+      <tr><td><code>assumed</code></td><td>Choisie pour que la reconstitution ait une valeur, là où rien ne la fixe : <code>rationale</code> dit pourquoi, <code>source</code> d'où la supposition est tirée. La liste de ce qu'il faut redemander au témoin ou au dossier</td></tr>
       <tr><td><code>fitted</code></td><td>Déplacée, dans les limites de ce qu'on sait, pour voir si une hypothèse peut convenir (<code>rationale</code> dit laquelle). Rien n'est jamais confronté à elle : la déplacer n'est pas une contradiction, s'accorder avec elle n'est pas un résultat</td></tr>
     </table>
     </div>
     <p>Toute valeur qui n'est ni <code>assumed</code> ni <code>fitted</code> sert à juger une lecture. Sa précision est celle de sa source, à dire par <code>range</code>, pas son rang dans cette liste.</p>
     <p>Une valeur <code>measured</code> ou <code>established</code> ne doit rien à la mémoire du témoin : on lui applique l'erreur de ce sur quoi elle a été lue, pas une loi d'estimation. Soit 2° en hauteur, 5° en cap et une minute en temps ; pour une taille angulaire mesurée sur une image, un élément de ce que l'instrument résout à ce champ, et seulement une borne en dessous ; à l'œil, un cinquième.</p>
     <h4 id="source"><code>source</code> : ce sur quoi elle repose</h4>
-    <p>Les types de <code>source</code>, un seul à la fois (aucun pour une valeur <code>assumed</code> ou <code>fitted</code>, qui ne repose sur rien) :</p>
+    <p>Les types de <code>source</code>, un seul à la fois (aucun pour une valeur <code>fitted</code>, ajustée par l'auteur d'une lecture pour tester une hypothèse, ce qui dit d'où elle vient ; pour une valeur <code>assumed</code>, ce dont la supposition est tirée) :</p>
     <div class="table-scroll">
     <table>
       <tr><th>Type</th><th>Champs</th></tr>
@@ -538,7 +538,7 @@ ${this.useCases.grid(this.useCases.observationCards("fr"))}
       <tr><td><code>picture</code></td><td>L'<code>id</code> de l'image de l'enregistrement sur laquelle elle a été mesurée</td></tr>
       <tr><td><code>tool</code></td><td>Ce qui l'a mesurée ou calculée : IPACO, QGIS, un théodolite</td></tr>
     </table>
-    <p>Un <code>basis</code> ne va pas avec toute <code>source</code> : une valeur <code>established</code> ne repose jamais sur <code>said</code>, puisque ce que le témoin a dit est le récit lui-même. Elle est <code>stated</code>, ou <code>derived</code> quand elle en est tirée. L'éditeur propose <code>stated</code> quand un tel passage est choisi, et le validateur signale la paire.</p>
+    <p>Un <code>basis</code> ne va pas avec toute <code>source</code> : une valeur <code>established</code> ne repose jamais sur <code>said</code>, puisque ce que le témoin a dit est le récit lui-même. Elle est <code>stated</code>, ou <code>derived</code> quand elle en est tirée. Une valeur <code>fitted</code> ne nomme pas non plus de source. L'éditeur propose <code>stated</code> quand un passage est choisi pour l'une ou l'autre, et le validateur signale les deux paires.</p>
     </div>
     <h4 id="how"><code>how</code> : comment le témoin l'a obtenue</h4>
     <p>Les valeurs de <code>how</code>, selon le type de valeur :</p>
@@ -821,14 +821,14 @@ ${this.useCases.grid(this.useCases.observationCards("es"))}
       <tr><td><code>measured</code></td><td>Leído en un instrumento durante la observación, por el testigo o el investigador: un reloj, una brújula, un calibre, una foto</td></tr>
       <tr><td><code>stated</code></td><td>Dicho por el testigo: lo que significa un valor desnudo</td></tr>
       <tr><td><code>derived</code></td><td>Deducido de lo dicho y de algo comprobable (la anchura de una carretera, un mapa, un dibujo acotado); <code>rationale</code> da el cálculo</td></tr>
-      <tr><td><code>assumed</code></td><td>Elegido para que la reconstrucción tenga un valor, sobre nada de lo que dijo el testigo: la lista de lo que hay que volver a preguntar al testigo o al expediente</td></tr>
+      <tr><td><code>assumed</code></td><td>Elegido para que la reconstrucción tenga un valor, donde nada lo fija: <code>rationale</code> dice por qué, <code>source</code> de dónde se sacó la suposición. La lista de lo que hay que volver a preguntar al testigo o al expediente</td></tr>
       <tr><td><code>fitted</code></td><td>Movido, dentro de lo que se sabe, para ver si una hipótesis puede encajar (<code>rationale</code> dice cuál). Nada se confronta nunca con él: moverlo no es una contradicción, y coincidir con él no es un hallazgo</td></tr>
     </table>
     </div>
     <p>Todo valor que no sea <code>assumed</code> ni <code>fitted</code> sirve para juzgar una lectura. Su precisión es la de su fuente, que se dice con <code>range</code>, no su lugar en esta lista.</p>
     <p>Un valor <code>measured</code> o <code>established</code> no debe nada a la memoria del testigo: se le aplica el error de aquello en que se leyó, no una ley de estimación. Es decir, 2° en altura, 5° en rumbo y un minuto en tiempo; para un tamaño angular medido en una imagen, un elemento de lo que resuelve el instrumento en ese campo, y solo una cota por debajo; a simple vista, una quinta parte.</p>
     <h4 id="source"><code>source</code>: en qué se basa</h4>
-    <p>Los tipos de <code>source</code>, uno solo cada vez (ninguno para un valor <code>assumed</code> o <code>fitted</code>, que no se basa en nada):</p>
+    <p>Los tipos de <code>source</code>, uno solo cada vez (ninguno para un valor <code>fitted</code>, ajustado por el autor de una lectura para poner a prueba una hipótesis, que es de donde viene; para un valor <code>assumed</code>, aquello de lo que se sacó la suposición):</p>
     <div class="table-scroll">
     <table>
       <tr><th>Tipo</th><th>Campos</th></tr>
@@ -837,7 +837,7 @@ ${this.useCases.grid(this.useCases.observationCards("es"))}
       <tr><td><code>picture</code></td><td>El <code>id</code> de la imagen de la grabación en la que se midió</td></tr>
       <tr><td><code>tool</code></td><td>Lo que lo midió o calculó: IPACO, QGIS, un teodolito</td></tr>
     </table>
-    <p>Un <code>basis</code> no casa con cualquier <code>source</code>: un valor <code>established</code> nunca se basa en <code>said</code>, ya que lo que dijo el testigo es el relato mismo. Es <code>stated</code>, o <code>derived</code> cuando se saca de ello. El editor propone <code>stated</code> cuando se elige tal pasaje, y el validador señala el par.</p>
+    <p>Un <code>basis</code> no casa con cualquier <code>source</code>: un valor <code>established</code> nunca se basa en <code>said</code>, ya que lo que dijo el testigo es el relato mismo. Es <code>stated</code>, o <code>derived</code> cuando se saca de ello. Un valor <code>fitted</code> tampoco nombra ninguna fuente. El editor propone <code>stated</code> cuando se elige un pasaje para uno u otro, y el validador señala ambos pares.</p>
     </div>
     <h4 id="how"><code>how</code>: cómo lo obtuvo el testigo</h4>
     <p>Los valores de <code>how</code>, según el tipo de valor:</p>
@@ -1120,14 +1120,14 @@ ${this.useCases.grid(this.useCases.observationCards("it"))}
       <tr><td><code>measured</code></td><td>Letto su uno strumento durante l'osservazione, dal testimone o dall'inquirente: un orologio, una bussola, un calibro, una foto</td></tr>
       <tr><td><code>stated</code></td><td>Detto dal testimone: ciò che significa un valore nudo</td></tr>
       <tr><td><code>derived</code></td><td>Ricavato da ciò che è stato detto e da qualcosa di verificabile (la larghezza di una strada, una mappa, un disegno quotato); <code>rationale</code> dà il calcolo</td></tr>
-      <tr><td><code>assumed</code></td><td>Scelto perché la ricostruzione abbia un valore, su nulla di ciò che ha detto il testimone: l'elenco di ciò che bisogna richiedere al testimone o al fascicolo</td></tr>
+      <tr><td><code>assumed</code></td><td>Scelto perché la ricostruzione abbia un valore, dove nulla lo fissa: <code>rationale</code> dice perché, <code>source</code> da dove è ricavata la supposizione. L'elenco di ciò che bisogna richiedere al testimone o al fascicolo</td></tr>
       <tr><td><code>fitted</code></td><td>Spostato, entro ciò che si sa, per vedere se un'ipotesi può adattarsi (<code>rationale</code> dice quale). Nulla viene mai confrontato con esso: spostarlo non è una contraddizione, e concordare con esso non è un risultato</td></tr>
     </table>
     </div>
     <p>Ogni valore che non sia <code>assumed</code> né <code>fitted</code> serve a giudicare una lettura. La sua precisione è quella della sua fonte, da dire con <code>range</code>, non il suo posto in questo elenco.</p>
     <p>Un valore <code>measured</code> o <code>established</code> non deve nulla alla memoria del testimone: gli si applica l'errore di ciò su cui è stato letto, non una legge di stima. Cioè 2° in altezza, 5° in direzione e un minuto nel tempo; per una dimensione angolare misurata su un'immagine, un elemento di ciò che lo strumento risolve a quel campo, e solo un limite al di sotto; a occhio nudo, un quinto.</p>
     <h4 id="source"><code>source</code>: su che cosa si fonda</h4>
-    <p>I tipi di <code>source</code>, uno solo alla volta (nessuno per un valore <code>assumed</code> o <code>fitted</code>, che non si fonda su nulla):</p>
+    <p>I tipi di <code>source</code>, uno solo alla volta (nessuno per un valore <code>fitted</code>, adattato dall'autore di una lettura per mettere alla prova un'ipotesi, che è da dove viene; per un valore <code>assumed</code>, ciò da cui è ricavata la supposizione):</p>
     <div class="table-scroll">
     <table>
       <tr><th>Tipo</th><th>Campi</th></tr>
@@ -1136,7 +1136,7 @@ ${this.useCases.grid(this.useCases.observationCards("it"))}
       <tr><td><code>picture</code></td><td>L'<code>id</code> dell'immagine della registrazione su cui è stato misurato</td></tr>
       <tr><td><code>tool</code></td><td>Ciò che l'ha misurato o calcolato: IPACO, QGIS, un teodolite</td></tr>
     </table>
-    <p>Un <code>basis</code> non si accorda con ogni <code>source</code>: un valore <code>established</code> non si fonda mai su <code>said</code>, perché ciò che il testimone ha detto è il racconto stesso. È <code>stated</code>, o <code>derived</code> quando ne è ricavato. L'editor propone <code>stated</code> quando si sceglie un tale passaggio, e il validatore segnala la coppia.</p>
+    <p>Un <code>basis</code> non si accorda con ogni <code>source</code>: un valore <code>established</code> non si fonda mai su <code>said</code>, perché ciò che il testimone ha detto è il racconto stesso. È <code>stated</code>, o <code>derived</code> quando ne è ricavato. Nemmeno un valore <code>fitted</code> nomina una fonte. L'editor propone <code>stated</code> quando si sceglie un passaggio per l'uno o per l'altro, e il validatore segnala entrambe le coppie.</p>
     </div>
     <h4 id="how"><code>how</code>: come il testimone l'ha ottenuto</h4>
     <p>I valori di <code>how</code>, secondo il tipo di valore:</p>

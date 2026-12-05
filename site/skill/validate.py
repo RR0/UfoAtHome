@@ -10,7 +10,9 @@ recording the case lists and that sits beside it; and no two events may bear the
 
 A recording is also checked for what its schema cannot say: a value "established" that rests on what the
 witness said ("source": {"said": ...}). Established is what owes nothing to the account, and what the
-witness said is the account itself: such a value is "stated", or "derived" when worked out of it.
+witness said is the account itself: such a value is "stated", or "derived" when worked out of it. And a
+value "fitted" that names a source: it was turned by the author of a reading to test a hypothesis, which
+is where it comes from. An "assumed" value may name one: what the guess was made from.
 
 Needs nothing but Python: it understands exactly the part of JSON Schema the published schema uses
 (type, a list of types included, enum, properties, additionalProperties, items, anyOf, $ref), so it runs in any assistant's
@@ -80,6 +82,8 @@ def check_provenance(value, path=""):
         source = value.get("source")
         if "value" in value and value.get("basis") == "established" and isinstance(source, dict) and "said" in source:
             problems.append(f"{path or '/'}: established, yet it rests on what the witness said; that is stated, or derived when worked out of it")
+        if "value" in value and value.get("basis") == "fitted" and isinstance(source, dict) and source:
+            problems.append(f"{path or '/'}: fitted, yet it names a source; a fitted value comes from the reading that turned it, one that rests on something else is stated, derived, measured or assumed")
         for key, inner in value.items():
             problems += check_provenance(inner, f"{path}/{key}")
     elif isinstance(value, list):

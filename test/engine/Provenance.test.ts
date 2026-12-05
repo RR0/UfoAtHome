@@ -320,6 +320,12 @@ describe("a basis against the source it names", () => {
     // What bounds a guess: the night a book gives, when the hour it does not give is the one assumed.
     expect(Provenance.incoherence({ basis: "assumed", source: { document: "Ruppelt", at: "ch. 8" } })).toBeUndefined()
   })
+  it("finds a fitted value that names a source: it comes from the reading that turned it", () => {
+    expect(Provenance.incoherence({ basis: "fitted", source: { tool: "QGIS" } })).toBe("fitted-with-source")
+    expect(Provenance.incoherence({ basis: "fitted", source: {} })).toBeUndefined()
+    expect(Provenance.basisFor(said, "fitted")).toBe("stated")
+    expect(Provenance.basisFor({ tool: "QGIS" }, "fitted")).toBeUndefined()
+  })
   it("finds an established value that rests on the account", () => {
     expect(Provenance.incoherence({ basis: "established", source: said })).toBe("established-on-said")
   })
