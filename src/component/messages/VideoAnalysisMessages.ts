@@ -30,6 +30,11 @@ export interface VideoAnalysisMessages extends InputFileMessages {
   measures: string
   object: string
   rate: string
+  /** How long an object is seen: its column, then the value ({s} seconds). */
+  seenFor: string
+  seconds: string
+  /** The title of a column's header, which sorts the table by it ({column}). */
+  sortBy: string
   light: string
   lightBeat: string
   amplitude: string

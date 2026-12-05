@@ -52,6 +52,8 @@ section.world { margin: 14px 0 0; overflow-x: auto; }
 section.world table td, section.world table th { white-space: nowrap; }
 section.world h4 { margin: 0 0 6px; font-size: 13px; }
 section.world .form output { color: var(--ink-dim, inherit); }
+table.measures th button.sort { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; white-space: nowrap; }
+table.measures th button.sort:hover, table.measures th[aria-sort] button.sort { text-decoration: underline; text-underline-offset: 2px; }
 table.measures i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--colour); }
 h3 { margin: 0 0 8px; font-size: 14px; }
 `
@@ -67,6 +69,8 @@ h3 { margin: 0 0 8px; font-size: 14px; }
   private readonly trackList = document.createElement("ul")
   private tracks: PointTrack[] = []
   private measures: TrackMeasure[] = []
+  /** The column the table of measures is sorted by (its index among the named columns), and which way; the objects' own order by default. */
+  private sort = { column: 0, descending: false }
   private readonly table = document.createElement("table")
   private readonly chart = new SpectrumChart()
   private readonly world = document.createElement("section")
@@ -406,22 +410,61 @@ h3 { margin: 0 0 8px; font-size: 14px; }
     }
     cell(groups, "")
     cell(groups, "")
+    cell(groups, "")
     cell(groups, m.light, 4)
     cell(groups, m.size)
     cell(groups, m.position, 2)
+    // Each row is its object's measures, with the key each column sorts on: undefined where nothing was measured, which sorts last.
+    const frameRate = this.meta?.frameRate || 30
+    const rows = this.measures.map((measure, k) => {
+      const b = measure.brightness
+      const seenS = (this.tracks.find(track => track.label === measure.label)?.seen ?? 0) / frameRate
+      const cells: [string, number | undefined][] = [
+        [measure.label, k],
+        [m.seconds.replace("{s}", number(1).format(seenS)), seenS],
+        [`${number(0).format(measure.rate.speedPxS)} px/s`, measure.rate.speedPxS],
+        [hz(b), b?.hz], [percent(b?.amplitude), b?.amplitude], [times(b), b?.prominence], [percent(b?.halfShare), b?.halfShare],
+        [hz(measure.size), measure.size?.hz],
+        [px(measure.position?.atBeatPx), measure.position?.atBeatPx], [px(measure.position?.atHalfPx), measure.position?.atHalfPx]
+      ]
+      return { k, cells }
+    })
     const names = head.insertRow()
-    for (const text of [m.object, m.rate, m.lightBeat, m.amplitude, m.standsOut, m.half, m.sizeBeat, m.atBeat, m.atHalf]) cell(names, text)
+    const labels = [m.object, m.seenFor, m.rate, m.lightBeat, m.amplitude, m.standsOut, m.half, m.sizeBeat, m.atBeat, m.atHalf]
+    labels.forEach((label, column) => {
+      const th = document.createElement("th")
+      th.scope = "col"
+      const sorted = this.sort.column === column
+      if (sorted) th.setAttribute("aria-sort", this.sort.descending ? "descending" : "ascending")
+      const button = document.createElement("button")
+      button.type = "button"
+      button.className = "sort"
+      button.title = m.sortBy.replace("{column}", label)
+      button.textContent = sorted && column > 0 ? `${label} ${this.sort.descending ? "▾" : "▴"}` : label
+      button.addEventListener("click", () => {
+        // The same column again turns it round; another starts from its largest, the objects' own order from A.
+        this.sort = sorted ? { column, descending: !this.sort.descending } : { column, descending: column > 0 }
+        this.showMeasures()
+      })
+      th.append(button)
+      names.append(th)
+    })
+    const { column, descending } = this.sort
+    rows.sort((a, z) => {
+      const x = a.cells[column][1], y = z.cells[column][1]
+      if (x === undefined || y === undefined) return x === y ? a.k - z.k : x === undefined ? 1 : -1
+      return (descending ? y - x : x - y) || a.k - z.k
+    })
     const body = this.table.createTBody()
-    this.measures.forEach((measure, k) => {
+    for (const { k, cells } of rows) {
       const row = body.insertRow()
       const name = row.insertCell()
       const swatch = document.createElement("i")
+      // Its colour is the object's, wherever the sort puts its row.
       swatch.style.setProperty("--colour", VideoAnalysisElement.colourOf(k))
-      name.append(swatch, measure.label)
-      const b = measure.brightness
-      for (const text of [`${number(0).format(measure.rate.speedPxS)} px/s`, hz(b), percent(b?.amplitude), times(b), percent(b?.halfShare), hz(measure.size),
-        px(measure.position?.atBeatPx), px(measure.position?.atHalfPx)]) row.insertCell().textContent = text
-    })
+      name.append(swatch, cells[0][0])
+      for (const [text] of cells.slice(1)) row.insertCell().textContent = text
+    }
     this.chart.show(this.measures, { frequency: m.frequency, title: m.spectrum, others: m.others })
     this.showWorld()
   }
