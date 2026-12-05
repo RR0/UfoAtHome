@@ -48,7 +48,6 @@ export const videoAnalysisMessages_es = {
   spectrum: "Espectro de la luz",
   spectrumHint: "Cuánto varía la luz de cada objeto alrededor de su media móvil, frecuencia por frecuencia: las alas de un pájaro ponen un pico estrecho en su frecuencia de aleteo.",
   frequency: "Frecuencia",
-  others: "otros",
   world: "En el mundo",
   worldHint: "Una sola cámara no ve la distancia: una mancha es un pájaro cerca o un reactor lejos. Lo conocido convierte los píxeles en metros: el campo y una distancia supuesta (todas, para ver qué implica cada una), algo de tamaño conocido a la misma distancia o, para una cámara a bordo, el suelo que mantiene en su imagen.",
   field: "Campo horizontal",

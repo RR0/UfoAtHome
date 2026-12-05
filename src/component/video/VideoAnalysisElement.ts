@@ -560,7 +560,7 @@ h3 { margin: 0 0 8px; font-size: 14px; }
       name.append(swatch, cells[0][0])
       for (const [text] of cells.slice(1)) row.insertCell().textContent = text
     }
-    this.chart.show(this.measures, { frequency: m.frequency, title: m.spectrum, others: m.others })
+    this.chart.show(this.measures, { frequency: m.frequency, title: m.spectrum })
     this.showWorld()
   }
 

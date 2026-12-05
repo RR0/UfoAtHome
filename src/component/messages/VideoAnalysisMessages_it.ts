@@ -48,7 +48,6 @@ export const videoAnalysisMessages_it = {
   spectrum: "Spettro della luce",
   spectrumHint: "Di quanto la luce di ogni oggetto varia attorno alla sua media mobile, frequenza per frequenza: le ali di un uccello vi mettono un picco stretto alla loro frequenza di battito.",
   frequency: "Frequenza",
-  others: "altri",
   world: "Nel mondo",
   worldHint: "Una sola telecamera non vede la distanza: una macchia è un uccello vicino o un jet lontano. Ciò che è noto trasforma i pixel in metri: il campo e una distanza supposta (tutte, per vedere cosa implica ciascuna), qualcosa di dimensione nota alla stessa distanza o, per una telecamera a bordo, il suolo che tiene nella sua immagine.",
   field: "Campo orizzontale",

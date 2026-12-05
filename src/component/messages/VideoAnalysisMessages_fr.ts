@@ -48,7 +48,6 @@ export const videoAnalysisMessages_fr = {
   spectrum: "Spectre de la lumière",
   spectrumHint: "De combien la lumière de chaque objet varie autour de sa moyenne glissante, fréquence par fréquence : les ailes d'un oiseau y mettent un pic étroit à leur fréquence de battement.",
   frequency: "Fréquence",
-  others: "autres",
   world: "Dans le monde",
   worldHint: "Une seule caméra ne voit pas la distance : une tache est un oiseau tout près ou un avion à réaction au loin. Ce qui est connu change les pixels en mètres : le champ et une distance supposée (toutes, pour voir ce que chacune implique), une chose de taille connue à la même distance, ou, pour une caméra embarquée, le sol qu'elle tient dans son image.",
   field: "Champ horizontal",

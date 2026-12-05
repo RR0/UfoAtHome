@@ -48,7 +48,6 @@ export const videoAnalysisMessages_en = {
   spectrum: "Spectrum of the light",
   spectrumHint: "How much each object's light moves about its running mean, frequency by frequency: a bird's wings put a narrow peak at their wingbeat.",
   frequency: "Frequency",
-  others: "others",
   world: "In the world",
   worldHint: "A single camera does not see distance: a spot is a bird near by or a jet far off. What is known turns pixels into metres: the field of view and a distance one supposes (every one of them, to see what each implies), a thing of known size at the same distance, or, for a camera on an aircraft, the ground it holds in its picture.",
   field: "Field across",

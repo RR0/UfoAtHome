@@ -53,7 +53,6 @@ export interface VideoAnalysisMessages extends InputFileMessages {
   spectrum: string
   spectrumHint: string
   frequency: string
-  others: string
   world: string
   worldHint: string
   field: string

@@ -3,7 +3,7 @@ import type { TrackMeasure } from "../../engine/video/TrackMeasures.js"
 /** The series colours of the analysis, in their fixed order (the dataviz reference's categorical slots 1 to 8, light and dark steps). */
 export const SERIES_LIGHT = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"] as const
 export const SERIES_DARK = ["#3987e5", "#d95926", "#199e70", "#c98500", "#d55181", "#0ca30c", "#9085e9", "#e66767"] as const
-/** What a ninth object and beyond are drawn in: folded into "others", never a generated hue. */
+/** What a ninth object and beyond are drawn in: one grey for them all, never a generated hue. */
 export const OTHERS = "#8c8b86"
 
 /** The colour of the k-th object, for a light or a dark surface. */
@@ -14,18 +14,16 @@ export function seriesColour(k: number, dark: boolean): string {
 export interface SpectrumChartTexts {
   frequency: string
   title: string
-  others: string
 }
 
 /**
- * The spectra of the objects' light on one chart, amplitude (± %) against frequency (Hz), one line per object in its colour, a legend above,
- * and on hover a crosshair at a frequency with each object's amplitude there. One axis; thin lines; a recessive grid.
+ * The spectra of the objects' light on one chart, amplitude (± %) against frequency (Hz), one line per object in its colour (that of its row in the
+ * measures, which says which is which), and on hover a crosshair at a frequency with each object's amplitude there. One axis; thin lines; a recessive grid.
  */
 export class SpectrumChart {
   readonly element = document.createElement("figure")
   private readonly canvas = document.createElement("canvas")
   private readonly tooltip = document.createElement("div")
-  private readonly legend = document.createElement("div")
   private measures: readonly TrackMeasure[] = []
   /** Each object's place among all those measured: its colour, which follows it whether or not the others have a spectrum. */
   private slots = new Map<TrackMeasure, number>()
@@ -37,17 +35,15 @@ export class SpectrumChart {
   static readonly CSS = `
 figure.spectrum { margin: 10px 0 0; position: relative; max-width: 720px; }
 figure.spectrum figcaption { font-weight: 600; margin: 0 0 4px; }
-figure.spectrum .legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0 0 4px; color: var(--ink-dim, inherit); }
-figure.spectrum .legend span::before { content: ""; display: inline-block; width: 12px; height: 2px; margin: 0 4px 3px 0; background: var(--colour); vertical-align: middle; }
 figure.spectrum canvas { display: block; width: 100%; height: 220px; }
 figure.spectrum .tip { position: absolute; pointer-events: none; padding: 4px 6px; border-radius: 4px; font-size: 12px;
-  background: var(--panel, #fff); color: var(--ink, #222); box-shadow: 0 1px 4px rgba(0,0,0,.25); white-space: nowrap; }
+  border: 1px solid var(--line-strong, rgba(128,128,128,.4)); background: var(--ground-raised, Canvas); color: var(--ink, CanvasText);
+  box-shadow: 0 1px 4px rgba(0,0,0,.25); white-space: nowrap; }
 figure.spectrum .tip i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; background: var(--colour); }
 `
 
   constructor() {
     this.element.className = "spectrum"
-    this.legend.className = "legend"
     this.tooltip.className = "tip"
     this.tooltip.hidden = true
     this.canvas.addEventListener("pointermove", event => this.hover(event))
@@ -65,19 +61,7 @@ figure.spectrum .tip i { display: inline-block; width: 8px; height: 8px; border-
     this.texts = texts
     const caption = document.createElement("figcaption")
     caption.textContent = texts.title
-    this.legend.replaceChildren(...this.measures.map(measure => {
-      const item = document.createElement("span")
-      item.style.setProperty("--colour", this.colourOf(measure))
-      item.textContent = measure.label
-      return item
-    }))
-    if (measures.length > SERIES_LIGHT.length) {
-      const others = document.createElement("span")
-      others.style.setProperty("--colour", OTHERS)
-      others.textContent = texts.others
-      this.legend.append(others)
-    }
-    this.element.replaceChildren(caption, this.legend, this.canvas, this.tooltip)
+    this.element.replaceChildren(caption, this.canvas, this.tooltip)
     this.element.hidden = this.measures.length === 0
     this.draw()
   }
