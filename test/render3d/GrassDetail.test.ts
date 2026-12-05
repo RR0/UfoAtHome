@@ -31,6 +31,30 @@ describe("GrassDetail", () => {
     expect(compile(material).vertexShader).not.toContain("modelMatrix")
   })
 
+  it("lays a grain of bare earth where the photograph is warm and not green, whatever the case", () => {
+    const material = new MeshLambertMaterial()
+    GrassDetail.install(material)
+    const shader = compile(material)
+
+    expect(shader.fragmentShader).toContain("smoothstep(0.0500, 0.1000, warm)")
+    expect(shader.fragmentShader).toContain("1.0 - smoothstep(0.4500, 0.6000, warm)")
+    expect(shader.uniforms.uSoilContrast.value).toBe(GrassDetail.SOIL_CONTRAST)
+  })
+
+  it("lets each octave of earth go by the ground a pixel covers, so a grazing glance shows no streaks", () => {
+    const material = new MeshLambertMaterial()
+    GrassDetail.install(material)
+
+    expect(compile(material).fragmentShader).toContain("fwidth(soilXZ)")
+  })
+
+  it("lays no earth on a surface that is grass by construction", () => {
+    const material = new MeshLambertMaterial()
+    GrassDetail.install(material, true)
+
+    expect(compile(material).fragmentShader).not.toContain("float soil")
+  })
+
   it("lays it everywhere on a surface that is grass by construction, as a program of its own", () => {
     const detected = new MeshLambertMaterial()
     const everywhere = new MeshLambertMaterial()
