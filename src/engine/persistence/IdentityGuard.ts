@@ -108,14 +108,16 @@ export class IdentityGuard {
     return IdentityGuard.unique(found)
   }
 
-  /** The free text of a recording: its account, its summary, the names of its places and the occupation. */
+  /** The free text of a recording: its account, its summary, the names of its places, the observer's words for it, and the occupation. */
   private static texts(json: SightingRecordingJson): string[] {
     const said = (text: unknown): string[] => typeof text === "string" ? [text]
       : typeof text === "object" && text !== null ? Object.values(text).filter((value): value is string => typeof value === "string")
         : []
     // The place's name, its provenance taken off if it carries one (this reads the file as it is written).
-    const located = json.place as unknown as { name?: unknown, value?: { name?: unknown } } | undefined
-    const places = located === undefined ? [] : [located.name ?? located.value?.name]
+    const located = json.place as unknown as { name?: unknown, said?: unknown, value?: { name?: unknown, said?: unknown } } | undefined
+    const unwrapped = (value: unknown) => typeof value === "object" && value !== null && "value" in value ? (value as { value: unknown }).value : value
+    // Where the observer said they were, in their words: a street, a house, which is the address this guard is for.
+    const places = located === undefined ? [] : [unwrapped(located.name ?? located.value?.name), unwrapped(located.said ?? located.value?.said)]
     return [
       ...said(json.description), ...said(json.summary), ...said(json.account?.observerOccupation),
       ...places.flatMap(said)

@@ -209,6 +209,13 @@ export interface SightingEvent {
    */
   durationText?: string
   place?: SightingLocation[]
+  /**
+   * Where the observer said they were, in their own words: "near Grenoble, rue des Alliés", "on the Valensole plateau". Written in the
+   * file as `place.said`, beside the qualified name and the coordinates worked out from it (by a geocoder, a map, an investigator), which
+   * never replace it: a search answers with its own name, and the observer's words are the only trace of what was asked. Translatable —
+   * see SaidText.
+   */
+  placeSaid?: SaidText
   /** The account itself, in prose. Translatable — see SaidText. */
   description?: SaidText
   /**

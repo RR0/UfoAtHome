@@ -72,8 +72,8 @@ export interface SightingRecordingJson {
   utcOffsetHours?: number
   /** See SightingEvent.timeZone — the IANA rule `utcOffsetHours` was derived from, when it was. */
   timeZone?: string
-  /** Where it happened: its name and its coordinates (@rr0/place's PlaceJson), as RR0's events write it. */
-  place?: PlaceJson
+  /** Where it happened: its name and its coordinates (@rr0/place's PlaceJson), as RR0's events write it, and what the observer said of it. */
+  place?: RecordingPlaceJson
   /** See Sighting.observer. */
   observer?: People
   /** Who saw it and how their account travelled — see Account, and Sighting.account. */
@@ -224,7 +224,7 @@ export function plainSightingJson(sighting: Sighting, expanded = false): Sightin
     durationText: sighting.event.durationText,
     utcOffsetHours: sighting.event.utcOffsetHours,
     timeZone: sighting.event.timeZone,
-    place: SightingJsonPlaces.write(sighting.event.place),
+    place: SightingJsonPlaces.write(sighting.event.place, sighting.event.placeSaid),
     observer: sighting.observer,
     account: sighting.account,
     sources: sighting.sources?.length ? sighting.sources : undefined,
@@ -306,6 +306,7 @@ function fromPlainSightingJson(json: SightingRecordingJson): Sighting {
       utcOffsetHours: json.utcOffsetHours,
       timeZone: json.timeZone,
       place: SightingJsonPlaces.read(json.place),
+      placeSaid: json.place?.said,
       description: json.description,
       image: json.image,
       summary: json.summary,
@@ -405,6 +406,15 @@ class SightingJsonDates {
   }
 }
 
+/**
+ * A place as a recording writes it: RR0's PlaceJson, which is what was worked out (the qualified name a geocoder or a map gave, the
+ * coordinates), and beside it what the observer said, which is what it was worked out from.
+ */
+export interface RecordingPlaceJson extends PlaceJson {
+  /** Where the observer said they were, in their own words ("near Grenoble, rue des Alliés"): see SightingEvent.placeSaid. */
+  said?: SaidText
+}
+
 /** A recording's place as the file writes it (one PlaceJson) and as the engine holds it (its locations, the name on each). */
 class SightingJsonPlaces {
 
@@ -413,10 +423,12 @@ class SightingJsonPlaces {
     return place.locations.map(({ lat, lng }) => ({ lat, lng, ...(place.name === undefined ? {} : { name: place.name }) }))
   }
 
-  static write(locations: SightingLocation[] | undefined): PlaceJson | undefined {
-    if (!locations?.length) return undefined
+  /** The place, and the observer's words for it (see SightingEvent.placeSaid): those alone when nothing has located them yet. */
+  static write(locations: SightingLocation[] | undefined, said?: SaidText): RecordingPlaceJson | undefined {
+    const heard = said === undefined ? {} : { said }
+    if (!locations?.length) return said === undefined ? undefined : heard
     const name = locations.find(location => location.name)?.name
-    return { ...(name === undefined ? {} : { name }), locations: locations.map(({ lat, lng }) => ({ lat, lng })) }
+    return { ...(name === undefined ? {} : { name }), ...heard, locations: locations.map(({ lat, lng }) => ({ lat, lng })) }
   }
 }
 
