@@ -16,6 +16,12 @@ export interface NearEmitter {
    * angle θ from it, and nothing behind it. Absent, it gives the same all round (a lantern, a flame).
    */
   readonly facing?: Vector3
+  /**
+   * How far its light goes, metres: a lamp shut in a room or a car's cabin lights its walls, and no further (see SceneRenderer.lightRoom). A
+   * scene's light has no shadow, and without this one a radio's dial lit the trees thirty metres off through the dashboard and the bonnet.
+   * Absent, it goes as far as it is seen.
+   */
+  readonly reachM?: number
 }
 
 /**
@@ -166,6 +172,8 @@ export class EmitterLights {
           return
         }
         light.position.copy(emitter.position)
+        // three's own cut-off: the inverse square, faded to nothing at that distance.
+        light.distance = emitter.reachM ?? 0
         const luminance = EmitterLights.luminanceOf(emitter.colour)
         light.color.setRGB(emitter.colour[0] / luminance, emitter.colour[1] / luminance, emitter.colour[2] / luminance)
         light.intensity = emitter.candela * perLux

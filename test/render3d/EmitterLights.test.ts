@@ -33,6 +33,15 @@ describe("EmitterLights", () => {
     expect(point[0].intensity).toBeCloseTo(25, 9)
   })
 
+  it("stops a lamp shut in a cabin at its walls, and lets a free one go as far as it is seen", () => {
+    const lights = new EmitterLights(new Group(), () => 0.5)
+    lights.set("radio", [{ position: new Vector3(0, 1, 0.7), candela: 0.1, colour: [1, 0.6, 0.3] as const, reachM: 3 }])
+    lights.set("lantern", [{ position: new Vector3(0, 1, 5), candela: 10, colour: [1, 1, 1] as const }])
+    lights.cast(new Vector3(0, 1, 0))
+    const point = lights.all.filter((light): light is PointLight => light instanceof PointLight && light.intensity > 0)
+    expect(point.map(light => light.distance).sort()).toEqual([0, 3])
+  })
+
   it("keeps what a source said until it says otherwise, and puts its lights out when it says nothing", () => {
     const scene = new Group()
     const lights = new EmitterLights(scene, () => 1)

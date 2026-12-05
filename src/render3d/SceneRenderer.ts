@@ -4450,8 +4450,12 @@ export class SceneRenderer {
         const candela = lumens / (4 * Math.PI) * this.relativeScale
         inRoom.push({ position, light: [hue[0] * candela, hue[1] * candela, hue[2] * candela], hue, lumens, group })
       }
-      // A model's inside is drawn with the model's own materials, which only the scene's lights light.
-      if ((!inside || room.userData.modelled) && lumens > 0) outside.push({ position, candela: lumens / (4 * Math.PI), colour: hue })
+      // A model's inside is drawn with the model's own materials, which only the scene's lights light: within the room, its light lights the room
+      // only (see NearEmitter.reachM). What leaves by a lit window is a light of its own (see the "windows" emitters).
+      if ((!inside || room.userData.modelled) && lumens > 0) {
+        const reachM = inside ? SceneRenderer.ROOM_REACH * SceneRenderer.farthestCorner(room.userData.box as RoomBox, local) : undefined
+        outside.push({ position, candela: lumens / (4 * Math.PI), colour: hue, reachM })
+      }
     }
     this.emitterLights.set("lamps", outside)
     this.reflectRoom(room, inRoom.map(lamp => lamp.group))
@@ -4474,6 +4478,22 @@ export class SceneRenderer {
       inRoom.map(lamp => ({ position: room.worldToLocal(lamp.position.clone()), lumens: lamp.lumens })), DecorSystem.roomWallLuminance, room.userData.albedo)
     this.placeCabinSky(room)
     return DecorSystem.roomWallLuminance
+  }
+
+  /**
+   * How far past the room's farthest corner a lamp's light goes, as a share of that distance: three fades a light to nothing at its distance, and
+   * at a half more the room's far corner still has some two thirds of its light.
+   */
+  private static readonly ROOM_REACH = 1.5
+
+  /** The distance from a point of a room, in its frame, to the corner of the room farthest from it. */
+  private static farthestCorner(box: RoomBox, local: Vector3): number {
+    let squared = 0
+    for (let axis = 0; axis < 3; axis++) {
+      const point = local.getComponent(axis)
+      squared += Math.max(point - box.min[axis], box.max[axis] - point) ** 2
+    }
+    return Math.sqrt(squared)
   }
 
   /**
