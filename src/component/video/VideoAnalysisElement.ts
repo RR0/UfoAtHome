@@ -30,7 +30,7 @@ export interface VideoAnalysisResult {
 export class VideoAnalysisElement extends HTMLElement {
   static readonly TAG = "rr0-video-analysis"
   /** The shortest an object is seen, in seconds, for its track to be kept unless the reader says otherwise: a glint caught a few frames is not an object. */
-  static readonly DEFAULT_MIN_SEEN_S = 0.4
+  static readonly DEFAULT_MIN_SEEN_S = 5
 
   private static readonly CSS = `
 :host { display: block; font-size: 13px; line-height: 1.4; color: var(--ink, inherit); }
@@ -59,7 +59,6 @@ table.measures th:first-child, table.measures td:first-child { text-align: left;
 table.measures thead th { font-weight: 600; color: var(--ink-dim, inherit); }
 table.measures thead tr:first-child th { text-align: center; }
 section.world { margin: 14px 0 0; overflow-x: auto; }
-section.world table td, section.world table th { white-space: nowrap; }
 section.world h4 { margin: 0 0 6px; font-size: 13px; }
 section.world .form output { color: var(--ink-dim, inherit); }
 /* Its buttons look as the editor's do (see EditorTheme.fields), from the tokens it inherits, and as plainly without them. */
@@ -91,7 +90,6 @@ h3 { margin: 0 0 8px; font-size: 14px; }
   private readonly measuresScroll = document.createElement("div")
   private readonly chart = new SpectrumChart()
   private readonly world = document.createElement("section")
-  private readonly worldTable = document.createElement("table")
   private readonly fieldInput = VideoAnalysisElement.numberInput("0.01")
   private readonly fieldOutput = document.createElement("output")
   private readonly referenceMInput = VideoAnalysisElement.numberInput("0.1")
@@ -178,7 +176,7 @@ h3 { margin: 0 0 8px; font-size: 14px; }
     this.cameraIndicatedInput.type = "checkbox"
     this.cameraIndicatedInput.checked = true
     for (const input of [this.fieldInput, this.referenceMInput, this.referencePxInput, this.distancesInput, this.cameraSpeedInput, this.cameraIndicatedInput,
-      this.cameraHeightInput, this.cameraDepressionInput]) input.addEventListener("input", () => this.showWorld())
+      this.cameraHeightInput, this.cameraDepressionInput]) input.addEventListener("input", () => this.showMeasures())
     this.video.controls = true
     this.video.muted = true
     this.video.playsInline = true
@@ -332,15 +330,13 @@ h3 { margin: 0 0 8px; font-size: 14px; }
     }
     const cameraIndicated = document.createElement("label")
     cameraIndicated.append(this.cameraIndicatedInput, " ", m.cameraIndicated)
-    this.worldTable.className = "measures"
     this.world.className = "world"
     this.world.replaceChildren(worldHeading,
       row(label(m.field, this.fieldInput, "°", m.fieldHint), this.fieldOutput),
       row(m.reference, HintElement.of(m.referenceHint), label(m.referenceLength, this.referenceMInput, "m"), label(m.referenceOnScreen, this.referencePxInput, "px"), this.referenceOutput),
       row(label(m.distances, this.distancesInput, "km", m.distancesHint)),
       row(m.camera, HintElement.of(m.cameraHint), label(m.cameraSpeed, this.cameraSpeedInput, "kt"), cameraIndicated,
-        label(m.cameraHeight, this.cameraHeightInput, "m"), label(m.cameraDepression, this.cameraDepressionInput, "°")),
-      this.worldTable)
+        label(m.cameraHeight, this.cameraHeightInput, "m"), label(m.cameraDepression, this.cameraDepressionInput, "°")))
     this.world.hidden = true
     this.shadowRoot!.replaceChildren(style, heading, form, this.metadata, stage, this.status, this.addButton, this.measuresCaption, this.measuresScroll, this.chart.element, this.world, this.exportBar)
     this.chart.element.hidden = true
@@ -482,6 +478,7 @@ h3 { margin: 0 0 8px; font-size: 14px; }
     this.measuresCaption.hidden = this.measuresScroll.hidden = !m || !this.measures.length
     if (!m || !this.measures.length) {
       this.chart.element.hidden = true
+      this.world.hidden = true
       return
     }
     const number = (digits: number) => new Intl.NumberFormat(this.language, { minimumFractionDigits: digits, maximumFractionDigits: digits })
@@ -506,6 +503,9 @@ h3 { margin: 0 0 8px; font-size: 14px; }
     cell(groups, m.light, 4)
     cell(groups, m.size, 2)
     cell(groups, m.position, 2)
+    // What is known of the camera and the scene puts each object in the world, in columns of their own after what the picture shows.
+    const world = this.worldColumns(m)
+    if (world.labels.length) cell(groups, m.world, world.labels.length)
     // Each row is its object's measures, with the key each column sorts on: undefined where nothing was measured, which sorts last.
     const frameRate = this.meta?.frameRate || 30
     const rows = this.measures.map((measure, k) => {
@@ -520,12 +520,15 @@ h3 { margin: 0 0 8px; font-size: 14px; }
         [hz(b), b?.hz], [percent(b?.amplitude), b?.amplitude], [times(b), b?.prominence], [percent(b?.halfShare), b?.halfShare],
         [measure.sizePx === undefined ? "–" : `${number(1).format(measure.sizePx)} px`, measure.sizePx],
         [hz(measure.size), measure.size?.hz],
-        [px(measure.position?.atBeatPx), measure.position?.atBeatPx], [px(measure.position?.atHalfPx), measure.position?.atHalfPx]
+        [px(measure.position?.atBeatPx), measure.position?.atBeatPx], [px(measure.position?.atHalfPx), measure.position?.atHalfPx],
+        ...world.cellsOf(k)
       ]
       return { k, cells }
     })
     const names = head.insertRow()
-    const labels = [m.object, m.seenFor, m.seenFrames, m.rate, m.lightBeat, m.amplitude, m.standsOut, m.half, m.onScreen, m.sizeBeat, m.atBeat, m.atHalf]
+    const labels = [m.object, m.seenFor, m.seenFrames, m.rate, m.lightBeat, m.amplitude, m.standsOut, m.half, m.onScreen, m.sizeBeat, m.atBeat, m.atHalf, ...world.labels]
+    // A column gone (the world's, its inputs emptied) sorts by the objects' own order again.
+    if (this.sort.column >= labels.length) this.sort = { column: 0, descending: false }
     labels.forEach((label, column) => {
       const th = document.createElement("th")
       th.scope = "col"
@@ -559,7 +562,6 @@ h3 { margin: 0 0 8px; font-size: 14px; }
       for (const [text] of cells.slice(1)) row.insertCell().textContent = text
     }
     this.chart.show(this.measures, { frequency: m.frequency, title: m.spectrum, language: this.language })
-    this.showWorld()
   }
 
   /** Hands out the analysis as a page, its data, or the page printed (see VideoAnalysisExport, loaded only now). */
@@ -610,14 +612,11 @@ h3 { margin: 0 0 8px; font-size: 14px; }
   /**
    * What each object's size and rate on the screen are in the world (see Kinematics), from whatever is entered: at the distance of a known
    * length, at each distance supposed (given the field), and, for a camera on an aircraft holding the ground, the speed over the ground a
-   * targeting system gives it and the height a still object showing it would be at.
+   * targeting system gives it and the height a still object showing it would be at: the measures' columns of it, and what the inputs
+   * work out beside them (the angle of a pixel, the distance of the known length).
    */
-  private showWorld(): void {
-    const m = this.messages
-    if (!m) return
+  private worldColumns(m: VideoAnalysisMessages): { labels: string[], cellsOf: (k: number) => [string, number | undefined][] } {
     this.world.hidden = this.measures.length === 0
-    this.worldTable.replaceChildren()
-    if (!this.measures.length) return
     const world = Kinematics.world(this.measures, this.worldInputs, this.meta?.width ?? this.video.videoWidth)
     const decimals = (digits: number) => new Intl.NumberFormat(this.language, { maximumFractionDigits: digits, minimumFractionDigits: 0 })
     this.fieldOutput.textContent = world.radPerPx ? "= " + m.perPixel.replace("{value}", decimals(1).format(world.radPerPx * 1e6)) : ""
@@ -627,35 +626,28 @@ h3 { margin: 0 0 8px; font-size: 14px; }
     const reportedSpeedText = (ms: number) => `${speedText(ms)} (${decimals(0).format(ms / Kinematics.MPH_MS)} mph)`
     const sizeText = (metres?: number) => metres === undefined ? "–" : metres >= 1 ? `${decimals(1).format(metres)} m` : `${decimals(0).format(metres * 100)} cm`
     this.referenceOutput.textContent = world.referenceDistanceM !== undefined ? m.referenceDistance.replace("{distance}", distanceText(world.referenceDistanceM)) : ""
-    const head = this.worldTable.createTHead().insertRow()
-    const th = (text: string) => {
-      const cell = document.createElement("th")
-      cell.textContent = text
-      head.append(cell)
-    }
-    th(m.object)
     const first = world.objects[0]
-    if (first?.atReference) th(m.atReference)
-    for (const at of first?.atDistances ?? []) th(m.atDistance.replace("{distance}", distanceText(at.distanceM)))
+    const labels: string[] = []
+    if (first?.atReference) labels.push(m.atReference)
+    for (const at of first?.atDistances ?? []) labels.push(m.atDistance.replace("{distance}", distanceText(at.distanceM)))
     const airborne = world.trueAirspeedMs !== undefined
-    if (airborne) {
-      th(m.groundSpeed)
-      th(m.stillHeight)
-      th(m.sizeThere)
-    }
-    const body = this.worldTable.createTBody()
-    world.objects.forEach((object, k) => {
-      const row = body.insertRow()
-      const name = row.insertCell()
-      name.append(SeriesStyle.swatchElement(k), object.label)
-      if (object.atReference) row.insertCell().textContent = `${speedText(object.atReference.speedMs)} · ${sizeText(object.atReference.sizeM)}`
-      for (const at of object.atDistances) row.insertCell().textContent = `${speedText(at.speedMs)} · ${sizeText(at.sizeM)}`
+    if (airborne) labels.push(m.groundSpeed, m.stillHeight, m.sizeThere)
+    // Each sorts on its speed, or on its height or its size where that is what it says.
+    const cellsOf = (k: number): [string, number | undefined][] => {
+      const object = world.objects[k]
+      if (!object) return labels.map(() => ["–", undefined])
+      const cells: [string, number | undefined][] = []
+      if (first?.atReference) cells.push(object.atReference ? [`${speedText(object.atReference.speedMs)} · ${sizeText(object.atReference.sizeM)}`, object.atReference.speedMs] : ["–", undefined])
+      for (const at of object.atDistances) cells.push([`${speedText(at.speedMs)} · ${sizeText(at.sizeM)}`, at.speedMs])
       if (airborne) {
-        row.insertCell().textContent = object.airborne ? reportedSpeedText(object.airborne.groundSpeedMs) : "–"
-        row.insertCell().textContent = object.airborne?.stillHeightM === undefined ? m.noHeight : distanceText(object.airborne.stillHeightM)
-        row.insertCell().textContent = sizeText(object.airborne?.metresPerPixelThere)
+        const there = object.airborne
+        cells.push(there ? [reportedSpeedText(there.groundSpeedMs), there.groundSpeedMs] : ["–", undefined],
+          there?.stillHeightM === undefined ? [m.noHeight, undefined] : [distanceText(there.stillHeightM), there.stillHeightM],
+          [sizeText(there?.metresPerPixelThere), there?.metresPerPixelThere])
       }
-    })
+      return cells
+    }
+    return { labels, cellsOf }
   }
 
   /** What is entered of the camera and the scene (see Kinematics.world). */

@@ -730,9 +730,10 @@ export const html = `
       <label><span id="label-reference-landmark-label"></span> <input id="referenceLandmarkLabel" type="text"/></label>
     </div>
     </div>
-    <div class="form-section">
+    <div class="form-section" id="reference-ghosts-section">
     <!-- The ghosts of the lens in the picture (see GhostFinder): looked for on demand, shown on the picture itself with what each is the
-         ghost of and the lens's axis they lie across. Loaded only when asked for (see GhostSearchView). -->
+         ghost of and the lens's axis they lie across. Loaded only when asked for (see GhostSearchView). Offered for a photo only: the
+         search reads one still picture. -->
     <h3 class="section-title"><span id="label-reference-ghosts"></span></h3>
     <button id="reference-find-ghosts" type="button"></button>
     <button id="reference-ghosts-shown" type="button" aria-pressed="true" hidden></button>

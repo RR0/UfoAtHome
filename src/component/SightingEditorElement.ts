@@ -1137,6 +1137,7 @@ export class SightingEditorElement extends HTMLElement {
   private ghostsShown = true
   private readonly ghostsShownButton: HTMLButtonElement
   private readonly analysisSection: HTMLElement
+  private readonly ghostsSection: HTMLElement
   private readonly analysisHost: HTMLElement
   /** The analysis of a video reference, once one was asked for (see openVideoAnalysis). */
   private videoAnalysis?: import("./video/VideoAnalysisElement.js").VideoAnalysisElement
@@ -1991,6 +1992,7 @@ export class SightingEditorElement extends HTMLElement {
     this.findGhostsButton.addEventListener("click", () => void this.findGhosts())
     this.ghostsShownButton = this.shadow.getElementById("reference-ghosts-shown") as HTMLButtonElement
     this.analysisSection = this.shadow.getElementById("reference-analysis-section") as HTMLElement
+    this.ghostsSection = this.shadow.getElementById("reference-ghosts-section") as HTMLElement
     this.analysisHost = this.shadow.getElementById("reference-analysis-host") as HTMLElement
     // The video is analysed in the section that unfolds it: the panel comes with the reference's video as soon as the section is opened.
     new MutationObserver(() => this.showVideoAnalysis()).observe(this.analysisSection, { attributeFilter: ["data-unfolded"] })
@@ -11362,7 +11364,9 @@ export class SightingEditorElement extends HTMLElement {
     const unreadable = !reference?.src || this.sceneElement.referenceFailure(reference.src) !== undefined
     // The search reads one still picture, which a video is not.
     this.findGhostsButton.disabled = this.searchingGhosts || unreadable || reference?.kind === "video"
-    // A video's objects are followed and measured instead (see openVideoAnalysis); an analysis open on another reference is put away.
+    // The ghosts are looked for in a photo only; a video's objects are followed and measured instead (see openVideoAnalysis), and an
+    // analysis open on another reference is put away.
+    this.ghostsSection.hidden = reference?.kind !== "photo"
     this.analysisSection.hidden = reference?.kind !== "video"
     if (this.videoAnalysis && this.videoAnalysis.dataset.reference !== reference?.id) this.analysisHost.replaceChildren()
     this.showVideoAnalysis()
