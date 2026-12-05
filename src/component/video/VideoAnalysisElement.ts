@@ -144,7 +144,10 @@ h3 { margin: 0 0 8px; font-size: 14px; }
     this.minSeenInput.type = "number"
     this.minSeenInput.min = "0"
     this.minSeenInput.step = "0.1"
-    this.minSeenInput.addEventListener("input", () => this.follow())
+    this.minSeenInput.addEventListener("input", () => {
+      this.boundMinSeen()
+      this.follow()
+    })
     this.distancesInput.value = "1 5 20"
     this.distancesInput.size = 14
     this.cameraIndicatedInput.type = "checkbox"
@@ -156,7 +159,10 @@ h3 { margin: 0 0 8px; font-size: 14px; }
     this.video.playsInline = true
     this.fileInput.addEventListener("filepick", event => void this.picked((event as CustomEvent<InputFilePick>).detail))
     this.runButton.addEventListener("click", () => this.running ? this.stop() : this.analyse())
-    this.video.addEventListener("loadedmetadata", () => this.sizeOverlay())
+    this.video.addEventListener("loadedmetadata", () => {
+      this.sizeOverlay()
+      this.boundMinSeen()
+    })
     this.video.addEventListener("seeked", () => this.drawPoints())
     this.video.addEventListener("timeupdate", () => this.drawPoints())
     this.ready = this.loadLocale()
@@ -196,6 +202,7 @@ h3 { margin: 0 0 8px; font-size: 14px; }
     this.metadata.source = file
     this.frames = []
     this.meta = undefined
+    this.minSeenInput.removeAttribute("max")
     if (this.videoUrl) URL.revokeObjectURL(this.videoUrl)
     this.videoUrl = file ? URL.createObjectURL(file) : undefined
     if (this.videoUrl) this.video.src = this.videoUrl
@@ -387,6 +394,15 @@ h3 { margin: 0 0 8px; font-size: 14px; }
     this.exportBar.hidden = this.measures.length === 0
     this.showMeasures()
     this.drawPoints()
+  }
+
+  /** No object can be seen longer than the video lasts: the field stops at its duration, once known, and a longer value is brought back to it. */
+  private boundMinSeen(): void {
+    const durationS = this.meta?.durationS ?? this.video.duration
+    if (!Number.isFinite(durationS) || durationS <= 0) return
+    const max = Math.floor(durationS * 10) / 10
+    this.minSeenInput.max = String(max)
+    if (this.minSeenInput.value !== "" && Number(this.minSeenInput.value) > max) this.minSeenInput.value = String(max)
   }
 
   /** The shortest an object must be seen for its track to be kept, in seconds, when said. */
