@@ -96,7 +96,10 @@ const render = () => {
     [...chosen].every(tag => entry.tags.includes(tag))
     && terms.every(term => entry.haystack.includes(term)))
   const filtering = terms.length > 0 || chosen.size > 0
-  status.textContent = filtering ? (matching.length ? plural(matching.length) : said.none) : ""
+  // Filtered over total while a filter is on, so the reader sees how much it narrowed; the total alone otherwise.
+  status.textContent = filtering
+    ? matching.length + " / " + plural(entries.length) + (matching.length ? "" : ". " + said.none)
+    : plural(entries.length)
   if (section) filtered(matching, filtering)
   else {
     sections.hidden = filtering
