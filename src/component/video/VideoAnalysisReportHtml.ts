@@ -2,7 +2,7 @@ import { Kinematics } from "../../engine/video/Kinematics.js"
 import type { Beat } from "../../engine/video/TrackMeasures.js"
 import type { VideoAnalysisReportData } from "../../engine/video/VideoAnalysisReport.js"
 import type { VideoAnalysisMessages } from "../messages/VideoAnalysisMessages.js"
-import { seriesColour } from "./SpectrumChart.js"
+import { SeriesStyle } from "./SpectrumChart.js"
 
 /**
  * The analysis of a video as one HTML page standing on its own: its styles and its figures inside it, nothing fetched, so that it can be
@@ -24,7 +24,7 @@ th { font-weight: 600; color: var(--dim); white-space: nowrap; }
 table.grouped thead tr:first-child th { text-align: center; }
 th.n { text-align: right; }
 td.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-i.swatch { display: inline-block; width: .6rem; height: .6rem; border-radius: 50%; margin-right: .4rem; }
+${SeriesStyle.CSS}
 figure { margin: .6rem 0 1.2rem; } figcaption { font-size: .85rem; color: var(--dim); }
 .legend { list-style: none; padding: 0; margin: .3rem 0 0; display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; font-size: .85rem; }
 .legend li { display: flex; align-items: center; gap: .35rem; } .legend li span { display: inline-block; width: 14px; height: 2px; }
@@ -47,7 +47,7 @@ dl.facts { display: grid; grid-template-columns: max-content 1fr; gap: .1rem .8r
     const date = new Intl.DateTimeFormat(language, { dateStyle: "long", timeStyle: "short" }).format(new Date(settings.analysedAt))
     const meta = m.reportMeta.replace("{frames}", String(report.frames)).replace("{from}", n(2).format(settings.fromS))
       .replace("{to}", n(2).format(settings.toS)).replace("{date}", date).replace("{software}", settings.software)
-    const swatch = (k: number) => `<i class="swatch" style="background:${seriesColour(k, false)}"></i>`
+    const swatch = (k: number) => SeriesStyle.swatch(k)
     const hz = (beat?: Beat) => beat ? `${n(2).format(beat.hz)} Hz` : "–"
     const percent = (share?: number) => share === undefined ? "–" : `${n(0).format(share * 100)} %`
     const px = (value?: number) => value === undefined ? "–" : `${n(2).format(value)} px`
@@ -94,9 +94,9 @@ ${VideoAnalysisReportHtml.world(report, m, language)}
     const lines = objects.map(o => {
       const s = o.brightnessSpectrum!
       const points = s.amplitudes.map((a, i) => [i * s.hzPerBin, a]).filter(([f]) => f <= maxHz).map(([f, a]) => `${x(f).toFixed(1)},${y(a).toFixed(1)}`).join(" ")
-      return `<polyline fill="none" stroke="${seriesColour(report.objects.indexOf(o), false)}" stroke-width="2" stroke-linejoin="round" points="${points}"/>`
+      return `<polyline fill="none" ${SeriesStyle.stroke(report.objects.indexOf(o))} stroke-width="2" stroke-linejoin="round" points="${points}"/>`
     }).join("")
-    const legend = objects.map(o => `<li><span style="background:${seriesColour(report.objects.indexOf(o), false)}"></span>${VideoAnalysisReportHtml.escape(o.label)}</li>`).join("")
+    const legend = objects.map(o => `<li>${SeriesStyle.swatch(report.objects.indexOf(o))}${VideoAnalysisReportHtml.escape(o.label)}</li>`).join("")
     return `<figure><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${VideoAnalysisReportHtml.escape(m.spectrum)}">${grid.join("")}${lines}
 <text class="axis" x="${left + w / 2}" y="${H - 4}" text-anchor="middle">${VideoAnalysisReportHtml.escape(m.frequency)} (Hz)</text></svg>
 <figcaption>${VideoAnalysisReportHtml.escape(m.spectrum)} — ${VideoAnalysisReportHtml.escape(m.spectrumHint)}</figcaption><ul class="legend">${legend}</ul></figure>`
@@ -113,11 +113,11 @@ ${VideoAnalysisReportHtml.world(report, m, language)}
       if (!seen.length) return ""
       const d = seen.map((sample, i) => `${i ? "L" : "M"}${(sample.x * scale).toFixed(1)},${(sample.y * scale).toFixed(1)}`).join("")
       const end = seen[seen.length - 1]
-      const colour = seriesColour(k, false)
-      return `<path d="${d}" fill="none" stroke="${colour}" stroke-width="1.6"/><circle cx="${(end.x * scale).toFixed(1)}" cy="${(end.y * scale).toFixed(1)}" r="4" fill="${colour}"/>`
+      const colour = SeriesStyle.colour(k)
+      return `<path d="${d}" fill="none" ${SeriesStyle.stroke(k)} stroke-width="1.6"/><circle cx="${(end.x * scale).toFixed(1)}" cy="${(end.y * scale).toFixed(1)}" r="4" fill="${colour}"/>`
     }).join("")
     // Named by a legend rather than beside their ends, which a group's objects share.
-    const legend = report.objects.map((o, k) => `<li><span style="background:${seriesColour(k, false)}"></span>${VideoAnalysisReportHtml.escape(o.label)}</li>`).join("")
+    const legend = report.objects.map((o, k) => `<li>${SeriesStyle.swatch(k)}${VideoAnalysisReportHtml.escape(o.label)}</li>`).join("")
     return `<h2>${VideoAnalysisReportHtml.escape(m.reportTracks)}</h2><figure><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${VideoAnalysisReportHtml.escape(m.reportTracks)}">
 <rect class="frame" x="0.5" y="0.5" width="${W - 1}" height="${H - 1}"/>${paths}</svg><figcaption>${width} × ${height} px</figcaption><ul class="legend">${legend}</ul></figure>`
   }
@@ -140,7 +140,7 @@ ${VideoAnalysisReportHtml.world(report, m, language)}
     const head = [m.object, m.sizeOnScreen, ...(first?.atReference ? [m.atReference] : []), ...(first?.atDistances ?? []).map(a => m.atDistance.replace("{distance}", distance(a.distanceM))),
       ...(result.trueAirspeedMs !== undefined ? [m.groundSpeed, m.stillHeight, m.sizeThere] : [])]
     const rows = result.objects.map((o, k) => {
-      const cells = [`<td><i class="swatch" style="background:${seriesColour(k, false)}"></i>${e(o.label)}</td>`, `<td class="n">${o.sizePx === undefined ? "–" : `${d(1).format(o.sizePx)} px`}</td>`]
+      const cells = [`<td>${SeriesStyle.swatch(k)}${e(o.label)}</td>`, `<td class="n">${o.sizePx === undefined ? "–" : `${d(1).format(o.sizePx)} px`}</td>`]
       if (o.atReference) cells.push(`<td class="n">${speed(o.atReference.speedMs)} · ${size(o.atReference.sizeM)}</td>`)
       for (const at of o.atDistances) cells.push(`<td class="n">${speed(at.speedMs)} · ${size(at.sizeM)}</td>`)
       if (result.trueAirspeedMs !== undefined) {

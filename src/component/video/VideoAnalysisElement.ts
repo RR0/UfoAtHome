@@ -6,7 +6,7 @@ import type { VideoAnalysisMessages } from "../messages/VideoAnalysisMessages.js
 import { UFO_SUPPORTED_LANGUAGES, VIDEO_ANALYSIS_MESSAGES, type UfoLanguage } from "../messages/index.js"
 import { PointTracks, type PointTrack } from "../../engine/video/PointTracks.js"
 import { TrackMeasures, type Beat, type TrackMeasure } from "../../engine/video/TrackMeasures.js"
-import { SpectrumChart, seriesColour } from "./SpectrumChart.js"
+import { SeriesStyle, SpectrumChart } from "./SpectrumChart.js"
 import { Kinematics, type WorldInputs } from "../../engine/video/Kinematics.js"
 import type { AnalysedFrame, VideoAnalysis, VideoMeta } from "./VideoAnalysis.js"
 
@@ -69,7 +69,6 @@ section.world .form output { color: var(--ink-dim, inherit); }
 :where(button:disabled) { opacity: .5; cursor: default; }
 table.measures th button.sort { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; white-space: nowrap; }
 table.measures th button.sort:hover, table.measures th[aria-sort] button.sort { text-decoration: underline; text-underline-offset: 2px; }
-table.measures i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--colour); }
 h3 { margin: 0 0 8px; font-size: 14px; }
 `
 
@@ -472,7 +471,7 @@ h3 { margin: 0 0 8px; font-size: 14px; }
 
   /** The colour a track is drawn in over the video: its series colour (see SpectrumChart), the light steps, which a grey picture shows. */
   private static colourOf(k: number): string {
-    return seriesColour(k, false)
+    return SeriesStyle.colour(k)
   }
 
   /** The table of what is measured of each object, and the chart of their light's spectra. */
@@ -554,13 +553,11 @@ h3 { margin: 0 0 8px; font-size: 14px; }
     for (const { k, cells } of rows) {
       const row = body.insertRow()
       const name = row.insertCell()
-      const swatch = document.createElement("i")
-      // Its colour is the object's, wherever the sort puts its row.
-      swatch.style.setProperty("--colour", VideoAnalysisElement.colourOf(k))
-      name.append(swatch, cells[0][0])
+      // Its line is the object's, wherever the sort puts its row.
+      name.append(SeriesStyle.swatchElement(k), cells[0][0])
       for (const [text] of cells.slice(1)) row.insertCell().textContent = text
     }
-    this.chart.show(this.measures, { frequency: m.frequency, title: m.spectrum })
+    this.chart.show(this.measures, { frequency: m.frequency, title: m.spectrum, language: this.language })
     this.showWorld()
   }
 
@@ -650,9 +647,7 @@ h3 { margin: 0 0 8px; font-size: 14px; }
     world.objects.forEach((object, k) => {
       const row = body.insertRow()
       const name = row.insertCell()
-      const swatch = document.createElement("i")
-      swatch.style.setProperty("--colour", VideoAnalysisElement.colourOf(k))
-      name.append(swatch, object.label)
+      name.append(SeriesStyle.swatchElement(k), object.label)
       row.insertCell().textContent = object.sizePx === undefined ? "–" : `${decimals(1).format(object.sizePx)} px`
       if (object.atReference) row.insertCell().textContent = `${speedText(object.atReference.speedMs)} · ${sizeText(object.atReference.sizeM)}`
       for (const at of object.atDistances) row.insertCell().textContent = `${speedText(at.speedMs)} · ${sizeText(at.sizeM)}`
@@ -711,7 +706,7 @@ h3 { margin: 0 0 8px; font-size: 14px; }
       const colour = VideoAnalysisElement.colourOf(k)
       context.strokeStyle = colour
       context.fillStyle = colour
-      context.setLineDash([])
+      context.setLineDash(SeriesStyle.dash(k).map(length => length * context.lineWidth / 2))
       context.beginPath()
       track.samples.slice(Math.max(0, at - trail), at + 1).forEach((sample, i) => i ? context.lineTo(sample.x, sample.y) : context.moveTo(sample.x, sample.y))
       context.globalAlpha = 0.6

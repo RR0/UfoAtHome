@@ -4,7 +4,7 @@ import type { SaidText } from "../../engine/model/SaidText.js"
 import { SightingShapes } from "../../engine/persistence/SightingShapes.js"
 import { createOval } from "../../engine/shape/Shape.js"
 import { TrackShapes } from "../../engine/video/TrackShapes.js"
-import { seriesColour } from "./SpectrumChart.js"
+import { SeriesStyle } from "./SpectrumChart.js"
 import type { VideoAnalysisResult } from "./VideoAnalysisElement.js"
 
 /**
@@ -23,7 +23,7 @@ export function addTracksToAccount(sighting: Sighting, reference: SceneReference
                                    titleOf: (label: string) => SaidText): number {
   const shapes = TrackShapes.of(result.tracks, result.measures, reference, result.width, result.height).filter(shape => shape.keys.length > 0)
   shapes.forEach((shape, k) => {
-    const oval = createOval({ x: 0, y: 0, width: 1, height: 1 }, seriesColour(k, false))
+    const oval = createOval({ x: 0, y: 0, width: 1, height: 1 }, SeriesStyle.colour(k))
     const title = titleOf(shape.label)
     for (const key of shape.keys) {
       sighting.timeline.addKeyframe(key.t, [{ sourceId: ids[k], shape: { ...oval, title, aim: key.aim, angular: key.angular } }])
