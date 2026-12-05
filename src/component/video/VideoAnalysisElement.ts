@@ -29,6 +29,8 @@ export interface VideoAnalysisResult {
  */
 export class VideoAnalysisElement extends HTMLElement {
   static readonly TAG = "rr0-video-analysis"
+  /** The shortest an object is seen, in seconds, for its track to be kept unless the reader says otherwise: about PointTracks.DEFAULT_MIN_SEEN frames at 30 per second. */
+  static readonly DEFAULT_MIN_SEEN_S = 0.3
 
   private static readonly CSS = `
 :host { display: block; font-size: 13px; line-height: 1.4; color: var(--ink, inherit); }
@@ -43,8 +45,6 @@ video { display: block; max-width: 100%; }
 .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .status { margin: 6px 0 0; color: var(--ink-dim, inherit); min-height: 1.4em; }
 .error { color: var(--error, #d64545); }
-ul.tracks { margin: 4px 0 0; padding: 0 0 0 1.2em; columns: 2; }
-ul.tracks li::marker { color: var(--colour); }
 table.measures { border-collapse: collapse; margin: 10px 0 0; font-variant-numeric: tabular-nums; }
 table.measures caption { text-align: left; font-weight: 600; margin: 0 0 4px; }
 table.measures th, table.measures td { padding: 2px 8px; text-align: right; border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent); }
@@ -75,7 +75,6 @@ h3 { margin: 0 0 8px; font-size: 14px; }
   private readonly objectsInput = document.createElement("input")
   private readonly minSeenInput = document.createElement("input")
   private readonly heldInput = document.createElement("input")
-  private readonly trackList = document.createElement("ul")
   private tracks: PointTrack[] = []
   private measures: TrackMeasure[] = []
   /** The column the table of measures is sorted by (its index among the named columns), and which way; the objects' own order by default. */
@@ -158,6 +157,9 @@ h3 { margin: 0 0 8px; font-size: 14px; }
     this.minSeenInput.type = "number"
     this.minSeenInput.min = "0"
     this.minSeenInput.step = "0.1"
+    // Always said: what is kept when nothing else is asked for is shown, not implied by a blank.
+    this.minSeenInput.required = true
+    this.minSeenInput.value = String(VideoAnalysisElement.DEFAULT_MIN_SEEN_S)
     this.minSeenInput.addEventListener("input", () => {
       this.boundMinSeen()
       this.follow()
@@ -296,7 +298,7 @@ h3 { margin: 0 0 8px; font-size: 14px; }
       label(m.to, this.toInput, "s", m.toHint),
       label(m.polarity, this.polaritySelect, undefined, m.polarityHint),
       label(m.objects, this.objectsInput, undefined, m.objectsHint),
-      label(m.minSeen, this.minSeenInput, "s", m.minSeenHint.replace("{frames}", String(PointTracks.DEFAULT_MIN_SEEN))),
+      label(m.minSeen, this.minSeenInput, "s", m.minSeenHint),
       VideoAnalysisElement.checkbox(this.heldInput, m.heldBackground, m.heldBackgroundHint),
       this.runButton
     )
@@ -307,7 +309,6 @@ h3 { margin: 0 0 8px; font-size: 14px; }
     this.progress.setAttribute("role", "status")
     stage.append(this.video, this.overlay, this.progress)
     this.status.className = "status"
-    this.trackList.className = "tracks"
     this.table.className = "measures"
     const worldHeading = document.createElement("h4")
     worldHeading.append(m.world, HintElement.of(m.worldHint))
@@ -329,7 +330,7 @@ h3 { margin: 0 0 8px; font-size: 14px; }
         label(m.cameraHeight, this.cameraHeightInput, "m"), label(m.cameraDepression, this.cameraDepressionInput, "°")),
       this.worldTable)
     this.world.hidden = true
-    this.shadowRoot!.replaceChildren(style, heading, form, this.metadata, stage, this.status, this.addButton, this.trackList, this.table, this.chart.element, this.world, this.exportBar)
+    this.shadowRoot!.replaceChildren(style, heading, form, this.metadata, stage, this.status, this.addButton, this.table, this.chart.element, this.world, this.exportBar)
     this.chart.element.hidden = true
   }
 
@@ -405,23 +406,14 @@ h3 { margin: 0 0 8px; font-size: 14px; }
       .replace("{most}", String(counts.length ? Math.max(...counts) : 0))
   }
 
-  /** Follows the points of the frames analysed into tracks (see PointTracks), as many as are looked for, and lists them. */
+  /** Follows the points of the frames analysed into tracks (see PointTracks), as many as are looked for. */
   private follow(): void {
     const m = this.messages
     const objects = this.objectsInput.value === "" ? undefined : Math.max(1, Math.round(Number(this.objectsInput.value)))
-    const minSeenS = this.minSeenS()
     // Said in seconds, counted in frames: the same duration whatever the video's frame rate.
-    const minSeen = minSeenS === undefined ? undefined : Math.max(1, Math.round(minSeenS * (this.meta?.frameRate || 30)))
+    const minSeen = Math.max(1, Math.round(this.minSeenS() * (this.meta?.frameRate || 30)))
     this.tracks = this.frames.length ? PointTracks.follow(this.frames, { objects, minSeen }) : []
-    this.trackList.replaceChildren()
     if (m && this.tracks.length) {
-      const total = this.frames.length
-      this.trackList.append(...this.tracks.map((track, k) => {
-        const item = document.createElement("li")
-        item.style.setProperty("--colour", VideoAnalysisElement.colourOf(k))
-        item.textContent = m.trackSeen.replace("{label}", track.label).replace("{seen}", String(track.seen)).replace("{frames}", String(total))
-        return item
-      }))
       this.status.textContent = m.tracked.replace("{count}", String(this.tracks.length))
     }
     this.measures = this.tracks.length ? TrackMeasures.of(this.tracks, this.meta?.frameRate || 30) : []
@@ -460,9 +452,9 @@ h3 { margin: 0 0 8px; font-size: 14px; }
   }
 
   /** The shortest an object must be seen for its track to be kept, in seconds, when said. */
-  private minSeenS(): number | undefined {
+  private minSeenS(): number {
     const value = Number(this.minSeenInput.value)
-    return this.minSeenInput.value === "" || !Number.isFinite(value) || value < 0 ? undefined : value
+    return this.minSeenInput.value === "" || !Number.isFinite(value) || value < 0 ? VideoAnalysisElement.DEFAULT_MIN_SEEN_S : value
   }
 
   /** The colour a track is drawn in over the video: its series colour (see SpectrumChart), the light steps, which a grey picture shows. */
@@ -484,7 +476,7 @@ h3 { margin: 0 0 8px; font-size: 14px; }
     const times = (beat?: Beat) => beat ? `×${number(0).format(beat.prominence)}` : "–"
     const px = (value?: number) => value === undefined ? "–" : `${number(2).format(value)} px`
     const caption = this.table.createCaption()
-    caption.append(m.measures, HintElement.of(m.measuresHint))
+    caption.append(m.measuresOf.replace("{count}", String(this.measures.length)), HintElement.of(m.measuresHint))
     const head = this.table.createTHead()
     const groups = head.insertRow()
     const cell = (row: HTMLTableRowElement, text: string, span = 1) => {
@@ -496,6 +488,7 @@ h3 { margin: 0 0 8px; font-size: 14px; }
     cell(groups, "")
     cell(groups, "")
     cell(groups, "")
+    cell(groups, "")
     cell(groups, m.light, 4)
     cell(groups, m.size)
     cell(groups, m.position, 2)
@@ -503,10 +496,12 @@ h3 { margin: 0 0 8px; font-size: 14px; }
     const frameRate = this.meta?.frameRate || 30
     const rows = this.measures.map((measure, k) => {
       const b = measure.brightness
-      const seenS = (this.tracks.find(track => track.label === measure.label)?.seen ?? 0) / frameRate
+      const seen = this.tracks.find(track => track.label === measure.label)?.seen ?? 0
+      const seenS = seen / frameRate
       const cells: [string, number | undefined][] = [
         [measure.label, k],
         [m.seconds.replace("{s}", number(1).format(seenS)), seenS],
+        [number(0).format(seen), seen],
         [`${number(0).format(measure.rate.speedPxS)} px/s`, measure.rate.speedPxS],
         [hz(b), b?.hz], [percent(b?.amplitude), b?.amplitude], [times(b), b?.prominence], [percent(b?.halfShare), b?.halfShare],
         [hz(measure.size), measure.size?.hz],
@@ -515,7 +510,7 @@ h3 { margin: 0 0 8px; font-size: 14px; }
       return { k, cells }
     })
     const names = head.insertRow()
-    const labels = [m.object, m.seenFor, m.rate, m.lightBeat, m.amplitude, m.standsOut, m.half, m.sizeBeat, m.atBeat, m.atHalf]
+    const labels = [m.object, m.seenFor, m.seenFrames, m.rate, m.lightBeat, m.amplitude, m.standsOut, m.half, m.sizeBeat, m.atBeat, m.atHalf]
     labels.forEach((label, column) => {
       const th = document.createElement("th")
       th.scope = "col"
@@ -566,7 +561,7 @@ h3 { margin: 0 0 8px; font-size: 14px; }
       options: { polarity: this.polaritySelect.value === "dark" ? "dark" as const : "light" as const },
       ...(this.heldInput.checked ? { heldBackground: true } : {}),
       ...(objects !== undefined ? { objects } : {}),
-      ...(this.minSeenS() !== undefined ? { minSeenS: this.minSeenS() } : {}),
+      minSeenS: this.minSeenS(),
       analysedAt: new Date().toISOString(),
       software: `UfoAtHome ${__APP_VERSION__}`
     }

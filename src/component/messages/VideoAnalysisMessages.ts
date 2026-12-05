@@ -17,8 +17,8 @@ export interface VideoAnalysisMessages extends InputFileMessages {
   minSeenHint: string
   /** "{count}" objects followed. */
   tracked: string
-  /** "{label}" seen in "{seen}" frames of "{frames}". */
-  trackSeen: string
+  /** The column of how many frames an object was seen in. */
+  seenFrames: string
   analyse: string
   stop: string
   /** "{done}" frames read of "{total}". */
@@ -30,6 +30,8 @@ export interface VideoAnalysisMessages extends InputFileMessages {
   failed: string
   hint: string
   measures: string
+  /** The measures table's caption: of the "{count}" objects followed. */
+  measuresOf: string
   object: string
   rate: string
   /** How long an object is seen: its column, then the value ({s} seconds). */
