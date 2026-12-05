@@ -699,10 +699,10 @@ export const html = `
     </div>
     <div class="form-section" data-fold="all">
     <h3 class="section-title"><span id="label-section-pose"></span></h3>
-    <label><span id="label-reference-heading"></span> <input id="referenceHeading" class="reference-field" type="number" min="0" max="360" step="0.1"/> &deg;</label>
-    <label><span id="label-reference-pitch"></span> <input id="referencePitch" class="reference-field" type="number" min="-90" max="90" step="0.1"/> &deg;</label>
-    <label><span id="label-reference-roll"></span> <input id="referenceRoll" class="reference-field" type="number" min="-180" max="180" step="0.1"/> &deg;</label>
-    <label><span id="label-reference-fov"></span> <input id="referenceFov" class="reference-field" type="number" min="1" max="179" step="0.1"/> &deg;</label>
+    <label><span id="label-reference-heading"></span> <input id="referenceHeading" class="reference-field" type="number" min="0" max="360" step="any"/> &deg;</label>
+    <label><span id="label-reference-pitch"></span> <input id="referencePitch" class="reference-field" type="number" min="-90" max="90" step="any"/> &deg;</label>
+    <label><span id="label-reference-roll"></span> <input id="referenceRoll" class="reference-field" type="number" min="-180" max="180" step="any"/> &deg;</label>
+    <label><span id="label-reference-fov"></span> <input id="referenceFov" class="reference-field" type="number" min="0.01" max="179" step="any"/> &deg;</label>
     <button id="reference-use-pose" type="button"></button>
     <button id="reference-remove-key" type="button" hidden></button>
     <!-- Lining the picture up on the rendered scene, by hand and by landmarks — see

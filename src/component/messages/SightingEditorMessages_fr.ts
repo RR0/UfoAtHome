@@ -435,7 +435,7 @@ export const sightingEditorMessages_fr: SightingEditorMessages = {
   referenceLandmarkScene: "Repère {n} : cliquez le même point dans le rendu",
   referenceLandmarkOffPicture: "Ce clic ne tombe pas sur la photo",
   referenceNotLoaded: "La photo n'est pas encore arrivée",
-  referenceLandmarksFit: "{n} repères — écart moyen {deg}°",
+  referenceLandmarksFit: "{n} repères, écart moyen {deg}°",
   referenceLandmarks: "Repères",
   addReferenceLandmark: "Ajouter un repère",
   deleteReferenceLandmark: "Supprimer le repère",

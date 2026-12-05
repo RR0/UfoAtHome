@@ -5229,7 +5229,8 @@ export class SightingEditorElement extends HTMLElement {
   private registrationShown(reference: SceneReference): ReferenceRegistration {
     if (!reference.registrationTrack?.length) return reference.registration
     const { headingDeg, pitchDeg, rollDeg, fovDeg } = ReferenceTimeline.registrationAt(reference, this.ufoElement.currentTime)
-    return { headingDeg: this.rounded(headingDeg), pitchDeg: this.rounded(pitchDeg), rollDeg: rollDeg === undefined ? undefined : this.rounded(rollDeg), fovDeg: this.rounded(fovDeg) }
+    const r = (value: number) => this.poseRounded(value, fovDeg)
+    return { headingDeg: r(headingDeg), pitchDeg: r(pitchDeg), rollDeg: rollDeg === undefined ? undefined : r(rollDeg), fovDeg: r(fovDeg) }
   }
 
   private showRegistration({ headingDeg, pitchDeg, rollDeg, fovDeg }: ReferenceRegistration): void {
@@ -5311,7 +5312,7 @@ export class SightingEditorElement extends HTMLElement {
         headingDeg,
         pitchDeg: Number(this.referencePitchInput.value) || 0,
         rollDeg: Number(this.referenceRollInput.value) || undefined,
-        fovDeg: Math.min(179, Math.max(1, Number(this.referenceFovInput.value) || DEFAULT_REFERENCE_FOV_DEG))
+        fovDeg: Math.min(179, Math.max(SightingEditorElement.MIN_REFERENCE_FOV_DEG, Number(this.referenceFovInput.value) || DEFAULT_REFERENCE_FOV_DEG))
       }
       const old = this.registrationShown(reference)
       const registered = registration.headingDeg !== old.headingDeg || registration.pitchDeg !== old.pitchDeg ||
@@ -5382,10 +5383,11 @@ export class SightingEditorElement extends HTMLElement {
   private useObserverPoseForReference(): void {
     const pose = resolveObserverPoseAt(this.ufoElement.sighting, this.ufoElement.currentTime)
     if (!pose) return
-    this.referenceHeadingInput.value = String(this.rounded(pose.headingDeg ?? 0))
-    this.referencePitchInput.value = String(this.rounded(pose.pitchDeg))
-    this.referenceRollInput.value = String(this.rounded(ReferenceTimeline.rollOfPicture(pose.rollDeg) ?? 0))
-    this.referenceFovInput.value = String(this.rounded(pose.fovDeg))
+    const r = (value: number) => this.poseRounded(value, pose.fovDeg)
+    this.referenceHeadingInput.value = String(r(pose.headingDeg ?? 0))
+    this.referencePitchInput.value = String(r(pose.pitchDeg))
+    this.referenceRollInput.value = String(r(ReferenceTimeline.rollOfPicture(pose.rollDeg) ?? 0))
+    this.referenceFovInput.value = String(r(pose.fovDeg))
     this.updateReference()
   }
 
@@ -5599,8 +5601,9 @@ export class SightingEditorElement extends HTMLElement {
     if (!state.moved && Math.hypot(dx, dy) < 3) return
     state.moved = true
     const degPerPx = this.currentFovDeg() / this.ufoElement.canvasElement.height
-    this.referenceHeadingInput.value = String(this.rounded(state.startHeadingDeg + dx * degPerPx))
-    this.referencePitchInput.value = String(this.rounded(Math.max(-90, Math.min(90, state.startPitchDeg - dy * degPerPx))))
+    const fov = this.pictureFovDeg()
+    this.referenceHeadingInput.value = String(this.poseRounded(state.startHeadingDeg + dx * degPerPx, fov))
+    this.referencePitchInput.value = String(this.poseRounded(Math.max(-90, Math.min(90, state.startPitchDeg - dy * degPerPx)), fov))
     this.updateReference()
   }
 
@@ -5632,8 +5635,8 @@ export class SightingEditorElement extends HTMLElement {
     event.preventDefault()
     const fov = Number(this.referenceFovInput.value) || DEFAULT_REFERENCE_FOV_DEG
     // A notch is a twentieth: fine enough to line a horizon up, quick enough to cross the range.
-    const next = Math.min(179, Math.max(1, fov * Math.exp(Math.sign(event.deltaY) * 0.05)))
-    this.referenceFovInput.value = String(this.rounded(next))
+    const next = Math.min(179, Math.max(SightingEditorElement.MIN_REFERENCE_FOV_DEG, fov * Math.exp(Math.sign(event.deltaY) * 0.05)))
+    this.referenceFovInput.value = String(this.poseRounded(next, next))
     this.updateReference()
   }
 
@@ -5718,10 +5721,11 @@ export class SightingEditorElement extends HTMLElement {
     const fit = this.pictureRegistration!.solve(landmarks, aspect, reference.registration.fovDeg)
     if (fit) {
       this.referenceFit = { n: landmarks.length, residualDeg: fit.residualDeg }
-      this.referenceHeadingInput.value = String(this.rounded(fit.registration.headingDeg))
-      this.referencePitchInput.value = String(this.rounded(fit.registration.pitchDeg))
-      this.referenceRollInput.value = String(this.rounded(fit.registration.rollDeg ?? 0))
-      this.referenceFovInput.value = String(this.rounded(fit.registration.fovDeg))
+      const r = (value: number) => this.poseRounded(value, fit.registration.fovDeg)
+      this.referenceHeadingInput.value = String(r(fit.registration.headingDeg))
+      this.referencePitchInput.value = String(r(fit.registration.pitchDeg))
+      this.referenceRollInput.value = String(r(fit.registration.rollDeg ?? 0))
+      this.referenceFovInput.value = String(r(fit.registration.fovDeg))
       this.updateReference()
     } else {
       this.referenceFit = undefined
@@ -5752,7 +5756,7 @@ export class SightingEditorElement extends HTMLElement {
     for (const [index, landmark] of landmarks.entries()) {
       const option = document.createElement("option")
       option.value = landmark.id
-      const residual = reference && aspect !== undefined ? ` · ${this.landmarkResidualDeg(landmark, reference, aspect).toFixed(1)}°` : ""
+      const residual = reference && aspect !== undefined ? ` · ${this.poseText(this.landmarkResidualDeg(landmark, reference, aspect), reference.registration.fovDeg)}°` : ""
       option.textContent = this.landmarkLabel(landmark, index) + residual
       this.referenceLandmarksSelect.appendChild(option)
     }
@@ -5784,7 +5788,7 @@ export class SightingEditorElement extends HTMLElement {
     const reference = this.currentReference()
     const aspect = reference ? this.pictureAspect(reference.id) : undefined
     if (option && index >= 0) {
-      const residual = reference && aspect !== undefined ? ` · ${this.landmarkResidualDeg(landmarks[index]!, reference, aspect).toFixed(1)}°` : ""
+      const residual = reference && aspect !== undefined ? ` · ${this.poseText(this.landmarkResidualDeg(landmarks[index]!, reference, aspect), reference.registration.fovDeg)}°` : ""
       option.textContent = this.landmarkLabel(landmarks[index]!, index) + residual
     }
     this.ufoElement.refresh()
@@ -5811,7 +5815,7 @@ export class SightingEditorElement extends HTMLElement {
     const hint = this.landmarkHint()
     this.referenceStatus.textContent = this.messages.referenceRegisterHint
     this.referenceLandmarkStatus.textContent = hint
-      ?? (this.referenceFit ? this.messages.referenceLandmarksFit.replace("{n}", String(this.referenceFit.n)).replace("{deg}", this.referenceFit.residualDeg.toFixed(1)) : "")
+      ?? (this.referenceFit ? this.messages.referenceLandmarksFit.replace("{n}", String(this.referenceFit.n)).replace("{deg}", this.poseText(this.referenceFit.residualDeg, this.pictureFovDeg())) : "")
     // The "+" stays pressed while its two clicks are awaited.
     this.addReferenceLandmarkButton.setAttribute("aria-pressed", String(hint !== undefined))
   }
@@ -5907,7 +5911,7 @@ export class SightingEditorElement extends HTMLElement {
     const rationale = this.messages.referenceAdoptRationale
       .replace("{title}", this.referenceLabel(reference))
       .replace("{n}", String(this.currentLandmarks().length))
-      .replace("{deg}", (this.referenceFit?.residualDeg ?? 0).toFixed(1))
+      .replace("{deg}", this.poseText(this.referenceFit?.residualDeg ?? 0, this.pictureFovDeg()))
     const values: [string, number][] = [["headingDeg", headingDeg], ["pitchDeg", pitchDeg], ["rollDeg", rollDeg ?? 0]]
     for (const [field, value] of values) {
       this.ufoElement.sighting.provenance.set(`observerTrack.keyframes.${index}.pose.${field}`, { basis: "derived", rationale, of: this.rounded(value) })
@@ -12838,6 +12842,34 @@ export class SightingEditorElement extends HTMLElement {
    * is roughly one pixel across this canvas, so nothing visible is lost. */
   private rounded(value: number): number {
     return Math.round(value * 10) / 10
+  }
+
+  /** The narrowest a picture's field is taken as, degrees: a long lens on a targeting pod is a fraction of a degree. */
+  private static readonly MIN_REFERENCE_FOV_DEG = 0.01
+
+  /**
+   * How many decimals a picture's pose is worth for its field: a hundredth of the field at least, a tenth of a degree for a wide picture,
+   * thousandths for a pod's half-degree field, whose tenth of a degree is a fifth of the picture.
+   */
+  private poseDecimals(fovDeg: number): number {
+    return Math.max(1, Math.ceil(-Math.log10(Math.max(fovDeg, SightingEditorElement.MIN_REFERENCE_FOV_DEG) / 100)))
+  }
+
+  /** A picture's angle (its heading, pitch, roll or field) rounded as finely as its field asks (see poseDecimals). */
+  private poseRounded(value: number, fovDeg: number): number {
+    const scale = 10 ** this.poseDecimals(fovDeg)
+    return Math.round(value * scale) / scale
+  }
+
+  /** The selected picture's field as shown, degrees. */
+  private pictureFovDeg(): number {
+    return this.currentReference()?.registration.fovDeg ?? DEFAULT_REFERENCE_FOV_DEG
+  }
+
+  /** An angle on a picture as words, "0,012", as finely as its field asks. */
+  private poseText(value: number, fovDeg: number): string {
+    const digits = this.poseDecimals(fovDeg)
+    return value.toLocaleString(this.language, { minimumFractionDigits: digits, maximumFractionDigits: digits })
   }
 
   private lookAtDecor(): void {
