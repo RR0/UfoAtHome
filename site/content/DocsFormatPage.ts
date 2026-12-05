@@ -210,10 +210,10 @@ ${this.useCases.grid(this.useCases.observationCards("en"))}
     <table>
       <tr><th>Field</th><th>Meaning</th></tr>
       <tr><td><code>value</code></td><td>The value itself, as it would be written bare</td></tr>
-      <tr><td><code>basis</code></td><td>What kind of value it is (<a href="#basis">see below</a>)</td></tr>
+      <tr><td><a href="#basis"><code>basis</code></a></td><td>What kind of value it is</td></tr>
       <tr><td><code>rationale</code></td><td>Why, or how it was worked out: one string, or one per language (<code>{ "fr": "…", "en": "…" }</code>), since a report on the case is read in its reader's language</td></tr>
-      <tr><td><code>source</code></td><td>Which thing it rests on, the one somebody would go and look at (<a href="#source">see below</a>)</td></tr>
-      <tr><td><code>how</code></td><td>How the witness came by it, which decides how far off it may be (<a href="#how">see below</a>)</td></tr>
+      <tr><td><a href="#source"><code>source</code></a></td><td>Which thing it rests on, the one somebody would go and look at</td></tr>
+      <tr><td><a href="#how"><code>how</code></a></td><td>How the witness came by it, which decides how far off it may be</td></tr>
       <tr><td><code>range</code></td><td>How far what is known lets it be: a number's least and greatest (<code>[50, 52]</code>), <code>null</code> on a side nothing bounds (<code>[350, null]</code>), or a time's EDTF interval (<code>"1976-06/1976-07"</code>). A reading may move the value within it, and contradicts what is known beyond it. Without one, a stated or derived value is what is known, and an assumed one is free</td></tr>
     </table>
     </div>
@@ -505,10 +505,10 @@ ${this.useCases.grid(this.useCases.observationCards("fr"))}
     <table>
       <tr><th>Champ</th><th>Signification</th></tr>
       <tr><td><code>value</code></td><td>La valeur elle-même, telle qu'elle s'écrirait nue</td></tr>
-      <tr><td><code>basis</code></td><td>Quel type de valeur c'est (<a href="#basis">voir ci-dessous</a>)</td></tr>
+      <tr><td><a href="#basis"><code>basis</code></a></td><td>Quel type de valeur c'est</td></tr>
       <tr><td><code>rationale</code></td><td>Pourquoi, ou comment elle a été établie : une chaîne, ou une par langue (<code>{ "fr": "…", "en": "…" }</code>), car un rapport sur le cas se lit dans la langue de son lecteur</td></tr>
-      <tr><td><code>source</code></td><td>Sur quoi elle repose, ce qu'on irait regarder (<a href="#source">voir ci-dessous</a>)</td></tr>
-      <tr><td><code>how</code></td><td>Comment le témoin l'a obtenue, ce qui décide de combien elle peut s'écarter (<a href="#how">voir ci-dessous</a>)</td></tr>
+      <tr><td><a href="#source"><code>source</code></a></td><td>Sur quoi elle repose, ce qu'on irait regarder</td></tr>
+      <tr><td><a href="#how"><code>how</code></a></td><td>Comment le témoin l'a obtenue, ce qui décide de combien elle peut s'écarter</td></tr>
       <tr><td><code>range</code></td><td>Jusqu'où ce qu'on sait la laisse aller : le plus petit et le plus grand d'un nombre (<code>[50, 52]</code>), <code>null</code> du côté que rien ne borne (<code>[350, null]</code>), ou l'intervalle EDTF d'une date (<code>"1976-06/1976-07"</code>). Une lecture peut déplacer la valeur à l'intérieur, et contredit ce qu'on sait au-delà. Sans lui, une valeur dite ou déduite est ce qu'on sait, une valeur supposée est libre</td></tr>
     </table>
     </div>
@@ -803,10 +803,10 @@ ${this.useCases.grid(this.useCases.observationCards("es"))}
     <table>
       <tr><th>Campo</th><th>Significado</th></tr>
       <tr><td><code>value</code></td><td>El propio valor, tal como se escribiría desnudo</td></tr>
-      <tr><td><code>basis</code></td><td>Qué tipo de valor es (<a href="#basis">ver abajo</a>)</td></tr>
+      <tr><td><a href="#basis"><code>basis</code></a></td><td>Qué tipo de valor es</td></tr>
       <tr><td><code>rationale</code></td><td>Por qué, o cómo se obtuvo: una cadena, o una por idioma (<code>{ "fr": "…", "en": "…" }</code>), pues un informe sobre el caso se lee en el idioma de su lector</td></tr>
-      <tr><td><code>source</code></td><td>En qué se basa, lo que alguien iría a consultar (<a href="#source">ver abajo</a>)</td></tr>
-      <tr><td><code>how</code></td><td>Cómo lo obtuvo el testigo, lo que decide cuánto puede desviarse (<a href="#how">ver abajo</a>)</td></tr>
+      <tr><td><a href="#source"><code>source</code></a></td><td>En qué se basa, lo que alguien iría a consultar</td></tr>
+      <tr><td><a href="#how"><code>how</code></a></td><td>Cómo lo obtuvo el testigo, lo que decide cuánto puede desviarse</td></tr>
       <tr><td><code>range</code></td><td>Hasta dónde lo deja ir lo que se sabe: el menor y el mayor de un número (<code>[50, 52]</code>), <code>null</code> del lado que nada acota (<code>[350, null]</code>), o el intervalo EDTF de una fecha (<code>"1976-06/1976-07"</code>). Una lectura puede mover el valor dentro de él, y contradice lo que se sabe más allá. Sin él, un valor dicho o deducido es lo que se sabe, y uno supuesto es libre</td></tr>
     </table>
     </div>
@@ -1101,10 +1101,10 @@ ${this.useCases.grid(this.useCases.observationCards("it"))}
     <table>
       <tr><th>Campo</th><th>Significato</th></tr>
       <tr><td><code>value</code></td><td>Il valore stesso, come si scriverebbe nudo</td></tr>
-      <tr><td><code>basis</code></td><td>Che tipo di valore è (<a href="#basis">vedi sotto</a>)</td></tr>
+      <tr><td><a href="#basis"><code>basis</code></a></td><td>Che tipo di valore è</td></tr>
       <tr><td><code>rationale</code></td><td>Perché, o come è stato ricavato: una stringa, o una per lingua (<code>{ "fr": "…", "en": "…" }</code>), perché un rapporto sul caso si legge nella lingua di chi lo legge</td></tr>
-      <tr><td><code>source</code></td><td>Su che cosa si fonda, ciò che qualcuno andrebbe a consultare (<a href="#source">vedi sotto</a>)</td></tr>
-      <tr><td><code>how</code></td><td>Come il testimone l'ha ottenuto, il che decide di quanto può scostarsi (<a href="#how">vedi sotto</a>)</td></tr>
+      <tr><td><a href="#source"><code>source</code></a></td><td>Su che cosa si fonda, ciò che qualcuno andrebbe a consultare</td></tr>
+      <tr><td><a href="#how"><code>how</code></a></td><td>Come il testimone l'ha ottenuto, il che decide di quanto può scostarsi</td></tr>
       <tr><td><code>range</code></td><td>Fin dove ciò che si sa lo lascia andare: il minimo e il massimo di un numero (<code>[50, 52]</code>), <code>null</code> dal lato che nulla limita (<code>[350, null]</code>), o l'intervallo EDTF di una data (<code>"1976-06/1976-07"</code>). Una lettura può spostare il valore al suo interno, e contraddice ciò che si sa al di là. Senza di esso, un valore detto o ricavato è ciò che si sa, e uno supposto è libero</td></tr>
     </table>
     </div>
