@@ -131,8 +131,10 @@ export class GroundPlume {
     void main() {
       vec4 viewPosition = modelViewMatrix * vec4(position, 1.0);
       // Metres across at this distance, in pixels of the target: what three's own point attenuation
-      // computes, made exact for the projection in use.
-      gl_PointSize = max(1.0, size * uHalfHeight * projectionMatrix[1][1] / max(0.1, -viewPosition.z));
+      // computes, made exact for the projection in use. Its magnitude: a cube's face cameras have a field of -90°, which flips the
+      // picture and the sign with it, and a wide field drawn through them (fullscreen on a phone held upright) had every plume down
+      // to a single pixel.
+      gl_PointSize = max(1.0, size * uHalfHeight * abs(projectionMatrix[1][1]) / max(0.1, -viewPosition.z));
       vAlpha = alpha;
       gl_Position = projectionMatrix * viewPosition;
     }
