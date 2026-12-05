@@ -65,6 +65,7 @@ h3 { margin: 0 0 8px; font-size: 14px; }
   private readonly toInput = document.createElement("input")
   private readonly polaritySelect = document.createElement("select")
   private readonly objectsInput = document.createElement("input")
+  private readonly minSeenInput = document.createElement("input")
   private readonly heldInput = document.createElement("input")
   private readonly trackList = document.createElement("ul")
   private tracks: PointTrack[] = []
@@ -140,6 +141,10 @@ h3 { margin: 0 0 8px; font-size: 14px; }
     this.objectsInput.min = "1"
     this.objectsInput.step = "1"
     this.objectsInput.addEventListener("input", () => this.follow())
+    this.minSeenInput.type = "number"
+    this.minSeenInput.min = "0"
+    this.minSeenInput.step = "0.1"
+    this.minSeenInput.addEventListener("input", () => this.follow())
     this.distancesInput.value = "1 5 20"
     this.distancesInput.size = 14
     this.cameraIndicatedInput.type = "checkbox"
@@ -268,6 +273,7 @@ h3 { margin: 0 0 8px; font-size: 14px; }
       label(m.to, this.toInput, "s", m.toHint),
       label(m.polarity, this.polaritySelect, undefined, m.polarityHint),
       label(m.objects, this.objectsInput, undefined, m.objectsHint),
+      label(m.minSeen, this.minSeenInput, "s", m.minSeenHint.replace("{frames}", String(PointTracks.DEFAULT_MIN_SEEN))),
       VideoAnalysisElement.checkbox(this.heldInput, m.heldBackground, m.heldBackgroundHint),
       this.runButton
     )
@@ -361,7 +367,10 @@ h3 { margin: 0 0 8px; font-size: 14px; }
   private follow(): void {
     const m = this.messages
     const objects = this.objectsInput.value === "" ? undefined : Math.max(1, Math.round(Number(this.objectsInput.value)))
-    this.tracks = this.frames.length ? PointTracks.follow(this.frames, { objects }) : []
+    const minSeenS = this.minSeenS()
+    // Said in seconds, counted in frames: the same duration whatever the video's frame rate.
+    const minSeen = minSeenS === undefined ? undefined : Math.max(1, Math.round(minSeenS * (this.meta?.frameRate || 30)))
+    this.tracks = this.frames.length ? PointTracks.follow(this.frames, { objects, minSeen }) : []
     this.trackList.replaceChildren()
     if (m && this.tracks.length) {
       const total = this.frames.length
@@ -378,6 +387,12 @@ h3 { margin: 0 0 8px; font-size: 14px; }
     this.exportBar.hidden = this.measures.length === 0
     this.showMeasures()
     this.drawPoints()
+  }
+
+  /** The shortest an object must be seen for its track to be kept, in seconds, when said. */
+  private minSeenS(): number | undefined {
+    const value = Number(this.minSeenInput.value)
+    return this.minSeenInput.value === "" || !Number.isFinite(value) || value < 0 ? undefined : value
   }
 
   /** The colour a track is drawn in over the video: its series colour (see SpectrumChart), the light steps, which a grey picture shows. */
@@ -481,6 +496,7 @@ h3 { margin: 0 0 8px; font-size: 14px; }
       options: { polarity: this.polaritySelect.value === "dark" ? "dark" as const : "light" as const },
       ...(this.heldInput.checked ? { heldBackground: true } : {}),
       ...(objects !== undefined ? { objects } : {}),
+      ...(this.minSeenS() !== undefined ? { minSeenS: this.minSeenS() } : {}),
       analysedAt: new Date().toISOString(),
       software: `UfoAtHome ${__APP_VERSION__}`
     }

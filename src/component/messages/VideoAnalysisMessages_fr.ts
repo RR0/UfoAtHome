@@ -16,6 +16,8 @@ export const videoAnalysisMessages_fr = {
   polarityHint: "Ce qui est cherché : un point plus clair que son fond (une lumière la nuit, un point chaud en thermique blanc chaud, un point froid en noir chaud) ou plus sombre (un oiseau sur un ciel clair).",
   objects: "Combien d'objets ?",
   objectsHint: "Combien d'objets sont cherchés : on garde autant de pistes, les plus longues. Vide : toute piste qui dure.",
+  minSeen: "Vu au moins",
+  minSeenHint: "La durée la plus courte, en secondes, pendant laquelle un objet doit être vu pour que sa piste soit gardée : un reflet saisi quelques images n'est pas un objet. Vide : {frames} images.",
   tracked: "{count} objets suivis",
   trackSeen: "{label} : vu dans {seen} images sur {frames}",
   analyse: "Analyser",

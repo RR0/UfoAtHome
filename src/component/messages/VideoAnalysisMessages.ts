@@ -13,6 +13,8 @@ export interface VideoAnalysisMessages extends InputFileMessages {
   polarityHint: string
   objects: string
   objectsHint: string
+  minSeen: string
+  minSeenHint: string
   /** "{count}" objects followed. */
   tracked: string
   /** "{label}" seen in "{seen}" frames of "{frames}". */

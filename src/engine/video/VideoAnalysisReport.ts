@@ -13,6 +13,8 @@ export interface VideoAnalysisSettings {
   heldBackground?: boolean
   /** How many objects were looked for, when said. */
   objects?: number
+  /** The shortest an object was seen, in seconds, for its track to be kept, when said (see PointTracksOptions.minSeen). */
+  minSeenS?: number
   /** When it was analysed, an ISO date-time. */
   analysedAt: string
   /** The version of UfoAtHome that analysed it. */

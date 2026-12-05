@@ -16,6 +16,8 @@ export const videoAnalysisMessages_en = {
   polarityHint: "What is looked for: a point lighter than its background (a light at night, a hot point on a white-hot thermal display, a cold one on a black-hot one) or darker (a bird against a bright sky).",
   objects: "How many objects?",
   objectsHint: "How many objects are looked for: that many tracks are kept, the longest. Blank: every track that lasts.",
+  minSeen: "Seen at least",
+  minSeenHint: "The shortest an object must be seen, in seconds, for its track to be kept: a glint caught a few frames is not an object. Blank: {frames} frames.",
   tracked: "{count} objects followed",
   trackSeen: "{label}: seen in {seen} frames of {frames}",
   analyse: "Analyse",

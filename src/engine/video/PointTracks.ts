@@ -56,10 +56,13 @@ interface OpenTrack {
  * kept, the longest.
  */
 export class PointTracks {
+  /** The fewest frames a track must have seen its object in to be kept, when nothing else is said (see PointTracksOptions.minSeen). */
+  static readonly DEFAULT_MIN_SEEN = 10
+
   static follow(frames: readonly PointsFrame[], options: PointTracksOptions = {}): PointTrack[] {
     const gate = options.gatePx ?? 12
     const maxMissed = options.maxMissed ?? 8
-    const minSeen = options.minSeen ?? 10
+    const minSeen = options.minSeen ?? PointTracks.DEFAULT_MIN_SEEN
     const open: OpenTrack[] = []
     const closed: OpenTrack[] = []
     for (const frame of frames) {
