@@ -1137,7 +1137,6 @@ export class SightingEditorElement extends HTMLElement {
   private ghostsShown = true
   private readonly ghostsShownButton: HTMLButtonElement
   private readonly analysisSection: HTMLElement
-  private readonly analyseVideoButton: HTMLButtonElement
   private readonly analysisHost: HTMLElement
   /** The analysis of a video reference, once one was asked for (see openVideoAnalysis). */
   private videoAnalysis?: import("./video/VideoAnalysisElement.js").VideoAnalysisElement
@@ -1992,9 +1991,9 @@ export class SightingEditorElement extends HTMLElement {
     this.findGhostsButton.addEventListener("click", () => void this.findGhosts())
     this.ghostsShownButton = this.shadow.getElementById("reference-ghosts-shown") as HTMLButtonElement
     this.analysisSection = this.shadow.getElementById("reference-analysis-section") as HTMLElement
-    this.analyseVideoButton = this.shadow.getElementById("reference-analyse-video") as HTMLButtonElement
     this.analysisHost = this.shadow.getElementById("reference-analysis-host") as HTMLElement
-    this.analyseVideoButton.addEventListener("click", () => void this.openVideoAnalysis())
+    // The video is analysed in the section that unfolds it: the panel comes with the reference's video as soon as the section is opened.
+    new MutationObserver(() => this.showVideoAnalysis()).observe(this.analysisSection, { attributeFilter: ["data-unfolded"] })
     this.ghostsShownButton.addEventListener("click", () => {
       this.ghostsShown = !this.ghostsShown
       this.syncGhostsShown()
@@ -11296,31 +11295,35 @@ export class SightingEditorElement extends HTMLElement {
    * Opens the analysis of the video reference selected (see VideoAnalysisElement), loaded the first time, its file read from the reference's
    * address and its stretch preset to the reference's own; what it follows it offers to add to the account (see addTracksToAccount).
    */
+  /** The video analysis of the current reference, once its section is unfolded and its video could be read (see openVideoAnalysis). */
+  private showVideoAnalysis(): void {
+    const reference = this.ufoElement.sighting.references.find(candidate => candidate.id === this.currentReferenceId)
+    if (!this.analysisSection.hasAttribute("data-unfolded") || this.analysisSection.hidden || reference?.kind !== "video" || !reference.src) return
+    if (this.sceneElement.referenceFailure(reference.src) !== undefined) return
+    if (this.videoAnalysis?.isConnected && this.videoAnalysis.dataset.reference === reference.id) return
+    void this.openVideoAnalysis()
+  }
+
+  /** Opens the analysis on the current reference's video, which its own button then analyses. */
   private async openVideoAnalysis(): Promise<void> {
     const reference = this.ufoElement.sighting.references.find(candidate => candidate.id === this.currentReferenceId)
     if (!reference?.src || reference.kind !== "video") return
     const [{ VideoAnalysisElement }, { addTracksToAccount }] = await Promise.all([import("./video/VideoAnalysisElement.js"), import("./video/TracksToAccount.js")])
     this.tracksToAccount = addTracksToAccount
     const analysis = this.videoAnalysis ??= document.createElement(VideoAnalysisElement.TAG) as InstanceType<typeof VideoAnalysisElement>
-    // The video already open for this reference is analysed as it is, with the reader's settings and nothing fetched again.
-    const open = analysis.isConnected && analysis.dataset.reference === reference.id && analysis.loaded
     analysis.dataset.reference = reference.id
-    if (!open) {
-      this.analysisHost.replaceChildren(analysis)
-      await analysis.ready
-      analysis.onAdd = result => this.addVideoTracks(reference.id, result)
-      const response = await fetch(this.referenceAddress(reference.src))
-      // A missing file is not handed over as a video: a server's error page would only be "an unrecognized format".
-      if (!response.ok) {
-        analysis.load(undefined)
-        return
-      }
-      const blob = await response.blob()
-      const name = reference.src.startsWith("data:") ? "video" : decodeURIComponent(reference.src.split("/").pop() ?? "video")
-      analysis.load(new File([blob], name, { type: blob.type }), reference.video?.fromS, reference.video?.toS)
+    this.analysisHost.replaceChildren(analysis)
+    await analysis.ready
+    analysis.onAdd = result => this.addVideoTracks(reference.id, result)
+    const response = await fetch(this.referenceAddress(reference.src))
+    // A missing file is not handed over as a video: a server's error page would only be "an unrecognized format".
+    if (!response.ok) {
+      analysis.load(undefined)
+      return
     }
-    analysis.scrollIntoView({ block: "start", behavior: "smooth" })
-    analysis.start()
+    const blob = await response.blob()
+    const name = reference.src.startsWith("data:") ? "video" : decodeURIComponent(reference.src.split("/").pop() ?? "video")
+    analysis.load(new File([blob], name, { type: blob.type }), reference.video?.fromS, reference.video?.toS)
   }
 
   /** Adds the objects an analysis followed to the account, as shapes of their own (see addTracksToAccount), and shows them. */
@@ -11361,8 +11364,8 @@ export class SightingEditorElement extends HTMLElement {
     this.findGhostsButton.disabled = this.searchingGhosts || unreadable || reference?.kind === "video"
     // A video's objects are followed and measured instead (see openVideoAnalysis); an analysis open on another reference is put away.
     this.analysisSection.hidden = reference?.kind !== "video"
-    this.analyseVideoButton.disabled = unreadable
     if (this.videoAnalysis && this.videoAnalysis.dataset.reference !== reference?.id) this.analysisHost.replaceChildren()
+    this.showVideoAnalysis()
     this.addReferenceLandmarkButton.disabled = unreadable
     if (unreadable && (this.armingLandmark || this.pendingLandmark)) this.disarmLandmark()
   }
@@ -13169,7 +13172,6 @@ export class SightingEditorElement extends HTMLElement {
     this.label("label-reference-ghosts", messages.referenceGhosts)
     this.findGhostsButton.textContent = messages.referenceFindGhosts
     this.label("label-reference-analysis", messages.referenceAnalysis)
-    this.analyseVideoButton.textContent = messages.referenceAnalyseVideo
     this.syncGhostsShown()
     this.label("lens-glass-none", messages.lensGlassNone)
     this.label("lens-glass-filter", messages.lensGlassFilter)

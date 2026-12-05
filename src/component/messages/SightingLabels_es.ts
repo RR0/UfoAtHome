@@ -25,7 +25,6 @@ export const sightingLabels_es: SightingLabels = {
   referenceGhosts: "Reflejos en la foto",
   referenceFindGhosts: "Buscar reflejos",
   referenceAnalysis: "Objetos del vídeo",
-  referenceAnalyseVideo: "Analizar el vídeo",
   referenceGhostsSearching: "Buscando…",
   referenceGhostsFound: "{count} reflejos encontrados, cada uno al otro lado de su luz respecto al eje del objetivo.",
   referenceGhostsFoundScaled: "{count} reflejos encontrados, cada uno a {scale} veces la distancia de su luz al eje del objetivo.",

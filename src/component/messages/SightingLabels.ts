@@ -113,7 +113,6 @@ export interface SightingLabels {
   referenceGhosts: string
   referenceFindGhosts: string
   referenceAnalysis: string
-  referenceAnalyseVideo: string
   referenceGhostsSearching: string
   referenceGhostsFound: string
   referenceGhostsFoundScaled: string

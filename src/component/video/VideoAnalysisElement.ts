@@ -52,6 +52,11 @@ section.world { margin: 14px 0 0; overflow-x: auto; }
 section.world table td, section.world table th { white-space: nowrap; }
 section.world h4 { margin: 0 0 6px; font-size: 13px; }
 section.world .form output { color: var(--ink-dim, inherit); }
+/* Its buttons look as the editor's do (see EditorTheme.fields), from the tokens it inherits, and as plainly without them. */
+:where(button) { min-height: 36px; padding: 0 14px; border: 1px solid var(--line-strong, currentColor); border-radius: 999px;
+  background: var(--ground-raised, transparent); color: var(--ink, inherit); font: 600 14px/1 var(--sans, inherit); cursor: pointer; }
+:where(button:hover:not(:disabled)) { border-color: var(--glow-dim, currentColor); background: var(--ground-sunken, transparent); }
+:where(button:disabled) { opacity: .5; cursor: default; }
 table.measures th button.sort { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; white-space: nowrap; }
 table.measures th button.sort:hover, table.measures th[aria-sort] button.sort { text-decoration: underline; text-underline-offset: 2px; }
 table.measures i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--colour); }
@@ -318,16 +323,6 @@ h3 { margin: 0 0 8px; font-size: 14px; }
     this.world.hidden = true
     this.shadowRoot!.replaceChildren(style, heading, form, this.metadata, stage, this.status, this.addButton, this.trackList, this.table, this.chart.element, this.world, this.exportBar)
     this.chart.element.hidden = true
-  }
-
-  /** Whether a video is given to analyse (see load). */
-  get loaded(): boolean {
-    return this.file !== undefined
-  }
-
-  /** Analyses the video given, as its own button does, unless an analysis is already under way. */
-  start(): void {
-    if (!this.running) void this.analyse()
   }
 
   private async analyse(): Promise<void> {
