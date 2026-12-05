@@ -379,7 +379,7 @@ export class FaqPage implements SitePage {
     <h2>Qui l'a fait, et ce qu'il autorise</h2>
 
     <div class="faq-item">
-      <h3>Qui est l'auteur de UFO@home ?</h3>
+      <h3>Qui est l'auteur de UFO@home ?</h3>
       <p>Le projet est développé par l'organisation <a href="https://github.com/RR0">RR0</a>, qui a
         notamment développé <a href="https://rr0.org">rr0.org</a>, une encyclopédie française des
         phénomènes inexpliqués. Ce site utilise UFO@home pour illustrer ses propres dossiers, mais
@@ -387,21 +387,21 @@ export class FaqPage implements SitePage {
     </div>
 
     <div class="faq-item">
-      <h3>D'où vient le nom ?</h3>
+      <h3>D'où vient le nom ?</h3>
       <p>De <a href="https://setiathome.berkeley.edu">SETI@home</a>. À l'époque, cette application existait sous forme d'économiseur d'écran, pour permettre à chacun de
         participer aux calculs de la recherche SETI, et peut-être de trouver sur sa machine un signal intéressant d'une intelligence
-        extraterrestre potentielle. UFO@home en reprend l'idée : le travail se fait chez soi, sur sa propre machine, dans son
+        extraterrestre potentielle. UFO@home en reprend l'idée : le travail se fait chez soi, sur sa propre machine, dans son
         navigateur, et chacun peut y participer.</p>
     </div>
 
     <div class="faq-item">
-      <h3>Qu'autorise la licence ?</h3>
+      <h3>Qu'autorise la licence ?</h3>
       <p>UFO@home est sous <a href="${Licence.OWN_URL}">licence
-        MIT</a>. Elle vous permet de :</p>
+        MIT</a>. Elle vous permet de :</p>
       <ul class="plain">
-        <li>l'utiliser sur n'importe quel site, y compris commercial ;</li>
-        <li>le modifier, et garder vos modifications privées ;</li>
-        <li>le redistribuer, l'intégrer à votre produit, et faire payer ce produit ;</li>
+        <li>l'utiliser sur n'importe quel site, y compris commercial ;</li>
+        <li>le modifier, et garder vos modifications privées ;</li>
+        <li>le redistribuer, l'intégrer à votre produit, et faire payer ce produit ;</li>
         <li>le forker, et le poursuivre dans votre propre direction.</li>
       </ul>
       <p>La seule obligation est de conserver la mention de copyright et le texte de la licence avec
@@ -409,19 +409,19 @@ export class FaqPage implements SitePage {
         ni inscription.</p>
       <p>Le code est sur <a href="https://github.com/RR0/UfoAtHome">GitHub</a>, y compris les
         scripts qui engendrent ses catalogues d'étoiles, de comètes, de novae et de satellites à partir de
-        sources publiques : les données sont donc reproductibles autant que lisibles.</p>
+        sources publiques : les données sont donc reproductibles autant que lisibles.</p>
     </div>
 
     <div class="faq-item">
-      <h3>Qu'est-ce qui passe sur le réseau ?</h3>
-      <p>Les enregistrements restent dans votre navigateur : il n'y a ni compte ni stockage côté
+      <h3>Qu'est-ce qui passe sur le réseau ?</h3>
+      <p>Les enregistrements restent dans votre navigateur : il n'y a ni compte ni stockage côté
         serveur. <strong>Sauver</strong> écrit un fichier sur votre disque, et ce fichier est
-        l'enregistrement complet. Ce qui est conservé, ce que reçoivent des tiers et qui répond de ce qui est publié : voir <a href="/privacy/">Confidentialité</a>.</p>
+        l'enregistrement complet. Ce qui est conservé, ce que reçoivent des tiers et qui répond de ce qui est publié : voir <a href="/privacy/">Confidentialité</a>.</p>
       <p>Tout ce qui est appelé — d'où, quand, et sous quelle licence — est listé source par source
         sur <a href="/docs/format/sources/">Les sources et les choix</a>, la seule liste qui existe, pour que
-        cette réponse n'ait pas à en tenir une seconde copie. En bref :</p>
+        cette réponse n'ait pas à en tenir une seconde copie. En bref :</p>
       <ul>
-        <li><strong>Pendant la saisie</strong>, l'éditeur relève les choses pour vous : les
+        <li><strong>Pendant la saisie</strong>, l'éditeur relève les choses pour vous : les
           coordonnées d'un lieu quand vous appuyez sur <em>Localiser</em>, le relevé météo dès
           qu'une date complète et un lieu sont connus, le relief et l'imagerie aérienne autour du
           témoin. Chaque consultation est un sélecteur dans l'interface, là où sa donnée est
@@ -438,47 +438,47 @@ export class FaqPage implements SitePage {
     </div>
 
     <div class="faq-item">
-      <h3>Puis-je l'héberger entièrement moi-même, sans service externe ?</h3>
+      <h3>Puis-je l'héberger entièrement moi-même, sans service externe ?</h3>
       <p>Oui, et rien là-dedans ne dépend de RR0. Les composants sont publiés sur npm sous le nom
-        <code>@rr0/ufoathome</code> et servis depuis ce domaine ; installez-les ou recopiez les
+        <code>@rr0/ufoathome</code> et servis depuis ce domaine ; installez-les ou recopiez les
         <i lang="en">bundles</i> <code>.mjs</code> construits sur votre serveur, et les
         reconstitutions se joueront sans aucune dépendance d'exécution à rr0.org. Les
         enregistrements sont vos fichiers, sur votre hébergement, et une reconstitution affirme ce
-        que son enregistrement énonce, et rien de plus : aucune conclusion, aucune marque, aucun
+        que son enregistrement énonce, et rien de plus : aucune conclusion, aucune marque, aucun
         numéro de dossier autre que celui que vous y mettez.</p>
       <p>Recopiez les <i lang="en">bundles</i> <code>.mjs</code> sur votre serveur et les
         reconstitutions se joueront. Sans fournisseur de relief ni d'imagerie (ou en les pointant
         vers votre propre serveur de tuiles), la scène retombe sur un horizon nu. Les consultations
-        existent pour la <em>saisie</em> ; la lecture d'un enregistrement terminé n'en a pas
+        existent pour la <em>saisie</em> ; la lecture d'un enregistrement terminé n'en a pas
         besoin.</p>
     </div>
 
     <h2>Pourquoi il existe</h2>
 
     <div class="faq-item">
-      <h3>Pourquoi construire ça ?</h3>
+      <h3>Pourquoi construire ça ?</h3>
       <p>L'idée est née de discussions avec le sociologue
         <a href="https://rr0.org/people/l/LagrangePierre/">Pierre Lagrange</a>, qui citait à son
         auteur les travaux de Roger Shepard.</p>
       <p>Parce qu'un compte rendu mis par écrit en perd presque tout. En 1968, au symposium sur les ovnis de la commission de la Science et de l'Astronautique de la Chambre des représentants
         des États-Unis, le psychologue <a href="https://rr0.org/people/s/ShepardRogerN/">Roger Shepard</a> a soutenu, dans <a href="https://rr0.org/time/1/9/6/8/07/29/Symposium/Shepard/index_fr.html">la déclaration qu'il lui a remise</a>, qu'une reconstitution visuelle
-        d'un compte rendu est plus fidèle qu'une reconstitution écrite ou orale : un témoin est bien
+        d'un compte rendu est plus fidèle qu'une reconstitution écrite ou orale : un témoin est bien
         meilleur pour reconnaître et corriger une image que pour engendrer une description.
-        UFO@home, c'est cette idée mise en logiciel : dessinez, faites bouger, et laissez le témoin
+        UFO@home, c'est cette idée mise en logiciel : dessinez, faites bouger, et laissez le témoin
         corriger jusqu'à ce que ça corresponde.</p>
       <p>Le projet est né en 2003 sous forme d'applet Java. Il a été réécrit intégralement en
         TypeScript en 2026, en composants web, parce que l'applet était devenue inexécutable et
-        parce que la moitié manquante avait toujours été le ciel : une reconstitution sans le ciel
+        parce que la moitié manquante avait toujours été le ciel : une reconstitution sans le ciel
         réel de cette nuit-là ne peut être confrontée à rien.</p>
     </div>
 
     <div class="faq-item">
-      <h3>Pourquoi un compte rendu est-il dessiné à plat, et quand la 3D intervient-elle ?</h3>
-      <p>Le compte rendu lui-même est dessiné tel qu'il est parvenu à l'œil du témoin : une
+      <h3>Pourquoi un compte rendu est-il dessiné à plat, et quand la 3D intervient-elle ?</h3>
+      <p>Le compte rendu lui-même est dessiné tel qu'il est parvenu à l'œil du témoin : une
         forme dans son champ de vision, de cette taille, se déplaçant ainsi. Parce qu'un objet 3D placé
         dans la scène est déjà une conclusion. Il affirme une taille,
         une distance et une solidité qu'aucun témoin ne pouvait percevoir — et, pire, il écarte en
-        silence toutes les explications où il n'y avait aucun objet :
+        silence toutes les explications où il n'y avait aucun objet :
         <a href="https://rr0.org/science/crypto/ufo/enquete/meprise/optique/">un halo</a>,
         <a href="https://rr0.org/place/systeme/solaire/planete/venus/">une planète</a>,
         <a href="https://rr0.org/science/crypto/ufo/enquete/meprise/Satellites.html">un satellite</a>,
@@ -487,40 +487,40 @@ export class FaqPage implements SitePage {
         <a href="https://rr0.org/science/crypto/ufo/enquete/meprise/optique/lens/">un reflet sur un pare-brise</a>. Ces liens mènent au
         <a href="https://rr0.org/science/crypto/ufo/enquete/meprise/">catalogue des méprises</a> de rr0.org, qui est la raison pour laquelle cet
         outil est bâti ainsi.</p>
-      <p>Une forme plate dans le champ de vision du témoin affirme exactement ce qu'il a affirmé :
+      <p>Une forme plate dans le champ de vision du témoin affirme exactement ce qu'il a affirmé :
         voilà ce qui est parvenu à mon œil, de cette taille, se déplaçant ainsi. Tout le reste reste
         ouvert — c'est la seule façon qu'une reconstitution ait de <em>tester</em> une méprise au
         lieu de l'exclure par construction.</p>
-      <p>La 3D intervient comme <em>lecture</em>, tenue à part du compte rendu : ce que
+      <p>La 3D intervient comme <em>lecture</em>, tenue à part du compte rendu : ce que
         le témoin croit avoir vu (à Silly-le-Long, T1 décrit un seul triangle plat et gris, vu de
         face puis de derrière), ou l'explication d'un analyste énoncée dans un dossier (là, l'avion
         léger en finale du GEIPAN). Chacune est un choix du sélecteur <strong>Lecture</strong>
         du lecteur, montrée une à la fois, avec un modèle, une taille et une trajectoire en mètres. Le
         bouton <strong>Comparer au compte rendu</strong> superpose alors les contours du compte rendu
         et chiffre, instant après instant, l'écart de direction, de largeur et de hauteur. Le compte
-        rendu ne change jamais pour coller à une lecture : c'est la lecture qui doit lui
+        rendu ne change jamais pour coller à une lecture : c'est la lecture qui doit lui
         répondre.</p>
       <p>Cela rend aussi l'outil honnête sur la taille. Un enregistrement stocke un angle, jamais
         des mètres — mais on ne renonce pas pour autant à la distance. Là où le témoin a vu le phénomène
         croiser quelque chose dont la position est connue, ce croisement est énoncé dans
         l'enregistrement (il est passé <em>derrière</em> ce hangar, <em>devant</em> cet arbre) et la
         scène lance un rayon sur la ligne de visée exacte pour le mesurer. Chaque croisement borne
-        d'un côté sa largeur réelle ; or un angle plus une distance font une taille, et
+        d'un côté sa largeur réelle ; or un angle plus une distance font une taille, et
         une taille ne change pas pendant qu'il se déplace — chaque autre instant de l'enregistrement
         se relit donc en distance. L'éditeur imprime la plage sous la taille apparente, signale une
         contradiction quand les croisements énoncés ne peuvent pas tous être vrais, et dit
-        « inconnue » quand rien ne croise la ligne de visée — la réponse honnête pour une lumière
+        « inconnue » quand rien ne croise la ligne de visée — la réponse honnête pour une lumière
         dans un ciel vide.</p>
     </div>
 
     <div class="faq-item">
-      <h3>Une reconstitution est-elle une preuve ?</h3>
+      <h3>Une reconstitution est-elle une preuve ?</h3>
       <p>Non. C'est une façon d'énoncer un compte rendu assez précisément pour pouvoir le poser à côté
-        des relevés — et ce sont les relevés qui font le travail : la phase de la Lune cette
+        des relevés — et ce sont les relevés qui font le travail : la phase de la Lune cette
         nuit-là, si le ciel était couvert, si une comète était levée, si l'orbite basse était
         seulement éclairée.</p>
       <p><strong>Ce que cherche une reconstitution, c'est à s'accorder avec le témoin.</strong> Ni
-        illustrer son récit, ni le corriger : converger vers lui, correction après correction,
+        illustrer son récit, ni le corriger : converger vers lui, correction après correction,
         jusqu'à ce qu'il dise que c'est bien ce qu'il a vu. Chaque pas de cette convergence ajoute
         quelque chose de vérifiable — plus on s'approche, plus on a de quoi expliquer
         l'observation. Ou de quoi échouer à l'expliquer.</p>
@@ -529,19 +529,19 @@ export class FaqPage implements SitePage {
         planète</a>, <a href="https://rr0.org/science/crypto/ufo/enquete/meprise/optique/">un
         halo</a>, <a href="https://rr0.org/science/crypto/ufo/enquete/meprise/aeronef/avion/">un
         avion</a> — à l'endroit exact où le témoin a vu quelque chose, à la bonne taille, à la bonne
-        heure. Montrez-le-lui et posez la seule question qui compte : <em>est-ce que cela ressemble
-        à ce que vous avez vu ?</em> Si la réponse est oui, l'enquêteur et le témoin ont convergé sur
+        heure. Montrez-le-lui et posez la seule question qui compte : <em>est-ce que cela ressemble
+        à ce que vous avez vu ?</em> Si la réponse est oui, l'enquêteur et le témoin ont convergé sur
         les faits au lieu de se disputer la conclusion, et l'hypothèse d'explication repose sur
         quelque chose de plus solide que l'opinion que l'un a de l'autre.</p>
       <p>Si la réponse est non, c'est un résultat aussi, et meilleur qu'une note écrite disant que le
-        témoin n'était pas d'accord : ce qu'il rejette est à l'écran, au bon endroit et à la bonne
+        témoin n'était pas d'accord : ce qu'il rejette est à l'écran, au bon endroit et à la bonne
         taille, et le suivant pourra le regarder.</p>
     </div>
 
     <div class="faq-item">
-      <h3>Remplace-t-il l'enquête ?</h3>
-      <p>Non : il s'appuie dessus. Un enregistrement est une simulation de l'observation, construite à partir de ce que
-        l'enquête a établi : le compte rendu, le lieu et l'heure, la météo, les mesures. Placée à côté de l'enquête, elle peut
+      <h3>Remplace-t-il l'enquête ?</h3>
+      <p>Non : il s'appuie dessus. Un enregistrement est une simulation de l'observation, construite à partir de ce que
+        l'enquête a établi : le compte rendu, le lieu et l'heure, la météo, les mesures. Placée à côté de l'enquête, elle peut
         aider à vérifier qu'un compte rendu est plausible, à contrôler une mesure, à montrer ce qu'aurait vu un autre
         témoin ou un autre point de vue, à faire ressortir les écarts entre comptes rendus ou entre un compte rendu et le
         relevé, et à tester une hypothèse (une planète, un avion, un vol d'oiseaux collent-ils aux angles donnés ?). Ou
@@ -551,27 +551,27 @@ export class FaqPage implements SitePage {
     <h2>Face aux autres outils</h2>
 
     <div class="faq-item">
-      <h3>En quoi est-ce différent de Sitrec ?</h3>
-      <p><a href="https://github.com/MickWest/sitrec">Sitrec</a> (« <i lang="en">situation
-        recreation</i> », Mick West, depuis 2022) est un excellent outil, et il fait un autre
+      <h3>En quoi est-ce différent de Sitrec ?</h3>
+      <p><a href="https://github.com/MickWest/sitrec">Sitrec</a> (« <i lang="en">situation
+        recreation</i> », Mick West, depuis 2022) est un excellent outil, et il fait un autre
         travail. Il part de <em>données d'instrument</em> — une vidéo, une trace ADS-B, les
         métadonnées d'un capteur, des éléments orbitaux — et reconstitue la géométrie qui a pu
         produire ces images. C'est le bon outil quand il y a des images.</p>
-      <p>UFO@home commence là où il n'y en a pas : une personne, un récit, une date. Il reconstitue
+      <p>UFO@home commence là où il n'y en a pas : une personne, un récit, une date. Il reconstitue
         ce qu'un <em>témoin</em> a décrit, et il est bâti autour de ce qu'un compte rendu peut et ne
         peut pas dire — des angles plutôt que des mètres, une apparence énoncée plutôt qu'un objet
         placé, et la trace explicite de qui a fourni chaque fait non testimonial.</p>
-      <p>Leurs licences diffèrent aussi. Sitrec était sous licence ${Licence.mit(Licence.SITREC_URL)} ; il a été archivé en mars
+      <p>Leurs licences diffèrent aussi. Sitrec était sous licence ${Licence.mit(Licence.SITREC_URL)} ; il a été archivé en mars
         2026 au profit de <a href="https://github.com/MickWest/Sitrec2">Sitrec2</a>, dont la licence
         n'autorise qu'un usage personnel ou académique non commercial, à l'exclusion de toute
         redistribution ou modification. UFO@home est en ${Licence.mit()}.</p>
     </div>
 
     <div class="faq-item">
-      <h3>N'est-ce pas ce que faisait SIMOVNI ?</h3>
+      <h3>N'est-ce pas ce que faisait SIMOVNI ?</h3>
       <p>C'est la même idée, cinquante ans plus tôt et en matériel. <strong>SIMOVNI</strong> était un
         simulateur optique réalisé en 1976 au sein du GEPAN (le groupe d'étude du CNES) par
-        Jean-Jacques Velasco : le témoin regardait le paysage réel dans un viseur, avec l'image
+        Jean-Jacques Velasco : le témoin regardait le paysage réel dans un viseur, avec l'image
         virtuelle d'un ovni surimposée, dont on ajustait la forme (par diapositives), la couleur, la
         luminosité et la taille jusqu'à ce que cela corresponde. C'est, à notre connaissance, la
         première tentative sérieuse de compte rendu visuel plutôt qu'écrit. C'était aussi un unique
@@ -580,20 +580,20 @@ export class FaqPage implements SitePage {
         fiables.</p>
       <p><strong>SimOvni 2</strong>, présenté par Laurent Chabin au CAIPAN 2 en 2022, reprend l'idée
         avec un casque de réalité virtuelle et un vrai travail de calibration derrière.</p>
-      <p>Ce qu'ajoute UFO@home n'est pas un meilleur banc optique : c'est qu'une reconstitution
+      <p>Ce qu'ajoute UFO@home n'est pas un meilleur banc optique : c'est qu'une reconstitution
         devient un petit fichier que n'importe qui peut ouvrir, rejouer, intégrer, vérifier et
         contester — au lieu d'une séance qui a eu lieu une fois, dans une pièce, devant un seul
         enquêteur, et n'a laissé qu'un compte rendu écrit.</p>
     </div>
 
     <div class="faq-item">
-      <h3>Pourquoi ne pas simplement utiliser Stellarium ?</h3>
+      <h3>Pourquoi ne pas simplement utiliser Stellarium ?</h3>
       <p>Stellarium est un planétarium, et un très bon — nous en avons lu le code source pour
-        apprendre comment il s'y prend. Mais il répond à « qu'y avait-il dans le ciel ? », pas à
-        « qu'a vu cette personne, et le ciel peut-il en rendre compte ? ». Il n'a pas de format de
+        apprendre comment il s'y prend. Mais il répond à « qu'y avait-il dans le ciel ? », pas à
+        « qu'a vu cette personne, et le ciel peut-il en rendre compte ? ». Il n'a pas de format de
         compte rendu, pas de phénomène témoigné, pas de météo, pas de décor autour du témoin, pas
         d'instrument à pose longue, et rien à intégrer dans une page.</p>
-      <p>Là où les deux se recoupent, UFO@home prend parfois le chemin le plus dur exprès : la Voie
+      <p>Là où les deux se recoupent, UFO@home prend parfois le chemin le plus dur exprès : la Voie
         lactée est une texture chez Stellarium et une intégrale le long de la ligne de visée ici,
         d'où un rift sombre qui sort d'un modèle de poussière au lieu de sortir d'une image. Et là où
         Stellarium rend quelque chose que nous ne rendons pas, la règle de travail de ce projet est
@@ -601,34 +601,34 @@ export class FaqPage implements SitePage {
     </div>
 
     <div class="faq-item">
-      <h3>Pourquoi ne pas demander à une IA de construire la simulation de toutes pièces ?</h3>
-      <p>Parce que ce qu'elle construirait serait une illustration. À qui demande « une scène de ce
-        qu'a vu ce témoin », un modèle écrit une scène 3D ou peint une vidéo qui a l'air juste : un
+      <h3>Pourquoi ne pas demander à une IA de construire la simulation de toutes pièces ?</h3>
+      <p>Parce que ce qu'elle construirait serait une illustration. À qui demande « une scène de ce
+        qu'a vu ce témoin », un modèle écrit une scène 3D ou peint une vidéo qui a l'air juste : un
         ciel, un champ, une lumière. La Lune était-elle vraiment levée, où était vraiment le Soleil,
         quelle était la couverture nuageuse ce matin-là, quelle taille la chose avait-elle vraiment
-        depuis l'endroit où se tenait le témoin : chacun de ces points, il a pu le réussir, et
-        rien dans le résultat ne dit lesquels. C'est aussi un exemplaire unique : un millier de
+        depuis l'endroit où se tenait le témoin : chacun de ces points, il a pu le réussir, et
+        rien dans le résultat ne dit lesquels. C'est aussi un exemplaire unique : un millier de
         lignes de code que personne n'a vérifiées, écrites autrement pour le cas suivant, et qu'on ne
         peut pas mettre à côté du cas suivant.</p>
       <p>Un enregistrement UFO@home répartit le travail dans l'autre sens. Ce que l'IA écrit n'est
-        que le compte rendu : une date, un lieu, des directions et des tailles apparentes au fil du
+        que le compte rendu : une date, un lieu, des directions et des tailles apparentes au fil du
         temps, chaque valeur marquée comme énoncée, calculée ou supposée. Le ciel, les relevés météo,
         le sol, l'optique de l'œil ou de l'appareil en sont calculés par le même moteur pour tous les
-        dossiers, testé, et public. Les limites du format font partie du propos : il n'a pas de champ pour
+        dossiers, testé, et public. Les limites du format font partie du propos : il n'a pas de champ pour
         une taille réelle ni une distance, si bien qu'un assistant ne peut pas glisser une conclusion
         parmi les faits, et ce qu'il écrit est un fichier court que chacun peut lire, rejouer,
         corriger, et montrer au témoin.</p>
       <p>Et une image, même juste, n'est qu'une pièce d'une enquête. Sa physique est respectée
-        exprès : le ciel vient des éphémérides, la lumière de la diffusion et de l'extinction dans
+        exprès : le ciel vient des éphémérides, la lumière de la diffusion et de l'extinction dans
         l'atmosphère, la météo des relevés archivés, et un effet qu'aucune donnée ni aucune physique ne
-        fonde n'est pas dessiné. Autour de ce rendu, UFO@home tient <a href="/docs/case/">le dossier</a> :
+        fonde n'est pas dessiné. Autour de ce rendu, UFO@home tient <a href="/docs/case/">le dossier</a> :
         plusieurs témoins, leurs observations côte à côte, des <a href="/docs/format/readings/">lectures</a>
         qui placent une hypothèse (une planète, un avion, un ballon) dans la scène, chacune confrontée
         au témoignage avec un verdict et pesée à côté des autres, les
         <a href="/docs/interview/">interviews</a> menées avec les témoins, et chaque lieu et chaque date
         que le dossier laisse ouverts rejoués. Une IA à qui l'on demande un rendu ne donne rien de cela.</p>
       <p>C'est aussi pourquoi les deux ne sont pas en concurrence. Un assistant IA est un bon moyen
-        d'<a href="/docs/create/">écrire un enregistrement</a> à partir d'un dossier : sur un dossier du
+        d'<a href="/docs/create/">écrire un enregistrement</a> à partir d'un dossier : sur un dossier du
         GEIPAN, un assistant qui n'avait que le dossier public et ces pages a produit un
         enregistrement dont le phénomène rejoignait celui fait à la main à un dixième de degré près.
         Ce qu'il ne peut pas faire seul, c'est rendre le résultat vérifiable, et c'est cette partie
@@ -638,17 +638,17 @@ export class FaqPage implements SitePage {
     <h2>S'en servir, et le faire évoluer</h2>
 
     <div class="faq-item">
-      <h3>Comment demander une fonctionnalité, ou signaler un problème ?</h3>
-      <p>Ouvrez un ticket : <a href="https://github.com/RR0/UfoAtHome/issues/new">github.com/RR0/UfoAtHome/issues</a>.
+      <h3>Comment demander une fonctionnalité, ou signaler un problème ?</h3>
+      <p>Ouvrez un ticket : <a href="https://github.com/RR0/UfoAtHome/issues/new">github.com/RR0/UfoAtHome/issues</a>.
         Un compte GitHub est gratuit et prend une minute.</p>
-      <p>Ce qui rend une demande facile à traiter :</p>
+      <p>Ce qui rend une demande facile à traiter :</p>
       <ul class="plain">
-        <li><strong>Un dossier réel, s'il y en a un.</strong> « Les témoins disent souvent que c'était
-          derrière une colline » est une fonctionnalité ; « voici une observation où cela compte,
-          datée, située et sourcée » est une fonctionnalité qui sera bien faite.</li>
+        <li><strong>Un dossier réel, s'il y en a un.</strong> « Les témoins disent souvent que c'était
+          derrière une colline » est une fonctionnalité ; « voici une observation où cela compte,
+          datée, située et sourcée » est une fonctionnalité qui sera bien faite.</li>
         <li><strong>Ce que dit le relevé.</strong> Si ce que vous voulez voir reconstitué est mesuré
           quelque part — un jeu de données, un catalogue, une mesure publiée — dites où. La règle de
-          ce projet est que rien ne s'invente : quelque chose de reproductible demande une donnée ou
+          ce projet est que rien ne s'invente : quelque chose de reproductible demande une donnée ou
           une physique derrière, et savoir laquelle des deux règle l'essentiel de la conception.</li>
         <li><strong>Ce que vous en concluriez.</strong> Une fonctionnalité qui ne peut changer la
           lecture d'aucun dossier est un ornement.</li>
@@ -659,57 +659,57 @@ export class FaqPage implements SitePage {
     </div>
 
     <div class="faq-item">
-      <h3>Puis-je mettre une reconstitution dans un message de forum ?</h3>
+      <h3>Puis-je mettre une reconstitution dans un message de forum ?</h3>
       <p>Si le forum accepte du HTML brut et un script de module, oui — les deux lignes sont sur
         <a href="/edit/">la page de l'éditeur</a>, et chaque reconstitution publiée les
         distribue elle-même. La plupart des forums ne l'acceptent pas, pour de bonnes raisons. Deux
-        solutions qui marchent en général : une <code>&lt;iframe&gt;</code> pointant vers une page à
+        solutions qui marchent en général : une <code>&lt;iframe&gt;</code> pointant vers une page à
         vous qui porte le composant, ou tout simplement un lien vers
         <code>ufoathome.org/edit/?file=</code> suivi de l'URL de votre enregistrement, qui
         l'ouvre ici pour tout le monde.</p>
     </div>
 
     <div class="faq-item">
-      <h3>Et si je ne connais pas la date exacte, ou l'heure exacte ?</h3>
-      <p>Dites-le, et l'outil le dira aussi. Les dates sont stockées en EDTF : « 1954 », « juin
-        2025 », « vers 05:00 » et « incertain » sont des choses que <a href="/docs/format/">le format</a> sait énoncer. Vous ne
-        perdez que ce qui dépend réellement de la partie manquante : sans date complète ni lieu, il
+      <h3>Et si je ne connais pas la date exacte, ou l'heure exacte ?</h3>
+      <p>Dites-le, et l'outil le dira aussi. Les dates sont stockées en EDTF : « 1954 », « juin
+        2025 », « vers 05:00 » et « incertain » sont des choses que <a href="/docs/format/">le format</a> sait énoncer. Vous ne
+        perdez que ce qui dépend réellement de la partie manquante : sans date complète ni lieu, il
         n'y a pas de ciel à calculer, et l'interface le dit au lieu d'en dessiner un vraisemblable.</p>
     </div>
 
     <div class="faq-item">
-      <h3>Quelles langues parle-t-il ?</h3>
+      <h3>Quelles langues parle-t-il ?</h3>
       <p>Les composants et ce site sont en anglais, français, espagnol et italien, choisis
         d'après les préférences de votre navigateur, avec l'anglais en repli. Ajouter
         une langue aux composants consiste à ajouter un module de
         messages typé par composant — sans toucher au balisage ni à la configuration de compilation.
         C'est l'une des contributions les plus faciles à apporter.</p>
-      <p>Il n'y a pas de sélecteur de langue, et c'est tout l'intérêt : une adresse ne porte aucune
+      <p>Il n'y a pas de sélecteur de langue, et c'est tout l'intérêt : une adresse ne porte aucune
         langue, si bien qu'un lien que vous envoyez se lit dans celle de <em>qui l'ouvre</em>.
-        Envoyez une section de cette page à quelqu'un à Londres : il arrive à cette même section,
+        Envoyez une section de cette page à quelqu'un à Londres : il arrive à cette même section,
         en anglais.</p>
     </div>
 
     <div class="faq-item">
-      <h3>Puis-je l'installer comme une application, et m'en servir hors ligne ?</h3>
-      <p>Oui. UFO@home est une application web qu'on peut installer : dans Chrome ou Edge, avec le
-        bouton d'installation de la barre d'adresse ; sur iPhone ou iPad, <em>Partager</em> puis
-        <em>Sur l'écran d'accueil</em> ; sur Android, <em>Installer l'application</em> dans le menu du
-        navigateur. Elle s'ouvre alors dans sa propre fenêtre, avec sa propre icône, sur un éditeur vierge : <em>Nouveau</em> commence une autre observation, <em>Ouvrir</em> prend un de vos fichiers (plusieurs à la fois, un dossier avec ses observations), un fichier à une adresse, ou un des fichiers récents, et un fichier se lit ou s'édite au même endroit, le crayon du lecteur menant à l'éditeur et <em>Lire</em> y ramenant.</p>
+      <h3>Puis-je l'installer comme une application, et m'en servir hors ligne ?</h3>
+      <p>Oui. UFO@home est une application web qu'on peut installer : dans Chrome ou Edge, avec le
+        bouton d'installation de la barre d'adresse ; sur iPhone ou iPad, <em>Partager</em> puis
+        <em>Sur l'écran d'accueil</em> ; sur Android, <em>Installer l'application</em> dans le menu du
+        navigateur. Elle s'ouvre alors dans sa propre fenêtre, avec sa propre icône, sur un éditeur vierge : <em>Nouveau</em> commence une autre observation, <em>Ouvrir</em> prend un de vos fichiers (plusieurs à la fois, un dossier avec ses observations), un fichier à une adresse, ou un des fichiers récents, et un fichier se lit ou s'édite au même endroit, le crayon du lecteur menant à l'éditeur et <em>Lire</em> y ramenant.</p>
       <p>Hors ligne, la page d'accueil, le lecteur et le composant sont conservés sur votre appareil,
-        ainsi que chaque page, enregistrement, modèle et tuile de carte ouverts depuis : de quoi rejouer
-        un compte rendu sur le terrain, sans réseau. Ce qui demande le réseau reste hors de portée : la
+        ainsi que chaque page, enregistrement, modèle et tuile de carte ouverts depuis : de quoi rejouer
+        un compte rendu sur le terrain, sans réseau. Ce qui demande le réseau reste hors de portée : la
         météo et les noms de lieux cherchés pour un nouvel enregistrement, l'imagerie, et tout
         enregistrement que vous n'avez jamais ouvert.</p>
-      <p>En ligne, rien ne change : le site interroge toujours le réseau d'abord, vous lisez donc la
+      <p>En ligne, rien ne change : le site interroge toujours le réseau d'abord, vous lisez donc la
         version courante, et la copie de votre appareil ne sert que lorsque le réseau ne répond pas.
         Supprimer l'application, ou effacer les données du site dans votre navigateur, efface cette
         copie.</p>
     </div>
 
     <div class="faq-item">
-      <h3>Combien ça coûte ?</h3>
-      <p>Rien : pas de prix, pas de compte, pas de quota, pas de palier payant. Les services
+      <h3>Combien ça coûte ?</h3>
+      <p>Rien : pas de prix, pas de compte, pas de quota, pas de palier payant. Les services
         externes utilisés pendant la saisie sont des services publics dont l'outil respecte les
         conditions d'usage — c'est pourquoi la recherche de lieu ne part que lorsque vous la
         demandez.</p>
