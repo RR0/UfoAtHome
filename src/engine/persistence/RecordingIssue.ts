@@ -35,6 +35,8 @@ export interface RecordingIssue {
     | "decor-not-found"
     /** The recording asks its survey for its scenery at every play, and the survey did not answer: it plays without it. */
     | "survey-unanswered"
+    /** A value established that rests on what the witness said: what the account says is stated, or derived (see Provenance.incoherence). */
+    | "established-on-said"
   /** Where, as dot-joined keys and array indices ("timeline.keyframes.2.shapes.0.shape.kind"),
    * counted in the file as written. */
   path: string
@@ -61,7 +63,8 @@ export class RecordingIssues {
     "unsized": "{path}: no angular size (and no bounds), drawn one pixel wide",
     "pixels-over-angles": "{path}: bounds restated without aim or angular, so the shape follows the pixels",
     "decor-not-found": "{path}: {found} not found; this observation asks {expected} for its scenery at every play, and it no longer gives it",
-    "survey-unanswered": "{path}: {expected} did not answer; this observation asks it for its scenery at every play, and plays without it"
+    "survey-unanswered": "{path}: {expected} did not answer; this observation asks it for its scenery at every play, and plays without it",
+    "established-on-said": "{path}: established, yet it rests on what the witness said; that is stated, or derived when worked out of it"
   }
 
   static text(issue: RecordingIssue, templates: RecordingIssueTemplates = RecordingIssues.EN): string {

@@ -309,3 +309,25 @@ describe("Provenance and what a value rests on", () => {
     })
   })
 })
+
+describe("a basis against the source it names", () => {
+  const said = { said: { segment: 3 } }
+  it("says nothing of a pair that holds together, nor of a value that names no source", () => {
+    expect(Provenance.incoherence({ basis: "stated", source: said })).toBeUndefined()
+    expect(Provenance.incoherence({ basis: "measured", source: said })).toBeUndefined()
+    expect(Provenance.incoherence({ basis: "established", source: { document: "Cadastre", at: "section B" } })).toBeUndefined()
+    expect(Provenance.incoherence({ basis: "assumed" })).toBeUndefined()
+    // What bounds a guess: the night a book gives, when the hour it does not give is the one assumed.
+    expect(Provenance.incoherence({ basis: "assumed", source: { document: "Ruppelt", at: "ch. 8" } })).toBeUndefined()
+  })
+  it("finds an established value that rests on the account", () => {
+    expect(Provenance.incoherence({ basis: "established", source: said })).toBe("established-on-said")
+  })
+  it("proposes stated for what was said, where the basis does not hold with it", () => {
+    expect(Provenance.basisFor(said, "established")).toBe("stated")
+    expect(Provenance.basisFor(said, "assumed")).toBeUndefined()
+    expect(Provenance.basisFor(said, "derived")).toBeUndefined()
+    expect(Provenance.basisFor(said, "measured")).toBeUndefined()
+    expect(Provenance.basisFor({ document: "Questionnaire" }, "established")).toBeUndefined()
+  })
+})

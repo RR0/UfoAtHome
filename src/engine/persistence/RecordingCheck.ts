@@ -1,4 +1,5 @@
 import type { RecordingIssue } from "./RecordingIssue.js"
+import { Provenance, type Basis, type ValueSource } from "./Provenance.js"
 
 /** One key of the generated format description (src/generated/sightingSchema.json) — the shape
  * scripts/build-sighting-schema.ts writes. */
@@ -56,6 +57,9 @@ export class RecordingCheck {
     // the value inside.
     if (RecordingCheck.isStated(value)) {
       this.range((value as { range?: unknown }).range, `${path}.range`, issues)
+      const stated = value as { basis?: Basis, source?: ValueSource }
+      const incoherence = Provenance.incoherence(stated)
+      if (incoherence) issues.push({ kind: incoherence, path, found: stated.basis })
       this.field(value.value, field, path, issues)
       return
     }

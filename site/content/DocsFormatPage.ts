@@ -242,6 +242,7 @@ ${this.useCases.grid(this.useCases.observationCards("en"))}
       <tr><td><code>picture</code></td><td>The <code>id</code> of the picture of the recording it was measured on</td></tr>
       <tr><td><code>tool</code></td><td>What measured or computed it: IPACO, QGIS, a theodolite</td></tr>
     </table>
+    <p>A <code>basis</code> does not always hold with its <code>source</code>: an <code>established</code> value never rests on <code>said</code>, since what the witness said is the account itself. It is <code>stated</code>, or <code>derived</code> when worked out of it. The editor proposes <code>stated</code> when such a passage is picked, and the validator reports the pair.</p>
     </div>
     <h4 id="how"><code>how</code>: how the witness came by it</h4>
     <p>The values of <code>how</code>, by kind of value:</p>
@@ -537,6 +538,7 @@ ${this.useCases.grid(this.useCases.observationCards("fr"))}
       <tr><td><code>picture</code></td><td>L'<code>id</code> de l'image de l'enregistrement sur laquelle elle a été mesurée</td></tr>
       <tr><td><code>tool</code></td><td>Ce qui l'a mesurée ou calculée : IPACO, QGIS, un théodolite</td></tr>
     </table>
+    <p>Un <code>basis</code> ne va pas avec toute <code>source</code> : une valeur <code>established</code> ne repose jamais sur <code>said</code>, puisque ce que le témoin a dit est le récit lui-même. Elle est <code>stated</code>, ou <code>derived</code> quand elle en est tirée. L'éditeur propose <code>stated</code> quand un tel passage est choisi, et le validateur signale la paire.</p>
     </div>
     <h4 id="how"><code>how</code> : comment le témoin l'a obtenue</h4>
     <p>Les valeurs de <code>how</code>, selon le type de valeur :</p>
@@ -835,6 +837,7 @@ ${this.useCases.grid(this.useCases.observationCards("es"))}
       <tr><td><code>picture</code></td><td>El <code>id</code> de la imagen de la grabación en la que se midió</td></tr>
       <tr><td><code>tool</code></td><td>Lo que lo midió o calculó: IPACO, QGIS, un teodolito</td></tr>
     </table>
+    <p>Un <code>basis</code> no casa con cualquier <code>source</code>: un valor <code>established</code> nunca se basa en <code>said</code>, ya que lo que dijo el testigo es el relato mismo. Es <code>stated</code>, o <code>derived</code> cuando se saca de ello. El editor propone <code>stated</code> cuando se elige tal pasaje, y el validador señala el par.</p>
     </div>
     <h4 id="how"><code>how</code>: cómo lo obtuvo el testigo</h4>
     <p>Los valores de <code>how</code>, según el tipo de valor:</p>
@@ -1133,6 +1136,7 @@ ${this.useCases.grid(this.useCases.observationCards("it"))}
       <tr><td><code>picture</code></td><td>L'<code>id</code> dell'immagine della registrazione su cui è stato misurato</td></tr>
       <tr><td><code>tool</code></td><td>Ciò che l'ha misurato o calcolato: IPACO, QGIS, un teodolite</td></tr>
     </table>
+    <p>Un <code>basis</code> non si accorda con ogni <code>source</code>: un valore <code>established</code> non si fonda mai su <code>said</code>, perché ciò che il testimone ha detto è il racconto stesso. È <code>stated</code>, o <code>derived</code> quando ne è ricavato. L'editor propone <code>stated</code> quando si sceglie un tale passaggio, e il validatore segnala la coppia.</p>
     </div>
     <h4 id="how"><code>how</code>: come il testimone l'ha ottenuto</h4>
     <p>I valori di <code>how</code>, secondo il tipo di valore:</p>

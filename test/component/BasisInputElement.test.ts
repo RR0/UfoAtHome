@@ -8,7 +8,8 @@ const sourceMessages = {
   interviewField: "Interview", segmentField: "Passage", documentField: "Title", atField: "Where in it", urlField: "Address",
   pictureField: "Picture", toolField: "Tool",
   free: "A working hypothesis rests on nothing.",
-  segmentUnnamed: "Turn {n}", interviewOnly: "The case's interview", openSaid: "See it in the interview"
+  segmentUnnamed: "Turn {n}", interviewOnly: "The case's interview", openSaid: "See it in the interview",
+  incoherence: { "established-on-said": "Established owes nothing to the account." }
 }
 
 const messages = {
@@ -156,6 +157,46 @@ describe("BasisInputElement", () => {
     // Nothing to fill in, and the tool it rested on is not carried over: a hypothesis rests on nothing.
     expect(reported.at(-1)).toEqual({ basis: "fitted" })
     expect(element.pill.dataset.sourced).toBeUndefined()
+  })
+
+  it("proposes stated for an established value once it rests on what the witness said, and warns when turned back", () => {
+    const element = mounted()
+    element.sourceMessages = sourceMessages
+    element.choices = { interviews: [{ id: "interview-1", label: "Interview of Q. B.", segments: [{ index: 0, label: "a" }] }] }
+    element.entry = { basis: "established", rationale: "The register" }
+    const reported: unknown[] = []
+    element.addEventListener("basischange", event => reported.push((event as CustomEvent).detail.entry))
+    element.pill.click()
+    const window = element.openWindow!
+    const basis = window.querySelector("select")!
+    const warning = window.querySelector<HTMLElement>(".basis-incoherent")!
+    expect(warning.hidden).toBe(true)
+    const kind = [...window.querySelectorAll("select")].find(select => [...select.options].some(option => option.value === "said"))!
+    kind.value = "said"
+    kind.dispatchEvent(new Event("change"))
+    const turn = [...window.querySelectorAll("select")].at(-1)!
+    turn.value = "0"
+    turn.dispatchEvent(new Event("change"))
+    expect(basis.value).toBe("stated")
+    expect(reported.at(-1)).toEqual({ basis: "stated", rationale: "The register", source: { said: { interview: "interview-1", segment: 0 } } })
+    // Proposed, not imposed: turned back, it is kept, and the window and the pill say why it does not hold.
+    basis.value = "established"
+    basis.dispatchEvent(new Event("change"))
+    expect(reported.at(-1)).toMatchObject({ basis: "established", source: { said: { segment: 0 } } })
+    expect(warning.hidden).toBe(false)
+    expect(warning.textContent).toBe(sourceMessages.incoherence["established-on-said"])
+    expect(element.pill.dataset.incoherent).toBe("established-on-said")
+    expect(element.pill.title).toContain(sourceMessages.incoherence["established-on-said"])
+  })
+
+  it("makes an established value stated when a passage is pointed at for it", () => {
+    const element = mounted()
+    element.entry = { basis: "established" }
+    element.adoptSource({ said: { segment: 2 } })
+    expect(element.pill.dataset.basis).toBe("stated")
+    element.entry = { basis: "measured" }
+    element.adoptSource({ said: { segment: 2 } })
+    expect(element.pill.dataset.basis).toBe("measured")
   })
 
   it("is not asked for where its host does not keep it", () => {

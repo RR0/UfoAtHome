@@ -19,5 +19,8 @@ export const basisSourceMessages_es: BasisSourceMessages = {
   free: "Una hipótesis de trabajo no se basa en nada: es lo que dice esta base.",
   segmentUnnamed: "Turno de palabra {n}",
   openSaid: "Verlo en la entrevista",
-  interviewOnly: "La entrevista del caso"
+  interviewOnly: "La entrevista del caso",
+  incoherence: {
+    "established-on-said": "Establecido es lo que no debe nada al relato, y este valor se apoya en lo que dijo el testigo: declarado, o deducido cuando se saca de ello."
+  }
 }

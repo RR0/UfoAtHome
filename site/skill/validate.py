@@ -8,6 +8,10 @@ A case file (an object with "events" and no "timeline") is checked for its refer
 "interpretationOf" has to name the "id" of an event of the case, or (the older form) the "id" of a
 recording the case lists and that sits beside it; and no two events may bear the same "id".
 
+A recording is also checked for what its schema cannot say: a value "established" that rests on what the
+witness said ("source": {"said": ...}). Established is what owes nothing to the account, and what the
+witness said is the account itself: such a value is "stated", or "derived" when worked out of it.
+
 Needs nothing but Python: it understands exactly the part of JSON Schema the published schema uses
 (type, a list of types included, enum, properties, additionalProperties, items, anyOf, $ref), so it runs in any assistant's
 sandbox without installing a package. Prints one line per problem, with the path to it, and exits
@@ -69,6 +73,21 @@ class Validator:
         return found
 
 
+def check_provenance(value, path=""):
+    """What a recording's values say of themselves that does not hold together; one line per problem."""
+    problems = []
+    if isinstance(value, dict):
+        source = value.get("source")
+        if "value" in value and value.get("basis") == "established" and isinstance(source, dict) and "said" in source:
+            problems.append(f"{path or '/'}: established, yet it rests on what the witness said; that is stated, or derived when worked out of it")
+        for key, inner in value.items():
+            problems += check_provenance(inner, f"{path}/{key}")
+    elif isinstance(value, list):
+        for index, inner in enumerate(value):
+            problems += check_provenance(inner, f"{path}/{index}")
+    return problems
+
+
 def check_case(case, directory):
     """What a case gets wrong about its own references; one line per problem."""
     events = [e for e in case.get("events", []) if isinstance(e, dict)]
@@ -111,7 +130,7 @@ def main():
         schema_path = sys.argv[2] if len(sys.argv) > 2 else os.path.join(os.path.dirname(__file__), "..", "references", "sighting.schema.json")
         with open(schema_path, encoding="utf-8") as f:
             schema = json.load(f)
-        problems = Validator(schema).errors(recording, schema, "")
+        problems = Validator(schema).errors(recording, schema, "") + check_provenance(recording)
     for problem in problems:
         print(problem)
     print(f"{len(problems)} problem(s)" if problems else "valid")

@@ -19,5 +19,8 @@ export const basisSourceMessages_en: BasisSourceMessages = {
   free: "A working hypothesis rests on nothing: that is what this basis says.",
   segmentUnnamed: "Turn {n}",
   openSaid: "See it in the interview",
-  interviewOnly: "The case's interview"
+  interviewOnly: "The case's interview",
+  incoherence: {
+    "established-on-said": "Established is what owes nothing to the account, and this rests on what the witness said: stated, or derived when worked out of it."
+  }
 }

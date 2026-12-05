@@ -95,6 +95,9 @@ export interface ValueSource {
   tool?: string
 }
 
+/** What is wrong between a basis and the source it names (see Provenance.incoherence). */
+export type Incoherence = "established-on-said"
+
 /** A value with its provenance beside it — what any field of a recording may be written as, in
  * place of the bare value. */
 export interface StatedValue<T = unknown> {
@@ -233,6 +236,31 @@ export class Provenance {
 
   static free(entry: ProvenanceEntry | undefined): boolean {
     return entry?.basis === "assumed" || entry?.basis === "fitted"
+  }
+
+  /**
+   * What is wrong between a basis and the source it names, when something is: the two answer different questions (see ValueSource), but
+   * not every pair of answers holds together.
+   *
+   * `established-on-said`: an established value that rests on what the witness said. Established is what owes nothing to the account
+   * (see Basis); what the witness said is the account itself, so it is stated, or derived when worked out of what was said.
+   *
+   * Every other pair holds: a measured value may rest on what was said (a witness who read a watch and says so), a stated one on a
+   * document (the questionnaire filled in), and an assumed one on what bounds the guess (the night of August 31 that a book gives, when
+   * the hour it does not give is the one assumed: Lubbock, 1951).
+   */
+  static incoherence(entry: { basis?: Basis, source?: ValueSource } | undefined): Incoherence | undefined {
+    const source = entry?.source
+    if (entry?.basis === "established" && source?.said) return "established-on-said"
+    return undefined
+  }
+
+  /**
+   * The basis a source proposes in place of `basis`, when `basis` does not hold with it (see incoherence): what the witness said makes an
+   * established value stated. Nothing when the pair holds together.
+   */
+  static basisFor(source: ValueSource | undefined, basis: Basis): Basis | undefined {
+    return Provenance.incoherence({ basis, source }) === "established-on-said" ? "stated" : undefined
   }
 
   static empty(): Provenance {

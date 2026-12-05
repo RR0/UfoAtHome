@@ -1,7 +1,8 @@
 import { SaidTexts, type SaidText } from "../engine/model/SaidText.js"
 import { HostLocale, selectLocale } from "../i18n/locale.js"
 import { UFO_SUPPORTED_LANGUAGES } from "./messages/index.js"
-import { Provenance, type Basis, type ValueSource } from "../engine/persistence/Provenance.js"
+import { Provenance, type Basis, type Incoherence, type ValueSource } from "../engine/persistence/Provenance.js"
+import { MessageStyle } from "./MessageStyle.js"
 import { WindowClose } from "./WindowClose.js"
 
 /** What the element says: the window's title, what each basis is called, and its fields. */
@@ -37,6 +38,8 @@ export interface BasisSourceMessages {
   segmentUnnamed: string
   /** The one interview of a case that says nothing of which it is. */
   interviewOnly: string
+  /** Said under the basis when it does not hold with the source (see Provenance.incoherence), and on the pill's hover. */
+  incoherence: Record<Incoherence, string>
   /** Takes the author to the passage picked, in its interview (see BasisInputElement.OPEN_SAID_EVENT). */
   openSaid: string
 }
@@ -119,6 +122,10 @@ rr0-input-basis[data-pointing] .basis-mark { opacity: 1; outline: 2px solid var(
 .basis-source { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--line); }
 .basis-source h4 { margin: 0 0 10px; font: 600 13px/1.3 var(--sans); color: var(--ink-dim); }
 .basis-source-free { margin: 0; font: 400 13px/1.45 var(--sans); color: var(--ink-dim); }
+/* A basis that does not hold with its source (see Provenance.incoherence): said under the basis, and on the pill, which shows at rest. */
+${MessageStyle.rules([], [".basis-incoherent"])}
+.basis-window .basis-incoherent { margin: -6px 0 12px; }
+.basis-mark[data-incoherent] { opacity: 1; border-color: color-mix(in srgb, #e48a00 72%, CanvasText); border-style: solid; }
 .basis-window input { box-sizing: border-box; width: 100%; font-weight: 400; }
 .basis-window .basis-open-said { min-height: 0; margin: -4px 0 8px; padding: 0; border: 0; background: none; color: var(--sky, var(--glow)); font: 600 13px/1.4 var(--sans); text-decoration: underline; cursor: pointer; }
 .basis-window .basis-open-said[hidden] { display: none; }
@@ -233,7 +240,9 @@ rr0-input-basis[data-pointing] .basis-mark { opacity: 1; outline: 2px solid var(
    */
   adoptSource(source: ValueSource): void {
     const held = this.shown
-    const basis: Basis = !held || held.basis === "assumed" || held.basis === "fitted" ? "stated" : held.basis
+    const kept: Basis = !held || held.basis === "assumed" || held.basis === "fitted" ? "stated" : held.basis
+    // What the witness said does not establish anything: a value established before is stated once it rests on a passage.
+    const basis = Provenance.basisFor(source, kept) ?? kept
     this.entry = { ...held, basis, source }
     this.dispatchEvent(new CustomEvent("basischange", { detail: { entry: this.shown }, bubbles: true, composed: true }))
   }
@@ -272,7 +281,10 @@ rr0-input-basis[data-pointing] .basis-mark { opacity: 1; outline: 2px solid var(
     if (mark.textContent !== m.basis[basis]) mark.textContent = m.basis[basis]
     if (this.shown?.source) mark.dataset.sourced = "yes"
     else delete mark.dataset.sourced
-    const why = this.rationaleRead()
+    const incoherence = Provenance.incoherence(this.shown)
+    if (incoherence) mark.dataset.incoherent = incoherence
+    else delete mark.dataset.incoherent
+    const why = [this.rationaleRead(), incoherence ? this.sourceWording?.incoherence[incoherence] : undefined].filter(Boolean).join("\n")
     mark.title = why ? `${m.title} : ${why}` : m.title
     mark.setAttribute("aria-label", `${m.title} : ${m.basis[basis]}`)
   }
@@ -319,6 +331,13 @@ rr0-input-basis[data-pointing] .basis-mark { opacity: 1; outline: 2px solid var(
     }
     // What the value rests on, read by whatever the source part drew, and nothing when it drew none.
     let readSource: () => ValueSource | undefined = () => this.shown?.source
+    // What does not hold between the basis and the source, said under the basis and kept up as either changes.
+    const incoherent = document.createElement("p")
+    incoherent.className = "basis-incoherent"
+    const warn = () => {
+      const incoherence = Provenance.incoherence(this.shown)
+      MessageStyle.show(incoherent, incoherence ? this.sourceWording?.incoherence[incoherence] : undefined, "warning")
+    }
     const write = () => {
       const picked = basis.value as Basis
       const source = readSource()
@@ -329,20 +348,28 @@ rr0-input-basis[data-pointing] .basis-mark { opacity: 1; outline: 2px solid var(
         ...(source ? { source } : {})
       }
       this.dispatchEvent(new CustomEvent("basischange", { detail: { entry: this.shown }, bubbles: true, composed: true }))
+      warn()
     }
     how.addEventListener("change", write)
     rationale.addEventListener("change", write)
     const source = document.createElement("div")
     source.className = "basis-source"
     const drawSource = () => {
-      readSource = this.drawSource(source, basis.value as Basis, labelled, () => write())
+      readSource = this.drawSource(source, basis.value as Basis, labelled, () => {
+        // A source that settles the basis proposes it: a passage of what the witness said makes an established value stated. Proposed
+        // and not imposed: the author may turn it back, and is then told why it does not hold.
+        const proposed = Provenance.basisFor(readSource(), basis.value as Basis)
+        if (proposed) basis.value = proposed
+        write()
+      })
     }
     // A basis turned to a free one takes its source away with it: a hypothesis rests on nothing (see ValueSource).
     basis.addEventListener("change", () => { drawSource(); write(); this.place() })
     const window = this.windowElement()
     const sourceShown = this.sourceKept && this.sourceWording !== undefined
     if (sourceShown) drawSource()
-    window.replaceChildren(heading, labelled(m.basisField, basis), ...(this.hows.length > 0 ? [labelled(m.howField, how)] : []), ...(this.rationaleKept ? [labelled(m.rationaleField, rationale)] : []), ...(sourceShown ? [source] : []))
+    warn()
+    window.replaceChildren(heading, labelled(m.basisField, basis), incoherent, ...(this.hows.length > 0 ? [labelled(m.howField, how)] : []), ...(this.rationaleKept ? [labelled(m.rationaleField, rationale)] : []), ...(sourceShown ? [source] : []))
     WindowClose.popover(window, m.title)
     if (typeof window.showPopover === "function" && window.isConnected) window.showPopover()
     else window.hidden = false

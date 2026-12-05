@@ -59,6 +59,16 @@ describe("recording issues", () => {
     expect(check.issues(recording({ durationSeconds: { value: "15", basis: "derived" } }))[0].kind).toBe("wrong-type")
   })
 
+  it("reports a basis that does not hold with the source it names", () => {
+    const duration = (basis: string, source: object) => check.issues(recording({ durationSeconds: { value: 15, basis, source } }))
+    expect(duration("stated", { said: { segment: 2 } })).toEqual([])
+    expect(duration("measured", { said: { segment: 2 } })).toEqual([])
+    expect(duration("assumed", { document: "Ruppelt", at: "ch. 8" })).toEqual([])
+    const established = duration("established", { said: { segment: 2 } })
+    expect(established).toEqual([{ kind: "established-on-said", path: "durationSeconds", found: "established" }])
+    expect(RecordingIssues.text(established[0])).toContain("rests on what the witness said")
+  })
+
   it("takes a range open on one side, and reports one open on both or upside down", () => {
     const duration = (range: unknown) => check.issues(recording({ durationSeconds: { value: 400, basis: "assumed", range } }))
     expect(duration([350, null])).toEqual([])

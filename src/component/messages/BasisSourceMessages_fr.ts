@@ -19,5 +19,8 @@ export const basisSourceMessages_fr: BasisSourceMessages = {
   free: "Une hypothèse de travail ne repose sur rien : c'est ce que dit cette base.",
   segmentUnnamed: "Tour de parole {n}",
   openSaid: "Voir dans l'interview",
-  interviewOnly: "L'interview du dossier"
+  interviewOnly: "L'interview du dossier",
+  incoherence: {
+    "established-on-said": "Une valeur établie ne doit rien au récit, et celle-ci repose sur ce que le témoin a dit : elle est déclarée, ou déduite quand elle en est tirée."
+  }
 }
