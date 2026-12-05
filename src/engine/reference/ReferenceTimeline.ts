@@ -21,6 +21,8 @@ export class ReferenceTimeline {
   static readonly SEEK_BEYOND_S = 0.25
   /** Closer than half a frame of a 30 frames/s film, a paused video already shows the frame it should. */
   static readonly SAME_FRAME_S = 1 / 60
+  /** Closer than a frame of a film at 25 frames/s, in milliseconds of the timeline: the same instant (a key, a landmark). */
+  static readonly SAME_INSTANT_MS = 20
   /** How much of its speed a playing video may change to catch up, unnoticed: the share of its rate. */
   static readonly CATCH_UP_SHARE = 0.1
   /** What browsers accept for a video's playback rate. */
@@ -91,7 +93,7 @@ export class ReferenceTimeline {
 
   /** The key of a track an instant falls on, when one does: closer than a frame of the film at 25 frames/s is the same instant. */
   static keyIndexAt(reference: SceneReference, t: number): number {
-    return (reference.registrationTrack ?? []).findIndex(key => Math.abs(key.t - t) < 20)
+    return (reference.registrationTrack ?? []).findIndex(key => Math.abs(key.t - t) < ReferenceTimeline.SAME_INSTANT_MS)
   }
 
   /**

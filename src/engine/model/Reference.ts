@@ -86,6 +86,11 @@ export interface PictureLandmark {
   picture: { u: number; v: number }
   /** Where it is from the observer, in the scene. */
   scene: { azimuthDeg: number; altitudeDeg: number }
+  /**
+   * For a video, the instant of the timeline it was named at, in milliseconds: the picture there is that frame, and it lines the video up at
+   * that instant only (see SceneReference.registrationTrack). Absent for a still picture.
+   */
+  t?: number
 }
 
 /**

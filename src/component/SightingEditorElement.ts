@@ -1170,6 +1170,10 @@ export class SightingEditorElement extends HTMLElement {
    * on the picture (kept here until the second), the second in the render — see nameLandmarkAt. */
   private armingLandmark = false
   private pendingLandmark?: PicturePoint
+  /** The playhead when the picture end of the pending landmark was named, for a video. */
+  private pendingLandmarkAt?: number
+  /** The landmarks a video's list shows, by id, to redraw it only when the playhead reaches others. */
+  private landmarksListed = ""
   private currentLandmarkId?: string
   private referenceFit?: { n: number; residualDeg: number }
   /** What the street-level lookup last found, in the order the dropdown shows. */
@@ -5242,6 +5246,15 @@ export class SightingEditorElement extends HTMLElement {
     if (reference?.kind !== "video") return
     this.syncReferenceKeyButton(reference)
     if (reference.registrationTrack?.length) this.showRegistration(this.registrationShown(reference))
+    // A video's landmarks are its frame's: another instant lists its own, and one half named belongs to a frame no longer shown.
+    // Nothing redrawn while the playhead stays within the same landmarks: this runs at every frame of a video playing.
+    if (this.pendingLandmark && this.landmarkInstant() !== this.pendingLandmarkAt) this.disarmLandmark()
+    const shown = this.currentLandmarks().map(landmark => landmark.id).join(" ")
+    if (shown !== this.landmarksListed) {
+      this.landmarksListed = shown
+      this.refreshLandmarkList()
+      this.syncRegisterStatus()
+    }
   }
 
   /** Takes back how the selected video was lined up at the playhead. */
@@ -5481,16 +5494,36 @@ export class SightingEditorElement extends HTMLElement {
     return { ...reference, registration: ReferenceTimeline.registrationAt(reference, this.ufoElement.currentTime) }
   }
 
+  /**
+   * The selected picture's landmarks that line it up as it is shown: all of a still picture's; of a video's, those named at the instant the
+   * playhead is at, since the camera turns between frames and a detail on one frame says nothing of where another points.
+   */
   private currentLandmarks(): PictureLandmark[] {
-    return this.currentReference()?.landmarks ?? []
+    const reference = this.currentReference()
+    return (reference?.landmarks ?? []).filter(landmark => this.landmarkIsNow(reference!, landmark))
   }
 
-  /** Replaces the selected picture's landmarks whole — the same "new array, never mutated in
-   * place" rule as every other list of the recording. */
+  /** Whether a landmark belongs to the picture as shown: always for a still one; for a video, named at this instant (a frame's span). */
+  private landmarkIsNow(reference: SceneReference, landmark: PictureLandmark): boolean {
+    if (reference.kind !== "video") return true
+    return Math.abs((landmark.t ?? 0) - this.ufoElement.currentTime) < ReferenceTimeline.SAME_INSTANT_MS
+  }
+
+  /** The instant a landmark named now is kept at: a video's playhead, nothing for a still picture. */
+  private landmarkInstant(): number | undefined {
+    return this.currentReference()?.kind === "video" ? Math.round(this.ufoElement.currentTime) : undefined
+  }
+
+  /** Replaces the landmarks of the picture as shown (see currentLandmarks) — the same "new array, never mutated in place" rule as every
+   * other list of the recording; a video's landmarks of other instants are kept as they are. */
   private writeLandmarks(landmarks: PictureLandmark[]): void {
     const sighting = this.ufoElement.sighting
-    sighting.references = sighting.references.map(reference =>
-      reference.id === this.currentReferenceId ? { ...reference, landmarks: landmarks.length > 0 ? landmarks : undefined } : reference)
+    sighting.references = sighting.references.map(reference => {
+      if (reference.id !== this.currentReferenceId) return reference
+      const others = (reference.landmarks ?? []).filter(landmark => !this.landmarkIsNow(reference, landmark))
+      const all = [...others, ...landmarks]
+      return { ...reference, landmarks: all.length > 0 ? all : undefined }
+    })
   }
 
   /**
@@ -5654,13 +5687,16 @@ export class SightingEditorElement extends HTMLElement {
         return
       }
       this.pendingLandmark = picturePoint
+      this.pendingLandmarkAt = this.landmarkInstant()
       this.syncRegisterStatus()
       this.ufoElement.refresh()
       return
     }
     const landmarks = this.currentLandmarks()
-    const id = this.nextLandmarkId(landmarks)
-    this.writeLandmarks([...landmarks, { id, picture: this.pendingLandmark, scene: this.pictureRegistration!.aimOf(direction) }])
+    // Unique among all the picture's, a video's other instants too.
+    const id = this.nextLandmarkId(this.ufoElement.sighting.references.find(candidate => candidate.id === reference.id)?.landmarks ?? [])
+    const t = this.landmarkInstant()
+    this.writeLandmarks([...landmarks, { id, picture: this.pendingLandmark, scene: this.pictureRegistration!.aimOf(direction), ...(t !== undefined ? { t } : {}) }])
     this.armingLandmark = false
     this.pendingLandmark = undefined
     this.currentLandmarkId = id
