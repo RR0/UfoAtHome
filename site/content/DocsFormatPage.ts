@@ -197,6 +197,61 @@ ${this.useCases.grid(this.useCases.observationCards("en"))}
       the file MEANS, and the pixels are re-derived from it on load — write the angle, and let a
       wrong guess at the pixels be corrected for you.</p>
 
+    <h3>Value qualification</h3>
+    <p>Any value of a recording can be written bare, which means the witness said it, or wrapped with where it comes from:</p>
+    <pre data-json=""><code>{
+  "durationSeconds": {
+    "value": 15,
+    "basis": "derived",
+    "rationale": "13 to 18 s in the investigator's synthesis; the middle taken"
+  }
+}</code></pre>
+    <div class="table-scroll">
+    <table>
+      <tr><th>Field</th><th>Meaning</th></tr>
+      <tr><td><code>value</code></td><td>The value itself, as it would be written bare</td></tr>
+      <tr><td><code>basis</code></td><td>What kind of value it is (see below)</td></tr>
+      <tr><td><code>rationale</code></td><td>Why, or how it was worked out: one string, or one per language (<code>{ "fr": "…", "en": "…" }</code>), since a report on the case is read in its reader's language</td></tr>
+      <tr><td><code>source</code></td><td>Which thing it rests on, the one somebody would go and look at (see below)</td></tr>
+      <tr><td><code>how</code></td><td>How the witness came by it, which decides how far off it may be (see below)</td></tr>
+      <tr><td><code>range</code></td><td>How far what is known lets it be: a number's least and greatest (<code>[50, 52]</code>), <code>null</code> on a side nothing bounds (<code>[350, null]</code>), or a time's EDTF interval (<code>"1976-06/1976-07"</code>). A reading may move the value within it, and contradicts what is known beyond it. Without one, a stated or derived value is what is known, and an assumed one is free</td></tr>
+    </table>
+    </div>
+    <p>The values of <code>basis</code>, strongest first:</p>
+    <div class="table-scroll">
+    <table>
+      <tr><th>Value</th><th>Meaning</th></tr>
+      <tr><td><code>established</code></td><td>Settled away from the account and from the reconstruction: a document, a register, a survey, a third party's measurement (<code>rationale</code> names it). The only kind a reconstruction is judged against</td></tr>
+      <tr><td><code>measured</code></td><td>Read off an instrument or a gauge</td></tr>
+      <tr><td><code>stated</code></td><td>Said by the witness: what a bare value means</td></tr>
+      <tr><td><code>derived</code></td><td>Worked out from what was said plus something checkable (a road's width, a map, a measured drawing); <code>rationale</code> gives the working</td></tr>
+      <tr><td><code>assumed</code></td><td>Chosen so that the reconstruction has a value at all, on nothing the witness said: the list of what to go back to the witness or the file for</td></tr>
+      <tr><td><code>fitted</code></td><td>Moved, within what is known, to see whether a hypothesis can be made to fit (<code>rationale</code> says which). Nothing is tested against it: moving it is no contradiction, and agreeing with it no finding</td></tr>
+    </table>
+    </div>
+    <p>A value <code>measured</code> or <code>established</code> owes nothing to the witness's memory: it is held to the error of what it was read off, not to a law of estimation. That is 2° in elevation, 5° in heading and a minute in time; for an angular size measured on a picture, one element of what the instrument resolves at that field, and only a bound below it; through an eye, a fifth.</p>
+    <p>The kinds of <code>source</code>, one at a time (none for an <code>assumed</code> or <code>fitted</code> value, which rests on nothing):</p>
+    <div class="table-scroll">
+    <table>
+      <tr><th>Kind</th><th>Fields</th></tr>
+      <tr><td><code>said</code></td><td><code>{ interview, segment, range }</code>: the passage of an interview of the case, <code>interview</code> being that event's <code>id</code> and <code>segment</code> the turn of speech. A value the witness corrected cites the later interview, the others the first: what changed is read off what each value cites</td></tr>
+      <tr><td><code>document</code></td><td><code>at</code> (a page, a question's number) and <code>url</code></td></tr>
+      <tr><td><code>picture</code></td><td>The <code>id</code> of the picture of the recording it was measured on</td></tr>
+      <tr><td><code>tool</code></td><td>What measured or computed it: IPACO, QGIS, a theodolite</td></tr>
+    </table>
+    </div>
+    <p>The values of <code>how</code>, by kind of value:</p>
+    <div class="table-scroll">
+    <table>
+      <tr><th>Kind of value</th><th>Values</th></tr>
+      <tr><td>Time or duration</td><td><code>clock</code>, <code>anchored</code> (to an event), <code>estimated</code></td></tr>
+      <tr><td>Size</td><td><code>shown-on-the-spot</code>, <code>arm-length-gauge</code>, <code>recalled-object</code> ("like the full Moon": compared with a thing they know, not estimated at arm's length, which a witness overstates three to four times)</td></tr>
+      <tr><td>Elevation or heading</td><td><code>instrument</code>, <code>landmark</code>, <code>estimated</code></td></tr>
+      <tr><td>Distance</td><td><code>occlusion</code>, <code>known-size</code>, <code>triangulation</code>, <code>estimated</code></td></tr>
+    </table>
+    </div>
+    <p>In the editor, all of this is written in the window of the value's basis pill. The passages offered are the case's interviews, the pictures the recording's own. The objects followed in a video (Pictures, <em>Objects in the video</em>) are written with their first direction and size <code>measured</code>, the video named in the rationale.</p>
+
     <h3>Sections</h3>
     <p>The sections of the file are described below one by one, in the order of the editor's tabs. Each is headed by the property (or properties) of the file that holds the main part of it, and brings together the fields about the same subject; in the file, all these fields are at the same level.</p>
 
@@ -328,75 +383,6 @@ ${this.useCases.grid(this.useCases.observationCards("en"))}
 
         ${this.further("en")}
 
-    <h2>Where each value comes from</h2>
-    <p>Any value in a recording can be written bare, or wrapped with where it came from:</p>
-    <pre data-json=""><code>{
-  "durationSeconds": {
-    "value": 15,
-    "basis": "derived",
-    "rationale": "13 to 18 s in the investigator's synthesis; the middle taken"
-  }
-}</code></pre>
-    <p><code>basis</code> is, strongest first, <code>established</code> (settled away from the
-      account and away from the reconstruction: a document, a register, a survey, a third party's
-      measurement; <code>rationale</code> names the source), <code>measured</code> (read off an
-      instrument or a gauge), <code>stated</code> (the witness said it, and what a bare value
-      means), <code>derived</code> (worked out from what they said plus something checkable: a
-      road's width, a map, a measured drawing; <code>rationale</code> gives the working),
-      <code>assumed</code> (chosen so the reconstruction has a value at all, on nothing the witness
-      said) or <code>fitted</code> (moved, within what is known, to see whether a hypothesis can be
-      made to fit; <code>rationale</code> says which one). The list of <code>assumed</code> values is
-      the list of what to go back to the witness or the file for, which is why it is worth writing
-      even when nothing else is. <code>rationale</code> is a string, or one per language as a title is
-      (<code>{ "fr": "…", "en": "…" }</code>): a report on the case is read in its reader's language.</p>
-    <p><code>source</code> names what the value rests on, which a basis does not: a basis says what
-      KIND of thing it is, this says WHICH thing — the thing somebody would go and look at. One at a
-      time: <code>said</code> (<code>{ interview, segment, range }</code>, the passage of an
-      interview of the case it was said in, <code>interview</code> being that event's <code>id</code>
-      and <code>segment</code> which turn of speech), <code>document</code> with <code>at</code> (a
-      page, a question's number) and <code>url</code>, <code>picture</code> (the <code>id</code> of a
-      picture of the recording it was measured on) or <code>tool</code> (IPACO, QGIS, a
-      theodolite). A working hypothesis names none, which is what <code>assumed</code> and
-      <code>fitted</code> already say, and giving it one would be the one lie the field exists to
-      prevent.</p>
-    <p>A <code>said</code> source is also the whole history of what the witness said. A witness gone
-      back to corrects some things and leaves the rest standing, so a value corrected cites the LATER
-      interview while one nobody revisited goes on citing the FIRST: which interview each value cites
-      <em>is</em> the record of what changed and what did not, and no version of the reconstruction
-      has to be kept to show it. Which interview is the later one is the case's to say, from the
-      dates of its interview events.</p>
-    <p>In the editor it is written in the window of the value's own basis pill: what it rests on,
-      then the fields of that kind. The passages offered are the interviews of the case, so a
-      recording opened on its own offers none; the pictures offered are the recording's own. A free
-      basis offers no fields at all.</p>
-    <p>The two ends of that list are what keeps a likeness from passing for a proof. Only what is
-      <code>established</code> owes nothing to the account and nothing to the reconstruction, which
-      is what makes it worth judging a reconstruction against. A <code>fitted</code> value is the
-      opposite: the more of them a reconstruction holds, the easier a likeness is to obtain, so
-      nothing is ever tested against one. Moving it is no contradiction and agreeing with it is no
-      finding: it was put there to be moved.</p>
-    <p><code>how</code> says how the witness came by a value, which decides how far off a witness's value of that kind may be: a time or a
-      duration by the <code>clock</code>, <code>anchored</code> to an event or <code>estimated</code>; a size <code>shown-on-the-spot</code>,
-      through an <code>arm-length-gauge</code> or a <code>recalled-object</code> ("like the full Moon": compared with a thing they know, not
-      estimated at arm's length, which a witness overstates three to four times); an elevation or a heading by <code>instrument</code>, by
-      <code>landmark</code> or <code>estimated</code>; a distance by <code>occlusion</code>, a <code>known-size</code>,
-      <code>triangulation</code> or <code>estimated</code>. <code>{ "value": { "widthDeg": 0.52, "heightDeg": 0.52 }, "basis": "stated", "how": "recalled-object" }</code></p>
-
-    <p>A value <code>measured</code> or <code>established</code> owes nothing to the witness's memory, so a reading is held to the error of
-      what it was read off, not to a law of estimation: a direction within 2° in elevation and 5° in heading, a time within a minute. An
-      angular size measured on a picture is held to what the instrument resolves at the field it framed: the largest of its receptor's
-      detail behind that focal length, a thermal image's blur and pixel, and the diffraction of its opening at the wavelength it images.
-      Larger than that, it is known to within one such element either way; no larger, it is a bound only (the thing was no larger:
-      anything smaller makes the same image); through an eye, whose resolution is not known, within a fifth. The objects the editor
-      follows in a video (Pictures, <em>Objects in the video</em>) are written so: their first direction and size <code>measured</code>, the
-      video named in the rationale.</p>
-
-    <p><code>range</code> says how far what is known lets a value be, when that is more than the value: a number's least and greatest
-      (<code>[50, 52]</code>), <code>null</code> on a side nothing bounds (<code>[350, null]</code>: at least 350, a distance behind the
-      first obstacle, open beyond it), or a time's EDTF interval (<code>"1976-06/1976-07"</code>). The value is the one chosen within it to draw the
-      scene. A reading of the sighting may move it anywhere within its range, and contradicts what is known beyond it; a stated or
-      derived value with no range is what is known, an assumed one with none is free.</p>
-
     <h2>Checking a file</h2>
     <p>The format is also published as a <a href="${new URL(FormatVersion.schemaUrl("sighting")).pathname}">JSON Schema</a>,
       generated from the same types as the player: every key it knows, what each may hold, and the
@@ -501,6 +487,61 @@ ${this.useCases.grid(this.useCases.observationCards("fr"))}
       Remarquez que <code>angular</code> et <code>bounds</code> y figurent tous deux : l'angle est ce
       que le fichier SIGNIFIE, et les pixels en sont recalculés au chargement : écrivez l'angle, et
       une estimation erronée des pixels sera corrigée pour vous.</p>
+
+    <h3>Qualification des valeurs</h3>
+    <p>Toute valeur d'un enregistrement peut s'écrire nue, ce qui veut dire que le témoin l'a dite, ou enveloppée de ce d'où elle vient :</p>
+    <pre data-json=""><code>{
+  "durationSeconds": {
+    "value": 15,
+    "basis": "derived",
+    "rationale": "13 à 18 s dans la synthèse de l'enquêteur ; le milieu retenu"
+  }
+}</code></pre>
+    <div class="table-scroll">
+    <table>
+      <tr><th>Champ</th><th>Signification</th></tr>
+      <tr><td><code>value</code></td><td>La valeur elle-même, telle qu'elle s'écrirait nue</td></tr>
+      <tr><td><code>basis</code></td><td>Quel type de valeur c'est (voir ci-dessous)</td></tr>
+      <tr><td><code>rationale</code></td><td>Pourquoi, ou comment elle a été établie : une chaîne, ou une par langue (<code>{ "fr": "…", "en": "…" }</code>), car un rapport sur le cas se lit dans la langue de son lecteur</td></tr>
+      <tr><td><code>source</code></td><td>Sur quoi elle repose, ce qu'on irait regarder (voir ci-dessous)</td></tr>
+      <tr><td><code>how</code></td><td>Comment le témoin l'a obtenue, ce qui décide de combien elle peut s'écarter (voir ci-dessous)</td></tr>
+      <tr><td><code>range</code></td><td>Jusqu'où ce qu'on sait la laisse aller : le plus petit et le plus grand d'un nombre (<code>[50, 52]</code>), <code>null</code> du côté que rien ne borne (<code>[350, null]</code>), ou l'intervalle EDTF d'une date (<code>"1976-06/1976-07"</code>). Une lecture peut déplacer la valeur à l'intérieur, et contredit ce qu'on sait au-delà. Sans lui, une valeur dite ou déduite est ce qu'on sait, une valeur supposée est libre</td></tr>
+    </table>
+    </div>
+    <p>Les valeurs de <code>basis</code>, de la plus forte à la plus faible :</p>
+    <div class="table-scroll">
+    <table>
+      <tr><th>Valeur</th><th>Signification</th></tr>
+      <tr><td><code>established</code></td><td>Établie hors du récit et hors de la reconstitution : un document, un registre, un relevé, la mesure d'un tiers (<code>rationale</code> la nomme). Le seul type auquel on confronte une reconstitution</td></tr>
+      <tr><td><code>measured</code></td><td>Lue sur un instrument ou une jauge</td></tr>
+      <tr><td><code>stated</code></td><td>Dite par le témoin : ce que veut dire une valeur nue</td></tr>
+      <tr><td><code>derived</code></td><td>Déduite de ce qui a été dit et de quelque chose de vérifiable (la largeur d'une route, une carte, un dessin coté) ; <code>rationale</code> donne le calcul</td></tr>
+      <tr><td><code>assumed</code></td><td>Choisie pour que la reconstitution ait une valeur, sur rien de ce qu'a dit le témoin : la liste de ce qu'il faut redemander au témoin ou au dossier</td></tr>
+      <tr><td><code>fitted</code></td><td>Déplacée, dans les limites de ce qu'on sait, pour voir si une hypothèse peut convenir (<code>rationale</code> dit laquelle). Rien n'est jamais confronté à elle : la déplacer n'est pas une contradiction, s'accorder avec elle n'est pas un résultat</td></tr>
+    </table>
+    </div>
+    <p>Une valeur <code>measured</code> ou <code>established</code> ne doit rien à la mémoire du témoin : on lui applique l'erreur de ce sur quoi elle a été lue, pas une loi d'estimation. Soit 2° en hauteur, 5° en cap et une minute en temps ; pour une taille angulaire mesurée sur une image, un élément de ce que l'instrument résout à ce champ, et seulement une borne en dessous ; à l'œil, un cinquième.</p>
+    <p>Les types de <code>source</code>, un seul à la fois (aucun pour une valeur <code>assumed</code> ou <code>fitted</code>, qui ne repose sur rien) :</p>
+    <div class="table-scroll">
+    <table>
+      <tr><th>Type</th><th>Champs</th></tr>
+      <tr><td><code>said</code></td><td><code>{ interview, segment, range }</code> : le passage d'une interview du cas, <code>interview</code> étant l'<code>id</code> de cet événement et <code>segment</code> le tour de parole. Une valeur que le témoin a corrigée cite l'interview la plus récente, les autres la première : ce qui a changé se lit dans ce que cite chaque valeur</td></tr>
+      <tr><td><code>document</code></td><td><code>at</code> (une page, le numéro d'une question) et <code>url</code></td></tr>
+      <tr><td><code>picture</code></td><td>L'<code>id</code> de l'image de l'enregistrement sur laquelle elle a été mesurée</td></tr>
+      <tr><td><code>tool</code></td><td>Ce qui l'a mesurée ou calculée : IPACO, QGIS, un théodolite</td></tr>
+    </table>
+    </div>
+    <p>Les valeurs de <code>how</code>, selon le type de valeur :</p>
+    <div class="table-scroll">
+    <table>
+      <tr><th>Type de valeur</th><th>Valeurs</th></tr>
+      <tr><td>Heure ou durée</td><td><code>clock</code>, <code>anchored</code> (à un événement), <code>estimated</code></td></tr>
+      <tr><td>Taille</td><td><code>shown-on-the-spot</code>, <code>arm-length-gauge</code>, <code>recalled-object</code> (« comme la pleine Lune » : comparée à une chose connue, pas estimée à bout de bras, ce qu'un témoin surestime de trois à quatre fois)</td></tr>
+      <tr><td>Hauteur ou cap</td><td><code>instrument</code>, <code>landmark</code>, <code>estimated</code></td></tr>
+      <tr><td>Distance</td><td><code>occlusion</code>, <code>known-size</code>, <code>triangulation</code>, <code>estimated</code></td></tr>
+    </table>
+    </div>
+    <p>Dans l'éditeur, tout cela s'écrit dans la fenêtre de la pastille de base de la valeur. Les passages proposés sont les interviews du cas, les images celles de l'enregistrement. Les objets suivis dans une vidéo (Photos, <em>Objets de la vidéo</em>) s'écrivent avec leur première direction et leur taille <code>measured</code>, la vidéo nommée dans la justification.</p>
 
     <h3>Sections</h3>
     <p>Les sections du fichier sont décrites ci-après une par une, dans l'ordre des onglets de l'éditeur. Chacune a pour titre la propriété du fichier (ou les propriétés) qui en porte l'essentiel, et réunit les champs d'un même sujet ; dans le fichier, tous ces champs sont au même niveau.</p>
@@ -633,80 +674,6 @@ ${this.useCases.grid(this.useCases.observationCards("fr"))}
 
         ${this.further("fr")}
 
-    <h2>D'où vient chaque valeur</h2>
-    <p>Toute valeur d'un enregistrement peut s'écrire nue, ou enveloppée de sa provenance :</p>
-    <pre data-json=""><code>{
-  "durationSeconds": {
-    "value": 15,
-    "basis": "derived",
-    "rationale": "13 à 18 s dans la synthèse de l'enquêteur ; le milieu retenu"
-  }
-}</code></pre>
-    <p><code>basis</code> vaut, du plus fort au plus faible, <code>established</code> (établi hors
-      du témoignage et hors de la reconstitution : un document, un registre, un relevé, la mesure
-      d'un tiers ; <code>rationale</code> nomme la source), <code>measured</code> (lu sur un
-      instrument ou un gabarit), <code>stated</code> (le témoin l'a dit, et c'est ce que signifie
-      une valeur nue), <code>derived</code> (déduit de ce qu'il a dit et de quelque chose de
-      vérifiable : la largeur d'une route, une carte, un dessin mesuré ; <code>rationale</code> donne
-      le calcul), <code>assumed</code> (choisi pour que la reconstitution ait une valeur, sur rien
-      que le témoin ait dit) ou <code>fitted</code> (déplacé, dans ce qu'on sait, pour voir si une
-      hypothèse peut coller ; <code>rationale</code> dit laquelle). La liste des valeurs
-      <code>assumed</code> est la liste de ce qu'il faut retourner demander au témoin ou au dossier :
-      c'est pourquoi elle vaut d'être écrite même quand on n'écrit la provenance d'aucune autre valeur. <code>rationale</code> est une chaîne, ou une par
-      langue comme un titre (<code>{ "fr": "…", "en": "…" }</code>) : un rapport sur le dossier se lit dans la langue de son lecteur.</p>
-    <p><code>source</code> nomme ce sur quoi la valeur repose, ce que <code>basis</code> ne fait pas : <code>basis</code>
-      dit de quelle NATURE est ce fondement, <code>source</code> dit LEQUEL (la chose qu'on irait vérifier). Une seule source par
-      valeur : <code>said</code> (<code>{ interview, segment, range }</code>, le passage d'une
-      interview du dossier où elle a été dite, <code>interview</code> étant l'<code>id</code> de cet
-      événement et <code>segment</code> le tour de parole), <code>document</code> avec
-      <code>at</code> (une page, un numéro de question) et <code>url</code>, <code>picture</code>
-      (l'<code>id</code> d'une photo de l'enregistrement sur laquelle elle a été mesurée) ou
-      <code>tool</code> (IPACO, QGIS, un théodolite). Une hypothèse de travail n'en nomme
-      aucune (c'est déjà ce que disent <code>assumed</code> et <code>fitted</code>) : lui en donner une
-      serait précisément le mensonge que ce champ existe pour empêcher.</p>
-    <p>Une source <code>said</code> est aussi tout l'historique de ce que le témoin a déclaré. Un
-      témoin auprès de qui on retourne corrige certaines choses et laisse le reste tel quel : une
-      valeur corrigée cite donc l'interview LA PLUS RÉCENTE, et celle que personne n'a reprise
-      continue de citer LA PREMIÈRE. L'interview que cite chaque valeur <em>est</em> le relevé de ce
-      qui a changé et de ce qui n'a pas changé : nul besoin de conserver une version de la
-      reconstitution pour le montrer. Laquelle est la plus récente, c'est au dossier de le dire, par les
-      dates de ses événements d'interview.</p>
-    <p>Dans l'éditeur, la source se saisit dans la fenêtre qu'ouvre la pastille de base de la valeur : on choisit ce sur quoi
-      elle repose, puis on remplit les champs de ce type. Les passages proposés sont les interviews du
-      dossier, donc un enregistrement ouvert seul n'en propose aucun ; les photos proposées sont
-      celles de l'enregistrement. Une base libre (<code>assumed</code> ou <code>fitted</code>) ne propose aucun champ.</p>
-    <p>Les deux extrémités de la liste des bases (<code>established</code> et <code>fitted</code>) empêchent une ressemblance de passer pour une preuve.
-      Seul ce qui est <code>established</code> ne doit rien au témoignage ni à la reconstitution :
-      c'est pourquoi c'est la seule chose à laquelle confronter une reconstitution. Une valeur
-      <code>fitted</code> est l'inverse : plus une reconstitution en compte, plus une ressemblance
-      est facile à obtenir, aussi rien n'est jamais confronté à une telle valeur. La déplacer n'est
-      pas une contradiction et s'y accorder n'est pas un résultat : elle est là pour être
-      déplacée.</p>
-    <p><code>how</code> dit comment le témoin est arrivé à une valeur, ce qui décide de combien une valeur de ce genre peut s'écarter du
-      vrai : un instant ou une durée à la montre (<code>clock</code>), rattaché à un événement (<code>anchored</code>) ou estimé
-      (<code>estimated</code>) ; une taille montrée sur place (<code>shown-on-the-spot</code>), à bout de bras avec une jauge
-      (<code>arm-length-gauge</code>) ou comparée à un objet connu (<code>recalled-object</code> : « comme la pleine Lune », que la loi ne
-      réduit pas comme une estimation à bout de bras, qu'un témoin surestime de trois à quatre fois) ; une hauteur ou une direction à
-      l'instrument (<code>instrument</code>), d'après un repère (<code>landmark</code>) ou estimée ; une distance par une occultation
-      (<code>occlusion</code>), une taille connue (<code>known-size</code>), une triangulation (<code>triangulation</code>) ou estimée.
-      <code>{ "value": { "widthDeg": 0.52, "heightDeg": 0.52 }, "basis": "stated", "how": "recalled-object" }</code></p>
-
-    <p>Une valeur <code>measured</code> ou <code>established</code> ne doit rien à la mémoire du témoin : une lecture est donc tenue à l'erreur
-      de ce sur quoi elle a été lue, pas à une loi d'estimation : une direction à 2° près en hauteur et 5° en cap, une heure à une minute.
-      Une taille angulaire mesurée sur une image est tenue à ce que l'instrument résout au champ qu'il cadrait : la plus grande de la
-      finesse de son récepteur derrière cette focale, du flou et du pixel d'une image thermique, et de la diffraction de son ouverture à
-      la longueur d'onde qu'il image. Plus grande que cela, elle est connue à un tel élément près de part et d'autre ; pas plus grande,
-      c'est une borne seulement (la chose n'était pas plus grande : tout ce qui est plus petit donne la même image) ; à travers un œil,
-      dont la résolution n'est pas connue, à un cinquième près. Les objets que l'éditeur suit dans une vidéo (Photos, <em>Objets de la
-      vidéo</em>) sont écrits ainsi : leur première direction et leur première taille <code>measured</code>, la vidéo nommée dans la
-      justification.</p>
-
-    <p><code>range</code> dit jusqu'où ce qu'on sait permet d'aller pour une valeur, quand ce qu'on sait ne se réduit pas à cette valeur : le plus petit et le plus
-      grand d'un nombre (<code>[50, 52]</code>), <code>null</code> du côté que rien ne borne (<code>[350, null]</code> : au moins 350, une
-      distance au-delà du premier obstacle, ouverte derrière lui), ou l'intervalle EDTF d'une date (<code>"1976-06/1976-07"</code>). La valeur est celle choisie
-      dedans pour dessiner la scène. Une lecture de l'observation peut la déplacer n'importe où dans cette plage ; au-delà, elle contredit ce qu'on sait.
-      Sans plage, une valeur énoncée (<code>stated</code>) ou déduite (<code>derived</code>) est exactement ce qu'on sait, et une valeur supposée (<code>assumed</code>) est libre.</p>
-
     <h2>Vérifier un fichier</h2>
     <p>Le format est aussi publié en <a href="${new URL(FormatVersion.schemaUrl("sighting")).pathname}">JSON Schema</a>, engendré
       depuis les mêmes types que le lecteur : toutes les clés qu'il connaît, ce que chacune peut
@@ -814,6 +781,61 @@ ${this.useCases.grid(this.useCases.observationCards("es"))}
       nada. Observa que aparecen tanto <code>angular</code> como <code>bounds</code>: el ángulo es lo que
       el archivo SIGNIFICA, y los píxeles se vuelven a derivar de él al cargar — escribe el ángulo, y deja
       que se te corrija una estimación errónea de los píxeles.</p>
+
+    <h3>Calificación de los valores</h3>
+    <p>Todo valor de una grabación puede escribirse desnudo, lo que significa que lo dijo el testigo, o envuelto con su procedencia:</p>
+    <pre data-json=""><code>{
+  "durationSeconds": {
+    "value": 15,
+    "basis": "derived",
+    "rationale": "13 a 18 s en la síntesis del investigador; se tomó el punto medio"
+  }
+}</code></pre>
+    <div class="table-scroll">
+    <table>
+      <tr><th>Campo</th><th>Significado</th></tr>
+      <tr><td><code>value</code></td><td>El propio valor, tal como se escribiría desnudo</td></tr>
+      <tr><td><code>basis</code></td><td>Qué tipo de valor es (ver abajo)</td></tr>
+      <tr><td><code>rationale</code></td><td>Por qué, o cómo se obtuvo: una cadena, o una por idioma (<code>{ "fr": "…", "en": "…" }</code>), pues un informe sobre el caso se lee en el idioma de su lector</td></tr>
+      <tr><td><code>source</code></td><td>En qué se basa, lo que alguien iría a consultar (ver abajo)</td></tr>
+      <tr><td><code>how</code></td><td>Cómo lo obtuvo el testigo, lo que decide cuánto puede desviarse (ver abajo)</td></tr>
+      <tr><td><code>range</code></td><td>Hasta dónde lo deja ir lo que se sabe: el menor y el mayor de un número (<code>[50, 52]</code>), <code>null</code> del lado que nada acota (<code>[350, null]</code>), o el intervalo EDTF de una fecha (<code>"1976-06/1976-07"</code>). Una lectura puede mover el valor dentro de él, y contradice lo que se sabe más allá. Sin él, un valor dicho o deducido es lo que se sabe, y uno supuesto es libre</td></tr>
+    </table>
+    </div>
+    <p>Los valores de <code>basis</code>, del más fuerte al más débil:</p>
+    <div class="table-scroll">
+    <table>
+      <tr><th>Valor</th><th>Significado</th></tr>
+      <tr><td><code>established</code></td><td>Establecido fuera del relato y fuera de la reconstrucción: un documento, un registro, un levantamiento, la medida de un tercero (<code>rationale</code> lo nombra). El único tipo con el que se confronta una reconstrucción</td></tr>
+      <tr><td><code>measured</code></td><td>Leído en un instrumento o un calibre</td></tr>
+      <tr><td><code>stated</code></td><td>Dicho por el testigo: lo que significa un valor desnudo</td></tr>
+      <tr><td><code>derived</code></td><td>Deducido de lo dicho y de algo comprobable (la anchura de una carretera, un mapa, un dibujo acotado); <code>rationale</code> da el cálculo</td></tr>
+      <tr><td><code>assumed</code></td><td>Elegido para que la reconstrucción tenga un valor, sobre nada de lo que dijo el testigo: la lista de lo que hay que volver a preguntar al testigo o al expediente</td></tr>
+      <tr><td><code>fitted</code></td><td>Movido, dentro de lo que se sabe, para ver si una hipótesis puede encajar (<code>rationale</code> dice cuál). Nada se confronta nunca con él: moverlo no es una contradicción, y coincidir con él no es un hallazgo</td></tr>
+    </table>
+    </div>
+    <p>Un valor <code>measured</code> o <code>established</code> no debe nada a la memoria del testigo: se le aplica el error de aquello en que se leyó, no una ley de estimación. Es decir, 2° en altura, 5° en rumbo y un minuto en tiempo; para un tamaño angular medido en una imagen, un elemento de lo que resuelve el instrumento en ese campo, y solo una cota por debajo; a simple vista, una quinta parte.</p>
+    <p>Los tipos de <code>source</code>, uno solo cada vez (ninguno para un valor <code>assumed</code> o <code>fitted</code>, que no se basa en nada):</p>
+    <div class="table-scroll">
+    <table>
+      <tr><th>Tipo</th><th>Campos</th></tr>
+      <tr><td><code>said</code></td><td><code>{ interview, segment, range }</code>: el pasaje de una entrevista del caso, siendo <code>interview</code> el <code>id</code> de ese suceso y <code>segment</code> el turno de palabra. Un valor que el testigo corrigió cita la entrevista más reciente, los demás la primera: lo que cambió se lee en lo que cita cada valor</td></tr>
+      <tr><td><code>document</code></td><td><code>at</code> (una página, el número de una pregunta) y <code>url</code></td></tr>
+      <tr><td><code>picture</code></td><td>El <code>id</code> de la imagen de la grabación en la que se midió</td></tr>
+      <tr><td><code>tool</code></td><td>Lo que lo midió o calculó: IPACO, QGIS, un teodolito</td></tr>
+    </table>
+    </div>
+    <p>Los valores de <code>how</code>, según el tipo de valor:</p>
+    <div class="table-scroll">
+    <table>
+      <tr><th>Tipo de valor</th><th>Valores</th></tr>
+      <tr><td>Hora o duración</td><td><code>clock</code>, <code>anchored</code> (a un suceso), <code>estimated</code></td></tr>
+      <tr><td>Tamaño</td><td><code>shown-on-the-spot</code>, <code>arm-length-gauge</code>, <code>recalled-object</code> («como la Luna llena»: comparado con algo conocido, no estimado con el brazo extendido, lo que un testigo sobrestima de tres a cuatro veces)</td></tr>
+      <tr><td>Altura o rumbo</td><td><code>instrument</code>, <code>landmark</code>, <code>estimated</code></td></tr>
+      <tr><td>Distancia</td><td><code>occlusion</code>, <code>known-size</code>, <code>triangulation</code>, <code>estimated</code></td></tr>
+    </table>
+    </div>
+    <p>En el editor, todo esto se escribe en la ventana de la pastilla de base del valor. Los pasajes ofrecidos son las entrevistas del caso, las imágenes las de la grabación. Los objetos seguidos en un vídeo (Fotos, <em>Objetos del vídeo</em>) se escriben con su primera dirección y su tamaño <code>measured</code>, con el vídeo nombrado en la justificación.</p>
 
     <h3>Secciones</h3>
     <p>Las secciones del archivo se describen a continuación una a una, en el orden de las pestañas del editor. Cada una lleva por título la propiedad del archivo (o las propiedades) que contiene lo esencial de ella, y reúne los campos de un mismo tema; en el archivo, todos esos campos están al mismo nivel.</p>
@@ -946,76 +968,6 @@ ${this.useCases.grid(this.useCases.observationCards("es"))}
 
         ${this.further("es")}
 
-    <h2>De dónde viene cada valor</h2>
-    <p>Cualquier valor de una grabación puede escribirse tal cual, o envuelto con su procedencia:</p>
-    <pre data-json=""><code>{
-  "durationSeconds": {
-    "value": 15,
-    "basis": "derived",
-    "rationale": "De 13 a 18 s en la síntesis del investigador; se toma el punto medio"
-  }
-}</code></pre>
-    <p><code>basis</code> es, del más fuerte al más débil, <code>established</code> (establecido
-      fuera del testimonio y fuera de la reconstrucción: un documento, un registro, un levantamiento,
-      la medida de un tercero; <code>rationale</code> nombra la fuente), <code>measured</code> (leído
-      en un instrumento o un patrón), <code>stated</code> (lo dijo el testigo, y es lo que significa un valor
-      sin envolver), <code>derived</code> (deducido de lo que dijo más algo comprobable: la anchura de una
-      carretera, un mapa, un dibujo medido; <code>rationale</code> da el razonamiento),
-      <code>assumed</code> (elegido para que la reconstrucción tenga un valor, sin base en nada de lo que
-      dijo el testigo) o <code>fitted</code> (desplazado, dentro de lo que se sabe, para ver si una
-      hipótesis puede encajar; <code>rationale</code> dice cuál). La lista de valores <code>assumed</code> es la lista de lo que hay que volver a
-      preguntar al testigo o buscar en el expediente, y por eso vale la pena escribirla incluso cuando no se escribe nada más.
-      <code>rationale</code> es una cadena, o una por idioma como un título (<code>{ "fr": "…", "en": "…" }</code>): un informe del caso
-      se lee en el idioma de su lector.</p>
-    <p><code>source</code> nombra aquello en lo que se apoya el valor, lo que una base no hace: la
-      base dice de qué CLASE es, esto dice CUÁL — la cosa que alguien iría a mirar. Una a la vez:
-      <code>said</code> (<code>{ interview, segment, range }</code>, el pasaje de una entrevista del
-      expediente en que se dijo, siendo <code>interview</code> el <code>id</code> de ese evento y
-      <code>segment</code> el turno de palabra), <code>document</code> con <code>at</code> (una
-      página, el número de una pregunta) y <code>url</code>, <code>picture</code> (el
-      <code>id</code> de una foto de la grabación sobre la que se midió) o <code>tool</code> (IPACO, QGIS, un teodolito). Una hipótesis de trabajo no nombra ninguna, que es lo que ya dicen
-      <code>assumed</code> y <code>fitted</code>, y darle una sería la única mentira que este campo
-      existe para impedir.</p>
-    <p>Una fuente <code>said</code> es además todo el historial de lo que dijo el testigo. A un
-      testigo al que se vuelve corrige algunas cosas y deja el resto en pie: un valor corregido cita
-      la entrevista MÁS RECIENTE, y el que nadie revisó sigue citando LA PRIMERA. Qué entrevista cita
-      cada valor <em>es</em> el registro de lo que cambió y lo que no, y no hay que conservar ninguna
-      versión de la reconstrucción para mostrarlo. Cuál es la más reciente le toca decirlo al
-      expediente, por las fechas de sus eventos de entrevista.</p>
-    <p>En el editor se escribe en la ventana de la pastilla de base del valor: en qué se basa, y
-      luego los campos de esa clase. Los pasajes ofrecidos son las entrevistas del expediente, así
-      que una grabación abierta sola no ofrece ninguno; las fotos ofrecidas son las de la grabación.
-      Una base libre no ofrece ningún campo.</p>
-    <p>Los dos extremos de esa lista son lo que impide que un parecido pase por una prueba. Solo lo
-      <code>established</code> no debe nada al testimonio ni a la reconstrucción: eso es lo que lo
-      convierte en lo único contra lo que juzgar una reconstrucción. Un valor <code>fitted</code> es
-      lo contrario: cuantos más tiene una reconstrucción, más fácil es obtener un parecido, así que
-      nada se confronta nunca con uno de ellos. Moverlo no es una contradicción y coincidir con él no
-      es un resultado: está ahí para ser movido.</p>
-    <p><code>how</code> dice cómo llegó el testigo a un valor, lo que decide cuánto puede alejarse un valor de ese tipo: un instante o una
-      duración con el reloj (<code>clock</code>), anclado a un suceso (<code>anchored</code>) o estimado (<code>estimated</code>); un tamaño
-      mostrado en el lugar (<code>shown-on-the-spot</code>), con un calibre a la distancia del brazo (<code>arm-length-gauge</code>) o
-      comparado con un objeto conocido (<code>recalled-object</code>: «como la luna llena», que la ley no reduce como una estimación a la
-      distancia del brazo, que un testigo exagera de tres a cuatro veces); una altura o una dirección con instrumento
-      (<code>instrument</code>), por un punto de referencia (<code>landmark</code>) o estimada; una distancia por ocultación
-      (<code>occlusion</code>), un tamaño conocido (<code>known-size</code>), triangulación (<code>triangulation</code>) o estimada.
-      <code>{ "value": { "widthDeg": 0.52, "heightDeg": 0.52 }, "basis": "stated", "how": "recalled-object" }</code></p>
-
-    <p>Un valor <code>measured</code> o <code>established</code> no debe nada a la memoria del testigo: una lectura se mide entonces con el
-      error de aquello en que se leyó, no con una ley de estimación: una dirección a 2° en altura y 5° en rumbo, una hora a un minuto.
-      Un tamaño angular medido en una imagen se mide con lo que el instrumento resuelve en el campo que encuadraba: el mayor entre el
-      detalle de su receptor tras esa focal, el desenfoque y el píxel de una imagen térmica, y la difracción de su abertura en la
-      longitud de onda que capta. Mayor que eso, se conoce con un elemento así a cada lado; no mayor, es solo un límite (la cosa no era
-      mayor: cualquier cosa más pequeña da la misma imagen); a través de un ojo, cuya resolución no se conoce, con un quinto. Los objetos
-      que el editor sigue en un vídeo (Fotos, <em>Objetos del vídeo</em>) se escriben así: su primera dirección y su primer tamaño
-      <code>measured</code>, con el vídeo nombrado en la justificación.</p>
-
-    <p><code>range</code> dice hasta dónde lo que se sabe deja ir un valor, cuando es más que el valor: el menor y el mayor de un número
-      (<code>[50, 52]</code>), <code>null</code> del lado que nada acota (<code>[350, null]</code>: al menos 350, una distancia más allá
-      del primer obstáculo, abierta detrás de él), o el intervalo EDTF de una fecha (<code>"1976-06/1976-07"</code>). El valor es el elegido dentro para dibujar
-      la escena. Una lectura de la observación puede desplazarlo a cualquier punto de su intervalo, y contradice lo que se sabe más allá;
-      un valor indicado o deducido sin intervalo es lo que se sabe, uno supuesto sin intervalo es libre.</p>
-
     <h2>Comprobar un archivo</h2>
     <p>El formato se publica también como <a href="${new URL(FormatVersion.schemaUrl("sighting")).pathname}">JSON Schema</a>,
       generado a partir de los mismos tipos que el reproductor: todas las claves que conoce, lo que puede
@@ -1123,6 +1075,61 @@ ${this.useCases.grid(this.useCases.observationCards("it"))}
       qualsiasi cosa. Nota che compaiono sia <code>angular</code> sia <code>bounds</code>: l'angolo è ciò che
       il file SIGNIFICA, e i pixel ne vengono ricavati di nuovo al caricamento — scrivi l'angolo, e lascia
       che una stima errata dei pixel venga corretta per te.</p>
+
+    <h3>Qualificazione dei valori</h3>
+    <p>Ogni valore di una registrazione può essere scritto nudo, il che significa che l'ha detto il testimone, o avvolto con la sua provenienza:</p>
+    <pre data-json=""><code>{
+  "durationSeconds": {
+    "value": 15,
+    "basis": "derived",
+    "rationale": "da 13 a 18 s nella sintesi dell'inquirente; preso il punto medio"
+  }
+}</code></pre>
+    <div class="table-scroll">
+    <table>
+      <tr><th>Campo</th><th>Significato</th></tr>
+      <tr><td><code>value</code></td><td>Il valore stesso, come si scriverebbe nudo</td></tr>
+      <tr><td><code>basis</code></td><td>Che tipo di valore è (vedi sotto)</td></tr>
+      <tr><td><code>rationale</code></td><td>Perché, o come è stato ricavato: una stringa, o una per lingua (<code>{ "fr": "…", "en": "…" }</code>), perché un rapporto sul caso si legge nella lingua di chi lo legge</td></tr>
+      <tr><td><code>source</code></td><td>Su che cosa si fonda, ciò che qualcuno andrebbe a consultare (vedi sotto)</td></tr>
+      <tr><td><code>how</code></td><td>Come il testimone l'ha ottenuto, il che decide di quanto può scostarsi (vedi sotto)</td></tr>
+      <tr><td><code>range</code></td><td>Fin dove ciò che si sa lo lascia andare: il minimo e il massimo di un numero (<code>[50, 52]</code>), <code>null</code> dal lato che nulla limita (<code>[350, null]</code>), o l'intervallo EDTF di una data (<code>"1976-06/1976-07"</code>). Una lettura può spostare il valore al suo interno, e contraddice ciò che si sa al di là. Senza di esso, un valore detto o ricavato è ciò che si sa, e uno supposto è libero</td></tr>
+    </table>
+    </div>
+    <p>I valori di <code>basis</code>, dal più forte al più debole:</p>
+    <div class="table-scroll">
+    <table>
+      <tr><th>Valore</th><th>Significato</th></tr>
+      <tr><td><code>established</code></td><td>Stabilito al di fuori del racconto e della ricostruzione: un documento, un registro, un rilievo, la misura di un terzo (<code>rationale</code> lo nomina). L'unico tipo con cui si confronta una ricostruzione</td></tr>
+      <tr><td><code>measured</code></td><td>Letto su uno strumento o un calibro</td></tr>
+      <tr><td><code>stated</code></td><td>Detto dal testimone: ciò che significa un valore nudo</td></tr>
+      <tr><td><code>derived</code></td><td>Ricavato da ciò che è stato detto e da qualcosa di verificabile (la larghezza di una strada, una mappa, un disegno quotato); <code>rationale</code> dà il calcolo</td></tr>
+      <tr><td><code>assumed</code></td><td>Scelto perché la ricostruzione abbia un valore, su nulla di ciò che ha detto il testimone: l'elenco di ciò che bisogna richiedere al testimone o al fascicolo</td></tr>
+      <tr><td><code>fitted</code></td><td>Spostato, entro ciò che si sa, per vedere se un'ipotesi può adattarsi (<code>rationale</code> dice quale). Nulla viene mai confrontato con esso: spostarlo non è una contraddizione, e concordare con esso non è un risultato</td></tr>
+    </table>
+    </div>
+    <p>Un valore <code>measured</code> o <code>established</code> non deve nulla alla memoria del testimone: gli si applica l'errore di ciò su cui è stato letto, non una legge di stima. Cioè 2° in altezza, 5° in direzione e un minuto nel tempo; per una dimensione angolare misurata su un'immagine, un elemento di ciò che lo strumento risolve a quel campo, e solo un limite al di sotto; a occhio nudo, un quinto.</p>
+    <p>I tipi di <code>source</code>, uno solo alla volta (nessuno per un valore <code>assumed</code> o <code>fitted</code>, che non si fonda su nulla):</p>
+    <div class="table-scroll">
+    <table>
+      <tr><th>Tipo</th><th>Campi</th></tr>
+      <tr><td><code>said</code></td><td><code>{ interview, segment, range }</code>: il passaggio di un'intervista del caso, <code>interview</code> essendo l'<code>id</code> di quell'evento e <code>segment</code> il turno di parola. Un valore che il testimone ha corretto cita l'intervista più recente, gli altri la prima: ciò che è cambiato si legge in ciò che cita ciascun valore</td></tr>
+      <tr><td><code>document</code></td><td><code>at</code> (una pagina, il numero di una domanda) e <code>url</code></td></tr>
+      <tr><td><code>picture</code></td><td>L'<code>id</code> dell'immagine della registrazione su cui è stato misurato</td></tr>
+      <tr><td><code>tool</code></td><td>Ciò che l'ha misurato o calcolato: IPACO, QGIS, un teodolite</td></tr>
+    </table>
+    </div>
+    <p>I valori di <code>how</code>, secondo il tipo di valore:</p>
+    <div class="table-scroll">
+    <table>
+      <tr><th>Tipo di valore</th><th>Valori</th></tr>
+      <tr><td>Ora o durata</td><td><code>clock</code>, <code>anchored</code> (a un evento), <code>estimated</code></td></tr>
+      <tr><td>Dimensione</td><td><code>shown-on-the-spot</code>, <code>arm-length-gauge</code>, <code>recalled-object</code> («come la Luna piena»: confrontata con una cosa nota, non stimata a braccio teso, cosa che un testimone sovrastima da tre a quattro volte)</td></tr>
+      <tr><td>Altezza o direzione</td><td><code>instrument</code>, <code>landmark</code>, <code>estimated</code></td></tr>
+      <tr><td>Distanza</td><td><code>occlusion</code>, <code>known-size</code>, <code>triangulation</code>, <code>estimated</code></td></tr>
+    </table>
+    </div>
+    <p>Nell'editor, tutto questo si scrive nella finestra della pastiglia di base del valore. I passaggi proposti sono le interviste del caso, le immagini quelle della registrazione. Gli oggetti seguiti in un video (Foto, <em>Oggetti del video</em>) si scrivono con la loro prima direzione e la loro dimensione <code>measured</code>, con il video nominato nella giustificazione.</p>
 
     <h3>Sezioni</h3>
     <p>Le sezioni del file sono descritte qui di seguito una per una, nell'ordine delle schede dell'editor. Ciascuna ha per titolo la proprietà del file (o le proprietà) che ne contiene l'essenziale, e riunisce i campi di uno stesso argomento; nel file, tutti questi campi sono allo stesso livello.</p>
@@ -1254,78 +1261,6 @@ ${this.useCases.grid(this.useCases.observationCards("it"))}
       autore non può cancellare quella di un altro.</p>
 
         ${this.further("it")}
-
-    <h2>Da dove viene ogni valore</h2>
-    <p>Qualsiasi valore di una registrazione può essere scritto così com'è, o avvolto con la sua provenienza:</p>
-    <pre data-json=""><code>{
-  "durationSeconds": {
-    "value": 15,
-    "basis": "derived",
-    "rationale": "Da 13 a 18 s nella sintesi dell'inquirente; preso il valore medio"
-  }
-}</code></pre>
-    <p><code>basis</code> è, dal più forte al più debole, <code>established</code> (accertato fuori
-      dalla testimonianza e fuori dalla ricostruzione: un documento, un registro, un rilievo, la
-      misura di un terzo; <code>rationale</code> nomina la fonte), <code>measured</code> (letto su uno
-      strumento o un calibro), <code>stated</code> (l'ha detto il testimone, ed è ciò che significa un valore
-      semplice), <code>derived</code> (ricavato da ciò che ha detto più qualcosa di verificabile: la larghezza di una
-      strada, una mappa, un disegno misurato; <code>rationale</code> dà il ragionamento),
-      <code>assumed</code> (scelto perché la ricostruzione abbia comunque un valore, senza basarsi su nulla di ciò che
-      il testimone ha detto) o <code>fitted</code> (spostato, entro ciò che si sa, per vedere se
-      un'ipotesi può combaciare; <code>rationale</code> dice quale). L'elenco dei valori <code>assumed</code> è l'elenco di ciò per cui tornare dal testimone
-      o al fascicolo, ed è per questo che vale la pena scriverlo anche quando non si scrive nient'altro.
-      <code>rationale</code> è una stringa, o una per lingua come un titolo (<code>{ "fr": "…", "en": "…" }</code>): un rapporto sul caso
-      si legge nella lingua del suo lettore.</p>
-    <p><code>source</code> nomina ciò su cui il valore si appoggia, cosa che una base non fa: la base
-      dice di che GENERE è, questo dice QUALE — la cosa che qualcuno andrebbe a guardare. Una alla
-      volta: <code>said</code> (<code>{ interview, segment, range }</code>, il passaggio di
-      un'intervista del fascicolo in cui è stato detto, dove <code>interview</code> è l'<code>id</code>
-      di quell'evento e <code>segment</code> il turno di parola), <code>document</code> con
-      <code>at</code> (una pagina, il numero di una domanda) e <code>url</code>, <code>picture</code>
-      (l'<code>id</code> di una foto della registrazione su cui è stato misurato) o <code>tool</code>
-      (IPACO, QGIS, un teodolite). Un'ipotesi di lavoro non ne nomina alcuna, che è ciò che
-      <code>assumed</code> e <code>fitted</code> già dicono, e dargliene una sarebbe l'unica bugia
-      che questo campo esiste per impedire.</p>
-    <p>Una fonte <code>said</code> è anche tutta la storia di ciò che il testimone ha detto. Un
-      testimone da cui si torna corregge alcune cose e lascia il resto in piedi: un valore corretto
-      cita l'intervista PIÙ RECENTE, mentre quello che nessuno ha ripreso continua a citare LA PRIMA.
-      Quale intervista cita ciascun valore <em>è</em> il registro di ciò che è cambiato e di ciò che
-      non è cambiato, e non c'è nessuna versione della ricostruzione da conservare per mostrarlo.
-      Quale sia la più recente spetta al fascicolo dirlo, dalle date dei suoi eventi di intervista.</p>
-    <p>Nell'editor si scrive nella finestra della pastiglia di base del valore: su che cosa si basa,
-      poi i campi di quel genere. I passaggi proposti sono le interviste del fascicolo, quindi una
-      registrazione aperta da sola non ne propone alcuno; le foto proposte sono quelle della
-      registrazione. Una base libera non propone alcun campo.</p>
-    <p>I due estremi di questo elenco sono ciò che impedisce a una somiglianza di passare per una
-      prova. Solo ciò che è <code>established</code> non deve nulla alla testimonianza né alla
-      ricostruzione: è questo a renderlo l'unica cosa contro cui giudicare una ricostruzione. Un
-      valore <code>fitted</code> è l'opposto: più una ricostruzione ne contiene, più è facile
-      ottenere una somiglianza, quindi nulla viene mai confrontato con uno di essi. Spostarlo non è
-      una contraddizione e concordare con esso non è un risultato: è lì per essere spostato.</p>
-    <p><code>how</code> dice come il testimone è arrivato a un valore, il che decide di quanto un valore di quel tipo può discostarsi: un
-      istante o una durata con l'orologio (<code>clock</code>), ancorato a un evento (<code>anchored</code>) o stimato
-      (<code>estimated</code>); una dimensione mostrata sul posto (<code>shown-on-the-spot</code>), con un calibro a braccio teso
-      (<code>arm-length-gauge</code>) o confrontata con un oggetto noto (<code>recalled-object</code>: «come la luna piena», che la legge non
-      riduce come una stima a braccio teso, che un testimone esagera da tre a quattro volte); un'altezza o una direzione con uno strumento
-      (<code>instrument</code>), da un punto di riferimento (<code>landmark</code>) o stimata; una distanza per occultazione
-      (<code>occlusion</code>), una dimensione nota (<code>known-size</code>), una triangolazione (<code>triangulation</code>) o stimata.
-      <code>{ "value": { "widthDeg": 0.52, "heightDeg": 0.52 }, "basis": "stated", "how": "recalled-object" }</code></p>
-
-    <p>Un valore <code>measured</code> o <code>established</code> non deve nulla alla memoria del testimone: una lettura è quindi tenuta
-      all'errore di ciò su cui è stato letto, non a una legge di stima: una direzione entro 2° in altezza e 5° in rotta, un'ora entro un
-      minuto. Una dimensione angolare misurata su un'immagine è tenuta a ciò che lo strumento risolve al campo che inquadrava: il più
-      grande tra il dettaglio del suo ricettore dietro quella focale, la sfocatura e il pixel di un'immagine termica, e la diffrazione
-      della sua apertura alla lunghezza d'onda che riprende. Più grande di così, è nota entro un tale elemento da ogni parte; non più
-      grande, è solo un limite (la cosa non era più grande: qualsiasi cosa più piccola dà la stessa immagine); attraverso un occhio, la
-      cui risoluzione non è nota, entro un quinto. Gli oggetti che l'editor segue in un video (Foto, <em>Oggetti del video</em>) sono
-      scritti così: la loro prima direzione e la loro prima dimensione <code>measured</code>, con il video nominato nella
-      giustificazione.</p>
-
-    <p><code>range</code> dice fin dove ciò che si sa lascia andare un valore, quando è più del valore: il minimo e il massimo di un
-      numero (<code>[50, 52]</code>), <code>null</code> dal lato che nulla limita (<code>[350, null]</code>: almeno 350, una distanza oltre il
-      primo ostacolo, aperta dietro di esso), o l'intervallo EDTF di una data (<code>"1976-06/1976-07"</code>). Il valore è quello scelto al suo
-      interno per disegnare la scena. Una lettura dell'osservazione può spostarlo ovunque nel suo intervallo, e contraddice ciò che si sa
-      oltre; un valore indicato o dedotto senza intervallo è ciò che si sa, uno supposto senza intervallo è libero.</p>
 
     <h2>Verificare un file</h2>
     <p>Il formato è pubblicato anche come <a href="${new URL(FormatVersion.schemaUrl("sighting")).pathname}">JSON Schema</a>,
