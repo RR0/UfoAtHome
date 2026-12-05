@@ -3,8 +3,6 @@ import { VariantTransform, type VariantParameters } from "../engine/witness/Vari
 import { QuantityElement } from "./QuantityElement.js"
 import { FormatVersion } from "../engine/persistence/FormatVersion.js"
 import { RoadGrade } from "../engine/place/RoadGrade.js"
-import { VehicleAudio } from "../audio/VehicleAudio.js"
-import { VehicleHearing } from "../engine/place/VehicleHearing.js"
 import type { AircraftKind } from "../engine/traffic/AircraftModels.js"
 import { resolveCloudLayers } from "../engine/model/CloudLayer.js"
 import type { CloudRendering } from "../render3d/LayeredCloudSystem.js"
@@ -181,6 +179,7 @@ export const CONFRONTATION_EVENT = "rr0-confrontation"
 
 /** The module of what draws the aircraft of a record, as it is once loaded. */
 type TrafficRuntime = typeof import("./trafficRuntime.js")
+type VehicleRuntime = typeof import("./vehicleRuntime.js")
 
 /** What the player's picture controls say: the whole, and for several pictures each one's own view. */
 interface ReferenceViewDetail {
@@ -430,6 +429,13 @@ export class SceneElement extends HTMLElement {
   /** The air traffic recorded around the observer during this recording, for the source, window and place it was asked for. */
   /** What draws, labels and hears the aircraft of a record: brought in on the first aircraft found, and never by a scene that has none —
    * see trafficRuntime. Shared by every scene of the page once it has come. */
+  private static vehicleRuntimeLoading?: Promise<VehicleRuntime>
+  private static vehicleRuntime?: VehicleRuntime
+  private static loadVehicleRuntime(): Promise<VehicleRuntime> {
+    SceneElement.vehicleRuntimeLoading ??= import("./vehicleRuntime.js").then(runtime => (SceneElement.vehicleRuntime = runtime))
+    SceneElement.vehicleRuntimeLoading.catch(() => { SceneElement.vehicleRuntimeLoading = undefined })
+    return SceneElement.vehicleRuntimeLoading
+  }
   private static trafficRuntimeLoading?: Promise<TrafficRuntime>
   private static trafficRuntime?: TrafficRuntime
   private static loadTrafficRuntime(): Promise<TrafficRuntime> {
@@ -463,11 +469,11 @@ export class SceneElement extends HTMLElement {
    * onLightningFlash callback param), this is the one place that already orchestrates a non-
    * rendering side effect alongside pure rendering (see the terrain-attribution label above). */
   private weatherAudio = new WeatherAudio()
-  /** The vehicles the observer hears — see VehicleHearing and VehicleAudio. */
-  private vehicleAudio = new VehicleAudio()
+  /** The vehicles the observer hears, once there are any: its code comes with them (see vehicleRuntime). */
+  private vehicleAudio?: InstanceType<VehicleRuntime["VehicleAudio"]>
   /** The sound of the aircraft of a record, once there are any: its code comes with them (see trafficRuntime). */
   private aircraftAudio?: InstanceType<TrafficRuntime["AircraftAudio"]>
-  private readonly vehicleHearing = new VehicleHearing()
+  private vehicleHearing?: InstanceType<VehicleRuntime["VehicleHearing"]>
   /** The aircraft the recording places in its decor, heard like those of a record — see DecorAircraftHearing. */
   private decorAircraftHearing?: InstanceType<TrafficRuntime["DecorAircraftHearing"]>
   /** The bodies of the interpretation on show, heard — see BodyHearing. */
@@ -1322,7 +1328,7 @@ export class SceneElement extends HTMLElement {
    * sound until weather changed again, which it might never do. */
   private readonly handleFirstInteraction = () => {
     this.weatherAudio.resume()
-    this.vehicleAudio.resume()
+    this.vehicleAudio?.resume()
     this.aircraftAudio?.resume()
     if (this.interacted) return
     this.interacted = true
@@ -1337,7 +1343,7 @@ export class SceneElement extends HTMLElement {
     if (this.filmSound) return
     const level = this.ufoElement.level
     this.weatherAudio.setLevel(level)
-    this.vehicleAudio.setLevel(level)
+    this.vehicleAudio?.setLevel(level)
     this.aircraftAudio?.setLevel(level)
   }
 
@@ -1408,7 +1414,7 @@ export class SceneElement extends HTMLElement {
     this.sceneRenderer.setAnimationsRunning(animated, animated)
     const heard = playing || this.filmSound !== undefined
     this.weatherAudio.setPaused(!heard)
-    this.vehicleAudio.setPaused(!heard)
+    this.vehicleAudio?.setPaused(!heard)
     this.aircraftAudio?.setPaused(!heard)
     if (playing) this.unlockIfAlreadyActivated()
     // A thunderclap is deliberately delayed by the distance sound travels (see
@@ -1678,7 +1684,7 @@ export class SceneElement extends HTMLElement {
     this.sceneRenderer.stopTwinkle()
     clearTimeout(this.thunderTimeoutId)
     this.weatherAudio.dispose()
-    this.vehicleAudio.dispose()
+    this.vehicleAudio?.dispose()
     this.aircraftAudio?.dispose()
     this.seekPreview?.dispose()
     this.seekPreview = undefined
@@ -1883,7 +1889,7 @@ export class SceneElement extends HTMLElement {
    * (handleFirstInteraction covers the other case: a read-only embed with no editing UI at all). */
   resumeWeatherAudio(): void {
     this.weatherAudio.resume()
-    this.vehicleAudio.resume()
+    this.vehicleAudio?.resume()
     this.aircraftAudio?.resume()
   }
 
@@ -2197,7 +2203,7 @@ export class SceneElement extends HTMLElement {
   /** The context a film's sound is played into, while one is made (see hearInto). */
   private filmSound?: BaseAudioContext
   /** The reader's own players of the scene's sounds, kept aside meanwhile. */
-  private liveSound?: { weather: WeatherAudio, vehicle: VehicleAudio, aircraft?: SceneElement["aircraftAudio"] }
+  private liveSound?: { weather: WeatherAudio, vehicle?: SceneElement["vehicleAudio"], aircraft?: SceneElement["aircraftAudio"] }
   /** The instant of the recording a thunderclap heard in a film is due at (see handleLightningFlash). */
   private filmThunderAtMs?: number
 
@@ -2210,12 +2216,13 @@ export class SceneElement extends HTMLElement {
       this.liveSound ??= { weather: this.weatherAudio, vehicle: this.vehicleAudio, aircraft: this.aircraftAudio }
       this.filmSound = context
       this.weatherAudio = new WeatherAudio(context)
-      this.vehicleAudio = new VehicleAudio(context)
+      const vehicles = SceneElement.vehicleRuntime
+      this.vehicleAudio = this.liveSound.vehicle && vehicles ? this.newVehicleAudio(vehicles) : undefined
       const runtime = SceneElement.trafficRuntime
       this.aircraftAudio = this.liveSound.aircraft && runtime ? this.newAircraftAudio(runtime) : undefined
     } else if (this.liveSound) {
       this.weatherAudio.dispose()
-      this.vehicleAudio.dispose()
+      this.vehicleAudio?.dispose()
       this.aircraftAudio?.dispose()
       this.weatherAudio = this.liveSound.weather
       this.vehicleAudio = this.liveSound.vehicle
@@ -2649,7 +2656,7 @@ export class SceneElement extends HTMLElement {
     // by the setAstronomy below, and the stars with it.
     this.sceneRenderer.setLightPollution(sighting.lightPollution)
     // Heard at the instant shown, not at each instant of a pose being developed.
-    if (!instant) this.vehicleAudio.setVoices(this.vehicleHearing.at(sighting, t))
+    if (!instant) this.pushVehicleSound(sighting, t)
     if (!instant) this.pushAircraftSound(sighting, t)
     this.updateMeteorShower(sighting, t)
     this.updateLightning(sighting, t, instant !== undefined)
@@ -3272,6 +3279,35 @@ export class SceneElement extends HTMLElement {
       voices.length = Math.min(voices.length, 4)
     }
     audio.setVoices(voices, pose?.headingDeg ?? 0)
+  }
+
+  /** Whether the recording has a road vehicle to hear: the one the observer drove, or one of its decor running (see VehicleHearing). */
+  private static hearsVehicles(sighting: Sighting): boolean {
+    return ObserverRide.roadOf(sighting.vehicle) !== undefined || sighting.decor.some(decor => decor.engine !== undefined)
+  }
+
+  /** Hears the vehicles of the recording at `t`, bringing their code in on the first one (see vehicleRuntime); a recording without any loads none. */
+  private pushVehicleSound(sighting: Sighting, t: number): void {
+    if (!SceneElement.hearsVehicles(sighting)) {
+      this.vehicleAudio?.setVoices([])
+      return
+    }
+    const runtime = SceneElement.vehicleRuntime
+    if (!runtime) {
+      void SceneElement.loadVehicleRuntime().catch(() => undefined)
+      return
+    }
+    this.vehicleHearing ??= new runtime.VehicleHearing()
+    this.vehicleAudio ??= this.newVehicleAudio(runtime)
+    this.vehicleAudio.setVoices(this.vehicleHearing.at(sighting, t))
+  }
+
+  private newVehicleAudio(runtime: VehicleRuntime): InstanceType<VehicleRuntime["VehicleAudio"]> {
+    const audio = new runtime.VehicleAudio(this.filmSound)
+    if (!this.filmSound) audio.setLevel(this.ufoElement.level)
+    if (this.interacted || this.filmSound) audio.resume()
+    audio.setPaused(this.ufoElement.playbackState !== "playing" && !this.filmSound)
+    return audio
   }
 
   /** Readies the sound player when the observer rides an aircraft, whose cabin they hear all through the observation (see CabinHearing). */

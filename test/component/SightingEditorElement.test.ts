@@ -209,6 +209,7 @@ beforeAll(async () => {
     import("../../src/render3d/decor/ModelViewer.js"),
     import("../../src/render3d/decor/ModelThumbnails.js"),
     import("../../src/component/trafficRuntime.js"),
+    import("../../src/component/vehicleRuntime.js"),
     import("../../src/engine/interop/KmlImport.js"),
     import("../../src/engine/astronomy/SatellitePasses.js"),
     import("../../src/generated/sightingSchema.json"),
