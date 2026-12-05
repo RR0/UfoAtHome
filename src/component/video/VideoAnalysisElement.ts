@@ -135,6 +135,7 @@ h3 { margin: 0 0 8px; font-size: 14px; }
       input.min = "0"
       input.step = "0.01"
       input.addEventListener("input", () => {
+        this.boundStretch()
         if (this.boundMinSeen()) this.follow()
       })
     }
@@ -164,6 +165,7 @@ h3 { margin: 0 0 8px; font-size: 14px; }
     this.runButton.addEventListener("click", () => this.running ? this.stop() : this.analyse())
     this.video.addEventListener("loadedmetadata", () => {
       this.sizeOverlay()
+      this.boundStretch()
       this.boundMinSeen()
     })
     this.video.addEventListener("seeked", () => this.drawPoints())
@@ -206,6 +208,7 @@ h3 { margin: 0 0 8px; font-size: 14px; }
     this.frames = []
     this.meta = undefined
     this.minSeenInput.removeAttribute("max")
+    for (const input of [this.fromInput, this.toInput]) input.removeAttribute("max")
     if (this.videoUrl) URL.revokeObjectURL(this.videoUrl)
     this.videoUrl = file ? URL.createObjectURL(file) : undefined
     if (this.videoUrl) this.video.src = this.videoUrl
@@ -397,6 +400,17 @@ h3 { margin: 0 0 8px; font-size: 14px; }
     this.exportBar.hidden = this.measures.length === 0
     this.showMeasures()
     this.drawPoints()
+  }
+
+  /** The stretch read is within the video: "from" and "to" stop at its duration, once known, and a later second is brought back to it. */
+  private boundStretch(): void {
+    const videoS = this.meta?.durationS ?? this.video.duration
+    if (!Number.isFinite(videoS) || videoS <= 0) return
+    const max = Math.floor(videoS * 100) / 100
+    for (const input of [this.fromInput, this.toInput]) {
+      input.max = String(max)
+      if (input.value !== "" && Number(input.value) > max) input.value = String(max)
+    }
   }
 
   /**
