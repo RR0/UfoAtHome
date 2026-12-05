@@ -3300,8 +3300,17 @@ export class SceneElement extends HTMLElement {
 
   /** Whether the recording has a road vehicle to hear: the one the observer drove, or one of its decor running (see VehicleHearing). */
   private static hearsVehicles(sighting: Sighting): boolean {
-    return ObserverRide.roadOf(sighting.vehicle) !== undefined || sighting.decor.some(decor => decor.engine !== undefined)
+    return ObserverRide.roadOf(sighting.vehicle) !== undefined || sighting.decor.some(decor => decor.engine !== undefined || SceneElement.ticks(decor))
   }
+
+  /** Whether the witness may hear this vehicle's indicators tick: they sit in it at some instant, and its indicators blink at some instant. */
+  private static ticks(decor: DecorObject): boolean {
+    return decor.kind === "vehicle" && (decor.observerSide !== undefined || decor.observerKeyframes?.some(keyframe => keyframe.side !== undefined) === true)
+      && (decor.indicators !== undefined && decor.indicators !== "off" || decor.indicatorKeyframes?.some(keyframe => keyframe.mode !== "off") === true)
+  }
+
+  /** How far ahead the relay's clicks are scheduled: more than a frame can last, so that none is missed between two. */
+  private static readonly TICK_LOOKAHEAD_MS = 250
 
   /** Hears the vehicles of the recording at `t`, bringing their code in on the first one (see vehicleRuntime); a recording without any loads none. */
   private pushVehicleSound(sighting: Sighting, t: number): void {
@@ -3317,6 +3326,14 @@ export class SceneElement extends HTMLElement {
     this.vehicleHearing ??= new runtime.VehicleHearing()
     this.vehicleAudio ??= this.newVehicleAudio(runtime)
     this.vehicleAudio.setVoices(this.vehicleHearing.at(sighting, t))
+    // The relay of the indicators of the vehicle the witness is in, in time with its lamps: one drawn they sit in, else the one they rode.
+    const seated = sighting.decor.find(decor => SceneElement.ticks(decor) && resolveDecorSeatAt(decor, t).side !== undefined)
+    const ridden = ObserverRide.roadOf(sighting.vehicle) !== undefined ? sighting.vehicle : undefined
+    const inside = seated ?? ridden
+    const id = seated?.id ?? "observer"
+    const rate = this.filmSound ? 1 : this.ufoElement.playbackRate || 1
+    const ahead = SceneElement.TICK_LOOKAHEAD_MS * rate
+    this.vehicleAudio.setTicks(inside ? Indicators.clicks(inside, t, t + ahead).map(click => ({ key: `${id}:${click.t}`, inS: (click.t - t) / 1000 / rate, on: click.on })) : [])
   }
 
   private newVehicleAudio(runtime: VehicleRuntime): InstanceType<VehicleRuntime["VehicleAudio"]> {

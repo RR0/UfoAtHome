@@ -16,8 +16,14 @@ class FakeNode {
     return to
   }
   disconnect(): void {}
-  start(): void {}
-  stop(): void {}
+  started?: number
+  stopped = false
+  start(when?: number): void {
+    this.started = when
+  }
+  stop(): void {
+    this.stopped = true
+  }
 }
 
 const made = { nodes: [] as FakeNode[], contexts: [] as FakeContext[] }
@@ -97,5 +103,38 @@ describe("VehicleAudio, the player's volume and mute button", () => {
     audio.setPaused(false)
     audio.setVoices([voice()])
     expect(masterOf().gain.value).toBe(0)
+  })
+})
+
+describe("VehicleAudio, the indicators' relay", () => {
+  beforeEach(() => {
+    made.nodes.length = 0
+    made.contexts.length = 0
+    vi.stubGlobal("AudioContext", FakeContext)
+  })
+  afterEach(() => vi.unstubAllGlobals())
+
+  const clicks = () => made.nodes.filter(node => node.buffer !== undefined && !node.loop)
+
+  test("schedules each click once, on the audio clock, however often it is asked", () => {
+    const audio = new VehicleAudio()
+    audio.resume()
+    audio.setPaused(false)
+    made.contexts[0].currentTime = 10
+    audio.setTicks([{ key: "car:1000", inS: 0.1, on: true }])
+    audio.setTicks([{ key: "car:1000", inS: 0.05, on: true }, { key: "car:1333", inS: 0.383, on: false }])
+
+    expect(clicks().map(node => node.started)).toEqual([10.1, 10.383])
+  })
+
+  test("calls off a click still to come that is no longer asked for, and all of them when it pauses", () => {
+    const audio = new VehicleAudio()
+    audio.resume()
+    audio.setPaused(false)
+    audio.setTicks([{ key: "a", inS: 0.1, on: true }, { key: "b", inS: 0.2, on: false }])
+    audio.setTicks([{ key: "a", inS: 0.1, on: true }])
+    expect(clicks().map(node => node.stopped)).toEqual([false, true])
+    audio.setPaused(true)
+    expect(clicks().map(node => node.stopped)).toEqual([true, true])
   })
 })

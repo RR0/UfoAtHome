@@ -996,6 +996,14 @@ export class DecorSystem {
     return { x: x * scale.x, z: z * scale.z, eyeY: eyeY * scale.y, headingDeg: lookDeg }
   }
 
+  /**
+   * Where the driver's eye is in a vehicle drawn as its primitive, as the camera is put there (see occupantView): at the front-left seat, a left-hand
+   * drive's. A model with a cabin states its own (see ModelCabin.eyes).
+   */
+  static driverEye(object: DecorObject): { x: number, z: number, eyeY: number } {
+    return DecorSystem.occupantView({ ...object, observerSide: "front-left", observerFacing: "front" })
+  }
+
   /** headingDeg rotates the whole group around Y, same "-heading, clockwise from north" convention
    * as SceneRenderer.setObserverPose's camera yaw — meaningful for vehicle/observer, a harmless
    * no-op on a rotationally-symmetric building/tree/streetlight. Takes the whole DecorObject
@@ -2274,7 +2282,12 @@ for (int i = 0; i < ${count}; i++) {
       group.add(holder)
     }
     this.dispose(body)
-    DecorSystem.fitLights(group, object, { widthM: natural.widthM * scale, heightM: natural.heightM * scale, lengthM: natural.lengthM * scale })
+    // The driver's eye as the model's catalogue entry states it (see ModelCabin.eyes), which its dashboard is drawn for.
+    const driverSeat = options.cabin?.eyes["front-left"]
+    model.updateMatrix()
+    const driverEye = driverSeat ? new Vector3(...driverSeat).applyMatrix4(model.matrix) : undefined
+    DecorSystem.fitLights(group, object, { widthM: natural.widthM * scale, heightM: natural.heightM * scale, lengthM: natural.lengthM * scale },
+      driverEye && { x: driverEye.x, eyeY: driverEye.y, z: driverEye.z })
   }
 
   /**
@@ -2282,16 +2295,22 @@ for (int i = 0; i < ${count}; i++) {
    * it was written for (LightRig.referenceSizeM), and an airliner model of eighty metres has its wingtips further out than an
    * A320's. An axis the size does not say stays as the rig has it; lamps that no rig made are the author's own and are left alone.
    */
-  private static fitLights(group: Object3D, object: DecorObject, size: Partial<MeasuredDecorSize>): void {
+  private static fitLights(group: Object3D, object: DecorObject, size: Partial<MeasuredDecorSize>, driverEye?: { x: number, z: number, eyeY: number }): void {
     if (!object.lights) return
     // The indicators' lamps were placed on a car of their own size (see Indicators), whatever rig the rest came from.
     const own = object.lights.filter(light => !Indicators.isLamp(light.id))
     const rig = LightRigs.byId(DecorBase.rigOf({ kind: object.kind, lights: own }) || undefined)?.referenceSizeM
     const by = (stated: number | undefined, wanted: number) => stated === undefined || wanted === 0 ? 1 : stated / wanted
     const offsets = new Map(object.lights.map(light => [light.id, light.offsetM]))
+    const driver = object.kind === "vehicle" ? driverEye ?? DecorSystem.driverEye(object) : undefined
     group.traverse(child => {
       const lightId = (child.userData as DecorMeshUserData).lightId
       const offset = lightId === undefined ? undefined : offsets.get(lightId)
+      // A tell-tale is where the driver reads it, whatever the vehicle is drawn as: from their eye, which the camera has in it too.
+      if (offset && driver && Indicators.isTelltale(lightId!)) {
+        child.position.set(driver.x + offset.x, driver.eyeY + offset.y, driver.z - offset.z)
+        return
+      }
       const reference = lightId !== undefined && Indicators.isLamp(lightId) ? Indicators.REFERENCE_SIZE_M : rig
       if (!offset || !reference) return
       const x = by(size.widthM, reference.widthM)

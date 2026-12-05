@@ -22,6 +22,22 @@ const NOISE_SECONDS = 2
 /** Beyond this a vehicle is not worth a voice. */
 const MAX_AUDIBLE_M = 2000
 
+/** A click of the indicators' relay, due `inS` seconds from now (see VehicleAudio.setTicks). */
+export interface RelayTick {
+  /** Stable across calls for the same click, so that it is scheduled once. */
+  key: string
+  inS: number
+  /** The relay closing (the lamps light) or opening: two slightly different notes, the tick and the tock. */
+  on: boolean
+}
+
+/**
+ * A relay's click: a few milliseconds of a sharp transient ringing in its case. How loud, heard in the cabin: well under the engine at idle, which is
+ * how a driver hears it, plainly when the engine is off.
+ */
+const TICK_LEVEL = 0.35
+const TICK_SECONDS = 0.03
+
 interface Voice {
   nodes: AudioNode[]
   sources: AudioScheduledSourceNode[]
@@ -63,6 +79,9 @@ export class VehicleAudio {
   private master?: GainNode
   private paused = true
   private requested: VehicleVoice[] = []
+  /** The relay clicks scheduled, by key, until they have sounded. */
+  private readonly ticks = new Map<string, { source: AudioBufferSourceNode, atS: number }>()
+  private tickBuffers?: { on: AudioBuffer, off: AudioBuffer }
 
   resume(): void {
     if (!this.context) {
@@ -87,6 +106,7 @@ export class VehicleAudio {
   setPaused(paused: boolean): void {
     if (paused === this.paused) return
     this.paused = paused
+    if (paused) this.setTicks([])
     this.apply()
   }
 
@@ -96,7 +116,43 @@ export class VehicleAudio {
     this.apply()
   }
 
+  /**
+   * The clicks of the indicators' relay due in the moments ahead, heard from inside the car: each is scheduled once, on the audio clock, so that it
+   * falls on the lamp it switches; one scheduled that is no longer asked for (the playhead moved, the stalk came back) is called off.
+   */
+  setTicks(ticks: readonly RelayTick[]): void {
+    const context = this.context
+    if (!context) return
+    const now = context.currentTime
+    const wanted = new Set(this.paused ? [] : ticks.map(tick => tick.key))
+    for (const [key, scheduled] of this.ticks) {
+      if (scheduled.atS < now - TICK_SECONDS) this.ticks.delete(key)
+      else if (!wanted.has(key) && scheduled.atS > now) {
+        scheduled.source.stop()
+        this.ticks.delete(key)
+      }
+    }
+    if (this.paused) return
+    for (const tick of ticks) {
+      if (this.ticks.has(tick.key) || tick.inS < 0) continue
+      const source = context.createBufferSource()
+      const buffers = this.tickBuffersOf(context)
+      source.buffer = tick.on ? buffers.on : buffers.off
+      const gain = context.createGain()
+      gain.gain.value = TICK_LEVEL
+      source.connect(gain).connect(this.masterOf(context))
+      const atS = now + tick.inS
+      source.start(atS)
+      source.onended = () => {
+        source.disconnect()
+        gain.disconnect()
+      }
+      this.ticks.set(tick.key, { source, atS })
+    }
+  }
+
   dispose(): void {
+    this.setTicks([])
     for (const id of [...this.voices.keys()]) this.release(id)
     if (AudioUnlock.isLive(this.context)) void this.context.close()
     this.context = undefined
@@ -224,6 +280,22 @@ export class VehicleAudio {
       }
       for (const node of voice.nodes) node.disconnect()
     }, RELEASE_S * 1000 * 3)
+  }
+
+  /** The tick and the tock: a decaying burst of noise and a ring of the relay's case, a little higher as it closes than as it opens. */
+  private tickBuffersOf(context: BaseAudioContext): { on: AudioBuffer, off: AudioBuffer } {
+    if (this.tickBuffers) return this.tickBuffers
+    const make = (ringHz: number) => {
+      const buffer = context.createBuffer(1, Math.ceil(context.sampleRate * TICK_SECONDS), context.sampleRate)
+      const data = buffer.getChannelData(0)
+      for (let i = 0; i < data.length; i++) {
+        const s = i / context.sampleRate
+        data[i] = Math.exp(-s / 0.0015) * (Math.random() * 2 - 1) * 0.6 + Math.exp(-s / 0.004) * Math.sin(2 * Math.PI * ringHz * s) * 0.5
+      }
+      return buffer
+    }
+    this.tickBuffers = { on: make(3200), off: make(2500) }
+    return this.tickBuffers
   }
 
   private noise(context: BaseAudioContext): AudioBuffer {

@@ -5,6 +5,7 @@
  */
 import type { HeadlightMode } from "./Headlights.js"
 import type { EngineKeyframe } from "./Engine.js"
+import type { IndicatorKeyframe, IndicatorMode } from "./Indicators.js"
 import type { AircraftKind } from "../traffic/AircraftModels.js"
 
 export type VehicleKind = "car" | "van" | "truck" | "motorcycle" | "generic"
@@ -40,6 +41,10 @@ export interface ObserverVehicle {
   headlightKeyframes?: { t: number, mode: HeadlightMode | "auto" }[]
   /** Sorted by t. When its engine is started or stopped during the recording (see Engine.runningAt); absent means it runs throughout. Road vehicles only. */
   engineKeyframes?: EngineKeyframe[]
+  /** For a vehicle: how its direction indicators are set (see IndicatorMode). Absent means off. Heard from inside as the tick of their relay. */
+  indicators?: IndicatorMode
+  /** Sorted by t. When the setting changes during the recording, `indicators` holding until the first; absent means it holds throughout. */
+  indicatorKeyframes?: IndicatorKeyframe[]
 }
 
 /** A decor vehicle heard running — see DecorObject.engine. Present means the engine runs, when its keyframes say nothing else. */
