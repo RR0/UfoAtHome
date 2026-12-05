@@ -181,7 +181,7 @@ ${DemoSearch.script(language, this.section.id)}`
     </section>`).join("\n")
 
     const count = this.groups.reduce((total, group) => total + group.demos.length, 0)
-    const back = { en: "What it can do", fr: "Ce qu'il sait faire", es: "Lo que sabe hacer", it: "Cosa sa fare" }
+    const back = { en: "Demonstrations", fr: "Démonstrations", es: "Demostraciones", it: "Dimostrazioni" }
     return `
 <section class="band hero">
   <div class="wrap">

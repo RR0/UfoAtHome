@@ -12,7 +12,7 @@ export class DemosPage implements SitePage {
   readonly meta: PageMeta = {
     slug: "demos",
     navLabel: { en: "Demos", fr: "Démos", es: "Demos", it: "Demo" },
-    title: { en: "What it can do", fr: "Ce qu'il sait faire", es: "Lo que sabe hacer", it: "Cosa sa fare" },
+    title: { en: "Demonstrations", fr: "Démonstrations", es: "Demostraciones", it: "Dimostrazioni" },
     description: {
       en: "Real sightings reconstructed, and skies set up for one sight at a time: haloes, rainbows, "
         + "the Milky Way, a comet, a new star, a meteor shower, a Starlink train, a storm, an airliner on a long exposure.",
@@ -42,7 +42,6 @@ ${DemoSearch.script(language)}`
   }
 
   render(language: SiteLanguage): string {
-    const count = this.catalogue.groups.reduce((total, group) => total + group.demos.length, 0)
     const cards = this.catalogue.sections.map(section => {
       return `      <a class="use" href="/demos/${section.id}/">
         <h3>${section.title[language]}</h3>
@@ -53,16 +52,20 @@ ${DemoSearch.script(language)}`
 <section class="band hero">
   <div class="wrap">
     <p class="eyebrow">${({ en: "Examples", fr: "Exemples", es: "Ejemplos", it: "Esempi" })[language]}</p>
-    <h1>${this.meta.title[language]}.</h1>
+    <h1>${this.meta.title[language]}</h1>
     <p class="lede">${({
-      en: `${count} reconstructions. None of them is a video: each is computed while you watch it, from `
-        + "a real date, a real hour and a real place — choose where to start.",
-      fr: `${count} reconstitutions. Aucune n'est une vidéo : chacune est calculée pendant que vous la `
-        + "regardez, à partir d'une date, d'une heure et d'un lieu réels — choisissez par où commencer.",
-      es: `${count} reconstrucciones. Ninguna es un vídeo: cada una se calcula mientras la miras, a partir `
-        + "de una fecha real, una hora real y un lugar real — elige por dónde empezar.",
-      it: `${count} ricostruzioni. Nessuna è un video: ognuna viene calcolata mentre la guardi, a partire `
-        + "da una data reale, un'ora reale e un luogo reale — scegli da dove cominciare."
+      en: "Each of these simulations aims to demonstrate what UFO@home can do, whether typical phenomena or misidentifications, "
+        + "or genuine reconstructions of sightings, explained or not. None of them is a video: each is computed while you watch it, "
+        + "from a real date, time and place.",
+      fr: "Chacune de ces simulations vise à démontrer ce que UFO@home sait faire, qu'il s'agisse de phénomènes ou méprises typiques, "
+        + "ou de véritables reconstitutions d'observations, expliquées ou non. Aucune n'est une vidéo&nbsp;: chacune est calculée pendant "
+        + "que vous la regardez, à partir d'une date, d'une heure et d'un lieu réels.",
+      es: "Cada una de estas simulaciones pretende demostrar lo que UFO@home sabe hacer, ya se trate de fenómenos o confusiones típicos, "
+        + "o de verdaderas reconstrucciones de avistamientos, explicados o no. Ninguna es un vídeo: cada una se calcula mientras la miras, "
+        + "a partir de una fecha, una hora y un lugar reales.",
+      it: "Ognuna di queste simulazioni mira a dimostrare ciò che UFO@home sa fare, che si tratti di fenomeni o abbagli tipici, "
+        + "o di vere ricostruzioni di avvistamenti, spiegati o no. Nessuna è un video: ognuna viene calcolata mentre la guardi, "
+        + "a partire da una data, un'ora e un luogo reali."
     })[language]}</p>
   </div>
 </section>
