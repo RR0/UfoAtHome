@@ -29,8 +29,8 @@ export interface VideoAnalysisResult {
  */
 export class VideoAnalysisElement extends HTMLElement {
   static readonly TAG = "rr0-video-analysis"
-  /** The shortest an object is seen, in seconds, for its track to be kept unless the reader says otherwise: about PointTracks.DEFAULT_MIN_SEEN frames at 30 per second. */
-  static readonly DEFAULT_MIN_SEEN_S = 0.3
+  /** The shortest an object is seen, in seconds, for its track to be kept unless the reader says otherwise: a glint caught a few frames is not an object. */
+  static readonly DEFAULT_MIN_SEEN_S = 0.4
 
   private static readonly CSS = `
 :host { display: block; font-size: 13px; line-height: 1.4; color: var(--ink, inherit); }
@@ -45,8 +45,15 @@ video { display: block; max-width: 100%; }
 .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .status { margin: 6px 0 0; color: var(--ink-dim, inherit); min-height: 1.4em; }
 .error { color: var(--error, #d64545); }
-table.measures { border-collapse: collapse; margin: 10px 0 0; font-variant-numeric: tabular-nums; }
-table.measures caption { text-align: left; font-weight: 600; margin: 0 0 4px; }
+/* The table scrolls in a box of its own, its headings and its objects' names held in place, rather than the whole tab scrolling. */
+.measures-caption { margin: 10px 0 4px; font-weight: 600; }
+.measures-caption[hidden], .measures-scroll[hidden] { display: none; }
+.measures-scroll { max-height: 22em; max-width: 100%; overflow: auto; overscroll-behavior: contain; }
+table.measures { border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; }
+table.measures thead { position: sticky; top: 0; z-index: 2; }
+table.measures thead th, table.measures th:first-child, table.measures td:first-child { background: var(--ground-raised, Canvas); }
+table.measures th:first-child, table.measures td:first-child { position: sticky; left: 0; z-index: 1; }
+table.measures td:first-child { white-space: nowrap; }
 table.measures th, table.measures td { padding: 2px 8px; text-align: right; border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent); }
 table.measures th:first-child, table.measures td:first-child { text-align: left; }
 table.measures thead th { font-weight: 600; color: var(--ink-dim, inherit); }
@@ -80,6 +87,9 @@ h3 { margin: 0 0 8px; font-size: 14px; }
   /** The column the table of measures is sorted by (its index among the named columns), and which way; the objects' own order by default. */
   private sort = { column: 0, descending: false }
   private readonly table = document.createElement("table")
+  /** Said over the table, out of its scrolling box: how many objects it measures. */
+  private readonly measuresCaption = document.createElement("div")
+  private readonly measuresScroll = document.createElement("div")
   private readonly chart = new SpectrumChart()
   private readonly world = document.createElement("section")
   private readonly worldTable = document.createElement("table")
@@ -310,6 +320,9 @@ h3 { margin: 0 0 8px; font-size: 14px; }
     stage.append(this.video, this.overlay, this.progress)
     this.status.className = "status"
     this.table.className = "measures"
+    this.measuresCaption.className = "measures-caption"
+    this.measuresScroll.className = "measures-scroll"
+    this.measuresScroll.append(this.table)
     const worldHeading = document.createElement("h4")
     worldHeading.append(m.world, HintElement.of(m.worldHint))
     const row = (...children: (Node | string)[]) => {
@@ -330,7 +343,7 @@ h3 { margin: 0 0 8px; font-size: 14px; }
         label(m.cameraHeight, this.cameraHeightInput, "m"), label(m.cameraDepression, this.cameraDepressionInput, "°")),
       this.worldTable)
     this.world.hidden = true
-    this.shadowRoot!.replaceChildren(style, heading, form, this.metadata, stage, this.status, this.addButton, this.table, this.chart.element, this.world, this.exportBar)
+    this.shadowRoot!.replaceChildren(style, heading, form, this.metadata, stage, this.status, this.addButton, this.measuresCaption, this.measuresScroll, this.chart.element, this.world, this.exportBar)
     this.chart.element.hidden = true
   }
 
@@ -466,6 +479,8 @@ h3 { margin: 0 0 8px; font-size: 14px; }
   private showMeasures(): void {
     const m = this.messages
     this.table.replaceChildren()
+    this.measuresCaption.replaceChildren()
+    this.measuresCaption.hidden = this.measuresScroll.hidden = !m || !this.measures.length
     if (!m || !this.measures.length) {
       this.chart.element.hidden = true
       return
@@ -475,8 +490,8 @@ h3 { margin: 0 0 8px; font-size: 14px; }
     const percent = (share?: number) => share === undefined ? "–" : `${number(0).format(share * 100)} %`
     const times = (beat?: Beat) => beat ? `×${number(0).format(beat.prominence)}` : "–"
     const px = (value?: number) => value === undefined ? "–" : `${number(2).format(value)} px`
-    const caption = this.table.createCaption()
-    caption.append(m.measuresOf.replace("{count}", String(this.measures.length)), HintElement.of(m.measuresHint))
+    this.table.setAttribute("aria-label", m.measuresOf.replace("{count}", String(this.measures.length)))
+    this.measuresCaption.append(m.measuresOf.replace("{count}", String(this.measures.length)), HintElement.of(m.measuresHint))
     const head = this.table.createTHead()
     const groups = head.insertRow()
     const cell = (row: HTMLTableRowElement, text: string, span = 1) => {
