@@ -184,7 +184,7 @@ export const sceneNames_es: SceneNames = {
   },
   decorTooltip: "{name} — {size}, a {distance}",
   satelliteTooltip: "{name} — satélite, mag {mag}, a {height} de altitud",
-  reflectionTooltip: { name: "Reflejo en el cristal: {name}", detail: '{name}, en la habitación detrás del ojo: el cristal devuelve un 8 % de su luz, vista sobre lo de fuera, tan lejos detrás del cristal como la lámpara está delante de él. Apagar la lámpara, o abrir la ventana, lo hace desaparecer.' },
+  reflectionTooltip: { name: "Reflejo en el cristal: {name}", detail: '{name}, de este lado del cristal: el cristal devuelve un 8 % de su luz, vista sobre lo de fuera, tan lejos detrás del cristal como la lámpara está delante de él. Apagar la lámpara, o abrir la ventana si se abre, lo hace desaparecer.' },
   afterimageTooltip: { name: "Imagen remanente, en el ojo", detail: "{name}: donde cayó la imagen de una luz más brillante que el Sol, el pigmento de la retina está decolorado: durante unos segundos sigue brillando, blanca y luego de colores, y después lo que se ve allí parece más oscuro. Se queda en el mismo lugar del campo de visión hacia donde se gire la mirada, y tarda minutos en borrarse." },
   ghostTooltip: {
     ghost: "Reflejo: {name}", halo: "Halo: {name}", double: "Doble: {name}", unnamed: "una luz",

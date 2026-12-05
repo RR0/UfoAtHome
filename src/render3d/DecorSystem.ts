@@ -2103,7 +2103,7 @@ for (int i = 0; i < ${count}; i++) {
     const size = object.sizeM
     // A bridge is built at its own size already: stretching it would turn its posts into planks.
     if (!size || DecorSystem.hasFacade(object) || object.kind === "bridge" || object.kind === "wire" || object.kind === "terrace" || object.kind === "wall" || object.kind === "crossing") return new Vector3(1, 1, 1)
-    const natural = this.naturalSize(object.kind, object.floors)
+    const natural = this.naturalSize(object.kind, object.floors, object.lamp?.shade)
     // Axis by axis, because a size is allowed to be partial: an axis nobody measured keeps the
     // built-in shape's own proportion rather than being invented to match the ones that were.
     return new Vector3(
@@ -2122,7 +2122,7 @@ for (int i = 0; i < ${count}; i++) {
    * box cannot drift. Memoised per kind (and per floor count, the only thing that changes a
    * building's own box), because updateDecorAnchoring asks for it every frame through occupantView.
    */
-  static naturalSize(kind: DecorKind, floors?: number): MeasuredDecorSize {
+  static naturalSize(kind: DecorKind, floors?: number, shade?: boolean): MeasuredDecorSize {
     const levels = kind === "building" ? Math.max(1, (floors ?? DEFAULT_BUILDING_FLOORS) + 1) : 0
     // Stated rather than measured: a bridge has no stock shape, its geometry IS its size.
     if (kind === "bridge") return BridgeGeometry.NATURAL_SIZE
@@ -2131,7 +2131,9 @@ for (int i = 0; i < ${count}; i++) {
     if (kind === "terrace" || kind === "wall") return { widthM: 1, lengthM: 1, heightM: 1 }
     // A crossing's bands are laid at the width of the road (see StreetFurnitureGeometry.crossing): this is a town street's, at the French minimum length.
     if (kind === "crossing") return { widthM: 6, lengthM: 2.5, heightM: StreetFurnitureGeometry.CROSSING_LIFT_M }
-    const key = `${kind}:${levels}`
+    // A lamp is measured as it is built: a bare bulb is a fifth of a lampshade's width, and measured as one a bulb stated a dial's size came out
+    // a fifth of it.
+    const key = `${kind}:${levels}${kind === "lamp" && shade ? ":shade" : ""}`
     const cached = NATURAL_SIZES.get(key)
     if (cached) return cached
     const probe =
@@ -2152,7 +2154,7 @@ for (int i = 0; i < ${count}; i++) {
             : kind === "roadsign"
               ? StreetFurnitureGeometry.roadSign(undefined)
             : kind === "lamp"
-              ? buildRoomLamp(false, { shade: true })
+              ? buildRoomLamp(false, { shade: !!shade })
             : kind === "vehicle"
               ? buildVehicle(false, undefined, undefined)
               : kind === "aircraft"
@@ -2338,7 +2340,7 @@ for (int i = 0; i < ${count}; i++) {
    * blank the reader has to guess at) and mean exactly what the scene will draw.
    */
   static sizeOf(object: DecorObject): MeasuredDecorSize {
-    const natural = this.naturalSize(object.kind, object.floors)
+    const natural = this.naturalSize(object.kind, object.floors, object.lamp?.shade)
     return {
       widthM: object.sizeM?.widthM ?? natural.widthM,
       lengthM: object.sizeM?.lengthM ?? natural.lengthM,

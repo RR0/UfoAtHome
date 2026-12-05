@@ -188,7 +188,7 @@ export const sceneNames_fr: SceneNames = {
   },
   decorTooltip: "{name} — {size}, à {distance}",
   satelliteTooltip: "{name} — satellite, mag {mag}, à {height} d'altitude",
-  reflectionTooltip: { name: "Reflet dans la vitre : {name}", detail: '{name}, dans la pièce derrière l\'œil : la vitre renvoie environ 8 % de sa lumière, vue par-dessus le dehors, aussi loin derrière la vitre que la lampe est devant elle. Éteindre la lampe, ou ouvrir la fenêtre, le fait disparaître.' },
+  reflectionTooltip: { name: "Reflet dans la vitre : {name}", detail: '{name}, de ce côté de la vitre : la vitre renvoie environ 8 % de sa lumière, vue par-dessus le dehors, aussi loin derrière la vitre que la lampe est devant elle. Éteindre la lampe, ou ouvrir la vitre quand elle s\'ouvre, le fait disparaître.' },
   afterimageTooltip: { name: "Image rémanente, dans l'œil", detail: "{name} : là où est tombée l'image d'une lumière plus brillante que le Soleil, le pigment de la rétine est décoloré : quelques secondes elle luit encore, blanche puis colorée, puis ce qu'on y voit paraît plus sombre. Elle reste à la même place dans le champ de vision, où que se tourne le regard, et met des minutes à s'effacer." },
   ghostTooltip: {
     ghost: "Reflet : {name}", halo: "Halo : {name}", double: "Double : {name}", unnamed: "une lumière",

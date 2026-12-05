@@ -2509,7 +2509,7 @@ export class SceneRenderer {
   private buildingFootprints(lat: number, lng: number): Footprint[] {
     const from = this.decorOriginInRoads(lat, lng)
     return this.decorObjects.filter(object => object.kind === "building" && !object.observerSide && !object.track).map(object => {
-      const natural = DecorSystem.naturalSize(object.kind, object.floors)
+      const natural = DecorSystem.naturalSize(object.kind, object.floors, object.lamp?.shade)
       const heading = (object.headingDeg ?? 0) * Math.PI / 180
       return {
         x: from.x + object.eastM, z: from.z - object.northM, alongX: Math.sin(heading), alongZ: -Math.cos(heading),
@@ -8230,27 +8230,30 @@ export class SceneRenderer {
     const halfHeight = (canvas.clientHeight || canvas.height) / 2
     const eye = this.camera.position
     const up = new Vector3(0, 1, 0).applyQuaternion(this.camera.quaternion)
-    const candidates: { id: string, reflected: boolean, at: Vector3 }[] = []
+    const candidates: { id: string, reflected: boolean, at: Vector3, radiusM: number }[] = []
     const images = this.roomReflection.visible ? this.roomReflection.children : []
     for (const object of this.decorObjects) {
       if (object.kind !== "lamp") continue
       const group = this.decorGroups.get(object.id)
       if (!group?.visible) continue
-      candidates.push({ id: object.id, reflected: false, at: group.getWorldPosition(new Vector3()) })
+      // As big as it is drawn: a dial of a few centimetres is not found a hand's breadth round its image, nor a lampshade only at its middle.
+      const size = DecorSystem.sizeOf(object)
+      const radiusM = Math.max(size.widthM, size.heightM, size.lengthM) / 2
+      candidates.push({ id: object.id, reflected: false, at: group.getWorldPosition(new Vector3()), radiusM })
       // Its image in each window's glass, where that window shows it (see throughPane).
       for (const image of images) {
         const copy = (image.userData.lamps as Map<Group, Object3D>).get(group)
         const at = copy?.visible ? new Vector3().setFromMatrixPosition(copy.matrix) : undefined
-        if (at && (image.userData.planes as Plane[]).every(plane => plane.distanceToPoint(at) >= 0)) candidates.push({ id: object.id, reflected: true, at })
+        if (at && (image.userData.planes as Plane[]).every(plane => plane.distanceToPoint(at) >= 0)) candidates.push({ id: object.id, reflected: true, at, radiusM })
       }
     }
     let best: { id: string, reflected: boolean, px: number } | undefined
-    for (const { id, reflected, at } of candidates) {
+    for (const { id, reflected, at, radiusM } of candidates) {
       const to = at.clone().sub(eye)
       const distanceM = to.length()
       if (distanceM < 0.05) continue
       const point = this.screenPointOf(to.clone().divideScalar(distanceM))
-      const rim = this.screenPointOf(at.clone().addScaledVector(up, SceneRenderer.LAMP_PICK_RADIUS_M).sub(eye).normalize())
+      const rim = this.screenPointOf(at.clone().addScaledVector(up, radiusM).sub(eye).normalize())
       if (!point || !rim) continue
       const px = Math.hypot((point.ndcX - ndcX) * halfWidth, (point.ndcY - ndcY) * halfHeight)
       const radiusPx = Math.hypot((rim.ndcX - point.ndcX) * halfWidth, (rim.ndcY - point.ndcY) * halfHeight)
@@ -8261,15 +8264,14 @@ export class SceneRenderer {
       const own = this.decorGroups.get(id)
       let ofLamp = false
       for (let part: Object3D | null = hit?.object ?? null; part; part = part.parent) if (part === own) ofLamp = true
-      if (hit && !ofLamp && hit.distance < distanceM - SceneRenderer.LAMP_PICK_RADIUS_M) continue
+      if (hit && !ofLamp && hit.distance < distanceM - radiusM) continue
       best = { id, reflected, px }
     }
     return best && { id: best.id, reflected: best.reflected }
   }
 
-  /** How near a lamp, or its image, the pointer finds it, pixels; and how big a lamp is taken to be. */
+  /** How near a lamp, or its image, the pointer finds it at least, pixels, however small it is drawn. */
   private static readonly LAMP_REACH_PX = 8
-  private static readonly LAMP_PICK_RADIUS_M = 0.2
 
   pickDecorAt(ndcX: number, ndcY: number): string | undefined {
     this.aimAtScreenPoint(this.raycaster, ndcX, ndcY)

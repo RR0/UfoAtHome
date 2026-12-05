@@ -181,7 +181,7 @@ export const sceneNames_it: SceneNames = {
   },
   decorTooltip: "{name} — {size}, a {distance}",
   satelliteTooltip: "{name} — satellite, mag {mag}, a {height} di quota",
-  reflectionTooltip: { name: "Riflesso nel vetro: {name}", detail: '{name}, nella stanza dietro l\'occhio: il vetro rimanda circa l\'8 % della sua luce, vista sopra ciò che c\'è fuori, tanto lontano dietro il vetro quanto la lampada è davanti. Spegnere la lampada, o aprire la finestra, lo fa sparire.' },
+  reflectionTooltip: { name: "Riflesso nel vetro: {name}", detail: '{name}, da questo lato del vetro: il vetro rimanda circa l\'8 % della sua luce, vista sopra ciò che c\'è fuori, tanto lontano dietro il vetro quanto la lampada è davanti. Spegnere la lampada, o aprire il finestrino se si apre, lo fa sparire.' },
   afterimageTooltip: { name: "Immagine residua, nell'occhio", detail: "{name}: dove è caduta l'immagine di una luce più brillante del Sole, il pigmento della retina è sbiadito: per qualche secondo continua a brillare, bianca e poi colorata, poi ciò che vi si vede appare più scuro. Resta nello stesso punto del campo visivo ovunque si volga lo sguardo, e impiega minuti a svanire." },
   ghostTooltip: {
     ghost: "Riflesso: {name}", halo: "Alone: {name}", double: "Doppio: {name}", unnamed: "una luce",

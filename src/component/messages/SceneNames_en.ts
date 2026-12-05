@@ -89,7 +89,7 @@ export const sceneNames_en = {
   },
   decorTooltip: "{name} — {size}, {distance} away",
   satelliteTooltip: "{name} — satellite, mag {mag}, {height} up",
-  reflectionTooltip: { name: "Reflection in the window: {name}", detail: '{name}, in the room behind the eye: the window\'s glass gives back some 8 % of its light, seen over what is outside, as far beyond the glass as the lamp is in front of it. Put the lamp out, or open the window, and it is gone.' },
+  reflectionTooltip: { name: "Reflection in the window: {name}", detail: '{name}, on this side of the glass: the glass gives back some 8 % of its light, seen over what is outside, as far beyond the glass as the lamp is in front of it. Put the lamp out, or open the window where it opens, and it is gone.' },
   afterimageTooltip: {
   name: "Afterimage, in the eye",
   detail: "{name}: where the image of a light brighter than the Sun fell, the retina's pigment is bleached: for a few seconds it goes on glowing, white then coloured, and then what is seen there looks darker. It stays where it is in the field of view whichever way the eye turns, and takes minutes to fade."
