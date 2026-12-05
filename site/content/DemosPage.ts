@@ -55,16 +55,16 @@ ${DemoSearch.script(language)}`
     <h1>${this.meta.title[language]}</h1>
     <p class="lede">${({
       en: "Each of these simulations aims to demonstrate what UFO@home can do, whether typical phenomena or misidentifications, "
-        + "or genuine reconstructions of sightings, explained or not. None of them is a video: each is computed while you watch it, "
+        + "or genuine reconstructions of sightings. None of them is a video: each is computed while you watch it, "
         + "from a real date, time and place.",
       fr: "Chacune de ces simulations vise à démontrer ce que UFO@home sait faire, qu'il s'agisse de phénomènes ou méprises typiques, "
-        + "ou de véritables reconstitutions d'observations, expliquées ou non. Aucune n'est une vidéo&nbsp;: chacune est calculée pendant "
+        + "ou de véritables reconstitutions d'observations. Aucune n'est une vidéo&nbsp;: chacune est calculée pendant "
         + "que vous la regardez, à partir d'une date, d'une heure et d'un lieu réels.",
       es: "Cada una de estas simulaciones pretende demostrar lo que UFO@home sabe hacer, ya se trate de fenómenos o confusiones típicos, "
-        + "o de verdaderas reconstrucciones de avistamientos, explicados o no. Ninguna es un vídeo: cada una se calcula mientras la miras, "
+        + "o de verdaderas reconstrucciones de avistamientos. Ninguna es un vídeo: cada una se calcula mientras la miras, "
         + "a partir de una fecha, una hora y un lugar reales.",
       it: "Ognuna di queste simulazioni mira a dimostrare ciò che UFO@home sa fare, che si tratti di fenomeni o abbagli tipici, "
-        + "o di vere ricostruzioni di avvistamenti, spiegati o no. Nessuna è un video: ognuna viene calcolata mentre la guardi, "
+        + "o di vere ricostruzioni di avvistamenti. Nessuna è un video: ognuna viene calcolata mentre la guardi, "
         + "a partire da una data, un'ora e un luogo reali."
     })[language]}</p>
   </div>
