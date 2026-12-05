@@ -1007,7 +1007,10 @@
       "t": 81000,
       "eastM": -592.23,
       "northM": -1022.24,
-      "altitudeAboveGroundM": 4.5
+      "altitudeAboveGroundM": 4.5,
+      "motions": {
+       "legs-retract": 0
+      }
      },
      {
       "t": 82500,
@@ -1019,7 +1022,10 @@
       "t": 84000,
       "eastM": -592.23,
       "northM": -1022.24,
-      "altitudeAboveGroundM": 15
+      "altitudeAboveGroundM": 15,
+      "motions": {
+       "legs-retract": 1
+      }
      },
      {
       "t": 85500,

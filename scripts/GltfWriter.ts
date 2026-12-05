@@ -103,6 +103,23 @@ export class GltfWriter {
     this.animations.push({ name, channels: targets, samplers })
   }
 
+  /**
+   * A part turning about a hinge — a landing leg folding up into its well — as one channel of a movement: from where the model has
+   * it (the movement's 0) to `angleDeg` about `axis` (its 1). The node's origin is the hinge (see addGroup's translation). Sampled
+   * every 45 degrees at most, so that a step between two samples, which a renderer blends the short way round, is the way it turns.
+   *
+   * @param axis A unit vector in the node's parent's frame; a positive angle turns right-handed about it (+Y towards +Z about +X).
+   */
+  static hinge(node: number, axis: [number, number, number], angleDeg: number): GltfChannel {
+    const steps = Math.max(1, Math.ceil(Math.abs(angleDeg) / 45))
+    const times = Array.from({ length: steps + 1 }, (_, step) => step / steps)
+    const values = times.flatMap(share => {
+      const half = share * angleDeg * Math.PI / 360
+      return [axis[0] * Math.sin(half), axis[1] * Math.sin(half), axis[2] * Math.sin(half), Math.cos(half)]
+    })
+    return { node, path: "rotation", times, values }
+  }
+
   private attach(node: number, parent?: number): number {
     if (parent !== undefined) {
       const holder = this.nodes[parent]
@@ -176,5 +193,33 @@ export class GltfBounds {
     // Positions only: an animation's times carry bounds of their own, of one number.
     const accessors = (gltf as { accessors: { min?: number[], max?: number[] }[] }).accessors.filter(a => a.min?.length === 3 && a.max?.length === 3)
     return [0, 1, 2].map(axis => Math.max(...accessors.map(a => a.max![axis])) - Math.min(...accessors.map(a => a.min![axis])))
+  }
+
+  /**
+   * The size of the model at rest along each axis, metres: its meshes where their nodes' translations put them, which sizeOf (each mesh
+   * in its own frame) does not do. What the catalogue states for a model whose moving parts hang from joints, and what a body stretches
+   * to its own size (see BodySystem.fit). Rotations and scales of nodes are not applied: a model at rest has none on its meshes.
+   */
+  static restSizeOf(gltf: object): number[] {
+    const file = gltf as { scenes: { nodes: number[] }[], nodes: { translation?: number[], mesh?: number, children?: number[] }[],
+      meshes: { primitives: { attributes: { POSITION: number } }[] }[], accessors: { min: number[], max: number[] }[] }
+    const min = [Infinity, Infinity, Infinity]
+    const max = [-Infinity, -Infinity, -Infinity]
+    const visit = (index: number, at: number[]) => {
+      const node = file.nodes[index]
+      const here = at.map((value, axis) => value + (node.translation?.[axis] ?? 0))
+      if (node.mesh !== undefined) {
+        for (const primitive of file.meshes[node.mesh].primitives) {
+          const accessor = file.accessors[primitive.attributes.POSITION]
+          for (let axis = 0; axis < 3; axis++) {
+            min[axis] = Math.min(min[axis], accessor.min[axis] + here[axis])
+            max[axis] = Math.max(max[axis], accessor.max[axis] + here[axis])
+          }
+        }
+      }
+      for (const child of node.children ?? []) visit(child, here)
+    }
+    for (const root of file.scenes[0].nodes) visit(root, [0, 0, 0])
+    return [0, 1, 2].map(axis => max[axis] - min[axis])
   }
 }

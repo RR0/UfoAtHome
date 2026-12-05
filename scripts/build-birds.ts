@@ -31,7 +31,7 @@ import { mkdirSync, writeFileSync } from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js"
-import { GltfWriter } from "./GltfWriter.js"
+import { GltfBounds, GltfWriter } from "./GltfWriter.js"
 import type { GltfChannel, GltfMaterial } from "./GltfWriter.js"
 
 /** How the outer end of the hand is shaped. */
@@ -453,30 +453,11 @@ class BirdModel {
   }
 
   /**
-   * The size of the model at rest along each axis, metres: its meshes where their joints put them, which GltfBounds (each mesh in its own
+   * The size of the model at rest along each axis, metres: its meshes where their joints put them, which GltfBounds.sizeOf (each mesh in its own
    * frame) does not do. What the catalogue states, and what a body stretches to its own size (see BodySystem.fit).
    */
   static restSizeOf(gltf: object): number[] {
-    const file = gltf as { scenes: { nodes: number[] }[], nodes: { translation?: number[], mesh?: number, children?: number[] }[],
-      meshes: { primitives: { attributes: { POSITION: number } }[] }[], accessors: { min: number[], max: number[] }[] }
-    const min = [Infinity, Infinity, Infinity]
-    const max = [-Infinity, -Infinity, -Infinity]
-    const visit = (index: number, at: number[]) => {
-      const node = file.nodes[index]
-      const here = at.map((value, axis) => value + (node.translation?.[axis] ?? 0))
-      if (node.mesh !== undefined) {
-        for (const primitive of file.meshes[node.mesh].primitives) {
-          const accessor = file.accessors[primitive.attributes.POSITION]
-          for (let axis = 0; axis < 3; axis++) {
-            min[axis] = Math.min(min[axis], accessor.min[axis] + here[axis])
-            max[axis] = Math.max(max[axis], accessor.max[axis] + here[axis])
-          }
-        }
-      }
-      for (const child of node.children ?? []) visit(child, here)
-    }
-    for (const root of file.scenes[0].nodes) visit(root, [0, 0, 0])
-    return [0, 1, 2].map(axis => max[axis] - min[axis])
+    return GltfBounds.restSizeOf(gltf)
   }
 
   get materialList(): GltfMaterial[] {
