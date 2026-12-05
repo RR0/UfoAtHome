@@ -207,13 +207,24 @@
     }
    },
    {
+    "t": 20500,
+    "pose": {
+     "lat": 43.8372,
+     "lng": 5.9836,
+     "elevationM": 0,
+     "headingDeg": 185,
+     "pitchDeg": 3.8,
+     "fovDeg": 70
+    }
+   },
+   {
     "t": 21500,
     "pose": {
      "lat": 43.8372,
      "lng": 5.9836,
      "elevationM": 0,
-     "headingDeg": 166,
-     "pitchDeg": 3.5,
+     "headingDeg": 200,
+     "pitchDeg": 3,
      "fovDeg": 70
     }
    },
@@ -223,8 +234,19 @@
      "lat": 43.8372,
      "lng": 5.9836,
      "elevationM": 0,
-     "headingDeg": 159,
-     "pitchDeg": 2.2,
+     "headingDeg": 200,
+     "pitchDeg": 3,
+     "fovDeg": 70
+    }
+   },
+   {
+    "t": 25000,
+    "pose": {
+     "lat": 43.8372,
+     "lng": 5.9836,
+     "elevationM": 0,
+     "headingDeg": 180,
+     "pitchDeg": 3.5,
      "fovDeg": 70
     }
    },
@@ -234,8 +256,8 @@
      "lat": 43.8372,
      "lng": 5.9836,
      "elevationM": 0,
-     "headingDeg": 152,
-     "pitchDeg": 1,
+     "headingDeg": 170,
+     "pitchDeg": 4,
      "fovDeg": 70
     }
    }
@@ -392,6 +414,16 @@
     "en": "In the windshield, the light is gone: it was the dial's reflection.",
     "es": "En el parabrisas, la luz ha desaparecido: era el reflejo del dial.",
     "it": "Nel parabrezza, la luce è sparita: era il riflesso del quadrante."
+   }
+  },
+  {
+   "t": 21500,
+   "label": "F",
+   "note": {
+    "fr": "Il regarde de nouveau à droite : le deuxième point a disparu aussi.",
+    "en": "They look right again: the second point is gone too.",
+    "es": "Vuelve a mirar a la derecha: el segundo punto también ha desaparecido.",
+    "it": "Guarda di nuovo a destra: anche il secondo punto è sparito."
    }
   }
  ]

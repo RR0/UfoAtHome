@@ -8240,7 +8240,9 @@ export class SceneRenderer {
       const size = DecorSystem.sizeOf(object)
       const radiusM = Math.max(size.widthM, size.heightM, size.lengthM) / 2
       candidates.push({ id: object.id, reflected: false, at: group.getWorldPosition(new Vector3()), radiusM })
-      // Its image in each window's glass, where that window shows it (see throughPane).
+      // Its image in each window's glass, where that window shows it (see throughPane); but none of a lamp out, which is a bulb still and gives
+      // the glass nothing to give back that the night would show.
+      if (this.lampsLit.get(object.id) === false) continue
       for (const image of images) {
         const copy = (image.userData.lamps as Map<Group, Object3D>).get(group)
         const at = copy?.visible ? new Vector3().setFromMatrixPosition(copy.matrix) : undefined
