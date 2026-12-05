@@ -67,6 +67,7 @@ export const videoAnalysisMessages_en = {
   cameraDepression: "line of sight under the horizontal",
   cameraHint: "For a camera on an aircraft that holds the ground in its picture (the rates measured against that ground): the speed a targeting system gives a spot when no laser measured its range, the ground's where its line of sight meets it; and the height at which an object that does not move shows that speed, by parallax alone, with the size a pixel spans there (Haqq-Misra et al. 2026). Speeds in knots; an indicated speed is made true for the height.",
   sizeOnScreen: "Size",
+  onScreen: "on screen",
   atReference: "at the known length",
   atDistance: "at {distance}",
   groundSpeed: "over the ground",

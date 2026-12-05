@@ -67,6 +67,7 @@ export const videoAnalysisMessages_fr = {
   cameraDepression: "ligne de visée sous l'horizontale",
   cameraHint: "Pour une caméra sur un aéronef qui tient le sol dans son image (les vitesses mesurées par rapport à ce sol) : la vitesse qu'un système de visée donne à une tache quand aucun laser n'a mesuré sa distance, celle du sol où sa ligne de visée le rencontre ; et la hauteur à laquelle un objet immobile montre cette vitesse, par la seule parallaxe, avec ce que couvre un pixel là (Haqq-Misra et al. 2026). Vitesses en nœuds ; une vitesse indiquée est rendue vraie pour la hauteur.",
   sizeOnScreen: "Taille",
+  onScreen: "à l'écran",
   atReference: "à la longueur connue",
   atDistance: "à {distance}",
   groundSpeed: "au sol",

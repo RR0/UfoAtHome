@@ -72,6 +72,8 @@ export interface VideoAnalysisMessages extends InputFileMessages {
   cameraDepression: string
   cameraHint: string
   sizeOnScreen: string
+  /** Under the size\'s heading in the measures: its size in the picture, in pixels. */
+  onScreen: string
   atReference: string
   atDistance: string
   groundSpeed: string

@@ -45,10 +45,10 @@ video { display: block; max-width: 100%; }
 .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .status { margin: 6px 0 0; color: var(--ink-dim, inherit); min-height: 1.4em; }
 .error { color: var(--error, #d64545); }
-/* The table scrolls in a box of its own, its headings and its objects' names held in place, rather than the whole tab scrolling. */
+/* The table scrolls in a box of its own, its headings and its objects' names held in place; at its top or its bottom, the scroll goes on to the tab. */
 .measures-caption { margin: 10px 0 4px; font-weight: 600; }
 .measures-caption[hidden], .measures-scroll[hidden] { display: none; }
-.measures-scroll { max-height: 22em; max-width: 100%; overflow: auto; overscroll-behavior: contain; }
+.measures-scroll { max-height: 22em; max-width: 100%; overflow: auto; }
 table.measures { border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; }
 table.measures thead { position: sticky; top: 0; z-index: 2; }
 table.measures thead th, table.measures th:first-child, table.measures td:first-child { background: var(--ground-raised, Canvas); }
@@ -504,7 +504,7 @@ h3 { margin: 0 0 8px; font-size: 14px; }
     cell(groups, "")
     cell(groups, "")
     cell(groups, m.light, 4)
-    cell(groups, m.size)
+    cell(groups, m.size, 2)
     cell(groups, m.position, 2)
     // Each row is its object's measures, with the key each column sorts on: undefined where nothing was measured, which sorts last.
     const frameRate = this.meta?.frameRate || 30
@@ -518,13 +518,14 @@ h3 { margin: 0 0 8px; font-size: 14px; }
         [number(0).format(seen), seen],
         [`${number(0).format(measure.rate.speedPxS)} px/s`, measure.rate.speedPxS],
         [hz(b), b?.hz], [percent(b?.amplitude), b?.amplitude], [times(b), b?.prominence], [percent(b?.halfShare), b?.halfShare],
+        [measure.sizePx === undefined ? "–" : `${number(1).format(measure.sizePx)} px`, measure.sizePx],
         [hz(measure.size), measure.size?.hz],
         [px(measure.position?.atBeatPx), measure.position?.atBeatPx], [px(measure.position?.atHalfPx), measure.position?.atHalfPx]
       ]
       return { k, cells }
     })
     const names = head.insertRow()
-    const labels = [m.object, m.seenFor, m.seenFrames, m.rate, m.lightBeat, m.amplitude, m.standsOut, m.half, m.sizeBeat, m.atBeat, m.atHalf]
+    const labels = [m.object, m.seenFor, m.seenFrames, m.rate, m.lightBeat, m.amplitude, m.standsOut, m.half, m.onScreen, m.sizeBeat, m.atBeat, m.atHalf]
     labels.forEach((label, column) => {
       const th = document.createElement("th")
       th.scope = "col"
@@ -633,7 +634,6 @@ h3 { margin: 0 0 8px; font-size: 14px; }
       head.append(cell)
     }
     th(m.object)
-    th(m.sizeOnScreen)
     const first = world.objects[0]
     if (first?.atReference) th(m.atReference)
     for (const at of first?.atDistances ?? []) th(m.atDistance.replace("{distance}", distanceText(at.distanceM)))
@@ -648,7 +648,6 @@ h3 { margin: 0 0 8px; font-size: 14px; }
       const row = body.insertRow()
       const name = row.insertCell()
       name.append(SeriesStyle.swatchElement(k), object.label)
-      row.insertCell().textContent = object.sizePx === undefined ? "–" : `${decimals(1).format(object.sizePx)} px`
       if (object.atReference) row.insertCell().textContent = `${speedText(object.atReference.speedMs)} · ${sizeText(object.atReference.sizeM)}`
       for (const at of object.atDistances) row.insertCell().textContent = `${speedText(at.speedMs)} · ${sizeText(at.sizeM)}`
       if (airborne) {

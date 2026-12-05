@@ -67,6 +67,7 @@ export const videoAnalysisMessages_it = {
   cameraDepression: "linea di vista sotto l'orizzontale",
   cameraHint: "Per una telecamera su un aeromobile che tiene il suolo nella sua immagine (le velocità misurate rispetto a quel suolo): la velocità che un sistema di puntamento dà a una macchia quando nessun laser ne ha misurato la distanza, quella del suolo dove la sua linea di vista lo incontra; e l'altezza a cui un oggetto immobile mostra quella velocità, per sola parallasse, con ciò che vi copre un pixel (Haqq-Misra et al. 2026). Velocità in nodi; una velocità indicata è resa vera per l'altezza.",
   sizeOnScreen: "Dimensione",
+  onScreen: "sullo schermo",
   atReference: "alla lunghezza nota",
   atDistance: "a {distance}",
   groundSpeed: "al suolo",

@@ -2341,6 +2341,8 @@ ${EditorTheme.fields(".app")}
 .moment-passages .excerpt { min-height: 0; margin: 0; padding: 5px 0 0; border: 0; border-radius: 0; background: none; font: 400 14px/1.45 var(--sans);
   text-align: left; color: var(--sky, LinkText); text-decoration: underline; text-underline-offset: .15em; cursor: pointer; }
 /* What has nothing to say takes no line: an empty output kept its row and the grid's gap (three of them under Size, with two shapes selected). */
+/* A section offered only for some cases (a video's objects) is gone when hidden, whatever its layout says. */
+.form-section[hidden] { display: none; }
 .form-section > :is(output, p):empty { display: none; }
 .form-section > .toolbar { margin: 0; }
 /* A field: its label on a line of its own above it, its value under it, filling the column unless it is a number (fitted to its own

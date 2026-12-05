@@ -67,6 +67,7 @@ export const videoAnalysisMessages_es = {
   cameraDepression: "línea de visión bajo la horizontal",
   cameraHint: "Para una cámara en una aeronave que mantiene el suelo en su imagen (las velocidades medidas respecto a ese suelo): la velocidad que un sistema de puntería da a una mancha cuando ningún láser midió su distancia, la del suelo donde su línea de visión lo toca; y la altura a la que un objeto inmóvil muestra esa velocidad, solo por paralaje, con lo que cubre allí un píxel (Haqq-Misra et al. 2026). Velocidades en nudos; una velocidad indicada se convierte en verdadera para la altura.",
   sizeOnScreen: "Tamaño",
+  onScreen: "en pantalla",
   atReference: "con la longitud conocida",
   atDistance: "a {distance}",
   groundSpeed: "sobre el suelo",
