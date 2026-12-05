@@ -5915,7 +5915,11 @@ describe("SightingEditorElement place search", () => {
 
     expect((field(element, "lat") as HTMLInputElement).value).toBe("43.8379283")
     expect((field(element, "lng") as HTMLInputElement).value).toBe("5.9839867")
-    expect(element.sightingData.place).toEqual({ name: VALENSOLE.name, locations: [{ lat: 43.8379283, lng: 5.9839867 }] })
+    // Found, not said: derived, with the geocoder as source (see sayPlaceFound).
+    expect(element.sightingData.place).toEqual({ name: VALENSOLE.name, locations: [{
+      lat: expect.objectContaining({ value: 43.8379283, basis: "derived", source: { tool: "Nominatim" } }),
+      lng: expect.objectContaining({ value: 5.9839867, basis: "derived", source: { tool: "Nominatim" } })
+    }] })
   })
 
   it("replaces the typed name with the qualified one it actually resolved", async () => {
@@ -5931,7 +5935,8 @@ describe("SightingEditorElement place search", () => {
     const element = await mountWith([VALENSOLE])
     await searchFor(element, "Valensole")
 
-    expect(element.sightingData.observerTrack?.keyframes[0].pose.lat).toBe(43.8379283)
+    // A spot (no extent given) is where the observer stood, derived as the place is.
+    expect(element.sightingData.observerTrack?.keyframes[0].pose.lat).toEqual(expect.objectContaining({ value: 43.8379283, basis: "derived" }))
   })
 
   it("offers every candidate when a name is ambiguous, and applies the best one", async () => {
