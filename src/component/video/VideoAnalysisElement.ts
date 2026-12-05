@@ -53,7 +53,7 @@ table.measures { border-collapse: separate; border-spacing: 0; font-variant-nume
 table.measures thead { position: sticky; top: 0; z-index: 2; }
 table.measures thead th, table.measures th:first-child, table.measures td:first-child { background: var(--ground-raised, Canvas); }
 table.measures th:first-child, table.measures td:first-child { position: sticky; left: 0; z-index: 1; }
-table.measures td:first-child { white-space: nowrap; }
+table.measures td { white-space: nowrap; }
 table.measures th, table.measures td { padding: 2px 8px; text-align: right; border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent); }
 table.measures th:first-child, table.measures td:first-child { text-align: left; }
 table.measures thead th { font-weight: 600; color: var(--ink-dim, inherit); }
