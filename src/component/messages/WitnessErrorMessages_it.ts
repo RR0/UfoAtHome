@@ -50,7 +50,10 @@ export const witnessErrorMessages_it: WitnessErrorMessages = {
     "shown-on-the-spot": "mostrata sul posto",
     "arm-length-gauge": "calibro a braccio teso",
     "recalled-object": "riferita a un oggetto noto",
-    "instrument": "strumento",
+    "clinometer": "clinometro",
+    "compass": "bussola",
+    "phone": "telefono",
+    "instrument": "strumento non indicato",
     "landmark": "riferimento del paesaggio",
     "occlusion": "occultazione",
     "known-size": "dimensione nota",
@@ -62,7 +65,8 @@ export const witnessErrorMessages_it: WitnessErrorMessages = {
     "single": "studio unico",
     "argued": "argomentata",
     "contested": "contestata",
-    "given": "il suo intervallo"
+    "given": "il suo intervallo",
+    "specified": "specifica dello strumento"
   },
   "laws": {
     "timeClock": "± {minutes} min (letta su un orologio)",
@@ -70,7 +74,10 @@ export const witnessErrorMessages_it: WitnessErrorMessages = {
     "timeEstimated": "± {minutes} min per 9 testimoni su 10 (stimata)",
     "duration": "da {low} a {high}: ×/÷{factor} (log-normale)",
     "elevationOver": "da {low} a {high}: altezza sovrastimata",
-    "measuredInstrument": "± {degrees}° (misurata)",
+    "measuredClinometer": "± {degrees}° (letta su un clinometro)",
+    "measuredCompass": "± {degrees}° (letta su una bussola)",
+    "measuredPhone": "± {degrees}° (letta su un telefono)",
+    "measuredUnknown": "± {degrees}° (strumento non indicato: il più ampio tra quelli noti)",
     "measuredLandmark": "± {degrees}° (da un riferimento)",
     "headingCross": "da {low} a {high}: ± {degrees}°, verso talvolta invertito",
     "sizeMoon": "da {low} a {high}: fattore ×{factor} del calibro Luna",

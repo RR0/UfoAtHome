@@ -343,7 +343,7 @@ class JsonSchemaExport {
                 anyOf: [{ type: "string" }, { type: "object", additionalProperties: { type: "string" } }]
               },
               how: {
-                description: "How the observer came by it, which decides its law of error: a time or a duration by the \"clock\", \"anchored\" to an event or \"estimated\"; a size \"shown-on-the-spot\", through an \"arm-length-gauge\" or a \"recalled-object\" (\"like the full Moon\"); an elevation or a heading by \"instrument\", by \"landmark\" or \"estimated\"; a distance by \"occlusion\", a \"known-size\", \"triangulation\" or \"estimated\".",
+                description: "How the observer came by it, which decides its law of error: a time or a duration by the \"clock\", \"anchored\" to an event or \"estimated\"; a size \"shown-on-the-spot\", through an \"arm-length-gauge\" or a \"recalled-object\" (\"like the full Moon\"); an elevation on a \"clinometer\" or a heading on a \"compass\", either on a \"phone\" or an \"instrument\" not named, by \"landmark\" or \"estimated\"; a distance by \"occlusion\", a \"known-size\", \"triangulation\" or \"estimated\".",
                 type: "string"
               },
               range: {

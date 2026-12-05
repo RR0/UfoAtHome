@@ -114,8 +114,8 @@ export interface StatedValue<T = unknown> {
   rationale?: SaidText
   /**
    * How it was obtained, from a closed list per kind of value (see WitnessError.HOW): a time read on a `clock`, `anchored` to a dated
-   * event or `estimated`; a size `shown-on-the-spot`, through an `arm-length-gauge` or a `recalled-object`; an elevation or a heading
-   * from an `instrument`, a `landmark` or `estimated`; a distance from `occlusion`, a `known-size`, `triangulation` or `estimated`. It
+   * event or `estimated`; a size `shown-on-the-spot`, through an `arm-length-gauge` or a `recalled-object`; an elevation on a
+   * `clinometer`, a heading on a `compass`, either on a `phone` or an `instrument` not named, from a `landmark` or `estimated`; a distance from `occlusion`, a `known-size`, `triangulation` or `estimated`. It
    * is what selects the law of its error. Absent means an unqualified estimate.
    */
   how?: string

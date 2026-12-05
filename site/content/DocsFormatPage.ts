@@ -232,7 +232,14 @@ ${this.useCases.grid(this.useCases.observationCards("en"))}
     </div>
     <p>A reading is judged against any value that is neither <code>assumed</code> nor <code>fitted</code>: if it has to change it beyond its <code>range</code>, that is a contradiction. An <code>assumed</code> or <code>fitted</code> value, on the other hand, may be moved freely.</p>
     <p>The order of this table says how independent of the account a value is, not how precise: a register may be vague, a time read off a wristwatch exact. How precise it is goes in <code>range</code>.</p>
-    <p>A value <code>measured</code> or <code>established</code> owes nothing to the witness's memory: it is held to the error of its reading, not to a law of perception. For an angular size measured on a picture, that is one element of what the instrument resolves at that field (each edge read to within half of one, as any scale is: JCGM 100:2008, the GUM), and only a bound below it. When its <code>range</code> gives both bounds, that is what the instrument is worth, and it replaces any default. Otherwise, for an instrument that is not known, UFO@home applies a default drawn from what the sources say of instruments, not measured on witnesses: a minute for a time read on a watch (read to the minute, so within half of one, and set to within a minute or so; a mechanical watch drifts tens of seconds a day), 2° in elevation (a clinometer is good to a quarter of a degree, a phone to 1.7°: Lee 2013), 5° in heading (a compass to a degree or two, a phone from 2.6° outdoors to 12° indoors). For a size measured where the resolution is not known (by eye, or on a picture with no framing), a fifth: a convention, which no source puts a figure on.</p>
+    <p>A value <code>measured</code> or <code>established</code> owes nothing to the witness's memory: it is held to the error of its reading, not to a law of perception. When its <code>range</code> gives both bounds, that is what the instrument is worth, and it is what counts. Otherwise, what the instrument named by its <code>how</code> is read to, as the sources give it (none of them measured on witnesses; a scale read to its smallest mark is within half of it, JCGM 100:2008, the GUM):</p>
+    <ul>
+      <li>a time read on a <code>clock</code> or a watch, to the minute: within half a minute. How far the clock itself was off is not in it, since nothing puts a figure on it: it goes in the <code>range</code>;</li>
+      <li>an elevation: a <code>clinometer</code> within a quarter of a degree (Suunto PM-5 specification), a <code>phone</code> within 1.7° (Lee 2013);</li>
+      <li>a heading: a <code>compass</code> graduated every 2° within 1°, a <code>phone</code> within 12° uncalibrated (IPIN 2013; 2.6° outdoors once calibrated, Lee 2013). An ignored magnetic declination comes on top;</li>
+      <li>an <code>instrument</code> not named: the widest of its kind, for not knowing which it was is knowing no better than the worst;</li>
+      <li>an angular size measured on a picture: one element of what the instrument resolves at that field, and only a bound below it. Where the resolution is not known (by eye, or a picture with no framing), a fifth: a convention, which no source puts a figure on.</li>
+    </ul>
     <h4 id="source"><code>source</code>: what it rests on</h4>
     <p>The kinds of <code>source</code>, one at a time (none for a <code>fitted</code> value, turned by the author of a reading to test a hypothesis, which is where it comes from; for an <code>assumed</code> one, what the guess was made from):</p>
     <div class="table-scroll">
@@ -252,7 +259,8 @@ ${this.useCases.grid(this.useCases.observationCards("en"))}
       <tr><th>Kind of value</th><th>Values</th></tr>
       <tr><td>Time or duration</td><td><code>clock</code>, <code>anchored</code> (to an event), <code>estimated</code></td></tr>
       <tr><td>Size</td><td><code>shown-on-the-spot</code>, <code>arm-length-gauge</code>, <code>recalled-object</code> ("like the full Moon": compared with a thing they know, not estimated at arm's length, which a witness overstates three to four times)</td></tr>
-      <tr><td>Elevation or heading</td><td><code>instrument</code>, <code>landmark</code>, <code>estimated</code></td></tr>
+      <tr><td>Elevation</td><td><code>clinometer</code>, <code>phone</code>, <code>instrument</code> (one not named), <code>landmark</code>, <code>estimated</code></td></tr>
+      <tr><td>Heading</td><td><code>compass</code>, <code>phone</code>, <code>instrument</code> (one not named), <code>landmark</code>, <code>estimated</code></td></tr>
       <tr><td>Distance</td><td><code>occlusion</code>, <code>known-size</code>, <code>triangulation</code>, <code>estimated</code></td></tr>
     </table>
     </div>
@@ -529,7 +537,14 @@ ${this.useCases.grid(this.useCases.observationCards("fr"))}
     </div>
     <p>Une lecture est jugée contre toute valeur qui n'est ni <code>assumed</code> ni <code>fitted</code> : si elle doit la changer au-delà de son <code>range</code>, c'est une contradiction. Une valeur <code>assumed</code> ou <code>fitted</code>, elle, peut être déplacée librement.</p>
     <p>L'ordre de ce tableau dit à quel point une valeur est indépendante du récit, pas à quel point elle est précise : un registre peut être vague, une heure lue au poignet exacte. Sa précision se dit par <code>range</code>.</p>
-    <p>Une valeur <code>measured</code> ou <code>established</code> ne doit rien à la mémoire du témoin : on lui applique l'erreur de sa lecture, pas une loi de perception. Pour une taille angulaire mesurée sur une image, c'est un élément de ce que l'instrument résout à ce champ (chaque bord lu à un demi-élément près, comme toute graduation : JCGM 100:2008, le GUM), et seulement une borne en dessous. Quand son <code>range</code> donne ses deux bornes, c'est ce que vaut l'instrument, et il remplace tout défaut. Sinon, pour un instrument inconnu, UFO@home applique une tolérance par défaut tirée de ce que les sources disent des instruments, et non mesurée sur des témoins : une minute pour une heure lue sur une montre (lue à la minute, donc à une demi-minute près, et réglée à une minute près environ ; une montre mécanique dérive de dizaines de secondes par jour), 2° en hauteur (un clinomètre est précis au quart de degré, un téléphone à 1,7° : Lee 2013), 5° en cap (une boussole à un ou deux degrés, un téléphone de 2,6° dehors à 12° dedans). Pour une taille mesurée sans résolution connue (à l'œil, ou sur une image sans cadrage), un cinquième : une convention, qu'aucune source ne chiffre.</p>
+    <p>Une valeur <code>measured</code> ou <code>established</code> ne doit rien à la mémoire du témoin : on lui applique l'erreur de sa lecture, pas une loi de perception. Quand son <code>range</code> donne ses deux bornes, c'est ce que vaut l'instrument, et c'est lui qui compte. Sinon, ce à quoi se lit l'instrument que nomme son <code>how</code>, d'après les sources (aucune n'a été mesurée sur des témoins ; une graduation lue à sa plus petite marque l'est à une demi-marque près, JCGM 100:2008, le GUM) :</p>
+    <ul>
+      <li>une heure lue sur une horloge ou une montre (<code>clock</code>), à la minute : à une demi-minute près. L'écart de l'horloge elle-même n'y est pas, faute de chiffre qui le dise : il va dans le <code>range</code> ;</li>
+      <li>une hauteur : un clinomètre (<code>clinometer</code>) au quart de degré (spécification du Suunto PM-5), un téléphone (<code>phone</code>) à 1,7° (Lee 2013) ;</li>
+      <li>un cap : une boussole (<code>compass</code>) graduée tous les 2° à 1° près, un téléphone à 12° sans calibration (IPIN 2013 ; 2,6° dehors une fois calibré, Lee 2013). Une déclinaison magnétique ignorée s'y ajoute ;</li>
+      <li>un <code>instrument</code> non nommé : le plus large de son type, car ne pas savoir lequel c'était, c'est n'en savoir pas plus que du pire ;</li>
+      <li>une taille angulaire mesurée sur une image : un élément de ce que l'instrument résout à ce champ, et seulement une borne en dessous. Sans résolution connue (à l'œil, ou sur une image sans cadrage), un cinquième : une convention, qu'aucune source ne chiffre.</li>
+    </ul>
     <h4 id="source"><code>source</code> : ce sur quoi elle repose</h4>
     <p>Les types de <code>source</code>, un seul à la fois (aucun pour une valeur <code>fitted</code>, ajustée par l'auteur d'une lecture pour tester une hypothèse, ce qui dit d'où elle vient ; pour une valeur <code>assumed</code>, ce dont la supposition est tirée) :</p>
     <div class="table-scroll">
@@ -549,7 +564,8 @@ ${this.useCases.grid(this.useCases.observationCards("fr"))}
       <tr><th>Type de valeur</th><th>Valeurs</th></tr>
       <tr><td>Heure ou durée</td><td><code>clock</code>, <code>anchored</code> (à un événement), <code>estimated</code></td></tr>
       <tr><td>Taille</td><td><code>shown-on-the-spot</code>, <code>arm-length-gauge</code>, <code>recalled-object</code> (« comme la pleine Lune » : comparée à une chose connue, pas estimée à bout de bras, ce qu'un témoin surestime de trois à quatre fois)</td></tr>
-      <tr><td>Hauteur ou cap</td><td><code>instrument</code>, <code>landmark</code>, <code>estimated</code></td></tr>
+      <tr><td>Hauteur</td><td><code>clinometer</code>, <code>phone</code>, <code>instrument</code> (non nommé), <code>landmark</code>, <code>estimated</code></td></tr>
+      <tr><td>Cap</td><td><code>compass</code>, <code>phone</code>, <code>instrument</code> (non nommé), <code>landmark</code>, <code>estimated</code></td></tr>
       <tr><td>Distance</td><td><code>occlusion</code>, <code>known-size</code>, <code>triangulation</code>, <code>estimated</code></td></tr>
     </table>
     </div>
@@ -829,7 +845,14 @@ ${this.useCases.grid(this.useCases.observationCards("es"))}
     </div>
     <p>Una lectura se juzga contra todo valor que no sea <code>assumed</code> ni <code>fitted</code>: si tiene que cambiarlo más allá de su <code>range</code>, es una contradicción. Un valor <code>assumed</code> o <code>fitted</code>, en cambio, puede moverse libremente.</p>
     <p>El orden de esta tabla dice hasta qué punto un valor es independiente del relato, no hasta qué punto es preciso: un registro puede ser vago, una hora leída en el reloj de pulsera exacta. Su precisión se dice con <code>range</code>.</p>
-    <p>Un valor <code>measured</code> o <code>established</code> no debe nada a la memoria del testigo: se le aplica el error de su lectura, no una ley de percepción. Para un tamaño angular medido en una imagen, es un elemento de lo que resuelve el instrumento en ese campo (cada borde leído a medio elemento, como toda graduación: JCGM 100:2008, la GUM), y solo una cota por debajo. Cuando su <code>range</code> da sus dos límites, es lo que vale el instrumento, y sustituye cualquier valor por defecto. Si no, para un instrumento desconocido, UFO@home aplica una tolerancia por defecto sacada de lo que las fuentes dicen de los instrumentos, no medida en testigos: un minuto para una hora leída en un reloj (leída al minuto, o sea a medio minuto, y puesta en hora a un minuto más o menos; un reloj mecánico deriva decenas de segundos al día), 2° en altura (un clinómetro es preciso al cuarto de grado, un teléfono a 1,7°: Lee 2013), 5° en rumbo (una brújula a uno o dos grados, un teléfono de 2,6° al aire libre a 12° en interior). Para un tamaño medido sin resolución conocida (a simple vista, o en una imagen sin encuadre), una quinta parte: una convención, que ninguna fuente cifra.</p>
+    <p>Un valor <code>measured</code> o <code>established</code> no debe nada a la memoria del testigo: se le aplica el error de su lectura, no una ley de percepción. Cuando su <code>range</code> da sus dos límites, es lo que vale el instrumento, y es lo que cuenta. Si no, aquello a lo que se lee el instrumento que nombra su <code>how</code>, según las fuentes (ninguna medida en testigos; una graduación leída a su marca más pequeña lo es a media marca, JCGM 100:2008, la GUM):</p>
+    <ul>
+      <li>una hora leída en un reloj (<code>clock</code>), al minuto: a medio minuto. El desfase del propio reloj no está incluido, a falta de una cifra que lo diga: va en el <code>range</code>;</li>
+      <li>una altura: un clinómetro (<code>clinometer</code>) al cuarto de grado (especificación del Suunto PM-5), un teléfono (<code>phone</code>) a 1,7° (Lee 2013);</li>
+      <li>un rumbo: una brújula (<code>compass</code>) graduada cada 2° a 1°, un teléfono a 12° sin calibrar (IPIN 2013; 2,6° al aire libre una vez calibrado, Lee 2013). Una declinación magnética ignorada se suma;</li>
+      <li>un <code>instrument</code> sin nombrar: el más amplio de su tipo, pues no saber cuál era es no saber más que del peor;</li>
+      <li>un tamaño angular medido en una imagen: un elemento de lo que resuelve el instrumento en ese campo, y solo una cota por debajo. Sin resolución conocida (a simple vista, o en una imagen sin encuadre), una quinta parte: una convención, que ninguna fuente cifra.</li>
+    </ul>
     <h4 id="source"><code>source</code>: en qué se basa</h4>
     <p>Los tipos de <code>source</code>, uno solo cada vez (ninguno para un valor <code>fitted</code>, ajustado por el autor de una lectura para poner a prueba una hipótesis, que es de donde viene; para un valor <code>assumed</code>, aquello de lo que se sacó la suposición):</p>
     <div class="table-scroll">
@@ -849,7 +872,8 @@ ${this.useCases.grid(this.useCases.observationCards("es"))}
       <tr><th>Tipo de valor</th><th>Valores</th></tr>
       <tr><td>Hora o duración</td><td><code>clock</code>, <code>anchored</code> (a un suceso), <code>estimated</code></td></tr>
       <tr><td>Tamaño</td><td><code>shown-on-the-spot</code>, <code>arm-length-gauge</code>, <code>recalled-object</code> («como la Luna llena»: comparado con algo conocido, no estimado con el brazo extendido, lo que un testigo sobrestima de tres a cuatro veces)</td></tr>
-      <tr><td>Altura o rumbo</td><td><code>instrument</code>, <code>landmark</code>, <code>estimated</code></td></tr>
+      <tr><td>Altura</td><td><code>clinometer</code>, <code>phone</code>, <code>instrument</code> (sin nombrar), <code>landmark</code>, <code>estimated</code></td></tr>
+      <tr><td>Rumbo</td><td><code>compass</code>, <code>phone</code>, <code>instrument</code> (sin nombrar), <code>landmark</code>, <code>estimated</code></td></tr>
       <tr><td>Distancia</td><td><code>occlusion</code>, <code>known-size</code>, <code>triangulation</code>, <code>estimated</code></td></tr>
     </table>
     </div>
@@ -1129,7 +1153,14 @@ ${this.useCases.grid(this.useCases.observationCards("it"))}
     </div>
     <p>Una lettura è giudicata rispetto a ogni valore che non sia <code>assumed</code> né <code>fitted</code>: se deve cambiarlo oltre il suo <code>range</code>, è una contraddizione. Un valore <code>assumed</code> o <code>fitted</code>, invece, può essere spostato liberamente.</p>
     <p>L'ordine di questa tabella dice quanto un valore è indipendente dal racconto, non quanto è preciso: un registro può essere vago, un'ora letta all'orologio da polso esatta. La sua precisione si dice con <code>range</code>.</p>
-    <p>Un valore <code>measured</code> o <code>established</code> non deve nulla alla memoria del testimone: gli si applica l'errore della sua lettura, non una legge di percezione. Per una dimensione angolare misurata su un'immagine, è un elemento di ciò che lo strumento risolve a quel campo (ogni bordo letto a mezzo elemento, come ogni graduazione: JCGM 100:2008, la GUM), e solo un limite al di sotto. Quando il suo <code>range</code> dà i due limiti, è quanto vale lo strumento, e sostituisce ogni valore predefinito. Altrimenti, per uno strumento sconosciuto, UFO@home applica una tolleranza predefinita tratta da ciò che le fonti dicono degli strumenti, non misurata sui testimoni: un minuto per un'ora letta su un orologio (letta al minuto, quindi a mezzo minuto, e regolata a un minuto circa; un orologio meccanico deriva di decine di secondi al giorno), 2° in altezza (un clinometro è preciso al quarto di grado, un telefono a 1,7°: Lee 2013), 5° in direzione (una bussola a uno o due gradi, un telefono da 2,6° all'aperto a 12° al chiuso). Per una dimensione misurata senza risoluzione nota (a occhio nudo, o su un'immagine senza inquadratura), un quinto: una convenzione, che nessuna fonte quantifica.</p>
+    <p>Un valore <code>measured</code> o <code>established</code> non deve nulla alla memoria del testimone: gli si applica l'errore della sua lettura, non una legge di percezione. Quando il suo <code>range</code> dà i due limiti, è quanto vale lo strumento, ed è ciò che conta. Altrimenti, ciò a cui si legge lo strumento indicato dal suo <code>how</code>, secondo le fonti (nessuna misurata sui testimoni; una graduazione letta alla sua tacca più piccola lo è a mezza tacca, JCGM 100:2008, la GUM):</p>
+    <ul>
+      <li>un'ora letta su un orologio (<code>clock</code>), al minuto: a mezzo minuto. Lo scarto dell'orologio stesso non c'è, mancando una cifra che lo dica: va nel <code>range</code>;</li>
+      <li>un'altezza: un clinometro (<code>clinometer</code>) al quarto di grado (specifica del Suunto PM-5), un telefono (<code>phone</code>) a 1,7° (Lee 2013);</li>
+      <li>una direzione: una bussola (<code>compass</code>) graduata ogni 2° a 1°, un telefono a 12° non calibrato (IPIN 2013; 2,6° all'aperto una volta calibrato, Lee 2013). Una declinazione magnetica ignorata si aggiunge;</li>
+      <li>uno <code>instrument</code> non indicato: il più ampio del suo tipo, perché non sapere quale fosse è non saperne più che del peggiore;</li>
+      <li>una dimensione angolare misurata su un'immagine: un elemento di ciò che lo strumento risolve a quel campo, e solo un limite al di sotto. Senza risoluzione nota (a occhio nudo, o su un'immagine senza inquadratura), un quinto: una convenzione, che nessuna fonte quantifica.</li>
+    </ul>
     <h4 id="source"><code>source</code>: su che cosa si fonda</h4>
     <p>I tipi di <code>source</code>, uno solo alla volta (nessuno per un valore <code>fitted</code>, adattato dall'autore di una lettura per mettere alla prova un'ipotesi, che è da dove viene; per un valore <code>assumed</code>, ciò da cui è ricavata la supposizione):</p>
     <div class="table-scroll">
@@ -1149,7 +1180,8 @@ ${this.useCases.grid(this.useCases.observationCards("it"))}
       <tr><th>Tipo di valore</th><th>Valori</th></tr>
       <tr><td>Ora o durata</td><td><code>clock</code>, <code>anchored</code> (a un evento), <code>estimated</code></td></tr>
       <tr><td>Dimensione</td><td><code>shown-on-the-spot</code>, <code>arm-length-gauge</code>, <code>recalled-object</code> («come la Luna piena»: confrontata con una cosa nota, non stimata a braccio teso, cosa che un testimone sovrastima da tre a quattro volte)</td></tr>
-      <tr><td>Altezza o direzione</td><td><code>instrument</code>, <code>landmark</code>, <code>estimated</code></td></tr>
+      <tr><td>Altezza</td><td><code>clinometer</code>, <code>phone</code>, <code>instrument</code> (non indicato), <code>landmark</code>, <code>estimated</code></td></tr>
+      <tr><td>Direzione</td><td><code>compass</code>, <code>phone</code>, <code>instrument</code> (non indicato), <code>landmark</code>, <code>estimated</code></td></tr>
       <tr><td>Distanza</td><td><code>occlusion</code>, <code>known-size</code>, <code>triangulation</code>, <code>estimated</code></td></tr>
     </table>
     </div>

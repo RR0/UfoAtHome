@@ -13,6 +13,8 @@ export type ErrorKind = "time" | "duration" | "elevation" | "heading" | "angular
 export type LeadStatus = "consolidated" | "individual" | "single" | "argued" | "contested"
   /** Not a lead: the range the recording gives a measured value (see MeasurementError). */
   | "given"
+  /** Not a lead: what an instrument is read to, from its specification or a rule of metrology (see MeasurementError). */
+  | "specified"
 
 /** What the studies say of the error of one value. */
 export interface ErrorLaw {
@@ -32,9 +34,9 @@ export interface ErrorLaw {
 }
 
 export type WitnessLawNote =
-  | "timeClock" | "timeAnchored" | "timeEstimated" | "duration" | "elevationOver" | "measuredInstrument" | "measuredLandmark"
+  | "timeClock" | "timeAnchored" | "timeEstimated" | "duration" | "elevationOver" | "measuredLandmark"
   | "headingCross" | "sizeMoon" | "sizeShown" | "sizeRecalled" | "sizeArm" | "sizeGauge" | "sizeResolved" | "sizeUnresolved" | "sizeMeasured"
-  | "distanceAnchored" | "distanceNotData" | "measuredRange"
+  | "distanceAnchored" | "distanceNotData" | "measuredRange" | "measuredClinometer" | "measuredCompass" | "measuredPhone" | "measuredUnknown"
 
 /** One of the few parameters through which one observer's errors are tied together: the same factor on every size, the same offset on every time. */
 export interface WitnessParameter {
@@ -98,12 +100,12 @@ export class ConsolidatedErrorModel implements ErrorModel {
       case "duration":
         return { shape: "range", low: v / 3, high: v * 3, note: "duration", params: { factor: 3 }, status: "consolidated", sources: ["Rospars 2023", "Peiniger 1998b"] }
       case "elevation":
-        if (value.how === "instrument") return { shape: "range", low: v - 2, high: v + 2, note: "measuredInstrument", params: { degrees: 2 }, status: "argued", sources: [] }
+        if (MeasurementError.readOn(value.kind, value.how)) return MeasurementError.instrumentLaw(value.kind, value.how, v)
         if (value.how === "landmark") return { shape: "range", low: v - 5, high: v + 5, note: "measuredLandmark", params: { degrees: 5 }, status: "argued", sources: [] }
         // Overestimated, and only downward: for estimates of 25-40°, 4 true objects in 10 were at 10° or lower.
         return { shape: "range", low: Math.max(0, v * 0.3), high: v, note: "elevationOver", status: "consolidated", sources: ["Wertheimer 1968", "van Utrecht 2023"] }
       case "heading":
-        if (value.how === "instrument") return { shape: "range", low: v - 5, high: v + 5, note: "measuredInstrument", params: { degrees: 5 }, status: "argued", sources: [] }
+        if (MeasurementError.readOn(value.kind, value.how)) return MeasurementError.instrumentLaw(value.kind, value.how, v)
         if (value.how === "landmark") return { shape: "range", low: v - 10, high: v + 10, note: "measuredLandmark", params: { degrees: 10 }, status: "argued", sources: [] }
         return { shape: "range", low: v - 45, high: v + 45, note: "headingCross", params: { degrees: 45 }, status: "consolidated", sources: ["Rospars 2023", "Passot 2023"] }
       case "angularSize":
@@ -175,8 +177,8 @@ export class WitnessError {
     time: ["clock", "anchored", "estimated"],
     duration: ["clock", "anchored", "estimated"],
     angularSize: ["shown-on-the-spot", "arm-length-gauge", "recalled-object"],
-    elevation: ["instrument", "landmark", "estimated"],
-    heading: ["instrument", "landmark", "estimated"],
+    elevation: ["clinometer", "phone", "instrument", "landmark", "estimated"],
+    heading: ["compass", "phone", "instrument", "landmark", "estimated"],
     distance: ["occlusion", "known-size", "triangulation", "estimated"]
   }
 

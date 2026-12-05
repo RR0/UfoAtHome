@@ -13,19 +13,31 @@ describe("WitnessError", () => {
 
   it("leaves a measurement to the error of its reading, whichever model is picked", () => {
     for (const model of WitnessError.MODELS) {
-      expect(WitnessError.law(model, { kind: "time", value: 0, basis: "measured" })).toMatchObject({ low: -1, high: 1, sources: ["JCGM 100:2008", "Seiko 4R35"] })
-      expect(WitnessError.law(model, { kind: "elevation", value: 30, basis: "established" })).toMatchObject({ low: 28, high: 32 })
+      expect(WitnessError.law(model, { kind: "time", value: 0, basis: "measured" })).toMatchObject({ low: -0.5, high: 0.5, sources: ["JCGM 100:2008"] })
       expect(WitnessError.law(model, { kind: "angularSize", value: 4, basis: "measured" }).note).toBe("sizeMeasured")
     }
     // A measured elevation is no longer the model's: perception says it is overestimated, which says nothing of a clinometer.
     expect(consolidated.law({ kind: "elevation", value: 30, basis: "measured" }).note).toBe("elevationOver")
   })
 
-  it("takes the range a measurement is given over the default tolerance", () => {
-    expect(WitnessError.law(consolidated, { kind: "heading", value: 120, basis: "measured", range: [119.5, 120.5] }))
+  it("holds a measured angle to what its instrument is read to, the widest of its kind when none is named", () => {
+    const law = (kind: "elevation" | "heading", how?: string) => WitnessError.law(consolidated, { kind, value: 30, basis: "measured", ...(how ? { how } : {}) })
+    expect(law("elevation", "clinometer")).toMatchObject({ low: 29.75, high: 30.25, note: "measuredClinometer", status: "specified", sources: ["Suunto PM-5"] })
+    expect(law("elevation", "phone")).toMatchObject({ low: 28.3, high: 31.7, note: "measuredPhone", sources: ["Lee 2013"] })
+    expect(law("heading", "compass")).toMatchObject({ low: 29, high: 31, note: "measuredCompass" })
+    expect(law("heading", "phone")).toMatchObject({ low: 18, high: 42, note: "measuredPhone" })
+    // Not knowing which instrument it was is knowing no better than the worst of them.
+    expect(law("elevation")).toMatchObject({ low: 28.3, high: 31.7, note: "measuredUnknown" })
+    expect(law("heading", "instrument")).toMatchObject({ low: 18, high: 42, note: "measuredUnknown" })
+    // A witness who says they read it on a compass: their report of a reading, held to the compass at least.
+    expect(consolidated.law({ kind: "heading", value: 30, how: "compass" })).toMatchObject({ low: 29, high: 31, note: "measuredCompass" })
+  })
+
+  it("takes the range a measurement is given over its instrument", () => {
+    expect(WitnessError.law(consolidated, { kind: "heading", value: 120, basis: "measured", how: "phone", range: [119.5, 120.5] }))
       .toMatchObject({ low: 119.5, high: 120.5, note: "measuredRange", status: "given" })
-    // Open on a side: nothing bounds it there, so the default holds.
-    expect(WitnessError.law(consolidated, { kind: "heading", value: 120, basis: "measured", range: [100, null] }).note).toBe("measuredInstrument")
+    // Open on a side: nothing bounds it there, so the instrument's holds.
+    expect(WitnessError.law(consolidated, { kind: "heading", value: 120, basis: "measured", how: "compass", range: [100, null] }).note).toBe("measuredCompass")
     // A stated value's range is not a measurement's: the witness's law stays.
     expect(WitnessError.law(consolidated, { kind: "heading", value: 120, range: [119, 121] }).note).toBe("headingCross")
   })

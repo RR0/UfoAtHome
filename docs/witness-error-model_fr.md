@@ -150,23 +150,25 @@ précision.
 Une valeur de fondement `measured` ou `established` ne doit rien à la mémoire du témoin : elle est
 tenue à l'erreur de sa lecture, pas à une loi de perception : `MeasurementError`, à part des modèles
 d'erreur, quel que soit celui que choisit un lecteur (`WitnessError.law` le consulte d'abord). Son
-`range`, quand ses deux bornes sont données, est ce que vaut l'instrument (`measuredRange`). Sinon, pour
-un instrument inconnu, une valeur par défaut argumentée d'après ce que les sources disent de chaque
-instrument (aucune n'a été mesurée sur des témoins) :
+`range`, quand ses deux bornes sont données, est ce que vaut l'instrument (`measuredRange`). Sinon, ce à
+quoi se lit l'instrument que nomme son `how`, d'après les sources (`MeasurementError.INSTRUMENTS`),
+aucune n'ayant été mesurée sur des témoins. Une graduation lue à sa plus petite marque l'est à une
+demi-marque près `[JCGM 100:2008]`.
 
-| Valeur   | Défaut   | Pourquoi                                                                                              |
-|----------|----------|-------------------------------------------------------------------------------------------------------|
-| Heure    | ± 1 min  | Lue à la minute, à une demi-minute près `[JCGM 100:2008]` ; réglée à une minute près environ, une montre mécanique dérivant de dizaines de secondes par jour `[Seiko 4R35]` |
-| Hauteur  | ± 2°     | Un clinomètre à 1/4° `[Suunto PM-5]`, un téléphone à 1,7° `[Lee 2013]`                                 |
-| Cap      | ± 5°     | Une boussole à un ou deux degrés, un téléphone à 2,6° dehors `[Lee 2013]`, 12° dedans `[IPIN 2013]` ; une déclinaison ignorée est un biais en plus |
-| Distance | ancrée   | Son erreur est celle de ce dont elle est tirée                                                        |
-| Durée    | aucune   | Un chronomètre et une vidéo diffèrent de plusieurs ordres de grandeur : son `range`, ou la loi de perception |
+| Valeur   | Instrument (`how`)          | Tolérance  | Source                                                     |
+|----------|-----------------------------|------------|------------------------------------------------------------|
+| Heure    | `clock` (à la minute)       | ± 0,5 min  | `[JCGM 100:2008]` ; l'écart de l'horloge elle-même, qu'aucun chiffre ne dit (une montre mécanique dérive de dizaines de secondes par jour, `[Seiko 4R35]`), va dans `range` |
+| Hauteur  | `clinometer`                | ± 0,25°    | `[Suunto PM-5]`                                            |
+| Hauteur  | `phone`                     | ± 1,7°     | `[Lee 2013]`                                               |
+| Cap      | `compass` (graduée tous les 2°) | ± 1°   | `[JCGM 100:2008]` ; une déclinaison ignorée est un biais en plus |
+| Cap      | `phone`                     | ± 12°      | sans calibration `[IPIN 2013]` ; 2,6° dehors une fois calibré `[Lee 2013]` |
+| Hauteur, cap | `instrument` ou rien    | le plus large de son type (`measuredUnknown`) | ne pas savoir lequel, c'est n'en savoir pas plus que du pire |
+| Distance |                             | ancrée     | son erreur est celle de ce dont elle est tirée             |
+| Durée    |                             | aucune     | un chronomètre et une vidéo diffèrent de plusieurs ordres de grandeur : son `range`, ou la loi de perception |
 
-Une horloge ou un instrument nommé par `how` sur une valeur *déclarée* reste le compte rendu par le
-témoin d'une lecture, et garde la loi du modèle (`timeClock`, `measuredInstrument`, `measuredLandmark`). `BodyConfrontation.statedBases` donne à la confrontation
-le fondement de chaque angle et de chaque taille d'une forme, pour qu'une direction lue sur une image
-soit tenue à cette loi : avec la loi de hauteur du témoin, d'un seul côté au-dessus de l'horizon, une
-direction mesurée 12° en dessous avait un intervalle vide.
+Un angle que le témoin *déclare* avoir lu sur l'un de ces instruments est son compte rendu d'une lecture,
+tenu au moins à la même tolérance (`MeasurementError.readOn`). Une heure qu'il déclare lue sur une
+horloge garde le `timeClock` du modèle, et `landmark` ses ± 5° et ± 10° argumentés.
 
 Une taille angulaire mesurée sur une image est tenue à ce que l'instrument **résout**
 (`ConsolidatedErrorModel.measuredSizeLaw`), pas à la façon dont les témoins se trompent (dont la loi à

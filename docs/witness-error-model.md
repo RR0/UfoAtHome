@@ -136,21 +136,24 @@ Existing files are untouched: no `how` means the law for an unqualified estimate
 A value whose basis is `measured` or `established` owes nothing to the witness's memory, so it is held to
 the error of its reading, not to a law of perception: `MeasurementError`, apart from the error models,
 whichever one a reader picks (`WitnessError.law` asks it first). Its `range`, when both bounds are given,
-is what the instrument is worth (`measuredRange`). Otherwise, for an instrument that is not known, a
-default argued from what the sources say of each instrument (none of them measured on witnesses):
+is what the instrument is worth (`measuredRange`). Otherwise what the instrument its `how` names is read
+to, as the sources give it (`MeasurementError.INSTRUMENTS`), none of them measured on witnesses. A scale
+read to its smallest mark is within half of it `[JCGM 100:2008]`.
 
-| Value     | Default        | Why                                                                                                   |
-|-----------|----------------|-------------------------------------------------------------------------------------------------------|
-| Time      | ± 1 min        | Read to the minute, within half of it `[JCGM 100:2008]`; set within a minute or so, a mechanical watch drifting tens of seconds a day `[Seiko 4R35]` |
-| Elevation | ± 2°           | A clinometer to 1/4° `[Suunto PM-5]`, a phone 1.7° off `[Lee 2013]`                                  |
-| Heading   | ± 5°           | A compass to a degree or two, a phone 2.6° outdoors `[Lee 2013]` to 12° indoors `[IPIN 2013]`; an ignored declination is a bias on top |
-| Distance  | anchored       | Its error is that of what it was worked out from                                                       |
-| Duration  | none           | A stopwatch and a video differ by orders of magnitude: its `range`, or the perception law              |
+| Value     | Instrument (`how`)        | Tolerance | Source                                                       |
+|-----------|---------------------------|-----------|--------------------------------------------------------------|
+| Time      | `clock` (to the minute)   | ± 0.5 min | `[JCGM 100:2008]`; the clock's own offset, which nothing puts a figure on (a mechanical watch drifts tens of seconds a day, `[Seiko 4R35]`), goes in `range` |
+| Elevation | `clinometer`              | ± 0.25°   | `[Suunto PM-5]`                                              |
+| Elevation | `phone`                   | ± 1.7°    | `[Lee 2013]`                                                 |
+| Heading   | `compass` (2° graduation) | ± 1°      | `[JCGM 100:2008]`; an ignored declination is a bias on top    |
+| Heading   | `phone`                   | ± 12°     | uncalibrated `[IPIN 2013]`; 2.6° outdoors once calibrated `[Lee 2013]` |
+| Elevation, heading | `instrument` or none | the widest of its kind (`measuredUnknown`) | not knowing which is knowing no better than the worst |
+| Distance  |                           | anchored  | its error is that of what it was worked out from             |
+| Duration  |                           | none      | a stopwatch and a video differ by orders of magnitude: its `range`, or the perception law |
 
-A clock or an instrument named by `how` on a *stated* value is still the witness's report of a reading,
-and keeps the model's law (`timeClock`, `measuredInstrument`, `measuredLandmark`). `BodyConfrontation.statedBases` gives the confrontation the basis each angle and size
-of a shape rests on, so that a direction read off a picture is held to that law: under the witness's
-elevation law, one-sided above the horizon, a direction measured 12° below it had an empty range.
+An angle the witness *states* they read on one of these instruments is their report of a reading, held
+to the same tolerance at least (`MeasurementError.readOn`). A time they state was read on a clock keeps
+the model's `timeClock`, and `landmark` its argued ± 5° and ± 10°.
 
 An angular size measured on a picture is held to what the instrument **resolves**
 (`ConsolidatedErrorModel.measuredSizeLaw`), not to how witnesses err (whose arm's-length law is three to
