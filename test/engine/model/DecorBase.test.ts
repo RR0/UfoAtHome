@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest"
 import { DecorBase } from "../../../src/engine/model/DecorBase.js"
 import { DecorBaseParameterSets } from "../../../src/engine/model/DecorBaseParameterSets.js"
 import type { DecorObject } from "../../../src/engine/model/Decor.js"
+import { resolveDecorHeadlightsAt } from "../../../src/engine/model/Decor.js"
 import type { DecorBaseContext } from "../../../src/engine/model/DecorBase.js"
 import type { NumberParameter } from "../../../src/engine/interpretation/Parameters.js"
 import { UFO_LANGUAGES } from "../../../src/i18n/MessageCatalog.js"
@@ -21,6 +22,25 @@ describe("DecorBase", () => {
     const right = DecorBase.apply(car, { ...DecorBase.viewOf(car, 0), steering: "right" }, "steering", 0)
     expect(right.steering).toBe("right")
     expect(DecorBase.viewOf(right, 0).steering).toBe("right")
+  })
+
+  test("a vehicle is drawn unless it says otherwise, and the panel takes it out of the picture and puts it back", () => {
+    const car = { id: "car", kind: "vehicle", eastM: 0, northM: 0 } as DecorObject
+    expect(DecorBase.viewOf(car, 0).drawn).toBe(true)
+    const hidden = DecorBase.apply(car, { ...DecorBase.viewOf(car, 0), drawn: false }, "drawn", 0)
+    expect(hidden.drawn).toBe(false)
+    expect(DecorBase.apply(hidden, { ...DecorBase.viewOf(hidden, 0), drawn: true }, "drawn", 0)).toEqual(car)
+    const drawn = DecorBaseParameterSets.BASE.parameters.find(candidate => candidate.key === "drawn") as unknown as { visibleWhen: (view: unknown, context: unknown) => boolean }
+    expect(drawn.visibleWhen({}, { kind: "vehicle" })).toBe(true)
+    expect(drawn.visibleWhen({}, { kind: "aircraft" })).toBe(true)
+    expect(drawn.visibleWhen({}, { kind: "tree" })).toBe(false)
+  })
+
+  test("headlights on auto go by the Sun: on from the dusk, off by day, and the panel shows auto", () => {
+    const car = { id: "car", kind: "vehicle", eastM: 0, northM: 0, headlights: "auto" } as DecorObject
+    expect(DecorBase.viewOf(car, 0, -10).headlights).toBe("auto")
+    expect(resolveDecorHeadlightsAt(car, 0, -10)).toBe("dipped")
+    expect(resolveDecorHeadlightsAt(car, 0, 30)).toBe("off")
   })
 
   test("setting a car's indicators at the playhead writes a keyframe there, as its headlights", () => {
@@ -224,9 +244,9 @@ describe("the headlights of a vehicle in the editor", () => {
     expect(DecorBase.apply(replaced, later, "headlights", 9000).headlightKeyframes).toEqual([{ t: 3000, mode: "fog" }, { t: 9000, mode: "off" }])
   })
 
-  test("offers the five settings, to a vehicle and to no other kind, in place of the lit switch", () => {
+  test("offers the five settings and auto, to a vehicle and to no other kind, in place of the lit switch", () => {
     const headlights = spec("headlights") as unknown as { visibleWhen: (view: unknown, context: unknown) => boolean, choices: { value: string }[] }
-    expect(headlights.choices.map(choice => choice.value)).toEqual(["off", "position", "dipped", "main", "fog"])
+    expect(headlights.choices.map(choice => choice.value)).toEqual(["auto", "off", "position", "dipped", "main", "fog"])
     expect(headlights.visibleWhen({}, context())).toBe(true)
     expect(headlights.visibleWhen({}, context({ headlights: false }))).toBe(false)
     const lit = spec("lit") as unknown as { visibleWhen: (view: unknown, context: unknown) => boolean }

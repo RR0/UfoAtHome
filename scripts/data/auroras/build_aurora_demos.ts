@@ -55,7 +55,7 @@ const assumed = { basis: "assumed", rationale: "Assumed for the demo." }
 
 function recording(demo: Demo): unknown {
   return {
-    version: 4,
+    version: 5,
     id: demo.id,
     tags: demo.tags,
     description: demo.description,

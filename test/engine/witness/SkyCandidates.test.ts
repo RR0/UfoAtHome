@@ -3,7 +3,7 @@ import { SkyCandidates } from "../../../src/engine/witness/SkyCandidates.js"
 import { fromSightingJson } from "../../../src/engine/persistence/sightingJson.js"
 
 const recording = (angular: unknown) => fromSightingJson({
-  version: 4, time: "2026-08-14T22:42:00", utcOffsetHours: 2, place: { name: "x", locations: [{ lat: 48.879, lng: 2.588 }] },
+  version: 5, time: "2026-08-14T22:42:00", utcOffsetHours: 2, place: { name: "x", locations: [{ lat: 48.879, lng: 2.588 }] },
   timeline: {
     keyframes: [
       { t: 0, shapes: [{ sourceId: "light", shape: { kind: "oval", bounds: { x: 0, y: 0, width: 10, height: 10 }, aim: { azimuthDeg: 245, altitudeDeg: 15 }, angular } }] },

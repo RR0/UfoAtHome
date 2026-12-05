@@ -31,12 +31,12 @@ describe("sighting.schema.json", () => {
   })
 
   it("rejects a word a closed list does not have", () => {
-    expect(validate({ version: 4, timeline: { keyframes: [] }, account: { source: "rumour" } })).toBe(false)
+    expect(validate({ version: 5, timeline: { keyframes: [] }, account: { source: "rumour" } })).toBe(false)
   })
 
   it("accepts any value wrapped with its provenance", () => {
     expect(validate({
-      version: 4,
+      version: 5,
       timeline: { keyframes: [] },
       durationSeconds: { value: 15, basis: "derived", rationale: "13-18 s in the synthesis" }
     })).toBe(true)
@@ -68,6 +68,6 @@ describe("the format page's examples", () => {
   })
 
   it("rejects a version of the format it does not describe", () => {
-    expect(validate({ version: 5, timeline: { keyframes: [] } })).toBe(false)
+    expect(validate({ version: 6, timeline: { keyframes: [] } })).toBe(false)
   })
 })

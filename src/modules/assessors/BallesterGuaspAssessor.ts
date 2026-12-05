@@ -5,6 +5,7 @@ import { type Account, type ObserverActivity, type ObserversRelation, type Occup
 import { SaidTexts } from "../../engine/model/SaidText.js"
 import { NearestApproach } from "../../engine/shape/NearestApproach.js"
 import { CoverageAssessor } from "./CoverageAssessor.js"
+import { ObserverRide } from "../../engine/place/ObserverRide.js"
 
 /** One of the figures the assessment is made of, before it is a criterion: its value, and where it was read. */
 interface Reading {
@@ -210,9 +211,9 @@ export class BallesterGuaspAssessor implements Assessor {
         }
     const activity: Reading = account.activity !== undefined
       ? { value: BallesterGuaspAssessor.ACTIVITIES[account.activity], basis: this.basis(sighting, "account.activity"), paths: ["account.activity"] }
-      // In a vehicle the recording names: travelling, unless they were going to or from work, which only the account can say.
-      : sighting.vehicle !== undefined
-        ? { value: BallesterGuaspAssessor.ACTIVITIES.travelling, basis: "derived", paths: ["vehicle"] }
+      // In the vehicle the witness rides, undrawn as it is when it goes with them (see ObserverRide.of): travelling, unless they were going to or from work, which only the account can say.
+      : ObserverRide.of(sighting) !== undefined
+        ? { value: BallesterGuaspAssessor.ACTIVITIES.travelling, basis: "derived", paths: ["decor"] }
         : { value: 0, paths: [] }
     const ageYears = account.observerAgeYears
     const age: Reading = ageYears === undefined

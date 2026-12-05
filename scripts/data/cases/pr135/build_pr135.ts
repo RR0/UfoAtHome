@@ -351,7 +351,7 @@ function common() {
     return { t, lat: r5(geo.lat), lng: r5(geo.lng) }
   })
   return {
-    version: 4,
+    version: 5,
     time: said("2025-07-29T23:22:26", "assumed", "the contact is at 2022:32Z on 29 July 2025 (report D108); the video's first frame is put six seconds before, so that the crossing (0:06 to 0:09) brackets it. Arabia Standard Time, UTC+3", "le contact est à 2022:32Z le 29 juillet 2025 (rapport D108) ; la première image de la vidéo est placée six secondes avant, pour que la traversée (0:06 à 0:09) l'encadre. Heure d'Arabie, UTC+3", REPORT),
     utcOffsetHours: said(3, "derived", "Arabia Standard Time", "heure normale d'Arabie"),
     timeZone: "Asia/Kuwait",

@@ -24,7 +24,7 @@ function sightingWithShapeOffCentre(): Sighting {
   const width = 48
   const height = 28
   return fromSightingJson({
-    version: 4,
+    version: 5,
     time: "1965-07-01T05:45",
     place: { locations: [{ lat: 45, lng: 5 }] },
     timeline: {
@@ -152,7 +152,7 @@ describe("a shape's stated direction", () => {
     const projection = ImageProjection.of(Instruments.default, ApparentSize.CANVAS_HEIGHT_PX, 60)
     const centreX = Instruments.frameWidthPx(Instruments.default, ApparentSize.CANVAS_HEIGHT_PX) / 2
     return fromSightingJson({
-      version: 4,
+      version: 5,
       time: "1964-04-24T17:50",
       place: { locations: [{ lat: 34.05, lng: -106.89 }] },
       observerTrack: {
@@ -276,7 +276,7 @@ describe("a shape's stated direction", () => {
       kind: "oval", bounds: { x, y, width: 10, height: 4 }, color: "#fff", angle: 0, transparency: 0, haloScale: 0, selected: false
     })
     const sighting = fromSightingJson({
-      version: 4,
+      version: 5,
       time: "2024-08-12T22:30",
       place: { locations: [{ lat: 45.19, lng: 5.72 }] },
       observerTrack: { keyframes: [{ t: 0, pose: { lat: 45.19, lng: 5.72, elevationM: 0, headingDeg: 215, pitchDeg, rollDeg, fovDeg: 60 } }] },

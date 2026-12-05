@@ -5,7 +5,7 @@ import type { SightingRecordingJson } from "../../src/engine/persistence/sightin
 
 const said = (value: unknown) => ({ value, basis: "stated", rationale: "the witness's sketch" })
 const account = {
-  version: 4, id: "2020-04-15-Test", time: "2020-04-15T22:00:00", utcOffsetHours: 2, place: { name: "Home", locations: [{ lat: 48, lng: 2 }] },
+  version: 5, id: "2020-04-15-Test", time: "2020-04-15T22:00:00", utcOffsetHours: 2, place: { name: "Home", locations: [{ lat: 48, lng: 2 }] },
   timeline: {
     keyframes: [0, 5000, 10000].map(t => ({ t, shapes: [{ sourceId: "light", shape: {
       kind: "oval", bounds: { x: 0, y: 0, width: 1, height: 1 }, color: "#fff", angle: 0, transparency: 0, haloScale: 0, selected: false,
@@ -14,7 +14,7 @@ const account = {
   observerTrack: { keyframes: [{ t: 0, pose: { lat: 48, lng: 2, elevationM: 0, headingDeg: 90, pitchDeg: 10, fovDeg: 60 } }] }
 } as unknown as SightingRecordingJson
 const gossamer = {
-  version: 4, id: "2020-04-15-Test-gossamer", time: "2020-04-15T22:00:00", place: { name: "Home", locations: [{ lat: 48, lng: 2 }] },
+  version: 5, id: "2020-04-15-Test-gossamer", time: "2020-04-15T22:00:00", place: { name: "Home", locations: [{ lat: 48, lng: 2 }] },
   interpretation: { title: { en: "Gossamer" }, bodies: [{ id: "tuft", explains: ["light"], model: { id: "ellipsoid" }, drifting: true,
     track: [0, 10000].map(t => ({ t, eastM: 100, northM: t / 1000, altitudeM: 17.6, sizeM: { widthM: 0.2, lengthM: 0.2, heightM: 0.2 } })) }] }
 } as unknown as SightingRecordingJson

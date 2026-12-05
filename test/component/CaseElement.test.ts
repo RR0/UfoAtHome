@@ -187,7 +187,7 @@ beforeAll(() => {
 
 register()
 
-const account = { version: 4, id: "qb", observer: { title: "Q. B." }, timeline: { keyframes: [] } }
+const account = { version: 5, id: "qb", observer: { title: "Q. B." }, timeline: { keyframes: [] } }
 const caseJson = {
   id: "Case", title: "Saint-Lô", summary: { en: "A night in Normandy." },
   events: [
@@ -526,7 +526,7 @@ describe("<rr0-case>, a case read", () => {
     files[new URL("case.json", location.href).href] = caseJson
     files[new URL("observer.json", location.href).href] = account
     files[new URL("reading.json", location.href).href] = account
-    files[new URL("interview.json", location.href).href] = { version: 4, id: "i1", language: "en", speakers: {}, segments: [] }
+    files[new URL("interview.json", location.href).href] = { version: 5, id: "i1", language: "en", speakers: {}, segments: [] }
     vi.stubGlobal("fetch", vi.fn(async (url: string) => ({
       ok: true, status: 200, json: () => Promise.resolve(files[url]), arrayBuffer: () => Promise.resolve(new ArrayBuffer(0))
     })))

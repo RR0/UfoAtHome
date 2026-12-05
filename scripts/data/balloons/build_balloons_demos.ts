@@ -43,7 +43,7 @@ const clear = (windDirectionDeg: number, windSpeed: number) => ({
 const recording = (id: string, description: Record<string, string>, time: string, utcOffsetHours: number, durationSeconds: number,
   place: { name: string, lat: number, lng: number }, pose: { headingDeg: number, pitchDeg: number, fovDeg: number }, lightPollution: number,
   weatherTrack: object, title: Record<string, string>, balloons: BalloonFlightJson[]) => ({
-  version: 4, id, tags: ["balloons", "misidentification"], description,
+  version: 5, id, tags: ["balloons", "misidentification"], description,
   time, utcOffsetHours, durationSeconds,
   place: { name: place.name, locations: [{ lat: place.lat, lng: place.lng }] },
   instrument: "eye", lightPollution, weatherTrack,

@@ -6,7 +6,7 @@ const DEG = Math.PI / 180
 
 /** A phenomenon a degree across, 10° up, due north at two instants, its directions said as a report gives them. */
 const account = (): SightingRecordingJson => ({
-  version: 4,
+  version: 5,
   place: { locations: [{ lat: 48, lng: 2 }] },
   timeline: {
     keyframes: [0, 1000].map(t => ({
@@ -28,7 +28,7 @@ const diameter = 2 * 100 * Math.tan(0.5 * DEG)
 
 /** A reading placing a sphere `offDeg` east of where it was said, its track supposed; or one that explains nothing. */
 const reading = (offDeg = 0, explains = ["ufo"]): SightingRecordingJson => ({
-  version: 4,
+  version: 5,
   timeline: { keyframes: [] },
   interpretation: {
     bodies: [{

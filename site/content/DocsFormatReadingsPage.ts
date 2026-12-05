@@ -122,7 +122,7 @@ ${sections}
       means the same in both; it draws no shape of its own (an empty <code>timeline</code>); and it holds the bodies in
       its own <code>interpretation</code>, described above. A body's <code>explains</code> names the shapes of the account.</p>
     <pre data-json=""><code>{
-  "version": 4,
+  "version": 5,
   "id": "1950-05-11-TrentPaul-interpretation-2",
   "time": "1950-05-11T19:45",
   "utcOffsetHours": -7,
@@ -250,7 +250,7 @@ ${sections}
       <code>timeline</code> vide) ; et il porte les corps dans son propre <code>interpretation</code>, décrit plus haut.
       Les <code>explains</code> d'un corps désignent les formes du compte rendu.</p>
     <pre data-json=""><code>{
-  "version": 4,
+  "version": 5,
   "id": "1950-05-11-TrentPaul-interpretation-2",
   "time": "1950-05-11T19:45",
   "utcOffsetHours": -7,
@@ -374,7 +374,7 @@ ${sections}
       mismo en ambas; no dibuja ninguna forma (una <code>timeline</code> vacía); y guarda los cuerpos en su propia
       <code>interpretation</code>, descrita arriba. El <code>explains</code> de un cuerpo nombra las formas del relato.</p>
     <pre data-json=""><code>{
-  "version": 4,
+  "version": 5,
   "id": "1950-05-11-TrentPaul-interpretation-2",
   "time": "1950-05-11T19:45",
   "utcOffsetHours": -7,
@@ -498,7 +498,7 @@ ${sections}
       corpi nella propria <code>interpretation</code>, descritta sopra. L'<code>explains</code> di un corpo designa le
       forme del resoconto.</p>
     <pre data-json=""><code>{
-  "version": 4,
+  "version": 5,
   "id": "1950-05-11-TrentPaul-interpretation-2",
   "time": "1950-05-11T19:45",
   "utcOffsetHours": -7,

@@ -18,7 +18,7 @@ const said = (value: unknown) => ({ value, basis: "stated", rationale: "the witn
 
 /** An account of a light due east, 10° up, for ten seconds, at the place and local time given (two hours ahead of UTC). */
 const account = (aim: { azimuthDeg: number, altitudeDeg: number } = { azimuthDeg: 90, altitudeDeg: 10 }, time = "2020-04-15T22:00:00"): SightingRecordingJson => ({
-  version: 4,
+  version: 5,
   id: "2020-04-15-Test",
   time,
   utcOffsetHours: 2,
@@ -40,7 +40,7 @@ const account = (aim: { azimuthDeg: number, altitudeDeg: number } = { azimuthDeg
 
 /** A tuft of gossamer 100 m east, drifting north with a wind of 1 m/s: where the account puts the light, nearly, whatever the wind is light. */
 const gossamer: SightingRecordingJson = {
-  version: 4,
+  version: 5,
   id: "2020-04-15-Test-gossamer",
   time: "2020-04-15T22:00:00",
   place: { name: "Home", locations: [{ lat: 48, lng: 2 }] },
@@ -223,7 +223,7 @@ describe("The verdict over the scenarios", () => {
 describe("The relief of each place a scenario is played at", () => {
   /** A light 20 km east, 10° up, standing still: what the witness says, at home. */
   const far20 = {
-    version: 4, id: "2020-04-15-Test-far-light", time: "2020-04-15T22:00:00", place: { name: "Home", locations: [{ lat: 48, lng: 2 }] },
+    version: 5, id: "2020-04-15-Test-far-light", time: "2020-04-15T22:00:00", place: { name: "Home", locations: [{ lat: 48, lng: 2 }] },
     interpretation: {
       title: { en: "A light far east" },
       bodies: [{ id: "lamp", explains: ["light"], model: { id: "ellipsoid" },

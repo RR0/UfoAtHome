@@ -18,7 +18,7 @@ describe("RecordingActors", () => {
 
   it("reads an event that says nobody as the witness's, and writes it with their id", () => {
     const sighting = fromSightingJson({
-      version: 4, observer: { id: "DoeJane" }, timeline: { keyframes: [] },
+      version: 5, observer: { id: "DoeJane" }, timeline: { keyframes: [] },
       events: [{ eventType: "look", t: 0, params: { headingDeg: 10, pitchDeg: 0 } }]
     } as unknown as SightingRecordingJson)
     expect(sighting.events![0].who).toBe("DoeJane")
@@ -27,7 +27,7 @@ describe("RecordingActors", () => {
 
   it("says an event about nothing, and two things of one id", () => {
     const sighting = fromSightingJson({
-      version: 4, observer: { id: "craft" }, timeline: { keyframes: [] }, interpretation: { bodies: [{ id: "craft", track: [] }] },
+      version: 5, observer: { id: "craft" }, timeline: { keyframes: [] }, interpretation: { bodies: [{ id: "craft", track: [] }] },
       events: [{ eventType: "vanish", who: "nobody", t: 0 }]
     } as unknown as SightingRecordingJson)
     expect(RecordingActors.issues(sighting)).toEqual([

@@ -257,7 +257,7 @@ beforeAll(() => {
 })
 
 const rainyJson = {
-  version: 4 as const,
+  version: 5 as const,
   durationSeconds: 4,
   timeline: {
     keyframes: [
@@ -410,7 +410,12 @@ describe("the lamps of what the observer rides", () => {
     const element = document.createElement(SCENE_ELEMENT_NAME) as SceneElement
     document.body.appendChild(element)
     headlightsSet.length = 0
-    element.sightingData = { ...rainyJson, place: { locations: [{ lat: 48.9, lng: 2.2 }] }, vehicle: { kind } } as never
+    const road = ["car", "van", "truck", "motorcycle", "generic"].includes(kind)
+    // Not drawn, which is how the vehicle that goes with the witness is said (see DecorObject.drawn).
+    const ride = road
+      ? { id: "ride", kind: "vehicle", eastM: 0, northM: 0, drawn: false, observerSide: "front-left", engine: { kind } }
+      : { id: "ride", kind: "aircraft", eastM: 0, northM: 0, drawn: false, observerSide: "left", aircraftSound: kind }
+    element.sightingData = { ...rainyJson, place: { locations: [{ lat: 48.9, lng: 2.2 }] }, decor: [ride] } as never
     element.ufoElement.currentTime = 0
     const last = headlightsSet.at(-1)
     element.remove()
@@ -751,7 +756,7 @@ describe("which meteor gets offered", () => {
 
 describe("A account whose observer said what it was", () => {
   const body = { id: "craft", model: { id: "sphere" }, track: [{ t: 0, eastM: 0, northM: 10, onGround: true }] }
-  const recording = { version: 4 as const, place: { locations: [{ lat: 34, lng: -106.9 }] }, timeline: { keyframes: [] }, interpretation: { title: "Own", bodies: [body] } }
+  const recording = { version: 5 as const, place: { locations: [{ lat: 34, lng: -106.9 }] }, timeline: { keyframes: [] }, interpretation: { title: "Own", bodies: [body] } }
 
   it("is drawn in the round, the way they gave it, by every scene", () => {
     const element = mount()

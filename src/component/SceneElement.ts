@@ -1518,7 +1518,7 @@ export class SceneElement extends HTMLElement {
     // What the player's sound button must also answer for: the van's engine, an aircraft of the decor in flight, a body of the reading on
     // show that is heard, the rain and the wind (see UfoElement.ambientSound). Each asks what the scene asks before it plays it, or the
     // button said there was nothing to hear while the Concorde roared (its aircraft states no engine: what flies is heard by itself).
-    this.ufoElement.ambientSound = sighting => sighting.vehicle !== undefined
+    this.ufoElement.ambientSound = sighting => ObserverRide.of(sighting) !== undefined
       || sighting.decor.some(decor => decor.engine !== undefined)
       || sighting.decor.some(decor => DecorAircraft.kindOf(decor, this.decorModelSounds.get(decor.model?.id ?? "")) !== undefined)
       || this.interpretationShown?.bodies.some(body => body.sound) === true
@@ -1560,13 +1560,13 @@ export class SceneElement extends HTMLElement {
   private traceLabelsFor?: { traces: unknown; language: string; labels: ReadonlyMap<string, string> }
 
   /**
-   * How the lights of the vehicle the observer rides are set at t, and which way it goes: nothing for a recording that has no vehicle (then the observer
-   * has no beam), "auto" for one that says nothing of its lights (see ObserverVehicle.headlights). Nothing either for a machine that is flown (see
+   * How the lights of the undrawn vehicle the observer rides are set at t, and which way it goes: nothing where they ride none (then the observer
+   * has no beam, and a drawn vehicle has its own lamps), "auto" for one that says nothing of its lights (see ObserverRide.of). Nothing either for a machine that is flown (see
    * ObserverRide.isRoad): an airliner's cockpit has no dipped beam on a road, and the two spot lights given to Duboc's A320 left every lit surface of
    * the scene undrawn, its flight deck first.
    */
   private observerHeadlightsAt(sighting: Sighting, t: number): { setting: HeadlightMode | "auto", headingDeg: number } | undefined {
-    const vehicle = sighting.vehicle
+    const vehicle = ObserverRide.of(sighting, t)
     if (!vehicle || !ObserverRide.isRoad(vehicle.kind)) return undefined
     const setting = Headlights.at<HeadlightMode | "auto">(vehicle.headlights ?? "auto", vehicle.headlightKeyframes, t) ?? "auto"
     return { setting, headingDeg: this.travelHeadingAt(sighting, t) }
@@ -1809,7 +1809,7 @@ export class SceneElement extends HTMLElement {
   setWeather(weather: Weather): void {
     this.sceneRenderer.setWeather(weather)
     // Muffled by whatever the observer rides in, which is why rain on a closed van is a patter and not the roar it is outside it.
-    this.weatherAudio.setOutsideHeard(ObserverRide.transmission(this.ufoElement.sighting.vehicle))
+    this.weatherAudio.setOutsideHeard(ObserverRide.transmission(ObserverRide.of(this.ufoElement.sighting, this.ufoElement.currentTime)))
     this.weatherAudio.setAmbient(weather.precipitationType, weather.precipitationIntensity * (weather.precipitationAmount ?? 1), weather.windSpeed)
     // And what is around the observer, whose traffic is a bed as the wind is (see Around).
     const around = this.ufoElement.sighting.around
@@ -3020,14 +3020,24 @@ export class SceneElement extends HTMLElement {
    * looked up, as the weather is, and not saved with it.
    */
   private decorWithTraffic(sighting: Sighting): DecorObject[] {
+    const drawn = this.drawnDecor(sighting.decor)
     const set = this.ensureTraffic(sighting)
-    if (!set || set.objects.length === 0) return sighting.decor
+    if (!set || set.objects.length === 0) return drawn
     const memo = this.decorMemo
-    if (memo && memo.base === sighting.decor && memo.traffic === set.objects) return memo.merged
-    const merged = [...sighting.decor, ...set.objects]
-    this.decorMemo = { base: sighting.decor, traffic: set.objects, merged }
+    if (memo && memo.base === drawn && memo.traffic === set.objects) return memo.merged
+    const merged = [...drawn, ...set.objects]
+    this.decorMemo = { base: drawn, traffic: set.objects, merged }
     return merged
   }
+
+  /** The decor that is drawn: all of it but a vehicle said not to be (see DecorObject.drawn), the same array while the decor is. */
+  private drawnDecor(decor: DecorObject[]): DecorObject[] {
+    if (!decor.some(object => object.drawn === false)) return decor
+    if (this.drawnMemo?.base !== decor) this.drawnMemo = { base: decor, drawn: decor.filter(object => object.drawn !== false) }
+    return this.drawnMemo.drawn
+  }
+
+  private drawnMemo?: { base: DecorObject[], drawn: DecorObject[] }
 
   /**
    * The decor as it stands at t for the one thing about it that CHANGES the object: who is inside.
@@ -3276,8 +3286,9 @@ export class SceneElement extends HTMLElement {
     const here = { lat: pose?.lat ?? origin?.lat, lng: pose?.lng ?? origin?.lng }
     const ear = here.lat !== undefined && here.lng !== undefined ? { lat: here.lat, lng: here.lng, heightM: pose?.elevationM ?? 0 } : undefined
     const modelSound = (decor: DecorObject) => this.decorModelSounds.get(decor.model?.id ?? "")
-    const aboard = !sighting.vehicle && ear ? runtime.DecorAircraftHearing.ridden(sighting, t, ear, modelSound) : undefined
-    const ride = sighting.vehicle ?? (aboard ? { kind: aboard.kind } : undefined)
+    const ridden = ObserverRide.of(sighting, t)
+    const aboard = !ridden && ear ? runtime.DecorAircraftHearing.ridden(sighting, t, ear, modelSound) : undefined
+    const ride = ridden ?? (aboard ? { kind: aboard.kind } : undefined)
     const cabin = ride ? runtime.CabinHearing.voice(ride, outside) : undefined
     const options = {
       ...outside,
@@ -3298,9 +3309,9 @@ export class SceneElement extends HTMLElement {
     audio.setVoices(voices, pose?.headingDeg ?? 0)
   }
 
-  /** Whether the recording has a road vehicle to hear: the one the observer drove, or one of its decor running (see VehicleHearing). */
+  /** Whether the recording has a road vehicle to hear: the undrawn one the observer drove, or one of its decor running (see VehicleHearing). */
   private static hearsVehicles(sighting: Sighting): boolean {
-    return ObserverRide.roadOf(sighting.vehicle) !== undefined || sighting.decor.some(decor => decor.engine !== undefined || SceneElement.ticks(decor))
+    return ObserverRide.roadOf(ObserverRide.of(sighting)) !== undefined || sighting.decor.some(decor => decor.engine !== undefined || SceneElement.ticks(decor))
   }
 
   /** Whether the witness may hear this vehicle's indicators tick: they sit in it at some instant, and its indicators blink at some instant. */
@@ -3326,11 +3337,9 @@ export class SceneElement extends HTMLElement {
     this.vehicleHearing ??= new runtime.VehicleHearing()
     this.vehicleAudio ??= this.newVehicleAudio(runtime)
     this.vehicleAudio.setVoices(this.vehicleHearing.at(sighting, t))
-    // The relay of the indicators of the vehicle the witness is in, in time with its lamps: one drawn they sit in, else the one they rode.
-    const seated = sighting.decor.find(decor => SceneElement.ticks(decor) && resolveDecorSeatAt(decor, t).side !== undefined)
-    const ridden = ObserverRide.roadOf(sighting.vehicle) !== undefined ? sighting.vehicle : undefined
-    const inside = seated ?? ridden
-    const id = seated?.id ?? "observer"
+    // The relay of the indicators of the vehicle the witness is in, in time with its lamps, drawn or not.
+    const inside = sighting.decor.find(decor => SceneElement.ticks(decor) && resolveDecorSeatAt(decor, t).side !== undefined)
+    const id = inside?.id
     const rate = this.filmSound ? 1 : this.ufoElement.playbackRate || 1
     const ahead = SceneElement.TICK_LOOKAHEAD_MS * rate
     this.vehicleAudio.setTicks(inside ? Indicators.clicks(inside, t, t + ahead).map(click => ({ key: `${id}:${click.t}`, inS: (click.t - t) / 1000 / rate, on: click.on })) : [])
@@ -3346,7 +3355,7 @@ export class SceneElement extends HTMLElement {
 
   /** Readies the sound player when the observer rides an aircraft, whose cabin they hear all through the observation (see CabinHearing). */
   private startRideSound(sighting: Sighting): void {
-    if (this.aircraftAudio || ObserverRide.aircraftOf(sighting.vehicle) === undefined) return
+    if (this.aircraftAudio || ObserverRide.aircraftOf(ObserverRide.of(sighting)) === undefined) return
     if (SceneElement.trafficRuntime) this.aircraftAudio = this.newAircraftAudio(SceneElement.trafficRuntime)
     else void SceneElement.loadTrafficRuntime().catch(() => undefined)
   }

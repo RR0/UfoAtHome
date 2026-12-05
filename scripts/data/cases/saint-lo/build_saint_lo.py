@@ -561,7 +561,7 @@ def surveys():
 
 def build():
     return {
-        "version": 4,
+        "version": 5,
         "id": "2026-08-11-SaintLo",
         "tags": ["aerial observation"],
         "summaryTime": 1.5,                  # the card of a shared link: the wing wide, banked, and followed by the eye (the first moment is a small light off to the side)

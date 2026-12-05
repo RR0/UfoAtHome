@@ -15,7 +15,7 @@ const of = (criteria: AssessmentCriterion[], id: string): AssessmentCriterion =>
 /** Landévennec as the first real draft wrote it: a moment the observer gave, a place worked out, an
  * altitude nobody could know. */
 const landevennec = {
-  version: 4,
+  version: 5,
   time: "1974-05-20T19:00",
   // Derived, as the real draft marked it: "quelques mn" is no clock reading, so the end was worked
   // out and written with the EDTF approximation suffix rather than as a duration.
@@ -44,7 +44,7 @@ describe("CoverageAssessor", () => {
   it("asks the same ten questions of every recording", async () => {
     // A fixed list is the whole point: counting a recording's own fields measures how finely they
     // happen to be cut, and moves when nothing about the sighting has.
-    const bare = await assess({ version: 4, timeline: { keyframes: [] } })
+    const bare = await assess({ version: 5, timeline: { keyframes: [] } })
     const full = await assess(landevennec)
 
     expect(bare.map(criterion => criterion.id)).toEqual(full.map(criterion => criterion.id))
@@ -52,7 +52,7 @@ describe("CoverageAssessor", () => {
   })
 
   it("says nothing is answered in an empty recording, rather than answering zero", async () => {
-    const criteria = await assess({ version: 4, timeline: { keyframes: [] } })
+    const criteria = await assess({ version: 5, timeline: { keyframes: [] } })
 
     expect(criteria.every(criterion => criterion.basis === undefined)).toBe(true)
     expect(criteria.every(criterion => criterion.paths.length === 0)).toBe(true)
@@ -120,7 +120,7 @@ describe("CoverageAssessor", () => {
   })
 
   it("does not count an empty array as an answer", async () => {
-    const criteria = await assess({ version: 4, place: [], timeline: { keyframes: [] } })
+    const criteria = await assess({ version: 5, place: [], timeline: { keyframes: [] } })
 
     expect(of(criteria, "where").basis).toBeUndefined()
   })
@@ -138,7 +138,7 @@ describe("CoverageAssessor", () => {
 
   it("scores an empty recording at nothing, not at nothing-known", async () => {
     const assessment = await ASSESSMENT_SOURCES[0].create()
-      .assess(fromSightingJson({ version: 4, timeline: { keyframes: [] } } as SightingRecordingJson))
+      .assess(fromSightingJson({ version: 5, timeline: { keyframes: [] } } as SightingRecordingJson))
 
     expect(assessment.score).toBe(0)
   })

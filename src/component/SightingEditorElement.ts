@@ -14575,16 +14575,16 @@ export class SightingEditorElement extends HTMLElement {
 
   /** Whether the recording observer is currently positioned inside a decor object — see
    * DecorObject.observerSide's own doc comment. Mirrors SceneRenderer.updateDecorAnchoring's own
-   * `inhabited` lookup exactly (same canHoldObserver gate) so this always agrees with which view
+   * `inhabited` lookup exactly (same canHoldObserver gate, and only what is drawn: see DecorObject.drawn) so this always agrees with which view
    * is actually being rendered. */
   private isObserverInsideDecor(): boolean {
-    return this.ufoElement.sighting.decor.some(d => d.observerSide !== undefined && canHoldObserver(d.kind))
+    return this.ufoElement.sighting.decor.some(d => d.observerSide !== undefined && canHoldObserver(d.kind) && d.drawn !== false)
   }
 
   /** Whether the witness sits in a vehicle: their seat is where they stay, so the arrows that step in a building's room do not move
    * them, while their gaze follows the track's heading and pitch as anyone's does. */
   private isObserverInVehicle(): boolean {
-    return this.ufoElement.sighting.decor.some(d => d.observerSide !== undefined && canHoldObserver(d.kind) && d.kind !== "building")
+    return this.ufoElement.sighting.decor.some(d => d.observerSide !== undefined && canHoldObserver(d.kind) && d.kind !== "building" && d.drawn !== false)
   }
 
   /** Resets the indoor look offset in SceneRenderer whenever which
@@ -14594,7 +14594,7 @@ export class SightingEditorElement extends HTMLElement {
    * "cheap enough not to need a dedicated dedup trigger" reasoning as syncDecorLitFromTimeline —
    * the string comparison below is what actually dedupes, so most ticks are a no-op. */
   private syncIndoorLookReset(): void {
-    const inhabited = this.ufoElement.sighting.decor.find(d => d.observerSide !== undefined && canHoldObserver(d.kind))
+    const inhabited = this.ufoElement.sighting.decor.find(d => d.observerSide !== undefined && canHoldObserver(d.kind) && d.drawn !== false)
     const key = inhabited ? `${inhabited.id}:${inhabited.observerSide}` : undefined
     if (key === this.lastInhabitedKey) return
     this.lastInhabitedKey = key

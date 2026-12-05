@@ -101,6 +101,8 @@ export const decorParameterTexts_es = {
   hazardWarning: "Luces de emergencia",
   engineRunning: "En marcha",
   engineStopped: "Parado",
+  headlightsAuto: "Auto (encendidas al anochecer)",
+  drawn: "Dibujado",
   witnessLocation: "Ubicación del testigo",
   notPresent: "No presente",
   aircraftNarrowBodyAirliner: "Avión de pasillo único",

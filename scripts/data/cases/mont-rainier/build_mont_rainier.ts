@@ -865,7 +865,7 @@ async function main(): Promise<void> {
   ]
 
   const recording = {
-    version: 4,
+    version: 5,
     id: "1947-06-24-ArnoldKennethE",
     time: "1947-06-24T14:58:00",
     utcOffsetHours: -7,

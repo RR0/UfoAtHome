@@ -4228,7 +4228,7 @@ export class SceneRenderer {
       if (!group) continue
       // A vehicle's lights are a setting (see HeadlightMode), and its lamps show whenever it is any but off. A public lamp a survey brought is on its
       // photocell (see switchedByPhotocell), which the Sun of this instant switches.
-      const headlights = object.kind === "vehicle" ? resolveDecorHeadlightsAt(object, t) : undefined
+      const headlights = object.kind === "vehicle" ? resolveDecorHeadlightsAt(object, t, this.lastAstronomy?.sun.altitudeDeg) : undefined
       const lit = headlights !== undefined ? Headlights.lamps(headlights) : resolveDecorLitAt(object, t, this.lastAstronomy?.sun.altitudeDeg)
       DecorSystem.setLit(group, object.kind, lit, this.relativeScale, object.lamp, object.kind === "lamp" ? object.color : undefined)
       if (object.kind === "lamp") this.lampsLit.set(object.id, lit)

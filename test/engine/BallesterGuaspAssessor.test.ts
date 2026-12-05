@@ -7,7 +7,7 @@ import type { SightingRecordingJson } from "../../src/engine/persistence/sightin
 const ballesterGuasp = ASSESSMENT_SOURCES.find(source => source.id === "ballester-guasp")!
 
 const assess = (json: Partial<SightingRecordingJson>): Promise<Assessment> =>
-  ballesterGuasp.create().assess(fromSightingJson({ version: 4, timeline: { keyframes: [] }, ...json } as SightingRecordingJson))
+  ballesterGuasp.create().assess(fromSightingJson({ version: 5, timeline: { keyframes: [] }, ...json } as SightingRecordingJson))
 
 const of = (assessment: Assessment, id: string) => assessment.criteria.find(criterion => criterion.id === id)!
 

@@ -102,7 +102,7 @@ const lastOrbMs = orbKeys[orbKeys.length - 1].t
 // camera, the aircraft and the orb (0.44 s ahead by 2.5 s).
 const timeline = { keyframes: [...orbKeys, { t: lastOrbMs + 40, shapes: [] }], order: ['orb'], groups: [], span: Math.round(durationS * 1000) }
 const recording = {
-  version: 4,
+  version: 5,
   id: 'concorde-1976',
   summaryTime: 2.2,
   observer: { id: 'BritishAirwaysFilmUnit', title: 'British Airways Film Unit' },
@@ -139,9 +139,6 @@ const recording = {
     it: "Il Concorde di British Airways filmato da un Learjet con la cinepresa a periscopio Astrovision, e la sfera che lo accompagna. Misurati sul film: l'inclinazione della camera, lo scorrere del suolo, il contrasto, la nitidezza e la polvere della copia. Adattato sul film: l'assetto del Concorde. Supposti: data, ora, luogo, altitudine, focale, pellicola, e quindi la posizione del Sole. Alan Tanner, della troupe del film, vi vede un riflesso del Sole nel periscopio." 
   },
   instrument: process.env.INSTRUMENT ?? 'cine-35mm-broadcast',
-  // The camera was aboard a Learjet (see the description): its cabin is what anyone there heard, and its fuselage muffles the rest,
-  // the Concorde a hundred and fifty metres off included (see ObserverRide). SUPPOSED, like everything else about the chase aircraft.
-  vehicle: { kind: 'business-jet' },
   // A rule of thumb that owes nothing to this film: the sunny day's, ISO 100 at f/11 and 1/250 s, that is f/18 for this stock of ISO 64 at the 1/48 s of a cinema camera's shutter. The stock and the settings are SUPPOSED.
   film: 'eastman-5247-1974', // SUPPOSED: one of the two negatives Kodak dates to the period, the one rated for daylight
   exposureSeconds: 1 / 48,
@@ -149,7 +146,11 @@ const recording = {
   // What the film shows: fields under a clear air, no cloud in any frame. Stated, so that no record of a supposed date is asked for.
   weatherTrack: { keyframes: [{ t: 0, weather: { cloudCover: 0, cloudLayers: [], relativeHumidity: {"value": 0.85, "basis": "assumed", "rationale": "A humid summer afternoon over southern England; no record of the day, whose date is itself supposed"}, visibilityKm: {"value": 8, "basis": "derived", "rationale": "From the film: the haze that leaves the ground under the aircraft (5 km off) as detailed as the film shows it. The film loses the farther ground faster than any haze can, which is put down to its copy (a 480-line television transfer), not to the air"} } }] },
   timeline,
-  decor: [{ id: 'concorde', kind: 'aircraft', title: { fr: 'Concorde', en: 'Concorde' }, eastM: track[0].eastM, northM: track[0].northM, headingDeg: track[0].headingDeg, sizeM: { widthM: 25.64, lengthM: 61.66, heightM: 9.74 }, model: { id: 'mgg8-concorde-g-boac-gear-up' }, track }],
+  // The camera was aboard a Learjet (see the description), not drawn, which goes where the camera goes: its cabin is what anyone there heard,
+  // and its fuselage muffles the rest, the Concorde a hundred and fifty metres off included (see ObserverRide). SUPPOSED, like everything else
+  // about the chase aircraft.
+  decor: [{ id: 'concorde', kind: 'aircraft', title: { fr: 'Concorde', en: 'Concorde' }, eastM: track[0].eastM, northM: track[0].northM, headingDeg: track[0].headingDeg, sizeM: { widthM: 25.64, lengthM: 61.66, heightM: 9.74 }, model: { id: 'mgg8-concorde-g-boac-gear-up' }, track },
+    { id: 'observer-vehicle', kind: 'aircraft', eastM: 0, northM: 0, drawn: false, observerSide: 'left', aircraftSound: 'business-jet' }],
   references: [film('film', 0, FROM_S, TO_S, { fr: 'Le film', en: 'The film' }, keys)]
 }
 const OUT = process.env.OUT ?? join(here, '..', '..', '..', '..', 'public', 'demo-data', 'observer-concorde-1976.json')

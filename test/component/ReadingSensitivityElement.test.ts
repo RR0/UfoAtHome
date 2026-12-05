@@ -6,7 +6,7 @@ const DEG = Math.PI / 180
 
 /** A phenomenon a degree across, 10° up, due north, at each of as many seconds as `azimuths` has, at those azimuths. */
 const account = (azimuths = [0, 0]): SightingRecordingJson => ({
-  version: 4,
+  version: 5,
   place: { locations: [{ lat: 48, lng: 2 }] },
   timeline: {
     keyframes: azimuths.map((azimuthDeg, i) => ({
@@ -30,7 +30,7 @@ const diameter = 2 * 100 * Math.tan(0.5 * DEG)
 /** A reading placing `count` spheres 100 m off where the phenomenon is said, or `offDeg` east of it, their tracks supposed; `explains`
  * empty to explain nothing. */
 const reading = (count = 1, explains = ["ufo"], offDeg = 0): SightingRecordingJson => ({
-  version: 4,
+  version: 5,
   timeline: { keyframes: [] },
   interpretation: {
     bodies: Array.from({ length: count }, (_, i) => ({
@@ -114,7 +114,7 @@ describe("A reading's sensitivity, as the case's player and editor say it", () =
   it("is hidden for a reading that places no body", () => {
     const element = ReadingSensitivityElement.create()
     document.body.append(element)
-    element.show(account(), { version: 4, timeline: { keyframes: [] } } as unknown as SightingRecordingJson)
+    element.show(account(), { version: 5, timeline: { keyframes: [] } } as unknown as SightingRecordingJson)
     expect(element.hidden).toBe(true)
   })
 })

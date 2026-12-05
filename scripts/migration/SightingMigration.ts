@@ -6,8 +6,11 @@ import type { SightingLocation, Snapshots, SightingRecordingJson, TimelineJson }
  * The shapes the format had before the current version, which only this knows now: the engine reads one version (see FormatVersion), and
  * what the versions before it wrote lives here, with the code that brings a file forward from them.
  */
+/** A recording in version 4 of the format: the vehicle the observer rode, when it was not drawn, in a field of its own (see Version4Vehicle). */
+export type SightingRecordingJsonV4 = Omit<SightingRecordingJson, "version"> & { version: 4, vehicle?: Version4Vehicle }
+
 /** A recording in version 3 of the format: its snapshots under the name `frozen`. */
-export type SightingRecordingJsonV3 = Omit<SightingRecordingJson, "version" | "snapshots"> & { version: 3, frozen?: Snapshots }
+export type SightingRecordingJsonV3 = Omit<SightingRecordingJsonV4, "version" | "snapshots"> & { version: 3, frozen?: Snapshots }
 
 /** A recording in version 2: its groups of shapes as lists of members, its events' `who` "observer" or "phenomenon". */
 export type SightingRecordingJsonV2 = Omit<SightingRecordingJsonV3, "version" | "timeline"> & {
@@ -24,10 +27,22 @@ export type SightingRecordingJsonV1 = Omit<SightingRecordingJsonV3, "version" | 
 }
 
 /** What a recording may be brought forward from: the current version of the format, or any older one. */
-export type ReadableSightingJson = SightingRecordingJson | SightingRecordingJsonV3 | SightingRecordingJsonV2 | SightingRecordingJsonV1
+export type ReadableSightingJson = SightingRecordingJson | SightingRecordingJsonV4 | SightingRecordingJsonV3 | SightingRecordingJsonV2 | SightingRecordingJsonV1
 
 /** A value as a file may write it: bare, or with its provenance beside it (see Provenance). */
 type Wrapped<T> = T | { value: T, basis?: string, rationale?: string, how?: string }
+
+/** Version 4's `vehicle`: what was heard and lit of the vehicle the observer rode, which the decor did not draw. */
+interface Version4Vehicle {
+  kind: string
+  windowsOpen?: boolean
+  noise?: number
+  headlights?: string
+  headlightKeyframes?: { t: number, mode: string }[]
+  engineKeyframes?: { t: number, running: boolean }[]
+  indicators?: string
+  indicatorKeyframes?: { t: number, mode: string }[]
+}
 
 /** A location of version 1's `place`. */
 interface Version1Location {
@@ -58,6 +73,11 @@ interface Version1Location {
  *
  * Version 4 (2026-11) calls `snapshots` what version 3 called `frozen`: the copies of what third parties answered, kept beside the recording
  * (see Snapshots). The data is copied, not the original frozen somewhere; the shape is the same.
+ *
+ * Version 5 (2026-12) says the vehicle the observer rode as a vehicle of the decor, which version 4 said in a field of its own (`vehicle`) when it
+ * was not drawn: one vehicle, set in one place, drawn or not (see DecorObject.drawn). It becomes an object of the decor that is not drawn and that the
+ * observer sits in, a road vehicle at the driver's seat, an aircraft at a window; what was heard and lit of it stays as it was. An engine of version 4
+ * would draw that object, and seat the observer in it where it stands: the observer would no longer go where their track goes.
  */
 export class SightingMigration {
 
@@ -67,11 +87,45 @@ export class SightingMigration {
   static toCurrent<T extends object>(json: T): T {
     const version = (json as { version?: unknown }).version
     const stated = typeof version === "object" && version !== null && "value" in version ? (version as { value: unknown }).value : version
-    if (stated !== undefined && stated !== 1 && stated !== 2 && stated !== 3) return json
+    if (stated !== undefined && stated !== 1 && stated !== 2 && stated !== 3 && stated !== 4) return json
     let current = json as unknown as Record<string, unknown>
     if (stated === undefined || stated === 1) current = SightingMigration.fromVersion1(current)
-    if (stated !== 3) current = SightingMigration.fromVersion2(current)
-    return SightingMigration.fromVersion3(current) as unknown as T
+    if (stated !== 3 && stated !== 4) current = SightingMigration.fromVersion2(current)
+    if (stated !== 4) current = SightingMigration.fromVersion3(current)
+    return SightingMigration.fromVersion4(current) as unknown as T
+  }
+
+  /** The id version 4's vehicle takes in the decor, unless an object there has it already. */
+  static readonly RIDE_ID = "observer-vehicle"
+
+  /** The kinds version 4 wrote of a road vehicle: every other one was an aircraft. */
+  private static readonly ROAD_KINDS: readonly string[] = ["car", "van", "truck", "motorcycle", "generic"]
+
+  /** Version 4's `vehicle` as an object of the decor, undrawn, the observer seated in it (see the class comment). */
+  private static fromVersion4(json: Record<string, unknown>): Record<string, unknown> {
+    const { vehicle, ...rest } = json as Record<string, unknown> & { vehicle?: Version4Vehicle }
+    const migrated: Record<string, unknown> = { ...rest, version: 5 }
+    if (!vehicle) return migrated
+    const decor = Array.isArray(json.decor) ? [...json.decor as { id?: string }[]] : []
+    const taken = new Set(decor.map(object => object.id))
+    let id = SightingMigration.RIDE_ID
+    for (let n = 2; taken.has(id); n++) id = `${SightingMigration.RIDE_ID}-${n}`
+    const road = SightingMigration.ROAD_KINDS.includes(vehicle.kind)
+    const said = <K extends keyof Version4Vehicle>(key: K) => vehicle[key] === undefined ? {} : { [key]: vehicle[key] }
+    const ride: Record<string, unknown> = road
+      ? {
+        id, kind: "vehicle", eastM: 0, northM: 0, drawn: false, observerSide: "front-left", observerFacing: "front",
+        engine: { kind: vehicle.kind, ...said("noise"), ...(vehicle.engineKeyframes ? { keyframes: vehicle.engineKeyframes } : {}) },
+        ...(vehicle.windowsOpen === true ? { windows: { "front-left": 0, "front-right": 0 } } : {}),
+        headlights: vehicle.headlights ?? "auto", ...said("headlightKeyframes"), ...said("indicators"), ...said("indicatorKeyframes")
+      }
+      : {
+        id, kind: "aircraft", eastM: 0, northM: 0, drawn: false, observerSide: "left", aircraftSound: vehicle.kind,
+        ...(vehicle.noise === undefined ? {} : { engine: { noise: vehicle.noise } }),
+        ...(vehicle.windowsOpen === true ? { windows: { left: 0 } } : {})
+      }
+    migrated.decor = [...decor, ride]
+    return migrated
   }
 
   /** Version 3's `frozen` as version 4's `snapshots`, where it stood among the keys. */

@@ -10,7 +10,7 @@ const said = new SaidTexts(["en"])
 /** A observer at Maffliers who looks due east at something a reading calls a crane, with one of an
  * investigator's own lines brought in beside it. */
 const sighting = () => fromSightingJson({
-  version: 4,
+  version: 5,
   time: "2012-06-29T06:06:00",
   place: { name: "Maffliers", locations: [{ lat: 49.08, lng: 2.3 }] },
   observerTrack: { keyframes: [{ t: 0, pose: { lat: 49.08, lng: 2.3, elevationM: 0, headingDeg: 90 } }] },
@@ -81,7 +81,7 @@ describe("KmlExport", () => {
     const still = KmlExport.of(sighting(), "case", geoExportTexts_en, said)
     expect(still).not.toContain("Observer's path")
     const walked = fromSightingJson({
-      version: 4,
+      version: 5,
       place: { name: "Maffliers", locations: [{ lat: 49.08, lng: 2.3 }] },
       observerTrack: { keyframes: [{ t: 0, pose: { lat: 49.08, lng: 2.3 } }, { t: 10000, pose: { lat: 49.081, lng: 2.302 } }] },
       timeline: { keyframes: [] }
@@ -91,7 +91,7 @@ describe("KmlExport", () => {
   })
 
   it("writes nothing geographic for a recording with no place: no folder rather than a guess", () => {
-    const nowhere = fromSightingJson({ version: 4, timeline: { keyframes: [] } } as never)
+    const nowhere = fromSightingJson({ version: 5, timeline: { keyframes: [] } } as never)
     const kml = KmlExport.of(nowhere, "draft", geoExportTexts_en, said)
     expect(kml).not.toContain("<Folder>")
     expect(kml).toContain("<name>draft — UFO@home</name>")

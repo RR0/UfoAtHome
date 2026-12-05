@@ -49,7 +49,7 @@ const drones: DroneFlightJson[] = [
 ]
 
 write("sky-test-drones-night.json", {
-  version: 4, id: "sky-test-drones-night", tags: ["drones", "misidentification"],
+  version: 5, id: "sky-test-drones-night", tags: ["drones", "misidentification"],
   description: {
     en: "Drones over a New Jersey suburb on a clear December night: a quadcopter hovering across the road, then going off; a far cluster of six; a saucer-shaped \"drufo\" ringed with LEDs, low and near; a fixed-wing drone crossing high. Place, date and drones assumed.",
     fr: "Des drones au-dessus d'une banlieue du New Jersey par une nuit claire de décembre : un quadricoptère en vol stationnaire de l'autre côté de la route, qui repart ; un groupe lointain de six ; un « drufo » en forme de soucoupe cerclé de LED, bas et proche ; un drone à voilure fixe qui passe haut. Lieu, date et drones supposés.",

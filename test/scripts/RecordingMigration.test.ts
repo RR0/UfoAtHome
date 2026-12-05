@@ -22,14 +22,14 @@ describe("RecordingMigration", () => {
   it("brings a recording a builder wrote in the oldest version up to the current one", () => {
     const path = wrote(VERSION_1)
     const moved = RecordingMigration.migrate([path])
-    expect(moved).toEqual([{ path, from: 1, to: 4 }])
+    expect(moved).toEqual([{ path, from: 1, to: 5 }])
     const migrated = JSON.parse(readFileSync(path, "utf8")) as { version: number }
-    expect(migrated.version).toBe(4)
+    expect(migrated.version).toBe(5)
   })
 
   it("leaves a recording already at the current version exactly as it was, down to the byte", () => {
     // What a Python builder writes a whole number as: a round-trip through JSON.stringify would silently drop the trailing zero.
-    const path = wrote({ ...VERSION_1, version: 4, observerTrack: { keyframes: [{ t: 0, pose: { headingDeg: 332.0, lat: 48.8 } }] } })
+    const path = wrote({ ...VERSION_1, version: 5, observerTrack: { keyframes: [{ t: 0, pose: { headingDeg: 332.0, lat: 48.8 } }] } })
     const before = readFileSync(path, "utf8")
     expect(RecordingMigration.migrate([path])).toEqual([])
     expect(readFileSync(path, "utf8")).toBe(before)
@@ -37,7 +37,7 @@ describe("RecordingMigration", () => {
 
   it("says nothing of a file it did not have to move, so a whole case can be run through it", () => {
     const old = wrote(VERSION_1)
-    const current = wrote({ ...VERSION_1, version: 4 })
+    const current = wrote({ ...VERSION_1, version: 5 })
     expect(RecordingMigration.migrate([old, current]).map(entry => entry.path)).toEqual([old])
   })
 })

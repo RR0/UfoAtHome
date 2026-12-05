@@ -6,7 +6,7 @@ import { IdentityGuard } from "../../../src/engine/persistence/IdentityGuard.js"
 describe("what the observer said of the place", () => {
   it("is read and written beside what was worked out from it, with what each stands on", () => {
     const recording: SightingRecordingJson = {
-      version: 4, timeline: { keyframes: [] },
+      version: 5, timeline: { keyframes: [] },
       place: {
         said: { fr: "près de Grenoble", en: "near Grenoble" },
         name: "Grenoble, Isère, France",
@@ -22,13 +22,13 @@ describe("what the observer said of the place", () => {
   })
 
   it("is kept when nothing has located it yet", () => {
-    const sighting = fromSightingJson({ version: 4, timeline: { keyframes: [] }, place: { said: "the old mill" } })
+    const sighting = fromSightingJson({ version: 5, timeline: { keyframes: [] }, place: { said: "the old mill" } })
     expect(sighting.event.place).toBeUndefined()
     expect(JSON.parse(JSON.stringify(toSightingJson(sighting))).place).toEqual({ said: "the old mill" })
   })
 
   it("is read for an address before it is shared", () => {
-    const found = IdentityGuard.inspect({ version: 4, timeline: { keyframes: [] }, place: { said: "12 rue des Alliés, Grenoble" } })
+    const found = IdentityGuard.inspect({ version: 5, timeline: { keyframes: [] }, place: { said: "12 rue des Alliés, Grenoble" } })
     expect(found.some(finding => finding.kind === "address")).toBe(true)
   })
 })

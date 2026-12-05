@@ -10,7 +10,7 @@ const said = new SaidTexts(["en"])
 /** The same observer as the KML export's: looking due east at what a reading calls a crane, with one
  * of an investigator's own lines beside it. */
 const sighting = () => fromSightingJson({
-  version: 4,
+  version: 5,
   place: { name: "Maffliers", locations: [{ lat: 49.08, lng: 2.3 }] },
   observerTrack: { keyframes: [{ t: 0, pose: { lat: 49.08, lng: 2.3, elevationM: 0, headingDeg: 90 } }] },
   timeline: {

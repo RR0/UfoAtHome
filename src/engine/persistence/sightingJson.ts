@@ -4,7 +4,6 @@ import { Arounds, type Around } from "../model/Around.js"
 import type { RecordingSource } from "../model/RecordingSource.js"
 import type { LensStateJson } from "../instrument/LensGhost.js"
 import type { RecordingIssue } from "./RecordingIssue.js"
-import type { ObserverVehicle } from "../model/Vehicle.js"
 import { Sighting } from "../model/Sighting.js"
 import { formatEdtfTime, parseEdtfTime, type SightingLocation, type SightingTime } from "../model/Sighting.js"
 import type { PlaceJson } from "@rr0/place"
@@ -51,11 +50,11 @@ import { PlaceMeshHides } from "../model/PlaceMeshHides.js"
  * consumers all read plain values. What the types say is what a reader gets.
  */
 export interface SightingRecordingJson {
-  /** The schema this file was written against, for an editor to check it with: https://ufoathome.org/schema/4/sighting.schema.json. Not read. */
+  /** The schema this file was written against, for an editor to check it with: https://ufoathome.org/schema/5/sighting.schema.json. Not read. */
   $schema?: string
-  /** The version of the format this file is written in (see FormatVersion): 4, the one version this engine reads. A file of any other
+  /** The version of the format this file is written in (see FormatVersion): 5, the one version this engine reads. A file of any other
    * is refused rather than misread; an older one is brought forward outside the player, by scripts/migrate-recordings.ts. */
-  version: 4
+  version: 5
   /** Which account this is, unique across every recording anywhere: the day it happened, then
    * who saw it ("1964-04-24-ZamoraLonnie"), or where for an anonymous observer. What a case and its
    * interpretations name it by — see Sighting.id. */
@@ -81,8 +80,6 @@ export interface SightingRecordingJson {
   /** How much the observer's body sways the view at rest: 1 a person, 0 a tripod — see
    * Sighting.sway. Absent means 1 (0 for a paralysed observer). */
   sway?: number
-  /** The vehicle the observer was in, when the decor does not draw it — see Sighting.vehicle. */
-  vehicle?: ObserverVehicle
   /** See SightingEvent.description — a plain string, or one per language. */
   description?: SaidText
   /** See SightingEvent.image — the picture a shared link to this recording shows. */
@@ -216,7 +213,7 @@ export function plainSightingJson(sighting: Sighting, expanded = false): Sightin
   // see BaseShape.aim. Same rule as the angle above: the drawing is the newer statement.
   SightingShapes.toAim(sighting)
   return {
-    version: 4,
+    version: 5,
     id: sighting.id,
     time: SightingJsonDates.write(sighting.event.time),
     endTime: SightingJsonDates.write(sighting.event.endTime),
@@ -229,7 +226,6 @@ export function plainSightingJson(sighting: Sighting, expanded = false): Sightin
     account: sighting.account,
     sources: sighting.sources?.length ? sighting.sources : undefined,
     sway: sighting.sway,
-    vehicle: sighting.vehicle,
     description: sighting.event.description,
     image: sighting.event.image,
     summary: sighting.event.summary,
@@ -368,7 +364,6 @@ function fromPlainSightingJson(json: SightingRecordingJson): Sighting {
   sighting.lightPollution = json.lightPollution
   sighting.around = Arounds.read(json.around)
   sighting.observerMap = json.observerMap
-  sighting.vehicle = json.vehicle
   // Whom each event is about, by an id: the observer's when it says none (see RecordingActors).
   sighting.events = json.events?.map(event => event.who === undefined ? { ...event, who: observerIdOf(json) } : event)
   // The events of the sky were written in the interpretation before they had a place of their own: read from there too, and moved out.

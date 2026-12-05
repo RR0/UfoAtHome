@@ -9,7 +9,7 @@ const DEG = Math.PI / 180
 /** A phenomenon a degree across, 10° up, due north at first and then, when `moving`, 10° further east a second later; or where
  * `azimuths` puts it at each of as many seconds. */
 const account = (moving = false, azimuths?: number[]) => fromSightingJson({
-  version: 4,
+  version: 5,
   place: { locations: [{ lat: 48, lng: 2 }] },
   timeline: {
     keyframes: (azimuths ? azimuths.map((_, i) => i * 1000) : [0, 1000]).map(t => ({
@@ -109,7 +109,7 @@ describe("How much a reading's likeness owes to what it chose", () => {
   it("compares a reading to what the witness is on record as having said, not to what was drawn between", () => {
     // Said due north at the start and the end; drawn 5° east in between, as an author might fill a timeline.
     const json = {
-      version: 4,
+      version: 5,
       place: { locations: [{ lat: 48, lng: 2 }] },
       timeline: {
         keyframes: [0, 1000, 2000].map(t => ({

@@ -140,7 +140,7 @@ describe("One evaluation per observation", () => {
 })
 
 describe("The information quality index of a case's file", () => {
-  const account = (more: Partial<SightingRecordingJson>): SightingRecordingJson => ({ version: 4, timeline: { keyframes: [] }, ...more }) as SightingRecordingJson
+  const account = (more: Partial<SightingRecordingJson>): SightingRecordingJson => ({ version: 5, timeline: { keyframes: [] }, ...more }) as SightingRecordingJson
 
   it("suggests the date, the place and the enquiry from the accounts, and leaves who and how many to the analyst", () => {
     const ratings = Iqi.of(undefined, [account({

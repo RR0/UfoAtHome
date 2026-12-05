@@ -1,5 +1,5 @@
 {
- "version": 4,
+ "version": 5,
  "id": "2015-05-31-SillyLeLong-T1-interpretation-1",
  "time": "2015-05-31T00:50:34",
  "durationSeconds": 204,
@@ -13,11 +13,6 @@
     "lng": 2.7537538
    }
   ]
- },
- "vehicle": {
-  "kind": "van",
-  "windowsOpen": false,
-  "noise": 1.5
  },
  "observerTrack": {
   "keyframes": [
@@ -2022,6 +2017,20 @@
      }
     }
    ]
+  },
+  {
+   "id": "observer-vehicle",
+   "kind": "vehicle",
+   "eastM": 0,
+   "northM": 0,
+   "drawn": false,
+   "observerSide": "front-left",
+   "observerFacing": "front",
+   "engine": {
+    "kind": "van",
+    "noise": 1.5
+   },
+   "headlights": "auto"
   }
  ],
  "instrument": "eye",

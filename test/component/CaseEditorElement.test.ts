@@ -239,8 +239,8 @@ beforeAll(() => {
 })
 
 
-const account = { version: 4, id: "x-1", observer: { id: "x", title: "Witness" }, timeline: { keyframes: [] } }
-const reading = { version: 4, id: "x-1-interpretation-1", tags: ["interpretation"], timeline: { keyframes: [] }, interpretation: { title: { en: "A model" }, bodies: [] } }
+const account = { version: 5, id: "x-1", observer: { id: "x", title: "Witness" }, timeline: { keyframes: [] } }
+const reading = { version: 5, id: "x-1-interpretation-1", tags: ["interpretation"], timeline: { keyframes: [] }, interpretation: { title: { en: "A model" }, bodies: [] } }
 const caseJson = () => ({
   id: "X",
   events: [
@@ -317,7 +317,7 @@ describe("CaseEditorElement", () => {
   })
 
   it("shows no case row for a recording that is not a case", async () => {
-    files["https://example.org/d/plain.json"] = { version: 4, id: "plain", timeline: { keyframes: [] } }
+    files["https://example.org/d/plain.json"] = { version: 5, id: "plain", timeline: { keyframes: [] } }
     vi.stubGlobal("fetch", vi.fn(async (url: string) => ({ ok: true, json: () => Promise.resolve(structuredClone(files[url])), arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)) })))
     const element = document.createElement("rr0-case-editor") as CaseEditorElement
     document.body.appendChild(element)
@@ -338,7 +338,7 @@ describe("CaseEditorElement", () => {
   }
 
   it("makes a case around a recording that is open, without giving the editor the recording again", async () => {
-    files["https://example.org/d/plain.json"] = { version: 4, id: "1965-07-01-Plain", observer: { id: "Plain", title: "A witness" }, time: "1965-07-01T05:00", timeline: { keyframes: [] } }
+    files["https://example.org/d/plain.json"] = { version: 5, id: "1965-07-01-Plain", observer: { id: "Plain", title: "A witness" }, time: "1965-07-01T05:00", timeline: { keyframes: [] } }
     vi.stubGlobal("fetch", vi.fn(async (url: string) => ({ ok: true, json: () => Promise.resolve(structuredClone(files[url])), arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)) })))
     const element = document.createElement("rr0-case-editor") as CaseEditorElement
     document.body.appendChild(element)
@@ -363,7 +363,7 @@ describe("CaseEditorElement", () => {
   })
 
   it("adds to a case made around a recording the questionnaire its case template asks its witness to fill in, held with them; none without a template", async () => {
-    files["https://example.org/d/plain.json"] = { version: 4, id: "1965-07-01-Plain", observer: { id: "Plain", title: "A witness" }, time: "1965-07-01T05:00", timeline: { keyframes: [] } }
+    files["https://example.org/d/plain.json"] = { version: 5, id: "1965-07-01-Plain", observer: { id: "Plain", title: "A witness" }, time: "1965-07-01T05:00", timeline: { keyframes: [] } }
     vi.stubGlobal("fetch", vi.fn(async (url: string) => ({ ok: true, json: () => Promise.resolve(structuredClone(files[url])), arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)) })))
     const bare = document.createElement("rr0-case-editor") as CaseEditorElement
     document.body.appendChild(bare)
@@ -515,7 +515,7 @@ describe("CaseEditorElement", () => {
 
   it("adds an observation read from an address", async () => {
     const element = await open()
-    files["https://example.org/other.json"] = { version: 4, id: "other-1", observer: { title: "Other" }, timeline: { keyframes: [] } }
+    files["https://example.org/other.json"] = { version: 5, id: "other-1", observer: { title: "Other" }, timeline: { keyframes: [] } }
     const { add, select, field } = parts(element)
     add.click()
     const source = element.shadowRoot!.getElementById("source") as HTMLSelectElement
@@ -561,7 +561,7 @@ describe("CaseEditorElement", () => {
 
   it("leaves case mode when a plain recording is loaded into the editor", async () => {
     const element = await open()
-    files["https://example.org/d/plain.json"] = { version: 4, id: "plain", timeline: { keyframes: [] } }
+    files["https://example.org/d/plain.json"] = { version: 5, id: "plain", timeline: { keyframes: [] } }
     const editorRoot = element.sightingEditor.shadowRoot!
     ;(editorRoot.getElementById("import-url") as HTMLInputElement).value = "https://example.org/d/plain.json"
     ;(editorRoot.getElementById("import-url-button") as HTMLButtonElement).click()
@@ -615,7 +615,7 @@ describe("CaseEditorElement", () => {
       const element = await open()
       element.shadowRoot!.getElementById("case-heading")!.textContent = "Another title"
       element.shadowRoot!.getElementById("case-heading")!.dispatchEvent(new Event("input"))
-      files["https://example.org/d/plain.json"] = { version: 4, id: "plain", timeline: { keyframes: [] } }
+      files["https://example.org/d/plain.json"] = { version: 5, id: "plain", timeline: { keyframes: [] } }
       const editorRoot = element.sightingEditor.shadowRoot!
       const load = () => {
         ;(editorRoot.getElementById("import-url") as HTMLInputElement).value = "https://example.org/d/plain.json"
@@ -639,7 +639,7 @@ describe("CaseEditorElement", () => {
     })
 
     it("warns for a recording alone as well, and not for one that was only opened", async () => {
-      files["https://example.org/d/plain.json"] = { version: 4, id: "plain", observer: { id: "p" }, timeline: { keyframes: [] } }
+      files["https://example.org/d/plain.json"] = { version: 5, id: "plain", observer: { id: "p" }, timeline: { keyframes: [] } }
       vi.stubGlobal("fetch", vi.fn(async (url: string) => ({ ok: true, json: () => Promise.resolve(structuredClone(files[url])), arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)) })))
       const element = document.createElement("rr0-case-editor") as CaseEditorElement
       document.body.appendChild(element)
@@ -1360,7 +1360,7 @@ describe("CaseEditorElement's events", () => {
     const element = await open(undefined, interviewed())
     files["https://example.org/other/case.json"] = { id: "Other", events: [{ type: "event", eventType: "sighting", id: "o", title: "Other witness", url: "account.json" }] }
     files["https://example.org/other/account.json"] = account
-    files["https://example.org/other/plain.json"] = { version: 4, id: "plain", timeline: { keyframes: [] } }
+    files["https://example.org/other/plain.json"] = { version: 5, id: "plain", timeline: { keyframes: [] } }
     const root = element.shadowRoot!
     const load = async (address: string) => {
       const url = root.getElementById("import-url") as HTMLInputElement
@@ -1425,7 +1425,7 @@ describe("Sharing from an editor", () => {
   })
 
   it("shares a recording that is not a case from the recording's own editor", async () => {
-    files["https://example.org/d/plain.json"] = { version: 4, id: "plain", timeline: { keyframes: [] } }
+    files["https://example.org/d/plain.json"] = { version: 5, id: "plain", timeline: { keyframes: [] } }
     vi.stubGlobal("fetch", vi.fn(async (url: string) => ({ ok: true, json: () => Promise.resolve(structuredClone(files[url])), arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)) })))
     const element = document.createElement("rr0-case-editor") as CaseEditorElement
     document.body.appendChild(element)
@@ -1458,7 +1458,7 @@ describe("The observation's editor, in a case or on its own", () => {
   })
 
   it("draws its own header for a recording that is no case's: its title, Undo and Redo, Share and Save, and no event line", async () => {
-    files["https://example.org/d/plain.json"] = { version: 4, id: "plain", timeline: { keyframes: [] } }
+    files["https://example.org/d/plain.json"] = { version: 5, id: "plain", timeline: { keyframes: [] } }
     vi.stubGlobal("fetch", vi.fn(async (url: string) => ({ ok: true, json: () => Promise.resolve(structuredClone(files[url])), arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)) })))
     const element = document.createElement("rr0-case-editor") as CaseEditorElement
     document.body.appendChild(element)
@@ -1637,7 +1637,7 @@ describe("Opening files in the app", () => {
   it("opens a file picked from the disk in the editor when editing, which then has no address to share", async () => {
     const element = await app()
     const editor = element.querySelector("rr0-case-editor") as CaseEditorElement
-    await element.openFiles([json("plain.json", { version: 4, id: "plain", timeline: { keyframes: [] } })])
+    await element.openFiles([json("plain.json", { version: 5, id: "plain", timeline: { keyframes: [] } })])
     await until(() => /\/local\//.test(editor.getAttribute("src") ?? ""))
     expect(editor.getAttribute("src")).toMatch(/\/local\/[a-z0-9]+\/plain\.json$/)
     expect((editor.sightingEditor.shadowRoot!.getElementById("share") as HTMLButtonElement).disabled).toBe(true)

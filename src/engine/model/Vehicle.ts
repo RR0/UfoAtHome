@@ -14,12 +14,8 @@ export type VehicleKind = "car" | "van" | "truck" | "motorcycle" | "generic"
 export type RideKind = VehicleKind | AircraftKind
 
 /**
- * The vehicle the observer was in, when it is not drawn — see Sighting.vehicle.
- *
- * Not decor: a vehicle drawn around the observer closes the view to what its windows show (see
- * DecorObject.observerSide), which is what a reconstruction wants for a car stopped by the road and
- * not for a driver watching something in the mirror. What it adds here is what the observer HEARD
- * of it, which is what made them hear nothing else.
+ * What is heard and lit of the vehicle the witness rides when it is not drawn (see DecorObject.drawn, and ObserverRide.of, which reads it off the
+ * decor): what they HEARD of it, which is what made them hear nothing else, and the road its lights show ahead. Not a field of a recording.
  */
 export interface ObserverVehicle {
   /**

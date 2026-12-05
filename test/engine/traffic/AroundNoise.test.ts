@@ -16,10 +16,10 @@ describe("what is around the observer", () => {
     })
 
     test("is written to a recording and read back, and not written when nothing is said", () => {
-      const recording: SightingRecordingJson = { version: 4, timeline: { keyframes: [] }, around: { cars: 6, withinM: 150, roads: [{ distanceM: 40, vehiclesPerMinute: 12, trucksPerMinute: 1 }] } }
+      const recording: SightingRecordingJson = { version: 5, timeline: { keyframes: [] }, around: { cars: 6, withinM: 150, roads: [{ distanceM: 40, vehiclesPerMinute: 12, trucksPerMinute: 1 }] } }
       const written = JSON.parse(JSON.stringify(toSightingJson(fromSightingJson(recording))))
       expect(written.around).toEqual(recording.around)
-      const none = JSON.parse(JSON.stringify(toSightingJson(fromSightingJson({ version: 4, timeline: { keyframes: [] } }))))
+      const none = JSON.parse(JSON.stringify(toSightingJson(fromSightingJson({ version: 5, timeline: { keyframes: [] } }))))
       expect(none.around).toBeUndefined()
     })
   })

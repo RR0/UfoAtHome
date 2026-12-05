@@ -28,7 +28,7 @@ describe("QuestionnaireFeed", () => {
     const qt = QuestionnaireTemplates.interview(await template())
     for (const [field, answer] of [["narrative", "Une boule orange."], ["Q3", "12/03/2024"], ["Q4", "21:10"], ["Q5", "2 min"], ["Q7", "orange"],
       ["Q9", "Sud-Ouest"], ["Q10", "30°"], ["Q11", "Sud"], ["Q12", "10°"], ["Q6", "ciel dégagé"]]) QuestionnaireTemplates.answer(qt, field, answer)
-    const recording: Record<string, unknown> = { version: 4, timeline: { keyframes: [] } }
+    const recording: Record<string, unknown> = { version: 5, timeline: { keyframes: [] } }
     const fed = QuestionnaireFeed.apply(recording, qt, await template(), "interview-qt")
     expect(fed.map(item => item.path)).toEqual(["description", "time", "durationSeconds", "timeline.keyframes.0.shapes.0.shape.color", "timeline.keyframes.0.shapes.0.shape.aim", "timeline.keyframes.1.shapes.0.shape.aim"])
     const { recording: plain, provenance } = Provenance.strip(recording)
@@ -50,9 +50,9 @@ describe("QuestionnaireFeed", () => {
     QuestionnaireTemplates.answer(qt, "Q5", "Je ne sais pas")
     QuestionnaireTemplates.answer(qt, "Q9", "vers le clocher")
     QuestionnaireTemplates.answer(qt, "Q10", "30°")
-    const recording: Record<string, unknown> = { version: 4 }
+    const recording: Record<string, unknown> = { version: 5 }
     expect(QuestionnaireFeed.apply(recording, qt, await template())).toEqual([])
-    expect(recording).toEqual({ version: 4 })
+    expect(recording).toEqual({ version: 5 })
   })
 })
 

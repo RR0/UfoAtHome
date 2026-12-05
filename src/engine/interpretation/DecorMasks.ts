@@ -35,7 +35,8 @@ export class DecorMasks {
    */
   constructor(decor: readonly DecorObject[], private readonly ground: Ground, private readonly sizeOf?: (object: DecorObject) => Required<DecorSize>) {
     for (const object of decor) {
-      if (DecorMasks.FLAT_KINDS.has(object.kind)) continue
+      // Nothing masks what is not there: a vehicle that is not drawn (see DecorObject.drawn) is no more in the way than in the picture.
+      if (DecorMasks.FLAT_KINDS.has(object.kind) || object.drawn === false) continue
       for (const sourceId of object.occludesSourceIds ?? []) {
         const list = this.bySource.get(sourceId)
         if (list) list.push(object)

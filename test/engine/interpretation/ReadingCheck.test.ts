@@ -12,7 +12,7 @@ const english = (finding: ReadingFinding): string => finding.text as string
  * lit from behind the camera. At 16:00 UTC on 15 June 1976 at 51° N, 1.5° W, the Sun is 261° round and 38° high: 230° from a camera
  * looking at 31°, behind it on its left. */
 const account = (): SightingRecordingJson => ({
-  version: 4,
+  version: 5,
   time: { value: "1976-06-15T16:00:00", basis: "assumed", range: "1976-06/1976-07" } as never,
   utcOffsetHours: 0,
   place: { name: "Southern England", locations: [{ lat: { value: 51, basis: "assumed", range: [50.5, 51.6] }, lng: { value: -1.5, basis: "assumed", range: [-5.5, 1.4] } }] } as never,

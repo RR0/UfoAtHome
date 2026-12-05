@@ -30,7 +30,7 @@ const pose = (lat: number, headingDeg: number) => ({
  * shrinks again while he turns his head to follow it.
  */
 const valensole = (): SightingRecordingJson => ({
-  version: 4,
+  version: 5,
   time: "1965-07-01T05:45",
   utcOffsetHours: 1,
   place: { locations: [{ lat: 43.845508, lng: 5.9632 }] },

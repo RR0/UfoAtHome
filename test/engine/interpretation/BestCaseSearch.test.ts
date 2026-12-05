@@ -10,7 +10,7 @@ import concordeObject from "../../../public/demo-data/interpretation-concorde-19
 
 /** An account whose phenomenon is where `at` says at each of ten instants, filmed by a camera looking north, level. */
 const accountOf = (at: (i: number) => { azimuthDeg: number, altitudeDeg: number }) => ({
-  version: 4, time: "1976-06-15T16:00:00", instrument: "cine-35mm-broadcast",
+  version: 5, time: "1976-06-15T16:00:00", instrument: "cine-35mm-broadcast",
   place: { locations: [{ lat: 51, lng: -1.5 }] },
   observerTrack: { keyframes: [{ t: 0, pose: { lat: 51, lng: -1.5, elevationM: 3000, headingDeg: 0, pitchDeg: 0, rollDeg: 0, fovDeg: 20 } }] },
   timeline: {

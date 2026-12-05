@@ -14,7 +14,7 @@ const base = "https://example.org/case/"
 
 /** A witness who said, as a report has it, where a phenomenon a degree across was at two instants: due north, 10° up. The size is drawn. */
 const account = (): SightingRecordingJson => ({
-  version: 4,
+  version: 5,
   id: "q",
   place: { locations: [{ lat: 48, lng: 2 }] },
   timeline: {
@@ -38,7 +38,7 @@ const diameter = 2 * 100 * Math.tan(0.5 * DEG)
 
 /** A balloon 100 m off where the light was said to be, its track supposed. */
 const reading = (): SightingRecordingJson => ({
-  version: 4,
+  version: 5,
   timeline: { keyframes: [] },
   interpretation: {
     title: "A balloon",

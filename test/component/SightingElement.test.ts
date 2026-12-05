@@ -229,12 +229,12 @@ async function waitFor(check: () => boolean, timeoutMs = 500): Promise<void> {
 }
 
 const johnSighting = {
-  version: 4 as const,
+  version: 5 as const,
   observer: { id: "john", title: "Clarence Chiles" },
   timeline: { keyframes: [{ t: 0, shapes: [] }] }
 }
 const janeSighting = {
-  version: 4 as const,
+  version: 5 as const,
   observer: { id: "jane", title: "John Whitted" },
   timeline: { keyframes: [{ t: 100, shapes: [] }] }
 }
@@ -312,7 +312,7 @@ describe("SightingElement", () => {
     select.value = "whitted.json"
     select.dispatchEvent(new Event("change"))
     expect(seen).toEqual(["chiles.json", "whitted.json"])
-    expect(element.sightingData).toEqual({ ...janeSighting, version: 4 })
+    expect(element.sightingData).toEqual({ ...janeSighting, version: 5 })
   })
 
   it("shows the live select, not plain text, once there's more than one observer", async () => {
@@ -348,8 +348,8 @@ describe("SightingElement", () => {
     // The URL used to be the last resort, and it was a bad one: several recordings this component
     // is pointed at have no observer at all (a sky set up to show a halo is not account), and
     // "Observation of /demo-data/sky-test-halos.json" read as a fault rather than as a name.
-    const anonymousById = { version: 4 as const, observer: { id: "w2" }, timeline: { keyframes: [] } }
-    const anonymousNoId = { version: 4 as const, timeline: { keyframes: [] } }
+    const anonymousById = { version: 5 as const, observer: { id: "w2" }, timeline: { keyframes: [] } }
+    const anonymousNoId = { version: 5 as const, timeline: { keyframes: [] } }
     stubFetch({ "a.json": johnSighting, "b.json": anonymousById, "c.json": anonymousNoId })
     const element = mount()
 
@@ -363,7 +363,7 @@ describe("SightingElement", () => {
   it("says nothing at all where a single recording names no observer", async () => {
     // A sky with no observer is not an account, so the whole "Observation of …" line goes — the ?
     // button that carries the observation's own metadata stays either way.
-    const noObserver = { version: 4 as const, id: "sky-test-halos", timeline: { keyframes: [] } }
+    const noObserver = { version: 5 as const, id: "sky-test-halos", timeline: { keyframes: [] } }
     stubFetch({ "sky.json": noObserver, "john.json": johnSighting })
     const element = mount()
 
@@ -1175,7 +1175,7 @@ describe("SightingElement observation time", () => {
 
   async function dateRowFor(time: string, extra: object = {}): Promise<string> {
     stubFetch({
-      "x.json": { version: 4, time, place: { locations: [{ lat: 32.3792, lng: -86.3077 }] }, timeline: { keyframes: [] }, ...extra }
+      "x.json": { version: 5, time, place: { locations: [{ lat: 32.3792, lng: -86.3077 }] }, timeline: { keyframes: [] }, ...extra }
     })
     const element = mount()
     element.observerUrls = ["x.json"]
@@ -1497,7 +1497,7 @@ describe("Where a recording opens, as the element's attributes say it", () => {
   })
 
   const recording = (time?: string) => ({
-    version: 4 as const,
+    version: 5 as const,
     observer: { id: "w", title: "A witness" },
     ...(time ? { time } : {}),
     timeline: { keyframes: [{ t: 0, shapes: [] }, { t: 600_000, shapes: [] }] }

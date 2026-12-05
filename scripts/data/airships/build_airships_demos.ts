@@ -43,7 +43,7 @@ const airships: AirshipFlightJson[] = [
 ]
 
 write("sky-test-airships-night.json", {
-  version: 4, id: "sky-test-airships-night", tags: ["airships", "misidentification"],
+  version: 5, id: "sky-test-airships-night", tags: ["airships", "misidentification"],
   description: {
     en: "A night in the Florida Keys, from Sugarloaf Key: Cudjoe Key's tethered aerostat moored at 3 km, its red lights flashing; a blimp cruising along the coast with its sign lit; a lightship glowing from within, passing near. Date, height, wind and airships assumed.",
     fr: "Une nuit dans les Keys de Floride, depuis Sugarloaf Key : l'aérostat captif de Cudjoe Key amarré à 3 km, ses feux rouges clignotants ; un dirigeable qui longe la côte, son enseigne allumée ; un dirigeable lumineux, éclairé de l'intérieur, qui passe près. Date, hauteur, vent et dirigeables supposés.",

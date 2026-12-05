@@ -418,7 +418,7 @@ GEPAN_INTERPRETATION = {
 }
 
 recording = {
-    "version": 4,
+    "version": 5,
     "id": "1981-01-08-Trans-en-Provence-Nicolai",
     "time": {"value": "1981-01-08T17:00:00", "basis": "stated",
              "rationale": "\"Il était environ 17 h, le temps commençait à fraîchir\" (statement of 9 January 1981); the report, before the translation, cites the same hour."},

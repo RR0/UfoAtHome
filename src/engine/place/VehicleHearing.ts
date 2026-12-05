@@ -20,7 +20,7 @@ export interface HeardVehicle {
 }
 
 /**
- * Which road vehicles the observer hears, and how: the one they are in (Sighting.vehicle), from inside,
+ * Which road vehicles the observer hears, and how: the undrawn one they are in (see ObserverRide.of), from inside,
  * turning with their own journey; and every decor vehicle whose engine runs (DecorObject.engine),
  * from where the observer stands, turning with its own track.
  *
@@ -43,7 +43,7 @@ export class VehicleHearing {
     }
     const span = Math.max(sighting.observerTrack.duration, (sighting.event.durationSeconds ?? 0) * 1000)
     // The one they rode, when it was driven on a road: an aircraft's cabin has no cylinders and no gears, and is heard by CabinHearing.
-    const vehicle = sighting.vehicle
+    const vehicle = ObserverRide.of(sighting)
     const road = ObserverRide.roadOf(vehicle)
     if (vehicle && road) {
       const profile = VehicleProfiles.of(road)
@@ -53,7 +53,7 @@ export class VehicleHearing {
     }
     const here = observerAt(tMs)
     for (const decor of sighting.decor) {
-      if (!decor.engine || !here) continue
+      if (!decor.engine || !here || ObserverRide.isRide(decor)) continue
       const profile = VehicleProfiles.of(decor.engine.kind)
       const position = (t: number) => {
         const placed = resolveDecorPlacementAt(decor, t)
@@ -78,7 +78,7 @@ export class VehicleHearing {
 
   private static trackKey(sighting: Sighting): string {
     const keyframes = sighting.observerTrack.allKeyframes
-    const engine = (sighting.vehicle?.engineKeyframes ?? []).map(keyframe => `${keyframe.t}:${keyframe.running}`).join(";")
+    const engine = (ObserverRide.of(sighting)?.engineKeyframes ?? []).map(keyframe => `${keyframe.t}:${keyframe.running}`).join(";")
     return keyframes.map(keyframe => `${keyframe.t}:${keyframe.pose.lat}:${keyframe.pose.lng}`).join(";") + `|${engine}`
   }
 

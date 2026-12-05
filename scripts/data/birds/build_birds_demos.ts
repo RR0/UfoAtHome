@@ -92,7 +92,7 @@ function recording(id: string, options: { time: string, utcOffsetHours: number, 
   description: Record<string, string>, birds: unknown[], decor?: unknown[], lightPollution?: number,
   poses?: { t: number, headingDeg: number, pitchDeg: number }[] }) {
   return {
-    version: 4, id, tags: ["birds", "misidentification"], description: options.description,
+    version: 5, id, tags: ["birds", "misidentification"], description: options.description,
     time: options.time, utcOffsetHours: options.utcOffsetHours, durationSeconds: options.durationSeconds,
     place: { name: options.place.name, locations: [{ lat: options.place.lat, lng: options.place.lng }] },
     instrument: options.instrument, ...(options.exposureSeconds ? { exposureSeconds: options.exposureSeconds } : {}),

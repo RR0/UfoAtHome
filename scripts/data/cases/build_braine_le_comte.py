@@ -745,7 +745,7 @@ def reading_recording(code, rec, number, event):
     `interpretation`, and an event of type `sighting` in the case marked `interpretationOf` it."""
     url = f"interpretation-braine-le-comte-{code.lower()}-{number}.json"
     held = {k: v for k, v in event.items() if k in ("title", "bodies", "smoke", "reentries")}
-    reading = {"version": 4, "id": f"{rec['id']}-interpretation-{number}"}
+    reading = {"version": 5, "id": f"{rec['id']}-interpretation-{number}"}
     # The whole scene of the account (a reading edited without its decor, weather and pose shows bodies
     # over bare ground), not its words, its observer, its sources or its shapes.
     for key, value in rec.items():
@@ -781,7 +781,7 @@ def recording(code):
     if age:
         account["observerAgeYears"] = stated(age, "about 40 (\"± 40 ans\")" if code == "AKH" else "17 at the time")
     rec = {
-        "version": 4,
+        "version": 5,
         "id": f"2015-07-12-BraineLeComte-{code}",
         "time": derived("2015-07-12T00:45:00",
                         "the report gives 00:30 to 01:00; the middle of it is taken, and it is the moment at which the report's own "

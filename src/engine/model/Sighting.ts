@@ -4,7 +4,6 @@ import type { ThermalDisplay } from "../instrument/Thermal.js"
 import { DurationText } from "./DurationText.js"
 import type { LensStateJson } from "../instrument/LensGhost.js"
 import type { SightingLighting } from "../persistence/sightingJson.js"
-import type { ObserverVehicle } from "./Vehicle.js"
 import { Timeline } from "./Timeline.js"
 import { ObserverTrack } from "./ObserverTrack.js"
 import type { ObserverPose } from "./ObserverTrack.js"
@@ -600,13 +599,6 @@ export class Sighting {
 
   /** What the picture shows of the light it was taken in — see SightingLighting. */
   lighting?: SightingLighting
-
-  /**
-   * The vehicle the observer was in, when it is not drawn — see ObserverVehicle. Heard from inside,
-   * its engine turning with the observer's own journey (see VehicleDrive). Absent means on foot, or
-   * in a vehicle the decor draws. Not readonly, same reasoning as account above.
-   */
-  vehicle?: ObserverVehicle
 
   /**
    * What the actors of the recording did, stated as events with their parameters instead of the values they imply: see RecordingEventJson.

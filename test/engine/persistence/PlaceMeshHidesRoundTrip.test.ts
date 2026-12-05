@@ -4,11 +4,11 @@ import { PlaceMeshHides } from "../../../src/engine/model/PlaceMeshHides.js"
 
 describe("the surveys hidden under a mesh of the place", () => {
   it("are written as they were read, keeping only names, and not written when none is", () => {
-    const read = fromSightingJson({ version: 4, timeline: { keyframes: [] }, placeMeshHides: { "google-photorealistic": ["ms-buildings", "ms-buildings", 3, ""], other: [] } } as never)
+    const read = fromSightingJson({ version: 5, timeline: { keyframes: [] }, placeMeshHides: { "google-photorealistic": ["ms-buildings", "ms-buildings", 3, ""], other: [] } } as never)
     expect(read.placeMeshHides).toEqual({ "google-photorealistic": ["ms-buildings"] })
     expect(JSON.parse(JSON.stringify(toSightingJson(read))).placeMeshHides).toEqual({ "google-photorealistic": ["ms-buildings"] })
 
-    const none = fromSightingJson({ version: 4, timeline: { keyframes: [] }, placeMeshHides: { "google-photorealistic": [] } } as never)
+    const none = fromSightingJson({ version: 5, timeline: { keyframes: [] }, placeMeshHides: { "google-photorealistic": [] } } as never)
     expect("placeMeshHides" in JSON.parse(JSON.stringify(toSightingJson(none)))).toBe(false)
   })
 

@@ -589,9 +589,10 @@ export interface DecorObject {
    * For a vehicle: how its lights are set (see HeadlightMode). Absent means what `lit` says: lit is the dipped beam, unlit is off. Not every driver puts
    * the lights on, nor as they should: position lights only, a main beam on a road that has oncoming traffic.
    */
-  headlights?: HeadlightMode
-  /** Sorted by t. When the setting changes during the recording; absent means `headlights` (or `lit`) holds throughout. */
-  headlightKeyframes?: HeadlightKeyframe[]
+  headlights?: HeadlightMode | "auto"
+  /** Sorted by t. When the setting changes during the recording; absent means `headlights` (or `lit`) holds throughout. "auto" is the dipped beam
+   * from the dusk on and nothing by day, which is what a driver does (see Headlights.auto). */
+  headlightKeyframes?: Array<HeadlightKeyframe | { t: number, mode: "auto" }>
   /**
    * For a vehicle: which side its steering wheel is on, which is where its driver sits and reads the dashboard. "right" where traffic keeps to the
    * left (the United Kingdom, Ireland, Japan, Australia, India and others), "left" elsewhere. Absent means left.
@@ -664,6 +665,13 @@ export interface DecorObject {
    */
   color?: string
   observerSide?: DecorSide
+  /**
+   * Kind "vehicle" or "aircraft": false for one that is not drawn, which is how the vehicle the witness rides is said when the reconstruction wants
+   * the open view and not what its windows show: a driver watching something in the mirror, a passenger at a porthole nobody modelled. Not seen,
+   * and still everything else it was: heard from inside (its engine, the tick of its indicators, the roar of a cabin), muffling what is outside, its
+   * lights on the road ahead. It goes where the witness goes (see ObserverRide.of): the witness's own track is its track. Absent means drawn.
+   */
+  drawn?: false
   /** Which window the observer looks through, when it is not the one at their own seat: a driver sits
    * at "front-left" and looks through the windshield ("front"). Absent means the window of the seat
    * itself, which is what every recording written before this said by saying nothing. Meaningful
@@ -840,9 +848,11 @@ export interface DecorPlacementKeyframe {
  * How the lights of a vehicle are set at time t (see HeadlightMode): its own setting, with the keyframes' hold-last semantics as resolveDecorLitAt has,
  * or, where it states none, what its `lit` switch says (lit is the dipped beam, as a car's headlights have always meant here).
  */
-export function resolveDecorHeadlightsAt(decor: DecorObject, t: number): HeadlightMode {
-  const stated = Headlights.at(decor.headlights, decor.headlightKeyframes, t)
-  if (stated !== undefined) return stated
+export function resolveDecorHeadlightsAt(decor: DecorObject, t: number, sunAltitudeDeg?: number): HeadlightMode {
+  const stated = Headlights.at<HeadlightMode | "auto">(decor.headlights, decor.headlightKeyframes, t)
+  // "auto" goes by the Sun where it is known, and by what the lamps' own switch says where it is not.
+  if (stated === "auto" && sunAltitudeDeg !== undefined) return Headlights.auto(sunAltitudeDeg)
+  if (stated !== undefined && stated !== "auto") return stated
   return resolveDecorLitAt(decor, t) ? "dipped" : "off"
 }
 
@@ -859,10 +869,11 @@ export class DecorAircraft {
 
   /**
    * What an aircraft sounds like in flight: what it says itself, else what its model says, else an airliner's. Undefined when it is
-   * silent, or not an aircraft, or does not fly (nothing is heard from a parked one, or from a craft sitting on the ground).
+   * silent, or not an aircraft, or does not fly (nothing is heard from a parked one, or from a craft sitting on the ground). Undefined too for
+   * one that is not drawn, which is the one the witness rides and is heard from inside (see ObserverRide.of).
    */
   static kindOf(decor: DecorObject, modelSays?: AircraftKind | "silent"): AircraftKind | undefined {
-    if (decor.kind !== "aircraft" || !DecorAircraft.flies(decor)) return undefined
+    if (decor.kind !== "aircraft" || decor.drawn === false || !DecorAircraft.flies(decor)) return undefined
     const says = decor.aircraftSound ?? modelSays ?? DecorAircraft.DEFAULT_KIND
     return says === "silent" ? undefined : says
   }

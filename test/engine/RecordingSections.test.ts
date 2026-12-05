@@ -22,7 +22,7 @@ describe("RecordingSections", () => {
   it("puts the annex's scenery back after the stated one, replacing any surveyed object the recording still holds", () => {
     const stale = { id: "ign-lidar-topo-9", kind: "tree", origin: "ign-lidar-topo" }
     const json: Record<string, unknown> = { decor: [van, stale] }
-    RecordingSections.put("decor", json, { version: 4, decor: [tree] })
+    RecordingSections.put("decor", json, { version: 5, decor: [tree] })
     expect(json.decor).toEqual([van, tree])
   })
 

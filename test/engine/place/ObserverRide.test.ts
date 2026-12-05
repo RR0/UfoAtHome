@@ -2,10 +2,24 @@ import { describe, expect, it } from "vitest"
 import { ObserverRide } from "../../../src/engine/place/ObserverRide.js"
 import { CabinHearing } from "../../../src/engine/traffic/CabinHearing.js"
 import type { ObserverVehicle } from "../../../src/engine/model/Vehicle.js"
+import type { DecorObject } from "../../../src/engine/model/Decor.js"
 
 const ride = (vehicle: Partial<ObserverVehicle>) => ({ kind: "van", ...vehicle }) as ObserverVehicle
 
 describe("ObserverRide", () => {
+  it("rides the vehicle of the decor the witness sits in and that is not drawn, as long as they sit in it", () => {
+    const van = { id: "van", kind: "vehicle", eastM: 0, northM: 0, drawn: false, engine: { kind: "van", noise: 1.5 }, windows: { "front-left": 0 },
+      observerKeyframes: [{ t: 0, side: "front-left" }, { t: 5000 }] } as DecorObject
+    expect(ObserverRide.of({ decor: [van] }, 1000)).toEqual({ kind: "van", windowsOpen: true, noise: 1.5, headlights: "auto" })
+    // Out of it, they ride nothing; and a drawn vehicle is seen and heard as every vehicle of the decor is, not ridden.
+    expect(ObserverRide.of({ decor: [van] }, 6000)).toBeUndefined()
+    expect(ObserverRide.of({ decor: [van] })).toBeDefined()
+    expect(ObserverRide.of({ decor: [{ ...van, drawn: undefined }] }, 1000)).toBeUndefined()
+    // An aircraft is heard as the cabin of its kind of sound.
+    const jet = { id: "jet", kind: "aircraft", eastM: 0, northM: 0, drawn: false, observerSide: "left", aircraftSound: "business-jet" } as DecorObject
+    expect(ObserverRide.of({ decor: [jet] }, 0)?.kind).toBe("business-jet")
+  })
+
   it("tells what is driven from what is flown, one word doing for both", () => {
     expect(ObserverRide.isRoad("van")).toBe(true)
     expect(ObserverRide.isRoad("business-jet")).toBe(false)

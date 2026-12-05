@@ -4,6 +4,8 @@ import type { SightingRecordingJsonV1, SightingRecordingJsonV2 } from "../../scr
 import { fromSightingJson } from "../../src/engine/persistence/sightingJson.js"
 import { RecordingActors } from "../../src/engine/events/RecordingActors.js"
 import { FormatVersionError } from "../../src/engine/persistence/FormatVersion.js"
+import { ObserverRide } from "../../src/engine/place/ObserverRide.js"
+import type { DecorObject } from "../../src/engine/model/Decor.js"
 
 /**
  * The conversions from the versions the format had before the current one. They are no longer part of what is shipped: the engine reads
@@ -12,7 +14,7 @@ import { FormatVersionError } from "../../src/engine/persistence/FormatVersion.j
 describe("SightingMigration", () => {
 
   it("leaves a recording of the current version as it is, the same object", () => {
-    const current = { version: 4 as const, time: "1964-04-24T17:50", timeline: { keyframes: [] } }
+    const current = { version: 5 as const, time: "1964-04-24T17:50", timeline: { keyframes: [] } }
     expect(SightingMigration.toCurrent(current)).toBe(current)
   })
 
@@ -22,7 +24,7 @@ describe("SightingMigration", () => {
       endTime: { year: 1964, month: 4, day: 24, hour: 17, minute: 52 },
       timeline: { keyframes: [] }
     } as SightingRecordingJsonV1)
-    expect(migrated).toMatchObject({ version: 4, time: "1967-08-29T10:30~", endTime: "1964-04-24T17:52" })
+    expect(migrated).toMatchObject({ version: 5, time: "1967-08-29T10:30~", endTime: "1964-04-24T17:52" })
   })
 
   it("keeps what a time said of where it came from, its own or one of its fields'", () => {
@@ -74,10 +76,38 @@ describe("SightingMigration", () => {
   it("calls snapshots what version 3 called frozen, where it stood among the keys", () => {
     const frozen = { relief: { src: "a.relief.zip", takenOn: "2026-10-20" } }
     const migrated = SightingMigration.toCurrent({ version: 3, frozen, decor: [], timeline: { keyframes: [] } } as never) as unknown as Record<string, unknown>
-    expect(migrated.version).toBe(4)
+    expect(migrated.version).toBe(5)
     expect(migrated.snapshots).toEqual(frozen)
     expect("frozen" in migrated).toBe(false)
     expect(Object.keys(migrated)).toEqual(["version", "snapshots", "decor", "timeline"])
+  })
+})
+
+describe("SightingMigration to version 5", () => {
+  it("makes the vehicle of version 4 a vehicle of the decor, not drawn, the observer at its wheel, heard and lit as it was", () => {
+    const migrated = SightingMigration.toCurrent({
+      version: 4, timeline: { keyframes: [] }, decor: [{ id: "observer-vehicle", kind: "tree", eastM: 3, northM: 0 }],
+      vehicle: { kind: "van", windowsOpen: true, noise: 1.5, headlightKeyframes: [{ t: 0, mode: "off" }], engineKeyframes: [{ t: 2000, running: false }], indicators: "left" }
+    } as never) as unknown as Record<string, unknown>
+    expect(migrated.version).toBe(5)
+    expect("vehicle" in migrated).toBe(false)
+    const decor = migrated.decor as DecorObject[]
+    // An object of the decor of the same id stays as it was: the vehicle takes another.
+    expect(decor[0]).toEqual({ id: "observer-vehicle", kind: "tree", eastM: 3, northM: 0 })
+    expect(decor[1]).toEqual({
+      id: "observer-vehicle-2", kind: "vehicle", eastM: 0, northM: 0, drawn: false, observerSide: "front-left", observerFacing: "front",
+      engine: { kind: "van", noise: 1.5, keyframes: [{ t: 2000, running: false }] }, windows: { "front-left": 0, "front-right": 0 },
+      headlights: "auto", headlightKeyframes: [{ t: 0, mode: "off" }], indicators: "left"
+    })
+    // And it is what the observer rides, as version 4 said.
+    const sighting = fromSightingJson(migrated as never)
+    expect(ObserverRide.of(sighting, 0)).toMatchObject({ kind: "van", windowsOpen: true, noise: 1.5, indicators: "left", engineKeyframes: [{ t: 2000, running: false }] })
+  })
+
+  it("makes an aircraft ridden in version 4 an aircraft of the decor heard from its cabin", () => {
+    const migrated = SightingMigration.toCurrent({ version: 4, timeline: { keyframes: [] }, vehicle: { kind: "business-jet" } } as never) as unknown as Record<string, unknown>
+    expect(migrated.decor).toEqual([{ id: "observer-vehicle", kind: "aircraft", eastM: 0, northM: 0, drawn: false, observerSide: "left", aircraftSound: "business-jet" }])
+    expect(ObserverRide.aircraftOf(ObserverRide.of(fromSightingJson(migrated as never)))).toBe("business-jet")
   })
 })
 

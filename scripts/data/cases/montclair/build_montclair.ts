@@ -378,7 +378,7 @@ function recording(night: Night, look: Look, decorFile: string) {
   return {
     startMs,
     json: {
-      version: 4,
+      version: 5,
       id: `${night.id}-${look.id}`,
       time: night.start,
       utcOffsetHours: UTC_OFFSET_H,
@@ -426,7 +426,7 @@ function recording(night: Night, look: Look, decorFile: string) {
 function main(): void {
   const decorFile = "montclair.decor.json"
   const decor = surroundings()
-  writeFileSync(path.join(demoData, decorFile), JSON.stringify({ version: 4, takenOn: "2026-11-18", attribution: "Building footprints © Microsoft, US Building Footprints (ODbL 1.0)", decor }) + "\n")
+  writeFileSync(path.join(demoData, decorFile), JSON.stringify({ version: 5, takenOn: "2026-11-18", attribution: "Building footprints © Microsoft, US Building Footprints (ODbL 1.0)", decor }) + "\n")
   console.log(`${decor.length} houses`)
 
   // Saturday 30 November, the night Trailblazer argues for: from 00:38 to the Spirit flight's pass over him.

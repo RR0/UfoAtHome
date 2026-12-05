@@ -1,8 +1,11 @@
 import type { AircraftKind } from "../traffic/AircraftModels.js"
 import type { ObserverVehicle, RideKind, VehicleKind } from "../model/Vehicle.js"
+import { DecorAircraft, resolveDecorSeatAt } from "../model/Decor.js"
+import type { DecorObject } from "../model/Decor.js"
 
 /**
- * What the observer rode in, and what riding in it does to everything they heard (see Sighting.vehicle).
+ * What the observer rode in, and what riding in it does to everything they heard: the vehicle of the decor they sit in and that is not drawn
+ * (see DecorObject.drawn).
  *
  * Two things, which go together and which a recording states with one word. Inside, its own noise is the loudest thing there is: a van's
  * cylinders and tyres, an aircraft's steady roar. Outside, its shell stands between the observer and the rest of the world, and takes more
@@ -36,6 +39,42 @@ export class ObserverRide {
 
   /** The machines flown with a canopy or nothing rather than a cabin. */
   private static readonly CANOPIED: readonly string[] = ["glider", "balloon", "ultralight"]
+
+  /**
+   * The vehicle the witness rides at `t` and that is not drawn (see DecorObject.drawn), as what is heard and lit of it: undefined when they ride none.
+   * At any instant when `t` is not given: whether they ride one at all during the recording.
+   *
+   * A drawn vehicle is not this: it is seen, and heard and lit as every vehicle of the decor is, from where it is.
+   */
+  static of(sighting: { decor: readonly DecorObject[] }, t?: number): ObserverVehicle | undefined {
+    const ridden = sighting.decor.find(decor => ObserverRide.isRide(decor, t))
+    return ridden ? ObserverRide.viewOf(ridden) : undefined
+  }
+
+  /** Whether `decor` is the undrawn vehicle the witness sits in at `t` (at any instant when `t` is not given). */
+  static isRide(decor: DecorObject, t?: number): boolean {
+    if (decor.drawn !== false || (decor.kind !== "vehicle" && decor.kind !== "aircraft")) return false
+    if (t !== undefined) return resolveDecorSeatAt(decor, t).side !== undefined
+    return decor.observerSide !== undefined || (decor.observerKeyframes ?? []).some(keyframe => keyframe.side !== undefined)
+  }
+
+  /** What is heard and lit of a vehicle of the decor ridden: its kind of engine or of cabin, its windows, its settings. */
+  private static viewOf(decor: DecorObject): ObserverVehicle {
+    const sound = decor.aircraftSound
+    const kind: RideKind = decor.kind === "aircraft" ? (sound === undefined || sound === "silent" ? DecorAircraft.DEFAULT_KIND : sound) : decor.engine?.kind ?? "generic"
+    const noise = sound === "silent" ? 0 : decor.engine?.noise
+    const windowsOpen = Object.values(decor.windows ?? {}).some(opacity => opacity === 0)
+    return {
+      kind,
+      ...(windowsOpen ? { windowsOpen } : {}),
+      ...(noise === undefined ? {} : { noise }),
+      headlights: decor.headlights ?? "auto",
+      ...(decor.headlightKeyframes ? { headlightKeyframes: decor.headlightKeyframes } : {}),
+      ...(decor.engine?.keyframes ? { engineKeyframes: decor.engine.keyframes } : {}),
+      ...(decor.indicators ? { indicators: decor.indicators } : {}),
+      ...(decor.indicatorKeyframes ? { indicatorKeyframes: decor.indicatorKeyframes } : {})
+    }
+  }
 
   /** Whether that is a machine driven on a road, as against one that is flown. */
   static isRoad(kind: RideKind): kind is VehicleKind {

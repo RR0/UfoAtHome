@@ -303,7 +303,7 @@ const soundTrack = { keyframes: [{ t: 0, sound: said({ kind: "none", volume: 0, 
 
 function common(p: Professor) {
   return {
-    version: 4,
+    version: 5,
     time: said(TIME, "stated", "\"At nine twenty\" on the evening of August 25 (Ruppelt, ch. 8); the rr0.org dossier says 21:10. Central Standard Time", "« À neuf heures vingt » le soir du 25 août (Ruppelt, chap. 8) ; le dossier de rr0.org dit 21 h 10. Heure normale du Centre", RUPPELT),
     utcOffsetHours: said(-6, "derived", "Central Standard Time: Texas kept no summer time in 1951", "heure normale du Centre : le Texas n'avait pas d'heure d'été en 1951"),
     timeZone: "America/Chicago",
@@ -557,7 +557,7 @@ function hartDecor() {
 
 function hart() {
   return {
-    version: 4,
+    version: 5,
     id: "1951-08-31-Lubbock-HartCarlJr",
     time: said("1951-08-31T22:30:00", "assumed", "\"on the night of August 31\" (Ruppelt, ch. 8; the rr0.org dossier says the night of the 30th), after \"about a half hour\" in bed: the hour is not given", "« la nuit du 31 août » (Ruppelt, chap. 8 ; le dossier de rr0.org dit la nuit du 30), après « environ une demi-heure » au lit : l'heure n'est pas donnée", HART_SOURCE),
     utcOffsetHours: said(-6, "derived", "Central Standard Time: Texas kept no summer time in 1951", "heure normale du Centre : le Texas n'avait pas d'heure d'été en 1951"),
@@ -674,7 +674,7 @@ function hartInterpretation(reading: Reading) {
 
 function main(): void {
   const { decor, takenOn, attribution } = surroundings()
-  writeFileSync(path.join(demoData, "lubbock.decor.json"), JSON.stringify({ version: 4, takenOn, attribution, decor }) + "\n")
+  writeFileSync(path.join(demoData, "lubbock.decor.json"), JSON.stringify({ version: 5, takenOn, attribution, decor }) + "\n")
   console.log(`${decor.length} houses`)
   const events: unknown[] = []
   for (const p of PROFESSORS) {

@@ -32,7 +32,7 @@ class FakeSurvey implements SurroundingsProvider {
 
 function recording(extra: Partial<SightingRecordingJson> = {}) {
   return fromSightingJson({
-    version: 4, timeline: { keyframes: [] }, place: { locations: [{ lat: 49.1, lng: -1.08 }] },
+    version: 5, timeline: { keyframes: [] }, place: { locations: [{ lat: 49.1, lng: -1.08 }] },
     snapshots: { decor: { live: true, survey: { source: "fake-lidar", radiusM: 100 } } },
     ...extra
   } as unknown as SightingRecordingJson)

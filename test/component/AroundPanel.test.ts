@@ -13,7 +13,7 @@ describe("AroundPanel", () => {
   let panel: AroundPanel
 
   beforeEach(() => {
-    sighting = fromSightingJson({ version: 4, timeline: { keyframes: [] } })
+    sighting = fromSightingJson({ version: 5, timeline: { keyframes: [] } })
     document.body.innerHTML = `<div id="around"><h3 class="section-title"></h3><div class="around-body"></div></div>`
     root = document.getElementById("around")!
     changed = vi.fn()

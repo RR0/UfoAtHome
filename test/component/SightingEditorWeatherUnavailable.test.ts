@@ -253,7 +253,7 @@ async function waitFor(check: () => boolean, timeoutMs = 20000): Promise<void> {
 
 function oneShapeJson() {
   return {
-    version: 4 as const,
+    version: 5 as const,
     timeline: {
       keyframes: [
         {

@@ -6,6 +6,7 @@ import { ApparentSize } from "../../src/engine/shape/ApparentSize.js"
 import { ImageProjection } from "../../src/engine/instrument/ImageProjection.js"
 import { Instruments } from "../../src/engine/instrument/Instrument.js"
 import type { SightingRecordingJson } from "../../src/engine/persistence/sightingJson.js"
+import { ObserverRide } from "../../src/engine/place/ObserverRide.js"
 
 registerUfo()
 
@@ -76,7 +77,7 @@ async function waitFor(check: () => boolean, timeoutMs = 500): Promise<void> {
 }
 
 const sampleJson = {
-  version: 4 as const,
+  version: 5 as const,
   time: "1948-07-24",
   place: { locations: [{ lat: 32.3792, lng: -86.3077 }] },
   observer: { id: "ChilesWhitted" },
@@ -200,7 +201,7 @@ describe("UfoElement", () => {
     // is soundTrack (see SoundTrack.ts) — empty meaning nothing was recorded about sound.
     expect(element.sightingData).toEqual({
       ...sampleJson,
-      version: 4,
+      version: 5,
       time: "1948-07-24",
       place: { locations: [{ lat: 32.3792, lng: -86.3077 }] },
       timeline: { keyframes: sampleKeyframesOut, order: ["ufo-1"], groups: [] },
@@ -250,7 +251,7 @@ describe("UfoElement", () => {
   it("shows the preview while the pointer passes over the bar, and hides it while the bar is dragged", async () => {
     const element = await mount()
     element.sightingData = {
-      version: 4,
+      version: 5,
       timeline: {
         keyframes: [
           { t: 0, shapes: [{ sourceId: "ufo-1", shape: { kind: "oval", bounds: { x: 0, y: 0, width: 10, height: 10 }, color: "#fff", angle: 0, transparency: 0, haloScale: 0, selected: false } }] },
@@ -271,7 +272,7 @@ describe("UfoElement", () => {
   it("currentTime/playbackState reflect seek() and play/pause/stop", async () => {
     const element = await mount()
     element.sightingData = {
-      version: 4,
+      version: 5,
       timeline: {
         keyframes: [
           { t: 0, shapes: [{ sourceId: "ufo-1", shape: { kind: "oval", bounds: { x: 0, y: 0, width: 10, height: 10 }, color: "#fff", angle: 0, transparency: 0, haloScale: 0, selected: false } }] },
@@ -296,7 +297,7 @@ describe("UfoElement", () => {
   it("moves the observer's body only while the replay plays at about its own pace", async () => {
     const element = await mount()
     element.sightingData = {
-      version: 4,
+      version: 5,
       timeline: {
         keyframes: [
           { t: 0, shapes: [{ sourceId: "ufo-1", shape: { kind: "oval", bounds: { x: 0, y: 0, width: 10, height: 10 }, color: "#fff", angle: 0, transparency: 0, haloScale: 0, selected: false } }] },
@@ -332,7 +333,7 @@ describe("UfoElement", () => {
   it("dispatches timeupdate with the current time on seek", async () => {
     const element = await mount()
     element.sightingData = {
-      version: 4,
+      version: 5,
       timeline: {
         keyframes: [
           { t: 0, shapes: [{ sourceId: "ufo-1", shape: { kind: "oval", bounds: { x: 0, y: 0, width: 10, height: 10 }, color: "#fff", angle: 0, transparency: 0, haloScale: 0, selected: false } }] },
@@ -808,7 +809,7 @@ describe("UfoElement", () => {
   it("selectedSourceIds flags that source's shape as selected on the next paint, only", async () => {
     const element = await mount()
     element.sightingData = {
-      version: 4,
+      version: 5,
       timeline: {
         keyframes: [
           {
@@ -852,7 +853,7 @@ describe("UfoElement", () => {
     // Handles are an editor's, and an editor holds the observer still — see UfoElement.steadyObserver.
     element.steadyObserver = true
     element.sightingData = {
-      version: 4,
+      version: 5,
       timeline: {
         keyframes: [
           {
@@ -877,7 +878,7 @@ describe("UfoElement", () => {
   it("selecting multiple sources paints individual outlines plus one shared group-handle overlay", async () => {
     const element = await mount()
     element.sightingData = {
-      version: 4,
+      version: 5,
       timeline: {
         keyframes: [
           {
@@ -905,7 +906,7 @@ describe("UfoElement", () => {
 
   function twoKeyframeSighting() {
     return {
-      version: 4 as const,
+      version: 5 as const,
       timeline: {
         keyframes: [
           { t: 0, shapes: [{ sourceId: "ufo-1", shape: { kind: "oval" as const, bounds: { x: 0, y: 0, width: 10, height: 10 }, color: "#fff", angle: 0, transparency: 0, haloScale: 0, selected: false } }] },
@@ -1089,7 +1090,7 @@ describe("UfoElement hover tooltip", () => {
   it("shows a tooltip with the shape's title when hovering it", async () => {
     const element = await mount()
     element.sightingData = {
-      version: 4,
+      version: 5,
       timeline: {
         keyframes: [
           { t: 0, shapes: [{ sourceId: "ufo-1", shape: { kind: "oval", bounds: { x: 0, y: 0, width: 10, height: 10 }, color: "#39ff14", angle: 0, transparency: 0, haloScale: 1, selected: false, title: "Vaisseau principal" } }] }
@@ -1112,7 +1113,7 @@ describe("UfoElement hover tooltip", () => {
   ])("names an untitled shape %s", async (_how, sourceId, transparency, said) => {
     const element = await mount()
     element.sightingData = {
-      version: 4,
+      version: 5,
       timeline: {
         keyframes: [
           { t: 0, shapes: [{ sourceId, shape: { kind: "oval", bounds: { x: 0, y: 0, width: 10, height: 10 }, color: "#39ff14", angle: 0, transparency, haloScale: 1, selected: false } }] }
@@ -1140,7 +1141,7 @@ describe("UfoElement hover tooltip", () => {
   it("hides the tooltip on pointerleave", async () => {
     const element = await mount()
     element.sightingData = {
-      version: 4,
+      version: 5,
       timeline: {
         keyframes: [
           { t: 0, shapes: [{ sourceId: "ufo-1", shape: { kind: "oval", bounds: { x: 0, y: 0, width: 10, height: 10 }, color: "#39ff14", angle: 0, transparency: 0, haloScale: 1, selected: false, title: "Vaisseau principal" } }] }
@@ -1173,7 +1174,7 @@ describe("UfoElement seek range vs. declared duration", () => {
   /** A 6-second recording declared as a 20-second observation — Socorro's own shape. */
   function shortRecordingLongObservation() {
     return {
-      version: 4 as const,
+      version: 5 as const,
       durationSeconds: 20,
       time: "1964-04-24T17:50",
       timeline: {
@@ -1228,7 +1229,7 @@ describe("UfoElement observation start", () => {
   it("re-reads the observation's start time on refresh", async () => {
     const element = await mount()
     element.sightingData = {
-      version: 4,
+      version: 5,
       durationSeconds: 20,
       time: "1964-04-24T17:50",
       timeline: {
@@ -1324,7 +1325,7 @@ describe("switching the counters between clock time and elapsed time", () => {
 describe("UfoElement sequencing API", () => {
 
   const twoSecondSighting = (): SightingRecordingJson => ({
-    version: 4,
+    version: 5,
     durationSeconds: 2,
     timeline: {
       keyframes: [
@@ -1422,7 +1423,7 @@ describe("double-click on the canvas", () => {
     angle: 0, transparency: 0, haloScale: 0, selected: false
   })
   const sighting = (): SightingRecordingJson => ({
-    version: 4,
+    version: 5,
     durationSeconds: 2,
     timeline: {
       keyframes: [
@@ -1517,7 +1518,7 @@ describe("the observer's own map", () => {
    * one named moment. */
   function movingObserver(): object {
     return {
-      version: 4 as const,
+      version: 5 as const,
       timeline: { keyframes: [{ t: 0, shapes: [] }, { t: 83000, shapes: [] }] },
       observerTrack: {
         keyframes: [
@@ -1532,7 +1533,7 @@ describe("the observer's own map", () => {
   /** Someone who stayed where they were: two fixes three metres apart, the same spot. */
   function stationaryObserver(): object {
     return {
-      version: 4 as const,
+      version: 5 as const,
       timeline: { keyframes: [{ t: 0, shapes: [] }, { t: 20000, shapes: [] }] },
       observerTrack: {
         keyframes: [
@@ -1654,13 +1655,13 @@ describe("the observer's own map", () => {
   it("is not offered for a recording that never said where it happened, asked for or not", async () => {
     // Most recordings in this project say nothing about coordinates, and a control that is there
     // and opens onto nothing is worse than one that appears when it has an answer.
-    const element = await mountWithMap({ version: 4, timeline: { keyframes: [] } })
+    const element = await mountWithMap({ version: 5, timeline: { keyframes: [] } })
     expect(mapParts(element).button.hidden).toBe(true)
     expect(mapParts(element).panel.hidden).toBe(true)
   })
 
   it("is offered as soon as a recording names one place, tracked or not", async () => {
-    const element = await mountWithMap({ version: 4, timeline: { keyframes: [] }, place: { locations: [{ lat: 34.05, lng: -106.89 }] } })
+    const element = await mountWithMap({ version: 5, timeline: { keyframes: [] }, place: { locations: [{ lat: 34.05, lng: -106.89 }] } })
     expect(mapParts(element).button.hidden).toBe(false)
   })
 
@@ -1802,7 +1803,7 @@ describe("the observer's own map", () => {
     const element = await mountWithMap(movingObserver())
     expect(mapParts(element).panel.hidden).toBe(false)
 
-    element.sightingData = { version: 4, timeline: { keyframes: [] } } as never
+    element.sightingData = { version: 5, timeline: { keyframes: [] } } as never
     expect(mapParts(element).panel.hidden).toBe(true)
     expect(mapParts(element).button.hidden).toBe(true)
   })
@@ -1810,7 +1811,7 @@ describe("the observer's own map", () => {
   it("applies the page's default again for each recording that arrives", async () => {
     // A carousel swaps recordings under one stage. The map opening is about the recording being
     // loaded, not the one it replaced.
-    const element = await mountWithMap({ version: 4, timeline: { keyframes: [] } })
+    const element = await mountWithMap({ version: 5, timeline: { keyframes: [] } })
     expect(mapParts(element).panel.hidden).toBe(true) // nowhere to point it
 
     element.sightingData = movingObserver() as never
@@ -1821,7 +1822,7 @@ describe("the observer's own map", () => {
 describe("the account's named moments", () => {
   function withMilestones(): object {
     return {
-      version: 4 as const,
+      version: 5 as const,
       timeline: { keyframes: [{ t: 0, shapes: [] }, { t: 1000, shapes: [] }] },
       milestones: [{ t: 0, label: "A", note: "He hears a roar" }, { t: 500, label: "B", note: "The sound stops" }]
     }
@@ -1943,7 +1944,7 @@ describe("the account's named moments", () => {
     const picture = (id: string, opacity: number) => ({
       id, kind: "view", src: `${id}.jpg`, title: { en: `Picture ${id}` }, opacity, registration: { headingDeg: 0, pitchDeg: 0, fovDeg: 30 }
     })
-    const withPictures = (...pictures: ReturnType<typeof picture>[]) => ({ version: 4, timeline: { keyframes: [] }, references: pictures })
+    const withPictures = (...pictures: ReturnType<typeof picture>[]) => ({ version: 5, timeline: { keyframes: [] }, references: pictures })
 
     it("keeps the single button for one picture, and opens a list of them for several", async () => {
       const element = await mount()
@@ -1983,7 +1984,7 @@ describe("the account's named moments", () => {
   it("offers a picker of the account's moments after the time, and going to one is choosing it", async () => {
     const element = await mount()
     const shadow = element.shadowRoot!
-    element.sightingData = { version: 4, timeline: { keyframes: [{ t: 0, shapes: [] }, { t: 1000, shapes: [] }] } } as never
+    element.sightingData = { version: 5, timeline: { keyframes: [{ t: 0, shapes: [] }, { t: 1000, shapes: [] }] } } as never
     expect(shadow.getElementById("moments")!.hidden).toBe(true) // nothing to choose from
 
     element.sightingData = withMilestones() as never
@@ -2025,8 +2026,8 @@ describe("the account's named moments", () => {
 
   it("enables the sound button for what the scene plays around the recording: the van it rode in", async () => {
     const element = await mount()
-    element.ambientSound = sighting => sighting.vehicle !== undefined
-    element.sightingData = { ...withMilestones(), vehicle: { kind: "van" } } as never
+    element.ambientSound = sighting => ObserverRide.of(sighting) !== undefined
+    element.sightingData = { ...withMilestones(), decor: [{ id: "van", kind: "vehicle", eastM: 0, northM: 0, drawn: false, observerSide: "front-left", engine: { kind: "van" } }] } as never
     const mute = element.shadowRoot!.getElementById("mute") as HTMLButtonElement
     expect(mute.disabled).toBe(false)
     element.sightingData = withMilestones() as never
@@ -2060,7 +2061,7 @@ describe("the account's named moments", () => {
 
   it("offers no button to a recording that names no moment", async () => {
     const element = await mount()
-    element.sightingData = { version: 4, timeline: { keyframes: [{ t: 0, shapes: [] }] } } as never
+    element.sightingData = { version: 5, timeline: { keyframes: [{ t: 0, shapes: [] }] } } as never
     expect(parts(element).button.hidden).toBe(true)
   })
 
