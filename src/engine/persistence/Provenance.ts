@@ -190,6 +190,14 @@ type JsonObject = Record<string, unknown>
  */
 export class Provenance {
 
+  /** The bases from the weakest to the strongest: what a value worked out of several is said on is the weakest of theirs. */
+  static readonly WEAKEST_FIRST: readonly Basis[] = ["fitted", "assumed", "derived", "stated", "measured", "established"]
+
+  /** Whether `basis` is weaker than `than` (see WEAKEST_FIRST). */
+  static weaker(basis: Basis, than: Basis): boolean {
+    return Provenance.WEAKEST_FIRST.indexOf(basis) < Provenance.WEAKEST_FIRST.indexOf(than)
+  }
+
   /**
    * Which element of each list on its way a path goes through, kept so the path can follow it (see follow): one per step of the path,
    * set only at the steps that are an index. Never written to the file, where what a value rests on sits on the value itself; it is only

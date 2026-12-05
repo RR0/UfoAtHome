@@ -4,7 +4,16 @@
   "time": "2024-08-12T22:30",
   "durationSeconds": 12,
   "utcOffsetHours": 2,
-  "place": {"name": "Grenoble, Isère, France", "locations": [{"lat": 45.19, "lng": 5.72}]},
+  "place": {
+    "said": "Grenoble",
+    "name": "Grenoble, Isère, France",
+    "locations": [
+      {
+        "lat": { "value": 45.19, "basis": "derived", "range": [45.1541, 45.2141], "rationale": "Grenoble as Nominatim bounds it, a town about 6.7 km across, searched for what the witness said.", "source": { "tool": "Nominatim" } },
+        "lng": { "value": 5.72, "basis": "derived", "range": [5.6776, 5.7531], "rationale": "Grenoble as Nominatim bounds it, a town about 6.7 km across, searched for what the witness said.", "source": { "tool": "Nominatim" } }
+      }
+    ]
+  },
   "timeline": {
     "keyframes": [
       {
@@ -49,7 +58,11 @@
     "keyframes": [
       {
         "t": 0,
-        "pose": { "lat": 45.19, "lng": 5.72, "elevationM": 0, "headingDeg": 215, "pitchDeg": 20, "fovDeg": 60 }
+        "pose": {
+          "lat": { "value": 45.19, "basis": "assumed", "rationale": "A point in Grenoble, which is about 6.7 km across: the witness was somewhere in it, and nothing said where." },
+          "lng": { "value": 5.72, "basis": "assumed", "rationale": "A point in Grenoble, which is about 6.7 km across: the witness was somewhere in it, and nothing said where." },
+          "elevationM": 0, "headingDeg": 215, "pitchDeg": 20, "fovDeg": 60
+        }
       }
     ]
   },

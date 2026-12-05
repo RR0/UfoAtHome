@@ -9,6 +9,8 @@ interface NominatimResult {
   name?: string
   lat?: string
   lon?: string
+  /** South, north, west, east, as strings of degrees. */
+  boundingbox?: string[]
 }
 
 export interface NominatimPlaceProviderOptions {
@@ -102,7 +104,10 @@ export class NominatimPlaceProvider implements PlaceProvider {
     const name = result.display_name ?? result.name
     const lat = this.coordinate(result.lat)
     const lng = this.coordinate(result.lon)
-    return name && lat !== undefined && lng !== undefined ? { name, lat, lng } : undefined
+    if (!name || lat === undefined || lng === undefined) return undefined
+    const [south, north, west, east] = (result.boundingbox ?? []).map(raw => this.coordinate(raw))
+    const bounds = south !== undefined && north !== undefined && west !== undefined && east !== undefined ? { south, north, west, east } : undefined
+    return { name, lat, lng, ...(bounds ? { bounds } : {}) }
   }
 
   /** Guards the empty string specially: `Number("")` is 0, not NaN, so a result with a blank

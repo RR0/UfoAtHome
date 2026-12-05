@@ -357,6 +357,27 @@ export interface SightingEditorMessages extends SectionFoldMessages, TimelineTra
   /** Before the picker of which kind of data a group's source picker is about. */
   sourceKind: string
   placeNamePlaceholder: string
+  /** Placeholder of the observer's own words for the place (see SightingLabels.placeSaid). */
+  placeSaidPlaceholder: string
+  /** The (?) of that field: what it keeps, and that the name and the coordinates under it are worked out from it. */
+  placeSaidHint: string
+  /**
+   * Why the place's coordinates are what they are once a search found them: "derived", the qualified name the geocoder answered with,
+   * resolved from what was searched. {query}, {name}, {source}, and {extent} (placeExtent, or nothing for a spot).
+   */
+  placeLocated: string
+  /** How far the place found spreads, added to placeLocated when it is an area and not a spot. {km}. */
+  placeExtent: string
+  /**
+   * Why the observer's own position is the centre of the place found, when the place is an area (a town, a plateau): "assumed", since the
+   * observer was somewhere in it and nothing said where. {name}, {km}.
+   */
+  observerAtPlaceCentre: string
+  /**
+   * Why the Altitude field shows what it shows while the recording gives no altitude above the sea: the ground's height at the
+   * observer's coordinates, read from a relief model, plus the height above it. {ground}, {source}, {height}.
+   */
+  altitudeDerived: string
   /** The button (and Enter) that runs the search. */
   searchPlace: string
   /** Label of the candidate list a search fills — a place name is often ambiguous, and only the

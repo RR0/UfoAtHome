@@ -284,6 +284,10 @@ const PLACE_REVERSE_DEBOUNCE_MS = 900
 /** Below this, a coordinate change is the same spot — the ~11 m a fourth decimal of latitude buys,
  * which is finer than any place name is. Keeps a re-render or a rounding write from asking again. */
 const SAME_PLACE_DEG = 0.0002
+/** A degree of latitude, in metres, for how wide a place a search found is (see sayPlaceFound). */
+const METRES_PER_DEGREE = 111320
+/** A place found wider than this is an area (a town, a plateau, a road), and not a spot where the observer stood: a farm, a house. */
+const SPOT_EXTENT_M = 300
 
 /** Same restraint as the reverse lookup, and for the same reason: a latitude typed digit by digit
  * would otherwise fetch a tile per keystroke. */
@@ -603,6 +607,11 @@ export class SightingEditorElement extends HTMLElement {
   private readonly narrativeStatus: HTMLElement
   private readonly narrativeReport: HTMLElement
   private readonly placeNameInput: HTMLInputElement
+  /** Where the observer said they were, in their words (see SightingEvent.placeSaid). */
+  private readonly placeSaidInput: HTMLInputElement
+  private readonly labelPlaceSaid: HTMLElement
+  /** What the last search asked, for the coordinates it found to say what they were found for (see sayPlaceFound). */
+  private placeQuery = ""
   private readonly searchPlaceButton: HTMLButtonElement
   private readonly placeMatchRow: HTMLElement
   private readonly placeMatchSelect: HTMLSelectElement
@@ -1525,6 +1534,8 @@ export class SightingEditorElement extends HTMLElement {
     this.narrativeStatus = this.shadow.getElementById("narrative-status")!
     this.narrativeReport = this.shadow.getElementById("narrative-report")!
     this.placeNameInput = this.shadow.getElementById("placeName") as HTMLInputElement
+    this.placeSaidInput = this.shadow.getElementById("placeSaid") as HTMLInputElement
+    this.labelPlaceSaid = this.shadow.getElementById("label-place-said")!
     this.searchPlaceButton = this.shadow.getElementById("search-place") as HTMLButtonElement
     this.placeMatchRow = this.shadow.getElementById("place-match-row")!
     this.placeMatchSelect = this.shadow.getElementById("placeMatch") as HTMLSelectElement
@@ -2326,11 +2337,14 @@ export class SightingEditorElement extends HTMLElement {
     this.searchPlaceButton.addEventListener("click", () => void this.searchPlace())
     // Enter in the name field runs the same search — the reflex in any search box, and the reason
     // the field isn't inside a <form> that would try to submit the page instead.
-    this.placeNameInput.addEventListener("keydown", event => {
-      if (event.key !== "Enter") return
-      event.preventDefault()
-      void this.searchPlace()
-    })
+    for (const input of [this.placeNameInput, this.placeSaidInput]) {
+      input.addEventListener("keydown", event => {
+        if (event.key !== "Enter") return
+        event.preventDefault()
+        void this.searchPlace()
+      })
+    }
+    this.placeSaidInput.addEventListener("input", () => this.updatePlaceSaid())
     this.placeMatchSelect.addEventListener("change", () => this.applyPlaceMatch(this.placeMatchSelect.selectedIndex))
     // Retyping the name makes the previous candidates stale — they described a different search.
     this.placeNameInput.addEventListener("input", () => this.updatePlaceName())
@@ -4335,9 +4349,11 @@ export class SightingEditorElement extends HTMLElement {
    * candidate is applied straight away so the common unambiguous case needs no second gesture;
    * the picker stays there for the cases that need it. */
   private async searchPlace(): Promise<void> {
-    const query = this.placeNameInput.value.trim()
+    // The name, or, while nothing has named the place yet, the observer's own words for it.
+    const query = this.placeNameInput.value.trim() || this.placeSaidInput.value.trim()
     // The place read from the file is asked of no geocoder.
     if (query === "" || this.sectionFromFile("place")) return
+    this.placeQuery = query
     const token = ++this.placeSearchToken
     this.placeStatusText.textContent = this.messages.placeSearching
     let matches: PlaceMatch[]
@@ -4394,6 +4410,51 @@ export class SightingEditorElement extends HTMLElement {
     // mistaken for the observer moving and answered with a reverse lookup of the name we just used.
     this.namedCoordinates = { lat: match.lat, lng: match.lng }
     this.updateObserver()
+    this.sayPlaceFound(match)
+  }
+
+  /**
+   * Says on the coordinates a search set what they are: worked out ("derived") from what was searched, by the geocoder named as their
+   * source. A place that is an area (a town, a plateau) is known only to within its extent, which is kept as the range of its coordinates
+   * (a reading may move it there, see ReadingCheck); and the observer, put at its centre for want of better, stands there by assumption,
+   * not by anything said. A spot (an address, a farm) is where they were, derived as the place is.
+   */
+  private sayPlaceFound(match: PlaceMatch): void {
+    const sighting = this.ufoElement.sighting
+    const provenance = sighting.provenance
+    const source = dataSourceById(PLACE_SOURCES, this.chosenSourceId.get("place")).name
+    const bounds = match.bounds
+    const extentM = bounds ? Math.max((bounds.north - bounds.south) * METRES_PER_DEGREE,
+      (bounds.east - bounds.west) * METRES_PER_DEGREE * Math.cos(match.lat * Math.PI / 180)) : 0
+    const area = bounds !== undefined && extentM >= SPOT_EXTENT_M
+    const lang = this.placeSearchLanguage
+    const km = QuantityElement.say(extentM / 1000, "km", extentM < 10000 ? 1 : 0, lang)
+    const rationale = this.messages.placeLocated.replace("{name}", match.name).replace("{source}", source).replace("{query}", this.placeQuery)
+      .replace("{extent}", area ? this.messages.placeExtent.replace("{km}", km) : "")
+    const found: BasisEntry = { basis: "derived", rationale, source: { tool: source } }
+    const place = sighting.event.place?.[0]
+    if (place) {
+      provenance.set("place.locations.0.lat", { ...found, of: place.lat, ...(area ? { range: [bounds.south, bounds.north] } : {}) })
+      provenance.set("place.locations.0.lng", { ...found, of: place.lng, ...(area ? { range: [bounds.west, bounds.east] } : {}) })
+    }
+    const stood: BasisEntry = area
+      ? { basis: "assumed", rationale: this.messages.observerAtPlaceCentre.replace("{name}", match.name).replace("{km}", km) }
+      : found
+    const keyframes = sighting.observerTrack.toJSON().keyframes
+    for (const path of this.observerPositionPaths()) {
+      const [, index, axis] = path.match(/^observerTrack\.keyframes\.(\d+)\.pose\.(lat|lng)$/) ?? []
+      const of = index === undefined ? undefined : keyframes[Number(index)]?.pose?.[axis as "lat" | "lng"]
+      provenance.set(path, { ...stood, ...(of !== undefined ? { of } : {}) })
+    }
+    this.syncObserverPosition()
+    this.dispatchEvent(new CustomEvent("sightingchange"))
+  }
+
+  /** The observer's words for the place, in the language being written, the others kept (see SaidTexts.write). */
+  private updatePlaceSaid(): void {
+    const event = this.ufoElement.sighting.event
+    event.placeSaid = this.said.write(event.placeSaid, this.stringOrUndefined(this.placeSaidInput.value.trim()), this.writingLanguage)
+    this.dispatchEvent(new CustomEvent("sightingchange"))
   }
 
   /** A hand-typed name is stored as-is: a recording may well name a place no geocoder knows, and
@@ -6862,9 +6923,34 @@ export class SightingEditorElement extends HTMLElement {
     // A stated altitude above the sea does not move with the ground found under it: added to it, Arnold's 2,804 m became 3,335.
     const altitudeM = this.ufoElement.sighting.observerTrack.getInterpolatedPoseAt(this.ufoElement.currentTime)?.altitudeM
     this.syncElevationField(heightAboveGround, altitudeM)
+    // What the altitude shown stands on is the ground just found.
+    this.witnessErrorView.refreshFields()
     // The pose is unchanged, and not written again: it keeps a height above the ground, which the field now shows measured from
     // the sea, the same height. Written back through updateObserver, the whole pose was read off the fields at the playhead, rounded,
     // as a keyframe nobody typed — and after an undo, a change of the recording that the history did not hold.
+  }
+
+  /** The altitude above the sea the observer gave at the playhead, if they gave one (see ObserverPose.altitudeM). */
+  private statedAltitudeM(): number | undefined {
+    return this.ufoElement.sighting.observerTrack.getInterpolatedPoseAt(this.ufoElement.currentTime)?.altitudeM
+  }
+
+  /**
+   * What the Altitude field shows stands on while no altitude above the sea was given: the ground's height at the observer's coordinates,
+   * from the relief model picked, plus their height above it. Worked out, so "derived" at best, and named after the model it was read in.
+   */
+  private altitudeDerivation(): BasisEntry | undefined {
+    const ground = this.groundElevationM
+    if (ground === undefined || this.statedAltitudeM() !== undefined || !this.messages) return undefined
+    const source = dataSourceById(ELEVATION_SOURCES, this.chosenSourceId.get("elevation")).name
+    const height = this.ufoElement.sighting.observerTrack.getInterpolatedPoseAt(this.ufoElement.currentTime)?.elevationM ?? 0
+    const lang = this.placeSearchLanguage
+    return {
+      basis: "derived",
+      rationale: this.messages.altitudeDerived.replace("{ground}", QuantityElement.say(ground, "m", 0, lang)).replace("{source}", source)
+        .replace("{height}", QuantityElement.say(height, "m", 0, lang)),
+      source: { tool: source }
+    }
   }
 
   /** Shows `heightAboveGroundM` as what it is in the world: an altitude above sea level, floored at
@@ -6898,6 +6984,7 @@ export class SightingEditorElement extends HTMLElement {
     const name = place?.name ?? ""
     this.placeNameInput.value = name
     this.placeNameInput.title = name
+    this.placeSaidInput.value = this.said.read(this.ufoElement.sighting.event.placeSaid) ?? ""
     // A loaded recording's name already describes its own coordinates — that pairing is what the
     // file states, and re-deriving it would only replace the author's wording with a gazetteer's.
     this.namedCoordinates = place && name ? { lat: place.lat, lng: place.lng } : undefined
@@ -7680,7 +7767,18 @@ export class SightingEditorElement extends HTMLElement {
       path: posePath(this.pitchInput, "pitchDeg"),
       value: () => this.numberOrUndefined(this.pitchInput.value)
     })
-    this.witnessErrorView.attach({ label: this.elevationInput.closest("label")!, input: this.elevationInput, path: posePath(this.elevationInput, "elevationM") })
+    // An altitude above the sea the observer gave is said at its own field; otherwise the field shows the ground under them, from the relief,
+    // plus their height above it, which is what is kept (see altitudeDerivation).
+    this.witnessErrorView.attach({
+      label: this.elevationInput.closest("label")!, input: this.elevationInput,
+      path: () => posePath(this.elevationInput, this.statedAltitudeM() !== undefined ? "altitudeM" : "elevationM")(),
+      derived: () => this.altitudeDerivation()
+    })
+    // Where the observer said they were, in their words: its basis, and the passage of an interview it comes from.
+    this.witnessErrorView.attach({
+      label: this.placeSaidInput.closest("label")!, input: this.placeSaidInput,
+      path: () => this.ufoElement.sighting.event.placeSaid === undefined ? undefined : "place.said"
+    })
     this.witnessErrorView.attach({
       kind: "angularSize", label: this.apparentWidthInput.closest("label")!, input: this.apparentWidthInput,
       path: shapePath("angular", this.apparentWidthInput),
@@ -11502,7 +11600,7 @@ export class SightingEditorElement extends HTMLElement {
     const traits = DecorTraits.of(decor, this.publishedParametersOf(decor))
     return {
       kind: decor.kind,
-      natural: DecorSystem.naturalSize(decor.kind, decor.floors),
+      natural: DecorSystem.naturalSize(decor.kind, decor.floors, decor.lamp?.shade),
       traits: { color: traits.color, lit: traits.lit, headlights: traits.headlights, lights: traits.lights, observerSide: traits.observerSide },
       lightRigs: DecorTraits.rigsFor(decor.kind, this.publishedParametersOf(decor)).map(rig => ({ value: rig.id, label: this.naming.lightRig(rig) })),
       seats: DecorBaseParameterSets.seatsFor(decor.kind),
@@ -13008,6 +13106,8 @@ export class SightingEditorElement extends HTMLElement {
     this.refreshTimeZoneOptions()
     this.labelPlaceName.textContent = messages.placeName
     this.placeNameInput.placeholder = messages.placeNamePlaceholder
+    HintElement.say(this.labelPlaceSaid, messages.placeSaid, messages.placeSaidHint)
+    this.placeSaidInput.placeholder = messages.placeSaidPlaceholder
     this.searchPlaceButton.textContent = messages.searchPlace
     this.labelPlaceMatch.textContent = messages.placeMatch
     this.labelPosition.textContent = messages.positionLabel
@@ -14269,7 +14369,7 @@ export class SightingEditorElement extends HTMLElement {
   private decorReading(): { sizeM: { widthM: number, lengthM: number, heightM: number }, attitude: { headingDeg: number, pitchDeg: number, rollDeg: number } } | undefined {
     const decor = this.editableDecor()
     if (decor === undefined) return undefined
-    const natural = DecorSystem.naturalSize(decor.kind, decor.floors)
+    const natural = DecorSystem.naturalSize(decor.kind, decor.floors, decor.lamp?.shade)
     return {
       sizeM: { widthM: decor.sizeM?.widthM ?? natural.widthM ?? 1, lengthM: decor.sizeM?.lengthM ?? natural.lengthM ?? 1, heightM: decor.sizeM?.heightM ?? natural.heightM ?? 1 },
       attitude: { headingDeg: DecorBase.viewOf(decor, this.ufoElement.currentTime).headingDeg, pitchDeg: 0, rollDeg: 0 }

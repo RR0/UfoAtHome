@@ -13,6 +13,7 @@ export const sightingLabels_es: SightingLabels = {
   heightAboveGround: "Altura sobre el suelo",
   duration: "Duración",
   placeName: "Lugar",
+  placeSaid: "Según el testigo",
   latitude: "Latitud",
   longitude: "Longitud",
   heading: "Orientación",

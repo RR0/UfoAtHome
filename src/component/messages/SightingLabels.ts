@@ -95,6 +95,9 @@ export interface SightingLabels {
   /** Label of the place-NAME field the Location group now leads with — account names a place,
    * it doesn't give coordinates (see engine/place/PlaceProvider.ts). */
   placeName: string
+  /** Label of the field that keeps where the observer said they were, in their own words (see SightingEvent.placeSaid): what the place's
+   * name and coordinates were worked out from, and what no search ever overwrites. */
+  placeSaid: string
   latitude: string
   longitude: string
   heading: string

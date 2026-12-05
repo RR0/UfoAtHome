@@ -7,6 +7,17 @@ export interface PlaceMatch {
   name: string
   lat: number
   lng: number
+  /** How far the place spreads, in degrees, when the source says: a town's extent, a house's few metres. What tells a place the
+   * observer was somewhere in from the spot where they stood (see SightingEditorElement.sayPlaceFound). */
+  bounds?: PlaceBounds
+}
+
+/** A place's extent, as its southernmost and northernmost latitudes, and its westernmost and easternmost longitudes. */
+export interface PlaceBounds {
+  south: number
+  north: number
+  west: number
+  east: number
 }
 
 export interface PlaceSearchOptions {

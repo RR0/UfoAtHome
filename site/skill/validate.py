@@ -9,7 +9,7 @@ A case file (an object with "events" and no "timeline") is checked for its refer
 recording the case lists and that sits beside it; and no two events may bear the same "id".
 
 Needs nothing but Python: it understands exactly the part of JSON Schema the published schema uses
-(type, enum, properties, additionalProperties, items, anyOf, $ref), so it runs in any assistant's
+(type, a list of types included, enum, properties, additionalProperties, items, anyOf, $ref), so it runs in any assistant's
 sandbox without installing a package. Prints one line per problem, with the path to it, and exits
 with 1 when there is any.
 """
@@ -23,6 +23,7 @@ TYPES = {
     "boolean": lambda v: isinstance(v, bool),
     "object": lambda v: isinstance(v, dict),
     "array": lambda v: isinstance(v, list),
+    "null": lambda v: v is None,
 }
 
 
@@ -49,8 +50,10 @@ class Validator:
             # wrapper is always the last branch.
             return branches[0]
         kind = node.get("type")
-        if kind and not TYPES[kind](value):
-            return [f"{path or '/'}: expected {kind}, found {type(value).__name__}"]
+        # One type, or a list of them (a range's bound is a number or null).
+        kinds = kind if isinstance(kind, list) else [kind] if kind else []
+        if kinds and not any(TYPES[one](value) for one in kinds):
+            return [f"{path or '/'}: expected {' or '.join(kinds)}, found {type(value).__name__}"]
         if "enum" in node and value not in node["enum"]:
             return [f"{path or '/'}: {json.dumps(value)} is not one of {', '.join(map(json.dumps, node['enum']))}"]
         found = []

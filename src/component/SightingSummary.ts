@@ -327,6 +327,8 @@ export class SightingSummary {
 
   private addLocation(entries: SummaryEntry[], sighting: Sighting, timeMs: number, groundElevationM: number | undefined, roadGradeDeg: number): void {
     const place = sighting.event.place?.[0]
+    // What the observer said first, then the place it was worked out to be (see SightingEvent.placeSaid).
+    this.push(entries, "location", "placeSaid", this.labels.placeSaid, this.said.read(sighting.event.placeSaid))
     this.push(entries, "location", "placeName", this.labels.placeName, place?.name)
     const pose = resolveObserverPoseAt(sighting, timeMs)
     if (!pose) {

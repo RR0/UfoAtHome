@@ -275,6 +275,12 @@ export const html = `
          43.8379 / 5.9840) — so the name is what this group asks for first, and the latitude and
          longitude below are what answering it produces. Searched only on Enter or the button, never
          per keystroke: see NominatimPlaceProvider's own doc comment on why that restraint matters. -->
+    <!-- What the observer said, kept as they said it: the name and the coordinates under it are worked out from it, never written over it
+         (see SightingEvent.placeSaid). The search asks the name, or these words while there is no name. -->
+    <div class="place-search-row place-said-row">
+      <label><span id="label-place-said"></span>
+        <input id="placeSaid" type="text" autocomplete="off" class="place-name"/></label>
+    </div>
     <div class="place-search-row">
       <label><span id="label-place-name"></span>
         <input id="placeName" type="text" autocomplete="off" class="place-name"/></label>

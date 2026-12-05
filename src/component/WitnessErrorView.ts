@@ -3,7 +3,7 @@ import { BasisInputElement, register as registerBasisInput, type BasisEntry, typ
 import type { WitnessErrorMessages } from "./messages/WitnessErrorMessages.js"
 import type { Sighting } from "../engine/model/Sighting.js"
 import type { WitnessConditions, WitnessExposure, WitnessWord } from "../engine/model/Account.js"
-import type { Basis } from "../engine/persistence/Provenance.js"
+import { Provenance, type Basis } from "../engine/persistence/Provenance.js"
 import { WitnessError } from "../engine/witness/WitnessError.js"
 import type { ErrorKind, ErrorLaw, ErrorModel } from "../engine/witness/WitnessError.js"
 import { computeBodyPosition, sightingTimeToDate } from "../engine/astronomy/CelestialPositions.js"
@@ -38,6 +38,13 @@ export interface WitnessField {
   path(): string | undefined
   /** Its value, in the unit of its kind: none asked of a field without a kind. */
   value?(): number | undefined
+  /**
+   * What the value shown stands on when it is not all at its path: worked out of it and of something else (an altitude above the sea,
+   * the ground's height under the observer from a relief model plus their height above it, which is what the path holds). Shown in
+   * place of what the path says when that is stronger, since a value is no stronger than what it was worked out from; a change of basis
+   * is still said at the path.
+   */
+  derived?(): BasisEntry | undefined
 }
 
 /**
@@ -142,7 +149,9 @@ export class WitnessErrorView {
   private refreshField(field: WitnessField, reset?: Basis): void {
     const m = this.host.messages()
     if (!m) return
-    const entry = this.entryOf(field)
+    const said = this.entryOf(field)
+    const derived = field.derived?.()
+    const entry = derived && Provenance.weaker(derived.basis, said?.basis ?? "stated") ? derived : said
     const basis: Basis = entry?.basis ?? "stated"
     const mark = field.label.querySelector<BasisInputElement>(BasisInputElement.TAG)!
     // Said again in the words of the moment, as the rest of the mark is.

@@ -106,8 +106,10 @@ Three more exist, and you write only the first of them:
    them (times, distances, directions, durations) instead of silently picking one; pick one for the
    file, and say which and why.
 2. **Place and time.** Coordinates of where the observer stood, from the case's own map or survey
-   first (a KMZ, a plan), a geocoder last. The local time their clock showed, corrected if the
-   investigator measured the clock. The time zone and the legal offset on that date.
+   first (a KMZ, a plan), a geocoder last. Keep their own words for the place in \`place.said\`
+   ("near Grenoble, rue des Alliés"): coordinates found from them are "derived", with the geocoder
+   or map as \`source\`; a town's centre standing for where they stood is "assumed". The local
+   time their clock showed, corrected if the investigator measured the clock. The time zone and the legal offset on that date.
 3. **The phenomenon, in angles.** The best source is a drawing the observer made or approved on a
    photograph of the place: find the photo's scale (a stated field of view, or two landmarks of
    known bearing) and measure, with code, the shape's centre, width, height and tilt at each stage.
