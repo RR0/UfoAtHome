@@ -40,9 +40,11 @@ export class DemoSearch {
     const words = DemoSearch.WORDS[language]
     return `<form id="demo-search" class="demo-search" role="search" hidden>
       <label class="visually-hidden" for="demo-q">${words.search}</label>
-      <input id="demo-q" type="search" placeholder="${words.placeholder}" autocomplete="off">
+      <div class="demo-query">
+        <input id="demo-q" type="search" placeholder="${words.placeholder}" autocomplete="off">
+        <p id="demo-status" class="demo-status" aria-live="polite"></p>
+      </div>
       <div id="demo-tags" class="demo-tags" role="group" aria-label="${words.tags}"></div>
-      <p id="demo-status" class="demo-status" aria-live="polite"></p>
     </form>`
   }
 

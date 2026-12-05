@@ -641,7 +641,8 @@ td { color: var(--ink-dim); }
 }
 .tag-chip:hover { border-color: var(--glow-dim); color: inherit; }
 .tag-chip[aria-pressed="true"] { color: inherit; border-color: var(--glow); background: var(--card-to); }
-.demo-status { margin: 0.8rem 0 0; font-size: 0.9rem; color: var(--ink-dim); }
+.demo-query { display: flex; align-items: center; gap: 0.8rem; }
+.demo-status { margin: 0; font-size: 0.9rem; color: var(--ink-dim); white-space: nowrap; }
 .use .demo-meta { margin-top: 0.6rem; font-size: 0.8rem; }
 .uses[hidden], .demo-search[hidden], .demo-card[hidden], .demo-group[hidden] { display: none; }
 .visually-hidden {
