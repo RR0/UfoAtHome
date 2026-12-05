@@ -26,6 +26,13 @@ describe("NominatimPlaceProvider", () => {
     expect(matches).toEqual([{ name: VALENSOLE.display_name, lat: 43.8379283, lng: 5.9839867 }])
   })
 
+  it("says how far the place spreads, when the source bounds it", async () => {
+    const { provider } = providerReturning([{ ...VALENSOLE, boundingbox: ["43.7", "43.9", "5.9", "6.1"] }])
+    const [match] = await provider.search("Valensole")
+
+    expect(match.bounds).toEqual({ south: 43.7, north: 43.9, west: 5.9, east: 6.1 })
+  })
+
   it("keeps the fully qualified name, not the bare one — that is the point of it", async () => {
     const { provider } = providerReturning([VALENSOLE])
     const matches = await provider.search("Valensole")
