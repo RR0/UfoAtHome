@@ -192,8 +192,10 @@ export class VehicleAudio {
     set(voice.firing.frequency, firingHz)
     set(voice.crank.frequency, revsPerSecond)
     set(voice.knock.frequency, firingHz * 3)
-    set(voice.engineGain.gain, profile.engineGain * (0.25 + 0.75 * state.load) * (0.5 + 0.5 * revs) * 0.3)
-    set(voice.knockGain.gain, profile.roughness * (0.2 + 0.8 * state.load) * 0.4)
+    // A stopped engine makes no sound of its own, though the tyres and the air still do while it coasts.
+    const turning = state.rpm > 0 ? 1 : 0
+    set(voice.engineGain.gain, turning * profile.engineGain * (0.25 + 0.75 * state.load) * (0.5 + 0.5 * revs) * 0.3)
+    set(voice.knockGain.gain, turning * profile.roughness * (0.2 + 0.8 * state.load) * 0.4)
     set(voice.roadGain.gain, profile.roadGain * speed ** 1.5 * 0.8)
     const open = !inside || windowsOpen
     set(voice.windGain.gain, speed ** 2 * (open ? 0.5 : 0.06))

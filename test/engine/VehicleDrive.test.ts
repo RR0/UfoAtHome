@@ -43,3 +43,24 @@ describe("VehicleDrive", () => {
     expect(standing.at(2000)).toMatchObject({ gear: 0, rpm: 800 })
   })
 })
+
+describe("VehicleDrive, its engine started and stopped", () => {
+  const standing = () => ({ eastM: 0, northM: 0 })
+
+  it("turns nothing before it is started, cranks, then idles", () => {
+    const profile = VehicleProfiles.of("car")
+    const drive = VehicleDrive.of(profile, standing, 0, 10_000, [{ t: 2000, running: true }])!
+    expect(drive.at(1000).rpm).toBe(0)
+    expect(drive.at(1000).load).toBe(0)
+    expect(drive.at(2300).rpm).toBeCloseTo(250, 0)
+    expect(drive.at(9000).rpm).toBeCloseTo(profile.idleRpm, 0)
+  })
+
+  it("turns nothing once it is cut, though the vehicle may still coast", () => {
+    const coasting = (t: number) => ({ eastM: 10 * t / 1000, northM: 0 })
+    const drive = VehicleDrive.of(VehicleProfiles.of("car"), coasting, 0, 10_000, [{ t: 3000, running: false }])!
+    expect(drive.at(2000).rpm).toBeGreaterThan(0)
+    expect(drive.at(5000).rpm).toBe(0)
+    expect(drive.at(5000).speedMps).toBeCloseTo(10, 1)
+  })
+})

@@ -1,6 +1,9 @@
 import type { DecorKind, DecorObject, DecorPlacementKeyframe, DecorSide, DecorSize } from "./Decor.js"
 import { canHoldObserver, resolveDecorHeadlightsAt, resolveDecorLitAt, resolveDecorPlacementAt } from "./Decor.js"
 import type { HeadlightMode } from "./Headlights.js"
+import { Indicators } from "./Indicators.js"
+import type { IndicatorMode } from "./Indicators.js"
+import { Engine } from "./Engine.js"
 import { LightRigs } from "./LightRig.js"
 import type { SaidText } from "./SaidText.js"
 import type { SaidPosition } from "./SaidPosition.js"
@@ -46,6 +49,10 @@ export interface DecorBaseView {
   lit: boolean
   /** How a vehicle's lights are set then (see HeadlightMode): never empty, what its `lit` switch says being the dipped beam or nothing. */
   headlights: HeadlightMode
+  /** How a vehicle's indicators are set then (see IndicatorMode). */
+  indicators: IndicatorMode
+  /** Whether a vehicle's engine runs then: "running", "stopped", or "" when it is not heard at all (no `engine`, see DecorEngine). */
+  engine: "running" | "stopped" | ""
   /** The id of the rig the object's lamps came from, or "" for none. */
   lightRig: string
   observerSide?: string
@@ -81,6 +88,8 @@ export class DecorBase {
       sizeM: decor.sizeM ? { ...decor.sizeM } : undefined,
       lit: resolveDecorLitAt(decor, t, sunAltitudeDeg),
       headlights: resolveDecorHeadlightsAt(decor, t),
+      indicators: Indicators.at(decor, t),
+      engine: decor.engine ? (Engine.runningAt(decor.engine.keyframes, t) ? "running" : "stopped") : "",
       lightRig: DecorBase.rigOf(decor),
       observerSide: decor.observerSide,
       model: decor.model ? { ...decor.model } : undefined
@@ -119,6 +128,17 @@ export class DecorBase {
       case "headlights": {
         const headlightKeyframes = [...(decor.headlightKeyframes ?? []).filter(keyframe => keyframe.t !== t), { t, mode: view.headlights }].sort((a, b) => a.t - b.t)
         return { ...decor, headlightKeyframes }
+      }
+      case "indicators": {
+        const indicatorKeyframes = [...(decor.indicatorKeyframes ?? []).filter(keyframe => keyframe.t !== t), { t, mode: view.indicators }].sort((a, b) => a.t - b.t)
+        return { ...decor, indicatorKeyframes }
+      }
+      case "engine": {
+        // A start or a stop from this instant on (see Engine.runningAt: before it, the other state), of an engine that is heard at all.
+        if (view.engine === "" || !decor.engine) return decor
+        const engine = decor.engine
+        const keyframes = [...(engine.keyframes ?? []).filter(keyframe => keyframe.t !== t), { t, running: view.engine === "running" }].sort((a, b) => a.t - b.t)
+        return { ...decor, engine: { ...engine, keyframes } }
       }
       case "lightRig": {
         // A street lamp has its lamp: choosing the street lamp's rig keeps it as it is built, not a second one declared over it, and choosing none

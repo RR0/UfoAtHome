@@ -1,4 +1,5 @@
 import { GrassDetail } from "./terrain/GrassDetail.js"
+import { Indicators } from "../engine/model/Indicators.js"
 import { BackSide, Box3, DoubleSide, FrontSide, BoxGeometry, BufferGeometry, Color, ConeGeometry, CylinderGeometry, Float32BufferAttribute, Group, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, SphereGeometry, Uint32BufferAttribute, Vector3 } from "three"
 import type { Material, Object3D, Side } from "three"
 import type { ModelParameters } from "../engine/model/DecorTraits.js"
@@ -2282,17 +2283,21 @@ for (int i = 0; i < ${count}; i++) {
    * A320's. An axis the size does not say stays as the rig has it; lamps that no rig made are the author's own and are left alone.
    */
   private static fitLights(group: Object3D, object: DecorObject, size: Partial<MeasuredDecorSize>): void {
-    const reference = LightRigs.byId(DecorBase.rigOf(object) || undefined)?.referenceSizeM
-    if (!reference || !object.lights) return
+    if (!object.lights) return
+    // The indicators' lamps were placed on a car of their own size (see Indicators), whatever rig the rest came from.
+    const own = object.lights.filter(light => !Indicators.isLamp(light.id))
+    const rig = LightRigs.byId(DecorBase.rigOf({ kind: object.kind, lights: own }) || undefined)?.referenceSizeM
     const by = (stated: number | undefined, wanted: number) => stated === undefined || wanted === 0 ? 1 : stated / wanted
-    const x = by(size.widthM, reference.widthM)
-    const y = by(size.heightM, reference.heightM)
-    const z = by(size.lengthM, reference.lengthM)
     const offsets = new Map(object.lights.map(light => [light.id, light.offsetM]))
     group.traverse(child => {
       const lightId = (child.userData as DecorMeshUserData).lightId
       const offset = lightId === undefined ? undefined : offsets.get(lightId)
-      if (offset) child.position.copy(DecorSystem.lampPlace({ x: offset.x * x, y: offset.y * y, z: offset.z * z }))
+      const reference = lightId !== undefined && Indicators.isLamp(lightId) ? Indicators.REFERENCE_SIZE_M : rig
+      if (!offset || !reference) return
+      const x = by(size.widthM, reference.widthM)
+      const y = by(size.heightM, reference.heightM)
+      const z = by(size.lengthM, reference.lengthM)
+      child.position.copy(DecorSystem.lampPlace({ x: offset.x * x, y: offset.y * y, z: offset.z * z }))
     })
   }
 

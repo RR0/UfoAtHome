@@ -98,6 +98,12 @@ export interface DecorParameterTexts {
   headlights: string
   lights: string
   noLights: string
+  indicators: string
+  indicatorLeft: string
+  indicatorRight: string
+  hazardWarning: string
+  engineRunning: string
+  engineStopped: string
   witnessLocation: string
   notPresent: string
   aircraftNarrowBodyAirliner: string

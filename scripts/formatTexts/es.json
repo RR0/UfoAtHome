@@ -165,6 +165,7 @@
   "Degrees clockwise from true north, same convention as ObserverPose.headingDeg — which way a vehicle is facing, or a observer looking.": "Grados en sentido horario desde el norte verdadero, con la misma convención que ObserverPose.headingDeg: hacia dónde mira un vehículo, o un testigo.",
   "Streetlight lamp / vehicle headlights switched on.": "Lámpara de la farola o faros del vehículo encendidos.",
   "For a vehicle: how its lights are set (see HeadlightMode).": "Para un vehículo: cómo están puestas sus luces (ver HeadlightMode).",
+  "For a vehicle: how its direction indicators are set (see IndicatorMode).": "Para un vehículo: cómo están puestos sus intermitentes (ver IndicatorMode).",
   "The object's individual lamps, each with its own place on the body and its own rhythm — see DecorLight, and LIGHT_RIGS for the ready-made sets.": "Las lámparas del objeto una por una, cada una con su lugar en el cuerpo y su propio ritmo: ver DecorLight, y LIGHT_RIGS para los juegos ya hechos.",
   "Where it sits on the object, in meters relative to the object's own centre and heading: +x is its right, +y up, +z its front.": "Dónde está en el objeto, en metros respecto a su centro y su rumbo: +x es su derecha, +y arriba, +z su frente.",
   "CSS hex colour, as emitted — the regulated red/green/white of navigation lights, the amber of a hazard flasher.": "Color CSS hexadecimal, tal como se emite: el rojo, el verde y el blanco reglamentarios de las luces de navegación, el ámbar de los intermitentes.",

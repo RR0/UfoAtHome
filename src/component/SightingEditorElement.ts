@@ -11636,7 +11636,7 @@ export class SightingEditorElement extends HTMLElement {
     const found = this.ufoElement.sighting.decor.find(candidate => candidate.id === this.currentDecorId)
     if (!found) return
     const decor = key === "eastM" || key === "northM" ? this.placedByAuthor(found) : found
-    if ((key === "lit" || key === "headlights") && this.ufoElement.playbackState === "playing") return
+    if ((key === "lit" || key === "headlights" || key === "indicators" || key === "engine") && this.ufoElement.playbackState === "playing") return
     const t = this.ufoElement.currentTime
     const view = DecorBase.viewOf(decor, t, this.sceneElement.sunAltitudeDeg)
     change(view as unknown as ParameterHolder)
@@ -11705,6 +11705,8 @@ export class SightingEditorElement extends HTMLElement {
     this.decorParameterForm.show(set, target, () => {
       this.syncDecorVisibility()
       this.ufoElement.refresh()
+      // What the state shows can follow from these: a vehicle heard at all can be started and stopped.
+      if (this.decorBaseShown) this.decorStateForm.sync()
     })
   }
 

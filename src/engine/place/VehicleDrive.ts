@@ -1,4 +1,6 @@
 import type { VehicleProfile } from "../model/Vehicle.js"
+import { Engine } from "../model/Engine.js"
+import type { EngineKeyframe } from "../model/Engine.js"
 
 /** What a vehicle's engine is doing at one instant. */
 export interface DriveState {
@@ -31,9 +33,10 @@ export class VehicleDrive {
   /**
    * @param position Where the vehicle is at a time, metres east/north — any fixed origin.
    * @param fromMs,toMs The span to work out.
+   * @param engine When it is started and stopped (see Engine): a stopped engine turns nothing, whatever the vehicle does (it may coast, or be pushed).
    */
   static of(profile: VehicleProfile, position: (tMs: number) => { eastM: number, northM: number } | undefined,
-    fromMs: number, toMs: number): VehicleDrive | undefined {
+    fromMs: number, toMs: number, engine?: readonly EngineKeyframe[]): VehicleDrive | undefined {
     const step = VehicleDrive.SAMPLE_MS
     const speeds: number[] = []
     for (let t = fromMs; t <= toMs + step / 2; t += step) {
@@ -66,6 +69,16 @@ export class VehicleDrive {
         : acceleration < -0.3 ? 0.05
           : cruise
       samples.push({ speedMps, rpm, load, gear })
+    }
+    if (engine?.length) {
+      samples.forEach((sample, index) => {
+        const t = fromMs + index * step
+        const rpm = Engine.rpmAt(engine, t, sample.rpm, profile.idleRpm)
+        if (rpm === sample.rpm) return
+        // Cranking, the starter does the work; flaring, the engine races free; running down or stopped, it pulls nothing.
+        const load = !Engine.runningAt(engine, t) ? 0 : rpm === Engine.CRANK_RPM ? 0.3 : sample.load
+        samples[index] = { ...sample, rpm, load }
+      })
     }
     return new VehicleDrive(samples, fromMs)
   }

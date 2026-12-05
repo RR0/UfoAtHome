@@ -140,7 +140,8 @@ import type { BodyAppearance, BodyAttitude, BodyJson, BodySize, InterpretationJs
 
 registerUfo()
 
-/** Fired by a scene when the element sets of its recording have arrived, or turned out not to exist. */import { Headlights } from "../engine/model/Headlights.js"
+/** Fired by a scene when the element sets of its recording have arrived, or turned out not to exist. */import { Indicators } from "../engine/model/Indicators.js"
+import { Headlights } from "../engine/model/Headlights.js"
 import type { HeadlightMode } from "../engine/model/Headlights.js"
 import { InterpretationKinds } from "../modules/interpretations/InterpretationKind.js"
 import type { InterpretationKind } from "../modules/interpretations/InterpretationKind.js"
@@ -462,6 +463,7 @@ export class SceneElement extends HTMLElement {
    * rebuilds every group when the list it is given is not the one it had. */
   private decorMemo?: { base: DecorObject[]; traffic: DecorObject[]; merged: DecorObject[] }
   private seatedMemo?: { base: DecorObject[]; seats: string; seated: DecorObject[] }
+  private signalledMemo?: { base: DecorObject[]; signalled: DecorObject[] }
   /** How faint the catalogue now loaded goes — what ensureStarsDeepEnough compares this recording's
    * own optics against. Zero until the first load, which is "nothing loaded" rather than a depth. */
   private starCatalogDepth = 0
@@ -2660,7 +2662,7 @@ export class SceneElement extends HTMLElement {
     if (!instant) this.pushAircraftSound(sighting, t)
     this.updateMeteorShower(sighting, t)
     this.updateLightning(sighting, t, instant !== undefined)
-    this.sceneRenderer.setDecor(this.seatedDecor(this.decorWithTraffic(sighting), t))
+    this.sceneRenderer.setDecor(this.seatedDecor(this.signalledDecor(this.decorWithTraffic(sighting)), t))
     this.recomputeAmongNewDecor()
     this.sceneRenderer.setDecorPresence(this.traffic?.set?.presence ?? SceneElement.NO_PRESENCE)
     this.sceneRenderer.setDecorSunlight(this.trafficSunlight(t))
@@ -3037,6 +3039,21 @@ export class SceneElement extends HTMLElement {
    * it is given a different one: a car driven for seventy seconds is one array, and the rebuild
    * happens twice, when its driver gets in and when they get out.
    */
+  /**
+   * The decor with the lamps its vehicles' indicators blink (see Indicators.lamps), drawn as any lamp of theirs is. Worked out once for a decor, the lamps
+   * switching by their own keyframes: a new array would rebuild every object of the scene.
+   */
+  private signalledDecor(decor: DecorObject[]): DecorObject[] {
+    if (!decor.some(object => object.indicators !== undefined || object.indicatorKeyframes?.length)) return decor
+    if (this.signalledMemo?.base === decor) return this.signalledMemo.signalled
+    const signalled = decor.map(object => {
+      const lamps = object.kind === "vehicle" ? Indicators.lamps(object) : []
+      return lamps.length ? { ...object, lights: [...(object.lights ?? []), ...lamps] } : object
+    })
+    this.signalledMemo = { base: decor, signalled }
+    return signalled
+  }
+
   private seatedDecor(decor: DecorObject[], t: number): DecorObject[] {
     if (!decor.some(object => object.observerKeyframes?.length)) return decor
     const seats = decor.map(object => {

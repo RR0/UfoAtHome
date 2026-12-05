@@ -4,6 +4,7 @@
  * which: an ordinary petrol car.
  */
 import type { HeadlightMode } from "./Headlights.js"
+import type { EngineKeyframe } from "./Engine.js"
 import type { AircraftKind } from "../traffic/AircraftModels.js"
 
 export type VehicleKind = "car" | "van" | "truck" | "motorcycle" | "generic"
@@ -37,14 +38,18 @@ export interface ObserverVehicle {
   headlights?: HeadlightMode | "auto"
   /** Sorted by t. When the setting changes during the recording; absent means `headlights` holds throughout. */
   headlightKeyframes?: { t: number, mode: HeadlightMode | "auto" }[]
+  /** Sorted by t. When its engine is started or stopped during the recording (see Engine.runningAt); absent means it runs throughout. Road vehicles only. */
+  engineKeyframes?: EngineKeyframe[]
 }
 
-/** A decor vehicle heard running — see DecorObject.engine. Present means the engine runs. */
+/** A decor vehicle heard running — see DecorObject.engine. Present means the engine runs, when its keyframes say nothing else. */
 export interface DecorEngine {
   /** Which sound: a decor object's own `kind` says only "vehicle". Absent means "generic". */
   kind?: VehicleKind
   /** As ObserverVehicle.noise. */
   noise?: number
+  /** Sorted by t. When it is started or stopped during the recording (see Engine.runningAt); absent means it runs throughout. */
+  keyframes?: EngineKeyframe[]
 }
 
 /**

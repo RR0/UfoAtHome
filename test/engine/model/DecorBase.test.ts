@@ -15,6 +15,24 @@ const aircraft = (): DecorObject => ({
 })
 
 describe("DecorBase", () => {
+  test("setting a car's indicators at the playhead writes a keyframe there, as its headlights", () => {
+    const car: DecorObject = { id: "c", kind: "vehicle", eastM: 0, northM: 0 }
+    const view = { ...DecorBase.viewOf(car, 3000), indicators: "left" as const }
+    expect(DecorBase.apply(car, view, "indicators", 3000).indicatorKeyframes).toEqual([{ t: 3000, mode: "left" }])
+  })
+
+  test("starting or stopping a car at the playhead keyframes the engine it has, and states none it has not", () => {
+    const silent: DecorObject = { id: "c", kind: "vehicle", eastM: 0, northM: 0 }
+    expect(DecorBase.viewOf(silent, 0).engine).toBe("")
+    expect(DecorBase.apply(silent, { ...DecorBase.viewOf(silent, 0), engine: "running" }, "engine", 0)).toBe(silent)
+    const heard: DecorObject = { ...silent, engine: { kind: "car" } }
+    expect(DecorBase.viewOf(heard, 0).engine).toBe("running")
+    const stopped = DecorBase.apply(heard, { ...DecorBase.viewOf(heard, 4000), engine: "stopped" }, "engine", 4000)
+    expect(stopped.engine).toEqual({ kind: "car", keyframes: [{ t: 4000, running: false }] })
+    expect(DecorBase.viewOf(stopped, 5000).engine).toBe("stopped")
+    expect(DecorBase.viewOf(stopped, 1000).engine).toBe("running")
+  })
+
   test("the view of a still object is where it stands, a hundredth of a metre at most", () => {
     const view = DecorBase.viewOf(still({ eastM: 10.123456 }), 5000)
     expect([view.eastM, view.northM, view.altitudeM, view.headingDeg]).toEqual([10.12, 20, 0, 30])

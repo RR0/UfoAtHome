@@ -5,6 +5,9 @@ import type { DecorBaseContext } from "./DecorBase.js"
 import { DecorParameterSets } from "./DecorParameterSets.js"
 import type { SaidText } from "./SaidText.js"
 import { Headlights } from "./Headlights.js"
+import { Indicators } from "./Indicators.js"
+import type { DecorBaseView } from "./DecorBase.js"
+import type { IndicatorMode } from "./Indicators.js"
 import type { HeadlightMode } from "./Headlights.js"
 
 /**
@@ -71,6 +74,14 @@ export class DecorBaseParameterSets {
     fog: "fogLamps"
   }
 
+  /** What each setting of a vehicle's indicators is called, by the reader's language. */
+  static readonly INDICATOR_LABELS: Readonly<Record<IndicatorMode, SaidText>> = {
+    off: "off",
+    left: "indicatorLeft",
+    right: "indicatorRight",
+    hazard: "hazardWarning"
+  }
+
   /** Lit, lamps, and where the observer sits. */
   static readonly STATE: ParameterSet = {
     kind: "decor-state",
@@ -85,6 +96,17 @@ export class DecorBaseParameterSets {
         type: "choice", key: "headlights", required: true, label: "headlights",
         choices: Headlights.MODES.map(mode => ({ value: mode, label: DecorBaseParameterSets.HEADLIGHT_LABELS[mode] })),
         visibleWhen: (_view, context) => (context as DecorBaseContext | undefined)?.traits.headlights === true
+      },
+      {
+        type: "choice", key: "indicators", required: true, label: "indicators",
+        choices: Indicators.MODES.map(mode => ({ value: mode, label: DecorBaseParameterSets.INDICATOR_LABELS[mode] })),
+        visibleWhen: (_view, context) => (context as DecorBaseContext | undefined)?.traits.headlights === true
+      },
+      {
+        // Started or stopped from the playhead on, once the vehicle is heard at all (see the engine's sound, DecorParameterSets).
+        type: "choice", key: "engine", required: true, label: "engine",
+        choices: [{ value: "running", label: "engineRunning" }, { value: "stopped", label: "engineStopped" }],
+        visibleWhen: view => (view as unknown as DecorBaseView).engine !== ""
       },
       {
         // The rigs that make sense on this object's kind, plus none; the one its own lamps came from is selected.

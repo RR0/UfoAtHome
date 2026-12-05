@@ -26,6 +26,7 @@ import type { SaidPosition } from "./SaidPosition.js"
  * metres high and is what kept the craft out of sight until he walked round it.
  */
 import { Headlights } from "./Headlights.js"
+import type { IndicatorKeyframe, IndicatorMode } from "./Indicators.js"
 import type { HeadlightKeyframe, HeadlightMode } from "./Headlights.js"
 export type DecorKind =
   /**
@@ -591,6 +592,10 @@ export interface DecorObject {
   headlights?: HeadlightMode
   /** Sorted by t. When the setting changes during the recording; absent means `headlights` (or `lit`) holds throughout. */
   headlightKeyframes?: HeadlightKeyframe[]
+  /** For a vehicle: how its direction indicators are set (see IndicatorMode). Absent means off. */
+  indicators?: IndicatorMode
+  /** Sorted by t. When the setting changes during the recording, `indicators` holding until the first; absent means it holds throughout. */
+  indicatorKeyframes?: IndicatorKeyframe[]
   /** The object's individual lamps, each with its own place on the body and its own rhythm — see
    * DecorLight, and LIGHT_RIGS for the ready-made sets. Absent means none.
    *

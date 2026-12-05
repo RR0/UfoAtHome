@@ -48,7 +48,7 @@ export class VehicleHearing {
     if (vehicle && road) {
       const profile = VehicleProfiles.of(road)
       const drive = this.drive(`observer:${road}`, VehicleHearing.trackKey(sighting), () =>
-        VehicleDrive.of(profile, observerAt, 0, span))
+        VehicleDrive.of(profile, observerAt, 0, span, vehicle.engineKeyframes))
       if (drive) heard.push({ id: "observer", profile, state: drive.at(tMs), noise: vehicle.noise ?? 1, inside: true, windowsOpen: vehicle.windowsOpen === true, distanceM: 0 })
     }
     const here = observerAt(tMs)
@@ -59,7 +59,7 @@ export class VehicleHearing {
         const placed = resolveDecorPlacementAt(decor, t)
         return { eastM: placed.eastM, northM: placed.northM }
       }
-      const drive = this.drive(`decor:${decor.id}`, VehicleHearing.decorKey(decor, span), () => VehicleDrive.of(profile, position, 0, span))
+      const drive = this.drive(`decor:${decor.id}`, VehicleHearing.decorKey(decor, span), () => VehicleDrive.of(profile, position, 0, span, decor.engine?.keyframes))
       if (!drive) continue
       const at = resolveDecorPlacementAt(decor, tMs)
       const distanceM = Math.hypot(at.eastM - here.eastM, at.northM - here.northM, at.altitudeM)
@@ -78,10 +78,12 @@ export class VehicleHearing {
 
   private static trackKey(sighting: Sighting): string {
     const keyframes = sighting.observerTrack.allKeyframes
-    return keyframes.map(keyframe => `${keyframe.t}:${keyframe.pose.lat}:${keyframe.pose.lng}`).join(";")
+    const engine = (sighting.vehicle?.engineKeyframes ?? []).map(keyframe => `${keyframe.t}:${keyframe.running}`).join(";")
+    return keyframes.map(keyframe => `${keyframe.t}:${keyframe.pose.lat}:${keyframe.pose.lng}`).join(";") + `|${engine}`
   }
 
   private static decorKey(decor: DecorObject, span: number): string {
     return `${span}|${decor.eastM},${decor.northM}|` + (decor.track ?? []).map(k => `${k.t}:${k.eastM}:${k.northM}`).join(";")
+      + "|" + (decor.engine?.keyframes ?? []).map(k => `${k.t}:${k.running}`).join(";")
   }
 }
