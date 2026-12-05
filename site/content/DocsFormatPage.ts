@@ -230,7 +230,8 @@ ${this.useCases.grid(this.useCases.observationCards("en"))}
       <tr><td><code>fitted</code></td><td>Moved, within what is known, to see whether a hypothesis can be made to fit (<code>rationale</code> says which). Nothing is tested against it: moving it is no contradiction, and agreeing with it no finding</td></tr>
     </table>
     </div>
-    <p>Any value that is neither <code>assumed</code> nor <code>fitted</code> is one a reading is judged against. How precise it is comes from its source, to be said by <code>range</code>, not from its rank in this list.</p>
+    <p>A reading is judged against any value that is neither <code>assumed</code> nor <code>fitted</code>: if it has to change it beyond its <code>range</code>, that is a contradiction. An <code>assumed</code> or <code>fitted</code> value, on the other hand, may be moved freely.</p>
+    <p>The order of this table says how independent of the account a value is, not how precise: a register may be vague, a time read off a wristwatch exact. How precise it is goes in <code>range</code>.</p>
     <p>A value <code>measured</code> or <code>established</code> owes nothing to the witness's memory: it is held to the error of what it was read off, not to a law of estimation. That is 2° in elevation, 5° in heading and a minute in time; for an angular size measured on a picture, one element of what the instrument resolves at that field, and only a bound below it; through an eye, a fifth.</p>
     <h4 id="source"><code>source</code>: what it rests on</h4>
     <p>The kinds of <code>source</code>, one at a time (none for a <code>fitted</code> value, turned by the author of a reading to test a hypothesis, which is where it comes from; for an <code>assumed</code> one, what the guess was made from):</p>
@@ -526,7 +527,8 @@ ${this.useCases.grid(this.useCases.observationCards("fr"))}
       <tr><td><code>fitted</code></td><td>Déplacée, dans les limites de ce qu'on sait, pour voir si une hypothèse peut convenir (<code>rationale</code> dit laquelle). Rien n'est jamais confronté à elle : la déplacer n'est pas une contradiction, s'accorder avec elle n'est pas un résultat</td></tr>
     </table>
     </div>
-    <p>Toute valeur qui n'est ni <code>assumed</code> ni <code>fitted</code> sert à juger une lecture. Sa précision est celle de sa source, à dire par <code>range</code>, pas son rang dans cette liste.</p>
+    <p>Une lecture est jugée contre toute valeur qui n'est ni <code>assumed</code> ni <code>fitted</code> : si elle doit la changer au-delà de son <code>range</code>, c'est une contradiction. Une valeur <code>assumed</code> ou <code>fitted</code>, elle, peut être déplacée librement.</p>
+    <p>L'ordre de ce tableau dit à quel point une valeur est indépendante du récit, pas à quel point elle est précise : un registre peut être vague, une heure lue au poignet exacte. Sa précision se dit par <code>range</code>.</p>
     <p>Une valeur <code>measured</code> ou <code>established</code> ne doit rien à la mémoire du témoin : on lui applique l'erreur de ce sur quoi elle a été lue, pas une loi d'estimation. Soit 2° en hauteur, 5° en cap et une minute en temps ; pour une taille angulaire mesurée sur une image, un élément de ce que l'instrument résout à ce champ, et seulement une borne en dessous ; à l'œil, un cinquième.</p>
     <h4 id="source"><code>source</code> : ce sur quoi elle repose</h4>
     <p>Les types de <code>source</code>, un seul à la fois (aucun pour une valeur <code>fitted</code>, ajustée par l'auteur d'une lecture pour tester une hypothèse, ce qui dit d'où elle vient ; pour une valeur <code>assumed</code>, ce dont la supposition est tirée) :</p>
@@ -825,7 +827,8 @@ ${this.useCases.grid(this.useCases.observationCards("es"))}
       <tr><td><code>fitted</code></td><td>Movido, dentro de lo que se sabe, para ver si una hipótesis puede encajar (<code>rationale</code> dice cuál). Nada se confronta nunca con él: moverlo no es una contradicción, y coincidir con él no es un hallazgo</td></tr>
     </table>
     </div>
-    <p>Todo valor que no sea <code>assumed</code> ni <code>fitted</code> sirve para juzgar una lectura. Su precisión es la de su fuente, que se dice con <code>range</code>, no su lugar en esta lista.</p>
+    <p>Una lectura se juzga contra todo valor que no sea <code>assumed</code> ni <code>fitted</code>: si tiene que cambiarlo más allá de su <code>range</code>, es una contradicción. Un valor <code>assumed</code> o <code>fitted</code>, en cambio, puede moverse libremente.</p>
+    <p>El orden de esta tabla dice hasta qué punto un valor es independiente del relato, no hasta qué punto es preciso: un registro puede ser vago, una hora leída en el reloj de pulsera exacta. Su precisión se dice con <code>range</code>.</p>
     <p>Un valor <code>measured</code> o <code>established</code> no debe nada a la memoria del testigo: se le aplica el error de aquello en que se leyó, no una ley de estimación. Es decir, 2° en altura, 5° en rumbo y un minuto en tiempo; para un tamaño angular medido en una imagen, un elemento de lo que resuelve el instrumento en ese campo, y solo una cota por debajo; a simple vista, una quinta parte.</p>
     <h4 id="source"><code>source</code>: en qué se basa</h4>
     <p>Los tipos de <code>source</code>, uno solo cada vez (ninguno para un valor <code>fitted</code>, ajustado por el autor de una lectura para poner a prueba una hipótesis, que es de donde viene; para un valor <code>assumed</code>, aquello de lo que se sacó la suposición):</p>
@@ -1124,7 +1127,8 @@ ${this.useCases.grid(this.useCases.observationCards("it"))}
       <tr><td><code>fitted</code></td><td>Spostato, entro ciò che si sa, per vedere se un'ipotesi può adattarsi (<code>rationale</code> dice quale). Nulla viene mai confrontato con esso: spostarlo non è una contraddizione, e concordare con esso non è un risultato</td></tr>
     </table>
     </div>
-    <p>Ogni valore che non sia <code>assumed</code> né <code>fitted</code> serve a giudicare una lettura. La sua precisione è quella della sua fonte, da dire con <code>range</code>, non il suo posto in questo elenco.</p>
+    <p>Una lettura è giudicata rispetto a ogni valore che non sia <code>assumed</code> né <code>fitted</code>: se deve cambiarlo oltre il suo <code>range</code>, è una contraddizione. Un valore <code>assumed</code> o <code>fitted</code>, invece, può essere spostato liberamente.</p>
+    <p>L'ordine di questa tabella dice quanto un valore è indipendente dal racconto, non quanto è preciso: un registro può essere vago, un'ora letta all'orologio da polso esatta. La sua precisione si dice con <code>range</code>.</p>
     <p>Un valore <code>measured</code> o <code>established</code> non deve nulla alla memoria del testimone: gli si applica l'errore di ciò su cui è stato letto, non una legge di stima. Cioè 2° in altezza, 5° in direzione e un minuto nel tempo; per una dimensione angolare misurata su un'immagine, un elemento di ciò che lo strumento risolve a quel campo, e solo un limite al di sotto; a occhio nudo, un quinto.</p>
     <h4 id="source"><code>source</code>: su che cosa si fonda</h4>
     <p>I tipi di <code>source</code>, uno solo alla volta (nessuno per un valore <code>fitted</code>, adattato dall'autore di una lettura per mettere alla prova un'ipotesi, che è da dove viene; per un valore <code>assumed</code>, ciò da cui è ricavata la supposizione):</p>
