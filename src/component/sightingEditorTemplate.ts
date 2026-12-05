@@ -723,6 +723,9 @@ export const html = `
       <span id="reference-landmark-empty" class="element-list-empty"></span>
       <button id="add-reference-landmark" type="button" class="icon-btn element-list-add">${Icons.PLUS}</button>
     </div>
+    <!-- What the next click does once "+" is pressed, and how well the landmarks fit: said here, under the "+" just pressed,
+         and not in the folded Pose section above, where nobody saw that the button had done anything. -->
+    <span id="reference-landmark-status" class="apparent-size" role="status"></span>
     <div class="element-list-body" id="reference-landmark-item">
       <label><span id="label-reference-landmark-label"></span> <input id="referenceLandmarkLabel" type="text"/></label>
     </div>
@@ -1956,6 +1959,10 @@ ${SightingHypotheses.CSS}
 .icon-btn:disabled {
   cursor: default;
   opacity: 0.4;
+}
+/* An armed "+" (Add a landmark): pressed until its clicks on the canvas are given. */
+.element-list-add[aria-pressed="true"] {
+  outline: 2px solid #39f;
 }
 /* The pointer lands on the button, never on its glyph: over a DISABLED button the browser shows
    the tooltip only when the button itself is what is hovered, so the star — whose open middle put

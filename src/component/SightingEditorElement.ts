@@ -1118,6 +1118,7 @@ export class SightingEditorElement extends HTMLElement {
   private readonly referenceFovInput: HTMLInputElement
   private readonly referenceUsePoseButton: HTMLButtonElement
   private readonly referenceStatus: HTMLElement
+  private readonly referenceLandmarkStatus: HTMLElement
   private readonly referenceFailure: HTMLElement
   private readonly addReferenceButton: HTMLButtonElement
   /** Where the picture the "+" of the pictures adds comes from, picked in the menu it opens (see AddMenu). */
@@ -1975,6 +1976,7 @@ export class SightingEditorElement extends HTMLElement {
     this.referenceFovInput = this.shadow.getElementById("referenceFov") as HTMLInputElement
     this.referenceUsePoseButton = this.shadow.getElementById("reference-use-pose") as HTMLButtonElement
     this.referenceStatus = this.shadow.getElementById("reference-status")!
+    this.referenceLandmarkStatus = this.shadow.getElementById("reference-landmark-status")!
     this.referenceFailure = this.shadow.getElementById("reference-failure")!
     this.addReferenceButton = this.shadow.getElementById("add-reference") as HTMLButtonElement
     this.referenceAddMenu = new AddMenu(this.addReferenceButton, "reference-add-kind", kind => this.addReferenceOfKind(kind), kind => ({
@@ -5177,6 +5179,7 @@ export class SightingEditorElement extends HTMLElement {
       : this.sourceUrl && !/^([a-z][a-z0-9+.-]*:|\/)/i.test(src) ? new URL(src, this.sourceUrl).href : src
     if (!reference) {
       this.referenceStatus.textContent = ""
+      this.referenceLandmarkStatus.textContent = ""
       return
     }
     this.referenceTitleInput.value = this.said.read(reference.title) ?? ""
@@ -5621,6 +5624,7 @@ export class SightingEditorElement extends HTMLElement {
   private disarmLandmark(): void {
     this.armingLandmark = false
     this.pendingLandmark = undefined
+    this.addReferenceLandmarkButton.setAttribute("aria-pressed", "false")
     if (this.canvasMode() === "picture") {
       this.setCanvasCursor("pan")
       this.syncRegisterStatus()
@@ -5641,12 +5645,12 @@ export class SightingEditorElement extends HTMLElement {
     if (!this.pendingLandmark) {
       const aspect = this.pictureAspect(reference.id)
       if (aspect === undefined) {
-        this.referenceStatus.textContent = this.messages.referenceNotLoaded
+        this.referenceLandmarkStatus.textContent = this.messages.referenceNotLoaded
         return
       }
       const picturePoint = this.pictureRegistration!.picturePointOf(direction, reference.registration, aspect)
       if (!picturePoint) {
-        this.referenceStatus.textContent = this.messages.referenceLandmarkOffPicture
+        this.referenceLandmarkStatus.textContent = this.messages.referenceLandmarkOffPicture
         return
       }
       this.pendingLandmark = picturePoint
@@ -5769,13 +5773,11 @@ export class SightingEditorElement extends HTMLElement {
 
   private syncRegisterStatus(): void {
     const hint = this.landmarkHint()
-    if (hint) {
-      this.referenceStatus.textContent = hint
-    } else if (this.referenceFit) {
-      this.referenceStatus.textContent = this.messages.referenceLandmarksFit.replace("{n}", String(this.referenceFit.n)).replace("{deg}", this.referenceFit.residualDeg.toFixed(1))
-    } else {
-      this.referenceStatus.textContent = this.messages.referenceRegisterHint
-    }
+    this.referenceStatus.textContent = this.messages.referenceRegisterHint
+    this.referenceLandmarkStatus.textContent = hint
+      ?? (this.referenceFit ? this.messages.referenceLandmarksFit.replace("{n}", String(this.referenceFit.n)).replace("{deg}", this.referenceFit.residualDeg.toFixed(1)) : "")
+    // The "+" stays pressed while its two clicks are awaited.
+    this.addReferenceLandmarkButton.setAttribute("aria-pressed", String(hint !== undefined))
   }
 
   /** A canvas pixel for a world direction, or undefined behind the observer. */
