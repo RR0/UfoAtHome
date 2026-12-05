@@ -11302,19 +11302,25 @@ export class SightingEditorElement extends HTMLElement {
     const [{ VideoAnalysisElement }, { addTracksToAccount }] = await Promise.all([import("./video/VideoAnalysisElement.js"), import("./video/TracksToAccount.js")])
     this.tracksToAccount = addTracksToAccount
     const analysis = this.videoAnalysis ??= document.createElement(VideoAnalysisElement.TAG) as InstanceType<typeof VideoAnalysisElement>
+    // The video already open for this reference is analysed as it is, with the reader's settings and nothing fetched again.
+    const open = analysis.isConnected && analysis.dataset.reference === reference.id && analysis.loaded
     analysis.dataset.reference = reference.id
-    this.analysisHost.replaceChildren(analysis)
-    await analysis.ready
-    analysis.onAdd = result => this.addVideoTracks(reference.id, result)
-    const response = await fetch(this.referenceAddress(reference.src))
-    // A missing file is not handed over as a video: a server's error page would only be "an unrecognized format".
-    if (!response.ok) {
-      analysis.load(undefined)
-      return
+    if (!open) {
+      this.analysisHost.replaceChildren(analysis)
+      await analysis.ready
+      analysis.onAdd = result => this.addVideoTracks(reference.id, result)
+      const response = await fetch(this.referenceAddress(reference.src))
+      // A missing file is not handed over as a video: a server's error page would only be "an unrecognized format".
+      if (!response.ok) {
+        analysis.load(undefined)
+        return
+      }
+      const blob = await response.blob()
+      const name = reference.src.startsWith("data:") ? "video" : decodeURIComponent(reference.src.split("/").pop() ?? "video")
+      analysis.load(new File([blob], name, { type: blob.type }), reference.video?.fromS, reference.video?.toS)
     }
-    const blob = await response.blob()
-    const name = reference.src.startsWith("data:") ? "video" : decodeURIComponent(reference.src.split("/").pop() ?? "video")
-    analysis.load(new File([blob], name, { type: blob.type }), reference.video?.fromS, reference.video?.toS)
+    analysis.scrollIntoView({ block: "start", behavior: "smooth" })
+    analysis.start()
   }
 
   /** Adds the objects an analysis followed to the account, as shapes of their own (see addTracksToAccount), and shows them. */

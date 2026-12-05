@@ -320,6 +320,16 @@ h3 { margin: 0 0 8px; font-size: 14px; }
     this.chart.element.hidden = true
   }
 
+  /** Whether a video is given to analyse (see load). */
+  get loaded(): boolean {
+    return this.file !== undefined
+  }
+
+  /** Analyses the video given, as its own button does, unless an analysis is already under way. */
+  start(): void {
+    if (!this.running) void this.analyse()
+  }
+
   private async analyse(): Promise<void> {
     const m = this.messages
     if (!this.file || !m) return
