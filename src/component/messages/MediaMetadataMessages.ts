@@ -10,7 +10,7 @@ export interface MediaMetadataMessages {
   unreadable: string
   /** The file holds no metadata at all. */
   nothing: string
-  /** "{count}" fields, all of them, by kind. */
+  /** How many fields the file holds, "{count}", said after the heading that unfolds them all. */
   all: string
   /** What each signal says, "{detail}" being what the file says that gives it. */
   signals: Record<MetadataSignalKind, string>

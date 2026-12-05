@@ -6,7 +6,7 @@ export const mediaMetadataMessages_fr = {
   loading: "Lecture des métadonnées du fichier…",
   unreadable: "Les métadonnées du fichier n'ont pas pu être lues : {error}",
   nothing: "Le fichier ne contient aucune métadonnée.",
-  all: "Toutes les métadonnées ({count} champs)",
+  all: "({count} champs)",
   signals: {
     generated: "Le fichier dit que cette image a été générée par un modèle ou un algorithme ({detail}).",
     composite: "Le fichier dit que cette image est faite de morceaux, dont certains générés ou synthétiques ({detail}).",

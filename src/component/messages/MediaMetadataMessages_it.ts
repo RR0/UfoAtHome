@@ -6,7 +6,7 @@ export const mediaMetadataMessages_it = {
   loading: "Lettura dei metadati del file…",
   unreadable: "Non è stato possibile leggere i metadati del file: {error}",
   nothing: "Il file non contiene metadati.",
-  all: "Tutti i metadati ({count} campi)",
+  all: "({count} campi)",
   signals: {
     generated: "Il file dice che questa immagine è stata generata da un modello o da un algoritmo ({detail}).",
     composite: "Il file dice che questa immagine è composta di parti, alcune generate o sintetiche ({detail}).",
