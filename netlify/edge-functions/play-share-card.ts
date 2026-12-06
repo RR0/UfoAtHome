@@ -124,11 +124,11 @@ export class PlayShareCard {
    */
   static cardOf(json: Record<string, unknown>, url: string, language: string): RecordingCard {
     const isCase = PlayShareCard.isCase(json)
-    const observer = json.observer as { title?: string, lastName?: string, firstNames?: string[], id?: string } | undefined
+    const observer = json.observer as { title?: unknown, lastName?: string, firstNames?: string[], id?: string } | undefined
     const fullName = observer && [...(observer.firstNames ?? []), observer.lastName].filter(Boolean).join(" ")
     const fileName = decodeURIComponent(new URL(url).pathname.split("/").pop() ?? "").replace(/\.json$/, "")
-    const title = (isCase ? PlayShareCard.text(json.title) || PlayShareCard.text(json.id) : undefined)
-      || PlayShareCard.text(observer?.title) || PlayShareCard.text(fullName) || PlayShareCard.text(observer?.id)
+    const title = (isCase ? PlayShareCard.name(json.title, language) || PlayShareCard.text(json.id) : undefined)
+      || PlayShareCard.name(observer?.title, language) || PlayShareCard.text(fullName) || PlayShareCard.text(observer?.id)
       || PlayShareCard.text(json.id) || PlayShareCard.text(fileName)
     return {
       title,
@@ -209,6 +209,13 @@ export class PlayShareCard {
 
   private static text(value: unknown): string | undefined {
     return typeof value === "string" && value.trim() !== "" ? value.trim() : undefined
+  }
+
+  /** A name as a file says it, plain or in several languages: in the page's language, then English, then any. */
+  private static name(said: unknown, language: string): string | undefined {
+    if (typeof said !== "object" || said === null) return PlayShareCard.text(said)
+    const texts = said as Record<string, unknown>
+    return PlayShareCard.text(texts[language]) ?? PlayShareCard.text(texts.en) ?? Object.values(texts).map(PlayShareCard.text).find(Boolean)
   }
 
   /** A said text in the page's language, then English, then any; its first paragraph, cut at a word. */

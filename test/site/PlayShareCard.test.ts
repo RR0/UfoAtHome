@@ -48,6 +48,16 @@ describe("PlayShareCard", () => {
     expect(card).toMatchObject({ title: "Socorro", image: "https://rr0.org/ufo/Socorro/portrait.jpg" })
   })
 
+  it("names a case, or an observer, said in several languages in the page's language, then English", () => {
+    const title = { en: "Phantom airships and Betelgeuse (1896-1897)", fr: "Les dirigeables fantômes et Bételgeuse (1896-1897)" }
+    expect(PlayShareCard.cardOf({ id: "Airships", title, events: [] }, "https://ufoathome.org/demo-data/airships-1897/case.json", "fr").title)
+      .toBe("Les dirigeables fantômes et Bételgeuse (1896-1897)")
+    expect(PlayShareCard.cardOf({ id: "Airships", title, events: [] }, "https://ufoathome.org/demo-data/airships-1897/case.json", "it").title)
+      .toBe("Phantom airships and Betelgeuse (1896-1897)")
+    const crowd = { title: { en: "The crowd of Davis Street", fr: "La foule de Davis Street" } }
+    expect(PlayShareCard.cardOf({ observer: crowd }, "https://a.org/x.json", "fr").title).toBe("La foule de Davis Street")
+  })
+
   it("says of an account without summary who saw it, in which case and when", () => {
     const time = { year: 2024, month: 8, day: 12, hour: 22, minute: 30 }
     const named = PlayShareCard.cardOf({ observer: { title: "Anne Martin" }, time }, "https://rr0.org/science/crypto/ufo/enquete/dossier/Cussac/sighting.json", "fr")

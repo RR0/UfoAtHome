@@ -26,18 +26,26 @@ export class RecordingTitle {
   /**
    * The page script's `titleOf(sighting, source)`, which needs a `demoTitles` in scope.
    *
+   * A title said in several languages is read in the page's (`<html lang>`), then English, then any.
+   *
    * A case by its title, because that is the name a case is filed and argued under; a recording by its observer's name, since an account is
    * known by who gave it (it does not name its case); then its own id, and the file's own name last, which at least distinguishes one
    * recording from another. A recording that says none of these has no name, and the page keeps its general title, which is then the accurate one.
    */
-  static readonly SCRIPT = `const titleOf = (sighting, source) => {
+  static readonly SCRIPT = `// A name as a file says it, plain or in several languages: in the page's language, then English, then any.
+const nameOf = said => {
+  const text = value => typeof value === "string" && value.trim() !== "" ? value.trim() : undefined
+  if (!said || typeof said !== "object") return text(said)
+  return text(said[document.documentElement.lang]) || text(said.en) || Object.values(said).map(text).find(Boolean)
+}
+const titleOf = (sighting, source) => {
   const known = source && demoTitles[new URL(source, location.href).pathname]
   if (known) return known
   // A case (a case.json with its events, and no timeline of its own) is named by its title.
-  if (sighting && Array.isArray(sighting.events) && !sighting.timeline) return sighting.title || sighting.id || undefined
+  if (sighting && Array.isArray(sighting.events) && !sighting.timeline) return nameOf(sighting.title) || sighting.id || undefined
   const observer = sighting && sighting.observer
   const fullName = observer && [...(observer.firstNames || []), observer.lastName].filter(Boolean).join(" ")
-  return (observer && (observer.title || fullName || observer.id))
+  return (observer && (nameOf(observer.title) || fullName || observer.id))
     || (sighting && sighting.id)
     || (source && decodeURIComponent(source.split("/").pop() || "").replace(/\\.json$/, ""))
     || undefined
