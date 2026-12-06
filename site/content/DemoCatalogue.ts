@@ -283,6 +283,20 @@ export class DemoCatalogue {
           }
         },
         {
+          id: "gavarnie-2026",
+          src: "/demo-data/observer-gavarnie-2026.json",
+          // Drafted by AI in the observation editor from the GEIPAN's published documents; the case adds the reading they give.
+          playSrc: "/demo-data/case-gavarnie-2026.json",
+          title: { en: "Gavarnie-Gèdre, 2026", fr: "Gavarnie-Gèdre, 2026", es: "Gavarnie-Gèdre, 2026", it: "Gavarnie-Gèdre, 2026" },
+          titleIsName: true,
+          blurb: {
+            en: "3 September 2026, about 13:00, at the 2,800 m summit of the Piméné. A hiker and his son see a wingless \"tic-tac\" cross slowly and silently from their left to above the Pic du Midi. Imported by AI: the observation editor drafted the whole account, places and directions looked up, from the GEIPAN's questionnaire and investigation annex, and added their reading to the case: the Airbus Beluga XL of flight BGA161Y, 17 km away.",
+            fr: "3 septembre 2026, vers 13 h, au sommet du Piméné, à 2 800 m. Un randonneur et son fils voient un « tic-tac » sans ailes passer lentement et sans bruit de leur gauche jusqu'au-dessus du pic du Midi. Importé par IA : l'éditeur d'observation a rédigé tout le récit, lieux et directions cherchés, d'après le questionnaire et l'annexe d'enquête du GEIPAN, et ajouté leur lecture au dossier : l'Airbus Beluga XL du vol BGA161Y, à 17 km.",
+            es: "3 de septiembre de 2026, hacia las 13:00, en la cima del Piméné, a 2.800 m. Un excursionista y su hijo ven un «tic-tac» sin alas pasar despacio y sin ruido desde su izquierda hasta encima del Pic du Midi. Importado por IA: el editor de observación redactó todo el relato, lugares y direcciones buscados, a partir del cuestionario y del anexo de investigación del GEIPAN, y añadió su lectura al caso: el Airbus Beluga XL del vuelo BGA161Y, a 17 km.",
+            it: "3 settembre 2026, verso le 13:00, in cima al Piméné, a 2.800 m. Un escursionista e suo figlio vedono un «tic-tac» senza ali passare lentamente e senza rumore dalla loro sinistra fin sopra il Pic du Midi. Importato con l'IA: l'editor di osservazione ha redatto tutto il racconto, luoghi e direzioni cercati, dal questionario e dall'allegato d'indagine del GEIPAN, e ha aggiunto la loro lettura al caso: l'Airbus Beluga XL del volo BGA161Y, a 17 km."
+          }
+        },
+        {
           id: "trans-en-provence",
           src: "/demo-data/observer-trans-en-provence.json",
           playSrc: "/demo-data/case-trans-en-provence.json",

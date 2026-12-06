@@ -1,0 +1,293 @@
+{
+ "version": 5,
+ "time": "2026-09-03T13:00~",
+ "durationSeconds": 300,
+ "utcOffsetHours": 2,
+ "timeZone": "Europe/Paris",
+ "place": {
+  "name": "Pic du Piméné, Gavarnie-Gèdre, Hautes-Pyrénées, Occitanie, France",
+  "said": "Sommet du Piméné ; « Au sommet du Piméné en regardant vers Tarbes »",
+  "locations": [
+   {
+    "value": {
+     "lat": 42.7356146,
+     "lng": 0.021642
+    },
+    "basis": "derived",
+    "rationale": "Seule correspondance du géocodeur pour « Piméné » (Gavarnie-Gèdre). Le relief y donne 2781 m, plus haut que les points voisins sondés (2649-2725 m à 100-150 m autour) : c'est bien le sommet, que le témoin dit à 2 800 m (2 801 m IGN) ; l'écart de 20 m tient au lissage du relief.",
+    "source": {
+     "tool": "find_place"
+    }
+   }
+  ]
+ },
+ "summary": "Au sommet du pic du Piméné, vers 13 h, un randonneur et son fils voient passer lentement, sans bruit et en ligne droite, une forme de « tic-tac » sans ailes, de leur gauche vers le pic du Midi ; il en prend deux photos avec son téléphone.",
+ "observerTrack": {
+  "keyframes": [
+   {
+    "t": 0,
+    "pose": {
+     "lat": {
+      "value": 42.7356146,
+      "basis": "derived",
+      "rationale": "Sommet du Piméné, correspondance « Piméné » du géocodeur (voir place).",
+      "source": {
+       "tool": "find_place"
+      }
+     },
+     "lng": {
+      "value": 0.021642,
+      "basis": "derived",
+      "rationale": "Sommet du Piméné, correspondance « Piméné » du géocodeur (voir place).",
+      "source": {
+       "tool": "find_place"
+      }
+     },
+     "elevationM": {
+      "value": 0,
+      "basis": "assumed",
+      "rationale": "Debout au sol supposé ; le témoin mangeait (B1), peut-être assis, ce qu'il ne précise pas."
+     },
+     "headingDeg": {
+      "value": 4.7,
+      "basis": "derived",
+      "rationale": "« Au sommet du Piméné en regardant vers Tarbes » : azimut de Tarbes depuis le sommet, 4,7°.",
+      "source": {
+       "document": "Questionnaire technique GEIPAN",
+       "at": "B2"
+      }
+     },
+     "pitchDeg": {
+      "value": 0,
+      "basis": "assumed",
+      "rationale": "Regard vers Tarbes, à l'horizon : rien n'est dit de son inclinaison."
+     },
+     "fovDeg": {
+      "value": 60,
+      "basis": "assumed",
+      "rationale": "Champ vertical usuel de l'œil nu."
+     }
+    }
+   },
+   {
+    "t": 500,
+    "pose": {
+     "headingDeg": {
+      "value": 320,
+      "basis": "assumed",
+      "rationale": "Tête tournée vers le phénomène aperçu « sur notre gauche » ; le mouvement de tête n'est pas décrit."
+     },
+     "pitchDeg": {
+      "value": 10,
+      "basis": "assumed",
+      "rationale": "Regard posé sur la hauteur supposée du phénomène."
+     },
+     "lat": 42.7356146,
+     "lng": 0.021642,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 300000,
+    "pose": {
+     "headingDeg": {
+      "value": 23.6,
+      "basis": "assumed",
+      "rationale": "Le regard suit le phénomène jusqu'au-dessus du pic du Midi ; le suivi n'est pas décrit."
+     },
+     "pitchDeg": {
+      "value": 10,
+      "basis": "assumed",
+      "rationale": "Même hauteur supposée que le phénomène."
+     },
+     "lat": 42.7356146,
+     "lng": 0.021642,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   }
+  ]
+ },
+ "weatherTrack": {
+  "keyframes": [
+   {
+    "t": 0,
+    "weather": {
+     "cloudCover": 0,
+     "cloudDarkness": 0,
+     "precipitationType": "none",
+     "precipitationIntensity": 0,
+     "windDirectionDeg": 0,
+     "windSpeed": 0,
+     "storm": false
+    }
+   }
+  ]
+ },
+ "soundTrack": {
+  "keyframes": [
+   {
+    "t": 0,
+    "sound": {
+     "kind": "none"
+    }
+   }
+  ]
+ },
+ "decor": [],
+ "instrument": "eye",
+ "lightPollution": {
+  "value": 21.85,
+  "basis": "derived",
+  "rationale": "World Atlas of the artificial night sky brightness (Falchi et al. 2016, doi:10.1126/sciadv.1600377; data doi:10.5880/GFZ.1.4.2016.001, CC BY-NC 4.0), at 42.7375, 0.0208: 25 µcd/m² artificial over the natural 171"
+ },
+ "id": "gavarnie-2026-beluga",
+ "sources": [
+  {
+   "title": "Questionnaire technique GEIPAN – Gavarnie-Gèdre (65), 03.09.2026",
+   "url": "https://www.cnes-geipan.fr/sites/default/files/Questionnaire%20technique-R392.pdf",
+   "publication": {
+    "publisher": "CNES / GEIPAN",
+    "time": "2026-09-05"
+   }
+  },
+  {
+   "title": "Compte rendu d'enquête – Annexe d'enquête, Gavarnie-Gèdre (65), 03.09.2026",
+   "authors": [
+    "GEIPAN"
+   ],
+   "url": "https://www.cnes-geipan.fr/sites/default/files/Annexe%20enquete.pdf",
+   "publication": {
+    "publisher": "CNES / GEIPAN",
+    "time": "2026-10-02"
+   }
+  }
+ ],
+ "tags": [
+  "interpretation"
+ ],
+ "timeline": {
+  "keyframes": [],
+  "order": [],
+  "groups": []
+ },
+ "interpretation": {
+  "title": "Avion cargo Airbus Beluga XL, vol BGA161Y (classement A)",
+  "bodies": [
+   {
+    "id": "beluga",
+    "title": "Airbus A330-743L Beluga XL (F-GXLI), vol BGA161Y",
+    "explains": [
+     "pan"
+    ],
+    "model": {
+     "id": "amvlab-a350"
+    },
+    "sound": {
+     "kind": "airliner-wide"
+    },
+    "track": [
+     {
+      "t": 0,
+      "eastM": {
+       "value": -25326,
+       "basis": "assumed",
+       "rationale": "Extrapolé en ligne droite 150 s avant l'instant de la photo, à la vitesse sol (770 km/h = 213,9 m/s) et à la route (53°) relevées par le GEIPAN sur FR24.",
+       "source": {
+        "document": "Annexe d'enquête GEIPAN",
+        "at": "p. 3, capture FR24"
+       }
+      },
+      "northM": {
+       "value": -2478,
+       "basis": "assumed",
+       "rationale": "Voir eastM."
+      },
+      "altitudeM": {
+       "value": 7398,
+       "basis": "assumed",
+       "rationale": "5691 m à l'instant de la photo, plus 150 s de descente à 11,38 m/s (FR24).",
+       "source": {
+        "document": "Annexe d'enquête GEIPAN",
+        "at": "p. 3, capture FR24"
+       }
+      },
+      "sizeM": {
+       "value": {
+        "lengthM": 63.1,
+        "widthM": 60.3,
+        "heightM": 18.9
+       },
+       "basis": "derived",
+       "rationale": "Longueur 63,1 m donnée par l'annexe (AEROWEB) ; envergure 60,3 m et hauteur 18,9 m d'après la fiche publiée par Airbus. Modèle A350 du catalogue (le plus proche) mis à cette taille.",
+       "source": {
+        "document": "Annexe d'enquête GEIPAN",
+        "at": "p. 5"
+       }
+      },
+      "attitude": {
+       "headingDeg": {
+        "value": 53,
+        "basis": "derived",
+        "rationale": "Route 53° (FR24).",
+        "source": {
+         "document": "Annexe d'enquête GEIPAN",
+         "at": "p. 3, capture FR24"
+        }
+       }
+      }
+     },
+     {
+      "t": 150000,
+      "eastM": {
+       "value": 294,
+       "basis": "derived",
+       "rationale": "Instant de la photo placé à 150 s (supposé). Verticale de l'avion à 16,83 km du sommet (règle de la carte, annexe p. 4), relèvement ≈ 1° lu à l'œil sur la carte de l'annexe p. 3 (les deux punaises jaunes sont presque l'une au-dessus de l'autre) : 16830·sin1° ≈ 294 m.",
+       "source": {
+        "document": "Annexe d'enquête GEIPAN",
+        "at": "p. 3-4"
+       }
+      },
+      "northM": {
+       "value": 16827,
+       "basis": "derived",
+       "rationale": "16830·cos1°.",
+       "source": {
+        "document": "Annexe d'enquête GEIPAN",
+        "at": "p. 3-4"
+       }
+      },
+      "altitudeM": {
+       "value": 5691,
+       "basis": "derived",
+       "rationale": "Altitude barométrique FR24 8472 m moins le sol au sommet (2781 m) : 5691 m au-dessus du sol de l'origine. L'altitude GPS FR24 est 9182 m.",
+       "source": {
+        "document": "Annexe d'enquête GEIPAN",
+        "at": "p. 3-4"
+       }
+      }
+     },
+     {
+      "t": 300000,
+      "eastM": {
+       "value": 25914,
+       "basis": "assumed",
+       "rationale": "Extrapolé en ligne droite 150 s après l'instant de la photo (213,9 m/s, route 53°)."
+      },
+      "northM": {
+       "value": 36132,
+       "basis": "assumed",
+       "rationale": "Voir eastM."
+      },
+      "altitudeM": {
+       "value": 3984,
+       "basis": "assumed",
+       "rationale": "Descente de 11,38 m/s maintenue 150 s."
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

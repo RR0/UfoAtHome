@@ -1,0 +1,387 @@
+{
+ "version": 5,
+ "time": "2026-09-03T13:00~",
+ "durationSeconds": 300,
+ "utcOffsetHours": 2,
+ "timeZone": "Europe/Paris",
+ "place": {
+  "name": "Pic du Piméné, Gavarnie-Gèdre, Hautes-Pyrénées, Occitanie, France",
+  "said": "Sommet du Piméné ; « Au sommet du Piméné en regardant vers Tarbes »",
+  "locations": [
+   {
+    "value": {
+     "lat": 42.7356146,
+     "lng": 0.021642
+    },
+    "basis": "derived",
+    "rationale": "Seule correspondance du géocodeur pour « Piméné » (Gavarnie-Gèdre). Le relief y donne 2781 m, plus haut que les points voisins sondés (2649-2725 m à 100-150 m autour) : c'est bien le sommet, que le témoin dit à 2 800 m (2 801 m IGN) ; l'écart de 20 m tient au lissage du relief.",
+    "source": {
+     "tool": "find_place"
+    }
+   }
+  ]
+ },
+ "account": {
+  "source": "questionnaire",
+  "observersRelation": "family",
+  "activity": "leisure",
+  "conditions": {
+   "delayDays": {
+    "value": 2,
+    "basis": "derived",
+    "rationale": "Observation le 03/09/2026, questionnaire signé le 05/09/2026.",
+    "source": {
+     "document": "Questionnaire technique GEIPAN",
+     "at": "p. 12 et p. 14 (signature)"
+    }
+   },
+   "word": "object"
+  }
+ },
+ "sources": [
+  {
+   "title": "Questionnaire technique GEIPAN – Gavarnie-Gèdre (65), 03.09.2026",
+   "url": "https://www.cnes-geipan.fr/sites/default/files/Questionnaire%20technique-R392.pdf",
+   "publication": {
+    "publisher": "CNES / GEIPAN",
+    "time": "2026-09-05"
+   }
+  },
+  {
+   "title": "Compte rendu d'enquête – Annexe d'enquête, Gavarnie-Gèdre (65), 03.09.2026",
+   "authors": [
+    "GEIPAN"
+   ],
+   "url": "https://www.cnes-geipan.fr/sites/default/files/Annexe%20enquete.pdf",
+   "publication": {
+    "publisher": "CNES / GEIPAN",
+    "time": "2026-10-02"
+   }
+  }
+ ],
+ "description": "Mon fils et moi sommes allés marcher à Gavarnie pour faire le Piméné, le jeudi 3 septembre. Arrivés au sommet à 2 800 m, vers 13 h, nous avons aperçu ce que nous pensions être un avion sur notre gauche, quand nous regardions dans la direction de Tarbes. Il n’y avait aucun bruit et j’ai donc supposé que l’avion était haut. Puis j’ai réalisé que l'objet n'était pas haut par rapport à nous, peut-être à 100-200 m de hauteur par rapport à nous. Cela n’avait aucune aile, une forme de tic-tac et aucun bruit, vol lent. En regardant vers Tarbes, cela est venu de notre gauche et c’est reparti vers un pic où il y a une antenne sur notre droite. Une fois que je me suis rendu compte de la bizarrerie de la chose, j’ai pris deux photos que je vous joins. J’ai appelé hier la gendarmerie de Luz-Saint-Sauveur pour rapporter ce que nous avons vu. La durée de l'observation a du être de cinq minutes au maximum.",
+ "summary": "Au sommet du pic du Piméné, vers 13 h, un randonneur et son fils voient passer lentement, sans bruit et en ligne droite, une forme de « tic-tac » sans ailes, de leur gauche vers le pic du Midi ; il en prend deux photos avec son téléphone.",
+ "tags": [
+  "aerial observation",
+  "photograph",
+  "GEIPAN A"
+ ],
+ "timeline": {
+  "keyframes": [
+   {
+    "t": 0,
+    "shapes": [
+     {
+      "sourceId": "pan",
+      "shape": {
+       "kind": "oval",
+       "bounds": {
+        "x": 54.099178170850095,
+        "y": 113.34391379492638,
+        "width": 1.3397999999999999,
+        "height": 0.33599999999999997
+       },
+       "color": {
+        "value": "#e6e6e6",
+        "basis": "derived",
+        "rationale": "Couleur dite « Claire avec peut être des parties plus sombres » : rendue par un gris très clair ; les parties plus sombres ne sont pas dessinées.",
+        "source": {
+         "document": "Questionnaire technique GEIPAN",
+         "at": "C3"
+        }
+       },
+       "angle": 0,
+       "transparency": 0,
+       "haloScale": 0,
+       "selected": false,
+       "title": "tic-tac",
+       "angular": {
+        "widthDeg": {
+         "value": 0.22329999999999997,
+         "basis": "measured",
+         "rationale": "Taille angulaire du phénomène mesurée par le GEIPAN avec IPACO sur la photo du témoin (annexe d'enquête p. 5 : « 0,2233 degrés »). Mesure d'un instant (la photo) ; tenue sur toute l'observation, le témoin ne décrivant aucun changement de taille. Environ 4 pixels à 60° de champ : à peine visible, laissé tel quel.",
+         "how": "instrument",
+         "source": {
+          "tool": "IPACO"
+         }
+        },
+        "heightDeg": {
+         "value": 0.056,
+         "basis": "derived",
+         "rationale": "Proportions données par le témoin (« 30 à 50m de longueur peut être 10m de hauteur », C6) : rapport hauteur/longueur 1/3 à 1/5, pris à 1/4 de la largeur mesurée par IPACO : 0,2233/4 = 0,056°.",
+         "source": {
+          "document": "Questionnaire technique GEIPAN",
+          "at": "C6"
+         }
+        }
+       },
+       "aim": {
+        "azimuthDeg": {
+         "value": 320,
+         "basis": "derived",
+         "rationale": "« Si le nord est Tarbes, l'objet est venu du nord ouest » et « cela est venu de notre gauche » en regardant vers Tarbes. Tarbes (find_place, 43.2329 N 0.0781 E) est à l'azimut 4,7° du sommet ; « nord-ouest » dans ce repère = 4,7 − 45 ≈ 320°.",
+         "source": {
+          "document": "Questionnaire technique GEIPAN",
+          "at": "C9"
+         }
+        },
+        "altitudeDeg": {
+         "value": 10,
+         "basis": "assumed",
+         "rationale": "Aucune hauteur angulaire donnée (C10 : « 100 à 200m », une hauteur en mètres) ; le témoin la dit constante et le phénomène finit « au dessus du pic du midi », proche de l'horizon vu du Piméné : 10° choisis, bas et plausibles."
+        }
+       }
+      }
+     }
+    ]
+   },
+   {
+    "t": 300000,
+    "shapes": [
+     {
+      "sourceId": "pan",
+      "shape": {
+       "kind": "oval",
+       "bounds": {
+        "x": 319.3301,
+        "y": 179.832,
+        "width": 1.3397999999999999,
+        "height": 0.33599999999999997
+       },
+       "color": "#e6e6e6",
+       "angle": 0,
+       "transparency": 0,
+       "haloScale": 0,
+       "selected": false,
+       "title": "tic-tac",
+       "angular": {
+        "widthDeg": 0.22329999999999997,
+        "heightDeg": 0.056
+       },
+       "aim": {
+        "azimuthDeg": {
+         "value": 23.6,
+         "basis": "derived",
+         "rationale": "Fin : « Sud est, au dessus du pic du midi, on ne le voyait plus » ; « reparti vers un pic où il y a une antenne sur notre droite ». Pic du Midi de Bigorre (find_place, 42.9368 N 0.1416 E, 2846 m) : azimut 23,6° à 24,4 km du sommet. Le point de repère nommé est retenu plutôt que « sud est », qui ne lui correspond pas.",
+         "source": {
+          "document": "Questionnaire technique GEIPAN",
+          "at": "C11"
+         }
+        },
+        "altitudeDeg": {
+         "value": 10,
+         "basis": "assumed",
+         "rationale": "Hauteur dite constante (C12, « La hauteur est resté constante ») : même valeur supposée qu'au début ; « au dessus du pic du midi » ne dit que plus de ~0,1° (hauteur du pic sur l'horizon)."
+        }
+       }
+      }
+     }
+    ]
+   }
+  ],
+  "order": [
+   "pan"
+  ],
+  "groups": [],
+  "span": 300000
+ },
+ "observerTrack": {
+  "keyframes": [
+   {
+    "t": 0,
+    "pose": {
+     "lat": {
+      "value": 42.7356146,
+      "basis": "derived",
+      "rationale": "Sommet du Piméné, correspondance « Piméné » du géocodeur (voir place).",
+      "source": {
+       "tool": "find_place"
+      }
+     },
+     "lng": {
+      "value": 0.021642,
+      "basis": "derived",
+      "rationale": "Sommet du Piméné, correspondance « Piméné » du géocodeur (voir place).",
+      "source": {
+       "tool": "find_place"
+      }
+     },
+     "elevationM": {
+      "value": 0,
+      "basis": "assumed",
+      "rationale": "Debout au sol supposé ; le témoin mangeait (B1), peut-être assis, ce qu'il ne précise pas."
+     },
+     "headingDeg": {
+      "value": 4.7,
+      "basis": "derived",
+      "rationale": "« Au sommet du Piméné en regardant vers Tarbes » : azimut de Tarbes depuis le sommet, 4,7°.",
+      "source": {
+       "document": "Questionnaire technique GEIPAN",
+       "at": "B2"
+      }
+     },
+     "pitchDeg": {
+      "value": 0,
+      "basis": "assumed",
+      "rationale": "Regard vers Tarbes, à l'horizon : rien n'est dit de son inclinaison."
+     },
+     "fovDeg": {
+      "value": 60,
+      "basis": "assumed",
+      "rationale": "Champ vertical usuel de l'œil nu."
+     }
+    }
+   },
+   {
+    "t": 500,
+    "pose": {
+     "headingDeg": {
+      "value": 320,
+      "basis": "assumed",
+      "rationale": "Tête tournée vers le phénomène aperçu « sur notre gauche » ; le mouvement de tête n'est pas décrit."
+     },
+     "pitchDeg": {
+      "value": 10,
+      "basis": "assumed",
+      "rationale": "Regard posé sur la hauteur supposée du phénomène."
+     },
+     "lat": 42.7356146,
+     "lng": 0.021642,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 300000,
+    "pose": {
+     "headingDeg": {
+      "value": 23.6,
+      "basis": "assumed",
+      "rationale": "Le regard suit le phénomène jusqu'au-dessus du pic du Midi ; le suivi n'est pas décrit."
+     },
+     "pitchDeg": {
+      "value": 10,
+      "basis": "assumed",
+      "rationale": "Même hauteur supposée que le phénomène."
+     },
+     "lat": 42.7356146,
+     "lng": 0.021642,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   }
+  ]
+ },
+ "weatherTrack": {
+  "keyframes": [
+   {
+    "t": 0,
+    "weather": {
+     "cloudCover": 0,
+     "cloudDarkness": 0,
+     "precipitationType": "none",
+     "precipitationIntensity": 0,
+     "windDirectionDeg": 0,
+     "windSpeed": 0,
+     "storm": false
+    }
+   }
+  ]
+ },
+ "soundTrack": {
+  "keyframes": [
+   {
+    "t": 0,
+    "sound": {
+     "kind": "none"
+    }
+   }
+  ]
+ },
+ "decor": [],
+ "instrument": "eye",
+ "lightPollution": {
+  "value": 21.85,
+  "basis": "derived",
+  "rationale": "World Atlas of the artificial night sky brightness (Falchi et al. 2016, doi:10.1126/sciadv.1600377; data doi:10.5880/GFZ.1.4.2016.001, CC BY-NC 4.0), at 42.7375, 0.0208: 25 µcd/m² artificial over the natural 171"
+ },
+ "interpretation": {
+  "title": "Objet artificiel inexpliqué en forme de tic-tac, 30 à 50 m de long, 100 à 200 m au-dessus des observateurs",
+  "bodies": [
+   {
+    "id": "objet-temoin",
+    "title": "Objet en forme de tic-tac (estimation du témoin)",
+    "explains": [
+     "pan"
+    ],
+    "model": {
+     "id": "ufoathome-chiles-craft"
+    },
+    "track": [
+     {
+      "t": 0,
+      "eastM": {
+       "value": -547,
+       "basis": "assumed",
+       "rationale": "Aucune distance donnée. Placé dans la direction du début (az. 320°) à la distance horizontale où une hauteur de 150 m au-dessus du témoin se voit sous les 10° supposés : 150/tan10° ≈ 851 m."
+      },
+      "northM": {
+       "value": 652,
+       "basis": "assumed",
+       "rationale": "Voir eastM : 851 m à l'azimut 320°."
+      },
+      "altitudeM": {
+       "value": 150,
+       "rationale": "Milieu de « peut-être à 100-200 m de hauteur par rapport à nous ».",
+       "source": {
+        "document": "Questionnaire technique GEIPAN",
+        "at": "récit libre et C10"
+       }
+      },
+      "sizeM": {
+       "value": {
+        "lengthM": 40,
+        "widthM": 10,
+        "heightM": 10
+       },
+       "rationale": "« 30 à 50m de longueur peut être 10m de hauteur » : milieu de la fourchette pour la longueur ; largeur non dite, prise égale à la hauteur.",
+       "source": {
+        "document": "Questionnaire technique GEIPAN",
+        "at": "C6"
+       }
+      },
+      "attitude": {
+       "headingDeg": {
+        "value": 82,
+        "basis": "derived",
+        "rationale": "Direction de la ligne droite (C13) entre les deux positions placées."
+       }
+      }
+     },
+     {
+      "t": 300000,
+      "eastM": {
+       "value": 341,
+       "basis": "assumed",
+       "rationale": "Même distance supposée (851 m) à l'azimut 23,6° du pic du Midi, hauteur constante."
+      },
+      "northM": {
+       "value": 780,
+       "basis": "assumed",
+       "rationale": "Voir eastM."
+      },
+      "altitudeM": {
+       "value": 150,
+       "rationale": "Hauteur dite constante (C12).",
+       "source": {
+        "document": "Questionnaire technique GEIPAN",
+        "at": "C12"
+       }
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "id": "gavarnie-2026"
+}

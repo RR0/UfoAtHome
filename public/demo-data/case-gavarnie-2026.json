@@ -1,0 +1,35 @@
+{
+ "id": "gavarnie-2026",
+ "title": "Gavarnie-Gèdre, 2026",
+ "summary": {
+  "en": "3 September 2026, about 13:00, at the summit of the Piméné (Hautes-Pyrénées). A hiker and his son watch a wingless, silent \"tic-tac\" shape cross slowly from their left to above the Pic du Midi. Drafted by AI from the GEIPAN questionnaire and investigation annex, with the GEIPAN reading: the Airbus Beluga XL of flight BGA161Y.",
+  "fr": "3 septembre 2026, vers 13 h, au sommet du Piméné (Hautes-Pyrénées). Un randonneur et son fils voient une forme de « tic-tac » sans ailes ni bruit passer lentement de leur gauche jusqu’au-dessus du pic du Midi. Rédigé par IA d’après le questionnaire et l’annexe d’enquête du GEIPAN, avec la lecture du GEIPAN : l’Airbus Beluga XL du vol BGA161Y."
+ },
+ "time": "2026-09-03 13:00",
+ "events": [
+  {
+   "type": "event",
+   "eventType": "sighting",
+   "id": "hikers",
+   "time": "2026-09-03 13:00",
+   "title": "Gavarnie-Gèdre, 2026",
+   "url": "observer-gavarnie-2026.json"
+  },
+  {
+   "type": "event",
+   "eventType": "sighting",
+   "interpretationOf": "hikers",
+   "time": "2026-10-02",
+   "by": [
+    {
+     "title": "GEIPAN"
+    }
+   ],
+   "title": {
+    "en": "Airbus Beluga XL cargo aircraft, flight BGA161Y (GEIPAN class A)",
+    "fr": "Avion cargo Airbus Beluga XL, vol BGA161Y (classement A du GEIPAN)"
+   },
+   "url": "interpretation-gavarnie-2026-beluga.json"
+  }
+ ]
+}
