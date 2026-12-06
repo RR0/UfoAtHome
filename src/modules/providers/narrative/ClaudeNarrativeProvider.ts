@@ -222,7 +222,9 @@ export class ClaudeNarrativeProvider implements NarrativeProvider {
         tools,
         // Not a forced tool_choice: an instruction plus a single allowed tool gets the same answer
         // without depending on how forcing interacts with the model's own thinking.
-        tool_choice: { type: "auto", disable_parallel_tool_use: true }
+        // Parallel calls left allowed when pages are read: web_fetch filters what it reads with code
+        // run on the server, which the API refuses alongside disable_parallel_tool_use.
+        tool_choice: request.pages?.length ? { type: "auto" } : { type: "auto", disable_parallel_tool_use: true }
       }, signal)
       // The server stopped a long turn of fetches halfway: sent back as it is, it carries on.
       if (message.stop_reason === "pause_turn" && resumes++ < MAX_RESUMES) {
@@ -242,12 +244,16 @@ export class ClaudeNarrativeProvider implements NarrativeProvider {
         { role: "assistant", content: message.content },
         {
           role: "user",
-          content: [{
+          // Every client call of the reply answered, as the API requires: the one checked with its
+          // problems, any other (a second submit_recording in parallel) told that only one counts.
+          content: message.content.flatMap((block): Anthropic.ToolResultBlockParam[] => block.type !== "tool_use" ? [] : [{
             type: "tool_result",
-            tool_use_id: call.id,
+            tool_use_id: block.id,
             is_error: true,
-            content: `${problems.length} problem(s); correct them and call submit_recording again with the whole recording:\n${problems.slice(0, 60).join("\n")}`
-          }]
+            content: block.id === call.id
+              ? `${problems.length} problem(s); correct them and call submit_recording again with the whole recording:\n${problems.slice(0, 60).join("\n")}`
+              : "Only one recording is read per reply: the first one."
+          }])
         }
       )
     }

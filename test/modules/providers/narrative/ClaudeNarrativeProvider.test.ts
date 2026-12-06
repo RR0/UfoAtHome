@@ -95,6 +95,9 @@ describe("ClaudeNarrativeProvider", () => {
     replies = [submitting({ id: "a" })]
     await new ClaudeNarrativeProvider().draft({ ask: "", pages: ["https://example.org/case/42"], settings })
     expect(calls[1].tools).toEqual(expect.arrayContaining([expect.objectContaining({ type: "web_fetch_20260209", name: "web_fetch" })]))
+    // The API refuses disable_parallel_tool_use beside web_fetch's server-side filtering.
+    expect(calls[0].tool_choice).toEqual({ type: "auto", disable_parallel_tool_use: true })
+    expect(calls[1].tool_choice).toEqual({ type: "auto" })
     const content = (calls[1].messages as { content: { text?: string }[] }[])[0].content
     expect(content.at(-1)!.text).toContain("https://example.org/case/42")
   })
