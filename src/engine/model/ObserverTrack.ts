@@ -492,9 +492,39 @@ export class ObserverTrack {
 
   static fromJSON(json: ObserverTrackJson): ObserverTrack {
     const track = new ObserverTrack()
-    for (const keyframe of json.keyframes) {
-      track.addKeyframe(keyframe.t, keyframe.pose, keyframe.viewOnly)
+    let before: ObserverPose | undefined
+    for (const keyframe of [...json.keyframes].sort((a, b) => a.t - b.t)) {
+      const pose = ObserverTrack.carriedOver(keyframe.pose, before)
+      track.addKeyframe(keyframe.t, pose, keyframe.viewOnly)
+      before = pose
     }
     return track
+  }
+
+  /**
+   * `pose` with what it leaves unsaid taken from the keyframe before: an observer who only turned their head is still where they
+   * stood, at the same height, with the same eyes. Without it a keyframe that gives a new heading alone blends a height of 0 with
+   * nothing, and the whole pose, from the place to the sky computed for it, goes NaN past the first instant. The place comes over
+   * whole (lat, lng, how they were said, an altitude flown) only when the keyframe states none of it, so that a new place is never
+   * half the old one. What may truly be unknown (a heading, a place nobody gave) stays unknown.
+   */
+  private static carriedOver(pose: ObserverPose, before: ObserverPose | undefined): ObserverPose {
+    if (!before) return pose
+    const placeUnsaid = pose.lat === undefined && pose.lng === undefined && pose.saidPosition === undefined
+    const place = placeUnsaid
+      ? {
+        ...(before.lat !== undefined ? { lat: before.lat } : {}),
+        ...(before.lng !== undefined ? { lng: before.lng } : {}),
+        ...(before.saidPosition !== undefined ? { saidPosition: before.saidPosition } : {}),
+        ...(before.altitudeM !== undefined && pose.altitudeM === undefined ? { altitudeM: before.altitudeM } : {})
+      }
+      : {}
+    return {
+      ...pose,
+      ...place,
+      elevationM: pose.elevationM ?? before.elevationM,
+      pitchDeg: pose.pitchDeg ?? before.pitchDeg,
+      fovDeg: pose.fovDeg ?? before.fovDeg
+    }
   }
 }

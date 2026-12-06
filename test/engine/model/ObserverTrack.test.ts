@@ -37,3 +37,28 @@ describe("A key that sets the view of its instant alone", () => {
     expect(again.allKeyframes.filter(keyframe => keyframe.viewOnly).length).toBe(1)
   })
 })
+
+describe("A keyframe that only says where the observer then looked", () => {
+  const track = ObserverTrack.fromJSON({
+    keyframes: [
+      { t: 0, pose: { lat: 42.75, lng: 0.03, elevationM: 0, headingDeg: 330, pitchDeg: 2, fovDeg: 60 } },
+      { t: 300000, pose: { headingDeg: 20 } as never }
+    ]
+  })
+
+  it("keeps the observer where they stood, at the same height, with the same eyes", () => {
+    const later = track.allKeyframes[1].pose
+    expect(later).toMatchObject({ lat: 42.75, lng: 0.03, elevationM: 0, headingDeg: 20, pitchDeg: 2, fovDeg: 60 })
+  })
+
+  it("never takes half of the place before: a new place given is the place", () => {
+    const moved = ObserverTrack.fromJSON({
+      keyframes: [
+        { t: 0, pose: { lat: 42.75, lng: 0.03, altitudeM: 3000, elevationM: 0, pitchDeg: 0, fovDeg: 60 } },
+        { t: 1000, pose: { lat: 43, elevationM: 0, pitchDeg: 0, fovDeg: 60 } }
+      ]
+    })
+    expect(moved.allKeyframes[1].pose.lng).toBeUndefined()
+    expect(moved.allKeyframes[1].pose.altitudeM).toBeUndefined()
+  })
+})
