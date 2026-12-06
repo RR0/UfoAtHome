@@ -147,6 +147,14 @@ export class RecordingRules {
    "observer".`
     },
     {
+      file: `\`observer\` says who saw it, and is always written, as far as the published case file shows and no further: a
+   private person is never named. \`title\` is their initials when the documents give them ("R. M."), otherwise the case's own
+   anonymised label ("Témoin 1", "the witness"); \`firstNames\` and \`lastName\` hold a name, or its initials, only for someone
+   already public or who agreed to be named. \`gender\` ("male", "female") when the documents state it or the observer's own
+   words show it, marked "derived" then. Their age and occupation go in \`account\` (\`observerAgeYears\`, \`observerOccupation\`
+   in their words, \`observerOccupationKind\`), only when the documents give them.`
+    },
+    {
       file: `Absent is not zero. An observer who says the thing was silent gets a \`soundTrack\` whose keyframe
    holds a sound of kind "none"; an account that never mentions sound gets no soundTrack. The same
    holds for the weather: \`weatherTrack\` states what the observer saw of the sky (cover, rain,

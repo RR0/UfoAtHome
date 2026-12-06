@@ -35,6 +35,17 @@ describe("RecordingRules", () => {
     for (const name of named) expect(fields).toContain(name)
   })
 
+  it("asks for the observer always, by initials or the case's own label, with only fields the format has", () => {
+    const file = RecordingRules.text()
+    expect(file).toContain("`observer` says who saw it, and is always written")
+    expect(file).toMatch(/a\s+private person is never named/)
+    const fields = Object.keys((schema as Record<string, { fields?: Record<string, unknown> }>).observer.fields ?? {})
+    for (const field of ["title", "firstNames", "lastName", "gender"]) {
+      expect(fields).toContain(field)
+      expect(file).toContain(`\`${field}\``)
+    }
+  })
+
   it("states what the format page used to get wrong", () => {
     const file = RecordingRules.text()
     expect(file).toContain("FRACTIONS of the box")
