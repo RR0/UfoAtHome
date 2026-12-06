@@ -32,6 +32,110 @@ export class RecordingValidator {
     ]
   }
 
+  /**
+   * What a recording drafted from an account must hold beyond that: its interpretation is the observer's own reading, so each body
+   * is seen where they said. Not asked of every file: a hypothesis that places a body elsewhere (a triangulation, a known aircraft)
+   * is how the gap with the account is shown, and the skill writes those.
+   */
+  readingProblems(recording: unknown): string[] {
+    return [...this.problems(recording), ...RecordingValidator.misdirectedBodies(recording)]
+  }
+
+  /** How far, in degrees, a body placed in the world may be seen from where the shape it explains was said to be. */
+  static readonly DIRECTION_TOLERANCE_DEG = 5
+
+  /**
+   * The bodies placed in the world (east, north, a height over the origin's ground) that the observer would not see where they said
+   * the shape the body explains was: a body read from the account is what the observer saw, so it is seen in their direction, at
+   * every instant both state.
+   * Checked only where the geometry is plain: an observer who stays put, a height over the origin's ground (`altitudeM`), and a
+   * keyframe of the body and one of the shape at the same instant. A body given by its direction (`azimuthDeg`/`altitudeDeg`) is
+   * where the observer looked by construction, and one over the relief (`altitudeAboveGroundM`, `onGround`) needs the relief.
+   */
+  private static misdirectedBodies(recording: unknown): string[] {
+    const bare = RecordingValidator.bare
+    if (!RecordingValidator.isObject(recording)) return []
+    const interpretation = bare(recording.interpretation)
+    const bodies = RecordingValidator.isObject(interpretation) ? bare(interpretation.bodies) : undefined
+    const timeline = bare(recording.timeline)
+    const keyframes = RecordingValidator.isObject(timeline) ? bare(timeline.keyframes) : undefined
+    const track = bare(recording.observerTrack)
+    const poses = (RecordingValidator.isObject(track) && Array.isArray(bare(track.keyframes)) ? bare(track.keyframes) as unknown[] : [])
+      .map(keyframe => RecordingValidator.isObject(keyframe) ? bare(keyframe.pose) : undefined)
+      .filter(RecordingValidator.isObject)
+    if (!Array.isArray(bodies) || !Array.isArray(keyframes)) return []
+    // An observer who moves is not where east and north are counted from, past the start.
+    const first = poses[0]
+    const stays = poses.every(pose => (pose.lat === undefined || bare(pose.lat) === bare(first.lat))
+      && (pose.lng === undefined || bare(pose.lng) === bare(first.lng)))
+    if (!stays) return []
+    const eyeM = (RecordingValidator.numberOf(first?.elevationM) ?? 0) + 1.6
+    const aims = new Map<string, { azimuthDeg: number, altitudeDeg: number }>()
+    for (const keyframe of keyframes) {
+      const t = RecordingValidator.isObject(keyframe) ? RecordingValidator.numberOf(keyframe.t) : undefined
+      const shapes = RecordingValidator.isObject(keyframe) ? bare(keyframe.shapes) : undefined
+      if (t === undefined || !Array.isArray(shapes)) continue
+      for (const entry of shapes) {
+        const shape = RecordingValidator.isObject(entry) ? bare(entry.shape) : undefined
+        const aim = RecordingValidator.isObject(shape) ? bare(shape.aim) : undefined
+        const azimuthDeg = RecordingValidator.isObject(aim) ? RecordingValidator.numberOf(aim.azimuthDeg) : undefined
+        const altitudeDeg = RecordingValidator.isObject(aim) ? RecordingValidator.numberOf(aim.altitudeDeg) : undefined
+        if (RecordingValidator.isObject(entry) && typeof entry.sourceId === "string" && azimuthDeg !== undefined && altitudeDeg !== undefined) {
+          aims.set(`${entry.sourceId}@${t}`, { azimuthDeg, altitudeDeg })
+        }
+      }
+    }
+    const problems: string[] = []
+    bodies.forEach((body, index) => {
+      const explains = RecordingValidator.isObject(body) ? bare(body.explains) : undefined
+      const keys = RecordingValidator.isObject(body) ? bare(body.track) : undefined
+      if (!Array.isArray(explains) || !Array.isArray(keys)) return
+      keys.forEach((key, k) => {
+        if (!RecordingValidator.isObject(key)) return
+        const t = RecordingValidator.numberOf(key.t)
+        const eastM = RecordingValidator.numberOf(key.eastM)
+        const northM = RecordingValidator.numberOf(key.northM)
+        const heightM = RecordingValidator.numberOf(key.altitudeM)
+        if (t === undefined || eastM === undefined || northM === undefined || heightM === undefined) return
+        if (key.azimuthDeg !== undefined || key.altitudeAboveGroundM !== undefined || bare(key.onGround) === true) return
+        const azimuthDeg = (Math.atan2(eastM, northM) * 180 / Math.PI + 360) % 360
+        const altitudeDeg = Math.atan2(heightM - eyeM, Math.hypot(eastM, northM)) * 180 / Math.PI
+        for (const sourceId of explains) {
+          const aim = aims.get(`${sourceId}@${t}`)
+          if (!aim) continue
+          const apart = RecordingValidator.separationDeg(azimuthDeg, altitudeDeg, aim.azimuthDeg, aim.altitudeDeg)
+          if (apart > RecordingValidator.DIRECTION_TOLERANCE_DEG) {
+            const deg = (value: number) => `${Math.round(value)}°`
+            problems.push(`/interpretation/bodies/${index}/track/${k}: seen from the observer at azimuth ${deg(azimuthDeg)}, altitude `
+              + `${deg(altitudeDeg)}, ${deg(apart)} from where the shape "${sourceId}" it explains was said to be at t=${t} (azimuth `
+              + `${deg(aim.azimuthDeg)}, altitude ${deg(aim.altitudeDeg)}): the observer would not see it there. Place it along the `
+              + `shape's direction (azimuthDeg, altitudeDeg, distanceM); when the documents contradict each other on where it was, keep `
+              + `the direction and say so in the report`)
+          }
+        }
+      })
+    })
+    return problems
+  }
+
+  /** The angle between two directions, degrees. */
+  private static separationDeg(azimuthA: number, altitudeA: number, azimuthB: number, altitudeB: number): number {
+    const r = Math.PI / 180
+    const cos = Math.sin(altitudeA * r) * Math.sin(altitudeB * r)
+      + Math.cos(altitudeA * r) * Math.cos(altitudeB * r) * Math.cos((azimuthA - azimuthB) * r)
+    return Math.acos(Math.min(1, Math.max(-1, cos))) / r
+  }
+
+  /** A value out of its provenance wrapper, when it has one. */
+  private static bare(value: unknown): unknown {
+    return RecordingValidator.isObject(value) && "value" in value ? value.value : value
+  }
+
+  private static numberOf(value: unknown): number | undefined {
+    const bare = RecordingValidator.bare(value)
+    return typeof bare === "number" && Number.isFinite(bare) ? bare : undefined
+  }
+
   /** The bodies of an interpretation with no model: the schema cannot require one, the player needs one. */
   private static shapelessBodies(recording: unknown): string[] {
     const interpretation = RecordingValidator.isObject(recording) ? recording.interpretation : undefined

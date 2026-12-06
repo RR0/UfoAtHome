@@ -79,12 +79,37 @@ export interface NarrativeDraft {
 /** What a draft in flight is doing, said as it goes: a draft that reads a page and its documents
  * takes minutes, long enough that one unchanging line reads as breakage. */
 export interface NarrativeProgress {
-  /** "thinking" before anything else, "reading" a page or a document it links to (`url`), "writing"
+  /** "thinking" before anything else, "reading" a page or a document it links to (`url`), "locating" a place or the ground under
+   * it (`place`), "writing"
    * the recording, "correcting" it after the schema refused it (`attempt` of `attempts`). */
-  step: "thinking" | "reading" | "writing" | "correcting"
+  step: "thinking" | "reading" | "locating" | "writing" | "correcting"
   url?: string
+  /** For "locating": the place name looked up, or the coordinates whose ground was read. */
+  place?: string
   attempt?: number
   attempts?: number
+}
+
+/** A place a lookup found by its name. */
+export interface NarrativePlace {
+  name: string
+  lat: number
+  lng: number
+  /** The ground's height above the sea there, metres, when the relief source knows it. */
+  groundM?: number
+}
+
+/**
+ * What the editor can look up for a draft, with the sources it already uses for its own fields: a reader of documents knows a summit,
+ * a village or a road by its name and not by its coordinates, and a pair of coordinates guessed for a name puts the observer on
+ * the wrong slope, the wrong side of a valley, or in another village. Both answer with nothing rather than throw: a failed lookup
+ * leaves the draft to say what it could not settle.
+ */
+export interface NarrativeLookups {
+  /** The places that name, best first. */
+  places(query: string): Promise<NarrativePlace[]>
+  /** The ground's height above the sea at that point, metres. */
+  groundElevation(lat: number, lng: number): Promise<number | undefined>
 }
 
 /** One ask: an account, read whole. */
@@ -109,6 +134,8 @@ export interface NarrativeRequest {
    * read by the provider itself along with the documents they link to: a browser could not fetch
    * them, most sites refusing a page of another origin. Not saved either. */
   pages?: string[]
+  /** The editor's own place and relief lookups, offered to the provider as tools (see NarrativeLookups). */
+  lookups?: NarrativeLookups
   /** Told what the draft is doing, as it goes. */
   onProgress?: (progress: NarrativeProgress) => void
   /**

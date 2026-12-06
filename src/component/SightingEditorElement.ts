@@ -69,7 +69,7 @@ import { SightingHypotheses } from "./SightingHypotheses.js"
 import { NarrativeError } from "../engine/narrative/NarrativeError.js"
 import { DraftPatch } from "../engine/narrative/DraftPatch.js"
 import { DraftRecording } from "../engine/narrative/DraftRecording.js"
-import { NarrativeMediaTypes, type NarrativeAttachment, type NarrativeDraft, type NarrativeProgress, type NarrativeProvider } from "../engine/narrative/NarrativeProvider.js"
+import { NarrativeMediaTypes, type NarrativeAttachment, type NarrativeDraft, type NarrativeLookups, type NarrativeProgress, type NarrativeProvider } from "../engine/narrative/NarrativeProvider.js"
 import type { Basis } from "../engine/persistence/Provenance.js"
 import { html, css } from "./sightingEditorTemplate.js"
 import { SightingSummary } from "./SightingSummary.js"
@@ -3525,6 +3525,7 @@ export class SightingEditorElement extends HTMLElement {
         attachments: await Promise.all(this.narrativeAttachments.map(file => SightingEditorElement.attachment(file))),
         pages: [...this.narrativePages],
         onProgress: progress => this.showNarrativeProgress(progress),
+        lookups: this.narrativeLookups(),
         current: this.sightingData,
         language: SightingEditorElement.LANGUAGE_NAMES.of(this.showerLanguage()) ?? "English",
         settings: this.narrativeSettingValues()
@@ -3564,10 +3565,27 @@ export class SightingEditorElement extends HTMLElement {
     this.renderNarrativeAttachments()
   }
 
+  /** The editor's own geocoder and relief, the ones its Place fields use, offered to a draft (see NarrativeLookups). */
+  private narrativeLookups(): NarrativeLookups {
+    const ground = () => new GroundElevation(dataSourceById(ELEVATION_SOURCES, this.chosenSourceId.get("elevation")).create())
+    return {
+      places: async query => {
+        const matches = await this.placeProvider.search(query, { limit: 5, language: this.placeSearchLanguage })
+        const elevation = ground()
+        return Promise.all(matches.map(async ({ name, lat, lng }) => {
+          const groundM = await elevation.at(lat, lng)
+          return { name, lat, lng, ...(groundM === undefined ? {} : { groundM: Math.round(groundM) }) }
+        }))
+      },
+      groundElevation: (lat, lng) => ground().at(lat, lng)
+    }
+  }
+
   private showNarrativeProgress(progress: NarrativeProgress): void {
     const messages = this.messages
     this.narrativeStep = progress.step === "thinking" ? messages.narrativeThinking
       : progress.step === "reading" ? messages.narrativeReading.replace("{page}", SightingEditorElement.pageLabel(progress.url ?? ""))
+      : progress.step === "locating" ? messages.narrativeLocating.replace("{place}", progress.place ?? "")
       : progress.step === "writing" ? messages.narrativeWriting
       : messages.narrativeCorrecting
         .replace("{attempt}", String(progress.attempt ?? "")).replace("{attempts}", String(progress.attempts ?? ""))

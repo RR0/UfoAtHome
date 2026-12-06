@@ -38,6 +38,36 @@ const SUBMIT_TOOL = {
   }
 }
 
+/** Finds a place by its name, with the editor's own geocoder (see NarrativeLookups). */
+const FIND_PLACE_TOOL = {
+  name: "find_place",
+  description: "Look up a place by its name (a summit, a village, a road, a farm, a lake) and get the coordinates of the "
+    + "matches, best first, each with the height of the ground there above the sea. Use it for every place the documents "
+    + "name rather than estimating coordinates: a summit estimated a kilometre off puts the observer on a slope that hides "
+    + "the sky. Add the region and the country when the name alone is ambiguous.",
+  input_schema: {
+    type: "object" as const,
+    properties: { query: { type: "string", description: "The name, as specific as the documents make it." } },
+    required: ["query"]
+  }
+}
+
+/** Reads the ground's height at a point, from the relief the scene is drawn with (see NarrativeLookups). */
+const GROUND_ELEVATION_TOOL = {
+  name: "ground_elevation",
+  description: "Get the height of the ground above the sea, in metres, at a point, from the relief the scene will be drawn "
+    + "with. Use it to check a place against what the documents say of it (an altitude, a summit, a valley floor) before "
+    + "placing the observer there.",
+  input_schema: {
+    type: "object" as const,
+    properties: { lat: { type: "number" }, lng: { type: "number" } },
+    required: ["lat", "lng"]
+  }
+}
+
+/** How many replies may only look things up before the model is told to hand over what it has. */
+const MAX_LOOKUP_ROUNDS = 15
+
 /** How many times a file the schema refuses is sent back before the last one is handed to the
  * editor as it is, its problems listed in the report. */
 const MAX_ATTEMPTS = 3
@@ -69,6 +99,9 @@ Follow the skill below, with these differences, which come from where you run:
 - You write ONE recording: this observer's. No case file. When the documents show several observers,
   write the one the author's note or the account points to (the first otherwise), and name the others
   in the report.
+- Locate every place the documents name with find_place, and check what they say of its height with
+  ground_elevation, when these tools are offered: never estimate coordinates for a named place. Say in
+  the rationale which match you took and why; when none fits, say so in the report.
 - The account the author typed is kept as they typed it: never write \`description\` when there is
   one. When they typed none, write in \`description\` the observer's own words, copied from the
   documents, never a summary of yours.
@@ -212,8 +245,12 @@ export class ClaudeNarrativeProvider implements NarrativeProvider {
       }
     ]
     const messages: Anthropic.MessageParam[] = [{ role: "user", content: this.content(request) }]
-    const tools: Anthropic.ToolUnion[] = request.pages?.length ? [SUBMIT_TOOL, WEB_FETCH] : [SUBMIT_TOOL]
-    for (let attempt = 0, resumes = 0; ;) {
+    const tools: Anthropic.ToolUnion[] = [
+      SUBMIT_TOOL,
+      ...(request.lookups ? [FIND_PLACE_TOOL, GROUND_ELEVATION_TOOL] : []),
+      ...(request.pages?.length ? [WEB_FETCH] : [])
+    ]
+    for (let attempt = 0, resumes = 0, lookups = 0; ;) {
       const message = await this.call(client, {
         model: request.settings.model || ClaudeNarrativeProvider.DEFAULT_MODEL,
         // Room for the thinking, the reading and a whole recording: streamed, so no timeout to fear.
@@ -232,10 +269,18 @@ export class ClaudeNarrativeProvider implements NarrativeProvider {
         messages.push({ role: "assistant", content: message.content })
         continue
       }
+      // A reply that only looks places up is answered and the conversation goes on: not an attempt.
+      if (request.lookups && message.stop_reason === "tool_use" && !ClaudeNarrativeProvider.submits(message)) {
+        const looked = ++lookups > MAX_LOOKUP_ROUNDS
+          ? ClaudeNarrativeProvider.answered(message, () => Promise.resolve("No more lookups: hand over the recording with what you have."))
+          : ClaudeNarrativeProvider.answered(message, block => ClaudeNarrativeProvider.lookUp(block, request))
+        messages.push({ role: "assistant", content: message.content }, { role: "user", content: await looked })
+        continue
+      }
       attempt++
       const call = ClaudeNarrativeProvider.submitted(message)
       const { recording, report } = call.input as { recording: Record<string, unknown>, report?: unknown }
-      const problems = validator.problems(recording)
+      const problems = validator.readingProblems(recording)
       if (problems.length === 0 || attempt >= MAX_ATTEMPTS) {
         return ClaudeNarrativeProvider.drafted(recording, report, problems)
       }
@@ -248,14 +293,12 @@ export class ClaudeNarrativeProvider implements NarrativeProvider {
           role: "user",
           // Every client call of the reply answered, as the API requires: the one checked with its
           // problems, any other (a second submit_recording in parallel) told that only one counts.
-          content: message.content.flatMap((block): Anthropic.ToolResultBlockParam[] => block.type !== "tool_use" ? [] : [{
-            type: "tool_result",
-            tool_use_id: block.id,
-            is_error: true,
-            content: block.id === call.id
-              ? `${problems.length} problem(s); correct them and call submit_recording again with the whole recording:\n${problems.slice(0, 60).join("\n")}`
-              : "Only one recording is read per reply: the first one."
-          }])
+          content: await ClaudeNarrativeProvider.answered(message, block =>
+            block.id === call.id
+              ? Promise.resolve(`${problems.length} problem(s); correct them and call submit_recording again with the whole recording:\n${problems.slice(0, 60).join("\n")}`)
+              : block.name === SUBMIT_TOOL.name
+                ? Promise.resolve("Only one recording is read per reply: the first one.")
+                : ClaudeNarrativeProvider.lookUp(block, request), call.id)
         }
       )
     }
@@ -419,6 +462,42 @@ testimony: follow it, never cite it as the source of a value:\n\n${note}`)
   }
 
   /** The submit_recording call of a reply, or why there is none. */
+  /** Whether a reply hands a recording over. */
+  private static submits(message: Anthropic.Message): boolean {
+    return message.content.some(block => block.type === "tool_use" && block.name === SUBMIT_TOOL.name)
+  }
+
+  /** Every client call of a reply answered, as the API requires; the one `failed` (a refused recording) marked as an error. */
+  private static async answered(
+    message: Anthropic.Message, answer: (block: Anthropic.ToolUseBlock) => Promise<string>, failed?: string
+  ): Promise<Anthropic.ToolResultBlockParam[]> {
+    const calls = message.content.filter((block): block is Anthropic.ToolUseBlock => block.type === "tool_use")
+    return Promise.all(calls.map(async block => ({
+      type: "tool_result" as const,
+      tool_use_id: block.id,
+      ...(block.id === failed ? { is_error: true } : {}),
+      content: await answer(block)
+    })))
+  }
+
+  /** One lookup, with the editor's own sources, its answer as JSON for the model. */
+  private static async lookUp(block: Anthropic.ToolUseBlock, request: NarrativeRequest): Promise<string> {
+    const lookups = request.lookups
+    const input = block.input as { query?: unknown, lat?: unknown, lng?: unknown }
+    if (!lookups) return "No lookup is available here."
+    if (block.name === FIND_PLACE_TOOL.name && typeof input.query === "string") {
+      request.onProgress?.({ step: "locating", place: input.query })
+      const places = await lookups.places(input.query).catch(() => undefined)
+      return places === undefined ? "The place search could not be reached." : JSON.stringify(places.slice(0, 5))
+    }
+    if (block.name === GROUND_ELEVATION_TOOL.name && typeof input.lat === "number" && typeof input.lng === "number") {
+      request.onProgress?.({ step: "locating", place: `${input.lat.toFixed(4)}, ${input.lng.toFixed(4)}` })
+      const groundM = await lookups.groundElevation(input.lat, input.lng).catch(() => undefined)
+      return groundM === undefined ? "The relief is not known there." : JSON.stringify({ groundM: Math.round(groundM) })
+    }
+    return `Unknown tool or input: ${block.name}.`
+  }
+
   private static submitted(message: Anthropic.Message): Anthropic.ToolUseBlock {
     if (message.stop_reason === "refusal") {
       throw new NarrativeError("refused")

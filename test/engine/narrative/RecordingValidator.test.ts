@@ -40,4 +40,30 @@ describe("RecordingValidator", () => {
     expect(validator.problems({ interpretation: { bodies: [{ id: "a", track: [] }, { id: "b", model: { id: "sphere" } }] } }))
       .toEqual([expect.stringMatching(/^\/interpretation\/bodies\/0\/model: missing/)])
   })
+
+  describe("of a recording read from an account", () => {
+    const shape = (azimuthDeg: number, altitudeDeg: number) =>
+      ({ sourceId: "pan", shape: { kind: "oval", aim: { azimuthDeg, altitudeDeg } } })
+    const read = (body: Record<string, unknown>) => ({
+      observerTrack: { keyframes: [{ t: 0, pose: { lat: 42.7, lng: 0.02, elevationM: 0, headingDeg: 318, pitchDeg: 10, fovDeg: 60 } }] },
+      timeline: { keyframes: [{ t: 0, shapes: [shape(318, 10)] }] },
+      interpretation: { bodies: [{ id: "b", explains: ["pan"], model: { id: "ellipsoid" }, track: [{ t: 0, ...body }] }] }
+    })
+
+    it("refuses a body the observer would not see where they said the shape was", () => {
+      // 150 m up and 150 m off: 45 degrees high, for a shape said to be 10 degrees high.
+      const problems = validator.readingProblems(read({ eastM: -100, northM: 111, altitudeM: 150 }))
+      expect(problems).toEqual([expect.stringMatching(/^\/interpretation\/bodies\/0\/track\/0: seen from the observer at azimuth 318°, altitude 45°/)])
+    })
+
+    it("accepts it along the shape's direction, and one given by its direction", () => {
+      // 10 degrees up at 850 m: about 150 m above the eye.
+      expect(validator.readingProblems(read({ eastM: -563, northM: 625, altitudeM: 150 }))).toEqual([])
+      expect(validator.readingProblems(read({ azimuthDeg: 318, altitudeDeg: 10, distanceM: 850 }))).toEqual([])
+    })
+
+    it("is not asked of a hypothesis, whose gap with the account is the point", () => {
+      expect(validator.problems(read({ eastM: -100, northM: 111, altitudeM: 150 }))).toEqual([])
+    })
+  })
 })

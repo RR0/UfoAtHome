@@ -1050,6 +1050,8 @@ export interface SightingEditorMessages extends SectionFoldMessages, TimelineTra
   narrativeThinking: string
   /** A draft in flight, reading a page or a document: {page} is which. */
   narrativeReading: string
+  /** A draft in flight, looking a place up or reading the ground there: {place} is the name or the coordinates. */
+  narrativeLocating: string
   /** A draft in flight, writing the recording. */
   narrativeWriting: string
   /** A draft in flight, correcting what the schema refused: {attempt} of {attempts}. */

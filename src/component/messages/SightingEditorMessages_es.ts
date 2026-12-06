@@ -596,6 +596,7 @@ export const sightingEditorMessages_es: SightingEditorMessages = {
   narrativeAttachments: "Documentos del caso (no se guardan)",
   narrativeThinking: "Reflexionando…",
   narrativeReading: "Leyendo {page}…",
+  narrativeLocating: "Localizando {place}…",
   narrativeWriting: "Redactando la grabación…",
   narrativeCorrecting: "Corrigiendo el archivo (intento {attempt} de {attempts})…",
   narrativeAttachmentRemove: "Quitar {name}",

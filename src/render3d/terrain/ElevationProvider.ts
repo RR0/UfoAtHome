@@ -44,16 +44,31 @@ export class GroundElevation {
   constructor(private readonly provider: ElevationProvider) {
   }
 
+  /**
+   * The height at the middle of a grid whose corners are those of the patch asked for, which is the point itself: blended from the
+   * four samples around it when the grid has no sample there (a source may answer with a finer grid than asked, see ElevationProvider).
+   * Not a corner: a corner is 0.002° off, two hundred metres, which on a summit is a slope a hundred metres lower.
+   */
+  static centreOf(heights: ArrayLike<number>, width: number, height: number): number {
+    const x = (width - 1) / 2
+    const y = (height - 1) / 2
+    const x0 = Math.floor(x), y0 = Math.floor(y), x1 = Math.ceil(x), y1 = Math.ceil(y)
+    const at = (column: number, row: number) => heights[row * width + column]
+    const fx = x - x0, fy = y - y0
+    const top = at(x0, y0) * (1 - fx) + at(x1, y0) * fx
+    const bottom = at(x0, y1) * (1 - fx) + at(x1, y1) * fx
+    return top * (1 - fy) + bottom * fy
+  }
+
   async at(lat: number, lng: number): Promise<number | undefined> {
     const span = GroundElevation.SPAN_DEG
     try {
       const grid = await this.provider.getElevationGrid(
         { south: lat - span, north: lat + span, west: lng - span, east: lng + span },
-        // 2x2 is the smallest grid the samplers can interpolate across (a 1-wide one divides by
-        // zero); the first cell is the north-west corner, close enough at this span.
-        { width: 2, height: 2 }
+        // 3x3, so that a grid answered at the size asked for has a sample on the point itself.
+        { width: 3, height: 3 }
       )
-      const height = grid.heights[0]
+      const height = GroundElevation.centreOf(grid.heights, grid.width, grid.height)
       return Number.isFinite(height) ? height : undefined
     } catch {
       // Offline, a CORS failure, a tile that doesn't exist: the editor simply doesn't learn the

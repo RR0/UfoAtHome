@@ -184,4 +184,31 @@ describe("ClaudeNarrativeProvider", () => {
       { path: "place.locations.0.lat", basis: "assumed", rationale: "the village centre" }
     ]))
   })
+
+  it("looks a named place up with the editor's own sources, without counting it as an attempt", async () => {
+    const lookingUp = {
+      stop_reason: "tool_use",
+      content: [
+        { type: "tool_use", id: "p1", name: "find_place", input: { query: "Some Peak" } },
+        { type: "tool_use", id: "g1", name: "ground_elevation", input: { lat: 42.7356, lng: 0.0216 } }
+      ]
+    }
+    replies = [lookingUp, submitting({ id: "a" })]
+    const steps: unknown[] = []
+    const draft = await new ClaudeNarrativeProvider().draft({
+      ask: "From the top of Some Peak.", settings, onProgress: progress => steps.push(progress),
+      lookups: {
+        places: async query => [{ name: `${query}, Somewhere`, lat: 42.7356, lng: 0.0216, groundM: 2801 }],
+        groundElevation: async () => 2801.4
+      }
+    })
+
+    expect((calls[0].tools as { name: string }[]).map(tool => tool.name)).toEqual(["submit_recording", "find_place", "ground_elevation"])
+    const answers = (calls[1].messages as { content: Record<string, unknown>[] }[])[2].content
+    expect(answers[0]).toMatchObject({ type: "tool_result", tool_use_id: "p1" })
+    expect(answers[0].content).toContain("Some Peak, Somewhere")
+    expect(answers[1]).toMatchObject({ type: "tool_result", tool_use_id: "g1", content: '{"groundM":2801}' })
+    expect(steps).toEqual([{ step: "locating", place: "Some Peak" }, { step: "locating", place: "42.7356, 0.0216" }])
+    expect(draft.recording).toEqual({ id: "a" })
+  })
 })
