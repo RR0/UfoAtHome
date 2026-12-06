@@ -329,6 +329,18 @@ describe("SightingEditorElement drafting from an account", () => {
     expect(asked[1].current?.id).toBe("a")
   })
 
+  it("sends the author's note beside the account, and never saves it", async () => {
+    // Directions to the assistant are not testimony: they go with the ask, and nowhere in the file.
+    const element = await mount()
+    answer = () => Promise.resolve({ recording: { id: "a" }, claims: [], gaps: [] })
+    type(element, "narrative-note", "The PDF is the second witness's questionnaire.")
+    await draft(element, "The account.")
+
+    expect(asked[0].ask).toBe("The account.")
+    expect(asked[0].note).toBe("The PDF is the second witness's questionnaire.")
+    expect(JSON.stringify(element.sightingData)).not.toContain("second witness")
+  })
+
   it("groups the report by basis, guesses first, and marks what nothing could settle", async () => {
     // What was guessed is what an author has to go and check; burying it among forty quoted values
     // is how it stops being checked.

@@ -586,6 +586,8 @@ export const sightingEditorMessages_en: SightingEditorMessages = {
   surveyFurnitureUnavailable: "Public lighting and traffic lights unavailable for now: OpenStreetMap does not answer.",
   surveyFurnitureRetry: "Retry",
   narrativePlaceholder: "What the witness reported, in their own words",
+  narrativeNote: "Note for the assistant (not saved)",
+  narrativeNotePlaceholder: "What it should know about the documents or do: \"the PDF is the second witness’s questionnaire\", \"leave page 3 aside\"…",
   narrativeSource: "Drafted by",
   narrativeNeedsSetting: "Fill in \"{setting}\" ({source}) to generate a reconstruction from the account",
   narrativeNeedsAsk: "Nothing to send yet",

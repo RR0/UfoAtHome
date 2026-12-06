@@ -59,6 +59,13 @@ export interface NarrativeRequest {
    * kind of ask: reworking a draft means rewording the account and reading it again, because the
    * account is the only thing here anybody actually observered. */
   ask: string
+  /**
+   * What the author tells the reader of the account, as opposed to what the observer said: which
+   * document is which, what to leave aside, what to look at first. Directions, never testimony, so
+   * a provider must not quote it as "stated" nor copy it into the recording, and the editor never
+   * saves it: it lives as long as the page does.
+   */
+  note?: string
   images?: NarrativeImage[]
   /**
    * What the editor holds right now, so that a draft does not contradict what is already settled —

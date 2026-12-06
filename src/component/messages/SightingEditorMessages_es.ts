@@ -591,6 +591,8 @@ export const sightingEditorMessages_es: SightingEditorMessages = {
   surveyFurnitureUnavailable: "Alumbrado público y semáforos no disponibles por ahora: OpenStreetMap no responde.",
   surveyFurnitureRetry: "Reintentar",
   narrativePlaceholder: "Lo que refirió el testigo, con sus propias palabras",
+  narrativeNote: "Nota para el asistente (no se guarda)",
+  narrativeNotePlaceholder: "Lo que debe saber de los documentos o hacer: «el PDF es el cuestionario del 2.º testigo», «deja de lado la página 3»…",
   narrativeSource: "Redactado por",
   narrativeNeedsSetting: "Rellena \"{setting}\" ({source}) para generar una reconstrucción a partir del relato",
   narrativeNeedsAsk: "Nada que enviar todavía",

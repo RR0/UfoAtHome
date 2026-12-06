@@ -111,18 +111,21 @@ export const html = `
     <label class="adv"><span id="label-sighting-id"></span> <input id="sightingId" type="text" placeholder="1964-04-24-ZamoraLonnie"/></label>
     <label><span id="label-tags"></span> <input id="tags" type="text"/></label>
   </div>
-  <!-- The account, and the button that reads it.
-       One field, not two. The description IS the account: a paragraph in the observer's own words,
+  <!-- The account, the author's note to whoever reads it, and the button that reads them.
+       The description IS the account: a paragraph in the observer's own words,
        which is what SightingEvent.description has always been documented to hold. What some
        recordings put there instead — how a size was calculated, which relief source was measured —
        belongs in the numbers those calculations produced, and saying it twice is how the two come
-       to disagree. So there is nothing to draft FROM but this, and drafting rewrites the rest of the
-       recording rather than this.
+       to disagree. So drafting reads this and rewrites the rest of the recording rather than this.
+       The note beside it is the other kind of text: what the author tells the assistant (which
+       document is which, what to leave aside). Not testimony, so not saved: see NarrativeRequest.note.
        Its own row, pulled out of the one-line fields above, because a paragraph among a row of
        one-line fields makes both harder to read. See SightingEditorElement.draftFromDescription. -->
   <div class="toolbar narrative">
     <label class="wide"><span id="label-description"></span>
       <textarea id="description" rows="4"></textarea></label>
+    <label class="wide"><span id="label-narrative-note"></span>
+      <textarea id="narrative-note" rows="2"></textarea></label>
     <!-- Which provider drafts, and the settings it declares (a key, a model…), rendered from the
          provider itself: see NarrativeSetting, and SightingEditorElement.renderNarrativeSettings. -->
     <span class="narrative-source"><span id="label-narrative-source"></span> <span id="narrative-source-row"></span></span>
@@ -1516,7 +1519,8 @@ select.weather-field:disabled {
 .group-panel > .group-tabs {
   margin-top: 14px;
 }
-#description {
+#description,
+#narrative-note {
   resize: vertical;
 }
 /* A provider's own settings sit in the row like any other field; a key is long, a workspace id

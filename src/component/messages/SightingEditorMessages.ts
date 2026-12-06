@@ -1040,6 +1040,10 @@ export interface SightingEditorMessages extends SectionFoldMessages, TimelineTra
    * beside the button. */
   /** Placeholder in the Description textarea, which is the account a draft is read from. */
   narrativePlaceholder: string
+  /** The label of the author's note to the assistant: directions, not testimony, never saved. */
+  narrativeNote: string
+  /** Its placeholder: what such a note says, by example. */
+  narrativeNotePlaceholder: string
   /** The label before the picker of what drafts from the account — see NARRATIVE_SOURCES. */
   narrativeSource: string
   /** Why the button is disabled while a required setting of the provider is empty: {setting} is the

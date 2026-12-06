@@ -847,6 +847,9 @@ export class SightingEditorElement extends HTMLElement {
   private readonly labelAccountFollowedUp: HTMLElement
   private readonly labelSightingId: HTMLElement
   private readonly labelDescription: HTMLElement
+  private readonly labelNarrativeNote: HTMLElement
+  /** The author's note to the assistant: read by a draft, never saved (see NarrativeRequest.note). */
+  private readonly narrativeNoteInput: HTMLTextAreaElement
   private readonly labelTags: HTMLElement
   private readonly wholeKeyframesInput: HTMLInputElement
   private readonly labelImportFile: HTMLElement
@@ -1586,6 +1589,7 @@ export class SightingEditorElement extends HTMLElement {
       this.shadow.getElementById("strangeness-section")!, () => this.updateObserverMetadata())
     this.sightingIdInput = this.shadow.getElementById("sightingId") as HTMLInputElement
     this.descriptionInput = this.shadow.getElementById("description") as HTMLTextAreaElement
+    this.narrativeNoteInput = this.shadow.getElementById("narrative-note") as HTMLTextAreaElement
     this.tagsInput = this.shadow.getElementById("tags") as HTMLInputElement
     this.cloudCoverInput = this.shadow.getElementById("cloudCover") as HTMLInputElement
     this.highCloudCoverInput = this.shadow.getElementById("highCloudCover") as HTMLInputElement
@@ -1704,6 +1708,7 @@ export class SightingEditorElement extends HTMLElement {
     this.labelAccountFollowedUp = this.shadow.getElementById("label-account-followed-up")!
     this.labelSightingId = this.shadow.getElementById("label-sighting-id")!
     this.labelDescription = this.shadow.getElementById("label-description")!
+    this.labelNarrativeNote = this.shadow.getElementById("label-narrative-note")!
     this.labelTags = this.shadow.getElementById("label-tags")!
     this.labelImportFile = this.shadow.getElementById("label-import-file")!
     this.wholeKeyframesInput = this.shadow.getElementById("whole-keyframes") as HTMLInputElement
@@ -3502,6 +3507,7 @@ export class SightingEditorElement extends HTMLElement {
     try {
       const draft = await this.narrativeProvider.draft({
         ask,
+        note: this.narrativeNoteInput.value,
         current: this.sightingData,
         language: SightingEditorElement.LANGUAGE_NAMES.of(this.showerLanguage()) ?? "English",
         settings: this.narrativeSettingValues()
@@ -13201,6 +13207,7 @@ export class SightingEditorElement extends HTMLElement {
     this.narrativeStopButton.textContent = messages.narrativeStop
     this.narrativeDraftButton.textContent = messages.narrativeDraft
     this.descriptionInput.placeholder = messages.narrativePlaceholder
+    this.narrativeNoteInput.placeholder = messages.narrativeNotePlaceholder
     // The tooltip is built from these too, so it has to be said again in the new language.
     this.syncNarrativeEnabled()
     // Rebuilt rather than relabelled: the connector and every label live inside DOM this builds.
@@ -13336,6 +13343,7 @@ export class SightingEditorElement extends HTMLElement {
     this.observerFirstNamesInput.placeholder = messages.tagsPlaceholder
     this.labelSightingId.textContent = messages.sightingId
     this.labelDescription.textContent = messages.description
+    this.labelNarrativeNote.textContent = messages.narrativeNote
     this.labelTags.textContent = messages.tags
     this.tagsInput.placeholder = messages.tagsPlaceholder
     this.labelShapeGroup.textContent = messages.shapeGroup

@@ -258,6 +258,14 @@ export class ClaudeNarrativeProvider implements NarrativeProvider {
 restate a value here that the account does not itself state:\n\n${JSON.stringify(digest)}`
       )
     }
+    const note = request.note?.trim()
+    if (note) {
+      // Kept apart from the account, and said to be apart: a direction such as "the second page is
+      // the investigator's, not the witness's" is the author's, and quoting it as "stated" would put
+      // words in the observer's mouth.
+      parts.push(`The author's note to you. Directions about the account and its documents, NOT \
+testimony: follow it, never cite it as "stated", never copy it into the recording:\n\n${note}`)
+    }
     parts.push(`The account:\n\n${request.ask}`, "Answer by calling draft_recording.")
     return parts.join("\n\n")
   }
