@@ -20,8 +20,14 @@ export class RecordingRules {
    * belong to the components.
    */
   static readonly KNOWN_TAGS = [
-    "landing", "trace", "aerial observation", "project sign", "paralysis", "contact", "occupants",
-    "close encounter", "photograph", "radar", "electromagnetic effect"
+    "landing", "trace", "aerial observation", "project sign", "paralysis", "contact", "occupants", "close encounter", "photograph",
+    "radar", "electromagnetic effect", "air traffic", "aircraft", "airline pilot", "airships", "assumed observer", "astronomy",
+    "atmospheric optics", "aurora", "balloons", "birds", "bolide", "clouds", "comet", "daylight", "daylight disc", "drones", "dusk",
+    "eclipse", "entities", "fireball", "formation", "halo", "historical", "ice crystals", "infrared", "instrument", "lantern",
+    "laser", "lens flare", "lens ghost", "light beam", "lightning", "long exposure", "meteor", "meteor shower", "military",
+    "milky way", "misidentification", "moon", "moonbow", "naked eye", "night sky", "nova", "orb", "paris observatory", "phone", "pilot",
+    "rainbow", "reentry", "reflection", "rocket launch", "satellite", "searchlight", "shadows", "space debris", "space jellyfish",
+    "speed of light", "storm", "sun", "superbolide", "supermoon", "twilight phenomenon", "video", "weather", "zodiacal light"
   ]
 
   private static readonly RULES: ReadonlyArray<Rule> = [
