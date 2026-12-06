@@ -854,6 +854,8 @@ export class SightingEditorElement extends HTMLElement {
   private readonly narrativeAttachmentList: HTMLUListElement
   /** The documents handed over with the account: read by a draft, never saved, like the note. */
   private narrativeAttachments: File[] = []
+  /** The addresses of pages holding the case, read by the provider itself (see NarrativeRequest.pages). */
+  private narrativePages: string[] = []
   private readonly labelTags: HTMLElement
   private readonly wholeKeyframesInput: HTMLInputElement
   private readonly labelImportFile: HTMLElement
@@ -2174,7 +2176,7 @@ export class SightingEditorElement extends HTMLElement {
     this.narrativeDraftButton.addEventListener("click", () => this.draftFromDescription())
     this.narrativeStopButton.addEventListener("click", () => this.narrativeAbort?.abort())
     this.shadow.getElementById("narrative-attachments")!.addEventListener("filepick",
-      event => void this.addNarrativeAttachments((event as CustomEvent<InputFilePick>).detail))
+      event => this.addNarrativeAttachments((event as CustomEvent<InputFilePick>).detail))
     // The provider picker (with its credit) and its settings are built in script, from the registry
     // and from the provider — see refreshSourceRows and renderNarrativeSettings. Done here and not
     // only in applyMessages, which never runs for an English reader (see loadLocaleMessages).
@@ -3509,7 +3511,7 @@ export class SightingEditorElement extends HTMLElement {
    */
   private async draftFromDescription(): Promise<void> {
     const ask = this.descriptionInput.value.trim()
-    if ((ask === "" && this.narrativeAttachments.length === 0) || this.narrativeAbort) return
+    if ((ask === "" && !this.hasNarrativeDocuments()) || this.narrativeAbort) return
     const abort = this.narrativeAbort = new AbortController()
     this.setNarrativeBusy(true)
     try {
@@ -3517,6 +3519,7 @@ export class SightingEditorElement extends HTMLElement {
         ask,
         note: this.narrativeNoteInput.value,
         attachments: await Promise.all(this.narrativeAttachments.map(file => SightingEditorElement.attachment(file))),
+        pages: [...this.narrativePages],
         current: this.sightingData,
         language: SightingEditorElement.LANGUAGE_NAMES.of(this.showerLanguage()) ?? "English",
         settings: this.narrativeSettingValues()
@@ -3533,16 +3536,18 @@ export class SightingEditorElement extends HTMLElement {
     }
   }
 
-  /** Adds what was picked to the documents a draft is read from: the files, or the one at an address. */
-  private async addNarrativeAttachments(pick: InputFilePick): Promise<void> {
-    let files: readonly File[]
-    try {
-      files = pick.url !== undefined ? [await SightingEditorElement.fetchedFile(pick.url)] : pick.files ?? [pick.file]
-    } catch {
-      this.narrativeStatus.textContent = this.messages.narrativeAttachmentUnreachable.replace("{url}", pick.url ?? "")
-      this.narrativeStatus.classList.add("error")
+  /** Adds what was picked to what a draft is read from: the files, or a page at an address, which
+   * the provider reads itself (a browser could not: most sites refuse a page of another origin). */
+  private addNarrativeAttachments(pick: InputFilePick): void {
+    if (pick.url !== undefined) {
+      const url = pick.url.trim()
+      if (url !== "" && !this.narrativePages.includes(url)) this.narrativePages.push(url)
+      this.narrativeStatus.textContent = ""
+      this.narrativeStatus.classList.remove("error")
+      this.renderNarrativeAttachments()
       return
     }
+    const files = pick.files ?? [pick.file]
     const refused = files.filter(file => !NarrativeMediaTypes.accepts(file.type))
     this.narrativeAttachments.push(...files.filter(file => NarrativeMediaTypes.accepts(file.type)))
     this.narrativeStatus.textContent = refused.length > 0
@@ -3552,37 +3557,48 @@ export class SightingEditorElement extends HTMLElement {
     this.renderNarrativeAttachments()
   }
 
-  private static async fetchedFile(url: string): Promise<File> {
-    const response = await fetch(url)
-    if (!response.ok) {
-      throw new Error(`${response.status} ${url}`)
-    }
-    const blob = await response.blob()
-    const name = decodeURIComponent(new URL(url, location.href).pathname.split("/").pop() || url)
-    return new File([blob], name, { type: blob.type.split(";")[0] })
+  private hasNarrativeDocuments(): boolean {
+    return this.narrativeAttachments.length > 0 || this.narrativePages.length > 0
   }
 
-  /** The documents picked, each with a button that takes it back. */
+  /** The documents and pages picked, each a chip with a badge that takes it back. */
   private renderNarrativeAttachments(): void {
-    this.narrativeAttachmentList.replaceChildren(...this.narrativeAttachments.map((file, index) => {
+    const chip = (label: string, title: string, remove: () => void): HTMLLIElement => {
       const item = document.createElement("li")
-      const remove = document.createElement("button")
-      remove.type = "button"
-      remove.className = "remove"
-      remove.textContent = "×"
-      remove.title = remove.ariaLabel = this.messages.narrativeAttachmentRemove.replace("{name}", file.name)
-      remove.addEventListener("click", () => {
-        this.narrativeAttachments.splice(index, 1)
-        this.renderNarrativeAttachments()
-      })
       const name = document.createElement("span")
       name.className = "name"
-      name.textContent = name.title = file.name
-      item.append(name, remove)
+      name.textContent = label
+      name.title = title
+      const button = document.createElement("button")
+      button.type = "button"
+      button.className = "remove"
+      button.textContent = "×"
+      button.title = button.ariaLabel = this.messages.narrativeAttachmentRemove.replace("{name}", label)
+      button.addEventListener("click", () => {
+        remove()
+        this.renderNarrativeAttachments()
+      })
+      item.append(name, button)
       return item
-    }))
-    this.narrativeAttachmentList.hidden = this.narrativeAttachments.length === 0
+    }
+    this.narrativeAttachmentList.replaceChildren(
+      ...this.narrativeAttachments.map(file => chip(file.name, file.name,
+        () => this.narrativeAttachments.splice(this.narrativeAttachments.indexOf(file), 1))),
+      ...this.narrativePages.map(url => chip(SightingEditorElement.pageLabel(url), url,
+        () => this.narrativePages.splice(this.narrativePages.indexOf(url), 1))))
+    this.narrativeAttachmentList.hidden = !this.hasNarrativeDocuments()
     this.syncNarrativeEnabled()
+  }
+
+  /** A page's address as short as still says which page: its site and the end of its path. */
+  private static pageLabel(url: string): string {
+    try {
+      const { hostname, pathname } = new URL(url)
+      const last = decodeURIComponent(pathname.split("/").filter(Boolean).pop() ?? "")
+      return last ? `${hostname.replace(/^www\./, "")} › ${last}` : hostname
+    } catch {
+      return url
+    }
   }
 
   /** A file as a provider takes it: its bytes in base64, its type among those a draft accepts. */
@@ -3759,7 +3775,7 @@ export class SightingEditorElement extends HTMLElement {
     const source = dataSourceById(NARRATIVE_SOURCES, this.chosenSourceId.get("narrative")).name
     const missing = this.narrativeProvider.settings.find(setting =>
       setting.required && (this.narrativeSettingInputs.get(setting.id)?.value.trim() ?? "") === "")
-    const missingAsk = this.descriptionInput.value.trim() === "" && this.narrativeAttachments.length === 0
+    const missingAsk = this.descriptionInput.value.trim() === "" && !this.hasNarrativeDocuments()
     this.narrativeDraftButton.disabled = Boolean(this.narrativeAbort) || missing !== undefined || missingAsk
     this.narrativeDraftButton.title = missing
       ? this.messages.narrativeNeedsSetting

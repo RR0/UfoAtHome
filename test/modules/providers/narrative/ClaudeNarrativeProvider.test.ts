@@ -87,6 +87,29 @@ describe("ClaudeNarrativeProvider", () => {
     expect(draft.gaps).toEqual(["Schema: /colour: unknown key"])
   })
 
+  it("reads the author's pages itself, offering web_fetch only when there are some", async () => {
+    replies = [submitting({ id: "a" })]
+    await new ClaudeNarrativeProvider().draft({ ask: "The account.", settings })
+    expect((calls[0].tools as { name: string }[]).map(tool => tool.name)).toEqual(["submit_recording"])
+
+    replies = [submitting({ id: "a" })]
+    await new ClaudeNarrativeProvider().draft({ ask: "", pages: ["https://example.org/case/42"], settings })
+    expect(calls[1].tools).toEqual(expect.arrayContaining([expect.objectContaining({ type: "web_fetch_20260209", name: "web_fetch" })]))
+    const content = (calls[1].messages as { content: { text?: string }[] }[])[0].content
+    expect(content.at(-1)!.text).toContain("https://example.org/case/42")
+  })
+
+  it("resumes a turn the server paused, without counting it as an attempt", async () => {
+    const paused = { stop_reason: "pause_turn", content: [{ type: "server_tool_use", id: "f1", name: "web_fetch", input: {} }] }
+    replies = [paused, paused, submitting({ id: "a" })]
+    const draft = await new ClaudeNarrativeProvider().draft({ ask: "", pages: ["https://example.org/case/42"], settings })
+
+    expect(calls).toHaveLength(3)
+    // Sent back as it was, so the server carries on from where it stopped.
+    expect((calls[1].messages as { role: string }[]).map(message => message.role)).toEqual(["user", "assistant"])
+    expect(draft.recording).toEqual({ id: "a" })
+  })
+
   it("turns each wrapped value into a bare one and a claim, its source kept", async () => {
     replies = [submitting({
       id: "a",

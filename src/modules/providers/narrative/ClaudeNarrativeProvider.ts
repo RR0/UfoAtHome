@@ -42,14 +42,29 @@ const SUBMIT_TOOL = {
  * editor as it is, its problems listed in the report. */
 const MAX_ATTEMPTS = 3
 
+/** How many times a turn the server paused (a long run of fetches) is resumed before giving up. */
+const MAX_RESUMES = 5
+
+/** Reads the pages the author gives, on Anthropic's side: the browser could not, most sites refusing
+ * a page of another origin. Only URLs already in the conversation can be fetched, which here means
+ * the author's pages and what those link to. Offered only when there are pages to read. */
+const WEB_FETCH: Anthropic.WebFetchTool20260209 = {
+  type: "web_fetch_20260209",
+  name: "web_fetch",
+  // A case page and the handful of documents it links to, with room for a retry.
+  max_uses: 12
+}
+
 /** What differs between the skill as an assistant runs it and the skill as this button runs it.
  * Sent ahead of the skill itself, and stable across every call, so both are read from the cache. */
 const IN_THE_EDITOR = `You are the drafting button of the UFO@home editor. An author has a case open and
 hands you what they have: the account as they typed it, the documents of the case, and a note to you.
 Follow the skill below, with these differences, which come from where you run:
 
-- You cannot run code nor open a URL. Measure a drawing by eye and say so in the rationale; leave out
-  what only a lookup would give (the weather record, the catalogue's models you cannot see): the
+- You cannot run code. Measure a drawing by eye and say so in the rationale. You open no URL but
+  the pages the author gives you, when they give some: read those with web_fetch, and the documents
+  they link to that bear on the account (statements, questionnaires, investigation annexes, photos).
+  Leave out what only another lookup would give (the weather record, the catalogue's models): the
   editor fetches these itself.
 - You write ONE recording: this observer's. No case file. When the documents show several observers,
   write the one the author's note or the account points to (the first otherwise), and name the others
@@ -197,17 +212,24 @@ export class ClaudeNarrativeProvider implements NarrativeProvider {
       }
     ]
     const messages: Anthropic.MessageParam[] = [{ role: "user", content: this.content(request) }]
-    for (let attempt = 1; ; attempt++) {
+    const tools: Anthropic.ToolUnion[] = request.pages?.length ? [SUBMIT_TOOL, WEB_FETCH] : [SUBMIT_TOOL]
+    for (let attempt = 0, resumes = 0; ;) {
       const message = await this.call(client, {
         model: request.settings.model || ClaudeNarrativeProvider.DEFAULT_MODEL,
         max_tokens: 32000,
         system,
         messages,
-        tools: [SUBMIT_TOOL],
+        tools,
         // Not a forced tool_choice: an instruction plus a single allowed tool gets the same answer
         // without depending on how forcing interacts with the model's own thinking.
         tool_choice: { type: "auto", disable_parallel_tool_use: true }
       }, signal)
+      // The server stopped a long turn of fetches halfway: sent back as it is, it carries on.
+      if (message.stop_reason === "pause_turn" && resumes++ < MAX_RESUMES) {
+        messages.push({ role: "assistant", content: message.content })
+        continue
+      }
+      attempt++
       const call = ClaudeNarrativeProvider.submitted(message)
       const { recording, report } = call.input as { recording: Record<string, unknown>, report?: unknown }
       const problems = validator.problems(recording)
@@ -282,10 +304,14 @@ restate a value here that the documents do not themselves state:\n\n${JSON.strin
       parts.push(`The author's note to you. Directions about the account and its documents, NOT \
 testimony: follow it, never cite it as the source of a value:\n\n${note}`)
     }
+    const pages = request.pages ?? []
+    if (pages.length > 0) {
+      parts.push(`The pages of the case, to read with web_fetch along with the documents they link to:\n\n${pages.join("\n")}`)
+    }
     const account = request.ask.trim()
     parts.push(account
       ? `The account, as the author typed it:\n\n${account}`
-      : "The author typed no account: the attached documents hold it.")
+      : "The author typed no account: the documents and pages hold it.")
     parts.push("Hand the recording over by calling submit_recording.")
     return parts.join("\n\n")
   }

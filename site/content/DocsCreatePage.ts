@@ -145,7 +145,9 @@ ${FormatVersion.schemaUrl("sighting")} .
         recognise what they saw.</li>
     </ul>
     <p>The editor can also do this itself, with the same skill: in the <em>Summary</em> tab, type
-      the account or attach the documents of the case (PDF, text, images), say in the note for the
+      the account, attach the documents of the case (PDF, text, images) or give the address of the
+      page that holds it (a case published online: the model reads it and the documents it links
+      to), say in the note for the
       assistant what it should know about them, and choose what drafts it (today Claude, with your
       own API key and the model of your choice). The editor checks the file against the schema,
       sends it back to the model until it holds, then fills in the recording, each value marked
@@ -254,7 +256,9 @@ ${FormatVersion.schemaUrl("sighting")} .
         ce qu'il a vu.</li>
     </ul>
     <p>L'éditeur peut aussi le faire lui-même, avec le même skill : dans l'onglet
-      <em>Résumé</em>, tapez le récit ou joignez les pièces du dossier (PDF, texte, images), dites
+      <em>Résumé</em>, tapez le récit, joignez les pièces du dossier (PDF, texte, images) ou donnez
+      l'adresse de la page qui le présente (un cas publié en ligne : le modèle la lit, avec les
+      documents vers lesquels elle renvoie), dites
       dans la note pour l'assistant ce qu'il doit en savoir, et choisissez le service qui rédigera
       (aujourd'hui Claude, avec votre propre clé d'API et le modèle de votre choix). L'éditeur
       vérifie le fichier d'après le schéma, le renvoie au modèle tant qu'il ne le respecte pas, puis
@@ -362,7 +366,9 @@ ${FormatVersion.schemaUrl("sighting")} .
         vio.</li>
     </ul>
     <p>El editor también puede hacerlo por sí mismo, con la misma skill: en la pestaña
-      <em>Resumen</em>, escribe el relato o adjunta los documentos del caso (PDF, texto, imágenes),
+      <em>Resumen</em>, escribe el relato, adjunta los documentos del caso (PDF, texto, imágenes)
+      o da la dirección de la página que lo presenta (un caso publicado en línea: el modelo la lee,
+      con los documentos a los que enlaza),
       di en la nota para el asistente lo que debe saber de ellos y elige qué lo redacta (hoy
       Claude, con tu propia clave de API y el modelo que prefieras). El editor comprueba el archivo
       con el esquema, se lo devuelve al modelo mientras no lo cumpla y luego rellena la grabación,
@@ -469,7 +475,9 @@ ${FormatVersion.schemaUrl("sighting")} .
         ha visto.</li>
     </ul>
     <p>L'editor può anche farlo da sé, con la stessa skill: nella scheda <em>Riepilogo</em>,
-      scrivi il resoconto o allega i documenti del caso (PDF, testo, immagini), di' nella nota
+      scrivi il resoconto, allega i documenti del caso (PDF, testo, immagini) o indica l'indirizzo
+      della pagina che lo presenta (un caso pubblicato online: il modello la legge, con i documenti
+      a cui rimanda), di' nella nota
       per l'assistente ciò che deve saperne e scegli che cosa lo redige (oggi Claude, con la
       tua chiave API e il modello che preferisci). L'editor verifica il file con lo schema, lo
       rimanda al modello finché non lo rispetta, poi compila la registrazione, ogni valore segnato

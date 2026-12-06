@@ -94,6 +94,10 @@ export interface NarrativeRequest {
   /** The documents of the case the author hands over with the account: reports, questionnaires,
    * sketches, maps, photographs. Not saved either: they are what the draft is read from. */
   attachments?: NarrativeAttachment[]
+  /** Addresses of pages that hold the case (an investigation body's case page, a published report),
+   * read by the provider itself along with the documents they link to: a browser could not fetch
+   * them, most sites refusing a page of another origin. Not saved either. */
+  pages?: string[]
   /**
    * What the editor holds right now, so that a draft does not contradict what is already settled —
    * coordinates geocoded to the metre, an instrument chosen, decor placed. None of that is in a

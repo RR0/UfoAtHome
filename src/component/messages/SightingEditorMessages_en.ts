@@ -591,7 +591,6 @@ export const sightingEditorMessages_en: SightingEditorMessages = {
   narrativeAttachments: "Case documents (not saved)",
   narrativeAttachmentRemove: "Remove {name}",
   narrativeAttachmentRefused: "Unsupported type (PDF, text or image only): {names}",
-  narrativeAttachmentUnreachable: "Could not read {url}: download the file and pick it from your disk",
   narrativeSource: "Drafted by",
   narrativeNeedsSetting: "Fill in \"{setting}\" ({source}) to generate a reconstruction from the account",
   narrativeNeedsAsk: "Nothing to send yet",

@@ -129,7 +129,7 @@ export const html = `
       <textarea id="narrative-note" rows="2"></textarea></label>
     <!-- The documents of the case, handed over with the account and kept no more than the note: a
          draft is read from them, the recording does not carry them. See NarrativeRequest.attachments. -->
-    <span class="input-file-row narrative-attach"><span id="label-narrative-attachments"></span> <rr0-input-file id="narrative-attachments" name="narrative-attachments" multiple accept="${NarrativeMediaTypes.ACCEPT}" placeholder="https://…/report.pdf"></rr0-input-file></span>
+    <span class="input-file-row narrative-attach"><span id="label-narrative-attachments"></span> <rr0-input-file id="narrative-attachments" name="narrative-attachments" multiple accept="${NarrativeMediaTypes.ACCEPT}" placeholder="https://…"></rr0-input-file></span>
     <ul id="narrative-attachment-list" class="narrative-attachment-list" hidden></ul>
     <!-- Which provider drafts, and the settings it declares (a key, a model…), rendered from the
          provider itself: see NarrativeSetting, and SightingEditorElement.renderNarrativeSettings. -->

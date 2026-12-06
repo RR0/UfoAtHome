@@ -1050,8 +1050,6 @@ export interface SightingEditorMessages extends SectionFoldMessages, TimelineTra
   narrativeAttachmentRemove: string
   /** Files of a type a draft cannot be read from: {names} are theirs. */
   narrativeAttachmentRefused: string
-  /** A document at an address that could not be fetched: {url} is the address. */
-  narrativeAttachmentUnreachable: string
   /** The label before the picker of what drafts from the account — see NARRATIVE_SOURCES. */
   narrativeSource: string
   /** Why the button is disabled while a required setting of the provider is empty: {setting} is the

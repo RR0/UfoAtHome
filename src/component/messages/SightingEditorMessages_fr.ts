@@ -596,7 +596,6 @@ export const sightingEditorMessages_fr: SightingEditorMessages = {
   narrativeAttachments: "Pièces du dossier (non enregistrées)",
   narrativeAttachmentRemove: "Retirer {name}",
   narrativeAttachmentRefused: "Type non pris en charge (PDF, texte ou image seulement) : {names}",
-  narrativeAttachmentUnreachable: "Impossible de lire {url} : téléchargez le fichier et choisissez-le sur votre disque",
   narrativeSource: "Rédigé par",
   narrativeNeedsSetting: "Renseignez « {setting} » ({source}) pour générer la reconstitution d'après le récit",
   narrativeNeedsAsk: "Rien à envoyer pour l'instant",

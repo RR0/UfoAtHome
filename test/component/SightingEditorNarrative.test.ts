@@ -369,6 +369,20 @@ describe("SightingEditorElement drafting from an account", () => {
     ])
   })
 
+  it("hands a page given by its address to the provider to read, and shows it as a chip", async () => {
+    const element = await mount()
+    answer = () => Promise.resolve({ recording: { id: "case" }, claims: [], gaps: [] })
+    field(element, "narrative-attachments").dispatchEvent(
+      new CustomEvent("filepick", { detail: { url: "https://www.example.org/fr/cas/2026-09-51804" } }))
+
+    expect(field(element, "narrative-attachment-list").textContent).toContain("example.org › 2026-09-51804")
+    type(element, "narrative-key", "sk-test")
+    field<HTMLButtonElement>(element, "narrative-draft").click()
+    await vi.waitFor(() => expect(asked).toHaveLength(1))
+
+    expect(asked[0].pages).toEqual(["https://www.example.org/fr/cas/2026-09-51804"])
+  })
+
   it("writes the source a value rests on into the recording, beside its basis", async () => {
     const element = await mount()
     answer = () => Promise.resolve({
