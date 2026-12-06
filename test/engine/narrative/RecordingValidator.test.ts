@@ -35,4 +35,9 @@ describe("RecordingValidator", () => {
     })
     expect(problems.some(problem => problem.startsWith("/durationSeconds: established"))).toBe(true)
   })
+
+  it("refuses a body with no model, which the schema cannot require and the player needs", () => {
+    expect(validator.problems({ interpretation: { bodies: [{ id: "a", track: [] }, { id: "b", model: { id: "sphere" } }] } }))
+      .toEqual([expect.stringMatching(/^\/interpretation\/bodies\/0\/model: missing/)])
+  })
 })

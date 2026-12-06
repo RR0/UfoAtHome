@@ -25,7 +25,23 @@ export class RecordingValidator {
 
   /** One line per problem, with the path to it; none when the recording is valid. */
   problems(recording: unknown): string[] {
-    return [...this.errors(recording, this.schema, ""), ...RecordingValidator.provenanceProblems(recording, "")]
+    return [
+      ...this.errors(recording, this.schema, ""),
+      ...RecordingValidator.provenanceProblems(recording, ""),
+      ...RecordingValidator.shapelessBodies(recording)
+    ]
+  }
+
+  /** The bodies of an interpretation with no model: the schema cannot require one, the player needs one. */
+  private static shapelessBodies(recording: unknown): string[] {
+    const interpretation = RecordingValidator.isObject(recording) ? recording.interpretation : undefined
+    const held = RecordingValidator.isObject(interpretation) && "value" in interpretation ? interpretation.value : interpretation
+    const bodies = RecordingValidator.isObject(held) ? held.bodies : undefined
+    return Array.isArray(bodies)
+      ? bodies.flatMap((body, index) => RecordingValidator.isObject(body) && body.model === undefined
+        ? [`/interpretation/bodies/${index}/model: missing; every body needs one: a primitive ({"id": "ellipsoid"}), a catalogue model by id, or a glTF url`]
+        : [])
+      : []
   }
 
   private resolve(node: JsonSchemaNode): JsonSchemaNode {

@@ -27,6 +27,7 @@ import type { SceneReference } from "../model/Reference.js"
 import type { SaidText } from "../model/SaidText.js"
 import type { InterpretationJson } from "../interpretation/Interpretation.js"
 import { SkyEvents, type SkyEventsJson } from "../model/SkyEvents.js"
+import { BodyModels } from "../interpretation/BodyModels.js"
 import type { Snapshots } from "../model/Snapshots.js"
 import { sortedMilestones } from "../model/Milestone.js"
 import { SightingShapes } from "./SightingShapes.js"
@@ -368,7 +369,7 @@ function fromPlainSightingJson(json: SightingRecordingJson): Sighting {
   sighting.events = json.events?.map(event => event.who === undefined ? { ...event, who: observerIdOf(json) } : event)
   // The events of the sky were written in the interpretation before they had a place of their own: read from there too, and moved out.
   const stated = SkyEvents.read(json.skyEvents, json.interpretation)
-  sighting.interpretation = stated.interpretation
+  sighting.interpretation = BodyModels.completed(stated.interpretation, issues)
   sighting.variants = Array.isArray(json.variants) ? json.variants : []
   sighting.skyEvents = stated.skyEvents
   sighting.skySources = json.skySources === false ? false : undefined

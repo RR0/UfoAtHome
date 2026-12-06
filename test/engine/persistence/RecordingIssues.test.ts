@@ -36,6 +36,15 @@ describe("recording issues", () => {
     expect(fromSightingJson(json as unknown as SightingRecordingJson).loadIssues.map(issue => RecordingIssues.text(issue))).toEqual([])
   })
 
+  it("gives a body with no model the ellipsoid, and says so, rather than a scene that cannot load", () => {
+    const sighting = fromSightingJson(recording({
+      interpretation: { bodies: [{ id: "objet", track: [{ t: 0, azimuthDeg: -41, altitudeDeg: 20, distanceM: 150 }] }] }
+    }))
+    expect(sighting.interpretation?.bodies?.[0].model).toEqual({ id: "ellipsoid" })
+    expect(sighting.loadIssues.map(issue => RecordingIssues.text(issue)))
+      .toEqual([expect.stringContaining("interpretation.bodies.0.model")])
+  })
+
   it("finds nothing to say about a complete hand-written file", () => {
     expect(check.issues(recording())).toEqual([])
     expect(fromSightingJson(recording()).loadIssues).toEqual([])

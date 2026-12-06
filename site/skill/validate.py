@@ -92,6 +92,18 @@ def check_provenance(value, path=""):
     return problems
 
 
+def check_bodies(recording):
+    """The bodies of an interpretation with no model: the schema cannot require one, the player needs one."""
+    interpretation = recording.get("interpretation") if isinstance(recording, dict) else None
+    if isinstance(interpretation, dict) and "value" in interpretation:
+        interpretation = interpretation["value"]
+    bodies = interpretation.get("bodies") if isinstance(interpretation, dict) else None
+    if not isinstance(bodies, list):
+        return []
+    return [f"/interpretation/bodies/{index}/model: missing; every body needs one: a primitive ({{\"id\": \"ellipsoid\"}}), a catalogue model by id, or a glTF url"
+            for index, body in enumerate(bodies) if isinstance(body, dict) and "model" not in body]
+
+
 def check_case(case, directory):
     """What a case gets wrong about its own references; one line per problem."""
     events = [e for e in case.get("events", []) if isinstance(e, dict)]
@@ -134,7 +146,7 @@ def main():
         schema_path = sys.argv[2] if len(sys.argv) > 2 else os.path.join(os.path.dirname(__file__), "..", "references", "sighting.schema.json")
         with open(schema_path, encoding="utf-8") as f:
             schema = json.load(f)
-        problems = Validator(schema).errors(recording, schema, "") + check_provenance(recording)
+        problems = Validator(schema).errors(recording, schema, "") + check_provenance(recording) + check_bodies(recording)
     for problem in problems:
         print(problem)
     print(f"{len(problems)} problem(s)" if problems else "valid")
