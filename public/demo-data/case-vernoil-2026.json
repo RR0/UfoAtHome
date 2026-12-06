@@ -1,0 +1,35 @@
+{
+ "id": "vernoil-2026",
+ "title": "Vernoil-le-Fourrier, 2026",
+ "summary": {
+  "en": "7 April 2026, 22:14, on a terrace at Vernoil-le-Fourrier (Maine-et-Loire). For about four minutes a man watches a faint, silent light shaped like a thin segment cross the sky in a straight line from the north-east to the south-east, and films it with his phone. Drafted by AI from the GEIPAN case page alone, with the GEIPAN reading: a train of Qianfan (SpaceSail) satellites catching the sunlight.",
+  "fr": "7 avril 2026, 22 h 14, sur une terrasse de Vernoil-le-Fourrier (Maine-et-Loire). Pendant quatre minutes environ, un homme voit une lumière ténue et silencieuse en forme de segment fin traverser le ciel en ligne droite du nord-est au sud-est, et la filme avec son téléphone. Rédigé par IA à partir de la seule page du cas sur le site du GEIPAN, avec la lecture du GEIPAN : un train de satellites Qianfan (SpaceSail) éclairés par le Soleil."
+ },
+ "time": "2026-04-07 22:14",
+ "events": [
+  {
+   "type": "event",
+   "eventType": "sighting",
+   "id": "observer",
+   "time": "2026-04-07 22:14",
+   "title": "Vernoil-le-Fourrier, 2026",
+   "url": "observer-vernoil-2026.json"
+  },
+  {
+   "type": "event",
+   "eventType": "sighting",
+   "interpretationOf": "observer",
+   "time": "2026-04-27",
+   "by": [
+    {
+     "title": "GEIPAN"
+    }
+   ],
+   "title": {
+    "en": "Train of Qianfan (SpaceSail) satellites catching the sunlight (GEIPAN class A)",
+    "fr": "Train de satellites Qianfan (SpaceSail) éclairés par le Soleil (classement A du GEIPAN)"
+   },
+   "url": "interpretation-vernoil-2026-qianfan.json"
+  }
+ ]
+}

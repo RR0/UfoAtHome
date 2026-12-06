@@ -1,0 +1,35 @@
+{
+ "id": "burgnac-2026",
+ "title": "Burgnac, 2026",
+ "summary": {
+  "en": "7 April 2026, about 22:20, in a garden at Burgnac (Haute-Vienne). For some 25 seconds a man who has watched the sky for years sees an enormous, faintly lit \"cigar or caterpillar\", as if made of segments, cross the sky from north to south. Drafted by AI from the GEIPAN case page alone, with the GEIPAN reading: a train of 18 Qianfan (SpaceSail) satellites catching the sunlight, seen the same night as at Vernoil-le-Fourrier.",
+  "fr": "7 avril 2026, vers 22 h 20, dans un jardin de Burgnac (Haute-Vienne). Pendant 25 secondes environ, un homme qui observe le ciel depuis des années voit un « cigare ou chenille » énorme, faiblement lumineux, comme compartimenté, traverser le ciel du nord au sud. Rédigé par IA à partir de la seule page du cas sur le site du GEIPAN, avec la lecture du GEIPAN : un train de 18 satellites Qianfan (SpaceSail) éclairés par le Soleil, vu le même soir qu’à Vernoil-le-Fourrier."
+ },
+ "time": "2026-04-07 22:20",
+ "events": [
+  {
+   "type": "event",
+   "eventType": "sighting",
+   "id": "observer",
+   "time": "2026-04-07 22:20",
+   "title": "Burgnac, 2026",
+   "url": "observer-burgnac-2026.json"
+  },
+  {
+   "type": "event",
+   "eventType": "sighting",
+   "interpretationOf": "observer",
+   "time": "2026-04-29",
+   "by": [
+    {
+     "title": "GEIPAN"
+    }
+   ],
+   "title": {
+    "en": "Train of 18 Qianfan (SpaceSail) satellites catching the sunlight (GEIPAN class A)",
+    "fr": "Train de 18 satellites Qianfan (SpaceSail) éclairés par le Soleil (classement A du GEIPAN)"
+   },
+   "url": "interpretation-burgnac-2026-qianfan.json"
+  }
+ ]
+}

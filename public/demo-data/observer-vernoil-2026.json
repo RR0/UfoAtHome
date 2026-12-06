@@ -1,0 +1,2660 @@
+{
+ "version": 5,
+ "id": "vernoil-2026",
+ "observer": {
+  "id": "vernoil-2026-witness",
+  "title": {
+   "fr": "Le témoin",
+   "en": "The witness",
+   "es": "El testigo",
+   "it": "Il testimone"
+  },
+  "gender": {
+   "value": "male",
+   "basis": "derived",
+   "rationale": "The GEIPAN publishes no name, initials, age or occupation: only its own label, \"le témoin\" (single witness). His own words are in the masculine: \"Je me suis d'abord interrogé\", \"Je suis heureux\", \"je suis curieux\".",
+   "source": {
+    "document": "GEIPAN Compte rendu d'enquête, 27/04/2026",
+    "at": "§2, E4, E7"
+   }
+  },
+  "description": {
+   "value": {
+    "fr": "Curieux d'astronomie, de spatial, d'aéronautique et de météorologie ; observe couramment les satellites ; possède une station météo.",
+    "en": "Curious about astronomy, spaceflight, aeronautics and meteorology; watches satellites regularly; has his own weather station."
+   },
+   "rationale": "What the published case says of him, and no more.",
+   "source": {
+    "document": "GEIPAN Compte rendu d'enquête, 27/04/2026",
+    "at": "§2, B14, E4"
+   }
+  }
+ },
+ "time": "2026-04-07T22:14:00",
+ "endTime": {
+  "value": "2026-04-07T22:18~",
+  "basis": "derived",
+  "rationale": "Stated start 22:14:00 (B5) plus the stated 'environ 4 minutes' (B6).",
+  "source": {
+   "document": "GEIPAN Questionnaire technique (R359)",
+   "at": "B5, B6"
+  }
+ },
+ "durationSeconds": 240,
+ "durationText": "PT4M~",
+ "utcOffsetHours": 2,
+ "timeZone": "Europe/Paris",
+ "place": {
+  "name": "Vernoil-le-Fourrier, Maine-et-Loire, Pays de la Loire, France",
+  "said": "Vernoil le fourrier ; sur ma terrasse à l'extérieur au nord de ma maison ; en campagne, relativement préservée de pollution lumineuse",
+  "locations": [
+   {
+    "value": {
+     "lat": 47.3874403,
+     "lng": 0.0818498
+    },
+    "basis": "assumed",
+    "rationale": "Village centre returned by find_place (only match, 'Vernoil-le-Fourrier, Saumur, Maine-et-Loire'); the observer's house is not located in the documents, which say only 'domicile' in the countryside of the commune."
+   }
+  ]
+ },
+ "account": {
+  "source": "questionnaire",
+  "followedUp": false,
+  "activity": "leisure",
+  "conditions": {
+   "delayDays": {
+    "value": 0,
+    "basis": "derived",
+    "rationale": "The free account opens 'Ce soir 07 avril 2026'; the investigation report says the questionnaire was filled in at once ('aussitôt') and e-mailed the next day.",
+    "source": {
+     "document": "GEIPAN Compte rendu d'enquête, 27/04/2026",
+     "at": "§1"
+    }
+   },
+   "version": 1,
+   "word": "light",
+   "exposure": {
+    "value": "none",
+    "rationale": "'Je n'en ai parlé à personne' (E2).",
+    "source": {
+     "document": "GEIPAN Questionnaire technique (R359)",
+     "at": "E2"
+    }
+   },
+   "darkAdapted": {
+    "value": true,
+    "basis": "derived",
+    "rationale": "Outside in the dark for 'quelques minutes à rêvasser' before he noticed it; no lights around but a neighbour's solar garden lights (B16).",
+    "source": {
+     "document": "GEIPAN Questionnaire technique (R359)",
+     "at": "free account, B16"
+    }
+   }
+  }
+ },
+ "sources": [
+  {
+   "title": "VERNOIL-LE-FOURRIER (49) 07.04.2026",
+   "authors": [
+    "GEIPAN"
+   ],
+   "url": "https://www.cnes-geipan.fr/fr/cas/2026-04-51742",
+   "publication": {
+    "publisher": "CNES / GEIPAN",
+    "time": "2026-06-25"
+   }
+  },
+  {
+   "title": "Questionnaire technique GEIPAN (R359), VERNOIL-LE-FOURRIER (49) 07.04.2026",
+   "authors": [
+    "GEIPAN"
+   ],
+   "url": "https://www.cnes-geipan.fr/sites/default/files/Questionnaire%20technique-R359.pdf",
+   "publication": {
+    "publisher": "CNES / GEIPAN",
+    "time": "2026-04"
+   }
+  },
+  {
+   "title": "Compte rendu d'enquête VERNOIL-LE-FOURRIER (49) 07.04.2026",
+   "authors": [
+    "GEIPAN"
+   ],
+   "url": "https://www.cnes-geipan.fr/sites/default/files/Compte%20rendu%20enquete851.pdf",
+   "publication": {
+    "publisher": "CNES / GEIPAN",
+    "time": "2026-04-27"
+   }
+  }
+ ],
+ "description": {
+  "fr": "Ce soir 07 avril 2026 à 22h14B. J'étais sur ma terrasse, dans le noir et le silence de ma campagne, comme je le fait tous les soirs pour fumer une cigarette et trouver un peu de calme avant d'aller me coucher.Et après quelques minutes à rêvasser j'ai pu observer une lumière relativement ténue volant en ligne droite sans faire le moindre bruit, sans aucune variation d'éclat ni de vitesse. Je l'ai remarqué aux abords de la constellation d'Hercule et elle a suivi sa route en ligne droite jusqu'à ce que je la perde de vue derrière ma maison aux environs du lion. Je me suis d'abord interrogé sur la nature de ce que j'observais. Il ne s'agissait pas d'un aéronef, il ne clignotait pas, n'a pas fait le léger grondement (même décalé dans le temps) que peuvent faire les avions de lignes qui passent au dessus de chez moi à altitude de croisière. Il ne s'agissait pas d'un satellite, que j'observe couramment et qui ont un éclat bien plus ponctuel alors j'ai pris mon téléphone pour essayer de filmer le phénomène. j'ai d'abord fait une photo par erreur en pensant lancer un film, puis deux vidéos (1mn18s et 1mn15s) Je décrirai la forme de l'objet comme un segment dont les deux extrémités seraient à la fois plus sombres et plus fines que le centre. Extrémités pointues et centre un peu bombé. Il ressemblait à un galaxie vue par la tranche. Mais visible à l'oeil nue et qui se déplace plus vite que le reste de la voute céleste. Le phénomène se déplaçait dans le sens longitudinal sur sa trajectoire, comme un train sur des rails. Sur les films que j'essaierai de vous partager j'ai tenté de zoomer et à chaque fois que je forçais un peu trop sur le zoom je perdais le phénomène, certainement une incapacité technique de mon capteur photo à gérer une si faible quantité de lumière. Alors je dézoomais et je le retrouvais et ce plusieurs fois de suite. Désolé de la médiocre qualité."
+ },
+ "image": "https://www.cnes-geipan.fr/sites/default/files/Temoin_photo%20PAN.jpg",
+ "summary": {
+  "fr": "Le 7 avril 2026 vers 22h14, depuis sa terrasse à Vernoil-le-Fourrier (49), un observateur suit pendant environ 4 minutes une lumière ténue en forme de segment fin, silencieuse, qui traverse le ciel en ligne droite du nord-est (≈35°) au sud-est (≈135°) jusqu'à passer derrière sa maison.",
+  "en": "On 7 April 2026 around 22:14, from his terrace at Vernoil-le-Fourrier (49), an observer follows for about 4 minutes a faint, silent light shaped like a thin segment crossing the sky in a straight line from the north-east (≈35°) to the south-east (≈135°) until it passes behind his house."
+ },
+ "tags": [
+  "aerial observation",
+  "photograph",
+  "video",
+  "GEIPAN A"
+ ],
+ "timeline": {
+  "keyframes": [
+   {
+    "t": 0,
+    "shapes": [
+     {
+      "sourceId": "pan",
+      "shape": {
+       "kind": "polygon",
+       "bounds": {
+        "x": 314.75,
+        "y": 179.55,
+        "width": 10.5,
+        "height": 0.8999999999999999
+       },
+       "color": {
+        "value": "#d6d6d6",
+        "basis": "derived",
+        "rationale": "'blanc gris' (C3) as a light grey-white.",
+        "source": {
+         "document": "GEIPAN Questionnaire technique (R359)",
+         "at": "C3"
+        }
+       },
+       "angle": {
+        "value": -0.769,
+        "basis": "derived",
+        "rationale": "The segment moved 'dans le sens longitudinal sur sa trajectoire, comme un train sur des rails': its long axis is laid along the local direction of the great-circle track on screen (radians, clockwise positive).",
+        "source": {
+         "document": "GEIPAN Questionnaire technique (R359)",
+         "at": "free account"
+        }
+       },
+       "transparency": 0,
+       "haloScale": 0,
+       "selected": false,
+       "aim": {
+        "value": {
+         "azimuthDeg": 35,
+         "altitudeDeg": 30
+        },
+        "rationale": "Start of the observation: 'découvert sous un azimut d'environ 35°', height 'environ 30°' (C9, C10).",
+        "source": {
+         "document": "GEIPAN Questionnaire technique (R359)",
+         "at": "C9, C10"
+        }
+       },
+       "title": "lumière / segment",
+       "points": {
+        "value": [
+         {
+          "x": 0,
+          "y": 0.44999999999999996
+         },
+         {
+          "x": 2.625,
+          "y": 0.288
+         },
+         {
+          "x": 5.25,
+          "y": 0
+         },
+         {
+          "x": 7.875,
+          "y": 0.288
+         },
+         {
+          "x": 10.5,
+          "y": 0.44999999999999996
+         },
+         {
+          "x": 7.875,
+          "y": 0.612
+         },
+         {
+          "x": 5.25,
+          "y": 0.8999999999999999
+         },
+         {
+          "x": 2.625,
+          "y": 0.612
+         }
+        ],
+        "basis": "assumed",
+        "rationale": "Spindle drawn from the words 'allongé et très fin, pointu aux extrémités et légèrement bombé au centre', not measured on a drawing (none was sent)."
+       },
+       "angular": {
+        "value": {
+         "widthDeg": 1.75,
+         "heightDeg": 0.15
+        },
+        "basis": "derived",
+        "rationale": "Midpoints of the stated ranges: 'environ 1.5 ou 2 degré d'angle dans le sens de la longueur pour une épaisseur au centre de 0.1 ou 0.2°'.",
+        "source": {
+         "document": "GEIPAN Questionnaire technique (R359)",
+         "at": "C6"
+        }
+       },
+       "brightness": {
+        "value": 0,
+        "rationale": "'relativement faible', maybe the magnitude of Mizar, much fainter than Arcturus: a light one can look at.",
+        "source": {
+         "document": "GEIPAN Questionnaire technique (R359)",
+         "at": "C4"
+        }
+       }
+      }
+     }
+    ]
+   },
+   {
+    "t": 10000,
+    "shapes": [
+     {
+      "sourceId": "pan",
+      "shape": {
+       "kind": "polygon",
+       "bounds": {
+        "x": 314.75,
+        "y": 179.55,
+        "width": 10.5,
+        "height": 0.8999999999999999
+       },
+       "color": "#d6d6d6",
+       "angle": {
+        "value": -0.745,
+        "basis": "derived",
+        "rationale": "Long axis along the track ('comme un train sur des rails').",
+        "source": {
+         "document": "GEIPAN Questionnaire technique (R359)",
+         "at": "free account"
+        }
+       },
+       "transparency": 0,
+       "haloScale": 0,
+       "selected": false,
+       "aim": {
+        "value": {
+         "azimuthDeg": 37.68,
+         "altitudeDeg": 32.17
+        },
+        "basis": "derived",
+        "rationale": "Great circle between the stated start (35°/30°) and end (135°/45°), constant rate over 240 s ('en ligne droite', 'sans variation ... de vitesse').",
+        "source": {
+         "document": "GEIPAN Questionnaire technique (R359)",
+         "at": "C9-C13, free account"
+        }
+       },
+       "title": "lumière / segment",
+       "points": [
+        {
+         "x": 0,
+         "y": 0.44999999999999996
+        },
+        {
+         "x": 2.625,
+         "y": 0.288
+        },
+        {
+         "x": 5.25,
+         "y": 0
+        },
+        {
+         "x": 7.875,
+         "y": 0.288
+        },
+        {
+         "x": 10.5,
+         "y": 0.44999999999999996
+        },
+        {
+         "x": 7.875,
+         "y": 0.612
+        },
+        {
+         "x": 5.25,
+         "y": 0.8999999999999999
+        },
+        {
+         "x": 2.625,
+         "y": 0.612
+        }
+       ],
+       "angular": {
+        "widthDeg": 1.75,
+        "heightDeg": 0.15
+       },
+       "brightness": 0
+      }
+     }
+    ]
+   },
+   {
+    "t": 20000,
+    "shapes": [
+     {
+      "sourceId": "pan",
+      "shape": {
+       "kind": "polygon",
+       "bounds": {
+        "x": 314.75,
+        "y": 179.55,
+        "width": 10.5,
+        "height": 0.8999999999999999
+       },
+       "color": "#d6d6d6",
+       "angle": {
+        "value": -0.718,
+        "basis": "derived",
+        "rationale": "Long axis along the track ('comme un train sur des rails').",
+        "source": {
+         "document": "GEIPAN Questionnaire technique (R359)",
+         "at": "free account"
+        }
+       },
+       "transparency": 0,
+       "haloScale": 0,
+       "selected": false,
+       "aim": {
+        "value": {
+         "azimuthDeg": 40.48,
+         "altitudeDeg": 34.27
+        },
+        "basis": "derived",
+        "rationale": "Great circle between the stated start (35°/30°) and end (135°/45°), constant rate over 240 s ('en ligne droite', 'sans variation ... de vitesse').",
+        "source": {
+         "document": "GEIPAN Questionnaire technique (R359)",
+         "at": "C9-C13, free account"
+        }
+       },
+       "title": "lumière / segment",
+       "points": [
+        {
+         "x": 0,
+         "y": 0.44999999999999996
+        },
+        {
+         "x": 2.625,
+         "y": 0.288
+        },
+        {
+         "x": 5.25,
+         "y": 0
+        },
+        {
+         "x": 7.875,
+         "y": 0.288
+        },
+        {
+         "x": 10.5,
+         "y": 0.44999999999999996
+        },
+        {
+         "x": 7.875,
+         "y": 0.612
+        },
+        {
+         "x": 5.25,
+         "y": 0.8999999999999999
+        },
+        {
+         "x": 2.625,
+         "y": 0.612
+        }
+       ],
+       "angular": {
+        "widthDeg": 1.75,
+        "heightDeg": 0.15
+       },
+       "brightness": 0
+      }
+     }
+    ]
+   },
+   {
+    "t": 30000,
+    "shapes": [
+     {
+      "sourceId": "pan",
+      "shape": {
+       "kind": "polygon",
+       "bounds": {
+        "x": 314.75,
+        "y": 179.55,
+        "width": 10.5,
+        "height": 0.8999999999999999
+       },
+       "color": "#d6d6d6",
+       "angle": {
+        "value": -0.688,
+        "basis": "derived",
+        "rationale": "Long axis along the track ('comme un train sur des rails').",
+        "source": {
+         "document": "GEIPAN Questionnaire technique (R359)",
+         "at": "free account"
+        }
+       },
+       "transparency": 0,
+       "haloScale": 0,
+       "selected": false,
+       "aim": {
+        "value": {
+         "azimuthDeg": 43.43,
+         "altitudeDeg": 36.31
+        },
+        "basis": "derived",
+        "rationale": "Great circle between the stated start (35°/30°) and end (135°/45°), constant rate over 240 s ('en ligne droite', 'sans variation ... de vitesse').",
+        "source": {
+         "document": "GEIPAN Questionnaire technique (R359)",
+         "at": "C9-C13, free account"
+        }
+       },
+       "title": "lumière / segment",
+       "points": [
+        {
+         "x": 0,
+         "y": 0.44999999999999996
+        },
+        {
+         "x": 2.625,
+         "y": 0.288
+        },
+        {
+         "x": 5.25,
+         "y": 0
+        },
+        {
+         "x": 7.875,
+         "y": 0.288
+        },
+        {
+         "x": 10.5,
+         "y": 0.44999999999999996
+        },
+        {
+         "x": 7.875,
+         "y": 0.612
+        },
+        {
+         "x": 5.25,
+         "y": 0.8999999999999999
+        },
+        {
+         "x": 2.625,
+         "y": 0.612
+        }
+       ],
+       "angular": {
+        "widthDeg": 1.75,
+        "heightDeg": 0.15
+       },
+       "brightness": 0
+      }
+     }
+    ]
+   },
+   {
+    "t": 40000,
+    "shapes": [
+     {
+      "sourceId": "pan",
+      "shape": {
+       "kind": "polygon",
+       "bounds": {
+        "x": 314.75,
+        "y": 179.55,
+        "width": 10.5,
+        "height": 0.8999999999999999
+       },
+       "color": "#d6d6d6",
+       "angle": {
+        "value": -0.655,
+        "basis": "derived",
+        "rationale": "Long axis along the track ('comme un train sur des rails').",
+        "source": {
+         "document": "GEIPAN Questionnaire technique (R359)",
+         "at": "free account"
+        }
+       },
+       "transparency": 0,
+       "haloScale": 0,
+       "selected": false,
+       "aim": {
+        "value": {
+         "azimuthDeg": 46.53,
+         "altitudeDeg": 38.28
+        },
+        "basis": "derived",
+        "rationale": "Great circle between the stated start (35°/30°) and end (135°/45°), constant rate over 240 s ('en ligne droite', 'sans variation ... de vitesse').",
+        "source": {
+         "document": "GEIPAN Questionnaire technique (R359)",
+         "at": "C9-C13, free account"
+        }
+       },
+       "title": "lumière / segment",
+       "points": [
+        {
+         "x": 0,
+         "y": 0.44999999999999996
+        },
+        {
+         "x": 2.625,
+         "y": 0.288
+        },
+        {
+         "x": 5.25,
+         "y": 0
+        },
+        {
+         "x": 7.875,
+         "y": 0.288
+        },
+        {
+         "x": 10.5,
+         "y": 0.44999999999999996
+        },
+        {
+         "x": 7.875,
+         "y": 0.612
+        },
+        {
+         "x": 5.25,
+         "y": 0.8999999999999999
+        },
+        {
+         "x": 2.625,
+         "y": 0.612
+        }
+       ],
+       "angular": {
+        "widthDeg": 1.75,
+        "heightDeg": 0.15
+       },
+       "brightness": 0
+      }
+     }
+    ]
+   },
+   {
+    "t": 50000,
+    "shapes": [
+     {
+      "sourceId": "pan",
+      "shape": {
+       "kind": "polygon",
+       "bounds": {
+        "x": 314.75,
+        "y": 179.55,
+        "width": 10.5,
+        "height": 0.8999999999999999
+       },
+       "color": "#d6d6d6",
+       "angle": {
+        "value": -0.619,
+        "basis": "derived",
+        "rationale": "Long axis along the track ('comme un train sur des rails').",
+        "source": {
+         "document": "GEIPAN Questionnaire technique (R359)",
+         "at": "free account"
+        }
+       },
+       "transparency": 0,
+       "haloScale": 0,
+       "selected": false,
+       "aim": {
+        "value": {
+         "azimuthDeg": 49.8,
+         "altitudeDeg": 40.15
+        },
+        "basis": "derived",
+        "rationale": "Great circle between the stated start (35°/30°) and end (135°/45°), constant rate over 240 s ('en ligne droite', 'sans variation ... de vitesse').",
+        "source": {
+         "document": "GEIPAN Questionnaire technique (R359)",
+         "at": "C9-C13, free account"
+        }
+       },
+       "title": "lumière / segment",
+       "points": [
+        {
+         "x": 0,
+         "y": 0.44999999999999996
+        },
+        {
+         "x": 2.625,
+         "y": 0.288
+        },
+        {
+         "x": 5.25,
+         "y": 0
+        },
+        {
+         "x": 7.875,
+         "y": 0.288
+        },
+        {
+         "x": 10.5,
+         "y": 0.44999999999999996
+        },
+        {
+         "x": 7.875,
+         "y": 0.612
+        },
+        {
+         "x": 5.25,
+         "y": 0.8999999999999999
+        },
+        {
+         "x": 2.625,
+         "y": 0.612
+        }
+       ],
+       "angular": {
+        "widthDeg": 1.75,
+        "heightDeg": 0.15
+       },
+       "brightness": 0
+      }
+     }
+    ]
+   },
+   {
+    "t": 60000,
+    "shapes": [
+     {
+      "sourceId": "pan",
+      "shape": {
+       "kind": "polygon",
+       "bounds": {
+        "x": 314.75,
+        "y": 179.55,
+        "width": 10.5,
+        "height": 0.8999999999999999
+       },
+       "color": "#d6d6d6",
+       "angle": {
+        "value": -0.58,
+        "basis": "derived",
+        "rationale": "Long axis along the track ('comme un train sur des rails').",
+        "source": {
+         "document": "GEIPAN Questionnaire technique (R359)",
+         "at": "free account"
+        }
+       },
+       "transparency": 0,
+       "haloScale": 0,
+       "selected": false,
+       "aim": {
+        "value": {
+         "azimuthDeg": 53.26,
+         "altitudeDeg": 41.93
+        },
+        "basis": "derived",
+        "rationale": "Great circle between the stated start (35°/30°) and end (135°/45°), constant rate over 240 s ('en ligne droite', 'sans variation ... de vitesse').",
+        "source": {
+         "document": "GEIPAN Questionnaire technique (R359)",
+         "at": "C9-C13, free account"
+        }
+       },
+       "title": "lumière / segment",
+       "points": [
+        {
+         "x": 0,
+         "y": 0.44999999999999996
+        },
+        {
+         "x": 2.625,
+         "y": 0.288
+        },
+        {
+         "x": 5.25,
+         "y": 0
+        },
+        {
+         "x": 7.875,
+         "y": 0.288
+        },
+        {
+         "x": 10.5,
+         "y": 0.44999999999999996
+        },
+        {
+         "x": 7.875,
+         "y": 0.612
+        },
+        {
+         "x": 5.25,
+         "y": 0.8999999999999999
+        },
+        {
+         "x": 2.625,
+         "y": 0.612
+        }
+       ],
+       "angular": {
+        "widthDeg": 1.75,
+        "heightDeg": 0.15
+       },
+       "brightness": 0
+      }
+     }
+    ]
+   },
+   {
+    "t": 70000,
+    "shapes": [
+     {
+      "sourceId": "pan",
+      "shape": {
+       "kind": "polygon",
+       "bounds": {
+        "x": 314.75,
+        "y": 179.55,
+        "width": 10.5,
+        "height": 0.8999999999999999
+       },
+       "color": "#d6d6d6",
+       "angle": {
+        "value": -0.537,
+        "basis": "derived",
+        "rationale": "Long axis along the track ('comme un train sur des rails').",
+        "source": {
+         "document": "GEIPAN Questionnaire technique (R359)",
+         "at": "free account"
+        }
+       },
+       "transparency": 0,
+       "haloScale": 0,
+       "selected": false,
+       "aim": {
+        "value": {
+         "azimuthDeg": 56.9,
+         "altitudeDeg": 43.6
+        },
+        "basis": "derived",
+        "rationale": "Great circle between the stated start (35°/30°) and end (135°/45°), constant rate over 240 s ('en ligne droite', 'sans variation ... de vitesse').",
+        "source": {
+         "document": "GEIPAN Questionnaire technique (R359)",
+         "at": "C9-C13, free account"
+        }
+       },
+       "title": "lumière / segment",
+       "points": [
+        {
+         "x": 0,
+         "y": 0.44999999999999996
+        },
+        {
+         "x": 2.625,
+         "y": 0.288
+        },
+        {
+         "x": 5.25,
+         "y": 0
+        },
+        {
+         "x": 7.875,
+         "y": 0.288
+        },
+        {
+         "x": 10.5,
+         "y": 0.44999999999999996
+        },
+        {
+         "x": 7.875,
+         "y": 0.612
+        },
+        {
+         "x": 5.25,
+         "y": 0.8999999999999999
+        },
+        {
+         "x": 2.625,
+         "y": 0.612
+        }
+       ],
+       "angular": {
+        "widthDeg": 1.75,
+        "heightDeg": 0.15
+       },
+       "brightness": 0
+      }
+     }
+    ]
+   },
+   {
+    "t": 80000,
+    "shapes": [
+     {
+      "sourceId": "pan",
+      "shape": {
+       "kind": "polygon",
+       "bounds": {
+        "x": 314.75,
+        "y": 179.55,
+        "width": 10.5,
+        "height": 0.8999999999999999
+       },
+       "color": "#d6d6d6",
+       "angle": {
+        "value": -0.49,
+        "basis": "derived",
+        "rationale": "Long axis along the track ('comme un train sur des rails').",
+        "source": {
+         "document": "GEIPAN Questionnaire technique (R359)",
+         "at": "free account"
+        }
+       },
+       "transparency": 0,
+       "haloScale": 0,
+       "selected": false,
+       "aim": {
+        "value": {
+         "azimuthDeg": 60.74,
+         "altitudeDeg": 45.15
+        },
+        "basis": "derived",
+        "rationale": "Great circle between the stated start (35°/30°) and end (135°/45°), constant rate over 240 s ('en ligne droite', 'sans variation ... de vitesse').",
+        "source": {
+         "document": "GEIPAN Questionnaire technique (R359)",
+         "at": "C9-C13, free account"
+        }
+       },
+       "title": "lumière / segment",
+       "points": [
+        {
+         "x": 0,
+         "y": 0.44999999999999996
+        },
+        {
+         "x": 2.625,
+         "y": 0.288
+        },
+        {
+         "x": 5.25,
+         "y": 0
+        },
+        {
+         "x": 7.875,
+         "y": 0.288
+        },
+        {
+         "x": 10.5,
+         "y": 0.44999999999999996
+        },
+        {
+         "x": 7.875,
+         "y": 0.612
+        },
+        {
+         "x": 5.25,
+         "y": 0.8999999999999999
+        },
+        {
+         "x": 2.625,
+         "y": 0.612
+        }
+       ],
+       "angular": {
+        "widthDeg": 1.75,
+        "heightDeg": 0.15
+       },
+       "brightness": 0
+      }
+     }
+    ]
+   },
+   {
+    "t": 90000,
+    "shapes": [
+     {
+      "sourceId": "pan",
+      "shape": {
+       "kind": "polygon",
+       "bounds": {
+        "x": 314.75,
+        "y": 179.55,
+        "width": 10.5,
+        "height": 0.8999999999999999
+       },
+       "color": "#d6d6d6",
+       "angle": {
+        "value": -0.439,
+        "basis": "derived",
+        "rationale": "Long axis along the track ('comme un train sur des rails').",
+        "source": {
+         "document": "GEIPAN Questionnaire technique (R359)",
+         "at": "free account"
+        }
+       },
+       "transparency": 0,
+       "haloScale": 0,
+       "selected": false,
+       "aim": {
+        "value": {
+         "azimuthDeg": 64.79,
+         "altitudeDeg": 46.56
+        },
+        "basis": "derived",
+        "rationale": "Great circle between the stated start (35°/30°) and end (135°/45°), constant rate over 240 s ('en ligne droite', 'sans variation ... de vitesse').",
+        "source": {
+         "document": "GEIPAN Questionnaire technique (R359)",
+         "at": "C9-C13, free account"
+        }
+       },
+       "title": "lumière / segment",
+       "points": [
+        {
+         "x": 0,
+         "y": 0.44999999999999996
+        },
+        {
+         "x": 2.625,
+         "y": 0.288
+        },
+        {
+         "x": 5.25,
+         "y": 0
+        },
+        {
+         "x": 7.875,
+         "y": 0.288
+        },
+        {
+         "x": 10.5,
+         "y": 0.44999999999999996
+        },
+        {
+         "x": 7.875,
+         "y": 0.612
+        },
+        {
+         "x": 5.25,
+         "y": 0.8999999999999999
+        },
+        {
+         "x": 2.625,
+         "y": 0.612
+        }
+       ],
+       "angular": {
+        "widthDeg": 1.75,
+        "heightDeg": 0.15
+       },
+       "brightness": 0
+      }
+     }
+    ]
+   },
+   {
+    "t": 100000,
+    "shapes": [
+     {
+      "sourceId": "pan",
+      "shape": {
+       "kind": "polygon",
+       "bounds": {
+        "x": 314.75,
+        "y": 179.55,
+        "width": 10.5,
+        "height": 0.8999999999999999
+       },
+       "color": "#d6d6d6",
+       "angle": {
+        "value": -0.384,
+        "basis": "derived",
+        "rationale": "Long axis along the track ('comme un train sur des rails').",
+        "source": {
+         "document": "GEIPAN Questionnaire technique (R359)",
+         "at": "free account"
+        }
+       },
+       "transparency": 0,
+       "haloScale": 0,
+       "selected": false,
+       "aim": {
+        "value": {
+         "azimuthDeg": 69.05,
+         "altitudeDeg": 47.83
+        },
+        "basis": "derived",
+        "rationale": "Great circle between the stated start (35°/30°) and end (135°/45°), constant rate over 240 s ('en ligne droite', 'sans variation ... de vitesse').",
+        "source": {
+         "document": "GEIPAN Questionnaire technique (R359)",
+         "at": "C9-C13, free account"
+        }
+       },
+       "title": "lumière / segment",
+       "points": [
+        {
+         "x": 0,
+         "y": 0.44999999999999996
+        },
+        {
+         "x": 2.625,
+         "y": 0.288
+        },
+        {
+         "x": 5.25,
+         "y": 0
+        },
+        {
+         "x": 7.875,
+         "y": 0.288
+        },
+        {
+         "x": 10.5,
+         "y": 0.44999999999999996
+        },
+        {
+         "x": 7.875,
+         "y": 0.612
+        },
+        {
+         "x": 5.25,
+         "y": 0.8999999999999999
+        },
+        {
+         "x": 2.625,
+         "y": 0.612
+        }
+       ],
+       "angular": {
+        "widthDeg": 1.75,
+        "heightDeg": 0.15
+       },
+       "brightness": 0
+      }
+     }
+    ]
+   },
+   {
+    "t": 110000,
+    "shapes": [
+     {
+      "sourceId": "pan",
+      "shape": {
+       "kind": "polygon",
+       "bounds": {
+        "x": 314.75,
+        "y": 179.55,
+        "width": 10.5,
+        "height": 0.8999999999999999
+       },
+       "color": "#d6d6d6",
+       "angle": {
+        "value": -0.326,
+        "basis": "derived",
+        "rationale": "Long axis along the track ('comme un train sur des rails').",
+        "source": {
+         "document": "GEIPAN Questionnaire technique (R359)",
+         "at": "free account"
+        }
+       },
+       "transparency": 0,
+       "haloScale": 0,
+       "selected": false,
+       "aim": {
+        "value": {
+         "azimuthDeg": 73.5,
+         "altitudeDeg": 48.92
+        },
+        "basis": "derived",
+        "rationale": "Great circle between the stated start (35°/30°) and end (135°/45°), constant rate over 240 s ('en ligne droite', 'sans variation ... de vitesse').",
+        "source": {
+         "document": "GEIPAN Questionnaire technique (R359)",
+         "at": "C9-C13, free account"
+        }
+       },
+       "title": "lumière / segment",
+       "points": [
+        {
+         "x": 0,
+         "y": 0.44999999999999996
+        },
+        {
+         "x": 2.625,
+         "y": 0.288
+        },
+        {
+         "x": 5.25,
+         "y": 0
+        },
+        {
+         "x": 7.875,
+         "y": 0.288
+        },
+        {
+         "x": 10.5,
+         "y": 0.44999999999999996
+        },
+        {
+         "x": 7.875,
+         "y": 0.612
+        },
+        {
+         "x": 5.25,
+         "y": 0.8999999999999999
+        },
+        {
+         "x": 2.625,
+         "y": 0.612
+        }
+       ],
+       "angular": {
+        "widthDeg": 1.75,
+        "heightDeg": 0.15
+       },
+       "brightness": 0
+      }
+     }
+    ]
+   },
+   {
+    "t": 120000,
+    "shapes": [
+     {
+      "sourceId": "pan",
+      "shape": {
+       "kind": "polygon",
+       "bounds": {
+        "x": 314.75,
+        "y": 179.55,
+        "width": 10.5,
+        "height": 0.8999999999999999
+       },
+       "color": "#d6d6d6",
+       "angle": {
+        "value": -0.265,
+        "basis": "derived",
+        "rationale": "Long axis along the track ('comme un train sur des rails').",
+        "source": {
+         "document": "GEIPAN Questionnaire technique (R359)",
+         "at": "free account"
+        }
+       },
+       "transparency": 0,
+       "haloScale": 0,
+       "selected": false,
+       "aim": {
+        "value": {
+         "azimuthDeg": 78.14,
+         "altitudeDeg": 49.84
+        },
+        "basis": "derived",
+        "rationale": "Great circle between the stated start (35°/30°) and end (135°/45°), constant rate over 240 s ('en ligne droite', 'sans variation ... de vitesse').",
+        "source": {
+         "document": "GEIPAN Questionnaire technique (R359)",
+         "at": "C9-C13, free account"
+        }
+       },
+       "title": "lumière / segment",
+       "points": [
+        {
+         "x": 0,
+         "y": 0.44999999999999996
+        },
+        {
+         "x": 2.625,
+         "y": 0.288
+        },
+        {
+         "x": 5.25,
+         "y": 0
+        },
+        {
+         "x": 7.875,
+         "y": 0.288
+        },
+        {
+         "x": 10.5,
+         "y": 0.44999999999999996
+        },
+        {
+         "x": 7.875,
+         "y": 0.612
+        },
+        {
+         "x": 5.25,
+         "y": 0.8999999999999999
+        },
+        {
+         "x": 2.625,
+         "y": 0.612
+        }
+       ],
+       "angular": {
+        "widthDeg": 1.75,
+        "heightDeg": 0.15
+       },
+       "brightness": 0
+      }
+     }
+    ]
+   },
+   {
+    "t": 130000,
+    "shapes": [
+     {
+      "sourceId": "pan",
+      "shape": {
+       "kind": "polygon",
+       "bounds": {
+        "x": 314.75,
+        "y": 179.55,
+        "width": 10.5,
+        "height": 0.8999999999999999
+       },
+       "color": "#d6d6d6",
+       "angle": {
+        "value": -0.2,
+        "basis": "derived",
+        "rationale": "Long axis along the track ('comme un train sur des rails').",
+        "source": {
+         "document": "GEIPAN Questionnaire technique (R359)",
+         "at": "free account"
+        }
+       },
+       "transparency": 0,
+       "haloScale": 0,
+       "selected": false,
+       "aim": {
+        "value": {
+         "azimuthDeg": 82.93,
+         "altitudeDeg": 50.57
+        },
+        "basis": "derived",
+        "rationale": "Great circle between the stated start (35°/30°) and end (135°/45°), constant rate over 240 s ('en ligne droite', 'sans variation ... de vitesse').",
+        "source": {
+         "document": "GEIPAN Questionnaire technique (R359)",
+         "at": "C9-C13, free account"
+        }
+       },
+       "title": "lumière / segment",
+       "points": [
+        {
+         "x": 0,
+         "y": 0.44999999999999996
+        },
+        {
+         "x": 2.625,
+         "y": 0.288
+        },
+        {
+         "x": 5.25,
+         "y": 0
+        },
+        {
+         "x": 7.875,
+         "y": 0.288
+        },
+        {
+         "x": 10.5,
+         "y": 0.44999999999999996
+        },
+        {
+         "x": 7.875,
+         "y": 0.612
+        },
+        {
+         "x": 5.25,
+         "y": 0.8999999999999999
+        },
+        {
+         "x": 2.625,
+         "y": 0.612
+        }
+       ],
+       "angular": {
+        "widthDeg": 1.75,
+        "heightDeg": 0.15
+       },
+       "brightness": 0
+      }
+     }
+    ]
+   },
+   {
+    "t": 140000,
+    "shapes": [
+     {
+      "sourceId": "pan",
+      "shape": {
+       "kind": "polygon",
+       "bounds": {
+        "x": 314.75,
+        "y": 179.55,
+        "width": 10.5,
+        "height": 0.8999999999999999
+       },
+       "color": "#d6d6d6",
+       "angle": {
+        "value": -0.134,
+        "basis": "derived",
+        "rationale": "Long axis along the track ('comme un train sur des rails').",
+        "source": {
+         "document": "GEIPAN Questionnaire technique (R359)",
+         "at": "free account"
+        }
+       },
+       "transparency": 0,
+       "haloScale": 0,
+       "selected": false,
+       "aim": {
+        "value": {
+         "azimuthDeg": 87.86,
+         "altitudeDeg": 51.1
+        },
+        "basis": "derived",
+        "rationale": "Great circle between the stated start (35°/30°) and end (135°/45°), constant rate over 240 s ('en ligne droite', 'sans variation ... de vitesse').",
+        "source": {
+         "document": "GEIPAN Questionnaire technique (R359)",
+         "at": "C9-C13, free account"
+        }
+       },
+       "title": "lumière / segment",
+       "points": [
+        {
+         "x": 0,
+         "y": 0.44999999999999996
+        },
+        {
+         "x": 2.625,
+         "y": 0.288
+        },
+        {
+         "x": 5.25,
+         "y": 0
+        },
+        {
+         "x": 7.875,
+         "y": 0.288
+        },
+        {
+         "x": 10.5,
+         "y": 0.44999999999999996
+        },
+        {
+         "x": 7.875,
+         "y": 0.612
+        },
+        {
+         "x": 5.25,
+         "y": 0.8999999999999999
+        },
+        {
+         "x": 2.625,
+         "y": 0.612
+        }
+       ],
+       "angular": {
+        "widthDeg": 1.75,
+        "heightDeg": 0.15
+       },
+       "brightness": 0
+      }
+     }
+    ]
+   },
+   {
+    "t": 150000,
+    "shapes": [
+     {
+      "sourceId": "pan",
+      "shape": {
+       "kind": "polygon",
+       "bounds": {
+        "x": 314.75,
+        "y": 179.55,
+        "width": 10.5,
+        "height": 0.8999999999999999
+       },
+       "color": "#d6d6d6",
+       "angle": {
+        "value": -0.066,
+        "basis": "derived",
+        "rationale": "Long axis along the track ('comme un train sur des rails').",
+        "source": {
+         "document": "GEIPAN Questionnaire technique (R359)",
+         "at": "free account"
+        }
+       },
+       "transparency": 0,
+       "haloScale": 0,
+       "selected": false,
+       "aim": {
+        "value": {
+         "azimuthDeg": 92.87,
+         "altitudeDeg": 51.41
+        },
+        "basis": "derived",
+        "rationale": "Great circle between the stated start (35°/30°) and end (135°/45°), constant rate over 240 s ('en ligne droite', 'sans variation ... de vitesse').",
+        "source": {
+         "document": "GEIPAN Questionnaire technique (R359)",
+         "at": "C9-C13, free account"
+        }
+       },
+       "title": "lumière / segment",
+       "points": [
+        {
+         "x": 0,
+         "y": 0.44999999999999996
+        },
+        {
+         "x": 2.625,
+         "y": 0.288
+        },
+        {
+         "x": 5.25,
+         "y": 0
+        },
+        {
+         "x": 7.875,
+         "y": 0.288
+        },
+        {
+         "x": 10.5,
+         "y": 0.44999999999999996
+        },
+        {
+         "x": 7.875,
+         "y": 0.612
+        },
+        {
+         "x": 5.25,
+         "y": 0.8999999999999999
+        },
+        {
+         "x": 2.625,
+         "y": 0.612
+        }
+       ],
+       "angular": {
+        "widthDeg": 1.75,
+        "heightDeg": 0.15
+       },
+       "brightness": 0
+      }
+     }
+    ]
+   },
+   {
+    "t": 160000,
+    "shapes": [
+     {
+      "sourceId": "pan",
+      "shape": {
+       "kind": "polygon",
+       "bounds": {
+        "x": 314.75,
+        "y": 179.55,
+        "width": 10.5,
+        "height": 0.8999999999999999
+       },
+       "color": "#d6d6d6",
+       "angle": {
+        "value": 0.004,
+        "basis": "derived",
+        "rationale": "Long axis along the track ('comme un train sur des rails').",
+        "source": {
+         "document": "GEIPAN Questionnaire technique (R359)",
+         "at": "free account"
+        }
+       },
+       "transparency": 0,
+       "haloScale": 0,
+       "selected": false,
+       "aim": {
+        "value": {
+         "azimuthDeg": 97.93,
+         "altitudeDeg": 51.51
+        },
+        "basis": "derived",
+        "rationale": "Great circle between the stated start (35°/30°) and end (135°/45°), constant rate over 240 s ('en ligne droite', 'sans variation ... de vitesse').",
+        "source": {
+         "document": "GEIPAN Questionnaire technique (R359)",
+         "at": "C9-C13, free account"
+        }
+       },
+       "title": "lumière / segment",
+       "points": [
+        {
+         "x": 0,
+         "y": 0.44999999999999996
+        },
+        {
+         "x": 2.625,
+         "y": 0.288
+        },
+        {
+         "x": 5.25,
+         "y": 0
+        },
+        {
+         "x": 7.875,
+         "y": 0.288
+        },
+        {
+         "x": 10.5,
+         "y": 0.44999999999999996
+        },
+        {
+         "x": 7.875,
+         "y": 0.612
+        },
+        {
+         "x": 5.25,
+         "y": 0.8999999999999999
+        },
+        {
+         "x": 2.625,
+         "y": 0.612
+        }
+       ],
+       "angular": {
+        "widthDeg": 1.75,
+        "heightDeg": 0.15
+       },
+       "brightness": 0
+      }
+     }
+    ]
+   },
+   {
+    "t": 170000,
+    "shapes": [
+     {
+      "sourceId": "pan",
+      "shape": {
+       "kind": "polygon",
+       "bounds": {
+        "x": 314.75,
+        "y": 179.55,
+        "width": 10.5,
+        "height": 0.8999999999999999
+       },
+       "color": "#d6d6d6",
+       "angle": {
+        "value": 0.073,
+        "basis": "derived",
+        "rationale": "Long axis along the track ('comme un train sur des rails').",
+        "source": {
+         "document": "GEIPAN Questionnaire technique (R359)",
+         "at": "free account"
+        }
+       },
+       "transparency": 0,
+       "haloScale": 0,
+       "selected": false,
+       "aim": {
+        "value": {
+         "azimuthDeg": 102.99,
+         "altitudeDeg": 51.39
+        },
+        "basis": "derived",
+        "rationale": "Great circle between the stated start (35°/30°) and end (135°/45°), constant rate over 240 s ('en ligne droite', 'sans variation ... de vitesse').",
+        "source": {
+         "document": "GEIPAN Questionnaire technique (R359)",
+         "at": "C9-C13, free account"
+        }
+       },
+       "title": "lumière / segment",
+       "points": [
+        {
+         "x": 0,
+         "y": 0.44999999999999996
+        },
+        {
+         "x": 2.625,
+         "y": 0.288
+        },
+        {
+         "x": 5.25,
+         "y": 0
+        },
+        {
+         "x": 7.875,
+         "y": 0.288
+        },
+        {
+         "x": 10.5,
+         "y": 0.44999999999999996
+        },
+        {
+         "x": 7.875,
+         "y": 0.612
+        },
+        {
+         "x": 5.25,
+         "y": 0.8999999999999999
+        },
+        {
+         "x": 2.625,
+         "y": 0.612
+        }
+       ],
+       "angular": {
+        "widthDeg": 1.75,
+        "heightDeg": 0.15
+       },
+       "brightness": 0
+      }
+     }
+    ]
+   },
+   {
+    "t": 180000,
+    "shapes": [
+     {
+      "sourceId": "pan",
+      "shape": {
+       "kind": "polygon",
+       "bounds": {
+        "x": 314.75,
+        "y": 179.55,
+        "width": 10.5,
+        "height": 0.8999999999999999
+       },
+       "color": "#d6d6d6",
+       "angle": {
+        "value": 0.141,
+        "basis": "derived",
+        "rationale": "Long axis along the track ('comme un train sur des rails').",
+        "source": {
+         "document": "GEIPAN Questionnaire technique (R359)",
+         "at": "free account"
+        }
+       },
+       "transparency": 0,
+       "haloScale": 0,
+       "selected": false,
+       "aim": {
+        "value": {
+         "azimuthDeg": 108,
+         "altitudeDeg": 51.05
+        },
+        "basis": "derived",
+        "rationale": "Great circle between the stated start (35°/30°) and end (135°/45°), constant rate over 240 s ('en ligne droite', 'sans variation ... de vitesse').",
+        "source": {
+         "document": "GEIPAN Questionnaire technique (R359)",
+         "at": "C9-C13, free account"
+        }
+       },
+       "title": "lumière / segment",
+       "points": [
+        {
+         "x": 0,
+         "y": 0.44999999999999996
+        },
+        {
+         "x": 2.625,
+         "y": 0.288
+        },
+        {
+         "x": 5.25,
+         "y": 0
+        },
+        {
+         "x": 7.875,
+         "y": 0.288
+        },
+        {
+         "x": 10.5,
+         "y": 0.44999999999999996
+        },
+        {
+         "x": 7.875,
+         "y": 0.612
+        },
+        {
+         "x": 5.25,
+         "y": 0.8999999999999999
+        },
+        {
+         "x": 2.625,
+         "y": 0.612
+        }
+       ],
+       "angular": {
+        "widthDeg": 1.75,
+        "heightDeg": 0.15
+       },
+       "brightness": 0
+      }
+     }
+    ]
+   },
+   {
+    "t": 190000,
+    "shapes": [
+     {
+      "sourceId": "pan",
+      "shape": {
+       "kind": "polygon",
+       "bounds": {
+        "x": 314.75,
+        "y": 179.55,
+        "width": 10.5,
+        "height": 0.8999999999999999
+       },
+       "color": "#d6d6d6",
+       "angle": {
+        "value": 0.207,
+        "basis": "derived",
+        "rationale": "Long axis along the track ('comme un train sur des rails').",
+        "source": {
+         "document": "GEIPAN Questionnaire technique (R359)",
+         "at": "free account"
+        }
+       },
+       "transparency": 0,
+       "haloScale": 0,
+       "selected": false,
+       "aim": {
+        "value": {
+         "azimuthDeg": 112.91,
+         "altitudeDeg": 50.51
+        },
+        "basis": "derived",
+        "rationale": "Great circle between the stated start (35°/30°) and end (135°/45°), constant rate over 240 s ('en ligne droite', 'sans variation ... de vitesse').",
+        "source": {
+         "document": "GEIPAN Questionnaire technique (R359)",
+         "at": "C9-C13, free account"
+        }
+       },
+       "title": "lumière / segment",
+       "points": [
+        {
+         "x": 0,
+         "y": 0.44999999999999996
+        },
+        {
+         "x": 2.625,
+         "y": 0.288
+        },
+        {
+         "x": 5.25,
+         "y": 0
+        },
+        {
+         "x": 7.875,
+         "y": 0.288
+        },
+        {
+         "x": 10.5,
+         "y": 0.44999999999999996
+        },
+        {
+         "x": 7.875,
+         "y": 0.612
+        },
+        {
+         "x": 5.25,
+         "y": 0.8999999999999999
+        },
+        {
+         "x": 2.625,
+         "y": 0.612
+        }
+       ],
+       "angular": {
+        "widthDeg": 1.75,
+        "heightDeg": 0.15
+       },
+       "brightness": 0
+      }
+     }
+    ]
+   },
+   {
+    "t": 200000,
+    "shapes": [
+     {
+      "sourceId": "pan",
+      "shape": {
+       "kind": "polygon",
+       "bounds": {
+        "x": 314.75,
+        "y": 179.55,
+        "width": 10.5,
+        "height": 0.8999999999999999
+       },
+       "color": "#d6d6d6",
+       "angle": {
+        "value": 0.271,
+        "basis": "derived",
+        "rationale": "Long axis along the track ('comme un train sur des rails').",
+        "source": {
+         "document": "GEIPAN Questionnaire technique (R359)",
+         "at": "free account"
+        }
+       },
+       "transparency": 0,
+       "haloScale": 0,
+       "selected": false,
+       "aim": {
+        "value": {
+         "azimuthDeg": 117.69,
+         "altitudeDeg": 49.76
+        },
+        "basis": "derived",
+        "rationale": "Great circle between the stated start (35°/30°) and end (135°/45°), constant rate over 240 s ('en ligne droite', 'sans variation ... de vitesse').",
+        "source": {
+         "document": "GEIPAN Questionnaire technique (R359)",
+         "at": "C9-C13, free account"
+        }
+       },
+       "title": "lumière / segment",
+       "points": [
+        {
+         "x": 0,
+         "y": 0.44999999999999996
+        },
+        {
+         "x": 2.625,
+         "y": 0.288
+        },
+        {
+         "x": 5.25,
+         "y": 0
+        },
+        {
+         "x": 7.875,
+         "y": 0.288
+        },
+        {
+         "x": 10.5,
+         "y": 0.44999999999999996
+        },
+        {
+         "x": 7.875,
+         "y": 0.612
+        },
+        {
+         "x": 5.25,
+         "y": 0.8999999999999999
+        },
+        {
+         "x": 2.625,
+         "y": 0.612
+        }
+       ],
+       "angular": {
+        "widthDeg": 1.75,
+        "heightDeg": 0.15
+       },
+       "brightness": 0
+      }
+     }
+    ]
+   },
+   {
+    "t": 210000,
+    "shapes": [
+     {
+      "sourceId": "pan",
+      "shape": {
+       "kind": "polygon",
+       "bounds": {
+        "x": 314.75,
+        "y": 179.55,
+        "width": 10.5,
+        "height": 0.8999999999999999
+       },
+       "color": "#d6d6d6",
+       "angle": {
+        "value": 0.332,
+        "basis": "derived",
+        "rationale": "Long axis along the track ('comme un train sur des rails').",
+        "source": {
+         "document": "GEIPAN Questionnaire technique (R359)",
+         "at": "free account"
+        }
+       },
+       "transparency": 0,
+       "haloScale": 0,
+       "selected": false,
+       "aim": {
+        "value": {
+         "azimuthDeg": 122.31,
+         "altitudeDeg": 48.82
+        },
+        "basis": "derived",
+        "rationale": "Great circle between the stated start (35°/30°) and end (135°/45°), constant rate over 240 s ('en ligne droite', 'sans variation ... de vitesse').",
+        "source": {
+         "document": "GEIPAN Questionnaire technique (R359)",
+         "at": "C9-C13, free account"
+        }
+       },
+       "title": "lumière / segment",
+       "points": [
+        {
+         "x": 0,
+         "y": 0.44999999999999996
+        },
+        {
+         "x": 2.625,
+         "y": 0.288
+        },
+        {
+         "x": 5.25,
+         "y": 0
+        },
+        {
+         "x": 7.875,
+         "y": 0.288
+        },
+        {
+         "x": 10.5,
+         "y": 0.44999999999999996
+        },
+        {
+         "x": 7.875,
+         "y": 0.612
+        },
+        {
+         "x": 5.25,
+         "y": 0.8999999999999999
+        },
+        {
+         "x": 2.625,
+         "y": 0.612
+        }
+       ],
+       "angular": {
+        "widthDeg": 1.75,
+        "heightDeg": 0.15
+       },
+       "brightness": 0
+      }
+     }
+    ]
+   },
+   {
+    "t": 220000,
+    "shapes": [
+     {
+      "sourceId": "pan",
+      "shape": {
+       "kind": "polygon",
+       "bounds": {
+        "x": 314.75,
+        "y": 179.55,
+        "width": 10.5,
+        "height": 0.8999999999999999
+       },
+       "color": "#d6d6d6",
+       "angle": {
+        "value": 0.39,
+        "basis": "derived",
+        "rationale": "Long axis along the track ('comme un train sur des rails').",
+        "source": {
+         "document": "GEIPAN Questionnaire technique (R359)",
+         "at": "free account"
+        }
+       },
+       "transparency": 0,
+       "haloScale": 0,
+       "selected": false,
+       "aim": {
+        "value": {
+         "azimuthDeg": 126.74,
+         "altitudeDeg": 47.71
+        },
+        "basis": "derived",
+        "rationale": "Great circle between the stated start (35°/30°) and end (135°/45°), constant rate over 240 s ('en ligne droite', 'sans variation ... de vitesse').",
+        "source": {
+         "document": "GEIPAN Questionnaire technique (R359)",
+         "at": "C9-C13, free account"
+        }
+       },
+       "title": "lumière / segment",
+       "points": [
+        {
+         "x": 0,
+         "y": 0.44999999999999996
+        },
+        {
+         "x": 2.625,
+         "y": 0.288
+        },
+        {
+         "x": 5.25,
+         "y": 0
+        },
+        {
+         "x": 7.875,
+         "y": 0.288
+        },
+        {
+         "x": 10.5,
+         "y": 0.44999999999999996
+        },
+        {
+         "x": 7.875,
+         "y": 0.612
+        },
+        {
+         "x": 5.25,
+         "y": 0.8999999999999999
+        },
+        {
+         "x": 2.625,
+         "y": 0.612
+        }
+       ],
+       "angular": {
+        "widthDeg": 1.75,
+        "heightDeg": 0.15
+       },
+       "brightness": 0
+      }
+     }
+    ]
+   },
+   {
+    "t": 230000,
+    "shapes": [
+     {
+      "sourceId": "pan",
+      "shape": {
+       "kind": "polygon",
+       "bounds": {
+        "x": 314.75,
+        "y": 179.55,
+        "width": 10.5,
+        "height": 0.8999999999999999
+       },
+       "color": "#d6d6d6",
+       "angle": {
+        "value": 0.444,
+        "basis": "derived",
+        "rationale": "Long axis along the track ('comme un train sur des rails').",
+        "source": {
+         "document": "GEIPAN Questionnaire technique (R359)",
+         "at": "free account"
+        }
+       },
+       "transparency": 0,
+       "haloScale": 0,
+       "selected": false,
+       "aim": {
+        "value": {
+         "azimuthDeg": 130.97,
+         "altitudeDeg": 46.43
+        },
+        "basis": "derived",
+        "rationale": "Great circle between the stated start (35°/30°) and end (135°/45°), constant rate over 240 s ('en ligne droite', 'sans variation ... de vitesse').",
+        "source": {
+         "document": "GEIPAN Questionnaire technique (R359)",
+         "at": "C9-C13, free account"
+        }
+       },
+       "title": "lumière / segment",
+       "points": [
+        {
+         "x": 0,
+         "y": 0.44999999999999996
+        },
+        {
+         "x": 2.625,
+         "y": 0.288
+        },
+        {
+         "x": 5.25,
+         "y": 0
+        },
+        {
+         "x": 7.875,
+         "y": 0.288
+        },
+        {
+         "x": 10.5,
+         "y": 0.44999999999999996
+        },
+        {
+         "x": 7.875,
+         "y": 0.612
+        },
+        {
+         "x": 5.25,
+         "y": 0.8999999999999999
+        },
+        {
+         "x": 2.625,
+         "y": 0.612
+        }
+       ],
+       "angular": {
+        "widthDeg": 1.75,
+        "heightDeg": 0.15
+       },
+       "brightness": 0
+      }
+     }
+    ]
+   },
+   {
+    "t": 240000,
+    "shapes": [
+     {
+      "sourceId": "pan",
+      "shape": {
+       "kind": "polygon",
+       "bounds": {
+        "x": 314.75,
+        "y": 179.55,
+        "width": 10.5,
+        "height": 0.8999999999999999
+       },
+       "color": "#d6d6d6",
+       "angle": {
+        "value": 0.495,
+        "basis": "derived",
+        "rationale": "Long axis along the track ('comme un train sur des rails').",
+        "source": {
+         "document": "GEIPAN Questionnaire technique (R359)",
+         "at": "free account"
+        }
+       },
+       "transparency": 0,
+       "haloScale": 0,
+       "selected": false,
+       "aim": {
+        "value": {
+         "azimuthDeg": 135,
+         "altitudeDeg": 45
+        },
+        "rationale": "End of the observation: 'fin d'observation vers 135°', height '45°' (C11, C12), where it went behind the house (B11).",
+        "source": {
+         "document": "GEIPAN Questionnaire technique (R359)",
+         "at": "C11, C12"
+        }
+       },
+       "title": "lumière / segment",
+       "points": [
+        {
+         "x": 0,
+         "y": 0.44999999999999996
+        },
+        {
+         "x": 2.625,
+         "y": 0.288
+        },
+        {
+         "x": 5.25,
+         "y": 0
+        },
+        {
+         "x": 7.875,
+         "y": 0.288
+        },
+        {
+         "x": 10.5,
+         "y": 0.44999999999999996
+        },
+        {
+         "x": 7.875,
+         "y": 0.612
+        },
+        {
+         "x": 5.25,
+         "y": 0.8999999999999999
+        },
+        {
+         "x": 2.625,
+         "y": 0.612
+        }
+       ],
+       "angular": {
+        "widthDeg": 1.75,
+        "heightDeg": 0.15
+       },
+       "brightness": 0
+      }
+     }
+    ]
+   }
+  ],
+  "order": [
+   "pan"
+  ],
+  "groups": [],
+  "span": 240000
+ },
+ "observerTrack": {
+  "keyframes": [
+   {
+    "t": 0,
+    "pose": {
+     "lat": {
+      "value": 47.3874403,
+      "basis": "assumed",
+      "rationale": "Village centre of Vernoil-le-Fourrier (find_place, first and only match, ground 65 m checked with ground_elevation): the documents give only 'domicile', 'sur ma terrasse à l'extérieur au nord de ma maison', in the countryside of the commune."
+     },
+     "lng": {
+      "value": 0.0818498,
+      "basis": "assumed",
+      "rationale": "Village centre, see lat."
+     },
+     "elevationM": {
+      "value": 0,
+      "rationale": "Standing outside on his terrace.",
+      "source": {
+       "document": "GEIPAN Questionnaire technique (R359)",
+       "at": "B2"
+      }
+     },
+     "headingDeg": {
+      "value": 35,
+      "basis": "derived",
+      "rationale": "Gaze on the phenomenon at its stated starting azimuth.",
+      "source": {
+       "document": "GEIPAN Questionnaire technique (R359)",
+       "at": "C9"
+      }
+     },
+     "pitchDeg": {
+      "value": 30,
+      "basis": "derived",
+      "rationale": "Gaze on the phenomenon at its stated starting height.",
+      "source": {
+       "document": "GEIPAN Questionnaire technique (R359)",
+       "at": "C10"
+      }
+     },
+     "fovDeg": {
+      "value": 60,
+      "basis": "assumed",
+      "rationale": "Naked-eye field."
+     }
+    }
+   },
+   {
+    "t": 10000,
+    "pose": {
+     "headingDeg": 37.68,
+     "pitchDeg": 32.17,
+     "lat": 47.3874403,
+     "lng": 0.0818498,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 20000,
+    "pose": {
+     "headingDeg": 40.48,
+     "pitchDeg": 34.27,
+     "lat": 47.3874403,
+     "lng": 0.0818498,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 30000,
+    "pose": {
+     "headingDeg": 43.43,
+     "pitchDeg": 36.31,
+     "lat": 47.3874403,
+     "lng": 0.0818498,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 40000,
+    "pose": {
+     "headingDeg": 46.53,
+     "pitchDeg": 38.28,
+     "lat": 47.3874403,
+     "lng": 0.0818498,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 50000,
+    "pose": {
+     "headingDeg": 49.8,
+     "pitchDeg": 40.15,
+     "lat": 47.3874403,
+     "lng": 0.0818498,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 60000,
+    "pose": {
+     "headingDeg": 53.26,
+     "pitchDeg": 41.93,
+     "lat": 47.3874403,
+     "lng": 0.0818498,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 70000,
+    "pose": {
+     "headingDeg": 56.9,
+     "pitchDeg": 43.6,
+     "lat": 47.3874403,
+     "lng": 0.0818498,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 80000,
+    "pose": {
+     "headingDeg": 60.74,
+     "pitchDeg": 45.15,
+     "lat": 47.3874403,
+     "lng": 0.0818498,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 90000,
+    "pose": {
+     "headingDeg": 64.79,
+     "pitchDeg": 46.56,
+     "lat": 47.3874403,
+     "lng": 0.0818498,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 100000,
+    "pose": {
+     "headingDeg": 69.05,
+     "pitchDeg": 47.83,
+     "lat": 47.3874403,
+     "lng": 0.0818498,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 110000,
+    "pose": {
+     "headingDeg": 73.5,
+     "pitchDeg": 48.92,
+     "lat": 47.3874403,
+     "lng": 0.0818498,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 120000,
+    "pose": {
+     "headingDeg": 78.14,
+     "pitchDeg": 49.84,
+     "lat": 47.3874403,
+     "lng": 0.0818498,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 130000,
+    "pose": {
+     "headingDeg": 82.93,
+     "pitchDeg": 50.57,
+     "lat": 47.3874403,
+     "lng": 0.0818498,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 140000,
+    "pose": {
+     "headingDeg": 87.86,
+     "pitchDeg": 51.1,
+     "lat": 47.3874403,
+     "lng": 0.0818498,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 150000,
+    "pose": {
+     "headingDeg": 92.87,
+     "pitchDeg": 51.41,
+     "lat": 47.3874403,
+     "lng": 0.0818498,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 160000,
+    "pose": {
+     "headingDeg": 97.93,
+     "pitchDeg": 51.51,
+     "lat": 47.3874403,
+     "lng": 0.0818498,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 170000,
+    "pose": {
+     "headingDeg": 102.99,
+     "pitchDeg": 51.39,
+     "lat": 47.3874403,
+     "lng": 0.0818498,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 180000,
+    "pose": {
+     "headingDeg": 108,
+     "pitchDeg": 51.05,
+     "lat": 47.3874403,
+     "lng": 0.0818498,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 190000,
+    "pose": {
+     "headingDeg": 112.91,
+     "pitchDeg": 50.51,
+     "lat": 47.3874403,
+     "lng": 0.0818498,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 200000,
+    "pose": {
+     "headingDeg": 117.69,
+     "pitchDeg": 49.76,
+     "lat": 47.3874403,
+     "lng": 0.0818498,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 210000,
+    "pose": {
+     "headingDeg": 122.31,
+     "pitchDeg": 48.82,
+     "lat": 47.3874403,
+     "lng": 0.0818498,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 220000,
+    "pose": {
+     "headingDeg": 126.74,
+     "pitchDeg": 47.71,
+     "lat": 47.3874403,
+     "lng": 0.0818498,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 230000,
+    "pose": {
+     "headingDeg": 130.97,
+     "pitchDeg": 46.43,
+     "lat": 47.3874403,
+     "lng": 0.0818498,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 240000,
+    "pose": {
+     "headingDeg": 135,
+     "pitchDeg": 45,
+     "lat": 47.3874403,
+     "lng": 0.0818498,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   }
+  ]
+ },
+ "events": [
+  {
+   "type": "event",
+   "eventType": "vanish",
+   "who": "pan",
+   "t": 240000
+  }
+ ],
+ "weatherTrack": {
+  "keyframes": [
+   {
+    "t": 0,
+    "weather": {
+     "cloudCover": {
+      "value": 0,
+      "rationale": "'Ciel dégagé'.",
+      "source": {
+       "document": "GEIPAN Questionnaire technique (R359)",
+       "at": "B14"
+      }
+     },
+     "cloudDarkness": 0,
+     "precipitationType": {
+      "value": "none",
+      "rationale": "Clear sky, no rain mentioned.",
+      "source": {
+       "document": "GEIPAN Questionnaire technique (R359)",
+       "at": "B14"
+      }
+     },
+     "precipitationIntensity": 0,
+     "windDirectionDeg": 0,
+     "windSpeed": {
+      "value": 0,
+      "rationale": "'zéro vent'.",
+      "source": {
+       "document": "GEIPAN Questionnaire technique (R359)",
+       "at": "B14"
+      }
+     },
+     "storm": false,
+     "temperatureC": {
+      "value": 17,
+      "rationale": "'17°C ... selon ma station météo' (the Continvoir station cited by GEIPAN gave 12–13 °C).",
+      "source": {
+       "document": "GEIPAN Questionnaire technique (R359)",
+       "at": "B14"
+      }
+     },
+     "relativeHumidity": {
+      "value": 0.56,
+      "rationale": "'56% d'humidité selon ma station météo'.",
+      "source": {
+       "document": "GEIPAN Questionnaire technique (R359)",
+       "at": "B14"
+      }
+     }
+    }
+   }
+  ]
+ },
+ "soundTrack": {
+  "keyframes": [
+   {
+    "t": 0,
+    "sound": {
+     "kind": {
+      "value": "none",
+      "rationale": "Noise from the phenomenon: 'rien'; 'sans faire le moindre bruit'.",
+      "source": {
+       "document": "GEIPAN Questionnaire technique (R359)",
+       "at": "C7"
+      }
+     }
+    }
+   }
+  ]
+ },
+ "decor": [],
+ "milestones": [
+  {
+   "t": 0,
+   "label": "22:14",
+   "note": "'Je l'ai remarqué aux abords de la constellation d'Hercule' — azimut ≈35°, hauteur ≈30°."
+  },
+  {
+   "t": 8000,
+   "label": "Photo",
+   "note": "Photo taken 'par erreur en pensant lancer un film' (file time 22:14:08, investigation report §3)."
+  },
+  {
+   "t": 21000,
+   "label": "Vidéo 1",
+   "note": "Video 1 starts (file time 22:14:21, 1 min 18 s)."
+  },
+  {
+   "t": 71000,
+   "label": "Arcturus",
+   "note": "Investigator: in video 1 the phenomenon crosses a bright star, very probably Arcturus, around the 50th second."
+  },
+  {
+   "t": 108000,
+   "label": "Vidéo 2",
+   "note": "Video 2 starts (file time 22:15:48, 1 min 15 s)."
+  },
+  {
+   "t": 240000,
+   "label": "Fin",
+   "note": "'je l'ai perdu de vu après qu'elle soit passé derrière ma maison' — azimut ≈135°, hauteur 45°, 'aux environs du lion'."
+  }
+ ],
+ "instrument": "eye",
+ "lightPollution": {
+  "value": 21.47,
+  "basis": "derived",
+  "rationale": "World Atlas of the artificial night sky brightness (Falchi et al. 2016, doi:10.1126/sciadv.1600377; data doi:10.5880/GFZ.1.4.2016.001, CC BY-NC 4.0), at 47.3875, 0.0792: 108 µcd/m² artificial over the natural 171"
+ }
+}

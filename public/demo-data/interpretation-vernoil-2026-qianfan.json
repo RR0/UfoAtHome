@@ -1,0 +1,2643 @@
+{
+ "version": 5,
+ "id": "vernoil-2026-qianfan",
+ "time": "2026-04-07T22:14:00",
+ "endTime": {
+  "value": "2026-04-07T22:18~",
+  "basis": "derived",
+  "rationale": "Stated start 22:14:00 (B5) plus the stated 'environ 4 minutes' (B6).",
+  "source": {
+   "document": "GEIPAN Questionnaire technique (R359)",
+   "at": "B5, B6"
+  }
+ },
+ "durationSeconds": 240,
+ "durationText": "PT4M~",
+ "utcOffsetHours": 2,
+ "timeZone": "Europe/Paris",
+ "place": {
+  "name": "Vernoil-le-Fourrier, Maine-et-Loire, Pays de la Loire, France",
+  "said": "Vernoil le fourrier ; sur ma terrasse à l'extérieur au nord de ma maison ; en campagne, relativement préservée de pollution lumineuse",
+  "locations": [
+   {
+    "value": {
+     "lat": 47.3874403,
+     "lng": 0.0818498
+    },
+    "basis": "assumed",
+    "rationale": "Village centre returned by find_place (only match, 'Vernoil-le-Fourrier, Saumur, Maine-et-Loire'); the observer's house is not located in the documents, which say only 'domicile' in the countryside of the commune."
+   }
+  ]
+ },
+ "image": "https://www.cnes-geipan.fr/sites/default/files/Temoin_photo%20PAN.jpg",
+ "summary": {
+  "fr": "Le 7 avril 2026 vers 22h14, depuis sa terrasse à Vernoil-le-Fourrier (49), un observateur suit pendant environ 4 minutes une lumière ténue en forme de segment fin, silencieuse, qui traverse le ciel en ligne droite du nord-est (≈35°) au sud-est (≈135°) jusqu'à passer derrière sa maison.",
+  "en": "On 7 April 2026 around 22:14, from his terrace at Vernoil-le-Fourrier (49), an observer follows for about 4 minutes a faint, silent light shaped like a thin segment crossing the sky in a straight line from the north-east (≈35°) to the south-east (≈135°) until it passes behind his house."
+ },
+ "tags": [
+  "interpretation"
+ ],
+ "timeline": {
+  "keyframes": [],
+  "order": [],
+  "groups": []
+ },
+ "observerTrack": {
+  "keyframes": [
+   {
+    "t": 0,
+    "pose": {
+     "lat": {
+      "value": 47.3874403,
+      "basis": "assumed",
+      "rationale": "Village centre of Vernoil-le-Fourrier (find_place, first and only match, ground 65 m checked with ground_elevation): the documents give only 'domicile', 'sur ma terrasse à l'extérieur au nord de ma maison', in the countryside of the commune."
+     },
+     "lng": {
+      "value": 0.0818498,
+      "basis": "assumed",
+      "rationale": "Village centre, see lat."
+     },
+     "elevationM": {
+      "value": 0,
+      "rationale": "Standing outside on his terrace.",
+      "source": {
+       "document": "GEIPAN Questionnaire technique (R359)",
+       "at": "B2"
+      }
+     },
+     "headingDeg": {
+      "value": 35,
+      "basis": "derived",
+      "rationale": "Gaze on the phenomenon at its stated starting azimuth.",
+      "source": {
+       "document": "GEIPAN Questionnaire technique (R359)",
+       "at": "C9"
+      }
+     },
+     "pitchDeg": {
+      "value": 30,
+      "basis": "derived",
+      "rationale": "Gaze on the phenomenon at its stated starting height.",
+      "source": {
+       "document": "GEIPAN Questionnaire technique (R359)",
+       "at": "C10"
+      }
+     },
+     "fovDeg": {
+      "value": 60,
+      "basis": "assumed",
+      "rationale": "Naked-eye field."
+     }
+    }
+   },
+   {
+    "t": 10000,
+    "pose": {
+     "headingDeg": 37.68,
+     "pitchDeg": 32.17,
+     "lat": 47.3874403,
+     "lng": 0.0818498,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 20000,
+    "pose": {
+     "headingDeg": 40.48,
+     "pitchDeg": 34.27,
+     "lat": 47.3874403,
+     "lng": 0.0818498,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 30000,
+    "pose": {
+     "headingDeg": 43.43,
+     "pitchDeg": 36.31,
+     "lat": 47.3874403,
+     "lng": 0.0818498,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 40000,
+    "pose": {
+     "headingDeg": 46.53,
+     "pitchDeg": 38.28,
+     "lat": 47.3874403,
+     "lng": 0.0818498,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 50000,
+    "pose": {
+     "headingDeg": 49.8,
+     "pitchDeg": 40.15,
+     "lat": 47.3874403,
+     "lng": 0.0818498,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 60000,
+    "pose": {
+     "headingDeg": 53.26,
+     "pitchDeg": 41.93,
+     "lat": 47.3874403,
+     "lng": 0.0818498,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 70000,
+    "pose": {
+     "headingDeg": 56.9,
+     "pitchDeg": 43.6,
+     "lat": 47.3874403,
+     "lng": 0.0818498,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 80000,
+    "pose": {
+     "headingDeg": 60.74,
+     "pitchDeg": 45.15,
+     "lat": 47.3874403,
+     "lng": 0.0818498,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 90000,
+    "pose": {
+     "headingDeg": 64.79,
+     "pitchDeg": 46.56,
+     "lat": 47.3874403,
+     "lng": 0.0818498,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 100000,
+    "pose": {
+     "headingDeg": 69.05,
+     "pitchDeg": 47.83,
+     "lat": 47.3874403,
+     "lng": 0.0818498,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 110000,
+    "pose": {
+     "headingDeg": 73.5,
+     "pitchDeg": 48.92,
+     "lat": 47.3874403,
+     "lng": 0.0818498,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 120000,
+    "pose": {
+     "headingDeg": 78.14,
+     "pitchDeg": 49.84,
+     "lat": 47.3874403,
+     "lng": 0.0818498,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 130000,
+    "pose": {
+     "headingDeg": 82.93,
+     "pitchDeg": 50.57,
+     "lat": 47.3874403,
+     "lng": 0.0818498,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 140000,
+    "pose": {
+     "headingDeg": 87.86,
+     "pitchDeg": 51.1,
+     "lat": 47.3874403,
+     "lng": 0.0818498,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 150000,
+    "pose": {
+     "headingDeg": 92.87,
+     "pitchDeg": 51.41,
+     "lat": 47.3874403,
+     "lng": 0.0818498,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 160000,
+    "pose": {
+     "headingDeg": 97.93,
+     "pitchDeg": 51.51,
+     "lat": 47.3874403,
+     "lng": 0.0818498,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 170000,
+    "pose": {
+     "headingDeg": 102.99,
+     "pitchDeg": 51.39,
+     "lat": 47.3874403,
+     "lng": 0.0818498,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 180000,
+    "pose": {
+     "headingDeg": 108,
+     "pitchDeg": 51.05,
+     "lat": 47.3874403,
+     "lng": 0.0818498,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 190000,
+    "pose": {
+     "headingDeg": 112.91,
+     "pitchDeg": 50.51,
+     "lat": 47.3874403,
+     "lng": 0.0818498,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 200000,
+    "pose": {
+     "headingDeg": 117.69,
+     "pitchDeg": 49.76,
+     "lat": 47.3874403,
+     "lng": 0.0818498,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 210000,
+    "pose": {
+     "headingDeg": 122.31,
+     "pitchDeg": 48.82,
+     "lat": 47.3874403,
+     "lng": 0.0818498,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 220000,
+    "pose": {
+     "headingDeg": 126.74,
+     "pitchDeg": 47.71,
+     "lat": 47.3874403,
+     "lng": 0.0818498,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 230000,
+    "pose": {
+     "headingDeg": 130.97,
+     "pitchDeg": 46.43,
+     "lat": 47.3874403,
+     "lng": 0.0818498,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 240000,
+    "pose": {
+     "headingDeg": 135,
+     "pitchDeg": 45,
+     "lat": 47.3874403,
+     "lng": 0.0818498,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   }
+  ]
+ },
+ "weatherTrack": {
+  "keyframes": [
+   {
+    "t": 0,
+    "weather": {
+     "cloudCover": {
+      "value": 0,
+      "rationale": "'Ciel dégagé'.",
+      "source": {
+       "document": "GEIPAN Questionnaire technique (R359)",
+       "at": "B14"
+      }
+     },
+     "cloudDarkness": 0,
+     "precipitationType": {
+      "value": "none",
+      "rationale": "Clear sky, no rain mentioned.",
+      "source": {
+       "document": "GEIPAN Questionnaire technique (R359)",
+       "at": "B14"
+      }
+     },
+     "precipitationIntensity": 0,
+     "windDirectionDeg": 0,
+     "windSpeed": {
+      "value": 0,
+      "rationale": "'zéro vent'.",
+      "source": {
+       "document": "GEIPAN Questionnaire technique (R359)",
+       "at": "B14"
+      }
+     },
+     "storm": false,
+     "temperatureC": {
+      "value": 17,
+      "rationale": "'17°C ... selon ma station météo' (the Continvoir station cited by GEIPAN gave 12–13 °C).",
+      "source": {
+       "document": "GEIPAN Questionnaire technique (R359)",
+       "at": "B14"
+      }
+     },
+     "relativeHumidity": {
+      "value": 0.56,
+      "rationale": "'56% d'humidité selon ma station météo'.",
+      "source": {
+       "document": "GEIPAN Questionnaire technique (R359)",
+       "at": "B14"
+      }
+     }
+    }
+   }
+  ]
+ },
+ "soundTrack": {
+  "keyframes": [
+   {
+    "t": 0,
+    "sound": {
+     "kind": {
+      "value": "none",
+      "rationale": "Noise from the phenomenon: 'rien'; 'sans faire le moindre bruit'.",
+      "source": {
+       "document": "GEIPAN Questionnaire technique (R359)",
+       "at": "C7"
+      }
+     }
+    }
+   }
+  ]
+ },
+ "decor": [],
+ "instrument": "eye",
+ "lightPollution": {
+  "value": 21.47,
+  "basis": "derived",
+  "rationale": "World Atlas of the artificial night sky brightness (Falchi et al. 2016, doi:10.1126/sciadv.1600377; data doi:10.5880/GFZ.1.4.2016.001, CC BY-NC 4.0), at 47.3875, 0.0792: 108 µcd/m² artificial over the natural 171"
+ },
+ "interpretation": {
+  "title": "Qianfan SpaceSail satellite train (satellite flaring)",
+  "bodies": [
+   {
+    "id": "qianfan-01",
+    "title": "Qianfan (SpaceSail) satellite 1 of 18",
+    "explains": [
+     "pan"
+    ],
+    "ensemble": "qianfan-train",
+    "model": {
+     "id": "ufoathome-drone-fixed-wing"
+    },
+    "track": [
+     {
+      "t": 0,
+      "azimuthDeg": {
+       "value": 34.278,
+       "basis": "derived",
+       "rationale": "Along the observer's stated track (great circle az 35°/alt 30° → az 135°/alt 45°), spread over the stated 1.75° length of the segment: GEIPAN takes the train to be what he saw."
+      },
+      "altitudeDeg": {
+       "value": 29.39,
+       "basis": "derived",
+       "rationale": "As azimuthDeg."
+      },
+      "distanceM": {
+       "value": 922700,
+       "basis": "assumed",
+       "rationale": "Slant range to an orbit 500 km up (GEIPAN gives no altitude for the transfer orbit; 500 km keeps the whole path sunlit with the Sun 16° below the horizon at az 300°)."
+      },
+      "sizeM": {
+       "value": {
+        "widthM": 3,
+        "lengthM": 1.5,
+        "heightM": 0.3
+       },
+       "basis": "assumed",
+       "rationale": "Order of size of a flat-panel broadband satellite with its array; the real Qianfan dimensions are not in the documents."
+      },
+      "appearance": {
+       "value": {
+        "finish": "mirror",
+        "albedo": 0.5
+       },
+       "basis": "assumed",
+       "rationale": "GEIPAN: sunlight reflected ('flares') on an element of the structure; reflectivity not stated."
+      }
+     },
+     {
+      "t": 60000,
+      "azimuthDeg": {
+       "value": 52.28,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 41.45,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 723000,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     },
+     {
+      "t": 120000,
+      "azimuthDeg": {
+       "value": 76.83,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 49.61,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 640000,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     },
+     {
+      "t": 180000,
+      "azimuthDeg": {
+       "value": 106.61,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 51.17,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 627400,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     },
+     {
+      "t": 240000,
+      "azimuthDeg": {
+       "value": 133.9,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 45.41,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 678900,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     }
+    ]
+   },
+   {
+    "id": "qianfan-02",
+    "title": "Qianfan (SpaceSail) satellite 2 of 18",
+    "explains": [
+     "pan"
+    ],
+    "ensemble": "qianfan-train",
+    "model": {
+     "id": "ufoathome-drone-fixed-wing"
+    },
+    "track": [
+     {
+      "t": 0,
+      "azimuthDeg": {
+       "value": 34.363,
+       "basis": "derived",
+       "rationale": "As satellite 1."
+      },
+      "altitudeDeg": {
+       "value": 29.462,
+       "basis": "derived",
+       "rationale": "As satellite 1."
+      },
+      "distanceM": {
+       "value": 921100,
+       "basis": "assumed",
+       "rationale": "As satellite 1."
+      },
+      "sizeM": {
+       "value": {
+        "widthM": 3,
+        "lengthM": 1.5,
+        "heightM": 0.3
+       },
+       "basis": "assumed",
+       "rationale": "As satellite 1."
+      },
+      "appearance": {
+       "value": {
+        "finish": "mirror",
+        "albedo": 0.5
+       },
+       "basis": "assumed",
+       "rationale": "As satellite 1."
+      }
+     },
+     {
+      "t": 60000,
+      "azimuthDeg": {
+       "value": 52.39,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 41.51,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 722300,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     },
+     {
+      "t": 120000,
+      "azimuthDeg": {
+       "value": 76.98,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 49.64,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 639800,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     },
+     {
+      "t": 180000,
+      "azimuthDeg": {
+       "value": 106.78,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 51.15,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 627500,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     },
+     {
+      "t": 240000,
+      "azimuthDeg": {
+       "value": 134.03,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 45.36,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 679300,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     }
+    ]
+   },
+   {
+    "id": "qianfan-03",
+    "title": "Qianfan (SpaceSail) satellite 3 of 18",
+    "explains": [
+     "pan"
+    ],
+    "ensemble": "qianfan-train",
+    "model": {
+     "id": "ufoathome-drone-fixed-wing"
+    },
+    "track": [
+     {
+      "t": 0,
+      "azimuthDeg": {
+       "value": 34.447,
+       "basis": "derived",
+       "rationale": "As satellite 1."
+      },
+      "altitudeDeg": {
+       "value": 29.534,
+       "basis": "derived",
+       "rationale": "As satellite 1."
+      },
+      "distanceM": {
+       "value": 919500,
+       "basis": "assumed",
+       "rationale": "As satellite 1."
+      },
+      "sizeM": {
+       "value": {
+        "widthM": 3,
+        "lengthM": 1.5,
+        "heightM": 0.3
+       },
+       "basis": "assumed",
+       "rationale": "As satellite 1."
+      },
+      "appearance": {
+       "value": {
+        "finish": "mirror",
+        "albedo": 0.5
+       },
+       "basis": "assumed",
+       "rationale": "As satellite 1."
+      }
+     },
+     {
+      "t": 60000,
+      "azimuthDeg": {
+       "value": 52.51,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 41.56,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 721600,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     },
+     {
+      "t": 120000,
+      "azimuthDeg": {
+       "value": 77.14,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 49.66,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 639600,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     },
+     {
+      "t": 180000,
+      "azimuthDeg": {
+       "value": 106.94,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 51.14,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 627600,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     },
+     {
+      "t": 240000,
+      "azimuthDeg": {
+       "value": 134.16,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 45.31,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 679800,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     }
+    ]
+   },
+   {
+    "id": "qianfan-04",
+    "title": "Qianfan (SpaceSail) satellite 4 of 18",
+    "explains": [
+     "pan"
+    ],
+    "ensemble": "qianfan-train",
+    "model": {
+     "id": "ufoathome-drone-fixed-wing"
+    },
+    "track": [
+     {
+      "t": 0,
+      "azimuthDeg": {
+       "value": 34.532,
+       "basis": "derived",
+       "rationale": "As satellite 1."
+      },
+      "altitudeDeg": {
+       "value": 29.605,
+       "basis": "derived",
+       "rationale": "As satellite 1."
+      },
+      "distanceM": {
+       "value": 917900,
+       "basis": "assumed",
+       "rationale": "As satellite 1."
+      },
+      "sizeM": {
+       "value": {
+        "widthM": 3,
+        "lengthM": 1.5,
+        "heightM": 0.3
+       },
+       "basis": "assumed",
+       "rationale": "As satellite 1."
+      },
+      "appearance": {
+       "value": {
+        "finish": "mirror",
+        "albedo": 0.5
+       },
+       "basis": "assumed",
+       "rationale": "As satellite 1."
+      }
+     },
+     {
+      "t": 60000,
+      "azimuthDeg": {
+       "value": 52.62,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 41.62,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 720900,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     },
+     {
+      "t": 120000,
+      "azimuthDeg": {
+       "value": 77.29,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 49.69,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 639300,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     },
+     {
+      "t": 180000,
+      "azimuthDeg": {
+       "value": 107.1,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 51.13,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 627700,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     },
+     {
+      "t": 240000,
+      "azimuthDeg": {
+       "value": 134.29,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 45.27,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 680300,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     }
+    ]
+   },
+   {
+    "id": "qianfan-05",
+    "title": "Qianfan (SpaceSail) satellite 5 of 18",
+    "explains": [
+     "pan"
+    ],
+    "ensemble": "qianfan-train",
+    "model": {
+     "id": "ufoathome-drone-fixed-wing"
+    },
+    "track": [
+     {
+      "t": 0,
+      "azimuthDeg": {
+       "value": 34.617,
+       "basis": "derived",
+       "rationale": "As satellite 1."
+      },
+      "altitudeDeg": {
+       "value": 29.677,
+       "basis": "derived",
+       "rationale": "As satellite 1."
+      },
+      "distanceM": {
+       "value": 916400,
+       "basis": "assumed",
+       "rationale": "As satellite 1."
+      },
+      "sizeM": {
+       "value": {
+        "widthM": 3,
+        "lengthM": 1.5,
+        "heightM": 0.3
+       },
+       "basis": "assumed",
+       "rationale": "As satellite 1."
+      },
+      "appearance": {
+       "value": {
+        "finish": "mirror",
+        "albedo": 0.5
+       },
+       "basis": "assumed",
+       "rationale": "As satellite 1."
+      }
+     },
+     {
+      "t": 60000,
+      "azimuthDeg": {
+       "value": 52.74,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 41.68,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 720200,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     },
+     {
+      "t": 120000,
+      "azimuthDeg": {
+       "value": 77.44,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 49.72,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 639100,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     },
+     {
+      "t": 180000,
+      "azimuthDeg": {
+       "value": 107.26,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 51.12,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 627800,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     },
+     {
+      "t": 240000,
+      "azimuthDeg": {
+       "value": 134.42,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 45.22,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 680800,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     }
+    ]
+   },
+   {
+    "id": "qianfan-06",
+    "title": "Qianfan (SpaceSail) satellite 6 of 18",
+    "explains": [
+     "pan"
+    ],
+    "ensemble": "qianfan-train",
+    "model": {
+     "id": "ufoathome-drone-fixed-wing"
+    },
+    "track": [
+     {
+      "t": 0,
+      "azimuthDeg": {
+       "value": 34.702,
+       "basis": "derived",
+       "rationale": "As satellite 1."
+      },
+      "altitudeDeg": {
+       "value": 29.749,
+       "basis": "derived",
+       "rationale": "As satellite 1."
+      },
+      "distanceM": {
+       "value": 914800,
+       "basis": "assumed",
+       "rationale": "As satellite 1."
+      },
+      "sizeM": {
+       "value": {
+        "widthM": 3,
+        "lengthM": 1.5,
+        "heightM": 0.3
+       },
+       "basis": "assumed",
+       "rationale": "As satellite 1."
+      },
+      "appearance": {
+       "value": {
+        "finish": "mirror",
+        "albedo": 0.5
+       },
+       "basis": "assumed",
+       "rationale": "As satellite 1."
+      }
+     },
+     {
+      "t": 60000,
+      "azimuthDeg": {
+       "value": 52.85,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 41.73,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 719500,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     },
+     {
+      "t": 120000,
+      "azimuthDeg": {
+       "value": 77.6,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 49.75,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 638900,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     },
+     {
+      "t": 180000,
+      "azimuthDeg": {
+       "value": 107.43,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 51.1,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 627900,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     },
+     {
+      "t": 240000,
+      "azimuthDeg": {
+       "value": 134.55,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 45.17,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 681300,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     }
+    ]
+   },
+   {
+    "id": "qianfan-07",
+    "title": "Qianfan (SpaceSail) satellite 7 of 18",
+    "explains": [
+     "pan"
+    ],
+    "ensemble": "qianfan-train",
+    "model": {
+     "id": "ufoathome-drone-fixed-wing"
+    },
+    "track": [
+     {
+      "t": 0,
+      "azimuthDeg": {
+       "value": 34.787,
+       "basis": "derived",
+       "rationale": "As satellite 1."
+      },
+      "altitudeDeg": {
+       "value": 29.821,
+       "basis": "derived",
+       "rationale": "As satellite 1."
+      },
+      "distanceM": {
+       "value": 913300,
+       "basis": "assumed",
+       "rationale": "As satellite 1."
+      },
+      "sizeM": {
+       "value": {
+        "widthM": 3,
+        "lengthM": 1.5,
+        "heightM": 0.3
+       },
+       "basis": "assumed",
+       "rationale": "As satellite 1."
+      },
+      "appearance": {
+       "value": {
+        "finish": "mirror",
+        "albedo": 0.5
+       },
+       "basis": "assumed",
+       "rationale": "As satellite 1."
+      }
+     },
+     {
+      "t": 60000,
+      "azimuthDeg": {
+       "value": 52.97,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 41.79,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 718900,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     },
+     {
+      "t": 120000,
+      "azimuthDeg": {
+       "value": 77.75,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 49.78,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 638600,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     },
+     {
+      "t": 180000,
+      "azimuthDeg": {
+       "value": 107.59,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 51.09,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 628000,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     },
+     {
+      "t": 240000,
+      "azimuthDeg": {
+       "value": 134.68,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 45.12,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 681800,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     }
+    ]
+   },
+   {
+    "id": "qianfan-08",
+    "title": "Qianfan (SpaceSail) satellite 8 of 18",
+    "explains": [
+     "pan"
+    ],
+    "ensemble": "qianfan-train",
+    "model": {
+     "id": "ufoathome-drone-fixed-wing"
+    },
+    "track": [
+     {
+      "t": 0,
+      "azimuthDeg": {
+       "value": 34.872,
+       "basis": "derived",
+       "rationale": "As satellite 1."
+      },
+      "altitudeDeg": {
+       "value": 29.893,
+       "basis": "derived",
+       "rationale": "As satellite 1."
+      },
+      "distanceM": {
+       "value": 911700,
+       "basis": "assumed",
+       "rationale": "As satellite 1."
+      },
+      "sizeM": {
+       "value": {
+        "widthM": 3,
+        "lengthM": 1.5,
+        "heightM": 0.3
+       },
+       "basis": "assumed",
+       "rationale": "As satellite 1."
+      },
+      "appearance": {
+       "value": {
+        "finish": "mirror",
+        "albedo": 0.5
+       },
+       "basis": "assumed",
+       "rationale": "As satellite 1."
+      }
+     },
+     {
+      "t": 60000,
+      "azimuthDeg": {
+       "value": 53.08,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 41.85,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 718200,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     },
+     {
+      "t": 120000,
+      "azimuthDeg": {
+       "value": 77.9,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 49.8,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 638400,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     },
+     {
+      "t": 180000,
+      "azimuthDeg": {
+       "value": 107.75,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 51.07,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 628100,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     },
+     {
+      "t": 240000,
+      "azimuthDeg": {
+       "value": 134.81,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 45.07,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 682300,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     }
+    ]
+   },
+   {
+    "id": "qianfan-09",
+    "title": "Qianfan (SpaceSail) satellite 9 of 18",
+    "explains": [
+     "pan"
+    ],
+    "ensemble": "qianfan-train",
+    "model": {
+     "id": "ufoathome-drone-fixed-wing"
+    },
+    "track": [
+     {
+      "t": 0,
+      "azimuthDeg": {
+       "value": 34.957,
+       "basis": "derived",
+       "rationale": "As satellite 1."
+      },
+      "altitudeDeg": {
+       "value": 29.964,
+       "basis": "derived",
+       "rationale": "As satellite 1."
+      },
+      "distanceM": {
+       "value": 910200,
+       "basis": "assumed",
+       "rationale": "As satellite 1."
+      },
+      "sizeM": {
+       "value": {
+        "widthM": 3,
+        "lengthM": 1.5,
+        "heightM": 0.3
+       },
+       "basis": "assumed",
+       "rationale": "As satellite 1."
+      },
+      "appearance": {
+       "value": {
+        "finish": "mirror",
+        "albedo": 0.5
+       },
+       "basis": "assumed",
+       "rationale": "As satellite 1."
+      }
+     },
+     {
+      "t": 60000,
+      "azimuthDeg": {
+       "value": 53.2,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 41.9,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 717500,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     },
+     {
+      "t": 120000,
+      "azimuthDeg": {
+       "value": 78.06,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 49.83,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 638200,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     },
+     {
+      "t": 180000,
+      "azimuthDeg": {
+       "value": 107.91,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 51.06,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 628200,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     },
+     {
+      "t": 240000,
+      "azimuthDeg": {
+       "value": 134.94,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 45.02,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 682800,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     }
+    ]
+   },
+   {
+    "id": "qianfan-10",
+    "title": "Qianfan (SpaceSail) satellite 10 of 18",
+    "explains": [
+     "pan"
+    ],
+    "ensemble": "qianfan-train",
+    "model": {
+     "id": "ufoathome-drone-fixed-wing"
+    },
+    "track": [
+     {
+      "t": 0,
+      "azimuthDeg": {
+       "value": 35.043,
+       "basis": "derived",
+       "rationale": "As satellite 1."
+      },
+      "altitudeDeg": {
+       "value": 30.036,
+       "basis": "derived",
+       "rationale": "As satellite 1."
+      },
+      "distanceM": {
+       "value": 908700,
+       "basis": "assumed",
+       "rationale": "As satellite 1."
+      },
+      "sizeM": {
+       "value": {
+        "widthM": 3,
+        "lengthM": 1.5,
+        "heightM": 0.3
+       },
+       "basis": "assumed",
+       "rationale": "As satellite 1."
+      },
+      "appearance": {
+       "value": {
+        "finish": "mirror",
+        "albedo": 0.5
+       },
+       "basis": "assumed",
+       "rationale": "As satellite 1."
+      }
+     },
+     {
+      "t": 60000,
+      "azimuthDeg": {
+       "value": 53.31,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 41.96,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 716800,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     },
+     {
+      "t": 120000,
+      "azimuthDeg": {
+       "value": 78.21,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 49.86,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 638000,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     },
+     {
+      "t": 180000,
+      "azimuthDeg": {
+       "value": 108.08,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 51.05,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 628300,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     },
+     {
+      "t": 240000,
+      "azimuthDeg": {
+       "value": 135.06,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 44.98,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 683300,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     }
+    ]
+   },
+   {
+    "id": "qianfan-11",
+    "title": "Qianfan (SpaceSail) satellite 11 of 18",
+    "explains": [
+     "pan"
+    ],
+    "ensemble": "qianfan-train",
+    "model": {
+     "id": "ufoathome-drone-fixed-wing"
+    },
+    "track": [
+     {
+      "t": 0,
+      "azimuthDeg": {
+       "value": 35.128,
+       "basis": "derived",
+       "rationale": "As satellite 1."
+      },
+      "altitudeDeg": {
+       "value": 30.107,
+       "basis": "derived",
+       "rationale": "As satellite 1."
+      },
+      "distanceM": {
+       "value": 907100,
+       "basis": "assumed",
+       "rationale": "As satellite 1."
+      },
+      "sizeM": {
+       "value": {
+        "widthM": 3,
+        "lengthM": 1.5,
+        "heightM": 0.3
+       },
+       "basis": "assumed",
+       "rationale": "As satellite 1."
+      },
+      "appearance": {
+       "value": {
+        "finish": "mirror",
+        "albedo": 0.5
+       },
+       "basis": "assumed",
+       "rationale": "As satellite 1."
+      }
+     },
+     {
+      "t": 60000,
+      "azimuthDeg": {
+       "value": 53.43,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 42.02,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 716200,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     },
+     {
+      "t": 120000,
+      "azimuthDeg": {
+       "value": 78.37,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 49.88,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 637700,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     },
+     {
+      "t": 180000,
+      "azimuthDeg": {
+       "value": 108.24,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 51.03,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 628500,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     },
+     {
+      "t": 240000,
+      "azimuthDeg": {
+       "value": 135.19,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 44.93,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 683800,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     }
+    ]
+   },
+   {
+    "id": "qianfan-12",
+    "title": "Qianfan (SpaceSail) satellite 12 of 18",
+    "explains": [
+     "pan"
+    ],
+    "ensemble": "qianfan-train",
+    "model": {
+     "id": "ufoathome-drone-fixed-wing"
+    },
+    "track": [
+     {
+      "t": 0,
+      "azimuthDeg": {
+       "value": 35.214,
+       "basis": "derived",
+       "rationale": "As satellite 1."
+      },
+      "altitudeDeg": {
+       "value": 30.179,
+       "basis": "derived",
+       "rationale": "As satellite 1."
+      },
+      "distanceM": {
+       "value": 905600,
+       "basis": "assumed",
+       "rationale": "As satellite 1."
+      },
+      "sizeM": {
+       "value": {
+        "widthM": 3,
+        "lengthM": 1.5,
+        "heightM": 0.3
+       },
+       "basis": "assumed",
+       "rationale": "As satellite 1."
+      },
+      "appearance": {
+       "value": {
+        "finish": "mirror",
+        "albedo": 0.5
+       },
+       "basis": "assumed",
+       "rationale": "As satellite 1."
+      }
+     },
+     {
+      "t": 60000,
+      "azimuthDeg": {
+       "value": 53.55,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 42.07,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 715500,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     },
+     {
+      "t": 120000,
+      "azimuthDeg": {
+       "value": 78.52,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 49.91,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 637500,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     },
+     {
+      "t": 180000,
+      "azimuthDeg": {
+       "value": 108.4,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 51.02,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 628600,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     },
+     {
+      "t": 240000,
+      "azimuthDeg": {
+       "value": 135.32,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 44.88,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 684300,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     }
+    ]
+   },
+   {
+    "id": "qianfan-13",
+    "title": "Qianfan (SpaceSail) satellite 13 of 18",
+    "explains": [
+     "pan"
+    ],
+    "ensemble": "qianfan-train",
+    "model": {
+     "id": "ufoathome-drone-fixed-wing"
+    },
+    "track": [
+     {
+      "t": 0,
+      "azimuthDeg": {
+       "value": 35.3,
+       "basis": "derived",
+       "rationale": "As satellite 1."
+      },
+      "altitudeDeg": {
+       "value": 30.25,
+       "basis": "derived",
+       "rationale": "As satellite 1."
+      },
+      "distanceM": {
+       "value": 904100,
+       "basis": "assumed",
+       "rationale": "As satellite 1."
+      },
+      "sizeM": {
+       "value": {
+        "widthM": 3,
+        "lengthM": 1.5,
+        "heightM": 0.3
+       },
+       "basis": "assumed",
+       "rationale": "As satellite 1."
+      },
+      "appearance": {
+       "value": {
+        "finish": "mirror",
+        "albedo": 0.5
+       },
+       "basis": "assumed",
+       "rationale": "As satellite 1."
+      }
+     },
+     {
+      "t": 60000,
+      "azimuthDeg": {
+       "value": 53.66,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 42.13,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 714800,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     },
+     {
+      "t": 120000,
+      "azimuthDeg": {
+       "value": 78.68,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 49.94,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 637300,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     },
+     {
+      "t": 180000,
+      "azimuthDeg": {
+       "value": 108.56,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 51,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 628700,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     },
+     {
+      "t": 240000,
+      "azimuthDeg": {
+       "value": 135.45,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 44.83,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 684900,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     }
+    ]
+   },
+   {
+    "id": "qianfan-14",
+    "title": "Qianfan (SpaceSail) satellite 14 of 18",
+    "explains": [
+     "pan"
+    ],
+    "ensemble": "qianfan-train",
+    "model": {
+     "id": "ufoathome-drone-fixed-wing"
+    },
+    "track": [
+     {
+      "t": 0,
+      "azimuthDeg": {
+       "value": 35.386,
+       "basis": "derived",
+       "rationale": "As satellite 1."
+      },
+      "altitudeDeg": {
+       "value": 30.322,
+       "basis": "derived",
+       "rationale": "As satellite 1."
+      },
+      "distanceM": {
+       "value": 902600,
+       "basis": "assumed",
+       "rationale": "As satellite 1."
+      },
+      "sizeM": {
+       "value": {
+        "widthM": 3,
+        "lengthM": 1.5,
+        "heightM": 0.3
+       },
+       "basis": "assumed",
+       "rationale": "As satellite 1."
+      },
+      "appearance": {
+       "value": {
+        "finish": "mirror",
+        "albedo": 0.5
+       },
+       "basis": "assumed",
+       "rationale": "As satellite 1."
+      }
+     },
+     {
+      "t": 60000,
+      "azimuthDeg": {
+       "value": 53.78,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 42.19,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 714200,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     },
+     {
+      "t": 120000,
+      "azimuthDeg": {
+       "value": 78.83,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 49.96,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 637100,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     },
+     {
+      "t": 180000,
+      "azimuthDeg": {
+       "value": 108.72,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 50.99,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 628800,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     },
+     {
+      "t": 240000,
+      "azimuthDeg": {
+       "value": 135.57,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 44.78,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 685400,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     }
+    ]
+   },
+   {
+    "id": "qianfan-15",
+    "title": "Qianfan (SpaceSail) satellite 15 of 18",
+    "explains": [
+     "pan"
+    ],
+    "ensemble": "qianfan-train",
+    "model": {
+     "id": "ufoathome-drone-fixed-wing"
+    },
+    "track": [
+     {
+      "t": 0,
+      "azimuthDeg": {
+       "value": 35.472,
+       "basis": "derived",
+       "rationale": "As satellite 1."
+      },
+      "altitudeDeg": {
+       "value": 30.393,
+       "basis": "derived",
+       "rationale": "As satellite 1."
+      },
+      "distanceM": {
+       "value": 901100,
+       "basis": "assumed",
+       "rationale": "As satellite 1."
+      },
+      "sizeM": {
+       "value": {
+        "widthM": 3,
+        "lengthM": 1.5,
+        "heightM": 0.3
+       },
+       "basis": "assumed",
+       "rationale": "As satellite 1."
+      },
+      "appearance": {
+       "value": {
+        "finish": "mirror",
+        "albedo": 0.5
+       },
+       "basis": "assumed",
+       "rationale": "As satellite 1."
+      }
+     },
+     {
+      "t": 60000,
+      "azimuthDeg": {
+       "value": 53.9,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 42.24,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 713500,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     },
+     {
+      "t": 120000,
+      "azimuthDeg": {
+       "value": 78.99,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 49.99,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 636900,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     },
+     {
+      "t": 180000,
+      "azimuthDeg": {
+       "value": 108.89,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 50.97,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 628900,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     },
+     {
+      "t": 240000,
+      "azimuthDeg": {
+       "value": 135.7,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 44.73,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 685900,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     }
+    ]
+   },
+   {
+    "id": "qianfan-16",
+    "title": "Qianfan (SpaceSail) satellite 16 of 18",
+    "explains": [
+     "pan"
+    ],
+    "ensemble": "qianfan-train",
+    "model": {
+     "id": "ufoathome-drone-fixed-wing"
+    },
+    "track": [
+     {
+      "t": 0,
+      "azimuthDeg": {
+       "value": 35.558,
+       "basis": "derived",
+       "rationale": "As satellite 1."
+      },
+      "altitudeDeg": {
+       "value": 30.464,
+       "basis": "derived",
+       "rationale": "As satellite 1."
+      },
+      "distanceM": {
+       "value": 899600,
+       "basis": "assumed",
+       "rationale": "As satellite 1."
+      },
+      "sizeM": {
+       "value": {
+        "widthM": 3,
+        "lengthM": 1.5,
+        "heightM": 0.3
+       },
+       "basis": "assumed",
+       "rationale": "As satellite 1."
+      },
+      "appearance": {
+       "value": {
+        "finish": "mirror",
+        "albedo": 0.5
+       },
+       "basis": "assumed",
+       "rationale": "As satellite 1."
+      }
+     },
+     {
+      "t": 60000,
+      "azimuthDeg": {
+       "value": 54.01,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 42.3,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 712900,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     },
+     {
+      "t": 120000,
+      "azimuthDeg": {
+       "value": 79.14,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 50.01,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 636700,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     },
+     {
+      "t": 180000,
+      "azimuthDeg": {
+       "value": 109.05,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 50.95,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 629100,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     },
+     {
+      "t": 240000,
+      "azimuthDeg": {
+       "value": 135.83,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 44.68,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 686400,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     }
+    ]
+   },
+   {
+    "id": "qianfan-17",
+    "title": "Qianfan (SpaceSail) satellite 17 of 18",
+    "explains": [
+     "pan"
+    ],
+    "ensemble": "qianfan-train",
+    "model": {
+     "id": "ufoathome-drone-fixed-wing"
+    },
+    "track": [
+     {
+      "t": 0,
+      "azimuthDeg": {
+       "value": 35.644,
+       "basis": "derived",
+       "rationale": "As satellite 1."
+      },
+      "altitudeDeg": {
+       "value": 30.535,
+       "basis": "derived",
+       "rationale": "As satellite 1."
+      },
+      "distanceM": {
+       "value": 898100,
+       "basis": "assumed",
+       "rationale": "As satellite 1."
+      },
+      "sizeM": {
+       "value": {
+        "widthM": 3,
+        "lengthM": 1.5,
+        "heightM": 0.3
+       },
+       "basis": "assumed",
+       "rationale": "As satellite 1."
+      },
+      "appearance": {
+       "value": {
+        "finish": "mirror",
+        "albedo": 0.5
+       },
+       "basis": "assumed",
+       "rationale": "As satellite 1."
+      }
+     },
+     {
+      "t": 60000,
+      "azimuthDeg": {
+       "value": 54.13,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 42.35,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 712200,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     },
+     {
+      "t": 120000,
+      "azimuthDeg": {
+       "value": 79.3,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 50.04,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 636400,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     },
+     {
+      "t": 180000,
+      "azimuthDeg": {
+       "value": 109.21,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 50.94,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 629200,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     },
+     {
+      "t": 240000,
+      "azimuthDeg": {
+       "value": 135.95,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 44.63,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 686900,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     }
+    ]
+   },
+   {
+    "id": "qianfan-18",
+    "title": "Qianfan (SpaceSail) satellite 18 of 18",
+    "explains": [
+     "pan"
+    ],
+    "ensemble": "qianfan-train",
+    "model": {
+     "id": "ufoathome-drone-fixed-wing"
+    },
+    "track": [
+     {
+      "t": 0,
+      "azimuthDeg": {
+       "value": 35.731,
+       "basis": "derived",
+       "rationale": "As satellite 1."
+      },
+      "altitudeDeg": {
+       "value": 30.606,
+       "basis": "derived",
+       "rationale": "As satellite 1."
+      },
+      "distanceM": {
+       "value": 896700,
+       "basis": "assumed",
+       "rationale": "As satellite 1."
+      },
+      "sizeM": {
+       "value": {
+        "widthM": 3,
+        "lengthM": 1.5,
+        "heightM": 0.3
+       },
+       "basis": "assumed",
+       "rationale": "As satellite 1."
+      },
+      "appearance": {
+       "value": {
+        "finish": "mirror",
+        "albedo": 0.5
+       },
+       "basis": "assumed",
+       "rationale": "As satellite 1."
+      }
+     },
+     {
+      "t": 60000,
+      "azimuthDeg": {
+       "value": 54.25,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 42.41,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 711600,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     },
+     {
+      "t": 120000,
+      "azimuthDeg": {
+       "value": 79.45,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 50.07,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 636200,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     },
+     {
+      "t": 180000,
+      "azimuthDeg": {
+       "value": 109.37,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 50.92,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 629300,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     },
+     {
+      "t": 240000,
+      "azimuthDeg": {
+       "value": 136.08,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "altitudeDeg": {
+       "value": 44.58,
+       "basis": "derived",
+       "rationale": "As at t=0."
+      },
+      "distanceM": {
+       "value": 687500,
+       "basis": "assumed",
+       "rationale": "As at t=0."
+      }
+     }
+    ]
+   }
+  ],
+  "findings": [
+   {
+    "text": "With an orbit 500 km up, every point of the stated track is outside the Earth's shadow (Sun 16° below the horizon at az 300°).",
+    "outcome": "holds",
+    "against": "supposed"
+   },
+   {
+    "text": "Played at the stated 4 minutes for 75.7° of arc, the train moves about 3.6 km/s at 500 km, about half orbital speed: the stated duration and the orbit do not agree.",
+    "outcome": "fails",
+    "against": "supposed",
+    "path": "durationSeconds"
+   },
+   {
+    "text": "GEIPAN's own figures (JSatTrak, In-The-Sky) were not reproduced here; the sky the player computes from the TLEs is the check.",
+    "outcome": "untested",
+    "against": "established"
+   }
+  ]
+ },
+ "sources": [
+  {
+   "title": "Compte rendu d'enquête VERNOIL-LE-FOURRIER (49) 07.04.2026",
+   "authors": [
+    "GEIPAN"
+   ],
+   "url": "https://www.cnes-geipan.fr/sites/default/files/Compte%20rendu%20enquete851.pdf",
+   "publication": {
+    "publisher": "CNES / GEIPAN",
+    "time": "2026-04-27"
+   }
+  },
+  {
+   "title": "VERNOIL-LE-FOURRIER (49) 07.04.2026",
+   "authors": [
+    "GEIPAN"
+   ],
+   "url": "https://www.cnes-geipan.fr/fr/cas/2026-04-51742",
+   "publication": {
+    "publisher": "CNES / GEIPAN",
+    "time": "2026-06-25"
+   }
+  }
+ ]
+}

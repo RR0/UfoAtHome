@@ -1,0 +1,1169 @@
+{
+ "version": 5,
+ "id": "burgnac-2026-qianfan",
+ "time": {
+  "value": "2026-04-07T22:20~",
+  "rationale": "'vers 22h20mns' (récit libre), 22:20:00 (B5). The investigator places it slightly earlier (aircraft seen after it passed at 22:19; satellite pass computed for 22:14-22:18): kept as stated, see report.",
+  "source": {
+   "document": "GEIPAN questionnaire technique",
+   "at": "B5"
+  }
+ },
+ "durationSeconds": {
+  "value": 25,
+  "rationale": "'25 secondes' (B6).",
+  "source": {
+   "document": "GEIPAN questionnaire technique",
+   "at": "B6"
+  }
+ },
+ "durationText": {
+  "value": "PT20S/PT30S",
+  "rationale": "'une vingtaine une trentaine de secondes' (récit libre).",
+  "source": {
+   "document": "GEIPAN questionnaire technique",
+   "at": "récit libre, p. 3"
+  }
+ },
+ "utcOffsetHours": 2,
+ "timeZone": "Europe/Paris",
+ "place": {
+  "name": "Burgnac, Haute-Vienne, Nouvelle-Aquitaine, France",
+  "said": "87800 burgnac — Dans mon jardin — Pleine campagne sans aucun obstacle à la vision",
+  "locations": [
+   {
+    "value": {
+     "lat": 45.7258606,
+     "lng": 1.1516716
+    },
+    "basis": "assumed",
+    "rationale": "Village centre from find_place ('Burgnac, Limoges, Haute-Vienne, 87800'); the observer's garden is somewhere in the commune, address not published.",
+    "source": {
+     "tool": "find_place"
+    }
+   }
+  ]
+ },
+ "summary": "Dans son jardin à Burgnac (87), vers 22 h 20, un observateur voit un phénomène allongé « en forme de cigare ou chenille », blanc légèrement jaunâtre, à la lumière constante et faible, passer du nord au sud légèrement sud-est en 20 à 30 secondes.",
+ "tags": [
+  "interpretation"
+ ],
+ "timeline": {
+  "keyframes": [],
+  "order": [],
+  "groups": []
+ },
+ "observerTrack": {
+  "keyframes": [
+   {
+    "t": 0,
+    "pose": {
+     "lat": {
+      "value": 45.7258606,
+      "basis": "assumed",
+      "rationale": "Centre of Burgnac (find_place: 'Burgnac, Limoges, Haute-Vienne', 298 m, checked with ground_elevation 298 m). The observer was in the garden of his home in the commune ('87800 burgnac', A1; 'Dans mon jardin', B2) whose address is not published; the investigator's map (CR fig. 1) is an image not read here."
+     },
+     "lng": {
+      "value": 1.1516716,
+      "basis": "assumed",
+      "rationale": "Village centre, see lat."
+     },
+     "elevationM": 0,
+     "headingDeg": {
+      "value": 0,
+      "basis": "assumed",
+      "rationale": "Gaze on the phenomenon, then following it 0.2 s behind through every later key (all assumed: how he turned is not said)."
+     },
+     "pitchDeg": {
+      "value": 65,
+      "basis": "assumed",
+      "rationale": "Looking at it at the stated 60-70° (C10)."
+     },
+     "fovDeg": {
+      "value": 60,
+      "basis": "assumed",
+      "rationale": "Naked eye ('Oui', B12; no instrument, B13)."
+     }
+    }
+   },
+   {
+    "t": 3800,
+    "pose": {
+     "headingDeg": {
+      "value": 2.41,
+      "basis": "assumed",
+      "rationale": "Gaze following it, 0.2 s behind."
+     },
+     "pitchDeg": {
+      "value": 72.52,
+      "basis": "assumed",
+      "rationale": "Gaze following it, 0.2 s behind."
+     },
+     "lat": 45.7258606,
+     "lng": 1.1516716,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 7800,
+    "pose": {
+     "headingDeg": {
+      "value": 8.84,
+      "basis": "assumed",
+      "rationale": "Gaze following it, 0.2 s behind."
+     },
+     "pitchDeg": {
+      "value": 80.36,
+      "basis": "assumed",
+      "rationale": "Gaze following it, 0.2 s behind."
+     },
+     "lat": 45.7258606,
+     "lng": 1.1516716,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 9800,
+    "pose": {
+     "headingDeg": {
+      "value": 18.33,
+      "basis": "assumed",
+      "rationale": "Gaze following it, 0.2 s behind."
+     },
+     "pitchDeg": {
+      "value": 84.14,
+      "basis": "assumed",
+      "rationale": "Gaze following it, 0.2 s behind."
+     },
+     "lat": 45.7258606,
+     "lng": 1.1516716,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 10800,
+    "pose": {
+     "headingDeg": {
+      "value": 29.46,
+      "basis": "assumed",
+      "rationale": "Gaze following it, 0.2 s behind."
+     },
+     "pitchDeg": {
+      "value": 85.89,
+      "basis": "assumed",
+      "rationale": "Gaze following it, 0.2 s behind."
+     },
+     "lat": 45.7258606,
+     "lng": 1.1516716,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 11800,
+    "pose": {
+     "headingDeg": {
+      "value": 54.06,
+      "basis": "assumed",
+      "rationale": "Gaze following it, 0.2 s behind."
+     },
+     "pitchDeg": {
+      "value": 87.29,
+      "basis": "assumed",
+      "rationale": "Gaze following it, 0.2 s behind."
+     },
+     "lat": 45.7258606,
+     "lng": 1.1516716,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 12800,
+    "pose": {
+     "headingDeg": {
+      "value": 99.4,
+      "basis": "assumed",
+      "rationale": "Gaze following it, 0.2 s behind."
+     },
+     "pitchDeg": {
+      "value": 87.6,
+      "basis": "assumed",
+      "rationale": "Gaze following it, 0.2 s behind."
+     },
+     "lat": 45.7258606,
+     "lng": 1.1516716,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 13800,
+    "pose": {
+     "headingDeg": {
+      "value": 133.08,
+      "basis": "assumed",
+      "rationale": "Gaze following it, 0.2 s behind."
+     },
+     "pitchDeg": {
+      "value": 86.52,
+      "basis": "assumed",
+      "rationale": "Gaze following it, 0.2 s behind."
+     },
+     "lat": 45.7258606,
+     "lng": 1.1516716,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 14800,
+    "pose": {
+     "headingDeg": {
+      "value": 148.13,
+      "basis": "assumed",
+      "rationale": "Gaze following it, 0.2 s behind."
+     },
+     "pitchDeg": {
+      "value": 84.86,
+      "basis": "assumed",
+      "rationale": "Gaze following it, 0.2 s behind."
+     },
+     "lat": 45.7258606,
+     "lng": 1.1516716,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 16800,
+    "pose": {
+     "headingDeg": {
+      "value": 159.91,
+      "basis": "assumed",
+      "rationale": "Gaze following it, 0.2 s behind."
+     },
+     "pitchDeg": {
+      "value": 81.13,
+      "basis": "assumed",
+      "rationale": "Gaze following it, 0.2 s behind."
+     },
+     "lat": 45.7258606,
+     "lng": 1.1516716,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 20800,
+    "pose": {
+     "headingDeg": {
+      "value": 167.21,
+      "basis": "assumed",
+      "rationale": "Gaze following it, 0.2 s behind."
+     },
+     "pitchDeg": {
+      "value": 73.31,
+      "basis": "assumed",
+      "rationale": "Gaze following it, 0.2 s behind."
+     },
+     "lat": 45.7258606,
+     "lng": 1.1516716,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 24800,
+    "pose": {
+     "headingDeg": {
+      "value": 169.91,
+      "basis": "assumed",
+      "rationale": "Gaze following it, 0.2 s behind."
+     },
+     "pitchDeg": {
+      "value": 65.4,
+      "basis": "assumed",
+      "rationale": "Gaze following it, 0.2 s behind."
+     },
+     "lat": 45.7258606,
+     "lng": 1.1516716,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   }
+  ]
+ },
+ "weatherTrack": {
+  "keyframes": [
+   {
+    "t": 0,
+    "weather": {
+     "cloudCover": {
+      "value": 0,
+      "rationale": "'ciel totalement dégagé' (B14), 'complètement sans nuages' (B1).",
+      "source": {
+       "document": "GEIPAN questionnaire technique",
+       "at": "B14"
+      }
+     },
+     "cloudDarkness": 0,
+     "precipitationType": {
+      "value": "none",
+      "basis": "derived",
+      "rationale": "No rain at Limoges-Bellegarde, 15 km N, per the investigation report.",
+      "source": {
+       "document": "GEIPAN compte rendu d'enquête 29/04/2026",
+       "at": "p. 5"
+      }
+     },
+     "precipitationIntensity": 0,
+     "windDirectionDeg": {
+      "value": 45,
+      "basis": "derived",
+      "rationale": "Wind from the south-west at 22:00 (from the south at 23:00) at Limoges-Bellegarde: blowing towards 45°.",
+      "source": {
+       "document": "GEIPAN compte rendu d'enquête 29/04/2026",
+       "at": "p. 5"
+      }
+     },
+     "windSpeed": {
+      "value": 2.5,
+      "basis": "derived",
+      "rationale": "7 to 11 km/h at Limoges-Bellegarde: 9 km/h = 2.5 m/s.",
+      "source": {
+       "document": "GEIPAN compte rendu d'enquête 29/04/2026",
+       "at": "p. 5"
+      }
+     },
+     "storm": false,
+     "temperatureC": {
+      "value": 19,
+      "basis": "derived",
+      "rationale": "19 °C at Limoges-Bellegarde station at 22:00 (Infoclimat), quoted in the investigation report.",
+      "source": {
+       "document": "GEIPAN compte rendu d'enquête 29/04/2026",
+       "at": "p. 5"
+      }
+     }
+    }
+   }
+  ]
+ },
+ "soundTrack": {
+  "keyframes": [
+   {
+    "t": 0,
+    "sound": {
+     "kind": "none"
+    }
+   }
+  ]
+ },
+ "decor": [],
+ "weatherSource": {
+  "id": "infoclimat-limoges-bellegarde",
+  "name": "Limoges-Bellegarde station (Infoclimat), as quoted in the GEIPAN investigation report"
+ },
+ "instrument": "eye",
+ "lightPollution": {
+  "value": 21.14,
+  "basis": "derived",
+  "rationale": "World Atlas of the artificial night sky brightness (Falchi et al. 2016, doi:10.1126/sciadv.1600377; data doi:10.5880/GFZ.1.4.2016.001, CC BY-NC 4.0), at 45.7292, 1.1542: 207 µcd/m² artificial over the natural 171"
+ },
+ "interpretation": {
+  "title": "Train de 18 satellites Qianfan SpaceSail en orbite intermédiaire, éclairés par le Soleil (flares)",
+  "bodies": [
+   {
+    "id": "qianfan-01",
+    "title": "Qianfan satellite 1 of 18",
+    "explains": [
+     "pan"
+    ],
+    "ensemble": "qianfan-train",
+    "model": {
+     "id": "ufoathome-drone-fixed-wing"
+    },
+    "track": [
+     {
+      "t": 0,
+      "azimuthDeg": 86.89,
+      "altitudeDeg": 49.96,
+      "distanceM": 1006700,
+      "sizeM": {
+       "widthM": 3,
+       "lengthM": 1.5,
+       "heightM": 0.3
+      },
+      "attitude": {
+       "headingDeg": 180,
+       "pitchDeg": 0,
+       "rollDeg": 0
+      }
+     },
+     {
+      "t": 12500,
+      "azimuthDeg": 95.12,
+      "altitudeDeg": 49.88,
+      "distanceM": 1007700
+     },
+     {
+      "t": 25000,
+      "azimuthDeg": 103.16,
+      "altitudeDeg": 49.2,
+      "distanceM": 1016200
+     }
+    ]
+   },
+   {
+    "id": "qianfan-02",
+    "title": "Qianfan satellite 2 of 18",
+    "explains": [
+     "pan"
+    ],
+    "ensemble": "qianfan-train",
+    "model": {
+     "id": "ufoathome-drone-fixed-wing"
+    },
+    "track": [
+     {
+      "t": 0,
+      "azimuthDeg": 86.28,
+      "altitudeDeg": 49.94,
+      "distanceM": 1007000,
+      "sizeM": {
+       "widthM": 3,
+       "lengthM": 1.5,
+       "heightM": 0.3
+      },
+      "attitude": {
+       "headingDeg": 180,
+       "pitchDeg": 0,
+       "rollDeg": 0
+      }
+     },
+     {
+      "t": 12500,
+      "azimuthDeg": 94.52,
+      "altitudeDeg": 49.91,
+      "distanceM": 1007300
+     },
+     {
+      "t": 25000,
+      "azimuthDeg": 102.59,
+      "altitudeDeg": 49.26,
+      "distanceM": 1015300
+     }
+    ]
+   },
+   {
+    "id": "qianfan-03",
+    "title": "Qianfan satellite 3 of 18",
+    "explains": [
+     "pan"
+    ],
+    "ensemble": "qianfan-train",
+    "model": {
+     "id": "ufoathome-drone-fixed-wing"
+    },
+    "track": [
+     {
+      "t": 0,
+      "azimuthDeg": 85.68,
+      "altitudeDeg": 49.91,
+      "distanceM": 1007200,
+      "sizeM": {
+       "widthM": 3,
+       "lengthM": 1.5,
+       "heightM": 0.3
+      },
+      "attitude": {
+       "headingDeg": 180,
+       "pitchDeg": 0,
+       "rollDeg": 0
+      }
+     },
+     {
+      "t": 12500,
+      "azimuthDeg": 93.92,
+      "altitudeDeg": 49.93,
+      "distanceM": 1007000
+     },
+     {
+      "t": 25000,
+      "azimuthDeg": 102.01,
+      "altitudeDeg": 49.33,
+      "distanceM": 1014500
+     }
+    ]
+   },
+   {
+    "id": "qianfan-04",
+    "title": "Qianfan satellite 4 of 18",
+    "explains": [
+     "pan"
+    ],
+    "ensemble": "qianfan-train",
+    "model": {
+     "id": "ufoathome-drone-fixed-wing"
+    },
+    "track": [
+     {
+      "t": 0,
+      "azimuthDeg": 85.08,
+      "altitudeDeg": 49.89,
+      "distanceM": 1007500,
+      "sizeM": {
+       "widthM": 3,
+       "lengthM": 1.5,
+       "heightM": 0.3
+      },
+      "attitude": {
+       "headingDeg": 180,
+       "pitchDeg": 0,
+       "rollDeg": 0
+      }
+     },
+     {
+      "t": 12500,
+      "azimuthDeg": 93.32,
+      "altitudeDeg": 49.95,
+      "distanceM": 1006800
+     },
+     {
+      "t": 25000,
+      "azimuthDeg": 101.43,
+      "altitudeDeg": 49.4,
+      "distanceM": 1013700
+     }
+    ]
+   },
+   {
+    "id": "qianfan-05",
+    "title": "Qianfan satellite 5 of 18",
+    "explains": [
+     "pan"
+    ],
+    "ensemble": "qianfan-train",
+    "model": {
+     "id": "ufoathome-drone-fixed-wing"
+    },
+    "track": [
+     {
+      "t": 0,
+      "azimuthDeg": 84.48,
+      "altitudeDeg": 49.86,
+      "distanceM": 1007900,
+      "sizeM": {
+       "widthM": 3,
+       "lengthM": 1.5,
+       "heightM": 0.3
+      },
+      "attitude": {
+       "headingDeg": 180,
+       "pitchDeg": 0,
+       "rollDeg": 0
+      }
+     },
+     {
+      "t": 12500,
+      "azimuthDeg": 92.72,
+      "altitudeDeg": 49.97,
+      "distanceM": 1006600
+     },
+     {
+      "t": 25000,
+      "azimuthDeg": 100.85,
+      "altitudeDeg": 49.46,
+      "distanceM": 1012900
+     }
+    ]
+   },
+   {
+    "id": "qianfan-06",
+    "title": "Qianfan satellite 6 of 18",
+    "explains": [
+     "pan"
+    ],
+    "ensemble": "qianfan-train",
+    "model": {
+     "id": "ufoathome-drone-fixed-wing"
+    },
+    "track": [
+     {
+      "t": 0,
+      "azimuthDeg": 83.88,
+      "altitudeDeg": 49.83,
+      "distanceM": 1008300,
+      "sizeM": {
+       "widthM": 3,
+       "lengthM": 1.5,
+       "heightM": 0.3
+      },
+      "attitude": {
+       "headingDeg": 180,
+       "pitchDeg": 0,
+       "rollDeg": 0
+      }
+     },
+     {
+      "t": 12500,
+      "azimuthDeg": 92.11,
+      "altitudeDeg": 49.98,
+      "distanceM": 1006400
+     },
+     {
+      "t": 25000,
+      "azimuthDeg": 100.26,
+      "altitudeDeg": 49.51,
+      "distanceM": 1012200
+     }
+    ]
+   },
+   {
+    "id": "qianfan-07",
+    "title": "Qianfan satellite 7 of 18",
+    "explains": [
+     "pan"
+    ],
+    "ensemble": "qianfan-train",
+    "model": {
+     "id": "ufoathome-drone-fixed-wing"
+    },
+    "track": [
+     {
+      "t": 0,
+      "azimuthDeg": 83.29,
+      "altitudeDeg": 49.79,
+      "distanceM": 1008700,
+      "sizeM": {
+       "widthM": 3,
+       "lengthM": 1.5,
+       "heightM": 0.3
+      },
+      "attitude": {
+       "headingDeg": 180,
+       "pitchDeg": 0,
+       "rollDeg": 0
+      }
+     },
+     {
+      "t": 12500,
+      "azimuthDeg": 91.51,
+      "altitudeDeg": 49.99,
+      "distanceM": 1006300
+     },
+     {
+      "t": 25000,
+      "azimuthDeg": 99.68,
+      "altitudeDeg": 49.57,
+      "distanceM": 1011500
+     }
+    ]
+   },
+   {
+    "id": "qianfan-08",
+    "title": "Qianfan satellite 8 of 18",
+    "explains": [
+     "pan"
+    ],
+    "ensemble": "qianfan-train",
+    "model": {
+     "id": "ufoathome-drone-fixed-wing"
+    },
+    "track": [
+     {
+      "t": 0,
+      "azimuthDeg": 82.69,
+      "altitudeDeg": 49.75,
+      "distanceM": 1009200,
+      "sizeM": {
+       "widthM": 3,
+       "lengthM": 1.5,
+       "heightM": 0.3
+      },
+      "attitude": {
+       "headingDeg": 180,
+       "pitchDeg": 0,
+       "rollDeg": 0
+      }
+     },
+     {
+      "t": 12500,
+      "azimuthDeg": 90.91,
+      "altitudeDeg": 50,
+      "distanceM": 1006200
+     },
+     {
+      "t": 25000,
+      "azimuthDeg": 99.09,
+      "altitudeDeg": 49.62,
+      "distanceM": 1010900
+     }
+    ]
+   },
+   {
+    "id": "qianfan-09",
+    "title": "Qianfan satellite 9 of 18",
+    "explains": [
+     "pan"
+    ],
+    "ensemble": "qianfan-train",
+    "model": {
+     "id": "ufoathome-drone-fixed-wing"
+    },
+    "track": [
+     {
+      "t": 0,
+      "azimuthDeg": 82.1,
+      "altitudeDeg": 49.71,
+      "distanceM": 1009700,
+      "sizeM": {
+       "widthM": 3,
+       "lengthM": 1.5,
+       "heightM": 0.3
+      },
+      "attitude": {
+       "headingDeg": 180,
+       "pitchDeg": 0,
+       "rollDeg": 0
+      }
+     },
+     {
+      "t": 12500,
+      "azimuthDeg": 90.3,
+      "altitudeDeg": 50,
+      "distanceM": 1006200
+     },
+     {
+      "t": 25000,
+      "azimuthDeg": 98.5,
+      "altitudeDeg": 49.67,
+      "distanceM": 1010300
+     }
+    ]
+   },
+   {
+    "id": "qianfan-10",
+    "title": "Qianfan satellite 10 of 18",
+    "explains": [
+     "pan"
+    ],
+    "ensemble": "qianfan-train",
+    "model": {
+     "id": "ufoathome-drone-fixed-wing"
+    },
+    "track": [
+     {
+      "t": 0,
+      "azimuthDeg": 81.5,
+      "altitudeDeg": 49.67,
+      "distanceM": 1010300,
+      "sizeM": {
+       "widthM": 3,
+       "lengthM": 1.5,
+       "heightM": 0.3
+      },
+      "attitude": {
+       "headingDeg": 180,
+       "pitchDeg": 0,
+       "rollDeg": 0
+      }
+     },
+     {
+      "t": 12500,
+      "azimuthDeg": 89.7,
+      "altitudeDeg": 50,
+      "distanceM": 1006200
+     },
+     {
+      "t": 25000,
+      "azimuthDeg": 97.9,
+      "altitudeDeg": 49.71,
+      "distanceM": 1009700
+     }
+    ]
+   },
+   {
+    "id": "qianfan-11",
+    "title": "Qianfan satellite 11 of 18",
+    "explains": [
+     "pan"
+    ],
+    "ensemble": "qianfan-train",
+    "model": {
+     "id": "ufoathome-drone-fixed-wing"
+    },
+    "track": [
+     {
+      "t": 0,
+      "azimuthDeg": 80.91,
+      "altitudeDeg": 49.62,
+      "distanceM": 1010900,
+      "sizeM": {
+       "widthM": 3,
+       "lengthM": 1.5,
+       "heightM": 0.3
+      },
+      "attitude": {
+       "headingDeg": 180,
+       "pitchDeg": 0,
+       "rollDeg": 0
+      }
+     },
+     {
+      "t": 12500,
+      "azimuthDeg": 89.09,
+      "altitudeDeg": 50,
+      "distanceM": 1006200
+     },
+     {
+      "t": 25000,
+      "azimuthDeg": 97.31,
+      "altitudeDeg": 49.75,
+      "distanceM": 1009200
+     }
+    ]
+   },
+   {
+    "id": "qianfan-12",
+    "title": "Qianfan satellite 12 of 18",
+    "explains": [
+     "pan"
+    ],
+    "ensemble": "qianfan-train",
+    "model": {
+     "id": "ufoathome-drone-fixed-wing"
+    },
+    "track": [
+     {
+      "t": 0,
+      "azimuthDeg": 80.32,
+      "altitudeDeg": 49.57,
+      "distanceM": 1011500,
+      "sizeM": {
+       "widthM": 3,
+       "lengthM": 1.5,
+       "heightM": 0.3
+      },
+      "attitude": {
+       "headingDeg": 180,
+       "pitchDeg": 0,
+       "rollDeg": 0
+      }
+     },
+     {
+      "t": 12500,
+      "azimuthDeg": 88.49,
+      "altitudeDeg": 49.99,
+      "distanceM": 1006300
+     },
+     {
+      "t": 25000,
+      "azimuthDeg": 96.71,
+      "altitudeDeg": 49.79,
+      "distanceM": 1008700
+     }
+    ]
+   },
+   {
+    "id": "qianfan-13",
+    "title": "Qianfan satellite 13 of 18",
+    "explains": [
+     "pan"
+    ],
+    "ensemble": "qianfan-train",
+    "model": {
+     "id": "ufoathome-drone-fixed-wing"
+    },
+    "track": [
+     {
+      "t": 0,
+      "azimuthDeg": 79.74,
+      "altitudeDeg": 49.51,
+      "distanceM": 1012200,
+      "sizeM": {
+       "widthM": 3,
+       "lengthM": 1.5,
+       "heightM": 0.3
+      },
+      "attitude": {
+       "headingDeg": 180,
+       "pitchDeg": 0,
+       "rollDeg": 0
+      }
+     },
+     {
+      "t": 12500,
+      "azimuthDeg": 87.89,
+      "altitudeDeg": 49.98,
+      "distanceM": 1006400
+     },
+     {
+      "t": 25000,
+      "azimuthDeg": 96.12,
+      "altitudeDeg": 49.83,
+      "distanceM": 1008300
+     }
+    ]
+   },
+   {
+    "id": "qianfan-14",
+    "title": "Qianfan satellite 14 of 18",
+    "explains": [
+     "pan"
+    ],
+    "ensemble": "qianfan-train",
+    "model": {
+     "id": "ufoathome-drone-fixed-wing"
+    },
+    "track": [
+     {
+      "t": 0,
+      "azimuthDeg": 79.15,
+      "altitudeDeg": 49.46,
+      "distanceM": 1012900,
+      "sizeM": {
+       "widthM": 3,
+       "lengthM": 1.5,
+       "heightM": 0.3
+      },
+      "attitude": {
+       "headingDeg": 180,
+       "pitchDeg": 0,
+       "rollDeg": 0
+      }
+     },
+     {
+      "t": 12500,
+      "azimuthDeg": 87.28,
+      "altitudeDeg": 49.97,
+      "distanceM": 1006600
+     },
+     {
+      "t": 25000,
+      "azimuthDeg": 95.52,
+      "altitudeDeg": 49.86,
+      "distanceM": 1007900
+     }
+    ]
+   },
+   {
+    "id": "qianfan-15",
+    "title": "Qianfan satellite 15 of 18",
+    "explains": [
+     "pan"
+    ],
+    "ensemble": "qianfan-train",
+    "model": {
+     "id": "ufoathome-drone-fixed-wing"
+    },
+    "track": [
+     {
+      "t": 0,
+      "azimuthDeg": 78.57,
+      "altitudeDeg": 49.4,
+      "distanceM": 1013700,
+      "sizeM": {
+       "widthM": 3,
+       "lengthM": 1.5,
+       "heightM": 0.3
+      },
+      "attitude": {
+       "headingDeg": 180,
+       "pitchDeg": 0,
+       "rollDeg": 0
+      }
+     },
+     {
+      "t": 12500,
+      "azimuthDeg": 86.68,
+      "altitudeDeg": 49.95,
+      "distanceM": 1006800
+     },
+     {
+      "t": 25000,
+      "azimuthDeg": 94.92,
+      "altitudeDeg": 49.89,
+      "distanceM": 1007500
+     }
+    ]
+   },
+   {
+    "id": "qianfan-16",
+    "title": "Qianfan satellite 16 of 18",
+    "explains": [
+     "pan"
+    ],
+    "ensemble": "qianfan-train",
+    "model": {
+     "id": "ufoathome-drone-fixed-wing"
+    },
+    "track": [
+     {
+      "t": 0,
+      "azimuthDeg": 77.99,
+      "altitudeDeg": 49.33,
+      "distanceM": 1014500,
+      "sizeM": {
+       "widthM": 3,
+       "lengthM": 1.5,
+       "heightM": 0.3
+      },
+      "attitude": {
+       "headingDeg": 180,
+       "pitchDeg": 0,
+       "rollDeg": 0
+      }
+     },
+     {
+      "t": 12500,
+      "azimuthDeg": 86.08,
+      "altitudeDeg": 49.93,
+      "distanceM": 1007000
+     },
+     {
+      "t": 25000,
+      "azimuthDeg": 94.32,
+      "altitudeDeg": 49.91,
+      "distanceM": 1007200
+     }
+    ]
+   },
+   {
+    "id": "qianfan-17",
+    "title": "Qianfan satellite 17 of 18",
+    "explains": [
+     "pan"
+    ],
+    "ensemble": "qianfan-train",
+    "model": {
+     "id": "ufoathome-drone-fixed-wing"
+    },
+    "track": [
+     {
+      "t": 0,
+      "azimuthDeg": 77.41,
+      "altitudeDeg": 49.26,
+      "distanceM": 1015300,
+      "sizeM": {
+       "widthM": 3,
+       "lengthM": 1.5,
+       "heightM": 0.3
+      },
+      "attitude": {
+       "headingDeg": 180,
+       "pitchDeg": 0,
+       "rollDeg": 0
+      }
+     },
+     {
+      "t": 12500,
+      "azimuthDeg": 85.48,
+      "altitudeDeg": 49.91,
+      "distanceM": 1007300
+     },
+     {
+      "t": 25000,
+      "azimuthDeg": 93.72,
+      "altitudeDeg": 49.94,
+      "distanceM": 1007000
+     }
+    ]
+   },
+   {
+    "id": "qianfan-18",
+    "title": "Qianfan satellite 18 of 18",
+    "explains": [
+     "pan"
+    ],
+    "ensemble": "qianfan-train",
+    "model": {
+     "id": "ufoathome-drone-fixed-wing"
+    },
+    "track": [
+     {
+      "t": 0,
+      "azimuthDeg": 76.84,
+      "altitudeDeg": 49.2,
+      "distanceM": 1016200,
+      "sizeM": {
+       "widthM": 3,
+       "lengthM": 1.5,
+       "heightM": 0.3
+      },
+      "attitude": {
+       "headingDeg": 180,
+       "pitchDeg": 0,
+       "rollDeg": 0
+      }
+     },
+     {
+      "t": 12500,
+      "azimuthDeg": 84.88,
+      "altitudeDeg": 49.88,
+      "distanceM": 1007700
+     },
+     {
+      "t": 25000,
+      "azimuthDeg": 93.11,
+      "altitudeDeg": 49.96,
+      "distanceM": 1006700
+     }
+    ]
+   }
+  ],
+  "findings": [
+   {
+    "text": "The report puts the pass at about 50° altitude, on a north-south line between Ursa Major and Arcturus (the observer's SMS of 23 April 2026). The bodies here reach a 50° maximum due east, heading south.",
+    "outcome": "holds",
+    "against": "supposed",
+    "rationale": "CR p. 4. The orbit height (800 km), the ground track and the satellites' size (3 x 1.5 x 0.3 m) are assumed: the TLEs (CR fig. 10) are in images that were not read, and the report gives no sizes."
+   },
+   {
+    "text": "At about 1000 km a satellite crosses about 0.43°/s. In the stated 25 s the train covers some 16° of azimuth (about 10° of arc), not the north-to-south-south-east sweep the account gives (about 50° of arc at 60-70°).",
+    "outcome": "fails",
+    "against": "supposed",
+    "path": "durationSeconds"
+   },
+   {
+    "text": "The train's length is set to the observer's 6.6° (about 116 km at 1006 km, 0.92 s between satellites); GEIPAN gives no spacing.",
+    "outcome": "untested",
+    "against": "supposed"
+   },
+   {
+    "text": "The report computes the train in view towards the north-east at 22:14, heading south (JSatTrak, CR fig. 11-12), which is 6 min before the stated 22:20. The observer's clock was not checked.",
+    "outcome": "untested",
+    "against": "supposed",
+    "path": "time"
+   }
+  ]
+ },
+ "sources": [
+  {
+   "title": "BURGNAC (87) 07.04.2026",
+   "authors": [
+    "GEIPAN"
+   ],
+   "url": "https://www.cnes-geipan.fr/fr/cas/2026-04-51745",
+   "publication": {
+    "publisher": "CNES / GEIPAN",
+    "time": "2026-06-25"
+   }
+  },
+  {
+   "title": "Compte rendu d'enquête BURGNAC (87) 07.04.2026",
+   "authors": [
+    "GEIPAN"
+   ],
+   "url": "https://www.cnes-geipan.fr/sites/default/files/Compte%20rendu%20enquete852.pdf",
+   "publication": {
+    "publisher": "CNES / GEIPAN",
+    "time": "2026-04-29"
+   }
+  }
+ ]
+}

@@ -1,0 +1,1007 @@
+{
+ "version": 5,
+ "id": "burgnac-2026",
+ "observer": {
+  "id": "burgnac-2026-witness",
+  "title": {
+   "fr": "Le témoin",
+   "en": "The witness",
+   "es": "El testigo",
+   "it": "Il testimone"
+  },
+  "gender": {
+   "value": "male",
+   "basis": "derived",
+   "rationale": "The questionnaire publishes no name, initials, age or occupation (it has no such fields). His own words are in the masculine: \"j'ai été estomaqué\", and he speaks of \"mon ex épouse\".",
+   "source": {
+    "document": "GEIPAN Questionnaire technique (R360)",
+    "at": "E1, B7"
+   }
+  },
+  "description": {
+   "value": {
+    "fr": "Regarde le ciel depuis l'enfance, « toujours à l'affût de voir des étoiles filantes » ; témoigne sur l'insistance de sa sœur.",
+    "en": "Has watched the sky since childhood, \"always on the lookout for shooting stars\"; reported it at his sister's insistence."
+   },
+   "rationale": "What the published questionnaire says of him, and no more.",
+   "source": {
+    "document": "GEIPAN Questionnaire technique (R360)",
+    "at": "E1, E4"
+   }
+  }
+ },
+ "time": {
+  "value": "2026-04-07T22:20~",
+  "rationale": "'vers 22h20mns' (récit libre), 22:20:00 (B5). The investigator places it slightly earlier (aircraft seen after it passed at 22:19; satellite pass computed for 22:14-22:18): kept as stated, see report.",
+  "source": {
+   "document": "GEIPAN questionnaire technique",
+   "at": "B5"
+  }
+ },
+ "durationSeconds": {
+  "value": 25,
+  "rationale": "'25 secondes' (B6).",
+  "source": {
+   "document": "GEIPAN questionnaire technique",
+   "at": "B6"
+  }
+ },
+ "durationText": {
+  "value": "PT20S/PT30S",
+  "rationale": "'une vingtaine une trentaine de secondes' (récit libre).",
+  "source": {
+   "document": "GEIPAN questionnaire technique",
+   "at": "récit libre, p. 3"
+  }
+ },
+ "utcOffsetHours": 2,
+ "timeZone": "Europe/Paris",
+ "place": {
+  "name": "Burgnac, Haute-Vienne, Nouvelle-Aquitaine, France",
+  "said": "87800 burgnac — Dans mon jardin — Pleine campagne sans aucun obstacle à la vision",
+  "locations": [
+   {
+    "value": {
+     "lat": 45.7258606,
+     "lng": 1.1516716
+    },
+    "basis": "assumed",
+    "rationale": "Village centre from find_place ('Burgnac, Limoges, Haute-Vienne, 87800'); the observer's garden is somewhere in the commune, address not published.",
+    "source": {
+     "tool": "find_place"
+    }
+   }
+  ]
+ },
+ "account": {
+  "source": "questionnaire",
+  "followedUp": true,
+  "activity": "leisure",
+  "conditions": {
+   "delayDays": {
+    "value": 1,
+    "rationale": "Questionnaire filled 'le lendemain' (CR §1).",
+    "source": {
+     "document": "GEIPAN compte rendu d'enquête 29/04/2026",
+     "at": "p. 2, §1"
+    }
+   },
+   "version": 1,
+   "word": "object",
+   "darkAdapted": {
+    "value": true,
+    "basis": "derived",
+    "rationale": "He was already in the garden watching the sky (B1, récit libre), with no light on ('rien comme éclairage', B16).",
+    "source": {
+     "document": "GEIPAN questionnaire technique",
+     "at": "B1, B16"
+    }
+   }
+  }
+ },
+ "sources": [
+  {
+   "title": "BURGNAC (87) 07.04.2026",
+   "authors": [
+    "GEIPAN"
+   ],
+   "url": "https://www.cnes-geipan.fr/fr/cas/2026-04-51745",
+   "publication": {
+    "publisher": "CNES / GEIPAN",
+    "time": "2026-06-25"
+   }
+  },
+  {
+   "title": "Questionnaire technique (BURGNAC (87) 07.04.2026)",
+   "authors": [
+    "GEIPAN"
+   ],
+   "url": "https://www.cnes-geipan.fr/sites/default/files/Questionnaire%20technique-R360.pdf",
+   "publication": {
+    "publisher": "CNES / GEIPAN",
+    "time": "2026-04-08"
+   }
+  },
+  {
+   "title": "Compte rendu d'enquête BURGNAC (87) 07.04.2026",
+   "authors": [
+    "GEIPAN"
+   ],
+   "url": "https://www.cnes-geipan.fr/sites/default/files/Compte%20rendu%20enquete852.pdf",
+   "publication": {
+    "publisher": "CNES / GEIPAN",
+    "time": "2026-04-29"
+   }
+  }
+ ],
+ "description": "c'était mardi 07/04/2026, j'étais dans mon jardin à contempler le ciel et vers 22h20mns j'ai observer un phénomène incroyable que je voyais pour la 1ère fois. un objet en forme de cigare ou chenille absolument énorme se déplaçait dans le ciel direction Nord-Sud j'ai pu l'observer pendant je dirai une vingtaine une trentaine de secondes jusqu'au moment ou il a disparu de ma vision direction plein Sud légèrement Sud-Est. je le voyais avec une luminosité non clignotante et avec une intensité légère, le phénomène m'a paru énorme dans le ciel je dirai par rapport à un avion que l'on voit passé dans le ciel la nuit il était d'une dimension 10 à 15 fois supèrieur. Moi qui regarde le ciel depuis énormément d'années j'ai vu beaucoup de choses étranges mais c'est la 1ère fois que j'observe ce phénomène. J'ai dit chenille pour le phénomène car j'ai eu l'impression en le regardant qu'il était compartimenté un peu comme une chenille.",
+ "summary": "Dans son jardin à Burgnac (87), vers 22 h 20, un observateur voit un phénomène allongé « en forme de cigare ou chenille », blanc légèrement jaunâtre, à la lumière constante et faible, passer du nord au sud légèrement sud-est en 20 à 30 secondes.",
+ "tags": [
+  "aerial observation",
+  "GEIPAN A"
+ ],
+ "timeline": {
+  "keyframes": [
+   {
+    "t": 0,
+    "shapes": [
+     {
+      "sourceId": "pan",
+      "shape": {
+       "kind": "oval",
+       "bounds": {
+        "x": 300.2,
+        "y": 177.6,
+        "width": 39.6,
+        "height": 4.8
+       },
+       "color": "#fff6d5",
+       "angle": {
+        "value": -1.475,
+        "basis": "assumed",
+        "rationale": "Long axis drawn along the direction of motion on screen; the account does not say how the 'cigare' was oriented. Unrolled across the near-zenith pass."
+       },
+       "transparency": 0,
+       "haloScale": 0,
+       "selected": false,
+       "title": "cigare ou chenille",
+       "angular": {
+        "value": {
+         "widthDeg": 6.6000000000000005,
+         "heightDeg": 0.7999999999999999
+        },
+        "basis": "derived",
+        "rationale": "Length: 'environ 7 à 8 cms' on a ruler held at arm's length (q. C6); 7.5 cm at an assumed 65 cm arm is atan(7.5/65) = 6.6° (range 7-8 cm at 60-70 cm: 5.7° to 7.6°). Consistent in order with 'd'une dimension 10 à 15 fois supérieure' to an aircraft seen at night. The thickness was never stated: 0.8° is assumed, an aspect of about 1:8 for a 'cigare ou chenille'.",
+        "source": {
+         "document": "GEIPAN questionnaire technique",
+         "at": "C6"
+        }
+       },
+       "aim": {
+        "value": {
+         "azimuthDeg": 0,
+         "altitudeDeg": 65
+        },
+        "rationale": "Start: 'Nord direction Sud' (C9), 'environ 60 à 70° de l'horizon' (C10): north, middle of 60-70°.",
+        "source": {
+         "document": "GEIPAN questionnaire technique",
+         "at": "C9, C10"
+        }
+       }
+      }
+     }
+    ]
+   },
+   {
+    "t": 4000,
+    "shapes": [
+     {
+      "sourceId": "pan",
+      "shape": {
+       "kind": "oval",
+       "bounds": {
+        "x": 300.20696648054076,
+        "y": 177.62455053036024,
+        "width": 39.6,
+        "height": 4.8
+       },
+       "color": "#fff6d5",
+       "angle": {
+        "value": -1.432,
+        "basis": "assumed",
+        "rationale": "Long axis along the motion, assumed."
+       },
+       "transparency": 0,
+       "haloScale": 0,
+       "selected": false,
+       "title": "cigare ou chenille",
+       "angular": {
+        "widthDeg": 6.6000000000000005,
+        "heightDeg": 0.7999999999999999
+       },
+       "aim": {
+        "value": {
+         "azimuthDeg": 2.6,
+         "altitudeDeg": 72.91
+        },
+        "basis": "derived",
+        "rationale": "On the straight line (C13) from (0°,65°) to (170°,65°), 4 s of 25, constant rate.",
+        "source": {
+         "document": "GEIPAN questionnaire technique",
+         "at": "C13"
+        }
+       }
+      }
+     }
+    ]
+   },
+   {
+    "t": 8000,
+    "shapes": [
+     {
+      "sourceId": "pan",
+      "shape": {
+       "kind": "oval",
+       "bounds": {
+        "x": 300.2463645625383,
+        "y": 177.62629710308863,
+        "width": 39.6,
+        "height": 4.8
+       },
+       "color": "#fff6d5",
+       "angle": {
+        "value": -1.316,
+        "basis": "assumed",
+        "rationale": "Long axis along the motion, assumed."
+       },
+       "transparency": 0,
+       "haloScale": 0,
+       "selected": false,
+       "title": "cigare ou chenille",
+       "angular": {
+        "widthDeg": 6.6000000000000005,
+        "heightDeg": 0.7999999999999999
+       },
+       "aim": {
+        "value": {
+         "azimuthDeg": 9.44,
+         "altitudeDeg": 80.74
+        },
+        "basis": "derived",
+        "rationale": "On the straight line (C13) from (0°,65°) to (170°,65°), 8 s of 25, constant rate.",
+        "source": {
+         "document": "GEIPAN questionnaire technique",
+         "at": "C13"
+        }
+       }
+      }
+     }
+    ]
+   },
+   {
+    "t": 10000,
+    "shapes": [
+     {
+      "sourceId": "pan",
+      "shape": {
+       "kind": "oval",
+       "bounds": {
+        "x": 300.25832823477117,
+        "y": 177.62303513476516,
+        "width": 39.6,
+        "height": 4.8
+       },
+       "color": "#fff6d5",
+       "angle": {
+        "value": -1.133,
+        "basis": "assumed",
+        "rationale": "Long axis along the motion, assumed."
+       },
+       "transparency": 0,
+       "haloScale": 0,
+       "selected": false,
+       "title": "cigare ou chenille",
+       "angular": {
+        "widthDeg": 6.6000000000000005,
+        "heightDeg": 0.7999999999999999
+       },
+       "aim": {
+        "value": {
+         "azimuthDeg": 19.99,
+         "altitudeDeg": 84.5
+        },
+        "basis": "derived",
+        "rationale": "On the straight line (C13) from (0°,65°) to (170°,65°), 10 s of 25, constant rate.",
+        "source": {
+         "document": "GEIPAN questionnaire technique",
+         "at": "C13"
+        }
+       }
+      }
+     }
+    ]
+   },
+   {
+    "t": 11000,
+    "shapes": [
+     {
+      "sourceId": "pan",
+      "shape": {
+       "kind": "oval",
+       "bounds": {
+        "x": 300.16847649535055,
+        "y": 177.65078519941514,
+        "width": 39.6,
+        "height": 4.8
+       },
+       "color": "#fff6d5",
+       "angle": {
+        "value": -0.909,
+        "basis": "assumed",
+        "rationale": "Long axis along the motion, assumed."
+       },
+       "transparency": 0,
+       "haloScale": 0,
+       "selected": false,
+       "title": "cigare ou chenille",
+       "angular": {
+        "widthDeg": 6.6000000000000005,
+        "heightDeg": 0.7999999999999999
+       },
+       "aim": {
+        "value": {
+         "azimuthDeg": 32.88,
+         "altitudeDeg": 86.21
+        },
+        "basis": "derived",
+        "rationale": "On the straight line (C13) from (0°,65°) to (170°,65°), 11 s of 25, constant rate.",
+        "source": {
+         "document": "GEIPAN questionnaire technique",
+         "at": "C13"
+        }
+       }
+      }
+     }
+    ]
+   },
+   {
+    "t": 12000,
+    "shapes": [
+     {
+      "sourceId": "pan",
+      "shape": {
+       "kind": "oval",
+       "bounds": {
+        "x": 300.252676067142,
+        "y": 177.10318726405492,
+        "width": 39.6,
+        "height": 4.8
+       },
+       "color": "#fff6d5",
+       "angle": {
+        "value": -0.404,
+        "basis": "assumed",
+        "rationale": "Long axis along the motion, assumed."
+       },
+       "transparency": 0,
+       "haloScale": 0,
+       "selected": false,
+       "title": "cigare ou chenille",
+       "angular": {
+        "widthDeg": 6.6000000000000005,
+        "heightDeg": 0.7999999999999999
+       },
+       "aim": {
+        "value": {
+         "azimuthDeg": 61.82,
+         "altitudeDeg": 87.47
+        },
+        "basis": "derived",
+        "rationale": "On the straight line (C13) from (0°,65°) to (170°,65°), 12 s of 25, constant rate.",
+        "source": {
+         "document": "GEIPAN questionnaire technique",
+         "at": "C13"
+        }
+       }
+      }
+     }
+    ]
+   },
+   {
+    "t": 13000,
+    "shapes": [
+     {
+      "sourceId": "pan",
+      "shape": {
+       "kind": "oval",
+       "bounds": {
+        "x": 300.4637383513836,
+        "y": 177.95504386589778,
+        "width": 39.6,
+        "height": 4.8
+       },
+       "color": "#fff6d5",
+       "angle": {
+        "value": 0.404,
+        "basis": "assumed",
+        "rationale": "Long axis along the motion, assumed."
+       },
+       "transparency": 0,
+       "haloScale": 0,
+       "selected": false,
+       "title": "cigare ou chenille",
+       "angular": {
+        "widthDeg": 6.6000000000000005,
+        "heightDeg": 0.7999999999999999
+       },
+       "aim": {
+        "value": {
+         "azimuthDeg": 108.18,
+         "altitudeDeg": 87.47
+        },
+        "basis": "derived",
+        "rationale": "On the straight line (C13) from (0°,65°) to (170°,65°), 13 s of 25, constant rate.",
+        "source": {
+         "document": "GEIPAN questionnaire technique",
+         "at": "C13"
+        }
+       }
+      }
+     }
+    ]
+   },
+   {
+    "t": 14000,
+    "shapes": [
+     {
+      "sourceId": "pan",
+      "shape": {
+       "kind": "oval",
+       "bounds": {
+        "x": 300.23834571287836,
+        "y": 177.75420303527497,
+        "width": 39.6,
+        "height": 4.8
+       },
+       "color": "#fff6d5",
+       "angle": {
+        "value": 0.909,
+        "basis": "assumed",
+        "rationale": "Long axis along the motion, assumed."
+       },
+       "transparency": 0,
+       "haloScale": 0,
+       "selected": false,
+       "title": "cigare ou chenille",
+       "angular": {
+        "widthDeg": 6.6000000000000005,
+        "heightDeg": 0.7999999999999999
+       },
+       "aim": {
+        "value": {
+         "azimuthDeg": 137.12,
+         "altitudeDeg": 86.21
+        },
+        "basis": "derived",
+        "rationale": "On the straight line (C13) from (0°,65°) to (170°,65°), 14 s of 25, constant rate.",
+        "source": {
+         "document": "GEIPAN questionnaire technique",
+         "at": "C13"
+        }
+       }
+      }
+     }
+    ]
+   },
+   {
+    "t": 15000,
+    "shapes": [
+     {
+      "sourceId": "pan",
+      "shape": {
+       "kind": "oval",
+       "bounds": {
+        "x": 300.29304135502235,
+        "y": 177.6424622587765,
+        "width": 39.6,
+        "height": 4.8
+       },
+       "color": "#fff6d5",
+       "angle": {
+        "value": 1.133,
+        "basis": "assumed",
+        "rationale": "Long axis along the motion, assumed."
+       },
+       "transparency": 0,
+       "haloScale": 0,
+       "selected": false,
+       "title": "cigare ou chenille",
+       "angular": {
+        "widthDeg": 6.6000000000000005,
+        "heightDeg": 0.7999999999999999
+       },
+       "aim": {
+        "value": {
+         "azimuthDeg": 150.01,
+         "altitudeDeg": 84.5
+        },
+        "basis": "derived",
+        "rationale": "On the straight line (C13) from (0°,65°) to (170°,65°), 15 s of 25, constant rate.",
+        "source": {
+         "document": "GEIPAN questionnaire technique",
+         "at": "C13"
+        }
+       }
+      }
+     }
+    ]
+   },
+   {
+    "t": 17000,
+    "shapes": [
+     {
+      "sourceId": "pan",
+      "shape": {
+       "kind": "oval",
+       "bounds": {
+        "x": 300.2696902039284,
+        "y": 177.64987532503667,
+        "width": 39.6,
+        "height": 4.8
+       },
+       "color": "#fff6d5",
+       "angle": {
+        "value": 1.316,
+        "basis": "assumed",
+        "rationale": "Long axis along the motion, assumed."
+       },
+       "transparency": 0,
+       "haloScale": 0,
+       "selected": false,
+       "title": "cigare ou chenille",
+       "angular": {
+        "widthDeg": 6.6000000000000005,
+        "heightDeg": 0.7999999999999999
+       },
+       "aim": {
+        "value": {
+         "azimuthDeg": 160.56,
+         "altitudeDeg": 80.74
+        },
+        "basis": "derived",
+        "rationale": "On the straight line (C13) from (0°,65°) to (170°,65°), 17 s of 25, constant rate.",
+        "source": {
+         "document": "GEIPAN questionnaire technique",
+         "at": "C13"
+        }
+       }
+      }
+     }
+    ]
+   },
+   {
+    "t": 21000,
+    "shapes": [
+     {
+      "sourceId": "pan",
+      "shape": {
+       "kind": "oval",
+       "bounds": {
+        "x": 300.19250358080507,
+        "y": 177.58289444410562,
+        "width": 39.6,
+        "height": 4.8
+       },
+       "color": "#fff6d5",
+       "angle": {
+        "value": 1.432,
+        "basis": "assumed",
+        "rationale": "Long axis along the motion, assumed."
+       },
+       "transparency": 0,
+       "haloScale": 0,
+       "selected": false,
+       "title": "cigare ou chenille",
+       "angular": {
+        "widthDeg": 6.6000000000000005,
+        "heightDeg": 0.7999999999999999
+       },
+       "aim": {
+        "value": {
+         "azimuthDeg": 167.4,
+         "altitudeDeg": 72.91
+        },
+        "basis": "derived",
+        "rationale": "On the straight line (C13) from (0°,65°) to (170°,65°), 21 s of 25, constant rate.",
+        "source": {
+         "document": "GEIPAN questionnaire technique",
+         "at": "C13"
+        }
+       }
+      }
+     }
+    ]
+   },
+   {
+    "t": 25000,
+    "shapes": [
+     {
+      "sourceId": "pan",
+      "shape": {
+       "kind": "oval",
+       "bounds": {
+        "x": 300.39588709739644,
+        "y": 179.77577917952743,
+        "width": 39.6,
+        "height": 4.8
+       },
+       "color": "#fff6d5",
+       "angle": {
+        "value": 1.475,
+        "basis": "assumed",
+        "rationale": "Long axis along the motion, assumed."
+       },
+       "transparency": 0,
+       "haloScale": 0,
+       "selected": false,
+       "title": "cigare ou chenille",
+       "angular": {
+        "widthDeg": 6.6000000000000005,
+        "heightDeg": 0.7999999999999999
+       },
+       "aim": {
+        "value": {
+         "azimuthDeg": 170,
+         "altitudeDeg": 65
+        },
+        "rationale": "End: 'Plein Sud légèrement Sud-Est' (C11), read as 170°; 'de 60 à 70°' (C12): middle, 65°.",
+        "source": {
+         "document": "GEIPAN questionnaire technique",
+         "at": "C11, C12"
+        }
+       }
+      }
+     }
+    ]
+   }
+  ],
+  "order": [
+   "pan"
+  ],
+  "groups": [],
+  "span": 25000
+ },
+ "observerTrack": {
+  "keyframes": [
+   {
+    "t": 0,
+    "pose": {
+     "lat": {
+      "value": 45.7258606,
+      "basis": "assumed",
+      "rationale": "Centre of Burgnac (find_place: 'Burgnac, Limoges, Haute-Vienne', 298 m, checked with ground_elevation 298 m). The observer was in the garden of his home in the commune ('87800 burgnac', A1; 'Dans mon jardin', B2) whose address is not published; the investigator's map (CR fig. 1) is an image not read here."
+     },
+     "lng": {
+      "value": 1.1516716,
+      "basis": "assumed",
+      "rationale": "Village centre, see lat."
+     },
+     "elevationM": 0,
+     "headingDeg": {
+      "value": 0,
+      "basis": "assumed",
+      "rationale": "Gaze on the phenomenon, then following it 0.2 s behind through every later key (all assumed: how he turned is not said)."
+     },
+     "pitchDeg": {
+      "value": 65,
+      "basis": "assumed",
+      "rationale": "Looking at it at the stated 60-70° (C10)."
+     },
+     "fovDeg": {
+      "value": 60,
+      "basis": "assumed",
+      "rationale": "Naked eye ('Oui', B12; no instrument, B13)."
+     }
+    }
+   },
+   {
+    "t": 3800,
+    "pose": {
+     "headingDeg": {
+      "value": 2.41,
+      "basis": "assumed",
+      "rationale": "Gaze following it, 0.2 s behind."
+     },
+     "pitchDeg": {
+      "value": 72.52,
+      "basis": "assumed",
+      "rationale": "Gaze following it, 0.2 s behind."
+     },
+     "lat": 45.7258606,
+     "lng": 1.1516716,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 7800,
+    "pose": {
+     "headingDeg": {
+      "value": 8.84,
+      "basis": "assumed",
+      "rationale": "Gaze following it, 0.2 s behind."
+     },
+     "pitchDeg": {
+      "value": 80.36,
+      "basis": "assumed",
+      "rationale": "Gaze following it, 0.2 s behind."
+     },
+     "lat": 45.7258606,
+     "lng": 1.1516716,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 9800,
+    "pose": {
+     "headingDeg": {
+      "value": 18.33,
+      "basis": "assumed",
+      "rationale": "Gaze following it, 0.2 s behind."
+     },
+     "pitchDeg": {
+      "value": 84.14,
+      "basis": "assumed",
+      "rationale": "Gaze following it, 0.2 s behind."
+     },
+     "lat": 45.7258606,
+     "lng": 1.1516716,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 10800,
+    "pose": {
+     "headingDeg": {
+      "value": 29.46,
+      "basis": "assumed",
+      "rationale": "Gaze following it, 0.2 s behind."
+     },
+     "pitchDeg": {
+      "value": 85.89,
+      "basis": "assumed",
+      "rationale": "Gaze following it, 0.2 s behind."
+     },
+     "lat": 45.7258606,
+     "lng": 1.1516716,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 11800,
+    "pose": {
+     "headingDeg": {
+      "value": 54.06,
+      "basis": "assumed",
+      "rationale": "Gaze following it, 0.2 s behind."
+     },
+     "pitchDeg": {
+      "value": 87.29,
+      "basis": "assumed",
+      "rationale": "Gaze following it, 0.2 s behind."
+     },
+     "lat": 45.7258606,
+     "lng": 1.1516716,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 12800,
+    "pose": {
+     "headingDeg": {
+      "value": 99.4,
+      "basis": "assumed",
+      "rationale": "Gaze following it, 0.2 s behind."
+     },
+     "pitchDeg": {
+      "value": 87.6,
+      "basis": "assumed",
+      "rationale": "Gaze following it, 0.2 s behind."
+     },
+     "lat": 45.7258606,
+     "lng": 1.1516716,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 13800,
+    "pose": {
+     "headingDeg": {
+      "value": 133.08,
+      "basis": "assumed",
+      "rationale": "Gaze following it, 0.2 s behind."
+     },
+     "pitchDeg": {
+      "value": 86.52,
+      "basis": "assumed",
+      "rationale": "Gaze following it, 0.2 s behind."
+     },
+     "lat": 45.7258606,
+     "lng": 1.1516716,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 14800,
+    "pose": {
+     "headingDeg": {
+      "value": 148.13,
+      "basis": "assumed",
+      "rationale": "Gaze following it, 0.2 s behind."
+     },
+     "pitchDeg": {
+      "value": 84.86,
+      "basis": "assumed",
+      "rationale": "Gaze following it, 0.2 s behind."
+     },
+     "lat": 45.7258606,
+     "lng": 1.1516716,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 16800,
+    "pose": {
+     "headingDeg": {
+      "value": 159.91,
+      "basis": "assumed",
+      "rationale": "Gaze following it, 0.2 s behind."
+     },
+     "pitchDeg": {
+      "value": 81.13,
+      "basis": "assumed",
+      "rationale": "Gaze following it, 0.2 s behind."
+     },
+     "lat": 45.7258606,
+     "lng": 1.1516716,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 20800,
+    "pose": {
+     "headingDeg": {
+      "value": 167.21,
+      "basis": "assumed",
+      "rationale": "Gaze following it, 0.2 s behind."
+     },
+     "pitchDeg": {
+      "value": 73.31,
+      "basis": "assumed",
+      "rationale": "Gaze following it, 0.2 s behind."
+     },
+     "lat": 45.7258606,
+     "lng": 1.1516716,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   },
+   {
+    "t": 24800,
+    "pose": {
+     "headingDeg": {
+      "value": 169.91,
+      "basis": "assumed",
+      "rationale": "Gaze following it, 0.2 s behind."
+     },
+     "pitchDeg": {
+      "value": 65.4,
+      "basis": "assumed",
+      "rationale": "Gaze following it, 0.2 s behind."
+     },
+     "lat": 45.7258606,
+     "lng": 1.1516716,
+     "elevationM": 0,
+     "fovDeg": 60
+    }
+   }
+  ]
+ },
+ "weatherTrack": {
+  "keyframes": [
+   {
+    "t": 0,
+    "weather": {
+     "cloudCover": {
+      "value": 0,
+      "rationale": "'ciel totalement dégagé' (B14), 'complètement sans nuages' (B1).",
+      "source": {
+       "document": "GEIPAN questionnaire technique",
+       "at": "B14"
+      }
+     },
+     "cloudDarkness": 0,
+     "precipitationType": {
+      "value": "none",
+      "basis": "derived",
+      "rationale": "No rain at Limoges-Bellegarde, 15 km N, per the investigation report.",
+      "source": {
+       "document": "GEIPAN compte rendu d'enquête 29/04/2026",
+       "at": "p. 5"
+      }
+     },
+     "precipitationIntensity": 0,
+     "windDirectionDeg": {
+      "value": 45,
+      "basis": "derived",
+      "rationale": "Wind from the south-west at 22:00 (from the south at 23:00) at Limoges-Bellegarde: blowing towards 45°.",
+      "source": {
+       "document": "GEIPAN compte rendu d'enquête 29/04/2026",
+       "at": "p. 5"
+      }
+     },
+     "windSpeed": {
+      "value": 2.5,
+      "basis": "derived",
+      "rationale": "7 to 11 km/h at Limoges-Bellegarde: 9 km/h = 2.5 m/s.",
+      "source": {
+       "document": "GEIPAN compte rendu d'enquête 29/04/2026",
+       "at": "p. 5"
+      }
+     },
+     "storm": false,
+     "temperatureC": {
+      "value": 19,
+      "basis": "derived",
+      "rationale": "19 °C at Limoges-Bellegarde station at 22:00 (Infoclimat), quoted in the investigation report.",
+      "source": {
+       "document": "GEIPAN compte rendu d'enquête 29/04/2026",
+       "at": "p. 5"
+      }
+     }
+    }
+   }
+  ]
+ },
+ "soundTrack": {
+  "keyframes": [
+   {
+    "t": 0,
+    "sound": {
+     "kind": "none"
+    }
+   }
+  ]
+ },
+ "decor": [],
+ "milestones": [
+  {
+   "t": 0,
+   "label": "Nord",
+   "note": "je l'ai vu arrivé du Nord dans le ciel"
+  },
+  {
+   "t": 25000,
+   "label": "Disparition",
+   "note": "il a disparu dans l'obscurité, direction plein Sud légèrement Sud-Est"
+  }
+ ],
+ "weatherSource": {
+  "id": "infoclimat-limoges-bellegarde",
+  "name": "Limoges-Bellegarde station (Infoclimat), as quoted in the GEIPAN investigation report"
+ },
+ "instrument": "eye",
+ "lightPollution": {
+  "value": 21.14,
+  "basis": "derived",
+  "rationale": "World Atlas of the artificial night sky brightness (Falchi et al. 2016, doi:10.1126/sciadv.1600377; data doi:10.5880/GFZ.1.4.2016.001, CC BY-NC 4.0), at 45.7292, 1.1542: 207 µcd/m² artificial over the natural 171"
+ }
+}

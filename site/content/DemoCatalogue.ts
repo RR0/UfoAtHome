@@ -297,6 +297,34 @@ export class DemoCatalogue {
           }
         },
         {
+          id: "vernoil-2026",
+          src: "/demo-data/observer-vernoil-2026.json",
+          // Drafted by AI in the case editor from the GEIPAN's case page alone (its address only); the case adds the reading it gives.
+          playSrc: "/demo-data/case-vernoil-2026.json",
+          title: { en: "Vernoil-le-Fourrier, 2026", fr: "Vernoil-le-Fourrier, 2026", es: "Vernoil-le-Fourrier, 2026", it: "Vernoil-le-Fourrier, 2026" },
+          titleIsName: true,
+          blurb: {
+            en: "7 April 2026, 22:14, on a terrace in the Maine-et-Loire countryside. For about four minutes a man watches a faint, silent light shaped like a thin segment cross the sky in a straight line from the north-east to the south-east, and films it. Imported by AI: given only the address of the GEIPAN's case page, the case editor read it and its documents, drafted the whole account, and added the GEIPAN's reading to the case: a train of Qianfan (SpaceSail) satellites catching the sunlight.",
+            fr: "7 avril 2026, 22 h 14, sur une terrasse de la campagne angevine. Pendant quatre minutes environ, un homme voit une lumière ténue et silencieuse en forme de segment fin traverser le ciel en ligne droite du nord-est au sud-est, et la filme. Importé par IA : à partir de la seule adresse de la page du cas sur le site du GEIPAN, l'éditeur de dossier a lu la page et ses documents, rédigé tout le récit, et ajouté au dossier la lecture du GEIPAN : un train de satellites Qianfan (SpaceSail) éclairés par le Soleil.",
+            es: "7 de abril de 2026, 22:14, en una terraza del campo de Maine-et-Loire. Durante unos cuatro minutos, un hombre ve una luz tenue y silenciosa en forma de segmento fino cruzar el cielo en línea recta del nordeste al sudeste, y la filma. Importado por IA: a partir solo de la dirección de la página del caso en el sitio del GEIPAN, el editor de casos leyó la página y sus documentos, redactó todo el relato y añadió al caso la lectura del GEIPAN: un tren de satélites Qianfan (SpaceSail) iluminados por el Sol.",
+            it: "7 aprile 2026, 22:14, su una terrazza nella campagna del Maine-et-Loire. Per circa quattro minuti un uomo vede una luce debole e silenziosa a forma di segmento sottile attraversare il cielo in linea retta da nord-est a sud-est, e la filma. Importato con l'IA: partendo dal solo indirizzo della pagina del caso sul sito del GEIPAN, l'editor di casi ha letto la pagina e i suoi documenti, redatto tutto il racconto e aggiunto al caso la lettura del GEIPAN: un treno di satelliti Qianfan (SpaceSail) illuminati dal Sole."
+          }
+        },
+        {
+          id: "burgnac-2026",
+          src: "/demo-data/observer-burgnac-2026.json",
+          // Drafted by AI in the case editor from the GEIPAN's case page alone, as Vernoil-le-Fourrier was: the same satellites, that night.
+          playSrc: "/demo-data/case-burgnac-2026.json",
+          title: { en: "Burgnac, 2026", fr: "Burgnac, 2026", es: "Burgnac, 2026", it: "Burgnac, 2026" },
+          titleIsName: true,
+          blurb: {
+            en: "7 April 2026, about 22:20, in a garden in the Haute-Vienne countryside. For some 25 seconds a man who has watched the sky for years sees an enormous, faintly lit \"cigar or caterpillar\", as if made of segments, cross the sky from north to south. Imported by AI: given only the address of the GEIPAN's case page, the case editor read it and its documents, drafted the whole account, and added the GEIPAN's reading to the case: a train of 18 Qianfan (SpaceSail) satellites catching the sunlight, the same night as at Vernoil-le-Fourrier.",
+            fr: "7 avril 2026, vers 22 h 20, dans un jardin de la campagne limousine. Pendant 25 secondes environ, un homme qui observe le ciel depuis des années voit un « cigare ou chenille » énorme, faiblement lumineux, comme compartimenté, traverser le ciel du nord au sud. Importé par IA : à partir de la seule adresse de la page du cas sur le site du GEIPAN, l'éditeur de dossier a lu la page et ses documents, rédigé tout le récit, et ajouté au dossier la lecture du GEIPAN : un train de 18 satellites Qianfan (SpaceSail) éclairés par le Soleil, le même soir qu'à Vernoil-le-Fourrier.",
+            es: "7 de abril de 2026, hacia las 22:20, en un jardín del campo de la Haute-Vienne. Durante unos 25 segundos, un hombre que lleva años observando el cielo ve un «puro u oruga» enorme, de luz tenue, como dividido en segmentos, cruzar el cielo de norte a sur. Importado por IA: a partir solo de la dirección de la página del caso en el sitio del GEIPAN, el editor de casos leyó la página y sus documentos, redactó todo el relato y añadió al caso la lectura del GEIPAN: un tren de 18 satélites Qianfan (SpaceSail) iluminados por el Sol, la misma noche que en Vernoil-le-Fourrier.",
+            it: "7 aprile 2026, verso le 22:20, in un giardino nella campagna dell'Haute-Vienne. Per circa 25 secondi un uomo che osserva il cielo da anni vede un enorme «sigaro o bruco», debolmente luminoso, come diviso in segmenti, attraversare il cielo da nord a sud. Importato con l'IA: partendo dal solo indirizzo della pagina del caso sul sito del GEIPAN, l'editor di casi ha letto la pagina e i suoi documenti, redatto tutto il racconto e aggiunto al caso la lettura del GEIPAN: un treno di 18 satelliti Qianfan (SpaceSail) illuminati dal Sole, la stessa notte che a Vernoil-le-Fourrier."
+          }
+        },
+        {
           id: "trans-en-provence",
           src: "/demo-data/observer-trans-en-provence.json",
           playSrc: "/demo-data/case-trans-en-provence.json",
