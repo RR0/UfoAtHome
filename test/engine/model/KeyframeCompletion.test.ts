@@ -11,6 +11,15 @@ function partial(keyframes: unknown): Keyframe[] {
 }
 
 describe("KeyframeCompletion", () => {
+  it("holds the height of a direction whose azimuth alone is restated, and the height of a size whose width alone is", () => {
+    const [, second] = KeyframeCompletion.complete(partial([
+      { t: 0, shapes: [{ sourceId: "a", shape: { kind: "oval", aim: { azimuthDeg: 320, altitudeDeg: 3 }, angular: { widthDeg: 0.2, heightDeg: 0.05 } } }] },
+      { t: 1000, shapes: [{ sourceId: "a", shape: { aim: { azimuthDeg: 350 }, angular: { widthDeg: 0.3 } } }] }
+    ]))
+    expect(second.shapes[0].shape.aim).toEqual({ azimuthDeg: 350, altitudeDeg: 3 })
+    expect(second.shapes[0].shape.angular).toEqual({ widthDeg: 0.3, heightDeg: 0.05 })
+  })
+
   it("holds every field a later keyframe leaves out", () => {
     const [, second] = KeyframeCompletion.complete(partial([
       {

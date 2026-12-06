@@ -62,6 +62,17 @@ describe("RecordingValidator", () => {
       expect(validator.readingProblems(read({ azimuthDeg: 318, altitudeDeg: 10, distanceM: 850 }))).toEqual([])
     })
 
+    it("refuses a shape the observer never has in their field, and accepts one they turn to", () => {
+      const moving = (track: unknown) => ({
+        observerTrack: track,
+        timeline: { keyframes: [{ t: 0, shapes: [shape(320, 3)] }, { t: 300000, shapes: [{ sourceId: "pan", shape: { aim: { azimuthDeg: 24, altitudeDeg: 3 } } }] }] }
+      })
+      const still = { keyframes: [{ t: 0, pose: { lat: 42.7, lng: 0.02, elevationM: 0, headingDeg: 180, pitchDeg: 3, fovDeg: 60 } }] }
+      expect(validator.readingProblems(moving(still))).toEqual([expect.stringMatching(/^\/timeline: the shape "pan" is never in the observer's field/)])
+      const turning = { keyframes: [...still.keyframes, { t: 400, pose: { headingDeg: 320 } }, { t: 300000, pose: { headingDeg: 24 } }] }
+      expect(validator.readingProblems(moving(turning))).toEqual([])
+    })
+
     it("is not asked of a hypothesis, whose gap with the account is the point", () => {
       expect(validator.problems(read({ eastM: -100, northM: 111, altitudeM: 150 }))).toEqual([])
     })

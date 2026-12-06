@@ -15,6 +15,8 @@ import type { RecordingIssue } from "../persistence/RecordingIssue.js"
  * every keyframe to get past them. Holding per field is the rule the page states, so it is the rule
  * the loader now follows.
  *
+ * Inside a direction (`aim`) or an angular size (`angular`), the same holds per component: an azimuth restated keeps the height.
+ *
  * Two fields travel as pairs with the pixel box, and are NOT held across a restated box: `aim` is
  * authoritative over `bounds.x/y` and `angular` over `bounds.width/height` (see BaseShape). A
  * keyframe that restates the box in pixels without the direction is moving the shape by its pixels,
@@ -120,6 +122,10 @@ export class KeyframeCompletion {
     }
     const kind = stated.kind ?? base.kind ?? "oval"
     const shape = { ...held, ...stated, kind } as Shape
+    // A direction or a size restated in part holds the rest, as the fields of the shape do: a keyframe that says the azimuth moved
+    // says nothing of the height, which is what it was. Replaced whole, the height went missing and the direction NaN.
+    if (stated.aim && held.aim) shape.aim = { ...held.aim, ...KeyframeCompletion.said(stated.aim) }
+    if (stated.angular && held.angular) shape.angular = { ...held.angular, ...KeyframeCompletion.said(stated.angular) }
     if (kind === "polygon" && !(shape as { points?: unknown }).points) {
       issues.push({ kind: "defaulted", path: `${path}.points`, expected: "rectangle" })
       const { width, height } = shape.bounds
@@ -127,6 +133,11 @@ export class KeyframeCompletion {
       return { ...shape, points: corners } as Shape
     }
     return shape
+  }
+
+  /** What an object states, without the keys it leaves undefined. */
+  private static said<T extends object>(value: T): Partial<T> {
+    return Object.fromEntries(Object.entries(value).filter(([, inner]) => inner !== undefined)) as Partial<T>
   }
 
   private static firstAppearance(stated: Partial<Shape>, path: string, issues: RecordingIssue[]): Partial<Shape> {

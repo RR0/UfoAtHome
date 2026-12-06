@@ -38,7 +38,95 @@ export class RecordingValidator {
    * is how the gap with the account is shown, and the skill writes those.
    */
   readingProblems(recording: unknown): string[] {
-    return [...this.problems(recording), ...RecordingValidator.misdirectedBodies(recording)]
+    return [
+      ...this.problems(recording),
+      ...RecordingValidator.misdirectedBodies(recording),
+      ...RecordingValidator.unseenShapes(recording)
+    ]
+  }
+
+  /** The narrowest the frame is across, for its height: a portrait-ish 4:3 stage, so that what is in the field is in it on any screen. */
+  static readonly FRAME_ASPECT = 4 / 3
+
+  /**
+   * The shapes the observer never had in their field: at none of the instants the timeline states a direction for them is it inside
+   * the field of the pose at that instant (heading and pitch blended between the keyframes either side, the shorter way round). The
+   * observer saw what they describe, so a reconstruction that keeps their eyes elsewhere throughout shows nothing. Never asked at
+   * every instant: a phenomenon is there before it is noticed, and an observer looks away. Only where the track states a heading:
+   * an unknown one is not a wrong one.
+   */
+  private static unseenShapes(recording: unknown): string[] {
+    const bare = RecordingValidator.bare
+    if (!RecordingValidator.isObject(recording)) return []
+    const track = bare(recording.observerTrack)
+    const timeline = bare(recording.timeline)
+    const poses = (RecordingValidator.isObject(track) && Array.isArray(bare(track.keyframes)) ? bare(track.keyframes) as unknown[] : [])
+      .filter(RecordingValidator.isObject)
+      .map(keyframe => ({ t: RecordingValidator.numberOf(keyframe.t), pose: bare(keyframe.pose) }))
+      .filter((key): key is { t: number, pose: Record<string, unknown> } => key.t !== undefined && RecordingValidator.isObject(key.pose))
+      .sort((a, b) => a.t - b.t)
+    const keyframes = RecordingValidator.isObject(timeline) ? bare(timeline.keyframes) : undefined
+    if (poses.length === 0 || !Array.isArray(keyframes)) return []
+    // Each channel held from the keyframe that last stated it, as the loader does (see ObserverTrack.fromJSON).
+    const look: { t: number, headingDeg?: number, pitchDeg: number, fovDeg: number }[] = []
+    for (const { t, pose } of poses) {
+      const before = look[look.length - 1]
+      look.push({
+        t,
+        headingDeg: RecordingValidator.numberOf(pose.headingDeg) ?? before?.headingDeg,
+        pitchDeg: RecordingValidator.numberOf(pose.pitchDeg) ?? before?.pitchDeg ?? 0,
+        fovDeg: RecordingValidator.numberOf(pose.fovDeg) ?? before?.fovDeg ?? 60
+      })
+    }
+    const at = (t: number) => {
+      const next = look.findIndex(key => key.t >= t)
+      if (next <= 0) return look[next === 0 ? 0 : look.length - 1]
+      const a = look[next - 1], b = look[next]
+      const f = (t - a.t) / (b.t - a.t)
+      const turn = a.headingDeg === undefined || b.headingDeg === undefined ? undefined
+        : ((((b.headingDeg - a.headingDeg) % 360) + 540) % 360) - 180
+      return {
+        t,
+        headingDeg: turn === undefined ? undefined : a.headingDeg! + turn * f,
+        pitchDeg: a.pitchDeg + (b.pitchDeg - a.pitchDeg) * f,
+        fovDeg: a.fovDeg + (b.fovDeg - a.fovDeg) * f
+      }
+    }
+    // Per source: whether it was ever in the field, and the first instant it was said to be somewhere, as an example.
+    const seen = new Map<string, { inField: boolean, example?: string }>()
+    keyframes.forEach((keyframe, k) => {
+      const t = RecordingValidator.isObject(keyframe) ? RecordingValidator.numberOf(keyframe.t) : undefined
+      const shapes = RecordingValidator.isObject(keyframe) ? bare(keyframe.shapes) : undefined
+      if (t === undefined || !Array.isArray(shapes)) return
+      const view = at(t)
+      if (view.headingDeg === undefined) return
+      const halfHeightDeg = view.fovDeg / 2
+      const halfWidthDeg = Math.atan(Math.tan(halfHeightDeg * Math.PI / 180) * RecordingValidator.FRAME_ASPECT) * 180 / Math.PI
+      shapes.forEach((entry, i) => {
+        const shape = RecordingValidator.isObject(entry) ? bare(entry.shape) : undefined
+        const aim = RecordingValidator.isObject(shape) ? bare(shape.aim) : undefined
+        const azimuthDeg = RecordingValidator.isObject(aim) ? RecordingValidator.numberOf(aim.azimuthDeg) : undefined
+        const altitudeDeg = RecordingValidator.isObject(aim) ? RecordingValidator.numberOf(aim.altitudeDeg) : undefined
+        const sourceId = RecordingValidator.isObject(entry) && typeof entry.sourceId === "string" ? entry.sourceId : undefined
+        if (azimuthDeg === undefined || altitudeDeg === undefined || sourceId === undefined) return
+        const source = seen.get(sourceId) ?? { inField: false }
+        seen.set(sourceId, source)
+        const acrossDeg = ((((azimuthDeg - view.headingDeg!) % 360) + 540) % 360) - 180
+        const upDeg = altitudeDeg - view.pitchDeg
+        if (Math.abs(acrossDeg) <= halfWidthDeg && Math.abs(upDeg) <= halfHeightDeg) {
+          source.inField = true
+        } else if (!source.example) {
+          const deg = (value: number) => `${Math.round(value)}°`
+          source.example = `at t=${t} (/timeline/keyframes/${k}/shapes/${i}) it is at azimuth ${deg(azimuthDeg)}, altitude `
+            + `${deg(altitudeDeg)}, and the observer looks at ${deg((view.headingDeg! + 360) % 360)}, pitch ${deg(view.pitchDeg)}, `
+            + `in a field ${deg(2 * halfWidthDeg)} across and ${deg(view.fovDeg)} high`
+        }
+      })
+    })
+    return [...seen].filter(([, source]) => !source.inField).map(([sourceId, source]) =>
+      `/timeline: the shape "${sourceId}" is never in the observer's field, ${source.example}. They saw it, so the reconstruction `
+      + `would show nothing: turn their look towards it in observerTrack (a keyframe a fraction of a second after they noticed it, `
+      + `then following it as it moves)`)
   }
 
   /** How far, in degrees, a body placed in the world may be seen from where the shape it explains was said to be. */
