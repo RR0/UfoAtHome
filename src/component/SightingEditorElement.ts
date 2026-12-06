@@ -3343,6 +3343,10 @@ export class SightingEditorElement extends HTMLElement {
   }
 
   /** What the page's own relative addresses (a model, a picture) are relative to: where the recording on show lives. */
+  get documentUrl(): string | undefined {
+    return this.sceneElement.documentUrl
+  }
+
   set documentUrl(url: string | undefined) {
     this.sceneElement.documentUrl = url
   }

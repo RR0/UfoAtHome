@@ -79,8 +79,6 @@ const TEMPLATE = `
   .row.recordings label { flex: 1 1 14em; min-width: 0; }
   .row.recordings select { flex: 1 1 auto; min-width: 0; max-width: 100%; text-overflow: ellipsis; }
   .row button { white-space: nowrap; }
-  .make-case { margin: .5em 0 0; }
-  button.link { border: 0; background: none; padding: 0; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; }
   .icon-btn { width: 1.8em; height: 1.8em; padding: 0; line-height: 1; cursor: pointer; }
   /* The observation being edited, inside: a frame of its own once there is a case around it. */
   /* The event picked, in the frame every list of the editor puts its picked element in (see ElementList): its id, then the observation
@@ -418,7 +416,6 @@ const TEMPLATE = `
     <p id="case-file-note" class="file-note" hidden role="status"></p>
     <div id="case-file-editor" class="file-editor"></div>
   </section>
-<p id="make-case-row" class="make-case"><button id="make-case" type="button" class="link"></button></p>
 </div>
 <dialog id="dialog">
   <form method="dialog" id="form">
@@ -529,8 +526,12 @@ export class CaseEditorElement extends HTMLElement {
       // A case a reader handed over with no address of its own (see OpenFiles.local) is one picked from the disk, as here.
       void this.openCase(json as Parameters<typeof CaseFile.sightingUrls>[0], url ?? location.href, url !== undefined && !OpenFiles.local(url))
     })
-    // A recording loaded into the editor by its own fields is not the case's any more.
-    this.editor.addEventListener("recordingloaded", () => this.closeCase())
+    // A recording loaded alone (the `src` attribute, the editor's own fields) is not the open case's any more: a case is made around it, as
+    // everything is in a case.
+    this.editor.addEventListener("recordingloaded", () => {
+      this.closeCase()
+      this.makeCase()
+    })
     // A reading edited is set against its account again: what it took beyond what is known shows on the fields once the changes stop.
     // Not at each of them: the editor says "sightingchange" at every tick of its playback too, and the check, which searches the whole
     // sky for the reading's best case, took 300 ms of every frame there (some 3 images a second on Mount Rainier).
@@ -619,7 +620,6 @@ export class CaseEditorElement extends HTMLElement {
       menu.style.right = `${Math.max(8, Math.round(window.innerWidth - button.right))}px`
     })
     this.byId("save-case").addEventListener("click", () => void this.exportCase(this.input("save-also").checked).then(() => this.refreshDirty()))
-    this.byId("make-case").addEventListener("click", () => this.makeCase())
     this.byId("delete").addEventListener("click", () => this.askDelete(this.byId("delete")))
     this.byId("event-author").addEventListener("input", () => this.writeEventAuthor())
     this.byId("thaw").addEventListener("click", () => {
@@ -728,25 +728,25 @@ export class CaseEditorElement extends HTMLElement {
     const src = this.getAttribute("src")
     if (src && this.editor.getAttribute("src") !== src) this.editor.setAttribute("src", src)
     this.ready = this.loadLocale()
-    // A new observation started as a case template says (see caseStart): the case around it, and its questionnaires.
-    const start = this.caseStart
-    if (!src && start && !this.session) this.ready = this.ready.then(() => this.startCase(start))
+    // Started blank: a case, with a blank observation in it; its questionnaires when a case template says how it starts (see caseStart). Not
+    // when a file was asked for meanwhile, which comes in its own case.
+    if (!src && !this.session) this.ready = this.ready.then(() => this.getAttribute("src") || this.session ? undefined : this.startCase(this.caseStart))
   }
 
   /**
    * How a case started blank here is to start (see CaseTemplate), set before the editor is placed: the questionnaires its witness is asked to fill
-   * in, and where it opens. None: a blank observation, and a case made around it later given no questionnaire.
+   * in, and where it opens. None: a case with a blank observation, and no questionnaire.
    */
   caseStart?: CaseStart
 
   /**
-   * Starts a case as `start` says: around the blank observation on show when it asks questionnaires, each an interview of the case, the first one's
-   * form open when it starts there. Their answers are what the observation is then given (see QuestionnaireFeed).
+   * Starts a case around the blank observation on show; as `start` says when there is one: its questionnaires, each an interview of the case, the
+   * first one's form open when it starts there. Their answers are what the observation is then given (see QuestionnaireFeed).
    */
-  async startCase(start: CaseStart): Promise<void> {
-    this.caseStart = start
-    if (!start.questionnaires?.length) return
+  async startCase(start?: CaseStart): Promise<void> {
+    if (start) this.caseStart = start
     this.makeCase(false)
+    if (!start?.questionnaires?.length) return
     const added = await this.addStartQuestionnaires()
     if (added[0] && CaseTemplates.step(start) === "questionnaire") await this.showInterview(added[0])
   }
@@ -760,7 +760,10 @@ export class CaseEditorElement extends HTMLElement {
     // One version of the format is read, and a file of any other is refused rather than misread (see FormatVersion).
     const json = FormatVersion.recording(readable)
     this.closeCase()
+    this.editor.documentUrl = undefined
     this.editor.sightingData = json
+    // In a case of its own, as everything is.
+    this.makeCase(false)
   }
 
   /** The editor that holds the recording on show, for whoever needs more of it than this element offers. */
@@ -823,7 +826,6 @@ export class CaseEditorElement extends HTMLElement {
     text("label-kind", m.kindField)
     text("label-witness", m.witnessField)
     text("label-medium", m.mediumField)
-    text("make-case", m.addToCase)
     for (const id of ["dirty", "recording-dirty"]) {
       this.byId(id).title = m.unsavedChanges
       this.byId(id).setAttribute("aria-label", m.unsavedChanges)
@@ -1033,6 +1035,7 @@ export class CaseEditorElement extends HTMLElement {
     CaseFile.check(json)
     const session = new CaseSession(json, url)
     this.sourceUrl = fromAddress ? url : undefined
+    this.wrappedFrom = undefined
     if (session.tracks.length === 0) throw new Error("A case with no recording has nothing to edit")
     this.session = session
     this.current = undefined
@@ -1088,7 +1091,7 @@ export class CaseEditorElement extends HTMLElement {
       if (account) await this.loadTrack(account)
       this.layMostFavourable(track)
       this.current = track
-      this.editor.documentUrl = track.base ? track.base.url : track.url
+      this.editor.documentUrl = track.url
       this.editor.reading = track.kind === "reading"
       this.editor.accountShapeIds = track.kind === "reading" && account?.recording ? CaseEditorElement.shapesOf(account.recording) : undefined
       // The readings of an account are candidates of its own (see CandidatesView): they are read for it.
@@ -2070,8 +2073,8 @@ export class CaseEditorElement extends HTMLElement {
       }
     }
     const share = this.byId("share-case") as HTMLButtonElement
-    share.disabled = this.sourceUrl === undefined
-    share.title = this.sourceUrl === undefined ? this.shareMessages?.unavailable ?? "" : ""
+    share.disabled = this.caseAddress === undefined
+    share.title = this.caseAddress === undefined ? this.shareMessages?.unavailable ?? "" : ""
     // Read in place whatever is held, on a page that switches; else on the player, which needs an address to open.
     const read = this.byId("read-case")
     read.hidden = !this.hasAttribute(IN_PLACE_ATTRIBUTE) && this.readAddress() === undefined
@@ -2089,7 +2092,7 @@ export class CaseEditorElement extends HTMLElement {
 
   /** The address what is edited stands at, if it has one: the case's, else the recording's alone. */
   private readAddress(): string | undefined {
-    return this.session ? this.sourceUrl : this.editor.address
+    return this.session ? this.caseAddress : this.editor.address
   }
 
   /**
@@ -2105,7 +2108,7 @@ export class CaseEditorElement extends HTMLElement {
       OpenFiles.releaseCopies()
     }
     if (address === undefined) return
-    const track = this.session ? this.sharedTrack : undefined
+    const track = this.session && this.sourceUrl !== undefined ? this.sharedTrack : undefined
     window.open(`${AppLocation.home()}/play/?file=${encodeURIComponent(address)}${track ? `&events=${encodeURIComponent(CaseEditorElement.fileKey(track))}` : ""}`, "_blank", "noopener")
   }
 
@@ -2127,7 +2130,9 @@ export class CaseEditorElement extends HTMLElement {
       const local = this.sourceUrl === undefined
       files.set(session.url, { json: session.json, changed: session.dirty, local })
       for (const track of session.tracks) {
-        if (track.recording) files.set(track.url, { json: track.recording, changed: session.changed(track), local })
+        // The recording a case was made around, read from an address, still has it.
+        const stands = this.wrappedFrom !== undefined && track.aside === true
+        if (track.recording) files.set(track.url, { json: track.recording, changed: session.changed(track), local: local && !stands })
       }
       OpenFiles.releaseCopies()
       OpenFiles.hold(files)
@@ -2164,8 +2169,19 @@ export class CaseEditorElement extends HTMLElement {
     await this.showTrack(track)
   }
 
-  /** The address the case was read from: what sharing it gives. Undefined for a case picked from the disk. */
+  /** The address the case was read from: what sharing it gives. Undefined for a case picked from the disk, or made here. */
   private sourceUrl?: string
+  /** The address of the recording the case was made around, when it was read from one (see makeCase). */
+  private wrappedFrom?: string
+
+  /**
+   * The address what is edited is shared and read by: the case's; for a case made around a recording read from an address, while that
+   * recording is all the case holds, the recording's, which opens again as that same case. None for anything else made here.
+   */
+  private get caseAddress(): string | undefined {
+    if (this.sourceUrl !== undefined) return this.sourceUrl
+    return this.wrappedFrom !== undefined && (this.session?.json.events ?? []).length === 1 ? this.wrappedFrom : undefined
+  }
   private readonly shareDialog: ShareDialogElement
   private shareMessages?: ShareMessages
 
@@ -2178,18 +2194,19 @@ export class CaseEditorElement extends HTMLElement {
   private readonly shareSubject: ShareSubject = {
     module: "rr0-sighting-editor",
     link: () => {
-      const track = this.sharedTrack
-      return `${AppLocation.home()}/edit/?file=${encodeURIComponent(this.sourceUrl ?? "")}${track ? `&track=${encodeURIComponent(track)}` : ""}`
+      // A recording alone at its address names no track: it is what opens.
+      const track = this.sourceUrl !== undefined ? this.sharedTrack : undefined
+      return `${AppLocation.home()}/edit/?file=${encodeURIComponent(this.caseAddress ?? "")}${track ? `&track=${encodeURIComponent(track)}` : ""}`
     },
     element: () => {
-      const track = this.sharedTrack
-      return `<rr0-case-editor src="${this.sourceUrl ?? ""}"${track ? ` track="${track}"` : ""}></rr0-case-editor>`
+      const track = this.sourceUrl !== undefined ? this.sharedTrack : undefined
+      return `<rr0-case-editor src="${this.caseAddress ?? ""}"${track ? ` track="${track}"` : ""}></rr0-case-editor>`
     }
   }
 
   /** What is shared is the case at its address: said so when what is on screen is not that case any more. */
   private openShare(): void {
-    if (this.sourceUrl === undefined) return
+    if (this.caseAddress === undefined) return
     this.shareDialog.note = this.session?.dirty ? this.shareMessages?.unsaved : undefined
     this.shareDialog.open()
   }
@@ -2360,6 +2377,7 @@ export class CaseEditorElement extends HTMLElement {
   /**
    * Makes a case around the recording on show, which stays exactly where it is: the editor is not given it again, so what is
    * being edited is not lost, and the case appears above it. Nothing is written anywhere: the case is the one an export makes.
+   * A recording read from an address keeps it, the case beside it (see CaseSession.around).
    */
   private makeCase(withQuestionnaires = true): void {
     if (this.session) return
@@ -2369,8 +2387,9 @@ export class CaseEditorElement extends HTMLElement {
     const edtf = typeof time === "object" ? time.value : time
     const when = edtf ? CaseEditorElement.rr0TimeOf(edtf) : undefined
     const title = this.said.read(recording.observer?.title as never)
-    const from = this.getAttribute("src") ? new URL(this.getAttribute("src")!, location.href).href : undefined
-    this.session = CaseSession.around(recording, when, title, from, location.href)
+    this.session = CaseSession.around(recording, when, title, this.editor.documentUrl, location.href)
+    this.sourceUrl = undefined
+    this.wrappedFrom = this.editor.address
     // What was being edited stays on show, in the case now around it.
     this.listShown = false
     this.current = this.session.tracks[0]
@@ -2455,7 +2474,6 @@ export class CaseEditorElement extends HTMLElement {
     this.applySections()
     this.byId("case-panel").hidden = session === undefined
     this.refreshOverview()
-    this.byId("make-case-row").hidden = session !== undefined
     this.byId("case").classList.toggle("in-case", session !== undefined)
     this.byId("event-item").classList.toggle("in-case", session !== undefined)
     this.holdEditor(session !== undefined)

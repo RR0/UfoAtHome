@@ -90,7 +90,7 @@ ${MessageStyle.CSS}
  * UFO@home, as an element: what the installed app shows, and what a page can hold whole.
  *
  * A file read or edited in place, each half loaded only when it is first asked for (see ReadEditSwitch), and around them what the app
- * adds: a new observation, and opening a file — one of the reader's own (several at once: a case with its observations), or one at an
+ * adds: a new case (with a blank observation in it: everything is in a case), and opening a file — one of the reader's own (several at once: a case with its observations), or one at an
  * address — with the files opened lately (see RecentFiles). A file opens where the author is: in the reader when reading, in the editor
  * when editing.
  *
@@ -102,7 +102,7 @@ ${MessageStyle.CSS}
  * `case-template` is the address of a case template (see CaseTemplate): what New offers to start, the only start taken without asking, and the
  * modules the template names loaded, their scripts run since the page asked for them. The reader may give one of their own instead, from a file
  * of theirs, in the Open menu: kept in this browser until they forget it (see LocalCaseTemplate), its modules loaded without their scripts. Without
- * either, New starts a blank observation. The editor opened blank, with no file, starts as New would under the template.
+ * either, New starts a case with a blank observation. The editor opened blank, with no file, starts as New would under the template.
  *
  * It holds the reader or the editor as children of its own, in the page's light: what the page says of `rr0-case-editor`, `rr0-case` or
  * `rr0-sighting` applies to them here as anywhere.
@@ -312,7 +312,7 @@ export class UfoAtHomeElement extends HTMLElement {
   }
 
   /**
-   * New: a blank observation without a case template (see `case-template`); with one, its only start, or the menu of its starts. The modules the
+   * New: a case with a blank observation without a case template (see `case-template`); with one, its only start, or the menu of its starts. The modules the
    * template names are loaded first, the page having asked for them.
    */
   async startNew(): Promise<void> {
@@ -350,7 +350,7 @@ export class UfoAtHomeElement extends HTMLElement {
     this.showStarts(template)
   }
 
-  /** The blank start, under the case template when there is one: its only start taken, or its starts offered, in place of a blank observation. */
+  /** The blank start, under the case template when there is one: its only start taken, or its starts offered, in place of a case with a blank observation. */
   private async startUnderTemplate(): Promise<void> {
     let template: CaseTemplate | undefined
     try {

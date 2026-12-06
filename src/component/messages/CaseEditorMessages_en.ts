@@ -91,7 +91,6 @@ export const caseEditorMessages_en: CaseEditorMessages = {
   exportTitle: "Save the case",
   exportAlso: "Also save the sightings",
   saveOptions: "Save options",
-  addToCase: "Add to a case",
   unsavedChanges: "Changes not saved",
   discardQuestion: "Some changes are not saved yet. Load anyway and lose them?",
   discardTitle: "Unsaved changes",

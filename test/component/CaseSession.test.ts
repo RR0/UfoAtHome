@@ -118,11 +118,21 @@ describe("A case being edited", () => {
     expect(session.dirty).toBe(true)
   })
 
-  it("is dirty when made around a recording that is open, until exported", () => {
+  it("is clean when made around a recording that is open, the recording still written with it until exported with it", () => {
     const made = CaseSession.around(account, "1950-05-11 19:45", "Trent", undefined, "https://example.org/edit/")
-    expect(made.dirty).toBe(true)
-    made.markExported(true)
     expect(made.dirty).toBe(false)
+    expect(made.files().map(file => file.path)).toEqual(["case.json", "observer-trentpaul.json"])
+    made.markExported(false)
+    expect(made.files().map(file => file.path)).toEqual(["case.json", "observer-trentpaul.json"])
+    made.markExported(true)
+    expect(made.files().map(file => file.path)).toEqual(["case.json"])
+  })
+
+  it("stands beside a recording read from an address, which it lists under its own name", () => {
+    const made = CaseSession.around(account, undefined, undefined, "https://example.org/d/socorro.json?v=2", "https://example.org/edit/")
+    expect(made.url).toBe("https://example.org/d/case.json")
+    expect(made.json.events![0].url).toBe("socorro.json")
+    expect(made.tracks[0].url).toBe("https://example.org/d/socorro.json")
   })
 
   it("writes every recording the case lists when asked, not only the ones that changed", () => {

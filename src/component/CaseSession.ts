@@ -23,10 +23,10 @@ export interface CaseTrack {
   /** The recording as it was when loaded, to tell what was changed. Absent for one added here. */
   loaded?: string
   /**
-   * What the recording's relative addresses (a model, a picture) are relative to, when that is not `url`: a recording
-   * that was open before a case was made around it still stands where it came from.
+   * Whether the recording is not yet where the case lists it, so that it is written with the case even unchanged: one the case was made around
+   * (blank, picked from the disk, or opened alone at an address) until the case and it are first exported together.
    */
-  base?: { url: string | undefined }
+  aside?: boolean
 }
 
 /**
@@ -59,14 +59,21 @@ export class CaseSession {
   }
 
   /**
-   * A case made around a recording that is already open: one event of type `sighting` listing it, at a file of its own
-   * beside a `case.json` that does not exist yet. The recording is kept as it stands — it is the editor's, edited — and
-   * counts as added, so that the case and it are what an export writes.
+   * A case made around a recording that is already open: one event of type `sighting` listing it, in a `case.json` that does not exist yet.
+   * Everything is in a case, a single observation too: this is how one opened alone, or started blank, comes to be in one.
    *
-   * @param from Where the recording came from, if it came from an address: what its relative addresses stay relative to.
+   * A recording that came from an address stays there, under its own name, and the case stands beside it: its relative addresses (a model,
+   * a picture, its annexes) keep meaning what they meant, in the editor, in a reader and in what is saved. One with no address (blank, or
+   * picked from the disk) is listed under a name of its own beside `here`.
+   *
+   * Nothing was changed yet: the case is not dirty until something is edited, so that opening another file over it asks nothing. Its
+   * recording is still written with it (see CaseTrack.aside).
+   *
+   * @param from Where the recording came from, if it came from an address.
    */
   static around(recording: SightingRecordingJson, time: string | undefined, title: SaidText | undefined, from: string | undefined, here: string): CaseSession {
     const stem = (recording.observer?.id ?? recording.id ?? "observation").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "observation"
+    const name = from !== undefined ? new URL(from, here).pathname.split("/").pop() : undefined
     const json: CaseJson = {
       id: recording.id ?? "case",
       ...(time !== undefined ? { time } : {}),
@@ -75,15 +82,14 @@ export class CaseSession {
         eventType: CaseFile.SIGHTING_EVENT,
         ...(time !== undefined ? { time } : {}),
         ...(title !== undefined ? { title } : {}),
-        url: `observer-${stem}.json`
+        url: name || `observer-${stem}.json`
       }]
     }
-    const session = new CaseSession(json, new URL("case.json", here).href)
+    const session = new CaseSession(json, new URL("case.json", name ? new URL(from!, here).href : here).href)
     const track = session.tracks[0]
-    track.recording = recording
-    track.base = { url: from }
+    session.keep(track, recording, true)
+    track.aside = true
     track.event.id = session.proposedId(track)
-    session.caseChanged = true
     return session
   }
 
@@ -272,7 +278,11 @@ export class CaseSession {
   markExported(withRecordings: boolean): void {
     this.caseChanged = false
     if (!withRecordings) return
-    for (const track of this.tracks) if (track.recording) track.loaded = JSON.stringify(track.recording)
+    for (const track of this.tracks) {
+      if (!track.recording) continue
+      track.loaded = JSON.stringify(track.recording)
+      delete track.aside
+    }
     for (const entry of this.transcripts.values()) entry.loaded = entry.text
   }
 
@@ -484,7 +494,7 @@ export class CaseSession {
     const directory = this.url.replace(/[^/]*$/, "")
     const relative = (url: string): string => url.startsWith(directory) ? url.slice(directory.length) : url
     // Every recording the case lists once asked for, or just the ones added or changed: the others are already where the case is.
-    const written = this.tracks.filter(track => withRecordings && track.recording !== undefined && (every || this.changed(track)))
+    const written = this.tracks.filter(track => withRecordings && track.recording !== undefined && (every || this.changed(track) || track.aside))
       .map(track => ({ path: relative(track.url), content: JSON.stringify(track.recording, null, 2) + "\n" }))
     const name = decodeURIComponent(this.url.replace(/[?#].*$/, "").replace(/^.*\//, "")) || "case.json"
     // The transcripts of the interviews, at the address each is listed at.

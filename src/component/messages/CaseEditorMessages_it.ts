@@ -91,7 +91,6 @@ export const caseEditorMessages_it: CaseEditorMessages = {
   exportTitle: "Salva il caso",
   exportAlso: "Salva anche le osservazioni",
   saveOptions: "Opzioni di salvataggio",
-  addToCase: "Aggiungi a un caso",
   unsavedChanges: "Modifiche non salvate",
   discardQuestion: "Alcune modifiche non sono ancora state salvate. Caricare comunque e perderle?",
   discardTitle: "Modifiche non salvate",

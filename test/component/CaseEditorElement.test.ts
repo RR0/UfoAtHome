@@ -316,15 +316,37 @@ describe("CaseEditorElement", () => {
     expect(element.sightingEditor.reading).toBe(true)
   })
 
-  it("shows no case row for a recording that is not a case", async () => {
+  it("opens a recording that is not a case in a case made beside it, listing it under its own name, nothing changed", async () => {
     files["https://example.org/d/plain.json"] = { version: 5, id: "plain", timeline: { keyframes: [] } }
     vi.stubGlobal("fetch", vi.fn(async (url: string) => ({ ok: true, json: () => Promise.resolve(structuredClone(files[url])), arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)) })))
     const element = document.createElement("rr0-case-editor") as CaseEditorElement
     document.body.appendChild(element)
     element.setAttribute("src", "https://example.org/d/plain.json")
     await wait()
-    expect(parts(element).row.hidden).toBe(true)
+    expect(parts(element).row.hidden).toBe(false)
     expect(element.sightingData.id).toBe("plain")
+    const session = element.caseSession!
+    expect(session.url).toBe("https://example.org/d/case.json")
+    expect(session.tracks.map(track => track.url)).toEqual(["https://example.org/d/plain.json"])
+    expect(session.dirty).toBe(false)
+    // Its relative addresses mean what they meant: the recording stands where it stood.
+    expect(element.sightingEditor.documentUrl).toBe("https://example.org/d/plain.json")
+    // Saved, the recording goes with the case even unchanged.
+    expect(session.files().map(file => file.path)).toEqual(["case.json", "plain.json"])
+    // Shared by its own address while it is all the case holds.
+    expect((element.shadowRoot!.getElementById("share-case") as HTMLButtonElement).disabled).toBe(false)
+  })
+
+  it("starts blank as a case with a blank observation in it, nothing to save", async () => {
+    const element = document.createElement("rr0-case-editor") as CaseEditorElement
+    document.body.appendChild(element)
+    await element.ready
+    expect(parts(element).row.hidden).toBe(false)
+    const session = element.caseSession!
+    expect(session.tracks).toHaveLength(1)
+    expect(session.tracks[0].kind).toBe("observer")
+    expect(session.dirty).toBe(false)
+    expect((element.shadowRoot!.getElementById("save-case") as HTMLButtonElement).disabled).toBe(true)
   })
 
   /** Adds a reading of the account at `index`: a reading is a type of event of its own, which then asks what it reads. */
@@ -337,27 +359,25 @@ describe("CaseEditorElement", () => {
     of.dispatchEvent(new Event("change"))
   }
 
-  it("makes a case around a recording that is open, without giving the editor the recording again", async () => {
+  it("makes a case around a recording opened alone, the edits made in it kept", async () => {
     files["https://example.org/d/plain.json"] = { version: 5, id: "1965-07-01-Plain", observer: { id: "Plain", title: "A witness" }, time: "1965-07-01T05:00", timeline: { keyframes: [] } }
     vi.stubGlobal("fetch", vi.fn(async (url: string) => ({ ok: true, json: () => Promise.resolve(structuredClone(files[url])), arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)) })))
     const element = document.createElement("rr0-case-editor") as CaseEditorElement
     document.body.appendChild(element)
     element.setAttribute("src", "https://example.org/d/plain.json")
     await wait()
-    const root = element.shadowRoot!
-    expect((root.getElementById("make-case-row") as HTMLElement).hidden).toBe(false)
-    expect(parts(element).row.hidden).toBe(true)
-    // An edit in progress, which must survive the case being made.
-    element.sightingEditor.sightingData = { ...element.sightingData, description: "Edited, not saved" }
-    const editorBefore = element.sightingEditor
-    ;(root.getElementById("make-case") as HTMLButtonElement).click()
+    expect(element.shadowRoot!.getElementById("make-case")).toBeNull()
     expect(parts(element).row.hidden).toBe(false)
-    expect((root.getElementById("make-case-row") as HTMLElement).hidden).toBe(true)
-    expect(element.sightingEditor).toBe(editorBefore)
-    expect(element.sightingData.description).toBe("Edited, not saved")
     expect([...parts(element).select.options]).toHaveLength(1)
+    // An edit, kept in the case.
+    const description = element.sightingEditor.shadowRoot!.getElementById("description") as HTMLTextAreaElement
+    description.value = "Edited, not saved"
+    description.dispatchEvent(new Event("input", { bubbles: true, composed: true }))
+    await wait(700)
+    expect(element.caseSession!.dirty).toBe(true)
+    expect(element.sightingData.description).toBe("Edited, not saved")
     const written = element.caseSession!.files()
-    expect(written.map(file => file.path)).toEqual(["case.json", "observer-plain.json"])
+    expect(written.map(file => file.path)).toEqual(["case.json", "plain.json"])
     expect(JSON.parse(written[0].content).time).toBe("1965-07-01 05:00")
     expect(JSON.parse(written[1].content).description).toBe("Edited, not saved")
   })
@@ -369,7 +389,6 @@ describe("CaseEditorElement", () => {
     document.body.appendChild(bare)
     bare.setAttribute("src", "https://example.org/d/plain.json")
     await wait()
-    ;(bare.shadowRoot!.getElementById("make-case") as HTMLButtonElement).click()
     await until(() => bare.caseSession !== undefined)
     await wait(200)
     expect(bare.caseSession!.interviews).toHaveLength(0)
@@ -380,8 +399,7 @@ describe("CaseEditorElement", () => {
     element.setAttribute("src", "https://example.org/d/plain.json")
     document.body.appendChild(element)
     await wait()
-    ;(element.shadowRoot!.getElementById("make-case") as HTMLButtonElement).click()
-    await until(() => element.caseSession!.interviews.length === 1)
+    await until(() => element.caseSession?.interviews.length === 1)
     const interview = element.caseSession!.interviews[0]
     expect(interview).toMatchObject({ medium: "questionnaire", interviewOf: element.caseSession!.tracks[0].event.id, url: `${interview.id}.json` })
     const transcript = JSON.parse(element.caseSession!.transcriptText(interview)!)
@@ -559,15 +577,16 @@ describe("CaseEditorElement", () => {
     expect(remove.disabled).toBe(true) // the last recording stays
   })
 
-  it("leaves case mode when a plain recording is loaded into the editor", async () => {
+  it("opens a plain recording loaded into the editor in a case of its own, in place of the case open", async () => {
     const element = await open()
     files["https://example.org/d/plain.json"] = { version: 5, id: "plain", timeline: { keyframes: [] } }
     const editorRoot = element.sightingEditor.shadowRoot!
     ;(editorRoot.getElementById("import-url") as HTMLInputElement).value = "https://example.org/d/plain.json"
     ;(editorRoot.getElementById("import-url-button") as HTMLButtonElement).click()
     await wait()
-    expect(parts(element).row.hidden).toBe(true)
+    expect(parts(element).row.hidden).toBe(false)
     expect(element.sightingData.id).toBe("plain")
+    expect(element.caseSession!.tracks.map(track => track.url)).toEqual(["https://example.org/d/plain.json"])
   })
 
   describe("leaving with changes not exported", () => {
@@ -635,7 +654,7 @@ describe("CaseEditorElement", () => {
       await submit(element)
       await wait(60)
       expect(element.sightingData.id).toBe("plain")
-      expect(parts(element).row.hidden).toBe(true)
+      expect(element.caseSession!.tracks.map(track => track.url)).toEqual(["https://example.org/d/plain.json"])
     })
 
     it("warns for a recording alone as well, and not for one that was only opened", async () => {
@@ -1457,19 +1476,16 @@ describe("The observation's editor, in a case or on its own", () => {
     globalThis.fetch = vi.fn().mockResolvedValue({ arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)) }) as typeof fetch
   })
 
-  it("draws its own header for a recording that is no case's: its title, Undo and Redo, Share and Save, and no event line", async () => {
+  it("leaves its header to the case's for a recording opened alone, which is in a case of its own", async () => {
     files["https://example.org/d/plain.json"] = { version: 5, id: "plain", timeline: { keyframes: [] } }
     vi.stubGlobal("fetch", vi.fn(async (url: string) => ({ ok: true, json: () => Promise.resolve(structuredClone(files[url])), arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)) })))
     const element = document.createElement("rr0-case-editor") as CaseEditorElement
     document.body.appendChild(element)
     element.setAttribute("src", "https://example.org/d/plain.json")
     await wait()
-    const head = element.sightingEditor.shadowRoot!.getElementById("editor-head")!
-    expect(head.hidden).toBe(false)
-    expect(head.querySelector("#undo")).not.toBeNull()
-    expect(head.querySelector("#share")).not.toBeNull()
-    expect(head.querySelector("#save")).not.toBeNull()
-    expect((element.shadowRoot!.querySelector(".event-id-row") as HTMLElement).hidden).toBe(true)
+    expect(element.sightingEditor.shadowRoot!.getElementById("editor-head")!.hidden).toBe(true)
+    expect(element.shadowRoot!.getElementById("case-panel")!.hidden).toBe(false)
+    expect((element.shadowRoot!.querySelector(".event-id-row") as HTMLElement).hidden).toBe(false)
   })
 
   it("leaves its header to the case's, its Undo and Redo where the events before and after were stepped to, beside its title", async () => {
@@ -1536,20 +1552,20 @@ describe("Reading what is edited", () => {
     expect((track.recording as { observer: { title: string } }).observer.title).toBe("Changed here")
   })
 
-  it("reads a recording that has no address, beside the page, with nothing to share of it", async () => {
+  it("reads a case started blank, which has no address, beside the page, with nothing to share of it", async () => {
     const element = document.createElement("rr0-case-editor") as CaseEditorElement
     element.setAttribute(IN_PLACE_ATTRIBUTE, "")
     document.body.appendChild(element)
-    await wait()
+    await element.ready
     const read = element.shadowRoot!.getElementById("read-case") as HTMLButtonElement
     expect(read.hidden).toBe(false)
-    // No case open: among the actions of the recording editor's own header, the one drawn then.
-    expect(read.parentElement).toBe(element.sightingEditor)
-    expect(read.slot).toBe("head-actions")
+    // Among the case's actions, in its header.
+    expect(read.parentElement).toBe(element.shadowRoot!.getElementById("share-case")!.parentElement)
+    expect((element.shadowRoot!.getElementById("share-case") as HTMLButtonElement).disabled).toBe(true)
     read.click()
     await until(() => element.nextElementSibling !== null)
     const reader = element.nextElementSibling as HTMLElement
-    expect(reader.tagName).toBe("RR0-SIGHTING")
+    expect(reader.tagName).toBe("RR0-CASE")
     expect(OpenFiles.local(reader.getAttribute("src")!)).toBe(true)
   })
 })
@@ -1675,7 +1691,7 @@ describe("Opening files in the app", () => {
   }
   const qtStart = { id: "qt", title: { en: "Fill in the questionnaire" }, questionnaires: ["sighting-form"], start: "questionnaire" }
 
-  it("starts a blank observation on New when the page names no case template: no case, no questionnaire", async () => {
+  it("starts a case with a blank observation on New when the page names no case template: no questionnaire", async () => {
     const element = await app()
     const before = element.querySelector("rr0-case-editor") as CaseEditorElement
     ;(element.shadowRoot!.getElementById("new") as HTMLButtonElement).click()
@@ -1683,7 +1699,8 @@ describe("Opening files in the app", () => {
     await wait(200)
     const editor = element.querySelector("rr0-case-editor") as CaseEditorElement
     expect(editor.caseStart).toBeUndefined()
-    expect(editor.caseSession).toBeUndefined()
+    expect(editor.caseSession!.tracks).toHaveLength(1)
+    expect(editor.caseSession!.interviews).toHaveLength(0)
   })
 
   it("offers the starts of the page's case template on a blank start as on New, and starts the one chosen", async () => {
@@ -1697,7 +1714,7 @@ describe("Opening files in the app", () => {
     buttons[1].click()
     await until(() => (element.querySelector("rr0-case-editor") as CaseEditorElement | null)?.caseStart?.id === "blank", 3000)
     await wait(200)
-    expect((element.querySelector("rr0-case-editor") as CaseEditorElement).caseSession).toBeUndefined()
+    expect((element.querySelector("rr0-case-editor") as CaseEditorElement).caseSession!.interviews).toHaveLength(0)
   })
 
   it("starts a testimony on arriving when the case template offers only that: a case around a blank observation, the witness's questionnaire open on its form, its answers set in the observation", async () => {

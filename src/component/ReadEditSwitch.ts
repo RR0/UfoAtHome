@@ -194,8 +194,8 @@ export class ReadEditSwitch {
   }
 
   /**
-   * A new observation, in place of what the editor held once its author agreed to lose what was not saved; the reader put away. Blank, unless
-   * `start` says how its case starts (see CaseTemplate): a case around it, its witness's questionnaires, the first open to fill in.
+   * A new case with a blank observation in it, in place of what the editor held once its author agreed to lose what was not saved; the reader
+   * put away. As `start` says when there is one (see CaseTemplate): its witness's questionnaires, the first open to fill in.
    */
   async startNew(start?: CaseStart): Promise<void> {
     const editor = this.editor

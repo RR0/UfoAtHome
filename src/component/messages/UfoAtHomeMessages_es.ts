@@ -8,7 +8,7 @@ export const ufoAtHomeMessages_es: UfoAtHomeMessages = {
   inputFileModeHint: "Haz clic para darlo de la otra forma: un archivo tuyo, o una dirección",
   inputFileLoad: "Abrir",
   newFile: "Nuevo",
-  newFileHint: "Una nueva observación, en el editor",
+  newFileHint: "Un caso nuevo, con una observación en blanco, en el editor",
   open: "Abrir",
   openHint: "Un archivo tuyo o en una dirección, abierto donde estás: en el lector si lees, en el editor si editas",
   openTogether: "Un caso puede elegirse con sus observaciones, para leerse con ellas.",

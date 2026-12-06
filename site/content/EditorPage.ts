@@ -173,8 +173,8 @@ if (docs) {
     <p class="eyebrow">The editor</p>
     <h1>Record a sighting.</h1>
     <p class="lede">Everything below is live. Nothing you do here is uploaded anywhere — the
-      recording exists in your browser until you press <strong>Save</strong>, which hands you a JSON
-      file that is yours.</p>
+      recording exists in your browser until you press <strong>Save</strong>, which hands you the case
+      and its sightings, files that are yours.</p>
   </div>
 </section>
 
@@ -207,7 +207,7 @@ if (docs) {
       <li>The <strong>bin</strong>, in the same corner, removes that event from the case, once asked; the file of a recording is not deleted. A sighting a reading still reads cannot be removed: delete its readings first. A case keeps at least one recording.</li>
       <li><strong>Save</strong>, at the top of the case, is on only while there is something to save. It writes a zip of the case and every sighting beside it; the arrow beside it opens its option, <em>Also save the sightings</em>, which, unticked, writes only <code>case.json</code>. The File tab's own <em>Save</em> asks the same.</li>
       <li><strong>Read</strong> shows what is being edited as a reader sees it, in place of the editor, without saving anything: the reader's pencil comes back to the editor as it was left, its history and the event open included.</li>
-      <li>A recording opened alone has <em>Add to a case</em> under it. It makes a case around that recording, without touching what is being edited.</li>
+      <li>Everything is in a case, a single sighting too. A recording opened alone (a file, an address) opens in a case made around it, and a blank start is a case with a blank sighting in it. A recording read from an address stays there, under its own name, and the case stands beside it: its relative addresses (a model, a picture) keep their meaning, and <em>Share</em> gives that address while the case holds nothing else. Nothing is to save until something is changed; saved, the recording goes with <code>case.json</code>.</li>
       <li>A dot ● after the sighting's last tab says that the sighting open holds changes not saved; <em>Save</em> being on says the case does. While they do, the editor asks before the page is left or the recording replaced.</li>
     </ul>
     <p>This is <code>&lt;rr0-case-editor&gt;</code>, which holds the editor of one recording and hands it one at a time.</p>
@@ -664,7 +664,7 @@ if (docs) {
     <h1>Enregistrer une observation.</h1>
     <p class="lede">Tout ce qui suit est en état de marche. Rien de ce que vous faites ici n'est
       envoyé nulle part : l'enregistrement n'existe que dans votre navigateur jusqu'à ce que vous
-      appuyiez sur <strong>Sauver</strong>, qui vous remet un fichier JSON qui est le vôtre.</p>
+      appuyiez sur <strong>Sauver</strong>, qui vous remet le dossier et ses observations, des fichiers qui sont les vôtres.</p>
   </div>
 </section>
 
@@ -697,7 +697,7 @@ if (docs) {
       <li>La <strong>corbeille</strong>, dans le même coin, retire cet événement du dossier, après confirmation ; le fichier d'un enregistrement n'est pas supprimé. Une observation qu'une lecture lit encore ne peut pas être retirée : supprimez d'abord ses lectures. Un dossier garde au moins un enregistrement.</li>
       <li><strong>Sauver</strong>, en haut du dossier, n'est actif que s'il y a quelque chose à sauver. Il écrit un zip du dossier et de chaque observation à côté ; la flèche à côté ouvre son option, <em>Sauver aussi les observations</em>, qui, décochée, n'écrit que <code>case.json</code>. Le <em>Sauver</em> de l'onglet Fichier pose la même question.</li>
       <li><strong>Lire</strong> montre ce qu'on édite tel qu'un lecteur le voit, à la place de l'éditeur, sans rien sauver : le crayon du lecteur ramène à l'éditeur tel qu'on l'a laissé, son historique et l'événement ouvert compris.</li>
-      <li>Un enregistrement ouvert seul a dessous <em>Ajouter à un dossier</em> : cela crée un dossier autour de cet enregistrement, sans toucher à ce qu'on est en train d'éditer.</li>
+      <li>Tout est dans un dossier, même une seule observation. Un enregistrement ouvert seul (un fichier, une adresse) s'ouvre dans un dossier créé autour de lui, et un démarrage à vide est un dossier avec une observation vierge. Un enregistrement lu depuis une adresse y reste, sous son propre nom, et le dossier se place à côté : ses adresses relatives (un modèle, une image) gardent leur sens, et <em>Partager</em> donne cette adresse tant que le dossier ne contient rien d'autre. Il n'y a rien à sauver tant que rien n'a changé ; sauvé, l'enregistrement part avec le <code>case.json</code>.</li>
       <li>Un point ● après le dernier onglet de l'observation dit que l'observation ouverte contient des modifications non sauvées ; <em>Sauver</em> actif dit que le dossier en contient. Tant que c'est le cas, l'éditeur demande confirmation avant que la page soit quittée ou l'enregistrement remplacé.</li>
     </ul>
     <p>C'est <code>&lt;rr0-case-editor&gt;</code>, qui contient l'éditeur d'un enregistrement et le lui présente un à la fois.</p>
@@ -1190,7 +1190,7 @@ if (docs) {
     <h1>Registrar un avistamiento.</h1>
     <p class="lede">Todo lo que sigue funciona de verdad. Nada de lo que hagas aquí se envía a ningún
       sitio: el registro existe en tu navegador hasta que pulses <strong>Guardar</strong>, que te entrega
-      un archivo JSON que es tuyo.</p>
+      el caso y sus observaciones, archivos que son tuyos.</p>
   </div>
 </section>
 
@@ -1223,7 +1223,7 @@ if (docs) {
       <li>La <strong>papelera</strong>, en la misma esquina, quita ese evento del caso, tras preguntar; el archivo de una grabación no se borra. Una observación que una lectura aún lee no se puede quitar: elimine antes sus lecturas. Un caso conserva al menos una grabación.</li>
       <li><strong>Guardar</strong>, arriba del caso, solo está activo cuando hay algo que guardar. Escribe un zip del caso y de cada observación a su lado; la flecha contigua abre su opción, <em>Guardar también las observaciones</em>, que, desmarcada, escribe solo <code>case.json</code>. El <em>Guardar</em> de la pestaña Archivo pregunta lo mismo.</li>
       <li><strong>Leer</strong> muestra lo que se edita tal como lo ve un lector, en lugar del editor, sin guardar nada: el lápiz del lector vuelve al editor tal como se dejó, con su historial y el evento abierto.</li>
-      <li>Una grabación abierta sola tiene debajo <em>Añadir a un caso</em>: crea un caso alrededor de esa grabación, sin tocar lo que se está editando.</li>
+      <li>Todo está en un caso, también una sola observación. Una grabación abierta sola (un archivo, una dirección) se abre en un caso creado a su alrededor, y un inicio en blanco es un caso con una observación en blanco. Una grabación leída desde una dirección se queda allí, con su propio nombre, y el caso se sitúa a su lado: sus direcciones relativas (un modelo, una imagen) conservan su sentido, y <em>Compartir</em> da esa dirección mientras el caso no contenga nada más. No hay nada que guardar hasta que algo cambie; guardada, la grabación va con el <code>case.json</code>.</li>
       <li>Un punto ● tras la última pestaña de la observación indica que la observación abierta tiene cambios sin guardar; <em>Guardar</em> activo indica que el caso los tiene. Mientras sea así, el editor pide confirmación antes de abandonar la página o reemplazar la grabación.</li>
     </ul>
     <p>Es <code>&lt;rr0-case-editor&gt;</code>, que contiene el editor de una grabación y se la presenta de una en una.</p>
@@ -1701,7 +1701,7 @@ if (docs) {
     <h1>Registrare un avvistamento.</h1>
     <p class="lede">Tutto ciò che segue funziona davvero. Niente di ciò che fai qui viene inviato da
       nessuna parte: la registrazione esiste nel tuo browser finché non premi
-      <strong>Salva</strong>, che ti consegna un file JSON che è tuo.</p>
+      <strong>Salva</strong>, che ti consegna il caso e le sue osservazioni, file che sono tuoi.</p>
   </div>
 </section>
 
@@ -1734,7 +1734,7 @@ if (docs) {
       <li>Il <strong>cestino</strong>, nello stesso angolo, toglie quell'evento dal caso, dopo averlo chiesto; il file di una registrazione non viene cancellato. Un'osservazione che una lettura legge ancora non può essere tolta: elimini prima le sue letture. Un caso conserva almeno una registrazione.</li>
       <li><strong>Salva</strong>, in cima al caso, è attivo solo quando c'è qualcosa da salvare. Scrive uno zip del caso e di ogni osservazione accanto; la freccia accanto apre la sua opzione, <em>Salva anche le osservazioni</em>, che, tolta la spunta, scrive solo <code>case.json</code>. Il <em>Salva</em> della scheda File chiede lo stesso.</li>
       <li><strong>Leggi</strong> mostra ciò che si modifica come lo vede un lettore, al posto dell'editor, senza salvare nulla: la matita del lettore riporta all'editor com'era stato lasciato, con la sua cronologia e l'evento aperto.</li>
-      <li>Una registrazione aperta da sola ha sotto <em>Aggiungi a un caso</em>: crea un caso attorno a quella registrazione, senza toccare ciò che si sta modificando.</li>
+      <li>Tutto è in un caso, anche una sola osservazione. Una registrazione aperta da sola (un file, un indirizzo) si apre in un caso creato attorno a essa, e un avvio vuoto è un caso con un'osservazione vuota. Una registrazione letta da un indirizzo vi resta, con il proprio nome, e il caso si mette accanto: i suoi indirizzi relativi (un modello, un'immagine) mantengono il loro senso, e <em>Condividi</em> dà quell'indirizzo finché il caso non contiene altro. Non c'è nulla da salvare finché nulla cambia; salvata, la registrazione va con il <code>case.json</code>.</li>
       <li>Un punto ● dopo l'ultima scheda dell'osservazione indica che l'osservazione aperta contiene modifiche non salvate; <em>Salva</em> attivo indica che le contiene il caso. Finché è così, l'editor chiede conferma prima che la pagina venga lasciata o la registrazione sostituita.</li>
     </ul>
     <p>È <code>&lt;rr0-case-editor&gt;</code>, che contiene l'editor di una registrazione e gliela presenta una alla volta.</p>
