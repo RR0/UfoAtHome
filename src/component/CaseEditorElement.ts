@@ -1,5 +1,5 @@
 import { CaseFile } from "../engine/persistence/caseJson.js"
-import { NARRATIVE_READINGS_EVENT, type NarrativeReading } from "../engine/narrative/NarrativeProvider.js"
+import { NARRATIVE_READINGS_EVENT, NARRATIVE_TITLE_EVENT, type NarrativeReading } from "../engine/narrative/NarrativeProvider.js"
 import { Icons } from "./Icons.js"
 import { WindowClose } from "./WindowClose.js"
 import { EditorTheme } from "./EditorTheme.js"
@@ -538,6 +538,10 @@ export class CaseEditorElement extends HTMLElement {
     // sky for the reading's best case, took 300 ms of every frame there (some 3 images a second on Mount Rainier).
     // A value's basis window asked for the passage it rests on: its interview, at that turn (see BasisInputElement.OPEN_SAID_EVENT).
     // The identifications a draft read in the documents, added beside the observation it drafted (see SightingEditorElement.handOverReadings).
+    // The title a draft gave the observation, for its event when it has none (see SightingEditorElement.handOverTitle).
+    this.editor.addEventListener(NARRATIVE_TITLE_EVENT, event => {
+      if (this.titleDraftedEvent((event as CustomEvent<{ title: string }>).detail.title)) event.preventDefault()
+    })
     this.editor.addEventListener(NARRATIVE_READINGS_EVENT, event => {
       if (this.addDraftedReadings((event as CustomEvent<{ readings: NarrativeReading[] }>).detail.readings)) event.preventDefault()
     })
@@ -1072,6 +1076,24 @@ export class CaseEditorElement extends HTMLElement {
    * Adds each reading a draft gave to the case, as a reading of the observation on show: its scene is the observation's as just drafted,
    * its bodies the reading's own. Says whether it could, which it cannot outside a case or on anything but an observation.
    */
+  /**
+   * Titles the observation on show with the title its draft gave it, if its event has none and is not frozen: a title someone typed, or
+   * the file came with, is theirs. Whether it was.
+   */
+  private titleDraftedEvent(title: string): boolean {
+    const session = this.session
+    const account = this.current
+    if (!session || !account || account.kind !== "observer" || this.currentInterview || title.trim() === "") return false
+    if (CaseSession.sealed(account.event)) return false
+    const event = account.event as { title?: unknown }
+    if (this.said.read(event.title as never)) return false
+    event.title = this.said.write(undefined, title.trim(), this.language)
+    session.touch()
+    this.refreshRow()
+    this.scheduleDirtyCheck()
+    return true
+  }
+
   private addDraftedReadings(readings: readonly NarrativeReading[]): boolean {
     const session = this.session
     const account = this.current

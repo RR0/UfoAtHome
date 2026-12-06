@@ -1,8 +1,27 @@
-import { defineConfig } from "vite"
+import { defineConfig, type Plugin } from "vite"
 import pkg from "./package.json"
+import { PageReader } from "./netlify/edge-functions/read-page.js"
+
+/** The page reader the site serves as an edge function (netlify/edge-functions/read-page.ts), served here at the same path, so
+ * that drafting from a case page can be tried on the dev server. */
+const readPage: Plugin = {
+  name: "read-page",
+  configureServer(server) {
+    server.middlewares.use(PageReader.PATH, (request, response) => {
+      void PageReader.handle(new Request(new URL(request.originalUrl ?? request.url ?? "", "http://localhost"), { method: request.method }))
+        .then(async answer => {
+          response.statusCode = answer.status
+          if (!answer.ok) server.config.logger.warn(`[read-page] ${answer.status} ${await answer.clone().text()} for ${request.url}`)
+          answer.headers.forEach((value, name) => response.setHeader(name, value))
+          response.end(await answer.text())
+        })
+    })
+  }
+}
 
 export default defineConfig({
   base: "./",
+  plugins: [readPage],
   server: {
     // Honours PORT so a harness that assigns one gets the server it asked for. Left undefined
     // otherwise, which is Vite's own 5173: hardcoding a port here would be the same mistake as

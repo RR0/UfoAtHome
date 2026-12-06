@@ -1093,6 +1093,13 @@ export interface SightingEditorMessages extends SectionFoldMessages, TimelineTra
   /** When the account yielded nothing at all: a real answer, and one worth saying out loud rather
    * than leaving the reader to wonder whether the button worked. */
   narrativeUnchanged: string
+  /** After a draft, the pages the assistant's reader was refused ({pages}: their short labels), and how to get past it. */
+  narrativePagesClosed: string
+  /** A page the site's own reader could not read ({pages}: their short labels), why ({reason}: one of narrativeUnreadReasons), and what
+   * to do. An error when it stops the draft (nothing else to read), a warning beside the draft's result otherwise. */
+  narrativePageUnread: string
+  /** {reason} of narrativePageUnread, in plain words; {status} is the HTTP status. */
+  narrativeUnreadReasons: { timeout: string, site: string, tooBig: string, notText: string, redirected: string }
   /** Heading over the values the observer themselves gave, whose justification is their own words. */
   narrativeStated: string
   /** Heading over the values worked out from what they said plus something checkable — the

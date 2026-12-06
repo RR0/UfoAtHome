@@ -1528,6 +1528,11 @@ select.weather-field:disabled {
 #narrative-note {
   resize: vertical;
 }
+/* A page given and not read, said beside a draft that ran without it: its own line, in the colour of what went wrong. */
+#narrative-status .unread {
+  display: block;
+  color: var(--rr0-alert);
+}
 /* The documents picked, one per line, each with the means of taking it back. */
 .narrative-attachment-list {
   flex: 1 1 100%;
@@ -1552,6 +1557,36 @@ select.weather-field:disabled {
   border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
   border-radius: 999px;
   padding: 0.3em 0.4em 0.3em 0.85em;
+}
+/* What it is, before its name: a page (read by the assistant itself) dashed, and a globe; a file solid, and a sheet. */
+.narrative-attachment-list li.page {
+  border-style: dashed;
+}
+.narrative-attachment-list .kind {
+  flex: none;
+  display: inline-flex;
+  margin-left: -0.35em;
+  opacity: 0.75;
+}
+.narrative-attachment-list .kind svg {
+  width: 1.1em;
+  height: 1.1em;
+}
+/* The address field takes the room the row has and no more: grown to a long address, it pushed Load out of the panel. */
+.narrative-attach {
+  min-width: 0;
+  max-width: 100%;
+}
+.narrative-attach > rr0-input-file {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.narrative-attach rr0-input-file input[type="url"] {
+  field-sizing: fixed;
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+  max-width: none;
 }
 .narrative-attachment-list .name {
   white-space: nowrap;

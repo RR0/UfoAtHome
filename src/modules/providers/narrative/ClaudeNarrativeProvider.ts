@@ -20,6 +20,11 @@ const SUBMIT_TOOL = {
   input_schema: {
     type: "object" as const,
     properties: {
+      title: {
+        type: "string",
+        description: "A short, neutral title for this observation, in the reader's language: where and when, as the "
+          + "documents name them (\"Vernoil-le-Fourrier (49), 7 April 2026\"), never what it was or what someone made of it."
+      },
       recording: {
         type: "object",
         description: "The recording, in the format given above, each value that is not simply the "
@@ -147,7 +152,8 @@ Follow the skill below, with these differences, which come from where you run:
   documents, never a summary of yours.
 - The author's note is directions to you, not testimony: follow it, never cite it as the source of a
   value.
-- Hand over by calling submit_recording, with the report as its \`report\`. The editor checks the
+- Hand over by calling submit_recording, with the report as its \`report\` and, as its \`title\`, a
+  neutral title for the observation: where and when, never what it was. The editor checks the
   file against the schema; when it answers with problems, correct them and call it again.
 
 The skill:
@@ -320,10 +326,11 @@ export class ClaudeNarrativeProvider implements NarrativeProvider {
       }
       attempt++
       const call = ClaudeNarrativeProvider.submitted(message)
-      const { recording, report, readings } = call.input as { recording: Record<string, unknown>, report?: unknown, readings?: unknown }
+      const { recording, report, readings, title } = call.input as { recording: Record<string, unknown>, report?: unknown, readings?: unknown, title?: unknown }
       const problems = [...validator.readingProblems(recording), ...ClaudeNarrativeProvider.readingsProblems(readings, validator)]
       if (problems.length === 0 || attempt >= MAX_ATTEMPTS) {
-        return ClaudeNarrativeProvider.drafted(recording, report, problems, readings)
+        const closedPages = ClaudeNarrativeProvider.closedPages([...messages, { role: "assistant", content: message.content }])
+        return { ...ClaudeNarrativeProvider.drafted(recording, report, problems, readings, title), ...(closedPages.length ? { closedPages } : {}) }
       }
       request.onProgress?.({ step: "correcting", attempt: attempt + 1, attempts: MAX_ATTEMPTS })
       // Sent back whole, thinking included: the conversation has to go on from what the model
@@ -587,12 +594,30 @@ testimony: follow it, never cite it as the source of a value:\n\n${note}`)
     return call
   }
 
+  /** The addresses web_fetch was refused with `url_not_allowed` in this conversation: each refusal answers a call by its id. */
+  static closedPages(messages: Anthropic.MessageParam[]): string[] {
+    const blocks = messages.flatMap(message => typeof message.content === "string" ? [] : message.content)
+    const urls = new Map<string, string>()
+    for (const block of blocks) {
+      const url = block.type === "server_tool_use" && block.name === "web_fetch" ? (block.input as { url?: unknown } | undefined)?.url : undefined
+      if (block.type === "server_tool_use" && typeof url === "string") urls.set(block.id, url)
+    }
+    const closed: string[] = []
+    for (const block of blocks) {
+      if (block.type !== "web_fetch_tool_result" || block.content.type !== "web_fetch_tool_result_error"
+        || block.content.error_code !== "url_not_allowed") continue
+      const url = urls.get(block.tool_use_id)
+      if (url && !closed.includes(url)) closed.push(url)
+    }
+    return closed
+  }
+
   /**
    * The file as the editor takes a draft: its values bare, what each wrapper said of its value as a
    * claim, and the report as what is left to settle — with, last, what the schema still refused
    * after the last attempt, so a reader is not handed a file that silently lost fields.
    */
-  private static drafted(file: Record<string, unknown>, report: unknown, problems: string[], readings?: unknown): NarrativeDraft {
+  private static drafted(file: Record<string, unknown>, report: unknown, problems: string[], readings?: unknown, title?: unknown): NarrativeDraft {
     const { recording, provenance } = Provenance.strip(file)
     const claims: NarrativeClaim[] = provenance.paths().flatMap(path => {
       const entry = provenance.at(path)
@@ -609,7 +634,9 @@ testimony: follow it, never cite it as the source of a value:\n\n${note}`)
       }]
     })
     const gaps = Array.isArray(report) ? report.filter((item): item is string => typeof item === "string") : []
+    const named = typeof title === "string" ? title.replace(/\s+/g, " ").trim() : ""
     return {
+      ...(named !== "" ? { title: named } : {}),
       recording: recording as NarrativeDraft["recording"],
       claims,
       gaps: [...gaps, ...problems.map(problem => `Schema: ${problem}`)],

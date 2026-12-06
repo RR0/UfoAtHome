@@ -116,6 +116,25 @@ describe("ClaudeNarrativeProvider", () => {
     expect(content.at(-1)!.text).toContain("https://example.org/case/42")
   })
 
+  it("names the pages web_fetch was refused (url_not_allowed), and only those", async () => {
+    const page = "https://www.cnes-geipan.fr/fr/cas/2026-04-51742"
+    const paused = {
+      stop_reason: "pause_turn",
+      content: [
+        { type: "server_tool_use", id: "f1", name: "web_fetch", input: { url: page } },
+        { type: "web_fetch_tool_result", tool_use_id: "f1", content: { type: "web_fetch_tool_result_error", error_code: "url_not_allowed" } },
+        { type: "server_tool_use", id: "f2", name: "web_fetch", input: { url: "https://example.org/gone" } },
+        { type: "web_fetch_tool_result", tool_use_id: "f2", content: { type: "web_fetch_tool_result_error", error_code: "url_not_accessible" } }
+      ]
+    }
+    replies = [paused, submitting({ id: "a" })]
+    const draft = await new ClaudeNarrativeProvider().draft({ ask: "", pages: [page], settings })
+    expect(draft.closedPages).toEqual([page])
+
+    replies = [submitting({ id: "a" })]
+    expect((await new ClaudeNarrativeProvider().draft({ ask: "The account.", settings })).closedPages).toBeUndefined()
+  })
+
   it("resumes a turn the server paused, without counting it as an attempt", async () => {
     const paused = { stop_reason: "pause_turn", content: [{ type: "server_tool_use", id: "f1", name: "web_fetch", input: {} }] }
     replies = [paused, paused, submitting({ id: "a" })]
@@ -225,6 +244,16 @@ describe("ClaudeNarrativeProvider", () => {
     const resent = (calls[1].messages as { content: Record<string, unknown>[] }[])[2].content[0]
     expect(resent.content).toContain("/readings/0/interpretation/bodies/0/model: missing")
     expect(draft.readings).toEqual([reading([placed])])
+  })
+
+  it("hands over the observation's neutral title, when it gives one", async () => {
+    replies = [{ stop_reason: "tool_use", content: [{ type: "tool_use", id: "t", name: "submit_recording",
+      input: { title: "  Vernoil-le-Fourrier (49),\n 7 April 2026 ", recording: { id: "a" }, report: [] } }] }]
+    expect((await new ClaudeNarrativeProvider().draft({ ask: "The account.", settings })).title).toBe("Vernoil-le-Fourrier (49), 7 April 2026")
+    expect((calls[0].tools as { name: string, input_schema: { properties: Record<string, unknown>, required: string[] } }[])[0].input_schema.required)
+      .not.toContain("title")
+    replies = [{ stop_reason: "tool_use", content: [{ type: "tool_use", id: "u", name: "submit_recording", input: { title: " ", recording: { id: "a" }, report: [] } }] }]
+    expect("title" in await new ClaudeNarrativeProvider().draft({ ask: "The account.", settings })).toBe(false)
   })
 
   it("lists the catalogue's models when the editor offers them", async () => {

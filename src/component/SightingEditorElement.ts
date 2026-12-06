@@ -69,7 +69,7 @@ import { SightingHypotheses } from "./SightingHypotheses.js"
 import { NarrativeError } from "../engine/narrative/NarrativeError.js"
 import { DraftPatch } from "../engine/narrative/DraftPatch.js"
 import { DraftRecording } from "../engine/narrative/DraftRecording.js"
-import { NARRATIVE_READINGS_EVENT, NarrativeMediaTypes, type NarrativeAttachment, type NarrativeDraft, type NarrativeLookups, type NarrativeProgress, type NarrativeProvider } from "../engine/narrative/NarrativeProvider.js"
+import { NARRATIVE_READINGS_EVENT, NARRATIVE_TITLE_EVENT, NarrativeMediaTypes, type NarrativeAttachment, type NarrativeDraft, type NarrativeLookups, type NarrativeProgress, type NarrativeProvider } from "../engine/narrative/NarrativeProvider.js"
 import type { Basis } from "../engine/persistence/Provenance.js"
 import { html, css } from "./sightingEditorTemplate.js"
 import { SightingSummary } from "./SightingSummary.js"
@@ -96,6 +96,7 @@ import type { PopoverPickerElement, PickerNode } from "./PopoverPickerElement.js
 import { DATE_INPUT_ELEMENT_NAME, register as registerDateInput } from "./DateInputElement.js"
 import { QuantityInputElement } from "./QuantityInputElement.js"
 import { MediaMetadataElement } from "./media/MediaMetadataElement.js"
+import { CasePages, type UnreadPage } from "../engine/narrative/CasePages.js"
 import { INPUT_FILE_ELEMENT_NAME, InputFileElement, register as registerInputFile, type InputFilePick } from "./InputFileElement.js"
 import { DURATION_INPUT_ELEMENT_NAME, register as registerDurationInput } from "./DurationInputElement.js"
 import { POSITION_INPUT_ELEMENT_NAME, register as registerPositionInput } from "./PositionInputElement.js"
@@ -856,6 +857,10 @@ export class SightingEditorElement extends HTMLElement {
   private narrativeAttachments: File[] = []
   /** The addresses of pages holding the case, read by the provider itself (see NarrativeRequest.pages). */
   private narrativePages: string[] = []
+  /** The pages the last draft had read by the site's reader (see CasePages): the assistant's own refusal of one of them is no news. */
+  private narrativeReadPages: string[] = []
+  /** The pages the site's reader should have read for the last draft and could not, with why (a site that did not answer in time). */
+  private narrativeUnreadPages: UnreadPage[] = []
   /** What a draft in flight is doing, and since when: the status line says both, the time ticking. */
   private narrativeStep = ""
   private narrativeStartedAt = 0
@@ -3519,11 +3524,30 @@ export class SightingEditorElement extends HTMLElement {
     const abort = this.narrativeAbort = new AbortController()
     this.setNarrativeBusy(true)
     try {
+      // The pages the site's reader reads go as documents, with the PDFs they link to as pages; the others to the assistant's own reader.
+      const read = await CasePages.resolve(this.narrativePages, url => {
+        this.showNarrativeProgress({ step: "reading", url })
+        return CasePages.read(url, abort.signal)
+      })
+      this.narrativeReadPages = read.documents.map(document => document.name)
+      this.narrativeUnreadPages = read.unread
+      // Nothing left to draft from but pages that could not be read: no call, and the reason said as the error it is. A draft from an
+      // address alone would only make up a recording from the address.
+      const unreadUrls = read.unread.map(page => page.url)
+      if (read.unread.length > 0 && ask === "" && this.narrativeAttachments.length === 0 && read.documents.length === 0
+        && read.pages.every(url => unreadUrls.includes(url))) {
+        this.narrativeStatus.textContent = this.unreadPagesMessage()
+        this.narrativeStatus.classList.add("error")
+        return
+      }
       const draft = await this.narrativeProvider.draft({
         ask,
         note: this.narrativeNoteInput.value,
-        attachments: await Promise.all(this.narrativeAttachments.map(file => SightingEditorElement.attachment(file))),
-        pages: [...this.narrativePages],
+        attachments: [
+          ...await Promise.all(this.narrativeAttachments.map(file => SightingEditorElement.attachment(file))),
+          ...read.documents.map(document => CasePages.attachment(document))
+        ],
+        pages: read.pages,
         onProgress: progress => this.showNarrativeProgress(progress),
         lookups: this.narrativeLookups(),
         current: this.sightingData,
@@ -3550,6 +3574,8 @@ export class SightingEditorElement extends HTMLElement {
     if (pick.url !== undefined) {
       const url = pick.url.trim()
       if (url !== "" && !this.narrativePages.includes(url)) this.narrativePages.push(url)
+      // Now a chip of its own: left in the field too, it would read as given twice. The field stays on the address way, for the next.
+      ;(this.shadow.getElementById("narrative-attachments") as InputFileElement).url = ""
       this.narrativeStatus.textContent = ""
       this.narrativeStatus.classList.remove("error")
       this.renderNarrativeAttachments()
@@ -3587,6 +3613,17 @@ export class SightingEditorElement extends HTMLElement {
    * Hands the draft's readings to the case this observation is in (see CaseEditorElement), and says in the report which were added,
    * or that they were read and not added, with no case round this editor to add them to.
    */
+  /**
+   * Hands the draft's title to the case the editor is in, which titles the observation's event with it if it has no title yet. A
+   * recording has no title of its own (its case's event has): alone, the editor has nowhere to put it.
+   */
+  private handOverTitle(draft: NarrativeDraft): void {
+    if (!draft.title) return
+    this.dispatchEvent(new CustomEvent(NARRATIVE_TITLE_EVENT, {
+      detail: { title: draft.title }, bubbles: true, composed: true, cancelable: true
+    }))
+  }
+
   private handOverReadings(draft: NarrativeDraft): void {
     const readings = draft.readings ?? []
     if (readings.length === 0) return
@@ -3625,8 +3662,14 @@ export class SightingEditorElement extends HTMLElement {
 
   /** The documents and pages picked, each a chip with a badge that takes it back. */
   private renderNarrativeAttachments(): void {
-    const chip = (label: string, title: string, remove: () => void): HTMLLIElement => {
+    // A file sent with the request and a page Claude reads itself are not the same thing: each chip says which it is.
+    const chip = (kind: "file" | "page", label: string, title: string, remove: () => void): HTMLLIElement => {
       const item = document.createElement("li")
+      item.className = kind
+      const icon = document.createElement("span")
+      icon.className = "kind"
+      icon.ariaHidden = "true"
+      icon.innerHTML = kind === "page" ? Icons.GLOBE : Icons.FILES
       const name = document.createElement("span")
       name.className = "name"
       name.textContent = label
@@ -3640,13 +3683,13 @@ export class SightingEditorElement extends HTMLElement {
         remove()
         this.renderNarrativeAttachments()
       })
-      item.append(name, button)
+      item.append(icon, name, button)
       return item
     }
     this.narrativeAttachmentList.replaceChildren(
-      ...this.narrativeAttachments.map(file => chip(file.name, file.name,
+      ...this.narrativeAttachments.map(file => chip("file", file.name, file.name,
         () => this.narrativeAttachments.splice(this.narrativeAttachments.indexOf(file), 1))),
-      ...this.narrativePages.map(url => chip(SightingEditorElement.pageLabel(url), url,
+      ...this.narrativePages.map(url => chip("page", SightingEditorElement.pageLabel(url), url,
         () => this.narrativePages.splice(this.narrativePages.indexOf(url), 1))))
     this.narrativeAttachmentList.hidden = !this.hasNarrativeDocuments()
     this.syncNarrativeEnabled()
@@ -3676,6 +3719,17 @@ export class SightingEditorElement extends HTMLElement {
       reader.onerror = () => reject(reader.error)
       reader.readAsDataURL(file)
     })
+  }
+
+  /** The pages the site's reader could not read for the last draft, said in plain words: which, why, and what to do. */
+  private unreadPagesMessage(): string {
+    const reasons = this.messages.narrativeUnreadReasons
+    const phrase = ({ reason, status }: UnreadPage) => ({
+      timeout: reasons.timeout, site: reasons.site, "too-big": reasons.tooBig, "not-text": reasons.notText, redirected: reasons.redirected
+    })[reason].replace("{status}", String(status))
+    return this.messages.narrativePageUnread
+      .replace("{pages}", [...new Set(this.narrativeUnreadPages.map(page => SightingEditorElement.pageLabel(page.url)))].join(", "))
+      .replace("{reason}", [...new Set(this.narrativeUnreadPages.map(phrase))].join("; "))
   }
 
   private applyNarrativeDraft(draft: NarrativeDraft): void {
@@ -3720,8 +3774,23 @@ export class SightingEditorElement extends HTMLElement {
     this.narrativeStatus.textContent = paths.length > 0
       ? this.messages.narrativeApplied.replace("{count}", String(paths.length))
       : this.messages.narrativeUnchanged
+    // A page the assistant's reader was refused: a site closed to robots, which only its documents or its text can get past.
+    // Not one the site's reader already read: the assistant, seeing its address in that page's text, may have tried it anyway.
+    const closed = (draft.closedPages ?? []).filter(url => !this.narrativeReadPages.some(read => CasePages.samePage(read, url)))
+    const labels = (urls: string[]) => [...new Set(urls.map(url => SightingEditorElement.pageLabel(url)))].join(", ")
+    if (closed.length > 0) {
+      this.narrativeStatus.textContent += ". " + this.messages.narrativePagesClosed.replace("{pages}", labels(closed))
+    }
+    // Last, on a line of its own and in the alert colour: the draft ran without a page the author gave.
+    if (this.narrativeUnreadPages.length > 0) {
+      const unread = document.createElement("span")
+      unread.className = "unread"
+      unread.textContent = this.unreadPagesMessage()
+      this.narrativeStatus.append(unread)
+    }
     this.narrativeStatus.classList.remove("error")
     this.showNarrativeReport(draft)
+    this.handOverTitle(draft)
     this.handOverReadings(draft)
     this.syncNarrativeEnabled()
   }

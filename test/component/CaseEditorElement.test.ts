@@ -6,7 +6,7 @@ import "../../src/component/InterviewEditorElement.js"
 import type { CaseEditorElement } from "../../src/component/CaseEditorElement.js"
 import { EDIT_EVENT, IN_PLACE_ATTRIBUTE, MODE_CHANGE_EVENT } from "../../src/component/ReadEditEvents.js"
 import { OpenFiles } from "../../src/engine/net/OpenFiles.js"
-import { NARRATIVE_READINGS_EVENT } from "../../src/engine/narrative/NarrativeProvider.js"
+import { NARRATIVE_READINGS_EVENT, NARRATIVE_TITLE_EVENT } from "../../src/engine/narrative/NarrativeProvider.js"
 import { register as registerUfoAtHome, type UfoAtHomeElement } from "../../src/component/UfoAtHomeElement.js"
 import { SightingFetch } from "../../src/engine/net/SightingFetch.js"
 import { Provenance } from "../../src/engine/persistence/Provenance.js"
@@ -459,6 +459,35 @@ describe("CaseEditorElement", () => {
     expect(reading.recording!.interpretation).toEqual({ title: "An airliner", bodies: [body] })
     // In the observation's scene as it stands, drafted a moment before and not yet marked edited.
     expect(reading.recording!.time).toBe("2026-09-03T13:00")
+  })
+
+  it("titles an untitled observation with the title its draft gave, never over one it has, nor a frozen one", async () => {
+    const handOver = (element: CaseEditorElement, title: string) => {
+      const editor = element.shadowRoot!.querySelector("rr0-sighting-editor")! as unknown as HTMLElement
+      const event = new CustomEvent(NARRATIVE_TITLE_EVENT, { detail: { title }, bubbles: true, composed: true, cancelable: true })
+      editor.dispatchEvent(event)
+      return event.defaultPrevented
+    }
+    const untitled = () => ({ ...caseJson(), events: [{ ...caseJson().events[0], title: undefined }, caseJson().events[1]] })
+
+    const element = await open(undefined, untitled())
+    expect(handOver(element, "  Vernoil-le-Fourrier (49), 7 April 2026 ")).toBe(true)
+    expect(element.caseSession!.tracks[0].event.title).toBe("Vernoil-le-Fourrier (49), 7 April 2026")
+    // A second draft does not retitle it: the title is the author's now, to keep or change.
+    expect(handOver(element, "Somewhere else")).toBe(false)
+    expect(element.caseSession!.tracks[0].event.title).toBe("Vernoil-le-Fourrier (49), 7 April 2026")
+    element.remove()
+
+    const titled = await open()
+    expect(handOver(titled, "Vernoil-le-Fourrier (49), 7 April 2026")).toBe(false)
+    expect(titled.caseSession!.tracks[0].event.title).toBe("An account")
+    titled.remove()
+
+    const frozen = untitled()
+    ;(frozen.events[0] as Record<string, unknown>).sealed = true
+    const sealed = await open(undefined, frozen)
+    expect(handOver(sealed, "Vernoil-le-Fourrier (49), 7 April 2026")).toBe(false)
+    expect(sealed.caseSession!.tracks[0].event.title).toBeUndefined()
   })
 
   it("asks an observation for its witness and its date, and a reading for what it reads, its title and its investigator, dated today", async () => {

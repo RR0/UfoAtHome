@@ -65,6 +65,9 @@ export interface NarrativeClaim {
 /** What a provider makes of an account: a recording, why each of its values is there, and what it
  * refused to fill in. */
 export interface NarrativeDraft {
+  /** A neutral title for the observation (where and when), which the case it is drafted in gives its event when it has none (see
+   * NARRATIVE_TITLE_EVENT). Not the recording's: a recording has no title of its own, its case's event has. */
+  title?: string
   /** The recording, filled in as far as the account and honest reasoning reach. Partial still: a
    * field nothing at all bears on is left out rather than invented, and every field that IS here
    * has a claim saying whether the observer said it, it was worked out, or it was guessed. */
@@ -74,10 +77,17 @@ export interface NarrativeDraft {
    * that an unsupported value is written and marked "assumed" rather than withheld: what is left
    * here is what the reconstruction does not even have a shape for. */
   gaps: string[]
+  /** The pages the assistant's reader was refused (`url_not_allowed`: a site closed to robots, or a filtered domain), so that the
+   * editor can say how to get past it: the page's documents, or its text. */
+  closedPages?: string[]
   /** Someone else's identification of what the observer saw, read from the documents: each a reading of this observation, which the
    * case adds beside it (see CaseSession.addReading). The observation itself keeps the observer's own reading. */
   readings?: NarrativeReading[]
 }
+
+/** The event an editor hands a draft's title to the case it is in with (see NarrativeDraft.title): whoever titles the observation with it
+ * cancels it. */
+export const NARRATIVE_TITLE_EVENT = "narrativetitle"
 
 /** The event an editor hands a draft's readings to the case it is in with (see NarrativeReading): whoever adds them cancels it. */
 export const NARRATIVE_READINGS_EVENT = "narrativereadings"

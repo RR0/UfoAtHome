@@ -383,6 +383,91 @@ describe("SightingEditorElement drafting from an account", () => {
     expect(asked[0].pages).toEqual(["https://www.example.org/fr/cas/2026-09-51804"])
   })
 
+  it("sends a page the site's reader reads as a document, and the PDFs it links to as pages", async () => {
+    // A case page closed to the assistant's reader (robots.txt) is read by the site's relay instead; its documents stay open.
+    const element = await mount()
+    answer = () => Promise.resolve({ recording: { id: "case" }, claims: [], gaps: [] })
+    const page = "https://www.cnes-geipan.fr/fr/cas/2026-04-51742"
+    const pdf = "https://www.cnes-geipan.fr/sites/default/files/report.pdf"
+    const relayed = vi.fn().mockResolvedValue(new Response(JSON.stringify({
+      url: page, title: "VERNOIL (49) 07.04.2026", text: "Date d'observation 07/04/2026",
+      documents: [{ url: pdf, label: "Compte rendu", kind: "pdf" }, { url: "https://www.cnes-geipan.fr/sites/default/files/a.jpg", label: "Photo", kind: "image" }]
+    }), { headers: { "content-type": "application/json" } }))
+    globalThis.fetch = relayed as typeof fetch
+    field(element, "narrative-attachments").dispatchEvent(new CustomEvent("filepick", { detail: { url: page } }))
+    type(element, "narrative-key", "sk-test")
+    field<HTMLButtonElement>(element, "narrative-draft").click()
+    await vi.waitFor(() => expect(asked).toHaveLength(1))
+
+    expect(relayed.mock.calls[0][0]).toBe(`/api/read-page?url=${encodeURIComponent(page)}`)
+    expect(asked[0].pages).toEqual([pdf])
+    expect(asked[0].attachments).toHaveLength(1)
+    expect(asked[0].attachments![0]).toMatchObject({ name: page, mediaType: "text/plain" })
+    const text = new TextDecoder().decode(Uint8Array.from(atob(asked[0].attachments![0].data), c => c.charCodeAt(0)))
+    expect(text).toContain("Date d'observation 07/04/2026")
+    expect(text).toContain("- Photo (image): https://www.cnes-geipan.fr/sites/default/files/a.jpg")
+  })
+
+  it("does not draft from a page the site's reader could not read when there is nothing else, and says why as an error", async () => {
+    const element = await mount()
+    answer = () => Promise.resolve({ recording: { id: "case" }, claims: [], gaps: [] })
+    const page = "https://www.cnes-geipan.fr/fr/cas/2026-04-51742?page=42"
+    globalThis.fetch = vi.fn().mockImplementation(() => Promise.resolve(new Response(JSON.stringify({ error: "the site did not answer in time" }),
+      { status: 504, headers: { "content-type": "application/json" } }))) as typeof fetch
+    field(element, "narrative-attachments").dispatchEvent(new CustomEvent("filepick", { detail: { url: page } }))
+    type(element, "narrative-key", "sk-test")
+    field<HTMLButtonElement>(element, "narrative-draft").click()
+    const status = field(element, "narrative-status")
+    await vi.waitFor(() => expect(status.classList.contains("error")).toBe(true))
+
+    expect(asked).toHaveLength(0)
+    expect(status.textContent).toBe(sightingEditorMessages_en.narrativePageUnread
+      .replace("{pages}", "cnes-geipan.fr › 2026-04-51742")
+      .replace("{reason}", sightingEditorMessages_en.narrativeUnreadReasons.timeout.replace("{status}", "504")))
+    expect(field<HTMLButtonElement>(element, "narrative-draft").disabled).toBe(false)
+  })
+
+  it("drafts from what else there is when a page could not be read, and says so beside the result", async () => {
+    const element = await mount()
+    answer = () => Promise.resolve({ recording: { id: "case" }, claims: [], gaps: [] })
+    globalThis.fetch = vi.fn().mockImplementation(() => Promise.resolve(new Response(JSON.stringify({ error: "the site answered 503" }),
+      { status: 502, headers: { "content-type": "application/json" } }))) as typeof fetch
+    field(element, "narrative-attachments").dispatchEvent(new CustomEvent("filepick", { detail: { url: "https://www.cnes-geipan.fr/fr/cas/1" } }))
+    await draft(element, "The account.")
+    await vi.waitFor(() => expect(asked).toHaveLength(1))
+    const unread = await vi.waitFor(() => {
+      const line = field(element, "narrative-status").querySelector(".unread")
+      expect(line).not.toBeNull()
+      return line!
+    })
+
+    expect(unread.textContent).toContain(sightingEditorMessages_en.narrativeUnreadReasons.site.replace("{status}", "502"))
+  })
+
+  it("does not call a page closed when the site's reader read it", async () => {
+    const element = await mount()
+    const page = "https://www.cnes-geipan.fr/fr/cas/2026-04-51742?page=42"
+    answer = () => Promise.resolve({ recording: { id: "case" }, claims: [], gaps: [], closedPages: ["https://www.cnes-geipan.fr/fr/cas/2026-04-51742"] })
+    globalThis.fetch = vi.fn().mockResolvedValue(new Response(JSON.stringify({ url: page, text: "Le cas", documents: [] }),
+      { headers: { "content-type": "application/json" } })) as typeof fetch
+    field(element, "narrative-attachments").dispatchEvent(new CustomEvent("filepick", { detail: { url: page } }))
+    type(element, "narrative-key", "sk-test")
+    field<HTMLButtonElement>(element, "narrative-draft").click()
+    await vi.waitFor(() => expect(field(element, "narrative-status").textContent)
+      .toMatch(new RegExp(`fields written|${sightingEditorMessages_en.narrativeUnchanged}`)))
+
+    expect(field(element, "narrative-status").textContent).not.toContain("robots")
+  })
+
+  it("says which pages the assistant's reader was refused, and how to get past it", async () => {
+    const element = await mount()
+    answer = () => Promise.resolve({ recording: { id: "case" }, claims: [], gaps: [], closedPages: ["https://www.example.org/fr/cas/2026-09-51804"] })
+    await draft(element, "The account.")
+
+    expect(field(element, "narrative-status").textContent).toContain(sightingEditorMessages_en.narrativePagesClosed
+      .replace("{pages}", "example.org › 2026-09-51804"))
+  })
+
   it("writes the source a value rests on into the recording, beside its basis", async () => {
     const element = await mount()
     answer = () => Promise.resolve({
@@ -601,6 +686,17 @@ describe("SightingEditorElement drafting from an account", () => {
 
     expect(field(element, "narrative-report").textContent).toContain("An airliner")
     expect(field(element, "narrative-report").textContent).toMatch(/not added|non ajoutées/)
+  })
+
+  it("hands the draft's title to the case it is in", async () => {
+    const element = await mount()
+    answer = () => Promise.resolve({ title: "Vernoil-le-Fourrier (49), 7 April 2026", recording: { id: "a" }, claims: [], gaps: [] })
+    const titles: string[] = []
+    element.addEventListener("narrativetitle", event => titles.push((event as CustomEvent<{ title: string }>).detail.title))
+
+    await draft(element, "The account.")
+
+    expect(titles).toEqual(["Vernoil-le-Fourrier (49), 7 April 2026"])
   })
 
   it("stays available after a draft, since the account is still there to be reworded", async () => {
