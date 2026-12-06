@@ -1567,7 +1567,7 @@ export class CaseEditorElement extends HTMLElement {
     this.byId("event-item").hidden = session !== undefined && this.listShown
     this.byId("group-events").classList.toggle("one-open", session !== undefined && !this.listShown)
     this.byId("events-count").textContent = session ? String(this.items(session).length) : ""
-    this.caseTitle.show(session ? String((session.json as Record<string, unknown>).title ?? "") : "", this.messages.caseTitle, this.messages.titleHint)
+    this.caseTitle.show(session ? this.said.read((session.json as Record<string, unknown>).title as never) ?? "" : "", this.messages.caseTitle, this.messages.titleHint)
     if (!session) return
     const events = this.eventsInTime(session)
     this.renderEvents(session, events)
@@ -2458,8 +2458,10 @@ export class CaseEditorElement extends HTMLElement {
   private writeCaseField(field: "id" | "title" | "time", value: string): void {
     const json = this.session?.json as Record<string, unknown> | undefined
     if (!json) return
-    if (value.trim() === "") delete json[field]
-    else json[field] = value
+    // A title may be said in several languages (see SaidText): the one read is the one written, the others kept.
+    const written = field === "title" ? this.said.write(json.title as never, value, this.language) : value.trim() === "" ? undefined : value
+    if (written === undefined || written === "") delete json[field]
+    else json[field] = written
     this.session?.touch()
     this.scheduleDirtyCheck()
   }

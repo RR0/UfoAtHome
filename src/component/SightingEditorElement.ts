@@ -8017,7 +8017,7 @@ export class SightingEditorElement extends HTMLElement {
         const place = event.place?.[0]
         if (!place || event.time?.year === undefined || event.time.hour === undefined) return undefined
         const date = sightingTimeToDate(event.time, place.lng, event.utcOffsetHours)
-        return date ? { date, observer: { lat: place.lat, lng: place.lng, elevationM: this.groundElevationM ?? 0 } } : undefined
+        return date ? { date, observer: { lat: place.lat, lng: place.lng, elevationM: this.groundElevationM ?? 0 }, utcOffsetHours: event.utcOffsetHours ?? Math.round(place.lng / 15) } : undefined
       },
       limitAt: sunAltitudeDeg => visibleMagnitudeLimit(sunAltitudeDeg, this.instrumentGain()),
       fieldLabels: () => ({ time: label(start), heading: label(this.headingInput), size: label(this.apparentWidthInput), duration: label(this.durationInput) }),

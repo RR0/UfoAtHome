@@ -1912,7 +1912,7 @@ export class SightingElement extends HTMLElement {
     this.infoObservationList.innerHTML = ""
     if (entry) {
       // The case always: the strip reads a recording, and a recording does not name its case.
-      const caseTitle = this.caseSource && (this.caseSource.json.title ?? this.caseSource.json.id)
+      const caseTitle = this.caseSource && (this.said.read(this.caseSource.json.title as SaidText | undefined) ?? this.caseSource.json.id)
       if (caseTitle) {
         this.appendInfoRow(this.infoObservationList, (this.messages?.case ?? ""), caseTitle)
       }

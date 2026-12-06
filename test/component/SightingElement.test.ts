@@ -714,6 +714,17 @@ describe("SightingElement", () => {
     expect(rows()).not.toContain("A case")
   })
 
+  it("names the case by its title in the reader's language when the case says it in several", async () => {
+    const johnUrl = new URL("john.json", location.href).href
+    stubFetch({ "case.json": { id: "Case", title: { en: "Phantom airships", fr: "Dirigeables fantômes" }, events: [sightingEvent("john.json")] }, [johnUrl]: johnSighting, "john.json": johnSighting })
+    const element = await connect("case.json")
+    const shadow = element.shadowRoot!
+    ;(shadow.getElementById("info-button") as HTMLButtonElement).click()
+    const rows = [...shadow.querySelectorAll("#info-observation-list dd")].map(dd => dd.textContent!)
+    expect(rows).toContain("Phantom airships")
+    expect(rows).not.toContain("[object Object]")
+  })
+
   it("reads a case's recordings as sitting BESIDE it, not beside the page — which is what lets one case file serve two hosts unchanged", async () => {
     // The same case is read from its rr0.org dossier's own page and from this site's player: resolved
     // against the page, the second would look for /play/observer-chiles.json.

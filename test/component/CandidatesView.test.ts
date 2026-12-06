@@ -56,6 +56,18 @@ function make(aim: { azimuthDeg: number, altitudeDeg: number }, extra: Record<st
 }
 
 describe("CandidatesView", () => {
+  it("shows a moved time and date on the observer's clock, not on the reader's", () => {
+    // 20:30 at Chicago on 1897-04-09, Central standard time: 02:30 UTC on the 10th.
+    const at = new Date(Date.UTC(1897, 3, 10, 2, 30))
+    const { view } = make({ azimuthDeg: 90, altitudeDeg: 2 }, { start: () => ({ date: at, observer: { lat: 42.05, lng: -87.68, elevationM: 0 }, utcOffsetHours: -6 }) })
+    const values = (moved: Record<string, unknown>) => (view as unknown as { values(moved: unknown): [string, string] }).values(moved)
+    const [stated, variant] = values({ field: "time", stated: 0, variant: -9, parameter: "clock", amount: -9 })
+    expect(stated).toMatch(/0?8:30|20:30/)
+    expect(variant).toMatch(/0?8:21|20:21/)
+    const [day] = values({ field: "date", stated: 0, variant: 1, parameter: "date", amount: 1 })
+    expect(day).toMatch(/9/)
+  })
+
   it("finds Venus compatible with consolidated biases when the account puts the light a little higher and turned, and shows that variant", () => {
     const { view, card, section, heading } = make({ azimuthDeg: venus.azimuthDeg - 20, altitudeDeg: venus.altitudeDeg * 1.5 })
     view.refresh()

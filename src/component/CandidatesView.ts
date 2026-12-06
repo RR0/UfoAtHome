@@ -24,7 +24,9 @@ export interface CandidatesHost {
   model(): ErrorModel
   conditions(): WitnessConditions | undefined
   /** When and where the observation began, or undefined when the recording does not say. */
-  start(): { date: Date, observer: { lat: number, lng: number, elevationM: number } } | undefined
+  /** The observation's start, where it was seen from, and the legal time it was told in (hours east of UTC), which a moved time or date
+   * is shown in: the observer's clock, not the reader's. */
+  start(): { date: Date, observer: { lat: number, lng: number, elevationM: number }, utcOffsetHours?: number } | undefined
   /** The faintest magnitude seen with the Sun at that altitude, through the recording's instrument. */
   limitAt(sunAltitudeDeg: number): number
   /** The labels of the fields a variant moves, to strike what the account says beside what the variant reads. */
@@ -743,13 +745,13 @@ export class CandidatesView {
     if (moved.field === "time") {
       const start = this.host.start()
       if (!start) return ["", ""]
-      const at = (date: Date) => date.toLocaleTimeString(document.documentElement.lang || undefined, { hour: "2-digit", minute: "2-digit" })
+      const at = (date: Date) => this.local(date, start.utcOffsetHours).toLocaleTimeString(document.documentElement.lang || undefined, { hour: "2-digit", minute: "2-digit", timeZone: "UTC" })
       return [at(start.date), at(new Date(start.date.getTime() + moved.variant * 60_000))]
     }
     if (moved.field === "date") {
       const start = this.host.start()
       if (!start) return ["", ""]
-      const on = (date: Date) => date.toLocaleDateString(document.documentElement.lang || undefined, { day: "numeric", month: "short" })
+      const on = (date: Date) => this.local(date, start.utcOffsetHours).toLocaleDateString(document.documentElement.lang || undefined, { day: "numeric", month: "short", timeZone: "UTC" })
       return [on(start.date), on(new Date(start.date.getTime() + moved.variant * 86_400_000))]
     }
     if (moved.field === "duration") {
@@ -758,6 +760,12 @@ export class CandidatesView {
     }
     const degrees = (value: number) => `${this.number(WitnessError.rounded(value))}°`
     return [degrees(moved.stated), degrees(moved.variant)]
+  }
+
+  /** `date` moved by the observation's offset, to be read as UTC: its wall-clock time where it was seen (the reader's own zone when unknown). */
+  private local(date: Date, utcOffsetHours: number | undefined): Date {
+    const offset = utcOffsetHours ?? -date.getTimezoneOffset() / 60
+    return new Date(date.getTime() + offset * 3_600_000)
   }
 
   private number(value: number): string {

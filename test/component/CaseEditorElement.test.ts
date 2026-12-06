@@ -496,6 +496,15 @@ describe("CaseEditorElement", () => {
     expect(json.time).toBe("1950")
   })
 
+  it("shows a case title said in several languages in the editor's, and writes an edit there without losing the others", async () => {
+    const element = await open(undefined, { id: "X", title: { en: "Phantom airships", fr: "Dirigeables fantômes" } })
+    const root = element.shadowRoot!
+    expect(root.getElementById("case-heading")!.textContent).toBe("Phantom airships")
+    root.getElementById("case-heading")!.textContent = "The phantom airships"
+    root.getElementById("case-heading")!.dispatchEvent(new Event("input"))
+    expect((element.caseSession!.json as unknown as Record<string, unknown>).title).toEqual({ en: "The phantom airships", fr: "Dirigeables fantômes" })
+  })
+
   it("adds a blank observation to the case and opens it", async () => {
     const element = await open()
     const { add, select, field } = parts(element)
