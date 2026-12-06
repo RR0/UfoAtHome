@@ -442,13 +442,14 @@ describe("CaseEditorElement", () => {
   it("adds the readings a draft gave beside the observation on show, staying on it, and says it did", async () => {
     const element = await open()
     const { select } = parts(element)
-    const editor = element.shadowRoot!.querySelector("rr0-sighting-editor")!
+    const editor = element.shadowRoot!.querySelector("rr0-sighting-editor")! as unknown as { sightingData: Record<string, unknown> }
+    editor.sightingData = { ...editor.sightingData, time: "2026-09-03T13:00" }
     const body = { id: "aircraft", model: { id: "amvlab-a320" }, track: [{ t: 0, azimuthDeg: 0, altitudeDeg: 20, distanceM: 16000 }] }
     const event = new CustomEvent(NARRATIVE_READINGS_EVENT, {
       detail: { readings: [{ title: "An airliner", by: "The investigator", time: "2026-09-20", interpretation: { bodies: [body] } }] },
       bubbles: true, composed: true, cancelable: true
     })
-    editor.dispatchEvent(event)
+    ;(editor as unknown as HTMLElement).dispatchEvent(event)
 
     expect(event.defaultPrevented).toBe(true)
     expect([...select.options]).toHaveLength(3)
@@ -456,6 +457,8 @@ describe("CaseEditorElement", () => {
     const reading = element.caseSession!.tracks.at(-1)!
     expect(reading.event).toMatchObject({ interpretationOf: "x", time: "2026-09-20", title: "An airliner", by: [{ title: "The investigator" }] })
     expect(reading.recording!.interpretation).toEqual({ title: "An airliner", bodies: [body] })
+    // In the observation's scene as it stands, drafted a moment before and not yet marked edited.
+    expect(reading.recording!.time).toBe("2026-09-03T13:00")
   })
 
   it("asks an observation for its witness and its date, and a reading for what it reads, its title and its investigator, dated today", async () => {

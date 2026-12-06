@@ -1076,9 +1076,11 @@ export class CaseEditorElement extends HTMLElement {
     const session = this.session
     const account = this.current
     if (!session || !account || account.kind !== "observer" || this.currentInterview) return false
-    // The observation as drafted, which the readings take their scene from.
-    this.commit()
-    if (!account.recording) return false
+    // The observation as drafted, which the readings take their scene from: kept whether or not the editor has yet marked itself edited,
+    // which it does only once the draft's change has settled. Kept only when edited, the readings took the blank observation's scene:
+    // no time, no place, no look, nothing to render.
+    if (CaseSession.sealed(account.event)) return false
+    this.session!.keep(account, this.editor.sightingData)
     for (const drafted of readings) {
       const reading = session.addReading(account, drafted.time ?? this.today(), drafted.title, drafted.by ? [{ title: drafted.by }] : undefined)
       reading.recording!.interpretation = {
