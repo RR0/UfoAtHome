@@ -251,7 +251,7 @@ const observer = {
     es: "En la tarde del 11 de mayo de 1950, Evelyn Trent da de comer a los conejos en el patio de la granja cuando ve un objeto al nordeste y llama a su marido Paul. Él va a buscar la cámara, una Roamer 1 ya cargada, hace una primera fotografía (MM1) del objeto que viene hacia ellos, rebobina, da un paso a su derecha cuando el objeto \"gira hacia el noroeste\" y hace la segunda (MM2), todo en unos 30 segundos. El objeto es \"plateado con algo de bronce\", sin ruido ni humo; se habría alejado rápido hacia el oeste. Aquí, lo que muestran las dos copias: un disco oscuro de 1,6° de ancho, sobre dos cables eléctricos.",
     it: "La sera dell'11 maggio 1950, Evelyn Trent dà da mangiare ai conigli nel cortile della fattoria quando vede un oggetto a nord-est e chiama il marito Paul. Lui va a prendere la macchina fotografica, una Roamer 1 già carica, scatta una prima fotografia (MM1) dell'oggetto che viene verso di loro, riavvolge, fa un passo a destra quando l'oggetto \"gira verso nord-ovest\" e scatta la seconda (MM2), il tutto in circa 30 secondi. L'oggetto è \"argenteo con un po' di bronzo\", senza rumore né fumo; si sarebbe allontanato veloce verso ovest. Qui, ciò che mostrano le due stampe: un disco scuro largo 1,6°, sopra due fili elettrici."
   },
-  tags: ["photograph", "aerial observation", "McMinnville", "Condon 46"],
+  tags: ["photograph", "McMinnville", "Condon 46"],
   sources: [
     {
       type: "article",

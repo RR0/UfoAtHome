@@ -563,7 +563,7 @@ def build():
     return {
         "version": 5,
         "id": "2026-08-11-SaintLo",
-        "tags": ["aerial observation"],
+        "tags": ["night sky"],
         "summaryTime": 1.5,                  # the card of a shared link: the wing wide, banked, and followed by the eye (the first moment is a small light off to the side)
         "time": "2026-08-11T02:30~",
         "utcOffsetHours": stated(2, "derived", "Central European Summer Time on 2026-08-11"),

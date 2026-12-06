@@ -103,6 +103,8 @@ export class RecordingRules {
       file: `\`tags\` are stored in English whatever the account's language, because two recordings that share
    a tag have to match on it. Reuse the vocabulary already in use where it fits ({tags}); pass
    classification codes and case references through unchanged ("RR3", "NL", "GEIPAN D1").
+   \`aerial observation\` is for an observer who was in the air (a pilot, a passenger, a camera on an aircraft), never for
+   something seen in the sky from the ground, which every sighting is.
    \`paralysis\` changes the replay (the view is held still): use it only when the account says the
    observer could not move.`
     },

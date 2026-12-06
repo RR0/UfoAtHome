@@ -9,6 +9,10 @@ describe("RecordingRules", () => {
     expect([...RecordingRules.KNOWN_TAGS].sort()).toEqual(Object.keys(tagNames_fr).sort())
   })
 
+  it("keeps 'aerial observation' for an observer who was in the air", () => {
+    expect(RecordingRules.text()).toMatch(/`aerial observation` is for an observer who was in the air[^]*never for\s+something seen in the sky from the ground/)
+  })
+
   it("numbers the rules from one, with no placeholder left", () => {
     const text = RecordingRules.text()
     expect(text.startsWith("1. ")).toBe(true)
