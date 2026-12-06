@@ -28,6 +28,16 @@ describe("DemoSectionPage", () => {
     expect(html).toContain('<figure class="demo-card" id="aircraft"')
   })
 
+  it("ends each card's description with its recording's tags, as chips in the reader's language that lead to the demos sharing one", () => {
+    const sightings = catalogue.sections.find(section => section.id === "sightings")!
+    const tagged = new DemoSectionPage(sightings, catalogue, undefined, src => src.includes("vernoil") ? ["aerial observation", "video", "GEIPAN A"] : [])
+    const card = tagged.render("fr").split('<figure class="demo-card" id="vernoil-2026"')[1]!.split("</figure>")[0]!
+    expect(card).toMatch(/<p>[^<]+ <span class="demo-card-tags"><a class="tag-chip" href="\?tag=aerial%20observation" data-tag="aerial observation">observation aérienne<\/a>/)
+    expect(card).toContain('data-tag="GEIPAN A">GEIPAN A</a></span></p>')
+    expect(tagged.render("en")).toContain('data-tag="aerial observation">aerial observation</a>')
+    expect(html).not.toContain("demo-card-tags")
+  })
+
   it("shows each card as its cover until the mouse goes over it, nothing of the player loaded before", () => {
     const covered = catalogue.sections.map(section => new DemoSectionPage(section, catalogue, src => `/covers${src}.jpg`))
     const page = covered[0].render("fr")

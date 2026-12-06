@@ -78,10 +78,22 @@ const listed = matching => resultBox.replaceChildren(...matching.map(entry => {
   title.textContent = entry.title
   const blurb = document.createElement("p")
   blurb.textContent = entry.blurb
+  // Its tags at the end of its description, as on its card (see DemoTags); not links here, the whole result being one.
+  if (entry.tagNames.length) {
+    const tags = document.createElement("span")
+    tags.className = "demo-card-tags"
+    tags.append(...entry.tagNames.map(name => {
+      const chip = document.createElement("span")
+      chip.className = "tag-chip"
+      chip.textContent = name
+      return chip
+    }))
+    blurb.append(" ", tags)
+  }
   const meta = document.createElement("p")
   meta.className = "demo-meta"
-  meta.textContent = [entry.date, ...entry.tags].filter(Boolean).join(" · ")
-  link.append(title, blurb, meta)
+  meta.textContent = entry.date ?? ""
+  link.append(title, blurb, ...(entry.date ? [meta] : []))
   return link
 }))
 
@@ -120,7 +132,8 @@ const load = async () => {
   if (!response.ok) return
   entries = (await response.json())
     .filter(entry => !section || entry.section === section)
-    .map(entry => ({ ...entry, haystack: fold([entry.title, entry.blurb, entry.date ?? "", ...entry.tags].join(" ")) }))
+    .map(entry => ({ ...entry, haystack: fold([entry.title, entry.blurb, entry.date ?? "", ...entry.tags, ...entry.tagNames].join(" ")) }))
+  const tagName = new Map(entries.flatMap(entry => entry.tags.map((tag, index) => [tag, entry.tagNames[index] ?? tag])))
   const counts = new Map()
   for (const entry of entries) for (const tag of entry.tags) counts.set(tag, (counts.get(tag) ?? 0) + 1)
   // A tag on one demo only is found by typing it, and so is an rr0.org classification; offering all of them as chips would bury the few that
@@ -131,7 +144,7 @@ const load = async () => {
     chip.type = "button"
     chip.className = "tag-chip"
     chip.dataset.tag = tag
-    chip.append(tag + " ")
+    chip.append((tagName.get(tag) ?? tag) + " ")
     const number = document.createElement("span")
     number.className = "tag-count"
     number.textContent = "(" + count + ")"

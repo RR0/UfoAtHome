@@ -3,6 +3,7 @@ import { join } from "node:path"
 import type { DemoCatalogue, DemoSectionId } from "./DemoCatalogue.js"
 import { demoPlayUrl } from "./DemoCatalogue.js"
 import { SITE_LANGUAGES, type SiteLanguage } from "../SitePage.js"
+import { DemoTags } from "./DemoTags.js"
 import { parseEdtfTime } from "../../src/engine/model/Sighting.js"
 import { FormatVersion } from "../../src/engine/persistence/FormatVersion.js"
 
@@ -18,6 +19,8 @@ export interface DemoIndexEntry {
   readonly date?: string
   /** The recording's own `tags`: the demo is categorised where it is defined, not in a list kept beside it. */
   readonly tags: readonly string[]
+  /** The same tags as the reader calls them (see DemoTags), in the same order: what the chips say, and what can be typed to find them. */
+  readonly tagNames: readonly string[]
 }
 
 /**
@@ -51,7 +54,8 @@ export class DemoIndex {
             title: demo.title[language],
             blurb: demo.blurb[language],
             ...(date ? { date } : {}),
-            tags
+            tags,
+            tagNames: tags.map(tag => DemoTags.name(tag, language))
           })
         }
       }

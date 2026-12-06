@@ -117,11 +117,21 @@ class SiteBuilder {
     }
   }
 
+  /** The tags a demo's recording carries, as stored (see DemoTags), none when it cannot be read. */
+  private tagsOf(src: string): readonly string[] {
+    try {
+      const json = JSON.parse(readFileSync(join(this.root, "public", src), "utf8")) as { tags?: unknown }
+      return Array.isArray(json.tags) ? json.tags.filter((tag): tag is string => typeof tag === "string") : []
+    } catch {
+      return []
+    }
+  }
+
   async build(): Promise<void> {
     const version = JSON.parse(await readFile(join(this.root, "package.json"), "utf8")).version as string
     const example = await readFile(join(this.root, "public", "demo-data", "example-minimal.json"), "utf8")
     this.pages = [
-      new HomePage(), new PlayerPage(), new EditorPage(), new AppPage(), new DemosPage(), ...new DemoCatalogue().sections.map(section => new DemoSectionPage(section, new DemoCatalogue(), src => this.coverOf(src))), new DocsPage(),
+      new HomePage(), new PlayerPage(), new EditorPage(), new AppPage(), new DemosPage(), ...new DemoCatalogue().sections.map(section => new DemoSectionPage(section, new DemoCatalogue(), src => this.coverOf(src), src => this.tagsOf(src))), new DocsPage(),
       // The documentation pages sit under the hub above and stay out of the navigation, which names
       // only it — see DocsSection for why they are split by question rather than by subject.
       new DocsCreatePage(), new DocsCreateEventPage("interpretation"), new DocsCreateEventPage("interview"), new DocsCasePage(), new DocsFormatPage(example.trim()), new DocsFormatContextPage(), new DocsFormatTimelinePage(), new DocsFormatReadingsPage(), new DocsFormatComponentsPage(), new DocsFormatSourcesPage(), new DocsInterviewPage(), new DocsSharePage(), new DocsModulesPage(), new DocsInstallPage(), new DocsWitnessPage(),

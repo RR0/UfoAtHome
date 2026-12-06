@@ -1,5 +1,6 @@
 import { DemoCatalogue, demoPlayUrl, type DemoSection } from "./DemoCatalogue.js"
 import { DemoSearch } from "./DemoSearch.js"
+import { DemoTags } from "./DemoTags.js"
 import type { PageMeta, SiteLanguage, SitePage } from "../SitePage.js"
 
 /**
@@ -21,8 +22,10 @@ export class DemoSectionPage implements SitePage {
   /**
    * @param coverOf The cover picture a demo's recording states (its `image`), by the recording's `src`, as the page links it; undefined
    * when it has none. Read by the build, which has the files (see SiteBuilder.coverOf).
+   * @param tagsOf The tags a demo's recording carries, by its `src`, shown as chips at the end of its description (see DemoTags).
    */
-  constructor(private readonly section: DemoSection, catalogue: DemoCatalogue, private readonly coverOf: (src: string) => string | undefined = () => undefined) {
+  constructor(private readonly section: DemoSection, catalogue: DemoCatalogue, private readonly coverOf: (src: string) => string | undefined = () => undefined,
+              private readonly tagsOf: (src: string) => readonly string[] = () => []) {
     this.groups = catalogue.groups.filter(group => group.section === section.id)
     this.meta = {
       slug: `demos/${section.id}`,
@@ -173,7 +176,7 @@ ${DemoSearch.script(language, this.section.id)}`
           <div class="demo-mount">${mount}</div>
           <figcaption>
             <h3 id="${demo.id}-title"><a href="${played}">${demo.title[language]}</a></h3>
-            <p>${demo.blurb[language]}</p>
+            <p>${demo.blurb[language]}${DemoTags.chips(this.tagsOf(demo.src), language)}</p>
           </figcaption>
         </figure>`
         }).join("\n        ")}
