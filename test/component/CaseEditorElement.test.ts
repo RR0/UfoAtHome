@@ -827,9 +827,9 @@ describe("CaseEditorElement's events", () => {
     await wait()
   }
 
-  it("offers an account as 'Observation of' and an interview as 'Interview of', the witness it names", async () => {
+  it("offers an account by its title alone and an interview as 'Interview of', the witness it names", async () => {
     const element = await open(undefined, interviewed())
-    expect([...parts(element).select.options].map(option => option.textContent)).toEqual(["Sighting of An account", "Interview of An account"])
+    expect([...parts(element).select.options].map(option => option.textContent)).toEqual(["An account", "Interview of An account"])
   })
 
   it("tells apart the interviews of a witness heard more than once, by their own titles", async () => {
@@ -838,7 +838,7 @@ describe("CaseEditorElement's events", () => {
     const element = await open(undefined, twice)
     await wait()
     expect([...parts(element).select.options].map(option => option.textContent))
-      .toEqual(["Sighting of An account", "Interview of An account (Video interview)", "Interview of An account (Letter)"])
+      .toEqual(["An account", "Interview of An account (Video interview)", "Interview of An account (Letter)"])
   })
 
   const withPassages = () => {
@@ -1453,7 +1453,7 @@ describe("CaseEditorElement's events", () => {
     expect(element.caseSession!.json.id).toBe("X")
     await load("https://example.org/other/case.json")
     expect(element.caseSession!.json.id).toBe("Other")
-    expect([...parts(element).select.options].map(option => option.textContent)).toEqual(["Sighting of Other witness"])
+    expect([...parts(element).select.options].map(option => option.textContent)).toEqual(["Other witness"])
   })
 
   it("asks before it loads a case over changes not exported, and loads nothing if the author declines", async () => {

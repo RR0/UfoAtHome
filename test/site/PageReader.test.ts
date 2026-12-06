@@ -112,9 +112,18 @@ describe("CasePages", () => {
 
     const resolved = await CasePages.resolve(["https://www.cnes-geipan.fr/fr/cas/1"], () => Promise.resolve({ reason: "timeout" as const, status: 504 }))
     expect(resolved).toEqual({
-      pages: ["https://www.cnes-geipan.fr/fr/cas/1"], documents: [], unread: [{ url: "https://www.cnes-geipan.fr/fr/cas/1", reason: "timeout", status: 504 }]
+      pages: ["https://www.cnes-geipan.fr/fr/cas/1"], documents: [], titles: [], unread: [{ url: "https://www.cnes-geipan.fr/fr/cas/1", reason: "timeout", status: 504 }]
     })
     vi.unstubAllGlobals()
+  })
+
+  it("names the observation after a page read, its title without the site's name", async () => {
+    expect(CasePages.titleOf("VERNOIL-LE-FOURRIER (49) 07.04.2026 | GEIPAN")).toBe("VERNOIL-LE-FOURRIER (49) 07.04.2026")
+    expect(CasePages.titleOf("  Saint-Lô - 1954 ")).toBe("Saint-Lô - 1954")
+    expect(CasePages.titleOf(" | ")).toBeUndefined()
+    expect(CasePages.titleOf(undefined)).toBeUndefined()
+    const resolved = await CasePages.resolve(["https://www.cnes-geipan.fr/fr/cas/2026-04-51742"], url => Promise.resolve(PageReader.extract(CASE, url)))
+    expect(resolved.titles).toEqual(["VERNOIL-LE-FOURRIER (49) 07.04.2026"])
   })
 
   it("takes a page with or without www., query or trailing slash as the same page", () => {

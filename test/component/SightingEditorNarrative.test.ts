@@ -408,6 +408,23 @@ describe("SightingEditorElement drafting from an account", () => {
     expect(text).toContain("- Photo (image): https://www.cnes-geipan.fr/sites/default/files/a.jpg")
   })
 
+  it("names the observation after the case page it read, before the title the assistant gives", async () => {
+    const element = await mount()
+    answer = () => Promise.resolve({ title: "Vernoil-le-Fourrier (49), 7 April 2026", recording: { id: "case" }, claims: [], gaps: [] })
+    const page = "https://www.cnes-geipan.fr/fr/cas/2026-04-51742"
+    globalThis.fetch = vi.fn().mockResolvedValue(new Response(JSON.stringify({
+      url: page, title: "VERNOIL-LE-FOURRIER (49) 07.04.2026 | GEIPAN", text: "Classification A", documents: []
+    }), { headers: { "content-type": "application/json" } })) as typeof fetch
+    const titles: string[] = []
+    element.addEventListener("narrativetitle", event => titles.push((event as CustomEvent<{ title: string }>).detail.title))
+    field(element, "narrative-attachments").dispatchEvent(new CustomEvent("filepick", { detail: { url: page } }))
+    type(element, "narrative-key", "sk-test")
+    field<HTMLButtonElement>(element, "narrative-draft").click()
+    await vi.waitFor(() => expect(titles).toHaveLength(1))
+
+    expect(titles).toEqual(["VERNOIL-LE-FOURRIER (49) 07.04.2026"])
+  })
+
   it("does not draft from a page the site's reader could not read when there is nothing else, and says why as an error", async () => {
     const element = await mount()
     answer = () => Promise.resolve({ recording: { id: "case" }, claims: [], gaps: [] })

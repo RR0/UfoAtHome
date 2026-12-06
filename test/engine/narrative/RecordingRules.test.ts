@@ -39,6 +39,8 @@ describe("RecordingRules", () => {
     const file = RecordingRules.text()
     expect(file).toContain("`observer` says who saw it, and is always written")
     expect(file).toMatch(/a\s+private person is never named/)
+    // "The witness" names no one: the observation is shown by its own title rather than as "the witness's".
+    expect(file).toMatch(/a lone witness the case calls only "the witness" gets no\s+`title`/)
     const fields = Object.keys((schema as Record<string, { fields?: Record<string, unknown> }>).observer.fields ?? {})
     for (const field of ["title", "firstNames", "lastName", "gender"]) {
       expect(fields).toContain(field)

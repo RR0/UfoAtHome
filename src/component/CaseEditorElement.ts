@@ -1499,8 +1499,9 @@ export class CaseEditorElement extends HTMLElement {
       return several && own ? `${said} (${own})` : said
     }
     const track = item.track!
-    const label = this.labelOf(track, index)
-    return track.kind === "observer" && !chipped ? `${this.messages.accountOf} ${label}` : label
+    // An observation is called by its title alone: "Observation of" a title, or of "the witness", said nothing an observation does not
+    // (dicté 2026-12-06).
+    return this.labelOf(track, index)
   }
 
   /** Shows an interview of the case where the recording was: the picker is then on it, and no recording is. */

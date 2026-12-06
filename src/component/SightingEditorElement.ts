@@ -859,6 +859,8 @@ export class SightingEditorElement extends HTMLElement {
   private narrativePages: string[] = []
   /** The pages the last draft had read by the site's reader (see CasePages): the assistant's own refusal of one of them is no news. */
   private narrativeReadPages: string[] = []
+  /** The title of the first page the last draft had read (see CasePages.titleOf): the observation's title before the assistant's. */
+  private narrativePageTitle: string | undefined
   /** The pages the site's reader should have read for the last draft and could not, with why (a site that did not answer in time). */
   private narrativeUnreadPages: UnreadPage[] = []
   /** What a draft in flight is doing, and since when: the status line says both, the time ticking. */
@@ -3530,6 +3532,7 @@ export class SightingEditorElement extends HTMLElement {
         return CasePages.read(url, abort.signal)
       })
       this.narrativeReadPages = read.documents.map(document => document.name)
+      this.narrativePageTitle = read.titles[0]
       this.narrativeUnreadPages = read.unread
       // Nothing left to draft from but pages that could not be read: no call, and the reason said as the error it is. A draft from an
       // address alone would only make up a recording from the address.
@@ -3618,9 +3621,11 @@ export class SightingEditorElement extends HTMLElement {
    * recording has no title of its own (its case's event has): alone, the editor has nowhere to put it.
    */
   private handOverTitle(draft: NarrativeDraft): void {
-    if (!draft.title) return
+    // The case page's own title names the observation as its investigators do; the assistant's only where no page was read.
+    const title = this.narrativePageTitle ?? draft.title
+    if (!title) return
     this.dispatchEvent(new CustomEvent(NARRATIVE_TITLE_EVENT, {
-      detail: { title: draft.title }, bubbles: true, composed: true, cancelable: true
+      detail: { title }, bubbles: true, composed: true, cancelable: true
     }))
   }
 

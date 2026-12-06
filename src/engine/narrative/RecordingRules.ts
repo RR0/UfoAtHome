@@ -148,8 +148,9 @@ export class RecordingRules {
     },
     {
       file: `\`observer\` says who saw it, and is always written, as far as the published case file shows and no further: a
-   private person is never named. \`title\` is their initials when the documents give them ("R. M."), otherwise the case's own
-   anonymised label ("Témoin 1", "the witness"); \`firstNames\` and \`lastName\` hold a name, or its initials, only for someone
+   private person is never named. \`title\` is their initials when the documents give them ("R. M."), or the label that tells
+   them apart from the case's other witnesses ("Témoin 2"); a lone witness the case calls only "the witness" gets no
+   \`title\` (the observation is shown by its own title then, not as "the witness's"); \`firstNames\` and \`lastName\` hold a name, or its initials, only for someone
    already public or who agreed to be named. \`gender\` ("male", "female") when the documents state it or the observer's own
    words show it, marked "derived" then. Their age and occupation go in \`account\` (\`observerAgeYears\`, \`observerOccupation\`
    in their words, \`observerOccupationKind\`), only when the documents give them.`

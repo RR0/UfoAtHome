@@ -689,8 +689,8 @@ export class SightingElement extends HTMLElement {
     // least says what it is. `/demo-data/sky-test-halos.json` as a observer's name said nothing
     // and looked like a fault.
     // A recording that names nobody (a dashcam, a security camera) is told by what the case calls it, when it calls it anything.
-    const names = entries.map((entry, index) => this.observerDisplayName(this.plain(entry).observer)
-      ?? this.caseTitleOf(entry) ?? (this.messages?.unnamedObserver ?? "").replace("{n}", String(index + 1)))
+    const names = entries.map((entry, index) => this.observerName(this.plain(entry).observer) ?? this.caseTitleOf(entry)
+      ?? this.plain(entry).observer?.id ?? (this.messages?.unnamedObserver ?? "").replace("{n}", String(index + 1)))
     for (const [index, entry] of entries.entries()) {
       const option = document.createElement("option")
       option.value = entry.src
@@ -920,7 +920,7 @@ export class SightingElement extends HTMLElement {
     }
     add(this.shareScope, CASE_SCOPE, (this.messages?.shareScopeCase ?? ""))
     for (const entry of this.entries) {
-      const name = this.observerDisplayName(this.plain(entry).observer) ?? this.caseTitleOf(entry)
+      const name = this.observerName(this.plain(entry).observer) ?? this.caseTitleOf(entry) ?? this.plain(entry).observer?.id
         ?? (this.messages?.unnamedObserver ?? "").replace("{n}", String(this.entries.indexOf(entry) + 1))
       add(this.shareScope, entry.src, name)
       add(this.shareOpens, entry.src, name)
@@ -1455,7 +1455,12 @@ export class SightingElement extends HTMLElement {
    */
   private updateAccountLine(): void {
     const entry = this.entries.find(e => e.src === this.currentSrc)
-    const name = entry ? this.observerDisplayName(this.plain(entry).observer) : undefined
+    // A witness the case does not name (a lone "witness") is no name: the observation is then said by its own title, not as
+    // "the witness's" observation, which says nothing an observation does not (dicté 2026-12-06).
+    const own = entry ? this.observerName(this.plain(entry).observer) : undefined
+    const titled = entry && own === undefined ? this.caseTitleOf(entry) : undefined
+    const name = own ?? titled ?? (entry ? this.plain(entry).observer?.id : undefined)
+    this.accountPrefix.hidden = titled !== undefined
     // With several listed, the picker is the point even where one of them is unnamed.
     const named = name !== undefined || this.entries.length > 1
     this.accountElement.hidden = !named
@@ -1469,7 +1474,7 @@ export class SightingElement extends HTMLElement {
     this.caseOfElement.hidden = !inCase
     this.caseOfElement.textContent = inCase ? `${this.messages?.case ?? ""} ${inCase}` : ""
     // A film of the recording is saved under what this line says (see SceneElement.filmName).
-    const account = name !== undefined ? `${this.messages?.accountBy ?? ""} ${name}`.trim() : undefined
+    const account = titled ?? (name !== undefined ? `${this.messages?.accountBy ?? ""} ${name}`.trim() : undefined)
     this.sceneElement.filmName = [inCase || undefined, account].filter(Boolean).join(" - ") || undefined
     this.editLink.hidden = !this.currentSrc
     this.editLink.href = this.editorUrl()
@@ -1496,9 +1501,14 @@ export class SightingElement extends HTMLElement {
   }
 
   private observerDisplayName(observer?: People): string | undefined {
+    return this.observerName(observer) ?? observer?.id
+  }
+
+  /** What the observer is called, by their title or their name: an id is not a name. */
+  private observerName(observer?: People): string | undefined {
     if (!observer) return undefined
     const fullName = [...(observer.firstNames ?? []), observer.lastName].filter(Boolean).join(" ")
-    return this.said.read(observer.title) || fullName || observer.id
+    return this.said.read(observer.title) || fullName || undefined
   }
 
   /**

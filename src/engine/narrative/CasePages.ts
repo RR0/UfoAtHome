@@ -28,6 +28,9 @@ export interface ResolvedPages {
   documents: CasePageDocument[]
   /** The pages the reader should have read and could not, with why: said to the author, since the assistant may not read them either. */
   unread: UnreadPage[]
+  /** The titles of the pages read, as their sites give them without the site's own name (see CasePages.titleOf): what the observation
+   * is called, a case page's title being the case's own name for it ("VERNOIL-LE-FOURRIER (49) 07.04.2026"). */
+  titles: string[]
 }
 
 /**
@@ -84,7 +87,7 @@ export class CasePages {
 
   /** The pages, each read where it can be. `read` is the reader (CasePages.read, but for a test). */
   static async resolve(pages: string[], read: (url: string) => Promise<ReadPage | Omit<UnreadPage, "url"> | undefined>): Promise<ResolvedPages> {
-    const resolved: ResolvedPages = { pages: [], documents: [], unread: [] }
+    const resolved: ResolvedPages = { pages: [], documents: [], unread: [], titles: [] }
     const add = (url: string) => {
       if (!resolved.pages.includes(url)) resolved.pages.push(url)
     }
@@ -96,11 +99,23 @@ export class CasePages {
         continue
       }
       resolved.documents.push({ name: url, text: CasePages.text(page) })
+      const title = CasePages.titleOf(page.title)
+      if (title) resolved.titles.push(title)
       for (const document of page.documents) {
         if (document.kind === "pdf" || document.kind === "text") add(document.url)
       }
     }
     return resolved
+  }
+
+  /**
+   * A page's title without the name of its site, which sites add after a separator ("VERNOIL-LE-FOURRIER (49) 07.04.2026 | GEIPAN"):
+   * the page's own name, as the page writes it. Only a last part after " | " goes: a dash may be the title's own.
+   */
+  static titleOf(title: string | undefined): string | undefined {
+    const parts = (title ?? "").split(/\s+\|\s+/)
+    const own = (parts.length > 1 ? parts.slice(0, -1).join(" | ") : parts[0]).replace(/\s+/g, " ").trim()
+    return own === "" ? undefined : own
   }
 
   /** Whether two addresses name the same page: same host (www. or not) and path, whatever their query or fragment. */
