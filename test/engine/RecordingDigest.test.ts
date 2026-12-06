@@ -131,18 +131,35 @@ describe("DraftRecording", () => {
   })
 
   it("gives a polygon an outline when the draft named the kind without one", () => {
-    const loadable = DraftRecording.loadable({
+    const restored = fromSightingJson(DraftRecording.loadable({
+      version: 5,
       timeline: {
         keyframes: [{
           t: 0,
           shapes: [{ sourceId: "ufo-1", shape: { kind: "polygon", angular: { widthDeg: 1, heightDeg: 1 } } }]
         }]
       }
-    } as unknown as Partial<SightingRecordingJson>) as SightingRecordingJson
-    const shape = loadable.timeline.keyframes[0].shapes[0].shape
+    } as unknown as Partial<SightingRecordingJson>) as SightingRecordingJson)
+    const shape = restored.timeline.getShapeAt(0, "ufo-1")
 
-    expect(shape.kind).toBe("polygon")
-    expect(shape.kind === "polygon" && shape.points).toHaveLength(4)
+    expect(shape?.kind).toBe("polygon")
+    expect(shape?.kind === "polygon" && shape.points).toHaveLength(4)
+  })
+
+  it("keeps what a later keyframe leaves unsaid: the size, the colour and the paint of the first", () => {
+    const restored = fromSightingJson(DraftRecording.loadable({
+      version: 5,
+      timeline: {
+        keyframes: [
+          { t: 0, shapes: [{ sourceId: "ufo-1", shape: { kind: "oval", color: "#e6e6e6", haloScale: 1, angular: { widthDeg: 0.22, heightDeg: 0.056 }, aim: { azimuthDeg: 320, altitudeDeg: 20 } } }] },
+          { t: 1000, shapes: [{ sourceId: "ufo-1", shape: { aim: { azimuthDeg: 352 } } }] }
+        ]
+      }
+    } as unknown as Partial<SightingRecordingJson>) as SightingRecordingJson)
+    const later = toSightingJson(restored).timeline.keyframes[1].shapes[0].shape
+
+    expect(later).toMatchObject({ color: "#e6e6e6", haloScale: 1, aim: { azimuthDeg: 352, altitudeDeg: 20 } })
+    expect(later.angular?.widthDeg).toBeCloseTo(0.22, 3)
   })
 
   it("leaves a draft with no timeline and no decor exactly as it is", () => {
