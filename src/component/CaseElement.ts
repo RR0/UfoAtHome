@@ -617,13 +617,23 @@ export class CaseElement extends HTMLElement {
     if (!url) return Promise.resolve(undefined)
     let read = this.transcripts.get(url)
     if (!read) {
-      read = fetch(url).then(response => response.ok ? response.json() : undefined).catch(() => undefined)
+      // Whatever goes wrong reading it, a fetch that fails before it even starts included, is a transcript not read: no marks from it.
+      read = (async () => {
+        try {
+          const response = await fetch(url)
+          return response.ok ? await response.json() as { interviewOf?: string | string[], segments?: unknown[] } : undefined
+        } catch {
+          return undefined
+        }
+      })()
       this.transcripts.set(url, read)
     }
     return read
   }
 
   private async markCitedMomentsOf(token: number): Promise<void> {
+    // Asked a moment after an event opened: a reader taken off the page since has no bar to mark.
+    if (!this.isConnected) return
     const interviews = this.entries.filter(entry => entry.kind === "interview")
     const observed = [...this.shown.keys()].some(index => this.entries[index]?.kind !== "interview")
     if (interviews.length === 0 || !observed) {
