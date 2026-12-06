@@ -2,7 +2,7 @@ import { describe, expect, it, vi, beforeEach } from "vitest"
 
 /** What the fake API is asked, call after call, and what it answers in turn. */
 const calls: Record<string, unknown>[] = []
-let replies: Record<string, unknown>[] = []
+let replies: (Record<string, unknown> | Error)[] = []
 
 vi.mock("@anthropic-ai/sdk", () => ({
   default: class {
@@ -26,6 +26,7 @@ vi.mock("@anthropic-ai/sdk", () => ({
           },
           // What the reply streams, said to whoever listens, before it ends.
           finalMessage: async () => {
+            if (reply instanceof Error) throw reply
             for (const [name, value] of reply?.events ?? []) handlers[name]?.(value)
             return reply
           }
@@ -149,6 +150,19 @@ describe("ClaudeNarrativeProvider", () => {
       { step: "writing" },
       { step: "correcting", attempt: 2, attempts: 3 }
     ])
+  })
+
+  it("makes a call once more when the connection drops halfway, then says it is the network", async () => {
+    replies = [new TypeError("network error"), submitting({ id: "a" })]
+    const draft = await new ClaudeNarrativeProvider().draft({ ask: "The account.", settings })
+    expect(calls).toHaveLength(2)
+    expect(draft.recording).toEqual({ id: "a" })
+
+    calls.length = 0
+    replies = [new TypeError("network error"), new TypeError("network error")]
+    await expect(new ClaudeNarrativeProvider().draft({ ask: "The account.", settings }))
+      .rejects.toMatchObject({ kind: "unreachable" })
+    expect(calls).toHaveLength(2)
   })
 
   it("turns each wrapped value into a bare one and a claim, its source kept", async () => {

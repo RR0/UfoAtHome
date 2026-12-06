@@ -216,7 +216,8 @@ export class ClaudeNarrativeProvider implements NarrativeProvider {
     for (let attempt = 0, resumes = 0; ;) {
       const message = await this.call(client, {
         model: request.settings.model || ClaudeNarrativeProvider.DEFAULT_MODEL,
-        max_tokens: 32000,
+        // Room for the thinking, the reading and a whole recording: streamed, so no timeout to fear.
+        max_tokens: 64000,
         system,
         messages,
         tools,
@@ -260,8 +261,35 @@ export class ClaudeNarrativeProvider implements NarrativeProvider {
     }
   }
 
-  /** One call to the API, which the reader's Stop cancels. */
+  /**
+   * One call to the API, which the reader's Stop cancels — made once more when the connection
+   * drops halfway. A call that reads pages runs for minutes, long enough for a laptop to change
+   * networks under it, and the SDK's own retries only cover a request that never got an answer.
+   */
   private async call(
+    client: Anthropic, params: Anthropic.MessageStreamParams, signal?: AbortSignal,
+    onProgress?: NarrativeRequest["onProgress"]
+  ): Promise<Anthropic.Message> {
+    for (let tries = 1; ; tries++) {
+      try {
+        return await this.callOnce(client, params, signal, onProgress)
+      } catch (error) {
+        if (tries < 2 && !signal?.aborted && await ClaudeNarrativeProvider.isDropped(error)) {
+          continue
+        }
+        throw await ClaudeNarrativeProvider.diagnose(error, signal)
+      }
+    }
+  }
+
+  /** The connection lost rather than a refusal: the API's own word for it, or the browser's when
+   * the stream breaks off after the answer had begun. */
+  private static async isDropped(error: unknown): Promise<boolean> {
+    const { default: Anthropic } = await import("@anthropic-ai/sdk")
+    return error instanceof Anthropic.APIConnectionError || error instanceof TypeError
+  }
+
+  private async callOnce(
     client: Anthropic, params: Anthropic.MessageStreamParams, signal?: AbortSignal,
     onProgress?: NarrativeRequest["onProgress"]
   ): Promise<Anthropic.Message> {
@@ -290,8 +318,6 @@ export class ClaudeNarrativeProvider implements NarrativeProvider {
     signal?.addEventListener("abort", abort, { once: true })
     try {
       return await stream.finalMessage()
-    } catch (error) {
-      throw await ClaudeNarrativeProvider.diagnose(error, signal)
     } finally {
       signal?.removeEventListener("abort", abort)
     }
@@ -471,7 +497,7 @@ testimony: follow it, never cite it as the source of a value:\n\n${note}`)
     if (error instanceof Anthropic.BadRequestError || error instanceof Anthropic.NotFoundError) {
       return new NarrativeError("rejected", error.message, error)
     }
-    if (error instanceof Anthropic.APIConnectionError) {
+    if (await ClaudeNarrativeProvider.isDropped(error)) {
       return new NarrativeError("unreachable", error)
     }
     return new NarrativeError("malformed", error)

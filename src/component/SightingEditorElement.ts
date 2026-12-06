@@ -3533,6 +3533,8 @@ export class SightingEditorElement extends HTMLElement {
     } catch (error) {
       // A reader who pressed Stop knows what happened; saying it back to them is noise.
       const cancelled = error instanceof NarrativeError && error.kind === "cancelled"
+      // The status line says what to do; the console keeps what actually happened, cause included.
+      if (!cancelled) console.warn("Draft failed:", error, error instanceof Error ? error.cause : undefined)
       this.narrativeStatus.textContent = cancelled ? "" : this.narrativeErrorFor(error)
       this.narrativeStatus.classList.toggle("error", !cancelled)
     } finally {
