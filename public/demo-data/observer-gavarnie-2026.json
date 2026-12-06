@@ -1,7 +1,10 @@
 {
  "version": 5,
+ "id": "gavarnie-2026",
+ "image": "https://ufoathome.org/demo-data/share/gavarnie-2026.jpg",
  "time": "2026-09-03T13:00~",
  "durationSeconds": 300,
+ "summaryTime": 75,
  "utcOffsetHours": 2,
  "timeZone": "Europe/Paris",
  "place": {

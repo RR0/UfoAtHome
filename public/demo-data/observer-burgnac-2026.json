@@ -1,14 +1,9 @@
 {
  "version": 5,
  "id": "burgnac-2026",
+ "image": "https://ufoathome.org/demo-data/share/burgnac-2026.jpg",
  "observer": {
   "id": "burgnac-2026-witness",
-  "title": {
-   "fr": "Le témoin",
-   "en": "The witness",
-   "es": "El testigo",
-   "it": "Il testimone"
-  },
   "gender": {
    "value": "male",
    "basis": "derived",
