@@ -6,6 +6,7 @@ import "../../src/component/InterviewEditorElement.js"
 import type { CaseEditorElement } from "../../src/component/CaseEditorElement.js"
 import { EDIT_EVENT, IN_PLACE_ATTRIBUTE, MODE_CHANGE_EVENT } from "../../src/component/ReadEditEvents.js"
 import { OpenFiles } from "../../src/engine/net/OpenFiles.js"
+import { NARRATIVE_READINGS_EVENT } from "../../src/engine/narrative/NarrativeProvider.js"
 import { register as registerUfoAtHome, type UfoAtHomeElement } from "../../src/component/UfoAtHomeElement.js"
 import { SightingFetch } from "../../src/engine/net/SightingFetch.js"
 import { Provenance } from "../../src/engine/persistence/Provenance.js"
@@ -436,6 +437,25 @@ describe("CaseEditorElement", () => {
     await submit(element)
     expect([...select.options]).toHaveLength(2)
     expect(element.sightingData.id).toBe("x-1")
+  })
+
+  it("adds the readings a draft gave beside the observation on show, staying on it, and says it did", async () => {
+    const element = await open()
+    const { select } = parts(element)
+    const editor = element.shadowRoot!.querySelector("rr0-sighting-editor")!
+    const body = { id: "aircraft", model: { id: "amvlab-a320" }, track: [{ t: 0, azimuthDeg: 0, altitudeDeg: 20, distanceM: 16000 }] }
+    const event = new CustomEvent(NARRATIVE_READINGS_EVENT, {
+      detail: { readings: [{ title: "An airliner", by: "The investigator", time: "2026-09-20", interpretation: { bodies: [body] } }] },
+      bubbles: true, composed: true, cancelable: true
+    })
+    editor.dispatchEvent(event)
+
+    expect(event.defaultPrevented).toBe(true)
+    expect([...select.options]).toHaveLength(3)
+    expect(element.sightingData.id).toBe("x-1")
+    const reading = element.caseSession!.tracks.at(-1)!
+    expect(reading.event).toMatchObject({ interpretationOf: "x", time: "2026-09-20", title: "An airliner", by: [{ title: "The investigator" }] })
+    expect(reading.recording!.interpretation).toEqual({ title: "An airliner", bodies: [body] })
   })
 
   it("asks an observation for its witness and its date, and a reading for what it reads, its title and its investigator, dated today", async () => {

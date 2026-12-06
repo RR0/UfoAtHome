@@ -591,6 +591,18 @@ describe("SightingEditorElement drafting from an account", () => {
     expect(field<HTMLSelectElement>(await mount(), "narrative-model").value).toBe("large")
   })
 
+  it("says an identification it read was not added when the observation is in no case to add it to", async () => {
+    const element = await mount()
+    answer = () => Promise.resolve({
+      recording: { id: "a" }, claims: [], gaps: [], readings: [{ title: "An airliner", interpretation: { bodies: [] } }]
+    })
+
+    await draft(element, "The account.")
+
+    expect(field(element, "narrative-report").textContent).toContain("An airliner")
+    expect(field(element, "narrative-report").textContent).toMatch(/not added|non ajoutées/)
+  })
+
   it("stays available after a draft, since the account is still there to be reworded", async () => {
     const element = await mount()
     answer = () => Promise.resolve({ recording: { id: "a" }, claims: [], gaps: [] })

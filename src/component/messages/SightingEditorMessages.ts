@@ -1052,6 +1052,14 @@ export interface SightingEditorMessages extends SectionFoldMessages, TimelineTra
   narrativeReading: string
   /** A draft in flight, looking a place up or reading the ground there: {place} is the name or the coordinates. */
   narrativeLocating: string
+  /** The heading of what the draft read as someone else's identification of the phenomenon. */
+  narrativeReadings: string
+  /** Those readings, added to the case beside the observation: {titles} names them. */
+  narrativeReadingsAdded: string
+  /** Those readings, read but not added, the observation being in no case: {titles} names them. */
+  narrativeReadingsAside: string
+  /** A reading the draft gave no title. */
+  narrativeReadingUntitled: string
   /** A draft in flight, writing the recording. */
   narrativeWriting: string
   /** A draft in flight, correcting what the schema refused: {attempt} of {attempts}. */

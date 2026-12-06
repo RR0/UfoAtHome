@@ -7,7 +7,7 @@ import { FORMAT_TEXTS } from "../../../engine/persistence/messages/FormatTexts.j
 import { RecordingDigest } from "../../../engine/narrative/RecordingDigest.js"
 import { CLAUDE_NARRATIVE_TEXTS, type ClaudeNarrativeTexts } from "./messages/ClaudeNarrativeTexts.js"
 import type {
-  NarrativeAttachment, NarrativeClaim, NarrativeDraft, NarrativeProvider, NarrativeRequest, NarrativeSetting
+  NarrativeAttachment, NarrativeClaim, NarrativeDraft, NarrativeProvider, NarrativeReading, NarrativeRequest, NarrativeSetting
 } from "../../../engine/narrative/NarrativeProvider.js"
 
 /** The one tool the model hands its file over through. Not a formality: a tool call comes back as
@@ -32,6 +32,26 @@ const SUBMIT_TOOL = {
           + "reader's language: the contradictions between the documents, what nothing could settle, "
           + "and the questions to put back to the observer or the investigator.",
         items: { type: "string" }
+      },
+      readings: {
+        type: "array",
+        description: "Someone else's identification of what the observer saw, when the documents give one (an "
+          + "investigator's conclusion, an expert's): each a reading of this observation, which the editor adds to the case "
+          + "beside it. Leave out when the documents identify nothing.",
+        items: {
+          type: "object",
+          properties: {
+            title: { type: "string", description: "What it says it was, in the reader's language." },
+            by: { type: "string", description: "Who made it, as the documents name them." },
+            time: { type: "string", description: "The date of the report that gives it, YYYY-MM-DD." },
+            interpretation: {
+              type: "object",
+              description: "The recording's `interpretation`, for this identification: its bodies placed where it puts "
+                + "them, with their true size and a catalogue model, values wrapped as in the recording."
+            }
+          },
+          required: ["interpretation"]
+        }
       }
     },
     required: ["recording", "report"]
@@ -62,6 +82,19 @@ const GROUND_ELEVATION_TOOL = {
     type: "object" as const,
     properties: { lat: { type: "number" }, lng: { type: "number" } },
     required: ["lat", "lng"]
+  }
+}
+
+/** Lists the catalogue's models, for a body drawn as what it is (see NarrativeLookups). */
+const LIST_MODELS_TOOL = {
+  name: "list_models",
+  description: "List the models of the catalogue a body or a decor object can be drawn with: their id (the `model.id` to "
+    + "write), what each depicts and its real size. Give a kind (\"aircraft\", \"vehicle\", \"building\", \"tree\", "
+    + "\"entity\", \"observer\") to list only those. When none depicts the very thing, take the closest and give the "
+    + "thing's own `sizeM`: the model is scaled to it.",
+  input_schema: {
+    type: "object" as const,
+    properties: { kind: { type: "string" } }
   }
 }
 
@@ -102,6 +135,13 @@ Follow the skill below, with these differences, which come from where you run:
 - Locate every place the documents name with find_place, and check what they say of its height with
   ground_elevation, when these tools are offered: never estimate coordinates for a named place. Say in
   the rationale which match you took and why; when none fits, say so in the report.
+- When the documents give someone's identification of what was seen (an investigator's conclusion, an
+  expert's: an aircraft, a balloon, a planet), write it as well, as a reading in submit_recording's
+  \`readings\`: who made it, the date of their report, a title, and its \`interpretation\`: the bodies it
+  puts in the scene, where it puts them (a distance, an altitude, a track), at their true size, each
+  with a catalogue model found with list_models. It is their reading, beside the observer's: the
+  observer's recording keeps what the observer said, whatever the identification makes of it. When the
+  identification rests on figures that do not hold, place the bodies as it does and say so in the report.
 - The account the author typed is kept as they typed it: never write \`description\` when there is
   one. When they typed none, write in \`description\` the observer's own words, copied from the
   documents, never a summary of yours.
@@ -248,6 +288,7 @@ export class ClaudeNarrativeProvider implements NarrativeProvider {
     const tools: Anthropic.ToolUnion[] = [
       SUBMIT_TOOL,
       ...(request.lookups ? [FIND_PLACE_TOOL, GROUND_ELEVATION_TOOL] : []),
+      ...(request.lookups?.models ? [LIST_MODELS_TOOL] : []),
       ...(request.pages?.length ? [WEB_FETCH] : [])
     ]
     for (let attempt = 0, resumes = 0, lookups = 0; ;) {
@@ -279,10 +320,10 @@ export class ClaudeNarrativeProvider implements NarrativeProvider {
       }
       attempt++
       const call = ClaudeNarrativeProvider.submitted(message)
-      const { recording, report } = call.input as { recording: Record<string, unknown>, report?: unknown }
-      const problems = validator.readingProblems(recording)
+      const { recording, report, readings } = call.input as { recording: Record<string, unknown>, report?: unknown, readings?: unknown }
+      const problems = [...validator.readingProblems(recording), ...ClaudeNarrativeProvider.readingsProblems(readings, validator)]
       if (problems.length === 0 || attempt >= MAX_ATTEMPTS) {
-        return ClaudeNarrativeProvider.drafted(recording, report, problems)
+        return ClaudeNarrativeProvider.drafted(recording, report, problems, readings)
       }
       request.onProgress?.({ step: "correcting", attempt: attempt + 1, attempts: MAX_ATTEMPTS })
       // Sent back whole, thinking included: the conversation has to go on from what the model
@@ -495,7 +536,40 @@ testimony: follow it, never cite it as the source of a value:\n\n${note}`)
       const groundM = await lookups.groundElevation(input.lat, input.lng).catch(() => undefined)
       return groundM === undefined ? "The relief is not known there." : JSON.stringify({ groundM: Math.round(groundM) })
     }
+    if (block.name === LIST_MODELS_TOOL.name && lookups.models) {
+      const kind = typeof (block.input as { kind?: unknown }).kind === "string" ? (block.input as { kind: string }).kind : undefined
+      const models = await lookups.models(kind).catch(() => undefined)
+      return models === undefined ? "The catalogue could not be reached." : JSON.stringify(models)
+    }
     return `Unknown tool or input: ${block.name}.`
+  }
+
+  /** What the schema refuses in the readings, each by its path under /readings. Checked as recordings of their own, not against the
+   * account: a reading that places a body elsewhere than the observer said is what a reading is for. */
+  private static readingsProblems(readings: unknown, validator: RecordingValidator): string[] {
+    if (readings === undefined) return []
+    if (!Array.isArray(readings)) return ["/readings: expected array"]
+    return readings.flatMap((reading, index) => {
+      const interpretation = typeof reading === "object" && reading !== null ? (reading as { interpretation?: unknown }).interpretation : undefined
+      if (typeof interpretation !== "object" || interpretation === null) return [`/readings/${index}/interpretation: missing`]
+      return validator.problems({ interpretation }).map(problem => `/readings/${index}${problem}`)
+    })
+  }
+
+  /** The readings as the editor takes them: the ones with an interpretation, their texts as strings. */
+  private static readingsOf(readings: unknown): NarrativeReading[] {
+    if (!Array.isArray(readings)) return []
+    const text = (value: unknown) => typeof value === "string" && value.trim() !== "" ? value.trim() : undefined
+    return readings.flatMap(reading => {
+      if (typeof reading !== "object" || reading === null) return []
+      const { title, by, time, interpretation } = reading as Record<string, unknown>
+      if (typeof interpretation !== "object" || interpretation === null || Array.isArray(interpretation)) return []
+      const said = { title: text(title), by: text(by), time: text(time) }
+      return [{
+        ...Object.fromEntries(Object.entries(said).filter(([, value]) => value !== undefined)),
+        interpretation: interpretation as Record<string, unknown>
+      }]
+    })
   }
 
   private static submitted(message: Anthropic.Message): Anthropic.ToolUseBlock {
@@ -518,7 +592,7 @@ testimony: follow it, never cite it as the source of a value:\n\n${note}`)
    * claim, and the report as what is left to settle — with, last, what the schema still refused
    * after the last attempt, so a reader is not handed a file that silently lost fields.
    */
-  private static drafted(file: Record<string, unknown>, report: unknown, problems: string[]): NarrativeDraft {
+  private static drafted(file: Record<string, unknown>, report: unknown, problems: string[], readings?: unknown): NarrativeDraft {
     const { recording, provenance } = Provenance.strip(file)
     const claims: NarrativeClaim[] = provenance.paths().flatMap(path => {
       const entry = provenance.at(path)
@@ -538,7 +612,8 @@ testimony: follow it, never cite it as the source of a value:\n\n${note}`)
     return {
       recording: recording as NarrativeDraft["recording"],
       claims,
-      gaps: [...gaps, ...problems.map(problem => `Schema: ${problem}`)]
+      gaps: [...gaps, ...problems.map(problem => `Schema: ${problem}`)],
+      ...(readings === undefined ? {} : { readings: ClaudeNarrativeProvider.readingsOf(readings) })
     }
   }
 

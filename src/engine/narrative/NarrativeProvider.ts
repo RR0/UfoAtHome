@@ -74,6 +74,35 @@ export interface NarrativeDraft {
    * that an unsupported value is written and marked "assumed" rather than withheld: what is left
    * here is what the reconstruction does not even have a shape for. */
   gaps: string[]
+  /** Someone else's identification of what the observer saw, read from the documents: each a reading of this observation, which the
+   * case adds beside it (see CaseSession.addReading). The observation itself keeps the observer's own reading. */
+  readings?: NarrativeReading[]
+}
+
+/** The event an editor hands a draft's readings to the case it is in with (see NarrativeReading): whoever adds them cancels it. */
+export const NARRATIVE_READINGS_EVENT = "narrativereadings"
+
+/**
+ * An identification the documents give, as a reading of the observation: an investigator's conclusion, an expert's. Its values keep
+ * their provenance wrappers, as a recording on file does.
+ */
+export interface NarrativeReading {
+  title?: string
+  /** Who made it, as the documents name them: a person, a body. */
+  by?: string
+  /** When, as a date: that of the report that gives it. */
+  time?: string
+  /** The bodies it puts in the scene (see Interpretation). */
+  interpretation: Record<string, unknown>
+}
+
+/** A model of the catalogue a lookup listed. */
+export interface NarrativeModel {
+  id: string
+  kind: string | string[]
+  name: string
+  /** What the real thing measures, metres, as far as the catalogue knows. */
+  sizeM?: { widthM?: number, lengthM?: number, heightM?: number }
 }
 
 /** What a draft in flight is doing, said as it goes: a draft that reads a page and its documents
@@ -110,6 +139,8 @@ export interface NarrativeLookups {
   places(query: string): Promise<NarrativePlace[]>
   /** The ground's height above the sea at that point, metres. */
   groundElevation(lat: number, lng: number): Promise<number | undefined>
+  /** The models of the catalogue, of that kind when one is given ("aircraft", "vehicle"…). */
+  models?(kind?: string): Promise<NarrativeModel[]>
 }
 
 /** One ask: an account, read whole. */

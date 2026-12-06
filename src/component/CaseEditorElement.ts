@@ -1,4 +1,5 @@
 import { CaseFile } from "../engine/persistence/caseJson.js"
+import { NARRATIVE_READINGS_EVENT, type NarrativeReading } from "../engine/narrative/NarrativeProvider.js"
 import { Icons } from "./Icons.js"
 import { WindowClose } from "./WindowClose.js"
 import { EditorTheme } from "./EditorTheme.js"
@@ -536,6 +537,10 @@ export class CaseEditorElement extends HTMLElement {
     // Not at each of them: the editor says "sightingchange" at every tick of its playback too, and the check, which searches the whole
     // sky for the reading's best case, took 300 ms of every frame there (some 3 images a second on Mount Rainier).
     // A value's basis window asked for the passage it rests on: its interview, at that turn (see BasisInputElement.OPEN_SAID_EVENT).
+    // The identifications a draft read in the documents, added beside the observation it drafted (see SightingEditorElement.handOverReadings).
+    this.editor.addEventListener(NARRATIVE_READINGS_EVENT, event => {
+      if (this.addDraftedReadings((event as CustomEvent<{ readings: NarrativeReading[] }>).detail.readings)) event.preventDefault()
+    })
     this.editor.addEventListener("basisopensaid", event => void this.openSaid((event as CustomEvent<{ said: { interview?: string, segment: number, range?: [number, number] } }>).detail.said))
     this.editor.addEventListener("sightingchange", () => {
       clearTimeout(this.checkReadingTimer)
@@ -1063,6 +1068,28 @@ export class CaseEditorElement extends HTMLElement {
    * something to it. A recording only looked at keeps what was loaded: the editor fills in what it can derive (a weather, a
    * zone) a moment after, and that is not a change anybody made, nor one worth warning about.
    */
+  /**
+   * Adds each reading a draft gave to the case, as a reading of the observation on show: its scene is the observation's as just drafted,
+   * its bodies the reading's own. Says whether it could, which it cannot outside a case or on anything but an observation.
+   */
+  private addDraftedReadings(readings: readonly NarrativeReading[]): boolean {
+    const session = this.session
+    const account = this.current
+    if (!session || !account || account.kind !== "observer" || this.currentInterview) return false
+    // The observation as drafted, which the readings take their scene from.
+    this.commit()
+    if (!account.recording) return false
+    for (const drafted of readings) {
+      const reading = session.addReading(account, drafted.time ?? this.today(), drafted.title, drafted.by ? [{ title: drafted.by }] : undefined)
+      reading.recording!.interpretation = {
+        ...(drafted.title !== undefined ? { title: drafted.title } : {}),
+        ...drafted.interpretation
+      } as SightingRecordingJson["interpretation"]
+    }
+    this.refreshRow()
+    return true
+  }
+
   private commit(): void {
     if (this.session && this.current && this.editor.edited) this.session.keep(this.current, this.editor.sightingData)
   }

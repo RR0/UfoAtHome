@@ -69,7 +69,7 @@ import { SightingHypotheses } from "./SightingHypotheses.js"
 import { NarrativeError } from "../engine/narrative/NarrativeError.js"
 import { DraftPatch } from "../engine/narrative/DraftPatch.js"
 import { DraftRecording } from "../engine/narrative/DraftRecording.js"
-import { NarrativeMediaTypes, type NarrativeAttachment, type NarrativeDraft, type NarrativeLookups, type NarrativeProgress, type NarrativeProvider } from "../engine/narrative/NarrativeProvider.js"
+import { NARRATIVE_READINGS_EVENT, NarrativeMediaTypes, type NarrativeAttachment, type NarrativeDraft, type NarrativeLookups, type NarrativeProgress, type NarrativeProvider } from "../engine/narrative/NarrativeProvider.js"
 import type { Basis } from "../engine/persistence/Provenance.js"
 import { html, css } from "./sightingEditorTemplate.js"
 import { SightingSummary } from "./SightingSummary.js"
@@ -153,7 +153,7 @@ import { DEFAULT_ICE_CRYSTAL_ALIGNMENT, DEFAULT_RARE_ICE_CRYSTALS } from "../eng
 import type { PrecipitationType, Weather } from "../engine/model/Weather.js"
 import type { People } from "../engine/model/People.js"
 import type { Account } from "../engine/model/Account.js"
-import type { DecorObject } from "../engine/model/Decor.js"
+import type { DecorKind, DecorObject } from "../engine/model/Decor.js"
 import type { SizeBasis } from "../engine/shape/SizeEstimate.js"
 import { geoToLocalMeters, localMetersToGeo } from "../render3d/terrain/GeoProjection.js"
 import type { RecordingSource } from "../engine/model/RecordingSource.js"
@@ -3577,8 +3577,28 @@ export class SightingEditorElement extends HTMLElement {
           return { name, lat, lng, ...(groundM === undefined ? {} : { groundM: Math.round(groundM) }) }
         }))
       },
-      groundElevation: (lat, lng) => ground().at(lat, lng)
+      groundElevation: (lat, lng) => ground().at(lat, lng),
+      models: async kind => (await this.decorModelProvider.entries(kind as DecorKind | undefined))
+        .map(({ id, kind, name, sizeM }) => ({ id, kind, name, ...(sizeM ? { sizeM } : {}) }))
     }
+  }
+
+  /**
+   * Hands the draft's readings to the case this observation is in (see CaseEditorElement), and says in the report which were added,
+   * or that they were read and not added, with no case round this editor to add them to.
+   */
+  private handOverReadings(draft: NarrativeDraft): void {
+    const readings = draft.readings ?? []
+    if (readings.length === 0) return
+    const added = !this.dispatchEvent(new CustomEvent(NARRATIVE_READINGS_EVENT, {
+      detail: { readings }, bubbles: true, composed: true, cancelable: true
+    }))
+    const titles = readings.map(reading => reading.title ?? this.messages.narrativeReadingUntitled).join(", ")
+    this.narrativeReport.append(this.narrativeHeading(this.messages.narrativeReadings))
+    const line = document.createElement("p")
+    line.textContent = (added ? this.messages.narrativeReadingsAdded : this.messages.narrativeReadingsAside).replace("{titles}", titles)
+    this.narrativeReport.append(line)
+    this.narrativeReport.hidden = false
   }
 
   private showNarrativeProgress(progress: NarrativeProgress): void {
@@ -3702,6 +3722,7 @@ export class SightingEditorElement extends HTMLElement {
       : this.messages.narrativeUnchanged
     this.narrativeStatus.classList.remove("error")
     this.showNarrativeReport(draft)
+    this.handOverReadings(draft)
     this.syncNarrativeEnabled()
   }
 

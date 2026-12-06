@@ -211,4 +211,39 @@ describe("ClaudeNarrativeProvider", () => {
     expect(steps).toEqual([{ step: "locating", place: "Some Peak" }, { step: "locating", place: "42.7356, 0.0216" }])
     expect(draft.recording).toEqual({ id: "a" })
   })
+
+  it("hands over the identifications the documents give as readings, checked as recordings of their own", async () => {
+    const reading = (bodies: unknown[]) => ({ title: "An airliner", by: "The investigator", time: "2026-09-20", interpretation: { bodies } })
+    const placed = { id: "aircraft", model: { id: "amvlab-a320" }, track: [{ t: 0, azimuthDeg: 0, altitudeDeg: 20, distanceM: 16000 }] }
+    replies = [
+      { stop_reason: "tool_use", content: [{ type: "tool_use", id: "first", name: "submit_recording", input: { recording: { id: "a" }, report: [], readings: [reading([{ id: "aircraft" }])] } }] },
+      { stop_reason: "tool_use", content: [{ type: "tool_use", id: "second", name: "submit_recording", input: { recording: { id: "a" }, report: [], readings: [reading([placed])] } }] }
+    ]
+    const draft = await new ClaudeNarrativeProvider().draft({ ask: "The account.", settings })
+
+    // The body drawn as nothing at all is sent back: a reading is checked as any recording is.
+    const resent = (calls[1].messages as { content: Record<string, unknown>[] }[])[2].content[0]
+    expect(resent.content).toContain("/readings/0/interpretation/bodies/0/model: missing")
+    expect(draft.readings).toEqual([reading([placed])])
+  })
+
+  it("lists the catalogue's models when the editor offers them", async () => {
+    replies = [
+      { stop_reason: "tool_use", content: [{ type: "tool_use", id: "m1", name: "list_models", input: { kind: "aircraft" } }] },
+      submitting({ id: "a" })
+    ]
+    const kinds: unknown[] = []
+    await new ClaudeNarrativeProvider().draft({
+      ask: "The account.", settings,
+      lookups: {
+        places: async () => [], groundElevation: async () => undefined,
+        models: async kind => { kinds.push(kind); return [{ id: "amvlab-a320", kind: "aircraft", name: "Airbus A320", sizeM: { lengthM: 37.57 } }] }
+      }
+    })
+
+    expect((calls[0].tools as { name: string }[]).map(tool => tool.name)).toContain("list_models")
+    expect(kinds).toEqual(["aircraft"])
+    const answer = (calls[1].messages as { content: Record<string, unknown>[] }[])[2].content[0]
+    expect(answer.content).toContain("amvlab-a320")
+  })
 })
