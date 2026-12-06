@@ -259,7 +259,9 @@ describe("the words of <rr0-case-editor>", () => {
     document.body.appendChild(element)
     await (element as unknown as { ready: Promise<void> }).ready
     const nested = (node: Element) => node.id === "editor" || node.id === "interview"
+    // Started blank, it is a case with an observation in it: the identifiers of its events are data, said as made, not words to translate.
+    const ids = new Set((element as unknown as { caseSession?: { json: { events?: { id?: string }[] } } }).caseSession?.json.events?.map(event => event.id) ?? [])
     // An address shown as an example of one is no word to translate.
-    expect(WordsAudit.leftovers(element, text => text.startsWith("https://"), nested)).toEqual([])
+    expect(WordsAudit.leftovers(element, text => text.startsWith("https://") || ids.has(text), nested)).toEqual([])
   })
 })

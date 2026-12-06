@@ -2336,7 +2336,8 @@ export class CaseEditorElement extends HTMLElement {
   private labelOf(track: CaseTrack, index: number): string {
     const title = this.titleOf(track)
     if (title) return title
-    if (track.kind === "observer") return track.event.url ?? ""
+    // Untitled, it says what it lacks, to have its author give it one (dicté 2026-12-06), rather than its file's name.
+    if (track.kind === "observer") return this.messages.observationTitle
     const number = this.session!.tracks.filter(other => other.kind === "reading").indexOf(track) + 1
     return this.messages.untitledReading.replace("{n}", String(number || index + 1))
   }

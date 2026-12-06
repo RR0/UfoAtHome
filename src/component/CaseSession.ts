@@ -75,7 +75,8 @@ export class CaseSession {
     const stem = (recording.observer?.id ?? recording.id ?? "observation").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "observation"
     const name = from !== undefined ? new URL(from, here).pathname.split("/").pop() : undefined
     const json: CaseJson = {
-      id: recording.id ?? "case",
+      // None made up: an id is an identifier, said as the author gives it; untitled, the case's head says what to give it.
+      ...(recording.id !== undefined ? { id: recording.id } : {}),
       ...(time !== undefined ? { time } : {}),
       events: [{
         type: "event",

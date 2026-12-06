@@ -9,6 +9,8 @@ export interface CaseEditorMessages extends InputFileMessages {
   passagesHeading: string
   /** Before the name of the witness interviewed: "Interview of Q. B." */
   interviewOf: string
+  /** What an observation with no title shows in its place, to have its author give it one: "Sighting title". */
+  observationTitle: string
   /** With `{n}`: an interview whose case gives no title. */
   untitledInterview: string
   deleteInterviewQuestion: string

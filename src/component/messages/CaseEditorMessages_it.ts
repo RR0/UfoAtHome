@@ -7,6 +7,7 @@ export const caseEditorMessages_it: CaseEditorMessages = {
   interviewOf: "Intervista a",
   untitledInterview: "Intervista {n}",
   deleteInterviewQuestion: "Eliminare questa intervista dal caso? Nulla viene scritto prima del salvataggio del caso.",
+  observationTitle: "Titolo dell'osservazione",
   untitledReading: "Lettura {n}",
   citedMoment: "Momento {k}, citato in {title}: «{quote}»",
   backToInterview: "Torna all'intervista",
