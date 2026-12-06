@@ -1,4 +1,5 @@
 import { PointMenu } from "./PointMenu.js"
+import { NarrativeMediaTypes } from "../engine/narrative/NarrativeProvider.js"
 import { SightingHypotheses } from "./SightingHypotheses.js"
 import { SummaryDescription } from "./SummaryDescription.js"
 import { InputFont } from "./InputFont.js"
@@ -126,6 +127,10 @@ export const html = `
       <textarea id="description" rows="4"></textarea></label>
     <label class="wide"><span id="label-narrative-note"></span>
       <textarea id="narrative-note" rows="2"></textarea></label>
+    <!-- The documents of the case, handed over with the account and kept no more than the note: a
+         draft is read from them, the recording does not carry them. See NarrativeRequest.attachments. -->
+    <span class="input-file-row narrative-attach"><span id="label-narrative-attachments"></span> <rr0-input-file id="narrative-attachments" name="narrative-attachments" multiple accept="${NarrativeMediaTypes.ACCEPT}" placeholder="https://…/report.pdf"></rr0-input-file></span>
+    <ul id="narrative-attachment-list" class="narrative-attachment-list" hidden></ul>
     <!-- Which provider drafts, and the settings it declares (a key, a model…), rendered from the
          provider itself: see NarrativeSetting, and SightingEditorElement.renderNarrativeSettings. -->
     <span class="narrative-source"><span id="label-narrative-source"></span> <span id="narrative-source-row"></span></span>
@@ -1522,6 +1527,63 @@ select.weather-field:disabled {
 #description,
 #narrative-note {
   resize: vertical;
+}
+/* The documents picked, one per line, each with the means of taking it back. */
+.narrative-attachment-list {
+  flex: 1 1 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3em 0.8em;
+}
+.narrative-attachment-list[hidden] {
+  display: none;
+}
+/* Each document a closed chip, drawn as .param-chip is (its border from the host's own ink), its
+   file name cut rather than the row. */
+.narrative-attachment-list li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  max-width: 100%;
+  font-size: 0.85em;
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  border-radius: 999px;
+  padding: 0.1em 0.25em 0.1em 0.6em;
+}
+.narrative-attachment-list .name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Its removal a badge inside it, round like .tab-badge: quiet until pointed at, then the alert
+   colour of what it does. */
+.narrative-attachment-list .remove {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 1.3em;
+  height: 1.3em;
+  /* Not the touch target every other button of this sheet gets: a badge is inside its chip. */
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.85em;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  color: inherit;
+  background: color-mix(in srgb, currentColor 18%, transparent);
+}
+.narrative-attachment-list .remove:hover,
+.narrative-attachment-list .remove:focus-visible {
+  background: var(--rr0-alert);
+  color: #fff;
 }
 /* A provider's own settings sit in the row like any other field; a key is long, a workspace id
    shorter, a model a list. */

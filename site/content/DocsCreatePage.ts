@@ -144,10 +144,13 @@ ${FormatVersion.schemaUrl("sighting")} .
       <li><strong>Show it to the witness.</strong> The only test that counts is whether they
         recognise what they saw.</li>
     </ul>
-    <p>A witness who has only their own account can do this inside the editor: type it in the
-      <em>Summary</em> tab, choose what drafts it (today Claude, with your own API key and the
-      model of your choice), and the editor drafts the rest of the recording from it, sending nothing anywhere but
-      to that model.</p>
+    <p>The editor can also do this itself, with the same skill: in the <em>Summary</em> tab, type
+      the account or attach the documents of the case (PDF, text, images), say in the note for the
+      assistant what it should know about them, and choose what drafts it (today Claude, with your
+      own API key and the model of your choice). The editor checks the file against the schema,
+      sends it back to the model until it holds, then fills in the recording, each value marked
+      stated, derived or assumed. Neither the documents nor the note are saved, and nothing is sent
+      anywhere but to that model.</p>
     <p class="small">A witness's account is personal data. Before handing documents to an online assistant,
       remove what identifies the witness unless they agreed to it, and check what the service
       keeps. And an assistant can be wrong with confidence: the file is only as good as the
@@ -250,10 +253,13 @@ ${FormatVersion.schemaUrl("sighting")} .
       <li><strong>Montrez-le au témoin.</strong> Le seul test qui compte est qu'il reconnaisse
         ce qu'il a vu.</li>
     </ul>
-    <p>Un témoin qui n'a que son propre récit peut le faire dans l'éditeur : il tape ce récit dans
-      l'onglet <em>Résumé</em>, choisit le service qui rédigera (aujourd'hui Claude, avec sa propre
-      clé d'API et le modèle de son choix), et l'éditeur rédige à partir de ce récit le reste de
-      l'enregistrement, sans rien envoyer à qui que ce soit d'autre que ce modèle.</p>
+    <p>L'éditeur peut aussi le faire lui-même, avec le même skill : dans l'onglet
+      <em>Résumé</em>, tapez le récit ou joignez les pièces du dossier (PDF, texte, images), dites
+      dans la note pour l'assistant ce qu'il doit en savoir, et choisissez le service qui rédigera
+      (aujourd'hui Claude, avec votre propre clé d'API et le modèle de votre choix). L'éditeur
+      vérifie le fichier d'après le schéma, le renvoie au modèle tant qu'il ne le respecte pas, puis
+      remplit l'enregistrement, chaque valeur marquée dite, déduite ou supposée. Ni les pièces ni la
+      note ne sont enregistrées, et rien n'est envoyé à qui que ce soit d'autre que ce modèle.</p>
     <p class="small">Un témoignage est une donnée personnelle. Avant de confier des documents à un
       assistant en ligne, retirez ce qui identifie le témoin s'il n'y a pas consenti, et
       vérifiez ce que le service conserve. Et un assistant peut se tromper avec assurance : le
@@ -355,10 +361,13 @@ ${FormatVersion.schemaUrl("sighting")} .
       <li><strong>Enséñasela al testigo.</strong> La única prueba que cuenta es si reconoce lo que
         vio.</li>
     </ul>
-    <p>Un testigo que solo tiene su propio relato puede hacerlo dentro del editor: lo escribe en
-      la pestaña <em>Resumen</em>, elige qué lo redacta (hoy Claude: su propia clave de API, y el
-      modelo), y el editor redacta el resto de la grabación a partir de él, sin enviar nada a ningún
-      sitio salvo a ese modelo.</p>
+    <p>El editor también puede hacerlo por sí mismo, con la misma skill: en la pestaña
+      <em>Resumen</em>, escribe el relato o adjunta los documentos del caso (PDF, texto, imágenes),
+      di en la nota para el asistente lo que debe saber de ellos y elige qué lo redacta (hoy
+      Claude, con tu propia clave de API y el modelo que prefieras). El editor comprueba el archivo
+      con el esquema, se lo devuelve al modelo mientras no lo cumpla y luego rellena la grabación,
+      cada valor marcado como declarado, deducido o supuesto. Ni los documentos ni la nota se guardan, y
+      no se envía nada a nadie más que a ese modelo.</p>
     <p class="small">Un relato es un dato personal. Antes de dar documentos a un asistente en línea,
       quita lo que identifica al testigo salvo que haya dado su consentimiento, y comprueba qué
       conserva el servicio. Y un asistente puede equivocarse con aplomo: el archivo solo vale lo que
@@ -459,10 +468,13 @@ ${FormatVersion.schemaUrl("sighting")} .
       <li><strong>Mostrala al testimone.</strong> L'unica prova che conta è se riconosce ciò che
         ha visto.</li>
     </ul>
-    <p>Un testimone che ha solo il proprio resoconto può farlo dentro l'editor: lo scrive nella
-      scheda <em>Riepilogo</em>, sceglie che cosa lo redige (oggi Claude: la propria chiave API, e
-      il modello), e l'editor redige il resto della registrazione a partire da esso, senza inviare
-      nulla da nessuna parte se non a quel modello.</p>
+    <p>L'editor può anche farlo da sé, con la stessa skill: nella scheda <em>Riepilogo</em>,
+      scrivi il resoconto o allega i documenti del caso (PDF, testo, immagini), di' nella nota
+      per l'assistente ciò che deve saperne e scegli che cosa lo redige (oggi Claude, con la
+      tua chiave API e il modello che preferisci). L'editor verifica il file con lo schema, lo
+      rimanda al modello finché non lo rispetta, poi compila la registrazione, ogni valore segnato
+      come dichiarato, dedotto o supposto. Né i documenti né la nota vengono salvati, e nulla viene
+      inviato ad altri che a quel modello.</p>
     <p class="small">Un resoconto è un dato personale. Prima di affidare documenti a un assistente
       online, togli ciò che identifica il testimone a meno che non abbia acconsentito, e verifica
       che cosa conserva il servizio. E un assistente può sbagliare con sicurezza: il file vale quanto

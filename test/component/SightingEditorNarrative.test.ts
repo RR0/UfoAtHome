@@ -341,6 +341,51 @@ describe("SightingEditorElement drafting from an account", () => {
     expect(JSON.stringify(element.sightingData)).not.toContain("second witness")
   })
 
+  it("drafts from the documents alone, sends them named, and takes the account from them", async () => {
+    // No account typed: the documents hold it, so the draft's description (the observer's words,
+    // copied from them) is the one it may write.
+    const element = await mount()
+    answer = () => Promise.resolve({
+      recording: { id: "valensole", description: "J'ai vu un engin dans mon champ." }, claims: [], gaps: []
+    })
+    const report = new File(["Rapport de gendarmerie"], "report.txt", { type: "text/plain" })
+    const sheet = new File(["{}"], "notes.json", { type: "application/json" })
+    field(element, "narrative-attachments").dispatchEvent(
+      new CustomEvent("filepick", { detail: { file: report, files: [report, sheet] } }))
+    await new Promise(resolve => setTimeout(resolve, 0))
+
+    // A type a draft cannot read is said, and left out.
+    expect(field(element, "narrative-status").textContent).toContain("notes.json")
+    expect(field(element, "narrative-attachment-list").textContent).toContain("report.txt")
+    type(element, "narrative-key", "sk-test")
+    expect(field<HTMLButtonElement>(element, "narrative-draft").disabled).toBe(false)
+    field<HTMLButtonElement>(element, "narrative-draft").click()
+    // Reading the files' bytes takes more than one turn of the loop.
+    await vi.waitFor(() => expect(element.sightingData.description).toBe("J'ai vu un engin dans mon champ."))
+
+    expect(asked[0].ask).toBe("")
+    expect(asked[0].attachments).toEqual([
+      { name: "report.txt", mediaType: "text/plain", data: btoa("Rapport de gendarmerie") }
+    ])
+  })
+
+  it("writes the source a value rests on into the recording, beside its basis", async () => {
+    const element = await mount()
+    answer = () => Promise.resolve({
+      recording: { durationSeconds: 270 },
+      claims: [{
+        path: "durationSeconds", basis: "stated" as const, rationale: "4 minutes 30",
+        source: { document: "report.pdf", at: "p. 2" }
+      }],
+      gaps: []
+    })
+    await draft(element, "The account.")
+
+    expect(element.sightingData.durationSeconds).toMatchObject({
+      value: 270, rationale: "4 minutes 30", source: { document: "report.pdf", at: "p. 2" }
+    })
+  })
+
   it("groups the report by basis, guesses first, and marks what nothing could settle", async () => {
     // What was guessed is what an author has to go and check; burying it among forty quoted values
     // is how it stops being checked.

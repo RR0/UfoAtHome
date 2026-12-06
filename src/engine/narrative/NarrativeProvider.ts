@@ -1,15 +1,33 @@
 import type { SightingRecordingJson } from "../persistence/sightingJson.js"
-import type { Basis } from "../persistence/Provenance.js"
+import type { Basis, ValueRange, ValueSource } from "../persistence/Provenance.js"
 import type { SaidText } from "../model/SaidText.js"
 
 /** One image the account came with — a photograph, or a frame pulled out of a film. */
-export interface NarrativeImage {
+export interface NarrativeAttachment {
+  /** The file's own name, so the model can be told which document is which (and the author's note
+   * can name them). */
+  name: string
   /** What the bytes are. Only what the reader's provider accepts, which is why it is a union and
    * not a free string: an unsupported type is a rejected call, not a degraded one. */
-  mediaType: "image/jpeg" | "image/png" | "image/gif" | "image/webp"
+  mediaType: NarrativeMediaType
   /** The bytes, base64, WITHOUT the `data:…;base64,` prefix a FileReader would leave on. */
   data: string
 }
+
+/** What a draft can be read from, besides the account's text. */
+export class NarrativeMediaTypes {
+  static readonly IMAGES = ["image/jpeg", "image/png", "image/gif", "image/webp"] as const
+  static readonly DOCUMENTS = ["application/pdf", "text/plain"] as const
+  /** The types a draft can be given, as an `accept` attribute. */
+  static readonly ACCEPT = [...NarrativeMediaTypes.IMAGES, ...NarrativeMediaTypes.DOCUMENTS].join(",")
+
+  static accepts(mediaType: string): mediaType is NarrativeMediaType {
+    return (NarrativeMediaTypes.IMAGES as readonly string[]).includes(mediaType)
+      || (NarrativeMediaTypes.DOCUMENTS as readonly string[]).includes(mediaType)
+  }
+}
+
+export type NarrativeMediaType = typeof NarrativeMediaTypes.IMAGES[number] | typeof NarrativeMediaTypes.DOCUMENTS[number]
 
 /**
  * One value a draft proposes, and where it came from.
@@ -36,6 +54,12 @@ export interface NarrativeClaim {
    * was chosen for in an assumed one. Quoted verbatim where it quotes: a paraphrase would defeat
    * the point, since it is the observer's sentence that is the evidence. */
   rationale: string
+  /** Which thing the value rests on: a document and where in it, a passage of an interview. */
+  source?: ValueSource
+  /** For a measured value, how it was read (`clock`, `instrument`…). */
+  how?: string
+  /** The interval the value is known within, when one was said. */
+  range?: ValueRange
 }
 
 /** What a provider makes of an account: a recording, why each of its values is there, and what it
@@ -57,7 +81,8 @@ export interface NarrativeRequest {
   /** The account in prose, in the observer's own words — the recording's own `description`, which
    * is where a account has always belonged (see SightingEvent.description). There is no second
    * kind of ask: reworking a draft means rewording the account and reading it again, because the
-   * account is the only thing here anybody actually observered. */
+   * account is the only thing here anybody actually observered. Empty when the attached documents
+   * hold the account themselves. */
   ask: string
   /**
    * What the author tells the reader of the account, as opposed to what the observer said: which
@@ -66,7 +91,9 @@ export interface NarrativeRequest {
    * saves it: it lives as long as the page does.
    */
   note?: string
-  images?: NarrativeImage[]
+  /** The documents of the case the author hands over with the account: reports, questionnaires,
+   * sketches, maps, photographs. Not saved either: they are what the draft is read from. */
+  attachments?: NarrativeAttachment[]
   /**
    * What the editor holds right now, so that a draft does not contradict what is already settled —
    * coordinates geocoded to the metre, an instrument chosen, decor placed. None of that is in a

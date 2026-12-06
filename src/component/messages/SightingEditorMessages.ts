@@ -1044,6 +1044,14 @@ export interface SightingEditorMessages extends SectionFoldMessages, TimelineTra
   narrativeNote: string
   /** Its placeholder: what such a note says, by example. */
   narrativeNotePlaceholder: string
+  /** The label of the documents handed over with the account: never saved either. */
+  narrativeAttachments: string
+  /** The button that takes a document back: {name} is its file name. */
+  narrativeAttachmentRemove: string
+  /** Files of a type a draft cannot be read from: {names} are theirs. */
+  narrativeAttachmentRefused: string
+  /** A document at an address that could not be fetched: {url} is the address. */
+  narrativeAttachmentUnreachable: string
   /** The label before the picker of what drafts from the account — see NARRATIVE_SOURCES. */
   narrativeSource: string
   /** Why the button is disabled while a required setting of the provider is empty: {setting} is the

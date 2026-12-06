@@ -69,7 +69,7 @@ import { SightingHypotheses } from "./SightingHypotheses.js"
 import { NarrativeError } from "../engine/narrative/NarrativeError.js"
 import { DraftPatch } from "../engine/narrative/DraftPatch.js"
 import { DraftRecording } from "../engine/narrative/DraftRecording.js"
-import type { NarrativeDraft, NarrativeProvider } from "../engine/narrative/NarrativeProvider.js"
+import { NarrativeMediaTypes, type NarrativeAttachment, type NarrativeDraft, type NarrativeProvider } from "../engine/narrative/NarrativeProvider.js"
 import type { Basis } from "../engine/persistence/Provenance.js"
 import { html, css } from "./sightingEditorTemplate.js"
 import { SightingSummary } from "./SightingSummary.js"
@@ -850,6 +850,10 @@ export class SightingEditorElement extends HTMLElement {
   private readonly labelNarrativeNote: HTMLElement
   /** The author's note to the assistant: read by a draft, never saved (see NarrativeRequest.note). */
   private readonly narrativeNoteInput: HTMLTextAreaElement
+  private readonly labelNarrativeAttachments: HTMLElement
+  private readonly narrativeAttachmentList: HTMLUListElement
+  /** The documents handed over with the account: read by a draft, never saved, like the note. */
+  private narrativeAttachments: File[] = []
   private readonly labelTags: HTMLElement
   private readonly wholeKeyframesInput: HTMLInputElement
   private readonly labelImportFile: HTMLElement
@@ -1590,6 +1594,8 @@ export class SightingEditorElement extends HTMLElement {
     this.sightingIdInput = this.shadow.getElementById("sightingId") as HTMLInputElement
     this.descriptionInput = this.shadow.getElementById("description") as HTMLTextAreaElement
     this.narrativeNoteInput = this.shadow.getElementById("narrative-note") as HTMLTextAreaElement
+    this.labelNarrativeAttachments = this.shadow.getElementById("label-narrative-attachments")!
+    this.narrativeAttachmentList = this.shadow.getElementById("narrative-attachment-list") as HTMLUListElement
     this.tagsInput = this.shadow.getElementById("tags") as HTMLInputElement
     this.cloudCoverInput = this.shadow.getElementById("cloudCover") as HTMLInputElement
     this.highCloudCoverInput = this.shadow.getElementById("highCloudCover") as HTMLInputElement
@@ -2167,6 +2173,8 @@ export class SightingEditorElement extends HTMLElement {
     })
     this.narrativeDraftButton.addEventListener("click", () => this.draftFromDescription())
     this.narrativeStopButton.addEventListener("click", () => this.narrativeAbort?.abort())
+    this.shadow.getElementById("narrative-attachments")!.addEventListener("filepick",
+      event => void this.addNarrativeAttachments((event as CustomEvent<InputFilePick>).detail))
     // The provider picker (with its credit) and its settings are built in script, from the registry
     // and from the provider — see refreshSourceRows and renderNarrativeSettings. Done here and not
     // only in applyMessages, which never runs for an English reader (see loadLocaleMessages).
@@ -3501,13 +3509,14 @@ export class SightingEditorElement extends HTMLElement {
    */
   private async draftFromDescription(): Promise<void> {
     const ask = this.descriptionInput.value.trim()
-    if (ask === "" || this.narrativeAbort) return
+    if ((ask === "" && this.narrativeAttachments.length === 0) || this.narrativeAbort) return
     const abort = this.narrativeAbort = new AbortController()
     this.setNarrativeBusy(true)
     try {
       const draft = await this.narrativeProvider.draft({
         ask,
         note: this.narrativeNoteInput.value,
+        attachments: await Promise.all(this.narrativeAttachments.map(file => SightingEditorElement.attachment(file))),
         current: this.sightingData,
         language: SightingEditorElement.LANGUAGE_NAMES.of(this.showerLanguage()) ?? "English",
         settings: this.narrativeSettingValues()
@@ -3524,6 +3533,73 @@ export class SightingEditorElement extends HTMLElement {
     }
   }
 
+  /** Adds what was picked to the documents a draft is read from: the files, or the one at an address. */
+  private async addNarrativeAttachments(pick: InputFilePick): Promise<void> {
+    let files: readonly File[]
+    try {
+      files = pick.url !== undefined ? [await SightingEditorElement.fetchedFile(pick.url)] : pick.files ?? [pick.file]
+    } catch {
+      this.narrativeStatus.textContent = this.messages.narrativeAttachmentUnreachable.replace("{url}", pick.url ?? "")
+      this.narrativeStatus.classList.add("error")
+      return
+    }
+    const refused = files.filter(file => !NarrativeMediaTypes.accepts(file.type))
+    this.narrativeAttachments.push(...files.filter(file => NarrativeMediaTypes.accepts(file.type)))
+    this.narrativeStatus.textContent = refused.length > 0
+      ? this.messages.narrativeAttachmentRefused.replace("{names}", refused.map(file => file.name).join(", "))
+      : ""
+    this.narrativeStatus.classList.toggle("error", refused.length > 0)
+    this.renderNarrativeAttachments()
+  }
+
+  private static async fetchedFile(url: string): Promise<File> {
+    const response = await fetch(url)
+    if (!response.ok) {
+      throw new Error(`${response.status} ${url}`)
+    }
+    const blob = await response.blob()
+    const name = decodeURIComponent(new URL(url, location.href).pathname.split("/").pop() || url)
+    return new File([blob], name, { type: blob.type.split(";")[0] })
+  }
+
+  /** The documents picked, each with a button that takes it back. */
+  private renderNarrativeAttachments(): void {
+    this.narrativeAttachmentList.replaceChildren(...this.narrativeAttachments.map((file, index) => {
+      const item = document.createElement("li")
+      const remove = document.createElement("button")
+      remove.type = "button"
+      remove.className = "remove"
+      remove.textContent = "×"
+      remove.title = remove.ariaLabel = this.messages.narrativeAttachmentRemove.replace("{name}", file.name)
+      remove.addEventListener("click", () => {
+        this.narrativeAttachments.splice(index, 1)
+        this.renderNarrativeAttachments()
+      })
+      const name = document.createElement("span")
+      name.className = "name"
+      name.textContent = name.title = file.name
+      item.append(name, remove)
+      return item
+    }))
+    this.narrativeAttachmentList.hidden = this.narrativeAttachments.length === 0
+    this.syncNarrativeEnabled()
+  }
+
+  /** A file as a provider takes it: its bytes in base64, its type among those a draft accepts. */
+  private static attachment(file: File): Promise<NarrativeAttachment> {
+    // A data URL rather than arrayBuffer(), which not every DOM a component runs in has.
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader()
+      reader.onload = () => resolve({
+        name: file.name,
+        mediaType: file.type as NarrativeAttachment["mediaType"],
+        data: String(reader.result).slice(String(reader.result).indexOf(",") + 1)
+      })
+      reader.onerror = () => reject(reader.error)
+      reader.readAsDataURL(file)
+    })
+  }
+
   private applyNarrativeDraft(draft: NarrativeDraft): void {
     // Stripped rather than trusted not to be there: the account is the one thing in the recording a
     // draft may never touch, and that has to hold whatever any provider decides to send back.
@@ -3531,8 +3607,10 @@ export class SightingEditorElement extends HTMLElement {
     // reading of one: it is what that zone's own rules give at that date, and this editor already
     // reads them out of the platform's IANA database (see applyTimeZoneOffset). A observer states
     // where they were; nobody states that France had no summer time in 1974.
-    const { description, ...rest } = draft.recording
-    void description
+    // Unless the author typed none: then the documents held the account, and the draft's
+    // `description` is the observer's own words copied from them (see ClaudeNarrativeProvider).
+    const { description, ...stripped } = draft.recording
+    const rest = this.descriptionInput.value.trim() === "" && description ? { ...stripped, description } : stripped
     const { utcOffsetHours, ...withoutOffset } = rest
     const recording = rest.timeZone ? withoutOffset : rest
     void utcOffsetHours
@@ -3590,6 +3668,9 @@ export class SightingEditorElement extends HTMLElement {
       sighting.provenance.set(claim.path, {
         basis: claim.basis,
         rationale: claim.rationale,
+        ...(claim.source === undefined ? {} : { source: claim.source }),
+        ...(claim.how === undefined ? {} : { how: claim.how }),
+        ...(claim.range === undefined ? {} : { range: claim.range }),
         of: SightingEditorElement.valueAt(
           plainSightingJson(this.ufoElement.sighting) as unknown as Record<string, unknown>, claim.path)
       })
@@ -3656,6 +3737,7 @@ export class SightingEditorElement extends HTMLElement {
 
   private setNarrativeBusy(busy: boolean): void {
     this.descriptionInput.disabled = busy
+    this.narrativeNoteInput.disabled = busy
     this.narrativeStopButton.hidden = !busy
     if (busy) {
       this.narrativeStatus.textContent = this.messages.narrativeWorking
@@ -3677,7 +3759,7 @@ export class SightingEditorElement extends HTMLElement {
     const source = dataSourceById(NARRATIVE_SOURCES, this.chosenSourceId.get("narrative")).name
     const missing = this.narrativeProvider.settings.find(setting =>
       setting.required && (this.narrativeSettingInputs.get(setting.id)?.value.trim() ?? "") === "")
-    const missingAsk = this.descriptionInput.value.trim() === ""
+    const missingAsk = this.descriptionInput.value.trim() === "" && this.narrativeAttachments.length === 0
     this.narrativeDraftButton.disabled = Boolean(this.narrativeAbort) || missing !== undefined || missingAsk
     this.narrativeDraftButton.title = missing
       ? this.messages.narrativeNeedsSetting
@@ -13344,6 +13426,8 @@ export class SightingEditorElement extends HTMLElement {
     this.labelSightingId.textContent = messages.sightingId
     this.labelDescription.textContent = messages.description
     this.labelNarrativeNote.textContent = messages.narrativeNote
+    this.labelNarrativeAttachments.textContent = messages.narrativeAttachments
+    this.renderNarrativeAttachments()
     this.labelTags.textContent = messages.tags
     this.tagsInput.placeholder = messages.tagsPlaceholder
     this.labelShapeGroup.textContent = messages.shapeGroup

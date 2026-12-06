@@ -1,102 +1,74 @@
 import type Anthropic from "@anthropic-ai/sdk"
 import { NarrativeError } from "../../../engine/narrative/NarrativeError.js"
-import { RecordingRules } from "../../../engine/narrative/RecordingRules.js"
+import { RecordingSkill } from "../../../engine/narrative/RecordingSkill.js"
+import { RecordingValidator } from "../../../engine/narrative/RecordingValidator.js"
+import { Provenance } from "../../../engine/persistence/Provenance.js"
 import { FORMAT_TEXTS } from "../../../engine/persistence/messages/FormatTexts.js"
 import { RecordingDigest } from "../../../engine/narrative/RecordingDigest.js"
 import { CLAUDE_NARRATIVE_TEXTS, type ClaudeNarrativeTexts } from "./messages/ClaudeNarrativeTexts.js"
-import type { Basis } from "../../../engine/persistence/Provenance.js"
 import type {
-  NarrativeDraft, NarrativeImage, NarrativeProvider, NarrativeRequest, NarrativeSetting
+  NarrativeAttachment, NarrativeClaim, NarrativeDraft, NarrativeProvider, NarrativeRequest, NarrativeSetting
 } from "../../../engine/narrative/NarrativeProvider.js"
 
-/** The one tool the model is asked to answer through. Not a formality: a tool call comes back as
- * parsed JSON rather than as prose that has to be dug out of a reply, and its schema is where the
- * three parts of a draft are stated once instead of being described in a paragraph and hoped for. */
-const DRAFT_TOOL = {
-  name: "draft_recording",
-  description: "Record what the account states, what justifies each value, and what it leaves out.",
+/** The one tool the model hands its file over through. Not a formality: a tool call comes back as
+ * parsed JSON rather than as prose that has to be dug out of a reply, and answering it is how the
+ * editor gets to check the file and send it back when it does not hold. */
+const SUBMIT_TOOL = {
+  name: "submit_recording",
+  description: "Hand over the recording. The editor checks it against the format's schema: when it "
+    + "answers with problems, correct them and call this again with the whole recording.",
   input_schema: {
     type: "object" as const,
     properties: {
       recording: {
         type: "object",
-        description:
-          "The recording, in the format given above. Partial: only the fields the account actually states."
+        description: "The recording, in the format given above, each value that is not simply the "
+          + "observer's own wrapped as {\"value\", \"basis\", \"rationale\", \"source\"} as the "
+          + "skill says."
       },
-      claims: {
+      report: {
         type: "array",
-        description: "One entry per value in `recording`. EVERY value needs one: a value with no "
-          + "claim is a value nobody can check.",
-        items: {
-          type: "object",
-          properties: {
-            path: {
-              type: "string",
-              description: "Where the value sits in `recording`, dot-joined, array indices as steps: "
-                + "\"time\", \"place.locations.0.lat\", "
-                + "\"timeline.keyframes.1.shapes.0.shape.angular.widthDeg\"."
-            },
-            basis: {
-              type: "string",
-              enum: ["stated", "derived", "assumed"],
-              description: "\"stated\": the observer said it. \"derived\": worked out from what they "
-                + "said plus something checkable. \"assumed\": chosen so the reconstruction has a "
-                + "value at all, on nothing they said."
-            },
-            rationale: {
-              type: "string",
-              description: "For \"stated\", the account's own words, copied verbatim, never a "
-                + "paraphrase. For \"derived\", the working, with the numbers in it. For "
-                + "\"assumed\", what the guess was chosen for and how wrong it could be."
-            }
-          },
-          required: ["path", "basis", "rationale"]
-        }
-      },
-      gaps: {
-        type: "array",
-        description: "What nothing could settle, not even a guess worth making — one short sentence "
-          + "each, in the reader's language. Usually empty.",
+        description: "The report the skill asks for at hand-over, one short sentence per item, in the "
+          + "reader's language: the contradictions between the documents, what nothing could settle, "
+          + "and the questions to put back to the observer or the investigator.",
         items: { type: "string" }
       }
     },
-    required: ["recording", "claims", "gaps"]
+    required: ["recording", "report"]
   }
 }
 
-/** What a draft has to obey. Sent as the first system block, ahead of the format, and stable
- * across every call — which is what lets the format behind it be cached. */
-const RULES = `You are reading an observer's account of an aerial sighting and reconstructing it in the
-recording format of UFO@home, a tool that replays what an observer reported seeing, from where they
-stood, under the real sky of that moment.
+/** How many times a file the schema refuses is sent back before the last one is handed to the
+ * editor as it is, its problems listed in the report. */
+const MAX_ATTEMPTS = 3
 
-The reconstruction has to RUN. A field left empty is a sky that cannot be computed or a phenomenon
-that cannot be drawn, so fill in everything the reconstruction needs — and say, of every single
-value, which of three things it is:
+/** What differs between the skill as an assistant runs it and the skill as this button runs it.
+ * Sent ahead of the skill itself, and stable across every call, so both are read from the cache. */
+const IN_THE_EDITOR = `You are the drafting button of the UFO@home editor. An author has a case open and
+hands you what they have: the account as they typed it, the documents of the case, and a note to you.
+Follow the skill below, with these differences, which come from where you run:
 
-- "stated": the observer said it. The rationale is their own words, copied verbatim.
-- "derived": you worked it out from what they said plus something checkable. The rationale is the
-  working, with the numbers in it.
-- "assumed": you chose it so the reconstruction would have a value at all, on nothing they said. The
-  rationale says what you chose it for and how wrong it could be.
+- You cannot run code nor open a URL. Measure a drawing by eye and say so in the rationale; leave out
+  what only a lookup would give (the weather record, the catalogue's models you cannot see): the
+  editor fetches these itself.
+- You write ONE recording: this observer's. No case file. When the documents show several observers,
+  write the one the author's note or the account points to (the first otherwise), and name the others
+  in the report.
+- The account the author typed is kept as they typed it: never write \`description\` when there is
+  one. When they typed none, write in \`description\` the observer's own words, copied from the
+  documents, never a summary of yours.
+- The author's note is directions to you, not testimony: follow it, never cite it as the source of a
+  value.
+- Hand over by calling submit_recording, with the report as its \`report\`. The editor checks the
+  file against the schema; when it answers with problems, correct them and call it again.
 
-Getting that label right matters more than getting the value right. A wrong value marked "assumed"
-is a question for the author to answer; a guess passed off as "stated" is a fabricated account,
-and it is the one thing this format exists to prevent. When in doubt, mark it weaker. In particular
-a PLACE nobody named is "assumed", however carefully you reasoned about which road it must have
-been: the arithmetic that follows from a guessed point is only ever as good as the point.
+The skill:
 
-Claim only what a reader could disagree with. Structural fields carry no account and belong in no
-list: never claim \`version\`, an \`id\`, a \`sourceId\`, or anything else that exists to make the
-file load rather than to say what was seen. The "assumed" list is the author's to-do list, and
-padding it with plumbing is how it stops being read.
-
-Then:
-
-${RecordingRules.text("draft")}`
-
+`
 /**
- * Reads an account with Claude, on the reader's own account.
+ * Reads an account and the documents of a case with Claude, on the reader's own account, the way
+ * the published skill does (RecordingSkill): the model writes the recording, the editor checks it
+ * against the published schema (RecordingValidator) and sends it back until it holds.
  *
  * The key is the reader's, kept by the page that asked for it and sent from their own browser
  * straight to the API. Nothing here holds a credential for anybody else and nothing relays one:
@@ -192,29 +164,76 @@ export class ClaudeNarrativeProvider implements NarrativeProvider {
     return JSON.stringify(schema, (key, value) => key === "doc" && typeof value === "string" ? texts[value] ?? value : value)
   }
 
+  /** The published schema, for checking what comes back: the same file the skill's validate.py
+   * reads, so the button accepts what the skill would. Loaded with the format, for the same reason. */
+  private validator?: RecordingValidator
+
+  private static async loadValidator(): Promise<RecordingValidator> {
+    const { default: schema } = await import("../../../generated/sighting.schema.json")
+    return new RecordingValidator(schema)
+  }
+
+  /** The version the skill is written for: this build's own. */
+  private static get version(): string {
+    return typeof __APP_VERSION__ === "string" ? __APP_VERSION__ : "dev"
+  }
+
   async draft(request: NarrativeRequest, signal?: AbortSignal): Promise<NarrativeDraft> {
     const client = await this.clientFor(request.settings.key, request.settings.workspace)
-    const format = this.format ??= await ClaudeNarrativeProvider.loadFormat()
-    const stream = client.messages.stream({
-      model: request.settings.model || ClaudeNarrativeProvider.DEFAULT_MODEL,
-      max_tokens: 16000,
-      system: [
-        { type: "text", text: RULES },
+    const [format, validator] = await Promise.all([
+      this.format ?? ClaudeNarrativeProvider.loadFormat(),
+      this.validator ?? ClaudeNarrativeProvider.loadValidator()
+    ])
+    this.format = format
+    this.validator = validator
+    const system: Anthropic.TextBlockParam[] = [
+      { type: "text", text: IN_THE_EDITOR + RecordingSkill.text(ClaudeNarrativeProvider.version) },
+      {
+        type: "text",
+        text: `The recording format, every key with what its own declaration says about it:\n\n${format}`,
+        // The brief, the skill and the format are identical on every call, so they are read from
+        // the cache from the second call on — the attempts that correct a refused file included.
+        cache_control: { type: "ephemeral" }
+      }
+    ]
+    const messages: Anthropic.MessageParam[] = [{ role: "user", content: this.content(request) }]
+    for (let attempt = 1; ; attempt++) {
+      const message = await this.call(client, {
+        model: request.settings.model || ClaudeNarrativeProvider.DEFAULT_MODEL,
+        max_tokens: 32000,
+        system,
+        messages,
+        tools: [SUBMIT_TOOL],
+        // Not a forced tool_choice: an instruction plus a single allowed tool gets the same answer
+        // without depending on how forcing interacts with the model's own thinking.
+        tool_choice: { type: "auto", disable_parallel_tool_use: true }
+      }, signal)
+      const call = ClaudeNarrativeProvider.submitted(message)
+      const { recording, report } = call.input as { recording: Record<string, unknown>, report?: unknown }
+      const problems = validator.problems(recording)
+      if (problems.length === 0 || attempt >= MAX_ATTEMPTS) {
+        return ClaudeNarrativeProvider.drafted(recording, report, problems)
+      }
+      // Sent back whole, thinking included: the conversation has to go on from what the model
+      // actually said.
+      messages.push(
+        { role: "assistant", content: message.content },
         {
-          type: "text",
-          text: `The recording format, every key with what its own declaration says about it:\n\n${format}`,
-          // The format is ~26 KB and identical on every call, so it is read from the cache from the
-          // second ask on — which is what makes a round of corrections cost a fraction of the first
-          // draft rather than the same again.
-          cache_control: { type: "ephemeral" }
+          role: "user",
+          content: [{
+            type: "tool_result",
+            tool_use_id: call.id,
+            is_error: true,
+            content: `${problems.length} problem(s); correct them and call submit_recording again with the whole recording:\n${problems.slice(0, 60).join("\n")}`
+          }]
         }
-      ],
-      messages: this.messages(request),
-      tools: [DRAFT_TOOL],
-      // Not a forced tool_choice: an instruction plus a single allowed tool gets the same answer
-      // without depending on how forcing interacts with the model's own thinking.
-      tool_choice: { type: "auto", disable_parallel_tool_use: true }
-    })
+      )
+    }
+  }
+
+  /** One call to the API, which the reader's Stop cancels. */
+  private async call(client: Anthropic, params: Anthropic.MessageStreamParams, signal?: AbortSignal): Promise<Anthropic.Message> {
+    const stream = client.messages.stream(params)
     const abort = () => stream.controller.abort()
     // Before the listener, which would never fire on a signal that is already aborted — a reader
     // who pressed Stop while the SDK was still downloading would otherwise wait out a whole call
@@ -224,7 +243,7 @@ export class ClaudeNarrativeProvider implements NarrativeProvider {
     }
     signal?.addEventListener("abort", abort, { once: true })
     try {
-      return ClaudeNarrativeProvider.read(await stream.finalMessage())
+      return await stream.finalMessage()
     } catch (error) {
       throw await ClaudeNarrativeProvider.diagnose(error, signal)
     } finally {
@@ -232,22 +251,19 @@ export class ClaudeNarrativeProvider implements NarrativeProvider {
     }
   }
 
-  /** The one turn there is. No conversation: an account is read whole, and reworking a draft means
-   * rewording the account and reading it again — see NarrativeRequest.ask. */
-  private messages(request: NarrativeRequest): Anthropic.MessageParam[] {
-    return [{
-      role: "user",
-      content: [
-        ...(request.images ?? []).map(image => ClaudeNarrativeProvider.imageBlock(image)),
-        { type: "text", text: this.ask(request) }
-      ]
-    }]
+  /** The documents first, each named, then what the author typed: the order a reader would want
+   * them in, and the one that keeps the long part of the request ahead of the question. */
+  private content(request: NarrativeRequest): Anthropic.ContentBlockParam[] {
+    return [
+      ...(request.attachments ?? []).flatMap(attachment => ClaudeNarrativeProvider.attachmentBlocks(attachment)),
+      { type: "text", text: this.ask(request) }
+    ]
   }
 
   private ask(request: NarrativeRequest): string {
     const parts: string[] = []
     if (request.language) {
-      parts.push(`Write the gaps in ${request.language}.`)
+      parts.push(`Write the report in ${request.language}.`)
     }
     const digest = request.current ? RecordingDigest.of(request.current) : undefined
     if (digest) {
@@ -255,7 +271,7 @@ export class ClaudeNarrativeProvider implements NarrativeProvider {
       // the metre, an instrument chosen. An account does not carry those and cannot correct them.
       parts.push(
         `What the editor already holds, shapes reduced to their stated angle and direction. Do not \
-restate a value here that the account does not itself state:\n\n${JSON.stringify(digest)}`
+restate a value here that the documents do not themselves state:\n\n${JSON.stringify(digest)}`
       )
     }
     const note = request.note?.trim()
@@ -264,14 +280,40 @@ restate a value here that the account does not itself state:\n\n${JSON.stringify
       // the investigator's, not the witness's" is the author's, and quoting it as "stated" would put
       // words in the observer's mouth.
       parts.push(`The author's note to you. Directions about the account and its documents, NOT \
-testimony: follow it, never cite it as "stated", never copy it into the recording:\n\n${note}`)
+testimony: follow it, never cite it as the source of a value:\n\n${note}`)
     }
-    parts.push(`The account:\n\n${request.ask}`, "Answer by calling draft_recording.")
+    const account = request.ask.trim()
+    parts.push(account
+      ? `The account, as the author typed it:\n\n${account}`
+      : "The author typed no account: the attached documents hold it.")
+    parts.push("Hand the recording over by calling submit_recording.")
     return parts.join("\n\n")
   }
 
-  private static imageBlock(image: NarrativeImage): Anthropic.ContentBlockParam {
-    return { type: "image", source: { type: "base64", media_type: image.mediaType, data: image.data } }
+  /** An attachment as the API takes it: a PDF or a text as a document titled with its name, an image
+   * after a line naming it, since an image block has no title of its own. */
+  private static attachmentBlocks(attachment: NarrativeAttachment): Anthropic.ContentBlockParam[] {
+    switch (attachment.mediaType) {
+      case "application/pdf":
+        return [{
+          type: "document", title: attachment.name,
+          source: { type: "base64", media_type: "application/pdf", data: attachment.data }
+        }]
+      case "text/plain":
+        return [{
+          type: "document", title: attachment.name,
+          source: { type: "text", media_type: "text/plain", data: ClaudeNarrativeProvider.decoded(attachment.data) }
+        }]
+      default:
+        return [
+          { type: "text", text: `Attached picture: ${attachment.name}` },
+          { type: "image", source: { type: "base64", media_type: attachment.mediaType, data: attachment.data } }
+        ]
+    }
+  }
+
+  private static decoded(base64: string): string {
+    return new TextDecoder().decode(Uint8Array.from(atob(base64), char => char.charCodeAt(0)))
   }
 
   private async clientFor(credential?: string, scope?: string): Promise<Anthropic> {
@@ -300,36 +342,62 @@ testimony: follow it, never cite it as "stated", never copy it into the recordin
     return this.client
   }
 
-  private static read(message: Anthropic.Message): NarrativeDraft {
+  /** The submit_recording call of a reply, or why there is none. */
+  private static submitted(message: Anthropic.Message): Anthropic.ToolUseBlock {
     if (message.stop_reason === "refusal") {
       throw new NarrativeError("refused")
     }
-    const call = message.content.find(block => block.type === "tool_use" && block.name === DRAFT_TOOL.name)
-    if (!call || call.type !== "tool_use") {
-      throw new NarrativeError("malformed")
-    }
+    const call = message.content.find(
+      (block): block is Anthropic.ToolUseBlock => block.type === "tool_use" && block.name === SUBMIT_TOOL.name)
     // Never string-matched: a tool input arrives as parsed JSON, and its escaping is not ours to
     // reason about.
-    const input = call.input as { recording?: unknown, claims?: unknown, gaps?: unknown }
-    if (typeof input?.recording !== "object" || input.recording === null || Array.isArray(input.recording)) {
+    const recording = (call?.input as { recording?: unknown } | undefined)?.recording
+    if (!call || typeof recording !== "object" || recording === null || Array.isArray(recording)) {
       throw new NarrativeError("malformed")
     }
+    return call
+  }
+
+  /**
+   * The file as the editor takes a draft: its values bare, what each wrapper said of its value as a
+   * claim, and the report as what is left to settle — with, last, what the schema still refused
+   * after the last attempt, so a reader is not handed a file that silently lost fields.
+   */
+  private static drafted(file: Record<string, unknown>, report: unknown, problems: string[]): NarrativeDraft {
+    const { recording, provenance } = Provenance.strip(file)
+    const claims: NarrativeClaim[] = provenance.paths().flatMap(path => {
+      const entry = provenance.at(path)
+      if (!entry) {
+        return []
+      }
+      return [{
+        path,
+        basis: entry.basis,
+        rationale: ClaudeNarrativeProvider.plainText(entry.rationale),
+        ...(entry.source === undefined ? {} : { source: entry.source }),
+        ...(entry.how === undefined ? {} : { how: entry.how }),
+        ...(entry.range === undefined ? {} : { range: entry.range })
+      }]
+    })
+    const gaps = Array.isArray(report) ? report.filter((item): item is string => typeof item === "string") : []
     return {
-      recording: input.recording as NarrativeDraft["recording"],
-      claims: Array.isArray(input.claims)
-        ? input.claims.flatMap(claim => {
-          const { path, basis, rationale } = (claim ?? {}) as { path?: unknown, basis?: unknown, rationale?: unknown }
-          if (typeof path !== "string" || typeof rationale !== "string") {
-            return []
-          }
-          // An unrecognised basis reads as "stated", the same default a file with no basis at all
-          // gets: the safe reading is that somebody said it, not that something guessed it.
-          const known = basis === "derived" || basis === "assumed" ? basis : "stated"
-          return [{ path, basis: known as Basis, rationale }]
-        })
-        : [],
-      gaps: Array.isArray(input.gaps) ? input.gaps.filter((gap): gap is string => typeof gap === "string") : []
+      recording: recording as NarrativeDraft["recording"],
+      claims,
+      gaps: [...gaps, ...problems.map(problem => `Schema: ${problem}`)]
     }
+  }
+
+  /** A rationale as one string: a model writes one language, and a multilingual one reads in its
+   * first. */
+  private static plainText(text: unknown): string {
+    if (typeof text === "string") {
+      return text
+    }
+    if (typeof text === "object" && text !== null) {
+      const first = Object.values(text).find(value => typeof value === "string")
+      return typeof first === "string" ? first : ""
+    }
+    return ""
   }
 
   /** The SDK's typed errors, in the terms a reader can act on — and the reader's own Stop first,
