@@ -1,0 +1,259 @@
+{
+ "version": 5,
+ "id": "1897-04-09-Evanston-HoughGW",
+ "time": {
+  "value": "1897-04-09T22:00:00",
+  "basis": "stated",
+  "rationale": {
+   "en": "\"He turned his telescope on the object at 10 o'clock\" (Chicago Daily Tribune, Apr. 10, p. 2)",
+   "fr": "« Il tourna son télescope vers l'objet à 10 heures » (Chicago Daily Tribune, 10 avril, p. 2)"
+  },
+  "source": {
+   "document": {
+    "en": "\"Airship or a star\", Chicago Daily Tribune, 1897-04-10, pp. 1-2",
+    "fr": "« Airship or a star », Chicago Daily Tribune, 10 avril 1897, p. 1-2"
+   },
+   "url": "https://archive.org/details/per_chicago-daily-tribune_the-chicago-daily-tribun_1897-04-10_56_100"
+  }
+ },
+ "utcOffsetHours": {
+  "value": -6,
+  "basis": "assumed",
+  "rationale": {
+   "en": "Central standard time, the railway time of Chicago since 1883",
+   "fr": "heure normale du Centre, l'heure des chemins de fer de Chicago depuis 1883"
+  }
+ },
+ "timeZone": "America/Chicago",
+ "durationSeconds": {
+  "value": 120,
+  "basis": "assumed",
+  "rationale": {
+   "en": "the time to find it and note \"the time and declination of the light\": not said",
+   "fr": "le temps de la trouver et de noter « l'heure et la déclinaison de la lumière » : non dit"
+  },
+  "source": {
+   "document": {
+    "en": "\"Airship or a star\", Chicago Daily Tribune, 1897-04-10, pp. 1-2",
+    "fr": "« Airship or a star », Chicago Daily Tribune, 10 avril 1897, p. 1-2"
+   },
+   "url": "https://archive.org/details/per_chicago-daily-tribune_the-chicago-daily-tribun_1897-04-10_56_100"
+  }
+ },
+ "place": {
+  "value": {
+   "name": "Dearborn Observatory, Northwestern University, Evanston, Illinois",
+   "locations": [
+    {
+     "lat": 42.05756,
+     "lng": -87.67442
+    }
+   ]
+  },
+  "basis": "assumed",
+  "rationale": {
+   "en": "Hough directed the Dearborn Observatory, at Evanston since 1889; the article does not say he looked from there",
+   "fr": "Hough dirigeait l'observatoire Dearborn, à Evanston depuis 1889 ; l'article ne dit pas qu'il observa de là"
+  },
+  "source": {
+   "document": {
+    "en": "\"Airship or a star\", Chicago Daily Tribune, 1897-04-10, pp. 1-2",
+    "fr": "« Airship or a star », Chicago Daily Tribune, 10 avril 1897, p. 1-2"
+   },
+   "url": "https://archive.org/details/per_chicago-daily-tribune_the-chicago-daily-tribun_1897-04-10_56_100"
+  }
+ },
+ "observer": {
+  "id": "HoughGW",
+  "title": "George W. Hough"
+ },
+ "account": {
+  "source": {
+   "value": "press",
+   "basis": "stated",
+   "rationale": {
+    "en": "his statement to the Chicago Daily Tribune of Apr. 10",
+    "fr": "sa déclaration au Chicago Daily Tribune du 10 avril"
+   },
+   "source": {
+    "document": {
+     "en": "\"Airship or a star\", Chicago Daily Tribune, 1897-04-10, pp. 1-2",
+     "fr": "« Airship or a star », Chicago Daily Tribune, 10 avril 1897, p. 1-2"
+    },
+    "url": "https://archive.org/details/per_chicago-daily-tribune_the-chicago-daily-tribun_1897-04-10_56_100"
+   }
+  },
+  "observerOccupation": {
+   "en": "astronomer, director of the Dearborn Observatory",
+   "fr": "astronome, directeur de l'observatoire Dearborn"
+  }
+ },
+ "description": {
+  "en": "\"He turned his telescope on the object at 10 o'clock. After noting the time and declination of the light he announced that it was a fixed star in the constellation Orion. Alpha Orionis.\" The star \"can be seen any evening with the naked eye when the sky is clear\"; \"the effect of the atmosphere upon the star's rays makes the light appear to change from white to red and then to green\", and it \"disappears with the constellation of Orion in the northwest portion of the heavens at about 10:45\".",
+  "fr": "« Il tourna son télescope vers l'objet à 10 heures. Après avoir noté l'heure et la déclinaison de la lumière, il annonça que c'était une étoile fixe de la constellation d'Orion, Alpha d'Orion. » L'étoile « se voit chaque soir à l'œil nu quand le ciel est clair » ; « l'effet de l'atmosphère sur les rayons de l'étoile fait paraître la lumière passer du blanc au rouge puis au vert », et elle « disparaît avec la constellation d'Orion dans la partie nord-ouest du ciel vers 10 h 45 »."
+ },
+ "instrument": "eye",
+ "observerTrack": {
+  "keyframes": [
+   {
+    "t": 0,
+    "pose": {
+     "lat": 42.05756,
+     "lng": -87.67442,
+     "elevationM": 0,
+     "fovDeg": 40,
+     "headingDeg": 268,
+     "pitchDeg": 9
+    }
+   },
+   {
+    "t": 40000,
+    "pose": {
+     "headingDeg": 272,
+     "pitchDeg": 11
+    }
+   },
+   {
+    "t": 80000,
+    "pose": {
+     "headingDeg": 269,
+     "pitchDeg": 10
+    }
+   },
+   {
+    "t": 120000,
+    "pose": {
+     "headingDeg": 273,
+     "pitchDeg": 9
+    }
+   }
+  ]
+ },
+ "weatherTrack": {
+  "keyframes": [
+   {
+    "t": 0,
+    "weather": {
+     "cloudCover": {
+      "value": 0.1,
+      "basis": "assumed",
+      "rationale": {
+       "en": "the weather of Apr. 10 \"is rapidly giving away to clear weather\" (Tribune, p. 1), and Hough looked at Alpha Orionis at 10 o'clock: a clear enough sky",
+       "fr": "le temps du 10 avril « laisse rapidement place au beau temps » (Tribune, p. 1), et Hough observa Alpha d'Orion à 22 h : un ciel assez dégagé"
+      },
+      "source": {
+       "document": {
+        "en": "\"Airship or a star\", Chicago Daily Tribune, 1897-04-10, pp. 1-2",
+        "fr": "« Airship or a star », Chicago Daily Tribune, 10 avril 1897, p. 1-2"
+       },
+       "url": "https://archive.org/details/per_chicago-daily-tribune_the-chicago-daily-tribun_1897-04-10_56_100"
+      }
+     }
+    }
+   }
+  ]
+ },
+ "lightPollution": {
+  "value": 21,
+  "basis": "assumed",
+  "rationale": {
+   "en": "the edge of a town of about 15,000 in 1897, by the lake",
+   "fr": "le bord d'une ville d'environ 15 000 habitants en 1897, au bord du lac"
+  }
+ },
+ "timeline": {
+  "keyframes": [
+   {
+    "t": 0,
+    "shapes": [
+     {
+      "sourceId": "light",
+      "shape": {
+       "kind": "oval",
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 2,
+        "height": 2
+       },
+       "angle": 0,
+       "transparency": 0,
+       "haloScale": 1.0,
+       "brightness": 0.2,
+       "color": "#ffd2b0",
+       "selected": false,
+       "title": {
+        "en": "The light he looked at",
+        "fr": "La lumière qu'il observa"
+       },
+       "angular": {
+        "value": {
+         "widthDeg": 0.05,
+         "heightDeg": 0.05
+        },
+        "basis": "assumed",
+        "rationale": {
+         "en": "a point of light: no size is given",
+         "fr": "un point lumineux : aucune taille n'est donnée"
+        }
+       },
+       "aim": {
+        "value": {
+         "azimuthDeg": 271.0,
+         "altitudeDeg": 9.8
+        },
+        "basis": "derived",
+        "rationale": {
+         "en": "where Alpha Orionis was at 22:00 CST seen from Evanston (astronomy-engine, refraction included), since Hough identified the light he looked at with it by its declination",
+         "fr": "où était Alpha d'Orion à 22 h (heure du Centre) vue d'Evanston (astronomy-engine, réfraction comprise), puisque Hough identifia par sa déclinaison la lumière observée à cette étoile"
+        },
+        "source": {
+         "document": {
+          "en": "\"Airship or a star\", Chicago Daily Tribune, 1897-04-10, pp. 1-2",
+          "fr": "« Airship or a star », Chicago Daily Tribune, 10 avril 1897, p. 1-2"
+         },
+         "url": "https://archive.org/details/per_chicago-daily-tribune_the-chicago-daily-tribun_1897-04-10_56_100"
+        }
+       }
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "tags": [
+  "NL",
+  "airship",
+  "1897 wave",
+  "Betelgeuse"
+ ],
+ "sources": [
+  {
+   "title": "Airship or a Star",
+   "url": "https://archive.org/details/per_chicago-daily-tribune_the-chicago-daily-tribun_1897-04-10_56_100",
+   "publication": {
+    "publisher": "Chicago Daily Tribune",
+    "time": "1897-04-10"
+   }
+  },
+  {
+   "title": "The social production of the extraordinary: A symmetrical approach to the phantom airships (1896-1897)",
+   "authors": [
+    "Stéphane C. Baron",
+    "Clara Guimbert"
+   ],
+   "url": "https://rr0.org/time/2/0/2/6/12/04/Baron-Guimbert_TheSocialProductionOfTheExtraordinary_PraxisSociologica/",
+   "publication": {
+    "publisher": "Praxis Sociológica",
+    "time": "2026-12-04"
+   }
+  },
+  {
+   "title": "La vague de 1897",
+   "url": "https://rr0.org/science/crypto/ufo/enquete/dossier/Airships/1897/",
+   "publication": {
+    "publisher": "RR0"
+   }
+  }
+ ]
+}
