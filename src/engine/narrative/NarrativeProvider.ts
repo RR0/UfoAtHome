@@ -76,6 +76,17 @@ export interface NarrativeDraft {
   gaps: string[]
 }
 
+/** What a draft in flight is doing, said as it goes: a draft that reads a page and its documents
+ * takes minutes, long enough that one unchanging line reads as breakage. */
+export interface NarrativeProgress {
+  /** "thinking" before anything else, "reading" a page or a document it links to (`url`), "writing"
+   * the recording, "correcting" it after the schema refused it (`attempt` of `attempts`). */
+  step: "thinking" | "reading" | "writing" | "correcting"
+  url?: string
+  attempt?: number
+  attempts?: number
+}
+
 /** One ask: an account, read whole. */
 export interface NarrativeRequest {
   /** The account in prose, in the observer's own words — the recording's own `description`, which
@@ -98,6 +109,8 @@ export interface NarrativeRequest {
    * read by the provider itself along with the documents they link to: a browser could not fetch
    * them, most sites refusing a page of another origin. Not saved either. */
   pages?: string[]
+  /** Told what the draft is doing, as it goes. */
+  onProgress?: (progress: NarrativeProgress) => void
   /**
    * What the editor holds right now, so that a draft does not contradict what is already settled —
    * coordinates geocoded to the metre, an instrument chosen, decor placed. None of that is in a

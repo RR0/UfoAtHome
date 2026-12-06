@@ -69,7 +69,7 @@ import { SightingHypotheses } from "./SightingHypotheses.js"
 import { NarrativeError } from "../engine/narrative/NarrativeError.js"
 import { DraftPatch } from "../engine/narrative/DraftPatch.js"
 import { DraftRecording } from "../engine/narrative/DraftRecording.js"
-import { NarrativeMediaTypes, type NarrativeAttachment, type NarrativeDraft, type NarrativeProvider } from "../engine/narrative/NarrativeProvider.js"
+import { NarrativeMediaTypes, type NarrativeAttachment, type NarrativeDraft, type NarrativeProgress, type NarrativeProvider } from "../engine/narrative/NarrativeProvider.js"
 import type { Basis } from "../engine/persistence/Provenance.js"
 import { html, css } from "./sightingEditorTemplate.js"
 import { SightingSummary } from "./SightingSummary.js"
@@ -856,6 +856,10 @@ export class SightingEditorElement extends HTMLElement {
   private narrativeAttachments: File[] = []
   /** The addresses of pages holding the case, read by the provider itself (see NarrativeRequest.pages). */
   private narrativePages: string[] = []
+  /** What a draft in flight is doing, and since when: the status line says both, the time ticking. */
+  private narrativeStep = ""
+  private narrativeStartedAt = 0
+  private narrativeTicker?: ReturnType<typeof setInterval>
   private readonly labelTags: HTMLElement
   private readonly wholeKeyframesInput: HTMLInputElement
   private readonly labelImportFile: HTMLElement
@@ -3520,6 +3524,7 @@ export class SightingEditorElement extends HTMLElement {
         note: this.narrativeNoteInput.value,
         attachments: await Promise.all(this.narrativeAttachments.map(file => SightingEditorElement.attachment(file))),
         pages: [...this.narrativePages],
+        onProgress: progress => this.showNarrativeProgress(progress),
         current: this.sightingData,
         language: SightingEditorElement.LANGUAGE_NAMES.of(this.showerLanguage()) ?? "English",
         settings: this.narrativeSettingValues()
@@ -3555,6 +3560,23 @@ export class SightingEditorElement extends HTMLElement {
       : ""
     this.narrativeStatus.classList.toggle("error", refused.length > 0)
     this.renderNarrativeAttachments()
+  }
+
+  private showNarrativeProgress(progress: NarrativeProgress): void {
+    const messages = this.messages
+    this.narrativeStep = progress.step === "thinking" ? messages.narrativeThinking
+      : progress.step === "reading" ? messages.narrativeReading.replace("{page}", SightingEditorElement.pageLabel(progress.url ?? ""))
+      : progress.step === "writing" ? messages.narrativeWriting
+      : messages.narrativeCorrecting
+        .replace("{attempt}", String(progress.attempt ?? "")).replace("{attempts}", String(progress.attempts ?? ""))
+    this.renderNarrativeProgress()
+  }
+
+  /** The step, then the time since the draft was asked for: a clock that moves says it is alive. */
+  private renderNarrativeProgress(): void {
+    if (!this.narrativeAbort) return
+    const seconds = Math.floor((Date.now() - this.narrativeStartedAt) / 1000)
+    this.narrativeStatus.textContent = `${this.narrativeStep} · ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`
   }
 
   private hasNarrativeDocuments(): boolean {
@@ -3755,9 +3777,14 @@ export class SightingEditorElement extends HTMLElement {
     this.descriptionInput.disabled = busy
     this.narrativeNoteInput.disabled = busy
     this.narrativeStopButton.hidden = !busy
+    clearInterval(this.narrativeTicker)
+    this.narrativeTicker = undefined
     if (busy) {
-      this.narrativeStatus.textContent = this.messages.narrativeWorking
+      this.narrativeStep = this.messages.narrativeWorking
+      this.narrativeStartedAt = Date.now()
       this.narrativeStatus.classList.remove("error")
+      this.renderNarrativeProgress()
+      this.narrativeTicker = setInterval(() => this.renderNarrativeProgress(), 1000)
     }
     this.syncNarrativeEnabled()
   }

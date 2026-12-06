@@ -1536,7 +1536,7 @@ select.weather-field:disabled {
   list-style: none;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.3em 0.8em;
+  gap: 0.4em 0.6em;
 }
 .narrative-attachment-list[hidden] {
   display: none;
@@ -1546,12 +1546,12 @@ select.weather-field:disabled {
 .narrative-attachment-list li {
   display: inline-flex;
   align-items: center;
-  gap: 0.4em;
+  gap: 0.5em;
   max-width: 100%;
   font-size: 0.85em;
   border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
   border-radius: 999px;
-  padding: 0.1em 0.25em 0.1em 0.6em;
+  padding: 0.3em 0.4em 0.3em 0.85em;
 }
 .narrative-attachment-list .name {
   white-space: nowrap;

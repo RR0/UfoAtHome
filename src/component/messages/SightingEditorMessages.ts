@@ -1046,6 +1046,14 @@ export interface SightingEditorMessages extends SectionFoldMessages, TimelineTra
   narrativeNotePlaceholder: string
   /** The label of the documents handed over with the account: never saved either. */
   narrativeAttachments: string
+  /** A draft in flight, thinking. */
+  narrativeThinking: string
+  /** A draft in flight, reading a page or a document: {page} is which. */
+  narrativeReading: string
+  /** A draft in flight, writing the recording. */
+  narrativeWriting: string
+  /** A draft in flight, correcting what the schema refused: {attempt} of {attempts}. */
+  narrativeCorrecting: string
   /** The button that takes a document back: {name} is its file name. */
   narrativeAttachmentRemove: string
   /** Files of a type a draft cannot be read from: {names} are theirs. */

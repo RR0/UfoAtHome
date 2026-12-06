@@ -225,7 +225,7 @@ export class ClaudeNarrativeProvider implements NarrativeProvider {
         // Parallel calls left allowed when pages are read: web_fetch filters what it reads with code
         // run on the server, which the API refuses alongside disable_parallel_tool_use.
         tool_choice: request.pages?.length ? { type: "auto" } : { type: "auto", disable_parallel_tool_use: true }
-      }, signal)
+      }, signal, request.onProgress)
       // The server stopped a long turn of fetches halfway: sent back as it is, it carries on.
       if (message.stop_reason === "pause_turn" && resumes++ < MAX_RESUMES) {
         messages.push({ role: "assistant", content: message.content })
@@ -238,6 +238,7 @@ export class ClaudeNarrativeProvider implements NarrativeProvider {
       if (problems.length === 0 || attempt >= MAX_ATTEMPTS) {
         return ClaudeNarrativeProvider.drafted(recording, report, problems)
       }
+      request.onProgress?.({ step: "correcting", attempt: attempt + 1, attempts: MAX_ATTEMPTS })
       // Sent back whole, thinking included: the conversation has to go on from what the model
       // actually said.
       messages.push(
@@ -260,8 +261,25 @@ export class ClaudeNarrativeProvider implements NarrativeProvider {
   }
 
   /** One call to the API, which the reader's Stop cancels. */
-  private async call(client: Anthropic, params: Anthropic.MessageStreamParams, signal?: AbortSignal): Promise<Anthropic.Message> {
+  private async call(
+    client: Anthropic, params: Anthropic.MessageStreamParams, signal?: AbortSignal,
+    onProgress?: NarrativeRequest["onProgress"]
+  ): Promise<Anthropic.Message> {
     const stream = client.messages.stream(params)
+    if (onProgress) {
+      // As each block starts: the model thinking, or writing the recording.
+      stream.on("streamEvent", event => {
+        if (event.type !== "content_block_start") return
+        const block = event.content_block
+        if (block.type === "thinking" || block.type === "redacted_thinking") onProgress({ step: "thinking" })
+        else if (block.type === "tool_use" && block.name === SUBMIT_TOOL.name) onProgress({ step: "writing" })
+      })
+      // A fetch once its address is whole, which is only when its block is.
+      stream.on("contentBlock", block => {
+        const url = block.type === "server_tool_use" ? (block.input as { url?: unknown } | undefined)?.url : undefined
+        if (typeof url === "string") onProgress({ step: "reading", url })
+      })
+    }
     const abort = () => stream.controller.abort()
     // Before the listener, which would never fire on a signal that is already aborted — a reader
     // who pressed Stop while the SDK was still downloading would otherwise wait out a whole call

@@ -16,8 +16,21 @@ vi.mock("@anthropic-ai/sdk", () => ({
       stream: (params: Record<string, unknown>) => {
         // A copy: the provider goes on adding to the same list of messages after this call.
         calls.push(structuredClone(params))
-        const reply = replies.shift()
-        return { controller: { abort() {} }, finalMessage: async () => reply }
+        const reply = replies.shift() as { events?: [string, unknown][] } | undefined
+        const handlers: Record<string, (value: unknown) => void> = {}
+        const stream = {
+          controller: { abort() {} },
+          on(name: string, handler: (value: unknown) => void) {
+            handlers[name] = handler
+            return stream
+          },
+          // What the reply streams, said to whoever listens, before it ends.
+          finalMessage: async () => {
+            for (const [name, value] of reply?.events ?? []) handlers[name]?.(value)
+            return reply
+          }
+        }
+        return stream
       }
     }
   }
@@ -111,6 +124,31 @@ describe("ClaudeNarrativeProvider", () => {
     // Sent back as it was, so the server carries on from where it stopped.
     expect((calls[1].messages as { role: string }[]).map(message => message.role)).toEqual(["user", "assistant"])
     expect(draft.recording).toEqual({ id: "a" })
+  })
+
+  it("says what it is doing as it goes: thinking, reading a page, writing, correcting", async () => {
+    replies = [
+      {
+        ...submitting({ id: "a", colour: "red" }, [], "first"),
+        events: [
+          ["streamEvent", { type: "content_block_start", content_block: { type: "thinking" } }],
+          ["contentBlock", { type: "server_tool_use", name: "web_fetch", input: { url: "https://example.org/a.pdf" } }],
+          ["streamEvent", { type: "content_block_start", content_block: { type: "tool_use", name: "submit_recording" } }]
+        ]
+      },
+      submitting({ id: "a" }, [], "second")
+    ]
+    const steps: unknown[] = []
+    await new ClaudeNarrativeProvider().draft({
+      ask: "", pages: ["https://example.org/case"], settings, onProgress: progress => steps.push(progress)
+    })
+
+    expect(steps).toEqual([
+      { step: "thinking" },
+      { step: "reading", url: "https://example.org/a.pdf" },
+      { step: "writing" },
+      { step: "correcting", attempt: 2, attempts: 3 }
+    ])
   })
 
   it("turns each wrapped value into a bare one and a claim, its source kept", async () => {
