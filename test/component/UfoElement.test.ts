@@ -721,6 +721,33 @@ describe("UfoElement", () => {
       expect(element.frameShiftPx.x).toBe(0)
     })
 
+    it("widens in the browser's own fullscreen too, where the document only names the stage's host", async () => {
+      // A shadow root's fullscreen element is retargeted for the document: in Chrome, Edge or Firefox on a desktop,
+      // document.fullscreenElement is the <rr0-ufo>, never its stage, and the picture stayed sixteen by nine (issue 1).
+      const element = await mount()
+      element.sightingData = twoKeyframeSighting()
+      const target = element.fullscreenTarget
+      const root = element.shadowRoot!
+      Object.defineProperty(document, "fullscreenEnabled", { value: true, configurable: true })
+      target.requestFullscreen = vi.fn().mockImplementation(async () => {
+        Object.defineProperty(root, "fullscreenElement", { value: target, configurable: true })
+        Object.defineProperty(document, "fullscreenElement", { value: element, configurable: true, writable: true })
+        document.dispatchEvent(new Event("fullscreenchange"))
+      })
+      vi.spyOn(target, "getBoundingClientRect").mockReturnValue({ width: 2560, height: 1080 } as DOMRect)
+      const button = root.getElementById("fullscreen") as HTMLButtonElement
+      try {
+        button.click()
+        await Promise.resolve()
+        expect(element.canvasElement.width).toBe(853)
+        expect(button.title).toBe("Exit fullscreen")
+      } finally {
+        delete (root as { fullscreenElement?: Element }).fullscreenElement
+        Object.defineProperty(document, "fullscreenElement", { value: null, writable: true, configurable: true })
+        delete (document as { fullscreenEnabled?: boolean }).fullscreenEnabled
+      }
+    })
+
     it("goes back to the frame on leaving fullscreen", async () => {
       const { element, button, canvas } = await fullscreenOn(2560, 1080)
       button.click()
@@ -795,15 +822,23 @@ describe("UfoElement", () => {
     const button = element.shadowRoot!.getElementById("fullscreen") as HTMLButtonElement
     expect(button.title).toBe("Fullscreen")
 
-    const spy = vi.spyOn(document, "fullscreenElement", "get").mockReturnValue(element.fullscreenTarget)
-    document.dispatchEvent(new Event("fullscreenchange"))
-    expect(button.title).toBe("Exit fullscreen")
+    // As a browser has it: the stage's own shadow root names the stage, the document only its host.
+    const root = element.shadowRoot!
+    let current: Element | null = element.fullscreenTarget
+    Object.defineProperty(root, "fullscreenElement", { get: () => current, configurable: true })
+    const spy = vi.spyOn(document, "fullscreenElement", "get").mockReturnValue(element)
+    try {
+      document.dispatchEvent(new Event("fullscreenchange"))
+      expect(button.title).toBe("Exit fullscreen")
 
-    spy.mockReturnValue(null)
-    document.dispatchEvent(new Event("fullscreenchange"))
-    expect(button.title).toBe("Fullscreen")
-
-    spy.mockRestore()
+      current = null
+      spy.mockReturnValue(null)
+      document.dispatchEvent(new Event("fullscreenchange"))
+      expect(button.title).toBe("Fullscreen")
+    } finally {
+      spy.mockRestore()
+      delete (root as { fullscreenElement?: Element }).fullscreenElement
+    }
   })
 
   it("selectedSourceIds flags that source's shape as selected on the next paint, only", async () => {

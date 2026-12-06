@@ -2453,9 +2453,23 @@ export class UfoElement extends HTMLElement {
     }
   }
 
+  /**
+   * Whether the stage fills the screen: the browser's own fullscreen, or the CSS stand-in.
+   *
+   * Asked of the stage's own root, not of the document: the stage lives in a shadow root, and `document.fullscreenElement` only ever
+   * names that root's host (the <rr0-ufo> or the <rr0-scene> around it), never the stage itself. Compared with the document, the real
+   * fullscreen was never recognised: the picture kept its sixteen by nine on every desktop screen, and the button its "enter" icon,
+   * while only the stand-in of the iPhones, which asks nothing of the browser, widened it (issue 1).
+   */
+  private get isFullscreen(): boolean {
+    if (this.simulatedFullscreen) return true
+    const root = this.fullscreenTarget.getRootNode() as Document | ShadowRoot
+    return (root.fullscreenElement ?? null) === this.fullscreenTarget
+  }
+
   /** Measures the screen the stage now fills, or forgets it when it no longer fills one, and gives the picture its width. */
   private fitScreen(): void {
-    const fills = this.simulatedFullscreen || document.fullscreenElement === this.fullscreenTarget
+    const fills = this.isFullscreen
     const rect = fills ? this.fullscreenTarget.getBoundingClientRect() : undefined
     const width = rect?.width || window.innerWidth
     const height = rect?.height || window.innerHeight
@@ -3605,7 +3619,7 @@ export class UfoElement extends HTMLElement {
   }
 
   private updateFullscreenButton(): void {
-    const isFullscreen = this.simulatedFullscreen || document.fullscreenElement === this.fullscreenTarget
+    const isFullscreen = this.isFullscreen
     UfoElement.setIcon(this.fullscreenButton, isFullscreen ? PlayerIcons.EXIT_FULLSCREEN : PlayerIcons.ENTER_FULLSCREEN)
     this.fullscreenButton.title = isFullscreen ? (this.messages?.exitFullscreen ?? "") : (this.messages?.fullscreen ?? "")
     this.fullscreenButton.setAttribute("aria-label", this.fullscreenButton.title)
