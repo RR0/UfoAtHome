@@ -78,6 +78,11 @@ export class VideoExport {
     return typeof VideoEncoder !== "undefined" && typeof OffscreenCanvas !== "undefined"
   }
 
+  /** Whether the sound can be rendered frame by frame alongside the picture (see film): not in Firefox, which cannot suspend it. */
+  static get soundFollowsFrames(): boolean {
+    return typeof OfflineAudioContext !== "undefined" && typeof OfflineAudioContext.prototype.suspend === "function"
+  }
+
   /**
    * The film of `scene`, as an MP4 file.
    *
@@ -109,8 +114,9 @@ export class VideoExport {
     const rate = scene.rate > 0 ? scene.rate : 1
     const filmMs = Math.max(0, scene.toMs - scene.fromMs) / rate
     const frames = Math.floor(filmMs / stepMs) + 1
-    // Where the browser can encode no sound, the film is made silent rather than not at all.
-    const audioCodec = await getFirstEncodableAudioCodec(["aac", "opus"], { numberOfChannels: VideoExport.CHANNELS, sampleRate: VideoExport.SAMPLE_RATE })
+    // Where the browser can encode no sound, or cannot suspend an offline rendering at each frame's instant (Firefox has no
+    // OfflineAudioContext.suspend), the film is made silent rather than not at all.
+    const audioCodec = VideoExport.soundFollowsFrames && await getFirstEncodableAudioCodec(["aac", "opus"], { numberOfChannels: VideoExport.CHANNELS, sampleRate: VideoExport.SAMPLE_RATE })
     const audio = audioCodec ? new AudioBufferSource({ codec: audioCodec, quality: QUALITY_HIGH }) : undefined
     if (audio) output.addAudioTrack(audio)
     const sound = audio ? new OfflineAudioContext(VideoExport.CHANNELS, Math.ceil(frames / VideoExport.FRAME_RATE * VideoExport.SAMPLE_RATE), VideoExport.SAMPLE_RATE) : undefined
