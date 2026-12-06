@@ -1,6 +1,7 @@
 import type { VehicleProfile } from "../engine/model/Vehicle.js"
 import type { DriveState } from "../engine/place/VehicleDrive.js"
 import { AudioUnlock } from "./AudioUnlock.js"
+import { SoundClock } from "./SoundClock.js"
 
 /** One vehicle to be heard at this instant. */
 export interface VehicleVoice {
@@ -100,7 +101,7 @@ export class VehicleAudio {
   /** How loud everything is, 0 (muted) to 1, without touching what it is doing: the player's volume and its mute button. */
   setLevel(level: number): void {
     this.level = level
-    if (this.master) this.master.gain.value = level
+    if (this.master && this.context) SoundClock.set(this.context, this.master.gain, level)
   }
 
   setPaused(paused: boolean): void {
@@ -123,12 +124,12 @@ export class VehicleAudio {
   setTicks(ticks: readonly RelayTick[]): void {
     const context = this.context
     if (!context) return
-    const now = context.currentTime
+    const now = SoundClock.now(context)
     const wanted = new Set(this.paused ? [] : ticks.map(tick => tick.key))
     for (const [key, scheduled] of this.ticks) {
       if (scheduled.atS < now - TICK_SECONDS) this.ticks.delete(key)
       else if (!wanted.has(key) && scheduled.atS > now) {
-        scheduled.source.stop()
+        scheduled.source.stop(now)
         this.ticks.delete(key)
       }
     }
@@ -229,7 +230,7 @@ export class VehicleAudio {
     windSource.connect(windFilter).connect(windGain).connect(cabin)
 
     const sources = [firing, crank, knockSource, roadSource, windSource]
-    for (const source of sources) source.start()
+    for (const source of sources) source.start(SoundClock.now(context))
     const voice: Voice = {
       nodes: [output, cabin, engineGain, engineTone, knock, knockGain, roadFilter, roadGain, windFilter, windGain, ...sources],
       sources, firing, crank, knock, engineGain, knockGain, roadGain, windGain, cabin, output
@@ -239,7 +240,7 @@ export class VehicleAudio {
   }
 
   private retarget(context: BaseAudioContext, voice: Voice, { profile, state, noise, inside, windowsOpen, distanceM }: VehicleVoice): void {
-    const now = context.currentTime
+    const now = SoundClock.now(context)
     const set = (param: AudioParam, value: number) => param.setTargetAtTime(value, now, SMOOTHING_S)
     const revsPerSecond = state.rpm / 60
     const firingHz = (revsPerSecond * profile.cylinders) / 2
@@ -269,7 +270,10 @@ export class VehicleAudio {
     this.voices.delete(id)
     const context = this.context
     if (!context) return
-    voice.output.gain.setTargetAtTime(0, context.currentTime, RELEASE_S / 3)
+    const now = SoundClock.now(context)
+    voice.output.gain.setTargetAtTime(0, now, RELEASE_S / 3)
+    // In a film, stopped where the fade is over on its timeline: a timer runs on the reader's clock, while the film is laid out ahead.
+    if (SoundClock.isFilm(context)) return SoundClock.stopThen(voice.sources, voice.nodes, now + RELEASE_S * 3)
     setTimeout(() => {
       for (const source of voice.sources) {
         try {

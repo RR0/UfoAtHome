@@ -1,5 +1,6 @@
 import type { PrecipitationType } from "../engine/model/Weather.js"
 import { AudioUnlock } from "../audio/AudioUnlock.js"
+import { SoundClock } from "../audio/SoundClock.js"
 import { SoundInAir } from "../engine/traffic/SoundInAir.js"
 
 /**
@@ -124,7 +125,7 @@ export class WeatherAudio {
    * again is where it would have got to, not where it was left. */
   setLevel(level: number): void {
     this.level = level
-    if (this.master) this.master.gain.value = this.gain
+    if (this.master && this.context) SoundClock.set(this.context, this.master.gain, this.gain)
   }
 
   /**
@@ -133,7 +134,7 @@ export class WeatherAudio {
    */
   setOutsideHeard(share: number): void {
     this.share = Math.min(1, Math.max(0, share))
-    if (this.master) this.master.gain.value = this.gain
+    if (this.master && this.context) SoundClock.set(this.context, this.master.gain, this.gain)
   }
 
   /** Unlocks the AudioContext — must be called from a real user gesture (browsers start it
@@ -179,7 +180,7 @@ export class WeatherAudio {
     const playing = this.paused ? 0 : rms
     if (playing === 0 && !this.around) return
     const bed = this.around ?? (this.around = this.buildAround(context))
-    const now = context.currentTime
+    const now = SoundClock.now(context)
     bed.gain.gain.setTargetAtTime(playing, now, AROUND_SMOOTHING_S)
     // White noise of full scale has a root mean square of 1/√3, of which a band of constant Q keeps the root of its share of the spectrum.
     SoundInAir.OCTAVES.forEach((centre, band) => {
@@ -229,8 +230,8 @@ export class WeatherAudio {
       source.connect(filter).connect(band).connect(sum)
       return band
     })
-    source.start()
-    swell.start()
+    source.start(SoundClock.now(context))
+    swell.start(SoundClock.now(context))
     return { sources: [source, swell], nodes: [swellDepth, sum, gain, ...bands], bands, gain }
   }
 
@@ -283,11 +284,11 @@ export class WeatherAudio {
           // with: if the user moved the intensity slider again during the fetch+decode wait, that
           // change would otherwise be silently lost — the loop would start at a stale volume and
           // only catch up on the next actual intensity edit.
-          if (h) h.gain.gain.value = this.ambientVolume
+          if (h && this.context) SoundClock.set(this.context, h.gain.gain, this.ambientVolume)
         }))
       }
     } else if (this.ambientGain) {
-      this.ambientGain.gain.value = this.ambientVolume
+      SoundClock.set(this.context, this.ambientGain.gain, this.ambientVolume)
     }
 
     this.windVolume = Math.min(windSpeed / MAX_WIND_FOR_FULL_VOLUME_MS, 1)
@@ -304,11 +305,11 @@ export class WeatherAudio {
           this.windSource = h?.source
           this.windGain = h?.gain
           // Same "apply the latest, not the stale closured value" fix as the ambient bed above.
-          if (h) h.gain.gain.value = this.windVolume
+          if (h && this.context) SoundClock.set(this.context, h.gain.gain, this.windVolume)
         }))
       }
     } else if (this.windGain) {
-      this.windGain.gain.value = this.windVolume
+      SoundClock.set(this.context, this.windGain.gain, this.windVolume)
     }
   }
 
@@ -355,7 +356,7 @@ export class WeatherAudio {
     const gain = context.createGain()
     gain.gain.value = level
     crack.connect(filter).connect(gain).connect(this.output(context))
-    crack.start()
+    crack.start(SoundClock.now(context))
     void this.playOneShot(THUNDER_URL, level, WeatherAudio.DETONATION_RATE)
   }
 
@@ -417,7 +418,7 @@ export class WeatherAudio {
     apply: (handle: LoopHandle | undefined) => void
   ): void {
     if (token !== currentToken()) {
-      handle?.source.stop() // superseded while the fetch/decode was in flight — discard, not audible
+      handle?.source.stop(this.context ? SoundClock.now(this.context) : 0) // superseded while the fetch/decode was in flight — discard, not audible
       return
     }
     apply(handle)
@@ -434,7 +435,7 @@ export class WeatherAudio {
       const gain = context.createGain()
       gain.gain.value = volume
       source.connect(gain).connect(this.output(context))
-      source.start()
+      source.start(SoundClock.now(context))
       return { source, gain }
     } catch (error) {
       console.warn("Weather ambient sound failed to load, staying silent:", error)
@@ -453,7 +454,7 @@ export class WeatherAudio {
       const gain = context.createGain()
       gain.gain.value = volume
       source.connect(gain).connect(this.output(context))
-      source.start()
+      source.start(SoundClock.now(context))
     } catch (error) {
       console.warn("Thunder sound failed to load:", error)
     }
@@ -480,6 +481,13 @@ export class WeatherAudio {
   }
 
   private stopSource(source?: AudioBufferSourceNode, gain?: GainNode): void {
+    // In a film, stopped at the frame's instant and taken apart once rendered there (see SoundClock.stopThen).
+    const context = this.context
+    if (context && SoundClock.isFilm(context)) {
+      if (source) SoundClock.stopThen([source], gain ? [gain] : [], SoundClock.now(context))
+      else gain?.disconnect()
+      return
+    }
     try {
       source?.stop()
     } catch {

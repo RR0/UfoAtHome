@@ -1,6 +1,7 @@
 import { SoundInAir } from "../engine/traffic/SoundInAir.js"
 import type { AircraftVoice } from "../engine/traffic/TrafficSound.js"
 import { AudioUnlock } from "./AudioUnlock.js"
+import { SoundClock } from "./SoundClock.js"
 
 /** How fast a voice follows a new state, as setTargetAtTime's time constant: slower than a vehicle's, for a sound that sweeps. */
 const SMOOTHING_S = 0.25
@@ -179,7 +180,7 @@ export class AircraftAudio {
   /** How loud everything is, 0 (muted) to 1, without touching what it is doing: the player's volume and its mute button. */
   setLevel(level: number): void {
     this.level = level
-    if (this.master) this.master.gain.value = level
+    if (this.master && this.context) SoundClock.set(this.context, this.master.gain, level)
   }
 
   setPaused(paused: boolean): void {
@@ -341,7 +342,7 @@ export class AircraftAudio {
     }
 
     const sources = [source, rough, crackle, lfo, ...tones.map(tone => tone.oscillator), ...wander, ...(jitterSource ? [jitterSource] : [])]
-    for (const node of sources) node.start()
+    for (const node of sources) node.start(SoundClock.now(context))
     const built: Voice = {
       nodes: [output, beat, lfoDepth, roughDepth, crackleDepth, wanderDepth, ...(echo ? [echo.delay, echo.jitter, echo.shelf, echo.gain] : []), ...tones.map(tone => tone.gain), ...filters, ...seconds, ...gains, ...(send ? [send] : []), ...(panner ? [panner] : []), ...sources],
       sources, filters, seconds, gains, tones, lfo, lfoDepth, wander, wanderDepth, roughDepth, crackleDepth, beat, output, panner, send, echo
@@ -351,7 +352,7 @@ export class AircraftAudio {
   }
 
   private retarget(context: BaseAudioContext, built: Voice, voice: AircraftVoice): void {
-    const now = context.currentTime
+    const now = SoundClock.now(context)
     const set = (param: AudioParam, value: number) => param.setTargetAtTime(value, now, SMOOTHING_S)
     const pitch = Math.min(MAX_PITCH, Math.max(MIN_PITCH, voice.dopplerRatio))
     const noisePitch = Math.min(MAX_NOISE_SHIFT, Math.max(MIN_NOISE_SHIFT, Math.sqrt(voice.dopplerRatio)))
@@ -513,7 +514,10 @@ export class AircraftAudio {
     this.voices.delete(id)
     const context = this.context
     if (!context) return
-    voice.output.gain.setTargetAtTime(0, context.currentTime, RELEASE_S / 3)
+    const now = SoundClock.now(context)
+    voice.output.gain.setTargetAtTime(0, now, RELEASE_S / 3)
+    // In a film, stopped where the fade is over on its timeline: a timer runs on the reader's clock, while the film is laid out ahead.
+    if (SoundClock.isFilm(context)) return SoundClock.stopThen(voice.sources, voice.nodes, now + RELEASE_S * 3)
     setTimeout(() => {
       for (const source of voice.sources) {
         try {

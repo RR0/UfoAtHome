@@ -1,5 +1,6 @@
 import type { SightingSound } from "../engine/model/Sound.js"
 import { AudioUnlock } from "./AudioUnlock.js"
+import { SoundClock } from "./SoundClock.js"
 
 /**
  * Plays what a sighting sounded like, from its SoundTrack — the audio counterpart of what
@@ -93,7 +94,7 @@ export class SightingAudio {
    * again is where it would have got to, not where it was left. */
   setLevel(level: number): void {
     this.level = level
-    if (this.master) this.master.gain.value = level
+    if (this.master && this.context) SoundClock.set(this.context, this.master.gain, level)
   }
 
   /** Unlocks the AudioContext — must be called from a real user gesture. Safe to call repeatedly.
@@ -170,7 +171,7 @@ export class SightingAudio {
   private applyTo(voice: Voice | undefined, sound: SightingSound): void {
     const context = this.context
     if (!voice || !context) return
-    const now = context.currentTime
+    const now = SoundClock.now(context)
     voice.volumeParam.setTargetAtTime(Math.max(0, Math.min(1, sound.volume)) * voice.gainScale, now, SMOOTHING_S)
     for (const { param, ratio } of voice.pitch) {
       // A filter asked for more than Nyquist is an error in some engines and a no-op in others —
@@ -211,8 +212,8 @@ export class SightingAudio {
     first.connect(filter)
     second.connect(filter)
     filter.connect(gain).connect(this.output(context))
-    first.start()
-    second.start()
+    first.start(SoundClock.now(context))
+    second.start(SoundClock.now(context))
     return {
       key,
       nodes: [filter, gain],
@@ -240,8 +241,8 @@ export class SightingAudio {
     gain.gain.value = 0
     vibrato.connect(vibratoDepth).connect(oscillator.frequency)
     oscillator.connect(gain).connect(this.output(context))
-    oscillator.start()
-    vibrato.start()
+    oscillator.start(SoundClock.now(context))
+    vibrato.start(SoundClock.now(context))
     return {
       key,
       nodes: [vibratoDepth, gain],
@@ -268,7 +269,7 @@ export class SightingAudio {
     const gain = context.createGain()
     gain.gain.value = 0
     source.connect(filter).connect(gain).connect(this.output(context))
-    source.start()
+    source.start(SoundClock.now(context))
     return {
       key,
       nodes: [filter, gain],
@@ -304,8 +305,8 @@ export class SightingAudio {
     depth.gain.value = 0
     envelope.connect(depth).connect(gate.gain)
     noise.connect(filter).connect(gate).connect(this.output(context))
-    noise.start()
-    envelope.start()
+    noise.start(SoundClock.now(context))
+    envelope.start(SoundClock.now(context))
     return {
       key,
       nodes: [filter, gate, depth],
@@ -336,7 +337,7 @@ export class SightingAudio {
     const gain = context.createGain()
     gain.gain.value = 0
     source.connect(gain).connect(this.output(context))
-    source.start()
+    source.start(SoundClock.now(context))
     this.voice = { key, nodes: [gain], sources: [source], volumeParam: gain.gain, gainScale: 1, pitch: [] }
     // The requested volume may well have moved during the fetch+decode — apply the current one,
     // never the one this load started with.
@@ -415,7 +416,7 @@ export class SightingAudio {
     const context = this.context
     this.voice = undefined
     if (!voice || !context) return
-    const now = context.currentTime
+    const now = SoundClock.now(context)
     voice.volumeParam.cancelScheduledValues(now)
     voice.volumeParam.setTargetAtTime(0, now, RELEASE_S / 3)
     const stopAt = now + RELEASE_S
