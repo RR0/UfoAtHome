@@ -47,6 +47,18 @@
   {
    "type": "event",
    "eventType": "sighting",
+   "id": "davis-street-balloon",
+   "time": "2026-12-07",
+   "interpretationOf": "davis-street",
+   "title": {
+    "en": "Reading: a candle balloon carried by the wind (set aside)",
+    "fr": "Lecture : un ballon à bougies porté par le vent (écarté)"
+   },
+   "url": "interpretation-evanston-balloon.json"
+  },
+  {
+   "type": "event",
+   "eventType": "sighting",
    "id": "hough",
    "time": "1897-04-09 22:00",
    "title": {
