@@ -181,6 +181,18 @@
    }
   ]
  },
+ "weatherSource": {
+  "value": {
+   "id": "20crv3",
+   "name": "NOAA-CIRES-DOE 20th Century Reanalysis V3 (10 m wind) and U.S. Weather Bureau maps (temperature)",
+   "url": "https://psl.noaa.gov/thredds/dodsC/Datasets/20thC_ReanV3/10mSI/uwnd.10m.1897.nc.ascii?uwnd%5B793:794%5D%5B131:133%5D%5B271:274%5D"
+  },
+  "basis": "established",
+  "rationale": {
+   "en": "not Open-Meteo, which starts in 1940: the wind is the 20th Century Reanalysis V3's ensemble mean, 3-hourly, 1°, asked by OPeNDAP for 1897-04-10 00 and 03 UTC around 42° N 88° W, u from https://psl.noaa.gov/thredds/dodsC/Datasets/20thC_ReanV3/10mSI/uwnd.10m.1897.nc.ascii?uwnd%5B793:794%5D%5B131:133%5D%5B271:274%5D and v from https://psl.noaa.gov/thredds/dodsC/Datasets/20thC_ReanV3/10mSI/vwnd.10m.1897.nc.ascii?vwnd%5B793:794%5D%5B131:133%5D%5B271:274%5D (ensemble spread from the same paths under /spreads/); the temperature is read off the Weather Bureau maps of 9 and 10 April 1897, 8 am Eastern, https://library.oarcloud.noaa.gov/docs.lib/htdocs/rescue/dwm/1897/18970409.pdf and https://library.oarcloud.noaa.gov/docs.lib/htdocs/rescue/dwm/1897/18970410.pdf",
+   "fr": "pas Open-Meteo, qui commence en 1940 : le vent est la moyenne d'ensemble de la 20th Century Reanalysis V3, toutes les 3 heures, au degré, demandée par OPeNDAP pour le 10 avril 1897 à 00 et 03 UTC autour de 42° N 88° O, u par https://psl.noaa.gov/thredds/dodsC/Datasets/20thC_ReanV3/10mSI/uwnd.10m.1897.nc.ascii?uwnd%5B793:794%5D%5B131:133%5D%5B271:274%5D et v par https://psl.noaa.gov/thredds/dodsC/Datasets/20thC_ReanV3/10mSI/vwnd.10m.1897.nc.ascii?vwnd%5B793:794%5D%5B131:133%5D%5B271:274%5D (dispersion de l'ensemble par les mêmes chemins sous /spreads/) ; la température est lue sur les cartes du Weather Bureau des 9 et 10 avril 1897, 8 h heure de l'Est, https://library.oarcloud.noaa.gov/docs.lib/htdocs/rescue/dwm/1897/18970409.pdf et https://library.oarcloud.noaa.gov/docs.lib/htdocs/rescue/dwm/1897/18970410.pdf"
+  }
+ },
  "lightPollution": {
   "value": 20.5,
   "basis": "assumed",
@@ -287,25 +299,6 @@
    }
   },
   {
-   "title": "The social production of the extraordinary: A symmetrical approach to the phantom airships (1896-1897)",
-   "authors": [
-    "Stéphane C. Baron",
-    "Clara Guimbert"
-   ],
-   "url": "https://rr0.org/time/2/0/2/6/12/04/Baron-Guimbert_TheSocialProductionOfTheExtraordinary_PraxisSociologica/",
-   "publication": {
-    "publisher": "Praxis Sociológica",
-    "time": "2026-12-04"
-   }
-  },
-  {
-   "title": "La vague de 1897",
-   "url": "https://rr0.org/science/crypto/ufo/enquete/dossier/Airships/1897/",
-   "publication": {
-    "publisher": "RR0"
-   }
-  },
-  {
    "title": "20th Century Reanalysis V3",
    "authors": [
     "Laura C. Slivinski",
@@ -323,6 +316,25 @@
    "publication": {
     "publisher": "U.S. Weather Bureau",
     "time": "1897-04-09"
+   }
+  },
+  {
+   "title": "The social production of the extraordinary: A symmetrical approach to the phantom airships (1896-1897)",
+   "authors": [
+    "Stéphane C. Baron",
+    "Clara Guimbert"
+   ],
+   "url": "https://rr0.org/time/2/0/2/6/12/04/Baron-Guimbert_TheSocialProductionOfTheExtraordinary_PraxisSociologica/",
+   "publication": {
+    "publisher": "Praxis Sociológica",
+    "time": "2026-12-04"
+   }
+  },
+  {
+   "title": "La vague de 1897",
+   "url": "https://rr0.org/science/crypto/ufo/enquete/dossier/Airships/1897/",
+   "publication": {
+    "publisher": "RR0"
    }
   }
  ]
