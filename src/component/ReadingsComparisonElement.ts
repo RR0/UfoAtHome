@@ -46,6 +46,8 @@ export class ReadingsComparisonElement extends HTMLElement {
   private static readonly CSS = `
 :host { display: block; font-size: 13px; line-height: 1.4; }
 :host([hidden]) { display: none; }
+/* Brought into view when unfolded, below a page's own header bar that stays on top as the page scrolls. */
+details { scroll-margin-top: var(--rr0-scroll-margin-top, 4.5rem); }
 summary { cursor: pointer; list-style-position: inside; font: 600 12px/1.4 var(--rr0-sans, system-ui, sans-serif); letter-spacing: .08em; text-transform: uppercase; opacity: .8; }
 .scroll { overflow-x: auto; margin-top: 6px; }
 table { border-collapse: collapse; width: 100%; min-width: 34em; }
@@ -137,8 +139,13 @@ ${HintElement.CSS}
     const details = document.createElement("details")
     details.open = this.opened
     details.addEventListener("toggle", () => {
+      if (this.opened === details.open) return
       this.opened = details.open
-      if (details.open) void this.loadRows()
+      if (!details.open) return
+      void this.loadRows()
+      // Unfolded at the foot of the history, in the column of its own that scrolls (see caseTemplate): the table opened below what that
+      // column showed, and nothing seemed to unfold. Its top is brought to the top of what scrolls, the table under it.
+      details.scrollIntoView?.({ block: "nearest", behavior: "smooth" })
     })
     const summary = document.createElement("summary")
     summary.append(c.heading.replace("{n}", String(this.rows.length)), HintElement.of(c.hint))
