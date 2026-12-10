@@ -37,6 +37,11 @@ export type ProjectionKind =
    * `sec²θ` — the wide-angle look. Exact only for a viewer whose eye sits at the projection centre,
    * i.e. about half an image-width from the screen, which nobody does. */
   | "rectilinear"
+  /** Across, in proportion to the angle turned about the vertical (`x = f·λ`); up, in proportion to the tangent of the height above the
+   * level (`y = f·tan φ`). What a CURVED screen shows, seen from its centre of curvature: the screen is a band of a cylinder around the
+   * eye, every vertical stays vertical and a turn of the head sweeps the picture evenly. Never an instrument's: only how a reader looks
+   * at an eye's account (see Viewing). */
+  | "cylindrical"
 
 /**
  * The image a device actually makes: the piece of film or silicon it exposes, and the lens standing

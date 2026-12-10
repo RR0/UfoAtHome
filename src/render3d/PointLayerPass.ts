@@ -17,6 +17,7 @@ import { PointSources } from "./PointSources.js"
 import { SkyRibbons } from "./SkyRibbons.js"
 import { EquidistantProjectionPass } from "./EquidistantProjectionPass.js"
 import { RenderLayers } from "./RenderLayers.js"
+import { PictureMapping, type ResampledKind } from "./PictureMapping.js"
 
 /** What the layer needs to know about the scene it draws for. */
 export interface PointLayerHost {
@@ -115,7 +116,8 @@ export class PointLayerPass {
    * Draws what `take` took, into `target`, through the widened camera the source was rendered with.
    * Leaves the render target as it found it.
    */
-  draw(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera, host: PointLayerHost, halfFovRad: number, srcTanHalfFovY: number): void {
+  draw(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera, host: PointLayerHost, halfFovRad: number, srcTanHalfFovY: number,
+    kind: ResampledKind = "equidistant"): void {
     const originalTarget = renderer.getRenderTarget()
     const autoClear = renderer.autoClear
     const shadows = renderer.shadowMap.autoUpdate
@@ -127,7 +129,8 @@ export class PointLayerPass {
     const uniforms = PointSources.output
     uniforms.uOutputHalfFovRad.value = halfFovRad
     uniforms.uOutputAspect.value = aspect
-    uniforms.uOutputPixelAngle.value = (2 * halfFovRad) / this.height
+    uniforms.uOutputCylindrical.value = kind === "cylindrical" ? 1 : 0
+    uniforms.uOutputPixelAngle.value = (2 * PictureMapping.centreHalfHeight(kind, halfFovRad)) / this.height
     uniforms.uSrcTanHalfFovY.value = srcTanHalfFovY
     uniforms.uOcclusion.value = this.occlusion.texture
     this.placeProxies()

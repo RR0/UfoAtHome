@@ -102,4 +102,52 @@ describe("a window onto the witness's sky", () => {
     expect(shape.angular?.widthDeg).toBe(8)
     expect(JSON.stringify(toSightingJson(sighting).observerTrack)).toBe(written)
   })
+
+  describe("on a curved screen, seen from its centre of curvature", () => {
+    it("is as wide as its share of the angle, the curve going round the reader", () => {
+      expect(Viewing.widthDeg(90, 0.5, true)).toBeCloseTo(45, 9)
+      expect(Viewing.widthDeg(179, 1, true)).toBeCloseTo(Viewing.MAX_SCREEN_DEG, 9)
+    })
+
+    it("draws it cylindrical, the frame's height a pinhole's at the screen's even scale", () => {
+      // 640 pixels round 90°: 640 / (π/2) pixels per radian across, the same focal upwards, where the screen is straight.
+      const viewing = Viewing.window(90, 640, 360, true)
+      expect(viewing.projection).toBe("cylindrical")
+      expect(viewing.fovDeg).toBeCloseTo(2 * Math.atan(180 / (640 / (Math.PI / 2))) * 180 / Math.PI, 9)
+    })
+
+    it("puts a direction across by its turn and up by the tangent of its height, and back", () => {
+      const projection = new ImageProjection("cylindrical", 360, Viewing.window(90, 640, 360, true).fovDeg)
+      const focalPx = 640 / (Math.PI / 2)
+      const turn = 40 * Math.PI / 180
+      const height = 25 * Math.PI / 180
+      const direction = { across: Math.sin(turn) * Math.cos(height), up: Math.sin(height), ahead: Math.cos(turn) * Math.cos(height) }
+      const offset = projection.offsetPx(direction)!
+      expect(offset.x).toBeCloseTo(focalPx * turn, 6)
+      expect(offset.y).toBeCloseTo(focalPx * Math.tan(height), 6)
+      const back = projection.directionAt(offset.x, offset.y)
+      expect(back.across).toBeCloseTo(direction.across, 9)
+      expect(back.up).toBeCloseTo(direction.up, 9)
+      expect(back.ahead).toBeCloseTo(direction.ahead, 9)
+      // A vertical of the sky stays a vertical of the picture, whatever its height.
+      expect(projection.offsetPx({ across: Math.sin(turn), up: 3, ahead: Math.cos(turn) })!.x).toBeCloseTo(offset.x, 9)
+      // Straight behind, the picture has nothing.
+      expect(projection.offsetPx({ across: 0, up: 0, ahead: -1 })).toBeUndefined()
+      // Its width takes in the angle the reader sees it under.
+      expect(projection.halfWidthAngleDeg(640 / 360)).toBeCloseTo(45, 9)
+    })
+
+    it("moves a shape where its stated direction falls on it", () => {
+      const sighting = eyeSighting()
+      const aim = SightingShapes.aimOf(sighting, 0, sighting.timeline.allKeyframes[0].shapes[0].shape.bounds)!
+      const previous = sighting.instrument
+      const fieldBefore = new Map([[0, SightingShapes.fovOf(sighting, 0)]])
+      sighting.viewing = Viewing.window(100, 640, 360, true)
+      SightingShapes.reproject(sighting, previous, fieldBefore)
+      expect(sighting.instrumentAt(0).projection).toBe("cylindrical")
+      const seen = SightingShapes.aimOf(sighting, 0, sighting.timeline.allKeyframes[0].shapes[0].shape.bounds)!
+      expect(seen.azimuthDeg).toBeCloseTo(aim.azimuthDeg, 6)
+      expect(seen.altitudeDeg).toBeCloseTo(aim.altitudeDeg, 6)
+    })
+  })
 })

@@ -5,6 +5,13 @@ import type { AngularExtent, PhysicalExtent } from "../shape/ApparentSize.js"
 const DEG_TO_RAD = Math.PI / 180
 const RAD_TO_DEG = 180 / Math.PI
 
+/** A direction in the camera's own frame: to its right, above its axis, along it. */
+export interface CameraDirection {
+  across: number
+  up: number
+  ahead: number
+}
+
 /**
  * The mapping between an angle in the observer's field of view and a pixel on the image, for one
  * instrument looking through one field of view onto one canvas.
@@ -21,7 +28,7 @@ const RAD_TO_DEG = 180 / Math.PI
  */
 export class ImageProjection {
   /** Pixels per radian at the centre of the image, which for the equidistant mapping is pixels per
-   * radian everywhere. */
+   * radian everywhere, and for the cylindrical one across everywhere. */
   private readonly focalPx: number
 
   constructor(
@@ -78,6 +85,47 @@ export class ImageProjection {
   }
 
   /**
+   * Where a direction of the camera's frame falls, pixels from the image's centre (x to the right, y UP), or undefined past where this
+   * picture holds anything of it: a lens never reaches the quarter turn, an eye's picture does once its field is wide enough (see
+   * EquidistantProjectionPass.cornerHalfAngleDeg), a curved screen's goes round the eye but for straight behind.
+   *
+   * The two-dimensional answer, which every projection has: a radial one (an eye's, a lens's) puts a direction as far from the centre
+   * as its angle off the axis says, the way round it says; a cylindrical one does not put it radially at all.
+   */
+  offsetPx(direction: CameraDirection): { x: number; y: number } | undefined {
+    const { across, up, ahead } = direction
+    if (this.kind === "cylindrical") {
+      const level = Math.hypot(across, ahead)
+      const turn = Math.atan2(across, ahead)
+      if (level === 0 || Math.abs(turn) * RAD_TO_DEG >= ImageProjection.REACH_DEG.cylindrical) return undefined
+      return { x: this.focalPx * turn, y: (this.focalPx * up) / level }
+    }
+    const sideways = Math.hypot(across, up)
+    const offAxisDeg = Math.atan2(sideways, ahead) * RAD_TO_DEG
+    if (offAxisDeg >= ImageProjection.REACH_DEG[this.kind]) return undefined
+    if (sideways === 0) return { x: 0, y: 0 }
+    const radius = this.angleDegToRadiusPx(offAxisDeg)
+    return { x: (radius * across) / sideways, y: (radius * up) / sideways }
+  }
+
+  /** The inverse: which direction a point that far from the image's centre stands for (x to the right, y UP), of unit length. */
+  directionAt(x: number, y: number): CameraDirection {
+    if (this.kind === "cylindrical") {
+      const turn = x / this.focalPx
+      const tanUp = y / this.focalPx
+      const length = Math.hypot(1, tanUp)
+      return { across: Math.sin(turn) / length, up: tanUp / length, ahead: Math.cos(turn) / length }
+    }
+    const radius = Math.hypot(x, y)
+    if (radius === 0) return { across: 0, up: 0, ahead: 1 }
+    const offAxis = this.radiusPxToAngleDeg(radius) * DEG_TO_RAD
+    return { across: (x / radius) * Math.sin(offAxis), up: (y / radius) * Math.sin(offAxis), ahead: Math.cos(offAxis) }
+  }
+
+  /** How far off the axis (or round it, for a cylinder) a direction may lie and still be in the picture, degrees (see offsetPx). */
+  private static readonly REACH_DEG: Record<ProjectionKind, number> = { rectilinear: 89, equidistant: 135, cylindrical: 179 }
+
+  /**
    * Half of what the image takes in ACROSS, degrees, for a frame `aspect` times wider than it is
    * tall (see Instruments.aspectOf).
    *
@@ -93,10 +141,12 @@ export class ImageProjection {
    * camera's cone ends up 15 degrees too wide.
    */
   halfWidthAngleDeg(aspect: number): number {
-    return this.radiusPxToAngleDeg((this.canvasHeightPx * aspect) / 2)
+    const halfWidthPx = (this.canvasHeightPx * aspect) / 2
+    return this.kind === "cylindrical" ? (halfWidthPx / this.focalPx) * RAD_TO_DEG : this.radiusPxToAngleDeg(halfWidthPx)
   }
 
-  /** The inverse: which direction a point that far from the centre of the image stands for. */
+  /** The inverse: which direction a point that far from the centre of the image stands for. Radial: a cylindrical picture's points are
+   * read through directionAt. */
   radiusPxToAngleDeg(px: number): number {
     return this.kind === "equidistant" ? (px / this.focalPx) * RAD_TO_DEG : Math.atan(px / this.focalPx) * RAD_TO_DEG
   }

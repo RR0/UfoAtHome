@@ -1,3 +1,4 @@
+import { PictureMapping } from "../../src/render3d/PictureMapping.js"
 import { describe, expect, it } from "vitest"
 import { CubeCamera, Euler, Quaternion, Vector3, WebGLCoordinateSystem, WebGLCubeRenderTarget, type PerspectiveCamera } from "three"
 import { EquidistantProjectionPass } from "../../src/render3d/EquidistantProjectionPass.js"
@@ -88,3 +89,38 @@ describe("EquidistantProjectionPass.supports", () => {
     expect(EquidistantProjectionPass.supports(75, 16 / 9)).toBe(false)
   })
 })
+
+describe("PictureMapping, a curved screen's picture", () => {
+  const aspect = 32 / 9
+  const halfFovRad = 20 * Math.PI / 180
+
+  it("finds every point of the picture back from its direction", () => {
+    for (const [ndcX, ndcY] of [[0, 0], [0.7, -0.4], [-1, 1], [0.3, 0.9]]) {
+      const direction = PictureMapping.direction("cylindrical", ndcX, ndcY, halfFovRad, aspect)!
+      const back = PictureMapping.ndc("cylindrical", direction, halfFovRad, aspect)!
+      expect(back.ndcX).toBeCloseTo(ndcX, 9)
+      expect(back.ndcY).toBeCloseTo(ndcY, 9)
+    }
+  })
+
+  it("keeps the verticals of the sky vertical, and goes round evenly", () => {
+    const low = PictureMapping.ndc("cylindrical", { x: Math.sin(0.5), y: 0.1, z: -Math.cos(0.5) }, halfFovRad, aspect)!
+    const high = PictureMapping.ndc("cylindrical", { x: Math.sin(0.5), y: 2, z: -Math.cos(0.5) }, halfFovRad, aspect)!
+    expect(high.ndcX).toBeCloseTo(low.ndcX, 9)
+    const twice = PictureMapping.ndc("cylindrical", { x: Math.sin(1), y: 0, z: -Math.cos(1) }, halfFovRad, aspect)!
+    expect(twice.ndcX).toBeCloseTo(2 * low.ndcX, 9)
+  })
+
+  it("has a pinhole source that holds its every corner, or says none can", () => {
+    const tanHalfY = PictureMapping.sourceTanHalfY("cylindrical", 40, 16 / 9)
+    for (const [ndcX, ndcY] of [[1, 1], [-1, -1], [1, 0], [0, 1]]) {
+      const direction = PictureMapping.direction("cylindrical", ndcX, ndcY, halfFovRad, 16 / 9)!
+      expect(Math.abs(direction.x / -direction.z)).toBeLessThanOrEqual(tanHalfY * 16 / 9 + 1e-9)
+      expect(Math.abs(direction.y / -direction.z)).toBeLessThanOrEqual(tanHalfY + 1e-9)
+    }
+    // Half of 32:9 at 40° tall is turned past the quarter turn: only the cube holds it.
+    expect(PictureMapping.sourceTanHalfY("cylindrical", 60, aspect)).toBe(Infinity)
+    expect(EquidistantProjectionPass.supports(60, aspect, "cylindrical")).toBe(false)
+  })
+})
+

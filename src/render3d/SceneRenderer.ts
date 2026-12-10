@@ -6504,7 +6504,7 @@ export class SceneRenderer {
     this.applyMedium()
     this.bleachRetina()
     // What flies over the water, mirrored in it (see WaterSystem.reflectBodies), from the eye as the pass will draw it.
-    this.waterSystem?.reflectBodies(this.renderer, this.scene, this.camera, BODY_OVER_LAYER, this.bodySystem.any, pass && EquidistantProjectionPass.supports(this.camera.fov, this.camera.aspect) ? pass.sourceFovDeg(this.camera.fov, this.camera.aspect) : undefined)
+    this.waterSystem?.reflectBodies(this.renderer, this.scene, this.camera, BODY_OVER_LAYER, this.bodySystem.any, pass && EquidistantProjectionPass.supports(this.camera.fov, this.camera.aspect, pass.kind) ? pass.sourceFovDeg(this.camera.fov, this.camera.aspect) : undefined)
     const overlaid = !!this.references?.any || this.phenomena.any || this.compassSprites.some(sprite => sprite.visible)
     EYE_UNIFORMS.uHasOverlay.value = overlaid ? 1 : 0
     const overlays = overlaid ? (camera?: PerspectiveCamera) => this.renderOverlayPasses(camera) : undefined
@@ -7293,11 +7293,18 @@ export class SceneRenderer {
   }
 
   private usableEquidistantPass(): EquidistantProjectionPass | undefined {
-    if (this.projectionKind !== "equidistant" || this.eyeAsLens) return undefined
+    if (!this.resampled) return undefined
     const size = this.renderer.getDrawingBufferSize(new Vector2())
     if (!this.equidistantPass) this.equidistantPass = new EquidistantProjectionPass(size.x, size.y)
     else this.equidistantPass.resize(size.x, size.y)
+    this.equidistantPass.kind = this.projectionKind === "cylindrical" ? "cylindrical" : "equidistant"
     return this.equidistantPass
+  }
+
+  /** Whether the picture is resampled from a pinhole render rather than drawn through one: an eye's beyond its lens's field, or a curved
+   * screen's (see EquidistantProjectionPass). */
+  private get resampled(): boolean {
+    return this.projectionKind === "cylindrical" || (this.projectionKind === "equidistant" && !this.eyeAsLens)
   }
 
   /**
@@ -7323,12 +7330,12 @@ export class SceneRenderer {
   }
 
   private aimStraightAtScreenPoint(raycaster: Raycaster, ndcX: number, ndcY: number): void {
-    const pass = this.projectionKind === "equidistant" && !this.eyeAsLens ? this.equidistantPass : undefined
-    if (!pass) {
+    const pass = this.resampled ? this.equidistantPass : undefined
+    const direction = pass?.directionFor(ndcX, ndcY, this.camera.fov)
+    if (!pass || !direction) {
       raycaster.setFromCamera(new Vector2(ndcX, ndcY), this.camera)
       return
     }
-    const direction = pass.directionFor(ndcX, ndcY, this.camera.fov)
     this.camera.updateMatrixWorld()
     raycaster.ray.origin.setFromMatrixPosition(this.camera.matrixWorld)
     raycaster.ray.direction.set(direction.x, direction.y, direction.z).applyQuaternion(this.camera.quaternion).normalize()
@@ -7377,8 +7384,8 @@ export class SceneRenderer {
 
   /** Where a direction in the camera's own frame lands on the picture, for a vertical field of `fovDeg` (see screenPointOf). */
   private screenPointIn(local: Vector3, fovDeg: number, aspect: number): { ndcX: number; ndcY: number } | undefined {
-    if (this.projectionKind === "equidistant" && !this.eyeAsLens && this.equidistantPass) {
-      return EquidistantProjectionPass.ndcFor(local, fovDeg, aspect)
+    if (this.resampled && this.equidistantPass) {
+      return EquidistantProjectionPass.ndcFor(local, fovDeg, aspect, this.equidistantPass.kind)
     }
     if (local.z >= 0) return undefined
     const tanHalf = Math.tan((fovDeg / 2) * DEG_TO_RAD)
@@ -7485,8 +7492,10 @@ export class SceneRenderer {
     const size = this.renderer.getDrawingBufferSize(this.screenPointSize)
     flare.uniforms.uLensPosition.value.set(point.ndcX, point.ndcY)
     flare.uniforms.uResolution.value.set(size.x, size.y)
-    flare.uniforms.uEquidistant.value = 1
+    flare.uniforms.uEquidistant.value = this.projectionKind === "cylindrical" ? 2 : 1
     flare.uniforms.uHalfFovRad.value = (this.camera.fov * Math.PI) / 360
+    const tanHalfFov = flare.uniforms.uTanHalfFov.value
+    flare.uniforms.uTanHalfFov.value = Math.tan((this.camera.fov * Math.PI) / 360)
     const autoClear = this.renderer.autoClear
     this.renderer.autoClear = false
     flare.mesh.visible = true
@@ -7496,6 +7505,7 @@ export class SceneRenderer {
     this.camera.layers.set(0)
     flare.mesh.visible = false
     flare.uniforms.uEquidistant.value = 0
+    flare.uniforms.uTanHalfFov.value = tanHalfFov
     this.renderer.autoClear = autoClear
   }
 

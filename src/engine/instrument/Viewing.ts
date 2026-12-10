@@ -10,7 +10,8 @@ const RAD_TO_DEG = 180 / Math.PI
  * An eye's picture is drawn evenly in angle (see ProjectionKind "equidistant"), since nobody can say from where the picture will be looked
  * at. A reader who says it can be shown more: a flat screen seen under its own angle is exactly a pinhole picture of that angle, straight
  * lines kept straight, and a degree of the sky then covers a degree of the reader's own view. The picture is then drawn RECTILINEAR, its
- * field being the angle under which the reader sees it, whatever the field the account was drawn at.
+ * field being the angle under which the reader sees it, whatever the field the account was drawn at. A curved screen, seen from its
+ * centre of curvature, is a band of a cylinder around the reader's eye: the picture is then drawn CYLINDRICAL.
  *
  * A display setting, never a fact of the account: nothing of it is written in a file (see Sighting.viewing), and it applies only to what
  * was seen with the eyes. A device's frame is what it recorded, and stays what it was.
@@ -34,20 +35,25 @@ export class Viewing {
 
   /**
    * The angle across under which a reader sees a part of their screen that is `fraction` of its width, around the middle, when they see
-   * the whole width under `screenDeg`: a flat screen, seen from in front of its middle.
+   * the whole width under `screenDeg`: a flat screen seen from in front of its middle, or a curved one from its centre of curvature,
+   * under which every part of it is seen under its share of the angle.
    */
-  static widthDeg(screenDeg: number, fraction: number): number {
-    const half = Math.min(Math.max(screenDeg, this.MIN_SCREEN_DEG), this.MAX_SCREEN_DEG) / 2 * DEG_TO_RAD
-    return 2 * Math.atan(Math.tan(half) * Math.min(Math.max(fraction, 0), 1)) * RAD_TO_DEG
+  static widthDeg(screenDeg: number, fraction: number, curved = false): number {
+    const screen = Math.min(Math.max(screenDeg, this.MIN_SCREEN_DEG), this.MAX_SCREEN_DEG)
+    const part = Math.min(Math.max(fraction, 0), 1)
+    if (curved) return screen * part
+    return 2 * Math.atan(Math.tan(screen / 2 * DEG_TO_RAD) * part) * RAD_TO_DEG
   }
 
   /**
-   * The window a picture `widthPx` by `heightPx` makes, seen `widthDeg` across: rectilinear, its frame's height (`frameHeightPx`, the
-   * middle band every shape is drawn in) taking in the vertical field a pinhole gives it at that scale.
+   * The window a picture `widthPx` wide makes, seen `widthDeg` across: rectilinear on a flat screen, cylindrical on a curved one, its
+   * frame's height (`frameHeightPx`, the middle band every shape is drawn in) taking in the vertical field the projection gives it at
+   * that scale. Both are pinholes upwards: a curved screen is straight from bottom to top.
    */
-  static window(widthDeg: number, widthPx: number, frameHeightPx: number): Viewing {
-    const focalPx = widthPx / 2 / Math.tan(widthDeg / 2 * DEG_TO_RAD)
-    return new Viewing("rectilinear", 2 * Math.atan(frameHeightPx / 2 / focalPx) * RAD_TO_DEG)
+  static window(widthDeg: number, widthPx: number, frameHeightPx: number, curved = false): Viewing {
+    const widthRad = widthDeg * DEG_TO_RAD
+    const focalPx = curved ? widthPx / widthRad : widthPx / 2 / Math.tan(widthRad / 2)
+    return new Viewing(curved ? "cylindrical" : "rectilinear", 2 * Math.atan(frameHeightPx / 2 / focalPx) * RAD_TO_DEG)
   }
 
   /** Whether another viewing draws the same picture, within what a pixel can tell. */

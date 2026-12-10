@@ -2507,7 +2507,8 @@ export class UfoElement extends HTMLElement {
     if (shownWidth === 0) return sighting.viewing
     const screenWidth = window.screen?.width || window.innerWidth
     const fraction = shownWidth === undefined ? 1 : shownWidth / screenWidth
-    return Viewing.window(Viewing.widthDeg(ViewingPreferences.screenDeg, fraction), widthPx, ownHeight)
+    const curved = ViewingPreferences.curved
+    return Viewing.window(Viewing.widthDeg(ViewingPreferences.screenDeg, fraction, curved), widthPx, ownHeight, curved)
   }
 
   /**
@@ -3599,7 +3600,11 @@ export class UfoElement extends HTMLElement {
     const pose = resolveObserverPoseAt(this.currentSighting, this.currentTime)
     // The frame's own height, not the picture's: a taller picture holds more field, not a bigger degree (see displayFrameSizePx).
     const projection = ImageProjection.of(this.currentSighting.instrumentAt(this.currentTime), ApparentSize.CANVAS_HEIGHT_PX, pose?.fovDeg ?? 60)
-    return { x: margin.x - projection.angleDegToRadiusPx(yawDeg), y: margin.y + projection.angleDegToRadiusPx(pitchDeg) }
+    const yaw = yawDeg * Math.PI / 180
+    const pitch = pitchDeg * Math.PI / 180
+    const across = projection.offsetPx({ across: Math.sin(yaw), up: 0, ahead: Math.cos(yaw) })?.x ?? 0
+    const up = projection.offsetPx({ across: 0, up: Math.sin(pitch), ahead: Math.cos(pitch) })?.y ?? 0
+    return { x: margin.x - across, y: margin.y + up }
   }
 
   /** What the observer's own walking is doing to the instrument at t — nothing for a observer who

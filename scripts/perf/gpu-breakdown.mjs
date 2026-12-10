@@ -12,7 +12,7 @@
 // ONLY=<part> (a name as LIST=1 prints it, without its count) also times that part alone. LIB the module that
 // defines <rr0-scene> (default the built /lib/rr0-scene.mjs; /src/component/SceneElement.ts times the dev
 // server's sources, without a build: ORIGIN=http://localhost:3000, its defines then read from /@vite/env). VIEWING=<deg> looks at an eye's
-// recording through a window onto its sky, the screen seen under that angle (see Viewing, ViewingPreferences).
+// recording through a window onto its sky, the screen seen under that angle (see Viewing, ViewingPreferences), a curved one with CURVED=1.
 import { createRequire } from "node:module"
 import { mkdir, writeFile } from "node:fs/promises"
 
@@ -43,10 +43,11 @@ try {
         window.ready = true;
       </script>` }))
     if (process.env.VIEWING) {
-      await page.addInitScript(deg => {
+      await page.addInitScript(({ deg, curved }) => {
         localStorage.setItem("rr0-viewing-window", "true")
         localStorage.setItem("rr0-viewing-screen-deg", deg)
-      }, process.env.VIEWING)
+        if (curved) localStorage.setItem("rr0-viewing-curved", "true")
+      }, { deg: process.env.VIEWING, curved: process.env.CURVED === "1" })
     }
     await page.goto(`${origin}/perf-harness`)
     page.on("console", message => { if (message.type() === "error") errors.push(message.text()) })

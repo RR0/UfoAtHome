@@ -25,7 +25,8 @@ export interface LensFlareUniforms {
   uTanHalfFov: { value: number }
   /** 1 when the frame drawn into is the EQUIDISTANT one (a field too wide for a pinhole, drawn through
    * the cube — see EquidistantProjectionPass), where a point of the frame is a direction by angle and
-   * uHalfFovRad is its scale; 0 for the rectilinear frame, read through uTanHalfFov. */
+   * uHalfFovRad is its scale; 2 for a curved screen's (see PictureMapping), read through uTanHalfFov; 0 for the rectilinear frame,
+   * read through uTanHalfFov. */
   uEquidistant: { value: number }
   uHalfFovRad: { value: number }
   /** The source's own angular radius, degrees: inside its disc there is no angle to divide by. */
@@ -112,6 +113,11 @@ vec2 rotateUV(vec2 uv, float rotation)
 vec3 lookAt(vec2 p)
 {
     float aspect = uResolution.x / max(uResolution.y, 1.0);
+    if (uEquidistant > 1.5) {
+        // A curved screen's picture (see PictureMapping): across by the turn, up by the tangent.
+        float turn = 2.0 * p.x * aspect * uTanHalfFov;
+        return normalize(vec3(sin(turn), 2.0 * p.y * aspect * uTanHalfFov, -cos(turn)));
+    }
     if (uEquidistant > 0.5) {
         vec2 angle = vec2(2.0 * p.x * aspect, 2.0 * p.y * aspect) * uHalfFovRad;
         float theta = length(angle);

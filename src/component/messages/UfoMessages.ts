@@ -49,6 +49,10 @@ export interface UfoMessages {
    * a recording made through a device. */
   viewing: string
   viewingWindow: string
+  /** The shape of the reader's screen, and its two choices (see Viewing.window). */
+  viewingScreen: string
+  viewingFlat: string
+  viewingCurved: string
   viewingScreenDeg: string
   viewingHint: string
   viewingDevice: string

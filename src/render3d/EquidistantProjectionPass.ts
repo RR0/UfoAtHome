@@ -23,6 +23,7 @@ import {
 import { FINISH_BY_MODE_GLSL, EYE_UNIFORMS, FINISH_GLSL, FinishMode } from "./colorSpace.js"
 import type { UnfinishedFrame } from "./colorSpace.js"
 import { PointLayerPass, type PointLayerHost } from "./PointLayerPass.js"
+import { PictureMapping, type ResampledKind } from "./PictureMapping.js"
 
 /**
  * Renders the scene the way an eye sees it rather than the way a lens photographs it.
@@ -41,8 +42,14 @@ import { PointLayerPass, type PointLayerHost } from "./PointLayerPass.js"
  * The wider source is not a quality compromise: a pinhole projection over-samples exactly where
  * this needs it least (the edges) and the target's own centre still carries more pixels per radian
  * than the output asks for, at equal resolution.
+ *
+ * The same pass draws the picture of a CURVED screen, seen from its centre of curvature (see Viewing): only the mapping from a pixel to
+ * its direction differs (see PictureMapping, and `kind`).
  */
 export class EquidistantProjectionPass {
+  /** Which picture this pass resamples to: an eye's (the default), or a curved screen's. */
+  kind: ResampledKind = "equidistant"
+
   /**
    * Beyond this half-angle a single rectilinear source stops being usable — its corner would need
    * `tan θ` of a direction approaching the horizon, i.e. an unbounded image — and the scene is
@@ -118,6 +125,8 @@ export class EquidistantProjectionPass {
         /** `tan` of half the SOURCE's vertical field — how to project a direction back into the
          * pinhole render this samples from. */
         uSrcTanHalfFovY: { value: 1 },
+        /** 1 for a curved screen's picture, 0 for an eye's (see PictureMapping). */
+        uCylindrical: { value: 0 },
         uResolution: { value: new Vector2(this.width, this.height) },
         uOverlay: { value: this.overlayTarget.texture },
         /** The point sources drawn at the picture's own pixels (see PointLayerPass), and whether there are any. */
@@ -143,23 +152,16 @@ export class EquidistantProjectionPass {
         uniform float uHalfFovRad;
         uniform float uAspect;
         uniform float uSrcTanHalfFovY;
+        uniform float uCylindrical;
         uniform float uMode;
         varying vec2 vNdc;
+        ${PictureMapping.GLSL}
 
         void main() {
           // Where this pixel sits in ANGLE, not in tangent: the whole point. Distance from the
           // centre of the image is proportional to the angle off-axis, so a degree covers the same
-          // pixels in the middle of the frame and at its edge.
-          vec2 angle = vec2(vNdc.x * uAspect, vNdc.y) * uHalfFovRad;
-          float theta = length(angle);
-          // Straight ahead: no direction to rotate towards, and atan(0,0) is undefined.
-          vec3 dir;
-          if (theta < 1e-6) {
-            dir = vec3(0.0, 0.0, -1.0);
-          } else {
-            vec2 axis = angle / theta;
-            dir = vec3(axis * sin(theta), -cos(theta));
-          }
+          // pixels in the middle of the frame and at its edge (on a cylinder, across).
+          vec3 dir = pictureDirection(vNdc, uHalfFovRad, uAspect, uCylindrical);
           // Behind the observer: nothing the source could possibly hold.
           vec3 scene = vec3(0.0);
           vec4 overlay = vec4(0.0);
@@ -197,15 +199,8 @@ export class EquidistantProjectionPass {
    * viewer sees, and three.js's own setFromCamera would interpret it through the pinhole camera —
    * a different direction entirely, quietly testing the wrong part of the scene.
    */
-  directionFor(ndcX: number, ndcY: number, fovDeg: number): { x: number; y: number; z: number } {
-    const aspect = this.width / this.height
-    const halfFovRad = ((fovDeg / 2) * Math.PI) / 180
-    const ax = ndcX * aspect * halfFovRad
-    const ay = ndcY * halfFovRad
-    const theta = Math.hypot(ax, ay)
-    if (theta < 1e-6) return { x: 0, y: 0, z: -1 }
-    const sin = Math.sin(theta)
-    return { x: (ax / theta) * sin, y: (ay / theta) * sin, z: -Math.cos(theta) }
+  directionFor(ndcX: number, ndcY: number, fovDeg: number): { x: number; y: number; z: number } | undefined {
+    return PictureMapping.direction(this.kind, ndcX, ndcY, ((fovDeg / 2) * Math.PI) / 180, this.width / this.height)
   }
 
   /**
@@ -213,41 +208,27 @@ export class EquidistantProjectionPass {
    * for what has to be FOUND on the picture rather than put there (see SceneRenderer.screenPointOf).
    * Undefined for a direction behind the camera, which lands nowhere.
    */
-  static ndcFor(direction: { x: number; y: number; z: number }, fovDeg: number, aspect: number): { ndcX: number; ndcY: number } | undefined {
-    const length = Math.hypot(direction.x, direction.y, direction.z)
-    if (length === 0 || direction.z >= length) return undefined
-    const halfFovRad = ((fovDeg / 2) * Math.PI) / 180
-    const theta = Math.acos(Math.min(1, -direction.z / length))
-    const sin = Math.sin(theta)
-    const stretch = sin < 1e-9 ? 1 : theta / sin
-    const ax = (direction.x / length) * stretch
-    const ay = (direction.y / length) * stretch
-    return { ndcX: ax / (aspect * halfFovRad), ndcY: ay / halfFovRad }
+  static ndcFor(direction: { x: number; y: number; z: number }, fovDeg: number, aspect: number, kind: ResampledKind = "equidistant"):
+    { ndcX: number; ndcY: number } | undefined {
+    return PictureMapping.ndc(kind, direction, ((fovDeg / 2) * Math.PI) / 180, aspect)
   }
 
-  /**
-   * The widest angle from the axis the output frame reaches: its corner. Under `r = f·θ` the image
-   * is linear in angle, so the corner is simply the half-field scaled by the frame's own diagonal —
-   * 61 degrees for a 60 degree vertical field on 16:9, i.e. a good deal more than the 30 degrees
-   * the field's name suggests.
-   */
-  static cornerHalfAngleDeg(fovDeg: number, aspect: number): number {
-    return (fovDeg / 2) * Math.hypot(aspect, 1)
+  /** The widest angle from the axis the output frame reaches: its corner (see PictureMapping.cornerHalfAngleDeg). */
+  static cornerHalfAngleDeg(fovDeg: number, aspect: number, kind: ResampledKind = "equidistant"): number {
+    return PictureMapping.cornerHalfAngleDeg(kind, fovDeg, aspect)
   }
 
   /** Whether a field this wide can be served from one rectilinear source at all. */
-  static supports(fovDeg: number, aspect: number): boolean {
-    return this.cornerHalfAngleDeg(fovDeg, aspect) <= this.MAX_HALF_ANGLE_DEG && this.centreDensity(fovDeg, aspect) >= this.MIN_CENTRE_DENSITY
+  static supports(fovDeg: number, aspect: number, kind: ResampledKind = "equidistant"): boolean {
+    return this.cornerHalfAngleDeg(fovDeg, aspect, kind) <= this.MAX_HALF_ANGLE_DEG && this.centreDensity(fovDeg, aspect, kind) >= this.MIN_CENTRE_DENSITY
   }
 
   /**
    * How many pixels of the rectilinear source stand for one of the picture at its centre: the source's pixels per radian there,
    * `(H/2)/tan(half its field)`, against the picture's, `H/field`, at the same height.
    */
-  static centreDensity(fovDeg: number, aspect: number): number {
-    const cornerRad = (this.cornerHalfAngleDeg(fovDeg, aspect) * Math.PI) / 180
-    const sourceTanHalfY = Math.tan(cornerRad) / Math.hypot(aspect, 1)
-    return (fovDeg * Math.PI) / 180 / (2 * sourceTanHalfY)
+  static centreDensity(fovDeg: number, aspect: number, kind: ResampledKind = "equidistant"): number {
+    return PictureMapping.centreHalfHeight(kind, (fovDeg * Math.PI) / 360) / PictureMapping.sourceTanHalfY(kind, fovDeg, aspect)
   }
 
   resize(width: number, height: number): void {
@@ -285,13 +266,14 @@ export class EquidistantProjectionPass {
     points?: PointLayerHost
   ): void {
     const aspect = this.width / this.height
-    if (!EquidistantProjectionPass.supports(fovDeg, aspect)) {
+    if (!EquidistantProjectionPass.supports(fovDeg, aspect, this.kind)) {
       beforeCube?.(true)
       this.renderThroughCube(renderer, scene, camera, fovDeg, overlays, afterResample, into)
       beforeCube?.(false)
       return
     }
     this.material.uniforms.uHalfFovRad.value = ((fovDeg / 2) * Math.PI) / 180
+    this.material.uniforms.uCylindrical.value = this.kind === "cylindrical" ? 1 : 0
     this.material.uniforms.uSrcTanHalfFovY.value = this.sourceTanHalfFovY(fovDeg, aspect)
 
     const originalFov = camera.fov
@@ -319,7 +301,7 @@ export class EquidistantProjectionPass {
     }
     if (drawnApart) {
       this.pointLayer!.restore()
-      this.pointLayer!.draw(renderer, scene, camera, points!, (fovDeg / 2) * Math.PI / 180, this.sourceTanHalfFovY(fovDeg, aspect))
+      this.pointLayer!.draw(renderer, scene, camera, points!, (fovDeg / 2) * Math.PI / 180, this.sourceTanHalfFovY(fovDeg, aspect), this.kind)
     }
     this.material.uniforms.uPoints.value = this.pointLayer?.target.texture ?? null
     this.material.uniforms.uPointsOn.value = drawnApart ? 1 : 0
@@ -439,7 +421,7 @@ export class EquidistantProjectionPass {
     const originalTarget = renderer.getRenderTarget()
     const shadows = renderer.shadowMap.autoUpdate
     const faceCameras = cube.children as PerspectiveCamera[]
-    const regions = EquidistantProjectionPass.faceRegions(faceCameras, rotation, fovDeg, this.width / this.height, face)
+    const regions = EquidistantProjectionPass.faceRegions(faceCameras, rotation, fovDeg, this.width / this.height, face, this.kind)
     faceCameras.forEach((faceCamera, index) => {
       // A face no pixel of the picture looks into — behind the eye, for any field under 135° from
       // the axis to the corner — is left as it was: nothing samples it.
@@ -477,6 +459,7 @@ export class EquidistantProjectionPass {
     const uniforms = this.cubeMaterial.uniforms
     uniforms.uHalfFovRad.value = fovRad / 2
     uniforms.uAspect.value = this.width / this.height
+    uniforms.uCylindrical.value = this.kind === "cylindrical" ? 1 : 0
     // The cube already looks where the camera does: its own directions are the picture's.
     uniforms.uCameraRotation.value.identity()
     const quad = this.quadScene.children[0] as Mesh
@@ -582,7 +565,8 @@ export class EquidistantProjectionPass {
     rotation: Quaternion,
     fovDeg: number,
     aspect: number,
-    faceSize: number
+    faceSize: number,
+    kind: ResampledKind = "equidistant"
   ): ({ x: number; y: number; width: number; height: number } | undefined)[] {
     const inverses = faceCameras.map(faceCamera => {
       faceCamera.updateMatrixWorld()
@@ -594,13 +578,12 @@ export class EquidistantProjectionPass {
     const hits: ({ face: number; x: number; y: number } | undefined)[] = []
     for (let j = 0; j <= n; j++) {
       for (let i = 0; i <= n; i++) {
-        const ax = (-1 + (2 * i) / n) * aspect * halfFovRad
-        const ay = (-1 + (2 * j) / n) * halfFovRad
-        const theta = Math.hypot(ax, ay)
-        const sin = Math.sin(theta)
-        if (theta < 1e-6) direction.set(0, 0, -1)
-        else direction.set((ax / theta) * sin, (ay / theta) * sin, -Math.cos(theta))
-        direction.applyQuaternion(rotation)
+        const seen = PictureMapping.direction(kind, -1 + (2 * i) / n, -1 + (2 * j) / n, halfFovRad, aspect)
+        if (!seen) {
+          hits.push(undefined)
+          continue
+        }
+        direction.set(seen.x, seen.y, seen.z).applyQuaternion(rotation)
         let hit: { face: number; x: number; y: number } | undefined
         for (let face = 0; face < inverses.length && !hit; face++) {
           const local = EquidistantProjectionPass.localScratch.copy(direction).transformDirection(inverses[face])
@@ -629,7 +612,7 @@ export class EquidistantProjectionPass {
       if (index + n + 1 < hits.length) neighbour(hit, hits[index + n + 1])
     })
     const forward = EquidistantProjectionPass.forwardScratch.set(0, 0, -1).applyQuaternion(rotation)
-    const reach = EquidistantProjectionPass.cornerHalfAngleDeg(fovDeg, aspect)
+    const reach = EquidistantProjectionPass.cornerHalfAngleDeg(fovDeg, aspect, kind)
     return bounds.map((bound, face) => {
       // A face the grid missed entirely may still hold a sliver of the picture between two samples:
       // drawn whole when any of it is within reach of the axis, as before regions existed.
@@ -678,6 +661,7 @@ export class EquidistantProjectionPass {
         uOverlayCube: { value: overlay.texture },
         uHalfFovRad: { value: 0.5236 },
         uAspect: { value: 1 },
+        uCylindrical: { value: 0 },
         uCameraRotation: { value: this.cubeRotation },
         uMode: { value: FinishMode.Finished }
       },
@@ -696,23 +680,19 @@ export class EquidistantProjectionPass {
         uniform float uHalfFovRad;
         uniform float uAspect;
         uniform mat3 uCameraRotation;
+        uniform float uCylindrical;
         uniform float uMode;
         varying vec2 vNdc;
+        ${PictureMapping.GLSL}
 
         void main() {
           // The same mapping as the rectilinear source's, and here it may run past a quarter turn:
           // a cube holds what is beside and behind the eye too.
-          vec2 angle = vec2(vNdc.x * uAspect, vNdc.y) * uHalfFovRad;
-          float theta = length(angle);
+          vec3 dir = pictureDirection(vNdc, uHalfFovRad, uAspect, uCylindrical);
           vec3 scene = vec3(0.0);
           vec4 overlay = vec4(0.0);
           float lamp = 0.0;
-          if (theta <= 3.14159265) {
-            vec3 dir = vec3(0.0, 0.0, -1.0);
-            if (theta > 1e-6) {
-              vec2 axis = angle / theta;
-              dir = vec3(axis * sin(theta), -cos(theta));
-            }
+          if (dot(dir, dir) > 0.0) {
             vec4 texel = textureCube(uCube, uCameraRotation * dir);
             scene = texel.rgb;
             lamp = lampOf(texel.a);
@@ -734,8 +714,7 @@ export class EquidistantProjectionPass {
   }
 
   private sourceTanHalfFovY(fovDeg: number, aspect: number): number {
-    const cornerRad = (EquidistantProjectionPass.cornerHalfAngleDeg(fovDeg, aspect) * Math.PI) / 180
-    return Math.tan(cornerRad) / Math.hypot(aspect, 1)
+    return PictureMapping.sourceTanHalfY(this.kind, fovDeg, aspect)
   }
 
   dispose(): void {

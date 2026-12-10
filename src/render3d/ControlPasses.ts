@@ -65,7 +65,7 @@ export class ControlPasses {
     const width = size.x
     const height = size.y
     const aspect = width / height
-    if (equidistant && !EquidistantProjectionPass.supports(camera.fov, aspect)) {
+    if (equidistant && !EquidistantProjectionPass.supports(camera.fov, aspect, equidistant.kind)) {
       throw new Error(`A field of ${camera.fov}° is drawn through a cube, which the control passes do not follow yet: export through a narrower field.`)
     }
     const source = this.sourceCamera(camera, equidistant ? equidistant.sourceFovDeg(camera.fov, aspect) : camera.fov)
@@ -107,7 +107,7 @@ export class ControlPasses {
     const ndcX = ((column + 0.5) / width) * 2 - 1
     const ndcY = 1 - ((row + 0.5) / height) * 2
     const direction = equidistant.directionFor(ndcX, ndcY, fovDeg)
-    if (direction.z >= 0) return -1
+    if (!direction || direction.z >= 0) return -1
     const sourceX = direction.x / -direction.z / (sourceTanHalfY * aspect)
     const sourceY = direction.y / -direction.z / sourceTanHalfY
     const x = Math.floor(((sourceX + 1) / 2) * width)

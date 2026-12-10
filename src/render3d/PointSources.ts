@@ -108,6 +108,8 @@ export class PointSources {
   static readonly output = {
     uOutputHalfFovRad: { value: 0.5236 },
     uOutputAspect: { value: 1 },
+    /** 1 for a curved screen's picture, 0 for an eye's (see PictureMapping). */
+    uOutputCylindrical: { value: 0 },
     /** The angle one pixel of the picture covers at its centre, radians. */
     uOutputPixelAngle: { value: 0.003 },
     /** `tan` of half the SOURCE render's vertical field: where a direction is found in it. */
@@ -172,6 +174,7 @@ export class PointSources {
   /** What the output vertex shaders read each frame (see `output`). */
   static readonly OUTPUT_UNIFORMS_GLSL = `uniform float uOutputHalfFovRad;
 uniform float uOutputAspect;
+uniform float uOutputCylindrical;
 uniform float uOutputPixelAngle;
 uniform float uSrcTanHalfFovY;
 uniform sampler2D uOcclusion;`
@@ -189,9 +192,14 @@ uniform sampler2D uOcclusion;`
     float lateral = length(viewDirection.xy);
     float theta = acos(clamp(-viewDirection.z, -1.0, 1.0));
     vec2 angle = lateral < 1e-6 ? vec2(0.0) : viewDirection.xy / lateral * theta;
+    vec2 placed = vec2(angle.x / (uOutputHalfFovRad * uOutputAspect), angle.y / uOutputHalfFovRad);
+    // A curved screen's picture (see PictureMapping): across by the turn about the vertical, up by the tangent of the height.
+    if (uOutputCylindrical > 0.5) {
+      float tanHalf = tan(uOutputHalfFovRad);
+      placed = vec2(atan(viewDirection.x, -viewDirection.z) / (tanHalf * uOutputAspect), viewDirection.y / max(length(viewDirection.xz), 1e-6) / tanHalf);
+    }
     // Behind the eye there is no picture: left outside it, where nothing is drawn.
-    gl_Position = viewDirection.z > 0.0 ? vec4(2.0, 2.0, 2.0, 1.0)
-      : vec4(angle.x / (uOutputHalfFovRad * uOutputAspect), angle.y / uOutputHalfFovRad, 0.0, 1.0);
+    gl_Position = viewDirection.z > 0.0 ? vec4(2.0, 2.0, 2.0, 1.0) : vec4(placed, 0.0, 1.0);
     // What is in front of the sky along that direction: found in the small picture of the source's
     // view, where the ground and the clouds were drawn (alpha is their cover).
     vec2 seenAt = vec2(viewDirection.x / -viewDirection.z / (uSrcTanHalfFovY * uOutputAspect), viewDirection.y / -viewDirection.z / uSrcTanHalfFovY) * 0.5 + 0.5;

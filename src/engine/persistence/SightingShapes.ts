@@ -1,5 +1,5 @@
 import { ApparentSize } from "../shape/ApparentSize.js"
-import { ImageProjection } from "../instrument/ImageProjection.js"
+import { ImageProjection, type CameraDirection } from "../instrument/ImageProjection.js"
 import type { Shape, ShapeAim, ShapeBounds } from "../shape/Shape.js"
 import { Sighting, resolveRecordedPoseAt } from "../model/Sighting.js"
 import type { ObserverPose } from "../model/ObserverTrack.js"
@@ -134,14 +134,8 @@ export class SightingShapes {
   ): ShapeAim | undefined {
     if (pose?.headingDeg === undefined) return undefined
     const centre = this.frameCentre(instrument)
-    const dx = bounds.x + bounds.width / 2 - centre.x
-    const dy = centre.y - (bounds.y + bounds.height / 2)
-    const radius = Math.hypot(dx, dy)
-    // How far from the axis the point is, and which way round it: the two a picture has of a direction, whatever the projection.
-    const offAxis = projection.radiusPxToAngleDeg(radius) * SightingShapes.RAD
-    const across = radius === 0 ? 0 : (dx / radius) * Math.sin(offAxis)
-    const up = radius === 0 ? 0 : (dy / radius) * Math.sin(offAxis)
-    const ahead = Math.cos(offAxis)
+    // Which direction of the camera the point stands for: what a picture has of a direction, whatever the projection.
+    const { across, up, ahead } = projection.directionAt(bounds.x + bounds.width / 2 - centre.x, centre.y - (bounds.y + bounds.height / 2))
     const roll = (pose.rollDeg ?? 0) * SightingShapes.RAD
     const pitch = pose.pitchDeg * SightingShapes.RAD
     // Out of the camera: its roll, then its pitch, then its heading, as the scene turns it (see SceneRenderer.setObserverPose).
@@ -270,13 +264,8 @@ export class SightingShapes {
     const above = height * Math.cos(pitch) - forward * Math.sin(pitch)
     const across = right * Math.cos(roll) + above * Math.sin(roll)
     const up = above * Math.cos(roll) - right * Math.sin(roll)
-    const sideways = Math.hypot(across, up)
-    const radius = this.offAxisPx(projection, Math.atan2(sideways, ahead) / SightingShapes.RAD)
-    return {
-      // Straight behind, any way out of the picture is as good as another.
-      x: centre.x + radius * (sideways === 0 ? 1 : across / sideways) - bounds.width / 2,
-      y: centre.y - radius * (sideways === 0 ? 0 : up / sideways) - bounds.height / 2
-    }
+    const offset = this.offsetPx(projection, { across, up, ahead })
+    return { x: centre.x + offset.x - bounds.width / 2, y: centre.y - offset.y - bounds.height / 2 }
   }
 
   /** Where the axis of the image falls, in the pixels every shape's bounds are expressed in. */
@@ -287,15 +276,18 @@ export class SightingShapes {
     }
   }
 
-  /** How far off the axis that direction falls, pixels — pushed frankly off the canvas past where its projection has an answer (a
-   * rectilinear one's tangent would fold it back into view, pointing behind the observer at something in front of them). */
-  private static offAxisPx(projection: ImageProjection, offAxisDeg: number): number {
-    return offAxisDeg >= SightingShapes.OFF_CANVAS_DEG[projection.kind] ? SightingShapes.OFF_CANVAS_PX : projection.angleDegToRadiusPx(offAxisDeg)
+  /** Where that direction falls from the picture's centre, pixels (y up) — pushed frankly off the canvas, the way it lies, past where its
+   * projection has an answer (a rectilinear one's tangent would fold it back into view, pointing behind the observer at something in
+   * front of them). Straight behind, any way out of the picture is as good as another. */
+  private static offsetPx(projection: ImageProjection, direction: CameraDirection): { x: number; y: number } {
+    const offset = projection.offsetPx(direction)
+    if (offset) return offset
+    const sideways = Math.hypot(direction.across, direction.up)
+    return sideways === 0
+      ? { x: SightingShapes.OFF_CANVAS_PX, y: 0 }
+      : { x: SightingShapes.OFF_CANVAS_PX * direction.across / sideways, y: SightingShapes.OFF_CANVAS_PX * direction.up / sideways }
   }
 
-  /** Past this far off the axis, a direction is simply not in the picture: a lens never reaches the quarter turn, an eye's picture does
-   * once its field is wide enough (see EquidistantProjectionPass.cornerHalfAngleDeg). */
-  private static readonly OFF_CANVAS_DEG = { rectilinear: 89, equidistant: 135 }
   /** Far enough outside any canvas this project draws that nothing of the shape reaches it. */
   private static readonly OFF_CANVAS_PX = 100000
 
@@ -341,14 +333,13 @@ export class SightingShapes {
         keyframe.t,
         keyframe.shapes.map(state => {
           const { bounds } = state.shape
-          const dx = bounds.x + bounds.width / 2 - fromHalfWidth
-          const dy = bounds.y + bounds.height / 2 - halfHeight
-          const radius = Math.hypot(dx, dy)
-          const scale = radius === 0 ? 1 : to.angleDegToRadiusPx(from.radiusPxToAngleDeg(radius)) / radius
+          // The direction the old picture put it in, put where the new one puts that direction.
+          const direction = from.directionAt(bounds.x + bounds.width / 2 - fromHalfWidth, halfHeight - (bounds.y + bounds.height / 2))
+          const offset = this.offsetPx(to, direction)
           const moved = {
             ...bounds,
-            x: toHalfWidth + dx * scale - bounds.width / 2,
-            y: halfHeight + dy * scale - bounds.height / 2
+            x: toHalfWidth + offset.x - bounds.width / 2,
+            y: halfHeight - offset.y - bounds.height / 2
           }
           return { ...state, shape: { ...state.shape, bounds: moved } }
         })
