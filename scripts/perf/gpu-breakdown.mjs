@@ -11,7 +11,8 @@
 // LIST=1 only lists the scene's parts, SHOT=1 also saves the frame as <demo>-<TAG>.png,
 // ONLY=<part> (a name as LIST=1 prints it, without its count) also times that part alone. LIB the module that
 // defines <rr0-scene> (default the built /lib/rr0-scene.mjs; /src/component/SceneElement.ts times the dev
-// server's sources, without a build: ORIGIN=http://localhost:3000, its defines then read from /@vite/env).
+// server's sources, without a build: ORIGIN=http://localhost:3000, its defines then read from /@vite/env). VIEWING=<deg> looks at an eye's
+// recording through a window onto its sky, the screen seen under that angle (see Viewing, ViewingPreferences).
 import { createRequire } from "node:module"
 import { mkdir, writeFile } from "node:fs/promises"
 
@@ -41,6 +42,12 @@ try {
         await scene.loadFromSrc("/demo-data/${demo}.json");
         window.ready = true;
       </script>` }))
+    if (process.env.VIEWING) {
+      await page.addInitScript(deg => {
+        localStorage.setItem("rr0-viewing-window", "true")
+        localStorage.setItem("rr0-viewing-screen-deg", deg)
+      }, process.env.VIEWING)
+    }
     await page.goto(`${origin}/perf-harness`)
     page.on("console", message => { if (message.type() === "error") errors.push(message.text()) })
     await page.waitForFunction(() => window.ready, undefined, { timeout: Number(process.env.LOAD_TIMEOUT_MS || 60000) })

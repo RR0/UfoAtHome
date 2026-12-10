@@ -49,7 +49,7 @@ import { Filters } from "../engine/instrument/Filter.js"
 import { LunarDisc } from "../engine/astronomy/LunarDisc.js"
 import { SolarEclipse } from "../engine/astronomy/SolarEclipse.js"
 import { geoToLocalMeters } from "../render3d/terrain/GeoProjection.js"
-import { resolveActualWeatherAt, resolveObserverPoseAt, resolveWeatherAt } from "../engine/model/Sighting.js"
+import { resolveActualWeatherAt, resolveObserverPoseAt, resolveWeatherAt, statedPoseAt } from "../engine/model/Sighting.js"
 import { Gait } from "../engine/place/Gait.js"
 import type { Sighting } from "../engine/model/Sighting.js"
 import type { ObserverPose } from "../engine/model/ObserverTrack.js"
@@ -87,6 +87,7 @@ import { Instruments } from "../engine/instrument/Instrument.js"
 import { LimitingMagnitude } from "../engine/instrument/LimitingMagnitude.js"
 import { visibleMagnitudeLimit } from "../render3d/skyColors.js"
 import { ImageProjection } from "../engine/instrument/ImageProjection.js"
+import { Viewing } from "../engine/instrument/Viewing.js"
 import { SightingShapes } from "../engine/persistence/SightingShapes.js"
 import { SkyDrift } from "../engine/astronomy/SkyDrift.js"
 import { ExposureSampling } from "../engine/model/ExposureSampling.js"
@@ -1097,6 +1098,20 @@ export class SceneElement extends HTMLElement {
       detail: () => SkyBodyTooltip.detail(name, SkyBodyAspects.of(body, frame.date, frame.observer), this.naming.names.skyBodyTooltip,
         azimuthDeg => this.naming.point(azimuthDeg))
     }
+  }
+
+  /**
+   * How many times larger a shape's halo and blur are drawn than the account drew them, at `t`: once, but through a window onto the sky
+   * (see Sighting.viewing), where a degree is not the pixels it was when they were drawn. Both are a size in the picture's pixels (see
+   * CanvasRenderer.paintExtent), and what a witness could not place is an angle of their sky: kept in degrees, not in pixels.
+   */
+  private glowScaleAt(sighting: Sighting, t: number): number {
+    const viewing = sighting.viewing
+    const stated = viewing && Viewing.appliesTo(sighting.instrumentAt(t)) ? statedPoseAt(sighting, t) : undefined
+    if (!viewing || !stated) return 1
+    const height = ApparentSize.CANVAS_HEIGHT_PX
+    const drawn = new ImageProjection(Instruments.byId(sighting.instrumentId).projection, height, stated.fovDeg).degToPx(1)
+    return new ImageProjection(viewing.projection, height, viewing.fovDeg).degToPx(1) / drawn
   }
 
   /**
@@ -3981,9 +3996,11 @@ export class SceneElement extends HTMLElement {
      * before and must not be stood anywhere now. */
     const offScreen = new Set<string>()
     const variant = this.variantOnShow
+    const glowScale = this.glowScaleAt(sighting, t)
     for (const sourceId of timeline.sourceIds) {
-      const said = timeline.getSeenShapeAt(variant ? variant.accountT(t) : t, sourceId)
-      if (!said) continue
+      const seen = timeline.getSeenShapeAt(variant ? variant.accountT(t) : t, sourceId)
+      if (!seen) continue
+      const said = glowScale === 1 ? seen : { ...seen, haloScale: seen.haloScale * glowScale, ...(seen.blur ? { blur: seen.blur * glowScale } : {}) }
       // A variant on show draws the account as it reads it: each direction and size moved by the biases it invokes.
       const shape: Shape = variant ? {
         ...said, ...(said.aim ? { aim: variant.aim(said.aim) } : {}), ...(said.angular ? { angular: variant.angular(said.angular) } : {})

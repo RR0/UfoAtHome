@@ -43,6 +43,8 @@ import type { Snapshots } from "../engine/model/Snapshots.js"
 import type { ImageryTexture } from "../render3d/terrain/ImageryProvider.js"
 import type { GeoBounds } from "../render3d/terrain/GeoBounds.js"
 import { ImageProjection } from "../engine/instrument/ImageProjection.js"
+import { Viewing } from "../engine/instrument/Viewing.js"
+import { ViewingMenu, ViewingPreferences } from "./ViewingMenu.js"
 import type { UfoMessages } from "./messages/UfoMessages.js"
 
 /**
@@ -118,7 +120,9 @@ export class UfoElement extends HTMLElement {
   private readonly chromeCanvas: HTMLCanvasElement
   private chromeRenderer?: CanvasRenderer
   private readonly chromeResizeObserver = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(() => {
-    if (this.chromeDirty) this.refresh()
+    // A window onto the sky is as wide as the reader sees the picture (see Viewing): a player made larger shows a wider field, not a
+    // bigger degree.
+    if (this.applyViewing() || this.chromeDirty) this.refresh()
   })
   /** Whether the layer holds something that has to be cleared when nothing is to be drawn on it any more. */
   private chromeDirty = false
@@ -382,6 +386,8 @@ export class UfoElement extends HTMLElement {
     this.updateFullscreenButton()
     this.updateMuteButton()
     this.fitScreen()
+    // The whole screen is now the window, or a part of it again (see Viewing): the field follows even where the screen's shape does not.
+    if (this.applyViewing()) this.refresh()
     // Entering or leaving fullscreen resizes the stage under the map, and a canvas whose backing
     // store stays at the old size comes back as a blurred enlargement of itself.
     this.resizeObserverMap()
@@ -874,6 +880,12 @@ export class UfoElement extends HTMLElement {
     this.momentsButton.addEventListener("click", () => this.toggleMomentsMenu())
     this.moreButton = this.shadow.getElementById("controls-more") as HTMLButtonElement
     this.moreButton.addEventListener("click", () => this.setControlsFolded(this.controlsRow.classList.contains("more-open")))
+    // The display settings, before the fullscreen button that closes the row (see ViewingMenu).
+    this.viewingMenu = new ViewingMenu(() => {
+      if (this.applyViewing()) this.refresh()
+    })
+    this.controlsRight.insertBefore(this.viewingMenu.button, this.shadow.getElementById("fullscreen"))
+    this.controlsRow.appendChild(this.viewingMenu.panel)
     this.muteButton.addEventListener("click", () => this.toggleMuted())
     this.miniPlayed = this.shadow.getElementById("mini-played")!
     this.miniRemaining = this.shadow.getElementById("mini-remaining")!
@@ -1050,6 +1062,7 @@ export class UfoElement extends HTMLElement {
   }
 
   disconnectedCallback(): void {
+    this.viewingMenu.close()
     document.removeEventListener("fullscreenchange", this.handleFullscreenChange)
     window.removeEventListener("resize", this.handleScreenResize)
     document.removeEventListener("pointerdown", this.handleMomentsDismiss, true)
@@ -1138,7 +1151,15 @@ export class UfoElement extends HTMLElement {
   }
 
   get sightingData(): SightingRecordingJson {
-    return toSightingJson(this.currentSighting)
+    // The account as it is drawn, not as a reader looks at it through a window (see Viewing): its boxes in its own frame and field.
+    const viewing = this.currentSighting.viewing
+    if (!viewing) return toSightingJson(this.currentSighting)
+    this.view(undefined)
+    try {
+      return toSightingJson(this.currentSighting)
+    } finally {
+      this.view(viewing)
+    }
   }
 
   set sightingData(readable: SightingRecordingJson) {
@@ -1157,6 +1178,8 @@ export class UfoElement extends HTMLElement {
     this.soundPreview = undefined
     this.sightingAudio.silence()
     this.currentSighting = fromSightingJson(json)
+    // Looked at as the reader looks at their screen, from its first frame (see Viewing).
+    this.applyViewing()
     // Before refresh opens the map on it: a map opened first would ask live for the photograph the recording carries.
     if (this.observerMapSnapshotSource) this.observerMapSnapshot = this.observerMapSnapshotSource(this.currentSighting.snapshots)
     this.issuesPanel.hidden = true
@@ -2411,7 +2434,18 @@ export class UfoElement extends HTMLElement {
    * Whether the picture may widen to the screen's own shape in fullscreen (see displayFrameSizePx). An editor turns it off: what an
    * author draws is stored in the instrument's own frame, and drawing it in a wider one would store it off by the margin.
    */
-  fillsScreen = true
+  get fillsScreen(): boolean {
+    return this.picturesScreen
+  }
+
+  set fillsScreen(fills: boolean) {
+    this.picturesScreen = fills
+    // Nor is it looked at through a window, nor offers to be (see Viewing).
+    this.viewingMenu.button.hidden = !fills
+    if (this.applyViewing()) this.refresh()
+  }
+
+  private picturesScreen = true
 
   /** The shape of the screen the stage fills, width over height, while it is fullscreen — undefined otherwise. */
   private screenAspect?: number
@@ -2431,9 +2465,12 @@ export class UfoElement extends HTMLElement {
     const instrument = this.currentSighting.instrumentAt(t)
     const ownHeight = ApparentSize.CANVAS_HEIGHT_PX
     const ownWidth = Instruments.frameWidthPx(instrument, ownHeight)
-    const field = instrument.fieldDeg
-    if (!this.fillsScreen || this.screenAspect === undefined || instrument.frame || !field) return { width: ownWidth, height: ownHeight }
+    if (!this.fillsScreen || this.screenAspect === undefined || instrument.frame) return { width: ownWidth, height: ownHeight }
     const wider = this.screenAspect >= ownWidth / ownHeight
+    // A window onto the sky is the whole screen: its field is the one the reader sees it under (see Viewing), within no visual field.
+    if (this.currentSighting.viewing) return UfoElement.screenShapedPx(ownWidth, ownHeight, this.screenAspect)
+    const field = instrument.fieldDeg
+    if (!field) return { width: ownWidth, height: ownHeight }
     const projection = ImageProjection.of(instrument, ownHeight, SightingShapes.fovOf(this.currentSighting, t))
     const widest = 2 * projection.angleDegToRadiusPx(field.horizontal / 2)
     const tallest = 2 * projection.angleDegToRadiusPx(field.vertical / 2)
@@ -2441,6 +2478,58 @@ export class UfoElement extends HTMLElement {
       width: Math.max(ownWidth, Math.round(Math.min(wider ? ownHeight * this.screenAspect : ownWidth, widest))),
       height: Math.max(ownHeight, Math.round(Math.min(wider ? ownHeight : ownWidth / this.screenAspect, tallest)))
     }
+  }
+
+  /** A frame `ownWidth` by `ownHeight` widened, or heightened, to a screen `aspect` times wider than it is tall, at the same scale. */
+  private static screenShapedPx(ownWidth: number, ownHeight: number, aspect: number): { width: number, height: number } {
+    return aspect >= ownWidth / ownHeight
+      ? { width: Math.round(ownHeight * aspect), height: ownHeight }
+      : { width: ownWidth, height: Math.round(ownWidth / aspect) }
+  }
+
+  /** The player's display settings (see ViewingMenu). */
+  private readonly viewingMenu: ViewingMenu
+
+  /**
+   * The way the reader looks at the picture now (see Viewing): through a window when they said so, the recording was seen with the eyes,
+   * and the picture is not an editor's (see fillsScreen). The window is as wide as the reader sees the picture: the screen's whole width
+   * in fullscreen, the part of it the player takes up otherwise. Undefined when the picture is not laid out, and nothing can be measured.
+   */
+  private wantedViewing(): Viewing | undefined {
+    const sighting = this.currentSighting
+    const applies = Viewing.appliesTo(Instruments.byId(sighting.instrumentId))
+    this.viewingMenu.applies = applies
+    if (!this.fillsScreen || !applies || !ViewingPreferences.window) return undefined
+    const ownHeight = ApparentSize.CANVAS_HEIGHT_PX
+    const ownWidth = Instruments.frameWidthPx(Instruments.byId(sighting.instrumentId), ownHeight)
+    const widthPx = this.screenAspect === undefined ? ownWidth : UfoElement.screenShapedPx(ownWidth, ownHeight, this.screenAspect).width
+    const shownWidth = this.isFullscreen ? undefined : this.canvas.getBoundingClientRect().width
+    if (shownWidth === 0) return sighting.viewing
+    const screenWidth = window.screen?.width || window.innerWidth
+    const fraction = shownWidth === undefined ? 1 : shownWidth / screenWidth
+    return Viewing.window(Viewing.widthDeg(ViewingPreferences.screenDeg, fraction), widthPx, ownHeight)
+  }
+
+  /**
+   * Looks at the recording the way the reader now does (see wantedViewing), every shape moved to where the new projection and field put
+   * its stated direction and sized to its stated angle, as a change of instrument does (see SightingShapes.reproject). Whether it changed.
+   */
+  private applyViewing(): boolean {
+    const sighting = this.currentSighting
+    const wanted = this.wantedViewing()
+    if (wanted ? wanted.same(sighting.viewing) : !sighting.viewing) return false
+    this.view(wanted)
+    return true
+  }
+
+  /** Looks at the recording through `viewing`, or as it is drawn without one, every shape reprojected (see applyViewing). */
+  private view(viewing: Viewing | undefined): void {
+    const sighting = this.currentSighting
+    const previous = sighting.instrument
+    // Captured BEFORE the viewing changes, since the shapes on screen were drawn under it.
+    const fieldBefore = new Map(sighting.timeline.allKeyframes.map(keyframe => [keyframe.t, SightingShapes.fovOf(sighting, keyframe.t)]))
+    sighting.viewing = viewing
+    SightingShapes.reproject(sighting, previous, fieldBefore)
   }
 
   /** How far the picture's own frame stands from its top left corner when it is widened to the screen (see displayFrameSizePx), pixels. */
@@ -2478,7 +2567,8 @@ export class UfoElement extends HTMLElement {
     this.screenAspect = aspect
     if (fills) window.addEventListener("resize", this.handleScreenResize)
     else window.removeEventListener("resize", this.handleScreenResize)
-    // The new width, and every shape painted again in it.
+    // The window's field follows the picture's new width (see Viewing). The new width, and every shape painted again in it.
+    this.applyViewing()
     this.refresh()
   }
 
@@ -3689,6 +3779,7 @@ export class UfoElement extends HTMLElement {
     this.volumeInput.title = messages.volume
     this.volumeInput.setAttribute("aria-label", messages.volume)
     this.updateMoreButton()
+    this.viewingMenu.messages = messages
     this.updateStartState()
     if (!this.referencesMenu.hidden) this.renderReferencesMenu()
     this.refreshMilestoneMarks()

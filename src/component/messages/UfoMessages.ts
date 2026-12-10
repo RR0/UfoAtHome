@@ -44,6 +44,14 @@ export interface UfoMessages {
   videoHereHint: string
   /** What the film's file says of itself, in its metadata: a simulation, not the observation filmed. */
   videoDescription: string
+  /** The player's display settings (see ViewingMenu): the button and its title; the box that makes the screen a window onto the
+   * witness's sky; the angle the reader sees their screen's width under, its unit after it; what that does; and why it does nothing for
+   * a recording made through a device. */
+  viewing: string
+  viewingWindow: string
+  viewingScreenDeg: string
+  viewingHint: string
+  viewingDevice: string
   /** The button beside play, for the recording's sound (the reader's gesture, so a verb). */
   mute: string
   /** The slider of the sound's level. */

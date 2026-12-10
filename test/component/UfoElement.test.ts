@@ -7,6 +7,7 @@ import { ImageProjection } from "../../src/engine/instrument/ImageProjection.js"
 import { Instruments } from "../../src/engine/instrument/Instrument.js"
 import type { SightingRecordingJson } from "../../src/engine/persistence/sightingJson.js"
 import { ObserverRide } from "../../src/engine/place/ObserverRide.js"
+import { ViewingPreferences } from "../../src/component/ViewingMenu.js"
 
 registerUfo()
 
@@ -754,6 +755,86 @@ describe("UfoElement", () => {
       expect(canvas.width).toBe(640)
       expect(canvas.height).toBe(360)
       expect(element.frameShiftPx.x).toBe(0)
+    })
+  })
+
+  describe("through a window onto the witness's sky, the screen seen under the angle the reader says (issue 1)", () => {
+    afterEach(() => localStorage.clear())
+
+    /** Fullscreen through the CSS stand-in on a screen of that size, the reader seeing its width under `screenDeg`. */
+    async function windowOn(screenWidth: number, screenHeight: number, screenDeg: number, fillsScreen = true) {
+      localStorage.setItem(ViewingPreferences.WINDOW_KEY, "true")
+      localStorage.setItem(ViewingPreferences.SCREEN_KEY, String(screenDeg))
+      const element = await mount()
+      element.fillsScreen = fillsScreen
+      element.sightingData = twoKeyframeSighting()
+      delete (document as { fullscreenEnabled?: boolean }).fullscreenEnabled
+      vi.spyOn(element.fullscreenTarget, "getBoundingClientRect").mockReturnValue({ width: screenWidth, height: screenHeight } as DOMRect)
+      const button = element.shadowRoot!.getElementById("fullscreen") as HTMLButtonElement
+      button.click()
+      return { element, button, canvas: element.canvasElement }
+    }
+
+    it("draws the whole screen as a pinhole picture as wide as the reader sees it", async () => {
+      const { element, canvas } = await windowOn(2560, 1080, 90)
+      expect(canvas.width).toBe(853)
+      expect(canvas.height).toBe(360)
+      // 853 pixels seen 90° across: a focal of 426.5 pixels, under which the frame's 360 take in 2·atan(180/426.5).
+      const viewing = element.sighting.viewing!
+      expect(viewing.projection).toBe("rectilinear")
+      expect(viewing.fovDeg).toBeCloseTo(2 * Math.atan(180 / 426.5) * 180 / Math.PI, 6)
+      expect(element.sighting.instrumentAt(0).projection).toBe("rectilinear")
+    })
+
+    it("finds a shape where it is painted through the window", async () => {
+      const { element } = await windowOn(2560, 1080, 90)
+      const margin = element.frameShiftPx
+      const timeline = element.sighting.timeline
+      const shape = timeline.getInterpolatedShapeAt(element.currentTime, [...timeline.sourceIds][0])!
+      expect(element.shapeAt(shape.bounds.x + shape.bounds.width / 2 + margin.x, shape.bounds.y + shape.bounds.height / 2 + margin.y)).toBeDefined()
+    })
+
+    it("gives the account back as it is drawn, not as it is looked at", async () => {
+      const plain = await mount()
+      plain.sightingData = twoKeyframeSighting()
+      const drawn = plain.sightingData
+      const { element } = await windowOn(2560, 1080, 90)
+      const given = element.sightingData
+      const boundsOf = (json: SightingRecordingJson) => json.timeline.keyframes.flatMap(keyframe => keyframe.shapes.map(state => state.shape.bounds))
+      expect(boundsOf(given).filter(Boolean).length).toBeGreaterThan(0)
+      boundsOf(given).forEach((bounds, index) => {
+        const expected = boundsOf(drawn)[index]
+        if (!bounds || !expected) return
+        expect(bounds.x).toBeCloseTo(expected.x, 6)
+        expect(bounds.y).toBeCloseTo(expected.y, 6)
+        expect(bounds.width).toBeCloseTo(expected.width, 6)
+      })
+      // And it is still looked at through the window.
+      expect(element.sighting.viewing).toBeDefined()
+    })
+
+    it("is neither offered nor used in an editor, which stores what is drawn", async () => {
+      const { element } = await windowOn(2560, 1080, 90, false)
+      expect(element.sighting.viewing).toBeUndefined()
+      expect((element.shadowRoot!.getElementById("viewing-button") as HTMLButtonElement).hidden).toBe(true)
+    })
+
+    it("leaves a device's frame as it recorded it, and says so", async () => {
+      localStorage.setItem(ViewingPreferences.WINDOW_KEY, "true")
+      const element = await mount()
+      element.sightingData = { ...twoKeyframeSighting(), instrument: "phone-landscape" } as SightingRecordingJson
+      expect(element.sighting.viewing).toBeUndefined()
+      expect((element.shadowRoot!.getElementById("viewing-window") as HTMLInputElement).disabled).toBe(true)
+      expect((element.shadowRoot!.getElementById("viewing-device") as HTMLElement).hidden).toBe(false)
+    })
+
+    it("goes back to the eye's own picture when the reader unticks it", async () => {
+      const { element } = await windowOn(2560, 1080, 90)
+      const box = element.shadowRoot!.getElementById("viewing-window") as HTMLInputElement
+      box.checked = false
+      box.dispatchEvent(new Event("input"))
+      expect(element.sighting.viewing).toBeUndefined()
+      expect(element.sighting.instrumentAt(0).projection).toBe("equidistant")
     })
   })
 

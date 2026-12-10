@@ -1,6 +1,6 @@
 import type { Sighting, SightingTime } from "../engine/model/Sighting.js"
 import { EdtfDateField, type TimeWords } from "./EdtfDateField.js"
-import { formatEdtfTime, resolveObserverPoseAt, resolveSoundAt, resolveWeatherAt, sightingDurationMs } from "../engine/model/Sighting.js"
+import { formatEdtfTime, resolveObserverPoseAt, resolveSoundAt, resolveWeatherAt, sightingDurationMs, statedPoseAt } from "../engine/model/Sighting.js"
 import type { DecorKind, DecorObject, DecorSide } from "../engine/model/Decor.js"
 import { DecorParameterSets } from "../engine/model/DecorParameterSets.js"
 import { Parameters, ParameterTexts } from "../engine/interpretation/Parameters.js"
@@ -278,9 +278,11 @@ export class SightingSummary {
       // The one label that isn't a constant: an eye has no focal length, so what its field of view
       // is called changes with the instrument — the same condition the editor's own
       // syncOpticsFromInstrument applies to the very same value.
-      const focalLengthMm = Instruments.focalLengthMmFor(instrument, pose.fovDeg)
+      // The field the account states, not the one a reader looking through a window sees it at (see Sighting.viewing).
+      const fovDeg = statedPoseAt(sighting, timeMs)?.fovDeg ?? pose.fovDeg
+      const focalLengthMm = Instruments.focalLengthMmFor(instrument, fovDeg)
       if (focalLengthMm === undefined) {
-        this.push(entries, "observer", "focalLength", this.labels.fieldOfView, this.rounded(pose.fovDeg, 1), "°")
+        this.push(entries, "observer", "focalLength", this.labels.fieldOfView, this.rounded(fovDeg, 1), "°")
       } else {
         this.push(entries, "observer", "focalLength", this.labels.focalLength, this.rounded(focalLengthMm, 1), "mm")
       }

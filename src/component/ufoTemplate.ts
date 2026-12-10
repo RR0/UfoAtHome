@@ -1450,6 +1450,54 @@ canvas[data-cursor="rotate"] {
 .moments-menu[hidden] {
   display: none;
 }
+/* The display settings (see ViewingMenu), over the right end of the row as the moments are over its left. */
+.viewing-menu {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6em;
+  margin: 0 0 0.4em;
+  padding: 0.7em 0.9em;
+  width: max-content;
+  max-width: min(22em, 100%);
+  border-radius: 0.8em;
+  background: rgba(20, 20, 20, 0.92);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  font-size: 0.9em;
+}
+.viewing-menu[hidden] {
+  display: none;
+}
+.viewing-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  white-space: nowrap;
+}
+.viewing-row:has(input:disabled) {
+  opacity: 0.55;
+}
+.viewing-row input[type="checkbox"] {
+  margin: 0;
+  accent-color: #f03;
+}
+.viewing-row input[type="number"] {
+  font-size: 13px;
+}
+.viewing-note {
+  margin: 0;
+  max-width: 22em;
+  line-height: 1.35;
+  opacity: 0.8;
+  white-space: normal;
+}
+.viewing-note[hidden] {
+  display: none;
+}
 /* Buttons of the row's own kind are shaped for icons (a fixed height, a round corner): the list's are
    lines of text. */
 .controls .moments-menu button {

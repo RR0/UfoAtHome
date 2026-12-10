@@ -22,6 +22,7 @@ import type { SaidText } from "./SaidText.js"
 import type { RecordingSource } from "./RecordingSource.js"
 import type { SceneReference } from "./Reference.js"
 import { Instruments } from "../instrument/Instrument.js"
+import { Viewing } from "../instrument/Viewing.js"
 import type { MeteringMode } from "../instrument/Instrument.js"
 import type { Instrument } from "../instrument/Instrument.js"
 import { Provenance } from "../persistence/Provenance.js"
@@ -647,7 +648,30 @@ export class Sighting {
   /** The instrument this observation was made through, resolved — never undefined: an unknown or
    * absent id falls back to the naked eye (see Instruments.byId). */
   get instrument(): Instrument {
-    return Instruments.byId(this.instrumentId)
+    return this.viewed(Instruments.byId(this.instrumentId))
+  }
+
+  /**
+   * How the reader looks at this account's picture, when they said under what angle they see their screen (see Viewing): an eye is then
+   * drawn as a window onto the sky, through the projection and at the field it gives, wherever the instrument or the pose is asked for.
+   * Never written in a file: it is the reader's, not the account's. Set by the player only, never by an editor, whose drawing is stored.
+   */
+  viewing?: Viewing
+
+  /** The instruments as the viewing draws them, one per instrument and viewing: asked for at every frame. */
+  private readonly viewedInstruments = new Map<string, { viewing: Viewing, instrument: Instrument }>()
+
+  /** An instrument as the reader's viewing draws it (see viewing): an eye through the viewing's projection, a device as it is. */
+  private viewed(instrument: Instrument): Instrument {
+    const viewing = this.viewing
+    if (!viewing || !Viewing.appliesTo(instrument)) return instrument
+    const cached = this.viewedInstruments.get(instrument.id)
+    if (cached?.viewing === viewing) return cached.instrument
+    // Without its visual field: that of an eye bounds an evenly drawn picture (see UfoElement.displayFrameSizePx), a window has the reader's.
+    const { fieldDeg: _field, ...rest } = instrument
+    const drawn: Instrument = { ...rest, projection: viewing.projection }
+    this.viewedInstruments.set(instrument.id, { viewing, instrument: drawn })
+    return drawn
   }
 
   /**
@@ -656,7 +680,7 @@ export class Sighting {
    */
   instrumentAt(t: number): Instrument {
     const id = this.instrumentIdAt(t)
-    return id === undefined || id === this.instrumentId ? this.instrument : Instruments.byId(id)
+    return id === undefined || id === this.instrumentId ? this.instrument : this.viewed(Instruments.byId(id))
   }
 
   /**
@@ -751,6 +775,17 @@ export function resolveObserverPoseAt(sighting: Sighting, t: number): ObserverPo
  * reading's body is, and written back so.
  */
 export function resolveRecordedPoseAt(sighting: Sighting, t: number): ObserverPose | undefined {
+  const pose = statedPoseAt(sighting, t)
+  // A reader looking through a window (see Sighting.viewing) sees the field their screen gives, whatever the one the account was drawn at.
+  const viewing = sighting.viewing
+  return pose && viewing && Viewing.appliesTo(sighting.instrumentAt(t)) ? { ...pose, fovDeg: viewing.fovDeg } : pose
+}
+
+/**
+ * The pose at t as the recording's keyframes state it, whatever way the reader looks at it (see Sighting.viewing): what is SAID of the
+ * account, its field among the rest, where resolveRecordedPoseAt is what it is drawn through.
+ */
+export function statedPoseAt(sighting: Sighting, t: number): ObserverPose | undefined {
   const trackPose = sighting.observerTrack.getInterpolatedPoseAt(t)
   if (trackPose) return trackPose
   const location = sighting.event.place?.[0]
