@@ -43,6 +43,12 @@ export class PlayerIcons {
   /** A film camera: a body and its lens (see VideoButton). */
   static readonly VIDEO = PlayerIcons.outline("M3.5 7h11a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zM15.5 10.5l5-3v9l-5-3z")
   /** The display settings (see ViewingMenu): sliders, as the video sites' own settings are a wheel or sliders. */
+  /** Inspecting the scene from the witness's place (see PlayerInspection): a magnifying glass, solid while inspecting. */
+  private static readonly LENS = "M10.5 3.5a7 7 0 1 0 0 14 7 7 0 0 0 0-14z"
+  private static readonly LENS_HANDLE = "M15.6 14.2l5.6 5.6-1.4 1.4-5.6-5.6z"
+  static readonly INSPECT_OFF = PlayerIcons.outline(`${PlayerIcons.LENS}${PlayerIcons.LENS_HANDLE}`)
+  static readonly INSPECT_ON = PlayerIcons.solid(`${PlayerIcons.LENS}${PlayerIcons.LENS_HANDLE}`)
+
   static readonly VIEWING = PlayerIcons.svg("M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z")
   /** The chevrons of the fold-out that holds the buttons a narrow player has no room for. */
   static readonly FOLDED = PlayerIcons.svg("M15.4 7.4 14 6l-6 6 6 6 1.4-1.4L10.8 12z")

@@ -1020,6 +1020,79 @@ describe("UfoElement", () => {
     expect(paintGroupHandles).toHaveBeenCalledWith({ x: 0, y: 0, width: 30, height: 10 })
   })
 
+  describe("inspecting the scene from the witness's place (issue 2)", () => {
+    /** What a scene lends the inspection: its turn is the player's own (see SceneElement.setLookOffset). */
+    function lend(element: UfoElement) {
+      element.inspectionScene = {
+        setLookOffset: (yawDeg, pitchDeg) => element.setLookOffset(yawDeg, pitchDeg),
+        horizonPointAt: () => undefined,
+        directionAt: () => ({ x: 0, y: 0, z: -1 }),
+        compassPoint: () => "N"
+      }
+    }
+
+    function posedSighting() {
+      return {
+        ...twoKeyframeSighting(),
+        place: { locations: [{ lat: 45, lng: 5 }] },
+        observerTrack: { keyframes: [{ t: 0, pose: { lat: 45, lng: 5, elevationM: 1.6, headingDeg: 90, pitchDeg: 0, fovDeg: 60 } }] }
+      } as SightingRecordingJson
+    }
+
+    it("is offered only where a scene is lent, to a reader", async () => {
+      const element = await mount()
+      const button = element.shadowRoot!.getElementById("inspect") as HTMLButtonElement
+      expect(button.hidden).toBe(true)
+      lend(element)
+      expect(button.hidden).toBe(false)
+      element.fillsScreen = false
+      expect(button.hidden).toBe(true)
+    })
+
+    it("pauses, and a click on the picture then never plays", async () => {
+      const element = await mount()
+      element.sightingData = posedSighting()
+      lend(element)
+      element.togglePlayPause()
+      expect(element.playbackState).toBe("playing")
+      await element.toggleInspection()
+      expect(element.inspecting).toBe(true)
+      expect(element.playbackState).not.toBe("playing")
+      element.canvasElement.click()
+      expect(element.playbackState).not.toBe("playing")
+      expect(element.shadowRoot!.getElementById("inspect")!.getAttribute("aria-pressed")).toBe("true")
+    })
+
+    it("goes back to the witness's own look on Escape, and on playing", async () => {
+      const element = await mount()
+      element.sightingData = posedSighting()
+      lend(element)
+      await element.toggleInspection()
+      element.setLookOffset(30, 10)
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }))
+      expect(element.inspecting).toBe(false)
+      expect(element.frameShiftPx).toEqual({ x: 0, y: 0 })
+      await element.toggleInspection()
+      element.togglePlayPause()
+      expect(element.inspecting).toBe(false)
+      expect(element.playbackState).toBe("playing")
+    })
+
+    it("magnifies with the wheel, and gives the account back exactly as it is drawn", async () => {
+      const element = await mount()
+      element.sightingData = posedSighting()
+      const drawn = JSON.stringify(element.sightingData)
+      lend(element)
+      await element.toggleInspection()
+      element.canvasElement.dispatchEvent(new WheelEvent("wheel", { deltaY: -300, cancelable: true }))
+      expect(element.sighting.magnification).toBeGreaterThan(1)
+      expect(JSON.stringify(element.sightingData)).toBe(drawn)
+      await element.toggleInspection()
+      expect(element.sighting.magnification).toBe(1)
+      expect(JSON.stringify(element.sightingData)).toBe(drawn)
+    })
+  })
+
   function twoKeyframeSighting() {
     return {
       version: 5 as const,

@@ -1,4 +1,5 @@
 import { ApparentSize } from "../shape/ApparentSize.js"
+import { Magnification } from "../instrument/Magnification.js"
 import { ImageProjection, type CameraDirection } from "../instrument/ImageProjection.js"
 import type { Shape, ShapeAim, ShapeBounds } from "../shape/Shape.js"
 import { Sighting, resolveRecordedPoseAt } from "../model/Sighting.js"
@@ -347,6 +348,42 @@ export class SightingShapes {
     }
     // Now that every shape sits where the new projection puts it, its size follows from its own
     // stated angle — about the centre it has just been moved to.
+    this.toBounds(sighting)
+  }
+
+  /**
+   * Moves every shape to where its direction falls once the field it is drawn at has changed with the instrument unchanged — a reader
+   * magnifying the picture (see Sighting.magnification) — each keyframe through the instrument it was seen through, and sizes it to its
+   * stated angle. `fieldBefore` is the field each keyframe was drawn at, captured before the change, as for reproject.
+   */
+  static refield(sighting: Sighting, fieldBefore: ReadonlyMap<number, number>): void {
+    const halfHeight = ApparentSize.CANVAS_HEIGHT_PX / 2
+    for (const keyframe of [...sighting.timeline.allKeyframes]) {
+      const toFovDeg = this.fovOf(sighting, keyframe.t)
+      const fromFovDeg = fieldBefore.get(keyframe.t) ?? toFovDeg
+      if (Math.abs(fromFovDeg - toFovDeg) < 1e-9) continue
+      const instrument = sighting.instrumentAt(keyframe.t)
+      const halfWidth = Instruments.frameWidthPx(instrument, ApparentSize.CANVAS_HEIGHT_PX) / 2
+      const from = ImageProjection.of(instrument, ApparentSize.CANVAS_HEIGHT_PX, fromFovDeg)
+      const to = ImageProjection.of(instrument, ApparentSize.CANVAS_HEIGHT_PX, toFovDeg)
+      sighting.timeline.addKeyframe(
+        keyframe.t,
+        keyframe.shapes.map(state => {
+          const { bounds } = state.shape
+          const direction = from.directionAt(bounds.x + bounds.width / 2 - halfWidth, halfHeight - (bounds.y + bounds.height / 2))
+          const offset = this.offsetPx(to, direction)
+          // A shape that states its angle is sized from it below; one drawn before angles were stated keeps its pixels, magnified alike.
+          const scale = state.shape.angular ? 1 : Magnification.factorFor(fromFovDeg, toFovDeg, instrument.projection)
+          const width = bounds.width * scale
+          const height = bounds.height * scale
+          const moved = { x: halfWidth + offset.x - width / 2, y: halfHeight - offset.y - height / 2, width, height }
+          const shape = state.shape.kind === "polygon" && scale !== 1
+            ? { ...state.shape, bounds: moved, points: state.shape.points.map(point => ({ x: point.x * scale, y: point.y * scale })) }
+            : { ...state.shape, bounds: moved }
+          return { ...state, shape }
+        })
+      )
+    }
     this.toBounds(sighting)
   }
 

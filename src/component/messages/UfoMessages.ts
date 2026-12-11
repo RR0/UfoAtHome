@@ -56,6 +56,13 @@ export interface UfoMessages {
   viewingScreenDeg: string
   viewingHint: string
   viewingDevice: string
+  /** Inspecting the scene from the witness's place (see PlayerInspection): the button's title, saying the gestures; what is said over the
+   * scene while inspecting ({deg} the field, {times} the magnification); the heading ({deg}, {point} of the compass) and the horizon's
+   * tilt ({deg}). */
+  inspect: string
+  inspectBadge: string
+  inspectHeading: string
+  inspectHorizon: string
   /** The button beside play, for the recording's sound (the reader's gesture, so a verb). */
   mute: string
   /** The slider of the sound's level. */

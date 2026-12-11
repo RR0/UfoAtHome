@@ -7913,11 +7913,6 @@ export class SightingEditorElement extends HTMLElement {
     this.refreshSceneField()
   }
 
-  /** The points of the compass every this many degrees, drawn standing on the horizon (see showOrientation). */
-  private static readonly COMPASS_STEP_DEG = 45
-  /** How finely the horizon is drawn, in degrees of azimuth: a picture of a wide field curves it (see SceneElement.horizonPointAt). */
-  private static readonly HORIZON_STEP_DEG = 2
-
   /**
    * Says over the scene which way it faces, as it is now drawn: with `heading`, that heading in degrees and the points of the compass on
    * the horizon; with `pitchDeg`, the horizon as the picture curves it and that elevation in degrees. What a drag of the view has changed,
@@ -7926,26 +7921,16 @@ export class SightingEditorElement extends HTMLElement {
    */
   private showOrientation(headingDeg: number | undefined, pitchDeg: number | undefined): void {
     const shown = (value: number) => this.rounded(value).toLocaleString(this.language, { maximumFractionDigits: 1 })
-    const inPicture = (p: { x: number; y: number }) => p.x >= -0.05 && p.x <= 1.05 && p.y >= -0.05 && p.y <= 1.05
+    const pointAt = (azimuth: number) => this.sceneElement.horizonPointAt(azimuth)
     let heading: Parameters<SceneFieldOverlay["orientation"]>[0]
     if (headingDeg !== undefined) {
       const facing = ((headingDeg % 360) + 360) % 360
-      const compass: Array<{ x: number; y: number; label: string }> = []
-      for (let azimuth = 0; azimuth < 360; azimuth += SightingEditorElement.COMPASS_STEP_DEG) {
-        const point = this.sceneElement.horizonPointAt(azimuth)
-        if (point && inPicture(point)) compass.push({ ...point, label: this.naming.point(azimuth) })
-      }
+      const compass = SceneFieldOverlay.compass(pointAt, azimuth => this.naming.point(azimuth))
       heading = { label: this.messages.overlayHeading.replaceAll("{deg}", shown(facing)).replaceAll("{point}", this.naming.point(facing)), compass }
     }
     let horizon: Parameters<SceneFieldOverlay["orientation"]>[1]
     if (pitchDeg !== undefined) {
-      // In runs of what is in the picture, so that the line does not cut across it from one edge to the other behind the eye.
-      const line: Array<Array<{ x: number; y: number }>> = [[]]
-      for (let azimuth = 0; azimuth <= 360; azimuth += SightingEditorElement.HORIZON_STEP_DEG) {
-        const point = this.sceneElement.horizonPointAt(azimuth)
-        if (point && Math.abs(point.x - 0.5) < 1.5 && Math.abs(point.y - 0.5) < 1.5) line[line.length - 1].push(point)
-        else if (line[line.length - 1].length > 0) line.push([])
-      }
+      const line = SceneFieldOverlay.horizonLine(pointAt)
       horizon = { line, label: this.messages.overlayHorizon.replaceAll("{deg}", shown(pitchDeg)) }
     }
     this.sceneFieldOverlay.orientation(heading, horizon)

@@ -23,6 +23,7 @@ import type { RecordingSource } from "./RecordingSource.js"
 import type { SceneReference } from "./Reference.js"
 import { Instruments } from "../instrument/Instrument.js"
 import { Viewing } from "../instrument/Viewing.js"
+import { Magnification } from "../instrument/Magnification.js"
 import type { MeteringMode } from "../instrument/Instrument.js"
 import type { Instrument } from "../instrument/Instrument.js"
 import { Provenance } from "../persistence/Provenance.js"
@@ -658,6 +659,12 @@ export class Sighting {
    */
   viewing?: Viewing
 
+  /**
+   * How much a reader inspecting the scene has magnified the picture (see Magnification): 1 as the account draws it. Never written in a
+   * file, set by the player's inspection only, and undone before anything is (see UfoElement.sightingData).
+   */
+  magnification = 1
+
   /** The instruments as the viewing draws them, one per instrument and viewing: asked for at every frame. */
   private readonly viewedInstruments = new Map<string, { viewing: Viewing, instrument: Instrument }>()
 
@@ -778,7 +785,10 @@ export function resolveRecordedPoseAt(sighting: Sighting, t: number): ObserverPo
   const pose = statedPoseAt(sighting, t)
   // A reader looking through a window (see Sighting.viewing) sees the field their screen gives, whatever the one the account was drawn at.
   const viewing = sighting.viewing
-  return pose && viewing && Viewing.appliesTo(sighting.instrumentAt(t)) ? { ...pose, fovDeg: viewing.fovDeg } : pose
+  const viewed = pose && viewing && Viewing.appliesTo(sighting.instrumentAt(t)) ? { ...pose, fovDeg: viewing.fovDeg } : pose
+  // A reader inspecting the scene looks closer still (see Sighting.magnification), through the same projection.
+  const factor = sighting.magnification
+  return viewed && factor > 1 ? { ...viewed, fovDeg: Magnification.fieldDeg(viewed.fovDeg, factor, sighting.instrumentAt(t).projection) } : viewed
 }
 
 /**

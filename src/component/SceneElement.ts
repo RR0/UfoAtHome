@@ -1495,6 +1495,13 @@ export class SceneElement extends HTMLElement {
     this.ufoElement.fullscreenTarget = this.stageElement
     // The overlay widened to the screen, or narrowed back: the sky follows (see applyFrameFormat).
     this.ufoElement.addEventListener(UfoElement.FRAME_FORMAT_EVENT, () => this.applyFrameFormat())
+    // There is a scene around the phenomenon to look round, from the witness's place (see PlayerInspection).
+    this.ufoElement.inspectionScene = {
+      setLookOffset: (yawDeg, pitchDeg) => this.setLookOffset(yawDeg, pitchDeg),
+      horizonPointAt: azimuthDeg => this.horizonPointAt(azimuthDeg),
+      directionAt: (ndcX, ndcY) => this.directionAt(ndcX, ndcY),
+      compassPoint: azimuthDeg => this.naming.point(azimuthDeg)
+    }
     this.shadow.getElementById("ufo-slot")!.replaceWith(this.ufoElement)
     // The credits: this element lists them behind its own button (see ownCredits), so the map
     // never prints its licence over the ground.

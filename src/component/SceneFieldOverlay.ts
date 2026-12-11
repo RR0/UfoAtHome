@@ -42,6 +42,37 @@ export class SceneFieldOverlay {
 .sfo-wind svg { transition: transform .15s ease; }
 `
 
+  /** The points of the compass every this many degrees, drawn standing on the horizon (see compass). */
+  static readonly COMPASS_STEP_DEG = 45
+  /** How finely the horizon is drawn, in degrees of azimuth: a picture of a wide field curves it (see horizonLine). */
+  static readonly HORIZON_STEP_DEG = 2
+
+  /**
+   * The points of the compass that fall in the picture, as `pointAt` places a point of the horizon `azimuthDeg` clockwise from north (see
+   * SceneElement.horizonPointAt), each named by `name`.
+   */
+  static compass(pointAt: (azimuthDeg: number) => OverlayPoint | undefined, name: (azimuthDeg: number) => string): Array<OverlayPoint & { label: string }> {
+    const inPicture = (p: OverlayPoint) => p.x >= -0.05 && p.x <= 1.05 && p.y >= -0.05 && p.y <= 1.05
+    const compass: Array<OverlayPoint & { label: string }> = []
+    for (let azimuth = 0; azimuth < 360; azimuth += SceneFieldOverlay.COMPASS_STEP_DEG) {
+      const point = pointAt(azimuth)
+      if (point && inPicture(point)) compass.push({ ...point, label: name(azimuth) })
+    }
+    return compass
+  }
+
+  /** The horizon as the picture curves it, in runs of what is in the picture, so that the line does not cut across it from one edge to the
+   * other behind the eye. */
+  static horizonLine(pointAt: (azimuthDeg: number) => OverlayPoint | undefined): Array<Array<OverlayPoint>> {
+    const line: Array<Array<OverlayPoint>> = [[]]
+    for (let azimuth = 0; azimuth <= 360; azimuth += SceneFieldOverlay.HORIZON_STEP_DEG) {
+      const point = pointAt(azimuth)
+      if (point && Math.abs(point.x - 0.5) < 1.5 && Math.abs(point.y - 0.5) < 1.5) line[line.length - 1].push(point)
+      else if (line[line.length - 1].length > 0) line.push([])
+    }
+    return line
+  }
+
   private readonly layer: HTMLElement
 
   /** Over `picture`, in `card`, which holds both and is positioned. */
@@ -90,8 +121,9 @@ export class SceneFieldOverlay {
    * heading. In the page and not in the picture, so as sharp as the page's own text, and the compass above the horizon's line.
    */
   orientation(heading: { label: string, compass: ReadonlyArray<OverlayPoint & { label: string }> } | undefined,
-              horizon: { line: ReadonlyArray<ReadonlyArray<OverlayPoint>>, label: string } | undefined): void {
-    const parts: HTMLElement[] = []
+              horizon: { line: ReadonlyArray<ReadonlyArray<OverlayPoint>>, label: string } | undefined,
+              ...more: HTMLElement[]): void {
+    const parts: HTMLElement[] = [...more]
     if (horizon) {
       const curve = this.element("sfo-curve")
       const path = horizon.line.filter(run => run.length > 1)

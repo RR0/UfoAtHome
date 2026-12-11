@@ -6707,6 +6707,9 @@ export class SceneRenderer {
   /** The world direction a point of the visible image stands for, under the instrument's own
    * projection — what a click on the picture names. */
   directionAt(ndcX: number, ndcY: number): Vector3 {
+    // The camera as last turned, not as last drawn: asked between a turn and the frame that draws it (an inspection holding the sky
+    // under the pointer, see PlayerInspection), its world matrix was a turn behind. As screenPointOf, its inverse, does.
+    this.camera.updateMatrixWorld()
     return this.directionAtScreenPoint(ndcX, ndcY, new Vector3())
   }
 

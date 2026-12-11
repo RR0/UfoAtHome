@@ -4,9 +4,11 @@ import { SightingFetch } from "../engine/net/SightingFetch.js"
 import { Instruments } from "../engine/instrument/Instrument.js"
 import { ApparentSize } from "../engine/shape/ApparentSize.js"
 import { SightingShapes } from "../engine/persistence/SightingShapes.js"
+import { Magnification } from "../engine/instrument/Magnification.js"
+import type { ShapeState } from "../engine/model/Keyframe.js"
 import { Gait } from "../engine/place/Gait.js"
 import type { GaitOffset } from "../engine/place/Gait.js"
-import { resolveObserverPoseAt, Sighting, resolveSoundAt, sightingDurationMs, sightingTimeToMs } from "../engine/model/Sighting.js"
+import { resolveObserverPoseAt, resolveRecordedPoseAt, Sighting, resolveSoundAt, sightingDurationMs, sightingTimeToMs } from "../engine/model/Sighting.js"
 import type { SightingTime } from "../engine/model/Sighting.js"
 import { Player } from "../engine/playback/Player.js"
 import type { PlaybackState } from "../engine/playback/Player.js"
@@ -45,6 +47,7 @@ import type { GeoBounds } from "../render3d/terrain/GeoBounds.js"
 import { ImageProjection } from "../engine/instrument/ImageProjection.js"
 import { Viewing } from "../engine/instrument/Viewing.js"
 import { ViewingMenu, ViewingPreferences } from "./ViewingMenu.js"
+import type { InspectionScene, PlayerInspection } from "./PlayerInspection.js"
 import type { UfoMessages } from "./messages/UfoMessages.js"
 
 /**
@@ -886,6 +889,15 @@ export class UfoElement extends HTMLElement {
     })
     this.controlsRight.insertBefore(this.viewingMenu.button, this.shadow.getElementById("fullscreen"))
     this.controlsRow.appendChild(this.viewingMenu.panel)
+    // Inspecting the scene from the witness's place, before the display settings (see PlayerInspection).
+    this.inspectButton = document.createElement("button")
+    this.inspectButton.type = "button"
+    this.inspectButton.id = "inspect"
+    this.inspectButton.innerHTML = PlayerIcons.INSPECT_OFF
+    this.inspectButton.setAttribute("aria-pressed", "false")
+    this.inspectButton.hidden = true
+    this.inspectButton.addEventListener("click", () => void this.toggleInspection())
+    this.controlsRight.insertBefore(this.inspectButton, this.viewingMenu.button)
     this.muteButton.addEventListener("click", () => this.toggleMuted())
     this.miniPlayed = this.shadow.getElementById("mini-played")!
     this.miniRemaining = this.shadow.getElementById("mini-remaining")!
@@ -993,6 +1005,8 @@ export class UfoElement extends HTMLElement {
     this.stageElement.addEventListener("pointermove", () => this.touchedStage())
     this.canvas.addEventListener("click", event => {
       if (!this.enableClickToPlay || this.minified) return
+      // While inspecting, a click on the picture is the start or the end of a look round, never a request to play (see PlayerInspection).
+      if (this.inspecting) return
       // The touch that brought the controls back is not also a request to pause what is playing.
       if (this.tapRevealedOnly) {
         this.tapRevealedOnly = false
@@ -1008,7 +1022,7 @@ export class UfoElement extends HTMLElement {
       // Gated on the same flag as the click above, and for the same reason: where a composing
       // element has taken the canvas over for something else (the editor edits shapes on it),
       // this is one of its gestures and not ours.
-      if (!this.enableClickToPlay || this.minified) return
+      if (!this.enableClickToPlay || this.minified || this.inspecting) return
       // Selecting the surrounding page is never what a double-click on a picture meant.
       event.preventDefault()
       this.restorePlayback()
@@ -1098,6 +1112,7 @@ export class UfoElement extends HTMLElement {
       // Hovering is not a gesture a browser lets sound start from, and a list that spoke at every pass of the pointer would be
       // unbearable anyway: silent until the reader asks, as on the video sites.
       if (minified && oldValue === null) this.muted = true
+      this.syncInspectButton()
       this.updateStartState()
     }
   }
@@ -1151,14 +1166,18 @@ export class UfoElement extends HTMLElement {
   }
 
   get sightingData(): SightingRecordingJson {
-    // The account as it is drawn, not as a reader looks at it through a window (see Viewing): its boxes in its own frame and field.
+    // The account as it is drawn, not as a reader looks at it through a window (see Viewing) nor magnifies it (see PlayerInspection): its
+    // boxes in its own frame and field.
     const viewing = this.currentSighting.viewing
-    if (!viewing) return toSightingJson(this.currentSighting)
-    this.view(undefined)
+    const factor = this.currentSighting.magnification
+    if (!viewing && factor === 1) return toSightingJson(this.currentSighting)
+    this.setMagnification(1, false)
+    if (viewing) this.view(undefined)
     try {
       return toSightingJson(this.currentSighting)
     } finally {
-      this.view(viewing)
+      if (viewing) this.view(viewing)
+      this.setMagnification(factor, false)
     }
   }
 
@@ -1173,6 +1192,8 @@ export class UfoElement extends HTMLElement {
     // looping underneath it, which looks exactly like "pause resets to the start" since the old
     // player's loop keeps repainting frame 0 onward.
     this.player.stop()
+    // Another recording is another place to look round: the reader starts again from the witness's own look.
+    this.inspection?.stop()
     // The outgoing sighting's sound would otherwise keep playing over the incoming one — stop()
     // paints no further frame, same as pause(). A preview belongs to that same outgoing recording.
     this.soundPreview = undefined
@@ -2442,6 +2463,7 @@ export class UfoElement extends HTMLElement {
     this.picturesScreen = fills
     // Nor is it looked at through a window, nor offers to be (see Viewing).
     this.viewingMenu.button.hidden = !fills
+    this.syncInspectButton()
     if (this.applyViewing()) this.refresh()
   }
 
@@ -2490,6 +2512,113 @@ export class UfoElement extends HTMLElement {
   /** The player's display settings (see ViewingMenu). */
   private readonly viewingMenu: ViewingMenu
 
+  /** The button that inspects the scene from the witness's place (see PlayerInspection). */
+  private readonly inspectButton: HTMLButtonElement
+
+  /** The inspection, once a reader has first asked for one: its code is loaded then and not before. */
+  private inspection?: PlayerInspection
+
+  private inspectionScenery?: InspectionScene
+
+  /**
+   * What a composing element that draws the scene in 3D lends an inspection (see SceneElement): with it, the player offers to inspect the
+   * scene; a bare player, with nothing around the phenomenon to look at, does not.
+   */
+  get inspectionScene(): InspectionScene | undefined {
+    return this.inspectionScenery
+  }
+
+  set inspectionScene(scene: InspectionScene | undefined) {
+    this.inspectionScenery = scene
+    if (!scene) this.inspection?.stop()
+    this.syncInspectButton()
+  }
+
+  /** Whether the reader is inspecting the scene (see PlayerInspection). */
+  get inspecting(): boolean {
+    return this.inspection?.isActive ?? false
+  }
+
+  /** Offered where there is a scene to look round, to a reader, never to an editor (see fillsScreen) nor on a thumbnail. */
+  private syncInspectButton(): void {
+    this.inspectButton.hidden = !this.inspectionScenery || !this.picturesScreen || this.minified
+  }
+
+  /** Starts inspecting the scene, paused, or goes back to the witness's own look. Public, like togglePlayPause, for a composing element's own control. */
+  async toggleInspection(): Promise<void> {
+    if (this.inspecting) {
+      this.inspection!.stop()
+      return
+    }
+    const scene = this.inspectionScenery
+    if (!scene) return
+    if (this.playbackState === "playing") this.togglePlayPause()
+    if (!this.inspection) {
+      const { PlayerInspection } = await import("./PlayerInspection.js")
+      const element = this
+      this.inspection ??= new PlayerInspection({
+        scene,
+        stage: this.stageElement,
+        canvas: this.canvas,
+        root: this.shadow,
+        pose: () => {
+          const t = this.currentTime
+          const pose = resolveRecordedPoseAt(this.currentSighting, t)
+          if (!pose) return undefined
+          const projection = this.currentSighting.instrumentAt(t).projection
+          // The field the account is drawn at, before the magnification the inspection itself sets.
+          const fovDeg = Magnification.fieldDeg(pose.fovDeg, 1 / this.currentSighting.magnification, projection)
+          return { headingDeg: pose.headingDeg, pitchDeg: pose.pitchDeg, fovDeg, projection }
+        },
+        look: () => ({ yawDeg: this.lookYawDeg, pitchDeg: this.lookPitchDeg }),
+        get magnification() {
+          return element.currentSighting.magnification
+        },
+        magnify: factor => this.setMagnification(factor),
+        messages: () => this.messages,
+        language: () => this.messagesLanguage ?? "en",
+        ended: () => this.inspectionEnded()
+      })
+    }
+    // The scene may have been taken away while the code came.
+    if (!this.inspectionScenery || this.playbackState === "playing") return
+    // Looking round is looking at the recording: whatever covers it until then goes (see announceReveal).
+    this.announceReveal()
+    this.inspection.start()
+    this.inspectButton.setAttribute("aria-pressed", "true")
+    this.inspectButton.innerHTML = PlayerIcons.INSPECT_ON
+  }
+
+  private inspectionEnded(): void {
+    this.inspectButton.setAttribute("aria-pressed", "false")
+    this.inspectButton.innerHTML = PlayerIcons.INSPECT_OFF
+  }
+
+  /**
+   * Magnifies the picture `factor` times, every shape moved to where the narrower field puts its direction and sized to its angle (see
+   * Sighting.magnification, SightingShapes.refield).
+   */
+  private setMagnification(factor: number, repaint = true): void {
+    const sighting = this.currentSighting
+    if (factor === sighting.magnification) return
+    if (sighting.magnification === 1) {
+      // The shapes as the account draws them, given back exactly when the magnification is undone: reprojected there and back, they came
+      // back a ten-thousand-billionth of a pixel off, and a file saved then would differ from the one loaded for having been looked at.
+      this.unmagnified = { sighting, keyframes: sighting.timeline.allKeyframes.map(keyframe => ({ t: keyframe.t, shapes: [...keyframe.shapes] })) }
+    }
+    const kept = factor === 1 && this.unmagnified?.sighting === sighting ? this.unmagnified : undefined
+    // Captured BEFORE the field changes, since the shapes on screen were drawn under it.
+    const fieldBefore = kept ? undefined : new Map(sighting.timeline.allKeyframes.map(keyframe => [keyframe.t, SightingShapes.fovOf(sighting, keyframe.t)]))
+    sighting.magnification = factor
+    if (kept) for (const keyframe of kept.keyframes) sighting.timeline.addKeyframe(keyframe.t, keyframe.shapes)
+    else SightingShapes.refield(sighting, fieldBefore!)
+    if (factor === 1) this.unmagnified = undefined
+    if (repaint) this.refresh()
+  }
+
+  /** The shapes of `sighting` as its account draws them, kept while it is magnified (see setMagnification). */
+  private unmagnified?: { sighting: Sighting, keyframes: ReadonlyArray<{ t: number, shapes: ShapeState[] }> }
+
   /**
    * The way the reader looks at the picture now (see Viewing): through a window when they said so, the recording was seen with the eyes,
    * and the picture is not an editor's (see fillsScreen). The window is as wide as the reader sees the picture: the screen's whole width
@@ -2531,6 +2660,8 @@ export class UfoElement extends HTMLElement {
     const fieldBefore = new Map(sighting.timeline.allKeyframes.map(keyframe => [keyframe.t, SightingShapes.fovOf(sighting, keyframe.t)]))
     sighting.viewing = viewing
     SightingShapes.reproject(sighting, previous, fieldBefore)
+    // Shapes kept unmagnified were drawn under the former viewing: the magnification is then undone by reprojecting (see setMagnification).
+    this.unmagnified = undefined
   }
 
   /** How far the picture's own frame stands from its top left corner when it is widened to the screen (see displayFrameSizePx), pixels. */
@@ -2595,6 +2726,8 @@ export class UfoElement extends HTMLElement {
 
   private onFrame(t: number, shapesBySource: Map<string, Shape>): void {
     this.sayTimeMoved(t)
+    // A seek while inspecting: the heading and the horizon of the new instant (see PlayerInspection).
+    if (this.inspection?.isActive) this.inspection.refresh()
     // An observation through two instruments changes its frame where it changes instrument (see ObserverPose.instrument).
     if (this.currentSighting.changesInstrument) this.applyFrameFormat(t)
     this.canvasRenderer.clear(this.canvas.width, this.canvas.height)
@@ -2752,6 +2885,8 @@ export class UfoElement extends HTMLElement {
       if (this.playAfterHold) this.announcePlayRequest()
       return
     } else {
+      // Playing is the witness's own look again (see PlayerInspection).
+      this.inspection?.stop()
       this.announcePlayRequest()
       // This call is only ever reached from a real user gesture (the Play button, the canvas's own
       // click-to-play, or a composing element's external button) — exactly what AudioContext.
@@ -3785,6 +3920,8 @@ export class UfoElement extends HTMLElement {
     this.volumeInput.setAttribute("aria-label", messages.volume)
     this.updateMoreButton()
     this.viewingMenu.messages = messages
+    this.inspectButton.title = messages.inspect
+    this.inspectButton.setAttribute("aria-label", messages.inspect)
     this.updateStartState()
     if (!this.referencesMenu.hidden) this.renderReferencesMenu()
     this.refreshMilestoneMarks()

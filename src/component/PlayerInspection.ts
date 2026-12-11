@@ -1,0 +1,284 @@
+import { SceneFieldOverlay } from "./SceneFieldOverlay.js"
+import { Magnification } from "../engine/instrument/Magnification.js"
+import type { ProjectionKind } from "../engine/instrument/Instrument.js"
+import type { UfoMessages } from "./messages/UfoMessages.js"
+
+const RAD_TO_DEG = 180 / Math.PI
+
+/**
+ * What a composing element that draws the scene in 3D lends an inspection (see SceneElement): a bare player has nothing around the
+ * phenomenon to look at, and so offers none.
+ */
+export interface InspectionScene {
+  /** Turns the view away from the recorded pose, the scene and what is painted over it together (see SceneRenderer.setLookOffset). */
+  setLookOffset(yawDeg: number, pitchDeg: number): void
+  /** Where a point of the horizon `azimuthDeg` clockwise from north lands on the picture, in fractions of it (see SceneElement.horizonPointAt). */
+  horizonPointAt(azimuthDeg: number): { x: number, y: number } | undefined
+  /** The direction of the world a point of the picture shows as it is drawn now, from normalised device coordinates (-1..1, +y up), in
+   * the scene's axes: x east, y up, z south (see SceneElement.directionAt). */
+  directionAt(ndcX: number, ndcY: number): { x: number, y: number, z: number }
+  /** The reader's name for the point of the compass at `azimuthDeg`. */
+  compassPoint(azimuthDeg: number): string
+}
+
+/** What the player lends an inspection (see UfoElement.toggleInspection). */
+export interface InspectionHost {
+  readonly scene: InspectionScene
+  /** The stage the picture and its controls are laid in, which the overlay is laid in too. */
+  readonly stage: HTMLElement
+  /** The picture: what the gestures are made on, and what the overlay lies exactly over. */
+  readonly canvas: HTMLCanvasElement
+  /** Where the overlay's styles go. */
+  readonly root: ShadowRoot
+  /** The recorded look at the instant on show, before any turn of the reader's, and the field the account draws it at, unmagnified. */
+  pose(): { headingDeg?: number, pitchDeg: number, fovDeg: number, projection: ProjectionKind } | undefined
+  /** How far the view is turned now (see setLookOffset). */
+  look(): { yawDeg: number, pitchDeg: number }
+  /** How much the picture is magnified now, and magnifies it (see Sighting.magnification). */
+  readonly magnification: number
+  magnify(factor: number): void
+  messages(): UfoMessages | undefined
+  language(): string
+  /** Told when the inspection ends, by whatever gesture. */
+  ended(): void
+}
+
+/**
+ * Inspecting the scene from the witness's place (issue 2): the view turned by a drag, magnified by the wheel or a pinch, the heading, the
+ * horizon and the field said over it, until the reader leaves it, or plays. The record is never touched: the turn is a look offset, the
+ * magnification a display setting, both undone on leaving.
+ *
+ * Loaded only when a reader first asks to inspect (see UfoElement.toggleInspection): nobody watching a recording pays for it.
+ */
+export class PlayerInspection {
+  static readonly CSS = `${SceneFieldOverlay.CSS}
+.inspecting canvas#canvas, .inspecting #canvas { cursor: grab; touch-action: none; }
+.inspecting.inspect-dragging canvas#canvas, .inspecting.inspect-dragging #canvas { cursor: grabbing; }
+/* Under the heading, clear of the bar the controls show in at the bottom. */
+.sfo-inspect { left: 50%; top: 40px; transform: translateX(-50%); color: #fff; }
+`
+
+  /** How much one notch of a wheel (deltaY of 100) magnifies. */
+  private static readonly WHEEL_ZOOM_PER_100 = 1.25
+  /** How much one press of + or - magnifies. */
+  private static readonly KEY_ZOOM = 1.5
+  /** How many turns at most keep a point of the sky under the pointer, and how close is held, degrees (see keepUnder). */
+  private static readonly HOLD_PASSES = 3
+  private static readonly HELD_DEG = 0.001
+
+  private readonly overlay: SceneFieldOverlay
+  private active = false
+  /** The pointers down on the picture: one turns the view, two pinch it. */
+  private readonly pointers = new Map<number, { x: number, y: number }>()
+  private drag?: { sky: { azimuthDeg: number, altitudeDeg: number } }
+  private pinch?: { distance: number, factor: number }
+  private hudFrame = 0
+
+  constructor(private readonly host: InspectionHost) {
+    if (!host.root.getElementById("player-inspection-css")) {
+      const style = document.createElement("style")
+      style.id = "player-inspection-css"
+      style.textContent = PlayerInspection.CSS
+      host.root.append(style)
+    }
+    this.overlay = new SceneFieldOverlay(host.stage, () => host.canvas)
+  }
+
+  get isActive(): boolean {
+    return this.active
+  }
+
+  start(): void {
+    if (this.active) return
+    this.active = true
+    const { canvas, stage } = this.host
+    stage.classList.add("inspecting")
+    canvas.addEventListener("pointerdown", this.onPointerDown)
+    canvas.addEventListener("pointermove", this.onPointerMove)
+    canvas.addEventListener("pointerup", this.onPointerUp)
+    canvas.addEventListener("pointercancel", this.onPointerUp)
+    canvas.addEventListener("wheel", this.onWheel, { passive: false })
+    document.addEventListener("keydown", this.onKey, true)
+    this.showHud()
+  }
+
+  /** Back to the witness's own look: the view turned back and the magnification undone. */
+  stop(): void {
+    if (!this.active) return
+    this.active = false
+    const { canvas, stage } = this.host
+    stage.classList.remove("inspecting", "inspect-dragging")
+    canvas.removeEventListener("pointerdown", this.onPointerDown)
+    canvas.removeEventListener("pointermove", this.onPointerMove)
+    canvas.removeEventListener("pointerup", this.onPointerUp)
+    canvas.removeEventListener("pointercancel", this.onPointerUp)
+    canvas.removeEventListener("wheel", this.onWheel)
+    document.removeEventListener("keydown", this.onKey, true)
+    this.pointers.clear()
+    this.drag = undefined
+    this.pinch = undefined
+    cancelAnimationFrame(this.hudFrame)
+    this.overlay.hide()
+    this.host.magnify(1)
+    this.host.scene.setLookOffset(0, 0)
+    this.host.ended()
+  }
+
+  /** The instant on show has changed (a seek), or the picture its size: the heading and the horizon said again. */
+  refresh(): void {
+    if (this.active) this.showHud()
+  }
+
+  private turn(yawDeg: number, pitchDeg: number): void {
+    const pose = this.host.pose()
+    const recorded = pose?.pitchDeg ?? 0
+    // Never past the zenith nor the nadir: the whole look, recorded and turned, stays within a quarter turn of the horizon.
+    const pitch = Math.max(-90 - recorded, Math.min(90 - recorded, pitchDeg))
+    const yaw = ((yawDeg % 360) + 540) % 360 - 180
+    this.host.scene.setLookOffset(yaw, pitch)
+    this.showHud()
+  }
+
+  /** A point of the picture, from the pointer's place on the page, in normalised device coordinates (-1..1, +y up). */
+  private ndc(clientX: number, clientY: number): { x: number, y: number } {
+    const rect = this.host.canvas.getBoundingClientRect()
+    return { x: (clientX - rect.left) / rect.width * 2 - 1, y: 1 - (clientY - rect.top) / rect.height * 2 }
+  }
+
+  /** The point of the sky the picture shows at `at` as it is drawn now, degrees clockwise from north and above the horizon. */
+  private skyAt(at: { x: number, y: number }): { azimuthDeg: number, altitudeDeg: number } {
+    // The scene's axes: x east, y up, z south.
+    const { x, y, z } = this.host.scene.directionAt(at.x, at.y)
+    return { azimuthDeg: Math.atan2(x, -z) * RAD_TO_DEG, altitudeDeg: Math.asin(Math.max(-1, Math.min(1, y))) * RAD_TO_DEG }
+  }
+
+  /**
+   * Turns the view until the point of the sky `sky` is under `at` again: the sky held by the pointer that grabbed it, or under the one that
+   * magnifies it. Asked of the scene itself (see SceneElement.directionAt), so that it holds whatever the projection, the field and the
+   * tilt: turning by the difference is exact at the horizon, and a second turn makes it so above it.
+   */
+  private keepUnder(sky: { azimuthDeg: number, altitudeDeg: number }, at: { x: number, y: number }): void {
+    for (let pass = 0; pass < PlayerInspection.HOLD_PASSES; pass++) {
+      const now = this.skyAt(at)
+      const azimuthDeg = ((sky.azimuthDeg - now.azimuthDeg) % 360 + 540) % 360 - 180
+      const altitudeDeg = sky.altitudeDeg - now.altitudeDeg
+      if (Math.abs(azimuthDeg) < PlayerInspection.HELD_DEG && Math.abs(altitudeDeg) < PlayerInspection.HELD_DEG) return
+      const look = this.host.look()
+      this.turn(look.yawDeg + azimuthDeg, look.pitchDeg + altitudeDeg)
+    }
+  }
+
+  /** Magnifies to `factor`, the point of the sky at `at` (normalised device coordinates) staying under it. */
+  private zoom(factor: number, at = { x: 0, y: 0 }): void {
+    const pose = this.host.pose()
+    if (!pose) return
+    const max = Magnification.factorFor(pose.fovDeg, Math.min(pose.fovDeg, Magnification.MIN_FIELD_DEG), pose.projection)
+    const clamped = Math.max(1, Math.min(max, factor))
+    if (clamped === this.host.magnification) return
+    const sky = this.skyAt(at)
+    this.host.magnify(clamped)
+    this.keepUnder(sky, at)
+    this.showHud()
+  }
+
+  private readonly onPointerDown = (event: PointerEvent): void => {
+    if (event.button !== 0 && event.pointerType === "mouse") return
+    event.preventDefault()
+    this.host.canvas.setPointerCapture(event.pointerId)
+    this.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
+    this.beginGesture()
+  }
+
+  /** A drag from the one pointer down, or a pinch between two: each from where it starts, so that nothing drifts. */
+  private beginGesture(): void {
+    const points = [...this.pointers.values()]
+    if (points.length === 1) {
+      this.drag = { sky: this.skyAt(this.ndc(points[0].x, points[0].y)) }
+      this.pinch = undefined
+      this.host.stage.classList.add("inspect-dragging")
+    } else if (points.length === 2) {
+      this.drag = undefined
+      this.pinch = { distance: Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y), factor: this.host.magnification }
+    }
+  }
+
+  private readonly onPointerMove = (event: PointerEvent): void => {
+    if (!this.pointers.has(event.pointerId)) return
+    this.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
+    const points = [...this.pointers.values()]
+    if (this.drag && points.length === 1) {
+      // The sky is grabbed: the point of it pressed on stays under the pointer.
+      this.keepUnder(this.drag.sky, this.ndc(event.clientX, event.clientY))
+    } else if (this.pinch && points.length === 2 && this.pinch.distance > 0) {
+      const distance = Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y)
+      this.zoom(this.pinch.factor * distance / this.pinch.distance, this.ndc((points[0].x + points[1].x) / 2, (points[0].y + points[1].y) / 2))
+    }
+  }
+
+  private readonly onPointerUp = (event: PointerEvent): void => {
+    this.pointers.delete(event.pointerId)
+    this.host.stage.classList.remove("inspect-dragging")
+    // One finger left of a pinch goes on turning the view from where it now is.
+    if (this.pointers.size > 0) this.beginGesture()
+    else {
+      this.drag = undefined
+      this.pinch = undefined
+    }
+  }
+
+  private readonly onWheel = (event: WheelEvent): void => {
+    event.preventDefault()
+    // Lines and pages counted as notches, as the browsers that report them mean.
+    const delta = event.deltaMode === 0 ? event.deltaY : event.deltaY * 100
+    this.zoom(this.host.magnification * Math.pow(PlayerInspection.WHEEL_ZOOM_PER_100, -delta / 100), this.ndc(event.clientX, event.clientY))
+  }
+
+  private readonly onKey = (event: KeyboardEvent): void => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return
+    if (event.key === "Escape") {
+      // Leaves the inspection, not the fullscreen: the browser's own Escape has already been had by then if it was fullscreen.
+      event.preventDefault()
+      this.stop()
+    } else if (event.key === "+" || event.key === "=") {
+      event.preventDefault()
+      this.zoom(this.host.magnification * PlayerInspection.KEY_ZOOM)
+    } else if (event.key === "-") {
+      event.preventDefault()
+      this.zoom(this.host.magnification / PlayerInspection.KEY_ZOOM)
+    }
+  }
+
+  /** Says the heading, the horizon and the field, once the scene has been drawn with the turn just made (on the next frame). */
+  private showHud(): void {
+    cancelAnimationFrame(this.hudFrame)
+    this.hudFrame = requestAnimationFrame(() => this.paintHud())
+  }
+
+  private paintHud(): void {
+    const messages = this.host.messages()
+    const pose = this.host.pose()
+    if (!this.active || !messages || !pose) return
+    const look = this.host.look()
+    const language = this.host.language()
+    const shown = (value: number) => (Math.round(value * 10) / 10).toLocaleString(language, { maximumFractionDigits: 1 })
+    const pointAt = (azimuth: number) => this.host.scene.horizonPointAt(azimuth)
+    const name = (azimuth: number) => this.host.scene.compassPoint(azimuth)
+    let heading: Parameters<SceneFieldOverlay["orientation"]>[0]
+    if (pose.headingDeg !== undefined) {
+      const facing = (((pose.headingDeg + look.yawDeg) % 360) + 360) % 360
+      heading = {
+        label: messages.inspectHeading.replaceAll("{deg}", shown(facing)).replaceAll("{point}", name(facing)),
+        compass: SceneFieldOverlay.compass(pointAt, name)
+      }
+    }
+    const horizon = {
+      line: SceneFieldOverlay.horizonLine(pointAt),
+      label: messages.inspectHorizon.replaceAll("{deg}", shown(pose.pitchDeg + look.pitchDeg))
+    }
+    const badge = document.createElement("div")
+    badge.className = "sfo-pill sfo-inspect"
+    const field = Magnification.fieldDeg(pose.fovDeg, this.host.magnification, pose.projection)
+    badge.textContent = messages.inspectBadge.replaceAll("{deg}", shown(field)).replaceAll("{times}", shown(this.host.magnification))
+    this.overlay.orientation(heading, horizon, badge)
+  }
+}
