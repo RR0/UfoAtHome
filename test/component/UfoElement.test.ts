@@ -1022,12 +1022,13 @@ describe("UfoElement", () => {
 
   describe("inspecting the scene from the witness's place (issue 2)", () => {
     /** What a scene lends the inspection: its turn is the player's own (see SceneElement.setLookOffset). */
-    function lend(element: UfoElement) {
+    function lend(element: UfoElement, unclipped: boolean[] = []) {
       element.inspectionScene = {
         setLookOffset: (yawDeg, pitchDeg) => element.setLookOffset(yawDeg, pitchDeg),
         horizonPointAt: () => undefined,
         directionAt: () => ({ x: 0, y: 0, z: -1 }),
-        compassPoint: () => "N"
+        compassPoint: () => "N",
+        setUnclipped: value => unclipped.push(value)
       }
     }
 
@@ -1076,6 +1077,24 @@ describe("UfoElement", () => {
       element.togglePlayPause()
       expect(element.inspecting).toBe(false)
       expect(element.playbackState).toBe("playing")
+    })
+
+    it("shows the picture without what its exposure burns out while Shift is held, never once it is let go or the inspection left", async () => {
+      const element = await mount()
+      element.sightingData = posedSighting()
+      const unclipped: boolean[] = []
+      lend(element, unclipped)
+      await element.toggleInspection()
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Shift", shiftKey: true }))
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Shift", shiftKey: true }))
+      expect(unclipped).toEqual([true])
+      document.dispatchEvent(new KeyboardEvent("keyup", { key: "Shift" }))
+      expect(unclipped).toEqual([true, false])
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Shift", shiftKey: true }))
+      await element.toggleInspection()
+      expect(unclipped).toEqual([true, false, true, false])
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Shift", shiftKey: true }))
+      expect(unclipped).toEqual([true, false, true, false])
     })
 
     it("magnifies with the wheel, and gives the account back exactly as it is drawn", async () => {

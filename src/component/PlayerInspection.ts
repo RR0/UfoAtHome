@@ -19,6 +19,8 @@ export interface InspectionScene {
   directionAt(ndcX: number, ndcY: number): { x: number, y: number, z: number }
   /** The reader's name for the point of the compass at `azimuthDeg`. */
   compassPoint(azimuthDeg: number): string
+  /** Shows the picture without what the device's exposure burns out, or as the device took it (see SceneRenderer.setUnclipped). */
+  setUnclipped(unclipped: boolean): void
 }
 
 /** What the player lends an inspection (see UfoElement.toggleInspection). */
@@ -99,6 +101,8 @@ export class PlayerInspection {
     canvas.addEventListener("pointercancel", this.onPointerUp)
     canvas.addEventListener("wheel", this.onWheel, { passive: false })
     document.addEventListener("keydown", this.onKey, true)
+    document.addEventListener("keyup", this.onKeyUp, true)
+    window.addEventListener("blur", this.onBlur)
     this.showHud()
   }
 
@@ -114,6 +118,9 @@ export class PlayerInspection {
     canvas.removeEventListener("pointercancel", this.onPointerUp)
     canvas.removeEventListener("wheel", this.onWheel)
     document.removeEventListener("keydown", this.onKey, true)
+    document.removeEventListener("keyup", this.onKeyUp, true)
+    window.removeEventListener("blur", this.onBlur)
+    this.unclip(false)
     this.pointers.clear()
     this.drag = undefined
     this.pinch = undefined
@@ -233,7 +240,28 @@ export class PlayerInspection {
     this.zoom(this.host.magnification * Math.pow(PlayerInspection.WHEEL_ZOOM_PER_100, -delta / 100), this.ndc(event.clientX, event.clientY))
   }
 
+  /** Whether the picture is shown without what the device's exposure burns out: while Shift is held, Alt being the tooltip's detail. */
+  private unclipped = false
+
+  private unclip(unclipped: boolean): void {
+    if (unclipped === this.unclipped) return
+    this.unclipped = unclipped
+    this.host.scene.setUnclipped(unclipped)
+    if (this.active) this.showHud()
+  }
+
+  private readonly onKeyUp = (event: KeyboardEvent): void => {
+    if (event.key === "Shift") this.unclip(false)
+  }
+
+  /** A Shift let go in another window is never heard here. */
+  private readonly onBlur = (): void => this.unclip(false)
+
   private readonly onKey = (event: KeyboardEvent): void => {
+    if (event.key === "Shift") {
+      this.unclip(true)
+      return
+    }
     if (event.altKey || event.ctrlKey || event.metaKey) return
     if (event.key === "Escape") {
       // Leaves the inspection, not the fullscreen: the browser's own Escape has already been had by then if it was fullscreen.
@@ -279,6 +307,7 @@ export class PlayerInspection {
     badge.className = "sfo-pill sfo-inspect"
     const field = Magnification.fieldDeg(pose.fovDeg, this.host.magnification, pose.projection)
     badge.textContent = messages.inspectBadge.replaceAll("{deg}", shown(field)).replaceAll("{times}", shown(this.host.magnification))
+      + (this.unclipped ? ` · ${messages.inspectUnclipped}` : "")
     this.overlay.orientation(heading, horizon, badge)
   }
 }

@@ -1500,7 +1500,8 @@ export class SceneElement extends HTMLElement {
       setLookOffset: (yawDeg, pitchDeg) => this.setLookOffset(yawDeg, pitchDeg),
       horizonPointAt: azimuthDeg => this.horizonPointAt(azimuthDeg),
       directionAt: (ndcX, ndcY) => this.directionAt(ndcX, ndcY),
-      compassPoint: azimuthDeg => this.naming.point(azimuthDeg)
+      compassPoint: azimuthDeg => this.naming.point(azimuthDeg),
+      setUnclipped: unclipped => this.sceneRenderer.setUnclipped(unclipped)
     }
     this.shadow.getElementById("ufo-slot")!.replaceWith(this.ufoElement)
     // The credits: this element lists them behind its own button (see ownCredits), so the map

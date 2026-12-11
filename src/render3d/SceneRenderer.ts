@@ -4077,6 +4077,43 @@ export class SceneRenderer {
   }
 
   /**
+   * Whether the reader asks to see the frame without what the device's exposure burns out (an inspection's key, see PlayerInspection):
+   * the exposure then put where the brightest thing in the frame (a lamp, the Moon's disc, the brightest zone of the sky) just reaches
+   * full, so that a phase, a shape or a colour lost in white can be looked at. A way of looking at the scene, never the picture the device
+   * took: only for a medium that records (an eye's picture is answered by the eye).
+   */
+  private unclipped = false
+
+  setUnclipped(unclipped: boolean): void {
+    if (unclipped === this.unclipped) return
+    this.unclipped = unclipped
+    this.render()
+  }
+
+  /** The Moon's lit disc as last drawn: its direction in the world and its luminance, relative (see setMoonMesh). */
+  private moonDisc?: { direction: Vector3, luminance: number }
+
+  /**
+   * The luminance of the brightest thing in the frame, relative: a body glowing whole that the frame holds, the Moon's disc when it is in
+   * it, the brightest zone a device metering its frame read (see unclipped).
+   */
+  private brightestInFrame(frame: { brightest: number } | undefined): number {
+    const relativeScale = Math.max(this.relativeScale, 1e-30)
+    const camera = this.camera
+    camera.updateMatrixWorld()
+    const seen = new Vector3()
+    let brightest = (frame?.brightest ?? 0) * relativeScale
+    for (const { position, luminanceCdM2, bounds } of this.bodySystem.metered.values()) {
+      seen.copy(position).project(camera)
+      if (seen.z < 1 && this.frameShareOf(bounds, seen) > 0) brightest = Math.max(brightest, luminanceCdM2 * relativeScale)
+    }
+    const moon = this.moonDisc
+    const point = moon && this.screenPointOf(moon.direction)
+    if (moon && point && Math.abs(point.ndcX) <= 1 && Math.abs(point.ndcY) <= 1) brightest = Math.max(brightest, moon.luminance)
+    return brightest
+  }
+
+  /**
    * The finish's medium uniforms, for this scene (see EYE_UNIFORMS). The exposure at the film is
    * ISO 12232's H = q L t / N², with q = 0.65 for the lens's transmission and its fall-off, and a
    * middle grey needs 10 / ISO lux-seconds of it; the scene's luminance L is the relative value
@@ -4117,9 +4154,14 @@ export class SceneRenderer {
       exposure = Math.min(exposure, SceneRenderer.ZONE_KEPT_AT / (0.18 * relativeScale * frame.brightest))
     }
     // A device exposing itself follows the light only as far as its sensor's gain goes.
-    const exposed = exposure !== undefined
+    let exposed = exposure !== undefined
       ? Math.min(exposure, medium.maxIso !== undefined ? set(medium.maxIso) : Infinity)
       : set(medium.iso)
+    // Looked at without what burns out (see unclipped): the brightest thing in the frame just at full, a relative exposure h shown as 0.18 h.
+    if (this.unclipped) {
+      const brightest = this.brightestInFrame(frame ?? this.frameLight)
+      if (brightest > 0) exposed = Math.min(exposed, 1 / (0.18 * brightest))
+    }
     EYE_UNIFORMS.uMediumExposure.value = exposed
     // A phone then develops what that exposure left under a middle grey back up to one (see PhoneDevelopment): nothing to do when
     // nothing held its exposure down, a night's whole lift when its sensor's gain ran out.
@@ -4165,13 +4207,46 @@ export class SceneRenderer {
     const frame = 4 * Math.asin(Math.sin(horizontal / 2) * Math.sin(vertical / 2))
     const seen = new Vector3()
     let sum = 0, brightest = 0
-    for (const { position, luminanceCdM2, solidAngleSr } of this.bodySystem.metered.values()) {
+    for (const { position, luminanceCdM2, solidAngleSr, bounds } of this.bodySystem.metered.values()) {
       seen.copy(position).project(camera)
-      if (!(seen.z < 1 && Math.abs(seen.x) <= 1 && Math.abs(seen.y) <= 1)) continue
-      sum += luminanceCdM2 * solidAngleSr
-      brightest = Math.max(brightest, luminanceCdM2 * Math.min(1, solidAngleSr / (SceneRenderer.HIGHLIGHT_SHARE * frame)) ** 2)
+      if (!(seen.z < 1)) continue
+      // The part of it the frame holds, not whether its centre is in it: a lantern a little cut by the edge was metered whole, then not at
+      // all once its centre crossed it, and a phone's own exposure jumped by stops for a tenth of a degree's turn (issue 2). Read on the box
+      // it fills as the picture draws it, not on a disc of its solid angle, which a lantern standing tall overhangs.
+      const inFrame = this.frameShareOf(bounds, seen)
+      if (!(inFrame > 0)) continue
+      const shown = solidAngleSr * inFrame
+      sum += luminanceCdM2 * shown
+      brightest = Math.max(brightest, luminanceCdM2 * Math.min(1, shown / (SceneRenderer.HIGHLIGHT_SHARE * frame)) ** 2)
     }
     return { mean: sum / frame, brightest }
+  }
+
+  private readonly frameShareCorner = new Vector3()
+
+  /**
+   * The share of the picture of a box in the world that lies within the frame, from the rectangle its corners span in normalised device
+   * coordinates; whether its centre (`centre`, already projected) is in the frame when a corner is behind the camera, where no rectangle is.
+   */
+  private frameShareOf(bounds: Box3, centre: Vector3): number {
+    const inside = Math.abs(centre.x) <= 1 && Math.abs(centre.y) <= 1 ? 1 : 0
+    if (bounds.isEmpty()) return inside
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity
+    for (let corner = 0; corner < 8; corner++) {
+      const point = this.frameShareCorner.set(
+        corner & 1 ? bounds.max.x : bounds.min.x, corner & 2 ? bounds.max.y : bounds.min.y, corner & 4 ? bounds.max.z : bounds.min.z
+      ).project(this.camera)
+      if (!(point.z < 1)) return inside
+      minX = Math.min(minX, point.x)
+      maxX = Math.max(maxX, point.x)
+      minY = Math.min(minY, point.y)
+      maxY = Math.max(maxY, point.y)
+    }
+    const area = (maxX - minX) * (maxY - minY)
+    if (!(area > 0)) return inside
+    const overlapX = Math.max(0, Math.min(1, maxX) - Math.max(-1, minX))
+    const overlapY = Math.max(0, Math.min(1, maxY) - Math.max(-1, minY))
+    return overlapX * overlapY / area
   }
 
   /** What a recording medium resolves, when the instrument has one — see lampBloomRadiusRad. */
@@ -8940,6 +9015,7 @@ export class SceneRenderer {
       this.bodyMeshes.delete(key)
       this.disposeHitArea(key)
       this.disposeGlare(key)
+      this.moonDisc = undefined
       GlassMaterial.setDisc("moon", undefined)
       return
     }
@@ -8982,6 +9058,8 @@ export class SceneRenderer {
     }
     sprite.scale.set(radius * 2, radius * 2, 1)
     sprite.position.set(x, y, z)
+    // Its luminance as the eye's luminance weighs the three channels, for what is looked at without what burns out (see unclipped).
+    this.moonDisc = { direction: new Vector3(x, y, z).normalize(), luminance: (0.2126 * arriving[0] + 0.7152 * arriving[1] + 0.0722 * arriving[2]) / lit }
     this.setHitArea(key, x, y, z, radius)
     this.setGlare(key, x, y, z, arriving, radiusDeg)
   }

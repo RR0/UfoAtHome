@@ -353,7 +353,7 @@ export class BodySystem {
    * Each body that glows whole, by its id: where it stands, its luminance and the solid angle it fills — what a device that sets its own
    * exposure meters of it, with the sky (see SceneRenderer.applyMedium).
    */
-  readonly metered = new Map<string, { position: Vector3, luminanceCdM2: number, solidAngleSr: number }>()
+  readonly metered = new Map<string, { position: Vector3, luminanceCdM2: number, solidAngleSr: number, bounds: Box3 }>()
 
   /** The point sources drawn for the bodies under a pixel — for what draws them at the picture's own pixels (see PointLayerPass). */
   get pointSources(): readonly Points[] {
@@ -467,7 +467,8 @@ export class BodySystem {
       return
     }
     veil.shine(holder.position, [light[0] * seen, light[1] * seen, light[2] * seen], (angularRadius * 180) / Math.PI * reach)
-    this.metered.set(state.id, { position: holder.position.clone(), luminanceCdM2: luminanceCdM2 * seen, solidAngleSr: solidAngle })
+    // With the box it fills in the world: what of it the frame holds is what a device metering its frame reads of it (see SceneRenderer.meteredBodies).
+    this.metered.set(state.id, { position: holder.position.clone(), luminanceCdM2: luminanceCdM2 * seen, solidAngleSr: solidAngle, bounds: new Box3().setFromObject(holder) })
     // Under a pixel its disc is hit or missed by the rasteriser, and its light with it: a lantern two kilometres off was a point one frame
     // and nothing the next, or nothing at all. It is then drawn as a star is, by the light it sends (see PointSources). A few pixels
     // across, a shape shows only some of that light, without the spread a star's has: it is drawn as both, the point's share going as the

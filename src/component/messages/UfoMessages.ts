@@ -63,6 +63,8 @@ export interface UfoMessages {
   inspectBadge: string
   inspectHeading: string
   inspectHorizon: string
+  /** Added to the inspection's badge while the picture is shown without what its exposure burns out (Shift held). */
+  inspectUnclipped: string
   /** The button beside play, for the recording's sound (the reader's gesture, so a verb). */
   mute: string
   /** The slider of the sound's level. */
