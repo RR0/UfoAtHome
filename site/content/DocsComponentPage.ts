@@ -260,6 +260,18 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
       the magnifier again or Play bring back the witness's own look. Nothing of it is written in the recording: the phenomenon as drawn
       keeps the direction and the angular size the account gives it. The magnifier is offered once the reconstruction has started, where
       there is a scene to look round, and never in the editor, which turns and zooms its own view.</p>
+    <p id="viewing">By default the naked-eye picture is spread evenly in angle (an equidistant projection, a little <q>fisheye</q> on a flat
+      screen), since the player cannot know from where you look at it. Its <strong>Display</strong> button turns on a
+      <strong>Real-scale view</strong>, where one degree of the witness's sky takes up one degree of your own view. Say there whether your
+      <strong>screen</strong> is flat or curved, and its <strong>width as you see it</strong>, in degrees (10° to 150°, 50° until you say),
+      measured from where you sit: a flat screen seen from as far away as it is wide covers about 53°. A flat screen is then drawn in a plain
+      rectilinear projection, where straight lines stay straight, exact for an eye in front of its middle. A curved one is drawn in a
+      cylindrical projection, following the angle the head turns across and straight from bottom to top, exact seen from its centre of
+      curvature, so the angle to give is the one the screen is seen under from there. In fullscreen that angle is the whole screen's; in a
+      page the player takes only its own share of it, so a smaller player shows a narrower slice of sky at the same scale. The setting is
+      kept in your browser, for every player of every page, like the units. It applies to a naked-eye sighting only: one recorded with a
+      camera or a phone keeps the frame and projection that device recorded, and the option is greyed out there. It is a way of showing
+      the scene, and nothing of it is written in the recording.</p>
   </div>
 </section>
 `,
@@ -345,6 +357,18 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
       écrit dans l'enregistrement : le phénomène dessiné garde la direction et la taille angulaire que lui donne le compte rendu. La loupe
       est proposée une fois la reconstitution démarrée, là où il y a une scène à parcourir, et jamais dans l'éditeur, qui tourne et zoome
       sa propre vue.</p>
+    <p id="viewing">Par défaut, l'image à l'œil nu est répartie également en angle (une projection équidistante, un peu <q>fisheye</q> sur un
+      écran plat), car le lecteur ne peut pas savoir d'où vous la regardez. Son bouton <strong>Affichage</strong> active une <strong>Vue à
+      l'échelle réelle</strong>, où un degré du ciel du témoin occupe un degré de votre propre vue. Indiquez-y si votre <strong>écran</strong>
+      est plat ou incurvé, et sa <strong>largeur vue d'où vous êtes</strong>, en degrés (de 10° à 150°, 50° tant que vous ne l'avez pas dit) :
+      un écran plat vu d'aussi loin qu'il est large fait environ 53°. Un écran plat est alors dessiné en projection rectilinéaire, où les
+      lignes droites restent droites, juste pour un œil placé face à son milieu. Un écran incurvé est dessiné en projection cylindrique, qui
+      suit l'angle dont la tête tourne en largeur et reste droite de bas en haut, juste vue de son centre de courbure : l'angle à donner est
+      celui sous lequel on voit l'écran de là. En plein écran, cet angle est celui de tout l'écran ; dans une page, le lecteur n'en prend
+      que sa part, et un lecteur plus petit montre donc une tranche de ciel plus étroite à la même échelle. Le réglage est gardé dans votre
+      navigateur, pour tous les lecteurs de toutes les pages, comme les unités. Il ne vaut que pour une observation à l'œil nu : une
+      observation enregistrée avec un appareil photo ou un téléphone garde le cadre et la projection de cet appareil, et l'option y est
+      grisée. C'est une manière de montrer la scène, et rien n'en est écrit dans l'enregistrement.</p>
   </div>
 </section>
 `,
@@ -427,6 +451,18 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
       aparato ocultaba. <kbd>Esc</kbd>, la lupa de nuevo o Reproducir devuelven la mirada del testigo. Nada de ello se escribe en la
       grabación: el fenómeno dibujado conserva la dirección y el tamaño angular que le da el relato. La lupa se ofrece una vez iniciada la
       reconstrucción, donde hay una escena que recorrer, y nunca en el editor, que gira y amplía su propia vista.</p>
+    <p id="viewing">Por defecto, la imagen a simple vista se reparte por igual en ángulo (una proyección equidistante, algo <q>ojo de pez</q>
+      en una pantalla plana), porque el reproductor no puede saber desde dónde la mira usted. Su botón <strong>Visualización</strong> activa
+      una <strong>Vista a escala real</strong>, en la que un grado del cielo del testigo ocupa un grado de su propia vista. Indique allí si su
+      <strong>pantalla</strong> es plana o curva, y su <strong>ancho visto desde donde está</strong>, en grados (de 10° a 150°, 50° mientras
+      no lo diga): una pantalla plana vista desde tan lejos como es de ancha abarca unos 53°. Una pantalla plana se dibuja entonces en
+      proyección rectilínea, donde las líneas rectas siguen rectas, exacta para un ojo frente a su centro. Una curva se dibuja en proyección
+      cilíndrica, que sigue el ángulo que gira la cabeza a lo ancho y es recta de abajo arriba, exacta vista desde su centro de curvatura: el
+      ángulo que hay que dar es aquel bajo el que se ve la pantalla desde allí. En pantalla completa, ese ángulo es el de toda la pantalla; en
+      una página, el reproductor solo toma su parte, y un reproductor más pequeño muestra una franja de cielo más estrecha a la misma escala.
+      El ajuste se guarda en su navegador, para todos los reproductores de todas las páginas, como las unidades. Solo vale para un
+      avistamiento a simple vista: uno grabado con una cámara o un teléfono conserva el encuadre y la proyección de ese aparato, y la opción
+      aparece desactivada. Es una manera de mostrar la escena, y nada de ello se escribe en la grabación.</p>
   </div>
 </section>
 `,
@@ -510,6 +546,19 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
       sguardo del testimone. Nulla di ciò viene scritto nella registrazione: il fenomeno disegnato mantiene la direzione e la dimensione
       angolare che gli dà il resoconto. La lente è offerta una volta avviata la ricostruzione, dove c'è una scena da esplorare, e mai
       nell'editor, che gira e ingrandisce la propria vista.</p>
+    <p id="viewing">Per impostazione predefinita, l'immagine a occhio nudo è ripartita in modo uniforme in angolo (una proiezione equidistante,
+      un po' <q>fisheye</q> su uno schermo piatto), perché il lettore non può sapere da dove la si guarda. Il suo pulsante
+      <strong>Visualizzazione</strong> attiva una <strong>Vista in scala reale</strong>, in cui un grado del cielo del testimone occupa un grado
+      della propria vista. Vi si indica se lo <strong>schermo</strong> è piatto o curvo, e la sua <strong>larghezza vista da dove si
+      trova</strong>, in gradi (da 10° a 150°, 50° finché non lo si dice): uno schermo piatto visto da una distanza pari alla sua larghezza
+      copre circa 53°. Uno schermo piatto è allora disegnato in proiezione rettilinea, in cui le linee rette restano rette, esatta per un occhio
+      di fronte al suo centro. Uno curvo è disegnato in proiezione cilindrica, che segue l'angolo di cui gira la testa in larghezza e resta
+      dritta dal basso in alto, esatta vista dal suo centro di curvatura: l'angolo da dare è quello sotto cui si vede lo schermo da lì. A schermo
+      intero, quell'angolo è quello di tutto lo schermo; in una pagina, il lettore ne prende solo la sua parte, e un lettore più piccolo mostra
+      quindi una fetta di cielo più stretta alla stessa scala. L'impostazione è conservata nel browser, per tutti i lettori di tutte le pagine,
+      come le unità. Vale solo per un avvistamento a occhio nudo: uno registrato con una fotocamera o un telefono mantiene l'inquadratura e la
+      proiezione di quell'apparecchio, e l'opzione vi appare disattivata. È un modo di mostrare la scena, e nulla ne viene scritto nella
+      registrazione.</p>
   </div>
 </section>
 `
