@@ -222,7 +222,7 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
       <tr><td><code>loadFromSrc(url)</code></td><td>method (async)</td><td>What the attribute triggers internally. Await it when you need the recording to be IN before doing anything else — playing before it resolves finds a zero-length timeline</td></tr>
       <tr><td><code>play()</code> / <code>pause()</code></td><td>method</td><td>Say which state you want, rather than flipping the current one</td></tr>
       <tr><td><code>togglePlayPause()</code></td><td>method</td><td>What the button, the click and the space bar do</td></tr>
-      <tr><td><code>toggleInspection()</code></td><td>method</td><td>What the magnifying glass does: pauses and lets the reader look round from the witness's place (drag to turn, wheel or pinch to magnify, heading, horizon and field said over the scene), or goes back to the witness's own look, as Escape and playing do. Nothing of it is written in the recording. Offered by <code>&lt;rr0-scene&gt;</code>, which has a scene to look round, and never in an editor</td></tr>
+      <tr><td><code>toggleInspection()</code></td><td>method</td><td>What the magnifying glass does: pauses and lets the reader look round from the witness's place (drag to turn, wheel or pinch to magnify, heading, horizon and field said over the scene, Shift held to see what a device's exposure burns out), or goes back to the witness's own look, as Escape and playing do. Nothing of it is written in the recording. Offered by <code>&lt;rr0-scene&gt;</code>, which has a scene to look round, and never in an editor</td></tr>
       <tr><td><code>playbackState</code></td><td>property (read)</td><td><code>"stopped"</code>, <code>"playing"</code> or <code>"paused"</code></td></tr>
       <tr><td><code>currentTime</code></td><td>property</td><td>The playhead, in the timeline's own units — <em>not</em> real milliseconds, see <code>positionLabel</code></td></tr>
       <tr><td><code>seekableDuration</code></td><td>property (read)</td><td>The range <code>currentTime</code> can take</td></tr>
@@ -251,6 +251,15 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
     <p>With the time bar focused, the keys work as on a video site: <kbd>←</kbd> goes back 5 s,
       <kbd>→</kbd> forward 5 s, and <kbd>Space</kbd> plays or pauses. Playing or pausing, from a key, the button or a
       click on the picture, shows its sign for a moment in the middle of the picture.</p>
+    <p id="inspecting">To look further than the witness's own look, the <strong>magnifier</strong> among the controls pauses the
+      reconstruction and enters an inspection, from the witness's place: a drag turns the view in any direction, the wheel, a pinch or the
+      <kbd>+</kbd> and <kbd>−</kbd> keys zoom in around the point under the pointer, down to one degree of field. The heading, the horizon
+      with its tilt and the field are said over the picture, and a click no longer plays. For a recording made with a camera or a phone,
+      holding <kbd>Shift</kbd> shows the picture without what the device's exposure burns out: the brightest thing in the frame (a lamp, the
+      Moon's disc) then just reaches white, which shows a phase of the Moon or the shape of a light the device's glare hid. <kbd>Esc</kbd>,
+      the magnifier again or Play bring back the witness's own look. Nothing of it is written in the recording: the phenomenon as drawn
+      keeps the direction and the angular size the account gives it. The magnifier is offered once the reconstruction has started, where
+      there is a scene to look round, and never in the editor, which turns and zooms its own view.</p>
   </div>
 </section>
 `,
@@ -295,7 +304,7 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
       <tr><td><code>loadFromSrc(url)</code></td><td>méthode (async)</td><td>Ce que déclenche l'attribut. À attendre quand l'enregistrement doit être arrivé avant toute autre chose : lancer la lecture avant que la promesse soit résolue tombe sur une chronologie vide</td></tr>
       <tr><td><code>play()</code> / <code>pause()</code></td><td>méthode</td><td>Dire quel état on veut, plutôt que basculer l'état courant</td></tr>
       <tr><td><code>togglePlayPause()</code></td><td>méthode</td><td>Ce que font le bouton et le clic</td></tr>
-      <tr><td><code>toggleInspection()</code></td><td>méthode</td><td>Ce que fait la loupe : met en pause et laisse le lecteur regarder autour de lui depuis la place du témoin (glisser pour tourner, molette ou pincement pour grossir, orientation, horizon et champ indiqués sur la scène), ou revient au regard du témoin, comme Échap et la lecture. Rien n'en est écrit dans l'enregistrement. Offert par <code>&lt;rr0-scene&gt;</code>, qui a une scène à parcourir, et jamais dans un éditeur</td></tr>
+      <tr><td><code>toggleInspection()</code></td><td>méthode</td><td>Ce que fait la loupe : met en pause et laisse le lecteur regarder autour de lui depuis la place du témoin (glisser pour tourner, molette ou pincement pour grossir, orientation, horizon et champ indiqués sur la scène, Maj maintenue pour voir ce que l'exposition d'un appareil brûle), ou revient au regard du témoin, comme Échap et la lecture. Rien n'en est écrit dans l'enregistrement. Offert par <code>&lt;rr0-scene&gt;</code>, qui a une scène à parcourir, et jamais dans un éditeur</td></tr>
       <tr><td><code>playbackState</code></td><td>propriété (lecture)</td><td><code>"stopped"</code>, <code>"playing"</code> ou <code>"paused"</code></td></tr>
       <tr><td><code>currentTime</code></td><td>propriété</td><td>La tête de lecture, dans les unités de la chronologie — <em>pas</em> des millisecondes réelles, voir <code>positionLabel</code></td></tr>
       <tr><td><code>seekableDuration</code></td><td>propriété (lecture)</td><td>L'étendue que <code>currentTime</code> peut prendre</td></tr>
@@ -326,6 +335,16 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
       <kbd>←</kbd> recule de 5 s, <kbd>→</kbd> avance de 5 s, et <kbd>Espace</kbd> lance ou met en
       pause. Chaque lancement ou mise en pause, au clavier, au bouton ou d'un clic sur l'image,
       affiche brièvement son symbole au centre de l'image.</p>
+    <p id="inspecting">Pour regarder au-delà du regard du témoin, la <strong>loupe</strong>, parmi les commandes, met la reconstitution
+      en pause et ouvre une inspection depuis la place du témoin : un glissé tourne la vue dans toutes les directions, la molette, un
+      pincement ou les touches <kbd>+</kbd> et <kbd>−</kbd> zooment autour du point sous le pointeur, jusqu'à un degré de champ. L'orientation,
+      l'horizon avec son inclinaison et le champ sont affichés sur l'image, et un clic ne relance plus la lecture. Pour un enregistrement fait
+      avec un appareil photo ou un téléphone, <kbd>Maj</kbd> maintenue montre l'image sans ce que l'exposition de l'appareil brûle : le plus
+      brillant du cadre (une lampe, le disque de la Lune) arrive alors juste au blanc, ce qui montre une phase de la Lune ou la forme d'une
+      lumière que l'éblouissement de l'appareil cachait. <kbd>Échap</kbd>, la loupe ou Lecture rendent le regard du témoin. Rien n'en est
+      écrit dans l'enregistrement : le phénomène dessiné garde la direction et la taille angulaire que lui donne le compte rendu. La loupe
+      est proposée une fois la reconstitution démarrée, là où il y a une scène à parcourir, et jamais dans l'éditeur, qui tourne et zoome
+      sa propre vue.</p>
   </div>
 </section>
 `,
@@ -370,7 +389,7 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
       <tr><td><code>loadFromSrc(url)</code></td><td>método (async)</td><td>Lo que el atributo desencadena internamente. Espéralo cuando necesites que la grabación esté YA cargada antes de hacer cualquier otra cosa — reproducir antes de que se resuelva encuentra una línea de tiempo de longitud cero</td></tr>
       <tr><td><code>play()</code> / <code>pause()</code></td><td>método</td><td>Dicen qué estado se quiere, en lugar de invertir el actual</td></tr>
       <tr><td><code>togglePlayPause()</code></td><td>método</td><td>Lo que hacen el botón, el clic y la barra espaciadora</td></tr>
-      <tr><td><code>toggleInspection()</code></td><td>método</td><td>Lo que hace la lupa: pausa y deja que el lector mire alrededor desde el lugar del testigo (arrastrar para girar, rueda o pellizco para ampliar, rumbo, horizonte y campo indicados sobre la escena), o vuelve a la mirada del testigo, como Escape y la reproducción. Nada de ello se escribe en la grabación. Lo ofrece <code>&lt;rr0-scene&gt;</code>, que tiene una escena que recorrer, y nunca un editor</td></tr>
+      <tr><td><code>toggleInspection()</code></td><td>método</td><td>Lo que hace la lupa: pausa y deja que el lector mire alrededor desde el lugar del testigo (arrastrar para girar, rueda o pellizco para ampliar, rumbo, horizonte y campo indicados sobre la escena, Mayús pulsada para ver lo que quema la exposición de un aparato), o vuelve a la mirada del testigo, como Escape y la reproducción. Nada de ello se escribe en la grabación. Lo ofrece <code>&lt;rr0-scene&gt;</code>, que tiene una escena que recorrer, y nunca un editor</td></tr>
       <tr><td><code>playbackState</code></td><td>propiedad (lectura)</td><td><code>"stopped"</code>, <code>"playing"</code> o <code>"paused"</code></td></tr>
       <tr><td><code>currentTime</code></td><td>propiedad</td><td>El cabezal de reproducción, en las unidades propias de la línea de tiempo — <em>no</em> en milisegundos reales, véase <code>positionLabel</code></td></tr>
       <tr><td><code>seekableDuration</code></td><td>propiedad (lectura)</td><td>El intervalo que puede tomar <code>currentTime</code></td></tr>
@@ -399,6 +418,15 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
     <p>Con la barra de tiempo enfocada, las teclas funcionan como en un sitio de vídeos: <kbd>←</kbd> retrocede 5 s,
       <kbd>→</kbd> avanza 5 s y <kbd>Espacio</kbd> reproduce o pausa. Reproducir o pausar, con una tecla, con el botón o con un
       clic en la imagen, muestra su símbolo un instante en el centro de la imagen.</p>
+    <p id="inspecting">Para mirar más allá de la mirada del testigo, la <strong>lupa</strong>, entre los controles, pausa la reconstrucción
+      y abre una inspección desde el lugar del testigo: arrastrar gira la vista en cualquier dirección, la rueda, un pellizco o las teclas
+      <kbd>+</kbd> y <kbd>−</kbd> amplían alrededor del punto bajo el puntero, hasta un grado de campo. El rumbo, el horizonte con su
+      inclinación y el campo se muestran sobre la imagen, y un clic ya no reproduce. Para una grabación hecha con una cámara o un teléfono,
+      mantener <kbd>Mayús</kbd> muestra la imagen sin lo que la exposición del aparato quema: lo más brillante del encuadre (una lámpara, el
+      disco de la Luna) llega entonces justo al blanco, lo que muestra una fase de la Luna o la forma de una luz que el deslumbramiento del
+      aparato ocultaba. <kbd>Esc</kbd>, la lupa de nuevo o Reproducir devuelven la mirada del testigo. Nada de ello se escribe en la
+      grabación: el fenómeno dibujado conserva la dirección y el tamaño angular que le da el relato. La lupa se ofrece una vez iniciada la
+      reconstrucción, donde hay una escena que recorrer, y nunca en el editor, que gira y amplía su propia vista.</p>
   </div>
 </section>
 `,
@@ -443,7 +471,7 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
       <tr><td><code>loadFromSrc(url)</code></td><td>metodo (async)</td><td>Ciò che l'attributo innesca internamente. Attendilo quando la registrazione deve essere GIÀ caricata prima di fare qualsiasi altra cosa — riprodurre prima che si risolva trova una cronologia di durata zero</td></tr>
       <tr><td><code>play()</code> / <code>pause()</code></td><td>metodo</td><td>Dicono quale stato si vuole, invece di invertire quello attuale</td></tr>
       <tr><td><code>togglePlayPause()</code></td><td>metodo</td><td>Ciò che fanno il pulsante, il clic e la barra spaziatrice</td></tr>
-      <tr><td><code>toggleInspection()</code></td><td>metodo</td><td>Ciò che fa la lente: mette in pausa e lascia che il lettore si guardi intorno dal posto del testimone (trascinare per girare, rotella o pizzico per ingrandire, direzione, orizzonte e campo indicati sulla scena), oppure torna allo sguardo del testimone, come Esc e la riproduzione. Nulla di tutto ciò viene scritto nella registrazione. Offerto da <code>&lt;rr0-scene&gt;</code>, che ha una scena da percorrere, e mai in un editor</td></tr>
+      <tr><td><code>toggleInspection()</code></td><td>metodo</td><td>Ciò che fa la lente: mette in pausa e lascia che il lettore si guardi intorno dal posto del testimone (trascinare per girare, rotella o pizzico per ingrandire, direzione, orizzonte e campo indicati sulla scena, Maiusc premuto per vedere ciò che brucia l'esposizione di un apparecchio), oppure torna allo sguardo del testimone, come Esc e la riproduzione. Nulla di tutto ciò viene scritto nella registrazione. Offerto da <code>&lt;rr0-scene&gt;</code>, che ha una scena da percorrere, e mai in un editor</td></tr>
       <tr><td><code>playbackState</code></td><td>proprietà (lettura)</td><td><code>"stopped"</code>, <code>"playing"</code> o <code>"paused"</code></td></tr>
       <tr><td><code>currentTime</code></td><td>proprietà</td><td>La testina di riproduzione, nelle unità proprie della cronologia — <em>non</em> in millisecondi reali, vedere <code>positionLabel</code></td></tr>
       <tr><td><code>seekableDuration</code></td><td>proprietà (lettura)</td><td>L'intervallo che <code>currentTime</code> può assumere</td></tr>
@@ -472,6 +500,16 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
     <p>Con la barra del tempo attiva, i tasti funzionano come su un sito di video: <kbd>←</kbd> torna indietro di 5 s,
       <kbd>→</kbd> va avanti di 5 s e <kbd>Spazio</kbd> avvia o mette in pausa. Avviare o mettere in pausa, con un tasto, con il pulsante o con un
       clic sull'immagine, ne mostra il simbolo per un istante al centro dell'immagine.</p>
+    <p id="inspecting">Per guardare oltre lo sguardo del testimone, la <strong>lente</strong>, tra i comandi, mette in pausa la ricostruzione
+      e apre un'ispezione dal posto del testimone: trascinare gira la vista in ogni direzione, la rotella, un pizzico o i tasti
+      <kbd>+</kbd> e <kbd>−</kbd> ingrandiscono attorno al punto sotto il puntatore, fino a un grado di campo. La direzione, l'orizzonte con
+      la sua inclinazione e il campo sono indicati sull'immagine, e un clic non avvia più la riproduzione. Per una registrazione fatta con una
+      fotocamera o un telefono, tenere premuto <kbd>Maiusc</kbd> mostra l'immagine senza ciò che l'esposizione dell'apparecchio brucia: la
+      cosa più luminosa dell'inquadratura (una lampada, il disco della Luna) arriva allora appena al bianco, il che mostra una fase della Luna
+      o la forma di una luce che l'abbagliamento dell'apparecchio nascondeva. <kbd>Esc</kbd>, di nuovo la lente o Riproduci riportano lo
+      sguardo del testimone. Nulla di ciò viene scritto nella registrazione: il fenomeno disegnato mantiene la direzione e la dimensione
+      angolare che gli dà il resoconto. La lente è offerta una volta avviata la ricostruzione, dove c'è una scena da esplorare, e mai
+      nell'editor, che gira e ingrandisce la propria vista.</p>
   </div>
 </section>
 `
