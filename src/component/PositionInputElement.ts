@@ -79,18 +79,23 @@ rr0-input-position .position-mode { font: inherit; color: inherit; background: n
 rr0-input-position .position-mode:hover:not(:disabled) { text-decoration-style: solid; }
 rr0-input-position .position-mode:disabled { cursor: default; text-decoration: none; opacity: .75; }
 rr0-input-position .position-mode:focus-visible { outline: 2px solid #4af; outline-offset: 2px; border-radius: 2px; }
-rr0-input-position .position-axis { display: inline-flex; align-items: center; gap: .3em; white-space: nowrap; }
-/* East and North are two fields, each with its unit: room between the unit of one and the name of the next. */
-rr0-input-position :is(.position-local, .position-geo) { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .3em 1em; }
+/* Each number as every field of the editor is: its name, with what it stands on right after it ("Latitude déclarée"), on a line above it,
+   and the number with its unit under them. */
+rr0-input-position .position-axis { display: inline-grid; grid-template-columns: auto auto; justify-content: start; align-items: center;
+  column-gap: .3em; row-gap: 6px; white-space: nowrap; }
+rr0-input-position .position-axis > .basis-label { grid-column: 1 / -1; flex-direction: row; align-items: baseline; column-gap: .35em; }
+/* East and North are two fields, each with its unit: room between the unit of one and the name of the next; what follows the last (the
+   way it is said, "absolue") level with the numbers, not with the names. */
+rr0-input-position :is(.position-local, .position-geo) { display: inline-flex; flex-wrap: wrap; align-items: flex-end; gap: .3em 1em; }
 rr0-input-position .position-from { display: inline-flex; align-items: center; gap: .3em; white-space: nowrap; }
 rr0-input-position .position-from select { width: auto; max-width: 14em; }
 rr0-input-position input[type="number"] { width: 7em; }
 rr0-input-position .position-geo input[type="number"] { width: 9.5em; }
 /* The way it is said after the numbers it is said with, held to the last of them so that it never goes to a line alone, and what it is
-   said from after the way: "East 3 m North 5 m relative from the observer". What each number stands on is under its name (see
+   said from after the way: "East 3 m North 5 m relative from the observer". What each number stands on is beside its name (see
    BasisInputElement.labelled). */
-rr0-input-position .position-tail { display: inline-flex; align-items: center; gap: .3em .5em; white-space: nowrap; }
-rr0-input-position .position-axis .basis-label { align-self: center; }
+rr0-input-position .position-tail { display: inline-flex; align-items: flex-end; gap: .3em .5em; white-space: nowrap; }
+rr0-input-position .position-tail > :not(.position-axis) { min-height: 2.25em; display: inline-flex; align-items: center; }
 rr0-input-position [hidden] { display: none !important; }
 `
 

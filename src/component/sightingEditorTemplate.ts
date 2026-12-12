@@ -1162,6 +1162,10 @@ input.invalid {
 /* Same "one control, its own line" treatment as .record-row above, and for a stronger reason: this
    row states whether everything below it in the group is the observer's word or a looked-up record,
    so it has to read as a heading for them rather than as one more field wrapped in among them. */
+/* "Position" on a line of its own, as a field's name, above the names of its numbers (see PositionInputElement). */
+.observer-position > #label-position { display: block; margin-bottom: 6px; font: 600 13px/1.3 var(--sans); color: var(--ink-dim); }
+/* The names of a position's numbers (Latitude, East…) as every field's name of a form section. */
+.form-section rr0-input-position .position-axis > .basis-label > :first-child { font: 600 13px/1.3 var(--sans); color: var(--ink-dim); }
 .weather-source-row {
   display: flex;
   align-items: center;

@@ -60,11 +60,14 @@ export interface WitnessField {
 export class WitnessErrorView {
   static readonly CSS = `${BasisInputElement.CSS}${HintElement.CSS}${EditorTheme.CHOICE_LABELS}
 :is(label, .field)[data-basis="assumed"] :is(input, .edtf-field input) { font-style: italic; }
-/* A field with its basis: its name with the pill under it, on a line of their own above the value and its unit, as every other field's
+/* A field with its basis: its name and its pill, on a line of their own above the value and its unit, as every other field's
    name is (see BasisInputElement.labelled), and what is said of the value under them all, the law or an output ("0.1× the Moon").
    Left of the value, as they once were, the fields of a row no longer stood level with those without a basis (the Duration beside the
    time zone, a start date under a name squeezed onto two lines beside the end date). */
 .app .form-section > :is(label, .field):has(> .basis-label > rr0-input-basis) > .basis-label { flex: 1 0 100%; min-width: 0; }
+/* Its pill right after the name, as a word qualifying it ("Altitude déduite"), not on a line of its own under it: under it, it put the
+   field a line lower than those of its row without one. */
+.app .form-section > :is(label, .field) > .basis-label:has(> rr0-input-basis) { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: .35em; }
 .app .form-section > :is(label, .field):has(> .basis-label > rr0-input-basis) > :is(.law, output) { flex: 1 0 100%; }
 .law:empty { display: none; }
 .law { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font: 400 12px/1.4 var(--sans); color: var(--ink-dim); }
