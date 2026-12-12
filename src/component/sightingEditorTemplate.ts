@@ -524,9 +524,8 @@ export const html = `
   <div id="file-editor" class="file-editor"></div>
 </section>
 <section class="group-panel" id="group-weather" aria-labelledby="label-weather-group" hidden>
-  <!-- Where the data of this group is read from, one kind at a time (see SightingEditorElement.sourcePickers): out of the way of what
-       the group edits, behind the gear at its top right. Who answered is still said where the answer is reported. -->
-  <button class="group-settings" type="button" id="weather-settings-button" popovertarget="weather-settings" style="anchor-name: --weather-settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z"/></svg></button>
+  <!-- Where the data of this group is read from, one kind at a time (see SightingEditorElement.sourcePickers): opened by the word
+       "sources" of "Sky from the sources", to which it is anchored (see applyMessages); there is no gear of its own. -->
   <div class="group-settings-panel" id="weather-settings" popover style="position-anchor: --weather-settings" role="dialog" aria-labelledby="label-weather-settings">
     <div class="group-settings-title" id="label-weather-settings"></div>
     <div id="weather-source-rows" class="terrain-source-rows"></div>
@@ -559,18 +558,26 @@ export const html = `
     <!-- Ticked, the sky holds what the sources know of that date and place besides what the recording states: the meteors of the
          showers and the sporadics, the fireballs a camera network recorded, the re-entries on record, the satellites tracked. Unticked,
          it is a sky entered by hand, the meteors the witness saw stated as re-entries (see Sighting.skySources). -->
-    <!-- The word "sources" in its label opens the gear's menu, where they are chosen (see syncSkySourcesInput). -->
-    <label class="check"><input id="sky-sources" type="checkbox" checked/> <span id="label-sky-sources"></span></label>
-    <!-- Unavailable, the box says why on hover in this tooltip rather than in a title: its words lead to the date and the place to fill. -->
-    <span id="sky-sources-why" class="why-pop" role="tooltip"></span>
+    <!-- One line: the box, whose word "sources" opens the menu where they are chosen (see syncSkySourcesInput); an (i) beside it saying on
+         hover which record answered (the weather's source, moved into it, see attachSkySourcesInfo); the buttons showing what is up there,
+         at the right. What is up there is said under it. -->
+    <div class="sky-sources-row">
+      <label class="check"><input id="sky-sources" type="checkbox" checked/> <span id="label-sky-sources"></span></label>
+      <button id="sky-sources-info" type="button" class="info-button" hidden>i</button>
+      <span id="sky-sources-info-pop" class="why-pop" role="tooltip"></span>
+      <!-- Unavailable, the box says why on hover in this tooltip rather than in a title: its words lead to the date and the place to fill. -->
+      <span id="sky-sources-why" class="why-pop" role="tooltip"></span>
+      <!-- A shooting star for the meteor and a comet for the comet. The meteor button used to carry
+           the comet glyph, which was only ever unambiguous while there was nothing else up there. -->
+      <span class="sky-buttons">
+        <button id="show-meteor" type="button" class="icon-btn" disabled>${Icons.METEOR}</button>
+        <button id="show-comet" type="button" class="icon-btn" disabled>${Icons.COMET}</button>
+        <button id="show-nova" type="button" class="icon-btn" disabled>${Icons.STAR}</button>
+        <button id="show-satellite" type="button" class="icon-btn" disabled>${Icons.SATELLITE}</button>
+        <button id="show-fireball" type="button" class="icon-btn" disabled>${Icons.FIREBALL}</button>
+      </span>
+    </div>
     <output id="sky-candidates" class="weather-source" for="lat lng obs-time"></output>
-    <!-- A shooting star for the meteor and a comet for the comet. The meteor button used to carry
-         the comet glyph, which was only ever unambiguous while there was nothing else up there. -->
-    <button id="show-meteor" type="button" class="icon-btn" disabled>${Icons.METEOR}</button>
-    <button id="show-comet" type="button" class="icon-btn" disabled>${Icons.COMET}</button>
-    <button id="show-nova" type="button" class="icon-btn" disabled>${Icons.STAR}</button>
-    <button id="show-satellite" type="button" class="icon-btn" disabled>${Icons.SATELLITE}</button>
-    <button id="show-fireball" type="button" class="icon-btn" disabled>${Icons.FIREBALL}</button>
   </div>
   <!-- The weather in three parts — what falls (first, and open on arrival: the user's own order), the
        clouds, and what blows — as a strip of handles
@@ -1352,8 +1359,20 @@ input.invalid {
 .weather-source[hidden] {
   display: none;
 }
-#sky-sources-why { max-width: 22em; padding: .35em .6em; border-radius: 4px; background: rgba(0, 0, 0, .88); color: #fff;
+.sky-sources-row { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: .5em; }
+.sky-sources-row > .sky-buttons { margin-left: auto; display: flex; flex-wrap: wrap; gap: .5em; }
+/* (i): a small round letter, its bubble shown on hover (see attachSkySourcesInfo). */
+.sky-sources-row > .info-button { box-sizing: border-box; width: 1.35em; height: 1.35em; min-width: 0; min-height: 0; padding: 0; border: 1px solid currentColor;
+  border-radius: 50%; background: none; color: var(--ink-dim, inherit); font: italic 600 .75em/1 var(--serif, serif); cursor: help; opacity: .75; }
+.sky-sources-row > .info-button[hidden] { display: none; }
+.sky-sources-row > .info-button:is(:hover, :focus-visible) { opacity: 1; }
+#sky-sources-info-pop .weather-source-row { display: block; }
+/* White on the bubble: more specific than the muted colour of the messages it was (MessageStyle). */
+#sky-sources-info-pop #weather-source, #sky-sources-info-pop #weather-source * { color: inherit; font-size: inherit; }
+/* The two bubbles of the line: why the box is unavailable, and which record answered. */
+#sky-sources-why, #sky-sources-info-pop { max-width: 26em; padding: .35em .6em; border-radius: 4px; background: rgba(0, 0, 0, .88); color: #fff;
   font: 400 .8rem/1.35 var(--sans, sans-serif); }
+${HelpPopover.css("#sky-sources-info-pop")}
 #sky-sources-why .source-file-link { color: inherit; text-decoration: underline; min-height: 0; min-width: 0; line-height: inherit; vertical-align: baseline; }
 ${HelpPopover.css("#sky-sources-why")}
 /* Every link this widget draws — the geocoder's attribution, the weather record's, the account

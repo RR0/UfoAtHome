@@ -1589,6 +1589,7 @@ export class SightingEditorElement extends HTMLElement {
     this.lensShelteredInput = this.shadow.getElementById("lens-sheltered") as HTMLInputElement
     this.skySourcesInput = this.shadow.getElementById("sky-sources") as HTMLInputElement
     this.attachSkySourcesWhy()
+    this.attachSkySourcesInfo()
     this.lightPollutionInput = this.shadow.getElementById("lightPollution") as HTMLInputElement
     this.lightPollutionStatusText = this.shadow.getElementById("light-pollution-status-text")!
     this.lightPollutionSourceRow = this.shadow.getElementById("light-pollution-source-row")!
@@ -6784,25 +6785,49 @@ export class SightingEditorElement extends HTMLElement {
   /** Unavailable, "Sky from the sources" says why in a tooltip of its own, shown while the pointer is over the box or over the tooltip
    * (so that its links can be reached), or on a press where there is no hover. Available, it has its plain title (skySourcesHint). */
   private attachSkySourcesWhy(): void {
-    const label = this.skySourcesInput.closest("label")!
-    const why = this.shadow.getElementById("sky-sources-why")!
-    HelpPopover.attach(label, why)
+    SightingEditorElement.hoverPopover(this.skySourcesInput.closest("label")!, this.shadow.getElementById("sky-sources-why")!,
+      () => this.skySourcesInput.disabled)
+  }
+
+  /** Which record answered (the weather's source line: "ERA5 …, 1972-08-12 15:49 UTC", its link and picker), no longer a line of its
+   * own above "Sky from the sources" but in the bubble of an (i) beside it, shown on hover; the (i) only while there is something to say. */
+  private attachSkySourcesInfo(): void {
+    const info = this.shadow.getElementById("sky-sources-info")!
+    const pop = this.shadow.getElementById("sky-sources-info-pop")!
+    const line = this.shadow.querySelector<HTMLElement>("#group-weather .weather-source-row")!
+    pop.append(line)
+    const output = this.shadow.getElementById("weather-source")!
+    const said = () => (output.textContent ?? "").trim() !== ""
+      && [...output.children].some(child => !(child as HTMLElement).hidden && (child.textContent ?? "").trim() !== "")
+    SightingEditorElement.hoverPopover(info, pop, said)
+    const sync = () => {
+      info.hidden = !said()
+      if (info.hidden) HelpPopover.show(pop, false)
+    }
+    new MutationObserver(sync).observe(output, { subtree: true, childList: true, characterData: true, attributes: true })
+    sync()
+  }
+
+  /** `popup` shown while the pointer is over `trigger` or over it (so that its links can be reached), or on a press where there is no
+   * hover, whenever `when` says there is something to show. */
+  private static hoverPopover(trigger: HTMLElement, popup: HTMLElement, when: () => boolean): void {
+    HelpPopover.attach(trigger, popup)
     let closing: ReturnType<typeof setTimeout> | undefined
     const open = () => {
       clearTimeout(closing)
-      if (this.skySourcesInput.disabled) HelpPopover.show(why, true)
+      if (when()) HelpPopover.show(popup, true)
     }
     const close = () => {
       clearTimeout(closing)
-      closing = setTimeout(() => HelpPopover.show(why, false), 300)
+      closing = setTimeout(() => HelpPopover.show(popup, false), 300)
     }
-    label.addEventListener("pointerenter", open)
-    label.addEventListener("pointerleave", close)
-    label.addEventListener("click", () => {
-      if (this.skySourcesInput.disabled) HelpPopover.show(why, why.hidden)
+    trigger.addEventListener("pointerenter", open)
+    trigger.addEventListener("pointerleave", close)
+    trigger.addEventListener("click", () => {
+      if (when()) HelpPopover.show(popup, popup.hidden)
     })
-    why.addEventListener("pointerenter", open)
-    why.addEventListener("pointerleave", close)
+    popup.addEventListener("pointerenter", open)
+    popup.addEventListener("pointerleave", close)
   }
 
   /** A message whose `[words](date)` and `[words](place)` lead to the field to fill (see SightingEditorMessages.weatherNeedsDate). */
@@ -13582,6 +13607,8 @@ export class SightingEditorElement extends HTMLElement {
     const [skyBefore, skyAfter = ""] = messages.skySources.split("{sources}")
     const skySourcesLink = Object.assign(document.createElement("button"), { type: "button", className: "source-file-link", textContent: messages.skySourcesWord })
     // Inside the box's label, yet a click on it never ticks or unticks the box: it only opens the menu, beside the gear.
+    // The menu stands by it, since there is no gear any more.
+    skySourcesLink.style.setProperty("anchor-name", "--weather-settings")
     skySourcesLink.addEventListener("click", event => {
       event.preventDefault()
       const settings = this.shadow.getElementById("weather-settings")!
