@@ -6874,6 +6874,19 @@ export class SceneRenderer {
     }
     camera.layers.set(PHENOMENON_LAYER)
     this.renderer.render(this.scene, camera)
+    // The decor's depth was there to hide the phenomena, and nothing else: left, it was the distance the lens blurred everything laid over
+    // the scene by (see DepthOfFieldPass), a film as much as a phenomenon. A cabin round the eye covers every pixel, a metre away, and the
+    // Concorde's film came out as blurred as a thing a metre from the lens. So the depth is the phenomena's own again: cleared, and theirs
+    // written once more, colour untouched (a few planes).
+    if (occluders > 0) {
+      this.renderer.clearDepth()
+      const colour = this.renderer.state.buffers.color
+      colour.setMask(false)
+      colour.setLocked(true)
+      this.renderer.render(this.scene, camera)
+      colour.setLocked(false)
+      colour.setMask(true)
+    }
     camera.layers.set(0)
     this.renderer.autoClear = autoClear
     this.renderer.shadowMap.autoUpdate = shadows
