@@ -99,8 +99,7 @@ export class SnapshotRoadProvider implements RoadProvider {
   private readonly reader: SnapshotVectorReader<RoadWay>
 
   constructor(annex: Promise<VectorAnnexData<RoadWay>>, private readonly attributionStated = "") {
-    this.reader = new SnapshotVectorReader(annex, (way, bounds) =>
-      way.points.some(point => point.lat >= bounds.south && point.lat <= bounds.north && point.lng >= bounds.west && point.lng <= bounds.east))
+    this.reader = new SnapshotVectorReader(annex, (way, bounds) => SnapshotPatches.touches(way.points, bounds))
   }
 
   get attribution(): string {
@@ -120,7 +119,7 @@ export class SnapshotWaterProvider implements WaterProvider {
   private readonly reader: SnapshotVectorReader<WaterSurface>
 
   constructor(annex: Promise<VectorAnnexData<WaterSurface>>, private readonly attributionStated = "") {
-    this.reader = new SnapshotVectorReader(annex)
+    this.reader = new SnapshotVectorReader(annex, (surface, bounds) => surface.rings.some(ring => SnapshotPatches.touches(ring, bounds)))
   }
 
   get attribution(): string {
@@ -136,7 +135,7 @@ export class SnapshotRailwayProvider implements RailwayProvider {
   private readonly reader: SnapshotVectorReader<RailwayLine>
 
   constructor(annex: Promise<VectorAnnexData<RailwayLine>>, private readonly attributionStated = "") {
-    this.reader = new SnapshotVectorReader(annex)
+    this.reader = new SnapshotVectorReader(annex, (line, bounds) => SnapshotPatches.touches(line.points, bounds))
   }
 
   get attribution(): string {

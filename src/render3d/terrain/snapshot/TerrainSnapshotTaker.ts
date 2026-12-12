@@ -76,7 +76,7 @@ export class TerrainSnapshotTaker {
         const radiusM = Math.max(patchRadiusM, reachM)
         if (!current || !serves(current, pose.lat, pose.lng, radiusM)) {
           current = patches.find(patch => serves(patch, pose.lat!, pose.lng!, radiusM))
-          if (!current) patches.push(current = { lat: pose.lat, lng: pose.lng, radiusM })
+          if (!current) patches.push(current = { lat: pose.lat, lng: pose.lng, radiusM, ...(TerrainReach.flying(pose.elevationM ?? 0) ? { flying: true as const } : {}) })
         }
         if (radiusM < groundRadiusM) flown.add(current)
       }
@@ -161,11 +161,14 @@ export class TerrainSnapshotTaker {
       case "roads":
         // As far round each patch as the scene asks them (see TerrainReach.ROADS_SEEN_M), which finds them inside the patch.
         return TerrainSnapshotTaker.vector(sources.roads, patches, takenOn, report,
-          (provider, _bounds, patch) => provider.getRoads(SnapshotPatches.boundsOf({ ...patch, radiusM: TerrainReach.roadsRadiusFor(patch.radiusM) })), provider => provider.contemporary)
+          (provider, patch) => provider.getRoads(SnapshotPatches.boundsOf({ ...patch, radiusM: TerrainReach.roadsRadiusFor(patch.radiusM) })), provider => provider.contemporary)
+      // As far as the scene asks them, which is no further than a patch on the ground ever reached (see TerrainReach.networkRadiusFor).
       case "water":
-        return TerrainSnapshotTaker.vector(sources.water, patches, takenOn, report, (provider, bounds) => provider.getWater(bounds))
+        return TerrainSnapshotTaker.vector(sources.water, patches, takenOn, report,
+          (provider, patch) => provider.getWater(SnapshotPatches.boundsOf({ ...patch, radiusM: TerrainReach.networkRadiusFor(patch.radiusM) })))
       case "railways":
-        return TerrainSnapshotTaker.vector(sources.railways, patches, takenOn, report, (provider, bounds) => provider.getRailways(bounds), provider => provider.contemporary)
+        return TerrainSnapshotTaker.vector(sources.railways, patches, takenOn, report,
+          (provider, patch) => provider.getRailways(SnapshotPatches.boundsOf({ ...patch, radiusM: TerrainReach.networkRadiusFor(patch.radiusM) })), provider => provider.contemporary)
     }
   }
 
@@ -204,14 +207,15 @@ export class TerrainSnapshotTaker {
    */
   private static async vector<P extends { attribution: string }, T>(
     provider: P | undefined, patches: readonly SnapshotPatch[], takenOn: string, report: (done: number) => void,
-    ask: (provider: P, bounds: ReturnType<typeof SnapshotPatches.boundsOf>, patch: SnapshotPatch) => Promise<T[]>, contemporary?: (provider: P) => boolean
+    ask: (provider: P, patch: SnapshotPatch) => Promise<T[]>, contemporary?: (provider: P) => boolean
   ): Promise<SnapshotAnnex | undefined> {
     if (!provider) return undefined
     const taken: SnapshotVectorPatch<T>[] = []
     for (const [i, patch] of patches.entries()) {
-      if (patch.radiusM <= TerrainReach.ROADS_MAX_RADIUS_M) {
+      // On every patch the scene lays them on (see SceneRenderer.buildRoads), whatever its width: someone at a window has a patch past 5 km.
+      if (SnapshotPatches.networked(patch)) {
         try {
-          taken.push({ ...patch, items: await ask(provider, SnapshotPatches.boundsOf(patch), patch) })
+          taken.push({ ...patch, items: await ask(provider, patch) })
         } catch (error) {
           console.warn("Not snapshots for a patch:", error)
         }

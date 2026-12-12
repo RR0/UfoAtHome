@@ -7,7 +7,6 @@ import { SnapshotPatches, type SnapshotPatch } from "../render3d/terrain/snapsho
 import { TerrainSnapshotTaker, type SnapshotSources } from "../render3d/terrain/snapshot/TerrainSnapshotTaker.js"
 import type { SightingEditorMessages } from "./messages/SightingEditorMessages.js"
 import { MessageStyle } from "./MessageStyle.js"
-import { TerrainReach } from "../render3d/terrain/TerrainReach.js"
 import type { GeoBounds } from "../render3d/terrain/GeoBounds.js"
 import type { InputFileElement, InputFilePick } from "./InputFileElement.js"
 import type { SightingFileEditor } from "./SightingFileEditor.js"
@@ -499,7 +498,7 @@ export class SnapshotsPanel {
         ? (JSON.parse(new TextDecoder().decode((await SnapshotAnnexes.zip(address))["index.json"])) as { patches: SnapshotPatch[] }).patches
         : (await SnapshotAnnexes.json<{ patches: SnapshotPatch[] }>(address)).patches
       // The vector groups hold no patch too wide to draw them on (see TerrainSnapshotTaker.vector).
-      const wanted = name === "relief" || name === "imagery" ? plan : plan.filter(patch => patch.radiusM <= TerrainReach.ROADS_MAX_RADIUS_M)
+      const wanted = name === "relief" || name === "imagery" ? plan : plan.filter(patch => SnapshotPatches.networked(patch))
       return SnapshotPatches.samePatches(patches.map(({ lat, lng, radiusM }) => ({ lat, lng, radiusM })), wanted)
     } catch {
       return false

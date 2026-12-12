@@ -9,6 +9,8 @@ export interface SnapshotPatch {
   radiusM: number
   /** A far ring round the patch of the place at the same centre (see SceneRenderer.buildFarRing), never the patch a scene builds under the observer. */
   far?: true
+  /** Built round someone flying (see TerrainReach.flying), who gets no roads, water or railways: none are taken for it. */
+  flying?: true
 }
 
 /**
@@ -69,6 +71,16 @@ export class SnapshotPatches implements TerrainPatchIndex {
   /** The square of ground a patch is asked for — the same function the scene asks with, so the same numbers. */
   static boundsOf(patch: SnapshotPatch): GeoBounds {
     return boundsAroundObserver(patch.lat, patch.lng, patch.radiusM)
+  }
+
+  /** Whether the scene lays roads, water and railways on a patch, and so whether they are taken for it: not on a far ring, nor round someone flying. */
+  static networked(patch: SnapshotPatch): boolean {
+    return !patch.far && !patch.flying
+  }
+
+  /** Whether any point of a chain is inside a square. */
+  static touches(points: readonly { lat: number, lng: number }[], bounds: GeoBounds): boolean {
+    return points.some(point => point.lat >= bounds.south && point.lat <= bounds.north && point.lng >= bounds.west && point.lng <= bounds.east)
   }
 
   static sameBounds(a: GeoBounds, b: GeoBounds): boolean {

@@ -216,7 +216,20 @@ describe("TerrainSnapshotTaker.plan", () => {
 describe("TerrainSnapshotTaker.plan, someone flying", () => {
   it("takes the sharp patch the scene builds round them, and the far ring round it", () => {
     const sighting = fromSightingJson({ version: 5, timeline: { keyframes: [] }, observerTrack: { keyframes: [{ t: 0, pose: { ...SILLY, elevationM: 3000, headingDeg: 0, pitchDeg: -30, fovDeg: 20 } }] } })
-    expect(TerrainSnapshotTaker.plan(sighting)).toEqual([{ ...SILLY, radiusM: 12000 }, { ...SILLY, radiusM: 30000, far: true }])
+    // Marked flying: no roads, water or railways are taken for it, as the scene lays none round them.
+    expect(TerrainSnapshotTaker.plan(sighting)).toEqual([{ ...SILLY, radiusM: 12000, flying: true }, { ...SILLY, radiusM: 30000, far: true }])
+  })
+
+  it("takes roads, water and railways round someone at a window, whose patch is past 5 km, each no further than the scene asks them", async () => {
+    const sighting = fromSightingJson({ version: 5, timeline: { keyframes: [] }, observerTrack: { keyframes: [{ t: 0, pose: { ...SILLY, elevationM: 8, headingDeg: 0, pitchDeg: 0, fovDeg: 60 } }] } })
+    const plan = TerrainSnapshotTaker.plan(sighting)
+    expect(plan[0].radiusM).toBeGreaterThan(5000)
+    expect(plan[0].flying).toBeUndefined()
+    const asked: number[] = []
+    const roads = { attribution: "r", contemporary: true, getRoads: vi.fn(async (bounds: { north: number, south: number }) => { asked.push((bounds.north - bounds.south) * 111_320 / 2); return [] }) }
+    const annex = await TerrainSnapshotTaker.freeze("roads", sighting, plan.filter(patch => !patch.far), { roads } as never)
+    expect(annex?.answered).toBe(1)
+    expect(asked[0]).toBeCloseTo(1500, -1)
   })
 })
 
