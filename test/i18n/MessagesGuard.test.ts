@@ -36,7 +36,8 @@ const INLINE_STILL = new Map<string, string>([
   // the content's form), computed synchronously whenever the interpretation is shown.
   ["modules/interpretations/lanterns/SkyLantern.ts", "content: the computed bodies' title"],
   ["modules/interpretations/balloons/BalloonFlight.ts", "content: the computed bodies' title, by the balloon's type"],
-  ["modules/interpretations/airships/AirshipFlight.ts", "content: the computed body's title, by the airship's type"]
+  ["modules/interpretations/airships/AirshipFlight.ts", "content: the computed body's title, by the airship's type"],
+  ["modules/interpretations/kites/KiteFlight.ts", "content: the computed bodies' title, by the kite's type and for its lanterns"]
 ])
 
 /** Components that still import English up front: none any more, and none to come. */

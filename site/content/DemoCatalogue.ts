@@ -718,6 +718,28 @@ export class DemoCatalogue {
           }
         },
         {
+          id: "kites-day",
+          src: "/demo-data/sky-test-kites-day.json",
+          title: { en: "Kites on a beach", fr: "Des cerfs-volants sur une plage", es: "Cometas en una playa", it: "Aquiloni su una spiaggia" },
+          blurb: {
+            en: "The beach of Dieppe on a September afternoon, a sea breeze blowing: a Circoflex, a ring of Mylar a few metres across that hangs nearly still and glints as it quivers, a delta weaving high and a box kite, each flown on its line where its lift, its drag and its weight balance. Place, date and kites assumed.",
+            fr: "La plage de Dieppe un après-midi de septembre, par brise de mer : un Circoflex, un anneau de Mylar de quelques mètres, suspendu presque immobile et qui scintille en frémissant, un delta qui louvoie haut et un cerf-volant cellulaire, chacun au bout de sa ligne là où sa portance, sa traînée et son poids s'équilibrent. Lieu, date et cerfs-volants supposés.",
+            es: "La playa de Dieppe una tarde de septiembre, con brisa marina: un Circoflex, un anillo de Mylar de unos metros, suspendido casi inmóvil y que centellea al temblar, un delta que zigzaguea alto y una cometa de caja, cada una al extremo de su hilo donde su sustentación, su resistencia y su peso se equilibran. Lugar, fecha y cometas supuestos.",
+            it: "La spiaggia di Dieppe un pomeriggio di settembre, con brezza marina: un Circoflex, un anello di Mylar di qualche metro, sospeso quasi immobile e che scintilla tremando, un delta che ondeggia in alto e un aquilone a scatola, ciascuno in fondo al suo filo dove portanza, resistenza e peso si equilibrano. Luogo, data e aquiloni ipotizzati."
+          }
+        },
+        {
+          id: "kites-night",
+          src: "/demo-data/sky-test-kites-night.json",
+          title: { en: "Lit kites at night", fr: "Des cerfs-volants lumineux la nuit", es: "Cometas luminosas de noche", it: "Aquiloni luminosi di notte" },
+          blurb: {
+            en: "The same beach at night: a Circoflex ringed with white LEDs, a diamond kite with three paper lanterns, red, white and green, hung on its line, and a delta strung with blue LEDs let out as the recording runs, weaving and climbing. Place, date and kites assumed.",
+            fr: "La même plage de nuit : un Circoflex cerclé de LED blanches, un cerf-volant losange qui porte sur sa ligne trois lanternes de papier, rouge, blanche et verte, et un delta garni de LED bleues lâché pendant l'enregistrement, qui louvoie en montant. Lieu, date et cerfs-volants supposés.",
+            es: "La misma playa de noche: un Circoflex rodeado de LED blancos, una cometa de rombo que lleva en su hilo tres farolillos de papel, rojo, blanco y verde, y un delta adornado con LED azules soltado durante la grabación, que zigzaguea al subir. Lugar, fecha y cometas supuestos.",
+            it: "La stessa spiaggia di notte: un Circoflex cerchiato di LED bianchi, un aquilone a rombo che porta sul filo tre lanterne di carta, rossa, bianca e verde, e un delta ornato di LED blu lasciato salire durante la registrazione, che ondeggia salendo. Luogo, data e aquiloni ipotizzati."
+          }
+        },
+        {
           id: "airships-night",
           src: "/demo-data/sky-test-airships-night.json",
           title: { en: "Airships at night", fr: "Des dirigeables la nuit", es: "Dirigibles de noche", it: "Dirigibili di notte" },

@@ -1,0 +1,139 @@
+{
+  "version": 5,
+  "id": "sky-test-kites-day",
+  "tags": [
+    "kites",
+    "misidentification"
+  ],
+  "description": {
+    "en": "The beach of Dieppe on a September afternoon, the Sun low over the sea and a sea breeze from the north-west, seen from the beach just behind their fliers, the Sun at their back: a Circoflex, a ring of Mylar a few metres across hanging nearly still and glinting as it quivers, a blue delta weaving high, and a box kite. Place, date and kites assumed.",
+    "fr": "La plage de Dieppe un après-midi de septembre, le Soleil bas sur la mer et une brise de mer du nord-ouest, vus de la plage juste derrière leurs cerfs-volistes, le Soleil dans le dos : un Circoflex, un anneau de Mylar de quelques mètres, suspendu presque immobile et qui scintille en frémissant, un delta bleu qui louvoie haut, et un cerf-volant cellulaire. Lieu, date et cerfs-volants supposés.",
+    "es": "La playa de Dieppe una tarde de septiembre, el Sol bajo sobre el mar y una brisa marina del noroeste, vistas desde la playa justo detrás de quienes las vuelan, con el Sol a la espalda: un Circoflex, un anillo de Mylar de unos metros, suspendido casi inmóvil y que centellea al temblar, un delta azul que zigzaguea alto, y una cometa de caja. Lugar, fecha y cometas supuestos.",
+    "it": "La spiaggia di Dieppe un pomeriggio di settembre, il Sole basso sul mare e una brezza marina da nord-ovest, visti dalla spiaggia appena dietro chi li fa volare, con il Sole alle spalle: un Circoflex, un anello di Mylar di qualche metro, sospeso quasi immobile e che scintilla tremando, un delta blu che ondeggia in alto, e un aquilone a scatola. Luogo, data e aquiloni ipotizzati."
+  },
+  "time": "2026-09-12T18:40:00",
+  "utcOffsetHours": 2,
+  "durationSeconds": 120,
+  "place": {
+    "name": "Beach of Dieppe (assumed)",
+    "locations": [
+      {
+        "lat": 49.9285,
+        "lng": 1.079
+      }
+    ]
+  },
+  "instrument": "eye",
+  "lightPollution": 19.5,
+  "weatherTrack": {
+    "keyframes": [
+      {
+        "t": 0,
+        "weather": {
+          "cloudCover": {
+            "value": 0.1,
+            "basis": "assumed",
+            "rationale": "Assumed for the demo."
+          },
+          "cloudDarkness": 0,
+          "cloudBaseM": 1500,
+          "lowerCloudCover": 0.1,
+          "highCloudCover": 0,
+          "precipitationType": "none",
+          "precipitationIntensity": 0,
+          "windDirectionDeg": 315,
+          "windSpeed": 6,
+          "storm": false
+        }
+      }
+    ]
+  },
+  "timeline": {
+    "keyframes": [
+      {
+        "t": 0,
+        "shapes": []
+      }
+    ],
+    "order": [],
+    "groups": []
+  },
+  "observerTrack": {
+    "keyframes": [
+      {
+        "t": 0,
+        "pose": {
+          "lat": 49.9285,
+          "lng": 1.079,
+          "elevationM": 0,
+          "headingDeg": 135,
+          "pitchDeg": 38,
+          "fovDeg": 50
+        }
+      }
+    ]
+  },
+  "soundTrack": {
+    "keyframes": []
+  },
+  "decor": [],
+  "interpretation": {
+    "title": {
+      "en": "Kites on the beach",
+      "fr": "Cerfs-volants sur la plage",
+      "es": "Cometas en la playa",
+      "it": "Aquiloni sulla spiaggia"
+    },
+    "bodies": [],
+    "kites": [
+      {
+        "id": "circoflex",
+        "kite": "circoflex",
+        "site": {
+          "eastM": 12,
+          "northM": -12,
+          "originElevationM": 5
+        },
+        "lineM": 60,
+        "wind": {
+          "towardDeg": 135,
+          "speedMS": 6
+        },
+        "durationS": 140,
+        "seed": 1
+      },
+      {
+        "id": "delta",
+        "kite": "delta",
+        "site": {
+          "eastM": 30,
+          "northM": -5,
+          "originElevationM": 5
+        },
+        "lineM": 80,
+        "wind": {
+          "towardDeg": 135,
+          "speedMS": 6
+        },
+        "durationS": 140,
+        "seed": 2
+      },
+      {
+        "id": "box",
+        "kite": "box",
+        "site": {
+          "eastM": 0,
+          "northM": -28,
+          "originElevationM": 5
+        },
+        "lineM": 50,
+        "wind": {
+          "towardDeg": 135,
+          "speedMS": 6
+        },
+        "durationS": 140,
+        "seed": 3
+      }
+    ]
+  }
+}

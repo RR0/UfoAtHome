@@ -170,6 +170,21 @@ vi.mock("../../src/modules/interpretations/airships/messages/AirshipParameterTex
   const actual = await original<typeof import("../../src/modules/interpretations/airships/messages/AirshipParameterTexts_en.js")>()
   return { ...actual, airshipParameterTexts_en: WordsAudit.pseudo(actual.airshipParameterTexts_en) }
 })
+vi.mock("../../src/modules/interpretations/kites/messages/KiteEditorMessages_en.js", async original => {
+  const { WordsAudit } = await import("./WordsAudit.js")
+  const actual = await original<typeof import("../../src/modules/interpretations/kites/messages/KiteEditorMessages_en.js")>()
+  return { ...actual, kiteEditorMessages_en: WordsAudit.pseudo(actual.kiteEditorMessages_en) }
+})
+vi.mock("../../src/modules/interpretations/kites/messages/KiteKindMessages_en.js", async original => {
+  const { WordsAudit } = await import("./WordsAudit.js")
+  const actual = await original<typeof import("../../src/modules/interpretations/kites/messages/KiteKindMessages_en.js")>()
+  return { ...actual, kiteKindMessages_en: WordsAudit.pseudo(actual.kiteKindMessages_en) }
+})
+vi.mock("../../src/modules/interpretations/kites/messages/KiteParameterTexts_en.js", async original => {
+  const { WordsAudit } = await import("./WordsAudit.js")
+  const actual = await original<typeof import("../../src/modules/interpretations/kites/messages/KiteParameterTexts_en.js")>()
+  return { ...actual, kiteParameterTexts_en: WordsAudit.pseudo(actual.kiteParameterTexts_en) }
+})
 vi.mock("../../src/modules/perception/messages/PerceptionMessages_en.js", async original => {
   const { WordsAudit } = await import("./WordsAudit.js")
   const actual = await original<typeof import("../../src/modules/perception/messages/PerceptionMessages_en.js")>()

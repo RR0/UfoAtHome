@@ -305,14 +305,14 @@ describe("a kind of event of the sky a module brings", () => {
   it("comes after the kinds of interpretation, whose parts are made the same way, a module's among them", async () => {
     ModuleRegistry.install({ id: "ball-lightning", name: "Ball lightning", contributes: {
       skyEvents: [{ id: "ballLightning", name: "Ball lightning", credit: "©", creditUrl: "https://example.org", create: () => BALL_LIGHTNING }],
-      interpretations: [{ id: "kites", name: "Kites", credit: "©", creditUrl: "https://example.org", create: () => ({
-        key: "kites", messages: Messages.catalog({ en: async () => ({ title: "Kites" }), fr: async () => ({ title: "Cerfs-volants" }), es: async () => ({ title: "Cometas" }), it: async () => ({ title: "Aquiloni" }) }), compute: async () => () => [],
+      interpretations: [{ id: "toys", name: "Toys", credit: "©", creditUrl: "https://example.org", create: () => ({
+        key: "toys", messages: Messages.catalog({ en: async () => ({ title: "Toys" }), fr: async () => ({ title: "Jouets" }), es: async () => ({ title: "Juguetes" }), it: async () => ({ title: "Giocattoli" }) }), compute: async () => () => [],
         editor: async () => () => ({ sync: () => undefined, refresh: () => undefined, setLanguage: async () => undefined })
       }) }]
     } })
     const element = await mount()
     const tabs = [...element.shadowRoot!.querySelectorAll<HTMLButtonElement>("#weather-tabs .subgroup-tab")].map(tab => tab.getAttribute("aria-controls"))
-    expect(tabs.slice(-12)).toEqual(["interpretation-lanterns", "interpretation-birds", "interpretation-drones", "interpretation-balloons", "interpretation-airships", "interpretation-kites", "sky-event-launches", "sky-event-beams", "sky-event-searchlights", "sky-event-reentries", "sky-event-auroras", "sky-event-ballLightning"])
+    expect(tabs.slice(-13)).toEqual(["interpretation-lanterns", "interpretation-birds", "interpretation-drones", "interpretation-balloons", "interpretation-airships", "interpretation-kites", "interpretation-toys", "sky-event-launches", "sky-event-beams", "sky-event-searchlights", "sky-event-reentries", "sky-event-auroras", "sky-event-ballLightning"])
   })
 
   it("loses its part when the module is taken away, and the recording keeps its events", async () => {

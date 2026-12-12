@@ -59,6 +59,7 @@ export class Icons {
   static readonly BIRD = Icons.draw(`<path d="M1.8 7.8c2-1.8 4-1.6 6.2.9 2.2-2.5 4.2-2.7 6.2-.9"/>`)
   static readonly BALLOON = Icons.draw(`<path d="M8 1.8c2.6 0 4.3 2 4.3 4.4 0 2.7-2.3 4.8-4.3 5.6-2-.8-4.3-2.9-4.3-5.6 0-2.4 1.7-4.4 4.3-4.4z"/><path d="M8 11.8c-.6 1-.2 1.6.4 2.4"/>`)
   static readonly AIRSHIP = Icons.draw(`<ellipse cx="7.4" cy="6.8" rx="5.6" ry="2.9"/><path d="M12.4 5.4 14.6 3.8v6l-2.2-1.6"/><path d="M6 9.7h2.8v1.6H6z"/>`)
+  static readonly KITE = Icons.draw(`<path d="M8.6 1.6 13 5.4 8.6 10.6 4.2 5.4z"/><path d="M8.6 1.6v9M4.2 5.4H13"/><path d="M8.6 10.6c-.8 1.1.4 1.6-.2 2.6s-1.4 1.3-1.2 2.2"/>`)
   /** A curtain of rays, folded. */
   static readonly AURORA = Icons.draw(`<path d="M1.8 6.2c2-2.2 4.2.8 6.2-1.2s4.2.8 6.2-1.2"/><path d="M3.6 6v5.6M6.4 6v7M9.4 5.2v6.2M12.2 4.6v5"/>`)
   static readonly DRONE = Icons.draw(`<rect x="6" y="6.5" width="4" height="3" rx=".8"/><path d="M6 7 3.8 4.8M10 7l2.2-2.2M6 9l-2.2 2.2M10 9l2.2 2.2"/><path d="M2 4.8h3.6M10.4 4.8H14M2 11.2h3.6M10.4 11.2H14"/>`)
@@ -117,7 +118,7 @@ export class Icons {
     return ({
       "weather-precipitation": Icons.RAIN, "weather-clouds": Icons.SKY, "weather-wind": Icons.WIND, "weather-aircraft": Icons.AIRCRAFT,
       "interpretation-lanterns": Icons.LANTERN, "interpretation-birds": Icons.BIRD, "interpretation-drones": Icons.DRONE,
-      "interpretation-balloons": Icons.BALLOON, "interpretation-airships": Icons.AIRSHIP,
+      "interpretation-balloons": Icons.BALLOON, "interpretation-airships": Icons.AIRSHIP, "interpretation-kites": Icons.KITE,
       "sky-event-launches": Icons.LAUNCH, "sky-event-beams": Icons.BEAM, "sky-event-searchlights": Icons.SEARCHLIGHT, "sky-event-reentries": Icons.FIREBALL, "sky-event-auroras": Icons.AURORA,
       "shape-shapes": Icons.SHAPES, "shape-bodies": Icons.BODIES
     } as Record<string, string>)[panelId]

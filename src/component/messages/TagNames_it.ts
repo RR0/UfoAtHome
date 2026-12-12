@@ -43,6 +43,7 @@ export const tagNames_it: TagNames = {
   "ice crystals": "cristalli di ghiaccio",
   infrared: "infrarosso",
   instrument: "strumento",
+  kites: "aquiloni",
   lantern: "lanterna",
   laser: "laser",
   "lens flare": "riflesso dell'obiettivo",

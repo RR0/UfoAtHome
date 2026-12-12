@@ -23,7 +23,7 @@ export class RecordingRules {
     "landing", "trace", "aerial observation", "project sign", "paralysis", "contact", "occupants", "close encounter", "photograph",
     "radar", "electromagnetic effect", "air traffic", "aircraft", "airline pilot", "airships", "assumed observer", "astronomy",
     "atmospheric optics", "aurora", "balloons", "birds", "bolide", "clouds", "comet", "daylight", "daylight disc", "drones", "dusk",
-    "eclipse", "entities", "fireball", "formation", "halo", "historical", "ice crystals", "infrared", "instrument", "lantern",
+    "eclipse", "entities", "fireball", "formation", "halo", "historical", "ice crystals", "infrared", "instrument", "kites", "lantern",
     "laser", "lens flare", "lens ghost", "light beam", "lightning", "long exposure", "meteor", "meteor shower", "military",
     "milky way", "misidentification", "moon", "moonbow", "naked eye", "night sky", "nova", "orb", "paris observatory", "phone", "pilot",
     "rainbow", "reentry", "reflection", "rocket launch", "satellite", "searchlight", "shadows", "space debris", "space jellyfish",

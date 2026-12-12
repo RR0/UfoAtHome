@@ -4454,6 +4454,356 @@
         "license": "CC0 1.0",
         "sourceUrl": "https://github.com/RR0/UfoAtHome/blob/main/scripts/build-balloons.ts"
       }
+    },
+    {
+      "id": "ufoathome-kite-diamond",
+      "kind": "aircraft",
+      "name": "Diamond kite, its tail trailing",
+      "parameters": {
+        "sound": "silent",
+        "lights": false,
+        "parameters": [
+          {
+            "type": "colour",
+            "key": "sailColor",
+            "fallback": "#d8263a",
+            "label": {
+              "en": "Sail",
+              "fr": "Voile",
+              "es": "Vela",
+              "it": "Vela"
+            },
+            "hint": {
+              "en": "The colour of its sail.",
+              "fr": "La couleur de sa voile.",
+              "es": "El color de su vela.",
+              "it": "Il colore della sua vela."
+            }
+          },
+          {
+            "type": "colour",
+            "key": "tailColor",
+            "fallback": "#f2c12e",
+            "label": {
+              "en": "Tail",
+              "fr": "Queue",
+              "es": "Cola",
+              "it": "Coda"
+            },
+            "hint": {
+              "en": "The colour of its tail.",
+              "fr": "La couleur de sa queue.",
+              "es": "El color de su cola.",
+              "it": "Il colore della sua coda."
+            }
+          },
+          {
+            "type": "colour",
+            "key": "ledColor",
+            "fallback": "#ffffff",
+            "label": {
+              "en": "LEDs",
+              "fr": "LED",
+              "es": "LED",
+              "it": "LED"
+            },
+            "hint": {
+              "en": "The colour of the LEDs along its spars and edges, lit at night.",
+              "fr": "La couleur des LED le long de ses baguettes et de ses bords, allumées la nuit.",
+              "es": "El color de los LED a lo largo de sus varillas y bordes, encendidos de noche.",
+              "it": "Il colore dei LED lungo le sue stecche e i suoi bordi, accesi di notte."
+            }
+          }
+        ],
+        "bindings": {
+          "sailColor": {
+            "materials": [
+              "^sail$"
+            ]
+          },
+          "ledColor": {
+            "materials": [
+              "^light-led$"
+            ]
+          },
+          "tailColor": {
+            "materials": [
+              "^tail$"
+            ]
+          }
+        }
+      },
+      "file": "ufoathome-kite-diamond/kite.gltf",
+      "headingOffsetDeg": 0,
+      "sizeM": {
+        "widthM": 0.91,
+        "lengthM": 3.6,
+        "heightM": 0.07
+      },
+      "credit": {
+        "title": "Diamond kite, after makers' drawings",
+        "author": "UFO@home",
+        "license": "CC0 1.0",
+        "sourceUrl": "https://github.com/RR0/UfoAtHome/blob/main/scripts/build-kites.ts"
+      }
+    },
+    {
+      "id": "ufoathome-kite-delta",
+      "kind": "aircraft",
+      "name": "Delta kite, its keel under it",
+      "parameters": {
+        "sound": "silent",
+        "lights": false,
+        "parameters": [
+          {
+            "type": "colour",
+            "key": "sailColor",
+            "fallback": "#2a6fd6",
+            "label": {
+              "en": "Sail",
+              "fr": "Voile",
+              "es": "Vela",
+              "it": "Vela"
+            },
+            "hint": {
+              "en": "The colour of its sail.",
+              "fr": "La couleur de sa voile.",
+              "es": "El color de su vela.",
+              "it": "Il colore della sua vela."
+            }
+          },
+          {
+            "type": "colour",
+            "key": "ledColor",
+            "fallback": "#ffffff",
+            "label": {
+              "en": "LEDs",
+              "fr": "LED",
+              "es": "LED",
+              "it": "LED"
+            },
+            "hint": {
+              "en": "The colour of the LEDs along its spars and edges, lit at night.",
+              "fr": "La couleur des LED le long de ses baguettes et de ses bords, allumées la nuit.",
+              "es": "El color de los LED a lo largo de sus varillas y bordes, encendidos de noche.",
+              "it": "Il colore dei LED lungo le sue stecche e i suoi bordi, accesi di notte."
+            }
+          }
+        ],
+        "bindings": {
+          "sailColor": {
+            "materials": [
+              "^sail$"
+            ]
+          },
+          "ledColor": {
+            "materials": [
+              "^light-led$"
+            ]
+          }
+        }
+      },
+      "file": "ufoathome-kite-delta/kite.gltf",
+      "headingOffsetDeg": 0,
+      "sizeM": {
+        "widthM": 1.81,
+        "lengthM": 0.91,
+        "heightM": 0.25
+      },
+      "credit": {
+        "title": "Delta kite, after makers' drawings",
+        "author": "UFO@home",
+        "license": "CC0 1.0",
+        "sourceUrl": "https://github.com/RR0/UfoAtHome/blob/main/scripts/build-kites.ts"
+      }
+    },
+    {
+      "id": "ufoathome-kite-box",
+      "kind": "aircraft",
+      "name": "Box kite: two square cells on four longerons",
+      "parameters": {
+        "sound": "silent",
+        "lights": false,
+        "parameters": [
+          {
+            "type": "colour",
+            "key": "sailColor",
+            "fallback": "#f2ece0",
+            "label": {
+              "en": "Sail",
+              "fr": "Voile",
+              "es": "Vela",
+              "it": "Vela"
+            },
+            "hint": {
+              "en": "The colour of its sail.",
+              "fr": "La couleur de sa voile.",
+              "es": "El color de su vela.",
+              "it": "Il colore della sua vela."
+            }
+          },
+          {
+            "type": "colour",
+            "key": "ledColor",
+            "fallback": "#ffffff",
+            "label": {
+              "en": "LEDs",
+              "fr": "LED",
+              "es": "LED",
+              "it": "LED"
+            },
+            "hint": {
+              "en": "The colour of the LEDs along its spars and edges, lit at night.",
+              "fr": "La couleur des LED le long de ses baguettes et de ses bords, allumées la nuit.",
+              "es": "El color de los LED a lo largo de sus varillas y bordes, encendidos de noche.",
+              "it": "Il colore dei LED lungo le sue stecche e i suoi bordi, accesi di notte."
+            }
+          }
+        ],
+        "bindings": {
+          "sailColor": {
+            "materials": [
+              "^sail$"
+            ]
+          },
+          "ledColor": {
+            "materials": [
+              "^light-led$"
+            ]
+          }
+        }
+      },
+      "file": "ufoathome-kite-box/kite.gltf",
+      "headingOffsetDeg": 0,
+      "sizeM": {
+        "widthM": 0.77,
+        "lengthM": 1.0,
+        "heightM": 0.77
+      },
+      "credit": {
+        "title": "Box kite (Hargrave), after makers' drawings",
+        "author": "UFO@home",
+        "license": "CC0 1.0",
+        "sourceUrl": "https://github.com/RR0/UfoAtHome/blob/main/scripts/build-kites.ts"
+      }
+    },
+    {
+      "id": "ufoathome-kite-circoflex",
+      "kind": "aircraft",
+      "name": "Circoflex: a ring of Mylar along the wind",
+      "parameters": {
+        "sound": "silent",
+        "lights": false,
+        "parameters": [
+          {
+            "type": "colour",
+            "key": "sailColor",
+            "fallback": "#e8e8ec",
+            "label": {
+              "en": "Sail",
+              "fr": "Voile",
+              "es": "Vela",
+              "it": "Vela"
+            },
+            "hint": {
+              "en": "The colour of its sail.",
+              "fr": "La couleur de sa voile.",
+              "es": "El color de su vela.",
+              "it": "Il colore della sua vela."
+            }
+          },
+          {
+            "type": "colour",
+            "key": "ledColor",
+            "fallback": "#ffffff",
+            "label": {
+              "en": "LEDs",
+              "fr": "LED",
+              "es": "LED",
+              "it": "LED"
+            },
+            "hint": {
+              "en": "The colour of the LEDs along its spars and edges, lit at night.",
+              "fr": "La couleur des LED le long de ses baguettes et de ses bords, allumées la nuit.",
+              "es": "El color de los LED a lo largo de sus varillas y bordes, encendidos de noche.",
+              "it": "Il colore dei LED lungo le sue stecche e i suoi bordi, accesi di notte."
+            }
+          }
+        ],
+        "bindings": {
+          "sailColor": {
+            "materials": [
+              "^sail$"
+            ]
+          },
+          "ledColor": {
+            "materials": [
+              "^light-led$"
+            ]
+          }
+        }
+      },
+      "file": "ufoathome-kite-circoflex/kite.gltf",
+      "headingOffsetDeg": 0,
+      "sizeM": {
+        "widthM": 2.5,
+        "lengthM": 0.6,
+        "heightM": 2.5
+      },
+      "credit": {
+        "title": "Circoflex kite, after photographs and plans",
+        "author": "UFO@home",
+        "license": "CC0 1.0",
+        "sourceUrl": "https://github.com/RR0/UfoAtHome/blob/main/scripts/build-kites.ts"
+      }
+    },
+    {
+      "id": "ufoathome-kite-lantern",
+      "kind": "aircraft",
+      "name": "Paper lantern hung on a kite's line",
+      "parameters": {
+        "sound": "silent",
+        "lights": false,
+        "parameters": [
+          {
+            "type": "colour",
+            "key": "paperColor",
+            "fallback": "#fff4e0",
+            "label": {
+              "en": "Paper",
+              "fr": "Papier",
+              "es": "Papel",
+              "it": "Carta"
+            },
+            "hint": {
+              "en": "The colour of its paper, which tints its candle's light.",
+              "fr": "La couleur de son papier, qui teinte la lumière de sa bougie.",
+              "es": "El color de su papel, que tiñe la luz de su vela.",
+              "it": "Il colore della sua carta, che tinge la luce della candela."
+            }
+          }
+        ],
+        "bindings": {
+          "paperColor": {
+            "materials": [
+              "^light-paper$"
+            ]
+          }
+        }
+      },
+      "file": "ufoathome-kite-lantern/kite.gltf",
+      "headingOffsetDeg": 0,
+      "sizeM": {
+        "widthM": 0.3,
+        "lengthM": 0.3,
+        "heightM": 0.36
+      },
+      "credit": {
+        "title": "Paper lantern, after photographs",
+        "author": "UFO@home",
+        "license": "CC0 1.0",
+        "sourceUrl": "https://github.com/RR0/UfoAtHome/blob/main/scripts/build-kites.ts"
+      }
     }
   ]
 }

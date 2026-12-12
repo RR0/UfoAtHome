@@ -1,0 +1,161 @@
+{
+  "version": 5,
+  "id": "sky-test-kites-night",
+  "tags": [
+    "kites",
+    "misidentification"
+  ],
+  "description": {
+    "en": "The beach of Dieppe on a September night, a sea breeze from the north-west: a delta strung with blue LEDs let out from the beach while the recording runs, a Circoflex lit white, and a diamond kite with three paper lanterns, red, white and green, hung on its line. Place, date and kites assumed.",
+    "fr": "La plage de Dieppe une nuit de septembre, une brise de mer du nord-ouest : un delta garni de LED bleues lâché de la plage pendant l'enregistrement, un Circoflex éclairé en blanc, et un cerf-volant losange qui porte sur sa ligne trois lanternes de papier, rouge, blanche et verte. Lieu, date et cerfs-volants supposés.",
+    "es": "La playa de Dieppe una noche de septiembre, una brisa marina del noroeste: un delta adornado con LED azules soltado desde la playa durante la grabación, un Circoflex iluminado en blanco, y una cometa de rombo que lleva en su hilo tres farolillos de papel, rojo, blanco y verde. Lugar, fecha y cometas supuestos.",
+    "it": "La spiaggia di Dieppe una notte di settembre, una brezza marina da nord-ovest: un delta ornato di LED blu lasciato salire dalla spiaggia durante la registrazione, un Circoflex illuminato di bianco, e un aquilone a rombo che porta sul filo tre lanterne di carta, rossa, bianca e verde. Luogo, data e aquiloni ipotizzati."
+  },
+  "time": "2026-09-12T22:30:00",
+  "utcOffsetHours": 2,
+  "durationSeconds": 120,
+  "place": {
+    "name": "Beach of Dieppe (assumed)",
+    "locations": [
+      {
+        "lat": 49.9285,
+        "lng": 1.079
+      }
+    ]
+  },
+  "instrument": "eye",
+  "lightPollution": 19.5,
+  "weatherTrack": {
+    "keyframes": [
+      {
+        "t": 0,
+        "weather": {
+          "cloudCover": {
+            "value": 0.1,
+            "basis": "assumed",
+            "rationale": "Assumed for the demo."
+          },
+          "cloudDarkness": 0,
+          "cloudBaseM": 1500,
+          "lowerCloudCover": 0.1,
+          "highCloudCover": 0,
+          "precipitationType": "none",
+          "precipitationIntensity": 0,
+          "windDirectionDeg": 315,
+          "windSpeed": 6,
+          "storm": false
+        }
+      }
+    ]
+  },
+  "timeline": {
+    "keyframes": [
+      {
+        "t": 0,
+        "shapes": []
+      }
+    ],
+    "order": [],
+    "groups": []
+  },
+  "observerTrack": {
+    "keyframes": [
+      {
+        "t": 0,
+        "pose": {
+          "lat": 49.9285,
+          "lng": 1.079,
+          "elevationM": 0,
+          "headingDeg": 135,
+          "pitchDeg": 38,
+          "fovDeg": 50
+        }
+      }
+    ]
+  },
+  "soundTrack": {
+    "keyframes": []
+  },
+  "decor": [],
+  "interpretation": {
+    "title": {
+      "en": "Kites at night",
+      "fr": "Cerfs-volants de nuit",
+      "es": "Cometas de noche",
+      "it": "Aquiloni di notte"
+    },
+    "bodies": [],
+    "kites": [
+      {
+        "id": "delta",
+        "kite": "delta",
+        "site": {
+          "eastM": 30,
+          "northM": -5,
+          "originElevationM": 5
+        },
+        "lineM": 80,
+        "flown": {
+          "fromT": 5000
+        },
+        "wind": {
+          "towardDeg": 135,
+          "speedMS": 6
+        },
+        "durationS": 120,
+        "seed": 4,
+        "leds": {
+          "candela": 20,
+          "color": "#3a7bff"
+        }
+      },
+      {
+        "id": "circoflex",
+        "kite": "circoflex",
+        "site": {
+          "eastM": 12,
+          "northM": -12,
+          "originElevationM": 5
+        },
+        "lineM": 60,
+        "wind": {
+          "towardDeg": 135,
+          "speedMS": 6
+        },
+        "durationS": 140,
+        "seed": 5,
+        "leds": {
+          "candela": 30,
+          "color": "#ffffff"
+        }
+      },
+      {
+        "id": "lanterns",
+        "kite": "diamond",
+        "site": {
+          "eastM": 0,
+          "northM": -28,
+          "originElevationM": 5
+        },
+        "lineM": 80,
+        "wind": {
+          "towardDeg": 135,
+          "speedMS": 6
+        },
+        "durationS": 140,
+        "seed": 6,
+        "lanterns": {
+          "count": 3,
+          "fromKiteM": 4,
+          "spacingM": 6,
+          "colors": [
+            "#e8402a",
+            "#fff4e0",
+            "#3fae4a"
+          ],
+          "massKg": 0.05
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,86 @@
+import { describe, expect, test } from "vitest"
+import { KiteFlight } from "../../../src/modules/interpretations/kites/KiteFlight.js"
+import type { KiteFlightJson, KiteSample } from "../../../src/modules/interpretations/kites/KiteFlight.js"
+import type { KiteTypeId } from "../../../src/modules/interpretations/kites/KiteType.js"
+
+const STEADY = { alongMS: 0, acrossMS: 0, timescaleS: 8 }
+const flight = (kite: KiteTypeId, more: Partial<KiteFlightJson> = {}): KiteFlightJson =>
+  ({ id: "k", kite, site: { eastM: 0, northM: 0 }, wind: { towardDeg: 90, speedMS: 5 }, turbulence: STEADY, durationS: 60, ...more })
+const last = (samples: KiteSample[]) => samples[samples.length - 1]
+/** The angle the kite stands at above the hand, degrees, as seen from it. */
+const elevation = (sample: KiteSample) => Math.atan2(sample.z - KiteFlight.HAND_M, Math.hypot(sample.x, sample.y)) * 180 / Math.PI
+
+describe("KiteFlight", () => {
+  test("flies each kite at the angle such kites are seen at, in a 5 m/s wind on 60 m of line", () => {
+    const diamond = elevation(last(KiteFlight.trajectory(flight("diamond"))))
+    const delta = elevation(last(KiteFlight.trajectory(flight("delta"))))
+    const box = elevation(last(KiteFlight.trajectory(flight("box"))))
+    expect(diamond).toBeGreaterThan(45)
+    expect(diamond).toBeLessThan(62)
+    expect(delta).toBeGreaterThan(60)
+    expect(delta).toBeLessThan(72)
+    expect(box).toBeGreaterThan(38)
+    expect(box).toBeLessThan(50)
+  })
+
+  test("flies downwind of the hand, its nose into the wind", () => {
+    const end = last(KiteFlight.trajectory(flight("diamond")))
+    // The wind blows towards the east: the kite is east of the hand, facing west.
+    expect(end.x).toBeGreaterThan(30)
+    expect(Math.abs(end.y)).toBeLessThan(1)
+    expect(end.headingDeg).toBeCloseTo(270, 0)
+  })
+
+  test("comes down when the wind no longer lifts its weight", () => {
+    const calm = last(KiteFlight.trajectory(flight("box", { wind: { towardDeg: 90, speedMS: 1.5 } })))
+    expect(calm.flying).toBe(false)
+    expect(calm.z).toBeCloseTo(0, 5)
+    const breeze = last(KiteFlight.trajectory(flight("box", { wind: { towardDeg: 90, speedMS: 4 } })))
+    expect(breeze.flying).toBe(true)
+  })
+
+  test("climbs as its line is let out and is gone once it is reeled back in", () => {
+    const samples = KiteFlight.trajectory(flight("delta", { flown: { fromT: 0, untilT: 60000 }, durationS: 200 }))
+    const at = (s: number) => samples.find(sample => sample.t >= s * 1000)!
+    expect(at(10).z).toBeLessThan(at(30).z)
+    expect(at(30).z).toBeLessThan(at(50).z)
+    expect(at(50).z).toBeGreaterThan(40)
+    const end = last(samples)
+    expect(end.t).toBeLessThan(140000)
+    expect(end.flying).toBe(false)
+    const bodies = KiteFlight.bodiesOf(flight("delta", { flown: { fromT: 0, untilT: 60000 }, durationS: 200 }))
+    expect(bodies[0].track[bodies[0].track.length - 1].present).toBe(false)
+  })
+
+  test("hangs its lanterns on the line under it, their weight bringing it lower", () => {
+    const bare = last(KiteFlight.trajectory(flight("diamond", { wind: { towardDeg: 90, speedMS: 6 } })))
+    const laden = last(KiteFlight.trajectory(flight("diamond", { wind: { towardDeg: 90, speedMS: 6 }, lanterns: { count: 3, massKg: 0.05 } })))
+    expect(elevation(laden)).toBeLessThan(elevation(bare))
+    expect(laden.lanterns).toHaveLength(3)
+    for (let i = 0; i < 3; i++) {
+      expect(laden.lanterns[i].z).toBeLessThan(i === 0 ? laden.z : laden.lanterns[i - 1].z)
+      expect(laden.lanterns[i].x).toBeLessThan(i === 0 ? laden.x : laden.lanterns[i - 1].x)
+    }
+  })
+
+  test("draws the kite and each lantern as a body, lit as stated", () => {
+    const bodies = KiteFlight.bodiesOf(flight("diamond", {
+      leds: { candela: 30, color: "#40c0ff" }, lanterns: { count: 2, colors: ["#d0302a", "#30a050"] }, explains: ["light"]
+    }))
+    expect(bodies.map(body => body.id)).toEqual(["k-kite", "k-lantern-1", "k-lantern-2"])
+    expect(bodies[0].track[0].lights?.["light-led"]).toBeGreaterThan(0)
+    expect(bodies[0].modelParameters?.ledColor).toBe("#40c0ff")
+    expect(bodies[1].modelParameters?.paperColor).toBe("#d0302a")
+    expect(bodies[2].modelParameters?.paperColor).toBe("#30a050")
+    expect(bodies.every(body => body.ensemble === "k")).toBe(true)
+  })
+
+  test("wanders in its gusts the same way for the same seed", () => {
+    const gusty = { alongMS: 1, acrossMS: 1, timescaleS: 8 }
+    const a = KiteFlight.trajectory(flight("delta", { turbulence: gusty, seed: 7 }))
+    const b = KiteFlight.trajectory(flight("delta", { turbulence: gusty, seed: 7 }))
+    expect(last(a)).toEqual(last(b))
+    const ys = a.map(sample => sample.y)
+    expect(Math.max(...ys) - Math.min(...ys)).toBeGreaterThan(3)
+  })
+})

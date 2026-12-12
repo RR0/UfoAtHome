@@ -8,6 +8,7 @@ import { BIRD_KIND } from "./birds/birdKind.js"
 import { DRONE_KIND } from "./drones/droneKind.js"
 import { BALLOON_KIND } from "./balloons/balloonKind.js"
 import { AIRSHIP_KIND } from "./airships/airshipKind.js"
+import { KITE_KIND } from "./kites/kiteKind.js"
 
 /**
  * Every kind of interpretation computed into bodies (see InterpretationKind): one folder each under src/modules/interpretations. A kind's
@@ -55,6 +56,13 @@ export const INTERPRETATION_SOURCES: DataSource<InterpretationKind>[] = ModuleRe
     credit: "UFO@home",
     creditUrl: "https://ufoathome.org/docs/format/",
     create: () => AIRSHIP_KIND as InterpretationKind
+  },
+  {
+    id: KITE_KIND.key,
+    name: "Kites",
+    credit: "UFO@home",
+    creditUrl: "https://ufoathome.org/docs/format/",
+    create: () => KITE_KIND as InterpretationKind
   }
 ])
 
