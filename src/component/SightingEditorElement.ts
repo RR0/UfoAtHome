@@ -2246,7 +2246,10 @@ export class SightingEditorElement extends HTMLElement {
     this.shadow.getElementById("point-cancel")!.addEventListener("click", () => this.endPointing(undefined))
     // The date made imprecise shows the dates a case may leave open; the place said uncertain, its places (see uncertainParts).
     this.shadow.addEventListener("datemodechange", () => this.refreshUncertainParts())
-    this.shadow.getElementById("place-uncertain")!.addEventListener("click", () => {
+    const placeUncertain = this.shadow.getElementById("place-uncertain")!
+    // "précis"/"imprécis" qualifies the place as a date's "précise"/"imprécise" does it: right after its name (see FieldQualifier).
+    FieldQualifier.place(this.placeNameInput, placeUncertain)
+    placeUncertain.addEventListener("click", () => {
       this.placeUncertainAsked = !this.placeUncertainAsked
       this.refreshUncertainParts()
     })

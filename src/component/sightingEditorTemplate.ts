@@ -193,11 +193,12 @@ export const html = `
         <input id="placeSaid" type="text" autocomplete="off" class="place-name"/></label>
     </div>
     <div class="place-search-row">
-      <label><span id="label-place-name"></span>
+      <!-- Whether the place is precise: imprecise, the places it may have been are said under (see uncertainParts). In a case only. Put
+           after the name of the place, as a date's "précise"/"imprécise" (see FieldQualifier); the label names its field, so that a click
+           on "Lieu" goes to it, not to the switch. -->
+      <label for="placeName"><span id="label-place-name"></span><button id="place-uncertain" type="button" class="place-uncertain" hidden></button>
         <input id="placeName" type="text" autocomplete="off" class="place-name"/></label>
       <button id="search-place" type="button"></button>
-      <!-- Whether the place is certain: uncertain, the places it may have been are said under (see uncertainParts). In a case only. -->
-      <button id="place-uncertain" type="button" class="place-uncertain" hidden></button>
       <label id="place-match-row" hidden><span id="label-place-match"></span> <select id="placeMatch"></select></label>
       <!-- "2 lieux trouvés selon [Nominatim]" — the picker sits where the count is reported, not in
            a settings drawer: who answered is part of the answer. See DataSource.ts. -->
