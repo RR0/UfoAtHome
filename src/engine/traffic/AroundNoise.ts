@@ -1,4 +1,6 @@
 import { Arounds, type Around } from "../model/Around.js"
+import type { DecorTraffic } from "../model/Decor.js"
+import { HeardNoises, type HeardNoise } from "./HeardNoise.js"
 import { SoundInAir } from "./SoundInAir.js"
 
 /** CNOSSOS-EU's coefficients of one category of vehicle, band by band over SoundInAir.OCTAVES: rolling noise (A_R, B_R) and propulsion (A_P, B_P). */
@@ -43,14 +45,14 @@ const NEAREST_VEHICLE_M = 5
 const NEAREST_PERSON_M = 2
 
 /**
- * What the things around the observer sound like where they stand (see Around), dB(A): cars, trucks and people counted at once within a
- * radius, and roads at their distance.
+ * What the things counted around the observer sound like where they stand (see Around), dB(A): cars, trucks and people at once within a
+ * radius; and what a traffic gives off along its road (see DecorNoise, which hears it where the witness is).
  *
  * COUNTED THINGS are taken as spread evenly over the disc within the radius, from the nearest they can be: n sources of power W on the ground,
  * each heard over a half sphere (W / 2π r²), give at its centre n W ln(R / r0) / (π (R² − r0²)) on average.
  *
- * A ROAD is a line of vehicles, Q an hour going at v: CNOSSOS-EU's power per metre of it, L_W + 10 lg(Q / 1000 v) with v in km/h, heard at d as
- * a line on the ground (W' / π d). Its nearest stretch is at the distance said; as a straight road, endless both ways.
+ * A ROAD is a line of vehicles, Q an hour going at v: CNOSSOS-EU's power per metre of it, L_W + 10 lg(Q / 1000 v) with v in km/h (see
+ * trafficPerMetre).
  *
  * What the ground and the air do on the way, and the buildings between, are not worked out: over a few hundred metres the first two are a few
  * decibels, and the third is why a witness counts what they could see.
@@ -73,54 +75,37 @@ export class AroundNoise {
   }
 
   /**
-   * What is around, as heard where the observer is, dB(A); minus infinity when nothing is said that makes a noise. `voices` false leaves out the
-   * people talking: what the bed of what is around plays, which a noise cannot (see vehicleShape).
+   * What is counted around, as heard where the observer is, dB(A); minus infinity when nothing is said that makes a noise. `voices` false
+   * leaves out the people talking, which a noise cannot play.
    */
   static dbA(around: Around | undefined, voices = true): number {
-    if (!Arounds.says(around)) return -Infinity
+    return HeardNoises.dbA(AroundNoise.heard(around), voices)
+  }
+
+  /** What is counted around, as heard where the observer is, by kind of noise (see HeardNoise). */
+  static heard(around: Around | undefined): HeardNoise {
+    if (!Arounds.says(around)) return HeardNoises.NONE
     const withinM = around.withinM ?? Arounds.DEFAULT_WITHIN_M
     const speed = Arounds.DEFAULT_SPEED_KMH
-    const levels = [
-      AroundNoise.counted(around.cars, AroundNoise.vehiclePowerDbA(false, speed), withinM, NEAREST_VEHICLE_M),
-      AroundNoise.counted(around.trucks, AroundNoise.vehiclePowerDbA(true, speed), withinM, NEAREST_VEHICLE_M),
-      voices ? AroundNoise.counted(around.talking, TALKING_POWER_DB_A, withinM, NEAREST_PERSON_M) : -Infinity,
-      ...(around.roads ?? []).map(road => AroundNoise.road(road.distanceM, road.vehiclesPerMinute, road.trucksPerMinute ?? 0, road.speedKmh ?? speed))
-    ].filter(level => Number.isFinite(level))
-    return levels.length > 0 ? SoundInAir.sumDb(levels) : -Infinity
+    return {
+      light: HeardNoises.energy(AroundNoise.counted(around.cars, AroundNoise.vehiclePowerDbA(false, speed), withinM, NEAREST_VEHICLE_M)),
+      heavy: HeardNoises.energy(AroundNoise.counted(around.trucks, AroundNoise.vehiclePowerDbA(true, speed), withinM, NEAREST_VEHICLE_M)),
+      voices: HeardNoises.energy(AroundNoise.counted(around.talking, TALKING_POWER_DB_A, withinM, NEAREST_PERSON_M)),
+      other: 0
+    }
   }
 
   /**
-   * The shape of what the vehicles around sound like, one amplitude per octave of SoundInAir.OCTAVES whose root sum of squares is 1, as the
-   * air carries it and not A-weighted: what the bed of what is around is played in (see WeatherAudio.setAround). The cars' spectrum and the
-   * trucks' in the shares of their levels; the voices are not in it, which a noise cannot play. Nothing when there are no vehicles.
+   * The sound power of a traffic, per metre of its road, A-weighted, as an energy (10^(dB(A)/10)), light and heavy vehicles apart: CNOSSOS-EU's
+   * power of a vehicle, L_W + 10 lg(Q / 1000 v), Q an hour going at v km/h.
    */
-  static vehicleShape(around: Around | undefined): number[] | undefined {
-    if (!Arounds.says(around)) return undefined
-    const withinM = around.withinM ?? Arounds.DEFAULT_WITHIN_M
-    const speed = Arounds.DEFAULT_SPEED_KMH
-    // Each category's share of the energy heard: counted, and on the roads.
-    const share = (heavy: boolean) => {
-      const counted = AroundNoise.counted(heavy ? around.trucks : around.cars, AroundNoise.vehiclePowerDbA(heavy, speed), withinM, NEAREST_VEHICLE_M)
-      const roads = (around.roads ?? []).map(road => {
-        const trucks = Math.min(road.trucksPerMinute ?? 0, road.vehiclesPerMinute)
-        return heavy ? AroundNoise.road(road.distanceM, trucks, trucks, road.speedKmh ?? speed) : AroundNoise.road(road.distanceM, road.vehiclesPerMinute - trucks, 0, road.speedKmh ?? speed)
-      })
-      const levels = [counted, ...roads].filter(Number.isFinite)
-      return levels.length > 0 ? 10 ** (SoundInAir.sumDb(levels) / 10) : 0
-    }
-    const light = share(false)
-    const heavy = share(true)
-    if (light + heavy === 0) return undefined
-    // Each band's energy: the category's spectrum, brought to the category's share of the whole as heard.
-    const energies = SoundInAir.OCTAVES.map(() => 0)
-    for (const [weight, isHeavy] of [[light, false], [heavy, true]] as const) {
-      if (weight === 0) continue
-      const bands = AroundNoise.vehiclePowerBands(isHeavy, speed)
-      const total = SoundInAir.sumDb(bands.map((level, band) => level + SoundInAir.aWeightingDb(SoundInAir.OCTAVES[band])))
-      bands.forEach((level, band) => energies[band] += weight * 10 ** ((level - total) / 10))
-    }
-    const norm = Math.sqrt(energies.reduce((sum, energy) => sum + energy, 0))
-    return energies.map(energy => Math.sqrt(energy) / norm)
+  static trafficPerMetre(traffic: DecorTraffic): { light: number, heavy: number } {
+    const speed = traffic.speedKmh ?? Arounds.DEFAULT_SPEED_KMH
+    const trucks = Math.min(traffic.trucksPerMinute ?? 0, traffic.vehiclesPerMinute)
+    const line = (perMinute: number, heavy: boolean) => perMinute > 0
+      ? HeardNoises.energy(AroundNoise.vehiclePowerDbA(heavy, speed) + 10 * Math.log10(perMinute * 60 / (1000 * Math.max(speed, 1))))
+      : 0
+    return { light: line(traffic.vehiclesPerMinute - trucks, false), heavy: line(trucks, true) }
   }
 
   /** `count` sources of a power spread over a disc, heard at its centre (see the class). */
@@ -131,11 +116,4 @@ export class AroundNoise {
     return powerDbA + 10 * Math.log10(spread)
   }
 
-  /** A road of so many vehicles a minute, of which so many trucks, heard at its distance (see the class). */
-  private static road(distanceM: number, vehiclesPerMinute: number, trucksPerMinute: number, speedKmh: number): number {
-    const trucks = Math.min(trucksPerMinute, vehiclesPerMinute)
-    const line = (perHour: number, heavy: boolean) => perHour > 0 ? AroundNoise.vehiclePowerDbA(heavy, speedKmh) + 10 * Math.log10(perHour / (1000 * Math.max(speedKmh, 1))) : -Infinity
-    const power = SoundInAir.sumDb([line((vehiclesPerMinute - trucks) * 60, false), line(trucks * 60, true)].filter(Number.isFinite))
-    return Number.isFinite(power) ? power - 10 * Math.log10(Math.PI * Math.max(distanceM, 1)) : -Infinity
-  }
 }

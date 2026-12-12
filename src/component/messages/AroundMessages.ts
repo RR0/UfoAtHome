@@ -13,18 +13,6 @@ export interface AroundMessages {
   talking: string
   /** The radius they were counted within. */
   within: string
-  /** The heading of the roads. */
-  roads: string
-  /** A road's distance. */
-  roadDistance: string
-  vehiclesPerMinute: string
-  /** Of the vehicles a minute, the trucks. */
-  trucksPerMinute: string
-  speed: string
-  /** The unit after a count a minute. */
-  perMinute: string
-  addRoad: string
-  removeRoad: string
   /** What it sounds like where the observer stands: `{level}` is a figure in dB(A). */
   heard: string
   /** Nothing said that makes a noise. */

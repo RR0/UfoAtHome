@@ -9,14 +9,6 @@ export const aroundMessages_en = {
   people: "People",
   talking: "of whom talking",
   within: "within",
-  roads: "Roads",
-  roadDistance: "At",
-  vehiclesPerMinute: "vehicles",
-  trucksPerMinute: "of which trucks",
-  speed: "at",
-  perMinute: "/ min",
-  addRoad: "Add a road",
-  removeRoad: "Remove this road",
   heard: "{level} dB(A) where the observer stands",
   quiet: "Nothing said: a quiet place"
 } satisfies AroundMessages

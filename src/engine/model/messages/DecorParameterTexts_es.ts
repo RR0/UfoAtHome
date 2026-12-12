@@ -155,5 +155,14 @@ export const decorParameterTexts_es = {
   lampTemperature: "Temperatura de color",
   lampTemperatureHint: "Lo cálida que es su luz, en kelvins: 2700 para una bombilla, 4000 para un LED blanco, 6500 para la luz del día.",
   lampshade: "Pantalla",
-  lampshadeHint: "En una pantalla, que oculta la bombilla y brilla sobre su tela. Sin marcar: una bombilla desnuda."
+  lampshadeHint: "En una pantalla, que oculta la bombilla y brilla sobre su tela. Sin marcar: una bombilla desnuda.",
+  traffic: "Tráfico",
+  roadSurface: "Firme",
+  paved: "Asfaltado",
+  gravel: "Grava",
+  dirt: "Tierra",
+  vehiclesPerMinute: "Vehículos por minuto",
+  vehiclesPerMinuteHint: "Todos los vehículos que pasan, en ambos sentidos, camiones incluidos. Se oyen desde donde está el testigo, más o menos según se acerque o se aleje; no se dibujan. Vacío: una carretera silenciosa.",
+  trucksPerMinute: "De ellos, camiones y autobuses",
+  trafficSpeed: "Velocidad"
 } satisfies DecorParameterTexts

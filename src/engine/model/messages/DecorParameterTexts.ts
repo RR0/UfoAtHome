@@ -164,6 +164,15 @@ export interface DecorParameterTexts {
   lampTemperatureHint: string
   lampshade: string
   lampshadeHint: string
+  traffic: string
+  roadSurface: string
+  paved: string
+  gravel: string
+  dirt: string
+  vehiclesPerMinute: string
+  vehiclesPerMinuteHint: string
+  trucksPerMinute: string
+  trafficSpeed: string
 }
 
 export const DECOR_PARAMETER_TEXTS = Messages.catalog<DecorParameterTexts>({

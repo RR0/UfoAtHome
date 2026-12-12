@@ -1,4 +1,5 @@
 import { Parameters } from "../interpretation/Parameters.js"
+import { Arounds } from "./Around.js"
 import type { ChoiceParameter, NumberParameter, ParameterHolder, ParameterSet, ParameterSpec } from "../interpretation/Parameters.js"
 import type { DecorObject, DecorSide } from "./Decor.js"
 import { decorSidesFor, DEFAULT_BUILDING_FLOORS, FIXED_WINDOW_MIN_OPACITY_PERCENT, isWindowOpenable } from "./Decor.js"
@@ -63,6 +64,7 @@ export class DecorParameterSets {
     if (object.kind === "bridge") parameters.push(...DecorParameterSets.bridge())
     if (object.kind === "wire") parameters.push(...DecorParameterSets.wire())
     if (object.kind === "lamp") parameters.push(...DecorParameterSets.lamp())
+    if (object.kind === "road") parameters.push(...DecorParameterSets.road())
     // What the model publishes is written under `modelParameters`, so that no key of its can be taken for one of the object's own.
     if (published?.parameters) parameters.push(...published.parameters.map(spec => ({ ...spec, key: `modelParameters.${spec.key}` })))
     if (parameters.length === 0) return undefined
@@ -200,6 +202,33 @@ export class DecorParameterSets {
         label: "loudness",
         hint: "againstAnOrdinaryOneOf",
         visibleWhen: element => Parameters.read(element, "engine.kind") !== undefined || (element as { engine?: unknown }).engine !== undefined
+      }
+    ]
+  }
+
+  /**
+   * A road (see DecorRoads): its surface, and the traffic it carries, heard as a black box from where the witness is (see DecorNoise): what
+   * goes by is not drawn, only heard. No traffic said, the road is silent.
+   */
+  private static road(): ParameterSpec[] {
+    const group: SaidText = "traffic"
+    const traffic: NonNullable<ParameterSpec["visibleWhen"]> = element => Parameters.read(element, "emits.sound.traffic.vehiclesPerMinute") !== undefined
+    return [
+      {
+        type: "choice", key: "surface", label: "roadSurface", required: true, effective: () => "paved",
+        choices: [{ value: "paved", label: "paved" }, { value: "gravel", label: "gravel" }, { value: "dirt", label: "dirt" }]
+      },
+      {
+        type: "number", key: "emits.sound.traffic.vehiclesPerMinute", min: 0, max: 999, step: 0.1, unit: "/min", group,
+        label: "vehiclesPerMinute", hint: "vehiclesPerMinuteHint"
+      },
+      {
+        type: "number", key: "emits.sound.traffic.trucksPerMinute", min: 0, max: 999, step: 0.1, unit: "/min", group, effective: () => 0,
+        label: "trucksPerMinute", visibleWhen: traffic
+      },
+      {
+        type: "number", key: "emits.sound.traffic.speedKmh", min: 0, max: 200, step: 1, unit: "km/h", group, effective: () => Arounds.DEFAULT_SPEED_KMH,
+        label: "trafficSpeed", visibleWhen: traffic
       }
     ]
   }

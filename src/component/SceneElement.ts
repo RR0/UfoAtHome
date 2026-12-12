@@ -1,4 +1,6 @@
 import type { MissingDecor } from "../render3d/terrain/LiveScenery.js"
+import { DecorRoads } from "../engine/model/DecorRoads.js"
+import type { StatedRoad } from "../engine/model/Road.js"
 import { VariantTransform, type VariantParameters } from "../engine/witness/VariantTransform.js"
 import { QuantityElement } from "./QuantityElement.js"
 import { FormatVersion } from "../engine/persistence/FormatVersion.js"
@@ -68,6 +70,10 @@ import { SaidTexts } from "../engine/model/SaidText.js"
 import type { InvestigatorTrace } from "../engine/model/Trace.js"
 import { WeatherAudio } from "../render3d/WeatherAudio.js"
 import { AmbientNoise } from "../engine/traffic/AmbientNoise.js"
+import { AroundNoise } from "../engine/traffic/AroundNoise.js"
+import { DecorNoise } from "../engine/traffic/DecorNoise.js"
+import { HeardNoises, type HeardNoise } from "../engine/traffic/HeardNoise.js"
+import { SaidPositions } from "../engine/model/SaidPosition.js"
 import { Comets } from "../engine/astronomy/Comets.js"
 import { BRIGHT_COMETS } from "../engine/astronomy/cometCatalog.js"
 import { Novae } from "../engine/astronomy/Novae.js"
@@ -1839,10 +1845,42 @@ export class SceneElement extends HTMLElement {
     // Muffled by whatever the observer rides in, which is why rain on a closed van is a patter and not the roar it is outside it.
     this.weatherAudio.setOutsideHeard(ObserverRide.transmission(ObserverRide.of(this.ufoElement.sighting, this.ufoElement.currentTime)))
     this.weatherAudio.setAmbient(weather.precipitationType, weather.precipitationIntensity * (weather.precipitationAmount ?? 1), weather.windSpeed)
-    // And what is around the observer, whose traffic is a bed as the wind is (see Around).
-    const around = this.ufoElement.sighting.around
-    this.weatherAudio.setAround(AmbientNoise.aroundBedRms(around), AmbientNoise.aroundBedShape(around) ?? [])
+    // And what is heard of the things that make a noise where the observer is, whose traffic is a bed as the wind is (see HeardNoise).
+    const heard = this.heardAt(this.ufoElement.sighting, this.ufoElement.currentTime)
+    this.weatherAudio.setAround(AmbientNoise.aroundBedRms(heard), AmbientNoise.aroundBedShape(heard) ?? [])
   }
+
+  /**
+   * What the observer hears at `t` of the things that make a noise (see HeardNoise): what the decor gives off, from where they are then (a
+   * witness who walks away from a road hears less of it, see DecorNoise), and what the recording counts around them (see AroundNoise).
+   */
+  heardAt(sighting: Sighting, t: number): HeardNoise {
+    return HeardNoises.sum(DecorNoise.at(sighting.decor, this.listenerAt(sighting, t), t), AroundNoise.heard(sighting.around))
+  }
+
+  /** Where the observer is at `t`, in metres east and north of the observer's place at t=0. */
+  private listenerAt(sighting: Sighting, t: number): { eastM: number, northM: number } {
+    const pose = resolveObserverPoseAt(sighting, t)
+    const origin = SightingPositions.originOf(sighting)
+    return pose?.lat !== undefined && pose.lng !== undefined && origin ? SaidPositions.toLocal({ lat: pose.lat, lng: pose.lng }, origin) : { eastM: 0, northM: 0 }
+  }
+
+  /**
+   * The quietest the things that make a noise are where the observer goes: at the start and at each of their keyframes. What can be heard
+   * against nothing louder is all that can be heard at all.
+   */
+  private quietestHeard(sighting: Sighting): HeardNoise {
+    const times = [0, ...sighting.observerTrack.allKeyframes.map(keyframe => keyframe.t)]
+    return times.map(t => this.heardAt(sighting, t)).reduce((quietest, heard) => HeardNoises.dbA(heard) < HeardNoises.dbA(quietest) ? heard : quietest)
+  }
+
+  /** The roads of the decor as the renderer draws them, kept while the decor is the same array (see DecorRoads.stated). */
+  private statedRoadsOf(decor: readonly DecorObject[]): StatedRoad[] {
+    if (this.statedRoads?.decor !== decor) this.statedRoads = { decor, roads: DecorRoads.stated(decor) }
+    return this.statedRoads.roads
+  }
+
+  private statedRoads?: { decor: readonly DecorObject[], roads: StatedRoad[] }
 
   /** Optional editing tools share the renderer's actual projection and cloud density. */
   pickCloudAt(ndcX: number, ndcY: number) {
@@ -2778,9 +2816,9 @@ export class SceneElement extends HTMLElement {
       this.placeBodiesAt(this.lastTimeMs, true)
       this.sceneRenderer.render()
     })
-    // What the account's own plan draws, as opposed to what a survey of today reports — see
-    // StatedRoad. Cheap to call every tick: the renderer keeps the array it was last given.
-    this.sceneRenderer.setStatedRoads(sighting.roads)
+    // The roads of the decor, what the account's own plan draws as opposed to what a survey of today reports (see DecorRoads). Cheap to
+    // call every tick: worked out again only when the decor is another, and the renderer keeps the array it was last given.
+    this.sceneRenderer.setStatedRoads(this.statedRoadsOf(sighting.decor))
     this.sceneRenderer.setTraces(sighting.traces, this.traceLabels(sighting.traces))
     // Last, once the camera and the decor stand where this instant puts them: what the decor says
     // along a line of sight is read from exactly that state (see pushPhenomenaAt).
@@ -3255,9 +3293,9 @@ export class SceneElement extends HTMLElement {
     const here = { lat: traffic.observer.lat, lng: traffic.observer.lng, heightM: this.altitudeOf(pose) }
     // Against the same ambient noise as what is played, so that the label and the sound say the same.
     const weather = resolveActualWeatherAt(this.ufoElement.sighting, this.lastTimeMs)
-    const around = this.ufoElement.sighting.around
-    const ambientDbA = runtime.AmbientNoise.dbA(weather, around)
-    const info = runtime.TrafficInfos.at(flight, description, here, traffic.startMs + this.lastTimeMs, { ambientDbA, ambientShapeDb: runtime.AmbientNoise.shapeDb(weather, around) })
+    const heard = this.heardAt(this.ufoElement.sighting, this.lastTimeMs)
+    const ambientDbA = runtime.AmbientNoise.dbA(weather, heard)
+    const info = runtime.TrafficInfos.at(flight, description, here, traffic.startMs + this.lastTimeMs, { ambientDbA, ambientShapeDb: runtime.AmbientNoise.shapeDb(weather, heard) })
     const contrail = info && this.contrailAt(id, this.lastTimeMs)
     return info && contrail ? { ...info, contrail } : info
   }
@@ -3287,9 +3325,10 @@ export class SceneElement extends HTMLElement {
   private sortOutAudible(asked: NonNullable<SceneElement["traffic"]>, runtime: TrafficRuntime): void {
     if (!asked.set || !asked.observer) return
     // Against the quietest the place could be: the weather only ever adds to it, so what cannot be heard there cannot be heard at all. What is
-    // around is there whatever the weather (see Around).
+    // around is there whatever the weather, at its quietest where the observer goes (see quietestHeard).
     const calm = { windSpeed: 0, precipitationType: "none", precipitationIntensity: 0 }
-    asked.audible = runtime.TrafficSound.candidates(asked.set.flights, asked.descriptions ?? new Map(), TrafficIds.keyOf, { ...asked.observer, heightM: this.sceneRenderer.groundAltitudeM }, { ambientDbA: runtime.AmbientNoise.dbA(calm, this.ufoElement.sighting.around), ambientShapeDb: runtime.AmbientNoise.shapeDb(calm, this.ufoElement.sighting.around) })
+    const quietest = this.quietestHeard(this.ufoElement.sighting)
+    asked.audible = runtime.TrafficSound.candidates(asked.set.flights, asked.descriptions ?? new Map(), TrafficIds.keyOf, { ...asked.observer, heightM: this.sceneRenderer.groundAltitudeM }, { ambientDbA: runtime.AmbientNoise.dbA(calm, quietest), ambientShapeDb: runtime.AmbientNoise.shapeDb(calm, quietest) })
     // The button was drawn before the traffic was known: a scene with aircraft to hear and nothing else has a sound to set the volume of now.
     this.ufoElement.refreshSoundControls()
   }
@@ -3312,12 +3351,13 @@ export class SceneElement extends HTMLElement {
     const pose = resolveObserverPoseAt(sighting, t)
     const weather = resolveActualWeatherAt(sighting, t)
     // Against the weather and what is around the observer (see Around): a town's traffic masks what a calm field would let through.
+    const heard = this.heardAt(sighting, t)
     const outside = {
-      ambientDbA: runtime.AmbientNoise.dbA(weather, sighting.around),
-      referenceAmplitude: runtime.AmbientNoise.referenceAmplitude(weather, sighting.around),
+      ambientDbA: runtime.AmbientNoise.dbA(weather, heard),
+      referenceAmplitude: runtime.AmbientNoise.referenceAmplitude(weather, heard),
       // A road masks the mids and leaves the rumble, as the quiet outdoors does not; and where a bed is played, it masks what is faint.
-      ambientShapeDb: runtime.AmbientNoise.shapeDb(weather, sighting.around),
-      expandUnderKnee: !runtime.AmbientNoise.bedPlays(weather, sighting.around)
+      ambientShapeDb: runtime.AmbientNoise.shapeDb(weather, heard),
+      expandUnderKnee: !runtime.AmbientNoise.bedPlays(weather, heard)
     }
     // Aboard an aircraft, the cabin is the loudest thing there is: it is what everything else outside has to stand against, and its shell
     // takes the highs off whatever gets through (see ObserverRide). A road vehicle's own noise is VehicleAudio's, but its cabin muffles too.

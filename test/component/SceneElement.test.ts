@@ -1264,7 +1264,7 @@ describe("SceneElement air traffic", () => {
       quiet.element.remove()
 
       const busy = mountAt(AT, stubSource(overhead).source, calm)
-      busy.element.ufoElement.sighting.around = { roads: [{ distanceM: 10, vehiclesPerMinute: 30 }] }
+      busy.element.ufoElement.sighting.decor = [{ id: "road", kind: "road", eastM: 0, northM: 10, headingDeg: 90, sizeM: { lengthM: 2000 }, emits: { sound: { traffic: { vehiclesPerMinute: 30 } } } }]
       busy.tick()
       await vi.waitFor(() => expect(busy.element.aircraftState.status).toBe("ready"))
       busy.tick(20_000)

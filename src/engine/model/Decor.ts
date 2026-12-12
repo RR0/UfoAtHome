@@ -139,6 +139,14 @@ export type DecorKind =
    * about the observation, while a being does (see HynekAssessor). Cussac's children were minding about ten of their family's cows.
    */
   | "animal"
+  /**
+   * A road: what the witness's own plan draws (the gravel track of the Blue Book plan of Socorro) as well as what a survey reports, one model
+   * for both, told apart by where it comes from (`origin`, `source`). Along its `path`, a line in metres from the observer's place at t=0, or
+   * without one a straight stretch centred on `eastM`/`northM`, running along `headingDeg`, `sizeM.lengthM` long; `sizeM.widthM` is its
+   * carriageway and `surface` what it is built of. Drawn on the ground (see RoadSystem), never as a solid: nothing stands on it and it hides
+   * nothing. Its traffic is what it emits (see DecorEmission): a road whose cars are not drawn one by one, a black box.
+   */
+  | "road"
 
 /** A side of a decor object, relative to its own headingDeg ("front" is whichever way the object
  * itself faces) rather than a compass direction — a decor object can be rotated, so "north"
@@ -766,6 +774,51 @@ export interface DecorObject {
    * placed. Editing one by hand does not remove the mark: the object is still the survey's, moved.
    */
   origin?: string
+  /**
+   * Kind "road": its centre line, in metres east and north of the observer's place at t=0, when it bends. Absent, it is the straight stretch
+   * its place, heading and length say (see DecorRoads.pathOf).
+   */
+  path?: { eastM: number; northM: number }[]
+  /** Kind "road": what it is built of, which decides how it is drawn. Absent: paved. */
+  surface?: DecorRoadSurface
+  /** Where this object comes from, when a document says so: the plan, the report it was read off. Shown with the other credits. */
+  source?: SaidText
+  /**
+   * What the object gives off by itself, as a black box: what it is made of inside (the cars on a road, the people in a crowd) is not drawn
+   * one by one, and what they give off together is said of the object. Every kind of object may say it; what is heard or seen of it at the
+   * witness's place, and at the instant, is worked out from where it is (see DecorNoise). Absent: nothing, or nothing but what its own kind
+   * gives off (an aircraft's engines, a lamp).
+   */
+  emits?: DecorEmission
+}
+
+/** How a road is built (see the "road" kind). */
+export type DecorRoadSurface = "paved" | "gravel" | "dirt"
+
+/** What a decor object gives off by itself (see DecorObject.emits). Only sound for now. */
+export interface DecorEmission {
+  sound?: DecorSoundEmission
+}
+
+/**
+ * The sound a decor object gives off by itself, either from what makes it (the traffic of a road, worked out by CNOSSOS-EU, see AroundNoise)
+ * or as a sound power: from where the object is, a point, or the line of a road.
+ */
+export interface DecorSoundEmission {
+  /** The traffic along it: a road's, or any line's. */
+  traffic?: DecorTraffic
+  /** Its sound power, dB(A), when it is said directly: a generator, a pump, a crowd. Along a road, per metre of it. */
+  powerDbA?: number
+}
+
+/** The vehicles along a road, as counted or supposed (see AroundNoise). */
+export interface DecorTraffic {
+  /** How many vehicles went by in a minute, both ways, trucks included. */
+  vehiclesPerMinute: number
+  /** How many of them were trucks or buses. Absent: none. */
+  trucksPerMinute?: number
+  /** How fast they went, km/h. Absent: a town's 50. */
+  speedKmh?: number
 }
 
 /**

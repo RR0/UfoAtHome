@@ -155,5 +155,14 @@ export const decorParameterTexts_en = {
   lampTemperature: "Colour temperature",
   lampTemperatureHint: "How warm its light is, kelvins: 2700 for a bulb, 4000 for a white LED, 6500 for daylight.",
   lampshade: "Lampshade",
-  lampshadeHint: "In a lampshade, which hides the bulb and glows over its cloth. Unticked: a bare bulb."
+  lampshadeHint: "In a lampshade, which hides the bulb and glows over its cloth. Unticked: a bare bulb.",
+  traffic: "Traffic",
+  roadSurface: "Surface",
+  paved: "Paved",
+  gravel: "Gravel",
+  dirt: "Dirt",
+  vehiclesPerMinute: "Vehicles a minute",
+  vehiclesPerMinuteHint: "Every vehicle that goes by, both ways, trucks included. Heard from where the witness is, nearer or farther as they move; not drawn. Blank: a silent road.",
+  trucksPerMinute: "Of which trucks and buses",
+  trafficSpeed: "Speed"
 } satisfies DecorParameterTexts

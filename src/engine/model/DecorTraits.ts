@@ -81,7 +81,7 @@ export class DecorTraits {
   static of(object: Pick<DecorObject, "kind" | "model" | "observerSide">, published?: ModelParameters): DecorParameters {
     const model = DecorTraits.drawnAsModel(object)
     return {
-      color: published?.color ?? !model,
+      color: published?.color ?? (!model && DecorTraits.hasShape(object.kind)),
       lit: published?.lit ?? DecorTraits.litByDefault(object.kind, model),
       headlights: object.kind === "vehicle",
       lights: (published?.lights ?? true) && DecorTraits.rigsFor(object.kind, published).length > 0,
@@ -94,6 +94,14 @@ export class DecorTraits {
   /** The sets of lamps that suit an object of this kind drawn as this model. */
   static rigsFor(kind: DecorKind, published?: ModelParameters): LightRig[] {
     return LightRigs.forKind(kind).filter(rig => published?.lightRigs === undefined || published.lightRigs.includes(rig.id))
+  }
+
+  /**
+   * Whether a kind is drawn as a shape of its own, which a colour paints and a model can stand for: not a road, laid on the ground with the
+   * others (see DecorRoads), nor a summit, which is the relief's.
+   */
+  static hasShape(kind: DecorKind): boolean {
+    return kind !== "road" && kind !== "peak"
   }
 
   /** Whether the object is drawn as a loaded model rather than as its built-in shape. */

@@ -1,4 +1,6 @@
 import type { MeteringMode } from "../instrument/Instrument.js"
+import { DecorRoads } from "../model/DecorRoads.js"
+import { AroundRoads } from "./AroundRoads.js"
 import type { ThermalDisplay } from "../instrument/Thermal.js"
 import { Arounds, type Around } from "../model/Around.js"
 import type { RecordingSource } from "../model/RecordingSource.js"
@@ -113,8 +115,8 @@ export interface SightingRecordingJson {
   soundTrack?: SoundTrackJson
   /** See Sighting.decor. Absent/omitted means no decor — older recordings default to []. */
   decor?: DecorObject[]
-  /** The roads the account's own plan draws — see Sighting.roads and Road.ts. Absent means none is
-   * stated, and the scene then shows only what a survey of today reports, drawn faint. */
+  /** The roads the account's own plan draws, in their older form: read into the decor as objects of the kind "road" (see DecorRoads), which
+   * is where they are written now. Never written. */
   roads?: StatedRoad[]
   /** What an investigator drew over the place, imported from their file — see Sighting.traces and
    * Trace.ts. Absent means none. */
@@ -248,7 +250,6 @@ export function plainSightingJson(sighting: Sighting, expanded = false): Sightin
     }),
     milestones: sighting.milestones.length > 0 ? sighting.milestones : undefined,
     references: sighting.references.length > 0 ? sighting.references : undefined,
-    roads: sighting.roads.length > 0 ? sighting.roads : undefined,
     traces: sighting.traces.length > 0 ? sighting.traces : undefined,
     weatherSource: sighting.weatherSource,
     instrument: sighting.instrumentId,
@@ -285,7 +286,8 @@ export function fromSightingJson(json: SightingRecordingJson): Sighting {
   const current = FormatVersion.check(json, "sighting")
   // Off first, so that nothing below has to know a value could have arrived wrapped — see
   // Provenance's own doc comment on why the wrapper lives no longer than the file does.
-  const { recording: plain, provenance } = Provenance.strip(current)
+  // The roads heard around the observer are roads of the decor now, moved with what was said of them (see AroundRoads).
+  const { recording: plain, provenance } = Provenance.strip(AroundRoads.intoDecor(current))
   const sighting = fromPlainSightingJson(plain)
   sighting.provenance = provenance
   return sighting
@@ -326,11 +328,13 @@ function fromPlainSightingJson(json: SightingRecordingJson): Sighting {
     json.id,
     json.weather,
     // A bare wall used to be a flag beside the kind of openings: read as the kind it now is, and written back so.
-    (json.decor ?? []).map(object => {
+    [...(json.decor ?? []).map(object => {
       if (!object.facade?.plain) return object
       const { plain: _plain, ...facade } = object.facade
       return { ...object, facade: { ...facade, openings: "plain" as const } }
     }),
+    // The roads of the account's own plan, in their older list beside the decor: roads of the decor now, and written back so.
+    ...DecorRoads.fromStated(json.roads)],
     // Read as the model it was, for a lookup credited to the legacy id (see OpenMeteoWeatherProvider.currentSource), and written back so.
     OpenMeteoWeatherProvider.currentSource(json.weatherSource),
     json.instrument,
@@ -346,7 +350,6 @@ function fromPlainSightingJson(json: SightingRecordingJson): Sighting {
         .find(seconds => seconds !== undefined),
     sortedMilestones(json.milestones ?? []),
     json.references ?? [],
-    json.roads ?? [],
     json.traces ?? []
   )
   // The file states an angle; the drawing has to follow it. Done here rather than in

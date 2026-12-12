@@ -1,24 +1,9 @@
 /**
- * A road the observer heard, as a witness says it: how far it was, and how busy. Not the road itself, whose line the scene may know
- * (see StatedRoad, or the survey's): what it sounds like from where they stood.
- */
-export interface AroundRoad {
-  /** How far its nearest stretch was from the observer, m. */
-  distanceM: number
-  /** How many vehicles went by on it in a minute, both ways, trucks included. */
-  vehiclesPerMinute: number
-  /** How many of them were trucks or buses. Absent: none. */
-  trucksPerMinute?: number
-  /** How fast they went, km/h. Absent: a town's 50. */
-  speedKmh?: number
-}
-
-/**
- * What was around the observer that makes a noise, as a witness can say it: either what was there at once, so many cars and people within
- * so many metres, or a road at some distance and how busy it was; or both. What the place sounds like is worked out from it (see
- * AroundNoise), and an aircraft is heard against that, as against the wind and the rain.
+ * What was around the observer that makes a noise, as a witness can say it: what was there at once, so many cars and people within so many
+ * metres. What it sounds like is worked out from it (see AroundNoise), and an aircraft is heard against that, as against the wind and the rain.
+ * A road heard at a distance is a road of the decor, which gives off its traffic (see AroundRoads, DecorNoise).
  *
- * Every figure has its provenance, at `around.cars`, `around.roads.0.distanceM` and so on: said by the witness, estimated, or assumed.
+ * Every figure has its provenance, at `around.cars` and so on: said by the witness, estimated, or assumed.
  * Absent means nothing is said, which is what every recording made before this existed gets: a quiet place (see AmbientNoise.BASE_DB_A).
  */
 export interface Around {
@@ -32,8 +17,6 @@ export interface Around {
   talking?: number
   /** The radius the cars, trucks and people were counted within, m. Absent: 200. */
   withinM?: number
-  /** The roads heard, each at its distance. */
-  roads?: AroundRoad[]
 }
 
 export class Arounds {
@@ -52,25 +35,11 @@ export class Arounds {
       const value = figure(source[key])
       if (value !== undefined) around[key] = value
     }
-    const roads = Array.isArray(source.roads) ? source.roads.flatMap(road => {
-      if (!road || typeof road !== "object") return []
-      const r = road as Record<string, unknown>
-      const distanceM = figure(r.distanceM)
-      const vehiclesPerMinute = figure(r.vehiclesPerMinute)
-      if (distanceM === undefined || vehiclesPerMinute === undefined) return []
-      const read: AroundRoad = { distanceM, vehiclesPerMinute }
-      const trucks = figure(r.trucksPerMinute)
-      if (trucks !== undefined) read.trucksPerMinute = trucks
-      const speed = figure(r.speedKmh)
-      if (speed !== undefined) read.speedKmh = speed
-      return [read]
-    }) : []
-    if (roads.length > 0) around.roads = roads
     return Object.keys(around).length > 0 ? around : undefined
   }
 
   /** Whether it says anything at all. */
   static says(around: Around | undefined): around is Around {
-    return around !== undefined && Object.keys(around).some(key => key !== "roads" || (around.roads?.length ?? 0) > 0)
+    return around !== undefined && Object.keys(around).length > 0
   }
 }

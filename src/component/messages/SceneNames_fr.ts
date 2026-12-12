@@ -154,7 +154,8 @@ export const sceneNames_fr: SceneNames = {
     observer: "Témoin",
     aircraft: "Aéronef",
     entity: "Être",
-    animal: "Animal"
+    animal: "Animal",
+    road: "Route"
   },
   // O for ouest, not W — on the scene's compass sprites and in every sentence alike.
   compassPoints: ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSO", "SO", "OSO", "O", "ONO", "NO", "NNO"],

@@ -62,7 +62,8 @@ export const sceneNames_en = {
   // Not "creature" and not "alien": the account says a being was there and says nothing about what
   // it was, which is the whole of what this project is willing to assert.
   entity: "Being",
-  animal: "Animal"
+  animal: "Animal",
+  road: "Road"
 },
   compassPoints: ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"],
   towards: (point: string) => `to the ${point}`,

@@ -2034,8 +2034,9 @@ for (int i = 0; i < ${count}; i++) {
   }
 
   static build(object: DecorObject, lit: boolean): Group {
-    // A summit is the relief's (see DecorKind "peak"): nothing to draw, only a place to name.
-    if (object.kind === "peak") {
+    // A summit is the relief's (see DecorKind "peak"): nothing to draw, only a place to name. A road is drawn on the ground with the others
+    // (see RoadSystem, DecorRoads.stated), and stands up nowhere.
+    if (object.kind === "peak" || object.kind === "road") {
       const group = new Group()
       group.name = DecorSystem.BODY_NAME
       return group
@@ -2143,6 +2144,8 @@ for (int i = 0; i < ${count}; i++) {
     if (kind === "wire") return WireGeometry.NATURAL_SIZE
     // Stated rather than measured: a terrace is laid on the ground at its own size (see fitTerrace).
     if (kind === "terrace" || kind === "wall") return { widthM: 1, lengthM: 1, heightM: 1 }
+    // Laid on the ground along its line (see DecorRoads): no stock shape, a two-lane road of the default length.
+    if (kind === "road") return { widthM: 6, lengthM: 200, heightM: 0 }
     // A crossing's bands are laid at the width of the road (see StreetFurnitureGeometry.crossing): this is a town street's, at the French minimum length.
     if (kind === "crossing") return { widthM: 6, lengthM: 2.5, heightM: StreetFurnitureGeometry.CROSSING_LIFT_M }
     // A lamp is measured as it is built: a bare bulb is a fifth of a lampshade's width, and measured as one a bulb stated a dial's size came out

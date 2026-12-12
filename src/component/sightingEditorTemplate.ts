@@ -1331,10 +1331,9 @@ input.invalid {
 }
 /* How many places matched, and the credit the data requires — quieter than the field it explains,
    same role and styling as .weather-source/.apparent-size. */
-/* What was around the observer (see AroundPanel): its counts on one wrapped line, each road on its own. */
-.around-counted, .around-road { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25em 1em; }
+/* What was around the observer (see AroundPanel): its counts on one wrapped line. */
+.around-counted { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25em 1em; }
 .around-heading { font-size: inherit; font-weight: 600; margin: 0.6em 0 0.2em; flex-basis: 100%; }
-.around-add-road { margin-top: 0.3em; }
 .place-status,
 .ground-elevation {
   min-width: 0;

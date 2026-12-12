@@ -25,7 +25,7 @@ export interface MaskAlong {
  */
 export class DecorMasks {
   /** What cannot hide anything: laid on the ground, or a line. */
-  private static readonly FLAT_KINDS: ReadonlySet<string> = new Set(["crop", "crossing", "terrace", "wire"])
+  private static readonly FLAT_KINDS: ReadonlySet<string> = new Set(["crop", "crossing", "terrace", "wire", "road"])
   private static readonly DEG_TO_RAD = Math.PI / 180
 
   private readonly bySource = new Map<string, DecorObject[]>()

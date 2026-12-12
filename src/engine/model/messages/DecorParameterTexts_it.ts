@@ -155,5 +155,14 @@ export const decorParameterTexts_it = {
   lampTemperature: "Temperatura di colore",
   lampTemperatureHint: "Quanto è calda la sua luce, in kelvin: 2700 per una lampadina, 4000 per un LED bianco, 6500 per la luce del giorno.",
   lampshade: "Paralume",
-  lampshadeHint: "In un paralume, che nasconde la lampadina e brilla sulla sua stoffa. Non spuntato: una lampadina nuda."
+  lampshadeHint: "In un paralume, che nasconde la lampadina e brilla sulla sua stoffa. Non spuntato: una lampadina nuda.",
+  traffic: "Traffico",
+  roadSurface: "Fondo",
+  paved: "Asfaltato",
+  gravel: "Ghiaia",
+  dirt: "Sterrato",
+  vehiclesPerMinute: "Veicoli al minuto",
+  vehiclesPerMinuteHint: "Tutti i veicoli che passano, nei due sensi, camion compresi. Sentiti da dove si trova il testimone, più o meno forte secondo che si avvicini o si allontani; non disegnati. Vuoto: una strada silenziosa.",
+  trucksPerMinute: "Di cui camion e autobus",
+  trafficSpeed: "Velocità"
 } satisfies DecorParameterTexts

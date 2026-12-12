@@ -5,6 +5,7 @@ import type { DecorBaseContext } from "./DecorBase.js"
 import { DecorParameterSets } from "./DecorParameterSets.js"
 import type { SaidText } from "./SaidText.js"
 import { Headlights } from "./Headlights.js"
+import { DecorTraits } from "./DecorTraits.js"
 import { Indicators } from "./Indicators.js"
 import type { DecorBaseView } from "./DecorBase.js"
 import type { IndicatorMode } from "./Indicators.js"
@@ -33,6 +34,12 @@ export class DecorBaseParameterSets {
     return (_view, context) => (context as DecorBaseContext | undefined)?.natural?.[axis]
   }
 
+  /** Whether the object is drawn as a shape of its own (see DecorTraits.hasShape): only such a one has a height and a model. */
+  private static readonly shaped: NonNullable<ParameterSpec["visibleWhen"]> = (_view, context) => {
+    const kind = (context as DecorBaseContext | undefined)?.kind
+    return kind === undefined || DecorTraits.hasShape(kind)
+  }
+
   /** Name, place, heading, colour, measures. */
   static readonly BASE: ParameterSet = {
     kind: "decor-base",
@@ -52,13 +59,15 @@ export class DecorBaseParameterSets {
       // into a field nobody measured would be a measurement invented by the form, which is the one thing this project's data refuses
       // to hold (see DecorSize).
       DecorBaseParameterSets.number("sizeM.widthM", "width", 0.1, 1000, 0.1, "m", { required: false, effective: DecorBaseParameterSets.natural("widthM") }),
-      DecorBaseParameterSets.number("sizeM.lengthM", "length", 0.1, 1000, 0.1, "m", { required: false, effective: DecorBaseParameterSets.natural("lengthM") }),
-      DecorBaseParameterSets.number("sizeM.heightM", "height", 0.1, 1000, 0.1, "m", { required: false, effective: DecorBaseParameterSets.natural("heightM") }),
+      // A road runs for kilometres; nothing else stands that long.
+      DecorBaseParameterSets.number("sizeM.lengthM", "length", 0.1, 100_000, 0.1, "m", { required: false, effective: DecorBaseParameterSets.natural("lengthM") }),
+      DecorBaseParameterSets.number("sizeM.heightM", "height", 0.1, 1000, 0.1, "m", { required: false, effective: DecorBaseParameterSets.natural("heightM"), visibleWhen: DecorBaseParameterSets.shaped }),
       {
         // The catalogue's models for the kind, drawn in a window of pictures (the editor turns the choice into one). The empty choice is the
         // kind's default model where it has one, and the built-in shape where it does not; a model at an address is no choice of the list.
         type: "choice", key: "model.id", label: "n3DModel", choices: [],
         empty: "noModelBuiltInShape",
+        visibleWhen: DecorBaseParameterSets.shaped,
         optionsOf: (_view, context) => [...((context as DecorBaseContext | undefined)?.models ?? [])],
         effective: (_view, context) => (context as DecorBaseContext | undefined)?.defaultModelId
       }

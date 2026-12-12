@@ -155,7 +155,8 @@ export const sceneNames_es: SceneNames = {
     observer: "Testigo",
     aircraft: "Aeronave",
     entity: "Ser",
-    animal: "Animal"
+    animal: "Animal",
+    road: "Carretera"
   },
   // O for oeste, as on a Spanish compass.
   compassPoints: ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSO", "SO", "OSO", "O", "ONO", "NO", "NNO"],

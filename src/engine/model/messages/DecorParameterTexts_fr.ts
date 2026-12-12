@@ -155,5 +155,14 @@ export const decorParameterTexts_fr = {
   lampTemperature: "Température de couleur",
   lampTemperatureHint: "La chaleur de sa lumière, en kelvins : 2700 pour une ampoule, 4000 pour une LED blanche, 6500 pour la lumière du jour.",
   lampshade: "Abat-jour",
-  lampshadeHint: "Dans un abat-jour, qui cache l'ampoule et luit sur sa toile. Décoché : une ampoule nue."
+  lampshadeHint: "Dans un abat-jour, qui cache l'ampoule et luit sur sa toile. Décoché : une ampoule nue.",
+  traffic: "Circulation",
+  roadSurface: "Revêtement",
+  paved: "Goudronné",
+  gravel: "Gravier",
+  dirt: "Terre",
+  vehiclesPerMinute: "Véhicules par minute",
+  vehiclesPerMinuteHint: "Tous les véhicules qui passent, dans les deux sens, camions compris. Entendus depuis là où est le témoin, plus ou moins fort selon qu'il s'approche ou s'éloigne ; non dessinés. Vide : une route silencieuse.",
+  trucksPerMinute: "Dont camions et bus",
+  trafficSpeed: "Vitesse"
 } satisfies DecorParameterTexts

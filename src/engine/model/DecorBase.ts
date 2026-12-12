@@ -8,6 +8,7 @@ import { Engine } from "./Engine.js"
 import { LightRigs } from "./LightRig.js"
 import type { SaidText } from "./SaidText.js"
 import type { SaidPosition } from "./SaidPosition.js"
+import { DecorRoads } from "./DecorRoads.js"
 
 /** What the editor knows about the object on show, which the object alone cannot say. */
 export interface DecorBaseContext {
@@ -183,6 +184,8 @@ export class DecorBase {
     }
     const placed: DecorObject = { ...decor, eastM: view.eastM, northM: view.northM, headingDeg, saidPosition: view.saidPosition }
     if (!placed.saidPosition) delete placed.saidPosition
+    // A road that bends goes with its place, its line moved and turned with it (see DecorRoads).
+    if (decor.path) placed.path = DecorRoads.carried(decor.path, decor, placed)
     return placed
   }
 }

@@ -228,7 +228,6 @@
  "Licence name as its author states it, e.g.": "Le nom de la licence tel que l'énonce son auteur, par exemple",
  "Where it came from, so the claim can be checked.": "D'où il vient, pour que l'affirmation puisse être vérifiée.",
  "The survey this object was taken from, by the id of its provider (\"ign-lidar-hd\"), when the author did not place it by hand: the trees the editor plants from a canopy survey (see CanopyProvider).": "Le relevé dont cet objet est tiré, par l'identifiant de son fournisseur (\"ign-lidar-hd\"), quand l'auteur ne l'a pas placé à la main : les arbres que l'éditeur plante d'après un relevé de la canopée (voir CanopyProvider).",
- "The roads the account's own plan draws — see Sighting.roads and Road.ts.": "Les routes que dessine le plan du récit lui-même : voir Sighting.roads et Road.ts.",
  "What the account calls it, where it calls it anything.": "Comment le récit l'appelle, s'il lui donne un nom.",
  "Carriageway width, metres.": "Largeur de la chaussée, en mètres.",
  "The centre line, in metres east and north of the observer's place at t=0.": "L'axe, en mètres vers l'est et le nord du lieu du témoin à t=0.",
@@ -280,9 +279,6 @@
  "People at once within `withinM`.": "Le nombre de personnes à la fois en deçà de `withinM`.",
  "How many of those people were talking.": "Combien de ces personnes parlaient.",
  "The radius the cars, trucks and people were counted within, m.": "Le rayon dans lequel ont été comptés voitures, camions et gens, en m.",
- "The roads heard, each at its distance.": "Les routes qu'on entend, chacune à sa distance.",
- "How far its nearest stretch was from the observer, m.": "À quelle distance du témoin était son tronçon le plus proche, en m.",
- "How many vehicles went by on it in a minute, both ways, trucks included.": "Combien de véhicules y passaient par minute, dans les deux sens, camions compris.",
  "How many of them were trucks or buses.": "Combien d'entre eux étaient des camions ou des bus.",
  "How fast they went, km/h.": "À quelle vitesse ils allaient, en km/h.",
  "Whether the map of where the observer stood starts open — see Sighting.observerMap.": "Si la carte de l'endroit où se tenait le témoin est ouverte au départ : voir Sighting.observerMap.",
@@ -783,5 +779,13 @@
  "How long it is computed for from when it is let out (or from the recording's start), s: 900 when absent.": "Pendant combien de temps il est calculé à partir de son lâcher (ou du début de l'enregistrement), en s : 900 par défaut.",
  "The seed its gusts and its strays are drawn from: the same seed, the same flight.": "La graine d'où sont tirés ses rafales et ses écarts : même graine, même vol.",
  "The phenomena of the account it claims to be, the kite and its lanterns together (see BodyJson.ensemble).": "Les phénomènes du récit qu'il prétend être, le cerf-volant et ses lanternes ensemble (voir BodyJson.ensemble).",
- "The phenomenon of the account each claims to be, the kite first, then each lantern from the kite down, instead of `explains`.": "Le phénomène du récit que chacun prétend être, le cerf-volant d'abord, puis chaque lanterne en descendant, au lieu de `explains`."
+ "The phenomenon of the account each claims to be, the kite first, then each lantern from the kite down, instead of `explains`.": "Le phénomène du récit que chacun prétend être, le cerf-volant d'abord, puis chaque lanterne en descendant, au lieu de `explains`.",
+ "The roads the account's own plan draws, in their older form: read into the decor as objects of the kind \"road\" (see DecorRoads), which is where they are written now.": "Les routes que dessine le plan du compte rendu, sous leur ancienne forme : lues dans le décor comme des objets du type \"road\" (voir DecorRoads), où elles sont désormais écrites.",
+ "Kind \"road\": its centre line, in metres east and north of the observer's place at t=0, when it bends.": "Pour le type \"road\" : son axe, en mètres à l'est et au nord du lieu du témoin à t=0, quand elle tourne.",
+ "Kind \"road\": what it is built of, which decides how it is drawn.": "Pour le type \"road\" : son revêtement, qui décide de la façon dont elle est dessinée.",
+ "Where this object comes from, when a document says so: the plan, the report it was read off.": "D'où vient cet objet, quand un document le dit : le plan, le rapport d'où il a été relevé.",
+ "The traffic along it: a road's, or any line's.": "La circulation qui la parcourt : celle d'une route, ou de toute ligne.",
+ "Its sound power, dB(A), when it is said directly: a generator, a pump, a crowd.": "Sa puissance sonore, en dB(A), quand elle est dite directement : un groupe électrogène, une pompe, une foule.",
+ "What the object gives off by itself, as a black box: what it is made of inside (the cars on a road, the people in a crowd) is not drawn one by one, and what they give off together is said of the object.": "Ce que l'objet émet de lui-même, en boîte noire : ce qui le compose (les voitures sur une route, les gens d'une foule) n'est pas dessiné un à un, et ce qu'ils émettent ensemble est dit de l'objet.",
+ "How many vehicles went by in a minute, both ways, trucks included.": "Combien de véhicules passaient en une minute, dans les deux sens, camions compris."
 }

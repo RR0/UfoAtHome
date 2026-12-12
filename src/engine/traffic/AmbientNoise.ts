@@ -1,6 +1,5 @@
 import { SoundInAir } from "./SoundInAir.js"
-import type { Around } from "../model/Around.js"
-import { AroundNoise } from "./AroundNoise.js"
+import { HeardNoises, type HeardNoise } from "./HeardNoise.js"
 
 /** What of the weather makes noise: the wind, and what falls. */
 export interface NoisyWeather {
@@ -13,8 +12,8 @@ export interface NoisyWeather {
  * The noise of the place an aircraft is heard against: how loud it is, dB(A), and how loud the scene's own bed of weather sound is played, so
  * that an aircraft is played in the proportion to it that the physics says.
  *
- * The WEATHER makes it — a wind in the trees, rain on the ground and the leaves — and what is AROUND, when the recording says (see Around):
- * cars, trucks, people talking, roads, worked out by AroundNoise. The weather's figures are those reported of such noises, not measurements of
+ * The WEATHER makes it — a wind in the trees, rain on the ground and the leaves — and what is HEARD of the things that make a noise where
+ * the witness is (see HeardNoise): the decor's (DecorNoise: a road's traffic), and what is counted around (AroundNoise). The weather's figures are those reported of such noises, not measurements of
  * any place, and the base is a quiet rural night (30 dB(A)): a place's own noise is told and not guessed.
  */
 export class AmbientNoise {
@@ -52,8 +51,8 @@ export class AmbientNoise {
   private static readonly WIND_BED_FULL_MS = 20
 
   /** The ambient noise of that weather, dB(A): the base, and the wind and what falls added to it as energies. */
-  static dbA(weather: NoisyWeather, around?: Around): number {
-    const levels = [AmbientNoise.BASE_DB_A, AmbientNoise.along(AmbientNoise.WIND_DB_A, weather.windSpeed), AroundNoise.dbA(around)].filter(Number.isFinite)
+  static dbA(weather: NoisyWeather, heard?: HeardNoise): number {
+    const levels = [AmbientNoise.BASE_DB_A, AmbientNoise.along(AmbientNoise.WIND_DB_A, weather.windSpeed), HeardNoises.dbA(heard)].filter(Number.isFinite)
     // Snow falls in silence (see WeatherAudio): only its wind carries.
     if (weather.precipitationType === "rain" || weather.precipitationType === "hail") levels.push(AmbientNoise.along(AmbientNoise.RAIN_DB_A, weather.precipitationIntensity))
     return 10 * Math.log10(levels.filter(level => level > 0).reduce((sum, level) => sum + 10 ** (level / 10), 0))
@@ -73,8 +72,8 @@ export class AmbientNoise {
    * as far as the scene's ears are concerned, or a faint minimum where there is none. So an aircraft is no louder against the weather than its
    * level over the weather's says.
    */
-  static referenceAmplitude(weather: NoisyWeather, around?: Around): number {
-    return Math.max(Math.hypot(AmbientNoise.BED_RMS * AmbientNoise.bedVolume(weather), AmbientNoise.aroundReference(around)), AmbientNoise.MINIMUM_REFERENCE)
+  static referenceAmplitude(weather: NoisyWeather, heard?: HeardNoise): number {
+    return Math.max(Math.hypot(AmbientNoise.BED_RMS * AmbientNoise.bedVolume(weather), AmbientNoise.aroundReference(heard)), AmbientNoise.MINIMUM_REFERENCE)
   }
 
   /**
@@ -82,8 +81,8 @@ export class AmbientNoise {
    * what is around stands over the base. So an aircraft over a town is played as loud as the same aircraft over a field: what changes is what it
    * stands against, and what is masked.
    */
-  private static aroundReference(around: Around | undefined): number {
-    const level = AroundNoise.dbA(around)
+  private static aroundReference(heard: HeardNoise | undefined): number {
+    const level = HeardNoises.dbA(heard)
     if (!Number.isFinite(level) || level <= AmbientNoise.BASE_DB_A) return 0
     return AmbientNoise.MINIMUM_REFERENCE * 10 ** ((level - AmbientNoise.BASE_DB_A) / 20)
   }
@@ -94,16 +93,16 @@ export class AmbientNoise {
    * reference itself, ten decibels over what an aircraft of its level would be: heard on the demo of Gonesse (2025-12-30), a hiss "too loud all
    * the time", louder than the airliner a kilometre off. The vehicles alone: the voices are in the level heard, not in what the bed plays.
    */
-  static aroundBedRms(around: Around | undefined): number {
+  static aroundBedRms(heard: HeardNoise | undefined): number {
     if (!AmbientNoise.AROUND_BED_PLAYED) return 0
-    const level = AroundNoise.dbA(around, false)
+    const level = HeardNoises.vehiclesDbA(heard)
     if (!Number.isFinite(level) || level <= AmbientNoise.BASE_DB_A) return 0
     return Math.min(AmbientNoise.BED_RMS, AmbientNoise.MINIMUM_REFERENCE * 10 ** ((level - AmbientNoise.BASE_DB_A - AmbientNoise.HEADROOM_DB) / 20))
   }
 
   /** Whether the scene plays a bed of the ambient noise, which masks a faint aircraft as the air does (see TrafficSound.expandUnderKnee). */
-  static bedPlays(weather: NoisyWeather, around?: Around): boolean {
-    return AmbientNoise.bedVolume(weather) > 0 || AmbientNoise.aroundBedRms(around) > 0
+  static bedPlays(weather: NoisyWeather, heard?: HeardNoise): boolean {
+    return AmbientNoise.bedVolume(weather) > 0 || AmbientNoise.aroundBedRms(heard) > 0
   }
 
   /**
@@ -111,15 +110,15 @@ export class AmbientNoise {
    * weather in an outdoor noise's shape, more in the lows, and the vehicles around in their own, CNOSSOS-EU's, whose most is from 500 Hz to
    * 2 kHz. A road masks an aircraft's mids and leaves its rumble; the old single shape, all lows, took the rumble away first.
    */
-  static shapeDb(weather: NoisyWeather, around?: Around): number[] {
-    const all = 10 ** (AmbientNoise.dbA(weather, around) / 10)
-    const vehiclesLevel = AroundNoise.dbA(around, false)
+  static shapeDb(weather: NoisyWeather, heard?: HeardNoise): number[] {
+    const all = 10 ** (AmbientNoise.dbA(weather, heard) / 10)
+    const vehiclesLevel = HeardNoises.vehiclesDbA(heard)
     const vehicles = Number.isFinite(vehiclesLevel) ? 10 ** (vehiclesLevel / 10) : 0
     // What is neither the weather nor the vehicles is the voices, taken in the outdoor shape.
     const outdoor = Math.max(0, all - vehicles)
     const base = AmbientNoise.OUTDOOR_SHAPE_DB
     const baseTotal = 10 ** (SoundInAir.sumDb(base) / 10)
-    const shape = AroundNoise.vehicleShape(around)
+    const shape = HeardNoises.vehicleShape(heard)
     const aWeighted = shape?.map((amplitude, band) => amplitude * amplitude * 10 ** (SoundInAir.aWeightingDb(SoundInAir.OCTAVES[band]) / 10))
     const aTotal = aWeighted?.reduce((sum, energy) => sum + energy, 0) ?? 1
     const energies = SoundInAir.OCTAVES.map((_, band) => outdoor * 10 ** (base[band] / 10) / baseTotal + (aWeighted ? vehicles * aWeighted[band] / aTotal : 0))
@@ -127,9 +126,9 @@ export class AmbientNoise {
     return energies.map(energy => 10 * Math.log10(energy / total))
   }
 
-  /** The octave proportions the bed of what is around is played in (see AroundNoise.vehicleShape); none when no vehicle is said. */
-  static aroundBedShape(around: Around | undefined): number[] | undefined {
-    return AroundNoise.vehicleShape(around)
+  /** The octave proportions the bed of what is around is played in (see HeardNoises.vehicleShape); none when no vehicle is said. */
+  static aroundBedShape(heard: HeardNoise | undefined): number[] | undefined {
+    return HeardNoises.vehicleShape(heard)
   }
 
   /** Linear reading of a table, held at its ends. */
