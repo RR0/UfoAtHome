@@ -5799,7 +5799,8 @@ export class SceneRenderer {
    */
   render(): void {
     if (this.restatingExposure) return
-    this.sceneVersion++
+    // A change of the view alone leaves the world the eye's probe photographed as it was (see turningView).
+    if (this.viewTurning === 0) this.sceneVersion++
     this.frameDirty = true
     // A change, which the ambient motions (see animate) are not: see AdaptiveResolution.noteChange.
     this.resolution.noteChange(performance.now())
@@ -5812,6 +5813,24 @@ export class SceneRenderer {
       this.flushFrameId = null
       this.drawIfDirty()
     })
+  }
+
+  /** How many turningView calls are under way: see render. */
+  private viewTurning = 0
+
+  /**
+   * Runs `change`, which only turns the view or narrows its field (a reader looking round, or magnifying, from the witness's place): what it
+   * asks to draw is drawn, but the world round the eye is the one its probe already photographed, all round and from the same place. Each
+   * draw a turn asks for made it out of date, and its next photograph and measure (six renders of the scene and a wait for the card, 50 ms
+   * over an airliner's clouds) came four times a second: a drag round Duboc's sky jerked at forty frames a second.
+   */
+  turningView(change: () => void): void {
+    this.viewTurning++
+    try {
+      change()
+    } finally {
+      this.viewTurning--
+    }
   }
 
   /** Draws the frame that render() asked for, if any — the single place the scene is drawn from

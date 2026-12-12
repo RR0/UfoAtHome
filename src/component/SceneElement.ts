@@ -1509,7 +1509,8 @@ export class SceneElement extends HTMLElement {
       horizonPointAt: azimuthDeg => this.horizonPointAt(azimuthDeg),
       directionAt: (ndcX, ndcY) => this.directionAt(ndcX, ndcY),
       compassPoint: azimuthDeg => this.naming.point(azimuthDeg),
-      setUnclipped: unclipped => this.sceneRenderer.setUnclipped(unclipped)
+      setUnclipped: unclipped => this.sceneRenderer.setUnclipped(unclipped),
+      turningView: change => this.sceneRenderer.turningView(change)
     }
     this.shadow.getElementById("ufo-slot")!.replaceWith(this.ufoElement)
     // The credits: this element lists them behind its own button (see ownCredits), so the map
@@ -1816,11 +1817,14 @@ export class SceneElement extends HTMLElement {
   /** Turns the 3D view and the overlay painted on it together — one is the observer's field of view
    * and the other is what they saw in it, so they cannot be aimed separately. */
   private setLookOffset(yawDeg: number, pitchDeg: number): void {
-    this.sceneRenderer.setLookOffset(yawDeg, pitchDeg)
-    this.ufoElement.setLookOffset(yawDeg, pitchDeg)
-    // The scene repaints from its own tick; asking for the pose again is what makes the turn happen
-    // now rather than at whatever the next one would have been.
-    this.updateAstronomy(this.lastTimeMs)
+    // The view turns, the world stays: see SceneRenderer.turningView.
+    this.sceneRenderer.turningView(() => {
+      this.sceneRenderer.setLookOffset(yawDeg, pitchDeg)
+      this.ufoElement.setLookOffset(yawDeg, pitchDeg)
+      // The scene repaints from its own tick; asking for the pose again is what makes the turn happen
+      // now rather than at whatever the next one would have been.
+      this.updateAstronomy(this.lastTimeMs)
+    })
   }
 
   /** Passthrough to SceneRenderer.setIndoorLook — see its own doc comment. `SightingEditorElement`

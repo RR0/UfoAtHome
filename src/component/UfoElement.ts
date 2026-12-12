@@ -2594,7 +2594,9 @@ export class UfoElement extends HTMLElement {
         get magnification() {
           return element.currentSighting.magnification
         },
-        magnify: factor => this.setMagnification(factor),
+        // Magnified, the view narrows and the world stays: see InspectionScene.turningView.
+        magnify: factor => this.inspectionScenery?.turningView
+          ? this.inspectionScenery.turningView(() => this.setMagnification(factor)) : this.setMagnification(factor),
         messages: () => this.messages,
         language: () => this.messagesLanguage ?? "en",
         ended: () => this.inspectionEnded()

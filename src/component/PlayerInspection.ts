@@ -21,6 +21,8 @@ export interface InspectionScene {
   compassPoint(azimuthDeg: number): string
   /** Shows the picture without what the device's exposure burns out, or as the device took it (see SceneRenderer.setUnclipped). */
   setUnclipped(unclipped: boolean): void
+  /** Runs `change`, which only turns the view or narrows its field: the world round the witness stays as it was (see SceneRenderer.turningView). */
+  turningView?(change: () => void): void
 }
 
 /** What the player lends an inspection (see UfoElement.toggleInspection). */

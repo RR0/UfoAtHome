@@ -286,6 +286,25 @@ describe("scene playback resource reuse", () => {
   })
 })
 
+describe("a view turned, the world unchanged", () => {
+  // A probe is photographed again when the scene's version has moved (see Reflections.refresh): a reader dragging round Duboc's sky made
+  // it six renders and a wait for the card four times a second, the drag jerking at a frame of a tenth of a second.
+  it("draws a turn of the view without making the eye's photograph of the world out of date", () => {
+    const scene = Object.assign(renderer(), { viewTurning: 0, sceneVersion: 0, frameDirty: false, suspended: true, restatingExposure: false,
+      resolution: { noteChange(): void {} } }) as unknown as { render(): void, turningView(change: () => void): void, sceneVersion: number, frameDirty: boolean }
+    scene.render()
+    expect(scene.sceneVersion).toBe(1)
+    scene.frameDirty = false
+    scene.turningView(() => { scene.render(); scene.render() })
+    expect(scene.sceneVersion).toBe(1)
+    expect(scene.frameDirty).toBe(true)
+    // Once turned, a change is the world's again, even after a turn that threw.
+    expect(() => scene.turningView(() => { throw new Error("turn") })).toThrow("turn")
+    scene.render()
+    expect(scene.sceneVersion).toBe(2)
+  })
+})
+
 describe("the beams of the vehicles", () => {
   function withBeams() {
     const r = renderer()
