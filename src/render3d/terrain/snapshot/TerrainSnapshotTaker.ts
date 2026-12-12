@@ -21,6 +21,14 @@ import { SKY_EVENT_SOURCES } from "../../../modules/sky-events/skyEventSources.j
 import { SkyEventKinds } from "../../../modules/sky-events/SkyEventKind.js"
 
 /** Where each group is taken from: the sources the scene asks live. */
+/** How a network is taken: as far round each patch as the scene asks it (radiusOf), asked of its source, and kept to a square. */
+interface VectorAsking<P, T> {
+  radiusOf: (patchRadiusM: number) => number
+  ask: (provider: P, bounds: GeoBounds) => Promise<T[]>
+  within: (item: T, bounds: GeoBounds) => boolean
+  contemporary?: (provider: P) => boolean
+}
+
 export interface SnapshotSources {
   elevation: ElevationProvider
   /** Its credit, as its licence words it (see ELEVATION_SOURCES): the elevation providers have none of their own. */
@@ -47,6 +55,19 @@ export interface SnapshotAnnex {
  * (see Snapshots).
  */
 export class TerrainSnapshotTaker {
+  /**
+   * Metres a square asked for already may fall short of the one a next patch asks, and still answer it: the centre of a witness's patches
+   * drifts by a few metres as they climb (the eye moves over the ground it stands on), and a sliver this wide at 1.5 km is out of sight.
+   */
+  private static readonly SAME_SQUARE_M = 25
+
+  /** `bounds` grown by `metres` on every side. */
+  private static grown(bounds: GeoBounds, metres: number): GeoBounds {
+    const dLat = metres / 111_320
+    const dLng = metres / (111_320 * Math.cos((bounds.north + bounds.south) / 2 * Math.PI / 180))
+    return { north: bounds.north + dLat, south: bounds.south - dLat, east: bounds.east + dLng, west: bounds.west - dLng }
+  }
+
   /** The playhead's step through the recording while the patches are worked out: 100 ms is 3 m at motorway speed, nothing next to 150. */
   private static readonly STEP_MS = 100
 
@@ -160,15 +181,26 @@ export class TerrainSnapshotTaker {
       }
       case "roads":
         // As far round each patch as the scene asks them (see TerrainReach.ROADS_SEEN_M), which finds them inside the patch.
-        return TerrainSnapshotTaker.vector(sources.roads, patches, takenOn, report,
-          (provider, patch) => provider.getRoads(SnapshotPatches.boundsOf({ ...patch, radiusM: TerrainReach.roadsRadiusFor(patch.radiusM) })), provider => provider.contemporary)
+        return TerrainSnapshotTaker.vector(sources.roads, patches, takenOn, report, {
+          radiusOf: radiusM => TerrainReach.roadsRadiusFor(radiusM),
+          ask: (provider, bounds) => provider.getRoads(bounds),
+          within: (way, bounds) => SnapshotPatches.touches(way.points, bounds),
+          contemporary: provider => provider.contemporary
+        })
       // As far as the scene asks them, which is no further than a patch on the ground ever reached (see TerrainReach.networkRadiusFor).
       case "water":
-        return TerrainSnapshotTaker.vector(sources.water, patches, takenOn, report,
-          (provider, patch) => provider.getWater(SnapshotPatches.boundsOf({ ...patch, radiusM: TerrainReach.networkRadiusFor(patch.radiusM) })))
+        return TerrainSnapshotTaker.vector(sources.water, patches, takenOn, report, {
+          radiusOf: radiusM => TerrainReach.networkRadiusFor(radiusM),
+          ask: (provider, bounds) => provider.getWater(bounds),
+          within: (surface, bounds) => surface.rings.some(ring => SnapshotPatches.touches(ring, bounds))
+        })
       case "railways":
-        return TerrainSnapshotTaker.vector(sources.railways, patches, takenOn, report,
-          (provider, patch) => provider.getRailways(SnapshotPatches.boundsOf({ ...patch, radiusM: TerrainReach.networkRadiusFor(patch.radiusM) })), provider => provider.contemporary)
+        return TerrainSnapshotTaker.vector(sources.railways, patches, takenOn, report, {
+          radiusOf: radiusM => TerrainReach.networkRadiusFor(radiusM),
+          ask: (provider, bounds) => provider.getRailways(bounds),
+          within: (line, bounds) => SnapshotPatches.touches(line.points, bounds),
+          contemporary: provider => provider.contemporary
+        })
     }
   }
 
@@ -207,15 +239,23 @@ export class TerrainSnapshotTaker {
    */
   private static async vector<P extends { attribution: string }, T>(
     provider: P | undefined, patches: readonly SnapshotPatch[], takenOn: string, report: (done: number) => void,
-    ask: (provider: P, patch: SnapshotPatch) => Promise<T[]>, contemporary?: (provider: P) => boolean
+    how: VectorAsking<P, T>
   ): Promise<SnapshotAnnex | undefined> {
     if (!provider) return undefined
+    const { radiusOf, ask, within, contemporary } = how
     const taken: SnapshotVectorPatch<T>[] = []
+    const answered: { bounds: GeoBounds, items: T[] }[] = []
     for (const [i, patch] of patches.entries()) {
       // On every patch the scene lays them on (see SceneRenderer.buildRoads), whatever its width: someone at a window has a patch past 5 km.
       if (SnapshotPatches.networked(patch)) {
         try {
-          taken.push({ ...patch, items: await ask(provider, patch) })
+          const bounds = SnapshotPatches.boundsOf({ ...patch, radiusM: radiusOf(patch.radiusM) })
+          // A witness climbing down a ladder has a patch every few metres of height, all round the same spot: what was asked for one serves the
+          // next when its square holds this one's, but for a sliver at its edge (see SAME_SQUARE_M), and the source is asked once, not eighteen times.
+          const wider = answered.find(answer => SnapshotPatches.contains(TerrainSnapshotTaker.grown(answer.bounds, TerrainSnapshotTaker.SAME_SQUARE_M), bounds))
+          const items = wider ? wider.items.filter(item => within(item, bounds)) : await ask(provider, bounds)
+          if (!wider) answered.push({ bounds, items })
+          taken.push({ ...patch, items })
         } catch (error) {
           console.warn("Not snapshots for a patch:", error)
         }

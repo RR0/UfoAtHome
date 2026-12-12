@@ -231,6 +231,18 @@ describe("TerrainSnapshotTaker.plan, someone flying", () => {
     expect(annex?.answered).toBe(1)
     expect(asked[0]).toBeCloseTo(1500, -1)
   })
+
+  it("asks the source once for patches round the same spot, each keeping the ways that reach into its own square", async () => {
+    const near: RoadWay = { id: "near", surface: "paved", widthM: 6, points: [SILLY, { lat: SILLY.lat + 0.001, lng: SILLY.lng }] }
+    const edge: RoadWay = { id: "edge", surface: "paved", widthM: 6, points: [{ lat: SILLY.lat + 0.012, lng: SILLY.lng }, { lat: SILLY.lat + 0.013, lng: SILLY.lng }] }
+    const roads = { attribution: "r", contemporary: true, getRoads: vi.fn(async () => [near, edge]) }
+    const drifted = localMetersToGeo(0, -5, SILLY.lat, SILLY.lng)
+    const patches = [{ ...SILLY, radiusM: 4000 }, { lat: drifted.lat, lng: drifted.lng, radiusM: 3000 }, { ...SILLY, radiusM: 900 }]
+    const annex = await TerrainSnapshotTaker.freeze("roads", standing(), patches, { roads } as never)
+    expect(roads.getRoads).toHaveBeenCalledTimes(1)
+    const data = JSON.parse(new TextDecoder().decode(annex!.bytes))
+    expect(data.patches.map((patch: { at: number[] }) => patch.at.length)).toEqual([2, 2, 1])
+  })
 })
 
 describe("SnapshotUpperAirProvider", () => {

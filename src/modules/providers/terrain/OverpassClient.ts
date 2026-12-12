@@ -12,6 +12,10 @@ export interface OverpassResponse {
   }[]
   /** What the answer is of: the day of the OpenStreetMap data behind it. */
   osm3s?: { timestamp_osm_base?: string }
+  /** A refusal answered 200: an instance that banned the address says so here, with no elements. */
+  error?: string
+  /** A note on the answer: "runtime error: ..." when the query ran out of time or memory, and the elements are then only some or none. */
+  remark?: string
 }
 
 export interface OverpassClientOptions {
@@ -127,8 +131,16 @@ export class OverpassClient {
           // An instance that hangs is no answer: past the query's own timeout, it is let go and the next one asked.
           const response = await this.fetchImpl(`${endpoint}?data=${encodeURIComponent(query)}`, { signal: AbortSignal.timeout(OverpassClient.HANG_MS) })
           if (response.ok) {
-            OverpassClient.resting.delete(endpoint)
-            return (await response.json()) as OverpassResponse
+            const body = (await response.json()) as OverpassResponse
+            const refusal = OverpassClient.refusalIn(body)
+            if (!refusal) {
+              OverpassClient.resting.delete(endpoint)
+              return body
+            }
+            // A 200 that is no answer (a ban, a query run out of time) read as one froze a scene with no roads: the next instance is asked.
+            last = new Error(`${new URL(endpoint).host} refused (${refusal})`)
+            OverpassClient.rest(endpoint)
+            break
           }
           last = new Error(`${new URL(endpoint).host} refused (${response.status})`)
           if (response.status !== 429 && response.status !== 504) {
@@ -148,6 +160,14 @@ export class OverpassClient {
       }
     }
     throw last ?? new Error("No Overpass instance answered")
+  }
+
+  /** Why a 200 answer is none, or undefined when it is one: an error in place of elements, or elements cut short by a runtime error. */
+  static refusalIn(body: OverpassResponse): string | undefined {
+    if (body.error) return body.error
+    if (!Array.isArray(body.elements)) return "no elements"
+    if (body.remark && /runtime error/i.test(body.remark)) return body.remark
+    return undefined
   }
 
   /** `endpoints` in their order, those resting after the others: still asked, last, when no other answers. */

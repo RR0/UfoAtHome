@@ -32,6 +32,20 @@ describe("OverpassClient", () => {
     expect(answer.elements).toHaveLength(1)
   })
 
+  it("takes a 200 that is no answer for a refusal, a ban or a query run out of time, and asks the next instance", async () => {
+    const answers = [
+      { error: "Your queries are permanently banned from this instance." },
+      { elements: [], remark: "runtime error: Query timed out in \"query\" at line 1 after 31 seconds." },
+      { elements: [{ type: "node", id: 1, lat: 48.895, lon: 2.2, tags: { highway: "street_lamp" } }] }
+    ]
+    const fetchImpl = vi.fn(async () => new Response(JSON.stringify(answers.shift()))) as unknown as typeof fetch
+    const endpoints = ["https://a.example/api/interpreter", "https://b.example/api/interpreter", "https://c.example/api/interpreter"]
+    const answer = await new OverpassClient({ fetchImpl, endpoints }).query(NANTERRE)
+    expect(answer.elements).toHaveLength(1)
+    expect(fetchImpl).toHaveBeenCalledTimes(3)
+    expect(OverpassClient.refusalIn({ elements: [] })).toBeUndefined()
+  })
+
   it("asks an instance that did not answer last for a while, then first again", async () => {
     const asked: string[] = []
     const fetchImpl = vi.fn(async (url: string) => {
