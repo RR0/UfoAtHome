@@ -815,7 +815,6 @@ export class SightingEditorElement extends HTMLElement {
   private readonly labelDuration: HTMLElement
   private readonly placeSourceRow: HTMLElement
   private readonly weatherSourceRow: HTMLElement
-  private readonly terrainSourceRows: HTMLElement
   /** Which entry of each registry is live — held here rather than read back off the pickers so
    * rebuilding the rows (a language change) can restore the selection. */
   private readonly chosenSourceId = new Map<string, string>()
@@ -970,7 +969,6 @@ export class SightingEditorElement extends HTMLElement {
   private paramSummarySignature = ""
   private readonly labelShapeGroup: HTMLElement
   private readonly labelTemporalGroup: HTMLElement
-  private readonly labelLocationGroup: HTMLElement
   private readonly labelObservationGroup: HTMLElement
   private readonly labelObserverGroup: HTMLElement
   private readonly labelWeatherGroup: HTMLElement
@@ -1708,7 +1706,6 @@ export class SightingEditorElement extends HTMLElement {
     this.labelDuration = this.shadow.getElementById("label-duration")!
     this.placeSourceRow = this.shadow.getElementById("place-source-row")!
     this.weatherSourceRow = this.shadow.getElementById("weather-source-row")!
-    this.terrainSourceRows = this.shadow.getElementById("terrain-source-rows")!
     this.labelPlaceName = this.shadow.getElementById("label-place-name")!
     this.labelPlaceMatch = this.shadow.getElementById("label-place-match")!
     this.labelPosition = this.shadow.getElementById("label-position")!
@@ -1868,7 +1865,6 @@ export class SightingEditorElement extends HTMLElement {
     })
     this.shadow.getElementById("file-ask-stop")!.addEventListener("click", () => this.stopReadingWeather())
     this.shadow.getElementById("file-ask-keep")!.addEventListener("click", () => this.keepReadingWeather())
-    this.labelLocationGroup = this.shadow.getElementById("label-location-group")!
     this.labelObservationGroup = this.shadow.getElementById("label-observation-group")!
     this.labelObserverGroup = this.shadow.getElementById("label-observer-group")!
     this.labelWeatherGroup = this.shadow.getElementById("label-weather-group")!
@@ -4133,7 +4129,13 @@ export class SightingEditorElement extends HTMLElement {
     this.fillWeatherProvider()
     this.sourcePickers(this.shadow.getElementById("weather-source-rows")!, "weather-source-kind", "weather", [
       ["weather", this.messages.fileItemWeather, this.shadow.getElementById("weather-picker")!],
-      ["upper-air", this.messages.snapshotUpperAir, this.sourcePicker("upper-air", UPPER_AIR_SOURCES, () => undefined, this.groupChoice(["upperAir"]))]
+      ["upper-air", this.messages.snapshotUpperAir, this.sourcePicker("upper-air", UPPER_AIR_SOURCES, () => undefined, this.groupChoice(["upperAir"]))],
+      // With the night sky it gives, which is in this group: there is no group of the place any more.
+      ["light-pollution", this.messages.fileItemLightPollution, this.sourcePicker("light-pollution", LIGHT_POLLUTION_SOURCES, source => {
+        this.lightPollutionProvider = source.create()
+        this.refreshSourceCredits()
+        this.scheduleLightPollutionLookup()
+      }, this.sectionChoice("lightPollution", () => this.scheduleLightPollutionLookup()))]
     ])
     this.lightPollutionSourceRow.replaceChildren(document.createTextNode(`${this.messages.according} `),
       SightingEditorElement.creditLink(dataSourceById(LIGHT_POLLUTION_SOURCES, this.chosenSourceId.get("light-pollution"))))
@@ -4147,30 +4149,24 @@ export class SightingEditorElement extends HTMLElement {
         })
       })
     )
-    // The data of the place, one kind at a time: which kind, then where it is read from (its source, or the recording's file).
-    this.sourcePickers(this.terrainSourceRows, "source-kind", "location", [
+    this.shadow.getElementById("label-aircraft-source")!.textContent = this.messages.sourceAircraft
+    this.shadow.getElementById("aircraft-own-hint")!.textContent = this.messages.aircraftOwnHint
+    this.shadow.getElementById("add-own-aircraft")!.textContent = this.messages.addOwnAircraft
+    this.shadow.getElementById("aircraft-source-row")!.replaceChildren(this.aircraftPicker())
+    // The data of the place round the witnesses, one kind at a time: which kind, then where it is read from (its source, or the
+    // recording's file). In the Environment group, which draws what they give: there is no group of the place any more.
+    this.sourcePickers(this.shadow.getElementById("decor-source-rows")!, "decor-source-kind", "decor", [
+      ["decor-model", this.messages.decorModel, this.sourcePicker("decor-model", DECOR_MODEL_SOURCES, () => this.applyDecorModelSource())],
       ["place", this.messages.fileItemPlace, this.sourcePicker("place", PLACE_SOURCES, source => {
         this.placeProvider = source.create()
         this.refreshSourceCredits()
       }, this.sectionChoice("place", () => this.schedulePlaceReverse()))],
-      ["light-pollution", this.messages.fileItemLightPollution, this.sourcePicker("light-pollution", LIGHT_POLLUTION_SOURCES, source => {
-        this.lightPollutionProvider = source.create()
-        this.refreshSourceCredits()
-        this.scheduleLightPollutionLookup()
-      }, this.sectionChoice("lightPollution", () => this.scheduleLightPollutionLookup()))],
       ["elevation", this.messages.sourceElevation, this.sourcePicker("elevation", ELEVATION_SOURCES, () => this.applyTerrainSources(), this.groupChoice(["relief"]))],
       ["imagery", this.messages.sourceImagery, this.sourcePicker("imagery", IMAGERY_SOURCES, () => this.applyTerrainSources(), this.groupChoice(["imagery", "map"]))],
       ["place-mesh", this.messages.sourcePlaceMesh, this.placeMeshPicker()],
       ["roads", this.messages.snapshotRoads, this.sourcePicker("roads", [SightingEditorElement.LIVE_ROADS], () => undefined, this.groupChoice(["roads"]))],
       ["water", this.messages.snapshotWater, this.sourcePicker("water", [SightingEditorElement.LIVE_WATER], () => undefined, this.groupChoice(["water"]))],
-      ["railways", this.messages.snapshotRailways, this.sourcePicker("railways", [SightingEditorElement.LIVE_RAILWAYS], () => undefined, this.groupChoice(["railways"]))],
-    ])
-    this.shadow.getElementById("label-aircraft-source")!.textContent = this.messages.sourceAircraft
-    this.shadow.getElementById("aircraft-own-hint")!.textContent = this.messages.aircraftOwnHint
-    this.shadow.getElementById("add-own-aircraft")!.textContent = this.messages.addOwnAircraft
-    this.shadow.getElementById("aircraft-source-row")!.replaceChildren(this.aircraftPicker())
-    this.sourcePickers(this.shadow.getElementById("decor-source-rows")!, "decor-source-kind", "decor", [
-      ["decor-model", this.messages.decorModel, this.sourcePicker("decor-model", DECOR_MODEL_SOURCES, () => this.applyDecorModelSource())]
+      ["railways", this.messages.snapshotRailways, this.sourcePicker("railways", [SightingEditorElement.LIVE_RAILWAYS], () => undefined, this.groupChoice(["railways"]))]
     ])
   }
 
@@ -8429,7 +8425,7 @@ export class SightingEditorElement extends HTMLElement {
           add: edit(() => { if (sighting.timeline.sourceIds.includes(this.currentSourceId)) this.applyAppearanceAtPlayhead(undefined, false) }) }
     const tracks: TimelineTrack[] = [
       phenomenon,
-      { id: "observer", label: m.observerTrack, color: "#7fd4ff", ...this.eventMarks("observer"), open: () => open("group-location"),
+      { id: "observer", label: m.observerTrack, color: "#7fd4ff", ...this.eventMarks("observer"), open: () => this.revealPrincipalObserver(),
         selected: this.pickedEvent(this.eventsPanel), select: id => this.pickEvent(Number(id)),
         add: edit(() => this.updateObserver()) },
       { id: "weather", label: m.weatherTrack, color: "#b9c8d8", times: sighting.weatherTrack.allKeyframes.map(keyframe => keyframe.t), open: () => open("group-weather"),
@@ -8494,7 +8490,7 @@ export class SightingEditorElement extends HTMLElement {
   }
 
   /**
-   * A span pressed in the tracks: its event is picked in the panel of its actor, opened where it is (the observer's under Location, the
+   * A span pressed in the tracks: its event is picked in the panel of its actor, opened where it is (the observer's under their position, in the Witness group, the
    * phenomenon's under its shapes, a body's under its bodies, with that body shown), and the playhead goes to where it starts.
    */
   private pickEvent(index: number): void {
@@ -8503,8 +8499,7 @@ export class SightingEditorElement extends HTMLElement {
     if (!event) return
     const who = event.who ?? RecordingActors.observerId(sighting)
     if (RecordingActors.isObserver(sighting, event)) {
-      const tab = this.groupTabs.find(candidate => candidate.getAttribute("aria-controls") === "group-location")
-      if (tab) this.toggleGroup(tab, true)
+      this.revealPrincipalObserver()
       this.eventsPanel.pick(index)
     } else if (RecordingActors.isPhenomenon(sighting, event)) {
       this.revealShapePanel()
@@ -8588,7 +8583,7 @@ export class SightingEditorElement extends HTMLElement {
     const sound = () => keyframes(this.messages.soundTrack, sighting.soundTrack.allKeyframes.map(keyframe => keyframe.t))
     const marks: TimelineMark[] =
       this.isGroupIdOpen("group-shape") ? shapes(true)
-      : this.isGroupIdOpen("group-observer") || this.isGroupIdOpen("group-location") ? observer()
+      : this.isGroupIdOpen("group-observer") ? observer()
       : this.isGroupIdOpen("group-weather") ? weather()
       : this.isGroupIdOpen("group-sound") ? sound()
       : [...shapes(false), ...observer(), ...weather(), ...sound()]
@@ -9216,7 +9211,8 @@ export class SightingEditorElement extends HTMLElement {
   /** The tab a summary group leads to: by position for the groups that predate the Pictures tab, and by the panel it controls for the Phenomenon. */
   private summaryPanelIndex(group: SummaryGroup): number {
     // By the panel's own name, not by a place in a list: the tabs are reordered as the editor is.
-    return this.panelIndex(group === "phenomenon" ? "shape" : group)
+    // Where the witness was is said with the witness: the summary still groups it as a place, the reader's way.
+    return this.panelIndex(group === "phenomenon" ? "shape" : group === "location" ? "observer" : group)
   }
 
   /**
@@ -9230,8 +9226,8 @@ export class SightingEditorElement extends HTMLElement {
    */
   private static readonly QUESTION_FIELDS: Record<string, { panel: string, fields: string[] }> = {
     when: { panel: "temporal", fields: ["obs-time", "obs-time-native"] },
-    where: { panel: "location", fields: ["lat", "lng"] },
-    facing: { panel: "location", fields: ["heading"] },
+    where: { panel: "observer", fields: ["lat", "lng"] },
+    facing: { panel: "observer", fields: ["heading"] },
     "apparent-size": { panel: "shape", fields: [] },
     "sky-position": { panel: "shape", fields: [] },
     "how-long": { panel: "temporal", fields: ["durationSeconds", "obs-end-time", "obs-end-time-native"] },
@@ -11605,6 +11601,13 @@ export class SightingEditorElement extends HTMLElement {
   /** An observer was added from the Observer group: the next refresh shows it there. */
   private observerAdded = false
 
+  /** Opens the Witness group on this account's own observer, whose position and events are there (the observer's track of the timeline). */
+  private revealPrincipalObserver(): void {
+    const tab = this.groupTabs.find(candidate => candidate.getAttribute("aria-controls") === "group-observer")
+    if (tab) this.toggleGroup(tab, true)
+    if (this.observerShown !== SightingEditorElement.OBSERVER_PRINCIPAL) this.selectObserver(SightingEditorElement.OBSERVER_PRINCIPAL)
+  }
+
   private selectObserver(id: string): void {
     this.observerShown = id
     if (id !== SightingEditorElement.OBSERVER_PRINCIPAL) this.selectDecor(id)
@@ -13699,7 +13702,7 @@ export class SightingEditorElement extends HTMLElement {
     this.labelShapesSubgroup.textContent = messages.shapesSubgroup
     this.labelBodiesSubgroup.textContent = messages.bodiesSubgroup
     for (const part of this.skyParts.values()) this.nameSkyPart(part.label, part.titles)
-    for (const group of ["location", "decor", "weather"]) {
+    for (const group of ["decor", "weather"]) {
       const button = this.shadow.getElementById(`${group}-settings-button`)
       button?.setAttribute("title", messages.dataSources)
       button?.setAttribute("aria-label", messages.dataSources)
@@ -13711,7 +13714,6 @@ export class SightingEditorElement extends HTMLElement {
     void this.modulesPanel?.setLanguage(this.language)
     this.labelTemporalGroup.textContent = messages.temporalGroup
     this.labelFileGroup.textContent = messages.fileGroup
-    this.labelLocationGroup.textContent = messages.locationGroup
     this.labelObservationGroup.textContent = messages.observationGroup
     this.labelObserverGroup.textContent = messages.observerTab
     // The group's own handle now carries the caption that used to stand inside it, so the one
@@ -13835,7 +13837,7 @@ export class SightingEditorElement extends HTMLElement {
       "testimony": messages.sectionTestimony,
       "vision": messages.sectionVision,
       "perception": messages.sectionPerception,
-      "coordinates": messages.sectionCoordinates,
+      "coordinates": messages.sectionPosition,
       "gaze": messages.sectionGaze,
       "night-sky": messages.sectionNightSky,
       "period": messages.sectionPeriod,
@@ -13856,7 +13858,7 @@ export class SightingEditorElement extends HTMLElement {
     this.timelineTracks.setMessages(messages)
     if (this.tracksToggle) this.setTracksShown(this.tracksToggle.getAttribute("aria-expanded") === "true")
     // Every window's ✕ (see WindowClose), answering as its Escape does.
-    for (const id of ["location-settings", "decor-settings", "weather-settings"]) WindowClose.popover(this.shadow.getElementById(id)!, messages.close)
+    for (const id of ["decor-settings", "weather-settings"]) WindowClose.popover(this.shadow.getElementById(id)!, messages.close)
     WindowClose.dialog(this.identityAsk, messages.close, () => this.closeIdentityAsk())
     WindowClose.dialog(this.fileAsk, messages.close, () => this.keepReadingWeather())
     WindowClose.button(this.contextMenu, messages.close, () => this.hideContextMenu())
@@ -13870,7 +13872,7 @@ export class SightingEditorElement extends HTMLElement {
       this.refreshEditorHead()
     })
     const intros: Record<string, string> = {
-      observation: messages.panelIntroObservation, observer: messages.panelIntroObserver, location: messages.panelIntroLocation,
+      observation: messages.panelIntroObservation, observer: messages.panelIntroObserver,
       temporal: messages.panelIntroTemporal, decor: messages.panelIntroDecor, weather: messages.panelIntroWeather,
       shape: messages.panelIntroShape, sound: messages.panelIntroSound, reference: messages.panelIntroReference, file: messages.panelIntroFile
     }

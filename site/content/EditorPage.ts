@@ -220,7 +220,7 @@ if (docs) {
     <ol class="steps">
       <li>
         <h3>Say when and where</h3>
-        <p>Fill <strong>Location</strong> and <strong>Date</strong>. That is the moment the
+        <p>Fill the witness's <strong>Position</strong> and the <strong>Date</strong>. That is the moment the
           sky appears: the Sun, the Moon and its phase, the planets, the stars of that night — and
           the weather record for that hour is fetched on its own. Doing it first means drawing
           against the real sky rather than on an empty canvas.</p>
@@ -309,7 +309,9 @@ if (docs) {
     </div>
 
     <div class="group-doc">
-      <h3>Location</h3>
+      <h3 id="location">Witness position</h3>
+      <p>There is no Location tab: a witness who moves has no one place. Where a witness was is the <strong>Position</strong> section
+        of the <strong>Witness</strong> tab, for the witness picked in its list, this account's own or another one of the scene.</p>
       <p>Account names a place, it does not give coordinates. So type the name and press
         <strong>Locate</strong>: latitude and longitude are filled from OpenStreetMap's own
         geocoder, every candidate stays listed, and picking another moves the witness. What is
@@ -319,8 +321,9 @@ if (docs) {
         name you typed yourself is kept as typed and never replaced, even when no lookup finds it.</p>
       <p><strong>Heading</strong> is the direction faced, <strong>Tilt</strong> how far up or down,
         and <strong>Altitude</strong> is above sea level, floored by the ground's own height at that
-        location: a witness in the Alps is not at 0 m. Relief and imagery sources are chosen right
-        here, under the coordinates whose ground they describe.</p>
+        location: a witness in the Alps is not at 0 m. The sources of relief and imagery are chosen behind
+        the gear of the <strong>Environment</strong> tab, which draws what they give; the night sky is in the <strong>Sky</strong> tab,
+        and what is heard around in <strong>Environment</strong>.</p>
       <p>Position, heading and tilt are written at the playhead, as a keyframe of the witness's
         track: set them at another moment and the witness moves or turns between the two.</p>
       <p>The <strong>map</strong> over the render does the same for the position: click bare ground
@@ -710,7 +713,7 @@ if (docs) {
     <ol class="steps">
       <li>
         <h3>Dire quand et où</h3>
-        <p>Remplissez <strong>Lieu</strong> et <strong>Date</strong>. C'est là que le ciel
+        <p>Remplissez la <strong>Position</strong> du témoin et la <strong>Chronologie</strong>. C'est là que le ciel
           apparaît : le Soleil, la Lune et sa phase, les planètes, les étoiles de cette nuit-là — et
           le relevé météo de cette heure-là est cherché tout seul. Commencer par là, c'est dessiner
           sur le ciel réel plutôt que sur un canevas vide.</p>
@@ -806,7 +809,9 @@ if (docs) {
     </div>
 
     <div class="group-doc">
-      <h3>Lieu</h3>
+      <h3 id="location">Position du témoin</h3>
+      <p>Il n'y a pas d'onglet Lieu : un témoin qui se déplace n'a pas un seul lieu. Où était un témoin, c'est la section <strong>Position</strong>
+        de l'onglet <strong>Témoin</strong>, pour le témoin choisi dans sa liste, celui de ce compte rendu ou un autre de la scène.</p>
       <p>Un compte rendu nomme un lieu, il ne donne pas de coordonnées. Tapez donc le nom et appuyez
         sur <strong>Localiser</strong> : latitude et longitude sont remplies par le géocodeur
         d'OpenStreetMap, tous les candidats restent listés, et en choisir un autre déplace le
@@ -818,8 +823,9 @@ if (docs) {
       <p><strong>Cap</strong> est la direction regardée, <strong>Inclinaison</strong> de combien
         vers le haut ou le bas, et <strong>Altitude</strong> s'entend au-dessus du niveau de la mer,
         sans pouvoir descendre sous la hauteur du sol à cet endroit : un témoin dans les Alpes n'est pas à
-        0 m. Les sources de relief et d'imagerie se choisissent ici même, sous les coordonnées dont
-        elles décrivent le sol.</p>
+        0 m. Les sources de relief et d'imagerie se choisissent derrière l'engrenage de l'onglet
+        <strong>Décor</strong>, qui dessine ce qu'elles donnent ; le ciel nocturne est dans l'onglet <strong>Ciel</strong>, et ce qu'on entend
+        alentour dans <strong>Décor</strong>.</p>
       <p>Position, cap et inclinaison s'écrivent à la tête de lecture, comme une image clé de la
         trajectoire du témoin : réglez-les à un autre moment et le témoin se déplace ou se
         tourne entre les deux.</p>
@@ -1236,7 +1242,7 @@ if (docs) {
     <ol class="steps">
       <li>
         <h3>Decir cuándo y dónde</h3>
-        <p>Rellena <strong>Lugar</strong> y <strong>Fecha</strong>. En ese momento aparece el
+        <p>Rellena la <strong>Posición</strong> del testigo y la <strong>Fecha</strong>. En ese momento aparece el
           cielo: el Sol, la Luna y su fase, los planetas, las estrellas de aquella noche; y el
           registro meteorológico de esa hora se obtiene por sí solo. Empezar por ahí significa dibujar
           sobre el cielo real y no sobre un lienzo vacío.</p>
@@ -1329,7 +1335,9 @@ if (docs) {
     </div>
 
     <div class="group-doc">
-      <h3>Lugar</h3>
+      <h3 id="location">Posición del testigo</h3>
+      <p>No hay pestaña Lugar: un testigo que se desplaza no tiene un único lugar. Dónde estaba un testigo es la sección <strong>Posición</strong>
+        de la pestaña <strong>Testigo</strong>, para el testigo elegido en su lista, el de este relato u otro de la escena.</p>
       <p>Un relato nombra un lugar, no da coordenadas. Así que escribe el nombre y pulsa
         <strong>Localizar</strong>: la latitud y la longitud se rellenan con el geocodificador de
         OpenStreetMap, todos los candidatos siguen en la lista, y elegir otro desplaza al testigo. Lo
@@ -1341,7 +1349,8 @@ if (docs) {
       <p>La <strong>Orientación</strong> es la dirección hacia la que se mira, la <strong>Inclinación</strong>,
         cuánto hacia arriba o hacia abajo, y la <strong>Altitud</strong> se mide sobre el nivel del mar,
         con el suelo de ese lugar como mínimo: un testigo en los Alpes no está a 0 m. Las fuentes de
-        relieve y de imágenes se eligen aquí mismo, bajo las coordenadas cuyo terreno describen.</p>
+        relieve y de imágenes se eligen tras el engranaje de la pestaña <strong>Entorno</strong>, que dibuja lo que dan; el cielo
+        nocturno está en la pestaña <strong>Cielo</strong>, y lo que se oye alrededor en <strong>Entorno</strong>.</p>
       <p>Posición, rumbo e inclinación se escriben en el cabezal de reproducción, como un fotograma
         clave de la trayectoria del testigo: ajústalos en otro momento y el testigo se desplaza o
         gira entre ambos.</p>
@@ -1747,7 +1756,7 @@ if (docs) {
     <ol class="steps">
       <li>
         <h3>Dire quando e dove</h3>
-        <p>Compila <strong>Luogo</strong> e <strong>Data</strong>. È in quel momento che compare
+        <p>Compila la <strong>Posizione</strong> del testimone e la <strong>Data</strong>. È in quel momento che compare
           il cielo: il Sole, la Luna e la sua fase, i pianeti, le stelle di quella notte; e i dati
           meteorologici di quell'ora vengono recuperati da soli. Cominciare da qui significa disegnare
           sul cielo reale invece che su una tela vuota.</p>
@@ -1845,7 +1854,9 @@ if (docs) {
     </div>
 
     <div class="group-doc">
-      <h3>Luogo</h3>
+      <h3 id="location">Posizione del testimone</h3>
+      <p>Non c'è una scheda Luogo: un testimone che si sposta non ha un solo luogo. Dove si trovava un testimone è la sezione <strong>Posizione</strong>
+        della scheda <strong>Testimone</strong>, per il testimone scelto nel suo elenco, quello di questo resoconto o un altro della scena.</p>
       <p>Un resoconto nomina un luogo, non fornisce coordinate. Quindi scrivi il nome e premi
         <strong>Localizza</strong>: latitudine e longitudine vengono compilate dal geocodificatore di
         OpenStreetMap, tutti i candidati restano in elenco, e sceglierne un altro sposta il testimone.
@@ -1858,8 +1869,8 @@ if (docs) {
       <p>L'<strong>Orientamento</strong> è la direzione verso cui si guarda, l'<strong>Inclinazione</strong>
         quanto in alto o in basso, e l'<strong>Altitudine</strong> è sul livello del mare, con l'altezza
         del terreno in quel punto come minimo: un testimone sulle Alpi non sta a 0 m. Le fonti del
-        rilievo e delle immagini si scelgono proprio qui, sotto le coordinate di cui descrivono il
-        terreno.</p>
+        rilievo e delle immagini si scelgono dietro l'ingranaggio della scheda <strong>Ambiente</strong>, che disegna ciò che danno;
+        il cielo notturno è nella scheda <strong>Cielo</strong>, e ciò che si sente intorno in <strong>Ambiente</strong>.</p>
       <p>Posizione, direzione e inclinazione vengono scritte alla testina di riproduzione, come un
         fotogramma chiave della traccia del testimone: impostale in un altro momento e
         il testimone si sposta o si gira tra i due.</p>

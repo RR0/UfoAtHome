@@ -92,10 +92,10 @@ export class Shots {
     {
       page: "edit", after: "location", name: "edit-location",
       caption: {
-        en: "Location: where the witness stood, and the sources of relief and imagery around.",
-        fr: "Lieu : où se tenait le témoin, et les sources du relief et des images autour.",
-        es: "Lugar: dónde estaba el testigo, y las fuentes del relieve y de las imágenes alrededor.",
-        it: "Luogo: dove si trovava il testimone, e le fonti del rilievo e delle immagini intorno."
+        en: "The witness's Position, in the Witness tab: what they said of the place, where they stood, and which way they looked.",
+        fr: "La Position du témoin, dans l'onglet Témoin : ce qu'il a dit du lieu, où il se tenait, et dans quelle direction il regardait.",
+        es: "La Posición del testigo, en la pestaña Testigo: lo que dijo del lugar, dónde estaba, y hacia dónde miraba.",
+        it: "La Posizione del testimone, nella scheda Testimone: ciò che ha detto del luogo, dove si trovava, e in quale direzione guardava."
       }
     },
     {

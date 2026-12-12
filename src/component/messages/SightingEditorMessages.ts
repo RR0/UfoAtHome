@@ -482,7 +482,7 @@ export interface SightingEditorMessages extends SectionFoldMessages, TimelineTra
   sectionTestimony: string
   sectionVision: string
   sectionPerception: string
-  sectionCoordinates: string
+  sectionPosition: string
   sectionGaze: string
   sectionNightSky: string
   sectionPeriod: string
@@ -500,7 +500,6 @@ export interface SightingEditorMessages extends SectionFoldMessages, TimelineTra
   /** The sentence under each section's title, saying what it is for. */
   panelIntroObservation: string
   panelIntroObserver: string
-  panelIntroLocation: string
   panelIntroTemporal: string
   panelIntroDecor: string
   panelIntroWeather: string
@@ -555,7 +554,6 @@ export interface SightingEditorMessages extends SectionFoldMessages, TimelineTra
   /** One line per line of the string. */
   dateHelpLines: string
   edtfModeTitle: string
-  locationGroup: string
   /** The tab of the observer's own group: who saw it (the rest of the editor says "observer", see SightingLabels.observerGroup). */
   observerTab: string
   observationGroup: string

@@ -9,7 +9,7 @@ const CASE = "?file=/demo-data/case-socorro.json"
 
 /** The panel each of the editor's group tabs opens. By that and not by rank: the tabs have been reordered and the editor of a case put before them. */
 const GROUPS = {
-  summary: "group-observation", observer: "group-observer", location: "group-location", moment: "group-temporal", environment: "group-decor",
+  summary: "group-observation", observer: "group-observer", moment: "group-temporal", environment: "group-decor",
   weather: "group-weather", phenomenon: "group-shape", sound: "group-sound", pictures: "group-reference", file: "group-file"
 }
 const groupTab = (page, name) => page.locator(`.group-tab[aria-controls="${GROUPS[name]}"]`)
@@ -232,23 +232,40 @@ export const SHOTS = [
   scene("scene-instrument", "instrument-instamatic"),
   ...Object.keys(GROUPS).map(group),
   {
-    // "Say when and where": the place field and what it fills in.
+    // "Say when and where": the place field and what it fills in, in the witness's Position section (there is no Location tab).
     name: "edit-locate",
     page: EDIT,
     query: RECORDING,
     async take({ page, highlight, boxOf }) {
-      if (await groupTab(page, "location").getAttribute("aria-expanded") !== "true") await groupTab(page, "location").click()
+      if (await groupTab(page, "observer").getAttribute("aria-expanded") !== "true") await groupTab(page, "observer").click()
       await page.waitForTimeout(600)
-      const panel = page.locator(`#${GROUPS.location}`)
-      await unfoldAll(panel)
-      const inputs = panel.locator("input:visible")
-      await highlight(page, inputs.nth(0))
-      await highlight(page, panel.locator("button").first())
-      const across = await boxOf([panel], 0)
+      const section = page.locator("#position-section")
+      await unfoldAll(page.locator(`#${GROUPS.observer}`))
+      await section.scrollIntoViewIfNeeded()
+      const inputs = section.locator("input:visible")
+      await highlight(page, page.locator("#placeName"))
+      await highlight(page, page.locator("#search-place"))
+      const across = await boxOf([section], 0)
       const rows = await boxOf([inputs.nth(0), inputs.nth(5)], 14)
       return { clip: { x: across.x - 6, y: rows.y, width: across.width + 12, height: rows.height } }
     }
   },
+  {
+    // Where the witness was: the Position section of the Witness tab, which holds what the Location tab used to.
+    name: "edit-location",
+    page: EDIT,
+    query: RECORDING,
+    async take({ page, highlight, boxOf }) {
+      await page.setViewportSize({ width: 1000, height: 1100 })
+      if (await groupTab(page, "observer").getAttribute("aria-expanded") !== "true") await groupTab(page, "observer").click()
+      await page.waitForTimeout(800)
+      await unfoldAll(page.locator(`#${GROUPS.observer}`))
+      const section = page.locator("#position-section")
+      await section.scrollIntoViewIfNeeded()
+      await highlight(page, groupTab(page, "observer"))
+      const box = await boxOf([section], 6)
+      return { clip: { ...box, height: Math.min(box.height, 1000) } }
+    }
   {
     // "Draw it": the shape editor, an oval or a polygon to choose first.
     name: "edit-draw",

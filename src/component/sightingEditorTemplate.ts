@@ -87,7 +87,6 @@ export const html = `
 <nav id="group-tabs" class="section-chips">
   <button class="group-tab" type="button" aria-controls="group-observation" aria-expanded="false">${Icons.SUMMARY}<span id="label-observation-group"></span></button>
   <button class="group-tab" type="button" aria-controls="group-observer" aria-expanded="false">${Icons.WITNESS}<span id="label-observer-group"></span></button>
-  <button class="group-tab" type="button" aria-controls="group-location" aria-expanded="false">${Icons.LOCATION}<span id="label-location-group"></span></button>
   <button class="group-tab" type="button" aria-controls="group-temporal" aria-expanded="false">${Icons.DATE}<span id="label-temporal-group"></span></button>
   <button class="group-tab" type="button" aria-controls="group-decor" aria-expanded="false">${Icons.ENVIRONMENT}<span id="label-decor-group"></span></button>
   <button class="group-tab" type="button" aria-controls="group-weather" aria-expanded="false">${Icons.SKY}<span id="label-weather-group"></span></button>
@@ -178,6 +177,54 @@ export const html = `
          people saw the thing is not here on purpose: a recording is one person's account, and the
          count belongs to the case that gathers them. Blank means unknown. -->
     <p id="observer-identity-hint" class="file-note"></p>
+    </div>
+    <!-- Where this witness was, as the rest of what is said of them: no group of its own any more, since a witness who moves has no one
+         place, and every other witness of the scene is placed from this one (see placeDecorItem for theirs). -->
+    <div class="form-section" id="position-section">
+    <h3 class="section-title"><span id="label-section-coordinates"></span></h3>
+    <!-- An account names a place, it doesn't give coordinates ("on the Valensole plateau", never
+         43.8379 / 5.9840) — so the name is what this group asks for first, and the latitude and
+         longitude below are what answering it produces. Searched only on Enter or the button, never
+         per keystroke: see NominatimPlaceProvider's own doc comment on why that restraint matters. -->
+    <!-- What the observer said, kept as they said it: the name and the coordinates under it are worked out from it, never written over it
+         (see SightingEvent.placeSaid). The search asks the name, or these words while there is no name. -->
+    <div class="place-search-row place-said-row">
+      <label><span id="label-place-said"></span>
+        <input id="placeSaid" type="text" autocomplete="off" class="place-name"/></label>
+    </div>
+    <div class="place-search-row">
+      <label><span id="label-place-name"></span>
+        <input id="placeName" type="text" autocomplete="off" class="place-name"/></label>
+      <button id="search-place" type="button"></button>
+      <!-- Whether the place is certain: uncertain, the places it may have been are said under (see uncertainParts). In a case only. -->
+      <button id="place-uncertain" type="button" class="place-uncertain" hidden></button>
+      <label id="place-match-row" hidden><span id="label-place-match"></span> <select id="placeMatch"></select></label>
+      <!-- "2 lieux trouvés selon [Nominatim]" — the picker sits where the count is reported, not in
+           a settings drawer: who answered is part of the answer. See DataSource.ts. -->
+      <output id="place-status" class="place-status" for="placeName"><span id="place-status-text"></span><span id="place-source-row" class="inline-source" hidden></span></output>
+    </div>
+    <div id="uncertain-place" class="uncertain-part" hidden></div>
+    <!-- As degrees, or from a decor object ("20 m south of the house"): see PositionInputElement. The fields keep the ids lat and lng. -->
+    <div class="observer-position"><span id="label-position"></span> <rr0-input-position name="observer" native="geo" lat-id="lat" lng-id="lng"></rr0-input-position></div>
+    <label><span id="label-elevation"></span>
+      <rr0-input-quantity unit="m"><input id="elevation" type="number" min="-500" max="9000" step="1" value="0"/></rr0-input-quantity></label>
+    <output id="ground-elevation" class="ground-elevation" for="lat lng"></output>
+    </div>
+    <div class="form-section">
+    <h3 class="section-title"><span id="label-section-gaze"></span></h3>
+    <label><span id="label-heading"></span> <input id="heading" type="number" min="0" max="360" step="1"/> <span id="heading-unit">&deg;</span></label>
+    <label><span id="label-pitch"></span> <input id="pitch" type="number" min="-90" max="90" step="1" value="0"/> &deg;</label>
+    <!-- Above SEA LEVEL, not above the ground: "0 m" is simply false for an observer in the Alps, and
+         an editor that offers it invites a recording that says so. The ground's own height at the
+         location becomes the field's floor and its default the moment the location is known — see
+         SightingEditorElement.applyGroundElevation. -->
+    <!-- The night sky of the place, towns and all — see Sighting.lightPollution. Blank is a natural
+         sky, which is what every recording that says nothing gets. -->
+    </div>
+    <!-- What the observer did, as events whose values the player works out (see EventsPanel): absent from a recording that states none. -->
+    <div class="form-section events-section" id="events-section" hidden>
+    <h3 class="section-title"><span id="label-section-events" class="events-title"></span></h3>
+    <div class="events-body"></div>
     </div>
     <div id="profile-section" class="form-section">
     <h3 class="section-title"><span id="label-section-profile"></span></h3>
@@ -272,75 +319,6 @@ export const html = `
     </div>
   </div>
 </section>
-<section class="group-panel" id="group-location" aria-labelledby="label-location-group" hidden>
-  <!-- Where the data of this group is read from, one kind at a time (see SightingEditorElement.sourcePickers): out of the way of what
-       the group edits, behind the gear at its top right. Who answered is still said where the answer is reported. -->
-  <button class="group-settings" type="button" id="location-settings-button" popovertarget="location-settings" style="anchor-name: --location-settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z"/></svg></button>
-  <div class="group-settings-panel" id="location-settings" popover style="position-anchor: --location-settings" role="dialog" aria-labelledby="label-location-settings">
-    <div class="group-settings-title" id="label-location-settings"></div>
-    <div id="terrain-source-rows" class="terrain-source-rows"></div>
-  </div>
-  <div class="toolbar">
-    <!-- An account names a place, it doesn't give coordinates ("on the Valensole plateau", never
-         43.8379 / 5.9840) — so the name is what this group asks for first, and the latitude and
-         longitude below are what answering it produces. Searched only on Enter or the button, never
-         per keystroke: see NominatimPlaceProvider's own doc comment on why that restraint matters. -->
-    <!-- What the observer said, kept as they said it: the name and the coordinates under it are worked out from it, never written over it
-         (see SightingEvent.placeSaid). The search asks the name, or these words while there is no name. -->
-    <div class="place-search-row place-said-row">
-      <label><span id="label-place-said"></span>
-        <input id="placeSaid" type="text" autocomplete="off" class="place-name"/></label>
-    </div>
-    <div class="place-search-row">
-      <label><span id="label-place-name"></span>
-        <input id="placeName" type="text" autocomplete="off" class="place-name"/></label>
-      <button id="search-place" type="button"></button>
-      <!-- Whether the place is certain: uncertain, the places it may have been are said under (see uncertainParts). In a case only. -->
-      <button id="place-uncertain" type="button" class="place-uncertain" hidden></button>
-      <label id="place-match-row" hidden><span id="label-place-match"></span> <select id="placeMatch"></select></label>
-      <!-- "2 lieux trouvés selon [Nominatim]" — the picker sits where the count is reported, not in
-           a settings drawer: who answered is part of the answer. See DataSource.ts. -->
-      <output id="place-status" class="place-status" for="placeName"><span id="place-status-text"></span><span id="place-source-row" class="inline-source" hidden></span></output>
-    </div>
-    <div id="uncertain-place" class="uncertain-part" hidden></div>
-    <div class="form-section">
-    <h3 class="section-title"><span id="label-section-coordinates"></span></h3>
-    <!-- As degrees, or from a decor object ("20 m south of the house"): see PositionInputElement. The fields keep the ids lat and lng. -->
-    <div class="observer-position"><span id="label-position"></span> <rr0-input-position name="observer" native="geo" lat-id="lat" lng-id="lng"></rr0-input-position></div>
-    <label><span id="label-elevation"></span>
-      <rr0-input-quantity unit="m"><input id="elevation" type="number" min="-500" max="9000" step="1" value="0"/></rr0-input-quantity></label>
-    <output id="ground-elevation" class="ground-elevation" for="lat lng"></output>
-    </div>
-    <div class="form-section">
-    <h3 class="section-title"><span id="label-section-gaze"></span></h3>
-    <label><span id="label-heading"></span> <input id="heading" type="number" min="0" max="360" step="1"/> <span id="heading-unit">&deg;</span></label>
-    <label><span id="label-pitch"></span> <input id="pitch" type="number" min="-90" max="90" step="1" value="0"/> &deg;</label>
-    <!-- Above SEA LEVEL, not above the ground: "0 m" is simply false for an observer in the Alps, and
-         an editor that offers it invites a recording that says so. The ground's own height at the
-         location becomes the field's floor and its default the moment the location is known — see
-         SightingEditorElement.applyGroundElevation. -->
-    <!-- The night sky of the place, towns and all — see Sighting.lightPollution. Blank is a natural
-         sky, which is what every recording that says nothing gets. -->
-    </div>
-    <!-- What the observer did, as events whose values the player works out (see EventsPanel): absent from a recording that states none. -->
-    <div class="form-section events-section" id="events-section" hidden>
-    <h3 class="section-title"><span id="label-section-events" class="events-title"></span></h3>
-    <div class="events-body"></div>
-    </div>
-    <div class="form-section" data-fold="all">
-    <h3 class="section-title"><span id="label-section-night-sky"></span></h3>
-    <label><span id="label-light-pollution"></span> <input id="lightPollution" type="number" min="15" max="22" step="0.01" placeholder="22"/> mag/arcsec&sup2;</label>
-    <!-- Where that figure came from: "18.79 according to [World Atlas 2015]" while the atlas owns it,
-         nothing once the author has typed their own (see SightingEditorElement.lookUpLightPollution). -->
-    <output id="light-pollution-status" class="place-status" for="lightPollution"><span id="light-pollution-status-text"></span><span id="light-pollution-source-row" class="inline-source" hidden></span></output>
-    </div>
-    <!-- What was around the observer that makes a noise — see Around and AroundPanel, which draws its fields. -->
-    <div class="form-section around-section" id="around-section" data-fold="all">
-    <h3 class="section-title"></h3>
-    <div class="around-body"></div>
-    </div>
-  </div>
-</section>
 <!-- Its own group, no longer a fieldset nested inside Location. What stands around the observer is
      the single largest thing this editor asks for — 34 controls against Location's own 8 — so
      folded in there it made Location the tallest panel by far (313px) and, with one panel open at
@@ -373,6 +351,11 @@ export const html = `
          and kept by the browser, since asking sends the place to a service), and what it says of what it took: how many trees, buildings, bridges
          and lines, or that the survey could not be reached. Empty where no survey covers the place, which is most of the world. It sits
          on a line of its own, below what the list of the decor draws, and is read out by whoever listens to the page. -->
+    <!-- What was around the observer that makes a noise — see Around and AroundPanel, which draws its fields. -->
+    <div class="form-section around-section" id="around-section" data-fold="all">
+    <h3 class="section-title"></h3>
+    <div class="around-body"></div>
+    </div>
     <div id="scenery" class="decor-scenery form-section">
       <h3 class="section-title"><span id="label-section-survey"></span></h3>
       <span id="scenery-picker"><span id="label-scenery-source" hidden></span><select id="scenery-source"><option value="none" id="option-scenery-none"></option></select>
@@ -578,6 +561,14 @@ export const html = `
       </span>
     </div>
     <output id="sky-candidates" class="weather-source" for="lat lng obs-time"></output>
+    <div class="form-section" data-fold="all">
+    <h3 class="section-title"><span id="label-section-night-sky"></span></h3>
+    <label><span id="label-light-pollution"></span> <input id="lightPollution" type="number" min="15" max="22" step="0.01" placeholder="22"/> mag/arcsec&sup2;</label>
+    <!-- For now the one figure of the observation, read where the observer started (see Sighting.lightPollution).
+         Where that figure came from: "18.79 according to [World Atlas 2015]" while the atlas owns it,
+         nothing once the author has typed their own (see SightingEditorElement.lookUpLightPollution). -->
+    <output id="light-pollution-status" class="place-status" for="lightPollution"><span id="light-pollution-status-text"></span><span id="light-pollution-source-row" class="inline-source" hidden></span></output>
+    </div>
   </div>
   <!-- The weather in three parts — what falls (first, and open on arrival: the user's own order), the
        clouds, and what blows — as a strip of handles
@@ -2357,7 +2348,6 @@ ${EditorTheme.HEAD}
 .section-chips > .group-tab:has(.tab-badge:not([hidden])) { --tab-state: var(--glow-solid); }
 .app:has(#group-observation [aria-invalid="true"]) [aria-controls="group-observation"],
 .app:has(#group-observer [aria-invalid="true"]) [aria-controls="group-observer"],
-.app:has(#group-location [aria-invalid="true"]) [aria-controls="group-location"],
 .app:has(#group-temporal [aria-invalid="true"]) [aria-controls="group-temporal"],
 .app:has(#group-decor [aria-invalid="true"]) [aria-controls="group-decor"],
 .app:has(#group-weather [aria-invalid="true"]) [aria-controls="group-weather"],

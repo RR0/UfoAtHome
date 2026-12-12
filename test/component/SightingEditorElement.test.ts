@@ -1675,7 +1675,7 @@ describe("SightingEditorElement click-to-select", () => {
     const canvas = nestedCanvas(element)
     const open = (): string[] =>
       [...element.shadowRoot!.querySelectorAll<HTMLElement>(".group-panel")].filter(panel => !panel.hidden).map(panel => panel.id)
-    element.shadowRoot!.getElementById("group-location")!.hidden = false
+    element.shadowRoot!.getElementById("group-observer")!.hidden = false
 
     clickAt(canvas, 105, 105)
 
@@ -3343,7 +3343,6 @@ describe("SightingEditorElement toolbar groups", () => {
     expect(tabs(element).map(tab => tab.querySelector("span")!.id)).toEqual([
       "label-observation-group",
       "label-observer-group",
-      "label-location-group",
       "label-temporal-group",
       "label-decor-group",
       "label-weather-group",
@@ -3445,14 +3444,14 @@ describe("SightingEditorElement toolbar groups", () => {
   // with the render pushed off the bottom and the impact of an edit invisible as it's made.
   it("opens one group at a time, and closes it again when its own handle is clicked", async () => {
     const element = await mount()
-    const locationTab = tabs(element)[2]
-    locationTab.click()
-    expect(openPanelIds(element)).toEqual(["group-location"])
-    expect(locationTab.getAttribute("aria-expanded")).toBe("true")
-    tabs(element)[5].click()
+    const observerTab = tabs(element)[1]
+    observerTab.click()
+    expect(openPanelIds(element)).toEqual(["group-observer"])
+    expect(observerTab.getAttribute("aria-expanded")).toBe("true")
+    tabs(element)[4].click()
     expect(openPanelIds(element)).toEqual(["group-weather"])
-    expect(locationTab.getAttribute("aria-expanded")).toBe("false")
-    tabs(element)[5].click()
+    expect(observerTab.getAttribute("aria-expanded")).toBe("false")
+    tabs(element)[4].click()
     expect(openPanelIds(element)).toEqual([])
   })
 
@@ -3466,14 +3465,26 @@ describe("SightingEditorElement toolbar groups", () => {
     expect(shadow.getElementById("sky-details")).toBeNull()
   })
 
-  it("gives decor its own group instead of a fieldset inside location — the single largest thing this editor asks for", async () => {
+  it("gives decor its own group instead of a fieldset with the witness's position — the single largest thing this editor asks for", async () => {
     const element = await mount()
     const decorPanel = element.shadowRoot!.getElementById("group-decor")!
     expect(decorPanel.querySelector("#decor")).not.toBeNull()
     // What the kind of the selected object publishes (floors, windows…) is drawn into this host, once there is an object.
     expect(decorPanel.querySelector("#decor-parameters")).not.toBeNull()
-    expect(element.shadowRoot!.getElementById("group-location")!.querySelector("#decorBase.eastM")).toBeNull()
-    expect(element.shadowRoot!.getElementById("group-location")!.querySelector("#lat")).not.toBeNull()
+    expect(element.shadowRoot!.getElementById("observer-principal")!.querySelector("#decorBase.eastM")).toBeNull()
+    expect(element.shadowRoot!.getElementById("observer-principal")!.querySelector("#lat")).not.toBeNull()
+  })
+
+  // A witness who moves has no one place: where they were is said with them, there is no group of the place.
+  it("says where this account's witness was in the Witness group, the night sky in the Sky group and what is heard around in the Environment group", async () => {
+    const element = await mount()
+    const shadow = element.shadowRoot!
+    expect(shadow.getElementById("group-location")).toBeNull()
+    for (const id of ["placeSaid", "placeName", "lat", "elevation", "heading", "pitch", "events-section"]) {
+      expect(shadow.getElementById("observer-principal")!.querySelector(`#${id}`), id).not.toBeNull()
+    }
+    expect(shadow.getElementById("group-weather")!.querySelector("#lightPollution")).not.toBeNull()
+    expect(shadow.getElementById("group-decor")!.querySelector("#around-section")).not.toBeNull()
   })
 
   it("keeps the record button and sampling rate inside the shape group", async () => {
@@ -3565,7 +3576,7 @@ describe("SightingEditorElement parameter summary", () => {
     const element = await mount()
     setInput(element.shadowRoot!, "elevation", "220")
     chips(element).find(c => c.dataset.field === "elevation")!.click()
-    expect([...element.shadowRoot!.querySelectorAll<HTMLElement>(".group-panel")].filter(p => !p.hidden).map(p => p.id)).toEqual(["group-location"])
+    expect([...element.shadowRoot!.querySelectorAll<HTMLElement>(".group-panel")].filter(p => !p.hidden).map(p => p.id)).toEqual(["group-observer"])
     expect(element.shadowRoot!.activeElement!.id).toBe("elevation")
   })
 
@@ -6417,10 +6428,10 @@ describe("SightingEditorElement data sources", () => {
 
   it("shows the source of one kind of data at a time, the kind picked first", async () => {
     const element = await mount()
-    const kind = element.shadowRoot!.getElementById("source-kind") as HTMLSelectElement
-    expect([...kind.options].map(option => option.value)).toEqual(["place", "light-pollution", "elevation", "imagery", "place-mesh", "roads", "water", "railways"])
-    const shown = () => [...element.shadowRoot!.querySelectorAll<HTMLElement>("#terrain-source-rows .source-picker")].filter(span => !span.hidden).map(span => span.dataset.kind)
-    expect(shown()).toEqual(["place"])
+    const kind = element.shadowRoot!.getElementById("decor-source-kind") as HTMLSelectElement
+    expect([...kind.options].map(option => option.value)).toEqual(["decor-model", "place", "elevation", "imagery", "place-mesh", "roads", "water", "railways"])
+    const shown = () => [...element.shadowRoot!.querySelectorAll<HTMLElement>("#decor-source-rows .source-picker")].filter(span => !span.hidden).map(span => span.dataset.kind)
+    expect(shown()).toEqual(["decor-model"])
     kind.value = "elevation"
     kind.dispatchEvent(new Event("change"))
     expect(shown()).toEqual(["elevation"])
@@ -6430,7 +6441,7 @@ describe("SightingEditorElement data sources", () => {
   it("has the models' source behind the Environment group's gear, and the scenery's survey in its own section, with its radius", async () => {
     const element = await mount()
     const kind = element.shadowRoot!.getElementById("decor-source-kind") as HTMLSelectElement
-    expect([...kind.options].map(option => option.value)).toEqual(["decor-model"])
+    expect([...kind.options].map(option => option.value)[0]).toBe("decor-model")
     expect(element.shadowRoot!.querySelector("#scenery #scenery-source")).not.toBeNull()
     expect(element.shadowRoot!.querySelector("#scenery #scenery-radius")).not.toBeNull()
   })
@@ -6532,10 +6543,10 @@ describe("SightingEditorElement data sources", () => {
     expect(row.hidden).toBe(true)
   })
 
-  it("shows the weather's source and the air aloft's in the Weather group, one at a time", async () => {
+  it("shows the weather's source, the air aloft's and the night sky's in the Weather group, one at a time", async () => {
     const element = await mount()
     const kind = element.shadowRoot!.getElementById("weather-source-kind") as HTMLSelectElement
-    expect([...kind.options].map(option => option.value)).toEqual(["weather", "upper-air"])
+    expect([...kind.options].map(option => option.value)).toEqual(["weather", "upper-air", "light-pollution"])
     const picker = (id: string) => element.shadowRoot!.getElementById(id)!.closest<HTMLElement>(".source-picker")!
     expect(picker("weatherSource").hidden).toBe(false)
     expect(picker("upper-airSource").hidden).toBe(true)
@@ -7698,7 +7709,7 @@ describe("SightingEditorElement missing-value marks", () => {
     await waitFor(() => element.shadowRoot!.querySelectorAll(".tab-badge:not([hidden])").length > 0)
 
     expect(badge(element, "Date").classList.contains("optional")).toBe(false)
-    expect(badge(element, "Location").classList.contains("optional")).toBe(true)
+    expect(badge(element, "Witness").classList.contains("optional")).toBe(true)
   })
 
   it("lets the count follow the duration without waiting for another assessment", async () => {
@@ -8069,7 +8080,7 @@ describe("the account's view selector: shapes (2D) or bodies (3D)", () => {
     expect(select(element).value).toBe("shapes")
     // Another group: the render shows the bodies, with the shapes beside them.
     const tabs = [...element.shadowRoot!.querySelectorAll<HTMLButtonElement>(".group-tab")]
-    tabs.find(tab => tab.getAttribute("aria-controls") === "group-location")!.click()
+    tabs.find(tab => tab.getAttribute("aria-controls") === "group-temporal")!.click()
     expect(select(element).value).toBe("bodies")
   })
 
