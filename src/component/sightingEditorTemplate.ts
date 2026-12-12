@@ -87,7 +87,7 @@ export const html = `
 <nav id="group-tabs" class="section-chips">
   <button class="group-tab" type="button" aria-controls="group-observation" aria-expanded="false">${Icons.SUMMARY}<span id="label-observation-group"></span></button>
   <button class="group-tab" type="button" aria-controls="group-observer" aria-expanded="false">${Icons.WITNESS}<span id="label-observer-group"></span></button>
-  <button class="group-tab" type="button" aria-controls="group-temporal" aria-expanded="false">${Icons.DATE}<span id="label-temporal-group"></span></button>
+  <button class="group-tab" type="button" aria-controls="group-temporal" aria-expanded="false">${Icons.CLOCK}<span id="label-temporal-group"></span></button>
   <button class="group-tab" type="button" aria-controls="group-decor" aria-expanded="false">${Icons.ENVIRONMENT}<span id="label-decor-group"></span></button>
   <button class="group-tab" type="button" aria-controls="group-weather" aria-expanded="false">${Icons.SKY}<span id="label-weather-group"></span></button>
   <button class="group-tab" type="button" aria-controls="group-shape" aria-expanded="false">${Icons.PHENOMENON}<span id="label-shape-group"></span></button>

@@ -11723,12 +11723,20 @@ export class SightingEditorElement extends HTMLElement {
     if (!item || !host || !principalFields) return
     const another = this.observerShown !== SightingEditorElement.OBSERVER_PRINCIPAL
     principalFields.hidden = another
+    // Glued again to where it now stands (see ElementList.glue): it kept the Environment group's pull under its picker, which in the
+    // Observer group's frame, with no gap to take back, laid the observer's name over the observer picker.
     if (another && this.isGroupIdOpen("group-observer")) {
-      if (item.parentElement !== host) host.append(item)
+      if (item.parentElement !== host) {
+        host.append(item)
+        ElementList.glue(item)
+      }
       item.hidden = false
       return
     }
-    if (item.parentElement === host) this.shadow.getElementById("decor-list-header")!.after(item)
+    if (item.parentElement === host) {
+      this.shadow.getElementById("decor-list-header")!.after(item)
+      ElementList.glue(item)
+    }
     item.hidden = this.decorList.value === ""
   }
 
