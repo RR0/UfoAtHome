@@ -2269,19 +2269,12 @@ export class SceneRenderer {
    * browser or a busy Overpass endpoint is therefore not an error state — it is one fewer thing
    * drawn, reported once to the console and never to the reader.
    */
-  /**
-   * Past this much ground, a patch gets no roads at all.
-   *
-   * A observer in an aircraft sees thirty kilometres of it, on which a carriageway is a hairline
-   * nobody reported — and asking for a whole county's streets to draw them would be a large
-   * download and a mess. What that reader is looking at is the pattern of the ground, which the
-   * photograph under the scene already shows.
-   */
-  private static readonly ROADS_MAX_RADIUS_M = TerrainReach.ROADS_MAX_RADIUS_M
+  // Someone flying gets no roads at all (see TerrainReach.flying): they see thirty kilometres of ground, on which a carriageway is a hairline
+  // nobody reported, and what they look at is the pattern of the ground, which the photograph under the scene already shows.
 
   private buildRoads(lat: number, lng: number, radiusM: number): void {
     const provider = this.terrainProviders.roads
-    if (!provider || radiusM > SceneRenderer.ROADS_MAX_RADIUS_M) {
+    if (!provider || TerrainReach.flying(this.observerElevationM)) {
       this.roadSystem.clear()
       this.lampNudges.clear()
       this.roadAttribution = undefined
@@ -2318,15 +2311,16 @@ export class SceneRenderer {
 
   /**
    * Lays the rivers, lakes and ponds over the patch just built (see WaterSystem): those the relief was pressed down to (see WaterBeds), or else asks
-   * the water provider, as for the roads: awaited by nobody but a held first frame, and a refusal is one fewer thing drawn. Past ROADS_MAX_RADIUS_M
+   * the water provider, as for the roads: awaited by nobody but a held first frame, and a refusal is one fewer thing drawn. For someone flying (see TerrainReach.flying)
    * nothing is drawn: from an aircraft the photograph under the scene already shows a lake, and a county's ponds are a large download.
    */
-  private buildWater(lat: number, lng: number, radiusM: number, built?: WaterSurface[], later?: Promise<WaterSurface[]>): void {
+  private buildWater(lat: number, lng: number, patchRadiusM: number, built?: WaterSurface[], later?: Promise<WaterSurface[]>): void {
     const provider = this.terrainProviders.water
-    if (!provider || radiusM > SceneRenderer.ROADS_MAX_RADIUS_M) {
+    if (!provider || TerrainReach.flying(this.observerElevationM)) {
       this.clearWater()
       return
     }
+    const radiusM = TerrainReach.networkRadiusFor(patchRadiusM)
     if (built) {
       this.waterSurfaces = { lat, lng, radiusM, surfaces: built }
       this.awaitArrival(this.drapeWater(built, lat, lng, radiusM), SceneRenderer.ROADS_PATIENCE_MS)
@@ -2384,14 +2378,15 @@ export class SceneRenderer {
 
   /**
    * Lays the railways over the patch just built (see RailwaySystem), as the roads are: asked of the provider, awaited by nobody but a held first
-   * frame, and a refusal is one fewer thing drawn. Past ROADS_MAX_RADIUS_M none: from an aircraft the photograph under the scene shows the line.
+   * frame, and a refusal is one fewer thing drawn. None for someone flying (see TerrainReach.flying): from an aircraft the photograph under the scene shows the line.
    */
-  private buildRailways(lat: number, lng: number, radiusM: number): void {
+  private buildRailways(lat: number, lng: number, patchRadiusM: number): void {
     const provider = this.terrainProviders.railways
-    if (!provider || radiusM > SceneRenderer.ROADS_MAX_RADIUS_M) {
+    if (!provider || TerrainReach.flying(this.observerElevationM)) {
       this.clearRailways()
       return
     }
+    const radiusM = TerrainReach.networkRadiusFor(patchRadiusM)
     const held = this.railwayLines
     if (held && held.lat === lat && held.lng === lng && held.radiusM === radiusM) {
       void this.drapeRailways(held.lines, lat, lng, radiusM)

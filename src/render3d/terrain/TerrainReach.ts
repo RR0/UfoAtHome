@@ -26,6 +26,23 @@ export class TerrainReach {
    * triangles round a village of the Beauce) nobody can see.
    */
   static readonly ROADS_SEEN_M = 1500
+  /**
+   * Whether an observer `elevationM` over the ground under them (a height, not an altitude) is flying: they get no roads, water or railways, which
+   * the photograph under the scene shows from up there (see SceneRenderer.buildRoads). Not a patch wider than ROADS_MAX_RADIUS_M, as it was: a
+   * patch reaches the horizon, past 5 km two metres up, and a witness at a window or on a bank lost every road round them.
+   */
+  static flying(elevationM: number): boolean {
+    return elevationM >= TerrainReach.AIRBORNE_FROM_M
+  }
+
+  /**
+   * How far round the observer water and railways are asked and laid, for a patch of `patchRadiusM`: no further than they ever were, the patch of
+   * someone on the ground (a cliff top's reaches thirty kilometres, a county's ponds).
+   */
+  static networkRadiusFor(patchRadiusM: number): number {
+    return Math.min(patchRadiusM, TerrainReach.ROADS_MAX_RADIUS_M)
+  }
+
   /** How far round the observer roads are asked and laid, for a patch of `patchRadiusM` (see ROADS_SEEN_M). */
   static roadsRadiusFor(patchRadiusM: number): number {
     return Math.min(patchRadiusM, TerrainReach.ROADS_SEEN_M)
@@ -54,7 +71,7 @@ export class TerrainReach {
   }
 
   /** From this height an observer is flying: what they look at is well below them, and their reach is all the air lets them see. */
-  private static readonly AIRBORNE_FROM_M = 300
+  static readonly AIRBORNE_FROM_M = 300
   /** How many of their own heights the sharp ground reaches round someone flying: at 30 degrees below the horizon they look two heights away. */
   private static readonly SHARP_GROUND_HEIGHTS = 4
   /** The least of it: a little over ROADS_MAX_RADIUS_M, for no network to be asked for from an aircraft. */
