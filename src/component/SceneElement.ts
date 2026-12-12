@@ -155,6 +155,7 @@ import type { HeadlightMode } from "../engine/model/Headlights.js"
 import { InterpretationKinds } from "../modules/interpretations/InterpretationKind.js"
 import type { InterpretationKind } from "../modules/interpretations/InterpretationKind.js"
 import { InterpretationRegistry } from "../modules/interpretations/interpretationSources.js"
+import { LightPollutionTrack } from "../engine/atmosphere/LightPollutionTrack.js"
 
 export const SATELLITES_CHANGE_EVENT = "satellites-change"
 /** Fired by a scene when the fireballs on record for its recording have arrived — see fireballState. */
@@ -2726,9 +2727,9 @@ export class SceneElement extends HTMLElement {
     const instrument = sighting.instrumentAt(t)
     this.sceneRenderer.setInstrument(instrument, resolveObserverPoseAt(sighting, t)?.fNumber)
     if (sighting.changesInstrument && instrument.id !== this.framedInstrumentId) this.applyFrameFormat(t)
-    // The towns' glow at this place, if the recording states one: the sky it brightens is restated
-    // by the setAstronomy below, and the stars with it.
-    this.sceneRenderer.setLightPollution(sighting.lightPollution)
+    // The towns' glow where the observer is at `t`, if the recording states one (see LightPollutionTrack): the sky it brightens is
+    // restated by the setAstronomy below, and the stars with it. Only when the figure changes, which a sample at a time it rarely does.
+    this.sceneRenderer.setLightPollution(LightPollutionTrack.at(sighting, t))
     // Heard at the instant shown, not at each instant of a pose being developed.
     if (!instant) this.pushVehicleSound(sighting, t)
     if (!instant) this.pushAircraftSound(sighting, t)

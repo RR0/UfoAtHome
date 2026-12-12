@@ -37,6 +37,7 @@ import type { RecordingEventJson } from "../events/RecordingEvent.js"
 import type { EventsExpansion } from "../events/RecordingEvents.js"
 import { SightingShapes } from "../persistence/SightingShapes.js"
 import { SeenShapes } from "../events/SeenShapes.js"
+import type { LightPollutionSample } from "../atmosphere/LightPollutionTrack.js"
 
 /**
  * A fuzzy date, structurally aligned with @rr0/time's Level2Date fields
@@ -546,6 +547,13 @@ export class Sighting {
    * same reasoning as account above.
    */
   lightPollution?: number
+
+  /**
+   * The night sky's figure where the observer was at each instant, when they went from a town's glow to the dark of the fields or back:
+   * read from the atlas along their way (see LightPollutionTrack), from the instant of each sample to the next. Absent, `lightPollution`
+   * holds for the whole scene. Not readonly, same reasoning as account above.
+   */
+  lightPollutionTrack?: LightPollutionSample[]
 
   /**
    * What was around the observer that makes a noise: cars, trucks and people within some distance, roads at theirs (see Around). An aircraft is

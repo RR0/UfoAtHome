@@ -247,6 +247,7 @@ import type { SightingEditorMessages } from "./messages/SightingEditorMessages.j
 import { SummaryDescription } from "./SummaryDescription.js"
 import { InterpretationKinds } from "../modules/interpretations/InterpretationKind.js"
 import { InterpretationRegistry } from "../modules/interpretations/interpretationSources.js"
+import { LightPollutionTrack, type WayPoint } from "../engine/atmosphere/LightPollutionTrack.js"
 
 /** Hides nothing from a hit test: an occluded shape is still the author's to select, unlike a
  * reader's hover (see UfoElement.shapeAt's own default). */
@@ -657,6 +658,8 @@ export class SightingEditorElement extends HTMLElement {
   private readonly lensShelteredInput: HTMLInputElement
   /** Whether the sky holds what the sources know of it (see Sighting.skySources). */
   private readonly skySourcesInput: HTMLInputElement
+  /** The playhead's step along the observer's way when the sky is read along it: 1 s is 30 m at motorway speed, a fraction of a reading's 450. */
+  private static readonly LIGHT_POLLUTION_WAY_STEP_MS = 1000
   private readonly lightPollutionInput: HTMLInputElement
   private readonly lightPollutionStatusText: HTMLElement
   private readonly lightPollutionSourceRow: HTMLElement
@@ -2182,6 +2185,9 @@ export class SightingEditorElement extends HTMLElement {
       const sighting = this.ufoElement.sighting
       sighting.lightPollution = this.numberOrUndefined(this.lightPollutionInput.value)
       sighting.provenance.clear("lightPollution")
+      // The author's figure is the sky of the whole scene: none of the atlas's along the way stands beside it.
+      sighting.lightPollutionTrack = undefined
+      sighting.provenance.clear("lightPollutionTrack")
       this.lightPollutionLookup = undefined
       this.ufoElement.refresh()
       if (sighting.lightPollution === undefined) this.scheduleLightPollutionLookup()
@@ -2207,6 +2213,8 @@ export class SightingEditorElement extends HTMLElement {
       // A longer observation spans more hours of record, so its weather is a different (possibly
       // multi-keyframe) answer — see WeatherInference.sampleTimes.
       this.scheduleWeatherLookup()
+      // ...and a longer way for one who moves, under more skies (see lookUpLightPollutionAlong).
+      this.scheduleLightPollutionLookup()
     })
     // Same plain-click-collapses-to-one-shape semantics as clicking directly on canvas — see
     // selectUnit's own doc comment (also picks up the picked shape's group, if any; selectUnit
@@ -6989,6 +6997,13 @@ export class SightingEditorElement extends HTMLElement {
         this.ufoElement.refresh()
       }
     }
+    const forgetAlong = (): void => {
+      if (sighting.lightPollutionTrack !== undefined) {
+        sighting.lightPollutionTrack = undefined
+        sighting.provenance.clear("lightPollutionTrack")
+        this.ufoElement.refresh()
+      }
+    }
     // No year, no era: the atlas's sky may be decades too bright for it, so nothing is asked yet.
     if (!place || place.lat === undefined || place.lng === undefined || year === undefined) {
       this.lightPollutionLookup = undefined
@@ -6997,6 +7012,7 @@ export class SightingEditorElement extends HTMLElement {
     }
     if (year < provider.year) {
       forget()
+      forgetAlong()
       this.lightPollutionLookup = { status: "too-early", year }
       this.syncLightPollutionStatus()
       return
@@ -7020,6 +7036,47 @@ export class SightingEditorElement extends HTMLElement {
       forget()
     }
     // "outside" and "failed" leave whatever was there: nothing new is known.
+    this.syncLightPollutionStatus()
+    await this.lookUpLightPollutionAlong(token, forgetAlong)
+  }
+
+  /**
+   * Reads the atlas along the way of an observer who moves, every LightPollutionTrack.STEP_M, and keeps where the figure changes as the
+   * recording's lightPollutionTrack (derived, the atlas named): a drive out of a town's glow into the fields darkens the sky they see.
+   * Nothing for one who stays within a cell, whose place figure says it all. A reading that fails leaves the track as it was: a gap would
+   * hold the sky of the last town over the next one.
+   */
+  private async lookUpLightPollutionAlong(token: number, forgetAlong: () => void): Promise<void> {
+    const sighting = this.ufoElement.sighting
+    const provider = this.lightPollutionProvider
+    const endMs = Math.max(sighting.observerTrack.duration, sighting.timeline.duration, 0)
+    const way: WayPoint[] = []
+    for (let t = 0; ; t = Math.min(endMs, t + SightingEditorElement.LIGHT_POLLUTION_WAY_STEP_MS)) {
+      const pose = resolveObserverPoseAt(sighting, t)
+      if (pose?.lat !== undefined && pose.lng !== undefined) way.push({ t, lat: pose.lat, lng: pose.lng })
+      if (t >= endMs) break
+    }
+    const readings = LightPollutionTrack.readingsOf(way)
+    if (!readings) {
+      forgetAlong()
+      return
+    }
+    const lookups = await Promise.all(readings.map(reading => provider.lookUp(reading.lat, reading.lng)))
+    if (token !== this.lightPollutionToken || !this.lightPollutionFromRecord()) return
+    if (lookups.some(lookup => lookup.status === "failed")) return
+    const figures = lookups.map(lookup => lookup.status === "found" ? lookup.lightPollution
+      : lookup.status === "natural" ? NightSkyBrightness.AIRGLOW_MAG_PER_ARCSEC2 : undefined)
+    const samples = LightPollutionTrack.of(readings, figures)
+    if (!samples) {
+      forgetAlong()
+      return
+    }
+    sighting.lightPollutionTrack = samples
+    sighting.provenance.set("lightPollutionTrack", {
+      basis: "derived",
+      rationale: `${provider.citation}, read every ${LightPollutionTrack.STEP_M} m of the observer's way`
+    })
+    this.ufoElement.refresh()
     this.syncLightPollutionStatus()
   }
 
@@ -7049,6 +7106,16 @@ export class SightingEditorElement extends HTMLElement {
           .replace("{atlasYear}", String(this.lightPollutionProvider.year))
           .replace("{year}", String(lookup.year))
         break
+    }
+    // Along the way of one who moves, the darkest and brightest the atlas gave (see lookUpLightPollutionAlong).
+    const along = this.ufoElement.sighting.lightPollutionTrack
+    if (along && (lookup?.status === "found" || lookup?.status === "natural")) {
+      const figures = along.map(sample => sample.lightPollution)
+      const format = (figure: number) => figure.toLocaleString(this.language, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+      text = `${text} ${messages.lightPollutionAlong
+        .replace("{brightest}", format(Math.min(...figures)))
+        .replace("{darkest}", format(Math.max(...figures)))
+        .replace("{count}", String(along.length))}`
     }
     this.lightPollutionStatusText.textContent = text === "" ? "" : `${text} `
     // The picker is the credit, so it stands only beside something the atlas actually answered.

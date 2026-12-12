@@ -585,6 +585,8 @@ export interface SightingEditorMessages extends SectionFoldMessages, TimelineTra
   lightPollutionLookingUp: string
   lightPollutionFound: string
   lightPollutionNatural: string
+  /** Along the way of an observer who moves, the brightest and darkest skies the atlas gave, and how many readings changed it — see LightPollutionTrack. */
+  lightPollutionAlong: string
   lightPollutionOutside: string
   lightPollutionFailed: string
   /** The observation predates the atlas: {year} is the observation's, {atlasYear} the atlas's. */

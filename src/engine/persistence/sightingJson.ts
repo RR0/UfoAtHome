@@ -40,6 +40,7 @@ import type { RecordingEventJson } from "../events/RecordingEvent.js"
 import { RecordingEvents } from "../events/RecordingEvents.js"
 import { OpenMeteoWeatherProvider } from "../../modules/providers/weather/OpenMeteoWeatherProvider.js"
 import { PlaceMeshHides } from "../model/PlaceMeshHides.js"
+import type { LightPollutionSample } from "../atmosphere/LightPollutionTrack.js"
 
 /**
  * Standalone "one JSON file per case" format (e.g. a future sighting.json
@@ -151,6 +152,9 @@ export interface SightingRecordingJson {
    * magnitudes per square arcsecond, a Sky Quality Meter's reading or the World Atlas's "SQM" figure
    * (Falchi et al. 2016) — see Sighting.lightPollution. 22.0 is a natural sky. Absent means a natural sky. */
   lightPollution?: number
+  /** The night sky's figure where the observer was, from each sample's instant `t` (ms) to the next, for an observer who goes from a
+   * town's glow to the fields or back. Read from the atlas along their way. Absent: `lightPollution` holds for the whole scene. */
+  lightPollutionTrack?: LightPollutionSample[]
   /** What was around the observer that makes a noise: cars, trucks and people within a distance, roads at theirs — see Around. An aircraft is
    * heard against it. Absent: a quiet place. */
   around?: Around
@@ -262,6 +266,7 @@ export function plainSightingJson(sighting: Sighting, expanded = false): Sightin
     lens: sighting.lens,
     lighting: sighting.lighting,
     lightPollution: sighting.lightPollution,
+    lightPollutionTrack: sighting.lightPollutionTrack,
     around: Arounds.says(sighting.around) ? sighting.around : undefined,
     observerMap: sighting.observerMap,
     interpretation: expanded ? SightingPositions.restatedInterpretation(sighting) : RecordingEvents.writtenInterpretation(sighting, SightingPositions.restatedInterpretation(sighting)),
@@ -366,6 +371,7 @@ function fromPlainSightingJson(json: SightingRecordingJson): Sighting {
   sighting.lens = json.lens
   sighting.lighting = json.lighting
   sighting.lightPollution = json.lightPollution
+  sighting.lightPollutionTrack = json.lightPollutionTrack
   sighting.around = Arounds.read(json.around)
   sighting.observerMap = json.observerMap
   // Whom each event is about, by an id: the observer's when it says none (see RecordingActors).

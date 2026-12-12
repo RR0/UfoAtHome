@@ -112,7 +112,7 @@ export class RecordingSections {
   static readonly KEYS: Readonly<Record<RecordingSectionName, readonly string[]>> = {
     weather: ["weatherTrack", "weatherSource"],
     place: ["place"],
-    lightPollution: ["lightPollution"],
+    lightPollution: ["lightPollution", "lightPollutionTrack"],
     decor: ["decor"]
   }
 

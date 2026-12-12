@@ -564,7 +564,8 @@ export const html = `
     <div class="form-section" data-fold="all">
     <h3 class="section-title"><span id="label-section-night-sky"></span></h3>
     <label><span id="label-light-pollution"></span> <input id="lightPollution" type="number" min="15" max="22" step="0.01" placeholder="22"/> mag/arcsec&sup2;</label>
-    <!-- For now the one figure of the observation, read where the observer started (see Sighting.lightPollution).
+    <!-- The figure where the observer started (see Sighting.lightPollution); along the way of one who moves, the atlas's are kept as
+         a track (see LightPollutionTrack), which the status line counts.
          Where that figure came from: "18.79 according to [World Atlas 2015]" while the atlas owns it,
          nothing once the author has typed their own (see SightingEditorElement.lookUpLightPollution). -->
     <output id="light-pollution-status" class="place-status" for="lightPollution"><span id="light-pollution-status-text"></span><span id="light-pollution-source-row" class="inline-source" hidden></span></output>

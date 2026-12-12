@@ -373,6 +373,7 @@ export const sightingEditorMessages_it: SightingEditorMessages = {
   lightPollutionLookingUp: "Consultazione dell'atlante…",
   lightPollutionFound: "{artificial} µcd/m² di luce artificiale,",
   lightPollutionNatural: "Nessuna luce artificiale qui,",
+  lightPollutionAlong: "da {brightest} a {darkest} lungo il percorso ({count} letture),",
   lightPollutionOutside: "Fuori dall'atlante (da 85°N a 60°S),",
   lightPollutionFailed: "Atlante al momento irraggiungibile",
   lightPollutionTooEarly: "L'atlante descrive il {atlasYear}; il cielo del {year} era più buio, indicarlo se è noto",

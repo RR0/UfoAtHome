@@ -7,6 +7,7 @@ import { StarsBetween, type StarList, type StarsBetweenResult } from "../engine/
 import { visibleMagnitudeLimit } from "../render3d/skyColors.js"
 import type { SightingLabels } from "./messages/SightingLabels.js"
 import type { SceneNaming } from "./messages/SceneNames.js"
+import { LightPollutionTrack } from "../engine/atmosphere/LightPollutionTrack.js"
 
 /** One group of lights the witness said something of the stars between, and what that is worth. */
 export interface StarsBetweenReading {
@@ -32,7 +33,7 @@ export class StarsBetweenWords {
     const timeline = sighting.timeline
     const groups = timeline.allGroups.filter(group => group.starsBetween !== undefined)
     if (groups.length === 0) return undefined
-    return JSON.stringify([groups, timeline.toJSON().keyframes, timeline.duration, sighting.lightPollution, stars !== undefined])
+    return JSON.stringify([groups, timeline.toJSON().keyframes, timeline.duration, sighting.lightPollution, sighting.lightPollutionTrack, stars !== undefined])
   }
 
   /** The readings of every group that says something of the stars between its lights, from `start`, the observation's first instant. */
@@ -54,7 +55,7 @@ export class StarsBetweenWords {
         durationMs: timeline.duration,
         dateAt: t => new Date(start.getTime() + t),
         observer,
-        limitAt: date => visibleMagnitudeLimit(computeBodyPosition("Sun", date, observer).altitudeDeg, 0, StarsBetweenWords.skyLossAt(date, observer, sighting.lightPollution)),
+        limitAt: date => visibleMagnitudeLimit(computeBodyPosition("Sun", date, observer).altitudeDeg, 0, StarsBetweenWords.skyLossAt(date, observer, LightPollutionTrack.at(sighting, date.getTime() - start.getTime()))),
         stars
       })
       return result ? [{ group, result }] : []

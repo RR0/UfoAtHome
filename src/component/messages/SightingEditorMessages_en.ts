@@ -368,6 +368,7 @@ export const sightingEditorMessages_en: SightingEditorMessages = {
   lightPollutionLookingUp: "Looking up the atlas…",
   lightPollutionFound: "{artificial} µcd/m² of artificial light,",
   lightPollutionNatural: "No artificial light here,",
+  lightPollutionAlong: "from {brightest} to {darkest} along the way ({count} readings),",
   lightPollutionOutside: "Beyond the atlas (85°N to 60°S),",
   lightPollutionFailed: "Atlas unreachable for now",
   lightPollutionTooEarly: "The atlas describes {atlasYear}; the sky of {year} was darker, give it yourself if it is known",
