@@ -49,6 +49,7 @@ import { Viewing } from "../engine/instrument/Viewing.js"
 import { ViewingMenu, ViewingPreferences } from "./ViewingMenu.js"
 import type { InspectionScene, PlayerInspection } from "./PlayerInspection.js"
 import type { UfoMessages } from "./messages/UfoMessages.js"
+import { WitnessLinks, type CaseObservations } from "../engine/model/WitnessLinks.js"
 
 /**
  * Vanilla Web Component (no framework/library) for read-only playback of a
@@ -1181,6 +1182,23 @@ export class UfoElement extends HTMLElement {
     }
   }
 
+  /** See caseObservations. */
+  private observations?: CaseObservations
+
+  /**
+   * The observations of the case this recording is one of, by the id of the event listing each: a witness of it seen in this scene and linked
+   * to their own (DecorObject.sighting) stands where their account has them (see WitnessLinks). Set by whoever has the case at hand, the case's
+   * editor or its player; the scene is drawn again when that moves anyone.
+   */
+  set caseObservations(observations: CaseObservations | undefined) {
+    this.observations = observations
+    if (observations && this.currentSighting && WitnessLinks.apply(this.currentSighting, observations)) this.refresh()
+  }
+
+  get caseObservations(): CaseObservations | undefined {
+    return this.observations
+  }
+
   set sightingData(readable: SightingRecordingJson) {
     // One version of the format is read, and a file of any other is refused rather than misread (see FormatVersion).
     const json = FormatVersion.recording(readable)
@@ -1199,6 +1217,8 @@ export class UfoElement extends HTMLElement {
     this.soundPreview = undefined
     this.sightingAudio.silence()
     this.currentSighting = fromSightingJson(json)
+    // The other witnesses of the case, where their own accounts put them (see WitnessLinks).
+    if (this.observations) WitnessLinks.apply(this.currentSighting, this.observations)
     // Looked at as the reader looks at their screen, from its first frame (see Viewing).
     this.applyViewing()
     // Before refresh opens the map on it: a map opened first would ask live for the photograph the recording carries.

@@ -630,6 +630,12 @@ export interface DecorObject {
    * same way SightingEditorElement.importFromUrl already does). Undefined means no known recording
    * for that observer, or not applicable for any other kind. */
   sightingUrl?: string
+  /**
+   * For kind "observer" only: the id of the event of the case that lists this witness's own observation (see WitnessLinks). Their own account
+   * then says where they stand, which way they look and where they go, and the place stated here is derived from it whenever the case is at
+   * hand. In place of `sightingUrl`, which named a file and not the case's own entry.
+   */
+  sighting?: string
   /** Kind "vehicle": per-side window opacity, 0 (fully open — the pane is invisible, and DecorSystem.addRoom's own
    * interior wall panel is skipped there too, same as no window at all) to 100 (fully closed — a
    * solid-looking pane). Replaces an earlier discrete "none"/"closed"/"open" choice — an "open"

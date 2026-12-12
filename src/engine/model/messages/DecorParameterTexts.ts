@@ -56,6 +56,9 @@ export interface DecorParameterTexts {
   loudness: string
   againstAnOrdinaryOneOf: string
   theirOwnRecordingURL: string
+  theirOwnObservation: string
+  theirOwnObservationHint: string
+  noObservationOfTheCase: string
   sound: string
   noiseInFlight: string
   whatItSoundsLikeWhile: string

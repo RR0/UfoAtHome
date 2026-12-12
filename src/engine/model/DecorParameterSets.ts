@@ -12,6 +12,8 @@ import type { SaidText } from "./SaidText.js"
 export interface DecorChoices {
   /** The surveyed roads an author can adopt as a road of the decor, nearest first (see DecorObject.wayId). */
   surveyedRoads?: () => ReadonlyArray<{ value: string, label: SaidText }>
+  /** The other observations of the case, by the id of the event listing each, a witness of the scene can be linked to (see DecorObject.sighting). */
+  caseObservations?: () => ReadonlyArray<{ value: string, label: SaidText }>
 }
 
 /**
@@ -65,7 +67,7 @@ export class DecorParameterSets {
     if (!model && object.kind === "building") parameters.push(...DecorParameterSets.floors(), ...DecorParameterSets.walls(), ...DecorParameterSets.roof(), ...DecorParameterSets.interior())
     if (!model && object.kind === "vehicle") parameters.push(...DecorParameterSets.windows(object.kind))
     if (object.kind === "vehicle") parameters.push(...DecorParameterSets.engine())
-    if (object.kind === "observer") parameters.push(...DecorParameterSets.observerRecording())
+    if (object.kind === "observer") parameters.push(...DecorParameterSets.observerRecording(choices.caseObservations))
     if (object.kind === "aircraft") parameters.push(...DecorParameterSets.aircraftSound(published))
     if (object.kind === "bridge") parameters.push(...DecorParameterSets.bridge())
     if (object.kind === "wire") parameters.push(...DecorParameterSets.wire())
@@ -249,11 +251,22 @@ export class DecorParameterSets {
     ]
   }
 
-  /** Where another observer's own account is, for the scene's menu to open it (see DecorObject.sightingUrl). */
-  private static observerRecording(): ParameterSpec[] {
+  /**
+   * The witness's own observation in the case, which says where they stood, looked and went (see DecorObject.sighting, WitnessLinks); the
+   * address of a file only where one was given before, which is kept and read, never offered.
+   */
+  private static observerRecording(observations?: () => ReadonlyArray<{ value: string, label: SaidText }>): ParameterSpec[] {
     return [{
-      type: "text", key: "sightingUrl", placeholder: "https://…/sighting.json",
-      label: "theirOwnRecordingURL"
+      type: "choice", key: "sighting", label: "theirOwnObservation", hint: "theirOwnObservationHint", empty: "noObservationOfTheCase", choices: [],
+      optionsOf: element => {
+        const options = observations?.() ?? []
+        // The one it is linked to stays a choice when the case at hand does not list it (opened alone, or under another case).
+        const own = Parameters.read(element, "sighting")
+        return typeof own === "string" && !options.some(option => option.value === own) ? [{ value: own, label: own }, ...options] : options
+      }
+    }, {
+      type: "text", key: "sightingUrl", placeholder: "https://…/sighting.json", label: "theirOwnRecordingURL",
+      visibleWhen: element => typeof Parameters.read(element, "sightingUrl") === "string"
     }]
   }
 

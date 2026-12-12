@@ -31,7 +31,8 @@ import { SaidTexts } from "../engine/model/SaidText.js"
 import type { SaidText } from "../engine/model/SaidText.js"
 import { SightingTags } from "./messages/TagNames.js"
 import { sightingTimeToDate } from "../engine/astronomy/CelestialPositions.js"
-import { parseEdtfTime } from "../engine/model/Sighting.js"
+import { parseEdtfTime, type Sighting } from "../engine/model/Sighting.js"
+import { fromSightingJson } from "../engine/persistence/sightingJson.js"
 import { loadSceneNames, loadTagNames, SIGHTING_MESSAGES, UFO_SUPPORTED_LANGUAGES } from "./messages/index.js"
 import { SceneNaming } from "./messages/SceneNames.js"
 import type { UfoLanguage } from "./messages/index.js"
@@ -43,6 +44,7 @@ import { PlaybackPosition } from "../engine/model/PlaybackPosition.js"
 import { EDIT_EVENT, ReadEdit, type ReadEditDetail } from "./ReadEditEvents.js"
 import { OpenFiles } from "../engine/net/OpenFiles.js"
 import type { ShareMessages } from "./messages/ShareMessages.js"
+import type { CaseObservations } from "../engine/model/WitnessLinks.js"
 
 registerScene()
 ShareDialogElement.register()
@@ -673,12 +675,29 @@ export class SightingElement extends HTMLElement {
     for (const { reading, reference } of unresolved) console.warn(`The reading ${reading} of the case ${json.id ?? ""} is "interpretationOf" "${reference}", which no event of the case has as its id, nor any recording it lists.`)
   }
 
+  /** The accounts of a case by the id of the event listing each, read from the entries loaded for it (see WitnessLinks). */
+  private static observationsOf(caseSource: { json: CaseJson, url: string }, entries: readonly ObserverEntry[]): CaseObservations {
+    const read = new Map<string, Sighting | undefined>()
+    return id => {
+      if (!read.has(id)) {
+        const event = (caseSource.json.events ?? []).find(candidate => (candidate as { id?: string }).id === id) as { url?: string } | undefined
+        const href = event?.url ? new URL(event.url, new URL(caseSource.url, location.href)).href : undefined
+        const entry = href ? entries.find(candidate => new URL(candidate.src, location.href).href === href) : undefined
+        read.set(id, entry ? fromSightingJson(entry.sighting) : undefined)
+      }
+      return read.get(id)
+    }
+  }
+
   private setEntries(entries: ObserverEntry[], caseSource: { json: CaseJson, url: string } | undefined): void {
     // In the one version of the format from here on (see FormatVersion): what this element reads of a recording itself (its date,
     // its place, for the information panel) is read in one shape only.
     this.entries = entries.map(entry => ({ ...entry, sighting: FormatVersion.recording(entry.sighting) }))
     this.caseSource = caseSource
     if (caseSource) this.reportCaseProblems(caseSource.json, entries)
+    // A witness of one account seen in another's scene stands where their own account has them (see WitnessLinks): the case says which
+    // event lists which file, and each is read once, when a scene first asks for it.
+    this.sceneElement.ufoElement.caseObservations = caseSource ? SightingElement.observationsOf(caseSource, this.entries) : undefined
 
     this.toolbarElement.hidden = entries.length === 0
     const showSelect = entries.length > 1 && !this.hasAttribute(HIDE_PICKERS_ATTRIBUTE)

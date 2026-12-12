@@ -56,8 +56,15 @@ describe("DecorParameterSets", () => {
     expect(noise.visibleWhen!({ engine: {} })).toBe(true)
   })
 
-  test("another observer says where their own recording is", () => {
-    expect(keys("observer")).toEqual(["sightingUrl"])
+  test("another observer is linked to their own observation in the case, an old file's address kept but offered only where it was given", () => {
+    expect(keys("observer")).toEqual(["sighting", "sightingUrl"])
+    const set = DecorParameterSets.of({ kind: "observer" }, undefined, { caseObservations: () => [{ value: "anne-marie", label: "Anne-Marie Delpeuch" }] })!
+    const [link, url] = set.parameters as unknown as { optionsOf: (element: unknown) => { value: string }[], visibleWhen: (element: unknown) => boolean }[]
+    expect(link.optionsOf({}).map(option => option.value)).toEqual(["anne-marie"])
+    // Linked to one the case at hand does not list, it keeps it.
+    expect(link.optionsOf({ sighting: "francois" }).map(option => option.value)).toEqual(["francois", "anne-marie"])
+    expect(url.visibleWhen({})).toBe(false)
+    expect(url.visibleWhen({ sightingUrl: "observer-cussac.json" })).toBe(true)
   })
 
   test("an aircraft says what it sounds like in flight, and silent is one of the answers", () => {

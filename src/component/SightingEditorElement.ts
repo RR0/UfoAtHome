@@ -231,7 +231,7 @@ import type { DataSource } from "../engine/source/DataSource.js"
 import type { PlaceMatch, PlaceProvider } from "../engine/place/PlaceProvider.js"
 import { sightingTimeToDate } from "../engine/astronomy/CelestialPositions.js"
 import { HostLocale, selectLocale } from "../i18n/locale.js"
-import { SaidTexts } from "../engine/model/SaidText.js"
+import { SaidTexts, type SaidText } from "../engine/model/SaidText.js"
 import { SightingTags } from "./messages/TagNames.js"
 import { TIME_ZONE_SOURCES } from "../modules/providers/time-zone/timeZoneSources.js"
 import type { TimeZoneProvider } from "../engine/time/TimeZoneProvider.js"
@@ -248,6 +248,10 @@ import { SummaryDescription } from "./SummaryDescription.js"
 import { InterpretationKinds } from "../modules/interpretations/InterpretationKind.js"
 import { InterpretationRegistry } from "../modules/interpretations/interpretationSources.js"
 import { LightPollutionTrack, type WayPoint } from "../engine/atmosphere/LightPollutionTrack.js"
+import { WitnessLinks, type CaseObservations } from "../engine/model/WitnessLinks.js"
+
+/** Asks the case's editor to open another observation of the case, by the id of the event listing it: `detail.id`. */
+export const CASE_OBSERVATION_EVENT = "caseobservation"
 
 /** Hides nothing from a hit test: an occluded shape is still the author's to select, unlike a
  * reader's hover (see UfoElement.shapeAt's own default). */
@@ -658,6 +662,19 @@ export class SightingEditorElement extends HTMLElement {
   private readonly lensShelteredInput: HTMLInputElement
   /** Whether the sky holds what the sources know of it (see Sighting.skySources). */
   private readonly skySourcesInput: HTMLInputElement
+  /** See setCase. */
+  private caseObservationChoices: ReadonlyArray<{ value: string, label: SaidText }> = []
+
+  /**
+   * The other observations of the case this one is edited in, by the id of the event listing each, with their titles: a witness of the scene
+   * linked to theirs stands where their account has them (see WitnessLinks), and the decor offers them to link to. Set by the case's editor.
+   */
+  setCase(observations: CaseObservations | undefined, choices: ReadonlyArray<{ value: string, label: SaidText }>): void {
+    this.caseObservationChoices = choices
+    this.ufoElement.caseObservations = observations
+    this.refreshDecorList()
+  }
+
   /** The playhead's step along the observer's way when the sky is read along it: 1 s is 30 m at motorway speed, a fraction of a reading's 450. */
   private static readonly LIGHT_POLLUTION_WAY_STEP_MS = 1000
   private readonly lightPollutionInput: HTMLInputElement
@@ -12157,7 +12174,9 @@ export class SightingEditorElement extends HTMLElement {
    * another field has since changed.
    */
   private showDecorParameters(decor: DecorObject | undefined): void {
-    const stated = decor ? DecorParameterSets.of(decor, this.publishedParametersOf(decor), { surveyedRoads: () => this.surveyedRoadChoices() }) : undefined
+    const stated = decor ? DecorParameterSets.of(decor, this.publishedParametersOf(decor), {
+      surveyedRoads: () => this.surveyedRoadChoices(), caseObservations: () => this.caseObservationChoices
+    }) : undefined
     const set = stated && ParameterTexts.resolve(stated, this.decorParameterTexts)
     if (!decor || !set) {
       this.decorParametersShownFor = undefined
@@ -12183,6 +12202,9 @@ export class SightingEditorElement extends HTMLElement {
           apply(draft as unknown as ParameterHolder)
           return draft.wayId !== candidate.wayId ? this.adoptedRoad(draft) : draft
         })
+        // Linked to their own observation, a witness stands where it has them (see WitnessLinks); unlinked, where they were last put.
+        const observations = this.ufoElement.caseObservations
+        if (observations && WitnessLinks.apply(sighting, observations)) queueMicrotask(() => this.refreshDecorList())
         this.witnessOnlyIn(id)
       })
     this.decorParameterForm.show(set, target, () => {
@@ -14443,8 +14465,9 @@ export class SightingEditorElement extends HTMLElement {
     this.contextWindowWitnessButton.textContent = this.contextWindowWitness?.place ? this.messages.observeFromWindow
       : this.messages.leaveBuilding.replace("{name}", inside ? this.decorLabel(inside) : "")
     PointMenu.open(this.decorContextMenu, this.shadow.getElementById("menu-point")!, clientX, clientY)
-    this.contextViewAccountButton.disabled = !decor.sightingUrl
-    this.contextViewAccountButton.title = decor.sightingUrl ? "" : this.messages.noObserverRecording
+    const account = (decor.sighting && this.caseObservationChoices.some(choice => choice.value === decor.sighting)) || decor.sightingUrl
+    this.contextViewAccountButton.disabled = !account
+    this.contextViewAccountButton.title = account ? "" : this.messages.noObserverRecording
     this.refreshContextMasksSubmenu(decor)
     this.refreshContextWindowItems(decor.id, this.contextWindowWitness?.place ?? (window && this.pickedWindow?.decorId === decor.id
       && FacadeWindows.same(this.pickedWindow.place, window) ? window : undefined))
@@ -14643,7 +14666,10 @@ export class SightingEditorElement extends HTMLElement {
   private viewObserverAccount(): void {
     const decor = this.ufoElement.sighting.decor.find(d => d.id === this.contextMenuDecorId)
     this.hideDecorContextMenu()
-    if (decor?.sightingUrl) void this.importFromUrl(decor.sightingUrl)
+    // Their own observation in the case, which the case's editor opens as it opens any of its own (see CaseEditorElement); a file's address else.
+    if (decor?.sighting && this.caseObservationChoices.some(choice => choice.value === decor.sighting)) {
+      this.dispatchEvent(new CustomEvent(CASE_OBSERVATION_EVENT, { detail: { id: decor.sighting }, bubbles: true, composed: true }))
+    } else if (decor?.sightingUrl) void this.importFromUrl(decor.sightingUrl)
   }
 
   /** Right-click "Add vertex" — inserts a new point on whichever edge of the current single

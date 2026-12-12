@@ -11,7 +11,7 @@ import { ShareDialogElement, type ShareSubject } from "./ShareDialogElement.js"
 import type { ShareMessages } from "./messages/ShareMessages.js"
 import { AppLocation } from "./AppLocation.js"
 import type { InputFileElement, InputFilePick } from "./InputFileElement.js"
-import { SaidTexts } from "../engine/model/SaidText.js"
+import { SaidTexts, type SaidText } from "../engine/model/SaidText.js"
 import { ReadingVerdicts } from "../engine/interpretation/ReadingVerdict.js"
 import { ReadingCheck } from "../engine/interpretation/ReadingCheck.js"
 import { BestCaseSearch } from "../engine/interpretation/BestCaseSearch.js"
@@ -36,11 +36,13 @@ import { INTERVIEW_CHANGE_EVENT, INTERVIEW_LINK_VALUE_EVENT, INTERVIEW_SEEK_EVEN
 import type { InterviewJson, InterviewMedium, InterviewPassage } from "../engine/persistence/interviewJson.js"
 import type { SourceChoices } from "./BasisInputElement.js"
 import { FormatVersion, FormatVersionError } from "../engine/persistence/FormatVersion.js"
+import { fromSightingJson } from "../engine/persistence/sightingJson.js"
+import type { Sighting } from "../engine/model/Sighting.js"
 import type { InterviewEditorElement, InterviewEvent } from "./InterviewEditorElement.js"
 import { InlineTitle } from "./InlineTitle.js"
 import type { SightingFileEditor } from "./SightingFileEditor.js"
 import type { SightingEditorMessages } from "./messages/SightingEditorMessages.js"
-import { register as registerSightingEditor } from "./SightingEditorElement.js"
+import { register as registerSightingEditor, CASE_OBSERVATION_EVENT } from "./SightingEditorElement.js"
 import type { SightingEditorElement } from "./SightingEditorElement.js"
 import type { CaseEditorMessages } from "./messages/CaseEditorMessages.js"
 import { CASE_EDITOR_MESSAGES, SIGHTING_EDITOR_MESSAGES, UFO_SUPPORTED_LANGUAGES } from "./messages/index.js"
@@ -529,6 +531,12 @@ export class CaseEditorElement extends HTMLElement {
     })
     // A recording loaded alone (the `src` attribute, the editor's own fields) is not the open case's any more: a case is made around it, as
     // everything is in a case.
+    // A witness of the scene linked to their own observation: the menu's "their account" opens it, as the list does.
+    this.editor.addEventListener(CASE_OBSERVATION_EVENT, event => {
+      const id = (event as CustomEvent<{ id: string }>).detail.id
+      const track = this.session?.tracks.find(candidate => candidate.event.id === id)
+      if (track) void this.showTrack(track)
+    })
     this.editor.addEventListener("recordingloaded", () => {
       this.closeCase()
       this.makeCase()
@@ -1125,6 +1133,25 @@ export class CaseEditorElement extends HTMLElement {
     track.loaded = JSON.stringify(track.recording)
   }
 
+  /**
+   * Gives the editor the other observations of the case: their ids and titles to link a witness of the scene to, and, read, those its
+   * witnesses are linked to (DecorObject.sighting), which say where they stand (see WitnessLinks). All of them are read, for a link the author
+   * makes now to place its witness at once. An account that cannot be read leaves its witness where the file has them.
+   */
+  private async giveCase(session: CaseSession, track: CaseTrack): Promise<void> {
+    const others = session.tracks.filter(other => other !== track && other.kind === "observer" && other.event.id !== undefined)
+    const read = new Map<string, Sighting>()
+    for (const other of others) {
+      try {
+        await this.loadTrack(other)
+        read.set(other.event.id!, fromSightingJson(other.recording!))
+      } catch {
+        // Unread, the witness stays where the file has them.
+      }
+    }
+    this.editor.setCase(id => read.get(id), others.map(other => ({ value: other.event.id!, label: (other.event.title ?? other.event.id!) as SaidText })))
+  }
+
   /** Shows a recording of the case in the editor, the one on show having been kept first. */
   private async showTrack(track: CaseTrack): Promise<void> {
     const session = this.session
@@ -1159,6 +1186,8 @@ export class CaseEditorElement extends HTMLElement {
         .filter(({ interpretation }) => interpretation?.bodies?.length || InterpretationKinds.computes(interpretation, InterpretationRegistry.kinds()))
         .map(({ reading, interpretation }) => ({ id: reading.event.id ?? session.proposedId(reading), label: this.labelOf(reading, session.tracks.indexOf(reading)), interpretation: interpretation! }))
       this.editor.hvs = track.kind === "observer" ? this.hvsOf(session, track) : undefined
+      // Before the recording, for its witnesses linked to their own observations to stand where those have them as it loads (see WitnessLinks).
+      await this.giveCase(session, track)
       this.editor.sightingData = structuredClone(track.recording!)
       // Loaded again, the editor's fields hold no marks: checked whatever was checked before.
       this.checked = undefined
