@@ -142,6 +142,8 @@ import type { CometAppearance } from "../engine/astronomy/Comets.js"
 import { SkyGlowVisibility } from "../engine/astronomy/SkyGlowVisibility.js"
 import { GlowMapFile } from "../engine/astronomy/GlowMapFile.js"
 import { resolveDecorPlacementAt } from "../engine/model/Decor.js"
+import { DecorRoads } from "../engine/model/DecorRoads.js"
+import { SaidPositions } from "../engine/model/SaidPosition.js"
 import { SightingShapes } from "../engine/persistence/SightingShapes.js"
 import { IdentityGuard, type IdentityFinding } from "../engine/persistence/IdentityGuard.js"
 import type { Appearance, PolygonShape, Shape, ShapeBounds, ShapePresetId } from "../engine/shape/Shape.js"
@@ -1907,7 +1909,7 @@ export class SightingEditorElement extends HTMLElement {
       { value: "building", label: "Building" }, { value: "tree", label: "Tree" }, { value: "shrub", label: "Shrub" }, { value: "bridge", label: "Bridge" },
       { value: "wire", label: "Overhead line" }, { value: "crop", label: "Crop row" }, { value: "terrace", label: "Terrace (restanque)" },
       { value: "mound", label: "Stone heap" }, { value: "wall", label: "Dry-stone wall" }, { value: "streetlight", label: "Streetlight" },
-      { value: "trafficlight", label: "Traffic light" }, { value: "peak", label: "Peak" }, { value: "crossing", label: "Pedestrian crossing" }, { value: "roadsign", label: "Road sign" }, { value: "lamp", label: "Lamp" },
+      { value: "trafficlight", label: "Traffic light" }, { value: "peak", label: "Peak" }, { value: "road", label: "Road" }, { value: "crossing", label: "Pedestrian crossing" }, { value: "roadsign", label: "Road sign" }, { value: "lamp", label: "Lamp" },
       { value: "vehicle", label: "Vehicle" }, { value: "aircraft", label: "Aircraft" }, { value: "animal", label: "Animal" }, { value: "entity", label: "Being" },
       { value: "observer", label: "Other observer", hidden: true }
     ])
@@ -12014,6 +12016,7 @@ export class SightingEditorElement extends HTMLElement {
     return {
       kind: decor.kind,
       natural: DecorSystem.naturalSize(decor.kind, decor.floors, decor.lamp?.shade),
+      bends: decor.kind === "road" && (decor.path?.length ?? 0) >= 2,
       traits: { color: traits.color, lit: traits.lit, headlights: traits.headlights, lights: traits.lights, observerSide: traits.observerSide },
       lightRigs: DecorTraits.rigsFor(decor.kind, this.publishedParametersOf(decor)).map(rig => ({ value: rig.id, label: this.naming.lightRig(rig) })),
       seats: DecorBaseParameterSets.seatsFor(decor.kind),
@@ -12087,7 +12090,7 @@ export class SightingEditorElement extends HTMLElement {
    * another field has since changed.
    */
   private showDecorParameters(decor: DecorObject | undefined): void {
-    const stated = decor ? DecorParameterSets.of(decor, this.publishedParametersOf(decor)) : undefined
+    const stated = decor ? DecorParameterSets.of(decor, this.publishedParametersOf(decor), { surveyedRoads: () => this.surveyedRoadChoices() }) : undefined
     const set = stated && ParameterTexts.resolve(stated, this.decorParameterTexts)
     if (!decor || !set) {
       this.decorParametersShownFor = undefined
@@ -12111,7 +12114,7 @@ export class SightingEditorElement extends HTMLElement {
           if (candidate.id !== id) return candidate
           const draft = structuredClone(candidate)
           apply(draft as unknown as ParameterHolder)
-          return draft
+          return draft.wayId !== candidate.wayId ? this.adoptedRoad(draft) : draft
         })
         this.witnessOnlyIn(id)
       })
@@ -12121,6 +12124,56 @@ export class SightingEditorElement extends HTMLElement {
       // What the state shows can follow from these: a vehicle heard at all can be started and stopped.
       if (this.decorBaseShown) this.decorStateForm.sync()
     })
+  }
+
+  /** The roads the survey reports round the place, nearest the witness first, as the choices of a road's "After the surveyed road" (see DecorObject.wayId). */
+  private surveyedRoadChoices(): Array<{ value: string, label: string }> {
+    const surveyed = this.sceneElement.surveyedRoads()
+    const origin = this.plantingCentre()
+    if (!surveyed || !origin) return []
+    const here = this.witnessLocalAt(this.ufoElement.currentTime, origin)
+    const texts = this.decorParameterTexts as { unnamedRoad?: string }
+    return surveyed.ways
+      .map(way => ({ way, metres: DecorRoads.distance(way.points.map(point => SaidPositions.toLocal(point, origin)), here) }))
+      .sort((a, b) => a.metres - b.metres)
+      .slice(0, SightingEditorElement.SURVEYED_ROAD_CHOICES)
+      .map(({ way, metres }) => ({ value: way.id, label: `${way.name ?? texts.unnamedRoad ?? "Road"} (${Math.round(metres)} m)` }))
+  }
+
+  /** How many of the surveyed roads are offered, nearest first: those a witness can hear or see, and a list one can read. */
+  private static readonly SURVEYED_ROAD_CHOICES = 40
+
+  /** Where the witness is at `t`, in metres east and north of `origin`. */
+  private witnessLocalAt(t: number, origin: { lat: number, lng: number }): { eastM: number, northM: number } {
+    const pose = this.ufoElement.sighting.observerTrack.getInterpolatedPoseAt(t)
+    return pose && typeof pose.lat === "number" && typeof pose.lng === "number" ? SaidPositions.toLocal({ lat: pose.lat, lng: pose.lng }, origin) : { eastM: 0, northM: 0 }
+  }
+
+  /**
+   * A road whose surveyed way was just chosen, become that way (see DecorRoads.fromSurveyed): its line, surface, width and name, and the survey's
+   * credit. Chosen none, it keeps the line it has, the author's now.
+   */
+  private adoptedRoad(road: DecorObject): DecorObject {
+    if (road.wayId === undefined) {
+      const { wayId: _way, ...own } = road
+      return own
+    }
+    const way = this.sceneElement.surveyedRoads()?.ways.find(candidate => candidate.id === road.wayId)
+    const origin = this.plantingCentre()
+    if (!way || !origin) return road
+    const adopted = DecorRoads.fromSurveyed(way, origin, this.sceneElement.surveyedRoads()?.attribution)
+    // What its place, heading and measures rested on was said of the road it was: it is the survey's now, which its credit says.
+    const sighting = this.ufoElement.sighting
+    const index = sighting.decor.findIndex(candidate => candidate.id === road.id)
+    if (index >= 0) {
+      for (const path of sighting.provenance.paths()) {
+        if (/^(eastM|northM|headingDeg|sizeM(\..*)?|path(\..*)?)$/.test(path.slice(`decor.${index}.`.length)) && path.startsWith(`decor.${index}.`)) sighting.provenance.clear(path)
+      }
+    }
+    // Named as the survey names it, in the list too.
+    queueMicrotask(() => this.refreshDecorList())
+    // Its line says how long it is: a length of the straight stretch it was is no measure of it.
+    return { ...road, ...adopted, headingDeg: 0 }
   }
 
   /**
@@ -13637,7 +13690,7 @@ export class SightingEditorElement extends HTMLElement {
       { value: "bridge", label: messages.decorBridge }, { value: "wire", label: messages.decorWire }, { value: "crop", label: messages.decorCrop },
       { value: "terrace", label: messages.decorTerrace }, { value: "mound", label: messages.decorMound }, { value: "wall", label: messages.decorWall },
       { value: "streetlight", label: messages.decorStreetlight }, { value: "trafficlight", label: messages.decorTrafficLight }, { value: "peak", label: messages.decorPeak },
-      { value: "crossing", label: messages.decorCrossing }, { value: "roadsign", label: messages.decorRoadSign }, { value: "lamp", label: messages.decorLamp }, { value: "vehicle", label: messages.decorVehicle },
+      { value: "road", label: messages.decorRoad }, { value: "crossing", label: messages.decorCrossing }, { value: "roadsign", label: messages.decorRoadSign }, { value: "lamp", label: messages.decorLamp }, { value: "vehicle", label: messages.decorVehicle },
       { value: "aircraft", label: messages.decorAircraft }, { value: "animal", label: messages.decorAnimal }, { value: "entity", label: messages.decorEntity },
       // Added from its own button (the Observer group's): not offered here, but still named, for the label of one that is there.
       { value: "observer", label: messages.decorObserver, hidden: true }

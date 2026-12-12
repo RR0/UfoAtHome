@@ -15,6 +15,8 @@ export interface DecorBaseContext {
   kind: DecorKind
   /** What the built-in shape measures: shown, greyed, where a size is not stated. */
   natural?: DecorSize
+  /** Whether it is laid along a line of its own (a road that bends, see DecorRoads.pathOf), which says how long it is. */
+  bends?: boolean
   /** Which of the fields mean anything for this object as it is drawn (see DecorTraits). */
   traits: { color: boolean, lit: boolean, headlights: boolean, lights: boolean, observerSide: boolean }
   /** The rigs of lamps that suit this kind, by the name the reader's language gives them. */

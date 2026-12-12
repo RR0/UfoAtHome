@@ -781,6 +781,11 @@ export interface DecorObject {
   path?: { eastM: number; northM: number }[]
   /** Kind "road": what it is built of, which decides how it is drawn. Absent: paved. */
   surface?: DecorRoadSurface
+  /**
+   * Kind "road": the way of a survey of roads it was taken from (see RoadWay.id), when the author adopted one rather than drew it: the survey's
+   * network, drawn faint as of its own day, then no longer draws that way, which is this road now, the author's to correct and to give a traffic.
+   */
+  wayId?: string
   /** Where this object comes from, when a document says so: the plan, the report it was read off. Shown with the other credits. */
   source?: SaidText
   /**

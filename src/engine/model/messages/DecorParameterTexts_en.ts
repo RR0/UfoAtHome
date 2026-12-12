@@ -164,5 +164,9 @@ export const decorParameterTexts_en = {
   vehiclesPerMinute: "Vehicles a minute",
   vehiclesPerMinuteHint: "Every vehicle that goes by, both ways, trucks included. Heard from where the witness is, nearer or farther as they move; not drawn. Blank: a silent road.",
   trucksPerMinute: "Of which trucks and buses",
-  trafficSpeed: "Speed"
+  trafficSpeed: "Speed",
+  fromSurveyedRoad: "After the surveyed road",
+  fromSurveyedRoadHint: "Takes the line, surface, width and name of a road the survey reports round the place, nearest first. The survey is of its own day: correct the line if the road ran otherwise then. The survey no longer draws it faint: it is this road now.",
+  drawnByHand: "None (drawn by hand)",
+  unnamedRoad: "Unnamed road"
 } satisfies DecorParameterTexts

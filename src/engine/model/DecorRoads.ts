@@ -1,5 +1,7 @@
 import type { DecorObject } from "./Decor.js"
 import type { StatedRoad } from "./Road.js"
+import type { RoadWay } from "../../render3d/terrain/RoadProvider.js"
+import { SaidPositions } from "./SaidPosition.js"
 
 /** A point of a road's centre line, in metres from the observer's place at t=0. */
 export interface RoadPoint {
@@ -78,5 +80,49 @@ export class DecorRoads {
       // Clockwise seen from above, as a heading turns.
       return { eastM: to.eastM + east * cos + north * sin, northM: to.northM - east * sin + north * cos }
     })
+  }
+
+  /** The ids of the surveyed ways the decor's roads were adopted from (see DecorObject.wayId): what the survey's network no longer draws. */
+  static adopted(decor: readonly DecorObject[]): Set<string> {
+    return new Set(decor.flatMap(object => DecorRoads.isRoad(object) && object.wayId !== undefined ? [object.wayId] : []))
+  }
+
+  /**
+   * A surveyed way as what a road of the decor says of it (see DecorObject.wayId): its line in metres from `origin` (where the recording sets off),
+   * its surface and width, its name; and the survey it is of, said as its credit says it. Its place is the first point of its line, as a stated
+   * road's is (see fromStated).
+   */
+  static fromSurveyed(way: RoadWay, origin: { lat: number, lng: number }, attribution?: string): Partial<DecorObject> {
+    const path = way.points.map(point => SaidPositions.toLocal(point, origin)).map(point => ({ eastM: DecorRoads.metres(point.eastM), northM: DecorRoads.metres(point.northM) }))
+    return {
+      wayId: way.id,
+      eastM: path[0]?.eastM ?? 0,
+      northM: path[0]?.northM ?? 0,
+      path,
+      surface: way.surface,
+      sizeM: { widthM: way.widthM },
+      ...(way.name ? { title: way.name } : {}),
+      ...(attribution ? { source: attribution } : {})
+    }
+  }
+
+  /** How far a point is from a line, m: from the nearest of its stretches. */
+  static distance(path: readonly RoadPoint[], point: RoadPoint): number {
+    let nearest = Infinity
+    for (let i = 1; i < path.length; i++) {
+      const a = path[i - 1]
+      const b = path[i]
+      const dx = b.eastM - a.eastM
+      const dy = b.northM - a.northM
+      const length2 = dx * dx + dy * dy
+      const along = length2 === 0 ? 0 : Math.max(0, Math.min(1, ((point.eastM - a.eastM) * dx + (point.northM - a.northM) * dy) / length2))
+      nearest = Math.min(nearest, Math.hypot(a.eastM + along * dx - point.eastM, a.northM + along * dy - point.northM))
+    }
+    return path.length === 1 ? Math.hypot(path[0].eastM - point.eastM, path[0].northM - point.northM) : nearest
+  }
+
+  /** To the decimetre, as a file keeps a place. */
+  private static metres(value: number): number {
+    return Math.round(value * 10) / 10
   }
 }

@@ -173,6 +173,10 @@ export interface DecorParameterTexts {
   vehiclesPerMinuteHint: string
   trucksPerMinute: string
   trafficSpeed: string
+  fromSurveyedRoad: string
+  fromSurveyedRoadHint: string
+  drawnByHand: string
+  unnamedRoad: string
 }
 
 export const DECOR_PARAMETER_TEXTS = Messages.catalog<DecorParameterTexts>({

@@ -298,6 +298,7 @@ export interface SightingLabels {
   decorTrafficLight: string
   /** A named summit of the relief — see DecorKind's own "peak". */
   decorPeak: string
+  decorRoad: string
   /** The white bands of a pedestrian crossing — see DecorKind's own "crossing". */
   decorCrossing: string
   /** A road sign on its post — see DecorKind's own "roadsign". */

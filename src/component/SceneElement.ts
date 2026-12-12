@@ -1,6 +1,7 @@
 import type { MissingDecor } from "../render3d/terrain/LiveScenery.js"
 import { DecorRoads } from "../engine/model/DecorRoads.js"
 import type { StatedRoad } from "../engine/model/Road.js"
+import type { RoadWay } from "../render3d/terrain/RoadProvider.js"
 import { VariantTransform, type VariantParameters } from "../engine/witness/VariantTransform.js"
 import { QuantityElement } from "./QuantityElement.js"
 import { FormatVersion } from "../engine/persistence/FormatVersion.js"
@@ -1876,11 +1877,16 @@ export class SceneElement extends HTMLElement {
 
   /** The roads of the decor as the renderer draws them, kept while the decor is the same array (see DecorRoads.stated). */
   private statedRoadsOf(decor: readonly DecorObject[]): StatedRoad[] {
-    if (this.statedRoads?.decor !== decor) this.statedRoads = { decor, roads: DecorRoads.stated(decor) }
+    if (this.statedRoads?.decor !== decor) this.statedRoads = { decor, roads: DecorRoads.stated(decor), adopted: DecorRoads.adopted(decor) }
     return this.statedRoads.roads
   }
 
-  private statedRoads?: { decor: readonly DecorObject[], roads: StatedRoad[] }
+  private statedRoads?: { decor: readonly DecorObject[], roads: StatedRoad[], adopted: ReadonlySet<string> }
+
+  /** The roads the survey reports round the place, which an author can adopt into the decor (see SceneRenderer.surveyedRoads). */
+  surveyedRoads(): { ways: readonly RoadWay[], attribution?: string } | undefined {
+    return this.sceneRenderer.surveyedRoads()
+  }
 
   /** Optional editing tools share the renderer's actual projection and cloud density. */
   pickCloudAt(ndcX: number, ndcY: number) {
@@ -2819,6 +2825,7 @@ export class SceneElement extends HTMLElement {
     // The roads of the decor, what the account's own plan draws as opposed to what a survey of today reports (see DecorRoads). Cheap to
     // call every tick: worked out again only when the decor is another, and the renderer keeps the array it was last given.
     this.sceneRenderer.setStatedRoads(this.statedRoadsOf(sighting.decor))
+    this.sceneRenderer.setAdoptedRoads(this.statedRoads!.adopted)
     this.sceneRenderer.setTraces(sighting.traces, this.traceLabels(sighting.traces))
     // Last, once the camera and the decor stand where this instant puts them: what the decor says
     // along a line of sight is read from exactly that state (see pushPhenomenaAt).

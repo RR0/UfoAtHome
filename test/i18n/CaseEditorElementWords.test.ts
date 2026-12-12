@@ -17,6 +17,8 @@ vi.mock("../../src/render3d/SceneRenderer.js", () => ({
     setObserverRoute(): void {}
     setObserverHeadlights(): void {}
     setStatedRoads(): void {}
+    setAdoptedRoads(): void {}
+    surveyedRoads(): undefined { return undefined }
     setTraces(): void {}
     setTracesShown(): void {}
     setTerrainProviders(): void {}

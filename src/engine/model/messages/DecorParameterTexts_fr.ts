@@ -164,5 +164,9 @@ export const decorParameterTexts_fr = {
   vehiclesPerMinute: "Véhicules par minute",
   vehiclesPerMinuteHint: "Tous les véhicules qui passent, dans les deux sens, camions compris. Entendus depuis là où est le témoin, plus ou moins fort selon qu'il s'approche ou s'éloigne ; non dessinés. Vide : une route silencieuse.",
   trucksPerMinute: "Dont camions et bus",
-  trafficSpeed: "Vitesse"
+  trafficSpeed: "Vitesse",
+  fromSurveyedRoad: "D'après la route relevée",
+  fromSurveyedRoadHint: "Reprend le tracé, le revêtement, la largeur et le nom d'une route que le relevé donne autour du lieu, la plus proche d'abord. Le relevé est de son jour : corrigez le tracé si la route passait autrement à l'époque. Le relevé ne la dessine plus en pâle : c'est cette route désormais.",
+  drawnByHand: "Aucune (tracée à la main)",
+  unnamedRoad: "Route sans nom"
 } satisfies DecorParameterTexts

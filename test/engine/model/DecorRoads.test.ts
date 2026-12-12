@@ -51,4 +51,16 @@ describe("roads of the decor", () => {
     expect(path[1].eastM).toBeCloseTo(15, 9)
     expect(path[1].northM).toBeCloseTo(0, 9)
   })
+
+  test("a surveyed way adopted is a road of the decor along its line, named and credited as the survey has it, and no longer the survey's to draw", () => {
+    const origin = { lat: 48, lng: 2 }
+    const way = { id: "osm-7", name: "Rue Haute", surface: "gravel" as const, widthM: 4, points: [{ lat: 48, lng: 2 }, { lat: 48.001, lng: 2 }] }
+    const adopted = DecorRoads.fromSurveyed(way, origin, "Roads © OpenStreetMap")
+    expect(adopted).toMatchObject({ wayId: "osm-7", title: "Rue Haute", surface: "gravel", sizeM: { widthM: 4 }, source: "Roads © OpenStreetMap", eastM: 0, northM: 0 })
+    expect(adopted.path![1].northM).toBeCloseTo(111.2, 0)
+    const decor: DecorObject[] = [{ id: "r", kind: "road", ...adopted } as DecorObject, { id: "t", kind: "tree", eastM: 0, northM: 0 }]
+    expect([...DecorRoads.adopted(decor)]).toEqual(["osm-7"])
+    expect(DecorRoads.distance(adopted.path!, { eastM: 30, northM: 50 })).toBeCloseTo(30, 6)
+  })
 })
+

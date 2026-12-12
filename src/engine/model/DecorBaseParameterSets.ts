@@ -60,7 +60,9 @@ export class DecorBaseParameterSets {
       // to hold (see DecorSize).
       DecorBaseParameterSets.number("sizeM.widthM", "width", 0.1, 1000, 0.1, "m", { required: false, effective: DecorBaseParameterSets.natural("widthM") }),
       // A road runs for kilometres; nothing else stands that long.
-      DecorBaseParameterSets.number("sizeM.lengthM", "length", 0.1, 100_000, 0.1, "m", { required: false, effective: DecorBaseParameterSets.natural("lengthM") }),
+      DecorBaseParameterSets.number("sizeM.lengthM", "length", 0.1, 100_000, 0.1, "m", {
+        required: false, effective: DecorBaseParameterSets.natural("lengthM"), visibleWhen: (_view, context) => (context as DecorBaseContext | undefined)?.bends !== true
+      }),
       DecorBaseParameterSets.number("sizeM.heightM", "height", 0.1, 1000, 0.1, "m", { required: false, effective: DecorBaseParameterSets.natural("heightM"), visibleWhen: DecorBaseParameterSets.shaped }),
       {
         // The catalogue's models for the kind, drawn in a window of pictures (the editor turns the choice into one). The empty choice is the

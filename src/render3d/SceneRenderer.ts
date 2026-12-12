@@ -1062,6 +1062,8 @@ export class SceneRenderer {
    * than a observer moves to another county, and Overpass is a free service answering in tens of
    * seconds: the same square of ground is asked for once. */
   private roadWays?: { lat: number; lng: number; radiusM: number; ways: RoadWay[] }
+  /** What of the survey's roads is the decor's now (see setAdoptedRoads). */
+  private adoptedWays: ReadonlySet<string> = new Set()
   /** The rivers, lakes and ponds laid on the patch, the module that draws them (loaded the first time a place has any, see buildWater), and their credit. */
   private waterSystem?: WaterSystem
   private waterSystemLoading?: Promise<WaterSystem>
@@ -2446,6 +2448,24 @@ export class SceneRenderer {
    * Laid as soon as there is relief to lay them on, and re-laid with every patch, exactly like the
    * surveyed ones: a carriageway belongs to the ground under it.
    */
+  /**
+   * The ways of the survey the author adopted as roads of the decor (see DecorObject.wayId), which its network no longer draws: laid again without
+   * them when they change.
+   */
+  setAdoptedRoads(ids: ReadonlySet<string>): void {
+    if (ids.size === this.adoptedWays.size && [...ids].every(id => this.adoptedWays.has(id))) return
+    this.adoptedWays = ids
+    const held = this.roadWays
+    const provider = this.terrainProviders.roads
+    if (held && provider && this.terrainOrigin?.lat === held.lat && this.terrainOrigin?.lng === held.lng) this.drapeRoads(held.ways, held.lat, held.lng, provider.contemporary)
+  }
+
+  /** The roads the survey reports round the place, as it reported them, and whose they are: what an author can adopt (see DecorRoads.fromSurveyed). */
+  surveyedRoads(): { ways: readonly RoadWay[], attribution?: string } | undefined {
+    const held = this.roadWays
+    return held ? { ways: held.ways, attribution: this.terrainProviders.roads?.attribution } : undefined
+  }
+
   setStatedRoads(roads: StatedRoad[]): void {
     if (roads === this.statedRoads) return
     this.statedRoads = roads
@@ -2599,7 +2619,9 @@ export class SceneRenderer {
     // patch's position over to the road group.
     this.roadSystem.group.position.copy(patch.position)
     this.roadSystem.setGroundSpacing(this.patchSpacingM(patch))
-    this.roadSystem.set(ways, lat, lng, (x, z) => this.groundYOfPatch(patch, x, z), contemporary, this.terrainRadius,
+    // A way the author adopted is a road of the decor now, drawn whole with the others (see setStatedRoads): not again, faint, under it.
+    const surveyed = this.adoptedWays.size === 0 ? ways : ways.filter(way => !this.adoptedWays.has(way.id))
+    this.roadSystem.set(surveyed, lat, lng, (x, z) => this.groundYOfPatch(patch, x, z), contemporary, this.terrainRadius,
       new StreetFacades(this.buildingFootprints(lat, lng), this.surveyedLamps(lat, lng)))
     this.roadWalls = { lat, lng, walls: this.wallsOf(this.decorObjects, lat, lng) }
     this.lampsToKerb(lat, lng)

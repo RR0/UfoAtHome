@@ -64,6 +64,8 @@ vi.mock("../../src/render3d/SceneRenderer.js", () => ({
     setPlaceMeshHides(): void {}
     setObserverHeadlights(headlights: unknown): void { headlightsSet.push(headlights) }
     setStatedRoads(): void {}
+    setAdoptedRoads(): void {}
+    surveyedRoads(): undefined { return undefined }
     setTraces(): void {}
     setTracesShown(): void {}
     get currentTerrainAttribution(): undefined {

@@ -197,6 +197,7 @@ export const sightingLabels_it: SightingLabels = {
   decorStreetlight: "Lampione",
   decorTrafficLight: "Semaforo",
   decorPeak: "Vetta",
+  decorRoad: "Strada",
   decorCrossing: "Attraversamento pedonale",
   decorRoadSign: "Segnale stradale",
   decorLamp: "Lampada",

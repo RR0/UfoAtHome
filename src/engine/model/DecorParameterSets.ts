@@ -8,6 +8,12 @@ import { DecorTraits } from "./DecorTraits.js"
 import type { ModelParameters } from "./DecorTraits.js"
 import type { SaidText } from "./SaidText.js"
 
+/** What some fields of an object offer that only the editor knows: the roads a survey reports round the place. */
+export interface DecorChoices {
+  /** The surveyed roads an author can adopt as a road of the decor, nearest first (see DecorObject.wayId). */
+  surveyedRoads?: () => ReadonlyArray<{ value: string, label: SaidText }>
+}
+
 /**
  * What a decor object lets an author set beyond where it stands and how big it is, said as a
  * description the editor draws generically (see ParameterSet): a building's floors and windows, a
@@ -53,7 +59,7 @@ export class DecorParameterSets {
   }
 
   /** The parameters of this decor object, or none: the kinds the editor needs nothing more for. */
-  static of(object: Pick<DecorObject, "kind" | "model" | "observerSide">, published?: ModelParameters): ParameterSet | undefined {
+  static of(object: Pick<DecorObject, "kind" | "model" | "observerSide">, published?: ModelParameters, choices: DecorChoices = {}): ParameterSet | undefined {
     const parameters: ParameterSpec[] = []
     const model = DecorTraits.drawnAsModel(object)
     if (!model && object.kind === "building") parameters.push(...DecorParameterSets.floors(), ...DecorParameterSets.walls(), ...DecorParameterSets.roof(), ...DecorParameterSets.interior())
@@ -64,7 +70,7 @@ export class DecorParameterSets {
     if (object.kind === "bridge") parameters.push(...DecorParameterSets.bridge())
     if (object.kind === "wire") parameters.push(...DecorParameterSets.wire())
     if (object.kind === "lamp") parameters.push(...DecorParameterSets.lamp())
-    if (object.kind === "road") parameters.push(...DecorParameterSets.road())
+    if (object.kind === "road") parameters.push(...DecorParameterSets.road(choices.surveyedRoads))
     // What the model publishes is written under `modelParameters`, so that no key of its can be taken for one of the object's own.
     if (published?.parameters) parameters.push(...published.parameters.map(spec => ({ ...spec, key: `modelParameters.${spec.key}` })))
     if (parameters.length === 0) return undefined
@@ -210,10 +216,20 @@ export class DecorParameterSets {
    * A road (see DecorRoads): its surface, and the traffic it carries, heard as a black box from where the witness is (see DecorNoise): what
    * goes by is not drawn, only heard. No traffic said, the road is silent.
    */
-  private static road(): ParameterSpec[] {
+  private static road(surveyed: DecorChoices["surveyedRoads"]): ParameterSpec[] {
     const group: SaidText = "traffic"
     const traffic: NonNullable<ParameterSpec["visibleWhen"]> = element => Parameters.read(element, "emits.sound.traffic.vehiclesPerMinute") !== undefined
     return [
+      {
+        // Chosen, the road becomes that way of the survey: its line, surface, width and name (see DecorRoads.fromSurveyed), which the editor writes.
+        type: "choice", key: "wayId", label: "fromSurveyedRoad", hint: "fromSurveyedRoadHint", empty: "drawnByHand", choices: [],
+        optionsOf: element => {
+          const options = surveyed?.() ?? []
+          // The way it was adopted from stays a choice when the survey does not report it any more (another source, out of reach).
+          const own = Parameters.read(element, "wayId")
+          return typeof own === "string" && !options.some(option => option.value === own) ? [{ value: own, label: own }, ...options] : options
+        }
+      },
       {
         type: "choice", key: "surface", label: "roadSurface", required: true, effective: () => "paved",
         choices: [{ value: "paved", label: "paved" }, { value: "gravel", label: "gravel" }, { value: "dirt", label: "dirt" }]

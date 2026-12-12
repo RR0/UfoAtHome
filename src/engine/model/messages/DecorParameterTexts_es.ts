@@ -164,5 +164,9 @@ export const decorParameterTexts_es = {
   vehiclesPerMinute: "Vehículos por minuto",
   vehiclesPerMinuteHint: "Todos los vehículos que pasan, en ambos sentidos, camiones incluidos. Se oyen desde donde está el testigo, más o menos según se acerque o se aleje; no se dibujan. Vacío: una carretera silenciosa.",
   trucksPerMinute: "De ellos, camiones y autobuses",
-  trafficSpeed: "Velocidad"
+  trafficSpeed: "Velocidad",
+  fromSurveyedRoad: "Según la carretera relevada",
+  fromSurveyedRoadHint: "Toma el trazado, el firme, el ancho y el nombre de una carretera que el levantamiento da alrededor del lugar, la más cercana primero. El levantamiento es de su día: corrija el trazado si la carretera pasaba de otro modo entonces. El levantamiento ya no la dibuja pálida: ahora es esta carretera.",
+  drawnByHand: "Ninguna (dibujada a mano)",
+  unnamedRoad: "Carretera sin nombre"
 } satisfies DecorParameterTexts
