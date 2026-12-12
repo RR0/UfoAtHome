@@ -5724,8 +5724,9 @@ describe("SightingEditorElement inferred weather", () => {
     expect(checkbox.checked).toBe(false)
     expect(checkbox.title).toContain("full date and a place")
     expect(label.title).toContain("full date and a place")
-    // The reason is written beside the box, not only on its tooltip: a greyed box alone reads as broken.
-    expect(sourceText(element).textContent!.trim()).toContain("full date and a place")
+    // The reason is the tooltip of the greyed "Sky from the sources", whose words lead to the fields: not a line of its own.
+    expect(shadow.getElementById("sky-sources-why")!.textContent!.trim()).toContain("full date and a place")
+    expect(sourceText(element).textContent!.trim()).toBe("")
     // No record was asked, so its picker would be crediting data nobody produced.
     expect(shadow.getElementById("weather-source-row")!.hidden).toBe(true)
 

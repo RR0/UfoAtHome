@@ -14,6 +14,7 @@ export const MODULES_PANEL_ELEMENT_NAME = "rr0-modules-panel"
 
 const STYLE = `
 rr0-modules-panel { display: block; }
+rr0-modules-panel label:has(> input:is([type="checkbox"], [type="radio"])) { -webkit-user-select: none; user-select: none; }
 rr0-modules-panel .mp-add { display: flex; gap: .4em; align-items: center; margin: .4em 0; }
 rr0-modules-panel .mp-add input { flex: 1 1 16em; min-width: 0; }
 rr0-modules-panel .mp-list { list-style: none; margin: .5em 0; padding: 0; }

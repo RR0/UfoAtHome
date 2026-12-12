@@ -236,6 +236,8 @@ import type { TimeZoneProvider } from "../engine/time/TimeZoneProvider.js"
 import { loadSceneNames, loadTagNames, SIGHTING_EDITOR_MESSAGES, UFO_SUPPORTED_LANGUAGES } from "./messages/index.js"
 import { SceneNaming } from "./messages/SceneNames.js"
 import { HintElement } from "./HintElement.js"
+import { HelpPopover } from "./HelpPopover.js"
+import { PlaceholderFields } from "./PlaceholderFields.js"
 import { AccountEvaluationFields } from "./AccountEvaluationFields.js"
 import type { UfoLanguage } from "./messages/index.js"
 import type { SightingEditorMessages } from "./messages/SightingEditorMessages.js"
@@ -1585,6 +1587,7 @@ export class SightingEditorElement extends HTMLElement {
     this.lensDirtInput = this.shadow.getElementById("lens-dirt") as HTMLInputElement
     this.lensShelteredInput = this.shadow.getElementById("lens-sheltered") as HTMLInputElement
     this.skySourcesInput = this.shadow.getElementById("sky-sources") as HTMLInputElement
+    this.attachSkySourcesWhy()
     this.lightPollutionInput = this.shadow.getElementById("lightPollution") as HTMLInputElement
     this.lightPollutionStatusText = this.shadow.getElementById("light-pollution-status-text")!
     this.lightPollutionSourceRow = this.shadow.getElementById("light-pollution-source-row")!
@@ -6732,9 +6735,10 @@ export class SightingEditorElement extends HTMLElement {
     }
     this.weatherInferredInput.disabled = !canLookUp
     this.weatherInferredInput.checked = canLookUp && this.weatherFromRecords
-    const inferredTitle = canLookUp ? this.messages.weatherInferredTitle : this.messages.weatherNeedsDateAndPlace
+    const inferredTitle = canLookUp ? this.messages.weatherInferredTitle : SightingEditorElement.plainMessage(this.weatherUnavailableMessage())
     this.weatherInferredInput.title = inferredTitle
     this.labelWeatherInferred.title = inferredTitle
+    this.syncSkySourcesInput(canLookUp)
     this.syncWeatherProvider()
     const sourced = inferred && source !== undefined
     // "ERA5 (Open-Meteo), 2026-08-21 15:30 UTC": which record answered is part of the answer, and its picker is behind the gear, so it is said here.
@@ -6749,11 +6753,89 @@ export class SightingEditorElement extends HTMLElement {
       this.weatherSourceLink.textContent = [source!.name, this.observationInstantLabel()].filter(Boolean).join(", ")
       return
     }
-    const status = !canLookUp ? this.weatherUnavailableMessage() : inferred ? this.weatherStatusMessage() : ""
+    // Why nothing can be asked is the tooltip of the controls it disables (the picker, "Sky from sources"), not a line above them.
+    const status = canLookUp && inferred ? this.weatherStatusMessage() : ""
     this.weatherSourceText.textContent = status === "" ? "" : `${status} `
     // The picker names which record answered, or is being asked; with nothing asked and nothing
     // answered it would be a credit for data nobody produced.
     this.weatherSourceRow.hidden = status === "" || !canLookUp
+  }
+
+  /** "Sky from sources" asks the sources about a date and a place: with either missing there is nothing to ask, so the box is
+   * unavailable AND unticked, saying why in its tooltip. The recording's own choice (Sighting.skySources) is left as it is, and
+   * the box shows it again as soon as there is something to ask. */
+  private syncSkySourcesInput(canLookUp = this.weatherInference.canInfer(this.ufoElement.sighting) && !this.startDateHalfEntered()): void {
+    this.skySourcesInput.disabled = !canLookUp
+    this.skySourcesInput.checked = canLookUp && this.ufoElement.sighting.skySources !== false
+    this.skySourcesInput.closest("label")!.title = canLookUp ? this.messages.skySourcesHint : ""
+    const why = this.shadow.getElementById("sky-sources-why")!
+    why.replaceChildren(...(canLookUp ? [] : this.linkedMessage(this.weatherUnavailableMessage())))
+    if (canLookUp) HelpPopover.show(why, false)
+    const link = this.shadow.getElementById("label-sky-sources")?.querySelector("button")
+    if (link) link.disabled = !canLookUp
+    // With nothing to ask, what the sky holds cannot be said either: no line, no buttons to show what is in it.
+    this.skyCandidatesOutput.hidden = !canLookUp
+    for (const button of [this.showMeteorButton, this.showCometButton, this.showNovaButton, this.showSatelliteButton, this.showFireballButton]) {
+      button.hidden = !canLookUp
+    }
+  }
+
+  /** Unavailable, "Sky from the sources" says why in a tooltip of its own, shown while the pointer is over the box or over the tooltip
+   * (so that its links can be reached), or on a press where there is no hover. Available, it has its plain title (skySourcesHint). */
+  private attachSkySourcesWhy(): void {
+    const label = this.skySourcesInput.closest("label")!
+    const why = this.shadow.getElementById("sky-sources-why")!
+    HelpPopover.attach(label, why)
+    let closing: ReturnType<typeof setTimeout> | undefined
+    const open = () => {
+      clearTimeout(closing)
+      if (this.skySourcesInput.disabled) HelpPopover.show(why, true)
+    }
+    const close = () => {
+      clearTimeout(closing)
+      closing = setTimeout(() => HelpPopover.show(why, false), 300)
+    }
+    label.addEventListener("pointerenter", open)
+    label.addEventListener("pointerleave", close)
+    label.addEventListener("click", () => {
+      if (this.skySourcesInput.disabled) HelpPopover.show(why, why.hidden)
+    })
+    why.addEventListener("pointerenter", open)
+    why.addEventListener("pointerleave", close)
+  }
+
+  /** A message whose `[words](date)` and `[words](place)` lead to the field to fill (see SightingEditorMessages.weatherNeedsDate). */
+  private linkedMessage(text: string): (string | HTMLButtonElement)[] {
+    const fields: Record<string, string> = { date: "obs-time", place: "placeName" }
+    return text.split(/(\[[^\]]+\]\(\w+\))/).filter(part => part !== "").map(part => {
+      const link = /^\[([^\]]+)\]\((\w+)\)$/.exec(part)
+      if (!link || !fields[link[2]]) return part
+      const button = Object.assign(document.createElement("button"), { type: "button", className: "source-file-link", textContent: link[1] })
+      button.addEventListener("click", () => {
+        HelpPopover.show(this.shadow.getElementById("sky-sources-why")!, false)
+        this.goToField(fields[link[2]])
+      })
+      return button
+    })
+  }
+
+  /** The same message as plain text, for a title. */
+  private static plainMessage(text: string): string {
+    return text.replace(/\[([^\]]+)\]\(\w+\)/g, "$1")
+  }
+
+  /** Opens the group a field stands in, and the part of it, and puts the caret in it. */
+  private goToField(id: string): void {
+    // A date field shows either its text or its picker ("obs-time-native"), the other hidden: the caret goes in the one shown.
+    const candidates = [id, `${id}-native`].map(candidate => this.shadow.getElementById(candidate)).filter(element => element !== null)
+    if (candidates.length === 0) return
+    const panelIndex = this.groupPanels.findIndex(panel => panel.contains(candidates[0]))
+    if (panelIndex >= 0) this.toggleGroup(this.groupTabs[panelIndex], true)
+    this.revealSubgroupOf(candidates[0])
+    this.sectionFolds.reveal(candidates[0])
+    const control = candidates.find(element => element.getClientRects().length > 0) ?? candidates[0]
+    control.focus()
+    control.scrollIntoView?.({ block: "center" })
   }
 
   /** Whether the date's picker has a segment (day, month, year, hour) taken out and not yet put back. The field writes nothing
@@ -7315,7 +7397,7 @@ export class SightingEditorElement extends HTMLElement {
     this.lensCondensationInput.value = lens?.condensation?.toString() ?? ""
     this.lensDirtInput.value = lens?.dirt?.toString() ?? ""
     this.lensShelteredInput.checked = lens?.sheltered === true
-    this.skySourcesInput.checked = sighting.skySources !== false
+    this.syncSkySourcesInput()
     this.renderPlaceMeshHides()
     this.lightPollutionInput.value = sighting.lightPollution?.toString() ?? ""
   }
@@ -13369,7 +13451,11 @@ export class SightingEditorElement extends HTMLElement {
       grip.title = messages.resizeScene
       grip.setAttribute("aria-label", messages.resizeScene)
     }
-    this.durationInput.placeholder = messages.durationPlaceholder
+    this.durationElement.placeholder = messages.durationPlaceholder
+    // Fitted again now that the number fields have their placeholders, in this language: none is cut short (see NumberFields.fit),
+    // nor any other field where its section has room for it (see PlaceholderFields).
+    NumberFields.fit(this.shadow)
+    PlaceholderFields.fit(this.shadow)
     this.durationElement.messages = messages
     this.addShapeButton.title = messages.addShape
     this.addShapeButton.setAttribute("aria-label", messages.addShape)
@@ -13492,8 +13578,17 @@ export class SightingEditorElement extends HTMLElement {
     this.label("label-lens-dirt", messages.lensDirt)
     this.lensDirtInput.title = messages.lensDirtTitle
     this.label("label-lens-sheltered", messages.lensSheltered)
-    this.label("label-sky-sources", messages.skySources)
-    this.skySourcesInput.closest("label")!.title = messages.skySourcesHint
+    // "Sky from the sources": the word "sources" opens the gear's menu, where they are chosen.
+    const [skyBefore, skyAfter = ""] = messages.skySources.split("{sources}")
+    const skySourcesLink = Object.assign(document.createElement("button"), { type: "button", className: "source-file-link", textContent: messages.skySourcesWord })
+    // Inside the box's label, yet a click on it never ticks or unticks the box: it only opens the menu, beside the gear.
+    skySourcesLink.addEventListener("click", event => {
+      event.preventDefault()
+      const settings = this.shadow.getElementById("weather-settings")!
+      settings.togglePopover()
+    })
+    this.shadow.getElementById("label-sky-sources")!.replaceChildren(skyBefore, skySourcesLink, skyAfter)
+    this.syncSkySourcesInput()
     this.lensShelteredInput.title = messages.lensShelteredTitle
     this.labelLightPollution.textContent = messages.lightPollution
     this.lightPollutionInput.title = messages.lightPollutionTitle

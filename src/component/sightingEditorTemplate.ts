@@ -1,3 +1,4 @@
+import { HelpPopover } from "./HelpPopover.js"
 import { PointMenu } from "./PointMenu.js"
 import { NarrativeMediaTypes } from "../engine/narrative/NarrativeProvider.js"
 import { SightingHypotheses } from "./SightingHypotheses.js"
@@ -557,7 +558,10 @@ export const html = `
     <!-- Ticked, the sky holds what the sources know of that date and place besides what the recording states: the meteors of the
          showers and the sporadics, the fireballs a camera network recorded, the re-entries on record, the satellites tracked. Unticked,
          it is a sky entered by hand, the meteors the witness saw stated as re-entries (see Sighting.skySources). -->
+    <!-- The word "sources" in its label opens the gear's menu, where they are chosen (see syncSkySourcesInput). -->
     <label class="check"><input id="sky-sources" type="checkbox" checked/> <span id="label-sky-sources"></span></label>
+    <!-- Unavailable, the box says why on hover in this tooltip rather than in a title: its words lead to the date and the place to fill. -->
+    <span id="sky-sources-why" class="why-pop" role="tooltip"></span>
     <output id="sky-candidates" class="weather-source" for="lat lng obs-time"></output>
     <!-- A shooting star for the meteor and a comet for the comet. The meteor button used to carry
          the comet glyph, which was only ever unambiguous while there was nothing else up there. -->
@@ -1299,6 +1303,10 @@ input.invalid {
   cursor: pointer;
   text-decoration: underline dotted;
 }
+.source-file-link:disabled {
+  cursor: inherit;
+  text-decoration: none;
+}
 /* Same "one control, its own line" treatment as .record-row/.weather-source-row — the name and
    what searching it resolved to belong together, above the coordinates they produce. */
 .place-search-row {
@@ -1340,6 +1348,13 @@ input.invalid {
   min-width: 0;
   flex: 1 1 100%;
 }
+.weather-source[hidden] {
+  display: none;
+}
+#sky-sources-why { max-width: 22em; padding: .35em .6em; border-radius: 4px; background: rgba(0, 0, 0, .88); color: #fff;
+  font: 400 .8rem/1.35 var(--sans, sans-serif); }
+#sky-sources-why .source-file-link { color: inherit; text-decoration: underline; min-height: 0; min-width: 0; line-height: inherit; vertical-align: baseline; }
+${HelpPopover.css("#sky-sources-why")}
 /* Every link this widget draws — the geocoder's attribution, the weather record's, the account
    reader's. Takes the host page's own text color rather than its link color: this widget has no
    background of its own (see input.invalid's comment on the same constraint), and a host's link

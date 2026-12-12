@@ -1,3 +1,4 @@
+import { EditorTheme } from "./EditorTheme.js"
 import { HostLocale, selectLocale } from "../i18n/locale.js"
 import { HelpPopover } from "./HelpPopover.js"
 import type { CaseReportKind, CaseReportSource } from "./CaseReportExport.js"
@@ -19,7 +20,7 @@ export class CaseExportElement extends HTMLElement {
 
   private static readonly ICON = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 1.8h5.2L12.5 5v9.2H4z"/><path d="M9 1.8V5h3.5M6 8.2h4.5M6 10.6h4.5M6 12.9h2.5"/></svg>`
 
-  private static readonly CSS = `
+  private static readonly CSS = `${EditorTheme.CHOICE_LABELS}
 :host { display: inline-block; position: relative; }
 :host([hidden]) { display: none; }
 /* A button's own type, as its neighbours keep theirs: a size in em taken from the bar's text made it taller than they are. */

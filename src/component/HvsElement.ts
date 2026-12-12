@@ -1,3 +1,4 @@
+import { EditorTheme } from "./EditorTheme.js"
 import { Hvs, type HvsHypothesisResult, type HvsReading, type HvsResult, type HvsScore } from "../engine/assessment/hvs/Hvs.js"
 import { Iqi, type IqiRating } from "../engine/assessment/hvs/Iqi.js"
 import type { CaseElementJson, HvsHypothesisJson } from "../engine/assessment/hvs/HvsJson.js"
@@ -49,7 +50,7 @@ interface LoadedReading extends HvsReading {
 export class HvsElement extends HTMLElement {
   static readonly TAG = "rr0-hvs"
 
-  private static readonly CSS = `
+  private static readonly CSS = `${EditorTheme.CHOICE_LABELS}
 :host { display: block; font-size: 13px; line-height: 1.4; }
 :host([hidden]) { display: none; }
 summary { cursor: pointer; list-style-position: inside; font: 600 12px/1.4 var(--rr0-sans, system-ui, sans-serif); letter-spacing: .08em; text-transform: uppercase; opacity: .8; }

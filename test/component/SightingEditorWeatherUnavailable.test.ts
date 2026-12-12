@@ -328,16 +328,27 @@ describe("weather records that cannot be asked", () => {
     setInput(shadow, "obs-time", "1965-07-01T05:00")
   }
 
-  it("says beside the greyed box which half is lacking, not only in a tooltip", async () => {
+  it("says in the tooltip of the greyed \"Sky from the sources\" which half is lacking, with a link to it, and nowhere else", async () => {
     const element = await mount(recordProvider())
     const shadow = element.shadowRoot!
-    const said = () => shadow.getElementById("weather-source-text")!.textContent!.trim()
+    const skySources = shadow.getElementById("sky-sources") as HTMLInputElement
+    expect(skySources.disabled).toBe(true)
+    expect(skySources.checked).toBe(false)
+    expect(shadow.getElementById("sky-candidates")!.hidden).toBe(true)
+    expect(shadow.getElementById("weather-source-text")!.textContent).toBe("")
+    const why = shadow.getElementById("sky-sources-why")!
+    expect([...why.querySelectorAll("button")].map(link => link.textContent)).toEqual(["full date", "place"])
+    const said = () => why.textContent!.trim()
     setInput(shadow, "obs-time", "1965-07-01T05:00")
     expect(said()).toBe("A place with coordinates is needed to look up the weather records")
     setInput(shadow, "obs-time", "")
     setInput(shadow, "lat", "43.837")
     setInput(shadow, "lng", "5.983")
     expect(said()).toBe("A full date (year, month and day) is needed to look up the weather records")
+    setInput(shadow, "obs-time", "1965-07-01T05:00")
+    expect(skySources.disabled).toBe(false)
+    expect(skySources.checked).toBe(true)
+    expect(why.textContent).toBe("")
   })
 
   it("forgets the record it asked when the date is taken away, and says why the box is unavailable", async () => {
@@ -350,7 +361,7 @@ describe("weather records that cannot be asked", () => {
 
     expect(element.sightingData.weatherSource).toBeUndefined()
     expect((shadow.getElementById("weatherInferred") as HTMLInputElement).disabled).toBe(true)
-    expect(shadow.getElementById("weather-source-text")!.textContent!.trim()).toContain("full date")
+    expect(shadow.getElementById("sky-sources-why")!.textContent!.trim()).toContain("full date")
   })
 
   it("forgets the record when a segment of the date is taken out of the picker, though the field writes nothing for it", async () => {
@@ -365,7 +376,7 @@ describe("weather records that cannot be asked", () => {
 
     expect(element.sightingData.weatherSource).toBeUndefined()
     expect((shadow.getElementById("weatherInferred") as HTMLInputElement).disabled).toBe(true)
-    expect(shadow.getElementById("weather-source-text")!.textContent!.trim()).toContain("full date")
+    expect(shadow.getElementById("sky-sources-why")!.textContent!.trim()).toContain("full date")
   })
 
   it("forgets a record from the forecast model too (a date of today is what a recording made from scratch starts with)", async () => {
@@ -381,7 +392,7 @@ describe("weather records that cannot be asked", () => {
     setInput(shadow, "obs-time", "1965")
 
     expect(element.sightingData.weatherSource).toBeUndefined()
-    expect(shadow.getElementById("weather-source-text")!.textContent!.trim()).toContain("full date")
+    expect(shadow.getElementById("sky-sources-why")!.textContent!.trim()).toContain("full date")
   })
 
 })

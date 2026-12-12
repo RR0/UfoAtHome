@@ -1,3 +1,4 @@
+import { EditorTheme } from "../EditorTheme.js"
 import { HostLocale, selectLocale } from "../../i18n/locale.js"
 import { HintElement } from "../HintElement.js"
 import { MediaMetadataElement } from "../media/MediaMetadataElement.js"
@@ -32,7 +33,7 @@ export class VideoAnalysisElement extends HTMLElement {
   /** The shortest an object is seen, in seconds, for its track to be kept unless the reader says otherwise: a glint caught a few frames is not an object. */
   static readonly DEFAULT_MIN_SEEN_S = 5
 
-  private static readonly CSS = `
+  private static readonly CSS = `${EditorTheme.CHOICE_LABELS}
 :host { display: block; font-size: 13px; line-height: 1.4; color: var(--ink, inherit); }
 .form { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 0 0 8px; }
 .form label { display: inline-flex; gap: 6px; align-items: center; }

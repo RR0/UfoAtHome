@@ -1,3 +1,4 @@
+import { EditorTheme } from "./EditorTheme.js"
 import type { CandidatePlaceJson, ScenarioKeep, SweepMode, UncertainConditionsJson } from "../engine/scenario/UncertainConditions.js"
 import { HintElement } from "./HintElement.js"
 import { NumberFields } from "./NumberFields.js"
@@ -28,7 +29,7 @@ export interface UncertainConditionsFormHost {
  */
 export class UncertainConditionsForm {
 
-  static readonly CSS = `
+  static readonly CSS = `${EditorTheme.CHOICE_LABELS}
 .conditions-form { display: grid; gap: 10px; margin: 8px 0 12px; }
 .conditions-form fieldset { display: grid; gap: 8px; margin: 0; padding: 8px 10px 10px; border: 1px solid color-mix(in srgb, currentColor 18%, transparent); border-radius: 8px; }
 .conditions-form legend { padding: 0 4px; font-weight: 600; }

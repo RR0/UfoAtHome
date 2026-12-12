@@ -1,3 +1,4 @@
+import { EditorTheme } from "./EditorTheme.js"
 import { QuantityElement } from "./QuantityElement.js"
 import type { CaseJson } from "../engine/persistence/caseJson.js"
 import type { SightingRecordingJson } from "../engine/persistence/sightingJson.js"
@@ -39,7 +40,7 @@ export interface ScenarioSweepHost {
 export class ScenarioSweepElement extends HTMLElement {
   static readonly TAG = "rr0-scenario-sweep"
 
-  private static readonly CSS = `
+  private static readonly CSS = `${EditorTheme.CHOICE_LABELS}
 :host { display: block; font-size: 13px; line-height: 1.4; margin-top: 14px; }
 :host([hidden]) { display: none; }
 summary { cursor: pointer; list-style-position: inside; font: 600 12px/1.4 var(--rr0-sans, system-ui, sans-serif); letter-spacing: .08em; text-transform: uppercase; opacity: .8; }

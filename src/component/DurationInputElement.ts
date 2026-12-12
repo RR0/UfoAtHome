@@ -133,6 +133,13 @@ export class DurationInputElement extends HTMLElement {
     if (event.key === "Escape" && this.popup) HelpPopover.show(this.popup, false)
   }
 
+  /** What both fields say while empty, the number and the text: said in one way or the other, the duration is the same thing. */
+  set placeholder(text: string) {
+    this.build()
+    this.numberInput.placeholder = text
+    this.textInput.placeholder = text
+  }
+
   /** The number: what holds the length the simulation is played at, whichever way the duration was said. */
   get input(): HTMLInputElement {
     this.build()

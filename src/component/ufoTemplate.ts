@@ -1,3 +1,4 @@
+import { EditorTheme } from "./EditorTheme.js"
 export const html = `
 <div class="stage" id="stage">
   <div class="frame" id="frame">
@@ -146,7 +147,7 @@ export const html = `
 </div>
 `
 
-export const css = `
+export const css = `${EditorTheme.CHOICE_LABELS}
 :host {
   display: block;
   font-family: sans-serif;

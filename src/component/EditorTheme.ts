@@ -35,7 +35,18 @@ export class EditorTheme {
   --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
 `
 
-  static readonly HEAD = `
+  /** The words of a checkbox or a radio button are never selectable: they are part of the control, and a click on them that ticks the
+   * box must not also select them (nor a double click highlight them). Each shadow root holding such a control puts this in its style. */
+  static readonly CHOICE_LABELS = `
+label:has(> input:is([type="checkbox"], [type="radio"])),
+input:is([type="checkbox"], [type="radio"]) + label,
+input:is([type="checkbox"], [type="radio"]) ~ span {
+  -webkit-user-select: none;
+  user-select: none;
+}
+`
+
+  static readonly HEAD = `${EditorTheme.CHOICE_LABELS}
 .editor-head {
   display: flex;
   justify-content: space-between;

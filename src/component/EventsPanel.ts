@@ -1,3 +1,4 @@
+import { EditorTheme } from "./EditorTheme.js"
 import { QuantityInputElement } from "./QuantityInputElement.js"
 import type { Sighting } from "../engine/model/Sighting.js"
 import type { RecordingEventJson } from "../engine/events/RecordingEvent.js"
@@ -68,7 +69,7 @@ export type EventsActor = "observer" | "phenomenon" | "bodies"
  * events (they moved the observer by hand), it says so, and offers the events back.
  */
 export class EventsPanel {
-  static readonly CSS = `${BasisInputElement.CSS}${HintElement.CSS}
+  static readonly CSS = `${BasisInputElement.CSS}${HintElement.CSS}${EditorTheme.CHOICE_LABELS}
 .events-section[hidden] { display: none; }
 .events-note { grid-column: 1 / -1; margin: 0; font-size: 13px; color: var(--ink-dim); }
 .events-row, .events-fields { grid-column: 1 / -1; min-width: 0; }

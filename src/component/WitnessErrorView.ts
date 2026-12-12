@@ -1,3 +1,4 @@
+import { EditorTheme } from "./EditorTheme.js"
 import { HintElement } from "./HintElement.js"
 import { BasisInputElement, register as registerBasisInput, type BasisEntry, type BasisSourceMessages, type SourceChoices } from "./BasisInputElement.js"
 import type { WitnessErrorMessages } from "./messages/WitnessErrorMessages.js"
@@ -57,12 +58,13 @@ export interface WitnessField {
  * - for the observer, the conditions of their account and of their seeing, the Moon gauge and the parameters tying their errors.
  */
 export class WitnessErrorView {
-  static readonly CSS = `${BasisInputElement.CSS}${HintElement.CSS}
+  static readonly CSS = `${BasisInputElement.CSS}${HintElement.CSS}${EditorTheme.CHOICE_LABELS}
 :is(label, .field)[data-basis="assumed"] :is(input, .edtf-field input) { font-style: italic; }
-/* A field with its basis: its name with the pill under it, the two left of the value and its unit (see BasisInputElement.labelled), and
-   what is said of the value under them all, the law or an output ("0.1× the Moon"). A long name goes on two lines rather than the unit
-   alone on the next one (the ° of "Apparent width" in a column of 245 px). */
-.app .form-section > :is(label, .field):has(> .basis-label > rr0-input-basis) > .basis-label { flex: 0 1 auto; min-width: 0; max-width: 40%; }
+/* A field with its basis: its name with the pill under it, on a line of their own above the value and its unit, as every other field's
+   name is (see BasisInputElement.labelled), and what is said of the value under them all, the law or an output ("0.1× the Moon").
+   Left of the value, as they once were, the fields of a row no longer stood level with those without a basis (the Duration beside the
+   time zone, a start date under a name squeezed onto two lines beside the end date). */
+.app .form-section > :is(label, .field):has(> .basis-label > rr0-input-basis) > .basis-label { flex: 1 0 100%; min-width: 0; }
 .app .form-section > :is(label, .field):has(> .basis-label > rr0-input-basis) > :is(.law, output) { flex: 1 0 100%; }
 .law:empty { display: none; }
 .law { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font: 400 12px/1.4 var(--sans); color: var(--ink-dim); }

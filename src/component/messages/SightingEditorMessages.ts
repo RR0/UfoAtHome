@@ -571,6 +571,7 @@ export interface SightingEditorMessages extends SectionFoldMessages, TimelineTra
   /** Shown while the lookup is in flight. */
   weatherLookingUp: string
   /** The sighting doesn't yet say where or exactly when — nothing to look up yet. */
+  /** These three mark the words that lead to the field to fill as `[words](date)` or `[words](place)` (see SightingEditorElement.linkedMessage). */
   weatherNeedsDateAndPlace: string
   /** Same, said when only the date is lacking: the one thing to fill in is named, not both. */
   weatherNeedsDate: string
@@ -731,6 +732,8 @@ export interface SightingEditorMessages extends SectionFoldMessages, TimelineTra
   skyByHand: string
   /** The box of the Sky group that lets the sources add to the sky (see Sighting.skySources), and what it says it does. */
   skySources: string
+  /** The word that takes the place of {sources} in skySources: a link to where the sources are chosen (the Sky group's gear). */
+  skySourcesWord: string
   skySourcesHint: string
   /** Jumps the playhead to the next meteor of the shower and turns the observer to face it. Stating
    * that a shower was running without offering this is half a feature: a one-second streak

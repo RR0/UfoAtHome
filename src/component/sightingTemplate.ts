@@ -1,3 +1,4 @@
+import { EditorTheme } from "./EditorTheme.js"
 import { SightingHypotheses } from "./SightingHypotheses.js"
 import { SummaryDescription } from "./SummaryDescription.js"
 export const html = `
@@ -97,7 +98,7 @@ export const html = `
 <div id="param-summary" class="param-summary" hidden></div>
 `
 
-export const css = `
+export const css = `${EditorTheme.CHOICE_LABELS}
 :host {
   color-scheme: light dark;
   display: block;

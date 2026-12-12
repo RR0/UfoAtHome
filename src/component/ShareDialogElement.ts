@@ -1,3 +1,4 @@
+import { EditorTheme } from "./EditorTheme.js"
 import type { ShareCodeEditor } from "./ShareCodeEditor.js"
 import { EmbedScript, type EmbeddedModule } from "./EmbedScript.js"
 import { AppLocation } from "./AppLocation.js"
@@ -15,7 +16,7 @@ export interface ShareSubject {
 }
 
 const TEMPLATE = `
-<style>
+<style>${EditorTheme.CHOICE_LABELS}
 /* What the dialog is drawn with: light by default, and the dark set when the system asks for it, as the player and the editors
    are. The form controls follow through color-scheme. Defined here and not by the host, so that any element can hold this dialog;
    the options a host slots in inherit them. */
