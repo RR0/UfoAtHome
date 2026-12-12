@@ -281,7 +281,7 @@ function colleagues(p: Professor) {
     return {
       id: `observer-${other.key}`, kind: "observer", eastM, northM, headingDeg: other.seat.headingDeg,
       title: { en: `${other.name}, ${r1(away)} m away`, fr: `${other.name}, à ${String(r1(away)).replace(".", ",")} m`, es: `${other.name}, a ${String(r1(away)).replace(".", ",")} m`, it: `${other.name}, a ${String(r1(away)).replace(".", ",")} m` },
-      sightingUrl: `observer-lubbock-${other.key}.json`,
+      sighting: other.key,
       note: { en: "Seated: where each of the four sat, and how he looked, are assumed.", fr: "Assis : la place de chacun des quatre, et son allure, sont supposées." },
       model: { id: other.model }
     }

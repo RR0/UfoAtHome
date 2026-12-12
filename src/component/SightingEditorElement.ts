@@ -673,6 +673,8 @@ export class SightingEditorElement extends HTMLElement {
     this.caseObservationChoices = choices
     this.ufoElement.caseObservations = observations
     this.refreshDecorList()
+    // The case's accounts arrive after the recording, and where they put its witnesses is the editor's, not an edit of the author's.
+    if (!this.touched) this.markClean()
   }
 
   /** The playhead's step along the observer's way when the sky is read along it: 1 s is 30 m at motorway speed, a fraction of a reading's 450. */

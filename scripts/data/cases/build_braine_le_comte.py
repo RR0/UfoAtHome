@@ -517,8 +517,16 @@ def full_shape(code, entry):
     return {"sourceId": sid, "shape": shape}
 
 
+def stand_of(code):
+    """Where `code` stood, on the Earth: the garden's place, moved by his STAND. His own account says it, so that the case can put him
+    there in the others' scenes (see WitnessLinks); his own scene, drawn from where he stands, is the same either way."""
+    east, north = STAND[code]
+    return round(LAT + north / 111320.0, 7), round(LNG + east / (111320.0 * math.cos(math.radians(LAT))), 7)
+
+
 def poses_for(code, samples, first_seen):
-    here = {"lat": LAT, "lng": LNG, "elevationM": 0, "fovDeg": 60}
+    lat, lng = stand_of(code)
+    here = {"lat": lat, "lng": lng, "elevationM": 0, "fovDeg": 60}
     poses = []
     facing = FACING[code]
     if code == "AKH":
@@ -556,7 +564,7 @@ def decor_for(code):
                           es=f"{other}, a {math.hypot(east, north):.1f} m".replace(".", ","),
                           it=f"{other}, a {math.hypot(east, north):.1f} m".replace(".", ",")),
             "eastM": round(east, 2), "northM": round(north, 2), "headingDeg": FACING[other],
-            "sightingUrl": f"observer-braine-le-comte-{other.lower()}.json",
+            "sighting": other.lower(),
             "sizeM": {"widthM": 0.5, "lengthM": 0.35, "heightM": 1.7 if other != "FWY" else 1.75}})
     # the roofs they saw it go behind: the same ~12 deg at three different azimuths
     DIST, TOP_ALT, EYE = 40.0, 12.0, 1.6
