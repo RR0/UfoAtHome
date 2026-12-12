@@ -238,6 +238,7 @@ import { SceneNaming } from "./messages/SceneNames.js"
 import { HintElement } from "./HintElement.js"
 import { HelpPopover } from "./HelpPopover.js"
 import { PlaceholderFields } from "./PlaceholderFields.js"
+import { FieldQualifier } from "./FieldQualifier.js"
 import { AccountEvaluationFields } from "./AccountEvaluationFields.js"
 import type { UfoLanguage } from "./messages/index.js"
 import type { SightingEditorMessages } from "./messages/SightingEditorMessages.js"
@@ -8681,8 +8682,7 @@ export class SightingEditorElement extends HTMLElement {
     const plain = <T>(value: T) => Provenance.within(value as never) as T
     const nameOf = (field: Element | null | undefined) => {
       const label = field?.closest("label, .field, .observer-position")
-      const name = label?.querySelector(".basis-label")?.firstChild?.textContent ?? label?.firstElementChild?.textContent
-      return name?.trim() ?? ""
+      return FieldQualifier.nameOf(label)
     }
     const byId = (id: string) => this.shadow.getElementById(id)
     let match = path.match(/^observerTrack\.keyframes\.(\d+)\.pose\.(\w+)$/)
@@ -8787,8 +8787,8 @@ export class SightingEditorElement extends HTMLElement {
     event.preventDefault()
     event.stopPropagation()
     mark.adoptSource(pointing.source)
-    const name = mark.closest(".basis-label")?.firstChild?.textContent?.trim()
-      ?? mark.closest("label, .field")?.textContent?.trim() ?? ""
+    const named = mark.closest(".basis-label")
+    const name = (named ? FieldQualifier.nameOf(named) : undefined) || (mark.closest("label, .field")?.textContent?.trim() ?? "")
     this.endPointing(name)
   }
 

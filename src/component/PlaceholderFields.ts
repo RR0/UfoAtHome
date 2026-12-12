@@ -11,6 +11,8 @@
 export class PlaceholderFields {
   private static readonly FIELDS =
     'input:is([type="text"], [type="search"], [type="url"], [type="email"], [type="number"], :not([type]))[placeholder]:not([placeholder=""])'
+  /** What may stand for such a field in another mode, a date's picker. */
+  private static readonly OTHERS = 'input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="range"], [type="color"])'
   private static readonly observed = new WeakSet<HTMLElement>()
   private static context?: CanvasRenderingContext2D | null
 
@@ -32,9 +34,15 @@ export class PlaceholderFields {
     // What each field's line takes with the field as wide as its placeholder: the widest is the least width of the section's columns.
     const fitted: [HTMLInputElement, number, HTMLElement, number][] = []
     for (const label of section.querySelectorAll<HTMLElement>(":scope > :is(label, .field)")) {
-      const field = [...label.querySelectorAll<HTMLInputElement>(PlaceholderFields.FIELDS)].find(input => input.getClientRects().length > 0)
-      const need = field && PlaceholderFields.widthOf(field)
-      if (!field || need === undefined) continue
+      // The field shown, as wide as the widest of the label's fields, the one of the other mode included: a date said exactly is as long
+      // as one said in text, whichever is shown ("précise"/"imprécise").
+      const fields = [...label.querySelectorAll<HTMLInputElement>(PlaceholderFields.FIELDS)]
+      const shown = (inputs: Iterable<HTMLInputElement>) => [...inputs].find(input => input.getClientRects().length > 0)
+      // Shown, a field with a placeholder; else the one standing for it, without one (a date's picker).
+      const field = shown(fields) ?? (fields.length > 0 ? shown(label.querySelectorAll<HTMLInputElement>(PlaceholderFields.OTHERS)) : undefined)
+      const needs = fields.map(input => PlaceholderFields.widthOf(input)).filter(need => need !== undefined)
+      if (!field || needs.length === 0) continue
+      const need = Math.max(...needs)
       field.style.minWidth = `${need}px`
       fitted.push([field, need, label, PlaceholderFields.lineWidth(label)])
     }

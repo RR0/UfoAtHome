@@ -1,3 +1,4 @@
+import { FieldQualifier } from "./FieldQualifier.js"
 import { HelpPopover } from "./HelpPopover.js"
 import { PointMenu } from "./PointMenu.js"
 import { NarrativeMediaTypes } from "../engine/narrative/NarrativeProvider.js"
@@ -916,7 +917,7 @@ export const html = `
 </div>
 `
 
-export const css = `${PointMenu.CSS}${UncertainConditionsForm.CSS}${InputFont.CSS}${ElementList.CSS}${Icons.CSS}${WindowClose.CSS}${SectionFolds.CSS}${SectionFolds.INDEX_CSS}${ColumnResize.CSS}${TimelineTracks.CSS}${EventsPanel.CSS}${SceneFieldOverlay.CSS}${WitnessErrorView.CSS}${CandidatesView.CSS}
+export const css = `${FieldQualifier.CSS}${PointMenu.CSS}${UncertainConditionsForm.CSS}${InputFont.CSS}${ElementList.CSS}${Icons.CSS}${WindowClose.CSS}${SectionFolds.CSS}${SectionFolds.INDEX_CSS}${ColumnResize.CSS}${TimelineTracks.CSS}${EventsPanel.CSS}${SceneFieldOverlay.CSS}${WitnessErrorView.CSS}${CandidatesView.CSS}
 :host {
   color-scheme: light dark;
   display: block;
@@ -2493,11 +2494,11 @@ ${EditorTheme.fields(".app")}
 .form-section > :is(label, .field) > :is(input:not([type="checkbox"]):not([type="radio"]):not([type="number"]):not([type="color"]), select, textarea, rr0-popover-picker, rr0-input-file) { flex: 1 1 0; min-width: 0; font-weight: 400; }
 /* A date or a duration holds its own "precise / imprecise" switch beside its field: as wide as both need. */
 .form-section > :is(label, .field) > :is(rr0-date-input, rr0-duration-input) { flex: 1 1 auto; flex-wrap: wrap; min-width: 0; max-width: 100%; font-weight: 400; }
-/* Its field fits the column it is given, never past it into the next one, and never shorter than "dd/mm/yyyy --:--" with its calendar: a
-   section that holds a date and time has columns wide enough for the switch and that beside it. */
-.form-section :is(rr0-date-input, rr0-duration-input) :is(.edtf-field, .duration-field) { flex: 1 1 10em; min-width: 0; max-width: 100%; }
-/* Said in EDTF, a date is a text as wide as its value: its field holds it alone, so that the (?) in its corner stays on the text. */
-.form-section rr0-date-input .edtf-field:has(> input[type="text"]:not([hidden])) { flex: 0 1 auto; }
+/* Its field as wide as what it says, said exactly or in text alike (see PlaceholderFields), never stretched across the cell, so that the
+   start and the end are the same length whichever way each is said; never past its column into the next one either. */
+.form-section :is(rr0-date-input, rr0-duration-input) :is(.edtf-field, .duration-field) { flex: 0 1 auto; min-width: 0; max-width: 100%; }
+/* Never shorter than "dd/mm/yyyy --:--" with its calendar: a section that holds a date and time has columns wide enough for the switch and
+   that beside it. */
 .form-section:has(rr0-date-input:not([date-only])) { grid-template-columns: repeat(auto-fill, minmax(min(100%, max(260px, var(--placeholder-column, 0px))), 1fr)); }
 .form-section :is(rr0-date-input, rr0-duration-input) input { box-sizing: border-box; min-width: 0; max-width: 100%; width: 100%; }
 .form-section > :is(label, .field) > input[type="color"] { flex: 1 1 0; height: 38px; padding: 3px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--ground); }

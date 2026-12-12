@@ -1,3 +1,4 @@
+import { FieldQualifier } from "./FieldQualifier.js"
 import type { SightingTime } from "../engine/model/Sighting.js"
 import type { DateBounds } from "./EdtfDateField.js"
 import { HostLocale } from "../i18n/locale.js"
@@ -21,9 +22,9 @@ rr0-date-input .edtf-helppop ul { margin: 0; padding-left: 1.1em; }
    field, as a position's absolute or relative (see PositionInputElement), so that the label and what its value stands on (see
    BasisInputElement.labelled) are against the field, and every field with a way of saying it reads "label, field, how". It stays a button, for
    the keyboard and for what reads the page. */
-rr0-date-input .edtf-mode { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: .15em; }
-rr0-date-input .edtf-mode:hover { text-decoration-style: solid; }
-rr0-date-input .edtf-mode:focus-visible { outline: 2px solid #4af; outline-offset: 2px; border-radius: 2px; }
+.edtf-mode { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: .15em; }
+.edtf-mode:hover { text-decoration-style: solid; }
+.edtf-mode:focus-visible { outline: 2px solid #4af; outline-offset: 2px; border-radius: 2px; }
 rr0-date-input [hidden] { display: none !important; }
 ${HelpPopover.css("rr0-date-input .edtf-helppop")}
 `
@@ -85,6 +86,7 @@ export class DateInputElement extends HTMLElement {
     const mode = doc.createElement("button")
     mode.type = "button"
     mode.className = "edtf-mode"
+    this.modeButton = mode
     this.append(style, field, mode)
     this.dateField = new EdtfDateField({ picker, text, mode, help }, this.wording,
       time => this.dispatchEvent(new CustomEvent("datechange", { detail: { time }, bubbles: true, composed: true })),
@@ -99,8 +101,13 @@ export class DateInputElement extends HTMLElement {
     this.fillHelp()
   }
 
+  /** "précise"/"imprécise": its own until it is put in the label (see FieldQualifier). */
+  private modeButton?: HTMLButtonElement
+
   connectedCallback(): void {
     this.build()
+    // "précise"/"imprécise" qualifies the label: said right after its name (unscoped, its style follows it there).
+    if (this.modeButton) FieldQualifier.place(this, this.modeButton)
     // Its label, beside it in the row that holds them, is not a <label> (a click on one went to the hidden picker, or nowhere): a click
     // on its words goes to the field all the same (dicté 2026-11-21).
     this.holder = this.parentElement?.tagName === "LABEL" ? undefined : this.parentElement ?? undefined

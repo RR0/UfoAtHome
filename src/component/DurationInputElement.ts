@@ -1,3 +1,4 @@
+import { FieldQualifier } from "./FieldQualifier.js"
 import { HelpPopover } from "./HelpPopover.js"
 import { DurationText } from "../engine/model/DurationText.js"
 import type { DurationReading } from "../engine/model/DurationText.js"
@@ -26,9 +27,9 @@ rr0-duration-input .duration-helppop { pointer-events: auto; min-width: 16em; }
 rr0-duration-input .duration-helppop p { margin: 0 0 .3em; font-weight: 600; }
 rr0-duration-input .duration-helppop ul { margin: 0; padding-left: 1.1em; }
 /* As the date's: what says how the duration is said (same font, a link's underline, no button), after the field. */
-rr0-duration-input .duration-mode { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: .15em; }
-rr0-duration-input .duration-mode:hover { text-decoration-style: solid; }
-rr0-duration-input .duration-mode:focus-visible { outline: 2px solid #4af; outline-offset: 2px; border-radius: 2px; }
+.duration-mode { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: .15em; }
+.duration-mode:hover { text-decoration-style: solid; }
+.duration-mode:focus-visible { outline: 2px solid #4af; outline-offset: 2px; border-radius: 2px; }
 rr0-duration-input [hidden] { display: none !important; }
 ${HelpPopover.css("rr0-duration-input .duration-helppop")}
 `
@@ -116,6 +117,8 @@ export class DurationInputElement extends HTMLElement {
 
   connectedCallback(): void {
     this.build()
+    // "précise"/"imprécise" qualifies the label: said right after its name (unscoped, its style follows it there).
+    FieldQualifier.place(this, this.modeButton)
     document.addEventListener("pointerdown", this.closeHelpOutside, true)
     document.addEventListener("keydown", this.closeHelpOnEscape, true)
   }

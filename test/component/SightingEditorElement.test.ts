@@ -6187,7 +6187,9 @@ describe("SightingEditorElement date picker", () => {
   }
 
   function toggleOf(element: SightingEditorElement, name: string): HTMLButtonElement {
-    return element.shadowRoot!.querySelector(`rr0-date-input[name="${name}"] button.edtf-mode`) as HTMLButtonElement
+    // A word of its label, after its name (see FieldQualifier), no longer inside the date's element.
+    const date = element.shadowRoot!.querySelector(`rr0-date-input[name="${name}"]`)!
+    return (date.querySelector("button.edtf-mode") ?? date.parentElement!.querySelector(".label-line > button.edtf-mode")) as HTMLButtonElement
   }
 
   const COMPLETE = { version: 5 as const, time: "1948-07-24T02:45", timeline: { keyframes: [] }, durationSeconds: 10 }
