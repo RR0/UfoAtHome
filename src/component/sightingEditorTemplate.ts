@@ -2431,7 +2431,9 @@ ${EditorTheme.fields(".app")}
 .form-section {
   flex: 1 1 100%;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  /* Never narrower than what its most demanding field needs to show its whole placeholder (see PlaceholderFields), the section's width
+     at most: all of its columns, so that its fields stay one to a cell, level. */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(170px, var(--placeholder-column, 0px))), 1fr));
   gap: 14px 16px;
   align-items: start;
   min-width: 0;
@@ -2496,7 +2498,7 @@ ${EditorTheme.fields(".app")}
 .form-section :is(rr0-date-input, rr0-duration-input) :is(.edtf-field, .duration-field) { flex: 1 1 10em; min-width: 0; max-width: 100%; }
 /* Said in EDTF, a date is a text as wide as its value: its field holds it alone, so that the (?) in its corner stays on the text. */
 .form-section rr0-date-input .edtf-field:has(> input[type="text"]:not([hidden])) { flex: 0 1 auto; }
-.form-section:has(rr0-date-input:not([date-only])) { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.form-section:has(rr0-date-input:not([date-only])) { grid-template-columns: repeat(auto-fill, minmax(min(100%, max(260px, var(--placeholder-column, 0px))), 1fr)); }
 .form-section :is(rr0-date-input, rr0-duration-input) input { box-sizing: border-box; min-width: 0; max-width: 100%; width: 100%; }
 .form-section > :is(label, .field) > input[type="color"] { flex: 1 1 0; height: 38px; padding: 3px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--ground); }
 .form-section > :is(label, .field) > input[type="number"] { flex: none; font-weight: 400; }

@@ -1,11 +1,12 @@
 /**
  * Fields whose placeholder is never cut short where there is room for all of it.
  *
- * The fields of a form section stand in the columns of its grid (see `.form-section` in sightingEditorTemplate), each as wide as one.
- * A placeholder longer than a column ("séparés par des virgules", "AAAA-MM-JJThh:mm[?~%] ou hh:mm" of a date said in text) was cut
- * there while the next column stood empty: such a field takes as many columns as its placeholder needs, the whole line at most, and
- * is never narrower than its placeholder within that. Laid out again whenever the section is (its width, a field shown or hidden by a
- * mode button: "précise").
+ * The fields of a form section stand in the columns of its grid (see `.form-section` in sightingEditorTemplate), one to a cell. A
+ * placeholder longer than a column ("séparés par des virgules", "AAAA-MM-JJThh:mm[?~%] ou hh:mm" of a date said in text) was cut
+ * there while the next column stood empty. The section's columns are made as wide as its most demanding field needs (`--placeholder-column`),
+ * the section's width at most: fewer columns, but each field still in a cell of its own, level with the others. (A field taking more
+ * columns than one left holes in a grid whose count of columns changes with its width: the end date went under the start date.)
+ * Laid out again whenever the section is (its width, a field shown or hidden by a mode button: "précise").
  */
 export class PlaceholderFields {
   private static readonly FIELDS =
@@ -27,36 +28,22 @@ export class PlaceholderFields {
   }
 
   private static layOut(section: HTMLElement): void {
-    const style = getComputedStyle(section)
-    const columns = style.gridTemplateColumns.split(" ").map(Number.parseFloat).filter(Number.isFinite)
-    if (columns.length === 0) return
-    const gap = Number.parseFloat(style.columnGap) || 0
+    if (getComputedStyle(section).display !== "grid") return
+    // What each field's line takes with the field as wide as its placeholder: the widest is the least width of the section's columns.
+    const fitted: [HTMLInputElement, number, HTMLElement, number][] = []
     for (const label of section.querySelectorAll<HTMLElement>(":scope > :is(label, .field)")) {
       const field = [...label.querySelectorAll<HTMLInputElement>(PlaceholderFields.FIELDS)].find(input => input.getClientRects().length > 0)
       const need = field && PlaceholderFields.widthOf(field)
-      if (!field || need === undefined) {
-        if (label.dataset.placeholderSpan !== undefined) {
-          label.style.gridColumn = ""
-          delete label.dataset.placeholderSpan
-        }
-        continue
-      }
-      // What the label takes with its field as wide as its placeholder, beside what stands on its line (a unit, "précise").
-      label.style.gridColumn = ""
+      if (!field || need === undefined) continue
       field.style.minWidth = `${need}px`
-      const required = PlaceholderFields.lineWidth(label)
-      let span = 1
-      while (span < columns.length && span * columns[0] + (span - 1) * gap < required - 0.5) span++
-      if (span > 1) {
-        label.style.gridColumn = `span ${span}`
-        label.dataset.placeholderSpan = String(span)
-      } else {
-        delete label.dataset.placeholderSpan
-      }
-      // In pixels, not a percentage: the field may stand in a box as wide as its content (a date's), whose 100% is no limit at all.
-      // Narrower by what would still not fit on the whole line.
-      const overflow = Math.max(0, required - label.clientWidth)
-      field.style.minWidth = `${Math.max(0, need - overflow)}px`
+      fitted.push([field, need, label, PlaceholderFields.lineWidth(label)])
+    }
+    const widest = Math.max(0, ...fitted.map(([, , , required]) => required))
+    const column = widest > 0 ? `${Math.ceil(widest)}px` : ""
+    if (section.style.getPropertyValue("--placeholder-column") !== column) section.style.setProperty("--placeholder-column", column)
+    // Narrower by what would still not fit where the section is narrower than that.
+    for (const [field, need, label, required] of fitted) {
+      field.style.minWidth = `${Math.max(0, need - Math.max(0, required - label.clientWidth))}px`
     }
   }
 
