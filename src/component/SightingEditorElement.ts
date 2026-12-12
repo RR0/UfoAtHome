@@ -7041,7 +7041,11 @@ export class SightingEditorElement extends HTMLElement {
     const lookup = await provider.lookUp(place.lat, place.lng)
     if (token !== this.lightPollutionToken || !this.lightPollutionFromRecord()) return
     this.lightPollutionLookup = lookup
-    if (lookup.status === "found") {
+    // The same figure the recording already holds as derived keeps what it says of it: a file's rationale (in two languages, or more
+    // precise) is not rewritten by the editor on opening it, which made an untouched recording look changed.
+    const same = lookup.status === "found" && sighting.lightPollution === lookup.lightPollution
+      && sighting.provenance.at("lightPollution")?.basis === "derived"
+    if (lookup.status === "found" && !same) {
       sighting.lightPollution = lookup.lightPollution
       sighting.provenance.set("lightPollution", {
         basis: "derived",
@@ -7088,6 +7092,12 @@ export class SightingEditorElement extends HTMLElement {
     const samples = LightPollutionTrack.of(readings, figures)
     if (!samples) {
       forgetAlong()
+      return
+    }
+    // The same samples keep what the recording says of them, as the place's figure does (see lookUpLightPollution).
+    if (JSON.stringify(samples) === JSON.stringify(sighting.lightPollutionTrack)
+      && sighting.provenance.at("lightPollutionTrack")?.basis === "derived") {
+      this.syncLightPollutionStatus()
       return
     }
     sighting.lightPollutionTrack = samples

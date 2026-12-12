@@ -8229,3 +8229,44 @@ describe("SightingEditorElement witness error model", () => {
     expect(element.sightingData.account?.conditions?.moonShownDeg).toBe(1.56)
   })
 })
+
+describe("SightingEditorElement night sky from the atlas", () => {
+  afterEach(() => {
+    document.body.innerHTML = ""
+  })
+
+  // The atlas gives back the figure the file already holds as derived: opening the file must not rewrite what the file says of it (its
+  // rationale in two languages became the atlas's one line in English, and an untouched recording looked changed).
+  it("keeps a file's own rationale for the figure the atlas gives again", async () => {
+    const element = await mountEmpty()
+    const rationale = { en: "The atlas, at the garden", fr: "L'atlas, au jardin" }
+    element.sightingData = {
+      version: 5,
+      time: "2015-07-12T00:45",
+      place: { locations: [{ lat: 50.6, lng: 4.1 }] },
+      observerTrack: { keyframes: [{ t: 0, pose: { lat: 50.6, lng: 4.1, elevationM: 0, headingDeg: 215, pitchDeg: 0, fovDeg: 60 } }] },
+      timeline: { keyframes: [] },
+      lightPollution: { value: 20.05, basis: "derived", rationale }
+    } as unknown as import("../../src/engine/persistence/sightingJson.js").SightingRecordingJson
+    const editor = element as unknown as {
+      lightPollutionProvider: unknown, lookUpLightPollution(): Promise<void>, fileText(): string,
+      ufoElement: { sighting: { lightPollution?: number, provenance: { at(path: string): { rationale?: unknown } | undefined } } }
+    }
+    editor.lightPollutionProvider = {
+      year: 2014, citation: "Falchi et al. 2016",
+      lookUp: () => Promise.resolve({ status: "found", lightPollution: 20.05, artificialMcdPerM2: 0.858, lat: 50.6, lng: 4.1 })
+    }
+    const before = editor.fileText()
+    await editor.lookUpLightPollution()
+    expect(editor.ufoElement.sighting.provenance.at("lightPollution")?.rationale).toEqual(rationale)
+    expect(editor.fileText()).toBe(before)
+    // Another figure is the atlas's to say, with its own rationale.
+    editor.lightPollutionProvider = {
+      year: 2014, citation: "Falchi et al. 2016",
+      lookUp: () => Promise.resolve({ status: "found", lightPollution: 19.5, artificialMcdPerM2: 1.4, lat: 50.6, lng: 4.1 })
+    }
+    await editor.lookUpLightPollution()
+    expect(editor.ufoElement.sighting.lightPollution).toBe(19.5)
+    expect(String(editor.ufoElement.sighting.provenance.at("lightPollution")?.rationale)).toContain("Falchi et al. 2016")
+  })
+})
