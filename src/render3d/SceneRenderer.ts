@@ -2287,8 +2287,10 @@ export class SceneRenderer {
       this.roadAttribution = undefined
       return
     }
+    // Only as far as a road can be seen (see TerrainReach.ROADS_SEEN_M), not the whole patch.
+    const roadsM = TerrainReach.roadsRadiusFor(radiusM)
     const held = this.roadWays
-    if (held && held.lat === lat && held.lng === lng && held.radiusM === radiusM) {
+    if (held && held.lat === lat && held.lng === lng && held.radiusM === roadsM) {
       // Same ground, new relief: re-drape what is already in hand rather than ask again.
       this.drapeRoads(held.ways, lat, lng, provider.contemporary)
       return
@@ -2298,7 +2300,7 @@ export class SceneRenderer {
     if (held && Math.hypot(geoToLocalMeters(lat, lng, held.lat, held.lng).x, geoToLocalMeters(lat, lng, held.lat, held.lng).z) <= held.radiusM) {
       this.drapeRoads(held.ways, lat, lng, provider.contemporary)
     }
-    this.awaitArrival(provider.getRoads(boundsAroundObserver(lat, lng, radiusM)), SceneRenderer.ROADS_PATIENCE_MS)
+    this.awaitArrival(provider.getRoads(boundsAroundObserver(lat, lng, roadsM)), SceneRenderer.ROADS_PATIENCE_MS)
       .then(ways => {
         // Against the PLACE, not against the build token. A patch is rebuilt for reasons that have
         // nothing to do with where it is — a change of source, a observer walking a hundred and
@@ -2306,7 +2308,7 @@ export class SceneRenderer {
         // those races and quietly draw nothing. What makes these roads wrong is the scene having
         // moved somewhere else, and that is what this asks.
         if (this.terrainOrigin?.lat !== lat || this.terrainOrigin?.lng !== lng) return
-        this.roadWays = { lat, lng, radiusM, ways }
+        this.roadWays = { lat, lng, radiusM: roadsM, ways }
         this.drapeRoads(ways, lat, lng, provider.contemporary)
       })
       .catch(error => {
@@ -2621,7 +2623,7 @@ export class SceneRenderer {
     this.roadSystem.setGroundSpacing(this.patchSpacingM(patch))
     // A way the author adopted is a road of the decor now, drawn whole with the others (see setStatedRoads): not again, faint, under it.
     const surveyed = this.adoptedWays.size === 0 ? ways : ways.filter(way => !this.adoptedWays.has(way.id))
-    this.roadSystem.set(surveyed, lat, lng, (x, z) => this.groundYOfPatch(patch, x, z), contemporary, this.terrainRadius,
+    this.roadSystem.set(surveyed, lat, lng, (x, z) => this.groundYOfPatch(patch, x, z), contemporary, TerrainReach.roadsRadiusFor(this.terrainRadius),
       new StreetFacades(this.buildingFootprints(lat, lng), this.surveyedLamps(lat, lng)))
     this.roadWalls = { lat, lng, walls: this.wallsOf(this.decorObjects, lat, lng) }
     this.lampsToKerb(lat, lng)

@@ -143,6 +143,16 @@ describe("SnapshotRoadProvider", () => {
     expect(provider.attribution).toBe("IGN BD TOPO")
     expect(await provider.getRoads(SnapshotPatches.boundsOf({ ...PATCH, lat: 40 }))).toEqual([])
   })
+
+  it("answers a square inside a patch taken wider with the ways that reach into it: a scene asks roads only as far as they are seen", async () => {
+    const near: RoadWay = { id: "near", surface: "paved", widthM: 6, points: [SILLY, { lat: SILLY.lat + 0.001, lng: SILLY.lng }] }
+    const far: RoadWay = { id: "far", surface: "paved", widthM: 6, points: [{ lat: SILLY.lat + 0.03, lng: SILLY.lng }, { lat: SILLY.lat + 0.031, lng: SILLY.lng }] }
+    const wide = { ...SILLY, radiusM: 4500 }
+    const annex: VectorAnnexData<RoadWay> = { version: 1, takenOn: "2026-10-20", attribution: "IGN BD TOPO", contemporary: true, patches: [{ ...wide, items: [near, far] }] }
+    const provider = new SnapshotRoadProvider(Promise.resolve(annex))
+    expect(await provider.getRoads(SnapshotPatches.boundsOf({ ...SILLY, radiusM: 1500 }))).toEqual([near])
+    expect(await provider.getRoads(SnapshotPatches.boundsOf(wide))).toEqual([near, far])
+  })
 })
 
 describe("SnapshotTerrain", () => {

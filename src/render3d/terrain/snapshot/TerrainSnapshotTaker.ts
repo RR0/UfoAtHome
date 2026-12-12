@@ -159,7 +159,9 @@ export class TerrainSnapshotTaker {
         return { bytes, attribution, takenOn, answered, patches: patches.length }
       }
       case "roads":
-        return TerrainSnapshotTaker.vector(sources.roads, patches, takenOn, report, (provider, bounds) => provider.getRoads(bounds), provider => provider.contemporary)
+        // As far round each patch as the scene asks them (see TerrainReach.ROADS_SEEN_M), which finds them inside the patch.
+        return TerrainSnapshotTaker.vector(sources.roads, patches, takenOn, report,
+          (provider, _bounds, patch) => provider.getRoads(SnapshotPatches.boundsOf({ ...patch, radiusM: TerrainReach.roadsRadiusFor(patch.radiusM) })), provider => provider.contemporary)
       case "water":
         return TerrainSnapshotTaker.vector(sources.water, patches, takenOn, report, (provider, bounds) => provider.getWater(bounds))
       case "railways":
@@ -202,14 +204,14 @@ export class TerrainSnapshotTaker {
    */
   private static async vector<P extends { attribution: string }, T>(
     provider: P | undefined, patches: readonly SnapshotPatch[], takenOn: string, report: (done: number) => void,
-    ask: (provider: P, bounds: ReturnType<typeof SnapshotPatches.boundsOf>) => Promise<T[]>, contemporary?: (provider: P) => boolean
+    ask: (provider: P, bounds: ReturnType<typeof SnapshotPatches.boundsOf>, patch: SnapshotPatch) => Promise<T[]>, contemporary?: (provider: P) => boolean
   ): Promise<SnapshotAnnex | undefined> {
     if (!provider) return undefined
     const taken: SnapshotVectorPatch<T>[] = []
     for (const [i, patch] of patches.entries()) {
       if (patch.radiusM <= TerrainReach.ROADS_MAX_RADIUS_M) {
         try {
-          taken.push({ ...patch, items: await ask(provider, SnapshotPatches.boundsOf(patch)) })
+          taken.push({ ...patch, items: await ask(provider, SnapshotPatches.boundsOf(patch), patch) })
         } catch (error) {
           console.warn("Not snapshots for a patch:", error)
         }

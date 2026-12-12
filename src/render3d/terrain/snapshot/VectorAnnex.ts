@@ -74,7 +74,11 @@ class SnapshotVectorReader<T> {
   attributionRead?: string
   contemporaryRead?: boolean
 
-  constructor(private readonly annex: Promise<VectorAnnexData<T>>) {
+  /**
+   * `within`, when an item can be told inside a square: what a square inside a patch taken wider holds, its items that reach into it. So a scene that
+   * asks less round the same place than it did when the snapshot was taken (see TerrainReach.ROADS_SEEN_M) still finds it.
+   */
+  constructor(private readonly annex: Promise<VectorAnnexData<T>>, private readonly within?: (item: T, bounds: GeoBounds) => boolean) {
   }
 
   /** What the patch of `bounds` holds, and nothing for a square no patch was taken for: nobody else is asked. */
@@ -82,7 +86,12 @@ class SnapshotVectorReader<T> {
     const annex = await this.annex
     this.attributionRead = annex.attribution
     this.contemporaryRead = annex.contemporary
-    return VectorAnnex.patchesOf(annex).find(patch => SnapshotPatches.sameBounds(SnapshotPatches.boundsOf(patch), bounds))?.items ?? []
+    const patches = VectorAnnex.patchesOf(annex)
+    const same = patches.find(patch => SnapshotPatches.sameBounds(SnapshotPatches.boundsOf(patch), bounds))
+    if (same) return same.items
+    const within = this.within
+    const wider = within && patches.find(patch => SnapshotPatches.contains(SnapshotPatches.boundsOf(patch), bounds))
+    return wider ? wider.items.filter(item => within(item, bounds)) : []
   }
 }
 
@@ -90,7 +99,8 @@ export class SnapshotRoadProvider implements RoadProvider {
   private readonly reader: SnapshotVectorReader<RoadWay>
 
   constructor(annex: Promise<VectorAnnexData<RoadWay>>, private readonly attributionStated = "") {
-    this.reader = new SnapshotVectorReader(annex)
+    this.reader = new SnapshotVectorReader(annex, (way, bounds) =>
+      way.points.some(point => point.lat >= bounds.south && point.lat <= bounds.north && point.lng >= bounds.west && point.lng <= bounds.east))
   }
 
   get attribution(): string {

@@ -19,6 +19,18 @@ export class TerrainReach {
   static readonly REBUILD_DISTANCE_M = 150
   /** Past this radius a patch gets no roads, water or railways — see SceneRenderer.buildRoads. */
   static readonly ROADS_MAX_RADIUS_M = 5000
+  /**
+   * How far round the observer roads are asked and laid, m. A carriageway lies flat: from an eye 1.7 m above it, one 6 m wide is 6 × 1.7 / d² of
+   * a radian high at d, a hundredth of a pixel of a 60° picture at 1.5 km, and still less than one on ground sloping 10° towards the witness.
+   * Further off a road is the photograph's under the relief, which draws it anyway; laid, it was a town's worth of ribbons (1 412 ways, 230 000
+   * triangles round a village of the Beauce) nobody can see.
+   */
+  static readonly ROADS_SEEN_M = 1500
+  /** How far round the observer roads are asked and laid, for a patch of `patchRadiusM` (see ROADS_SEEN_M). */
+  static roadsRadiusFor(patchRadiusM: number): number {
+    return Math.min(patchRadiusM, TerrainReach.ROADS_SEEN_M)
+  }
+
   /** A route that stays within this of its start is a still observer's (a stance, a turn of the head, a few steps). */
   private static readonly STILL_OBSERVER_M = 60
   private static readonly PATCH_WHOLE_SHARE = 700 / 900
