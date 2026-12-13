@@ -1361,7 +1361,7 @@ export class DecorSystem {
 
   /**
    * Where a step of `stepM` (back if negative) takes the witness in the room of their window, looking `lookYawDeg` to the right of the way the
-   * room puts their gaze (see SceneRenderer.setIndoorLook): undefined when they are in none.
+   * room puts their gaze (its window's heading): undefined when they are in none.
    */
   static stepInRoom(object: DecorObject, lookYawDeg: number, stepM: number): { acrossM: number, backM: number } | undefined {
     const layout = DecorSystem.facadeLayoutOf(object)

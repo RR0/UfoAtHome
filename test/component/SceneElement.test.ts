@@ -79,7 +79,6 @@ vi.mock("../../src/render3d/SceneRenderer.js", () => ({
     setShowCompass(): void {}
     setCompassPoints(): void {}
     setCompassForced(): void {}
-    setIndoorLook(): void {}
     setWeather(): void {}
     setDecor(decor: { id: string }[]): void { decorSet.push(decor) }
     groundAltitudeM = 0

@@ -1827,12 +1827,6 @@ export class SceneElement extends HTMLElement {
     })
   }
 
-  /** Passthrough to SceneRenderer.setIndoorLook — see its own doc comment. `SightingEditorElement`
-   * calls this from its camera-drag handling instead of updateObserver()/observerTrack whenever
-   * the observer is currently inside a decor object. */
-  setIndoorLook(yawDeg: number, pitchDeg: number): void {
-    this.sceneRenderer.setIndoorLook(yawDeg, pitchDeg)
-  }
 
   /** Applies a weather condition to both the visual renderer and the ambient/wind audio — called
    * every tick from updateAstronomy() (weather is now itself resolved per-instant from a keyframe

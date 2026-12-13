@@ -1693,21 +1693,12 @@ export class SceneRenderer {
     // GaitOffset.rollDeg for why it is a fraction of a degree through an eye and the whole of it
     // through a camera. Discarded for a observer sitting inside a decor object, whose whole camera
     // rotation updateDecorAnchoring overwrites a moment later.
-    const rollRad = ((pose.rollDeg ?? 0) + this.gaitOffset.rollDeg) * DEG_TO_RAD
+    //
     // A reader turning to look at something is added on top of the pose, never written into it —
     // see setLookOffset. What the observer said they faced is the record; where somebody browsing it
     // has pointed the view is not.
-    const pitchRad = (pose.pitchDeg + this.lookPitchDeg + this.gaitOffset.pitchDeg) * DEG_TO_RAD
-    if (pose.headingDeg !== undefined) {
-      this.camera.rotation.set(
-        pitchRad,
-        -(pose.headingDeg + this.lookYawDeg + this.gaitOffset.yawDeg) * DEG_TO_RAD,
-        rollRad,
-        "YXZ"
-      )
-    } else {
-      this.camera.rotation.set(pitchRad, this.camera.rotation.y, rollRad, "YXZ")
-    }
+    this.lookFrom(pose.headingDeg === undefined ? undefined : pose.headingDeg + this.gaitOffset.yawDeg,
+      pose.pitchDeg + this.gaitOffset.pitchDeg, (pose.rollDeg ?? 0) + this.gaitOffset.rollDeg)
     if (pose.elevationM !== this.observerElevationM) {
       this.observerElevationM = pose.elevationM
       // Climbing changes where the deck is relative to the observer — and possibly which side of it
@@ -3596,9 +3587,8 @@ export class SceneRenderer {
    * observer's own OUTSIDE pose) — view.eyeY is set directly (not "1.6 + something", the OUTSIDE
    * convention setObserverPose itself uses — see occupantView's own doc comment on why building/
    * vehicle can't share that formula); view.headingDeg/0 pitch is only the CENTERED look direction
-   * (straight out through the chosen window); indoorLookYawDeg/indoorLookPitchDeg (see
-   * setIndoorLook) are added on top so the observer can still turn their head to see the room's
-   * other walls/floor/ceiling, not just whatever's directly ahead through that one window. */
+   * (straight out through the chosen window); the track's own heading and pitch turn it, and a reader
+   * looking round turns it further, as outdoors (see lookFrom). */
   updateDecorAnchoring(referencePose: ObserverPose | undefined, currentPose: ObserverPose | undefined, t = 0): void {
     this.decorReferencePose = referencePose
     this.decorCurrentPose = currentPose
@@ -3674,7 +3664,7 @@ export class SceneRenderer {
       // And how the instrument was held, as outdoors (see setObserverPose): a film shot from an aircraft's seat keeps its tilt, or the film laid over
       // the view comes out turned against it, its edge showing.
       const rollDeg = posed ? currentPose.rollDeg ?? 0 : 0
-      this.camera.rotation.set((pitchDeg + this.indoorLookPitchDeg) * DEG_TO_RAD, -(headingDeg + this.indoorLookYawDeg) * DEG_TO_RAD, rollDeg * DEG_TO_RAD, "YXZ")
+      this.lookFrom(headingDeg, pitchDeg, rollDeg)
     }
     this.bodyOrigin = { x: offset.x + shift.x, z: offset.z + shift.z }
     const cabin = this.findCabin(t, offset, shift)
@@ -4057,20 +4047,9 @@ export class SceneRenderer {
     return DecorSystem.groundUnderFootprint(object, x, z, headingDeg, (px, pz) => this.groundYUnder(px, pz), altitudeM)
   }
 
-  /** How far the observer has turned their head away from "straight out through the chosen
-   * window" while inside a decor object — transient, in-memory only (never written into the
-   * sighting's own observerTrack, which represents the observer's real OUTSIDE recorded gaze, a
-   * different reference frame entirely). Set by SightingEditorElement's own camera-drag handling
-   * when it detects the observer is currently inside a decor object (see its own cameraDragState
-   * doc comment) — reset to {0,0} whenever the inhabited object/side changes, so looking through
-   * a newly picked window always starts centered. Applied in updateDecorAnchoring, on top of
-   * (not instead of) the object/side's own base look direction. */
   /**
-   * How far a reader has turned the view away from the pose, degrees — see setLookOffset.
-   *
-   * Distinct from indoorLookYawDeg above, which is the same gesture for a observer standing INSIDE a
-   * decor object and is applied on the occupant's own view instead. Both exist because looking
-   * round is not the same act as stating where somebody looked.
+   * How far a reader has turned the view away from the pose, degrees — see setLookOffset. Looking round is not the same act as stating where
+   * somebody looked, so it is never written into the pose.
    */
   private lookYawDeg = 0
   private lookPitchDeg = 0
@@ -4108,12 +4087,16 @@ export class SceneRenderer {
     this.lookPitchDeg = pitchDeg
   }
 
-  private indoorLookYawDeg = 0
-  private indoorLookPitchDeg = 0
-
-  setIndoorLook(yawDeg: number, pitchDeg: number): void {
-    this.indoorLookYawDeg = yawDeg
-    this.indoorLookPitchDeg = pitchDeg
+  /**
+   * Aims the eye where the witness looks, degrees: their gaze, and the reader's look round on top of it (see setLookOffset). The same for a
+   * witness on their feet and one seated in a vehicle or at a window (see updateDecorAnchoring): only what the heading is reckoned from differs,
+   * the vehicle carrying the witness along with it. Looked round from the seat, the view kept to the heading the track states: there was a
+   * second look for the inside, which nothing turned any more, and a drag round Silly's sky from the van turned the heading said over the
+   * picture and never the picture. An undefined heading keeps the one the eye has.
+   */
+  private lookFrom(headingDeg: number | undefined, pitchDeg: number, rollDeg: number): void {
+    const yawRad = headingDeg === undefined ? this.camera.rotation.y : -(headingDeg + this.lookYawDeg) * DEG_TO_RAD
+    this.camera.rotation.set((pitchDeg + this.lookPitchDeg) * DEG_TO_RAD, yawRad, rollDeg * DEG_TO_RAD, "YXZ")
   }
 
   /** Resolves and applies each decor object's current lit state at time t — see Decor.ts's own

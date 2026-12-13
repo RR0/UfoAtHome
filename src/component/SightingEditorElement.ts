@@ -1305,12 +1305,6 @@ export class SightingEditorElement extends HTMLElement {
    * pre-drag answer rather than a fresh hit test the pointer may not have moved to trigger. */
   private hoverCursor?: CanvasCursor
 
-  /** `${decor.id}:${observerSide}` of whichever decor object is currently inhabited, or undefined
-   * — compared against on every syncIndoorLookReset tick purely to detect a CHANGE (a different
-   * object, a different side, or no longer inhabited at all) worth resetting the indoor look
-   * for; the value itself is never read for anything else. */
-  private lastInhabitedKey?: string
-
   /** Bound once so document.removeEventListener (disconnectedCallback/endDrag) can actually
    * find them. */
   private readonly handleKeyDown = (event: KeyboardEvent) => {
@@ -9699,7 +9693,6 @@ export class SightingEditorElement extends HTMLElement {
     this.syncWeatherSourceState()
     this.syncSoundFromTimeline()
     this.syncDecorBaseFromTimeline()
-    this.syncIndoorLookReset()
     this.updateAppearanceFieldsDisabledState()
     this.syncStarsBetween()
     // Called unconditionally (not nested inside syncAppearanceFromTimeline's own early-return
@@ -15221,19 +15214,6 @@ export class SightingEditorElement extends HTMLElement {
     return this.ufoElement.sighting.decor.some(d => d.observerSide !== undefined && canHoldObserver(d.kind) && d.kind !== "building")
   }
 
-  /** Resets the indoor look offset in SceneRenderer whenever which
-   * decor object/side is inhabited changes — a different window, or no longer inside one at all,
-   * should always start centered rather than carrying over wherever the observer last happened to
-   * be looking through a DIFFERENT window. Called every tick from onSelectionOrTimeChanged, same
-   * "cheap enough not to need a dedicated dedup trigger" reasoning as syncDecorLitFromTimeline —
-   * the string comparison below is what actually dedupes, so most ticks are a no-op. */
-  private syncIndoorLookReset(): void {
-    const inhabited = this.ufoElement.sighting.decor.find(d => d.observerSide !== undefined && canHoldObserver(d.kind))
-    const key = inhabited ? `${inhabited.id}:${inhabited.observerSide}` : undefined
-    if (key === this.lastInhabitedKey) return
-    this.lastInhabitedKey = key
-    this.sceneElement.setIndoorLook(0, 0)
-  }
 
   /** Shared by beginDrag/beginCameraDrag — document-level (not canvas-level, and not
    * Element.setPointerCapture) so a drag ends correctly even if the pointer leaves the canvas or
