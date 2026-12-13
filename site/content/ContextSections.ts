@@ -129,7 +129,7 @@ export const CONTEXT_SECTIONS: readonly ContextSection[] = [
       a dim blue-grey as the rods take over from the cones. A camera does none of this, so a
       recording made through one keeps the blue a long exposure really shows. How bright a day and a
       moonless night are shown are the two choices in that chain, and they are stated as choices.</p>
-    <p>What it does not do: no light pollution, no volcanic haze, no refraction of the Sun below the
+    <p>What it does not do: no volcanic haze, no refraction of the Sun below the
       horizon, and the clouds are drawn on their own rather than dimming the light of the sky around
       them. How much haze a given town put in the air is unknowable from a record of 1948; only how
       much the humidity swelled it is modelled. The sources, and the choices behind each of them, are
@@ -165,7 +165,7 @@ export const CONTEXT_SECTIONS: readonly ContextSection[] = [
       cônes. Un appareil photo ne fait rien de tout cela : un enregistrement fait à travers lui garde
       le bleu que montre vraiment une pose longue. La luminosité donnée à un jour et à une nuit sans
       Lune sont les deux choix de cette chaîne, et ils sont dits comme tels.</p>
-    <p>Ce qu'il ne fait pas : pas de pollution lumineuse, pas de brume volcanique, pas de réfraction
+    <p>Ce qu'il ne fait pas : pas de brume volcanique, pas de réfraction
       du Soleil sous l'horizon, et les nuages sont dessinés à part au lieu d'assombrir la lumière du
       ciel autour d'eux. La quantité de brume qu'une ville mettait dans l'air ne peut pas se lire dans
       un relevé de 1948 ; seul son gonflement par l'humidité est modélisé. Les sources, et les choix
@@ -201,7 +201,7 @@ export const CONTEXT_SECTIONS: readonly ContextSection[] = [
       de una conserva el azul que muestra realmente una exposición larga. El brillo con que se
       muestran un día y una noche sin Luna son las dos elecciones de esa cadena, y se declaran como
       elecciones.</p>
-    <p>Lo que no hace: ni contaminación lumínica, ni bruma volcánica, ni refracción del Sol bajo el
+    <p>Lo que no hace: ni bruma volcánica, ni refracción del Sol bajo el
       horizonte, y las nubes se dibujan aparte en lugar de atenuar la luz del cielo a su alrededor.
       Cuánta bruma ponía en el aire una ciudad dada no puede saberse a partir de un registro de 1948;
       solo se modela cuánto la hinchaba la humedad. Las fuentes, y las decisiones detrás de cada una,
@@ -238,7 +238,7 @@ export const CONTEXT_SECTIONS: readonly ContextSection[] = [
       attraverso di essa conserva il blu che una posa lunga mostra davvero. Quanto luminosi vengono
       mostrati un giorno e una notte senza Luna sono le due scelte di quella catena, e sono dichiarate
       come scelte.</p>
-    <p>Ciò che non fa: niente inquinamento luminoso, niente foschia vulcanica, niente rifrazione del
+    <p>Ciò che non fa: niente foschia vulcanica, niente rifrazione del
       Sole sotto l'orizzonte, e le nuvole sono disegnate a parte invece di attenuare la luce del cielo
       attorno a loro. Quanta foschia mettesse nell'aria una data città non si può sapere da un dato
       del 1948; è modellato solo quanto l'umidità la gonfiasse. Le fonti, e le scelte dietro ciascuna,
