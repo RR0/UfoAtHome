@@ -1,5 +1,5 @@
 import type { GeoBounds } from "../../../render3d/terrain/GeoBounds.js"
-import type { RoadProvider, RoadWay } from "../../../render3d/terrain/RoadProvider.js"
+import type { RoadProvider, RoadsAsked, RoadWay } from "../../../render3d/terrain/RoadProvider.js"
 
 /** Where the archive lives when the page itself doesn't carry a copy — same arrangement as the
  * model catalogue's own index (see UfoAtHomeModelCatalogue). */
@@ -92,11 +92,11 @@ export class ArchivedRoadProvider implements RoadProvider {
     return this.contemporaryRead ?? this.fallback?.contemporary ?? true
   }
 
-  async getRoads(bounds: GeoBounds): Promise<RoadWay[]> {
+  async getRoads(bounds: GeoBounds, asked?: RoadsAsked): Promise<RoadWay[]> {
     const held = await this.held(bounds)
     if (held) return held
     if (!this.fallback) return []
-    const ways = await this.fallback.getRoads(bounds)
+    const ways = await this.fallback.getRoads(bounds, asked)
     this.attributionRead = this.fallback.attribution
     this.contemporaryRead = this.fallback.contemporary
     return ways

@@ -92,6 +92,8 @@ export class OverpassClient {
   private static queue: Promise<unknown> = Promise.resolve()
   /** How long an instance is waited for before the next one is asked: the queries ask for 25 s of the server's time, and the answer takes its way back. */
   private static readonly HANG_MS = 40000
+  /** The longest query sent in the address; a longer one is posted (servers refuse addresses past a few kilobytes). */
+  static readonly LONGEST_GET = 1800
   /** How long to wait before the one retry a busy or rate-limited answer gets. */
   private static readonly RETRY_MS = 4000
   /**
@@ -129,7 +131,11 @@ export class OverpassClient {
       for (let attempt = 0; attempt < 2; attempt++) {
         try {
           // An instance that hangs is no answer: past the query's own timeout, it is let go and the next one asked.
-          const response = await this.fetchImpl(`${endpoint}?data=${encodeURIComponent(query)}`, { signal: AbortSignal.timeout(OverpassClient.HANG_MS) })
+          // A long query (the ground a scene sees, as a ring of points: see OverpassRoadProvider) is posted: an address that long is refused.
+          const signal = AbortSignal.timeout(OverpassClient.HANG_MS)
+          const response = query.length > OverpassClient.LONGEST_GET
+            ? await this.fetchImpl(endpoint, { method: "POST", body: new URLSearchParams({ data: query }), signal })
+            : await this.fetchImpl(`${endpoint}?data=${encodeURIComponent(query)}`, { signal })
           if (response.ok) {
             const body = (await response.json()) as OverpassResponse
             const refusal = OverpassClient.refusalIn(body)

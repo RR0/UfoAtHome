@@ -1211,6 +1211,11 @@ export class SceneElement extends HTMLElement {
    * Puts a spinner over the picture while something it is made of is being fetched (the scenery of a place: a few seconds), and says what. Not the
    * loader of the first frame, which holds the picture and the clock back: this one only tells the reader that what they see is not final yet.
    */
+  /** Holds the roads of the scene till the buildings asked for have come, or lets them be asked (see SceneRenderer.holdRoads). */
+  holdRoads(held: boolean): void {
+    this.sceneRenderer?.holdRoads?.(held)
+  }
+
   setBusy(busy: boolean, label = ""): void {
     this.busyElement.hidden = !busy
     this.busyNote.textContent = busy ? label : ""

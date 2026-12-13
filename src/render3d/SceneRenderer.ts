@@ -91,7 +91,8 @@ import { RoadSystem } from "./RoadSystem.js"
 import { StreetFacades } from "./StreetFacades.js"
 import { DecorFadeIn } from "./DecorFadeIn.js"
 import type { Footprint } from "./StreetFacades.js"
-import type { RoadWay } from "./terrain/RoadProvider.js"
+import type { RoadsAsked, RoadWay } from "./terrain/RoadProvider.js"
+import type { GeoBounds } from "./terrain/GeoBounds.js"
 import type { WaterSurface } from "./terrain/WaterProvider.js"
 import type { RailwayLine } from "./terrain/RailwayProvider.js"
 import type { RailwaySystem } from "./RailwaySystem.js"
@@ -106,7 +107,9 @@ import type { SkyEventCloudLight, SkyEventClouds, SkyEventFrame, SkyEventHit, Sk
 import { CloudDimming } from "./CloudDimming.js"
 import type { SkyEventsJson } from "../engine/model/SkyEvents.js"
 import type { ContrailTrail } from "../engine/traffic/AircraftContrails.js"
-import { geoToLocalMeters } from "./terrain/GeoProjection.js"
+import { geoToLocalMeters, localMetersToGeo } from "./terrain/GeoProjection.js"
+import { RoadsSeen } from "./terrain/RoadsSeen.js"
+import type { SeenWall } from "./terrain/RoadsSeen.js"
 import { DEFAULT_CLOUD_BASE_M, DEFAULT_ICE_CRYSTAL_ALIGNMENT, DEFAULT_WEATHER } from "../engine/model/Weather.js"
 import type { PrecipitationType, Weather } from "../engine/model/Weather.js"
 import { buildRainSystem } from "./RainSystem.js"
@@ -1061,8 +1064,9 @@ export class SceneRenderer {
   private roadAttribution?: string
   /** The ways last fetched, and the place they were fetched for. A patch is rebuilt far more often
    * than a observer moves to another county, and Overpass is a free service answering in tens of
-   * seconds: the same square of ground is asked for once. */
-  private roadWays?: { lat: number; lng: number; radiusM: number; ways: RoadWay[] }
+   * seconds: the same square of ground is asked for once. Laid round (lat, lng); asked `radiusM` round (askedLat, askedLng), which a patch a few
+   * metres off did not ask again (see roadsServe). */
+  private roadWays?: { lat: number; lng: number; radiusM: number; ways: RoadWay[]; askedLat?: number; askedLng?: number }
   /** What of the survey's roads is the decor's now (see setAdoptedRoads). */
   private adoptedWays: ReadonlySet<string> = new Set()
   /** The rivers, lakes and ponds laid on the patch, the module that draws them (loaded the first time a place has any, see buildWater), and their credit. */
@@ -2275,8 +2279,11 @@ export class SceneRenderer {
     // Only as far as a road can be seen (see TerrainReach.ROADS_SEEN_M), not the whole patch.
     const roadsM = TerrainReach.roadsRadiusFor(radiusM)
     const held = this.roadWays
-    if (held && held.lat === lat && held.lng === lng && held.radiusM === roadsM) {
-      // Same ground, new relief: re-drape what is already in hand rather than ask again.
+    if (held && SceneRenderer.roadsServe(held, lat, lng, roadsM)) {
+      // Same ground, new relief: re-drape what is already in hand rather than ask again. A witness climbing down from a window has a patch every
+      // few centimetres of height, all round the same spot (Lubbock's Hart: eighteen, from 5 km down to 900 m), and each asked Overpass for the
+      // same three kilometres of town again, a thousand ways each time: what was asked round a place serves any patch near it that asks no further.
+      this.roadWays = { ...held, lat, lng }
       this.drapeRoads(held.ways, lat, lng, provider.contemporary)
       return
     }
@@ -2285,7 +2292,13 @@ export class SceneRenderer {
     if (held && Math.hypot(geoToLocalMeters(lat, lng, held.lat, held.lng).x, geoToLocalMeters(lat, lng, held.lat, held.lng).z) <= held.radiusM) {
       this.drapeRoads(held.ways, lat, lng, provider.contemporary)
     }
-    this.awaitArrival(provider.getRoads(boundsAroundObserver(lat, lng, roadsM)), SceneRenderer.ROADS_PATIENCE_MS)
+    if (this.roadsHeld) {
+      // The buildings of the place are on their way (see holdRoads): what they hide is not asked for, so nothing is asked before they stand.
+      this.roadsWaiting = { lat, lng, radiusM }
+      return
+    }
+    const { bounds, asked } = this.roadsAskedAround(lat, lng, roadsM)
+    this.awaitArrival(provider.getRoads(bounds, asked), SceneRenderer.ROADS_PATIENCE_MS)
       .then(ways => {
         // Against the PLACE, not against the build token. A patch is rebuilt for reasons that have
         // nothing to do with where it is — a change of source, a observer walking a hundred and
@@ -2293,12 +2306,94 @@ export class SceneRenderer {
         // those races and quietly draw nothing. What makes these roads wrong is the scene having
         // moved somewhere else, and that is what this asks.
         if (this.terrainOrigin?.lat !== lat || this.terrainOrigin?.lng !== lng) return
-        this.roadWays = { lat, lng, radiusM: roadsM, ways }
+        this.roadWays = { lat, lng, radiusM: roadsM, ways, askedLat: lat, askedLng: lng }
         this.drapeRoads(ways, lat, lng, provider.contemporary)
       })
       .catch(error => {
         console.warn("Roads unavailable, drawing none:", error)
       })
+  }
+
+  /**
+   * The ground the eye sees round it, among the buildings of the decor (see RoadsSeen), on the patch roads are laid round (lat, lng) on: in the frame
+   * of the eye's foot, which the second answer gives in the patch's frame. Open where there is no patch to stand the buildings on.
+   */
+  private roadsSeenAround(lat: number, lng: number, roadsM: number): { seen: RoadsSeen, eye: { x: number, z: number } } {
+    const patch = this.terrainMesh
+    if (!patch) return { seen: RoadsSeen.open(roadsM), eye: { x: 0, z: 0 } }
+    const eye = { x: this.camera.position.x - patch.position.x, z: this.camera.position.z - patch.position.z }
+    const ground = (x: number, z: number) => this.groundYOfPatch(patch, x + eye.x, z + eye.z)
+    const from = this.decorOriginInRoads(lat, lng)
+    const walls: SeenWall[] = this.decorObjects.filter(object => object.kind === "building" && !object.observerSide && !object.track).map(object => {
+      const natural = DecorSystem.naturalSize(object.kind, object.floors, object.lamp?.shade)
+      const heading = (object.headingDeg ?? 0) * Math.PI / 180
+      const x = from.x + object.eastM - eye.x
+      const z = from.z - object.northM - eye.z
+      return {
+        x, z, alongX: Math.sin(heading), alongZ: -Math.cos(heading),
+        halfAlongM: (object.sizeM?.lengthM ?? natural.lengthM) / 2, halfAcrossM: (object.sizeM?.widthM ?? natural.widthM) / 2,
+        topY: ground(x, z) + (object.sizeM?.heightM ?? natural.heightM)
+      }
+    })
+    const eyeY = this.camera.position.y - patch.position.y
+    return { seen: RoadsSeen.around(walls, eyeY, roadsM, ground), eye }
+  }
+
+  /** What to ask the road survey for round (lat, lng): the square the ground seen fits in, that ground, and the minor ways of the block only. */
+  private roadsAskedAround(lat: number, lng: number, roadsM: number): { bounds: GeoBounds, asked: RoadsAsked } {
+    const { seen, eye } = this.roadsSeenAround(lat, lng, roadsM)
+    const geo = (x: number, z: number) => localMetersToGeo(x + eye.x, z + eye.z, lat, lng)
+    const extent = seen.extent()
+    const near = seen.minorM
+    const asked: RoadsAsked = {
+      minorWithin: { north: geo(0, -near).lat, south: geo(0, near).lat, east: geo(near, 0).lng, west: geo(-near, 0).lng },
+      ...(seen.whole ? {} : { seen: seen.ring().map(point => geo(point.x, point.z)) })
+    }
+    const bounds = { north: geo(0, -extent.north).lat, south: geo(0, extent.south).lat, east: geo(extent.east, 0).lng, west: geo(-extent.west, 0).lng }
+    return { bounds, asked }
+  }
+
+  /** The ways of a survey that are seen from the eye (see RoadsSeen.keeps), the minor ones near it only. */
+  private seenRoadsOf(ways: RoadWay[], lat: number, lng: number, roadsM: number): RoadWay[] {
+    if (ways.length === 0) return ways
+    const { seen, eye } = this.roadsSeenAround(lat, lng, roadsM)
+    return ways.filter(way => seen.keeps(way.points.map(point => {
+      const local = geoToLocalMeters(point.lat, point.lng, lat, lng)
+      return { x: local.x - eye.x, z: local.z - eye.z }
+    }), way.minor))
+  }
+
+  /** Whether the roads are held till the buildings asked for have come (see holdRoads), and the patch that asked for them meanwhile. */
+  private roadsHeld = false
+  private roadsWaiting?: { lat: number, lng: number, radiusM: number }
+  private roadsHoldTimer?: ReturnType<typeof setTimeout>
+  /** How long the roads wait for buildings that do not come: a survey that hangs is not a reason for a scene with no roads at all. */
+  private static readonly ROADS_HOLD_MAX_MS = 45000
+
+  /**
+   * Holds the roads while the buildings of the place are being asked for (true), and asks them, if a patch wanted them meanwhile, once those have
+   * come (false): the roads are asked for the ground the houses leave in sight (see RoadsSeen), which is not known before the houses are.
+   */
+  holdRoads(held: boolean): void {
+    clearTimeout(this.roadsHoldTimer)
+    this.roadsHeld = held
+    if (held) {
+      this.roadsHoldTimer = setTimeout(() => this.holdRoads(false), SceneRenderer.ROADS_HOLD_MAX_MS)
+      return
+    }
+    const waiting = this.roadsWaiting
+    this.roadsWaiting = undefined
+    if (waiting && this.terrainOrigin?.lat === waiting.lat && this.terrainOrigin.lng === waiting.lng) this.buildRoads(waiting.lat, waiting.lng, waiting.radiusM)
+  }
+
+  /** How far a patch may be from where the roads in hand were asked round and still be served by them: a sliver of their edge, nobody sees. */
+  private static readonly ROADS_SAME_PLACE_M = 25
+
+  /** Whether the roads in hand, asked `held.radiusM` round where they were asked, hold all that a patch at (lat, lng) asks `radiusM` round. */
+  private static roadsServe(held: { lat: number, lng: number, radiusM: number, askedLat?: number, askedLng?: number }, lat: number, lng: number, radiusM: number): boolean {
+    const from = geoToLocalMeters(lat, lng, held.askedLat ?? held.lat, held.askedLng ?? held.lng)
+    const moved = Math.hypot(from.x, from.z)
+    return moved <= SceneRenderer.ROADS_SAME_PLACE_M && radiusM <= held.radiusM + SceneRenderer.ROADS_SAME_PLACE_M - moved
   }
 
   /**
@@ -2611,7 +2706,10 @@ export class SceneRenderer {
     this.roadSystem.group.position.copy(patch.position)
     this.roadSystem.setGroundSpacing(this.patchSpacingM(patch))
     // A way the author adopted is a road of the decor now, drawn whole with the others (see setStatedRoads): not again, faint, under it.
-    const surveyed = this.adoptedWays.size === 0 ? ways : ways.filter(way => !this.adoptedWays.has(way.id))
+    const adopted = this.adoptedWays.size === 0 ? ways : ways.filter(way => !this.adoptedWays.has(way.id))
+    // Only what can be seen, from wherever the survey came (see RoadsSeen): a frozen snapshot or an archive answers a whole square, a live survey
+    // asked for the ground seen only, and the scene is the same picture either way.
+    const surveyed = this.seenRoadsOf(adopted, lat, lng, TerrainReach.roadsRadiusFor(this.terrainRadius))
     this.roadSystem.set(surveyed, lat, lng, (x, z) => this.groundYOfPatch(patch, x, z), contemporary, TerrainReach.roadsRadiusFor(this.terrainRadius),
       new StreetFacades(this.buildingFootprints(lat, lng), this.surveyedLamps(lat, lng)))
     this.roadWalls = { lat, lng, walls: this.wallsOf(this.decorObjects, lat, lng) }

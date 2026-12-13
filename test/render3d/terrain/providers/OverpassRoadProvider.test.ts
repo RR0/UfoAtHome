@@ -27,6 +27,26 @@ describe("OverpassRoadProvider", () => {
     expect(url).toContain("34.043,-106.902,34.059,-106.882")
   })
 
+  it("asks the main ways of the ground seen only, and the minor ones of the block, when the scene says what it sees", () => {
+    const seen = [{ lat: 34.05, lng: -106.9 }, { lat: 34.052, lng: -106.89 }, { lat: 34.048, lng: -106.888 }]
+    const near = { north: 34.052, south: 34.048, east: -106.888, west: -106.896 }
+    const query = OverpassRoadProvider.queryFor(BOUNDS, { seen, minorWithin: near })
+    expect(query).toContain('poly:"34.05000 -106.90000 34.05200 -106.89000 34.04800 -106.88800"')
+    // The main ways of the whole square seen, without the minor ones; those only round the eye.
+    expect(query).toMatch(/way\["highway"~"\^\([^)]*residential[^)]*\)\$"\]\(34\.043,-106\.902,34\.059,-106\.882\)\(poly/)
+    expect(query).not.toMatch(/residential[^;]*service|service[^;]*residential/)
+    expect(query).toContain('way["highway"~"^(service)$"](34.048,-106.896,34.052,-106.888)(poly')
+    // The square first: it is what tells the instances to ask (see OverpassClient.endpointsFor).
+    expect(OverpassClient.endpointsFor(query)).toEqual(OverpassClient.endpointsFor(OverpassRoadProvider.queryFor(BOUNDS)))
+    expect(OverpassRoadProvider.queryFor(BOUNDS)).not.toContain("poly")
+  })
+
+  it("says which ways are minor", async () => {
+    const provider = new OverpassRoadProvider({ endpoints: [ENDPOINT], fetchImpl: answering({ elements: [way(1, { highway: "service", service: "driveway" }), way(2, { highway: "residential" })] }) })
+    const ways = await provider.getRoads(BOUNDS)
+    expect(ways.map(each => each.minor)).toEqual([true, undefined])
+  })
+
   it("says plainly that its roads are today's, not the recording's", () => {
     const provider = new OverpassRoadProvider()
     expect(provider.contemporary).toBe(true)

@@ -20,6 +20,23 @@ describe("OverpassClient", () => {
     expect(OverpassClient.endpointsFor("[out:json];node(1);out;")).not.toContain(OverpassClient.FRANCE_ENDPOINT)
   })
 
+  it("posts a query too long for an address, and sends a short one in it as before", async () => {
+    const calls: { url: string, init?: RequestInit }[] = []
+    const fetchImpl = vi.fn(async (url: string, init?: RequestInit) => {
+      calls.push({ url, init })
+      return new Response(JSON.stringify({ elements: [] }))
+    }) as unknown as typeof fetch
+    const client = new OverpassClient({ fetchImpl, endpoints: ["https://a.example/api/interpreter"] })
+    await client.query(SOCORRO)
+    const long = SOCORRO.replace("out geom;", `(poly:"${"34.00000 -106.90000 ".repeat(200)}");out geom;`)
+    await client.query(long)
+    expect(calls[0].url).toContain("?data=")
+    expect(calls[0].init?.method).toBeUndefined()
+    expect(calls[1].url).toBe("https://a.example/api/interpreter")
+    expect(calls[1].init?.method).toBe("POST")
+    expect(new URLSearchParams(String(calls[1].init?.body)).get("data")).toBe(long)
+  })
+
   it("goes to the next instance when the first cannot be reached, and is answered by it", async () => {
     const asked: string[] = []
     const fetchImpl = vi.fn(async (url: string) => {

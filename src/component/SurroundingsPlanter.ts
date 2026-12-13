@@ -25,6 +25,11 @@ export interface SurroundingsPlanterHost {
   centre?(): { lat: number, lng: number } | undefined
   /** Tells the reader the scenery is being looked up (true, with what to say) or is not any more (false): a spinner over the picture. */
   busy(on: boolean, label: string): void
+  /**
+   * Tells the scene the buildings of the place are being asked for (true) or have come, or will not (false): the roads are asked for once they are
+   * here, since what the houses hide is not asked for (see RoadsSeen), and a town's roads asked before them were a thousand ways for a dozen seen.
+   */
+  holdRoads?(held: boolean): void
   /** Says where the scenery came from, among the recording's sources, if it does not already. */
   cite(source: RecordingSource): void
   /** Told once the scenery the author asked for a place has come: the moment to ask what of it to keep (see SightingEditorElement.offerToKeep). */
@@ -149,7 +154,13 @@ export class SurroundingsPlanter {
     if (radiusM === this.radiusM) return
     this.radiusM = radiusM
     if (!this.enabled || lat === undefined || lng === undefined) return
+    this.later(lat, lng)
+  }
+
+  /** Asks about (lat, lng) once the author has stopped changing it for a moment, the roads held till its buildings have come (see holdRoads). */
+  private later(lat: number, lng: number): void {
     clearTimeout(this.timer)
+    this.host.holdRoads?.(true)
     this.timer = setTimeout(() => void this.survey(lat, lng), this.debounceMs)
   }
 
@@ -157,8 +168,7 @@ export class SurroundingsPlanter {
   placeChanged(lat: number | undefined, lng: number | undefined): void {
     if (!this.enabled || lat === undefined || lng === undefined) return
     if (this.surveyedFor && this.isSamePlace(this.surveyedFor, lat, lng)) return
-    clearTimeout(this.timer)
-    this.timer = setTimeout(() => void this.survey(lat, lng), this.debounceMs)
+    this.later(lat, lng)
   }
 
   /**
@@ -261,6 +271,7 @@ export class SurroundingsPlanter {
     this.asked = [{ lat, lng }]
     this.lastStep = undefined
     this.host.busy(true, this.messages.surveyBusy)
+    this.host.holdRoads?.(true)
     try {
       const provider = await this.loadProvider(lat, lng)
       if (token !== this.token) return
@@ -289,7 +300,11 @@ export class SurroundingsPlanter {
       }
     } finally {
       // Only the latest question ends the wait: an older one dropped for a newer one leaves the newer one's spinner on.
-      if (token === this.token) this.host.busy(false, "")
+      if (token === this.token) {
+        this.host.busy(false, "")
+        // After the buildings were planted: the roads are asked for with them standing.
+        this.host.holdRoads?.(false)
+      }
     }
   }
 
@@ -298,6 +313,7 @@ export class SurroundingsPlanter {
     this.timer = undefined
     this.token++
     this.host.busy(false, "")
+    this.host.holdRoads?.(false)
   }
 
   /** The recording's decor without anything a survey put there: what the author placed. */

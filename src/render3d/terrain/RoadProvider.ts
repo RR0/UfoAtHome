@@ -13,6 +13,11 @@ export interface RoadWay {
   id: string
   /** What it is called, where it is called anything. */
   name?: string
+  /**
+   * Whether it is a minor way, where the survey says: a drive, an alley behind the houses, a lane of a car park (OpenStreetMap's `service`). A town
+   * has three of them to every street (Lubbock: 793 of 1 047 ways round Hart's house), and only those near the witness are wanted (see RoadsAsked).
+   */
+  minor?: boolean
   surface: RoadSurface
   /** Metres, carriageway only — see RoadProvider for where a missing width comes from. */
   widthM: number
@@ -61,5 +66,17 @@ export interface RoadProvider {
   readonly attribution: string
   /** True when what comes back is today's network rather than the recording's own day. */
   readonly contemporary: boolean
-  getRoads(bounds: GeoBounds): Promise<RoadWay[]>
+  /** The roads of `bounds`; of what `asked` says of it where the provider can ask that little (see RoadsAsked), and all of `bounds` otherwise. */
+  getRoads(bounds: GeoBounds, asked?: RoadsAsked): Promise<RoadWay[]>
+}
+
+/**
+ * What of a square of ground a scene wants the roads of, where it wants less than all of it: a provider that can ask its survey for that little does
+ * (see OverpassRoadProvider); one that cannot answers the whole square, and the scene keeps of it what it wants (see RoadsSeen.keeps).
+ */
+export interface RoadsAsked {
+  /** The ground the eye can see, as a ring of points round it (see RoadsSeen): a way that has no point in it is behind a wall. */
+  seen?: readonly { lat: number; lng: number }[]
+  /** Where minor ways are wanted (see RoadWay.minor): near the witness only. */
+  minorWithin?: GeoBounds
 }

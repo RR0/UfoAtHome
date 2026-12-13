@@ -1957,6 +1957,7 @@ export class SightingEditorElement extends HTMLElement {
       cite: source => this.citeSource(source),
       surveyed: () => this.offerToKeep(),
       busy: (on, label) => this.sceneElement.setBusy(on, label),
+      holdRoads: held => this.sceneElement.holdRoads(held),
       centre: () => this.plantingCentre(),
       track: () => this.ufoElement.sighting.observerTrack.toJSON().keyframes
         .map(keyframe => ({ lat: keyframe.pose.lat, lng: keyframe.pose.lng }))

@@ -1,5 +1,5 @@
 import type { GeoBounds } from "../../../render3d/terrain/GeoBounds.js"
-import type { RoadProvider, RoadWay } from "../../../render3d/terrain/RoadProvider.js"
+import type { RoadProvider, RoadsAsked, RoadWay } from "../../../render3d/terrain/RoadProvider.js"
 import { IgnTopoRoadProvider } from "./IgnTopoRoadProvider.js"
 
 /**
@@ -14,15 +14,15 @@ export class RegionalRoadProvider implements RoadProvider {
 
   constructor(private readonly regional: RoadProvider, private readonly worldwide: RoadProvider) {}
 
-  async getRoads(bounds: GeoBounds): Promise<RoadWay[]> {
+  async getRoads(bounds: GeoBounds, asked?: RoadsAsked): Promise<RoadWay[]> {
     if (IgnTopoRoadProvider.covers(bounds)) {
       try {
-        const ways = await this.regional.getRoads(bounds)
+        const ways = await this.regional.getRoads(bounds, asked)
         if (ways.length > 0) return ways
       } catch {
         // The regional source did not answer: the worldwide one is asked below.
       }
     }
-    return this.worldwide.getRoads(bounds)
+    return this.worldwide.getRoads(bounds, asked)
   }
 }

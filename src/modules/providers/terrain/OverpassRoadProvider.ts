@@ -1,7 +1,7 @@
 import type { GeoBounds } from "../../../render3d/terrain/GeoBounds.js"
 import { OverpassClient } from "./OverpassClient.js"
 import type { OverpassResponse } from "./OverpassClient.js"
-import type { RoadKind, RoadProvider, RoadSurface, RoadWay } from "../../../render3d/terrain/RoadProvider.js"
+import type { RoadKind, RoadProvider, RoadsAsked, RoadSurface, RoadWay } from "../../../render3d/terrain/RoadProvider.js"
 
 export interface OverpassRoadProviderOptions {
   fetchImpl?: typeof fetch
@@ -52,10 +52,26 @@ export class OverpassRoadProvider implements RoadProvider {
     this.client = new OverpassClient(options)
   }
 
-  async getRoads(bounds: GeoBounds): Promise<RoadWay[]> {
-    const box = `${bounds.south},${bounds.west},${bounds.north},${bounds.east}`
-    const query = `[out:json][timeout:30];way["highway"~"^(${OverpassRoadProvider.DRIVABLE.join("|")})$"](${box});out geom;`
-    return this.waysFrom(await this.client.query(query))
+  /** The ways that are minor (see RoadWay.minor): a drive, an alley, a lane of a car park. Three in four of a town's (Lubbock: 793 of 1 047). */
+  static readonly MINOR = ["service"]
+
+  async getRoads(bounds: GeoBounds, asked?: RoadsAsked): Promise<RoadWay[]> {
+    return this.waysFrom(await this.client.query(OverpassRoadProvider.queryFor(bounds, asked)))
+  }
+
+  /**
+   * The query for the roads of `bounds`: all of them there, as it always was, when nothing more is said; and when `asked` says what of it is wanted
+   * (see RoadsAsked), the main ones of the ground seen only (a polygon: Overpass keeps a way with a point in it) and the minor ones of the block
+   * only. The box comes first: it is what says which instances are asked (see OverpassClient.endpointsFor).
+   */
+  static queryFor(bounds: GeoBounds, asked?: RoadsAsked): string {
+    const box = (b: GeoBounds) => `${b.south},${b.west},${b.north},${b.east}`
+    if (!asked?.seen && !asked?.minorWithin) return `[out:json][timeout:30];way["highway"~"^(${OverpassRoadProvider.DRIVABLE.join("|")})$"](${box(bounds)});out geom;`
+    const main = OverpassRoadProvider.DRIVABLE.filter(kind => !OverpassRoadProvider.MINOR.includes(kind)).join("|")
+    const minor = OverpassRoadProvider.MINOR.join("|")
+    const poly = asked.seen ? `(poly:"${asked.seen.map(point => `${point.lat.toFixed(5)} ${point.lng.toFixed(5)}`).join(" ")}")` : ""
+    const near = asked.minorWithin ?? bounds
+    return `[out:json][timeout:30];(way["highway"~"^(${main})$"](${box(bounds)})${poly};way["highway"~"^(${minor})$"](${box(near)})${poly};);out geom;`
   }
 
   /** One Overpass answer as roads — exposed so a build step can read an answer fetched by other
@@ -69,6 +85,7 @@ export class OverpassRoadProvider implements RoadProvider {
       ways.push({
         id: `osm-${element.id ?? ways.length}`,
         name: tags.name,
+        ...(OverpassRoadProvider.MINOR.includes(tags.highway) ? { minor: true } : {}),
         surface: OverpassRoadProvider.surfaceOf(tags),
         widthM: OverpassRoadProvider.widthOf(tags),
         ...OverpassRoadProvider.paintOf(tags),

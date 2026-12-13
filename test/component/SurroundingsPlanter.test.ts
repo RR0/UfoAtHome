@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 import type { DecorObject } from "../../src/engine/model/Decor.js"
 import type { RecordingSource } from "../../src/engine/model/RecordingSource.js"
 import { sightingEditorMessages_en } from "../../src/component/messages/SightingEditorMessages_en.js"
@@ -42,6 +42,8 @@ class FakeEditor {
   readonly busy: string[] = []
   /** How many times the editor was told the scenery it asked for has come. */
   surveyed = 0
+  /** Whether the scene's roads were held or let go, in order, and how many objects the decor had each time. */
+  readonly roads: { held: boolean, decor: number }[] = []
 
   /** Where the observer goes after the place he starts from, if he moves. */
   path: { lat: number, lng: number }[] = []
@@ -55,6 +57,7 @@ class FakeEditor {
       kindName: kind => kind,
       cite: source => { this.sources.push(source) },
       busy: (_on, label) => { this.busy.push(label) },
+      holdRoads: held => { this.roads.push({ held, decor: this.decor.length }) },
       surveyed: () => { this.surveyed++ }
     }, sightingEditorMessages_en, async () => survey, { debounceMs: 5 })
   }
@@ -304,6 +307,23 @@ describe("SurroundingsPlanter", () => {
     own.decor = [{ id: "mine", kind: "streetlight", eastM: 0, northM: 0 }]
     await own.planter(survey).survey(PLACE.lat, PLACE.lng)
     expect(own.decor).toHaveLength(1)
+  })
+
+  it("holds the scene's roads from the moment a place is given till its buildings are planted, so that what they hide is not asked for", async () => {
+    const editor = new FakeEditor()
+    const planter = editor.planter(new FakeSurvey(Scene.of([OAK], [HOUSE])))
+    planter.setEnabled(true)
+    planter.placeChanged(PLACE.lat, PLACE.lng)
+    expect(editor.roads).toEqual([{ held: true, decor: 0 }])
+    await vi.waitFor(() => expect(editor.roads.at(-1)?.held).toBe(false))
+    expect(editor.roads.at(-1)).toEqual({ held: false, decor: 2 })
+    // Turned off while waiting: the roads are not held for a survey that will not be asked.
+    const off = new FakeEditor()
+    const stopped = off.planter(new FakeSurvey(Scene.of([OAK])))
+    stopped.setEnabled(true)
+    stopped.placeChanged(PLACE.lat, PLACE.lng)
+    stopped.setEnabled(false)
+    expect(off.roads.at(-1)?.held).toBe(false)
   })
 
   it("tells the reader it is waiting while the survey is asked, and that it is over when it answers, fails, or is dropped for a newer question", async () => {

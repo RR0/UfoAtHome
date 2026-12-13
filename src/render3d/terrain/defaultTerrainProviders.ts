@@ -16,6 +16,7 @@ import { IgnTopoWaterProvider } from "../../modules/providers/terrain/IgnTopoWat
 import { OverpassWaterProvider } from "../../modules/providers/terrain/OverpassWaterProvider.js"
 import { RegionalWaterProvider } from "../../modules/providers/terrain/RegionalWaterProvider.js"
 import { ArchivedWaterProvider } from "../../modules/providers/terrain/ArchivedWaterProvider.js"
+import { CachedRoadProvider } from "../../modules/providers/terrain/CachedRoadProvider.js"
 import { CachedWaterProvider } from "../../modules/providers/terrain/CachedWaterProvider.js"
 import { IgnTopoRailwayProvider } from "../../modules/providers/terrain/IgnTopoRailwayProvider.js"
 import { OverpassRailwayProvider } from "../../modules/providers/terrain/OverpassRailwayProvider.js"
@@ -82,10 +83,10 @@ export function defaultImageryProvider(): ImageryProvider {
  * cannot put a query in front of every reader of a case dossier — it answered 429 and 504 the first
  * time a page with several scenes asked. The archive serves the published cases without asking
  * anybody for anything; the live source is for the editor, where one person is waiting for one
- * square of ground nobody has published yet.
+ * square of ground nobody has published yet; each answer kept a month (see CachedRoadProvider), so that the editor asks it once.
  */
 export function defaultRoadProvider(): RoadProvider {
-  return new ArchivedRoadProvider({ fallback: new RegionalRoadProvider(new IgnTopoRoadProvider(), new OverpassRoadProvider()) })
+  return new ArchivedRoadProvider({ fallback: new CachedRoadProvider(new RegionalRoadProvider(new IgnTopoRoadProvider(), new OverpassRoadProvider())) })
 }
 
 /**
