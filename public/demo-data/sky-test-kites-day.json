@@ -140,7 +140,7 @@
   "snapshots": {
     "relief": {
       "src": "sky-test-kites-day.relief.zip",
-      "takenOn": "2026-12-12",
+      "takenOn": "2026-12-13",
       "attribution": "Relief © IGN, LiDAR HD and RGE ALTI (Licence Ouverte 2.0) in France; © AWS Open Data (SRTM, ETOPO1) elsewhere"
     },
     "imagery": {
