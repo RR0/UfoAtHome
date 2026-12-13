@@ -53,6 +53,67 @@ describe("scene playback resource reuse", () => {
     expect(SceneRendererTesting.onlyMoved([tree], [tree, tree])).toBe(false)
   })
 
+  /** A renderer that can build its decor whole (see setDecor), models left out. */
+  function decorRenderer() {
+    const r = renderer()
+    Object.assign(r, {
+      decorObjects: [], observerRoute: undefined, terrainProviders: {}, decorModelToken: 0, decorModelCredits: new Map(), streetlightLights: new Map(),
+      headlightSettings: new Map(), roomReflection: new Group()
+    })
+    r.reuseLoadedDecorModel = () => true
+    r.syncHeadlightBeams = () => undefined
+    r.render = () => undefined
+    return r
+  }
+
+  const lamp = (id: string, northM: number) => ({ id, kind: "streetlight" as const, eastM: 0, northM })
+
+  it("builds only what a walk planted at the end of the decor, the town already there kept as it was", () => {
+    const r = decorRenderer()
+    const town = Array.from({ length: 20 }, (_, i) => ({ id: `b${i}`, kind: "building" as const, eastM: i * 12, northM: 30, sizeM: { widthM: 8, lengthM: 10, heightM: 6 } }))
+    r.setDecor(town)
+    const first = r.decorGroups.get("b0")
+    const built = vi.spyOn(DecorSystem, "build")
+    const ahead = [{ id: "b20", kind: "building" as const, eastM: 0, northM: 120 }, { id: "t0", kind: "tree" as const, eastM: 4, northM: 110 }]
+    // Moved back by the walk as the answer came, as SightingEditorElement.keepDecorInPlace does.
+    r.setDecor([...town.map(object => ({ ...object, northM: object.northM - 1 })), ...ahead])
+    expect(built).toHaveBeenCalledTimes(2)
+    expect(r.decorGroups.get("b0")).toBe(first)
+    expect(r.decorGroups.size).toBe(22)
+    expect(r.scene.children).toContain(r.decorGroups.get("t0"))
+    // Anything else than an addition at the end is the whole decor built again.
+    built.mockClear()
+    r.setDecor([...r.decorObjects.slice(1), { id: "b21", kind: "building" as const, eastM: 0, northM: 140 }])
+    expect(built).toHaveBeenCalledTimes(22)
+    built.mockRestore()
+  })
+
+  it("moves the streetlights' real lights to the nearest of them as more are planted, never making one more", () => {
+    const r = decorRenderer()
+    const lamps = Array.from({ length: 8 }, (_, i) => lamp(`l${i}`, 10 * (i + 1)))
+    r.setDecor(lamps)
+    const lights = new Set(r.streetlightLights.values())
+    expect(lights.size).toBe(8)
+    r.setDecor([...lamps, lamp("near", 5)])
+    expect(r.decorGroups.size).toBe(9)
+    expect(new Set(r.streetlightLights.values())).toEqual(lights)
+    expect(r.streetlightLights.has("l7")).toBe(false)
+    expect(r.streetlightLights.get("near").parent).toBe(r.decorGroups.get("near"))
+    expect(r.streetlightLights.get("near").castShadow).toBe(true)
+    expect(r.streetlightLights.get("l1").castShadow).toBe(false)
+    expect([...lights].filter(light => light.castShadow)).toHaveLength(2)
+  })
+
+  it("builds the whole decor again when a light more is wanted, which every program compiled again would follow anyway", () => {
+    const r = decorRenderer()
+    r.setDecor([lamp("a", 10)])
+    const first = r.decorGroups.get("a")
+    r.setDecor([...r.decorObjects, lamp("b", 20)])
+    expect(r.decorGroups.get("a")).not.toBe(first)
+    expect(r.streetlightLights.size).toBe(2)
+    expect(r.scene.children.filter((child: Object3D) => child === first)).toHaveLength(0)
+  })
+
   it("reports projected aircraft bounds but excludes background scenery", () => {
     const r = renderer()
     const aircraft = new Group()

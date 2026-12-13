@@ -2569,16 +2569,18 @@ export class SceneRenderer {
   /** Whether `next` is `previous` with nothing changed but where each object stands: the same objects, in the same order, each otherwise the same. */
   private static onlyMoved(previous: readonly DecorObject[], next: readonly DecorObject[]): boolean {
     if (previous.length !== next.length || previous.length === 0) return false
-    return previous.every((before, at) => {
-      const after = next[at]
-      if (before.id !== after.id || (before.track?.length ?? -1) !== (after.track?.length ?? -1)) return false
-      const keys = new Set([...Object.keys(before), ...Object.keys(after)])
-      for (const key of keys) {
-        if (key === "eastM" || key === "northM" || key === "track") continue
-        if ((before as unknown as Record<string, unknown>)[key] !== (after as unknown as Record<string, unknown>)[key]) return false
-      }
-      return true
-    })
+    return previous.every((before, at) => SceneRenderer.sameButWhere(before, next[at]))
+  }
+
+  /** Whether `after` is `before` with nothing changed but where it stands. */
+  private static sameButWhere(before: DecorObject, after: DecorObject): boolean {
+    if (before.id !== after.id || (before.track?.length ?? -1) !== (after.track?.length ?? -1)) return false
+    const keys = new Set([...Object.keys(before), ...Object.keys(after)])
+    for (const key of keys) {
+      if (key === "eastM" || key === "northM" || key === "track") continue
+      if ((before as unknown as Record<string, unknown>)[key] !== (after as unknown as Record<string, unknown>)[key]) return false
+    }
+    return true
   }
 
   /**
@@ -2778,10 +2780,9 @@ export class SceneRenderer {
 
   /** Rebuilds the decor scenery (buildings/trees/streetlights/vehicles/other observers) whenever
    * the list itself changes — see decorObjects' own doc comment on why reference equality is
-   * enough here, unlike setWeather. Full rebuild rather than diffing add/remove/edit individually:
-   * decor lists are small (a handful of objects at most) and this is only called when the list
-   * actually changed, so the simplicity is worth it — see [[rr0-code-style-no-free-functions]] on
-   * preferring the simple approach until a real perf need shows up.
+   * enough here, unlike setWeather. Full rebuild rather than diffing every edit, but for the two
+   * changes a walk makes over and over to a town of hundreds of objects: all of them moved (see
+   * onlyMoved) and more of them planted at the end (see addDecor).
    *
    * Deliberately does NOT set group.position here (unlike before this session) — see
    * updateDecorAnchoring, called separately every tick right after this, which is now the single
@@ -2798,6 +2799,8 @@ export class SceneRenderer {
       this.layStreetsIfWallsMoved(decor)
       return
     }
+    const added = SceneRenderer.appendedTo(this.decorObjects, decor)
+    if (added && this.addDecor(decor, added)) return
     this.decorObjects = decor
     this.decorTerrainRadiusM = SceneRenderer.terrainReachFor(decor, this.observerRoute)
     this.decorModelToken++
@@ -2812,29 +2815,14 @@ export class SceneRenderer {
     this.streetlightLights.clear()
     this.headlightSystem?.clear(true)
     this.headlightSettings.clear()
-    const lighted = decor.filter(object => object.kind === "streetlight")
-      .sort((a, b) => Math.hypot(a.eastM, a.northM) - Math.hypot(b.eastM, b.northM)).slice(0, STREETLIGHT_REAL_LIGHTS)
+    const lighted = SceneRenderer.streetlightsLitOf(decor)
     for (const object of decor) {
-      const group = DecorSystem.build(object, object.lit ?? false)
-      this.scene.add(group)
-      this.decorGroups.set(object.id, group)
-      // What it is made of, for a thermal camera (see thermalRoleOf).
-      group.userData.decorKind = object.kind
+      const group = this.buildDecorGroup(object)
       // Built regardless of the object's own *initial* lit state (unlike before this session) —
       // lit can now change mid-recording (see Decor.ts's own resolveDecorLitAt), so a streetlight
       // that starts off but switches on later still needs a real light waiting to be revealed,
       // not one that was never created at all. updateDecorLitState toggles light.visible per tick.
       if (object.kind === "streetlight" && lighted.includes(object)) this.addStreetlightLight(object.id, group, lighted.indexOf(object) < STREETLIGHT_SHADOWING_LIGHTS, object.lamp)
-      // Fired and forgotten on purpose: the primitive is already in the scene and is a complete,
-      // correct answer on its own, so a model that takes a second to arrive (or never arrives)
-      // costs the viewer nothing but detail. See loadDecorModel.
-      if (object.model && object.id.startsWith(TrafficIds.ID_PREFIX)) {
-        this.pendingTrafficModels.set(object.id, object)
-        // Until it is near enough for its own model, it is drawn as the kind's generic model rather
-        // than as the built-in shape (see DEFAULT_DECOR_MODEL).
-        void this.awaitArrival(this.loadDecorModel(object, this.decorModelToken, true))
-      }
-      else if (!this.reuseLoadedDecorModel(object, group)) void this.awaitArrival(this.loadDecorModel(object, this.decorModelToken))
     }
     this.decorLamps = SceneRenderer.lampsOf(this.decorGroups.values())
     this.facadeMeshes = SceneRenderer.facadesOf(this.decorGroups.values())
@@ -2853,6 +2841,80 @@ export class SceneRenderer {
     // A lamp built is dark until it is written for the eye: written now, at the instant last drawn, so that a lamp planted on a paused scene (a
     // survey that answers late) is the lamp it is in the very photograph the eye measures next.
     if (this.decorLitAt) this.updateDecorLitState(this.decorLitAt.t, this.decorLitAt.stepMs)
+  }
+
+  /**
+   * Builds the group of one object of the decor into the scene, and asks for its model: the primitive is in the scene at once and is a complete,
+   * correct answer on its own, so a model that takes a second to arrive (or never arrives) costs the viewer nothing but detail (see loadDecorModel).
+   */
+  private buildDecorGroup(object: DecorObject): Group {
+    const group = DecorSystem.build(object, object.lit ?? false)
+    this.scene.add(group)
+    this.decorGroups.set(object.id, group)
+    // What it is made of, for a thermal camera (see thermalRoleOf).
+    group.userData.decorKind = object.kind
+    if (object.model && object.id.startsWith(TrafficIds.ID_PREFIX)) {
+      this.pendingTrafficModels.set(object.id, object)
+      // Until it is near enough for its own model, it is drawn as the kind's generic model rather
+      // than as the built-in shape (see DEFAULT_DECOR_MODEL).
+      void this.awaitArrival(this.loadDecorModel(object, this.decorModelToken, true))
+    }
+    else if (!this.reuseLoadedDecorModel(object, group)) void this.awaitArrival(this.loadDecorModel(object, this.decorModelToken))
+    return group
+  }
+
+  /**
+   * Builds only what was added at the end of the decor, the rest standing as it was: false, and nothing done, where that would not be the scene a
+   * rebuild of the whole decor gives (see setDecor), which then does it.
+   *
+   * A walk through a town plants what stands ahead as the survey answers (see SurroundingsPlanter.walked), a few dozen buildings at a time onto the
+   * four hundred already there; rebuilt whole at every answer, the town cost some fifty milliseconds of a frame each time, every building of it
+   * made again, for the few that were new. Vehicles and the traffic are left to the rebuild: their beams and their models are set up for the whole
+   * scene at once (see syncHeadlightBeams, pendingTrafficModels).
+   */
+  private addDecor(decor: DecorObject[], added: readonly DecorObject[]): boolean {
+    if (added.some(object => object.kind === "vehicle" || object.id.startsWith(TrafficIds.ID_PREFIX) || this.decorGroups.has(object.id))) return false
+    if (new Set(added.map(object => object.id)).size !== added.length) return false
+    const previous = this.decorObjects
+    this.decorObjects = decor
+    for (const object of added) this.buildDecorGroup(object)
+    if (!this.retargetStreetlightLights(SceneRenderer.streetlightsLitOf(decor))) {
+      for (const object of added) {
+        const group = this.decorGroups.get(object.id)
+        this.decorGroups.delete(object.id)
+        this.pendingTrafficModels.delete(object.id)
+        if (group) {
+          group.removeFromParent()
+          DecorSystem.dispose(group)
+        }
+      }
+      this.decorObjects = previous
+      return false
+    }
+    this.decorTerrainRadiusM = SceneRenderer.terrainReachFor(decor, this.observerRoute)
+    this.decorLamps = SceneRenderer.lampsOf(this.decorGroups.values())
+    this.facadeMeshes = SceneRenderer.facadesOf(this.decorGroups.values())
+    this.findWitnessRoom()
+    this.layStreetsIfWallsMoved(decor)
+    this.celestialLight.castShadow = this.decorGroups.size > 0 || this.bodySystem.any
+    if (this.decorLitAt) this.updateDecorLitState(this.decorLitAt.t, this.decorLitAt.stepMs)
+    this.render()
+    return true
+  }
+
+  /** The streetlights given a real light: the nearest to where the recording sets off, the nearest of them casting shadows. */
+  private static streetlightsLitOf(decor: readonly DecorObject[]): DecorObject[] {
+    return decor.filter(object => object.kind === "streetlight")
+      .sort((a, b) => Math.hypot(a.eastM, a.northM) - Math.hypot(b.eastM, b.northM)).slice(0, STREETLIGHT_REAL_LIGHTS)
+  }
+
+  /**
+   * What `next` has more than `previous`, when it is `previous` (each object where it stands now, see onlyMoved) with objects added at its end:
+   * undefined otherwise, or when nothing was added.
+   */
+  private static appendedTo(previous: readonly DecorObject[], next: readonly DecorObject[]): readonly DecorObject[] | undefined {
+    if (previous.length === 0 || next.length <= previous.length) return undefined
+    return previous.every((before, at) => SceneRenderer.sameButWhere(before, next[at])) ? next.slice(previous.length) : undefined
   }
 
   /**
@@ -4833,24 +4895,59 @@ export class SceneRenderer {
    * interpreted relative to whichever object it's added to, so copying the lamp mesh's own
    * (already-local) position is correct without any conversion. */
   private addStreetlightLight(id: string, group: Group, shadows: boolean, lamp?: StreetLampSpec): void {
+    const light = new PointLight(0xffcc66, 0, STREETLIGHT_LIGHT_DISTANCE)
+    light.shadow.mapSize.set(512, 512)
+    light.shadow.bias = -0.002
+    this.hangStreetlightLight(light, id, group, shadows, lamp)
+  }
+
+  /**
+   * Hangs a streetlight's real light at the head of the lamp `group` is, of its colour and flux: a light just made, or one taken from a lamp that is no
+   * longer among the nearest (see retargetStreetlightLights). A light that stays hung in place of another keeps the count of the scene's lights, and
+   * with it every program three compiled for that count.
+   */
+  private hangStreetlightLight(light: PointLight, id: string, group: Group, shadows: boolean, lamp?: StreetLampSpec): boolean {
     // The lamp head sits inside the body group the stated size scales (see DecorSystem.BODY_NAME),
     // one level below where this used to look — and its position is in that group's own scaled
     // space, so a streetlight stated taller than the primitive puts its real light at the top of
     // the pole rather than partway up it.
     const body = DecorSystem.bodyOf(group)
     const lampHead = body.children.find(child => child.userData.emissive)
-    if (!lampHead) return
+    if (!lampHead) return false
     // Of the lamp's own colour and flux where its inventory says them (see DecorObject.lamp), the warm white road lamp otherwise.
     const candela = STREETLIGHT_CANDELA * DecorSystem.lampShare(lamp)
-    const light = new PointLight(0xffcc66, candela * this.relativeScale, STREETLIGHT_LIGHT_DISTANCE)
+    light.intensity = candela * this.relativeScale
     if (lamp?.colorTemperatureK) light.color.setRGB(...DecorSystem.lampHue(lamp))
+    else light.color.set(0xffcc66)
     light.userData.candela = candela
     light.position.copy(lampHead.position).multiply(body.scale)
     light.castShadow = shadows
-    light.shadow.mapSize.set(512, 512)
-    light.shadow.bias = -0.002
     group.add(light)
     this.streetlightLights.set(id, light)
+    return true
+  }
+
+  /**
+   * Moves the real lights of the streetlights to the ones now nearest (see streetlightsLitOf), as a rebuild of the whole decor would have put them,
+   * without making or taking away any: false, and nothing moved, when the nearest are not as many as the lights there are (a scene with fewer lamps
+   * than the lights it may have), since a light more or fewer is every program of the scene compiled again, and that is the rebuild's to do.
+   */
+  private retargetStreetlightLights(lighted: readonly DecorObject[]): boolean {
+    if (lighted.length !== this.streetlightLights.size) return false
+    const wanted = new Set(lighted.map(object => object.id))
+    const freed = [...this.streetlightLights].filter(([id]) => !wanted.has(id))
+    if (lighted.some(object => !this.streetlightLights.has(object.id) && !DecorSystem.bodyOf(this.decorGroups.get(object.id)!).children.some(child => child.userData.emissive))) return false
+    for (const [id, light] of freed) {
+      light.removeFromParent()
+      this.streetlightLights.delete(id)
+    }
+    lighted.forEach((object, rank) => {
+      const shadows = rank < STREETLIGHT_SHADOWING_LIGHTS
+      const light = this.streetlightLights.get(object.id)
+      if (light) light.castShadow = shadows
+      else this.hangStreetlightLight(freed.shift()![1], object.id, this.decorGroups.get(object.id)!, shadows, object.lamp)
+    })
+    return true
   }
 
   /** How many windows are lit: by the hour on the clock and how dark it is (see WindowLighting), one number every facade reads. */
