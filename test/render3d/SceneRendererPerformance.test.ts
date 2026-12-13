@@ -101,7 +101,7 @@ describe("scene playback resource reuse", () => {
     expect(r.streetlightLights.get("near").parent).toBe(r.decorGroups.get("near"))
     expect(r.streetlightLights.get("near").castShadow).toBe(true)
     expect(r.streetlightLights.get("l1").castShadow).toBe(false)
-    expect([...lights].filter(light => light.castShadow)).toHaveLength(2)
+    expect([...lights].filter(light => (light as { castShadow: boolean }).castShadow)).toHaveLength(2)
   })
 
   it("builds the whole decor again when a light more is wanted, which every program compiled again would follow anyway", () => {

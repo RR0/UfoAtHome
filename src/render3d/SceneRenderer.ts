@@ -89,6 +89,7 @@ import { TerrainReach } from "./terrain/TerrainReach.js"
 import { boundsAroundObserver, buildTerrainMesh } from "./terrain/TerrainMeshBuilder.js"
 import { RoadSystem } from "./RoadSystem.js"
 import { StreetFacades } from "./StreetFacades.js"
+import { DecorFadeIn } from "./DecorFadeIn.js"
 import type { Footprint } from "./StreetFacades.js"
 import type { RoadWay } from "./terrain/RoadProvider.js"
 import type { WaterSurface } from "./terrain/WaterProvider.js"
@@ -2877,7 +2878,7 @@ export class SceneRenderer {
     if (new Set(added.map(object => object.id)).size !== added.length) return false
     const previous = this.decorObjects
     this.decorObjects = decor
-    for (const object of added) this.buildDecorGroup(object)
+    const groups = added.map(object => this.buildDecorGroup(object))
     if (!this.retargetStreetlightLights(SceneRenderer.streetlightsLitOf(decor))) {
       for (const object of added) {
         const group = this.decorGroups.get(object.id)
@@ -2898,8 +2899,30 @@ export class SceneRenderer {
     this.layStreetsIfWallsMoved(decor)
     this.celestialLight.castShadow = this.decorGroups.size > 0 || this.bodySystem.any
     if (this.decorLitAt) this.updateDecorLitState(this.decorLitAt.t, this.decorLitAt.stepMs)
+    this.fadeInDecor(groups)
     this.render()
     return true
+  }
+
+  /**
+   * Brings the groups just added to the decor in over a moment rather than in one frame (see DecorFadeIn): a walk through a town plants what stands
+   * ahead as the survey answers, and each answer was a row of houses popping up a hundred metres off. Driven by the time it has been on, so that a
+   * scene drawn at a frame a second (a pane out of sight) ends it as soon, and a decor built again meanwhile only leaves it fading groups no longer
+   * in the scene.
+   */
+  private fadeInDecor(groups: readonly Group[]): void {
+    if (groups.length === 0) return
+    const fades = groups.map(group => new DecorFadeIn(group))
+    // The dithered materials are programs of their own the first time: compiled off the thread rather than in the frame they first show in.
+    this.compileNextFrameOffThread()
+    const start = performance.now()
+    const step = () => {
+      const share = (performance.now() - start) / DecorFadeIn.DURATION_MS
+      for (const fade of fades) share < 1 ? fade.set(share) : fade.end()
+      this.render()
+      if (share < 1) requestAnimationFrame(step)
+    }
+    requestAnimationFrame(step)
   }
 
   /** The streetlights given a real light: the nearest to where the recording sets off, the nearest of them casting shadows. */
