@@ -5931,7 +5931,7 @@ describe("SightingEditorElement place search", () => {
     expect((field(element, "lat") as HTMLInputElement).value).toBe("43.8379283")
     expect((field(element, "lng") as HTMLInputElement).value).toBe("5.9839867")
     // Found, not said: derived, with the geocoder as source (see sayPlaceFound).
-    expect(element.sightingData.place).toEqual({ name: VALENSOLE.name, locations: [{
+    expect(element.sightingData.place).toEqual({ name: expect.objectContaining({ value: VALENSOLE.name, basis: "derived", source: { tool: "Nominatim" } }), locations: [{
       lat: expect.objectContaining({ value: 43.8379283, basis: "derived", source: { tool: "Nominatim" } }),
       lng: expect.objectContaining({ value: 5.9839867, basis: "derived", source: { tool: "Nominatim" } })
     }] })
@@ -5974,7 +5974,8 @@ describe("SightingEditorElement place search", () => {
     picker.dispatchEvent(new Event("change"))
 
     expect((field(element, "lat") as HTMLInputElement).value).toBe("42.1")
-    expect(element.sightingData.place?.name).toBe(SPRINGFIELDS[1].name)
+    // The name found, worked out as its coordinates are (see sayPlaceFound).
+    expect(element.sightingData.place?.name).toMatchObject({ value: SPRINGFIELDS[1].name, basis: "derived" })
   })
 
   it("says so when no place bears the name", async () => {

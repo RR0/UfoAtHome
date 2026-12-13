@@ -232,6 +232,8 @@ export const sightingEditorMessages_fr: SightingEditorMessages = {
   placeNamePlaceholder: "Valensole, France",
   placeSaidPlaceholder: "près de Grenoble, rue des Alliés",
   placeSaidHint: "Les mots du témoin, gardés tels quels : le lieu et les coordonnées ci-dessous en sont tirés, et une recherche ne les remplace jamais.",
+  placeSaidField: "Lieu",
+  placeNameField: "Localisé",
   placeLocated: "Coordonnées trouvées par {source} pour « {query} » : {name}{extent}.",
   placeExtent: ", un lieu d'environ {km} de large",
   observerAtPlaceCentre: "Le centre de {name}, d'environ {km} de large : le témoin s'y trouvait quelque part, et rien n'a dit où.",

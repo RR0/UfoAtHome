@@ -44,6 +44,8 @@ export interface WitnessErrorMessages {
   parametersIntro: string
   showMore: string
   basis: Record<Basis, string>
+  /** The same for a field whose name is masculine, where the words agree with it (see BasisInputMessages.basisMasculine). */
+  basisMasculine?: Record<Basis, string>
   how: Record<string, string>
   status: Record<LeadStatus, string>
   laws: Record<WitnessLawNote, string>

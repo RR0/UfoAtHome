@@ -4724,6 +4724,8 @@ export class SightingEditorElement extends HTMLElement {
     const found: BasisEntry = { basis: "derived", rationale, source: { tool: source } }
     const place = sighting.event.place?.[0]
     if (place) {
+      // The name, as the coordinates: what the search found for the words searched (see placeNameField).
+      if (place.name !== undefined) provenance.set("place.name", { ...found, of: place.name })
       provenance.set("place.locations.0.lat", { ...found, of: place.lat, ...(area ? { range: [bounds.south, bounds.north] } : {}) })
       provenance.set("place.locations.0.lng", { ...found, of: place.lng, ...(area ? { range: [bounds.west, bounds.east] } : {}) })
     }
@@ -8258,8 +8260,13 @@ export class SightingEditorElement extends HTMLElement {
     })
     // Where the observer said they were, in their words: its basis, and the passage of an interview it comes from.
     this.witnessErrorView.attach({
-      label: this.placeSaidInput.closest("label")!, input: this.placeSaidInput,
+      label: this.placeSaidInput.closest("label")!, input: this.placeSaidInput, masculine: true,
       path: () => this.ufoElement.sighting.event.placeSaid === undefined ? undefined : "place.said"
+    })
+    // The place found from them: "déduit" once a search has found it, "déclaré" when typed by hand (see sayPlaceFound).
+    this.witnessErrorView.attach({
+      label: this.placeNameInput.closest("label")!, input: this.placeNameInput, masculine: true,
+      path: () => this.ufoElement.sighting.event.place?.[0]?.name === undefined ? undefined : "place.name"
     })
     this.witnessErrorView.attach({
       kind: "angularSize", label: this.apparentWidthInput.closest("label")!, input: this.apparentWidthInput,
@@ -13717,9 +13724,9 @@ export class SightingEditorElement extends HTMLElement {
     // Rebuilt rather than relabelled: the connector and every label live inside DOM this builds.
     this.refreshSourceRows()
     this.refreshTimeZoneOptions()
-    this.labelPlaceName.textContent = messages.placeName
+    this.labelPlaceName.textContent = messages.placeNameField
     this.placeNameInput.placeholder = messages.placeNamePlaceholder
-    HintElement.say(this.labelPlaceSaid, messages.placeSaid, messages.placeSaidHint)
+    HintElement.say(this.labelPlaceSaid, messages.placeSaidField, messages.placeSaidHint)
     this.placeSaidInput.placeholder = messages.placeSaidPlaceholder
     this.searchPlaceButton.textContent = messages.searchPlace
     this.labelPlaceMatch.textContent = messages.placeMatch

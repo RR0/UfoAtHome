@@ -361,6 +361,11 @@ export interface SightingEditorMessages extends SectionFoldMessages, TimelineTra
   placeSaidPlaceholder: string
   /** The (?) of that field: what it keeps, and that the name and the coordinates under it are worked out from it. */
   placeSaidHint: string
+  /** Name of the field of the observer's words for the place, in the editor, where its basis ("déclaré") says they are theirs (the summary,
+   * which has none, says it in its label: see SightingLabels.placeSaid). */
+  placeSaidField: string
+  /** Name of the field of the place the search found, whose basis says it was worked out ("déduit") (see SightingLabels.placeName). */
+  placeNameField: string
   /**
    * Why the place's coordinates are what they are once a search found them: "derived", the qualified name the geocoder answered with,
    * resolved from what was searched. {query}, {name}, {source}, and {extent} (placeExtent, or nothing for a spot).

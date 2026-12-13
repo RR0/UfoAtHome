@@ -43,6 +43,14 @@ export const witnessErrorMessages_it: WitnessErrorMessages = {
     "assumed": "supposta",
     "fitted": "⇄ adattata"
   },
+  "basisMasculine": {
+    "established": "◇ accertato",
+    "measured": "◆ misurato",
+    "stated": "dichiarato",
+    "derived": "dedotto",
+    "assumed": "supposto",
+    "fitted": "⇄ adattato"
+  },
   "how": {
     "clock": "letta su un orologio",
     "anchored": "ancorata a un evento datato",

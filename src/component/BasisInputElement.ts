@@ -9,6 +9,9 @@ import { WindowClose } from "./WindowClose.js"
 export interface BasisInputMessages {
   title: string
   basis: Record<Basis, string>
+  /** The same words for a field whose name is masculine, in a language whose adjectives agree with it ("Lieu déclaré"); none in one whose
+   * words do not change (see BasisInputElement.masculine). */
+  basisMasculine?: Record<Basis, string>
   basisField: string
   howField: string
   rationaleField: string
@@ -139,6 +142,8 @@ ${MessageStyle.rules([], [".basis-incoherent"])}
   sourceKept = true
   /** What the window can offer to point at (see SourceChoices): none makes the kinds that need a list not be offered. */
   choices: SourceChoices = {}
+  /** Whether the name of its field is masculine: its basis agrees with it ("Lieu déclaré", where a value is "déclarée"). */
+  masculine = false
 
   private wording?: BasisInputMessages
   private sourceWording?: BasisSourceMessages
@@ -278,7 +283,8 @@ ${MessageStyle.rules([], [".basis-incoherent"])}
     mark.dataset.basis = basis
     this.dataset.basis = basis
     // Written only when it changes: a text set anew is a node inserted anew.
-    if (mark.textContent !== m.basis[basis]) mark.textContent = m.basis[basis]
+    const words = this.basisWords(m)
+    if (mark.textContent !== words[basis]) mark.textContent = words[basis]
     if (this.shown?.source) mark.dataset.sourced = "yes"
     else delete mark.dataset.sourced
     const incoherence = Provenance.incoherence(this.shown)
@@ -286,7 +292,12 @@ ${MessageStyle.rules([], [".basis-incoherent"])}
     else delete mark.dataset.incoherent
     const why = [this.rationaleRead(), incoherence ? this.sourceWording?.incoherence[incoherence] : undefined].filter(Boolean).join("\n")
     mark.title = why ? `${m.title} : ${why}` : m.title
-    mark.setAttribute("aria-label", `${m.title} : ${m.basis[basis]}`)
+    mark.setAttribute("aria-label", `${m.title} : ${words[basis]}`)
+  }
+
+  /** The words of each basis, agreeing with the name of the field (see masculine). */
+  private basisWords(m: BasisInputMessages): Record<Basis, string> {
+    return this.masculine && m.basisMasculine ? m.basisMasculine : m.basis
   }
 
   /** The justification in the reader's language, or the one it has. */
@@ -316,7 +327,8 @@ ${MessageStyle.rules([], [".basis-incoherent"])}
     if (!m) return
     const heading = Object.assign(document.createElement("h3"), { textContent: m.title })
     const basis = document.createElement("select")
-    for (const value of ["established", "measured", "stated", "derived", "assumed", "fitted"] as const) basis.append(new Option(m.basis[value], value))
+    const words = this.basisWords(m)
+    for (const value of ["established", "measured", "stated", "derived", "assumed", "fitted"] as const) basis.append(new Option(words[value], value))
     basis.value = this.shown?.basis ?? "stated"
     const how = document.createElement("select")
     how.append(new Option("—", ""))

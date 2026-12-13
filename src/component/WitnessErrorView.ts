@@ -46,6 +46,8 @@ export interface WitnessField {
    * is still said at the path.
    */
   derived?(): BasisEntry | undefined
+  /** Whether its name is masculine, for its basis to agree with it (see BasisInputElement.masculine). */
+  masculine?: boolean
 }
 
 /**
@@ -113,6 +115,7 @@ export class WitnessErrorView {
   attach(field: WitnessField): void {
     this.fields.push(field)
     const mark = document.createElement(BasisInputElement.TAG) as BasisInputElement
+    mark.masculine = field.masculine === true
     mark.addEventListener("basischange", event => this.said(field, (event as CustomEvent<{ entry?: BasisEntry }>).detail.entry))
     // Its name with the pill under it, the two left of the value: the one way a field with a basis is laid out.
     const name = field.label.firstElementChild
@@ -161,7 +164,7 @@ export class WitnessErrorView {
     const mark = field.label.querySelector<BasisInputElement>(BasisInputElement.TAG)!
     // Said again in the words of the moment, as the rest of the mark is.
     mark.hows = (field.kind ? WitnessError.HOW[field.kind] : []).map(value => ({ value, label: m.how[value] ?? value }))
-    mark.messages = { title: m.basisTitle, basis: m.basis, basisField: m.basisField, howField: m.howField, rationaleField: m.rationaleField }
+    mark.messages = { title: m.basisTitle, basis: m.basis, basisMasculine: m.basisMasculine, basisField: m.basisField, howField: m.howField, rationaleField: m.rationaleField }
     const sources = this.host.valueSources?.()
     mark.sourceMessages = sources?.messages
     mark.choices = sources?.choices ?? {}
