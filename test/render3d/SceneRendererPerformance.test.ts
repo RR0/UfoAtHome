@@ -305,6 +305,42 @@ describe("a view turned, the world unchanged", () => {
   })
 })
 
+describe("a paused picture dragged round", () => {
+  // Paused, no animation loop runs, and only its frames let the pixel ratio follow what they cost: a drag round Duboc's sky in the player's
+  // inspection drew every frame at every pixel of a Retina display (see SceneRenderer.followStillChanges).
+  it("draws fewer pixels while the changes keep coming, and every pixel again once they stop", async () => {
+    vi.useFakeTimers()
+    const frames: ((timeMs: number) => void)[] = []
+    vi.stubGlobal("requestAnimationFrame", (callback: (timeMs: number) => void) => frames.push(callback))
+    try {
+      let ratio = 2
+      const drawn: number[] = []
+      const resolution = { maximum: 2, changing: false, noteChange(): void {}, ratioFor(): number { return this.changing ? 1.5 : 2 } }
+      const scene = Object.assign(renderer(), {
+        viewTurning: 0, sceneVersion: 0, frameDirty: false, suspended: false, restatingExposure: false, animationsRunning: false,
+        pixelRatioHeld: false, animationFrameId: null, framesDriven: false, flushFrameId: null, resolution,
+        renderer: { getPixelRatio: () => ratio }, syncAnimationLoop(): void {}, applyPixelRatio(next: number): void { ratio = next },
+        drawIfDirty(this: { frameDirty: boolean }): void { if (this.frameDirty) drawn.push(ratio); this.frameDirty = false }
+      }) as unknown as { render(): void }
+      const nextFrame = (timeMs: number) => frames.splice(0).forEach(frame => frame(timeMs))
+      resolution.changing = true
+      scene.render()
+      nextFrame(16)
+      scene.render()
+      nextFrame(33)
+      expect(drawn).toEqual([1.5, 1.5])
+      // Let go: nothing else asks for a frame, yet the still picture is drawn sharp.
+      resolution.changing = false
+      await vi.advanceTimersByTimeAsync(1000)
+      nextFrame(1050)
+      expect(drawn).toEqual([1.5, 1.5, 2])
+    } finally {
+      vi.unstubAllGlobals()
+      vi.useRealTimers()
+    }
+  })
+})
+
 describe("the beams of the vehicles", () => {
   function withBeams() {
     const r = renderer()

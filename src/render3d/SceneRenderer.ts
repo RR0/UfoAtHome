@@ -5808,11 +5808,53 @@ export class SceneRenderer {
     if (this.suspended) return
     // What moves on its own may have changed with this (the camera turned to the Sun, or away).
     this.syncAnimationLoop()
+    this.flushChange()
+  }
+
+  /** Draws, at the next animation frame, the change asked for while no loop draws the frames: see followStillChanges. */
+  private flushChange(): void {
     if (this.animationFrameId !== null || this.framesDriven || this.flushFrameId !== null) return
-    this.flushFrameId = requestAnimationFrame(() => {
+    this.flushFrameId = requestAnimationFrame(timeMs => {
       this.flushFrameId = null
+      this.followStillChanges(timeMs)
       this.drawIfDirty()
     })
+  }
+
+  /** When the last frame drawn for a change outside the animation loop was: see followStillChanges. */
+  private lastStillChangeMs: number | undefined
+  private stillSettleTimer: ReturnType<typeof setTimeout> | undefined
+
+  /**
+   * Lets the pixel ratio follow what frames cost while the picture is changed with no animation loop running: a reader dragging the sky of
+   * a paused recording round (see PlayerInspection), whose every frame is a change and none is an animation. Only the loop's frames did
+   * (see frame), so on a Retina display such a drag drew every one of Duboc's frames at every pixel, clouds walked through twice over,
+   * where the same drag while playing came down to three quarters of them. Once the changes stop, the picture holds still and is drawn
+   * again at every pixel (see AdaptiveResolution.SETTLE_MS): with no loop, nothing else would draw it.
+   */
+  private followStillChanges(timeMs: number): void {
+    if (this.animationsRunning || this.pixelRatioHeld) return
+    const intervalMs = this.lastStillChangeMs === undefined ? 0 : timeMs - this.lastStillChangeMs
+    this.lastStillChangeMs = timeMs
+    const ratio = this.resolution.ratioFor(timeMs, intervalMs)
+    if (ratio !== this.renderer.getPixelRatio()) this.applyPixelRatio(ratio)
+    clearTimeout(this.stillSettleTimer)
+    this.stillSettleTimer = undefined
+    if (ratio >= this.resolution.maximum) return
+    this.stillSettleTimer = setTimeout(() => {
+      this.stillSettleTimer = undefined
+      // Not a change (see render): the same picture, at every pixel.
+      this.frameDirty = true
+      this.flushChange()
+    }, AdaptiveResolution.SETTLE_MS + SceneRenderer.SETTLE_MARGIN_MS)
+  }
+
+  /** How long after AdaptiveResolution.SETTLE_MS the still picture is drawn again, so that the changes are seen to have stopped. */
+  private static readonly SETTLE_MARGIN_MS = 50
+
+  private cancelStillSettle(): void {
+    clearTimeout(this.stillSettleTimer)
+    this.stillSettleTimer = undefined
   }
 
   /** How many turningView calls are under way: see render. */
@@ -5990,6 +6032,7 @@ export class SceneRenderer {
     this.contextReleased = true
     this.stopTwinkle()
     this.cancelFlush()
+    this.cancelStillSettle()
     this.cancelExposure()
     this.compiling = undefined
     this.cancelScatteredSkyPump()
@@ -6027,6 +6070,7 @@ export class SceneRenderer {
     this.suspended = true
     this.stopTwinkle()
     this.cancelFlush()
+    this.cancelStillSettle()
     this.cancelExposure()
     this.cancelScatteredSkyPump()
     clearTimeout(this.reflectionTimer)
@@ -8545,6 +8589,7 @@ export class SceneRenderer {
     this.stopTerrainFade()
     this.stopTwinkle()
     this.cancelFlush()
+    this.cancelStillSettle()
     clearTimeout(this.mirrorCatchUp)
     this.cabinMask.dispose()
     this.phenomena.clear()
