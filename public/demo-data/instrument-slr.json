@@ -1219,7 +1219,7 @@
     },
     "roads": {
       "src": "instrument-slr.roads.json",
-      "takenOn": "2026-10-20",
+      "takenOn": "2026-12-13",
       "attribution": "Roads © OpenStreetMap contributors, as surveyed today"
     },
     "water": {

@@ -1773,7 +1773,7 @@
   },
   "roads": {
    "src": "observer-western-us-event-w2-1.roads.json",
-   "takenOn": "2026-10-25",
+   "takenOn": "2026-12-13",
    "attribution": "Roads © IGN, BD TOPO, in France; © OpenStreetMap contributors elsewhere, as drawn today"
   },
   "water": {
