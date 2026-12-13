@@ -1817,13 +1817,27 @@ export class SceneElement extends HTMLElement {
   /** Turns the 3D view and the overlay painted on it together — one is the observer's field of view
    * and the other is what they saw in it, so they cannot be aimed separately. */
   private setLookOffset(yawDeg: number, pitchDeg: number): void {
+    // Asked for before the turn asks to be drawn, so that the next frame restates the scene and then draws it, not the other way round.
+    this.restateAfterTurn()
     // The view turns, the world stays: see SceneRenderer.turningView.
     this.sceneRenderer.turningView(() => {
       this.sceneRenderer.setLookOffset(yawDeg, pitchDeg)
       this.ufoElement.setLookOffset(yawDeg, pitchDeg)
-      // The scene repaints from its own tick; asking for the pose again is what makes the turn happen
-      // now rather than at whatever the next one would have been.
-      this.updateAstronomy(this.lastTimeMs)
+    })
+  }
+
+  private turnRestateFrame?: number
+
+  /**
+   * Restates the scene once at the next frame, however many turns came before it: what is hidden of the phenomena is read where they are
+   * painted, which a turn moves (see pushPhenomenaAt). It was restated at every turn, and a drag turns the view twice for each move of the
+   * pointer (see PlayerInspection.keepUnder): from Silly's van, four restatements of the whole scene for each, forty milliseconds a frame.
+   */
+  private restateAfterTurn(): void {
+    if (this.turnRestateFrame !== undefined) return
+    this.turnRestateFrame = requestAnimationFrame(() => {
+      this.turnRestateFrame = undefined
+      if (this.isConnected) this.sceneRenderer.turningView(() => this.updateAstronomy(this.lastTimeMs))
     })
   }
 

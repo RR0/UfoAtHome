@@ -366,6 +366,36 @@ describe("a view turned, the world unchanged", () => {
   })
 })
 
+describe("the view turned alone", () => {
+  // A drag turns the view twice for each move of the pointer, and asks where the picture now looks in between (see PlayerInspection.keepUnder).
+  it("turns the eye at once from the gaze it was last aimed at, without the scene being restated", () => {
+    const r = Object.assign(renderer(), { render(): void {} })
+    r.lookFrom(90, 5, 0)
+    r.setLookOffset(30, -10)
+    expect(r.camera.rotation.y).toBeCloseTo(-120 * Math.PI / 180)
+    expect(r.camera.rotation.x).toBeCloseTo(-5 * Math.PI / 180)
+  })
+
+  // Twenty rays walked over the relief at every frame of a drag round Silly's sky, for shares a turn cannot change (see hideVeilsBehindDecor).
+  it("reads what hides the veils again only once the world has changed", () => {
+    const r = Object.assign(renderer(), { sceneVersion: 3, glareSprites: new Map(), renderer: {}, veilTargetScratch: new Vector3(), veilsVersion: -1 })
+    r.cabinMask = { update(): void {} }
+    const veil = { mesh: new Mesh(new BoxGeometry(1, 1, 1), new MeshBasicMaterial()), share: 1 }
+    ;(veil.mesh.material as unknown as { uniforms: unknown }).uniforms = { uSourceDeg: { value: 0 } }
+    r.glareSprites.set("moon", veil)
+    const occluded = vi.fn(() => true)
+    r.isOccludedToward = occluded
+    r.raycastableDecor = () => []
+    r.hideVeilsBehindDecor()
+    expect(veil.share).toBe(0)
+    r.hideVeilsBehindDecor()
+    expect(occluded).toHaveBeenCalledTimes(1)
+    r.sceneVersion = 4
+    r.hideVeilsBehindDecor()
+    expect(occluded).toHaveBeenCalledTimes(2)
+  })
+})
+
 describe("a paused picture dragged round", () => {
   // Paused, no animation loop runs, and only its frames let the pixel ratio follow what they cost: a drag round Duboc's sky in the player's
   // inspection drew every frame at every pixel of a Retina display (see SceneRenderer.followStillChanges).

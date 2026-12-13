@@ -3725,9 +3725,10 @@ export class UfoElement extends HTMLElement {
     if (yawDeg === this.lookYawDeg && pitchDeg === this.lookPitchDeg) return
     this.lookYawDeg = yawDeg
     this.lookPitchDeg = pitchDeg
-    // refresh() repaints both the picture and the map, which is what keeps the cone pointing where
-    // the picture is actually looking.
-    this.refresh()
+    // The overlay painted again at the same instant, and the map's cone where the picture now looks. Not refresh(): its seek told the
+    // composing scene the instant had moved, and the scene restated the whole world for every move of a drag (see SceneElement.setLookOffset).
+    this.repaintOverlay()
+    this.updateObserverMap()
   }
 
   /** How far the reader's own turn moves the overlay, in the pixels shapes are drawn in — public

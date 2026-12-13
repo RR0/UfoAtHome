@@ -4085,7 +4085,15 @@ export class SceneRenderer {
   setLookOffset(yawDeg: number, pitchDeg: number): void {
     this.lookYawDeg = yawDeg
     this.lookPitchDeg = pitchDeg
+    // Turned now, from the gaze last aimed at: what is asked of the view next (see SceneElement.directionAt) sees the turn before the scene
+    // is restated.
+    const aim = this.lastAim
+    if (aim) this.lookFrom(aim.headingDeg, aim.pitchDeg, aim.rollDeg)
+    this.render()
   }
+
+  /** The gaze lookFrom last aimed the eye at, before the reader's look round: what setLookOffset turns from. */
+  private lastAim?: { headingDeg: number | undefined, pitchDeg: number, rollDeg: number }
 
   /**
    * Aims the eye where the witness looks, degrees: their gaze, and the reader's look round on top of it (see setLookOffset). The same for a
@@ -4095,6 +4103,7 @@ export class SceneRenderer {
    * picture and never the picture. An undefined heading keeps the one the eye has.
    */
   private lookFrom(headingDeg: number | undefined, pitchDeg: number, rollDeg: number): void {
+    this.lastAim = { headingDeg, pitchDeg, rollDeg }
     const yawRad = headingDeg === undefined ? this.camera.rotation.y : -(headingDeg + this.lookYawDeg) * DEG_TO_RAD
     this.camera.rotation.set((pitchDeg + this.lookPitchDeg) * DEG_TO_RAD, yawRad, rollDeg * DEG_TO_RAD, "YXZ")
   }
@@ -7877,10 +7886,14 @@ export class SceneRenderer {
   /**
    * Dims each veil in the eye (see Veil) by how much of its source the decor and the ground leave in sight, as the Sun's dazzle is (see
    * sunVisibleFraction). The veils are drawn over everything, with no depth: without this the Moon's glare shone through the roof of the van
-   * the observer was driving, its disc hidden and its halo not. Asked every frame, since what hides a source is what moves: the eye, the van.
+   * the observer was driving, its disc hidden and its halo not. Asked again whenever the world has changed (see sceneVersion), since what
+   * hides a source is what moves: the eye, the van. Not for a turn of the view alone (see turningView), which moves none of them: twenty
+   * rays walked over the relief at every frame of a drag round Silly's sky, seven milliseconds each, for shares that were the same.
    */
   private hideVeilsBehindDecor(): void {
     this.cabinMask.update(this.renderer, this.cabinGroups[0], this.camera.position)
+    if (this.veilsVersion === this.sceneVersion) return
+    this.veilsVersion = this.sceneVersion
     let refreshed = false
     for (const veil of this.glareSprites.values()) {
       if (!veil.mesh.visible) continue
@@ -7899,6 +7912,8 @@ export class SceneRenderer {
   }
 
   private static readonly VEIL_SAMPLES: readonly [number, number][] = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]
+  /** The world's version the veils' shares were last read at: see hideVeilsBehindDecor. */
+  private veilsVersion = -1
   /** What the cabin the eye is in hides of the sky — see CabinMask. */
   private readonly cabinMask = new CabinMask()
   private readonly veilTargetScratch = new Vector3()
