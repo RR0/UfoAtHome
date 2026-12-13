@@ -46,17 +46,17 @@ describe("PoherMatrix versions", () => {
     expect(extended.reason("Helicopters", "Hour.Night")).toBeUndefined()
   })
 
-  it("reads each version from its own directory, Poher's without reasons", async () => {
+  it("reads each version from its own copy beside the module, Poher's without reasons", async () => {
     const read: string[] = []
     const fetchJson = (url: string) => {
-      read.push(url.slice(PoherMatrix.BASE_URL.length))
+      read.push(url.slice(url.indexOf("assets/poher/")))
       return Promise.resolve(url.endsWith("reasons.json") ? reasons : url.endsWith("matrix.json") ? [] : {})
     }
     expect((await PoherMatrix.load("poher-1977", "fr", fetchJson)).matrix.reasons).toBeUndefined()
-    expect(read).toEqual(["time/1/9/7/7/Poher_Matrice/matrix.json", "time/1/9/7/7/Poher_Matrice/Matrix_fr.json"])
+    expect(read).toEqual(["assets/poher/poher-1977/matrix.json", "assets/poher/poher-1977/Matrix_fr.json"])
     read.length = 0
     expect((await PoherMatrix.load("rr0-2026", "es", fetchJson)).matrix.reasons).toBe(reasons)
-    expect(read).toEqual(["time/2/0/2/6/10/Poher_Matrice_RR0/matrix.json", "time/2/0/2/6/10/Poher_Matrice_RR0/Matrix_en.json", "time/2/0/2/6/10/Poher_Matrice_RR0/reasons.json"])
+    expect(read).toEqual(["assets/poher/rr0-2026/matrix.json", "assets/poher/rr0-2026/Matrix_en.json", "assets/poher/rr0-2026/reasons.json"])
   })
 })
 

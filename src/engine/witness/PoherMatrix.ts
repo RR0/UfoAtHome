@@ -63,20 +63,44 @@ export type PoherMatrixVersion = "poher-1977" | "rr0-2026"
  * the others are ranked by their mean score. Its scores are an expert's judgment of 1977, read as such: the list of candidates it gives
  * is what the search then tests against the account (see CandidateSearch), where a candidate's track can be computed.
  *
- * Read from the file rr0.org publishes, as its own application does, rather than copied here: it is RR0's to correct and extend. RR0
+ * RR0's to correct and extend, and published by rr0.org (see VERSIONS); read from a copy of those files beside this module (see FILES), so
+ * that a recording plays without asking any other site for anything. RR0
  * extends it (2026) with the mistakes of today Poher could not score (drones, Starlink trains, flares, lasers…) and four characteristics
  * he did not ask about, every score of its own with its reason and sources; Poher's own stays one choice away (see VERSIONS).
  */
 export class PoherMatrix {
-  /** Where rr0.org publishes its files. */
-  static readonly BASE_URL = "https://raw.githubusercontent.com/RR0/rr0.org/master/"
   /**
-   * Where each version of the matrix lies, with its labels (`matrix.json`, `Matrix_<lang>.json`), as the matrix's own application reads
-   * them: choosing a version is choosing a directory. RR0's holds Poher's scores unchanged, beside its own and their reasons.
+   * Where each version of the matrix lies in rr0.org, with its labels (`matrix.json`, `Matrix_<lang>.json`), as the matrix's own
+   * application reads them: choosing a version is choosing a directory. RR0's holds Poher's scores unchanged, beside its own and their
+   * reasons. What FILES copies, and what a test checks the copy against.
    */
   static readonly VERSIONS: Record<PoherMatrixVersion, string> = {
     "poher-1977": "time/1/9/7/7/Poher_Matrice/",
     "rr0-2026": "time/2/0/2/6/10/Poher_Matrice_RR0/"
+  }
+  /**
+   * The copy of each version's files the matrix is read from, beside this module as the star catalogue is: an embed on another site reads
+   * them from where it loaded the component, and no recording asks rr0.org, or GitHub, for them as it plays. Each address is written out
+   * so that the build carries the file.
+   */
+  static readonly FILES: Record<PoherMatrixVersion, { matrix: string, labels: Record<"en" | "fr" | "it", string>, reasons?: string }> = {
+    "poher-1977": {
+      matrix: new URL("../../assets/poher/poher-1977/matrix.json", import.meta.url).href,
+      labels: {
+        en: new URL("../../assets/poher/poher-1977/Matrix_en.json", import.meta.url).href,
+        fr: new URL("../../assets/poher/poher-1977/Matrix_fr.json", import.meta.url).href,
+        it: new URL("../../assets/poher/poher-1977/Matrix_it.json", import.meta.url).href
+      }
+    },
+    "rr0-2026": {
+      matrix: new URL("../../assets/poher/rr0-2026/matrix.json", import.meta.url).href,
+      labels: {
+        en: new URL("../../assets/poher/rr0-2026/Matrix_en.json", import.meta.url).href,
+        fr: new URL("../../assets/poher/rr0-2026/Matrix_fr.json", import.meta.url).href,
+        it: new URL("../../assets/poher/rr0-2026/Matrix_it.json", import.meta.url).href
+      },
+      reasons: new URL("../../assets/poher/rr0-2026/reasons.json", import.meta.url).href
+    }
   }
   /** The version read unless the reader chooses Poher's own: RR0's, which knows the mistakes Poher could not (drones, Starlink…). */
   static readonly DEFAULT_VERSION: PoherMatrixVersion = "rr0-2026"
@@ -138,10 +162,10 @@ export class PoherMatrix {
 
   /** The matrix of `version` as published, its labels in `language` (English when it has none in that language), and its reasons when it has some. */
   static async load(version: PoherMatrixVersion, language: string, fetchJson: (url: string) => Promise<unknown>): Promise<{ matrix: PoherMatrix, labels: Record<string, string> }> {
-    const lang = ["fr", "en", "it"].includes(language) ? language : "en"
-    const base = `${PoherMatrix.BASE_URL}${PoherMatrix.VERSIONS[version]}`
+    const lang = language === "fr" || language === "it" ? language : "en"
+    const files = PoherMatrix.FILES[version]
     const [entries, labels, reasons] = await Promise.all([
-      fetchJson(`${base}matrix.json`), fetchJson(`${base}Matrix_${lang}.json`), version === "poher-1977" ? undefined : fetchJson(`${base}reasons.json`)
+      fetchJson(files.matrix), fetchJson(files.labels[lang]), files.reasons ? fetchJson(files.reasons) : undefined
     ])
     return { matrix: new PoherMatrix(entries as PoherMatrixEntry[], reasons as PoherReasons | undefined), labels: labels as Record<string, string> }
   }
