@@ -139,6 +139,7 @@ class SiteBuilder {
       new PrivacyPage(),
       // Written as HTML, with its sub-pages as sub-directories — see HtmlPage and HtmlPageTree.
       ...await HtmlPageTree.read(join(this.root, "site", "pages", "roadmap"), "roadmap", version, { asideFromNav: true }),
+      ...await HtmlPageTree.read(join(this.root, "site", "pages", "history"), "history", version, { asideFromNav: true }),
       // The long form of the home page's "Contextualise" cards.
       new ContextPage(),
       ...CONTEXT_SECTIONS.map(section => new ContextSectionPage(section))

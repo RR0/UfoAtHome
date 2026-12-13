@@ -131,7 +131,8 @@ export class FaqPage implements SitePage {
       <p>The project began in 2003 as a Java applet. It was rewritten from scratch in TypeScript in
         2026, as web components, because the applet had become unrunnable and because the missing
         half had always been the sky: a reconstruction without the real sky of that night cannot be
-        checked against anything.</p>
+        checked against anything. <a href="/history/">The whole history</a>, from the 2005 prototype
+        to what it had planned.</p>
     </div>
 
     <div class="faq-item">
@@ -469,7 +470,8 @@ export class FaqPage implements SitePage {
       <p>Le projet est né en 2003 sous forme d'applet Java. Il a été réécrit intégralement en
         TypeScript en 2026, en composants web, parce que l'applet était devenue inexécutable et
         parce que la moitié manquante avait toujours été le ciel : une reconstitution sans le ciel
-        réel de cette nuit-là ne peut être confrontée à rien.</p>
+        réel de cette nuit-là ne peut être confrontée à rien. <a href="/history/">Tout l'historique</a>,
+        du prototype de 2005 à ce qu'il prévoyait.</p>
     </div>
 
     <div class="faq-item">
@@ -817,7 +819,8 @@ export class FaqPage implements SitePage {
       <p>El proyecto empezó en 2003 como un applet Java. Se reescribió desde cero en TypeScript en
         2026, como componentes web, porque el applet se había vuelto imposible de ejecutar y porque la
         mitad que faltaba siempre había sido el cielo: una reconstrucción sin el cielo real de aquella
-        noche no puede contrastarse con nada.</p>
+        noche no puede contrastarse con nada. <a href="/history/">Toda la historia</a>, del prototipo
+        de 2005 a lo que preveía.</p>
     </div>
 
     <div class="faq-item">
@@ -1149,7 +1152,8 @@ export class FaqPage implements SitePage {
       <p>Il progetto è nato nel 2003 come applet Java. È stato riscritto da zero in TypeScript nel
         2026, come componenti web, perché l'applet era diventata impossibile da eseguire e perché la metà
         mancante era sempre stata il cielo: una ricostruzione senza il cielo reale di quella notte non può
-        essere confrontata con nulla.</p>
+        essere confrontata con nulla. <a href="/history/">Tutta la storia</a>, dal prototipo del 2005
+        a ciò che prevedeva.</p>
     </div>
 
     <div class="faq-item">

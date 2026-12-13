@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>History</title>
+  <meta name="description" content="Where UFO@home comes from: Roger Shepard's 1968 proposal, the Java applet of 2003-2005, what it set out to do and not to do, what it planned, and why it was rewritten in 2026.">
+  <meta name="nav-label" content="History">
+</head>
+<body>
+<section class="band hero">
+  <div class="wrap">
+    <p class="eyebrow">History</p>
+    <h1>Where UFO@home comes from.</h1>
+    <p class="lede">The tool you can use today is a rewrite. The idea is from 1968, and its first
+      software form, a Java applet, dates from 2003. Most of what that applet planned is now
+      done; what it ruled out is still ruled out.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap prose-wide">
+    <h2>The idea</h2>
+    <p>In 1968, at the UFO symposium of the US House Committee on Science and Astronautics, the
+      psychologist <a href="https://rr0.org/people/s/ShepardRogerN/">Roger Shepard</a> argued, in
+      <a href="https://rr0.org/time/1/9/6/8/07/29/Symposium/Shepard/index.html">the statement he
+      submitted to it</a>, that people recognise and adjust a picture far better than they describe
+      one, so that a visual reconstruction of an account is more faithful than a written one. The
+      project came out of conversations with the sociologist
+      <a href="https://rr0.org/people/l/LagrangePierre/">Pierre Lagrange</a>, who would cite
+      Shepard's work. Its first home page carried a line from Marshall McLuhan as its motto:
+      <q>the medium is the message</q>.</p>
+
+    <h2>A Java applet, 2003 to 2005</h2>
+    <p>UFO@home began in 2003, within RR0's information system, as a Java applet: a small program
+      that a web page of the time could run in the browser. The copy still online was built on
+      2&nbsp;March 2004; its user guide was published in June 2005, in English, then in French in
+      October of that year.</p>
+    <figure class="shot shot-wide">
+      <img src="/shots/history-applet-2005.webp" width="1305" height="875" loading="lazy"
+           alt="The 2005 applet in a browser: a photograph of a wooded landscape as the sky's foreground, with falling rain, two shapes drawn on it, a time bar with record, stop and play buttons, and tabs for the witness, the place, the circumstances and the aspect.">
+      <figcaption>The prototype in March 2005, annotated at the time: a landscape type, animated
+        precipitation, two phenomena drawn from simple shapes (the second made of several), and a
+        comment attached to the current moment.</figcaption>
+    </figure>
+    <p>The witness:</p>
+    <ul>
+      <li>set the date and time the sighting began, then the place, by country and town or by
+        latitude and longitude;</li>
+      <li>turned towards the direction they had looked in, and raised their gaze to the elevation,
+        with the two scrollbars around the sky;</li>
+      <li>filled in the circumstances: clouds, precipitation, wind, temperature, odour, and a type of
+        landscape (forest, town, mountains, sea) shown as a photograph;</li>
+      <li>drew the phenomenon from round, square and triangular shapes, each with its own colour and
+        size, several of them making up one phenomenon if needed;</li>
+      <li>pressed the red record button and dragged the phenomenon across the sky with the mouse, the
+        way it had moved.</li>
+    </ul>
+    <p>Everything else came from going back in time. A second phenomenon was recorded by rewinding
+      to the start and recording again, while the first one replayed. A change of colour or size was
+      set at the moment it happened, so a blinking light was a series of such changes. A comment was
+      written at a given moment of the sighting and belonged to it. Those are, in another form, the
+      instants of today's timeline.</p>
+    <p>The interface was translated into French and Italian, with German and Spanish begun. What the
+      witness had entered could be exported in a format of its own, UUDF (see below).</p>
+
+    <h2>What it set out to do, and not to do</h2>
+    <p>A presentation of April 2005, <q>Visual Reporting Applet</q>, set out the aims. To
+      <strong>objectify</strong>: an animated sketch says more than dozens of subjective words. To
+      <strong>standardise</strong> the way accounts are gathered. To allow <strong>processing</strong>
+      (statistics, interpretations) and <strong>exchange</strong>, between databases and between
+      researchers.</p>
+    <p>It listed, just as plainly, what the tool was not meant to replace:</p>
+    <ul>
+      <li><em>An investigation.</em> It only gathers data at a first level, does not compare
+        with a face-to-face interview, and helps to judge whether an investigation is needed.</li>
+      <li><em>The written account.</em> Words carry information too, about the witness and
+        their perception, and the visual and the written accounts were to be checked against each
+        other.</li>
+    </ul>
+    <p>Both still hold. The reconstruction sits beside the witness's own words and the interview
+      transcript, and does not replace either.</p>
+
+    <h2>What was planned in 2005</h2>
+    <p>The same presentation ended with a list of future enhancements. Where each one stands:</p>
+    <div class="table-scroll">
+      <table>
+        <thead>
+        <tr><th>Planned in 2005</th><th>Today</th></tr>
+        </thead>
+        <tbody>
+        <tr><td>Showing the surroundings: buildings and the like</td><td>Done: buildings, roads,
+          railways, trees, streetlights and vehicles of the place, from open map data.</td></tr>
+        <tr><td>Photographs provided by the witness</td><td>Done: a photograph of the place can be
+          laid over the render and compared with it.</td></tr>
+        <tr><td>Artificial satellites in the sky</td><td>Done, along with the stars, planets, Moon,
+          re-entries and aircraft of that moment.</td></tr>
+        <tr><td>Star magnitudes depending on the place (town, countryside)</td><td>Not yet: light
+          pollution is not reproduced.</td></tr>
+        <tr><td>Texture and luminosity of the phenomenon: haloes, blinking</td><td>Done.</td></tr>
+        <tr><td>Accounts from the air, or from a car's windows</td><td>Done: the witness can be aboard a
+          moving vehicle, a car or an aircraft.</td></tr>
+        <tr><td>Close encounters of the third kind: a visual description of the occupants</td><td>Recorded
+          as a feature of the account, not drawn.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>And a page of 2010 listing RR0's software for ufology announced, besides UFO@home and a
+      matrix of known phenomena, a Java version of the Stellarium planetarium <q>aimed to be the
+      basis of the next, more realistic generation of UFO@home</q>. The real sky of that night is
+      indeed what the rewrite was built on.</p>
+
+    <h2>UUDF, the first format</h2>
+    <p>The applet wrote its data in the <q>Uniform Ufological Data Format</q>, an XML schema meant
+      to store any case and to classify it in the main known classifications: the place (its type,
+      coordinates, town, ground traces), the time (date, hour, missing time), the phenomena seen
+      (elevation, number, shapes, paths and behaviours, luminosity, colours, textures), the
+      witnesses (orientation, contact details, physical and psychological after-effects) and the
+      weather. The <a href="/docs/format/">recording format</a> used today is its descendant, in
+      JSON, with what the 2005 format did not have: the source of each value and how firmly it is
+      established.</p>
+
+    <h2>Why a rewrite</h2>
+    <p>Browsers stopped running Java applets in the second half of the 2010s, and the applet
+      became impossible to run. More fundamentally, the missing half had always been the sky: a
+      reconstruction drawn over a photograph of a forest cannot be checked against anything, one
+      drawn over the stars, weather and traffic of that very night can. UFO@home was rewritten from
+      scratch in 2026, in TypeScript, as web components that any page can embed.</p>
+
+    <h2>Archives</h2>
+    <p>The original pages are still online on <a href="https://rr0.sourceforge.net/ufoathome/">SourceForge</a>,
+      with the prototype's user guide and the 2005 presentation. The applet's full documentation
+      (vision, use cases, architecture, UUDF) is kept, for history, in the
+      <a href="https://github.com/RR0/UfoAtHome/tree/master/doc/web">doc/web</a> directory of the
+      repository.</p>
+  </div>
+</section>
+</body>
+</html>

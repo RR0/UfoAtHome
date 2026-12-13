@@ -16,7 +16,7 @@ repository (see [The site](#the-site)) so that it always describes the version i
 
 The components are published on npm as [`@rr0/ufoathome`](https://www.npmjs.com/package/@rr0/ufoathome).
 This README only covers what a **contributor** needs: installing, fetching the data, testing, debugging, releasing.
-The project's history is in the [Wiki](https://github.com/RR0/UfoAtHome/wiki).
+The project's history, from the 2003 Java applet to this rewrite, is on [ufoathome.org/history](https://ufoathome.org/history/).
 
 ## Setup
 
