@@ -24,7 +24,8 @@ export interface SeenWall {
  * A direction is open when no wall taller than the eye stands across it, or when the ground behind the first one rises over the line from the eye
  * to its top (a hill behind the houses, which shows its roads above the roofs): open is as far as roads are asked at all. A wall the eye stands in
  * (its own house, a window) is no wall. What is past the scenery somebody placed or surveyed is not known, and is open: only the walls of the decor
- * close anything.
+ * close anything. And no direction reaches further than a road stays thick enough to be seen at all (see THINNEST_RAD), which depends on how high
+ * the eye is over the ground there.
  */
 export class RoadsSeen {
   /** How many directions are looked along: a degree apart, under two metres between two of them at a hundred. */
@@ -35,6 +36,18 @@ export class RoadsSeen {
   static readonly STEP_M = 10
   /** How far round the eye minor ways are wanted (see RoadWay.minor): the drives and the alleys of the block, not those of the whole town. */
   static readonly MINOR_NEAR_M = 200
+  /**
+   * The width a road is seen by, metres: a wide one, four lanes. A road narrower than that is drawn as far, and is only fainter there; a road wider
+   * (a motorway) is the rare one that would be seen a little further.
+   */
+  static readonly ROAD_WIDTH_M = 14
+  /**
+   * The thinnest a road may look and still be seen, radians: a quarter of a pixel of a picture 60 degrees wide and 2 600 pixels across, a third of
+   * one through a lens of 20 degrees on 1 000. A flat road is seen across, foreshortened by how low the eye is over it: ROAD_WIDTH_M × h / d² for
+   * an eye h over the ground it is at d of, so 470 m away for an eye 1.6 m up and 710 m for one at a first-floor window, where the roads were asked
+   * 1.5 km round any eye (see TerrainReach.ROADS_SEEN_M), in a town a thousand ways nobody could see.
+   */
+  static readonly THINNEST_RAD = 1e-4
 
   private constructor(
     /** How far the ground is seen along each direction, the first due north and the next ones clockwise (east of it), metres. */
@@ -56,7 +69,6 @@ export class RoadsSeen {
     const reach = new Float32Array(RoadsSeen.RAYS).fill(maxM)
     const blocking = walls.filter(wall => wall.topY > eyeY && Math.hypot(wall.x, wall.z) - wall.halfAlongM - wall.halfAcrossM < maxM
       && !RoadsSeen.inside(wall, 0, 0))
-    if (blocking.length === 0) return new RoadsSeen(reach, maxM)
     for (let ray = 0; ray < RoadsSeen.RAYS; ray++) {
       const angle = ray * 2 * Math.PI / RoadsSeen.RAYS
       const dx = Math.sin(angle)
@@ -70,7 +82,8 @@ export class RoadsSeen {
           top = wall.topY
         }
       }
-      if (hit < maxM && !(groundY && RoadsSeen.risesOver(groundY, dx, dz, eyeY, hit, top, maxM))) reach[ray] = hit
+      const open = Math.min(maxM, RoadsSeen.thickEnough(groundY, dx, dz, eyeY, maxM))
+      reach[ray] = hit < open && !(groundY && RoadsSeen.risesOver(groundY, dx, dz, eyeY, hit, top, open)) ? hit : open
     }
     return new RoadsSeen(reach, maxM)
   }
@@ -183,6 +196,28 @@ export class RoadsSeen {
       if (far < near) return undefined
     }
     return near
+  }
+
+  /**
+   * How far along (dx, dz) a road on the ground still looks THINNEST_RAD thick or more (see ROAD_WIDTH_M), as far as `maxM`: the last place it does,
+   * read every STEP_M, and one step past it. Seen across, a strip of the ground looks as thick as it is wide times the sine of the angle the sight
+   * line makes with it, which is the eye's height over it by its distance, and more where the ground rises towards the far side (a slope facing
+   * the eye). On flat ground, without `groundY`, that is the distance itself.
+   */
+  private static thickEnough(groundY: ((x: number, z: number) => number) | undefined, dx: number, dz: number, eyeY: number, maxM: number): number {
+    const width = RoadsSeen.ROAD_WIDTH_M
+    const thinnest = RoadsSeen.THINNEST_RAD
+    if (!groundY) return Math.sqrt(width * Math.max(eyeY, 0) / thinnest) + RoadsSeen.STEP_M
+    let seenTo = 0
+    let before = groundY(0, 0)
+    for (let distance = RoadsSeen.STEP_M; distance <= maxM; distance += RoadsSeen.STEP_M) {
+      const ground = groundY(dx * distance, dz * distance)
+      const facing = (eyeY - ground) / distance + (ground - before) / RoadsSeen.STEP_M
+      // Over the eye or under it: a hillside above it is looked up at, and seen where it faces the eye.
+      if (width * facing / distance >= thinnest) seenTo = distance
+      before = ground
+    }
+    return seenTo + RoadsSeen.STEP_M
   }
 
   /** Whether, past a wall `hit` metres off along (dx, dz) whose top is at `top`, the ground rises over the line from the eye to that top. */
