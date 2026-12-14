@@ -38,6 +38,7 @@ try {
         ${(process.env.LIB || "").startsWith("/src/") ? 'await import("/@vite/env");' : ""}
         const lib = await import("${process.env.LIB || "/lib/rr0-scene.mjs"}"); lib.registerScene?.();
         await customElements.whenDefined("rr0-scene");
+        ${process.env.CLOUD_SCALE && (process.env.LIB || "").startsWith("/src/") ? `(await import("/src/render3d/VolumetricClouds.ts")).CloudPicture.scale = ${Number(process.env.CLOUD_SCALE)};` : ""}
         const scene = document.getElementById("s"); window.scene = scene;
         await scene.loadFromSrc("/demo-data/${demo}.json");
         window.ready = true;
@@ -66,12 +67,18 @@ try {
       const ext = gl.getExtension("EXT_disjoint_timer_query_webgl2")
       if (!ext) return { error: "no GPU timer" }
       const frame = () => new Promise(res => requestAnimationFrame(res))
+      // A still frame drawn again must march its clouds each time, as a played one does: their pictures are forgotten before each drawing
+      // (see CloudPicture.forget), or the clouds would be timed as free.
+      const draw = () => {
+        r.scene.traverse(o => o.userData.cloudPicture?.forget())
+        r.renderOnce()
+      }
       const timeDraws = async () => {
-        for (let i = 0; i < 8; i++) { r.renderOnce(); await frame() }
+        for (let i = 0; i < 8; i++) { draw(); await frame() }
         const queries = []
         for (let i = 0; i < draws; i++) {
           const q = gl.createQuery(); gl.beginQuery(ext.TIME_ELAPSED_EXT, q)
-          r.renderOnce()
+          draw()
           gl.endQuery(ext.TIME_ELAPSED_EXT); queries.push(q)
           await frame()
         }

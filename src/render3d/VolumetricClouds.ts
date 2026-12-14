@@ -1,4 +1,6 @@
-import { BackSide, Color, Data3DTexture, LinearFilter, Mesh, RedFormat, RepeatWrapping, ShaderMaterial, SphereGeometry, Vector3 } from "three"
+import { AlwaysDepth, BackSide, Color, Data3DTexture, DepthTexture, HalfFloatType, LessEqualDepth, LinearFilter, Mesh, NearestFilter, NoBlending, RedFormat,
+  RepeatWrapping, Scene, ShaderMaterial, SphereGeometry, Vector3, Vector4, WebGLRenderTarget } from "three"
+import type { Camera, WebGLRenderer } from "three"
 import type { CloudInstance, CloudLayer } from "../engine/model/CloudLayer.js"
 import { cloudInstanceStands, MAX_LENTICULAR_PLATES } from "../engine/model/CloudLayer.js"
 import { LightPollutionAround } from "../engine/atmosphere/LightPollutionAround.js"
@@ -465,15 +467,187 @@ void main() {
     }
   }
   float alpha = 1.0 - transmission;
-  if (alpha < 0.002) discard;
-  gl_FragColor = vec4(radiance / max(0.001, 1.0 - transmission), alpha);
+  // Into the deck's small picture (see CloudPicture), the light times its cover: what a picture read between its pixels must hold, for the
+  // edge of a cloud not to be mixed with the black of the clear sky beside it.
+  gl_FragColor = alpha < 0.002 ? vec4(0.0) : vec4(radiance, alpha);
 #ifdef CLOUDS_BELOW_EYE
   // Where the cloud is, not where its shell is: looking down, the ground under a cloud is behind it however near the shell's radius says.
   // Never deeper than the shell, which the bodies of the sky stand behind.
   vec4 cloudClip = projectionMatrix * viewMatrix * vec4(cameraPosition + dir * max(firstM, 1.0), 1.0);
-  gl_FragDepth = min(gl_FragCoord.z, 0.5 * cloudClip.z / cloudClip.w + 0.5);
+  gl_FragDepth = firstM > 0.0 ? min(gl_FragCoord.z, 0.5 * cloudClip.z / cloudClip.w + 0.5) : gl_FragCoord.z;
 #endif
 }`
+
+/** Lays a deck's small picture (see CloudPicture) over the scene, on the deck's own shell: where it is in the scene's order, hidden by what
+ * the shell is hidden by. */
+const PICTURE_FRAGMENT = `precision highp float;
+uniform sampler2D cloudPicture;
+// The part of the drawing the camera's view fills, in its pixels: where it starts and how wide and high it is.
+uniform vec4 pictureView;
+#ifdef CLOUDS_BELOW_EYE
+uniform sampler2D cloudDepth;
+#endif
+void main() {
+  vec2 uv = (gl_FragCoord.xy - pictureView.xy) / pictureView.zw;
+  vec4 cloud = texture2D(cloudPicture, uv);
+  if (cloud.a < 0.002) discard;
+  gl_FragColor = vec4(cloud.rgb / cloud.a, cloud.a);
+#ifdef CLOUDS_BELOW_EYE
+  gl_FragDepth = min(gl_FragCoord.z, texture2D(cloudDepth, uv).r);
+#endif
+}`
+
+/**
+ * A deck's march, drawn apart into a small picture of the camera's view, which the deck then lays over the scene (PICTURE_FRAGMENT).
+ *
+ * WHY. The march is what a frame costs: at every pixel of the sky, some fifty readings of the field and three more towards the Sun for each
+ * that found cloud (183 of the 194 ms of the clouds' test sky at 2.7 million pixels). A cloud has nothing as fine as a pixel to show: what
+ * its field holds finest is fifty metres across, a third of a degree at ten kilometres, and what is further is averaged on purpose (see
+ * `distant`). Marched at half the pixels each way and read between them, the picture is the same cloud at a quarter of the cost.
+ *
+ * Its order among the scene's draws, what hides it and what it hides are untouched: the deck's shell is still drawn where it was, with the
+ * same blending, and only reads the picture. The picture is drawn when the shell is about to be (onBeforeRender), through the camera the
+ * shell is drawn through, so every way the scene is drawn gets its own: the eye's widened view, each face of a wide field's cube, a
+ * reflection's probe. Drawn once for the draws that look through the same camera at the same deck: the stars' cover (see PointLayerPass)
+ * reads the picture the frame was drawn with.
+ */
+export class CloudPicture {
+  /** Pixels of the picture, as a share of the drawing's, on each side. */
+  static scale = 0.5
+  private readonly scene = new Scene()
+  private readonly marcher: Mesh<SphereGeometry, ShaderMaterial>
+  private target?: WebGLRenderTarget
+  /** What the picture was last drawn of (see stateOf), and what it is asked for now. */
+  private drawn = new Float32Array(0)
+  private drawnCount = -1
+  private asked = new Float32Array(1024)
+  private readonly view = new Vector4()
+  private readonly scissor = new Vector4()
+  private readonly clearColour = new Color()
+
+  constructor(private readonly shell: Mesh<SphereGeometry, ShaderMaterial>, readonly march: ShaderMaterial) {
+    this.marcher = new Mesh(shell.geometry, march)
+    this.marcher.frustumCulled = false
+    this.marcher.matrixAutoUpdate = false
+    this.scene.add(this.marcher)
+    this.scene.matrixAutoUpdate = false
+    // How a measurement finds it (see forget).
+    shell.userData.cloudPicture = this
+    shell.onBeforeRender = (renderer, _scene, camera, _geometry, material) => {
+      // Drawn with something else than its own material (a pass that overrides them all), the shell reads no picture.
+      if (material === shell.material) this.draw(renderer, camera)
+    }
+  }
+
+  /** Whether the deck's fragments say their own depth (see CloudDepth): the march then writes it into the picture's. */
+  set below(below: boolean) {
+    CloudDepth.below(this.march, below)
+    CloudDepth.below(this.shell.material, below)
+    this.march.depthTest = this.march.depthWrite = below
+    this.march.depthFunc = below ? AlwaysDepth : LessEqualDepth
+  }
+
+  private draw(renderer: WebGLRenderer, camera: Camera): void {
+    const drawing = renderer.getRenderTarget()
+    renderer.getCurrentViewport(this.view)
+    const scissored = drawing ? drawing.scissorTest : renderer.getScissorTest()
+    if (drawing) this.scissor.copy(drawing.scissor)
+    else renderer.getScissor(this.scissor).multiplyScalar(renderer.getPixelRatio())
+    const width = Math.max(1, Math.ceil(this.view.z * CloudPicture.scale)), height = Math.max(1, Math.ceil(this.view.w * CloudPicture.scale))
+    const uniforms = this.shell.material.uniforms
+    uniforms.pictureView.value.copy(this.view)
+    const count = this.stateOf(camera, scissored)
+    const target = this.target
+    if (target && target.width >= width && target.height >= height && count === this.drawnCount && CloudPicture.same(this.asked, this.drawn, count)) return
+    if (!target) {
+      this.target = new WebGLRenderTarget(width, height, { type: HalfFloatType, depthBuffer: true })
+      this.target.depthTexture = new DepthTexture(width, height)
+      this.target.depthTexture.minFilter = this.target.depthTexture.magFilter = NearestFilter
+      uniforms.cloudPicture.value = this.target.texture
+      uniforms.cloudDepth.value = this.target.depthTexture
+    } else if (target.width !== width || target.height !== height) target.setSize(width, height)
+    const picture = this.target!
+    picture.scissorTest = scissored
+    if (scissored) {
+      // The part of the view that is asked for, and a pixel round it for what is read between two.
+      const kx = width / this.view.z, ky = height / this.view.w
+      const x0 = Math.max(0, Math.floor((this.scissor.x - this.view.x) * kx) - 1), y0 = Math.max(0, Math.floor((this.scissor.y - this.view.y) * ky) - 1)
+      const x1 = Math.min(width, Math.ceil((this.scissor.x + this.scissor.z - this.view.x) * kx) + 1)
+      const y1 = Math.min(height, Math.ceil((this.scissor.y + this.scissor.w - this.view.y) * ky) + 1)
+      picture.scissor.set(x0, y0, Math.max(0, x1 - x0), Math.max(0, y1 - y0))
+    }
+    // The shell's place in the world, into `matrix`: three works the world's out again from it.
+    this.marcher.matrix.copy(this.shell.matrixWorld)
+    this.marcher.matrixWorldNeedsUpdate = true
+    const face = renderer.getActiveCubeFace(), level = renderer.getActiveMipmapLevel()
+    const autoClear = renderer.autoClear, shadows = renderer.shadowMap.autoUpdate
+    const alpha = renderer.getClearAlpha()
+    renderer.getClearColor(this.clearColour)
+    renderer.autoClear = false
+    renderer.shadowMap.autoUpdate = false
+    renderer.setRenderTarget(picture)
+    renderer.setClearColor(0x000000, 0)
+    renderer.clear(true, true, false)
+    renderer.render(this.scene, camera)
+    renderer.setClearColor(this.clearColour, alpha)
+    renderer.autoClear = autoClear
+    renderer.shadowMap.autoUpdate = shadows
+    renderer.setRenderTarget(drawing, face, level)
+    if (this.drawn.length !== this.asked.length) this.drawn = new Float32Array(this.asked.length)
+    this.drawn.set(this.asked)
+    this.drawnCount = count
+  }
+
+  /**
+   * Writes into `asked` everything the picture depends on, and says how many numbers that is: the camera, the shell's place, the part of
+   * the view asked for, and every number the march is given. Compared with what the picture was drawn of, rather than counting on every
+   * setter of a uniform to say it changed something: the uniforms are public, and set from several places.
+   */
+  private stateOf(camera: Camera, scissored: boolean): number {
+    let n = 0
+    const put = (value: number) => {
+      if (n >= this.asked.length) {
+        const longer = new Float32Array(this.asked.length * 2)
+        longer.set(this.asked)
+        this.asked = longer
+      }
+      this.asked[n++] = value
+    }
+    const putAll = (values: ArrayLike<number>) => { for (let i = 0; i < values.length; i++) put(values[i]) }
+    const putValue = (value: unknown) => {
+      if (typeof value === "number") put(value)
+      else if (value instanceof Vector3) { put(value.x); put(value.y); put(value.z) }
+      else if (value instanceof Color) { put(value.r); put(value.g); put(value.b) }
+      else if (value instanceof Float32Array) putAll(value)
+      else if (Array.isArray(value)) value.forEach(putValue)
+    }
+    putAll(camera.projectionMatrix.elements)
+    putAll(camera.matrixWorld.elements)
+    putAll(this.shell.matrixWorld.elements)
+    put(this.march.defines?.CLOUDS_BELOW_EYE !== undefined ? 1 : 0)
+    put(scissored ? 1 : 0)
+    if (scissored) { put(this.scissor.x - this.view.x); put(this.scissor.y - this.view.y); put(this.scissor.z / this.view.z); put(this.scissor.w / this.view.w) }
+    for (const uniform of Object.values(this.march.uniforms)) putValue(uniform.value)
+    return n
+  }
+
+  /** Has the picture drawn again whatever it holds: what times the march itself on a still frame drawn again and again, which would
+   * otherwise keep its picture (see scripts/perf/gpu-breakdown.mjs). */
+  forget(): void {
+    this.drawnCount = -1
+  }
+
+  private static same(a: Float32Array, b: Float32Array, count: number): boolean {
+    for (let i = 0; i < count; i++) if (a[i] !== b[i]) return false
+    return true
+  }
+
+  dispose(): void {
+    this.target?.depthTexture?.dispose()
+    this.target?.dispose()
+    this.march.dispose()
+  }
+}
 
 /** Generate a namespaced transmission function using exactly the displayed density field.
  * A finite distance stops sampling at a phenomenon; clouds behind it cannot hide it.
@@ -541,11 +715,18 @@ export class VolumetricCloudLayer {
       lightSharpness: { value: new Array<number>(MAX_CLOUD_LIGHTS).fill(1) },
       lightIntensity: { value: Array.from({ length: MAX_CLOUD_LIGHTS }, () => new Vector3()) }
     }
-    const material = new ShaderMaterial({ uniforms: this.uniforms, vertexShader: VERTEX, fragmentShader: FRAGMENT,
-      transparent: true, depthWrite: false, depthTest: true, side: BackSide })
+    // The march is drawn apart, into a small picture the shell lays over the scene (see CloudPicture).
+    const march = new ShaderMaterial({ uniforms: this.uniforms, vertexShader: VERTEX, fragmentShader: FRAGMENT,
+      blending: NoBlending, depthWrite: false, depthTest: false, side: BackSide })
+    const material = new ShaderMaterial({
+      uniforms: { cloudPicture: { value: null }, cloudDepth: { value: null }, pictureView: { value: new Vector4(0, 0, 1, 1) } },
+      vertexShader: VERTEX, fragmentShader: PICTURE_FRAGMENT, transparent: true, depthWrite: false, depthTest: true, side: BackSide })
     this.mesh = new Mesh(new SphereGeometry(radius, 32, 16), material)
     this.mesh.frustumCulled = false
+    this.picture = new CloudPicture(this.mesh, march)
   }
+
+  private readonly picture: CloudPicture
 
   /** `instance` makes this deck one individual cloud of `layer`'s field; `holes` are the individual
    * clouds a LAYER's deck leaves room for, each drawn by a deck of its own. */
@@ -577,7 +758,7 @@ export class VolumetricCloudLayer {
     u.seedOffset.value.set((seed % 97) / 97, (seed % 61) / 61, (seed % 37) / 37)
     // An individual cloud stands whatever its layer's cover, nought included.
     this.mesh.visible = u.density.value > 0 && (instance !== undefined || u.coverage.value > 0)
-    CloudDepth.below(this.mesh.material, layer.baseM < eyeM)
+    this.picture.below = layer.baseM < eyeM
   }
 
   /**
@@ -796,5 +977,6 @@ export class VolumetricCloudLayer {
     this.mesh.removeFromParent()
     this.mesh.geometry.dispose()
     this.mesh.material.dispose()
+    this.picture.dispose()
   }
 }
