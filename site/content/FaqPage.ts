@@ -131,7 +131,7 @@ export class FaqPage implements SitePage {
         something that was not in the event, and their memory can take it in, after which they can no longer tell it from what
         they saw (the misinformation effect, established by Elizabeth Loftus). This is why specialists in interviewing witnesses
         keep to gathering the account, in an interview that suggests nothing. UFO@home is therefore used in that order: the
-        witness's account first, gathered without any picture; the reconstruction next, by the investigator, to test that account
+        witness's account first, gathered without showing them anything (what they draw themselves is part of it); the reconstruction next, by the investigator, to test that account
         against the sky, the place and the hypotheses. If it is shown to the witness, it is only once their testimony has been
         gathered, and what they say of it is a new interview, kept apart from what they said before.</p>
       <p>The project began in 2003 as a Java applet. It was rewritten from scratch in TypeScript in
@@ -476,7 +476,7 @@ export class FaqPage implements SitePage {
         apporter ce qui n'était pas dans l'événement, et son souvenir peut l'intégrer sans qu'il puisse ensuite le distinguer de ce
         qu'il a vu (l'effet de désinformation, établi par Elizabeth Loftus). C'est pourquoi les spécialistes de l'audition de témoins
         s'en tiennent à recueillir le récit, par un entretien qui ne suggère rien. UFO@home s'utilise donc dans cet ordre : le récit
-        du témoin d'abord, recueilli sans aucune image ; la reconstitution ensuite, par l'enquêteur, pour confronter ce récit au
+        du témoin d'abord, recueilli sans rien lui montrer (ce qu'il dessine lui-même, en revanche, en fait partie) ; la reconstitution ensuite, par l'enquêteur, pour confronter ce récit au
         ciel, au lieu et aux hypothèses. Si on la montre au témoin, ce n'est qu'une fois son témoignage recueilli, et ce qu'il en dit
         est une nouvelle interview, gardée à part de ses déclarations d'avant.</p>
       <p>Le projet est né en 2003 sous forme d'applet Java. Il a été réécrit intégralement en
@@ -831,7 +831,7 @@ export class FaqPage implements SitePage {
         representación es aportarle algo que no estaba en el suceso, y su recuerdo puede integrarlo sin que luego pueda distinguirlo
         de lo que vio (el efecto de desinformación, establecido por Elizabeth Loftus). Por eso los especialistas en entrevistar
         testigos se limitan a recoger el relato, con una entrevista que no sugiere nada. UFO@home se usa, pues, en este orden: primero
-        el relato del testigo, recogido sin ninguna imagen; después la reconstrucción, por el investigador, para confrontar ese relato
+        el relato del testigo, recogido sin mostrarle nada (lo que él mismo dibuja, en cambio, forma parte de él); después la reconstrucción, por el investigador, para confrontar ese relato
         con el cielo, el lugar y las hipótesis. Si se le muestra al testigo, es solo una vez recogido su testimonio, y lo que diga de
         ella es una nueva entrevista, guardada aparte de sus declaraciones anteriores.</p>
       <p>El proyecto empezó en 2003 como un applet Java. Se reescribió desde cero en TypeScript en
@@ -1170,7 +1170,7 @@ export class FaqPage implements SitePage {
         significa portargli qualcosa che non era nell'evento, e il suo ricordo può integrarlo senza che poi possa distinguerlo da ciò
         che ha visto (l'effetto di disinformazione, stabilito da Elizabeth Loftus). Per questo gli specialisti dell'audizione dei
         testimoni si limitano a raccogliere il racconto, con un'intervista che non suggerisce nulla. UFO@home si usa quindi in
-        quest'ordine: prima il racconto del testimone, raccolto senza alcuna immagine; poi la ricostruzione, da parte
+        quest'ordine: prima il racconto del testimone, raccolto senza mostrargli nulla (ciò che disegna lui stesso, invece, ne fa parte); poi la ricostruzione, da parte
         dell'investigatore, per confrontare quel racconto con il cielo, il luogo e le ipotesi. Se la si mostra al testimone, è solo
         una volta raccolta la sua testimonianza, e ciò che ne dice è una nuova intervista, tenuta separata dalle sue dichiarazioni
         precedenti.</p>
