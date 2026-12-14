@@ -182,6 +182,17 @@
    }
   },
   {
+   "title": "Un laser vert de 8,5 km traverse le ciel de Paris ce dimanche soir",
+   "url": "https://www.instagram.com/reel/Dg6FFG9I3Yt/",
+   "authors": [
+    "Rémy Buisine"
+   ],
+   "publication": {
+    "publisher": "Brut",
+    "time": "2026-12-14"
+   }
+  },
+  {
    "title": "LiDAR HD, canopy height model and classification (the trees, the heights and the roofs of what stands round the spot), flown 2023-03-01",
    "url": "https://geoservices.ign.fr/lidarhd",
    "publication": {
@@ -229,9 +240,13 @@
       "lat": 48.805055,
       "lng": 2.231171,
       "altitudeM": {
-       "value": 172.5,
-       "basis": "assumed",
-       "rationale": "The photograph of the building shows the beam leaving a window of its top floor, under the dome, on the side facing Paris: the east face of the Grande Coupole, about 12.5 m above the ground, which is at 160 m (IGN RGE ALTI)."
+       "value": 162,
+       "basis": "stated",
+       "rationale": "Brut's report of the second shot (13 December 2026) gives the beam leaving Meudon at 162 m; its footage shows it coming out of a window of the floor at the level of the terrace, on the pedimented face of the Grande Coupole, some 2 m above the ground, which is at 160 m (IGN RGE ALTI).",
+       "source": {
+        "document": "Buisine, R. : « Un laser vert de 8,5 km traverse le ciel de Paris ce dimanche soir », Brut, 2026-12-14",
+        "url": "https://www.instagram.com/reel/Dg6FFG9I3Yt/"
+       }
       }
      },
      {
@@ -240,7 +255,7 @@
       "altitudeM": {
        "value": 88,
        "basis": "assumed",
-       "rationale": "The Arago dome stands on the roof of the Perrault building, some 25 m above the ground of the Paris Observatory, which is at 63 m (IGN RGE ALTI)."
+       "rationale": "The Arago dome stands on the roof of the Perrault building, some 25 m above the ground of the Paris Observatory, which is at 63 m (IGN RGE ALTI). Brut's report gives the mirror on the dome at 64 m, which is that ground, not a roof: kept as assumed until a source settles it."
       }
      }
     ],
