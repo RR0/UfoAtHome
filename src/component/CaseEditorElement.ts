@@ -40,6 +40,7 @@ import { fromSightingJson } from "../engine/persistence/sightingJson.js"
 import type { Sighting } from "../engine/model/Sighting.js"
 import type { InterviewEditorElement, InterviewEvent } from "./InterviewEditorElement.js"
 import { InlineTitle } from "./InlineTitle.js"
+import { AddMenu } from "./AddMenu.js"
 import type { SightingFileEditor } from "./SightingFileEditor.js"
 import type { SightingEditorMessages } from "./messages/SightingEditorMessages.js"
 import { register as registerSightingEditor, CASE_OBSERVATION_EVENT } from "./SightingEditorElement.js"
@@ -137,6 +138,7 @@ const TEMPLATE = `
   .recording-id-error { margin: .2em 0; }
   ${MessageStyle.rules([".file-note"], [], ["#dialog-error", ".recording-id-error"])}
   ${ElementList.CSS}
+  ${AddMenu.CSS}
   /* ---- The design handoff's look (design_handoff_editeurs_ufoathome, §2 and §4) ---- */
   :host {
     ${EditorTheme.TOKENS}
@@ -1468,7 +1470,8 @@ export class CaseEditorElement extends HTMLElement {
   private async followToObservation(target: { sighting?: string, at: number, quote?: string }): Promise<void> {
     const session = this.session
     if (!session) return
-    const track = session.tracks.find(candidate => candidate.kind === "observer" && (candidate.event.id ?? session.proposedId(candidate)) === target.sighting)
+    // An observation, or a reading shown to the witness (see InterviewSegment.shows); the first observation when the target names none of them.
+    const track = session.tracks.find(candidate => (candidate.event.id ?? session.proposedId(candidate)) === target.sighting)
       ?? session.tracks.find(candidate => candidate.kind === "observer")
     if (!track) return
     const from = this.currentInterview
@@ -1910,13 +1913,22 @@ export class CaseEditorElement extends HTMLElement {
     tools.className = "event-tools"
     // Only a recording is cloned or frozen: an interview is neither, since hearing the witness again is holding another one.
     if (item.track) {
-      const copy = document.createElement("button")
-      copy.type = "button"
-      copy.className = "icon-btn event-tool event-copy"
-      copy.innerHTML = Icons.COPY
-      copy.title = m.cloneEvent
-      copy.setAttribute("aria-label", m.cloneEvent)
-      copy.addEventListener("click", () => void this.cloneFromList(index))
+      // What can be made of it: a copy to carry on with, a reading of it, an interview to show it to the witness.
+      const more = document.createElement("button")
+      more.type = "button"
+      more.className = "icon-btn event-tool event-more"
+      more.innerHTML = Icons.PLUS
+      more.title = m.eventMore
+      more.setAttribute("aria-label", m.eventMore)
+      tools.append(more)
+      const menu = new AddMenu(more, `event-more-${index}`, kind => void this.addFromCard(index, kind as "clone" | "reading" | "presentation"),
+        kind => `event-more-${index}-${kind}`)
+      const observer = item.track.kind === "observer"
+      menu.setKinds([
+        { value: "clone", label: m.cloneChoice },
+        { value: "reading", label: m.readThisEvent, hidden: !observer },
+        { value: "presentation", label: m.presentEvent }
+      ])
       const freeze = document.createElement("button")
       freeze.type = "button"
       freeze.className = "icon-btn event-tool event-freeze"
@@ -1928,7 +1940,7 @@ export class CaseEditorElement extends HTMLElement {
       freeze.setAttribute("aria-pressed", String(sealed))
       freeze.disabled = shown
       freeze.addEventListener("click", () => void this.toggleFrozen(index))
-      tools.append(copy, freeze)
+      tools.append(freeze)
     }
     const remove = document.createElement("button")
     remove.type = "button"
@@ -2067,6 +2079,30 @@ export class CaseEditorElement extends HTMLElement {
     this.refreshRow()
     const to = (this.items(session) as { track?: CaseTrack }[]).findIndex(other => other.track === clone)
     if (to >= 0) this.openEvent(to)
+  }
+
+  /**
+   * What the "+" of an event's card adds: a copy of it, a reading of it (the dialog asking the rest, set on this observation), or an interview
+   * that shows it to the witness, once frozen (see CaseSession.addPresentation).
+   */
+  private async addFromCard(index: number, kind: "clone" | "reading" | "presentation"): Promise<void> {
+    const session = this.session
+    const track = session ? (this.items(session) as { track?: CaseTrack }[])[index]?.track : undefined
+    if (!session || !track) return
+    if (kind === "clone") return this.cloneFromList(index)
+    if (kind === "reading") {
+      this.askAdd()
+      ;(this.byId("kind") as HTMLSelectElement).value = "reading"
+      ;(this.byId("of") as HTMLSelectElement).value = String(session.tracks.indexOf(track))
+      this.syncSourceFields()
+      return
+    }
+    // What is on screen of it is written back before it is frozen, as freezing it from its padlock does.
+    if (this.current === track) this.commit()
+    const label = this.labelOf(track, session.tracks.indexOf(track))
+    const interview = session.addPresentation(track, this.today(), this.messages.presentationTitle.replace("{title}", label), this.language)
+    this.refreshRow()
+    await this.showInterview(interview)
   }
 
   /** Freezes the event of the list, or thaws it: what rests on a reconstruction stays true only while that reconstruction does not move. */

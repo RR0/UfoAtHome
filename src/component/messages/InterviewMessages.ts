@@ -11,10 +11,19 @@ export interface InterviewMessages extends InputFileMessages {
   /** The witness it was held with: one of the case's observers. */
   witness: string
   witnessNone: string
-  /** The reconstructions shown to the witness during the interview (see CaseEventJson.shows): the label, what it is, and why one not frozen cannot be chosen. */
+  /**
+   * Showing the witness a reconstruction in a turn of its own (see InterviewSegment.shows): the label, what it does, why one not frozen cannot be
+   * chosen and what it is then marked, what is said with none frozen, the part shown, the button, and a time that says none.
+   */
   shows: string
   showsHint: string
   showsUnsealed: string
+  showsToFreeze: string
+  showsNone: string
+  showFrom: string
+  showTo: string
+  showAdd: string
+  showTimeInvalid: string
   /** What the interview established. */
   summary: string
   /** The interview's transcript file, when the case gives one. */
@@ -26,6 +35,12 @@ export interface InterviewMessages extends InputFileMessages {
   /** The third group: the interview read as a dialogue, who said what. */
   exchangesTab: string
   exchangesEmpty: string
+  /** A turn that shows the witness something (see InterviewSegment.shows): said so, which part (`{from}`, `{to}`, as times), and where it leads. */
+  shownLabel: string
+  shownWhole: string
+  shownFrom: string
+  shownPart: string
+  shownGo: string
   /** What stands in the place of a passage taken out of the published transcript. */
   redacted: string
   /** A colon as the language writes one between a heading and what follows it (French puts a no-break space before it). */

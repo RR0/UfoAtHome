@@ -7,7 +7,7 @@ import type { UfoLanguage } from "./messages/index.js"
 import type { InterviewMessages } from "./messages/InterviewMessages.js"
 import { INTERVIEW_SEEK_EVENT } from "./interviewEvents.js"
 import { InterviewFile } from "../engine/persistence/interviewJson.js"
-import type { InterviewAttachment, InterviewSegment, InterviewJson, InterviewSightingRef } from "../engine/persistence/interviewJson.js"
+import type { InterviewAttachment, InterviewSegment, InterviewJson, InterviewShown, InterviewSightingRef } from "../engine/persistence/interviewJson.js"
 import { InterviewAttachments } from "../engine/persistence/InterviewAttachments.js"
 import { PlayerIcons } from "./PlayerIcons.js"
 
@@ -46,6 +46,11 @@ rr0-interview .bar:hover::after, rr0-interview .bar:focus::after { display: bloc
 rr0-interview .turn .files { display: flex; flex-wrap: wrap; gap: .5em; margin: .3em 0; }
 rr0-interview .turn .file { display: inline-flex; flex-direction: column; gap: .2em; max-width: min(100%, 24em); font-size: .85em; overflow-wrap: anywhere; color: inherit; }
 rr0-interview .turn .file img { display: block; max-width: 100%; max-height: 33vh; object-fit: contain; border-radius: 4px; background: #fff; }
+/* What a turn shows the witness, framed apart from what is said: a reconstruction (its part played, which goes there), a picture, a video. */
+rr0-interview .turn .shown { display: flex; flex-wrap: wrap; align-items: center; gap: .35em .5em; margin: .3em 0; padding: .3em .5em; font-size: .9em;
+  border: 1px dashed var(--rr0-interview-line); border-radius: 6px; }
+rr0-interview .turn .shown .shown-label { font-weight: 600; }
+rr0-interview .turn .shown video { display: block; max-width: 100%; max-height: 33vh; border-radius: 4px; }
 rr0-interview .turn .refs { display: flex; flex-wrap: wrap; gap: .25em; }
 rr0-interview .turn .ref { font: inherit; font-size: .8em; cursor: pointer; border: 1px solid var(--rr0-interview-line); border-radius: 999px; background: transparent; color: inherit;
   padding: 0 .35em; font-variant-numeric: tabular-nums; white-space: nowrap; display: inline-flex; align-items: center; gap: .15em; }
@@ -316,6 +321,10 @@ export class InterviewElement extends HTMLElement {
         turn.append(who, said)
       }
       if (segment.files?.length && !segment.redacted) turn.append(this.given(segment.files))
+      if (segment.shows && !segment.redacted) {
+        turn.classList.add("shows")
+        turn.append(this.shownBlock(segment.shows, segment))
+      }
       if (segment.refs?.length) {
         const refs = document.createElement("div")
         refs.className = "refs"
@@ -334,6 +343,56 @@ export class InterviewElement extends HTMLElement {
       this.blocks.set(index, turn)
     })
     this.turns.replaceChildren(...interventions)
+  }
+
+  /**
+   * What the host calls a case event a turn shows (an observation, a reading), for the reader to name it rather than give its id: the case
+   * knows its titles, the interview does not.
+   */
+  shownName?: (id: string) => string | undefined
+
+  /**
+   * What a turn shows the witness (see InterviewSegment.shows): said to be shown, then what. A reconstruction is named, and the part of it played
+   * goes there, as a passage that tells of a moment does; a picture is shown, a video is played from where it was.
+   */
+  private shownBlock(shown: InterviewShown, segment: InterviewSegment): HTMLElement {
+    const m = this.messages
+    const block = document.createElement("div")
+    block.className = "shown"
+    const label = document.createElement("span")
+    label.className = "shown-label"
+    label.textContent = m.shownLabel
+    block.append(label)
+    const part = shown.from === undefined && shown.to === undefined ? m.shownWhole
+      : shown.to === undefined ? m.shownFrom.replace("{from}", InterviewFile.clock(shown.from ?? 0))
+        : m.shownPart.replace("{from}", InterviewFile.clock(shown.from ?? 0)).replace("{to}", InterviewFile.clock(shown.to))
+    if (shown.event !== undefined) {
+      const name = document.createElement("span")
+      name.textContent = this.shownName?.(shown.event) ?? shown.event
+      const go = document.createElement("button")
+      go.type = "button"
+      go.className = "ref"
+      go.innerHTML = PlayerIcons.PLAY
+      go.append(part)
+      go.title = m.shownGo
+      go.addEventListener("click", () => this.seek({ sighting: shown.event, at: shown.from ?? 0 }, segment))
+      block.append(name, go)
+    } else if (shown.src !== undefined) {
+      const file: InterviewAttachment = { src: shown.src, ...(shown.type ? { type: shown.type } : {}) }
+      const video = shown.type?.startsWith("video/") || /\.(mp4|webm|mov|m4v|ogv)(\?|#|$)/i.test(shown.src)
+      if (video) {
+        const player = document.createElement("video")
+        player.controls = true
+        player.preload = "metadata"
+        // The part shown, as a media fragment: the player starts there, and stops where the witness was stopped.
+        const fragment = shown.from === undefined && shown.to === undefined ? "" : `#t=${shown.from ?? 0}${shown.to === undefined ? "" : `,${shown.to}`}`
+        player.src = InterviewAttachments.shown(file, this.base) + fragment
+        const when = document.createElement("span")
+        when.textContent = part
+        block.append(when, player)
+      } else block.append(this.given([file]))
+    }
+    return block
   }
 
   /**

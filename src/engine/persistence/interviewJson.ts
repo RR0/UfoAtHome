@@ -97,6 +97,32 @@ export interface InterviewSegment {
    * turn without its files knows what was given.
    */
   files?: InterviewAttachment[]
+  /**
+   * What this turn shows the witness, from `start` to `end` of the interview: a reconstruction of the case, or a picture or a video. A turn that
+   * shows is in the chronology of the interview as any other, so that what the witness says before seeing, while seeing and after is told apart,
+   * and so is which part they had seen: playback stopped for them to comment is a turn that ends there, their remarks, then another that goes on.
+   */
+  shows?: InterviewShown
+}
+
+/**
+ * What a turn shows the witness (see InterviewSegment.shows): a reconstruction of the case by its `event`, or a file by its `src`. Either may be
+ * shown in part, `from` and `to` seconds into it (into the observation for a reconstruction, into the video for a file); a picture has neither.
+ */
+export interface InterviewShown {
+  /**
+   * The `id` of the case event shown: an observation, or a reading of one. It has to be frozen (`sealed`) and to stay so: the witness's feedback
+   * is about what they saw.
+   */
+  event?: string
+  /** A file shown: a picture or a video, relative to the interview's own file, or a whole address. */
+  src?: string
+  /** Its media type ("image/jpeg", "video/mp4"), when `src` does not say it. */
+  type?: string
+  /** Where what was shown starts, in seconds into it. */
+  from?: number
+  /** Where it was stopped, in seconds into it. */
+  to?: number
 }
 
 /**
@@ -242,6 +268,12 @@ export class InterviewFile {
     return [json.interviewOf].flat().filter((id): id is string => typeof id === "string")
   }
 
+  /** The `id`s of the case events (observations, readings) the interview showed the witness, each once, in the order first shown. */
+  static shownEvents(json: InterviewJson | undefined): string[] {
+    const ids = (json?.segments ?? []).map(segment => segment.shows?.event).filter((id): id is string => typeof id === "string" && id !== "")
+    return [...new Set(ids)]
+  }
+
   /**
    * The passages that tell of moments of the observation `sighting`, in the order of those moments: what an observation can list at the time they
    * are about, each a link back to its segment. A reference that names no sighting is about those the interview was held with.
@@ -263,6 +295,14 @@ export class InterviewFile {
    * A length of time as it reads on a clock: `1:02:05` for an hour, `2:05` otherwise, with tenths of a second when there are. `fixed` gives it
    * the same shape whatever it is, minutes padded and tenths always there (`00:05.0`), so that times listed one under the other can be compared.
    */
+  /** What `text` says in seconds: "1:05", "65", "1:02:03", "12.5"; undefined when it is empty, NaN when it is no duration. */
+  static secondsOf(text: string): number | undefined {
+    const trimmed = text.trim().replace(",", ".")
+    if (trimmed === "") return undefined
+    if (!/^\d+(\.\d+)?$|^\d+(:\d{1,2}){1,2}(\.\d+)?$/.test(trimmed)) return NaN
+    return trimmed.split(":").reduce((total, part) => total * 60 + Number(part), 0)
+  }
+
   static clock(seconds: number, fixed = false): string {
     const tenths = Math.round(seconds * 10)
     const whole = Math.floor(tenths / 10)

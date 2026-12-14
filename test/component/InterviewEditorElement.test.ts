@@ -377,24 +377,41 @@ describe("What the summary shows is what the file holds, and the other way round
     expect(boxes(element)[0].checked).toBe(true)
   })
 
-  const shownBoxes = (element: InterviewEditorElement): HTMLInputElement[] => [...part(element, "shows").querySelectorAll<HTMLInputElement>("input[type=checkbox]")]
-
-  it("offers the case's reconstructions to say which was shown to the witness, a frozen one only, and writes it as an id or a list", async () => {
+  it("adds a turn that shows the witness a frozen reconstruction, the part played, and says it in the event as the turns do", async () => {
     const { element, changes } = await make({ ...event(), interviewOf: "qb" })
     element.reconstructions = [{ id: "qb", label: "Q. B.", sealed: true }, { id: "balloon", label: "A balloon", sealed: false }]
-    const [frozen, open] = shownBoxes(element)
-    expect([frozen.disabled, open.disabled]).toEqual([false, true])
-    toggle(frozen)
+    const root = element.shadowRoot!
+    const select = root.getElementById("show-event") as HTMLSelectElement
+    // One not frozen is listed, so that the author knows why it cannot be chosen.
+    expect([...select.options].map(option => [option.value, option.disabled])).toEqual([["qb", false], ["balloon", true]])
+    ;(root.getElementById("show-from") as HTMLInputElement).value = "0:12"
+    ;(root.getElementById("show-to") as HTMLInputElement).value = "45"
+    ;(root.getElementById("show-add") as HTMLButtonElement).click()
+    await wait(100)
     expect(element.event!.shows).toBe("qb")
-    expect(changes.map(change => change.field)).toContain("shows")
-    toggle(shownBoxes(element)[0])
-    expect(element.event).not.toHaveProperty("shows")
+    expect(changes.map(change => change.field)).toContain("transcript")
+    const json = JSON.parse(changes.filter(change => change.field === "transcript").at(-1)!.text!) as { segments: { speaker: string, shows?: unknown }[] }
+    expect(json.segments.at(-1)).toMatchObject({ speaker: "interviewer", shows: { event: "qb", from: 12, to: 45 } })
+    // In the exchanges, what was shown is said as such, by what the case calls it.
+    tabs(element)[1].click()
+    await wait(100)
+    const shown = root.querySelector<HTMLElement>("#exchanges .turn.shows .shown")!
+    expect(shown.textContent).toContain("Q. B.")
+    expect(shown.querySelector(".ref")).not.toBeNull()
   })
 
-  it("keeps a reconstruction a file says was shown, even one not frozen, so that it can be unchecked", async () => {
-    const { element } = await make({ ...event(), interviewOf: "qb", shows: "ghost" })
+  it("refuses a part shown whose times say no duration, and offers nothing to add with no frozen reconstruction", async () => {
+    const { element } = await make({ ...event(), interviewOf: "qb" })
+    element.reconstructions = [{ id: "qb", label: "Q. B.", sealed: false }]
+    const root = element.shadowRoot!
+    expect((root.getElementById("show-add") as HTMLButtonElement).disabled).toBe(true)
     element.reconstructions = [{ id: "qb", label: "Q. B.", sealed: true }]
-    expect(shownBoxes(element).map(box => [box.value, box.checked, box.disabled])).toEqual([["qb", false, false], ["ghost", true, false]])
+    const from = root.getElementById("show-from") as HTMLInputElement
+    from.value = "soon"
+    ;(root.getElementById("show-add") as HTMLButtonElement).click()
+    await wait(50)
+    expect(from.validationMessage).not.toBe("")
+    expect(element.event).not.toHaveProperty("shows")
   })
 
   it("keeps in the file a speaker for each interviewer and each witness the summary names", async () => {

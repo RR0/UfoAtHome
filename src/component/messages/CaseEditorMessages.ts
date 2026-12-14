@@ -41,7 +41,13 @@ export interface CaseEditorMessages extends InputFileMessages {
   untitledObservation: string
   deleteRecording: string
   /** What cloning an event of the case does, on the button beside its removal. */
+  /** The "+" of an event's card: what it is, then what it adds (a copy, a reading of it, an interview showing it, titled from `{title}`). */
+  eventMore: string
   cloneEvent: string
+  cloneChoice: string
+  readThisEvent: string
+  presentEvent: string
+  presentationTitle: string
   /** Freezing an event, and thawing it: on the padlock beside the clone (see CaseEventJson.sealed). */
   freezeEvent: string
   unfreezeEvent: string

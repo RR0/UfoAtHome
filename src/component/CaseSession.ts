@@ -168,6 +168,29 @@ export class CaseSession {
     return event
   }
 
+  /**
+   * Adds an interview to show the witness a reconstruction of theirs and hear their feedback: the observation, or a reading of it, is frozen,
+   * since what they say about it must stay about what they saw; the interview is held with the witness of that observation, and its transcript
+   * starts with the turn that shows it (see InterviewSegment.shows), for what they then say to follow it.
+   */
+  addPresentation(shown: CaseTrack, when: string, title?: SaidText, language?: string): CaseEventJson & { by?: AgentRef[] } {
+    const witness = shown.kind === "reading" ? this.accountOf(shown) : shown
+    this.seal(shown, true)
+    const id = this.ensureId(shown)
+    const event = this.addInterview(witness, when, title)
+    event.url = `${event.id}.json`
+    event.shows = id
+    const of = [event.interviewOf].flat().find((held): held is string => typeof held === "string")
+    const json: InterviewJson = {
+      version: 1,
+      ...(language ? { language } : {}),
+      speakers: { interviewer: { role: "interviewer" }, witness: { role: "witness", ...(of ? { of } : {}) } },
+      segments: [{ speaker: "interviewer", start: 0, end: 0, shows: { event: id } }]
+    } as InterviewJson
+    this.keepTranscript(event, `${JSON.stringify({ ...json, id: event.id, time: when, ...(of ? { interviewOf: of } : {}) }, null, 2)}\n`)
+    return event
+  }
+
   /** The transcript of an interview as edited or loaded since the case was opened; undefined when it was not, and the file at its address is the transcript. */
   transcriptText(interview: CaseEventJson): string | undefined {
     return this.transcripts.get(interview)?.text

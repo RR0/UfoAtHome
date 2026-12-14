@@ -1285,7 +1285,7 @@ describe("CaseEditorElement's events", () => {
     expect(element.caseSession!.tracks.find(track => track.kind === "reading")!.event.title).toMatchObject({ en: "A hubcap" })
   })
 
-  it("clones an event of the case, beside its removal: the copy has a file and an id of its own, reads what the original read, and opens", async () => {
+  it("clones an event of the case from its \"+\": the copy has a file and an id of its own, reads what the original read, and opens", async () => {
     const element = await open()
     await wait()
     const root = element.shadowRoot!
@@ -1293,7 +1293,7 @@ describe("CaseEditorElement's events", () => {
     const session = element.caseSession!
     expect(session.tracks).toHaveLength(2)
     // The account's clone is another account of the case, not a second file at the same address.
-    cards()[0].querySelector<HTMLButtonElement>(".event-copy")!.click()
+    cards()[0].querySelector<HTMLElement>("[id$='-clone']")!.click()
     await wait()
     expect(session.tracks).toHaveLength(3)
     const copy = session.tracks[2]
@@ -1303,7 +1303,7 @@ describe("CaseEditorElement's events", () => {
     // What the author carries on with: the copy is the one opened.
     expect(root.getElementById("event-item")!.hidden).toBe(false)
     // A reading's clone still reads the account the original read: a reading of nothing would be no reading.
-    cards().find(card => card.dataset.kind === "reading")!.querySelector<HTMLButtonElement>(".event-copy")!.click()
+    cards().find(card => card.dataset.kind === "reading")!.querySelector<HTMLElement>("[id$='-clone']")!.click()
     await wait()
     expect(session.tracks).toHaveLength(4)
     const readingCopy = session.tracks[3]
@@ -1311,6 +1311,33 @@ describe("CaseEditorElement's events", () => {
     // The same account, though the copy names it by that event's id while the original still names it by the recording's (the older form).
     expect(session.accountOf(readingCopy)).toBe(session.accountOf(session.tracks[1]))
     expect(session.accountOf(readingCopy)).toBe(session.tracks[0])
+  })
+
+  it("offers from an observation's \"+\" a reading of it, and an interview that shows it to the witness once frozen", async () => {
+    const element = await open()
+    await wait()
+    const root = element.shadowRoot!
+    const session = element.caseSession!
+    const account = root.querySelectorAll<HTMLElement>(".event-card")[0]
+    // A reading of it: the dialog, set on this observation.
+    account.querySelector<HTMLElement>("[id$='-reading']")!.click()
+    await wait()
+    expect((root.getElementById("kind") as HTMLSelectElement).value).toBe("reading")
+    expect((root.getElementById("of") as HTMLSelectElement).value).toBe("0")
+    // A reading has no reading of its own to offer.
+    const reading = [...root.querySelectorAll<HTMLElement>(".event-card")].find(card => card.dataset.kind === "reading")!
+    expect(reading.querySelector<HTMLElement>("[id$='-reading']")!.hidden).toBe(true)
+    root.querySelectorAll<HTMLElement>(".event-card")[0].querySelector<HTMLElement>("[id$='-presentation']")!.click()
+    await wait()
+    const shown = session.tracks[0]
+    expect(shown.event.sealed).toBe(true)
+    const interview = session.interviews.at(-1)!
+    expect(interview.shows).toBe(shown.event.id)
+    expect(interview.interviewOf).toBe(shown.event.id)
+    const transcript = JSON.parse(session.transcriptText(interview)!)
+    expect(transcript.segments[0]).toMatchObject({ speaker: "interviewer", shows: { event: shown.event.id } })
+    // Shown, it cannot be thawed.
+    expect(session.seal(shown, false)).toBe(false)
   })
 
   it("freezes an event: it says so, takes no edit, cannot be deleted, and comes back when thawed", async () => {
