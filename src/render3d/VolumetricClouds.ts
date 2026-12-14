@@ -237,8 +237,12 @@ float densityAt(vec3 p) {
     textureLod(noiseMap, vec3(oblique.x, SLICE + 0.37, oblique.y), 0.0).r * 0.35);
   // Subpixel distant masses converge to mean cover rather than aliasing into horizontal bands.
   float distant = smoothstep(8000.0, 40000.0, length(p));
-  float billow = mix(textureLod(noiseMap, uv * vec3(2.0, 3.0, 2.0), 0.0).r, 0.5, distant);
-  float detail = mix(textureLod(noiseMap, uv * 7.0, 0.0).r, 0.5, distant);
+  // Past 40 km both are their mean, which they are mixed into: read only short of it.
+  float billow = 0.5, detail = 0.5;
+  if (distant < 1.0) {
+    billow = mix(textureLod(noiseMap, uv * vec3(2.0, 3.0, 2.0), 0.0).r, 0.5, distant);
+    detail = mix(textureLod(noiseMap, uv * 7.0, 0.0).r, 0.5, distant);
+  }
   // A lenticular is no piece of the field: a lens, its thickness falling off to a sharp rim (rho, the distance from its
   // axis in units of its half width, 1 at the rim). Smooth, as air
   // condensing in a laminar wave is: no billows, only thin layers stacked in its height (the noise read along the height,
