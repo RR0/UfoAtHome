@@ -63,6 +63,19 @@ describe("KiteFlight", () => {
     }
   })
 
+  test("keeps its lanterns on the line from the hand to the kite where it is, which turns about the hand as the kite strays", () => {
+    const samples = KiteFlight.trajectory(flight("diamond", {
+      wind: { towardDeg: 90, speedMS: 6 }, turbulence: { alongMS: 1.2, acrossMS: 1.2, timescaleS: 8 }, lanterns: { count: 3, massKg: 0.05 }, seed: 7
+    }))
+    const azimuth = (p: { x: number, y: number }) => Math.atan2(p.x, p.y) * 180 / Math.PI
+    for (const sample of samples.filter(s => s.flying)) {
+      for (const lantern of sample.lanterns) expect(azimuth(lantern)).toBeCloseTo(azimuth(sample), 6)
+    }
+    // The kite strays to either side of downwind: the line, lanterns and all, turns with it.
+    const turned = samples.filter(s => s.flying).map(s => azimuth(s.lanterns[2]))
+    expect(Math.max(...turned) - Math.min(...turned)).toBeGreaterThan(5)
+  })
+
   test("draws the kite and each lantern as a body, lit as stated", () => {
     const bodies = KiteFlight.bodiesOf(flight("diamond", {
       leds: { candela: 30, color: "#40c0ff" }, lanterns: { count: 2, colors: ["#d0302a", "#30a050"] }, explains: ["light"]

@@ -338,8 +338,16 @@ export class KiteFlight {
       y += (aimY - y) * follow
       z += (aimZ - z) * follow
       const headingDeg = ((Math.atan2(-dx, -dy) * 180 / Math.PI) % 360 + 360) % 360
+      // The lanterns hang on the line from the hand to where the kite IS, not to where it is going: the line pivots about the hand as the
+      // kite strays and lags, its shape (the sag the balance found) stretched to reach the kite where it stands.
+      const handZ = ground + KiteFlight.HAND_M
+      const outX = x - site.eastM, outY = y - site.northM, outM = Math.hypot(outX, outY)
+      const toX = outM > 1e-6 ? outX / outM : dx, toY = outM > 1e-6 ? outY / outM : dy
+      const stretchOut = balance.downwindM > 1e-6 ? outM / balance.downwindM : 1
+      const stretchUp = balance.upM > 1e-6 ? (z - handZ) / balance.upM : 1
       const placed = balance.lanterns.map(lantern => ({
-        x: site.eastM + dx * lantern.downwindM, y: site.northM + dy * lantern.downwindM, z: Math.max(ground, ground + KiteFlight.HAND_M + lantern.upM)
+        x: site.eastM + toX * lantern.downwindM * stretchOut, y: site.northM + toY * lantern.downwindM * stretchOut,
+        z: Math.max(ground, handZ + lantern.upM * stretchUp)
       }))
       // Lanterns past the line out are still in the hand, at its height.
       const lanternPlaces = lanterns.map((lantern, i) => {
