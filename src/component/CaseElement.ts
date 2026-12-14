@@ -16,6 +16,7 @@ import { Icons } from "./Icons.js"
 import { INTERVIEW_SEEK_EVENT } from "./interviewEvents.js"
 import { TIME_CHANGE_EVENT } from "./UfoElement.js"
 import { CASE_NAMED_ATTRIBUTE, HIDE_PICKERS_ATTRIBUTE, INTERPRETATION_ATTRIBUTE, INTERPRETATION_CHANGE_EVENT, OBSERVER_ATTRIBUTE, OBSERVER_CHANGE_EVENT, SHOW_INFO_ATTRIBUTE, SIGHTING_ELEMENT_NAME, registerSighting } from "./SightingElement.js"
+import type { ShownReplay } from "./InterviewElement.js"
 import type { SightingElement } from "./SightingElement.js"
 import { caseHtml, caseCss } from "./caseTemplate.js"
 import { EDIT_EVENT, ReadEdit } from "./ReadEditEvents.js"
@@ -483,12 +484,27 @@ export class CaseElement extends HTMLElement {
       block.append(title)
     }
     if (entry.kind === "interview") {
-      const { register } = await import("./InterviewElement.js")
+      const { register, PLAYABLE_ATTRIBUTE } = await import("./InterviewElement.js")
       register()
       const reader = document.createElement("rr0-interview") as HTMLElement & { revealAt?: (s: number, of?: string) => number | undefined,
-        shownName?: (id: string) => string | undefined }
+        shownName?: (id: string) => string | undefined,
+        shownPlayer?: (id: string) => ShownReplay | undefined }
       // What a turn shows the witness is named as the case names it, not by its id: the transcript does not hold the case's titles.
       reader.shownName = id => this.entries.find(candidate => candidate.event.id === id)?.title
+      // And replayed in its turn as the interview plays, as the case's player would replay it.
+      reader.shownPlayer = id => {
+        const shown = this.entries.find(candidate => candidate.event.id === id)
+        if (!shown?.url) return undefined
+        const replay = document.createElement(SIGHTING_ELEMENT_NAME) as SightingElement
+        replay.setAttribute(CASE_NAMED_ATTRIBUTE, "")
+        replay.setAttribute(HIDE_PICKERS_ATTRIBUTE, "")
+        replay.setAttribute("src", this.url ?? "")
+        replay.setAttribute(OBSERVER_ATTRIBUTE, ((shown.kind === "reading" ? this.accountOf(shown) : undefined) ?? shown).url ?? "")
+        if (shown.kind === "reading") replay.setAttribute(INTERPRETATION_ATTRIBUTE, shown.url)
+        return replay
+      }
+      // Heard, not only read: its recording, or without one its transcript read aloud by a voice of the device's.
+      reader.setAttribute(PLAYABLE_ATTRIBUTE, "")
       reader.setAttribute("src", entry.url)
       block.append(reader)
       // Opened while a replay is under way, it starts where that replay stands rather than at the top of the transcript.

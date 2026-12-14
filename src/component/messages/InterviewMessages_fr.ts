@@ -94,6 +94,8 @@ export const interviewMessages_fr: InterviewMessages = {
   voiceNote: "Pas d'enregistrement : ▶ lit la transcription avec une voix de synthèse de cet appareil, qui n'envoie rien nulle part. Ce n'est pas la voix des intervenants.",
   noLocalVoice: "Cet appareil n'a pas de voix de synthèse à lui pour la lire à voix haute (une voix qui enverrait le texte à un service en ligne n'est pas utilisée).",
   noLocalVoiceInLanguage: "Cet appareil n'a pas de voix de synthèse à lui dans la langue de l'interview pour la lire à voix haute.",
+  noFittingVoice: "Cet appareil n'a pas de voix de synthèse à lui du genre de chaque intervenant pour la lire à voix haute.",
+  voiceOf: "Voix de {name}",
   redactSelection: "Retirer la sélection",
   redactedWords: "passage retiré · {n} mot(s)",
   sealOpen: "Ouvrir avec {name}",

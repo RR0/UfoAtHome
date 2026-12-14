@@ -94,6 +94,8 @@ export const interviewMessages_it: InterviewMessages = {
   voiceNote: "Nessuna registrazione: ▶ legge la trascrizione con una voce sintetica di questo dispositivo, che non invia nulla da nessuna parte. Non è la voce dei partecipanti.",
   noLocalVoice: "Questo dispositivo non ha una voce sintetica propria per leggerla ad alta voce (una voce che invierebbe il testo a un servizio online non è usata).",
   noLocalVoiceInLanguage: "Questo dispositivo non ha una voce sintetica propria nella lingua dell'intervista per leggerla ad alta voce.",
+  noFittingVoice: "Questo dispositivo non ha una voce sintetica propria del genere di ciascun partecipante per leggerla ad alta voce.",
+  voiceOf: "Voce di {name}",
   redactSelection: "Rimuovi la selezione",
   redactedWords: "passaggio rimosso · {n} parola/e",
   sealOpen: "Aprire con {name}",

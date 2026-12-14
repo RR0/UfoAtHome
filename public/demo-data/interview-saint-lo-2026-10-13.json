@@ -27,6 +27,7 @@
   },
   "witness": {
    "role": "witness",
+   "gender": "male",
    "title": "Q. B.",
    "of": "qb"
   }

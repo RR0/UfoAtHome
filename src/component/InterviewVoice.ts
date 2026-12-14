@@ -6,8 +6,10 @@ interface VoicedTurn {
   start: number
   end: number
   text?: string
-  role: string
+  speaker: string
 }
+
+type Gender = "male" | "female"
 
 /**
  * An interview read aloud by the device's own synthetic voices, for one that has no recording: its turns are said in order, the interviewer in
@@ -22,6 +24,8 @@ interface VoicedTurn {
  */
 export class InterviewVoice {
   private turns: VoicedTurn[] = []
+  /** The voice of each speaker, and the pitch that tells two speakers apart who share one; none when no voice fits them. */
+  private cast = new Map<string, { voice: SpeechSynthesisVoice, pitch: number } | undefined>()
   private shown?: InterviewJson
   private language = ""
   private clock = 0
@@ -54,7 +58,11 @@ export class InterviewVoice {
   /** The interview to read, in the language it is in (else `fallback`): its turns on the clock. Stops what was being read. */
   show(json: InterviewJson | undefined, fallback: string): void {
     // The same transcript shown again (the player drawn again around it) goes on being read.
-    if (json === this.shown && (json?.language ?? fallback) === this.language && this.turns.length > 0) return
+    // Its voices given again all the same: the browser's come after the page, and a voice chosen may have changed.
+    if (json === this.shown && (json?.language ?? fallback) === this.language && this.turns.length > 0) {
+      this.cast = this.castVoices(json)
+      return
+    }
     this.shown = json
     this.pause()
     this.language = json?.language ?? fallback
@@ -63,8 +71,9 @@ export class InterviewVoice {
       const start = segment.start ?? ends
       const end = Math.max(start, segment.end ?? start)
       ends = Math.max(ends, end)
-      return { start, end, text: InterviewVoice.spoken(segment), role: json?.speakers?.[segment.speaker]?.role ?? "other" }
+      return { start, end, text: InterviewVoice.spoken(segment), speaker: segment.speaker }
     })
+    this.cast = this.castVoices(json)
     this.clock = Math.min(this.clock, this.duration)
   }
 
@@ -76,9 +85,118 @@ export class InterviewVoice {
     return said === "" ? undefined : said
   }
 
-  /** Whether it can read: a transcript with something to say, and a voice of the device in its language. */
+  /** Whether it can read: a transcript with something to say, and a voice of the device in its language for each speaker who says something. */
   get available(): boolean {
-    return this.turns.some(turn => turn.text !== undefined) && InterviewVoice.localVoices(this.language).length > 0
+    const speaking = this.turns.filter(turn => turn.text !== undefined)
+    return speaking.length > 0 && speaking.every(turn => this.cast.get(turn.speaker) !== undefined)
+  }
+
+  /** Whether the device has voices in the language, but none of the gender of a speaker who says something: why it does not read. */
+  get unfitting(): boolean {
+    return !this.available && InterviewVoice.localVoices(this.language).length > 0 && this.turns.some(turn => turn.text !== undefined)
+  }
+
+  /**
+   * The gender of a voice, by its name, for the voices of the systems that have them (macOS and iOS, Windows, Android): a voice says nothing
+   * of it otherwise. A voice not listed has none known.
+   */
+  private static readonly VOICE_GENDERS: Record<string, Gender> = Object.fromEntries([
+    ...["thomas", "eddy", "grandpa", "reed", "rocko", "jacques", "nicolas", "daniel", "alex", "fred", "aaron", "arthur", "rishi", "oliver", "gordon",
+      "lee", "ralph", "albert", "junior", "jorge", "juan", "diego", "carlos", "luca", "paolo", "paul", "claude", "david", "mark", "george", "james",
+      "richard", "ravi", "pablo", "raul", "cosimo", "guillaume", "mathieu", "henri", "jean"].map(name => [name, "male" as Gender]),
+    ...["amélie", "amelie", "audrey", "aurélie", "aurelie", "marie", "flo", "grandma", "sandy", "shelley", "samantha", "karen", "moira", "tessa",
+      "victoria", "martha", "nicky", "kathy", "zoe", "zoé", "serena", "fiona", "veena", "allison", "ava", "susan", "monica", "mónica", "paulina",
+      "marisol", "alice", "federica", "elsa", "hortense", "julie", "caroline", "zira", "hazel", "helena", "laura", "sabina", "isabela", "chantal",
+      "virginie", "denise", "eloise", "joanna", "emma"].map(name => [name, "female" as Gender])
+  ])
+
+  /** The voices made for fun or of an older synthesis, that read a testimony badly: offered last. */
+  private static readonly NOVELTY = new Set(["albert", "bad", "bahh", "bells", "boing", "bubbles", "cellos", "good", "jester", "organ", "superstar",
+    "trinoids", "whisper", "wobble", "zarvox", "junior", "ralph", "fred", "kathy", "eddy", "flo", "grandma", "grandpa", "reed", "rocko", "sandy", "shelley"])
+
+  private static firstWord(voice: SpeechSynthesisVoice): string {
+    return voice.name.toLowerCase().replace(/\(.*?\)/g, " ").split(/[\s-]+/).filter(word => word !== "" && word !== "microsoft" && word !== "apple")[0] ?? ""
+  }
+
+  /** The voices that fit a speaker of `gender`: of that gender when it is known, never of another; the plain ones before the others. */
+  static fitting(voices: SpeechSynthesisVoice[], gender: Gender | undefined): SpeechSynthesisVoice[] {
+    const novelty = (voice: SpeechSynthesisVoice) => Number(InterviewVoice.NOVELTY.has(InterviewVoice.firstWord(voice)))
+    const known = (voice: SpeechSynthesisVoice) => Number(InterviewVoice.genderOf(voice) !== undefined)
+    const fit = gender ? voices.filter(voice => InterviewVoice.genderOf(voice) === gender) : voices
+    // Stable: the device's own region first, as localVoices gives them.
+    return fit.map((voice, index) => ({ voice, index }))
+      .sort((a, b) => novelty(a.voice) - novelty(b.voice) || (gender ? 0 : known(a.voice) - known(b.voice)) || a.index - b.index)
+      .map(entry => entry.voice)
+  }
+
+  /** The voices a speaker of the transcript shown may be given (see fitting). */
+  voicesFor(speaker: string): SpeechSynthesisVoice[] {
+    return InterviewVoice.fitting(InterviewVoice.localVoices(this.language), this.shown?.speakers?.[speaker]?.gender)
+  }
+
+  /** The voice a speaker is given. */
+  voiceOf(speaker: string): SpeechSynthesisVoice | undefined {
+    return this.cast.get(speaker)?.voice
+  }
+
+  /** The speakers who say something, in the order they first do. */
+  get speakers(): string[] {
+    return [...new Set(this.turns.filter(turn => turn.text !== undefined).map(turn => turn.speaker))]
+  }
+
+  /** Gives a speaker the voice the reader chose among those that fit them, remembered on this device for the speakers of that role and gender. */
+  choose(speaker: string, voiceName: string): void {
+    const voice = this.voicesFor(speaker).find(candidate => candidate.name === voiceName)
+    if (!voice) return
+    try {
+      localStorage.setItem(this.choiceKey(speaker), voice.name)
+    } catch {
+      // Not remembered: chosen for this reading.
+    }
+    this.cast = this.castVoices(this.shown)
+  }
+
+  private choiceKey(speaker: string): string {
+    const said = this.shown?.speakers?.[speaker]
+    return `rr0-interview-voice:${this.language.split("-")[0]}:${said?.role ?? speaker}:${said?.gender ?? ""}`
+  }
+
+  private chosen(speaker: string): string | undefined {
+    try {
+      return localStorage.getItem(this.choiceKey(speaker)) ?? undefined
+    } catch {
+      return undefined
+    }
+  }
+
+  /** What a voice is known to sound as, by the first word of its name ("Microsoft Paul", "Amélie (Enhanced)"). */
+  static genderOf(voice: SpeechSynthesisVoice): Gender | undefined {
+    return InterviewVoice.VOICE_GENDERS[InterviewVoice.firstWord(voice)]
+  }
+
+  /**
+   * A voice for each speaker: one of their gender when it is known (never one of another), else one whose gender is not known before one
+   * whose gender is; another speaker's voice only when there is no other, at a lower pitch then.
+   */
+  private castVoices(json: InterviewJson | undefined): Map<string, { voice: SpeechSynthesisVoice, pitch: number } | undefined> {
+    const voices = InterviewVoice.localVoices(this.language)
+    const cast = new Map<string, { voice: SpeechSynthesisVoice, pitch: number } | undefined>()
+    const used = new Set<SpeechSynthesisVoice>()
+    const speakers = json?.speakers ?? {}
+    // Those whose gender is known first, the others taking what is left; the interviewer before the others then.
+    const rank = (id: string) => (speakers[id]?.gender ? 0 : 2) + (speakers[id]?.role === "interviewer" ? 0 : 1)
+    const ids = [...new Set([...Object.keys(speakers), ...this.turns.map(turn => turn.speaker)])].sort((a, b) => rank(a) - rank(b))
+    for (const id of ids) {
+      const fitting = InterviewVoice.fitting(voices, speakers[id]?.gender)
+      // The one the reader chose for such a speaker, when it still fits.
+      const wanted = this.chosen(id)
+      const fresh = fitting.find(voice => voice.name === wanted) ?? fitting.find(voice => !used.has(voice))
+      const voice = fresh ?? fitting[0]
+      // A voice another speaker has already, only when no other fits: at a lower pitch, to tell them apart.
+      cast.set(id, voice ? { voice, pitch: fresh ? 1 : 0.85 } : undefined)
+      if (voice) used.add(voice)
+    }
+    return cast
   }
 
   /** Whether the device has synthetic voices of its own, in any language: what tells "none here" from "none in this language". */
@@ -162,15 +280,13 @@ export class InterviewVoice {
     this.frame = requestAnimationFrame(() => this.tick())
   }
 
-  /** Says a turn in the voice of its speaker's role: the interviewer in the first voice, the witness in another when there is one. */
+  /** Says a turn in its speaker's voice (see castVoices). */
   private say(turn: VoicedTurn): void {
-    const voices = InterviewVoice.localVoices(this.language)
+    const cast = this.cast.get(turn.speaker)
     const utterance = new SpeechSynthesisUtterance(turn.text!)
-    const rank = turn.role === "interviewer" ? 0 : turn.role === "witness" ? 1 : 2
-    utterance.voice = voices[rank % voices.length] ?? null
+    utterance.voice = cast?.voice ?? null
     utterance.lang = utterance.voice?.lang ?? this.language
-    // One voice for all: the witness is told apart by a lower pitch.
-    if (voices.length === 1 && rank === 1) utterance.pitch = 0.8
+    if (cast) utterance.pitch = cast.pitch
     utterance.onend = utterance.onerror = () => {
       this.speaking = false
       this.utterance = undefined

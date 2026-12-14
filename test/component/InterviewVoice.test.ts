@@ -33,6 +33,7 @@ describe("InterviewVoice, an interview read aloud with no recording", () => {
   let now = 0
   beforeEach(() => {
     said = []
+    localStorage.clear()
     voices = [voice("Thomas", "fr-FR", true), voice("Google français", "fr-FR", false), voice("Amélie", "fr-CA", true), voice("Daniel", "en-GB", true)]
     vi.stubGlobal("speechSynthesis", { getVoices: () => voices, speak: (utterance: FakeUtterance) => said.push(utterance), cancel: vi.fn(), addEventListener: vi.fn() })
     vi.stubGlobal("SpeechSynthesisUtterance", FakeUtterance)
@@ -108,7 +109,44 @@ describe("InterviewVoice, an interview read aloud with no recording", () => {
     reader.show(interview, "en")
     reader.seek(2)
     reader.play()
-    expect([said[0].voice?.name, said[0].pitch]).toEqual(["Thomas", 0.8])
+    expect([said[0].voice?.name, said[0].pitch]).toEqual(["Thomas", 0.85])
+  })
+
+  it("never gives a speaker a voice of another gender than theirs: the voices of their gender, else none, and nothing is read", () => {
+    const male = { ...interview, speakers: { interviewer: { role: "interviewer" }, witness: { role: "witness", gender: "male" } } } as InterviewJson
+    expect(InterviewVoice.genderOf(voice("Amélie (Enhanced)", "fr-CA", true))).toBe("female")
+    expect(InterviewVoice.genderOf(voice("Microsoft Paul - French (France)", "fr-FR", true))).toBe("male")
+    expect(InterviewVoice.genderOf(voice("Bahh", "en-US", true))).toBeUndefined()
+    const reader = new InterviewVoice(() => undefined, () => undefined)
+    reader.show(male, "en")
+    reader.seek(2)
+    reader.play()
+    // The witness is a man: Thomas, not Amélie, though Amélie is the voice of the device's own region.
+    expect(said[0].voice?.name).toBe("Thomas")
+    reader.pause()
+    voices = [voice("Amélie", "fr-FR", true)]
+    reader.show({ ...male }, "en")
+    expect(reader.available).toBe(false)
+    expect(reader.unfitting).toBe(true)
+  })
+
+  it("lets the reader choose each speaker's voice among those of their gender, the plain ones first, and remembers it", () => {
+    voices = [voice("Eddy (français (France))", "fr-FR", true), voice("Thomas", "fr-FR", true), voice("Jacques", "fr-FR", true), voice("Amélie", "fr-CA", true)]
+    const male = { ...interview, speakers: { interviewer: { role: "interviewer" }, witness: { role: "witness", gender: "male" } } } as InterviewJson
+    const reader = new InterviewVoice(() => undefined, () => undefined)
+    reader.show(male, "en")
+    // Eddy reads a testimony badly: offered last.
+    expect(reader.voicesFor("witness").map(v => v.name)).toEqual(["Thomas", "Jacques", "Eddy (français (France))"])
+    expect(reader.voiceOf("witness")?.name).toBe("Thomas")
+    expect(reader.speakers).toEqual(["interviewer", "witness"])
+    // Amélie is no voice of his: not chosen.
+    reader.choose("witness", "Amélie")
+    expect(reader.voiceOf("witness")?.name).toBe("Thomas")
+    reader.choose("witness", "Jacques")
+    expect(reader.voiceOf("witness")?.name).toBe("Jacques")
+    const again = new InterviewVoice(() => undefined, () => undefined)
+    again.show({ ...male }, "en")
+    expect(again.voiceOf("witness")?.name).toBe("Jacques")
   })
 
   it("stops when paused, and reads on from where it is moved to, the turn there said from its start", () => {

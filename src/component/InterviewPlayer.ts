@@ -40,6 +40,9 @@ export class InterviewPlayer {
 /* Read by a synthetic voice: said on the button, so that nobody takes it for the witness's own. */
 .player-play.voiced { display: inline-flex; align-items: center; width: auto; padding: 0 8px; gap: 4px; white-space: nowrap; }
 .player-play.voiced svg { display: block; flex: none; }
+.player-voices { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 6px 2px 0; font-size: 13px; color: var(--ink-dim); }
+.player-voices label { display: inline-flex; align-items: center; gap: 6px; }
+.player-voices select { font: inherit; }
 .player-play .voice-mark { font: 600 11px/1 var(--sans); letter-spacing: .02em; }
 .recordings-window { max-width: min(36em, 94vw); padding: 18px 20px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--ground-raised); color: var(--ink); }
 .recordings-window::backdrop { background: rgba(7, 10, 18, .5); }
@@ -68,12 +71,17 @@ export class InterviewPlayer {
   private readonly track: HTMLElement
   private readonly video: HTMLElement
   private readonly empty: HTMLElement
+  private readonly voices: HTMLElement
   private readonly open: HTMLButtonElement
   private readonly window: HTMLDialogElement
   /** What reads the transcript aloud when there is no recording to play. */
   private readonly voice: InterviewVoice
 
-  constructor(root: HTMLElement, private readonly host: InterviewPlayerHost, messages: InterviewMessages) {
+  /**
+   * @param readonly For a reader: the recordings are played, not given, and a player with nothing to play (no recording, no voice to read
+   *   the transcript) is not shown.
+   */
+  constructor(private readonly root: HTMLElement, private readonly host: InterviewPlayerHost, messages: InterviewMessages, private readonly readonly = false) {
     this.messages = messages
     root.classList.add("player")
     root.innerHTML = `<div class="player-video" hidden></div>
@@ -85,6 +93,7 @@ export class InterviewPlayer {
   <button type="button" class="pill-btn player-recordings"></button>
 </div>
 <p class="player-empty"></p>
+<div class="player-voices" hidden></div>
 <dialog class="recordings-window"><h3></h3><div class="recording-rows"></div><button type="button" class="pill-btn recording-add">${Icons.PLUS}<span></span></button></dialog>`
     this.play = root.querySelector(".player-play")!
     this.time = root.querySelector(".player-time")!
@@ -92,7 +101,9 @@ export class InterviewPlayer {
     this.track = root.querySelector(".speaker-track")!
     this.video = root.querySelector(".player-video")!
     this.empty = root.querySelector(".player-empty")!
+    this.voices = root.querySelector(".player-voices")!
     this.open = root.querySelector(".player-recordings")!
+    this.open.hidden = readonly
     this.window = root.querySelector(".recordings-window")!
     this.voice = new InterviewVoice((t, playing) => {
       this.position = t
@@ -131,6 +142,12 @@ export class InterviewPlayer {
     this.json = json
     this.base = base
     this.render()
+  }
+
+  /** Stops what plays: the recording, or the voice reading the transcript. */
+  pause(): void {
+    this.media?.pause()
+    this.voice.pause()
   }
 
   /** The time of the transcript the playhead is at, in seconds. */
@@ -198,12 +215,40 @@ export class InterviewPlayer {
     else this.voice.show(this.json, this.language)
     const voiced = !this.media && this.voice.available
     if (!this.media) this.play.disabled = !voiced
-    this.empty.textContent = recordings.length > 0 ? "" : voiced ? m.voiceNote
-      : InterviewVoice.synthesis && (this.json?.segments ?? []).length > 0 ? `${m.noRecording} ${InterviewVoice.anyLocal ? m.noLocalVoiceInLanguage : m.noLocalVoice}` : m.noRecording
+    this.empty.textContent = recordings.length > 0 ? "" : voiced ? m.voiceNote : this.readonly ? ""
+      : InterviewVoice.synthesis && (this.json?.segments ?? []).length > 0 ? `${m.noRecording} ${this.voice.unfitting ? m.noFittingVoice : InterviewVoice.anyLocal ? m.noLocalVoiceInLanguage : m.noLocalVoice}` : m.noRecording
     this.empty.hidden = this.empty.textContent === ""
+    // A reader has nothing to say of a player that cannot play: how to give it a recording is the editor's to say.
+    if (this.readonly) this.root.hidden = recordings.length === 0 && !voiced
     this.showPlaying(this.playing)
+    this.drawVoices(voiced)
     this.drawTrack()
     if (this.window.open) this.drawRows()
+  }
+
+  /** The voice of each speaker, to be chosen among the device's voices that fit them (see InterviewVoice.fitting): read aloud only. */
+  private drawVoices(voiced: boolean): void {
+    const json = this.json
+    this.voices.hidden = !voiced || !json
+    if (this.voices.hidden || !json) return
+    this.voices.replaceChildren(...this.voice.speakers.map(speaker => {
+      const label = document.createElement("label")
+      const select = document.createElement("select")
+      const voices = this.voice.voicesFor(speaker)
+      const short = (voice: SpeechSynthesisVoice) => voice.name.replace(/\s*\(.*\)$/, "")
+      // Two voices of one name (France, Canada) told apart by their region.
+      for (const voice of voices) {
+        const twin = voices.some(other => other !== voice && short(other) === short(voice))
+        select.append(new Option(twin ? `${short(voice)} (${voice.lang.replace("_", "-")})` : short(voice), voice.name))
+      }
+      select.value = this.voice.voiceOf(speaker)?.name ?? ""
+      select.addEventListener("change", () => {
+        this.voice.choose(speaker, select.value)
+        this.render()
+      })
+      label.append(this.messages.voiceOf.replace("{name}", InterviewFile.speakerName(json, speaker)), select)
+      return label
+    }))
   }
 
   /** The media element of the first recording, made again only when that recording changes. */

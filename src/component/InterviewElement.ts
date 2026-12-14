@@ -10,13 +10,30 @@ import { InterviewFile } from "../engine/persistence/interviewJson.js"
 import type { InterviewAttachment, InterviewSegment, InterviewJson, InterviewShown, InterviewSightingRef } from "../engine/persistence/interviewJson.js"
 import { InterviewAttachments } from "../engine/persistence/InterviewAttachments.js"
 import { PlayerIcons } from "./PlayerIcons.js"
+import { InterviewPlayer } from "./InterviewPlayer.js"
 
 export const INTERVIEW_ELEMENT_NAME = "rr0-interview"
+
+/**
+ * Asks for a player over the dialogue: its recording played, or, without one, the transcript read aloud by a voice of the device's (see
+ * InterviewPlayer, InterviewVoice), the turn said marked as it goes. An editor has its own player, and does not ask for this one.
+ */
+export const PLAYABLE_ATTRIBUTE = "playable"
 
 export { INTERVIEW_SEEK_EVENT }
 
 /** The style of the dialogue, put once in each root that holds one: the element draws in its own children, where the page's styles reach. */
 const STYLE = `
+/* A reader's player (see PLAYABLE_ATTRIBUTE): the editor's, in the colours of the page around it. */
+${InterviewPlayer.CSS.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|\})\s*([^{}@]+?)\s*\{/g, (_, end: string, selectors: string) =>
+  `${end}\n${selectors.split(",").map(selector => `rr0-interview ${selector.trim()}`).join(", ")} {`)}
+rr0-interview .rr0-interview-player { margin-bottom: .8em; --line: var(--rr0-interview-line); --line-strong: var(--rr0-interview-line);
+  --ground-sunken: color-mix(in srgb, currentColor 5%, transparent); --ground-raised: Canvas; --ink: currentColor;
+  --ink-dim: color-mix(in srgb, currentColor 80%, transparent); --ink-faint: color-mix(in srgb, currentColor 60%, transparent); --mono: ui-monospace, monospace; }
+rr0-interview .rr0-interview-player .icon-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 2em; height: 2em; padding: 0;
+  border: 1px solid var(--rr0-interview-line); border-radius: 999px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+rr0-interview .rr0-interview-player .icon-btn:disabled { opacity: .5; cursor: default; }
+rr0-interview .rr0-interview-player .icon { width: 1em; height: 1em; }
 rr0-interview { display: block; --rr0-interview-line: color-mix(in srgb, currentColor 35%, transparent); }
 rr0-interview [hidden] { display: none !important; }
 rr0-interview .rr0-interview-status { font-size: .85em; opacity: .85; margin: 0 0 .5em; }
@@ -114,11 +131,53 @@ export class InterviewElement extends HTMLElement {
   }
 
   static get observedAttributes(): string[] {
-    return ["src"]
+    return ["src", PLAYABLE_ATTRIBUTE]
   }
 
   attributeChangedCallback(name: string, oldValue: string | null, value: string | null): void {
     if (name === "src" && value !== oldValue && this.isConnected) void this.load()
+    if (name === PLAYABLE_ATTRIBUTE) this.draw()
+  }
+
+  /** The player of a reader's (see PLAYABLE_ATTRIBUTE), made with the first words, over the turns. */
+  private player?: InterviewPlayer
+  private readonly playerBox = document.createElement("div")
+
+  /** Shows the reader's player over the turns, when it is asked for, on the transcript drawn. */
+  private drawPlayer(): void {
+    const wanted = this.hasAttribute(PLAYABLE_ATTRIBUTE) && this.messages !== undefined
+    if (!wanted) {
+      this.player?.pause()
+      this.playerBox.remove()
+      return
+    }
+    if (!this.player) {
+      this.playerBox.className = "rr0-interview-player"
+      this.player = new InterviewPlayer(this.playerBox, {
+        timeChanged: (t, playing) => {
+          this.markPlaying(t)
+          this.playAlong(t, playing)
+        },
+        recordingsChanged: () => undefined
+      }, this.messages, true)
+    } else this.player.setMessages(this.messages)
+    if (this.playerBox.parentElement !== this) this.insertBefore(this.playerBox, this.turns)
+    this.player.show(this.json, this.base)
+  }
+
+  /** The turn said at `t` seconds of the transcript, marked while the reader's player plays it, and kept in view. */
+  private markPlaying(t: number): void {
+    let current: number | undefined
+    this.json?.segments?.forEach((segment, index) => { if (segment.start !== undefined && segment.start <= t) current = index })
+    if (current === undefined || current === this.syncedIndex) return
+    this.markSynced(current)
+    const box = this.blocks.get(current)?.getBoundingClientRect()
+    if (box && (box.top < 0 || box.bottom > window.innerHeight)) this.blocks.get(current)!.scrollIntoView?.({ block: "nearest", behavior: "smooth" })
+  }
+
+  disconnectedCallback(): void {
+    // Taken out of the page, it is not heard any more.
+    this.player?.pause()
   }
 
   connectedCallback(): void {
@@ -250,6 +309,7 @@ export class InterviewElement extends HTMLElement {
 
   private draw(): void {
     if (!this.messages) return
+    this.drawPlayer()
     const m = this.messages
     const json = this.json
     this.blocks.clear()

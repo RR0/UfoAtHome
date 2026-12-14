@@ -36,6 +36,27 @@ describe("InterviewElement", () => {
     for (const key of Object.keys(files)) delete files[key]
   })
 
+  it("shows a player over the dialogue when asked, reading it aloud with a voice of the device's when there is no recording, and none it cannot play", async () => {
+    files["https://example.org/time/talk.json"] = { ...interview, language: "en" }
+    const voices = [{ name: "Daniel", lang: "en-GB", localService: true }]
+    vi.stubGlobal("speechSynthesis", { getVoices: () => voices, speak: vi.fn(), cancel: vi.fn(), addEventListener: vi.fn() })
+    vi.stubGlobal("SpeechSynthesisUtterance", class {})
+    const plain = await make({ src: "https://example.org/time/talk.json" })
+    expect(plain.querySelector(".rr0-interview-player")).toBeNull()
+    const playable = await make({ src: "https://example.org/time/talk.json", playable: "" })
+    const player = playable.querySelector<HTMLElement>(".rr0-interview-player")!
+    expect(player.hidden).toBe(false)
+    expect(player.querySelector<HTMLButtonElement>(".player-play")!.disabled).toBe(false)
+    // A reader gives no recording: that is the editor's.
+    expect(player.querySelector<HTMLElement>(".player-recordings")!.hidden).toBe(true)
+    // A voice that would send the text away is no voice to read it: nothing to play, no player.
+    voices[0].localService = false
+    playable.setAttribute("src", "https://example.org/time/talk.json?again")
+    files["https://example.org/time/talk.json?again"] = { ...interview, language: "en" }
+    await wait()
+    expect(playable.querySelector<HTMLElement>(".rr0-interview-player")!.hidden).toBe(true)
+  })
+
   it("plays what a turn showed along with the interview, in its turn: its part at the time spent there, at its own rate, stopped at its end", async () => {
     files["https://example.org/time/feedback.json"] = {
       version: 1, interviewOf: "qb", speakers: { interviewer: { role: "interviewer" }, witness: { role: "witness" } },

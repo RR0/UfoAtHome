@@ -94,6 +94,8 @@ export const interviewMessages_en: InterviewMessages = {
   voiceNote: "No recording: ▶ reads the transcript aloud with a synthetic voice of this device, which sends nothing anywhere. It is not the voice of whoever spoke.",
   noLocalVoice: "This device has no synthetic voice of its own to read it aloud (a voice that would send the text to an online service is not used).",
   noLocalVoiceInLanguage: "This device has no synthetic voice of its own in the language of the interview to read it aloud.",
+  noFittingVoice: "This device has no synthetic voice of its own of the gender of each speaker to read it aloud.",
+  voiceOf: "Voice of {name}",
   redactSelection: "Take out the selection",
   redactedWords: "passage taken out · {n} word(s)",
   sealOpen: "Open with {name}",

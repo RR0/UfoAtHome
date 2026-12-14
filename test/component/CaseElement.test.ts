@@ -517,6 +517,26 @@ describe("<rr0-case>, a case read", () => {
     expect(shown!.textContent).not.toContain("reading")
   })
 
+  it("opens an interview with a player, which replays in its turn what a turn showed the witness", async () => {
+    const element = await mount()
+    files[new URL("interview.json", location.href).href] = {
+      version: 1, id: "i1", language: "en", interviewOf: "qb", speakers: { interviewer: { role: "interviewer" }, witness: { role: "witness", title: "Q. B." } },
+      segments: [{ speaker: "interviewer", start: 0, end: 5, shows: { event: "reading" } }]
+    }
+    const root = element.shadowRoot!
+    root.querySelectorAll<HTMLElement>(".event-card")[2].querySelector<HTMLButtonElement>("button.event-mark")!.click()
+    let reader: (HTMLElement & { shownPlayer?: (id: string) => HTMLElement | undefined }) | null = null
+    for (let left = 400; left > 0 && !(reader = root.querySelector(".open-event rr0-interview")); left--) {
+      await new Promise(resolve => setTimeout(resolve, 5))
+    }
+    expect(reader!.hasAttribute("playable")).toBe(true)
+    const replay = reader!.shownPlayer!("reading")!
+    // A reading replays the account it reads, as that reading.
+    expect(replay.tagName.toLowerCase()).toBe("rr0-sighting")
+    expect(replay.getAttribute("interpretation")).toBeTruthy()
+    expect(reader!.shownPlayer!("nothing")).toBeUndefined()
+  })
+
   it("follows a replay in the dialogues open beside it, passage by passage", async () => {
     const element = await mount()
     const root = element.shadowRoot!

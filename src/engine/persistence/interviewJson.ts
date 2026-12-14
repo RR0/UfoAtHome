@@ -18,6 +18,8 @@ export interface InterviewSpeaker {
   title?: SaidText
   /** The `id` of the sighting event of the case this witness is the observer of. */
   of?: string
+  /** The speaker's gender, when they stated it or the documents do: a transcript read aloud never gives them a voice of another. */
+  gender?: "male" | "female"
 }
 
 /**

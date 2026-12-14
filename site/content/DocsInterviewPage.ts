@@ -170,7 +170,7 @@ export class DocsInterviewPage extends DocsSection {
       fileRows: [
         ["version, id, language", "<code>1</code>; the interview's id; the language it was held in"],
         ["title, time, medium, by, interviewOf, summary", "The same as the event's"],
-        ["speakers", "Who speaks, by an id of your choice: <code>{ role, by?, title?, of? }</code>. <code>role</code> is <code>interviewer</code>, <code>witness</code>, or <code>unattributed</code> for a voice a transcription found that nobody has named yet; <code>by</code> an agent for the interviewer; <code>title</code> what a witness is called (initials where unnamed) and <code>of</code> the sighting they gave"],
+        ["speakers", "Who speaks, by an id of your choice: <code>{ role, by?, title?, of?, gender? }</code>. <code>role</code> is <code>interviewer</code>, <code>witness</code>, or <code>unattributed</code> for a voice a transcription found that nobody has named yet; <code>by</code> an agent for the interviewer; <code>title</code> what a witness is called (initials where unnamed) and <code>of</code> the sighting they gave; <code>gender</code> (<code>male</code>, <code>female</code>) when they stated it or the documents do, so that a transcript read aloud never gives them a voice of another"],
         ["transcription", "How the text was obtained: <code>method</code> (<code>automatic</code> or <code>manual</code>), <code>engine</code>, and a free <code>note</code>"],
         ["proofreading", "Who approved it, by speaker (see below)"],
         ["anonymization", "What was replaced (<code>replaced</code>) and what stands in its place (<code>marker</code>)"],
@@ -247,7 +247,7 @@ export class DocsInterviewPage extends DocsSection {
       fileRows: [
         ["version, id, language", "<code>1</code> ; l'id de l'interview ; la langue dans laquelle elle s'est tenue"],
         ["title, time, medium, by, interviewOf, summary", "Les mêmes que ceux de l'événement"],
-        ["speakers", "Qui parle, sous un id de votre choix : <code>{ role, by?, title?, of? }</code>. <code>role</code> vaut <code>interviewer</code>, <code>witness</code>, ou <code>unattributed</code> pour une voix trouvée par une transcription que personne n'a encore nommée ; <code>by</code> identifie l'enquêteur ; <code>title</code> comment on appelle un témoin (ses initiales s'il n'est pas nommé) et <code>of</code> l'observation qu'il a donnée"],
+        ["speakers", "Qui parle, sous un id de votre choix : <code>{ role, by?, title?, of?, gender? }</code>. <code>role</code> vaut <code>interviewer</code>, <code>witness</code>, ou <code>unattributed</code> pour une voix trouvée par une transcription que personne n'a encore nommée ; <code>by</code> identifie l'enquêteur ; <code>title</code> comment on appelle un témoin (ses initiales s'il n'est pas nommé) et <code>of</code> l'observation qu'il a donnée ; <code>gender</code> (<code>male</code>, <code>female</code>) quand l'intervenant l'a dit ou que les documents le disent, pour qu'une transcription lue à voix haute ne lui donne jamais une voix d'un autre genre"],
         ["transcription", "Comment le texte a été obtenu : <code>method</code> (<code>automatic</code> ou <code>manual</code>), <code>engine</code>, et une <code>note</code> libre"],
         ["proofreading", "Qui l'a approuvée, par locuteur (voir plus bas)"],
         ["anonymization", "Ce qui a été remplacé (<code>replaced</code>) et ce qui le remplace (<code>marker</code>)"],
@@ -324,7 +324,7 @@ export class DocsInterviewPage extends DocsSection {
       fileRows: [
         ["version, id, language", "<code>1</code>; el id de la entrevista; el idioma en que se celebró"],
         ["title, time, medium, by, interviewOf, summary", "Los mismos que los del evento"],
-        ["speakers", "Quién habla, con un id a tu elección: <code>{ role, by?, title?, of? }</code>. <code>role</code> es <code>interviewer</code>, <code>witness</code>, o <code>unattributed</code> para una voz encontrada por una transcripción que nadie ha nombrado todavía; <code>by</code> el agente del entrevistador; <code>title</code> cómo se llama un testigo (sus iniciales si no se nombra) y <code>of</code> la observación que dio"],
+        ["speakers", "Quién habla, con un id a tu elección: <code>{ role, by?, title?, of?, gender? }</code>. <code>role</code> es <code>interviewer</code>, <code>witness</code>, o <code>unattributed</code> para una voz encontrada por una transcripción que nadie ha nombrado todavía; <code>by</code> el agente del entrevistador; <code>title</code> cómo se llama un testigo (sus iniciales si no se nombra) y <code>of</code> la observación que dio; <code>gender</code> (<code>male</code>, <code>female</code>) cuando lo dijo o lo dicen los documentos, para que una transcripción leída en voz alta nunca le dé una voz de otro género"],
         ["transcription", "Cómo se obtuvo el texto: <code>method</code> (<code>automatic</code> o <code>manual</code>), <code>engine</code> y una <code>note</code> libre"],
         ["proofreading", "Quién la aprobó, por hablante (véase más abajo)"],
         ["anonymization", "Lo que se sustituyó (<code>replaced</code>) y lo que ocupa su lugar (<code>marker</code>)"],
@@ -401,7 +401,7 @@ export class DocsInterviewPage extends DocsSection {
       fileRows: [
         ["version, id, language", "<code>1</code>; l'id dell'intervista; la lingua in cui si è tenuta"],
         ["title, time, medium, by, interviewOf, summary", "Gli stessi dell'evento"],
-        ["speakers", "Chi parla, con un id a scelta: <code>{ role, by?, title?, of? }</code>. <code>role</code> è <code>interviewer</code>, <code>witness</code>, o <code>unattributed</code> per una voce trovata da una trascrizione che nessuno ha ancora nominato; <code>by</code> l'agente dell'intervistatore; <code>title</code> come si chiama un testimone (le iniziali se non è nominato) e <code>of</code> l'osservazione che ha dato"],
+        ["speakers", "Chi parla, con un id a scelta: <code>{ role, by?, title?, of?, gender? }</code>. <code>role</code> è <code>interviewer</code>, <code>witness</code>, o <code>unattributed</code> per una voce trovata da una trascrizione che nessuno ha ancora nominato; <code>by</code> l'agente dell'intervistatore; <code>title</code> come si chiama un testimone (le iniziali se non è nominato) e <code>of</code> l'osservazione che ha dato; <code>gender</code> (<code>male</code>, <code>female</code>) quando lo ha detto o lo dicono i documenti, perché una trascrizione letta ad alta voce non gli dia mai una voce di un altro genere"],
         ["transcription", "Come è stato ottenuto il testo: <code>method</code> (<code>automatic</code> o <code>manual</code>), <code>engine</code> e una <code>note</code> libera"],
         ["proofreading", "Chi l'ha approvata, per parlante (vedi sotto)"],
         ["anonymization", "Ciò che è stato sostituito (<code>replaced</code>) e ciò che ne prende il posto (<code>marker</code>)"],
