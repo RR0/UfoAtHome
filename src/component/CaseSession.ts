@@ -214,6 +214,12 @@ export class CaseSession {
     return this.transcripts.get(interview)?.text
   }
 
+  /** Whether the transcript of an interview was edited since it was read, or made here and never written. */
+  transcriptEdited(interview: CaseEventJson): boolean {
+    const entry = this.transcripts.get(interview)
+    return entry !== undefined && this.transcriptChanged(entry)
+  }
+
   /** Keeps the transcript of an interview as the author has it now: to be shown again, and written with the case. */
   keepTranscript(interview: CaseEventJson, text: string): void {
     this.transcripts.set(interview, { text, loaded: this.transcripts.get(interview)?.loaded })

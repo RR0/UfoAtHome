@@ -485,7 +485,10 @@ export class CaseElement extends HTMLElement {
     if (entry.kind === "interview") {
       const { register } = await import("./InterviewElement.js")
       register()
-      const reader = document.createElement("rr0-interview") as HTMLElement & { revealAt?: (s: number, of?: string) => number | undefined }
+      const reader = document.createElement("rr0-interview") as HTMLElement & { revealAt?: (s: number, of?: string) => number | undefined,
+        shownName?: (id: string) => string | undefined }
+      // What a turn shows the witness is named as the case names it, not by its id: the transcript does not hold the case's titles.
+      reader.shownName = id => this.entries.find(candidate => candidate.event.id === id)?.title
       reader.setAttribute("src", entry.url)
       block.append(reader)
       // Opened while a replay is under way, it starts where that replay stands rather than at the top of the transcript.

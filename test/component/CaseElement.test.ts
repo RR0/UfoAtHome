@@ -501,6 +501,22 @@ describe("<rr0-case>, a case read", () => {
     expect(localStorage.getItem("rr0-case-group-readings")).toBe("0")
   })
 
+  it("names what a turn of an interview showed the witness as the case names it, not by its id", async () => {
+    const element = await mount()
+    files[new URL("interview.json", location.href).href] = {
+      version: 1, id: "i1", language: "en", interviewOf: "qb", speakers: { interviewer: { role: "interviewer" }, witness: { role: "witness", title: "Q. B." } },
+      segments: [{ speaker: "interviewer", start: 0, end: 5, shows: { event: "reading" } }]
+    }
+    const root = element.shadowRoot!
+    root.querySelectorAll<HTMLElement>(".event-card")[2].querySelector<HTMLButtonElement>("button.event-mark")!.click()
+    let shown: Element | null = null
+    for (let left = 400; left > 0 && !(shown = root.querySelector(".open-event rr0-interview .turn .shown")); left--) {
+      await new Promise(resolve => setTimeout(resolve, 5))
+    }
+    expect(shown!.textContent).toContain("A balloon")
+    expect(shown!.textContent).not.toContain("reading")
+  })
+
   it("follows a replay in the dialogues open beside it, passage by passage", async () => {
     const element = await mount()
     const root = element.shadowRoot!

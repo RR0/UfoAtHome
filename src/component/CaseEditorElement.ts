@@ -2280,6 +2280,16 @@ export class CaseEditorElement extends HTMLElement {
         const stands = this.wrappedFrom !== undefined && track.aside === true
         if (track.recording) files.set(track.url, { json: track.recording, changed: session.changed(track), local: local && !stands })
       }
+      // The transcripts edited or made here, at the addresses the case gives them: an interview added and not saved yet reads as it is written.
+      for (const interview of session.interviews) {
+        const text = interview.url ? session.transcriptText(interview) : undefined
+        if (text === undefined) continue
+        try {
+          files.set(new URL(interview.url!, session.url).href, { json: JSON.parse(text), changed: session.transcriptEdited(interview), local })
+        } catch {
+          // A transcript whose text does not parse is read from its address, as it was saved.
+        }
+      }
       OpenFiles.releaseCopies()
       OpenFiles.hold(files)
       return { src: session.url, ...(this.sharedTrack ? { track: this.sharedTrack } : {}) }
