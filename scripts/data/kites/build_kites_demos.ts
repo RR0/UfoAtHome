@@ -54,9 +54,19 @@ class KiteDemos {
     { t: 48000, towardDeg: 160, speedMS: 9 }, { t: 56000, towardDeg: 160, speedMS: 9 }, { t: 62000, ...KiteDemos.BREEZE }
   ]
 
+  /** The moment the gust comes, marked on the timeline. */
+  static readonly GUST_MILESTONES = [{
+    t: 45000, label: "A", note: {
+      en: "A gust: the wind veers 25 degrees and freshens to 9 m/s. All three kites swing together round their fliers' hands, lanterns and all, and come back as it drops.",
+      fr: "Une rafale : le vent tourne de 25° et forcit à 9 m/s. Les trois cerfs-volants pivotent ensemble autour de la main de leurs cerfs-volistes, lanternes comprises, puis reviennent quand elle retombe.",
+      es: "Una ráfaga: el viento gira 25 grados y arrecia hasta 9 m/s. Las tres cometas pivotan juntas alrededor de la mano de quienes las vuelan, farolillos incluidos, y vuelven cuando amaina.",
+      it: "Una raffica: il vento gira di 25 gradi e rinforza a 9 m/s. I tre aquiloni ruotano insieme attorno alla mano di chi li fa volare, lanterne comprese, e tornano quando cala."
+    }
+  }]
+
   static recording(id: string, description: Record<string, string>, time: string, durationSeconds: number,
                    pose: { headingDeg: number, pitchDeg: number, fovDeg: number }, lightPollution: number, title: Record<string, string>, kites: KiteFlightJson[],
-                   winds = [{ t: 0, ...KiteDemos.BREEZE }]): object {
+                   winds = [{ t: 0, ...KiteDemos.BREEZE }], milestones?: object[]): object {
     const place = KiteDemos.SEA_FRONT
     return {
       version: 5, id, tags: ["kites", "misidentification"], description,
@@ -68,7 +78,8 @@ class KiteDemos {
       observerTrack: { keyframes: [{ t: 0, pose: { lat: place.lat, lng: place.lng, elevationM: 0, ...pose } }] },
       soundTrack: { keyframes: [] },
       decor: [],
-      interpretation: { title, bodies: [], kites }
+      interpretation: { title, bodies: [], kites },
+      ...(milestones ? { milestones } : {})
     }
   }
 
@@ -99,7 +110,7 @@ class KiteDemos {
         leds: { candela: 30, color: "#ffffff" } },
       { id: "lanterns", kite: "diamond", site: { eastM: 0, northM: -28, originElevationM: 5 }, lineM: 80, wind, durationS: 140, seed: 6,
         lanterns: { count: 3, fromKiteM: 4, spacingM: 6, colors: ["#e8402a", "#fff4e0", "#3fae4a"], massKg: 0.05 } }
-    ], KiteDemos.GUST))
+    ], KiteDemos.GUST, KiteDemos.GUST_MILESTONES))
     console.log("written")
   }
 }

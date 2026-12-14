@@ -234,6 +234,18 @@
       }
     ]
   },
+  "milestones": [
+    {
+      "t": 45000,
+      "label": "A",
+      "note": {
+        "en": "A gust: the wind veers 25 degrees and freshens to 9 m/s. All three kites swing together round their fliers' hands, lanterns and all, and come back as it drops.",
+        "fr": "Une rafale : le vent tourne de 25° et forcit à 9 m/s. Les trois cerfs-volants pivotent ensemble autour de la main de leurs cerfs-volistes, lanternes comprises, puis reviennent quand elle retombe.",
+        "es": "Una ráfaga: el viento gira 25 grados y arrecia hasta 9 m/s. Las tres cometas pivotan juntas alrededor de la mano de quienes las vuelan, farolillos incluidos, y vuelven cuando amaina.",
+        "it": "Una raffica: il vento gira di 25 gradi e rinforza a 9 m/s. I tre aquiloni ruotano insieme attorno alla mano di chi li fa volare, lanterne comprese, e tornano quando cala."
+      }
+    }
+  ],
   "snapshots": {
     "relief": {
       "src": "sky-test-kites-night.relief.zip",
