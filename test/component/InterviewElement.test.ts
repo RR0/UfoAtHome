@@ -49,6 +49,17 @@ describe("InterviewElement", () => {
     expect(player.querySelector<HTMLButtonElement>(".player-play")!.disabled).toBe(false)
     // A reader gives no recording: that is the editor's.
     expect(player.querySelector<HTMLElement>(".player-recordings")!.hidden).toBe(true)
+    // Playing, the voice tells its time at every frame: the button keeps its insides, or a press and its release would land on two
+    // different nodes and Pause would take no click.
+    const play = player.querySelector<HTMLButtonElement>(".player-play")!
+    play.click()
+    const icon = play.firstChild
+    const voice = (playable as unknown as { player: { voice: { tick(): void, playing: boolean } } }).player.voice
+    voice.tick()
+    voice.tick()
+    expect(play.firstChild).toBe(icon)
+    play.click()
+    expect(voice.playing).toBe(false)
     // A voice that would send the text away is no voice to read it: nothing to play, no player.
     voices[0].localService = false
     playable.setAttribute("src", "https://example.org/time/talk.json?again")

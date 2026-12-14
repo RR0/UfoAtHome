@@ -174,10 +174,18 @@ export class InterviewPlayer {
     return document.documentElement.lang || navigator.language || "en"
   }
 
+  /** What the button was last drawn as (see showPlaying). */
+  private shownState = ""
+
   /** Play or Pause on the button, as what plays is doing. */
   private showPlaying(playing: boolean): void {
-    this.play.innerHTML = playing ? Icons.PAUSE : Icons.PLAY
     const voiced = !this.media && this.voice.available
+    // Drawn again only when it changes: told at every frame while the voice reads, a button whose insides were replaced between the press
+    // and the release took no click, and Pause did nothing.
+    const state = `${playing}|${voiced}|${this.messages.voiceMark}`
+    if (state === this.shownState) return
+    this.shownState = state
+    this.play.innerHTML = playing ? Icons.PAUSE : Icons.PLAY
     this.play.classList.toggle("voiced", voiced)
     if (voiced) {
       const mark = document.createElement("span")
