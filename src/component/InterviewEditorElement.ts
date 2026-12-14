@@ -40,6 +40,9 @@ export const INTERVIEW_EDITOR_ELEMENT_NAME = "rr0-interview-editor"
 
 export { INTERVIEW_CHANGE_EVENT, INTERVIEW_SEEK_EVENT }
 
+/** What a turn added says or does: speak, show a reconstruction of the case, show a picture or a video. */
+type TurnKind = "say" | "show-event" | "show-file"
+
 type InterviewGroup = "summary" | "form" | "exchanges" | "file"
 
 /** An observer of the case an interview may have been held with. */
@@ -182,6 +185,14 @@ const TEMPLATE = `
   ::highlight(rr0-redact-pending) { background-color: var(--warn-bg, #fde9b0); color: inherit; text-decoration: underline 2px var(--glow-dim, #c90); }
   .redact-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 8px; }
   .redact-actions button[hidden] { display: none; }
+  /* Right, as every "+" of the editors is. */
+  .turn-add-row { display: flex; justify-content: flex-end; margin: 10px 0 0; }
+  .turn-draft { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 0; padding: 10px 12px; border: 1px dashed var(--line); border-radius: 10px; }
+  .turn-draft .draft-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .turn-draft label { display: inline-flex; align-items: center; gap: 6px; font: 600 13px/1.3 var(--sans); color: var(--ink-dim); }
+  .turn-draft textarea { width: 100%; box-sizing: border-box; min-height: 4.5em; font: inherit; }
+  .turn-draft .draft-title { margin: 0; font: 700 13px/1.3 var(--sans); }
+  .turn-draft .buttons { display: flex; gap: 8px; justify-content: flex-end; }
   .transcribe { margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; }
   .transcribe-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
   .transcribe-row label { display: inline-flex; align-items: center; gap: 6px; font: 600 13px/1.3 var(--sans); color: var(--ink-dim); }
@@ -202,6 +213,8 @@ const TEMPLATE = `
   #exchanges .turn > .who { grid-column: 1; align-self: start; }
   #exchanges .turn > :not(.who, .turn-time) { grid-column: 2; }
   #exchanges .turn > .said, #exchanges .turn > .redacted { grid-row: 1 / span 3; }
+  /* What a turn shows, when nothing is said with it, stands where words would: beside its speaker, not under them. */
+  #exchanges .turn:not(:has(> .said, > .redacted)) > .shown { grid-row: 1 / span 3; align-self: start; margin-top: 0; }
   #exchanges .turn.goes-on > .who, #exchanges .turn.is-redacted > .who { display: block; visibility: hidden; }
   /* The name is the menu of whose voice it is (see speakerMenu): a turn going on with the same voice shows it on its hover, to be said
      another's. */
@@ -320,14 +333,6 @@ const TEMPLATE = `
     <progress id="transcribe-progress" hidden></progress>
   </div>
   <div id="review" class="review" hidden></div>
-  <!-- Showing the witness a frozen reconstruction of the case: a turn of its own, after the last one (see InterviewSegment.shows), whose times
-       the File group can then set where it was shown. -->
-  <div id="show-row" class="transcribe-row show-row">
-    <label><span id="label-shows"></span> <select id="show-event"></select></label>
-    <label><span id="label-show-from"></span> <input id="show-from" type="text" size="7" placeholder="0:00" autocomplete="off"/></label>
-    <label><span id="label-show-to"></span> <input id="show-to" type="text" size="7" placeholder="0:30" autocomplete="off"/></label>
-    <button id="show-add" type="button" class="pill-btn"></button>
-  </div>
   <div id="redact-pop" class="redact-pop" role="dialog" hidden>
     <!-- What to do with the words selected, where they may also be linked (see linksValues): link them to a value, or take them out. -->
     <div id="selection-choice" class="selection-choice" hidden>
@@ -343,6 +348,9 @@ const TEMPLATE = `
     </div>
   </div>
   <rr0-interview id="exchanges"></rr0-interview>
+  <!-- A turn added: what kind first (speech, a reconstruction shown, a picture or a video shown), then its fields, here, where it will stand. -->
+  <div class="turn-add-row"><button id="turn-add" type="button" class="pill-btn"></button></div>
+  <form id="turn-draft" class="turn-draft" hidden></form>
 </section>
 <section class="group-panel" id="group-transcript" aria-labelledby="label-file-group" hidden>
   <div class="row">
@@ -473,7 +481,8 @@ export class InterviewEditorElement extends HTMLElement {
     this.shadow.getElementById("form-send")!.addEventListener("click", () => this.sendQuestionnaire())
     this.shadow.getElementById("transcribe-start")!.addEventListener("click", () => void this.transcribe())
     this.shadow.getElementById("transcribe-stop")!.addEventListener("click", () => this.transcribing?.abort())
-    this.shadow.getElementById("show-add")!.addEventListener("click", () => void this.addShown())
+    this.turnAddMenu = new AddMenu(this.shadow.getElementById("turn-add") as HTMLButtonElement, "turn-add-menu", kind => this.draftTurn(kind as TurnKind),
+      kind => `turn-add-${kind}`)
     this.shadow.getElementById("transcribe-source")!.addEventListener("change", event => {
       InterviewEditorElement.transcriptionSourceId = (event.target as HTMLSelectElement).value
       this.transcribeOutcome = undefined
@@ -597,57 +606,153 @@ export class InterviewEditorElement extends HTMLElement {
     if (reader) reader.shownName = id => this.shownOptions.find(option => option.id === id)?.label
   }
 
-  /**
-   * What can be shown to the witness: the case's reconstructions, a frozen one only, since the feedback must stay about what they saw. One not
-   * frozen is listed but cannot be chosen, so that the author knows why it is missing; with none frozen, nothing can be added.
-   */
-  private renderShowChoice(): void {
+  private turnAddMenu?: AddMenu
+
+  /** The kinds of turn the "+" adds: a reconstruction shown only when one is frozen, the feedback having to stay about what the witness saw. */
+  private renderTurnKinds(): void {
     const m = this.messages
-    const select = this.shadow.getElementById("show-event") as HTMLSelectElement
-    const kept = select.value
-    select.replaceChildren(...this.shownOptions.map(option => {
-      const choice = new Option(option.sealed ? option.label : `${option.label} (${m.showsToFreeze})`, option.id)
-      choice.disabled = !option.sealed
-      if (!option.sealed) choice.title = m.showsUnsealed
-      return choice
-    }))
-    const frozen = this.shownOptions.filter(option => option.sealed)
-    if (frozen.length === 0) {
-      const none = new Option(m.showsNone, "")
-      none.disabled = true
-      select.prepend(none)
-    }
-    select.value = frozen.some(option => option.id === kept) ? kept : frozen[0]?.id ?? ""
-    ;(this.shadow.getElementById("show-add") as HTMLButtonElement).disabled = frozen.length === 0
+    if (!m || !this.turnAddMenu) return
+    const frozen = this.shownOptions.some(option => option.sealed)
+    this.turnAddMenu.setKinds([
+      { value: "say", label: m.turnSay },
+      { value: "show-event", label: m.turnShowEvent, ...(frozen ? {} : { disabledReason: m.showsNone }) },
+      { value: "show-file", label: m.turnShowFile }
+    ])
+  }
+
+  /** Closes the turn being added, without adding it. */
+  private closeDraft(): void {
+    const form = this.shadow.getElementById("turn-draft") as HTMLFormElement | null
+    if (!form) return
+    form.hidden = true
+    form.replaceChildren()
   }
 
   /**
-   * Adds a turn that shows the witness the reconstruction chosen, the part of it typed (seconds into the observation), after the last turn: who
-   * shows it is the interviewer. Times typed that say no duration are refused, said so in the field.
+   * Opens, under the exchanges, the fields of a turn of the kind picked: who, when in the interview (after the last turn unless typed), and what
+   * the kind asks (what is said; the reconstruction shown and its part; the picture or video shown, from the disk or an address, and its part).
    */
-  private async addShown(): Promise<void> {
-    const event = (this.shadow.getElementById("show-event") as HTMLSelectElement).value
-    if (event === "") return
-    const fromField = this.field("show-from")
-    const toField = this.field("show-to")
-    const from = InterviewFile.secondsOf(fromField.value)
-    const to = InterviewFile.secondsOf(toField.value)
-    fromField.setCustomValidity(Number.isNaN(from) ? this.messages.showTimeInvalid : "")
-    toField.setCustomValidity(Number.isNaN(to) ? this.messages.showTimeInvalid : "")
-    if (Number.isNaN(from) || Number.isNaN(to)) {
-      (Number.isNaN(from) ? fromField : toField).reportValidity()
+  private draftTurn(kind: TurnKind): void {
+    const m = this.messages
+    const json = this.drawn
+    const form = this.shadow.getElementById("turn-draft") as HTMLFormElement
+    const field = (label: string, control: HTMLElement): HTMLLabelElement => {
+      const wrap = document.createElement("label")
+      wrap.append(label, control)
+      return wrap
+    }
+    const timeInput = (name: string, placeholder: string): HTMLInputElement => Object.assign(document.createElement("input"),
+      { type: "text", name, size: 7, placeholder, autocomplete: "off" })
+    const row = (...children: HTMLElement[]): HTMLDivElement => {
+      const div = document.createElement("div")
+      div.className = "draft-row"
+      div.append(...children)
+      return div
+    }
+    const title = document.createElement("p")
+    title.className = "draft-title"
+    title.textContent = kind === "say" ? m.turnSay : kind === "show-event" ? m.turnShowEvent : m.turnShowFile
+    // Who: the speakers of the transcript; one who shows is the interviewer, one who speaks the other party than the last to speak.
+    const who = document.createElement("select")
+    who.name = "speaker"
+    const speakers = Object.keys(json?.speakers ?? { interviewer: {}, witness: {} })
+    who.replaceChildren(...speakers.map(id => new Option(json ? this.speakerLabel(json, id) : (m.roles as Record<string, string>)[id] ?? id, id)))
+    const last = json?.segments.at(-1)?.speaker
+    const role = (id: string): string | undefined => json?.speakers?.[id]?.role
+    who.value = kind === "say" ? speakers.find(id => id !== last && role(id) !== undefined && role(id) !== role(last ?? "")) ?? speakers[0]
+      : speakers.find(id => role(id) === "interviewer") ?? speakers[0]
+    const at = timeInput("at", InterviewFile.clock(InterviewEditorElement.lastTime(json)))
+    const rows: HTMLElement[] = [row(field(m.turnWho, who), field(m.turnAt, at))]
+    if (kind === "say") {
+      const text = document.createElement("textarea")
+      text.name = "text"
+      text.setAttribute("aria-label", m.turnText)
+      text.placeholder = m.turnText
+      rows.push(text)
+    } else {
+      const what: HTMLElement[] = []
+      if (kind === "show-event") {
+        const select = document.createElement("select")
+        select.name = "event"
+        select.replaceChildren(...this.shownOptions.map(option => {
+          const choice = new Option(option.sealed ? option.label : `${option.label} (${m.showsToFreeze})`, option.id)
+          choice.disabled = !option.sealed
+          if (!option.sealed) choice.title = m.showsUnsealed
+          return choice
+        }))
+        select.value = this.shownOptions.find(option => option.sealed)?.id ?? ""
+        what.push(field(m.showsWhat, select))
+      } else {
+        const file = Object.assign(document.createElement("input"), { type: "file", name: "file", accept: "image/*,video/*" })
+        const address = Object.assign(document.createElement("input"), { type: "url", name: "src", placeholder: "https://…", autocomplete: "off" })
+        what.push(field(m.showsWhat, file), field(m.turnOrAddress, address))
+      }
+      rows.push(row(...what), row(field(m.showFrom, timeInput("from", "0:00")), field(m.showTo, timeInput("to", "0:30"))))
+    }
+    const add = Object.assign(document.createElement("button"), { type: "submit", className: "pill-btn primary", textContent: m.showAdd })
+    const cancel = Object.assign(document.createElement("button"), { type: "button", className: "pill-btn", textContent: m.turnCancel })
+    cancel.addEventListener("click", () => this.closeDraft())
+    const buttons = document.createElement("div")
+    buttons.className = "buttons"
+    buttons.append(cancel, add)
+    form.replaceChildren(title, ...rows, buttons)
+    form.dataset.kind = kind
+    form.onsubmit = event => {
+      event.preventDefault()
+      void this.addDrafted(form, kind)
+    }
+    form.hidden = false
+    form.scrollIntoView?.({ block: "nearest" })
+    ;(form.querySelector<HTMLElement>("textarea, select[name=event], input[type=file]"))?.focus()
+  }
+
+  /**
+   * Adds the turn the draft describes, in its place among the turns: after those that start before it or then. A time that says no duration is
+   * refused, said so in its field; so is a turn that says or shows nothing.
+   */
+  private async addDrafted(form: HTMLFormElement, kind: TurnKind): Promise<void> {
+    const m = this.messages
+    const input = (name: string): HTMLInputElement | undefined => form.querySelector<HTMLInputElement>(`[name="${name}"]`) ?? undefined
+    const times = ["at", "from", "to"].map(name => input(name))
+    const [at, from, to] = times.map(time => time ? InterviewFile.secondsOf(time.value) : undefined)
+    times.forEach((time, n) => time?.setCustomValidity(Number.isNaN([at, from, to][n]) ? m.showTimeInvalid : ""))
+    const text = form.querySelector<HTMLTextAreaElement>("textarea")
+    text?.setCustomValidity(kind === "say" && text.value.trim() === "" ? m.turnEmpty : "")
+    const event = kind === "show-event" ? form.querySelector<HTMLSelectElement>("select[name=event]")?.value ?? "" : ""
+    const picked = input("file")?.files?.[0]
+    const address = input("src")?.value.trim() ?? ""
+    input("file")?.setCustomValidity(kind === "show-file" && !picked && address === "" ? m.turnEmpty : "")
+    const wrong = [...times, text ?? undefined, input("file")].find(control => control && !control.validity.valid)
+    if (wrong) {
+      wrong.reportValidity()
       return
     }
+    if (kind === "show-event" && event === "") return
+    const speaker = form.querySelector<HTMLSelectElement>("select[name=speaker]")!.value
+    const current = this.current
+    const interviewUrl = current ? this.transcriptUrl(current) ?? new URL(`${current.id ?? "interview"}.json`, this.base ?? location.href).href : location.href
+    const file = picked ? InterviewAttachments.add(picked, interviewUrl) : undefined
+    const part = { ...(from !== undefined ? { from } : {}), ...(to !== undefined ? { to } : {}) }
     await this.editTranscript(json => {
-      const interviewer = Object.entries(json.speakers ?? {}).find(([, speaker]) => speaker.role === "interviewer")?.[0] ?? "interviewer"
       if (!json.speakers) json.speakers = {}
-      json.speakers[interviewer] ??= { role: "interviewer" }
-      const last = json.segments.reduce((latest, segment) => Math.max(latest, segment.end ?? segment.start ?? 0), 0)
-      json.segments.push({ speaker: interviewer, start: last, end: last,
-        shows: { event, ...(from !== undefined ? { from } : {}), ...(to !== undefined ? { to } : {}) } })
+      json.speakers[speaker] ??= { role: speaker }
+      const start = at ?? InterviewEditorElement.lastTime(json)
+      // What is shown lasts what its part lasts, when that is said.
+      const end = kind !== "say" && from !== undefined && to !== undefined && to > from ? start + to - from : start
+      const segment: InterviewSegment = { speaker, start, end }
+      if (kind === "say") segment.text = text!.value.trim()
+      else if (kind === "show-event") segment.shows = { event, ...part }
+      else segment.shows = { src: file?.src ?? address, ...(file?.type ? { type: file.type } : {}), ...part }
+      const after = json.segments.findIndex(other => (other.start ?? 0) > start)
+      if (after < 0) json.segments.push(segment)
+      else json.segments.splice(after, 0, segment)
     })
-    fromField.value = ""
-    toField.value = ""
+    this.closeDraft()
+  }
+
+  /** When the last turn of `json` ends, in seconds: where a turn added goes unless another time is typed. */
+  private static lastTime(json: InterviewJson | undefined): number {
+    return (json?.segments ?? []).reduce((latest, segment) => Math.max(latest, segment.end ?? segment.start ?? 0), 0)
   }
 
   /** What the transcript's `url` is relative to: the address of the case. */
@@ -696,7 +801,8 @@ export class InterviewEditorElement extends HTMLElement {
     const readonly = this.hasAttribute("readonly")
     for (const id of ["time", "by", "url", "summary"]) this.field(id).readOnly = readonly
     for (const box of this.shadow.querySelectorAll<HTMLInputElement>("#witness input")) box.disabled = readonly
-    this.shadow.getElementById("show-row")!.hidden = readonly
+    this.shadow.getElementById("turn-add")!.parentElement!.hidden = readonly
+    if (readonly) this.closeDraft()
     this.field("medium").disabled = readonly
     this.importInput.disabled = readonly
     this.renderTranscribe()
@@ -723,12 +829,10 @@ export class InterviewEditorElement extends HTMLElement {
     formTab.hidden = !this.heldThroughQuestionnaire
     if (!this.heldThroughQuestionnaire && this.group === "form") this.openGroup("summary")
     text("label-witness", m.witness)
-    text("label-shows", m.shows)
-    this.shadow.getElementById("label-shows")!.title = m.showsHint
-    text("label-show-from", m.showFrom)
-    text("label-show-to", m.showTo)
-    text("show-add", m.showAdd)
-    this.renderShowChoice()
+    const add = this.shadow.getElementById("turn-add")!
+    add.innerHTML = Icons.PLUS
+    add.append(` ${m.turnAdd}`)
+    this.renderTurnKinds()
     text("label-medium", m.medium)
     text("label-time", m.time)
     text("label-by", m.by)
@@ -1359,9 +1463,13 @@ export class InterviewEditorElement extends HTMLElement {
         ? moments.map(moment => ({ value: String(moment.at), label: m.momentLabel.replace("{k}", moment.label).replace("{text}", moment.note ?? InterviewFile.clock(moment.at)) }))
         : [{ value: "", label: m.noMoments, disabledReason: m.noMoments }])
     }
-    if (!segment.redacted) tools.append(button(m.editTurn, () => this.editTurn(index)))
+    // A turn that only shows says nothing to edit or take out: removing it is all there is to do.
+    const onlyShows = segment.shows !== undefined && !segment.text && !segment.parts
+    if (!segment.redacted && !onlyShows) tools.append(button(m.editTurn, () => this.editTurn(index)))
     const restorable = this.takenOut.has(`${index}:all`) || [...this.takenOut.keys()].some(key => key.startsWith(`${index}:`))
-    if (segment.redacted || (segment.parts && restorable)) {
+    if (onlyShows) {
+      // Nothing to take out.
+    } else if (segment.redacted || (segment.parts && restorable)) {
       const back = button(m.restoreAll, () => void this.restoreAll(index))
       back.disabled = !restorable
       tools.append(back)

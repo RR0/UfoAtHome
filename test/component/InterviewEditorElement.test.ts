@@ -377,41 +377,70 @@ describe("What the summary shows is what the file holds, and the other way round
     expect(boxes(element)[0].checked).toBe(true)
   })
 
-  it("adds a turn that shows the witness a frozen reconstruction, the part played, and says it in the event as the turns do", async () => {
+  /** Picks a kind in the exchanges' "+", fills the draft's fields named, and adds it. */
+  const addTurn = async (element: InterviewEditorElement, kind: string, values: Record<string, string>): Promise<HTMLFormElement> => {
+    const root = element.shadowRoot!
+    root.getElementById(`turn-add-${kind}`)!.click()
+    const form = root.getElementById("turn-draft") as HTMLFormElement
+    for (const [name, value] of Object.entries(values)) (form.querySelector(`[name="${name}"]`) as HTMLInputElement).value = value
+    form.querySelector<HTMLButtonElement>("button[type=submit]")!.click()
+    await wait(100)
+    return form
+  }
+  const lastTranscript = (changes: { field: string, text?: string }[]) =>
+    JSON.parse(changes.filter(change => change.field === "transcript").at(-1)!.text!) as { segments: { speaker: string, start?: number, end?: number, text?: string, shows?: Record<string, unknown> }[] }
+
+  it("adds from the exchanges' \"+\" a turn that shows a frozen reconstruction, its part played, and says it in the event as the turns do", async () => {
     const { element, changes } = await make({ ...event(), interviewOf: "qb" })
     element.reconstructions = [{ id: "qb", label: "Q. B.", sealed: true }, { id: "balloon", label: "A balloon", sealed: false }]
     const root = element.shadowRoot!
-    const select = root.getElementById("show-event") as HTMLSelectElement
-    // One not frozen is listed, so that the author knows why it cannot be chosen.
-    expect([...select.options].map(option => [option.value, option.disabled])).toEqual([["qb", false], ["balloon", true]])
-    ;(root.getElementById("show-from") as HTMLInputElement).value = "0:12"
-    ;(root.getElementById("show-to") as HTMLInputElement).value = "45"
-    ;(root.getElementById("show-add") as HTMLButtonElement).click()
-    await wait(100)
-    expect(element.event!.shows).toBe("qb")
-    expect(changes.map(change => change.field)).toContain("transcript")
-    const json = JSON.parse(changes.filter(change => change.field === "transcript").at(-1)!.text!) as { segments: { speaker: string, shows?: unknown }[] }
-    expect(json.segments.at(-1)).toMatchObject({ speaker: "interviewer", shows: { event: "qb", from: 12, to: 45 } })
-    // In the exchanges, what was shown is said as such, by what the case calls it.
     tabs(element)[1].click()
     await wait(100)
+    root.getElementById("turn-add-show-event")!.click()
+    const select = root.querySelector<HTMLSelectElement>("#turn-draft select[name=event]")!
+    // One not frozen is listed, so that the author knows why it cannot be chosen.
+    expect([...select.options].map(option => [option.value, option.disabled])).toEqual([["qb", false], ["balloon", true]])
+    const form = await addTurn(element, "show-event", { from: "0:12", to: "45" })
+    expect(form.hidden).toBe(true)
+    expect(element.event!.shows).toBe("qb")
+    expect(lastTranscript(changes).segments.at(-1)).toMatchObject({ speaker: "interviewer", start: 0, end: 33, shows: { event: "qb", from: 12, to: 45 } })
     const shown = root.querySelector<HTMLElement>("#exchanges .turn.shows .shown")!
     expect(shown.textContent).toContain("Q. B.")
     expect(shown.querySelector(".ref")).not.toBeNull()
+    // Nothing said in it: no words to edit or take out, its speaker named.
+    const turn = shown.closest<HTMLElement>(".turn")!
+    expect(turn.querySelector(":scope > .said")).toBeNull()
+    expect(turn.classList.contains("goes-on")).toBe(false)
+    expect([...turn.querySelectorAll(".turn-tools button")].map(button => button.textContent).filter(Boolean)).toEqual([])
   })
 
-  it("refuses a part shown whose times say no duration, and offers nothing to add with no frozen reconstruction", async () => {
+  it("offers no reconstruction to show while none is frozen, and refuses a time that says no duration", async () => {
     const { element } = await make({ ...event(), interviewOf: "qb" })
     element.reconstructions = [{ id: "qb", label: "Q. B.", sealed: false }]
     const root = element.shadowRoot!
-    expect((root.getElementById("show-add") as HTMLButtonElement).disabled).toBe(true)
+    expect(root.getElementById("turn-add-show-event")!.getAttribute("aria-disabled")).toBe("true")
     element.reconstructions = [{ id: "qb", label: "Q. B.", sealed: true }]
-    const from = root.getElementById("show-from") as HTMLInputElement
-    from.value = "soon"
-    ;(root.getElementById("show-add") as HTMLButtonElement).click()
-    await wait(50)
-    expect(from.validationMessage).not.toBe("")
+    const form = await addTurn(element, "show-event", { from: "soon" })
+    expect(form.hidden).toBe(false)
+    expect(form.querySelector<HTMLInputElement>("[name=from]")!.validationMessage).not.toBe("")
     expect(element.event).not.toHaveProperty("shows")
+  })
+
+  it("adds speech, and a picture shown, each at the time of the interview typed, among the turns", async () => {
+    files["https://example.org/d/interview.json"] = { version: 1, interviewOf: "qb", speakers: { interviewer: { role: "interviewer" }, witness: { role: "witness" } },
+      segments: [{ speaker: "interviewer", start: 0, end: 4, text: "Look." }, { speaker: "witness", start: 60, end: 64, text: "That is it." }] }
+    const { element, changes } = await make({ ...event(), interviewOf: "qb", url: "interview.json" })
+    tabs(element)[1].click()
+    await wait(100)
+    const root = element.shadowRoot!
+    root.getElementById("turn-add-say")!.click()
+    expect(root.querySelector<HTMLInputElement>("#turn-draft [name=at]")!.placeholder).toBe("1:04")
+    // Who speaks next is the other party than the last who did.
+    expect(root.querySelector<HTMLSelectElement>("#turn-draft [name=speaker]")!.value).toBe("interviewer")
+    await addTurn(element, "say", { at: "0:30", text: "And then?" })
+    await addTurn(element, "show-file", { at: "0:05", src: "https://example.org/sketch.jpg" })
+    expect(lastTranscript(changes).segments.map(segment => [segment.start, segment.text ?? segment.shows?.src])).toEqual([
+      [0, "Look."], [5, "https://example.org/sketch.jpg"], [30, "And then?"], [60, "That is it."]])
   })
 
   it("keeps in the file a speaker for each interviewer and each witness the summary names", async () => {

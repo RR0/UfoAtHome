@@ -15,8 +15,18 @@ export interface InterviewMessages extends InputFileMessages {
    * Showing the witness a reconstruction in a turn of its own (see InterviewSegment.shows): the label, what it does, why one not frozen cannot be
    * chosen and what it is then marked, what is said with none frozen, the part shown, the button, and a time that says none.
    */
-  shows: string
-  showsHint: string
+  showsWhat: string
+  /** The "+" of the exchanges, the kinds of turn it adds, and the fields of the turn added: who, when, what is said, a file or its address, and what is said when it says or shows nothing. */
+  turnAdd: string
+  turnSay: string
+  turnShowEvent: string
+  turnShowFile: string
+  turnWho: string
+  turnAt: string
+  turnText: string
+  turnOrAddress: string
+  turnCancel: string
+  turnEmpty: string
   showsUnsealed: string
   showsToFreeze: string
   showsNone: string

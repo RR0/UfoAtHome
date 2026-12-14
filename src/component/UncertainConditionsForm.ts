@@ -34,6 +34,7 @@ export class UncertainConditionsForm {
 .conditions-form fieldset { display: grid; gap: 8px; margin: 0; padding: 8px 10px 10px; border: 1px solid color-mix(in srgb, currentColor 18%, transparent); border-radius: 8px; }
 .conditions-form legend { padding: 0 4px; font-weight: 600; }
 .conditions-form .row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.conditions-form .row.add-row { justify-content: flex-end; }
 .conditions-form label { display: inline-flex; align-items: center; gap: 6px; }
 .conditions-form label.wide { display: grid; gap: 4px; width: 100%; }
 .conditions-form :is(input:not([type="checkbox"]), textarea) { box-sizing: border-box; padding: .3em .5em; border: 1px solid var(--line-strong, color-mix(in srgb, currentColor 40%, transparent));
@@ -179,7 +180,10 @@ export class UncertainConditionsForm {
     }
     for (const field of [mode, step, deltas]) field.addEventListener("input", write)
     for (const tick of [own, ...points]) tick.addEventListener("change", write)
-    set.append(this.row(add), this.row(this.labelOf(m.own, own), this.label(m.sweep, mode), stepLabel, pointsLabel, deltasLabel))
+    // Right, as every "+" of the editors is, under the candidates it adds to.
+    const addRow = this.row(add)
+    addRow.classList.add("add-row")
+    set.append(addRow, this.row(this.labelOf(m.own, own), this.label(m.sweep, mode), stepLabel, pointsLabel, deltasLabel))
     return set
   }
 

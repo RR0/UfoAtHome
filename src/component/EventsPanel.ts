@@ -74,7 +74,8 @@ export class EventsPanel {
 .events-note { grid-column: 1 / -1; margin: 0; font-size: 13px; color: var(--ink-dim); }
 .events-row, .events-fields { grid-column: 1 / -1; min-width: 0; }
 .events-row { display: grid; gap: 6px; }
-.events-row .events-add { justify-self: start; }
+/* Right, as every "+" of the editors is. */
+.events-row .events-add { justify-self: end; }
 .events-empty { margin: 0; font-size: 13px; color: var(--ink-dim); font-style: italic; }
 /* An event of an instant is a bar too narrow to press: drawn wide enough. */
 .events-timeline .track-lane .span[data-id] { min-width: 8px; }
@@ -90,6 +91,7 @@ export class EventsPanel {
 .event-params input[type="number"] { width: 6em; }
 .event-params input[type="text"] { width: 10em; }
 .event-table { display: grid; justify-items: start; gap: 4px; }
+.event-table > .event-row-add { justify-self: end; }
 .event-rows { display: grid; grid-template-columns: repeat(var(--columns, 2), max-content); gap: 2px 8px; align-items: center; }
 .event-row-step { font-size: 13px; white-space: nowrap; }
 .event-direction-point { font-size: 13px; color: var(--ink-dim); }

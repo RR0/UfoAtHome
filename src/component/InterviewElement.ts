@@ -264,6 +264,7 @@ export class InterviewElement extends HTMLElement {
     let named = false
     let previous: { block: HTMLElement, reason: string } | undefined
     let speakerBefore: string | undefined
+    let shownBefore = false
     segments.forEach((segment, index) => {
       const reason = segment.redacted ? JSON.stringify(segment.redacted.reason) : undefined
       // Passages taken out one after the other read as one gap.
@@ -290,10 +291,12 @@ export class InterviewElement extends HTMLElement {
         interventions.push(intervention)
         named = false
       }
+      // Showing breaks the flow of speech: a turn that shows, and the one after it, name their speaker again.
       if (!segment.redacted) {
-        if (named) turn.classList.add("goes-on")
+        if (named && !segment.shows && !shownBefore) turn.classList.add("goes-on")
         named = true
       }
+      shownBefore = segment.shows !== undefined
       intervention!.append(turn)
       speakerBefore = segment.speaker
       who.append(name)
@@ -318,7 +321,9 @@ export class InterviewElement extends HTMLElement {
           }
         } else said.append(...this.saidNodes(segment.text ?? ""))
         previous = undefined
-        turn.append(who, said)
+        // A turn that only shows says nothing: what it shows stands in the place of words.
+        if (segment.shows && !segment.parts && !segment.text) turn.append(who)
+        else turn.append(who, said)
       }
       if (segment.files?.length && !segment.redacted) turn.append(this.given(segment.files))
       if (segment.shows && !segment.redacted) {
