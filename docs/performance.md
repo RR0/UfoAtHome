@@ -98,6 +98,22 @@ pixels and a ratio of 2 (2.7 million pixels), medians of 40 drawings, noisy by �
 | clouds test | 27 ms     | –           | 25 ms            | –         |
 | Socorro   | 6.5 ms      | –           | –                | –         |
 
+The volumetric decks have since been redrawn (2026-12-14). Their march is drawn apart into a picture of half the pixels each way
+(`CloudPicture` in `VolumetricClouds.ts`), which the deck's shell then lays over the scene; the picture is kept while nothing it shows
+has changed. The density is a cloud's own (an extinction of 0.03 per metre, edges pushed in and out by a cellular noise at two sizes),
+marched in long strides through clear air and short steps through cloud, to where the ray leaves the deck: the field is itself until
+the gap between two clouds is seen under a pixel. Whole frame at 2200 × 1238, the march forced at every drawing
+(`scripts/perf/gpu-breakdown.mjs` forgets the picture before each one), before → after:
+
+| Recording        | Before | After |
+|------------------|--------|-------|
+| clouds test      | 194 ms | 38 ms |
+| laser at Meudon  | 99 ms  | 44 ms |
+| Valensole        | 69 ms  | 49 ms |
+
+At three quarters of the pixels the clouds test takes 67 ms and at all of them 86 ms, for a picture that cannot be told from the
+half one: a cloud's edge is wider than two pixels.
+
 Everything else (terrain, 91 decor groups, stars, the sky's glows, shadow maps) is within the
 noise. The cost is the procedural cloud noise, evaluated per pixel of sky:
 
