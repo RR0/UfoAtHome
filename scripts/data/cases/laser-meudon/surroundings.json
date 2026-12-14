@@ -2668,6 +2668,7 @@
    "facade": {
     "color": "#cfc3ae",
     "openings": "tall",
+    "closedAtNight": true,
     "storeyM": 3.6
    },
    "origin": "ign-lidar-topo",
@@ -2695,6 +2696,7 @@
    "facade": {
     "color": "#a59b8a",
     "openings": "tall",
+    "closedAtNight": true,
     "storeyM": 3.6
    },
    "origin": "ign-lidar-topo",
@@ -2722,6 +2724,7 @@
    "facade": {
     "color": "#b0a694",
     "openings": "tall",
+    "closedAtNight": true,
     "storeyM": 3.6
    },
    "origin": "ign-lidar-topo",
@@ -2749,6 +2752,7 @@
    "facade": {
     "color": "#bcb09d",
     "openings": "tall",
+    "closedAtNight": true,
     "storeyM": 3.6
    },
    "origin": "ign-lidar-topo",
@@ -2799,7 +2803,8 @@
     "color": "#828a92"
    },
    "facade": {
-    "color": "#d4cbb9"
+    "color": "#d4cbb9",
+    "closedAtNight": true
    },
    "origin": "ign-lidar-topo",
    "surveyedOn": "2024-08-22"
@@ -2824,7 +2829,8 @@
     "color": "#74767c"
    },
    "facade": {
-    "color": "#cfc7b5"
+    "color": "#cfc7b5",
+    "closedAtNight": true
    },
    "origin": "ign-lidar-topo",
    "surveyedOn": "2024-08-22"
@@ -2851,6 +2857,7 @@
    "facade": {
     "color": "#a39a89",
     "openings": "tall",
+    "closedAtNight": true,
     "storeyM": 3.6
    },
    "origin": "ign-lidar-topo",
@@ -2878,6 +2885,7 @@
    "facade": {
     "color": "#cfc2ad",
     "openings": "tall",
+    "closedAtNight": true,
     "storeyM": 3.6
    },
    "origin": "ign-lidar-topo",
@@ -2930,6 +2938,7 @@
    "facade": {
     "color": "#c0b4a1",
     "openings": "tall",
+    "closedAtNight": true,
     "storeyM": 3.6
    },
    "origin": "ign-lidar-topo",
@@ -2980,7 +2989,8 @@
     "color": "#81848b"
    },
    "facade": {
-    "color": "#e1d7c4"
+    "color": "#e1d7c4",
+    "closedAtNight": true
    },
    "origin": "ign-lidar-topo",
    "surveyedOn": "2024-08-22"
@@ -3007,6 +3017,7 @@
    "facade": {
     "color": "#b7ac99",
     "openings": "tall",
+    "closedAtNight": true,
     "storeyM": 3.6
    },
    "origin": "ign-lidar-topo",
@@ -3058,7 +3069,8 @@
     "color": "#817c83"
    },
    "facade": {
-    "color": "#c4bbab"
+    "color": "#c4bbab",
+    "closedAtNight": true
    },
    "origin": "ign-lidar-topo",
    "surveyedOn": "2024-08-22"
@@ -3110,6 +3122,7 @@
    "facade": {
     "color": "#b1a795",
     "openings": "tall",
+    "closedAtNight": true,
     "storeyM": 3.6
    },
    "origin": "ign-lidar-topo",
@@ -3371,6 +3384,7 @@
    "facade": {
     "color": "#a99f8d",
     "openings": "tall",
+    "closedAtNight": true,
     "storeyM": 3.6
    },
    "origin": "ign-lidar-topo",
@@ -3447,7 +3461,8 @@
     "color": "#a69998"
    },
    "facade": {
-    "color": "#c2baaa"
+    "color": "#c2baaa",
+    "closedAtNight": true
    },
    "origin": "ign-lidar-topo",
    "surveyedOn": "2024-08-22"
@@ -3523,7 +3538,8 @@
     "color": "#8a7e87"
    },
    "facade": {
-    "color": "#ddd4c1"
+    "color": "#ddd4c1",
+    "closedAtNight": true
    },
    "origin": "ign-lidar-topo",
    "surveyedOn": "2024-08-22"
@@ -3725,7 +3741,8 @@
     "color": "#8a8281"
    },
    "facade": {
-    "color": "#ccc4b2"
+    "color": "#ccc4b2",
+    "closedAtNight": true
    },
    "origin": "ign-lidar-topo",
    "surveyedOn": "2024-08-22"
@@ -3826,7 +3843,8 @@
     "color": "#adb9c3"
    },
    "facade": {
-    "color": "#d7cebb"
+    "color": "#d7cebb",
+    "closedAtNight": true
    },
    "origin": "ign-lidar-topo",
    "surveyedOn": "2024-08-22"
@@ -3851,7 +3869,8 @@
     "color": "#8a8383"
    },
    "facade": {
-    "color": "#c2baaa"
+    "color": "#c2baaa",
+    "closedAtNight": true
    },
    "origin": "ign-lidar-topo",
    "surveyedOn": "2024-08-22"
@@ -4150,7 +4169,8 @@
     "color": "#cbd3d9"
    },
    "facade": {
-    "color": "#c8c0ae"
+    "color": "#c8c0ae",
+    "closedAtNight": true
    },
    "origin": "ign-lidar-topo",
    "surveyedOn": "2024-08-22"
@@ -4279,7 +4299,8 @@
     "color": "#b3b7ba"
    },
    "facade": {
-    "color": "#d5ccba"
+    "color": "#d5ccba",
+    "closedAtNight": true
    },
    "origin": "ign-lidar-topo",
    "surveyedOn": "2024-08-22"
@@ -4330,7 +4351,8 @@
     "color": "#ffffff"
    },
    "facade": {
-    "color": "#c7bfae"
+    "color": "#c7bfae",
+    "closedAtNight": true
    },
    "origin": "ign-lidar-topo",
    "surveyedOn": "2024-08-22"
@@ -4434,7 +4456,8 @@
     "color": "#cbc9c5"
    },
    "facade": {
-    "color": "#c2baa9"
+    "color": "#c2baa9",
+    "closedAtNight": true
    },
    "origin": "ign-lidar-topo",
    "surveyedOn": "2024-08-22"
@@ -4513,7 +4536,8 @@
     "color": "#d7d3c5"
    },
    "facade": {
-    "color": "#c3bbaa"
+    "color": "#c3bbaa",
+    "closedAtNight": true
    },
    "origin": "ign-lidar-topo",
    "surveyedOn": "2024-08-22"
@@ -4770,7 +4794,8 @@
     "color": "#616770"
    },
    "facade": {
-    "color": "#cfc6b4"
+    "color": "#cfc6b4",
+    "closedAtNight": true
    },
    "origin": "ign-lidar-topo",
    "surveyedOn": "2024-08-22"
@@ -4821,7 +4846,8 @@
     "color": "#ecece7"
    },
    "facade": {
-    "color": "#bab2a2"
+    "color": "#bab2a2",
+    "closedAtNight": true
    },
    "origin": "ign-lidar-topo",
    "surveyedOn": "2024-08-22"
@@ -5233,7 +5259,8 @@
     "color": "#5b5b65"
    },
    "facade": {
-    "color": "#c1b9a8"
+    "color": "#c1b9a8",
+    "closedAtNight": true
    },
    "origin": "ign-lidar-topo",
    "surveyedOn": "2024-08-22"
@@ -5361,7 +5388,8 @@
     "color": "#f8f8f5"
    },
    "facade": {
-    "color": "#e8deca"
+    "color": "#e8deca",
+    "closedAtNight": true
    },
    "origin": "ign-lidar-topo",
    "surveyedOn": "2024-08-22"

@@ -39,6 +39,11 @@
    }
   ]
  },
+ "lightPollution": {
+  "value": 18.3,
+  "basis": "derived",
+  "rationale": "World Atlas of the artificial night sky brightness (Falchi et al. 2016, doi:10.1126/sciadv.1600377; data doi:10.5880/GFZ.1.4.2016.001, CC BY-NC 4.0), at 48.8042, 2.2292: 5013 µcd/m² artificial over the natural 171"
+ },
  "weatherTrack": {
   "keyframes": [
    {
