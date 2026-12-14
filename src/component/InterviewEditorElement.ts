@@ -19,7 +19,7 @@ import { InterviewMedia } from "./messages/InterviewMedia.js"
 import { INTERVIEW_CHANGE_EVENT, INTERVIEW_LINK_VALUE_EVENT, INTERVIEW_SEEK_EVENT, QUESTIONNAIRE_FEED_EVENT, type InterviewLinkValue, type InterviewValueLink, QUESTIONNAIRE_SEND_EVENT, type QuestionnaireSend } from "./interviewEvents.js"
 import type { QuestionnaireForm } from "./QuestionnaireForm.js"
 import { register as registerInterview } from "./InterviewElement.js"
-import type { InterviewElement } from "./InterviewElement.js"
+import type { InterviewElement, ShownReplay } from "./InterviewElement.js"
 import type { InterviewAttachment, InterviewJson, InterviewRedaction, InterviewSegment } from "../engine/persistence/interviewJson.js"
 import { InterviewAttachments } from "../engine/persistence/InterviewAttachments.js"
 import { InterviewFile } from "../engine/persistence/interviewJson.js"
@@ -61,6 +61,8 @@ export interface InterviewReconstruction {
   label: string
   /** Only a frozen one can be shown: the witness's feedback must stay about what they saw (see CaseEventJson.shows). */
   sealed: boolean
+  /** How long its replay lasts, in seconds, when it says: what a turn showing it whole lasts. */
+  duration?: number
 }
 
 /** A named moment of an observation, as an interview links to it: when, in seconds of the observation, its letter, and what happens then. */
@@ -606,6 +608,11 @@ export class InterviewEditorElement extends HTMLElement {
     if (reader) reader.shownName = id => this.shownOptions.find(option => option.id === id)?.label
   }
 
+  /** Makes a replay of a reconstruction of the case, for a turn that shows it to play it along with the interview (see InterviewElement.playAlong). */
+  set shownPlayer(make: ((id: string) => ShownReplay | undefined) | undefined) {
+    (this.shadow.getElementById("exchanges") as InterviewElement).shownPlayer = make
+  }
+
   private turnAddMenu?: AddMenu
 
   /** The kinds of turn the "+" adds: a reconstruction shown only when one is frozen, the feedback having to stay about what the witness saw. */
@@ -661,7 +668,9 @@ export class InterviewEditorElement extends HTMLElement {
     const role = (id: string): string | undefined => json?.speakers?.[id]?.role
     who.value = kind === "say" ? speakers.find(id => id !== last && role(id) !== undefined && role(id) !== role(last ?? "")) ?? speakers[0]
       : speakers.find(id => role(id) === "interviewer") ?? speakers[0]
-    const at = timeInput("at", InterviewFile.clock(InterviewEditorElement.lastTime(json)))
+    const at = timeInput("at", "0:00")
+    // Where the last turn ends, as the time typed already: corrected rather than typed whole.
+    at.value = InterviewFile.clock(InterviewEditorElement.nextTime(json))
     const rows: HTMLElement[] = [row(field(m.turnWho, who), field(m.turnAt, at))]
     if (kind === "say") {
       const text = document.createElement("textarea")
@@ -733,12 +742,18 @@ export class InterviewEditorElement extends HTMLElement {
     const interviewUrl = current ? this.transcriptUrl(current) ?? new URL(`${current.id ?? "interview"}.json`, this.base ?? location.href).href : location.href
     const file = picked ? InterviewAttachments.add(picked, interviewUrl) : undefined
     const part = { ...(from !== undefined ? { from } : {}), ...(to !== undefined ? { to } : {}) }
+    // How long what is shown lasts: its part, when both its ends are said; else to its end, when its length is known (a reconstruction's, a
+    // video's once read). Speech lasts what nobody said here.
+    const length = kind === "show-event" ? this.shownOptions.find(option => option.id === event)?.duration
+      : kind === "show-file" && to === undefined && (file?.type?.startsWith("video/") || /\.(mp4|webm|mov|m4v|ogv)(\?|#|$)/i.test(file?.src ?? address))
+        ? await InterviewEditorElement.mediaSeconds(file ? InterviewAttachments.shown(file, interviewUrl) : address) : undefined
+    const lasts = kind === "say" ? 0 : from !== undefined && to !== undefined && to > from ? to - from
+      : length !== undefined && length > (from ?? 0) ? Math.min(to ?? length, length) - (from ?? 0) : 0
     await this.editTranscript(json => {
       if (!json.speakers) json.speakers = {}
       json.speakers[speaker] ??= { role: speaker }
-      const start = at ?? InterviewEditorElement.lastTime(json)
-      // What is shown lasts what its part lasts, when that is said.
-      const end = kind !== "say" && from !== undefined && to !== undefined && to > from ? start + to - from : start
+      const start = at ?? InterviewEditorElement.nextTime(json)
+      const end = start + Math.max(0, lasts)
       const segment: InterviewSegment = { speaker, start, end }
       if (kind === "say") segment.text = text!.value.trim()
       else if (kind === "show-event") segment.shows = { event, ...part }
@@ -750,9 +765,34 @@ export class InterviewEditorElement extends HTMLElement {
     this.closeDraft()
   }
 
-  /** When the last turn of `json` ends, in seconds: where a turn added goes unless another time is typed. */
-  private static lastTime(json: InterviewJson | undefined): number {
-    return (json?.segments ?? []).reduce((latest, segment) => Math.max(latest, segment.end ?? segment.start ?? 0), 0)
+  /**
+   * Where a turn added goes unless another time is typed, in seconds: where the last turn ends, its length included when it is known, and a
+   * second after it starts at least, so that what is added comes after it even when nobody said how long it lasted.
+   */
+  private static nextTime(json: InterviewJson | undefined): number {
+    const segments = json?.segments ?? []
+    if (segments.length === 0) return 0
+    const ends = Math.max(...segments.map(segment => segment.end ?? segment.start ?? 0))
+    const starts = Math.max(...segments.map(segment => segment.start ?? 0))
+    return Math.max(ends, starts + 1)
+  }
+
+  /** How long a video at `url` lasts, in seconds, once its first bytes are read; nothing for a picture, or what cannot be read soon. */
+  private static mediaSeconds(url: string): Promise<number | undefined> {
+    if (url === "" || typeof document === "undefined") return Promise.resolve(undefined)
+    return new Promise(resolve => {
+      const video = document.createElement("video")
+      const done = (seconds?: number) => {
+        window.clearTimeout(timer)
+        video.removeAttribute("src")
+        resolve(seconds !== undefined && Number.isFinite(seconds) && seconds > 0 ? seconds : undefined)
+      }
+      const timer = window.setTimeout(() => done(), 3000)
+      video.preload = "metadata"
+      video.addEventListener("loadedmetadata", () => done(video.duration), { once: true })
+      video.addEventListener("error", () => done(), { once: true })
+      video.src = url
+    })
   }
 
   /** What the transcript's `url` is relative to: the address of the case. */
@@ -786,7 +826,10 @@ export class InterviewEditorElement extends HTMLElement {
     // Made with its first words: a player is never shown without them.
     if (!this.player) {
       this.player = new InterviewPlayer(this.shadow.getElementById("player")!, {
-        timeChanged: t => this.markCurrentTurn(t),
+        timeChanged: (t, playing) => {
+          this.markCurrentTurn(t)
+          ;(this.shadow.getElementById("exchanges") as InterviewElement).playAlong(t, playing)
+        },
         recordingsChanged: recordings => void this.editTranscript(json => {
           if (recordings.length === 0) delete json.recordings
           else json.recordings = recordings

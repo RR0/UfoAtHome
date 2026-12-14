@@ -38,6 +38,7 @@ import type { SourceChoices } from "./BasisInputElement.js"
 import { FormatVersion, FormatVersionError } from "../engine/persistence/FormatVersion.js"
 import { fromSightingJson } from "../engine/persistence/sightingJson.js"
 import type { Sighting } from "../engine/model/Sighting.js"
+import type { SightingElement } from "./SightingElement.js"
 import type { InterviewEditorElement, InterviewEvent } from "./InterviewEditorElement.js"
 import { InlineTitle } from "./InlineTitle.js"
 import { AddMenu } from "./AddMenu.js"
@@ -1557,7 +1558,20 @@ export class CaseEditorElement extends HTMLElement {
       .map(track => ({ id: track.event.id ?? session.proposedId(track), label: this.labelOf(track, session.tracks.indexOf(track)), moments: this.momentsOf(track) }))
     // What may be shown to the witness in it: every reconstruction of the case, frozen or not, the editor letting only a frozen one be chosen.
     this.interviewElement.reconstructions = session.tracks
-      .map(track => ({ id: track.event.id ?? session.proposedId(track), label: this.labelOf(track, session.tracks.indexOf(track)), sealed: CaseSession.sealed(track.event) }))
+      .map(track => ({ id: track.event.id ?? session.proposedId(track), label: this.labelOf(track, session.tracks.indexOf(track)), sealed: CaseSession.sealed(track.event),
+        ...(CaseSession.replaySeconds(track) !== undefined ? { duration: CaseSession.replaySeconds(track) } : {}) }))
+    // What a turn shows is replayed in it as the interview plays there: the reconstruction as the case holds it, frozen.
+    const { registerSighting, SIGHTING_ELEMENT_NAME, HIDE_PICKERS_ATTRIBUTE } = await import("./SightingElement.js")
+    registerSighting()
+    if (this.currentInterview !== interview) return
+    this.interviewElement.shownPlayer = id => {
+      const track = session.tracks.find(candidate => (candidate.event.id ?? session.proposedId(candidate)) === id)
+      if (!track?.recording) return undefined
+      const replay = document.createElement(SIGHTING_ELEMENT_NAME) as SightingElement
+      replay.setAttribute(HIDE_PICKERS_ATTRIBUTE, "")
+      replay.sightingData = structuredClone(track.recording)
+      return replay
+    }
     // The transcript is the case's to keep between visits, and what its address is relative to is the case's.
     this.interviewElement.documentUrl = session.url
     this.interviewElement.transcriptText = session.transcriptText(interview)

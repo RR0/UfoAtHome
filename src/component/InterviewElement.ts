@@ -51,11 +51,22 @@ rr0-interview .turn .shown { display: flex; flex-wrap: wrap; align-items: center
   border: 1px dashed var(--rr0-interview-line); border-radius: 6px; }
 rr0-interview .turn .shown .shown-label { font-weight: 600; }
 rr0-interview .turn .shown video { display: block; max-width: 100%; max-height: 33vh; border-radius: 4px; }
+/* The part of a reconstruction shown, replayed in its turn while the interview plays there. */
+rr0-interview .turn .shown .shown-replay { display: block; flex-basis: 100%; width: 100%; height: min(40vh, 320px); }
 rr0-interview .turn .refs { display: flex; flex-wrap: wrap; gap: .25em; }
 rr0-interview .turn .ref { font: inherit; font-size: .8em; cursor: pointer; border: 1px solid var(--rr0-interview-line); border-radius: 999px; background: transparent; color: inherit;
   padding: 0 .35em; font-variant-numeric: tabular-nums; white-space: nowrap; display: inline-flex; align-items: center; gap: .15em; }
 rr0-interview .turn .ref svg { width: 1.1em; height: 1.1em; }
 `
+
+/** A replay of a reconstruction shown in a turn, played along with the interview (see InterviewElement.playAlong, SightingElement). */
+export interface ShownReplay extends HTMLElement {
+  seekTo(seconds: number, sighting?: string): void
+  play(): void
+  pause(): void
+  readonly playedSeconds: number
+  readonly playbackRate: number
+}
 
 /** What a player of the observation offers to be followed to a moment of it (see SightingElement.seekTo). */
 interface Seekable {
@@ -242,6 +253,10 @@ export class InterviewElement extends HTMLElement {
     const m = this.messages
     const json = this.json
     this.blocks.clear()
+    // The turns are drawn again: the replays in the old ones go with them.
+    for (const replay of this.replays.values()) replay.pause()
+    this.replays.clear()
+    this.alongIndex = undefined
     const segments = Array.isArray(json?.segments) ? json!.segments : []
     if (!json || segments.length === 0) {
       this.status.hidden = true
@@ -355,6 +370,72 @@ export class InterviewElement extends HTMLElement {
    * knows its titles, the interview does not.
    */
   shownName?: (id: string) => string | undefined
+
+  /**
+   * Makes a replay of the case event a turn shows, for the turn to play it along with the interview: the case's to give, since the interview
+   * does not hold its reconstructions. With none, what a turn shows is named but not replayed.
+   */
+  shownPlayer?: (id: string) => ShownReplay | undefined
+
+  /** The replays made for the turns that show, by the turn's index: made the first time the interview plays there. */
+  private readonly replays = new Map<number, ShownReplay>()
+
+  /** The turn that shows which is playing along, if any. */
+  private alongIndex?: number
+
+  /**
+   * Plays what the interview showed where it showed it: at `t` seconds of the interview, inside a turn that shows, the part shown is at its
+   * own `from` plus the time spent in the turn, stopped at its `to`; it plays when the interview plays, and stops when it stops or leaves the
+   * turn. A video shown plays in its turn; a reconstruction, in a replay the host makes (see shownPlayer), there too.
+   */
+  playAlong(t: number, playing: boolean): void {
+    const segments = this.json?.segments ?? []
+    const index = segments.findIndex(segment => segment.shows !== undefined && segment.start !== undefined && segment.end !== undefined
+      && segment.end > segment.start && t >= segment.start && t < segment.end)
+    if (this.alongIndex !== undefined && this.alongIndex !== index) this.stopAlong(this.alongIndex)
+    this.alongIndex = index < 0 ? undefined : index
+    if (index < 0) return
+    const segment = segments[index]
+    const shown = segment.shows!
+    const block = this.blocks.get(index)?.querySelector<HTMLElement>(".shown")
+    if (!block) return
+    // The part shown at the time spent in the turn, in its own time: a replay runs at its own rate (the observation lasting longer or less
+    // than its recording), a video at its own; stopped at its `to`.
+    const placed = (rate: number): { at: number, go: boolean } => {
+      const into = (shown.from ?? 0) + (t - segment.start!) * rate
+      const over = shown.to !== undefined && into >= shown.to
+      return { at: over ? shown.to! : into, go: playing && !over }
+    }
+    const video = block.querySelector("video")
+    if (video) {
+      const { at, go } = placed(1)
+      if (Math.abs(video.currentTime - at) > 0.5) video.currentTime = at
+      if (go && video.paused) void video.play().catch(() => undefined)
+      else if (!go && !video.paused) video.pause()
+      return
+    }
+    if (shown.event === undefined) return
+    let replay = this.replays.get(index)
+    if (!replay) {
+      replay = this.shownPlayer?.(shown.event)
+      if (!replay) return
+      replay.classList.add("shown-replay")
+      block.append(replay)
+      this.replays.set(index, replay)
+    }
+    const { at, go } = placed(replay.playbackRate || 1)
+    // Set again where it has drifted, or whenever it is not playing.
+    if (!go || Math.abs(replay.playedSeconds - at) > 0.75) replay.seekTo(at)
+    if (go) replay.play()
+    else replay.pause()
+  }
+
+  /** Stops what the turn `index` shows, the interview having left it. */
+  private stopAlong(index: number): void {
+    const block = this.blocks.get(index)
+    block?.querySelector("video")?.pause()
+    this.replays.get(index)?.pause()
+  }
 
   /**
    * What a turn shows the witness (see InterviewSegment.shows): said to be shown, then what. A reconstruction is named, and the part of it played

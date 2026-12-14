@@ -6,8 +6,8 @@ import { InterviewFile } from "../engine/persistence/interviewJson.js"
 
 /** What the player tells its editor: the transcript's time as it plays or is moved, and the recordings as they are edited. */
 export interface InterviewPlayerHost {
-  /** The playhead is at `t` seconds of the transcript. */
-  timeChanged(t: number): void
+  /** The playhead is at `t` seconds of the transcript; `playing` when the recording plays (what a turn that shows plays along with). */
+  timeChanged(t: number, playing: boolean): void
   /** The recordings were edited: the transcript is to keep these. */
   recordingsChanged(recordings: InterviewRecording[]): void
 }
@@ -125,7 +125,12 @@ export class InterviewPlayer {
     this.position = Math.min(this.duration, Math.max(0, t))
     if (this.media) this.media.currentTime = this.position + (this.recordings[0]?.offset ?? 0)
     this.placeHead()
-    this.host.timeChanged(this.position)
+    this.host.timeChanged(this.position, this.playing)
+  }
+
+  /** Whether the recording plays. */
+  get playing(): boolean {
+    return this.media !== undefined && !this.media.paused
   }
 
   private position = 0
@@ -174,7 +179,7 @@ export class InterviewPlayer {
     media.addEventListener("loadedmetadata", () => this.drawTrack())
     media.addEventListener("timeupdate", () => {
       this.placeHead()
-      this.host.timeChanged(this.now)
+      this.host.timeChanged(this.now, !media.paused)
     })
     const sync = () => {
       const playing = !media.paused
@@ -185,6 +190,8 @@ export class InterviewPlayer {
     }
     media.addEventListener("play", sync)
     media.addEventListener("pause", sync)
+    // What plays along with it starts and stops with it.
+    for (const type of ["play", "pause"]) media.addEventListener(type, () => this.host.timeChanged(this.now, !media.paused))
     if (first.kind === "video") {
       this.video.append(media)
       this.video.hidden = false

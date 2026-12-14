@@ -36,6 +36,37 @@ describe("InterviewElement", () => {
     for (const key of Object.keys(files)) delete files[key]
   })
 
+  it("plays what a turn showed along with the interview, in its turn: its part at the time spent there, at its own rate, stopped at its end", async () => {
+    files["https://example.org/time/feedback.json"] = {
+      version: 1, interviewOf: "qb", speakers: { interviewer: { role: "interviewer" }, witness: { role: "witness" } },
+      segments: [
+        { speaker: "interviewer", start: 0, end: 4, text: "Look." },
+        { speaker: "interviewer", start: 4, end: 14, shows: { event: "qb", from: 10, to: 26 } },
+        { speaker: "witness", start: 14, end: 18, text: "Higher." }
+      ]
+    }
+    const calls: string[] = []
+    let played = 0
+    const element = await make({ src: "https://example.org/time/feedback.json" })
+    element.shownPlayer = id => Object.defineProperty(Object.assign(document.createElement("div"), {
+      seekTo: (seconds: number) => { played = seconds; calls.push(`seek ${id} ${seconds}`) },
+      play: () => calls.push("play"), pause: () => calls.push("pause"), playbackRate: 2
+    }), "playedSeconds", { get: () => played }) as never
+    element.playAlong(2, true)
+    expect(element.querySelector(".shown-replay")).toBeNull()
+    element.playAlong(6, true)
+    // Two seconds into the turn, at twice its pace: four seconds after where it was shown from.
+    expect(element.querySelector(".turn.shows .shown .shown-replay")).not.toBeNull()
+    expect(calls).toEqual(["seek qb 14", "play"])
+    element.playAlong(6.2, true)
+    expect(calls.slice(2)).toEqual(["play"])
+    // Past its end, it stays there; paused with the interview, or left, it stops.
+    element.playAlong(13, true)
+    expect(calls.slice(3)).toEqual(["seek qb 26", "pause"])
+    element.playAlong(15, true)
+    expect(calls.at(-1)).toBe("pause")
+  })
+
   it("reads the file at its address as a dialogue, in its own children where the page's styles reach", async () => {
     files["https://example.org/time/interview.json"] = interview
     const element = await make({ src: "https://example.org/time/interview.json" })

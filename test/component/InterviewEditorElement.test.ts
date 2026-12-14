@@ -426,6 +426,22 @@ describe("What the summary shows is what the file holds, and the other way round
     expect(element.event).not.toHaveProperty("shows")
   })
 
+  it("puts a turn added where the last one ends, a second after it starts at least, and a reconstruction shown whole lasting its replay", async () => {
+    files["https://example.org/d/interview.json"] = { version: 1, interviewOf: "qb", speakers: { interviewer: { role: "interviewer" }, witness: { role: "witness" } },
+      segments: [{ speaker: "witness", start: 10, text: "No end said." }] }
+    const { element, changes } = await make({ ...event(), interviewOf: "qb", url: "interview.json" })
+    element.reconstructions = [{ id: "qb", label: "Q. B.", sealed: true, duration: 20 }]
+    tabs(element)[1].click()
+    await wait(100)
+    const root = element.shadowRoot!
+    root.getElementById("turn-add-show-event")!.click()
+    expect(root.querySelector<HTMLInputElement>("#turn-draft [name=at]")!.value).toBe("0:11")
+    await addTurn(element, "show-event", { from: "5" })
+    expect(lastTranscript(changes).segments.at(-1)).toMatchObject({ start: 11, end: 26, shows: { event: "qb", from: 5 } })
+    root.getElementById("turn-add-say")!.click()
+    expect(root.querySelector<HTMLInputElement>("#turn-draft [name=at]")!.value).toBe("0:26")
+  })
+
   it("adds speech, and a picture shown, each at the time of the interview typed, among the turns", async () => {
     files["https://example.org/d/interview.json"] = { version: 1, interviewOf: "qb", speakers: { interviewer: { role: "interviewer" }, witness: { role: "witness" } },
       segments: [{ speaker: "interviewer", start: 0, end: 4, text: "Look." }, { speaker: "witness", start: 60, end: 64, text: "That is it." }] }
@@ -434,7 +450,8 @@ describe("What the summary shows is what the file holds, and the other way round
     await wait(100)
     const root = element.shadowRoot!
     root.getElementById("turn-add-say")!.click()
-    expect(root.querySelector<HTMLInputElement>("#turn-draft [name=at]")!.placeholder).toBe("1:04")
+    // Where the last turn ends, already typed.
+    expect(root.querySelector<HTMLInputElement>("#turn-draft [name=at]")!.value).toBe("1:04")
     // Who speaks next is the other party than the last who did.
     expect(root.querySelector<HTMLSelectElement>("#turn-draft [name=speaker]")!.value).toBe("interviewer")
     await addTurn(element, "say", { at: "0:30", text: "And then?" })

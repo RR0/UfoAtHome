@@ -10,6 +10,8 @@ import type { QuestionnaireTemplate } from "../engine/questionnaire/Questionnair
 import { QuestionnaireTemplates } from "../engine/questionnaire/QuestionnaireTemplate.js"
 import type { InterviewJson, InterviewMedium } from "../engine/persistence/interviewJson.js"
 import { InterviewAttachments } from "../engine/persistence/InterviewAttachments.js"
+import { fromSightingJson } from "../engine/persistence/sightingJson.js"
+import { sightingDurationMs } from "../engine/model/Sighting.js"
 
 /** One recording a case lists: an observer's account, or a reading of one. */
 export interface CaseTrack {
@@ -173,6 +175,21 @@ export class CaseSession {
    * since what they say about it must stay about what they saw; the interview is held with the witness of that observation, and its transcript
    * starts with the turn that shows it (see InterviewSegment.shows), for what they then say to follow it.
    */
+  /**
+   * How long a reconstruction's replay lasts, in seconds, when it says: what a turn showing it whole lasts. Nothing for one not read yet, or that
+   * says no duration.
+   */
+  static replaySeconds(track: CaseTrack): number | undefined {
+    if (!track.recording) return undefined
+    try {
+      const sighting = fromSightingJson(track.recording)
+      const ms = sightingDurationMs(sighting.event) ?? sighting.timeline.duration
+      return ms > 0 ? ms / 1000 : undefined
+    } catch {
+      return undefined
+    }
+  }
+
   addPresentation(shown: CaseTrack, when: string, title?: SaidText, language?: string): CaseEventJson & { by?: AgentRef[] } {
     const witness = shown.kind === "reading" ? this.accountOf(shown) : shown
     this.seal(shown, true)
@@ -185,7 +202,8 @@ export class CaseSession {
       version: 1,
       ...(language ? { language } : {}),
       speakers: { interviewer: { role: "interviewer" }, witness: { role: "witness", ...(of ? { of } : {}) } },
-      segments: [{ speaker: "interviewer", start: 0, end: 0, shows: { event: id } }]
+      // Shown whole: the turn lasts what its replay does, when that is known, for the interview to play it along.
+      segments: [{ speaker: "interviewer", start: 0, end: CaseSession.replaySeconds(shown) ?? 0, shows: { event: id } }]
     } as InterviewJson
     this.keepTranscript(event, `${JSON.stringify({ ...json, id: event.id, time: when, ...(of ? { interviewOf: of } : {}) }, null, 2)}\n`)
     return event

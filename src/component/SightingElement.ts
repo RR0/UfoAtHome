@@ -646,6 +646,21 @@ export class SightingElement extends HTMLElement {
     this.sceneElement.ufoElement.citedMoments = moments
   }
 
+  /** Plays the replay from where it stands: what an interview that showed it plays along with (see InterviewElement.playAlong). */
+  play(): void {
+    this.sceneElement.ufoElement.play()
+  }
+
+  /** Stops the replay where it stands. */
+  pause(): void {
+    this.sceneElement.ufoElement.pause()
+  }
+
+  /** How many seconds of the replay pass in a second played: more than 1 when the observation lasted longer than its recording. */
+  get playbackRate(): number {
+    return this.sceneElement.ufoElement.playbackRate
+  }
+
   /** Where the replay stands, in seconds since the beginning of the observation: what a dialogue beside it follows (see CaseElement). */
   get playedSeconds(): number {
     return this.sceneElement.ufoElement.currentTime / 1000
