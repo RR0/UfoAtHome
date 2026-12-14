@@ -209,10 +209,19 @@ uniform float localRotation;
 uniform float lens, lensPlates;
 // How far the two readings of the weather have slid against each other, see densityAt.
 uniform float evolution;
+// How thin the deck's clouds are, from 0, a low cumulus (a gram of water in two cubic metres, an edge crossed in tens of metres), to 1,
+// a cloud of the middle levels (a third of that water, in colder air: an altocumulus lets the Sun's disc through its edges, and
+// has no outline one could draw). See VolumetricCloudLayer.update.
+uniform float thinness;
 uniform float baseM, thicknessM, eyeM, coverage, sizeM, density, darkness, flatness;
 // A lens keeps what it was drawn to take of a light, a fifth of a heaped cloud's at the same density: a thin veil of small drops, which the
 // Sun is seen through.
 const float LENS_DENSITY = 0.2;
+// How far out of a frayed cloud its veil reaches, in the weather's own units (a quarter of a kilometre for a cloud of 1400 m), and how
+// dense it is at the cloud's edge, as a fraction of the cloud: 1.5 per kilometre, a tenth of the sky hidden through a hundred metres of it.
+const float GATHERING = 1.6;
+const float VEIL_REACH = 0.25;
+const float VEIL_DENSITY = 0.05;
 const float FAR_GAP_MEAN = 0.0004;
 const float FAR_GAP_SEEN = 0.0016;
 // How far the bumps push a cloud's edge, in the weather's own units (a tenth is some 150 m of a field whose clouds are 1 400 m across), the
@@ -249,10 +258,12 @@ const float SLICE = 0.2787;
 // through: half the sky at 0.664, a scale of 0.129, over three seeds (at the fit before, 55% covered 70%).
 // And once more when the field was no longer levelled off at its ends (see weather in densityAt): half the sky at 0.680, a scale of
 // 0.141, and under a tenth of the sky a tail of its own, thinner than a logistic's (0.7% of the sky at 1.15, where the line said 2%).
+// And when its clouds were gathered (see GATHERING), over five seeds: half the sky at 0.693, a scale of 0.152, the line good down to 2%
+// of the sky and its tail thinner under it (0.2% at 1.5).
 float coverageThreshold(float coverage) {
   float c = clamp(coverage, 0.001, 0.999);
   float odds = log(c / (1.0 - c));
-  return odds < -2.3 ? 1.004 - 0.054 * (odds + 2.3) : 0.680 - 0.141 * odds;
+  return odds < -4.0 ? 1.301 - 0.089 * (odds + 4.0) : 0.693 - 0.152 * odds;
 }
 // Where a point is in a box's own frame, turned with it, in units of its half sizes: within [-1, 1] inside it.
 vec3 localCoords(vec3 p, float alt, vec3 center, vec3 size, float rotation) {
@@ -308,10 +319,12 @@ float densityAt(vec3 p, float fine) {
   // early-exit loops. Direct3D (ANGLE, i.e. Chrome and Firefox on Windows) warns about it (X3595),
   // on a Windows machine that showed no deck but the cirrus, the one drawn without this loop.
   vec3 warpUV = vec3(uv.x * 0.173, SLICE, uv.z * 0.173);
-  uv.x += (textureLod(noiseMap, warpUV + vec3(0.13, 0.27, 0.41), 0.0).r - 0.5) * 1.3;
-  uv.z += (textureLod(noiseMap, warpUV + vec3(0.67, 0.53, 0.19), 0.0).r - 0.5) * 1.3;
-  // A field of cloud does not only drift: its clouds grow, thin away and form again elsewhere, a cumulus within the twenty minutes its
-  // air takes to turn over (its size at a metre a second), a sheet over hours. The weather is the sum of two readings of the noise:
+  float patchy = textureLod(noiseMap, warpUV + vec3(0.13, 0.27, 0.41), 0.0).r;
+  uv.x += (patchy - 0.5) * 1.3;
+  float gathered = textureLod(noiseMap, warpUV + vec3(0.67, 0.53, 0.19), 0.0).r;
+  uv.z += (gathered - 0.5) * 1.3;
+  // A field of cloud does not only drift: its clouds grow, thin away and form again elsewhere, a cumulus within the eight minutes its
+  // air takes to turn over (its size at three metres a second), a sheet over the best part of an hour. The weather is the sum of two readings of the noise:
   // slid against each other (evolution, how far in the field's own units, see VolumetricCloudLayer.setAge), each stays the pattern it
   // was while their sum becomes another, and once they have slid by a cloud's width no cloud is where one was. Each reading stays in the
   // slice the threshold is fitted to, so the cover stays the one stated; shared out by their weights, the slide carries the field nowhere.
@@ -324,7 +337,11 @@ float densityAt(vec3 p, float fine) {
   // a slab cut flat at one height with upright sides: seen from the side, far off, boxes. As steep as that smoothstep was at its middle.
   float weather = 0.5 + 2.5 * (
     textureLod(noiseMap, vec3(uv.x, SLICE, uv.z), 0.0).r * 0.65 +
-    textureLod(noiseMap, vec3(oblique.x, SLICE + 0.37, oblique.y), 0.0).r * 0.35 - 0.5);
+    textureLod(noiseMap, vec3(oblique.x, SLICE + 0.37, oblique.y), 0.0).r * 0.35 - 0.5)
+    // Clouds do not stand evenly over a country: they gather over some kilometres and leave as many clear, in clusters and streets
+    // several clouds across, and come in every size from a shred to a bank (their numbers fall as a power of their size). The field
+    // alone has one size and one spacing, and its sky was a pattern: it is raised and lowered over six times a cloud's width.
+    + GATHERING * (gathered - 0.5);
   // A cumulus deck is seen until the Earth's curve takes it, a hundred and forty kilometres off for a base at 1500 m, and each cloud
   // of it stays a dozen pixels wide there. What goes under a pixel is the ground between one cloud and the next, seen ever more aslant:
   // its angle, the clouds' spacing times the deck's height above the eye over the square of the distance. The field stays itself while
@@ -340,10 +357,20 @@ float densityAt(vec3 p, float fine) {
   // as a column's. Layered types (flatness) keep their straight sides.
   float dome = (1.0 - flatness) * 0.3 * h * h;
   // Clear air, whatever the billows would add to the weather there (six hundredths at most): nothing more is read of it.
-  if (!local && coverage < 0.92 && distant <= 0.0 && weather + 0.06 + CARVE_MOST < threshold - 0.10 + dome) return 0.0;
+  // Round a cloud, the air it has mixed with: what is left of the edges it had and of the shreds it shed, drops evaporating in
+  // air not quite saturated, thin enough to see the sky through and a few hundred metres deep. Not round every cloud alike: a turret
+  // still growing has an edge as hard as a cauliflower's, a cloud that has stopped growing frays all round, and the two stand side by
+  // side in one sky (patchy, the noise read several clouds across, tells which). Without it every cloud was one opaque thing
+  // cut out of a clear sky, as in a drawing.
+  float frayed = mix(mix(0.35, 1.0, smoothstep(0.25, 0.55, patchy)), 1.0, thinness) * (1.0 - distant);
+  float reach = VEIL_REACH * frayed;
+  // Over how much of the weather a cloud goes from nothing to itself: wider for a thin one.
+  float edge = 0.10 + 0.15 * thinness;
+  if (!local && coverage < 0.92 && distant <= 0.0 && weather + 0.06 + CARVE_MOST < threshold - edge - reach + dome) return 0.0;
   // Far off it is its mean, which it is mixed into: read only short of it.
   float billow = 0.5;
-  if (distant < 1.0) billow = mix(textureLod(noiseMap, uv * vec3(2.0, 3.0, 2.0), 0.0).r, 0.5, distant);
+  // The billows turn over as the cloud does, twice as fast as it is replaced: read deeper into the noise as the time goes.
+  if (distant < 1.0) billow = mix(textureLod(noiseMap, uv * vec3(2.0, 3.0, 2.0) + vec3(0.0, 1.5 * evolution, 0.0), 0.0).r, 0.5, distant);
   float detail = 0.5;
   // The edges, pushed out and in by rounded bumps at two sizes (a cellular noise, after Schneider 2015, and Fishypants' Cloudscape, MIT):
   // a cloud's outline is as rough at a hundred metres as at a kilometre (Lovejoy 1982 measured one fractal dimension, 1.35, from one
@@ -356,7 +383,10 @@ float densityAt(vec3 p, float fine) {
   if (fine > 1.5) carved = CARVE_MOST;
   else if (fine > 0.5 && distant < 1.0 && lens < 0.5) {
     float amount = mix(1.0, 0.35, flatness) * (1.0 - distant);
-    vec3 q = (p + offsetM) / (sizeM * 1.2) + seedOffset.zxy;
+    // The bumps rise through the cloud at the speed its air does (see VolumetricCloudLayer.setAge, whose evolution this is 3.3 times
+    // of, in the bumps' own units): a cloud's outline boils, its turrets pushing up and new ones following from below, and the small
+    // ones are gone within a minute where the cloud lasts eight. That is most of what one sees change of a cloud watched for two.
+    vec3 q = (p + offsetM) / (sizeM * 1.2) + seedOffset.zxy - vec3(0.0, 3.3 * evolution, 0.0);
     float turrets = smoothstep(0.04, 0.30, h) * 2.0 - 1.0;
     float bumps = (textureLod(detailMap, q, 0.0).r - DETAIL_MEAN) * turrets;
     // The finer ones only where a pixel can show them: further, they are their mean.
@@ -400,12 +430,16 @@ float densityAt(vec3 p, float fine) {
     carve *= smoothstep(0.85, 1.15, ellipsoidRadius(p, alt, holeCenter[i], holeSize[i], holeRotation[i]) + (billow - 0.5) * 0.18);
   }
   if (carve < 0.001) return 0.0;
-  float mask = smoothstep(threshold - 0.10 + dome, threshold + 0.10 + dome, weather + (billow - 0.5) * 0.12 * h + carved);
+  float over = weather + (billow - 0.5) * 0.12 * h + carved - threshold - dome;
+  float mask = smoothstep(-edge, edge, over);
   mask = mix(mask, 1.0, smoothstep(0.92, 1.0, coverage));
   mask = mix(mask, max(coverage, core), distant);
-  if (mask < 0.001) return 0.0;
   float top = mix(0.45 + 0.55 * billow + crest, 0.96 + crest * 0.2, flatness);
   float profile = smoothstep(0.0, 0.09, h) * (1.0 - smoothstep(top - 0.22, top, h));
+  // Thinning outwards from the cloud's edge, and thinner the higher: a cloud's top is where it grows, and is hard.
+  float veil = reach > 0.0 ? smoothstep(-edge - reach, 0.0, over) : 0.0;
+  veil = VEIL_DENSITY * veil * veil * frayed * (1.0 - 0.6 * h) * profile * carve * mix(0.4, 1.0, h) * density;
+  if (mask < 0.001) return veil;
   float erosion = mix(max(0.0, mask - (1.0 - billow) * 0.38), mask * 0.8, flatness);
   // Far off, where the deck is its mean: what stops a ray there is not a haze of droplets spread through the layer but whole clouds,
   // opaque ones, met by chance. Of clouds covering a fraction c of the sky and half their spacing across, a ray meets c of one for each
@@ -414,12 +448,14 @@ float densityAt(vec3 p, float fine) {
   // whole, and the far clouds closing up into a band as they do. A deck closing up to overcast keeps its own: a ceiling has no gaps.
   float thin = mix(2.0 / (EXTINCTION * sizeM), 1.0, smoothstep(0.5, 0.92, coverage));
   float shape = profile * mix(erosion, mask * thin, distant) * carve;
-  if (shape < 0.001) return 0.0;
-  // A cloud is not thin air growing slowly thicker towards its middle: its water is there or not, and all of it within a few tens of metres
-  // of its edge. Its water grows with the height above its base, as that of air lifted and cooled does (the adiabatic liquid water content,
+  if (shape < 0.001) return veil;
+  // A cloud is not thin air growing slowly thicker towards its middle, but neither is its edge a wall inside a haze: the dry air it
+  // takes in dilutes its outer hundred metres or so, shreds of which no pixel resolves, and what one sees is an edge going from
+  // see-through to opaque over that width. So its water rises slowly at first from the veil's, then fast. Its water grows with the height above its base, as that of air lifted and cooled does (the adiabatic liquid water content,
   // linear in the height): a cumulus is thin at its base and densest under its top. Far off, where the field is its mean, the mean is kept.
-  float body = mix(smoothstep(0.0, 0.25, shape), shape, distant);
-  return body * mix(0.4, 1.0, h) * density;
+  float full = smoothstep(0.0, mix(0.5, 0.9, thinness), shape);
+  float body = mix(full * mix(full, 1.0, thinness), shape, distant);
+  return max(veil, body * mix(0.4, 1.0, h) * density * mix(1.0, 0.35, thinness));
 }
 float densityAt(vec3 p) { return densityAt(p, 1.0); }
 // What only the drawn deck needs, not the phenomena's own reading of the field (see cloudTransmissionShader).
@@ -564,9 +600,13 @@ void main() {
       }
       continue;
     }
-    float ds = min(even, max(SHORT_STEP_M, t * 0.004));
+    // A thin cloud has no edge to find within a few metres: its steps are as much longer as it is thinner.
+    float ds = min(even, max(SHORT_STEP_M, t * 0.004) * (1.0 + 1.5 * thinness));
     vec3 p = dir * (t + 0.5 * ds);
     float d = densityAt(p, 1.0);
+    // Through a cloud's veil, which changes over hundreds of metres and not tens, steps three times as long.
+    bool veiled = d > 0.001 && d <= VEIL_DENSITY;
+    if (veiled) ds = min(even, 3.0 * ds);
     t += ds;
     if (d <= 0.001) {
       if (++clear >= 4 && even > SHORT_STEP_M) {
@@ -598,7 +638,9 @@ void main() {
     vec3 direct = sunColor * sunUp * (0.5 * phase + 0.67);
     vec3 shown = skylight * mix(1.0, 0.32, darkness) + towns;
     float sunDepth = 2.0 / EXTINCTION;
-    if (dot(direct, vec3(0.2126, 0.7152, 0.0722)) > 0.01 * dot(shown, vec3(0.2126, 0.7152, 0.0722))) {
+    // A veil is lit through: what it holds between a sample and the Sun stops next to nothing, and is not marched.
+    if (veiled) sunDepth = 0.0;
+    else if (dot(direct, vec3(0.2126, 0.7152, 0.0722)) > 0.01 * dot(shown, vec3(0.2126, 0.7152, 0.0722))) {
       // What the cloud holds between the sample and the Sun: five steps, each twice the one before, to one and a half times the cloud's
       // thickness, the two nearest read with the cloud's bumps (what shades a hollow between two of them is the bump beside it), the
       // others of the shape alone. A lens is lit through its width, not its height: a low Sun crosses kilometres of it to reach
@@ -853,7 +895,7 @@ float transmissionAt(vec3 dir, float distanceM) {
   }
   return transmission;
 }`
-  const names = /\b(noiseMap|sunDir|sunColor|ambientColor|hazeColor|offsetM|seedOffset|localCenter|localSize|localRotation|lens|lensPlates|evolution|baseM|thicknessM|eyeM|coverage|sizeM|density|darkness|flatness|SLICE|EXTINCTION|LENS_DENSITY|CARVE|CARVE_FINE|CARVE_MOST|DETAIL_MEAN|FAR_GAP_MEAN|FAR_GAP_SEEN|detailMap|MAX_HOLES|holeCount|holeCenter|holeSize|holeRotation|R|roots|altitude|coverageThreshold|localCoords|ellipsoidRadius|clipLocal|densityAt|transmissionAt)\b/g
+  const names = /\b(noiseMap|sunDir|sunColor|ambientColor|hazeColor|offsetM|seedOffset|localCenter|localSize|localRotation|lens|lensPlates|evolution|thinness|baseM|thicknessM|eyeM|coverage|sizeM|density|darkness|flatness|SLICE|EXTINCTION|LENS_DENSITY|CARVE|CARVE_FINE|CARVE_MOST|DETAIL_MEAN|FAR_GAP_MEAN|FAR_GAP_SEEN|VEIL_REACH|VEIL_DENSITY|GATHERING|detailMap|MAX_HOLES|holeCount|holeCenter|holeSize|holeRotation|R|roots|altitude|coverageThreshold|localCoords|ellipsoidRadius|clipLocal|densityAt|transmissionAt)\b/g
   return (definitions + body).replace(names, name => prefix + name)
 }
 
@@ -866,6 +908,13 @@ export class VolumetricCloudLayer {
   static readonly LENS_DENSITY = 0.2
   static readonly DETAIL_MEAN = 0.485
   /** Between which angles of the gap from one cloud to the next, in radians, a deck's field becomes its mean cover (the shader's). */
+  /** The shader's VEIL_REACH and VEIL_DENSITY. */
+  /** Where the low clouds end and those of the middle levels begin, which are thin (see the shader's thinness), fully so at twice that. */
+  static readonly LOW_LEVEL_TOP_M = 2000
+  /** The shader's GATHERING. */
+  static readonly GATHERING = 1.6
+  static readonly VEIL_REACH = 0.25
+  static readonly VEIL_DENSITY = 0.05
   static readonly FAR_GAP_MEAN = 0.0004
   static readonly FAR_GAP_SEEN = 0.0016
   static readonly CLOUD_ASYMMETRY = 0.85
@@ -878,7 +927,7 @@ export class VolumetricCloudLayer {
       detailMap: { value: detail },
       sunDir: { value: new Vector3(0, 1, 0) }, sunColor: { value: new Color(1, 1, 1) },
       ambientColor: { value: new Color(0.4, 0.45, 0.5) }, hazeColor: { value: new Color(0.5, 0.6, 0.7) },
-      offsetM: { value: new Vector3() }, seedOffset: { value: new Vector3() }, evolution: { value: 0 },
+      offsetM: { value: new Vector3() }, seedOffset: { value: new Vector3() }, evolution: { value: 0 }, thinness: { value: 0 },
       localCenter: { value: new Vector3() }, localSize: { value: new Vector3() }, localRotation: { value: 0 },
       lens: { value: 0 }, lensPlates: { value: 1 },
       holeCount: { value: 0 },
@@ -934,6 +983,9 @@ export class VolumetricCloudLayer {
     u.darkness.value = Math.max(0, Math.min(1, layer.darkness ?? 0))
     u.eyeM.value = Math.max(0.1, eyeM)
     u.flatness.value = layer.type === "stratus" ? 1 : layer.type === "stratocumulus" ? 0.45 : 0
+    // The middle levels start at two kilometres (WMO): from there up a cloud holds less water, whatever the record calls it.
+    const base = Math.max(0, layer.baseM)
+    u.thinness.value = Math.min(1, Math.max(0, (base - VolumetricCloudLayer.LOW_LEVEL_TOP_M) / VolumetricCloudLayer.LOW_LEVEL_TOP_M))
     const seed = cloudSeed(layer)
     u.seedOffset.value.set((seed % 97) / 97, (seed % 61) / 61, (seed % 37) / 37)
     // An individual cloud stands whatever its layer's cover, nought included.
@@ -945,8 +997,12 @@ export class VolumetricCloudLayer {
    * Moves the deck's field with its layer's wind: `x`, `z`, how far the wind has carried it since time zero, in metres. A cloud that stands
    * (a lenticular, see CloudForm) is not carried: it is placed in the field as far back as the field went forward, and stays where it is.
    */
-  /** How fast the air of a heaped cloud turns over, in metres a second: what its clouds' lifetime is their size over. */
-  static readonly CONVECTION_MPS = 1
+  /**
+   * How fast the air of a heaped cloud turns over, in metres a second: what its clouds' lifetime is their size over. The updraught of
+   * a fair-weather cumulus is measured between one and five: at three, a cloud of 1400 m is another within eight minutes, and one
+   * watched for two has visibly changed, as a real one has.
+   */
+  static readonly CONVECTION_MPS = 3
   /** A sheet's share of it: no convection turns it over, and it lasts hours. */
   static readonly SHEET_CONVECTION = 0.2
 
@@ -1051,7 +1107,7 @@ export class VolumetricCloudLayer {
   static thresholdFor(coverage: number): number {
     const c = Math.min(0.999, Math.max(0.001, coverage))
     const odds = Math.log(c / (1 - c))
-    return odds < -2.3 ? 1.004 - 0.054 * (odds + 2.3) : 0.680 - 0.141 * odds
+    return odds < -4 ? 1.301 - 0.089 * (odds + 4) : 0.693 - 0.152 * odds
   }
 
   /** CPU twin of densityAt, for celestial light transmission (not colour/shadow shading): `fine`, with its edges carved (see the shader). */
@@ -1096,8 +1152,10 @@ export class VolumetricCloudLayer {
     const sample = (x: number, y: number, z: number) => read(noise, NOISE_SIZE, x, y, z)
     const bumpsAt = (x: number, y: number, z: number) => read(u.detailMap.value.image.data as Uint8Array, DETAIL_SIZE, x, y, z)
     const warpUV = [uv[0] * 0.173, WEATHER_SLICE, uv[2] * 0.173]
-    uv[0] += (sample(warpUV[0] + 0.13, warpUV[1] + 0.27, warpUV[2] + 0.41) - 0.5) * 1.3
-    uv[2] += (sample(warpUV[0] + 0.67, warpUV[1] + 0.53, warpUV[2] + 0.19) - 0.5) * 1.3
+    const patchy = sample(warpUV[0] + 0.13, warpUV[1] + 0.27, warpUV[2] + 0.41)
+    uv[0] += (patchy - 0.5) * 1.3
+    const gathered = sample(warpUV[0] + 0.67, warpUV[1] + 0.53, warpUV[2] + 0.19)
+    uv[2] += (gathered - 0.5) * 1.3
     const slide = [u.evolution.value * 0.6, u.evolution.value * 0.8]
     const lagging = [uv[0] - 0.65 * slide[0], uv[2] - 0.65 * slide[1]]
     uv[0] += 0.35 * slide[0]
@@ -1105,17 +1163,18 @@ export class VolumetricCloudLayer {
     const ox = (lagging[0] * 0.731 + lagging[1] * 0.682) * 1.371
     const oz = (-lagging[0] * 0.682 + lagging[1] * 0.731) * 1.371
     let weather = 0.5 + 2.5 * (sample(uv[0], WEATHER_SLICE, uv[2]) * 0.65 + sample(ox, WEATHER_SLICE + 0.37, oz) * 0.35 - 0.5)
+      + VolumetricCloudLayer.GATHERING * (gathered - 0.5)
     const span = Math.max(Math.abs(u.baseM.value + 0.5 * u.thicknessM.value - u.eyeM.value), 0.5 * u.thicknessM.value)
     const distant = 1 - smooth(VolumetricCloudLayer.FAR_GAP_MEAN, VolumetricCloudLayer.FAR_GAP_SEEN,
       u.sizeM.value * span / Math.max(point.x ** 2 + point.y ** 2 + point.z ** 2, 1))
-    const billow = mix(sample(uv[0] * 2, uv[1] * 3, uv[2] * 2), 0.5, distant)
+    const billow = mix(sample(uv[0] * 2, uv[1] * 3 + 1.5 * u.evolution.value, uv[2] * 2), 0.5, distant)
     const detail = 0.5
     let carved = 0, crest = 0
     if (fine && distant < 1 && u.lens.value < 0.5) {
       const amount = mix(1, 0.35, u.flatness.value) * (1 - distant)
       const scale = u.sizeM.value * 1.2
       const seed = u.seedOffset.value
-      const q = [(point.x + u.offsetM.value.x) / scale + seed.z, (point.y + u.offsetM.value.y) / scale + seed.x, (point.z + u.offsetM.value.z) / scale + seed.y]
+      const q = [(point.x + u.offsetM.value.x) / scale + seed.z, (point.y + u.offsetM.value.y) / scale + seed.x - 3.3 * u.evolution.value, (point.z + u.offsetM.value.z) / scale + seed.y]
       const turrets = smooth(0.04, 0.3, h) * 2 - 1
       const bumps = (bumpsAt(q[0], q[1], q[2]) - VolumetricCloudLayer.DETAIL_MEAN) * turrets
       const near = 1 - smooth(3000, 12000, Math.hypot(point.x, point.y, point.z))
@@ -1151,17 +1210,26 @@ export class VolumetricCloudLayer {
     }
     if (carve < 0.001) return 0
     const dome = (1 - u.flatness.value) * 0.3 * h * h
-    let mask = smooth(threshold - 0.1 + dome, threshold + 0.1 + dome, weather + (billow - 0.5) * 0.12 * h + carved)
+    const over = weather + (billow - 0.5) * 0.12 * h + carved - threshold - dome
+    const thinness = u.thinness.value
+    const edge = 0.1 + 0.15 * thinness
+    let mask = smooth(-edge, edge, over)
     mask = mix(mask, 1, smooth(0.92, 1, u.coverage.value))
     mask = mix(mask, Math.max(u.coverage.value, core), distant)
-    if (mask < 0.001) return 0
     const top = mix(0.45 + 0.55 * billow + crest, 0.96 + crest * 0.2, u.flatness.value)
     const profile = smooth(0, 0.09, h) * (1 - smooth(top - 0.22, top, h))
+    // The veil round a frayed cloud, as the shader's.
+    const frayed = mix(mix(0.35, 1, smooth(0.25, 0.55, patchy)), 1, thinness) * (1 - distant)
+    const reach = VolumetricCloudLayer.VEIL_REACH * frayed
+    const veiled = reach > 0 ? smooth(-edge - reach, 0, over) : 0
+    const veil = VolumetricCloudLayer.VEIL_DENSITY * veiled * veiled * frayed * (1 - 0.6 * h) * profile * carve * mix(0.4, 1, h) * u.density.value
+    if (mask < 0.001) return veil
     const erosion = mix(Math.max(0, mask - (1 - billow) * 0.38), mask * 0.8, u.flatness.value)
     const thin = mix(2 / (VolumetricCloudLayer.EXTINCTION * u.sizeM.value), 1, smooth(0.5, 0.92, u.coverage.value))
     const shape = profile * mix(erosion, mask * thin, distant) * carve
-    if (shape < 0.001) return 0
-    return mix(smooth(0, 0.25, shape), shape, distant) * mix(0.4, 1, h) * u.density.value
+    if (shape < 0.001) return veil
+    const full = smooth(0, mix(0.5, 0.9, thinness), shape)
+    return Math.max(veil, mix(full * mix(full, 1, thinness), shape, distant) * mix(0.4, 1, h) * u.density.value * mix(1, 0.35, thinness))
   }
 
   transmissionAt(direction: { x: number; y: number; z: number }, distanceM = Infinity): number {

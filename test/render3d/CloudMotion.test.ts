@@ -55,7 +55,7 @@ describe("cloud motion", () => {
     for (const fibrous of [0, 1]) {
       const { material, uniforms } = buildCloudMaterial(new Color(), 0.5, 250, fibrous)
       expect(uniforms.fieldOffset.value.toArray()).toEqual([0, 0, 0])
-      expect(material.fragmentShader).toContain("dir * t + fieldOffset")
+      expect(material.fragmentShader).toContain("deckPlace(dir, layerHeight) + fieldOffset")
       material.dispose()
     }
   })

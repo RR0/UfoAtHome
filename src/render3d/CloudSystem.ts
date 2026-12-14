@@ -158,6 +158,31 @@ export const ICE_VEIL_ABOVE = 0.6
 /** The sheet's frequency on the deck's plane. The warp's own field, a seventh of this period, was
  * tried first for being free: it riddled an 85% veil with small blue holes, a cirrocumulus. */
 export const ICE_SHEET_SCALE = 0.0008
+/**
+ * The Earth's radius over a deck's height above the eye, for a deck eight kilometres up: what decides how far off a deck is met
+ * by a grazing ray. A flat deck is at any distance one cares to look low enough for, and its pattern was held back by flooring
+ * the ray's slope at 0.04: under 2.3 degrees every pixel of a column read the same place of the deck, and the clouds there
+ * stood as upright smears in a band along the horizon. A deck follows the Earth: at the horizon it is 40 times its height away
+ * (320 km for cirrus), no more, and its pattern goes on tightening down to there. One ratio for every deck drawn so: a lower one
+ * is nearer its horizon in its own heights, which only shows in the last degree.
+ */
+export const DECK_SHELL_RATIO = 800
+/** How far along a ray a deck is met, in the deck's heights above the eye, for the sine of the ray's elevation. See DECK_SHELL_RATIO. */
+export function deckReach(up: number): number {
+  const s = Math.max(0, up) * DECK_SHELL_RATIO
+  return (2 * DECK_SHELL_RATIO + 1) / (s + Math.sqrt(s * s + 2 * DECK_SHELL_RATIO + 1))
+}
+const DECK_REACH_GLSL = `
+// How far along a ray a deck is met, in the deck's heights above the eye: see DECK_SHELL_RATIO.
+float deckReach(float up) {
+  float s = max(up, 0.0) * ${DECK_SHELL_RATIO.toFixed(1)};
+  return ${(2 * DECK_SHELL_RATIO + 1).toFixed(1)} / (s + sqrt(s * s + ${(2 * DECK_SHELL_RATIO + 1).toFixed(1)}));
+}
+// Where of the deck a ray reads: the deck is a surface, read at its own height wherever the ray meets it.
+vec3 deckPlace(vec3 dir, float layerHeight) {
+  return vec3(dir.xz * (layerHeight * deckReach(dir.y)), layerHeight).xzy;
+}
+`
 /** What the ice deck's presence field measures over the sky: its mean, and its spread for the sheet
  * alone (a veil) and with the fibres at ICE_FRAY (sparse cirrus), in between interpolated with
  * the fray. Spreads fitted on the sky the deck COVERS, over eight skies: a field this broad has
@@ -173,7 +198,7 @@ export const WATER_RAMP = 0.08
 /** How much ice cloud lies along a given direction, 0 to 1 — the ice deck's own coverage field,
  * pulled out so the halo shader can multiply by it. Mirrors the fibrous branch of the fragment
  * shader below; the two must move together. */
-export const CIRRUS_COVER_GLSL = `
+export const CIRRUS_COVER_GLSL = `${DECK_REACH_GLSL}
 // The broad sheet an ice veil's presence is read from, 0 to 1, on the deck's plane: features about
 // as wide as the deck is high, so its gaps are the few broad clear areas a cirrostratus leaves.
 float cirrusSheetAt(vec3 planePos) {
@@ -217,7 +242,7 @@ float cirrusCoverOf(float veil, float coverage) {
 }
 float cirrusCoverAt(vec3 dir, float layerHeight, float coverage, vec3 fieldOffset) {
   if (coverage <= 0.0 || dir.y < 0.0) return 0.0;
-  vec3 planePos = dir * (layerHeight / max(dir.y, 0.04)) + fieldOffset;
+  vec3 planePos = deckPlace(dir, layerHeight) + fieldOffset;
   vec3 warpPos = planePos * 0.006;
   vec3 warp = vec3(fbm(warpPos + 12.3), fbm(warpPos + 47.1), fbm(warpPos + 91.7)) * 40.0;
   vec3 warpedPos = planePos + warp;
@@ -329,10 +354,9 @@ void main() {
   // and sampling noise in THAT position (not the raw direction) reproduces the effect for free: near
   // zenith the projected point stays close to the origin (small coordinates, large apparent cloud
   // features); near the horizon dir.y shrinks toward 0 and the projected point races toward infinity
-  // (huge, fast-varying coordinates between neighboring pixels = visual compression). dir.y is
-  // floored, not left to hit exactly 0, to avoid an infinite/NaN blowup right at the horizon edge.
-  float t = layerHeight / max(dir.y, 0.04);
-  vec3 planePos = dir * t + fieldOffset;
+  // (huge, fast-varying coordinates between neighboring pixels = visual compression). Not to
+  // infinity: the deck follows the Earth, and is met at the horizon (see deckReach).
+  vec3 planePos = deckPlace(dir, layerHeight) + fieldOffset;
 
   // Domain warp: distorts the position each noise layer below actually samples, using a slower,
   // broader noise field of its own. Without this, Worley cells (shapeCell) come out as too-regular,
@@ -656,8 +680,8 @@ export class CloudField {
   /** The ice deck's presence field, as the shader's cirrusVeilOf builds it: the broad sheet, and
    * the fibres while the ice is sparse. */
   static iceVeilAt(direction: { x: number; y: number; z: number }, layerHeight: number, coverage: number, fieldOffset = { x: 0, z: 0 }): number {
-    const t = layerHeight / Math.max(Math.abs(direction.y), 0.04)
-    const sheet = CloudField.fbm((direction.x * t + fieldOffset.x) * ICE_SHEET_SCALE + 23, (direction.y * t) * ICE_SHEET_SCALE + 23, (direction.z * t + fieldOffset.z) * ICE_SHEET_SCALE + 23) * 0.5 + 0.5
+    const t = layerHeight * deckReach(Math.abs(direction.y))
+    const sheet = CloudField.fbm((direction.x * t + fieldOffset.x) * ICE_SHEET_SCALE + 23, layerHeight * ICE_SHEET_SCALE + 23, (direction.z * t + fieldOffset.z) * ICE_SHEET_SCALE + 23) * 0.5 + 0.5
     const fray = CloudField.iceFrayOf(coverage)
     if (fray <= 0) return sheet
     const [warpedX, warpedY, warpedZ] = CloudField.warpedAt(direction, layerHeight, fieldOffset)
@@ -668,9 +692,9 @@ export class CloudField {
   /** Where along the deck's plane a direction lands, domain-warped as the shader warps it. */
   private static warpedAt(direction: { x: number; y: number; z: number }, layerHeight: number, fieldOffset: { x: number; z: number }): [number, number, number] {
     const dy = Math.abs(direction.y)
-    const t = layerHeight / Math.max(dy, 0.04)
+    const t = layerHeight * deckReach(dy)
     const px = direction.x * t + fieldOffset.x
-    const py = direction.y * t
+    const py = layerHeight
     const pz = direction.z * t + fieldOffset.z
     const wx = px * 0.006
     const wy = py * 0.006
