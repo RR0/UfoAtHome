@@ -11,6 +11,10 @@ export interface InterviewMessages extends InputFileMessages {
   /** The witness it was held with: one of the case's observers. */
   witness: string
   witnessNone: string
+  /** The reconstructions shown to the witness during the interview (see CaseEventJson.shows): the label, what it is, and why one not frozen cannot be chosen. */
+  shows: string
+  showsHint: string
+  showsUnsealed: string
   /** What the interview established. */
   summary: string
   /** The interview's transcript file, when the case gives one. */

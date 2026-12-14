@@ -15,7 +15,7 @@ describe("The Saint-Lô case", () => {
     expect(interview.interviewOf).toBe("qb")
     // It says what it was held through.
     expect(interview.medium).toBe("video")
-    expect(CaseFile.problems(json, [])).toEqual({ duplicateIds: [], unresolved: [] })
+    expect(CaseFile.problems(json, [])).toEqual({ duplicateIds: [], unresolved: [], unsealedShown: [] })
   })
 })
 

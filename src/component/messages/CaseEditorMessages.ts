@@ -51,6 +51,9 @@ export interface CaseEditorMessages extends InputFileMessages {
   /** Over a frozen event's editor, which takes nothing typed into it, and what thaws it from there. */
   frozenNote: string
   thawButton: string
+  /** On the padlock and over the editor of a reconstruction shown to the witness, which cannot be thawed (see CaseEventJson.shows). */
+  thawShown: string
+  frozenShownNote: string
   deleteReadingQuestion: string
   deleteObservationQuestion: string
   deleteRefused: string
@@ -85,6 +88,8 @@ export interface CaseEditorMessages extends InputFileMessages {
   idDuplicated: string
   /** With `{id}`. */
   readingUnresolved: string
+  /** With `{id}`: a reconstruction an interview shows that is not frozen. */
+  shownUnsealed: string
   caseTitle: string
   /** Said by a title written where it is shown (the case's, an interview's), hovered. */
   titleHint: string

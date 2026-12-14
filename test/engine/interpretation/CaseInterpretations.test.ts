@@ -117,7 +117,7 @@ describe("A case's own ids", () => {
   })
 
   it("says which references name nothing, and which ids are borne twice", () => {
-    expect(CaseFile.problems(local, ["x-1"])).toEqual({ duplicateIds: [], unresolved: [{ reading: "other.json", reference: "ghost" }] })
+    expect(CaseFile.problems(local, ["x-1"])).toEqual({ duplicateIds: [], unresolved: [{ reading: "other.json", reference: "ghost" }], unsealedShown: [] })
     const twice = { events: [{ eventType: "sighting", id: "a", url: "a.json" }, { eventType: "sighting", id: "a", url: "b.json" }] }
     expect(CaseFile.problems(twice, []).duplicateIds).toEqual(["a"])
   })
@@ -138,9 +138,19 @@ describe("A case's interview", () => {
   })
 
   it("names the sighting it was held about, as a reading does, and says so when that names nothing", () => {
-    expect(CaseFile.problems(interviewed, [])).toEqual({ duplicateIds: [], unresolved: [] })
+    expect(CaseFile.problems(interviewed, [])).toEqual({ duplicateIds: [], unresolved: [], unsealedShown: [] })
     const ghost = { events: [{ eventType: "interview", id: "i", interviewOf: ["qb", "ghost"] }, { eventType: "sighting", id: "qb", url: "observer.json" }] }
-    expect(CaseFile.problems(ghost, [])).toEqual({ duplicateIds: [], unresolved: [{ reading: "i", reference: "ghost" }] })
+    expect(CaseFile.problems(ghost, [])).toEqual({ duplicateIds: [], unresolved: [{ reading: "i", reference: "ghost" }], unsealedShown: [] })
+  })
+
+  it("names the reconstructions shown to the witness in a feedback interview, and says so when one is not frozen or names nothing", () => {
+    const feedback = (sealed: boolean) => ({ events: [
+      { eventType: "sighting", id: "qb", url: "observer.json", ...(sealed ? { sealed: true } : {}) },
+      { eventType: "interview", id: "i1", interviewOf: "qb" },
+      { eventType: "interview", id: "i2", interviewOf: "qb", shows: ["qb", "ghost"] }
+    ] })
+    expect(CaseFile.problems(feedback(true), [])).toEqual({ duplicateIds: [], unresolved: [{ reading: "i2", reference: "ghost" }], unsealedShown: [] })
+    expect(CaseFile.problems(feedback(false), []).unsealedShown).toEqual([{ interview: "i2", reference: "qb" }])
   })
 })
 

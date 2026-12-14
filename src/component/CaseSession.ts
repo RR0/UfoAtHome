@@ -196,11 +196,22 @@ export class CaseSession {
     return event.sealed === true
   }
 
-  /** Freezes what an event lists, or thaws it: the author's own doing, both ways. */
-  seal(track: CaseTrack, sealed: boolean): void {
+  /** The interviews in which a reconstruction was shown to the witness (see CaseEventJson.shows). */
+  showingInterviews(track: CaseTrack): (CaseEventJson & { by?: AgentRef[] })[] {
+    const id = track.event.id
+    return id === undefined ? [] : this.interviews.filter(interview => [interview.shows].flat().includes(id))
+  }
+
+  /**
+   * Freezes what an event lists, or thaws it: the author's own doing, both ways, but for a reconstruction shown to the witness, which stays
+   * frozen for as long as an interview says so: the feedback heard in it is about that very state. Whether it was done.
+   */
+  seal(track: CaseTrack, sealed: boolean): boolean {
+    if (!sealed && this.showingInterviews(track).length > 0) return false
     if (sealed) track.event.sealed = true
     else delete track.event.sealed
     this.caseChanged = true
+    return true
   }
 
   /**

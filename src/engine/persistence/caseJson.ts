@@ -80,6 +80,13 @@ export interface CaseEventJson {
   /** An interview's: the `id`, or the ids, of the sighting events of the witnesses it was held with (see CaseFile.INTERVIEW_EVENT). */
   interviewOf?: string | string[]
   /**
+   * An interview's: the `id`, or the ids, of the reconstructions (a sighting or a reading of one) shown to the witness during it, to hear
+   * what they make of it. Showing one is not a mark on it but an interview of its own: what the witness says of it, free remarks as much as
+   * corrections, is kept as any interview is, apart from what they said before seeing it, which a picture shown can no longer leave alone.
+   * What was shown has to be frozen (`sealed`): an edit after it would make the witness's feedback about something they never saw.
+   */
+  shows?: string | string[]
+  /**
    * Whether what this event lists is frozen: once someone has worked ON a reconstruction — an interview held to hear what the witness makes
    * of it, a hypothesis set against it — a later edit would quietly invalidate that work, so the author freezes the event and clones it to
    * carry on. Nothing freezes itself: a reconstruction is edited for as long as it is being built, and versions nobody asked for are noise.
@@ -161,10 +168,11 @@ export class CaseFile {
   }
 
   /**
-   * What a case says wrongly about its own references: the ids more than one event bears, and the `interpretationOf` that name
-   * nothing: neither an event's `id` nor, among `recordingIds` (those of the recordings read so far), a recording's.
+   * What a case says wrongly about its own references: the ids more than one event bears, the `interpretationOf`, `interviewOf` and
+   * `shows` that name nothing (neither an event's `id` nor, among `recordingIds`, those of the recordings read so far, a recording's), and
+   * the reconstructions an interview `shows` that are not frozen, about which the witness's feedback can no longer be trusted to be.
    */
-  static problems(json: CaseJson, recordingIds: string[]): { duplicateIds: string[], unresolved: { reading: string, reference: string }[] } {
+  static problems(json: CaseJson, recordingIds: string[]): { duplicateIds: string[], unresolved: { reading: string, reference: string }[], unsealedShown: { interview: string, reference: string }[] } {
     const events = json.events ?? []
     const seen = new Set<string>()
     const duplicateIds = new Set<string>()
@@ -175,14 +183,22 @@ export class CaseFile {
     }
     const unresolved: { reading: string, reference: string }[] = []
     for (const event of events) {
-      const references = event.eventType === CaseFile.SIGHTING_EVENT ? event.interpretationOf
-        : event.eventType === CaseFile.INTERVIEW_EVENT ? event.interviewOf : undefined
-      if (references === undefined) continue
-      for (const reference of [references].flat()) {
+      const references = event.eventType === CaseFile.SIGHTING_EVENT ? [event.interpretationOf]
+        : event.eventType === CaseFile.INTERVIEW_EVENT ? [event.interviewOf, event.shows] : []
+      for (const reference of references.flat()) {
+        if (reference === undefined) continue
         if (!seen.has(reference) && !recordingIds.includes(reference)) unresolved.push({ reading: event.url ?? event.id ?? "", reference })
       }
     }
-    return { duplicateIds: [...duplicateIds], unresolved }
+    const unsealedShown: { interview: string, reference: string }[] = []
+    for (const event of events) {
+      if (event.eventType !== CaseFile.INTERVIEW_EVENT) continue
+      for (const reference of [event.shows].flat()) {
+        const shown = reference === undefined ? undefined : events.find(other => other.id === reference)
+        if (shown && shown.sealed !== true) unsealedShown.push({ interview: event.id ?? event.url ?? "", reference: reference! })
+      }
+    }
+    return { duplicateIds: [...duplicateIds], unresolved, unsealedShown }
   }
 
   /**

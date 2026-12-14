@@ -217,6 +217,20 @@ describe("A case being edited", () => {
       expect(session.dirty).toBe(true)
     })
 
+    it("keeps frozen a reconstruction an interview showed the witness, and lets it be thawed once no interview does", () => {
+      const json = withIds()
+      json.events!.push({ eventType: "interview", id: "feedback", interviewOf: "trent", shows: "trent" })
+      const session = new CaseSession(json, url)
+      const shown = session.tracks[0]
+      expect(session.seal(shown, true)).toBe(true)
+      expect(session.showingInterviews(shown).map(interview => interview.id)).toEqual(["feedback"])
+      expect(session.seal(shown, false)).toBe(false)
+      expect(CaseSession.sealed(shown.event)).toBe(true)
+      delete session.interviews[0].shows
+      expect(session.seal(shown, false)).toBe(true)
+      expect(CaseSession.sealed(shown.event)).toBe(false)
+    })
+
     it("reports an id two events bear", () => {
       const json = withIds()
       json.events!.push({ eventType: "sighting", id: "trent", url: "other.json" })

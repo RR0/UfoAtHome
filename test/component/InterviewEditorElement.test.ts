@@ -377,6 +377,26 @@ describe("What the summary shows is what the file holds, and the other way round
     expect(boxes(element)[0].checked).toBe(true)
   })
 
+  const shownBoxes = (element: InterviewEditorElement): HTMLInputElement[] => [...part(element, "shows").querySelectorAll<HTMLInputElement>("input[type=checkbox]")]
+
+  it("offers the case's reconstructions to say which was shown to the witness, a frozen one only, and writes it as an id or a list", async () => {
+    const { element, changes } = await make({ ...event(), interviewOf: "qb" })
+    element.reconstructions = [{ id: "qb", label: "Q. B.", sealed: true }, { id: "balloon", label: "A balloon", sealed: false }]
+    const [frozen, open] = shownBoxes(element)
+    expect([frozen.disabled, open.disabled]).toEqual([false, true])
+    toggle(frozen)
+    expect(element.event!.shows).toBe("qb")
+    expect(changes.map(change => change.field)).toContain("shows")
+    toggle(shownBoxes(element)[0])
+    expect(element.event).not.toHaveProperty("shows")
+  })
+
+  it("keeps a reconstruction a file says was shown, even one not frozen, so that it can be unchecked", async () => {
+    const { element } = await make({ ...event(), interviewOf: "qb", shows: "ghost" })
+    element.reconstructions = [{ id: "qb", label: "Q. B.", sealed: true }]
+    expect(shownBoxes(element).map(box => [box.value, box.checked, box.disabled])).toEqual([["qb", false, false], ["ghost", true, false]])
+  })
+
   it("keeps in the file a speaker for each interviewer and each witness the summary names", async () => {
     const { element } = await make({ ...event(), by: [{ people: "BeauJerome" }, { people: "Ufologue2" }], interviewOf: ["qb", "jd"] })
     tabs(element)[2].click()

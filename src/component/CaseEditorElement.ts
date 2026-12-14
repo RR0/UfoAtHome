@@ -1551,6 +1551,9 @@ export class CaseEditorElement extends HTMLElement {
     if (this.currentInterview !== interview) return
     this.interviewElement.witnesses = session.tracks.filter(track => track.kind === "observer")
       .map(track => ({ id: track.event.id ?? session.proposedId(track), label: this.labelOf(track, session.tracks.indexOf(track)), moments: this.momentsOf(track) }))
+    // What may be shown to the witness in it: every reconstruction of the case, frozen or not, the editor letting only a frozen one be chosen.
+    this.interviewElement.reconstructions = session.tracks
+      .map(track => ({ id: track.event.id ?? session.proposedId(track), label: this.labelOf(track, session.tracks.indexOf(track)), sealed: CaseSession.sealed(track.event) }))
     // The transcript is the case's to keep between visits, and what its address is relative to is the case's.
     this.interviewElement.documentUrl = session.url
     this.interviewElement.transcriptText = session.transcriptText(interview)
@@ -1582,6 +1585,11 @@ export class CaseEditorElement extends HTMLElement {
     for (const reference of [interview.interviewOf].flat()) {
       const witness = session.tracks.find(track => track.kind === "observer" && (track.event.id ?? session.proposedId(track)) === reference)
       if (witness) session.ensureId(witness)
+    }
+    // A reconstruction shown is named the same way, by the id that was offered for it.
+    for (const reference of [interview.shows].flat()) {
+      const shown = session.tracks.find(track => (track.event.id ?? session.proposedId(track)) === reference)
+      if (shown) session.ensureId(shown)
     }
     session.touch()
     this.refreshRow()
@@ -1912,9 +1920,12 @@ export class CaseEditorElement extends HTMLElement {
       freeze.type = "button"
       freeze.className = "icon-btn event-tool event-freeze"
       freeze.innerHTML = sealed ? Icons.LOCK : Icons.LOCK_OPEN
-      freeze.title = sealed ? m.unfreezeEvent : m.freezeEvent
+      // Shown to the witness, it stays frozen: thawing it would let the feedback heard about it drift from what was shown.
+      const shown = sealed && session.showingInterviews(item.track).length > 0
+      freeze.title = shown ? m.thawShown : sealed ? m.unfreezeEvent : m.freezeEvent
       freeze.setAttribute("aria-label", freeze.title)
       freeze.setAttribute("aria-pressed", String(sealed))
+      freeze.disabled = shown
       freeze.addEventListener("click", () => void this.toggleFrozen(index))
       tools.append(copy, freeze)
     }
@@ -2114,7 +2125,10 @@ export class CaseEditorElement extends HTMLElement {
 
   private showFrozen(frozen: boolean): void {
     this.byId("frozen-note").hidden = !frozen
-    this.byId("frozen-text").textContent = frozen ? this.messages.frozenNote : ""
+    // Shown to the witness in an interview, it stays frozen, and the note says so where it would have offered to thaw it.
+    const shown = frozen && this.session !== undefined && this.current !== undefined && this.session.showingInterviews(this.current).length > 0
+    this.byId("frozen-text").textContent = frozen ? (shown ? this.messages.frozenShownNote : this.messages.frozenNote) : ""
+    this.byId("thaw").hidden = shown
     // The attribute and not the property: it is what a browser reads, and what a test can see.
     this.editor.toggleAttribute("inert", frozen)
   }
@@ -2593,10 +2607,11 @@ export class CaseEditorElement extends HTMLElement {
 
   /** What is wrong with the ids of the case's events, said over them: two events with one id, a reading naming none of them. */
   private refreshRecordingId(session: CaseSession): void {
-    const { duplicateIds, unresolved } = session.problems()
+    const { duplicateIds, unresolved, unsealedShown } = session.problems()
     const messages = [
       ...duplicateIds.map(id => this.messages.idDuplicated.replace("{id}", id)),
-      ...unresolved.map(({ reference }) => this.messages.readingUnresolved.replace("{id}", reference))
+      ...unresolved.map(({ reference }) => this.messages.readingUnresolved.replace("{id}", reference)),
+      ...unsealedShown.map(({ reference }) => this.messages.shownUnsealed.replace("{id}", reference))
     ]
     const note = this.byId("case-problems")
     note.hidden = messages.length === 0

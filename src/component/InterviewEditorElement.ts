@@ -51,6 +51,15 @@ export interface InterviewWitness {
   moments?: InterviewMoment[]
 }
 
+/** A reconstruction of the case that may be shown to the witness in an interview: a sighting or a reading, and whether it is frozen. */
+export interface InterviewReconstruction {
+  /** The id of its event in the case: what `shows` names. */
+  id: string
+  label: string
+  /** Only a frozen one can be shown: the witness's feedback must stay about what they saw (see CaseEventJson.shows). */
+  sealed: boolean
+}
+
 /** A named moment of an observation, as an interview links to it: when, in seconds of the observation, its letter, and what happens then. */
 export interface InterviewMoment {
   at: number
@@ -285,6 +294,10 @@ const TEMPLATE = `
     <label><span id="label-time"></span> <input id="time" type="text" size="16" placeholder="2026-10-13 21:27"/></label>
     <label><span id="label-by"></span> <input id="by" type="text" autocomplete="off" spellcheck="false"/></label>
   </div>
+  <!-- What was shown to the witness during it, for their feedback: a frozen reconstruction of the case (see CaseEventJson.shows). -->
+  <div class="row">
+    <fieldset id="shows" class="witnesses"><legend id="label-shows"></legend></fieldset>
+  </div>
   <div class="row">
     <label class="wide"><span id="label-summary"></span> <textarea id="summary"></textarea></label>
   </div>
@@ -371,6 +384,7 @@ export class InterviewEditorElement extends HTMLElement {
   private localeToken = 0
   private current?: InterviewEvent
   private options: InterviewWitness[] = []
+  private shownOptions: InterviewReconstruction[] = []
   private group: InterviewGroup = "summary"
   /** What the transcript's address is relative to: the case's. */
   private base?: string
@@ -432,8 +446,8 @@ export class InterviewEditorElement extends HTMLElement {
     // Made now, since its controls are looked up below and an element of a shadow root is not upgraded before the root is in a page.
     customElements.upgrade(this.shadow)
     this.importInput.build()
-    for (const id of ["time", "by", "url", "summary", "witness", "medium"]) {
-      this.shadow.getElementById(id)!.addEventListener(id === "witness" || id === "medium" ? "change" : "input", () => this.write(id))
+    for (const id of ["time", "by", "url", "summary", "witness", "shows", "medium"]) {
+      this.shadow.getElementById(id)!.addEventListener(id === "witness" || id === "shows" || id === "medium" ? "change" : "input", () => this.write(id))
     }
     for (const tab of this.shadow.querySelectorAll<HTMLButtonElement>("#tabs .group-tab")) {
       tab.addEventListener("click", () => this.openGroup(InterviewEditorElement.GROUPS[tab.getAttribute("aria-controls")!] ?? "summary"))
@@ -569,6 +583,12 @@ export class InterviewEditorElement extends HTMLElement {
     this.render()
   }
 
+  /** The reconstructions of the case an interview may show the witness: its sightings and readings, each frozen or not. */
+  set reconstructions(reconstructions: InterviewReconstruction[]) {
+    this.shownOptions = reconstructions
+    this.render()
+  }
+
   /** What the transcript's `url` is relative to: the address of the case. */
   set documentUrl(url: string | undefined) {
     this.base = url
@@ -615,6 +635,8 @@ export class InterviewEditorElement extends HTMLElement {
     const readonly = this.hasAttribute("readonly")
     for (const id of ["time", "by", "url", "summary"]) this.field(id).readOnly = readonly
     for (const box of this.shadow.querySelectorAll<HTMLInputElement>("#witness input")) box.disabled = readonly
+    // A reconstruction not frozen cannot be chosen: only unchecked, if a file says it was shown anyway (see render).
+    for (const box of this.shadow.querySelectorAll<HTMLInputElement>("#shows input")) box.disabled = readonly || (box.dataset.unsealed !== undefined && !box.checked)
     this.field("medium").disabled = readonly
     this.importInput.disabled = readonly
     this.renderTranscribe()
@@ -641,6 +663,8 @@ export class InterviewEditorElement extends HTMLElement {
     formTab.hidden = !this.heldThroughQuestionnaire
     if (!this.heldThroughQuestionnaire && this.group === "form") this.openGroup("summary")
     text("label-witness", m.witness)
+    text("label-shows", m.shows)
+    this.shadow.getElementById("label-shows")!.title = m.showsHint
     text("label-medium", m.medium)
     text("label-time", m.time)
     text("label-by", m.by)
@@ -689,6 +713,24 @@ export class InterviewEditorElement extends HTMLElement {
       label.append(box, witness.label)
       return label
     }))
+    // What was shown to the witness: one box per reconstruction of the case. One not frozen cannot be checked, since the witness's feedback
+    // would then be about something that may change; one a file says was shown is kept as it is, as a witness the case does not list.
+    const shown = [event?.shows].flat().filter((id): id is string => typeof id === "string")
+    const showBoxes = this.shadow.getElementById("shows")!
+    const reconstructions = [...this.shownOptions, ...shown.filter(id => !this.shownOptions.some(option => option.id === id)).map(id => ({ id, label: id, sealed: false }))]
+    showBoxes.replaceChildren(showBoxes.querySelector("legend")!, ...reconstructions.map(reconstruction => {
+      const label = document.createElement("label")
+      const box = document.createElement("input")
+      box.type = "checkbox"
+      box.value = reconstruction.id
+      box.checked = shown.includes(reconstruction.id)
+      if (!reconstruction.sealed) {
+        box.dataset.unsealed = ""
+        label.title = m.showsUnsealed
+      }
+      label.append(box, reconstruction.label)
+      return label
+    }))
     // What it was held through: one of the media, and not nothing once one is said. An event that says none shows a placeholder, as for the witness.
     const way = this.shadow.getElementById("medium") as HTMLSelectElement
     way.replaceChildren(...InterviewMedia.ALL.map(medium => new Option(InterviewMedia.label(medium, this.language), medium)))
@@ -717,7 +759,7 @@ export class InterviewEditorElement extends HTMLElement {
   private write(id: string, typed?: string): void {
     const event = this.current
     if (!event) return
-    const value = typed ?? (id === "witness" ? "" : this.field(id).value)
+    const value = typed ?? (id === "witness" || id === "shows" ? "" : this.field(id).value)
     switch (id) {
       case "title": {
         const written = this.said.write(event.title as SaidText | undefined, value, this.language)
@@ -755,6 +797,12 @@ export class InterviewEditorElement extends HTMLElement {
         event.interviewOf = ids.length === 1 ? ids[0] : ids
         break
       }
+      case "shows": {
+        const ids = [...this.shadow.querySelectorAll<HTMLInputElement>("#shows input:checked")].map(box => box.value)
+        if (ids.length === 0) delete event.shows
+        else event.shows = ids.length === 1 ? ids[0] : ids
+        break
+      }
       case "medium":
         if (value === "") delete event.medium
         else event.medium = value as InterviewEvent["medium"]
@@ -762,7 +810,7 @@ export class InterviewEditorElement extends HTMLElement {
     }
     this.dispatchEvent(new CustomEvent(INTERVIEW_CHANGE_EVENT, { bubbles: true, composed: true, detail: { field: id, event } }))
     // The placeholder of a witness or a medium not chosen yet goes once one is.
-    if (id === "medium") this.render()
+    if (id === "medium" || id === "shows") this.render()
     // The file holds what the summary shows: it says the same.
     if (id !== "url") this.syncFileFromEvent()
   }
