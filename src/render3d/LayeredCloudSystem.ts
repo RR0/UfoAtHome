@@ -1,3 +1,4 @@
+import { LightPollutionAround } from "../engine/atmosphere/LightPollutionAround.js"
 import { Color, CustomBlending, Mesh, NormalBlending, OneFactor, OneMinusSrcAlphaFactor, Vector3 } from "three"
 import type { Group, Object3D, ShaderMaterial, SphereGeometry } from "three"
 import type { CloudInstance, CloudLayer } from "../engine/model/CloudLayer.js"
@@ -99,7 +100,7 @@ export class LayeredCloudSystem {
     if (this.halo) this.hostHalo(this.halo)
     // A deck built or moved since keeps the beams' light, as bright as what is under its base now lets through.
     if (this.lights.length > 0) this.setLights(this.lights, this.lightsEye)
-    this.setLightFromBelow(this.below)
+    this.setLightFromBelow(this.below, this.towns)
   }
 
   /**
@@ -207,10 +208,20 @@ export class LayeredCloudSystem {
    * The light of the towns on the base of the volumetric decks, as a luminance in the scene's light (see SceneRenderer.townsUnderClouds):
    * black for none. A surface deck is not lit by it.
    */
-  setLightFromBelow(rgb: readonly [number, number, number]): void {
+  setLightFromBelow(rgb: readonly [number, number, number], towns?: Float32Array): void {
     this.below = [rgb[0], rgb[1], rgb[2]]
-    for (const deck of this.decks.values()) deck.volume?.uniforms.belowColor.value.setRGB(rgb[0], rgb[1], rgb[2])
+    this.towns = towns
+    for (const deck of this.decks.values()) {
+      if (!deck.volume) continue
+      deck.volume.uniforms.belowColor.value.setRGB(rgb[0], rgb[1], rgb[2])
+      // Where the towns lie (see LightPollutionAround.cloudTable): undefined keeps the base lit the same all round.
+      deck.volume.uniforms.townsRatio.value.set(this.towns ?? LayeredCloudSystem.EVEN_TOWNS)
+    }
   }
+
+  private static readonly EVEN_TOWNS = new Float32Array(LightPollutionAround.AZIMUTHS * LightPollutionAround.RADII_M.length).fill(1)
+  /** Where the towns lie under the decks (see setLightFromBelow). */
+  private towns?: Float32Array
 
   /** The strongest cirrus veil drives the existing single-veil halo approximation. */
   get cirrusMask(): { cover: number; layerHeight: number; offset: Vector3; iceCrystalAlignment?: number } | undefined {

@@ -142,6 +142,7 @@ vi.mock("../../src/render3d/SceneRenderer.js", () => ({
     setInstrument(): void {}
     setInstrumentGain(): void {}
     setLightPollution(): void {}
+    setLightPollutionAround(): void {}
     setRecordingTime(): void {}
     setRetinaHistory(): void {}
     setMedium(): void {}
@@ -874,7 +875,8 @@ describe("CaseEditorElement's events", () => {
     items[0].querySelector<HTMLButtonElement>(".at")!.click()
     expect(seek).toHaveBeenCalledWith(0.5)
     items[0].querySelector<HTMLButtonElement>(".excerpt")!.click()
-    await wait(100)
+    // The interview opens once its part is loaded and its transcript read: as for the list, longer than 100 ms on the CI's runner.
+    await vi.waitFor(() => expect(interviewPart(element)?.shadowRoot?.getElementById("group-exchanges")?.hidden).toBe(false), { timeout: 5000 })
     expect(root.getElementById("interview-section")!.hidden).toBe(false)
     expect(passages().hidden).toBe(true)
     expect(interviewPart(element).shadowRoot!.getElementById("group-exchanges")!.hidden).toBe(false)

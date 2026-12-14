@@ -247,6 +247,7 @@ import type { SightingEditorMessages } from "./messages/SightingEditorMessages.j
 import { SummaryDescription } from "./SummaryDescription.js"
 import { InterpretationKinds } from "../modules/interpretations/InterpretationKind.js"
 import { InterpretationRegistry } from "../modules/interpretations/interpretationSources.js"
+import { LightPollutionAround } from "../engine/atmosphere/LightPollutionAround.js"
 import { LightPollutionTrack, type WayPoint } from "../engine/atmosphere/LightPollutionTrack.js"
 import { WitnessLinks, type CaseObservations } from "../engine/model/WitnessLinks.js"
 
@@ -2202,6 +2203,9 @@ export class SightingEditorElement extends HTMLElement {
       // The author's figure is the sky of the whole scene: none of the atlas's along the way stands beside it.
       sighting.lightPollutionTrack = undefined
       sighting.provenance.clear("lightPollutionTrack")
+      // Nor the atlas's map round the place, whose directions are spread over the figure (see LightPollutionAround).
+      sighting.lightPollutionAround = undefined
+      sighting.provenance.clear("lightPollutionAround")
       this.lightPollutionLookup = undefined
       this.ufoElement.refresh()
       if (sighting.lightPollution === undefined) this.scheduleLightPollutionLookup()
@@ -7017,6 +7021,11 @@ export class SightingEditorElement extends HTMLElement {
       }
     }
     const forgetAlong = (): void => {
+      if (sighting.lightPollutionAround !== undefined) {
+        sighting.lightPollutionAround = undefined
+        sighting.provenance.clear("lightPollutionAround")
+        this.ufoElement.refresh()
+      }
       if (sighting.lightPollutionTrack !== undefined) {
         sighting.lightPollutionTrack = undefined
         sighting.provenance.clear("lightPollutionTrack")
@@ -7061,6 +7070,41 @@ export class SightingEditorElement extends HTMLElement {
     // "outside" and "failed" leave whatever was there: nothing new is known.
     this.syncLightPollutionStatus()
     await this.lookUpLightPollutionAlong(token, forgetAlong)
+    // The map with a figure the editor writes, not with one it finds already there: an untouched recording opened stays as it was.
+    if (lookup.status === "found" && !same) await this.lookUpLightPollutionAround(token, place.lat, place.lng)
+  }
+
+  /**
+   * Reads the atlas round the place, along LightPollutionAround.AZIMUTHS directions at its RADII_M, and keeps it as the recording's
+   * lightPollutionAround (derived, the atlas named): which way the towns lie, which brightens the low sky and the clouds towards them.
+   * Not for an observer whose figure changes along the way, whom the map round where they started would not follow (see
+   * SceneElement). A reading that fails leaves the map as it was: a hole would read as a dark sky that way.
+   */
+  private async lookUpLightPollutionAround(token: number, lat: number, lng: number): Promise<void> {
+    const sighting = this.ufoElement.sighting
+    if (sighting.lightPollutionTrack) return
+    const provider = this.lightPollutionProvider
+    const azimuths = LightPollutionAround.AZIMUTHS
+    const radiiM = [...LightPollutionAround.RADII_M]
+    const metresPerDegree = 111_320
+    const points = Array.from({ length: azimuths }, (_, k) => radiiM.map(r => {
+      const azimuth = (k * 2 * Math.PI) / azimuths
+      return { lat: lat + (r * Math.cos(azimuth)) / metresPerDegree, lng: lng + (r * Math.sin(azimuth)) / (metresPerDegree * Math.cos((lat * Math.PI) / 180)) }
+    }))
+    const lookups = await Promise.all(points.flat().map(point => provider.lookUp(point.lat, point.lng)))
+    if (token !== this.lightPollutionToken || !this.lightPollutionFromRecord()) return
+    if (lookups.some(lookup => lookup.status === "failed" || lookup.status === "outside")) return
+    const figures = lookups.map(lookup => lookup.status === "found" ? lookup.lightPollution : NightSkyBrightness.AIRGLOW_MAG_PER_ARCSEC2)
+    const around = { azimuths, radiiM, sqm: Array.from({ length: azimuths }, (_, k) => figures.slice(k * radiiM.length, (k + 1) * radiiM.length)) }
+    // The same map keeps what the recording says of it, as the place's figure does (see lookUpLightPollution).
+    if (JSON.stringify(around) === JSON.stringify(sighting.lightPollutionAround)
+      && sighting.provenance.at("lightPollutionAround")?.basis === "derived") return
+    sighting.lightPollutionAround = around
+    sighting.provenance.set("lightPollutionAround", {
+      basis: "derived",
+      rationale: `${provider.citation}, read every ${360 / azimuths}° round the place at ${radiiM.map(r => r / 1000).join(", ")} km`
+    })
+    this.ufoElement.refresh()
   }
 
   /**

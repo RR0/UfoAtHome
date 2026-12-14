@@ -2,6 +2,7 @@ import { BackSide, GLSL3, ShaderMaterial, Vector2, Vector3, Vector4, type WebGLR
 import { AtmosphereProfile, type AtmosphereConditions } from "../engine/atmosphere/AtmosphereProfile.js"
 import { EyeAdaptation, type DisplayRgb } from "../engine/atmosphere/EyeAdaptation.js"
 import { NightSkyBrightness } from "../engine/atmosphere/NightSkyBrightness.js"
+import { LightPollutionAround } from "../engine/atmosphere/LightPollutionAround.js"
 import { AtmosphereTables } from "./AtmosphereTables.js"
 
 export interface ScatteredSkyState {
@@ -10,6 +11,9 @@ export interface ScatteredSkyState {
   /** The zenith of a moonless night at this place, mag/arcsec², when the recording states one (see
    * Sighting.lightPollution); undefined for a natural sky. */
   readonly lightPollution?: number
+  /** Which way the towns lie round the place (see Sighting.lightPollutionAround): their glow brighter low towards them. Undefined: the same
+   * all round. */
+  readonly townsAround?: LightPollutionAround
   readonly sun: { readonly altitudeDeg: number; readonly azimuthDeg: number; readonly magnitude: number }
   /** The share of the Sun's light the sky is lit with by the beam itself, 1 when nothing is in front of it: an eclipse's (see SolarEclipse.beamFraction). */
   readonly sunLight?: number
@@ -142,6 +146,7 @@ export class ScatteredSky {
         uObserverRadius: { value: AtmosphereProfile.GROUND_RADIUS_M + 2 },
         uAirglow: { value: new Vector4(...ScatteredSky.airglowXyzs()) },
         uArtificial: { value: new Vector4(0, 0, 0, 0) },
+        uTownsGlow: { value: new Float32Array(ScatteredSky.TOWNS_GLOW_SIZE).fill(1) },
         uRodShare: { value: 0 },
         uInverseSemiSaturation: { value: 1 },
         uExposureScale: { value: 1 }
@@ -175,6 +180,29 @@ export class ScatteredSky {
         uniform float uObserverRadius;
         uniform vec4 uAirglow;
         uniform vec4 uArtificial;
+        // LightPollutionAround.glowTable: [azimuth][altitude], the towns' glow that way against the same all round.
+        uniform float uTownsGlow[${ScatteredSky.TOWNS_GLOW_SIZE}];
+        const float TOWNS_ALTITUDES[${LightPollutionAround.ALTITUDES_DEG.length}] = float[](${LightPollutionAround.ALTITUDES_DEG.map(a => a.toFixed(1)).join(", ")});
+
+        /** LightPollutionAround.shownGlowFactor: between the azimuths and altitudes of the table, linearly, 1 at the zenith. */
+        float townsColumn(int k, float altitude) {
+          const int ROWS = ${LightPollutionAround.ALTITUDES_DEG.length};
+          for (int j = 1; j < ROWS; j++) {
+            if (altitude <= TOWNS_ALTITUDES[j]) {
+              float u = (altitude - TOWNS_ALTITUDES[j - 1]) / (TOWNS_ALTITUDES[j] - TOWNS_ALTITUDES[j - 1]);
+              return mix(uTownsGlow[k * ROWS + j - 1], uTownsGlow[k * ROWS + j], u);
+            }
+          }
+          return mix(uTownsGlow[k * ROWS + ROWS - 1], 1.0, (altitude - TOWNS_ALTITUDES[ROWS - 1]) / (90.0 - TOWNS_ALTITUDES[ROWS - 1]));
+        }
+        float townsFactor(vec3 dir) {
+          float altitude = degrees(asin(clamp(dir.y, 0.0, 1.0)));
+          // Round the horizon by azimuth: north is -z and east +x (see azimuthVector).
+          float at = fract(atan(dir.x, -dir.z) / 6.283185307179586) * ${LightPollutionAround.AZIMUTHS}.0;
+          int below = int(floor(at)) % ${LightPollutionAround.AZIMUTHS};
+          int above = (below + 1) % ${LightPollutionAround.AZIMUTHS};
+          return mix(townsColumn(below, altitude), townsColumn(above, altitude), fract(at));
+        }
         uniform float uRodShare;
         uniform float uInverseSemiSaturation;
         uniform float uExposureScale;
@@ -248,7 +276,8 @@ export class ScatteredSky {
             float airMass = inversesqrt(max(1.0 - 0.96 * sinZenith2, 1e-3));
             light += uAirglow * vanRhijn * pow(10.0, -0.4 * EXTINCTION * (airMass - 1.0));
             // NightSkyBrightness.artificialShape: the scattered fraction here over the zenith's.
-            light += uArtificial * (1.0 - pow(10.0, -0.4 * EXTINCTION * airMass)) / ARTIFICIAL_ZENITH_FRACTION;
+            // Times how much more of the towns lies that way (LightPollutionAround), only where there are any.
+            if (uArtificial.y > 0.0) light += uArtificial * townsFactor(dir) * (1.0 - pow(10.0, -0.4 * EXTINCTION * airMass)) / ARTIFICIAL_ZENITH_FRACTION;
           }
           light *= uExposureScale;
           gl_FragColor = vec4(relativeOf(light.xyz, light.w), 1.0);
@@ -349,9 +378,11 @@ export class ScatteredSky {
   }
 
   private draw(state: ScatteredSkyState): void {
-    const key = [state.altitudeM.toFixed(0), state.sun.altitudeDeg.toFixed(3), state.moon.altitudeDeg.toFixed(3), state.lightPollution ?? ""].join(":")
+    const key = [state.altitudeM.toFixed(0), state.sun.altitudeDeg.toFixed(3), state.moon.altitudeDeg.toFixed(3), state.lightPollution ?? "",
+      this.townsKey(state.townsAround)].join(":")
     const uniforms = this.material.uniforms
     uniforms.uArtificial.value.set(...ScatteredSky.artificialXyzs(state.lightPollution))
+    uniforms.uTownsGlow.value = state.townsAround?.glowTable() ?? ScatteredSky.EVEN_TOWNS
     uniforms.uSunAzimuth.value.copy(ScatteredSky.azimuthVector(state.sun.azimuthDeg))
     uniforms.uMoonAzimuth.value.copy(ScatteredSky.azimuthVector(state.moon.azimuthDeg))
     uniforms.uMoonScale.value = 10 ** (-0.4 * (state.moon.magnitude - ScatteredSky.SUN_MAGNITUDE))
@@ -445,6 +476,19 @@ export class ScatteredSky {
 
   /** The azimuths the umbra's excess is stated at (see SolarEclipse.HORIZON_AZIMUTHS). */
   static readonly UMBRA_AZIMUTHS = 24
+  /** The towns' glow's table for the shader (see LightPollutionAround.glowTable), and the one of a glow the same all round. */
+  static readonly TOWNS_GLOW_SIZE = LightPollutionAround.AZIMUTHS * LightPollutionAround.ALTITUDES_DEG.length
+  private static readonly EVEN_TOWNS = new Float32Array(ScatteredSky.TOWNS_GLOW_SIZE).fill(1)
+  private townsSeen = new WeakMap<LightPollutionAround, number>()
+  private townsCount = 0
+
+  /** A key that changes when the map round the place does: the sky is redrawn for it as for the Sun moving. */
+  private townsKey(around: LightPollutionAround | undefined): string {
+    if (!around) return ""
+    let id = this.townsSeen.get(around)
+    if (id === undefined) this.townsSeen.set(around, id = ++this.townsCount)
+    return String(id)
+  }
 
   /** The excess at this azimuth, degrees from north, linear between the stated ones round the ring. */
   private static excessAt(excess: readonly number[], azimuthDeg: number): number {
@@ -550,7 +594,7 @@ export class ScatteredSky {
       const flareUv = flare && AtmosphereTables.skyViewUv(state.altitudeM, zenith, ScatteredSky.azimuthBetween(azimuthDeg, flare.azimuthDeg))
       const f = flare && flareUv ? ScatteredSky.bilinear(flare.view, flareUv.u, flareUv.v) : undefined
       const glow = withAirglow && altitudeDeg > 0 ? ScatteredSky.airglowFactor(altitudeDeg) : 0
-      const towns = altitudeDeg > 0 ? NightSkyBrightness.artificialShape(altitudeDeg) : 0
+      const towns = altitudeDeg > 0 ? NightSkyBrightness.artificialShape(altitudeDeg) * (state.townsAround?.shownGlowFactor(altitudeDeg, azimuthDeg) ?? 1) : 0
       // The ring of lit air beyond the Moon's shadow, at totality: the day sky's horizon, three thousandths of it, the colour of a long path of air.
       const umbraGlow = umbraReference && umbra && altitudeDeg > 0
         ? ScatteredSky.excessAt(umbra.excess, azimuthDeg) * Math.exp(-altitudeDeg / ScatteredSky.UMBRA_GLOW_SCALE_DEG)

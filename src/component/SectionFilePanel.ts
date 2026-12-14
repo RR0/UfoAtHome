@@ -222,6 +222,7 @@ export class SectionFilePanel {
       case "lightPollution":
         to.lightPollution = from.lightPollution
         to.lightPollutionTrack = from.lightPollutionTrack
+        to.lightPollutionAround = from.lightPollutionAround
         break
       case "decor":
         to.decor = from.decor

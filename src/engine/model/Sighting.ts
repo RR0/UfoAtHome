@@ -38,6 +38,7 @@ import type { EventsExpansion } from "../events/RecordingEvents.js"
 import { SightingShapes } from "../persistence/SightingShapes.js"
 import { SeenShapes } from "../events/SeenShapes.js"
 import type { LightPollutionSample } from "../atmosphere/LightPollutionTrack.js"
+import type { LightPollutionAroundJson } from "../atmosphere/LightPollutionAround.js"
 
 /**
  * A fuzzy date, structurally aligned with @rr0/time's Level2Date fields
@@ -554,6 +555,14 @@ export class Sighting {
    * holds for the whole scene. Not readonly, same reasoning as account above.
    */
   lightPollutionTrack?: LightPollutionSample[]
+
+  /**
+   * The night sky's figure round the place, read from the atlas along directions and distances (see LightPollutionAround): which way the
+   * towns lie, which brightens the low sky and the base of the clouds towards them. Absent, the towns' glow is the same all round. Not drawn
+   * for an observer whose figure changes along their way (lightPollutionTrack), whom it would follow wrongly. Not readonly, same reasoning
+   * as account above.
+   */
+  lightPollutionAround?: LightPollutionAroundJson
 
   /**
    * What was around the observer that makes a noise: cars, trucks and people within some distance, roads at theirs (see Around). An aircraft is

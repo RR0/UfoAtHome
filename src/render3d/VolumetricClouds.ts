@@ -1,6 +1,7 @@
 import { BackSide, Color, Data3DTexture, LinearFilter, Mesh, RedFormat, RepeatWrapping, ShaderMaterial, SphereGeometry, Vector3 } from "three"
 import type { CloudInstance, CloudLayer } from "../engine/model/CloudLayer.js"
 import { cloudInstanceStands, MAX_LENTICULAR_PLATES } from "../engine/model/CloudLayer.js"
+import { LightPollutionAround } from "../engine/atmosphere/LightPollutionAround.js"
 
 export const CLOUD_EARTH_RADIUS_M = 6371000
 const NOISE_SIZE = 64
@@ -313,6 +314,31 @@ const float CLOUD_ASYMMETRY = 0.85;
 // The light the towns send up at the deck, as the base of a cloud lit by it from below shows it (a luminance in the scene's light, see
 // LayeredCloudSystem.setLightFromBelow): what makes a low overcast over a town an orange grey and not a black, the base the most lit.
 uniform vec3 belowColor;
+// How much more of the towns' light comes up under each point of the base than under the place (LightPollutionAround.cloudTable):
+// [azimuth][distance], the azimuths clockwise from north, beyond the last distance the last. All ones where the recording has no map.
+uniform float townsRatio[${LightPollutionAround.AZIMUTHS * LightPollutionAround.RADII_M.length}];
+const float TOWNS_RADII[${LightPollutionAround.RADII_M.length}] = float[](${LightPollutionAround.RADII_M.map(r => r.toFixed(1)).join(", ")});
+float townsColumn(int k, float r) {
+  const int N = ${LightPollutionAround.RADII_M.length};
+  if (r <= TOWNS_RADII[0]) return mix(1.0, townsRatio[k * N], r / TOWNS_RADII[0]);
+  for (int i = 1; i < N; i++) {
+    if (r <= TOWNS_RADII[i]) return mix(townsRatio[k * N + i - 1], townsRatio[k * N + i], (r - TOWNS_RADII[i - 1]) / (TOWNS_RADII[i] - TOWNS_RADII[i - 1]));
+  }
+  return townsRatio[k * N + N - 1];
+}
+// Under the point of the base the eye's ray meets (or, from above, the one it goes down to): once a ray, the deck's base being lit by what
+// is under it, a few kilometres off, and not by where along the ray a sample falls.
+float townsUnder(vec3 dir) {
+  vec2 base = roots(dir.y, baseM);
+  float toBase = base.x <= base.y ? (base.x > 0.0 ? base.x : base.y) : -1.0;
+  if (toBase <= 0.0) return 1.0;
+  vec3 seen = dir * toBase;
+  float at = fract(atan(seen.x, -seen.z) / 6.283185307179586) * ${LightPollutionAround.AZIMUTHS}.0;
+  int below = int(floor(at)) % ${LightPollutionAround.AZIMUTHS};
+  int above = (below + 1) % ${LightPollutionAround.AZIMUTHS};
+  float r = length(seen.xz);
+  return mix(townsColumn(below, r), townsColumn(above, r), fract(at));
+}
 // What the base of the deck sends back of the beams sent up at it, where the eye's ray meets the base: a luminance, as belowColor is.
 // A beam does not light a spot of the cloud as wide as itself, deep in it. Its light goes into the cloud, is scattered there many times,
 // mostly forward, and comes back out of the base round where it went in, over about the cloud's transport length (the mean free path over
@@ -375,6 +401,7 @@ void main() {
   vec3 radiance = vec3(0.0);
   float firstM = -1.0;
   vec3 beamPatch = lightCount > 0 ? beamsPatch(dir) : vec3(0.0);
+  vec3 towns = belowColor * (belowColor.r > 0.0 ? townsUnder(dir) : 1.0);
   for (int i = 0; i < 48; i++) {
     vec3 p = dir * (start + (float(i) + 0.5) * ds);
     float d = densityAt(p);
@@ -414,7 +441,7 @@ void main() {
       // falls (a step looking slantwise is a hundred metres; attenuated from where it fell, the base came out black, the clouds darker than the
       // sky between them). Seen from above, the light that went through the cloud from below, which the cloud's own depth there takes.
       // The beams' patches likewise: what the base sends back of them (see beamsPatch).
-      lit += eyeM < baseM ? belowColor + beamPatch : (belowColor + beamPatch) * exp(-d * max(0.0, altitude(p) - baseM) * 0.006);
+      lit += eyeM < baseM ? towns + beamPatch : (towns + beamPatch) * exp(-d * max(0.0, altitude(p) - baseM) * 0.006);
       float opacity = 1.0 - exp(-d * ds * 0.006);
       radiance += transmission * opacity * lit;
       transmission *= 1.0 - opacity;
@@ -493,6 +520,7 @@ export class VolumetricCloudLayer {
       baseM: { value: 1000 }, thicknessM: { value: 650 }, eyeM: { value: 1.6 },
       coverage: { value: 0.5 }, sizeM: { value: 1400 }, density: { value: 1 }, darkness: { value: 0 }, flatness: { value: 0 },
       belowColor: { value: new Color(0, 0, 0) },
+      townsRatio: { value: new Float32Array(LightPollutionAround.AZIMUTHS * LightPollutionAround.RADII_M.length).fill(1) },
       lightCount: { value: 0 },
       lightOrigin: { value: Array.from({ length: MAX_CLOUD_LIGHTS }, () => new Vector3()) },
       lightAxis: { value: Array.from({ length: MAX_CLOUD_LIGHTS }, () => new Vector3(0, 1, 0)) },

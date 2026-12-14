@@ -1209,7 +1209,7 @@ export class SightingElement extends HTMLElement {
 
   /** What of a recording makes its scene: a reading that changes none of it but its bodies is drawn in the account's. */
   private static readonly SCENE_FIELDS = ["time", "utcOffsetHours", "place", "observerTrack", "weatherTrack", "decor", "instrument", "lens", "film",
-    "exposureSeconds", "iso", "references", "lighting", "lightPollution", "lightPollutionTrack", "vehicle"] as const
+    "exposureSeconds", "iso", "references", "lighting", "lightPollution", "lightPollutionTrack", "lightPollutionAround", "vehicle"] as const
 
   private static changesTheScene(account: SightingRecordingJson, reading: SightingRecordingJson): boolean {
     const of = (json: SightingRecordingJson) => JSON.stringify(SightingElement.SCENE_FIELDS.map(field => (json as unknown as Record<string, unknown>)[field]))

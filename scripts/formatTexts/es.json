@@ -797,5 +797,6 @@
   "A file shown: a picture or a video, relative to the interview's own file, or a whole address.": "Un archivo mostrado: una imagen o un vídeo, relativo al archivo de la entrevista, o una dirección completa.",
   "Its media type (\"image/jpeg\", \"video/mp4\"), when `src` does not say it.": "Su tipo de medio (\"image/jpeg\", \"video/mp4\"), cuando `src` no lo dice.",
   "Where what was shown starts, in seconds into it.": "Dónde empieza lo mostrado, en segundos desde su comienzo.",
-  "Where it was stopped, in seconds into it.": "Dónde se detuvo, en segundos desde su comienzo."
+  "Where it was stopped, in seconds into it.": "Dónde se detuvo, en segundos desde su comienzo.",
+  "The night sky's figure round the place: `sqm[k][i]`, mag/arcsec², at `radiiM[i]` metres towards the azimuth k × 360 / `azimuths` degrees clockwise from north.": "La cifra del cielo nocturno alrededor del lugar: `sqm[k][i]`, en mag/arcsec², a `radiiM[i]` metros en el acimut k × 360 / `azimuths` grados, contado desde el norte en sentido horario."
 }

@@ -2759,6 +2759,8 @@ export class SceneElement extends HTMLElement {
     // The towns' glow where the observer is at `t`, if the recording states one (see LightPollutionTrack): the sky it brightens is
     // restated by the setAstronomy below, and the stars with it. Only when the figure changes, which a sample at a time it rarely does.
     this.sceneRenderer.setLightPollution(LightPollutionTrack.at(sighting, t))
+    // Which way the towns lie, for an observer who stays where it was read: one whose figure changes along the way would carry it with them.
+    this.sceneRenderer.setLightPollutionAround(sighting.lightPollutionTrack ? undefined : sighting.lightPollutionAround)
     // Heard at the instant shown, not at each instant of a pose being developed.
     if (!instant) this.pushVehicleSound(sighting, t)
     if (!instant) this.pushAircraftSound(sighting, t)

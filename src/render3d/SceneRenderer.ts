@@ -117,6 +117,7 @@ import type { RainSystem } from "./RainSystem.js"
 import { buildCloudGeometry, buildCloudMaterial } from "./CloudSystem.js"
 import { SkyGlowEffect } from "./SkyGlowEffect.js"
 import { SkyFrames } from "../engine/astronomy/SkyFrames.js"
+import { LightPollutionAround, type LightPollutionAroundJson } from "../engine/atmosphere/LightPollutionAround.js"
 import { NightSkyBrightness } from "../engine/atmosphere/NightSkyBrightness.js"
 import { LampColour } from "./LampColour.js"
 import type { CloudUniforms } from "./CloudSystem.js"
@@ -1441,6 +1442,9 @@ export class SceneRenderer {
   private instrumentMagnitudeGain = 0
   /** See setLightPollution. */
   private lightPollution?: number
+  /** Which way the towns lie round the place, as the recording maps it (see setLightPollutionAround), and its spread over this figure. */
+  private lightPollutionAround?: LightPollutionAroundJson
+  private townsAround?: LightPollutionAround
   /** The shower falling in this sky, if any — see MeteorSystem. Built once and kept: an empty
    * shower draws nothing, so there is no reason to tear it down between recordings. */
   private meteorSystem?: MeteorSystem
@@ -5437,6 +5441,7 @@ export class SceneRenderer {
     return {
       altitudeM: this.siteElevationM + this.observerElevationM + 1.6,
       lightPollution: this.lightPollution,
+      townsAround: this.townsAround,
       sun: { altitudeDeg: astronomy.sun.altitudeDeg, azimuthDeg: astronomy.sun.azimuthDeg, magnitude: astronomy.sun.magnitude },
       sunLight: SolarEclipse.beamFraction(astronomy.eclipse),
       // The sky keeps more of its light than the beam does: the air beyond the Moon's shadow still lights it.
@@ -6002,8 +6007,21 @@ export class SceneRenderer {
   setLightPollution(lightPollution: number | undefined): void {
     if (lightPollution === this.lightPollution) return
     this.lightPollution = lightPollution
+    this.townsAround = LightPollutionAround.of(this.lightPollutionAround, lightPollution)
     if (this.lastAstronomy) this.scatteredSky?.update(this.scatteredSkyState(this.lastAstronomy))
     // The towns light the base of the clouds too (see townsUnderClouds).
+    if (this.lastSunPosition) this.updateCloudLighting(this.lastSunPosition, this.baseFogColor)
+  }
+
+  /**
+   * Which way the towns lie round the place (see Sighting.lightPollutionAround): the low sky and the base of the clouds brighter towards
+   * them, darker away, the zenith on the stated figure. Undefined: the towns' glow the same all round, as before any map.
+   */
+  setLightPollutionAround(around: LightPollutionAroundJson | undefined): void {
+    if (around === this.lightPollutionAround) return
+    this.lightPollutionAround = around
+    this.townsAround = LightPollutionAround.of(around, this.lightPollution)
+    if (this.lastAstronomy) this.scatteredSky?.update(this.scatteredSkyState(this.lastAstronomy))
     if (this.lastSunPosition) this.updateCloudLighting(this.lastSunPosition, this.baseFogColor)
   }
 
@@ -10094,7 +10112,7 @@ export class SceneRenderer {
     // The layered decks are not scaled by the height of the source: a cloud's side faces it, and
     // only the Earth's curve takes a low Sun from it (see LayeredCloudSystem.sunVisibility).
     this.layeredClouds?.setLighting(direction.clone(), new Color(r, g, b), ambient, ambient)
-    this.layeredClouds?.setLightFromBelow(this.townsUnderClouds())
+    this.layeredClouds?.setLightFromBelow(this.townsUnderClouds(), this.townsAround?.cloudTable())
     const level = Math.max(0, direction.y)
     for (const deck of decks) {
       deck.sunDir.value.copy(direction)
