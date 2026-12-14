@@ -1250,6 +1250,7 @@ export class SceneRenderer {
   private cloudRendering: CloudRendering = "volume"
   private layeredClouds?: LayeredCloudSystem
   private cloudLayerOffsetsM: Record<string, { x: number; z: number }> = {}
+  private cloudAgeS = 0
   private readonly cloudOffsetM = new Vector3()
   private readonly cloudFieldOffset = new Vector3()
   private cloudMesh?: Mesh
@@ -1672,10 +1673,12 @@ export class SceneRenderer {
     this.render()
   }
 
-  setCloudOffset(offsetM: { x: number; z: number }, layersM: Record<string, { x: number; z: number }> = {}): void {
+  /** ageS: the seconds since the recording's start, over which the clouds have changed as well as moved (see VolumetricCloudLayer.setAge). */
+  setCloudOffset(offsetM: { x: number; z: number }, layersM: Record<string, { x: number; z: number }> = {}, ageS = 0): void {
     this.cloudOffsetM.set(offsetM.x, 0, offsetM.z)
     this.cloudLayerOffsetsM = layersM
-    this.layeredClouds?.setOffsets(offsetM, layersM)
+    this.cloudAgeS = ageS
+    this.layeredClouds?.setOffsets(offsetM, layersM, ageS)
     this.cloudFieldOffset.set(offsetM.x * CLOUD_UNITS_PER_METRE, 0, offsetM.z * CLOUD_UNITS_PER_METRE)
     for (const uniforms of [this.cloudUniforms, this.cirrusUniforms]) {
       uniforms?.fieldOffset.value.copy(this.cloudFieldOffset)
@@ -9218,7 +9221,7 @@ export class SceneRenderer {
     // the main thread on a night whose Moon moved a pixel a frame. Forgotten with the weather (see
     // setWeather) and when the memo outgrows a sky's worth of bodies.
     const key = `${position.altitudeDeg.toFixed(1)}:${position.azimuthDeg.toFixed(1)}:`
-      + `${Math.round(this.cloudOffsetM.x / 10)}:${Math.round(this.cloudOffsetM.z / 10)}:${Math.round(this.observerElevationM)}:`
+      + `${Math.round(this.cloudOffsetM.x / 10)}:${Math.round(this.cloudOffsetM.z / 10)}:${Math.round(this.cloudAgeS / 10)}:${Math.round(this.observerElevationM)}:`
       + Object.entries(this.cloudLayerOffsetsM).map(([id, o]) => `${id}=${Math.round(o.x / 10)},${Math.round(o.z / 10)}`).join(";")
       + (waterOnly ? ":water" : "")
     const known = this.cloudTransmissionMemo.get(key)
@@ -9953,7 +9956,7 @@ export class SceneRenderer {
       this.disposeCirrus()
       this.layeredClouds.hostHalo(this.iceHalos)
       this.layeredClouds.update(this.weather, this.observerElevationM + 1.6)
-      this.layeredClouds.setOffsets(this.cloudOffsetM, this.cloudLayerOffsetsM)
+      this.layeredClouds.setOffsets(this.cloudOffsetM, this.cloudLayerOffsetsM, this.cloudAgeS)
       if (this.skyEventCloudLights.size > 0) this.layeredClouds.setLights([...this.skyEventCloudLights.values()].flat(), this.camera.position)
       if (this.lastSunPosition) this.updateCloudLighting(this.lastSunPosition, this.baseFogColor)
       return

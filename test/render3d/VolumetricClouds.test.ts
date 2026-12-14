@@ -82,6 +82,31 @@ describe("coverage", () => {
     expect(fraction(0.8)).toBeGreaterThan(0.7)
     cloud.dispose()
   })
+
+  it("changes its clouds with the time, slowly, and keeps its cover", () => {
+    const cloud = new VolumetricCloudLayer(texture, 700)
+    cloud.update({ ...layer, type: "cumulus", coverage: 0.55 }, 2)
+    const count = 2000
+    const sky = (seconds: number) => {
+      cloud.setAge(seconds)
+      return Array.from({ length: count }, (_, i) => {
+        const altitude = Math.asin(0.3 + 0.7 * ((i * 0.618033988749895) % 1))
+        const azimuth = (i / count) * Math.PI * 2
+        return cloud.transmissionAt({ x: Math.sin(azimuth) * Math.cos(altitude), y: Math.sin(altitude), z: -Math.cos(azimuth) * Math.cos(altitude) }) < 0.5
+      })
+    }
+    const changed = (a: boolean[], b: boolean[]) => a.filter((covered, i) => covered !== b[i]).length / count
+    const covered = (a: boolean[]) => a.filter(Boolean).length / count
+    const start = sky(0)
+    // Ten seconds on, the same sky; twenty minutes on, another one, as covered.
+    expect(changed(start, sky(10))).toBeLessThan(0.02)
+    const later = sky(1200)
+    expect(changed(start, later)).toBeGreaterThan(0.2)
+    // Of one sky, whose cover wanders by a few hundredths as it changes, as it does from one seed to another.
+    expect(covered(later)).toBeGreaterThan(0.4)
+    expect(covered(later)).toBeLessThan(0.7)
+    cloud.dispose()
+  })
 })
 
 describe("local cloud masses", () => {

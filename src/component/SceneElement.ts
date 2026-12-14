@@ -2788,7 +2788,7 @@ export class SceneElement extends HTMLElement {
     const layerOffsets = Object.fromEntries(resolveCloudLayers(resolveWeatherAt(sighting, t)).map(layer =>
       [layer.id, cloudOffsetAt(t, sighting.weatherTrack, initialWeather, cloudOrigin, pose, layer.id,
         layer.instances?.length ? undefined : preroll)]))
-    this.sceneRenderer.setCloudOffset(cloudOffsetAt(t, sighting.weatherTrack, initialWeather, cloudOrigin, pose, undefined, preroll), layerOffsets)
+    this.sceneRenderer.setCloudOffset(cloudOffsetAt(t, sighting.weatherTrack, initialWeather, cloudOrigin, pose, undefined, preroll), layerOffsets, Math.max(0, t) / 1000)
     // The view is raised by the grade of the road being driven (see RoadGrade): the file says where they looked in the
     // vehicle's frame, and a climb tilts that whole frame.
     // Pointed as at the instant shown, for an instant of a pose whose turn is not part of the picture (see updateAstronomy): where it is

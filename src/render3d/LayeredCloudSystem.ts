@@ -165,10 +165,12 @@ export class LayeredCloudSystem {
     return belowEye ? RainbowEffect.RENDER_ORDER + 0.1 + 0.3 * rank : 4 + rank
   }
 
-  setOffsets(globalM: { x: number; z: number }, layersM: Record<string, { x: number; z: number }>): void {
+  /** ageS: how long the fields have been left to evolve, see VolumetricCloudLayer.setAge. */
+  setOffsets(globalM: { x: number; z: number }, layersM: Record<string, { x: number; z: number }>, ageS = 0): void {
     for (const deck of this.decks.values()) {
       const offset = layersM[deck.parentId] ?? globalM
       deck.volume?.setOffset(offset.x, offset.z)
+      deck.volume?.setAge(ageS)
       const scale = 0.25 * 1400 / Math.max(50, deck.layer.sizeM)
       const seed = cloudSeed(deck.layer)
       deck.uniforms?.fieldOffset.value.set(offset.x * scale + seed % 97, 0, offset.z * scale + seed % 37)
