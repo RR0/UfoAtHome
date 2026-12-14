@@ -7782,7 +7782,7 @@ describe("integrated cloud weather editor", () => {
     input("cloudLayer.coverage", "0")
     expect(ufo.sighting.weatherTrack.getInterpolatedWeatherAt(30000)!.cloudLayers![0].coverage).toBe(0)
     expect(ufo.sighting.weatherTrack.getInterpolatedWeatherAt(120000)!.cloudLayers![0].coverage).toBe(0.55)
-    expect(ufo.sighting.weatherTrack.getInterpolatedWeatherAt(30000)!.windSpeed).toBe(8.75)
+    expect(ufo.sighting.weatherTrack.getInterpolatedWeatherAt(30000)!.windSpeed).toBe(12.5)
     const scope = shadow.getElementById("cloud-scope") as HTMLSelectElement
     scope.value = "observation"
     input("cloudLayer.coverage", "0")

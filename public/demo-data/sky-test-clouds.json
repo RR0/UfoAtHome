@@ -79,8 +79,8 @@
           "cloudDarkness": 0.15,
           "precipitationType": "none",
           "precipitationIntensity": 0,
-          "windDirectionDeg": 90,
-          "windSpeed": 5,
+          "windDirectionDeg": 270,
+          "windSpeed": 10,
           "storm": false
         }
       },
