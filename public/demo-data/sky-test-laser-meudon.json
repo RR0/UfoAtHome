@@ -11,13 +11,24 @@
   "Meudon"
  ],
  "description": {
-  "en": "A test sky for a beam of light: the shot of 9 October 2026, when the Paris Observatory sent a 10 W green laser (532 nm, pulsed) from the dome of Meudon to the dome of Paris and back, 17 km in 57 microseconds, for the 350 years of Rømer's finite speed of light. Seen from the park of the Meudon observatory, towards Paris. Not an observer's account: the beam as physics makes it, a straight line through space whose light is only what the air scatters of it towards the eye, much brighter where it passes overhead than where it goes off to the horizon. The emitter's height on the building, the beam's spread, the hour and the clouds are assumed from the photographs; its ends, power and colour are those the Observatory gave.",
-  "fr": "Un ciel d'essai pour un faisceau de lumière : le tir du 9 octobre 2026, quand l'Observatoire de Paris a envoyé un laser vert de 10 W (532 nm, pulsé) de la coupole de Meudon à celle de Paris et retour, 17 km en 57 microsecondes, pour les 350 ans de la vitesse finie de la lumière de Rømer. Vu du parc de l'observatoire de Meudon, vers Paris. Ce n'est pas le compte rendu d'un observateur : c'est le faisceau tel que la physique le fait, une droite à travers l'espace dont on ne voit que ce que l'air en diffuse vers l'œil, bien plus vif là où il passe au-dessus de soi que là où il s'en va vers l'horizon. La hauteur de l'émetteur sur le bâtiment, l'ouverture du faisceau, l'heure et les nuages sont supposés d'après les photographies ; ses extrémités, sa puissance et sa couleur sont celles que l'Observatoire a données.",
-  "es": "Un cielo de prueba para un haz de luz: el disparo del 9 de octubre de 2026, cuando el Observatorio de París envió un láser verde de 10 W (532 nm, pulsado) de la cúpula de Meudon a la de París y de vuelta, 17 km en 57 microsegundos, por los 350 años de la velocidad finita de la luz de Rømer. Visto desde el parque del observatorio de Meudon, hacia París. No es el relato de un observador: es el haz tal como lo hace la física, una recta a través del espacio de la que solo se ve lo que el aire difunde hacia el ojo, mucho más vivo donde pasa por encima que donde se aleja hacia el horizonte. La altura del emisor en el edificio, la apertura del haz, la hora y las nubes se suponen a partir de las fotografías; sus extremos, potencia y color son los que dio el Observatorio.",
-  "it": "Un cielo di prova per un fascio di luce: il tiro del 9 ottobre 2026, quando l'Osservatorio di Parigi inviò un laser verde da 10 W (532 nm, pulsato) dalla cupola di Meudon a quella di Parigi e ritorno, 17 km in 57 microsecondi, per i 350 anni della velocità finita della luce di Rømer. Visto dal parco dell'osservatorio di Meudon, verso Parigi. Non è il resoconto di un osservatore: è il fascio come lo fa la fisica, una retta nello spazio di cui si vede solo ciò che l'aria ne diffonde verso l'occhio, molto più vivo dove passa sopra la testa che dove si allontana verso l'orizzonte. L'altezza dell'emettitore sull'edificio, l'apertura del fascio, l'ora e le nuvole sono supposte dalle fotografie; le estremità, la potenza e il colore sono quelli forniti dall'Osservatorio."
+  "en": "A test sky for a beam of light: the shot of Sunday 13 December 2026, when the Paris Observatory sent again, as on 9 October, a 10 W green laser (532 nm, pulsed) from the dome of Meudon to the dome of Paris and back, 17 km in 57 microseconds, for the 350 years of Rømer's finite speed of light. Seen from the park of the Meudon observatory, towards Paris. Not an observer's account: the beam as physics makes it, a straight line through space whose light is only what the air scatters of it towards the eye, much brighter where it passes overhead than where it goes off to the horizon. The emitter's height is the one Brut's report gives; the beam's spread and the hour within the evening are assumed; the clouds are ERA5's; its ends, power and colour are those the Observatory gave.",
+  "fr": "Un ciel d'essai pour un faisceau de lumière : le tir du dimanche 13 décembre 2026, quand l'Observatoire de Paris a de nouveau envoyé, comme le 9 octobre, un laser vert de 10 W (532 nm, pulsé) de la coupole de Meudon à celle de Paris et retour, 17 km en 57 microsecondes, pour les 350 ans de la vitesse finie de la lumière de Rømer. Vu du parc de l'observatoire de Meudon, vers Paris. Ce n'est pas le compte rendu d'un observateur : c'est le faisceau tel que la physique le fait, une droite à travers l'espace dont on ne voit que ce que l'air en diffuse vers l'œil, bien plus vif là où il passe au-dessus de soi que là où il s'en va vers l'horizon. La hauteur de l'émetteur est celle que donne le reportage de Brut ; l'ouverture du faisceau et l'heure dans la soirée sont supposées ; les nuages sont ceux d'ERA5 ; ses extrémités, sa puissance et sa couleur sont celles que l'Observatoire a données.",
+  "es": "Un cielo de prueba para un haz de luz: el disparo del domingo 13 de diciembre de 2026, cuando el Observatorio de París volvió a enviar, como el 9 de octubre, un láser verde de 10 W (532 nm, pulsado) de la cúpula de Meudon a la de París y de vuelta, 17 km en 57 microsegundos, por los 350 años de la velocidad finita de la luz de Rømer. Visto desde el parque del observatorio de Meudon, hacia París. No es el relato de un observador: es el haz tal como lo hace la física, una recta a través del espacio de la que solo se ve lo que el aire difunde hacia el ojo, mucho más vivo donde pasa por encima que donde se aleja hacia el horizonte. La altura del emisor es la que da el reportaje de Brut; la apertura del haz y la hora dentro de la velada se suponen; las nubes son las de ERA5; sus extremos, potencia y color son los que dio el Observatorio.",
+  "it": "Un cielo di prova per un fascio di luce: il tiro di domenica 13 dicembre 2026, quando l'Osservatorio di Parigi inviò di nuovo, come il 9 ottobre, un laser verde da 10 W (532 nm, pulsato) dalla cupola di Meudon a quella di Parigi e ritorno, 17 km in 57 microsecondi, per i 350 anni della velocità finita della luce di Rømer. Visto dal parco dell'osservatorio di Meudon, verso Parigi. Non è il resoconto di un osservatore: è il fascio come lo fa la fisica, una retta nello spazio di cui si vede solo ciò che l'aria ne diffonde verso l'occhio, molto più vivo dove passa sopra la testa che dove si allontana verso l'orizzonte. L'altezza dell'emettitore è quella data dal servizio di Brut; l'apertura del fascio e l'ora nella serata sono supposte; le nuvole sono quelle di ERA5; le estremità, la potenza e il colore sono quelli forniti dall'Osservatorio."
  },
- "time": "2026-10-09T19:40:00",
- "utcOffsetHours": 2,
+ "time": {
+  "value": "2026-12-13T18:00:00",
+  "basis": "assumed",
+  "rationale": {
+   "en": "Rémy Buisine, who filmed it for Brut: the beam \"was visible this Sunday evening between 17:00 and 19:00\"; placed in the middle, in the night his footage shows (the sun set at 16:54).",
+   "fr": "Rémy Buisine, qui l'a filmé pour Brut : le faisceau « était visible ce dimanche soir entre 17:00 et 19:00 » ; placé au milieu, dans la nuit que montrent ses images (le soleil s'est couché à 16 h 54)."
+  },
+  "source": {
+   "document": "Buisine, R. : « Un laser vert de 8,5 km traverse le ciel de Paris ce dimanche soir », Brut, 2026-12-14",
+   "url": "https://www.instagram.com/reel/Dg6FFG9I3Yt/"
+  }
+ },
+ "utcOffsetHours": 1,
  "durationSeconds": 90,
  "place": {
   "name": "Observatoire de Meudon",
@@ -36,22 +47,31 @@
      "cloudCover": {
       "value": 1.0,
       "basis": "stated",
-      "rationale": "Open-Meteo's archive (ERA5) gives 98 to 100 % between 19:00 and 20:00 that day at Meudon; the photographs show an overcast."
+      "rationale": "ERA5 gives 100 % from 16:00 to 19:00 that day at Meudon: cirrostratus all over (100 %), a middle deck thinning from 78 % at 17:00 to 43 % at 18:00, hardly any low cloud (2 %).",
+      "source": {
+       "document": "Open-Meteo, ERA5, Meudon, 2026-12-13 18:00",
+       "url": "https://archive-api.open-meteo.com/v1/archive?latitude=48.8054&longitude=2.233&start_date=2026-12-13&end_date=2026-12-13&hourly=cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,temperature_2m,dew_point_2m,relative_humidity_2m,precipitation,wind_speed_10m,wind_direction_10m&wind_speed_unit=ms&timezone=Europe%2FParis"
+      }
      },
-     "cloudDarkness": 0.3,
+     "cloudDarkness": 0.21,
      "cloudBaseM": {
-      "value": 1200,
-      "basis": "assumed",
-      "rationale": "A low deck, as the photograph from Meudon shows it lit by the city."
+      "value": 3500,
+      "basis": "derived",
+      "rationale": "ERA5 holds no cloud base: the middle deck, the lowest holding a real share of the sky at 18:00, at its typical base.",
+      "source": {
+       "document": "Open-Meteo, ERA5, Meudon, 2026-12-13 18:00",
+       "url": "https://archive-api.open-meteo.com/v1/archive?latitude=48.8054&longitude=2.233&start_date=2026-12-13&end_date=2026-12-13&hourly=cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,temperature_2m,dew_point_2m,relative_humidity_2m,precipitation,wind_speed_10m,wind_direction_10m&wind_speed_unit=ms&timezone=Europe%2FParis"
+      }
      },
-     "lowerCloudCover": 0.85,
-     "highCloudCover": 0,
+     "lowerCloudCover": 0.43,
+     "highCloudCover": 1.0,
      "precipitationType": "none",
      "precipitationIntensity": 0,
-     "windDirectionDeg": 0,
-     "windSpeed": 0,
+     "windDirectionDeg": 103,
+     "windSpeed": 2.9,
      "storm": false,
-     "relativeHumidity": 0.84
+     "relativeHumidity": 0.84,
+     "temperatureC": 9.0
     }
    }
   ]
@@ -217,11 +237,11 @@
    }
   },
   {
-   "title": "Open-Meteo historical weather (ERA5), Meudon, 9 October 2026: cloud cover 98 to 100 %, low clouds 69 to 98 %, relative humidity 82 to 86 % between 19:00 and 20:00",
+   "title": "Open-Meteo historical weather (ERA5), Meudon, 13 December 2026: cloud cover 100 %, high clouds 100 %, middle clouds 78 to 43 %, low clouds 14 to 2 %, relative humidity 82 to 84 % between 17:00 and 18:00",
    "url": "https://open-meteo.com/en/docs/historical-weather-api",
    "publication": {
     "publisher": "Open-Meteo",
-    "time": "2026-10-21"
+    "time": "2026-12-14"
    }
   }
  ],
