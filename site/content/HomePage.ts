@@ -192,7 +192,7 @@ show(0)`
       weather on record, the ground itself. Not an artist's impression: a reconstruction anyone
       can check.</p>
     <div class="hero-actions">
-      <a class="btn btn-primary" href="/edit/">Describe your own sighting</a>
+      <a class="btn btn-primary" href="/edit/">Reconstruct a sighting</a>
       <a class="btn" href="/demos/">See what it can do</a>
     </div>
   </div>
@@ -209,10 +209,9 @@ ${carousel}
     <h2>Two uses</h2>
     <div class="uses">
       <a class="use" href="/edit/">
-        <h3>Describe your own sighting</h3>
-        <p>Draw what you saw and record how it moved, then say when and where — and the sky of that
-          moment appears behind it, along with the weather that was on record. Correct the shape
-          until it matches. What you get is a file that is yours; there is no account and nothing is
+        <h3>Reconstruct a sighting</h3>
+        <p>From what the witness said, draw what they saw and record how it moved, then say when and where: the sky of that
+          moment appears behind it, along with the weather that was on record. What you get is a file that is yours; there is no account and nothing is
           uploaded.</p>
       </a>
       <a class="use" href="/docs/">
@@ -336,7 +335,7 @@ ${carousel}
         étoiles, la météo relevée, le sol lui-même. Pas une vue d'artiste : une reconstitution que
         n'importe qui peut vérifier.</p>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="/edit/">Décrire votre propre observation</a>
+        <a class="btn btn-primary" href="/edit/">Reconstituer une observation</a>
         <a class="btn" href="/demos/">Voir ce qu'il sait faire</a>
       </div>
     </div>
@@ -353,10 +352,9 @@ ${carousel}
       <h2>Deux usages</h2>
       <div class="uses">
         <a class="use" href="/edit/">
-          <h3>Décrire votre propre observation</h3>
-          <p>Dessinez ce que vous avez vu, enregistrez son mouvement, puis dites quand et où — et le
-            ciel de cet instant apparaît derrière, avec la météo qui était relevée. Corrigez la forme
-            jusqu'à ce que cela corresponde. Ce que vous obtenez est un fichier qui est le vôtre : il
+          <h3>Reconstituer une observation</h3>
+          <p>À partir de ce que le témoin a dit, dessinez ce qu'il a vu, enregistrez son mouvement, puis dites quand et où : le
+            ciel de cet instant apparaît derrière, avec la météo qui était relevée. Ce que vous obtenez est un fichier qui est le vôtre : il
             n'y a pas de compte, et rien n'est téléversé.</p>
         </a>
         <a class="use" href="/docs/">
@@ -488,7 +486,7 @@ ${carousel}
       tiempo que quedó registrado, el propio suelo. No una recreación artística: una reconstrucción
       que cualquiera puede comprobar.</p>
     <div class="hero-actions">
-      <a class="btn btn-primary" href="/edit/">Describe tu propio avistamiento</a>
+      <a class="btn btn-primary" href="/edit/">Reconstruye un avistamiento</a>
       <a class="btn" href="/demos/">Mira lo que sabe hacer</a>
     </div>
   </div>
@@ -505,10 +503,9 @@ ${carousel}
     <h2>Dos usos</h2>
     <div class="uses">
       <a class="use" href="/edit/">
-        <h3>Describe tu propio avistamiento</h3>
-        <p>Dibuja lo que viste y registra cómo se movió, luego di cuándo y dónde — y el cielo de ese
-          momento aparece detrás, junto con el tiempo que quedó registrado. Corrige la forma hasta
-          que coincida. Lo que obtienes es un archivo que es tuyo: no hay cuenta y no se sube
+        <h3>Reconstruye un avistamiento</h3>
+        <p>A partir de lo que dijo el testigo, dibuja lo que vio y registra cómo se movió, luego di cuándo y dónde: el cielo de
+          ese momento aparece detrás, junto con el tiempo que quedó registrado. Lo que obtienes es un archivo que es tuyo: no hay cuenta y no se sube
           nada.</p>
       </a>
       <a class="use" href="/docs/">
@@ -637,7 +634,7 @@ ${carousel}
       registrato, il suolo stesso. Non un'impressione d'artista: una ricostruzione che chiunque può
       verificare.</p>
     <div class="hero-actions">
-      <a class="btn btn-primary" href="/edit/">Descrivi il tuo avvistamento</a>
+      <a class="btn btn-primary" href="/edit/">Ricostruisci un avvistamento</a>
       <a class="btn" href="/demos/">Scopri cosa sa fare</a>
     </div>
   </div>
@@ -654,10 +651,9 @@ ${carousel}
     <h2>Due usi</h2>
     <div class="uses">
       <a class="use" href="/edit/">
-        <h3>Descrivi il tuo avvistamento</h3>
-        <p>Disegna ciò che hai visto e registra come si è mosso, poi di' quando e dove — e il cielo di
-          quel momento compare dietro, insieme al meteo che era stato registrato. Correggi la forma
-          finché non corrisponde. Ciò che ottieni è un file tuo: non c'è nessun account e non viene
+        <h3>Ricostruisci un avvistamento</h3>
+        <p>A partire da ciò che ha detto il testimone, disegna ciò che ha visto e registra come si è mosso, poi di' quando e dove:
+          il cielo di quel momento compare dietro, insieme al meteo che era stato registrato. Ciò che ottieni è un file tuo: non c'è nessun account e non viene
           caricato nulla.</p>
       </a>
       <a class="use" href="/docs/">

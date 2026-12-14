@@ -126,8 +126,14 @@ export class FaqPage implements SitePage {
       <p>Because an account written down loses almost everything about it. In 1968, at the UFO symposium of the US House Committee on Science and Astronautics, the psychologist <a href="https://rr0.org/people/s/ShepardRogerN/">Roger Shepard</a> argued,
         in <a href="https://rr0.org/time/1/9/6/8/07/29/Symposium/Shepard/index.html">the statement he submitted to it</a>, that a visual reconstruction of an account
         is more faithful than a written or spoken one — witnesses are much better at recognising and
-        adjusting a picture than at generating a description. UFO@home is that idea, built as
-        software: draw it, move it, and let the witness correct it until it matches.</p>
+        adjusting a picture than at generating a description. UFO@home was born of that idea.</p>
+      <p>The psychology of testimony has since shown its limit: showing a witness a picture, a shape or a rendering brings them
+        something that was not in the event, and their memory can take it in, after which they can no longer tell it from what
+        they saw (the misinformation effect, established by Elizabeth Loftus). This is why specialists in interviewing witnesses
+        keep to gathering the account, in an interview that suggests nothing. UFO@home is therefore used in that order: the
+        witness's account first, gathered without any picture; the reconstruction next, by the investigator, to test that account
+        against the sky, the place and the hypotheses. If it is shown to the witness, it is only once their testimony has been
+        gathered, and what they say of it is a new interview, kept apart from what they said before.</p>
       <p>The project began in 2003 as a Java applet. It was rewritten from scratch in TypeScript in
         2026, as web components, because the applet had become unrunnable and because the missing
         half had always been the sky: a reconstruction without the real sky of that night cannot be
@@ -465,8 +471,14 @@ export class FaqPage implements SitePage {
         des États-Unis, le psychologue <a href="https://rr0.org/people/s/ShepardRogerN/">Roger Shepard</a> a soutenu, dans <a href="https://rr0.org/time/1/9/6/8/07/29/Symposium/Shepard/index_fr.html">la déclaration qu'il lui a remise</a>, qu'une reconstitution visuelle
         d'un compte rendu est plus fidèle qu'une reconstitution écrite ou orale : un témoin est bien
         meilleur pour reconnaître et corriger une image que pour engendrer une description.
-        UFO@home, c'est cette idée mise en logiciel : dessinez, faites bouger, et laissez le témoin
-        corriger jusqu'à ce que ça corresponde.</p>
+        UFO@home est né de cette idée.</p>
+      <p>La psychologie du témoignage en a depuis montré la limite : montrer au témoin une image, une forme ou un rendu, c'est lui
+        apporter ce qui n'était pas dans l'événement, et son souvenir peut l'intégrer sans qu'il puisse ensuite le distinguer de ce
+        qu'il a vu (l'effet de désinformation, établi par Elizabeth Loftus). C'est pourquoi les spécialistes de l'audition de témoins
+        s'en tiennent à recueillir le récit, par un entretien qui ne suggère rien. UFO@home s'utilise donc dans cet ordre : le récit
+        du témoin d'abord, recueilli sans aucune image ; la reconstitution ensuite, par l'enquêteur, pour confronter ce récit au
+        ciel, au lieu et aux hypothèses. Si on la montre au témoin, ce n'est qu'une fois son témoignage recueilli, et ce qu'il en dit
+        est une nouvelle interview, gardée à part de ses déclarations d'avant.</p>
       <p>Le projet est né en 2003 sous forme d'applet Java. Il a été réécrit intégralement en
         TypeScript en 2026, en composants web, parce que l'applet était devenue inexécutable et
         parce que la moitié manquante avait toujours été le ciel : une reconstitution sans le ciel
@@ -814,8 +826,14 @@ export class FaqPage implements SitePage {
       <p>Porque un relato puesto por escrito lo pierde casi todo. En 1968, en el simposio sobre ovnis del Comité de Ciencia y Astronáutica de la Cámara de Representantes de los
         Estados Unidos, el psicólogo <a href="https://rr0.org/people/s/ShepardRogerN/">Roger Shepard</a> sostuvo, en <a href="https://rr0.org/time/1/9/6/8/07/29/Symposium/Shepard/index.html">la declaración que le remitió</a>, que una reconstrucción visual de un relato
         es más fiel que una escrita u oral — los testigos son mucho mejores reconociendo y
-        ajustando una imagen que generando una descripción. UFO@home es esa idea, hecha
-        software: dibújalo, muévelo, y deja que el testigo lo corrija hasta que coincida.</p>
+        ajustando una imagen que generando una descripción. UFO@home nació de esa idea.</p>
+      <p>La psicología del testimonio ha mostrado desde entonces su límite: mostrar al testigo una imagen, una forma o una
+        representación es aportarle algo que no estaba en el suceso, y su recuerdo puede integrarlo sin que luego pueda distinguirlo
+        de lo que vio (el efecto de desinformación, establecido por Elizabeth Loftus). Por eso los especialistas en entrevistar
+        testigos se limitan a recoger el relato, con una entrevista que no sugiere nada. UFO@home se usa, pues, en este orden: primero
+        el relato del testigo, recogido sin ninguna imagen; después la reconstrucción, por el investigador, para confrontar ese relato
+        con el cielo, el lugar y las hipótesis. Si se le muestra al testigo, es solo una vez recogido su testimonio, y lo que diga de
+        ella es una nueva entrevista, guardada aparte de sus declaraciones anteriores.</p>
       <p>El proyecto empezó en 2003 como un applet Java. Se reescribió desde cero en TypeScript en
         2026, como componentes web, porque el applet se había vuelto imposible de ejecutar y porque la
         mitad que faltaba siempre había sido el cielo: una reconstrucción sin el cielo real de aquella
@@ -1147,8 +1165,15 @@ export class FaqPage implements SitePage {
       <p>Perché un resoconto messo per iscritto perde quasi tutto. Nel 1968, al simposio sugli UFO della Commissione Scienza e Astronautica della Camera dei Rappresentanti degli
         Stati Uniti, lo psicologo <a href="https://rr0.org/people/s/ShepardRogerN/">Roger Shepard</a> sostenne, nella <a href="https://rr0.org/time/1/9/6/8/07/29/Symposium/Shepard/index.html">dichiarazione che le presentò</a>, che una ricostruzione visiva di un resoconto
         è più fedele di una scritta o orale — i testimoni sono molto più bravi a riconoscere e
-        correggere un'immagine che a generare una descrizione. UFO@home è quell'idea, fatta
-        software: disegnalo, muovilo, e lascia che il testimone lo corregga finché non corrisponde.</p>
+        correggere un'immagine che a generare una descrizione. UFO@home è nato da quell'idea.</p>
+      <p>La psicologia della testimonianza ne ha poi mostrato il limite: mostrare al testimone un'immagine, una forma o una resa
+        significa portargli qualcosa che non era nell'evento, e il suo ricordo può integrarlo senza che poi possa distinguerlo da ciò
+        che ha visto (l'effetto di disinformazione, stabilito da Elizabeth Loftus). Per questo gli specialisti dell'audizione dei
+        testimoni si limitano a raccogliere il racconto, con un'intervista che non suggerisce nulla. UFO@home si usa quindi in
+        quest'ordine: prima il racconto del testimone, raccolto senza alcuna immagine; poi la ricostruzione, da parte
+        dell'investigatore, per confrontare quel racconto con il cielo, il luogo e le ipotesi. Se la si mostra al testimone, è solo
+        una volta raccolta la sua testimonianza, e ciò che ne dice è una nuova intervista, tenuta separata dalle sue dichiarazioni
+        precedenti.</p>
       <p>Il progetto è nato nel 2003 come applet Java. È stato riscritto da zero in TypeScript nel
         2026, come componenti web, perché l'applet era diventata impossibile da eseguire e perché la metà
         mancante era sempre stata il cielo: una ricostruzione senza il cielo reale di quella notte non può
