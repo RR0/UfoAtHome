@@ -407,14 +407,6 @@ void main() {
     float d = densityAt(p);
     if (d > 0.001) {
       if (firstM < 0.0) firstM = start + (float(i) + 0.5) * ds;
-      float lightDepth = 0.0;
-      // A lens is lit through its width, not its height: a low Sun crosses kilometres of it to reach its core, which is why
-      // its thick middle stays dark at sunset while its thin rim glows. Three steps of a third of its thickness never left it.
-      float lightStep = lens > 0.5 ? max(thicknessM, 0.5 * max(localSize.x, localSize.z) * (1.0 - abs(sunDir.y))) / 3.0 : thicknessM / 3.0;
-      for (int j = 0; j < 3; j++) {
-        lightDepth += densityAt(p + sunDir * ((float(j) + 0.5) * lightStep)) * lightStep;
-      }
-      float sunTransmission = exp(-lightDepth * 0.006);
       // Cloud droplets throw most of what they scatter forward: two Henyey-Greenstein lobes (g 0.6
       // forward, -0.3 back, 7:3), relative to an even scattering. Seen against the Sun, a cloud's
       // thin sunward edges shine (a silver lining) while its core, which the light must cross,
@@ -428,6 +420,24 @@ void main() {
       vec3 up = normalize(vec3(p.x, R + eyeM + p.y, p.z));
       float dip = sqrt(2.0 * max(0.0, altitude(p)) / R);
       float sunUp = smoothstep(-dip - 0.0147, -dip + 0.0052, dot(sunDir, up));
+      // How much the light reaching the sample through the cloud (the march towards the Sun or the Moon below) can change it: at most
+      // this, between a sample in full light and one in the cloud's full shade. Under a Moon or none, where the sky's own light and the
+      // towns' make the cloud, it is a few thousandths of what the cloud shows, and the march (three readings of the field for each of the
+      // ray's samples, three quarters of the deck's cost) is spent on nothing the eye can see: under a hundredth of the rest, the middle
+      // of that span is taken, wrong by at most half that hundredth. Under the Sun the march is always made.
+      vec3 direct = sunColor * sunUp * 0.8 * (0.5 + 0.5 * phase);
+      vec3 shown = ambientColor * 0.35 * mix(1.0, 0.32, darkness) + towns;
+      float sunTransmission = 0.5;
+      if (dot(direct, vec3(0.2126, 0.7152, 0.0722)) > 0.01 * dot(shown, vec3(0.2126, 0.7152, 0.0722))) {
+        float lightDepth = 0.0;
+        // A lens is lit through its width, not its height: a low Sun crosses kilometres of it to reach its core, which is why
+        // its thick middle stays dark at sunset while its thin rim glows. Three steps of a third of its thickness never left it.
+        float lightStep = lens > 0.5 ? max(thicknessM, 0.5 * max(localSize.x, localSize.z) * (1.0 - abs(sunDir.y))) / 3.0 : thicknessM / 3.0;
+        for (int j = 0; j < 3; j++) {
+          lightDepth += densityAt(p + sunDir * ((float(j) + 0.5) * lightStep)) * lightStep;
+        }
+        sunTransmission = exp(-lightDepth * 0.006);
+      }
       // The sky's own light on a cloud is a fraction of the Sun's: at 0.65 of the horizon's colour
       // plus 0.22 of the Sun in every sample, the shaded side already reached three quarters of the
       // lit one, and a low Sun's reddened cloud saturated to one flat cream from any side.
