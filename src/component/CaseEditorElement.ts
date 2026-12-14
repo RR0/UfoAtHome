@@ -281,7 +281,8 @@ const TEMPLATE = `
   .event-tool:hover:not(:disabled) { color: var(--ink); }
   .event-delete:disabled, .event-tool:disabled { opacity: .4; }
   /* A frozen event: its padlock shut and lit, and its card dimmed on its left edge, so that a list says at a glance which are still worked on. */
-  .event-card[data-sealed] { border-left: 3px solid var(--glow-dim); }
+  /* A frozen card's edge, thickened inside it: a wider border would move what is placed from its edge, the rail and the mark on it. */
+  .event-card[data-sealed] { border-left-color: var(--glow-dim); box-shadow: inset 2px 0 0 var(--glow-dim); }
   .event-card[data-sealed] .event-freeze { color: var(--glow); }
   .sealed-chip { font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--glow); }
   /* Said over a frozen event's editor, which takes no input while it is frozen. */
