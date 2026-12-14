@@ -15,6 +15,9 @@ export interface RailwayLine {
   id: string
   /** What it is called, where it is called anything: "Ligne de La Plaine à Hirson et Anor (frontière)". */
   name?: string
+  /** When it was laid and taken up, as the survey dates it where it does (OpenStreetMap's `start_date`, `end_date`): see SurveyEra. */
+  since?: string
+  until?: string
   /**
    * The services that run on it, where the survey says (OpenStreetMap's routes): "Transilien K", "TER K15", "RER B". What a reader pointing at a line
    * wants to know first: which trains pass there, and so at what hours one might.

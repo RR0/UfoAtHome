@@ -49,6 +49,8 @@ export class OverpassRailwayProvider implements RailwayProvider {
       lines.push({
         id: `osm-rail-${element.id ?? lines.length}`,
         ...(tags.name ? { name: tags.name } : {}),
+        ...(tags.start_date ? { since: tags.start_date } : {}),
+        ...(tags.end_date ? { until: tags.end_date } : {}),
         ...(services.length > 0 ? { services } : {}),
         ...(voltageV ? { voltageV } : {}),
         kind,

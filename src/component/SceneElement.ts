@@ -2848,6 +2848,8 @@ export class SceneElement extends HTMLElement {
     this.sceneRenderer.setPlaceMeshHides(PlaceMeshHides.of(sighting.placeMeshHides, this.placeMeshSourceId))
     this.sceneRenderer.setObserverRoute(this.routeOf(sighting.observerTrack))
     this.sceneRenderer.setObserverHeadlights(this.observerHeadlightsAt(sighting, t))
+    // Before the patch is asked for: what of today's roads and railways is drawn depends on the recording's day (see SurveyEra).
+    this.sceneRenderer.setSurveyDate?.(this.surveyDateOf(sighting))
     this.sceneRenderer.setTerrainOrigin(pose?.lat, pose?.lng, () => {
       this.placeBodiesAt(this.lastTimeMs, true)
       this.sceneRenderer.render()
@@ -3122,6 +3124,12 @@ export class SceneElement extends HTMLElement {
    * at the hour of the recording (see TrafficDecor). The traffic is never part of the recording: it is
    * looked up, as the weather is, and not saved with it.
    */
+  /** The day of the recording, to the month: what of a survey of today stood then is all it decides (see SurveyEra). None for a recording with no year. */
+  private surveyDateOf(sighting: Sighting): Date | undefined {
+    const time = sighting.event.time
+    return time?.year === undefined ? undefined : new Date(Date.UTC(time.year, (time.month ?? 1) - 1, time.day ?? 1))
+  }
+
   private decorWithTraffic(sighting: Sighting): DecorObject[] {
     const carried = this.carriedDecor(sighting)
     const set = this.ensureTraffic(sighting)

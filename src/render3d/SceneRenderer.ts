@@ -154,6 +154,7 @@ import { CabinSky } from "./CabinSky.js"
 import { MirrorSystem } from "./MirrorSystem.js"
 import { GlassMaterial } from "./GlassMaterial.js"
 import { CabinMask } from "./CabinMask.js"
+import { SurveyEra } from "./terrain/SurveyEra.js"
 import { StreetFurnitureGeometry } from "./StreetFurnitureGeometry.js"
 import type { DecorObject, FacadeWindowPlace, StreetLampSpec } from "../engine/model/Decor.js"
 import { resolveDecorGazeAt, resolveDecorHeadlightsAt, resolveDecorLitAt, resolveDecorPlacementAt, canHoldObserver, decorModelOf, DEFAULT_DECOR_MODEL } from "../engine/model/Decor.js"
@@ -2270,7 +2271,9 @@ export class SceneRenderer {
 
   private buildRoads(lat: number, lng: number, radiusM: number): void {
     const provider = this.terrainProviders.roads
-    if (!provider || TerrainReach.flying(this.observerElevationM)) {
+    // Nor for a recording older than today's network (see SurveyEra): not one of its ways stood then, and OpenStreetMap dates hardly any road.
+    const older = provider?.contemporary === true && !SurveyEra.stood(this.surveyDate)
+    if (!provider || older || TerrainReach.flying(this.observerElevationM)) {
       this.roadSystem.clear()
       this.lampNudges.clear()
       this.roadAttribution = undefined
@@ -2467,6 +2470,29 @@ export class SceneRenderer {
    * Lays the railways over the patch just built (see RailwaySystem), as the roads are: asked of the provider, awaited by nobody but a held first
    * frame, and a refusal is one fewer thing drawn. None for someone flying (see TerrainReach.flying): from an aircraft the photograph under the scene shows the line.
    */
+  /** The day of the recording, which decides what of a survey of today is drawn (see SurveyEra). */
+  private surveyDate?: Date
+
+  /**
+   * Says which day the scene is of, for what of today's surveys stood then (see SurveyEra): the roads and railways in hand are laid again when
+   * that changes what is drawn. Cheap to call every tick.
+   */
+  setSurveyDate(date: Date | undefined): void {
+    const year = (d?: Date) => d === undefined ? undefined : d.getUTCFullYear() * 12 + d.getUTCMonth()
+    if (year(date) === year(this.surveyDate)) return
+    const roadsBefore = SurveyEra.stood(this.surveyDate)
+    this.surveyDate = date
+    const origin = this.terrainOrigin
+    if (!origin) return
+    // Today's roads are asked only for a recording of their time (see buildRoads): asked, or taken away, when the day crosses it.
+    if (SurveyEra.stood(date) !== roadsBefore) this.buildRoads(origin.lat, origin.lng, this.terrainRadius)
+    const roads = this.roadWays
+    const provider = this.terrainProviders.roads
+    if (roads && provider && roads.lat === origin.lat && roads.lng === origin.lng) this.drapeRoads(roads.ways, roads.lat, roads.lng, provider.contemporary)
+    const rails = this.railwayLines
+    if (rails && rails.lat === origin.lat && rails.lng === origin.lng) void this.drapeRailways(rails.lines, rails.lat, rails.lng, rails.radiusM)
+  }
+
   private buildRailways(lat: number, lng: number, patchRadiusM: number): void {
     const provider = this.terrainProviders.railways
     if (!provider || TerrainReach.flying(this.observerElevationM)) {
@@ -2496,7 +2522,9 @@ export class SceneRenderer {
   }
 
   /** Lays lines already in hand on the relief as it stands now, loading what draws them the first time there are any above the ground. */
-  private async drapeRailways(lines: RailwayLine[], lat: number, lng: number, radiusM: number): Promise<void> {
+  private async drapeRailways(all: RailwayLine[], lat: number, lng: number, radiusM: number): Promise<void> {
+    // Only the lines that were there on the recording's day (see SurveyEra).
+    const lines = this.terrainProviders.railways?.contemporary === false ? all : all.filter(line => SurveyEra.stood(this.surveyDate, line.since, line.until))
     if (!this.railwaySystem && !lines.some(line => line.level >= 0)) return
     const system = await this.loadRailwaySystem()
     const patch = this.terrainMesh
@@ -2698,9 +2726,11 @@ export class SceneRenderer {
   /** Where the buildings and lamps of the decor stood when the roads round (lat, lng) were last laid by them: others, and the streets are laid again. */
   private roadWalls?: { lat: number, lng: number, walls: { what: string, x: number, z: number }[] }
 
-  private drapeRoads(ways: RoadWay[], lat: number, lng: number, contemporary: boolean): void {
+  private drapeRoads(all: RoadWay[], lat: number, lng: number, contemporary: boolean): void {
     const patch = this.terrainMesh
     if (!patch) return
+    // Today's network, of which only what stood on the recording's day (see SurveyEra): all of it stays in hand, for the author to adopt a way.
+    const ways = contemporary ? all.filter(way => SurveyEra.stood(this.surveyDate, way.since, way.until)) : all
     // In the PATCH's own frame, not the world's: see the doc comment on the line that carries the
     // patch's position over to the road group.
     this.roadSystem.group.position.copy(patch.position)

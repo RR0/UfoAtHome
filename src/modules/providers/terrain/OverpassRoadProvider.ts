@@ -85,6 +85,8 @@ export class OverpassRoadProvider implements RoadProvider {
       ways.push({
         id: `osm-${element.id ?? ways.length}`,
         name: tags.name,
+        ...(tags.start_date ? { since: tags.start_date } : {}),
+        ...(tags.end_date ? { until: tags.end_date } : {}),
         ...(OverpassRoadProvider.MINOR.includes(tags.highway) ? { minor: true } : {}),
         surface: OverpassRoadProvider.surfaceOf(tags),
         widthM: OverpassRoadProvider.widthOf(tags),

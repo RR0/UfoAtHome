@@ -13,6 +13,9 @@ export interface RoadWay {
   id: string
   /** What it is called, where it is called anything. */
   name?: string
+  /** When it was laid and taken up, as the survey dates it where it does (OpenStreetMap's `start_date`, `end_date`): see SurveyEra. */
+  since?: string
+  until?: string
   /**
    * Whether it is a minor way, where the survey says: a drive, an alley behind the houses, a lane of a car park (OpenStreetMap's `service`). A town
    * has three of them to every street (Lubbock: 793 of 1 047 ways round Hart's house), and only those near the witness are wanted (see RoadsAsked).
