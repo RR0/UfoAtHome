@@ -857,7 +857,8 @@ describe("CaseEditorElement's events", () => {
     await wait(100)
     const root = element.shadowRoot!
     const passages = () => root.querySelector("rr0-sighting-editor")!.shadowRoot!.getElementById("moment-passages")!
-    expect(passages().hidden).toBe(false)
+    // Listed once the transcript is read and the language has come, which a loaded machine (the CI's) takes longer than 100 ms to do.
+    await vi.waitFor(() => expect(passages().hidden).toBe(false), { timeout: 5000 })
     expect(passages().closest(".form-section")!.querySelector("#label-milestones")).not.toBeNull()
     const items = [...passages().querySelectorAll("li")]
     expect(items).toHaveLength(1)

@@ -1340,7 +1340,8 @@ export class CaseEditorElement extends HTMLElement {
     this.editor.passages = undefined
     // A case without interviews has no passages to look for, and none of the interview code to load.
     if (!session || track.kind !== "observer" || session.interviews.length === 0) return
-    const { InterviewFile } = await import("../engine/persistence/interviewJson.js")
+    // The words that frame a quotation are the language's: none till it has come (see loadLocale), and a passage would say its speaker only.
+    const [{ InterviewFile }] = await Promise.all([import("../engine/persistence/interviewJson.js"), this.ready])
     if (token !== this.passagesToken) return
     const id = track.event.id ?? session.proposedId(track)
     const found: { interview: InterviewEvent, json: InterviewJson, passage: InterviewPassage }[] = []
