@@ -39,6 +39,21 @@ describe("KiteFlight", () => {
     expect(breeze.flying).toBe(true)
   })
 
+  test("sinks slowly in a lull instead of dropping to the ground and leaping back up", () => {
+    // A big box kite with lanterns on 1200 m of line, at the edge of what a 3.4 m/s wind holds up: its lulls take it out of balance.
+    const samples = KiteFlight.trajectory(flight("box", {
+      kite: { id: "box", spanM: 1.5, lengthM: 2, depthM: 1.5, areaM2: 4, massKg: 1.5 }, lineM: 1200, lineMassKgM: 0.0008,
+      wind: { towardDeg: 263, speedMS: 3.4 }, windsAloft: [{ atM: 230, towardDeg: 275, speedMS: 5.8 }, { atM: 650, towardDeg: 297, speedMS: 4.7 }],
+      turbulence: undefined, lanterns: { count: 2, fromKiteM: 3, spacingM: 2, massKg: 0.2 }, durationS: 600, seed: 3
+    }))
+    const aloft = samples.slice(Math.round(60 / KiteFlight.STEP_S))
+    expect(aloft.some(s => !s.flying)).toBe(true)
+    for (let i = 1; i < aloft.length; i++) {
+      if (!aloft[i].flying) expect(aloft[i - 1].z - aloft[i].z).toBeLessThanOrEqual(KiteFlight.SINK_MS * KiteFlight.STEP_S + 1e-9)
+    }
+    expect(Math.min(...aloft.map(s => s.z))).toBeGreaterThan(200)
+  })
+
   test("climbs as its line is let out and is gone once it is reeled back in", () => {
     const samples = KiteFlight.trajectory(flight("delta", { flown: { fromT: 0, untilT: 60000 }, durationS: 200 }))
     const at = (s: number) => samples.find(sample => sample.t >= s * 1000)!
@@ -98,6 +113,9 @@ describe("KiteFlight", () => {
     expect(bodies[0].modelParameters?.ledColor).toBe("#40c0ff")
     expect(bodies[1].modelParameters?.paperColor).toBe("#d0302a")
     expect(bodies[2].modelParameters?.paperColor).toBe("#30a050")
+    // A lantern glows whole: its light is the body's own too, what draws it as a point once it is under a pixel.
+    expect(bodies[1].track[0].appearance?.luminanceCdM2).toBe(bodies[1].track[0].lights?.["light-paper"])
+    expect(bodies[1].track[0].appearance?.luminanceCdM2).toBeGreaterThan(0)
     expect(bodies.every(body => body.ensemble === "k")).toBe(true)
   })
 

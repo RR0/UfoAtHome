@@ -158,6 +158,11 @@ export class KiteFlight {
   static readonly HELLMANN = 1 / 7
   /** How long the kite takes to settle where its forces balance after the wind changes, s (SUPPOSED): a kite answers a gust in a second or two. */
   static readonly SETTLE_S = 1.5
+  /**
+   * How fast a kite the wind no longer holds comes down, m/s (SUPPOSED): its sail, slack and flat to the air, sinks like a leaf, at a metre or
+   * two a second, and a lull of some seconds costs it some metres, not its whole height.
+   */
+  static readonly SINK_MS = 2
   /** The step its flight is computed at, s, and the one its keyframes are written at. */
   static readonly STEP_S = 0.25
   static readonly KEY_S = 0.5
@@ -312,7 +317,9 @@ export class KiteFlight {
     const wander = { deg: type.wanderDeg * normal() }
     const samples: KiteSample[] = []
     let x = site.eastM, y = site.northM, z = ground + KiteFlight.HAND_M
-    let upGuess = 0
+    // The height the wind is first looked for at: half its line up, as balance guesses, for a kite already flying when the recording starts.
+    let upGuess: number | undefined
+    let held: KiteBalance | undefined
     for (let t = start; t <= end; t += step * 1000) {
       const now = reference && reference.speedMS > 0 ? scene!.at(t) : undefined
       if (now) {
@@ -343,32 +350,41 @@ export class KiteFlight {
       }
       const hanging = lanterns.filter(lantern => lantern.atM < lineM)
       const balance = KiteFlight.balance(type, Math.max(0.5, lineM), lineMass, density, growth, hanging, upGuess)
-      upGuess = Math.max(0, balance.upM)
+      if (balance.flying) held = balance
+      // Not held up any more, it sinks, at SINK_MS, its line keeping the shape it last had, until it lies on the ground.
+      const handZ = ground + KiteFlight.HAND_M
+      const sinking = !balance.flying && held !== undefined && z > handZ + 0.01
+      const shape = sinking ? held! : balance
       // Downwind turned by the gust's direction and the kite's own stray, and as far out as the line reaches.
       const dx = ux * Math.cos(turned) + uy * Math.sin(turned), dy = uy * Math.cos(turned) - ux * Math.sin(turned)
       const aimX = site.eastM + dx * balance.downwindM, aimY = site.northM + dy * balance.downwindM
       const aimZ = ground + KiteFlight.HAND_M + balance.upM
       // It goes there in a second or two, not at once.
       const follow = samples.length === 0 ? 1 : 1 - Math.exp(-step / KiteFlight.SETTLE_S)
-      x += (aimX - x) * follow
-      y += (aimY - y) * follow
-      z += (aimZ - z) * follow
+      if (sinking) {
+        z = Math.max(aimZ, z - KiteFlight.SINK_MS * step)
+      } else {
+        x += (aimX - x) * follow
+        y += (aimY - y) * follow
+        z += (aimZ - z) * follow
+      }
+      // The wind it will feel next is the one of where it is: still high up while it sinks, so that a gust there can hold it again.
+      upGuess = balance.flying ? Math.max(0, balance.upM) : Math.max(0, z - handZ)
       const headingDeg = ((Math.atan2(-dx, -dy) * 180 / Math.PI) % 360 + 360) % 360
       // The lanterns hang on the line from the hand to where the kite IS, not to where it is going: the line pivots about the hand as the
       // kite strays and lags, its shape (the sag the balance found) stretched to reach the kite where it stands.
-      const handZ = ground + KiteFlight.HAND_M
       const outX = x - site.eastM, outY = y - site.northM, outM = Math.hypot(outX, outY)
       const toX = outM > 1e-6 ? outX / outM : dx, toY = outM > 1e-6 ? outY / outM : dy
-      const stretchOut = balance.downwindM > 1e-6 ? outM / balance.downwindM : 1
-      const stretchUp = balance.upM > 1e-6 ? (z - handZ) / balance.upM : 1
-      const placed = balance.lanterns.map(lantern => ({
+      const stretchOut = shape.downwindM > 1e-6 ? outM / shape.downwindM : 1
+      const stretchUp = shape.upM > 1e-6 ? (z - handZ) / shape.upM : 1
+      const placed = shape.lanterns.map(lantern => ({
         x: site.eastM + toX * lantern.downwindM * stretchOut, y: site.northM + toY * lantern.downwindM * stretchOut,
         z: Math.max(ground, handZ + lantern.upM * stretchUp)
       }))
       // Lanterns past the line out are still in the hand, at its height.
       const lanternPlaces = lanterns.map((lantern, i) => {
         const k = hanging.indexOf(lantern)
-        return k >= 0 ? placed[k] : { x: site.eastM, y: site.northM, z: ground + KiteFlight.HAND_M - 0.3 * (i + 1) }
+        return k >= 0 && placed[k] ? placed[k] : { x: site.eastM, y: site.northM, z: ground + KiteFlight.HAND_M - 0.3 * (i + 1) }
       })
       samples.push({ t, x, y, z: Math.max(ground, z), headingDeg, rollDeg: -wander.deg * 0.6, flying: balance.flying, lanterns: lanternPlaces })
     }
@@ -413,14 +429,16 @@ export class KiteFlight {
     if (!lanterns || lanterns.count <= 0) return [kite]
     const widthM = lanterns.widthM ?? KiteFlight.LANTERN_WIDTH_M
     const heightM = widthM * 1.2
-    // A candle's light through the paper over the ellipse the lantern shows (see build-kites.ts's lantern).
+    // A candle's light through the paper over the ellipse the lantern shows (see build-kites.ts's lantern). The model glows whole (see
+    // BodySystem.GLOWS_WHOLE), so its light is the body's own luminance too: without it a lantern under a pixel, a few kilometres off, was
+    // drawn as no point at all, its paper alone lit, and lost.
     const paperCdM2 = KiteFlight.round((lanterns.candela ?? KiteFlight.LANTERN_CD) / (Math.PI * widthM / 2 * heightM / 2), 100)
     const bodies = Array.from({ length: lanterns.count }, (_, i): BodyJson => {
       const paper = lanterns.colors?.length ? lanterns.colors[i % lanterns.colors.length] : "#fff4e0"
       const track: BodyKeyframe[] = keys.map((sample, k) => ({
         t: Math.round(sample.t),
         eastM: KiteFlight.round(sample.lanterns[i].x), northM: KiteFlight.round(sample.lanterns[i].y), altitudeM: KiteFlight.round(sample.lanterns[i].z),
-        ...(k === 0 ? { present: true, sizeM: { widthM, lengthM: widthM, heightM }, appearance: { color: paper, albedo: 0.5 }, lights: { "light-paper": paperCdM2 } } : {})
+        ...(k === 0 ? { present: true, sizeM: { widthM, lengthM: widthM, heightM }, appearance: { color: paper, albedo: 0.5, luminanceCdM2: paperCdM2, haloScale: 1 }, lights: { "light-paper": paperCdM2 } } : {})
       }))
       if (gone(last)) track.push({ t: Math.round(last.t) + 1, present: false })
       return {
