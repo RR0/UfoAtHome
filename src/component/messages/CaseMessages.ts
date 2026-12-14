@@ -41,4 +41,7 @@ export interface CaseMessages {
   editCase: string
   /** What shares the case itself, as against one of its observations (which its player shares). */
   shareCase: string
+  /** The Play and Pause beside an open interview's title (see InterviewElement.togglePlay). */
+  interviewPlay: string
+  interviewPause: string
 }

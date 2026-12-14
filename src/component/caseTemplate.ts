@@ -119,7 +119,15 @@ export const caseCss = `
   .open-event:only-child rr0-interview { max-height: calc(var(--rr0-editor-height, 100dvh) - 3rem); }
 }
 .open-event { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
-.open-event > .open-title { margin: 0; font: 600 13px/1.4 var(--rr0-sans, system-ui, sans-serif); letter-spacing: .04em; text-transform: uppercase; opacity: .7; }
+.open-event > .open-title { margin: 0; font: 600 13px/1.4 var(--rr0-sans, system-ui, sans-serif); letter-spacing: .04em; text-transform: uppercase; }
+.open-event > .open-title > span { opacity: .7; }
+/* An interview's title holds its Play, at the right, and stays in view under the page's header while its dialogue is: what plays is stopped from there. */
+.open-event > .open-title:has(> .open-play) { position: sticky; top: var(--rr0-sticky-top, 0px); z-index: 4; display: flex; align-items: center;
+  justify-content: space-between; gap: 8px; padding: 4px 0; background: var(--rr0-interview-sticky-background, Canvas); }
+.open-play { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; flex: none; cursor: pointer;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: 50%; background: transparent; color: inherit; }
+.open-play[hidden] { display: none; }
+.open-play svg { width: 16px; height: 16px; }
 .open-event rr0-interview { padding: 10px 12px; border: 1px solid color-mix(in srgb, currentColor 18%, transparent); border-radius: 10px;
   font-size: 14px; line-height: 1.5; max-height: 22em; overflow-y: auto; }
 ${CaseTimeline.CSS}

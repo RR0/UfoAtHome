@@ -21,6 +21,7 @@
  "speakers": {
   "interviewer": {
    "role": "interviewer",
+   "gender": "male",
    "by": {
     "people": "BeauJerome"
    }

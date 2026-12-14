@@ -390,6 +390,32 @@ describe("What the summary shows is what the file holds, and the other way round
   const lastTranscript = (changes: { field: string, text?: string }[]) =>
     JSON.parse(changes.filter(change => change.field === "transcript").at(-1)!.text!) as { segments: { speaker: string, start?: number, end?: number, text?: string, shows?: Record<string, unknown> }[] }
 
+  it("says each speaker's gender in the summary, never guessed, and keeps it in the transcript", async () => {
+    const { element, changes } = await make({ ...event(), interviewOf: "qb" })
+    const root = element.shadowRoot!
+    // A transcript is written with its first turn; the summary says its speakers then.
+    tabs(element)[1].click()
+    await wait(100)
+    await addTurn(element, "say", { text: "Hello." })
+    tabs(element)[0].click()
+    const selects = [...root.querySelectorAll<HTMLSelectElement>("#speakers select")]
+    expect(root.getElementById("speakers")!.hidden).toBe(false)
+    // Not said until somebody says it.
+    expect(selects.map(select => select.value).every(value => value === "")).toBe(true)
+    const witness = selects.find(select => select.dataset.speaker !== "interviewer")!
+    witness.value = "male"
+    witness.dispatchEvent(new Event("change"))
+    await wait(100)
+    const speakers = (JSON.parse(changes.filter(change => change.field === "transcript").at(-1)!.text!) as { speakers: Record<string, { gender?: string }> }).speakers
+    expect(speakers[witness.dataset.speaker!].gender).toBe("male")
+    const again = root.querySelector<HTMLSelectElement>(`#speakers select[data-speaker="${witness.dataset.speaker}"]`)!
+    again.value = ""
+    again.dispatchEvent(new Event("change"))
+    await wait(100)
+    const unsaid = (JSON.parse(changes.filter(change => change.field === "transcript").at(-1)!.text!) as { speakers: Record<string, { gender?: string }> }).speakers
+    expect(unsaid[witness.dataset.speaker!].gender).toBeUndefined()
+  })
+
   it("adds from the exchanges' \"+\" a turn that shows a frozen reconstruction, its part played, and says it in the event as the turns do", async () => {
     const { element, changes } = await make({ ...event(), interviewOf: "qb" })
     element.reconstructions = [{ id: "qb", label: "Q. B.", sealed: true }, { id: "balloon", label: "A balloon", sealed: false }]

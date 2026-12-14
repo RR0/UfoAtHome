@@ -85,6 +85,11 @@ export interface InterviewMessages extends InputFileMessages {
   noLocalVoiceInLanguage: string
   noFittingVoice: string
   voiceOf: string
+  speakersLabel: string
+  genderUnsaid: string
+  genderMale: string
+  genderFemale: string
+  genderHint: string
   /** The editor's exchanges: taking passages out and back, editing and deleting a turn, who has proofread, and links to moments. */
   redactSelection: string
   redactedWords: string

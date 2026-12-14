@@ -146,6 +146,9 @@ const TEMPLATE = `
   fieldset.witnesses { flex-direction: column; align-items: flex-start; gap: 6px; font: 600 13px/1.3 var(--sans); color: var(--ink-dim); }
   /* A witness's name stays on one line beside its box: shrunk to its words, the label broke "Q. B." in two. */
   #group-summary fieldset.witnesses label { flex-direction: row; align-items: center; gap: 8px; font-weight: 400; color: var(--ink); white-space: nowrap; }
+  #group-summary fieldset.speakers { grid-column: 1 / -1; }
+  #group-summary fieldset.speakers label { flex-direction: row; align-items: center; gap: 8px; font-weight: 400; color: var(--ink); }
+  #group-summary fieldset.speakers select { width: auto; }
   /* The exchanges, one card an intervention, the speaker's colour down its side: a list that scrolls past 520 px (440 on a phone). */
   #exchanges { --rr0-interview-max-height: 520px; --rr0-interview-line: var(--line-strong); }
   #exchanges .rr0-interview-turns { padding-right: 4px; }
@@ -308,6 +311,10 @@ const TEMPLATE = `
     <label><span id="label-medium"></span> <select id="medium"></select></label>
     <label><span id="label-time"></span> <input id="time" type="text" size="16" placeholder="2026-10-13 21:27"/></label>
     <label><span id="label-by"></span> <input id="by" type="text" autocomplete="off" spellcheck="false"/></label>
+  </div>
+  <div class="row">
+    <!-- Who speaks in the transcript, with what reading it aloud is to know of each (see InterviewVoice). -->
+    <fieldset id="speakers" class="witnesses speakers" hidden><legend id="label-speakers"></legend></fieldset>
   </div>
   <div class="row">
     <label class="wide"><span id="label-summary"></span> <textarea id="summary"></textarea></label>
@@ -844,6 +851,7 @@ export class InterviewEditorElement extends HTMLElement {
     const readonly = this.hasAttribute("readonly")
     for (const id of ["time", "by", "url", "summary"]) this.field(id).readOnly = readonly
     for (const box of this.shadow.querySelectorAll<HTMLInputElement>("#witness input")) box.disabled = readonly
+    for (const select of this.shadow.querySelectorAll<HTMLSelectElement>("#speakers select")) select.disabled = readonly
     this.shadow.getElementById("turn-add")!.parentElement!.hidden = readonly
     if (readonly) this.closeDraft()
     this.field("medium").disabled = readonly
@@ -1241,6 +1249,38 @@ export class InterviewEditorElement extends HTMLElement {
     this.drawExchanges(json)
   }
 
+  /**
+   * The speakers of the transcript, each with their gender: said when they stated it or the documents do, so that reading the transcript
+   * aloud never gives them a voice of another (see InterviewVoice). Not said is the default: it is never guessed, from a name or otherwise.
+   */
+  private renderSpeakers(json: InterviewJson | undefined): void {
+    const m = this.messages
+    const fieldset = this.shadow.getElementById("speakers")!
+    const ids = Object.keys(json?.speakers ?? {}).filter(id => json!.speakers![id].role !== InterviewFile.UNATTRIBUTED)
+    fieldset.hidden = !m || !json || ids.length === 0
+    if (fieldset.hidden) return
+    const legend = fieldset.querySelector("legend")!
+    legend.textContent = m.speakersLabel
+    fieldset.title = m.genderHint
+    const readonly = this.hasAttribute("readonly")
+    fieldset.replaceChildren(legend, ...ids.map(id => {
+      const label = document.createElement("label")
+      const select = document.createElement("select")
+      select.dataset.speaker = id
+      select.append(new Option(m.genderUnsaid, ""), new Option(m.genderMale, "male"), new Option(m.genderFemale, "female"))
+      select.value = json!.speakers![id].gender ?? ""
+      select.disabled = readonly
+      select.addEventListener("change", () => void this.editTranscript(edited => {
+        const speaker = edited.speakers?.[id]
+        if (!speaker) return
+        if (select.value === "male" || select.value === "female") speaker.gender = select.value
+        else delete speaker.gender
+      }))
+      label.append(this.speakerLabel(json!, id), select)
+      return label
+    }))
+  }
+
   private drawExchanges(json: InterviewJson | undefined): void {
     const reader = this.shadow.getElementById("exchanges") as InterviewElement
     reader.documentUrl = this.current ? this.transcriptUrl(this.current) : undefined
@@ -1248,6 +1288,7 @@ export class InterviewEditorElement extends HTMLElement {
     this.drawn = json
     this.player?.show(json, this.current ? this.transcriptUrl(this.current) : undefined)
     this.renderReview(json)
+    this.renderSpeakers(json)
     this.renderRedactReasons(json)
     this.decorateExchanges(json)
     this.renderTranscribe()

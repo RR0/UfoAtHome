@@ -484,7 +484,7 @@ export class CaseElement extends HTMLElement {
       block.append(title)
     }
     if (entry.kind === "interview") {
-      const { register, PLAYABLE_ATTRIBUTE } = await import("./InterviewElement.js")
+      const { register, PLAYABLE_ATTRIBUTE, INTERVIEW_PLAYING_EVENT } = await import("./InterviewElement.js")
       register()
       const reader = document.createElement("rr0-interview") as HTMLElement & { revealAt?: (s: number, of?: string) => number | undefined,
         shownName?: (id: string) => string | undefined,
@@ -505,6 +505,26 @@ export class CaseElement extends HTMLElement {
       }
       // Heard, not only read: its recording, or without one its transcript read aloud by a voice of the device's.
       reader.setAttribute(PLAYABLE_ATTRIBUTE, "")
+      // Its Play beside its title, which stays in view while its dialogue scrolls: what plays can be stopped from wherever the reader is.
+      const title = block.querySelector<HTMLElement>(".open-title")
+      if (title) {
+        const play = document.createElement("button")
+        play.type = "button"
+        play.className = "open-play"
+        play.hidden = true
+        play.addEventListener("click", () => (reader as unknown as { togglePlay(): void }).togglePlay())
+        reader.addEventListener(INTERVIEW_PLAYING_EVENT, event => {
+          const playing = (event as CustomEvent<{ playing: boolean }>).detail.playing
+          play.hidden = !(reader as unknown as { canPlay: boolean }).canPlay
+          play.innerHTML = playing ? PlayerIcons.PAUSE : PlayerIcons.PLAY
+          const label = playing ? this.messages?.interviewPause ?? "Pause" : this.messages?.interviewPlay ?? "Play"
+          play.title = label
+          play.setAttribute("aria-label", label)
+        })
+        const name = document.createElement("span")
+        name.textContent = title.textContent
+        title.replaceChildren(name, play)
+      }
       reader.setAttribute("src", entry.url)
       block.append(reader)
       // Opened while a replay is under way, it starts where that replay stands rather than at the top of the transcript.

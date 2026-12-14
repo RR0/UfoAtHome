@@ -22,5 +22,7 @@ export const caseMessages_en: CaseMessages = {
   linkAnd: "and",
   caseSummary: "What this case says of itself",
   editCase: "Edit this case",
-  shareCase: "Share this case"
+  shareCase: "Share this case",
+  interviewPlay: "Play the interview",
+  interviewPause: "Pause the interview"
 }

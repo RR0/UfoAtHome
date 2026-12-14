@@ -20,6 +20,9 @@ export const INTERVIEW_ELEMENT_NAME = "rr0-interview"
  */
 export const PLAYABLE_ATTRIBUTE = "playable"
 
+/** Sent by a reader with a player when it starts or stops playing, and when what it can play is known: `detail.playing`. */
+export const INTERVIEW_PLAYING_EVENT = "interviewplaying"
+
 export { INTERVIEW_SEEK_EVENT }
 
 /** The style of the dialogue, put once in each root that holds one: the element draws in its own children, where the page's styles reach. */
@@ -27,7 +30,8 @@ const STYLE = `
 /* A reader's player (see PLAYABLE_ATTRIBUTE): the editor's, in the colours of the page around it. */
 ${InterviewPlayer.CSS.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|\})\s*([^{}@]+?)\s*\{/g, (_, end: string, selectors: string) =>
   `${end}\n${selectors.split(",").map(selector => `rr0-interview ${selector.trim()}`).join(", ")} {`)}
-rr0-interview .rr0-interview-player { margin-bottom: .8em; --line: var(--rr0-interview-line); --line-strong: var(--rr0-interview-line);
+/* At the top of a dialogue that scrolls in its own box: Pause is always at hand there. */
+rr0-interview .rr0-interview-player { position: sticky; top: 0; z-index: 3; background: var(--rr0-interview-sticky-background, Canvas); margin-bottom: .8em; --line: var(--rr0-interview-line); --line-strong: var(--rr0-interview-line);
   --ground-sunken: color-mix(in srgb, currentColor 5%, transparent); --ground-raised: Canvas; --ink: currentColor;
   --ink-dim: color-mix(in srgb, currentColor 80%, transparent); --ink-faint: color-mix(in srgb, currentColor 60%, transparent); --mono: ui-monospace, monospace; }
 rr0-interview .rr0-interview-player .icon-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 2em; height: 2em; padding: 0;
@@ -139,6 +143,14 @@ export class InterviewElement extends HTMLElement {
     if (name === PLAYABLE_ATTRIBUTE) this.draw()
   }
 
+  /** Whether the page is scrolled to the turn being said: not once the reader scrolls it themselves, the page is theirs then. */
+  private following = true
+  private wasPlaying = false
+  private readonly scrolledByReader = (event: Event): void => {
+    if (event instanceof KeyboardEvent && !["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(event.key)) return
+    if (this.wasPlaying) this.following = false
+  }
+
   /** The player of a reader's (see PLAYABLE_ATTRIBUTE), made with the first words, over the turns. */
   private player?: InterviewPlayer
   private readonly playerBox = document.createElement("div")
@@ -155,6 +167,10 @@ export class InterviewElement extends HTMLElement {
       this.playerBox.className = "rr0-interview-player"
       this.player = new InterviewPlayer(this.playerBox, {
         timeChanged: (t, playing) => {
+          // Played again: the dialogue follows it again, until the reader scrolls it themselves.
+          if (playing && !this.wasPlaying) this.following = true
+          if (playing !== this.wasPlaying) this.dispatchEvent(new CustomEvent(INTERVIEW_PLAYING_EVENT, { detail: { playing } }))
+          this.wasPlaying = playing
           this.markPlaying(t)
           this.playAlong(t, playing)
         },
@@ -163,6 +179,23 @@ export class InterviewElement extends HTMLElement {
     } else this.player.setMessages(this.messages)
     if (this.playerBox.parentElement !== this) this.insertBefore(this.playerBox, this.turns)
     this.player.show(this.json, this.base)
+    // Whether there is anything to play, for a page that shows its own Play (see togglePlay).
+    this.dispatchEvent(new CustomEvent(INTERVIEW_PLAYING_EVENT, { detail: { playing: this.player.playing } }))
+  }
+
+  /** Whether the reader's player has something to play: a recording, or a voice to read the transcript aloud. */
+  get canPlay(): boolean {
+    return this.player !== undefined && this.playerBox.isConnected && !this.playerBox.hidden
+  }
+
+  /** Whether the reader's player plays. */
+  get playing(): boolean {
+    return this.player?.playing ?? false
+  }
+
+  /** Plays, or pauses, as the reader's own Play does: for a Play the page keeps in view while the dialogue scrolls (see CaseElement). */
+  togglePlay(): void {
+    this.playerBox.querySelector<HTMLButtonElement>(".player-play")?.click()
   }
 
   /** The turn said at `t` seconds of the transcript, marked while the reader's player plays it, and kept in view. */
@@ -171,16 +204,26 @@ export class InterviewElement extends HTMLElement {
     this.json?.segments?.forEach((segment, index) => { if (segment.start !== undefined && segment.start <= t) current = index })
     if (current === undefined || current === this.syncedIndex) return
     this.markSynced(current)
-    const box = this.blocks.get(current)?.getBoundingClientRect()
-    if (box && (box.top < 0 || box.bottom > window.innerHeight)) this.blocks.get(current)!.scrollIntoView?.({ block: "nearest", behavior: "smooth" })
+    if (!this.following) return
+    const block = this.blocks.get(current)
+    if (!block) return
+    // Within the dialogue's own box when it scrolls, never the page around it: the page is the reader's, who may be anywhere in it.
+    const scroller = [this, this.turns].find(candidate => candidate.scrollHeight > candidate.clientHeight + 1)
+    if (!scroller) return
+    const box = block.getBoundingClientRect()
+    const frame = scroller.getBoundingClientRect()
+    const player = scroller === this && this.playerBox.isConnected && !this.playerBox.hidden ? this.playerBox.offsetHeight : 0
+    if (box.top < frame.top + player || box.bottom > frame.bottom) scroller.scrollBy({ top: box.top - frame.top - player - 8, behavior: "smooth" })
   }
 
   disconnectedCallback(): void {
     // Taken out of the page, it is not heard any more.
     this.player?.pause()
+    for (const type of ["wheel", "touchmove", "keydown"]) window.removeEventListener(type, this.scrolledByReader)
   }
 
   connectedCallback(): void {
+    for (const type of ["wheel", "touchmove", "keydown"]) window.addEventListener(type, this.scrolledByReader, { passive: true })
     InterviewElement.styleRoot(this.getRootNode())
     if (!this.contains(this.turns)) this.replaceChildren(this.status, this.turns)
     void this.loadLocale()

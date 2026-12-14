@@ -12,6 +12,8 @@
  */
 
 :root {
+  /* What an element of the components holds in view stays under the site's header (see the case reader's open interview). */
+  --rr0-sticky-top: 3.6rem;
   color-scheme: light dark;
 
   --ink: #131a26;
@@ -234,9 +236,11 @@ section.band:first-of-type { border-top: 0; }
 /* The card AROUND a player, not the sky inside it: the component's own toolbar sits in normal
    flow here and inherits the page's text colour, so painting this dark in light mode left dark
    text on a dark strip. The night belongs to the canvas, which paints its own. */
+/* Clipped, not hidden: a card that hid its overflow scrolled for what it holds, which kept an open interview's title (and its Pause) from
+   staying in view under the header as the page scrolls. What stays in view paints the card's ground. */
 .stage {
-  border: 1px solid var(--line-strong); border-radius: 12px; overflow: hidden;
-  background: var(--ground-raised); margin: 1.5rem 0;
+  border: 1px solid var(--line-strong); border-radius: 12px; overflow: clip;
+  background: var(--ground-raised); margin: 1.5rem 0; --rr0-interview-sticky-background: var(--ground-raised);
 }
 /* The editor draws its own frames and its own border; without a gutter the card's edge lands
    directly on them and the two read as one broken line. The carousel and the players are

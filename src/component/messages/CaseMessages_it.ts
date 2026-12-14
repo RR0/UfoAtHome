@@ -22,5 +22,7 @@ export const caseMessages_it: CaseMessages = {
   linkAnd: "e",
   caseSummary: "Ciò che questo caso dice di sé",
   editCase: "Modificare questo caso",
-  shareCase: "Condividi questo caso"
+  shareCase: "Condividi questo caso",
+  interviewPlay: "Ascoltare l'intervista",
+  interviewPause: "Mettere in pausa l'intervista"
 }
