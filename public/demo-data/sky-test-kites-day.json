@@ -1,7 +1,6 @@
 {
   "version": 5,
   "id": "sky-test-kites-day",
-  "image": "https://ufoathome.org/demo-data/share/sky-test-kites-day.jpg",
   "tags": [
     "kites",
     "misidentification"
@@ -42,7 +41,7 @@
           "highCloudCover": 0,
           "precipitationType": "none",
           "precipitationIntensity": 0,
-          "windDirectionDeg": 315,
+          "windDirectionDeg": 135,
           "windSpeed": 6,
           "storm": false
         }
@@ -168,5 +167,6 @@
       "takenOn": "2026-12-12",
       "attribution": "Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community"
     }
-  }
+  },
+  "image": "https://ufoathome.org/demo-data/share/sky-test-kites-day.jpg"
 }

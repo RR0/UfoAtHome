@@ -76,6 +76,19 @@ describe("KiteFlight", () => {
     expect(Math.max(...turned) - Math.min(...turned)).toBeGreaterThan(5)
   })
 
+  test("follows the scene's wind as it changes: a gust that veers it swings the line round the hand, and a steady one changes nothing", () => {
+    const stated = flight("diamond", { wind: { towardDeg: 90, speedMS: 6 }, durationS: 40 })
+    const steady = { at: () => ({ towardDeg: 30, speedMS: 4 }) }
+    expect(KiteFlight.trajectory(stated, steady)).toEqual(KiteFlight.trajectory(stated))
+    const gust = { at: (t: number) => t < 20000 ? { towardDeg: 30, speedMS: 4 } : { towardDeg: 55, speedMS: 6 } }
+    const samples = KiteFlight.trajectory(stated, gust)
+    const azimuth = (s: KiteSample) => Math.atan2(s.x, s.y) * 180 / Math.PI
+    const before = samples.find(s => s.t === 19000)!, after = samples.find(s => s.t === 30000)!
+    // Turned by the 25 degrees the scene's wind turned, give or take its own stray; its lanterns, had it any, with it.
+    expect(azimuth(after) - azimuth(before)).toBeGreaterThan(15)
+    expect(azimuth(after) - azimuth(before)).toBeLessThan(35)
+  })
+
   test("draws the kite and each lantern as a body, lit as stated", () => {
     const bodies = KiteFlight.bodiesOf(flight("diamond", {
       leds: { candela: 30, color: "#40c0ff" }, lanterns: { count: 2, colors: ["#d0302a", "#30a050"] }, explains: ["light"]

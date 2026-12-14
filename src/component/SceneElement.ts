@@ -129,6 +129,7 @@ import type { TrafficDecorSet } from "../engine/traffic/TrafficDecor.js"
 import type { DecorObject, FacadeWindowPlace } from "../engine/model/Decor.js"
 import { DecorSystem } from "../render3d/DecorSystem.js"
 import { Obstacles } from "../modules/interpretations/Obstacles.js"
+import type { SceneWind } from "../modules/interpretations/Obstacles.js"
 import { DecorAircraft, resolveDecorLitAt, resolveDecorPlacementAt, resolveDecorSeatAt } from "../engine/model/Decor.js"
 import { ObserverRide } from "../engine/place/ObserverRide.js"
 import { SightingPositions } from "../engine/persistence/SightingPositions.js"
@@ -973,7 +974,7 @@ export class SceneElement extends HTMLElement {
     const kinds = InterpretationRegistry.kinds()
     const obstacles = this.obstaclesOf(this.ufoElement.sighting.decor)
     this.interpretationObstacles = obstacles
-    const { interpretation: expanded, kindOf } = InterpretationKinds.expandWithKinds(interpretation, kinds, { obstacles })
+    const { interpretation: expanded, kindOf } = InterpretationKinds.expandWithKinds(interpretation, kinds, { obstacles, wind: this.sceneWind() })
     this.interpretationAsked = interpretation
     this.interpretationShown = expanded
     this.computedKinds = kindOf
@@ -1038,8 +1039,19 @@ export class SceneElement extends HTMLElement {
   computedInterpretation(interpretation: InterpretationJson): { interpretation: InterpretationJson, phenomenonOf: Map<string, string>, loaded: Promise<void> } {
     const kinds = InterpretationRegistry.kinds()
     const loaded = InterpretationKinds.loaded(interpretation, kinds) ? Promise.resolve() : InterpretationKinds.load(interpretation, kinds)
-    const { interpretation: expanded, phenomenonOf } = InterpretationKinds.expandWithKinds(interpretation, kinds, { obstacles: this.obstaclesOf(this.ufoElement.sighting.decor) })
+    const { interpretation: expanded, phenomenonOf } = InterpretationKinds.expandWithKinds(interpretation, kinds, { obstacles: this.obstaclesOf(this.ufoElement.sighting.decor), wind: this.sceneWind() })
     return { interpretation: expanded ?? interpretation, phenomenonOf, loaded }
+  }
+
+  /** The weather's wind at the ground over the recording, as what a kind computes may follow (see ComputeContext.wind). */
+  private sceneWind(): SceneWind {
+    const track = this.ufoElement.sighting.weatherTrack
+    return {
+      at: t => {
+        const weather = track.getInterpolatedWeatherAt(t)
+        return weather ? { towardDeg: weather.windDirectionDeg, speedMS: weather.windSpeed } : undefined
+      }
+    }
   }
 
   /** The texts of the kinds that computed bodies on show, in the language of the scene's names: asked again when that language comes. */

@@ -22,6 +22,6 @@ export const KITE_KIND: InterpretationKind<KiteFlightJson> = {
       windsAloft: wind.levels.filter(level => level > site + 10 && level < site + 1000).map(level => ({ ...rounded(wind.at(level)), atM: Math.round(level - site) }))
     }
   },
-  compute: () => import("./KiteFlight.js").then(({ KiteFlight }) => flight => KiteFlight.bodiesOf(flight)),
+  compute: () => import("./KiteFlight.js").then(({ KiteFlight }) => (flight, context) => KiteFlight.bodiesOf(flight, context?.wind)),
   editor: () => import("./KiteEditor.js").then(({ KiteEditor }) => (container, host, language) => new KiteEditor(container, host, language))
 }

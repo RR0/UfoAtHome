@@ -1,6 +1,7 @@
 import type { SaidPosition } from "../../../engine/model/SaidPosition.js"
 import type { SaidText } from "../../../engine/model/SaidText.js"
 import type { BodyJson, BodyKeyframe } from "../../../engine/interpretation/Interpretation.js"
+import type { SceneWind } from "../Obstacles.js"
 import { KiteTypes } from "./KiteType.js"
 import type { KiteType, KiteTypeId } from "./KiteType.js"
 
@@ -278,7 +279,7 @@ export class KiteFlight {
   }
 
   /** The kite's flight, sampled every STEP_S, from when it is let out (or the recording's start) until it is back in the hand or its time is up. */
-  static trajectory(flight: KiteFlightJson): KiteSample[] {
+  static trajectory(flight: KiteFlightJson, scene?: SceneWind): KiteSample[] {
     const type = KiteFlight.typeOf(flight)
     const site = flight.site
     const ground = site.altitudeM ?? 0
@@ -293,8 +294,17 @@ export class KiteFlight {
     const end = start + (flight.durationS ?? KiteFlight.DURATION_S) * 1000
     const random = KiteFlight.randomFrom(flight.seed ?? KiteFlight.seedOf(flight))
     const normal = () => Math.sqrt(-2 * Math.log(Math.max(1e-12, random()))) * Math.cos(2 * Math.PI * random())
-    const meanWind = (upM: number) => KiteFlight.windAt(flight, upM)
-    const mean10 = Math.hypot(meanWind(10).x, meanWind(10).y)
+    // The wind it is stated in is the scene's when it is let out; as the scene's changes (a gust, a veer), so does its own, by as much: what
+    // blows on one kite on a beach blows on all of them, and on the clouds over it.
+    const change = { scale: 1, turn: 0 }
+    const reference = scene?.at(start)
+    const stated = (upM: number) => KiteFlight.windAt(flight, upM)
+    const meanWind = (upM: number) => {
+      const { x, y } = stated(upM)
+      const cos = Math.cos(change.turn), sin = Math.sin(change.turn)
+      return { x: (x * cos + y * sin) * change.scale, y: (y * cos - x * sin) * change.scale }
+    }
+    const mean10 = Math.hypot(stated(10).x, stated(10).y)
     const turbulence = flight.turbulence ?? { alongMS: mean10 / 5, acrossMS: mean10 / 5, timescaleS: 8 }
     const step = KiteFlight.STEP_S
     const keep = (timescale: number) => timescale > 0 ? Math.exp(-step / timescale) : 0
@@ -304,9 +314,15 @@ export class KiteFlight {
     let x = site.eastM, y = site.northM, z = ground + KiteFlight.HAND_M
     let upGuess = 0
     for (let t = start; t <= end; t += step * 1000) {
+      const now = reference && reference.speedMS > 0 ? scene!.at(t) : undefined
+      if (now) {
+        change.scale = now.speedMS / reference!.speedMS
+        change.turn = (((now.towardDeg - reference!.towardDeg) % 360 + 540) % 360 - 180) * Math.PI / 180
+      }
       const keepGust = keep(turbulence.timescaleS), pushGust = Math.sqrt(1 - keepGust * keepGust)
-      gust.along = keepGust * gust.along + pushGust * turbulence.alongMS * normal()
-      gust.across = keepGust * gust.across + pushGust * turbulence.acrossMS * normal()
+      // Its turbulence as strong beside the wind as it is: a fifth of it (see turbulence), in a gust as in the lull.
+      gust.along = keepGust * gust.along + pushGust * turbulence.alongMS * change.scale * normal()
+      gust.across = keepGust * gust.across + pushGust * turbulence.acrossMS * change.scale * normal()
       const keepWander = keep(type.wanderS)
       wander.deg = keepWander * wander.deg + Math.sqrt(1 - keepWander * keepWander) * type.wanderDeg * normal()
       const lineM = KiteFlight.lineAt(flight, t)
@@ -360,9 +376,9 @@ export class KiteFlight {
   }
 
   /** The kite as a body, and each lantern on its line as one. */
-  static bodiesOf(flight: KiteFlightJson): BodyJson[] {
+  static bodiesOf(flight: KiteFlightJson, scene?: SceneWind): BodyJson[] {
     const type = KiteFlight.typeOf(flight)
-    const samples = KiteFlight.trajectory(flight)
+    const samples = KiteFlight.trajectory(flight, scene)
     if (samples.length === 0) return []
     const every = Math.max(1, Math.round(KiteFlight.KEY_S / KiteFlight.STEP_S))
     const keys = samples.filter((_, i) => i % every === 0 || i === samples.length - 1)

@@ -1,16 +1,15 @@
 {
   "version": 5,
   "id": "sky-test-kites-night",
-  "image": "https://ufoathome.org/demo-data/share/sky-test-kites-night.jpg",
   "tags": [
     "kites",
     "misidentification"
   ],
   "description": {
-    "en": "The beach of Dieppe on a September night, a sea breeze from the north-west: a delta strung with blue LEDs let out from the beach while the recording runs, a Circoflex lit white, and a diamond kite with three paper lanterns, red, white and green, hung on its line. Place, date and kites assumed.",
-    "fr": "La plage de Dieppe une nuit de septembre, une brise de mer du nord-ouest : un delta garni de LED bleues lâché de la plage pendant l'enregistrement, un Circoflex éclairé en blanc, et un cerf-volant losange qui porte sur sa ligne trois lanternes de papier, rouge, blanche et verte. Lieu, date et cerfs-volants supposés.",
-    "es": "La playa de Dieppe una noche de septiembre, una brisa marina del noroeste: un delta adornado con LED azules soltado desde la playa durante la grabación, un Circoflex iluminado en blanco, y una cometa de rombo que lleva en su hilo tres farolillos de papel, rojo, blanco y verde. Lugar, fecha y cometas supuestos.",
-    "it": "La spiaggia di Dieppe una notte di settembre, una brezza marina da nord-ovest: un delta ornato di LED blu lasciato salire dalla spiaggia durante la registrazione, un Circoflex illuminato di bianco, e un aquilone a rombo che porta sul filo tre lanterne di carta, rossa, bianca e verde. Luogo, data e aquiloni ipotizzati."
+    "en": "The beach of Dieppe on a September night, a sea breeze from the north-west: a delta strung with blue LEDs let out from the beach while the recording runs, a Circoflex lit white, and a diamond kite with three paper lanterns, red, white and green, hung on its line. A gust at 45 s veers the wind for some fifteen seconds, and swings them all round their fliers' hands. Place, date, gust and kites assumed.",
+    "fr": "La plage de Dieppe une nuit de septembre, une brise de mer du nord-ouest : un delta garni de LED bleues lâché de la plage pendant l'enregistrement, un Circoflex éclairé en blanc, et un cerf-volant losange qui porte sur sa ligne trois lanternes de papier, rouge, blanche et verte. Une rafale à 45 s fait tourner le vent une quinzaine de secondes, et les fait tous pivoter autour de la main de leurs cerfs-volistes. Lieu, date, rafale et cerfs-volants supposés.",
+    "es": "La playa de Dieppe una noche de septiembre, una brisa marina del noroeste: un delta adornado con LED azules soltado desde la playa durante la grabación, un Circoflex iluminado en blanco, y una cometa de rombo que lleva en su hilo tres farolillos de papel, rojo, blanco y verde. Una ráfaga a los 45 s hace girar el viento unos quince segundos, y las hace pivotar a todas alrededor de la mano de quienes las vuelan. Lugar, fecha, ráfaga y cometas supuestos.",
+    "it": "La spiaggia di Dieppe una notte di settembre, una brezza marina da nord-ovest: un delta ornato di LED blu lasciato salire dalla spiaggia durante la registrazione, un Circoflex illuminato di bianco, e un aquilone a rombo che porta sul filo tre lanterne di carta, rossa, bianca e verde. Una raffica a 45 s fa girare il vento per una quindicina di secondi, e li fa ruotare tutti attorno alla mano di chi li fa volare. Luogo, data, raffica e aquiloni ipotizzati."
   },
   "time": "2026-09-12T22:30:00",
   "utcOffsetHours": 2,
@@ -42,7 +41,83 @@
           "highCloudCover": 0,
           "precipitationType": "none",
           "precipitationIntensity": 0,
-          "windDirectionDeg": 315,
+          "windDirectionDeg": 135,
+          "windSpeed": 6,
+          "storm": false
+        }
+      },
+      {
+        "t": 45000,
+        "weather": {
+          "cloudCover": {
+            "value": 0.1,
+            "basis": "assumed",
+            "rationale": "Assumed for the demo."
+          },
+          "cloudDarkness": 0,
+          "cloudBaseM": 1500,
+          "lowerCloudCover": 0.1,
+          "highCloudCover": 0,
+          "precipitationType": "none",
+          "precipitationIntensity": 0,
+          "windDirectionDeg": 135,
+          "windSpeed": 6,
+          "storm": false
+        }
+      },
+      {
+        "t": 48000,
+        "weather": {
+          "cloudCover": {
+            "value": 0.1,
+            "basis": "assumed",
+            "rationale": "Assumed for the demo."
+          },
+          "cloudDarkness": 0,
+          "cloudBaseM": 1500,
+          "lowerCloudCover": 0.1,
+          "highCloudCover": 0,
+          "precipitationType": "none",
+          "precipitationIntensity": 0,
+          "windDirectionDeg": 160,
+          "windSpeed": 9,
+          "storm": false
+        }
+      },
+      {
+        "t": 56000,
+        "weather": {
+          "cloudCover": {
+            "value": 0.1,
+            "basis": "assumed",
+            "rationale": "Assumed for the demo."
+          },
+          "cloudDarkness": 0,
+          "cloudBaseM": 1500,
+          "lowerCloudCover": 0.1,
+          "highCloudCover": 0,
+          "precipitationType": "none",
+          "precipitationIntensity": 0,
+          "windDirectionDeg": 160,
+          "windSpeed": 9,
+          "storm": false
+        }
+      },
+      {
+        "t": 62000,
+        "weather": {
+          "cloudCover": {
+            "value": 0.1,
+            "basis": "assumed",
+            "rationale": "Assumed for the demo."
+          },
+          "cloudDarkness": 0,
+          "cloudBaseM": 1500,
+          "lowerCloudCover": 0.1,
+          "highCloudCover": 0,
+          "precipitationType": "none",
+          "precipitationIntensity": 0,
+          "windDirectionDeg": 135,
           "windSpeed": 6,
           "storm": false
         }
@@ -190,5 +265,6 @@
       "takenOn": "2026-12-12",
       "attribution": "Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community"
     }
-  }
+  },
+  "image": "https://ufoathome.org/demo-data/share/sky-test-kites-night.jpg"
 }

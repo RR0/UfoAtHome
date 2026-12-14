@@ -38,21 +38,32 @@ class KiteDemos {
     writeFileSync(file, JSON.stringify({ ...recording, ...kept }, null, 2) + "\n")
   }
 
-  static clear(windDirectionDeg: number, windSpeed: number): object {
+  /** A clear sky whose wind blows as `winds` say, each from its instant (ms) on, read between them: towards where, and how fast. */
+  static clear(winds: { t: number, towardDeg: number, speedMS: number }[]): object {
     return {
-      keyframes: [{ t: 0, weather: { cloudCover: { value: 0.1, basis: "assumed", rationale: "Assumed for the demo." }, cloudDarkness: 0, cloudBaseM: 1500, lowerCloudCover: 0.1, highCloudCover: 0, precipitationType: "none", precipitationIntensity: 0, windDirectionDeg, windSpeed, storm: false } }]
+      keyframes: winds.map(({ t, towardDeg, speedMS }) => ({ t, weather: { cloudCover: { value: 0.1, basis: "assumed", rationale: "Assumed for the demo." }, cloudDarkness: 0, cloudBaseM: 1500, lowerCloudCover: 0.1, highCloudCover: 0, precipitationType: "none", precipitationIntensity: 0, windDirectionDeg: towardDeg, windSpeed: speedMS, storm: false } }))
     }
   }
 
+  /**
+   * A gust from 45 s: the breeze veers by 25 degrees and freshens by half in three seconds, holds eight, and drops back in six (SUPPOSED, a
+   * gust factor of 1.5 being usual by a sea). It blows on every kite at once, their lines swinging round their fliers' hands together.
+   */
+  static readonly GUST = [
+    { t: 0, ...KiteDemos.BREEZE }, { t: 45000, ...KiteDemos.BREEZE },
+    { t: 48000, towardDeg: 160, speedMS: 9 }, { t: 56000, towardDeg: 160, speedMS: 9 }, { t: 62000, ...KiteDemos.BREEZE }
+  ]
+
   static recording(id: string, description: Record<string, string>, time: string, durationSeconds: number,
-                   pose: { headingDeg: number, pitchDeg: number, fovDeg: number }, lightPollution: number, title: Record<string, string>, kites: KiteFlightJson[]): object {
+                   pose: { headingDeg: number, pitchDeg: number, fovDeg: number }, lightPollution: number, title: Record<string, string>, kites: KiteFlightJson[],
+                   winds = [{ t: 0, ...KiteDemos.BREEZE }]): object {
     const place = KiteDemos.SEA_FRONT
     return {
       version: 5, id, tags: ["kites", "misidentification"], description,
       time, utcOffsetHours: 2, durationSeconds,
       place: { name: place.name, locations: [{ lat: place.lat, lng: place.lng }] },
-      // The wind is where it comes FROM in the weather: the north-west.
-      instrument: "eye", lightPollution, weatherTrack: KiteDemos.clear(315, KiteDemos.BREEZE.speedMS),
+      // The weather's wind is where it blows TOWARDS, as the kites' is (see Weather.windDirectionDeg): from the north-west, so to the south-east.
+      instrument: "eye", lightPollution, weatherTrack: KiteDemos.clear(winds),
       timeline: { keyframes: [{ t: 0, shapes: [] }], order: [], groups: [] },
       observerTrack: { keyframes: [{ t: 0, pose: { lat: place.lat, lng: place.lng, elevationM: 0, ...pose } }] },
       soundTrack: { keyframes: [] },
@@ -76,10 +87,10 @@ class KiteDemos {
       { id: "box", kite: "box", site: { eastM: 0, northM: -28, originElevationM: 5 }, lineM: 50, wind, durationS: 140, seed: 3 }
     ]))
     KiteDemos.write("sky-test-kites-night.json", KiteDemos.recording("sky-test-kites-night", {
-      en: "The beach of Dieppe on a September night, a sea breeze from the north-west: a delta strung with blue LEDs let out from the beach while the recording runs, a Circoflex lit white, and a diamond kite with three paper lanterns, red, white and green, hung on its line. Place, date and kites assumed.",
-      fr: "La plage de Dieppe une nuit de septembre, une brise de mer du nord-ouest : un delta garni de LED bleues lâché de la plage pendant l'enregistrement, un Circoflex éclairé en blanc, et un cerf-volant losange qui porte sur sa ligne trois lanternes de papier, rouge, blanche et verte. Lieu, date et cerfs-volants supposés.",
-      es: "La playa de Dieppe una noche de septiembre, una brisa marina del noroeste: un delta adornado con LED azules soltado desde la playa durante la grabación, un Circoflex iluminado en blanco, y una cometa de rombo que lleva en su hilo tres farolillos de papel, rojo, blanco y verde. Lugar, fecha y cometas supuestos.",
-      it: "La spiaggia di Dieppe una notte di settembre, una brezza marina da nord-ovest: un delta ornato di LED blu lasciato salire dalla spiaggia durante la registrazione, un Circoflex illuminato di bianco, e un aquilone a rombo che porta sul filo tre lanterne di carta, rossa, bianca e verde. Luogo, data e aquiloni ipotizzati."
+      en: "The beach of Dieppe on a September night, a sea breeze from the north-west: a delta strung with blue LEDs let out from the beach while the recording runs, a Circoflex lit white, and a diamond kite with three paper lanterns, red, white and green, hung on its line. A gust at 45 s veers the wind for some fifteen seconds, and swings them all round their fliers' hands. Place, date, gust and kites assumed.",
+      fr: "La plage de Dieppe une nuit de septembre, une brise de mer du nord-ouest : un delta garni de LED bleues lâché de la plage pendant l'enregistrement, un Circoflex éclairé en blanc, et un cerf-volant losange qui porte sur sa ligne trois lanternes de papier, rouge, blanche et verte. Une rafale à 45 s fait tourner le vent une quinzaine de secondes, et les fait tous pivoter autour de la main de leurs cerfs-volistes. Lieu, date, rafale et cerfs-volants supposés.",
+      es: "La playa de Dieppe una noche de septiembre, una brisa marina del noroeste: un delta adornado con LED azules soltado desde la playa durante la grabación, un Circoflex iluminado en blanco, y una cometa de rombo que lleva en su hilo tres farolillos de papel, rojo, blanco y verde. Una ráfaga a los 45 s hace girar el viento unos quince segundos, y las hace pivotar a todas alrededor de la mano de quienes las vuelan. Lugar, fecha, ráfaga y cometas supuestos.",
+      it: "La spiaggia di Dieppe una notte di settembre, una brezza marina da nord-ovest: un delta ornato di LED blu lasciato salire dalla spiaggia durante la registrazione, un Circoflex illuminato di bianco, e un aquilone a rombo che porta sul filo tre lanterne di carta, rossa, bianca e verde. Una raffica a 45 s fa girare il vento per una quindicina di secondi, e li fa ruotare tutti attorno alla mano di chi li fa volare. Luogo, data, raffica e aquiloni ipotizzati."
     }, "2026-09-12T22:30:00", 120, { headingDeg: 135, pitchDeg: 38, fovDeg: 50 }, 19.5,
     { en: "Kites at night", fr: "Cerfs-volants de nuit", es: "Cometas de noche", it: "Aquiloni di notte" }, [
       { id: "delta", kite: "delta", site: { eastM: 30, northM: -5, originElevationM: 5 }, lineM: 80, flown: { fromT: 5000 }, wind, durationS: 120, seed: 4,
@@ -88,7 +99,7 @@ class KiteDemos {
         leds: { candela: 30, color: "#ffffff" } },
       { id: "lanterns", kite: "diamond", site: { eastM: 0, northM: -28, originElevationM: 5 }, lineM: 80, wind, durationS: 140, seed: 6,
         lanterns: { count: 3, fromKiteM: 4, spacingM: 6, colors: ["#e8402a", "#fff4e0", "#3fae4a"], massKg: 0.05 } }
-    ]))
+    ], KiteDemos.GUST))
     console.log("written")
   }
 }

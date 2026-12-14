@@ -131,7 +131,14 @@ export class Obstacles {
   }
 }
 
-/** What the code of a kind computes its bodies among (see InterpretationKind.compute): nothing but the decor, so far. */
+/** The wind at the ground of the scene at an instant of the recording (ms): where it blows towards, degrees from north, and how fast, m/s. */
+export interface SceneWind {
+  at(t: number): { towardDeg: number, speedMS: number } | undefined
+}
+
+/** What the code of a kind computes its bodies among (see InterpretationKind.compute): the decor, and the scene's wind as it changes. */
 export interface ComputeContext {
   obstacles: Obstacles
+  /** The weather's wind over the recording: what blows on everything at once, a gust as much as the rest (see KiteFlight.trajectory). */
+  wind?: SceneWind
 }
