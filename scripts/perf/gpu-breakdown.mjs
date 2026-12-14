@@ -9,7 +9,8 @@
 // ORIGIN (default localhost:5182), W × H the stage in CSS pixels (1100 × 620), DPR the pinned
 // ratio (2), DRAWS the drawings timed per configuration (40), AT the instant drawn in seconds (3),
 // LIST=1 only lists the scene's parts, SHOT=1 also saves the frame as <demo>-<TAG>.png,
-// ONLY=<part> (a name as LIST=1 prints it, without its count) also times that part alone. LIB the module that
+// ONLY=<part> (a name as LIST=1 prints it, without its count) also times that part alone. CLOUD_SCALE=<share> draws the clouds' pictures
+// at another share of the drawing's pixels than CloudPicture's own. LIB the module that
 // defines <rr0-scene> (default the built /lib/rr0-scene.mjs; /src/component/SceneElement.ts times the dev
 // server's sources, without a build: ORIGIN=http://localhost:3000, its defines then read from /@vite/env). VIEWING=<deg> looks at an eye's
 // recording through a window onto its sky, the screen seen under that angle (see Viewing, ViewingPreferences), a curved one with CURVED=1.
@@ -38,7 +39,6 @@ try {
         ${(process.env.LIB || "").startsWith("/src/") ? 'await import("/@vite/env");' : ""}
         const lib = await import("${process.env.LIB || "/lib/rr0-scene.mjs"}"); lib.registerScene?.();
         await customElements.whenDefined("rr0-scene");
-        ${process.env.CLOUD_SCALE && (process.env.LIB || "").startsWith("/src/") ? `(await import("/src/render3d/VolumetricClouds.ts")).CloudPicture.scale = ${Number(process.env.CLOUD_SCALE)};` : ""}
         const scene = document.getElementById("s"); window.scene = scene;
         await scene.loadFromSrc("/demo-data/${demo}.json");
         window.ready = true;
@@ -55,7 +55,7 @@ try {
     await page.waitForFunction(() => window.ready, undefined, { timeout: Number(process.env.LOAD_TIMEOUT_MS || 60000) })
       .catch(error => { throw new Error(`${error.message}\n${errors.slice(0, 5).join("\n")}`) })
     await page.waitForTimeout(4000)
-    const measured = await page.evaluate(async ({ draws, list, at, only }) => {
+    const measured = await page.evaluate(async ({ draws, list, at, only, cloudScale }) => {
       const scene = window.scene, r = scene.sceneRenderer, three = r.renderer
       scene.ufoElement.play()
       await new Promise(res => setTimeout(res, 2500))
@@ -70,7 +70,13 @@ try {
       // A still frame drawn again must march its clouds each time, as a played one does: their pictures are forgotten before each drawing
       // (see CloudPicture.forget), or the clouds would be timed as free.
       const draw = () => {
-        r.scene.traverse(o => o.userData.cloudPicture?.forget())
+        r.scene.traverse(o => {
+          const picture = o.userData.cloudPicture
+          if (!picture) return
+          // CLOUD_SCALE: the pixels of the clouds' pictures, as a share of the drawing's on each side, to time another than the default.
+          if (cloudScale) picture.constructor.scale = cloudScale
+          picture.forget()
+        })
         r.renderOnce()
       }
       const timeDraws = async () => {
@@ -139,7 +145,7 @@ try {
       three.shadowMap.autoUpdate = shadows
       rows.fullAgain = await timeDraws()
       return { ...info, gpuMs: rows }
-    }, { draws, list: process.env.LIST === "1", at: Number(process.env.AT || 3), only: process.env.ONLY })
+    }, { draws, list: process.env.LIST === "1", at: Number(process.env.AT || 3), only: process.env.ONLY, cloudScale: Number(process.env.CLOUD_SCALE || 0) })
     if (process.env.SHOT === "1") {
       await page.evaluate(() => window.scene.sceneRenderer.renderOnce())
       await page.locator("#s").screenshot({ path: `${outDir}/${demo}-${process.env.TAG || "now"}.png` })

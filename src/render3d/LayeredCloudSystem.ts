@@ -7,7 +7,7 @@ import type { CloudPick } from "./CloudManipulation.js"
 import type { Weather } from "../engine/model/Weather.js"
 import { buildCloudGeometry, buildCloudMaterial, CloudField } from "./CloudSystem.js"
 import type { CloudUniforms } from "./CloudSystem.js"
-import { CLOUD_EARTH_RADIUS_M, CloudDepth, cloudSeed, createCloudNoise, VolumetricCloudLayer } from "./VolumetricClouds.js"
+import { CLOUD_EARTH_RADIUS_M, CloudDepth, cloudSeed, createCloudDetail, createCloudNoise, VolumetricCloudLayer } from "./VolumetricClouds.js"
 import type { CloudLight } from "./VolumetricClouds.js"
 import { RainbowEffect } from "./RainbowEffect.js"
 import type { IceHaloEffect } from "./IceHaloEffect.js"
@@ -19,6 +19,7 @@ type Deck = { layer: CloudLayer; parentId: string; instance?: CloudInstance; vol
 export class LayeredCloudSystem {
   private readonly decks = new Map<string, Deck>()
   private noise?: ReturnType<typeof createCloudNoise>
+  private detail?: ReturnType<typeof createCloudDetail>
   private halo?: IceHaloEffect
   /** The beams the decks are lit by from below, and the eye they were placed from (see setLights). */
   private lights: readonly CloudLight[] = []
@@ -65,7 +66,8 @@ export class LayeredCloudSystem {
         deck = { layer, parentId, instance }
         if (volumetric) {
           this.noise ??= createCloudNoise()
-          deck.volume = new VolumetricCloudLayer(this.noise, this.radius)
+          this.detail ??= createCloudDetail()
+          deck.volume = new VolumetricCloudLayer(this.noise, this.radius, this.detail)
           this.group.add(deck.volume.mesh)
         } else {
           const built = buildCloudMaterial(new Color(1, 1, 1), layer.coverage, Math.max(1, Math.abs(layer.baseM - eyeM) * 0.25 * 1400 / Math.max(50, layer.sizeM)), layer.type === "cirrus" ? 1 : 0)
@@ -288,5 +290,6 @@ export class LayeredCloudSystem {
     for (const deck of this.decks.values()) this.disposeDeck(deck)
     this.decks.clear()
     this.noise?.dispose()
+    this.detail?.dispose()
   }
 }

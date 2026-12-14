@@ -46,7 +46,8 @@ describe("curved cloud shell", () => {
     cloud.update(layer, 2)
     const up = new Vector3(0, 1, 0)
     expect(cloud.transmissionAt(up, 1000)).toBe(1)
-    const inside = cloud.transmissionAt(up, 1800)
+    // A few tens of metres into it: a cloud takes all of a light within a hundred or two (see EXTINCTION).
+    const inside = cloud.transmissionAt(up, 1540)
     const behind = cloud.transmissionAt(up, 3000)
     expect(inside).toBeLessThan(1)
     expect(behind).toBeLessThan(inside)
@@ -151,12 +152,14 @@ describe("lenticular clouds", () => {
     return { clouds, deck }
   }
   const middle = 4300 - 2
+  // What a lens holds of a heaped cloud's water at the same density (see LENS_DENSITY).
+  const thin = VolumetricCloudLayer.LENS_DENSITY
   it("is a lens: full on its axis, thinning to a sharp rim, nothing past it", () => {
     const { clouds, deck } = deckOf(lens)
     expect(deck.uniforms.lens.value).toBe(1)
-    expect(deck.densityAt({ x: 0, y: middle, z: 0 })).toBeGreaterThan(0.6)
+    expect(deck.densityAt({ x: 0, y: middle, z: 0 })).toBeGreaterThan(0.6 * thin)
     // Half way out (rho 0.5), it is thick to |y| < 0.65 of its half thickness ((1 - rho^2)^1.5), no thicker.
-    expect(deck.densityAt({ x: 1500, y: middle + 0.3 * 300, z: 0 })).toBeGreaterThan(0.3)
+    expect(deck.densityAt({ x: 1500, y: middle + 0.3 * 300, z: 0 })).toBeGreaterThan(0.3 * thin)
     expect(deck.densityAt({ x: 1500, y: middle + 0.9 * 300, z: 0 })).toBe(0)
     // Near its tip (rho 0.9), a sliver.
     expect(deck.densityAt({ x: 2700, y: middle + 0.3 * 300, z: 0 })).toBe(0)
@@ -168,14 +171,14 @@ describe("lenticular clouds", () => {
   it("is smooth: no billows bite into it, as they do into a mass of the field", () => {
     const { clouds, deck } = deckOf(lens)
     const samples = Array.from({ length: 30 }, (_, i) => deck.densityAt({ x: -1200 + i * 80, y: middle, z: 0 }))
-    expect(Math.min(...samples)).toBeGreaterThan(0.6)
+    expect(Math.min(...samples)).toBeGreaterThan(0.6 * thin)
     clouds.dispose()
   })
   it("stands where it is put while the wind carries its layer, and the layer's hole stays round it", () => {
     const { clouds, deck } = deckOf(lens, 0.5)
     const field = clouds.volumes.find(volume => volume.uniforms.localSize.value.x === 0)!
     clouds.setOffsets({ x: 0, z: 0 }, { [layer.id]: { x: 5000, z: 0 } })
-    expect(deck.densityAt({ x: 0, y: middle, z: 0 })).toBeGreaterThan(0.6)
+    expect(deck.densityAt({ x: 0, y: middle, z: 0 })).toBeGreaterThan(0.6 * thin)
     expect(field.densityAt({ x: 0, y: middle, z: 0 })).toBe(0)
     expect(clouds.pickInstance(new Vector3(0, 1, 0))?.instanceId).toBe("lens")
     // A mass of the field went with the wind, as before.
@@ -190,7 +193,7 @@ describe("lenticular clouds", () => {
     expect(deck.uniforms.lensPlates.value).toBe(3)
     const column = Array.from({ length: 60 }, (_, i) => deck.densityAt({ x: 0, y: 4000 - 2 + 5 + i * 10, z: 0 }))
     // Three runs of cloud, two gaps between them.
-    const runs = column.map(d => d > 0.05).reduce((count, inside, i, all) => count + (inside && !all[i - 1] ? 1 : 0), 0)
+    const runs = column.map(d => d > 0.05 * thin).reduce((count, inside, i, all) => count + (inside && !all[i - 1] ? 1 : 0), 0)
     expect(runs).toBe(3)
     clouds.dispose()
   })
@@ -240,8 +243,8 @@ describe("lit from below by a beam", () => {
   }
 
   const atBase = (x: number, z = 0) => toward({ x, y: 1500 - 1.6, z })
-  // The test deck's transport length: 1 / (0.006 × BEAM_OPACITY × density 1 × (1 − 0.85)), 222 m; its albedo through 800 m, 0.73.
-  const z0 = 1 / (0.006 * VolumetricCloudLayer.BEAM_OPACITY * (1 - VolumetricCloudLayer.CLOUD_ASYMMETRY))
+  // The test deck's transport length: 1 / (EXTINCTION × density 1 × (1 − 0.85)), 222 m; its albedo through 800 m, 0.73.
+  const z0 = 1 / (VolumetricCloudLayer.EXTINCTION * (1 - VolumetricCloudLayer.CLOUD_ASYMMETRY))
 
   it("sends back a pale patch where the beam meets the base: a tenth of a cd/m² for a skytracker's head, not the tens of a spot as wide as the beam", () => {
     const volume = lit()

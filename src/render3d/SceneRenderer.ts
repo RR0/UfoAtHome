@@ -124,6 +124,7 @@ import type { CloudUniforms } from "./CloudSystem.js"
 import { CloudField } from "./CloudSystem.js"
 import { buildLensFlare } from "./LensFlareEffect.js"
 import { EquidistantProjectionPass } from "./EquidistantProjectionPass.js"
+import { VolumetricCloudLayer } from "./VolumetricClouds.js"
 import type { PointLayerHost } from "./PointLayerPass.js"
 import { DepthOfFieldPass } from "./DepthOfFieldPass.js"
 import { FinishPass } from "./FinishPass.js"
@@ -3220,14 +3221,14 @@ export class SceneRenderer {
     return {
       bottomY: Math.min(...volumes.map(volume => volume.uniforms.baseM.value)),
       topY: Math.max(...volumes.map(volume => volume.uniforms.baseM.value + volume.uniforms.thicknessM.value)),
-      // The decks' own extinction (see VolumetricClouds: 0.006 a metre per unit of density), at a point taken relative to the eye they are drawn round.
+      // The decks' own extinction (see VolumetricClouds' EXTINCTION, a metre per unit of density), at a point taken relative to the eye they are drawn round.
       extinctionAt: (x, y, z) => {
         point.x = x - eye.x
         point.y = y - eye.y
         point.z = z - eye.z
         let density = 0
         for (const volume of volumes) density += volume.densityAt(point)
-        return density * 0.006
+        return density * VolumetricCloudLayer.EXTINCTION
       },
       dim: material => CloudDimming.apply(material, volumes)
     }
