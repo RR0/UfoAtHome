@@ -109,10 +109,10 @@ export class DemoCatalogue {
       section: "sightings",
       heading: { en: "Real sightings", fr: "Des observations réelles", es: "Avistamientos reales", it: "Avvistamenti reali" },
       intro: {
-        en: "Twenty documented cases, each replayed in the sky of its own reported date, time and place.",
-        fr: "Vingt dossiers documentés, chacun rejoué dans le ciel de sa propre date, heure et lieu déclarés.",
-        es: "Veinte casos documentados, cada uno reproducido en el cielo de su propia fecha, hora y lugar declarados.",
-        it: "Venti casi documentati, ciascuno riprodotto nel cielo della propria data, ora e luogo dichiarati."
+        en: "Twenty-four documented cases, each replayed in the sky of its own reported date, time and place.",
+        fr: "Vingt-quatre dossiers documentés, chacun rejoué dans le ciel de sa propre date, heure et lieu déclarés.",
+        es: "Veinticuatro casos documentados, cada uno reproducido en el cielo de su propia fecha, hora y lugar declarados.",
+        it: "Ventiquattro casi documentati, ciascuno riprodotto nel cielo della propria data, ora e luogo dichiarati."
       },
       demos: [
         {
@@ -425,6 +425,20 @@ export class DemoCatalogue {
             fr: "La photo de lumières au-dessus du dôme du Capitole lors des observations de Washington, posée sur la scène : chacune est le reflet d'un candélabre en contrebas, renvoyé à l'opposé de l'axe de l'objectif par un filtre, en paire de points parce que les candélabres portent plusieurs globes. Pointez-en une pour voir lequel. Appareil, point de vue et nuit supposés.",
             es: "La foto de luces sobre la cúpula del Capitolio durante los avistamientos de Washington, superpuesta a la escena: cada una es el reflejo de un candelabro de abajo, devuelto al otro lado del eje del objetivo por un filtro, en pareja de puntos porque los candelabros llevan varios globos. Señala una para ver cuál. Cámara, punto de vista y noche supuestos.",
             it: "La foto di luci sopra la cupola del Campidoglio durante gli avvistamenti di Washington, sovrapposta alla scena: ognuna è il riflesso di un candelabro sottostante, rimandato dalla parte opposta dell'asse dell'obiettivo da un filtro, in coppia di punti perché i candelabri portano più globi. Indicane una per vedere quale. Fotocamera, punto di vista e notte ipotizzati."
+          }
+        },
+        {
+          id: "airships-1897",
+          // The crowd of Davis Street, the most of the wave a card can show; the player opens the case on it, its other accounts and readings beside.
+          src: "/demo-data/airships-1897/observer-evanston-davis-street.json",
+          playSrc: "/demo-data/airships-1897/case.json",
+          openEvents: "davis-street",
+          title: { en: "Phantom airships, 1896-1897", fr: "Les dirigeables fantômes, 1896-1897", es: "Los dirigibles fantasma, 1896-1897", it: "I dirigibili fantasma, 1896-1897" },
+          blurb: {
+            en: "The airship wave, from Sacramento to Milwaukee, and whether Betelgeuse, low in the west, was its coloured light. At Evanston on 9 April 1897 a crowd sees white, red and green lights come from the east over the lake, with the star behind them; at 10 pm an astronomer points his telescope at the light he is shown, and it is Betelgeuse. Replayed with the winds of a reanalysis of 1897: a candle balloon, and at Milwaukee the police's kite flown from North Point, go where the witnesses did not look.",
+            fr: "La vague des dirigeables, de Sacramento à Milwaukee, et la question de savoir si Bételgeuse, basse à l'ouest, était sa lumière colorée. À Evanston le 9 avril 1897, une foule voit des feux blanc, rouge et vert venir de l'est au-dessus du lac, l'étoile dans son dos ; à 22 h, un astronome pointe son télescope sur la lumière qu'on lui montre, et c'est Bételgeuse. Rejoué avec les vents d'une réanalyse de 1897 : un ballon à bougies, et à Milwaukee le cerf-volant de la police lâché de North Point, vont là où les témoins ne regardaient pas.",
+            es: "La oleada de los dirigibles, de Sacramento a Milwaukee, y si Betelgeuse, baja al oeste, fue su luz de colores. En Evanston, el 9 de abril de 1897, una multitud ve luces blanca, roja y verde llegar del este sobre el lago, con la estrella a su espalda; a las 22:00, un astrónomo apunta su telescopio a la luz que le muestran, y es Betelgeuse. Reproducido con los vientos de un reanálisis de 1897: un globo de velas, y en Milwaukee la cometa de la policía lanzada desde North Point, van adonde los testigos no miraban.",
+            it: "L'ondata dei dirigibili, da Sacramento a Milwaukee, e se Betelgeuse, bassa a ovest, fosse la sua luce colorata. A Evanston, il 9 aprile 1897, una folla vede luci bianca, rossa e verde venire da est sopra il lago, con la stella alle spalle; alle 22, un astronomo punta il telescopio sulla luce che gli mostrano, ed è Betelgeuse. Riprodotto con i venti di una rianalisi del 1897: un pallone a candele, e a Milwaukee l'aquilone della polizia lanciato da North Point, vanno dove i testimoni non guardavano."
           }
         }
       ]
