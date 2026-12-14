@@ -114,6 +114,23 @@ the gap between two clouds is seen under a pixel. Whole frame at 2200 × 1238, t
 At three quarters of the pixels the clouds test takes 67 ms and at all of them 86 ms, for a picture that cannot be told from the
 half one: a cloud's edge is wider than two pixels.
 
+What was added to the decks after that (2026-12-15) was each measured, and none of it shows in the frame's time: 38 ms on the clouds
+test, 44 ms on the laser at Meudon, 52 ms at Valensole, 23 ms on the kites, 24 ms on the gulls.
+
+- Far clouds fade into the sky drawn behind them (their alpha, not a haze colour laid over them), and the field is no longer
+  clipped at one: at a tenth of cover its clouds were slabs with flat tops.
+- The field changes with the time (`setAge`, from the recording's start): its two readings slide against each other, and the bumps
+  and billows rise through a cloud at its updraught (3 m/s), so a cloud watched for two minutes has changed.
+- Clouds gather over kilometres (`GATHERING`) and wear an uneven veil (`VEIL_REACH`, `VEIL_DENSITY`). The veil first cost 9 ms: its
+  samples now take three steps at once and no march towards the light.
+- A deck of the middle levels (base above 2000 m, `thinness`) holds a third of a cumulus' water, with wide see-through edges; its
+  steps are as much longer. A cumulus' water rises slowly from its veil's, then fast.
+- The plane deck (cirrus, `CloudSystem`) follows the Earth (`deckReach`) where its slope was floored at 0.04, which smeared it upright
+  in a band along the horizon. No cost: one square root for a division.
+
+Measure with nothing else running: a full `vitest run` beside the measurement (some fifteen processes) made every figure six to
+eight times too high, parts that had not changed included, which is how to tell it from a real regression.
+
 Everything else (terrain, 91 decor groups, stars, the sky's glows, shadow maps) is within the
 noise. The cost is the procedural cloud noise, evaluated per pixel of sky:
 
