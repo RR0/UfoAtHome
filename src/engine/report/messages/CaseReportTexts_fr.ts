@@ -8,7 +8,7 @@ export const caseReportTexts_fr = {
   witnesses: "Témoins",
   witnessHeading: "Observation de {witness}",
   indications: "Indications du témoin",
-  noIndication: "L'enregistrement n'attribue au témoin, en disant sur quoi elles reposent, aucune direction ni taille.",
+  noIndication: "Aucune direction ni taille du dossier n'est donnée comme venant du témoin (avec une base : énoncée avec sa source, déduite, mesurée) ; les valeurs supposées, ajustées ou sans base ne comptent pas.",
   values: "Valeurs et ce sur quoi elles reposent",
   readingsCompared: "Lectures comparées",
   readingHeading: "{title} (lecture de {witness})",

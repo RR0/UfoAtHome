@@ -102,7 +102,7 @@ describe("A reading's sensitivity, as the case's player and editor say it", () =
       key.shapes[0].shape.aim = { azimuthDeg: 0, altitudeDeg: 10 }
     }
     const element = await shown(bare, reading())
-    expect(line(element)).toContain("it traces no direction and no size to the witness")
+    expect(line(element)).toContain("no direction or size in the case is given as coming from the witness")
   })
 
   it("measures no robustness for a reading that reproduces less than half of what was said", async () => {

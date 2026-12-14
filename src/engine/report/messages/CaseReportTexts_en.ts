@@ -8,7 +8,7 @@ export const caseReportTexts_en = {
   witnesses: "Witnesses",
   witnessHeading: "Sighting by {witness}",
   indications: "The witness's indications",
-  noIndication: "The recording traces no direction and no size to the witness, saying what it rests on.",
+  noIndication: "No direction or size in the case is given as coming from the witness (with a basis: stated with its source, derived, measured); assumed, fitted or bare values do not count.",
   values: "Values and what they rest on",
   readingsCompared: "Readings compared",
   readingHeading: "{title} (reading of {witness})",
