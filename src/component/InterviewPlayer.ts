@@ -3,6 +3,7 @@ import { WindowClose } from "./WindowClose.js"
 import type { InterviewMessages } from "./messages/InterviewMessages.js"
 import type { InterviewJson, InterviewRecording } from "../engine/persistence/interviewJson.js"
 import { InterviewFile } from "../engine/persistence/interviewJson.js"
+import { InterviewVoice } from "./InterviewVoice.js"
 
 /** What the player tells its editor: the transcript's time as it plays or is moved, and the recordings as they are edited. */
 export interface InterviewPlayerHost {
@@ -17,7 +18,8 @@ export interface InterviewPlayerHost {
  * amber, the interviewer blue, what was taken out grey — on which a press moves the playhead, the end, and "Recordings (n)", a window
  * where the recordings are given (an audio or a video file, by its address or from the disk, checked as it is given, and how far ahead of
  * the transcript it starts). The first recording plays; a video shows over the bar. Without any, Play is off and the player says how to
- * get one.
+ * get one, or, when the device has a synthetic voice of its own in the interview's language, reads the transcript aloud with it (see
+ * InterviewVoice): a recording, when there is one, is always what plays.
  */
 export class InterviewPlayer {
   static readonly CSS = `
@@ -35,6 +37,10 @@ export class InterviewPlayer {
 .speaker-track .seg.redacted { background: repeating-linear-gradient(135deg, var(--ink-faint) 0 3px, transparent 3px 6px); }
 .speaker-track .head { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #f5c451; }
 .player-empty { margin: 6px 2px 0; font-size: 13px; color: var(--ink-faint); }
+/* Read by a synthetic voice: said on the button, so that nobody takes it for the witness's own. */
+.player-play.voiced { display: inline-flex; align-items: center; width: auto; padding: 0 8px; gap: 4px; white-space: nowrap; }
+.player-play.voiced svg { display: block; flex: none; }
+.player-play .voice-mark { font: 600 11px/1 var(--sans); letter-spacing: .02em; }
 .recordings-window { max-width: min(36em, 94vw); padding: 18px 20px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--ground-raised); color: var(--ink); }
 .recordings-window::backdrop { background: rgba(7, 10, 18, .5); }
 .recordings-window h3 { margin: 0 0 12px; font: 600 19px/1.3 var(--serif); }
@@ -64,6 +70,8 @@ export class InterviewPlayer {
   private readonly empty: HTMLElement
   private readonly open: HTMLButtonElement
   private readonly window: HTMLDialogElement
+  /** What reads the transcript aloud when there is no recording to play. */
+  private readonly voice: InterviewVoice
 
   constructor(root: HTMLElement, private readonly host: InterviewPlayerHost, messages: InterviewMessages) {
     this.messages = messages
@@ -86,10 +94,20 @@ export class InterviewPlayer {
     this.empty = root.querySelector(".player-empty")!
     this.open = root.querySelector(".player-recordings")!
     this.window = root.querySelector(".recordings-window")!
+    this.voice = new InterviewVoice((t, playing) => {
+      this.position = t
+      this.placeHead()
+      this.showPlaying(playing)
+      this.host.timeChanged(t, playing)
+    }, () => this.showPlaying(false))
+    // The voices come after the page, in some browsers: the player says what it can do once they have.
+    InterviewVoice.synthesis?.addEventListener?.("voiceschanged", () => this.render())
     this.play.addEventListener("click", () => {
-      if (!this.media) return
-      if (this.media.paused) void this.media.play().catch(() => undefined)
-      else this.media.pause()
+      if (this.media) {
+        if (this.media.paused) void this.media.play().catch(() => undefined)
+        else this.media.pause()
+      } else if (this.voice.playing) this.voice.pause()
+      else this.voice.play()
     })
     this.track.addEventListener("pointerdown", event => {
       const box = this.track.getBoundingClientRect()
@@ -123,6 +141,7 @@ export class InterviewPlayer {
   /** Moves the playhead to `t` seconds of the transcript. */
   seek(t: number): void {
     this.position = Math.min(this.duration, Math.max(0, t))
+    if (!this.media) this.voice.seek(this.position)
     if (this.media) this.media.currentTime = this.position + (this.recordings[0]?.offset ?? 0)
     this.placeHead()
     this.host.timeChanged(this.position, this.playing)
@@ -130,7 +149,28 @@ export class InterviewPlayer {
 
   /** Whether the recording plays. */
   get playing(): boolean {
-    return this.media !== undefined && !this.media.paused
+    return this.media !== undefined ? !this.media.paused : this.voice.playing
+  }
+
+  /** The language a transcript that does not say its own is read in: the page's. */
+  private get language(): string {
+    return document.documentElement.lang || navigator.language || "en"
+  }
+
+  /** Play or Pause on the button, as what plays is doing. */
+  private showPlaying(playing: boolean): void {
+    this.play.innerHTML = playing ? Icons.PAUSE : Icons.PLAY
+    const voiced = !this.media && this.voice.available
+    this.play.classList.toggle("voiced", voiced)
+    if (voiced) {
+      const mark = document.createElement("span")
+      mark.className = "voice-mark"
+      mark.textContent = this.messages.voiceMark
+      this.play.append(mark)
+    }
+    const label = voiced ? (playing ? this.messages.voicePause : this.messages.voicePlay) : playing ? this.messages.pause : this.messages.play
+    this.play.title = label
+    this.play.setAttribute("aria-label", label)
   }
 
   private position = 0
@@ -141,7 +181,7 @@ export class InterviewPlayer {
 
   /** How long the interview lasts: the recording's length when it is known, else the end of the last turn. */
   private get duration(): number {
-    const media = this.media && Number.isFinite(this.media.duration) ? this.media.duration - (this.recordings[0]?.offset ?? 0) : 0
+    const media = this.media && Number.isFinite(this.media.duration) ? this.media.duration - (this.recordings[0]?.offset ?? 0) : this.media ? 0 : this.voice.duration
     const said = Math.max(0, ...(this.json?.segments ?? []).map(segment => segment.end ?? segment.start ?? 0))
     return Math.max(1, media, said)
   }
@@ -151,12 +191,17 @@ export class InterviewPlayer {
     const recordings = this.recordings
     this.open.innerHTML = `<svg class="icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12V3.5l7-1.5V10.5"/><circle cx="4.5" cy="12" r="1.5"/><circle cx="11.5" cy="10.5" r="1.5"/></svg>`
     this.open.append(m.recordings.replace("{n}", String(recordings.length)))
-    this.empty.textContent = recordings.length === 0 ? m.noRecording : ""
-    this.empty.hidden = recordings.length > 0
-    this.play.title = m.play
-    this.play.setAttribute("aria-label", m.play)
     this.track.setAttribute("aria-label", m.recordingsTitle)
     this.ensureMedia()
+    // No recording: read aloud by a voice of the device's, when it has one in the interview's language; a recording, when there is one, plays.
+    if (this.media) this.voice.show(undefined, "")
+    else this.voice.show(this.json, this.language)
+    const voiced = !this.media && this.voice.available
+    if (!this.media) this.play.disabled = !voiced
+    this.empty.textContent = recordings.length > 0 ? "" : voiced ? m.voiceNote
+      : InterviewVoice.synthesis && (this.json?.segments ?? []).length > 0 ? `${m.noRecording} ${InterviewVoice.anyLocal ? m.noLocalVoiceInLanguage : m.noLocalVoice}` : m.noRecording
+    this.empty.hidden = this.empty.textContent === ""
+    this.showPlaying(this.playing)
     this.drawTrack()
     if (this.window.open) this.drawRows()
   }
@@ -181,13 +226,7 @@ export class InterviewPlayer {
       this.placeHead()
       this.host.timeChanged(this.now, !media.paused)
     })
-    const sync = () => {
-      const playing = !media.paused
-      this.play.innerHTML = playing ? Icons.PAUSE : Icons.PLAY
-      const label = playing ? this.messages.pause : this.messages.play
-      this.play.title = label
-      this.play.setAttribute("aria-label", label)
-    }
+    const sync = () => this.showPlaying(!media.paused)
     media.addEventListener("play", sync)
     media.addEventListener("pause", sync)
     // What plays along with it starts and stops with it.

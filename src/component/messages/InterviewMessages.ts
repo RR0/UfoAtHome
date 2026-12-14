@@ -76,6 +76,13 @@ export interface InterviewMessages extends InputFileMessages {
   /** The ✕ of the recordings' window. */
   close: string
   noRecording: string
+  /** Reading aloud with a synthetic voice of the device's, when there is no recording (see InterviewVoice): the button's mark and titles, what is said under it, and why it cannot be read. */
+  voiceMark: string
+  voicePlay: string
+  voicePause: string
+  voiceNote: string
+  noLocalVoice: string
+  noLocalVoiceInLanguage: string
   /** The editor's exchanges: taking passages out and back, editing and deleting a turn, who has proofread, and links to moments. */
   redactSelection: string
   redactedWords: string
