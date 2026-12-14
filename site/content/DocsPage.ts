@@ -35,35 +35,48 @@ export class DocsPage implements SitePage {
 
   render(language: SiteLanguage): string {
     const useCases = new DocsUseCases()
-    // What UFO@home is for, then (after the map) how an interview feeds an observation's simulation.
+    // What UFO@home is for and whom first, then (after the map) the investigator's work in the order it is done. A witness recording their
+    // own sighting comes last: it can be done, but few witnesses will without training.
     const intro: ReadonlyArray<string> = ({
       en: [
         `UFO@home is first of all a tool for testing by simulation. It is against "reality", meaning the most faithful simulation possible of
          the context and of the laws of physics, that a reported <a data-concept="observation" href="/docs/format/">sighting</a> can be put in context and understood, and so can any hypothesis
-         put forward to explain it. The testimony and the <a data-concept="reading" href="/docs/format/readings/">readings</a> of a same <a data-concept="case" href="/docs/case/">case</a> are treated as equals: each is a simulation, replayed under the same conditions.`,
-        `For a <a data-concept="witness" href="/docs/witness/">witness</a>'s sighting, one or more <a data-concept="interview" href="/docs/interview/">interviews</a> (audio, video, text…) can help to produce the simulation and then to refine it,
-         by synchronizing what the witness said with the features of the rendering.`
+         put forward to explain it. It is meant first for the investigator working on a <a data-concept="case" href="/docs/case/">case</a>:`,
+        `The investigator starts from what the <a data-concept="witness" href="/docs/witness/">witness</a> said: one or more <a data-concept="interview" href="/docs/interview/">interviews</a> (audio, video, text…), often prepared by a
+         questionnaire. From them they reconstruct the sighting, synchronizing what the witness said with the features of the rendering. Then they
+         propose <a data-concept="reading" href="/docs/format/readings/">readings</a>, hypotheses that might explain it. Testimony and readings are treated as equals: each is a simulation, replayed
+         under the same conditions. A witness can also record their own sighting in the editor, alone or with the help of an AI, but the tool
+         takes a learning that few witnesses will have without training.`
       ],
       fr: [
-        `UFO@home est avant tout un outil de test par simulation. C'est à l'épreuve du « réel », au sens de la simulation la plus fidèle possible
+        `UFO@home est avant tout un outil de test par simulation. C'est à l'épreuve du « réel », au sens de la simulation la plus fidèle possible
          du contexte et des lois physiques, qu'une <a data-concept="observation" href="/docs/format/">observation</a> rapportée peut être contextualisée et comprise, mais aussi toute hypothèse
-         avancée pour l'expliquer. Le témoignage et les <a data-concept="reading" href="/docs/format/readings/">lectures</a> d'un même <a data-concept="case" href="/docs/case/">dossier</a> sont logés à la même enseigne : chacun est une simulation, rejouée dans les mêmes conditions.`,
-        `Pour l'observation d'un <a data-concept="witness" href="/docs/witness/">témoin</a>, une ou plusieurs <a data-concept="interview" href="/docs/interview/">interviews</a> (audio, vidéo, texte…) peuvent aider à produire la simulation, puis à l'affiner,
-         en synchronisant les déclarations du témoin avec les caractéristiques du rendu.`
+         avancée pour l'expliquer. Il s'adresse d'abord à l'enquêteur qui travaille sur un <a data-concept="case" href="/docs/case/">dossier</a> :`,
+        `L'enquêteur part de ce que le <a data-concept="witness" href="/docs/witness/">témoin</a> a dit : une ou plusieurs <a data-concept="interview" href="/docs/interview/">interviews</a> (audio, vidéo, texte…), souvent préparées par un
+         questionnaire. Il en tire la reconstitution de l'observation, en synchronisant les déclarations du témoin avec les caractéristiques du rendu.
+         Puis il propose des <a data-concept="reading" href="/docs/format/readings/">lectures</a>, des hypothèses qui pourraient l'expliquer. Témoignage et lectures sont logés à la même enseigne :
+         chacun est une simulation, rejouée dans les mêmes conditions. Un témoin peut aussi enregistrer lui-même son observation dans l'éditeur, seul
+         ou avec l'aide d'une IA, mais l'outil demande une prise en main que peu de témoins auront sans formation.`
       ],
       es: [
         `UFO@home es ante todo una herramienta de prueba por simulación. Es frente a la «realidad», en el sentido de la simulación más fiel posible
          del contexto y de las leyes físicas, como una <a data-concept="observation" href="/docs/format/">observación</a> relatada puede contextualizarse y comprenderse, y también cualquier hipótesis
-         propuesta para explicarla. El testimonio y las <a data-concept="reading" href="/docs/format/readings/">lecturas</a> de un mismo <a data-concept="case" href="/docs/case/">caso</a> se tratan por igual: cada uno es una simulación, reproducida en las mismas condiciones.`,
-        `Para la observación de un <a data-concept="witness" href="/docs/witness/">testigo</a>, una o varias <a data-concept="interview" href="/docs/interview/">entrevistas</a> (audio, vídeo, texto…) pueden ayudar a producir la simulación y luego a afinarla,
-         sincronizando las declaraciones del testigo con las características de la representación.`
+         propuesta para explicarla. Se dirige ante todo al investigador que trabaja en un <a data-concept="case" href="/docs/case/">caso</a>:`,
+        `El investigador parte de lo que dijo el <a data-concept="witness" href="/docs/witness/">testigo</a>: una o varias <a data-concept="interview" href="/docs/interview/">entrevistas</a> (audio, vídeo, texto…), a menudo preparadas con un
+         cuestionario. De ellas saca la reconstrucción de la observación, sincronizando las declaraciones del testigo con las características de la
+         representación. Luego propone <a data-concept="reading" href="/docs/format/readings/">lecturas</a>, hipótesis que podrían explicarla. Testimonio y lecturas se tratan por igual: cada uno es una
+         simulación, reproducida en las mismas condiciones. Un testigo también puede grabar él mismo su observación en el editor, solo o con ayuda
+         de una IA, pero la herramienta exige un aprendizaje que pocos testigos tendrán sin formación.`
       ],
       it: [
         `UFO@home è prima di tutto uno strumento di verifica tramite simulazione. È alla prova della «realtà», nel senso della simulazione più fedele
          possibile del contesto e delle leggi fisiche, che un'<a data-concept="observation" href="/docs/format/">osservazione</a> riferita può essere contestualizzata e compresa, così come ogni ipotesi
-         avanzata per spiegarla. La testimonianza e le <a data-concept="reading" href="/docs/format/readings/">letture</a> di uno stesso <a data-concept="case" href="/docs/case/">caso</a> sono trattate alla pari: ciascuna è una simulazione, riprodotta nelle stesse condizioni.`,
-        `Per l'osservazione di un <a data-concept="witness" href="/docs/witness/">testimone</a>, una o più <a data-concept="interview" href="/docs/interview/">interviste</a> (audio, video, testo…) possono aiutare a produrre la simulazione e poi ad affinarla,
-         sincronizzando le dichiarazioni del testimone con le caratteristiche della resa.`
+         avanzata per spiegarla. Si rivolge anzitutto all'investigatore che lavora su un <a data-concept="case" href="/docs/case/">caso</a>:`,
+        `L'investigatore parte da ciò che ha detto il <a data-concept="witness" href="/docs/witness/">testimone</a>: una o più <a data-concept="interview" href="/docs/interview/">interviste</a> (audio, video, testo…), spesso preparate da un
+         questionario. Ne ricava la ricostruzione dell'osservazione, sincronizzando le dichiarazioni del testimone con le caratteristiche della resa.
+         Poi propone <a data-concept="reading" href="/docs/format/readings/">letture</a>, ipotesi che potrebbero spiegarla. Testimonianza e letture sono trattate alla pari: ciascuna è una simulazione,
+         riprodotta nelle stesse condizioni. Un testimone può anche registrare da sé la propria osservazione nell'editor, da solo o con l'aiuto di
+         un'IA, ma lo strumento richiede una pratica che pochi testimoni avranno senza formazione.`
       ]
     } satisfies Said<ReadonlyArray<string>>)[language]
     // What a case is comes first, the three pages that say it; then what to do; then what a builder needs.

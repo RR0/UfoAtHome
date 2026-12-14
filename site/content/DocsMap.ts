@@ -16,17 +16,20 @@ interface DocsMapText {
   witness: string
   investigator: string
   reads: string
-  isAbout: string
   moment: string
-  tells: string
+  passages: string
   answers: string
   conducts: string
+  reconstructs: string
   proposes: string
 }
 
 /**
- * The documentation's map: a case, the three kinds of event it holds, how they refer to each other, and the two people
- * behind them. The two replayed ones, observation and reading, share a band: both are visual simulations. Each box links to the page that says it in full, so the drawing is also the way in.
+ * The documentation's map: a case, the three kinds of event it holds, and the work of an investigator through them, in the order it is
+ * done. The investigator is the one who uses UFO@home most of the time: from what the witness said in interviews (often prepared by a
+ * questionnaire), they reconstruct the sighting, then test hypotheses against it, the readings. A witness can record their own sighting,
+ * but few will without training, so the drawing does not start from them. The two replayed events, sighting and reading, share a band:
+ * both are visual simulations. Each box links to the page that says it in full, so the drawing is also the way in.
  *
  * Drawn as inline SVG with the site's colour variables, so it follows the light and dark themes like the text around it.
  */
@@ -34,107 +37,109 @@ export class DocsMap {
 
   private readonly text: Said<DocsMapText> = {
     en: {
-      title: "A case and what it holds",
-      desc: "A case gathers sightings, one per witness, each replayed; readings, each another explanation of a sighting; "
-        + "and interviews, each about a sighting. The witness tells the sighting and answers the interview; the investigator conducts "
-        + "the interview and proposes readings.",
+      title: "A case and the investigator's work",
+      desc: "In a case, the investigator first conducts one or more interviews of the witness, often after a questionnaire; from them they "
+        + "reconstruct the sighting, each moment of it tied to the passages it rests on; then they propose readings, hypotheses replayed under "
+        + "the same conditions as the sighting.",
       case: "Case",
       observation: "Sighting",
-      observationSub: "a testimony",
+      observationSub: "the reconstruction",
       observationMany: "one per witness",
       replayed: "visual simulations, replayed in the player",
       reading: "Reading",
-      readingSub: "another explanation",
+      readingSub: "a hypothesis",
       interview: "Interview",
-      interviewSub: "what was said, kept",
+      interviewSub: "what the witness said",
       witness: "Witness",
       investigator: "Investigator",
       reads: "interprets",
-      isAbout: "is about",
-      moment: "a moment ↔ its passages",
-      tells: "tells",
+      moment: "a moment",
+      passages: "↔ its passages",
       answers: "answers",
-      conducts: "conducts",
-      proposes: "proposes"
+      conducts: "① conducts",
+      reconstructs: "② reconstructs",
+      proposes: "③ proposes"
     },
     fr: {
-      title: "Un dossier et ce qu'il contient",
-      desc: "Un dossier réunit des observations, une par témoin, chacune rejouée ; des lectures, chacune une autre explication d'une observation ; "
-        + "et des interviews, chacune portant sur une observation. Le témoin raconte l'observation et répond à l'interview ; l'enquêteur mène "
-        + "l'interview et propose des lectures.",
+      title: "Un dossier et le travail de l'enquêteur",
+      desc: "Dans un dossier, l'enquêteur mène d'abord une ou plusieurs interviews du témoin, souvent après un questionnaire ; il en tire "
+        + "la reconstitution de l'observation, chacun de ses moments lié aux passages qui le fondent ; puis il propose des lectures, des "
+        + "hypothèses rejouées dans les mêmes conditions que l'observation.",
       case: "Dossier",
       observation: "Observation",
-      observationSub: "un témoignage",
+      observationSub: "la reconstitution",
       observationMany: "une par témoin",
       replayed: "simulations visuelles, rejouées dans le lecteur",
       reading: "Lecture",
-      readingSub: "une autre explication",
+      readingSub: "une hypothèse",
       interview: "Interview",
-      interviewSub: "ce qui a été dit, gardé",
+      interviewSub: "ce que le témoin a dit",
       witness: "Témoin",
       investigator: "Enquêteur",
       reads: "interprète",
-      isAbout: "porte sur",
-      moment: "un moment ↔ ses passages",
-      tells: "raconte",
+      moment: "un moment",
+      passages: "↔ ses passages",
       answers: "répond",
-      conducts: "mène",
-      proposes: "propose"
+      conducts: "① mène",
+      reconstructs: "② reconstitue",
+      proposes: "③ propose"
     },
     es: {
-      title: "Un caso y lo que contiene",
-      desc: "Un caso reúne observaciones, una por testigo, cada una reproducida; lecturas, cada una otra explicación de una observación; "
-        + "y entrevistas, cada una sobre una observación. El testigo cuenta la observación y responde a la entrevista; el investigador "
-        + "conduce la entrevista y propone lecturas.",
+      title: "Un caso y el trabajo del investigador",
+      desc: "En un caso, el investigador conduce primero una o varias entrevistas del testigo, a menudo tras un cuestionario; de ellas saca "
+        + "la reconstrucción de la observación, cada momento ligado a los pasajes en que se apoya; luego propone lecturas, hipótesis "
+        + "reproducidas en las mismas condiciones que la observación.",
       case: "Caso",
       observation: "Observación",
-      observationSub: "un testimonio",
+      observationSub: "la reconstrucción",
       observationMany: "una por testigo",
       replayed: "simulaciones visuales, reproducidas en el reproductor",
       reading: "Lectura",
-      readingSub: "otra explicación",
+      readingSub: "una hipótesis",
       interview: "Entrevista",
-      interviewSub: "lo que se dijo, guardado",
+      interviewSub: "lo que dijo el testigo",
       witness: "Testigo",
       investigator: "Investigador",
       reads: "interpreta",
-      isAbout: "trata de",
-      moment: "un momento ↔ sus pasajes",
-      tells: "cuenta",
+      moment: "un momento",
+      passages: "↔ sus pasajes",
       answers: "responde",
-      conducts: "conduce",
-      proposes: "propone"
+      conducts: "① conduce",
+      reconstructs: "② reconstruye",
+      proposes: "③ propone"
     },
     it: {
-      title: "Un caso e ciò che contiene",
-      desc: "Un caso riunisce osservazioni, una per testimone, ciascuna riprodotta; letture, ciascuna un'altra spiegazione di un'osservazione; "
-        + "e interviste, ciascuna su un'osservazione. Il testimone racconta l'osservazione e risponde all'intervista; l'investigatore "
-        + "conduce l'intervista e propone letture.",
+      title: "Un caso e il lavoro dell'investigatore",
+      desc: "In un caso, l'investigatore conduce prima una o più interviste del testimone, spesso dopo un questionario; ne ricava la "
+        + "ricostruzione dell'osservazione, ogni momento legato ai passaggi su cui si fonda; poi propone letture, ipotesi riprodotte nelle "
+        + "stesse condizioni dell'osservazione.",
       case: "Caso",
       observation: "Osservazione",
-      observationSub: "una testimonianza",
+      observationSub: "la ricostruzione",
       observationMany: "una per testimone",
       replayed: "simulazioni visive, riprodotte nel lettore",
       reading: "Lettura",
-      readingSub: "un'altra spiegazione",
+      readingSub: "un'ipotesi",
       interview: "Intervista",
-      interviewSub: "ciò che è stato detto, conservato",
+      interviewSub: "ciò che ha detto il testimone",
       witness: "Testimone",
       investigator: "Investigatore",
       reads: "interpreta",
-      isAbout: "riguarda",
-      moment: "un momento ↔ i suoi passaggi",
-      tells: "racconta",
+      moment: "un momento",
+      passages: "↔ i suoi passaggi",
       answers: "risponde",
-      conducts: "conduce",
-      proposes: "propone"
+      conducts: "① conduce",
+      reconstructs: "② ricostruisce",
+      proposes: "③ propone"
     }
   }
 
   render(language: SiteLanguage): string {
     const t = this.text[language]
+    // Left to right in the order of the work: the interview, the sighting drawn from it, the readings tested against it. The investigator
+    // stands below, doing each in turn; the witness, on the left, only answers.
     return `<div class="docs-map">
-  <svg viewBox="0 0 820 380" role="img" aria-labelledby="docs-map-title docs-map-desc">
+  <svg viewBox="0 0 920 450" role="img" aria-labelledby="docs-map-title docs-map-desc">
     <title id="docs-map-title">${t.title}</title>
     <desc id="docs-map-desc">${t.desc}</desc>
     <defs>
@@ -143,41 +148,41 @@ export class DocsMap {
       </marker>
     </defs>
     <a data-concept="case" href="/docs/case/">
-      <rect class="case" x="150" y="16" width="520" height="348" rx="16"/>
-      <text class="case-label" x="172" y="48">${t.case}</text>
+      <rect class="case" x="130" y="16" width="774" height="300" rx="16"/>
+      <text class="case-label" x="152" y="48">${t.case}</text>
     </a>
 
-    <rect class="replayed" x="166" y="64" width="492" height="138" rx="12"/>
-    <text class="replayed-label" x="648" y="192">▶ ${t.replayed}</text>
+    <rect class="replayed" x="416" y="64" width="474" height="160" rx="12"/>
+    <text class="replayed-label" x="880" y="214">▶ ${t.replayed}</text>
+
+    <a data-concept="interview" href="/docs/interview/">${this.box(156, 92, 178, t.interview, t.interviewSub)}</a>
 
     <a data-concept="observation" href="/docs/format/">
-      <rect class="box back" x="192" y="92" width="190" height="72" rx="10"/>
-      <rect class="box back" x="186" y="86" width="190" height="72" rx="10"/>
-      ${this.box(180, 80, 190, t.observation, t.observationSub, "primary replay")}
+      <rect class="box back" x="452" y="104" width="180" height="72" rx="10"/>
+      <rect class="box back" x="446" y="98" width="180" height="72" rx="10"/>
+      ${this.box(440, 92, 180, t.observation, t.observationSub, "primary replay")}
     </a>
-    <text class="note" x="275" y="182">${t.observationMany}</text>
+    <text class="note" x="536" y="196">${t.observationMany}</text>
 
-    <a data-concept="reading" href="/docs/format/readings/">${this.box(460, 80, 186, t.reading, t.readingSub, "replay")}</a>
-    <a data-concept="interview" href="/docs/interview/">${this.box(180, 252, 190, t.interview, t.interviewSub)}</a>
+    <a data-concept="reading" href="/docs/format/readings/">${this.box(704, 92, 170, t.reading, t.readingSub, "replay")}</a>
 
-    <line class="link" x1="460" y1="116" x2="386" y2="116" marker-end="url(#docs-map-arrow)"/>
-    <text class="label" x="423" y="106">${t.reads}</text>
-    <line class="link" x1="215" y1="252" x2="215" y2="168" marker-end="url(#docs-map-arrow)"/>
-    <text class="label start" x="223" y="232">${t.isAbout}</text>
-    <line class="link dashed" x1="335" y1="168" x2="335" y2="250" marker-start="url(#docs-map-arrow)" marker-end="url(#docs-map-arrow)"/>
-    <text class="label start" x="343" y="232">${t.moment}</text>
+    <line class="link dashed" x1="338" y1="140" x2="436" y2="140" marker-start="url(#docs-map-arrow)" marker-end="url(#docs-map-arrow)"/>
+    <text class="label" x="386" y="112">${t.moment}</text>
+    <text class="label" x="386" y="128">${t.passages}</text>
+    <line class="link" x1="704" y1="128" x2="638" y2="128" marker-end="url(#docs-map-arrow)"/>
+    <text class="label" x="671" y="118">${t.reads}</text>
 
-    <a data-concept="witness" href="/docs/witness/">${this.person(70, 150, t.witness)}</a>
-    <line class="role" x1="96" y1="138" x2="178" y2="118" marker-end="url(#docs-map-arrow)"/>
-    <text class="label" x="128" y="118">${t.tells}</text>
-    <line class="role" x1="88" y1="176" x2="178" y2="280" marker-end="url(#docs-map-arrow)"/>
-    <text class="label end" x="112" y="238">${t.answers}</text>
+    <a data-concept="witness" href="/docs/witness/">${this.person(62, 150, t.witness)}</a>
+    <line class="role" x1="90" y1="136" x2="152" y2="128" marker-end="url(#docs-map-arrow)"/>
+    <text class="label" x="118" y="120">${t.answers}</text>
 
-    ${this.person(750, 270, t.investigator)}
-    <line class="role" x1="726" y1="288" x2="372" y2="288" marker-end="url(#docs-map-arrow)"/>
-    <text class="label" x="560" y="280">${t.conducts}</text>
-    <line class="role" x1="736" y1="242" x2="652" y2="156" marker-end="url(#docs-map-arrow)"/>
-    <text class="label start" x="706" y="184">${t.proposes}</text>
+    ${this.person(520, 384, t.investigator)}
+    <line class="role" x1="494" y1="364" x2="250" y2="168" marker-end="url(#docs-map-arrow)"/>
+    <text class="label end" x="352" y="262">${t.conducts}</text>
+    <line class="role" x1="520" y1="356" x2="530" y2="182" marker-end="url(#docs-map-arrow)"/>
+    <text class="label start" x="534" y="262">${t.reconstructs}</text>
+    <line class="role" x1="546" y1="364" x2="784" y2="168" marker-end="url(#docs-map-arrow)"/>
+    <text class="label start" x="690" y="262">${t.proposes}</text>
   </svg>
 </div>`
   }

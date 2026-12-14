@@ -21,7 +21,8 @@ export class DocsUseCases {
   private static readonly EMBED = `${DocsUseCases.SHARE}#2-on-your-own-page`
   private static readonly OPTIONS = `${DocsUseCases.SHARE}#what-each-one-writes`
 
-  // Publishing first, since every file ends there; then creating them; then, for whoever writes code, extending.
+  // Publishing first, since every file ends there; then creating them, in the order an investigator does (case, interview, sighting,
+  // reading); then, for whoever writes code, extending.
   private static readonly GROUPS: Said<ReadonlyArray<UseCaseGroup>> = {
     en: [
       {
@@ -39,12 +40,12 @@ export class DocsUseCases {
       },
       {
         heading: "Create",
-        intro: `Creating a sighting is sometimes enough. Often, though, it needs an interview of the witness alongside, and above all
-          hypotheses to explain it: readings. Everything is then gathered in a case.`,
+        intro: `The usual work starts from an interview of the witness, often after a questionnaire, draws the reconstruction of the sighting
+          from it, then tests hypotheses to explain it against it: readings. Everything is gathered in a case.`,
         cards: [
-          ["/docs/create/", "Create a sighting", "In the editor, or by writing the file yourself. Both produce the same thing: one JSON file that is yours."],
           ["/docs/case/#in-the-case-editor", "Create a case", "In the editor, around a sighting: add interviews and readings to it, in the order of time."],
           ["/docs/create/interview/", "Create an interview", "In the case editor, or in the files: who took part, how, and the transcript if you have one."],
+          ["/docs/create/", "Create a sighting", "In the editor, or by writing the file yourself. Both produce the same thing: one JSON file that is yours."],
           ["/docs/create/interpretation/", "Create a reading", "In the case editor, or in the case file: an alternative explanation of what was seen, as a sighting of its own."]
         ]
       },
@@ -77,12 +78,12 @@ export class DocsUseCases {
       },
       {
         heading: "Créer",
-        intro: `Créer une observation suffit parfois. Mais souvent, on a besoin d'y adjoindre une interview du témoin, et surtout des hypothèses
-          d'explication : des lectures. On regroupe alors le tout dans un dossier.`,
+        intro: `Le travail type part d'une interview du témoin, souvent après un questionnaire, en tire la reconstitution de l'observation, puis
+          l'éprouve par des hypothèses d'explication : des lectures. Le tout est regroupé dans un dossier.`,
         cards: [
-          ["/docs/create/", "Créer une observation", "Dans l'éditeur, ou en écrivant le fichier vous-même. Les deux produisent la même chose : un fichier JSON qui est le vôtre."],
           ["/docs/case/#in-the-case-editor", "Créer un dossier", "Dans l'éditeur, autour d'une observation : y ajouter des interviews et des lectures, dans l'ordre du temps."],
           ["/docs/create/interview/", "Créer une interview", "Dans l'éditeur de dossier, ou dans les fichiers : qui y a pris part, comment, et la transcription si vous en avez une."],
+          ["/docs/create/", "Créer une observation", "Dans l'éditeur, ou en écrivant le fichier vous-même. Les deux produisent la même chose : un fichier JSON qui est le vôtre."],
           ["/docs/create/interpretation/", "Créer une lecture", "Dans l'éditeur de dossier, ou dans le fichier de dossier : une explication alternative de ce qui a été vu, comme une observation à part."]
         ]
       },
@@ -115,12 +116,12 @@ export class DocsUseCases {
       },
       {
         heading: "Crear",
-        intro: `Crear una observación puede bastar. Pero a menudo hace falta añadirle una entrevista del testigo y, sobre todo, hipótesis que la
-          expliquen: lecturas. Todo se reúne entonces en un caso.`,
+        intro: `El trabajo habitual parte de una entrevista del testigo, a menudo tras un cuestionario, saca de ella la reconstrucción de la
+          observación y luego la pone a prueba con hipótesis que la expliquen: lecturas. Todo se reúne en un caso.`,
         cards: [
-          ["/docs/create/", "Crear una observación", "En el editor, o escribiendo tú mismo el archivo. Ambos producen lo mismo: un archivo JSON que es tuyo."],
           ["/docs/case/#in-the-case-editor", "Crear un caso", "En el editor, en torno a una observación: añadirle entrevistas y lecturas, en orden cronológico."],
           ["/docs/create/interview/", "Crear una entrevista", "En el editor de casos, o en los archivos: quién participó, cómo, y la transcripción si la tienes."],
+          ["/docs/create/", "Crear una observación", "En el editor, o escribiendo tú mismo el archivo. Ambos producen lo mismo: un archivo JSON que es tuyo."],
           ["/docs/create/interpretation/", "Crear una lectura", "En el editor de casos, o en el archivo del caso: una explicación alternativa de lo que se vio, como una observación aparte."]
         ]
       },
@@ -152,12 +153,12 @@ export class DocsUseCases {
       },
       {
         heading: "Creare",
-        intro: `Creare un'osservazione può bastare. Spesso però serve affiancarle un'intervista del testimone e, soprattutto, ipotesi che la
-          spieghino: letture. Si riunisce allora il tutto in un caso.`,
+        intro: `Il lavoro tipico parte da un'intervista del testimone, spesso dopo un questionario, ne ricava la ricostruzione dell'osservazione,
+          poi la mette alla prova con ipotesi che la spieghino: letture. Il tutto è riunito in un caso.`,
         cards: [
-          ["/docs/create/", "Creare un'osservazione", "Nell'editor, o scrivendo tu stesso il file. Entrambi producono la stessa cosa: un file JSON che è tuo."],
           ["/docs/case/#in-the-case-editor", "Creare un caso", "Nell'editor, attorno a un'osservazione: aggiungervi interviste e letture, in ordine di tempo."],
           ["/docs/create/interview/", "Creare un'intervista", "Nell'editor di casi, o nei file: chi ha preso parte, come, e la trascrizione se c'è."],
+          ["/docs/create/", "Creare un'osservazione", "Nell'editor, o scrivendo tu stesso il file. Entrambi producono la stessa cosa: un file JSON che è tuo."],
           ["/docs/create/interpretation/", "Creare una lettura", "Nell'editor di casi, o nel file del caso: una spiegazione alternativa di ciò che è stato visto, come osservazione a parte."]
         ]
       },
@@ -183,7 +184,7 @@ export class DocsUseCases {
   /** The cards about an observation: creating one and a reading of it, then sharing and showing one. */
   observationCards(language: SiteLanguage): ReadonlyArray<UseCaseCard> {
     const [publish, create] = this.groups(language)
-    return [create.cards[0], create.cards[3], publish.cards[0], publish.cards[1]]
+    return [create.cards[2], create.cards[3], publish.cards[0], publish.cards[1]]
   }
 
   /** Cards as links, each a title and its sentence. */
