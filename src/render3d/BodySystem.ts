@@ -12,6 +12,7 @@ import { FlameEffect } from "./FlameEffect.js"
 import type { NearEmitter } from "./EmitterLights.js"
 import { LightFromBelow } from "./LightFromBelow.js"
 import { ShownArea } from "./ShownArea.js"
+import { ThinLight } from "./ThinLight.js"
 import { DecorSystem } from "./DecorSystem.js"
 import { LitFromWithin } from "./LitFromWithin.js"
 import type { ModelParameters } from "../engine/model/DecorTraits.js"
@@ -349,6 +350,23 @@ export class BodySystem {
    * clouds; the decor's panes' own order (see DecorSystem), so that a pane and a faded body are drawn by distance, the farther first. */
   static readonly FADED_RENDER_ORDER = 2
   private static readonly SHAPE_FULL_PIXELS = 3
+  /** How many pixels wide a light's narrowest side is when its shape starts showing, and shows whole (see ThinLight): a strip under half
+   * a pixel wide is drawn through its points alone, one over a pixel and a half by its shape alone. */
+  private static readonly THIN_FROM_PIXELS = 0.5
+  private static readonly THIN_FULL_PIXELS = 1.5
+  /** How thin each glowing part is, and its points (see ThinLight), worked out once. */
+  private static readonly thins = new WeakMap<Glow, ReturnType<typeof ThinLight.of>>()
+
+  private static thinOf(glow: Glow): ReturnType<typeof ThinLight.of> {
+    let thin = BodySystem.thins.get(glow)
+    if (!thin) BodySystem.thins.set(glow, thin = ThinLight.of(glow.meshes))
+    return thin
+  }
+
+  /** The share of a light its shape shows at `pixels` across: none under `from`, all over `full`. */
+  private static shapeShare(pixels: number, from = BodySystem.SHAPE_FROM_PIXELS, full = BodySystem.SHAPE_FULL_PIXELS): number {
+    return Math.min(1, Math.max(0, (pixels - from) / (full - from)))
+  }
   /**
    * Each body that glows whole, by its id: where it stands, its luminance and the solid angle it fills — what a device that sets its own
    * exposure meters of it, with the sky (see SceneRenderer.applyMedium).
@@ -986,10 +1004,28 @@ export class BodySystem {
       veil.shine(centre, light, (angularRadius * 180) / Math.PI)
       // Under a pixel or two, it is also drawn as a star is, by the light it sends (see drawPoints), as a body that glows whole is (see shine):
       // its veil alone, a faint ring degrees wide, left an anti-hail balloon's torch as bright as Venus all but unseen at 3 km.
+      // A light thinner than a pixel is too, however long (a strip of LEDs round a kite), along its length (see ThinLight): drawn by its shape,
+      // the rasteriser lit it only where it crossed a pixel's middle, in dots. Its shape shows only the share of its light the points do not.
       if (frame.pixelRad !== undefined) {
         const pixels = 2 * angularRadius / frame.pixelRad
-        const shape = Math.min(1, Math.max(0, (pixels - BodySystem.SHAPE_FROM_PIXELS) / (BodySystem.SHAPE_FULL_PIXELS - BodySystem.SHAPE_FROM_PIXELS)))
-        if (shape < 1) this.pointLights.set(key, { position: centre.clone(), light: [light[0] * (1 - shape), light[1] * (1 - shape), light[2] * (1 - shape)] })
+        const thin = BodySystem.thinOf(glow)
+        const widthPixels = ThinLight.widthInWorld(thin.widthM, glow.meshes[0]) / distanceM / frame.pixelRad
+        const shape = Math.min(BodySystem.shapeShare(pixels), BodySystem.shapeShare(widthPixels, BodySystem.THIN_FROM_PIXELS, BodySystem.THIN_FULL_PIXELS))
+        if (shape < 1) {
+          const left = 1 - shape
+          const extentPixels = 2 * radiusM / distanceM / frame.pixelRad
+          // Along it, two points a pixel, when it is longer than a point is wide; at its middle otherwise.
+          const along = extentPixels > BodySystem.SHAPE_FULL_PIXELS ? ThinLight.every(thin.points, Math.ceil(2 * extentPixels)) : []
+          if (along.length === 0) {
+            this.pointLights.set(key, { position: centre.clone(), light: [light[0] * left, light[1] * left, light[2] * left] })
+          } else {
+            const each = left / along.length
+            along.forEach((point, i) => this.pointLights.set(`${key}\u0000${i}`, {
+              position: point.local.clone().applyMatrix4(point.mesh.matrixWorld), light: [light[0] * each, light[1] * each, light[2] * each]
+            }))
+          }
+          glow.material.emissive.multiplyScalar(shape)
+        }
       }
     }
   }
