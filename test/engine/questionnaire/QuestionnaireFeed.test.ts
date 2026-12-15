@@ -47,7 +47,7 @@ describe("QuestionnaireFeed", () => {
       ["Q9", "Sud-Ouest"], ["Q10", "30°"], ["Q11", "Sud"], ["Q12", "10°"], ["Q6", "ciel dégagé"]]) QuestionnaireTemplates.answer(qt, field, answer)
     const recording: Record<string, unknown> = { version: 5, timeline: { keyframes: [] } }
     const fed = QuestionnaireFeed.apply(recording, qt, await template(), "interview-qt")
-    expect(fed.map(item => item.path)).toEqual(["description", "time", "durationSeconds", "timeline.keyframes.0.shapes.0.shape.color", "timeline.keyframes.0.shapes.0.shape.aim", "timeline.keyframes.1.shapes.0.shape.aim"])
+    expect(fed.map(item => item.path)).toEqual(["description", "time", "durationSeconds", "timeline.keyframes.0.shapes.0.shape.color", "timeline.keyframes.0.shapes.0.shape.aim", "observerTrack.keyframes.0.pose.headingDeg", "observerTrack.keyframes.0.pose.pitchDeg", "timeline.keyframes.1.shapes.0.shape.aim"])
     const { recording: plain, provenance } = Provenance.strip(recording)
     expect(plain).toMatchObject({ description: { en: "Une boule orange." }, time: "2024-03-12T21:10:00", durationSeconds: 120 })
     const timeline = (plain as { timeline: { keyframes: { t: number, shapes: { shape: { aim: unknown, color?: string } }[] }[] } }).timeline
@@ -60,6 +60,29 @@ describe("QuestionnaireFeed", () => {
     expect(qt.segments[time.source!.said!.segment]).toMatchObject({ speaker: "witness", field: "Q4", text: "21:10" })
     // The size nobody gave is a guess, and says so.
     expect(provenance.at("timeline.keyframes.0.shapes.0.shape.angular")?.basis).toBe("assumed")
+  })
+
+  it("turns the witness's view where they saw the phenomenon begin, worked out from their answers", async () => {
+    const qt = QuestionnaireTemplates.interview(await template())
+    for (const [field, answer] of [["Q9", "Sud-Ouest (225°)"], ["Q10", "35°"]]) QuestionnaireTemplates.answer(qt, field, answer)
+    const recording: Record<string, unknown> = { version: 5, timeline: { keyframes: [] }, observerTrack: { keyframes: [{ t: 0, pose: { lat: 48.85, lng: 2.44, elevationM: 0, pitchDeg: 0, fovDeg: 60 } }] } }
+    const fed = QuestionnaireFeed.apply(recording, qt, await template(), "interview-qt")
+    expect(fed.map(item => item.path)).toContain("observerTrack.keyframes.0.pose.headingDeg")
+    const { recording: plain, provenance } = Provenance.strip(recording)
+    expect((plain as { observerTrack: { keyframes: { pose: unknown }[] } }).observerTrack.keyframes[0].pose).toMatchObject({ headingDeg: 225, pitchDeg: 35, lat: 48.85 })
+    const heading = provenance.at("observerTrack.keyframes.0.pose.headingDeg")!
+    expect(heading.basis).toBe("derived")
+    expect(qt.segments[heading.source!.said!.segment]).toMatchObject({ field: "Q9" })
+  })
+
+  it("gives a new case, with no view yet, the view the witness's answers give", async () => {
+    const qt = QuestionnaireTemplates.interview(await template())
+    QuestionnaireTemplates.answer(qt, "Q9", "Ouest")
+    QuestionnaireTemplates.answer(qt, "Q10", "10°")
+    const recording: Record<string, unknown> = { version: 5, timeline: { keyframes: [] }, observerTrack: { keyframes: [] } }
+    QuestionnaireFeed.apply(recording, qt, await template(), "interview-qt")
+    const { recording: plain } = Provenance.strip(recording)
+    expect((plain as { observerTrack: { keyframes: unknown[] } }).observerTrack.keyframes).toEqual([{ t: 0, pose: { elevationM: 0, pitchDeg: 10, fovDeg: 60, headingDeg: 270 } }])
   })
 
   it("sets nothing from an answer it cannot read, nor from \"je ne sais pas\"", async () => {

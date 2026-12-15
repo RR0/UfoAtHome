@@ -608,7 +608,7 @@ interview.addEventListener("interviewchange", event => console.log(event.detail.
         ["required", "<code>false</code> when not every witness is asked it"],
         ["images", "<code>{ src, alt, caption? }</code>, shown under the question: a compass rose, heights above the horizon"],
         ["confidential", "An answer only the recipient may read: <code>{ reason }</code>. It is written taken out (<code>redacted</code>, with that reason) and its text sealed for the recipient (<code>redacted.sealed</code>)"],
-        ["feeds", "What the answer may set in the sighting: <code>narrative</code>, <code>place</code> (where the witness said they were, in their words, then looked up as Localiser does; never from a confidential answer), <code>date</code>, <code>startTime</code>, <code>duration</code>, <code>color</code>, <code>startAzimuth</code>, <code>startElevation</code>, <code>endAzimuth</code>, <code>endElevation</code>"]
+        ["feeds", "What the answer may set in the sighting: <code>narrative</code>, <code>place</code> (where the witness said they were, in their words, then looked up as Localiser does; never from a confidential answer), <code>date</code>, <code>startTime</code>, <code>duration</code>, <code>color</code>, <code>startAzimuth</code>, <code>startElevation</code> (they also turn the witness's view where the phenomenon began, marked as derived), <code>endAzimuth</code>, <code>endElevation</code>"]
       ],
       exampleHeading: "An example",
       exampleIntro: "A template, then the interview it makes once filled in: the second question left empty has no answer turn."
@@ -648,7 +648,7 @@ interview.addEventListener("interviewchange", event => console.log(event.detail.
         ["required", "<code>false</code> quand elle n'est pas posée à tout témoin"],
         ["images", "<code>{ src, alt, caption? }</code>, montrées sous la question : une rose des vents, les hauteurs au-dessus de l'horizon"],
         ["confidential", "Une réponse que seul le destinataire peut lire : <code>{ reason }</code>. Elle est écrite caviardée (<code>redacted</code>, avec cette raison) et son texte scellé pour le destinataire (<code>redacted.sealed</code>)"],
-        ["feeds", "Ce que la réponse peut reporter dans l'observation : <code>narrative</code>, <code>place</code> (où le témoin dit qu'il était, dans ses mots, puis cherché comme le fait Localiser ; jamais d'après une réponse confidentielle), <code>date</code>, <code>startTime</code>, <code>duration</code>, <code>color</code>, <code>startAzimuth</code>, <code>startElevation</code>, <code>endAzimuth</code>, <code>endElevation</code>"]
+        ["feeds", "Ce que la réponse peut reporter dans l'observation : <code>narrative</code>, <code>place</code> (où le témoin dit qu'il était, dans ses mots, puis cherché comme le fait Localiser ; jamais d'après une réponse confidentielle), <code>date</code>, <code>startTime</code>, <code>duration</code>, <code>color</code>, <code>startAzimuth</code>, <code>startElevation</code> (elles tournent aussi le regard du témoin là où le phénomène est apparu, marqué déduit), <code>endAzimuth</code>, <code>endElevation</code>"]
       ],
       exampleHeading: "Un exemple",
       exampleIntro: "Un modèle, puis l'interview qu'il donne une fois rempli : la deuxième question laissée vide n'a pas de tour de réponse."
@@ -688,7 +688,7 @@ interview.addEventListener("interviewchange", event => console.log(event.detail.
         ["required", "<code>false</code> cuando no se pregunta a todo testigo"],
         ["images", "<code>{ src, alt, caption? }</code>, mostradas bajo la pregunta: una rosa de los vientos, las alturas sobre el horizonte"],
         ["confidential", "Una respuesta que solo el destinatario puede leer: <code>{ reason }</code>. Se escribe eliminada (<code>redacted</code>, con esa razón) y su texto sellado para el destinatario (<code>redacted.sealed</code>)"],
-        ["feeds", "Lo que la respuesta puede llevar a la observación: <code>narrative</code>, <code>place</code> (dónde dice el testigo que estaba, con sus palabras, buscado luego como lo hace Localizar; nunca a partir de una respuesta confidencial), <code>date</code>, <code>startTime</code>, <code>duration</code>, <code>color</code>, <code>startAzimuth</code>, <code>startElevation</code>, <code>endAzimuth</code>, <code>endElevation</code>"]
+        ["feeds", "Lo que la respuesta puede llevar a la observación: <code>narrative</code>, <code>place</code> (dónde dice el testigo que estaba, con sus palabras, buscado luego como lo hace Localizar; nunca a partir de una respuesta confidencial), <code>date</code>, <code>startTime</code>, <code>duration</code>, <code>color</code>, <code>startAzimuth</code>, <code>startElevation</code> (también orientan la mirada del testigo hacia donde apareció el fenómeno, marcada como deducida), <code>endAzimuth</code>, <code>endElevation</code>"]
       ],
       exampleHeading: "Un ejemplo",
       exampleIntro: "Una plantilla, y luego la entrevista que da una vez rellenada: la segunda pregunta dejada vacía no tiene turno de respuesta."
@@ -728,7 +728,7 @@ interview.addEventListener("interviewchange", event => console.log(event.detail.
         ["required", "<code>false</code> quando non è chiesta a ogni testimone"],
         ["images", "<code>{ src, alt, caption? }</code>, mostrate sotto la domanda: una rosa dei venti, le altezze sopra l'orizzonte"],
         ["confidential", "Una risposta che solo il destinatario può leggere: <code>{ reason }</code>. È scritta rimossa (<code>redacted</code>, con quel motivo) e il suo testo sigillato per il destinatario (<code>redacted.sealed</code>)"],
-        ["feeds", "Ciò che la risposta può riportare nell'osservazione: <code>narrative</code>, <code>place</code> (dove il testimone dice di essere stato, con le sue parole, poi cercato come fa Localizza; mai da una risposta riservata), <code>date</code>, <code>startTime</code>, <code>duration</code>, <code>color</code>, <code>startAzimuth</code>, <code>startElevation</code>, <code>endAzimuth</code>, <code>endElevation</code>"]
+        ["feeds", "Ciò che la risposta può riportare nell'osservazione: <code>narrative</code>, <code>place</code> (dove il testimone dice di essere stato, con le sue parole, poi cercato come fa Localizza; mai da una risposta riservata), <code>date</code>, <code>startTime</code>, <code>duration</code>, <code>color</code>, <code>startAzimuth</code>, <code>startElevation</code> (orientano anche lo sguardo del testimone dove il fenomeno è apparso, segnato come dedotto), <code>endAzimuth</code>, <code>endElevation</code>"]
       ],
       exampleHeading: "Un esempio",
       exampleIntro: "Un modello, poi l'intervista che dà una volta compilato: la seconda domanda lasciata vuota non ha turno di risposta."

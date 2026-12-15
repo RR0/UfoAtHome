@@ -1827,11 +1827,14 @@ describe("Opening files in the app", () => {
     }
     ;(form.shadowRoot!.getElementById("form-feed") as HTMLButtonElement).click()
     await until(() => !form.shadowRoot!.getElementById("form-fed")!.hidden, 3000)
-    expect(form.shadowRoot!.getElementById("form-fed")!.textContent).toMatch(/^3 /)
-    const recording = session.tracks[0].recording as unknown as { time: { value: string, source: { said: { interview: string } } }, timeline: { keyframes: { shapes: { shape: { aim: { value: unknown } } }[] }[] } }
+    expect(form.shadowRoot!.getElementById("form-fed")!.textContent).toMatch(/^5 /)
+    const recording = session.tracks[0].recording as unknown as { time: { value: string, source: { said: { interview: string } } }, timeline: { keyframes: { shapes: { shape: { aim: { value: unknown } } }[] }[] },
+      observerTrack: { keyframes: { pose: { headingDeg: { value: number, basis: string } } }[] } }
     expect(recording.time.value).toBe("2024-03-12T21:10:00")
     expect(recording.time.source.said.interview).toBe(interview.id)
     expect(recording.timeline.keyframes[0].shapes[0].shape.aim.value).toEqual({ azimuthDeg: 225, altitudeDeg: 30 })
+    // The witness's view is turned there: worked out from their answers, not typed again.
+    expect(recording.observerTrack.keyframes[0].pose.headingDeg).toMatchObject({ value: 225, basis: "derived" })
     // The case is written with the questionnaire's file beside it, the answers in it.
     const written = session.files().map(file => file.path)
     expect(written).toContain(`${interview.id}.json`)

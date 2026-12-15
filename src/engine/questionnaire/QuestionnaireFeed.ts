@@ -11,7 +11,10 @@ export interface QuestionnaireFed {
   field: string
 }
 
-type Recording = Record<string, unknown> & { timeline?: { keyframes?: { t: number, shapes?: { sourceId: string, shape: Record<string, unknown> }[] }[] } }
+type Recording = Record<string, unknown> & {
+  timeline?: { keyframes?: { t: number, shapes?: { sourceId: string, shape: Record<string, unknown> }[] }[] }
+  observerTrack?: { keyframes?: { t: number, pose?: Record<string, unknown> }[] }
+}
 
 /**
  * Sets in the witness's observation what their answers to a questionnaire say of it, each value stated and citing its answer (see ValueSource.said):
@@ -20,6 +23,8 @@ type Recording = Record<string, unknown> & { timeline?: { keyframes?: { t: numbe
  * (a duration, or the time it ended), the colour of the phenomenon, and where it was in the sky at the beginning and at the end (a cardinal point or an
  * azimuth, a height in degrees). An answer it cannot read as such (a landmark, "twice as high as the steeple") sets nothing: it stays in the
  * interview, for whoever reconstructs the scene to read.
+ *
+ * The witness's view is turned where they saw the phenomenon begin, worked out from their answers ("derived").
  *
  * The phenomenon is the first the recording draws; a recording that draws none is given one, its size assumed (a witness seldom gives one that a form
  * can read), seen where the answers say.
@@ -81,7 +86,24 @@ export class QuestionnaireFeed {
       }
       const shape = first.shapes![0]
       if (hex) set(`timeline.keyframes.${keyframes.indexOf(first)}.shapes.0.shape.color`, hex, color!.field, () => { shape.shape.color = stated(hex, color!.text, color!.source) })
-      if (startAim) set(`timeline.keyframes.${keyframes.indexOf(first)}.shapes.0.shape.aim`, startAim.value, startAim.field, () => { shape.shape.aim = stated(startAim.value, startAim.said, startAim.source) })
+      if (startAim) {
+        set(`timeline.keyframes.${keyframes.indexOf(first)}.shapes.0.shape.aim`, startAim.value, startAim.field, () => { shape.shape.aim = stated(startAim.value, startAim.said, startAim.source) })
+        // The witness looked where they saw it begin: their view is turned there, worked out from what they said, not said itself.
+        // A new case may have no pose yet: the view is all the witness's answers give, standing on the ground, where they were still unknown.
+        const poses = (recording.observerTrack ??= {}).keyframes ??= []
+        let start = poses.find(keyframe => keyframe.t === 0 && keyframe.pose)
+        if (!start) {
+          start = poses.find(keyframe => keyframe.t === 0) ?? { t: 0 }
+          start.pose ??= { elevationM: 0, pitchDeg: 0, fovDeg: 60 }
+          if (!poses.includes(start)) poses.unshift(start)
+        }
+        {
+          const index = poses.indexOf(start)
+          const looked = (value: number): StatedValue<number> => ({ value, basis: "derived", rationale: `looking where the phenomenon was at the beginning: ${startAim.said}`, source: startAim.source })
+          set(`observerTrack.keyframes.${index}.pose.headingDeg`, startAim.value.azimuthDeg, startAim.field, () => { start.pose!.headingDeg = looked(startAim.value.azimuthDeg) })
+          set(`observerTrack.keyframes.${index}.pose.pitchDeg`, startAim.value.altitudeDeg, startAim.field, () => { start.pose!.pitchDeg = looked(startAim.value.altitudeDeg) })
+        }
+      }
       if (endAim) {
         const at = (seconds ?? 10) * 1000
         let last = keyframes.find(keyframe => keyframe.t === at)
