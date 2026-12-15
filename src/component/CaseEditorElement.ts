@@ -1212,7 +1212,18 @@ export class CaseEditorElement extends HTMLElement {
     void this.showPassages(track)
     void this.showInterviewSources()
     this.showUncertainParts(track)
+    if (this.toLocate.has(track)) {
+      const countries = this.toLocate.get(track)
+      this.toLocate.delete(track)
+      await this.editor.locateSaidPlace(countries)
+    }
   }
+
+  /**
+   * The observations given where their witness said they were (see feedObservation), to be looked up when next shown: in the countries their
+   * questionnaire says, if it does.
+   */
+  private readonly toLocate = new WeakMap<CaseTrack, string[] | undefined>()
 
   /**
    * Gives the observation on show the parts of the case's uncertain conditions that are said of it (see SightingEditorElement.uncertainParts):
@@ -2606,11 +2617,13 @@ export class CaseEditorElement extends HTMLElement {
     if (fed.length > 0) {
       session.keep(track, recording as unknown as SightingRecordingJson)
       session.touch()
-      if (this.current === track) void this.showTrack(track)
       this.refreshRow()
       this.scheduleDirtyCheck()
     }
     detail.report(fed.length)
+    // Where the witness said they were is looked up as Localiser would, unless they were located already, once their observation is on show.
+    if (fed.some(value => value.path === "place.said")) this.toLocate.set(track, template.countries)
+    if (fed.length > 0 && this.current === track) await this.showTrack(track)
   }
 
   /** The case's own fields, written back as typed: a case holds them as plain text, and an empty one is not kept. */

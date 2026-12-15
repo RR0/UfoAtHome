@@ -47,6 +47,13 @@ describe("NominatimPlaceProvider", () => {
     expect(fetchMock.mock.calls[0][0] as string).toContain("accept-language=fr")
   })
 
+  it("looks only in the countries asked, so that a French département number does not send a French town to California", async () => {
+    const { provider, fetchMock } = providerReturning([VALENSOLE])
+    await provider.search("Vincennes (94)", { countries: ["FR", "mc"] })
+
+    expect(fetchMock.mock.calls[0][0] as string).toContain("countrycodes=fr%2Cmc")
+  })
+
   it("offers every candidate a name matched, in the source's own order", async () => {
     const { provider } = providerReturning([
       { display_name: "Springfield, Illinois, United States", lat: "39.8", lon: "-89.6" },

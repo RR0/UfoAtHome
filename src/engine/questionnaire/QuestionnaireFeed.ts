@@ -15,7 +15,8 @@ type Recording = Record<string, unknown> & { timeline?: { keyframes?: { t: numbe
 
 /**
  * Sets in the witness's observation what their answers to a questionnaire say of it, each value stated and citing its answer (see ValueSource.said):
- * the witness's words come first, before anything drawn. What it reads: the account in their words, when it began (date and time), how long it lasted
+ * the witness's words come first, before anything drawn. What it reads: the account in their words, where they were (in their words, which a
+ * geocoder is then asked of), when it began (date and time), how long it lasted
  * (a duration, or the time it ended), the colour of the phenomenon, and where it was in the sky at the beginning and at the end (a cardinal point or an
  * azimuth, a height in degrees). An answer it cannot read as such (a landmark, "twice as high as the steeple") sets nothing: it stays in the
  * interview, for whoever reconstructs the scene to read.
@@ -34,7 +35,7 @@ export class QuestionnaireFeed {
     const by = new Map<QuestionnaireFeedTarget, { field: string, text: string, source: ValueSource }>()
     for (const field of QuestionnaireTemplates.fields(template)) {
       const answer = field.feeds ? answers.get(field.id) : undefined
-      if (field.feeds && answer) by.set(field.feeds, { field: field.id, text: answer.text, source: { said: { ...(interview !== undefined ? { interview } : {}), segment: answer.segment } } })
+      if (field.feeds && answer && !field.confidential) by.set(field.feeds, { field: field.id, text: answer.text, source: { said: { ...(interview !== undefined ? { interview } : {}), segment: answer.segment } } })
     }
     const fed: QuestionnaireFed[] = []
     const stated = <T>(value: T, rationale: string, source: ValueSource): StatedValue<T> => ({ value, basis: "stated", rationale, source })
@@ -44,6 +45,15 @@ export class QuestionnaireFeed {
     }
     const narrative = by.get("narrative")
     if (narrative) set("description", narrative.text, narrative.field, () => { recording.description = { [template.language ?? "fr"]: narrative.text } })
+    // Where the witness said they were, as they said it: what a geocoder is then asked of (see SightingEvent.placeSaid). A confidential answer (a
+    // precise address) is sealed, and read by nobody here.
+    const place = by.get("place")
+    if (place) {
+      const said = { [template.language ?? "fr"]: place.text }
+      set("place.said", place.text, place.field, () => {
+        recording.place = { ...(recording.place as Record<string, unknown> | undefined), said: stated(said, place.text, place.source) }
+      })
+    }
     const date = by.get("date")
     const start = by.get("startTime")
     const day = date ? QuestionnaireFeed.date(date.text) : undefined

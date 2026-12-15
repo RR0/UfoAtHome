@@ -77,7 +77,7 @@ const QUESTIONNAIRE_EXAMPLE = `{
     "fields": [
       { "id": "1", "question": { "en": "Date" }, "kind": "date", "feeds": "date" },
       { "id": "2", "question": { "en": "Time it began" }, "kind": "time", "feeds": "startTime" },
-      { "id": "3", "question": { "en": "Direction at the start" }, "kind": "text", "feeds": "startAzimuth",
+      { "id": "3", "question": { "en": "Direction at the start" }, "kind": "azimuth", "feeds": "startAzimuth",
         "images": [{ "src": "compass.png", "alt": { "en": "Compass rose" } }] },
       { "id": "4", "question": { "en": "What did you hear?" }, "kind": "choice", "multiple": true, "required": false,
         "choices": [{ "value": "nothing", "label": { "en": "Nothing" } }, { "value": "hum", "label": { "en": "A hum" } }] }
@@ -586,6 +586,7 @@ interview.addEventListener("interviewchange", event => console.log(event.detail.
         ["id", "What an interview names it by (<code>questionnaire.id</code>)"],
         ["version", "Its version, as its publisher names it (<code>questionnaire.version</code>)"],
         ["language", "The language its questions are in"],
+        ["countries", "Where the observations it asks about happened, as ISO 3166-1 codes (<code>[\"fr\"]</code>): where the place a witness said is looked up"],
         ["title", "Its name, in as many languages as you like"],
         ["intro", "What the witness reads before the questions; a blank line separates paragraphs. Without it the form says what it is"],
         ["source", "<code>{ publisher, title, url, date }</code>: the questionnaire as published, linked from the form"],
@@ -598,14 +599,16 @@ interview.addEventListener("interviewchange", event => console.log(event.detail.
         ["id", "Its number or name, as the questionnaire gives it: the <code>field</code> of its turns"],
         ["question", "What is asked"],
         ["hint", "Said under the question"],
-        ["kind", "<code>text</code> (a line), <code>long</code> (a text, the default), <code>date</code>, <code>time</code>, <code>choice</code>, <code>scale</code> or <code>files</code> (files the witness gives: a map they marked, a sketch, a photo drawn over)"],
+        ["kind", "<code>text</code> (a line), <code>long</code> (a text, the default), <code>date</code>, <code>time</code>, <code>choice</code>, <code>scale</code>, <code>files</code> (files the witness gives: a map they marked, a sketch, a photo drawn over), <code>number</code> (a number between <code>min</code> and <code>max</code>) or <code>azimuth</code> (a direction: a cardinal point picked from a list, or an azimuth in degrees, written <code>South-West (225°)</code> or <code>230°</code>). A number or a direction may also be said in words, against the landscape, as a date may"],
+        ["min, max, step, unit", "For <code>number</code>: its bounds, by how much it goes (1 by default), and what it counts, written after it in the answer (<code>°</code>)"],
         ["accept", "For <code>files</code>: the kinds of file it takes, as a file picker says them (<code>image/*,.pdf,.kml</code>)"],
         ["choices", "For <code>choice</code> and <code>scale</code>: <code>{ value, label }</code>, the value being what the answer turn says"],
         ["multiple", "For <code>choice</code>: several may be ticked (a multiple-choice question), written one after another separated by <code>; </code>"],
+        ["other", "For <code>choice</code>: an answer none of its choices says may be written instead, after « Other »"],
         ["required", "<code>false</code> when not every witness is asked it"],
         ["images", "<code>{ src, alt, caption? }</code>, shown under the question: a compass rose, heights above the horizon"],
         ["confidential", "An answer only the recipient may read: <code>{ reason }</code>. It is written taken out (<code>redacted</code>, with that reason) and its text sealed for the recipient (<code>redacted.sealed</code>)"],
-        ["feeds", "What the answer may set in the sighting: <code>narrative</code>, <code>date</code>, <code>startTime</code>, <code>duration</code>, <code>color</code>, <code>startAzimuth</code>, <code>startElevation</code>, <code>endAzimuth</code>, <code>endElevation</code>"]
+        ["feeds", "What the answer may set in the sighting: <code>narrative</code>, <code>place</code> (where the witness said they were, in their words, then looked up as Localiser does; never from a confidential answer), <code>date</code>, <code>startTime</code>, <code>duration</code>, <code>color</code>, <code>startAzimuth</code>, <code>startElevation</code>, <code>endAzimuth</code>, <code>endElevation</code>"]
       ],
       exampleHeading: "An example",
       exampleIntro: "A template, then the interview it makes once filled in: the second question left empty has no answer turn."
@@ -623,6 +626,7 @@ interview.addEventListener("interviewchange", event => console.log(event.detail.
         ["id", "Ce par quoi une interview le nomme (<code>questionnaire.id</code>)"],
         ["version", "Sa version, telle que son éditeur la nomme (<code>questionnaire.version</code>)"],
         ["language", "La langue de ses questions"],
+        ["countries", "Où ont eu lieu les observations qu'il recueille, en codes ISO 3166-1 (<code>[\"fr\"]</code>) : là où est cherché le lieu qu'un témoin a dit"],
         ["title", "Son nom, dans autant de langues qu'on veut"],
         ["intro", "Ce que le témoin lit avant les questions ; une ligne vide sépare les paragraphes. Sans lui, le formulaire dit ce qu'il est"],
         ["source", "<code>{ publisher, title, url, date }</code> : le questionnaire tel que publié, lié depuis le formulaire"],
@@ -635,14 +639,16 @@ interview.addEventListener("interviewchange", event => console.log(event.detail.
         ["id", "Son numéro ou son nom, comme le questionnaire le donne : le <code>field</code> de ses tours"],
         ["question", "Ce qui est demandé"],
         ["hint", "Dit sous la question"],
-        ["kind", "<code>text</code> (une ligne), <code>long</code> (un texte, par défaut), <code>date</code>, <code>time</code>, <code>choice</code>, <code>scale</code> ou <code>files</code> (des fichiers que le témoin donne : un plan qu'il a annoté, un croquis, une photo dessinée par-dessus)"],
+        ["kind", "<code>text</code> (une ligne), <code>long</code> (un texte, par défaut), <code>date</code>, <code>time</code>, <code>choice</code>, <code>scale</code>, <code>files</code> (des fichiers que le témoin donne : un plan qu'il a annoté, un croquis, une photo dessinée par-dessus), <code>number</code> (un nombre entre <code>min</code> et <code>max</code>) ou <code>azimuth</code> (une direction : un point cardinal choisi dans une liste, ou un azimut en degrés, écrits <code>Sud-Ouest (225°)</code> ou <code>230°</code>). Un nombre ou une direction peut aussi se dire en mots, par rapport au paysage, comme une date"],
+        ["min, max, step, unit", "Pour <code>number</code> : ses bornes, son pas (1 par défaut), et ce qu'il compte, écrit après lui dans la réponse (<code>°</code>)"],
         ["accept", "Pour <code>files</code> : les sortes de fichier qu'il prend, comme un sélecteur de fichier les dit (<code>image/*,.pdf,.kml</code>)"],
         ["choices", "Pour <code>choice</code> et <code>scale</code> : <code>{ value, label }</code>, la valeur étant ce que dit le tour de réponse"],
         ["multiple", "Pour <code>choice</code> : plusieurs peuvent être cochés (un QCM), écrits à la suite séparés par <code>; </code>"],
+        ["other", "Pour <code>choice</code> : une réponse qu'aucun de ses choix ne dit peut être écrite à la place, après « Autre »"],
         ["required", "<code>false</code> quand elle n'est pas posée à tout témoin"],
         ["images", "<code>{ src, alt, caption? }</code>, montrées sous la question : une rose des vents, les hauteurs au-dessus de l'horizon"],
         ["confidential", "Une réponse que seul le destinataire peut lire : <code>{ reason }</code>. Elle est écrite caviardée (<code>redacted</code>, avec cette raison) et son texte scellé pour le destinataire (<code>redacted.sealed</code>)"],
-        ["feeds", "Ce que la réponse peut reporter dans l'observation : <code>narrative</code>, <code>date</code>, <code>startTime</code>, <code>duration</code>, <code>color</code>, <code>startAzimuth</code>, <code>startElevation</code>, <code>endAzimuth</code>, <code>endElevation</code>"]
+        ["feeds", "Ce que la réponse peut reporter dans l'observation : <code>narrative</code>, <code>place</code> (où le témoin dit qu'il était, dans ses mots, puis cherché comme le fait Localiser ; jamais d'après une réponse confidentielle), <code>date</code>, <code>startTime</code>, <code>duration</code>, <code>color</code>, <code>startAzimuth</code>, <code>startElevation</code>, <code>endAzimuth</code>, <code>endElevation</code>"]
       ],
       exampleHeading: "Un exemple",
       exampleIntro: "Un modèle, puis l'interview qu'il donne une fois rempli : la deuxième question laissée vide n'a pas de tour de réponse."
@@ -660,6 +666,7 @@ interview.addEventListener("interviewchange", event => console.log(event.detail.
         ["id", "Lo que una entrevista usa para nombrarla (<code>questionnaire.id</code>)"],
         ["version", "Su versión, como la nombra su editor (<code>questionnaire.version</code>)"],
         ["language", "El idioma de sus preguntas"],
+        ["countries", "Dónde ocurrieron las observaciones que recoge, en códigos ISO 3166-1 (<code>[\"fr\"]</code>): donde se busca el lugar que dijo un testigo"],
         ["title", "Su nombre, en tantos idiomas como se quiera"],
         ["intro", "Lo que el testigo lee antes de las preguntas; una línea vacía separa los párrafos. Sin él, el formulario dice lo que es"],
         ["source", "<code>{ publisher, title, url, date }</code>: el cuestionario tal como se publicó, enlazado desde el formulario"],
@@ -672,14 +679,16 @@ interview.addEventListener("interviewchange", event => console.log(event.detail.
         ["id", "Su número o su nombre, como lo da el cuestionario: el <code>field</code> de sus turnos"],
         ["question", "Lo que se pregunta"],
         ["hint", "Dicho bajo la pregunta"],
-        ["kind", "<code>text</code> (una línea), <code>long</code> (un texto, por defecto), <code>date</code>, <code>time</code>, <code>choice</code>, <code>scale</code> o <code>files</code> (archivos que da el testigo: un plano que anotó, un croquis, una foto dibujada encima)"],
+        ["kind", "<code>text</code> (una línea), <code>long</code> (un texto, por defecto), <code>date</code>, <code>time</code>, <code>choice</code>, <code>scale</code>, <code>files</code> (archivos que da el testigo: un plano que anotó, un croquis, una foto dibujada encima), <code>number</code> (un número entre <code>min</code> y <code>max</code>) o <code>azimuth</code> (una dirección: un punto cardinal elegido en una lista, o un acimut en grados, escritos <code>Suroeste (225°)</code> o <code>230°</code>). Un número o una dirección también puede decirse con palabras, respecto al paisaje, como una fecha"],
+        ["min, max, step, unit", "Para <code>number</code>: sus límites, su paso (1 por defecto), y lo que cuenta, escrito tras él en la respuesta (<code>°</code>)"],
         ["accept", "Para <code>files</code>: los tipos de archivo que acepta, como los dice un selector de archivos (<code>image/*,.pdf,.kml</code>)"],
         ["choices", "Para <code>choice</code> y <code>scale</code>: <code>{ value, label }</code>, siendo el valor lo que dice el turno de respuesta"],
         ["multiple", "Para <code>choice</code>: se pueden marcar varias (una pregunta de opción múltiple), escritas una tras otra separadas por <code>; </code>"],
+        ["other", "Para <code>choice</code>: una respuesta que ninguna de sus opciones dice puede escribirse en su lugar, tras « Otra »"],
         ["required", "<code>false</code> cuando no se pregunta a todo testigo"],
         ["images", "<code>{ src, alt, caption? }</code>, mostradas bajo la pregunta: una rosa de los vientos, las alturas sobre el horizonte"],
         ["confidential", "Una respuesta que solo el destinatario puede leer: <code>{ reason }</code>. Se escribe eliminada (<code>redacted</code>, con esa razón) y su texto sellado para el destinatario (<code>redacted.sealed</code>)"],
-        ["feeds", "Lo que la respuesta puede llevar a la observación: <code>narrative</code>, <code>date</code>, <code>startTime</code>, <code>duration</code>, <code>color</code>, <code>startAzimuth</code>, <code>startElevation</code>, <code>endAzimuth</code>, <code>endElevation</code>"]
+        ["feeds", "Lo que la respuesta puede llevar a la observación: <code>narrative</code>, <code>place</code> (dónde dice el testigo que estaba, con sus palabras, buscado luego como lo hace Localizar; nunca a partir de una respuesta confidencial), <code>date</code>, <code>startTime</code>, <code>duration</code>, <code>color</code>, <code>startAzimuth</code>, <code>startElevation</code>, <code>endAzimuth</code>, <code>endElevation</code>"]
       ],
       exampleHeading: "Un ejemplo",
       exampleIntro: "Una plantilla, y luego la entrevista que da una vez rellenada: la segunda pregunta dejada vacía no tiene turno de respuesta."
@@ -697,6 +706,7 @@ interview.addEventListener("interviewchange", event => console.log(event.detail.
         ["id", "Ciò con cui un'intervista lo nomina (<code>questionnaire.id</code>)"],
         ["version", "La sua versione, come la nomina il suo editore (<code>questionnaire.version</code>)"],
         ["language", "La lingua delle sue domande"],
+        ["countries", "Dove sono avvenute le osservazioni che raccoglie, in codici ISO 3166-1 (<code>[\"fr\"]</code>): dove si cerca il luogo detto da un testimone"],
         ["title", "Il suo nome, in quante lingue si vuole"],
         ["intro", "Ciò che il testimone legge prima delle domande; una riga vuota separa i paragrafi. Senza, il modulo dice ciò che è"],
         ["source", "<code>{ publisher, title, url, date }</code>: il questionario come pubblicato, collegato dal modulo"],
@@ -709,14 +719,16 @@ interview.addEventListener("interviewchange", event => console.log(event.detail.
         ["id", "Il suo numero o nome, come lo dà il questionario: il <code>field</code> dei suoi turni"],
         ["question", "Ciò che è chiesto"],
         ["hint", "Detto sotto la domanda"],
-        ["kind", "<code>text</code> (una riga), <code>long</code> (un testo, predefinito), <code>date</code>, <code>time</code>, <code>choice</code>, <code>scale</code> o <code>files</code> (file che il testimone fornisce: una mappa annotata, uno schizzo, una foto disegnata sopra)"],
+        ["kind", "<code>text</code> (una riga), <code>long</code> (un testo, predefinito), <code>date</code>, <code>time</code>, <code>choice</code>, <code>scale</code>, <code>files</code> (file che il testimone fornisce: una mappa annotata, uno schizzo, una foto disegnata sopra), <code>number</code> (un numero tra <code>min</code> e <code>max</code>) o <code>azimuth</code> (una direzione: un punto cardinale scelto da un elenco, o un azimut in gradi, scritti <code>Sud-Ovest (225°)</code> o <code>230°</code>). Un numero o una direzione può anche dirsi a parole, rispetto al paesaggio, come una data"],
+        ["min, max, step, unit", "Per <code>number</code>: i suoi limiti, il suo passo (1 per default), e ciò che conta, scritto dopo di esso nella risposta (<code>°</code>)"],
         ["accept", "Per <code>files</code>: i tipi di file che accetta, come li dice un selettore di file (<code>image/*,.pdf,.kml</code>)"],
         ["choices", "Per <code>choice</code> e <code>scale</code>: <code>{ value, label }</code>, il valore essendo ciò che dice il turno di risposta"],
         ["multiple", "Per <code>choice</code>: se ne possono spuntare diverse (una domanda a scelta multipla), scritte una dopo l'altra separate da <code>; </code>"],
+        ["other", "Per <code>choice</code>: una risposta che nessuna delle sue scelte dice può essere scritta al suo posto, dopo « Altro »"],
         ["required", "<code>false</code> quando non è chiesta a ogni testimone"],
         ["images", "<code>{ src, alt, caption? }</code>, mostrate sotto la domanda: una rosa dei venti, le altezze sopra l'orizzonte"],
         ["confidential", "Una risposta che solo il destinatario può leggere: <code>{ reason }</code>. È scritta rimossa (<code>redacted</code>, con quel motivo) e il suo testo sigillato per il destinatario (<code>redacted.sealed</code>)"],
-        ["feeds", "Ciò che la risposta può riportare nell'osservazione: <code>narrative</code>, <code>date</code>, <code>startTime</code>, <code>duration</code>, <code>color</code>, <code>startAzimuth</code>, <code>startElevation</code>, <code>endAzimuth</code>, <code>endElevation</code>"]
+        ["feeds", "Ciò che la risposta può riportare nell'osservazione: <code>narrative</code>, <code>place</code> (dove il testimone dice di essere stato, con le sue parole, poi cercato come fa Localizza; mai da una risposta riservata), <code>date</code>, <code>startTime</code>, <code>duration</code>, <code>color</code>, <code>startAzimuth</code>, <code>startElevation</code>, <code>endAzimuth</code>, <code>endElevation</code>"]
       ],
       exampleHeading: "Un esempio",
       exampleIntro: "Un modello, poi l'intervista che dà una volta compilato: la seconda domanda lasciata vuota non ha turno di risposta."

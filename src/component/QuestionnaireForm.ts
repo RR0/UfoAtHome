@@ -26,6 +26,16 @@ export interface QuestionnaireFormMessages {
   /** What an imprecise date, or time, may read. */
   impreciseDate: string
   impreciseTime: string
+  /** The same for a number or a direction (see QuestionnaireFieldKind): the tooltips of each way, and what its words may read. */
+  preciseValueHint: string
+  impreciseValueHint: string
+  impreciseNumber: string
+  impreciseAzimuth: string
+  /** The cardinal points of a direction's list, from the north clockwise, every 45°; what the list shows before one is picked. */
+  points: string[]
+  noPoint: string
+  /** Before the answer of a choice that none of its choices says (see QuestionnaireTemplateField.other). */
+  otherChoice: string
   /**
    * Under a confidential question (see QuestionnaireTemplateField.confidential): sealed for its recipient `{name}`; an answer sealed already, which
    * cannot be shown again and another replaces; no recipient to seal it for, so that it is kept in no file.
@@ -228,7 +238,12 @@ export class QuestionnaireForm {
         option.append(input, ` ${QuestionnaireTemplates.text(choice.label, language)}`)
         choices.append(option)
       }
+      if (kind === "choice" && !multiple && field.other) choices.append(this.otherChoice(choices, id, value, field, messages, readonly, say))
       row.append(choices)
+      return row
+    }
+    if (kind === "number" || kind === "azimuth") {
+      row.append(this.measured(field, id, value, messages, label, readonly, say))
       return row
     }
     const input = kind === "long" ? document.createElement("textarea") : document.createElement("input")
@@ -270,6 +285,128 @@ export class QuestionnaireForm {
     show(value === "" || iso.test(value.trim()))
     label.append(" ", mode)
     box.append(input)
+    return box
+  }
+
+  /**
+   * The last of a choice's options, for an answer none of its choices says: ticked, its words are the answer. An answer read that is none of the
+   * choices opens on it.
+   */
+  private otherChoice(choices: HTMLElement, id: string, value: string, field: QuestionnaireTemplateField, messages: QuestionnaireFormMessages,
+    readonly: boolean, say: (answer: string) => void): HTMLElement {
+    const option = document.createElement("label")
+    option.className = "form-choice-other"
+    const tick = document.createElement("input")
+    tick.type = "radio"
+    tick.name = id
+    tick.value = ""
+    tick.disabled = readonly
+    const words = document.createElement("input")
+    words.type = "text"
+    words.id = `${id}-other`
+    words.disabled = readonly
+    const known = value.trim() === "" || field.choices!.some(choice => choice.value === value.trim())
+    tick.checked = !known
+    words.value = known ? "" : value
+    tick.addEventListener("change", () => {
+      if (!tick.checked) return
+      words.focus()
+      if (words.value.trim() !== "") say(words.value)
+    })
+    words.addEventListener("input", () => {
+      tick.checked = true
+    })
+    words.addEventListener("change", () => say(words.value))
+    // Another choice ticked forgets the words: they were the answer only while this one was.
+    choices.addEventListener("change", event => {
+      if (event.target !== tick && event.target !== words && (event.target as HTMLInputElement).checked) words.value = ""
+    })
+    option.append(tick, ` ${messages.otherChoice} `, words)
+    return option
+  }
+
+  /**
+   * A number or a direction (see QuestionnaireFieldKind), offered two ways as a date is: `precise`, a field that takes only a number between the field's
+   * bounds (and, for a direction, a list of the cardinal points, which sets its azimuth); or `imprecise`, the witness's own words, for an answer said
+   * against the landscape ("twice as high as the steeple"). Opens on the way its answer is in. A number is written with its unit ("20°"); a point with
+   * its azimuth ("Sud-Ouest (225°)"), so that whoever reads the answer, in any language, reads the same direction.
+   */
+  private measured(field: QuestionnaireTemplateField, id: string, value: string, messages: QuestionnaireFormMessages, label: HTMLLabelElement,
+    readonly: boolean, say: (answer: string) => void): HTMLElement {
+    const azimuth = field.kind === "azimuth"
+    const unit = azimuth ? "°" : field.unit ?? ""
+    const box = document.createElement("div")
+    box.className = "form-when form-measure"
+    const mode = document.createElement("button")
+    mode.type = "button"
+    mode.className = "form-when-mode"
+    mode.disabled = readonly
+    const precise = document.createElement("span")
+    precise.className = "form-measure-precise"
+    const number = document.createElement("input")
+    number.type = "number"
+    number.id = id
+    number.disabled = readonly
+    number.step = String(field.step ?? 1)
+    const min = azimuth ? 0 : field.min
+    const max = azimuth ? 359 : field.max
+    if (min !== undefined) number.min = String(min)
+    if (max !== undefined) number.max = String(max)
+    const words = document.createElement("input")
+    words.type = "text"
+    words.id = `${id}-words`
+    words.disabled = readonly
+    words.placeholder = azimuth ? messages.impreciseAzimuth : messages.impreciseNumber
+    const point = document.createElement("select")
+    point.id = `${id}-point`
+    point.disabled = readonly
+    point.append(new Option(messages.noPoint, ""), ...messages.points.map((name, index) => new Option(name, String(index * 45))))
+    const unitMark = document.createElement("span")
+    unitMark.className = "form-measure-unit"
+    unitMark.textContent = unit
+    if (azimuth) precise.append(point)
+    precise.append(number)
+    if (unit) precise.append(unitMark)
+    // What was said, read back: a number (with its unit, or a point's azimuth in brackets), else words.
+    const figure = /^\s*(?:([^()]*?)\s*\()?\s*(-?\d+(?:[.,]\d+)?)\s*(?:°|[^\d\s()]*)?\s*\)?\s*$/.exec(value)
+    const read = figure ? Number(figure[2].replace(",", ".")) : undefined
+    const readable = read !== undefined && (min === undefined || read >= min) && (max === undefined || read <= max)
+    if (readable) number.value = String(read)
+    else words.value = value
+    const pointOf = (degrees: number) => azimuth && Number.isInteger(degrees / 45) && degrees < 360 ? String(degrees) : ""
+    if (readable) point.value = pointOf(read!)
+    const answer = () => {
+      if (number.value === "") return ""
+      const degrees = Number(number.value)
+      const named = point.value !== "" ? messages.points[Number(point.value) / 45] : undefined
+      return named ? `${named} (${degrees}${unit})` : `${degrees}${unit}`
+    }
+    point.addEventListener("change", () => {
+      number.value = point.value
+      say(answer())
+    })
+    number.addEventListener("change", () => {
+      // A number out of its bounds, or not one, is said to be so, and is no answer.
+      if (!number.checkValidity()) {
+        number.reportValidity()
+        return
+      }
+      point.value = number.value === "" ? "" : pointOf(Number(number.value))
+      say(answer())
+    })
+    words.addEventListener("change", () => say(words.value))
+    const show = (isPrecise: boolean) => {
+      precise.hidden = !isPrecise
+      words.hidden = isPrecise
+      box.dataset.mode = isPrecise ? "precise" : "imprecise"
+      mode.textContent = isPrecise ? messages.precise : messages.imprecise
+      mode.title = isPrecise ? messages.preciseValueHint : messages.impreciseValueHint
+      label.htmlFor = isPrecise ? (azimuth ? point.id : number.id) : words.id
+    }
+    mode.addEventListener("click", () => show(box.dataset.mode !== "precise"))
+    show(value.trim() === "" || readable)
+    label.append(" ", mode)
+    box.append(precise, words)
     return box
   }
 

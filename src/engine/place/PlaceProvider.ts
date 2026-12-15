@@ -26,6 +26,8 @@ export interface PlaceSearchOptions {
   limit?: number
   /** BCP-47 tag the results should be named in, when the source can (e.g. "fr" for "Londres"). */
   language?: string
+  /** The countries the place is in, as ISO 3166-1 alpha-2 codes ("fr"): those a questionnaire's witnesses are in (see QuestionnaireTemplate.countries). */
+  countries?: string[]
   signal?: AbortSignal
 }
 

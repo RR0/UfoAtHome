@@ -24,6 +24,23 @@ describe("QuestionnaireFeed", () => {
     expect(["30°", "à 45 degrés", "au zénith", "2 fois plus haut que le clocher"].map(QuestionnaireFeed.elevation)).toEqual([30, 45, 90, undefined])
   })
 
+  it("sets where the witness said they were in their words, citing their answer, and never a confidential answer", async () => {
+    const placed = structuredClone(await template())
+    const where = placed.sections.flatMap(section => section.fields)
+    where.find(field => field.id === "Q1")!.feeds = "place"
+    where.find(field => field.id === "Q2")!.feeds = "place"
+    const qt = QuestionnaireTemplates.interview(placed)
+    QuestionnaireTemplates.answer(qt, "Q1", "12 rue de l'Exemple, Vincennes")
+    QuestionnaireTemplates.answer(qt, "Q2", "Vincennes (94)")
+    const recording: Record<string, unknown> = { version: 5, timeline: { keyframes: [] } }
+    const fed = QuestionnaireFeed.apply(recording, qt, placed, "interview-qt")
+    expect(fed).toContainEqual({ path: "place.said", value: "Vincennes (94)", field: "Q2" })
+    const { recording: plain, provenance } = Provenance.strip(recording)
+    expect((plain as { place: unknown }).place).toEqual({ said: { en: "Vincennes (94)" } })
+    expect(provenance.at("place.said")).toMatchObject({ basis: "stated", source: { said: { interview: "interview-qt" } } })
+    expect(JSON.stringify(recording)).not.toContain("rue de l'Exemple")
+  })
+
   it("sets in the observation what the answers say, each value stated and citing its answer, and a phenomenon seen where they say", async () => {
     const qt = QuestionnaireTemplates.interview(await template())
     for (const [field, answer] of [["narrative", "Une boule orange."], ["Q3", "12/03/2024"], ["Q4", "21:10"], ["Q5", "2 min"], ["Q7", "orange"],

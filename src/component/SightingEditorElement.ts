@@ -4633,11 +4633,20 @@ export class SightingEditorElement extends HTMLElement {
     this.placeProvider = provider
   }
 
+  /**
+   * Looks up where the observer said they were (see SightingEvent.placeSaid), as Localiser would, when nothing has located them yet: what a
+   * questionnaire's answer gave (see QuestionnaireFeed). A place located already is kept.
+   */
+  async locateSaidPlace(countries?: string[]): Promise<void> {
+    if (this.latInput.value.trim() !== "" || this.lngInput.value.trim() !== "" || this.placeSaidInput.value.trim() === "") return
+    await this.searchPlace(countries)
+  }
+
   /** Looks the typed place name up and offers what came back. Runs only on Enter or the button,
    * never per keystroke — see NominatimPlaceProvider's own doc comment on why. The first (best)
    * candidate is applied straight away so the common unambiguous case needs no second gesture;
    * the picker stays there for the cases that need it. */
-  private async searchPlace(): Promise<void> {
+  private async searchPlace(countries?: string[]): Promise<void> {
     // The name, or, while nothing has named the place yet, the observer's own words for it.
     const query = this.placeNameInput.value.trim() || this.placeSaidInput.value.trim()
     // The place read from the file is asked of no geocoder.
@@ -4647,7 +4656,7 @@ export class SightingEditorElement extends HTMLElement {
     this.placeStatusText.textContent = this.messages.placeSearching
     let matches: PlaceMatch[]
     try {
-      matches = await this.placeProvider.search(query, { language: this.placeSearchLanguage })
+      matches = await this.placeProvider.search(query, { language: this.placeSearchLanguage, ...(countries?.length ? { countries } : {}) })
     } catch {
       if (token !== this.placeSearchToken) return
       this.placeStatusText.textContent = this.messages.placeSearchFailed

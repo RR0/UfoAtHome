@@ -5,10 +5,12 @@ import { InterviewAttachments } from "../persistence/InterviewAttachments.js"
 import type { InterviewImportHints } from "../persistence/interviewImport.js"
 
 /**
- * What a field's answer is for the form that asks it: a line, a text, a date, a time, one of several choices, a mark on a scale, or files (a map, a
- * sketch, a photo drawn over: see InterviewSegment.files).
+ * What a field's answer is for the form that asks it: a line, a text, a date, a time, one of several choices, a mark on a scale, files (a map, a
+ * sketch, a photo drawn over: see InterviewSegment.files), a number (between `min` and `max`, in `unit`), or a direction (a cardinal point picked
+ * from a list, or an azimuth in degrees from the north). A number and a direction may also be said in words, as a date may: "twice as high as the
+ * steeple", "towards the church".
  */
-export type QuestionnaireFieldKind = "text" | "long" | "date" | "time" | "choice" | "scale" | "files"
+export type QuestionnaireFieldKind = "text" | "long" | "date" | "time" | "choice" | "scale" | "files" | "number" | "azimuth"
 
 /**
  * What a field's answer may set in the recording of the observation, once the witness has answered (see QuestionnaireFeed): the witness's account
@@ -39,6 +41,14 @@ export interface QuestionnaireTemplateField {
   accept?: string
   /** For a choice: several may be ticked (a multiple-choice question), written one after another, separated by "; ". */
   multiple?: boolean
+  /** For a choice: an answer none of its choices says may be written instead, after "Other". */
+  other?: boolean
+  /** For a number: the least and the most it may be, and by how much it goes (1 when absent). */
+  min?: number
+  max?: number
+  step?: number
+  /** For a number: what it counts, written after it in the answer ("°", "m"). */
+  unit?: string
   /** True when absent: the questionnaire asks it of every witness. */
   required?: boolean
   feeds?: QuestionnaireFeedTarget
@@ -70,6 +80,11 @@ export interface QuestionnaireTemplate {
   /** The version of the questionnaire, as its publisher names it. */
   version?: string
   language?: string
+  /**
+   * Where the observations it asks about happened, as ISO 3166-1 alpha-2 codes ("fr"), when it says so: where the place a witness said is looked up
+   * (see QuestionnaireFeed), so that "Vincennes (94)" is not found in California.
+   */
+  countries?: string[]
   title: SaidText
   /** What the witness reads before the questions, paragraphs separated by a blank line; the form says what it is when there is none. */
   intro?: SaidText

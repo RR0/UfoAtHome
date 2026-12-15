@@ -95,6 +95,7 @@ export class NominatimPlaceProvider implements PlaceProvider {
     // Nominatim reads the language from a query parameter as readily as from the header a browser
     // won't let us set — so a French editor gets "Londres", not "London".
     if (options.language) params.set("accept-language", options.language)
+    if (options.countries?.length) params.set("countrycodes", options.countries.join(",").toLowerCase())
     return `${this.baseUrl}?${params}`
   }
 

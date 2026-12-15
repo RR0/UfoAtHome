@@ -265,6 +265,10 @@ const TEMPLATE = `
   .form-field input:not([type="radio"]) { box-sizing: border-box; width: 100%; max-width: 32rem; }
   .form-choices { display: flex; flex-wrap: wrap; gap: 6px 16px; font: 400 14px/1.3 var(--sans); }
   .form-choices label { display: inline-flex; align-items: center; gap: 4px; }
+  .form-choices .form-choice-other input[type="text"] { width: 14rem; }
+  /* A number, or a direction: its list of points, then its figure, its unit after it. */
+  .form-measure-precise:not([hidden]) { display: inline-flex; align-items: center; gap: 8px; font: 400 14px/1.3 var(--sans); }
+  .form-field .form-measure-precise input[type="number"] { width: 6rem; }
   /* How a date or a time is said reads as part of its question, as in the case's date: a link, not a button. */
   .form-when-mode { min-height: 0; padding: 0; border: 0; background: none; color: inherit; font: 400 13px/1.3 var(--sans); text-decoration: underline; text-decoration-style: dotted;
     text-underline-offset: .15em; cursor: pointer; }

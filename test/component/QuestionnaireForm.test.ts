@@ -64,6 +64,69 @@ describe("QuestionnaireForm", () => {
   })
 })
 
+describe("QuestionnaireForm numbers and directions", () => {
+  const bounded: QuestionnaireTemplate = {
+    id: "n", title: { en: "N" },
+    sections: [{ title: { en: "Sky" }, fields: [
+      { id: "C9", question: { en: "Direction" }, kind: "azimuth" },
+      { id: "C10", question: { en: "Height" }, kind: "number", min: 0, max: 90, unit: "°" },
+      { id: "C1", question: { en: "How many" }, kind: "choice", other: true, choices: [{ value: "one", label: { en: "One" } }, { value: "several", label: { en: "Several" } }] }
+    ] }]
+  }
+  const shown = (answers: [string, string][] = []) => {
+    const container = document.createElement("div")
+    const said: [string, string][] = []
+    const json = QuestionnaireTemplates.interview(bounded)
+    for (const [field, answer] of answers) QuestionnaireTemplates.answer(json, field, answer)
+    new QuestionnaireForm(container, (field, answer) => said.push([field, answer])).show(bounded, json, messages, "fr", false)
+    return { container, said }
+  }
+
+  it("picks a direction from the cardinal points, which sets its azimuth, or takes an azimuth in degrees, both written so that any reader reads it", () => {
+    const { container, said } = shown()
+    const point = container.querySelector<HTMLSelectElement>("#form-C9-point")!
+    const degrees = container.querySelector<HTMLInputElement>("#form-C9")!
+    expect([degrees.type, degrees.min, degrees.max]).toEqual(["number", "0", "359"])
+    expect([...point.options].map(option => option.text)).toEqual([messages.noPoint, ...messages.points])
+    point.value = "225"
+    point.dispatchEvent(new Event("change"))
+    expect([degrees.value, said.at(-1)]).toEqual(["225", ["C9", "Sud-Ouest (225°)"]])
+    degrees.value = "230"
+    degrees.dispatchEvent(new Event("change"))
+    expect([point.value, said.at(-1)]).toEqual(["", ["C9", "230°"]])
+  })
+
+  it("takes a number only within its bounds, with its unit, and opens on the words of an answer said against the landscape", () => {
+    const { container, said } = shown([["C9", "Nord-Est (45°)"], ["C10", "deux fois plus haut que le clocher"]])
+    expect([container.querySelector<HTMLSelectElement>("#form-C9-point")!.value, container.querySelector<HTMLInputElement>("#form-C9")!.value]).toEqual(["45", "45"])
+    const height = container.querySelector<HTMLElement>("[data-field='C10'] .form-measure")!
+    expect([height.dataset.mode, container.querySelector<HTMLInputElement>("#form-C10-words")!.value]).toEqual(["imprecise", "deux fois plus haut que le clocher"])
+    container.querySelector<HTMLButtonElement>("[data-field='C10'] .form-when-mode")!.click()
+    const number = container.querySelector<HTMLInputElement>("#form-C10")!
+    expect([height.dataset.mode, number.max]).toEqual(["precise", "90"])
+    number.value = "120"
+    number.dispatchEvent(new Event("change"))
+    expect(said).toEqual([])
+    number.value = "20"
+    number.dispatchEvent(new Event("change"))
+    expect(said).toEqual([["C10", "20°"]])
+  })
+
+  it("lets a choice be answered in other words when none of its choices says it", () => {
+    const { container, said } = shown([["C1", "unique puis se divise"]])
+    const other = container.querySelector<HTMLInputElement>("#form-C1-other")!
+    expect([other.value, container.querySelector<HTMLInputElement>(".form-choice-other input[type=radio]")!.checked]).toEqual(["unique puis se divise", true])
+    const one = container.querySelector<HTMLInputElement>("[data-field='C1'] input[value='one']")!
+    one.checked = true
+    one.dispatchEvent(new Event("change", { bubbles: true }))
+    expect([said.at(-1), other.value]).toEqual([["C1", "one"], ""])
+    other.value = "trois"
+    other.dispatchEvent(new Event("input"))
+    other.dispatchEvent(new Event("change", { bubbles: true }))
+    expect(said.at(-1)).toEqual(["C1", "trois"])
+  })
+})
+
 describe("QuestionnaireForm confidential answers", () => {
   const secret: QuestionnaireTemplate = {
     id: "s", title: { en: "S" },
