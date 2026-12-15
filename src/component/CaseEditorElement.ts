@@ -512,6 +512,11 @@ export class CaseEditorElement extends HTMLElement {
     registerSightingEditor()
     registerDateInput()
     ShareDialogElement.register()
+    // Defined before the template is parsed, so that its own are made as what they are: a tag defined later is upgraded only where it is in the
+    // page, and an editor New has already taken out (see ReadEditSwitch.startNew) still starts its case, its panels then plain elements.
+    ReadingsComparisonElement.register()
+    HvsElement.register()
+    ScenarioSweepElement.register()
     this.shadow.innerHTML = TEMPLATE
     customElements.upgrade(this.shadow)
     for (const input of this.shadow.querySelectorAll<InputFileElement>("rr0-input-file")) input.build()
@@ -2373,7 +2378,6 @@ export class CaseEditorElement extends HTMLElement {
    * edited, and loaded when the table is first unfolded. A witness opens that reading in the editor.
    */
   private compareReadings(session: CaseSession): void {
-    ReadingsComparisonElement.register()
     const table = this.byId("readings-comparison") as ReadingsComparisonElement
     table.toggleAttribute("data-filtered", !this.kindsShown.has("reading"))
     const rowsOf = (): ComparedReading[] => session.tracks.flatMap((track, index) => {
@@ -2400,7 +2404,6 @@ export class CaseEditorElement extends HTMLElement {
    * case's player does: an observation opens its own weighing, in its Summary.
    */
   private weighHypotheses(session: CaseSession): void {
-    HvsElement.register()
     const panel = this.byId("hvs") as HvsElement
     panel.toggleAttribute("data-filtered", !this.kindsShown.has("reading"))
     panel.show({
@@ -2449,7 +2452,6 @@ export class CaseEditorElement extends HTMLElement {
    * ScenarioSweepElement), under the events: the readings kept are added to the case as readings of the accounts they read.
    */
   private sweepScenarios(session: CaseSession): void {
-    ScenarioSweepElement.register()
     const panel = this.byId("scenario-sweep") as ScenarioSweepElement
     panel.show({
       caseJson: () => session.json,
