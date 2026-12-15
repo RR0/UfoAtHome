@@ -16,9 +16,26 @@ const witness = (): Sighting => {
 }
 
 describe("GazeFollow", () => {
-  test("is the keyframes' look when nothing says where the phenomenon is: an account replayed as it is", () => {
+  test("is the keyframes' look where it is said along the way, with nothing else on show: an account replayed as it is", () => {
     const sighting = witness()
     expect(resolveObserverPoseAt(sighting, 5000)?.headingDeg).toBeCloseTo(300, 6)
+    expect(resolveObserverPoseAt(sighting, 5000)?.pitchDeg).toBeCloseTo(5, 6)
+  })
+
+  test("follows the phenomenon where the account has it when only where it began was looked at, keeping it framed as it was then", () => {
+    const sighting = Sighting.create()
+    sighting.observerTrack.addKeyframe(0, { lat: 45, lng: 3, elevationM: 0, headingDeg: 225, pitchDeg: 35, fovDeg: 60 })
+    sighting.timeline.addKeyframe(0, [{ sourceId: "phenomenon", shape: { kind: "oval", bounds: { x: 0, y: 0, width: 10, height: 10 }, aim: { azimuthDeg: 225, altitudeDeg: 35 } } as unknown as Shape }])
+    sighting.timeline.addKeyframe(120000, [{ sourceId: "phenomenon", shape: { kind: "oval", bounds: { x: 0, y: 0, width: 10, height: 10 }, aim: { azimuthDeg: 135, altitudeDeg: 45 } } as unknown as Shape }])
+    expect(resolveObserverPoseAt(sighting, 60000)?.headingDeg).toBeCloseTo(225, 6)
+    sighting.events = [{ type: "event", eventType: "follow", who: RecordingActors.observerId(sighting), t: 0, until: 120000, params: { target: "phenomenon" } }]
+    const aim = sighting.timeline.getInterpolatedShapeAt(60000, "phenomenon")!.aim!
+    const pose = resolveObserverPoseAt(sighting, 60000)!
+    expect(pose.headingDeg).toBeCloseTo(aim.azimuthDeg, 6)
+    expect(pose.pitchDeg).toBeCloseTo(aim.altitudeDeg, 6)
+    expect(aim.azimuthDeg).toBeLessThan(220)
+    // The recorded look is left as it is.
+    expect(resolveRecordedPoseAt(sighting, 60000)?.headingDeg).toBeCloseTo(225, 6)
   })
 
   test("carries the look onto what a reading says was there, keeping the framing the keyframes gave", () => {

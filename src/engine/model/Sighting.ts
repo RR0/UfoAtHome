@@ -481,7 +481,7 @@ export class Sighting {
   /**
    * Where what a phenomenon of the account is said to be stands in the witness's sky at `t`, by whoever draws it: the body of the reading
    * on show that explains it, which the witness's eyes then follow where the recording says they followed the phenomenon (see followedAt). Not part of the recording; absent, a followed phenomenon is where the account has it, and
-   * the look is the keyframes'.
+   * the eyes follow that (see followed).
    */
   gazeTarget?: (phenomenon: string, t: number) => { azimuthDeg: number, altitudeDeg: number } | undefined
 
@@ -880,15 +880,49 @@ function framingOf(sighting: Sighting, event: RecordingEventJson, phenomenon: st
   return framing
 }
 
+/** The framing of each follow event of an account followed by its own directions, by event (see ownFramingOf). */
+const ownFramings = new WeakMap<RecordingEventJson, { headingDeg: number, pitchDeg: number } | undefined>()
+
 /**
- * The pose with the witness's look carried onto what the reading on show says they were following (see followedAt, Sighting.gazeTarget):
+ * How the witness framed what they followed, where nothing else is said to stand for it and their look is said only once over the event
+ * (where it begins, or at its single keyframe): a witness who said where they first saw it and that they followed it keeps it where they
+ * first had it. Undefined where the look is said along the way (Saint-Lô, Valensole): those keyframes are the look, which is not replaced.
+ */
+function ownFramingOf(sighting: Sighting, event: RecordingEventJson, phenomenon: string): { headingDeg: number, pitchDeg: number } | undefined {
+  if (ownFramings.has(event)) return ownFramings.get(event)
+  const until = event.until ?? sighting.observerTrack.duration
+  const said = sighting.observerTrack.allKeyframes.map(keyframe => keyframe.t).filter(t => t >= event.t && t <= until)
+  // Where the look is said along the way, it is said: the keyframes are it, and nothing is followed in their place.
+  if (said.length > 1) {
+    ownFramings.set(event, undefined)
+    return undefined
+  }
+  let east = 0, north = 0, pitch = 0, count = 0
+  for (const t of said.length > 0 ? said : [event.t]) {
+    const pose = sighting.observerTrack.getInterpolatedPoseAt(t)
+    const aim = sighting.timeline.getInterpolatedShapeAt(t, phenomenon)?.aim
+    if (pose?.headingDeg === undefined || !aim) continue
+    const gap = (pose.headingDeg - aim.azimuthDeg) * Math.PI / 180
+    east += Math.sin(gap)
+    north += Math.cos(gap)
+    pitch += (pose.pitchDeg ?? 0) - aim.altitudeDeg
+    count++
+  }
+  const framing = count === 0 ? undefined : { headingDeg: Math.atan2(east, north) * 180 / Math.PI, pitchDeg: pitch / count }
+  ownFramings.set(event, framing)
+  return framing
+}
+
+/**
+ * The pose with the witness's look carried onto what the reading on show says they were following (see followedAt, Sighting.gazeTarget), or,
+ * with no reading on show, onto where the account has it, framed as the witness said they framed it (see ownFramingOf):
  * turned by how far that stands from where the account has the phenomenon, so that the framing the keyframes gave is kept. A witness who
  * followed a sphere climbing in a spiral does not go on turning their head round a balloon that climbs straight up (Cussac, Stéphane
  * Baron's reading). The keyframes' own pose where nothing is followed, where the account has no direction for the phenomenon then, or
  * where nothing is said to stand for it.
  */
 function followed(sighting: Sighting, t: number, pose: ObserverPose): ObserverPose {
-  if (followingGaze || !sighting.gazeTarget || pose.headingDeg === undefined) return pose
+  if (followingGaze || pose.headingDeg === undefined) return pose
   const follow = followedAt(sighting, t)
   if (!follow) return pose
   // Both read with the look the keyframes give: a shape drawn on the screen has its direction worked out from the pose, and with the
@@ -897,8 +931,14 @@ function followed(sighting: Sighting, t: number, pose: ObserverPose): ObserverPo
   let target: { azimuthDeg: number, altitudeDeg: number } | undefined
   followingGaze = true
   try {
-    framing = framingOf(sighting, follow.event, follow.phenomenon)
-    target = framing ? sighting.gazeTarget(follow.phenomenon, t) : undefined
+    if (sighting.gazeTarget) {
+      framing = framingOf(sighting, follow.event, follow.phenomenon)
+      target = framing ? sighting.gazeTarget(follow.phenomenon, t) : undefined
+    } else {
+      // Nothing else on show: the eyes follow the phenomenon where the account has it.
+      framing = ownFramingOf(sighting, follow.event, follow.phenomenon)
+      target = framing ? sighting.timeline.getInterpolatedShapeAt(t, follow.phenomenon)?.aim : undefined
+    }
   } finally {
     followingGaze = false
   }

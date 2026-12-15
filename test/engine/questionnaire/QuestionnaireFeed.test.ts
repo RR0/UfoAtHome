@@ -73,6 +73,10 @@ describe("QuestionnaireFeed", () => {
     const heading = provenance.at("observerTrack.keyframes.0.pose.headingDeg")!
     expect(heading.basis).toBe("derived")
     expect(qt.segments[heading.source!.said!.segment]).toMatchObject({ field: "Q9" })
+    // Their eyes follow it while it lasts, once only however many times the answers are fed.
+    QuestionnaireFeed.apply(recording, qt, await template(), "interview-qt")
+    expect((plain as { events: unknown[] }).events).toEqual([{ type: "event", eventType: "follow", who: "observer", t: 0, until: 10000, params: { target: "phenomenon" } }])
+    expect((recording as { events: unknown[] }).events).toHaveLength(1)
   })
 
   it("gives a new case, with no view yet, the view the witness's answers give", async () => {

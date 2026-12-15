@@ -4416,8 +4416,9 @@ export class SceneElement extends HTMLElement {
     const interpretation = this.interpretationShown
     const sighting = this.ufoElement.sighting
     // A witness looks where the reading on show puts what they followed (see followedAt): over their account as over a reading's own file.
-    // An account showing its own interpretation is the witness's own look.
-    sighting.gazeTarget = sighting.account && interpretation === sighting.interpretation ? undefined : this.gazeTargetAt
+    // An account showing its own interpretation, or none, is the witness's own look: the eyes then follow the phenomenon where the account
+    // has it (see followed).
+    sighting.gazeTarget = !interpretation || (sighting.account && interpretation === sighting.interpretation) ? undefined : this.gazeTargetAt
     let states: BodyState[] = []
     let readings: ConfrontationReading[] = []
     const ground = this.sceneRenderer.bodyGround

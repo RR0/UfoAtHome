@@ -1,3 +1,4 @@
+import { RecordingActors } from "../events/RecordingActors.js"
 import type { InterviewJson } from "../persistence/interviewJson.js"
 import type { StatedValue, ValueSource } from "../persistence/Provenance.js"
 import { QuestionnaireImport } from "../persistence/QuestionnaireImport.js"
@@ -14,6 +15,8 @@ export interface QuestionnaireFed {
 type Recording = Record<string, unknown> & {
   timeline?: { keyframes?: { t: number, shapes?: { sourceId: string, shape: Record<string, unknown> }[] }[] }
   observerTrack?: { keyframes?: { t: number, pose?: Record<string, unknown> }[] }
+  observer?: { id?: string }
+  events?: { type: string, eventType: string, who?: string, t: number, until?: number, params?: Record<string, unknown> }[]
 }
 
 /**
@@ -24,7 +27,8 @@ type Recording = Record<string, unknown> & {
  * azimuth, a height in degrees). An answer it cannot read as such (a landmark, "twice as high as the steeple") sets nothing: it stays in the
  * interview, for whoever reconstructs the scene to read.
  *
- * The witness's view is turned where they saw the phenomenon begin, worked out from their answers ("derived").
+ * The witness's view is turned where they saw the phenomenon begin, worked out from their answers ("derived"), and follows it while it lasts
+ * (a `follow` event of the observer, unless the recording already has one).
  *
  * The phenomenon is the first the recording draws; a recording that draws none is given one, its size assumed (a witness seldom gives one that a form
  * can read), seen where the answers say.
@@ -102,6 +106,12 @@ export class QuestionnaireFeed {
           const looked = (value: number): StatedValue<number> => ({ value, basis: "derived", rationale: `looking where the phenomenon was at the beginning: ${startAim.said}`, source: startAim.source })
           set(`observerTrack.keyframes.${index}.pose.headingDeg`, startAim.value.azimuthDeg, startAim.field, () => { start.pose!.headingDeg = looked(startAim.value.azimuthDeg) })
           set(`observerTrack.keyframes.${index}.pose.pitchDeg`, startAim.value.altitudeDeg, startAim.field, () => { start.pose!.pitchDeg = looked(startAim.value.altitudeDeg) })
+        }
+        // And their eyes follow it while it lasts, as anyone's do: the reading then keeps it in view, from where it began to where it went.
+        const who = recording.observer?.id ?? RecordingActors.ANONYMOUS_OBSERVER
+        const events = recording.events ??= []
+        if (!events.some(event => event.eventType === "follow" && event.who === who)) {
+          events.push({ type: "event", eventType: "follow", who, t: 0, until: (seconds ?? 10) * 1000, params: { target: QuestionnaireFeed.PHENOMENON } })
         }
       }
       if (endAim) {
