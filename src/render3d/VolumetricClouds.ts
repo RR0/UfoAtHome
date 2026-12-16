@@ -201,7 +201,7 @@ varying vec3 vCloudDirection;
 uniform sampler3D noiseMap;
 // The rounded bumps a cloud's edges are carved with (see buildCloudDetailBytes).
 uniform sampler3D detailMap;
-uniform vec3 sunDir, sunColor, ambientColor, hazeColor;
+uniform vec3 sunDir, sunColor, ambientColor, skyRadiance;
 uniform vec3 offsetM, seedOffset;
 uniform vec3 localCenter, localSize;
 uniform float localRotation;
@@ -306,7 +306,8 @@ vec2 clipLocal(vec3 dir, vec2 interval) {
 // full cloud, and past the rim it is nothing. The layer's deck carves the same rim out (see
 // holeCenter), so the two meet without summing.
 // fine: how the edges are carved, see carved below.
-float densityAt(vec3 p, float fine) {
+float densityAt(vec3 p, float fine, out float column) {
+  column = 0.0;
   float alt = altitude(p);
   float h = (alt - baseM) / thicknessM;
   if (h <= 0.0 || h >= 1.0 || (coverage <= 0.0 && localSize.x <= 0.0)) return 0.0;
@@ -435,6 +436,11 @@ float densityAt(vec3 p, float fine) {
   mask = mix(mask, 1.0, smoothstep(0.92, 1.0, coverage));
   mask = mix(mask, max(coverage, core), distant);
   float top = mix(0.45 + 0.55 * billow + crest, 0.96 + crest * 0.2, flatness);
+  // Full cover fills the mask, but the water above each sample still varies.
+  // Estimate its column from the same drifting field, billows and evolving edges
+  // as the cloud itself. No extra texture reads. Unresolved variations fade away.
+  float water = mix(0.5, weather, 1.0 - distant) + 1.5 * (billow - 0.5) + 3.0 * carved;
+  column = max(0.0, top - h) * mix(0.2, 1.0, smoothstep(0.0, 1.0, water));
   float profile = smoothstep(0.0, 0.09, h) * (1.0 - smoothstep(top - 0.22, top, h));
   // Thinning outwards from the cloud's edge, and thinner the higher: a cloud's top is where it grows, and is hard.
   float veil = reach > 0.0 ? smoothstep(-edge - reach, 0.0, over) : 0.0;
@@ -456,6 +462,10 @@ float densityAt(vec3 p, float fine) {
   float full = smoothstep(0.0, mix(0.5, 0.9, thinness), shape);
   float body = mix(full * mix(full, 1.0, thinness), shape, distant);
   return max(veil, body * mix(0.4, 1.0, h) * density * mix(1.0, 0.35, thinness));
+}
+float densityAt(vec3 p, float fine) {
+  float unused;
+  return densityAt(p, fine, unused);
 }
 float densityAt(vec3 p) { return densityAt(p, 1.0); }
 // What only the drawn deck needs, not the phenomena's own reading of the field (see cloudTransmissionShader).
@@ -584,7 +594,19 @@ void main() {
   // stays dark.
   float cosSun = dot(dir, sunDir);
   float phase = mix(0.64 / pow(1.36 - 1.2 * cosSun, 1.5), 0.91 / pow(1.09 + 0.6 * cosSun, 1.5), 0.3);
+  // An unbroken, optically thick deck receives the beam on its horizontal
+  // surface. Use this estimate for its underside, fading it out as the eye
+  // rises into the layer. From above, keep the sunlit edges and shadows, as
+  // for isolated masses and decks with explicit openings.
+  float depth = EXTINCTION * density * thicknessM * mix(1.0, 0.35, thinness);
+  float sheet = localSize.x > 0.0 || holeCount > 0 ? 0.0 :
+    smoothstep(0.92, 1.0, coverage) * smoothstep(3.0, 10.0, depth)
+    * (1.0 - smoothstep(baseM, baseM + 0.5 * thicknessM, eyeM));
   float t = start;
+  // Never retrace a stretch already sampled in short steps. At grazing angles half
+  // a stride can exceed four such steps: backing up that far after each probe
+  // would keep the ray at the base until it ran out of steps, leaving a clear band.
+  float refinedUntil = start;
   bool inCloud = even <= SHORT_STEP_M;
   int clear = 0;
   for (int i = 0; i < MARCH_STEPS; i++) {
@@ -593,7 +615,7 @@ void main() {
       if (densityAt(dir * (t + 0.5 * stride), 2.0) > 0.0) {
         inCloud = true;
         clear = 0;
-        t = max(start, t - 0.5 * stride);
+        t = max(refinedUntil, t - 0.5 * stride);
       } else {
         t += stride;
         stride = min(even, max(450.0, 0.04 * t));
@@ -603,13 +625,15 @@ void main() {
     // A thin cloud has no edge to find within a few metres: its steps are as much longer as it is thinner.
     float ds = min(even, max(SHORT_STEP_M, t * 0.004) * (1.0 + 1.5 * thinness));
     vec3 p = dir * (t + 0.5 * ds);
-    float d = densityAt(p, 1.0);
+    float column;
+    float d = densityAt(p, 1.0, column);
     // Through a cloud's veil, which changes over hundreds of metres and not tens, steps three times as long.
     bool veiled = d > 0.001 && d <= VEIL_DENSITY;
     if (veiled) ds = min(even, 3.0 * ds);
     t += ds;
     if (d <= 0.001) {
       if (++clear >= 4 && even > SHORT_STEP_M) {
+        refinedUntil = t;
         inCloud = false;
         stride = min(even, max(450.0, 0.04 * t));
       }
@@ -638,8 +662,9 @@ void main() {
     vec3 direct = sunColor * sunUp * (0.5 * phase + 0.67);
     vec3 shown = skylight * mix(1.0, 0.32, darkness) + towns;
     float sunDepth = 2.0 / EXTINCTION;
-    // A veil is lit through: what it holds between a sample and the Sun stops next to nothing, and is not marched.
-    if (veiled) sunDepth = 0.0;
+    // A veil stops next to nothing. A closed sheet uses the column below
+    // instead of the five probes, which cannot reach its top at low Sun.
+    if (sheet == 1.0 || veiled) sunDepth = 0.0;
     else if (dot(direct, vec3(0.2126, 0.7152, 0.0722)) > 0.01 * dot(shown, vec3(0.2126, 0.7152, 0.0722))) {
       // What the cloud holds between the sample and the Sun: five steps, each twice the one before, to one and a half times the cloud's
       // thickness, the two nearest read with the cloud's bumps (what shades a hollow between two of them is the bump beside it), the
@@ -662,6 +687,14 @@ void main() {
     // give a thick cloud facing the Sun 0.85 of a white wall's light, a cumulus' albedo.
     float sunTau = sunDepth * EXTINCTION;
     vec3 lit = skylight + sunColor * sunUp * (0.5 * phase * exp(-sunTau) + 0.67 / (1.0 + 0.1125 * sunTau));
+    // A low Sun delivers little flux to a horizontal deck. The diffuse
+    // illumination is the whole sky, weighted by incidence, even at sunrise.
+    // The column above the sample attenuates both on their way to the base.
+    if (sheet > 0.0) {
+      float incident = max(0.0, dot(sunDir, up));
+      vec3 down = skyRadiance + sunColor * (sunUp * incident * 0.67);
+      lit = mix(lit, down / (1.0 + 0.1125 * depth * column), sheet);
+    }
     // What the air between takes of the sample: its light is replaced, with the distance, by the air's own, which is the light of
     // the sky seen in that direction behind it (the same air, lit the same way, and near the horizon as much of it as the eye can see
     // through). So a far cloud is not painted with a colour of haze, which was one colour all round the horizon and never the sky's
@@ -895,7 +928,7 @@ float transmissionAt(vec3 dir, float distanceM) {
   }
   return transmission;
 }`
-  const names = /\b(noiseMap|sunDir|sunColor|ambientColor|hazeColor|offsetM|seedOffset|localCenter|localSize|localRotation|lens|lensPlates|evolution|thinness|baseM|thicknessM|eyeM|coverage|sizeM|density|darkness|flatness|SLICE|EXTINCTION|LENS_DENSITY|CARVE|CARVE_FINE|CARVE_MOST|DETAIL_MEAN|FAR_GAP_MEAN|FAR_GAP_SEEN|VEIL_REACH|VEIL_DENSITY|GATHERING|detailMap|MAX_HOLES|holeCount|holeCenter|holeSize|holeRotation|R|roots|altitude|coverageThreshold|localCoords|ellipsoidRadius|clipLocal|densityAt|transmissionAt)\b/g
+  const names = /\b(noiseMap|sunDir|sunColor|ambientColor|skyRadiance|offsetM|seedOffset|localCenter|localSize|localRotation|lens|lensPlates|evolution|thinness|baseM|thicknessM|eyeM|coverage|sizeM|density|darkness|flatness|SLICE|EXTINCTION|LENS_DENSITY|CARVE|CARVE_FINE|CARVE_MOST|DETAIL_MEAN|FAR_GAP_MEAN|FAR_GAP_SEEN|VEIL_REACH|VEIL_DENSITY|GATHERING|detailMap|MAX_HOLES|holeCount|holeCenter|holeSize|holeRotation|R|roots|altitude|coverageThreshold|localCoords|ellipsoidRadius|clipLocal|densityAt|transmissionAt)\b/g
   return (definitions + body).replace(names, name => prefix + name)
 }
 
@@ -926,7 +959,7 @@ export class VolumetricCloudLayer {
       noiseMap: { value: texture },
       detailMap: { value: detail },
       sunDir: { value: new Vector3(0, 1, 0) }, sunColor: { value: new Color(1, 1, 1) },
-      ambientColor: { value: new Color(0.4, 0.45, 0.5) }, hazeColor: { value: new Color(0.5, 0.6, 0.7) },
+      ambientColor: { value: new Color(0.4, 0.45, 0.5) }, skyRadiance: { value: new Color(0.5, 0.6, 0.7) },
       offsetM: { value: new Vector3() }, seedOffset: { value: new Vector3() }, evolution: { value: 0 }, thinness: { value: 0 },
       localCenter: { value: new Vector3() }, localSize: { value: new Vector3() }, localRotation: { value: 0 },
       lens: { value: 0 }, lensPlates: { value: 1 },

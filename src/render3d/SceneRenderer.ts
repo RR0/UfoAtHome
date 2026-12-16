@@ -10378,7 +10378,14 @@ export class SceneRenderer {
     const ambient = new Color(groundColor[0] + LIGHTNING_COLOR.r * flash, groundColor[1] + LIGHTNING_COLOR.g * flash, groundColor[2] + LIGHTNING_COLOR.b * flash)
     // The layered decks are not scaled by the height of the source: a cloud's side faces it, and
     // only the Earth's curve takes a low Sun from it (see LayeredCloudSystem.sunVisibility).
-    this.layeredClouds?.setLighting(direction.clone(), new Color(r, g, b), ambient, ambient)
+    if (this.layeredClouds) {
+      // The clear sky integrated over the hemisphere, independent of the light
+      // measured under this very cloud. Keep lightning in both ambient terms.
+      const sky = this.scatteredSky?.ambient?.skyIrradiance
+      const diffuse = sky ? new Color(sky[0] / Math.PI + LIGHTNING_COLOR.r * flash,
+        sky[1] / Math.PI + LIGHTNING_COLOR.g * flash, sky[2] / Math.PI + LIGHTNING_COLOR.b * flash) : ambient
+      this.layeredClouds.setLighting(direction.clone(), new Color(r, g, b), ambient, diffuse)
+    }
     this.layeredClouds?.setLightFromBelow(this.townsUnderClouds(), this.townsAround?.cloudTable())
     const level = Math.max(0, direction.y)
     for (const deck of decks) {

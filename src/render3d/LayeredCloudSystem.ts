@@ -194,8 +194,9 @@ export class LayeredCloudSystem {
   }
 
   /** `sunlight` is the Sun's colour on a surface facing it, NOT scaled by its altitude: each deck
-   * takes from it what its own height sees (see sunVisibility). */
-  setLighting(direction: Vector3, sunlight: Color, ambient: Color, haze: Color): void {
+   * takes from it what its own height sees (see sunVisibility). skyRadiance is
+   * the diffuse irradiance divided by π for a horizontal cloud layer. */
+  setLighting(direction: Vector3, sunlight: Color, ambient: Color, skyRadiance: Color): void {
     const sunAltitudeDeg = Math.asin(Math.max(-1, Math.min(1, direction.y / Math.max(1e-9, direction.length())))) * 180 / Math.PI
     for (const deck of this.decks.values()) {
       const uniforms = deck.volume?.uniforms ?? deck.uniforms!
@@ -204,7 +205,7 @@ export class LayeredCloudSystem {
       uniforms.sunColor.value.copy(sunlight)
       if (!deck.volume) uniforms.sunColor.value.multiplyScalar(LayeredCloudSystem.sunVisibility(sunAltitudeDeg, deck.layer.baseM))
       uniforms.ambientColor.value.copy(ambient)
-      deck.volume?.uniforms.hazeColor.value.copy(haze)
+      deck.volume?.uniforms.skyRadiance.value.copy(skyRadiance)
     }
   }
 
