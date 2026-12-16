@@ -69,11 +69,10 @@ export const caseCss = `
   color: var(--rr0-button-fg, var(--btn-fg)); cursor: pointer;
 }
 .icon-btn:hover, .icon-btn:focus-visible { background: var(--rr0-button-hover, var(--btn-hover)); }
-.icon-btn[aria-expanded="true"], .icon-btn[aria-pressed="false"] { background: var(--rr0-button-on, var(--btn-on)); }
-/* Lit while the analysis is shown, as a switch is: the history's own button is lit when the history is put away. */
-.analysis-btn[aria-pressed="false"] { background: var(--rr0-button-bg, var(--btn-bg)); }
-.analysis-btn:is(:hover, :focus-visible) { background: var(--rr0-button-hover, var(--btn-hover)); }
-.analysis-btn[aria-pressed="true"] { background: var(--rr0-button-on, var(--btn-on)); }
+/* Lit while what it shows is shown, the history as the analysis (dicté 2026-12-16 : « les états des icônes ne sont pas cohérents »): the
+   history's button was lit when the history was put away, the analysis's when it was shown. */
+.icon-btn[aria-expanded="true"], .icon-btn[aria-pressed="true"] { background: var(--rr0-button-on, var(--btn-on)); }
+.icon-btn[aria-pressed]:is(:hover, :focus-visible) { background: var(--rr0-button-hover, var(--btn-hover)); }
 .case-analysis[hidden], .open-events[hidden] { display: none; }
 .case-summary { margin: 0; font-size: 15px; line-height: 1.5; opacity: .85; }
 .case-summary[hidden] { display: none; }
@@ -86,10 +85,7 @@ export const caseCss = `
   border-radius: 999px; background: transparent; color: inherit; font: 13px/1.4 var(--rr0-sans, system-ui, sans-serif); }
 .events-search[hidden], .events-none[hidden] { display: none; }
 .events-none { margin: 0 0 10px; font: 13px/1.4 var(--rr0-sans, system-ui, sans-serif); opacity: .7; }
-/* Lit when grouping, as a switch is: not the history's own button, which is lit when the history is put away. */
-#group-readings[aria-pressed="false"] { background: var(--rr0-button-bg, var(--btn-bg)); }
-#group-readings:is(:hover, :focus-visible) { background: var(--rr0-button-hover, var(--btn-hover)); }
-#group-readings[aria-pressed="true"] { background: var(--rr0-button-on, var(--btn-on)); }
+/* Lit when grouping, as every switch of the case is (see .icon-btn[aria-pressed]). */
 #group-readings[hidden], #share[hidden] { display: none; }
 .events-heading { display: flex; align-items: center; gap: 6px; margin: 0; font: 600 12px/1.4 var(--rr0-sans, system-ui, sans-serif); letter-spacing: .08em; text-transform: uppercase; opacity: .7; }
 .events-icon { display: inline-flex; }
