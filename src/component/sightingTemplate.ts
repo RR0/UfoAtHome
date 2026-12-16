@@ -335,6 +335,12 @@ export const css = `${EditorTheme.CHOICE_LABELS}
 .scene-controls button:hover, .scene-controls button:focus-visible {
   background: var(--rr0-button-hover, var(--pop-fill-hover));
 }
+/* Lit, it stays lit under the pointer, or one could not tell whether what is pointed at is on: its glyph takes the ring's colour instead. */
+.scene-controls button[aria-pressed="true"]:is(:hover, :focus-visible),
+.info-btn:is([aria-expanded="true"], [aria-pressed="true"]):is(:hover, :focus-visible) {
+  background: var(--rr0-button-on, var(--pop-on));
+  color: var(--rr0-button-ring, var(--pop-tag));
+}
 /* Same trap as elsewhere: a rule setting display outranks the UA sheet's [hidden]. */
 .edit-link[hidden] {
   display: none;

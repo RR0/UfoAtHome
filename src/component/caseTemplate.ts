@@ -54,9 +54,9 @@ export const caseCss = `
 :host { display: block; color: var(--rr0-ink, inherit); container-type: inline-size; }
 /* The buttons' own colours, light and dark, the very ones an observation's popups are drawn with (see sightingTemplate's --pop-*): a page
    that gives its own (--rr0-button-bg, -fg, -border, -hover, -on, -ring, inherited from anywhere, :root included) has them win. */
-:host { --btn-bg: #f2f2f2; --btn-fg: #222; --btn-border: #ccc; --btn-hover: #e4e4e4; --btn-on: #dbe6f7; --btn-ring: #9bb6e0; }
+:host { --btn-bg: #f2f2f2; --btn-fg: #222; --btn-border: #ccc; --btn-hover: #e4e4e4; --btn-on: #dbe6f7; --btn-ring: #9bb6e0; --btn-on-ink: #1a5fb4; }
 @media (prefers-color-scheme: dark) {
-  :host { --btn-bg: #2c2e33; --btn-fg: #e6e6e6; --btn-border: #4a4c52; --btn-hover: #3a3d43; --btn-on: #274066; --btn-ring: #4f7bc4; }
+  :host { --btn-bg: #2c2e33; --btn-fg: #e6e6e6; --btn-border: #4a4c52; --btn-hover: #3a3d43; --btn-on: #274066; --btn-ring: #4f7bc4; --btn-on-ink: #8cb8ff; }
 }
 .case-head { display: grid; gap: 6px; margin: 0 0 12px; }
 .case-bar { display: flex; align-items: baseline; gap: 10px; }
@@ -74,7 +74,10 @@ export const caseCss = `
 /* Lit while what it shows is shown, the history as the analysis (dicté 2026-12-16 : « les états des icônes ne sont pas cohérents »): the
    history's button was lit when the history was put away, the analysis's when it was shown. */
 .icon-btn[aria-expanded="true"], .icon-btn[aria-pressed="true"] { background: var(--rr0-button-on, var(--btn-on)); }
-.icon-btn[aria-pressed]:is(:hover, :focus-visible) { background: var(--rr0-button-hover, var(--btn-hover)); }
+/* Lit, it stays lit under the pointer (dicté 2026-12-16 : « sinon on ne sait plus si ce qu'on survole est déjà activé ou pas »): its glyph
+   takes the ring's colour instead. */
+.icon-btn:is([aria-expanded="true"], [aria-pressed="true"]):is(:hover, :focus-visible) { background: var(--rr0-button-on, var(--btn-on));
+  color: var(--rr0-button-ring, var(--btn-on-ink)); }
 .case-analysis[hidden], .open-events[hidden] { display: none; }
 .case-summary { margin: 0; font-size: 15px; line-height: 1.5; opacity: .85; }
 .case-summary[hidden] { display: none; }

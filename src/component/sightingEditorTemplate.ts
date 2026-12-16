@@ -1140,10 +1140,13 @@ input.invalid {
   line-height: 1;
 }
 /* Lit while on, as every switch is: filled, not ringed. */
-.scene-controls button[aria-pressed="true"] {
+.scene-controls button[aria-pressed="true"],
+.scene-controls button[aria-pressed="true"]:hover {
   background: light-dark(#dbe6f7, #274066);
   border-color: light-dark(#9bb6e0, #4f7bc4);
 }
+/* Lit, it stays lit under the pointer: its glyph changes instead. */
+.scene-controls button[aria-pressed="true"]:is(:hover, :focus-visible) { color: light-dark(#1a5fb4, #8cb8ff); }
 .scene-controls input[type="range"] {
   width: 5.5em;
   margin: 0;

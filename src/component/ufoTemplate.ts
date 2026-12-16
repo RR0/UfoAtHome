@@ -1315,6 +1315,8 @@ canvas[data-cursor="rotate"] {
   background-image: linear-gradient(rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.2));
   color: #fff;
 }
+/* Lit, it stays its blue under the pointer: its glyph changes instead. */
+.corner-buttons button[aria-pressed="true"]:is(:hover, :focus-visible) { background-image: none; color: #bfe0ff; }
 /* A player with no room for everything (see UfoElement.fitControls): the buttons fold behind a
    chevron, the fullscreen button staying in sight; unfolded, they take the row over from the play
    button, the sound and the time, which come back when it is folded again. */
