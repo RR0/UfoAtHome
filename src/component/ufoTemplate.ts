@@ -1472,6 +1472,9 @@ canvas[data-cursor="rotate"] {
   backdrop-filter: blur(6px);
   color: #fff;
   font-size: 0.9em;
+  /* Its own controls drawn for the dark panel they are on, whatever the page's scheme: drawn for a light page, an unticked box was a
+     plain white square, which a reader took for a bullet and not for the switch the rest of the menu waits on (Opera, issue 1). */
+  color-scheme: dark;
 }
 .viewing-menu[hidden] {
   display: none;
@@ -1482,12 +1485,22 @@ canvas[data-cursor="rotate"] {
   gap: 0.5em;
   white-space: nowrap;
 }
-.viewing-row:has(input:disabled) {
+.viewing-row:has(input:disabled, select:disabled) {
   opacity: 0.55;
 }
+/* The switch the rest waits on: a box, larger than the text beside it, and its line a single target that is clicked rather than selected. */
+.viewing-row:has(input[type="checkbox"]) {
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
 .viewing-row input[type="checkbox"] {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
   margin: 0;
   accent-color: #f03;
+  cursor: pointer;
 }
 .viewing-row input[type="number"] {
   font-size: 13px;
