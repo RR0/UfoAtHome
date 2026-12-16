@@ -16,6 +16,12 @@ jobs:
         os: [ubuntu-latest, windows-latest, macos-latest]
         # package.json's floor, and what Netlify builds the site with (netlify.toml).
         node: [20, 22]
+        # One macOS job, not two: GitHub's macOS runners were short, and both jobs waited 15 minutes for one, then were cancelled
+        # ("not acquired by Runner of type hosted", 2026-12-15 and 16) with no step run. The Mac is where this is written and tested
+        # before each release; one clean install on it is enough here.
+        exclude:
+          - os: macos-latest
+            node: 20
     runs-on: ${{ matrix.os }}
     env:
       # Shared runners are two to three times slower than the machine the CPU-time budgets were set
