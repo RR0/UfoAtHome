@@ -1,3 +1,5 @@
+import { RollingTerrain } from "../../../src/render3d/terrain/RollingTerrain.js"
+import { localMetersToGeo } from "../../../src/render3d/terrain/GeoProjection.js"
 import { describe, expect, it } from "vitest"
 import type { MeshLambertMaterial } from "three"
 import { buildTerrainMesh } from "../../../src/render3d/terrain/TerrainMeshBuilder.js"
@@ -189,5 +191,66 @@ describe("buildTerrainMesh and a source with a finer ground", () => {
       }
     }
     expect(inPond).toBeGreaterThan(0)
+  })
+})
+
+describe("rolling ground", () => {
+  const origin = { lat: OBSERVER_LAT, lng: OBSERVER_LNG }
+  const route = [origin, localMetersToGeo(4800, 0, origin.lat, origin.lng)]
+  async function ground(x: number, z: number, radius = 900) {
+    const p = localMetersToGeo(x, z, origin.lat, origin.lng)
+    return (await buildTerrainMesh(p.lat, p.lng, providers, radius, { route })).mesh
+  }
+
+  it("preserves shared triangles across a long drive, turns and reversals", async () => {
+    let previous = await ground(0, 0)
+    let lastX = 0
+    for (const x of [...Array.from({ length: 32 }, (_, i) => (i + 1) * 150), 4650, 4500]) {
+      const next = await ground(x, 0)
+      const old = previous.geometry.getAttribute("position")
+      const pos = next.geometry.getAttribute("position")
+      const side = Math.sqrt(pos.count)
+      const centre = Math.floor(pos.count / 2)
+      const step = old.getX(1) - old.getX(0)
+      const dx = x - lastX
+      const shift = Math.round((dx - 900 - old.getX(0)) / step)
+      for (const i of [centre, centre + 1, centre + side, centre + side + 1]) {
+        old.setY(i, i % 7)
+      }
+      expect(RollingTerrain.join(previous, next)).toBe(true)
+      for (const i of [centre, centre + 1, centre + side, centre + side + 1]) {
+        expect(pos.getX(i - shift) + dx).toBeCloseTo(old.getX(i), 3)
+        expect(pos.getY(i - shift)).toBe(old.getY(i))
+        expect(pos.getZ(i - shift)).toBeCloseTo(old.getZ(i), 4)
+      }
+      expect(Math.abs(pos.getX(0) + 900)).toBeLessThanOrEqual(step / 2 + 0.001)
+      lastX = x
+      previous = next
+    }
+    expect(RollingTerrain.join(previous, await ground(lastX, 155))).toBe(true)
+  })
+
+  it("keeps the absolute height under the wheels when the next survey has a different zero", async () => {
+    const first = await ground(0, 0)
+    first.position.y = 12
+    const elevation: ElevationProvider = {
+      async getElevationGrid(bounds, resolution) {
+        const grid = await providers.elevation.getElevationGrid(bounds, resolution)
+        grid.heights.fill(PLATEAU_M + 8)
+        return grid
+      }
+    }
+    const p = localMetersToGeo(-130, 95, origin.lat, origin.lng)
+    const { mesh } = await buildTerrainMesh(p.lat, p.lng, { ...providers, elevation }, 900, { route })
+    expect(RollingTerrain.join(first, mesh)).toBe(true)
+    const pos = mesh.geometry.getAttribute("position")
+    expect(mesh.position.y + pos.getY(Math.floor(pos.count / 2))).toBeCloseTo(12.01, 4)
+    expect(mesh.position.y + pos.getY(pos.count - Math.sqrt(pos.count))).toBeCloseTo(20.01, 4)
+  })
+
+  it("leaves a different scale or a distant seek alone", async () => {
+    const first = await ground(0, 0)
+    expect(RollingTerrain.join(first, await ground(0, 150, 1000))).toBe(false)
+    expect(RollingTerrain.join(first, await ground(1100, 0))).toBe(false)
   })
 })

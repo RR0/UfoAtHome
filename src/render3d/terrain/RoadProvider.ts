@@ -65,6 +65,8 @@ export type RoadKind = "motorway" | "dual" | "road" | "roundabout" | "slip"
  * draws a contemporary road differently from one the case file states, and says so.
  */
 export interface RoadProvider {
+  /** Indexed by the exact square saved with the terrain, independent of the current eye. */
+  readonly fixedPatches?: boolean
   /** Shown to the reader wherever these roads are (see ImageryProvider.attribution). */
   readonly attribution: string
   /** True when what comes back is today's network rather than the recording's own day. */

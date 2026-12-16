@@ -80,3 +80,31 @@ describe("EmitterLights", () => {
     expect(lights.brightestInSky).toBeUndefined()
   })
 })
+
+it("prepares a scheduled meteor's shadow once and keeps the same programs when it appears", () => {
+  const lights = new EmitterLights(new Group(), () => 1, {
+    halfExtentM: 50, depthHalfRangeM: 100, biasM: 0.1, normalBiasM: 0, mapSize: 1024
+  })
+  expect(lights.all).toHaveLength(0)
+  lights.prepareFar()
+  const reserved = lights.all
+  expect(reserved).toHaveLength(EmitterLights.FAR)
+  expect(reserved.every(light => light.intensity === 0)).toBe(true)
+  const shadow = reserved[0].shadow
+  expect(shadow.needsUpdate).toBe(true)
+  shadow.needsUpdate = false
+  lights.prepareFar()
+  lights.cast(new Vector3())
+  expect(shadow.autoUpdate).toBe(false)
+  expect(shadow.needsUpdate).toBe(false)
+  lights.set("meteors", [], [{ direction: new Vector3(0, 1, 0), lux: [1, 1, 1], sky: { altitudeDeg: 90, azimuthDeg: 0, magnitude: -12 } }])
+  lights.cast(new Vector3())
+  expect(shadow.autoUpdate).toBe(true)
+  expect(reserved[0].intensity).toBeGreaterThan(0)
+  expect(lights.all).toHaveLength(reserved.length)
+  lights.all.forEach((light, i) => expect(light).toBe(reserved[i]))
+  lights.set("meteors", [])
+  lights.cast(new Vector3())
+  expect(shadow.autoUpdate).toBe(false)
+  expect(reserved[0].intensity).toBe(0)
+})

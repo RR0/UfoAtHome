@@ -254,3 +254,30 @@ describe("SnapshotUpperAirProvider", () => {
     expect((await provider.between(SILLY, 0, 20_000)).status).toBe("failed")
   })
 })
+
+describe("frozen ground along a drive", () => {
+  const at = (x: number) => localMetersToGeo(x, 0, SILLY.lat, SILLY.lng)
+  const patch = (x: number) => ({ ...at(x), radiusM: 900 })
+
+  it("uses the same central patch in either direction, including seeks and a turn between the endpoints", async () => {
+    const centre = patch(450)
+    const index = new SnapshotPatches(Promise.resolve([patch(0), patch(300), centre, patch(900)]))
+    await index.ready
+    const route = [at(0), at(900), at(100)]
+    for (const point of [at(900), at(0), at(75), at(225), at(700)]) {
+      expect(index.forRoute(point.lat, point.lng, route)).toBe(centre)
+    }
+    const outside = at(1200)
+    expect(index.forRoute(outside.lat, outside.lng, route)).toEqual(patch(900))
+    expect(index.forRoute(SILLY.lat, SILLY.lng, [at(0), outside])).toEqual(patch(0))
+  })
+
+  it("keeps the nearest patch for flights, mixed scales and drives reaching the fading edge", async () => {
+    for (const other of [{ ...patch(500), flying: true }, { ...patch(500), radiusM: 1200 }, patch(650), { ...patch(500), far: true }]) {
+      const first = patch(0)
+      const index = new SnapshotPatches(Promise.resolve([first, other]))
+      await index.ready
+      expect(index.forRoute(first.lat, first.lng, [at(0), at(1000)])).toBe(first)
+    }
+  })
+})

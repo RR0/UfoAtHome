@@ -11,10 +11,19 @@ node scripts/perf/profile-scene.mjs observer-valensole /tmp/valensole
 `PLAYWRIGHT_MODULE` can point to an existing Playwright installation and `CHROME_PATH`
 to an installed Chrome executable. `PROFILE_ORIGIN` defaults to `http://127.0.0.1:5173`.
 The script opens one isolated scene at 1000 × 800, waits five seconds for resources,
-starts playback, warms up for six seconds, then samples eight seconds. It writes a
+requests playback, waits for the playhead to advance, warms up for six seconds, then
+samples for at least eight seconds. Set `DPR=2` to exercise adaptive resolution on a
+high-density display (default 1). It writes a
 Chrome `.cpuprofile`, a JSON report and a screenshot. Import the profile into Chrome
 DevTools Performance. The report includes errors and whether real terrain loaded;
 compare the same scene, dimensions and terrain availability across revisions.
+
+Check `states` and the recording times (ms) before interpreting a run. `frames` counts
+browser animation callbacks. `rendersPerSecond` and `renderGapMs` use starts of
+`renderOnce`, including offscreen exposure samples. They do not measure presented
+frames. `ratios` counts these calls at each effective pixel ratio. Compare p95 and
+gaps over 50 ms alongside throughput and image quality. The first and last partial
+intervals are excluded from the gap distribution.
 
 This measures the main thread in headless Chrome. It does not measure GPU time or
 guarantee the same frame rate on a user's device. Cold shader compilation and loading
@@ -249,3 +258,63 @@ Run against production 0.92.0 it fails where it should (Chiles-Whitted 4 stars a
 milkyway card 130 against 792). It is not in CI: the runners have no graphics card, and a software
 renderer draws something else. It does not see the ribbons' stairs (only the stars are measured), nor
 anything that is a matter of taste: it makes a regression visible, a person still looks at the sky.
+
+## Comparing changes in playback
+
+From Vite, run the two trees sequentially, with the same Playwright and Chrome options as
+`profile-scene.mjs`. For example, copy the baseline source tree (including generated files)
+to `perf-out/before/src` before editing, then run
+
+```sh
+ROOTS=/perf-out/before/src,/src RUNS=3 DPR=2 RATIO=1.5 node scripts/perf/playback.mjs observer-socorro observer-silly-le-long > perf-out/playback.jsonl
+```
+
+The order reverses on every other run. Keep the machine otherwise idle. Use `SECONDS_PLAYED`
+(default 15) shorter than each recording. Each row covers a fresh page in the same browser.
+Shader caches can be shared. Compare cold launches separately. `firstMs` runs from just before
+loading the recording to the start of the first playing draw with a positive playhead. It
+excludes importing the application. `fps`, `p95`, `max` and `over50` use intervals between starts
+of renderOnce calls during playback. These are submissions, not a count of physical screen
+refreshes. Check terrain, errors, ratio, and a visual sample before comparing. Compare
+`markerMs / markerFrames` only with markers shown. `compiles` gives playhead and wall time
+in ms per preparation, including asynchronous waits. `stalls` singles out getProgramInfoLog
+calls longer than 5 ms, which can include driver waits.
+
+## Diagnostics in the reader
+
+In About, select Measure playback, play the passage, then open About again and select Stop
+and download diagnostics. The JSON is saved locally. No report is sent. The last 3,600 drawn
+playback ticks are kept in chronological order, with recording time, interval, drawing buffer
+size, effective pixel ratio, shader program count and terrain availability. The first interval
+after a pause is null. A new observer or a disconnected player ends the measurement.
+A paused player produces no samples. Unlike the lab harness, the reader measures completed
+player ticks and leaves adaptive resolution in charge.
+
+## Terrain transitions and long pans
+
+Use `observer-silly-le-long` for repeated square changes, `observer-socorro` for a drive
+covered by one square and `sky-test-laser-meudon` for a pan followed by a short walk.
+Use `SECONDS_PLAYED=89` for the latter to include the movement starting at 40 seconds.
+`firstTimeMs` is the playhead at the first measured draw. `preparations` and `changes`
+list playhead times when a new pending terrain or a replacement mesh was first seen
+at a draw. A cancelled preparation may never be used. `intervals` groups draw gaps by
+the final draw's playhead in five-second windows. The first and last may be partial.
+Check the slowest gap and the count above 50 ms alongside the average. Keep the same
+display and drawing buffer resolution when assessing progress towards 60 FPS.
+
+## Graphics load and readbacks
+
+The harness accepts `SCENE_WIDTH` and `SCENE_HEIGHT` in CSS pixels. The output includes
+the actual WebGL drawing buffer dimensions in `buffer`. Compare identical dimensions.
+For example, with Vite running, repeat a large-window comparison in alternating order.
+
+```sh
+SCENE_WIDTH=1512 SCENE_HEIGHT=900 DPR=2 RATIO=2 RUNS=2 ROOTS=/perf-out/before/src,/src \
+  node scripts/perf/playback.mjs sky-test-laser-meudon observer-silly-le-long
+```
+
+`readbacks` lists calls to WebGL `getBufferSubData` taking longer than 5 ms, with the
+playhead and wall duration in milliseconds. Even asynchronous readings can block here
+when the GPU is busy. Compare them with the five-second windows in `intervals`. A
+shorter queue can improve latency even when the average number of submissions changes
+little. Count submissions separately from physical display refreshes.

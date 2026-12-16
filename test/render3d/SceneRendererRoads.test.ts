@@ -1,3 +1,4 @@
+import { SnapshotRoadProvider } from "../../src/render3d/terrain/snapshot/VectorAnnex.js"
 import { describe, expect, it, vi } from "vitest"
 import { SceneRenderer } from "../../src/render3d/SceneRenderer.js"
 import { RoadSystem } from "../../src/render3d/RoadSystem.js"
@@ -64,4 +65,20 @@ describe("SceneRenderer's roads", () => {
     r.holdRoads(false)
     expect(roads.asked).toHaveLength(1)
   })
+})
+
+it("reads the archived carriageway even when the moving eye has left the patch centre", async () => {
+  const way: RoadWay = { id: "RN2", kind: "motorway", lanes: 2, direction: "forward", widthM: 10,
+    surface: "paved", points: [LUBBOCK, { ...LUBBOCK, lng: LUBBOCK.lng + 0.001 }] }
+  const roads = new SnapshotRoadProvider(Promise.resolve({
+    version: 2, attribution: "test", takenOn: "2026-10-20", items: [way],
+    patches: [{ ...LUBBOCK, radiusM: 900, at: [0] }]
+  }))
+  const r = renderer(roads)
+  r.roadsSeenAround = () => ({ eye: { x: 3, z: -1 }, seen: { whole: true, minorM: 100,
+    extent: () => ({ north: 900, south: 900, east: 900, west: 900 }) } })
+  r.drapeRoads = vi.fn()
+  r.buildRoads(LUBBOCK.lat, LUBBOCK.lng, 900)
+  await settle()
+  expect(r.drapeRoads).toHaveBeenCalledWith([way], LUBBOCK.lat, LUBBOCK.lng, true)
 })

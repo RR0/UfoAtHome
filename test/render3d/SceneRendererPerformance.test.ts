@@ -988,3 +988,99 @@ describe("the Sun's shadow box", () => {
     expect(light.shadow.mapSize.x).toBe(1024)
   })
 })
+
+describe("shader preparation during a drive", () => {
+  function compiling() {
+    const r = renderer()
+    const compile = vi.fn(() => new Set())
+    r.drawn = 1
+    r.compileTarget = {}
+    r.renderer = { compile, extensions: { get: () => null }, getRenderTarget: () => null, setRenderTarget: vi.fn() }
+    return r
+  }
+
+  it("only visits the new ground once with the scene lights and leaves its parents intact", async () => {
+    const r = compiling()
+    const ground = new Mesh(), roads = new Group(), gone = new Group()
+    r.scene.add(ground, roads, new Group())
+    for (const root of [ground, roads, roads, gone]) r.compileGroundChange(root)
+    await r.compileOffThread()
+    expect(r.renderer.compile).toHaveBeenCalledTimes(1)
+    const [subject, camera, environment] = r.renderer.compile.mock.calls[0]
+    expect(subject.children).toEqual([ground, roads])
+    expect(camera).toBe(r.camera)
+    expect(environment).toBe(r.scene)
+    expect(ground.parent).toBe(r.scene)
+    expect(roads.parent).toBe(r.scene)
+    expect(r.renderer.setRenderTarget).toHaveBeenLastCalledWith(null)
+  })
+
+  it("keeps a full compile requested before or after a road change", async () => {
+    for (const first of [true, false]) {
+      const r = compiling()
+      if (first) r.compileNextFrameOffThread()
+      r.compileGroundChange(new Mesh())
+      if (!first) r.compileNextFrameOffThread()
+      await r.compileOffThread()
+      expect(r.renderer.compile).toHaveBeenCalledTimes(2)
+      expect(r.renderer.compile.mock.calls[0][0]).toBe(r.scene)
+    }
+  })
+})
+
+describe("préparation du terrain sur un trajet enregistré", () => {
+  it("réserve une seule zone et conserve le relief visible jusqu'au raccord", async () => {
+    const builder = await import("../../src/render3d/terrain/TerrainMeshBuilder.js")
+    const build = vi.spyOn(builder, "buildTerrainMesh").mockResolvedValue({ mesh: new Mesh(), attribution: "" })
+    try {
+      const current = { lat: 49, lng: 2, radiusM: 900 }
+      const next = { ...current, lat: 49.002 }
+      const patches = { loaded: true, forRoute: vi.fn().mockReturnValue(current) }
+      const visible = new Mesh()
+      const r = Object.assign(Object.create(SceneRenderer.prototype), {
+        terrainProviders: { patches }, observerRoute: [current, next], terrainMesh: visible,
+        terrainMeshOrigin: current, terrainOrigin: current, terrainRadius: 900,
+        decorTime: 0, lastPredictionMs: -Infinity, prepareTerrain: vi.fn().mockResolvedValue(undefined),
+        disposeMesh: vi.fn()
+      })
+      const future = vi.fn(() => ({ ...next, elevationM: 0 }))
+      r.anticipateTerrain(future)
+      expect(build).not.toHaveBeenCalled()
+      patches.forRoute.mockReturnValue(next)
+      r.decorTime = 100
+      r.anticipateTerrain(future)
+      expect(future).toHaveBeenCalledTimes(1)
+      for (const t of [200, 400, 600]) {
+        r.decorTime = t
+        r.anticipateTerrain(future)
+      }
+      expect(build).toHaveBeenCalledTimes(1)
+      expect(r.prepareTerrain).toHaveBeenCalledTimes(1)
+      expect(r.terrainMesh).toBe(visible)
+      expect(r.ahead.matches(next.lat, next.lng, 900, visible)).toBe(true)
+      patches.forRoute.mockReturnValue(current)
+      r.decorTime = 0
+      r.anticipateTerrain(future)
+      await Promise.resolve()
+      expect(r.ahead).toBeUndefined()
+      expect(r.disposeMesh).toHaveBeenCalledTimes(1)
+    } finally {
+      build.mockRestore()
+    }
+  })
+})
+
+it("samples both ground triangles and refreshes the bounds after a grid change", () => {
+  const renderer = Object.create(SceneRenderer.prototype)
+  const geometry = new BufferGeometry()
+  const position = new Float32BufferAttribute([0, 0, 0, 2, 2, 0, 0, 4, 2, 2, 10, 2], 3)
+  geometry.setAttribute("position", position)
+  const mesh = new Mesh(geometry)
+  expect(renderer.groundYOfPatch(mesh, .5, .5)).toBe(1.5)
+  expect(renderer.groundYOfPatch(mesh, 1.5, 1.5)).toBe(6.5)
+  expect(renderer.groundYOfPatch(mesh, 3, 3)).toBe(10)
+  position.setX(1, 4)
+  position.setX(3, 4)
+  position.needsUpdate = true
+  expect(renderer.groundYOfPatch(mesh, 2, 0)).toBe(1)
+})

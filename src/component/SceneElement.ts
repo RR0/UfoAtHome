@@ -1419,7 +1419,7 @@ export class SceneElement extends HTMLElement {
     // the renderer's own one-shot frame request instead, so that a drag's many seeks per frame
     // still cost one drawing.
     if (this.ufoElement.playbackState === "playing") {
-      this.sceneRenderer.frame(performance.now())
+      this.sceneRenderer.frame(performance.now(), true)
       // A ghost's way to its light follows them as they move under a still pointer — only while one is shown: the pick reads the picture
       // back, which is not free at every frame.
       const now = performance.now()
@@ -2056,6 +2056,10 @@ export class SceneElement extends HTMLElement {
 
   set documentUrl(url: string | undefined) {
     this.sceneRenderer.documentUrl = url
+  }
+
+  get playbackSample() {
+    return this.sceneRenderer.playbackSample
   }
 
   get sightingData(): SightingRecordingJson {
@@ -2855,7 +2859,9 @@ export class SceneElement extends HTMLElement {
     this.sceneRenderer.setTerrainOrigin(pose?.lat, pose?.lng, () => {
       this.placeBodiesAt(this.lastTimeMs, true)
       this.sceneRenderer.render()
-    })
+    }, !instant && this.ufoElement.playbackState === "playing"
+      ? () => resolveObserverPoseAt(sighting, t + 2000)
+      : undefined)
     // The roads of the decor, what the account's own plan draws as opposed to what a survey of today reports (see DecorRoads). Cheap to
     // call every tick: worked out again only when the decor is another, and the renderer keeps the array it was last given.
     this.sceneRenderer.setStatedRoads(this.statedRoadsOf(sighting.decor))

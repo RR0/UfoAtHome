@@ -1,3 +1,4 @@
+import { lerpAngleDeg } from "./ObserverTrack.js"
 import type { DecorEngine } from "./Vehicle.js"
 import type { AircraftKind } from "../traffic/AircraftModels.js"
 import type { SaidText } from "./SaidText.js"
@@ -1077,9 +1078,11 @@ export function resolveDecorPlacementAt(
       eastM: a.eastM + (b.eastM - a.eastM) * f,
       northM: a.northM + (b.northM - a.northM) * f,
       altitudeM: (a.altitudeM ?? 0) + ((b.altitudeM ?? 0) - (a.altitudeM ?? 0)) * f,
-      // Held rather than blended: a heading interpolated the short way round is a different
-      // manoeuvre from one interpolated the long way, and nothing here knows which was flown.
-      headingDeg: a.headingDeg ?? decor.headingDeg
+      // Keep the cabin and its occupant on the same angular interpolation through a turn.
+      // Other tracks retain their stated heading, including ambiguous aircraft manoeuvres.
+      headingDeg: decor.kind === "vehicle" && a.headingDeg !== undefined && b.headingDeg !== undefined
+        ? lerpAngleDeg(a.headingDeg, b.headingDeg, f)
+        : a.headingDeg ?? decor.headingDeg
     }
   }
   return still

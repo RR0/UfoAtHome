@@ -1,3 +1,4 @@
+import { PlaybackDiagnostics } from "./PlaybackDiagnostics.js"
 import { QuantityElement } from "./QuantityElement.js"
 import { FormatVersion } from "../engine/persistence/FormatVersion.js"
 import { ReadingSensitivityElement } from "./ReadingSensitivityElement.js"
@@ -149,6 +150,8 @@ export class SightingElement extends HTMLElement {
   private readonly observerSelect: HTMLSelectElement
   private readonly infoButton: HTMLButtonElement
   private readonly infoPanel: HTMLElement
+  private readonly performanceButton: HTMLButtonElement
+  private diagnostics?: PlaybackDiagnostics
   private readonly infoAppLink: HTMLAnchorElement
   private readonly editLink: HTMLAnchorElement
   /** What the reading of the case on show was tested against (see showReadingFindings). */
@@ -294,6 +297,16 @@ export class SightingElement extends HTMLElement {
     this.observerSelect = this.shadow.getElementById("observer") as HTMLSelectElement
     this.infoButton = this.shadow.getElementById("info-button") as HTMLButtonElement
     this.infoPanel = this.shadow.getElementById("info-panel")!
+    this.performanceButton = this.shadow.getElementById("info-performance") as HTMLButtonElement
+    this.performanceButton.addEventListener("click", () => {
+      if (this.diagnostics) {
+        this.diagnostics.download()
+        this.stopDiagnostics()
+      } else {
+        this.diagnostics = new PlaybackDiagnostics(this.sceneElement)
+        this.updatePerformanceButton()
+      }
+    })
     this.infoAppLink = this.shadow.getElementById("info-app-link") as HTMLAnchorElement
     this.editLink = this.shadow.getElementById("edit-link") as HTMLAnchorElement
     this.infoObservationHeading = this.shadow.getElementById("info-observation-heading")!
@@ -446,6 +459,7 @@ export class SightingElement extends HTMLElement {
     this.editLink.setAttribute("aria-label", (this.messages?.editThisObservation ?? ""))
     this.infoCloseButton.setAttribute("aria-label", (this.messages?.close ?? ""))
     this.infoObservationHeading.textContent = (this.messages?.observation ?? "")
+    this.updatePerformanceButton()
     this.infoCreditsToggle.textContent = (this.messages?.credits ?? "")
     this.syncLabelsToggle()
     this.refreshParamSummary()
@@ -515,7 +529,18 @@ export class SightingElement extends HTMLElement {
   /** Only matters if this element gets removed while the info panel is still open — otherwise
    * toggleInfoPanel() already removes handleOutsideClick itself on close. Without this, that
    * document-level listener would outlive the element, referencing now-detached nodes forever. */
+  private updatePerformanceButton(): void {
+    this.performanceButton.textContent = (this.diagnostics ? this.messages?.savePlayback : this.messages?.measurePlayback) ?? ""
+  }
+
+  private stopDiagnostics(): void {
+    this.diagnostics?.stop()
+    this.diagnostics = undefined
+    this.updatePerformanceButton()
+  }
+
   disconnectedCallback(): void {
+    this.stopDiagnostics()
     document.removeEventListener("click", this.handleOutsideClick)
   }
 
@@ -1384,6 +1409,7 @@ export class SightingElement extends HTMLElement {
   private selectObserver(src: string): void {
     const entry = this.entries.find(e => e.src === src)
     if (!entry) return
+    this.stopDiagnostics()
     this.currentSrc = src
     this.observerSelect.value = src
     // Already fetched by loadObserverUrls — no need to re-fetch on every selection change.

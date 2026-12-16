@@ -413,11 +413,47 @@ export class ObserverMapRenderer {
     ctx.restore()
   }
 
+  /** One transparent layer, rebuilt when the view, text or active moment changes.
+   * Keep the hit targets in the very order in which the markers were drawn. */
+  private markerLayer?: {
+    ctx: CanvasRenderingContext2D
+    bounds: GeoBounds
+    markers: ObserverMapMarker[]
+    targets: Array<ObserverMapTarget & { x: number; y: number; radius: number }>
+  }
+
+  private paintMarkers(frame: ObserverMapFrame): void {
+    const { bounds, markers } = frame
+    if (!markers.length) return
+    const saved = this.markerLayer
+    const same = saved && saved.ctx.canvas.width === this.width && saved.ctx.canvas.height === this.height
+      && saved.bounds.north === bounds.north && saved.bounds.south === bounds.south
+      && saved.bounds.east === bounds.east && saved.bounds.west === bounds.west
+      && saved.markers.length === markers.length && markers.every((m, i) => {
+        const old = saved.markers[i]
+        return m.lat === old.lat && m.lng === old.lng && m.current === old.current &&
+          m.label === old.label && m.note === old.note && m.t === old.t
+      })
+    if (same) {
+      for (const target of saved.targets) this.targets.push(target)
+      this.ctx.drawImage(saved.ctx.canvas, 0, 0)
+      return
+    }
+    const ctx = saved?.ctx ?? this.ctx.canvas.ownerDocument?.createElement("canvas").getContext("2d")
+    if (!ctx) return this.drawMarkers(frame, this.ctx)
+    if (ctx.canvas.width !== this.width) ctx.canvas.width = this.width
+    if (ctx.canvas.height !== this.height) ctx.canvas.height = this.height
+    ctx.clearRect(0, 0, this.width, this.height)
+    const start = this.targets.length
+    this.drawMarkers(frame, ctx)
+    this.markerLayer = { ctx, bounds: { ...bounds }, markers: markers.map(m => ({ ...m })), targets: this.targets.slice(start) }
+    this.ctx.drawImage(ctx.canvas, 0, 0)
+  }
+
   /** The named moments, each at the place the observer had reached by then — which is what turns the
    * seek bar's own marks into geography: "C" is not a time here, it is the point where he left the
    * road. */
-  private paintMarkers(frame: ObserverMapFrame): void {
-    const { ctx } = this
+  private drawMarkers(frame: ObserverMapFrame, ctx: CanvasRenderingContext2D): void {
     ctx.textAlign = "center"
     ctx.textBaseline = "middle"
     ctx.font = "bold 10px sans-serif"

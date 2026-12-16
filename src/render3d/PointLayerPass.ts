@@ -73,7 +73,8 @@ export class PointLayerPass {
   constructor(private width: number, private height: number) {
     // Four samples to an edge: a ribbon is a fraction of a pixel wide, and a point's disc is drawn
     // from its own Gaussian, which needs none.
-    this.target = new WebGLRenderTarget(width, height, { type: HalfFloatType, samples: 4 })
+    // Both output shaders use the occlusion texture and have depth testing disabled.
+    this.target = new WebGLRenderTarget(width, height, { type: HalfFloatType, samples: 4, depthBuffer: false })
     this.occlusion = new WebGLRenderTarget(...PointLayerPass.occlusionSize(width, height))
   }
 
@@ -134,8 +135,7 @@ export class PointLayerPass {
     uniforms.uSrcTanHalfFovY.value = srcTanHalfFovY
     uniforms.uOcclusion.value = this.occlusion.texture
     this.placeProxies()
-    EquidistantProjectionPass.clearTransparent(renderer, this.target)
-    renderer.setRenderTarget(this.target)
+    EquidistantProjectionPass.beginTransparent(renderer, this.target)
     renderer.render(this.scene, camera)
     renderer.autoClear = autoClear
     renderer.shadowMap.autoUpdate = shadows
@@ -158,9 +158,16 @@ export class PointLayerPass {
     scene.overrideMaterial = null
     // The decks over it, as themselves: only their alpha is read.
     camera.layers.set(PointLayerPass.CLOUD_LAYER)
-    renderer.render(scene, camera)
-    camera.layers.set(0)
-    scene.background = background
+    // The preceding solid pass already placed the clouds. Only the camera layer changed.
+    const auto = scene.matrixWorldAutoUpdate
+    try {
+      scene.matrixWorldAutoUpdate = false
+      renderer.render(scene, camera)
+    } finally {
+      scene.matrixWorldAutoUpdate = auto
+      camera.layers.set(0)
+      scene.background = background
+    }
   }
 
   /** Puts the solid meshes of the scene, outside the sky, on the foreground layer. Walked every

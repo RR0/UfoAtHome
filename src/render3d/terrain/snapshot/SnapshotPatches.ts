@@ -18,8 +18,7 @@ export interface SnapshotPatch {
  *
  * A scene asks for the ground round wherever the observer is when it last moved far enough, which depends on how it was played (from the
  * start, or sought to the middle). What was frozen is the ground of the patches the recording plays through (see TerrainPatchPlan), so the
- * scene builds the frozen patch nearest the observer instead of one of its own: its every request is then one that was answered.
- * Live, the observer is up to the rebuild distance off the centre of the patch under them already, so this changes nothing anyone could see.
+ * scene uses one frozen patch covering the route where possible, otherwise the nearest frozen patch.
  */
 export interface TerrainPatchIndex {
   /** Whether the list is in hand: until it is, no patch can be chosen, and the scene waits (see `ready`). */
@@ -28,9 +27,13 @@ export interface TerrainPatchIndex {
   readonly ready: Promise<void>
   /** The frozen patch nearest (lat, lng), undefined when there is none (or the list is not in hand yet). */
   nearest(lat: number, lng: number): SnapshotPatch | undefined
+  /** A single patch covering the drive, if available, otherwise the nearest. */
+  forRoute?(lat: number, lng: number, route: readonly Place[]): SnapshotPatch | undefined
   /** The far ring frozen round the patch centred at (lat, lng), undefined when none was. */
   farRingOf?(lat: number, lng: number): SnapshotPatch | undefined
 }
+
+type Place = { lat: number; lng: number }
 
 /** A list of patches, and the questions asked of one. */
 export class SnapshotPatches implements TerrainPatchIndex {
@@ -59,6 +62,46 @@ export class SnapshotPatches implements TerrainPatchIndex {
       if (distanceM < bestM) {
         bestM = distanceM
         best = patch
+      }
+    }
+    return best
+  }
+
+  private drive?: { route: readonly Place[], patch?: SnapshotPatch }
+
+  forRoute(lat: number, lng: number, route: readonly Place[]): SnapshotPatch | undefined {
+    if (!this.loaded || route.length < 2) return this.nearest(lat, lng)
+    if (this.drive?.route !== route) this.drive = { route, patch: this.coveringPatch(route) }
+    const patch = this.drive.patch
+    // An editor can move the observer off the recorded route.
+    if (patch && this.distance(patch, { lat, lng }) <= patch.radiusM * 2 / 3) return patch
+    return this.nearest(lat, lng)
+  }
+
+  private distance(patch: SnapshotPatch, point: Place): number {
+    const { x, z } = geoToLocalMeters(point.lat, point.lng, patch.lat, patch.lng)
+    return Math.hypot(x, z)
+  }
+
+  private coveringPatch(route: readonly Place[]): SnapshotPatch | undefined {
+    // Stay on the same relief grid, photograph and road network throughout playback and seeks.
+    // Leave 100 m before the fade at 700 m on a 900 m patch. Never substitute a different
+    // level of detail or a ground patch for a flight.
+    const first = this.nearest(route[0].lat, route[0].lng)
+    if (!first || first.flying) return
+    let best: SnapshotPatch | undefined
+    let limit = first.radiusM * 2 / 3
+    for (const patch of this.list) {
+      if (patch.far) continue
+      if (patch.flying || patch.radiusM !== first.radiusM) return
+      let reach = 0
+      for (const point of route) {
+        reach = Math.max(reach, this.distance(patch, point))
+        if (reach > limit) break
+      }
+      if (reach <= limit && (!best || reach < limit)) {
+        best = patch
+        limit = reach
       }
     }
     return best

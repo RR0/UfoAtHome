@@ -112,7 +112,8 @@ export class EquidistantProjectionPass {
     // to blaze out to two and a half degrees came out blazing to one: it had been flattened to white
     // at the buffer and then blurred back down by the resampling. The clip belongs at the end of the
     // chain, where the canvas is written, and nowhere before it.
-    this.target = new WebGLRenderTarget(this.width, this.height, { type: HalfFloatType, samples: EquidistantProjectionPass.SAMPLES })
+    // The resampler reads only colour. Keep multisampled depth for the scene itself.
+    this.target = new WebGLRenderTarget(this.width, this.height, { type: HalfFloatType, samples: EquidistantProjectionPass.SAMPLES, resolveDepthBuffer: false })
     this.overlayTarget = new WebGLRenderTarget(this.width, this.height, { type: HalfFloatType, samples: EquidistantProjectionPass.SAMPLES })
     this.material = new ShaderMaterial({
       uniforms: {
@@ -346,18 +347,23 @@ export class EquidistantProjectionPass {
    * scene into it is that copy and nothing else.
    */
   static clearTransparent(renderer: WebGLRenderer, target: WebGLRenderTarget, face?: number): void {
-    const colour = renderer.getClearColor(EquidistantProjectionPass.clearScratch)
-    const alpha = renderer.getClearAlpha()
-    const autoClear = renderer.autoClear
-    renderer.setRenderTarget(target, face)
-    renderer.setClearColor(0x000000, 0)
-    renderer.clear(true, true, true)
-    renderer.setClearColor(colour, alpha)
+    this.beginTransparent(renderer, target, face)
     if (target.samples > 0) {
+      const autoClear = renderer.autoClear
       renderer.autoClear = false
       renderer.render(EquidistantProjectionPass.nothing, EquidistantProjectionPass.nothingCamera)
       renderer.autoClear = autoClear
     }
+  }
+
+  /** For a pass guaranteed to call render immediately afterwards, which resolves all samples. */
+  static beginTransparent(renderer: WebGLRenderer, target: WebGLRenderTarget, face?: number): void {
+    const colour = renderer.getClearColor(EquidistantProjectionPass.clearScratch)
+    const alpha = renderer.getClearAlpha()
+    renderer.setRenderTarget(target, face)
+    renderer.setClearColor(0x000000, 0)
+    renderer.clear(true, true, true)
+    renderer.setClearColor(colour, alpha)
   }
 
   private static readonly nothing = new Scene()

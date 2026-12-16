@@ -96,6 +96,7 @@ class SnapshotVectorReader<T> {
 }
 
 export class SnapshotRoadProvider implements RoadProvider {
+  readonly fixedPatches = true
   private readonly reader: SnapshotVectorReader<RoadWay>
 
   constructor(annex: Promise<VectorAnnexData<RoadWay>>, private readonly attributionStated = "") {

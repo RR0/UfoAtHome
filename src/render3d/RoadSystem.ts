@@ -120,7 +120,9 @@ export class RoadSystem {
   private readonly surveyed = new Group()
   private readonly stated = new Group()
 
-  constructor() {
+  /** Keep the asphalt grain fixed to the same geographic origin across prepared patches. */
+  constructor(previous?: RoadSystem) {
+    this.grainReference = previous?.grainReference
     this.group.name = "roads"
     this.surveyed.name = "roads surveyed"
     this.stated.name = "roads stated"
@@ -150,6 +152,12 @@ export class RoadSystem {
    * to wall (see StreetFacades) rather than at the width of its carriageway alone.
    */
   set(allWays: RoadWay[], originLat: number, originLng: number, groundYAt: GroundYAt, contemporary: boolean, radiusM = Infinity, facades?: StreetFacades): void {
+    const steps = this.layInSteps(allWays, originLat, originLng, groundYAt, contemporary, radiusM, facades)
+    while (!steps.next().done) { /* Draw the visible network synchronously. */ }
+  }
+
+  /** A detached network can yield between streets, keeping one shared batch per surface. */
+  *layInSteps(allWays: RoadWay[], originLat: number, originLng: number, groundYAt: GroundYAt, contemporary: boolean, radiusM = Infinity, facades?: StreetFacades): Generator<void> {
     // Only what the patch can show: an archive holds the roads of the whole of a drive, and a town's worth of pavements is paid for by every one of them.
     const ways = RoadSystem.within(allWays, originLat, originLng, radiusM)
     RoadSystem.empty(this.surveyed)
@@ -163,18 +171,21 @@ export class RoadSystem {
     const bySurface = new Map<RoadSurface, RibbonBatch>()
     const paths = ways.map(way => way.points.map(point => geoToLocalMeters(point.lat, point.lng, originLat, originLng)))
     const streets = ways.map((way, at) => this.streetOf(way, paths[at], facades))
+    yield
     for (const [at, way] of ways.entries()) {
       const batch = bySurface.get(way.surface) ?? RoadSystem.batchFor(way.surface)
       bySurface.set(way.surface, batch)
       const street = streets[at]
       this.appendPath(paths[at], way.widthM, groundYAt, batch,
         street ? { lateralAt: (x, z, dirX, dirZ) => street(x, z, dirX, dirZ).carriageway } : {})
+      yield
     }
     for (const [surface, batch] of bySurface) {
       const mesh = this.meshOf(surface, batch, contemporary)
       if (mesh) this.surveyed.add(mesh)
     }
-    const pavements = this.sidewalks(ways, paths, streets, groundYAt)
+    yield
+    const pavements = yield* this.sidewalks(ways, paths, streets, groundYAt)
     if (pavements.indices.length > 0) {
       // Solid whatever the survey's day, unlike the carriageways: a pavement stands up from the ground, and a faint one is a pane of glass along the
       // street with the road seen through its kerb. The walls it runs along are of the same day and drawn solid too.
@@ -384,15 +395,15 @@ export class RoadSystem {
    * the carriageway: a pavement lying flat on the ground has no edge to be seen by, from an eye at its own height. A rung that falls on another
    * street's carriageway is left out, which leaves the gap a side street's mouth has between two pavements.
    */
-  private sidewalks(
+  private *sidewalks(
     ways: RoadWay[], paths: { x: number, z: number }[][], streets: (((x: number, z: number, dirX: number, dirZ: number) => StreetAcross) | undefined)[], groundYAt: GroundYAt
-  ): { positions: number[]; indices: number[] } {
+  ): Generator<void, { positions: number[]; indices: number[] }> {
     const batch = { positions: [] as number[], indices: [] as number[] }
     // Where the carriageways are, by cell of ground: asking every segment of every road for every rung of every pavement took three seconds for a town.
     const grid = new SegmentGrid(ways, paths)
-    ways.forEach((_, at) => {
+    for (const at of ways.keys()) {
       const street = streets[at]
-      if (!street) return
+      if (!street) continue
       const skip = (x: number, z: number) => grid.onAnotherCarriageway(x, z, at)
       for (const side of ["left", "right"] as const) {
         const pavementAt = (x: number, z: number, dirX: number, dirZ: number): Lateral | undefined => {
@@ -402,7 +413,8 @@ export class RoadSystem {
         this.appendPath(paths[at], 0, groundYAt, batch, { lateralAt: pavementAt, liftM: RoadSystem.LIFT_M + RoadSystem.SIDEWALK_KERB_M, minHalfM: 0, skip })
         this.appendKerb(paths[at], groundYAt, batch, (x, z, dirX, dirZ) => street(x, z, dirX, dirZ)[side]?.kerbM, side === "left", skip)
       }
-    })
+      yield
+    }
     return batch
   }
 
@@ -447,7 +459,7 @@ export class RoadSystem {
   }
 
   dispose(): void {
-    RoadSystem.empty(this.surveyed)
+    this.clear()
     RoadSystem.empty(this.stated)
   }
 

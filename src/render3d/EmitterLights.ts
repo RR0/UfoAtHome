@@ -225,6 +225,12 @@ export class EmitterLights {
     return [...(this.near ?? []), ...(this.facing ?? []), ...(this.far ?? [])]
   }
 
+  /** Reserve the lights before the first frame when a scheduled meteor will need them.
+   * Keep their intensity at zero until cast() has a source for them. */
+  prepareFar(): void {
+    this.far ??= this.buildFar()
+  }
+
   /** The far lights, the first of which (the brightest, once ranked) casts the shadow. */
   private buildFar(): DirectionalLight[] {
     const lights = this.build(EmitterLights.FAR, () => new DirectionalLight(0xffffff, 0))
@@ -244,6 +250,8 @@ export class EmitterLights {
       shadow.bias = -box.biasM / (2 * box.depthHalfRangeM)
       shadow.normalBias = box.normalBiasM
       shadow.autoUpdate = false
+      // Even at zero intensity the shadow sampler needs a valid depth texture.
+      shadow.needsUpdate = true
     }
     return lights
   }

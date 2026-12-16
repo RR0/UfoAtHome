@@ -5,6 +5,8 @@ export const sightingMessages_es: SightingMessages = {
   ...sightingLabels_es,
   accountBy: "Observación de",
   unnamedObserver: "Testigo {n}",
+  measurePlayback: "Medir la fluidez",
+  savePlayback: "Detener y descargar el diagnóstico",
   about: "Acerca de",
   close: "Cerrar",
   observation: "Observación",

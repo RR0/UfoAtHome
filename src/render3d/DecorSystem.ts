@@ -891,13 +891,16 @@ export class DecorSystem {
     const lengthSamples = Math.min(21, Math.max(2, Math.ceil(lengthM / 0.75) + 1))
     const widthSamples = Math.min(21, Math.max(2, Math.ceil(size.widthM / 0.75) + 1))
     const grows = DecorSystem.GROWS_FROM_GROUND.has(object.kind)
+    const sin = Math.sin(heading), cos = Math.cos(heading)
     let highest = grows ? Infinity : -Infinity
     for (let alongIndex = 0; alongIndex < lengthSamples; alongIndex++) {
       const along = (alongIndex / (lengthSamples - 1) - 0.5) * lengthM
+      const rowX = x + sin * along
+      const rowZ = z - cos * along
       for (let acrossIndex = 0; acrossIndex < widthSamples; acrossIndex++) {
         const across = (acrossIndex / (widthSamples - 1) - 0.5) * size.widthM
-        const px = x + Math.sin(heading) * along + Math.cos(heading) * across
-        const pz = z - Math.cos(heading) * along + Math.sin(heading) * across
+        const px = rowX + cos * across
+        const pz = rowZ + sin * across
         highest = grows ? Math.min(highest, ground(px, pz)) : Math.max(highest, ground(px, pz))
       }
     }

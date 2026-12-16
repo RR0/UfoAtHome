@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 import { AdaptiveResolution } from "../../src/render3d/AdaptiveResolution.js"
 
 /** Frames at a steady interval, until `nowMs` — the policy's only input without a card timer. */
@@ -142,4 +142,32 @@ describe("AdaptiveResolution and what is being redrawn", () => {
     run(resolution, 5030, 6000, false)
     expect(run(resolution, 7000, 7000 + AdaptiveResolution.SUSTAINED_MS + 30, true)).toBe(lowered)
   })
+})
+
+it("discards pending GPU timings when a new motion starts", () => {
+  class Context {
+    QUERY_RESULT_AVAILABLE = 1
+    getExtension() { return { TIME_ELAPSED_EXT: 2, GPU_DISJOINT_EXT: 3 } }
+    createQuery() { return {} }
+    beginQuery() {}
+    endQuery() {}
+    getParameter() { return false }
+    getQueryParameter(_: unknown, key: number) { return key === this.QUERY_RESULT_AVAILABLE ? true : 30e6 }
+    deleteQuery = vi.fn()
+  }
+  vi.stubGlobal("WebGL2RenderingContext", Context)
+  try {
+    const gl = new Context()
+    const resolution = new AdaptiveResolution(2, gl as unknown as WebGL2RenderingContext)
+    resolution.beginDrawing()
+    resolution.endDrawing()
+    resolution.reset()
+    expect(resolution.update(1000, 16)).toBeUndefined()
+    expect(gl.deleteQuery).toHaveBeenCalledTimes(1)
+    resolution.beginDrawing()
+    resolution.endDrawing()
+    expect(resolution.update(1016, 16)).toBe(1.75)
+  } finally {
+    vi.unstubAllGlobals()
+  }
 })

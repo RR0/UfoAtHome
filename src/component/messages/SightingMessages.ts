@@ -14,6 +14,8 @@ export interface SightingMessages extends SightingLabels {
    * SightingElement.updateAccountLine. */
   unnamedObserver: string
   about: string
+  measurePlayback: string
+  savePlayback: string
   close: string
   observation: string
   date: string

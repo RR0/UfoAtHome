@@ -80,9 +80,17 @@ export class ReflectionProbe {
     const shown = hidden.map(object => object.visible)
     for (const object of hidden) object.visible = false
     this.camera.position.copy(position)
-    this.camera.update(renderer, scene)
-    hidden.forEach((object, index) => { object.visible = shown[index] })
-    renderer.shadowMap.autoUpdate = shadows
+    // The six views share one instant. Only the camera changes between cube faces.
+    const auto = scene.matrixWorldAutoUpdate
+    try {
+      if (auto) scene.updateMatrixWorld()
+      scene.matrixWorldAutoUpdate = false
+      this.camera.update(renderer, scene)
+    } finally {
+      scene.matrixWorldAutoUpdate = auto
+      hidden.forEach((object, index) => { object.visible = shown[index] })
+      renderer.shadowMap.autoUpdate = shadows
+    }
     this.filteredTarget = this.generator.fromCubemap(this.target.texture, this.filteredTarget)
     this.capturedAtMs = performance.now()
   }

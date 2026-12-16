@@ -44,6 +44,7 @@ export const html = `
     <div class="info-footer">
       <a id="info-app-link" href="https://ufoathome.org" target="_blank" rel="noopener"></a>
       <span class="info-footer-actions">
+        <button id="info-performance" class="info-credits-toggle" type="button"></button>
         <button id="info-credits-toggle" class="info-credits-toggle" type="button" aria-expanded="false"></button>
       </span>
     </div>
@@ -667,6 +668,7 @@ ${SightingHypotheses.CSS}
 }
 .info-footer-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.8em;
 }

@@ -301,5 +301,8 @@ class GpuFrameTimer {
 
   reset(): void {
     this.smoothedMs = undefined
+    // A still may have filled the queue at full resolution before playback resumed.
+    for (const query of this.pending) this.gl.deleteQuery(query)
+    this.pending.length = 0
   }
 }

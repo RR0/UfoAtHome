@@ -248,3 +248,32 @@ describe("ObserverMapRenderer", () => {
     expect(coneOf(context)!.radius).toBeGreaterThan(200)
   })
 })
+
+it("reuses painted markers and invalidates their hit targets for edits, zoom and resize", () => {
+  const marker = { ...CENTER, t: 10, label: "B", current: false }
+  const { frame, context } = frameWith({ position: undefined, markers: [marker, { ...marker, label: "A", current: true }] })
+  const layer = new RecordingContext()
+  Object.assign(context.canvas, { ownerDocument: { createElement: () => ({ getContext: () => layer }) } })
+  const renderer = new ObserverMapRenderer(context as unknown as CanvasRenderingContext2D)
+  renderer.paint(frame)
+  renderer.paint({ ...frame, markers: frame.markers.map(m => ({ ...m })) })
+  expect(layer.texts.map(t => t.text)).toEqual(["B", "A"])
+  const { x, y } = layer.texts[0]
+  expect(renderer.hitTest(x, y)?.label).toBe("A")
+  marker.current = true
+  frame.markers[1].current = false
+  Object.assign(marker, { note: "turn", t: 20 })
+  renderer.paint(frame)
+  expect(renderer.hitTest(x, y)).toMatchObject({ label: "B — turn", t: 20 })
+  frame.bounds.west -= 0.02
+  renderer.paint(frame)
+  expect(renderer.hitTest(x, y)).toBeUndefined()
+  context.canvas.width *= 2
+  renderer.paint(frame)
+  expect(layer.canvas.width).toBe(400)
+  expect(layer.texts).toHaveLength(8)
+  const last = layer.texts.at(-1)!
+  expect(renderer.hitTest(last.x, last.y)?.t).toBe(20)
+  renderer.paint({ ...frame, markers: [] })
+  expect(renderer.hitTest(last.x, last.y)).toBeUndefined()
+})

@@ -178,6 +178,7 @@ measures nothing about the card.
 
 | Script | Measures |
 |---|---|
+| `scripts/perf/playback.mjs <recordings…>` | fixed-ratio playback, startup, long stalls, program and marker costs (dev server) |
 | `scripts/perf/profile-scene.mjs <recording> <out>` | a CPU profile of one scene playing (dev server) |
 | `scripts/perf/demo-table.mjs [recordings…]` | fps, draws, CPU/GPU time per recording (built site) |
 | `scripts/perf/gpu-breakdown.mjs <recordings…>` | GPU time of a still frame, one scene part switched off at a time |

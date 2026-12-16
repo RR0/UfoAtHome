@@ -1,3 +1,6 @@
+import { PlaybackQueue } from "./PlaybackQueue.js"
+import { OcclusionCandidates } from "./OcclusionCandidates.js"
+import { TreeInstances } from "./TreeInstances.js"
 import { LayeredCloudSystem } from "./LayeredCloudSystem.js"
 import { FilmExposure } from "../engine/instrument/FilmExposure.js"
 import { Thermal, type ThermalDisplay, type ThermalMedium } from "../engine/instrument/Thermal.js"
@@ -86,6 +89,8 @@ import { defaultTerrainProviders } from "./terrain/defaultTerrainProviders.js"
 import type { TerrainProviders } from "./terrain/defaultTerrainProviders.js"
 import type { TerrainPatchIndex } from "./terrain/snapshot/SnapshotPatches.js"
 import { TerrainReach } from "./terrain/TerrainReach.js"
+import { TerrainAhead } from "./terrain/TerrainAhead.js"
+import { RollingTerrain } from "./terrain/RollingTerrain.js"
 import { boundsAroundObserver, buildTerrainMesh } from "./terrain/TerrainMeshBuilder.js"
 import { RoadSystem } from "./RoadSystem.js"
 import { StreetFacades } from "./StreetFacades.js"
@@ -421,6 +426,8 @@ const COMPASS_RENDER_ORDER = 10
 /** See setTerrainOrigin's use of this — must stay between groundMesh's default renderOrder (0) and
  * COMPASS_RENDER_ORDER. */
 const TERRAIN_RENDER_ORDER = 1
+
+type RoadView = { patch: Mesh, eye: { x: number, z: number }, eyeY: number }
 /** See setTerrainOrigin's use of this — a moving ObserverTrack (multiple keyframes at different
  * lat/lng) interpolates a fractionally-different position on essentially every animation frame
  * during playback; rebuilding (an 18-tile fetch) on exact inequality would mean refetching on
@@ -1058,7 +1065,7 @@ export class SceneRenderer {
   private terrainBuildToken = 0
   private terrainAttribution?: string
   /** The roads laid on the patch, and the credit their survey requires — see RoadSystem. */
-  private readonly roadSystem = new RoadSystem()
+  private roadSystem = new RoadSystem()
   /** The mesh of the place streamed instead of the relief and its imagery, when one is chosen (see setPlaceMesh). */
   private placeMesh?: PlaceMesh
   /** Where the place mesh was last laid on the relief, and whether it was laid with tiles still coming (see alignPlaceMesh). */
@@ -1220,6 +1227,7 @@ export class SceneRenderer {
   private flushFrameId: number | null = null
   /** Whether a caller advances the frames itself while the animations run — see setAnimationsRunning. */
   private framesDriven = false
+  private playbackQueue?: PlaybackQueue
   /** The clock of the previous animation frame, for the animations' own time step — see frame(). */
   private lastFrameTimeMs: number | undefined
   private readonly raycaster = new Raycaster()
@@ -1361,6 +1369,7 @@ export class SceneRenderer {
    * (pickBodyAt) since both could in principle be mid-use the same render() call, and reusing one
    * instance across two independent purposes would just invite a subtle future bug for no real
    * gain (raycasters are cheap to own one of each). */
+  private readonly occluders = new OcclusionCandidates()
   private readonly sunOcclusionRaycaster = new Raycaster()
   /** Scratch vector reused every isSunOccluded call — the camera->Sun ray direction, avoiding a
    * per-frame allocation (same discipline as lensFlareScratch). */
@@ -1541,7 +1550,7 @@ export class SceneRenderer {
     this.scene.add(this.roadSystem.group)
     // The paint of the roads comes a moment after them, from code fetched when there is a road to paint: a new program to compile, and a picture to draw again.
     this.roadSystem.onMarkings = () => {
-      this.compileNextFrameOffThread()
+      this.compileGroundChange(this.roadSystem.group)
       this.render()
     }
     const scatteredSky = new ScatteredSky(this.renderer, () => {
@@ -1827,6 +1836,7 @@ export class SceneRenderer {
    * for exactly this: the editor now lets the sources be chosen (see its Data sources group). */
   setTerrainProviders(providers: TerrainProviders): void {
     this.stopTerrainFade()
+    this.discardAhead()
     this.terrainProviders = providers
     this.disposeMesh(this.terrainMesh)
     this.terrainMesh = undefined
@@ -1866,6 +1876,7 @@ export class SceneRenderer {
 
   /** Tells the ground which way the observer goes, for the next patch built: the one on screen is not rebuilt for it. */
   setObserverRoute(route: readonly { lat: number; lng: number }[] | undefined): void {
+    if (this.observerRoute !== route) this.discardAhead()
     this.observerRoute = route
     this.decorTerrainRadiusM = SceneRenderer.terrainReachFor(this.decorObjects, route)
   }
@@ -1962,9 +1973,127 @@ export class SceneRenderer {
     }, error => console.warn("No sharp ground under what is looked at:", error))
   }
 
-  setTerrainOrigin(lat?: number, lng?: number, onSettled?: () => void): void {
+  private ahead?: TerrainAhead
+  private lastPredictionMs = -Infinity
+
+  private discardAhead(): void {
+    this.ahead?.discard(mesh => this.disposeMesh(mesh))
+    this.ahead = undefined
+    this.lastPredictionMs = -Infinity
+  }
+
+  /** Look only along a playing track, never while seeking or for a still. A frozen patch has
+   * an exact address, independent of the playback speed or the frame that crosses its edge. */
+  private anticipateTerrain(future: () => ObserverPose | undefined): void {
+    const patches = this.terrainProviders.patches
+    const base = this.terrainMesh
+    const origin = this.terrainMeshOrigin
+    const route = this.observerRoute
+    if (this.ahead && (this.decorTime < this.lastPredictionMs || this.decorTime - this.lastPredictionMs > 2500)) {
+      this.discardAhead()
+    }
+    if (!patches || !route || !base || !origin || this.ahead || this.contextReleased || this.suspended ||
+      origin.lat !== this.terrainOrigin?.lat || origin.lng !== this.terrainOrigin.lng ||
+      Math.abs(this.decorTime - this.lastPredictionMs) < 200) return
+    this.lastPredictionMs = this.decorTime
+    const pose = future()
+    if (pose?.lat === undefined || pose.lng === undefined || TerrainReach.flying(pose.elevationM)) return
+    const next = patches.forRoute ? patches.forRoute(pose.lat, pose.lng, route) : patches.nearest(pose.lat, pose.lng)
+    if (!next || next.radiusM !== this.terrainRadius || next.flying || next.far) return
+    const offset = geoToLocalMeters(next.lat, next.lng, origin.lat, origin.lng)
+    const distance = Math.hypot(offset.x, offset.z)
+    if (distance < TerrainReach.rebuildDistanceFor(next.radiusM) || distance > next.radiusM / 2) return
+    const ground = buildTerrainMesh(next.lat, next.lng, this.terrainProviders, next.radiusM, { route })
+    const ahead = this.ahead = new TerrainAhead(next, base, ground)
+    const eye = geoToLocalMeters(pose.lat, pose.lng, next.lat, next.lng)
+    void this.prepareTerrain(ahead, eye, pose.elevationM).catch(() => {
+      // A speculative failure must not block playback. Retry normally at the crossing.
+      if (this.ahead === ahead) this.discardAhead()
+    })
+  }
+
+  private async prepareTerrain(ahead: TerrainAhead, eye: { x: number, z: number }, elevation: number): Promise<void> {
+    const { lat, lng, radiusM } = ahead.patch
+    const { roads, railways } = this.terrainProviders
+    const { mesh } = await ahead.ground
+    if (!await ahead.nextFrame()) return
+    if (!RollingTerrain.join(ahead.base, mesh)) return
+    ahead.joined = true
+    const at = (x: number, z: number) => this.groundYOfPatch(mesh, x, z)
+    const spacing = this.patchSpacingM(mesh)
+    const targets = new Set<Object3D>([mesh])
+    if (roads?.fixedPatches && !this.roadsHeld && (!roads.contemporary || SurveyEra.stood(this.surveyDate))) {
+      const reach = TerrainReach.roadsRadiusFor(radiusM)
+      const ways = await roads.getRoads(boundsAroundObserver(lat, lng, reach))
+      if (!await ahead.nextFrame()) return
+      const system = new RoadSystem(this.roadSystem)
+      const view = { patch: mesh, eye, eyeY: at(eye.x, eye.z) + 1.6 + elevation }
+      try {
+        const steps = this.surveyedSteps(system, mesh, ways, lat, lng, roads.contemporary, reach, view)
+        if (!await ahead.run(steps)) return
+        ahead.roads = { system, ways }
+      } finally {
+        if (!ahead.roads) system.dispose()
+      }
+      targets.add(system.group)
+    }
+    if (railways) {
+      const reach = TerrainReach.networkRadiusFor(radiusM)
+      const lines = await railways.getRailways(boundsAroundObserver(lat, lng, reach))
+      const shown = railways.contemporary === false ? lines : lines.filter(line => SurveyEra.stood(this.surveyDate, line.since, line.until))
+      if (this.railwaySystem || shown.some(line => line.level >= 0)) {
+        const { RailwaySystem } = await import("./RailwaySystem.js")
+        if (!await ahead.nextFrame()) return
+        const system = new RailwaySystem()
+        system.setGroundSpacing(spacing)
+        try {
+          if (!await ahead.run(system.layInSteps(shown, lat, lng, at, reach))) return
+          ahead.rails = { system, lines }
+        } finally {
+          if (!ahead.rails) system.dispose()
+        }
+        Reflections.reflectOn(system.group)
+        targets.add(system.group)
+      }
+    }
+    if (!await ahead.nextFrame() || this.contextReleased) return
+    const map = (mesh.material as MeshLambertMaterial).map
+    if (map) this.renderer.initTexture(map)
+    if (!await ahead.nextFrame() || this.contextReleased) return
+    await this.compileOffThread(targets)
+    ahead.compiled = true
+  }
+
+  private installRoads(prepared: NonNullable<TerrainAhead["roads"]>, lat: number, lng: number, radiusM: number): void {
+    const old = this.roadSystem
+    const { system, ways } = prepared
+    system.group.visible = old.group.visible
+    system.onMarkings = old.onMarkings
+    old.group.removeFromParent()
+    old.dispose()
+    this.roadSystem = system
+    this.scene.add(system.group)
+    this.roadWays = { lat, lng, radiusM: TerrainReach.roadsRadiusFor(radiusM), ways, askedLat: lat, askedLng: lng }
+    this.roadWalls = { lat, lng, walls: this.wallsOf(this.decorObjects, lat, lng) }
+    this.lampsToKerb(lat, lng)
+    this.roadAttribution = ways.length ? this.terrainProviders.roads?.attribution : undefined
+  }
+
+  private installRailways(prepared: NonNullable<TerrainAhead["rails"]>, lat: number, lng: number, radiusM: number): void {
+    const { system, lines } = prepared
+    system.group.visible = this.railwaySystem?.group.visible ?? true
+    this.railwaySystem?.group.removeFromParent()
+    this.railwaySystem?.dispose()
+    this.railwaySystem = system
+    this.railwaySystemLoading = Promise.resolve(system)
+    this.scene.add(system.group)
+    this.railwayLines = { lat, lng, radiusM: TerrainReach.networkRadiusFor(radiusM), lines }
+    this.railwayAttribution = system.count ? this.terrainProviders.railways?.attribution : undefined
+  }
+
+  setTerrainOrigin(lat?: number, lng?: number, onSettled?: () => void, future?: () => ObserverPose | undefined): void {
     if (lat === undefined || lng === undefined) return
-    // Where the ground was frozen, the patch built is the frozen one nearest the observer, at its own size (see TerrainPatchIndex), and
+    // Where the ground was frozen, prefer one frozen patch for the whole drive, otherwise the nearest (see TerrainPatchIndex), and
     // nothing is built until the list of them is in hand.
     const patches = this.terrainProviders.patches
     let snapshotRadiusM: number | undefined
@@ -1986,7 +2115,9 @@ export class SceneRenderer {
         }
         return
       }
-      const patch = patches.nearest(lat, lng)
+      const patch = this.observerRoute && patches.forRoute
+        ? patches.forRoute(lat, lng, this.observerRoute)
+        : patches.nearest(lat, lng)
       if (patch) {
         lat = patch.lat
         lng = patch.lng
@@ -2005,7 +2136,10 @@ export class SceneRenderer {
     if (this.terrainOrigin && Math.abs(this.terrainRadius - radiusM) < radiusM * 0.1) {
       const { x, z } = geoToLocalMeters(lat, lng, this.terrainOrigin.lat, this.terrainOrigin.lng)
       // Scaled to the patch itself: 150 m matters for a 900 m patch and is meaningless for a 30 km one.
-      if (Math.sqrt(x * x + z * z) < TERRAIN_REBUILD_DISTANCE_M * (radiusM / GROUND_RADIUS)) return
+      if (Math.sqrt(x * x + z * z) < TERRAIN_REBUILD_DISTANCE_M * (radiusM / GROUND_RADIUS)) {
+        if (future) this.anticipateTerrain(future)
+        return
+      }
     }
     const previousRadius = this.terrainRadius
     // The patch on screen, and where it is centred: what a patch coming is anchored to when it lands, which is not the last ASKED FOR (a second one
@@ -2028,9 +2162,24 @@ export class SceneRenderer {
     this.terrainOrigin = { lat, lng }
     this.terrainRadius = radiusM
     const token = ++this.terrainBuildToken
-    this.awaitArrival(buildTerrainMesh(lat, lng, this.terrainProviders, radiusM, { route: this.observerRoute }), SceneRenderer.TERRAIN_PATIENCE_MS)
+    const prepared = this.ahead?.matches(lat, lng, radiusM, this.terrainMesh) ? this.ahead : undefined
+    if (prepared) {
+      prepared.stop()
+      this.ahead = undefined
+    } else this.discardAhead()
+    const build = () => buildTerrainMesh(lat, lng, this.terrainProviders, radiusM, { route: this.observerRoute })
+    const ground = prepared ? prepared.ground.catch(error => {
+      if (token !== this.terrainBuildToken) throw error
+      return build()
+    }) : build()
+    this.awaitArrival(ground, SceneRenderer.TERRAIN_PATIENCE_MS)
       .then(({ mesh, attribution, originElevationM, water, waterLater }) => {
-        if (token !== this.terrainBuildToken) return // superseded by a newer call while this was in flight
+        if (token !== this.terrainBuildToken) {
+          prepared?.roads?.system.dispose()
+          prepared?.rails?.system.dispose()
+          this.disposeMesh(mesh)
+          return
+        }
         this.setSiteElevation(originElevationM ?? 0)
         // A patch reads zero at its own origin: it is built from real elevations with the observer's
         // own subtracted (see TerrainMeshBuilder). So a fresh patch would put the ground back at
@@ -2048,12 +2197,18 @@ export class SceneRenderer {
         const outgoing = this.terrainMesh
         const outgoingOrigin = this.terrainMeshOrigin
         const centre = outgoingOrigin ? geoToLocalMeters(lat, lng, outgoingOrigin.lat, outgoingOrigin.lng) : undefined
-        if (outgoing && centre && Math.hypot(centre.x, centre.z) <= previousRadius) {
+        const nearby = centre && Math.hypot(centre.x, centre.z) <= previousRadius
+        if (outgoing && nearby && !TerrainReach.flying(this.observerElevationM) && (prepared?.joined || RollingTerrain.join(outgoing, mesh))) {
+          this.stopTerrainFade()
+          this.disposeMesh(outgoing)
+        } else if (outgoing && outgoingOrigin && centre && nearby) {
+          // A change of scale, incompatible grid or long seek has no common lattice.
           mesh.position.y = outgoing.position.y + this.groundYOfPatch(outgoing, centre.x, centre.z)
+          this.crossfadeTerrain(mesh, outgoing, outgoingOrigin)
+        } else {
+          this.stopTerrainFade()
+          this.disposeMesh(outgoing)
         }
-        // Not taken down at once when the observer has only moved on: see crossfadeTerrain.
-        if (outgoing && outgoingOrigin && centre && Math.hypot(centre.x, centre.z) <= previousRadius) this.crossfadeTerrain(mesh, outgoing, outgoingOrigin)
-        else this.disposeMesh(this.terrainMesh)
         // Higher than groundMesh's default (0), lower than the compass labels' (see
         // COMPASS_RENDER_ORDER) — draws after the flat disc it is laid over, and still under the
         // compass HUD. The disc's own depth is what would otherwise decide that layering, and at
@@ -2067,7 +2222,13 @@ export class SceneRenderer {
         this.terrainMesh = mesh
         this.terrainMeshOrigin = { lat, lng }
         // The relief's own material is new to this context: compiled off the thread, see render().
-        this.compileNextFrameOffThread()
+        if (prepared?.roads) this.installRoads(prepared.roads, lat, lng, radiusM)
+        if (prepared?.rails) this.installRailways(prepared.rails, lat, lng, radiusM)
+        if (!prepared?.compiled) {
+          this.compileGroundChange(mesh)
+          if (prepared?.roads) this.compileGroundChange(prepared.roads.system.group)
+          if (prepared?.rails) this.compileGroundChange(prepared.rails.system.group)
+        }
         this.terrainAttribution = attribution
         this.scene.add(mesh)
         this.applyGroundDepthWrite()
@@ -2077,10 +2238,10 @@ export class SceneRenderer {
         }
         // After the patch, never before: a road is laid on the relief, and there is no relief to
         // lay it on until this point.
-        this.buildRoads(lat, lng, radiusM)
+        if (!prepared?.roads) this.buildRoads(lat, lng, radiusM)
         // The water too, which the relief was pressed down to if it came in time: its level is the relief's in its bed.
         this.buildWater(lat, lng, radiusM, water, waterLater)
-        this.buildRailways(lat, lng, radiusM)
+        if (!prepared?.rails) this.buildRailways(lat, lng, radiusM)
         // The stated ones need no fetch and no permission: they are in the file already.
         this.drapeStatedRoads()
         this.drapeTraces()
@@ -2300,7 +2461,7 @@ export class SceneRenderer {
     }
     // The roads of the ground the observer has driven on from are still the roads round him: laid on this patch now, in its frame, until the ones for
     // this place come (Overpass takes tens of seconds). Nothing in hand (another recording, or the first patch) and there is nothing to lay.
-    if (held && Math.hypot(geoToLocalMeters(lat, lng, held.lat, held.lng).x, geoToLocalMeters(lat, lng, held.lat, held.lng).z) <= held.radiusM) {
+    if (!provider.fixedPatches && held && Math.hypot(geoToLocalMeters(lat, lng, held.lat, held.lng).x, geoToLocalMeters(lat, lng, held.lat, held.lng).z) <= held.radiusM) {
       this.drapeRoads(held.ways, lat, lng, provider.contemporary)
     }
     if (this.roadsHeld) {
@@ -2308,7 +2469,11 @@ export class SceneRenderer {
       this.roadsWaiting = { lat, lng, radiusM }
       return
     }
-    const { bounds, asked } = this.roadsAskedAround(lat, lng, roadsM)
+    // A snapshot is indexed by the terrain centre. Even a small eye offset can move
+    // the requested square outside the archive. Visibility is still applied in drapeRoads.
+    const { bounds, asked } = provider.fixedPatches
+      ? { bounds: boundsAroundObserver(lat, lng, roadsM), asked: undefined }
+      : this.roadsAskedAround(lat, lng, roadsM)
     this.awaitArrival(provider.getRoads(bounds, asked), SceneRenderer.ROADS_PATIENCE_MS)
       .then(ways => {
         // Against the PLACE, not against the build token. A patch is rebuilt for reasons that have
@@ -2329,10 +2494,10 @@ export class SceneRenderer {
    * The ground the eye sees round it, among the buildings of the decor (see RoadsSeen), on the patch roads are laid round (lat, lng) on: in the frame
    * of the eye's foot, which the second answer gives in the patch's frame. Open where there is no patch to stand the buildings on.
    */
-  private roadsSeenAround(lat: number, lng: number, roadsM: number): { seen: RoadsSeen, eye: { x: number, z: number } } {
-    const patch = this.terrainMesh
+  private roadsSeenAround(lat: number, lng: number, roadsM: number, view?: RoadView): { seen: RoadsSeen, eye: { x: number, z: number } } {
+    const patch = view?.patch ?? this.terrainMesh
     if (!patch) return { seen: RoadsSeen.open(roadsM), eye: { x: 0, z: 0 } }
-    const eye = { x: this.camera.position.x - patch.position.x, z: this.camera.position.z - patch.position.z }
+    const eye = view?.eye ?? { x: this.camera.position.x - patch.position.x, z: this.camera.position.z - patch.position.z }
     const ground = (x: number, z: number) => this.groundYOfPatch(patch, x + eye.x, z + eye.z)
     const from = this.decorOriginInRoads(lat, lng)
     const walls: SeenWall[] = this.decorObjects.filter(object => object.kind === "building" && !object.observerSide && !object.track).map(object => {
@@ -2346,7 +2511,7 @@ export class SceneRenderer {
         topY: ground(x, z) + (object.sizeM?.heightM ?? natural.heightM)
       }
     })
-    const eyeY = this.camera.position.y - patch.position.y
+    const eyeY = view?.eyeY ?? (this.camera.position.y - patch.position.y)
     return { seen: RoadsSeen.around(walls, eyeY, roadsM, ground), eye }
   }
 
@@ -2365,9 +2530,9 @@ export class SceneRenderer {
   }
 
   /** The ways of a survey that are seen from the eye (see RoadsSeen.keeps), the minor ones near it only. */
-  private seenRoadsOf(ways: RoadWay[], lat: number, lng: number, roadsM: number): RoadWay[] {
+  private seenRoadsOf(ways: RoadWay[], lat: number, lng: number, roadsM: number, view?: RoadView): RoadWay[] {
     if (ways.length === 0) return ways
-    const { seen, eye } = this.roadsSeenAround(lat, lng, roadsM)
+    const { seen, eye } = this.roadsSeenAround(lat, lng, roadsM, view)
     return ways.filter(way => seen.keeps(way.points.map(point => {
       const local = geoToLocalMeters(point.lat, point.lng, lat, lng)
       return { x: local.x - eye.x, z: local.z - eye.z }
@@ -2456,7 +2621,7 @@ export class SceneRenderer {
     system.set(surfaces, lat, lng, (x, z) => this.groundYOfPatch(patch, x, z), radiusM, this.patchSpacingM(patch))
     Reflections.reflectOn(system.group)
     this.waterAttribution = system.count > 0 ? this.terrainProviders.water?.attribution : undefined
-    this.compileNextFrameOffThread()
+    this.compileGroundChange(system.group)
     this.render()
   }
 
@@ -2489,6 +2654,7 @@ export class SceneRenderer {
     const year = (d?: Date) => d === undefined ? undefined : d.getUTCFullYear() * 12 + d.getUTCMonth()
     if (year(date) === year(this.surveyDate)) return
     const roadsBefore = SurveyEra.stood(this.surveyDate)
+    this.discardAhead()
     this.surveyDate = date
     const origin = this.terrainOrigin
     if (!origin) return
@@ -2542,7 +2708,7 @@ export class SceneRenderer {
     system.set(lines, lat, lng, (x, z) => this.groundYOfPatch(patch, x, z), radiusM)
     Reflections.reflectOn(system.group)
     this.railwayAttribution = system.count > 0 ? this.terrainProviders.railways?.attribution : undefined
-    this.compileNextFrameOffThread()
+    this.compileGroundChange(system.group)
     this.render()
   }
 
@@ -2574,6 +2740,7 @@ export class SceneRenderer {
    */
   setAdoptedRoads(ids: ReadonlySet<string>): void {
     if (ids.size === this.adoptedWays.size && [...ids].every(id => this.adoptedWays.has(id))) return
+    this.discardAhead()
     this.adoptedWays = ids
     const held = this.roadWays
     const provider = this.terrainProviders.roads
@@ -2737,24 +2904,29 @@ export class SceneRenderer {
   private drapeRoads(all: RoadWay[], lat: number, lng: number, contemporary: boolean): void {
     const patch = this.terrainMesh
     if (!patch) return
+    const steps = this.surveyedSteps(this.roadSystem, patch, all, lat, lng, contemporary, TerrainReach.roadsRadiusFor(this.terrainRadius))
+    while (!steps.next().done) { /* The current patch needs its streets immediately. */ }
+    this.roadWalls = { lat, lng, walls: this.wallsOf(this.decorObjects, lat, lng) }
+    this.lampsToKerb(lat, lng)
+    this.roadAttribution = all.length > 0 ? this.terrainProviders.roads?.attribution : undefined
+    this.compileGroundChange(this.roadSystem.group)
+    this.render()
+  }
+
+  private surveyedSteps(system: RoadSystem, patch: Mesh, all: RoadWay[], lat: number, lng: number, contemporary: boolean, reach: number, view?: RoadView): Generator<void> {
     // Today's network, of which only what stood on the recording's day (see SurveyEra): all of it stays in hand, for the author to adopt a way.
     const ways = contemporary ? all.filter(way => SurveyEra.stood(this.surveyDate, way.since, way.until)) : all
     // In the PATCH's own frame, not the world's: see the doc comment on the line that carries the
     // patch's position over to the road group.
-    this.roadSystem.group.position.copy(patch.position)
-    this.roadSystem.setGroundSpacing(this.patchSpacingM(patch))
+    system.group.position.copy(patch.position)
+    system.setGroundSpacing(this.patchSpacingM(patch))
     // A way the author adopted is a road of the decor now, drawn whole with the others (see setStatedRoads): not again, faint, under it.
     const adopted = this.adoptedWays.size === 0 ? ways : ways.filter(way => !this.adoptedWays.has(way.id))
     // Only what can be seen, from wherever the survey came (see RoadsSeen): a frozen snapshot or an archive answers a whole square, a live survey
     // asked for the ground seen only, and the scene is the same picture either way.
-    const surveyed = this.seenRoadsOf(adopted, lat, lng, TerrainReach.roadsRadiusFor(this.terrainRadius))
-    this.roadSystem.set(surveyed, lat, lng, (x, z) => this.groundYOfPatch(patch, x, z), contemporary, TerrainReach.roadsRadiusFor(this.terrainRadius),
+    const surveyed = this.seenRoadsOf(adopted, lat, lng, reach, view)
+    return system.layInSteps(surveyed, lat, lng, (x, z) => this.groundYOfPatch(patch, x, z), contemporary, reach,
       new StreetFacades(this.buildingFootprints(lat, lng), this.surveyedLamps(lat, lng)))
-    this.roadWalls = { lat, lng, walls: this.wallsOf(this.decorObjects, lat, lng) }
-    this.lampsToKerb(lat, lng)
-    this.roadAttribution = ways.length > 0 ? this.terrainProviders.roads?.attribution : undefined
-    this.compileNextFrameOffThread()
-    this.render()
   }
 
   /** Enables/disables the N/NE/E/SE/S/SO/O/NO horizon labels feature — a fixed compass reference,
@@ -2918,6 +3090,7 @@ export class SceneRenderer {
    * until that runs moments later in the same tick, before the next real render(). */
   setDecor(decor: DecorObject[]): void {
     if (this.decorObjects === decor) return
+    this.discardAhead()
     if (SceneRenderer.onlyMoved(this.decorObjects, decor)) {
       // The same objects, each where it was moved to (an observer walking keeps the world where it is by moving all of it back: see
       // SightingEditorElement.keepDecorInPlace): their groups are placed afresh at every tick anyway, and rebuilding the four hundred of a town at
@@ -2938,6 +3111,7 @@ export class SceneRenderer {
       group.removeFromParent()
       DecorSystem.dispose(group)
     }
+    this.occluders?.reset()
     this.decorGroups.clear()
     this.mirrors.clear()
     this.streetlightLights.clear()
@@ -4004,7 +4178,9 @@ export class SceneRenderer {
     // above the ground stand on and count from the sea's surface, which curves away with the Earth as the relief does (see seaSurfaceYAt).
     // An aircraft 5.8 km up over a sea 34 m deep was 34 m lower than said. Land under sea level (a polder, the shore of the Dead Sea) is
     // lifted to it too: rare in a case, where an island drowned on its seabed was not.
-    const relief = Math.max(this.terrainYUnder(x, z), this.seaSurfaceYAt(x, z))
+    const terrain = this.terrainYUnder(x, z)
+    // Curvature can only lower sea level. Most samples are already above its upper bound.
+    const relief = terrain >= -this.siteElevationM ? terrain : Math.max(terrain, this.seaSurfaceYAt(x, z))
     // A terrace is part of the ground its people stand on: what stands on it (an observer, a body, a
     // cabin) stands on its top, which is the relief raised by the level's own height (see fitTerrace).
     let raised = relief
@@ -4137,36 +4313,56 @@ export class SceneRenderer {
   /** The relief a given patch carries at a point of its OWN frame, before whatever height that patch
    * has been placed at — see groundYUnder, which is this plus that. */
   private groundYOfPatch(mesh: Mesh, x: number, z: number): number {
+    return this.heightSampler(mesh)(x, z)
+  }
+
+  private heightSampler(mesh: Mesh): (x: number, z: number) => number {
     const position = mesh.geometry.getAttribute("position")
+    const version = "version" in position ? position.version : position.data.version
+    let grid = this.heightGrid
+    if (!grid || grid.position !== position || grid.version !== version) {
+      this.heightGrid = grid = SceneRenderer.heightGridOf(position, version)
+    }
+    return grid.sample
+  }
+
+  // A footprint can sample the same lattice hundreds of times. Cache the bounds, never heights.
+  private heightGrid?: ReturnType<typeof SceneRenderer.heightGridOf>
+
+  private static heightGridOf(position: ReturnType<BufferGeometry["getAttribute"]>, version: number) {
     const side = Math.round(Math.sqrt(position.count))
-    if (side < 2 || side * side !== position.count) return DECOR_GROUND_Y
+    if (side < 2 || side * side !== position.count) return { position, version, sample: () => DECOR_GROUND_Y }
     // The grid runs west to east along a row and north to south down the columns (see
     // TerrainMeshBuilder), so its own two extreme vertices give the whole mapping.
     const west = position.getX(0)
     const east = position.getX(side - 1)
     const north = position.getZ(0)
     const south = position.getZ((side - 1) * side)
-    // Clamped to the patch rather than refused outside it. The refusal was harmless while the whole
-    // world sat at zero and it stopped being so the moment the ground carried a real height: on
-    // Zamora's drive the mesa climbs thirty-two metres, and a shack half a kilometre past the
-    // patch's edge would have been dropped thirty-two metres into the air below him. The nearest
-    // ground the patch actually holds is the best answer available, and it is continuous.
-    const col = clamp(((x - west) / (east - west)) * (side - 1), 0, side - 1)
-    const row = clamp(((z - north) / (south - north)) * (side - 1), 0, side - 1)
-    if (!Number.isFinite(col) || !Number.isFinite(row)) return DECOR_GROUND_Y
-    const col0 = Math.min(Math.floor(col), side - 2)
-    const row0 = Math.min(Math.floor(row), side - 2)
-    const fx = col - col0
-    const fz = row - row0
-    const at = (r: number, c: number): number => position.getY(r * side + c)
-    // Match TerrainMeshBuilder's triangles (a,c,b) and (b,c,d), including their diagonal.
-    const a = at(row0, col0)
-    const b = at(row0, col0 + 1)
-    const c = at(row0 + 1, col0)
-    const d = at(row0 + 1, col0 + 1)
-    return fx + fz <= 1
-      ? a + (b - a) * fx + (c - a) * fz
-      : d + (c - d) * (1 - fx) + (b - d) * (1 - fz)
+    const sample = (x: number, z: number) => {
+      // Clamped to the patch rather than refused outside it. The refusal was harmless while the whole
+      // world sat at zero and it stopped being so the moment the ground carried a real height: on
+      // Zamora's drive the mesa climbs thirty-two metres, and a shack half a kilometre past the
+      // patch's edge would have been dropped thirty-two metres into the air below him. The nearest
+      // ground the patch actually holds is the best answer available, and it is continuous.
+      const col = clamp(((x - west) / (east - west)) * (side - 1), 0, side - 1)
+      const row = clamp(((z - north) / (south - north)) * (side - 1), 0, side - 1)
+      if (!Number.isFinite(col) || !Number.isFinite(row)) return DECOR_GROUND_Y
+      const col0 = Math.min(Math.floor(col), side - 2)
+      const row0 = Math.min(Math.floor(row), side - 2)
+      const fx = col - col0
+      const fz = row - row0
+      // Same diagonal as TerrainMeshBuilder. Read only the three corners of the hit triangle.
+      const i = row0 * side + col0
+      const b = position.getY(i + 1)
+      const c = position.getY(i + side)
+      if (fx + fz <= 1) {
+        const a = position.getY(i)
+        return a + (b - a) * fx + (c - a) * fz
+      }
+      const d = position.getY(i + side + 1)
+      return d + (c - d) * (1 - fx) + (b - d) * (1 - fz)
+    }
+    return { position, version, sample }
   }
 
   /** The highest local ground under the whole footprint of a decor object.
@@ -4180,7 +4376,18 @@ export class SceneRenderer {
    * Crops receive their finer per-plant fit immediately afterwards. Altitude is added by the caller.
    */
   private groundUnderFootprint(object: DecorObject, x: number, z: number, headingDeg: number | undefined, altitudeM = 0): number {
-    return DecorSystem.groundUnderFootprint(object, x, z, headingDeg, (px, pz) => this.groundYUnder(px, pz), altitudeM)
+    const mesh = this.terrainMesh
+    if (!mesh || this.terraces.length) {
+      return DecorSystem.groundUnderFootprint(object, x, z, headingDeg, (px, pz) => this.groundYUnder(px, pz), altitudeM)
+    }
+    // The grid and its placement are invariant throughout one footprint. Keep every sample,
+    // including the sea floor correction at the coast.
+    const sample = this.heightSampler(mesh)
+    const origin = mesh.position
+    return DecorSystem.groundUnderFootprint(object, x, z, headingDeg, (px, pz) => {
+      const terrain = origin.y + sample(px - origin.x, pz - origin.z)
+      return terrain >= -this.siteElevationM ? terrain : Math.max(terrain, this.seaSurfaceYAt(px, pz))
+    }, altitudeM)
   }
 
   /**
@@ -5902,6 +6109,7 @@ export class SceneRenderer {
       // In the celestial group, so it follows the observer's own eye height like the stars do.
       this.celestialGroup.add(this.meteorSystem.object)
     }
+    if (meteors.length) this.emitterLights.prepareFar()
     this.meteorSystem.setShower(meteors, radiantAltitudeDeg, radiantAzimuthDeg)
   }
 
@@ -6213,7 +6421,25 @@ export class SceneRenderer {
     return this.drawn
   }
 
+  /** Sampled only while a reader records playback diagnostics. */
+  get playbackSample() {
+    const canvas = this.renderer.domElement
+    return { drawn: this.drawn, ratio: this.renderer.getPixelRatio(), width: canvas.width, height: canvas.height,
+      terrainLoaded: !!this.terrainMesh, programs: this.renderer.info.programs?.length }
+  }
+
   private compileBeforeNextDraw = false
+  private changedGround?: Set<Object3D>
+
+  /** Replacement terrain and its networks carry no lights. Only their materials can be new.
+   * Keep a full compile requested by any other change, in either order. */
+  private compileGroundChange(root: Object3D): void {
+    if (!this.drawn) return this.compileNextFrameOffThread()
+    if (this.compileBeforeNextDraw && !this.changedGround) return
+    this.changedGround ??= new Set()
+    this.changedGround.add(root)
+    this.compileBeforeNextDraw = true
+  }
   /** Only bound while compiling, never drawn into: what has the programs for drawing off the screen compiled (see compileOffThread). */
   private readonly compileTarget = new WebGLRenderTarget(1, 1)
   private compiling?: Promise<void>
@@ -6229,17 +6455,27 @@ export class SceneRenderer {
    * for ever — and this renderer waiting for it, drawing nothing again. Here a material without a
    * program counts as done, and a wait longer than COMPILE_WAIT_MS draws with what is there.
    */
-  private compileOffThread(): Promise<void> {
-    const materials = this.renderer.compile(this.scene, this.camera)
-    // And as drawn off the screen: three gives a material drawn into a render target another program than on the canvas (no tone
-    // mapping, the working colour space), and the scene is drawn into some every frame (the reflection probe's six views, the
-    // phenomena's pass). Compiled only for the canvas, those were linked on the spot in the frame that first drew them: selecting an
-    // observation of the Western US Event linked fourteen of them there, frames of 400 to 800 ms. Any target will do: the program
-    // depends on there being one, not on which.
+  private compileOffThread(detached?: Set<Object3D>): Promise<void> {
+    const changed = detached ?? this.changedGround
+    if (!detached) this.changedGround = undefined
+    // A traversal list only. Group.add would detach the objects from the live scene.
+    // The target scene supplies the lights, fog and environment for the new materials.
+    const subject = changed ? new Group() : this.scene
+    if (changed) subject.children = detached ? [...detached] : [...changed].filter(object => object.parent)
+    const materials = new Set<Material>()
+    const compile = () => {
+      for (const material of this.renderer.compile(subject, this.camera, this.scene)) materials.add(material)
+    }
+    // The ground is drawn into a linear target before the finish pass. A full compile
+    // also includes the canvas for materials used directly on the finished picture.
     const drawing = this.renderer.getRenderTarget()
-    this.renderer.setRenderTarget(this.compileTarget)
-    for (const material of this.renderer.compile(this.scene, this.camera)) materials.add(material)
-    this.renderer.setRenderTarget(drawing)
+    if (!changed) compile()
+    try {
+      this.renderer.setRenderTarget(this.compileTarget)
+      compile()
+    } finally {
+      this.renderer.setRenderTarget(drawing)
+    }
     if (!this.renderer.extensions.get("KHR_parallel_shader_compile")) return Promise.resolve()
     const properties = this.renderer.properties as {
       get(material: Material): { programs?: Map<string, { isReady(): boolean }> } | undefined
@@ -6273,6 +6509,7 @@ export class SceneRenderer {
    * the caller asks again for those it knows about.
    */
   compileNextFrameOffThread(): void {
+    this.changedGround = undefined
     this.compileBeforeNextDraw = true
   }
 
@@ -6291,6 +6528,8 @@ export class SceneRenderer {
    */
   releaseContext(): void {
     if (this.contextReleased) return
+    this.discardAhead()
+    this.playbackQueue?.clear()
     this.contextReleased = true
     this.stopTwinkle()
     this.cancelFlush()
@@ -6361,7 +6600,13 @@ export class SceneRenderer {
    * every tick of playback (see setAnimationsRunning), so that the sky the player has just restated
    * and the twinkle of the same instant land in ONE drawn frame rather than two.
    */
-  frame(timeMs: number): void {
+  frame(timeMs: number, playback = false): void {
+    let queue: PlaybackQueue | undefined
+    if (playback && this.framesDriven && !this.skyHoldUntilMs && !this.contextReleased && !this.suspended) {
+      queue = this.playbackQueue ??= new PlaybackQueue(this.renderer.getContext() as WebGL2RenderingContext)
+      // Keep the frame dirty. The next tick uses the latest pose and the full elapsed time.
+      if (queue.full()) return
+    }
     if (this.animationsRunning) {
       const intervalMs = this.lastFrameTimeMs === undefined ? 0 : timeMs - this.lastFrameTimeMs
       this.lastFrameTimeMs = timeMs
@@ -6374,7 +6619,9 @@ export class SceneRenderer {
         if (ratio !== this.renderer.getPixelRatio()) this.applyPixelRatio(ratio)
       }
     }
+    const drawn = this.drawn
     this.drawIfDirty()
+    if (this.drawn !== drawn) queue?.submitted()
   }
 
   /** The most device pixels per CSS pixel the scene is drawn at when nothing holds it: the display's own, at most 2. See AdaptiveResolution. */
@@ -6934,32 +7181,42 @@ export class SceneRenderer {
       this.renderThermal(this.medium.thermal, this.medium.display, overlays)
       return
     }
-    if (!pass) {
-      this.updateLensFlarePosition()
-      const blur = this.usableDepthOfFieldPass()
-      if (blur) blur.render(this.renderer, this.scene, this.camera, overlays, target)
-      else this.usableFinishPass().render(this.renderer, this.scene, this.camera, overlays, undefined, target)
-      return
+    const trees: Object3D[] = []
+    for (const object of this.decorObjects) {
+      if (object.kind !== "tree") continue
+      const group = this.decorGroups.get(object.id)
+      if (group) trees.push(group)
     }
-    // The flare is repositioned from inside, once the camera has been widened for the offscreen
-    // render — see the pass's own onCameraWidened.
-    pass.render(
-      this.renderer,
-      this.scene,
-      this.camera,
-      this.camera.fov,
-      () => this.updateLensFlarePosition(),
-      overlays,
-      // A flare is a picture of the Sun laid on ONE frame; on six faces it would be laid six times,
-      // at six wrong places. It is kept off the faces and laid on the resampled picture instead.
-      cube => {
-        if (this.lensFlare) this.lensFlare.mesh.visible = cube ? false : this.sunVisible
-      },
-      () => this.renderDazzleOnResample(),
-      target,
-      this.pointLayerHost
-    )
+    this.treeInstances.draw(this.scene, trees, () => {
+      if (!pass) {
+        this.updateLensFlarePosition()
+        const blur = this.usableDepthOfFieldPass()
+        if (blur) blur.render(this.renderer, this.scene, this.camera, overlays, target)
+        else this.usableFinishPass().render(this.renderer, this.scene, this.camera, overlays, undefined, target)
+        return
+      }
+      // The flare is repositioned from inside, once the camera has been widened for the offscreen
+      // render — see the pass's own onCameraWidened.
+      pass.render(
+        this.renderer,
+        this.scene,
+        this.camera,
+        this.camera.fov,
+        () => this.updateLensFlarePosition(),
+        overlays,
+        // A flare is a picture of the Sun laid on ONE frame; on six faces it would be laid six times,
+        // at six wrong places. It is kept off the faces and laid on the resampled picture instead.
+        cube => {
+          if (this.lensFlare) this.lensFlare.mesh.visible = cube ? false : this.sunVisible
+        },
+        () => this.renderDazzleOnResample(),
+        target,
+        this.pointLayerHost
+      )
+    })
   }
+
+  private readonly treeInstances = new TreeInstances()
 
   /** What the eye's picture needs to draw the scene's point sources at its own pixels — see
    * PointLayerPass. */
@@ -7964,10 +8221,10 @@ export class SceneRenderer {
     // ground and the terrain are re-anchored under a moving observer every tick (see
     // updateDecorAnchoring), so during a drag this was raycasting against a world one frame out of
     // date. Once for all the samples: a walk of the whole scene is not free either.
-    if (this.raycastableDecor().length > 0) this.scene.updateMatrixWorld()
+    const decor = this.occludingDecor()
     let visible = 0
     for (const sample of SUN_DISC_SAMPLES) {
-      if (!this.isSunOccluded(sample[0], sample[1])) visible++
+      if (!this.isOccludedToward(this.sunWorldPosition, sample[0], sample[1], decor)) visible++
     }
     return visible / SUN_DISC_SAMPLES.length
   }
@@ -7992,17 +8249,21 @@ export class SceneRenderer {
     return groups
   }
 
-  private isSunOccluded(offsetRightDeg = 0, offsetUpDeg = 0): boolean {
-    return this.isOccludedToward(this.sunWorldPosition, offsetRightDeg, offsetUpDeg)
+  private occludingDecor(): Object3D[] {
+    const decor = this.raycastableDecor()
+    if (decor.length) {
+      this.scene.updateMatrixWorld()
+      this.occluders.reset()
+    }
+    return this.cabinMask.any ? decor.filter(group => !this.cabinGroups.includes(group)) : decor
   }
 
   /**
    * Whether the ground, the terrain or the decor stands between the eye and `target` (world), or a point of a disc round it `offsetRightDeg`
    * and `offsetUpDeg` across the line of sight. Glass is looked through, not at: the windscreen of the van the eye is in hides nothing.
    */
-  private isOccludedToward(target: Vector3, offsetRightDeg = 0, offsetUpDeg = 0): boolean {
-    const decor = this.raycastableDecor()
-    if (!this.groundMesh && !this.terrainMesh && !this.placeMeshShown && decor.length === 0) return false
+  private isOccludedToward(target: Vector3, offsetRightDeg: number, offsetUpDeg: number, decor: Object3D[]): boolean {
+    if (!this.groundMesh && !this.terrainMesh && !this.placeMeshShown && !this.cabinMask.any && decor.length === 0) return false
     const direction = this.sunOcclusionDirectionScratch.copy(target).sub(this.camera.position)
     const distanceToSun = direction.length()
     direction.normalize()
@@ -8026,9 +8287,9 @@ export class SceneRenderer {
     if (this.placeMeshBlocks(this.camera.position, direction, distanceToSun)) return true
     // The cabin the eye is in by its silhouette (see CabinMask), the rest of the decor by a ray.
     if (this.cabinMask.hides(direction)) return true
-    const around = this.cabinMask.any ? decor.filter(group => !this.cabinGroups.includes(group)) : decor
-    if (around.length === 0) return false
+    if (decor.length === 0) return false
     this.sunOcclusionRaycaster.set(this.camera.position, direction)
+    const around = this.occluders.along(decor, this.sunOcclusionRaycaster.ray)
     const hit = this.sunOcclusionRaycaster.intersectObjects(around, true).find(each => !((each.object as Mesh).material instanceof GlassMaterial))
     return hit !== undefined && hit.distance < distanceToSun
   }
@@ -8044,19 +8305,16 @@ export class SceneRenderer {
     this.cabinMask.update(this.renderer, this.cabinGroups[0], this.camera.position)
     if (this.veilsVersion === this.sceneVersion) return
     this.veilsVersion = this.sceneVersion
-    let refreshed = false
+    let decor: Object3D[] | undefined
     for (const veil of this.glareSprites.values()) {
       if (!veil.mesh.visible) continue
-      if (!refreshed) {
-        if (this.raycastableDecor().length > 0) this.scene.updateMatrixWorld()
-        refreshed = true
-      }
+      decor ??= this.occludingDecor()
       const target = veil.mesh.getWorldPosition(this.veilTargetScratch)
       const radiusDeg = veil.mesh.material.uniforms.uSourceDeg.value as number
       // The disc's centre and four points of its rim, or its centre alone for a point.
       const samples = radiusDeg > 0.05 ? SceneRenderer.VEIL_SAMPLES : SceneRenderer.VEIL_SAMPLES.slice(0, 1)
       let seen = 0
-      for (const [right, up] of samples) if (!this.isOccludedToward(target, right * radiusDeg, up * radiusDeg)) seen++
+      for (const [right, up] of samples) if (!this.isOccludedToward(target, right * radiusDeg, up * radiusDeg, decor)) seen++
       veil.share = seen / samples.length
     }
   }
@@ -8862,6 +9120,7 @@ export class SceneRenderer {
     this.cabinMask.dispose()
     this.phenomena.clear()
     this.references?.disposeAll()
+    this.discardAhead()
     this.terrainBuildToken++ // discard any terrain build still in flight
     this.cancelScatteredSkyPump()
     // The dome may be wearing the scattered sky's material, which is not the mesh's to dispose.
@@ -8873,6 +9132,8 @@ export class SceneRenderer {
     this.disposeMesh(this.groundMesh)
     this.disposeMesh(this.terrainMesh)
     this.dropFarRing()
+    this.playbackQueue?.clear()
+    this.treeInstances.dispose()
     this.roadSystem.dispose()
     this.waterSystem?.dispose()
     this.railwaySystem?.dispose()
@@ -8926,6 +9187,7 @@ export class SceneRenderer {
     for (const group of this.decorGroups.values()) {
       DecorSystem.dispose(group)
     }
+    this.occluders?.reset()
     this.decorGroups.clear()
     this.mirrors.clear()
     this.decorLamps = []
@@ -8991,6 +9253,7 @@ export class SceneRenderer {
     const wasRunning = this.animationsRunning
     this.animationsRunning = running
     this.framesDriven = drivenNow
+    if (!drivenNow) this.playbackQueue?.clear()
     if (running && !wasRunning) {
       this.lastFrameTimeMs = undefined
       this.resolution.reset()

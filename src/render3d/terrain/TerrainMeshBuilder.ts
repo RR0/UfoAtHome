@@ -1,4 +1,5 @@
 // Named imports only — see SceneRenderer.ts's own top-of-file comment on why (tree-shaking).
+import { RollingTerrain } from "./RollingTerrain.js"
 import { GrassDetail } from "./GrassDetail.js"
 import { AerialFog } from "../AerialFog.js"
 import { BufferAttribute, BufferGeometry, CanvasTexture, Color, Mesh, MeshLambertMaterial, SRGBColorSpace } from "three"
@@ -293,6 +294,15 @@ export async function buildTerrainMesh(
   // A ring is too far for a shadow of the scene to fall on it, and too coarse to cast one worth its map.
   mesh.receiveShadow = !ring
   mesh.castShadow = !ring
+  if (!curved && Number.isFinite(centreElevation)) {
+    const moving = hints?.route?.some(point => {
+      const { x, z } = geoToLocalMeters(point.lat, point.lng, observerLat, observerLng)
+      return Math.hypot(x, z) > radiusM * 2 / 3
+    }) ?? false
+    RollingTerrain.register(mesh, {
+      lat: observerLat, lng: observerLng, radius: radiusM, elevation: centreElevation, imagery: imageryTexture.bounds
+    }, moving)
+  }
   return {
     mesh,
     attribution: providers.imagery.attribution,

@@ -1,0 +1,126 @@
+// Run sequentially against Vite. ROOTS can name several source trees served by the same server.
+// Example: ROOTS=/perf-out/before/src,/src DPR=2 RATIO=1.5 RUNS=3 node scripts/perf/playback.mjs observer-socorro
+import { createRequire } from "node:module"
+const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || "playwright")
+const origin = process.env.PROFILE_ORIGIN || "http://127.0.0.1:5173"
+const roots = (process.env.ROOTS || "/src").split(",")
+const demos = process.argv.slice(2)
+const width = Number(process.env.SCENE_WIDTH || 1000)
+const height = Number(process.env.SCENE_HEIGHT || 600)
+if (![width, height].every(n => Number.isSafeInteger(n) && n > 0)) throw Error("Invalid scene dimensions")
+const dpr = Number(process.env.DPR || 2)
+const ratio = Number(process.env.RATIO || 1.5)
+const seconds = Number(process.env.SECONDS_PLAYED || 15)
+const runs = Number(process.env.RUNS || 1)
+if (!demos.length || demos.some(name => !/^[a-z0-9-]+$/.test(name))) throw Error("Supply demo names without extensions")
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined })
+try {
+  for (let run = 1; run <= runs; run++) {
+    for (const demo of demos) for (const root of run % 2 ? roots : [...roots].reverse()) {
+      const page = await browser.newPage({ viewport: { width, height: Math.max(800, height) }, deviceScaleFactor: dpr })
+      const errors = []
+      page.on("pageerror", e => errors.push(e.message))
+      page.on("console", m => { if (m.type() === "error" && m.text().includes("Shader Error")) errors.push(m.text()) })
+      await page.route("**/perf-harness", route => route.fulfill({ contentType: "text/html", body:
+        `<body style="margin:0"><rr0-scene style="display:block;width:${width}px;height:${height}px"></rr0-scene>` }))
+      await page.goto(origin + "/perf-harness")
+      await page.evaluate(async ({ root, demo, ratio }) => {
+        await import("/@vite/env")
+        const { registerScene } = await import(root + "/component/SceneElement.ts")
+        registerScene()
+        const scene = window.scene = document.querySelector("rr0-scene")
+        const r = scene.sceneRenderer
+        r.holdPixelRatio(ratio)
+        const gl = r.renderer.getContext()
+        const extension = gl.getExtension("WEBGL_debug_renderer_info")
+        const stats = window.stats = { gpu: extension && gl.getParameter(extension.UNMASKED_RENDERER_WEBGL),
+          draws: [], stalls: [], compiles: [], start: performance.now() }
+        const map = scene.ufoElement.observerMapRenderer
+        const markers = map.paintMarkers
+        stats.markerMs = 0
+        stats.markerFrames = 0
+        map.paintMarkers = function(frame) {
+          const start = performance.now()
+          markers.call(this, frame)
+          if (frame.markers.length && scene.ufoElement.currentTime > 0) {
+            stats.markerMs += performance.now() - start
+            stats.markerFrames++
+          }
+        }
+        // An asynchronous pixel read can still block when the browser copies the result.
+        const read = gl.getBufferSubData
+        stats.readbacks = []
+        gl.getBufferSubData = function(...args) {
+          const start = performance.now()
+          const value = read.apply(this, args)
+          const ms = performance.now() - start
+          if (ms > 5) stats.readbacks.push({ t: Math.round(scene.ufoElement.currentTime), ms: Math.round(ms) })
+          return value
+        }
+        const original = gl.getProgramInfoLog
+        gl.getProgramInfoLog = function(program) {
+          const start = performance.now()
+          const value = original.call(this, program)
+          const ms = performance.now() - start
+          if (ms > 5) stats.stalls.push({ t: Math.round(scene.ufoElement.currentTime), ms: Math.round(ms),
+            stack: new Error().stack.split("\n").slice(1, 16).map(s => s.trim().split(" (")[0]) })
+          return value
+        }
+        const compile = r.compileOffThread
+        r.compileOffThread = async function(...args) {
+          const start = performance.now()
+          await compile.apply(this, args)
+          stats.compiles.push([Math.round(scene.ufoElement.currentTime), Math.round(performance.now() - start)])
+        }
+        let ground
+        const seen = new WeakSet()
+        stats.changes = []
+        stats.preparations = []
+        const render = r.renderOnce
+        r.renderOnce = function(...args) {
+          const now = performance.now()
+          const t = scene.ufoElement.currentTime
+          if (r.terrainMesh && ground !== r.terrainMesh) {
+            if (ground) stats.changes.push(Math.round(t))
+            ground = r.terrainMesh
+          }
+          if (r.ahead && !seen.has(r.ahead)) {
+            seen.add(r.ahead)
+            stats.preparations.push(Math.round(t))
+          }
+          if (t > 0 && scene.ufoElement.playbackState === "playing") stats.draws.push([t, now])
+          return render.apply(this, args)
+        }
+        await scene.loadFromSrc("/demo-data/" + demo + ".json")
+        scene.ufoElement.play()
+      }, { root, demo, ratio })
+      await page.waitForFunction(end => window.stats.draws.at(-1)?.[0] >= end, seconds * 1000, { timeout: 150000 })
+      const result = await page.evaluate(() => {
+        const { draws, start, ...data } = window.stats
+        const r = window.scene.sceneRenderer
+        const gaps = draws.slice(1).map(([, now], i) => now - draws[i][1]).sort((a,b) => a-b)
+        const intervals = []
+        for (let i = 1; i < draws.length; i++) {
+          const t = draws[i][0]
+          const startMs = Math.floor(t / 5000) * 5000
+          if (intervals.at(-1)?.startMs !== startMs) intervals.push({ startMs, frames: 0, maxMs: 0, over50: 0 })
+          const interval = intervals.at(-1)
+          const gap = draws[i][1] - draws[i - 1][1]
+          interval.frames++
+          interval.maxMs = Math.max(interval.maxMs, Math.round(gap))
+          if (gap > 50) interval.over50++
+        }
+        const gl = r.renderer.getContext()
+        return { ...data, intervals, buffer: [gl.drawingBufferWidth, gl.drawingBufferHeight],
+          firstTimeMs: Math.round(draws[0][0]), terrain: !!r.terrainMesh, ratio: r.renderer.getPixelRatio(), firstMs: Math.round(draws[0][1] - start),
+          fps: 1000 * gaps.length / (draws.at(-1)[1] - draws[0][1]), p95: gaps[Math.ceil(.95 * gaps.length)-1],
+          max: gaps.at(-1), over50: gaps.filter(x => x > 50).length, programs: r.renderer.info.programs.length }
+      })
+      console.log(JSON.stringify({ run, demo, root, dpr, width, height, seconds, ...result, errors }))
+      if (errors.length || result.ratio !== ratio || !Number.isFinite(result.fps)) process.exitCode = 1
+      await page.close()
+    }
+  }
+} finally {
+  await browser.close()
+}

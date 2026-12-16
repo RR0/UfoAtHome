@@ -100,7 +100,20 @@ describe("DecorObject placement over time", () => {
     }
   })
 
-  it("holds a heading rather than blending it", () => {
+  it("turns a vehicle continuously across north and through intermediate keyframes", () => {
+    const vehicle: DecorObject = {
+      id: "car", kind: "vehicle", eastM: 0, northM: 0,
+      track: [350, 10, 40].map((headingDeg, i) => ({ t: i * 1000, eastM: i, northM: i, headingDeg }))
+    }
+    const heading = (t: number) => resolveDecorPlacementAt(vehicle, t).headingDeg
+    expect(heading(500)).toBeCloseTo(0)
+    expect(heading(999)).toBeCloseTo(9.98)
+    expect(heading(1000)).toBeCloseTo(10)
+    expect(heading(1001)).toBeCloseTo(10.03)
+    expect(heading(1500)).toBeCloseTo(25)
+  })
+
+  it("holds an aircraft heading rather than blending it", () => {
     const turning: DecorObject = {
       id: "p",
       kind: "aircraft",

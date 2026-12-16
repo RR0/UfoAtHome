@@ -134,7 +134,7 @@ function clamp(value: number, min: number, max: number): number {
  * Interpolates degrees along the shorter arc, e.g. 350deg -> 10deg passes through 0deg (a 20deg
  * turn), not back down through 180deg (a 340deg turn) as a naive linear lerp would.
  */
-function lerpAngleDeg(a: number, b: number, t: number): number {
+export function lerpAngleDeg(a: number, b: number, t: number): number {
   const delta = ((((b - a) % 360) + 540) % 360) - 180
   return (((a + delta * t) % 360) + 360) % 360
 }

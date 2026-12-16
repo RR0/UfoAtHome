@@ -203,6 +203,12 @@ export class RailwaySystem {
    * lies on the relief, and the relief is rebuilt as the observer moves.
    */
   set(lines: readonly RailwayLine[], originLat: number, originLng: number, groundYAt: GroundYAt, radiusM = Infinity): void {
+    const steps = this.layInSteps(lines, originLat, originLng, groundYAt, radiusM)
+    while (!steps.next().done) { /* Synchronous callers need every track before returning. */ }
+  }
+
+  /** For a detached group only. Keep the common height calculation across all lines. */
+  *layInSteps(lines: readonly RailwayLine[], originLat: number, originLng: number, groundYAt: GroundYAt, radiusM: number): Generator<void> {
     this.clear()
     const projected = lines.map(line => ({
       line,
@@ -219,11 +225,13 @@ export class RailwaySystem {
     const batches = {
       ballast: new Batch(), earth: new Batch(), deck: new Batch(), concrete: new Batch(), wood: new Batch(), rust: new Batch(), head: new Batch(), steel: new Batch(), wire: new Batch()
     }
-    laid.forEach(({ line, layout }, n) => {
+    yield
+    for (const [n, { line, layout }] of laid.entries()) {
       this.lay(line, { ...layout, y: heights[n] }, groundYAt, batches)
       this.laid.push({ line, centre: layout.centre })
       this.drawn++
-    })
+      yield
+    }
     const meshes: [Batch, Material, string, boolean][] = [
       [batches.ballast, this.ballastMaterial, "ballast", false],
       [batches.earth, this.earthMaterial, "embankments", false],
@@ -242,6 +250,7 @@ export class RailwaySystem {
       mesh.castShadow = casts
       mesh.receiveShadow = true
       this.group.add(mesh)
+      yield
     }
   }
 
