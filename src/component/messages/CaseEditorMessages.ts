@@ -103,6 +103,8 @@ export interface CaseEditorMessages extends InputFileMessages {
   /** The case editor's two groups, as the recording's editor has its own: the events, and the file `case.json` as text. */
   eventsTab: string
   fileTab: string
+  /** The tab of what bears on the whole case: its readings compared, the hypotheses weighed, the tools of modules, its report (see CaseAnalysisElement). */
+  analysisTab: string
   importFile: string
   fileNotACase: string
   /** A file in a version of its format this engine does not read (see FormatVersion). `{found}` is the version it states, `{supported}` the newest read. */

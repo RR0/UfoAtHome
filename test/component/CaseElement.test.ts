@@ -353,6 +353,45 @@ describe("<rr0-case>, a case read", () => {
     expect(new URL((dialog.getElementById("link") as HTMLTextAreaElement).value).searchParams.has("events")).toBe(false)
   })
 
+  it("shows its analysis in place of what is open, loaded when asked for, its readings each a link back to the reading", async () => {
+    const element = await mount()
+    const root = element.shadowRoot!
+    const analysis = root.getElementById("analysis")!
+    const button = root.getElementById("analysis-button")!
+    // Nothing of the analysis under the history any more, and nothing of it made before it is asked for.
+    expect(root.querySelector(".case-timeline rr0-readings-comparison")).toBeNull()
+    expect(analysis.hidden).toBe(true)
+    expect(root.querySelector("rr0-case-analysis")).toBeNull()
+    expect(button.title).not.toBe("")
+    button.click()
+    await vi.waitFor(() => expect(root.querySelector("rr0-case-analysis")).not.toBeNull())
+    expect(analysis.hidden).toBe(false)
+    expect(root.getElementById("open-events")!.hidden).toBe(true)
+    expect(button.getAttribute("aria-pressed")).toBe("true")
+    // The link says so, as the share dialog does.
+    root.getElementById("share")!.click()
+    const dialog = root.getElementById("share-dialog")!.shadowRoot!
+    expect(new URL((dialog.getElementById("link") as HTMLTextAreaElement).value).searchParams.get("analysis")).toBe("1")
+    expect((dialog.getElementById("embed-markup") as HTMLTextAreaElement).value).toContain(" show-analysis")
+    const table = () => root.querySelector("rr0-case-analysis")!.shadowRoot!.querySelector("rr0-readings-comparison")?.shadowRoot
+    await vi.waitFor(() => expect(table()?.querySelector("button.link")).toBeTruthy())
+    ;(table()!.querySelector("button.link") as HTMLButtonElement).click()
+    await vi.waitFor(() => expect([...root.querySelectorAll<HTMLElement>(".open-event")].map(block => block.dataset.at)).toEqual(["1"]))
+    expect(analysis.hidden).toBe(true)
+    expect(root.getElementById("open-events")!.hidden).toBe(false)
+    expect(button.getAttribute("aria-pressed")).toBe("false")
+  })
+
+  it("shows its analysis when the page asks for it, and puts it away when it no longer does", async () => {
+    const element = await mount()
+    const root = element.shadowRoot!
+    element.setAttribute("show-analysis", "")
+    await vi.waitFor(() => expect(root.querySelector("rr0-case-analysis")).not.toBeNull())
+    expect(root.getElementById("analysis")!.hidden).toBe(false)
+    element.removeAttribute("show-analysis")
+    expect(root.getElementById("analysis")!.hidden).toBe(true)
+  })
+
   it("opens on the events a link names, by their event's id or by their file's name", async () => {
     const opened = async (asked: string, count: number) => {
       files[new URL("case.json", location.href).href] = caseJson

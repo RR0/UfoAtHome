@@ -20,6 +20,8 @@ export const caseMessages_fr: CaseMessages = {
   byAuthor: "par",
   readingBy: "d'après",
   linkAnd: "et",
+  showHistory: "Afficher ou masquer l'historique du dossier",
+  analysis: "Analyse du dossier",
   caseSummary: "Ce que ce dossier dit de lui-même",
   editCase: "Modifier ce dossier",
   shareCase: "Partager ce dossier",

@@ -1,7 +1,8 @@
 import { CaseFile } from "../engine/persistence/caseJson.js"
-import { ReadingsComparisonElement, type ComparedReading } from "./ReadingsComparisonElement.js"
+import type { ComparedReading } from "./ReadingsComparisonElement.js"
 import { HvsElement } from "./HvsElement.js"
-import { CaseExportElement } from "./CaseExportElement.js"
+import type { CaseAnalysisElement, CaseAnalysisSource } from "./CaseAnalysisElement.js"
+import type { InterviewJson } from "../engine/persistence/interviewJson.js"
 import type { SightingRecordingJson } from "../engine/persistence/sightingJson.js"
 import type { CaseEventJson, CaseJson } from "../engine/persistence/caseJson.js"
 import { SightingFetch } from "../engine/net/SightingFetch.js"
@@ -37,10 +38,13 @@ export const SHOW_TIMELINE_ATTRIBUTE = "show-timeline"
  * Absent, or naming nothing the case holds, the case opens on its first observation. What a shared link says is open (see shareSubject).
  */
 export const OPEN_EVENTS_ATTRIBUTE = "open-events"
+/** Whether the case opens on its analysis (see CaseAnalysisElement) rather than on what is open: what a link to it says, `analysis=1`. */
+export const SHOW_ANALYSIS_ATTRIBUTE = "show-analysis"
 
 /** Fired by `<rr0-case>` when what is open changes, by the reader's doing: an event opened or shut, another witness or another reading picked
  * in a player. `detail.events` is what OPEN_EVENTS_ATTRIBUTE would say of it, empty when it is what the case opens on anyway (see openKeys):
- * what a page puts in its own address, so that the address in the bar is the one the share dialog gives. */
+ * what a page puts in its own address, so that the address in the bar is the one the share dialog gives. `detail.analysis` says whether the
+ * analysis is shown in place of what is open (see SHOW_ANALYSIS_ATTRIBUTE). */
 export const OPEN_CHANGE_EVENT = "openchange"
 
 /** One event of the case, as the reader shows it: what the case says of it, and nothing fetched. */
@@ -71,7 +75,7 @@ interface CaseEntry {
  */
 export class CaseElement extends HTMLElement {
   static get observedAttributes(): string[] {
-    return ["src", "show-labels", SHOW_INFO_ATTRIBUTE, SHOW_TIMELINE_ATTRIBUTE, OPEN_EVENTS_ATTRIBUTE, OBSERVER_ATTRIBUTE]
+    return ["src", "show-labels", SHOW_INFO_ATTRIBUTE, SHOW_TIMELINE_ATTRIBUTE, OPEN_EVENTS_ATTRIBUTE, OBSERVER_ATTRIBUTE, SHOW_ANALYSIS_ATTRIBUTE]
   }
 
   /**
@@ -100,6 +104,8 @@ export class CaseElement extends HTMLElement {
   private readonly folded = new Set<number>()
   /** The grip between the history and what is open beside it. */
   private readonly columns: ColumnResize
+  /** The analysis of the case, made the first time it is asked for (see showAnalysis). */
+  private analysis?: CaseAnalysisElement
   constructor() {
     super()
     this.shadow = this.attachShadow({ mode: "open" })
@@ -129,22 +135,7 @@ export class CaseElement extends HTMLElement {
       this.order()
       this.draw()
     })
-    ReadingsComparisonElement.register()
     HvsElement.register()
-    CaseExportElement.register()
-    // What a report is made from: the case and every recording it lists, fetched only when a report is asked for.
-    ;(this.byId("export") as CaseExportElement).source = async () => {
-      const json = this.json!
-      const recordings = new Map<string, SightingRecordingJson>()
-      await Promise.all(this.entries.filter(entry => entry.kind !== "interview" && entry.url).map(async entry => {
-        try {
-          recordings.set(entry.url!, await SightingFetch.recording(entry.url!) as SightingRecordingJson)
-        } catch {
-          // One that cannot be read leaves out what needed it: the report is on what could be read.
-        }
-      }))
-      return { caseJson: json, caseUrl: this.url!, recordings }
-    }
     this.openEvents = this.byId("open-events")
     // A passage of a dialogue that tells of a moment of an observation takes that observation there, opening it if it was shut.
     this.openEvents.addEventListener(INTERVIEW_SEEK_EVENT, event => {
@@ -180,6 +171,7 @@ export class CaseElement extends HTMLElement {
     this.byId("timeline-button").addEventListener("click", () => {
       this.showTimeline(this.byId("case-events").parentElement!.hidden)
     })
+    this.byId("analysis-button").addEventListener("click", () => void this.showAnalysis(!this.analysisShown()))
   }
 
   /**
@@ -191,13 +183,89 @@ export class CaseElement extends HTMLElement {
     link: () => {
       const open = this.openKeys()
       return `${AppLocation.home()}/play/?file=${encodeURIComponent(this.url ?? "")}${open ? `&events=${encodeURIComponent(open)}` : ""}`
-        + (this.timelineShown() ? "" : "&timeline=0")
+        + (this.timelineShown() ? "" : "&timeline=0") + (this.analysisShown() ? "&analysis=1" : "")
     },
     element: () => {
       const open = this.openKeys()
       return `<${CASE_ELEMENT_NAME} src="${this.url ?? ""}"${open ? ` ${OPEN_EVENTS_ATTRIBUTE}="${open}"` : ""}`
-        + `${this.timelineShown() ? "" : ` ${SHOW_TIMELINE_ATTRIBUTE}="false"`}></${CASE_ELEMENT_NAME}>`
+        + `${this.timelineShown() ? "" : ` ${SHOW_TIMELINE_ATTRIBUTE}="false"`}${this.analysisShown() ? ` ${SHOW_ANALYSIS_ATTRIBUTE}` : ""}></${CASE_ELEMENT_NAME}>`
     }
+  }
+
+  /** Whether the analysis is on show, in place of what is open. */
+  private analysisShown(): boolean {
+    return !this.byId("analysis").hidden
+  }
+
+  /**
+   * Shows the analysis of the case where what is open was, or puts it away and shows what is open again (dicté 2026-12-16 : « déplacer tout
+   * ce qui est analyse dans une page dédiée »). Its code is loaded the first time it is asked for: most readers never ask (see CaseAnalysisElement).
+   */
+  private async showAnalysis(shown: boolean): Promise<void> {
+    if (!shown) {
+      this.leaveAnalysis()
+      return
+    }
+    const frame = this.byId("analysis")
+    this.byId("analysis-button").setAttribute("aria-pressed", "true")
+    frame.hidden = false
+    this.openEvents.hidden = true
+    if (!this.analysis) {
+      const { CaseAnalysisElement } = await import("./CaseAnalysisElement.js")
+      this.analysis = CaseAnalysisElement.create(this.analysisSource)
+      frame.append(this.analysis)
+    } else this.analysis.refresh()
+    // One column (a phone, a narrow page), the analysis is under the whole history: brought into view, it is not to be looked for at the bottom.
+    if (frame.getBoundingClientRect().top > window.innerHeight) frame.scrollIntoView?.({ block: "start", behavior: "smooth" })
+    this.announceOpen()
+  }
+
+  /** Puts the analysis away, if it is on show, and shows what is open again: at once, as an event opened from the history is. */
+  private leaveAnalysis(): void {
+    const frame = this.byId("analysis")
+    this.byId("analysis-button").setAttribute("aria-pressed", "false")
+    if (frame.hidden) return
+    frame.hidden = true
+    this.openEvents.hidden = false
+    this.announceOpen()
+  }
+
+  /** What the analysis reads the case through: the recordings read once each (see recordingAt), a reading opened where the case shows it. */
+  private readonly analysisSource: CaseAnalysisSource = {
+    caseJson: () => this.json!,
+    readings: load => Promise.all(this.entries.flatMap((entry, at) => {
+      if (entry.kind !== "reading") return []
+      const account = this.accountOf(entry)
+      const row = async (): Promise<ComparedReading> => ({
+        title: entry.title, witness: account?.title ?? "",
+        ...(load && account?.url && entry.url ? { account: await this.recordingAt(account.url), reading: await this.recordingAt(entry.url) } : {}),
+        // A reading's link leaves the analysis for the reading itself, open alone.
+        open: () => void this.only(at).then(() => this.shown.get(at)?.scrollIntoView?.({ block: "start", behavior: "smooth" }))
+      })
+      return [row()]
+    })),
+    recording: id => this.recordingOfEvent(id),
+    interview: async event => {
+      if (typeof event.url !== "string" || event.url === "") return undefined
+      const { InterviewFile } = await import("../engine/persistence/interviewJson.js")
+      return InterviewFile.read(await SightingFetch.json(new URL(event.url, this.url ?? location.href).href)) as InterviewJson
+    },
+    openAccount: id => {
+      const at = this.entries.findIndex(candidate => candidate.event.id === id)
+      if (at >= 0) void this.only(at).then(() => this.shown.get(at)?.scrollIntoView?.({ block: "start", behavior: "smooth" }))
+    },
+    report: async () => {
+      const recordings = new Map<string, SightingRecordingJson>()
+      await Promise.all(this.entries.filter(entry => entry.kind !== "interview" && entry.url).map(async entry => {
+        try {
+          recordings.set(entry.url!, await SightingFetch.recording(entry.url!) as SightingRecordingJson)
+        } catch {
+          // One that cannot be read leaves out what needed it: the report is on what could be read.
+        }
+      }))
+      return { caseJson: this.json!, caseUrl: this.url!, recordings }
+    },
+    labels: () => new Map(this.entries.filter(entry => entry.event.id !== undefined).map(entry => [entry.event.id!, entry.title]))
   }
 
   /** Whether the history is on show: a case shared with it put away opens with it put away, on what is open alone. */
@@ -276,6 +344,7 @@ export class CaseElement extends HTMLElement {
     if (!this.isConnected || value === old) return
     if (name === "src" && value) void this.load(value)
     else if (name === SHOW_TIMELINE_ATTRIBUTE) this.showTimeline(value !== "false")
+    else if (name === SHOW_ANALYSIS_ATTRIBUTE) void this.showAnalysis(value !== null)
     else if (name === OPEN_EVENTS_ATTRIBUTE) {
       for (const at of this.asked(value)) void this.open(at)
     }
@@ -310,7 +379,8 @@ export class CaseElement extends HTMLElement {
     this.folded.clear()
     this.openEvents.replaceChildren()
     this.draw()
-    this.compareReadings()
+    // The analysis already shown is of the case now read; asked for by the page, it is shown in place of what is open.
+    if (this.analysisShown() || this.hasAttribute(SHOW_ANALYSIS_ATTRIBUTE)) void this.showAnalysis(true)
     // Everything at once where the page asked for it (a demo of a case shows all of it), else the first observation, as the editor opens
     // on one: a case shown with nothing in it says nothing.
     const asked = this.asked(this.getAttribute(OPEN_EVENTS_ATTRIBUTE))
@@ -345,37 +415,6 @@ export class CaseElement extends HTMLElement {
       title: this.said.read(event.title as SaidText | undefined) ?? event.id ?? "",
       when: String(event.time ?? "")
     }
-  }
-
-  /**
-   * Sets the case's readings side by side under the history (see ReadingsComparisonElement), their recordings fetched only when the table
-   * is unfolded. A reading's title opens it below, as its card does.
-   */
-  private compareReadings(): void {
-    const table = this.byId("readings-comparison") as ReadingsComparisonElement
-    const fetch = (url: string) => this.recordingAt(url)
-    const rowsOf = async (load: boolean): Promise<ComparedReading[]> => Promise.all(this.entries.flatMap((entry, at) => {
-      if (entry.kind !== "reading") return []
-      const account = this.accountOf(entry)
-      const row = async (): Promise<ComparedReading> => ({
-        title: entry.title, witness: account?.title ?? "",
-        ...(load && account?.url && entry.url ? { account: await fetch(account.url), reading: await fetch(entry.url) } : {}),
-        open: () => void this.only(at).then(() => this.shown.get(at)?.scrollIntoView({ block: "start", behavior: "smooth" }))
-      })
-      return [row()]
-    }))
-    void rowsOf(false).then(rows => table.show(rows, () => rowsOf(true)))
-    // The hypotheses weighed by the HVS protocol, from the same recordings, fetched as the table is unfolded (see HvsElement).
-    const json = this.json
-    if (!json) return
-    ;(this.byId("hvs") as HvsElement).show({
-      caseJson: () => json,
-      recording: id => this.recordingOfEvent(id),
-      open: account => {
-        const at = this.entries.findIndex(candidate => candidate.event.id === account)
-        if (at >= 0) void this.only(at).then(() => this.shown.get(at)?.scrollIntoView({ block: "start", behavior: "smooth" }))
-      }
-    })
   }
 
   /** The recordings of the case read so far, by address: each read once, whatever asks for it. */
@@ -422,6 +461,7 @@ export class CaseElement extends HTMLElement {
 
   /** Opens the event at `at` alone: whatever else was open is put away. */
   private async only(at: number): Promise<void> {
+    this.leaveAnalysis()
     const kept = this.turn(at)
     for (const other of [...this.shown.keys()]) if (other !== at) this.shut(other)
     if (!kept) await this.open(at)
@@ -462,6 +502,7 @@ export class CaseElement extends HTMLElement {
 
   /** Opens the event at `at` beside what is open, or shuts it: what is open is shown below, in the history's order, however many there are. */
   private async toggle(at: number): Promise<void> {
+    this.leaveAnalysis()
     if (this.shown.has(at)) this.shut(at)
     else await this.open(at)
   }
@@ -616,7 +657,7 @@ export class CaseElement extends HTMLElement {
 
   /** Tells the page around what is open now (see OPEN_CHANGE_EVENT). */
   private announceOpen(): void {
-    this.dispatchEvent(new CustomEvent(OPEN_CHANGE_EVENT, { detail: { events: this.openKeys() } }))
+    this.dispatchEvent(new CustomEvent(OPEN_CHANGE_EVENT, { detail: { events: this.openKeys(), analysis: this.analysisShown() } }))
   }
 
   /**
@@ -758,6 +799,7 @@ export class CaseElement extends HTMLElement {
       && (entry.event.id === sighting || (sighting !== undefined && entry.url?.endsWith(`/${sighting}.json`))))
     const shown = index >= 0 ? index : this.entries.findIndex(entry => entry.kind !== "interview")
     if (shown < 0) return
+    this.leaveAnalysis()
     if (!this.shown.has(shown)) await this.open(shown)
     const player = this.shown.get(shown)?.querySelector(SIGHTING_ELEMENT_NAME) as SightingElement | null
     player?.seekTo(at, sighting)
@@ -806,7 +848,13 @@ export class CaseElement extends HTMLElement {
     info.setAttribute("aria-label", m.caseSummary)
     if (summary === "") this.showSummary(false)
     this.byId("events-heading").textContent = m.eventsHeading
-    this.byId("events-icon").innerHTML = Icons.CLOCK
+    this.byId("events-icon").innerHTML = Icons.FOLDER
+    const history = this.byId("timeline-button")
+    history.title = m.showHistory
+    history.setAttribute("aria-label", m.showHistory)
+    const analysis = this.byId("analysis-button")
+    analysis.title = m.analysis
+    analysis.setAttribute("aria-label", m.analysis)
     const share = this.byId("share")
     share.title = m.shareCase
     share.setAttribute("aria-label", m.shareCase)

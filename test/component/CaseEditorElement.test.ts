@@ -1224,7 +1224,7 @@ describe("CaseEditorElement's events", () => {
     expect(root.getElementById("events-none")!.hidden).toBe(true)
   })
 
-  it("hides the readings compared when the readings are filtered out of the list", async () => {
+  it("sets its readings side by side in the analysis tab, loaded when it is opened, each a link back to its reading among the events", async () => {
     const element = await open(undefined, {
       events: [
         { type: "event", eventType: "sighting", id: "x-1", time: "1950", title: "An account", url: "account.json" },
@@ -1233,15 +1233,22 @@ describe("CaseEditorElement's events", () => {
     })
     await wait(80)
     const root = element.shadowRoot!
-    const table = root.getElementById("readings-comparison")!
-    expect(table.hasAttribute("data-filtered")).toBe(false)
-    const readings = () => [...root.querySelectorAll<HTMLButtonElement>(".filter-chip")].find(chip => chip.dataset.kind === "reading")!
-    readings().click()
-    await wait()
-    expect(root.getElementById("readings-comparison")!.hasAttribute("data-filtered")).toBe(true)
-    readings().click()
-    await wait()
-    expect(root.getElementById("readings-comparison")!.hasAttribute("data-filtered")).toBe(false)
+    // Nothing of the analysis under the events any more, and nothing of it loaded until its tab is opened.
+    expect(root.getElementById("readings-comparison")).toBeNull()
+    expect(root.querySelector("rr0-case-analysis")).toBeNull()
+    const [events, analysis] = [...root.querySelectorAll<HTMLButtonElement>("#case-tabs .group-tab")]
+    analysis.click()
+    await vi.waitFor(() => expect(root.querySelector("rr0-case-analysis")).not.toBeNull())
+    expect(root.getElementById("group-analysis")!.hidden).toBe(false)
+    expect(root.getElementById("group-events")!.hidden).toBe(true)
+    const page = root.querySelector("rr0-case-analysis")!.shadowRoot!
+    const table = () => page.querySelector("rr0-readings-comparison")?.shadowRoot
+    await vi.waitFor(() => expect(table()?.querySelector("button.link")).toBeTruthy())
+    ;(table()!.querySelector("button.link") as HTMLButtonElement).click()
+    await wait(40)
+    expect(events.getAttribute("aria-expanded")).toBe("true")
+    expect(root.getElementById("group-analysis")!.hidden).toBe(true)
+    expect((root.getElementById("track") as HTMLSelectElement).value).toBe("1")
   })
 
   it("makes every reference to another event of the case a link that opens it", async () => {
@@ -1432,12 +1439,13 @@ describe("CaseEditorElement's events", () => {
     expect(element.caseSession!.interviews).toHaveLength(0)
   })
 
-  it("has two tabs, the events and the file, the events on show first and the selected event inside their panel", async () => {
+  it("has three tabs, the events, the analysis and the file, the events on show first and the selected event inside their panel", async () => {
     const element = await open(undefined, interviewed())
     const root = element.shadowRoot!
     const tabs = [...root.querySelectorAll<HTMLButtonElement>("#case-tabs .group-tab")]
-    expect(tabs.map(tab => tab.getAttribute("aria-controls"))).toEqual(["group-events", "group-case-file"])
-    expect(tabs.map(tab => tab.getAttribute("aria-expanded"))).toEqual(["true", "false"])
+    expect(tabs.map(tab => tab.getAttribute("aria-controls"))).toEqual(["group-events", "group-analysis", "group-case-file"])
+    expect(tabs.map(tab => tab.getAttribute("aria-expanded"))).toEqual(["true", "false", "false"])
+    expect(root.getElementById("group-analysis")!.hidden).toBe(true)
     const events = root.getElementById("group-events")!
     expect(events.hidden).toBe(false)
     expect(root.getElementById("group-case-file")!.hidden).toBe(true)
@@ -1451,7 +1459,7 @@ describe("CaseEditorElement's events", () => {
   it("shows the file instead of the events when its tab is opened, and the event again when the events are", async () => {
     const element = await open(undefined, interviewed())
     const root = element.shadowRoot!
-    const [events, file] = [...root.querySelectorAll<HTMLButtonElement>("#case-tabs .group-tab")]
+    const [events, , file] = [...root.querySelectorAll<HTMLButtonElement>("#case-tabs .group-tab")]
     file.click()
     expect(root.getElementById("group-events")!.hidden).toBe(true)
     expect(root.getElementById("group-case-file")!.hidden).toBe(false)

@@ -103,6 +103,13 @@ ${HintElement.CSS}
     if (this.opened) void this.loadRows()
   }
 
+  /** Shows the table unfolded, as a case's analysis does (see CaseAnalysisElement): its recordings are loaded then. */
+  unfold(): void {
+    this.opened = true
+    this.draw()
+    void this.loadRows()
+  }
+
   private async loadLocale(): Promise<void> {
     const language = selectLocale(HostLocale.preferencesFor(this), UFO_SUPPORTED_LANGUAGES) as UfoLanguage
     this.messages = await READING_SENSITIVITY_MESSAGES.load(language)

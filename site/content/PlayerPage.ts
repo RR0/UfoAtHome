@@ -173,6 +173,8 @@ const listenToStage = () => {
     const next = new URL(location.href)
     if (events) next.searchParams.set("events", events)
     else next.searchParams.delete("events")
+    if (event.detail && event.detail.analysis) next.searchParams.set("analysis", "1")
+    else next.searchParams.delete("analysis")
     if (next.href !== location.href) history.replaceState(null, "", next)
   })
 }

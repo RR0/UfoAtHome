@@ -72,6 +72,7 @@ export const caseEditorMessages_it: CaseEditorMessages = {
   caseTime: "Data",
   eventsTab: "Eventi",
   fileTab: "File",
+  analysisTab: "Analisi",
   importFile: "Carica un file di caso",
   inputFileFromFile: "dal proprio disco",
   inputFileFromUrl: "da un indirizzo",

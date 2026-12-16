@@ -16,10 +16,10 @@ import { ReadingVerdicts } from "../engine/interpretation/ReadingVerdict.js"
 import { ReadingCheck } from "../engine/interpretation/ReadingCheck.js"
 import { BestCaseSearch } from "../engine/interpretation/BestCaseSearch.js"
 import { ReadingSensitivityElement } from "./ReadingSensitivityElement.js"
-import { ReadingsComparisonElement, type ComparedReading } from "./ReadingsComparisonElement.js"
-import { HvsElement, type HvsInput } from "./HvsElement.js"
+import type { ComparedReading } from "./ReadingsComparisonElement.js"
+import type { HvsInput } from "./HvsElement.js"
+import type { CaseAnalysisElement, CaseAnalysisSource } from "./CaseAnalysisElement.js"
 import { ScenarioSweepElement } from "./ScenarioSweepElement.js"
-import { CaseExportElement } from "./CaseExportElement.js"
 import { Provenance } from "../engine/persistence/Provenance.js"
 import { CompactTabs } from "./CompactTabs.js"
 import { READING_CHECK_TEXTS } from "../engine/interpretation/messages/ReadingCheckTexts.js"
@@ -262,12 +262,9 @@ const TEMPLATE = `
   .event-card[data-verdict="unsettled"] .verdict { color: var(--warn); }
   .event-card[data-verdict="compatible"] .verdict { color: var(--ok); }
   .findings { grid-column: 1 / -1; margin: 4px 0 0; padding: 0; list-style: none; display: grid; gap: 3px; font-size: 13px; line-height: 1.4; color: var(--ink-dim); }
-  .readings-comparison { margin-top: 14px; }
-  /* The report's export wears the editor's pill, its button being its own (see CaseExportElement). */
-  .report-export::part(button) { height: 36px; gap: 8px; padding: 0 16px; border: 1px solid var(--line-strong); border-radius: 999px;
-    background: var(--ground-raised); color: var(--ink); font: 600 14px/1 var(--sans); }
-  /* The readings filtered out of the list are filtered out of their comparison too (see renderFilter). */
-  .readings-comparison[data-filtered] { display: none; }
+  /* The analysis, in a tab of its own (see CaseAnalysisElement): the editor's colours, its pills those of the head. */
+  #group-analysis { padding: 14px 18px; }
+  #group-analysis rr0-case-analysis { --rr0-sans: var(--sans); }
   .event-body > rr0-reading-sensitivity { grid-column: 1 / -1; margin-top: 2px; }
   .findings li { display: grid; grid-template-columns: 1.2em minmax(0, 1fr); column-gap: 4px; }
   .findings li > .finding-against { grid-column: 2; color: var(--ink-faint); }
@@ -330,8 +327,6 @@ const TEMPLATE = `
       <span id="dirty" class="dirty" role="status" hidden></span>
     </div>
     <div class="head-actions">
-      <!-- A report of the case: its readings compared, their findings and sensitivity, as HTML, PDF, JSON or CSV (see CaseExportElement). -->
-      <rr0-case-export id="report-export" class="report-export" variant="pill"></rr0-case-export>
       <!-- What is edited, read (see ReadEditSwitch): in place on a page that switches, else the player on its address. -->
       <button id="read-case" type="button" class="pill-btn" hidden><svg class="icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3.2v9.6L12.5 8z"/></svg><span id="label-read-case"></span></button>
       <!-- The editor on this case, for somebody else (see ShareDialogElement): off while the case has no address to give. -->
@@ -348,7 +343,10 @@ const TEMPLATE = `
   </header>
   <rr0-share-dialog id="share-dialog"></rr0-share-dialog>
   <div id="case-tabs" class="group-tabs">
-    <button class="group-tab" type="button" aria-controls="group-events" aria-expanded="true">${Icons.CLOCK}<span id="label-events-group"></span> <span id="events-count" class="count"></span></button>
+    <!-- The case's events: a folder, what holds them, not a clock (dicté 2026-12-16). -->
+    <button class="group-tab" type="button" aria-controls="group-events" aria-expanded="true">${Icons.FOLDER}<span id="label-events-group"></span> <span id="events-count" class="count"></span></button>
+    <!-- What bears on the whole case, in a tab of its own rather than under its events (dicté 2026-12-16), loaded when it is opened. -->
+    <button class="group-tab" type="button" aria-controls="group-analysis" aria-expanded="false">${Icons.ANALYSIS}<span id="label-analysis-group"></span></button>
     <button class="group-tab" type="button" aria-controls="group-case-file" aria-expanded="false">${Icons.FILES}<span id="label-case-file-group"></span></button>
   </div>
 </section>
@@ -368,9 +366,6 @@ const TEMPLATE = `
       <input id="events-search" class="events-search" type="search" autocomplete="off" spellcheck="false" hidden>
       <p id="events-none" class="events-none" role="status" hidden></p>
       <ol id="event-list" class="event-list"></ol>
-      <rr0-readings-comparison id="readings-comparison" class="readings-comparison"></rr0-readings-comparison>
-      <!-- The case's hypotheses weighed by Stéphane Baron's HVS protocol, for a case that lists elements or hypotheses (see HvsElement). -->
-      <rr0-hvs id="hvs" class="readings-comparison"></rr0-hvs>
       <rr0-scenario-sweep id="scenario-sweep"></rr0-scenario-sweep>
     </div>
     <p id="case-problems" class="recording-id-error" role="status" hidden></p>
@@ -415,6 +410,7 @@ const TEMPLATE = `
     </section>
     </div>
   </section>
+  <section class="group-panel" id="group-analysis" aria-labelledby="label-analysis-group" hidden></section>
   <section class="group-panel" id="group-case-file" aria-labelledby="label-case-file-group" hidden>
     <div class="row toolbar">
       <span class="input-file-row"><span id="label-import-file"></span> <rr0-input-file id="import" name="import" accept="application/json,.json" placeholder="https://…/case.json"></rr0-input-file></span>
@@ -474,6 +470,9 @@ type DialogMode = "add" | "delete" | "export" | "discard"
  * `caseloaded` event), a plain recording stays the editor's own and this element shows nothing more
  * than the editor. `track` names the recording a case opens on.
  */
+/** The tabs of the case's strip: its events, its analysis, its file. */
+type CaseGroup = "events" | "analysis" | "file"
+
 export class CaseEditorElement extends HTMLElement {
   private readonly shadow = this.attachShadow({ mode: "open" })
   private readonly editor: SightingEditorElement
@@ -487,7 +486,9 @@ export class CaseEditorElement extends HTMLElement {
   /** The interview element, fetched and defined the first time an interview is shown: most cases have none (see ensureInterview). */
   private interviewReady?: Promise<void>
   /** The group on show: the events, or the file `case.json` as text. */
-  private group: "events" | "file" = "events"
+  private group: CaseGroup = "events"
+  /** The analysis of the case, made the first time its tab is opened (see openGroup). */
+  private analysis?: CaseAnalysisElement
   /** The file's text editor, loaded the first time the File group is opened (CodeMirror is heavy and most authors never need it). */
   private fileEditor?: SightingFileEditor
   private fileEditorLoading?: Promise<SightingFileEditor>
@@ -514,8 +515,6 @@ export class CaseEditorElement extends HTMLElement {
     ShareDialogElement.register()
     // Defined before the template is parsed, so that its own are made as what they are: a tag defined later is upgraded only where it is in the
     // page, and an editor New has already taken out (see ReadEditSwitch.startNew) still starts its case, its panels then plain elements.
-    ReadingsComparisonElement.register()
-    HvsElement.register()
     ScenarioSweepElement.register()
     this.shadow.innerHTML = TEMPLATE
     customElements.upgrade(this.shadow)
@@ -594,7 +593,7 @@ export class CaseEditorElement extends HTMLElement {
     // Its pictograms alone where its names do not fit, rather than on two lines.
     CompactTabs.watch(this.byId("case-tabs"))
     for (const tab of this.shadow.querySelectorAll<HTMLButtonElement>("#case-tabs .group-tab")) {
-      tab.addEventListener("click", () => this.openGroup(tab.getAttribute("aria-controls") === "group-case-file" ? "file" : "events"))
+      tab.addEventListener("click", () => this.openGroup(CaseEditorElement.GROUPS[tab.getAttribute("aria-controls") ?? ""] ?? "events"))
     }
     this.inputFile("import").addEventListener("filepick", event => {
       const pick = (event as CustomEvent<InputFilePick>).detail
@@ -623,17 +622,6 @@ export class CaseEditorElement extends HTMLElement {
       this.refreshRow()
     })
     this.shareDialog = this.byId("share-dialog") as ShareDialogElement
-    CaseExportElement.register()
-    // What a report is made from: the case as it is being edited, and each of its recordings, loaded where they were not yet.
-    ;(this.byId("report-export") as CaseExportElement).source = async () => {
-      const session = this.session
-      if (!session) throw new Error("No case")
-      this.commit()
-      await Promise.all(session.tracks.filter(track => !track.recording).map(track => this.loadTrack(track).catch(() => undefined)))
-      const recordings = new Map<string, SightingRecordingJson>()
-      for (const track of session.tracks) if (track.recording) recordings.set(track.url, track.recording)
-      return { caseJson: session.json, caseUrl: session.url, recordings }
-    }
     this.shareDialog.subject = this.shareSubject
     this.byId("share-case").addEventListener("click", () => this.openShare())
     this.byId("read-case").addEventListener("click", () => this.read())
@@ -846,6 +834,7 @@ export class CaseEditorElement extends HTMLElement {
     this.byId("read-case").title = m.readTitle
     text("label-events-group", m.eventsTab)
     text("label-case-file-group", m.fileTab)
+    text("label-analysis-group", m.analysisTab)
     text("label-import-file", m.importFile)
     // The picker has no label: what it shows is the event, and what kind it is, in each option.
     this.byId("track").setAttribute("aria-label", m.event)
@@ -885,12 +874,16 @@ export class CaseEditorElement extends HTMLElement {
 
   // -- The groups ----------------------------------------------------------------------------------
 
-  /** Opens the events or the file: the strip's tabs are exclusive, as the recording's editor's. */
-  private openGroup(group: "events" | "file"): void {
+  /** Each tab of the strip, by the panel it shows. */
+  private static readonly GROUPS: Readonly<Record<string, CaseGroup>> = { "group-events": "events", "group-analysis": "analysis", "group-case-file": "file" }
+
+  /** Opens the events, the analysis or the file: the strip's tabs are exclusive, as the recording's editor's. */
+  private openGroup(group: CaseGroup): void {
     this.group = group
     for (const tab of this.shadow.querySelectorAll<HTMLButtonElement>("#case-tabs .group-tab")) {
-      tab.setAttribute("aria-expanded", String(tab.getAttribute("aria-controls") === (group === "file" ? "group-case-file" : "group-events")))
+      tab.setAttribute("aria-expanded", String(CaseEditorElement.GROUPS[tab.getAttribute("aria-controls") ?? ""] === group))
     }
+    if (group === "analysis") void this.showAnalysis()
     if (group === "file") {
       void this.loadFileEditor().then(() => this.syncFileEditor(), () => this.showFileNote(this.messages.loadFailed, "error"))
     } else {
@@ -906,6 +899,7 @@ export class CaseEditorElement extends HTMLElement {
     this.byId("events-row").hidden = session === undefined
     this.byId("group-events").hidden = !events
     this.byId("group-case-file").hidden = session === undefined || this.group !== "file"
+    this.byId("group-analysis").hidden = session === undefined || this.group !== "analysis"
     this.byId("recording").hidden = this.currentInterview !== undefined
     this.byId("interview-section").hidden = this.currentInterview === undefined
     this.byId("history-slot").hidden = this.currentInterview !== undefined
@@ -1695,8 +1689,6 @@ export class CaseEditorElement extends HTMLElement {
     if (!session) return
     const events = this.eventsInTime(session)
     this.renderEvents(session, events)
-    this.compareReadings(session)
-    this.weighHypotheses(session)
     this.sweepScenarios(session)
     const open = events.findIndex(({ item }) => item.interview ? item.interview === this.currentInterview : item.track === this.current)
     const current = events[open]
@@ -2385,46 +2377,68 @@ export class CaseEditorElement extends HTMLElement {
   }
 
   /**
-   * Sets the case's readings side by side under its events, as the case's player does (see ReadingsComparisonElement): as they are being
-   * edited, and loaded when the table is first unfolded. A witness opens that reading in the editor.
+   * Shows the analysis of the case in its tab (see CaseAnalysisElement): its code loaded the first time, drawn again from the case as it is
+   * being edited each time the tab is opened.
    */
-  private compareReadings(session: CaseSession): void {
-    const table = this.byId("readings-comparison") as ReadingsComparisonElement
-    table.toggleAttribute("data-filtered", !this.kindsShown.has("reading"))
-    const rowsOf = (): ComparedReading[] => session.tracks.flatMap((track, index) => {
-      if (track.kind !== "reading") return []
-      const account = session.accountOf(track)
-      return [{
-        title: this.labelOf(track, index),
-        witness: account ? this.labelOf(account, session.tracks.indexOf(account)) : "",
-        ...(track.recording ? { reading: track.recording } : {}),
-        ...(account?.recording ? { account: account.recording } : {}),
-        open: () => this.openFromTable(session, track)
-      }]
-    })
-    table.show(rowsOf(), async () => {
-      const needed = session.tracks.filter(track => track.kind === "reading").flatMap(track => [track, session.accountOf(track)])
-        .filter((track): track is CaseTrack => track !== undefined && !track.recording)
-      await Promise.all([...new Set(needed)].map(track => this.loadTrack(track).catch(() => undefined)))
-      return rowsOf()
-    })
+  private async showAnalysis(): Promise<void> {
+    if (!this.session) return
+    if (this.analysis) {
+      this.analysis.refresh()
+      return
+    }
+    const { CaseAnalysisElement } = await import("./CaseAnalysisElement.js")
+    this.analysis = CaseAnalysisElement.create(this.analysisSource)
+    this.byId("group-analysis").append(this.analysis)
   }
 
-  /**
-   * The case's hypotheses weighed by the HVS protocol, one line per observation, under its readings compared (see HvsElement), as the
-   * case's player does: an observation opens its own weighing, in its Summary.
-   */
-  private weighHypotheses(session: CaseSession): void {
-    const panel = this.byId("hvs") as HvsElement
-    panel.toggleAttribute("data-filtered", !this.kindsShown.has("reading"))
-    panel.show({
-      caseJson: () => session.json,
-      recording: id => this.recordingOf(session, id),
-      open: account => {
-        const track = session.tracks.find(candidate => candidate.event.id === account)
-        if (track) void this.showTrack(track)
+  /** What the analysis reads the case through: as it is being edited, each recording loaded where it was not yet. */
+  private readonly analysisSource: CaseAnalysisSource = {
+    caseJson: () => this.session!.json,
+    readings: async load => {
+      const session = this.session
+      if (!session) return []
+      if (load) {
+        const needed = session.tracks.filter(track => track.kind === "reading").flatMap(track => [track, session.accountOf(track)])
+          .filter((track): track is CaseTrack => track !== undefined && !track.recording)
+        await Promise.all([...new Set(needed)].map(track => this.loadTrack(track).catch(() => undefined)))
       }
-    })
+      return session.tracks.flatMap((track, index): ComparedReading[] => {
+        if (track.kind !== "reading") return []
+        const account = session.accountOf(track)
+        return [{
+          title: this.labelOf(track, index),
+          witness: account ? this.labelOf(account, session.tracks.indexOf(account)) : "",
+          ...(track.recording ? { reading: track.recording } : {}),
+          ...(account?.recording ? { account: account.recording } : {}),
+          // A reading's link leaves the analysis for the reading itself, in the events' tab.
+          open: () => {
+            this.openGroup("events")
+            this.openFromTable(session, track)
+          }
+        }]
+      })
+    },
+    recording: id => this.session ? this.recordingOf(this.session, id) : Promise.resolve(undefined),
+    interview: event => this.transcriptOf(event as InterviewEvent),
+    openAccount: id => {
+      const track = this.session?.tracks.find(candidate => candidate.event.id === id)
+      if (!track) return
+      this.openGroup("events")
+      void this.showTrack(track)
+    },
+    report: async () => {
+      const session = this.session
+      if (!session) throw new Error("No case")
+      this.commit()
+      await Promise.all(session.tracks.filter(track => !track.recording).map(track => this.loadTrack(track).catch(() => undefined)))
+      const recordings = new Map<string, SightingRecordingJson>()
+      for (const track of session.tracks) if (track.recording) recordings.set(track.url, track.recording)
+      return { caseJson: session.json, caseUrl: session.url, recordings }
+    },
+    labels: () => {
+      const session = this.session
+      return new Map(session ? session.tracks.flatMap((track, index) => track.event.id === undefined ? [] : [[track.event.id, this.labelOf(track, index)] as const]) : [])
+    }
   }
 
   /** The recording of the event `id` of the case, as it is being edited: loaded first if it was not. */

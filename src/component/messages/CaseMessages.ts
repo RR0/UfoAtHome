@@ -35,6 +35,10 @@ export interface CaseMessages {
   readingBy: string
   /** Between the last two things a card names. */
   linkAnd: string
+  /** The folder: what shows the history of the case, or puts it away. */
+  showHistory: string
+  /** What opens the analysis of the case in place of what is open, and goes back to it (see CaseAnalysisElement). */
+  analysis: string
   /** What the i opens: what the case says of itself. */
   caseSummary: string
   /** The way from reading this case to editing it, on the event being read. */

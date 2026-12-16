@@ -20,6 +20,8 @@ export const caseMessages_it: CaseMessages = {
   byAuthor: "di",
   readingBy: "secondo",
   linkAnd: "e",
+  showHistory: "Mostrare o nascondere la cronologia del caso",
+  analysis: "Analisi del caso",
   caseSummary: "Ciò che questo caso dice di sé",
   editCase: "Modificare questo caso",
   shareCase: "Condividi questo caso",

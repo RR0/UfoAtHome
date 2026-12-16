@@ -13,9 +13,11 @@ export const caseHtml = `
     <span class="case-actions">
       <!-- Sharing the case: its address and the element that shows it whole (an observation of it is shared from its own player). -->
       <button id="share" type="button" class="icon-btn" aria-haspopup="dialog"></button>
-      <rr0-case-export id="export" class="case-export"></rr0-case-export>
       <button id="edit" type="button" class="icon-btn"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M11.3 1.3a1 1 0 0 1 1.4 0l2 2a1 1 0 0 1 0 1.4l-8.5 8.5-3.4.9.9-3.4 8.6-8.4Zm-7 9.2-.5 1.7 1.7-.5 6.9-6.9-1.2-1.2-6.9 6.9Z" fill="currentColor"/></svg></button>
-      <button id="timeline-button" type="button" class="icon-btn" aria-pressed="true"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M8 4.6V8l2.4 1.6"/></svg></button>
+      <!-- The case's history, shown or put away: a folder, what holds the events, not a clock (dicté 2026-12-16). -->
+      <button id="timeline-button" type="button" class="icon-btn" aria-pressed="true"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1.8 4.2a1 1 0 0 1 1-1h3.4l1.5 1.6h5.5a1 1 0 0 1 1 1v6.9a1 1 0 0 1-1 1H2.8a1 1 0 0 1-1-1z"/></svg></button>
+      <!-- The analysis of the case in place of what is open, and back (see CaseAnalysisElement): its readings compared, its report. -->
+      <button id="analysis-button" type="button" class="icon-btn analysis-btn" aria-pressed="false"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 13.5h11"/><path d="M4.5 11V8M7.5 11V4.5M10.5 11V6.5"/></svg></button>
       <button id="info" type="button" class="icon-btn" aria-expanded="false"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="3.6" r="1.4" fill="currentColor"/><path d="M6 6.5h3v6h1.5V14h-4.5v-1.5H7.5V8H6Z" fill="currentColor"/></svg></button>
     </span>
   </div>
@@ -36,13 +38,13 @@ export const caseHtml = `
   <input id="events-search" class="events-search" type="search" autocomplete="off" spellcheck="false" hidden>
   <p id="events-none" class="events-none" role="status" hidden></p>
   <ol id="case-events" class="event-list"></ol>
-  <rr0-readings-comparison id="readings-comparison" class="readings-comparison"></rr0-readings-comparison>
-  <rr0-hvs id="hvs" class="readings-comparison"></rr0-hvs>
 </section>
 <!-- The grip between the two, on the history's edge: its width, dragged. -->
 <div id="column-resize" class="column-resize"></div>
 <!-- What is open, in the order of time whatever the order they were opened in. -->
 <div id="open-events" class="open-events"></div>
+<!-- The analysis, where what is open was: loaded the first time it is asked for. -->
+<div id="analysis" class="case-analysis" hidden></div>
 </div>
 `
 
@@ -67,21 +69,17 @@ export const caseCss = `
   color: var(--rr0-button-fg, var(--btn-fg)); cursor: pointer;
 }
 .icon-btn:hover, .icon-btn:focus-visible { background: var(--rr0-button-hover, var(--btn-hover)); }
-/* The report's export wears the same square, its button being its own (see CaseExportElement). */
-.case-export { display: inline-flex; }
-.case-export::part(button) {
-  display: inline-flex; align-items: center; justify-content: center; width: 1.8em; height: 1.8em; box-sizing: border-box;
-  padding: 0; border: 1px solid var(--rr0-button-border, var(--btn-border)); border-radius: 3px; background: var(--rr0-button-bg, var(--btn-bg));
-  color: var(--rr0-button-fg, var(--btn-fg));
-}
-.case-export::part(button):hover { background: var(--rr0-button-hover, var(--btn-hover)); }
 .icon-btn[aria-expanded="true"], .icon-btn[aria-pressed="false"] { background: var(--rr0-button-on, var(--btn-on)); }
+/* Lit while the analysis is shown, as a switch is: the history's own button is lit when the history is put away. */
+.analysis-btn[aria-pressed="false"] { background: var(--rr0-button-bg, var(--btn-bg)); }
+.analysis-btn:is(:hover, :focus-visible) { background: var(--rr0-button-hover, var(--btn-hover)); }
+.analysis-btn[aria-pressed="true"] { background: var(--rr0-button-on, var(--btn-on)); }
+.case-analysis[hidden], .open-events[hidden] { display: none; }
 .case-summary { margin: 0; font-size: 15px; line-height: 1.5; opacity: .85; }
 .case-summary[hidden] { display: none; }
 /* The chronology itself is common to the editor (see CaseTimeline): what cannot be done while reading is absent, not greyed out. */
 .case-timeline { margin: 0 0 14px; }
 .case-timeline[hidden] { display: none; }
-.readings-comparison { margin-top: 12px; }
 .events-bar { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
 .events-bar .icon-btn { margin-left: auto; }
 .events-search { box-sizing: border-box; width: 100%; margin: 0 0 10px; padding: 5px 12px; border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
@@ -106,9 +104,10 @@ export const caseCss = `
   .case-layout { display: grid; grid-template-columns: var(${ColumnResize.PROPERTY}, minmax(16rem, 1fr)) minmax(0, 2.6fr); gap: 20px; align-items: start; }
   .case-layout > .case-timeline { grid-column: 1; grid-row: 1; }
   .case-layout > .open-events { grid-column: 2; grid-row: 1; }
+  .case-layout > .case-analysis { grid-column: 2; grid-row: 1; }
   .case-layout > .column-resize { display: block; grid-column: 1; grid-row: 1; margin-right: -16px; }
   .case-layout:has(> .case-timeline[hidden]) { grid-template-columns: minmax(0, 1fr); }
-  .case-layout:has(> .case-timeline[hidden]) > :is(.open-events, .column-resize) { grid-column: 1; }
+  .case-layout:has(> .case-timeline[hidden]) > :is(.open-events, .case-analysis, .column-resize) { grid-column: 1; }
   .case-layout:has(> .case-timeline[hidden]) > .column-resize { display: none; }
   /* Narrower than its cards, the history is its events' marks alone (see CaseTimeline.CSS). */
   .case-layout > .case-timeline { container: case-history / inline-size; }

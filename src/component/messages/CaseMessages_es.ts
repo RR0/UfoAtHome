@@ -20,6 +20,8 @@ export const caseMessages_es: CaseMessages = {
   byAuthor: "por",
   readingBy: "según",
   linkAnd: "y",
+  showHistory: "Mostrar u ocultar el historial del caso",
+  analysis: "Análisis del caso",
   caseSummary: "Lo que este caso dice de sí mismo",
   editCase: "Editar este caso",
   shareCase: "Compartir este caso",

@@ -26,6 +26,10 @@ export class Icons {
   /** One sheet over another: what cloning an event of a case does (see CaseEditorElement). */
   static readonly COPY = Icons.draw(`<rect x="5.5" y="5.5" width="8" height="8" rx="1.3"/><path d="M10.5 3.2h-7a1.3 1.3 0 0 0-1.3 1.3v7"/>`)
   /** The history of a case: its events in the order of time. */
+  /** A case: what holds its events, the history of them shown or put away. */
+  static readonly FOLDER = Icons.draw(`<path d="M1.8 4.2a1 1 0 0 1 1-1h3.4l1.5 1.6h5.5a1 1 0 0 1 1 1v6.9a1 1 0 0 1-1 1H2.8a1 1 0 0 1-1-1z"/>`)
+  /** The analysis of a case: what bears on all of it (see CaseAnalysisElement). */
+  static readonly ANALYSIS = Icons.draw(`<path d="M2.5 13.5h11"/><path d="M4.5 11V8M7.5 11V4.5M10.5 11V6.5"/>`)
   static readonly CLOCK = Icons.draw(`<circle cx="8" cy="8" r="6"/><path d="M8 4.6V8l2.4 1.6"/>`)
   /** An interview, on the rail of a case's events: what was said, in a bubble. */
   static readonly INTERVIEW = Icons.draw(`<path d="M13.3 9.2a1.6 1.6 0 0 1-1.6 1.6H6.2L3 13.4V4.4a1.6 1.6 0 0 1 1.6-1.6h7.1a1.6 1.6 0 0 1 1.6 1.6z"/><path d="M5.8 6.1h5.1M5.8 8.4h3.2"/>`)

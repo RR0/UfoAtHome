@@ -16,7 +16,7 @@
  *   event it holds, which is how this site's own demos of a case are linked: everything the case has, in the order of time, no list to pick from.
  *   `events=` also takes the events to open by name, separated by commas: the id of their event in the case, else their file's name
  *   (`events=1947-06-24-ArnoldKennethE-aaf`, `events=interpretation-mont-rainier-pelicans`), which is what the case's share dialog writes for a
- *   reading chosen (see CaseElement's open-events).
+ *   reading chosen (see CaseElement's open-events). `analysis=1` opens the case on its analysis (see CaseAnalysisElement).
  *
  * Whether a value is a length or a time of day that can be read is the element's to say (see PlaybackPosition): this only tells a time of day
  * from a length by its shape, to put it in the right attribute, and passes the text on as it was written.
@@ -45,6 +45,7 @@ export class PlayUrl {
   if (params.get("info") === "1") attributes.push(["show-info", ""])
   // A case's own two: its history, and what of it is open. Harmless on a recording, which has neither.
   if (params.get("timeline") === "0") attributes.push(["show-timeline", "false"])
+  if (params.get("analysis") === "1") attributes.push(["show-analysis", ""])
   const events = said("events")
   if (events !== "") attributes.push(["open-events", events])
   const observer = said("observer")
