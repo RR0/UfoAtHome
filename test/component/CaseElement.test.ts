@@ -202,7 +202,7 @@ const caseJson = {
 }
 
 const files: Record<string, unknown> = {}
-const mount = async (src = "case.json"): Promise<CaseElement> => {
+const mount = async (src = "case.json", attributes: Record<string, string> = {}): Promise<CaseElement> => {
   files[new URL("case.json", location.href).href] = caseJson
   files[new URL("observer.json", location.href).href] = account
   files[new URL("reading.json", location.href).href] = { ...account, id: "reading", tags: ["interpretation"], interpretation: { title: { en: "A balloon" }, bodies: [] } }
@@ -218,6 +218,7 @@ const mount = async (src = "case.json"): Promise<CaseElement> => {
   })))
   const element = document.createElement(CASE_ELEMENT_NAME) as CaseElement
   element.setAttribute("src", src)
+  for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value)
   document.body.appendChild(element)
   // Waited for, not timed: the words are a chunk of their own, and a cold runner takes its time over the first import.
   for (let left = 400; left > 0 && element.shadowRoot!.getElementById("case-title")!.textContent === ""; left--) {
@@ -390,6 +391,40 @@ describe("<rr0-case>, a case read", () => {
     expect(root.getElementById("analysis")!.hidden).toBe(false)
     element.removeAttribute("show-analysis")
     expect(root.getElementById("analysis")!.hidden).toBe(true)
+  })
+
+  it("puts what is open away behind its eye, lit while it shows, the analysis and it taking each other's place, an event opened bringing it back", async () => {
+    const element = await mount()
+    const root = element.shadowRoot!
+    const eye = root.getElementById("render-button")!
+    const open = root.getElementById("open-events")!
+    const analysis = root.getElementById("analysis-button")!
+    expect(eye.getAttribute("aria-pressed")).toBe("true")
+    expect(eye.title).not.toBe("")
+    eye.click()
+    expect(open.hidden).toBe(true)
+    expect(eye.getAttribute("aria-pressed")).toBe("false")
+    root.getElementById("share")!.click()
+    const dialog = root.getElementById("share-dialog")!.shadowRoot!
+    expect(new URL((dialog.getElementById("link") as HTMLTextAreaElement).value).searchParams.get("render")).toBe("0")
+    expect((dialog.getElementById("embed-markup") as HTMLTextAreaElement).value).toContain(' show-render="false"')
+    analysis.click()
+    await vi.waitFor(() => expect(analysis.getAttribute("aria-pressed")).toBe("true"))
+    expect(eye.getAttribute("aria-pressed")).toBe("false")
+    eye.click()
+    expect(open.hidden).toBe(false)
+    expect(root.getElementById("analysis")!.hidden).toBe(true)
+    expect([eye.getAttribute("aria-pressed"), analysis.getAttribute("aria-pressed")]).toEqual(["true", "false"])
+    eye.click()
+    root.querySelectorAll<HTMLElement>(".event-card")[0].querySelector<HTMLButtonElement>(".event-open")!.click()
+    await vi.waitFor(() => expect(open.hidden).toBe(false))
+    expect(eye.getAttribute("aria-pressed")).toBe("true")
+  })
+
+  it("opens without what is open when the page asks for it", async () => {
+    const element = await mount("case.json", { "show-render": "false" })
+    expect(element.shadowRoot!.getElementById("open-events")!.hidden).toBe(true)
+    expect(element.shadowRoot!.getElementById("render-button")!.getAttribute("aria-pressed")).toBe("false")
   })
 
   it("opens on the events a link names, by their event's id or by their file's name", async () => {

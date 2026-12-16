@@ -21,6 +21,7 @@ export const caseMessages_es: CaseMessages = {
   readingBy: "según",
   linkAnd: "y",
   showHistory: "Mostrar u ocultar el historial del caso",
+  showRender: "Mostrar u ocultar lo que está abierto",
   analysis: "Análisis del caso",
   caseSummary: "Lo que este caso dice de sí mismo",
   editCase: "Editar este caso",

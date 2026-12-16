@@ -37,6 +37,8 @@ export interface CaseMessages {
   linkAnd: string
   /** The folder: what shows the history of the case, or puts it away. */
   showHistory: string
+  /** The eye's: what is open, its rendering, shown or put away. */
+  showRender: string
   /** What opens the analysis of the case in place of what is open, and goes back to it (see CaseAnalysisElement). */
   analysis: string
   /** What the i opens: what the case says of itself. */

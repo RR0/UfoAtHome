@@ -21,6 +21,7 @@ export const caseMessages_fr: CaseMessages = {
   readingBy: "d'après",
   linkAnd: "et",
   showHistory: "Afficher ou masquer l'historique du dossier",
+  showRender: "Afficher ou masquer le rendu de ce qui est ouvert",
   analysis: "Analyse du dossier",
   caseSummary: "Ce que ce dossier dit de lui-même",
   editCase: "Modifier ce dossier",

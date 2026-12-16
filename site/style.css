@@ -63,7 +63,8 @@
   --rr0-button-fg: var(--ink);
   --rr0-button-border: var(--line-strong);
   --rr0-button-hover: var(--ground-sunken);
-  --rr0-button-on: var(--ground-sunken);
+  /* Lit is blue, in light as in dark (dicté 2026-12-16 : « bleu = sélectionné/activé »): the sunken ground was near white, then near black. */
+  --rr0-button-on: color-mix(in srgb, var(--sky) 28%, var(--ground-raised));
   --rr0-button-ring: var(--sky);
 }
 

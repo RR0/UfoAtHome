@@ -41,6 +41,9 @@ export const OPEN_EVENTS_ATTRIBUTE = "open-events"
 /** Whether the case opens on its analysis (see CaseAnalysisElement) rather than on what is open: what a link to it says, `analysis=1`. */
 export const SHOW_ANALYSIS_ATTRIBUTE = "show-analysis"
 
+/** `show-render="false"` puts away what is open, its rendering, the history (or the analysis) staying (see showRender). */
+export const SHOW_RENDER_ATTRIBUTE = "show-render"
+
 /** Fired by `<rr0-case>` when what is open changes, by the reader's doing: an event opened or shut, another witness or another reading picked
  * in a player. `detail.events` is what OPEN_EVENTS_ATTRIBUTE would say of it, empty when it is what the case opens on anyway (see openKeys):
  * what a page puts in its own address, so that the address in the bar is the one the share dialog gives. `detail.analysis` says whether the
@@ -75,7 +78,7 @@ interface CaseEntry {
  */
 export class CaseElement extends HTMLElement {
   static get observedAttributes(): string[] {
-    return ["src", "show-labels", SHOW_INFO_ATTRIBUTE, SHOW_TIMELINE_ATTRIBUTE, OPEN_EVENTS_ATTRIBUTE, OBSERVER_ATTRIBUTE, SHOW_ANALYSIS_ATTRIBUTE]
+    return ["src", "show-labels", SHOW_INFO_ATTRIBUTE, SHOW_TIMELINE_ATTRIBUTE, OPEN_EVENTS_ATTRIBUTE, OBSERVER_ATTRIBUTE, SHOW_ANALYSIS_ATTRIBUTE, SHOW_RENDER_ATTRIBUTE]
   }
 
   /**
@@ -172,6 +175,7 @@ export class CaseElement extends HTMLElement {
       this.showTimeline(this.byId("case-events").parentElement!.hidden)
     })
     this.byId("analysis-button").addEventListener("click", () => void this.showAnalysis(!this.analysisShown()))
+    this.byId("render-button").addEventListener("click", () => this.showRender(!this.renderShown()))
   }
 
   /**
@@ -184,12 +188,32 @@ export class CaseElement extends HTMLElement {
       const open = this.openKeys()
       return `${AppLocation.home()}/play/?file=${encodeURIComponent(this.url ?? "")}${open ? `&events=${encodeURIComponent(open)}` : ""}`
         + (this.timelineShown() ? "" : "&timeline=0") + (this.analysisShown() ? "&analysis=1" : "")
+        + (this.renderShown() || this.analysisShown() ? "" : "&render=0")
     },
     element: () => {
       const open = this.openKeys()
       return `<${CASE_ELEMENT_NAME} src="${this.url ?? ""}"${open ? ` ${OPEN_EVENTS_ATTRIBUTE}="${open}"` : ""}`
-        + `${this.timelineShown() ? "" : ` ${SHOW_TIMELINE_ATTRIBUTE}="false"`}${this.analysisShown() ? ` ${SHOW_ANALYSIS_ATTRIBUTE}` : ""}></${CASE_ELEMENT_NAME}>`
+        + `${this.timelineShown() ? "" : ` ${SHOW_TIMELINE_ATTRIBUTE}="false"`}${this.analysisShown() ? ` ${SHOW_ANALYSIS_ATTRIBUTE}` : ""}`
+        + `${this.renderShown() || this.analysisShown() ? "" : ` ${SHOW_RENDER_ATTRIBUTE}="false"`}></${CASE_ELEMENT_NAME}>`
     }
+  }
+
+  /** Whether what is open is on show, its rendering. */
+  private renderShown(): boolean {
+    return !this.openEvents.hidden
+  }
+
+  /**
+   * Shows what is open, or puts it away (dicté 2026-12-16 : « un bouton œil, activé par défaut, pour activer/désactiver le rendu »). It takes
+   * the place of the analysis, as the analysis takes its: one of the two, or neither, the history then alone.
+   */
+  private showRender(shown: boolean): void {
+    if (shown) {
+      this.leaveAnalysis()
+      this.openEvents.hidden = false
+    } else this.openEvents.hidden = true
+    this.byId("render-button").setAttribute("aria-pressed", String(shown))
+    this.announceOpen()
   }
 
   /** Whether the analysis is on show, in place of what is open. */
@@ -210,6 +234,7 @@ export class CaseElement extends HTMLElement {
     this.byId("analysis-button").setAttribute("aria-pressed", "true")
     frame.hidden = false
     this.openEvents.hidden = true
+    this.byId("render-button").setAttribute("aria-pressed", "false")
     if (!this.analysis) {
       const { CaseAnalysisElement } = await import("./CaseAnalysisElement.js")
       this.analysis = CaseAnalysisElement.create(this.analysisSource)
@@ -224,9 +249,10 @@ export class CaseElement extends HTMLElement {
   private leaveAnalysis(): void {
     const frame = this.byId("analysis")
     this.byId("analysis-button").setAttribute("aria-pressed", "false")
-    if (frame.hidden) return
+    if (frame.hidden && !this.openEvents.hidden) return
     frame.hidden = true
     this.openEvents.hidden = false
+    this.byId("render-button").setAttribute("aria-pressed", "true")
     this.announceOpen()
   }
 
@@ -335,6 +361,7 @@ export class CaseElement extends HTMLElement {
     void this.loadMessages()
     this.showTimeline(this.getAttribute(SHOW_TIMELINE_ATTRIBUTE) !== "false")
     this.showSummary(this.hasAttribute(SHOW_INFO_ATTRIBUTE))
+    if (this.getAttribute(SHOW_RENDER_ATTRIBUTE) === "false") this.showRender(false)
     const src = this.getAttribute("src")
     // Said on the console rather than swallowed: a case that cannot be read leaves an empty frame, which says nothing by itself.
     if (src) void this.load(src).catch(error => console.warn(`<${CASE_ELEMENT_NAME}> could not read ${src}:`, error))
@@ -345,6 +372,7 @@ export class CaseElement extends HTMLElement {
     if (name === "src" && value) void this.load(value)
     else if (name === SHOW_TIMELINE_ATTRIBUTE) this.showTimeline(value !== "false")
     else if (name === SHOW_ANALYSIS_ATTRIBUTE) void this.showAnalysis(value !== null)
+    else if (name === SHOW_RENDER_ATTRIBUTE) this.showRender(value !== "false")
     else if (name === OPEN_EVENTS_ATTRIBUTE) {
       for (const at of this.asked(value)) void this.open(at)
     }
@@ -657,7 +685,7 @@ export class CaseElement extends HTMLElement {
 
   /** Tells the page around what is open now (see OPEN_CHANGE_EVENT). */
   private announceOpen(): void {
-    this.dispatchEvent(new CustomEvent(OPEN_CHANGE_EVENT, { detail: { events: this.openKeys(), analysis: this.analysisShown() } }))
+    this.dispatchEvent(new CustomEvent(OPEN_CHANGE_EVENT, { detail: { events: this.openKeys(), analysis: this.analysisShown(), render: this.renderShown() || this.analysisShown() } }))
   }
 
   /**
@@ -852,6 +880,9 @@ export class CaseElement extends HTMLElement {
     const history = this.byId("timeline-button")
     history.title = m.showHistory
     history.setAttribute("aria-label", m.showHistory)
+    const render = this.byId("render-button")
+    render.title = m.showRender
+    render.setAttribute("aria-label", m.showRender)
     const analysis = this.byId("analysis-button")
     analysis.title = m.analysis
     analysis.setAttribute("aria-label", m.analysis)

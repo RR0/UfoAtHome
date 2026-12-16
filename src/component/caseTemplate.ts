@@ -16,6 +16,8 @@ export const caseHtml = `
       <button id="edit" type="button" class="icon-btn"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M11.3 1.3a1 1 0 0 1 1.4 0l2 2a1 1 0 0 1 0 1.4l-8.5 8.5-3.4.9.9-3.4 8.6-8.4Zm-7 9.2-.5 1.7 1.7-.5 6.9-6.9-1.2-1.2-6.9 6.9Z" fill="currentColor"/></svg></button>
       <!-- The case's history, shown or put away: a folder, what holds the events, not a clock (dicté 2026-12-16). -->
       <button id="timeline-button" type="button" class="icon-btn" aria-pressed="true"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1.8 4.2a1 1 0 0 1 1-1h3.4l1.5 1.6h5.5a1 1 0 0 1 1 1v6.9a1 1 0 0 1-1 1H2.8a1 1 0 0 1-1-1z"/></svg></button>
+      <!-- What is open, its rendering, shown or put away: lit while shown, as the history and the analysis are (dicté 2026-12-16). -->
+      <button id="render-button" type="button" class="icon-btn" aria-pressed="true"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 8s2.4-4.3 6.5-4.3S14.5 8 14.5 8 12.1 12.3 8 12.3 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/></svg></button>
       <!-- The analysis of the case in place of what is open, and back (see CaseAnalysisElement): its readings compared, its report. -->
       <button id="analysis-button" type="button" class="icon-btn analysis-btn" aria-pressed="false"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 13.5h11"/><path d="M4.5 11V8M7.5 11V4.5M10.5 11V6.5"/></svg></button>
       <button id="info" type="button" class="icon-btn" aria-expanded="false"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="3.6" r="1.4" fill="currentColor"/><path d="M6 6.5h3v6h1.5V14h-4.5v-1.5H7.5V8H6Z" fill="currentColor"/></svg></button>
@@ -105,6 +107,9 @@ export const caseCss = `
   .case-layout:has(> .case-timeline[hidden]) { grid-template-columns: minmax(0, 1fr); }
   .case-layout:has(> .case-timeline[hidden]) > :is(.open-events, .case-analysis, .column-resize) { grid-column: 1; }
   .case-layout:has(> .case-timeline[hidden]) > .column-resize { display: none; }
+  /* Neither what is open nor the analysis: the history alone takes the width. */
+  .case-layout:has(> .open-events[hidden]):has(> .case-analysis[hidden]) { grid-template-columns: minmax(0, 1fr); }
+  .case-layout:has(> .open-events[hidden]):has(> .case-analysis[hidden]) > .column-resize { display: none; }
   /* Narrower than its cards, the history is its events' marks alone (see CaseTimeline.CSS). */
   .case-layout > .case-timeline { container: case-history / inline-size; }
   .case-layout > .case-timeline { position: sticky; top: 0; max-height: 100dvh; overflow-y: auto; margin: 0; }

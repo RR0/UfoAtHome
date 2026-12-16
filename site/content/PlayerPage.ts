@@ -175,6 +175,8 @@ const listenToStage = () => {
     else next.searchParams.delete("events")
     if (event.detail && event.detail.analysis) next.searchParams.set("analysis", "1")
     else next.searchParams.delete("analysis")
+    if (event.detail && event.detail.render === false) next.searchParams.set("render", "0")
+    else next.searchParams.delete("render")
     if (next.href !== location.href) history.replaceState(null, "", next)
   })
 }
