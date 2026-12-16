@@ -1043,8 +1043,9 @@ canvas[data-cursor="rotate"] {
   color: rgba(255, 255, 255, 0.9);
   transition: opacity 0.15s ease, background-color 0.15s ease;
 }
+/* Lit while on, as every switch is: filled, here over the picture, in a blue its white glyph reads on. */
 .corner-buttons button[aria-pressed="true"] {
-  outline: 2px solid #39f;
+  background: rgba(51, 120, 220, 0.75);
 }
 /* In the picture's top-right corner, which the playback bar leaves free. A share of the stage
    rather than a fixed pixel size, so it stays the same fraction of the picture in a 320 px embed and in fullscreen — but

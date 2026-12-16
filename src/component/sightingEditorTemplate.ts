@@ -1139,8 +1139,10 @@ input.invalid {
   font-size: 1em;
   line-height: 1;
 }
+/* Lit while on, as every switch is: filled, not ringed. */
 .scene-controls button[aria-pressed="true"] {
-  outline: 2px solid #39f;
+  background: light-dark(#dbe6f7, #274066);
+  border-color: light-dark(#9bb6e0, #4f7bc4);
 }
 .scene-controls input[type="range"] {
   width: 5.5em;

@@ -197,11 +197,10 @@ export const css = `${EditorTheme.CHOICE_LABELS}
   font-size: 0.85em;
   cursor: pointer;
 }
-/* The reader takes its colours from the page it is dropped into (see .confrontation): what is
-   pressed is outlined in the text's own colour rather than filled with one of ours. */
+/* What is pressed is lit as every switch of the reader is (see .info-btn[aria-pressed]), in the page's colours when it gives them. */
 .variant-chips button[aria-pressed="true"] {
-  border-color: currentColor;
-  box-shadow: inset 0 0 0 1px currentColor;
+  border-color: var(--rr0-button-ring, var(--pop-on-border));
+  background: var(--rr0-button-on, var(--pop-on));
   font-weight: 600;
 }
 .variant-chips .dot {
@@ -250,7 +249,7 @@ export const css = `${EditorTheme.CHOICE_LABELS}
   font: inherit;
   cursor: pointer;
 }
-.reading-chip[aria-expanded="true"] { background: color-mix(in srgb, currentColor 10%, transparent); }
+.reading-chip[aria-expanded="true"] { background: var(--rr0-button-on, var(--pop-on)); border-color: var(--rr0-button-ring, var(--pop-on-border)); }
 .reading-chip .dot { width: 0.6em; height: 0.6em; border-radius: 50%; background: currentColor; }
 .reading-findings[data-verdict="incompatible"] .dot { background: #e04848; }
 .reading-findings[data-verdict="unsettled"] .dot { background: #e08a2c; }
@@ -304,9 +303,12 @@ export const css = `${EditorTheme.CHOICE_LABELS}
   background: var(--rr0-button-bg, var(--pop-fill));
   color: var(--rr0-button-fg, var(--pop-fg));
 }
+/* Lit while what it shows is shown, as a case's buttons are (dicté 2026-12-16 : « bleu = sélectionné/activé »): filled, not ringed,
+   the labels' switch included, which showed nothing pressed. */
 .scene-controls button[aria-pressed="true"],
-.info-btn[aria-expanded="true"] {
-  outline: 2px solid var(--rr0-button-ring, var(--pop-on-border));
+.info-btn:is([aria-expanded="true"], [aria-pressed="true"]) {
+  background: var(--rr0-button-on, var(--pop-on));
+  border-color: var(--rr0-button-ring, var(--pop-on-border));
 }
 .scene-controls input[type="range"] {
   width: 5.5em;

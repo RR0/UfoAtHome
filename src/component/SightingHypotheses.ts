@@ -180,6 +180,9 @@ export class SightingHypotheses {
   text-align: left;
   border-radius: 12px;
   padding: 0.3em 0.7em;
+  /* Lit while unfolded, as every switch of the reader is. */
+  background: var(--rr0-button-on, var(--pop-on, light-dark(#dbe6f7, #274066)));
+  border-color: var(--rr0-button-ring, var(--pop-on-border, light-dark(#9bb6e0, #4f7bc4)));
 }
 .param-chip.expandable[data-expanded] .param-chip-value, .param-label.expandable[data-expanded] .param-label-value {
   display: block;
