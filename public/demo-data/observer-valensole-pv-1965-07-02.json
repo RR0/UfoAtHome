@@ -137,10 +137,8 @@
       "northM": 9,
       "headingDeg": 49,
       "lit": false,
-      "sizeM": {
-        "widthM": 1.9,
-        "lengthM": 3.2,
-        "heightM": 2.4
+      "model": {
+        "id": "kird3rf-ferguson-te20"
       }
     },
     {
