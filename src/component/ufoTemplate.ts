@@ -898,6 +898,25 @@ canvas[data-cursor="rotate"] {
 .issues button:hover, .issues button:focus-visible {
   background: rgba(0, 0, 0, 0.8);
 }
+/* The player's own panels are dark whatever the page is, and so are the controls on them: drawn for a light page, an unticked box was a
+   plain white square, which a reader took for a bullet and not for a switch (Opera, issue 1). */
+.viewing-menu, .references-menu, .video-options {
+  color-scheme: dark;
+}
+.viewing-menu input[type="checkbox"], .references-menu input[type="checkbox"], .video-options input[type="checkbox"] {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+  margin: 0;
+  accent-color: #f03;
+  cursor: pointer;
+}
+/* A box's line is a single target, clicked rather than selected. */
+.viewing-row:has(input[type="checkbox"]), .references-menu .reference-row label, .video-options label:not(.disabled):has(input[type="checkbox"]) {
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
 .references-menu {
   position: fixed;
   z-index: 40;
@@ -1210,9 +1229,6 @@ canvas[data-cursor="rotate"] {
   background: rgba(255, 255, 255, 0.08);
   color: inherit;
 }
-.video-options select option {
-  color: #111;
-}
 .video-options .video-bound {
   display: flex;
   align-items: center;
@@ -1472,9 +1488,6 @@ canvas[data-cursor="rotate"] {
   backdrop-filter: blur(6px);
   color: #fff;
   font-size: 0.9em;
-  /* Its own controls drawn for the dark panel they are on, whatever the page's scheme: drawn for a light page, an unticked box was a
-     plain white square, which a reader took for a bullet and not for the switch the rest of the menu waits on (Opera, issue 1). */
-  color-scheme: dark;
 }
 .viewing-menu[hidden] {
   display: none;
@@ -1487,20 +1500,6 @@ canvas[data-cursor="rotate"] {
 }
 .viewing-row:has(input:disabled, select:disabled) {
   opacity: 0.55;
-}
-/* The switch the rest waits on: a box, larger than the text beside it, and its line a single target that is clicked rather than selected. */
-.viewing-row:has(input[type="checkbox"]) {
-  cursor: pointer;
-  user-select: none;
-  -webkit-user-select: none;
-}
-.viewing-row input[type="checkbox"] {
-  flex: none;
-  width: 1.15em;
-  height: 1.15em;
-  margin: 0;
-  accent-color: #f03;
-  cursor: pointer;
 }
 .viewing-row input[type="number"] {
   font-size: 13px;
