@@ -1,3 +1,4 @@
+import { RailwayCuttings } from "./RailwayCuttings.js"
 import { PlaybackQueue } from "./PlaybackQueue.js"
 import { OcclusionCandidates } from "./OcclusionCandidates.js"
 import { TreeInstances } from "./TreeInstances.js"
@@ -2045,9 +2046,12 @@ export class SceneRenderer {
         const { RailwaySystem } = await import("./RailwaySystem.js")
         if (!await ahead.nextFrame()) return
         const system = new RailwaySystem()
-        system.setGroundSpacing(spacing)
+        const lattice = RailwayCuttings.sourcePosition(mesh)
+        system.setGroundSpacing(spacing, lattice.getX(0), lattice.getZ(0))
+        system.setCrossingRoads(ahead.roads?.ways ?? this.roadWays?.ways ?? [], lat, lng)
         try {
           if (!await ahead.run(system.layInSteps(shown, lat, lng, at, reach))) return
+          system.fitGround(mesh)
           ahead.rails = { system, lines }
         } finally {
           if (!ahead.rails) system.dispose()
@@ -2484,6 +2488,10 @@ export class SceneRenderer {
         if (this.terrainOrigin?.lat !== lat || this.terrainOrigin?.lng !== lng) return
         this.roadWays = { lat, lng, radiusM: roadsM, ways, askedLat: lat, askedLng: lng }
         this.drapeRoads(ways, lat, lng, provider.contemporary)
+        // Railways may arrive first. Re-evaluate only actual road crossings once the
+        // road survey is known, instead of treating a DEM crown as an overbridge.
+        const rails = this.railwayLines
+        if (rails) void this.drapeRailways(rails.lines, lat, lng, rails.radiusM)
       })
       .catch(error => {
         console.warn("Roads unavailable, drawing none:", error)
@@ -2704,8 +2712,12 @@ export class SceneRenderer {
     const patch = this.terrainMesh
     if (!patch) return
     system.group.position.copy(patch.position)
-    system.setGroundSpacing(this.patchSpacingM(patch))
+    system.restoreGround(patch)
+    const lattice = RailwayCuttings.sourcePosition(patch)
+    system.setGroundSpacing(this.patchSpacingM(patch), lattice.getX(0), lattice.getZ(0))
+    system.setCrossingRoads(this.roadWays?.ways ?? [], lat, lng)
     system.set(lines, lat, lng, (x, z) => this.groundYOfPatch(patch, x, z), radiusM)
+    system.fitGround(patch)
     Reflections.reflectOn(system.group)
     this.railwayAttribution = system.count > 0 ? this.terrainProviders.railways?.attribution : undefined
     this.compileGroundChange(system.group)
@@ -2722,7 +2734,10 @@ export class SceneRenderer {
   }
 
   private clearRailways(): void {
+    const patch = this.terrainMesh
+    if (patch) this.railwaySystem?.restoreGround(patch)
     this.railwaySystem?.clear()
+    if (patch) this.railwaySystem?.fitGround(patch)
     this.railwayAttribution = undefined
   }
 
@@ -4306,18 +4321,19 @@ export class SceneRenderer {
 
   /** How far apart the vertices of a patch stand, metres: what a ribbon laid on it has to be finer than. */
   private patchSpacingM(patch: Mesh): number {
-    const position = patch.geometry.getAttribute("position")
+    const position = RailwayCuttings.sourcePosition(patch)
     return position && position.count >= 2 ? Math.abs(position.getX(1) - position.getX(0)) : Infinity
   }
 
   /** The relief a given patch carries at a point of its OWN frame, before whatever height that patch
    * has been placed at — see groundYUnder, which is this plus that. */
   private groundYOfPatch(mesh: Mesh, x: number, z: number): number {
-    return this.heightSampler(mesh)(x, z)
+    const ground = this.heightSampler(mesh)(x, z)
+    return this.railwaySystem?.groundAt(mesh, x, z, ground) ?? ground
   }
 
   private heightSampler(mesh: Mesh): (x: number, z: number) => number {
-    const position = mesh.geometry.getAttribute("position")
+    const position = RailwayCuttings.sourcePosition(mesh)
     const version = "version" in position ? position.version : position.data.version
     let grid = this.heightGrid
     if (!grid || grid.position !== position || grid.version !== version) {
@@ -8349,7 +8365,7 @@ export class SceneRenderer {
     }
     const terrain = this.terrainMesh
     if (!terrain) return false
-    const position = terrain.geometry.getAttribute("position")
+    const position = RailwayCuttings.sourcePosition(terrain)
     const side = Math.round(Math.sqrt(position.count))
     if (side < 2 || side * side !== position.count) return false
     const xs = [terrain.position.x + position.getX(0), terrain.position.x + position.getX(side - 1)]

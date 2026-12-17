@@ -369,3 +369,107 @@ measured 50.81 render calls/s before and 54.13 after, p95 gaps 33.6/32.8 ms,
 maximum gaps 50.8/49.7 ms and 1/0 gaps over 50 ms. Terrain loaded and no page errors
 were reported in either run. No slowdown was observed; startup and GPU time were
 not separately measured.
+
+### Railway cuttings and the ground they cross
+
+Railway formations keep their smooth profile. Terrain triangles are clipped against
+actual ballast and earth faces, with interpolated imagery, colour and normals. The
+source lattice stays intact: lowering its coarse vertices had lowered a neighbouring
+path and sunk the eye by 2.59 m in Maffliers, making the intact ground hide the woods.
+A first texture mask restored that height but left grass and holes at its texel edges.
+Exact triangle boundaries remove those seams; the continuous earth face replaces
+overlapping apron and bank strips. Unaffected triangles retain their original indices.
+
+Ground sampling and moving-patch joins use the retained source lattice. Covered
+sections preserve the terrain above an overbridge. Geometry is rebuilt on railway
+updates, never per frame, and the previous generated geometry is disposed. Regression
+tests cover exact rim boundaries, imagery coordinates, the neighbouring witness path,
+unchanged source vertices, repeated updates, removal, moving-patch joins, overbridges,
+and avoiding fragmentation when bounding boxes overlap without a real intersection.
+At t=2 s in Maffliers the eye remains at the deployed version's y=1.385883 m; the
+northward terrain samples at 20, 50, 100, 200, 300 and 500 m match it. WebGL checks
+include the reported south and west end-of-recording views, and Silly-le-Long's railway
+under a road, without page or shader errors.
+
+The same 1000 × 800 / DPR 1 Maffliers profiler on the M3 Pro loaded a 66,049-vertex
+source lattice in both versions. Final geometry has 144,692 triangles versus 131,072
+originally (+10.4%), without changing source resolution or imagery. An early unindexed
+implementation was discarded: it unnecessarily copied the whole patch's vertices.
+The final indexed rebuild measured about 268 ms including a render, once per update.
+
+A fresh reference run measured 30.59 render calls/s, p95 64.2 ms, maximum 223.4 ms,
+35 gaps over 50 ms and 1066 ms startup; the corrected run measured 52.55 calls/s,
+p95 33.0 ms, maximum 51.7 ms, one gap over 50 ms and 1264 ms startup. Earlier valid
+reference runs ranged up to 50.81 calls/s: timings are noisy, so this is not evidence
+of a speed gain. No playback slowdown was observed, but startup adds roughly 0.2 s
+in this comparison. One reference attempt lost its WebGL context (white image and
+no GPU identity) and was excluded. These are render-call intervals, not presented
+frames or GPU timings; continuous driving patch-update stalls were not benchmarked.
+
+The follow-up fixes the railway profile as well: surveyed rail altitudes take precedence
+over the bare-earth DEM; a screened graph Laplacian smooths connected sections over
+150 m (225 m for high-speed lines), with common node heights and terminal anchors.
+The DEM-only median had pinned arbitrary map section ends to ground ripples, leaving
+visible changes in grade. Tests cover smooth grades, invariance under map splitting,
+and a level surveyed track over a rippled DEM. Earth banks now extend to the relief
+at a 1:1.5 slope instead of stopping at a fixed two metres.
+
+A high patch of DEM was also incorrectly treated as an overbridge solely because it
+exceeded the rail altitude by 3 m. Cover now additionally requires a crossing road
+from the survey; a parallel path cannot protect a crown of grass over the rails.
+Road arrival refreshes the railway cover once, including prepared moving patches.
+The Maffliers view at t=4 s / 204 degrees and the 293-degree view at x3.5 were
+checked, along with Silly-le-Long's real road crossing.
+
+On the same Maffliers / M3 Pro profiler this follow-up measured 53.36 render calls/s,
+p95 32.9 ms, maximum 48.0 ms, no gaps over 50 ms, and 1498 ms startup (first loaded
+terrain and railway). The original source still has 66,049 vertices; final terrain
+has 143,113 triangles. No playback slowdown was observed against the preceding
+52.55-call/s run, but startup is about 0.23 s longer and about 0.43 s above the
+fresh original-reference run. No page errors were reported. Continuous driving
+patch-update stalls and presented frames remain unmeasured.
+
+An independent altitude check on 2026-12-17 used the IGN RGE ALTI point service,
+not the scene's archived relief. Near the witness, the railway axis at
+49.078787751 / 2.327285914 returns 119.35 m; points 20 m normal to the axis return
+125.27 m and 125.34 m. The archived relief interpolates 122.32 m at the same axis.
+Its 257-square source spans 4400 m (17.1875 m postings) and was sampled through
+a tent filter: resampling it into a smaller scene does not restore a narrow cutting.
+The rail survey interpolates 118.92 m here; the current scene's nearby formation is
+approximately 119.22 m and rail heads approximately 119.96 m after ballast and rail
+height. These products and survey dates differ, so this is not a centimetre-level
+validation; it does support a real cutting of several metres. The angular, repeated
+bank crests are procedural joins to the smoothed archive, not independently surveyed
+hill shapes. Raising the tracks just to conceal those joins would contradict this
+check. Source: https://data.geopf.fr/altimetrie/1.0/calcul/alti/rest/elevation.json
+(resource ign_rge_alti_wld); see the IGN altimetry API documentation.
+
+### Rounded railway banks
+
+The bank follow-up keeps the railway coordinates unchanged. Longitudinal ground
+samples are averaged with a 14 m Gaussian over +/-30 m to avoid copying the coarse
+DEM's teeth into the bank crest. A multi-band eased section rounds the foot and
+shoulder, and an 8 m feather joins the shoulder to the original ground. The upper
+bank uses the existing terrain material, imagery coordinates, vertex colours and
+alpha. It shares vertices within each surface for smooth normals. Covered road
+sections leave gaps in the bank surfaces as well as preserving the original relief.
+The clipped terrain uses those same actual surfaces, so grass cannot cut back into
+the ballast. No rail profile or source elevation resolution is changed.
+
+At t=4 s in Maffliers, all 43,428 rail-head coordinates have identical SHA-256
+hashes before/after (59ed80933daceebdb907cd09b1f71fac8544d22e23729fb7d51505ade5d7460e).
+The rounded grassy shoulder changes sampled ground at the witness by -0.038 m;
+this is a local surface adjustment, not the former multi-metre sinking regression.
+Tests cover that the land's ripples do not move the rails, reduced crest variation,
+retaining imagery/alpha, material ownership and preserving a real road crossing.
+
+Sequential Maffliers runs at 1000 x 800 / DPR 1 / Apple M3 Pro measured 38.63
+render calls/s before and 52.35 then 52.23 after, with p95 gaps 56.3 / 33.8 /
+32.9 ms, maxima 74.2 / 50.8 / 47.6 ms and 18 / 2 / 0 gaps over 50 ms. The
+previous pre-rounding run reached 53.36 calls/s, so these results support no observed
+playback slowdown, not a speed gain. Startup increased from 1726 to 2472 /
+2440 ms: a repeatable extra ~0.7 s to construct the wider multi-band earthworks
+and clip the terrain. Terrain triangles increase from 143,113 to 179,442, while
+the 66,049-vertex source and imagery remain identical. No page errors were seen.
+These are render-call intervals; presented frames and continuous driving update
+stalls are not measured.

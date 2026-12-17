@@ -19,22 +19,19 @@ export interface TrackLayout {
  * the network, 35 on a high-speed line), and the earthworks (an embankment, a cutting) and the structures are what make the ground fit it.
  *
  * HOW, for a line on the ground:
- * - the target at each rung is the relief, or the map's own altitude (moved onto the scene's zero, see `offset`) where it stands more than
- *   HOLLOW_M over the relief: the map's altitude is the track's (to a metre and a half), the relief there is a hole under a structure; or more
- *   than COVERED_M under it: the relief there is a structure over the track that the laser took for ground (the N2 over the line to Crépy-en-Valois at
- *   Silly-le-Long: the road 7.6 m over the floor of the cutting, kept in the relief, lifted the track 2 m and planted its masts on the road);
+ * - the target at each rung is the surveyed railway altitude (moved onto the scene's zero, see `offset`), or the bare relief when none is
+ *   supplied. The railway survey includes embankments and bridges which the bare-earth DEM omits; small differences are significant too;
  * - the height is the median of the targets within WINDOW_M along the line and the lines that meet its ends (and only those: a line passing
  *   alongside at another height, the approach of a flyover, is another profile). A hollow narrower than the window is passed over, a slope is
  *   followed exactly. The lines that meet at a node take the same samples there, so they meet at the same height;
- * - then held to the steepest grade of its kind (MAX_GRADE), from each end inwards, its ends unmoved.
+ * - smooth the connected network with a 150 m length scale (225 m on high-speed tracks), so an arbitrary map section endpoint does not
+ *   anchor a bump or a sudden change in grade; then hold each line to the steepest grade of its kind (MAX_GRADE).
  *
  * For a line carried over the ground (a bridge, a viaduct), the map's altitude, bent at each end to meet the lines on the ground there; with no
  * altitude, a straight deck between them.
  */
 export class TrackProfile {
-  /** A rung's target is the map's altitude where that stands this far over the relief: a hole the laser saw under a structure. */
-  static readonly HOLLOW_M = 1
-  /** And where the relief stands this far over it: a deck over the track. Past the map's error, short of the clearance of any overbridge. */
+  /** A possible deck's minimum clearance over the railway. It must also coincide with a surveyed road crossing. */
   static readonly COVERED_M = 3
   /** How far along the lines the median is taken, each side: wider than an underpass and its ramps, narrower than a valley. */
   static readonly WINDOW_M = 30
@@ -70,18 +67,85 @@ export class TrackProfile {
       if (!touching) return undefined
       return TrackProfile.median(touching.flatMap(n => samples[n]), point)
     }
-    return layouts.map((layout, n) => {
-      if (grounded[n]) {
-        const pool = [...new Set([n, ...TrackProfile.ends(layout).flatMap(end => nodes.get(TrackProfile.key(end)) ?? [])])].flatMap(m => samples[m])
-        const y = layout.centre.map((point, i) => TrackProfile.median(pool, point) ?? targets[n][i])
-        // The ends as the lines meeting there have them, so a node is one height.
-        const [first, last] = TrackProfile.ends(layout)
-        y[0] = nodeHeight(first) ?? y[0]
-        y[y.length - 1] = nodeHeight(last) ?? y[y.length - 1]
-        return TrackProfile.graded(y, layout.along, layout.highSpeed ? TrackProfile.MAX_GRADE.highSpeed : TrackProfile.MAX_GRADE[layout.kind])
-      }
-      return TrackProfile.carried(layout, groundYAt, offset, nodeHeight)
+    const raw = layouts.map((layout, n) => {
+      if (!grounded[n]) return []
+      const pool = [...new Set([n, ...TrackProfile.ends(layout).flatMap(end => nodes.get(TrackProfile.key(end)) ?? [])])].flatMap(m => samples[m])
+      const y = layout.centre.map((point, i) => TrackProfile.median(pool, point) ?? targets[n][i])
+      const [first, last] = TrackProfile.ends(layout)
+      y[0] = nodeHeight(first) ?? y[0]
+      y[y.length - 1] = nodeHeight(last) ?? y[y.length - 1]
+      return y
     })
+    const smooth = TrackProfile.networkProfile(layouts, raw, targets)
+    const result = layouts.map((layout, n) => grounded[n]
+      ? TrackProfile.graded(smooth[n], layout.along, layout.highSpeed ? TrackProfile.MAX_GRADE.highSpeed : TrackProfile.MAX_GRADE[layout.kind]) : [])
+    const joinedHeight = (point: { x: number, z: number }): number | undefined => {
+      const touching = nodes.get(TrackProfile.key(point))
+      if (!touching) return undefined
+      const n = touching[0], layout = layouts[n]
+      return result[n][TrackProfile.key(layout.centre[0]) === TrackProfile.key(point) ? 0 : layout.centre.length - 1]
+    }
+    return layouts.map((layout, n) => grounded[n] ? result[n] : TrackProfile.carried(layout, groundYAt, offset, joinedHeight))
+  }
+
+  /** Smooth the connected railway, rather than pinning every cartographic section end to the DEM.
+   * A screened one-dimensional Laplacian gives continuous grades over a 150 m length scale.
+   * Shared ends are one unknown; unrelated parallel tracks never enter the same profile.
+   * Terminal targets anchor the part of the network available, while internal map nodes remain free.
+   */
+  private static networkProfile(layouts: readonly TrackLayout[], raw: number[][], targets: number[][]): number[][] {
+    type Node = { mass: number, rhs: number, anchor: number, edges: { node: number, weight: number }[] }
+    const nodes: Node[] = [], keys = new Map<string, number>()
+    const ids = layouts.map((layout, n) => {
+      if (layout.level !== 0 || layout.kind === "tram" || layout.kind === "funicular") return []
+      return layout.centre.map((point, i) => {
+        const key = i === 0 || i === layout.centre.length - 1 ? TrackProfile.key(point) : `${n}:${i}`
+        let id = keys.get(key)
+        if (id === undefined) {
+          id = nodes.length; keys.set(key, id)
+          nodes.push({ mass: 0, rhs: 0, anchor: 0, edges: [] })
+        }
+        return id
+      })
+    })
+    layouts.forEach((layout, n) => {
+      const row = ids[n]
+      if (!row.length) return
+      const scale = layout.highSpeed ? 225 : 150
+      for (let i = 1; i < row.length; i++) {
+        const d = layout.along[i] - layout.along[i - 1]
+        if (d < 1e-6 || row[i] === row[i - 1]) continue
+        const weight = scale * scale / d
+        const a = nodes[row[i - 1]], b = nodes[row[i]]
+        a.edges.push({ node: row[i], weight }); b.edges.push({ node: row[i - 1], weight })
+        for (const [node, j] of [[a, i - 1], [b, i]] as [Node, number][]) {
+          node.mass += d / 2
+          node.rhs += raw[n][j] * d / 2
+          node.anchor += targets[n][j] * d / 2
+        }
+      }
+    })
+    const fixed = nodes.map(node => node.edges.length < 2)
+    const value = nodes.map((node, i) => node.mass ? (fixed[i] ? node.anchor : node.rhs) / node.mass : 0)
+    const diagonal = nodes.map((node, i) => fixed[i] ? 1 : node.mass + node.edges.reduce((sum, edge) => sum + edge.weight, 0))
+    const rhs = nodes.map((node, i) => fixed[i] ? value[i] : node.rhs + node.edges.reduce((sum, edge) => sum + (fixed[edge.node] ? edge.weight * value[edge.node] : 0), 0))
+    const multiply = (x: number[]) => nodes.map((node, i) => fixed[i] ? x[i]
+      : diagonal[i] * x[i] - node.edges.reduce((sum, edge) => sum + (fixed[edge.node] ? 0 : edge.weight * x[edge.node]), 0))
+    const dot = (a: number[], b: number[]) => a.reduce((sum, v, i) => sum + v * b[i], 0)
+    const product = multiply(value)
+    let residual = rhs.map((v, i) => v - product[i])
+    let z = residual.map((v, i) => v / diagonal[i]), direction = [...z], rz = dot(residual, z)
+    for (let iteration = 0; iteration < Math.min(800, nodes.length * 2) && rz > 1e-16; iteration++) {
+      const ad = multiply(direction), denominator = dot(direction, ad)
+      if (denominator < 1e-24) break
+      const alpha = rz / denominator
+      value.forEach((_, i) => { value[i] += alpha * direction[i]; residual[i] -= alpha * ad[i] })
+      z = residual.map((v, i) => v / diagonal[i])
+      const next = dot(residual, z), beta = next / rz
+      direction = z.map((v, i) => v + beta * direction[i])
+      rz = next
+    }
+    return raw.map((row, n) => ids[n].length ? ids[n].map(i => value[i]) : row)
   }
 
   /** What a line on the ground is laid on at each rung, before smoothing: see the class doc. */
@@ -89,8 +153,10 @@ export class TrackProfile {
     return layout.centre.map(point => {
       const ground = groundYAt(point.x, point.z)
       if (offset === undefined || point.altitudeM === undefined) return ground
-      const mapped = point.altitudeM + offset
-      return mapped - ground > TrackProfile.HOLLOW_M || ground - mapped > TrackProfile.COVERED_M ? mapped : ground
+      // A surveyed railway altitude describes the track, including its earthworks.
+      // Falling back to bare ground whenever the two differ by less than a metre
+      // reintroduces every DEM ripple, even when the map gives a level rail.
+      return point.altitudeM + offset
     })
   }
 

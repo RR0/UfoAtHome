@@ -63,4 +63,34 @@ describe("TrackProfile", () => {
     expect(yb[0]).toBeCloseTo(ya[ya.length - 1], 9)
     expect(yc[0]).toBeCloseTo(ya[ya.length - 1], 9)
   })
+  it("keeps grades smooth across small DEM ripples rather than drawing a sequence of straight ramps", () => {
+    const layout = straight(-500, 500, {}, undefined, 2)
+    const ground = (x: number) => 0.003 * x + 0.7 * Math.sin(x / 8) + 0.4 * Math.sin(x / 21)
+    const [y] = TrackProfile.heights([layout], ground, undefined)
+    for (let i = 50; i + 50 < y.length; i++) {
+      const curvature = Math.abs(y[i + 1] - 2 * y[i] + y[i - 1]) / 4
+      expect(curvature).toBeLessThan(1 / 2000)
+    }
+  })
+
+  it("does not pin arbitrary map section ends to bumps in the relief", () => {
+    const ground = (x: number) => 0.003 * x + 0.8 * Math.sin(x / 18)
+    const whole = straight(-300, 300, {}, undefined, 3)
+    const sections = Array.from({ length: 10 }, (_, i) => straight(-300 + i * 60, -240 + i * 60, {}, undefined, 3))
+    const [continuous] = TrackProfile.heights([whole], ground, undefined)
+    const split = TrackProfile.heights(sections, ground, undefined)
+    split.forEach((row, section) => row.forEach((height, i) => expect(Math.abs(height - continuous[section * 20 + i])).toBeLessThan(0.005)))
+    for (let n = 1; n < split.length; n++) {
+      const left = split[n - 1], right = split[n]
+      const before = (left[left.length - 1] - left[left.length - 2]) / 3
+      const after = (right[1] - right[0]) / 3
+      expect(Math.abs(after - before)).toBeLessThan(0.0003)
+    }
+  })
+
+  it("uses surveyed railway heights even when the bare earth differs by less than the old structure thresholds", () => {
+    const [y] = TrackProfile.heights([straight(-300, 300, {}, () => 110)], x => 10 + 0.6 * Math.sin(x / 30), -100)
+    y.forEach(height => expect(height).toBeCloseTo(10, 7))
+  })
+
 })

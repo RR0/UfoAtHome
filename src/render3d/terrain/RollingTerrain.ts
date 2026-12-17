@@ -1,3 +1,4 @@
+import { RailwayCuttings } from "../RailwayCuttings.js"
 import type { Mesh, MeshLambertMaterial } from "three"
 import type { GeoBounds } from "./GeoBounds.js"
 import { geoToLocalMeters, localMetersToGeo } from "./GeoProjection.js"
@@ -40,7 +41,7 @@ export class RollingTerrain {
     if (!a || !b || a.radius !== b.radius) return false
     const offset = geoToLocalMeters(a.lat, a.lng, b.lat, b.lng)
     if (Math.hypot(offset.x, offset.z) > b.radius / 2) return false
-    const old = previous.geometry.getAttribute("position")
+    const old = RailwayCuttings.sourcePosition(previous)
     const pos = next.geometry.getAttribute("position")
     const side = Math.sqrt(pos.count)
     if (old.count !== pos.count || side < 5) return false

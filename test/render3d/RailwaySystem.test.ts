@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { Mesh, Raycaster, Vector3 } from "three"
+import { Mesh, MeshLambertMaterial, PlaneGeometry, Raycaster, Vector3 } from "three"
 import { RailwaySystem } from "../../src/render3d/RailwaySystem.js"
 import { localMetersToGeo } from "../../src/render3d/terrain/GeoProjection.js"
 import type { RailwayLine } from "../../src/render3d/terrain/RailwayProvider.js"
@@ -171,4 +171,62 @@ describe("RailwaySystem", () => {
     }
     expect(met).toBeGreaterThan(10)
   })
+  it("spares a surveyed road crossing, without mistaking a high DEM crown or a parallel path for an overbridge", () => {
+    const system = new RailwaySystem()
+    const railway = line({}, [-100, 0, 2], [100, 0, 2])
+    const ground = (x: number) => Math.abs(x) < 20 ? 9.6 : 2
+    system.setCrossingRoads([{ id: "parallel", surface: "dirt", widthM: 2,
+      points: line({}, [-100, 8], [100, 8]).points }], ORIGIN.lat, ORIGIN.lng)
+    system.set([railway], ORIGIN.lat, ORIGIN.lng, ground)
+    expect(system.formations[0].centre.every(p => !p.covered)).toBe(true)
+    system.setCrossingRoads([{ id: "crossing", surface: "paved", widthM: 8,
+      points: line({}, [0, -50], [0, 50]).points }], ORIGIN.lat, ORIGIN.lng)
+    system.set([railway], ORIGIN.lat, ORIGIN.lng, ground)
+    const at = (x: number) => system.formations[0].centre.reduce((a, b) => Math.abs(a.x - x) < Math.abs(b.x - x) ? a : b)
+    expect(at(0).covered).toBe(true)
+    expect(at(17).covered).toBe(false)
+    const ray = new Raycaster(new Vector3(0, 20, 10), new Vector3(0, -1, 0))
+    expect(ray.intersectObject(mesh(system, "bank rims")!)).toHaveLength(0)
+    system.dispose()
+  })
+
+  it("rounds the bank crest without moving the rail profile when the neighbouring land has short ripples", () => {
+    const railway = line({}, [-200, 0, 0], [200, 0, 0])
+    const smooth = new RailwaySystem(), rippled = new RailwaySystem()
+    const field = (x: number, z: number) => 8 * (1 - Math.exp(-z * z / 2)) + 2 * Math.sin(x / 8) * Math.min(1, Math.abs(z) / 4)
+    smooth.set([railway], ORIGIN.lat, ORIGIN.lng, (_x, z) => 8 * (1 - Math.exp(-z * z / 2)))
+    rippled.set([railway], ORIGIN.lat, ORIGIN.lng, field)
+    expect(Array.from(mesh(rippled, "rail heads")!.geometry.getAttribute("position").array))
+      .toEqual(Array.from(mesh(smooth, "rail heads")!.geometry.getAttribute("position").array))
+    const points = mesh(rippled, "embankments")!.geometry.getAttribute("position")
+    const crest = new Map<number, { z: number, y: number }>()
+    for (let i = 0; i < points.count; i++) {
+      const x = points.getX(i), z = points.getZ(i)
+      if (Math.abs(x) > 100 || z <= 0) continue
+      if (!crest.has(x) || z > crest.get(x)!.z) crest.set(x, { z, y: points.getY(i) })
+    }
+    const heights = [...crest.values()].map(point => point.y)
+    // The source ripples span 4 m peak-to-peak; the exposed crest must not copy them.
+    expect(Math.max(...heights) - Math.min(...heights)).toBeLessThan(1.5)
+    expect(mesh(rippled, "bank rims")).toBeDefined()
+    smooth.dispose(); rippled.dispose()
+  })
+
+  it("uses the terrain material on the shoulder without taking ownership of it", () => {
+    const material = new MeshLambertMaterial()
+    let disposed = false
+    material.addEventListener("dispose", () => { disposed = true })
+    const patch = new Mesh(new PlaneGeometry(200, 200, 10, 10).rotateX(-Math.PI / 2), material)
+    const system = new RailwaySystem()
+    system.set([line({}, [-80, 0], [80, 0])], ORIGIN.lat, ORIGIN.lng, () => 0)
+    system.fitGround(patch)
+    const rim = mesh(system, "bank rims")!
+    expect(rim.material).toBe(material)
+    expect(rim.geometry.getAttribute("uv").count).toBe(rim.geometry.getAttribute("position").count)
+    system.dispose()
+    expect(disposed).toBe(false)
+    system.restoreGround(patch)
+    patch.geometry.dispose(); material.dispose()
+  })
+
 })

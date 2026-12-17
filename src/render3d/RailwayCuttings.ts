@@ -1,0 +1,208 @@
+import { BufferAttribute, BufferGeometry } from "three"
+import type { Mesh } from "three"
+
+export interface RailwayFormation {
+  centre: { x: number, y: number, z: number, covered: boolean }[]
+  /** Non-indexed ballast and earth triangles, in the same frame as the bed. */
+  surface?: number[]
+  halfWidthM: number
+}
+type Point = { x: number, y: number, z: number }
+type Vertex = Point & { weights: number[] }
+type Plane = [number, number, number, number]
+type Cut = { planes: Plane[], west: number, east: number, north: number, south: number, height: Plane }
+type Cutting = { source: BufferGeometry, shown: boolean, bins: Map<string, Cut[]> }
+
+/** Subtract the formation from the original terrain triangles. No coarse source vertex moves:
+ * the ground meets the ballast and its earth faces on their exact edges, without texture texels
+ * either leaving grass through the bed or opening holes beside it.
+ */
+export class RailwayCuttings {
+  private static readonly cuts = new WeakMap<Mesh, Cutting>()
+  private static readonly BIN_M = 20
+
+  static sourcePosition(patch: Mesh): ReturnType<BufferGeometry["getAttribute"]> {
+    return (this.cuts.get(patch)?.source ?? patch.geometry).getAttribute("position")
+  }
+
+  /** Project the existing imagery and vertex colours onto a graded grassy shoulder. */
+  static copyGroundAppearance(patch: Mesh, geometry: BufferGeometry): void {
+    const source = this.cuts.get(patch)?.source ?? patch.geometry
+    const grid = source.getAttribute("position"), side = Math.round(Math.sqrt(grid.count))
+    if (side < 2 || side * side !== grid.count) return
+    const west = grid.getX(0), north = grid.getZ(0)
+    const dx = (grid.getX(side - 1) - west) / (side - 1), dz = (grid.getZ((side - 1) * side) - north) / (side - 1)
+    const points = geometry.getAttribute("position")
+    for (const name of ["uv", "color"]) {
+      const attribute = source.getAttribute(name)
+      if (!attribute) continue
+      const values = new Float32Array(points.count * attribute.itemSize)
+      for (let i = 0; i < points.count; i++) {
+        const x = Math.max(0, Math.min(side - 1, (points.getX(i) - west) / dx))
+        const z = Math.max(0, Math.min(side - 1, (points.getZ(i) - north) / dz))
+        const c = Math.min(side - 2, Math.floor(x)), r = Math.min(side - 2, Math.floor(z)), u = x - c, v = z - r
+        const at = r * side + c
+        const ids = u + v <= 1 ? [at, at + 1, at + side] : [at + side + 1, at + side, at + 1]
+        const weights = u + v <= 1 ? [1 - u - v, u, v] : [u + v - 1, 1 - u, 1 - v]
+        for (let k = 0; k < attribute.itemSize; k++) values[i * attribute.itemSize + k] = ids.reduce((sum, id, j) => sum + weights[j] * attribute.getComponent(id, k), 0)
+      }
+      geometry.setAttribute(name, new BufferAttribute(values, attribute.itemSize))
+    }
+  }
+
+  static restore(patch: Mesh): void {
+    const cut = this.cuts.get(patch)
+    if (!cut) return
+    cut.shown = false
+    if (patch.geometry !== cut.source) {
+      const generated = patch.geometry
+      patch.geometry = cut.source
+      generated.dispose()
+    }
+  }
+
+  static heightAt(patch: Mesh, x: number, z: number, ground: number): number {
+    const cut = this.cuts.get(patch)
+    if (!cut?.shown) return ground
+    for (const shape of cut.bins.get(this.key(x, z)) ?? []) {
+      if (x < shape.west || x > shape.east || z < shape.north || z > shape.south) continue
+      if (shape.planes.every(([a, , c, d], i) => i === 3 || a * x + c * z + d >= -1e-7)) {
+        const [a, , c, d] = shape.height
+        ground = Math.min(ground, -a * x - c * z - d)
+      }
+    }
+    return ground
+  }
+
+  static apply(patch: Mesh, formations: readonly RailwayFormation[]): void {
+    this.restore(patch)
+    if (!formations.length) return
+    let state = this.cuts.get(patch)
+    if (!state) {
+      state = { source: patch.geometry, shown: false, bins: new Map() }
+      this.cuts.set(patch, state)
+    }
+    const cuts: Cut[] = []
+    const add = (a: Point, b: Point, c: Point) => {
+      const det = (b.x - a.x) * (c.z - a.z) - (b.z - a.z) * (c.x - a.x)
+      if (Math.abs(det) < 1e-9) return
+      const gx = ((b.y - a.y) * (c.z - a.z) - (c.y - a.y) * (b.z - a.z)) / det
+      const gz = ((b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y)) / det
+      const height: Plane = [-gx, 1, -gz, -a.y + gx * a.x + gz * a.z + 0.002]
+      const sign = Math.sign(det)
+      const edges: Plane[] = [[a, b], [b, c], [c, a]].map(([p, q]) => [
+        -(q.z - p.z) * sign, 0, (q.x - p.x) * sign,
+        ((q.z - p.z) * p.x - (q.x - p.x) * p.z) * sign
+      ])
+      cuts.push({ planes: [...edges, height], height,
+        west: Math.min(a.x, b.x, c.x), east: Math.max(a.x, b.x, c.x),
+        north: Math.min(a.z, b.z, c.z), south: Math.max(a.z, b.z, c.z) })
+    }
+    for (const { centre, halfWidthM, surface } of formations) {
+      if (!surface) for (let i = 0; i + 1 < centre.length; i++) {
+        const a = centre[i], b = centre[i + 1]
+        if (a.covered || b.covered) continue
+        const length = Math.hypot(b.x - a.x, b.z - a.z)
+        if (length < 1e-8) continue
+        const dx = -(b.z - a.z) / length * halfWidthM, dz = (b.x - a.x) / length * halfWidthM
+        const p = { x: a.x + dx, y: a.y, z: a.z + dz }, q = { x: a.x - dx, y: a.y, z: a.z - dz }
+        const r = { x: b.x + dx, y: b.y, z: b.z + dz }, s = { x: b.x - dx, y: b.y, z: b.z - dz }
+        add(p, r, q); add(q, r, s)
+      }
+      if (surface) for (let i = 0; i + 8 < surface.length; i += 9) {
+        const points = [0, 3, 6].map(k => ({ x: surface[i + k], y: surface[i + k + 1], z: surface[i + k + 2] }))
+        // An overbridge is original terrain above the railway, never an earth cutting.
+        if (centre.some(p => p.covered && points.some(q => Math.hypot(q.x - p.x, q.z - p.z) <= halfWidthM + 2))) continue
+        add(points[0], points[1], points[2])
+      }
+    }
+    state.bins = new Map()
+    for (const shape of cuts) for (let row = Math.floor(shape.north / this.BIN_M); row <= Math.floor(shape.south / this.BIN_M); row++) {
+      for (let col = Math.floor(shape.west / this.BIN_M); col <= Math.floor(shape.east / this.BIN_M); col++) {
+        const key = `${col},${row}`
+        const bin = state.bins.get(key)
+        if (bin) bin.push(shape); else state.bins.set(key, [shape])
+      }
+    }
+    const source = state.source, position = source.getAttribute("position"), index = source.index
+    const attributes = Object.entries(source.attributes)
+    const output = new Map(attributes.map(([name, attribute]) => [name,
+      Array.from({ length: attribute.count * attribute.itemSize }, (_, i) => attribute.getComponent(Math.floor(i / attribute.itemSize), i % attribute.itemSize))]))
+    const outputIndices: number[] = []
+    let vertexCount = position.count
+    const count = index?.count ?? position.count
+    for (let n = 0; n + 2 < count; n += 3) {
+      const ids = [0, 1, 2].map(k => index ? index.getX(n + k) : n + k)
+      const triangle: Vertex[] = ids.map((i, k) => ({ x: position.getX(i), y: position.getY(i), z: position.getZ(i),
+        weights: [Number(k === 0), Number(k === 1), Number(k === 2)] }))
+      const west = Math.min(...triangle.map(p => p.x)), east = Math.max(...triangle.map(p => p.x))
+      const north = Math.min(...triangle.map(p => p.z)), south = Math.max(...triangle.map(p => p.z))
+      const candidates = new Set<Cut>()
+      for (let row = Math.floor(north / this.BIN_M); row <= Math.floor(south / this.BIN_M); row++) {
+        for (let col = Math.floor(west / this.BIN_M); col <= Math.floor(east / this.BIN_M); col++) {
+          for (const shape of state.bins.get(`${col},${row}`) ?? []) if (shape.east >= west && shape.west <= east && shape.south >= north && shape.north <= south) candidates.add(shape)
+        }
+      }
+      let polygons: Vertex[][] = [triangle]
+      for (const shape of candidates) {
+        polygons = polygons.flatMap(polygon => this.subtract(polygon, shape.planes))
+        if (!polygons.length) break
+      }
+      if (polygons.length === 1 && polygons[0] === triangle) { outputIndices.push(...ids); continue }
+      for (const polygon of polygons) for (let k = 1; k + 1 < polygon.length; k++) {
+        for (const vertex of [polygon[0], polygon[k], polygon[k + 1]]) {
+          outputIndices.push(vertexCount++)
+          for (const [name, attribute] of attributes) {
+            const values = output.get(name)!
+            for (let component = 0; component < attribute.itemSize; component++) {
+              values.push(ids.reduce((sum, id, j) => sum + vertex.weights[j] * attribute.getComponent(id, component), 0))
+            }
+          }
+        }
+      }
+    }
+    const geometry = new BufferGeometry()
+    for (const [name, attribute] of attributes) geometry.setAttribute(name,
+      new BufferAttribute(new Float32Array(output.get(name)!), attribute.itemSize))
+    geometry.setIndex(outputIndices)
+    // Only the generated geometry is installed. Restore disposes it; destroying the active patch
+    // also disposes the retained source geometry.
+    geometry.addEventListener("dispose", () => { if (patch.geometry === geometry) source.dispose() })
+    patch.geometry = geometry
+    state.shown = true
+  }
+
+  private static key(x: number, z: number): string { return `${Math.floor(x / this.BIN_M)},${Math.floor(z / this.BIN_M)}` }
+
+  /** Difference from a convex volume: each outside slice is retained exactly once. */
+  private static subtract(polygon: Vertex[], planes: Plane[]): Vertex[][] {
+    if (planes.some(([a, b, c, d]) => polygon.every(p => a * p.x + b * p.y + c * p.z + d < 0))) return [polygon]
+    const outside: Vertex[][] = []
+    let inside = polygon
+    for (const [a, b, c, d] of planes) {
+      const kept: Vertex[] = [], removed: Vertex[] = []
+      for (let i = 0; i < inside.length; i++) {
+        const p = inside[i], q = inside[(i + 1) % inside.length]
+        const dp = a * p.x + b * p.y + c * p.z + d, dq = a * q.x + b * q.y + c * q.z + d
+        if (dp >= 0) kept.push(p); else removed.push(p)
+        if ((dp >= 0) !== (dq >= 0)) {
+          const t = dp / (dp - dq)
+          const hit: Vertex = { x: p.x + t * (q.x - p.x), y: p.y + t * (q.y - p.y), z: p.z + t * (q.z - p.z),
+            weights: p.weights.map((w, j) => w + t * (q.weights[j] - w)) }
+          kept.push(hit); removed.push(hit)
+        }
+      }
+      if (removed.length >= 3) outside.push(removed)
+      inside = kept
+      // If the volume never intersects this polygon, retain the original face instead
+      // of the temporary partitions made while finding that out.
+      if (inside.length < 3) return [polygon]
+    }
+    const area = (vertices: Vertex[]) => Math.abs(vertices.reduce((sum, p, i) => {
+      const q = vertices[(i + 1) % vertices.length]
+      return sum + p.x * q.z - q.x * p.z
+    }, 0))
+    if (area(inside) < 1e-8) return [polygon]
+    return outside.filter(vertices => area(vertices) > 1e-8)
+  }
+}

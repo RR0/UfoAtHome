@@ -1,0 +1,130 @@
+import { BufferAttribute, BufferGeometry, Mesh, Raycaster, Vector3 } from "three"
+import { describe, expect, it } from "vitest"
+import { RailwayCuttings } from "../../src/render3d/RailwayCuttings.js"
+import { RollingTerrain } from "../../src/render3d/terrain/RollingTerrain.js"
+import type { RailwayFormation } from "../../src/render3d/RailwayCuttings.js"
+
+function ground() {
+  const geometry = new BufferGeometry()
+  const points: number[] = []
+  for (let z = -40; z <= 40; z += 5) for (let x = -40; x <= 40; x += 5) points.push(x, Math.abs(x) < 15 ? 2 : 0, z)
+  geometry.setAttribute("position", new BufferAttribute(new Float32Array(points), 3))
+  const indices: number[] = []
+  for (let r = 0; r < 16; r++) for (let c = 0; c < 16; c++) {
+    const i = r * 17 + c
+    indices.push(i, i + 17, i + 1, i + 1, i + 17, i + 18)
+  }
+  geometry.setIndex(indices)
+  geometry.setAttribute("uv", new BufferAttribute(new Float32Array(points.flatMap((_, i) => i % 3 === 0 ? [(points[i] + 40) / 80, (points[i + 2] + 40) / 80] : [])), 2))
+  return new Mesh(geometry)
+}
+const formation: RailwayFormation = { halfWidthM: 4, centre: [
+  { x: -40, y: 0, z: 0, covered: false }, { x: 40, y: 0, z: 0, covered: false }
+] }
+
+describe("RailwayCuttings", () => {
+  it("clips the railway bed without moving the coarse terrain vertices or sinking the neighbouring witness path", () => {
+    const patch = ground()
+    const before = Array.from(patch.geometry.getAttribute("position").array)
+    RailwayCuttings.apply(patch, [formation])
+    expect(RailwayCuttings.heightAt(patch, 0, 0, 2)).toBeCloseTo(-0.002)
+    // The original coarse relief has 5 m triangles: the path 8 m away must stay at its real height.
+    expect(RailwayCuttings.heightAt(patch, 0, 8, 2)).toBe(2)
+    expect(RailwayCuttings.heightAt(patch, 0, 30, 2)).toBe(2)
+    expect(Array.from(RailwayCuttings.sourcePosition(patch).array)).toEqual(before)
+    ;(patch.material as import("three").Material).dispose()
+  })
+
+  it("joins the earth face exactly, with no coarse texel leaving grass or opening a hole beyond the rim", () => {
+    const patch = ground()
+    const source = patch.geometry
+    // An oblique sloping earth face crossing the coarse terrain triangles.
+    const surface = [-10, 0, 4, 10, 0, 4, -10, 2.002, 6, 10, 0, 4, 10, 2.002, 6, -10, 2.002, 6]
+    RailwayCuttings.apply(patch, [{ ...formation, surface }])
+    const ray = new Raycaster()
+    for (const z of [4.01, 4.3, 4.77, 5.2, 5.91, 5.999]) {
+      ray.set(new Vector3(0, 10, z), new Vector3(0, -1, 0))
+      expect(ray.intersectObject(patch)).toHaveLength(0)
+    }
+    for (const z of [6.001, 6.1, 7.3, 8]) {
+      ray.set(new Vector3(0, 10, z), new Vector3(0, -1, 0))
+      expect(ray.intersectObject(patch).length).toBeGreaterThan(0)
+    }
+    const positions = patch.geometry.getAttribute("position"), uv = patch.geometry.getAttribute("uv")
+    for (let i = 0; i < positions.count; i++) {
+      expect(uv.getX(i)).toBeCloseTo((positions.getX(i) + 40) / 80, 5)
+      expect(uv.getY(i)).toBeCloseTo((positions.getZ(i) + 40) / 80, 5)
+    }
+    RailwayCuttings.restore(patch)
+    expect(patch.geometry).toBe(source)
+    source.dispose()
+  })
+
+  it("keeps the original lattice available when joining the next moving terrain patch", () => {
+    const patch = ground(), next = new Mesh(patch.geometry.clone())
+    const grid = { lat: 49, lng: 2, radius: 40, elevation: 100,
+      imagery: { west: 1.99, east: 2.01, north: 49.01, south: 48.99 } }
+    RollingTerrain.register(patch, grid, false)
+    RollingTerrain.register(next, grid, false)
+    RailwayCuttings.apply(patch, [formation])
+    expect(RollingTerrain.join(patch, next)).toBe(true)
+    expect(next.geometry.getAttribute("position").count).toBe(17 * 17)
+    RailwayCuttings.restore(patch)
+    patch.geometry.dispose(); next.geometry.dispose()
+  })
+
+  it("does not fragment a triangle whose bounds overlap a cutting without actually intersecting it", () => {
+    const geometry = new BufferGeometry()
+    geometry.setAttribute("position", new BufferAttribute(new Float32Array([0, 2, 0, 0, 2, 10, 10, 2, 0]), 3))
+    const patch = new Mesh(geometry)
+    RailwayCuttings.apply(patch, [{ halfWidthM: 0, centre: [], surface: [8, 0, 8, 10, 0, 8, 8, 0, 10] }])
+    expect(patch.geometry.getAttribute("position").count).toBe(3)
+    expect(Array.from(patch.geometry.getAttribute("position").array)).toEqual(Array.from(geometry.getAttribute("position").array))
+    RailwayCuttings.restore(patch)
+    geometry.dispose()
+  })
+
+  it("restarts from the source relief and removes an old cutting without cumulative digging", () => {
+    const patch = ground()
+    RailwayCuttings.apply(patch, [formation])
+    const cut = RailwayCuttings.heightAt(patch, 0, 0, 2)
+    RailwayCuttings.restore(patch)
+    expect(RailwayCuttings.heightAt(patch, 0, 0, 2)).toBe(2)
+    RailwayCuttings.apply(patch, [formation])
+    expect(RailwayCuttings.heightAt(patch, 0, 0, 2)).toBe(cut)
+    RailwayCuttings.apply(patch, [])
+    expect(RailwayCuttings.heightAt(patch, 0, 0, 2)).toBe(2)
+    ;(patch.material as import("three").Material).dispose()
+  })
+
+  it("does not let a neighbouring open-air section cut into an overbridge", () => {
+    const patch = ground()
+    RailwayCuttings.apply(patch, [{ ...formation, centre: [
+      { x: -40, y: 0, z: 0, covered: false }, { x: -5, y: 0, z: 0, covered: false },
+      { x: 0, y: 0, z: 0, covered: true }, { x: 5, y: 0, z: 0, covered: false },
+      { x: 40, y: 0, z: 0, covered: false }
+    ] }])
+    expect(RailwayCuttings.heightAt(patch, 0, 0, 2)).toBe(2)
+    expect(RailwayCuttings.heightAt(patch, -20, 0, 2)).toBeCloseTo(-0.002)
+    ;(patch.material as import("three").Material).dispose()
+  })
+  it("keeps ground imagery coordinates on the grassy shoulder even after the terrain has been clipped", () => {
+    const patch = ground()
+    const colours = new Float32Array(17 * 17 * 4)
+    for (let i = 0; i < 17 * 17; i++) colours.set([0.3, 0.6, 0.2, 0.8], i * 4)
+    patch.geometry.setAttribute("color", new BufferAttribute(colours, 4))
+    RailwayCuttings.apply(patch, [formation])
+    const shoulder = new BufferGeometry()
+    shoulder.setAttribute("position", new BufferAttribute(new Float32Array([-7, 1, 9, 3, 2, 14, 11, 0, -8]), 3))
+    RailwayCuttings.copyGroundAppearance(patch, shoulder)
+    const uv = shoulder.getAttribute("uv"), color = shoulder.getAttribute("color"), points = shoulder.getAttribute("position")
+    for (let i = 0; i < points.count; i++) {
+      expect(uv.getX(i)).toBeCloseTo((points.getX(i) + 40) / 80)
+      expect(uv.getY(i)).toBeCloseTo((points.getZ(i) + 40) / 80)
+      expect(color.getW(i)).toBeCloseTo(0.8)
+    }
+    RailwayCuttings.restore(patch)
+    patch.geometry.dispose(); shoulder.dispose()
+  })
+
+})

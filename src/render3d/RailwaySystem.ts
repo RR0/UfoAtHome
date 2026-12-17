@@ -1,9 +1,12 @@
 // Named imports only — see SceneRenderer.ts's own top-of-file comment on why (tree-shaking).
 import { BufferAttribute, BufferGeometry, Color, Group, Mesh, MeshLambertMaterial, MeshStandardMaterial } from "three"
 import type { Material } from "three"
+import type { RoadWay } from "./terrain/RoadProvider.js"
 import type { RailwayLine } from "./terrain/RailwayProvider.js"
 import { geoToLocalMeters } from "./terrain/GeoProjection.js"
 import type { GroundYAt } from "./RoadSystem.js"
+import { RailwayCuttings } from "./RailwayCuttings.js"
+import type { RailwayFormation } from "./RailwayCuttings.js"
 import { TrackProfile } from "./TrackProfile.js"
 import type { TrackLayout } from "./TrackProfile.js"
 
@@ -34,6 +37,20 @@ class Batch {
     for (let i = 0; i < left.length - 1; i++) {
       const a = base + i * 2
       this.indices.push(a, a + 2, a + 1, a + 1, a + 2, a + 3)
+    }
+  }
+
+  /** A continuous surface, sharing its vertices across rows and across the slope. */
+  grid(rows: Point3[][], skip: boolean[]): void {
+    if (!rows.length) return
+    const base = this.vertexCount, width = rows[0].length
+    for (const row of rows) for (const point of row) this.positions.push(point.x, point.y, point.z)
+    for (let r = 1; r < rows.length; r++) {
+      if (skip[r]) continue
+      for (let c = 0; c + 1 < width; c++) {
+        const a = base + (r - 1) * width + c
+        this.indices.push(a, a + width, a + 1, a + 1, a + width, a + width + 1)
+      }
     }
   }
 
@@ -78,6 +95,7 @@ class Batch {
 
 /** One line laid out: its centre at every rung, the height of its formation there, the direction of travel and the distance along it. */
 interface Profile {
+  covered?: boolean[]
   centre: { x: number, z: number }[]
   /** The height of the formation the ballast stands on (see TrackProfile). */
   y: number[]
@@ -104,6 +122,24 @@ interface Profile {
  * Loaded on demand (see SceneRenderer.buildRailways): most scenes have no line near them.
  */
 export class RailwaySystem {
+  readonly formations: RailwayFormation[] = []
+  private crossingRoads: { widthM: number, path: { x: number, z: number }[] }[] = []
+  private groundWest = 0
+  private groundNorth = 0
+  private groundSpacingM = Infinity
+
+  /** Restore the source relief before computing a new profile, then apply its earthworks. */
+  restoreGround(patch: Mesh): void { RailwayCuttings.restore(patch) }
+  fitGround(patch: Mesh): void {
+    const rim = this.group.children.find(child => child.name === "railways bank rims") as Mesh | undefined
+    if (rim) {
+      RailwayCuttings.copyGroundAppearance(patch, rim.geometry)
+      rim.material = patch.material
+    }
+    RailwayCuttings.apply(patch, this.formations)
+  }
+  groundAt(patch: Mesh, x: number, z: number, ground: number): number { return RailwayCuttings.heightAt(patch, x, z, ground) }
+
   /** How far apart a track's rungs are at most, metres: a curve of 300 m radius is off its chord by 1.5 cm at this step. */
   static readonly STEP_M = 6
   /** Ballast: from the formation to the top of the sleepers, metres, and its slope (horizontal over vertical) down to the ground. */
@@ -114,6 +150,7 @@ export class RailwaySystem {
   /** A deck under a track that is carried over the ground, when nothing else draws it: its depth under the formation. */
   static readonly DECK_DEPTH_M = 0.8
   /** The bank of an embankment under the ballast, horizontal over vertical: earth holds at 3 for 2. */
+  private static readonly EARTH_JOIN_M = 2
   static readonly BANK_SLOPE = 1.5
   /** A concrete sleeper of a French main line, and how far apart they are laid. */
   static readonly SLEEPER_LENGTH_M = 2.4
@@ -193,8 +230,40 @@ export class RailwaySystem {
     return this.drawn
   }
 
+  /** Roads which can genuinely cross over a cutting; a high patch of DEM alone is not a bridge. */
+  setCrossingRoads(roads: readonly RoadWay[], lat: number, lng: number): void {
+    this.crossingRoads = roads.map(road => ({ widthM: road.widthM,
+      path: road.points.map(point => geoToLocalMeters(point.lat, point.lng, lat, lng)) }))
+  }
+
+  private crossings(layout: TrackLayout): { alongM: number, halfLengthM: number }[] {
+    const intervals: { alongM: number, halfLengthM: number }[] = []
+    const cross = (ax: number, az: number, bx: number, bz: number) => ax * bz - az * bx
+    for (let i = 1; i < layout.centre.length; i++) {
+      const a = layout.centre[i - 1], b = layout.centre[i]
+      const vx = b.x - a.x, vz = b.z - a.z, length = Math.hypot(vx, vz)
+      for (const road of this.crossingRoads) for (let j = 1; j < road.path.length; j++) {
+        const c = road.path[j - 1], d = road.path[j]
+        if (Math.max(a.x, b.x) < Math.min(c.x, d.x) || Math.min(a.x, b.x) > Math.max(c.x, d.x)
+          || Math.max(a.z, b.z) < Math.min(c.z, d.z) || Math.min(a.z, b.z) > Math.max(c.z, d.z)) continue
+        const wx = d.x - c.x, wz = d.z - c.z, determinant = cross(vx, vz, wx, wz)
+        if (Math.abs(determinant) < 1e-8) continue
+        const t = cross(c.x - a.x, c.z - a.z, wx, wz) / determinant
+        const u = cross(c.x - a.x, c.z - a.z, vx, vz) / determinant
+        if (t < 0 || t > 1 || u < 0 || u > 1) continue
+        const sine = Math.abs(determinant) / (length * Math.hypot(wx, wz))
+        intervals.push({ alongM: layout.along[i - 1] + t * length,
+          halfLengthM: (road.widthM / 2 + 1) / sine + this.stepM / 2 })
+      }
+    }
+    return intervals
+  }
+
   /** As RoadSystem.setGroundSpacing: two rungs to a cell of the ground, so that a track follows the relief between its vertices. */
-  setGroundSpacing(spacingM: number): void {
+  setGroundSpacing(spacingM: number, west = 0, north = 0): void {
+    this.groundWest = west
+    this.groundNorth = north
+    this.groundSpacingM = spacingM > 0 ? spacingM : Infinity
     this.stepM = Number.isFinite(spacingM) && spacingM > 0 ? Math.min(RailwaySystem.STEP_M, Math.max(1.5, spacingM / 2)) : RailwaySystem.STEP_M
   }
 
@@ -223,11 +292,32 @@ export class RailwaySystem {
     // The height of the formation of every line together: a line meets the ones at its ends at the same height (see TrackProfile).
     const heights = TrackProfile.heights(laid.map(({ layout }) => layout), groundYAt, offset)
     const batches = {
-      ballast: new Batch(), earth: new Batch(), deck: new Batch(), concrete: new Batch(), wood: new Batch(), rust: new Batch(), head: new Batch(), steel: new Batch(), wire: new Batch()
+      ballast: new Batch(), earth: new Batch(), rim: new Batch(), deck: new Batch(), concrete: new Batch(), wood: new Batch(), rust: new Batch(), head: new Batch(), steel: new Batch(), wire: new Batch()
     }
     yield
     for (const [n, { line, layout }] of laid.entries()) {
-      this.lay(line, { ...layout, y: heights[n] }, groundYAt, batches)
+      const crossings = this.crossings(layout)
+      if (line.level === 0 && line.kind !== "tram") {
+        const spacing = line.highSpeed ? RailwaySystem.TRACK_SPACING_M.highSpeed : RailwaySystem.TRACK_SPACING_M[line.kind]
+        const tracks = Math.min(8, Math.max(1, line.tracks))
+        this.formations.push({
+          halfWidthM: RailwaySystem.SLEEPER_LENGTH_M / 2 + RailwaySystem.BALLAST_SHOULDER_M
+            + (tracks - 1) * spacing / 2 + RailwaySystem.BALLAST_HEIGHT_M * RailwaySystem.BALLAST_SLOPE,
+          centre: layout.centre.map((point, i) => ({ ...point, y: heights[n][i],
+            covered: point.altitudeM !== undefined && groundYAt(point.x, point.z) - heights[n][i] > TrackProfile.COVERED_M
+              && crossings.some(crossing => Math.abs(layout.along[i] - crossing.alongM) <= crossing.halfLengthM) }))
+        })
+      }
+      const earthStart = batches.earth.indices.length
+      const ballastStart = batches.ballast.indices.length
+      const rimStart = batches.rim.indices.length
+      this.lay(line, { ...layout, y: heights[n],
+        covered: line.level === 0 && line.kind !== "tram" ? this.formations[this.formations.length - 1].centre.map(p => p.covered) : undefined }, groundYAt, batches)
+      if (line.level === 0 && line.kind !== "tram") {
+        const formation = this.formations[this.formations.length - 1]
+        formation.surface = ([[batches.earth, earthStart], [batches.ballast, ballastStart], [batches.rim, rimStart]] as [Batch, number][])
+          .flatMap(([batch, start]) => batch.indices.slice(start).flatMap(i => batch.positions.slice(i * 3, i * 3 + 3)))
+      }
       this.laid.push({ line, centre: layout.centre })
       this.drawn++
       yield
@@ -235,6 +325,7 @@ export class RailwaySystem {
     const meshes: [Batch, Material, string, boolean][] = [
       [batches.ballast, this.ballastMaterial, "ballast", false],
       [batches.earth, this.earthMaterial, "embankments", false],
+      [batches.rim, this.earthMaterial, "bank rims", false],
       [batches.deck, this.deckMaterial, "decks", true],
       [batches.concrete, this.concreteSleepers, "sleepers", false],
       [batches.wood, this.woodSleepers, "sleepers wood", false],
@@ -255,6 +346,7 @@ export class RailwaySystem {
   }
 
   clear(): void {
+    this.formations.length = 0
     for (const child of [...this.group.children]) {
       this.group.remove(child)
       ;(child as Mesh).geometry?.dispose()
@@ -386,7 +478,7 @@ export class RailwaySystem {
   }
 
   /** The ballast, the sleepers and the rails of every track of a line, and its catenary when it has one. */
-  private lay(line: RailwayLine, profile: Profile, groundYAt: GroundYAt, batches: Record<"ballast" | "earth" | "deck" | "concrete" | "wood" | "rust" | "head" | "steel" | "wire", Batch>): void {
+  private lay(line: RailwayLine, profile: Profile, groundYAt: GroundYAt, batches: Record<"ballast" | "earth" | "rim" | "deck" | "concrete" | "wood" | "rust" | "head" | "steel" | "wire", Batch>): void {
     const spacing = line.highSpeed ? RailwaySystem.TRACK_SPACING_M.highSpeed : RailwaySystem.TRACK_SPACING_M[line.kind]
     const tracks = Math.min(8, Math.max(1, line.tracks))
     const offsets = Array.from({ length: tracks }, (_, i) => (i - (tracks - 1) / 2) * spacing)
@@ -407,34 +499,77 @@ export class RailwaySystem {
       const topRight = rungs.map(i => at(i, -topHalf, bedM + lift))
       batches.ballast.strip(topLeft, topRight)
       if (line.level === 0) {
-        // The ballast's own slope, down to the formation and no lower: half a metre. Where the ground at its foot stands higher (a cutting,
-        // a crowned relief), it stops on the ground. Where it stands lower, the line is on an embankment, which is earth and grass: drawn
-        // so, from the foot of the ballast down to the ground at the slope of a bank. The ballast went down to the ground before, and on the
-        // low embankments the relief smooths away (the ground 0.3 to 1.5 m below the middle of the track 2 to 6 m out, on the LGV at Mâcon)
-        // a track stood on a grey wall up to two metres high.
+        // The ballast ends at the formation. A continuous earth face then joins it to
+        // the original relief, in both a cutting and an embankment.
         const toe = topHalf + bedM * RailwaySystem.BALLAST_SLOPE
         for (const side of [1, -1]) {
-          const foot: Point3[] = []
-          const bank: Point3[] = []
-          let banked = false
-          for (const i of rungs) {
-            const point = at(i, side * toe, lift)
-            const ground = groundYAt(point.x, point.z) + lift
-            const drop = point.y - ground
-            if (drop < 0) point.y = Math.min(ground, profile.y[i] + bedM - 0.05 + lift)
-            foot.push(point)
-            const out = at(i, side * (toe + Math.max(0, drop) * RailwaySystem.BANK_SLOPE), lift)
-            out.y = Math.min(groundYAt(out.x, out.z) + lift, point.y)
-            if (point.y - out.y > 0.02) banked = true
-            bank.push(out)
+          // One continuous earth face joins the ballast toe to the untouched relief.
+          // Match every ground triangle crossed by its rim; overlapping flat aprons and
+          // independently sampled banks leave jagged patches of grass through the bed.
+          // Smooth the land along the railway independently of the rail profile. The
+          // old single face exposed each coarse DEM triangle as a sharp saw-tooth crest.
+          const smoothGround = (i: number, across: number): number => {
+            const p = at(i, side * across, 0), direction = profile.dir[i]
+            let sum = 0, weight = 0
+            for (let distance = -30; distance <= 30; distance += 6) {
+              const w = Math.exp(-distance * distance / (2 * 14 * 14))
+              sum += groundYAt(p.x + direction.x * distance, p.z + direction.z * distance) * w
+              weight += w
+            }
+            return sum / weight
           }
+          const widths = rungs.map(i => {
+            const floor = profile.y[i] + lift
+            let width = RailwaySystem.EARTH_JOIN_M
+            for (let iteration = 0; iteration < 4; iteration++) {
+              width = Math.min(100, Math.max(RailwaySystem.EARTH_JOIN_M,
+                Math.abs(smoothGround(i, toe + width) - floor) * RailwaySystem.BANK_SLOPE))
+            }
+            return width
+          })
+          const crests = rungs.map(i => smoothGround(i, toe + widths[i]))
+          const feather = 8
+          const levels = [0, 0.25, 0.5, 0.7, 0.85, 1, 1.5, 2]
+          const eased = (t: number) => t * t * (3 - 2 * t)
+          const pointAt = (i: number, level: number): Point3 => {
+            const d = level <= 1 ? widths[i] * level : widths[i] + feather * (level - 1)
+            const p = at(i, side * (toe + d), 0)
+            const ground = groundYAt(p.x, p.z), floor = profile.y[i] + lift
+            if (level <= 1) p.y = floor + (crests[i] - floor) * eased(level)
+            else {
+              const blend = eased(level - 1)
+              p.y = smoothGround(i, toe + d) * (1 - blend) + ground * blend
+            }
+            // A cutting rounds off high ground; its grassy shoulder must not build a
+            // new mound above the original field or bury a neighbouring path.
+            if (level >= 0.7 && crests[i] > floor) p.y = Math.min(p.y, ground)
+            if (level > 0) p.y += 0.002
+            return p
+          }
+          const bands = rungs.map(i => levels.map(level => pointAt(i, level)))
+          const rows: Point3[][] = [], skipped: boolean[] = []
+          for (let k = 0; k + 1 < rungs.length; k++) {
+            const a = bands[k][levels.length - 1], b = bands[k + 1][levels.length - 1]
+            for (const t of this.groundCrossings(a, b)) {
+              if (k > 0 && t === 0) continue
+              const row = levels.map((level, index) => {
+                const a = bands[k][index], b = bands[k + 1][index]
+                const p = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: a.z + (b.z - a.z) * t }
+                if (level === 2) p.y = groundYAt(p.x, p.z) + 0.002
+                return p
+              })
+              rows.push(row)
+              skipped.push(!!profile.covered?.[k] || !!profile.covered?.[k + 1])
+            }
+          }
+          const earthRows = rows.map(row => side > 0 ? row.slice(0, 4).reverse() : row.slice(0, 4))
+          const grassRows = rows.map(row => side > 0 ? row.slice(3).reverse() : row.slice(3))
+          batches.earth.grid(earthRows, skipped)
+          batches.rim.grid(grassRows, skipped)
+          const foot = rungs.map(i => at(i, side * toe, lift))
           const top = side > 0 ? topLeft : topRight
           if (side > 0) batches.ballast.strip(foot, top)
           else batches.ballast.strip(top, foot)
-          if (banked) {
-            if (side > 0) batches.earth.strip(bank, foot)
-            else batches.earth.strip(foot, bank)
-          }
         }
       } else {
         // A deck of concrete under the ballast: its sides and its underside, seen from the street under a viaduct.
@@ -573,6 +708,24 @@ export class RailwaySystem {
     geometry.setIndex(new BufferAttribute(new Uint32Array(batch.indices), 1))
     geometry.computeVertexNormals()
     return new Mesh(geometry, material)
+  }
+
+  /** Crossings of the regular patch's columns, rows and diagonals, including shifted moving patches. */
+  private groundCrossings(a: Point3, b: Point3): number[] {
+    const cuts = [0, 1]
+    const spacing = this.groundSpacingM
+    if (!Number.isFinite(spacing)) return cuts
+    for (const [from, to] of [[a.x - this.groundWest, b.x - this.groundWest], [a.z - this.groundNorth, b.z - this.groundNorth],
+      [a.x + a.z - this.groundWest - this.groundNorth, b.x + b.z - this.groundWest - this.groundNorth]]) {
+      if (Math.abs(to - from) < 1e-8) continue
+      const first = Math.ceil(Math.min(from, to) / spacing)
+      const last = Math.floor(Math.max(from, to) / spacing)
+      for (let k = first; k <= last; k++) {
+        const t = (k * spacing - from) / (to - from)
+        if (t > 1e-6 && t < 1 - 1e-6) cuts.push(t)
+      }
+    }
+    return [...new Set(cuts)].sort((a, b) => a - b)
   }
 
   private static lambert(albedo: [number, number, number], onGround: boolean): MeshLambertMaterial {
