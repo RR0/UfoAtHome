@@ -1,4 +1,5 @@
 // Named imports only — see SceneRenderer.ts's own top-of-file comment on why (tree-shaking).
+import { TerrainCoverage } from "./TerrainCoverage.js"
 import { RollingTerrain } from "./RollingTerrain.js"
 import { GrassDetail } from "./GrassDetail.js"
 import { AerialFog } from "../AerialFog.js"
@@ -60,7 +61,7 @@ const DEFAULT_RADIUS_M = 900
 /** Where the patch starts fading out, as a fraction of its own radius — the 700/900 this always
  * used, kept proportional so a patch built for an observer high enough to see 30 km blends the
  * same way a 900 m one does. */
-const FULL_OPACITY_FRACTION = 700 / 900
+const FULL_OPACITY_FRACTION = TerrainCoverage.FULL_SHARE
 
 /** Must match SceneRenderer's own flat groundMesh.position.y — real ground level, world y=0 (see
  * buildGround's own doc comment) — so the terrain patch meets the existing disc at the same height
@@ -292,6 +293,7 @@ export async function buildTerrainMesh(
 
   const mesh = new Mesh(geometry, material)
   // A ring is too far for a shadow of the scene to fall on it, and too coarse to cast one worth its map.
+  TerrainCoverage.register(mesh, radiusM)
   mesh.receiveShadow = !ring
   mesh.castShadow = !ring
   if (!curved && Number.isFinite(centreElevation)) {

@@ -7,6 +7,7 @@ import { geoToLocalMeters } from "./terrain/GeoProjection.js"
 import type { GroundYAt } from "./RoadSystem.js"
 import { RailwayCuttings } from "./RailwayCuttings.js"
 import type { RailwayFormation } from "./RailwayCuttings.js"
+import { TerrainCoverage } from "./terrain/TerrainCoverage.js"
 import { TrackProfile } from "./TrackProfile.js"
 import type { TrackLayout } from "./TrackProfile.js"
 
@@ -139,6 +140,7 @@ export class RailwaySystem {
       RailwayCuttings.copyGroundAppearance(patch, rim.geometry)
       rim.material = patch.material
     }
+    for (const child of this.group.children) if (child instanceof Mesh) TerrainCoverage.fit(child, patch, child !== rim)
     yield* RailwayCuttings.applyInSteps(patch, this.formations)
   }
   groundAt(patch: Mesh, x: number, z: number, ground: number): number { return RailwayCuttings.heightAt(patch, x, z, ground) }
@@ -353,6 +355,8 @@ export class RailwaySystem {
     for (const child of [...this.group.children]) {
       this.group.remove(child)
       ;(child as Mesh).geometry?.dispose()
+      ;(child as Mesh).customDepthMaterial?.dispose()
+      ;(child as Mesh).customDistanceMaterial?.dispose()
     }
     this.drawn = 0
     this.laid = []

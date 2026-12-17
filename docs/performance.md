@@ -527,3 +527,36 @@ Complete initial readiness improved from 2600 / 2561 to 1907 / 1924 ms. This
 supports no observed playback regression in this stationary-observer case.
 `WAIT_READY=1` enables that initial readiness gate in `scripts/perf/playback.mjs`;
 without it the script also captures startup during immediate playback.
+
+### Railways beyond the supporting terrain
+
+Maffliers at 15 s, heading 54.1°, pitch 0.8° and a 5.1° field reproduces an
+apparently suspended railway. Its rail heads are 2.64–3.03 km from the eye,
+with local eastings beyond 2210 m, outside the detailed patch's 2200 m east
+edge. A survey returns whole ways, and selecting a way which enters a patch
+does not clip its other end. The relief had already faded out while the
+railway remained opaque above the flat fallback ground.
+
+`TerrainCoverage` gives railway surfaces, masts, wires and both directional and
+point-light shadows the supporting terrain's footprint and fade. A stationary
+patch uses its local square and linear 700/900 fade; a rolling one uses world
+coordinates and the same reduced reach/smooth fade as `RollingTerrain`.
+A coverage mask is evaluated only within the faded rim, retaining opaque depth
+ordering. Grassy rims retain their existing shared terrain material and vertex
+alpha. Pointer hits outside the visible footprint are rejected too. All rail
+coordinates, grades and bank geometry remain unchanged; the 342 sampled rail-head
+points and eye/patch positions in the reproduced view compare exactly.
+
+Sequential full-resolution checks used the same recordings, 977 x 550 CSS scene,
+DPR/held ratio 2, Apple M3 Pro / ANGLE Metal, and 12 s of playback after initial
+readiness. Final warm Silly pairs measured 40.49 / 40.31 render calls/s before,
+39.73 / 40.06 after; p95 gaps 39.2 / 39.4 versus 40.2 / 40.8 ms; maxima
+161 / 194 versus 192 / 192 ms. Readiness was 2153 / 2195 versus 2145 / 2171 ms.
+An initial cold comparison was noisy (8641 ms readiness before); it was repeated.
+The final Maffliers pair measured 45.06 versus 44.67 calls/s, p95 38.7 versus
+41.0 ms, maximum 272 versus 156 ms, readiness 3492 versus 2622 ms.
+
+The final comparisons loaded identical numbers of objects with geometry and
+vertices: 2687 / 6,767,939 in Maffliers, 1132 / 2,725,919 in Silly. No shader or
+page errors occurred. The results show no material playback regression at equal
+resolution, not 60 presented FPS; they measure render submission intervals.

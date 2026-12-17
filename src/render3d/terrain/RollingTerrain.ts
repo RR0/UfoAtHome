@@ -1,3 +1,4 @@
+import { TerrainCoverage } from "./TerrainCoverage.js"
 import { RailwayCuttings } from "../RailwayCuttings.js"
 import type { Mesh, MeshLambertMaterial } from "three"
 import type { GeoBounds } from "./GeoBounds.js"
@@ -14,6 +15,7 @@ export class RollingTerrain {
 
   static register(mesh: Mesh, grid: Grid, moving: boolean): void {
     this.grids.set(mesh, grid)
+    TerrainCoverage.register(mesh, grid.radius, moving)
     if (!moving) return
     // Keep the distant rim relative to the eye while the source window moves by whole cells.
     // Leave room for one rebuild distance and half a posting on the trailing side.
