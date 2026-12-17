@@ -340,3 +340,32 @@ playhead and wall duration in milliseconds. Even asynchronous readings can block
 when the GPU is busy. Compare them with the five-second windows in `intervals`. A
 shorter queue can improve latency even when the average number of submissions changes
 little. Count submissions separately from physical display refreshes.
+
+### Cloud depth over distant scenery
+
+Cloud compositing now tests the first cloud sample's physical depth, including when the
+observer is below the deck, rather than the 700 m display shell. Surface decks also test
+at their physical height. AerialFog remains unchanged. With Vite running,
+`node scripts/perf/cloud-depth.mjs` verifies in WebGL that a facade beyond the display
+shell but before the cloud remains intact, and that a facade behind the cloud is covered,
+for both surface and volume rendering. It uses the same Playwright and Chrome environment
+variables as the playback profiler.
+
+Maffliers, 1000 × 800, DPR 1, Apple M3 Pro, real terrain loaded: the existing playback
+profiler measured 52.18 render calls/s before, and 47.83 then 51.93 after; p95 gaps were
+33.7 ms before and 36.6 then 33.3 ms after. Gaps over 50 ms were 0, 6, 0 respectively.
+The repeated result is comparable; the initial slower run shows the measurement noise.
+These are render-call intervals, not presented frames or GPU timings. Startup was not
+separately timed; all measured runs loaded without page errors.
+
+The WebGL depth regression also includes the Sun at its display distance, with no
+arriving light. Before fixing its material it replaced the sky with black and wrote
+depth in front of the physical clouds. EclipsedSun now adds light without writing
+depth; the eclipse cut still removes the covered part. Both cloud modes must preserve
+exactly the same sky pixel with and without a fully extinguished solar disc.
+
+The solar-material follow-up on the same Maffliers profiler, viewport, DPR and GPU
+measured 50.81 render calls/s before and 54.13 after, p95 gaps 33.6/32.8 ms,
+maximum gaps 50.8/49.7 ms and 1/0 gaps over 50 ms. Terrain loaded and no page errors
+were reported in either run. No slowdown was observed; startup and GPU time were
+not separately measured.

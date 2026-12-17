@@ -10251,6 +10251,7 @@ export class SceneRenderer {
     this.cloudMaterial = material
     this.cloudUniforms = uniforms
     uniforms.fieldOffset.value.copy(this.cloudFieldOffset)
+    uniforms.uBelowM.value = this.observerElevationM - (this.weather.cloudBaseM ?? DEFAULT_CLOUD_BASE_M)
     // Seeds real lighting immediately from the last known sun position — see lastSunPosition's own
     // comment for why this can't just wait for the next setAstronomy tick.
     if (this.lastSunPosition) this.updateCloudLighting(this.lastSunPosition, this.baseFogColor)
@@ -10309,6 +10310,7 @@ export class SceneRenderer {
     const { material, uniforms } = buildCloudMaterial(new Color(...CLOUD_LIGHT_COLOR), cover, CIRRUS_LAYER_HEIGHT, 1)
     this.cirrusMaterial = material
     this.cirrusUniforms = uniforms
+    uniforms.uBelowM.value = this.observerElevationM - 8000
     uniforms.fieldOffset.value.copy(this.cloudFieldOffset)
     if (this.lastSunPosition) this.updateCloudLighting(this.lastSunPosition, this.baseFogColor)
     this.cirrusMesh = new Mesh(buildCloudGeometry(CLOUD_RADIUS * 1.04), material)
@@ -10340,7 +10342,11 @@ export class SceneRenderer {
   private syncCloudLayer(): void {
     this.layeredClouds?.update(this.weather, this.observerElevationM + 1.6)
     const offset = this.cloudLayerOffset()
-    if (this.cloudUniforms) this.cloudUniforms.layerHeight.value = Math.abs(offset)
+    if (this.cloudUniforms) {
+      this.cloudUniforms.layerHeight.value = Math.abs(offset)
+      this.cloudUniforms.uBelowM.value = this.observerElevationM - (this.weather.cloudBaseM ?? DEFAULT_CLOUD_BASE_M)
+    }
+    if (this.cirrusUniforms) this.cirrusUniforms.uBelowM.value = this.observerElevationM - 8000
     if (this.cloudMesh) this.faceCloudDeck(this.cloudMesh, offset)
   }
 

@@ -55,12 +55,14 @@ export class EclipsedSun {
   `
 
   /**
-   * The Sun's material, a plain self-lit one that discards nothing and covers what the Moon does:
+   * The Sun adds its arriving light without writing depth: fully extinguished by cloud, it must
+   * leave the sky intact, not paint a black disc or occlude clouds beyond its display distance.
+   * The eclipse cut removes its light where the Moon stands:
    * the sky behind shows through where the Moon is, because a Moon beyond the Sun's rim is simply
    * not seen against a sky that bright (and in a total eclipse, the sky there is the dark one).
    */
   material(): MeshBasicMaterial {
-    const material = new MeshBasicMaterial({ fog: false, transparent: true })
+    const material = new MeshBasicMaterial({ fog: false, transparent: true, blending: AdditiveBlending, depthWrite: false })
     const cut = this.cut
     material.onBeforeCompile = shader => {
       Object.assign(shader.uniforms, cut)

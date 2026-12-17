@@ -1,7 +1,7 @@
 import { beforeAll, afterAll, describe, expect, it } from "vitest"
 import { Group, Vector3 } from "three"
 import { CLOUD_EARTH_RADIUS_M as R, cloudRayInterval, cloudSeed, cloudTransmissionShader, createCloudNoise, VolumetricCloudLayer } from "../../src/render3d/VolumetricClouds.js"
-import type { CloudLight } from "../../src/render3d/VolumetricClouds.js"
+import type { CloudLight, CloudPicture } from "../../src/render3d/VolumetricClouds.js"
 import { LayeredCloudSystem } from "../../src/render3d/LayeredCloudSystem.js"
 import { DEFAULT_WEATHER } from "../../src/engine/model/Weather.js"
 import type { CloudLayer } from "../../src/engine/model/CloudLayer.js"
@@ -236,16 +236,17 @@ describe("the cloud noise", () => {
 
 describe("how far a deck says its clouds are", () => {
   const layer: CloudLayer = { id: "deck", type: "cumulus", baseM: 3500, thicknessM: 800, coverage: 0.3, sizeM: 2500, density: 1 }
-  const defines = (deck: VolumetricCloudLayer) => deck.mesh.material.defines?.CLOUDS_BELOW_EYE
-
-  it("says it for a deck below the eye only, the ground under it being behind it", () => {
+  it("keeps physical depth above and below the eye, without clamping to the 700 m display shell", () => {
     const deck = new VolumetricCloudLayer(createCloudNoise(), 700)
-    deck.update(layer, 1.6)
-    expect(defines(deck)).toBeUndefined()
-    deck.update(layer, 5000)
-    expect(defines(deck)).toBe(1)
-    deck.update(layer, 1.6)
-    expect(defines(deck)).toBeUndefined()
+    for (const eyeM of [1.6, 5000, 1.6]) {
+      deck.update(layer, eyeM)
+      expect((deck.mesh.userData.cloudPicture as CloudPicture).march.depthWrite).toBe(true)
+      expect((deck.mesh.userData.cloudPicture as CloudPicture).march.fragmentShader).toContain("gl_FragDepth = firstM")
+      expect(deck.mesh.material.fragmentShader).toContain("gl_FragDepth = texture2D(cloudDepth, uv).r")
+      expect((deck.mesh.userData.cloudPicture as CloudPicture).march.fragmentShader).not.toContain("min(gl_FragCoord.z")
+      expect(deck.mesh.material.fragmentShader).not.toContain("CLOUDS_BELOW_EYE")
+    }
+    deck.dispose()
   })
 
   it("leaves the phenomena's own reading of the field out of it", () => {

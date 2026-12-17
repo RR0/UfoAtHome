@@ -1,4 +1,4 @@
-import { AlwaysDepth, BackSide, Color, Data3DTexture, DepthTexture, HalfFloatType, LessEqualDepth, LinearFilter, Mesh, NearestFilter, NoBlending, RedFormat,
+import { AlwaysDepth, BackSide, Color, Data3DTexture, DepthTexture, HalfFloatType, LinearFilter, Mesh, NearestFilter, NoBlending, RedFormat,
   RepeatWrapping, Scene, ShaderMaterial, SphereGeometry, Vector3, Vector4, WebGLRenderTarget } from "three"
 import type { Camera, WebGLRenderer } from "three"
 import type { CloudInstance, CloudLayer } from "../engine/model/CloudLayer.js"
@@ -33,22 +33,6 @@ export interface CloudLight {
   throughCloudsBelow?(y: number): number
 }
 
-/**
- * Whether a deck says how far its clouds really are. A deck is drawn on a shell round the eye, some twenty kilometres out, and its fragments
- * are tested at that distance: fine looking up, where nothing in the scene stands between the eye and a cloud, and wrong looking down, where
- * the ground under a cloud nearer than the shell hid it, along a line that followed the edge of what stood within the shell's radius.
- * Only for a deck below the eye, since a fragment that writes its own depth is no longer spared when something opaque is in front of it.
- */
-export class CloudDepth {
-  /** Sets it on a deck's material, which is compiled again only when the deck goes from one side of the eye to the other. */
-  static below(material: ShaderMaterial, below: boolean): void {
-    if (below === (material.defines?.CLOUDS_BELOW_EYE !== undefined)) return
-    material.defines ??= {}
-    if (below) material.defines.CLOUDS_BELOW_EYE = 1
-    else delete material.defines.CLOUDS_BELOW_EYE
-    material.needsUpdate = true
-  }
-}
 /** The shader's SLICE: the one slice of the noise every layer reads its weather from. */
 const WEATHER_SLICE = 0.2787
 
@@ -469,9 +453,7 @@ float densityAt(vec3 p, float fine) {
 }
 float densityAt(vec3 p) { return densityAt(p, 1.0); }
 // What only the drawn deck needs, not the phenomena's own reading of the field (see cloudTransmissionShader).
-#ifdef CLOUDS_BELOW_EYE
 uniform mat4 projectionMatrix;
-#endif
 // The beams sent up at the deck from the ground (see CloudLight): where each leaves, relative to the eye, its axis, how sharp its profile is
 // (4 ln 2 over its full width at half maximum squared, a Gaussian), and its peak intensity in the scene's light.
 const int MAX_LIGHTS = 16;
@@ -640,7 +622,7 @@ void main() {
       continue;
     }
     clear = 0;
-    if (firstM < 0.0) firstM = t - 0.5 * ds;
+    if (firstM < 0.0) firstM = max(0.0, t - 0.5 * ds);
     float h = clamp((altitude(p) - baseM) / thicknessM, 0.0, 1.0);
     // Whether the Sun is above this sample's own horizon, which dips with its height: sunColor is
     // not scaled by the Sun's altitude (see LayeredCloudSystem.sunVisibility, its CPU twin), so a
@@ -719,31 +701,25 @@ void main() {
   // Into the deck's small picture (see CloudPicture), the light times its cover: what a picture read between its pixels must hold, for the
   // edge of a cloud not to be mixed with the black of the clear sky beside it.
   gl_FragColor = alpha < 0.002 ? vec4(0.0) : vec4(radiance, alpha);
-#ifdef CLOUDS_BELOW_EYE
-  // Where the cloud is, not where its shell is: looking down, the ground under a cloud is behind it however near the shell's radius says.
-  // Never deeper than the shell, which the bodies of the sky stand behind.
+  // Physical distance in every view: a building beyond the display shell can still be in front of this cloud.
+  // Never clamp to the display shell: scenery beyond it must still hide the cloud.
   vec4 cloudClip = projectionMatrix * viewMatrix * vec4(cameraPosition + dir * max(firstM, 1.0), 1.0);
-  gl_FragDepth = firstM > 0.0 ? min(gl_FragCoord.z, 0.5 * cloudClip.z / cloudClip.w + 0.5) : gl_FragCoord.z;
-#endif
+  gl_FragDepth = firstM >= 0.0 ? clamp(0.5 * cloudClip.z / cloudClip.w + 0.5, 0.0, 1.0) : 1.0;
 }`
 
 /** Lays a deck's small picture (see CloudPicture) over the scene, on the deck's own shell: where it is in the scene's order, hidden by what
- * the shell is hidden by. */
+ * the cloud is hidden by, using the march's physical depth rather than the shell radius. */
 const PICTURE_FRAGMENT = `precision highp float;
 uniform sampler2D cloudPicture;
 // The part of the drawing the camera's view fills, in its pixels: where it starts and how wide and high it is.
 uniform vec4 pictureView;
-#ifdef CLOUDS_BELOW_EYE
 uniform sampler2D cloudDepth;
-#endif
 void main() {
   vec2 uv = (gl_FragCoord.xy - pictureView.xy) / pictureView.zw;
   vec4 cloud = texture2D(cloudPicture, uv);
   if (cloud.a < 0.002) discard;
   gl_FragColor = vec4(cloud.rgb / cloud.a, cloud.a);
-#ifdef CLOUDS_BELOW_EYE
-  gl_FragDepth = min(gl_FragCoord.z, texture2D(cloudDepth, uv).r);
-#endif
+  gl_FragDepth = texture2D(cloudDepth, uv).r;
 }`
 
 /**
@@ -754,8 +730,7 @@ void main() {
  * its field holds finest is fifty metres across, a third of a degree at ten kilometres, and what is further is averaged on purpose (see
  * `distant`). Marched at half the pixels each way and read between them, the picture is the same cloud at a quarter of the cost.
  *
- * Its order among the scene's draws, what hides it and what it hides are untouched: the deck's shell is still drawn where it was, with the
- * same blending, and only reads the picture. The picture is drawn when the shell is about to be (onBeforeRender), through the camera the
+ * The deck's shell keeps its draw order and blending, and reads the picture's light and physical depth. The picture is drawn when the shell is about to be (onBeforeRender), through the camera the
  * shell is drawn through, so every way the scene is drawn gets its own: the eye's widened view, each face of a wide field's cube, a
  * reflection's probe. Drawn once for the draws that look through the same camera at the same deck: the stars' cover (see PointLayerPass)
  * reads the picture the frame was drawn with.
@@ -786,14 +761,6 @@ export class CloudPicture {
       // Drawn with something else than its own material (a pass that overrides them all), the shell reads no picture.
       if (material === shell.material) this.draw(renderer, camera)
     }
-  }
-
-  /** Whether the deck's fragments say their own depth (see CloudDepth): the march then writes it into the picture's. */
-  set below(below: boolean) {
-    CloudDepth.below(this.march, below)
-    CloudDepth.below(this.shell.material, below)
-    this.march.depthTest = this.march.depthWrite = below
-    this.march.depthFunc = below ? AlwaysDepth : LessEqualDepth
   }
 
   private draw(renderer: WebGLRenderer, camera: Camera): void {
@@ -979,7 +946,7 @@ export class VolumetricCloudLayer {
     }
     // The march is drawn apart, into a small picture the shell lays over the scene (see CloudPicture).
     const march = new ShaderMaterial({ uniforms: this.uniforms, vertexShader: VERTEX, fragmentShader: FRAGMENT,
-      blending: NoBlending, depthWrite: false, depthTest: false, side: BackSide })
+      blending: NoBlending, depthWrite: true, depthTest: true, depthFunc: AlwaysDepth, side: BackSide })
     const material = new ShaderMaterial({
       uniforms: { cloudPicture: { value: null }, cloudDepth: { value: null }, pictureView: { value: new Vector4(0, 0, 1, 1) } },
       vertexShader: VERTEX, fragmentShader: PICTURE_FRAGMENT, transparent: true, depthWrite: false, depthTest: true, side: BackSide })
@@ -1023,7 +990,6 @@ export class VolumetricCloudLayer {
     u.seedOffset.value.set((seed % 97) / 97, (seed % 61) / 61, (seed % 37) / 37)
     // An individual cloud stands whatever its layer's cover, nought included.
     this.mesh.visible = u.density.value > 0 && (instance !== undefined || u.coverage.value > 0)
-    this.picture.below = layer.baseM < eyeM
   }
 
   /**
