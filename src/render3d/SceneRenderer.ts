@@ -1088,7 +1088,8 @@ export class SceneRenderer {
   private waterSurfaces?: { lat: number; lng: number; radiusM: number; surfaces: WaterSurface[] }
   /** The tracks laid on the patch, loaded the first time a scene has any (see RailwaySystem), what they were laid from, and their credit. */
   private railwaySystem?: RailwaySystem
-  private railwaySystemLoading?: Promise<RailwaySystem>
+  private railwayDrapeToken = 0
+  private railwayPreparing = false
   private railwayAttribution?: string
   private railwayLines?: { lat: number; lng: number; radiusM: number; lines: RailwayLine[] }
   /** The roads the recording itself states — held so a rebuilt patch can be re-draped with them. */
@@ -2051,7 +2052,7 @@ export class SceneRenderer {
         system.setCrossingRoads(ahead.roads?.ways ?? this.roadWays?.ways ?? [], lat, lng)
         try {
           if (!await ahead.run(system.layInSteps(shown, lat, lng, at, reach))) return
-          system.fitGround(mesh)
+          if (!await ahead.run(system.fitGroundInSteps(mesh), 8)) return
           ahead.rails = { system, lines }
         } finally {
           if (!ahead.rails) system.dispose()
@@ -2085,11 +2086,14 @@ export class SceneRenderer {
 
   private installRailways(prepared: NonNullable<TerrainAhead["rails"]>, lat: number, lng: number, radiusM: number): void {
     const { system, lines } = prepared
+    // The eye may have moved while this detached network was being prepared.
+    if (this.terrainMesh) system.group.position.copy(this.terrainMesh.position)
     system.group.visible = this.railwaySystem?.group.visible ?? true
     this.railwaySystem?.group.removeFromParent()
     this.railwaySystem?.dispose()
     this.railwaySystem = system
-    this.railwaySystemLoading = Promise.resolve(system)
+    this.railwayDrapeToken++
+    this.railwayPreparing = false
     this.scene.add(system.group)
     this.railwayLines = { lat, lng, radiusM: TerrainReach.networkRadiusFor(radiusM), lines }
     this.railwayAttribution = system.count ? this.terrainProviders.railways?.attribution : undefined
@@ -2707,33 +2711,53 @@ export class SceneRenderer {
   private async drapeRailways(all: RailwayLine[], lat: number, lng: number, radiusM: number): Promise<void> {
     // Only the lines that were there on the recording's day (see SurveyEra).
     const lines = this.terrainProviders.railways?.contemporary === false ? all : all.filter(line => SurveyEra.stood(this.surveyDate, line.since, line.until))
+    const token = ++this.railwayDrapeToken
+    this.railwayPreparing = false
     if (!this.railwaySystem && !lines.some(line => line.level >= 0)) return
-    const system = await this.loadRailwaySystem()
     const patch = this.terrainMesh
     if (!patch) return
-    system.group.position.copy(patch.position)
-    system.restoreGround(patch)
-    const lattice = RailwayCuttings.sourcePosition(patch)
-    system.setGroundSpacing(this.patchSpacingM(patch), lattice.getX(0), lattice.getZ(0))
-    system.setCrossingRoads(this.roadWays?.ways ?? [], lat, lng)
-    system.set(lines, lat, lng, (x, z) => this.groundYOfPatch(patch, x, z), radiusM)
-    system.fitGround(patch)
-    Reflections.reflectOn(system.group)
-    this.railwayAttribution = system.count > 0 ? this.terrainProviders.railways?.attribution : undefined
-    this.compileGroundChange(system.group)
-    this.render()
-  }
-
-  private loadRailwaySystem(): Promise<RailwaySystem> {
-    return this.railwaySystemLoading ??= import("./RailwaySystem.js").then(({ RailwaySystem }) => {
-      const system = new RailwaySystem()
-      this.scene.add(system.group)
-      this.railwaySystem = system
-      return system
-    })
+    this.railwayPreparing = true
+    const { RailwaySystem } = await import("./RailwaySystem.js")
+    const system = new RailwaySystem()
+    let installed = false
+    const active = () => token === this.railwayDrapeToken && patch === this.terrainMesh && !this.contextReleased &&
+      this.terrainOrigin?.lat === lat && this.terrainOrigin?.lng === lng
+    try {
+      system.group.position.copy(patch.position)
+      const lattice = RailwayCuttings.sourcePosition(patch)
+      system.setGroundSpacing(this.patchSpacingM(patch), lattice.getX(0), lattice.getZ(0))
+      system.setCrossingRoads(this.roadWays?.ways ?? [], lat, lng)
+      // Read the original lattice, not the previous cutting, while the replacement
+      // is prepared. Keep both the old track and terrain intact until it is ready.
+      const steps = (function* (ground: (x: number, z: number) => number) {
+        yield* system.layInSteps(lines, lat, lng, ground, radiusM)
+        yield* system.fitGroundInSteps(patch)
+      })(this.heightSampler(patch))
+      let deadline = performance.now() + 8
+      try {
+        while (active()) {
+          if (steps.next().done) break
+          if (performance.now() < deadline) continue
+          await new Promise<void>(resolve => requestAnimationFrame(() => resolve()))
+          deadline = performance.now() + 8
+        }
+      } finally { steps.return(undefined) }
+      if (!active()) return
+      this.installRailways({ system, lines: all }, lat, lng, radiusM)
+      installed = true
+      Reflections.reflectOn(system.group)
+      this.compileGroundChange(system.group)
+      if (this.decorCurrentPose) this.updateDecorAnchoring(this.decorReferencePose, this.decorCurrentPose, this.decorTime)
+      this.render()
+    } finally {
+      if (!installed) system.dispose()
+      if (token === this.railwayDrapeToken) this.railwayPreparing = false
+    }
   }
 
   private clearRailways(): void {
+    this.railwayDrapeToken++
+    this.railwayPreparing = false
     const patch = this.terrainMesh
     if (patch) this.railwaySystem?.restoreGround(patch)
     this.railwaySystem?.clear()
@@ -6441,7 +6465,7 @@ export class SceneRenderer {
   get playbackSample() {
     const canvas = this.renderer.domElement
     return { drawn: this.drawn, ratio: this.renderer.getPixelRatio(), width: canvas.width, height: canvas.height,
-      terrainLoaded: !!this.terrainMesh, programs: this.renderer.info.programs?.length }
+      terrainLoaded: !!this.terrainMesh, railwayPreparing: this.railwayPreparing, programs: this.renderer.info.programs?.length }
   }
 
   private compileBeforeNextDraw = false
@@ -9127,6 +9151,8 @@ export class SceneRenderer {
   private static readonly RAILWAY_GROUND_MARGIN_M = 1
 
   dispose(): void {
+    this.railwayDrapeToken++
+    this.railwayPreparing = false
     this.setPlaceMesh(undefined)
     this.stopTerrainFade()
     this.stopTwinkle()

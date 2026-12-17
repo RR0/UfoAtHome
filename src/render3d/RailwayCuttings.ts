@@ -75,12 +75,15 @@ export class RailwayCuttings {
   }
 
   static apply(patch: Mesh, formations: readonly RailwayFormation[]): void {
-    this.restore(patch)
-    if (!formations.length) return
+    for (const _ of this.applyInSteps(patch, formations)) { /* Synchronous callers. */ }
+  }
+
+  /** Build off screen in bounded slices. The old relief remains installed until the final step. */
+  static *applyInSteps(patch: Mesh, formations: readonly RailwayFormation[]): Generator<void> {
+    if (!formations.length) { this.restore(patch); return }
     let state = this.cuts.get(patch)
     if (!state) {
       state = { source: patch.geometry, shown: false, bins: new Map() }
-      this.cuts.set(patch, state)
     }
     const cuts: Cut[] = []
     const add = (a: Point, b: Point, c: Point) => {
@@ -109,19 +112,27 @@ export class RailwayCuttings {
         const r = { x: b.x + dx, y: b.y, z: b.z + dz }, s = { x: b.x - dx, y: b.y, z: b.z - dz }
         add(p, r, q); add(q, r, s)
       }
+      // Most tracks have no covered samples. Do not scan their entire centreline for
+      // each of the many shoulder triangles; only covered samples can preserve a bridge.
+      const covered = centre.filter(point => point.covered)
       if (surface) for (let i = 0; i + 8 < surface.length; i += 9) {
+        if (i % (256 * 9) === 0) yield
         const points = [0, 3, 6].map(k => ({ x: surface[i + k], y: surface[i + k + 1], z: surface[i + k + 2] }))
         // An overbridge is original terrain above the railway, never an earth cutting.
-        if (centre.some(p => p.covered && points.some(q => Math.hypot(q.x - p.x, q.z - p.z) <= halfWidthM + 2))) continue
+        if (covered.some(p => points.some(q => Math.hypot(q.x - p.x, q.z - p.z) <= halfWidthM + 2))) continue
         add(points[0], points[1], points[2])
       }
     }
-    state.bins = new Map()
-    for (const shape of cuts) for (let row = Math.floor(shape.north / this.BIN_M); row <= Math.floor(shape.south / this.BIN_M); row++) {
-      for (let col = Math.floor(shape.west / this.BIN_M); col <= Math.floor(shape.east / this.BIN_M); col++) {
-        const key = `${col},${row}`
-        const bin = state.bins.get(key)
-        if (bin) bin.push(shape); else state.bins.set(key, [shape])
+    const bins = new Map<string, Cut[]>()
+    let binned = 0
+    for (const shape of cuts) {
+      if (++binned % 256 === 0) yield
+      for (let row = Math.floor(shape.north / this.BIN_M); row <= Math.floor(shape.south / this.BIN_M); row++) {
+        for (let col = Math.floor(shape.west / this.BIN_M); col <= Math.floor(shape.east / this.BIN_M); col++) {
+          const key = `${col},${row}`
+          const bin = bins.get(key)
+          if (bin) bin.push(shape); else bins.set(key, [shape])
+        }
       }
     }
     const source = state.source, position = source.getAttribute("position"), index = source.index
@@ -132,17 +143,24 @@ export class RailwayCuttings {
     let vertexCount = position.count
     const count = index?.count ?? position.count
     for (let n = 0; n + 2 < count; n += 3) {
-      const ids = [0, 1, 2].map(k => index ? index.getX(n + k) : n + k)
-      const triangle: Vertex[] = ids.map((i, k) => ({ x: position.getX(i), y: position.getY(i), z: position.getZ(i),
-        weights: [Number(k === 0), Number(k === 1), Number(k === 2)] }))
-      const west = Math.min(...triangle.map(p => p.x)), east = Math.max(...triangle.map(p => p.x))
-      const north = Math.min(...triangle.map(p => p.z)), south = Math.max(...triangle.map(p => p.z))
+      if (n % (256 * 3) === 0) yield
+      const a = index ? index.getX(n) : n, b = index ? index.getX(n + 1) : n + 1, c = index ? index.getX(n + 2) : n + 2
+      const west = Math.min(position.getX(a), position.getX(b), position.getX(c))
+      const east = Math.max(position.getX(a), position.getX(b), position.getX(c))
+      const north = Math.min(position.getZ(a), position.getZ(b), position.getZ(c))
+      const south = Math.max(position.getZ(a), position.getZ(b), position.getZ(c))
       const candidates = new Set<Cut>()
       for (let row = Math.floor(north / this.BIN_M); row <= Math.floor(south / this.BIN_M); row++) {
         for (let col = Math.floor(west / this.BIN_M); col <= Math.floor(east / this.BIN_M); col++) {
-          for (const shape of state.bins.get(`${col},${row}`) ?? []) if (shape.east >= west && shape.west <= east && shape.south >= north && shape.north <= south) candidates.add(shape)
+          for (const shape of bins.get(`${col},${row}`) ?? []) if (shape.east >= west && shape.west <= east && shape.south >= north && shape.north <= south) candidates.add(shape)
         }
       }
+      // Nearly all source triangles miss the railway. Keep their indices without
+      // allocating clipping polygons, weights or interpolated vertices.
+      if (!candidates.size) { outputIndices.push(a, b, c); continue }
+      const ids = [a, b, c]
+      const triangle: Vertex[] = ids.map((i, k) => ({ x: position.getX(i), y: position.getY(i), z: position.getZ(i),
+        weights: [Number(k === 0), Number(k === 1), Number(k === 2)] }))
       let polygons: Vertex[][] = [triangle]
       for (const shape of candidates) {
         polygons = polygons.flatMap(polygon => this.subtract(polygon, shape.planes))
@@ -168,8 +186,11 @@ export class RailwayCuttings {
     // Only the generated geometry is installed. Restore disposes it; destroying the active patch
     // also disposes the retained source geometry.
     geometry.addEventListener("dispose", () => { if (patch.geometry === geometry) source.dispose() })
+    this.restore(patch)
     patch.geometry = geometry
+    state.bins = bins
     state.shown = true
+    this.cuts.set(patch, state)
   }
 
   private static key(x: number, z: number): string { return `${Math.floor(x / this.BIN_M)},${Math.floor(z / this.BIN_M)}` }

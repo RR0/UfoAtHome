@@ -127,4 +127,35 @@ describe("RailwayCuttings", () => {
     patch.geometry.dispose(); shoulder.dispose()
   })
 
+  it("keeps the previous relief while preparing, and leaves it intact when preparation is abandoned", () => {
+    const patch = ground()
+    RailwayCuttings.apply(patch, [formation])
+    const shown = patch.geometry
+    const before = RailwayCuttings.heightAt(patch, 0, 0, 2)
+    const steps = RailwayCuttings.applyInSteps(patch, [{ ...formation, halfWidthM: 10 }])
+    expect(steps.next().done).toBe(false)
+    expect(patch.geometry).toBe(shown)
+    expect(RailwayCuttings.heightAt(patch, 0, 0, 2)).toBe(before)
+    steps.return(undefined)
+    expect(patch.geometry).toBe(shown)
+    RailwayCuttings.restore(patch)
+    patch.geometry.dispose()
+  })
+
+  it("produces identical triangles, imagery and ground heights when prepared in slices", () => {
+    const sync = ground(), sliced = ground()
+    RailwayCuttings.apply(sync, [formation])
+    const steps = RailwayCuttings.applyInSteps(sliced, [formation])
+    let yields = 0
+    for (const _ of steps) yields++
+    expect(yields).toBeGreaterThan(1)
+    for (const name of Object.keys(sync.geometry.attributes)) {
+      expect(Array.from(sliced.geometry.getAttribute(name).array)).toEqual(Array.from(sync.geometry.getAttribute(name).array))
+    }
+    expect(Array.from(sliced.geometry.index!.array)).toEqual(Array.from(sync.geometry.index!.array))
+    expect(RailwayCuttings.heightAt(sliced, 0, 0, 2)).toBe(RailwayCuttings.heightAt(sync, 0, 0, 2))
+    RailwayCuttings.restore(sync); RailwayCuttings.restore(sliced)
+    sync.geometry.dispose(); sliced.geometry.dispose()
+  })
+
 })

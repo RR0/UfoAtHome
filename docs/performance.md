@@ -473,3 +473,57 @@ and clip the terrain. Terrain triangles increase from 143,113 to 179,442, while
 the 66,049-vertex source and imagery remain identical. No page errors were seen.
 These are render-call intervals; presented frames and continuous driving update
 stalls are not measured.
+
+### Moving railway cuttings and timeline seeks
+
+Silly-le-Long's playback diagnostic for 0.247.3 contained five recurring
+702–724 ms gaps throughout the drive. A CPU profile identified synchronous
+`RailwayCuttings.apply` work during replacement-patch preparation. Its bridge test
+scanned every centreline sample for every shoulder triangle, including samples
+which were not covered. Clipping also allocated polygons for source triangles
+whose bounds did not meet any cutting.
+
+Covered samples are filtered once per formation, and source triangles outside
+all cutting bounds keep their original indices without allocating clipping
+vertices. The remaining work is a generator, budgeted in 8 ms slices when
+preparing railway cuttings. It retains the old geometry and height lookup until
+completion. Normal terrain prediction and unpredicted timeline jumps both use
+this preparation. A jump cancels obsolete work; only a complete network is
+installed, at the terrain's latest position. Its sampling uses the original
+lattice so an earlier cutting cannot accumulate into the next railway profile.
+
+Sequential local Chrome/ANGLE Metal runs on Apple M3 Pro, with a 977 x 550 CSS
+scene, DPR and held pixel ratio 2 (1954 x 1100 buffer), measured the first 22 s
+of Silly-le-Long. Two baseline runs had maximum render-call gaps of 691 / 722 ms;
+two final runs had 110 / 138 ms. Rates were 47.58 / 46.04 versus 51.93 / 51.49
+render calls/s, with p95 gaps 27.6 / 30.0 versus 29.4 / 31.6 ms. First playback
+renders arrived after 2394 / 2377 ms before and 1702 / 1483 ms after; these measure
+the first render, not full network settling. These are CPU
+submission intervals, not a guarantee of 60 presented frames/s. The remaining
+roughly 100 ms spikes need further work; this change removes the half-second
+periodic clipping freezes without lowering resolution or disabling effects.
+
+Five paused timeline jumps to 20, 60, 10, 150 and 4 s were also measured at the
+same dimensions and full ratio. Maximum main-thread/frame gaps fell from
+2293 / 1874 / 1356 / 902 / 1357 ms to 82 / 85 / 113 / 59 / 91 ms. The first
+new-time render came after 32–80 ms; complete terrain/network settling still took
+0.83–3.63 s, versus 1.53–5.33 s before (including a 16-frame quiet period in
+both). This checks seeking itself, not the separate scene built for the hover
+thumbnail. All measured scenes had loaded terrain and no page errors.
+
+Regression tests compare synchronous/sliced triangle indices, imagery attributes
+and sampled ground heights, cancellation before installation, retaining the old
+track during preparation, and placement after the observer moves during a build.
+
+At t=4 s, SHA-256 comparisons of all railway geometry attributes and indices,
+the entire clipped terrain geometry, observer coordinates and terrain/railway
+positions match exactly before/after in both Silly-le-Long and Maffliers. The
+full-resolution renders were inspected as well.
+
+Two 8 s Maffliers checks, waiting for the complete first scene before starting,
+measured 47.84 / 47.86 calls/s before and 47.33 / 48.10 after, p95 gaps 35.9 /
+36.0 versus 35.6 / 35.3 ms, and maxima 54.8 / 55.0 versus 57.8 / 55.0 ms.
+Complete initial readiness improved from 2600 / 2561 to 1907 / 1924 ms. This
+supports no observed playback regression in this stationary-observer case.
+`WAIT_READY=1` enables that initial readiness gate in `scripts/perf/playback.mjs`;
+without it the script also captures startup during immediate playback.

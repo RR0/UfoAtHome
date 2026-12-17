@@ -12,6 +12,7 @@ const dpr = Number(process.env.DPR || 2)
 const ratio = Number(process.env.RATIO || 1.5)
 const seconds = Number(process.env.SECONDS_PLAYED || 15)
 const runs = Number(process.env.RUNS || 1)
+const waitReady = process.env.WAIT_READY === "1"
 if (!demos.length || demos.some(name => !/^[a-z0-9-]+$/.test(name))) throw Error("Supply demo names without extensions")
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined })
 try {
@@ -24,7 +25,7 @@ try {
       await page.route("**/perf-harness", route => route.fulfill({ contentType: "text/html", body:
         `<body style="margin:0"><rr0-scene style="display:block;width:${width}px;height:${height}px"></rr0-scene>` }))
       await page.goto(origin + "/perf-harness")
-      await page.evaluate(async ({ root, demo, ratio }) => {
+      await page.evaluate(async ({ root, demo, ratio, waitReady }) => {
         await import("/@vite/env")
         const { registerScene } = await import(root + "/component/SceneElement.ts")
         registerScene()
@@ -92,8 +93,19 @@ try {
           return render.apply(this, args)
         }
         await scene.loadFromSrc("/demo-data/" + demo + ".json")
-        scene.ufoElement.play()
-      }, { root, demo, ratio })
+        if (!waitReady) scene.ufoElement.play()
+      }, { root, demo, ratio, waitReady })
+      if (waitReady) {
+        await page.waitForFunction(() => {
+          const r = window.scene.sceneRenderer
+          return r.framesDrawn > 0 && r.sceneSettled() && !r.railwayPreparing
+        }, undefined, { timeout: 90000 })
+        await page.evaluate(() => {
+          window.stats.readyMs = Math.round(performance.now() - window.stats.start)
+          window.scene.ufoElement.currentTime = 0
+          window.scene.ufoElement.play()
+        })
+      }
       await page.waitForFunction(end => window.stats.draws.at(-1)?.[0] >= end, seconds * 1000, { timeout: 150000 })
       const result = await page.evaluate(() => {
         const { draws, start, ...data } = window.stats

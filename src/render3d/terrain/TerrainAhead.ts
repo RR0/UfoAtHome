@@ -37,12 +37,12 @@ export class TerrainAhead {
   }
 
   /** A soft budget. A single street or track can take longer. */
-  async run(steps: Generator<void>): Promise<boolean> {
-    let deadline = performance.now() + 5
+  async run(steps: Generator<void>, budgetMs = 5): Promise<boolean> {
+    let deadline = performance.now() + budgetMs
     for (const _ of steps) {
       if (performance.now() < deadline) continue
       if (!await this.nextFrame()) return false
-      deadline = performance.now() + 5
+      deadline = performance.now() + budgetMs
     }
     return this.active
   }

@@ -131,12 +131,15 @@ export class RailwaySystem {
   /** Restore the source relief before computing a new profile, then apply its earthworks. */
   restoreGround(patch: Mesh): void { RailwayCuttings.restore(patch) }
   fitGround(patch: Mesh): void {
+    for (const _ of this.fitGroundInSteps(patch)) { /* Synchronous callers. */ }
+  }
+  *fitGroundInSteps(patch: Mesh): Generator<void> {
     const rim = this.group.children.find(child => child.name === "railways bank rims") as Mesh | undefined
     if (rim) {
       RailwayCuttings.copyGroundAppearance(patch, rim.geometry)
       rim.material = patch.material
     }
-    RailwayCuttings.apply(patch, this.formations)
+    yield* RailwayCuttings.applyInSteps(patch, this.formations)
   }
   groundAt(patch: Mesh, x: number, z: number, ground: number): number { return RailwayCuttings.heightAt(patch, x, z, ground) }
 
