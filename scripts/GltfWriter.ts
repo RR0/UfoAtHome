@@ -104,20 +104,13 @@ export class GltfWriter {
   }
 
   /**
-   * A part turning about a hinge — a landing leg folding up into its well — as one channel of a movement: from where the model has
-   * it (the movement's 0) to `angleDeg` about `axis` (its 1). The node's origin is the hinge (see addGroup's translation). Sampled
-   * every 45 degrees at most, so that a step between two samples, which a renderer blends the short way round, is the way it turns.
+   * A part sliding in a straight line — a landing leg drawn into its housing — as one channel of a movement: from where the model has it
+   * (the movement's 0) to `byM` further (its 1).
    *
-   * @param axis A unit vector in the node's parent's frame; a positive angle turns right-handed about it (+Y towards +Z about +X).
+   * @param from The node's own translation (see addGroup), which the movement replaces while it plays.
    */
-  static hinge(node: number, axis: [number, number, number], angleDeg: number): GltfChannel {
-    const steps = Math.max(1, Math.ceil(Math.abs(angleDeg) / 45))
-    const times = Array.from({ length: steps + 1 }, (_, step) => step / steps)
-    const values = times.flatMap(share => {
-      const half = share * angleDeg * Math.PI / 360
-      return [axis[0] * Math.sin(half), axis[1] * Math.sin(half), axis[2] * Math.sin(half), Math.cos(half)]
-    })
-    return { node, path: "rotation", times, values }
+  static slide(node: number, from: [number, number, number], byM: [number, number, number]): GltfChannel {
+    return { node, path: "translation", times: [0, 1], values: [...from, ...from.map((value, axis) => value + byM[axis])] }
   }
 
   private attach(node: number, parent?: number): number {

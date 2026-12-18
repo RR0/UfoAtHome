@@ -27,15 +27,14 @@
  *   the dispatcher and the press reported and Ray Stanford holds was the real one, the signed figure
  *   being a decoy Holder asked for. The drawing is wider than tall (0.72), which the stated 2 × 2½
  *   feet contradict: its proportions are kept, at its stated width.
- * - The legs DRAW UP ("legs-retract", see BodyKeyframe.motions): each leg is a node hung from where it
- *   meets the hull, and turns about that hinge, its foot swinging in under the hull, until the whole
- *   leg and its pad are inside it. Zamora's account does NOT say how the legs went: he saw the craft
- *   standing on them, turned and ran at the roar, and when he looked back it was above the shack and
- *   he described only an oval. Folding about the top of each leg, and inwards, is ASSUMED, as the
- *   simplest way four slanted struts leave no trace; inwards and not outwards so that no leg ever
- *   stands out beyond the hull. A leg so folded passes below its own foot on the way, by up to a
- *   metre: the recording says when, and is to have the craft high enough by then (see
- *   test/scripts/SocorroCraftModel.test.ts).
+ * - The legs DRAW UP ("legs-retract", see BodyKeyframe.motions): each leg is a node at the point where it
+ *   meets the hull, and slides along its own slant into it like a telescope, so that what shows of it
+ *   gets shorter until the whole leg and its pad are inside. Zamora's account does NOT say how the legs
+ *   went: he saw the craft standing on them, turned and ran at the roar, and when he looked back it was
+ *   above the shack and he described only an oval. Drawing straight in is ASSUMED, and chosen because the
+ *   flame comes out of the middle of the underside: a leg folding inwards about its top, as they first
+ *   did, swung its foot through the flame, where one that slides never comes nearer to it than where it
+ *   meets the hull (see test/scripts/SocorroCraftModel.test.ts).
  * - A node named "exhaust" marks the middle of the underside, where the flame came out (see
  *   BodyFlame), and the hull is a node named "hull", which is what is measured against the object
  *   he drew (see BodyJson.outlineNode) — not the legs, which are not in his drawing of it.
@@ -56,16 +55,14 @@ type Strokes = [number, number][][]
 /** Which insignia a model carries — see the file comment. */
 type Insignia = "signed" | "stanford"
 
-/** One leg, in the frame of its hinge: what is drawn of it, and how it folds. */
+/** One leg, in the frame of where it meets the hull: what is drawn of it, and how it draws in. */
 interface Leg {
   /** Where it meets the hull, in the model's frame: the node's origin. */
-  hinge: [number, number, number]
+  top: [number, number, number]
   strut: BufferGeometry
   pad: BufferGeometry
-  /** The horizontal axis it folds about, at right angles to its own slant, which way round swinging its foot inwards. */
-  axis: [number, number, number]
-  /** How far it turns to be inside the hull, degrees. */
-  foldDeg: number
+  /** How far it slides to be inside the hull, metres along each axis: along its own slant, upwards. */
+  slideM: [number, number, number]
 }
 
 /** The craft itself: its parts in metres, standing on the ground at y = 0, its front towards -Z. */
@@ -118,19 +115,19 @@ class SocorroCraft {
   }
 
   /**
-   * Writes the craft: the hull and its insignia, then each leg as a node at its hinge ("leg-1" to "leg-4") holding its strut and its
-   * pad ("strut-n", "pad-n"), and the movement that folds the four together, "legs-retract".
+   * Writes the craft: the hull and its insignia, then each leg as a node where it meets the hull ("leg-1" to "leg-4") holding its strut and its
+   * pad ("strut-n", "pad-n"), and the movement that draws the four in together, "legs-retract".
    */
   write(writer: GltfWriter): void {
     writer.addMesh({ name: "hull", geometry: this.hull(), material: 0 })
     writer.addMesh({ name: "insignia", geometry: this.figure(this.insignia === "signed" ? SocorroCraft.SIGNED : SocorroCraft.STANFORD), material: 1 })
-    const folds = this.legs().map((leg, index) => {
-      const node = writer.addGroup(`leg-${index + 1}`, leg.hinge)
+    const slides = this.legs().map((leg, index) => {
+      const node = writer.addGroup(`leg-${index + 1}`, leg.top)
       writer.addMesh({ name: `strut-${index + 1}`, geometry: leg.strut, material: 2 }, node)
       writer.addMesh({ name: `pad-${index + 1}`, geometry: leg.pad, material: 2 }, node)
-      return GltfWriter.hinge(node, leg.axis, leg.foldDeg)
+      return GltfWriter.slide(node, leg.top, leg.slideM)
     })
-    writer.addAnimation("legs-retract", folds)
+    writer.addAnimation("legs-retract", slides)
   }
 
   /** Where the flame comes out: the middle of the underside. */
@@ -212,9 +209,9 @@ class SocorroCraft {
   }
 
   /**
-   * Four legs from the underside out to the measured feet, each on a pad the size of an imprint, drawn in the frame of the hinge
-   * where it meets the hull, with how it folds: inwards, about the horizontal axis across its slant, by the least whole degree that
-   * has every point of it inside the hull (its strut by its own radius).
+   * Four legs from the underside out to the measured feet, each on a pad the size of an imprint, drawn in the frame of
+   * where it meets the hull, with how it draws in: along its own slant, by the least whole centimetre that has every point of it
+   * inside the hull (its strut by its own radius).
    */
   legs(): Leg[] {
     const a = SocorroCraft.HULL_RADIUS_M
@@ -232,30 +229,24 @@ class SocorroCraft {
       const footPad = new BoxGeometry(pad.length, pad.thickness, pad.width)
       footPad.rotateY(-outward)
       footPad.translate(fx - top.x, pad.thickness / 2 - top.y, fz - top.z)
-      // Up × outward: a right-handed turn about it swings what is below the hinge inwards.
-      const axis = new Vector3(0, 1, 0).cross(new Vector3(Math.cos(outward), 0, Math.sin(outward))).normalize()
-      const leg: Omit<Leg, "foldDeg"> = { hinge: [top.x, top.y, top.z], strut, pad: footPad, axis: [axis.x, axis.y, axis.z] }
-      return { ...leg, foldDeg: this.foldOf(leg) }
+      const along = new Vector3().subVectors(top, foot).normalize()
+      const reach = this.slideOf(top, foot, footPad, along)
+      return { top: [top.x, top.y, top.z], strut, pad: footPad, slideM: [along.x * reach, along.y * reach, along.z * reach] }
     })
   }
 
-  /** The least whole degree that has a leg inside the hull: its strut's axis by the strut's radius, its pad's corners. */
-  private foldOf(leg: Omit<Leg, "foldDeg">): number {
-    const hinge = new Vector3(...leg.hinge)
-    const axis = new Vector3(...leg.axis)
-    const strut = leg.strut.getAttribute("position") as BufferAttribute
-    const pad = leg.pad.getAttribute("position") as BufferAttribute
-    const points = (attribute: BufferAttribute) => Array.from({ length: attribute.count }, (_, i) => new Vector3().fromBufferAttribute(attribute, i))
-    // The strut's own axis, from the hinge to its far end, rather than its surface: kept the strut's radius inside.
-    const far = points(strut).reduce((farthest, point) => point.length() > farthest.length() ? point : farthest)
-    const along = [0.25, 0.5, 0.75, 1].map(share => far.clone().multiplyScalar(share))
-    const corners = points(pad)
-    for (let deg = 1; deg < 360; deg++) {
-      const turn = new Quaternion().setFromAxisAngle(axis, deg * Math.PI / 180)
-      const placed = (point: Vector3) => point.clone().applyQuaternion(turn).add(hinge)
-      if (along.every(point => this.insideHull(placed(point), SocorroCraft.LEG_RADIUS_M)) && corners.every(point => this.insideHull(placed(point), 0))) return deg
+  /** The least whole centimetre that, slid that far `along` its slant, has a leg inside the hull: its strut's axis by the strut's radius, its
+   * pad's corners. */
+  private slideOf(top: Vector3, foot: Vector3, pad: BufferGeometry, along: Vector3): number {
+    const strut = [0, 0.25, 0.5, 0.75, 1].map(share => top.clone().lerp(foot, share))
+    const corners = pad.getAttribute("position") as BufferAttribute
+    const points = Array.from({ length: corners.count }, (_, i) => new Vector3().fromBufferAttribute(corners, i).add(top))
+    const inside = (point: Vector3, reachM: number, marginM: number) => this.insideHull(point.clone().addScaledVector(along, reachM), marginM)
+    for (let cm = 1; cm < 100 * 2 * SocorroCraft.HULL_RADIUS_M; cm++) {
+      const reach = cm / 100
+      if (strut.every(point => inside(point, reach, SocorroCraft.LEG_RADIUS_M)) && points.every(point => inside(point, reach, 0))) return reach
     }
-    throw new Error("A leg that no fold puts inside the hull")
+    throw new Error("A leg that does not fit inside the hull along its own slant")
   }
 
   /** Whether a point is inside the hull, `marginM` or more from its surface (measured on the hull shrunk by it). */
