@@ -651,6 +651,23 @@ describe("UfoElement", () => {
     expect(button.title).toBe("Exit fullscreen")
   })
 
+  it("puts the stand-in in the top layer, which no ancestor's containment holds, and takes it out again", async () => {
+    // In WebKit the container-type of <rr0-case> held the fixed stage in the case's own box: shifted, and cut by its frame.
+    const element = await mount()
+    delete (document as { fullscreenEnabled?: boolean }).fullscreenEnabled
+    const target = element.fullscreenTarget
+    const shownAs: (string | null)[] = []
+    target.showPopover = vi.fn(() => { shownAs.push(target.getAttribute("popover")) })
+    const button = element.shadowRoot!.getElementById("fullscreen") as HTMLButtonElement
+
+    button.click()
+    expect(shownAs).toEqual(["manual"])
+
+    button.click()
+    expect(target.hasAttribute("popover")).toBe(false)
+    expect(target.style.position).toBe("")
+  })
+
   describe("in fullscreen, an eye's picture widened to the screen (issue 1)", () => {
     /** Fullscreen through the CSS stand-in, on a screen of that size. */
     async function fullscreenOn(screenWidth: number, screenHeight: number, fillsScreen = true) {

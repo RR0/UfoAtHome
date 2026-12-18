@@ -3208,6 +3208,19 @@ export class UfoElement extends HTMLElement {
     style.setProperty("width", "100dvw")
     style.setProperty("height", "100vh")
     style.setProperty("height", "100dvh")
+    // Into the top layer, as the real fullscreen would put it: "fixed" is not always relative to the screen. An ancestor with a
+    // containment, a transform or a filter holds it in its own box, and in WebKit so does a `container-type`, which <rr0-case> has:
+    // on an iPhone a case's scene took the screen's size but stayed at its place in the page, shifted and cut by its frame. Nothing
+    // holds what is in the top layer. Where there are no popovers, the stand-in remains a fixed box.
+    if (typeof target.showPopover === "function" && target.isConnected) {
+      // What the browser gives every popover, and a stage has not.
+      style.setProperty("border", "0")
+      style.setProperty("padding", "0")
+      style.setProperty("overflow", "hidden")
+      style.setProperty("color", "inherit")
+      target.setAttribute("popover", "manual")
+      target.showPopover()
+    }
     // Otherwise the page keeps scrolling behind a stage that now covers it, which on a phone reads
     // as the reconstruction sliding about under the finger.
     document.body.style.overflow = "hidden"
@@ -3221,6 +3234,8 @@ export class UfoElement extends HTMLElement {
   private exitSimulatedFullscreen(): void {
     if (!this.simulatedFullscreen) return
     const target = this.fullscreenTarget
+    // Which also takes it out of the top layer.
+    target.removeAttribute("popover")
     // Restored from what was there, not by deleting the properties this set: the page may have had
     // inline styles of its own on that element.
     if (this.styleBeforeSimulatedFullscreen) target.setAttribute("style", this.styleBeforeSimulatedFullscreen)

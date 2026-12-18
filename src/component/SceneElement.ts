@@ -507,7 +507,13 @@ export class SceneElement extends HTMLElement {
     for (const panel of [this.hoverTooltip, this.shadow.getElementById("credits-panel")]) {
       if (panel && typeof panel.hidePopover === "function" && panel.matches(":popover-open")) panel.hidePopover()
     }
-    this.tooltipOver = document.fullscreenElement
+    this.tooltipOver = this.screenFiller
+  }
+
+  /** What fills the screen from the top layer: the browser's fullscreen element, or the stage when it stands in for it (see
+   * UfoElement.enterSimulatedFullscreen). */
+  private get screenFiller(): Element | null {
+    return document.fullscreenElement ?? (this.stageElement.hasAttribute("popover") ? this.stageElement : null)
   }
 
   /** Identifies whatever's under the pointer (see pickAt) — a celestial body, a decor object, or (checked
@@ -1280,7 +1286,7 @@ export class SceneElement extends HTMLElement {
       // The top layer is a stack in the order things entered it, and going fullscreen puts the stage in it AFTER this popover — which
       // stays open between hovers, since leaving only sets `hidden`. The label was then painted UNDER the fullscreen stage, that is to
       // say nowhere. Shown again when the fullscreen element has changed, it re-enters the top layer above it.
-      const over = document.fullscreenElement
+      const over = this.screenFiller
       if (tooltip.matches(":popover-open") && over !== this.tooltipOver) tooltip.hidePopover()
       if (!tooltip.matches(":popover-open")) tooltip.showPopover()
       this.tooltipOver = over
