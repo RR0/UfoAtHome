@@ -1,15 +1,14 @@
+import { DemoCards } from "./DemoCards.js"
 import { DemoCatalogue } from "./DemoCatalogue.js"
 import { DemoSearch } from "./DemoSearch.js"
 import type { PageMeta, SiteLanguage, SitePage } from "../SitePage.js"
 
-/**
- * The hub of the catalogue, like the documentation's: a card for each part, and nothing live on
- * the page itself. The skies are on the sub-pages (see `DemoSectionPage`), because fifteen of them
- * on one page made a reader scroll past the ones they did not come for to reach the ones they did.
- */
+/** Show the catalogue sections until a search reveals individual demos. */
 export class DemosPage implements SitePage {
 
   readonly meta: PageMeta = {
+    modules: ["/lib/rr0-scene.mjs"],
+    modulesOnDemand: true,
     slug: "demos",
     navLabel: { en: "Demos", fr: "Démos", es: "Demos", it: "Demo" },
     title: { en: "Demonstrations", fr: "Démonstrations", es: "Demostraciones", it: "Dimostrazioni" },
@@ -27,6 +26,8 @@ export class DemosPage implements SitePage {
 
   private readonly catalogue = new DemoCatalogue()
 
+  constructor(private readonly cards = new DemoCards()) {}
+
   /** The redirect of old links, and the search over every demo (see DemoSearch). */
   script(language: SiteLanguage): string {
     const where: Record<string, string> = {}
@@ -38,6 +39,7 @@ const where = ${JSON.stringify(where)}
 const moved = where[decodeURIComponent(location.hash.slice(1))]
 if (moved) location.replace(moved)
 
+${DemoCards.script()}
 ${DemoSearch.script(language)}`
   }
 
@@ -73,7 +75,9 @@ ${DemoSearch.script(language)}`
 <section class="band">
   <div class="wrap">
     ${DemoSearch.form(language)}
-    <div id="demo-results" class="uses" hidden></div>
+    <div id="demo-results" class="demo-grid" hidden>
+      ${this.catalogue.groups.flatMap(group => group.demos.map(demo => this.cards.render(demo, language))).join("\n      ")}
+    </div>
     <div id="demo-sections" class="uses">
 ${cards}
     </div>

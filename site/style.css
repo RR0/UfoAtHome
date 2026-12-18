@@ -648,8 +648,7 @@ td { color: var(--ink-dim); }
 .tag-chip[aria-pressed="true"] { color: inherit; border-color: var(--glow); background: var(--card-to); }
 .demo-query { display: flex; align-items: center; gap: 0.8rem; }
 .demo-status { margin: 0; font-size: 0.9rem; color: var(--ink-dim); white-space: nowrap; }
-.use .demo-meta { margin-top: 0.6rem; font-size: 0.8rem; }
-.uses[hidden], .demo-search[hidden], .demo-card[hidden], .demo-group[hidden] { display: none; }
+.uses[hidden], .demo-grid[hidden], .demo-search[hidden], .demo-card[hidden], .demo-group[hidden] { display: none; }
 .visually-hidden {
   position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
   clip: rect(0 0 0 0); white-space: nowrap; border: 0;

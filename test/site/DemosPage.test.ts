@@ -65,10 +65,15 @@ describe("DemosPage", () => {
   const page = new DemosPage()
   const html = page.render("fr")
 
-  it("links to each sub-page and mounts no scene itself", () => {
+  it("keeps the preview grid hidden and the player on demand until filtering", () => {
     for (const section of new DemoCatalogue().sections) expect(html).toContain(`href="/demos/${section.id}/"`)
-    expect(html).not.toContain("demo-card")
-    expect(page.meta.modules).toBeUndefined()
+    expect(html).toContain('id="demo-results" class="demo-grid" hidden')
+    expect(page.meta.modulesOnDemand).toBe(true)
+    const catalogue = new DemoCatalogue()
+    const sightings = catalogue.sections.find(section => section.id === "sightings")!
+    const section = new DemoSectionPage(sightings, catalogue).render("fr")
+    const rainier = section.match(/<figure class="demo-card" id="mont-rainier"[^]*?<\/figure>/)![0]
+    expect(html).toContain(rainier)
   })
 
   it("sends a link to a card's old address to the sub-page that holds it", () => {

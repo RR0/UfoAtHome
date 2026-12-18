@@ -9,6 +9,7 @@ import { HomePage } from "./content/HomePage.js"
 import { PlayerPage } from "./content/PlayerPage.js"
 import { EditorPage } from "./content/EditorPage.js"
 import { AppPage } from "./content/AppPage.js"
+import { DemoCards } from "./content/DemoCards.js"
 import { DemosPage } from "./content/DemosPage.js"
 import { DemoSectionPage } from "./content/DemoSectionPage.js"
 import { DemoCatalogue } from "./content/DemoCatalogue.js"
@@ -131,7 +132,7 @@ class SiteBuilder {
     const version = JSON.parse(await readFile(join(this.root, "package.json"), "utf8")).version as string
     const example = await readFile(join(this.root, "public", "demo-data", "example-minimal.json"), "utf8")
     this.pages = [
-      new HomePage(), new PlayerPage(), new EditorPage(), new AppPage(), new DemosPage(), ...new DemoCatalogue().sections.map(section => new DemoSectionPage(section, new DemoCatalogue(), src => this.coverOf(src), src => this.tagsOf(src))), new DocsPage(),
+      new HomePage(), new PlayerPage(), new EditorPage(), new AppPage(), new DemosPage(new DemoCards(src => this.coverOf(src), src => this.tagsOf(src))), ...new DemoCatalogue().sections.map(section => new DemoSectionPage(section, new DemoCatalogue(), src => this.coverOf(src), src => this.tagsOf(src))), new DocsPage(),
       // The documentation pages sit under the hub above and stay out of the navigation, which names
       // only it — see DocsSection for why they are split by question rather than by subject.
       new DocsCreatePage(), new DocsCreateEventPage("interpretation"), new DocsCreateEventPage("interview"), new DocsCasePage(), new DocsFormatPage(example.trim()), new DocsFormatContextPage(), new DocsFormatTimelinePage(), new DocsFormatReadingsPage(), new DocsFormatComponentsPage(), new DocsFormatSourcesPage(), new DocsInterviewPage(), new DocsSharePage(), new DocsModulesPage(), new DocsInstallPage(), new DocsWitnessPage(),

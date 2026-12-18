@@ -12,7 +12,7 @@ import type { DemoSectionId } from "./DemoCatalogue.js"
  * Filtering is text AND tags, both narrowing: every word typed must be found in the title, blurb, date or tags of a demo (accents and case
  * ignored), and a demo must carry every chosen tag. The state is in the address (`?q=…&tag=…`), so a search can be sent to somebody.
  *
- * On the hub, the demos found replace the cards of the parts, as links. On a part, its own cards are what is filtered, in place: each holds
+ * On the hub, the demos found replace the cards of the parts, as live cards. On a part, its own cards are what is filtered, in place: each holds
  * a live player, and a list of links beside them would show the same demos twice.
  */
 export class DemoSearch {
@@ -70,34 +70,7 @@ const fold = text => text.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toL
 const chosen = new Set()
 let entries = []
 
-const listed = matching => resultBox.replaceChildren(...matching.map(entry => {
-  const link = document.createElement("a")
-  link.className = "use"
-  link.href = entry.href
-  const title = document.createElement("h3")
-  title.textContent = entry.title
-  const blurb = document.createElement("p")
-  blurb.textContent = entry.blurb
-  // Its tags at the end of its description, as on its card (see DemoTags); not links here, the whole result being one.
-  if (entry.tagNames.length) {
-    const tags = document.createElement("span")
-    tags.className = "demo-card-tags"
-    tags.append(...entry.tagNames.map(name => {
-      const chip = document.createElement("span")
-      chip.className = "tag-chip"
-      chip.textContent = name
-      return chip
-    }))
-    blurb.append(" ", tags)
-  }
-  const meta = document.createElement("p")
-  meta.className = "demo-meta"
-  meta.textContent = entry.date ?? ""
-  link.append(title, blurb, ...(entry.date ? [meta] : []))
-  return link
-}))
-
-// A part's own cards: the ones that do not match are hidden, their players with them, and a group left with none goes too.
+// Keep matching cards mounted across changes to the query.
 const filtered = (matching, filtering) => {
   const shown = new Set(matching.map(entry => entry.id))
   for (const card of document.querySelectorAll(".demo-card")) card.hidden = filtering && !shown.has(card.id)
@@ -114,12 +87,11 @@ const render = () => {
   status.textContent = filtering
     ? matching.length + " / " + plural(entries.length) + (matching.length ? "" : ". " + said.none)
     : plural(entries.length)
-  if (section) filtered(matching, filtering)
-  else {
+  if (!section) {
     sections.hidden = filtering
     resultBox.hidden = !filtering
-    listed(matching)
   }
+  if (section || filtering) filtered(matching, filtering)
   for (const chip of tagBox.querySelectorAll("button")) chip.setAttribute("aria-pressed", String(chosen.has(chip.dataset.tag)))
   const query = new URLSearchParams()
   if (input.value.trim()) query.set("q", input.value.trim())
