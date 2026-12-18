@@ -3,6 +3,7 @@ import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { Layout } from "./Layout.js"
+import { ModelIndex } from "./ModelIndex.js"
 import { ShareCard } from "./ShareCard.js"
 import { SITE_LANGUAGES, type SiteLanguage, type SitePage } from "./SitePage.js"
 import { HomePage } from "./content/HomePage.js"
@@ -200,6 +201,7 @@ class SiteBuilder {
     // — an rr0.org case dossier embedding <rr0-scene> resolves a model named in its recording
     // straight from here (see UfoAtHomeModelCatalogue).
     await cp(join(this.root, "public", "models"), join(this.out, "models"), { recursive: true })
+    await new ModelIndex(join(this.out, "models")).stamp()
     // The dated orbital elements the satellite passes are computed from (see TleArchive), fetched
     // from here by every page embedding a scene, rr0.org's dossiers included. Rebuilt by
     // `npm run build:tle` from a local copy of Laurent Chabin's archive.
@@ -434,8 +436,8 @@ ${retired}
   Cache-Control: public, max-age=0, must-revalidate
 
 # Same, for the 3D models: a case dossier on rr0.org fetches both the catalogue and the .glb files
-# it names from here. Cached hard because a model is content-addressed by its own id in practice —
-# a different model is a different entry, never the same file changed under a reader.
+# it names from here. Cached hard because the catalogue names each by its content
+# (see ModelIndex): a model drawn again has another address.
 /models/*
   Access-Control-Allow-Origin: *
   Cache-Control: public, max-age=604800
