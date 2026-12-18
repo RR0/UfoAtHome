@@ -26,7 +26,7 @@ describe("DemoSectionPage", () => {
 
   it("has an outline of its groups, without the cards", () => {
     const page = new DemoSectionPage(catalogue.sections.find(section => section.id === "instruments")!, catalogue)
-    const outline = new PageOutline().render(new Headings().withAnchors(page.render("fr"), "Lien"), "Sur cette page", undefined, page.meta.outlineFrom)!
+    const outline = new PageOutline().render(new Headings().withAnchors(page.render("fr"), "Lien"), "Sur cette page")!
     expect([...outline.matchAll(/<li class="h2">/g)]).toHaveLength(catalogue.groups.filter(group => group.section === "instruments").length)
     expect(outline).not.toContain("-title")
   })

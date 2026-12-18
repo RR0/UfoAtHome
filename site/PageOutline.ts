@@ -8,20 +8,21 @@ import { Headings } from "./Headings.js"
  * card's title inside a link (a demo, a hub entry), which is not a part of the page one would jump to. The ids are
  * the ones every language shares, so the outline of a translation leads to the same places.
  *
- * Only a page with enough sections gets one: on a page that fits in a few screens, a list of three titles is noise
- * beside text that already shows them. A page whose few sections are long says so (PageMeta.outlineFrom).
+ * Shown as soon as one of the sections is out of sight when the page opens, however few they are: what is further down
+ * is what a reader cannot know of. Where all of them are in sight, the list would only repeat them. That depends on
+ * the screen, so it is the page that decides (see SCRIPT); every page with a section carries the outline, shown until then.
  */
 export class PageOutline {
 
   private readonly headings = new Headings()
 
-  /** Fewer sections than this, and the page is read without one. */
-  static readonly MIN_SECTIONS = 5
-
   /**
    * Makes the outline follow the reading and fit the screen. A classic script, not a module: it is small and has
    * nothing to import, and the outline is open from the first paint on a wide screen rather than after the modules.
    *
+   * - It is shown only if a section's heading is below the first screen, and decided again when the window or the page
+   *   changes size. Measured without the outline, which moves the sections itself (its bar on a narrow screen, the
+   *   hero's way back gone): measured as it happens to be, it could be wanted when absent and not when there.
    * - On a wide screen the outline stands open beside the text. On a narrow one it is a bar held under the site's
    *   header, at every width and every point of the page, naming the section being read; a tap opens the list below
    *   it, and the choice of a section or a tap elsewhere closes it. A button in a corner was there too, and was not
@@ -41,6 +42,7 @@ export class PageOutline {
   static readonly SCRIPT = `<script>
   class PageOutlineReading {
     constructor(outline) {
+      this.outline = outline
       this.details = outline.querySelector("details")
       this.list = outline.querySelector("ol")
       this.where = outline.querySelector(".page-outline-current")
@@ -90,7 +92,31 @@ export class PageOutline {
       })
       addEventListener("scroll", () => this.schedule(), {passive: true})
       addEventListener("resize", () => this.schedule(), {passive: true})
+      addEventListener("resize", () => this.showIfNeeded(), {passive: true})
+      new ResizeObserver(() => this.showIfNeeded()).observe(document.querySelector("main"))
+      this.showIfNeeded()
       this.update()
+    }
+
+    show(shown) {
+      this.outline.hidden = !shown
+      document.body.classList.toggle("has-outline", shown)
+    }
+
+    /** Whether a section's heading is further down than that, at the top of the page, where a reader starts. */
+    below(height) {
+      return this.entries.some(({heading}) =>
+        heading.getClientRects().length > 0 && heading.getBoundingClientRect().bottom + scrollY > height)
+    }
+
+    /** Shows the outline if a section would be out of sight without it. */
+    showIfNeeded() {
+      // Far enough down, the outline's own room does not matter: no need to lay the page out without it.
+      if (!this.outline.hidden && this.below(innerHeight + 300)) {
+        return
+      }
+      this.show(false)
+      this.show(this.below(innerHeight))
     }
 
     /**
@@ -177,12 +203,11 @@ export class PageOutline {
    * @param label What the outline is called ("On this page"), in the page's language.
    * @param back The page's way back up (its hero's crumb), put first in the outline: where the reader looks to find
    *   their way around the page is where the way out of it is too, and it stays in sight while the hero scrolls away.
-   * @param minSections Fewer than this, and there is none (see PageMeta.outlineFrom).
-   * @return The outline's markup, or undefined for a page with too few sections to need one.
+   * @return The outline's markup, or undefined for a page without sections.
    */
-  render(html: string, label: string, back?: string, minSections = PageOutline.MIN_SECTIONS): string | undefined {
+  render(html: string, label: string, back?: string): string | undefined {
     const items = this.headings.sections(html).map(section => `<li class="${section.level}"><a href="#${section.id}">${section.text}</a></li>`)
-    if (items.length < minSections) {
+    if (items.length === 0) {
       return undefined
     }
     // The arrow apart from the words, so that a narrow bar can show the arrow alone.

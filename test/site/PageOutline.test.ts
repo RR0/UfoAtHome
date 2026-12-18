@@ -11,13 +11,9 @@ describe("PageOutline", () => {
   const linksIn = (html: string | undefined): string[] =>
     [...(html ?? "").matchAll(/<li class="(h[23])"><a href="#([^"]+)">([^<]*)<\/a>/g)].map(m => `${m[1]} ${m[2]} ${m[3]}`)
 
-  it("is left out of a page with few sections", () => {
-    expect(outline.render(anchored(sections(PageOutline.MIN_SECTIONS - 1)), "On this page")).toBeUndefined()
-  })
-
-  it("is given to a page of few but long sections that asks for it", () => {
-    expect(linksIn(outline.render(anchored(sections(3)), "On this page", undefined, 2))).toHaveLength(3)
-    expect(outline.render(anchored(sections(1)), "On this page", undefined, 2)).toBeUndefined()
+  it("is left out of a page without sections, and only there: whether one is out of sight is for the page to say", () => {
+    expect(outline.render(anchored("<p>Text</p>"), "On this page")).toBeUndefined()
+    expect(linksIn(outline.render(anchored(sections(1)), "On this page"))).toEqual(["h2 part-1 Part 1"])
   })
 
   it("lists every section of a long page, sub-sections marked as such", () => {

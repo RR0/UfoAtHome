@@ -819,6 +819,11 @@ td { color: var(--ink-dim); }
   .page-outline-current { display: none; }
 }
 
+/* Every section in sight (PageOutline.SCRIPT): no outline, over the display each width gives it. */
+.page-outline[hidden] { display: none; }
+/* The way back is in one place: the outline while there is one, the hero otherwise. */
+.has-outline .eyebrow:has(> .crumb) { display: none; }
+
 @media print {
   .page-outline { display: none; }
 }

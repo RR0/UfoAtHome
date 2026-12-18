@@ -208,13 +208,10 @@ export class Layout {
       : awaited
     const script = page.script?.(language)
     const app = meta.shell === "app"
-    let content = this.excerptHeads.insert(this.shots.insert(this.headings.withAnchors(page.render(language), words.sectionLink, this.anchors(page, language)), meta.slug, language), language)
-    // The hero's way back goes to the top of the outline, when there is one (see PageOutline.render).
+    const content = this.excerptHeads.insert(this.shots.insert(this.headings.withAnchors(page.render(language), words.sectionLink, this.anchors(page, language)), meta.slug, language), language)
+    // The hero's way back is also at the top of the outline, and seen there while the outline is shown (see PageOutline.render).
     const crumb = /<p class="eyebrow">\s*(<a class="crumb"[^>]*>[\s\S]*?<\/a>)\s*<\/p>/.exec(content)
-    const outline = app ? undefined : this.outline.render(content, words.onThisPage, crumb?.[1], meta.outlineFrom)
-    if (outline && crumb) {
-      content = content.replace(crumb[0], "")
-    }
+    const outline = app ? undefined : this.outline.render(content, words.onThisPage, crumb?.[1])
     const scripts = loader || script ? `<script type="module">\n// Where this site's own pages load their modules from — see Layout.versioned.\nconst SITE_LIB = ${JSON.stringify(this.versioned("/lib"))}\n${loader}${script ?? ""}\n</script>` : ""
     return `<!doctype html>
 <html lang="${language}">
