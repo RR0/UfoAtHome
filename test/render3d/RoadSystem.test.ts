@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import type { BufferGeometry, Mesh } from "three"
+import { Raycaster, Vector3, type BufferGeometry, type Mesh } from "three"
 import { RoadSystem } from "../../src/render3d/RoadSystem.js"
 import type { RoadWay } from "../../src/render3d/terrain/RoadProvider.js"
 import { StreetFacades } from "../../src/render3d/StreetFacades.js"
@@ -171,6 +171,20 @@ describe("RoadSystem pavements", () => {
     expect(points[0][1]).toBeCloseTo(RoadSystem.LIFT_M + RoadSystem.SIDEWALK_KERB_M, 5)
   })
 
+  it("closes the uphill pavement to the ground on both outer sides and at its ends", () => {
+    const system = new RoadSystem()
+    system.set([urban(straight("hill", "paved", 6, 200))], LAT, LNG, SLOPE, true)
+    const mesh = sidewalks(system)!
+    for (const sign of [-1, 1]) {
+      for (const height of [0.01, 0.1, 0.17]) {
+        const side = new Raycaster(new Vector3(75, SLOPE(75) + height, sign * 6), new Vector3(0, 0, -sign))
+        expect(side.intersectObject(mesh)[0]?.point.z).toBeCloseTo(sign * 4.8, 1)
+        const end = new Raycaster(new Vector3(-1, height, sign * 4), new Vector3(1, 0, 0))
+        expect(end.intersectObject(mesh)[0]?.point.x).toBeCloseTo(0, 3)
+      }
+    }
+  })
+
   it("draws none for a lane or a track, or a street that is not paved", () => {
     const system = new RoadSystem()
     system.set([urban(straight("lane", "paved", 2.5, 200)), urban(straight("track", "gravel", 6, 200))], LAT, LNG, () => 0, false)
@@ -211,11 +225,16 @@ describe("RoadSystem pavements", () => {
       const normals = mesh.geometry.getAttribute("normal")
       const points = vertices(mesh)
       const faces = Array.from({ length: normals.count }, (_, i) => i).filter(i => Math.abs(normals.getY(i)) < 0.1 && points[i][0] > 20 && points[i][0] < 180)
-      // Two kerbs, each its height high, and each turned towards the middle of the street.
+      // Kerbs face traffic, outer faces look away. Only the part above the road is exposed.
       const heights = faces.map(i => points[i][1])
-      expect(Math.max(...heights) - Math.min(...heights)).toBeCloseTo(RoadSystem.SIDEWALK_KERB_M, 5)
+      expect(Math.min(...heights)).toBeLessThanOrEqual(0)
+      expect(Math.max(...heights) - RoadSystem.LIFT_M).toBeCloseTo(RoadSystem.SIDEWALK_KERB_M, 5)
       const middle = (-6.9 + 4.2) / 2
-      for (const i of faces) expect(Math.sign(normals.getZ(i))).toBe(Math.sign(middle - points[i][2]))
+      for (const i of faces) {
+        const inward = middle - points[i][2]
+        const kerb = Math.abs(inward) < 2
+        expect(Math.sign(normals.getZ(i))).toBe(Math.sign(kerb ? inward : -inward))
+      }
     })
 
     it("draws the pavements solid, a road of today though it is: a faint kerb is a pane of glass", () => {

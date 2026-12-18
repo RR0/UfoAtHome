@@ -410,8 +410,7 @@ export class RoadSystem {
           const pavement = street(x, z, dirX, dirZ)[side]
           return pavement && { offsetM: (pavement.kerbM + pavement.outerM) / 2, halfM: Math.abs(pavement.outerM - pavement.kerbM) / 2 }
         }
-        this.appendPath(paths[at], 0, groundYAt, batch, { lateralAt: pavementAt, liftM: RoadSystem.LIFT_M + RoadSystem.SIDEWALK_KERB_M, minHalfM: 0, skip })
-        this.appendKerb(paths[at], groundYAt, batch, (x, z, dirX, dirZ) => street(x, z, dirX, dirZ)[side]?.kerbM, side === "left", skip)
+        this.appendPath(paths[at], 0, groundYAt, batch, { lateralAt: pavementAt, liftM: RoadSystem.LIFT_M + RoadSystem.SIDEWALK_KERB_M, minHalfM: 0, skip, closeSides: true })
       }
       yield
     }
@@ -474,7 +473,7 @@ export class RoadSystem {
   private appendPath(
     points: { x: number; z: number }[], widthM: number, groundYAt: GroundYAt, batch: RibbonBatch,
     strip: {
-      offsetM?: number, liftM?: number, minHalfM?: number, skip?: (x: number, z: number) => boolean,
+      closeSides?: boolean, offsetM?: number, liftM?: number, minHalfM?: number, skip?: (x: number, z: number) => boolean,
       /** Where the strip lies across at each rung, in place of `offsetM` and the width: nothing is no strip at that rung. */
       lateralAt?: (x: number, z: number, dirX: number, dirZ: number) => Lateral | undefined
     } = {}
@@ -536,40 +535,44 @@ export class RoadSystem {
       batch.indices.push(a, a + 3, a + 1, a + 1, a + 3, a + 4)
       batch.indices.push(a + 1, a + 4, a + 2, a + 2, a + 4, a + 5)
     }
+    if (strip.closeSides) this.closePavement(batch, base, kept, groundYAt)
   }
 
-  /**
-   * The face of a kerb: a strip standing SIDEWALK_KERB_M high along a line at `kerbAt` metres to the left of the direction of travel, facing the
-   * carriageway (to the right for the kerb of a left pavement, to the left for a right one).
-   */
-  private appendKerb(
-    points: { x: number; z: number }[], groundYAt: GroundYAt, batch: { positions: number[]; indices: number[] },
-    kerbAt: (x: number, z: number, dirX: number, dirZ: number) => number | undefined, facesRight: boolean, skip: (x: number, z: number) => boolean
-  ): void {
-    const centre = this.resample(points)
-    if (centre.length < 2) return
-    const base = batch.positions.length / 3
-    const kept: boolean[] = []
-    for (let i = 0; i < centre.length; i++) {
-      const before = centre[Math.max(0, i - 1)]
-      const after = centre[Math.min(centre.length - 1, i + 1)]
-      let dx = after.x - before.x
-      let dz = after.z - before.z
-      const length = Math.hypot(dx, dz)
-      if (length < 1e-6) { dx = 1; dz = 0 } else { dx /= length; dz /= length }
-      const kerb = kerbAt(centre[i].x, centre[i].z, dx, dz)
-      const x = centre[i].x + (-dz) * (kerb ?? 0)
-      const z = centre[i].z + dx * (kerb ?? 0)
-      kept.push(kerb !== undefined && !skip(x, z))
-      const bottom = groundYAt(x, z) + RoadSystem.LIFT_M
-      batch.positions.push(x, bottom, z, x, bottom + RoadSystem.SIDEWALK_KERB_M, z)
+  /** Close both edges and the ends of each uninterrupted strip. Reuse the final
+   * top coordinates, including crown corrections and junction gaps. Separate
+   * vertices keep the vertical faces from softening the normals of the top. */
+  private closePavement(batch: RibbonBatch, base: number, kept: boolean[], groundYAt: GroundYAt): void {
+    const { positions, indices } = batch
+    const pair = (vertex: number) => {
+      const i = vertex * 3
+      const x = positions[i], z = positions[i + 2]
+      const top = positions.length / 3
+      positions.push(x, positions[i + 1], z, x, groundYAt(x, z) - RoadSystem.LIFT_M, z)
+      return top
     }
-    for (let i = 0; i < centre.length - 1; i++) {
+    const face = (a: number, b: number) => {
+      indices.push(a, a + 1, b, b, a + 1, b + 1)
+    }
+    const end = (a: number, step: number) => {
+      const middle = pair(a + step)
+      face(pair(a), middle)
+      face(middle, pair(a + 2 * step))
+    }
+    let left = 0, right = 0
+    for (let i = 0; i + 1 < kept.length; i++) {
       if (!kept[i] || !kept[i + 1]) continue
-      const a = base + i * 2
-      // Bottom, next bottom, top faces left of the direction of travel; the other way round, right.
-      if (facesRight) batch.indices.push(a, a + 1, a + 2, a + 1, a + 3, a + 2)
-      else batch.indices.push(a, a + 2, a + 1, a + 1, a + 2, a + 3)
+      const a = base + 3 * i
+      if (!kept[i - 1]) {
+        end(a + 2, -1)
+        left = pair(a)
+        right = pair(a + 2)
+      }
+      const nextLeft = pair(a + 3), nextRight = pair(a + 5)
+      face(left, nextLeft)
+      face(nextRight, right)
+      left = nextLeft
+      right = nextRight
+      if (!kept[i + 2]) end(a + 3, 1)
     }
   }
 
