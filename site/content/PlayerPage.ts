@@ -226,7 +226,7 @@ const openUrl = async requested => {
     say(messages.notAbsolute, "error")
     return
   }
-  const candidates = [requested]
+  const candidates = addressesOf(requested, location)
   let refused = false
   for (const candidate of candidates) {
     try {

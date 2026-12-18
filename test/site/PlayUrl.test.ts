@@ -63,3 +63,21 @@ describe("What the Player page's address asks of the player", () => {
     expect(asked("?compare=2")["compare-account"]).toBeUndefined()
   })
 })
+
+describe("Where the Player page reads a recording", () => {
+  const addressesOf = new Function(`${PlayUrl.SCRIPT}; return addressesOf`)() as (requested: string, page: URL) => string[]
+  const demo = "https://ufoathome.org/demo-data/instrument-eye.json"
+
+  it("reads this site's own files on a local copy of it first, and the published one if it has none", () => {
+    for (const origin of ["http://localhost:3004", "http://127.0.0.1:3001", "http://[::1]:3004"]) {
+      expect(addressesOf(demo, new URL(`${origin}/play/`)), origin).toEqual([`${origin}/demo-data/instrument-eye.json`, demo])
+    }
+  })
+
+  it("reads any other address as it is asked, and everything so on a published site", () => {
+    const elsewhere = "https://rr0.org/sighting.json"
+    expect(addressesOf(elsewhere, new URL("http://localhost:3004/play/"))).toEqual([elsewhere])
+    expect(addressesOf(demo, new URL("https://ufoathome.org/play/"))).toEqual([demo])
+    expect(addressesOf(demo, new URL("https://localhost.example.org/play/"))).toEqual([demo])
+  })
+})

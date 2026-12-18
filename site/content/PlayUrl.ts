@@ -52,5 +52,12 @@ export class PlayUrl {
   const observer = said("observer")
   if (observer !== "") attributes.push(["observer", observer])
   return attributes
+}
+/* Where a file of this site is read, on a copy of the site served from one's own machine: there first, since a link to one always carries the
+   public address, and a demo being worked on was shown as last published. The public address stays the one asked for, and the one shared. */
+const addressesOf = (requested, page) => {
+  const published = "https://ufoathome.org/"
+  const local = /^(localhost|127\\.0\\.0\\.1|\\[::1\\]|.+\\.localhost)$/.test(page.hostname)
+  return local && requested.startsWith(published) ? [page.origin + "/" + requested.slice(published.length), requested] : [requested]
 }`
 }
