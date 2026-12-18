@@ -1425,7 +1425,7 @@ describe("SightingElement parameter labels", () => {
    * refuses to carry, because prose doesn't fit on a chip.
    */
   it("stops the info panel repeating what the strip already states, and leaves it the description", async () => {
-    stubFetch({ "john.json": { ...johnSighting, place: { locations: [{ lat: 32.4, lng: -86.3 }] } } })
+    stubFetch({ "john.json": { ...johnSighting, description: "What John saw, at length.", place: { locations: [{ lat: 32.4, lng: -86.3 }] } } })
     const element = await mounted()
     const shadow = element.shadowRoot!
     ;(shadow.getElementById("info-button") as HTMLButtonElement).click()
@@ -1435,8 +1435,9 @@ describe("SightingElement parameter labels", () => {
     ;(shadow.getElementById("labels-button") as HTMLButtonElement).click()
     expect(rows()).not.toContain("Location")
     expect(rows()).not.toContain("Date")
-    // Nothing is left here at all only because this fixture states no description; a recording
-    // that does keeps it, which is the whole point of leaving that one row alone.
+    // The description stays, in full: a recording opened with its strip on had a panel with a heading and nothing under it.
+    expect(rows()).toContain("Description")
+    expect([...shadow.querySelectorAll("#info-observation-list dd")].map(dd => dd.textContent)).toContain("What John saw, at length.")
 
     // And gives them back. The toggle lives inside the panel it re-cuts, so an earlier version
     // that only repopulated "while the panel is open" left these rows gone for good.

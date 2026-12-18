@@ -1987,8 +1987,8 @@ export class SightingElement extends HTMLElement {
         this.appendInfoRow(this.infoObservationList, (this.messages?.case ?? ""), caseTitle)
       }
       // Date, place and tags only while the strip under the render isn't already stating them —
-      // see toggleLabels. The description is never dropped: it is the one thing the strip refuses
-      // to carry, because prose doesn't fit on a chip.
+      // see toggleLabels. The description is never dropped: the strip shows its first words on a chip, and a panel
+      // left with a heading and nothing under it read as a recording that says nothing of itself.
       if (!this.labelsShown) {
         const date = this.formatDate(this.plain(entry))
         if (date) {
@@ -2002,8 +2002,7 @@ export class SightingElement extends HTMLElement {
         }
       }
       const description = this.said.read(this.plain(entry).description)
-      // Not while the strip shows: its Summary box has the description, opened on a click.
-      if (description && !this.labelsShown) {
+      if (description) {
         this.appendInfoRow(this.infoObservationList, (this.messages?.description ?? ""), description)
       }
       // Where the words above can be read as they were given (see RecordingSource).
