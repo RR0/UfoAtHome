@@ -642,6 +642,17 @@ export const CONTEXT_SECTIONS: readonly ContextSection[] = [
       star is drawn, and the Sun is left alone, which is the only way the shape of a partly eclipsed Sun
       can be seen at all (<a href="/demos/sky/#eclipse">the partial phases of 1999, through one</a>).
       It changes no angle, only the light, and it is put on and taken off along the recording: the glasses come off for totality.</p>
+    <h2 id="angular-size">Angular size, and the field of a picture</h2>
+    <p>The <strong>angular size</strong> of something is the angle it takes up in
+      view, seen from where the witness stands. Held at arm's length, a finger covers about 2° and a
+      fist about 10°; the full Moon is only half a degree across. It is neither a size in metres nor a
+      distance: something small and near can cover the same angle as something large and far away. It is
+      what a witness can really compare, so it is what a reconstruction keeps.</p>
+    <p>A picture only takes in part of the view: its <strong>field</strong>. In the instrument demos,
+      Socorro's phenomenon is at first about 7° wide, and 6° high with its legs. In the naked-eye view,
+      60° high, it fills a tenth of the height. Through a 50 mm lens on 35 mm film, whose picture is 27°
+      high, it fills more than a fifth of it. Nothing has moved or grown: the picture just shows less around it. So a photograph
+      tells an angular size only when the camera and its lens are known.</p>
 `,
       fr: `    <p>Un œil n'est pas un objectif. À l'œil nu, un angle reste un angle ; un appareil le projette en
       <code>f·tan θ</code>, avec un capteur, une focale, un diaphragme et une pose qui trace les
@@ -664,6 +675,19 @@ export const CONTEXT_SECTIONS: readonly ContextSection[] = [
       n'est dessinée, et il ne reste que le Soleil, ce qui est la seule façon de voir la forme d'un Soleil
       en partie éclipsé (<a href="/demos/sky/#eclipse">les phases partielles de 1999, à travers l'un d'eux</a>).
       Il ne change aucun angle, seulement la lumière, et se met et s'ôte le long de l'enregistrement : les lunettes s'ôtent pour la totalité.</p>
+    <h2 id="angular-size">Taille angulaire et champ d'une image</h2>
+    <p>La <strong>taille angulaire</strong> d'une chose est l'angle qu'elle occupe
+      dans la vue, depuis la place du témoin. À bout de bras, un doigt couvre environ 2° et un poing
+      environ 10° ; la pleine Lune ne fait qu'un demi-degré. Ce n'est ni une taille en mètres ni une
+      distance : quelque chose de petit et proche peut couvrir le même angle que quelque chose de grand
+      et lointain. C'est ce qu'un témoin peut réellement comparer, et c'est donc ce qu'une
+      reconstitution conserve.</p>
+    <p>Une image ne prend qu'une partie de la vue : son <strong>champ</strong>. Dans les démos
+      d'instruments, le phénomène de Socorro fait au début environ 7° de large, et 6° de haut avec ses
+      pieds. Dans la vue à l'œil nu, haute de 60°, il occupe un dixième de la hauteur. Avec un 50 mm en
+      24×36, dont l'image est haute de 27°, il en occupe plus d'un cinquième. Rien n'a bougé ni grandi : l'image montre seulement moins de
+      choses autour. Une photographie ne donne donc une taille angulaire que si l'on connaît l'appareil
+      et son objectif.</p>
 `,
       es: `    <p>Un ojo no es un objetivo. A simple vista, un ángulo se corresponde con un ángulo; una cámara lo
       proyecta en <code>f·tan θ</code>, con un sensor, una distancia focal, una apertura y una
@@ -687,6 +711,18 @@ export const CONTEXT_SECTIONS: readonly ContextSection[] = [
       dibuja ninguna estrella, y solo queda el Sol, que es la única manera de ver la forma de un Sol
       parcialmente eclipsado (<a href="/demos/sky/#eclipse">las fases parciales de 1999, a través de uno</a>).
       No cambia ningún ángulo, solo la luz, y se pone y se quita a lo largo de la grabación: las gafas se quitan para la totalidad.</p>
+    <h2 id="angular-size">Tamaño angular y campo de una imagen</h2>
+    <p>El <strong>tamaño angular</strong> de algo es el ángulo que ocupa en la vista,
+      desde donde está el testigo. Con el brazo extendido, un dedo cubre unos 2° y un puño unos 10°; la
+      Luna llena mide solo medio grado. No es ni un tamaño en metros ni una distancia: algo pequeño y
+      cercano puede cubrir el mismo ángulo que algo grande y lejano. Es lo que un testigo puede comparar
+      de verdad, y por eso es lo que conserva una reconstrucción.</p>
+    <p>Una imagen solo abarca una parte de la vista: su <strong>campo</strong>. En las demos de
+      instrumentos, el fenómeno de Socorro mide al principio unos 7° de ancho, y 6° de alto con sus
+      patas. En la vista a simple vista, de 60° de alto, ocupa una décima parte de la altura. Con un
+      50 mm en película de 35 mm, cuya imagen mide 27° de alto, ocupa más de una quinta parte. Nada se ha movido ni ha crecido: la imagen solo muestra
+      menos cosas alrededor. Por eso una fotografía solo da un tamaño angular si se conocen la cámara y
+      su objetivo.</p>
 `,
       it: `    <p>Un occhio non è un obiettivo. A occhio nudo un angolo corrisponde a un angolo; una fotocamera
       lo proietta in <code>f·tan θ</code>, con un sensore, una lunghezza focale, un diaframma e una
@@ -711,6 +747,18 @@ export const CONTEXT_SECTIONS: readonly ContextSection[] = [
       stella è disegnata, e resta solo il Sole, che è l'unico modo di vedere la forma di un Sole parzialmente
       eclissato (<a href="/demos/sky/#eclipse">le fasi parziali del 1999, attraverso uno</a>).
       Non cambia alcun angolo, solo la luce, e si mette e si toglie lungo la registrazione: gli occhiali si tolgono per la totalità.</p>
+    <h2 id="angular-size">Dimensione angolare e campo di un'immagine</h2>
+    <p>La <strong>dimensione angolare</strong> di una cosa è l'angolo che occupa nella
+      vista, dal posto del testimone. A braccio teso, un dito copre circa 2° e un pugno circa 10°; la
+      Luna piena è larga solo mezzo grado. Non è né una dimensione in metri né una distanza: qualcosa di
+      piccolo e vicino può coprire lo stesso angolo di qualcosa di grande e lontano. È ciò che un
+      testimone può davvero confrontare, ed è quindi ciò che una ricostruzione conserva.</p>
+    <p>Un'immagine prende solo una parte della vista: il suo <strong>campo</strong>. Nelle demo
+      degli strumenti, il fenomeno di Socorro è all'inizio largo circa 7°, e alto 6° con le sue zampe.
+      Nella vista a occhio nudo, alta 60°, occupa un decimo dell'altezza. Con un 50 mm su pellicola
+      35 mm, la cui immagine è alta 27°, ne occupa più di un quinto. Nulla si è mosso né è cresciuto: l'immagine mostra solo meno cose
+      intorno. Una fotografia dà quindi una dimensione angolare solo se si conoscono la fotocamera e il
+      suo obiettivo.</p>
 `
     }
   },

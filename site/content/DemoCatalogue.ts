@@ -855,29 +855,10 @@ export class DemoCatalogue {
         it: "Un avvistamento, tre strumenti"
       },
       intro: {
-        en: "The same account, the same second, the same sky — changed in one field. What a "
-          + "sighting was made THROUGH decides the geometry of every frame, and the three below "
-          + "differ in nothing else. Note also what each one lets you set: an Instamatic's owner had "
-          + "one aperture and one shutter speed, so the editor offers them nothing to choose. A "
-          + "reconstruction can only be as rational as the settings it permits.",
-        fr: "Le même récit, la même seconde, le même ciel — un seul champ change. Ce à travers quoi "
-          + "une observation a été faite décide de la géométrie de chaque image, et les trois "
-          + "ci-dessous ne diffèrent en rien d'autre. Regardez aussi ce que chacun laisse régler : le "
-          + "propriétaire d'un Instamatic avait un diaphragme et une vitesse, donc l'éditeur ne lui "
-          + "propose rien à choisir. Une reconstitution ne peut être rationnelle que dans la mesure "
-          + "où les réglages qu'elle autorise l'étaient.",
-        es: "El mismo relato, el mismo segundo, el mismo cielo — cambiado en un solo campo. Aquello A "
-          + "TRAVÉS de lo cual se hizo una observación decide la geometría de cada imagen, y las tres "
-          + "de abajo no difieren en nada más. Fíjate también en lo que cada una deja ajustar: el dueño de "
-          + "una Instamatic tenía una sola apertura y una sola velocidad de obturación, así que el editor "
-          + "no le ofrece nada que elegir. Una reconstrucción solo puede ser tan racional como los ajustes "
-          + "que permite.",
-        it: "Lo stesso resoconto, lo stesso secondo, lo stesso cielo — cambiato in un solo campo. Ciò "
-          + "ATTRAVERSO cui un'osservazione è stata fatta decide la geometria di ogni fotogramma, e i tre "
-          + "qui sotto non differiscono in nient'altro. Nota anche ciò che ciascuno lascia regolare: il "
-          + "proprietario di una Instamatic aveva un solo diaframma e un solo tempo di posa, quindi "
-          + "l'editor non gli offre nulla da scegliere. Una ricostruzione può essere razionale solo quanto "
-          + "le impostazioni che consente."
+        en: "Socorro's take-off, seen standing beside the patrol car. The same sighting, at the same second, under the same sky: only what it is seen through changes. The witness sees it with the naked eye, then it is shown as two cameras would have photographed it from the same place. The phenomenon keeps the same angular size in all three. What changes is how much of the scene fits in the picture around it.",
+        fr: "Le décollage de Socorro, vu debout à côté de la voiture de patrouille. La même observation, à la même seconde, sous le même ciel : seul change ce à travers quoi on la regarde. Le témoin la voit à l'œil nu, puis elle est montrée telle que deux appareils l'auraient photographiée du même endroit. Le phénomène garde la même taille angulaire dans les trois cas. Ce qui change, c'est la part de la scène qui tient dans l'image autour de lui.",
+        es: "El despegue de Socorro, visto de pie junto al coche patrulla. El mismo avistamiento, en el mismo segundo, bajo el mismo cielo: solo cambia aquello a través de lo cual se mira. El testigo lo ve a simple vista, y después se muestra tal como lo habrían fotografiado dos cámaras desde el mismo lugar. El fenómeno conserva el mismo tamaño angular en los tres casos. Lo que cambia es la parte de la escena que cabe en la imagen a su alrededor.",
+        it: "Il decollo di Socorro, visto in piedi accanto all'auto di pattuglia. Lo stesso avvistamento, nello stesso secondo, sotto lo stesso cielo: cambia solo ciò attraverso cui lo si guarda. Il testimone lo vede a occhio nudo, poi è mostrato come lo avrebbero fotografato due fotocamere dallo stesso posto. Il fenomeno mantiene la stessa dimensione angolare nei tre casi. Ciò che cambia è la parte della scena che entra nell'immagine intorno a esso."
       },
       demos: [
         {
@@ -885,32 +866,32 @@ export class DemoCatalogue {
           src: "/demo-data/instrument-eye.json",
           title: { en: "Seen with the naked eye", fr: "Vue à l'œil nu", es: "Visto a simple vista", it: "Visto a occhio nudo" },
           blurb: {
-            en: "An eye perceives an angle as an angle wherever it falls, so the image is equidistant and a ruler held to the screen means something. 60° tall, and no frame at all: an eye has no rectangle.",
-            fr: "Un œil perçoit un angle comme un angle où qu'il tombe : l'image est équidistante et une règle posée sur l'écran y mesure quelque chose. 60° de haut, et aucun cadre : un œil n'a pas de rectangle.",
-            es: "Un ojo percibe un ángulo como un ángulo dondequiera que caiga, así que la imagen es equidistante y una regla puesta sobre la pantalla mide algo. 60° de alto, y ningún marco: un ojo no tiene rectángulo.",
-            it: "Un occhio percepisce un angolo come un angolo ovunque cada, quindi l'immagine è equidistante e un righello appoggiato sullo schermo misura qualcosa. 60° di altezza, e nessuna cornice: un occhio non ha rettangolo."
+            en: "What the witness sees. The picture takes in 60° from top to bottom, with the hills and the sky around the phenomenon. At first it is about 7° wide: three to four fingers held at arm's length. <a href='/context/instrument/#angular-size'>What is an angular size?</a>",
+            fr: "Ce que voit le témoin. L'image couvre 60° de haut en bas, avec les collines et le ciel autour du phénomène. Au début, celui-ci fait environ 7° de large : trois à quatre doigts tenus à bout de bras. <a href='/context/instrument/#angular-size'>Qu'est-ce qu'une taille angulaire ?</a>",
+            es: "Lo que ve el testigo. La imagen abarca 60° de arriba abajo, con las colinas y el cielo alrededor del fenómeno. Al principio este mide unos 7° de ancho: de tres a cuatro dedos con el brazo extendido. <a href='/context/instrument/#angular-size'>¿Qué es un tamaño angular?</a>",
+            it: "Ciò che vede il testimone. L'immagine copre 60° dall'alto in basso, con le colline e il cielo intorno al fenomeno. All'inizio è largo circa 7°: da tre a quattro dita a braccio teso. <a href='/context/instrument/#angular-size'>Che cos'è una dimensione angolare?</a>"
           }
         },
         {
           id: "instrument-instamatic",
           src: "/demo-data/instrument-instamatic.json",
-          title: { en: "On 126 film, 1964", fr: "Sur film 126, en 1964", es: "En película 126, 1964", it: "Su pellicola 126, 1964" },
+          title: { en: "Photographed with an Instamatic, 1964", fr: "Photographiée à l'Instamatic, en 1964", es: "Fotografiado con una Instamatic, 1964", it: "Fotografato con una Instamatic, 1964" },
           blurb: {
-            en: "A SQUARE frame 36° on a side — 28 mm of image behind a 43 mm lens. One aperture, one shutter speed, one focal length, all fixed: nothing to set, and nothing offered.",
-            fr: "Un cadre CARRÉ de 36° de côté — 28 mm d'image derrière un objectif de 43 mm. Un diaphragme, une vitesse, une focale, tous fixes : rien à régler, et rien de proposé.",
-            es: "Un encuadre CUADRADO de 36° de lado — 28 mm de imagen tras un objetivo de 43 mm. Una apertura, una velocidad de obturación, una distancia focal, todas fijas: nada que ajustar, y nada ofrecido.",
-            it: "Un fotogramma QUADRATO di 36° di lato — 28 mm di immagine dietro un obiettivo da 43 mm. Un diaframma, un tempo di posa, una focale, tutti fissi: niente da regolare, e niente proposto."
+            en: "A popular camera of the time, which takes square pictures. Its picture takes in only 36° each way, so the phenomenon takes up about one and a half times more of the picture's height than in the naked-eye view. It is neither closer nor bigger: there is simply less scenery around it. <a href='/context/instrument/#angular-size'>What is an angular size?</a>",
+            fr: "Un appareil grand public de l'époque, aux photos carrées. Son image ne couvre que 36° de côté : le phénomène y occupe, par rapport à la hauteur de l'image, environ une fois et demie plus de place que dans la vue à l'œil nu. Il n'est ni plus proche ni plus gros : il y a simplement moins de paysage autour. <a href='/context/instrument/#angular-size'>Qu'est-ce qu'une taille angulaire ?</a>",
+            es: "Una cámara popular de la época, que hace fotos cuadradas. Su imagen abarca solo 36° de lado, así que el fenómeno ocupa, respecto a la altura de la imagen, alrededor de una vez y media más espacio que a simple vista. No está más cerca ni es mayor: simplemente hay menos paisaje alrededor. <a href='/context/instrument/#angular-size'>¿Qué es un tamaño angular?</a>",
+            it: "Una fotocamera popolare dell'epoca, che fa foto quadrate. La sua immagine copre solo 36° per lato, quindi il fenomeno occupa, rispetto all'altezza dell'immagine, circa una volta e mezza più spazio che nella vista a occhio nudo. Non è né più vicino né più grosso: c'è semplicemente meno paesaggio intorno. <a href='/context/instrument/#angular-size'>Che cos'è una dimensione angolare?</a>"
           }
         },
         {
           id: "instrument-slr",
           src: "/demo-data/instrument-slr.json",
-          title: { en: "Through a 50\u00a0mm lens", fr: "Au 50\u00a0mm", es: "Con un objetivo de 50\u00a0mm", it: "Con un obiettivo da 50\u00a0mm" },
+          title: { en: "Photographed with a 50\u00a0mm lens", fr: "Photographiée au 50\u00a0mm", es: "Fotografiado con un objetivo de 50\u00a0mm", it: "Fotografato con un obiettivo da 50\u00a0mm" },
           blurb: {
-            en: "27° tall, which is why a photographed light so often has nothing recognisable beside it. A lens maps f·tan θ: everything off-axis is stretched, 42% at 33° from the centre.",
-            fr: "27° de haut — d'où le fait qu'une lumière photographiée n'a si souvent rien de reconnaissable à côté d'elle. Un objectif projette en f·tan θ : hors axe tout est étiré, de 42 % à 33° du centre.",
-            es: "27° de alto, y por eso una luz fotografiada tan a menudo no tiene nada reconocible a su lado. Un objetivo proyecta según f·tan θ: todo lo que está fuera del eje se estira, un 42 % a 33° del centro.",
-            it: "27° di altezza, ed è per questo che una luce fotografata così spesso non ha nulla di riconoscibile accanto. Un obiettivo proietta secondo f·tan θ: tutto ciò che è fuori asse viene stirato, del 42% a 33° dal centro."
+            en: "The lens most often sold with a film SLR. The picture takes in only 27° from top to bottom, so the phenomenon takes up more than twice as much of its height as in the naked-eye view, with the same angular size. The other side of the coin: there is often nothing left beside it to tell how big or how far it was. <a href='/context/instrument/#angular-size'>What is an angular size?</a>",
+            fr: "L'objectif le plus souvent vendu avec un reflex argentique. L'image ne couvre que 27° de haut en bas : le phénomène y occupe, par rapport à la hauteur de l'image, plus de deux fois plus de place que dans la vue à l'œil nu, pour la même taille angulaire. Revers de la médaille : il ne reste souvent rien à côté pour juger de sa taille ou de sa distance. <a href='/context/instrument/#angular-size'>Qu'est-ce qu'une taille angulaire ?</a>",
+            es: "El objetivo que más a menudo se vendía con una réflex de película. La imagen abarca solo 27° de arriba abajo, así que el fenómeno ocupa, respecto a la altura de la imagen, más del doble de espacio que a simple vista, con el mismo tamaño angular. La otra cara de la moneda: a menudo no queda nada al lado para juzgar su tamaño o su distancia. <a href='/context/instrument/#angular-size'>¿Qué es un tamaño angular?</a>",
+            it: "L'obiettivo venduto più spesso con una reflex a pellicola. L'immagine copre solo 27° dall'alto in basso, quindi il fenomeno occupa, rispetto all'altezza dell'immagine, più del doppio dello spazio che nella vista a occhio nudo, con la stessa dimensione angolare. Il rovescio della medaglia: spesso non resta nulla accanto per giudicarne la dimensione o la distanza. <a href='/context/instrument/#angular-size'>Che cos'è una dimensione angolare?</a>"
           }
         }
       ]
