@@ -1,3 +1,17 @@
+import type { DecorObject } from "./Decor.js"
+import { DecorEdits } from "./DecorEdits.js"
+
+/** North-up, centred on lat/lng. Each pair of hex digits is one percentage.
+ * A historical woodland polygon is binary (100 means mapped, not crown density). */
+export interface WoodlandGrid {
+  lat: number
+  lng: number
+  cellM: number
+  year: number
+  source: string
+  rows: string[]
+}
+
 /**
  * The groups of data a scene asks a survey or a record for as it plays, each of which a recording can carry as a snapshot beside it: a copy of what its source answered, taken on a given day.
  *
@@ -61,8 +75,14 @@ export interface DecorSurvey {
 export interface Snapshots {
   /** Every group asked of its source at every play, whatever annexes are named: what older recordings said to keep nothing. */
   live?: boolean
+  /** Standalone survey for recordings whose photograph remains live. */
+  woodland?: WoodlandGrid & { observationYear?: number | null }
   relief?: Snapshot
-  imagery?: Snapshot
+  imagery?: Snapshot & {
+    woodland?: WoodlandGrid
+    /** Date used to choose the survey. Null means the recording was undated. */
+    observationYear?: number | null
+  }
   roads?: Snapshot
   water?: Snapshot
   railways?: Snapshot
@@ -154,7 +174,9 @@ export class RecordingSections {
     if (name === "decor") {
       if (!Array.isArray(annex.decor)) return
       const stated = Array.isArray(json.decor) ? json.decor.filter(object => !RecordingSections.surveyed(object)) : []
-      json.decor = [...stated, ...annex.decor]
+      const removed = Array.isArray(json.decorRemovals) ? json.decorRemovals : []
+      const incoming = annex.decor.filter(o => o && typeof o === "object") as DecorObject[]
+      json.decor = [...stated, ...DecorEdits.filter(incoming, stated, removed)]
       return
     }
     for (const key of RecordingSections.KEYS[name]) if (annex[key] !== undefined) json[key] = annex[key]
@@ -162,7 +184,7 @@ export class RecordingSections {
 
   /** Whether a scenery object (as JSON) was given by a survey rather than stated (see DecorObject.origin). */
   private static surveyed(object: unknown): boolean {
-    return typeof object === "object" && object !== null && typeof (object as { origin?: unknown }).origin === "string"
+    return typeof object === "object" && object !== null && DecorEdits.surveyed(object as DecorObject)
   }
 
   /** Whether the section is read from the recording's file rather than asked of its source: said for the place and the night sky. */
@@ -205,6 +227,6 @@ export class SnapshotGroups {
 
   /** Whether the recording says anything at all about snapshots. */
   static isEmpty(data: Snapshots | undefined): boolean {
-    return !data || (!data.live && SnapshotGroups.NAMES.every(name => !data[name]) && RecordingSections.NAMES.every(name => !data[name]))
+    return !data || (!data.live && !data.woodland && SnapshotGroups.NAMES.every(name => !data[name]) && RecordingSections.NAMES.every(name => !data[name]))
   }
 }

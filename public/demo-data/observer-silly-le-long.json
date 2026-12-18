@@ -282,7 +282,8 @@
       "phase":0.5
      }
     }
-   ]
+   ],
+   "localEdit": {"eastM":3328.2,"northM":2381.3}
   },
   {
    "id":"van",
@@ -321,7 +322,8 @@
     "front-right":12,
     "behind-left":12,
     "behind-right":12
-   }
+   },
+   "localEdit": {"eastM":-0.105,"northM":-0.522}
   }
  ],
  "instrument":"eye",

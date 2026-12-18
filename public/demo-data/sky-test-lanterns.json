@@ -8352,7 +8352,8 @@
     "shape": "flat",
     "color": "#b5ad9f",
     "material": "stone"
-   }
+   },
+   "localEdit": {"eastM":-3,"northM":0,"matchSurvey":true}
   }
  ],
  "interpretation": {

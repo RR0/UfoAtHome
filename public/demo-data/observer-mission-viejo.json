@@ -306,7 +306,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":47.0,"northM":-17.1,"matchSurvey":true}
   },
   {
    "id": "tree-0-1",
@@ -320,7 +321,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":46.6,"northM":-18.1,"matchSurvey":true}
   },
   {
    "id": "tree-0-2",
@@ -334,7 +336,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":46.2,"northM":-19.1,"matchSurvey":true}
   },
   {
    "id": "tree-0-3",
@@ -348,7 +351,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":45.8,"northM":-20.0,"matchSurvey":true}
   },
   {
    "id": "tree-0-4",
@@ -362,7 +366,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":45.4,"northM":-21.0,"matchSurvey":true}
   },
   {
    "id": "tree-0-5",
@@ -376,7 +381,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":44.9,"northM":-21.9,"matchSurvey":true}
   },
   {
    "id": "tree-0-6",
@@ -390,7 +396,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":44.5,"northM":-22.9,"matchSurvey":true}
   },
   {
    "id": "tree-0-7",
@@ -404,7 +411,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":44.0,"northM":-23.8,"matchSurvey":true}
   },
   {
    "id": "tree-0-8",
@@ -418,7 +426,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":43.5,"northM":-24.7,"matchSurvey":true}
   },
   {
    "id": "tree-0-9",
@@ -432,7 +441,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":42.9,"northM":-25.6,"matchSurvey":true}
   },
   {
    "id": "tree-0-10",
@@ -446,7 +456,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":42.4,"northM":-26.5,"matchSurvey":true}
   },
   {
    "id": "tree-0-11",
@@ -460,7 +471,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":41.8,"northM":-27.4,"matchSurvey":true}
   },
   {
    "id": "tree-0-12",
@@ -474,7 +486,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":41.3,"northM":-28.2,"matchSurvey":true}
   },
   {
    "id": "tree-0-13",
@@ -488,7 +501,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":40.7,"northM":-29.1,"matchSurvey":true}
   },
   {
    "id": "tree-0-14",
@@ -502,7 +516,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":40.0,"northM":-30.0,"matchSurvey":true}
   },
   {
    "id": "tree-0-15",
@@ -516,7 +531,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":39.4,"northM":-30.8,"matchSurvey":true}
   },
   {
    "id": "tree-0-16",
@@ -530,7 +546,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":38.7,"northM":-31.6,"matchSurvey":true}
   },
   {
    "id": "tree-0-17",
@@ -544,7 +561,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":38.1,"northM":-32.4,"matchSurvey":true}
   },
   {
    "id": "tree-0-18",
@@ -558,7 +576,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":37.4,"northM":-33.2,"matchSurvey":true}
   },
   {
    "id": "tree-0-19",
@@ -572,7 +591,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":36.7,"northM":-34.0,"matchSurvey":true}
   },
   {
    "id": "tree-0-20",
@@ -586,7 +606,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":36.0,"northM":-34.7,"matchSurvey":true}
   },
   {
    "id": "tree-0-21",
@@ -600,7 +621,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":35.2,"northM":-35.5,"matchSurvey":true}
   },
   {
    "id": "tree-0-22",
@@ -614,7 +636,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":34.5,"northM":-36.2,"matchSurvey":true}
   },
   {
    "id": "tree-0-23",
@@ -628,7 +651,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":33.7,"northM":-36.9,"matchSurvey":true}
   },
   {
    "id": "tree-0-24",
@@ -642,7 +666,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":32.9,"northM":-37.6,"matchSurvey":true}
   },
   {
    "id": "tree-0-25",
@@ -656,7 +681,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":32.1,"northM":-38.3,"matchSurvey":true}
   },
   {
    "id": "tree-0-26",
@@ -670,7 +696,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":31.3,"northM":-39.0,"matchSurvey":true}
   },
   {
    "id": "tree-0-27",
@@ -684,7 +711,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":30.5,"northM":-39.6,"matchSurvey":true}
   },
   {
    "id": "tree-0-28",
@@ -698,7 +726,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":29.7,"northM":-40.2,"matchSurvey":true}
   },
   {
    "id": "tree-0-29",
@@ -712,7 +741,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":28.8,"northM":-40.9,"matchSurvey":true}
   },
   {
    "id": "tree-0-30",
@@ -726,7 +756,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":28.0,"northM":-41.5,"matchSurvey":true}
   },
   {
    "id": "tree-0-31",
@@ -740,7 +771,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":27.1,"northM":-42.0,"matchSurvey":true}
   },
   {
    "id": "tree-0-32",
@@ -754,7 +786,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":26.2,"northM":-42.6,"matchSurvey":true}
   },
   {
    "id": "tree-0-33",
@@ -768,7 +801,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":25.3,"northM":-43.1,"matchSurvey":true}
   },
   {
    "id": "tree-0-34",
@@ -782,7 +816,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":24.4,"northM":-43.6,"matchSurvey":true}
   },
   {
    "id": "tree-0-35",
@@ -796,7 +831,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":23.5,"northM":-44.1,"matchSurvey":true}
   },
   {
    "id": "tree-0-36",
@@ -810,7 +846,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":22.5,"northM":-44.6,"matchSurvey":true}
   },
   {
    "id": "tree-0-37",
@@ -824,7 +861,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":21.6,"northM":-45.1,"matchSurvey":true}
   },
   {
    "id": "tree-0-38",
@@ -838,7 +876,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":20.7,"northM":-45.5,"matchSurvey":true}
   },
   {
    "id": "tree-0-39",
@@ -852,7 +891,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":19.7,"northM":-46.0,"matchSurvey":true}
   },
   {
    "id": "tree-0-40",
@@ -866,7 +906,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":18.7,"northM":-46.4,"matchSurvey":true}
   },
   {
    "id": "tree-0-41",
@@ -880,7 +921,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":17.8,"northM":-46.7,"matchSurvey":true}
   },
   {
    "id": "tree-0-42",
@@ -894,7 +936,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":16.8,"northM":-47.1,"matchSurvey":true}
   },
   {
    "id": "tree-0-43",
@@ -908,7 +951,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":15.8,"northM":-47.4,"matchSurvey":true}
   },
   {
    "id": "tree-0-44",
@@ -922,7 +966,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":14.8,"northM":-47.8,"matchSurvey":true}
   },
   {
    "id": "tree-0-45",
@@ -936,7 +981,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":13.8,"northM":-48.1,"matchSurvey":true}
   },
   {
    "id": "tree-0-46",
@@ -950,7 +996,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":12.8,"northM":-48.3,"matchSurvey":true}
   },
   {
    "id": "tree-0-47",
@@ -964,7 +1011,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":11.8,"northM":-48.6,"matchSurvey":true}
   },
   {
    "id": "tree-0-48",
@@ -978,7 +1026,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":10.7,"northM":-48.8,"matchSurvey":true}
   },
   {
    "id": "tree-0-49",
@@ -992,7 +1041,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":9.7,"northM":-49.0,"matchSurvey":true}
   },
   {
    "id": "tree-0-50",
@@ -1006,7 +1056,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":8.7,"northM":-49.2,"matchSurvey":true}
   },
   {
    "id": "tree-0-51",
@@ -1020,7 +1071,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":7.6,"northM":-49.4,"matchSurvey":true}
   },
   {
    "id": "tree-0-52",
@@ -1034,7 +1086,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":6.6,"northM":-49.6,"matchSurvey":true}
   },
   {
    "id": "tree-0-53",
@@ -1048,7 +1101,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":5.6,"northM":-49.7,"matchSurvey":true}
   },
   {
    "id": "tree-0-54",
@@ -1062,7 +1116,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":4.5,"northM":-49.8,"matchSurvey":true}
   },
   {
    "id": "tree-0-55",
@@ -1076,7 +1131,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":3.5,"northM":-49.9,"matchSurvey":true}
   },
   {
    "id": "tree-0-56",
@@ -1090,7 +1146,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":2.4,"northM":-49.9,"matchSurvey":true}
   },
   {
    "id": "tree-0-57",
@@ -1104,7 +1161,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":1.4,"northM":-50.0,"matchSurvey":true}
   },
   {
    "id": "tree-0-58",
@@ -1118,7 +1176,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":0.3,"northM":-50.0,"matchSurvey":true}
   },
   {
    "id": "tree-0-59",
@@ -1132,7 +1191,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-0.7,"northM":-50.0,"matchSurvey":true}
   },
   {
    "id": "tree-0-60",
@@ -1146,7 +1206,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-1.7,"northM":-50.0,"matchSurvey":true}
   },
   {
    "id": "tree-0-61",
@@ -1160,7 +1221,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-2.8,"northM":-49.9,"matchSurvey":true}
   },
   {
    "id": "tree-0-62",
@@ -1174,7 +1236,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-3.8,"northM":-49.9,"matchSurvey":true}
   },
   {
    "id": "tree-0-63",
@@ -1188,7 +1251,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-4.9,"northM":-49.8,"matchSurvey":true}
   },
   {
    "id": "tree-0-64",
@@ -1202,7 +1266,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-5.9,"northM":-49.6,"matchSurvey":true}
   },
   {
    "id": "tree-0-65",
@@ -1216,7 +1281,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-7.0,"northM":-49.5,"matchSurvey":true}
   },
   {
    "id": "tree-0-66",
@@ -1230,7 +1296,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-8.0,"northM":-49.4,"matchSurvey":true}
   },
   {
    "id": "tree-0-67",
@@ -1244,7 +1311,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-9.0,"northM":-49.2,"matchSurvey":true}
   },
   {
    "id": "tree-0-68",
@@ -1258,7 +1326,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-10.1,"northM":-49.0,"matchSurvey":true}
   },
   {
    "id": "tree-0-69",
@@ -1272,7 +1341,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-11.1,"northM":-48.8,"matchSurvey":true}
   },
   {
    "id": "tree-0-70",
@@ -1286,7 +1356,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-12.1,"northM":-48.5,"matchSurvey":true}
   },
   {
    "id": "tree-0-71",
@@ -1300,7 +1371,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-13.1,"northM":-48.3,"matchSurvey":true}
   },
   {
    "id": "tree-0-72",
@@ -1314,7 +1386,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-14.1,"northM":-48.0,"matchSurvey":true}
   },
   {
    "id": "tree-0-73",
@@ -1328,7 +1401,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-15.1,"northM":-47.7,"matchSurvey":true}
   },
   {
    "id": "tree-0-74",
@@ -1342,7 +1416,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-16.1,"northM":-47.3,"matchSurvey":true}
   },
   {
    "id": "tree-0-75",
@@ -1356,7 +1431,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-17.1,"northM":-47.0,"matchSurvey":true}
   },
   {
    "id": "tree-0-76",
@@ -1370,7 +1446,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-18.1,"northM":-46.6,"matchSurvey":true}
   },
   {
    "id": "tree-0-77",
@@ -1384,7 +1461,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-19.1,"northM":-46.2,"matchSurvey":true}
   },
   {
    "id": "tree-0-78",
@@ -1398,7 +1476,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-20.0,"northM":-45.8,"matchSurvey":true}
   },
   {
    "id": "tree-0-79",
@@ -1412,7 +1491,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-21.0,"northM":-45.4,"matchSurvey":true}
   },
   {
    "id": "tree-0-80",
@@ -1426,7 +1506,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-21.9,"northM":-44.9,"matchSurvey":true}
   },
   {
    "id": "tree-0-81",
@@ -1440,7 +1521,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-22.9,"northM":-44.5,"matchSurvey":true}
   },
   {
    "id": "tree-0-82",
@@ -1454,7 +1536,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-23.8,"northM":-44.0,"matchSurvey":true}
   },
   {
    "id": "tree-0-83",
@@ -1468,7 +1551,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-24.7,"northM":-43.5,"matchSurvey":true}
   },
   {
    "id": "tree-0-84",
@@ -1482,7 +1566,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-25.6,"northM":-42.9,"matchSurvey":true}
   },
   {
    "id": "tree-0-85",
@@ -1496,7 +1581,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-26.5,"northM":-42.4,"matchSurvey":true}
   },
   {
    "id": "tree-0-86",
@@ -1510,7 +1596,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-27.4,"northM":-41.8,"matchSurvey":true}
   },
   {
    "id": "tree-0-87",
@@ -1524,7 +1611,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-28.2,"northM":-41.3,"matchSurvey":true}
   },
   {
    "id": "tree-0-88",
@@ -1538,7 +1626,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-29.1,"northM":-40.7,"matchSurvey":true}
   },
   {
    "id": "tree-0-89",
@@ -1552,7 +1641,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-30.0,"northM":-40.0,"matchSurvey":true}
   },
   {
    "id": "tree-0-90",
@@ -1566,7 +1656,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-30.8,"northM":-39.4,"matchSurvey":true}
   },
   {
    "id": "tree-0-91",
@@ -1580,7 +1671,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-31.6,"northM":-38.7,"matchSurvey":true}
   },
   {
    "id": "tree-0-92",
@@ -1594,7 +1686,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-32.4,"northM":-38.1,"matchSurvey":true}
   },
   {
    "id": "tree-0-93",
@@ -1608,7 +1701,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-33.2,"northM":-37.4,"matchSurvey":true}
   },
   {
    "id": "tree-0-94",
@@ -1622,7 +1716,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-34.0,"northM":-36.7,"matchSurvey":true}
   },
   {
    "id": "tree-0-95",
@@ -1636,7 +1731,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-34.7,"northM":-36.0,"matchSurvey":true}
   },
   {
    "id": "tree-0-96",
@@ -1650,7 +1746,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-35.5,"northM":-35.2,"matchSurvey":true}
   },
   {
    "id": "tree-0-97",
@@ -1664,7 +1761,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-36.2,"northM":-34.5,"matchSurvey":true}
   },
   {
    "id": "tree-0-98",
@@ -1678,7 +1776,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-36.9,"northM":-33.7,"matchSurvey":true}
   },
   {
    "id": "tree-0-99",
@@ -1692,7 +1791,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-37.6,"northM":-32.9,"matchSurvey":true}
   },
   {
    "id": "tree-0-100",
@@ -1706,7 +1806,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-38.3,"northM":-32.1,"matchSurvey":true}
   },
   {
    "id": "tree-0-101",
@@ -1720,7 +1821,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-39.0,"northM":-31.3,"matchSurvey":true}
   },
   {
    "id": "tree-0-102",
@@ -1734,7 +1836,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-39.6,"northM":-30.5,"matchSurvey":true}
   },
   {
    "id": "tree-0-103",
@@ -1748,7 +1851,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-40.2,"northM":-29.7,"matchSurvey":true}
   },
   {
    "id": "tree-0-104",
@@ -1762,7 +1866,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-40.9,"northM":-28.8,"matchSurvey":true}
   },
   {
    "id": "tree-0-105",
@@ -1776,7 +1881,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-41.5,"northM":-28.0,"matchSurvey":true}
   },
   {
    "id": "tree-0-106",
@@ -1790,7 +1896,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-42.0,"northM":-27.1,"matchSurvey":true}
   },
   {
    "id": "tree-0-107",
@@ -1804,7 +1911,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-42.6,"northM":-26.2,"matchSurvey":true}
   },
   {
    "id": "tree-0-108",
@@ -1818,7 +1926,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-43.1,"northM":-25.3,"matchSurvey":true}
   },
   {
    "id": "tree-0-109",
@@ -1832,7 +1941,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-43.6,"northM":-24.4,"matchSurvey":true}
   },
   {
    "id": "tree-0-110",
@@ -1846,7 +1956,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-44.1,"northM":-23.5,"matchSurvey":true}
   },
   {
    "id": "tree-0-111",
@@ -1860,7 +1971,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-44.6,"northM":-22.5,"matchSurvey":true}
   },
   {
    "id": "tree-0-112",
@@ -1874,7 +1986,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-45.1,"northM":-21.6,"matchSurvey":true}
   },
   {
    "id": "tree-0-113",
@@ -1888,7 +2001,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-45.5,"northM":-20.7,"matchSurvey":true}
   },
   {
    "id": "tree-0-114",
@@ -1902,7 +2016,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-46.0,"northM":-19.7,"matchSurvey":true}
   },
   {
    "id": "tree-0-115",
@@ -1916,7 +2031,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-46.4,"northM":-18.7,"matchSurvey":true}
   },
   {
    "id": "tree-1-0",
@@ -1930,7 +2046,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":52.4,"northM":-19.7,"matchSurvey":true}
   },
   {
    "id": "tree-1-1",
@@ -1944,7 +2061,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":52.0,"northM":-20.8,"matchSurvey":true}
   },
   {
    "id": "tree-1-2",
@@ -1958,7 +2076,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":51.5,"northM":-21.9,"matchSurvey":true}
   },
   {
    "id": "tree-1-3",
@@ -1972,7 +2091,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":51.1,"northM":-23.0,"matchSurvey":true}
   },
   {
    "id": "tree-1-4",
@@ -1986,7 +2106,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":50.6,"northM":-24.0,"matchSurvey":true}
   },
   {
    "id": "tree-1-5",
@@ -2000,7 +2121,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":50.1,"northM":-25.1,"matchSurvey":true}
   },
   {
    "id": "tree-1-6",
@@ -2014,7 +2136,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":49.5,"northM":-26.1,"matchSurvey":true}
   },
   {
    "id": "tree-1-7",
@@ -2028,7 +2151,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":49.0,"northM":-27.1,"matchSurvey":true}
   },
   {
    "id": "tree-1-8",
@@ -2042,7 +2166,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":48.4,"northM":-28.2,"matchSurvey":true}
   },
   {
    "id": "tree-1-9",
@@ -2056,7 +2181,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":47.8,"northM":-29.2,"matchSurvey":true}
   },
   {
    "id": "tree-1-10",
@@ -2070,7 +2196,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":47.2,"northM":-30.2,"matchSurvey":true}
   },
   {
    "id": "tree-1-11",
@@ -2084,7 +2211,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":46.5,"northM":-31.2,"matchSurvey":true}
   },
   {
    "id": "tree-1-12",
@@ -2098,7 +2226,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":45.9,"northM":-32.1,"matchSurvey":true}
   },
   {
    "id": "tree-1-13",
@@ -2112,7 +2241,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":45.2,"northM":-33.1,"matchSurvey":true}
   },
   {
    "id": "tree-1-14",
@@ -2126,7 +2256,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":44.5,"northM":-34.0,"matchSurvey":true}
   },
   {
    "id": "tree-1-15",
@@ -2140,7 +2271,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":43.8,"northM":-34.9,"matchSurvey":true}
   },
   {
    "id": "tree-1-16",
@@ -2154,7 +2286,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":43.0,"northM":-35.8,"matchSurvey":true}
   },
   {
    "id": "tree-1-17",
@@ -2168,7 +2301,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":42.3,"northM":-36.7,"matchSurvey":true}
   },
   {
    "id": "tree-1-18",
@@ -2182,7 +2316,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":41.5,"northM":-37.6,"matchSurvey":true}
   },
   {
    "id": "tree-1-19",
@@ -2196,7 +2331,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":40.7,"northM":-38.5,"matchSurvey":true}
   },
   {
    "id": "tree-1-20",
@@ -2210,7 +2346,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":39.9,"northM":-39.3,"matchSurvey":true}
   },
   {
    "id": "tree-1-21",
@@ -2224,7 +2361,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":39.0,"northM":-40.1,"matchSurvey":true}
   },
   {
    "id": "tree-1-22",
@@ -2238,7 +2376,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":38.2,"northM":-41.0,"matchSurvey":true}
   },
   {
    "id": "tree-1-23",
@@ -2252,7 +2391,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":37.3,"northM":-41.7,"matchSurvey":true}
   },
   {
    "id": "tree-1-24",
@@ -2266,7 +2406,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":36.4,"northM":-42.5,"matchSurvey":true}
   },
   {
    "id": "tree-1-25",
@@ -2280,7 +2421,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":35.5,"northM":-43.3,"matchSurvey":true}
   },
   {
    "id": "tree-1-26",
@@ -2294,7 +2436,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":34.6,"northM":-44.0,"matchSurvey":true}
   },
   {
    "id": "tree-1-27",
@@ -2308,7 +2451,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":33.7,"northM":-44.7,"matchSurvey":true}
   },
   {
    "id": "tree-1-28",
@@ -2322,7 +2466,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":32.8,"northM":-45.4,"matchSurvey":true}
   },
   {
    "id": "tree-1-29",
@@ -2336,7 +2481,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":31.8,"northM":-46.1,"matchSurvey":true}
   },
   {
    "id": "tree-1-30",
@@ -2350,7 +2496,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":30.8,"northM":-46.8,"matchSurvey":true}
   },
   {
    "id": "tree-1-31",
@@ -2364,7 +2511,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":29.8,"northM":-47.4,"matchSurvey":true}
   },
   {
    "id": "tree-1-32",
@@ -2378,7 +2526,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":28.8,"northM":-48.0,"matchSurvey":true}
   },
   {
    "id": "tree-1-33",
@@ -2392,7 +2541,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":27.8,"northM":-48.6,"matchSurvey":true}
   },
   {
    "id": "tree-1-34",
@@ -2406,7 +2556,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":26.8,"northM":-49.2,"matchSurvey":true}
   },
   {
    "id": "tree-1-35",
@@ -2420,7 +2571,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":25.8,"northM":-49.7,"matchSurvey":true}
   },
   {
    "id": "tree-1-36",
@@ -2434,7 +2586,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":24.7,"northM":-50.2,"matchSurvey":true}
   },
   {
    "id": "tree-1-37",
@@ -2448,7 +2601,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":23.7,"northM":-50.8,"matchSurvey":true}
   },
   {
    "id": "tree-1-38",
@@ -2462,7 +2616,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":22.6,"northM":-51.2,"matchSurvey":true}
   },
   {
    "id": "tree-1-39",
@@ -2476,7 +2631,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":21.5,"northM":-51.7,"matchSurvey":true}
   },
   {
    "id": "tree-1-40",
@@ -2490,7 +2646,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":20.4,"northM":-52.1,"matchSurvey":true}
   },
   {
    "id": "tree-1-41",
@@ -2504,7 +2661,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":19.3,"northM":-52.6,"matchSurvey":true}
   },
   {
    "id": "tree-1-42",
@@ -2518,7 +2676,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":18.2,"northM":-52.9,"matchSurvey":true}
   },
   {
    "id": "tree-1-43",
@@ -2532,7 +2691,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":17.1,"northM":-53.3,"matchSurvey":true}
   },
   {
    "id": "tree-1-44",
@@ -2546,7 +2706,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":16.0,"northM":-53.7,"matchSurvey":true}
   },
   {
    "id": "tree-1-45",
@@ -2560,7 +2721,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":14.9,"northM":-54.0,"matchSurvey":true}
   },
   {
    "id": "tree-1-46",
@@ -2574,7 +2736,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":13.7,"northM":-54.3,"matchSurvey":true}
   },
   {
    "id": "tree-1-47",
@@ -2588,7 +2751,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":12.6,"northM":-54.6,"matchSurvey":true}
   },
   {
    "id": "tree-1-48",
@@ -2602,7 +2766,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":11.5,"northM":-54.8,"matchSurvey":true}
   },
   {
    "id": "tree-1-49",
@@ -2616,7 +2781,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":10.3,"northM":-55.0,"matchSurvey":true}
   },
   {
    "id": "tree-1-50",
@@ -2630,7 +2796,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":9.1,"northM":-55.2,"matchSurvey":true}
   },
   {
    "id": "tree-1-51",
@@ -2644,7 +2811,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":8.0,"northM":-55.4,"matchSurvey":true}
   },
   {
    "id": "tree-1-52",
@@ -2658,7 +2826,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":6.8,"northM":-55.6,"matchSurvey":true}
   },
   {
    "id": "tree-1-53",
@@ -2672,7 +2841,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":5.7,"northM":-55.7,"matchSurvey":true}
   },
   {
    "id": "tree-1-54",
@@ -2686,7 +2856,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":4.5,"northM":-55.8,"matchSurvey":true}
   },
   {
    "id": "tree-1-55",
@@ -2700,7 +2871,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":3.3,"northM":-55.9,"matchSurvey":true}
   },
   {
    "id": "tree-1-56",
@@ -2714,7 +2886,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":2.1,"northM":-56.0,"matchSurvey":true}
   },
   {
    "id": "tree-1-57",
@@ -2728,7 +2901,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":1.0,"northM":-56.0,"matchSurvey":true}
   },
   {
    "id": "tree-1-58",
@@ -2742,7 +2916,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-0.2,"northM":-56.0,"matchSurvey":true}
   },
   {
    "id": "tree-1-59",
@@ -2756,7 +2931,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-1.4,"northM":-56.0,"matchSurvey":true}
   },
   {
    "id": "tree-1-60",
@@ -2770,7 +2946,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-2.5,"northM":-55.9,"matchSurvey":true}
   },
   {
    "id": "tree-1-61",
@@ -2784,7 +2961,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-3.7,"northM":-55.9,"matchSurvey":true}
   },
   {
    "id": "tree-1-62",
@@ -2798,7 +2976,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-4.9,"northM":-55.8,"matchSurvey":true}
   },
   {
    "id": "tree-1-63",
@@ -2812,7 +2991,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-6.0,"northM":-55.7,"matchSurvey":true}
   },
   {
    "id": "tree-1-64",
@@ -2826,7 +3006,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-7.2,"northM":-55.5,"matchSurvey":true}
   },
   {
    "id": "tree-1-65",
@@ -2840,7 +3021,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-8.4,"northM":-55.4,"matchSurvey":true}
   },
   {
    "id": "tree-1-66",
@@ -2854,7 +3036,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-9.5,"northM":-55.2,"matchSurvey":true}
   },
   {
    "id": "tree-1-67",
@@ -2868,7 +3051,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-10.7,"northM":-55.0,"matchSurvey":true}
   },
   {
    "id": "tree-1-68",
@@ -2882,7 +3066,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-11.8,"northM":-54.7,"matchSurvey":true}
   },
   {
    "id": "tree-1-69",
@@ -2896,7 +3081,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-13.0,"northM":-54.5,"matchSurvey":true}
   },
   {
    "id": "tree-1-70",
@@ -2910,7 +3096,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-14.1,"northM":-54.2,"matchSurvey":true}
   },
   {
    "id": "tree-1-71",
@@ -2924,7 +3111,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-15.2,"northM":-53.9,"matchSurvey":true}
   },
   {
    "id": "tree-1-72",
@@ -2938,7 +3126,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-16.4,"northM":-53.6,"matchSurvey":true}
   },
   {
    "id": "tree-1-73",
@@ -2952,7 +3141,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-17.5,"northM":-53.2,"matchSurvey":true}
   },
   {
    "id": "tree-1-74",
@@ -2966,7 +3156,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-18.6,"northM":-52.8,"matchSurvey":true}
   },
   {
    "id": "tree-1-75",
@@ -2980,7 +3171,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-19.7,"northM":-52.4,"matchSurvey":true}
   },
   {
    "id": "tree-1-76",
@@ -2994,7 +3186,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-20.8,"northM":-52.0,"matchSurvey":true}
   },
   {
    "id": "tree-1-77",
@@ -3008,7 +3201,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-21.9,"northM":-51.5,"matchSurvey":true}
   },
   {
    "id": "tree-1-78",
@@ -3022,7 +3216,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-23.0,"northM":-51.1,"matchSurvey":true}
   },
   {
    "id": "tree-1-79",
@@ -3036,7 +3231,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-24.0,"northM":-50.6,"matchSurvey":true}
   },
   {
    "id": "tree-1-80",
@@ -3050,7 +3246,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-25.1,"northM":-50.1,"matchSurvey":true}
   },
   {
    "id": "tree-1-81",
@@ -3064,7 +3261,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-26.1,"northM":-49.5,"matchSurvey":true}
   },
   {
    "id": "tree-1-82",
@@ -3078,7 +3276,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-27.1,"northM":-49.0,"matchSurvey":true}
   },
   {
    "id": "tree-1-83",
@@ -3092,7 +3291,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-28.2,"northM":-48.4,"matchSurvey":true}
   },
   {
    "id": "tree-1-84",
@@ -3106,7 +3306,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-29.2,"northM":-47.8,"matchSurvey":true}
   },
   {
    "id": "tree-1-85",
@@ -3120,7 +3321,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-30.2,"northM":-47.2,"matchSurvey":true}
   },
   {
    "id": "tree-1-86",
@@ -3134,7 +3336,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-31.2,"northM":-46.5,"matchSurvey":true}
   },
   {
    "id": "tree-1-87",
@@ -3148,7 +3351,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-32.1,"northM":-45.9,"matchSurvey":true}
   },
   {
    "id": "tree-1-88",
@@ -3162,7 +3366,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-33.1,"northM":-45.2,"matchSurvey":true}
   },
   {
    "id": "tree-1-89",
@@ -3176,7 +3381,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-34.0,"northM":-44.5,"matchSurvey":true}
   },
   {
    "id": "tree-1-90",
@@ -3190,7 +3396,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-34.9,"northM":-43.8,"matchSurvey":true}
   },
   {
    "id": "tree-1-91",
@@ -3204,7 +3411,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-35.8,"northM":-43.0,"matchSurvey":true}
   },
   {
    "id": "tree-1-92",
@@ -3218,7 +3426,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-36.7,"northM":-42.3,"matchSurvey":true}
   },
   {
    "id": "tree-1-93",
@@ -3232,7 +3441,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-37.6,"northM":-41.5,"matchSurvey":true}
   },
   {
    "id": "tree-1-94",
@@ -3246,7 +3456,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-38.5,"northM":-40.7,"matchSurvey":true}
   },
   {
    "id": "tree-1-95",
@@ -3260,7 +3471,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-39.3,"northM":-39.9,"matchSurvey":true}
   },
   {
    "id": "tree-1-96",
@@ -3274,7 +3486,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-40.1,"northM":-39.0,"matchSurvey":true}
   },
   {
    "id": "tree-1-97",
@@ -3288,7 +3501,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-41.0,"northM":-38.2,"matchSurvey":true}
   },
   {
    "id": "tree-1-98",
@@ -3302,7 +3516,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-41.7,"northM":-37.3,"matchSurvey":true}
   },
   {
    "id": "tree-1-99",
@@ -3316,7 +3531,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-42.5,"northM":-36.4,"matchSurvey":true}
   },
   {
    "id": "tree-1-100",
@@ -3330,7 +3546,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-43.3,"northM":-35.5,"matchSurvey":true}
   },
   {
    "id": "tree-1-101",
@@ -3344,7 +3561,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-44.0,"northM":-34.6,"matchSurvey":true}
   },
   {
    "id": "tree-1-102",
@@ -3358,7 +3576,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-44.7,"northM":-33.7,"matchSurvey":true}
   },
   {
    "id": "tree-1-103",
@@ -3372,7 +3591,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-45.4,"northM":-32.8,"matchSurvey":true}
   },
   {
    "id": "tree-1-104",
@@ -3386,7 +3606,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-46.1,"northM":-31.8,"matchSurvey":true}
   },
   {
    "id": "tree-1-105",
@@ -3400,7 +3621,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-46.8,"northM":-30.8,"matchSurvey":true}
   },
   {
    "id": "tree-1-106",
@@ -3414,7 +3636,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-47.4,"northM":-29.8,"matchSurvey":true}
   },
   {
    "id": "tree-1-107",
@@ -3428,7 +3651,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-48.0,"northM":-28.8,"matchSurvey":true}
   },
   {
    "id": "tree-1-108",
@@ -3442,7 +3666,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-48.6,"northM":-27.8,"matchSurvey":true}
   },
   {
    "id": "tree-1-109",
@@ -3456,7 +3681,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-49.2,"northM":-26.8,"matchSurvey":true}
   },
   {
    "id": "tree-1-110",
@@ -3470,7 +3696,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-49.7,"northM":-25.8,"matchSurvey":true}
   },
   {
    "id": "tree-1-111",
@@ -3484,7 +3711,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-50.2,"northM":-24.7,"matchSurvey":true}
   },
   {
    "id": "tree-1-112",
@@ -3498,7 +3726,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-50.8,"northM":-23.7,"matchSurvey":true}
   },
   {
    "id": "tree-1-113",
@@ -3512,7 +3741,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-51.2,"northM":-22.6,"matchSurvey":true}
   },
   {
    "id": "tree-1-114",
@@ -3526,7 +3756,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-51.7,"northM":-21.5,"matchSurvey":true}
   },
   {
    "id": "tree-1-115",
@@ -3540,7 +3771,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-52.1,"northM":-20.4,"matchSurvey":true}
   },
   {
    "id": "undergrowth-0",
@@ -3557,7 +3789,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":48.9,"northM":-17.8}
   },
   {
    "id": "undergrowth-1",
@@ -3574,7 +3807,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":47.1,"northM":-22.0}
   },
   {
    "id": "undergrowth-2",
@@ -3591,7 +3825,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":45.0,"northM":-26.0}
   },
   {
    "id": "undergrowth-3",
@@ -3608,7 +3843,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":42.6,"northM":-29.8}
   },
   {
    "id": "undergrowth-4",
@@ -3625,7 +3861,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":39.8,"northM":-33.4}
   },
   {
    "id": "undergrowth-5",
@@ -3642,7 +3879,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":36.8,"northM":-36.8}
   },
   {
    "id": "undergrowth-6",
@@ -3659,7 +3897,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":33.4,"northM":-39.8}
   },
   {
    "id": "undergrowth-7",
@@ -3676,7 +3915,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":29.8,"northM":-42.6}
   },
   {
    "id": "undergrowth-8",
@@ -3693,7 +3933,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":26.0,"northM":-45.0}
   },
   {
    "id": "undergrowth-9",
@@ -3710,7 +3951,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":22.0,"northM":-47.1}
   },
   {
    "id": "undergrowth-10",
@@ -3727,7 +3969,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":17.8,"northM":-48.9}
   },
   {
    "id": "undergrowth-11",
@@ -3744,7 +3987,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":13.5,"northM":-50.2}
   },
   {
    "id": "undergrowth-12",
@@ -3761,7 +4005,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":9.0,"northM":-51.2}
   },
   {
    "id": "undergrowth-13",
@@ -3778,7 +4023,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":4.5,"northM":-51.8}
   },
   {
    "id": "undergrowth-14",
@@ -3795,7 +4041,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":0.0,"northM":-52.0}
   },
   {
    "id": "undergrowth-15",
@@ -3812,7 +4059,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-4.5,"northM":-51.8}
   },
   {
    "id": "undergrowth-16",
@@ -3829,7 +4077,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-9.0,"northM":-51.2}
   },
   {
    "id": "undergrowth-17",
@@ -3846,7 +4095,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-13.5,"northM":-50.2}
   },
   {
    "id": "undergrowth-18",
@@ -3863,7 +4113,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-17.8,"northM":-48.9}
   },
   {
    "id": "undergrowth-19",
@@ -3880,7 +4131,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-22.0,"northM":-47.1}
   },
   {
    "id": "undergrowth-20",
@@ -3897,7 +4149,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-26.0,"northM":-45.0}
   },
   {
    "id": "undergrowth-21",
@@ -3914,7 +4167,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-29.8,"northM":-42.6}
   },
   {
    "id": "undergrowth-22",
@@ -3931,7 +4185,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-33.4,"northM":-39.8}
   },
   {
    "id": "undergrowth-23",
@@ -3948,7 +4203,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-36.8,"northM":-36.8}
   },
   {
    "id": "undergrowth-24",
@@ -3965,7 +4221,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-39.8,"northM":-33.4}
   },
   {
    "id": "undergrowth-25",
@@ -3982,7 +4239,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-42.6,"northM":-29.8}
   },
   {
    "id": "undergrowth-26",
@@ -3999,7 +4257,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-45.0,"northM":-26.0}
   },
   {
    "id": "undergrowth-27",
@@ -4016,7 +4275,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-47.1,"northM":-22.0}
   },
   {
    "id": "undergrowth-28",
@@ -4033,7 +4293,8 @@
    "occludesSourceIds": [
     "orb-rim",
     "orb-core"
-   ]
+   ],
+   "localEdit": {"eastM":-48.9,"northM":-17.8}
   }
  ],
  "weatherTrack": {

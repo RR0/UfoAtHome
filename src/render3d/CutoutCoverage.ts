@@ -23,13 +23,13 @@ export class CutoutCoverage {
     if (CutoutCoverage.installed) return
     CutoutCoverage.installed = true
     ShaderChunk.alphatest_fragment = `
-      #if defined( USE_ALPHATEST ) && defined( USE_MAP )
+      #if defined( USE_ALPHATEST ) && defined( USE_MAP ) && ! defined( TERRAIN_COVERAGE )
         {
           vec2 texel = vMapUv * vec2( textureSize( map, 0 ) );
           vec2 across = dFdx( texel );
           vec2 up = dFdy( texel );
           float level = max( 0.0, 0.5 * log2( max( dot( across, across ), dot( up, up ) ) ) );
-          diffuseColor.a *= 1.0 + level * ${CutoutCoverage.PER_LEVEL.toFixed(2)};
+          diffuseColor.a = min( 1.0, diffuseColor.a * ( 1.0 + level * ${CutoutCoverage.PER_LEVEL.toFixed(2)} ) );
         }
       #endif
       ${ShaderChunk.alphatest_fragment}`

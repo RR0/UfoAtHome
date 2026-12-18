@@ -117,6 +117,8 @@ export interface SightingRecordingJson {
   soundTrack?: SoundTrackJson
   /** See Sighting.decor. Absent/omitted means no decor — older recordings default to []. */
   decor?: DecorObject[]
+  /** Local exclusions, independent of the survey annex. */
+  decorRemovals?: DecorObject[]
   /** The roads the account's own plan draws, in their older form: read into the decor as objects of the kind "road" (see DecorRoads), which
    * is where they are written now. Never written. */
   roads?: StatedRoad[]
@@ -250,6 +252,7 @@ export function plainSightingJson(sighting: Sighting, expanded = false): Sightin
     weatherTrack: sighting.weatherTrack.toJSON(),
     soundTrack: sighting.soundTrack.toJSON(),
     weather: sighting.weather,
+    decorRemovals: sighting.decorRemovals?.length ? sighting.decorRemovals : undefined,
     decor: SightingPositions.restatedDecor(sighting).map(object => {
       // Its lamps as it stated them, while they are what the events switched them to.
       if (!expanded && object.lights) object = { ...object, lights: RecordingEvents.writtenLights(sighting, object.id, object.lights) }
@@ -391,6 +394,7 @@ function fromPlainSightingJson(json: SightingRecordingJson): Sighting {
   sighting.skySources = json.skySources === false ? false : undefined
   sighting.placeMeshHides = PlaceMeshHides.read(json.placeMeshHides)
   sighting.snapshots = json.snapshots
+  sighting.decorRemovals = json.decorRemovals
   sighting.modules = Array.isArray(json.modules) ? json.modules.filter((url): url is string => typeof url === "string") : undefined
   sighting.loadIssues = issues
   // Before the shapes are placed: they follow the observer's poses, which the events may be what gives.

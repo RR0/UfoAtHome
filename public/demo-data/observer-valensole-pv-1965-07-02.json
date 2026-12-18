@@ -122,7 +122,8 @@
         "widthM": 3,
         "lengthM": 6,
         "heightM": 2
-      }
+      },
+     "localEdit": {"eastM":0,"northM":4}
     },
     {
       "id": "tractor",
@@ -139,7 +140,8 @@
       "lit": false,
       "model": {
         "id": "kird3rf-ferguson-te20"
-      }
+      },
+     "localEdit": {"eastM":1.5,"northM":9}
     },
     {
       "id": "vine-1",
@@ -157,7 +159,8 @@
       "sizeM": {
         "widthM": 0.8,
         "heightM": 1.1
-      }
+      },
+     "localEdit": {"eastM":4.33,"northM":5.38}
     },
     {
       "id": "vine-2",
@@ -175,7 +178,8 @@
       "sizeM": {
         "widthM": 0.8,
         "heightM": 1.1
-      }
+      },
+     "localEdit": {"eastM":-15.52,"northM":28.21}
     },
     {
       "id": "vine-3",
@@ -193,7 +197,8 @@
       "sizeM": {
         "widthM": 0.8,
         "heightM": 1.1
-      }
+      },
+     "localEdit": {"eastM":-35.37,"northM":51.04}
     },
     {
       "id": "lavender-001",
@@ -207,7 +212,8 @@
       "eastM": -14.7,
       "northM": 16.91,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":-14.7,"northM":16.91}
     },
     {
       "id": "lavender-002",
@@ -221,7 +227,8 @@
       "eastM": -30.18,
       "northM": -11.39,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":-30.18,"northM":-11.39}
     },
     {
       "id": "lavender-003",
@@ -235,7 +242,8 @@
       "eastM": -7.35,
       "northM": 8.45,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":-7.35,"northM":8.45}
     },
     {
       "id": "lavender-004",
@@ -249,7 +257,8 @@
       "eastM": -45.66,
       "northM": -39.69,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":-45.66,"northM":-39.69}
     },
     {
       "id": "lavender-005",
@@ -263,7 +272,8 @@
       "eastM": -22.83,
       "northM": -19.85,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":-22.83,"northM":-19.85}
     },
     {
       "id": "lavender-006",
@@ -277,7 +287,8 @@
       "eastM": 0,
       "northM": 0,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":0,"northM":0}
     },
     {
       "id": "lavender-007",
@@ -291,7 +302,8 @@
       "eastM": 22.83,
       "northM": 19.85,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":22.83,"northM":19.85}
     },
     {
       "id": "lavender-008",
@@ -305,7 +317,8 @@
       "eastM": -38.31,
       "northM": -48.14,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":-38.31,"northM":-48.14}
     },
     {
       "id": "lavender-009",
@@ -319,7 +332,8 @@
       "eastM": -15.48,
       "northM": -28.3,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":-15.48,"northM":-28.3}
     },
     {
       "id": "lavender-010",
@@ -333,7 +347,8 @@
       "eastM": 7.35,
       "northM": -8.45,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":7.35,"northM":-8.45}
     },
     {
       "id": "lavender-011",
@@ -347,7 +362,8 @@
       "eastM": 30.18,
       "northM": 11.39,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":30.18,"northM":11.39}
     },
     {
       "id": "lavender-012",
@@ -361,7 +377,8 @@
       "eastM": -53.79,
       "northM": -76.44,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":-53.79,"northM":-76.44}
     },
     {
       "id": "lavender-013",
@@ -375,7 +392,8 @@
       "eastM": -30.96,
       "northM": -56.6,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":-30.96,"northM":-56.6}
     },
     {
       "id": "lavender-014",
@@ -389,7 +407,8 @@
       "eastM": -8.13,
       "northM": -36.75,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":-8.13,"northM":-36.75}
     },
     {
       "id": "lavender-015",
@@ -403,7 +422,8 @@
       "eastM": 14.7,
       "northM": -16.91,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":14.7,"northM":-16.91}
     },
     {
       "id": "lavender-016",
@@ -417,7 +437,8 @@
       "eastM": -46.45,
       "northM": -84.9,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":-46.45,"northM":-84.9}
     },
     {
       "id": "lavender-017",
@@ -431,7 +452,8 @@
       "eastM": -23.62,
       "northM": -65.05,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":-23.62,"northM":-65.05}
     },
     {
       "id": "lavender-018",
@@ -445,7 +467,8 @@
       "eastM": -0.79,
       "northM": -45.2,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":-0.79,"northM":-45.2}
     },
     {
       "id": "lavender-019",
@@ -459,7 +482,8 @@
       "eastM": 22.04,
       "northM": -25.36,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":22.04,"northM":-25.36}
     },
     {
       "id": "lavender-020",
@@ -473,7 +497,8 @@
       "eastM": -61.93,
       "northM": -113.19,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":-61.93,"northM":-113.19}
     },
     {
       "id": "lavender-021",
@@ -487,7 +512,8 @@
       "eastM": -39.1,
       "northM": -93.35,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":-39.1,"northM":-93.35}
     },
     {
       "id": "lavender-022",
@@ -501,7 +527,8 @@
       "eastM": -16.27,
       "northM": -73.5,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":-16.27,"northM":-73.5}
     },
     {
       "id": "lavender-023",
@@ -515,7 +542,8 @@
       "eastM": 6.56,
       "northM": -53.66,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":6.56,"northM":-53.66}
     },
     {
       "id": "lavender-024",
@@ -529,7 +557,8 @@
       "eastM": 29.39,
       "northM": -33.81,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":29.39,"northM":-33.81}
     },
     {
       "id": "lavender-025",
@@ -543,7 +572,8 @@
       "eastM": -77.41,
       "northM": -141.49,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":-77.41,"northM":-141.49}
     },
     {
       "id": "lavender-026",
@@ -557,7 +587,8 @@
       "eastM": -54.58,
       "northM": -121.65,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":-54.58,"northM":-121.65}
     },
     {
       "id": "lavender-027",
@@ -571,7 +602,8 @@
       "eastM": -31.75,
       "northM": -101.8,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":-31.75,"northM":-101.8}
     },
     {
       "id": "lavender-028",
@@ -585,7 +617,8 @@
       "eastM": -8.92,
       "northM": -81.96,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":-8.92,"northM":-81.96}
     },
     {
       "id": "lavender-029",
@@ -599,7 +632,8 @@
       "eastM": 13.91,
       "northM": -62.11,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":13.91,"northM":-62.11}
     },
     {
       "id": "lavender-030",
@@ -613,7 +647,8 @@
       "eastM": 36.74,
       "northM": -42.26,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":36.74,"northM":-42.26}
     },
     {
       "id": "lavender-031",
@@ -627,7 +662,8 @@
       "eastM": -70.06,
       "northM": -149.95,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":-70.06,"northM":-149.95}
     },
     {
       "id": "lavender-032",
@@ -641,7 +677,8 @@
       "eastM": -47.23,
       "northM": -130.1,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":-47.23,"northM":-130.1}
     },
     {
       "id": "lavender-033",
@@ -655,7 +692,8 @@
       "eastM": -24.4,
       "northM": -110.25,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":-24.4,"northM":-110.25}
     },
     {
       "id": "lavender-034",
@@ -669,7 +707,8 @@
       "eastM": -1.57,
       "northM": -90.41,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":-1.57,"northM":-90.41}
     },
     {
       "id": "lavender-035",
@@ -683,7 +722,8 @@
       "eastM": 21.26,
       "northM": -70.56,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":21.26,"northM":-70.56}
     },
     {
       "id": "lavender-036",
@@ -697,7 +737,8 @@
       "eastM": 44.09,
       "northM": -50.72,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":44.09,"northM":-50.72}
     },
     {
       "id": "lavender-037",
@@ -711,7 +752,8 @@
       "eastM": -85.54,
       "northM": -178.24,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":-85.54,"northM":-178.24}
     },
     {
       "id": "lavender-038",
@@ -725,7 +767,8 @@
       "eastM": -62.71,
       "northM": -158.4,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":-62.71,"northM":-158.4}
     },
     {
       "id": "lavender-039",
@@ -739,7 +782,8 @@
       "eastM": -39.88,
       "northM": -138.55,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":-39.88,"northM":-138.55}
     },
     {
       "id": "lavender-040",
@@ -753,7 +797,8 @@
       "eastM": -17.05,
       "northM": -118.71,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":-17.05,"northM":-118.71}
     },
     {
       "id": "lavender-041",
@@ -767,7 +812,8 @@
       "eastM": 5.78,
       "northM": -98.86,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":5.78,"northM":-98.86}
     },
     {
       "id": "lavender-042",
@@ -781,7 +827,8 @@
       "eastM": 28.61,
       "northM": -79.02,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":28.61,"northM":-79.02}
     },
     {
       "id": "lavender-043",
@@ -795,7 +842,8 @@
       "eastM": 51.44,
       "northM": -59.17,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":51.44,"northM":-59.17}
     },
     {
       "id": "lavender-044",
@@ -809,7 +857,8 @@
       "eastM": -78.2,
       "northM": -186.7,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":-78.2,"northM":-186.7}
     },
     {
       "id": "lavender-045",
@@ -823,7 +872,8 @@
       "eastM": -55.37,
       "northM": -166.85,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":-55.37,"northM":-166.85}
     },
     {
       "id": "lavender-046",
@@ -837,7 +887,8 @@
       "eastM": -32.54,
       "northM": -147.01,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":-32.54,"northM":-147.01}
     },
     {
       "id": "lavender-047",
@@ -851,7 +902,8 @@
       "eastM": -9.71,
       "northM": -127.16,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":-9.71,"northM":-127.16}
     },
     {
       "id": "lavender-048",
@@ -865,7 +917,8 @@
       "eastM": 13.12,
       "northM": -107.31,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":13.12,"northM":-107.31}
     },
     {
       "id": "lavender-049",
@@ -879,7 +932,8 @@
       "eastM": 35.95,
       "northM": -87.47,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":35.95,"northM":-87.47}
     },
     {
       "id": "lavender-050",
@@ -893,7 +947,8 @@
       "eastM": -70.85,
       "northM": -195.15,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":-70.85,"northM":-195.15}
     },
     {
       "id": "lavender-051",
@@ -907,7 +962,8 @@
       "eastM": -48.02,
       "northM": -175.3,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":-48.02,"northM":-175.3}
     },
     {
       "id": "lavender-052",
@@ -921,7 +977,8 @@
       "eastM": -25.19,
       "northM": -155.46,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":-25.19,"northM":-155.46}
     },
     {
       "id": "lavender-053",
@@ -935,7 +992,8 @@
       "eastM": -2.36,
       "northM": -135.61,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":-2.36,"northM":-135.61}
     },
     {
       "id": "lavender-054",
@@ -949,7 +1007,8 @@
       "eastM": 20.47,
       "northM": -115.77,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":20.47,"northM":-115.77}
     },
     {
       "id": "lavender-055",
@@ -963,7 +1022,8 @@
       "eastM": 43.3,
       "northM": -95.92,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":43.3,"northM":-95.92}
     },
     {
       "id": "lavender-056",
@@ -977,7 +1037,8 @@
       "eastM": -63.5,
       "northM": -203.6,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":-63.5,"northM":-203.6}
     },
     {
       "id": "lavender-057",
@@ -991,7 +1052,8 @@
       "eastM": -40.67,
       "northM": -183.76,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":-40.67,"northM":-183.76}
     },
     {
       "id": "lavender-058",
@@ -1005,7 +1067,8 @@
       "eastM": -17.84,
       "northM": -163.91,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":-17.84,"northM":-163.91}
     },
     {
       "id": "lavender-059",
@@ -1019,7 +1082,8 @@
       "eastM": 4.99,
       "northM": -144.06,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":4.99,"northM":-144.06}
     },
     {
       "id": "lavender-060",
@@ -1033,7 +1097,8 @@
       "eastM": 27.82,
       "northM": -124.22,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":27.82,"northM":-124.22}
     },
     {
       "id": "lavender-061",
@@ -1047,7 +1112,8 @@
       "eastM": 50.65,
       "northM": -104.37,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":50.65,"northM":-104.37}
     },
     {
       "id": "lavender-062",
@@ -1061,7 +1127,8 @@
       "eastM": -33.32,
       "northM": -192.21,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":-33.32,"northM":-192.21}
     },
     {
       "id": "lavender-063",
@@ -1075,7 +1142,8 @@
       "eastM": -10.49,
       "northM": -172.36,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":-10.49,"northM":-172.36}
     },
     {
       "id": "lavender-064",
@@ -1089,7 +1157,8 @@
       "eastM": 12.34,
       "northM": -152.52,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":12.34,"northM":-152.52}
     },
     {
       "id": "lavender-065",
@@ -1103,7 +1172,8 @@
       "eastM": 35.17,
       "northM": -132.67,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":35.17,"northM":-132.67}
     },
     {
       "id": "lavender-066",
@@ -1117,7 +1187,8 @@
       "eastM": 58,
       "northM": -112.83,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":58,"northM":-112.83}
     },
     {
       "id": "lavender-067",
@@ -1131,7 +1202,8 @@
       "eastM": -25.98,
       "northM": -200.66,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":-25.98,"northM":-200.66}
     },
     {
       "id": "lavender-068",
@@ -1145,7 +1217,8 @@
       "eastM": -3.15,
       "northM": -180.82,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":-3.15,"northM":-180.82}
     },
     {
       "id": "lavender-069",
@@ -1159,7 +1232,8 @@
       "eastM": 19.68,
       "northM": -160.97,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":19.68,"northM":-160.97}
     },
     {
       "id": "lavender-070",
@@ -1173,7 +1247,8 @@
       "eastM": 42.51,
       "northM": -141.12,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":42.51,"northM":-141.12}
     },
     {
       "id": "lavender-071",
@@ -1187,7 +1262,8 @@
       "eastM": 65.34,
       "northM": -121.28,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":65.34,"northM":-121.28}
     },
     {
       "id": "lavender-072",
@@ -1201,7 +1277,8 @@
       "eastM": 4.2,
       "northM": -189.27,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":4.2,"northM":-189.27}
     },
     {
       "id": "lavender-073",
@@ -1215,7 +1292,8 @@
       "eastM": 27.03,
       "northM": -169.42,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":27.03,"northM":-169.42}
     },
     {
       "id": "lavender-074",
@@ -1229,7 +1307,8 @@
       "eastM": 49.86,
       "northM": -149.58,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":49.86,"northM":-149.58}
     },
     {
       "id": "lavender-075",
@@ -1243,7 +1322,8 @@
       "eastM": 72.69,
       "northM": -129.73,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":72.69,"northM":-129.73}
     },
     {
       "id": "lavender-076",
@@ -1257,7 +1337,8 @@
       "eastM": 11.55,
       "northM": -197.72,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":11.55,"northM":-197.72}
     },
     {
       "id": "lavender-077",
@@ -1271,7 +1352,8 @@
       "eastM": 34.38,
       "northM": -177.88,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":34.38,"northM":-177.88}
     },
     {
       "id": "lavender-078",
@@ -1285,7 +1367,8 @@
       "eastM": 57.21,
       "northM": -158.03,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":57.21,"northM":-158.03}
     },
     {
       "id": "lavender-079",
@@ -1299,7 +1382,8 @@
       "eastM": 41.73,
       "northM": -186.33,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":41.73,"northM":-186.33}
     },
     {
       "id": "lavender-080",
@@ -1313,7 +1397,8 @@
       "eastM": 64.56,
       "northM": -166.48,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":64.56,"northM":-166.48}
     },
     {
       "id": "lavender-081",
@@ -1327,7 +1412,8 @@
       "eastM": 49.08,
       "northM": -194.78,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":49.08,"northM":-194.78}
     },
     {
       "id": "lavender-082",
@@ -1341,7 +1427,8 @@
       "eastM": 71.91,
       "northM": -174.94,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":71.91,"northM":-174.94}
     },
     {
       "id": "lavender-083",
@@ -1355,7 +1442,8 @@
       "eastM": 56.42,
       "northM": -203.23,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":56.42,"northM":-203.23}
     },
     {
       "id": "lavender-084",
@@ -1369,7 +1457,8 @@
       "eastM": 79.25,
       "northM": -183.39,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":79.25,"northM":-183.39}
     },
     {
       "id": "lavender-085",
@@ -1383,7 +1472,8 @@
       "eastM": 86.6,
       "northM": -191.84,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":86.6,"northM":-191.84}
     },
     {
       "id": "lavender-086",
@@ -1397,7 +1487,8 @@
       "eastM": 93.95,
       "northM": -200.29,
       "headingDeg": 49,
-      "color": "#574a6b"
+      "color": "#574a6b",
+     "localEdit": {"eastM":93.95,"northM":-200.29}
     }
   ],
   "weatherSource": {

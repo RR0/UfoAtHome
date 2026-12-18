@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 import { BoxGeometry, Group, Mesh, MeshBasicMaterial, Raycaster, SphereGeometry, Vector3, DoubleSide } from "three"
 import type { Intersection } from "three"
 import { MeshRaycast } from "../../src/render3d/MeshRaycast.js"
@@ -28,6 +28,29 @@ const lines = (): Raycaster[] => {
 }
 
 describe("raycasting a mesh through a tree of its triangles", () => {
+  it("accelerates clones from a separately loaded Three module without changing hits", async () => {
+    // The source modules give us distinct constructors from Three's bundled entry point.
+    const { Mesh: ModelMesh } = await import("three/src/objects/Mesh.js")
+    const { SphereGeometry: ModelSphere } = await import("three/src/geometries/SphereGeometry.js")
+    const model = new ModelMesh(new ModelSphere(2, 48, 32), new MeshBasicMaterial({ side: DoubleSide }))
+    expect(model).not.toBeInstanceOf(Mesh)
+    const original = model.raycast
+    const ray = new Raycaster(new Vector3(0.1, 0.2, 8), new Vector3(0, 0, -1))
+    const expected = ray.intersectObject(model).map(hit => hit.distance)
+    expect(expected).toHaveLength(2)
+    MeshRaycast.installForModel(model)
+    const accelerated = model.raycast
+    expect(accelerated).not.toBe(original)
+    MeshRaycast.installForModel(model)
+    const copy = model.clone()
+    expect(copy.raycast).toBe(accelerated)
+    // The stock raycast visits vertices through this method. A BVH reads its buffers directly.
+    const vertex = vi.spyOn(copy, "getVertexPosition")
+    const hits = ray.intersectObject(copy)
+    expect(hits.map(hit => hit.distance)).toEqual(expected.map(distance => expect.closeTo(distance, 6)))
+    expect(vertex).not.toHaveBeenCalled()
+  })
+
   it("finds what three finds, at the same distances, from inside a shell as from outside it", () => {
     const group = new Group()
     const shell = new Mesh(new SphereGeometry(2, 64, 48), new MeshBasicMaterial({ side: DoubleSide }))

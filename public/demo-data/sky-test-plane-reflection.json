@@ -258,7 +258,8 @@
    "observerFacing": "left",
    "model": {
     "id": "mamontnikita-a320-interior"
-   }
+   },
+   "localEdit": {"eastM":0,"northM":0}
   },
   {
    "id": "phone",
@@ -296,7 +297,8 @@
     "widthM": 0.028,
     "lengthM": 0.06,
     "heightM": 0.003
-   }
+   },
+   "localEdit": {"eastM":0,"northM":0}
   },
   {
    "id": "cabin-light-1",
@@ -324,7 +326,8 @@
     "widthM": 0.004,
     "lengthM": 0.004,
     "heightM": 0.004
-   }
+   },
+   "localEdit": {"eastM":0,"northM":0}
   },
   {
    "id": "cabin-light-2",
@@ -352,7 +355,8 @@
     "widthM": 0.004,
     "lengthM": 0.004,
     "heightM": 0.004
-   }
+   },
+   "localEdit": {"eastM":0,"northM":0}
   },
   {
    "id": "cabin-light-3",
@@ -380,7 +384,8 @@
     "widthM": 0.004,
     "lengthM": 0.004,
     "heightM": 0.004
-   }
+   },
+   "localEdit": {"eastM":0,"northM":0}
   },
   {
    "id": "cabin-light-4",
@@ -408,7 +413,8 @@
     "widthM": 0.004,
     "lengthM": 0.004,
     "heightM": 0.004
-   }
+   },
+   "localEdit": {"eastM":0,"northM":0}
   },
   {
    "id": "cabin-light-5",
@@ -436,7 +442,8 @@
     "widthM": 0.004,
     "lengthM": 0.004,
     "heightM": 0.004
-   }
+   },
+   "localEdit": {"eastM":0,"northM":0}
   },
   {
    "id": "cabin-light-6",
@@ -464,7 +471,8 @@
     "widthM": 0.004,
     "lengthM": 0.004,
     "heightM": 0.004
-   }
+   },
+   "localEdit": {"eastM":0,"northM":0}
   }
  ],
  "milestones": [

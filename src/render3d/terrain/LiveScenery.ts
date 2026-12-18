@@ -94,9 +94,9 @@ export class LiveScenery {
   /** What `found` gives that the recording has not, added to its decor and remembered as the survey gave it. */
   private static add(sighting: Sighting, provider: SurroundingsProvider, found: Surroundings, kindName: (kind: SurveyedKind) => string): number {
     const decor = sighting.decor
-    const kept = decor.filter(object => object.origin === undefined)
+    const kept = decor.filter(object => !SurveyedDecor.replaceable(object))
     const held = new Set(decor.map(object => object.id))
-    const { planted } = SurveyedDecor.of(provider.id, found, { kept, kindName })
+    const { planted } = SurveyedDecor.of(provider.id, found, { kept, removed: sighting.decorRemovals, kindName })
     const fresh = planted.filter(object => !held.has(object.id))
     if (fresh.length === 0) return 0
     sighting.decor = [...decor, ...fresh]
@@ -106,13 +106,13 @@ export class LiveScenery {
 
   /** Remembers `objects` as the survey gave them, those not remembered already: changed later, they are the author's. */
   static remember(objects: readonly DecorObject[]): void {
-    for (const object of objects) if (object.origin !== undefined && !LiveScenery.given.has(object.id)) LiveScenery.given.set(object.id, JSON.stringify(object))
+    for (const object of objects) if (SurveyedDecor.replaceable(object) && !LiveScenery.given.has(object.id)) LiveScenery.given.set(object.id, JSON.stringify(object))
   }
 
   /** The surveyed objects of `sighting` still as the survey gave them: what a recording asking its scenery live does not hold. */
   static unchanged(sighting: Sighting): Set<string> {
     const ids = new Set<string>()
-    for (const object of sighting.decor) if (object.origin !== undefined && LiveScenery.given.get(object.id) === JSON.stringify(object)) ids.add(object.id)
+    for (const object of sighting.decor) if (SurveyedDecor.replaceable(object) && LiveScenery.given.get(object.id) === JSON.stringify(object)) ids.add(object.id)
     return ids
   }
 

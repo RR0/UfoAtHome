@@ -1029,6 +1029,9 @@ export interface SightingEditorMessages extends SectionFoldMessages, TimelineTra
   /** The distance round the observer the survey is asked about: the label of a field in metres. */
   surveyRadius: string
   surveyRadiusTitle: string
+  decorHistory: { removed: string, restore: string, title: string, help: string, date: string, source: string, sourceDate: string, save: string, remove: string, invalid: string, missing: string }
+  woodlandLabel: string
+  woodlandUnavailable: string
   surveySourceTitle: string
   surveySourceNone: string
   surveyBusy: string

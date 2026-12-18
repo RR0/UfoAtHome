@@ -301,7 +301,8 @@
      "altitudeM": 0,
      "headingDeg": 142.7
     }
-   ]
+   ],
+   "localEdit": {"eastM":225.8,"northM":6.7,"matchSurvey":true}
   },
   {
    "id": "lamp-1",
@@ -350,7 +351,8 @@
       "kind": "steady"
      }
     }
-   ]
+   ],
+   "localEdit": {"eastM":153,"northM":-11.8,"matchSurvey":true}
   },
   {
    "id": "lamp-2",
@@ -399,7 +401,8 @@
       "kind": "steady"
      }
     }
-   ]
+   ],
+   "localEdit": {"eastM":153.3,"northM":-7.5,"matchSurvey":true}
   },
   {
    "id": "lamp-3",
@@ -448,7 +451,8 @@
       "kind": "steady"
      }
     }
-   ]
+   ],
+   "localEdit": {"eastM":153.5,"northM":-3.6,"matchSurvey":true}
   },
   {
    "id": "lamp-4",
@@ -497,7 +501,8 @@
       "kind": "steady"
      }
     }
-   ]
+   ],
+   "localEdit": {"eastM":153.5,"northM":0.4,"matchSurvey":true}
   },
   {
    "id": "lamp-5",
@@ -546,7 +551,8 @@
       "kind": "steady"
      }
     }
-   ]
+   ],
+   "localEdit": {"eastM":153.4,"northM":4.4,"matchSurvey":true}
   },
   {
    "id": "lamp-6",
@@ -595,7 +601,8 @@
       "kind": "steady"
      }
     }
-   ]
+   ],
+   "localEdit": {"eastM":152.6,"northM":16.3,"matchSurvey":true}
   },
   {
    "id": "lamp-7",
@@ -644,7 +651,8 @@
       "kind": "steady"
      }
     }
-   ]
+   ],
+   "localEdit": {"eastM":153.5,"northM":-0.1,"matchSurvey":true}
   },
   {
    "id": "lamp-8",
@@ -693,7 +701,8 @@
       "kind": "steady"
      }
     }
-   ]
+   ],
+   "localEdit": {"eastM":153.5,"northM":3.1,"matchSurvey":true}
   },
   {
    "id": "lamp-9",
@@ -742,7 +751,8 @@
       "kind": "steady"
      }
     }
-   ]
+   ],
+   "localEdit": {"eastM":118.4,"northM":-5.4,"matchSurvey":true}
   },
   {
    "id": "lamp-10",
@@ -791,7 +801,8 @@
       "kind": "steady"
      }
     }
-   ]
+   ],
+   "localEdit": {"eastM":118.5,"northM":1.4,"matchSurvey":true}
   },
   {
    "id": "lamp-11",
@@ -840,7 +851,8 @@
       "kind": "steady"
      }
     }
-   ]
+   ],
+   "localEdit": {"eastM":118.1,"northM":10.3,"matchSurvey":true}
   }
  ],
  "snapshots": {

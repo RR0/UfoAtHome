@@ -3,6 +3,7 @@ import type { GeoBounds } from "./GeoBounds.js"
 /** An assembled image (e.g. a stitched-tiles canvas) ready to use as a three.js texture source —
  * or to be drawn straight onto a 2D canvas, which is what the observer map does with it. */
 export interface ImageryTexture {
+  woodland?: import("./Woodland.js").WoodlandGrid
   source: CanvasImageSource
   width: number
   height: number

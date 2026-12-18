@@ -263,7 +263,8 @@
    "observerStand": {
     "acrossM": 0,
     "backM": 0.4
-   }
+   },
+   "localEdit": {"eastM":0,"northM":0,"matchSurvey":true}
   },
   {
    "id": "bulb",
@@ -297,7 +298,8 @@
    ],
    "lamp": {
     "lumens": 40
-   }
+   },
+   "localEdit": {"eastM":0.96,"northM":-1.06}
   },
   {
    "id": "oak",
@@ -315,7 +317,8 @@
     "widthM": 8,
     "lengthM": 8,
     "heightM": 10
-   }
+   },
+   "localEdit": {"eastM":14,"northM":-24,"matchSurvey":true}
   },
   {
    "id": "almond",
@@ -333,7 +336,8 @@
     "widthM": 5,
     "lengthM": 5,
     "heightM": 5
-   }
+   },
+   "localEdit": {"eastM":3,"northM":-38,"matchSurvey":true}
   }
  ],
  "milestones": [

@@ -1,4 +1,5 @@
 import type { Object3D } from "three"
+import { MeshRaycast } from "../MeshRaycast.js"
 
 /**
  * Loads one glTF/GLB file into a scene graph, importing the loader itself only the first time.
@@ -22,7 +23,10 @@ export async function loadGltfScene(url: string): Promise<Object3D> {
       url,
       // The file's movements travel with its scene, on Object3D's own `animations`: a body plays
       // them at the times its track states (see BodyKeyframe.motions).
-      gltf => resolve(Object.assign(gltf.scene, { animations: gltf.animations })),
+      gltf => {
+        MeshRaycast.installForModel(gltf.scene)
+        resolve(Object.assign(gltf.scene, { animations: gltf.animations }))
+      },
       undefined,
       // GLTFLoader reports failures as an ErrorEvent or an Error depending on where they happened
       // (network vs parse), and rejecting with a bare one of those loses the address entirely —

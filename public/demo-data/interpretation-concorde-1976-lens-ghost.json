@@ -1223,7 +1223,8 @@
      "altitudeM": 2929.17,
      "headingDeg": 108.49
     }
-   ]
+   ],
+   "localEdit": {"eastM":11.26,"northM":137.98}
   },
   {
    "id": "business-jet",
@@ -1242,7 +1243,8 @@
     "widthM": 10.8,
     "lengthM": 14.5,
     "heightM": 3.7
-   }
+   },
+   "localEdit": {"eastM":0,"northM":0}
   }
  ],
  "references": [

@@ -10,7 +10,7 @@ import type { SightingTime } from "../engine/model/Sighting.js"
 export class SceneryDates {
   /** The newest day (YYYY-MM-DD) any object taken from a survey says it was surveyed on, and what that object came from. */
   static newestSurvey(decor: readonly DecorObject[]): string | undefined {
-    return decor.filter(object => object.origin !== undefined).map(object => object.surveyedOn).filter((day): day is string => day !== undefined).sort().at(-1)
+    return decor.filter(object => object.origin !== undefined && !object.historicalCorrection).map(object => object.surveyedOn).filter((day): day is string => day !== undefined).sort().at(-1)
   }
 
   /**

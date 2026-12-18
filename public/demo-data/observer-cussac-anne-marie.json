@@ -120,7 +120,8 @@
     "widthM": 0.6,
     "lengthM": 80,
     "heightM": 1
-   }
+   },
+   "localEdit": {"eastM":11.6,"northM":7.3}
   },
   {
    "id": "haie-1",
@@ -143,7 +144,8 @@
    },
    "occludesSourceIds": [
     "boule"
-   ]
+   ],
+   "localEdit": {"eastM":-50.1,"northM":3.9,"matchSurvey":true}
   },
   {
    "id": "haie-1b",
@@ -166,7 +168,8 @@
    },
    "occludesSourceIds": [
     "boule"
-   ]
+   ],
+   "localEdit": {"eastM":-52.6,"northM":3.9,"matchSurvey":true}
   },
   {
    "id": "haie-2",
@@ -189,7 +192,8 @@
    },
    "occludesSourceIds": [
     "boule"
-   ]
+   ],
+   "localEdit": {"eastM":-51.6,"northM":9.7,"matchSurvey":true}
   },
   {
    "id": "haie-3",
@@ -212,7 +216,8 @@
    },
    "occludesSourceIds": [
     "boule"
-   ]
+   ],
+   "localEdit": {"eastM":-53.0,"northM":14.9,"matchSurvey":true}
   },
   {
    "id": "haie-4",
@@ -235,7 +240,8 @@
    },
    "occludesSourceIds": [
     "boule"
-   ]
+   ],
+   "localEdit": {"eastM":-55.8,"northM":25.4,"matchSurvey":true}
   },
   {
    "id": "haie-5",
@@ -258,7 +264,8 @@
    },
    "occludesSourceIds": [
     "boule"
-   ]
+   ],
+   "localEdit": {"eastM":-58.7,"northM":36.1,"matchSurvey":true}
   },
   {
    "id": "haie-6",
@@ -281,7 +288,8 @@
    },
    "occludesSourceIds": [
     "boule"
-   ]
+   ],
+   "localEdit": {"eastM":-60.9,"northM":44.5,"matchSurvey":true}
   },
   {
    "id": "haie-7",
@@ -304,7 +312,8 @@
    },
    "occludesSourceIds": [
     "boule"
-   ]
+   ],
+   "localEdit": {"eastM":-63.9,"northM":55.5,"matchSurvey":true}
   },
   {
    "id": "francois",
@@ -343,7 +352,8 @@
     "widthM": 1.8,
     "lengthM": 3.2,
     "heightM": 2.2
-   }
+   },
+   "localEdit": {"eastM":-134.8,"northM":106.6}
   },
   {
    "id": "vache-1",
@@ -364,7 +374,8 @@
    },
    "model": {
     "id": "irahulrajput-brown-cow"
-   }
+   },
+   "localEdit": {"eastM":28.2,"northM":-10.8}
   },
   {
    "id": "vache-2",
@@ -385,7 +396,8 @@
    },
    "model": {
     "id": "irahulrajput-brown-cow"
-   }
+   },
+   "localEdit": {"eastM":30.7,"northM":-18.5}
   },
   {
    "id": "vache-3",
@@ -406,7 +418,8 @@
    },
    "model": {
     "id": "irahulrajput-brown-cow"
-   }
+   },
+   "localEdit": {"eastM":22.7,"northM":-13.3}
   },
   {
    "id": "vache-4",
@@ -427,7 +440,8 @@
    },
    "model": {
     "id": "irahulrajput-brown-cow"
-   }
+   },
+   "localEdit": {"eastM":26.7,"northM":-30.3}
   },
   {
    "id": "vache-5",
@@ -448,7 +462,8 @@
    },
    "model": {
     "id": "irahulrajput-brown-cow"
-   }
+   },
+   "localEdit": {"eastM":18.6,"northM":-23.6}
   },
   {
    "id": "vache-6",
@@ -469,7 +484,8 @@
    },
    "model": {
     "id": "irahulrajput-brown-cow"
-   }
+   },
+   "localEdit": {"eastM":42.1,"northM":-27.3}
   },
   {
    "id": "vache-7",
@@ -490,7 +506,8 @@
    },
    "model": {
     "id": "irahulrajput-brown-cow"
-   }
+   },
+   "localEdit": {"eastM":42.0,"northM":-40.4}
   },
   {
    "id": "vache-8",
@@ -511,7 +528,8 @@
    },
    "model": {
     "id": "irahulrajput-brown-cow"
-   }
+   },
+   "localEdit": {"eastM":32.5,"northM":-35.8}
   },
   {
    "id": "vache-9",
@@ -532,7 +550,8 @@
    },
    "model": {
     "id": "irahulrajput-brown-cow"
-   }
+   },
+   "localEdit": {"eastM":29.4,"northM":-44.1}
   },
   {
    "id": "vache-10",
@@ -553,7 +572,8 @@
    },
    "model": {
     "id": "irahulrajput-brown-cow"
-   }
+   },
+   "localEdit": {"eastM":19.2,"northM":-31.3}
   },
   {
    "id": "medor",
@@ -574,7 +594,8 @@
    },
    "model": {
     "id": "neighbor-dog"
-   }
+   },
+   "localEdit": {"eastM":6.6,"northM":3.9}
   }
  ],
  "instrument": "eye",

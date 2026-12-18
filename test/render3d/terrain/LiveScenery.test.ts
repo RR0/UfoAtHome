@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { LiveScenery } from "../../../src/render3d/terrain/LiveScenery.js"
 import type { Surroundings, SurroundingsProvider } from "../../../src/render3d/terrain/SurroundingsProvider.js"
-import { fromSightingJson, type SightingRecordingJson } from "../../../src/engine/persistence/sightingJson.js"
+import { toSightingJson, fromSightingJson, type SightingRecordingJson } from "../../../src/engine/persistence/sightingJson.js"
 import { Scene } from "./Scene.js"
 
 const OAK = { eastM: 8.5, northM: 15.5, heightM: 13.8, widthM: 12.5 }
@@ -41,6 +41,40 @@ function recording(extra: Partial<SightingRecordingJson> = {}) {
 const kindName = (kind: string) => kind[0].toUpperCase() + kind.slice(1)
 
 describe("LiveScenery", () => {
+  it("replays additions, edits and exclusions independently of a survey snapshot", async () => {
+    const sighting = recording()
+    const survey = new FakeSurvey(Scene.of([OAK, BEECH], [HOUSE]))
+    await LiveScenery.plant(sighting, async () => survey, kindName)
+    const [oak, beech, house] = sighting.decor
+    const edited = { ...house, floors: 7, localEdit: { eastM: house.eastM, northM: house.northM } }
+    const added = { ...oak, origin: undefined, id: "own", eastM: 65, localEdit: { eastM: 65, northM: 0 } }
+    sighting.decorRemovals = [oak]
+    sighting.decor = [edited, added, beech]
+    const json = toSightingJson(sighting)
+    LiveScenery.strip(json as unknown as Record<string, unknown>, LiveScenery.unchanged(sighting))
+    const restored = fromSightingJson(JSON.parse(JSON.stringify(json)))
+    await LiveScenery.plant(restored, async () => survey, kindName)
+    expect(restored.decor.map(o => o.id)).toEqual([house.id, "own", beech.id])
+    expect(restored.decor[0].floors).toBe(7)
+  })
+
+  it("keeps historical changes through a live export and another provider's survey", async () => {
+    const sighting = recording()
+    await LiveScenery.plant(sighting, async () => new FakeSurvey(Scene.of([OAK, BEECH], [])), kindName)
+    const first = sighting.decor[0]
+    const corrected = { ...first, origin: "older-provider", id: "archive-tree", historicalCorrection: { date: "2012-06-29", source: "Photo" } }
+    sighting.decor[0] = corrected
+    LiveScenery.remember(sighting.decor)
+    const json = toSightingJson(sighting)
+    LiveScenery.strip(json as unknown as Record<string, unknown>, LiveScenery.unchanged(sighting))
+    expect(json.decor).toHaveLength(1)
+    const restored = fromSightingJson(JSON.parse(JSON.stringify(json)))
+    await LiveScenery.plant(restored, async () => new FakeSurvey(Scene.of([OAK, BEECH], [])), kindName)
+    expect(restored.decor).toHaveLength(2)
+    expect(restored.decor[0]).toMatchObject(corrected)
+    expect(restored.decor[1].eastM).toBe(BEECH.eastM)
+  })
+
   it("asks the survey the recording names round its place, and puts what it gives after what the recording states", async () => {
     const sighting = recording({ decor: [{ id: "van", kind: "vehicle", eastM: 0, northM: 0, headingDeg: 0, lit: false }] } as unknown as Partial<SightingRecordingJson>)
     const survey = new FakeSurvey(Scene.of([OAK, BEECH], [HOUSE]))

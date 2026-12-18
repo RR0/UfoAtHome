@@ -1,7 +1,8 @@
 import { RollingTerrain } from "../../../src/render3d/terrain/RollingTerrain.js"
 import { localMetersToGeo } from "../../../src/render3d/terrain/GeoProjection.js"
 import { describe, expect, it } from "vitest"
-import type { MeshLambertMaterial } from "three"
+import { ShaderChunk, type MeshLambertMaterial } from "three"
+import { CutoutCoverage } from "../../../src/render3d/CutoutCoverage.js"
 import { buildTerrainMesh } from "../../../src/render3d/terrain/TerrainMeshBuilder.js"
 import type { ElevationGrid, ElevationProvider } from "../../../src/render3d/terrain/ElevationProvider.js"
 import type { ImageryProvider, ImageryTexture } from "../../../src/render3d/terrain/ImageryProvider.js"
@@ -54,6 +55,18 @@ class BlankImagery implements ImageryProvider {
 const providers = { elevation: new FlatElevation(), imagery: new BlankImagery() }
 
 describe("buildTerrainMesh", () => {
+  it("keeps the far ring opening independent of foliage mip coverage", async () => {
+    CutoutCoverage.install()
+    const { mesh } = await buildTerrainMesh(OBSERVER_LAT, OBSERVER_LNG, providers, 30000, undefined, { innerM: 600 })
+    const material = mesh.material as MeshLambertMaterial
+    expect(material.defines).toHaveProperty("TERRAIN_COVERAGE")
+    expect(ShaderChunk.alphatest_fragment).toContain("! defined( TERRAIN_COVERAGE )")
+    expect(ShaderChunk.alphatest_fragment).toContain("diffuseColor.a = min( 1.0,")
+    const colors = mesh.geometry.getAttribute("color")
+    expect(colors.getW(Math.floor(colors.count / 2))).toBe(0)
+    expect(colors.getW(Math.floor(colors.count / 2) + 10)).toBe(1)
+  })
+
   it("reads the photograph at the coordinates each vertex really has, not across whatever came back", async () => {
     // BlankImagery returns three times the span it was asked for, which is what a tiled provider
     // does. The patch must therefore use the middle third of the image and leave the rest alone:

@@ -347,6 +347,17 @@ export const html = `
       <div id="decor-parameters" class="decor-parameters"></div>
       <!-- Lit, lamps, and where the observer sits: drawn the same way, after the properties of the kind. -->
       <div id="decor-state" class="decor-parameters"></div>
+      <details id="decor-history">
+        <summary></summary>
+        <p></p>
+        <div class="decor-parameters">
+          <label><span></span><input id="decor-history-date" type="text" maxlength="10"/></label>
+          <label><span></span><input id="decor-history-source" type="text"/></label>
+          <label><span></span><input id="decor-history-source-date" type="text" maxlength="10"/></label>
+          <button type="button" id="decor-history-save"></button>
+          <button type="button" id="decor-history-remove" hidden></button>
+        </div>
+      </details>
     </div>
     <!-- The scenery the editor takes, by itself, from a survey of the place (see SurroundingsPlanter): a choice of the survey it is taken from, or none (the first of the registry by default,
          and kept by the browser, since asking sends the place to a service), and what it says of what it took: how many trees, buildings, bridges
@@ -363,6 +374,11 @@ export const html = `
       <label id="scenery-radius-row"><span id="label-scenery-radius"></span> <rr0-input-quantity unit="m"><input type="number" id="scenery-radius" min="20" max="3000" step="10" value="100"/></rr0-input-quantity></label>
       <button id="scenery-file-link" type="button" class="source-file-link" hidden></button></span>
       <span id="scenery-status" role="status" aria-live="polite"></span>
+      <div id="decor-removed" hidden>
+        <label><span></span> <select></select></label>
+        <button type="button"></button>
+      </div>
+      <span id="woodland-status" role="status" aria-live="polite" hidden></span>
       <span id="scenery-warning" class="scenery-warning" role="alert" hidden></span>
     </div>
   </div>
@@ -1797,6 +1813,15 @@ select.weather-field:disabled {
    trailing after them on whatever horizontal space happens to be left. */
 /* The properties a kind publishes (see DecorParameterSets, ParameterForm): groups side by side, their fields
    wrapping inside, with room between a unit and the next field. */
+#decor-history { flex-basis: 100%; min-width: 0; }
+#decor-removed { flex-basis: 100%; min-width: 0; }
+#decor-removed select { max-width: 100%; }
+#decor-history summary { cursor: pointer; overflow-wrap: anywhere; }
+#decor-history p { font-size: .9em; max-width: 65ch; }
+#decor-history label { display: grid; gap: .25em; min-width: 0; }
+#decor-history label:nth-child(2) { flex: 1 1 15em; }
+#decor-history input { min-width: 0; width: 100%; box-sizing: border-box; }
+#decor-history .decor-parameters { align-items: end; }
 .decor-parameters {
   flex-basis: 100%;
   min-width: 0;
@@ -2252,7 +2277,7 @@ ${SightingHypotheses.CSS}
   background: light-dark(#eef, #3a3d46);
 }
 ${MessageStyle.rules(
-  ["#scenery-status", ".apparent-size", ".place-status", ".ground-elevation", ".weather-source", ".file-note", ".snapshot-note", ".snapshot-group-state", "#observer-identity-hint", "#narrative-status", "#cloud-status", "#body-key-note", "#body-editor .body-intro", ".launch-intro", ".cloud-panel > p", ".cloud-panel details > p"],
+  ["#scenery-status", "#woodland-status", ".apparent-size", ".place-status", ".ground-elevation", ".weather-source", ".file-note", ".snapshot-note", ".snapshot-group-state", "#observer-identity-hint", "#narrative-status", "#cloud-status", "#body-key-note", "#body-editor .body-intro", ".launch-intro", ".cloud-panel > p", ".cloud-panel details > p"],
   [".scenery-warning"],
   ["#narrative-status.error", ".reference-failure", ".save-refused"]
 )}

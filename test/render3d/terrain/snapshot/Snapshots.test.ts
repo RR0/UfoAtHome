@@ -161,6 +161,17 @@ describe("SnapshotTerrain", () => {
     imagery: { attribution: "live", getImageryTexture: vi.fn(async () => { throw new Error("asked live") }) }
   })
 
+  it("keeps a standalone survey when the imagery is live", () => {
+    const sources = live()
+    const woodland = { ...SILLY, cellM: 10, year: 2020, source: "survey", rows: ["64"] }
+    expect(SnapshotGroups.isEmpty({ woodland })).toBe(false)
+    const providers = SnapshotTerrain.providers({ woodland }, undefined, sources)
+    expect(providers.woodland).toBe(woodland)
+    expect(providers.imagery).toBe(sources.imagery)
+    expect(providers.patches).toBeUndefined()
+    expect(SnapshotTerrain.providers({ live: true, woodland }, undefined, sources)).toBe(sources)
+  })
+
   it("is the live sources themselves when nothing of the ground is frozen", () => {
     const sources = live()
     expect(SnapshotTerrain.providers(undefined, undefined, sources)).toBe(sources)

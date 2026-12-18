@@ -1,3 +1,4 @@
+import { DecorEdits } from "../../engine/model/DecorEdits.js"
 import type { DecorObject } from "../../engine/model/Decor.js"
 import type { Surroundings } from "./SurroundingsProvider.js"
 import { TrafficSignals } from "../../engine/model/LightRig.js"
@@ -8,6 +9,7 @@ export type SurveyedKind = "tree" | "building" | "bridge" | "wire" | "streetligh
 export interface SurveyedDecorOptions {
   /** What the recording already has that no survey brought: what the author placed. Nothing of a kind is brought where it holds one of that kind. */
   kept: readonly DecorObject[]
+  removed?: readonly DecorObject[]
   /**
    * What a survey brought already, that a survey of more of the same ground adds to (see SurroundingsPlanter.walked): it holds no kind back, but no
    * id or name of it is given again, and the numbering goes on from it.
@@ -32,6 +34,11 @@ export interface SurveyedDecorResult {
  * the same survey must give the same objects whichever of them asks.
  */
 export class SurveyedDecor {
+  /** A correction keeps its original survey attribution, but is now part of the author's account. */
+  static replaceable(object: DecorObject): boolean {
+    return DecorEdits.surveyed(object)
+  }
+
   /** A building about three metres a floor, the common height of one. */
   private static readonly FLOOR_HEIGHT_M = 3
   /** How long the bands of a crossing are along the road: the French minimum in town. */
@@ -39,13 +46,14 @@ export class SurveyedDecor {
 
   static of(providerId: string, found: Surroundings, options: SurveyedDecorOptions): SurveyedDecorResult {
     const { kept } = options
-    const has = (kind: SurveyedKind): boolean => kept.some(object => object.kind === kind)
+    const has = (kind: SurveyedKind): boolean => kept.some(object => object.kind === kind && !object.historicalCorrection && !object.localEdit)
     const hand = {
       tree: has("tree"), building: has("building"), bridge: has("bridge"), wire: has("wire"), streetlight: has("streetlight"),
       trafficlight: has("trafficlight"), crossing: has("crossing"), roadsign: has("roadsign")
     }
     const already = [...kept, ...(options.others ?? [])]
-    const taken = new Set(already.map(object => object.id))
+    // Let stable survey ids match their corrected objects before allocating suffixes.
+    const taken = new Set(already.filter(object => !object.historicalCorrection && !object.localEdit).map(object => object.id))
     // Named after what it is and where it stands, to the metre: the same survey asked again (by a recording that asks its scenery live, see
     // LiveScenery) gives each object the id it had, whatever else the survey gained or lost meanwhile, and what the recording says of it
     // (an event, a building the witness stands in) still finds it. Two of a kind within a metre are told apart by a number.
@@ -163,6 +171,7 @@ export class SurveyedDecor {
         })
       }
     }
-    return { planted, handPlaced: Object.values(hand).some(Boolean) }
+    const fresh = DecorEdits.filter(planted, kept, options.removed)
+    return { planted: fresh, handPlaced: Object.values(hand).some(Boolean) }
   }
 }

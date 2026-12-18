@@ -2,6 +2,11 @@
 import { TerrainCoverage } from "./TerrainCoverage.js"
 import { RollingTerrain } from "./RollingTerrain.js"
 import { GrassDetail } from "./GrassDetail.js"
+import { addMicrorelief } from "./TerrainMicrorelief.js"
+import { woodlandAt, type WoodlandGrid } from "./Woodland.js"
+import { registerCanopy } from "./AutomaticCanopy.js"
+import { addRidgeCanopy, buildCanopySteps } from "./RidgeCanopy.js"
+import { installTerrainSurfaceDetail } from "./TerrainSurfaceDetail.js"
 import { AerialFog } from "../AerialFog.js"
 import { BufferAttribute, BufferGeometry, CanvasTexture, Color, Mesh, MeshLambertMaterial, SRGBColorSpace } from "three"
 import type { ElevationHints, ElevationProvider } from "./ElevationProvider.js"
@@ -131,7 +136,14 @@ export interface FarRingOptions {
 export async function buildTerrainMesh(
   observerLat: number,
   observerLng: number,
-  providers: { elevation: ElevationProvider; imagery: ImageryProvider; water?: WaterProvider },
+  providers: {
+    elevation: ElevationProvider
+    imagery: ImageryProvider
+    water?: WaterProvider
+    woodland?: WoodlandGrid
+    /** True only for a fully documented wooded footprint in local metres around this observer. */
+    confirmedWoodland?: (east: number, south: number, radius: number) => boolean
+  },
   radiusM: number = DEFAULT_RADIUS_M,
   hints?: ElevationHints,
   ring?: FarRingOptions
@@ -285,8 +297,13 @@ export async function buildTerrainMesh(
     // actually hiding was the scenery.
   })
 
+  // The ring cuts its opening from vertex alpha, not from the photo.
+  // CutoutCoverage must not amplify this mask at grazing angles.
+  material.defines = { ...material.defines, TERRAIN_COVERAGE: "" }
+
   // The grass is a grain seen within metres; the ring is kilometres off.
   if (!ring) GrassDetail.install(material)
+  installTerrainSurfaceDetail(material)
   // Seen from above, the air lays over this ground mostly the light of the ground round it (see AerialFog.ground).
   const imageryWestEast = geoToLocalMeters(observerLat, imageryTexture.bounds.east, observerLat, imageryTexture.bounds.west).x
   AerialFog.ground(material, Math.abs(imageryWestEast) / IMAGERY_RESOLUTION)
@@ -296,11 +313,37 @@ export async function buildTerrainMesh(
   TerrainCoverage.register(mesh, radiusM)
   mesh.receiveShadow = !ring
   mesh.castShadow = !ring
+  const prepareCanopy = () => {
+    const grid = providers.woodland ?? imageryTexture.woodland
+    if ((!grid && !providers.confirmedWoodland) || typeof location === "undefined") return
+    const params = new URLSearchParams(location.search)
+    const mode = params.get("ridge")
+    if (mode === "0") return
+    const slopes = params.get("slopes") !== "0" && (mode !== "1" || params.get("slopes") === "1")
+    if (ring && (!grid || !slopes)) return
+    const build = () => {
+      const confirmed = grid ? woodlandAt(grid, observerLat, observerLng) : providers.confirmedWoodland
+      if (!confirmed) return
+      const distant = ring && grid ? {
+        ...geoToLocalMeters(grid.lat, grid.lng, observerLat, observerLng),
+        half: grid.cellM * grid.rows.length / 2, inner: ring.innerM, texelM: Math.abs(imageryWestEast) / IMAGERY_RESOLUTION
+      } : undefined
+      return mode === "1" ? addRidgeCanopy(mesh, radiusM, confirmed, slopes, distant)
+        : buildCanopySteps(mesh, radiusM, confirmed, slopes, distant)
+    }
+    if (mode === "1") build()
+    else if (grid) registerCanopy(mesh, grid, observerLat, observerLng, radiusM, ring?.innerM ?? 0, build)
+  }
+  if (ring) prepareCanopy()
   if (!curved && Number.isFinite(centreElevation)) {
     const moving = hints?.route?.some(point => {
       const { x, z } = geoToLocalMeters(point.lat, point.lng, observerLat, observerLng)
       return Math.hypot(x, z) > radiusM * 2 / 3
     }) ?? false
+    if (!moving && !ring) prepareCanopy()
+    if (!moving && !ring && typeof location !== "undefined" && new URLSearchParams(location.search).get("microrelief") === "1") {
+      addMicrorelief(mesh, imageryTexture.source, radiusM)
+    }
     RollingTerrain.register(mesh, {
       lat: observerLat, lng: observerLng, radius: radiusM, elevation: centreElevation, imagery: imageryTexture.bounds
     }, moving)

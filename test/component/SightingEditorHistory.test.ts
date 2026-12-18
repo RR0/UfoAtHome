@@ -3,6 +3,7 @@ import { register, ELEMENT_NAME } from "../../src/component/SightingEditorElemen
 import type { SightingEditorElement } from "../../src/component/SightingEditorElement.js"
 import type { WeatherProvider } from "../../src/engine/weather/WeatherProvider.js"
 import type { Surroundings, SurroundingsProvider } from "../../src/render3d/terrain/SurroundingsProvider.js"
+import * as woodland from "../../src/render3d/terrain/snapshot/WoodlandSnapshot.js"
 import { Scene } from "../render3d/terrain/Scene.js"
 
 register()
@@ -260,6 +261,52 @@ function openEnvironment(element: SightingEditorElement): void {
   tab.click()
 }
 
+describe("historical scenery", () => {
+  it("can restore a deleted adopted way after saving and reopening", async () => {
+    const element = await mount()
+    const road = { id: "route-1", kind: "road" as const, title: "Road", wayId: "osm-17", eastM: 2, northM: 4, headingDeg: 0, lit: false }
+    element.sightingData = { ...element.sightingData, decor: [road] }
+    openEnvironment(element)
+    const root = element.shadowRoot!
+    ;(root.getElementById("delete-decor") as HTMLButtonElement).click()
+    expect(element.sightingData.decor).toHaveLength(0)
+    expect(element.sightingData.decorRemovals?.[0].wayId).toBe("osm-17")
+    element.sightingData = JSON.parse(JSON.stringify(element.sightingData))
+    expect(root.getElementById("decor-removed")!.hidden).toBe(false)
+    root.querySelector<HTMLButtonElement>("#decor-removed button")!.click()
+    expect(element.sightingData.decor![0]).toMatchObject(road)
+    expect(element.sightingData.decorRemovals).toBeUndefined()
+  })
+
+  it("dates and sources the selected object, reloads it and can release it", async () => {
+    const element = await mount()
+    openEnvironment(element)
+    addBuildings(element, 1)
+    const root = element.shadowRoot!
+    const input = (id: string) => root.getElementById("decor-history-" + id) as HTMLInputElement
+    const save = () => input("save").click()
+    input("date").value = "2012-02-30"
+    input("source").value = "Site photograph"
+    save()
+    expect(element.sightingData.decor![0].historicalCorrection).toBeUndefined()
+    input("date").value = "2012-06"
+    input("source-date").value = "2026-12-03"
+    input("source").value = "  "
+    save()
+    expect(element.sightingData.decor![0].historicalCorrection).toBeUndefined()
+    input("source").value = "Site photograph"
+    save()
+    const saved = { date: "2012-06", source: "Site photograph", sourceDate: "2026-12-03" }
+    expect(element.sightingData.decor![0].historicalCorrection).toEqual(saved)
+    element.sightingData = JSON.parse(JSON.stringify(element.sightingData))
+    expect(element.sightingData.decor![0].historicalCorrection).toEqual(saved)
+    expect(input("source").value).toBe(saved.source)
+    input("remove").click()
+    expect(element.sightingData.decor![0].historicalCorrection).toBeUndefined()
+    expect(element.sightingData.decor).toHaveLength(1)
+  })
+})
+
 describe("deleting scenery", () => {
   it("deletes at once from the bin, with nothing asked, and undo puts it back", async () => {
     const element = await mount()
@@ -383,6 +430,38 @@ describe("the scenery taken from a survey of the place", () => {
     [{ eastM: 8.5, northM: 15.5, heightM: 13.8, widthM: 12.5 }, { eastM: -53, northM: -55.5, heightM: 19.9, widthM: 15.1 }],
     [{ eastM: 30, northM: -12, widthM: 14, lengthM: 8, heightM: 7.4, headingDeg: 40 }]
   )
+
+  it("stores dated canopy alongside the local survey and discards late answers after None", async () => {
+    const grid = { lat: 49.1049, lng: -1.0754, cellM: 10, year: 2017, source: "Sentinel-2 2017", rows: ["64"] }
+    const fetch = vi.spyOn(woodland, "freezeWoodland").mockResolvedValue([grid])
+    const key = "rr0-sighting-editor.surroundings"
+    localStorage.removeItem(key)
+    try {
+      const element = await mount()
+      element.surroundingsProvider = surveyOf(FOUND)
+      const shadow = element.shadowRoot!
+      const select = shadow.getElementById("scenery-source") as HTMLSelectElement
+      await waitFor(() => select.options.length > 1)
+      placeAt(element, "49.1049", "-1.0754")
+      await waitFor(() => !!element.sightingData.snapshots?.woodland)
+      expect(element.sightingData.snapshots?.woodland).toMatchObject(grid)
+      expect(shadow.getElementById("woodland-status")!.textContent).toContain(grid.source)
+      expect(fetch.mock.calls[0][0]).toEqual([{ lat: grid.lat, lng: grid.lng, radiusM: 900 }])
+      let release!: () => void
+      fetch.mockImplementationOnce(() => new Promise(resolve => { release = () => resolve([grid]) }))
+      select.value = "ign-bd-topo"
+      select.dispatchEvent(new Event("change"))
+      await waitFor(() => !!release)
+      select.value = "none"
+      select.dispatchEvent(new Event("change"))
+      release()
+      await new Promise(resolve => setTimeout(resolve, 10))
+      expect(element.sightingData.snapshots?.woodland).toBeUndefined()
+    } finally {
+      fetch.mockRestore()
+      localStorage.removeItem(key)
+    }
+  })
 
   it("puts the trees and buildings of the place into the scenery when the author gives the recording a place, without being asked, and undo takes them away", async () => {
     const element = await mount()

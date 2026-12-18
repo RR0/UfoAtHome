@@ -465,7 +465,11 @@ export class SnapshotsPanel {
       MessageStyle.show(this.note, this.messages.snapshotTaking.replaceAll("{group}", groupName).replaceAll("{done}", String(done)).replaceAll("{of}", String(of))))
     MessageStyle.show(this.note, undefined)
     if (!annex) return false
-    snapshots[name] = { src: this.place(name, snapshots[name]?.src, base, annex.bytes), takenOn: annex.takenOn, attribution: annex.attribution }
+    const observationYear = this.host.sighting().event.time?.year ?? null
+    const old = snapshots.imagery
+    const woodland = name === "imagery" && old?.woodland && old.src &&
+      await this.fits("imagery", { ...old, src: old.src }, plan) ? old.woodland : undefined
+    snapshots[name] = { ...(name === "imagery" && { woodland, observationYear }), src: this.place(name, snapshots[name]?.src, base, annex.bytes), takenOn: annex.takenOn, attribution: annex.attribution }
     return true
   }
 
@@ -493,6 +497,8 @@ export class SnapshotsPanel {
   /** Whether the annex of a group was taken for the patches the recording plays through now: a moved place or track is another ground. */
   private async fits(name: SnapshotGroupName, group: HeldGroup, plan: readonly SnapshotPatch[]): Promise<boolean> {
     try {
+      const year = this.host.sighting().snapshots?.imagery?.observationYear
+      if (name === "imagery" && year !== undefined && year !== (this.host.sighting().event.time?.year ?? null)) return false
       const address = this.address(group.src)
       const patches = group.src.endsWith(".zip")
         ? (JSON.parse(new TextDecoder().decode((await SnapshotAnnexes.zip(address))["index.json"])) as { patches: SnapshotPatch[] }).patches

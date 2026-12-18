@@ -4661,7 +4661,8 @@
         {
           "t": 75000
         }
-      ]
+      ],
+     "localEdit": {"eastM":-561.4,"northM":-936.4}
     },
     {
       "id": "dynamite-shack",
@@ -4680,7 +4681,8 @@
         "widthM": 3,
         "lengthM": 2.4,
         "heightM": 2.2
-      }
+      },
+     "localEdit": {"eastM":-635,"northM":-988.7,"matchSurvey":true}
     },
     {
       "id": "greasewood-burnt-1",
@@ -4704,7 +4706,8 @@
       },
       "modelParameters": {
         "barkColor": "#2a2522"
-      }
+      },
+     "localEdit": {"eastM":-570.89,"northM":-965.08}
     },
     {
       "id": "greasewood-burnt-2",
@@ -4728,7 +4731,8 @@
       },
       "modelParameters": {
         "barkColor": "#2a2522"
-      }
+      },
+     "localEdit": {"eastM":-572.33,"northM":-965.51}
     },
     {
       "id": "greasewood-burnt-3",
@@ -4752,7 +4756,8 @@
       },
       "modelParameters": {
         "barkColor": "#2a2522"
-      }
+      },
+     "localEdit": {"eastM":-571.76,"northM":-966.57}
     },
     {
       "id": "greasewood-burnt-4",
@@ -4776,7 +4781,8 @@
       },
       "modelParameters": {
         "barkColor": "#2a2522"
-      }
+      },
+     "localEdit": {"eastM":-568.23,"northM":-964.77}
     },
     {
       "id": "greasewood-1",
@@ -4797,7 +4803,8 @@
       "headingDeg": 138,
       "model": {
         "id": "plantcatalog-rosemary-willow-summer-7"
-      }
+      },
+     "localEdit": {"eastM":-596.39,"northM":-986.02}
     },
     {
       "id": "greasewood-2",
@@ -4818,7 +4825,8 @@
       "headingDeg": 275,
       "model": {
         "id": "plantcatalog-rosemary-willow-summer-27"
-      }
+      },
+     "localEdit": {"eastM":-606.1,"northM":-966.95}
     },
     {
       "id": "greasewood-3",
@@ -4839,7 +4847,8 @@
       "headingDeg": 52,
       "model": {
         "id": "plantcatalog-rosemary-willow-summer-7"
-      }
+      },
+     "localEdit": {"eastM":-562.83,"northM":-934.72}
     },
     {
       "id": "greasewood-4",
@@ -4860,7 +4869,8 @@
       "headingDeg": 190,
       "model": {
         "id": "plantcatalog-rosemary-willow-summer-27"
-      }
+      },
+     "localEdit": {"eastM":-576.41,"northM":-933.48}
     },
     {
       "id": "greasewood-5",
@@ -4881,7 +4891,8 @@
       "headingDeg": 328,
       "model": {
         "id": "plantcatalog-rosemary-willow-summer-7"
-      }
+      },
+     "localEdit": {"eastM":-549.47,"northM":-950.36}
     },
     {
       "id": "greasewood-6",
@@ -4902,7 +4913,8 @@
       "headingDeg": 105,
       "model": {
         "id": "plantcatalog-rosemary-willow-summer-27"
-      }
+      },
+     "localEdit": {"eastM":-542.66,"northM":-946.55}
     },
     {
       "id": "greasewood-7",
@@ -4923,7 +4935,8 @@
       "headingDeg": 242,
       "model": {
         "id": "plantcatalog-rosemary-willow-summer-7"
-      }
+      },
+     "localEdit": {"eastM":-584.52,"northM":-986.52}
     },
     {
       "id": "greasewood-8",
@@ -4944,7 +4957,8 @@
       "headingDeg": 20,
       "model": {
         "id": "plantcatalog-rosemary-willow-summer-27"
-      }
+      },
+     "localEdit": {"eastM":-559.02,"northM":-979.35}
     },
     {
       "id": "greasewood-9",
@@ -4965,7 +4979,8 @@
       "headingDeg": 158,
       "model": {
         "id": "plantcatalog-rosemary-willow-summer-7"
-      }
+      },
+     "localEdit": {"eastM":-581.38,"northM":-967.97}
     },
     {
       "id": "greasewood-10",
@@ -4986,7 +5001,8 @@
       "headingDeg": 295,
       "model": {
         "id": "plantcatalog-rosemary-willow-summer-27"
-      }
+      },
+     "localEdit": {"eastM":-544.57,"northM":-992.81}
     },
     {
       "id": "greasewood-11",
@@ -5007,7 +5023,8 @@
       "headingDeg": 72,
       "model": {
         "id": "plantcatalog-rosemary-willow-summer-7"
-      }
+      },
+     "localEdit": {"eastM":-588.14,"northM":-966.32}
     },
     {
       "id": "greasewood-12",
@@ -5028,7 +5045,8 @@
       "headingDeg": 210,
       "model": {
         "id": "plantcatalog-rosemary-willow-summer-27"
-      }
+      },
+     "localEdit": {"eastM":-561.89,"northM":-952.31}
     },
     {
       "id": "greasewood-13",
@@ -5049,7 +5067,8 @@
       "headingDeg": 348,
       "model": {
         "id": "plantcatalog-rosemary-willow-summer-7"
-      }
+      },
+     "localEdit": {"eastM":-561.89,"northM":-959.66}
     },
     {
       "id": "greasewood-14",
@@ -5070,7 +5089,8 @@
       "headingDeg": 125,
       "model": {
         "id": "plantcatalog-rosemary-willow-summer-27"
-      }
+      },
+     "localEdit": {"eastM":-551.66,"northM":-971.65}
     }
   ],
   "weatherSource": {

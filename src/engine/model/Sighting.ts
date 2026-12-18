@@ -516,6 +516,8 @@ export class Sighting {
    * annexes beside the recording's file — see Snapshots. Absent is every group asked for live, as every recording made before this did.
    */
   snapshots?: Snapshots
+  /** Removed survey objects and adopted roads. Kept outside the snapshot for matching and restoration. */
+  decorRemovals?: DecorObject[]
 
   /** The modules it needs to be drawn as it was made (a catalogue its models come from), by the address of each one's manifest: see
    * SightingRecordingJson.modules. */

@@ -313,38 +313,6 @@
    }
   }
  ],
- "roads": [
-  {
-   "id": "main-road",
-   "surface": "paved",
-   "widthM": 7,
-   "path": [
-    {
-     "eastM": -300,
-     "northM": 6
-    },
-    {
-     "eastM": 800,
-     "northM": 6
-    }
-   ]
-  },
-  {
-   "id": "side-road",
-   "surface": "paved",
-   "widthM": 5,
-   "path": [
-    {
-     "eastM": 30,
-     "northM": 6
-    },
-    {
-     "eastM": 30,
-     "northM": 400
-    }
-   ]
-  }
- ],
  "decor": [
   {
    "id": "signal-near",
@@ -412,7 +380,8 @@
       "phase": 0.5
      }
     }
-   ]
+   ],
+   "localEdit": {"eastM":26,"northM":2,"matchSurvey":true}
   },
   {
    "id": "signal-far",
@@ -479,7 +448,8 @@
       "dutyCycle": 0.455556
      }
     }
-   ]
+   ],
+   "localEdit": {"eastM":34,"northM":10,"matchSurvey":true}
   },
   {
    "id": "lamp-1",
@@ -496,7 +466,8 @@
    "lamp": {
     "lumens": 10000,
     "colorTemperatureK": 4000
-   }
+   },
+   "localEdit": {"eastM":15,"northM":11,"matchSurvey":true}
   },
   {
    "id": "lamp-2",
@@ -513,7 +484,8 @@
    "lamp": {
     "lumens": 10000,
     "colorTemperatureK": 4000
-   }
+   },
+   "localEdit": {"eastM":45,"northM":11,"matchSurvey":true}
   },
   {
    "id": "lamp-3",
@@ -530,7 +502,8 @@
    "lamp": {
     "lumens": 10000,
     "colorTemperatureK": 4000
-   }
+   },
+   "localEdit": {"eastM":75,"northM":11,"matchSurvey":true}
   },
   {
    "id": "lamp-4",
@@ -547,7 +520,8 @@
    "lamp": {
     "lumens": 10000,
     "colorTemperatureK": 4000
-   }
+   },
+   "localEdit": {"eastM":105,"northM":11,"matchSurvey":true}
   },
   {
    "id": "lamp-5",
@@ -564,7 +538,8 @@
    "lamp": {
     "lumens": 10000,
     "colorTemperatureK": 4000
-   }
+   },
+   "localEdit": {"eastM":135,"northM":11,"matchSurvey":true}
   },
   {
    "id": "car",
@@ -662,8 +637,11 @@
      "northM": 7.8,
      "headingDeg": 270
     }
-   ]
-  }
+   ],
+   "localEdit": {"eastM":230,"northM":7.8}
+  },
+  {"id":"main-road","kind":"road","eastM":-300,"northM":6,"path":[{"eastM":-300,"northM":6},{"eastM":800,"northM":6}],"surface":"paved","sizeM":{"widthM":7},"localEdit":{"eastM":-300,"northM":6}},
+  {"id":"side-road","kind":"road","eastM":30,"northM":6,"path":[{"eastM":30,"northM":6},{"eastM":30,"northM":400}],"surface":"paved","sizeM":{"widthM":5},"localEdit":{"eastM":30,"northM":6}}
  ],
  "lens": {
   "glass": "window"

@@ -35,6 +35,7 @@ class FakeSurvey implements SurroundingsProvider {
 
 /** The editor a planter stands in, reduced to what it reads and writes. */
 class FakeEditor {
+  removed: DecorObject[] = []
   decor: DecorObject[] = []
   sources: RecordingSource[] = []
   readonly status = document.createElement("span")
@@ -53,6 +54,7 @@ class FakeEditor {
       track: () => this.path,
       centre: () => PLACE,
       decor: () => this.decor,
+      removed: () => this.removed,
       setDecor: decor => { this.decor = decor },
       kindName: kind => kind,
       cite: source => { this.sources.push(source) },
@@ -70,6 +72,52 @@ class FakeEditor {
 const PLACE = { lat: 49.1049, lng: -1.0754 }
 
 describe("SurroundingsPlanter", () => {
+  it("replaces only the untouched objects after edits, additions and deletions", async () => {
+    const editor = new FakeEditor()
+    const survey = new FakeSurvey(Scene.of([OAK, BEECH], [HOUSE]))
+    const planter = editor.planter(survey)
+    await planter.survey(PLACE.lat, PLACE.lng)
+    const [oak, , house] = editor.decor
+    const edited = { ...house, floors: 8, localEdit: { eastM: house.eastM, northM: house.northM } }
+    const added = { ...oak, origin: undefined, id: "added", eastM: 10, localEdit: { eastM: 10, northM: 0 } }
+    editor.removed = [oak]
+    editor.decor = [added, edited]
+    await planter.survey(PLACE.lat, PLACE.lng)
+    expect(editor.decor).toEqual([added, edited, expect.objectContaining({ eastM: BEECH.eastM })])
+  })
+
+  it("does not suppress a surveyed tree at the starting point of a historical addition", async () => {
+    const editor = new FakeEditor()
+    const planter = editor.planter(new FakeSurvey(Scene.of([OAK], [])))
+    await planter.survey(PLACE.lat, PLACE.lng)
+    const [oak] = editor.decor
+    const added = { ...oak, origin: undefined, id: "own", eastM: 32,
+      localEdit: { eastM: OAK.eastM, northM: OAK.northM }, historicalCorrection: { date: "2012", source: "Photo" } }
+    editor.decor = [added]
+    await planter.survey(PLACE.lat, PLACE.lng)
+    expect(editor.decor).toEqual([added, expect.objectContaining({ id: oak.id, eastM: oak.eastM, northM: oak.northM })])
+  })
+
+  it("keeps a corrected tree while refreshing other trees and removing survey-only objects", async () => {
+    const editor = new FakeEditor()
+    const survey = new FakeSurvey(Scene.of([OAK], [HOUSE]))
+    const planter = editor.planter(survey)
+    await planter.survey(PLACE.lat, PLACE.lng)
+    const corrected = { ...editor.decor[0], eastM: 27, historicalCorrection: {
+      date: "2012", source: "Field notes", surveyPosition: { eastM: OAK.eastM, northM: OAK.northM }
+    } }
+    editor.decor = [corrected, ...editor.decor.slice(1)]
+    survey.answer = Scene.of([BEECH, OAK], [])
+    await planter.survey(PLACE.lat, PLACE.lng)
+    expect(editor.decor).toHaveLength(2)
+    expect(editor.decor[0]).toEqual(corrected)
+    expect(editor.decor[1].eastM).toBe(BEECH.eastM)
+    await planter.survey(PLACE.lat, PLACE.lng)
+    expect(editor.decor).toHaveLength(2)
+    planter.withdraw()
+    expect(editor.decor).toEqual([corrected])
+  })
+
   it("puts the trees and the buildings of the survey at their measured place, height and width, and says which survey", async () => {
     const editor = new FakeEditor()
     await editor.planter(new FakeSurvey(Scene.of([OAK, BEECH], [HOUSE]))).survey(PLACE.lat, PLACE.lng)

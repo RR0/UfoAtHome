@@ -585,7 +585,8 @@
    "headingDeg": 41.3,
    "model": {
     "id": "mehdishahsavan-house-farm-wooden"
-   }
+   },
+   "localEdit": {"eastM":-0.42,"northM":7.82,"matchSurvey":true}
   },
   {
    "id": "line",
@@ -615,7 +616,8 @@
     ],
     "poles": "end",
     "diameterM": 0.006
-   }
+   },
+   "localEdit": {"eastM":3.89,"northM":1.77,"matchSurvey":true}
   }
  ],
  "weatherTrack": {

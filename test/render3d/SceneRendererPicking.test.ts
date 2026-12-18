@@ -67,3 +67,21 @@ describe("SceneRenderer.nearestBody", () => {
     expect(SceneRenderer.nearestBody(at(0), [], reach)).toBeUndefined()
   })
 })
+
+describe("SceneRenderer.horizonDirection", () => {
+  function horizon(siteElevationM: number, y: number, bearing: number) {
+    return SceneRenderer.prototype.horizonDirection.call({ siteElevationM, camera: { position: { y } } } as unknown as SceneRenderer, bearing)
+  }
+
+  it("uses the absolute eye altitude for Arnold even as terrain changes", () => {
+    const ray = horizon(536.79, 2267.37, 152)
+    expect(ray.length()).toBeCloseTo(1, 10)
+    expect(Math.asin(ray.y) * 180 / Math.PI).toBeCloseTo(-1.57, 2)
+    expect(ray.distanceTo(horizon(1200, 1604.16, 152))).toBeLessThan(1e-10)
+    expect(Math.atan2(ray.x, -ray.z) * 180 / Math.PI).toBeCloseTo(152)
+  })
+
+  it("keeps a level sea horizon at or below sea level", () => {
+    for (const height of [0, -30]) expect(horizon(height, 0, 0).distanceTo(new Vector3(0, 0, -1))).toBe(0)
+  })
+})

@@ -229,7 +229,8 @@
             "phase": 0.08
           }
         }
-      ]
+      ],
+     "localEdit": {"eastM":-2304.4,"northM":-1234.6}
     }
   ],
   "snapshots": {

@@ -27,6 +27,7 @@ import { ArchivedRailwayProvider } from "../../modules/providers/terrain/Archive
 export interface TerrainProviders {
   elevation: ElevationProvider
   imagery: ImageryProvider
+  woodland?: import("./Woodland.js").WoodlandGrid
   /** Optional, and absent is a real answer: a scene with no road provider draws no roads, which is
    * what every scene did before this existed. */
   roads?: RoadProvider

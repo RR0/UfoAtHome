@@ -22,18 +22,21 @@ export class SnapshotTerrain {
   static providers(snapshots: Snapshots | undefined, documentUrl: string | undefined, live: TerrainProviders): TerrainProviders {
     const held = (name: "relief" | "imagery" | "roads" | "water" | "railways") => SnapshotGroups.held(snapshots, name)
     const relief = held("relief"), imagery = held("imagery"), roads = held("roads"), water = held("water"), railways = held("railways")
-    if (!relief && !imagery && !roads && !water && !railways) return live
+    const woodland = !snapshots?.live ? snapshots?.woodland : undefined
+    if (!relief && !imagery && !roads && !water && !railways) return woodland ? { ...live, woodland } : live
     const address = (group: HeldGroup) => SnapshotAnnexes.address(group.src, documentUrl)
     const lists: Promise<readonly SnapshotPatch[]>[] = []
     const providers: TerrainProviders = { ...live }
+    if (woodland && !imagery) providers.woodland = woodland
     if (relief) {
       const annex = SnapshotAnnexes.zip(address(relief)).then(files => ReliefAnnex.decode(files))
       providers.elevation = new SnapshotElevationProvider(annex)
       lists.push(annex.then(data => data.patches))
     }
     if (imagery) {
+      if (snapshots?.imagery?.woodland) providers.woodland = snapshots.imagery.woodland
       const annex = SnapshotAnnexes.zip(address(imagery)).then(files => ImageryAnnex.decode(files))
-      providers.imagery = new SnapshotImageryProvider(annex, imagery.attribution)
+      providers.imagery = new SnapshotImageryProvider(annex, imagery.attribution, woodland)
       lists.push(annex.then(data => data.patches))
     }
     if (roads) {

@@ -26,6 +26,19 @@ describe("RecordingSections", () => {
     expect(json.decor).toEqual([van, tree])
   })
 
+  it("applies individual changes over another copy of the original annex without duplicating them", () => {
+    const original = { ...tree, eastM: 2, northM: 4 }
+    const moved = { ...original, eastM: 25, localEdit: { eastM: 2, northM: 4 } }
+    const removed = { ...tree, id: "gone", eastM: 12, northM: 12 }
+    const third = { ...tree, id: "other", eastM: 30, northM: 10 }
+    const json = { decor: [moved, third], decorRemovals: [removed] }
+    expect(RecordingSections.taken("decor", json)).toEqual({ decor: [third] })
+    RecordingSections.strip("decor", json)
+    expect(json.decor).toEqual([moved])
+    RecordingSections.put("decor", json, { decor: [original, removed, third] })
+    expect(json.decor).toEqual([moved, third])
+  })
+
   it("takes, strips and puts back the other sections' keys whole", () => {
     const json: Record<string, unknown> = { weatherTrack, weatherSource: { id: "era5" }, decor: [van] }
     const taken = RecordingSections.taken("weather", json)

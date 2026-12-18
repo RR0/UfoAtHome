@@ -1,5 +1,5 @@
 import { BufferAttribute, BufferGeometry, Mesh, Raycaster, Sphere } from "three"
-import type { Intersection } from "three"
+import type { Intersection, Object3D } from "three"
 import { MeshBVH } from "three-mesh-bvh"
 
 /** What was built for a geometry: its tree, and the versions of the buffers it was built from; no tree for one that changes. */
@@ -30,16 +30,38 @@ export class MeshRaycast {
   /** Under this many triangles a tree costs more to build than it saves: three's own test is a short loop. */
   static readonly MIN_TRIANGLES = 512
 
-  private static installed = false
+  private static readonly installed = new WeakSet<Mesh>()
   private static readonly trees = new WeakMap<BufferGeometry, BuiltTree>()
   private static readonly sphere = new Sphere()
 
   /** Puts the tree under every Mesh's raycast, once per page. */
   static install(): void {
-    if (MeshRaycast.installed) return
-    MeshRaycast.installed = true
-    const plain = Mesh.prototype.raycast
-    Mesh.prototype.raycast = function (this: Mesh, raycaster: Raycaster, intersects: Intersection[]): void {
+    MeshRaycast.installOn(Mesh.prototype)
+  }
+
+  /** A lazy glTF loader can resolve a second Three module (e.g. versioned and
+   * unversioned dev-server URLs). Its meshes and their clones inherit a
+   * different raycast. Wrap the base Mesh implementation once in that module
+   * too, leaving overrides on subclasses and individual objects untouched. */
+  static installForModel(root: Object3D): void {
+    root.traverse(object => {
+      if (!(object as Mesh).isMesh || object instanceof Mesh) return
+      let proto = Object.getPrototypeOf(object)
+      while (proto && !MeshRaycast.installed.has(proto)) {
+        if (Object.hasOwn(proto, "_computeIntersections") && Object.hasOwn(proto, "raycast")) {
+          MeshRaycast.installOn(proto)
+          break
+        }
+        proto = Object.getPrototypeOf(proto)
+      }
+    })
+  }
+
+  private static installOn(proto: Mesh): void {
+    if (MeshRaycast.installed.has(proto)) return
+    MeshRaycast.installed.add(proto)
+    const plain = proto.raycast
+    proto.raycast = function (this: Mesh, raycaster: Raycaster, intersects: Intersection[]): void {
       const bvh = MeshRaycast.treeOf(this, raycaster)
       if (bvh === null) return
       if (bvh) bvh.raycastObject3D(this, raycaster, intersects)
@@ -55,7 +77,7 @@ export class MeshRaycast {
     const geometry = mesh.geometry
     const position = geometry?.attributes.position
     // An interleaved one is a model's packed vertices: left to three, as a tree over it is not what this was measured with.
-    if (!(position instanceof BufferAttribute) || mesh.material === undefined) return undefined
+    if (!position || !("isBufferAttribute" in position) || !position.isBufferAttribute || mesh.material === undefined) return undefined
     if ((mesh as { isSkinnedMesh?: boolean }).isSkinnedMesh || (mesh as { isInstancedMesh?: boolean }).isInstancedMesh
       || (mesh as { isBatchedMesh?: boolean }).isBatchedMesh || geometry.morphAttributes.position) return undefined
     const index = geometry.index

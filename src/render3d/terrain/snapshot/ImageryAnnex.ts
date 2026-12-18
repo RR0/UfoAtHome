@@ -2,7 +2,7 @@ import type { GeoBounds } from "../GeoBounds.js"
 import type { ImageryProvider, ImageryTexture } from "../ImageryProvider.js"
 import { dataSourceById } from "../../../engine/source/DataSource.js"
 import { IMAGERY_SOURCES } from "../../../modules/providers/terrain/terrainSources.js"
-import type { SnapshotPatch } from "./SnapshotPatches.js"
+import { SnapshotPatches, type SnapshotPatch } from "./SnapshotPatches.js"
 
 /** One tile as its source served it. */
 interface SnapshotTile {
@@ -12,6 +12,8 @@ interface SnapshotTile {
 
 /** The imagery annex once read: what `<recording>.imagery.zip` holds. */
 export interface ImageryAnnexData {
+  /** Parallel to patches. Null indicates no survey for that patch. */
+  woodland?: (import("../Woodland.js").WoodlandGrid | null)[]
   takenOn: string
   /** Which of IMAGERY_SOURCES served the tiles: the one that is asked to stitch them again, with the same addresses. */
   source: string
@@ -66,7 +68,10 @@ export class TileRecorder {
 export class ImageryAnnex {
   static async encode(annex: ImageryAnnexData): Promise<Uint8Array> {
     const { zipSync, strToU8 } = await import("fflate")
-    const files: Record<string, Uint8Array> = {}
+    const files: import("fflate").Zippable = {}
+    if (annex.woodland?.some(Boolean)) {
+      files["woodland.json"] = [strToU8(JSON.stringify(annex.woodland)), { level: 6 }]
+    }
     const tiles: ImageryIndexFile["tiles"] = {}
     let n = 0
     for (const [url, tile] of annex.tiles) {
@@ -89,7 +94,20 @@ export class ImageryAnnex {
       const bytes = files[file]
       if (bytes) tiles.set(url, { bytes, type })
     }
-    return { takenOn: index.takenOn, source: index.source, attribution: index.attribution, patches: index.patches, map: index.map, tiles }
+    let woodland: ImageryAnnexData["woodland"]
+    if (files["woodland.json"]) {
+      try {
+        const data = JSON.parse(new TextDecoder().decode(files["woodland.json"]))
+        if (Array.isArray(data)) {
+          // A single historical survey can cover an entire route.
+          if (data.length === 1) woodland = index.patches.map(() => data[0])
+          else if (data.length === index.patches.length) woodland = data
+        }
+      } catch {
+        // A damaged optional layer does not invalidate the original imagery.
+      }
+    }
+    return { woodland, takenOn: index.takenOn, source: index.source, attribution: index.attribution, patches: index.patches, map: index.map, tiles }
   }
 }
 
@@ -102,7 +120,8 @@ export class SnapshotImageryProvider implements ImageryProvider {
   private provider?: Promise<ImageryProvider>
   private attributionRead?: string
 
-  constructor(private readonly annex: Promise<ImageryAnnexData>, private readonly attributionStated = "") {
+  constructor(private readonly annex: Promise<ImageryAnnexData>, private readonly attributionStated = "",
+              private readonly fallbackWoodland?: import("../Woodland.js").WoodlandGrid) {
   }
 
   get attribution(): string {
@@ -111,10 +130,16 @@ export class SnapshotImageryProvider implements ImageryProvider {
 
   async getImageryTexture(bounds: GeoBounds, resolution: { width: number; height: number }): Promise<ImageryTexture> {
     const provider = await (this.provider ??= this.annex.then(annex => {
-      this.attributionRead = annex.attribution
+      const credits = new Set(annex.woodland?.flatMap(g => g?.source && !annex.attribution.includes(g.source) ? [g.source] : []))
+      this.attributionRead = [annex.attribution, ...credits].join(" · ")
       return dataSourceById(IMAGERY_SOURCES, annex.source).create(SnapshotImageryProvider.fetchFrom(annex.tiles))
     }))
-    return provider.getImageryTexture(bounds, resolution)
+    const texture = await provider.getImageryTexture(bounds, resolution)
+    const { patches, woodland } = await this.annex
+    if (!woodland && !this.fallbackWoodland) return texture
+    const index = patches.findIndex(p => SnapshotPatches.sameBounds(SnapshotPatches.boundsOf(p), bounds))
+    const grid = woodland?.[index] ?? this.fallbackWoodland
+    return grid ? { ...texture, woodland: grid } : texture
   }
 
   /** A fetch answered from the tiles alone. */

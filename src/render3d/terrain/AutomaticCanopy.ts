@@ -1,0 +1,128 @@
+import { type Mesh, type PerspectiveCamera, Quaternion, Vector3 } from "three"
+import { geoToLocalMeters } from "./GeoProjection.js"
+import type { WoodlandGrid } from "./Woodland.js"
+
+interface Sample { x: number; y: number; z: number; cover: number }
+type Steps = Generator<void, Mesh | undefined>
+type Build = () => Mesh | Steps | undefined
+interface Layer {
+  steps?: Steps
+  settling?: boolean
+  opacity?: number
+  samples: Sample[]
+  build?: Build
+  trees?: Mesh
+  height: number
+  lastEye: Vector3
+  lastAim: Quaternion
+  focal: number
+  aspect: number
+}
+
+const layers = new WeakMap<Mesh, Layer>()
+const eye = new Vector3(), point = new Vector3(), inverse = new Quaternion()
+
+/** Keep a small, georeferenced sample of the forest. No atlas, canopy geometry
+ * or full-resolution grid decoding until it can contribute to the view. */
+export function registerCanopy(patch: Mesh, grid: WoodlandGrid, lat: number, lng: number,
+  radius: number, inner: number, build: Build): void {
+  const { rows, cellM } = grid
+  if (!Array.isArray(rows) || !rows.length || rows.length > 1024 || !(cellM > 0) || !Number.isFinite(cellM)) return
+  const centre = geoToLocalMeters(grid.lat, grid.lng, lat, lng)
+  const p = patch.geometry.attributes.position
+  const side = Math.sqrt(p.count), last = side - 1
+  const sx = last / (p.getX(last) - p.getX(0)), sz = last / (p.getZ(p.count - 1) - p.getZ(0))
+  const samples: Sample[] = []
+  const stride = Math.max(1, Math.ceil(rows.length / 64))
+  for (let r = Math.floor(stride / 2); r < rows.length; r += stride) {
+    if (typeof rows[r] !== "string") return
+    const z = centre.z + (r + .5 - rows.length / 2) * cellM
+    for (let c = Math.floor(stride / 2); c < rows.length; c += stride) {
+      const x = centre.x + (c + .5 - rows.length / 2) * cellM
+      const edge = Math.max(Math.abs(x), Math.abs(z))
+      if (edge < inner || edge > radius * .79) continue
+      const cover = parseInt(rows[r].slice(c * 2, c * 2 + 2), 16)
+      if (!(cover >= 20 && cover <= 100)) continue
+      const col = (x - p.getX(0)) * sx, row = (z - p.getZ(0)) * sz
+      if (!(col >= 0 && col < last && row >= 0 && row < last)) continue
+      const i = Math.floor(row) * side + Math.floor(col)
+      const a = col % 1, b = row % 1
+      const y = a + b <= 1
+        ? (1 - a - b) * p.getY(i) + a * p.getY(i + 1) + b * p.getY(i + side)
+        : (a + b - 1) * p.getY(i + side + 1) + (1 - a) * p.getY(i + side) + (1 - b) * p.getY(i + 1)
+      if (Number.isFinite(y)) samples.push({ x, y, z, cover: cover / 100 })
+    }
+  }
+  if (samples.length) layers.set(patch, {
+    samples, build, height: inner > 0 ? 20 : 15, lastEye: new Vector3(), lastAim: new Quaternion(), focal: 0, aspect: 0
+  })
+}
+
+/** Called before drawing the main view, never for a mirrored camera. */
+export function updateCanopy(patch: Mesh | undefined, camera: PerspectiveCamera, pixels: number): boolean | undefined {
+  if (!patch?.visible) return
+  const layer = layers.get(patch)
+  if (!layer) return
+  const focal = pixels * .5 * camera.zoom / Math.tan(camera.fov * Math.PI / 360)
+  eye.copy(camera.position).sub(patch.position)
+  if (!layer.steps && !layer.settling && layer.focal === focal && layer.aspect === camera.aspect &&
+    layer.lastEye.distanceToSquared(eye) < 4 && Math.abs(layer.lastAim.dot(camera.quaternion)) > .999999) return
+  layer.focal = focal
+  layer.aspect = camera.aspect
+  layer.lastEye.copy(eye)
+  layer.lastAim.copy(camera.quaternion)
+  inverse.copy(camera.quaternion).invert()
+  const tan = pixels / (2 * focal)
+  let distance = 0, cover = 0, count = 0
+  for (const s of layer.samples) {
+    point.set(s.x, s.y, s.z).sub(eye).applyQuaternion(inverse)
+    if (point.z >= 0 || Math.abs(point.x) > -point.z * tan * camera.aspect ||
+      Math.abs(point.y) > -point.z * tan + layer.height) continue
+    // Taper samples at the field edge rather than abruptly changing the mean.
+    const weight = Math.min(1, 6 * (1 - Math.abs(point.x) / (-point.z * tan * camera.aspect)),
+      6 * (1 - Math.abs(point.y) / (-point.z * tan + layer.height)))
+    distance += point.length() * weight
+    cover += s.cover * weight
+    count += weight
+  }
+  // Estimate the apparent height at mean range. Sparse stands need more
+  // magnification because only a fraction of each cell contains crowns.
+  const density = count ? cover / count : 0
+  const score = distance ? focal * layer.height * count / distance * density : 0
+  const threshold = 3 + 2 * Math.min(1, Math.max(0, (.4 - density) / .1))
+  const ratio = score / threshold
+  // Prefetch just below the visible range, spreading CPU work over frames.
+  if (ratio > .66 && layer.build) {
+    const result = layer.build()
+    layer.build = undefined
+    if (result && "next" in result) layer.steps = result
+    else layer.trees = result
+  }
+  if (layer.steps) {
+    const deadline = performance.now() + 2
+    do {
+      const result = layer.steps.next()
+      if (result.done) {
+        layer.trees = result.value
+        layer.steps = undefined
+        break
+      }
+    } while (performance.now() < deadline)
+    if (layer.steps) return true
+  }
+  if (!layer.trees) {
+    if (!layer.build) layers.delete(patch)
+    return
+  }
+  const t = Math.min(1, Math.max(0, (ratio - .88) / .52))
+  const target = t * t * (3 - 2 * t)
+  const previous = layer.opacity ?? 0
+  // Limit a sudden FOV change as well as a continuously moving zoom.
+  const opacity = Math.max(previous - .045, Math.min(previous + .045, target))
+  layer.opacity = opacity
+  layer.settling = opacity !== target
+  const fade = layer.trees.userData.canopyFade
+  if (fade) fade.value = opacity
+  layer.trees.visible = opacity > 0
+  return layer.settling
+}

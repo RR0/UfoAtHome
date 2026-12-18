@@ -1,3 +1,4 @@
+import { freezeWoodland } from "./WoodlandSnapshot.js"
 import type { Sighting } from "../../../engine/model/Sighting.js"
 import { resolveObserverPoseAt } from "../../../engine/model/Sighting.js"
 import type { SnapshotTerrainGroupName } from "../../../engine/model/Snapshots.js"
@@ -175,8 +176,10 @@ export class TerrainSnapshotTaker {
           report(i + 1)
         }
         if (recorder.tiles.size === 0) return undefined
-        const attribution = provider.attribution
-        const bytes = await ImageryAnnex.encode({ takenOn, source: source.id, attribution, patches: [...patches], tiles: recorder.tiles })
+        const woodland = await freezeWoodland(patches, sighting.event.time?.year, { saved: sighting.snapshots?.woodland })
+        const credits = new Set(woodland.flatMap(grid => grid ? [grid.source] : []))
+        const attribution = [provider.attribution, ...credits].join(" · ")
+        const bytes = await ImageryAnnex.encode({ takenOn, source: source.id, attribution, patches: [...patches], tiles: recorder.tiles, woodland })
         return { bytes, attribution, takenOn, answered, patches: patches.length }
       }
       case "roads":

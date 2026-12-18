@@ -141,6 +141,8 @@ import type { ShapeGroupJson } from "../engine/model/Timeline.js"
 import type { CometAppearance } from "../engine/astronomy/Comets.js"
 import { SkyGlowVisibility } from "../engine/astronomy/SkyGlowVisibility.js"
 import { GlowMapFile } from "../engine/astronomy/GlowMapFile.js"
+import { DecorEdits } from "../engine/model/DecorEdits.js"
+import { DecorHistory } from "./DecorHistory.js"
 import { resolveDecorPlacementAt } from "../engine/model/Decor.js"
 import { DecorRoads } from "../engine/model/DecorRoads.js"
 import { SaidPositions } from "../engine/model/SaidPosition.js"
@@ -1045,6 +1047,7 @@ export class SightingEditorElement extends HTMLElement {
   private static readonly CLICK_SLOP_PX = 5
   private static readonly OBSERVER_PRINCIPAL = "principal"
   /** The trees and buildings taken, by itself, from a survey of the place the author gives (see SurroundingsPlanter), whose code is loaded when first needed. */
+  private readonly decorHistory: DecorHistory
   private readonly surroundings: SurroundingsPlanter
   /** The survey the scenery is taken from, when one is chosen for it; else the one that covers the place (see surroundingsSources). Mainly for tests. */
   surroundingsProvider?: SurroundingsProvider
@@ -1954,6 +1957,12 @@ export class SightingEditorElement extends HTMLElement {
     this.surroundings = new SurroundingsPlanter(this.sceneryStatus, {
       decor: () => this.ufoElement.sighting.decor,
       setDecor: decor => this.setPlantedDecor(decor),
+      removed: () => this.ufoElement.sighting.decorRemovals,
+      woodland: (lat, lng, radiusM, current) => this.askWoodland(lat, lng, radiusM, current),
+      withdrawWoodland: () => {
+        if (this.ufoElement.sighting.snapshots?.woodland?.observationYear !== undefined) this.storeWoodland(undefined)
+        this.showWoodland()
+      },
       kindName: kind => this.decorList.kindLabel(kind),
       cite: source => this.citeSource(source),
       surveyed: () => this.offerToKeep(),
@@ -2086,6 +2095,37 @@ export class SightingEditorElement extends HTMLElement {
     this.decorParametersHost = this.shadow.getElementById("decor-parameters")!
     this.decorParameterForm = new ParameterForm(this.decorParametersHost, "en", "decorParam.")
     const decorValues = { said: () => this.said, writingLanguage: () => this.writingLanguage }
+    this.shadow.querySelector<HTMLButtonElement>("#decor-removed button")!.onclick = () => {
+      const sighting = this.ufoElement.sighting
+      const id = this.shadow.querySelector<HTMLSelectElement>("#decor-removed select")!.value
+      const object = sighting.decorRemovals?.find(o => o.id === id)
+      if (!object || sighting.decor.some(o => o.id === id)) return
+      sighting.decorRemovals = sighting.decorRemovals?.filter(o => o.id !== id)
+      sighting.decor = [...sighting.decor, object]
+      this.currentDecorId = id
+      this.touch()
+      this.refreshDecorList()
+      this.ufoElement.refresh()
+      this.scheduleFileSync()
+      this.scheduleHistoryRecord()
+    }
+    this.decorHistory = new DecorHistory(this.shadow.getElementById("decor-history") as HTMLDetailsElement,
+      this.messages.decorHistory, (id, value) => {
+        const sighting = this.ufoElement.sighting
+        sighting.decor = sighting.decor.map(object => {
+          if (object.id !== id) return object
+          const edited = { ...object }
+          if (value) edited.historicalCorrection = value
+          else delete edited.historicalCorrection
+          return edited
+        })
+        this.touch()
+        this.refreshDecorList()
+        this.ufoElement.refresh()
+        this.scheduleFileSync()
+        this.refreshFileItems()
+        this.scheduleHistoryRecord()
+      })
     this.decorBaseHost = this.shadow.getElementById("decor-base")!
     this.decorStateHost = this.shadow.getElementById("decor-state")!
     this.decorBaseForm = new ParameterForm(this.decorBaseHost, "en", "decorBase.", decorValues, (spec, select) => this.enhanceDecorModelChoice(spec, select))
@@ -2774,9 +2814,10 @@ export class SightingEditorElement extends HTMLElement {
     // A recording that is loaded stands where it stands, and its scenery is its own: nothing is asked of the survey.
     const standing = this.plantingCentre()
     this.surroundings.placeLoaded(standing?.lat, standing?.lng)
+    this.showWoodland()
     this.keepOffered.clear()
     this.closeKeepOffer()
-    this.recordingScenery = this.ufoElement.sighting.decor.find(object => object.origin !== undefined)?.origin
+    this.recordingScenery = this.ufoElement.sighting.decor.find(object => DecorEdits.surveyed(object))?.origin
       ?? (standing ? SightingEditorElement.NO_SCENERY : undefined)
     this.syncSceneryPicker()
     this.syncWeatherOwnership()
@@ -3110,9 +3151,10 @@ export class SightingEditorElement extends HTMLElement {
     const base = this.fileBase()
     let annexes = new Map<string, Uint8Array>()
     // At once when there is nothing to take or to carry: a recording with no place stands on no ground.
-    if (this.snapshotsPanel.hasWork()) {
+    if (this.snapshotsPanel.hasWork() || this.surroundings.pendingWoodland) {
       this.exportButton.disabled = true
       try {
+        if (this.surroundings.pendingWoodland) await this.surroundings.pendingWoodland
         annexes = await this.snapshotsPanel.prepare(base)
       } finally {
         this.exportButton.disabled = false
@@ -5067,7 +5109,12 @@ export class SightingEditorElement extends HTMLElement {
   }
 
   private editDate(assign: () => void): void {
+    const year = this.ufoElement.sighting.event.time?.year
     assign()
+    if (year !== this.ufoElement.sighting.event.time?.year && this.sceneryAsked()) {
+      const centre = this.plantingCentre()
+      if (centre) this.surroundings.refreshWoodland(centre.lat, centre.lng)
+    }
     this.dropDurationOutrankedByDates()
     // A zone's offset depends on the date it is asked about — see applyTimeZoneOffset.
     if (this.ufoElement.sighting.event.timeZone) this.applyTimeZoneOffset()
@@ -11033,7 +11080,8 @@ export class SightingEditorElement extends HTMLElement {
    * shapeLabel). */
   private decorLabel(decor: DecorObject): string {
     // Every object has a name of its file (see nameUnnamedDecor): none is shown that the file does not hold. Its id stands for it if it lost it.
-    return this.said.read(decor.title) || decor.id
+    const name = this.said.read(decor.title) || decor.id
+    return decor.historicalCorrection ? name + " · " + decor.historicalCorrection.date : name
   }
 
   /**
@@ -11102,8 +11150,11 @@ export class SightingEditorElement extends HTMLElement {
   private addDecor(kind: DecorObject["kind"] = (this.decorList.pickedKind ?? "building") as DecorObject["kind"]): void {
     this.observerAdded = kind === "observer"
     const sighting = this.ufoElement.sighting
-    const n = sighting.decor.length + 1
+    let n = sighting.decor.length + 1
+    const used = new Set([...sighting.decor, ...sighting.decorRemovals ?? []].map(o => o.id))
+    while (used.has(`decor-${n}`)) n++
     const decor: DecorObject = {
+      ...(kind !== "observer" && { localEdit: { eastM: 8 * sighting.decor.length, northM: 15 } }),
       id: `decor-${n}`,
       kind,
       // Filled with the same "{kind} {n}" label decorLabel() would otherwise only ever compute
@@ -11243,6 +11294,7 @@ export class SightingEditorElement extends HTMLElement {
         : this.surveyIds.includes(this.sceneryInUse ?? "") ? this.sceneryInUse! : this.defaultSurveyId ?? this.surveyIds[0]
     }
     this.surroundings.setEnabled(this.sceneryAsked())
+    if (!this.sceneryAsked()) this.showWoodland()
     ;(this.shadow.getElementById("scenery-radius-row") as HTMLElement).hidden = fromFile || this.sceneryInUse === SightingEditorElement.NO_SCENERY
     const link = this.shadow.getElementById("scenery-file-link")!
     link.hidden = !fromFile
@@ -11276,6 +11328,55 @@ export class SightingEditorElement extends HTMLElement {
     const lat = pose?.lat ?? place?.lat
     const lng = pose?.lng ?? place?.lng
     return typeof lat === "number" && typeof lng === "number" ? { lat, lng } : undefined
+  }
+
+  private showWoodland(text?: string): void {
+    const status = this.shadow.getElementById("woodland-status")!
+    const snapshots = this.ufoElement.sighting.snapshots
+    const source = text ?? snapshots?.imagery?.woodland?.source ?? snapshots?.woodland?.source
+    status.hidden = !source
+    status.textContent = source ? this.messages.woodlandLabel + " · " + source : ""
+  }
+
+  private storeWoodland(grid: Snapshots["woodland"]): void {
+    const sighting = this.ufoElement.sighting
+    const snapshots = { ...sighting.snapshots }
+    if (grid) snapshots.woodland = grid
+    else delete snapshots.woodland
+    sighting.snapshots = SnapshotGroups.isEmpty(snapshots) ? undefined : snapshots
+    this.touch()
+    this.ufoElement.refresh()
+    this.scheduleFileSync()
+    this.refreshFileItems()
+    this.scheduleHistoryRecord()
+  }
+
+  private async askWoodland(lat: number, lng: number, radiusM: number, current: () => boolean): Promise<void> {
+    const sighting = this.ufoElement.sighting
+    const year = sighting.event.time?.year
+    const valid = () => {
+      const centre = this.plantingCentre()
+      return current() && this.sceneryAsked() && sighting === this.ufoElement.sighting &&
+        year === sighting.event.time?.year && centre?.lat === lat && centre.lng === lng && !sighting.snapshots?.live
+    }
+    if (!valid()) return
+    this.showWoodland("…")
+    try {
+      const { sceneryWoodland } = await import("./SceneryWoodland.js")
+      if (!valid()) return
+      const result = await sceneryWoodland(sighting.snapshots, this.sceneElement.documentUrl, { lat, lng, radiusM }, year, valid)
+      if (!valid()) return
+      if (result?.fresh) this.storeWoodland({ ...result.grid, observationYear: year ?? null })
+      else if (!result) {
+        const previous = sighting.snapshots?.woodland
+        if (previous?.observationYear !== undefined && (previous.lat !== lat || previous.lng !== lng ||
+          previous.observationYear !== (year ?? null))) this.storeWoodland(undefined)
+      }
+      this.showWoodland(result?.grid.source ?? this.messages.woodlandUnavailable)
+    } catch (error) {
+      if (valid()) this.showWoodland(this.messages.woodlandUnavailable)
+      console.warn("Woodland survey unavailable", error)
+    }
   }
 
   /** Puts the decor the planting made in place of the recording's, as every other edit of the decor does: a new array. */
@@ -11315,7 +11416,7 @@ export class SightingEditorElement extends HTMLElement {
     const decorKept = this.keepOffered.has("decor") && LiveScenery.surveyOf(this.ufoElement.sighting) === undefined
     if (!decorKept) this.askSceneryLive()
     const names: KeepOfferItem[] = this.snapshotsPanel.keepable()
-    if (!decorKept && this.ufoElement.sighting.decor.some(object => object.origin !== undefined)) names.unshift("decor")
+    if (!decorKept && this.ufoElement.sighting.decor.some(object => DecorEdits.surveyed(object))) names.unshift("decor")
     const offered = names.filter(name => !this.keepOffered.has(name))
     if (offered.length === 0) return
     for (const name of offered) this.keepOffered.add(name)
@@ -11463,6 +11564,10 @@ export class SightingEditorElement extends HTMLElement {
   /** The deletion itself, once confirmed — see deleteDecor, which is the only caller. */
   private removeDecor(id: string): void {
     const sighting = this.ufoElement.sighting
+    const removed = sighting.decor.find(d => d.id === id)
+    if (removed && (removed.origin || removed.localEdit?.matchSurvey || removed.wayId || removed.historicalCorrection)) {
+      sighting.decorRemovals = [...sighting.decorRemovals ?? [], removed]
+    }
     sighting.decor = sighting.decor.filter(d => d.id !== id)
     if (this.currentDecorId === id) this.currentDecorId = sighting.decor[0]?.id
     this.refreshDecorList()
@@ -11502,7 +11607,7 @@ export class SightingEditorElement extends HTMLElement {
   private updateDecor(extra: Partial<DecorObject> = {}): void {
     if (this.currentDecorId === undefined) return
     const sighting = this.ufoElement.sighting
-    sighting.decor = sighting.decor.map(d => d.id !== this.currentDecorId ? d
+    sighting.decor = DecorEdits.map(sighting.decor, d => d.id !== this.currentDecorId ? d
       : { ...d, ...extra })
     this.syncDecorVisibility()
     this.ufoElement.refresh()
@@ -11721,6 +11826,17 @@ export class SightingEditorElement extends HTMLElement {
    * refreshSourceList()'s role for shapes. Disables the field row entirely (rather than leaving
    * stale values editable) whenever there's no decor to edit at all. */
   private refreshDecorList(): void {
+    const removed = this.ufoElement.sighting.decorRemovals ?? []
+    const row = this.shadow.getElementById("decor-removed")!
+    row.hidden = !removed.length
+    if (removed.length) {
+      row.querySelector("span")!.textContent = this.messages.decorHistory.removed
+      row.querySelector("button")!.textContent = this.messages.decorHistory.restore
+      const select = row.querySelector("select")!
+      const previous = select.value
+      select.replaceChildren(...removed.map(o => new Option(this.decorLabel(o), o.id)))
+      if (removed.some(o => o.id === previous)) select.value = previous
+    }
     // The other observers are listed in the Observer group, not here (see refreshObserverList).
     this.decorList.setItems(this.ufoElement.sighting.decor.filter(object => object.kind !== "observer")
       .map(object => ({ id: object.id, label: this.decorLabel(object) })), this.currentDecorId)
@@ -12205,7 +12321,7 @@ export class SightingEditorElement extends HTMLElement {
     }
     if (Object.keys(lamp).length === 0) delete placed.lamp
     const sighting = this.ufoElement.sighting
-    sighting.decor = sighting.decor.map(candidate => candidate.id === decor.id ? placed : candidate)
+    sighting.decor = DecorEdits.map(sighting.decor, candidate => candidate.id === decor.id ? placed : candidate)
     return placed
   }
 
@@ -12218,7 +12334,7 @@ export class SightingEditorElement extends HTMLElement {
     const view = DecorBase.viewOf(decor, t, this.sceneElement.sunAltitudeDeg)
     change(view as unknown as ParameterHolder)
     const sighting = this.ufoElement.sighting
-    sighting.decor = sighting.decor.map(candidate => candidate.id === decor.id ? DecorBase.apply(candidate, view, key, t) : candidate)
+    sighting.decor = DecorEdits.map(sighting.decor, candidate => candidate.id === decor.id ? DecorBase.apply(candidate, view, key, t) : candidate)
     if (key === "observerSide") this.witnessOnlyIn(decor.id)
     if (key === "model.id") void this.adoptCatalogueSize(decor, view.model?.id)
     const edited = sighting.decor.find(candidate => candidate.id === decor.id)!
@@ -12273,7 +12389,7 @@ export class SightingEditorElement extends HTMLElement {
       () => this.ufoElement.sighting.decor.find(found => found.id === id) as unknown as ParameterHolder | undefined,
       apply => {
         const sighting = this.ufoElement.sighting
-        sighting.decor = sighting.decor.map(candidate => {
+        sighting.decor = DecorEdits.map(sighting.decor, candidate => {
           if (candidate.id !== id) return candidate
           const draft = structuredClone(candidate)
           apply(draft as unknown as ParameterHolder)
@@ -12299,7 +12415,8 @@ export class SightingEditorElement extends HTMLElement {
     if (!surveyed || !origin) return []
     const here = this.witnessLocalAt(this.ufoElement.currentTime, origin)
     const texts = this.decorParameterTexts as { unnamedRoad?: string }
-    return surveyed.ways
+    const excluded = new Set(this.ufoElement.sighting.decorRemovals?.map(object => object.wayId))
+    return surveyed.ways.filter(way => !excluded.has(way.id))
       .map(way => ({ way, metres: DecorRoads.distance(way.points.map(point => SaidPositions.toLocal(point, origin)), here) }))
       .sort((a, b) => a.metres - b.metres)
       .slice(0, SightingEditorElement.SURVEYED_ROAD_CHOICES)
@@ -12350,7 +12467,7 @@ export class SightingEditorElement extends HTMLElement {
     const sighting = this.ufoElement.sighting
     if (sighting.decor.find(candidate => candidate.id === id)?.observerSide === undefined) return
     if (!sighting.decor.some(candidate => candidate.id !== id && candidate.observerSide !== undefined)) return
-    sighting.decor = sighting.decor.map(candidate => {
+    sighting.decor = DecorEdits.map(sighting.decor, candidate => {
       if (candidate.id === id || candidate.observerSide === undefined) return candidate
       // Where they stood in it goes with them: a floor, a bay, a way of looking are of a witness inside.
       const { observerSide: _left, occupiedFloor: _floor, observerBay: _bay, observerFacing: _facing, observerStand: _stand, ...rest } = candidate
@@ -12382,6 +12499,7 @@ export class SightingEditorElement extends HTMLElement {
    */
   private syncDecorVisibility(): void {
     const decor = this.ufoElement.sighting.decor.find(d => d.id === this.currentDecorId)
+    this.decorHistory.show(decor)
     this.refreshDecorModelOptions(decor)
     this.showDecorBase(decor)
     // The properties its kind publishes (floors, windows, a bridge's railing…) are drawn by the generic form.
@@ -13875,6 +13993,7 @@ export class SightingEditorElement extends HTMLElement {
     this.observerList.setLabels({ list: messages.observerGroup, remove: messages.deleteObserver, add: messages.addObserver,
       actions: { "look-at-observer": messages.lookAtDecor } })
     this.refreshObserverList()
+    this.decorHistory.translate(messages.decorHistory)
     this.surroundings.setMessages(messages)
     this.labelScenerySource.textContent = messages.surveySource
     this.labelSceneryRadius.textContent = messages.surveyRadius
@@ -14566,7 +14685,7 @@ export class SightingEditorElement extends HTMLElement {
     const window = FacadeWindows.find(decor.facade?.windows, place) ?? { ...place }
     const set = (change: (window: FacadeWindow) => void) => {
       const sighting = this.ufoElement.sighting
-      sighting.decor = sighting.decor.map(candidate => candidate.id === decorId ? FacadeWindows.changed(candidate, place, change) : candidate)
+      sighting.decor = DecorEdits.map(sighting.decor, candidate => candidate.id === decorId ? FacadeWindows.changed(candidate, place, change) : candidate)
       this.ufoElement.refresh()
       this.dispatchEvent(new CustomEvent("sightingchange"))
       this.refreshContextWindowItems(decorId, place)
@@ -14689,7 +14808,7 @@ export class SightingEditorElement extends HTMLElement {
    * single open without the menu closing and having to be reopened between each click. */
   private updateDecorOccludesShape(decorId: string, sourceId: string, occludes: boolean): void {
     const sighting = this.ufoElement.sighting
-    sighting.decor = sighting.decor.map(d => {
+    sighting.decor = DecorEdits.map(sighting.decor, d => {
       if (d.id !== decorId) return d
       const next = occludes
         ? [...new Set([...(d.occludesSourceIds ?? []), sourceId])]
@@ -14725,7 +14844,7 @@ export class SightingEditorElement extends HTMLElement {
     this.hideDecorContextMenu()
     if (!choice) return
     const sighting = this.ufoElement.sighting
-    sighting.decor = sighting.decor.map(candidate => {
+    sighting.decor = DecorEdits.map(sighting.decor, candidate => {
       if (candidate.id !== choice.decorId) return candidate
       // Where they stood in the room of another window is no place in this one.
       const { observerSide: _side, occupiedFloor: _floor, observerBay: _bay, observerFacing: _facing, observerStand: _stand, ...rest } = candidate
@@ -15515,7 +15634,7 @@ export class SightingEditorElement extends HTMLElement {
     if (!stand) return
     const round = (value: number) => Math.round(value * 100) / 100
     const sighting = this.ufoElement.sighting
-    sighting.decor = sighting.decor.map(object => object === building ? { ...object, observerStand: { acrossM: round(stand.acrossM), backM: round(stand.backM) } } : object)
+    sighting.decor = DecorEdits.map(sighting.decor, object => object === building ? { ...object, observerStand: { acrossM: round(stand.acrossM), backM: round(stand.backM) } } : object)
     this.ufoElement.refresh()
     this.dispatchEvent(new CustomEvent("sightingchange"))
   }
@@ -15535,10 +15654,17 @@ export class SightingEditorElement extends HTMLElement {
     if (Math.hypot(east, north) < 1e-6) return
     const back = (value: number, by: number) => Math.round((value - by) * 1000) / 1000
     const sighting = this.ufoElement.sighting
-    sighting.decor = sighting.decor.map(object => ({
-      ...object, eastM: back(object.eastM, east), northM: back(object.northM, north),
+    const shift = (p: { eastM: number, northM: number }) => ({ eastM: back(p.eastM, east), northM: back(p.northM, north) })
+    const rebase = (object: DecorObject): DecorObject => ({
+      ...object, ...shift(object),
+      ...(object.localEdit && { localEdit: { ...object.localEdit, ...shift(object.localEdit) } }),
+      ...(object.historicalCorrection?.surveyPosition && { historicalCorrection: {
+        ...object.historicalCorrection, surveyPosition: shift(object.historicalCorrection.surveyPosition)
+      } }),
       ...(object.track ? { track: object.track.map(keyframe => ({ ...keyframe, eastM: back(keyframe.eastM, east), northM: back(keyframe.northM, north) })) } : {})
-    }))
+    })
+    sighting.decor = sighting.decor.map(rebase)
+    sighting.decorRemovals = sighting.decorRemovals?.map(rebase)
     this.ufoElement.refresh()
   }
 

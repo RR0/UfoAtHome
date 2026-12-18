@@ -1906,12 +1906,16 @@ export class SceneElement extends HTMLElement {
   }
 
   /** The roads of the decor as the renderer draws them, kept while the decor is the same array (see DecorRoads.stated). */
-  private statedRoadsOf(decor: readonly DecorObject[]): StatedRoad[] {
-    if (this.statedRoads?.decor !== decor) this.statedRoads = { decor, roads: DecorRoads.stated(decor), adopted: DecorRoads.adopted(decor) }
+  private statedRoadsOf(decor: readonly DecorObject[], removed?: readonly DecorObject[]): StatedRoad[] {
+    if (this.statedRoads?.decor !== decor || this.statedRoads.removed !== removed) {
+      const adopted = DecorRoads.adopted(decor)
+      for (const object of removed ?? []) if (object.wayId) adopted.add(object.wayId)
+      this.statedRoads = { decor, removed, roads: DecorRoads.stated(decor), adopted }
+    }
     return this.statedRoads.roads
   }
 
-  private statedRoads?: { decor: readonly DecorObject[], roads: StatedRoad[], adopted: ReadonlySet<string> }
+  private statedRoads?: { decor: readonly DecorObject[], removed?: readonly DecorObject[], roads: StatedRoad[], adopted: ReadonlySet<string> }
 
   /** The roads the survey reports round the place, which an author can adopt into the decor (see SceneRenderer.surveyedRoads). */
   surveyedRoads(): { ways: readonly RoadWay[], attribution?: string } | undefined {
@@ -2374,9 +2378,7 @@ export class SceneElement extends HTMLElement {
   /** Where a point of the horizon, `azimuthDeg` clockwise from north, lands on the picture as it is now drawn, in fractions of it from its
    * top left, or undefined behind the camera (see screenPointOf). What the editor draws the compass and the horizon over the scene with. */
   horizonPointAt(azimuthDeg: number): { x: number; y: number } | undefined {
-    const azimuth = azimuthDeg * Math.PI / 180
-    // The scene's axes: x east, y up, z south.
-    const point = this.sceneRenderer.screenPointOf(new Vector3(Math.sin(azimuth), 0, -Math.cos(azimuth)))
+    const point = this.sceneRenderer.screenPointOf(this.sceneRenderer.horizonDirection(azimuthDeg))
     return point && { x: (point.ndcX + 1) / 2, y: (1 - point.ndcY) / 2 }
   }
 
@@ -2864,7 +2866,7 @@ export class SceneElement extends HTMLElement {
       : undefined)
     // The roads of the decor, what the account's own plan draws as opposed to what a survey of today reports (see DecorRoads). Cheap to
     // call every tick: worked out again only when the decor is another, and the renderer keeps the array it was last given.
-    this.sceneRenderer.setStatedRoads(this.statedRoadsOf(sighting.decor))
+    this.sceneRenderer.setStatedRoads(this.statedRoadsOf(sighting.decor, sighting.decorRemovals))
     this.sceneRenderer.setAdoptedRoads(this.statedRoads!.adopted)
     this.sceneRenderer.setTraces(sighting.traces, this.traceLabels(sighting.traces))
     // Last, once the camera and the decor stand where this instant puts them: what the decor says

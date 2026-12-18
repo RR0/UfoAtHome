@@ -12,6 +12,7 @@ import type { SightingEditorMessages } from "./messages/SightingEditorMessages.j
 export interface SurroundingsPlanterHost {
   /** The decor of the recording now. */
   decor(): readonly DecorObject[]
+  removed?(): readonly DecorObject[] | undefined
   /** Puts this decor in place of the recording's: a new array, never the old one changed (see SceneRenderer.setDecor). */
   setDecor(decor: DecorObject[]): void
   /** What a kind of decor is called, in the language of the editor: "Tree", "Bridge", "Overhead line". */
@@ -34,6 +35,9 @@ export interface SurroundingsPlanterHost {
   cite(source: RecordingSource): void
   /** Told once the scenery the author asked for a place has come: the moment to ask what of it to keep (see SightingEditorElement.offerToKeep). */
   surveyed?(): void
+  /** Independent of local building coverage. Never hold roads for a raster. */
+  woodland?(lat: number, lng: number, radiusM: number, current: () => boolean): Promise<void>
+  withdrawWoodland?(): void
 }
 
 /** How the planter finds the survey that covers a place: loaded when it is first needed, since most readers never ask. */
@@ -136,6 +140,7 @@ export class SurroundingsPlanter {
   withdraw(): void {
     this.cancel()
     this.withdrawPlanted()
+    this.host.withdrawWoodland?.()
     this.say("")
   }
 
@@ -224,9 +229,9 @@ export class SurroundingsPlanter {
   /** What a survey of more of the same ground brought that is not there already, added to the decor: nothing taken away. */
   private addAhead(provider: SurroundingsProvider, found: Surroundings): void {
     const decor = this.host.decor()
-    const kept = decor.filter(object => object.origin === undefined)
-    const others = decor.filter(object => object.origin !== undefined)
-    const { planted } = SurveyedDecor.of(provider.id, found, { kept, others, kindName: kind => this.host.kindName(kind) })
+    const kept = decor.filter(object => !SurveyedDecor.replaceable(object))
+    const others = decor.filter(object => SurveyedDecor.replaceable(object))
+    const { planted } = SurveyedDecor.of(provider.id, found, { kept, others, removed: this.host.removed?.(), kindName: kind => this.host.kindName(kind) })
     const fresh = planted.filter(object => !others.some(other => SurroundingsPlanter.same(other, object)))
     if (fresh.length > 0) this.host.setDecor([...decor, ...fresh])
   }
@@ -264,12 +269,31 @@ export class SurroundingsPlanter {
     return Math.hypot(north, east)
   }
 
+  private woodlandVersion = 0
+  private woodlandRequest?: Promise<void>
+  get pendingWoodland(): Promise<void> | undefined {
+    return this.woodlandRequest
+  }
+
+  refreshWoodland(lat: number, lng: number): void {
+    if (!this.enabled || !this.host.woodland) return
+    const token = this.token
+    const version = ++this.woodlandVersion
+    const request = this.host.woodland(lat, lng, this.radiusM, () => token === this.token && version === this.woodlandVersion)
+      .catch(error => console.warn("Woodland survey unavailable", error))
+      .finally(() => {
+        if (this.woodlandRequest === request) this.woodlandRequest = undefined
+      })
+    this.woodlandRequest = request
+  }
+
   /** Asks now. The answer of an earlier question that comes after a later one is dropped. */
   async survey(lat: number, lng: number): Promise<void> {
     const token = ++this.token
     this.surveyedFor = { lat, lng }
     this.asked = [{ lat, lng }]
     this.lastStep = undefined
+    this.refreshWoodland(lat, lng)
     this.host.busy(true, this.messages.surveyBusy)
     this.host.holdRoads?.(true)
     try {
@@ -311,6 +335,7 @@ export class SurroundingsPlanter {
   private cancel(): void {
     clearTimeout(this.timer)
     this.timer = undefined
+    this.woodlandRequest = undefined
     this.token++
     this.host.busy(false, "")
     this.host.holdRoads?.(false)
@@ -318,16 +343,16 @@ export class SurroundingsPlanter {
 
   /** The recording's decor without anything a survey put there: what the author placed. */
   private withoutPlanted(): DecorObject[] {
-    return this.host.decor().filter(object => object.origin === undefined)
+    return this.host.decor().filter(object => !SurveyedDecor.replaceable(object))
   }
 
   private withdrawPlanted(): void {
-    if (this.host.decor().some(object => object.origin !== undefined)) this.host.setDecor(this.withoutPlanted())
+    if (this.host.decor().some(object => SurveyedDecor.replaceable(object))) this.host.setDecor(this.withoutPlanted())
   }
 
   private plant(provider: SurroundingsProvider, found: Surroundings): void {
     const kept = this.withoutPlanted()
-    const { planted, handPlaced } = SurveyedDecor.of(provider.id, found, { kept, kindName: kind => this.host.kindName(kind) })
+    const { planted, handPlaced } = SurveyedDecor.of(provider.id, found, { kept, removed: this.host.removed?.(), kindName: kind => this.host.kindName(kind) })
     const count = (kind: DecorObject["kind"]): number => planted.filter(object => object.kind === kind).length
     if (planted.length > 0 || this.host.decor().length !== kept.length) this.host.setDecor([...kept, ...planted])
     if (planted.length === 0) {
@@ -379,7 +404,7 @@ export class SurroundingsPlanter {
 
   private plantLate(provider: SurroundingsProvider, found: Partial<Surroundings>): void {
     const decor = this.host.decor()
-    const { planted } = SurveyedDecor.of(provider.id, { trees: [], buildings: [], bridges: [], lines: [], ...found }, { kept: decor, kindName: kind => this.host.kindName(kind) })
+    const { planted } = SurveyedDecor.of(provider.id, { trees: [], buildings: [], bridges: [], lines: [], ...found }, { kept: decor, removed: this.host.removed?.(), kindName: kind => this.host.kindName(kind) })
     if (planted.length > 0) this.host.setDecor([...decor, ...planted])
     this.citeCredits(found)
     // What came in time keeps being said, beside what came now.

@@ -59,7 +59,8 @@
       },
       "occludesSourceIds": [
         "lumiere"
-      ]
+      ],
+     "localEdit": {"eastM":-317.2,"northM":-147.9,"matchSurvey":true}
     }
   ],
   "timeline": {

@@ -707,6 +707,21 @@ export interface DecorObject {
    * from (the laser flight, the aerial photograph, the map's edition). A scenery later than the observation it stands in is not the observation's, and is warned of.
    */
   surveyedOn?: string
+  /** Original anchor at first local edit. The object itself holds the author's changes. */
+  localEdit?: {
+    eastM: number
+    northM: number
+    /** Legacy reconstructions predate survey ids. Match one nearby measurement of the same kind. */
+    matchSurvey?: boolean
+  }
+  /** Author's reconstruction for the date stated, independent of the survey and publication dates.
+   * Dates may be a year, year-month or calendar day. The original survey anchor follows an edited object. */
+  historicalCorrection?: {
+    date: string
+    source: string
+    sourceDate?: string
+    surveyPosition?: { eastM: number, northM: number }
+  }
   /** Kind "building" only: the colour of its walls, and the windows and door drawn on them. Absent is the grey box a building was before this existed. */
   facade?: DecorFacade
   /** Kind "building" only: the shape and colour of its roof. Absent is a flat roof the colour of the walls, which is what a building was before this existed. */

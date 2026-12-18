@@ -258,7 +258,8 @@
     "rationale": "Supposed street furniture of Lenin Avenue by Revolution Square, placed to show what the bolide's light did: no survey of the place is used."
    },
    "headingDeg": 0,
-   "lit": false
+   "lit": false,
+   "localEdit": {"eastM":-75,"northM":-13,"matchSurvey":true}
   },
   {
    "id": "lamp-n0",
@@ -280,7 +281,8 @@
     "rationale": "Supposed street furniture of Lenin Avenue by Revolution Square, placed to show what the bolide's light did: no survey of the place is used."
    },
    "headingDeg": 180,
-   "lit": false
+   "lit": false,
+   "localEdit": {"eastM":-63,"northM":13,"matchSurvey":true}
   },
   {
    "id": "lamp-s1",
@@ -302,7 +304,8 @@
     "rationale": "Supposed street furniture of Lenin Avenue by Revolution Square, placed to show what the bolide's light did: no survey of the place is used."
    },
    "headingDeg": 0,
-   "lit": false
+   "lit": false,
+   "localEdit": {"eastM":-50,"northM":-13,"matchSurvey":true}
   },
   {
    "id": "lamp-n1",
@@ -324,7 +327,8 @@
     "rationale": "Supposed street furniture of Lenin Avenue by Revolution Square, placed to show what the bolide's light did: no survey of the place is used."
    },
    "headingDeg": 180,
-   "lit": false
+   "lit": false,
+   "localEdit": {"eastM":-38,"northM":13,"matchSurvey":true}
   },
   {
    "id": "lamp-s2",
@@ -346,7 +350,8 @@
     "rationale": "Supposed street furniture of Lenin Avenue by Revolution Square, placed to show what the bolide's light did: no survey of the place is used."
    },
    "headingDeg": 0,
-   "lit": false
+   "lit": false,
+   "localEdit": {"eastM":-25,"northM":-13,"matchSurvey":true}
   },
   {
    "id": "lamp-n2",
@@ -368,7 +373,8 @@
     "rationale": "Supposed street furniture of Lenin Avenue by Revolution Square, placed to show what the bolide's light did: no survey of the place is used."
    },
    "headingDeg": 180,
-   "lit": false
+   "lit": false,
+   "localEdit": {"eastM":-13,"northM":13,"matchSurvey":true}
   },
   {
    "id": "lamp-s3",
@@ -390,7 +396,8 @@
     "rationale": "Supposed street furniture of Lenin Avenue by Revolution Square, placed to show what the bolide's light did: no survey of the place is used."
    },
    "headingDeg": 0,
-   "lit": false
+   "lit": false,
+   "localEdit": {"eastM":0,"northM":-13,"matchSurvey":true}
   },
   {
    "id": "lamp-n3",
@@ -412,7 +419,8 @@
     "rationale": "Supposed street furniture of Lenin Avenue by Revolution Square, placed to show what the bolide's light did: no survey of the place is used."
    },
    "headingDeg": 180,
-   "lit": false
+   "lit": false,
+   "localEdit": {"eastM":12,"northM":13,"matchSurvey":true}
   },
   {
    "id": "lamp-s4",
@@ -434,7 +442,8 @@
     "rationale": "Supposed street furniture of Lenin Avenue by Revolution Square, placed to show what the bolide's light did: no survey of the place is used."
    },
    "headingDeg": 0,
-   "lit": false
+   "lit": false,
+   "localEdit": {"eastM":25,"northM":-13,"matchSurvey":true}
   },
   {
    "id": "lamp-n4",
@@ -456,7 +465,8 @@
     "rationale": "Supposed street furniture of Lenin Avenue by Revolution Square, placed to show what the bolide's light did: no survey of the place is used."
    },
    "headingDeg": 180,
-   "lit": false
+   "lit": false,
+   "localEdit": {"eastM":37,"northM":13,"matchSurvey":true}
   },
   {
    "id": "lamp-s5",
@@ -478,7 +488,8 @@
     "rationale": "Supposed street furniture of Lenin Avenue by Revolution Square, placed to show what the bolide's light did: no survey of the place is used."
    },
    "headingDeg": 0,
-   "lit": false
+   "lit": false,
+   "localEdit": {"eastM":50,"northM":-13,"matchSurvey":true}
   },
   {
    "id": "lamp-n5",
@@ -500,7 +511,8 @@
     "rationale": "Supposed street furniture of Lenin Avenue by Revolution Square, placed to show what the bolide's light did: no survey of the place is used."
    },
    "headingDeg": 180,
-   "lit": false
+   "lit": false,
+   "localEdit": {"eastM":62,"northM":13,"matchSurvey":true}
   },
   {
    "id": "lamp-s6",
@@ -522,7 +534,8 @@
     "rationale": "Supposed street furniture of Lenin Avenue by Revolution Square, placed to show what the bolide's light did: no survey of the place is used."
    },
    "headingDeg": 0,
-   "lit": false
+   "lit": false,
+   "localEdit": {"eastM":75,"northM":-13,"matchSurvey":true}
   },
   {
    "id": "lamp-n6",
@@ -544,7 +557,8 @@
     "rationale": "Supposed street furniture of Lenin Avenue by Revolution Square, placed to show what the bolide's light did: no survey of the place is used."
    },
    "headingDeg": 180,
-   "lit": false
+   "lit": false,
+   "localEdit": {"eastM":87,"northM":13,"matchSurvey":true}
   },
   {
    "id": "tree-0",
@@ -569,7 +583,8 @@
     "widthM": 5,
     "lengthM": 5,
     "heightM": 9
-   }
+   },
+   "localEdit": {"eastM":-52,"northM":-19,"matchSurvey":true}
   },
   {
    "id": "tree-1",
@@ -594,7 +609,8 @@
     "widthM": 5,
     "lengthM": 5,
     "heightM": 9
-   }
+   },
+   "localEdit": {"eastM":-18,"northM":-20,"matchSurvey":true}
   },
   {
    "id": "tree-2",
@@ -619,7 +635,8 @@
     "widthM": 5,
     "lengthM": 5,
     "heightM": 9
-   }
+   },
+   "localEdit": {"eastM":20,"northM":-19,"matchSurvey":true}
   },
   {
    "id": "tree-3",
@@ -644,7 +661,8 @@
     "widthM": 5,
     "lengthM": 5,
     "heightM": 9
-   }
+   },
+   "localEdit": {"eastM":55,"northM":-20,"matchSurvey":true}
   },
   {
    "id": "tree-4",
@@ -669,7 +687,8 @@
     "widthM": 5,
     "lengthM": 5,
     "heightM": 9
-   }
+   },
+   "localEdit": {"eastM":-35,"northM":19,"matchSurvey":true}
   },
   {
    "id": "tree-5",
@@ -694,7 +713,8 @@
     "widthM": 5,
     "lengthM": 5,
     "heightM": 9
-   }
+   },
+   "localEdit": {"eastM":40,"northM":20,"matchSurvey":true}
   },
   {
    "id": "car-1",
@@ -716,7 +736,8 @@
     "rationale": "Supposed street furniture of Lenin Avenue by Revolution Square, placed to show what the bolide's light did: no survey of the place is used."
    },
    "headingDeg": 270,
-   "lit": false
+   "lit": false,
+   "localEdit": {"eastM":-14,"northM":-4}
   },
   {
    "id": "car-2",
@@ -738,7 +759,8 @@
     "rationale": "Supposed street furniture of Lenin Avenue by Revolution Square, placed to show what the bolide's light did: no survey of the place is used."
    },
    "headingDeg": 90,
-   "lit": false
+   "lit": false,
+   "localEdit": {"eastM":22,"northM":4}
   },
   {
    "id": "block-0",
@@ -774,7 +796,8 @@
     },
     "basis": "assumed",
     "rationale": "Supposed: the pale panel walls of the five-storey blocks of flats built across Chelyabinsk in the 1960s, a window to every bay of every floor; no survey of these buildings is used."
-   }
+   },
+   "localEdit": {"eastM":-110,"northM":-85,"matchSurvey":true}
   },
   {
    "id": "block-1",
@@ -810,7 +833,8 @@
     },
     "basis": "assumed",
     "rationale": "Supposed: the pale panel walls of the five-storey blocks of flats built across Chelyabinsk in the 1960s, a window to every bay of every floor; no survey of these buildings is used."
-   }
+   },
+   "localEdit": {"eastM":-40,"northM":-85,"matchSurvey":true}
   },
   {
    "id": "block-2",
@@ -846,7 +870,8 @@
     },
     "basis": "assumed",
     "rationale": "Supposed: the pale panel walls of the five-storey blocks of flats built across Chelyabinsk in the 1960s, a window to every bay of every floor; no survey of these buildings is used."
-   }
+   },
+   "localEdit": {"eastM":30,"northM":-85,"matchSurvey":true}
   },
   {
    "id": "block-3",
@@ -882,7 +907,8 @@
     },
     "basis": "assumed",
     "rationale": "Supposed: the pale panel walls of the five-storey blocks of flats built across Chelyabinsk in the 1960s, a window to every bay of every floor; no survey of these buildings is used."
-   }
+   },
+   "localEdit": {"eastM":100,"northM":-85,"matchSurvey":true}
   }
  ],
  "skyEvents": {

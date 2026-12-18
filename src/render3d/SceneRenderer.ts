@@ -92,6 +92,7 @@ import type { TerrainPatchIndex } from "./terrain/snapshot/SnapshotPatches.js"
 import { TerrainReach } from "./terrain/TerrainReach.js"
 import { TerrainAhead } from "./terrain/TerrainAhead.js"
 import { RollingTerrain } from "./terrain/RollingTerrain.js"
+import { updateCanopy } from "./terrain/AutomaticCanopy.js"
 import { boundsAroundObserver, buildTerrainMesh } from "./terrain/TerrainMeshBuilder.js"
 import { RoadSystem } from "./RoadSystem.js"
 import { StreetFacades } from "./StreetFacades.js"
@@ -2297,7 +2298,7 @@ export class SceneRenderer {
     const providers = this.terrainProviders
     // Waited for as the patch is (see awaitArrival): a scene shown before it came showed the band of blue the ring is there to cover, and its first
     // picture, the cover of a recording, kept it.
-    void this.awaitArrival(buildTerrainMesh(lat, lng, { elevation: providers.elevation, imagery: providers.imagery }, radiusM, undefined, {
+    void this.awaitArrival(buildTerrainMesh(lat, lng, { elevation: providers.elevation, imagery: providers.imagery, woodland: providers.woodland }, radiusM, undefined, {
       innerM: nearRadiusM * SceneRenderer.FAR_RING_OPEN_SHARE,
       referenceElevationM,
       gridSize: TerrainReach.farRingGridFor(radiusM)
@@ -5625,6 +5626,15 @@ export class SceneRenderer {
     return this.air.transmittance(this.siteElevationM + eye.y, this.siteElevationM + y, Math.hypot(x - eye.x, y - eye.y, z - eye.z))
   }
 
+  /** Sea horizon, independent of intervening ridges. The tangent to the terrain model
+   * y = -h - d²/(2R) has slope -sqrt(2h/R), including standard refraction. */
+  horizonDirection(azimuthDeg: number): Vector3 {
+    const height = Math.max(0, this.siteElevationM + this.camera.position.y)
+    const slope = Math.sqrt(2 * height / TerrainReach.SIGHT_EARTH_RADIUS_M)
+    const azimuth = azimuthDeg * Math.PI / 180
+    return new Vector3(Math.sin(azimuth), -slope, -Math.cos(azimuth)).normalize()
+  }
+
   /** The altitude of the ground under the observer, metres above the sea: what a height over that ground has to be added to, to be an altitude. 0 until the relief has come. */
   get groundAltitudeM(): number {
     return this.siteElevationM
@@ -7162,6 +7172,9 @@ export class SceneRenderer {
   /** One instant, straight to the canvas — the ordinary frame, and what every recording drew before
    * poses long enough to move the sky existed. */
   private renderOnce(target?: UnfinishedFrame): void {
+    const canopyPixels = this.renderer.domElement.height
+    if (updateCanopy(this.terrainMesh, this.camera, canopyPixels)) this.frameDirty = true
+    if (updateCanopy(this.farRing?.mesh, this.camera, canopyPixels)) this.frameDirty = true
     this.aimBeams()
     if (this.placeMesh) {
       this.camera.updateMatrixWorld()

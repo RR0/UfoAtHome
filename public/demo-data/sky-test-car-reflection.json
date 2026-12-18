@@ -289,7 +289,8 @@
    "observerFacing": "front",
    "model": {
     "id": "ddiaz-pontiac-gto-1965"
-   }
+   },
+   "localEdit": {"eastM":0,"northM":0}
   },
   {
    "id": "radio",
@@ -326,7 +327,8 @@
     "widthM": 0.005,
     "lengthM": 0.005,
     "heightM": 0.005
-   }
+   },
+   "localEdit": {"eastM":0,"northM":0}
   },
   {
    "id": "oak",
@@ -344,7 +346,8 @@
     "widthM": 8,
     "lengthM": 8,
     "heightM": 10
-   }
+   },
+   "localEdit": {"eastM":14,"northM":-24,"matchSurvey":true}
   },
   {
    "id": "almond",
@@ -362,7 +365,8 @@
     "widthM": 5,
     "lengthM": 5,
     "heightM": 5
-   }
+   },
+   "localEdit": {"eastM":3,"northM":-38,"matchSurvey":true}
   }
  ],
  "milestones": [
