@@ -211,7 +211,7 @@ export class Layout {
     let content = this.excerptHeads.insert(this.shots.insert(this.headings.withAnchors(page.render(language), words.sectionLink, this.anchors(page, language)), meta.slug, language), language)
     // The hero's way back goes to the top of the outline, when there is one (see PageOutline.render).
     const crumb = /<p class="eyebrow">\s*(<a class="crumb"[^>]*>[\s\S]*?<\/a>)\s*<\/p>/.exec(content)
-    const outline = app ? undefined : this.outline.render(content, words.onThisPage, crumb?.[1])
+    const outline = app ? undefined : this.outline.render(content, words.onThisPage, crumb?.[1], meta.outlineFrom)
     if (outline && crumb) {
       content = content.replace(crumb[0], "")
     }

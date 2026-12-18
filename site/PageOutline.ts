@@ -9,7 +9,7 @@ import { Headings } from "./Headings.js"
  * the ones every language shares, so the outline of a translation leads to the same places.
  *
  * Only a page with enough sections gets one: on a page that fits in a few screens, a list of three titles is noise
- * beside text that already shows them.
+ * beside text that already shows them. A page whose few sections are long says so (PageMeta.outlineFrom).
  */
 export class PageOutline {
 
@@ -177,11 +177,12 @@ export class PageOutline {
    * @param label What the outline is called ("On this page"), in the page's language.
    * @param back The page's way back up (its hero's crumb), put first in the outline: where the reader looks to find
    *   their way around the page is where the way out of it is too, and it stays in sight while the hero scrolls away.
+   * @param minSections Fewer than this, and there is none (see PageMeta.outlineFrom).
    * @return The outline's markup, or undefined for a page with too few sections to need one.
    */
-  render(html: string, label: string, back?: string): string | undefined {
+  render(html: string, label: string, back?: string, minSections = PageOutline.MIN_SECTIONS): string | undefined {
     const items = this.headings.sections(html).map(section => `<li class="${section.level}"><a href="#${section.id}">${section.text}</a></li>`)
-    if (items.length < PageOutline.MIN_SECTIONS) {
+    if (items.length < minSections) {
       return undefined
     }
     // The arrow apart from the words, so that a narrow bar can show the arrow alone.

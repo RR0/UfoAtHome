@@ -35,7 +35,9 @@ export class DemoSectionPage implements SitePage {
       modules: ["/lib/rr0-scene.mjs"],
       modulesOnDemand: true,
       asideFromNav: true,
-      asideFromFooter: true
+      asideFromFooter: true,
+      // A handful of groups, each of several cards: what comes further down is not in sight.
+      outlineFrom: 2
     }
   }
 

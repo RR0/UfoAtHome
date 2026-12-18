@@ -15,6 +15,11 @@ describe("PageOutline", () => {
     expect(outline.render(anchored(sections(PageOutline.MIN_SECTIONS - 1)), "On this page")).toBeUndefined()
   })
 
+  it("is given to a page of few but long sections that asks for it", () => {
+    expect(linksIn(outline.render(anchored(sections(3)), "On this page", undefined, 2))).toHaveLength(3)
+    expect(outline.render(anchored(sections(1)), "On this page", undefined, 2)).toBeUndefined()
+  })
+
   it("lists every section of a long page, sub-sections marked as such", () => {
     const html = anchored(sections(4) + "<h3>A <code>&lt;rr0-scene&gt;</code> detail</h3>")
     expect(linksIn(outline.render(html, "On this page"))).toEqual([

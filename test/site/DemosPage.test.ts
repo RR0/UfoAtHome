@@ -3,6 +3,7 @@ import { DemoCatalogue } from "../../site/content/DemoCatalogue.js"
 import { DemoSectionPage } from "../../site/content/DemoSectionPage.js"
 import { DemosPage } from "../../site/content/DemosPage.js"
 import { Headings } from "../../site/Headings.js"
+import { PageOutline } from "../../site/PageOutline.js"
 
 describe("DemoSectionPage", () => {
   const catalogue = new DemoCatalogue()
@@ -21,6 +22,13 @@ describe("DemoSectionPage", () => {
     expect(cards.some(card => card.includes("heading-anchor"))).toBe(false)
     // The page's own sections keep theirs.
     expect(anchored).toContain("heading-anchor")
+  })
+
+  it("has an outline of its groups, without the cards", () => {
+    const page = new DemoSectionPage(catalogue.sections.find(section => section.id === "instruments")!, catalogue)
+    const outline = new PageOutline().render(new Headings().withAnchors(page.render("fr"), "Lien"), "Sur cette page", undefined, page.meta.outlineFrom)!
+    expect([...outline.matchAll(/<li class="h2">/g)]).toHaveLength(catalogue.groups.filter(group => group.section === "instruments").length)
+    expect(outline).not.toContain("-title")
   })
 
   it("keeps the card itself addressable by the demo's own id", () => {
