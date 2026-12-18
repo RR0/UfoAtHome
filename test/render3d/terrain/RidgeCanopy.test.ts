@@ -39,6 +39,15 @@ describe("Ridge canopy", () => {
       expect(centre).toBeGreaterThan(330)
       expect(centre).toBeLessThan(456)
     }
+    // Transparent edges must blend over the more distant trees already drawn.
+    const index = trees.geometry.index!
+    let previous = Infinity
+    for (let k = 0; k < index.count; k += 6) {
+      const i = index.getX(k)
+      const distance = Math.hypot(p.getX(i) + p.getX(i + 2), p.getZ(i) + p.getZ(i + 2)) / 2
+      expect(distance).toBeLessThanOrEqual(previous + .001)
+      previous = distance
+    }
     const dispose = vi.spyOn(trees.material.map!, "dispose")
     patch.material.dispose()
     expect(dispose).toHaveBeenCalledOnce()

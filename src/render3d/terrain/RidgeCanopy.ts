@@ -70,7 +70,7 @@ export function* buildCanopySteps(patch: Mesh<BufferGeometry, MeshLambertMateria
   const sz = last / (p.getZ(p.count - 1) - p.getZ(0))
   let seed = 937
   const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
-  const xyz: number[] = [], uv: number[] = [], indices: number[] = []
+  const xyz: number[] = [], uv: number[] = [], ranges: number[] = []
   function heightAt(i: number, a: number, b: number) {
     return a + b <= 1
       ? (1 - a - b) * p.getY(i) + a * p.getY(i + 1) + b * p.getY(i + side)
@@ -89,14 +89,13 @@ export function* buildCanopySteps(patch: Mesh<BufferGeometry, MeshLambertMateria
     tz *= width
     tilt *= width
     h *= Math.min(1, .48 + .82 * density)
-    const j = xyz.length / 3
+    ranges.push(x * x + z * z)
     for (const sign of [-1, 1]) {
       for (const level of [-.42, .78]) {
         xyz.push(x + sign * tx, height + level * h + sign * tilt, z + sign * tz)
         uv.push(u + (sign + 1) / 16, level > 0 ? 1 : 0)
       }
     }
-    indices.push(j, j + 1, j + 2, j + 2, j + 1, j + 3)
   }
 
   const step = Math.PI / 150
@@ -161,12 +160,21 @@ export function* buildCanopySteps(patch: Mesh<BufferGeometry, MeshLambertMateria
     }
   }
   seed = ridgeSeed
-  if (!indices.length) return
+  if (!ranges.length) return
   yield
   const map = atlas(random)
   if (!map) return
   const geometry = new BufferGeometry()
   geometry.setAttribute("position", new Float32BufferAttribute(xyz, 3))
+  // Three sorts transparent meshes, not the cards in this single draw. A near
+  // needle blending with the sky would write depth and mask a farther tree.
+  // Cards face the patch origin, so zoom and rotation leave this order intact.
+  const order = ranges.map((_, i) => i).sort((a, b) => ranges[b] - ranges[a])
+  const indices: number[] = []
+  for (const card of order) {
+    const j = card * 4
+    indices.push(j, j + 1, j + 2, j + 2, j + 1, j + 3)
+  }
   geometry.setIndex(indices)
   const material = new MeshLambertMaterial({ alphaTest: .39, side: DoubleSide, transparent: true })
   if (distant) {
