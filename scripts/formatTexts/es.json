@@ -798,5 +798,11 @@
   "Its media type (\"image/jpeg\", \"video/mp4\"), when `src` does not say it.": "Su tipo de medio (\"image/jpeg\", \"video/mp4\"), cuando `src` no lo dice.",
   "Where what was shown starts, in seconds into it.": "Dónde empieza lo mostrado, en segundos desde su comienzo.",
   "Where it was stopped, in seconds into it.": "Dónde se detuvo, en segundos desde su comienzo.",
-  "The night sky's figure round the place: `sqm[k][i]`, mag/arcsec², at `radiiM[i]` metres towards the azimuth k × 360 / `azimuths` degrees clockwise from north.": "La cifra del cielo nocturno alrededor del lugar: `sqm[k][i]`, en mag/arcsec², a `radiiM[i]` metros en el acimut k × 360 / `azimuths` grados, contado desde el norte en sentido horario."
+  "The night sky's figure round the place: `sqm[k][i]`, mag/arcsec², at `radiiM[i]` metres towards the azimuth k × 360 / `azimuths` degrees clockwise from north.": "La cifra del cielo nocturno alrededor del lugar: `sqm[k][i]`, en mag/arcsec², a `radiiM[i]` metros en el acimut k × 360 / `azimuths` grados, contado desde el norte en sentido horario.",
+ "Original anchor at first local edit.": "Posición original en la primera modificación local.",
+ "Legacy reconstructions predate survey ids.": "Las reconstrucciones antiguas son anteriores a los identificadores del levantamiento.",
+ "Author's reconstruction for the date stated, independent of the survey and publication dates.": "Reconstrucción del autor para la fecha indicada, independiente de las fechas del levantamiento y de publicación.",
+ "Local exclusions, independent of the survey annex.": "Exclusiones locales independientes del anexo del levantamiento.",
+ "Standalone survey for recordings whose photograph remains live.": "Levantamiento independiente para las observaciones cuya fotografía se obtiene bajo demanda.",
+ "Date used to choose the survey.": "Fecha utilizada para elegir el levantamiento."
 }

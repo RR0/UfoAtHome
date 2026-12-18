@@ -798,5 +798,11 @@
  "Its media type (\"image/jpeg\", \"video/mp4\"), when `src` does not say it.": "Son type de média (« image/jpeg », « video/mp4 »), quand `src` ne le dit pas.",
  "Where what was shown starts, in seconds into it.": "Où commence ce qui a été montré, en secondes depuis son début.",
  "Where it was stopped, in seconds into it.": "Où il a été arrêté, en secondes depuis son début.",
- "The night sky's figure round the place: `sqm[k][i]`, mag/arcsec², at `radiiM[i]` metres towards the azimuth k × 360 / `azimuths` degrees clockwise from north.": "La valeur du ciel nocturne autour du lieu : `sqm[k][i]`, en mag/arcsec², à `radiiM[i]` mètres dans l'azimut k × 360 / `azimuths` degrés, compté depuis le nord dans le sens horaire."
+ "The night sky's figure round the place: `sqm[k][i]`, mag/arcsec², at `radiiM[i]` metres towards the azimuth k × 360 / `azimuths` degrees clockwise from north.": "La valeur du ciel nocturne autour du lieu : `sqm[k][i]`, en mag/arcsec², à `radiiM[i]` mètres dans l'azimut k × 360 / `azimuths` degrés, compté depuis le nord dans le sens horaire.",
+ "Original anchor at first local edit.": "Position d’origine lors de la première modification locale.",
+ "Legacy reconstructions predate survey ids.": "Les anciennes reconstitutions sont antérieures aux identifiants de relevé.",
+ "Author's reconstruction for the date stated, independent of the survey and publication dates.": "Reconstitution de l’auteur à la date indiquée, indépendante des dates de relevé et de publication.",
+ "Local exclusions, independent of the survey annex.": "Exclusions locales, indépendantes de l’annexe du relevé.",
+ "Standalone survey for recordings whose photograph remains live.": "Relevé séparé pour les observations dont la photographie est récupérée à la demande.",
+ "Date used to choose the survey.": "Date utilisée pour choisir le relevé."
 }
