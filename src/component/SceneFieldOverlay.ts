@@ -45,7 +45,7 @@ export class SceneFieldOverlay {
   /** The points of the compass every this many degrees, drawn standing on the horizon (see compass). */
   static readonly COMPASS_STEP_DEG = 45
   /** How finely the horizon is drawn, in degrees of azimuth: a picture of a wide field curves it (see horizonLine). */
-  static readonly HORIZON_STEP_DEG = 2
+  static readonly HORIZON_STEP_DEG = 0.5
 
   /**
    * The points of the compass that fall in the picture, as `pointAt` places a point of the horizon `azimuthDeg` clockwise from north (see

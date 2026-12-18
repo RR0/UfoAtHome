@@ -5628,9 +5628,12 @@ export class SceneRenderer {
 
   /** Sea horizon, independent of intervening ridges. The tangent to the terrain model
    * y = -h - d²/(2R) has slope -sqrt(2h/R), including standard refraction. */
+  static horizonSlope(eyeAltitudeM: number): number {
+    return Math.sqrt(2 * Math.max(0, eyeAltitudeM) / TerrainReach.SIGHT_EARTH_RADIUS_M)
+  }
+
   horizonDirection(azimuthDeg: number): Vector3 {
-    const height = Math.max(0, this.siteElevationM + this.camera.position.y)
-    const slope = Math.sqrt(2 * height / TerrainReach.SIGHT_EARTH_RADIUS_M)
+    const slope = SceneRenderer.horizonSlope(this.siteElevationM + this.camera.position.y)
     const azimuth = azimuthDeg * Math.PI / 180
     return new Vector3(Math.sin(azimuth), -slope, -Math.cos(azimuth)).normalize()
   }
@@ -7172,6 +7175,10 @@ export class SceneRenderer {
   /** One instant, straight to the canvas — the ordinary frame, and what every recording drew before
    * poses long enough to move the sky existed. */
   private renderOnce(target?: UnfinishedFrame): void {
+    const horizonSlope = SceneRenderer.horizonSlope(this.siteElevationM + this.camera.position.y)
+    this.layeredClouds?.setHorizonSlope(horizonSlope)
+    if (this.cloudMesh && this.cloudUniforms) this.cloudUniforms.rimDrop.value = CLOUD_RADIUS * horizonSlope * this.cloudMesh.scale.y
+    if (this.cirrusUniforms) this.cirrusUniforms.rimDrop.value = CLOUD_RADIUS * 1.04 * horizonSlope
     const canopyPixels = this.renderer.domElement.height
     if (updateCanopy(this.terrainMesh, this.camera, canopyPixels)) this.frameDirty = true
     if (updateCanopy(this.farRing?.mesh, this.camera, canopyPixels)) this.frameDirty = true
@@ -9419,6 +9426,14 @@ export class SceneRenderer {
     this.skyGradientMaterial = material
     this.skyMesh = new Mesh(geometry, material)
     this.skyMesh.renderOrder = -1
+    // The sky tables split at v=0.5. Project that boundary at the same apparent sea
+    // horizon as the overlay, even when the camera moves between atmosphere updates.
+    this.skyMesh.onBeforeRender = () => {
+      if (this.scatteredSky) {
+        const slope = SceneRenderer.horizonSlope(this.siteElevationM + this.camera.position.y)
+        this.scatteredSky.material.uniforms.uHorizonDip.value = Math.atan(slope)
+      }
+    }
     this.celestialGroup.add(this.skyMesh)
   }
 

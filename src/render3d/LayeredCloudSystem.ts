@@ -29,6 +29,13 @@ export class LayeredCloudSystem {
 
   constructor(private readonly group: Group, private readonly radius: number, private readonly mode: CloudRendering) {}
 
+  setHorizonSlope(slope: number): void {
+    for (const deck of this.decks.values()) {
+      deck.volume?.setHorizonSlope(slope)
+      if (deck.surface && deck.uniforms) deck.uniforms.rimDrop.value = this.radius * slope * deck.surface.scale.y
+    }
+  }
+
   update(weather: Weather, eyeM: number): void {
     const layers = resolveCloudLayers(weather).flatMap(sourceLayer => {
       const layer = { ...sourceLayer, darkness: sourceLayer.darkness ?? weather.cloudDarkness }

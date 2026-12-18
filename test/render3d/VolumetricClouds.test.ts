@@ -41,6 +41,17 @@ describe("curved cloud shell", () => {
     expect(group.children).toHaveLength(0)
     clouds.dispose()
   })
+  it("clips distant clouds at the apparent sea horizon even when the local eye is only two metres high", () => {
+    const cloud = new VolumetricCloudLayer(texture, 700)
+    cloud.update(layer, 2)
+    const dip = 0.0058
+    cloud.setHorizonSlope(Math.tan(dip))
+    const interval = (angle: number) => cloudRayInterval(-Math.sin(angle), 2, 1500, 800, cloud.uniforms.seaM.value)
+    expect(interval(dip - 0.00001)).toBeDefined()
+    expect(interval(dip + 0.00001)).toBeUndefined()
+    expect(cloudTransmissionShader("a_")).toContain("a_seaM")
+    cloud.dispose()
+  })
   it("attenuates only the volume before the object, progressively inside the layer", () => {
     const cloud = new VolumetricCloudLayer(texture, 700)
     cloud.update(layer, 2)

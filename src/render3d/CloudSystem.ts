@@ -32,6 +32,7 @@ export interface CloudUniforms {
    * ice with the water shading is what made a cirrus deck read as a field of white dots, which a
    * reader quite reasonably took for stars in the middle of the day.
    */
+  rimDrop: { value: number }
   fibrous: { value: number }
 }
 
@@ -39,12 +40,16 @@ const CLOUD_VERTEX_SHADER = `
 varying vec3 vDir;
 varying vec3 vWorldDir;
 
+uniform float rimDrop;
 void main() {
-  vDir = normalize(position);
+  // Extend only the last strip to the sea horizon. Keep the cloud field fixed above it.
+  vec3 shell = position;
+  if (abs(position.y) < 0.001) shell.y -= rimDrop;
+  vDir = normalize(shell);
   // The direction in the world, from the eye — what an ice display this deck draws is read along
   // (see ICE_HALO_LIGHT_GLSL), exactly as IceHaloEffect's own sphere reads it.
-  vWorldDir = normalize((modelMatrix * vec4(position, 1.0)).xyz - cameraPosition);
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  vWorldDir = normalize((modelMatrix * vec4(shell, 1.0)).xyz - cameraPosition);
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(shell, 1.0);
 }
 `
 
@@ -504,6 +509,7 @@ export function buildCloudMaterial(
     darkness: { value: 0 },
     layerHeight: { value: layerHeight },
     fieldOffset: { value: new Vector3() },
+    rimDrop: { value: 0 },
     fibrous: { value: fibrous },
     uHaloShown: { value: 0 },
     uPremultiplied: { value: 0 },

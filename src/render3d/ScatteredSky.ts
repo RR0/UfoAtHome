@@ -143,7 +143,7 @@ export class ScatteredSky {
         uUmbraExcess: { value: new Array<number>(ScatteredSky.UMBRA_AZIMUTHS).fill(0) },
         uUmbraTint: { value: new Vector3(0, 1, 0) },
         uUmbraRefUv: { value: new Vector2(0.5, 0.5) },
-        uObserverRadius: { value: AtmosphereProfile.GROUND_RADIUS_M + 2 },
+        uHorizonDip: { value: 0 },
         uAirglow: { value: new Vector4(...ScatteredSky.airglowXyzs()) },
         uArtificial: { value: new Vector4(0, 0, 0, 0) },
         uTownsGlow: { value: new Float32Array(ScatteredSky.TOWNS_GLOW_SIZE).fill(1) },
@@ -177,7 +177,7 @@ export class ScatteredSky {
         uniform float uUmbraExcess[${ScatteredSky.UMBRA_AZIMUTHS}];
         uniform vec3 uUmbraTint;
         uniform vec2 uUmbraRefUv;
-        uniform float uObserverRadius;
+        uniform float uHorizonDip;
         uniform vec4 uAirglow;
         uniform vec4 uArtificial;
         // LightPollutionAround.glowTable: [azimuth][altitude], the towns' glow that way against the same all round.
@@ -208,7 +208,6 @@ export class ScatteredSky {
         uniform float uExposureScale;
         const float PI = 3.141592653589793;
         const float UMBRA_GLOW_SCALE_DEG = ${ScatteredSky.UMBRA_GLOW_SCALE_DEG.toFixed(2)};
-        const float GROUND = ${AtmosphereProfile.GROUND_RADIUS_M.toFixed(1)};
         const float AIRGLOW_RATIO = ${(AtmosphereProfile.GROUND_RADIUS_M / (AtmosphereProfile.GROUND_RADIUS_M + ScatteredSky.AIRGLOW_LAYER_ALTITUDE_M)).toFixed(6)};
         const float EXTINCTION = ${NightSkyBrightness.EXTINCTION_PER_AIR_MASS.toFixed(4)};
         const float ARTIFICIAL_ZENITH_FRACTION = ${NightSkyBrightness.scatteredFraction(90).toFixed(6)};
@@ -217,10 +216,8 @@ export class ScatteredSky {
 
         /** AtmosphereTables.skyViewUv, for a source standing at \`sourceAzimuth\` (a unit vector in x, z). */
         vec2 viewUv(vec3 dir, vec2 sourceAzimuth) {
-          float r = uObserverRadius;
-          float cosBeta = sqrt(max((r - GROUND) * (r + GROUND), 0.0)) / r;
-          float beta = acos(clamp(cosBeta, -1.0, 1.0));
-          float zenithHorizon = PI - beta;
+          float beta = 0.5 * PI - uHorizonDip;
+          float zenithHorizon = 0.5 * PI + uHorizonDip;
           float zenithAngle = acos(clamp(dir.y, -1.0, 1.0));
           float v = zenithAngle < zenithHorizon
             ? 0.5 * (1.0 - sqrt(max(1.0 - zenithAngle / zenithHorizon, 0.0)))
@@ -397,7 +394,6 @@ export class ScatteredSky {
       const reference = ScatteredSky.umbraReferenceUv(state)
       uniforms.uUmbraRefUv.value.set(reference.u, reference.v)
     }
-    uniforms.uObserverRadius.value = AtmosphereProfile.GROUND_RADIUS_M + Math.max(state.altitudeM, 2)
     const flare = state.flare
     const flareScale = flare ? ScatteredSky.flareScaleOf(flare.magnitude) : 0
     uniforms.uFlareScale.value = flareScale

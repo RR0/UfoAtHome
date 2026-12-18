@@ -150,7 +150,7 @@ export function createCloudNoise(): Data3DTexture {
 /** Nearest shell interval in front of the eye, stopping at the planet. Stable sphere roots
  * avoid subtracting two Earth-radius squares, including for a tangent ray at the horizon.
  */
-export function cloudRayInterval(dy: number, eyeM: number, baseM: number, thicknessM: number): [number, number] | undefined {
+export function cloudRayInterval(dy: number, eyeM: number, baseM: number, thicknessM: number, seaM = 0): [number, number] | undefined {
   const roots = (height: number): [number, number] | undefined => {
     const b = (CLOUD_EARTH_RADIUS_M + eyeM) * dy
     const c = (eyeM - height) * (2 * CLOUD_EARTH_RADIUS_M + eyeM + height)
@@ -168,7 +168,7 @@ export function cloudRayInterval(dy: number, eyeM: number, baseM: number, thickn
     if (start >= inner[0] && start < inner[1]) start = inner[1]
     else if (inner[0] > start) end = Math.min(end, inner[0])
   }
-  const ground = roots(0)
+  const ground = roots(seaM)
   if (ground && ground[0] >= 0) end = Math.min(end, ground[0])
   return end > start ? [start, end] : undefined
 }
@@ -197,7 +197,7 @@ uniform float evolution;
 // a cloud of the middle levels (a third of that water, in colder air: an altocumulus lets the Sun's disc through its edges, and
 // has no outline one could draw). See VolumetricCloudLayer.update.
 uniform float thinness;
-uniform float baseM, thicknessM, eyeM, coverage, sizeM, density, darkness, flatness;
+uniform float baseM, thicknessM, seaM, eyeM, coverage, sizeM, density, darkness, flatness;
 // A lens keeps what it was drawn to take of a light, a fifth of a heaped cloud's at the same density: a thin veil of small drops, which the
 // Sun is seen through.
 const float LENS_DENSITY = 0.2;
@@ -545,7 +545,7 @@ void main() {
     if (start >= inner.x && start < inner.y) start = inner.y;
     else if (inner.x > start) end = min(end, inner.x);
   }
-  vec2 ground = roots(dir.y, 0.0);
+  vec2 ground = roots(dir.y, seaM);
   if (ground.x <= ground.y && ground.x >= 0.0) end = min(end, ground.x);
   if (end <= start) discard;
   vec2 localInterval = clipLocal(dir, vec2(start, end));
@@ -881,7 +881,7 @@ float transmissionAt(vec3 dir, float distanceM) {
     if (start >= inner.x && start < inner.y) start = inner.y;
     else if (inner.x > start) end = min(end, inner.x);
   }
-  vec2 ground = roots(dir.y, 0.0);
+  vec2 ground = roots(dir.y, seaM);
   if (ground.x <= ground.y && ground.x >= 0.0) end = min(end, ground.x);
   vec2 localInterval = clipLocal(dir, vec2(start, end));
   start = localInterval.x; end = localInterval.y;
@@ -895,7 +895,7 @@ float transmissionAt(vec3 dir, float distanceM) {
   }
   return transmission;
 }`
-  const names = /\b(noiseMap|sunDir|sunColor|ambientColor|skyRadiance|offsetM|seedOffset|localCenter|localSize|localRotation|lens|lensPlates|evolution|thinness|baseM|thicknessM|eyeM|coverage|sizeM|density|darkness|flatness|SLICE|EXTINCTION|LENS_DENSITY|CARVE|CARVE_FINE|CARVE_MOST|DETAIL_MEAN|FAR_GAP_MEAN|FAR_GAP_SEEN|VEIL_REACH|VEIL_DENSITY|GATHERING|detailMap|MAX_HOLES|holeCount|holeCenter|holeSize|holeRotation|R|roots|altitude|coverageThreshold|localCoords|ellipsoidRadius|clipLocal|densityAt|transmissionAt)\b/g
+  const names = /\b(noiseMap|sunDir|sunColor|ambientColor|skyRadiance|offsetM|seedOffset|localCenter|localSize|localRotation|lens|lensPlates|evolution|thinness|baseM|thicknessM|seaM|eyeM|coverage|sizeM|density|darkness|flatness|SLICE|EXTINCTION|LENS_DENSITY|CARVE|CARVE_FINE|CARVE_MOST|DETAIL_MEAN|FAR_GAP_MEAN|FAR_GAP_SEEN|VEIL_REACH|VEIL_DENSITY|GATHERING|detailMap|MAX_HOLES|holeCount|holeCenter|holeSize|holeRotation|R|roots|altitude|coverageThreshold|localCoords|ellipsoidRadius|clipLocal|densityAt|transmissionAt)\b/g
   return (definitions + body).replace(names, name => prefix + name)
 }
 
@@ -934,7 +934,7 @@ export class VolumetricCloudLayer {
       holeCenter: { value: Array.from({ length: MAX_HOLES }, () => new Vector3()) },
       holeSize: { value: Array.from({ length: MAX_HOLES }, () => new Vector3()) },
       holeRotation: { value: new Array<number>(MAX_HOLES).fill(0) },
-      baseM: { value: 1000 }, thicknessM: { value: 650 }, eyeM: { value: 1.6 },
+      baseM: { value: 1000 }, thicknessM: { value: 650 }, eyeM: { value: 1.6 }, seaM: { value: 0 },
       coverage: { value: 0.5 }, sizeM: { value: 1400 }, density: { value: 1 }, darkness: { value: 0 }, flatness: { value: 0 },
       belowColor: { value: new Color(0, 0, 0) },
       townsRatio: { value: new Float32Array(LightPollutionAround.AZIMUTHS * LightPollutionAround.RADII_M.length).fill(1) },
@@ -959,6 +959,11 @@ export class VolumetricCloudLayer {
 
   /** `instance` makes this deck one individual cloud of `layer`'s field; `holes` are the individual
    * clouds a LAYER's deck leaves room for, each drawn by a deck of its own. */
+  /** Cloud heights are local. Put the clipping sphere at the tangent seen from the actual eye. */
+  setHorizonSlope(slope: number): void {
+    this.uniforms.seaM.value = (CLOUD_EARTH_RADIUS_M + this.uniforms.eyeM.value) / Math.sqrt(1 + slope * slope) - CLOUD_EARTH_RADIUS_M
+  }
+
   update(layer: CloudLayer, eyeM: number, instance?: CloudInstance, holes: readonly CloudInstance[] = []): void {
     const u = this.uniforms
     u.localSize.value.set(instance?.widthM ?? 0, instance?.thicknessM ?? 0, instance?.depthM ?? 0)
@@ -1233,7 +1238,7 @@ export class VolumetricCloudLayer {
 
   transmissionAt(direction: { x: number; y: number; z: number }, distanceM = Infinity): number {
     const u = this.uniforms
-    const interval = cloudRayInterval(direction.y, u.eyeM.value, u.baseM.value, u.thicknessM.value)
+    const interval = cloudRayInterval(direction.y, u.eyeM.value, u.baseM.value, u.thicknessM.value, u.seaM.value)
     if (!interval) return 1
     let [start, far] = interval
     if (u.localSize.value.x > 0) {
