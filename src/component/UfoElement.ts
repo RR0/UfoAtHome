@@ -958,6 +958,7 @@ export class UfoElement extends HTMLElement {
 
     this.playPauseButton.addEventListener("click", () => this.togglePlayPause())
     this.fullscreenButton.addEventListener("click", () => this.toggleFullscreen())
+    this.fullscreenButton.addEventListener("touchend", this.handleFullscreenTouch)
     // F, as on the video sites — from wherever the focus is within the player.
     this.addEventListener("keydown", this.handleFullscreenKey)
     this.observerMapButton.addEventListener("click", () => this.toggleObserverMap())
@@ -3151,10 +3152,29 @@ export class UfoElement extends HTMLElement {
     return typeof this.fullscreenTarget.requestFullscreen === "function" && document.fullscreenEnabled
   }
 
+  /**
+   * A finger lifted from the fullscreen button is the request, without waiting for the click. Safari on an iPhone holds the click back
+   * when it takes the tap for a hover: the button stayed lit and nothing happened (reported on iOS 27.2.1), while a double tap on the
+   * picture did go fullscreen. The click that would follow is cancelled, or it would undo at once what the touch did.
+   */
+  private readonly handleFullscreenTouch = (event: TouchEvent): void => {
+    const touch = event.changedTouches[0]
+    // Not cancelable: the finger was scrolling the page. Still down with another finger: not a tap.
+    if (!touch || !event.cancelable || event.touches.length > 0) return
+    const { left, right, top, bottom } = this.fullscreenButton.getBoundingClientRect()
+    // Slid off the button before being lifted, which is how a press is given up.
+    if (touch.clientX < left || touch.clientX > right || touch.clientY < top || touch.clientY > bottom) return
+    event.preventDefault()
+    this.toggleFullscreen()
+  }
+
   private toggleFullscreen(): void {
+    if (this.simulatedFullscreen) {
+      this.exitSimulatedFullscreen()
+      return
+    }
     if (!this.canUseNativeFullscreen) {
-      if (this.simulatedFullscreen) this.exitSimulatedFullscreen()
-      else this.enterSimulatedFullscreen()
+      this.enterSimulatedFullscreen()
       return
     }
     if (document.fullscreenElement) {
@@ -3162,9 +3182,10 @@ export class UfoElement extends HTMLElement {
     } else {
       // Logged (not silently swallowed): the most common real-world rejection reasons — an
       // embedding <iframe> missing allow="fullscreen", or a Permissions-Policy header disabling
-      // it — give no other visible symptom otherwise.
+      // it — give no other visible symptom otherwise. Refused, the stand-in does it: a button that does nothing is the worst answer.
       this.fullscreenTarget.requestFullscreen().catch(err => {
         console.error("<rr0-ufo>: requestFullscreen() failed —", err)
+        if (this.isConnected && !this.isFullscreen) this.enterSimulatedFullscreen()
       })
     }
   }

@@ -651,6 +651,46 @@ describe("UfoElement", () => {
     expect(button.title).toBe("Exit fullscreen")
   })
 
+  describe("a finger on the fullscreen button", () => {
+    /** Lifts a finger at that point from the button, which is 34 pixels wide at the origin. */
+    function lift(button: HTMLButtonElement, clientX: number, clientY: number): Event {
+      vi.spyOn(button, "getBoundingClientRect").mockReturnValue({ left: 0, top: 0, right: 34, bottom: 34 } as DOMRect)
+      const event = Object.assign(new Event("touchend", { bubbles: true, cancelable: true }), { touches: [], changedTouches: [{ clientX, clientY }] })
+      button.dispatchEvent(event)
+      return event
+    }
+
+    it("goes fullscreen when lifted, without the click Safari may hold back, and cancels that click", async () => {
+      const element = await mount()
+      delete (document as { fullscreenEnabled?: boolean }).fullscreenEnabled
+      const button = element.shadowRoot!.getElementById("fullscreen") as HTMLButtonElement
+      expect(lift(button, 17, 17).defaultPrevented).toBe(true)
+      expect(element.fullscreenTarget.style.position).toBe("fixed")
+      lift(button, 17, 17)
+      expect(element.fullscreenTarget.style.position).toBe("")
+    })
+
+    it("does nothing when it slid off the button first", async () => {
+      const element = await mount()
+      delete (document as { fullscreenEnabled?: boolean }).fullscreenEnabled
+      const button = element.shadowRoot!.getElementById("fullscreen") as HTMLButtonElement
+      expect(lift(button, 80, 17).defaultPrevented).toBe(false)
+      expect(element.fullscreenTarget.style.position).toBe("")
+    })
+  })
+
+  it("falls back on the stand-in when the browser refuses the real fullscreen", async () => {
+    const element = await mount()
+    vi.spyOn(console, "error").mockImplementation(() => undefined)
+    element.fullscreenTarget.requestFullscreen = vi.fn().mockRejectedValue(new TypeError("refused"))
+    Object.defineProperty(document, "fullscreenEnabled", { value: true, configurable: true })
+    const button = element.shadowRoot!.getElementById("fullscreen") as HTMLButtonElement
+    button.click()
+    await vi.waitFor(() => expect(element.fullscreenTarget.style.position).toBe("fixed"))
+    button.click()
+    expect(element.fullscreenTarget.style.position).toBe("")
+  })
+
   it("puts the stand-in in the top layer, which no ancestor's containment holds, and takes it out again", async () => {
     // In WebKit the container-type of <rr0-case> held the fixed stage in the case's own box: shifted, and cut by its frame.
     const element = await mount()
