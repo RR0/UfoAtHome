@@ -83,6 +83,10 @@ vi.mock("../../src/render3d/SceneRenderer.js", () => ({
       return { x: 0, y: 0, z: -1 }
     }
     setPhenomena(): void {}
+    horizonDirection(azimuthDeg: number) {
+      const azimuth = azimuthDeg * Math.PI / 180
+      return { x: Math.sin(azimuth), y: 0, z: -Math.cos(azimuth) }
+    }
     screenPointOf(): undefined {
       return undefined
     }
