@@ -62,7 +62,7 @@ export const caseEditorMessages_en: CaseEditorMessages = {
   isACase: "That is a case, not a recording.",
   ok: "OK",
   cancel: "Cancel",
-  closeItem: "Close and return to the case items",
+  showRender: "Show or hide what is open",
   caseSummary: "Case description",
   caseHeading: "Case",
   caseId: "ID",

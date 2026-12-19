@@ -17,7 +17,6 @@ export interface CaseMessages {
   selectionHint: string
   /** The field at the top of the history that keeps only the events whose words hold what is typed in it: its placeholder. */
   searchEvents: string
-  closeItem: string
   /** Under that field, when no event holds what is typed. */
   noEventFound: string
   /** The option of the history that sets each reading under the observation it reads, rather than in the order of time. */

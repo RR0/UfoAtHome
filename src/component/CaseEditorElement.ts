@@ -1,4 +1,4 @@
-import { caseHeaderCss, caseInfoIcon } from "./CaseHeader.js"
+import { caseHeaderCss, caseInfoIcon, caseRenderIcon } from "./CaseHeader.js"
 import { CaseFile } from "../engine/persistence/caseJson.js"
 import { NARRATIVE_READINGS_EVENT, NARRATIVE_TITLE_EVENT, type NarrativeReading } from "../engine/narrative/NarrativeProvider.js"
 import { Icons } from "./Icons.js"
@@ -174,7 +174,7 @@ const TEMPLATE = `
     width: 26px; height: 26px; min-width: 0; min-height: 0; padding: 0; border-radius: 3px; border: 1px solid var(--line-strong); }
   .editor-head .head-actions .icon-btn[hidden] { display: none; }
   .editor-head .head-actions .icon-btn > svg { width: 14px; height: 14px; }
-  .editor-head .icon-btn[aria-expanded="true"], .editor-head #save-case:not(:disabled) { color: var(--ink); background: var(--neutral-bg); border-color: var(--glow-solid); }
+  .editor-head #save-case:not(:disabled) { color: var(--ink); background: var(--neutral-bg); border-color: var(--glow-solid); }
   .editor-head .case-summary { flex: 1 0 100%; margin-block: 0; }
   .save-menu:popover-open { position: fixed; inset: auto; margin: 0; padding: 10px 14px; border: 1px solid var(--line-strong); border-radius: 10px;
     background: var(--ground-raised); color: var(--ink); box-shadow: 0 8px 28px rgba(0, 0, 0, .25); font: 400 14px/1.4 var(--sans); }
@@ -198,7 +198,12 @@ const TEMPLATE = `
   .save-menu .check { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
   .editor-head .dirty { display: none !important; }
   #case-tabs { display: inline-flex; gap: 4px; }
-  #case-tabs .group-tab[aria-expanded="true"] { background: var(--rr0-button-on, var(--neutral-bg)); color: var(--ink); }
+  .editor-head .head-actions .icon-btn[aria-expanded="true"],
+  .editor-head .head-actions .icon-btn[aria-pressed="true"],
+  #group-readings[aria-pressed="true"] {
+    background: var(--rr0-button-on, color-mix(in srgb, var(--sky) 28%, var(--ground-raised)));
+    color: var(--ink);
+  }
   .case.in-case > .group-panel { margin: 0; padding: 20px 18px 24px; border: 0; border-radius: 0; background: none; color: var(--ink); }
   .case.in-case #events-row { display: none !important; }
   #event-item.in-case { border: 0; padding: 0; margin: 0; }
@@ -207,7 +212,6 @@ const TEMPLATE = `
   .case-id:empty::before { font-family: var(--sans); font-style: italic; }
   /* The list's buttons, at its end: the tab says what the list is. */
   .events-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 12px; margin: 4px 0 12px; }
-  #group-readings[aria-pressed="true"] { background: var(--glow-solid); border-color: var(--glow-solid); color: var(--glow-on-solid); }
   .section-title { margin: 0; font: 600 12px/1.3 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--glow-dim); }
   /* The chronology is common to the case's reader (see CaseTimeline), in the editor's tokens; what follows is the editor's own. */
   ${CaseTimeline.CSS}
@@ -266,10 +270,8 @@ const TEMPLATE = `
   /* A field frozen with its event has to LOOK frozen: one that takes nothing while looking as it always did is the silent loss again. */
   .event-id-row input:disabled { opacity: .5; cursor: not-allowed; }
   /* The event open: the way back to the case, its kind over its title as on its card, and on the right its Undo and Redo. */
-  .crumbs { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "kind close" "title nav";
+  .crumbs { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "kind kind" "title nav";
     align-items: center; column-gap: 10px; row-gap: 4px; margin: 0 0 12px; padding: 0 0 12px; border-bottom: 1px solid var(--line); }
-  .crumbs > #back-to-case { grid-area: close; border: 0; justify-self: end; display: inline-grid; place-items: center; width: 36px; height: 36px; }
-  .crumbs > #back-to-case:not(:hover):not(:focus-visible) { color: var(--ink-dim); }
   .crumbs > .crumb-meta { grid-area: kind; }
   #crumb-by { min-width: 0; overflow-wrap: anywhere; }
   #crumb-author { margin-inline-start: 0; }
@@ -307,6 +309,7 @@ const TEMPLATE = `
       </span>
       <div id="case-tabs">
         <button id="label-events-group" class="icon-btn group-tab" type="button" aria-controls="group-events" aria-expanded="true">${Icons.FOLDER}<span id="events-count" hidden></span></button>
+        <button id="render-button" class="icon-btn" type="button" aria-controls="event-item" aria-pressed="false">${caseRenderIcon}</button>
         <button id="label-analysis-group" class="icon-btn group-tab" type="button" aria-controls="group-analysis" aria-expanded="false">${Icons.ANALYSIS}</button>
         <button id="label-case-file-group" class="icon-btn group-tab" type="button" aria-controls="group-case-file" aria-expanded="false">${Icons.FILES}</button>
       </div>
@@ -345,13 +348,12 @@ const TEMPLATE = `
       <button id="delete" type="button" class="icon-btn">${Icons.TRASH}</button>
     </div>
     <div id="event-item" class="element-list-body">
-    <!-- The event open, in the case: the way back to it, what kind of event above which, as its card says it, and its Undo and Redo. -->
+    <!-- The event open, in the case: what kind of event above which, as its card says it, and its Undo and Redo. -->
     <nav id="event-crumbs" class="crumbs" hidden>
       <span class="crumb-meta">
         <span id="crumb-kind" class="kind-pill"></span>
         <span id="crumb-by" hidden><span id="crumb-by-label"></span> <span id="crumb-author"></span></span>
       </span>
-      <button id="back-to-case" type="button" class="icon-btn">${Icons.CLOSE}</button>
       <!-- What the event is called, freely, written in place (see InlineTitle): the chip before it says what kind of event it is. -->
       <span id="crumb-title" class="crumb-title"></span>
       <!-- The observation's Undo and Redo, where the events before and after were stepped to: the history beside it does that
@@ -602,13 +604,13 @@ export class CaseEditorElement extends HTMLElement {
       const index = (this.items(this.session) as { interview?: InterviewEvent }[]).findIndex(item => item.interview === from)
       if (index >= 0) this.openEvent(index)
     })
-    this.byId("back-to-case").addEventListener("click", () => {
-      if (!this.currentInterview) this.editor.pause()
-      this.listShown = true
-      this.refreshRow()
-      const index = (this.byId("track") as HTMLSelectElement).value
-      const card = this.shadow.querySelector<HTMLElement>(`.event-card[data-at="${index}"]:not([hidden]) .event-open`)
-      ;(card ?? this.byId("events-search")).focus()
+    this.byId("render-button").addEventListener("click", () => {
+      if (!this.session) return
+      // Keep the loaded document and its undo history while only the list is visible.
+      this.listShown = this.group === "events" && !this.listShown
+      if (this.listShown && !this.currentInterview) this.editor.pause()
+      if (this.group !== "events") this.openGroup("events")
+      else this.refreshRow()
     })
     this.shareDialog = this.byId("share-dialog") as ShareDialogElement
     this.shareDialog.subject = this.shareSubject
@@ -805,9 +807,9 @@ export class CaseEditorElement extends HTMLElement {
     const m = this.messages
     const text = (id: string, value: string): void => { this.byId(id).textContent = value }
     text("case-kicker", m.caseHeading)
-    const close = this.byId("back-to-case")
-    close.title = m.closeItem
-    close.setAttribute("aria-label", m.closeItem)
+    const eye = this.byId("render-button")
+    eye.title = m.showRender
+    eye.setAttribute("aria-label", m.showRender)
     text("label-back-to-interview", m.backToInterview)
     text("label-save-also", m.exportAlso)
     this.byId("case-info").title = m.caseSummary
@@ -1733,6 +1735,7 @@ export class CaseEditorElement extends HTMLElement {
     this.refreshReconstructions(session)
     const overview = this.byId("case-overview")
     const crumbs = this.byId("event-crumbs")
+    this.byId("render-button").setAttribute("aria-pressed", String(!!session && this.group === "events" && !this.listShown))
     overview.hidden = !session || !this.listShown
     crumbs.hidden = !session || this.listShown
     this.byId("event-item").hidden = session !== undefined && this.listShown
@@ -2088,7 +2091,7 @@ export class CaseEditorElement extends HTMLElement {
     requestAnimationFrame(() => this.bringEditorIntoView())
   }
 
-  /** Keep the title, author and close button in view when opening an item. */
+  /** Keep the title and author in view when opening an item. */
   private bringEditorIntoView(): void {
     const editor = this.byId("event-crumbs")
     if (!editor.checkVisibility?.()) return

@@ -456,6 +456,14 @@ describe("<rr0-case>, a case read", () => {
     expect(eye.getAttribute("aria-pressed")).toBe("true")
   })
 
+  it("shows the list when the eye hides a demo opened without the list", async () => {
+    const root = (await mount("case.json", { "show-timeline": "false" })).shadowRoot!
+    root.getElementById("render-button")!.click()
+    expect(root.getElementById("open-events")!.hidden).toBe(true)
+    expect(root.getElementById("timeline-button")!.getAttribute("aria-pressed")).toBe("true")
+    expect(root.getElementById("case-events")!.parentElement!.hidden).toBe(false)
+  })
+
   it("opens without what is open when the page asks for it", async () => {
     const element = await mount("case.json", { "show-render": "false" })
     expect(element.shadowRoot!.getElementById("open-events")!.hidden).toBe(true)
@@ -567,7 +575,7 @@ describe("<rr0-case>, a case read", () => {
     await vi.waitFor(() => expect(open()).toEqual(["0", "2"]))
   })
 
-  it("lists portable readings in a small demo, turns its player and closes the current item", async () => {
+  it("lists portable readings in a small demo, turns its player and hides the rendering without discarding it", async () => {
     files[new URL("demo.json", location.href).href] = { ...caseJson, events: [{ ...caseJson.events[0], url: "portable.json" }] }
     files[new URL("portable.json", location.href).href] = { ...account, witnessReading: { title: "My reconstruction", bodies: [] } }
     const element = await mount("demo.json", { "show-timeline": "false" })
@@ -582,9 +590,15 @@ describe("<rr0-case>, a case read", () => {
     items()[1].click()
     await vi.waitFor(() => expect(menu.value).toBe("case-0"))
     expect(root.querySelector(".crumb-title")!.textContent).toBe("My reconstruction")
-    root.querySelector<HTMLButtonElement>(".close-item")!.click()
-    expect(root.querySelector(".open-event")).toBeNull()
+    expect(root.querySelector(".close-item")).toBeNull()
+    const player = element.player
+    const eye = root.getElementById("render-button")!
+    eye.click()
     expect(root.getElementById("open-events")!.hidden).toBe(true)
+    eye.click()
+    expect(element.player).toBe(player)
+    expect(menu.value).toBe("case-0")
+    eye.click()
     items()[0].click()
     expect(root.getElementById("open-events")!.hidden).toBe(false)
   })

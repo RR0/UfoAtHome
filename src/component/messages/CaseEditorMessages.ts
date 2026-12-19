@@ -87,7 +87,7 @@ export interface CaseEditorMessages extends InputFileMessages {
   isACase: string
   ok: string
   cancel: string
-  closeItem: string
+  showRender: string
   caseHeading: string
   caseSummary: string
   caseId: string

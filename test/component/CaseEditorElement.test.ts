@@ -374,18 +374,30 @@ describe("CaseEditorElement", () => {
     await wait()
   })
 
-  it("closes a reading back to the full case list without losing its edited title", async () => {
+  it("hides and restores the reading with the eye without losing its edited title", async () => {
     const element = await open("reading.json")
     const root = element.shadowRoot!
     const title = root.getElementById("crumb-title")!
     title.textContent = "Edited reading"
     title.dispatchEvent(new Event("input"))
-    const close = root.getElementById("back-to-case")!
-    expect(close.querySelector("svg")).toBeTruthy()
-    close.click()
+    expect(root.getElementById("back-to-case")).toBeNull()
+    const eye = root.getElementById("render-button")!
+    expect(eye.querySelector("svg")).toBeTruthy()
+    expect(eye.getAttribute("aria-pressed")).toBe("true")
+    eye.click()
+    expect(eye.getAttribute("aria-pressed")).toBe("false")
     expect(root.getElementById("case-overview")!.hidden).toBe(false)
     expect(root.getElementById("event-item")!.hidden).toBe(true)
     expect(root.querySelector(".event-card[data-kind=reading] .event-open")!.textContent).toBe("Edited reading")
+    eye.click()
+    expect(eye.getAttribute("aria-pressed")).toBe("true")
+    expect(root.getElementById("event-item")!.hidden).toBe(false)
+    expect(title.textContent).toBe("Edited reading")
+    root.getElementById("label-analysis-group")!.click()
+    expect(eye.getAttribute("aria-pressed")).toBe("false")
+    eye.click()
+    expect(root.getElementById("group-analysis")!.hidden).toBe(true)
+    expect(eye.getAttribute("aria-pressed")).toBe("true")
   })
 
   it("opens on the recording the track attribute names", async () => {
@@ -1136,7 +1148,7 @@ describe("CaseEditorElement's events", () => {
     expect(root.getElementById("case-overview")!.hidden).toBe(true)
     expect(root.getElementById("event-item")!.hidden).toBe(false)
     expect(root.getElementById("event-crumbs")!.hidden).toBe(false)
-    root.getElementById("back-to-case")!.click()
+    root.getElementById("render-button")!.click()
     expect(root.getElementById("case-overview")!.hidden).toBe(false)
   })
 

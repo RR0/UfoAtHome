@@ -11,7 +11,6 @@ export const caseMessages_en: CaseMessages = {
   kindInterview: "Interview",
   openEvent: "Open this item alone",
   selectionHint: "Shift-click to select a range. Ctrl-click or Cmd-click to add or remove an item.",
-  closeItem: "Close and return to the case items",
   searchEvents: "Search the items",
   noEventFound: "No item matches",
   groupReadings: "Group readings and interviews by sighting",

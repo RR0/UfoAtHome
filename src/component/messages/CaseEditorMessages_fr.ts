@@ -62,7 +62,7 @@ export const caseEditorMessages_fr: CaseEditorMessages = {
   isACase: "C'est un dossier, pas un enregistrement.",
   ok: "OK",
   cancel: "Annuler",
-  closeItem: "Fermer et revenir aux éléments du dossier",
+  showRender: "Afficher ou masquer le rendu de ce qui est ouvert",
   caseSummary: "Description du dossier",
   caseHeading: "Dossier",
   caseId: "Identifiant",

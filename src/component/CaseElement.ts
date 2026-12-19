@@ -177,7 +177,12 @@ export class CaseElement extends HTMLElement {
       this.showTimeline(this.byId("case-events").parentElement!.hidden)
     })
     this.byId("analysis-button").addEventListener("click", () => void this.showAnalysis(!this.analysisShown()))
-    this.byId("render-button").addEventListener("click", () => this.showRender(!this.renderShown()))
+    this.byId("render-button").addEventListener("click", () => {
+      // A demo can start with the list hidden. Leave the cards available when hiding the replay.
+      const show = !this.renderShown()
+      if (!show && !this.timelineShown()) this.showTimeline(true)
+      this.showRender(show)
+    })
   }
 
   /**
@@ -711,14 +716,6 @@ export class CaseElement extends HTMLElement {
     }
     const bar = document.createElement("div")
     bar.className = "open-heading"
-    const close = document.createElement("button")
-    close.type = "button"
-    close.className = "icon-btn close-item"
-    close.innerHTML = Icons.CLOSE
-    close.addEventListener("click", () => {
-      this.shut(Number(block.dataset.at))
-      if (!this.shown.size) this.showRender(false)
-    })
     const meta = document.createElement("span")
     meta.className = "crumb-meta"
     const pill = document.createElement("span")
@@ -726,7 +723,7 @@ export class CaseElement extends HTMLElement {
     const author = document.createElement("span")
     author.className = "crumb-by"
     meta.append(pill, author)
-    bar.append(meta, close)
+    bar.append(meta)
     block.prepend(bar)
     this.shown.set(at, block)
     if (!refresh) return
@@ -965,9 +962,6 @@ export class CaseElement extends HTMLElement {
       author.textContent = by ? [m.byAuthor, by].join(" ") : ""
       const title = block.querySelector<HTMLElement>(".crumb-title")
       if (title) title.textContent = entry.title === by ? "" : entry.title
-      const close = heading.querySelector("button")!
-      close.title = m.closeItem
-      close.setAttribute("aria-label", m.closeItem)
     }
     this.byId("case-kind").textContent = m.caseHeading
     this.byId("case-id").textContent = json.id ?? ""

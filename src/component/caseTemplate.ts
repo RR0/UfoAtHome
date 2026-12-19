@@ -1,4 +1,4 @@
-import { caseHeaderCss, caseInfoIcon } from "./CaseHeader.js"
+import { caseHeaderCss, caseInfoIcon, caseRenderIcon } from "./CaseHeader.js"
 import { CaseTimeline } from "./CaseTimeline.js"
 import { ColumnResize } from "./ColumnResize.js"
 
@@ -20,7 +20,7 @@ export const caseHtml = `
       <!-- The case's history, shown or put away: a folder, what holds the events, not a clock (dicté 2026-12-16). -->
       <button id="timeline-button" type="button" class="icon-btn" aria-pressed="true"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1.8 4.2a1 1 0 0 1 1-1h3.4l1.5 1.6h5.5a1 1 0 0 1 1 1v6.9a1 1 0 0 1-1 1H2.8a1 1 0 0 1-1-1z"/></svg></button>
       <!-- What is open, its rendering, shown or put away: lit while shown, as the history and the analysis are (dicté 2026-12-16). -->
-      <button id="render-button" type="button" class="icon-btn" aria-pressed="true"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 8s2.4-4.3 6.5-4.3S14.5 8 14.5 8 12.1 12.3 8 12.3 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/></svg></button>
+      <button id="render-button" type="button" class="icon-btn" aria-pressed="true">${caseRenderIcon}</button>
       <!-- The analysis of the case in place of what is open, and back (see CaseAnalysisElement): its readings compared, its report. -->
       <button id="analysis-button" type="button" class="icon-btn analysis-btn" aria-pressed="false"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 13.5h11"/><path d="M4.5 11V8M7.5 11V4.5M10.5 11V6.5"/></svg></button>
       <button id="info" type="button" class="icon-btn" aria-expanded="false" aria-controls="case-summary">${caseInfoIcon}</button>
@@ -125,8 +125,6 @@ ${caseHeaderCss}
 }
 .case-layout:has(.case-timeline[hidden]) .open-heading { display: none; }
 .open-heading { display: flex; align-items: center; gap: 10px; }
-.open-heading .close-item { flex: none; margin-left: auto; border: 0; width: 36px; height: 36px; }
-.open-heading .close-item:not(:hover):not(:focus-visible) { background: transparent; opacity: .63; }
 .open-event { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
 .open-event > .open-title { margin: 0; font: 600 13px/1.4 var(--rr0-sans, system-ui, sans-serif); letter-spacing: .04em; text-transform: uppercase; }
 .open-event > .open-title > span { opacity: .7; }
