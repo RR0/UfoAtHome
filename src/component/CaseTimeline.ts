@@ -98,7 +98,7 @@ export class CaseTimeline {
    wraps. */
 /* Its own container: the cards are laid out for the width the list is given, which a column beside an open event narrows (see the
    editor's and the reader's two columns), not for the whole component's. */
-.event-list { --rail: 7px; --gap: 10px; display: grid; gap: var(--gap); margin: 0; padding: 0 0 0 24px; list-style: none; container-type: inline-size; }
+.event-list { position: relative; --rail: 7px; --gap: 10px; display: grid; gap: var(--gap); margin: 0; padding: 0 0 0 24px; list-style: none; container-type: inline-size; }
 .event-card[hidden] { display: none; }
 .event-card { --dot-y: 50%; position: relative; border: 1px solid var(--tl-line); border-radius: 10px; background: var(--tl-ground); color: var(--tl-ink); }
 .event-card::after { content: ""; position: absolute; left: calc(var(--rail) - 24px - 1px); top: calc(-1px - var(--gap) / 2);
@@ -185,7 +185,10 @@ button.event-mark:focus-visible { outline: 2px solid var(--tl-sky); outline-offs
 .event-ref:hover { color: var(--tl-ink); }
 .event-ref:focus-visible { outline: 2px solid var(--tl-sky); outline-offset: 2px; border-radius: 3px; }
 /* The card a renvoi is pointing at, while it is pointed at. */
-.event-card.event-aimed { outline: 2px solid var(--tl-sky); outline-offset: 2px; background: var(--tl-hover); }
+.event-card.event-aimed { outline: 2px solid var(--tl-sky); outline-offset: -2px; background: var(--tl-hover); }
+.event-preview { position: absolute; inset: 0 0 0 24px; z-index: 3; pointer-events: none; }
+.event-preview > .event-card { position: sticky; top: 0; background: var(--tl-disc); box-shadow: 0 5px 16px #0003; }
+.event-preview > .event-card::after { display: none; }
 @container (max-width: 640px) {
   .event-card { --dot-y: 24px; }
 }
@@ -290,11 +293,61 @@ button.event-mark:focus-visible { outline: 2px solid var(--tl-sky); outline-offs
               private readonly fold?: (at: number) => void) {
   }
 
+  /** A redraw can replace the timeline instance while retaining the same list. */
+  private static readonly clearAim = new WeakMap<HTMLElement, () => void>()
+
+  private highlight(link: HTMLAnchorElement, at: number): void {
+    CaseTimeline.clearAim.get(this.list)?.()
+    const card = this.list.querySelector<HTMLElement>(':scope > .event-card[data-at="' + at + '"]')
+    if (!card || card.hidden) return
+    card.classList.add("event-aimed")
+    let preview: HTMLElement | undefined
+    let observer: IntersectionObserver | undefined
+    const clear = () => {
+      observer?.disconnect()
+      preview?.remove()
+      card.classList.remove("event-aimed")
+      CaseTimeline.clearAim.delete(this.list)
+      link.removeEventListener("mouseleave", clear)
+      link.removeEventListener("blur", clear)
+      link.removeEventListener("click", clear)
+    }
+    CaseTimeline.clearAim.set(this.list, clear)
+    link.addEventListener("mouseleave", clear)
+    link.addEventListener("blur", clear)
+    link.addEventListener("click", clear)
+    if (typeof IntersectionObserver === "undefined") return
+    // Observe only while pointing at a reference. The viewport includes clipping by the scrolling column.
+    observer = new IntersectionObserver(([entry]) => {
+      if (CaseTimeline.clearAim.get(this.list) !== clear) return
+      if (!link.isConnected || !card.isConnected || card.hidden) return clear()
+      if (entry.intersectionRatio >= 0.99) {
+        preview?.remove()
+        preview = undefined
+      } else if (!preview && entry.boundingClientRect.height > 0) {
+        preview = document.createElement("li")
+        preview.className = "event-preview"
+        preview.inert = true
+        preview.setAttribute("aria-hidden", "true")
+        const copy = document.createElement("div")
+        copy.className = "event-card event-aimed"
+        copy.dataset.kind = card.dataset.kind
+        const body = card.querySelector(".event-body")!.cloneNode(true) as HTMLElement
+        body.querySelectorAll(".event-tools, .event-fold, .findings").forEach(tool => tool.remove())
+        copy.append(body)
+        preview.append(copy)
+        this.list.append(preview)
+      }
+    }, { threshold: 0.99 })
+    observer.observe(card)
+  }
+
   /** What the host's search field holds (see search). */
   private query = ""
 
   /** Draws `cards` in the list, each dressed by `dress` once drawn, when the host has something of its own to add to it. */
   render(cards: readonly CaseTimelineCard[], words: CaseTimelineWords, dress?: (card: CaseTimelineCard, parts: CaseTimelineParts) => void): void {
+    CaseTimeline.clearAim.get(this.list)?.()
     this.list.replaceChildren(...cards.map(card => {
       const parts = this.card(card, words)
       dress?.(card, parts)
@@ -309,6 +362,7 @@ button.event-mark:focus-visible { outline: 2px solid var(--tl-sky); outline-offs
    * next. Returns how many are left in view.
    */
   search(query: string): number {
+    CaseTimeline.clearAim.get(this.list)?.()
     this.query = query
     return this.applySearch()
   }
@@ -430,12 +484,8 @@ button.event-mark:focus-visible { outline: 2px solid var(--tl-sky); outline-offs
       event.preventDefault()
       this.follow(at)
     })
-    // Pointed at or focused, the card it leads to is lit, so that a reference is found without reading the whole chronology — and nothing
-    // is lit when that card is filtered out, which is answer enough.
-    const aim = (lit: boolean) => this.list.querySelectorAll<HTMLElement>(`.event-card[data-at="${at}"]`).forEach(card => card.classList.toggle("event-aimed", lit))
-    for (const [name, lit] of [["mouseenter", true], ["mouseleave", false], ["focus", true], ["blur", false]] as const) {
-      link.addEventListener(name, () => aim(lit))
-    }
+    link.addEventListener("mouseenter", () => this.highlight(link, at))
+    link.addEventListener("focus", () => this.highlight(link, at))
     return link
   }
 }

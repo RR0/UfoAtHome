@@ -2483,6 +2483,7 @@ export class CaseEditorElement extends HTMLElement {
   private comparedReading(session: CaseSession, track: CaseTrack): ComparedReading {
     const account = session.accountOf(track)
     return {
+      key: track,
       title: this.labelOf(track, session.tracks.indexOf(track)),
       witness: account ? this.labelOf(account, session.tracks.indexOf(account)) : "",
       ...(track.recording ? { reading: track.recording } : {}),

@@ -59,19 +59,42 @@ const cells = (element: ReadingsComparisonElement) =>
 describe("A case's readings side by side, as its player and its editor show them", () => {
   afterEach(() => document.body.replaceChildren())
 
-  it("groups the readings of one hypothesis for each witness under one title, each with how it fares", async () => {
+  it("shows a separate title and result for each reading even when two share a title", async () => {
+    const openA = vi.fn(), openB = vi.fn()
     const shared = account()
     const element = await table([
-      { title: "Balloon", witness: "A", account: shared, reading: reading(0) },
+      { title: "Balloon", witness: "A", account: shared, reading: reading(0), open: openA },
       { title: "Bird", witness: "A", account: shared, reading: reading(0, []) },
-      { title: "Balloon", witness: "B", account: shared, reading: reading(44) }
+      { title: "Balloon", witness: "B", account: shared, reading: reading(44), open: openB }
     ])
     expect(element.shadowRoot!.querySelector("summary")!.textContent).toMatch(/^Readings compared \(3\)/)
     expect(cells(element)).toEqual([
       ["Balloon", "A", "2 / 2", "0°", "sufficient", "1"],
-      ["B", "2 / 2", expect.stringMatching(/^4\d(\.\d)?°$/), "fine-tuned (direction)", "1"],
+      ["Balloon", "B", "2 / 2", expect.stringMatching(/^4\d(\.\d)?°$/), "fine-tuned (direction)", "1"],
       ["Bird", "A", "nothing to compare", "1"]
     ])
+    const titles = element.shadowRoot!.querySelectorAll<HTMLButtonElement>("tbody td:first-child button.link")
+    expect(titles).toHaveLength(2)
+    titles[1].click()
+    expect(openB).toHaveBeenCalledOnce()
+    expect(openA).not.toHaveBeenCalled()
+    titles[0].click()
+    expect(openA).toHaveBeenCalledOnce()
+  })
+
+  it("keeps independent details with their readings through a refresh and reordering", async () => {
+    const shared = account()
+    const rows = ["A", "B", "C"].map(witness => ({ key: {}, title: "Balloon", witness, account: shared, reading: reading() }))
+    const element = await table(rows)
+    element.unfold()
+    const buttons = () => element.shadowRoot!.querySelectorAll<HTMLButtonElement>("button.inspect")
+    buttons()[0].click()
+    buttons()[2].click()
+    element.show(rows.map(row => ({ ...row, reading: reading() })).reverse())
+    const expanded = () => Array.from(element.shadowRoot!.querySelectorAll("tr.sensitivity"), row => row.previousElementSibling?.children[1].textContent)
+    expect(expanded()).toEqual(["C", "A"])
+    buttons()[0].click()
+    expect(expanded()).toEqual(["A"])
   })
 
   it("loads its recordings only when it is unfolded, and opens a reading from its witness", async () => {
@@ -83,7 +106,7 @@ describe("A case's readings side by side, as its player and its editor show them
     unfold(element)
     await expect.poll(() => cells(element)[0][2]).toBe("2 / 2")
     expect(load).toHaveBeenCalledOnce()
-    ;(element.shadowRoot!.querySelector("button.link") as HTMLButtonElement).click()
+    ;(element.shadowRoot!.querySelector("td:nth-child(2) button.link") as HTMLButtonElement).click()
     expect(open).toHaveBeenCalledOnce()
   })
 

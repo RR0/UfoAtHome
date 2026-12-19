@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 import { CaseTimeline, type CaseEventKind } from "../../src/component/CaseTimeline.js"
 
 interface Item {
@@ -92,6 +92,41 @@ describe("CaseTimeline", () => {
     ], words)
     expect([...list.querySelectorAll(".event-heading")].map(node => node.textContent))
       .toEqual(["Reading by Z in 2004", "Reading by Y · date not provided"])
+  })
+
+  it("previews a clipped reference without moving the card and cleans up on leave", () => {
+    let visibility!: (ratio: number) => void
+    const disconnect = vi.fn()
+    vi.stubGlobal("IntersectionObserver", class {
+      constructor(callback: IntersectionObserverCallback) {
+        visibility = ratio => callback([{ intersectionRatio: ratio, boundingClientRect: { height: 80 } } as IntersectionObserverEntry], this as unknown as IntersectionObserver)
+      }
+      observe() {}
+      disconnect = disconnect
+    })
+    const list = document.createElement("ol")
+    document.body.append(list)
+    try {
+      new CaseTimeline(list, () => {}).render([
+        { at: 0, kind: "observation", title: "Stars", meta: "1990" },
+        { at: 1, kind: "reading", title: "Model", meta: "", links: { heading: "of", to: [{ at: 0, title: "Stars" }] } }
+      ], words)
+      const ref = list.querySelector(".event-ref")!
+      const original = list.firstElementChild
+      ref.dispatchEvent(new Event("mouseenter"))
+      visibility(0)
+      expect(list.querySelector(".event-preview .event-aimed")?.textContent).toContain("Stars")
+      expect(list.firstElementChild).toBe(original)
+      visibility(1)
+      expect(list.querySelector(".event-preview")).toBeNull()
+      visibility(0)
+      ref.dispatchEvent(new Event("mouseleave"))
+      expect(list.querySelector(".event-preview, .event-aimed")).toBeNull()
+      expect(disconnect).toHaveBeenCalledOnce()
+    } finally {
+      list.remove()
+      vi.unstubAllGlobals()
+    }
   })
 
   it("draws a card per event on the rail, its renvois listed as a sentence and lighting the card they lead to", () => {

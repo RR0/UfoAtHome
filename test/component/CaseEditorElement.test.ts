@@ -1349,8 +1349,21 @@ describe("CaseEditorElement's events", () => {
     await vi.waitFor(() => expect(shortcut()).toBeTruthy())
     shortcut()!.click()
     const page = () => root.querySelector("rr0-case-analysis")?.shadowRoot
-    await vi.waitFor(() => expect(page()?.querySelector("rr0-reading-sensitivity")?.shadowRoot?.querySelector("details[open]")).toBeTruthy())
-    expect(page()?.querySelector("h3")?.textContent).toContain("A model")
+    const table = () => page()?.querySelector("rr0-readings-comparison")?.shadowRoot
+    const detail = () => table()?.querySelector("tr.sensitivity rr0-reading-sensitivity")
+    await vi.waitFor(() => expect(detail()?.shadowRoot?.querySelector("li")).toBeTruthy())
+    expect(detail()?.closest("tr")?.previousElementSibling?.textContent).toContain("A model")
+    const [events, analysis] = root.querySelectorAll<HTMLButtonElement>("#case-tabs .group-tab")
+    events.click()
+    analysis.click()
+    await wait()
+    expect(detail()).toBeTruthy()
+    table()!.querySelector<HTMLButtonElement>("button.inspect")!.click()
+    expect(detail()).toBeNull()
+    events.click()
+    analysis.click()
+    await wait()
+    expect(detail()).toBeNull()
     expect(root.getElementById("group-analysis")!.hidden).toBe(false)
   })
 

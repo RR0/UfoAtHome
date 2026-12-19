@@ -263,7 +263,7 @@ export class CaseElement extends HTMLElement {
       if (entry.kind !== "reading") return []
       const account = this.accountOf(entry)
       const row = async (): Promise<ComparedReading> => ({
-        title: entry.title, witness: account?.title ?? "",
+        key: entry, title: entry.title, witness: account?.title ?? "",
         ...(load && account?.url && entry.url ? { account: await this.recordingAt(account.url), reading: await this.recordingAt(entry.url) } : {}),
         // A reading's link leaves the analysis for the reading itself, open alone.
         open: () => void this.only(at).then(() => this.shown.get(at)?.scrollIntoView?.({ block: "start", behavior: "smooth" }))

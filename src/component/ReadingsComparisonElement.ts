@@ -9,6 +9,8 @@ import { READING_SENSITIVITY_MESSAGES, UFO_SUPPORTED_LANGUAGES, type UfoLanguage
 
 /** One reading of a case, as the table sets it beside the others. */
 export interface ComparedReading {
+  /** Stable across tab switches, sorting and edits, even for readings with identical titles. */
+  key?: object
   /** What the case calls the reading. */
   title: string
   /** Whose account it reads, as the case names it. */
@@ -16,7 +18,7 @@ export interface ComparedReading {
   /** The account it reads and the reading itself, once they are loaded. */
   account?: SightingRecordingJson
   reading?: SightingRecordingJson
-  /** Opens the reading where the host shows readings: the witness it is read for is a link when there is somewhere to go. */
+  /** Opens the reading where the host shows readings: its title and witness are links when there is somewhere to go. */
   open?: () => void
 }
 
@@ -53,6 +55,12 @@ summary { cursor: pointer; list-style-position: inside; font: 600 12px/1.4 var(-
 table { border-collapse: collapse; width: 100%; min-width: 34em; }
 th, td { padding: 4px 8px; border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent); text-align: left; vertical-align: top; }
 th { font-weight: 600; opacity: .75; white-space: nowrap; }
+button.inspect::before { content: "▸ "; }
+button.inspect[aria-expanded="true"]::before { content: "▾ "; }
+tr:has(button.inspect[aria-expanded="true"]), tr.sensitivity { background: color-mix(in srgb, currentColor 5%, transparent); }
+tr:has(button.inspect[aria-expanded="true"]) td { border-bottom-color: transparent; }
+tr.sensitivity td { padding: 6px 12px 12px; }
+tr:has(button.inspect) { scroll-margin-block: var(--rr0-scroll-margin-top, 4.5rem); }
 td.number { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 td[data-robustness="sufficient"] { color: var(--ok, #2e8b3e); }
 td[data-robustness="fine-tuned"], td[data-robustness="too-few"] { color: var(--warn, #d9822b); }
@@ -63,7 +71,15 @@ button.link { padding: 0; border: 0; background: none; color: inherit; font: inh
 ${HintElement.CSS}
 `
 
-  onInspect?: (row: ComparedReading) => void
+  private readonly expanded = new WeakSet<object>()
+  private reveal?: object
+
+  /** A card opens its row even if it was already expanded, without closing other readings. */
+  showSensitivity(row: ComparedReading): void {
+    this.reveal = row.key ?? row.reading ?? row
+    this.expanded.add(this.reveal)
+    this.unfold()
+  }
   private messages?: ReadingSensitivityMessages
   private language: UfoLanguage = "en"
   private rows: ComparedReading[] = []
@@ -185,22 +201,18 @@ ${HintElement.CSS}
       head.append(cell)
     }
     const body = table.createTBody()
-    const ordered = this.ordered()
-    // One hypothesis read for each witness is one title on several rows: grouped, it is compared across witnesses at a glance. Grouped when
-    // the order is the case's or the readings' standing (a group where its best row stands); one row each when it is a single column's.
-    const grouping = this.sort.key === "case" || this.sort.key === "reproduced"
-    const titles = [...new Set(ordered.map(row => row.title))]
-    const grouped = grouping ? titles.flatMap(title => ordered.filter(row => row.title === title)) : ordered
-    grouped.forEach((row, index) => {
-      const first = !grouping || index === 0 || grouped[index - 1].title !== row.title
-      const span = !first ? 0 : grouping ? grouped.filter(other => other.title === row.title).length : 1
-      this.drawRow(body.insertRow(), row, m, span)
-    })
+    for (const row of this.ordered()) this.drawRow(body.insertRow(), row, m)
     const scroll = document.createElement("div")
     scroll.className = "scroll"
     scroll.append(table)
     details.append(summary, scroll)
     this.shadowRoot!.replaceChildren(style, details)
+    const target = table.querySelector<HTMLButtonElement>("button[data-reveal]")
+    if (target && this.isConnected) {
+      this.reveal = undefined
+      target.focus({ preventScroll: true })
+      target.closest("tr")?.scrollIntoView?.({ block: "start" })
+    }
   }
 
   /** The rows in the order asked: the case's, or by a column, the rows that cannot be set against their account last whatever the way. */
@@ -236,30 +248,7 @@ ${HintElement.CSS}
     return { agreement: result.agreement, robustness, ...(result.medianSeparationDeg === undefined ? {} : { gapDeg: result.medianSeparationDeg }), supposed }
   }
 
-  /** The title of a hypothesis, over the `span` rows of the witnesses it is read for. */
-  private drawTitle(line: HTMLTableRowElement, row: ComparedReading, span: number): void {
-    const title = line.insertCell()
-    title.rowSpan = span
-    title.textContent = row.title
-  }
-
-  /** Whose account a row's reading reads: a link to that reading, where it can be opened. */
-  private drawWitness(line: HTMLTableRowElement, row: ComparedReading): void {
-    const witness = line.insertCell()
-    if (!row.open) {
-      witness.textContent = row.witness
-      return
-    }
-    const link = document.createElement("button")
-    link.type = "button"
-    link.className = "link"
-    link.textContent = row.witness
-    link.addEventListener("click", row.open)
-    witness.append(link)
-  }
-
-  /** @param span How many rows its title spans, from this one: 0 for a row whose title the one above already gives. */
-  private drawRow(line: HTMLTableRowElement, row: ComparedReading, m: ReadingSensitivityMessages, span: number): void {
+  private drawRow(line: HTMLTableRowElement, row: ComparedReading, m: ReadingSensitivityMessages): void {
     const c = m.comparison
     const cell = (text: string, number = false) => {
       const td = line.insertCell()
@@ -267,8 +256,17 @@ ${HintElement.CSS}
       if (number) td.className = "number"
       return td
     }
-    if (span > 0) this.drawTitle(line, row, span)
-    this.drawWitness(line, row)
+    for (const label of [row.title, row.witness]) {
+      const td = cell(label)
+      if (!row.open || !label) continue
+      const link = document.createElement("button")
+      link.type = "button"
+      link.className = "link"
+      link.textContent = label
+      if (label === row.title && row.witness) link.setAttribute("aria-label", [label, row.witness].join(" — "))
+      link.addEventListener("click", row.open)
+      td.replaceChildren(link)
+    }
     if (!row.account || !row.reading) {
       for (let i = 0; i < 4; i++) cell(c.loading)
       return
@@ -279,13 +277,36 @@ ${HintElement.CSS}
     const { provenance } = Provenance.strip(row.reading)
     const supposed = provenance.paths().filter(path => path.startsWith("interpretation") && Provenance.free(provenance.at(path)))
     const inspect = (td: HTMLTableCellElement) => {
-      if (!this.onInspect || !result) return
+      if (!result) return
+      const key = row.key ?? row.reading ?? row
       const button = document.createElement("button")
       button.type = "button"
       button.className = "link inspect"
       button.textContent = td.textContent
       button.setAttribute("aria-label", [m.heading, row.title, row.witness, td.textContent].join(" "))
-      button.addEventListener("click", () => this.onInspect?.(row))
+      if (key === this.reveal) button.dataset.reveal = ""
+      let extra: HTMLTableRowElement | undefined
+      const toggle = (open: boolean) => {
+        button.setAttribute("aria-expanded", String(open))
+        if (!open) {
+          this.expanded.delete(key)
+          extra?.remove()
+          return
+        }
+        this.expanded.add(key)
+        extra = document.createElement("tr")
+        extra.className = "sensitivity"
+        const content = extra.insertCell()
+        content.colSpan = 6
+        const detail = ReadingSensitivityElement.create()
+        detail.expanded = true
+        detail.show(row.account, row.reading)
+        content.append(detail)
+        line.after(extra)
+      }
+      button.setAttribute("aria-expanded", "false")
+      if (this.expanded.has(key)) toggle(true)
+      button.addEventListener("click", () => toggle(!this.expanded.has(key)))
       td.replaceChildren(button)
     }
     if (!result || result.compared === 0) {

@@ -171,9 +171,8 @@ ${HintElement.CSS}
     }
     // Something to unfold only when there is more than the line: a line alone is a paragraph, with no arrow that opens nothing.
     const robustness = ReadingSensitivity.measurable(result)
-    const unfolds = (robustness && result.margins.length > 0) || result.better !== undefined
+    const unfolds = !this.expanded && ((robustness && result.margins.length > 0) || result.better !== undefined)
     const details = document.createElement(unfolds ? "details" : "div")
-    if (unfolds && this.expanded) details.setAttribute("open", "")
     const summary = document.createElement(unfolds ? "summary" : "p")
     const heading = document.createElement("span")
     heading.className = "heading"
