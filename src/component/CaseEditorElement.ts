@@ -3,7 +3,7 @@ import { NARRATIVE_READINGS_EVENT, NARRATIVE_TITLE_EVENT, type NarrativeReading 
 import { Icons } from "./Icons.js"
 import { WindowClose } from "./WindowClose.js"
 import { EditorTheme } from "./EditorTheme.js"
-import { CaseTimeline, type CaseTimelineCard } from "./CaseTimeline.js"
+import { CaseKindFilter, CaseTimeline, type CaseTimelineCard } from "./CaseTimeline.js"
 import { ColumnResize } from "./ColumnResize.js"
 import type { SightingRecordingJson } from "../engine/persistence/sightingJson.js"
 import { SightingFetch } from "../engine/net/SightingFetch.js"
@@ -244,22 +244,10 @@ const TEMPLATE = `
   }
   .event-tools .event-fold { align-self: center; margin-right: 4px; }
   /* The filter over the list: a button per kind, lit while its events are shown, with how many of them the case holds. */
-  .event-filter-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  .event-filter-row:has(> :not([hidden])) { margin-bottom: 10px; }
-  .event-filter { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
-  #group-readings { flex: none; }
   .events-search { box-sizing: border-box; flex: 1 1 12rem; min-width: 0; height: 36px; padding: 5px 12px; border: 1px solid var(--line-strong);
     border-radius: 999px; background: transparent; color: inherit; font: 13px/1.4 var(--rr0-sans, system-ui, sans-serif); }
   .events-none[hidden] { display: none; }
   .events-none { margin: 0 0 10px; font: 13px/1.4 var(--rr0-sans, system-ui, sans-serif); color: var(--ink-faint); }
-  .event-filter[hidden] { display: none; }
-  .filter-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 0; padding: 3px 10px; border: 1px solid var(--line-strong); border-radius: 999px;
-    background: none; color: var(--ink-dim); font: 600 12px/1.6 var(--sans); cursor: pointer; }
-  .filter-chip[aria-pressed="true"] { border-color: var(--kind, var(--glow-solid)); color: var(--ink); }
-  .filter-chip[data-kind="interview"] { --kind: var(--sky); }
-  .filter-chip[data-kind="reading"] { --kind: var(--ink-faint); }
-  .filter-chip[aria-pressed="false"] { opacity: .55; }
-  .filter-count { color: var(--ink-faint); font-weight: 400; }
   /* What a reading's findings come to, as the editor's groups say what their fields do: red when it contradicts what is established, orange
      when it is not settled, green when it holds (see ReadingVerdict). */
   .event-card[data-verdict="incompatible"] { border-color: var(--error); }
@@ -363,7 +351,7 @@ const TEMPLATE = `
         <input id="events-search" class="events-search" type="search" autocomplete="off" spellcheck="false">
         <button id="add" type="button" class="icon-btn" aria-haspopup="dialog">${Icons.PLUS}</button>
       </div>
-      <!-- What the list shows, by kind: a way of reading the chronology, never written in the case (see renderFilter). -->
+      <!-- What the list shows, by kind: a way of reading the chronology, never written in the case (see CaseKindFilter). -->
       <div class="event-filter-row">
         <div id="event-filter" class="event-filter" role="group" hidden></div>
         <button id="group-readings" type="button" class="icon-btn" aria-pressed="false"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="4" cy="3.5" r="1.6"/><path d="M4 5.1v7.4M4 8.5h3.5M4 12.5h3.5"/><path d="M9.5 8.5h4M9.5 12.5h4"/></svg></button>
@@ -1858,47 +1846,9 @@ export class CaseEditorElement extends HTMLElement {
   private readonly crumbAuthor: InlineTitle
   /** The observations whose readings are folded away while grouped, by their place among the events. */
   private readonly folded = new Set<number>()
-  private readonly kindsShown = new Set<"observation" | "interview" | "reading">(["observation", "interview", "reading"])
+  private readonly kindFilter = new CaseKindFilter()
   /** What the search field over the list holds: only the events whose words hold it are listed (see CaseTimeline.search). */
   private query = ""
-
-  /** The filter over the list: one button per kind the case holds, saying how many, and whether its events are shown. */
-  private renderFilter(events: { item: { track?: CaseTrack, interview?: InterviewEvent } }[]): void {
-    const m = this.messages
-    const row = this.byId("event-filter")
-    const counted = (["observation", "reading", "interview"] as const)
-      .map(kind => ({ kind, count: events.filter(({ item }) => this.kindOf(item) === kind).length }))
-      .filter(({ count }) => count > 0)
-    // Nothing to filter when the case holds one kind only.
-    row.hidden = counted.length < 2
-    if (row.hidden) return
-    row.replaceChildren(...counted.map(({ kind, count }) => {
-      const shown = this.kindsShown.has(kind)
-      const chip = document.createElement("button")
-      chip.type = "button"
-      chip.className = "filter-chip"
-      chip.dataset.kind = kind
-      chip.setAttribute("aria-pressed", String(shown))
-      const label = document.createElement("span")
-      label.textContent = { observation: m.kindObservations, reading: m.kindReadings, interview: m.kindInterviews }[kind]
-      const many = document.createElement("span")
-      many.className = "filter-count"
-      many.textContent = String(count)
-      chip.append(label, many)
-      chip.addEventListener("click", () => {
-        // Read from the set and not from what this chip was drawn with: the list is drawn again whenever the case or its words change,
-        // and a chip left over from an earlier drawing would toggle the wrong way.
-        const on = this.kindsShown.has(kind)
-        // The last kind the case HOLDS cannot be turned off: an empty list says nothing about the case. Counting the set itself would be
-        // wrong, since it carries kinds this case has none of.
-        if (on && !counted.some(other => other.kind !== kind && this.kindsShown.has(other.kind))) return
-        if (on) this.kindsShown.delete(kind)
-        else this.kindsShown.add(kind)
-        this.refreshOverview()
-      })
-      return chip
-    }))
-  }
 
   /** One card per event, in the order of time, on a line: its kind, what it is called, when and its id, what it is linked to, and its
    * removal. A click anywhere on it but the removal opens it. */
@@ -1908,8 +1858,8 @@ export class CaseEditorElement extends HTMLElement {
     // Every event on the same footing, in the order of time: a case is a chronology, and a reading of the first observation may well have
     // been made after the second. What reads what is said by the links a card carries. Asked to (the same choice as the reader's), each
     // reading is set under the first observation it reads instead, which can fold them away. The filter above the list tames a long one.
-    const inTime = events.filter(({ item }) => this.kindsShown.has(this.kindOf(item)))
-    this.renderFilter(events)
+    this.kindFilter.render(this.byId("event-filter"), events.map(({ item }) => this.kindOf(item)), m, () => this.refreshOverview())
+    const inTime = events.filter(({ item }) => this.kindFilter.has(this.kindOf(item)))
     this.byId("events-count").textContent = String(inTime.length)
     type Item = { track?: CaseTrack, interview?: InterviewEvent }
     const readOf = (item: Item): Item[] => {
@@ -1968,7 +1918,7 @@ export class CaseEditorElement extends HTMLElement {
     })
     // What the editor adds to a card the reader draws as well: what a reading's findings come to, whether it is frozen, and what can be done
     // to the event.
-    const timeline = new CaseTimeline(list, at => this.openEvent(at), at => this.openEvent(at), undefined, at => {
+    const timeline = new CaseTimeline(list, at => this.openEvent(at), at => this.openEvent(at), at => {
       if (!this.folded.delete(at)) this.folded.add(at)
       this.refreshOverview()
     })

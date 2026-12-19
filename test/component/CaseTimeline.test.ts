@@ -64,22 +64,19 @@ describe("CaseTimeline", () => {
     expect(grouped.map(({ under }) => under?.id)).toEqual([undefined, "a", "a", undefined, "b", undefined])
   })
 
-  it("lets the mark on the rail show an event beside the others, where the host lets several be open", () => {
+  it("passes selection modifiers through the card and keeps the mark decorative", () => {
     const list = document.createElement("ol")
-    const toggled: number[] = []
+
     const chosen: number[] = []
-    new CaseTimeline(list, at => chosen.push(at), undefined, at => toggled.push(at)).render([
+    new CaseTimeline(list, (at, event) => { if (event?.ctrlKey) chosen.push(at) }).render([
       { at: 0, kind: "observation", title: "A", meta: "", open: true },
       { at: 1, kind: "reading", title: "R", meta: "", nested: true }
-    ], { ...words, toggleEvent: "Toggle" })
-    const marks = [...list.querySelectorAll<HTMLButtonElement>("button.event-mark")]
-    expect(marks.map(mark => mark.getAttribute("aria-pressed"))).toEqual(["true", "false"])
+    ], { ...words, selectionHint: "Ctrl-click" })
+    const titles = [...list.querySelectorAll<HTMLButtonElement>(".event-open")]
+    expect(titles.map(title => title.getAttribute("aria-pressed"))).toEqual(["true", "false"])
     expect(list.querySelectorAll(".event-card")[1].hasAttribute("data-nested")).toBe(true)
-    marks[1].click()
-    expect(toggled).toEqual([1])
-    expect(chosen).toEqual([])
-    // Without a toggle, the mark is a picture of the kind, not a button.
-    new CaseTimeline(list, () => undefined).render([{ at: 0, kind: "observation", title: "A", meta: "" }], words)
+    titles[1].dispatchEvent(new MouseEvent("click", { ctrlKey: true }))
+    expect(chosen).toEqual([1])
     expect(list.querySelector("button.event-mark")).toBeNull()
     expect(list.querySelector("span.event-mark")!.getAttribute("aria-hidden")).toBe("true")
   })

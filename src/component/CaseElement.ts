@@ -27,7 +27,7 @@ import type { ShareMessages } from "./messages/ShareMessages.js"
 import { ShareDialogElement, type ShareSubject } from "./ShareDialogElement.js"
 import { PlayerIcons } from "./PlayerIcons.js"
 import { AppLocation } from "./AppLocation.js"
-import { CaseTimeline, type CaseTimelineCard } from "./CaseTimeline.js"
+import { CaseKindFilter, CaseTimeline, type CaseTimelineCard } from "./CaseTimeline.js"
 import { ColumnResize } from "./ColumnResize.js"
 
 export const CASE_ELEMENT_NAME = "rr0-case"
@@ -92,6 +92,7 @@ export class CaseElement extends HTMLElement {
   private readonly openEvents: HTMLElement
   /** The chronology, drawn as the editor draws its own (see CaseTimeline): its title opens an event or shuts it, a renvoi opens one. */
   private readonly timeline: CaseTimeline
+  private readonly kindFilter = new CaseKindFilter()
   /** What is open, by the event's place in `entries`: the element showing it, a player or a dialogue reader. */
   private readonly shown = new Map<number, HTMLElement>()
   private messages?: CaseMessages
@@ -119,8 +120,7 @@ export class CaseElement extends HTMLElement {
     frame.innerHTML = caseHtml
     this.shadow.append(style, frame)
     registerSighting()
-    // The card opens its event alone, and so does a renvoi; only the mark on the rail adds one to what is open, or puts one away.
-    this.timeline = new CaseTimeline(this.byId("case-events"), at => void this.only(at), at => void this.only(at), at => void this.toggle(at),
+    this.timeline = new CaseTimeline(this.byId("case-events"), (at, event) => void this.selectCard(at, event), undefined,
       at => {
         if (!this.folded.delete(at)) this.folded.add(at)
         this.draw()
@@ -418,6 +418,8 @@ export class CaseElement extends HTMLElement {
       this.fetched.set(track.url, Promise.resolve(track.recording))
       this.fetched.set(reading.url, Promise.resolve(reading.recording))
     })
+    this.kindFilter.reset()
+    this.anchor = undefined
     this.json = session.json
     // A case an editor holds with no address of its own has none to give: nothing to share (see OpenFiles.local).
     this.byId("share").hidden = OpenFiles.local(this.url)
@@ -513,6 +515,7 @@ export class CaseElement extends HTMLElement {
 
   /** Opens the event at `at` alone: whatever else was open is put away. */
   private async only(at: number): Promise<void> {
+    this.anchor = at
     this.leaveAnalysis()
     const kept = this.turn(at)
     for (const other of [...this.shown.keys()]) if (other !== at) this.shut(other)
@@ -552,18 +555,46 @@ export class CaseElement extends HTMLElement {
     return true
   }
 
-  /** Opens the event at `at` beside what is open, or shuts it: what is open is shown below, in the history's order, however many there are. */
-  private async toggle(at: number): Promise<void> {
+  private anchor?: number
+
+  /** The visible order includes grouping, folds, kind filters and search. Keep the
+   * original anchor while Shift extends or contracts the range in either direction. */
+  private async selectCard(at: number, event?: MouseEvent): Promise<void> {
+    const additive = event?.ctrlKey || event?.metaKey
+    if (!additive && !event?.shiftKey) return this.only(at)
     this.leaveAnalysis()
-    if (this.shown.has(at)) this.shut(at)
-    else await this.open(at)
+    if (!event?.shiftKey) {
+      this.anchor = at
+      if (this.shown.has(at)) {
+        this.shut(at)
+        if (!this.shown.size) this.showRender(false)
+      } else await this.open(at)
+      return
+    }
+    const visible = [...this.byId("case-events").querySelectorAll<HTMLElement>(":scope > .event-card:not([hidden])")]
+      .map(card => Number(card.dataset.at))
+    if (this.anchor === undefined || !visible.includes(this.anchor)) {
+      this.anchor = visible.find(index => this.shown.has(index)) ?? at
+    }
+    const start = visible.indexOf(this.anchor)
+    const end = visible.indexOf(at)
+    if (end < 0) return
+    const range = new Set(visible.slice(Math.min(start, end), Math.max(start, end) + 1))
+    if (!additive) for (const index of this.shown.keys()) {
+      if (!range.has(index)) this.shut(index, false)
+    }
+    await Promise.all([...range].map(index => this.open(index, false)))
+    this.order()
+    this.draw()
+    this.markCitedMoments()
+    this.announceOpen()
   }
 
   /**
    * Shows the event at `at` under the chronology: a recording in a player of its own, an interview in the dialogue reader, which is
    * fetched only now. Several events stay open together — an observation beside the interview it was given in is the whole point.
    */
-  private async open(at: number): Promise<void> {
+  private async open(at: number, refresh = true): Promise<void> {
     const entry = this.entries[at]
     if (!entry || !entry.url || this.shown.has(at)) return
     const block = document.createElement("section")
@@ -685,6 +716,7 @@ export class CaseElement extends HTMLElement {
     bar.append(document.createElement("span"), close)
     block.prepend(bar)
     this.shown.set(at, block)
+    if (!refresh) return
     this.order()
     this.draw()
     if (entry.kind !== "interview") window.setTimeout(() => this.markCitedMoments(), 300)
@@ -823,9 +855,10 @@ export class CaseElement extends HTMLElement {
     }
   }
 
-  private shut(at: number): void {
+  private shut(at: number, refresh = true): void {
     this.shown.get(at)?.remove()
     this.shown.delete(at)
+    if (!refresh) return
     this.markCitedMoments()
     this.draw()
     this.announceOpen()
@@ -853,8 +886,8 @@ export class CaseElement extends HTMLElement {
   }
 
   /** The events as the history lists them: in the order of time, or each reading under the observation it reads (see grouping). */
-  private listed(): { item: CaseEntry, index: number, under?: CaseEntry }[] {
-    const inTime = this.entries.map((item, index) => ({ item, index }))
+  private listed(filtered = false): { item: CaseEntry, index: number, under?: CaseEntry }[] {
+    const inTime = this.entries.map((item, index) => ({ item, index })).filter(({ item }) => !filtered || this.kindFilter.has(item.kind))
     if (!this.grouping) return inTime
     return CaseTimeline.grouped(inTime, { kind: entry => entry.kind, read: entry => this.accountsOf(entry) })
   }
@@ -946,7 +979,8 @@ export class CaseElement extends HTMLElement {
     this.columns.label(m.resizeColumns)
     group.setAttribute("aria-pressed", String(this.grouping))
     group.hidden = !this.entries.some(entry => entry.kind === "reading" || (entry.kind === "interview" && this.accountsOf(entry).length > 0))
-    const listed = this.listed()
+    this.kindFilter.render(this.byId("event-filter"), this.entries.map(entry => entry.kind), m, () => this.draw())
+    const listed = this.listed(true)
     const readingsOf = (account: CaseEntry) => listed.filter(({ under }) => under === account).length
     const accountAt = new Map(this.entries.map((entry, at) => [entry, at]))
     this.timeline.render(listed

@@ -10,8 +10,8 @@ export interface CaseTimelineWords {
   kindInterview: string
   /** What opens the event a card is about. */
   openEvent: string
-  /** On the mark of a card whose host lets several be open: what shows it beside the others, or puts it away. */
-  toggleEvent?: string
+  /** Modifier keys for selecting multiple items in the reader. */
+  selectionHint?: string
   /** On an observation whose readings are grouped under it: what folds them away, and what unfolds them. */
   foldReadings?: string
   unfoldReadings?: string
@@ -89,6 +89,18 @@ export class CaseTimeline {
   --tl-glow: var(--rr0-glow, #e8b84b);
   --tl-sans: var(--rr0-sans, system-ui, sans-serif);
 }
+  .event-filter-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .event-filter-row:has(> :not([hidden])) { margin-bottom: 10px; }
+  .event-filter { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+  #group-readings { flex: none; }
+  .event-filter[hidden] { display: none; }
+  .filter-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 0; padding: 3px 10px; border: 1px solid var(--tl-line); border-radius: 999px;
+    background: none; color: var(--tl-ink-dim); font: 600 12px/1.6 var(--tl-sans); cursor: pointer; }
+  .filter-chip[aria-pressed="true"] { border-color: var(--kind, var(--tl-glow)); color: var(--tl-ink); }
+  .filter-chip[data-kind="interview"] { --kind: var(--tl-sky); }
+  .filter-chip[data-kind="reading"] { --kind: var(--tl-ink-faint); }
+  .filter-chip[aria-pressed="false"] { opacity: .55; }
+  .filter-count { color: var(--tl-ink-faint); font-weight: 400; }
 .event-card, .kind-pill { --kind: var(--tl-glow); --kind-bg: color-mix(in srgb, var(--kind) 16%, transparent); }
 :is(.event-card, .kind-pill)[data-kind="interview"] { --kind: var(--tl-sky); }
 :is(.event-card, .kind-pill)[data-kind="reading"] { --kind: var(--tl-ink-faint); }
@@ -111,13 +123,7 @@ export class CaseTimeline {
   width: 22px; height: 22px; transform: translate(-50%, -50%); border-radius: 50%; background: var(--tl-disc); color: var(--kind);
   pointer-events: none; }
 .event-mark svg { width: 14px; height: 14px; }
-/* Where the host lets several events be open, the mark is what shows one beside the others or puts it away: the card itself opens it
-   alone. Above the title's hit area, which runs over the rail. */
-button.event-mark { z-index: 2; padding: 0; border: 1px solid var(--tl-line); font: inherit; cursor: pointer; pointer-events: auto; }
-button.event-mark:hover { border-color: var(--kind); }
-button.event-mark:focus-visible { outline: 2px solid var(--tl-sky); outline-offset: 1px; }
-/* Open, it is ringed in the kind's colour on its disc, never filled: a reading's colour is a translucent grey, which the rail showed through. */
-.event-card[data-open] > button.event-mark { border-color: var(--kind); box-shadow: 0 0 0 1px var(--kind); color: var(--tl-ink); }
+.event-card[data-open] > .event-mark { box-shadow: 0 0 0 1px var(--kind); color: var(--tl-ink); }
 /* A reading grouped under its observation: set in from the rail, on a branch that comes out of the observation's card, its mark on that
    branch. The rail goes on past it, to the next event in time. The branch runs from the card above (the observation, or the reading before)
    down to this mark, and on to the next reading's when there is one. */
@@ -282,14 +288,12 @@ button.event-mark:focus-visible { outline: 2px solid var(--tl-sky); outline-offs
 
   /**
    * @param list The `<ol class="event-list">` the cards are drawn in.
-   * @param choose What its title does: opens the event (the editor), or opens it and shuts it again (the reader).
+   * @param choose Selects the card, passing modifier keys to the reader.
    * @param follow What a renvoi to another event does: opens it.
-   * @param toggle What the mark on the rail does, for a host that lets several events be open: shows the event beside the others, or puts it
-   * away. Without it, the mark only says what kind the event is.
    * @param fold What an observation's fold does to the readings grouped under it (see CaseTimelineCard.readings).
    */
-  constructor(private readonly list: HTMLElement, private readonly choose: (at: number) => void,
-              private readonly follow: (at: number) => void = choose, private readonly toggle?: (at: number) => void,
+  constructor(private readonly list: HTMLElement, private readonly choose: (at: number, event?: MouseEvent) => void,
+              private readonly follow: (at: number) => void = choose,
               private readonly fold?: (at: number) => void) {
   }
 
@@ -404,7 +408,15 @@ button.event-mark:focus-visible { outline: 2px solid var(--tl-sky); outline-offs
     title.textContent = card.title
     // What the event is, said again by its tooltip: all there is of it where the column is its marks alone (see the compact @container).
     title.title = [card.title || words.openEvent, card.id].filter(Boolean).join(" · ")
-    title.addEventListener("click", () => this.choose(card.at))
+    if (words.selectionHint) {
+      title.title += "\n" + words.selectionHint
+      title.setAttribute("aria-description", words.selectionHint)
+      title.setAttribute("aria-pressed", String(!!card.open))
+      title.addEventListener("mousedown", event => {
+        if (event.shiftKey) event.preventDefault()
+      })
+    }
+    title.addEventListener("click", event => this.choose(card.at, event))
     main.append(title)
     const links = document.createElement("span")
     links.className = "event-links"
@@ -443,16 +455,10 @@ button.event-mark:focus-visible { outline: 2px solid var(--tl-sky); outline-offs
       heading.prepend(fold)
     }
     // On the rail, in the card's own colour: what kind of event it is. Said twice, here and on the pill, as a word and as a picture.
-    const mark = document.createElement(this.toggle ? "button" : "span")
+    const mark = document.createElement("span")
     mark.className = "event-mark"
     mark.innerHTML = CaseTimeline.MARKS[card.kind]
-    if (mark instanceof HTMLButtonElement) {
-      mark.type = "button"
-      mark.title = words.toggleEvent ?? words.openEvent
-      mark.setAttribute("aria-label", `${mark.title} — ${card.title}`)
-      mark.setAttribute("aria-pressed", String(card.open === true))
-      mark.addEventListener("click", () => this.toggle!(card.at))
-    } else mark.setAttribute("aria-hidden", "true")
+    mark.setAttribute("aria-hidden", "true")
     item.append(body, mark)
     return { card: item, body, links }
   }
@@ -487,5 +493,62 @@ button.event-mark:focus-visible { outline: 2px solid var(--tl-sky); outline-offs
     link.addEventListener("mouseenter", () => this.highlight(link, at))
     link.addEventListener("focus", () => this.highlight(link, at))
     return link
+  }
+}
+
+/** The kind chips belong to the list, independently of the recordings currently open. */
+export class CaseKindFilter {
+  private readonly kindsShown = new Set<CaseEventKind>()
+
+  constructor() {
+    this.reset()
+  }
+
+  reset(): void {
+    this.kindsShown.add("observation").add("reading").add("interview")
+  }
+
+  has(kind: CaseEventKind): boolean {
+    return this.kindsShown.has(kind)
+  }
+
+  render(row: HTMLElement, kinds: CaseEventKind[], m: { kindObservations: string, kindReadings: string, kindInterviews: string }, redraw: () => void): void {
+    const counted = (["observation", "reading", "interview"] as const)
+      .map(kind => ({ kind, count: kinds.filter(value => value === kind).length }))
+      .filter(({ count }) => count > 0)
+    // Nothing to filter when the case holds one kind only.
+    row.hidden = counted.length < 2
+    if (!counted.some(({ kind }) => this.kindsShown.has(kind))) this.reset()
+    if (row.hidden) {
+      row.replaceChildren()
+      return
+    }
+    row.replaceChildren(...counted.map(({ kind, count }) => {
+      const shown = this.kindsShown.has(kind)
+      const chip = document.createElement("button")
+      chip.type = "button"
+      chip.className = "filter-chip"
+      chip.dataset.kind = kind
+      chip.setAttribute("aria-pressed", String(shown))
+      const label = document.createElement("span")
+      label.textContent = { observation: m.kindObservations, reading: m.kindReadings, interview: m.kindInterviews }[kind]
+      const many = document.createElement("span")
+      many.className = "filter-count"
+      many.textContent = String(count)
+      chip.append(label, many)
+      chip.addEventListener("click", () => {
+        // Read from the set and not from what this chip was drawn with: the list is drawn again whenever the case or its words change,
+        // and a chip left over from an earlier drawing would toggle the wrong way.
+        const on = this.kindsShown.has(kind)
+        // The last kind the case HOLDS cannot be turned off: an empty list says nothing about the case. Counting the set itself would be
+        // wrong, since it carries kinds this case has none of.
+        if (on && !counted.some(other => other.kind !== kind && this.kindsShown.has(other.kind))) return
+        if (on) this.kindsShown.delete(kind)
+        else this.kindsShown.add(kind)
+        redraw()
+        row.querySelector<HTMLButtonElement>(`[data-kind="${kind}"]`)?.focus({ preventScroll: true })
+      })
+      return chip
+    }))
   }
 }

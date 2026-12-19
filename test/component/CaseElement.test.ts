@@ -246,6 +246,37 @@ describe("<rr0-case>, a case read", () => {
     expect(root.querySelector(".event-freeze")).toBeNull()
   })
 
+  it("filters cards before grouping and search without changing the open player or the original indices", async () => {
+    const element = await mount()
+    const root = element.shadowRoot!
+    const filter = root.getElementById("event-filter")!
+    const chip = (kind: string) => filter.querySelector<HTMLButtonElement>(`[data-kind="${kind}"]`)!
+    const cards = () => [...root.querySelectorAll<HTMLElement>(".event-card:not([hidden])")].map(card => card.dataset.kind)
+    expect(filter.hidden).toBe(false)
+    expect([...filter.querySelectorAll(".filter-count")].map(count => count.textContent)).toEqual(["1", "1", "1"])
+    const player = element.player
+    const group = root.getElementById("group-readings")!
+    if (group.getAttribute("aria-pressed") !== "true") group.click()
+    chip("observation").click()
+    expect(cards()).toEqual(["reading", "interview"])
+    expect(chip("observation").getAttribute("aria-pressed")).toBe("false")
+    expect(element.player).toBe(player)
+    const search = root.getElementById("events-search") as HTMLInputElement
+    search.value = "balloon"
+    search.dispatchEvent(new Event("input"))
+    expect(cards()).toEqual(["reading"])
+    chip("interview").click()
+    chip("reading").click()
+    expect(chip("reading").getAttribute("aria-pressed")).toBe("true")
+    root.querySelector<HTMLButtonElement>(".event-open")!.click()
+    expect(element.player!.getAttribute("interpretation")).toBe(new URL("reading.json", location.href).href)
+    group.click()
+    chip("observation").click()
+    search.value = ""
+    search.dispatchEvent(new Event("input"))
+    expect(cards()).toEqual(["observation", "reading"])
+  })
+
   it("keeps in its history only the events that hold every word typed, whatever their case or accents, and says when none does", async () => {
     const element = await mount()
     const root = element.shadowRoot!
@@ -479,7 +510,7 @@ describe("<rr0-case>, a case read", () => {
     expect(told.textContent).toContain("Told in Interview of Q. B.")
   })
 
-  it("opens an event alone from its card, and beside the others or shut again from its mark, in the order of time", async () => {
+  it("adds and removes individual cards with Ctrl or Cmd and selects just one on plain click", async () => {
     const element = await mount()
     const root = element.shadowRoot!
     const cards = () => [...root.querySelectorAll<HTMLElement>(".event-card")]
@@ -493,19 +524,17 @@ describe("<rr0-case>, a case read", () => {
     expect(cards()[0].dataset.open).toBe("")
     // By the recording's own address: the id of an event of the case is not a name the player answers to.
     expect(element.player!.getAttribute("observer")).toBe(new URL("observer.json", location.href).href)
-    const mark = (at: number) => cards()[at].querySelector<HTMLButtonElement>("button.event-mark")!
-    expect(mark(0).getAttribute("aria-pressed")).toBe("true")
-    // The interview's mark opens it beside the observation, under it, since it comes later in time.
-    mark(2).click()
+    const click = (at: number, options: MouseEventInit) => cards()[at].querySelector(".event-open")!.dispatchEvent(new MouseEvent("click", options))
+    expect(cards()[0].querySelector(".event-open")!.getAttribute("aria-pressed")).toBe("true")
+    click(2, { ctrlKey: true })
     await waitFor(() => root.querySelector(".open-event rr0-interview") !== null)
     expect(open()).toEqual(["0", "2"])
     expect(root.querySelector(".open-event rr0-interview")!.getAttribute("src")).toBe(new URL("interview.json", location.href).href)
     // The reading, added last, takes its own place in time: between the observation and the interview.
-    mark(1).click()
+    click(1, { metaKey: true })
     await waitFor(() => open().length === 3)
     expect(open()).toEqual(["0", "1", "2"])
-    // Its mark again puts an event away.
-    mark(0).click()
+    click(0, { ctrlKey: true })
     expect(open()).toEqual(["1", "2"])
     expect(cards()[0].dataset.open).toBeUndefined()
     // Its card opens it alone, whatever else was open; chosen again, it stays open.
@@ -514,6 +543,24 @@ describe("<rr0-case>, a case read", () => {
     expect(open()).toEqual(["2"])
     cards()[2].querySelector<HTMLButtonElement>(".event-open")!.click()
     expect(open()).toEqual(["2"])
+  })
+
+  it("extends and shrinks a range from the same anchor, skipping filtered cards", async () => {
+    const element = await mount()
+    const root = element.shadowRoot!
+    const click = (index: number, shiftKey = false) => root.querySelector(`.event-card[data-at="${index}"] .event-open`)!
+      .dispatchEvent(new MouseEvent("click", { shiftKey }))
+    const open = () => [...root.querySelectorAll<HTMLElement>(".open-event")].map(block => block.dataset.at)
+    click(0)
+    click(2, true)
+    await vi.waitFor(() => expect(open()).toEqual(["0", "1", "2"]))
+    click(1, true)
+    await vi.waitFor(() => expect(open()).toEqual(["0", "1"]))
+    click(2)
+    await vi.waitFor(() => expect(open()).toEqual(["2"]))
+    root.querySelector<HTMLButtonElement>('.filter-chip[data-kind="reading"]')!.click()
+    click(0, true)
+    await vi.waitFor(() => expect(open()).toEqual(["0", "2"]))
   })
 
   it("lists portable readings in a small demo, turns its player and closes the current item", async () => {
@@ -605,7 +652,7 @@ describe("<rr0-case>, a case read", () => {
       segments: [{ speaker: "interviewer", start: 0, end: 5, shows: { event: "reading" } }]
     }
     const root = element.shadowRoot!
-    root.querySelectorAll<HTMLElement>(".event-card")[2].querySelector<HTMLButtonElement>("button.event-mark")!.click()
+    root.querySelectorAll<HTMLElement>(".event-card")[2].querySelector(".event-open")!.dispatchEvent(new MouseEvent("click", { ctrlKey: true }))
     let shown: Element | null = null
     for (let left = 400; left > 0 && !(shown = root.querySelector(".open-event rr0-interview .turn .shown")); left--) {
       await new Promise(resolve => setTimeout(resolve, 5))
@@ -621,7 +668,7 @@ describe("<rr0-case>, a case read", () => {
       segments: [{ speaker: "interviewer", start: 0, end: 5, shows: { event: "reading" } }]
     }
     const root = element.shadowRoot!
-    root.querySelectorAll<HTMLElement>(".event-card")[2].querySelector<HTMLButtonElement>("button.event-mark")!.click()
+    root.querySelectorAll<HTMLElement>(".event-card")[2].querySelector(".event-open")!.dispatchEvent(new MouseEvent("click", { ctrlKey: true }))
     let reader: (HTMLElement & { shownPlayer?: (id: string) => HTMLElement | undefined }) | null = null
     for (let left = 400; left > 0 && !(reader = root.querySelector(".open-event rr0-interview")); left--) {
       await new Promise(resolve => setTimeout(resolve, 5))
@@ -638,8 +685,7 @@ describe("<rr0-case>, a case read", () => {
     const element = await mount()
     const root = element.shadowRoot!
     const cards = [...root.querySelectorAll<HTMLElement>(".event-card")]
-    // Beside the observation, by its mark: its card would open it alone.
-    cards[2].querySelector<HTMLButtonElement>("button.event-mark")!.click()
+    cards[2].querySelector(".event-open")!.dispatchEvent(new MouseEvent("click", { ctrlKey: true }))
     for (let left = 200; left > 0 && root.querySelector(".open-event rr0-interview") === null; left--) {
       await new Promise(resolve => setTimeout(resolve, 5))
     }

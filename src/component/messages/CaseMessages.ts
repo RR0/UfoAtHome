@@ -5,13 +5,16 @@ export interface CaseMessages {
   /** Over the list of what the case holds, in the order of time: its history. */
   eventsHeading: string
   /** What kind of event a card is, on its pill. */
+  kindObservations: string
+  kindReadings: string
+  kindInterviews: string
   kindObservation: string
   kindReading: string
   kindInterview: string
   /** What opens the event a card is about, alone: what was open beside it is put away. */
   openEvent: string
-  /** On the mark of a card, on the rail: what shows its event beside those open, or puts it away. */
-  toggleEvent: string
+  /** Modifier keys for selecting multiple items in the reader. */
+  selectionHint: string
   /** The field at the top of the history that keeps only the events whose words hold what is typed in it: its placeholder. */
   searchEvents: string
   closeItem: string
