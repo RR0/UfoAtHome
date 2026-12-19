@@ -1610,11 +1610,19 @@ describe("CaseEditorElement's events", () => {
     expect(element.caseSession!.interviews).toHaveLength(0)
   })
 
-  it("has three tabs, the events, the analysis and the file, the events on show first and the selected event inside their panel", async () => {
+  it("offers items, analysis and file as labelled icons in the header, with items open first", async () => {
     const element = await open(undefined, interviewed())
     const root = element.shadowRoot!
     const tabs = [...root.querySelectorAll<HTMLButtonElement>("#case-tabs .group-tab")]
     expect(tabs.map(tab => tab.getAttribute("aria-controls"))).toEqual(["group-events", "group-analysis", "group-case-file"])
+    for (const button of tabs) {
+      expect(button.closest(".head-actions")).not.toBeNull()
+      expect(button.querySelector("svg")).not.toBeNull()
+      expect(button.getAttribute("aria-label")).toBeTruthy()
+      expect(button.title).toContain(button.getAttribute("aria-label"))
+      expect(button.querySelector("span:not([hidden])")).toBeNull()
+    }
+    expect(tabs[0].title).toContain(`(${root.getElementById("events-count")!.textContent})`)
     expect(tabs.map(tab => tab.getAttribute("aria-expanded"))).toEqual(["true", "false", "false"])
     expect(root.getElementById("group-analysis")!.hidden).toBe(true)
     const events = root.getElementById("group-events")!

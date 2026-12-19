@@ -123,7 +123,7 @@ export class CaseTimeline {
   width: 22px; height: 22px; transform: translate(-50%, -50%); border-radius: 50%; background: var(--tl-disc); color: var(--kind);
   pointer-events: none; }
 .event-mark svg { width: 14px; height: 14px; }
-.event-card[data-open] > .event-mark { box-shadow: 0 0 0 1px var(--kind); color: var(--tl-ink); }
+.event-card[data-open] > .event-mark { color: var(--tl-ink); }
 /* A reading grouped under its observation: set in from the rail, on a branch that comes out of the observation's card, its mark on that
    branch. The rail goes on past it, to the next event in time. The branch runs from the card above (the observation, or the reading before)
    down to this mark, and on to the next reading's when there is one. */

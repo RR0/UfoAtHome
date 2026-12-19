@@ -22,7 +22,6 @@ import type { HvsInput } from "./HvsElement.js"
 import type { CaseAnalysisElement, CaseAnalysisSource } from "./CaseAnalysisElement.js"
 import { ScenarioSweepElement } from "./ScenarioSweepElement.js"
 import { Provenance } from "../engine/persistence/Provenance.js"
-import { CompactTabs } from "./CompactTabs.js"
 import { READING_CHECK_TEXTS } from "../engine/interpretation/messages/ReadingCheckTexts.js"
 import type { ReadingFinding } from "../engine/interpretation/Interpretation.js"
 import { HostLocale, selectLocale } from "../i18n/locale.js"
@@ -65,7 +64,6 @@ const TEMPLATE = `
 <style>
   /* What the layout adapts to: the width this editor is given, never the window's. */
   :host { display: block; container-type: inline-size; }
-  ${CompactTabs.CSS}
   /* Hidden while a reader shows what it holds (see ReadEditSwitch): the display above would otherwise keep it on show. */
   :host([hidden]) { display: none; }
   ${WindowClose.CSS}
@@ -99,15 +97,6 @@ const TEMPLATE = `
   .history-slot .history { display: inline-flex; gap: 8px; }
   .history-slot .history .icon-btn { box-sizing: border-box; width: 36px; height: 36px; min-width: 36px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
   .history-slot .history .icon-btn:disabled { opacity: .35; cursor: default; }
-  /* Tabs as the recording's editor has them (see sightingEditorTemplate): a strip on one baseline, the open tab raised and joined to its panel. */
-  .group-tabs { --tab-line: color-mix(in srgb, CanvasText 35%, transparent); --tab-surface: color-mix(in srgb, CanvasText 5%, Canvas);
-    --tab-recessed: color-mix(in srgb, CanvasText 11%, Canvas); --tab-accent: #4a9eff;
-    display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0; margin: 0; padding: 0; border-bottom: 1px solid var(--tab-line); }
-  .group-tab { -webkit-user-select: none; user-select: none; font: inherit; font-weight: 600; cursor: pointer; color: color-mix(in srgb, CanvasText 70%, transparent); background: var(--tab-recessed);
-    border: 1px solid var(--tab-line); border-radius: 8px 8px 0 0; padding: .4em .6em; margin: 0 0 -1px -1px; position: relative; }
-  .group-tab:hover { color: CanvasText; background: color-mix(in srgb, CanvasText 16%, Canvas); }
-  .group-tab[aria-expanded="true"] { color: CanvasText; background: var(--tab-surface); border-bottom-color: var(--tab-surface); box-shadow: inset 0 2px 0 var(--tab-accent); z-index: 1; }
-  .group-tab:focus-visible { outline: 2px solid #4af; outline-offset: -2px; }
   .group-panel { border: 1px solid var(--tab-line, color-mix(in srgb, CanvasText 35%, transparent)); border-top: 0; border-radius: 0 0 4px 4px;
     background: color-mix(in srgb, CanvasText 5%, Canvas); padding: .5em .75em; margin: 0 0 .5em; }
   .group-panel[hidden] { display: none; }
@@ -208,18 +197,8 @@ const TEMPLATE = `
   }
   .save-menu .check { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
   .editor-head .dirty { display: none !important; }
-  /* Two tabs, underlined. */
-  #case-tabs { --compact-tabs-gap: 8px; display: flex; gap: 6px; padding: 0 18px; border-bottom: 1px solid var(--line); }
-  #case-tabs .group-tab {
-    display: inline-flex; align-items: center; gap: 8px; min-height: 0; margin: 0 0 -1px; padding: 12px 10px;
-    border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; box-shadow: none; color: var(--ink-dim); font: 600 15px/1.2 var(--sans);
-  }
-  /* A pictogram before each name, as the observation's groups have (dicté 2026-11-21 : « pour être cohérent »). */
-  #case-tabs .group-tab > svg { flex: none; width: 16px; height: 16px; }
-  #case-tabs .group-tab:hover { background: none; color: var(--ink); }
-  #case-tabs .group-tab[aria-expanded="true"] { color: var(--ink); border-bottom-color: var(--glow-solid); background: none; box-shadow: none; }
-  .count { display: inline-block; min-width: 1.4em; padding: 1px 6px; border-radius: 999px; background: var(--neutral-bg); color: var(--ink-dim); font-size: 12px; text-align: center; }
-  .count:empty { display: none; }
+  #case-tabs { display: inline-flex; gap: 4px; }
+  #case-tabs .group-tab[aria-expanded="true"] { background: var(--rr0-button-on, var(--neutral-bg)); color: var(--ink); }
   .case.in-case > .group-panel { margin: 0; padding: 20px 18px 24px; border: 0; border-radius: 0; background: none; color: var(--ink); }
   .case.in-case #events-row { display: none !important; }
   #event-item.in-case { border: 0; padding: 0; margin: 0; }
@@ -326,6 +305,11 @@ const TEMPLATE = `
         <button id="save-case" type="button" class="icon-btn" disabled><svg class="icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v8"/><path d="m4.5 7 3.5 3.5L11.5 7"/><path d="M3 13.5h10"/></svg></button>
         <button id="save-options" type="button" class="icon-btn" popovertarget="save-menu" aria-haspopup="true"><svg class="icon" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg></button>
       </span>
+      <div id="case-tabs">
+        <button id="label-events-group" class="icon-btn group-tab" type="button" aria-controls="group-events" aria-expanded="true">${Icons.FOLDER}<span id="events-count" hidden></span></button>
+        <button id="label-analysis-group" class="icon-btn group-tab" type="button" aria-controls="group-analysis" aria-expanded="false">${Icons.ANALYSIS}</button>
+        <button id="label-case-file-group" class="icon-btn group-tab" type="button" aria-controls="group-case-file" aria-expanded="false">${Icons.FILES}</button>
+      </div>
       <button id="case-info" type="button" class="icon-btn" aria-controls="case-summary" aria-expanded="false">${caseInfoIcon}</button>
       <div id="save-menu" class="save-menu" popover>
         <label class="check"><input id="save-also" type="checkbox" checked/> <span id="label-save-also"></span></label>
@@ -334,13 +318,6 @@ const TEMPLATE = `
     <p id="case-summary" class="case-summary" hidden></p>
   </header>
   <rr0-share-dialog id="share-dialog"></rr0-share-dialog>
-  <div id="case-tabs" class="group-tabs">
-    <!-- The case's events: a folder, what holds them, not a clock (dicté 2026-12-16). -->
-    <button class="group-tab" type="button" aria-controls="group-events" aria-expanded="true">${Icons.FOLDER}<span id="label-events-group"></span> <span id="events-count" class="count"></span></button>
-    <!-- What bears on the whole case, in a tab of its own rather than under its events (dicté 2026-12-16), loaded when it is opened. -->
-    <button class="group-tab" type="button" aria-controls="group-analysis" aria-expanded="false">${Icons.ANALYSIS}<span id="label-analysis-group"></span></button>
-    <button class="group-tab" type="button" aria-controls="group-case-file" aria-expanded="false">${Icons.FILES}<span id="label-case-file-group"></span></button>
-  </div>
 </section>
   <section class="group-panel" id="group-events" aria-labelledby="label-events-group">
     <div id="column-resize" class="column-resize"></div>
@@ -600,8 +577,6 @@ export class CaseEditorElement extends HTMLElement {
       if (item.interview) void this.showInterview(item.interview)
       else void this.showTrack(item.track)
     })
-    // Its pictograms alone where its names do not fit, rather than on two lines.
-    CompactTabs.watch(this.byId("case-tabs"))
     for (const tab of this.shadow.querySelectorAll<HTMLButtonElement>("#case-tabs .group-tab")) {
       tab.addEventListener("click", () => this.openGroup(CaseEditorElement.GROUPS[tab.getAttribute("aria-controls") ?? ""] ?? "events"))
     }
@@ -843,9 +818,11 @@ export class CaseEditorElement extends HTMLElement {
     this.byId("save-options").setAttribute("aria-label", m.saveOptions)
     this.byId("read-case").setAttribute("aria-label", m.readButton)
     this.byId("read-case").title = m.readTitle
-    text("label-events-group", m.eventsTab)
-    text("label-case-file-group", m.fileTab)
-    text("label-analysis-group", m.analysisTab)
+    for (const [id, label] of [["label-events-group", m.eventsTab], ["label-analysis-group", m.analysisTab], ["label-case-file-group", m.fileTab]]) {
+      const button = this.byId(id)
+      button.title = label
+      button.setAttribute("aria-label", label)
+    }
     text("label-import-file", m.importFile)
     // The picker has no label: what it shows is the event, and what kind it is, in each option.
     this.byId("track").setAttribute("aria-label", m.event)
@@ -885,10 +862,10 @@ export class CaseEditorElement extends HTMLElement {
 
   // -- The groups ----------------------------------------------------------------------------------
 
-  /** Each tab of the strip, by the panel it shows. */
+  /** Each header action by the panel it shows. */
   private static readonly GROUPS: Readonly<Record<string, CaseGroup>> = { "group-events": "events", "group-analysis": "analysis", "group-case-file": "file" }
 
-  /** Opens the events, the analysis or the file: the strip's tabs are exclusive, as the recording's editor's. */
+  /** Show one case panel at a time, keeping the selected item when switching panels. */
   private openGroup(group: CaseGroup, inspect?: CaseTrack): void {
     this.group = group
     for (const tab of this.shadow.querySelectorAll<HTMLButtonElement>("#case-tabs .group-tab")) {
@@ -1760,7 +1737,6 @@ export class CaseEditorElement extends HTMLElement {
     crumbs.hidden = !session || this.listShown
     this.byId("event-item").hidden = session !== undefined && this.listShown
     this.byId("group-events").classList.toggle("one-open", session !== undefined && !this.listShown)
-    this.byId("events-count").textContent = session ? String(this.items(session).length) : ""
     this.caseSummary.show(this.said.read(session?.json.summary) ?? "", this.messages.caseSummary, this.messages.caseSummary)
     this.caseTitle.show(session ? this.said.read((session.json as Record<string, unknown>).title as never) ?? "" : "", this.messages.caseTitle, this.messages.titleHint)
     if (!session) return
@@ -1874,6 +1850,7 @@ export class CaseEditorElement extends HTMLElement {
     this.kindFilter.render(this.byId("event-filter"), events.map(({ item }) => this.kindOf(item)), m, () => this.refreshOverview())
     const inTime = events.filter(({ item }) => this.kindFilter.has(this.kindOf(item)))
     this.byId("events-count").textContent = String(inTime.length)
+    this.byId("label-events-group").title = `${m.eventsTab} (${inTime.length})`
     type Item = { track?: CaseTrack, interview?: InterviewEvent }
     const readOf = (item: Item): Item[] => {
       // An interview, of whom it was held with (see CaseTimeline.grouped).
