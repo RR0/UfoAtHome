@@ -415,6 +415,12 @@ export class CaseTimeline {
       title.addEventListener("mousedown", event => {
         if (event.shiftKey) event.preventDefault()
       })
+      // macOS can send a context menu instead of a click for Control + primary click.
+      title.addEventListener("contextmenu", event => {
+        if (!event.ctrlKey) return
+        event.preventDefault()
+        this.choose(card.at, event)
+      })
     }
     title.addEventListener("click", event => this.choose(card.at, event))
     main.append(title)
