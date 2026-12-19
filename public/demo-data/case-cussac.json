@@ -17,7 +17,13 @@
       "eventType": "sighting",
       "id": "francois",
       "time": "1967-08-29 10:30",
-      "title": "François Delpeuch",
+      "title": "Quatre petits êtres noirs derrière la haie",
+      "by": [
+        {
+          "id": "DelpeuchFrancois",
+          "title": "François Delpeuch"
+        }
+      ],
       "url": "observer-cussac.json"
     },
     {
@@ -25,7 +31,13 @@
       "eventType": "sighting",
       "id": "anne-marie",
       "time": "1967-08-29 10:30",
-      "title": "Anne-Marie Delpeuch",
+      "title": "La sphère argentée aux reflets bleutés",
+      "by": [
+        {
+          "id": "DelpeuchAnneMarie",
+          "title": "Anne-Marie Delpeuch"
+        }
+      ],
       "url": "observer-cussac-anne-marie.json"
     },
     {
