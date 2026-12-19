@@ -1,3 +1,4 @@
+import { caseHeaderCss, caseInfoIcon } from "./CaseHeader.js"
 import { CaseFile } from "../engine/persistence/caseJson.js"
 import { NARRATIVE_READINGS_EVENT, NARRATIVE_TITLE_EVENT, type NarrativeReading } from "../engine/narrative/NarrativeProvider.js"
 import { Icons } from "./Icons.js"
@@ -178,13 +179,14 @@ const TEMPLATE = `
   .editor-head .head-text.title { flex: 1 1 14em; }
   .editor-head .head-actions { flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
   .editor-head .check { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink-dim); }
-  /* Save and its options, one pill cut in two. */
-  .save-split { display: inline-flex; }
-  .save-split > #save-case { border-start-end-radius: 0; border-end-end-radius: 0; padding-inline-end: 12px; }
-  .save-split > .save-more { width: auto; padding: 0 9px; border-start-start-radius: 0; border-end-start-radius: 0; border-inline-start: 0; }
-  /* Its colour while there is something to save, a thin line between the two. */
-  .save-split:has(> #save-case:not(:disabled)) > .save-more { background: var(--glow-solid); border-color: var(--glow-solid); color: var(--glow-on-solid);
-    box-shadow: inset 1px 0 0 color-mix(in srgb, var(--glow-on-solid) 25%, transparent); }
+  ${caseHeaderCss}
+  .editor-head .head-actions, .save-split { display: inline-flex; gap: 4px; margin-left: auto; }
+  .editor-head .head-actions .icon-btn { display: inline-grid; place-items: center; box-sizing: border-box; flex: none;
+    width: 26px; height: 26px; min-width: 0; min-height: 0; padding: 0; border-radius: 3px; border: 1px solid var(--line-strong); }
+  .editor-head .head-actions .icon-btn[hidden] { display: none; }
+  .editor-head .head-actions .icon-btn > svg { width: 14px; height: 14px; }
+  .editor-head .icon-btn[aria-expanded="true"], .editor-head #save-case:not(:disabled) { color: var(--ink); background: var(--neutral-bg); border-color: var(--glow-solid); }
+  .editor-head .case-summary { flex: 1 0 100%; margin-block: 0; }
   .save-menu:popover-open { position: fixed; inset: auto; margin: 0; padding: 10px 14px; border: 1px solid var(--line-strong); border-radius: 10px;
     background: var(--ground-raised); color: var(--ink); box-shadow: 0 8px 28px rgba(0, 0, 0, .25); font: 400 14px/1.4 var(--sans); }
   /* Fall back to the middle of the viewport when neither side has room, including
@@ -222,9 +224,7 @@ const TEMPLATE = `
   .case.in-case #events-row { display: none !important; }
   #event-item.in-case { border: 0; padding: 0; margin: 0; }
   /* What it is and its id on one line, the id in code, quieter: "DOSSIER 232JKB". Written in place, as the title (see InlineTitle). */
-  .kicker-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
-  .kicker-line > .kicker { display: inline; }
-  .case-id { font: 500 12px/1.3 var(--mono, ui-monospace, monospace); color: var(--ink-faint); letter-spacing: 0; text-transform: none; min-width: 3em; }
+  .case-id { min-width: 3em; }
   .case-id:empty::before { font-family: var(--sans); font-style: italic; }
   /* The list's buttons, at its end: the tab says what the list is. */
   .events-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 12px; margin: 4px 0 12px; }
@@ -291,11 +291,10 @@ const TEMPLATE = `
     align-items: center; column-gap: 10px; row-gap: 4px; margin: 0 0 12px; padding: 0 0 12px; border-bottom: 1px solid var(--line); }
   .crumbs > #back-to-case { grid-area: close; border: 0; justify-self: end; display: inline-grid; place-items: center; width: 36px; height: 36px; }
   .crumbs > #back-to-case:not(:hover):not(:focus-visible) { color: var(--ink-dim); }
-  .crumbs > .crumb-meta { grid-area: kind; display: flex; align-items: center; gap: 8px; min-width: 0; }
-  .crumb-meta > .kind-pill { flex: none; }
+  .crumbs > .crumb-meta { grid-area: kind; }
   #crumb-by { min-width: 0; overflow-wrap: anywhere; }
   #crumb-author { margin-inline-start: 0; }
-  .crumbs > .crumb-title { grid-area: title; font: 600 20px/1.3 var(--serif); }
+  .crumbs > .crumb-title { grid-area: title; }
   .crumbs > .crumb-nav { grid-area: nav; display: flex; gap: 6px; }
   .crumbs > .crumb-nav[hidden] { display: none; }
   .cited { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0 0 14px; padding: 10px 14px;
@@ -311,7 +310,7 @@ const TEMPLATE = `
      saves the observations too when asked; then its two tabs. -->
 <section id="case-panel" class="case-panel" aria-labelledby="case-heading" hidden>
   <header class="editor-head header">
-    <div class="head-text title">
+    <div class="head-text title case-identity">
       <!-- What it is, and its id beside it, written where it is shown as the title is (dicté 2026-12-01 : « Dossier 232JKB » en code). -->
       <div class="kicker-line"><span id="case-kicker" class="kicker"></span><span id="case-id" class="case-id"></span></div>
       <h1 id="case-heading" class="editor-title"></h1>
@@ -319,18 +318,20 @@ const TEMPLATE = `
     </div>
     <div class="head-actions">
       <!-- What is edited, read (see ReadEditSwitch): in place on a page that switches, else the player on its address. -->
-      <button id="read-case" type="button" class="pill-btn" hidden><svg class="icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3.2v9.6L12.5 8z"/></svg><span id="label-read-case"></span></button>
+      <button id="read-case" type="button" class="icon-btn" hidden><svg class="icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3.2v9.6L12.5 8z"/></svg></button>
       <!-- The editor on this case, for somebody else (see ShareDialogElement): off while the case has no address to give. -->
-      <button id="share-case" type="button" class="pill-btn" aria-haspopup="dialog" disabled><svg class="icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3 14 7.5 9.5 12V9.3C5.8 9.2 3.8 10.4 2.5 12.8c.4-3.9 2.4-6.6 7-7.3V3z"/></svg><span id="label-share-case"></span></button>
+      <button id="share-case" type="button" class="icon-btn" aria-haspopup="dialog" disabled><svg class="icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3 14 7.5 9.5 12V9.3C5.8 9.2 3.8 10.4 2.5 12.8c.4-3.9 2.4-6.6 7-7.3V3z"/></svg></button>
       <!-- Save, and beside it what it saves with the case: an option in a popover under it (dicté 2026-11-21), not a box in the header. -->
       <span class="save-split">
-        <button id="save-case" type="button" class="pill-btn primary" disabled><svg class="icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v8"/><path d="m4.5 7 3.5 3.5L11.5 7"/><path d="M3 13.5h10"/></svg><span id="label-save-case"></span></button>
-        <button id="save-options" type="button" class="pill-btn save-more" popovertarget="save-menu" aria-haspopup="true"><svg class="icon" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg></button>
+        <button id="save-case" type="button" class="icon-btn" disabled><svg class="icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v8"/><path d="m4.5 7 3.5 3.5L11.5 7"/><path d="M3 13.5h10"/></svg></button>
+        <button id="save-options" type="button" class="icon-btn" popovertarget="save-menu" aria-haspopup="true"><svg class="icon" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg></button>
       </span>
+      <button id="case-info" type="button" class="icon-btn" aria-controls="case-summary" aria-expanded="false">${caseInfoIcon}</button>
       <div id="save-menu" class="save-menu" popover>
         <label class="check"><input id="save-also" type="checkbox" checked/> <span id="label-save-also"></span></label>
       </div>
     </div>
+    <p id="case-summary" class="case-summary" hidden></p>
   </header>
   <rr0-share-dialog id="share-dialog"></rr0-share-dialog>
   <div id="case-tabs" class="group-tabs">
@@ -579,6 +580,13 @@ export class CaseEditorElement extends HTMLElement {
     for (const type of ["input", "change", "datechange", "click", "pointerup", "keyup"]) this.shadow.addEventListener(type, () => this.scheduleDirtyCheck(), true)
     this.caseId = new InlineTitle(this.byId("case-id"), id => this.writeCaseField("id", id))
     this.byId("case-id").spellcheck = false
+    this.caseSummary = new InlineTitle(this.byId("case-summary"), value => this.writeCaseField("summary", value))
+    const info = this.byId("case-info")
+    info.addEventListener("click", () => {
+      const summary = this.caseSummary.element
+      summary.hidden = !summary.hidden
+      info.setAttribute("aria-expanded", String(!summary.hidden))
+    })
     this.caseTitle = new InlineTitle(this.byId("case-heading"), title => this.writeCaseField("title", title))
     this.crumbAuthor = new InlineTitle(this.byId("crumb-author"), value => this.writeEventAuthor(value))
     this.eventTitle = new InlineTitle(this.byId("crumb-title"), title => this.writeEventTitle(title))
@@ -812,7 +820,7 @@ export class CaseEditorElement extends HTMLElement {
     const share = await this.shareDialog.useLanguage(language)
     if (!share || token !== this.localeToken) return
     this.shareMessages = share
-    this.byId("label-share-case").textContent = share.share
+    this.byId("share-case").setAttribute("aria-label", share.share)
     this.refreshCaseState()
   }
 
@@ -827,10 +835,13 @@ export class CaseEditorElement extends HTMLElement {
     close.setAttribute("aria-label", m.closeItem)
     text("label-back-to-interview", m.backToInterview)
     text("label-save-also", m.exportAlso)
-    text("label-save-case", m.exportButton)
+    this.byId("case-info").title = m.caseSummary
+    this.byId("case-info").setAttribute("aria-label", m.caseSummary)
+    this.byId("save-case").title = m.exportButton
+    this.byId("save-case").setAttribute("aria-label", m.exportButton)
     this.byId("save-options").title = m.saveOptions
     this.byId("save-options").setAttribute("aria-label", m.saveOptions)
-    text("label-read-case", m.readButton)
+    this.byId("read-case").setAttribute("aria-label", m.readButton)
     this.byId("read-case").title = m.readTitle
     text("label-events-group", m.eventsTab)
     text("label-case-file-group", m.fileTab)
@@ -1750,6 +1761,7 @@ export class CaseEditorElement extends HTMLElement {
     this.byId("event-item").hidden = session !== undefined && this.listShown
     this.byId("group-events").classList.toggle("one-open", session !== undefined && !this.listShown)
     this.byId("events-count").textContent = session ? String(this.items(session).length) : ""
+    this.caseSummary.show(this.said.read(session?.json.summary) ?? "", this.messages.caseSummary, this.messages.caseSummary)
     this.caseTitle.show(session ? this.said.read((session.json as Record<string, unknown>).title as never) ?? "" : "", this.messages.caseTitle, this.messages.titleHint)
     if (!session) return
     const events = this.eventsInTime(session)
@@ -1839,6 +1851,7 @@ export class CaseEditorElement extends HTMLElement {
   private readonly columns: ColumnResize
   /** The case's title, its heading, written where it is shown. */
   private readonly caseTitle: InlineTitle
+  private readonly caseSummary: InlineTitle
   /** The case's id, beside what it is, written in place as its title is. */
   private readonly caseId: InlineTitle
   /** The open event's title, in the line over it under its chip (an interview's, a reading's, an observation's), written there too. */
@@ -2262,7 +2275,7 @@ export class CaseEditorElement extends HTMLElement {
     }
     const share = this.byId("share-case") as HTMLButtonElement
     share.disabled = this.caseAddress === undefined
-    share.title = this.caseAddress === undefined ? this.shareMessages?.unavailable ?? "" : ""
+    share.title = this.caseAddress === undefined ? this.shareMessages?.unavailable ?? "" : this.shareMessages?.share ?? ""
     // Read in place whatever is held, on a page that switches; else on the player, which needs an address to open.
     const read = this.byId("read-case")
     read.hidden = !this.hasAttribute(IN_PLACE_ATTRIBUTE) && this.readAddress() === undefined
@@ -2692,11 +2705,11 @@ export class CaseEditorElement extends HTMLElement {
   }
 
   /** The case's own fields, written back as typed: a case holds them as plain text, and an empty one is not kept. */
-  private writeCaseField(field: "id" | "title" | "time", value: string): void {
+  private writeCaseField(field: "id" | "title" | "summary" | "time", value: string): void {
     const json = this.session?.json as Record<string, unknown> | undefined
     if (!json) return
     // A title may be said in several languages (see SaidText): the one read is the one written, the others kept.
-    const written = field === "title" ? this.said.write(json.title as never, value, this.language) : value.trim() === "" ? undefined : value
+    const written = field === "title" || field === "summary" ? this.said.write(json[field] as never, value, this.language) : value.trim() === "" ? undefined : value
     if (written === undefined || written === "") delete json[field]
     else json[field] = written
     this.session?.touch()

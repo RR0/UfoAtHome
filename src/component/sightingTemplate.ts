@@ -5,6 +5,7 @@ export const html = `
 <div class="toolbar" id="toolbar" hidden>
   <!-- The case this account belongs to, when it was read from one: an observation of a case is shown in its frame, not as a lone
        recording (the info panel also lists it, but behind a button nobody opens to find out where they are). -->
+  <slot name="case-item-title"></slot>
   <span id="case-of" class="case-of" hidden></span>
   <span id="account" class="account">
     <span id="account-prefix"></span>
@@ -124,6 +125,14 @@ export const css = `${EditorTheme.CHOICE_LABELS}
      ufoathome.org's own player wraps it in overflow:hidden, and so can any page it is embedded in. */
   padding: 3px 3px 0;
 }
+/* Inside a dossier the byline is already above this toolbar. Keep the pickers
+   when the list is put away, and the standalone player unchanged. */
+:host([case-named][hide-pickers]) .toolbar {
+  margin-bottom: 12px; padding: 0 0 12px; border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+}
+:host([case-named][hide-pickers]) .account { display: none; }
+:host(:not([hide-pickers])) slot[name="case-item-title"] { display: none; }
+slot[name="case-item-title"]::slotted(*) { flex: 1 1 9rem; min-width: 0; }
 .case-of {
   /* Before the account's own name, dimmer than it: it says where this observation stands, the account says what it is. */
   min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: .75;

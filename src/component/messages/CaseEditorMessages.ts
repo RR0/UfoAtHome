@@ -89,6 +89,7 @@ export interface CaseEditorMessages extends InputFileMessages {
   cancel: string
   closeItem: string
   caseHeading: string
+  caseSummary: string
   caseId: string
   /** With `{id}`. */
   idDuplicated: string

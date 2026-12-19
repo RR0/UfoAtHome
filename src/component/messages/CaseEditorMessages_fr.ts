@@ -63,6 +63,7 @@ export const caseEditorMessages_fr: CaseEditorMessages = {
   ok: "OK",
   cancel: "Annuler",
   closeItem: "Fermer et revenir aux éléments du dossier",
+  caseSummary: "Description du dossier",
   caseHeading: "Dossier",
   caseId: "Identifiant",
   idDuplicated: "Deux éléments du dossier portent l'identifiant « {id} » : une lecture qui le désigne est ambiguë.",

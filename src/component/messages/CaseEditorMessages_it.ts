@@ -63,6 +63,7 @@ export const caseEditorMessages_it: CaseEditorMessages = {
   ok: "OK",
   cancel: "Annulla",
   closeItem: "Chiudi e torna agli elementi del caso",
+  caseSummary: "Descrizione del caso",
   caseHeading: "Caso",
   caseId: "Identificativo",
   idDuplicated: "Due elementi del caso hanno l'identificativo «{id}»: una lettura che lo designa è ambigua.",

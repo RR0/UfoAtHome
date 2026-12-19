@@ -237,6 +237,10 @@ describe("<rr0-case>, a case read", () => {
     const element = await mount()
     const root = element.shadowRoot!
     expect(root.getElementById("case-title")!.textContent).toBe("Saint-Lô")
+    expect(root.getElementById("case-id")!.textContent).toBe("Case")
+    expect(root.querySelector(".open-heading .crumb-by")!.textContent).toContain("Q. B.")
+    expect(root.querySelector(".open-heading .kind-pill")!.getAttribute("data-kind")).toBe("observation")
+    expect(root.querySelector("[contenteditable]")).toBeNull()
     expect(root.getElementById("case-summary")!.textContent).toBe("A night in Normandy.")
     const cards = [...root.querySelectorAll<HTMLElement>(".event-card")]
     expect(cards.map(card => card.dataset.kind)).toEqual(["observation", "reading", "interview"])
@@ -577,7 +581,7 @@ describe("<rr0-case>, a case read", () => {
     expect(menu.value).toBe("account")
     items()[1].click()
     await vi.waitFor(() => expect(menu.value).toBe("case-0"))
-    expect(root.querySelector(".open-heading")!.textContent).toContain("My reconstruction")
+    expect(root.querySelector(".crumb-title")!.textContent).toBe("My reconstruction")
     root.querySelector<HTMLButtonElement>(".close-item")!.click()
     expect(root.querySelector(".open-event")).toBeNull()
     expect(root.getElementById("open-events")!.hidden).toBe(true)

@@ -63,6 +63,7 @@ export const caseEditorMessages_en: CaseEditorMessages = {
   ok: "OK",
   cancel: "Cancel",
   closeItem: "Close and return to the case items",
+  caseSummary: "Case description",
   caseHeading: "Case",
   caseId: "ID",
   idDuplicated: "Two items of the case have the ID “{id}”: a reading that names it is ambiguous.",

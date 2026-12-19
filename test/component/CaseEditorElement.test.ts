@@ -626,6 +626,29 @@ describe("CaseEditorElement", () => {
     expect(json.time).toBe("1950")
   })
 
+  it("edits the case description in place and preserves its other languages", async () => {
+    const element = await open(undefined, { id: "X", summary: { en: "Before", fr: "Avant" } })
+    const root = element.shadowRoot!
+    const summary = root.getElementById("case-summary")!
+    const info = root.getElementById("case-info")!
+    expect(summary.hidden).toBe(true)
+    info.click()
+    expect(info.getAttribute("aria-expanded")).toBe("true")
+    expect(summary.hidden).toBe(false)
+    expect(summary.textContent).toBe("Before")
+    summary.textContent = "After"
+    summary.dispatchEvent(new Event("input"))
+    info.click()
+    expect(summary.hidden).toBe(true)
+    expect(element.caseSession!.json.summary).toEqual({ en: "After", fr: "Avant" })
+    expect(element.caseSession!.dirty).toBe(true)
+    for (const id of ["case-info", "save-case", "save-options", "read-case", "share-case"]) {
+      const action = root.getElementById(id)!
+      expect(action.querySelector("svg")).not.toBeNull()
+      expect(action.getAttribute("aria-label")).toBeTruthy()
+    }
+  })
+
   it("shows a case title said in several languages in the editor's, and writes an edit there without losing the others", async () => {
     const element = await open(undefined, { id: "X", title: { en: "Phantom airships", fr: "Dirigeables fantômes" } })
     const root = element.shadowRoot!

@@ -58,6 +58,7 @@ interface CaseEntry {
   /** Where its own file is, absolute: a recording for an observation or a reading, a transcript for an interview. */
   url?: string
   title: string
+  witness?: AgentRef
   /** When it was, as the case writes it. */
   when: string
 }
@@ -409,6 +410,7 @@ export class CaseElement extends HTMLElement {
     const accounts = session.tracks.filter(track => track.kind === "observer")
     const recordings = await Promise.all(accounts.map(track => this.recordingAt(track.url)))
     if (session.url !== this.url) return
+    const witnesses = new Map(accounts.map((track, i) => [track.event, recordings[i]?.observer]))
     accounts.forEach((track, i) => {
       const recording = recordings[i]
       if (!recording?.witnessReading && !recording?.interpretation) return
@@ -423,7 +425,7 @@ export class CaseElement extends HTMLElement {
     this.json = session.json
     // A case an editor holds with no address of its own has none to give: nothing to share (see OpenFiles.local).
     this.byId("share").hidden = OpenFiles.local(this.url)
-    this.entries = CaseElement.inTime((session.json.events ?? []).map(event => this.entryOf(event)).filter((entry): entry is CaseEntry => entry !== undefined))
+    this.entries = CaseElement.inTime((session.json.events ?? []).map(event => this.entryOf(event, witnesses.get(event))).filter((entry): entry is CaseEntry => entry !== undefined))
     this.shown.clear()
     this.folded.clear()
     this.openEvents.replaceChildren()
@@ -452,14 +454,14 @@ export class CaseElement extends HTMLElement {
     }).map(({ item }) => item)
   }
 
-  private entryOf(event: CaseEventJson): CaseEntry | undefined {
+  private entryOf(event: CaseEventJson, witness?: AgentRef): CaseEntry | undefined {
     if (typeof event.url !== "string" || event.url === "") return undefined
     const kind = event.eventType === CaseFile.INTERVIEW_EVENT ? "interview"
       : event.eventType === CaseFile.SIGHTING_EVENT ? (event.interpretationOf === undefined ? "observation" : "reading")
         : undefined
     if (!kind) return undefined
     return {
-      event, kind,
+      event, kind, witness,
       url: new URL(event.url, this.url ?? location.href).href,
       title: this.said.read(event.title as SaidText | undefined) ?? event.id ?? "",
       when: String(event.time ?? "")
@@ -688,6 +690,10 @@ export class CaseElement extends HTMLElement {
       })
       // Another reading picked in the player is another event of the case open: the share dialog and the page's address have to say it.
       player.addEventListener(INTERPRETATION_CHANGE_EVENT, () => this.follow(block, player))
+      const title = document.createElement("span")
+      title.slot = "case-item-title"
+      title.className = "crumb-title"
+      player.append(title)
       block.append(player)
       // The hypotheses weighed for this observation by the HVS protocol, under it (see HvsElement): an evaluation is an observation's.
       const json = this.json
@@ -708,12 +714,19 @@ export class CaseElement extends HTMLElement {
     const close = document.createElement("button")
     close.type = "button"
     close.className = "icon-btn close-item"
-    close.textContent = "×"
+    close.innerHTML = Icons.CLOSE
     close.addEventListener("click", () => {
       this.shut(Number(block.dataset.at))
       if (!this.shown.size) this.showRender(false)
     })
-    bar.append(document.createElement("span"), close)
+    const meta = document.createElement("span")
+    meta.className = "crumb-meta"
+    const pill = document.createElement("span")
+    pill.className = "kind-pill"
+    const author = document.createElement("span")
+    author.className = "crumb-by"
+    meta.append(pill, author)
+    bar.append(meta, close)
     block.prepend(bar)
     this.shown.set(at, block)
     if (!refresh) return
@@ -906,6 +919,10 @@ export class CaseElement extends HTMLElement {
   }
 
   /** The names an event's authors go by, the last two joined by the language's own word. */
+  private entryAuthor(entry: CaseEntry): string {
+    return (entry.witness && this.authors([entry.witness])) || this.authors(entry.event.by)
+  }
+
   private authors(by: AgentRef[] | undefined): string {
     const m = this.messages
     const names = (by ?? []).map(agent => "people" in agent ? agent.people : "org" in agent ? agent.org
@@ -939,14 +956,22 @@ export class CaseElement extends HTMLElement {
       const entry = this.entries[at]
       const heading = block.querySelector<HTMLElement>(".open-heading")
       if (!heading || !entry) continue
-      const kind = entry.kind === "reading" ? m.kindReading : entry.kind === "observation" ? m.kindObservation : m.kindInterview
-      heading.querySelector("span")!.textContent = entry.kind === "interview" ? kind : [kind, entry.title].filter(Boolean).join(" · ")
+      const pill = heading.querySelector<HTMLElement>(".kind-pill")!
+      pill.dataset.kind = entry.kind
+      pill.textContent = CaseTimeline.kindLabel(entry.kind, m)
+      const author = heading.querySelector<HTMLElement>(".crumb-by")!
+      const by = this.entryAuthor(entry)
+      author.hidden = !by
+      author.textContent = by ? [m.byAuthor, by].join(" ") : ""
+      const title = block.querySelector<HTMLElement>(".crumb-title")
+      if (title) title.textContent = entry.title === by ? "" : entry.title
       const close = heading.querySelector("button")!
       close.title = m.closeItem
       close.setAttribute("aria-label", m.closeItem)
     }
     this.byId("case-kind").textContent = m.caseHeading
-    this.byId("case-title").textContent = this.said.read(json.title as SaidText | undefined) ?? json.id ?? ""
+    this.byId("case-id").textContent = json.id ?? ""
+    this.byId("case-title").textContent = this.said.read(json.title as SaidText | undefined) ?? ""
     // What the case says of itself is behind the i, as a recording's is behind the player's own: a reader who wants it asks for it.
     const summary = this.said.read((json as { summary?: unknown }).summary as SaidText | undefined) ?? ""
     const summaryElement = this.byId("case-summary")
@@ -1015,7 +1040,7 @@ export class CaseElement extends HTMLElement {
     return {
       at: index, kind: entry.kind, title: entry.title, meta: entry.when.replace("T", " "), open: this.shown.has(index),
       ...(to.length > 0 ? { links: { heading, to: to.map(other => ({ at: other, title: this.entries[other].title })) } } : {}),
-      by: this.authors(entry.event.by),
+      by: this.entryAuthor(entry),
       ...(under ? { nested: true } : {})
     }
   }

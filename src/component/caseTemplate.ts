@@ -1,3 +1,4 @@
+import { caseHeaderCss, caseInfoIcon } from "./CaseHeader.js"
 import { CaseTimeline } from "./CaseTimeline.js"
 import { ColumnResize } from "./ColumnResize.js"
 
@@ -5,8 +6,10 @@ import { ColumnResize } from "./ColumnResize.js"
 export const caseHtml = `
 <header class="case-head">
   <div class="case-bar">
-    <p id="case-kind" class="case-kind"></p>
-    <h2 id="case-title" class="case-title"></h2>
+    <div class="case-identity">
+      <div class="kicker-line"><span id="case-kind" class="kicker"></span><span id="case-id" class="case-id"></span></div>
+      <h2 id="case-title" class="editor-title"></h2>
+    </div>
     <!-- The same pair the observation carries, for the case: the way into the editor, and what the case says of itself. -->
     <!-- The same three in the same order as an observation carries (see sightingTemplate): the way into the editor, this element's own
          toggle, and what it says of itself. A reader moving between a case and an observation finds the buttons where they were. -->
@@ -20,7 +23,7 @@ export const caseHtml = `
       <button id="render-button" type="button" class="icon-btn" aria-pressed="true"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 8s2.4-4.3 6.5-4.3S14.5 8 14.5 8 12.1 12.3 8 12.3 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/></svg></button>
       <!-- The analysis of the case in place of what is open, and back (see CaseAnalysisElement): its readings compared, its report. -->
       <button id="analysis-button" type="button" class="icon-btn analysis-btn" aria-pressed="false"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 13.5h11"/><path d="M4.5 11V8M7.5 11V4.5M10.5 11V6.5"/></svg></button>
-      <button id="info" type="button" class="icon-btn" aria-expanded="false"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="3.6" r="1.4" fill="currentColor"/><path d="M6 6.5h3v6h1.5V14h-4.5v-1.5H7.5V8H6Z" fill="currentColor"/></svg></button>
+      <button id="info" type="button" class="icon-btn" aria-expanded="false" aria-controls="case-summary">${caseInfoIcon}</button>
     </span>
   </div>
   <p id="case-summary" class="case-summary" hidden></p>
@@ -60,10 +63,9 @@ export const caseCss = `
   :host { --btn-bg: #2c2e33; --btn-fg: #e6e6e6; --btn-border: #4a4c52; --btn-hover: #3a3d43; --btn-on: #274066; --btn-ring: #4f7bc4; --btn-on-ink: #8cb8ff; }
 }
 .case-head { display: grid; gap: 6px; margin: 0 0 12px; }
-.case-bar { display: flex; align-items: baseline; gap: 10px; }
-.case-kind { margin: 0; font: 600 12px/1.4 var(--rr0-sans, system-ui, sans-serif); letter-spacing: .08em; text-transform: uppercase; opacity: .7; }
-.case-title { margin: 0; font: 600 24px/1.25 var(--rr0-serif, Georgia, serif); }
-.case-actions { display: flex; gap: 4px; margin-left: auto; }
+${caseHeaderCss}
+.case-bar { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px 16px; }
+.case-actions { display: flex; flex-wrap: wrap; gap: 4px; margin-left: auto; }
 /* The very square the observation's own row wears (see sightingTemplate's .edit-link and .info-btn): same size, same border, same
    background, so that the two rows are one set of buttons seen in two places. */
 .icon-btn {
@@ -80,8 +82,7 @@ export const caseCss = `
 .icon-btn:is([aria-expanded="true"], [aria-pressed="true"]):is(:hover, :focus-visible) { background: var(--rr0-button-on, var(--btn-on));
   color: var(--rr0-button-ring, var(--btn-on-ink)); }
 .case-analysis[hidden], .open-events[hidden] { display: none; }
-.case-summary { margin: 0; font-size: 15px; line-height: 1.5; opacity: .85; }
-.case-summary[hidden] { display: none; }
+.case-summary { margin: 0; opacity: .85; }
 /* The chronology itself is common to the editor (see CaseTimeline): what cannot be done while reading is absent, not greyed out. */
 .case-timeline { margin: 0 0 14px; }
 .case-timeline[hidden] { display: none; }
@@ -123,9 +124,9 @@ export const caseCss = `
   .open-event:only-child rr0-interview { max-height: calc(var(--rr0-editor-height, 100dvh) - 3rem); }
 }
 .case-layout:has(.case-timeline[hidden]) .open-heading { display: none; }
-.open-heading { display: flex; align-items: center; justify-content: space-between; gap: .5rem; font: 600 14px/1.4 var(--rr0-sans, system-ui, sans-serif); }
-.open-heading .close-item { flex: none; border: 0; opacity: .63; font-size: 22px; }
-.open-heading .close-item:is(:hover, :focus-visible) { opacity: 1; }
+.open-heading { display: flex; align-items: center; gap: 10px; }
+.open-heading .close-item { flex: none; margin-left: auto; border: 0; width: 36px; height: 36px; }
+.open-heading .close-item:not(:hover):not(:focus-visible) { background: transparent; opacity: .63; }
 .open-event { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
 .open-event > .open-title { margin: 0; font: 600 13px/1.4 var(--rr0-sans, system-ui, sans-serif); letter-spacing: .04em; text-transform: uppercase; }
 .open-event > .open-title > span { opacity: .7; }
