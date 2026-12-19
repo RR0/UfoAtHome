@@ -11,6 +11,8 @@ export interface CropStand {
   look: CropLook
   /** Whether a point of the patch is in it. */
   holds: (x: number, z: number) => boolean
+  /** Its outline, then its holes, in the patch's frame. */
+  rings: readonly Flat[][]
 }
 
 /**
@@ -20,14 +22,25 @@ export interface CropStand {
  * surface seen that flat has no grain left to show. So the near stalks are there: small upright pictures of a score of stalks each, turned every way,
  * standing in the canopy and a little over it. Past REACH_M a head is less than a pixel of the picture, and the surface is enough.
  *
+ * The edge of a field is where they are seen from head to foot: rows of them close together along it, none quite on the line, farther than the others.
+ *
  * Where each stands is drawn from its own square of the ground, so that the same field is the same stalks from one patch to the next.
  */
 export class CropStalks {
   static readonly REACH_M = 28
+  /** A cereal shorter than this has no head yet, or has lost it to the harvest. */
+  static readonly LEAST_HEIGHT_M = 0.5
   /** The side of the square of ground each picture stands in near the witness, fewer and fewer of them taken past DENSE_M. */
   private static readonly STEP_M = 0.33
   private static readonly DENSE_M = 9
   private static readonly WIDTH_M = 0.55
+  /** How far the rows along an edge go on, and how many of them there are, so far inside it each. */
+  static readonly EDGE_REACH_M = 60
+  private static readonly EDGE_ROWS_M = [0.05, 0.22, 0.42, 0.68]
+  private static readonly EDGE_STEP_M = 0.2
+  /** The surface right at an edge, as a share of its height farther in, and over how far in it climbs to it. */
+  private static readonly EDGE_SHARE = 0.15
+  private static readonly EDGE_SLOPE_M = 1.6
   /** How far the heads rise over the canopy's mean height, as a share of it: no two stalks are quite as tall. */
   static readonly ABOVE = 1.1
 
@@ -55,15 +68,37 @@ export class CropStalks {
    * How high the field's surface stands at a distance from the eye, as a share of its crop's height: all of it where the stalks stop, less among them,
    * which would otherwise only show the tips of their heads through it.
    */
-  static surfaceShare(awayM: number): number {
-    const share = Math.min(1, Math.max(0, (awayM - CropStalks.DENSE_M) / (CropStalks.REACH_M - CropStalks.DENSE_M)))
-    return 0.65 + 0.35 * share * share * (3 - 2 * share)
+  static surfaceShare(awayM: number, fromEdgeM = Infinity): number {
+    const far = CropStalks.smooth((awayM - CropStalks.DENSE_M) / (CropStalks.REACH_M - CropStalks.DENSE_M))
+    return (0.65 + 0.35 * far) * CropStalks.slopeShare(awayM, fromEdgeM)
+  }
+
+  /** The same of the edge alone: there the surface slopes down to the foot of the stalks, or it would stand behind them as a wall. */
+  static slopeShare(awayM: number, fromEdgeM: number): number {
+    const edge = CropStalks.smooth((awayM - CropStalks.REACH_M) / (CropStalks.EDGE_REACH_M - CropStalks.REACH_M))
+    const sloped = CropStalks.EDGE_SHARE + (1 - CropStalks.EDGE_SHARE) * CropStalks.smooth(fromEdgeM / CropStalks.EDGE_SLOPE_M)
+    return sloped + (1 - sloped) * edge
+  }
+
+  private static smooth(share: number): number {
+    const kept = Math.min(1, Math.max(0, share))
+    return kept * kept * (3 - 2 * kept)
   }
 
   /** The stalks of `stands` within reach of `eye`, as one draw, or undefined where none is. */
   build(stands: readonly CropStand[], eye: Flat, grain: Flat, groundYAt: GroundYAt): InstancedMesh | undefined {
     const matrices: number[] = []
     const colours: number[] = []
+    const stand = (place: Flat, { look }: CropStand, draw: (n: number) => number) => {
+      const heightM = look.heightM * (CropStalks.ABOVE - 0.14 * draw(3))
+      // Turned about its own height, one in two the other way round, and standing on the ground: the matrix by columns, written out for thousands of them.
+      const [cos, sin] = [Math.cos(draw(4) * Math.PI), Math.sin(draw(4) * Math.PI)]
+      const side = draw(5) > 0.5 ? 1 : -1
+      matrices.push(cos * side, 0, -sin * side, 0, 0, heightM, 0, 0, sin, 0, cos, 0, place.x, groundYAt(place.x, place.z), place.z, 1)
+      const light = CropStalks.HEAD_LIGHT * (0.8 + 0.4 * draw(6))
+      colours.push(look.albedo[0] * light, look.albedo[1] * light, look.albedo[2] * light)
+    }
+    for (const field of stands) CropStalks.alongEdges(field, eye, grain, stand)
     const step = CropStalks.STEP_M
     const reach = Math.ceil(CropStalks.REACH_M / step)
     const [column0, row0] = [Math.round((eye.x + grain.x) / step), Math.round((eye.z + grain.z) / step)]
@@ -74,15 +109,8 @@ export class CropStalks {
         const z = (row + draw(1)) * step - grain.z
         const away = Math.hypot(x - eye.x, z - eye.z)
         if (away > CropStalks.REACH_M || (away > CropStalks.DENSE_M && draw(2) > CropStalks.DENSE_M / away)) continue
-        const stand = stands.find(candidate => candidate.holds(x, z))
-        if (!stand) continue
-        const heightM = stand.look.heightM * (CropStalks.ABOVE - 0.14 * draw(3))
-        // Turned about its own height, one in two the other way round, and standing on the ground: the matrix by columns, written out for thousands of them.
-        const [cos, sin] = [Math.cos(draw(4) * Math.PI), Math.sin(draw(4) * Math.PI)]
-        const side = draw(5) > 0.5 ? 1 : -1
-        matrices.push(cos * side, 0, -sin * side, 0, 0, heightM, 0, 0, sin, 0, cos, 0, x, groundYAt(x, z), z, 1)
-        const light = CropStalks.HEAD_LIGHT * (0.8 + 0.4 * draw(6))
-        colours.push(stand.look.albedo[0] * light, stand.look.albedo[1] * light, stand.look.albedo[2] * light)
+        const field = stands.find(candidate => candidate.holds(x, z))
+        if (field) stand({ x, z }, field, draw)
       }
     }
     if (matrices.length === 0) return undefined
@@ -93,6 +121,43 @@ export class CropStalks {
     mesh.receiveShadow = true
     mesh.computeBoundingSphere()
     return mesh
+  }
+
+  /** The rows along the sides of a field within reach: close together and several deep near, a single row farther, where one hides the next. */
+  private static alongEdges(field: CropStand, eye: Flat, grain: Flat, stand: (place: Flat, field: CropStand, draw: (n: number) => number) => void): void {
+    const reach = CropStalks.EDGE_REACH_M
+    for (const ring of field.rings) {
+      let area = 0
+      for (let i = 0; i < ring.length; i++) area += ring[i].x * ring[(i + 1) % ring.length].z - ring[(i + 1) % ring.length].x * ring[i].z
+      // Which side of the line the field is on: the inside of its outline, the outside of a hole.
+      const inward = (area > 0 ? 1 : -1) * (ring === field.rings[0] ? 1 : -1)
+      for (let i = 0; i < ring.length; i++) {
+        const a = ring[i]
+        const b = ring[(i + 1) % ring.length]
+        const length = Math.hypot(b.x - a.x, b.z - a.z)
+        if (length === 0) continue
+        const [ux, uz] = [(b.x - a.x) / length, (b.z - a.z) / length]
+        // Only the stretch of the side that passes within reach is walked.
+        const nearest = (eye.x - a.x) * ux + (eye.z - a.z) * uz
+        const aside = (eye.x - a.x) * uz - (eye.z - a.z) * ux
+        if (Math.abs(aside) >= reach) continue
+        const half = Math.sqrt(reach * reach - aside * aside)
+        const last = Math.floor(Math.min(length, nearest + half) / CropStalks.EDGE_STEP_M)
+        for (let n = Math.ceil(Math.max(0, nearest - half) / CropStalks.EDGE_STEP_M); n <= last; n++) {
+          const along = n * CropStalks.EDGE_STEP_M
+          const at = { x: a.x + ux * along, z: a.z + uz * along }
+          const [column, row] = [Math.round((at.x + grain.x) * 8), Math.round((at.z + grain.z) * 8)]
+          const away = Math.hypot(at.x - eye.x, at.z - eye.z)
+          const rows = away < CropStalks.DENSE_M ? CropStalks.EDGE_ROWS_M.length : away < CropStalks.REACH_M ? 2 : 1
+          for (let r = 0; r < rows; r++) {
+            const draw = (k: number) => CropStalks.draw(column, row, k + 10 * (r + 1))
+            const inside = (CropStalks.EDGE_ROWS_M[r] + (draw(0) - 0.5) * 0.4) * inward
+            const shifted = (draw(1) - 0.5) * CropStalks.EDGE_STEP_M * 2
+            stand({ x: at.x + ux * shifted - uz * inside, z: at.z + uz * shifted + ux * inside }, field, draw)
+          }
+        }
+      }
+    }
   }
 
   dispose(): void {

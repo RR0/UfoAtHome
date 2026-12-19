@@ -2440,9 +2440,11 @@ export class SceneElement extends HTMLElement {
     return this.sceneRenderer.currentCropAttribution
   }
 
-  /** What the crops' credit adds in the reader's language: what the register does not say and the scene supposes. */
+  /** What the crops' credit adds in the reader's language: that their look is supposed, or what the recording states of it. */
   get cropsAssumed(): string {
-    return this.naming.names.cropsAssumed
+    const { cropsAssumed, cropsStated, cropStages } = this.naming.names
+    const stage = this.ufoElement.sighting.crops?.stage
+    return stage ? cropsStated?.replace("{stage}", cropStages[stage]) : cropsAssumed
   }
 
   /** Relays a change of terrain source through to the renderer — see its setTerrainProviders.
@@ -2873,6 +2875,7 @@ export class SceneElement extends HTMLElement {
     this.sceneRenderer.setObserverRoute(this.routeOf(sighting.observerTrack))
     this.sceneRenderer.setObserverHeadlights(this.observerHeadlightsAt(sighting, t))
     // Before the patch is asked for: what of today's roads and railways is drawn depends on the recording's day (see SurveyEra).
+    this.sceneRenderer.setCropStage?.(sighting.crops?.stage)
     this.sceneRenderer.setSurveyDate?.(this.surveyDateOf(sighting))
     this.sceneRenderer.setTerrainOrigin(pose?.lat, pose?.lng, () => {
       this.placeBodiesAt(this.lastTimeMs, true)

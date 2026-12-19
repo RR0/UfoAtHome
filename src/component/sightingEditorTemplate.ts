@@ -368,6 +368,11 @@ export const html = `
     <h3 class="section-title"></h3>
     <div class="around-body"></div>
     </div>
+    <!-- What state the fields were in, when something says it: see Crops and CropsPanel, which draws its field. -->
+    <div class="form-section" id="crops-section" data-fold="all">
+    <h3 class="section-title"></h3>
+    <div class="crops-body"></div>
+    </div>
     <div id="scenery" class="decor-scenery form-section">
       <h3 class="section-title"><span id="label-section-survey"></span></h3>
       <span id="scenery-picker"><span id="label-scenery-source" hidden></span><select id="scenery-source"><option value="none" id="option-scenery-none"></option></select>
@@ -1356,6 +1361,7 @@ input.invalid {
    same role and styling as .weather-source/.apparent-size. */
 /* What was around the observer (see AroundPanel): its counts on one wrapped line. */
 .around-counted { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25em 1em; }
+.crops-body label { display: inline-flex; align-items: center; gap: 0.5em; }
 .around-heading { font-size: inherit; font-weight: 600; margin: 0.6em 0 0.2em; flex-basis: 100%; }
 .place-status,
 .ground-elevation {

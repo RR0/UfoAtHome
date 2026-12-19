@@ -1,3 +1,4 @@
+import type { CropStage } from "../../engine/model/Crops.js"
 import type { OpticsFeatureId } from "../../engine/atmosphere/HaloFeatures.js"
 import type { DecorKind } from "../../engine/model/Decor.js"
 import type { RailwayKind } from "../../render3d/terrain/RailwayProvider.js"
@@ -154,6 +155,9 @@ export interface SceneNames {
   readonly railwayTooltip: RailwayTexts
   /** Said after the crops' credit: which half of what is drawn the register says, and which it does not (see CropCalendar). */
   readonly cropsAssumed: string
+  /** The same where the recording states the state of the fields: `{stage}` is one of cropStages. */
+  readonly cropsStated: string
+  readonly cropStages: Readonly<Record<CropStage, string>>
   /** The scene's credits button. */
   readonly credits: string
   /** Said above the spinner while the picture loads: what it shows is not a video. */

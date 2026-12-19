@@ -1,3 +1,5 @@
+import type { CropStage } from "../model/Crops.js"
+
 /** The crops a land register names that a scene can draw on a given day (see CropCalendar). The others leave the ground as photographed. */
 export type CropKind = "wheat" | "winter-barley" | "spring-cereal" | "maize"
 
@@ -78,8 +80,26 @@ export class CropCalendar {
     ]
   }
 
-  /** The look of `kind` on `date` at `latitude`, or undefined on a day nothing can be said of it. */
-  static look(kind: CropKind, date: Date, latitude: number): CropLook | undefined {
+  /** The look of a straw cereal somebody says the state of: the one the calendar gives on the day of that state. */
+  private static readonly STAGES: Readonly<Record<CropStage, CropLook>> = {
+    green: { heightM: 0.85, albedo: CropCalendar.GREEN },
+    turning: { heightM: 0.85, albedo: CropCalendar.DOUGH },
+    ripe: { heightM: 0.85, albedo: CropCalendar.RIPE },
+    harvested: { heightM: CropCalendar.STUBBLE_M, albedo: CropCalendar.RIPE }
+  }
+
+  /**
+   * The look of `kind` on `date` at `latitude`, or undefined on a day nothing can be said of it. `stage`, what the recording states of the fields
+   * (see Crops), comes before what the date makes one suppose; a young crop the calendar has shorter keeps its height, and maize its own look.
+   */
+  static look(kind: CropKind, date: Date, latitude: number, stage?: CropStage): CropLook | undefined {
+    if (!stage || kind === "maize") return CropCalendar.lookByDate(kind, date, latitude)
+    const { heightM, albedo } = CropCalendar.STAGES[stage]
+    const dated = stage === "green" ? CropCalendar.lookByDate(kind, date, latitude) : undefined
+    return { heightM: dated && dated.heightM > CropCalendar.STUBBLE_M ? dated.heightM : heightM, albedo: [...albedo] }
+  }
+
+  private static lookByDate(kind: CropKind, date: Date, latitude: number): CropLook | undefined {
     // The south's seasons are the other half of the year, and no register of it is read.
     if (latitude <= 0) return undefined
     const shift = (latitude - CropCalendar.REFERENCE_LATITUDE) * CropCalendar.DAYS_PER_DEGREE

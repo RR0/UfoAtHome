@@ -108,7 +108,7 @@ export class Icons {
       "strangeness-section": Icons.STRANGE, "label-section-vision": Icons.EYE, "label-section-perception": Icons.PERCEPTION,
       "witness-conditions": Icons.GAUGE, "viewing-conditions": Icons.HAZE, "moon-gauge": Icons.MOON, "error-parameters": Icons.SLIDERS,
       "label-section-coordinates": Icons.GLOBE, "label-section-gaze": Icons.GAZE, "label-section-events": Icons.EVENTS,
-      "label-section-night-sky": Icons.STAR, "around-section": Icons.TOWN, "label-section-survey": Icons.ENVIRONMENT,
+      "label-section-night-sky": Icons.STAR, "around-section": Icons.TOWN, "crops-section": Icons.ENVIRONMENT, "label-section-survey": Icons.ENVIRONMENT,
       "label-section-period": Icons.DATE, "label-milestones": Icons.FLAG, "label-section-heard": Icons.SOUND,
       "label-section-sound-recording": Icons.MIC, "label-section-picture": Icons.PICTURES, "label-section-pose": Icons.CAMERA,
       "label-reference-landmarks": Icons.LANDMARK, "label-reference-ghosts": Icons.GHOST, "label-trace-import": Icons.TRACE,

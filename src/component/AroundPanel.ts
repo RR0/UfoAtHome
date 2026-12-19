@@ -1,22 +1,11 @@
 import { QuantityInputElement } from "./QuantityInputElement.js"
-import type { Sighting } from "../engine/model/Sighting.js"
 import { Arounds, type Around } from "../engine/model/Around.js"
 import { AroundNoise } from "../engine/traffic/AroundNoise.js"
-import { BasisInputElement, register as registerBasisInput, type BasisEntry, type BasisInputMessages, type BasisSourceMessages, type SourceChoices } from "./BasisInputElement.js"
+import { BasisInputElement, type BasisInputMessages } from "./BasisInputElement.js"
+import { ValueBasis, type ValuePanelHost } from "./ValueBasis.js"
 import { HintElement } from "./HintElement.js"
 import { NumberFields } from "./NumberFields.js"
 import type { AroundMessages } from "./messages/AroundMessages.js"
-
-/** What the panel needs of the editor holding it. */
-export interface AroundPanelHost {
-  sighting(): Sighting
-  /** A figure is about to be edited: the recording as it stands is what an undo goes back to. */
-  editing(): void
-  /** A figure was edited: an edit of the recording, which the scene is to play. */
-  changed(): void
-  /** The words and lists the basis window needs to say what a figure rests on (see BasisInputElement). */
-  valueSources?(): { messages: BasisSourceMessages, choices: SourceChoices } | undefined
-}
 
 /** A count's field: its key in Around, the most it takes, and its unit. */
 const COUNTS: { key: "cars" | "trucks" | "people" | "talking" | "withinM", max: number, unit?: string }[] = [
@@ -35,7 +24,7 @@ export class AroundPanel {
   private messages?: AroundMessages
   private basisMessages?: BasisInputMessages
 
-  constructor(private readonly root: HTMLElement, private readonly host: AroundPanelHost) {}
+  constructor(private readonly root: HTMLElement, private readonly host: ValuePanelHost) {}
 
   /** Its words, and those of the basis window it shares with the other values of the editor. */
   localize(messages: AroundMessages, basis: BasisInputMessages): void {
@@ -91,7 +80,7 @@ export class AroundPanel {
     if (placeholder) input.placeholder = placeholder
     input.value = value === undefined ? "" : String(value)
     // What a figure rests on is said of a figure: a blank field has none to say it of.
-    const basis = this.basis(path)
+    const basis = ValueBasis.of(path, this.host, this.basisMessages)
     basis.hidden = value === undefined
     input.addEventListener("input", () => {
       const typed = Number(input.value)
@@ -101,26 +90,6 @@ export class AroundPanel {
     })
     label.append(BasisInputElement.labelled(name, basis), ...QuantityInputElement.withUnit(input, unit, unit === "m" ? "m km ft mi" : undefined))
     return label
-  }
-
-  /** What a figure rests on (see BasisInputElement): said, and edited, beside it. */
-  private basis(path: string): BasisInputElement {
-    registerBasisInput()
-    const element = document.createElement(BasisInputElement.TAG) as BasisInputElement
-    element.anchorKey = path
-    if (this.basisMessages) element.messages = this.basisMessages
-    const sources = this.host.valueSources?.()
-    element.sourceMessages = sources?.messages
-    element.choices = sources?.choices ?? {}
-    element.entry = this.host.sighting().provenance.at(path)
-    element.addEventListener("basischange", event => {
-      const entry = (event as CustomEvent<{ entry?: BasisEntry }>).detail.entry
-      this.host.editing()
-      if (entry) this.host.sighting().provenance.set(path, entry)
-      else this.host.sighting().provenance.clear(path)
-      this.host.changed()
-    })
-    return element
   }
 
   /**

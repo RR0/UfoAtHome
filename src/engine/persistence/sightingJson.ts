@@ -3,6 +3,7 @@ import { DecorRoads } from "../model/DecorRoads.js"
 import { AroundRoads } from "./AroundRoads.js"
 import type { ThermalDisplay } from "../instrument/Thermal.js"
 import { Arounds, type Around } from "../model/Around.js"
+import { CropStages, type Crops } from "../model/Crops.js"
 import type { RecordingSource } from "../model/RecordingSource.js"
 import type { LensStateJson } from "../instrument/LensGhost.js"
 import type { RecordingIssue } from "./RecordingIssue.js"
@@ -165,6 +166,8 @@ export interface SightingRecordingJson {
   /** What was around the observer that makes a noise: cars, trucks and people within a distance, roads at theirs — see Around. An aircraft is
    * heard against it. Absent: a quiet place. */
   around?: Around
+  /** The state the cereal fields around the observer were in, when something says it. Absent: supposed from the date. */
+  crops?: Crops
   /** Whether the map of where the observer stood starts open — see Sighting.observerMap. Absent says nothing: the player decides. */
   observerMap?: boolean
   /** The named moments of the account — see Milestone. Absent/omitted means none, which is what
@@ -277,6 +280,7 @@ export function plainSightingJson(sighting: Sighting, expanded = false): Sightin
     lightPollutionTrack: sighting.lightPollutionTrack,
     lightPollutionAround: sighting.lightPollutionAround,
     around: Arounds.says(sighting.around) ? sighting.around : undefined,
+    crops: sighting.crops,
     observerMap: sighting.observerMap,
     interpretation: expanded ? SightingPositions.restatedInterpretation(sighting) : RecordingEvents.writtenInterpretation(sighting, SightingPositions.restatedInterpretation(sighting)),
     variants: sighting.variants.length > 0 ? sighting.variants : undefined,
@@ -383,6 +387,7 @@ function fromPlainSightingJson(json: SightingRecordingJson): Sighting {
   sighting.lightPollutionTrack = json.lightPollutionTrack
   sighting.lightPollutionAround = json.lightPollutionAround
   sighting.around = Arounds.read(json.around)
+  sighting.crops = CropStages.read(json.crops)
   sighting.observerMap = json.observerMap
   // Whom each event is about, by an id: the observer's when it says none (see RecordingActors).
   sighting.events = json.events?.map(event => event.who === undefined ? { ...event, who: observerIdOf(json) } : event)

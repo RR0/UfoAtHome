@@ -1,3 +1,4 @@
+import type { CropStage } from "../engine/model/Crops.js"
 import { RailwayCuttings } from "./RailwayCuttings.js"
 import { PlaybackQueue } from "./PlaybackQueue.js"
 import { OcclusionCandidates } from "./OcclusionCandidates.js"
@@ -2718,7 +2719,7 @@ export class SceneRenderer {
     if (laying !== this.cropLaying || !patch || !date) return
     const lattice = RailwayCuttings.sourcePosition(patch)
     const from = this.grassReference ?? { lat, lng }
-    const steps = system.laying(fields, { date, lat, lng, eyeM: SceneRenderer.CROP_EYE_M + this.observerElevationM }, {
+    const steps = system.laying(fields, { date, lat, lng, eyeM: SceneRenderer.CROP_EYE_M + this.observerElevationM, stage: this.cropStage }, {
       heightAt: (x, z) => this.groundYOfPatch(patch, x, z), radiusM, grain: geoToLocalMeters(from.lat, from.lng, lat, lng),
       lattice: { spacingM: this.patchSpacingM(patch), x: lattice.getX(0), z: lattice.getZ(0), near: NearRelief.of(patch) }
     })
@@ -2751,6 +2752,18 @@ export class SceneRenderer {
       this.cropSystem = system
       return system
     })
+  }
+
+  /** The state the recording says the fields were in (see Crops). */
+  private cropStage?: CropStage
+
+  /** Says what state the fields were in, or that nothing does: those in hand are laid again when it changes. Cheap to call every tick. */
+  setCropStage(stage: CropStage | undefined): void {
+    if (stage === this.cropStage) return
+    this.cropStage = stage
+    const held = this.cropFields
+    const origin = this.terrainOrigin
+    if (held && origin && held.lat === origin.lat && held.lng === origin.lng) void this.drapeCrops(held.fields, held.lat, held.lng, held.radiusM)
   }
 
   private clearCrops(): void {

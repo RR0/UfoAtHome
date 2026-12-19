@@ -255,6 +255,8 @@ export const sceneNames_fr: SceneNames = {
     distance: "à {distance}"
   },
   cropsAssumed: "champs relevés dans le registre ; leur hauteur et leur couleur sont supposées d'après la date",
+  cropsStated: "champs relevés dans le registre ; céréales {stage}, comme l'indique l'enregistrement ; hauteur et couleur dessinées en conséquence",
+  cropStages: { green: "vertes", turning: "jaunissantes", ripe: "mûres", harvested: "moissonnées" },
   credits: "Crédits",
   notAVideo: "Ceci n'est pas une vidéo",
   isASimulation: "C'est une simulation en temps réel."

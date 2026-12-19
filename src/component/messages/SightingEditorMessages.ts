@@ -4,6 +4,7 @@ import type { BasisSourceMessages } from "../BasisInputElement.js"
 import type { WitnessErrorMessages } from "./WitnessErrorMessages.js"
 import type { EventsMessages } from "./EventsMessages.js"
 import type { AroundMessages } from "./AroundMessages.js"
+import type { CropsMessages } from "./CropsMessages.js"
 import type { TimelineTracksMessages } from "../TimelineTracks.js"
 import type { SectionFoldMessages } from "../SectionFolds.js"
 import type { InputFileMessages } from "../InputFileElement.js"
@@ -459,6 +460,8 @@ export interface SightingEditorMessages extends SectionFoldMessages, TimelineTra
   events: EventsMessages
   /** The words of what was around the observer (see AroundPanel). */
   around: AroundMessages
+  /** The words of the state of the fields (see CropsPanel). */
+  crops: CropsMessages
   /** The button that lays the tracks out under the scene, and folds them back. */
   expandTracks: string
   /** The grip under the scene: what dragging it does. */

@@ -1,4 +1,5 @@
 import type { Around } from "./Around.js"
+import type { Crops } from "./Crops.js"
 import { RecordingActors } from "../events/RecordingActors.js"
 import type { ThermalDisplay } from "../instrument/Thermal.js"
 import { DurationText } from "./DurationText.js"
@@ -572,6 +573,9 @@ export class Sighting {
    * as account above.
    */
   around?: Around
+
+  /** What the recording says of the fields round the observer (see Crops). Absent, their state is supposed from the date. Not readonly, same reasoning as account above. */
+  crops?: Crops
 
   /**
    * Whether the map of where the observer stood starts open when this recording is played or edited. Absent says nothing, and the player

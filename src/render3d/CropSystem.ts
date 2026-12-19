@@ -3,6 +3,7 @@ import {
   BufferGeometry, DoubleSide, Group, InstancedMesh, InterleavedBuffer, InterleavedBufferAttribute, Mesh, MeshLambertMaterial, ShapeUtils, Vector2, Vector3
 } from "three"
 import type { CropField } from "./terrain/CropProvider.js"
+import type { CropStage } from "../engine/model/Crops.js"
 import { CropCalendar } from "../engine/place/CropCalendar.js"
 import { geoToLocalMeters } from "./terrain/GeoProjection.js"
 import { CropStalks } from "./CropStalks.js"
@@ -28,6 +29,8 @@ export interface CropDayAndPlace {
   lat: number
   lng: number
   eyeM: number
+  /** The state the recording says the fields were in (see Crops), instead of the one supposed from the date. */
+  stage?: CropStage
 }
 
 /** The ground the fields stand on: its height at a point of the patch, how far it is asked, the squares it is drawn in. */
@@ -178,7 +181,7 @@ float cropKept(float cycles) {
    * Lays the fields of `fields` that `day` gives a look to, on a patch of ground centred on its place. In steps, for somebody who drives: a patch of
    * theirs is some sixty thousand triangles, worked out among the frames. What stood before stands until the last step, which puts the new in its place.
    */
-  *laying(fields: readonly CropField[], { date, lat, lng, eyeM }: CropDayAndPlace, { heightAt, radiusM, lattice, grain = { x: 0, z: 0 } }: CropGround): Generator<void> {
+  *laying(fields: readonly CropField[], { date, lat, lng, eyeM, stage }: CropDayAndPlace, { heightAt, radiusM, lattice, grain = { x: 0, z: 0 } }: CropGround): Generator<void> {
     const points = new CropPoints()
     const stands: CropStand[] = []
     let laid = 0
@@ -186,19 +189,26 @@ float cropKept(float cycles) {
     for (const field of fields) {
       // A register of another year says nothing of this one: what a recording keeps is of the day it had when it was taken.
       if (field.year !== date.getUTCFullYear()) continue
-      const look = CropCalendar.look(field.crop, date, lat)
+      const look = CropCalendar.look(field.crop, date, lat, stage)
       if (!look) continue
       const rings = field.rings.map(ring => Outlines.clip(ring.map(point => geoToLocalMeters(point.lat, point.lng, lat, lng)), radiusM))
         .filter((ring, i) => ring.length >= 3 || i === 0)
       if (rings[0].length < 3) continue
       if (look.heightM > eyeM - CropSystem.CLEAR_UNDER_EYE_M && CropSystem.inside(rings, 0, 0)) continue
-      // Maize is leaves, not stalks with a head: its surface is all there is of it.
-      if (field.crop !== "maize") {
+      // Maize is leaves, not stalks with a head, and stubble or a young crop has none yet or any more: their surface is all there is of them.
+      const headed = field.crop !== "maize" && look.heightM >= CropStalks.LEAST_HEIGHT_M
+      if (headed) {
         const reached = rings.map(ring => Outlines.clip(ring, CropStalks.REACH_M + 1))
-        if (reached[0].length >= 3) stands.push({ look, holds: (x, z) => CropSystem.inside(reached, x, z) })
+        if (reached[0].length >= 3 || CropSystem.sidesWithin(rings, CropStalks.EDGE_REACH_M).length > 0) stands.push({ look, rings, holds: (x, z) => reached[0].length >= 3 && CropSystem.inside(reached, x, z) })
       }
       points.colour = look.albedo
-      const topM = (x: number, z: number) => look.heightM * (field.crop === "maize" ? 1 : CropStalks.surfaceShare(Math.hypot(x, z)))
+      const sides = field.crop === "maize" ? [] : CropSystem.sidesWithin(rings, CropStalks.EDGE_REACH_M)
+      const topM = (x: number, z: number) => {
+        if (field.crop === "maize") return look.heightM
+        const away = Math.hypot(x, z)
+        const fromEdge = away < CropStalks.EDGE_REACH_M ? CropSystem.fromSides(sides, x, z) : Infinity
+        return look.heightM * (headed ? CropStalks.surfaceShare(away, fromEdge) : CropStalks.slopeShare(away, fromEdge))
+      }
       for (const some of CropSystem.top(rings, squares)) {
         for (const { x, z } of some) {
           const top = topM(x, z)
@@ -404,6 +414,24 @@ float cropKept(float cycles) {
       }
       walked += length
     }
+  }
+
+  /** The sides of a field that pass within `reachM` of the centre of the patch. */
+  private static sidesWithin(rings: readonly Flat[][], reachM: number): [Flat, Flat][] {
+    return rings.flatMap(ring => ring.map((point, i): [Flat, Flat] => [point, ring[(i + 1) % ring.length]]))
+      .filter(side => CropSystem.fromSides([side], 0, 0) < reachM + 2)
+  }
+
+  /** How far a point is from the nearest of some sides. */
+  private static fromSides(sides: readonly [Flat, Flat][], x: number, z: number): number {
+    let nearest = Infinity
+    for (const [a, b] of sides) {
+      const [dx, dz] = [b.x - a.x, b.z - a.z]
+      const square = dx * dx + dz * dz
+      const share = square === 0 ? 0 : Math.min(1, Math.max(0, ((x - a.x) * dx + (z - a.z) * dz) / square))
+      nearest = Math.min(nearest, Math.hypot(a.x + dx * share - x, a.z + dz * share - z))
+    }
+    return nearest
   }
 
   /** Whether a point is inside the outline and outside its holes (even-odd). */

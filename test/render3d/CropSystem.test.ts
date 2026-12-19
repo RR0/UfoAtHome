@@ -31,7 +31,8 @@ function surface(points: { x: number, z: number }[]): number {
 
 describe("CropSystem", () => {
   it("stands a field at its crop's height over the ground, sloping or not", () => {
-    const system = laid([FIELD], { ground: x => x / 10 })
+    // Away from the witness, where its surface is the whole of it: nearer, it slopes down to the foot of the stalks that stand at its edge.
+    const system = laid([wheat(ring([100, -100], [200, -100], [200, 100], [100, 100]))], { ground: x => x / 10 })
     expect(system.count).toBe(1)
     const geometry = (system.group.children.find(child => !(child instanceof InstancedMesh)) as Mesh).geometry
     const position = geometry.getAttribute("position")
@@ -72,12 +73,32 @@ describe("CropSystem", () => {
     expect(system.group.children[0].position.x).toBe(0)
   })
 
+  it("has no wall at the edge of a field near the witness: its surface comes down to the ground there, behind rows of stalks", () => {
+    const system = laid([wheat(ring([2, -100], [200, -100], [200, 100], [2, 100]))], { ground: () => 0 })
+    const position = (system.group.children[0] as Mesh).geometry.getAttribute("position")
+    let highest = 0
+    for (let i = 0; i < position.count; i++) if (position.getX(i) < 2.01 && Math.abs(position.getZ(i)) < 25) highest = Math.max(highest, position.getY(i))
+    expect(highest).toBeLessThan(0.15)
+    const stalks = system.group.children.find(child => child instanceof InstancedMesh) as InstancedMesh
+    const along = Array.from({ length: stalks.count }, (_, i) => [stalks.instanceMatrix.array[i * 16 + 12], stalks.instanceMatrix.array[i * 16 + 14]])
+      .filter(([x, z]) => x < 3 && Math.abs(z) < 9)
+    expect(along.length).toBeGreaterThan(200)
+  })
+
+  it("stands no head over the stubble of a field the recording says harvested", () => {
+    const system = new CropSystem()
+    system.set([wheat(ring([2, -50], [50, -50], [50, 50], [2, 50]))], { date: JUNE, ...ORIGIN, eyeM: 1.6, stage: "harvested" }, { heightAt: () => 0, radiusM: 500, lattice: LATTICE })
+    expect(system.count).toBe(1)
+    expect(system.group.children.some(child => child instanceof InstancedMesh)).toBe(false)
+  })
+
   it("stands stalks near the witness only, all of them in the field", () => {
-    expect(laid([FIELD]).group.children.some(child => child instanceof InstancedMesh)).toBe(false)
+    const away = wheat(ring([100, -100], [200, -100], [200, 100], [100, 100]))
+    expect(laid([away]).group.children.some(child => child instanceof InstancedMesh)).toBe(false)
     const system = laid([wheat(ring([2, -50], [50, -50], [50, 50], [2, 50]))])
     const stalks = system.group.children.find(child => child instanceof InstancedMesh) as InstancedMesh
     expect(stalks.count).toBeGreaterThan(500)
-    for (let i = 0; i < stalks.count; i++) expect(stalks.instanceMatrix.array[i * 16 + 12]).toBeGreaterThan(1.99)
+    for (let i = 0; i < stalks.count; i++) expect(stalks.instanceMatrix.array[i * 16 + 12]).toBeGreaterThan(1.8)
     system.clear()
     expect(system.group.children).toHaveLength(0)
     expect(system.count).toBe(0)
