@@ -1,6 +1,8 @@
 import type { ReadingSensitivityMessages } from "./ReadingSensitivityMessages.js"
 
 export const readingSensitivityMessages_en = {
+  inspect: "View in Analysis",
+  indicator: { robust: "Robust", sensitive: "Sensitive", incompatible: "Incompatible", unknown: "Undetermined" },
   heading: "Sensitivity:",
   hint: "What is compared: each direction or size that comes from the witness, that is, entered with a basis (stated with its source, derived, measured) and not assumed, fitted or bare; against what the body the reading places would look like from where the witness stood, at the same instant. A gap is a contradiction only beyond what a witness's estimate of that kind may be off. The margins say how far each value the reading supposed can be moved before it reproduces less: a narrow margin is a fine-tuning, a wide one a robust reading. A margin is sufficient when it covers at least half of the value's uncertainty each way, as the witness error laws give it (a factor of 10 for a supposed distance): not all of it, since agreement is already judged with that uncertainty.",
   nothingToConfront: "nothing to set against the account: no body of the reading says which phenomenon it is",

@@ -2,6 +2,8 @@
 export interface ReadingSensitivityMessages {
   /** What it is called, with the punctuation the language puts before what it comes to. */
   heading: string
+  inspect: string
+  indicator: Record<"robust" | "sensitive" | "incompatible" | "unknown", string>
   /** What is compared with what, what counts as a contradiction, and how the margins read, in the (?) beside the heading. */
   hint: string
   /** A reading whose bodies say of none what phenomenon it is: nothing of it can be set against the account. */

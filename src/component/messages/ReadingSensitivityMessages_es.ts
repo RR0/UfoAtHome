@@ -1,6 +1,8 @@
 import type { ReadingSensitivityMessages } from "./ReadingSensitivityMessages.js"
 
 export const readingSensitivityMessages_es = {
+  inspect: "Ver en Análisis",
+  indicator: { robust: "Robusta", sensitive: "Sensible", incompatible: "Incompatible", unknown: "Indeterminada" },
   heading: "Sensibilidad:",
   hint: "Lo que se compara: cada dirección o tamaño que viene del testigo, es decir, introducido con una base (enunciada con su fuente, deducida, medida) y no supuesto, ajustado o sin base; frente a lo que daría, visto desde su posición y en el mismo instante, el cuerpo que coloca la lectura. Una diferencia solo es contradicción más allá de la incertidumbre de un testigo para ese tipo de estimación. Los márgenes dicen cuánto se puede desplazar cada valor supuesto por la lectura antes de que reproduzca menos: un margen estrecho indica un ajuste fino, uno amplio una lectura robusta. Un margen es suficiente si cubre al menos la mitad de la incertidumbre del valor a cada lado, según las leyes de error de los testigos (un factor 10 para una distancia supuesta): no toda, pues el acuerdo ya se juzga con esa incertidumbre.",
   nothingToConfront: "nada que confrontar con el relato: ningún cuerpo de la lectura dice qué fenómeno es",

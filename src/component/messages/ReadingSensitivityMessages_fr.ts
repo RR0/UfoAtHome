@@ -1,6 +1,8 @@
 import type { ReadingSensitivityMessages } from "./ReadingSensitivityMessages.js"
 
 export const readingSensitivityMessages_fr = {
+  inspect: "Voir dans Analyse",
+  indicator: { robust: "Robuste", sensitive: "Sensible", incompatible: "Incompatible", unknown: "Indéterminée" },
   heading: "Sensibilité :",
   hint: "Ce qui est comparé : chaque direction ou taille venant du témoin, c'est-à-dire saisie avec une base (énoncée avec sa source, déduite, mesurée) et non supposée, ajustée ou sans base ; et ce que donnerait, vu de sa position et au même instant, le corps que place la lecture. Un écart n'est une contradiction qu'au-delà de l'incertitude d'un témoin pour ce type d'estimation. Les marges disent de combien on peut décaler chaque valeur supposée par la lecture avant qu'elle reproduise moins : une marge étroite signale un réglage fin, une marge large une lecture robuste. Une marge est suffisante si elle couvre au moins la moitié de l'incertitude de la valeur de chaque côté, d'après les lois d'erreur des témoins (un facteur 10 pour une distance supposée) : pas la totalité, puisque l'accord est déjà jugé avec cette incertitude.",
   nothingToConfront: "rien à confronter au compte rendu : aucun corps de la lecture ne dit quel phénomène il est",

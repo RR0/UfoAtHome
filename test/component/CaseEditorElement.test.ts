@@ -258,9 +258,9 @@ const until = async (check: () => boolean, ms = 10000): Promise<void> => {
   for (const end = Date.now() + ms; !check() && Date.now() < end;) await wait(10)
 }
 
-const open = async (track?: string, own?: Record<string, unknown>, readingJson: unknown = reading): Promise<CaseEditorElement> => {
+const open = async (track?: string, own?: Record<string, unknown>, readingJson: unknown = reading, accountJson: unknown = account): Promise<CaseEditorElement> => {
   files["https://example.org/d/case.json"] = { ...caseJson(), ...own }
-  files["https://example.org/d/account.json"] = account
+  files["https://example.org/d/account.json"] = accountJson
   files["https://example.org/d/reading.json"] = readingJson
   vi.stubGlobal("fetch", vi.fn(async (url: string) => ({
     ok: true, json: () => Promise.resolve(structuredClone(files[url])), arrayBuffer: () => Promise.resolve(new ArrayBuffer(0))
@@ -1318,8 +1318,11 @@ describe("CaseEditorElement's events", () => {
     expect(search.hidden).toBe(false)
     const head = root.querySelector(".events-head")!
     expect(head.firstElementChild).toBe(search)
-    expect(head.querySelectorAll("button")).toHaveLength(2)
-    expect(head.nextElementSibling).toBe(root.getElementById("event-filter"))
+    expect(head.querySelectorAll("button")).toHaveLength(1)
+    expect(head.lastElementChild).toBe(root.getElementById("add"))
+    const filters = root.getElementById("event-filter")!
+    expect(head.nextElementSibling).toBe(filters.parentElement)
+    expect(filters.nextElementSibling).toBe(root.getElementById("group-readings"))
     await type("MODEL")
     expect(shown()).toEqual(["reading"])
     await type("nothing like it")
@@ -1328,6 +1331,27 @@ describe("CaseEditorElement's events", () => {
     await type("")
     expect(shown()).toEqual(["observation", "reading"])
     expect(root.getElementById("events-none")!.hidden).toBe(true)
+  })
+
+  it("opens the selected sensitivity in Analysis from a reading card", async () => {
+    const body = { id: "b", model: { id: "ellipsoid" }, explains: ["ufo"],
+      track: { value: [0, 1000].map(t => ({ t, azimuthDeg: 0, altitudeDeg: 10, distanceM: 100 })), basis: "assumed" } }
+    const shape = { kind: "oval", bounds: { x: 0, y: 0, width: 1, height: 1 }, color: "#fff", angle: 0,
+      transparency: 0, haloScale: 0, selected: false, angular: { widthDeg: 1, heightDeg: 1 },
+      aim: { value: { azimuthDeg: 0, altitudeDeg: 10 }, basis: "stated", rationale: "report" } }
+    const element = await open(undefined, undefined, { ...reading, interpretation: { bodies: [body] } }, {
+      ...account, place: { locations: [{ lat: 48, lng: 2 }] },
+      timeline: { keyframes: [0, 1000].map(t => ({ t, shapes: [{ sourceId: "ufo", shape }] })) },
+      observerTrack: { keyframes: [{ t: 0, pose: { lat: 48, lng: 2, elevationM: 0, headingDeg: 0, pitchDeg: 10, fovDeg: 60 } }] }
+    })
+    const root = element.shadowRoot!
+    const shortcut = () => root.querySelector(".event-tools rr0-reading-sensitivity")?.shadowRoot?.querySelector("button")
+    await vi.waitFor(() => expect(shortcut()).toBeTruthy())
+    shortcut()!.click()
+    const page = () => root.querySelector("rr0-case-analysis")?.shadowRoot
+    await vi.waitFor(() => expect(page()?.querySelector("rr0-reading-sensitivity")?.shadowRoot?.querySelector("details[open]")).toBeTruthy())
+    expect(page()?.querySelector("h3")?.textContent).toContain("A model")
+    expect(root.getElementById("group-analysis")!.hidden).toBe(false)
   })
 
   it("sets its readings side by side in the analysis tab, loaded when it is opened, each a link back to its reading among the events", async () => {

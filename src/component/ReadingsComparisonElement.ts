@@ -63,6 +63,7 @@ button.link { padding: 0; border: 0; background: none; color: inherit; font: inh
 ${HintElement.CSS}
 `
 
+  onInspect?: (row: ComparedReading) => void
   private messages?: ReadingSensitivityMessages
   private language: UfoLanguage = "en"
   private rows: ComparedReading[] = []
@@ -277,8 +278,19 @@ ${HintElement.CSS}
     // likeness is to make. What it copied of the account (the place, the pose) is the account's, supposed or not, and the same for all.
     const { provenance } = Provenance.strip(row.reading)
     const supposed = provenance.paths().filter(path => path.startsWith("interpretation") && Provenance.free(provenance.at(path)))
+    const inspect = (td: HTMLTableCellElement) => {
+      if (!this.onInspect || !result) return
+      const button = document.createElement("button")
+      button.type = "button"
+      button.className = "link inspect"
+      button.textContent = td.textContent
+      button.setAttribute("aria-label", [m.heading, row.title, row.witness, td.textContent].join(" "))
+      button.addEventListener("click", () => this.onInspect?.(row))
+      td.replaceChildren(button)
+    }
     if (!result || result.compared === 0) {
       const nothing = cell(c.nothing)
+      inspect(nothing)
       nothing.colSpan = 3
       nothing.dataset.robustness = "none"
       cell(String(supposed.length), true)
@@ -292,7 +304,9 @@ ${HintElement.CSS}
       : result.sufficient === true ? { kind: "sufficient", text: c.sufficient }
         : result.sufficient === false ? { kind: "fine-tuned", text: c.fineTuned.replace("{knob}", m.knobs[result.margins[0].knob]) }
           : { kind: "none", text: c.unjudged }
-    cell(robustness.text).dataset.robustness = robustness.kind
+    const margin = cell(robustness.text)
+    margin.dataset.robustness = robustness.kind
+    inspect(margin)
     cell(String(supposed.length), true)
   }
 }

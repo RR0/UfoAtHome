@@ -274,7 +274,7 @@ const TEMPLATE = `
   /* The analysis, in a tab of its own (see CaseAnalysisElement): the editor's colours, its pills those of the head. */
   #group-analysis { padding: 14px 18px; }
   #group-analysis rr0-case-analysis { --rr0-sans: var(--sans); }
-  .event-body > rr0-reading-sensitivity { grid-column: 1 / -1; margin-top: 2px; }
+  .event-tools rr0-reading-sensitivity { align-self: center; }
   .findings li { display: grid; grid-template-columns: 1.2em minmax(0, 1fr); column-gap: 4px; }
   .findings li > .finding-against { grid-column: 2; color: var(--ink-faint); }
   .finding-mark { font-weight: 700; text-align: center; }
@@ -890,12 +890,12 @@ export class CaseEditorElement extends HTMLElement {
   private static readonly GROUPS: Readonly<Record<string, CaseGroup>> = { "group-events": "events", "group-analysis": "analysis", "group-case-file": "file" }
 
   /** Opens the events, the analysis or the file: the strip's tabs are exclusive, as the recording's editor's. */
-  private openGroup(group: CaseGroup): void {
+  private openGroup(group: CaseGroup, inspect?: CaseTrack): void {
     this.group = group
     for (const tab of this.shadow.querySelectorAll<HTMLButtonElement>("#case-tabs .group-tab")) {
       tab.setAttribute("aria-expanded", String(CaseEditorElement.GROUPS[tab.getAttribute("aria-controls") ?? ""] === group))
     }
-    if (group === "analysis") void this.showAnalysis()
+    if (group === "analysis") void this.showAnalysis(inspect)
     if (group === "file") {
       void this.loadFileEditor().then(() => this.syncFileEditor(), () => this.showFileNote(this.messages.loadFailed, "error"))
     } else {
@@ -2054,11 +2054,12 @@ export class CaseEditorElement extends HTMLElement {
     const fold = heading.querySelector(".event-fold")
     if (fold) tools.prepend(fold)
     if (findings && findings.length > 0) body.append(this.findingsList(findings))
-    if (item.track?.kind === "reading" && item.track.recording) {
-      // How much it owes to what it supposed, said as the case's player says it (see ReadingSensitivityElement).
+    const reading = item.track
+    if (reading?.kind === "reading" && reading.recording) {
       const sensitivity = ReadingSensitivityElement.create()
-      sensitivity.show(session.accountOf(item.track)?.recording, item.track.recording)
-      body.append(sensitivity)
+      sensitivity.onInspect = () => this.openGroup("analysis", reading)
+      sensitivity.show(session.accountOf(reading)?.recording, reading.recording)
+      tools.prepend(sensitivity)
     }
     heading.prepend(tools)
   }
@@ -2462,15 +2463,35 @@ export class CaseEditorElement extends HTMLElement {
    * Shows the analysis of the case in its tab (see CaseAnalysisElement): its code loaded the first time, drawn again from the case as it is
    * being edited each time the tab is opened.
    */
-  private async showAnalysis(): Promise<void> {
-    if (!this.session) return
-    if (this.analysis) {
-      this.analysis.refresh()
-      return
+  private async showAnalysis(inspect?: CaseTrack): Promise<void> {
+    const session = this.session
+    if (!session) return
+    if (!this.analysis) {
+      const { CaseAnalysisElement } = await import("./CaseAnalysisElement.js")
+      if (this.session !== session || this.group !== "analysis" || this.analysis) return
+      this.analysis = CaseAnalysisElement.create(this.analysisSource)
+      this.byId("group-analysis").append(this.analysis)
+    } else this.analysis.refresh()
+    if (inspect) {
+      await this.analysis.ready
+      if (this.session === session && this.group === "analysis") {
+        this.analysis.showSensitivity(this.comparedReading(session, inspect))
+      }
     }
-    const { CaseAnalysisElement } = await import("./CaseAnalysisElement.js")
-    this.analysis = CaseAnalysisElement.create(this.analysisSource)
-    this.byId("group-analysis").append(this.analysis)
+  }
+
+  private comparedReading(session: CaseSession, track: CaseTrack): ComparedReading {
+    const account = session.accountOf(track)
+    return {
+      title: this.labelOf(track, session.tracks.indexOf(track)),
+      witness: account ? this.labelOf(account, session.tracks.indexOf(account)) : "",
+      ...(track.recording ? { reading: track.recording } : {}),
+      ...(account?.recording ? { account: account.recording } : {}),
+      open: () => {
+        this.openGroup("events")
+        this.openFromTable(session, track)
+      }
+    }
   }
 
   /** What the analysis reads the case through: as it is being edited, each recording loaded where it was not yet. */
@@ -2484,21 +2505,7 @@ export class CaseEditorElement extends HTMLElement {
           .filter((track): track is CaseTrack => track !== undefined && !track.recording)
         await Promise.all([...new Set(needed)].map(track => this.loadTrack(track).catch(() => undefined)))
       }
-      return session.tracks.flatMap((track, index): ComparedReading[] => {
-        if (track.kind !== "reading") return []
-        const account = session.accountOf(track)
-        return [{
-          title: this.labelOf(track, index),
-          witness: account ? this.labelOf(account, session.tracks.indexOf(account)) : "",
-          ...(track.recording ? { reading: track.recording } : {}),
-          ...(account?.recording ? { account: account.recording } : {}),
-          // A reading's link leaves the analysis for the reading itself, in the events' tab.
-          open: () => {
-            this.openGroup("events")
-            this.openFromTable(session, track)
-          }
-        }]
-      })
+      return session.tracks.filter(track => track.kind === "reading").map(track => this.comparedReading(session, track))
     },
     recording: id => this.session ? this.recordingOf(this.session, id) : Promise.resolve(undefined),
     interview: event => this.transcriptOf(event as InterviewEvent),

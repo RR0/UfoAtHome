@@ -8,6 +8,7 @@ import { ModuleRegistry } from "../modules/ModuleRegistry.js"
 import { HostLocale, selectLocale } from "../i18n/locale.js"
 import { UFO_SUPPORTED_LANGUAGES, type UfoLanguage } from "./messages/index.js"
 import { caseAnalysisMessages, type CaseAnalysisMessages } from "./messages/CaseAnalysisMessages.js"
+import { ReadingSensitivityElement } from "./ReadingSensitivityElement.js"
 import { ReadingsComparisonElement, type ComparedReading } from "./ReadingsComparisonElement.js"
 import { HvsElement } from "./HvsElement.js"
 import { CaseExportElement } from "./CaseExportElement.js"
@@ -96,6 +97,7 @@ rr0-orientations { margin-top: 10px; }
   private language: UfoLanguage = "en"
   private readonly tools = new Map<string, ToolState>()
   private readonly providers = new Map<DataSource<OrientationProvider>, OrientationProvider>()
+  private readonly sensitivity = document.createElement("section")
   private readonly comparison = ReadingsComparisonElement.create()
   private readonly hvs: HvsElement
   private readonly export: CaseExportElement
@@ -128,6 +130,9 @@ rr0-orientations { margin-top: 10px; }
     this.export = document.createElement(CaseExportElement.TAG) as CaseExportElement
     this.export.setAttribute("variant", "pill")
     this.export.source = () => this.source!.report()
+    this.sensitivity.className = "tool"
+    this.sensitivity.tabIndex = -1
+    this.comparison.onInspect = row => this.showSensitivity(row)
     this.comparison.className = "part"
     this.hvs.className = "part"
   }
@@ -173,8 +178,23 @@ rr0-orientations { margin-top: 10px; }
       this.drawEmpty()
     })
     this.hvs.show({ caseJson: () => source.caseJson(), recording: id => source.recording(id), open: id => source.openAccount(id) })
-    this.shadowRoot!.replaceChildren(style, head, intro, this.comparison, this.hvs, this.toolsFrame)
+    this.sensitivity.hidden = true
+    this.sensitivity.replaceChildren()
+    this.shadowRoot!.replaceChildren(style, head, intro, this.sensitivity, this.comparison, this.hvs, this.toolsFrame)
     this.drawTools()
+  }
+
+  showSensitivity(row: ComparedReading): void {
+    const heading = document.createElement("h3")
+    heading.textContent = [row.title, row.witness].filter(Boolean).join(" — ")
+    const detail = ReadingSensitivityElement.create()
+    detail.expanded = true
+    detail.show(row.account, row.reading)
+    this.sensitivity.replaceChildren(heading, detail)
+    this.sensitivity.hidden = false
+    this.sensitivity.setAttribute("aria-label", heading.textContent)
+    this.sensitivity.focus({ preventScroll: true })
+    this.sensitivity.scrollIntoView?.({ block: "nearest" })
   }
 
   /** Says so when there is nothing to show: no reading, no weighing, no tool. */

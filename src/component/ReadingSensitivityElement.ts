@@ -25,6 +25,12 @@ export class ReadingSensitivityElement extends HTMLElement {
   private static readonly CSS = `
 :host { display: block; font-size: 13px; line-height: 1.4; color: var(--ink-dim, inherit); }
 :host([hidden]) { display: none; }
+button { color: var(--ink-faint, #69778b); font: bold 13px/1 system-ui; display: grid; place-items: center; padding: 0; width: 28px; height: 28px; cursor: pointer; background: transparent; border: 0; border-radius: 50%; }
+button:hover, button:focus-visible { background: color-mix(in srgb, currentColor 12%, transparent); }
+
+button[data-status="robust"] { color: var(--ok, #278041); }
+button[data-status="sensitive"] { color: var(--warn, #b45309); }
+button[data-status="incompatible"] { color: var(--error, #bd3227); }
 details > summary { cursor: pointer; list-style-position: inside; }
 .heading { font-weight: 700; color: var(--ink, inherit); }
 ul { margin: 3px 0 0; padding: 0 0 0 1.2em; display: grid; gap: 2px; }
@@ -40,6 +46,9 @@ ${HintElement.CSS}
   /** The bodies each reading places, once the code of its kinds has come (see bodiesOf). */
   private static readonly placed = new WeakMap<SightingRecordingJson, BodyJson[]>()
 
+  /** A card only shows the shortcut. The analysis opens the full margins. */
+  onInspect?: () => void
+  expanded = false
   private messages?: ReadingSensitivityMessages
   private language: UfoLanguage = "en"
   private said = new SaidTexts(["en"])
@@ -139,18 +148,32 @@ ${HintElement.CSS}
     const m = this.messages
     const shown = this.shown
     const result = m && shown ? ReadingSensitivityElement.resultOf(shown.account, shown.reading) : undefined
-    this.hidden = !result
-    if (!m || !shown || !result) {
+    this.hidden = !result || (!!this.onInspect && !result.compared)
+    if (!m || !shown || !result || this.hidden) {
       this.shadowRoot!.replaceChildren()
       return
     }
     const bodies = ReadingSensitivityElement.bodiesOf(shown.reading)
     const style = document.createElement("style")
     style.textContent = ReadingSensitivityElement.CSS
+    if (this.onInspect) {
+      const status = result.agreement === 0 ? "incompatible" : result.sufficient === true ? "robust"
+        : result.sufficient === false ? "sensitive" : "unknown"
+      const button = document.createElement("button")
+      button.type = "button"
+      button.dataset.status = status
+      button.textContent = { robust: "●", sensitive: "▲", incompatible: "✕", unknown: "?" }[status]
+      button.title = [m.heading, m.indicator[status], "—", m.inspect].join(" ")
+      button.setAttribute("aria-label", button.title)
+      button.addEventListener("click", this.onInspect)
+      this.shadowRoot!.replaceChildren(style, button)
+      return
+    }
     // Something to unfold only when there is more than the line: a line alone is a paragraph, with no arrow that opens nothing.
     const robustness = ReadingSensitivity.measurable(result)
     const unfolds = (robustness && result.margins.length > 0) || result.better !== undefined
     const details = document.createElement(unfolds ? "details" : "div")
+    if (unfolds && this.expanded) details.setAttribute("open", "")
     const summary = document.createElement(unfolds ? "summary" : "p")
     const heading = document.createElement("span")
     heading.className = "heading"

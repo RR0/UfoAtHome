@@ -56,6 +56,24 @@ const rows = (element: ReadingSensitivityElement) => [...element.shadowRoot!.que
 describe("A reading's sensitivity, as the case's player and editor say it", () => {
   afterEach(() => document.body.replaceChildren())
 
+  it("shows a single shortcut only for comparable readings", async () => {
+    const element = ReadingSensitivityElement.create()
+    element.onInspect = () => {}
+    document.body.append(element)
+    const source = account()
+    element.show(source, reading())
+    const status = () => element.shadowRoot!.querySelector("button")?.dataset.status
+    await expect.poll(status).toBe("robust")
+    expect(element.shadowRoot!.querySelector("details, p")).toBeNull()
+    element.show(source, reading(1, ["ufo"], 44))
+    expect(status()).toBe("sensitive")
+    element.show(source, reading(1, ["ufo"], 110))
+    expect(status()).toBe("incompatible")
+    element.show(source, reading(1, []))
+    expect(element.hidden).toBe(true)
+    expect(status()).toBeUndefined()
+  })
+
   it("says how much of what the witness said it reproduces and whether its margin is sufficient, then each margin", async () => {
     const element = await shown(account(), reading())
     expect(element.hidden).toBe(false)
