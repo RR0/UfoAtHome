@@ -2,7 +2,7 @@
   "version": 5,
   "id": "sky-test-storm",
   "image": "https://ufoathome.org/demo-data/share/sky-test-storm.jpg",
-  "summaryTime": 1,
+  "summaryTime": 0.59,
   "tags": [
     "storm",
     "lightning",
@@ -38,6 +38,9 @@
           "highCloudCover": 0,
           "precipitationType": "rain",
           "precipitationIntensity": 0.8,
+          "precipitationSize": 0.74,
+          "precipitationBounce": 0.82,
+          "puddles": 0.19,
           "windDirectionDeg": 70,
           "windSpeed": 5,
           "storm": true

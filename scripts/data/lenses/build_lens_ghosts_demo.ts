@@ -141,12 +141,15 @@ writeFileSync(OUT, JSON.stringify(recording, null, 1) + "\n")
 console.log(`→ ${OUT}`)
 
 /** The weather of the shower, at instants of the wet recording: overcast, the rain, and where the wind blows it from. */
-const shower = (t: number, cover: number, rain: number, windFromDeg: number) => ({
+const shower = (t: number, cover: number, rain: number, windFromDeg: number, puddles: number) => ({
   t,
   weather: {
     cloudCover: { value: cover, basis: "assumed", rationale: why },
     cloudDarkness: 0.5 * cover, cloudBaseM: 900, lowerCloudCover: cover, highCloudCover: 0,
-    precipitationType: rain > 0 ? "rain" : "none", precipitationIntensity: rain, windDirectionDeg: windFromDeg, windSpeed: 6, storm: false
+    precipitationType: rain > 0 ? "rain" : "none", precipitationIntensity: rain,
+    precipitationSize: rain === 1 ? 0.72 : 0.38, precipitationBounce: rain === 1 ? 0.75 : 0.4,
+    puddles, puddleEvaporation: 3,
+    windDirectionDeg: windFromDeg, windSpeed: 6, storm: false
   }
 })
 /** Where the window faces, the way the observer looks through it: the wind from there throws the rain on it, the wind from behind does not. */
@@ -167,20 +170,20 @@ const wet = {
   lens: { glass: "window" },
   weatherTrack: {
     keyframes: [
-      shower(0, 0.4, 0, FACING + 180),
-      shower(8000, 1, 0, FACING + 180),
+      shower(0, 0.4, 0, FACING + 180, 0),
+      shower(8000, 1, 0, FACING + 180, 0),
       // Light rain from behind the observer: the window faces away from it. (Rain starts and stops gradually: see PrecipitationRamp.)
-      shower(9000, 1, 0.3, FACING + 180),
-      shower(17000, 1, 0.3, FACING + 180),
+      shower(9000, 1, 0.3, FACING + 180, 0),
+      shower(17000, 1, 0.3, FACING + 180, 0.025),
       // The wind veers round, by the side, to the front: the rain comes onto the glass.
-      shower(21000, 1, 0.3, FACING + 90),
-      shower(25000, 1, 0.3, FACING),
+      shower(21000, 1, 0.3, FACING + 90, 0.045),
+      shower(25000, 1, 0.3, FACING, 0.065),
       // The downpour.
-      shower(27000, 1, 1, FACING),
-      shower(42000, 1, 1, FACING),
+      shower(27000, 1, 1, FACING, 0.08),
+      shower(42000, 1, 1, FACING, 0.26),
       // It stops, over some twenty seconds: what is on the glass clings, or runs down.
-      shower(43000, 1, 0, FACING),
-      shower(WET_DURATION_S * 1000, 0.8, 0, FACING)
+      shower(43000, 1, 0, FACING, 0.27),
+      shower(WET_DURATION_S * 1000, 0.8, 0, FACING, 0.31)
     ]
   },
   observerTrack: { keyframes: [{ t: 0, pose: wetPose(FACING) }, { t: WET_DURATION_S * 1000, pose: wetPose(FACING + 4) }] },

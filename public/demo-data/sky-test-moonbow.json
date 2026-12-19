@@ -36,6 +36,9 @@
           "highCloudCover": 0,
           "precipitationType": "rain",
           "precipitationIntensity": 0.9,
+          "precipitationSize": 0.56,
+          "precipitationBounce": 0.55,
+          "puddles": 0.07,
           "windDirectionDeg": 240,
           "windSpeed": 4,
           "storm": false
