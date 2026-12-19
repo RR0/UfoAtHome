@@ -654,7 +654,7 @@ describe("CaseEditorElement", () => {
     expect(summary.hidden).toBe(true)
     expect(element.caseSession!.json.summary).toEqual({ en: "After", fr: "Avant" })
     expect(element.caseSession!.dirty).toBe(true)
-    for (const id of ["case-info", "save-case", "save-options", "read-case", "share-case"]) {
+    for (const id of ["case-info", "save-case", "read-case", "share-case"]) {
       const action = root.getElementById(id)!
       expect(action.querySelector("svg")).not.toBeNull()
       expect(action.getAttribute("aria-label")).toBeTruthy()
@@ -1578,11 +1578,39 @@ describe("CaseEditorElement's events", () => {
     expect(root.querySelector("[data-dialog-anchor]")).toBeNull()
   })
 
+  it("enables Save with Undo for a change made inside the observation editor", async () => {
+    const element = await open()
+    const root = element.shadowRoot!
+    const form = element.sightingEditor.shadowRoot!
+    const save = root.querySelector<HTMLButtonElement>("#save-case")!
+    const undo = root.querySelector<HTMLButtonElement>("#undo")!
+    expect(save.disabled).toBe(true)
+    form.getElementById("add-decor-building")!.dispatchEvent(new Event("pointerdown", { bubbles: true }))
+    form.getElementById("option-decor-building")!.click()
+    await until(() => !undo.disabled)
+    expect(undo.disabled).toBe(false)
+    expect(save.disabled).toBe(false)
+    expect(element.caseSession!.tracks[0].recording!.decor).toHaveLength(1)
+  })
+
   it("offers Save only when the case is not saved, and says nothing else of it in its header", async () => {
     const element = await open()
     const root = element.shadowRoot!
     expect((root.getElementById("save-case") as HTMLButtonElement).disabled).toBe(true)
     expect(root.querySelector(".editor-state")).toBeNull()
+    expect(root.getElementById("save-options")).toBeNull()
+    const title = root.getElementById("crumb-title")!
+    title.textContent = "Changed observation"
+    title.dispatchEvent(new Event("input"))
+    const save = root.querySelector<HTMLButtonElement>("#save-case")!
+    await until(() => !save.disabled)
+    expect(save.disabled).toBe(false)
+    save.click()
+    expect(save.hasAttribute("data-dialog-anchor")).toBe(true)
+    expect(root.getElementById("dialog-title")!.hidden).toBe(false)
+    expect(parts(element).field("export-recordings").checked).toBe(true)
+    root.getElementById("cancel")!.click()
+    expect(save.disabled).toBe(false)
   })
 
   it("adds an event of the type chosen in the dialog: an interview asks whom it was held with, a title and who held it", async () => {

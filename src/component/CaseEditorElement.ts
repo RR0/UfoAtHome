@@ -169,35 +169,30 @@ const TEMPLATE = `
   .editor-head .head-actions { flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
   .editor-head .check { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink-dim); }
   ${caseHeaderCss}
-  .editor-head .head-actions, .save-split { display: inline-flex; gap: 4px; margin-left: auto; }
+  .editor-head .head-actions { display: inline-flex; gap: 4px; margin-left: auto; }
   .editor-head .head-actions .icon-btn { display: inline-grid; place-items: center; box-sizing: border-box; flex: none;
     width: 26px; height: 26px; min-width: 0; min-height: 0; padding: 0; border-radius: 3px; border: 1px solid var(--line-strong); }
   .editor-head .head-actions .icon-btn[hidden] { display: none; }
   .editor-head .head-actions .icon-btn > svg { width: 14px; height: 14px; }
-  .editor-head #save-case:not(:disabled) { color: var(--ink); background: var(--neutral-bg); border-color: var(--glow-solid); }
   .editor-head .case-summary { flex: 1 0 100%; margin-block: 0; }
-  .save-menu:popover-open { position: fixed; inset: auto; margin: 0; padding: 10px 14px; border: 1px solid var(--line-strong); border-radius: 10px;
-    background: var(--ground-raised); color: var(--ink); box-shadow: 0 8px 28px rgba(0, 0, 0, .25); font: 400 14px/1.4 var(--sans); }
   /* Fall back to the middle of the viewport when neither side has room, including
      after changing the fields in the add dialog. Older browsers center it directly. */
-  dialog#dialog.anchored, #save-menu:popover-open {
+  dialog#dialog.anchored {
     box-sizing: border-box; position: fixed; inset: 0; margin: auto;
     max-width: min(32rem, 100vw - 16px); max-height: calc(100dvh - 16px); overflow: auto;
   }
   @supports (position-try-fallbacks: flip-block) and (position-area: bottom span-left) {
     [data-dialog-anchor] { anchor-name: --case-dialog-button; }
-    #save-options { anchor-name: --case-save-button; }
     dialog#dialog.anchored { position-anchor: --case-dialog-button; }
-    #save-menu:popover-open { position-anchor: --case-save-button; }
-    dialog#dialog.anchored, #save-menu:popover-open {
+    dialog#dialog.anchored {
       inset: auto; margin: 6px 0; position-area: bottom span-left;
       position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --case-center;
     }
     @position-try --case-center { position-area: none; inset: 0; margin: auto; }
   }
-  .save-menu .check { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
   .editor-head .dirty { display: none !important; }
   #case-tabs { display: inline-flex; gap: 4px; }
+  .editor-head .head-actions #save-case:enabled,
   .editor-head .head-actions .icon-btn[aria-expanded="true"],
   .editor-head .head-actions .icon-btn[aria-pressed="true"],
   #group-readings[aria-pressed="true"] {
@@ -302,11 +297,7 @@ const TEMPLATE = `
       <button id="read-case" type="button" class="icon-btn" hidden><svg class="icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3.2v9.6L12.5 8z"/></svg></button>
       <!-- The editor on this case, for somebody else (see ShareDialogElement): off while the case has no address to give. -->
       <button id="share-case" type="button" class="icon-btn" aria-haspopup="dialog" disabled><svg class="icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3 14 7.5 9.5 12V9.3C5.8 9.2 3.8 10.4 2.5 12.8c.4-3.9 2.4-6.6 7-7.3V3z"/></svg></button>
-      <!-- Save, and beside it what it saves with the case: an option in a popover under it (dicté 2026-11-21), not a box in the header. -->
-      <span class="save-split">
-        <button id="save-case" type="button" class="icon-btn" disabled><svg class="icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v8"/><path d="m4.5 7 3.5 3.5L11.5 7"/><path d="M3 13.5h10"/></svg></button>
-        <button id="save-options" type="button" class="icon-btn" popovertarget="save-menu" aria-haspopup="true"><svg class="icon" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg></button>
-      </span>
+      <button id="save-case" aria-haspopup="dialog" type="button" class="icon-btn" disabled><svg class="icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v8"/><path d="m4.5 7 3.5 3.5L11.5 7"/><path d="M3 13.5h10"/></svg></button>
       <div id="case-tabs">
         <button id="label-events-group" class="icon-btn group-tab" type="button" aria-controls="group-events" aria-expanded="true">${Icons.FOLDER}<span id="events-count" hidden></span></button>
         <button id="render-button" class="icon-btn" type="button" aria-controls="event-item" aria-pressed="false">${caseRenderIcon}</button>
@@ -314,9 +305,6 @@ const TEMPLATE = `
         <button id="label-case-file-group" class="icon-btn group-tab" type="button" aria-controls="group-case-file" aria-expanded="false">${Icons.FILES}</button>
       </div>
       <button id="case-info" type="button" class="icon-btn" aria-controls="case-summary" aria-expanded="false">${caseInfoIcon}</button>
-      <div id="save-menu" class="save-menu" popover>
-        <label class="check"><input id="save-also" type="checkbox" checked/> <span id="label-save-also"></span></label>
-      </div>
     </div>
     <p id="case-summary" class="case-summary" hidden></p>
   </header>
@@ -543,6 +531,11 @@ export class CaseEditorElement extends HTMLElement {
       this.refreshOverview()
       this.refreshDirty()
     })
+    this.editor.addEventListener("recordingedit", () => {
+      if (!this.session || !this.current) return
+      window.clearTimeout(this.dirtyTimer)
+      this.refreshDirty()
+    })
     this.editor.addEventListener("sightingchange", () => {
       clearTimeout(this.checkReadingTimer)
       this.checkReadingTimer = setTimeout(() => this.checkReading(), CaseEditorElement.CHECK_READING_AFTER_MS)
@@ -616,7 +609,7 @@ export class CaseEditorElement extends HTMLElement {
     this.shareDialog.subject = this.shareSubject
     this.byId("share-case").addEventListener("click", () => this.openShare())
     this.byId("read-case").addEventListener("click", () => this.read())
-    this.byId("save-case").addEventListener("click", () => void this.exportCase(this.input("save-also").checked).then(() => this.refreshDirty()))
+    this.byId("save-case").addEventListener("click", () => this.askExport(this.byId("save-case")))
     this.byId("delete").addEventListener("click", () => this.askDelete(this.byId("delete")))
     this.byId("event-author").addEventListener("input", () => this.writeEventAuthor(this.input("event-author").value))
     this.byId("thaw").addEventListener("click", () => {
@@ -811,13 +804,10 @@ export class CaseEditorElement extends HTMLElement {
     eye.title = m.showRender
     eye.setAttribute("aria-label", m.showRender)
     text("label-back-to-interview", m.backToInterview)
-    text("label-save-also", m.exportAlso)
     this.byId("case-info").title = m.caseSummary
     this.byId("case-info").setAttribute("aria-label", m.caseSummary)
     this.byId("save-case").title = m.exportButton
     this.byId("save-case").setAttribute("aria-label", m.exportButton)
-    this.byId("save-options").title = m.saveOptions
-    this.byId("save-options").setAttribute("aria-label", m.saveOptions)
     this.byId("read-case").setAttribute("aria-label", m.readButton)
     this.byId("read-case").title = m.readTitle
     for (const [id, label] of [["label-events-group", m.eventsTab], ["label-analysis-group", m.analysisTab], ["label-case-file-group", m.fileTab]]) {
@@ -2243,16 +2233,6 @@ export class CaseEditorElement extends HTMLElement {
   private refreshCaseState(): void {
     const nothingToSave = !(this.session?.dirty ?? false)
     ;(this.byId("save-case") as HTMLButtonElement).disabled = nothingToSave
-    // Its options with it: nothing to save, nothing to choose about saving it (dicté 2026-11-21).
-    ;(this.byId("save-options") as HTMLButtonElement).disabled = nothingToSave
-    const menu = this.byId("save-menu") as HTMLElement & { hidePopover?: () => void }
-    if (nothingToSave) {
-      try {
-        menu.hidePopover?.()
-      } catch {
-        // Not open, or no popovers here.
-      }
-    }
     const share = this.byId("share-case") as HTMLButtonElement
     share.disabled = this.caseAddress === undefined
     share.title = this.caseAddress === undefined ? this.shareMessages?.unavailable ?? "" : this.shareMessages?.share ?? ""
@@ -2762,7 +2742,7 @@ export class CaseEditorElement extends HTMLElement {
   /** @param anchor What the dialog is about, when it is a popover under it rather than a window in the middle (see anchored). */
   private openDialog(mode: DialogMode, heading: string, message?: string, okLabel?: string, anchor?: HTMLElement): void {
     this.dialogMode = mode
-    this.byId("dialog-title").hidden = !!anchor && mode !== "add"
+    this.byId("dialog-title").hidden = !!anchor && mode === "delete"
     this.byId("dialog-title").textContent = heading
     const note = this.byId("dialog-message")
     note.textContent = message ?? ""
@@ -2891,9 +2871,9 @@ export class CaseEditorElement extends HTMLElement {
     this.input("date").value = when?.match(/^\d{4}-\d{2}-\d{2}/)?.[0] ?? ""
   }
 
-  private askExport(): void {
+  private askExport(anchor?: HTMLElement): void {
     if (!this.session) return
-    this.openDialog("export", this.messages.exportTitle)
+    this.openDialog("export", this.messages.exportTitle, undefined, this.messages.exportButton, anchor)
     ;(this.input("export-recordings")).checked = true
   }
 

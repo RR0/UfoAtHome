@@ -3080,7 +3080,9 @@ export class SightingEditorElement extends HTMLElement {
     this.historyAnswering = false
     editor.replaceText(now, this.fileSyncActive())
     this.fileTextApplied = editor.text
+    this.touched = true
     this.syncHistoryButtons()
+    this.dispatchEvent(new CustomEvent("recordingedit"))
     this.refreshEditorHead()
   }
 
@@ -8232,6 +8234,7 @@ export class SightingEditorElement extends HTMLElement {
       this.showFileNote(undefined)
       // The history already holds this text (it is what typing in it, or an undo, made): not a change to write in.
       this.historySnapshot = this.fileText()
+      this.dispatchEvent(new CustomEvent("recordingedit"))
     } catch (error) {
       this.showFileNote(error instanceof FormatVersionError ? error.said(this.messages.formatVersionError) : this.messages.importErrorMalformed, "error")
       this.fileTextApplied = text
