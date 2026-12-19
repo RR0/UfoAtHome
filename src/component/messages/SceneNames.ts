@@ -152,6 +152,8 @@ export interface SceneNames {
   readonly trafficTooltip: TrafficTexts
   /** What is said of a railway pointed at: see RailwayTooltip. */
   readonly railwayTooltip: RailwayTexts
+  /** Said after the crops' credit: which half of what is drawn the register says, and which it does not (see CropCalendar). */
+  readonly cropsAssumed: string
   /** The scene's credits button. */
   readonly credits: string
   /** Said above the spinner while the picture loads: what it shows is not a video. */

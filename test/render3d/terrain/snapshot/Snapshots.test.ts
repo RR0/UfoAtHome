@@ -6,7 +6,7 @@ import { SnapshotAnnexes } from "../../../../src/render3d/terrain/snapshot/Snaps
 import { SnapshotPatches } from "../../../../src/render3d/terrain/snapshot/SnapshotPatches.js"
 import { SnapshotElevationProvider, ReliefAnnex } from "../../../../src/render3d/terrain/snapshot/ReliefAnnex.js"
 import { SnapshotImageryProvider, SnapshotMapImagery, ImageryAnnex, TileRecorder } from "../../../../src/render3d/terrain/snapshot/ImageryAnnex.js"
-import { SnapshotRoadProvider, type VectorAnnexData } from "../../../../src/render3d/terrain/snapshot/VectorAnnex.js"
+import { SnapshotCropProvider, SnapshotRoadProvider, type VectorAnnexData } from "../../../../src/render3d/terrain/snapshot/VectorAnnex.js"
 import { SnapshotTerrain } from "../../../../src/render3d/terrain/snapshot/SnapshotTerrain.js"
 import { TerrainSnapshotTaker } from "../../../../src/render3d/terrain/snapshot/TerrainSnapshotTaker.js"
 import { SnapshotUpperAirProvider } from "../../../../src/engine/traffic/SnapshotUpperAirProvider.js"
@@ -78,6 +78,17 @@ describe("ReliefAnnex", () => {
     expect(read.patches).toHaveLength(1)
     expect(Array.from(read.patches[0].grid.heights)).toEqual(Array.from(taken.heights))
     expect(read.patches[0].grid.bounds).toEqual(taken.bounds)
+  })
+
+  it("keeps the finer ground round the centre of a patch, and an annex without it says none", async () => {
+    const near = grid(49, 49, { north: 49.0795, south: 49.0783, east: 2.3282, west: 2.3264 })
+    const bytes = await ReliefAnnex.encode({ takenOn: "", attribution: "", patches: [{ ...PATCH, grid: grid(5, 5), near }] })
+    const { unzipSync } = await import("fflate")
+    const provider = new SnapshotElevationProvider(Promise.resolve(ReliefAnnex.decode(unzipSync(bytes))))
+    const read = await provider.getNearGrid(near.bounds, { width: 49, height: 49 })
+    expect(Array.from(read!.heights)).toEqual(Array.from(near.heights))
+    const older = new SnapshotElevationProvider(Promise.resolve({ takenOn: "", attribution: "", patches: [{ ...PATCH, grid: grid(5, 5) }] }))
+    expect(await older.getNearGrid(near.bounds, { width: 49, height: 49 })).toBeUndefined()
   })
 
   it("answers the patch it was taken for, a square inside it, and nothing else", async () => {
@@ -241,6 +252,18 @@ describe("TerrainSnapshotTaker.plan, someone flying", () => {
     const annex = await TerrainSnapshotTaker.freeze("roads", sighting, plan.filter(patch => !patch.far), { roads } as never)
     expect(annex?.answered).toBe(1)
     expect(asked[0]).toBeCloseTo(1500, -1)
+  })
+
+  it("takes the crops of the year of the observation, and gives them back for that year only", async () => {
+    const field = { crop: "wheat" as const, year: 2012, rings: [[SILLY, { lat: SILLY.lat + 0.001, lng: SILLY.lng }, { lat: SILLY.lat, lng: SILLY.lng + 0.001 }]] }
+    const crops = { attribution: "RPG", getCrops: vi.fn(async () => [field]) }
+    const sighting = fromSightingJson({ ...toSightingJson(standing()), time: "2012-06-29T06:06" } as never)
+    const annex = await TerrainSnapshotTaker.freeze("crops", sighting, [PATCH], { crops } as never)
+    expect(crops.getCrops).toHaveBeenCalledWith(expect.anything(), 2012)
+    const provider = new SnapshotCropProvider(Promise.resolve(JSON.parse(new TextDecoder().decode(annex!.bytes))))
+    expect(await provider.getCrops(SnapshotPatches.boundsOf(PATCH), 2012)).toEqual([field])
+    expect(provider.attribution).toBe("RPG")
+    expect(await provider.getCrops(SnapshotPatches.boundsOf(PATCH), 2013)).toEqual([])
   })
 
   it("asks the source once for patches round the same spot, each keeping the ways that reach into its own square", async () => {

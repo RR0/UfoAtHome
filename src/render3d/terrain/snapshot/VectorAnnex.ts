@@ -1,6 +1,7 @@
 import type { GeoBounds } from "../GeoBounds.js"
 import type { RoadProvider, RoadWay } from "../RoadProvider.js"
 import type { WaterProvider, WaterSurface } from "../WaterProvider.js"
+import type { CropField, CropProvider } from "../CropProvider.js"
 import type { RailwayLine, RailwayProvider } from "../RailwayProvider.js"
 import { SnapshotPatches, type SnapshotPatch } from "./SnapshotPatches.js"
 
@@ -15,7 +16,7 @@ export interface SnapshotVectorPatchRef extends SnapshotPatch {
 }
 
 /**
- * A roads, water or railways annex (`<recording>.roads.json`…): plain JSON, as the archives of public/roads are, so that what a recording
+ * A roads, water, railways or crops annex (`<recording>.roads.json`…): plain JSON, as the archives of public/roads are, so that what a recording
  * stands on can be read by anybody who opens it.
  *
  * Version 2 holds each item once, and each patch the places of its own in that list. A recording whose eye rises or falls is played on patches
@@ -149,5 +150,22 @@ export class SnapshotRailwayProvider implements RailwayProvider {
 
   getRailways(bounds: GeoBounds): Promise<RailwayLine[]> {
     return this.reader.itemsFor(bounds)
+  }
+}
+
+export class SnapshotCropProvider implements CropProvider {
+  private readonly reader: SnapshotVectorReader<CropField>
+
+  constructor(annex: Promise<VectorAnnexData<CropField>>, private readonly attributionStated = "") {
+    this.reader = new SnapshotVectorReader(annex, (field, bounds) => field.rings.some(ring => SnapshotPatches.touches(ring, bounds)))
+  }
+
+  get attribution(): string {
+    return this.reader.attributionRead ?? this.attributionStated
+  }
+
+  /** Of the year asked only: an observation moved to another year since has no crop kept, and says none. */
+  async getCrops(bounds: GeoBounds, year: number): Promise<CropField[]> {
+    return (await this.reader.itemsFor(bounds)).filter(field => field.year === year)
   }
 }

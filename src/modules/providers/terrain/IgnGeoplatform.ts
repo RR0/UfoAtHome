@@ -271,6 +271,19 @@ export class IgnGeoplatform {
       "cleabs,nature,electrifie,largeur,nombre_de_voies,position_par_rapport_au_sol,cpx_toponyme,geometrie", 3000)
   }
 
+  /**
+   * The fields of the register of crops of `year` in a box, with the crop of each: an outline a field where the edition has them (`byField`, since
+   * 2015), otherwise one a block of fields, with the area of its main crop and its own.
+   */
+  async cropFields(box: { west: number, south: number, east: number, north: number }, year: number, byField: boolean): Promise<VectorFeature[]> {
+    // The edition of 2022 alone names its geometry otherwise.
+    const geometry = year === 2022 ? "the_geom" : "geom"
+    const within = `BBOX(${geometry},${[box.west, box.south, box.east, box.north].map(v => v.toFixed(6)).join(",")},'EPSG:4326')`
+    return byField
+      ? this.features(`RPG.${year}:parcelles_graphiques`, within, `code_cultu,${geometry}`, 2000)
+      : this.features(`RPG.${year}:rpg_${year}`, within, "code_cultu,surf_cultu,surf_graph,geom", 2000)
+  }
+
   private async raster(centre: { lat: number, lng: number }, radiusM: number, size: number, layer: string): Promise<GeoTiffRaster> {
     const dLat = radiusM / IgnGeoplatform.METRES_PER_DEGREE
     const dLng = radiusM / (IgnGeoplatform.METRES_PER_DEGREE * Math.cos(centre.lat * Math.PI / 180))

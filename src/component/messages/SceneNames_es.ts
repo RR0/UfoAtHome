@@ -250,6 +250,7 @@ export const sceneNames_es: SceneNames = {
     metreGauge: "vía métrica",
     distance: "a {distance}"
   },
+  cropsAssumed: "campos tomados del registro; su altura y su color se suponen a partir de la fecha",
   credits: "Créditos",
   notAVideo: "Esto no es un vídeo",
   isASimulation: "Es una simulación en tiempo real."

@@ -1445,10 +1445,15 @@
   }
  ],
  "snapshots": {
+  "crops": {
+    "src": "observer-maffliers-terrain.crops.json",
+    "takenOn": "2026-12-19",
+    "attribution": "Crops © ASP and IGN, Registre parcellaire graphique of the year (Licence Ouverte 2.0)"
+  },
   "relief": {
-   "src": "observer-maffliers-terrain.relief.zip",
-   "takenOn": "2026-11-01",
-   "attribution": "Relief © IGN, LiDAR HD and RGE ALTI (Licence Ouverte 2.0) in France; © AWS Open Data (SRTM, ETOPO1) elsewhere"
+    "src": "observer-maffliers-terrain.relief.zip",
+    "takenOn": "2026-12-19",
+    "attribution": "Relief © IGN, LiDAR HD and RGE ALTI (Licence Ouverte 2.0) in France; © AWS Open Data (SRTM, ETOPO1) elsewhere"
   },
   "imagery": {
    "src": "observer-maffliers-terrain.imagery.zip",

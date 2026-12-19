@@ -75,7 +75,7 @@ describe("SnapshotsPanel", () => {
     const { panel } = mounted(sighting, from)
     expect(panel.hasWork()).toBe(false)
     expect(panel.isLive("relief")).toBe(true)
-    expect(panel.keepable()).toEqual(["relief", "imagery", "roads", "water", "railways", "map"])
+    expect(panel.keepable()).toEqual(["relief", "imagery", "roads", "water", "railways", "crops", "map"])
     expect([...(await panel.prepare("silly-sighting")).keys()]).toEqual([])
     expect(sighting.snapshots).toBeUndefined()
     expect(from.asked).toHaveLength(0)

@@ -8,6 +8,8 @@ import { geoToLocalMeters } from "../GeoProjection.js"
 import type { ElevationProvider } from "../ElevationProvider.js"
 import type { RoadProvider } from "../RoadProvider.js"
 import type { WaterProvider } from "../WaterProvider.js"
+import type { CropProvider } from "../CropProvider.js"
+import { NearRelief } from "../NearRelief.js"
 import type { RailwayProvider } from "../RailwayProvider.js"
 import { ASKED_GRID_SIZE, IMAGERY_RESOLUTION } from "../TerrainMeshBuilder.js"
 import { IMAGERY_SOURCES } from "../../../modules/providers/terrain/terrainSources.js"
@@ -39,6 +41,7 @@ export interface SnapshotSources {
   roads?: RoadProvider
   water?: WaterProvider
   railways?: RailwayProvider
+  crops?: CropProvider
 }
 
 /** What freezing one group gives: the annex's bytes, and what the recording says of it. */
@@ -149,8 +152,10 @@ export class TerrainSnapshotTaker {
         const taken: SnapshotReliefPatch[] = []
         for (const [i, patch] of patches.entries()) {
           try {
-            const grid = await sources.elevation.getElevationGrid(SnapshotPatches.boundsOf(patch), { width: ASKED_GRID_SIZE, height: ASKED_GRID_SIZE }, { route })
-            taken.push({ ...patch, grid })
+            const bounds = SnapshotPatches.boundsOf(patch)
+            const grid = await sources.elevation.getElevationGrid(bounds, { width: ASKED_GRID_SIZE, height: ASKED_GRID_SIZE }, { route })
+            const near = patch.far ? undefined : await NearRelief.ask(sources.elevation, grid, bounds, patch.radiusM, { route })
+            taken.push({ ...patch, grid, ...(near ? { near: near.grid } : {}) })
           } catch (error) {
             console.warn("Relief not snapshots for a patch:", error)
           }
@@ -204,6 +209,15 @@ export class TerrainSnapshotTaker {
           within: (line, bounds) => SnapshotPatches.touches(line.points, bounds),
           contemporary: provider => provider.contemporary
         })
+      // Of the year of the observation, which is what the scene asks: an undated one has none.
+      case "crops": {
+        const year = sighting.event.time?.year
+        return TerrainSnapshotTaker.vector(sources.crops, patches, takenOn, report, {
+          radiusOf: radiusM => TerrainReach.roadsRadiusFor(radiusM),
+          ask: async (provider, bounds) => year === undefined ? [] : provider.getCrops(bounds, year),
+          within: (field, bounds) => field.rings.some(ring => SnapshotPatches.touches(ring, bounds))
+        })
+      }
     }
   }
 

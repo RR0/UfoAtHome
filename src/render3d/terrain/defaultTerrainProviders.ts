@@ -3,6 +3,7 @@ import type { ImageryProvider } from "./ImageryProvider.js"
 import type { RoadProvider } from "./RoadProvider.js"
 import type { WaterProvider } from "./WaterProvider.js"
 import type { RailwayProvider } from "./RailwayProvider.js"
+import type { CropProvider } from "./CropProvider.js"
 import type { TerrainPatchIndex } from "./snapshot/SnapshotPatches.js"
 import { AwsTerrariumElevationProvider } from "../../modules/providers/terrain/AwsTerrariumElevationProvider.js"
 import { IgnMntElevationProvider } from "../../modules/providers/terrain/IgnMntElevationProvider.js"
@@ -23,6 +24,7 @@ import { OverpassRailwayProvider } from "../../modules/providers/terrain/Overpas
 import { RegionalRailwayProvider } from "../../modules/providers/terrain/RegionalRailwayProvider.js"
 import { CachedRailwayProvider } from "../../modules/providers/terrain/CachedRailwayProvider.js"
 import { ArchivedRailwayProvider } from "../../modules/providers/terrain/ArchivedRailwayProvider.js"
+import { RpgCropProvider } from "../../modules/providers/terrain/RpgCropProvider.js"
 
 export interface TerrainProviders {
   elevation: ElevationProvider
@@ -35,6 +37,8 @@ export interface TerrainProviders {
   water?: WaterProvider
   /** Optional, as the roads are: a scene with no railway provider draws no tracks (see RailwaySystem). */
   railways?: RailwayProvider
+  /** Optional, as the roads are: a scene with no crop provider has its fields as the photograph shows them (see CropSystem). */
+  crops?: CropProvider
   /**
    * Where the patches are built, when what they hold was frozen (see SnapshotTerrain): on the patches that were, so that every request is one the
    * annexes answer. Absent is wherever the observer is, as always.
@@ -49,7 +53,8 @@ export interface TerrainProviders {
  * reference a concrete provider class.
  */
 export function defaultTerrainProviders(): TerrainProviders {
-  return { elevation: defaultElevationProvider(), imagery: defaultImageryProvider(), roads: defaultRoadProvider(), water: defaultWaterProvider(), railways: defaultRailwayProvider() }
+  return { elevation: defaultElevationProvider(), imagery: defaultImageryProvider(), roads: defaultRoadProvider(), water: defaultWaterProvider(), railways: defaultRailwayProvider(),
+    crops: defaultCropProvider() }
 }
 
 /**
@@ -106,4 +111,9 @@ export function defaultWaterProvider(): WaterProvider {
  */
 export function defaultRailwayProvider(): RailwayProvider {
   return new ArchivedRailwayProvider({ fallback: new CachedRailwayProvider(new RegionalRailwayProvider(new IgnTopoRailwayProvider(), new OverpassRailwayProvider())) })
+}
+
+/** The crops half on its own: France's register, year by year. No other country's is read yet, and elsewhere the ground stays as photographed. */
+export function defaultCropProvider(): CropProvider {
+  return new RpgCropProvider()
 }

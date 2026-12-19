@@ -91,6 +91,7 @@ import type { TerrainProviders } from "./terrain/defaultTerrainProviders.js"
 import type { TerrainPatchIndex } from "./terrain/snapshot/SnapshotPatches.js"
 import { TerrainReach } from "./terrain/TerrainReach.js"
 import { TerrainAhead } from "./terrain/TerrainAhead.js"
+import { NearRelief } from "./terrain/NearRelief.js"
 import { RollingTerrain } from "./terrain/RollingTerrain.js"
 import { updateCanopy } from "./terrain/AutomaticCanopy.js"
 import { boundsAroundObserver, buildTerrainMesh } from "./terrain/TerrainMeshBuilder.js"
@@ -104,6 +105,8 @@ import type { WaterSurface } from "./terrain/WaterProvider.js"
 import type { RailwayLine } from "./terrain/RailwayProvider.js"
 import type { RailwaySystem } from "./RailwaySystem.js"
 import type { WaterSystem } from "./WaterSystem.js"
+import type { CropSystem } from "./CropSystem.js"
+import type { CropField } from "./terrain/CropProvider.js"
 import type { StatedRoad } from "../engine/model/Road.js"
 import type { InvestigatorTrace } from "../engine/model/Trace.js"
 import type { TraceSystem } from "./TraceSystem.js"
@@ -1087,6 +1090,12 @@ export class SceneRenderer {
   private waterAttribution?: string
   /** The water last fetched, and the place it was fetched for, as roadWays. */
   private waterSurfaces?: { lat: number; lng: number; radiusM: number; surfaces: WaterSurface[] }
+  /** The crops standing round the patch and the module that draws them (loaded the first time a place has any, see buildCrops), and their credit. */
+  private cropSystem?: CropSystem
+  private cropSystemLoading?: Promise<CropSystem>
+  private cropAttribution?: string
+  /** The fields last fetched, the place and the year they were fetched for, as roadWays. */
+  private cropFields?: { lat: number; lng: number; radiusM: number; year: number; fields: CropField[] }
   /** The tracks laid on the patch, loaded the first time a scene has any (see RailwaySystem), what they were laid from, and their credit. */
   private railwaySystem?: RailwaySystem
   private railwayDrapeToken = 0
@@ -1640,6 +1649,7 @@ export class SceneRenderer {
     this.roadSystem.group.visible = visible
     if (this.waterSystem) this.waterSystem.group.visible = visible
     if (this.railwaySystem) this.railwaySystem.group.visible = visible
+    if (this.cropSystem) this.cropSystem.group.visible = visible
   }
 
   /** The same, for the roads drawn on that patch — and it carries more than a licence: it is where
@@ -1657,6 +1667,11 @@ export class SceneRenderer {
   /** The same, for the railways drawn on that patch. Undefined while none has been drawn. */
   get currentRailwayAttribution(): string | undefined {
     return this.railwayAttribution
+  }
+
+  /** The same, for the crops drawn on that patch. Undefined while none has been drawn. */
+  get currentCropAttribution(): string | undefined {
+    return this.cropAttribution
   }
 
   resize(width: number, height: number): void {
@@ -1854,6 +1869,8 @@ export class SceneRenderer {
     this.roadWays = undefined
     this.clearWater()
     this.waterSurfaces = undefined
+    this.clearCrops()
+    this.cropFields = undefined
     this.clearRailways()
     this.railwayLines = undefined
     // The flat disc is the only ground again until the next build lands (see applyGroundDepthWrite).
@@ -2049,7 +2066,7 @@ export class SceneRenderer {
         if (!await ahead.nextFrame()) return
         const system = new RailwaySystem()
         const lattice = RailwayCuttings.sourcePosition(mesh)
-        system.setGroundSpacing(spacing, lattice.getX(0), lattice.getZ(0))
+        system.setGroundSpacing(spacing, lattice.getX(0), lattice.getZ(0), NearRelief.of(mesh))
         system.setCrossingRoads(ahead.roads?.ways ?? this.roadWays?.ways ?? [], lat, lng)
         try {
           if (!await ahead.run(system.layInSteps(shown, lat, lng, at, reach))) return
@@ -2166,6 +2183,7 @@ export class SceneRenderer {
       this.lampNudges.clear()
       this.roadAttribution = undefined
       this.clearWater()
+      this.clearCrops()
       this.clearRailways()
     }
     this.terrainOrigin = { lat, lng }
@@ -2205,6 +2223,7 @@ export class SceneRenderer {
         this.anchorGrassTo(mesh, lat, lng)
         const outgoing = this.terrainMesh
         const outgoingOrigin = this.terrainMeshOrigin
+        const outgoingY = outgoing?.position.y ?? 0
         const centre = outgoingOrigin ? geoToLocalMeters(lat, lng, outgoingOrigin.lat, outgoingOrigin.lng) : undefined
         const nearby = centre && Math.hypot(centre.x, centre.z) <= previousRadius
         if (outgoing && nearby && !TerrainReach.flying(this.observerElevationM) && (prepared?.joined || RollingTerrain.join(outgoing, mesh))) {
@@ -2251,6 +2270,9 @@ export class SceneRenderer {
         // The water too, which the relief was pressed down to if it came in time: its level is the relief's in its bed.
         this.buildWater(lat, lng, radiusM, water, waterLater)
         if (!prepared?.rails) this.buildRailways(lat, lng, radiusM)
+        // The fields of the patch before stand where they stood, until those of this one are worked out.
+        if (centre && nearby) this.cropSystem?.shift(-centre.x, outgoingY - mesh.position.y, -centre.z)
+        this.buildCrops(lat, lng, radiusM)
         // The stated ones need no fetch and no permission: they are in the file already.
         this.drapeStatedRoads()
         this.drapeTraces()
@@ -2653,6 +2675,91 @@ export class SceneRenderer {
   }
 
   /**
+   * Stands the crops of the year on the patch just built (see CropSystem): the fields of the register, as they look on the day of the recording. As far as
+   * the roads are asked, past which a field is the photograph's. None with no date, nor for someone flying.
+   */
+  private buildCrops(lat: number, lng: number, patchRadiusM: number): void {
+    const provider = this.terrainProviders.crops
+    const date = this.surveyDate
+    if (!provider || !date || TerrainReach.flying(this.observerElevationM)) {
+      this.clearCrops()
+      return
+    }
+    const radiusM = TerrainReach.roadsRadiusFor(patchRadiusM)
+    const year = date.getUTCFullYear()
+    const held = this.cropFields
+    if (held && held.year === year) {
+      const { x, z } = geoToLocalMeters(lat, lng, held.lat, held.lng)
+      // What was in hand for the ground the observer drove on from still stands round them until this place's comes, as for the water.
+      if (Math.hypot(x, z) <= held.radiusM) void this.drapeCrops(held.fields, lat, lng, radiusM)
+      if (held.lat === lat && held.lng === lng && held.radiusM === radiusM) return
+    } else {
+      this.clearCrops()
+    }
+    this.awaitArrival(provider.getCrops(boundsAroundObserver(lat, lng, radiusM), year)
+      .then(fields => {
+        // Against the place and the day, as for the roads (see buildRoads).
+        if (this.terrainOrigin?.lat !== lat || this.terrainOrigin?.lng !== lng || this.surveyDate?.getUTCFullYear() !== year) return
+        this.cropFields = { lat, lng, radiusM, year, fields }
+        return this.drapeCrops(fields, lat, lng, radiusM)
+      }), SceneRenderer.ROADS_PATIENCE_MS)
+      .catch(error => {
+        console.warn("Crops unavailable, drawing none:", error)
+      })
+  }
+
+  /** Stands fields already in hand on the relief as it is now, loading what draws them the first time there are any. */
+  private async drapeCrops(fields: CropField[], lat: number, lng: number, radiusM: number): Promise<void> {
+    const laying = ++this.cropLaying
+    if (fields.length === 0 && !this.cropSystem) return
+    const system = await this.loadCropSystem()
+    const patch = this.terrainMesh
+    const date = this.surveyDate
+    if (laying !== this.cropLaying || !patch || !date) return
+    const lattice = RailwayCuttings.sourcePosition(patch)
+    const from = this.grassReference ?? { lat, lng }
+    const steps = system.laying(fields, { date, lat, lng, eyeM: SceneRenderer.CROP_EYE_M + this.observerElevationM }, {
+      heightAt: (x, z) => this.groundYOfPatch(patch, x, z), radiusM, grain: geoToLocalMeters(from.lat, from.lng, lat, lng),
+      lattice: { spacingM: this.patchSpacingM(patch), x: lattice.getX(0), z: lattice.getZ(0), near: NearRelief.of(patch) }
+    })
+    // At once where none stands yet, a few milliseconds a frame where those of the last patch still do: somebody who drives is not stopped for them.
+    const budgetMs = system.count > 0 ? SceneRenderer.CROPS_BUDGET_MS : Infinity
+    let deadline = performance.now() + budgetMs
+    while (!steps.next().done) {
+      if (performance.now() < deadline) continue
+      await new Promise<void>(resolve => requestAnimationFrame(() => resolve()))
+      if (laying !== this.cropLaying) return
+      deadline = performance.now() + budgetMs
+    }
+    system.group.position.copy(patch.position)
+    this.cropAttribution = system.count > 0 ? this.terrainProviders.crops?.attribution : undefined
+    this.compileGroundChange(system.group)
+    this.render()
+  }
+
+  /** The eyes of somebody standing, over the ground under them. */
+  private static readonly CROP_EYE_M = 1.6
+  /** How long of a frame the fields of a next patch may take. */
+  private static readonly CROPS_BUDGET_MS = 4
+  /** The last laying of the fields asked for: one it is not any more stops. */
+  private cropLaying = 0
+
+  private loadCropSystem(): Promise<CropSystem> {
+    return this.cropSystemLoading ??= import("./CropSystem.js").then(({ CropSystem }) => {
+      const system = new CropSystem()
+      this.scene.add(system.group)
+      this.cropSystem = system
+      return system
+    })
+  }
+
+  private clearCrops(): void {
+    this.cropLaying++
+    this.cropSystem?.clear()
+    this.cropAttribution = undefined
+  }
+
+  /**
    * Lays the railways over the patch just built (see RailwaySystem), as the roads are: asked of the provider, awaited by nobody but a held first
    * frame, and a refusal is one fewer thing drawn. None for someone flying (see TerrainReach.flying): from an aircraft the photograph under the scene shows the line.
    */
@@ -2664,8 +2771,14 @@ export class SceneRenderer {
    * that changes what is drawn. Cheap to call every tick.
    */
   setSurveyDate(date: Date | undefined): void {
-    const year = (d?: Date) => d === undefined ? undefined : d.getUTCFullYear() * 12 + d.getUTCMonth()
-    if (year(date) === year(this.surveyDate)) return
+    if (date?.getTime() === this.surveyDate?.getTime()) return
+    const month = (d?: Date) => d === undefined ? undefined : d.getUTCFullYear() * 12 + d.getUTCMonth()
+    if (month(date) === month(this.surveyDate)) {
+      // The roads stand from one month to another, a crop turns in a week.
+      this.surveyDate = date
+      if (this.terrainOrigin) this.buildCrops(this.terrainOrigin.lat, this.terrainOrigin.lng, this.terrainRadius)
+      return
+    }
     const roadsBefore = SurveyEra.stood(this.surveyDate)
     this.discardAhead()
     this.surveyDate = date
@@ -2676,6 +2789,7 @@ export class SceneRenderer {
     const roads = this.roadWays
     const provider = this.terrainProviders.roads
     if (roads && provider && roads.lat === origin.lat && roads.lng === origin.lng) this.drapeRoads(roads.ways, roads.lat, roads.lng, provider.contemporary)
+    this.buildCrops(origin.lat, origin.lng, this.terrainRadius)
     const rails = this.railwayLines
     if (rails && rails.lat === origin.lat && rails.lng === origin.lng) void this.drapeRailways(rails.lines, rails.lat, rails.lng, rails.radiusM)
   }
@@ -2726,7 +2840,7 @@ export class SceneRenderer {
     try {
       system.group.position.copy(patch.position)
       const lattice = RailwayCuttings.sourcePosition(patch)
-      system.setGroundSpacing(this.patchSpacingM(patch), lattice.getX(0), lattice.getZ(0))
+      system.setGroundSpacing(this.patchSpacingM(patch), lattice.getX(0), lattice.getZ(0), NearRelief.of(patch))
       system.setCrossingRoads(this.roadWays?.ways ?? [], lat, lng)
       // Read the original lattice, not the previous cutting, while the replacement
       // is prepared. Keep both the old track and terrain intact until it is ready.
@@ -2804,7 +2918,7 @@ export class SceneRenderer {
     const patch = this.terrainMesh
     if (!patch) return
     this.roadSystem.group.position.copy(patch.position)
-    this.roadSystem.setGroundSpacing(this.patchSpacingM(patch))
+    this.roadSystem.setGroundSpacing(this.patchSpacingM(patch), NearRelief.of(patch))
     this.roadSystem.setStated(this.statedRoads, (x, z) => this.groundYOfPatch(patch, x, z))
   }
 
@@ -2959,7 +3073,7 @@ export class SceneRenderer {
     // In the PATCH's own frame, not the world's: see the doc comment on the line that carries the
     // patch's position over to the road group.
     system.group.position.copy(patch.position)
-    system.setGroundSpacing(this.patchSpacingM(patch))
+    system.setGroundSpacing(this.patchSpacingM(patch), NearRelief.of(patch))
     // A way the author adopted is a road of the decor now, drawn whole with the others (see setStatedRoads): not again, faint, under it.
     const adopted = this.adoptedWays.size === 0 ? ways : ways.filter(way => !this.adoptedWays.has(way.id))
     // Only what can be seen, from wherever the survey came (see RoadsSeen): a frozen snapshot or an archive answers a whole square, a live survey
@@ -3959,6 +4073,7 @@ export class SceneRenderer {
       this.roadSystem.group.position.copy(this.terrainMesh.position)
       this.waterSystem?.group.position.copy(this.terrainMesh.position)
       this.railwaySystem?.group.position.copy(this.terrainMesh.position)
+      this.cropSystem?.group.position.copy(this.terrainMesh.position)
       this.traceSystem?.group.position.copy(this.terrainMesh.position)
     }
     if (!inhabited) {
@@ -4362,7 +4477,14 @@ export class SceneRenderer {
     const version = "version" in position ? position.version : position.data.version
     let grid = this.heightGrid
     if (!grid || grid.position !== position || grid.version !== version) {
-      this.heightGrid = grid = SceneRenderer.heightGridOf(position, version)
+      grid = SceneRenderer.heightGridOf(position, version)
+      // The ground drawn finer round its centre, where this patch has it.
+      const near = NearRelief.of(mesh)
+      if (near) {
+        const coarse = grid.sample
+        grid.sample = (x, z) => near.heightAt(x, z) ?? coarse(x, z)
+      }
+      this.heightGrid = grid
     }
     return grid.sample
   }
@@ -8000,6 +8122,8 @@ export class SceneRenderer {
       || this.layeredClouds?.meshes.includes(object as Mesh)) role = "hidden"
     else if (object === this.groundMesh || object === this.terrainMesh || object === this.farRing?.mesh || object === this.lookPatch?.mesh) {
       role = { temperatureK: conditions.surfaceAirK, emissivity: SceneRenderer.GROUND_EMISSIVITY, ground: true, balance: Thermal.MATERIALS.ground } as import("./ThermalPass.js").ThermalGround
+    } else if (object === this.cropSystem?.group) {
+      role = { temperatureK: conditions.surfaceAirK, emissivity: Thermal.DEFAULT_EMISSIVITY, balance: Thermal.MATERIALS.leaves }
     } else if (object === this.waterSystem?.group) role = { temperatureK: conditions.seaK, emissivity: 1, water: true }
     // A body moves: the air it is in is read where it is at each frame (see ThermalPass).
     else if (object === this.bodySystem.group) role = "in-air"
@@ -9199,6 +9323,7 @@ export class SceneRenderer {
     this.roadSystem.dispose()
     this.waterSystem?.dispose()
     this.railwaySystem?.dispose()
+    this.cropSystem?.dispose()
     this.traceSystem?.dispose()
     this.contrailSystem?.dispose()
     this.contrailSystem = undefined

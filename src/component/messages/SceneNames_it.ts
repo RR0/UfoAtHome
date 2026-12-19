@@ -247,6 +247,7 @@ export const sceneNames_it: SceneNames = {
     metreGauge: "scartamento metrico",
     distance: "a {distance}"
   },
+  cropsAssumed: "campi presi dal registro; la loro altezza e il loro colore sono supposti in base alla data",
   credits: "Crediti",
   notAVideo: "Questo non è un video",
   isASimulation: "È una simulazione in tempo reale."

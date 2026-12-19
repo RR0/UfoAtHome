@@ -1,4 +1,6 @@
 // Named imports only — see SceneRenderer.ts's own top-of-file comment on why (tree-shaking).
+import { NearRelief } from "./terrain/NearRelief.js"
+import type { NearLattice } from "./terrain/NearRelief.js"
 import { BufferAttribute, BufferGeometry, Color, Group, Mesh, MeshLambertMaterial, Vector2 } from "three"
 import type { RoadSurface, RoadWay } from "./terrain/RoadProvider.js"
 import type { StatedRoad } from "../engine/model/Road.js"
@@ -44,6 +46,8 @@ export class RoadSystem {
   static readonly STEP_M = 8
   /** How far apart the rungs of a ribbon are NOW: STEP_M, or half the cell of a finer mesh (see setGroundSpacing). */
   private stepM = RoadSystem.STEP_M
+  /** The finer cells of the ground round the observer, where it has them (see NearRelief). */
+  private near?: NearLattice
   /** Lifted this far off the ground so the carriageway wins the depth test against the very
    * surface it is laid on, without standing visibly above it. */
   static readonly LIFT_M = 0.06
@@ -143,7 +147,8 @@ export class RoadSystem {
    * rungs eight metres apart on a mesh with a vertex every seven, the ribbon dipped under the triangles between them and came out above them
    * elsewhere, and the carriageway was drawn as dark polygons lying on the ground, and half sunk in it. Two rungs to a cell keeps the two within the lift.
    */
-  setGroundSpacing(spacingM: number): void {
+  setGroundSpacing(spacingM: number, near?: NearLattice): void {
+    this.near = near
     this.stepM = Number.isFinite(spacingM) && spacingM > 0 ? Math.min(RoadSystem.STEP_M, Math.max(1.5, spacingM / 2)) : RoadSystem.STEP_M
   }
 
@@ -683,10 +688,8 @@ float roadNoise(vec2 p) {
     for (let i = 0; i < points.length - 1; i++) {
       const from = points[i]
       const to = points[i + 1]
-      const length = Math.hypot(to.x - from.x, to.z - from.z)
-      const steps = Math.max(1, Math.ceil(length / this.stepM))
-      for (let s = 0; s < steps; s++) {
-        const t = s / steps
+      const cuts = NearRelief.cuts(from, to, this.stepM, this.near, this.near ? Math.min(this.stepM, Math.max(1.5, this.near.spacingM / 2)) : this.stepM)
+      for (const t of cuts.slice(0, -1)) {
         out.push({ x: from.x + (to.x - from.x) * t, z: from.z + (to.z - from.z) * t })
       }
     }

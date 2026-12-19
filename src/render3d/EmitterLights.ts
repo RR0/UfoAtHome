@@ -102,6 +102,7 @@ export class EmitterLights {
     RailwaySystem: "none: rails mirror the lamps, they give out no light",
     ContrailSystem: "none: a contrail is lit by the Sun, it gives out no light",
     WaterSystem: "none: water mirrors, it gives out no light",
+    CropSystem: "none: a field is lit, it gives out no light",
     TraceSystem: "none: a trace on the ground is lit, it gives out no light",
     ReferenceSystem: "none: a photograph laid over the scene, not in it",
     MirrorSystem: "none: a mirror shows the scene's light, it gives out none",

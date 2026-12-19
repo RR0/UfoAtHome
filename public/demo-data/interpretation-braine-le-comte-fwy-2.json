@@ -1320,6 +1320,11 @@
   ]
  },
  "snapshots": {
+  "crops": {
+    "src": "observer-braine-le-comte-akh.crops.json",
+    "takenOn": "2026-12-19",
+    "attribution": "Crops © ASP and IGN, Registre parcellaire graphique of the year (Licence Ouverte 2.0)"
+  },
   "relief": {
    "src": "interpretation-braine-le-comte-akh-1.relief.zip",
    "takenOn": "2026-11-29",

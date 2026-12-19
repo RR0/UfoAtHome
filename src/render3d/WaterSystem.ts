@@ -6,10 +6,9 @@ import {
 import type { Object3D, Scene, WebGLRenderer } from "three"
 import type { WaterSurface } from "./terrain/WaterProvider.js"
 import { geoToLocalMeters } from "./terrain/GeoProjection.js"
+import { Outlines } from "./terrain/Outlines.js"
+import type { Flat } from "./terrain/Outlines.js"
 import type { GroundYAt } from "./RoadSystem.js"
-
-/** A point of an outline in the patch's own frame: x east, z south (see GeoProjection). */
-type Flat = { x: number, z: number }
 
 /**
  * The water under a scene: each river, lake and pond a map draws (see WaterProvider), as a flat surface at its own level, that mirrors the sky.
@@ -114,7 +113,7 @@ export class WaterSystem {
     this.clear()
     for (const surface of surfaces) {
       const rings = surface.rings
-        .map(ring => WaterSystem.clip(ring.map(point => geoToLocalMeters(point.lat, point.lng, originLat, originLng)), radiusM))
+        .map(ring => Outlines.clip(ring.map(point => geoToLocalMeters(point.lat, point.lng, originLat, originLng)), radiusM))
       const outline = rings[0]
       if (!outline || outline.length < 3) continue
       const islands = rings.slice(1).filter(ring => ring.length >= 3)
@@ -257,41 +256,6 @@ export class WaterSystem {
     const finite = heights.filter(Number.isFinite).sort((a, b) => a - b)
     if (finite.length === 0) return undefined
     return finite[Math.floor((finite.length - 1) * WaterSystem.LEVEL_QUANTILE)]
-  }
-
-  /** A ring cut to the square of the patch (Sutherland and Hodgman's clipping, one side of the square after the other). */
-  static clip(ring: Flat[], radiusM: number): Flat[] {
-    let points = ring
-    const sides: { inside: (p: Flat) => boolean, cross: (a: Flat, b: Flat) => Flat }[] = [
-      { inside: p => p.x >= -radiusM, cross: (a, b) => WaterSystem.atX(a, b, -radiusM) },
-      { inside: p => p.x <= radiusM, cross: (a, b) => WaterSystem.atX(a, b, radiusM) },
-      { inside: p => p.z >= -radiusM, cross: (a, b) => WaterSystem.atZ(a, b, -radiusM) },
-      { inside: p => p.z <= radiusM, cross: (a, b) => WaterSystem.atZ(a, b, radiusM) }
-    ]
-    for (const side of sides) {
-      const kept: Flat[] = []
-      for (let i = 0; i < points.length; i++) {
-        const current = points[i]
-        const previous = points[(i + points.length - 1) % points.length]
-        if (side.inside(current)) {
-          if (!side.inside(previous)) kept.push(side.cross(previous, current))
-          kept.push(current)
-        } else if (side.inside(previous)) {
-          kept.push(side.cross(previous, current))
-        }
-      }
-      points = kept
-      if (points.length === 0) break
-    }
-    return points
-  }
-
-  private static atX(a: Flat, b: Flat, x: number): Flat {
-    return { x, z: a.z + (b.z - a.z) * (x - a.x) / (b.x - a.x) }
-  }
-
-  private static atZ(a: Flat, b: Flat, z: number): Flat {
-    return { x: a.x + (b.x - a.x) * (z - a.z) / (b.z - a.z), z }
   }
 
   /** Whether a point is inside a ring (even-odd). */

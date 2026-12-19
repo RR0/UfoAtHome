@@ -24,4 +24,17 @@ export class FirstElevationThatAnswers implements ElevationProvider {
     }
     throw failure
   }
+
+  /** The fine ground of the first source that has one: of the survey the whole patch came from, wherever that survey answers. */
+  async getNearGrid(bounds: GeoBounds, resolution: { width: number, height: number }, hints?: ElevationHints): Promise<ElevationGrid | undefined> {
+    for (const provider of this.providers) {
+      try {
+        const grid = await provider.getNearGrid?.(bounds, resolution, hints)
+        if (grid) return grid
+      } catch {
+        // The next may have it, and a patch without it is the ground every patch was.
+      }
+    }
+    return undefined
+  }
 }

@@ -3,12 +3,13 @@ import { SnapshotGroups } from "../../../engine/model/Snapshots.js"
 import type { TerrainProviders } from "../defaultTerrainProviders.js"
 import type { RoadWay } from "../RoadProvider.js"
 import type { WaterSurface } from "../WaterProvider.js"
+import type { CropField } from "../CropProvider.js"
 import type { RailwayLine } from "../RailwayProvider.js"
 import { SnapshotAnnexes } from "./SnapshotAnnexes.js"
 import { SnapshotPatches, type SnapshotPatch } from "./SnapshotPatches.js"
 import { SnapshotElevationProvider, ReliefAnnex } from "./ReliefAnnex.js"
 import { SnapshotImageryProvider, SnapshotMapImagery, ImageryAnnex } from "./ImageryAnnex.js"
-import { SnapshotRailwayProvider, SnapshotRoadProvider, SnapshotWaterProvider, type VectorAnnexData } from "./VectorAnnex.js"
+import { SnapshotCropProvider, SnapshotRailwayProvider, SnapshotRoadProvider, SnapshotWaterProvider, type VectorAnnexData } from "./VectorAnnex.js"
 
 /**
  * The ground of a recording that carries its own (see Snapshots): each group it froze read from its annex, each other one asked of `live`.
@@ -20,10 +21,10 @@ import { SnapshotRailwayProvider, SnapshotRoadProvider, SnapshotWaterProvider, t
 export class SnapshotTerrain {
   /** `live` itself when nothing of the ground is frozen, so that a scene given it has nothing to rebuild. */
   static providers(snapshots: Snapshots | undefined, documentUrl: string | undefined, live: TerrainProviders): TerrainProviders {
-    const held = (name: "relief" | "imagery" | "roads" | "water" | "railways") => SnapshotGroups.held(snapshots, name)
-    const relief = held("relief"), imagery = held("imagery"), roads = held("roads"), water = held("water"), railways = held("railways")
+    const held = (name: "relief" | "imagery" | "roads" | "water" | "railways" | "crops") => SnapshotGroups.held(snapshots, name)
+    const relief = held("relief"), imagery = held("imagery"), roads = held("roads"), water = held("water"), railways = held("railways"), crops = held("crops")
     const woodland = !snapshots?.live ? snapshots?.woodland : undefined
-    if (!relief && !imagery && !roads && !water && !railways) return woodland ? { ...live, woodland } : live
+    if (!relief && !imagery && !roads && !water && !railways && !crops) return woodland ? { ...live, woodland } : live
     const address = (group: HeldGroup) => SnapshotAnnexes.address(group.src, documentUrl)
     const lists: Promise<readonly SnapshotPatch[]>[] = []
     const providers: TerrainProviders = { ...live }
@@ -52,6 +53,11 @@ export class SnapshotTerrain {
     if (railways) {
       const annex = SnapshotAnnexes.json<VectorAnnexData<RailwayLine>>(address(railways))
       providers.railways = new SnapshotRailwayProvider(annex, railways.attribution)
+      lists.push(annex.then(data => data.patches))
+    }
+    if (crops) {
+      const annex = SnapshotAnnexes.json<VectorAnnexData<CropField>>(address(crops))
+      providers.crops = new SnapshotCropProvider(annex, crops.attribution)
       lists.push(annex.then(data => data.patches))
     }
     // The first annex that could be read says where the patches are: they were all taken for the same ones (see TerrainSnapshotTaker).

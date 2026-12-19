@@ -43,6 +43,16 @@ describe("IgnMntElevationProvider", () => {
     expect(grid.heights[2]).toBeCloseTo((grid.heights[0] + grid.heights[4]) / 2, 3)
   })
 
+  it("gives the near ground at exactly the grid asked, read at the metre, and none outside France", async () => {
+    const { fetchImpl, urls } = serving({ [LASER]: slope })
+    const provider = new IgnMntElevationProvider({ fetchImpl })
+    const square = { south: 49.1, north: 49.1009, west: -1.08, east: -1.0786 }
+    const near = await provider.getNearGrid(square, { width: 49, height: 49 })
+    expect(near!.width).toBe(49)
+    expect(Number(new URL(urls[0]).searchParams.get("HEIGHT"))).toBeGreaterThanOrEqual(100)
+    expect(await provider.getNearGrid({ south: 34, north: 34.001, west: -107, east: -106.999 }, { width: 49, height: 49 })).toBeUndefined()
+  })
+
   it("asks the laser's layer first, latitude first in the box, at about four metres to the pixel", async () => {
     const { fetchImpl, urls } = serving({ [LASER]: slope })
     const wide = { south: 49.0968, north: 49.1134, west: -1.0884, east: -1.0623 }

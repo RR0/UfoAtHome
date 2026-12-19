@@ -37,6 +37,9 @@ export class SceneCredits {
     if (waterAttribution) add(SceneCredits.text(waterAttribution))
     const railwayAttribution = scene.currentRailwayAttribution
     if (railwayAttribution) add(SceneCredits.text(railwayAttribution))
+    // With what of them is supposed: the register says what was sown, not what it looked like that day.
+    const cropAttribution = scene.currentCropAttribution
+    if (cropAttribution) add(SceneCredits.text([cropAttribution, scene.cropsAssumed].filter(Boolean).join(" · ")))
     // The observer map's own tiles, once a reader has opened it and they have arrived — the same
     // licence, owed for a second use of the same service. Skipped when the terrain's line already
     // carries those words: the ground patch and the map are normally drawn from the same provider,

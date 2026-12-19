@@ -228,7 +228,7 @@ import { LiveScenery } from "../render3d/terrain/LiveScenery.js"
 type KeepOfferItem = SnapshotGroupName | "decor"
 import { SnapshotAnnexes } from "../render3d/terrain/snapshot/SnapshotAnnexes.js"
 import type { SnapshotSources } from "../render3d/terrain/snapshot/TerrainSnapshotTaker.js"
-import { defaultRailwayProvider, defaultRoadProvider, defaultWaterProvider } from "../render3d/terrain/defaultTerrainProviders.js"
+import { defaultCropProvider, defaultRailwayProvider, defaultRoadProvider, defaultWaterProvider } from "../render3d/terrain/defaultTerrainProviders.js"
 import type { DataSource } from "../engine/source/DataSource.js"
 import type { PlaceMatch, PlaceProvider } from "../engine/place/PlaceProvider.js"
 import { sightingTimeToDate } from "../engine/astronomy/CelestialPositions.js"
@@ -3350,7 +3350,8 @@ export class SightingEditorElement extends HTMLElement {
       imagery: dataSourceById(IMAGERY_SOURCES, this.chosenSourceId.get("imagery")).id,
       roads: defaultRoadProvider(),
       water: defaultWaterProvider(),
-      railways: defaultRailwayProvider()
+      railways: defaultRailwayProvider(),
+      crops: defaultCropProvider()
     }
   }
 
@@ -3404,7 +3405,7 @@ export class SightingEditorElement extends HTMLElement {
     if (bytes[0] !== 0x50 || bytes[1] !== 0x4b) return new TextDecoder().decode(bytes)
     const { unzipSync, strFromU8 } = await import("fflate")
     const files = unzipSync(bytes)
-    const annex = /\.(relief|imagery|map)\.zip$|\.(roads|water|railways|upper-air|weather|place|light-pollution|decor)\.json$/
+    const annex = /\.(relief|imagery|map)\.zip$|\.(roads|water|railways|crops|upper-air|weather|place|light-pollution|decor)\.json$/
     const name = Object.keys(files).find(path => path.endsWith(".json") && !annex.test(path))
     if (!name) throw new Error("No recording in this archive")
     const folder = name.includes("/") ? name.slice(0, name.lastIndexOf("/") + 1) : ""
@@ -4239,7 +4240,8 @@ export class SightingEditorElement extends HTMLElement {
       ["place-mesh", this.messages.sourcePlaceMesh, this.placeMeshPicker()],
       ["roads", this.messages.snapshotRoads, this.sourcePicker("roads", [SightingEditorElement.LIVE_ROADS], () => undefined, this.groupChoice(["roads"]))],
       ["water", this.messages.snapshotWater, this.sourcePicker("water", [SightingEditorElement.LIVE_WATER], () => undefined, this.groupChoice(["water"]))],
-      ["railways", this.messages.snapshotRailways, this.sourcePicker("railways", [SightingEditorElement.LIVE_RAILWAYS], () => undefined, this.groupChoice(["railways"]))]
+      ["railways", this.messages.snapshotRailways, this.sourcePicker("railways", [SightingEditorElement.LIVE_RAILWAYS], () => undefined, this.groupChoice(["railways"]))],
+      ["crops", this.messages.snapshotCrops, this.sourcePicker("crops", [SightingEditorElement.LIVE_CROPS], () => undefined, this.groupChoice(["crops"]))]
     ])
   }
 
@@ -4485,6 +4487,11 @@ export class SightingEditorElement extends HTMLElement {
   }
   private static readonly LIVE_WATER: DataSource<undefined> = SightingEditorElement.LIVE_ROADS
   private static readonly LIVE_RAILWAYS: DataSource<undefined> = SightingEditorElement.LIVE_ROADS
+  /** What each field of France was sown with, by the year of the observation: no other country's register is read. */
+  private static readonly LIVE_CROPS: DataSource<undefined> = {
+    id: "rpg", name: "Registre parcellaire graphique (France, 2010-2024)", credit: "© ASP and IGN, Registre parcellaire graphique (Licence Ouverte 2.0)",
+    creditUrl: "https://geoservices.ign.fr/rpg", create: () => undefined
+  }
 
   /**
    * One picker of the kind of data, then the picker of the kind picked (its source, or the recording's file) and its credit or its link:

@@ -5,6 +5,8 @@ import type { RoadWay } from "./terrain/RoadProvider.js"
 import type { RailwayLine } from "./terrain/RailwayProvider.js"
 import { geoToLocalMeters } from "./terrain/GeoProjection.js"
 import type { GroundYAt } from "./RoadSystem.js"
+import { NearRelief } from "./terrain/NearRelief.js"
+import type { NearLattice } from "./terrain/NearRelief.js"
 import { RailwayCuttings } from "./RailwayCuttings.js"
 import type { RailwayFormation } from "./RailwayCuttings.js"
 import { TerrainCoverage } from "./terrain/TerrainCoverage.js"
@@ -128,9 +130,15 @@ export class RailwaySystem {
   private groundWest = 0
   private groundNorth = 0
   private groundSpacingM = Infinity
+  /** The finer cells of the ground round the observer, where it has them (see NearRelief). */
+  private near?: NearLattice
 
   /** Restore the source relief before computing a new profile, then apply its earthworks. */
-  restoreGround(patch: Mesh): void { RailwayCuttings.restore(patch) }
+  restoreGround(patch: Mesh): void {
+    RailwayCuttings.restore(patch)
+    const near = NearRelief.of(patch)
+    if (near) RailwayCuttings.restore(near.mesh)
+  }
   fitGround(patch: Mesh): void {
     for (const _ of this.fitGroundInSteps(patch)) { /* Synchronous callers. */ }
   }
@@ -142,6 +150,8 @@ export class RailwaySystem {
     }
     for (const child of this.group.children) if (child instanceof Mesh) TerrainCoverage.fit(child, patch, child !== rim)
     yield* RailwayCuttings.applyInSteps(patch, this.formations)
+    const near = NearRelief.of(patch)
+    if (near) yield* RailwayCuttings.applyInSteps(near.mesh, this.formations)
   }
   groundAt(patch: Mesh, x: number, z: number, ground: number): number { return RailwayCuttings.heightAt(patch, x, z, ground) }
 
@@ -156,6 +166,8 @@ export class RailwaySystem {
   static readonly DECK_DEPTH_M = 0.8
   /** The bank of an embankment under the ballast, horizontal over vertical: earth holds at 3 for 2. */
   private static readonly EARTH_JOIN_M = 2
+  /** How far the hem of a bank hangs under the ground it joins, metres. */
+  private static readonly HEM_M = 0.15
   static readonly BANK_SLOPE = 1.5
   /** A concrete sleeper of a French main line, and how far apart they are laid. */
   static readonly SLEEPER_LENGTH_M = 2.4
@@ -265,7 +277,8 @@ export class RailwaySystem {
   }
 
   /** As RoadSystem.setGroundSpacing: two rungs to a cell of the ground, so that a track follows the relief between its vertices. */
-  setGroundSpacing(spacingM: number, west = 0, north = 0): void {
+  setGroundSpacing(spacingM: number, west = 0, north = 0, near?: NearLattice): void {
+    this.near = near
     this.groundWest = west
     this.groundNorth = north
     this.groundSpacingM = spacingM > 0 ? spacingM : Infinity
@@ -570,7 +583,13 @@ export class RailwaySystem {
             }
           }
           const earthRows = rows.map(row => side > 0 ? row.slice(0, 4).reverse() : row.slice(0, 4))
-          const grassRows = rows.map(row => side > 0 ? row.slice(3).reverse() : row.slice(3))
+          // A hem hangs from the outer edge, upright, so it cuts nothing (see RailwayCuttings): the ground meets that edge between its points, and what
+          // is behind showed through the join as a dotted line.
+          const grassRows = rows.map(row => {
+            const edge = row[levels.length - 1]
+            const hemmed = [...row.slice(3), { ...edge, y: edge.y - RailwaySystem.HEM_M }]
+            return side > 0 ? hemmed.reverse() : hemmed
+          })
           batches.earth.grid(earthRows, skipped)
           batches.rim.grid(grassRows, skipped)
           const foot = rungs.map(i => at(i, side * toe, lift))
@@ -720,18 +739,24 @@ export class RailwaySystem {
   /** Crossings of the regular patch's columns, rows and diagonals, including shifted moving patches. */
   private groundCrossings(a: Point3, b: Point3): number[] {
     const cuts = [0, 1]
-    const spacing = this.groundSpacingM
-    if (!Number.isFinite(spacing)) return cuts
-    for (const [from, to] of [[a.x - this.groundWest, b.x - this.groundWest], [a.z - this.groundNorth, b.z - this.groundNorth],
-      [a.x + a.z - this.groundWest - this.groundNorth, b.x + b.z - this.groundWest - this.groundNorth]]) {
-      if (Math.abs(to - from) < 1e-8) continue
-      const first = Math.ceil(Math.min(from, to) / spacing)
-      const last = Math.floor(Math.max(from, to) / spacing)
-      for (let k = first; k <= last; k++) {
-        const t = (k * spacing - from) / (to - from)
-        if (t > 1e-6 && t < 1 - 1e-6) cuts.push(t)
+    if (!Number.isFinite(this.groundSpacingM)) return cuts
+    const cross = (spacing: number, west: number, north: number, within?: NearLattice) => {
+      for (const [from, to] of [[a.x - west, b.x - west], [a.z - north, b.z - north], [a.x + a.z - west - north, b.x + b.z - west - north]]) {
+        if (Math.abs(to - from) < 1e-8) continue
+        const first = Math.ceil(Math.min(from, to) / spacing)
+        const last = Math.floor(Math.max(from, to) / spacing)
+        for (let k = first; k <= last; k++) {
+          const t = (k * spacing - from) / (to - from)
+          if (!(t > 1e-6 && t < 1 - 1e-6)) continue
+          const x = a.x + (b.x - a.x) * t
+          const z = a.z + (b.z - a.z) * t
+          if (within && (x < within.west || x > within.east || z < within.north || z > within.south)) continue
+          cuts.push(t)
+        }
       }
     }
+    cross(this.groundSpacingM, this.groundWest, this.groundNorth)
+    if (this.near) cross(this.near.spacingM, this.near.west, this.near.north, this.near)
     return [...new Set(cuts)].sort((a, b) => a - b)
   }
 

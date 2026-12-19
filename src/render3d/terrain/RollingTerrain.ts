@@ -1,4 +1,5 @@
 import { TerrainCoverage } from "./TerrainCoverage.js"
+import { NearRelief } from "./NearRelief.js"
 import { RailwayCuttings } from "../RailwayCuttings.js"
 import type { Mesh, MeshLambertMaterial } from "three"
 import type { GeoBounds } from "./GeoBounds.js"
@@ -41,6 +42,8 @@ export class RollingTerrain {
   static join(previous: Mesh, next: Mesh): boolean {
     const a = this.grids.get(previous), b = this.grids.get(next)
     if (!a || !b || a.radius !== b.radius) return false
+    // A window lies on whole cells of its own patch, which moving the lattice would carry off from under it.
+    if (NearRelief.of(next)) return false
     const offset = geoToLocalMeters(a.lat, a.lng, b.lat, b.lng)
     if (Math.hypot(offset.x, offset.z) > b.radius / 2) return false
     const old = RailwayCuttings.sourcePosition(previous)

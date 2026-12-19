@@ -552,7 +552,8 @@ const PROVIDERS = Object.values(import.meta.glob([
 const PROVIDERS_TEXTS = new Set([
   ...PROVIDERS.flatMap(source => [...source.matchAll(/"((?:[^"\\]|\\.)*)"/g)].map(match => match[1])),
   // The surroundings source made of two others, which the editor declares itself: a provider's name and credit like the others.
-  "IGN BD TOPO / OpenStreetMap", "© IGN, BD TOPO (Licence Ouverte 2.0) in France; © OpenStreetMap contributors (ODbL) elsewhere"
+  "IGN BD TOPO / OpenStreetMap", "© IGN, BD TOPO (Licence Ouverte 2.0) in France; © OpenStreetMap contributors (ODbL) elsewhere",
+  "Registre parcellaire graphique (France, 2010-2024)", "© ASP and IGN, Registre parcellaire graphique (Licence Ouverte 2.0)"
 ])
 
 /** Words that are no words to translate: the project's name, units, an example of an id, the time zones' names (see Intl). */

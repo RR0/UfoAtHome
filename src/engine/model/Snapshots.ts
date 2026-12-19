@@ -18,13 +18,14 @@ export interface WoodlandGrid {
  * - relief: the ground's height, as the elevation source answered for each patch of ground the scene builds;
  * - imagery: the photograph of the ground draped over it, as the tiles the imagery source served;
  * - roads, water, railways: the ways, rivers and tracks laid on each patch;
+ * - crops: the fields of each patch, with what a register says grew on them the year of the observation;
  * - upperAir: the air at the levels the aircraft fly at, which decides their trails;
  * - map: the photograph under the observer map, as the tiles the imagery source served for the ground the map is fitted to.
  *
  * What is not here is written already, in the recording itself: the weather (weatherTrack), the scenery (decor), the place, the time zone and
  * the light pollution are looked up while the recording is made, and written into it.
  */
-export type SnapshotGroupName = "relief" | "imagery" | "roads" | "water" | "railways" | "upperAir" | "map"
+export type SnapshotGroupName = "relief" | "imagery" | "roads" | "water" | "railways" | "crops" | "upperAir" | "map"
 
 /** The groups laid on a patch of ground. */
 export type SnapshotTerrainGroupName = Exclude<SnapshotGroupName, "upperAir" | "map">
@@ -86,6 +87,7 @@ export interface Snapshots {
   roads?: Snapshot
   water?: Snapshot
   railways?: Snapshot
+  crops?: Snapshot
   upperAir?: Snapshot
   map?: Snapshot
   /**
@@ -198,9 +200,9 @@ export type HeldGroup = Snapshot & { src: string }
 
 /** What can be asked of a recording's snapshots, group by group. */
 export class SnapshotGroups {
-  static readonly NAMES: readonly SnapshotGroupName[] = ["relief", "imagery", "roads", "water", "railways", "upperAir", "map"]
+  static readonly NAMES: readonly SnapshotGroupName[] = ["relief", "imagery", "roads", "water", "railways", "crops", "upperAir", "map"]
   /** Those laid on a patch of ground, and therefore taken for each patch the scene builds. */
-  static readonly TERRAIN: readonly SnapshotTerrainGroupName[] = ["relief", "imagery", "roads", "water", "railways"]
+  static readonly TERRAIN: readonly SnapshotTerrainGroupName[] = ["relief", "imagery", "roads", "water", "railways", "crops"]
 
   /** The group as the scene reads it: its annex, or undefined when it is asked for live (no annex, `live`, or a `refresh` asked). */
   static held(data: Snapshots | undefined, name: SnapshotGroupName): HeldGroup | undefined {

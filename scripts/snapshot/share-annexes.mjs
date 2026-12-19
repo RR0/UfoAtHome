@@ -37,7 +37,7 @@ const hashOf = name => {
   if (name.endsWith(".zip")) {
     const entries = execFileSync("unzip", ["-Z1", file], { encoding: "utf8" }).split("\n").filter(Boolean).sort()
     for (const entry of entries) hash.update(entry).update(execFileSync("unzip", ["-p", file, entry], { maxBuffer: 1 << 30 }))
-  } else if (/\.(roads|water|railways)\.json$/.test(name)) {
+  } else if (/\.(roads|water|railways|crops)\.json$/.test(name)) {
     // What a vector annex holds, not how it was written: the same patches with the same items, whatever order Overpass gave them in. A
     // case's readings stand where its account stands, and its roads, water and railways are the account's (an invariant of the place).
     const annex = JSON.parse(readFileSync(file, "utf8"))
@@ -79,7 +79,7 @@ const hashes = new Map()
 const hashed = src => hashes.get(src) ?? hashes.set(src, hashOf(src)).get(src)
 // The same holding is one annex within one case and one group only: never another case's, never water taken for railways because both are empty.
 const keyOf = ({ name, group, src }) => `${caseKey(name)}|${group}|${hashed(src)}`
-const EXT = { relief: "relief.zip", imagery: "imagery.zip", map: "map.zip", roads: "roads.json", water: "water.json", railways: "railways.json", decor: "decor.json", upperAir: "upper-air.json" }
+const EXT = { relief: "relief.zip", imagery: "imagery.zip", map: "map.zip", roads: "roads.json", water: "water.json", railways: "railways.json", crops: "crops.json", decor: "decor.json", upperAir: "upper-air.json" }
 /** Whether an annex is of the group that names it: only such a one is kept for others to point at. */
 const ownGroup = ({ group, src }) => EXT[group] === undefined || src.endsWith(`.${EXT[group]}`)
 for (const entry of [...named].filter(ownGroup).sort((a, b) => rank(a) - rank(b))) {

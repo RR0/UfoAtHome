@@ -211,6 +211,7 @@ export interface SightingEditorMessages extends SectionFoldMessages, TimelineTra
   snapshotRoads: string
   snapshotWater: string
   snapshotRailways: string
+  snapshotCrops: string
   snapshotUpperAir: string
   snapshotMap: string
   /** The recording itself, first in the Files group's picker. */

@@ -156,6 +156,7 @@ export const sceneNames_en = {
     metreGauge: "metre gauge",
     distance: "{distance} away"
   },
+  cropsAssumed: "fields of the register; their height and colour are assumed from the date",
   credits: "Credits",
   notAVideo: "This is not a video",
   isASimulation: "It is a real-time simulation."

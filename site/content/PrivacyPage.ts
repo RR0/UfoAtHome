@@ -73,10 +73,10 @@ export class PrivacyPage implements SitePage {
       name: "IGN Géoplateforme", host: "data.geopf.fr",
       where: { en: "France", fr: "France", es: "Francia", it: "Francia" },
       why: {
-        en: "Relief, aerial photograph, LiDAR HD surroundings and map vectors of France.",
-        fr: "Relief, photographie aérienne, décor LiDAR HD et vecteurs cartographiques de la France.",
-        es: "Relieve, fotografía aérea, entorno LiDAR HD y vectores cartográficos de Francia.",
-        it: "Rilievo, fotografia aerea, ambiente LiDAR HD e vettori cartografici della Francia."
+        en: "Relief, aerial photograph, LiDAR HD surroundings, map vectors and field crops of France.",
+        fr: "Relief, photographie aérienne, décor LiDAR HD, vecteurs cartographiques et cultures des champs de France.",
+        es: "Relieve, fotografía aérea, entorno LiDAR HD, vectores cartográficos y cultivos de los campos de Francia.",
+        it: "Rilievo, fotografia aerea, ambiente LiDAR HD, vettori cartografici e colture dei campi della Francia."
       }
     },
     {

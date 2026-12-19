@@ -12,7 +12,7 @@ import { VectorAnnex, type VectorAnnexData } from "../../src/render3d/terrain/sn
 const folder = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "public", "demo-data")
 let before = 0
 let after = 0
-for (const name of readdirSync(folder).filter(file => /\.(roads|water|railways)\.json$/.test(file)).sort()) {
+for (const name of readdirSync(folder).filter(file => /\.(roads|water|railways|crops)\.json$/.test(file)).sort()) {
   const file = path.join(folder, name)
   const text = readFileSync(file, "utf8")
   const annex = JSON.parse(text) as VectorAnnexData<unknown>

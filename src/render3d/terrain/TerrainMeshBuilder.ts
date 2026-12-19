@@ -1,5 +1,6 @@
 // Named imports only — see SceneRenderer.ts's own top-of-file comment on why (tree-shaking).
 import { TerrainCoverage } from "./TerrainCoverage.js"
+import { NearRelief } from "./NearRelief.js"
 import { RollingTerrain } from "./RollingTerrain.js"
 import { GrassDetail } from "./GrassDetail.js"
 import { addMicrorelief } from "./TerrainMicrorelief.js"
@@ -101,6 +102,9 @@ export interface TerrainBuildResult {
  */
 const WATER_WAIT_MS = 1500
 
+/** How long a patch waits for the fine ground round its centre, ms, once its own is in hand: past it the patch is the ground every patch was. */
+const NEAR_WAIT_MS = 2500
+
 /** The square of ground a patch of `radiusM` covers, centred on the observer — also what anything
  * else laid over that same ground has to ask for (see RoadProvider). */
 export function boundsAroundObserver(observerLat: number, observerLng: number, radiusM: number): GeoBounds {
@@ -159,8 +163,12 @@ export async function buildTerrainMesh(
     console.warn("Water unavailable, drawing none:", error)
     return [] as WaterSurface[]
   })
+  // Asked as soon as the patch's own lattice is known, while the photograph is still on its way.
+  const elevationAsked = providers.elevation.getElevationGrid(bounds, resolution, hints)
+  const nearAsked = ring ? undefined : elevationAsked.then(grid => NearRelief.ask(providers.elevation, grid, bounds, radiusM, hints, NEAR_WAIT_MS))
+  nearAsked?.catch(() => undefined)
   const [elevationGrid, imageryTexture] = await Promise.all([
-    providers.elevation.getElevationGrid(bounds, resolution, hints),
+    elevationAsked,
     providers.imagery.getImageryTexture(bounds, { width: IMAGERY_RESOLUTION, height: IMAGERY_RESOLUTION })
   ])
   let waitTimer: ReturnType<typeof setTimeout> | undefined
@@ -168,13 +176,17 @@ export async function buildTerrainMesh(
     ? await Promise.race([waterAsked, new Promise<undefined>(resolve => { waitTimer = setTimeout(() => resolve(undefined), WATER_WAIT_MS) })])
     : undefined
   clearTimeout(waitTimer)
+  const near = await nearAsked
 
   // The grid the source answered with, which is the one it asked for unless the source holds a finer ground.
   if (elevationGrid.width !== elevationGrid.height || elevationGrid.width < 3 || elevationGrid.heights.length !== elevationGrid.width * elevationGrid.height) {
     throw new Error("The ground came as a grid that is not square")
   }
   ElevationGaps.fill(elevationGrid.heights, elevationGrid.width)
-  if (water && water.length > 0) WaterBeds.flatten(elevationGrid, water, hints?.route)
+  if (water && water.length > 0) {
+    WaterBeds.flatten(elevationGrid, water, hints?.route)
+    if (near) WaterBeds.flatten(near.grid, water, hints?.route)
+  }
   const gridSize = elevationGrid.width
   const segments = gridSize - 1
   const centerIndex = Math.floor(gridSize / 2)
@@ -309,6 +321,10 @@ export async function buildTerrainMesh(
   AerialFog.ground(material, Math.abs(imageryWestEast) / IMAGERY_RESOLUTION)
 
   const mesh = new Mesh(geometry, material)
+  if (near && Number.isFinite(centreElevation)) {
+    ElevationGaps.fill(near.grid.heights, near.grid.width)
+    NearRelief.install(mesh, near.window, near.grid, centreElevation, TERRAIN_BASE_Y + TERRAIN_Y_OFFSET)
+  }
   // A ring is too far for a shadow of the scene to fall on it, and too coarse to cast one worth its map.
   TerrainCoverage.register(mesh, radiusM)
   mesh.receiveShadow = !ring

@@ -41,6 +41,8 @@ export class IgnMntElevationProvider implements ElevationProvider {
   /** In the order they are tried: the laser's bare earth, then the older survey's grid. */
   static readonly LAYERS = ["IGNF_LIDAR-HD_MNT_ELEVATION.ELEVATIONGRIDCOVERAGE.LAMB93", "ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES"]
   private static readonly METRES_PER_PIXEL = 4
+  /** Of the near ground: the survey's own. */
+  private static readonly NEAR_METRES_PER_PIXEL = 1
   private static readonly METRES_PER_DEGREE = 111320
   private static readonly CLASS_LAYER = "IGNF_LIDAR-HD_CLASS"
   private static readonly SURFACE_LAYER = "IGNF_LIDAR-HD_MNS_ELEVATION.ELEVATIONGRIDCOVERAGE.LAMB93"
@@ -88,12 +90,24 @@ export class IgnMntElevationProvider implements ElevationProvider {
     this.geoplatform = new IgnGeoplatform({ fetchImpl: this.fetchImpl, wmsEndpoint: this.wms, wfsEndpoint: options.wfsEndpoint })
   }
 
-  async getElevationGrid(bounds: GeoBounds, resolution: { width: number, height: number }, hints?: ElevationHints): Promise<ElevationGrid> {
+  getElevationGrid(bounds: GeoBounds, resolution: { width: number, height: number }, hints?: ElevationHints): Promise<ElevationGrid> {
+    return this.grid(bounds, resolution, IgnMntElevationProvider.METRES_PER_PIXEL, hints, true)
+  }
+
+  /** The same survey read at its own metre, at exactly the vertices asked: the ground at the observer's feet. */
+  async getNearGrid(bounds: GeoBounds, resolution: { width: number, height: number }, hints?: ElevationHints): Promise<ElevationGrid | undefined> {
+    if (!IgnGeoplatform.covers((bounds.south + bounds.north) / 2, (bounds.west + bounds.east) / 2)) return undefined
+    return this.grid(bounds, resolution, IgnMntElevationProvider.NEAR_METRES_PER_PIXEL, hints, false)
+  }
+
+  /** `refine`, for the grid to be as fine as the picture allows rather than the one asked (see finer). */
+  private async grid(bounds: GeoBounds, resolution: { width: number, height: number }, finestM: number, hints: ElevationHints | undefined,
+                     refine: boolean): Promise<ElevationGrid> {
     const centre = { lat: (bounds.south + bounds.north) / 2, lng: (bounds.west + bounds.east) / 2 }
     if (!IgnGeoplatform.covers(centre.lat, centre.lng)) throw new Error("The IGN's relief covers France only")
     const widthM = Math.abs(geoToLocalMeters(centre.lat, bounds.east, centre.lat, bounds.west).x)
     const heightM = Math.abs(geoToLocalMeters(bounds.north, centre.lng, bounds.south, centre.lng).z)
-    resolution = this.finer(resolution, widthM, heightM)
+    if (refine) resolution = this.finer(resolution, widthM, heightM)
     const spacingM = { x: widthM / Math.max(1, resolution.width - 1), y: heightM / Math.max(1, resolution.height - 1) }
     // The picture reaches past the square by the width of the window a vertex is averaged over, so that the vertices on the edge have all of theirs.
     const marginM = { x: Math.min(spacingM.x, this.maxWindowM), y: Math.min(spacingM.y, this.maxWindowM) }
@@ -103,7 +117,7 @@ export class IgnMntElevationProvider implements ElevationProvider {
       east: bounds.east + marginM.x / (IgnMntElevationProvider.METRES_PER_DEGREE * Math.cos(centre.lat * Math.PI / 180))
     }
     const pixels = (extentM: number): number => Math.min(IgnMntElevationProvider.MAX_PIXELS,
-      Math.max(IgnMntElevationProvider.MIN_PIXELS, Math.ceil(extentM / IgnMntElevationProvider.METRES_PER_PIXEL)))
+      Math.max(IgnMntElevationProvider.MIN_PIXELS, Math.ceil(extentM / finestM)))
     const size = { width: pixels(widthM + 2 * marginM.x), height: pixels(heightM + 2 * marginM.y) }
     const metresPerPixel = { x: (widthM + 2 * marginM.x) / size.width, y: (heightM + 2 * marginM.y) / size.height }
     let failure: unknown = new Error("No layer of the IGN's relief answered")

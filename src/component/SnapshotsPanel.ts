@@ -572,7 +572,7 @@ export class SnapshotsPanel {
   groupName(name: SnapshotGroupName): string {
     const names: Record<SnapshotGroupName, string> = {
       relief: this.messages.snapshotRelief, imagery: this.messages.snapshotImagery, roads: this.messages.snapshotRoads,
-      water: this.messages.snapshotWater, railways: this.messages.snapshotRailways, upperAir: this.messages.snapshotUpperAir, map: this.messages.snapshotMap
+      water: this.messages.snapshotWater, railways: this.messages.snapshotRailways, crops: this.messages.snapshotCrops, upperAir: this.messages.snapshotUpperAir, map: this.messages.snapshotMap
     }
     return names[name]
   }

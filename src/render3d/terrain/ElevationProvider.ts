@@ -20,6 +20,11 @@ export interface ElevationProvider {
    * TerrainMeshBuilder), so the grid's own width and height are what count, never the ones asked.
    */
   getElevationGrid(bounds: GeoBounds, resolution: { width: number; height: number }, hints?: ElevationHints): Promise<ElevationGrid>
+  /**
+   * The ground of a small square (a hundred metres or so) at exactly `resolution`, where the source knows it to the metre or two: undefined where it does
+   * not, rather than its coarser heights interpolated. A source with no such ground anywhere leaves this out. See NearRelief.
+   */
+  getNearGrid?(bounds: GeoBounds, resolution: { width: number; height: number }, hints?: ElevationHints): Promise<ElevationGrid | undefined>
 }
 
 /** What the scene can tell a source about who is going to stand on the ground it answers with. A source may ignore all of it. */

@@ -2435,6 +2435,16 @@ export class SceneElement extends HTMLElement {
     return this.sceneRenderer.currentRailwayAttribution
   }
 
+  /** The crops' credit (see SceneRenderer.currentCropAttribution). */
+  get currentCropAttribution(): string | undefined {
+    return this.sceneRenderer.currentCropAttribution
+  }
+
+  /** What the crops' credit adds in the reader's language: what the register does not say and the scene supposes. */
+  get cropsAssumed(): string {
+    return this.naming.names.cropsAssumed
+  }
+
   /** Relays a change of terrain source through to the renderer — see its setTerrainProviders.
    * Same "expose the nested renderer to a composing wrapper" arrangement as the getters above. */
   setTerrainProviders(providers: TerrainProviders): void {
