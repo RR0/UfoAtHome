@@ -282,12 +282,13 @@ export class CaseSession {
     if (!fresh && CaseSession.sealed(track.event)) return
     // In the one version of the format this reads, or refused (see FormatVersion).
     recording = FormatVersion.recording(recording)
+    const useRecordingTitle = track.event.title === undefined || (!fresh && !track.recording)
     track.recording = recording
     if (fresh) track.loaded = JSON.stringify(recording)
-    // What a reading is called is what its own interpretation says: the case's event follows it.
+    // The inline case title takes precedence over the title embedded in an existing recording.
     // As a reader of the file has it: the interpretation may say on what it rests as a whole, its title then being under `value`.
     const title = track.kind === "reading" && recording.interpretation !== undefined ? Provenance.strip(Provenance.within(recording.interpretation).title).recording : undefined
-    if (title !== undefined) track.event.title = title
+    if (useRecordingTitle && title !== undefined) track.event.title = title
   }
 
   /**
@@ -429,16 +430,57 @@ export class CaseSession {
     return CaseFile.problems(this.json, this.tracks.map(track => track.recording?.id).filter((id): id is string => id !== undefined))
   }
 
+  /** Prefer the time stated in the case, falling back to the observation's own scene time. */
+  static observationTime(account: CaseTrack): string | undefined {
+    const time = account.recording?.time
+    const value = time && Provenance.within(time)
+    return account.event.time || (typeof value === "string" ? value.replace(/^(\d{4}-\d\d-\d\d)T/, "$1 ") : undefined)
+  }
+
+  /** Unpack a portable witness reading once, retaining the entire claim including its provenance. */
+  separateWitnessReading(account: CaseTrack): CaseTrack | undefined {
+    const base = account.recording
+    if (!base || account.kind !== "observer" || CaseSession.sealed(account.event) || base.tags?.includes("interpretation")) return
+    const claim = base.witnessReading ?? base.interpretation
+    if (!claim || (!base.witnessReading && !Provenance.within(claim).bodies?.length)) return
+    const observation = { ...base }
+    // A body's actions and the actions of its model parts belong with it. The reading
+    // also needs the original scene events to reproduce the gaze, lighting and timing.
+    const ids = new Set(Provenance.strip(claim).recording.bodies.map(body => body.id))
+    const events = base.events?.filter(event => !event.who || !ids.has(event.who.split("/")[0]))
+    if (events && events.length !== base.events?.length) observation.events = events
+    if (base.witnessReading) delete observation.witnessReading
+    else delete observation.interpretation
+    const changed = this.caseChanged
+    const edited = this.changed(account)
+    account.recording = observation
+    const reading = this.addReading(account, CaseSession.observationTime(account), Provenance.strip(Provenance.within(claim).title).recording ?? CaseSession.witnessTitle,
+      base.observer ? [base.observer] : undefined)
+    reading.recording!.interpretation = claim
+    if (base.events) {
+      reading.recording!.events = structuredClone(base.events)
+      if (base.observer?.id) reading.recording!.observer = { id: base.observer.id }
+    }
+    // Opening a file is not an edit. Both parts still have to be written on the first export.
+    this.caseChanged = changed
+    if (!edited) account.loaded = JSON.stringify(observation)
+    reading.loaded = JSON.stringify(reading.recording)
+    account.aside = reading.aside = true
+    return reading
+  }
+
+  static readonly witnessTitle = { fr: "Lecture du témoin", en: "Witness interpretation", it: "Interpretazione del testimone", es: "Interpretación del testigo" }
+
   /**
    * Adds a reading of an account: an event of type `sighting` marked `interpretationOf`, and a recording
    * of its own that shares the account's whole scene (place, time, pose, instrument, weather, decor, pictures)
    * and holds no body yet.
    */
-  addReading(account: CaseTrack, when: string, title?: SaidText, by?: AgentRef[]): CaseTrack {
+  addReading(account: CaseTrack, when: string | undefined, title?: SaidText, by?: AgentRef[]): CaseTrack {
     const base = account.recording
     if (!base) throw new Error("A reading is added to an account that has been loaded")
     const stem = account.event.url!.replace(/^.*\//, "").replace(/^observer-/, "").replace(/\.json$/, "")
-    const files = new Set(this.tracks.map(track => track.event.url))
+    const files = new Set(this.tracks.map(track => track.event.url?.split("/").pop()))
     const ids = new Set(this.tracks.map(track => track.recording?.id))
     // After the readings the case already has, and past any file or id that is taken.
     let number = this.tracks.filter(track => track.kind === "reading").length + 1
@@ -448,8 +490,8 @@ export class CaseSession {
     // The scene the account is in, whole: its place, time, pose, instrument, weather, decor, pictures.
     // A reading edited without them shows bodies over bare ground, and a reading is a recording of its own.
     const { id: _id, version: _version, observer: _observer, account: _account, description: _description, sources: _sources,
-      tags: _tags, timeline: _timeline, milestones: _milestones, interpretation: _interpretation, ...scene } = structuredClone(base)
-    void [_id, _version, _observer, _account, _description, _sources, _tags, _timeline, _milestones, _interpretation]
+      tags: _tags, timeline: _timeline, milestones: _milestones, interpretation: _interpretation, witnessReading: _witnessReading, ...scene } = structuredClone(base)
+    void [_id, _version, _observer, _account, _description, _sources, _tags, _timeline, _milestones, _interpretation, _witnessReading]
     const recording = {
       version: 5,
       id: `${base.id ?? stem}-interpretation-${number}`,
@@ -462,7 +504,7 @@ export class CaseSession {
       type: "event",
       eventType: "sighting",
       interpretationOf: this.ensureId(account),
-      time: when,
+      ...(when ? { time: when } : {}),
       ...(by !== undefined && by.length > 0 ? { by } : {}),
       ...(title !== undefined ? { title } : {}),
       url: directory + file

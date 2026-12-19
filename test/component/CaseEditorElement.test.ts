@@ -313,10 +313,86 @@ describe("CaseEditorElement", () => {
     expect(element.sightingEditor.readings.map(candidate => candidate.interpretation.bodies)).toEqual([[body]])
   })
 
+  it("creates a witness reading from the phenomenon panel and opens its bodies", async () => {
+    const element = await open()
+    const editor = element.sightingEditor
+    const root = editor.shadowRoot!
+    const select = root.getElementById("reconstruction") as HTMLSelectElement
+    expect(root.getElementById("reconstruction-row")!.hidden).toBe(false)
+    expect([...select.options].map(option => option.value)).toEqual(["1"])
+    expect(select.selectedIndex).toBe(-1)
+    expect(select.options[0].text).toBe("A model")
+    expect(root.querySelector("#group-shape .subgroup-tab, #account-view, #shape-tabs")).toBeNull()
+    const add = root.getElementById("add-reconstruction")!
+    expect(select.nextElementSibling).toBe(add)
+    await until(() => !!add.getAttribute("aria-label"))
+    expect(add.getAttribute("aria-label")).toBe("Add a witness interpretation")
+    add.click()
+    await until(() => editor.reading && !root.getElementById("shape-bodies")!.hidden)
+    expect(editor.reading).toBe(true)
+    expect(root.getElementById("reconstruction-row")!.hidden).toBe(true)
+    expect(root.getElementById("phenomenon-intro")!.textContent).toContain("what the witness said")
+    expect(root.getElementById("label-section-bodies")!.textContent).toBe("Bodies")
+    expect(root.getElementById("shape-bodies")!.hidden).toBe(false)
+    expect(element.sightingData.tags).toContain("interpretation")
+    expect(parts(element).select.options).toHaveLength(3)
+    await until(() => !!root.getElementById("body-add"))
+    expect(root.getElementById("body-add")).toBeTruthy()
+    await wait()
+  })
+
+  it("navigates only between the current account and its own readings", async () => {
+    const own = caseJson()
+    own.events.push({ type: "event", eventType: "sighting", interpretationOf: "another", title: "Other", url: "other.json" } as never)
+    const element = await open(undefined, own)
+    const root = element.sightingEditor.shadowRoot!
+    const select = root.getElementById("reconstruction") as HTMLSelectElement
+    expect([...select.options].map(option => option.value)).toEqual(["1"])
+    const back = root.getElementById("back-to-account")!
+    const compare = root.getElementById("account-compare") as HTMLInputElement
+    const row = root.getElementById("account-compare-row")!
+    expect(row.hidden).toBe(true)
+    await until(() => !!root.getElementById("phenomenon-intro")!.textContent)
+    expect(root.getElementById("phenomenon-intro")!.textContent).toContain("2D")
+    for (const value of ["1", ""]) {
+      if (value) {
+        select.value = value
+        select.dispatchEvent(new Event("change"))
+      } else {
+        expect(back.getAttribute("href")).toBe("#account")
+        const checked = compare.checked
+        back.click()
+        expect(compare.checked).toBe(checked)
+      }
+      await until(() => row.hidden === !value)
+      expect(row.hidden).toBe(!value)
+      expect(element.sightingData.id).toBe(value === "1" ? reading.id : account.id)
+      expect(element.sightingEditor.reading).toBe(value === "1")
+      expect(parts(element).select.options).toHaveLength(3)
+      if (value === "1") await until(() => !!root.getElementById("body-add"))
+    }
+    await wait()
+  })
+
+  it("closes a reading back to the full case list without losing its edited title", async () => {
+    const element = await open("reading.json")
+    const root = element.shadowRoot!
+    const title = root.getElementById("crumb-title")!
+    title.textContent = "Edited reading"
+    title.dispatchEvent(new Event("input"))
+    const close = root.getElementById("back-to-case")!
+    expect(close.querySelector("svg")).toBeTruthy()
+    close.click()
+    expect(root.getElementById("case-overview")!.hidden).toBe(false)
+    expect(root.getElementById("event-item")!.hidden).toBe(true)
+    expect(root.querySelector(".event-card[data-kind=reading] .event-open")!.textContent).toBe("Edited reading")
+  })
+
   it("opens on the recording the track attribute names", async () => {
     const element = await open("reading.json")
     expect(element.sightingData.id).toBe("x-1-interpretation-1")
     expect(element.sightingEditor.reading).toBe(true)
+    expect(element.sightingEditor.shadowRoot!.getElementById("reconstruction-row")!.hidden).toBe(true)
   })
 
   it("opens a recording that is not a case in a case made beside it, listing it under its own name, nothing changed", async () => {
@@ -497,7 +573,7 @@ describe("CaseEditorElement", () => {
     const root = element.shadowRoot!
     parts(element).add.click()
     expect((root.getElementById("row-observer") as HTMLElement).hidden).toBe(false)
-    expect((root.getElementById("row-title") as HTMLElement).hidden).toBe(true)
+    expect((root.getElementById("row-title") as HTMLElement).hidden).toBe(false)
     chooseAccount(element, "0")
     expect((root.getElementById("row-observer") as HTMLElement).hidden).toBe(true)
     expect((root.getElementById("row-title") as HTMLElement).hidden).toBe(false)
@@ -564,10 +640,24 @@ describe("CaseEditorElement", () => {
     const { add, select, field } = parts(element)
     add.click()
     field("observer").value = "Second Witness"
+    field("title").value = "Evening encounter"
     field("date").value = "1950-05-11"
     await submit(element)
     expect([...select.options]).toHaveLength(3)
     expect(element.sightingData.observer?.title).toBe("Second Witness")
+    const root = element.shadowRoot!
+    expect(root.getElementById("event-item")!.hidden).toBe(false)
+    const witness = root.getElementById("crumb-author")!
+    expect(root.getElementById("crumb-by")!.hidden).toBe(false)
+    expect(witness.textContent).toBe("Second Witness")
+    const identity = element.sightingEditor.shadowRoot!.getElementById("observerId")!.closest(".form-section")!
+    expect(identity.querySelector(".more-toggle")).toBeNull()
+    expect(root.getElementById("crumb-title")!.textContent).toBe("Evening encounter")
+    witness.textContent = "Another Witness"
+    witness.dispatchEvent(new Event("input"))
+    expect(root.getElementById("crumb-title")!.textContent).toBe("Evening encounter")
+    expect(element.caseSession!.tracks.at(-1)!.recording!.observer?.title).toBe("Another Witness")
+    expect(element.caseSession!.tracks.at(-1)!.event.by).toBeUndefined()
     const event = element.caseSession!.json.events!.at(-1)!
     expect(event.eventType).toBe("sighting")
     expect(event.interpretationOf).toBeUndefined()
@@ -831,7 +921,7 @@ describe("CaseEditorElement's events", () => {
 
   it("offers an account by its title alone and an interview as 'Interview of', the witness it names", async () => {
     const element = await open(undefined, interviewed())
-    expect([...parts(element).select.options].map(option => option.textContent)).toEqual(["An account", "Interview of An account"])
+    expect([...parts(element).select.options].map(option => option.textContent)).toEqual(["An account", "Interview of Witness"])
   })
 
   it("tells apart the interviews of a witness heard more than once, by their own titles", async () => {
@@ -840,7 +930,7 @@ describe("CaseEditorElement's events", () => {
     const element = await open(undefined, twice)
     await wait()
     expect([...parts(element).select.options].map(option => option.textContent))
-      .toEqual(["An account", "Interview of An account (Video interview)", "Interview of An account (Letter)"])
+      .toEqual(["An account", "Interview of Witness (Video interview)", "Interview of Witness (Letter)"])
   })
 
   const withPassages = () => {
@@ -869,7 +959,7 @@ describe("CaseEditorElement's events", () => {
     // The quotation is the link, and names the interview it is from.
     expect(items[0].querySelectorAll("button")).toHaveLength(2)
     expect(items[0].querySelector(".excerpt")!.textContent).toContain("It reached the zenith at once.")
-    expect((items[0].querySelector(".excerpt") as HTMLElement).title).toBe("Reported in Interview of An account")
+    expect((items[0].querySelector(".excerpt") as HTMLElement).title).toBe("Reported in Interview of Witness")
     const seek = vi.fn()
     ;(element as unknown as { editor: { seekTo: (t: number) => void } }).editor.seekTo = seek
     items[0].querySelector<HTMLButtonElement>(".at")!.click()
@@ -904,7 +994,7 @@ describe("CaseEditorElement's events", () => {
     const interviews = editor.valueSources()!.choices.interviews!
     // The one interview of the case, which needs no id in what is written (see SaidIn.interview), and both of its turns of speech: the
     // editor of a recording knows none of this on its own.
-    expect(interviews.map(interview => [interview.id, interview.label])).toEqual([[undefined, "Interview of An account"]])
+    expect(interviews.map(interview => [interview.id, interview.label])).toEqual([[undefined, "Interview of Witness"]])
     expect(interviews[0].segments).toEqual([
       { index: 0, label: "A. W.: It reached the zenith at once." },
       { index: 1, label: "A. W.: No ref here." }
@@ -993,12 +1083,19 @@ describe("CaseEditorElement's events", () => {
     expect(element.caseSession!.interviews[0].interviewOf).toBe("qb")
   })
 
-  it("has a button that says it adds an event, and no label before the picker", async () => {
+  it("opens a titled add dialog from a plus icon, with confirmation after cancel", async () => {
     const element = await open(undefined, interviewed())
-    expect(parts(element).add.textContent).toBe("Add an event")
-    expect(parts(element).add.title).toBe("Add an event")
+    const root = element.shadowRoot!
+    const { add } = parts(element)
+    expect(add.textContent).toBe("")
+    expect(add.getAttribute("aria-label")).toBe("Add an item")
+    add.click()
+    expect(root.getElementById("dialog-title")!.hidden).toBe(false)
+    expect(root.getElementById("dialog-title")!.textContent).toBe("Add an item to the case")
+    expect(root.getElementById("cancel")!.nextElementSibling).toBe(root.getElementById("ok"))
+    expect(parts(element).add.title).toBe("Add an item")
     expect(element.shadowRoot!.getElementById("label-recording")).toBeNull()
-    expect(parts(element).select.getAttribute("aria-label")).toBe("Event")
+    expect(parts(element).select.getAttribute("aria-label")).toBe("Item")
   })
 
   it("opens on the case, its events listed in the order of time, and an event in place of the list", async () => {
@@ -1093,7 +1190,7 @@ describe("CaseEditorElement's events", () => {
     expect(cards.map(card => card.querySelector(".event-open")!.textContent)).toEqual(["An account", "Undated", "A model"])
     // Every event on the same footing, in the order of time: a reading is no longer drawn inside the account it reads, it names it.
     expect(cards.map(card => card.dataset.kind)).toEqual(["observation", "reading", "reading"])
-    expect(cards[1].querySelector(".event-links")!.textContent).toContain("Reading of An account")
+    expect(cards[1].querySelector(".event-links")!.textContent).toContain("of An account")
     const undated = cards[1]
     // It fails only against a supposition, and could not be tested on one point: not settled, orange.
     expect(undated.dataset.verdict).toBe("unsettled")
@@ -1117,24 +1214,28 @@ describe("CaseEditorElement's events", () => {
     await wait(80)
     const root = element.shadowRoot!
     const card = () => [...root.querySelectorAll<HTMLElement>(".event-card")].find(one => one.dataset.kind === "reading")!
-    // An account says no author: its author is the witness it is the account of.
+    // The account names its witness and the reading names its author.
     expect([...root.querySelectorAll<HTMLElement>(".event-card")].find(one => one.dataset.kind === "observation")!
-      .querySelector(".event-links")!.textContent).not.toContain(" by ")
-    expect(card().querySelector(".event-links")!.textContent).toContain("Reading of An account after CousynAntoine")
+      .querySelector(".event-links")!.textContent).toContain("by Witness")
+    expect(card().querySelector(".event-links")!.textContent).toContain("of An account by CousynAntoine")
     card().querySelector<HTMLButtonElement>(".event-open")!.click()
     await wait()
-    const author = parts(element).field("event-author")
-    expect(root.getElementById("row-event-author")!.hidden).toBe(false)
-    expect(author.value).toBe("CousynAntoine")
+    const author = root.getElementById("crumb-author")!
+    expect(root.getElementById("row-event-author")!.hidden).toBe(true)
+    expect(root.getElementById("crumb-by")!.hidden).toBe(false)
+    expect(root.getElementById("crumb-by-label")!.textContent).toBe("by")
+    expect(author.getAttribute("contenteditable")).toBe("plaintext-only")
+    expect(author.textContent).toBe("CousynAntoine")
+    expect(element.sightingEditor.shadowRoot!.getElementById("phenomenon-intro")!.textContent).toContain("CousynAntoine")
     // A second author, the first one untouched: it stays the entry of RR0 it named, the new one is a name.
-    author.value = "CousynAntoine, GEIPAN"
+    author.textContent = "CousynAntoine, GEIPAN"
     author.dispatchEvent(new Event("input", { bubbles: true }))
     await wait()
     const written = JSON.parse(element.caseSession!.files(false)[0].content).events[1]
     expect(written.by).toEqual([{ people: "CousynAntoine" }, { title: "GEIPAN" }])
     // The reading's own recording says it too, so that it stands alone when it is shared on its own.
     expect(element.caseSession!.tracks[1].recording!.interpretation!.by).toEqual(written.by)
-    expect(card().querySelector(".event-links")!.textContent).toContain("after CousynAntoine and GEIPAN")
+    expect(card().querySelector(".event-links")!.textContent).toContain("by CousynAntoine and GEIPAN")
   })
 
   it("writes the author of a reading that says on what its interpretation rests as a whole under `value`, where its file is read", async () => {
@@ -1149,8 +1250,8 @@ describe("CaseEditorElement's events", () => {
     const root = element.shadowRoot!
     ;[...root.querySelectorAll<HTMLElement>(".event-card")].find(one => one.dataset.kind === "reading")!.querySelector<HTMLButtonElement>(".event-open")!.click()
     await wait()
-    const author = parts(element).field("event-author")
-    author.value = "GEIPAN"
+    const author = root.getElementById("crumb-author")!
+    author.textContent = "GEIPAN"
     author.dispatchEvent(new Event("input", { bubbles: true }))
     await wait()
     const interpretation = element.caseSession!.tracks[1].recording!.interpretation as unknown as Record<string, unknown>
@@ -1213,7 +1314,12 @@ describe("CaseEditorElement's events", () => {
       search.dispatchEvent(new Event("input"))
       await wait()
     }
-    expect(search.placeholder).toBe("Search the events")
+    expect(search.placeholder).toBe("Search the items")
+    expect(search.hidden).toBe(false)
+    const head = root.querySelector(".events-head")!
+    expect(head.firstElementChild).toBe(search)
+    expect(head.querySelectorAll("button")).toHaveLength(2)
+    expect(head.nextElementSibling).toBe(root.getElementById("event-filter"))
     await type("MODEL")
     expect(shown()).toEqual(["reading"])
     await type("nothing like it")
@@ -1357,7 +1463,7 @@ describe("CaseEditorElement's events", () => {
     const card = () => root.querySelector<HTMLElement>(".event-card")!
     const session = element.caseSession!
     const track = session.tracks[0]
-    expect(card().querySelector<HTMLButtonElement>(".event-freeze")!.title).toBe("Freeze this event, so that work resting on it stays true")
+    expect(card().querySelector<HTMLButtonElement>(".event-freeze")!.title).toBe("Freeze this item, so that work resting on it stays true")
     card().querySelector<HTMLButtonElement>(".event-freeze")!.click()
     await wait()
     // Written in the case, so that the freezing outlives the session.
@@ -1393,6 +1499,11 @@ describe("CaseEditorElement's events", () => {
     const dialog = root.getElementById("dialog") as HTMLDialogElement
     expect(dialog.open).toBe(true)
     expect(dialog.classList.contains("anchored")).toBe(true)
+    const anchor = root.querySelector(".event-delete[data-dialog-anchor]")!
+    expect(anchor).toBeTruthy()
+    expect(anchor.nextElementSibling?.classList.contains("event-more")).toBe(true)
+    root.getElementById("cancel")!.click()
+    expect(root.querySelector("[data-dialog-anchor]")).toBeNull()
   })
 
   it("offers Save only when the case is not saved, and says nothing else of it in its header", async () => {

@@ -565,8 +565,8 @@ export class SightingEditorElement extends HTMLElement {
   private readonly timeStartLabel: HTMLElement
   private readonly timeEndLabel: HTMLElement
   private readonly durationInput: HTMLInputElement
-  /** Which way the account is drawn and edited: its shapes (2D) or its bodies (3D) — see syncBodiesShown. */
-  private readonly accountViewSelect: HTMLSelectElement
+  private portableReading = false
+  private showsBodies = false
   /** Whether the bodies are drawn with the shapes beside them as outlines (see syncBodiesShown). */
   private readonly accountCompareInput: HTMLInputElement
   /** The duration, exact or as stated: its number always holds the length the simulation is played at. */
@@ -904,20 +904,62 @@ export class SightingEditorElement extends HTMLElement {
   private readonly labelTags: HTMLElement
   private readonly wholeKeyframesInput: HTMLInputElement
   private readonly labelImportFile: HTMLElement
-  /**
-   * Set by whoever holds this recording as a reading of another (see CaseEditorElement): it has no
-   * shape of its own, and its bodies are all there is to see, even while the Shapes part is open.
-   */
+  /** Supply the source observation when editing a reading. Omit it for an observation. */
+  set readingOf(account: SightingRecordingJson | undefined) {
+    this.sceneElement.comparisonTimeline = account ? fromSightingJson(account).timeline : undefined
+    this.portableReading = false
+    this.syncCanvasMode()
+  }
+
   get reading(): boolean {
-    return this.isReading
+    return this.sceneElement.comparisonTimeline !== undefined
   }
 
-  set reading(reading: boolean) {
-    this.isReading = reading
-    this.syncBodiesShown()
+  private navigation?: { labels: string[], witness: boolean, author: string, choose: (index?: number) => void }
+
+  /** Only a case can navigate to a sibling recording or create one. Index zero is the account. */
+  set reconstructionChoices(choices: typeof this.navigation) {
+    this.navigation = choices
+    this.refreshReconstructions()
   }
 
-  private isReading = false
+  private refreshReconstructions(): void {
+    const row = this.shadow.getElementById("reconstruction-row")!
+    const select = this.shadow.getElementById("reconstruction") as HTMLSelectElement
+    const choices = this.navigation
+    row.hidden = !choices || this.showsBodies
+    this.shadow.getElementById("label-reconstruction")!.textContent = this.messages.reconstructions
+    const add = this.shadow.getElementById("add-reconstruction")!
+    add.title = this.messages.addWitnessReading
+    add.setAttribute("aria-label", this.messages.addWitnessReading)
+    select.replaceChildren()
+    select.disabled = !choices?.labels.length
+    if (choices && !this.showsBodies) {
+      choices.labels.forEach((label, index) => select.add(new Option(label, String(index + 1))))
+      select.selectedIndex = -1
+    }
+    const m = this.messages
+    const witness = choices?.witness ?? this.ufoElement.sighting.hasWitnessReading
+    this.shadow.getElementById("phenomenon-intro")!.textContent = !this.showsBodies ? m.accountIntro
+      : witness ? m.witnessIntro : choices?.author ? m.authorIntro.replace("{author}", () => choices.author) : m.readingIntro
+    const compare = this.shadow.getElementById("account-compare-row")!
+    const back = this.shadow.getElementById("back-to-account")!
+    const linked = this.reading && !!choices
+    const shapes = this.sceneElement.comparisonTimeline ?? this.ufoElement.sighting.timeline
+    compare.hidden = !this.showsBodies || (!linked && !shapes.sourceIds.length)
+    this.accountCompareInput.disabled = !shapes.sourceIds.length
+    this.shadow.getElementById("compare-prefix")!.textContent = m.comparePrefix
+    back.textContent = m.accountLink
+    if (linked) back.setAttribute("href", "#account")
+    else back.removeAttribute("href")
+    row.parentElement!.hidden = row.hidden && compare.hidden
+  }
+
+  openBodies(): void {
+    // Older self-contained recordings may already hold bodies alongside their shapes.
+    if (!this.navigation && !this.reading && this.ufoElement.sighting.interpretation?.bodies.length) this.portableReading = true
+    this.revealShapePanel()
+  }
 
   /** The fields of the values a recording names by path (see ReadingFinding.path): what a reading may only move within what is known. */
   private static readonly FIELDS_OF_PATH: Record<string, readonly string[]> = {
@@ -985,8 +1027,6 @@ export class SightingEditorElement extends HTMLElement {
 
   /** The fields markBeyondKnown marked, each with the title it had before. */
   private markedBeyondKnown: { field: HTMLElement, title: string | null }[] = []
-  /** The shapes a body of this recording can stand for when they are not its own: those of the account it reads. */
-  accountShapeIds?: readonly string[]
   private readonly labelNarrativeSource: HTMLElement
   private readonly groupTabs: HTMLButtonElement[]
   private readonly groupPanels: HTMLElement[]
@@ -1021,8 +1061,6 @@ export class SightingEditorElement extends HTMLElement {
   private readonly labelWindSpeed: HTMLElement
   private readonly labelStorm: HTMLElement
   private readonly labelCloudsGroup: HTMLElement
-  private readonly labelShapesSubgroup: HTMLElement
-  private readonly labelBodiesSubgroup: HTMLElement
   private readonly labelPrecipitationGroup: HTMLElement
   private readonly labelWindGroup: HTMLElement
   /** The handles of a group's own parts (the weather's clouds, precipitation and wind) — a strip
@@ -1519,7 +1557,6 @@ export class SightingEditorElement extends HTMLElement {
         this.switchTimeDisplay()
       })
     }
-    this.accountViewSelect = this.shadow.getElementById("account-view") as HTMLSelectElement
     this.accountCompareInput = this.shadow.getElementById("account-compare") as HTMLInputElement
     this.durationElement = this.shadow.querySelector<DurationInputElement>(DURATION_INPUT_ELEMENT_NAME)!
     this.durationInput = this.durationElement.input
@@ -1922,8 +1959,6 @@ export class SightingEditorElement extends HTMLElement {
     this.labelWindSpeed = this.shadow.getElementById("label-wind-speed")!
     this.labelStorm = this.shadow.getElementById("label-storm")!
     this.labelCloudsGroup = this.shadow.getElementById("label-clouds-group")!
-    this.labelShapesSubgroup = this.shadow.getElementById("label-shapes-subgroup")!
-    this.labelBodiesSubgroup = this.shadow.getElementById("label-bodies-subgroup")!
     this.labelPrecipitationGroup = this.shadow.getElementById("label-precipitation-group")!
     this.labelWindGroup = this.shadow.getElementById("label-wind-group")!
     this.aircraftFlights = new AircraftFlightsPanel(this.shadow.getElementById("aircraft-flights")!, flight => this.aimAtFlight(flight), azimuthDeg => this.naming.point(azimuthDeg))
@@ -2511,8 +2546,19 @@ export class SightingEditorElement extends HTMLElement {
       this.ufoElement.refresh()
       this.dispatchEvent(new CustomEvent("sightingchange"))
     })
-    // Choosing how the account is drawn opens the part of the Phenomenon group that edits it.
-    this.accountViewSelect.addEventListener("change", () => this.chooseAccountView(this.accountViewSelect.value === "bodies"))
+    const reconstruction = this.shadow.getElementById("reconstruction") as HTMLSelectElement
+    this.shadow.getElementById("add-reconstruction")!.addEventListener("click", () => this.navigation?.choose())
+    this.shadow.getElementById("back-to-account")!.addEventListener("click", event => {
+      event.preventDefault()
+      if (this.reading) this.navigation?.choose(0)
+    })
+    reconstruction.addEventListener("change", () => {
+      const choices = this.navigation
+      if (!choices || reconstruction.selectedIndex < 0) return
+      const index = Number(reconstruction.value)
+      reconstruction.selectedIndex = -1
+      if (index > 0) choices.choose(index)
+    })
     this.accountCompareInput.addEventListener("change", () => this.syncBodiesShown())
     this.utcOffsetInput.addEventListener("input", () => this.updateUtcOffset())
     this.timeZoneSelect.addEventListener("change", () => {
@@ -2567,6 +2613,9 @@ export class SightingEditorElement extends HTMLElement {
     ]) {
       input.addEventListener("input", () => {
         this.updateObserverMetadata()
+        if (input === this.observerTitleInput || input === this.observerFirstNamesInput || input === this.observerLastNameInput) {
+          this.dispatchEvent(new Event("observernamechange"))
+        }
         this.observerList.rename(SightingEditorElement.OBSERVER_PRINCIPAL, this.principalObserverLabel())
       })
     }
@@ -2803,6 +2852,8 @@ export class SightingEditorElement extends HTMLElement {
     this.endDrag() // an in-progress drag references the OLD timeline's shape — don't let it
     // keep writing into the newly-loaded one
     this.ufoElement.sightingData = json
+    const sighting = this.ufoElement.sighting
+    this.portableReading = !this.navigation && !this.reading && !!sighting.interpretation?.bodies.length && !sighting.timeline.sourceIds.length
     this.sceneElement.requireModules(json.modules)
     // A recording asking its scenery of its survey at every play has it asked now, and listed once it has come. Not for its own text applied
     // again (an undo, an edit of the text), which holds what came already.
@@ -2813,8 +2864,7 @@ export class SightingEditorElement extends HTMLElement {
     this.cloudEditor.reset()
     this.bodyEditor?.sync()
     this.syncModulesPanel()
-    this.syncBodiesShown()
-    if (this.isGroupIdOpen("group-shape")) this.showPhenomenonPartWithContent()
+    this.syncCanvasMode()
     this.eventsPanel.render()
     this.phenomenonEventsPanel.render()
     this.bodiesEventsPanel.render()
@@ -3430,7 +3480,7 @@ export class SightingEditorElement extends HTMLElement {
       this.sceneElement.documentUrl = undefined
       this.sightingData = json
       this.refreshEditorHead()
-      this.dispatchEvent(new CustomEvent("recordingloaded", { bubbles: true, composed: true }))
+      this.dispatchEvent(new CustomEvent("recordingloaded", { detail: json, bubbles: true, composed: true }))
       // The recording now open came from a file, not from the address still sitting in the field.
       this.importInput.url = ""
     } catch (error) {
@@ -3482,7 +3532,7 @@ export class SightingEditorElement extends HTMLElement {
 
   /** The shapes a body can stand for: those of the account the reading on show reads, or the recording's own. */
   private bodyShapeIds(): string[] {
-    return this.accountShapeIds ? [...this.accountShapeIds] : this.ufoElement.sighting.timeline.sourceIds
+    return this.sceneElement.comparisonTimeline?.sourceIds ?? this.ufoElement.sighting.timeline.sourceIds
   }
 
   /** What the page's own relative addresses (a model, a picture) are relative to: where the recording on show lives. */
@@ -3546,7 +3596,7 @@ export class SightingEditorElement extends HTMLElement {
       // address can be copied out of the field and still work, and so the field is a valid URL.
       this.importInput.url = new URL(url, location.href).href
       this.refreshEditorHead()
-      this.dispatchEvent(new CustomEvent("recordingloaded", { bubbles: true, composed: true }))
+      this.dispatchEvent(new CustomEvent("recordingloaded", { detail: json, bubbles: true, composed: true }))
     } catch (error) {
       this.showLoadError(error)
     }
@@ -7897,7 +7947,6 @@ export class SightingEditorElement extends HTMLElement {
     // What the parts of the Sky group say they can do depends on the place, which another group may just have given; and the part open
     // is built the first time the group opens.
     if (open && tab.getAttribute("aria-controls") === "group-weather") this.syncSkyParts()
-    if (open && tab.getAttribute("aria-controls") === "group-shape") this.showPhenomenonPartWithContent()
     // The candidates read the account, the place and the time as they stand now, which another section may just have changed.
     // After the tab is drawn: the first search of a recording takes a second and more (Saint-Lô 1.4 s), the tab showing meanwhile.
     if (open && tab.getAttribute("aria-controls") === "group-observation") requestAnimationFrame(() => setTimeout(() => this.candidatesView?.refresh(), 0))
@@ -8703,10 +8752,10 @@ export class SightingEditorElement extends HTMLElement {
     }
     // The phenomenon's track is what the account is drawn as: its shapes, or its bodies.
     const phenomenon: TimelineTrack = this.showsBodies
-      ? { id: "bodies", label: m.bodiesTrack, color: "#f5c451", ...this.eventMarks("bodies"), open: () => this.chooseAccountView(true),
+      ? { id: "bodies", label: m.bodiesTrack, color: "#f5c451", ...this.eventMarks("bodies"), open: () => this.openBodies(),
           selected: this.pickedEvent(this.bodiesEventsPanel), select: id => this.pickEvent(Number(id)),
           // The body keyframed is the one shown in its section: opened first when it is not yet.
-          add: () => this.bodyEditor ? edit(() => this.bodyEditor!.keyframeHere())() : this.chooseAccountView(true) }
+          add: () => this.bodyEditor ? edit(() => this.bodyEditor!.keyframeHere())() : this.openBodies() }
       : { id: "shapes", label: m.shapesTrack, color: "#f5c451", ...this.eventMarks("phenomenon"), open: () => this.revealShapePanel(),
           selected: this.pickedEvent(this.phenomenonEventsPanel), select: id => this.pickEvent(Number(id)),
           add: edit(() => { if (sighting.timeline.sourceIds.includes(this.currentSourceId)) this.applyAppearanceAtPlayhead(undefined, false) }) }
@@ -8792,7 +8841,7 @@ export class SightingEditorElement extends HTMLElement {
       this.revealShapePanel()
       this.phenomenonEventsPanel.pick(index)
     } else {
-      this.chooseAccountView(true)
+      this.openBodies()
       void this.loadBodyEditor().then(editor => {
         editor.show(RecordingActors.partOf(who)?.element ?? who)
         this.bodiesEventsPanel.pick(index)
@@ -8810,11 +8859,6 @@ export class SightingEditorElement extends HTMLElement {
     if (group) return this.said.read(group.title) ?? id
     const drawn = sighting.timeline.allKeyframes.map(keyframe => keyframe.shapes.find(shape => shape.sourceId === id)?.shape.title).find(title => title !== undefined)
     return UfoElement.shapeName(this.said.read(drawn), id, this.messages.shape)
-  }
-
-  /** Whether the account is drawn as its bodies (the 3D view), not its shapes. */
-  private get showsBodies(): boolean {
-    return this.accountViewSelect.value === "bodies"
   }
 
   /** The moments the case's interviews tell of (see passages), marked on the bar. */
@@ -8885,6 +8929,14 @@ export class SightingEditorElement extends HTMLElement {
     this.bodiesEventsPanel?.sync()
     this.witnessErrorView?.refreshFields()
     if (this.activeSceneField) this.refreshSceneField()
+  }
+
+  pause(): void {
+    this.ufoElement.pause()
+  }
+
+  get playheadSeconds(): number {
+    return this.ufoElement.currentTime / 1000
   }
 
   /**
@@ -9176,7 +9228,7 @@ export class SightingEditorElement extends HTMLElement {
       return "scene"
     }
     // The Bodies part of the group moves the bodies (see beginBodyDrag); the Shapes part the shapes.
-    if (this.isGroupIdOpen("group-shape") && this.shadow.getElementById("shape-bodies")?.hidden === false) return "body"
+    if (this.isGroupIdOpen("group-shape") && (this.reading || this.portableReading)) return "body"
     // The Sky group edits fields only: nothing on the picture is moved from there.
     if (this.isGroupIdOpen("group-weather") && this.openSkyParts().some(part => part.category === "skyEvent")) return "scene"
     if (this.isGroupIdOpen("group-shape")) return "shape"
@@ -9208,18 +9260,6 @@ export class SightingEditorElement extends HTMLElement {
     this.syncBodiesShown()
   }
 
-  /**
-   * Draws the observer's bodies, with the shapes beside them as outlines — the player's comparison
-   * (see SceneElement.compareAccount), so what the observer drew stays in view and the body is
-   * read against it — everywhere but in the Shapes part of the Phenomenon group, and unless "Compare with the account" is unticked, which
-   * leaves the bodies alone, as the player's button does. There the shapes
-   * are drawn in full and alone: their colour, halo and brilliance are what that part edits, and a
-   * body over them would hide the very thing being edited (see SceneElement.accountInTheRound).
-   * Drawn only in the Bodies part at first, an airliner vanished as soon as another group was
-   * opened, which read as an edit not kept.
-   * Re-read after every edit of a body, and after a recording is loaded, since the scene holds the
-   * interpretation it was last handed.
-   */
   /** The part of an interpretation that is computed in the sky rather than drawn as bodies, the same object for the same one (the scene
    * computes it again when given another), undefined when it has none. */
   private skyOf(interpretation: InterpretationJson | undefined): InterpretationJson | undefined {
@@ -9234,25 +9274,22 @@ export class SightingEditorElement extends HTMLElement {
   private skyPart?: { of: InterpretationJson, sky: InterpretationJson }
 
   private syncBodiesShown(): void {
-    // A reading of an account has no shape of its own to protect: its bodies are all there is to see.
-    const editingShapes = this.isGroupIdOpen("group-shape") && this.shadow.getElementById("shape-shapes")?.hidden === false
-    const shown = !editingShapes || this.isReading
+    const bodies = this.reading || this.portableReading
+    const changed = this.showsBodies !== bodies
+    this.showsBodies = bodies
+    this.shadow.getElementById("shape-shapes")!.hidden = bodies
+    this.shadow.getElementById("shape-bodies")!.hidden = !bodies
+    const shown = bodies || (!this.navigation && !this.isGroupIdOpen("group-shape"))
     const whole = this.ufoElement.sighting.interpretation
     // While the shapes are edited, the bodies of a reading are not drawn over them; what it computes in the sky (lanterns, decoy flares)
     // is no body that stands for a shape, and stays, as the launches and beams do.
     const interpretation = shown ? whole : this.skyOf(whole)
     this.sceneElement.compareAccount = shown && interpretation !== undefined && this.accountCompareInput.checked
     if (this.sceneElement.interpretation !== interpretation) this.sceneElement.interpretation = interpretation
-    // The selector says what is shown, and a reading has no shapes to choose between.
-    const view = shown && interpretation !== undefined ? "bodies" : "shapes"
-    const changed = this.accountViewSelect.value !== view
-    this.accountViewSelect.value = view
-    // The phenomenon's track and marks follow what the account is drawn as.
     if (changed) this.refreshTimelineMarks()
     this.syncSkyParts()
-    this.shadow.getElementById("account-view-row")!.hidden = this.isReading
-    // Offered while there are bodies to compare the shapes with; a reading has no shapes.
-    this.shadow.getElementById("account-compare-row")!.hidden = this.isReading || view !== "bodies"
+    if (changed) this.refreshReconstructions()
+    if (bodies && !this.bodyEditor && this.isGroupIdOpen("group-shape")) void this.loadBodyEditor().then(editor => editor.sync())
   }
 
   /**
@@ -9263,17 +9300,6 @@ export class SightingEditorElement extends HTMLElement {
     if (!this.isGroupIdOpen("group-weather")) return
     this.showAircraftFlights()
     for (const part of this.openSkyParts()) void this.loadSkyPartEditor(part)?.then(editor => editor.refresh())
-  }
-
-  /**
-   * Draws and edits the account as its shapes (the angles the observer drew) or as its bodies (what they said those were,
-   * in 3D): opens the part of the Phenomenon group that does, and the render follows it.
-   */
-  private chooseAccountView(bodies: boolean): void {
-    const group = this.groupTabs.find(candidate => candidate.getAttribute("aria-controls") === "group-shape")
-    if (group) this.toggleGroup(group, true)
-    const part = this.subgroupTabs.find(candidate => candidate.getAttribute("aria-controls") === (bodies ? "shape-bodies" : "shape-shapes"))
-    if (part) this.openSubgroup(part)
   }
 
   /** One part of a group open at a time, among the handles of the same strip — the groups' own
@@ -9291,34 +9317,12 @@ export class SightingEditorElement extends HTMLElement {
       candidate.setAttribute("aria-expanded", String(open))
       this.shadow.getElementById(candidate.getAttribute("aria-controls")!)!.hidden = !open
     }
-    // The shapes it offers to stand for may have been renamed, added or deleted meanwhile.
-    if (tab.getAttribute("aria-controls") === "shape-bodies") void this.loadBodyEditor().then(editor => editor.sync())
     const skyPart = [...this.skyParts.values()].find(part => part.tab === tab)
     if (skyPart) void this.loadSkyPartEditor(skyPart)?.then(editor => editor.sync())
     // The aircraft the recording declares are listed with no record to wait for, so the list is drawn as its part opens.
     if (tab.getAttribute("aria-controls") === "weather-aircraft") this.showAircraftFlights()
     // What the canvas edits follows the part (see canvasMode), and with it whether bodies are drawn.
     this.syncCanvasMode()
-  }
-
-  /**
-   * Shows the part of the Phenomenon group that has something in it, when the one shown has nothing and the other has: a recording whose
-   * phenomenon is only bodies (Trans-en-Provence's craft) opened on its empty Shapes, which also hid the bodies (see syncBodiesShown).
-   * What the author chose stays chosen: this only moves away from an empty part.
-   */
-  private showPhenomenonPartWithContent(): void {
-    const sighting = this.ufoElement.sighting
-    const hasShapes = sighting.timeline.sourceIds.length > 0
-    const hasBodies = (sighting.interpretation?.bodies?.length ?? 0) > 0
-    const bodiesShown = this.shadow.getElementById("shape-bodies")?.hidden === false
-    const wanted = bodiesShown ? (!hasBodies && hasShapes ? "shape-shapes" : undefined) : (!hasShapes && hasBodies ? "shape-bodies" : undefined)
-    const tab = wanted && this.subgroupTabs.find(candidate => candidate.getAttribute("aria-controls") === wanted)
-    if (!tab) return
-    // Not the author's choice: an assessment arriving later may still open what lacks most, as before.
-    const { sectionChosen, opensMostLacking } = this
-    this.openSubgroup(tab)
-    this.sectionChosen = sectionChosen
-    this.opensMostLacking = opensMostLacking
   }
 
   /** Opens the part of a group a control stands in, when it stands in one — so that a summary chip
@@ -9830,8 +9834,7 @@ export class SightingEditorElement extends HTMLElement {
       return
     }
     if (field.startsWith("body:")) {
-      const tab = this.subgroupTabs.find(candidate => candidate.getAttribute("aria-controls") === "shape-bodies")
-      if (tab) this.openSubgroup(tab)
+      this.openBodies()
       void this.loadBodyEditor().then(editor => editor.show(field.slice("body:".length)))
       return
     }
@@ -11947,9 +11950,15 @@ export class SightingEditorElement extends HTMLElement {
     this.placeDecorItem()
   }
 
+  /** Use the identity field's normal change path when editing the witness from the case header. */
+  set observerName(name: string) {
+    this.observerTitleInput.value = name
+    this.observerTitleInput.dispatchEvent(new Event("input", { bubbles: true }))
+  }
+
   /** This account's own observer, in the list of the Observer group: their name as the fields say it, and that they are this account's. */
   private principalObserverLabel(): string {
-    const name = [this.observerTitleInput.value, this.observerFirstNamesInput.value, this.observerLastNameInput.value].map(part => part.trim()).filter(Boolean).join(" ")
+    const name = this.observerTitleInput.value.trim() || [this.observerFirstNamesInput.value, this.observerLastNameInput.value].map(part => part.trim()).filter(Boolean).join(" ")
     return name === "" ? this.messages.principalObserver : `${name} (${this.messages.principalObserver.toLowerCase()})`
   }
 
@@ -13889,11 +13898,7 @@ export class SightingEditorElement extends HTMLElement {
     this.samplingRateInput.placeholder = String(SightingEditorElement.DEFAULT_SAMPLE_MS)
     this.samplingRateInput.title = messages.samplingRateHint.replace("{n}", String(SightingEditorElement.DEFAULT_SAMPLE_MS))
     this.labelDuration.textContent = messages.duration
-    this.shadow.getElementById("label-account-view")!.textContent = messages.accountView
-    this.accountViewSelect.options[0].textContent = messages.accountView2d
-    this.accountViewSelect.options[1].textContent = messages.accountView3d
-    this.accountViewSelect.title = messages.accountViewHint
-    this.shadow.getElementById("label-account-compare")!.textContent = messages.accountCompare
+    this.refreshReconstructions()
     this.shadow.getElementById("account-compare-row")!.title = messages.accountCompareHint
     const grip = this.shadow.getElementById("scene-resize")
     if (grip) {
@@ -14123,8 +14128,6 @@ export class SightingEditorElement extends HTMLElement {
     this.labelTags.textContent = messages.tags
     this.tagsInput.placeholder = messages.tagsPlaceholder
     this.labelShapeGroup.textContent = messages.shapeGroup
-    this.labelShapesSubgroup.textContent = messages.shapesSubgroup
-    this.labelBodiesSubgroup.textContent = messages.bodiesSubgroup
     for (const part of this.skyParts.values()) this.nameSkyPart(part.label, part.titles)
     for (const group of ["decor", "weather"]) {
       const button = this.shadow.getElementById(`${group}-settings-button`)
@@ -14273,6 +14276,8 @@ export class SightingEditorElement extends HTMLElement {
       "sound-recording": messages.sectionSoundRecording,
       "picture": messages.sectionPicture,
       "pose": messages.sectionPose,
+      "shapes": messages.sectionShapes,
+      "bodies": messages.sectionBodies,
       "appearance": messages.sectionAppearance,
       "size": messages.sectionSize,
       "path": messages.sectionPath,
@@ -14477,9 +14482,7 @@ export class SightingEditorElement extends HTMLElement {
       this.showInFile(this.bodyPath(id))
       return
     }
-    this.revealShapePanel()
-    const tab = this.subgroupTabs.find(candidate => candidate.getAttribute("aria-controls") === "shape-bodies")
-    if (tab) this.openSubgroup(tab)
+    this.openBodies()
     void this.loadBodyEditor().then(editor => editor.show(id))
   }
 
@@ -14510,9 +14513,6 @@ export class SightingEditorElement extends HTMLElement {
     if (tab) {
       this.toggleGroup(tab, true)
     }
-    // A shape is picked on the image: its fields are in the Shapes part, not under the bodies.
-    const shapes = this.subgroupTabs.find(candidate => candidate.getAttribute("aria-controls") === "shape-shapes")
-    if (shapes) this.openSubgroup(shapes)
   }
 
   /** Every currently-selected shape as it stands at the playhead, ready to hand to ShapeGroup —

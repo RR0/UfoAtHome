@@ -479,6 +479,7 @@ export class Sighting {
    * same "reassigned wholesale" reasoning as account above.
    */
   interpretation?: InterpretationJson
+  hasWitnessReading = false
 
   /**
    * Where what a phenomenon of the account is said to be stands in the witness's sky at `t`, by whoever draws it: the body of the reading

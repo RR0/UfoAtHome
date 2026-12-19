@@ -438,9 +438,6 @@ export interface SightingEditorMessages extends SectionFoldMessages, TimelineTra
    * saw. The word inside it stays "shape", because that is what a drawn outline is.
    */
   shapeGroup: string
-  /** The Phenomenon group's two parts: the shapes drawn, and the bodies they were (see BodyEditor). */
-  shapesSubgroup: string
-  bodiesSubgroup: string
   /** The group of the events of the sky (see SkyEventsJson). */
   sky: string
   /** The gear of a group whose data comes from somewhere, and the title of what it opens: where each kind of the group's data is read from. */
@@ -500,6 +497,7 @@ export interface SightingEditorMessages extends SectionFoldMessages, TimelineTra
   sectionSoundRecording: string
   sectionPicture: string
   sectionPose: string
+  sectionShapes: string
   sectionAppearance: string
   sectionSize: string
   sectionPath: string
@@ -550,12 +548,17 @@ export interface SightingEditorMessages extends SectionFoldMessages, TimelineTra
   durationHelpLines: string
   /** Shown after a duration that was not stated exactly, in brackets: the length the simulation is played at. */
   durationChosen: string
+  reconstructions: string
+  addWitnessReading: string
   accountView: string
-  accountView2d: string
-  accountView3d: string
-  accountViewHint: string
   /** Whether the shapes are drawn as outlines beside the bodies, to read them against what the observer drew. */
-  accountCompare: string
+  accountIntro: string
+  witnessIntro: string
+  authorIntro: string
+  readingIntro: string
+  sectionBodies: string
+  comparePrefix: string
+  accountLink: string
   accountCompareHint: string
   datePrecise: string
   dateEdtf: string

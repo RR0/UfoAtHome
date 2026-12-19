@@ -14,7 +14,12 @@
       "eventType": "sighting",
       "id": "zamora",
       "time": "1964-04-24 17:50",
-      "title": "Lonnie Zamora",
+      "title": {
+        "fr": "Rencontre de Socorro",
+        "en": "Socorro encounter",
+        "es": "Encuentro de Socorro",
+        "it": "Incontro di Socorro"
+      },
       "url": "observer-socorro.json"
     },
     {

@@ -27,11 +27,14 @@ export interface CaseMessages {
   unfoldReadings: string
   /** On a reading's card, before the observations it reads: "Interpretation of X and Y". */
   interpretationOf: string
+  readingOf: string
+  onDate: string
+  inYear: string
+  readingUndated: string
   /** On an observation's card, before the interviews it was told in. */
   passagesHeading: string
   /** Before the authors a card names: "… by Z". */
   byAuthor: string
-  /** Before the authors of a reading: what UFO@home made of their hypothesis, not a simulation they made or vouched for. */
   readingBy: string
   /** Between the last two things a card names. */
   linkAnd: string

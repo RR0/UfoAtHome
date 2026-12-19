@@ -7860,7 +7860,7 @@ describe("SightingEditorElement bodies", () => {
     // The group's handle opens and closes it: opened here only if it is not already.
     if (shadow.getElementById("group-shape")!.hidden) tab("group-shape", ".group-tab").click()
     expect(scene.interpretation).toBeUndefined()
-    tab("shape-bodies", ".subgroup-tab").click()
+    element.openBodies()
     expect(scene.interpretation).toEqual(interpretation)
     // Its fields are a chunk of their own, fetched on this first opening.
     await waitFor(() => shadow.getElementById("body.title") !== null)
@@ -7870,7 +7870,7 @@ describe("SightingEditorElement bodies", () => {
     title.value = "The craft"
     title.dispatchEvent(new Event("input", { bubbles: true }))
     expect((scene.interpretation as typeof interpretation).bodies[0]).toMatchObject({ title: "The craft" })
-    tab("shape-shapes", ".subgroup-tab").click()
+    element.readingOf = undefined
     expect(scene.interpretation).toBeUndefined()
     expect(scene.compareAccount).toBe(false)
     // Another group is not where shapes are edited: the bodies stay drawn there.
@@ -7920,7 +7920,7 @@ describe("SightingEditorElement body handles", () => {
     const shadow = element.shadowRoot!
     const tab = (id: string, selector: string) => [...shadow.querySelectorAll<HTMLButtonElement>(selector)].find(t => t.getAttribute("aria-controls") === id)!
     if (shadow.getElementById("group-shape")!.hidden) tab("group-shape", ".group-tab").click()
-    tab("shape-bodies", ".subgroup-tab").click()
+    element.openBodies()
     await waitFor(() => shadow.getElementById("body.title") !== null)
     const canvas = nestedUfo(element)!.shadowRoot!.getElementById("canvas") as HTMLCanvasElement
     canvas.getBoundingClientRect = () => ({ left: 0, top: 0, width: 640, height: 360 } as DOMRect)
@@ -8050,77 +8050,42 @@ describe("SightingEditorElement investigator's lines", () => {
   })
 })
 
-describe("the account's view selector: shapes (2D) or bodies (3D)", () => {
+describe("Phenomenon controls", () => {
   afterEach(() => {
     document.body.innerHTML = ""
   })
 
-  const ACCOUNT = {
-    version: 5 as const,
-    timeline: { keyframes: [{ t: 0, shapes: [{ sourceId: "ufo-1", shape: { kind: "oval", bounds: { x: 100, y: 100, width: 20, height: 10 } } }] }] },
-    interpretation: { bodies: [{ id: "craft", model: { id: "disc" }, track: [{ t: 0, eastM: 0, northM: 30, altitudeAboveGroundM: 5, sizeM: { widthM: 4, lengthM: 4, heightM: 1 } }] }] }
-  }
-
-  const select = (element: SightingEditorElement) => element.shadowRoot!.getElementById("account-view") as HTMLSelectElement
-  const part = (element: SightingEditorElement, id: string) => element.shadowRoot!.getElementById(id) as HTMLElement
-
-  it("opens the part of the Phenomenon group that edits the way chosen", async () => {
+  it("follows the event when switching between an account and a reading with the panel open", async () => {
     const element = await mountEmpty()
-    element.sightingData = ACCOUNT as never
-    select(element).value = "bodies"
-    select(element).dispatchEvent(new Event("change"))
-    expect(part(element, "group-shape").hidden).toBe(false)
-    expect(part(element, "shape-bodies").hidden).toBe(false)
-    expect(part(element, "shape-shapes").hidden).toBe(true)
-
-    select(element).value = "shapes"
-    select(element).dispatchEvent(new Event("change"))
-    expect(part(element, "shape-shapes").hidden).toBe(false)
-    expect(part(element, "shape-bodies").hidden).toBe(true)
-  })
-
-  it("says what the render shows as the panels are opened: shapes alone while the Shapes part is open, bodies otherwise", async () => {
-    const element = await mountEmpty()
-    element.sightingData = ACCOUNT as never
-    select(element).value = "shapes"
-    select(element).dispatchEvent(new Event("change"))
-    expect(select(element).value).toBe("shapes")
-    // Another group: the render shows the bodies, with the shapes beside them.
-    const tabs = [...element.shadowRoot!.querySelectorAll<HTMLButtonElement>(".group-tab")]
-    tabs.find(tab => tab.getAttribute("aria-controls") === "group-temporal")!.click()
-    expect(select(element).value).toBe("bodies")
-  })
-
-  it("opens on the part that has something in it when the other has nothing, and keeps a part chosen that has", async () => {
-    const groupTab = (element: SightingEditorElement) =>
-      [...element.shadowRoot!.querySelectorAll<HTMLButtonElement>(".group-tab")].find(tab => tab.getAttribute("aria-controls") === "group-shape")!
-    // Bodies only (Trans-en-Provence): the Phenomenon opens on them, and draws them.
-    const bodiesOnly = await mountEmpty()
-    bodiesOnly.sightingData = { ...ACCOUNT, timeline: { keyframes: [] } } as never
-    groupTab(bodiesOnly).click()
-    expect(part(bodiesOnly, "shape-bodies").hidden).toBe(false)
-    expect(select(bodiesOnly).value).toBe("bodies")
-    // Shapes only: the Shapes part, from the Bodies part left open.
-    const shapesOnly = await mountEmpty()
-    shapesOnly.sightingData = ACCOUNT as never
-    select(shapesOnly).value = "bodies"
-    select(shapesOnly).dispatchEvent(new Event("change"))
-    shapesOnly.sightingData = { ...ACCOUNT, interpretation: undefined } as never
-    expect(part(shapesOnly, "shape-shapes").hidden).toBe(false)
-    // Both: what was chosen stays.
-    const both = await mountEmpty()
-    both.sightingData = ACCOUNT as never
-    groupTab(both).click()
-    expect(part(both, "shape-shapes").hidden).toBe(false)
-  })
-
-  it("is a recording with no interpretation drawn as shapes, and is not offered to a reading", async () => {
-    const element = await mountEmpty()
+    const root = element.shadowRoot!
     element.sightingData = { version: 5, timeline: { keyframes: [] } } as never
-    expect(select(element).value).toBe("shapes")
-    expect(part(element, "account-view-row").hidden).toBe(false)
-    element.reading = true
-    expect(part(element, "account-view-row").hidden).toBe(true)
+    if (root.getElementById("group-shape")!.hidden) root.querySelector<HTMLButtonElement>('[aria-controls="group-shape"]')!.click()
+    expect(root.querySelector("#group-shape .subgroup-tab, #account-view, #shape-tabs")).toBeNull()
+    const shapes = root.getElementById("shape-shapes")!
+    expect(shapes.querySelector("#label-section-shapes")).toBeTruthy()
+    expect(shapes.contains(root.getElementById("source"))).toBe(true)
+    expect(shapes.contains(root.getElementById("reconstruction"))).toBe(false)
+    for (const reading of [false, true, false]) {
+      element.readingOf = reading ? element.sightingData : undefined
+      expect(root.getElementById("shape-bodies")!.hidden).toBe(!reading)
+      expect(root.getElementById("shape-shapes")!.hidden).toBe(reading)
+      expect(root.getElementById("reconstruction-row")!.hidden).toBe(true)
+      if (reading) await waitFor(() => !!root.getElementById("body-add"))
+    }
+  })
+
+  it("opens a standalone reconstruction and returns to the shapes without changing the body", async () => {
+    const element = await mountEmpty()
+    const root = element.shadowRoot!
+    const body = { id: "craft", model: { id: "disc" }, track: [{ t: 0, eastM: 0, northM: 30, altitudeAboveGroundM: 5 }] }
+    element.sightingData = { version: 5, timeline: { keyframes: [] }, witnessReading: { bodies: [body] } } as never
+    element.openBodies()
+    await waitFor(() => !!root.getElementById("body-add"))
+    expect(root.getElementById("shape-bodies")!.hidden).toBe(false)
+    expect(root.getElementById("reconstruction-row")!.hidden).toBe(true)
+    element.readingOf = undefined
+    expect(root.getElementById("shape-shapes")!.hidden).toBe(false)
+    expect(element.sightingData.witnessReading?.bodies[0].id).toBe("craft")
   })
 })
 

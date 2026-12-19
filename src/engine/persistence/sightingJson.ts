@@ -179,8 +179,9 @@ export interface SightingRecordingJson {
   /** Where the account can be read as it was given, each one a source — see
    * RecordingSource. Absent means the recording does not say. */
   sources?: RecordingSource[]
-  /** What the observer took it to be, in metres — see InterpretationJson. Absent means they said
-   * nothing a body could be made of, which is most of them. */
+  /** A portable reading by this observer. The case editor gives it its own interpretationOf event. */
+  witnessReading?: InterpretationJson
+  /** The contents of a reading, also accepted on older mixed recordings. */
   interpretation?: InterpretationJson
   /** The dates and places this account leaves open, when it says so itself rather than its case: field by field, they override the case's
    * (see UncertainConditionsJson, ScenarioSweep). */
@@ -282,7 +283,7 @@ export function plainSightingJson(sighting: Sighting, expanded = false): Sightin
     around: Arounds.says(sighting.around) ? sighting.around : undefined,
     crops: sighting.crops,
     observerMap: sighting.observerMap,
-    interpretation: expanded ? SightingPositions.restatedInterpretation(sighting) : RecordingEvents.writtenInterpretation(sighting, SightingPositions.restatedInterpretation(sighting)),
+    [sighting.hasWitnessReading ? "witnessReading" : "interpretation"]: expanded ? SightingPositions.restatedInterpretation(sighting) : RecordingEvents.writtenInterpretation(sighting, SightingPositions.restatedInterpretation(sighting)),
     variants: sighting.variants.length > 0 ? sighting.variants : undefined,
     skyEvents: SkyEvents.written(sighting.skyEvents),
     skySources: sighting.skySources === false ? false : undefined,
@@ -392,7 +393,8 @@ function fromPlainSightingJson(json: SightingRecordingJson): Sighting {
   // Whom each event is about, by an id: the observer's when it says none (see RecordingActors).
   sighting.events = json.events?.map(event => event.who === undefined ? { ...event, who: observerIdOf(json) } : event)
   // The events of the sky were written in the interpretation before they had a place of their own: read from there too, and moved out.
-  const stated = SkyEvents.read(json.skyEvents, json.interpretation)
+  sighting.hasWitnessReading = !!json.witnessReading && !json.interpretation
+  const stated = SkyEvents.read(json.skyEvents, json.interpretation ?? json.witnessReading)
   sighting.interpretation = BodyModels.completed(stated.interpretation, issues)
   sighting.variants = Array.isArray(json.variants) ? json.variants : []
   sighting.skyEvents = stated.skyEvents

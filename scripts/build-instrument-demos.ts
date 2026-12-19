@@ -51,7 +51,7 @@ class InstrumentDemos {
   static build(): void {
     const demos = new InstrumentDemos(InstrumentDemos.read("observer-socorro"))
     for (const [name, fovDeg] of Object.entries(InstrumentDemos.FIELDS)) {
-      const { durationSeconds, timeline, observerTrack, soundTrack, decor, interpretation, summaryTime, ...own } = InstrumentDemos.read(name)
+      const { durationSeconds, timeline, observerTrack, soundTrack, decor, witnessReading, summaryTime, ...own } = InstrumentDemos.read(name)
       const derived = {
         ...own, durationSeconds: (InstrumentDemos.TO_MS - InstrumentDemos.FROM_MS) / 1000, ...demos.scene(fovDeg), summaryTime: 1.5
       }
@@ -64,7 +64,7 @@ class InstrumentDemos {
   }
 
   private scene(fovDeg: number): Json {
-    const { timeline, interpretation, soundTrack } = this.socorro
+    const { timeline, witnessReading, soundTrack } = this.socorro
     const present = (id: string) => !InstrumentDemos.GONE.test(id)
     return {
       timeline: {
@@ -75,10 +75,10 @@ class InstrumentDemos {
       observerTrack: { keyframes: this.poses(fovDeg) },
       soundTrack: { keyframes: this.window(soundTrack.keyframes) },
       decor: this.socorro.decor.map((item: Json) => this.moved(this.parked(item))),
-      interpretation: {
-        ...interpretation,
-        ...(interpretation.smoke ? { smoke: this.smoke(interpretation.smoke) } : {}),
-        bodies: interpretation.bodies.filter((body: Json) => present(body.id))
+      witnessReading: {
+        ...witnessReading,
+        ...(witnessReading.smoke ? { smoke: this.smoke(witnessReading.smoke) } : {}),
+        bodies: witnessReading.bodies.filter((body: Json) => present(body.id))
           .map((body: Json) => ({ ...body, track: this.window(body.track).map(frame => this.moved(frame)) }))
       }
     }

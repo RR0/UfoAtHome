@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest"
+import { CaseFile } from "../../src/engine/persistence/caseJson.js"
+import { CaseSession } from "../../src/component/CaseSession.js"
+import { fromSightingJson, toSightingJson, type SightingRecordingJson } from "../../src/engine/persistence/sightingJson.js"
 import { FormatVersion } from "../../src/engine/persistence/FormatVersion.js"
 
 /**
@@ -35,7 +38,7 @@ const idsOf = (json: Record<string, unknown>): Set<string> => {
     for (const member of group.members ?? []) ids.add(member)
   }
   for (const object of (json.decor ?? []) as { id?: string }[]) if (object.id) ids.add(object.id)
-  for (const body of ((json.interpretation ?? {}) as { bodies?: { id?: string }[] }).bodies ?? []) if (body.id) ids.add(body.id)
+  for (const body of ((json.interpretation ?? json.witnessReading ?? {}) as { bodies?: { id?: string }[] }).bodies ?? []) if (body.id) ids.add(body.id)
   return ids
 }
 
@@ -91,5 +94,35 @@ describe("Every recording shipped is at the current version of the format", () =
       expect(typeof bare({ value: { year: 1994, month: 1 } })).toBe("object")
       expect(Array.isArray(bare([{ lat: 48.8, lng: 2.3 }]))).toBe(true)
     })
+  })
+})
+
+describe("Portable witness readings", () => {
+  it.each(recordings.filter(({ json }) => json.witnessReading))("exports $file as an account and a separate, complete reading", async ({ file, json }) => {
+    const original = json as unknown as SightingRecordingJson
+    const here = "https://example.org/demos/"
+    const session = CaseSession.around(original, undefined, undefined, file, here)
+    const account = session.tracks[0]
+    const reading = session.separateWitnessReading(account)!
+    expect(session.accountOf(reading)).toBe(account)
+    const saved = session.files()
+    expect(saved).toHaveLength(3)
+    const reopened = new CaseSession(JSON.parse(saved[0].content), session.url)
+    for (const track of reopened.tracks) {
+      reopened.keep(track, JSON.parse(saved.find(item => item.path === track.event.url)!.content), true)
+      expect(reopened.separateWitnessReading(track)).toBeUndefined()
+    }
+    const [observation, reconstruction] = reopened.tracks
+    expect(reopened.accountOf(reconstruction)).toBe(observation)
+    expect(observation.recording?.witnessReading).toBeUndefined()
+    expect(observation.recording?.interpretation).toBeUndefined()
+    expect(observation.recording?.timeline).toEqual(original.timeline)
+    expect(reconstruction.recording?.interpretation).toEqual(original.witnessReading)
+    expect(reconstruction.recording?.events).toEqual(original.events)
+    const scene = fromSightingJson(original)
+    expect(toSightingJson(scene).witnessReading?.bodies.length).toBe(original.witnessReading!.bodies.length)
+    expect(fromSightingJson(reconstruction.recording!).interpretation?.bodies).toEqual(scene.interpretation?.bodies)
+    const played = await CaseFile.interpretationOf({ url: reconstruction.event.url, eventType: "sighting" }, session.url, async () => reconstruction.recording)
+    expect(played.bodies.map(body => body.track)).toEqual(scene.interpretation?.bodies.map(body => body.track))
   })
 })

@@ -708,7 +708,7 @@ const witnessReading = {
  * width (a model, a hubcap, a disc) are seen to be one look at three sizes. It looks through no
  * instrument, since an enlargement is not a camera, and keeps the plates over it.
  */
-const observerWithReading = { ...observer, interpretation: witnessReading }
+const observerWithReading = { ...observer, witnessReading }
 
 const closeUp = (() => {
   const centred = (headingDeg: number, altitudeDeg: number) => ({ headingDeg: Geometry.round(headingDeg, 2), pitchDeg: Geometry.round(altitudeDeg, 2), fovDeg: 2.4 })
@@ -777,7 +777,7 @@ const readings = interpretations.map((reading, index) => {
   // The whole scene of the account: a reading edited without its decor, its weather and its pose shows
   // bodies over bare ground, and a reading is a recording of its own.
   const { id: _id, version: _version, observer: _observer, account: _account, description: _description, sources: _sources,
-    tags: _tags, timeline: _timeline, milestones: _milestones, interpretation: _interpretation, ...scene } = observerWithReading
+    tags: _tags, timeline: _timeline, milestones: _milestones, witnessReading: _interpretation, ...scene } = observerWithReading
   void [_id, _version, _observer, _account, _description, _sources, _tags, _timeline, _milestones, _interpretation]
   const recording = {
     version: 1,

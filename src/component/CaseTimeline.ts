@@ -19,10 +19,9 @@ export interface CaseTimelineWords {
   linkAnd: string
   /** Before the authors a card names: "… by Z". */
   byAuthor: string
-  /**
-   * Before the authors of a reading: "… after Z". Not "by": the reading is what UFO@home made of their hypothesis, and "by" would say
-   * they made, or vouched for, the simulation shown.
-   */
+  onDate: string
+  inYear: string
+  readingUndated: string
   readingBy: string
 }
 
@@ -32,13 +31,13 @@ export interface CaseTimelineCard {
   at: number
   kind: CaseEventKind
   title: string
-  /** When it was, and whatever else the host says under the title (the editor adds the event's id). */
+  id?: string
   meta: string
   /** Whether it is open below the chronology, lit then. */
   open?: boolean
   /** The other events it names: what a reading reads, the interviews an observation was told in. */
   links?: { heading: string, to: { at: number, title: string }[] }
-  /** Its authors, as a sentence says them; none for an observation, whose author is its witness. */
+  /** The authors of this item, or the witness for an observation. */
   by?: string
   /** Drawn under the card above as one of its own: a reading grouped under the observation it reads (see CaseTimeline.grouped). */
   nested?: boolean
@@ -145,7 +144,8 @@ button.event-mark:focus-visible { outline: 2px solid var(--tl-sky); outline-offs
   .event-card[data-nested]::before { display: none; }
   .event-card[data-nested]::after { left: calc(var(--rail) - 24px - 1px); }
   .event-card[data-nested] > .event-mark { left: calc(var(--rail) - 24px - 1px); }
-  .event-card > :not(.event-body, .event-mark), .event-body > :not(.event-main), .event-main > :not(.event-open) { display: none !important; }
+  .event-card > :not(.event-body, .event-mark), .event-body > :not(.event-main):not(:has(.event-open)), .event-heading > :not(.event-links), .event-links > :not(.event-open), .event-main > :not(.event-open) { display: none !important; }
+  .event-heading, .event-links { font-size: 0 !important; }
   .event-body, .event-main { display: block !important; padding: 0 !important; margin: 0 !important; }
   .event-open { display: block; height: 26px; font-size: 0 !important; color: transparent; }
   .event-card[data-nested] .event-open::after { left: calc(-24px - 1px); }
@@ -158,18 +158,13 @@ button.event-mark:focus-visible { outline: 2px solid var(--tl-sky); outline-offs
 .event-fold:focus-visible { outline: 2px solid var(--tl-sky); outline-offset: 2px; }
 .event-fold svg { width: 12px; height: 12px; transition: transform .15s; }
 .event-fold[aria-expanded="false"] svg { transform: rotate(-90deg); }
-.event-main:has(+ .event-fold) { padding-right: 64px; }
-/* What the card is linked to goes UNDER what it says, across the card: beside the title it had a third of the width and wrapped on every
-   reference, below it has the whole of it. */
-.event-body { display: grid; grid-template-columns: minmax(96px, auto) minmax(0, 1fr); grid-template-areas: "pill main" "links links";
-  align-items: center; gap: 4px 12px; min-width: 0; padding: 12px 14px; }
-/* The pill's column keeps room for the longest kind, so that the titles of the cards in line, whatever their kind, start at the same place.
-   Under a card, the cards are its readings, all of a kind: theirs is as wide as their pill (dicté 2026-11-29). Of no more weight than
-   .event-body's, for a narrow list to stack them as it does every card. */
-:where(.event-card[data-nested]) .event-body { grid-template-columns: auto minmax(0, 1fr); }
+.event-body { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: 5px; min-width: 0; padding: 12px 14px; }
+.event-heading { min-width: 0; display: flow-root; line-height: 1.65; }
+.event-heading .kind-pill { display: inline-block; vertical-align: middle; }
+.event-heading .event-fold { float: right; }
 .kind-pill { grid-area: pill; justify-self: start; padding: 2px 10px; border-radius: 999px; background: var(--kind-bg); color: var(--tl-ink);
   font: 700 12px/1.5 var(--tl-sans); white-space: nowrap; }
-.event-main { grid-area: main; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.event-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 /* The title opens the event, and the whole card with it: its hit area is stretched over the card, and left over the rail beside it, the
    whole height of the card: the mark there is the card's too (see .event-list's padding, which the rail stands in). */
 .event-open { min-height: 0; padding: 0; border: 0; background: none; color: var(--tl-ink); font: 600 15px/1.35 var(--tl-sans); text-align: left; cursor: pointer; }
@@ -179,7 +174,7 @@ button.event-mark:focus-visible { outline: 2px solid var(--tl-sky); outline-offs
 .event-card:has(.event-open:hover) { background: var(--tl-hover); }
 .event-card:has(.event-open:focus-visible) { outline: 2px solid var(--tl-sky); outline-offset: 2px; }
 .event-meta { font-size: 13px; color: var(--tl-ink-faint); overflow-wrap: anywhere; }
-.event-links { grid-area: links; font-size: 13px; color: var(--tl-ink-dim); }
+.event-links { display: inline-block; vertical-align: middle; max-width: 100%; overflow-wrap: anywhere; font-size: 13px; color: var(--tl-ink-dim); }
 .event-links:empty { display: none; }
 /* Open, it is lit: the card and what it opened below are the same thing seen twice. */
 .event-card[data-open] { border-color: var(--kind); background: color-mix(in srgb, var(--kind) 8%, transparent); }
@@ -193,10 +188,6 @@ button.event-mark:focus-visible { outline: 2px solid var(--tl-sky); outline-offs
 .event-card.event-aimed { outline: 2px solid var(--tl-sky); outline-offset: 2px; background: var(--tl-hover); }
 @container (max-width: 640px) {
   .event-card { --dot-y: 24px; }
-  .event-body { grid-template-columns: minmax(0, 1fr); grid-template-areas: "pill" "main" "links"; gap: 6px 10px; }
-  /* The fold under what the card says: on the top line it would sit under an editor's tools. */
-  .event-fold { grid-row: auto; justify-self: start; }
-  .event-main:has(+ .event-fold) { padding-right: 0; }
 }
 `
 
@@ -358,18 +349,34 @@ button.event-mark:focus-visible { outline: 2px solid var(--tl-sky); outline-offs
     title.className = "event-open"
     title.textContent = card.title
     // What the event is, said again by its tooltip: all there is of it where the column is its marks alone (see the compact @container).
-    title.title = card.title || words.openEvent
+    title.title = [card.title || words.openEvent, card.id].filter(Boolean).join(" · ")
     title.addEventListener("click", () => this.choose(card.at))
-    const meta = document.createElement("span")
-    meta.className = "event-meta"
-    meta.textContent = card.meta
-    main.append(title, meta)
+    main.append(title)
     const links = document.createElement("span")
     links.className = "event-links"
-    links.append(...this.said(card, words))
+    // When the witness's name is also the title, use the title button in the byline itself.
+    const inline = card.kind === "observation" && !!card.by && card.by === card.title
+    if (inline) {
+      links.append(words.byAuthor + " ", title)
+      if (card.links) links.append(" · ", ...this.said({ ...card, by: undefined }, words))
+    } else links.append(...this.said(card, words))
+    if (card.meta || card.kind === "reading") {
+      const date = document.createElement("span")
+      date.className = "event-meta"
+      const prefix = /^\d{4}-\d{2}-\d{2}/.test(card.meta) ? words.onDate + " "
+        : card.kind === "reading" && /^\d{4}(-\d{2})?$/.test(card.meta) ? words.inYear + " "
+        : links.hasChildNodes() ? "· " : ""
+      date.textContent = prefix + (card.meta || words.readingUndated)
+      if (links.hasChildNodes()) links.append(" ")
+      links.append(date)
+    }
+    const heading = document.createElement("div")
+    heading.className = "event-heading"
+    heading.append(pill, " ", links)
     const body = document.createElement("div")
     body.className = "event-body"
-    body.append(pill, main)
+    body.append(heading)
+    if (!inline) body.append(main)
     if (card.readings && card.readings.count > 0 && this.fold) {
       const fold = document.createElement("button")
       fold.type = "button"
@@ -379,9 +386,8 @@ button.event-mark:focus-visible { outline: 2px solid var(--tl-sky); outline-offs
       fold.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg>`
       fold.append(String(card.readings.count))
       fold.addEventListener("click", () => this.fold!(card.at))
-      body.append(fold)
+      heading.prepend(fold)
     }
-    body.append(links)
     // On the rail, in the card's own colour: what kind of event it is. Said twice, here and on the pill, as a word and as a picture.
     const mark = document.createElement(this.toggle ? "button" : "span")
     mark.className = "event-mark"

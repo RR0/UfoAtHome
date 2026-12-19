@@ -8,7 +8,7 @@ interface Item {
   reads?: string
 }
 
-const words = { kindObservation: "Observation", kindReading: "Reading", kindInterview: "Interview", openEvent: "Open", linkAnd: "and", byAuthor: "by", readingBy: "after" }
+const words = { kindObservation: "Observation", kindReading: "Reading", kindInterview: "Interview", openEvent: "Open", linkAnd: "and", byAuthor: "by", readingBy: "by", onDate: "on", inYear: "in", readingUndated: "date not provided" }
 
 describe("CaseTimeline", () => {
   it("puts an undated reading after the account it reads, and an account before its readings at the same time", () => {
@@ -84,6 +84,16 @@ describe("CaseTimeline", () => {
     expect(list.querySelector("span.event-mark")!.getAttribute("aria-hidden")).toBe("true")
   })
 
+  it("distinguishes a reading year from a missing date, even under the observation", () => {
+    const list = document.createElement("ol")
+    new CaseTimeline(list, () => {}, () => {}).render([
+      { at: 0, kind: "reading", title: "A", by: "Z", meta: "2004", nested: true },
+      { at: 1, kind: "reading", title: "B", by: "Y", meta: "" }
+    ], words)
+    expect([...list.querySelectorAll(".event-heading")].map(node => node.textContent))
+      .toEqual(["Reading by Z in 2004", "Reading by Y · date not provided"])
+  })
+
   it("draws a card per event on the rail, its renvois listed as a sentence and lighting the card they lead to", () => {
     const list = document.createElement("ol")
     document.body.append(list)
@@ -93,13 +103,14 @@ describe("CaseTimeline", () => {
       { at: 0, kind: "observation", title: "A", meta: "1990" },
       { at: 1, kind: "observation", title: "B", meta: "1990" },
       { at: 2, kind: "observation", title: "C", meta: "1990" },
-      { at: 3, kind: "reading", title: "R", meta: "", by: "Z", open: true,
-        links: { heading: "Reading of", to: [{ at: 0, title: "A" }, { at: 1, title: "B" }, { at: 2, title: "C" }] } }
+      { at: 3, kind: "reading", title: "R", meta: "2026-12-19", by: "Z", open: true,
+        links: { heading: "of", to: [{ at: 0, title: "A" }, { at: 1, title: "B" }, { at: 2, title: "C" }] } }
     ], words)
     const cards = [...list.querySelectorAll<HTMLElement>(".event-card")]
     expect(cards.map(card => card.dataset.kind)).toEqual(["observation", "observation", "observation", "reading"])
     expect(cards[3].dataset.open).toBe("")
-    expect(cards[3].querySelector(".event-links")!.textContent).toBe("Reading of A, B and C after Z")
+    expect(cards[3].querySelector(".event-heading")!.textContent).toBe("Reading of A, B and C by Z on 2026-12-19")
+    expect(cards[3].querySelector(".event-main .event-meta")).toBeNull()
     const ref = cards[3].querySelectorAll<HTMLElement>(".event-ref")[1]
     ref.dispatchEvent(new Event("mouseenter"))
     expect([...list.querySelectorAll<HTMLElement>(".event-aimed")].map(card => card.dataset.at)).toEqual(["1"])

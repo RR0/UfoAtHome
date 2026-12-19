@@ -167,10 +167,10 @@ export const html = `
     <div id="observer-principal">
     <div class="form-section">
     <h3 class="section-title"><span id="label-section-identity"></span></h3>
-    <label class="adv"><span id="label-observer-id"></span> <input id="observerId" type="text"/></label>
     <label><span id="label-observer-title"></span> <input id="observerTitle" type="text"/></label>
     <label><span id="label-observer-last-name"></span> <input id="observerLastName" type="text"/></label>
     <label><span id="label-observer-first-names"></span> <input id="observerFirstNames" type="text"/></label>
+    <label><span id="label-observer-id"></span> <input id="observerId" type="text"/></label>
     <!-- Who this observer is and how their account travelled — see Account. None of it is about
          the phenomenon, which is why it sits here and not with the shape, and why it had to exist:
          Poher's credibility criteria read these and a recording could state none of them. How MANY
@@ -812,27 +812,26 @@ export const html = `
   </div>
 </section>
 <section class="group-panel" id="group-shape" aria-labelledby="label-shape-group" hidden>
-  <!-- In two parts: the shapes the observer DREW (angles on their image, the account), and the
-       bodies the observer said those shapes WERE (the 3D interpretation, see BodyEditor). The shapes
-       come first and open on arrival: they are what the rest of this editor draws and records. -->
-  <div class="subtabs-row">
-  <div class="group-tabs" id="shape-tabs">
-    <button class="subgroup-tab" type="button" aria-controls="shape-shapes" aria-expanded="true"><span id="label-shapes-subgroup"></span></button>
-    <button class="subgroup-tab" type="button" aria-controls="shape-bodies" aria-expanded="false"><span id="label-bodies-subgroup"></span></button>
-  </div>
-  <!-- How the account is drawn, and which part of the Phenomenon group edits it: the angles the observer drew (2D, the shapes) or what
-       they said those were, in 3D (the bodies). Follows the panels as they are opened, and opens them when chosen. -->
-  <label id="account-view-row" class="account-view"><span id="label-account-view"></span>
-    <select id="account-view"><option value="shapes"></option><option value="bodies"></option></select></label>
+  <p id="phenomenon-intro" class="message-info"></p>
+  <div class="phenomenon-actions" hidden>
+    <div id="reconstruction-row" hidden>
+      <label id="label-reconstruction" for="reconstruction"></label>
+      <select id="reconstruction"></select>
+      <button id="add-reconstruction" type="button" class="icon-btn element-list-add">${Icons.PLUS}</button>
+    </div>
   <!-- The shapes beside the bodies as outlines (see SceneElement.compareAccount), or the bodies alone: the player's own choice. -->
-  <label id="account-compare-row" class="account-view" hidden><input id="account-compare" type="checkbox" checked/> <span id="label-account-compare"></span></label>
+    <div id="account-compare-row" class="account-view" hidden>
+      <input id="account-compare" type="checkbox" aria-labelledby="label-account-compare" checked/>
+      <span id="label-account-compare"><label for="account-compare" id="compare-prefix"></label> <a id="back-to-account"></a></span>
+    </div>
   </div>
-  <section class="subgroup-panel" id="shape-shapes" aria-labelledby="label-shapes-subgroup">
+  <section class="subgroup-panel" id="shape-shapes" aria-labelledby="label-section-shapes">
+  <h3 class="section-title" id="label-section-shapes"></h3>
   <div class="toolbar">
     <!-- Laid out as every list of the editor is (see ElementList): the picker, 🗑, "+", then the frame of what is set on the
          picked shape, gone while there is none. -->
     <div class="element-list-row" id="shape-row">
-      <label class="element-list-picker"><select id="source"></select></label>
+      <label class="element-list-picker"><select id="source" aria-labelledby="label-section-shapes"></select></label>
       <button id="delete-shape" type="button" class="icon-btn">${Icons.TRASH}</button>
       <span id="shape-empty" class="element-list-empty"></span>
       <button id="add-shape" type="button" class="icon-btn element-list-add">${Icons.PLUS}</button>
@@ -910,9 +909,10 @@ export const html = `
   <div class="events-body"></div>
   </div>
   </section>
-  <section class="subgroup-panel" id="shape-bodies" aria-labelledby="label-bodies-subgroup" hidden>
+  <section class="subgroup-panel" id="shape-bodies" aria-labelledby="label-section-bodies" hidden>
+    <h3 class="section-title" id="label-section-bodies"></h3>
     <div class="toolbar">
-      <style>#body-editor { flex-basis: 100%; min-width: 0; } #body-editor .body-list, #body-editor .body-keys { flex-basis: 100%; min-width: 0; } #body-editor .body-editor, #body-editor .body-fields { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; } #body-editor .body-fields { flex-basis: 100%; min-width: 0; } #body-editor .body-fields[hidden], #body-editor [hidden] { display: none !important; } #body-editor select { min-width: 0; width: 100%; } #body-editor .body-intro { flex-basis: 100%; margin: 0; } #body-editor .body-explains { flex-basis: 100%; min-width: 0; box-sizing: border-box; margin: 0; } #body-editor #body-explains { display: flex; flex-wrap: wrap; gap: .3em 1em; } #body-editor #body-explains label { white-space: normal; } #body-editor .body-track { margin: 0; } #body-editor details { flex-basis: 100%; min-width: 0; } #body-editor details[open] { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; } #body-editor details > summary { flex-basis: 100%; } #body-editor input, #body-editor select { max-width: 100%; box-sizing: border-box; } #body-editor input[type="color"] { width: 3em; padding: 0; } #body-editor #body-id, #body-editor #body-outline-node { width: 10em; } #body-editor #body-title, #body-editor #body-interpretation-title { field-sizing: content; min-width: 18em; max-width: 100%; } #body-editor label { min-width: 0; max-width: 100%; } #body-editor .body-parameters { flex-basis: 100%; min-width: 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: end; } #body-editor .body-parameters[hidden] { display: none !important; } #body-editor .parameter-group { display: contents; border: 0; padding: 0; margin: 0; } #body-editor .parameter-set { display: flex; flex-wrap: wrap; gap: .3em 1em; } #body-editor .parameter-row { flex-basis: 100%; } #body-editor input.invalid { outline: 2px solid #c33; } #body-editor input[data-key="title"] { field-sizing: content; min-width: 18em; max-width: 100%; } #body-editor input[data-key="id"], #body-editor input[data-key="outlineNode"] { width: 10em; } #body-editor input.parameter-derived::placeholder { opacity: .65; }</style><div id="body-editor"></div>
+      <style>#body-editor { flex-basis: 100%; min-width: 0; } #body-editor .body-list, #body-editor .body-keys { flex-basis: 100%; min-width: 0; } #body-editor .body-editor, #body-editor .body-fields { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; } #body-editor .body-fields { flex-basis: 100%; min-width: 0; } #body-editor .body-fields[hidden], #body-editor [hidden] { display: none !important; } #body-editor select { min-width: 0; width: 100%; } #body-editor .body-intro { flex-basis: 100%; margin: 0; } #body-editor .body-explains { flex-basis: 100%; min-width: 0; box-sizing: border-box; margin: 0; } #body-editor #body-explains { display: flex; flex-wrap: wrap; gap: .3em 1em; } #body-editor #body-explains label { white-space: normal; } #body-editor .body-track { margin: 0; } #body-editor details { flex-basis: 100%; min-width: 0; } #body-editor details[open] { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; } #body-editor details > summary { flex-basis: 100%; } #body-editor input, #body-editor select { max-width: 100%; box-sizing: border-box; } #body-editor input[type="color"] { width: 3em; padding: 0; } #body-editor #body-id, #body-editor #body-outline-node { width: 10em; } #body-editor #body-title { field-sizing: content; min-width: 18em; max-width: 100%; } #body-editor label { min-width: 0; max-width: 100%; } #body-editor .body-parameters { flex-basis: 100%; min-width: 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: end; } #body-editor .body-parameters[hidden] { display: none !important; } #body-editor .parameter-group { display: contents; border: 0; padding: 0; margin: 0; } #body-editor .parameter-set { display: flex; flex-wrap: wrap; gap: .3em 1em; } #body-editor .parameter-row { flex-basis: 100%; } #body-editor input.invalid { outline: 2px solid #c33; } #body-editor input[data-key="title"] { field-sizing: content; min-width: 18em; max-width: 100%; } #body-editor input[data-key="id"], #body-editor input[data-key="outlineNode"] { width: 10em; } #body-editor input.parameter-derived::placeholder { opacity: .65; }</style><div id="body-editor"></div>
     </div>
     <!-- What the bodies did, as events whose keyframes the player works out (see EventsPanel): the picked body's, after its fields. -->
     <div class="form-section events-section" id="bodies-events-section" hidden>
@@ -1866,7 +1866,7 @@ select.weather-field:disabled {
   gap: 0.5em;
 }
 .account-view { display: inline-flex; align-items: center; gap: .4em; flex: 1 1 auto; }
-.account-view[hidden] { display: none; }
+.account-view[hidden], #back-to-account[hidden], #reconstruction-row[hidden] { display: none; }
 .render-line { display: flex; flex-wrap: wrap; align-items: center; gap: .25em .75em; }
 .render-line > .scene-controls { margin: 0 0 0 auto; flex: 0 0 auto; }
 /* A reading is titled with a sentence: the picker is as wide as the row lets it be and cuts the rest. */
@@ -2448,7 +2448,7 @@ ${EditorTheme.HEAD}
 ${EditorTheme.fields(".app")}
 /* A group's parts: tabs underlined as the groups' are, each with its pictogram (dicté 2026-11-21 : « le même principe d'onglets avec
    icônes, et arrête les boutons de groupes »), the part open underlined; a line under them all. */
-.subtabs-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 16px; }
+.phenomenon-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 16px; }
 .group-panel .group-tabs:has(> .subgroup-tab) {
   display: flex;
   flex-wrap: wrap;
@@ -2461,7 +2461,17 @@ ${EditorTheme.fields(".app")}
   background: none;
 }
 /* As specific as the rule above, which would otherwise push the strip up out of the row's middle. */
-.group-panel .subtabs-row > .group-tabs { margin: 0; }
+#reconstruction-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .6em; flex: 1 1 18em; min-width: 0; }
+#phenomenon-intro { margin: 0 0 12px; }
+#compare-prefix { display: inline; cursor: pointer; font: inherit; color: inherit; }
+#back-to-account[href] { color: var(--sky, LinkText); text-decoration: underline; }
+#label-section-bodies, #label-section-shapes { margin: 0 0 10px; }
+.phenomenon-actions:not([hidden]) ~ :is(#shape-shapes, #shape-bodies) { border-top: 1px solid var(--line); padding-top: 14px; }
+#reconstruction, #label-reconstruction { grid-area: 1 / 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#reconstruction { width: 100%; }
+#label-reconstruction { z-index: 1; margin: 0 2em 0 .75em; pointer-events: none; }
+#reconstruction-row:has(option:checked) #label-reconstruction { opacity: 0; }
+.phenomenon-actions[hidden] { display: none; }
 .subgroup-tab {
   display: inline-flex;
   align-items: center;
@@ -2640,4 +2650,7 @@ ${EditorTheme.fields(".app")}
   .editor-head { flex-wrap: wrap; }
   .app > .group-panel, #group-tabs.section-chips, .editor-head { padding-left: 14px; padding-right: 14px; }
 }
+/* The case already provides the gutters around the scene and its forms. */
+.app.embedded > .group-panel, .app.embedded > #group-tabs.section-chips { padding-inline: 0; }
+.app.embedded > .group-panel > .group-settings { right: 0; }
 `

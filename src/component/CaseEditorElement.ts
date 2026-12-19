@@ -119,10 +119,9 @@ const TEMPLATE = `
   ${InputFont.CSS}
   .toolbar input[type="url"] { width: 18em; max-width: 100%; }
   dialog { max-width: min(30em, 92vw); }
-  /* Adding an event: a popover under its button, which already says what it is for, rather than a window in the middle of the page. */
   /* By its id: the rule that makes room for the ✕ (see WindowClose) sets position: relative, and must not win here. */
   dialog#dialog.anchored { position: fixed; z-index: 30; margin: 0; inset: auto; box-shadow: 0 8px 28px rgba(0, 0, 0, .22); border: 1px solid var(--line, #ccc); border-radius: 10px; }
-  dialog.anchored #dialog-title { display: none; }
+  dialog.anchored #dialog-title { margin: 0 32px 12px 0; }
   dialog input:disabled { opacity: .75; }
   dialog label { display: flex; align-items: center; gap: .5em; margin: .4em 0; }
   dialog label > span { flex: 0 0 9em; }
@@ -135,7 +134,7 @@ const TEMPLATE = `
   .dirty[hidden] { display: inline !important; visibility: hidden; }
   .row.header h2 { margin: 0; }
   dialog input[type="text"], dialog input[type="date"], dialog input[type="url"], dialog select { flex: 1 1 auto; min-width: 0; }
-  dialog .actions { display: flex; gap: .5em; margin-top: .6em; }
+  dialog .actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: .5em; margin-top: .6em; }
   .recording-id-error { margin: .2em 0; }
   ${MessageStyle.rules([".file-note"], [], ["#dialog-error", ".recording-id-error"])}
   ${ElementList.CSS}
@@ -170,8 +169,6 @@ const TEMPLATE = `
     #group-events.one-open > .column-resize { display: block; grid-column: 1; grid-row: 1 / span 6; margin-right: -15px; }
     /* Narrower than its fields, the case's column is its events' marks alone (see CaseTimeline.CSS): no button folds it away. */
     #group-events.one-open > #case-overview { container: case-overview / inline-size; }
-    #group-events.one-open #back-to-case, #group-events.one-open #back-to-case + .crumb-sep { display: none; }
-    #group-events.one-open .crumbs { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "kind nav" "title nav"; }
   }
   .case-panel { margin: 0; }
   .editor-head .head-text.title { display: block; }
@@ -188,10 +185,26 @@ const TEMPLATE = `
   /* Its colour while there is something to save, a thin line between the two. */
   .save-split:has(> #save-case:not(:disabled)) > .save-more { background: var(--glow-solid); border-color: var(--glow-solid); color: var(--glow-on-solid);
     box-shadow: inset 1px 0 0 color-mix(in srgb, var(--glow-on-solid) 25%, transparent); }
-  /* Under the button, its right edge on the button's (see placeSaveMenu): an anchor in CSS is not one every browser keeps for a popover. */
   .save-menu:popover-open { position: fixed; inset: auto; margin: 0; padding: 10px 14px; border: 1px solid var(--line-strong); border-radius: 10px;
     background: var(--ground-raised); color: var(--ink); box-shadow: 0 8px 28px rgba(0, 0, 0, .25); font: 400 14px/1.4 var(--sans); }
-  .save-menu .check { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; white-space: nowrap; }
+  /* Fall back to the middle of the viewport when neither side has room, including
+     after changing the fields in the add dialog. Older browsers center it directly. */
+  dialog#dialog.anchored, #save-menu:popover-open {
+    box-sizing: border-box; position: fixed; inset: 0; margin: auto;
+    max-width: min(32rem, 100vw - 16px); max-height: calc(100dvh - 16px); overflow: auto;
+  }
+  @supports (position-try-fallbacks: flip-block) and (position-area: bottom span-left) {
+    [data-dialog-anchor] { anchor-name: --case-dialog-button; }
+    #save-options { anchor-name: --case-save-button; }
+    dialog#dialog.anchored { position-anchor: --case-dialog-button; }
+    #save-menu:popover-open { position-anchor: --case-save-button; }
+    dialog#dialog.anchored, #save-menu:popover-open {
+      inset: auto; margin: 6px 0; position-area: bottom span-left;
+      position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --case-center;
+    }
+    @position-try --case-center { position-area: none; inset: 0; margin: auto; }
+  }
+  .save-menu .check { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
   .editor-head .dirty { display: none !important; }
   /* Two tabs, underlined. */
   #case-tabs { --compact-tabs-gap: 8px; display: flex; gap: 6px; padding: 0 18px; border-bottom: 1px solid var(--line); }
@@ -229,19 +242,15 @@ const TEMPLATE = `
   :host {
     ${CaseTimeline.EDITOR_TOKENS}
   }
-  /* Clear of the removal, in the corner above it. */
-  /* The room the corner's buttons take, kept clear of the top line alone: 28px each and 2px between them, from 6px off the edge. The card
-     with no clone and no padlock (an interview) keeps room for its removal alone. */
-  .event-main { margin-right: 40px; }
-  .event-card:has(.event-tool) .event-main { margin-right: 100px; }
-  /* And the fold of its readings before them, some 44px more. */
-  .event-card:has(.event-tools .event-fold) .event-main { margin-right: 148px; }
   .event-tools .event-fold { align-self: center; margin-right: 4px; }
   /* The filter over the list: a button per kind, lit while its events are shown, with how many of them the case holds. */
-  .event-filter { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
-  .events-search { box-sizing: border-box; width: 100%; margin: 0 0 10px; padding: 5px 12px; border: 1px solid var(--line-strong);
+  .event-filter-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .event-filter-row:has(> :not([hidden])) { margin-bottom: 10px; }
+  .event-filter { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+  #group-readings { flex: none; }
+  .events-search { box-sizing: border-box; flex: 1 1 12rem; min-width: 0; height: 36px; padding: 5px 12px; border: 1px solid var(--line-strong);
     border-radius: 999px; background: transparent; color: inherit; font: 13px/1.4 var(--rr0-sans, system-ui, sans-serif); }
-  .events-search[hidden], .events-none[hidden] { display: none; }
+  .events-none[hidden] { display: none; }
   .events-none { margin: 0 0 10px; font: 13px/1.4 var(--rr0-sans, system-ui, sans-serif); color: var(--ink-faint); }
   .event-filter[hidden] { display: none; }
   .filter-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 0; padding: 3px 10px; border: 1px solid var(--line-strong); border-radius: 999px;
@@ -272,9 +281,7 @@ const TEMPLATE = `
   .findings li[data-outcome="holds"] .finding-mark { color: var(--ok); }
   .findings li[data-outcome="fails"] .finding-mark { color: var(--error); }
   .findings li[data-outcome="untested"] .finding-mark { color: var(--ink-faint); }
-  /* What can be done to the event, in the card's top right corner rather than a column of its own: what the card says has its whole width
-     below it. Cloning and freezing sit beside the removal, in that order: the one that makes a copy, the one that stops the original. */
-  .event-tools { position: absolute; top: 6px; right: 6px; z-index: 1; display: flex; gap: 2px; }
+  .event-tools { float: right; position: relative; z-index: 1; display: flex; gap: 2px; margin: -3px -6px 0 6px; }
   .event-delete, .event-tool { display: grid; place-items: center; width: 28px; height: 28px; min-width: 0; min-height: 0;
     padding: 0; border: 0; border-radius: 6px; background: none; color: var(--ink-dim); }
   .event-delete:hover:not(:disabled) { color: var(--error); }
@@ -292,11 +299,14 @@ const TEMPLATE = `
   /* A field frozen with its event has to LOOK frozen: one that takes nothing while looking as it always did is the silent loss again. */
   .event-id-row input:disabled { opacity: .5; cursor: not-allowed; }
   /* The event open: the way back to the case, its kind over its title as on its card, and on the right its Undo and Redo. */
-  .crumbs { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; grid-template-areas: "back sep kind nav" "back sep title nav";
-    align-items: center; column-gap: 10px; row-gap: 4px; margin: 0 0 14px; padding: 0 0 12px; border-bottom: 1px solid var(--line); }
-  .crumbs > #back-to-case { grid-area: back; }
-  .crumbs > .crumb-sep { grid-area: sep; color: var(--ink-faint); }
-  .crumbs > .kind-pill { grid-area: kind; justify-self: start; }
+  .crumbs { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "kind close" "title nav";
+    align-items: center; column-gap: 10px; row-gap: 4px; margin: 0 0 12px; padding: 0 0 12px; border-bottom: 1px solid var(--line); }
+  .crumbs > #back-to-case { grid-area: close; border: 0; justify-self: end; display: inline-grid; place-items: center; width: 36px; height: 36px; }
+  .crumbs > #back-to-case:not(:hover):not(:focus-visible) { color: var(--ink-dim); }
+  .crumbs > .crumb-meta { grid-area: kind; display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .crumb-meta > .kind-pill { flex: none; }
+  #crumb-by { min-width: 0; overflow-wrap: anywhere; }
+  #crumb-author { margin-inline-start: 0; }
   .crumbs > .crumb-title { grid-area: title; font: 600 20px/1.3 var(--serif); }
   .crumbs > .crumb-nav { grid-area: nav; display: flex; gap: 6px; }
   .crumbs > .crumb-nav[hidden] { display: none; }
@@ -304,13 +314,6 @@ const TEMPLATE = `
     border: 1px solid var(--glow-dim); border-radius: 10px; background: var(--warn-bg); font-size: 14px; }
   .cited[hidden] { display: none; }
   @container (max-width: 640px) {
-    /* Narrow, as the handoff's mobile view: the pill above the title, "Open" beside the title, or under what the event is linked to
-       when it says something; the removal keeps its column. */
-    /* Narrow, the pill is alone on the top line, so it is the one that keeps clear of the buttons. */
-    .event-main, .event-card:has(.event-tool) .event-main { margin-right: 0; }
-    .kind-pill { margin-right: 40px; }
-    .event-card:has(.event-tool) .kind-pill { margin-right: 100px; }
-    .event-card:has(.event-tools .event-fold) .kind-pill { margin-right: 148px; }
     .editor-head { flex-wrap: wrap; }
     .editor-head .head-actions { flex: 0 1 auto; flex-wrap: wrap; min-width: 0; }
   }
@@ -357,13 +360,14 @@ const TEMPLATE = `
          événements »); rr0.org dates a case by its first observation. The tab says what the list is: no heading over it. -->
     <div id="case-overview" class="case-overview" hidden>
       <div class="events-head">
-        <button id="group-readings" type="button" class="icon-btn" aria-pressed="false"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="4" cy="3.5" r="1.6"/><path d="M4 5.1v7.4M4 8.5h3.5M4 12.5h3.5"/><path d="M9.5 8.5h4M9.5 12.5h4"/></svg></button>
-        <button id="add" type="button" class="pill-btn"><svg class="icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v10M3 8h10"/></svg><span id="label-add"></span></button>
+        <input id="events-search" class="events-search" type="search" autocomplete="off" spellcheck="false">
+        <button id="add" type="button" class="icon-btn" aria-haspopup="dialog">${Icons.PLUS}</button>
       </div>
       <!-- What the list shows, by kind: a way of reading the chronology, never written in the case (see renderFilter). -->
-      <div id="event-filter" class="event-filter" role="group" hidden></div>
-      <!-- Only the events whose words hold what is typed here (see CaseTimeline.search), as in the case's reader. -->
-      <input id="events-search" class="events-search" type="search" autocomplete="off" spellcheck="false" hidden>
+      <div class="event-filter-row">
+        <div id="event-filter" class="event-filter" role="group" hidden></div>
+        <button id="group-readings" type="button" class="icon-btn" aria-pressed="false"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="4" cy="3.5" r="1.6"/><path d="M4 5.1v7.4M4 8.5h3.5M4 12.5h3.5"/><path d="M9.5 8.5h4M9.5 12.5h4"/></svg></button>
+      </div>
       <p id="events-none" class="events-none" role="status" hidden></p>
       <ol id="event-list" class="event-list"></ol>
       <rr0-scenario-sweep id="scenario-sweep"></rr0-scenario-sweep>
@@ -377,9 +381,11 @@ const TEMPLATE = `
     <div id="event-item" class="element-list-body">
     <!-- The event open, in the case: the way back to it, what kind of event above which, as its card says it, and its Undo and Redo. -->
     <nav id="event-crumbs" class="crumbs" hidden>
-      <button id="back-to-case" type="button" class="pill-btn"><svg class="icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg><span id="label-back-to-case"></span></button>
-      <span class="crumb-sep" aria-hidden="true">›</span>
-      <span id="crumb-kind" class="kind-pill"></span>
+      <span class="crumb-meta">
+        <span id="crumb-kind" class="kind-pill"></span>
+        <span id="crumb-by" hidden><span id="crumb-by-label"></span> <span id="crumb-author"></span></span>
+      </span>
+      <button id="back-to-case" type="button" class="icon-btn">${Icons.CLOSE}</button>
       <!-- What the event is called, freely, written in place (see InlineTitle): the chip before it says what kind of event it is. -->
       <span id="crumb-title" class="crumb-title"></span>
       <!-- The observation's Undo and Redo, where the events before and after were stepped to: the history beside it does that
@@ -394,7 +400,7 @@ const TEMPLATE = `
     <!-- Who made the event. Not its id: made from its title when the case gives it none (see CaseSession.proposedId), and written in the
          case's file only (dicté 2026-11-21). -->
     <div class="event-id-row" hidden>
-      <!-- Who made this reading, or held this interview: an account's is its witness, so it has none here (see CaseEventJson.by). -->
+      <!-- Who held this interview. Readings show their authors in the header. -->
       <label id="row-event-author" class="row" hidden><span id="label-event-author"></span> <input id="event-author" type="text" size="20" autocomplete="off"/></label>
     </div>
     <!-- Over a frozen event: why its editor takes no input, and the way to thaw it (see CaseEventJson.sealed). -->
@@ -443,8 +449,8 @@ const TEMPLATE = `
       <label class="check"><input id="export-recordings" type="checkbox" checked/> <span id="label-export-recordings"></span></label>
     </div>
     <div class="actions">
-      <button id="ok" type="submit" value="ok" class="pill-btn primary"></button>
       <button id="cancel" type="button" class="pill-btn"></button>
+      <button id="ok" type="submit" value="ok" class="pill-btn primary"></button>
     </div>
   </form>
 </dialog>
@@ -545,9 +551,9 @@ export class CaseEditorElement extends HTMLElement {
       const track = this.session?.tracks.find(candidate => candidate.event.id === id)
       if (track) void this.showTrack(track)
     })
-    this.editor.addEventListener("recordingloaded", () => {
+    this.editor.addEventListener("recordingloaded", event => {
       this.closeCase()
-      this.makeCase()
+      this.makeCase(true, (event as CustomEvent<SightingRecordingJson>).detail)
     })
     // A reading edited is set against its account again: what it took beyond what is known shows on the fields once the changes stop.
     // Not at each of them: the editor says "sightingchange" at every tick of its playback too, and the check, which searches the whole
@@ -562,6 +568,13 @@ export class CaseEditorElement extends HTMLElement {
       if (this.addDraftedReadings((event as CustomEvent<{ readings: NarrativeReading[] }>).detail.readings)) event.preventDefault()
     })
     this.editor.addEventListener("basisopensaid", event => void this.openSaid((event as CustomEvent<{ said: { interview?: string, segment: number, range?: [number, number] } }>).detail.said))
+    this.editor.addEventListener("observernamechange", () => {
+      if (this.currentInterview || this.current?.kind !== "observer" || !this.session) return
+      this.session.keep(this.current, this.editor.sightingData)
+      this.refreshEventAuthor()
+      this.refreshOverview()
+      this.refreshDirty()
+    })
     this.editor.addEventListener("sightingchange", () => {
       clearTimeout(this.checkReadingTimer)
       this.checkReadingTimer = setTimeout(() => this.checkReading(), CaseEditorElement.CHECK_READING_AFTER_MS)
@@ -579,6 +592,7 @@ export class CaseEditorElement extends HTMLElement {
     this.caseId = new InlineTitle(this.byId("case-id"), id => this.writeCaseField("id", id))
     this.byId("case-id").spellcheck = false
     this.caseTitle = new InlineTitle(this.byId("case-heading"), title => this.writeCaseField("title", title))
+    this.crumbAuthor = new InlineTitle(this.byId("crumb-author"), value => this.writeEventAuthor(value))
     this.eventTitle = new InlineTitle(this.byId("crumb-title"), title => this.writeEventTitle(title))
     this.byId("track").addEventListener("change", () => {
       // The list goes at once: the event takes its place while it loads. What was quoted is no longer what is on show.
@@ -618,24 +632,20 @@ export class CaseEditorElement extends HTMLElement {
       if (index >= 0) this.openEvent(index)
     })
     this.byId("back-to-case").addEventListener("click", () => {
+      if (!this.currentInterview) this.editor.pause()
       this.listShown = true
       this.refreshRow()
+      const index = (this.byId("track") as HTMLSelectElement).value
+      const card = this.shadow.querySelector<HTMLElement>(`.event-card[data-at="${index}"]:not([hidden]) .event-open`)
+      ;(card ?? this.byId("events-search")).focus()
     })
     this.shareDialog = this.byId("share-dialog") as ShareDialogElement
     this.shareDialog.subject = this.shareSubject
     this.byId("share-case").addEventListener("click", () => this.openShare())
     this.byId("read-case").addEventListener("click", () => this.read())
-    // The options of Save open under it.
-    this.byId("save-menu").addEventListener("beforetoggle", event => {
-      if ((event as ToggleEvent).newState !== "open") return
-      const button = this.byId("save-options").getBoundingClientRect()
-      const menu = this.byId("save-menu")
-      menu.style.top = `${Math.round(button.bottom + 6)}px`
-      menu.style.right = `${Math.max(8, Math.round(window.innerWidth - button.right))}px`
-    })
     this.byId("save-case").addEventListener("click", () => void this.exportCase(this.input("save-also").checked).then(() => this.refreshDirty()))
     this.byId("delete").addEventListener("click", () => this.askDelete(this.byId("delete")))
-    this.byId("event-author").addEventListener("input", () => this.writeEventAuthor())
+    this.byId("event-author").addEventListener("input", () => this.writeEventAuthor(this.input("event-author").value))
     this.byId("thaw").addEventListener("click", () => {
       const track = this.current
       if (!this.session || !track) return
@@ -645,6 +655,7 @@ export class CaseEditorElement extends HTMLElement {
     this.byId("export").addEventListener("click", () => this.askExport())
     this.byId("source").addEventListener("change", () => this.syncSourceFields())
     this.byId("kind").addEventListener("change", () => this.syncSourceFields())
+    this.input("author").addEventListener("input", () => this.syncReadingDate())
     this.byId("of").addEventListener("change", () => this.syncSourceFields())
     this.byId("cancel").addEventListener("click", () => this.closeDialog())
     // Escape closes the dialog without going through the button.
@@ -777,7 +788,7 @@ export class CaseEditorElement extends HTMLElement {
     this.editor.documentUrl = undefined
     this.editor.sightingData = json
     // In a case of its own, as everything is.
-    this.makeCase(false)
+    this.makeCase(false, json)
   }
 
   /** The editor that holds the recording on show, for whoever needs more of it than this element offers. */
@@ -823,9 +834,10 @@ export class CaseEditorElement extends HTMLElement {
     const m = this.messages
     const text = (id: string, value: string): void => { this.byId(id).textContent = value }
     text("case-kicker", m.caseHeading)
-    text("label-back-to-case", m.caseHeading)
+    const close = this.byId("back-to-case")
+    close.title = m.closeItem
+    close.setAttribute("aria-label", m.closeItem)
     text("label-back-to-interview", m.backToInterview)
-    text("label-add", m.addTitle)
     text("label-save-also", m.exportAlso)
     text("label-save-case", m.exportButton)
     this.byId("save-options").title = m.saveOptions
@@ -1073,8 +1085,8 @@ export class CaseEditorElement extends HTMLElement {
     this.session = undefined
     this.current = undefined
     this.currentInterview = undefined
-    this.editor.reading = false
-    this.editor.accountShapeIds = undefined
+    this.editor.readingOf = undefined
+    this.editor.reconstructionChoices = undefined
     this.refreshRow()
   }
 
@@ -1115,7 +1127,7 @@ export class CaseEditorElement extends HTMLElement {
     if (CaseSession.sealed(account.event)) return false
     this.session!.keep(account, this.editor.sightingData)
     for (const drafted of readings) {
-      const reading = session.addReading(account, drafted.time ?? this.today(), drafted.title, drafted.by ? [{ title: drafted.by }] : undefined)
+      const reading = session.addReading(account, drafted.time ?? this.readingDate(account, drafted.by ?? ""), drafted.title, drafted.by ? [{ title: drafted.by }] : undefined)
       reading.recording!.interpretation = {
         ...(drafted.title !== undefined ? { title: drafted.title } : {}),
         ...drafted.interpretation
@@ -1130,10 +1142,16 @@ export class CaseEditorElement extends HTMLElement {
   }
 
   private async loadTrack(track: CaseTrack): Promise<void> {
-    if (track.recording) return
-    track.recording = FormatVersion.recording((await SightingFetch.recording(track.url)) as SightingRecordingJson)
-    // As it was fetched: what a recording is changed from. A recording shown has it taken again from the form (see showTrack).
-    track.loaded = JSON.stringify(track.recording)
+    const session = this.session
+    if (!track.recording) {
+      const fetched = await SightingFetch.recording(track.url)
+      // The overview and the editor may fetch the same account concurrently. Keep the
+      // already unpacked recording when the second response arrives.
+      if (track.recording) return
+      track.recording = FormatVersion.recording(fetched as SightingRecordingJson)
+      track.loaded = JSON.stringify(track.recording)
+    }
+    if (session?.tracks.includes(track)) session.separateWitnessReading(track)
   }
 
   /**
@@ -1168,13 +1186,21 @@ export class CaseEditorElement extends HTMLElement {
       const fresh = !track.recording
       await this.loadTrack(track)
       // A reading's `explains` are the shapes of the account it reads: that one is loaded too.
-      const account = session.accountOf(track)
+      let account = session.accountOf(track)
+      // Older cases refer to the recording id, which is only known after loading the account.
+      if (track.kind === "reading" && !account) {
+        for (const candidate of session.tracks) {
+          if (candidate.kind !== "observer" || candidate.recording) continue
+          await this.loadTrack(candidate).catch(() => undefined)
+          account = session.accountOf(track)
+          if (account) break
+        }
+      }
       if (account) await this.loadTrack(account)
       this.layMostFavourable(track)
       this.current = track
       this.editor.documentUrl = track.url
-      this.editor.reading = track.kind === "reading"
-      this.editor.accountShapeIds = track.kind === "reading" && account?.recording ? CaseEditorElement.shapesOf(account.recording) : undefined
+      this.editor.readingOf = account?.recording
       // The readings of an account are candidates of its own (see CandidatesView): they are read for it.
       const readings = track.kind === "observer" ? session.readingsOf(track) : []
       for (const reading of readings) {
@@ -1197,7 +1223,7 @@ export class CaseEditorElement extends HTMLElement {
       this.checkReading()
       // What the editor holds right after loading is what "changed" is measured from: it does not
       // write a recording back byte for byte, and a track only looked at is not one to write.
-      if (fresh) session.keep(track, this.editor.sightingData, true)
+      if (fresh && !track.aside) session.keep(track, this.editor.sightingData, true)
       if (account && account.loaded === undefined) session.keep(account, account.recording!, true)
     } catch {
       this.showError(this.messages.loadFailed)
@@ -1505,12 +1531,6 @@ export class CaseEditorElement extends HTMLElement {
     return recording?.interpretation === undefined ? undefined : Provenance.strip(recording.interpretation).recording
   }
 
-  private static shapesOf(recording: SightingRecordingJson): string[] {
-    const ids = new Set<string>()
-    for (const keyframe of recording.timeline?.keyframes ?? []) for (const entry of keyframe.shapes ?? []) ids.add(entry.sourceId)
-    return [...ids]
-  }
-
   /** What the picker offers, in order: the case's recordings, then its interviews. */
   private items(session: CaseSession): { track: CaseTrack, interview?: undefined }[] | { track?: undefined, interview: InterviewEvent }[] {
     return [...session.tracks.map(track => ({ track })), ...session.interviews.map(interview => ({ interview }))] as never
@@ -1518,7 +1538,7 @@ export class CaseEditorElement extends HTMLElement {
 
   /** Whom an interview was held with, by their names; "" when it names nobody of the case. */
   private interviewName(session: CaseSession, interview: InterviewEvent): string {
-    return session.intervieweesOf(interview).map(witness => this.labelOf(witness, session.tracks.indexOf(witness))).join(", ")
+    return session.intervieweesOf(interview).map(witness => this.witnessName(witness) || this.labelOf(witness, session.tracks.indexOf(witness))).join(", ")
   }
 
   /**
@@ -1629,7 +1649,7 @@ export class CaseEditorElement extends HTMLElement {
   private eventsInTime(session: CaseSession): { item: { track?: CaseTrack, interview?: InterviewEvent }, index: number }[] {
     const items = this.items(session) as { track?: CaseTrack, interview?: InterviewEvent }[]
     return CaseTimeline.inTime(items, {
-      when: item => String((item.track?.event ?? item.interview)?.time ?? ""),
+      when: item => this.eventTime(item),
       kind: item => this.kindOf(item),
       read: item => {
         const account = item.track?.kind === "reading" ? session.accountOf(item.track) : undefined
@@ -1675,9 +1695,66 @@ export class CaseEditorElement extends HTMLElement {
     return CaseTimeline.kindLabel(kind, this.messages)
   }
 
-  /** Shows the case or the event open, as `listShown` says: the case's fields and its events, or the way back and the event. */
+  /** Match the sole author against the account witness, preferring identifiers over names. */
+  private isWitness(account: CaseTrack, by: AgentRef[] = []): boolean {
+    const observer = account.recording?.observer
+    return by.length === 1 && !!observer && by.every(agent => {
+      if ("org" in agent) return false
+      const id = "people" in agent ? agent.people : agent.id
+      if (id && observer.id) return id === observer.id
+      const name = this.authorName(agent).trim()
+      return !!name && name === this.authorName(observer).trim()
+    })
+  }
+
+  private eventTime(item: { track?: CaseTrack, interview?: InterviewEvent }): string {
+    const track = item.track
+    if (!track) return item.interview?.time ?? ""
+    if (track.event.time || track.kind !== "reading") return track.event.time ?? ""
+    const account = this.session?.accountOf(track)
+    return account && this.isWitness(account, track.event.by) ? CaseSession.observationTime(account) ?? "" : ""
+  }
+
+  private refreshReconstructions(session: CaseSession | undefined): void {
+    const current = this.current
+    const account = current?.kind === "observer" ? current : current && session?.accountOf(current)
+    if (!session || !current || !account || this.currentInterview) {
+      this.editor.reconstructionChoices = undefined
+      return
+    }
+    const readings = session.readingsOf(account)
+    const tracks = [account, ...readings]
+    const witness = this.isWitness(account, current.event.by)
+    this.editor.reconstructionChoices = {
+      witness,
+      author: this.authorsSaid(current.event.by),
+      labels: readings.map(track => {
+        const title = this.labelOf(track, session.tracks.indexOf(track))
+        const author = this.authorsText(track.event.by)
+        return author ? author + " — " + title : title
+      }),
+      choose: index => {
+        if (session !== this.session || current !== this.current || this.currentInterview) return
+        const at = this.editor.playheadSeconds
+        let target = index === undefined ? undefined : tracks[index]
+        if (index === undefined) {
+          if (current === account) session.keep(account, this.editor.sightingData)
+          const observer = account.recording?.observer
+          target = session.addReading(account, CaseSession.observationTime(account), CaseSession.witnessTitle, observer ? [observer] : undefined)
+        }
+        if (!target || !session.tracks.includes(target)) return
+        void this.showTrack(target).then(() => {
+          if (this.current !== target) return
+          if (target.kind === "reading") this.editor.openBodies()
+          this.editor.seekTo(at)
+        })
+      }
+    }
+  }
+
   private refreshOverview(): void {
     const session = this.session
+    this.refreshReconstructions(session)
     const overview = this.byId("case-overview")
     const crumbs = this.byId("event-crumbs")
     overview.hidden = !session || !this.listShown
@@ -1778,6 +1855,7 @@ export class CaseEditorElement extends HTMLElement {
   private readonly caseId: InlineTitle
   /** The open event's title, in the line over it under its chip (an interview's, a reading's, an observation's), written there too. */
   private readonly eventTitle: InlineTitle
+  private readonly crumbAuthor: InlineTitle
   /** The observations whose readings are folded away while grouped, by their place among the events. */
   private readonly folded = new Set<number>()
   private readonly kindsShown = new Set<"observation" | "interview" | "reading">(["observation", "interview", "reading"])
@@ -1860,10 +1938,8 @@ export class CaseEditorElement extends HTMLElement {
       const event = (item.track?.event ?? item.interview)!
       const card: CaseTimelineCard = {
         at: index, kind, title: this.optionLabel(item, index, true),
-        meta: [event.time ? String(event.time).replace("T", " ") : "", event.id ?? ""].filter(Boolean).join(" · "),
-        // Whose reading it is, whose interview it was, said as a sentence rather than as a label: "Interpretation of X and Y by Z". An
-        // account's author is the witness it is the account of, so it says none.
-        by: kind === "observation" ? "" : this.authorsSaid(event.by),
+        meta: this.eventTime(item).replace("T", " "), id: event.id,
+        by: kind === "observation" ? this.witnessName(item.track!) : this.authorsSaid(event.by),
         // Lit when it is the one open: beside it in two columns, the list says which it is.
         open: isOpen(item),
         ...(under ? { nested: true } : {})
@@ -1886,7 +1962,7 @@ export class CaseEditorElement extends HTMLElement {
           // Set under the observation it reads, it no longer names that one: where it stands says it. The others are what it is also about.
           .filter(other => other !== under?.track)
           .map(other => ({ at: session.tracks.indexOf(other), title: this.labelOf(other, session.tracks.indexOf(other)) }))
-        if (others.length > 0) card.links = { heading: under ? m.alsoAbout : m.interpretationOf, to: others }
+        if (others.length > 0) card.links = { heading: under ? m.alsoAbout : m.readingOf, to: others }
       }
       return card
     })
@@ -1902,7 +1978,6 @@ export class CaseEditorElement extends HTMLElement {
     const search = this.byId("events-search") as HTMLInputElement
     search.placeholder = m.searchEvents
     search.setAttribute("aria-label", m.searchEvents)
-    search.hidden = events.length < 5
     const found = timeline.search(this.query)
     const none = this.byId("events-none")
     none.textContent = m.noEventFound
@@ -1963,7 +2038,7 @@ export class CaseEditorElement extends HTMLElement {
       freeze.setAttribute("aria-pressed", String(sealed))
       freeze.disabled = shown
       freeze.addEventListener("click", () => void this.toggleFrozen(index))
-      tools.append(freeze)
+      tools.prepend(freeze)
     }
     const remove = document.createElement("button")
     remove.type = "button"
@@ -1973,9 +2048,10 @@ export class CaseEditorElement extends HTMLElement {
     remove.setAttribute("aria-label", remove.title)
     remove.disabled = sealed
     remove.addEventListener("click", () => void this.deleteFromList(index, remove))
-    tools.append(remove)
+    tools.insertBefore(remove, tools.querySelector(".event-more"))
     // What folds an observation's readings joins the corner's tools, first: on its own it stood in that same corner, under them.
-    const fold = body.querySelector(":scope > .event-fold")
+    const heading = body.querySelector(".event-heading")!
+    const fold = heading.querySelector(".event-fold")
     if (fold) tools.prepend(fold)
     if (findings && findings.length > 0) body.append(this.findingsList(findings))
     if (item.track?.kind === "reading" && item.track.recording) {
@@ -1984,7 +2060,7 @@ export class CaseEditorElement extends HTMLElement {
       sensitivity.show(session.accountOf(item.track)?.recording, item.track.recording)
       body.append(sensitivity)
     }
-    card.append(tools)
+    heading.prepend(tools)
   }
 
   /**
@@ -2071,12 +2147,9 @@ export class CaseEditorElement extends HTMLElement {
     requestAnimationFrame(() => this.bringEditorIntoView())
   }
 
-  /**
-   * An observation opened: the page is scrolled so that its editor, as tall as the screen, is all of it, the scene in view and its form
-   * scrolling under it. Below the case's own header the editor's foot was off the screen, a section cut there with nothing to scroll.
-   */
+  /** Keep the title, author and close button in view when opening an item. */
   private bringEditorIntoView(): void {
-    const editor = this.editor as HTMLElement
+    const editor = this.byId("event-crumbs")
     if (!editor.checkVisibility?.()) return
     const box = editor.getBoundingClientRect()
     if (Math.abs(box.top) > 1) editor.scrollIntoView?.({ block: "start", behavior: "smooth" })
@@ -2152,23 +2225,32 @@ export class CaseEditorElement extends HTMLElement {
    */
   private refreshEventAuthor(): void {
     const track = this.currentInterview ? undefined : this.current
-    const event = this.currentInterview ?? (track?.kind === "reading" ? track.event : undefined)
-    const row = this.byId("row-event-author")
-    row.hidden = event === undefined
-    if (!event) return
-    this.byId("label-event-author").textContent = this.currentInterview ? this.messages.interviewerField : this.messages.authorField
+    this.byId("crumb-by").hidden = !track
+    if (track) {
+      const observation = track.kind === "observer"
+      const field = observation ? this.messages.observerField : this.messages.authorField
+      this.byId("crumb-by-label").textContent = this.messages.byAuthor
+      this.crumbAuthor.editable = !CaseSession.sealed(track.event)
+      this.crumbAuthor.show(observation ? this.witnessName(track) : this.authorsText(track.event.by), field, field)
+    }
+    this.byId("row-event-author").hidden = !this.currentInterview
+    if (!this.currentInterview) return
+    this.byId("label-event-author").textContent = this.messages.interviewerField
     const input = this.input("event-author")
-    if (this.shadow.activeElement !== input) input.value = this.authorsText(event.by)
-    input.disabled = track !== undefined && CaseSession.sealed(track.event)
+    if (this.shadow.activeElement !== input) input.value = this.authorsText(this.currentInterview.by)
   }
 
   /** Keeps what was typed of the authors, as the file holds them. */
-  private writeEventAuthor(): void {
+  private writeEventAuthor(value: string): void {
     const session = this.session
     const track = this.currentInterview ? undefined : this.current
-    const event = this.currentInterview ?? (track?.kind === "reading" ? track.event : undefined)
+    if (track?.kind === "observer") {
+      if (!CaseSession.sealed(track.event)) this.editor.observerName = value
+      return
+    }
+    const event = this.currentInterview ?? track?.event
     if (!session || !event || (track && CaseSession.sealed(track.event))) return
-    const by = this.authorsFrom(this.input("event-author").value, event.by)
+    const by = this.authorsFrom(value, event.by)
     if (by) event.by = by
     else delete event.by
     // Where a reader of the file finds it: under `value` when the reading says on what its interpretation rests as a whole. Written
@@ -2210,7 +2292,7 @@ export class CaseEditorElement extends HTMLElement {
 
   /** The bin of the card at `index` in the list as it is drawn now. */
   private deleteButtonAt(index: number): HTMLElement | undefined {
-    return (this.shadow.querySelectorAll<HTMLElement>(".event-card .event-delete"))[index]
+    return this.shadow.querySelector<HTMLElement>(`.event-card[data-at="${index}"] .event-delete`) ?? undefined
   }
 
   /** Whether there is anything to save: Save, on or off, is all the header says of it. */
@@ -2526,15 +2608,23 @@ export class CaseEditorElement extends HTMLElement {
     return this.messages.untitledReading.replace("{n}", String(number || index + 1))
   }
 
-  /** What an event of the case is titled, where it says it: the case's event first, else its recording (whose account, what reading). */
+  private witnessName(track: CaseTrack): string {
+    const observer = track.recording?.observer
+    return this.said.read(observer?.title as never) || [...(observer?.firstNames ?? []), observer?.lastName].filter(Boolean).join(" ")
+  }
+
+  /** The observation title belongs to the event. Older cases sometimes copied the witness name into it. */
   private titleOf(track: CaseTrack): string | undefined {
+    if (track.kind === "observer") {
+      const title = this.said.read(track.event.title as never)
+      return title && title !== this.witnessName(track) ? title : undefined
+    }
     // Its title as a reader of the file has it: the interpretation may be written with its provenance as a whole, the title too. Only the
     // title is unwrapped: this is read for every card of the list.
     const interpretation = track.recording?.interpretation === undefined ? undefined : Provenance.within(track.recording.interpretation)
     const title = Provenance.strip(interpretation?.title).recording
     const said = this.said.read(track.event.title as never) ?? this.said.read(title as never)
     if (said) return said
-    if (track.kind === "observer") return this.said.read(track.recording?.observer?.title as never) || undefined
     return undefined
   }
 
@@ -2564,21 +2654,24 @@ export class CaseEditorElement extends HTMLElement {
    * being edited is not lost, and the case appears above it. Nothing is written anywhere: the case is the one an export makes.
    * A recording read from an address keeps it, the case beside it (see CaseSession.around).
    */
-  private makeCase(withQuestionnaires = true): void {
+  private makeCase(withQuestionnaires = true, original?: SightingRecordingJson): void {
     if (this.session) return
-    const recording = this.editor.sightingData
+    const recording = original?.witnessReading || original?.interpretation?.bodies?.length ? structuredClone(original) : this.editor.sightingData
     // Stated with what it says of where it came from, the time is its value.
     const time = recording.time as string | { value: string } | undefined
     const edtf = typeof time === "object" ? time.value : time
     const when = edtf ? CaseEditorElement.rr0TimeOf(edtf) : undefined
-    const title = this.said.read(recording.observer?.title as never)
-    this.session = CaseSession.around(recording, when, title, this.editor.documentUrl, location.href)
+    this.session = CaseSession.around(recording, when, undefined, this.editor.documentUrl, location.href)
     this.sourceUrl = undefined
     this.wrappedFrom = this.editor.address
     // What was being edited stays on show, in the case now around it.
     this.listShown = false
     this.current = this.session.tracks[0]
     this.session.keep(this.current, recording)
+    if (this.session.separateWitnessReading(this.current)) {
+      this.editor.sightingData = structuredClone(this.current.recording!)
+      this.listShown = true
+    }
     this.refreshRow()
     if (withQuestionnaires) void this.addStartQuestionnaires()
   }
@@ -2718,6 +2811,7 @@ export class CaseEditorElement extends HTMLElement {
   /** @param anchor What the dialog is about, when it is a popover under it rather than a window in the middle (see anchored). */
   private openDialog(mode: DialogMode, heading: string, message?: string, okLabel?: string, anchor?: HTMLElement): void {
     this.dialogMode = mode
+    this.byId("dialog-title").hidden = !!anchor && mode !== "add"
     this.byId("dialog-title").textContent = heading
     const note = this.byId("dialog-message")
     note.textContent = message ?? ""
@@ -2729,11 +2823,8 @@ export class CaseEditorElement extends HTMLElement {
     this.byId("ok").textContent = okLabel ?? (mode === "discard" ? this.messages.discardOk : this.messages.ok)
     this.dialog.classList.toggle("anchored", anchor !== undefined)
     if (anchor) {
-      // Under the button, its right edge on the button's, kept within the window: what is added is decided beside where it was asked.
-      const box = anchor.getBoundingClientRect()
-      this.dialog.style.top = `${Math.round(box.bottom + 6)}px`
-      this.dialog.style.right = `${Math.max(8, Math.round(window.innerWidth - box.right))}px`
-      this.dialog.style.left = "auto"
+      this.anchor?.removeAttribute("data-dialog-anchor")
+      anchor.setAttribute("data-dialog-anchor", "")
       if (typeof this.dialog.show === "function") this.dialog.show()
       else this.dialog.setAttribute("open", "")
       // As a popover closes: on Escape, and on a press beside it that is not on what opened it.
@@ -2746,9 +2837,6 @@ export class CaseEditorElement extends HTMLElement {
       document.addEventListener("keydown", this.beside, true)
       return
     }
-    this.dialog.style.removeProperty("top")
-    this.dialog.style.removeProperty("right")
-    this.dialog.style.removeProperty("left")
     if (typeof this.dialog.showModal === "function") this.dialog.showModal()
     else this.dialog.setAttribute("open", "")
   }
@@ -2759,6 +2847,8 @@ export class CaseEditorElement extends HTMLElement {
   private anchor?: HTMLElement
 
   private closeDialog(): void {
+    this.anchor?.removeAttribute("data-dialog-anchor")
+    this.anchor = undefined
     if (this.beside) {
       document.removeEventListener("pointerdown", this.beside, true)
       document.removeEventListener("keydown", this.beside, true)
@@ -2800,7 +2890,7 @@ export class CaseEditorElement extends HTMLElement {
     // A reading reads an observation: none to read, none to add.
     kind.options[1].disabled = of.options.length === 0
     const observers = session.tracks.filter(track => track.kind === "observer")
-    ;(this.byId("witness") as HTMLSelectElement).replaceChildren(...observers.map(track => new Option(this.labelOf(track, session.tracks.indexOf(track)), String(session.tracks.indexOf(track)))))
+    ;(this.byId("witness") as HTMLSelectElement).replaceChildren(...observers.map(track => new Option(this.witnessName(track) || this.labelOf(track, session.tracks.indexOf(track)), String(session.tracks.indexOf(track)))))
     // What an interview is held through: one of the media, the first of which is where it starts.
     ;(this.byId("medium") as HTMLSelectElement).replaceChildren()
     ;(this.byId("source") as HTMLSelectElement).value = "blank"
@@ -2832,14 +2922,22 @@ export class CaseEditorElement extends HTMLElement {
     if (interview) void this.fillMedia()
     this.byId("row-file").hidden = interview || source !== "file"
     this.byId("row-observer").hidden = interview || reading
-    this.byId("row-title").hidden = !(interview || reading)
     this.byId("row-author").hidden = !(interview || reading)
-    this.byId("label-title").textContent = interview ? this.messages.plainTitleField : this.messages.titleField
+    this.byId("label-title").textContent = reading ? this.messages.titleField : this.messages.plainTitleField
     this.byId("label-author").textContent = interview ? this.messages.interviewerField : this.messages.investigatorField
-    // A reading is dated the day it is made, which is today: what it is a reading of is dated by its observation.
-    const date = this.input("date")
-    date.disabled = reading
-    if (reading) date.value = this.today()
+    this.input("date").disabled = reading
+    if (reading) this.syncReadingDate()
+  }
+
+  private readingDate(account: CaseTrack, author: string): string | undefined {
+    return author && this.isWitness(account, [{ title: author }]) ? CaseSession.observationTime(account) : this.today()
+  }
+
+  private syncReadingDate(): void {
+    if (!this.input("date").disabled) return
+    const account = this.session?.tracks[Number((this.byId("of") as HTMLSelectElement).value)]
+    const when = account && this.readingDate(account, this.input("author").value.trim())
+    this.input("date").value = when?.match(/^\d{4}-\d{2}-\d{2}/)?.[0] ?? ""
   }
 
   private askExport(): void {
@@ -2885,7 +2983,12 @@ export class CaseEditorElement extends HTMLElement {
         else this.showError(this.messages.loadFailed)
         return
       case "add":
-        if (await this.addRecording()) this.closeDialog()
+        if (await this.addRecording()) {
+          this.closeDialog()
+          this.listShown = false
+          this.refreshRow()
+          requestAnimationFrame(() => this.bringEditorIntoView())
+        }
     }
   }
 
@@ -2917,7 +3020,7 @@ export class CaseEditorElement extends HTMLElement {
       if (account.kind !== "observer" || !account.recording) return false
       const title = this.input("title").value.trim()
       const author = this.input("author").value.trim()
-      const reading = session.addReading(account, this.input("date").value || this.today(),
+      const reading = session.addReading(account, this.readingDate(account, author),
         title !== "" ? title : undefined, author !== "" ? [{ title: author }] : undefined)
       void this.showTrack(reading)
       return true
@@ -2948,10 +3051,9 @@ export class CaseEditorElement extends HTMLElement {
       this.showError(this.messages.loadFailed)
       return false
     }
-    const typedTitle = (account ? this.input("title").value : observer).trim()
-    const title = typedTitle !== "" ? typedTitle : this.said.read(recording.observer?.title as never)
+    const title = this.input("title").value.trim() || undefined
     const author = this.input("author").value.trim()
-    const track = session.addObservation(recording, when !== "" ? when : undefined, title,
+    const track = session.addObservation(recording, account ? this.readingDate(account, author) : when || undefined, title,
       account ? { account, by: author !== "" ? [{ title: author }] : undefined } : undefined)
     void this.showTrack(track)
     return true

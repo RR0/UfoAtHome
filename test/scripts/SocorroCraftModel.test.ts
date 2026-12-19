@@ -122,8 +122,8 @@ describe("Socorro craft model", () => {
   })
 
   test("a leg drawing in shows less and less, and never goes into the flame nor below its own foot", () => {
-    const track = (JSON.parse(readFileSync("public/demo-data/observer-socorro.json", "utf8")) as { interpretation: { bodies: BodyJson[] } })
-      .interpretation.bodies.find(body => body.id === "craft")!.track
+    const track = (JSON.parse(readFileSync("public/demo-data/observer-socorro.json", "utf8")) as { witnessReading: { bodies: BodyJson[] } })
+      .witnessReading.bodies.find(body => body.id === "craft")!.track
     const flameRadiusM = Math.max(...track.map(key => key.flame?.widthM ?? 0)) / 2
     expect(flameRadiusM).toBeGreaterThan(0)
     for (const model of files) {
@@ -153,8 +153,8 @@ describe("Socorro craft model", () => {
 
   test.each(["observer-socorro.json", "interpretation-socorro-1.json", "interpretation-socorro-2.json"])(
     "%s draws the legs in while the craft rises, once it is off the ground", file => {
-      const recording = JSON.parse(readFileSync(`public/demo-data/${file}`, "utf8")) as { interpretation: { bodies: BodyJson[] } }
-      const craft = recording.interpretation.bodies.find(body => body.id === "craft")!
+      const recording = JSON.parse(readFileSync(`public/demo-data/${file}`, "utf8")) as { interpretation?: { bodies: BodyJson[] }, witnessReading?: { bodies: BodyJson[] } }
+      const craft = (recording.witnessReading ?? recording.interpretation)!.bodies.find(body => body.id === "craft")!
       const stated = craft.track.filter(key => key.motions?.["legs-retract"] !== undefined)
       expect(stated.map(key => key.motions!["legs-retract"])).toEqual([0, 1])
       const [from, to] = [stated[0].t, stated[1].t]

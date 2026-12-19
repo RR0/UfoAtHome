@@ -1,10 +1,8 @@
 import type { BodyEditorMessages } from "./BodyEditorMessages.js"
 
 export const bodyEditorMessages_fr: BodyEditorMessages = {
-  intro: "Ce que le témoin a dit que le phénomène était, en 3D : chaque corps représente une ou plusieurs des formes dessinées. Son mouvement vient du fichier.",
-  interpretationTitle: "Titre de la lecture",
   body: "Corps",
-  none: "Aucun corps pour l'instant : le témoin n'a rien dit de ce que c'était, ou c'est encore à saisir",
+  none: "Aucun corps pour le moment",
   deleteBody: "Supprimer le corps",
   addBody: "Ajouter un corps",
   addBodyHintView: "Là où le témoin regarde à cet instant",

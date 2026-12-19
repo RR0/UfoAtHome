@@ -1,4 +1,5 @@
 import type { AgentRef, InterpretationEventJson, InterpretationJson } from "../interpretation/Interpretation.js"
+import type { SightingRecordingJson } from "./sightingJson.js"
 import type { InterviewMedium } from "./interviewJson.js"
 import { Provenance } from "./Provenance.js"
 import type { UncertainConditionsJson } from "../scenario/UncertainConditions.js"
@@ -219,7 +220,13 @@ export class CaseFile {
     const file = await fetchJson(fileUrl) as InterpretationJson & { interpretation?: InterpretationJson }
     // A recording keeps its bodies in its own `interpretation`; an older file is the interpretation.
     // Bare before it is read: the interpretation itself may be written with its provenance (said(...)), its bodies then under `value`.
-    const stated = Provenance.strip("timeline" in file && file.interpretation ? file.interpretation : file).recording
+    let stated = Provenance.strip("timeline" in file && file.interpretation ? file.interpretation : file).recording
+    // A linked reading can animate bodies through events as well as keyframes. Resolve these
+    // in the reading's own scene before overlaying the bodies on the account.
+    if ("timeline" in file && file.interpretation && Array.isArray(file.events) && file.events.length) {
+      const { fromSightingJson } = await import("./sightingJson.js")
+      stated = fromSightingJson(file as unknown as SightingRecordingJson).interpretation ?? stated
+    }
     return CaseFile.withModelsFrom({ title: event.title ?? stated.title, bodies: stated.bodies ?? [], smoke: stated.smoke, findings: stated.findings, ...InterpretationKinds.computedPart(stated, InterpretationRegistry.kinds()) }, fileUrl)
   }
 

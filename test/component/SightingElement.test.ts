@@ -465,6 +465,19 @@ describe("SightingElement", () => {
     await new Promise(resolve => setTimeout(resolve, 30))
   })
 
+  it("plays the portable witness reading separately from the account", async () => {
+    const body = { id: "craft", explains: ["ufo"], model: { id: "sphere" }, track: [{ t: 0, eastM: 0, northM: 10, onGround: true }] }
+    stubFetch({ "john.json": { ...johnSighting, witnessReading: { title: "Own", bodies: [body] } } })
+    const element = await connect("john.json")
+    const select = element.shadowRoot!.getElementById("interpretation") as HTMLSelectElement
+    expect(select.value).toBe("witness")
+    expect(element.scene.interpretation?.title).toBe("Own")
+    select.value = "account"
+    select.dispatchEvent(new Event("change"))
+    await new Promise(resolve => setTimeout(resolve, 0))
+    expect(element.scene.interpretation).toBeUndefined()
+  })
+
   it("offers the account, in the round when the observer said what it was, and the case's interpretations", async () => {
     const body = { id: "craft", explains: ["ufo"], model: { id: "sphere" }, track: [{ t: 0, eastM: 0, northM: 10, onGround: true }] }
     const withId = { ...johnSighting, id: "1948-07-24-ChilesClarence", place: { locations: [{ lat: 32.4, lng: -86.3 }] }, interpretation: { title: "Own", bodies: [body] } }

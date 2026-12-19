@@ -4109,7 +4109,7 @@ export class SceneElement extends HTMLElement {
       this.sizeEstimates.clear()
       this.sizeEstimatesKey = { decor: sighting.decor, scene: estimatesScene }
     }
-    const timeline = sighting.timeline
+    const timeline = this.comparing && this.replacesAccount && this.comparisonTimeline ? this.comparisonTimeline : sighting.timeline
     const canvas = this.ufoElement.canvasElement
     const shift = this.ufoElement.frameShiftPx
     const projection = this.projectionAt(t)
@@ -4274,6 +4274,9 @@ export class SceneElement extends HTMLElement {
    * Whether the interpretation on show stands in place of the account: one with bodies does; a variant of a body of the sky has none, the sky
    * has it, and the account is then drawn as the variant reads it.
    */
+  /** Read-only outlines from a separate account, never serialized into the reading. */
+  comparisonTimeline?: Sighting["timeline"]
+
   private get replacesAccount(): boolean {
     const shown = this.interpretationShown
     return shown !== undefined && !(shown.variant && shown.bodies.length === 0)

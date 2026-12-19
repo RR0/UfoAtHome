@@ -135,7 +135,7 @@ export const sightingLabels_it: SightingLabels = {
   closeDescription: "Chiudi la descrizione",
   observerGroup: "Testimone",
   observerId: "ID",
-  observerTitle: "Titolo",
+  observerTitle: "Nome visualizzato",
   observerLastName: "Cognome",
   observerFirstNames: "Nomi",
   sightingId: "ID",

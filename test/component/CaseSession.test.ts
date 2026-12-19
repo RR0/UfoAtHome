@@ -22,6 +22,36 @@ describe("A case being edited", () => {
     ])
   })
 
+  it.each(["witnessReading", "interpretation"])("extracts %s once without rewriting bodies, sources or the account", field => {
+    const session = new CaseSession(caseJson(), url)
+    const [track, analyst] = session.tracks
+    const claim = { value: { title: "Witness", bodies: [{ id: "craft", track: [{ t: 12 }] }], smoke: [{ id: "trail" }] }, basis: "assumed" }
+    const original = { ...account, interpretation: undefined, [field]: claim }
+    session.keep(track, original, true)
+    const reading = session.separateWitnessReading(track)!
+    expect(session.accountOf(reading)).toBe(track)
+    expect(session.accountOf(analyst)).toBe(track)
+    expect(reading.event.by).toEqual([account.observer])
+    expect(reading.event.time).toBe("1950")
+    expect(analyst.event.time).toBe("2013-04")
+    expect(reading.recording?.interpretation).toEqual(claim)
+    expect(reading.recording?.witnessReading).toBeUndefined()
+    expect(track.recording).toEqual({ ...account, interpretation: undefined })
+    expect(session.separateWitnessReading(track)).toBeUndefined()
+    expect(session.separateWitnessReading(reading)).toBeUndefined()
+    expect(session.changed(track)).toBe(false)
+    expect(session.changed(reading)).toBe(false)
+    expect(track.aside && reading.aside).toBe(true)
+  })
+
+  it("uses the observation time for the witness reading, preserving a date given in the case", () => {
+    const session = new CaseSession(caseJson(), url)
+    const track = session.tracks[0]
+    track.event.time = "1950-05-11 19:45"
+    session.keep(track, { ...account, witnessReading: { bodies: [] } }, true)
+    expect(session.separateWitnessReading(track)?.event.time).toBe("1950-05-11 19:45")
+  })
+
   it("finds the account a reading reads", () => {
     const session = new CaseSession(caseJson(), url)
     session.keep(session.tracks[0], account, true)
@@ -50,6 +80,16 @@ describe("A case being edited", () => {
     expect(session.deleteReading(session.tracks[1])).toBe(true)
     expect(session.tracks).toHaveLength(1)
     expect(session.json.events).toHaveLength(1)
+  })
+
+  it("retains an inline title when a body edit saves the recording again", () => {
+    const session = new CaseSession(caseJson(), url)
+    const track = session.tracks[1]
+    const source = { ...account, interpretation: { title: "Original", bodies: [] } }
+    session.keep(track, source, true)
+    track.event.title = "Renamed"
+    session.keep(track, structuredClone(source))
+    expect(track.event.title).toBe("Renamed")
   })
 
   it("names a reading as its own interpretation does", () => {

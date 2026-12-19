@@ -33,6 +33,7 @@ export const sightingMessages_en: SightingMessages = {
   showLabels: "Show what it states",
   interpretation: "Reading",
   account: "Account",
+  witnessReading: "Witness interpretation",
   interpretationBy: "{title}, after {by}",
   confrontation: "Against the account",
   confrontationDirection: "{deg}° off",

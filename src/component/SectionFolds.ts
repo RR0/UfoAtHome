@@ -299,10 +299,10 @@ ${SectionFolds.titles("::before", "[data-unfolded]")} { transform: rotate(90deg)
       for (let node: Element | null = element; node && node !== panel; node = node.parentElement) if ((node as HTMLElement).hidden) return false
       return true
     }
-    // A group in parts (the Sky's ten, the Phenomenon's two) lists its parts rather than its sections (dicté 2026-11-21 : « déplacer
+    // A group in parts (such as the Sky) lists its parts rather than its sections (dicté 2026-11-21 : « déplacer
     // les sous-groupes en sous-sections dans la colonne de gauche »): the strip of their tabs goes (see INDEXED_CSS), the sections of
     // the part open fold under their titles as before, and what belongs to no part stays at the top of the group.
-    const parts = panel ? [...panel.querySelectorAll<HTMLElement>(":scope > .group-tabs > .subgroup-tab, :scope > .subtabs-row > .group-tabs > .subgroup-tab")]
+    const parts = panel ? [...panel.querySelectorAll<HTMLElement>(":scope > .group-tabs > .subgroup-tab")]
       .filter(tab => !tab.hidden) : []
     const inParts = parts.length > 1
     this.listedParts = inParts ? parts : []
@@ -381,8 +381,8 @@ ${SectionFolds.titles("::before", "[data-unfolded]")} { transform: rotate(90deg)
   /** What, beside the index (see indexIn), is left to it: the sections not chosen, and the fold of the one that is. */
   static readonly INDEXED_CSS = `
 .form-section[data-elsewhere] { display: none !important; }
-/* The parts of a group, listed in the index: their strip of tabs goes, what stands beside it (the Phenomenon's view) stays. */
-.group-panel > .group-tabs:has(> .subgroup-tab), .group-panel > .subtabs-row > .group-tabs:has(> .subgroup-tab) { display: none !important; }
+/* The parts of a group, listed in the index: their strip of tabs goes. */
+.group-panel > .group-tabs:has(> .subgroup-tab) { display: none !important; }
 ${SectionFolds.titles("", "[data-chosen]")} { cursor: default; }
 ${SectionFolds.titles("::before", "[data-chosen]")} { display: none; }
 `

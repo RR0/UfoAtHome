@@ -312,9 +312,7 @@ describe("naming a body of the reading under the pointer", () => {
       const shape = json.timeline.keyframes[0].shapes[0]
       shape.shape.title = { en: "Object 1", fr: "Objet 1" }
       element.sightingData = { ...json, interpretation: { bodies: [{ id: "craft", explains: [shape.sourceId], model: { id: "x" }, track: [{ t: 0, eastM: 10, northM: -20 }] }] } } as unknown as typeof element.sightingData
-      const view = element.shadowRoot!.getElementById("account-view") as HTMLSelectElement
-      view.value = "bodies"
-      view.dispatchEvent(new Event("change", { bubbles: true }))
+      element.openBodies()
       const scene = element.shadowRoot!.querySelector("rr0-scene") as unknown as { pickAt(x: number, y: number): { kind: string, name: string } | undefined }
 
       expect(scene.pickAt(0, 0)).toMatchObject({ kind: "body", name: "Object 1" })
@@ -346,9 +344,7 @@ describe("picking scenery on the picture", () => {
       element.sightingData = { ...json, interpretation: { bodies: [{ id: "craft", title: "The craft", model: { id: "x" }, track: [{ t: 0, eastM: 10, northM: -20 }] }] } } as unknown as typeof json
 
       // The interpretation is on show (the same condition as for its tooltip, which this click follows), with nothing open.
-      const view = element.shadowRoot!.getElementById("account-view") as HTMLSelectElement
-      view.value = "bodies"
-      view.dispatchEvent(new Event("change", { bubbles: true }))
+      element.openBodies()
       for (const tab of element.shadowRoot!.querySelectorAll<HTMLButtonElement>(".group-tab")) {
         if (tab.getAttribute("aria-expanded") === "true") tab.click()
       }
@@ -372,9 +368,7 @@ describe("picking scenery on the picture", () => {
       const element = await twoBuildings()
       const json = element.sightingData
       element.sightingData = { ...json, interpretation: { bodies: [{ id: "craft", title: "The craft", model: { id: "x" }, track: [{ t: 0, eastM: 10, northM: -20 }] }] } } as unknown as typeof json
-      const view = element.shadowRoot!.getElementById("account-view") as HTMLSelectElement
-      view.value = "bodies"
-      view.dispatchEvent(new Event("change", { bubbles: true }))
+      element.openBodies()
       for (const tab of element.shadowRoot!.querySelectorAll<HTMLButtonElement>(".group-tab")) {
         if (tab.getAttribute("aria-expanded") === "true") tab.click()
       }

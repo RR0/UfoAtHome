@@ -2749,7 +2749,7 @@
     "url": "https://archive-api.open-meteo.com/v1/archive?latitude=43.4970959&longitude=6.5060491&start_date=1981-01-08&end_date=1981-01-08&hourly=cloud_cover%2Ccloud_cover_low%2Ccloud_cover_mid%2Ccloud_cover_high%2Cprecipitation%2Csnowfall%2Cweather_code%2Cwind_speed_10m%2Cwind_direction_10m%2Ctemperature_2m%2Cdew_point_2m&wind_speed_unit=ms&timezone=UTC"
   },
   "instrument": "eye",
-  "interpretation": {
+  "witnessReading": {
     "title": {
       "fr": "L'engin de deux assiettes renversées, posé à 8 m du mur de soutènement, que le témoin voit du haut du niveau 3",
       "en": "Two upturned saucers, resting 8 m from the retaining wall, seen by the witness from the top of level 3",

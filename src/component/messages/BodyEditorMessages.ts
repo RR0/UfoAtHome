@@ -2,8 +2,6 @@ import type { BodyPrimitive } from "../../engine/interpretation/Interpretation.j
 
 /** What the Bodies part of the Phenomenon group says — see BodyEditor. */
 export interface BodyEditorMessages {
-  intro: string
-  interpretationTitle: string
   body: string
   none: string
   deleteBody: string

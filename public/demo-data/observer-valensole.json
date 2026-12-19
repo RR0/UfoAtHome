@@ -5883,7 +5883,7 @@
   "url": "https://archive-api.open-meteo.com/v1/archive?latitude=43.845508&longitude=5.9632&start_date=1965-07-01&end_date=1965-07-01&hourly=cloud_cover%2Ccloud_cover_low%2Ccloud_cover_mid%2Ccloud_cover_high%2Cprecipitation%2Csnowfall%2Cweather_code%2Cwind_speed_10m%2Cwind_direction_10m%2Ctemperature_2m%2Cdew_point_2m&wind_speed_unit=ms&timezone=UTC"
  },
  "instrument": "eye",
- "interpretation": {
+ "witnessReading": {
   "title": {
    "fr": "La machine ovale sur six pieds et son pivot, et les deux êtres de moins d'un mètre",
    "en": "The oval machine on six legs and its pivot, and the two beings under a metre tall",

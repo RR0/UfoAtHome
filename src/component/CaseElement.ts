@@ -850,7 +850,7 @@ export class CaseElement extends HTMLElement {
     if (entry.kind === "reading") {
       const ids = [entry.event.interpretationOf].flat().filter((id): id is string => id !== undefined)
       const to = this.entries.map((other, index) => ids.includes(other.event.id ?? "") ? index : -1).filter(index => index >= 0)
-      return to.length > 0 ? { heading: m.interpretationOf, to } : undefined
+      return to.length > 0 ? { heading: m.readingOf, to } : undefined
     }
     if (entry.kind === "observation") {
       const to = this.entries.map((other, index) => other.kind === "interview"
@@ -934,7 +934,7 @@ export class CaseElement extends HTMLElement {
     return {
       at: index, kind: entry.kind, title: entry.title, meta: entry.when.replace("T", " "), open: this.shown.has(index),
       ...(to.length > 0 ? { links: { heading, to: to.map(other => ({ at: other, title: this.entries[other].title })) } } : {}),
-      by: entry.kind === "observation" ? "" : this.authors(entry.event.by),
+      by: this.authors(entry.event.by),
       ...(under ? { nested: true } : {})
     }
   }

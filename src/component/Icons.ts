@@ -71,8 +71,6 @@ export class Icons {
   /** Two beams fanned up from a lamp, a patch where each meets the clouds. */
   static readonly SEARCHLIGHT = Icons.draw(`<path d="M7.2 12.2 4 4.2M8.8 12.2 12 4.2"/><ellipse cx="3.6" cy="3.2" rx="1.8" ry=".8"/><ellipse cx="12.4" cy="3.2" rx="1.8" ry=".8"/><path d="M6 12.4h4v1.8H6z"/>`)
   static readonly BEAM = Icons.draw(`<path d="M7.4 12.6 4.2 2M8.6 12.6 11.8 2"/><path d="M6.2 12.6h3.6v1.8H6.2z"/>`)
-  static readonly SHAPES = Icons.draw(`<circle cx="5.6" cy="6" r="3.2"/><rect x="8.2" y="8.2" width="5.8" height="5.8" rx="1"/>`)
-  static readonly BODIES = Icons.draw(`<path d="M8 1.8 13.5 4.8v6.4L8 14.2 2.5 11.2V4.8z"/><path d="M2.5 4.8 8 7.8l5.5-3M8 7.8v6.4"/>`)
 
   /** The sections of the groups, in the index beside the render, which is folded to them where it is narrow (dicté 2026-11-21). */
   static readonly ID_CARD = Icons.draw(`<rect x="2" y="3.5" width="12" height="9" rx="1.5"/><circle cx="5.8" cy="7.2" r="1.4"/><path d="M3.8 10.8c.4-1.1 1.1-1.6 2-1.6s1.6.5 2 1.6M9.5 6.5h3M9.5 9h2.5"/>`)
@@ -123,8 +121,7 @@ export class Icons {
       "weather-precipitation": Icons.RAIN, "weather-clouds": Icons.SKY, "weather-wind": Icons.WIND, "weather-aircraft": Icons.AIRCRAFT,
       "interpretation-lanterns": Icons.LANTERN, "interpretation-birds": Icons.BIRD, "interpretation-drones": Icons.DRONE,
       "interpretation-balloons": Icons.BALLOON, "interpretation-airships": Icons.AIRSHIP, "interpretation-kites": Icons.KITE,
-      "sky-event-launches": Icons.LAUNCH, "sky-event-beams": Icons.BEAM, "sky-event-searchlights": Icons.SEARCHLIGHT, "sky-event-reentries": Icons.FIREBALL, "sky-event-auroras": Icons.AURORA,
-      "shape-shapes": Icons.SHAPES, "shape-bodies": Icons.BODIES
+      "sky-event-launches": Icons.LAUNCH, "sky-event-beams": Icons.BEAM, "sky-event-searchlights": Icons.SEARCHLIGHT, "sky-event-reentries": Icons.FIREBALL, "sky-event-auroras": Icons.AURORA
     } as Record<string, string>)[panelId]
   }
 

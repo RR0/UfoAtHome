@@ -993,14 +993,8 @@ export class SightingElement extends HTMLElement {
    * interpretation of it the case holds (see CaseFile.interpretationEvents). No choice is shown when
    * the account is all there is.
    *
-   * The account is ONE thing, drawn the way the observer gave it: in the round when they said what
-   * it was (their own `interpretation` — a craft on its legs, a hundred feet away), flat, as the
-   * angles they saw, when they did not. What they saw is still there in the first case, as what
-   * the comparison lays over it (see SceneElement.compareAccount): the angles and the metres are
-   * not two versions of one account but the account and the test of it.
-   *
-   * The same recording offered again (its labels in another language) keeps what is chosen; a
-   * different one starts from its account.
+   * A portable witness reading has its own choice. Start on it to preserve the original
+   * playback, including recordings without shapes. Keep the choice across language changes.
    */
   private offerInterpretations(entry: ObserverEntry): void {
     const sameRecording = this.offeredFor === entry.sighting
@@ -1020,7 +1014,10 @@ export class SightingElement extends HTMLElement {
     // Provenance), the same object the scene is showing.
     const current = entry === this.entries.find(e => e.src === this.currentSrc)
     const own = current ? this.sceneElement.ufoElement.sighting.interpretation : undefined
-    offer(ACCOUNT_OPTION, (this.messages?.account ?? ""), () => Promise.resolve(own))
+    const witness = current && this.sceneElement.ufoElement.sighting.hasWitnessReading
+    const account = witness ? undefined : own
+    offer(ACCOUNT_OPTION, (this.messages?.account ?? ""), () => Promise.resolve(account))
+    if (witness) offer("witness", this.messages?.witnessReading ?? "", () => Promise.resolve(own))
     const source = this.caseSource
     if (source) {
       CaseFile.interpretationEvents(source.json, CaseFile.accountIds(source.json, source.url, entry.src, this.plain(entry).id)).forEach((event, index) => {
@@ -1039,12 +1036,12 @@ export class SightingElement extends HTMLElement {
     }
     const kept = sameRecording && [...this.interpretationSelect.options].some(option => option.value === previous)
     // What the page asked for wins over what was chosen before: a case opening one of its readings says which (see CaseElement).
-    const value = this.askedInterpretation() ?? (kept ? previous : ACCOUNT_OPTION)
+    const value = this.askedInterpretation() ?? (kept ? previous : witness ? "witness" : ACCOUNT_OPTION)
     this.interpretationSelect.value = value
     // The scene follows whatever is chosen, including when it was just emptied by the recording
     // being read again (see SceneElement.sightingData) while the choice stayed the same.
     if (value === ACCOUNT_OPTION) {
-      if (this.sceneElement.interpretation !== own) this.sceneElement.interpretation = own
+      if (this.sceneElement.interpretation !== account) this.sceneElement.interpretation = account
       this.shownInterpretation = ACCOUNT_OPTION
     } else if (!this.sceneElement.interpretation || this.shownInterpretation !== value) {
       // Not only when the scene shows none: an account with an interpretation of its own (Kenneth Arnold's) shows it, and the reading a

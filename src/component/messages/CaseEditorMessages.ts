@@ -28,7 +28,6 @@ export interface CaseEditorMessages extends InputFileMessages {
   kindInterviews: string
   /** Before the authors a card names: "Interpretation of X and Y by Z". */
   byAuthor: string
-  /** Before the authors of a reading: what UFO@home made of their hypothesis, not a simulation they made or vouched for. */
   readingBy: string
   /** Between the last two events a card names, where it names several: "Interpretation of A and B". */
   linkAnd: string
@@ -88,6 +87,7 @@ export interface CaseEditorMessages extends InputFileMessages {
   isACase: string
   ok: string
   cancel: string
+  closeItem: string
   caseHeading: string
   caseId: string
   /** With `{id}`. */
@@ -115,6 +115,10 @@ export interface CaseEditorMessages extends InputFileMessages {
   add: string
   addHint: string
   interpretationOf: string
+  readingOf: string
+  onDate: string
+  inYear: string
+  readingUndated: string
   /** A colon as the language writes one between a heading and what follows it (French puts a no-break space before it). */
   colon: string
   /** A quotation as the language marks one, `{text}` standing for it. */

@@ -118,14 +118,11 @@ export class BodyEditor {
     if (!this.messages) return
     const bodies = this.bodies
     if (!bodies.some(body => body.id === this.currentId)) this.currentId = bodies[0]?.id
-    this.input("body-interpretation-title").value = this.host.said().read(this.interpretation?.title) ?? ""
     this.list?.setItems(bodies.map(body => ({ id: body.id, label: this.labelOf(body) })), this.currentId)
     this.host.bodySelected?.(this.currentId)
     const start = this.host.newBodyStart()
     this.list?.setAddState(start !== undefined, !start ? undefined
       : start.label !== undefined ? this.messages.addBodyHint.replace("{shape}", start.label) : this.messages.addBodyHintView)
-    // Always there, so that a recording can be named before it has a body: typing a title creates the interpretation.
-    this.input("body-interpretation-title").closest("label")!.hidden = false
     const body = this.current
     this.element("body-fields").hidden = body === undefined
     if (!body) return
@@ -229,8 +226,6 @@ export class BodyEditor {
     const field = (id: string, label: string, type = "text", placeholder = "", unit = "", bounds = "") =>
       `<label><span>${label}</span> <input id="${id}" type="${type}" placeholder="${placeholder}" ${bounds} autocomplete="off"/>${unit ? ` ${unit}` : ""}</label>`
     this.container.innerHTML = `<div class="body-editor">
-      <p class="body-intro">${m.intro}</p>
-      ${field("body-interpretation-title", m.interpretationTitle)}
       <div id="body-list" class="body-list"></div>
       <div id="body-fields" class="body-fields">
         <div id="body-parameters" class="body-parameters"></div>
@@ -266,7 +261,6 @@ export class BodyEditor {
       onRemove: () => this.deleteCurrent()
     })
     this.list.setLabels({ list: m.body, remove: m.deleteBody, add: m.addBody, empty: m.none, actions: { "body-look": m.lookAtBody } })
-    this.input("body-interpretation-title").addEventListener("change", () => this.updateInterpretationTitle())
     for (const id of ["body-model-url", "body-model-title", "body-model-author", "body-model-license", "body-model-source"]) {
       this.input(id).addEventListener("change", () => this.updateCurrent())
     }
@@ -382,12 +376,6 @@ export class BodyEditor {
     for (const [id, value] of values) if (this.input(id) !== active) this.input(id).value = value ?? ""
     this.element("body-model-catalogue").hidden = entry === undefined
     this.element("body-model-incomplete").hidden = true
-  }
-
-  private updateInterpretationTitle(): void {
-    const interpretation = this.interpretation ?? { bodies: [] }
-    const title = this.host.said().write(interpretation.title, this.input("body-interpretation-title").value, this.host.writingLanguage())
-    this.write({ ...interpretation, title })
   }
 
   /** The model the picker and the address block state, written onto the body. */

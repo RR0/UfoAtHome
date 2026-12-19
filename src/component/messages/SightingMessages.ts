@@ -56,6 +56,7 @@ export interface SightingMessages extends SightingLabels {
   /** The recording's own account, as the choice offers it beside the analysts' interpretations. */
   account: string
   /** An analyst's, `{title}` being what the case calls it and `{by}` who claims it. */
+  witnessReading: string
   interpretationBy: string
   /** Heading of the lines that set the interpretation's bodies against what the observer said. */
   confrontation: string

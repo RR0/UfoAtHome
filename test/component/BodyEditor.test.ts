@@ -98,7 +98,7 @@ describe("The Bodies part of the editor", () => {
   it("shows what a loaded recording states of its bodies", async () => {
     const fixture = await Fixture.made()
     await new Promise(resolve => setTimeout(resolve))
-    expect(fixture.field("body-interpretation-title").value).toBe("A craft on its legs")
+    expect(fixture.container.querySelector("#body-interpretation-title")).toBeNull()
     expect([...fixture.container.querySelectorAll<HTMLOptionElement>("#body-select option")].map(option => option.value)).toEqual(["craft", "figure-1"])
     expect(fixture.field("body.id").value).toBe("craft")
     expect(fixture.field("body.title").value).toBe("The craft")
@@ -166,13 +166,10 @@ describe("The Bodies part of the editor", () => {
     expect(fixture.sighting.interpretation).toBeUndefined()
   })
 
-  it("offers the interpretation's title before there is any body, and typing one creates the interpretation", async () => {
-    const fixture = await Fixture.made(null)
-    const field = fixture.field("body-interpretation-title")
-    expect(field.closest("label")!.hidden).toBe(false)
-    field.value = "A hubcap"
-    field.dispatchEvent(new Event("change"))
-    expect(fixture.sighting.interpretation).toEqual({ title: "A hubcap", bodies: [] })
+  it("keeps the reading title when editing a body", async () => {
+    const fixture = await Fixture.made()
+    fixture.type("body.title", "Another name")
+    expect(fixture.sighting.interpretation?.title).toEqual(interpretation.title)
   })
 
   it("adds a body where the observer is looking when no shape is drawn", async () => {
