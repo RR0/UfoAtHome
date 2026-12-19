@@ -1,4 +1,5 @@
 import { Material, MeshStandardMaterial, Object3D, PMREMGenerator, Scene, ShaderChunk, Texture, Vector3, WebGLRenderer } from "three"
+import { BuildingBatches } from "./BuildingBatches.js"
 import { ReflectionProbe } from "./ReflectionProbe.js"
 import { GlassMaterial } from "./GlassMaterial.js"
 
@@ -37,6 +38,7 @@ export class Reflections {
   /** How long a probe's photograph is good for while the scene moves. */
   static readonly REFRESH_MS = 250
 
+  private readonly buildings = new BuildingBatches()
   private readonly generator: PMREMGenerator
   private readonly eye: ReflectionProbe
   private readonly probes = new Map<string, ReflectionProbe>()
@@ -61,13 +63,14 @@ export class Reflections {
    * @param onEye Called with the eye's photograph each time it is taken.
    * @param refreshMs How long a probe's photograph is good for: REFRESH_MS while the scene is on
    *   screen, none while it is held behind the loader and nothing else needs the GPU.
+   * @param batch Groups repeated decor once for all six faces, after hiding the subject.
    * @returns In how many ms another probe will be due, if one is still waiting for this version of
    *   the scene — the caller asks for a frame then, since a still scene asks for none — or
    *   undefined once every probe has seen it.
    */
   refresh(renderer: WebGLRenderer, scene: Scene, eye: Vector3, reflectors: readonly Reflector[], screenOnly: readonly Object3D[],
     decor: readonly Object3D[], version: number, eyeHidden: readonly Object3D[] = [], onEye?: (photograph: Texture) => void,
-    refreshMs = Reflections.REFRESH_MS): number | undefined {
+    refreshMs = Reflections.REFRESH_MS, batch?: (draw: () => void) => void): number | undefined {
     for (const id of [...this.probes.keys()]) {
       if (reflectors.some(reflector => reflector.id === id && reflector.shiny)) continue
       this.probes.get(id)!.dispose()
@@ -88,12 +91,13 @@ export class Reflections {
     const ready = behind().filter(({ probe }) => now - probe.capturedAtMs >= refreshMs)
     if (ready.length > 0) {
       const stalest = ready.reduce((a, b) => (b.probe.capturedAtMs < a.probe.capturedAtMs ? b : a))
+      const grouped = (draw: () => void) => this.buildings.draw(scene, decor, () => batch ? batch(draw) : draw())
       if (stalest.reflector) {
         const position = stalest.reflector.holder.getWorldPosition(this.scratch)
-        stalest.probe.capture(renderer, scene, position, [stalest.reflector.holder, ...screenOnly])
+        stalest.probe.capture(renderer, scene, position, [stalest.reflector.holder, ...screenOnly], grouped)
         Reflections.reflectOn(stalest.reflector.holder, stalest.probe)
       } else {
-        stalest.probe.capture(renderer, scene, eye, [...screenOnly, ...eyeHidden])
+        stalest.probe.capture(renderer, scene, eye, [...screenOnly, ...eyeHidden], grouped)
         onEye?.(stalest.probe.sharp)
         Reflections.decor = stalest.probe.filtered
         for (const object of decor) Reflections.reflectOn(object, stalest.probe)
@@ -125,6 +129,7 @@ export class Reflections {
   }
 
   dispose(): void {
+    this.buildings.dispose()
     this.eye.dispose()
     for (const probe of this.probes.values()) probe.dispose()
     this.generator.dispose()

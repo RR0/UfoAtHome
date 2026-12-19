@@ -1,4 +1,4 @@
-import { BoxGeometry, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, Scene } from "three"
+import { BoxGeometry, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, PerspectiveCamera, Scene, type WebGLRenderer } from "three"
 import { describe, expect, it, vi } from "vitest"
 import { TreeInstances } from "../../src/render3d/TreeInstances.js"
 
@@ -51,8 +51,73 @@ describe("TreeInstances", () => {
     })
   })
 
+  it("selects different instances on opposite cube faces, retaining offscreen shadow casters", () => {
+    const { scene, trees, batch, instance, geometry, material } = forest()
+    const before = scene.onBeforeRender = vi.fn()
+    const camera = new PerspectiveCamera(80, 1, .1, 100)
+    const renderer = {} as WebGLRenderer
+    trees[0].position.z = 10
+    trees[1].position.z = -10
+    trees[2].position.z = -20
+    const render = () => {
+      scene.onBeforeRender(renderer, scene, camera, geometry, material, trees[0])
+      const mesh = instance()
+      mesh.onBeforeShadow(renderer, scene, camera, camera, geometry, material, trees[0])
+      expect(mesh.count).toBe(3)
+      mesh.onBeforeRender(renderer, scene, camera, geometry, material, trees[0])
+      return mesh.count
+    }
+    batch.draw(scene, trees, () => {
+      expect(scene.matrixWorldAutoUpdate).toBe(false)
+      expect(render()).toBe(2)
+      camera.rotation.y = Math.PI
+      camera.updateMatrixWorld()
+      expect(render()).toBe(1)
+      const matrix = new Matrix4()
+      instance().getMatrixAt(0, matrix)
+      expect(matrix.elements[14]).toBe(10)
+      camera.layers.set(1)
+      expect(render()).toBe(0)
+      trees[0].children[0].layers.enable(1)
+      expect(render()).toBe(1)
+    })
+    expect(before).toHaveBeenCalledTimes(4)
+    expect(scene.onBeforeRender).toBe(before)
+    expect(scene.matrixWorldAutoUpdate).toBe(true)
+    expect(trees.every(tree => tree.visible)).toBe(true)
+  })
+
+  it("clips only unused margins of the eye and keeps depth selection per instance", () => {
+    const { scene, trees, batch, instance, geometry, material } = forest()
+    const eye = new PerspectiveCamera(60, 1, .1, 200)
+    const probe = eye.clone()
+    const renderer = {} as WebGLRenderer
+    trees[0].position.set(0, 0, -100)
+    trees[1].position.set(0, 45, -100)
+    trees[2].position.set(0, 36.9, -100)
+    trees[2].rotation.z = Math.PI / 4 // A corner just inside the 20 degree edge.
+    trees[0].children[0].layers.enable(1)
+    const count = (camera: PerspectiveCamera) => {
+      scene.onBeforeRender(renderer, scene, camera, geometry, material, trees[0])
+      const mesh = instance()
+      mesh.onBeforeShadow(renderer, scene, camera, camera, geometry, material, trees[0])
+      expect(mesh.count).toBe(3)
+      mesh.onBeforeRender(renderer, scene, camera, geometry, material, trees[0])
+      return mesh.count
+    }
+    batch.draw(scene, trees, () => {
+      expect(count(eye)).toBe(2)
+      expect(count(probe)).toBe(3)
+      eye.layers.set(1)
+      expect(count(eye)).toBe(1)
+      trees[2].children[0].layers.enable(1)
+      expect(count(eye)).toBe(2)
+    }, eye, Math.PI / 9)
+  })
+
   it("keeps different and transparent materials separate, and leaves shared assets alive on failure", () => {
     const { scene, trees, batch, instance, geometry, material } = forest()
+    const before = scene.onBeforeRender
     const released = vi.fn()
     geometry.addEventListener("dispose", released)
     material.addEventListener("dispose", released)
@@ -63,7 +128,9 @@ describe("TreeInstances", () => {
       throw Error("interrupted")
     })).toThrow("interrupted")
     expect(instance()).toBeUndefined()
-    expect(trees.every(group => group.children[0].visible)).toBe(true)
+    expect(trees.every(group => group.visible && group.children[0].visible)).toBe(true)
+    expect(scene.onBeforeRender).toBe(before)
+    expect(scene.matrixWorldAutoUpdate).toBe(true)
     material.transparent = true
     batch.draw(scene, trees, () => expect(instance()).toBeUndefined())
     batch.dispose()

@@ -7,7 +7,7 @@ import { addMicrorelief } from "./TerrainMicrorelief.js"
 import { woodlandAt, type WoodlandGrid } from "./Woodland.js"
 import { registerCanopy } from "./AutomaticCanopy.js"
 import { addRidgeCanopy, buildCanopySteps } from "./RidgeCanopy.js"
-import { installTerrainSurfaceDetail } from "./TerrainSurfaceDetail.js"
+import { type GroundCover, installGroundCover, installTerrainSurfaceDetail } from "./TerrainSurfaceDetail.js"
 import { AerialFog } from "../AerialFog.js"
 import { BufferAttribute, BufferGeometry, CanvasTexture, Color, Mesh, MeshLambertMaterial, SRGBColorSpace } from "three"
 import type { ElevationHints, ElevationProvider } from "./ElevationProvider.js"
@@ -150,7 +150,8 @@ export async function buildTerrainMesh(
   },
   radiusM: number = DEFAULT_RADIUS_M,
   hints?: ElevationHints,
-  ring?: FarRingOptions
+  ring?: FarRingOptions,
+  groundCover?: GroundCover
 ): Promise<TerrainBuildResult> {
   const fadeEndM = radiusM
   const fullOpacityM = radiusM * FULL_OPACITY_FRACTION
@@ -316,6 +317,7 @@ export async function buildTerrainMesh(
   // The grass is a grain seen within metres; the ring is kilometres off.
   if (!ring) GrassDetail.install(material)
   installTerrainSurfaceDetail(material)
+  if (groundCover) installGroundCover(material, groundCover, "terrain")
   // Seen from above, the air lays over this ground mostly the light of the ground round it (see AerialFog.ground).
   const imageryWestEast = geoToLocalMeters(observerLat, imageryTexture.bounds.east, observerLat, imageryTexture.bounds.west).x
   AerialFog.ground(material, Math.abs(imageryWestEast) / IMAGERY_RESOLUTION)

@@ -330,6 +330,48 @@ describe("weather records that cannot be asked", () => {
     setInput(shadow, "obs-time", "1965-07-01T05:00")
   }
 
+  it("lets a witness state puddles without giving up the weather record", async () => {
+    const element = await mount(recordProvider())
+    const shadow = element.shadowRoot!
+    stateDateAndPlace(element)
+    await waitFor(() => element.sightingData.weatherSource !== undefined)
+    expect((shadow.getElementById("puddles") as HTMLInputElement).disabled).toBe(false)
+    setInput(shadow, "puddles", "0.65")
+    setInput(shadow, "puddleEvaporation", "2.5")
+    expect(element.sightingData.weatherSource).toBeDefined()
+    expect(element.sightingData.weatherTrack?.keyframes[0].weather).toMatchObject({ puddles: .65, puddleEvaporation: 2.5, windSpeed: 1.5 })
+  })
+
+  it("records the size and impacts separately and hides the bounce control for snow", async () => {
+    const element = await mount()
+    const shadow = element.shadowRoot!
+    setInput(shadow, "precipitationType", "hail")
+    expect(element.sightingData.weatherTrack?.keyframes[0].weather.precipitationIntensity).toBe(.5)
+    setInput(shadow, "precipitationIntensity", "0.8")
+    setInput(shadow, "precipitationSize", "0.75")
+    setInput(shadow, "precipitationBounce", "0")
+    expect(element.sightingData.weatherTrack?.keyframes[0].weather).toMatchObject({
+      precipitationType: "hail", precipitationIntensity: .8, precipitationSize: .75, precipitationBounce: 0
+    })
+    expect(shadow.getElementById("precipitationBounce")!.parentElement!.hidden).toBe(false)
+    expect(shadow.getElementById("hailAccumulation")!.parentElement!.hidden).toBe(false)
+    setInput(shadow, "hailCover", "0.12")
+    setInput(shadow, "hailAccumulation", "40")
+    setInput(shadow, "hailMelt", "3")
+    expect(shadow.getElementById("snowAccumulation")!.parentElement!.hidden).toBe(true)
+    setInput(shadow, "precipitationType", "snow")
+    expect(shadow.getElementById("snowAccumulation")!.parentElement!.hidden).toBe(false)
+    setInput(shadow, "snowCover", "0.35")
+    setInput(shadow, "snowAccumulation", "12.5")
+    setInput(shadow, "snowMelt", "0")
+    expect(shadow.getElementById("hailAccumulation")!.parentElement!.hidden).toBe(true)
+    expect(element.sightingData.weatherTrack?.keyframes[0].weather).toMatchObject({
+      precipitationType: "snow", snowCover: .35, snowAccumulation: 12.5, snowMelt: 0,
+      hailCover: .12, hailAccumulation: 40, hailMelt: 3
+    })
+    expect(shadow.getElementById("precipitationBounce")!.parentElement!.hidden).toBe(true)
+  })
+
   it("says in the tooltip of the greyed \"Sky from the sources\" which half is lacking, with a link to it, and nowhere else", async () => {
     const element = await mount(recordProvider())
     const shadow = element.shadowRoot!

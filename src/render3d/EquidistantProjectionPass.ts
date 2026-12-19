@@ -290,7 +290,7 @@ export class EquidistantProjectionPass {
     // fewer pixels per radian than the picture, and a point magnified is a block. They are drawn
     // into the picture's own pixels below, from the same camera.
     if (points) this.pointLayer ??= new PointLayerPass(this.width, this.height)
-    const drawnApart = points ? this.pointLayer!.take(points) : false
+    const taken = points ? this.pointLayer!.take(points) : false
     renderer.setRenderTarget(this.target)
     renderer.render(scene, camera)
     // What is laid over the picture — the observer's own phenomena, depth-tested against the decor
@@ -300,8 +300,9 @@ export class EquidistantProjectionPass {
       EquidistantProjectionPass.clearTransparent(renderer, this.overlayTarget)
       overlays(camera)
     }
+    if (taken) this.pointLayer!.restore()
+    const drawnApart = taken && this.pointLayer!.inView(camera)
     if (drawnApart) {
-      this.pointLayer!.restore()
       this.pointLayer!.draw(renderer, scene, camera, points!, (fovDeg / 2) * Math.PI / 180, this.sourceTanHalfFovY(fovDeg, aspect), this.kind)
     }
     this.material.uniforms.uPoints.value = this.pointLayer?.target.texture ?? null

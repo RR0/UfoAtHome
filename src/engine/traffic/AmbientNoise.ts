@@ -6,6 +6,7 @@ export interface NoisyWeather {
   windSpeed: number
   precipitationType: string
   precipitationIntensity: number
+  precipitationAmount?: number
 }
 
 /**
@@ -54,16 +55,15 @@ export class AmbientNoise {
   static dbA(weather: NoisyWeather, heard?: HeardNoise): number {
     const levels = [AmbientNoise.BASE_DB_A, AmbientNoise.along(AmbientNoise.WIND_DB_A, weather.windSpeed), HeardNoises.dbA(heard)].filter(Number.isFinite)
     // Snow falls in silence (see WeatherAudio): only its wind carries.
-    if (weather.precipitationType === "rain" || weather.precipitationType === "hail") levels.push(AmbientNoise.along(AmbientNoise.RAIN_DB_A, weather.precipitationIntensity))
+    if (weather.precipitationType === "rain" || weather.precipitationType === "hail") levels.push(AmbientNoise.along(AmbientNoise.RAIN_DB_A, weather.precipitationIntensity * (weather.precipitationAmount ?? 1)))
     return 10 * Math.log10(levels.filter(level => level > 0).reduce((sum, level) => sum + 10 ** (level / 10), 0))
   }
 
   /** How loudly the scene plays its own weather bed (0 to 1), as WeatherAudio does: the wind at its speed over 20, the rain at its intensity. */
   static bedVolume(weather: NoisyWeather): number {
     const wind = weather.windSpeed > AmbientNoise.WIND_BED_MIN_MS ? Math.min(weather.windSpeed / AmbientNoise.WIND_BED_FULL_MS, 1) : 0
-    const rain = weather.precipitationType === "hail"
-      ? Math.min(1, weather.precipitationIntensity * 1.3 + 0.2)
-      : weather.precipitationType === "rain" ? weather.precipitationIntensity : 0
+    const rain = weather.precipitationType === "hail" || weather.precipitationType === "rain"
+      ? weather.precipitationIntensity * (weather.precipitationAmount ?? 1) : 0
     return Math.hypot(wind, rain)
   }
 

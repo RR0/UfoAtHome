@@ -1881,7 +1881,8 @@ export class SceneElement extends HTMLElement {
     this.sceneRenderer.setWeather(weather)
     // Muffled by whatever the observer rides in, which is why rain on a closed van is a patter and not the roar it is outside it.
     this.weatherAudio.setOutsideHeard(ObserverRide.transmission(ObserverRide.of(this.ufoElement.sighting, this.ufoElement.currentTime)))
-    this.weatherAudio.setAmbient(weather.precipitationType, weather.precipitationIntensity * (weather.precipitationAmount ?? 1), weather.windSpeed)
+    this.weatherAudio.setAmbient(weather.precipitationType, weather.precipitationIntensity * (weather.precipitationAmount ?? 1),
+      weather.windSpeed, weather.precipitationSize, weather.precipitationBounce)
     // And what is heard of the things that make a noise where the observer is, whose traffic is a bed as the wind is (see HeardNoise).
     const heard = this.heardAt(this.ufoElement.sighting, this.ufoElement.currentTime)
     this.weatherAudio.setAround(AmbientNoise.aroundBedRms(heard), AmbientNoise.aroundBedShape(heard) ?? [])

@@ -1,10 +1,11 @@
+import { DEFAULT_PRECIPITATION_BOUNCE, DEFAULT_PRECIPITATION_SIZE } from "../engine/model/Weather.js"
 import type { PrecipitationType } from "../engine/model/Weather.js"
 import { AudioUnlock } from "../audio/AudioUnlock.js"
 import { SoundClock } from "../audio/SoundClock.js"
 import { SoundInAir } from "../engine/traffic/SoundInAir.js"
 
 /**
- * Real, sourced royalty-free ambient/one-shot sound effects for weather — the audio counterpart to
+ * Recorded weather beds and synthesized hail impacts — the audio counterpart to
  * SceneRenderer's clouds/precipitation/lightning, but deliberately NOT owned by SceneRenderer (see
  * SceneElement's own doc comment on why): the renderer stays audio-agnostic, this class knows
  * nothing about three.js.
@@ -62,11 +63,9 @@ export class WeatherAudio {
 
   private ambientSource?: AudioBufferSourceNode
   private ambientGain?: GainNode
-  /** What's actually playing right now — "none" for both PrecipitationType "none" AND "snow" (real
-   * snowfall is close to silent; only wind carries — see setAmbient's own comment). Tracked
-   * separately from the PrecipitationType passed in so a rain<->hail switch (both map to the same
-   * bed today, see ASSET_URLS) doesn't restart the loop for no audible reason. */
-  private ambientKey: "none" | "rain" | "hail" = "none"
+  private ambientKey: "none" | "rain" = "none"
+  private hailBuffers?: AudioBuffer[]
+  private hailLoops?: LoopHandle[]
   private ambientToken = 0
   /** The most recently requested ambient volume — see setAmbient's own comment on why applyIfCurrent
    * reads this instead of the volume captured when startLoop() was first called. */
@@ -88,7 +87,7 @@ export class WeatherAudio {
   /** The last conditions setAmbient was asked for, replayed on unpause — the beds are genuinely
    * stopped while paused (an inaudible source still costs), so resuming needs to know what to
    * start again without waiting for the weather itself to change. */
-  private requested: { type: PrecipitationType; intensity: number; windSpeed: number } = {
+  private requested: { type: PrecipitationType; intensity: number; windSpeed: number; size?: number; bounce?: number } = {
     type: "none",
     intensity: 0,
     windSpeed: 0
@@ -235,18 +234,72 @@ export class WeatherAudio {
     return { sources: [source, swell], nodes: [swellDepth, sum, gain, ...bands], bands, gain }
   }
 
-  /**
-   * Starts/stops/retargets the ambient weather beds. A no-op entirely until resume() has been
-   * called at least once (mirrors "no sound before a real user gesture", not just an autoplay-
-   * policy workaround — there's genuinely nothing to play into before that). Rain and hail share
-   * the one sourced rain loop (louder/higher-gain for hail — no dedicated hail recording was found,
-   * see the weather milestone's own documented gap) — a real hail-specific transient layer is a
-   * natural follow-up, not attempted here. Snow has no ambient bed at all: real snowfall makes very
-   * little sound, so silence (aside from wind) is the *more* realistic choice than reusing the rain
-   * loop, not a shortcut.
-   */
-  setAmbient(type: PrecipitationType, intensity: number, windSpeed: number): void {
-    this.requested = { type, intensity, windSpeed }
+  /** Three independent, unequal length showers. Each has a synchronized track of quieter,
+   * delayed second and third contacts. No per-particle timers or per-frame sound generation. */
+  private hailTracks(context: BaseAudioContext): AudioBuffer[] {
+    const hz = 24000
+    let seed = 9513
+    const random = () => (seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296
+    function strike(samples: Float32Array, time: number, strength: number, frequency: number) {
+      const start = Math.floor(time * hz)
+      let noise = 0
+      for (let i = 0; i < 720; i++) {
+        const t = i / hz
+        noise = .45 * noise + random() - .5
+        const ring = Math.sin(t * frequency) + .42 * Math.sin(t * frequency * 2.67)
+        samples[(start + i) % samples.length] += strength * Math.min(1, i / 5)
+          * (.42 * ring * Math.exp(-180 * t) + 1.2 * noise * Math.exp(-310 * t))
+      }
+    }
+    const tracks: AudioBuffer[] = []
+    for (const [seconds, rate] of [[5.37, 4], [4.23, 13], [3.71, 37]]) {
+      const impacts = context.createBuffer(1, Math.round(hz * seconds), hz)
+      const rebounds = context.createBuffer(1, impacts.length, hz)
+      const direct = impacts.getChannelData(0), echoes = rebounds.getChannelData(0)
+      for (let t = .015 + random() / rate; t < seconds; t -= Math.log(1 - random()) / rate) {
+        const frequency = 2 * Math.PI * (460 + 1300 * random())
+        const strength = .12 + .64 * random() ** 2
+        const delay = .16 + .16 * random()
+        strike(direct, t, strength, frequency)
+        strike(echoes, t + delay, strength * .54, frequency * 1.12)
+        strike(echoes, t + delay * 1.44, strength * .23, frequency * 1.18)
+      }
+      tracks.push(impacts, rebounds)
+    }
+    return tracks
+  }
+
+  private setHail(context: BaseAudioContext, intensity: number, size: number, bounce: number): void {
+    if (intensity <= 0) {
+      for (const loop of this.hailLoops ?? []) this.stopSource(loop.source, loop.gain)
+      this.hailLoops = undefined
+      return
+    }
+    if (!this.hailLoops) {
+      const start = SoundClock.now(context)
+      this.hailLoops = (this.hailBuffers ??= this.hailTracks(context)).map(buffer => {
+        const source = context.createBufferSource(), gain = context.createGain()
+        source.buffer = buffer
+        source.loop = true
+        source.connect(gain).connect(this.output(context))
+        source.start(start)
+        return { source, gain }
+      })
+    }
+    // More impacts as the shower intensifies. A larger stone hits harder and sounds lower.
+    for (let i = 0; i < this.hailLoops.length; i++) {
+      const { source, gain } = this.hailLoops[i]
+      const mix = i < 2 ? Math.min(1, intensity * 6) : i < 4 ? Math.min(1, Math.max(0, intensity - .08) * 3)
+        : Math.max(0, intensity - .32) / .68
+      SoundClock.set(context, source.playbackRate, 1.28 - .56 * size)
+      SoundClock.set(context, gain.gain, mix * (.42 + .58 * size) * (i % 2 ? bounce : 1))
+    }
+  }
+
+  /** Snow has no ambient bed. Hail uses impacts, rain and wind use their own recordings. */
+  setAmbient(type: PrecipitationType, intensity: number, windSpeed: number,
+    size = DEFAULT_PRECIPITATION_SIZE, bounce = DEFAULT_PRECIPITATION_BOUNCE): void {
+    this.requested = { type, intensity, windSpeed, size, bounce }
     if (!this.context) return
     // Remembered above first: a weather edit made while paused must be what plays on resume.
     if (this.paused) {
@@ -254,17 +307,18 @@ export class WeatherAudio {
       intensity = 0
       windSpeed = 0
     }
-    const key = type === "rain" || type === "hail" ? type : "none"
+    if (type === "hail" || this.hailLoops) this.setHail(this.context, type === "hail" ? intensity : 0, size, bounce)
+    const key = type === "rain" && intensity > 0 ? type : "none"
     // Tracked in a field (not just a local `volume` const) so applyIfCurrent's resolve callback
     // below can always read the *latest* requested volume, not the one captured in startLoop()'s
     // closure at the moment loading began — see that callback's own comment for why that distinction
     // matters (a user can move the intensity slider again before the fetch+decode finishes).
-    this.ambientVolume = key === "hail" ? Math.min(1, intensity * 1.3 + 0.2) : key === "rain" ? intensity : 0
+    this.ambientVolume = key === "rain" ? intensity : 0
     if (key !== this.ambientKey) {
       this.ambientKey = key
       // Bumped unconditionally on every key change — including *to* "none" — not just when
       // starting a new loop. startLoop() is async (fetch+decodeAudioData): if a user switches away
-      // from rain/hail before that resolves, the in-flight promise must still see a stale token so
+      // from rain before that resolves, the in-flight promise must still see a stale token so
       // applyIfCurrent discards it instead of starting a loop nothing can ever stop afterward.
       // Previously the token only advanced on the "start" branch, so a switch to "none" while a
       // rain load was in flight left the old token valid — the late-arriving rain loop would start
@@ -322,8 +376,8 @@ export class WeatherAudio {
   setPaused(paused: boolean): void {
     if (paused === this.paused) return
     this.paused = paused
-    const { type, intensity, windSpeed } = this.requested
-    this.setAmbient(type, intensity, windSpeed)
+    const { type, intensity, windSpeed, size, bounce } = this.requested
+    this.setAmbient(type, intensity, windSpeed, size, bounce)
     this.applyAround()
   }
 
@@ -388,6 +442,8 @@ export class WeatherAudio {
    * start still in flight, so a late-resolving fetch/decode can't start a new source into an
    * already-closing context. */
   dispose(): void {
+    if (this.context) this.setHail(this.context, 0, 0, 0)
+    this.hailBuffers = undefined
     this.ambientToken++
     this.windToken++
     this.stopSource(this.ambientSource, this.ambientGain)

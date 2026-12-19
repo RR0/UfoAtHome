@@ -1,6 +1,8 @@
-import { DynamicDrawUsage, InstancedMesh, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, Scene } from "three"
+import { type Camera, DynamicDrawUsage, Frustum, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, Scene } from "three"
+import { RenderLayers } from "./RenderLayers.js"
 
 type Batch = {
+  shown: number
   source: Mesh[]
   mesh?: InstancedMesh
 }
@@ -10,6 +12,14 @@ type Batch = {
 export class TreeInstances {
   private readonly batches = new Map<string, Batch>()
   private readonly active: Batch[] = []
+  private readonly hidden: Object3D[] = []
+
+  // Skip whole branches on subsequent passes only if every drawable was batched.
+  private static empty(group: Object3D): boolean {
+    if (group.type !== "Group" && group.type !== "Object3D") return false
+    for (const child of group.children) if (child.visible && !TreeInstances.empty(child)) return false
+    return true
+  }
 
   private readonly collect = (part: Object3D) => {
     if (!(part instanceof Mesh) || !part.userData.sharedModel || Object.getPrototypeOf(part) !== Mesh.prototype ||
@@ -18,19 +28,88 @@ export class TreeInstances {
     const material = part.material
     if (!(material instanceof MeshStandardMaterial || material instanceof MeshBasicMaterial) ||
       material.transparent || part.matrixWorld.determinant() <= 0) return
-    const key = [part.geometry.id, material.uuid, part.castShadow, part.receiveShadow, part.renderOrder, part.layers.mask].join("/")
+    // Occluders change as the camera turns. select() already tests their depth
+    // layer per instance. Splitting them out here creates transient singletons
+    // and can compile a non-instanced shader in the middle of a pan.
+    const layers = part.layers.mask & ~(1 << RenderLayers.decorDepth)
+    const key = [part.geometry.id, material.uuid, part.castShadow, part.receiveShadow, part.renderOrder, layers].join("/")
     let batch = this.batches.get(key)
-    if (!batch) this.batches.set(key, batch = { source: [] })
+    if (!batch) this.batches.set(key, batch = { source: [], shown: 0 })
     batch.source.push(part)
   }
 
-  draw(scene: Scene, trees: Object3D[], draw: () => void): void {
+  private readonly modelView = new Matrix4()
+
+  /** The pinhole render contains unused margins above and below the resampled
+   * picture. Bound each part by its oriented box, including tilted trees.
+   * In equidistant coordinates (u,v), r = hypot(u,v) and y/-z = v tan(r)/r.
+   * |u| <= atan(|x|/-z), so the box's widest possible horizontal angle and
+   * the picture's half-height bound r. tan(r)/r increases up to pi/2. */
+  private reachesPicture(part: Mesh, camera: Camera, halfY: number): boolean {
+    const geometry = part.geometry
+    if (!geometry.boundingBox) geometry.computeBoundingBox()
+    const box = geometry.boundingBox
+    if (!box || box.isEmpty()) return true
+    const { min, max } = box
+    const a = this.modelView.multiplyMatrices(camera.matrixWorldInverse, part.matrixWorld).elements
+    const x = (max.x + min.x) / 2, y = (max.y + min.y) / 2, z = (max.z + min.z) / 2
+    const dx = (max.x - min.x) / 2, dy = (max.y - min.y) / 2, dz = (max.z - min.z) / 2
+    const cy = a[1] * x + a[5] * y + a[9] * z + a[13]
+    const cz = a[2] * x + a[6] * y + a[10] * z + a[14]
+    if (Math.abs(cy) <= -cz * halfY) return true
+    const nearest = -cz - Math.abs(a[2]) * dx - Math.abs(a[6]) * dy - Math.abs(a[10]) * dz
+    if (nearest <= 0) return true
+    const farX = Math.abs(a[0] * x + a[4] * y + a[8] * z + a[12]) +
+      Math.abs(a[0]) * dx + Math.abs(a[4]) * dy + Math.abs(a[8]) * dz
+    const angleX = Math.atan(farX / nearest)
+    const r = Math.sqrt(angleX * angleX + halfY * halfY)
+    if (r >= Math.PI / 2) return true
+    // Reject only if every corner lies beyond the same top or bottom plane.
+    const slope = halfY * Math.tan(r) / r
+    const sign = cy > 0 ? 1 : -1
+    const extent = dx * Math.abs(sign * a[1] + slope * a[2]) +
+      dy * Math.abs(sign * a[5] + slope * a[6]) + dz * Math.abs(sign * a[9] + slope * a[10])
+    return !(Math.abs(cy) + slope * cz > extent)
+  }
+
+  private readonly view = new Matrix4()
+  private readonly frustum = new Frustum()
+
+  /** Each pass has its own projection (including the widened picture and each face of a cube).
+   * Put its visible trees first before three uploads the matrices. The shadow pass still gets
+   * the full set: a tree outside the picture can cast a shadow across it. */
+  private select(camera: Camera, halfY: number): void {
+    this.view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
+    this.frustum.setFromProjectionMatrix(this.view, camera.coordinateSystem, camera.reversedDepth)
+    // SceneRenderer chooses the decor that can hide a phenomenon after the main
+    // view, on the original parts. Recheck that layer for each view of the cube.
+    const depth = camera.layers.mask === 1 << RenderLayers.decorDepth
+    for (const batch of this.active) {
+      const mesh = batch.mesh!
+      if (depth) mesh.layers.enable(RenderLayers.decorDepth)
+      else if (!camera.layers.test(mesh.layers)) continue
+      let front = 0, back = batch.source.length
+      for (const part of batch.source) {
+        const shown = (!depth || camera.layers.test(part.layers)) && (!part.frustumCulled ||
+          (this.frustum.intersectsObject(part) && (!halfY || this.reachesPicture(part, camera, halfY))))
+        mesh.setMatrixAt(shown ? front++ : --back, part.matrixWorld)
+      }
+      batch.shown = front
+      mesh.instanceMatrix.needsUpdate = true
+    }
+  }
+
+  draw(scene: Scene, trees: Object3D[], draw: () => void, eye?: Camera, halfY = 0): void {
     if (trees.length < 2 && !this.batches.size) return draw()
+    // All passes share this instant. A reflection probe already placed the scene
+    // before asking us to batch it. The batch matrices themselves are in world space.
+    const auto = scene.matrixWorldAutoUpdate
+    if (auto) scene.updateMatrixWorld()
     for (const tree of trees) {
       if (!tree.visible || tree.parent !== scene) continue
-      tree.updateMatrixWorld(true)
       tree.traverseVisible(this.collect)
     }
+    const before = scene.onBeforeRender
     try {
       for (const [key, batch] of this.batches) {
         const { source } = batch
@@ -48,10 +127,12 @@ export class TreeInstances {
           mesh.receiveShadow = first.receiveShadow
           mesh.renderOrder = first.renderOrder
           mesh.frustumCulled = false
+          mesh.onBeforeShadow = () => { mesh.count = source.length }
+          mesh.onBeforeRender = () => { mesh.count = batch.shown }
         }
         const mesh = batch.mesh
         mesh.layers.mask = first.layers.mask
-        mesh.count = source.length
+        mesh.count = batch.shown = source.length
         this.active.push(batch)
         for (let i = 0; i < source.length; i++) {
           mesh.setMatrixAt(i, source[i].matrixWorld)
@@ -60,8 +141,25 @@ export class TreeInstances {
         mesh.instanceMatrix.needsUpdate = true
         scene.add(mesh)
       }
+      if (this.active.length) {
+        for (const tree of trees) {
+          if (tree.visible && tree.parent === scene && TreeInstances.empty(tree)) {
+            this.hidden.push(tree)
+            tree.visible = false
+          }
+        }
+        scene.matrixWorldAutoUpdate = false
+        scene.onBeforeRender = (...args) => {
+          before.apply(scene, args)
+          this.select(args[2], args[2] === eye ? halfY : 0)
+        }
+      }
       draw()
     } finally {
+      scene.onBeforeRender = before
+      scene.matrixWorldAutoUpdate = auto
+      for (const tree of this.hidden) tree.visible = true
+      this.hidden.length = 0
       for (const { source, mesh } of this.active) {
         mesh!.removeFromParent()
         for (const part of source) part.visible = true

@@ -112,7 +112,7 @@ export class EmitterLights {
     IceHaloEffect: "none: sunlight bent by ice, seen, not cast on the ground",
     RainbowEffect: "none: sunlight bent by drops, seen, not cast on the ground",
     SkyGlowEffect: "none: the Milky Way and the zodiacal light are in the sky's own light (ScatteredSky)",
-    RainSystem: "none: rain gives out no light",
+    PrecipitationSystem: "none: precipitation reflects the sky",
     SatelliteField: "none: a satellite is a speck of reflected sunlight, far too faint to light anything"
   }
 

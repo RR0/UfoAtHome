@@ -73,7 +73,7 @@ export class ModuleConformance {
   }
 
   /** The fields of a weather that go from 0 to 1, when they are there. */
-  private static readonly WEATHER_SHARES = ["cloudCover", "cloudDarkness", "precipitationIntensity", "highCloudCover", "lowerCloudCover", "iceCrystalAlignment", "rareIceCrystals", "relativeHumidity"] as const
+  private static readonly WEATHER_SHARES = ["cloudCover", "cloudDarkness", "precipitationIntensity", "precipitationSize", "precipitationBounce", "puddles", "snowCover", "hailCover", "highCloudCover", "lowerCloudCover", "iceCrystalAlignment", "rareIceCrystals", "relativeHumidity"] as const
   private static readonly WEATHER_REQUIRED = ["cloudCover", "cloudDarkness", "precipitationIntensity"] as const
   private static readonly PRECIPITATIONS: readonly unknown[] = ["none", "rain", "snow", "hail"]
   /** Metres a second: beyond the strongest winds measured at the ground, what is written here is likely to be in other units. */
@@ -183,6 +183,10 @@ export class ModuleConformance {
         const value = weather[field]
         const required = (ModuleConformance.WEATHER_REQUIRED as readonly string[]).includes(field)
         if ((value !== undefined || required) && !ModuleConformance.between(value, 0, 1)) wrong.add(`${field} = ${String(value)}`)
+      }
+      for (const field of ["puddleEvaporation", "snowAccumulation", "snowMelt", "hailAccumulation", "hailMelt"] as const) {
+        const value = weather[field]
+        if (value !== undefined && !ModuleConformance.between(value, 0, Infinity)) wrong.add(`${field} = ${String(value)}`)
       }
       if (!ModuleConformance.between(weather.windDirectionDeg, 0, 360)) wrong.add(`windDirectionDeg = ${String(weather.windDirectionDeg)}`)
       if (!ModuleConformance.between(weather.windSpeed, 0, Infinity)) wrong.add(`windSpeed = ${String(weather.windSpeed)}`)

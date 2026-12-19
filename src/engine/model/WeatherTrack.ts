@@ -1,7 +1,8 @@
+import type { SurfaceWeather } from "../weather/GroundPrecipitation.js"
 import { PrecipitationRamp } from "../weather/PrecipitationRamp.js"
 import { resolveCloudLayers } from "./CloudLayer.js"
 import type { CloudInstance, CloudLayer } from "./CloudLayer.js"
-import { DEFAULT_WEATHER } from "./Weather.js"
+import { DEFAULT_PRECIPITATION_BOUNCE, DEFAULT_PRECIPITATION_SIZE, GROUND_SETTINGS, DEFAULT_WEATHER, puddleCoverage } from "./Weather.js"
 import type { Weather } from "./Weather.js"
 
 /**
@@ -126,6 +127,18 @@ export function lerpWeather(a: Weather, b: Weather, t: number): Weather {
         : lerpNumber(a.seaSurfaceTemperatureC, b.seaSurfaceTemperatureC, t),
     precipitationType: t < 1 ? a.precipitationType : b.precipitationType,
     precipitationIntensity: lerpNumber(a.precipitationIntensity, b.precipitationIntensity, t),
+    precipitationSize: a.precipitationSize === undefined && b.precipitationSize === undefined ? undefined
+      : lerpNumber(a.precipitationSize ?? DEFAULT_PRECIPITATION_SIZE, b.precipitationSize ?? DEFAULT_PRECIPITATION_SIZE, t),
+    precipitationBounce: a.precipitationBounce === undefined && b.precipitationBounce === undefined ? undefined
+      : lerpNumber(a.precipitationBounce ?? DEFAULT_PRECIPITATION_BOUNCE, b.precipitationBounce ?? DEFAULT_PRECIPITATION_BOUNCE, t),
+    puddleEvaporation: a.puddleEvaporation,
+    snowCover: a.snowCover,
+    snowAccumulation: a.snowAccumulation,
+    snowMelt: a.snowMelt,
+    hailCover: a.hailCover,
+    hailAccumulation: a.hailAccumulation,
+    hailMelt: a.hailMelt,
+    puddles: a.puddles === undefined && b.puddles === undefined ? undefined : lerpNumber(puddleCoverage(a), puddleCoverage(b), t),
     windDirectionDeg: lerpAngleDeg(a.windDirectionDeg, b.windDirectionDeg, t),
     windSpeed: lerpNumber(a.windSpeed, b.windSpeed, t),
     storm: t < 1 ? a.storm : b.storm
@@ -139,10 +152,27 @@ export function lerpWeather(a: Weather, b: Weather, t: number): Weather {
 export class WeatherTrack {
   private readonly keyframes: WeatherKeyframe[] = []
   /** Built on first use and dropped whenever a keyframe changes — see PrecipitationRamp. */
-  private ramp?: PrecipitationRamp
+  private playback?: { frames: WeatherKeyframe[]; ramp: PrecipitationRamp; hasWaterCycle: boolean }
+
+  /** Weather reports have no ground settings. Carry an author's last settings across them,
+   * without changing the saved reports or counting what has fallen twice on the next edit. */
+  private playbackTrack() {
+    if (this.playback) return this.playback
+    const settings: Partial<Weather> = {}
+    const frames = this.keyframes.map(frame => {
+      let inherited = false
+      for (const key of GROUND_SETTINGS) {
+        if (frame.weather[key] !== undefined) settings[key] = frame.weather[key]
+        else if (settings[key] !== undefined) inherited = true
+      }
+      return inherited ? { t: frame.t, weather: { ...frame.weather, ...settings } } : frame
+    })
+    const hasWaterCycle = frames.some(({ weather }) => weather.snowMelt || weather.hailMelt || weather.puddleEvaporation)
+    return this.playback = { frames, ramp: new PrecipitationRamp(frames), hasWaterCycle }
+  }
 
   addKeyframe(t: number, weather: Weather): void {
-    this.ramp = undefined
+    this.playback = undefined
     const index = this.findInsertIndex(t)
     if (this.keyframes[index]?.t === t) {
       this.keyframes[index] = { t, weather }
@@ -153,14 +183,14 @@ export class WeatherTrack {
 
   /** Removes every keyframe. */
   clear(): void {
-    this.ramp = undefined
+    this.playback = undefined
     this.keyframes.length = 0
   }
 
   /** Removes the keyframe at exactly time t, if one exists — leaves keyframes at every other time
    * untouched, unlike clear(). */
   removeKeyframeAt(t: number): void {
-    this.ramp = undefined
+    this.playback = undefined
     const index = this.findInsertIndex(t)
     if (this.keyframes[index]?.t === t) {
       this.keyframes.splice(index, 1)
@@ -195,10 +225,11 @@ export class WeatherTrack {
    * the editors read this one, since what they write back must be the statement and never a moment
    * of a transition. */
   getInterpolatedWeatherAt(t: number): Weather | undefined {
+    const { frames } = this.playbackTrack()
     const index = this.findInsertIndex(t)
-    const atOrBefore = this.keyframes[index]?.t === t ? this.keyframes[index] : this.keyframes[index - 1]
-    if (atOrBefore?.t === t) return atOrBefore.weather
-    const after = this.keyframes[index]?.t === t ? undefined : this.keyframes[index]
+    const after = frames[index]
+    if (after?.t === t) return after.weather
+    const atOrBefore = frames[index - 1]
     if (!atOrBefore) return after?.weather
     if (!after) return atOrBefore.weather
     return lerpWeather(atOrBefore.weather, after.weather, clamp((t - atOrBefore.t) / (after.t - atOrBefore.t), 0, 1))
@@ -208,15 +239,25 @@ export class WeatherTrack {
    * The weather as it actually was at `t`: the recording's, except that rain starts and stops the
    * way rain does — see PrecipitationRamp. What the scene draws and the ear hears.
    */
-  getActualWeatherAt(t: number): Weather | undefined {
+  getActualWeatherAt(t: number): SurfaceWeather | undefined {
     const weather = this.getInterpolatedWeatherAt(t)
     if (!weather) return undefined
-    const precipitation = (this.ramp ??= new PrecipitationRamp(this.keyframes)).at(t)
+    const { ramp, hasWaterCycle } = this.playbackTrack()
+    const precipitation = ramp.at(t)
     if (!precipitation) return weather
     const { type, intensity, character } = precipitation
     // The kind of rain stays the stated one; only how much of it falls follows the ramp.
     const amount = character > 0 ? Math.min(1, intensity / character) : type === "none" ? 0 : 1
-    return { ...weather, precipitationType: type, precipitationIntensity: character, precipitationAmount: amount }
+    const actual: SurfaceWeather = { ...weather, precipitationType: type, precipitationIntensity: character, precipitationAmount: amount }
+    if (precipitation.snow > 0 || weather.snowCover !== undefined) actual.snowCover = precipitation.snow
+    if (precipitation.hail > 0 || weather.hailCover !== undefined) actual.hailCover = precipitation.hail
+    if (hasWaterCycle && (weather.puddles !== undefined || precipitation.water > 0)) {
+      const rain = weather.puddles === undefined ? puddleCoverage(actual) : 0
+      actual.puddles = Math.min(1, precipitation.water + rain)
+      actual.snowWater = precipitation.snowWater
+      actual.hailWater = precipitation.hailWater
+    }
+    return actual
   }
 
   get duration(): number {

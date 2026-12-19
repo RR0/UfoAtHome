@@ -22,7 +22,7 @@ beforeAll(() => {
 })
 
 async function streakAlpha(): Promise<{ size: number, at: (x: number, y: number) => number }> {
-  const { getRainStreakTexture } = await import("../../src/render3d/RainSystem.js")
+  const { getRainStreakTexture } = await import("../../src/render3d/PrecipitationSystem.js")
   getRainStreakTexture()
   const image = drawn.data!
   return { size: image.width, at: (x, y) => image.data[(y * image.width + x) * 4 + 3] }

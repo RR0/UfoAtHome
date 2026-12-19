@@ -1,6 +1,7 @@
 /**
- * A light-meter read can wait for every picture submitted since its GPU fence. Keep the
- * GPU working on one picture with one more ready, without waiting on the main thread.
+ * A light-meter read can wait for every picture submitted since its GPU fence. A six-face
+ * reflection update can leave two fences outstanding even at display rate.
+ * Allow one more picture in flight, then skip ticks without blocking the main thread.
  * Only for live playback. Stills, captures and exports draw on demand.
  */
 export class PlaybackQueue {
@@ -16,7 +17,7 @@ export class PlaybackQueue {
       gl.deleteSync(oldest)
       this.pending.shift()
     }
-    return this.pending.length >= 2
+    return this.pending.length >= 3
   }
 
   submitted(): void {

@@ -1,3 +1,4 @@
+import type { SurfaceWeather } from "../engine/weather/GroundPrecipitation.js"
 import type { CropStage } from "../engine/model/Crops.js"
 import { RailwayCuttings } from "./RailwayCuttings.js"
 import { PlaybackQueue } from "./PlaybackQueue.js"
@@ -122,9 +123,9 @@ import { geoToLocalMeters, localMetersToGeo } from "./terrain/GeoProjection.js"
 import { RoadsSeen } from "./terrain/RoadsSeen.js"
 import type { SeenWall } from "./terrain/RoadsSeen.js"
 import { DEFAULT_CLOUD_BASE_M, DEFAULT_ICE_CRYSTAL_ALIGNMENT, DEFAULT_WEATHER } from "../engine/model/Weather.js"
-import type { PrecipitationType, Weather } from "../engine/model/Weather.js"
-import { buildRainSystem } from "./RainSystem.js"
-import type { RainSystem } from "./RainSystem.js"
+import { puddleCoverage, type Weather } from "../engine/model/Weather.js"
+import { GroundCover, installGroundCover } from "./terrain/TerrainSurfaceDetail.js"
+import { PrecipitationSystem } from "./PrecipitationSystem.js"
 import { buildCloudGeometry, buildCloudMaterial } from "./CloudSystem.js"
 import { SkyGlowEffect } from "./SkyGlowEffect.js"
 import { SkyFrames } from "../engine/astronomy/SkyFrames.js"
@@ -235,6 +236,8 @@ function weatherEquals(a: Weather, b: Weather): boolean {
     a.precipitationType === b.precipitationType &&
     a.precipitationIntensity === b.precipitationIntensity &&
     a.precipitationAmount === b.precipitationAmount &&
+    a.precipitationSize === b.precipitationSize &&
+    a.precipitationBounce === b.precipitationBounce &&
     a.windDirectionDeg === b.windDirectionDeg &&
     a.windSpeed === b.windSpeed &&
     a.storm === b.storm
@@ -492,73 +495,6 @@ const PRECIPITATION_RENDER_ORDER = 6
 const CLOUD_LIGHT_COLOR: [number, number, number] = [0.92, 0.92, 0.95]
 const CLOUD_DARK_COLOR: [number, number, number] = [0.15, 0.15, 0.19]
 
-/** Rain is not in this map — it's rendered by the GPU shader-based RainSystem (see RainSystem.ts
- * and buildRain/updateRain below), not this CPU/PointsMaterial path. Real snowflakes/hailstones are
- * round, so they don't need RainSystem's streak-specific machinery (GPU recycling + UV squash);
- * they kept the simpler, already-working approach. */
-type CpuPrecipitationType = Exclude<PrecipitationType, "none" | "rain">
-
-interface PrecipitationTypeConfig {
-  fallSpeedMPerS: number
-  size: number
-  color: Color
-  /** 0-1 multiplier on how much windSpeed drives this type's horizontal drift — hail is heavy and
-   * resists wind, snow drifts more freely. */
-  driftSensitivity: number
-  /** Per-type volume, not a shared constant — see snow's own comment on why: bringing a slow-falling
-   * type's volume closer to the camera raises its apparent angular speed (parallax) without lying
-   * about its real fallSpeedMPerS, the same lever RainSystem uses (RAIN_RADIUS_M/HEIGHT_M) for
-   * exactly the same reason. */
-  radiusM: number
-  topYM: number
-  /** Base alpha (0-1), before the depth-cue haze/blur dimming already applied in the fragment
-   * shader — real hail is dense, solid ice and should read as noticeably more opaque/solid than
-   * snow's soft, translucent aggregated crystals. */
-  opacity: number
-  /** Max CPU-updated particle pool for this type — per-type (not a shared constant) since a user
-   * can ask to raise one type's density without the other: snow bumped on its own request while
-   * hail's own pool stayed put, which a single shared PRECIPITATION_POOL_SIZE couldn't express. A
-   * per-frame position update over even the larger of these two is still comfortably sub-millisecond
-   * (same "cheap enough not to bother measuring" territory as the star-twinkle loop), so there's no
-   * real cost pressure keeping the two in lockstep either. */
-  poolSize: number
-}
-/** Real, physically-driven fall speeds throughout — see radiusM/topYM's own comment for how slow
- * real speeds (snow) still read as motion without inflating them. Hail ~9-30 m/s depending on
- * stone size, using a mid-size-stone figure here; snow ~1-2 m/s (low mass/drag ratio). */
-const PRECIPITATION_CONFIG: Record<CpuPrecipitationType, PrecipitationTypeConfig> = {
-  // size dropped 2.6->0.5->0.3 to compensate for radiusM shrinking 150->25 (see below): PointsMaterial's
-  // sizeAttenuation scales on-screen size inversely with distance, so bringing the volume ~6x closer
-  // without shrinking `size` to match made flakes render too big on screen — the parallax speed
-  // boost from a closer volume shouldn't come bundled with giant flakes as a side effect. Reduced a
-  // second time after user feedback that 0.5 still read as too large.
-  // opacity lowered from the old shared 0.85 — real snow is soft, translucent, aggregated ice
-  // crystals with air gaps, and should read as less solid than hail's dense ice (see hail's own
-  // opacity comment below). Raised slightly again, 0.65->0.75, on direct request — still kept
-  // clearly under hail's own 0.95 so the ice-vs-crystal ordering stays intact.
-  // poolSize doubled 1200->2400 on direct request to raise snow's own max density further — kept
-  // independent of hail's own pool (see PrecipitationTypeConfig.poolSize's own comment).
-  snow: { fallSpeedMPerS: 2, size: 0.3, color: new Color(1, 1, 1), driftSensitivity: 1, radiusM: 25, topYM: 20, opacity: 0.75, poolSize: 2400 },
-  // radiusM/topYM shrunk 150/80 -> 25/10 after user feedback that hail read as much too slow (and,
-  // after an initial 25/18 attempt, still not close enough to rain's own cycle rate) — the real
-  // fallSpeedMPerS (14, already faster than rain's own real max of 9) was never the problem: the old
-  // 80m-tall volume meant a full fall cycle took ~5.75s (80.5/14) regardless of that real speed being
-  // high, exactly the same "real physics number, but the volume it falls through is too big for it to
-  // ever read as fast" trap RainSystem.ts's own overallSpeed fix already diagnosed and solved for
-  // rain. At (25,10), cycle time is ~0.75s — close to rain's own ~0.39s (GPU-driven, a fundamentally
-  // faster-cycling system, so not expected to match exactly) without inflating the real 14 m/s
-  // figure. size dropped 1.6->0.35 to compensate for the closer volume (same reasoning as snow's own
-  // radiusM-shrink-needs-a-size-cut comment), then raised to 0.5 after user feedback that hail
-  // stones — real, dense ice, not fluffy aggregated crystals — need to stay clearly bigger than
-  // snow's own 0.3, not land almost indistinguishably close to it. opacity raised above snow's own
-  // 0.65 for the same real-physical reason: solid ice is less translucent than soft, airy crystals.
-  hail: { fallSpeedMPerS: 14, size: 0.5, color: new Color(0.95, 0.98, 1), driftSensitivity: 0.25, radiusM: 25, topYM: 10, opacity: 0.95, poolSize: 1200 }
-}
-/** Matches groundMesh.position.y (real ground level, world y=0 — see buildGround's own doc
- * comment) — a particle reaching real ground height respawns. Shared across every precipitation
- * type (rain, snow, hail alike) — ground level doesn't vary by weather type, unlike radiusM/
- * topYM/fallSpeedMPerS which do. */
-const PRECIPITATION_RESPAWN_Y_MIN = 0
 /** Matches groundMesh.position.y (real ground level, world y=0 — see buildGround's own doc
  * comment) — decor's own parts are all built resting on y=0 within their own group (see
  * DecorSystem's addPart calls), so the group itself must sit at real ground height too, or every
@@ -568,112 +504,6 @@ const DECOR_GROUND_Y = 0
 /** How far out a cultivated field is still drawn as plants rather than left to the ground photograph
  * underneath it — see updateDecorAnchoring, where it is applied and where the measurement is. */
 const CROP_VISIBLE_DISTANCE_M = 150
-/** RainSystem tuning — see RainSystem.ts's own doc comment for why rain gets a completely separate,
- * much tighter volume than the old shared 150m-radius CPU pool: a small, camera-hugging volume is
- * what actually reads as a dense downpour (parallax — see PrecipitationTypeConfig.radiusM's own
- * comment, the same lever now also applied to snow), matching the reference project's own scale
- * (radius 20, height 15 in its units). */
-/** GPU-recycled Points draw cost is dominated by draw-call overhead, not per-vertex work, so this can
- * be pushed well past what a CPU-updated pool (see PrecipitationTypeConfig.poolSize) would tolerate.
- * Bumped 1500->3000 after user feedback that even full intensity read as too sparse — same feedback
- * that also bumped the CPU snow/hail pool at the time, "les deux" (both rain and snow). */
-const RAIN_POOL_SIZE = 3000
-const RAIN_RADIUS_M = 20
-const RAIN_HEIGHT_M = 15
-const RAIN_BOTTOM_Y_M = PRECIPITATION_RESPAWN_Y_MIN
-/** Drives RainSystemConfig.overallSpeed — see that field's own comment for why this is deliberately
- * NOT a real m/s figure. At RAIN_HEIGHT_M=15 and this rate, a full recycle cycle (before per-particle
- * ±15% jitter) takes 15/40 ≈ 0.375s — fast enough that the field visibly refreshes continuously
- * rather than reading as a slow, trackable loop. Tuned by eye; not derived from any physical formula,
- * unlike rainFallSpeedMPerS below (which drives the streak-length illusion only, not this). */
-const RAIN_OVERALL_SPEED = 40
-/** Real terminal velocity depends only on drop diameter (source: scnat.ch's rain physics primer),
- * and diameter genuinely correlates with intensity — a drizzle isn't just sparser than a downpour,
- * its individual drops are physically smaller and slower:
- *  - Drizzle (<0.5mm): ~1 m/s (3.6 km/h) — dominated by air resistance relative to their tiny mass.
- *  - Medium drops (1-2mm): ~4-6 m/s (14-22 km/h).
- *  - Large storm drops (5mm): up to ~9 m/s (32.4 km/h) — the real maximum: beyond ~5-6mm, air
- *    resistance shreds a drop into smaller fragments before it can fall any faster, so 9 m/s isn't
- *    an arbitrary cap, it's the real physical ceiling.
- * Modeled as a straight linear interpolation between the two extremes by
- * weather.precipitationIntensity (0-1) — see rainFallSpeedMPerS; a straight line already lands
- * medium intensity (0.5) at 5 m/s, matching the real 4-6 m/s medium-drop range without needing a
- * fancier curve. This also feeds RAIN_STREAK_REFERENCE_SPEED_M_PER_S's speedStreak calculation, so a
- * drizzle's streaks read shorter too, not just sparser — another real effect this correlation gives
- * for free, not a separate rule. */
-const RAIN_FALL_SPEED_MIN_M_PER_S = 1
-const RAIN_FALL_SPEED_MAX_M_PER_S = 9
-function rainFallSpeedMPerS(intensity: number): number {
-  return RAIN_FALL_SPEED_MIN_M_PER_S + (RAIN_FALL_SPEED_MAX_M_PER_S - RAIN_FALL_SPEED_MIN_M_PER_S) * intensity
-}
-const RAIN_COLOR = new Color(0.75, 0.82, 0.92)
-/** The real fallSpeedMPerS a streak needs to hit for RainSystemConfig.speedStreak to reach 1 (streak
- * fills the whole point sprite, no motion-blur compression) — see speedStreak's own doc comment for
- * the mechanism. Originally set to hail's own 14 m/s for a "physically consistent" partial streak,
- * but that read as too short — lowered close to rain's own real speed so its streaks read as long,
- * confident lines rather than short dashes (still not exactly 1:1, so the mechanism isn't fully
- * degenerate — a real fallSpeedMPerS below this would still compress visibly shorter). */
-const RAIN_STREAK_REFERENCE_SPEED_M_PER_S = 10
-/** Floor so even a light drizzle's streak stays a visible short *dash*, not a near-round dot — a
- * genuinely correct fall speed (see rainFallSpeedMPerS) can still read as "barely moving" if its
- * own shape gives no visual motion cue at all; a compressed-but-still-elongated mark keeps that cue
- * without touching the real physical speed itself. Bumped 0.3->0.5 after a user report that light
- * rain read as much slower than its real ~2 m/s — a round-ish dot (0.3's actual look) doesn't carry
- * a "this is falling" cue the way even a short dash does, regardless of how correct the underlying
- * per-frame displacement is. */
-const RAIN_STREAK_MIN_FACTOR = 0.5
-function speedStreakFactor(fallSpeedMPerS: number): number {
-  return clamp(fallSpeedMPerS / RAIN_STREAK_REFERENCE_SPEED_M_PER_S, RAIN_STREAK_MIN_FACTOR, 1)
-}
-
-/** Ground-splash ring pool for rain impacts — a deliberate approximation, not a literal per-drop
- * impact simulation. RainSystem's own falling drops are positioned entirely inside the vertex
- * shader (see RainSystem.ts's own doc comment) and never read back to the CPU, so there's no way
- * to know exactly when or where any specific modeled drop reaches the ground. Instead, a small,
- * independent CPU-driven pool of ring sprites spawns/respawns at random ground positions within
- * the same RAIN_RADIUS_M volume rain itself falls through, at a rate that scales with
- * precipitationIntensity via the same precipitationVisibleCount mechanism already used for the
- * falling particles' own density. Visually this reads as "more splashes during a downpour, almost
- * none during a drizzle" — which is what actually matters — without needing genuine per-drop
- * impact tracking, the same kind of pragmatic simplification already documented for hail's reused
- * audio bed. */
-const RAIN_SPLASH_POOL_SIZE = 200
-/** Each splash re-rolls its own duration on every respawn (same "per-event, not per-slot" random
- * reasoning as HAIL_BOUNCE_HEIGHT/DURATION) — a quick, near-instant ripple, not a lingering puddle
- * mark. */
-const RAIN_SPLASH_MIN_DURATION_S = 0.18
-const RAIN_SPLASH_MAX_DURATION_S = 0.32
-/** Ring diameter at the very end of its life (it starts at 0 and grows to this) — small relative
- * to RAIN_RADIUS_M, a real raindrop's impact ripple is a modest, localized disturbance, not a
- * wide splash. */
-const RAIN_SPLASH_MAX_SIZE_M = 0.35
-const RAIN_SPLASH_COLOR = new Color(0.85, 0.9, 0.98)
-
-/** Depth cues shared by every precipitation type (rain's own RainSystem.ts, and the CPU snow/hail
- * material below) — see RainSystem.ts's own doc comment for the two distinct physical effects this
- * approximates (near-camera optical defocus + distance atmospheric haze) and why a full post-process
- * depth-of-field pass (three.js's real `BokehPass`) was deliberately not used: it would blur the
- * whole scene (sky/terrain/stars), not just precipitation, for a real architecture/bundle cost this
- * project doesn't otherwise need. Near-focus distance is about the *eye*, not the weather volume, so
- * it's one constant shared by every type/system; haze distance scales with each type's own volume
- * radius (a type with a wider volume should stay clear farther out), computed per-call, not shared. */
-const PRECIPITATION_NEAR_FOCUS_DISTANCE_M = 5
-/** Haze reaches full strength at this fraction of a type's own radiusM — see
- * PRECIPITATION_NEAR_FOCUS_DISTANCE_M's own comment for why this scales per-type instead of being a
- * single shared constant. */
-const PRECIPITATION_HAZE_DISTANCE_RATIO = 0.85
-/** How many of a pool (RAIN_POOL_SIZE, RAIN_SPLASH_POOL_SIZE, or a CPU type's own poolSize) are
- * actually drawn, as a fraction of the pool,
- * at a given weather.precipitationIntensity (0-1) — this is what "light drizzle" vs. "downpour"
- * should mean, not a dimmer/brighter render of the same fixed density (see RainSystemConfig's own
- * visibleCount comment). The floor keeps intensity=0 from reading as "nothing selected" once a type
- * IS selected — a few visible drops/flakes, not zero. Lowered twice (0.2->0.05->0.01) after user
- * feedback that intensity=0 still looked too dense for the lightest possible drizzle/flurry. */
-const PRECIPITATION_INTENSITY_COUNT_FLOOR = 0.01
-function precipitationVisibleCount(poolSize: number, intensity: number, amount = 1): number {
-  return Math.round(poolSize * (PRECIPITATION_INTENSITY_COUNT_FLOOR + (1 - PRECIPITATION_INTENSITY_COUNT_FLOOR) * intensity) * amount)
-}
-
 /** Whether two weathers have the same clouds — every field the decks, the cirrus, the haloes and
  * the corona are built from. Anything added to Weather that clouds are made from has to be added
  * here too, or a change to it alone leaves the previous sky standing. */
@@ -686,44 +516,6 @@ function cloudsEqual(a: Weather, b: Weather): boolean {
     a.iceCrystalAlignment === b.iceCrystalAlignment &&
     a.lowerCloudCover === b.lowerCloudCover
 }
-/** Numerator of `gl_PointSize = uPixelSize / -mvPosition.z` (see RainSystem.ts's vertex shader) —
- * tuned by eye against this project's own camera (60deg fov) and RAIN_RADIUS_M. Scaled down from an
- * earlier 340 (tuned for a since-abandoned 30m radius) to roughly track RAIN_RADIUS_M's own 30->20m
- * reduction, then re-verified visually rather than trusted as an exact proportional derivation. */
-const RAIN_PIXEL_SIZE = 230
-/** At a steep camera pitch, shrinks the streak's on-screen size and squashes its texture UV toward
- * the center column (see updateRain) — ported from the reference project's own
- * minAngleSizeScale/minAngleUvSquash, same values (not re-tuned; they already read correctly here). */
-const RAIN_MIN_ANGLE_SIZE_SCALE = 0.7
-const RAIN_MIN_ANGLE_UV_SQUASH = 0.05
-/** Real snowflakes flutter side-to-side (and front-to-back — see the 2-axis wobble in
- * updatePrecipitation) as they fall (low mass/high drag), unlike rain or hail which fall in a
- * near-straight line — a per-particle sinusoidal wobble on top of the wind drift, not a substitute
- * for it. These are BASE values only — actual per-particle frequency/amplitude are these times
- * precipitationWobbleFreqJitter/AmpJitter (see their own comment), not applied directly. Amplitude
- * lowered 1.4->0.7 after user feedback that the wobble read as an exaggerated zigzag with no wind
- * to compete against; frequency/amplitude picked by eye, same as every other "real effect, tuned
- * for legibility" constant in this file. Only snow uses this — see
- * updatePrecipitation. */
-const SNOW_WOBBLE_FREQUENCY_HZ = 0.6
-const SNOW_WOBBLE_AMPLITUDE_M_PER_S = 0.7
-/** A brief, subtle rebound when a hailstone hits the ground — real hard ice genuinely bounces on
- * impact, unlike snow (settles) or rain (splashes, a different effect not attempted here). Quick and
- * small ("un léger rebond", not a physically simulated multi-bounce decay) — see
- * updatePrecipitation's own bounce state machine for the mechanism. */
-const HAIL_BOUNCE_DURATION_S = 0.15
-const HAIL_BOUNCE_HEIGHT_M = 0.35
-// Base horizontal scatter speed for a bounce at the *average* rolled height (see bounceVelX/Z's own
-// comment) — a stone landing at an angle skids/scatters sideways on impact, it doesn't just pop
-// straight up in place. Scaled per-bounce by how high that particular hop rolled, so a bigger bounce
-// (more impact energy) also travels farther, not just higher — the two should correlate physically.
-const HAIL_BOUNCE_SCATTER_M_PER_S = 3
-/** Upper bound on one animation step's dt — see startTwinkle's tick() for why. 1/12s is generous
- * (equivalent to a completely smooth 12fps, well below any real frame rate) while still being far
- * smaller than every precipitation type's full fall cycle (even hail's fastest, ~5.75s), so a single
- * clamped step can never move a particle past the ground in one go. */
-const MAX_ANIMATION_DT_SECONDS = 1 / 12
-
 /** Lightning only fires once the storm reads as one — reuses cloudDarkness rather than adding a
  * second "is it stormy" concept, since that's already what darkness encodes. */
 const LIGHTNING_MIN_DARKNESS = 0.5
@@ -1071,7 +863,8 @@ export class SceneRenderer {
   private terrainBuildToken = 0
   private terrainAttribution?: string
   /** The roads laid on the patch, and the credit their survey requires — see RoadSystem. */
-  private roadSystem = new RoadSystem()
+  private readonly groundCover = new GroundCover()
+  private roadSystem = new RoadSystem(undefined, this.groundCover)
   /** The mesh of the place streamed instead of the relief and its imagery, when one is chosen (see setPlaceMesh). */
   private placeMesh?: PlaceMesh
   /** Where the place mesh was last laid on the relief, and whether it was laid with tiles still coming (see alignPlaceMesh). */
@@ -1283,63 +1076,8 @@ export class SceneRenderer {
   private cirrusUniforms?: CloudUniforms
   private cloudMaterial?: ShaderMaterial
   private cloudUniforms?: CloudUniforms
-  private precipitationPoints?: Points
-  /** Direct reference into precipitationPoints' own position BufferAttribute array — mutated in
-   * place every frame (see updatePrecipitation), never reallocated, matching the star field's own
-   * zero-per-frame-allocation discipline. */
-  private precipitationPositions?: Float32Array
-  /** Per-particle random phase offset (seeded, built alongside precipitationPositions) driving
-   * snow's wobble term in updatePrecipitation — without a per-particle offset every flake would
-   * wobble in lockstep, reading as one rigid sheet oscillating rather than independent flakes. */
-  private precipitationPhase?: Float32Array
-  /** Per-particle fall-speed multiplier (seeded, built alongside precipitationPositions) — real
-   * snowflakes vary noticeably in size and therefore fall speed, unlike a uniform sheet all dropping
-   * at the exact same rate; ±30% jitter around config.fallSpeedMPerS keeps that visible. */
-  private precipitationSpeedJitter?: Float32Array
-  /** Per-particle wobble frequency/amplitude multipliers (seeded, built alongside
-   * precipitationPositions) — a phase offset alone only shifts *when* in the cycle each flake is,
-   * every flake still traces the exact same sine shape just time-shifted, which reads as
-   * suspiciously uniform ("they all do the same move"). Varying the frequency and amplitude
-   * per-particle too makes each flake's own flutter path genuinely different, not just offset. */
-  private precipitationWobbleFreqJitter?: Float32Array
-  private precipitationWobbleAmpJitter?: Float32Array
-  /** Per-particle countdown (seconds remaining) for hail's brief post-impact hop — 0 means "falling
-   * normally, not currently bouncing". Only hail uses this (see updatePrecipitation's own comment on
-   * why a bounce doesn't make sense for rain/snow); allocated for every CPU type regardless, same as
-   * the other jitter arrays, since a type switch reuses the same pool/build path. */
-  private precipitationBounceRemaining?: Float32Array
-  /** The height/duration actually used by a hailstone's *current* bounce (see
-   * precipitationBounceRemaining) — deliberately re-rolled with `Math.random()` fresh each time a
-   * bounce starts (not a fixed per-particle-slot value like the other jitter arrays above), so two
-   * consecutive impacts from the *same* pool slot don't repeat the identical hop — every individual
-   * bounce is its own random event, not just every particle. Allocated lazily alongside
-   * precipitationBounceRemaining but only ever written at the moment a bounce begins. */
-  private precipitationBounceHeight?: Float32Array
-  private precipitationBounceDuration?: Float32Array
-  /** Horizontal scatter velocity (m/s) for the hailstone's *current* bounce — same "rolled fresh at
-   * impact, not a fixed per-slot jitter" reasoning as precipitationBounceHeight/Duration. Without
-   * this a bounce only drifted sideways as far as wind pushed it during its brief hop, landing right
-   * back where it started under no-wind conditions — real stones scatter outward from where they
-   * struck regardless of wind. */
-  private precipitationBounceVelX?: Float32Array
-  private precipitationBounceVelZ?: Float32Array
-  /** The live CPU snow/hail material's own uniforms — kept so updatePrecipitation can refresh
-   * uHazeColor every frame (the sky's own color changes continuously through a sighting's time of
-   * day) without needing to reach into precipitationPoints.material and re-cast it each time. */
-  private precipitationUniforms?: CpuPrecipitationUniforms
-  /** GPU shader-based rain — see RainSystem.ts's own doc comment for why rain gets a separate system
-   * from the CPU snow/hail pool above. Undefined whenever precipitationType isn't "rain". */
-  private rainSystem?: RainSystem
-  /** Ground-splash ring pool for rain impacts — see RAIN_SPLASH_POOL_SIZE's own comment for why
-   * this is a separate CPU-driven approximation rather than tracking RainSystem's own GPU-computed
-   * drop positions. Built/disposed in lockstep with rainSystem itself (buildRain/disposeRain), so
-   * it's undefined exactly whenever rainSystem is. */
-  private rainSplashSystem?: RainSplashSystem
-  /** Scratch vector reused every updateRain call (avoids a per-frame allocation) — holds the
-   * camera's current look direction, used to detect how steeply the observer is looking up/down. */
-  private readonly rainCameraDirection = new Vector3()
-  private rainLastVerticalFacing = -1
-  private readonly rainViewportSize = new Vector2()
+  private precipitation?: PrecipitationSystem
+  private readonly precipitationGround = (x: number, z: number) => this.groundYUnder(x, z)
   private lightningArmed = false
   /** The storm's flashes, on the recording's clock — see setLightning. */
   private lightningFlashes: readonly LightningFlash[] = []
@@ -1972,7 +1710,7 @@ export class SceneRenderer {
     void buildTerrainMesh(lat, lng, { elevation: providers.elevation, imagery: providers.imagery }, wanted.radiusM, undefined, {
       innerM: 0,
       referenceElevationM: this.siteElevationM
-    }).then(({ mesh }) => {
+    }, this.groundCover).then(({ mesh }) => {
       if (token !== this.lookPatchToken || this.terrainProviders !== providers || !this.terrainMesh) {
         this.disposeMesh(mesh)
         return
@@ -2024,7 +1762,7 @@ export class SceneRenderer {
     const offset = geoToLocalMeters(next.lat, next.lng, origin.lat, origin.lng)
     const distance = Math.hypot(offset.x, offset.z)
     if (distance < TerrainReach.rebuildDistanceFor(next.radiusM) || distance > next.radiusM / 2) return
-    const ground = buildTerrainMesh(next.lat, next.lng, this.terrainProviders, next.radiusM, { route })
+    const ground = buildTerrainMesh(next.lat, next.lng, this.terrainProviders, next.radiusM, { route }, undefined, this.groundCover)
     const ahead = this.ahead = new TerrainAhead(next, base, ground)
     const eye = geoToLocalMeters(pose.lat, pose.lng, next.lat, next.lng)
     void this.prepareTerrain(ahead, eye, pose.elevationM).catch(() => {
@@ -2195,7 +1933,7 @@ export class SceneRenderer {
       prepared.stop()
       this.ahead = undefined
     } else this.discardAhead()
-    const build = () => buildTerrainMesh(lat, lng, this.terrainProviders, radiusM, { route: this.observerRoute })
+    const build = () => buildTerrainMesh(lat, lng, this.terrainProviders, radiusM, { route: this.observerRoute }, undefined, this.groundCover)
     const ground = prepared ? prepared.ground.catch(error => {
       if (token !== this.terrainBuildToken) throw error
       return build()
@@ -2325,7 +2063,7 @@ export class SceneRenderer {
       innerM: nearRadiusM * SceneRenderer.FAR_RING_OPEN_SHARE,
       referenceElevationM,
       gridSize: TerrainReach.farRingGridFor(radiusM)
-    }), SceneRenderer.TERRAIN_PATIENCE_MS).then(({ mesh }) => {
+    }, this.groundCover), SceneRenderer.TERRAIN_PATIENCE_MS).then(({ mesh }) => {
       if (token !== this.farRingToken || this.terrainProviders !== providers) {
         this.disposeMesh(mesh)
         return
@@ -3183,6 +2921,21 @@ export class SceneRenderer {
     } else this.render()
   }
 
+  private updatePrecipitation(weather: Weather): void {
+    const wet = weather.precipitationType !== "none"
+    if (this.precipitation?.kind !== weather.precipitationType || !wet) {
+      this.precipitation?.dispose()
+      this.precipitation = undefined
+    }
+    if (wet) {
+      if (!this.precipitation) {
+        this.precipitation = new PrecipitationSystem(weather.precipitationType, PRECIPITATION_RENDER_ORDER)
+        this.scene.add(this.precipitation.group)
+      }
+      this.precipitation.setWeather(weather)
+    }
+  }
+
   /**
    * Applies the weather condition at the current playhead — unlike the static single condition
    * this used to always be, weather is now itself resolved per-tick from a keyframe track (see
@@ -3195,10 +2948,27 @@ export class SceneRenderer {
    * needs the sun's current position every tick regardless (see updateCloudLighting, also called
    * from setAstronomy) since it must keep reacting to sunrise/sunset independent of this.
    */
-  setWeather(weather: Weather): void {
+  setWeather(weather: SurfaceWeather): void {
     // Called every tick: the memo is forgotten only when the weather really changed, or it would
     // never outlive a single frame.
-    if (weatherEquals(this.weather, weather)) return
+    // Snow and hail use one shared ground uniform, independent of the sky and falling particles.
+    const cover = this.groundCover.value
+    const snow = weather.snowCover ?? 0, hail = weather.hailCover ?? 0
+    const water = puddleCoverage(weather)
+    const waterChanged = cover.z !== water
+    const melt = this.groundCover.melt.value
+    const snowWater = weather.snowWater ?? 0, hailWater = weather.hailWater ?? 0
+    const changed = cover.x !== snow || cover.y !== hail || waterChanged || melt.x !== snowWater || melt.y !== hailWater
+    cover.set(snow, hail, water)
+    melt.set(snowWater, hailWater)
+    if (weatherEquals(this.weather, weather)) {
+      if (waterChanged && weather.precipitationType === "rain") this.precipitation?.setWeather(weather)
+      if (changed) {
+        if (this.framesDriven) this.frameDirty = true
+        else this.render()
+      }
+      return
+    }
     this.cloudTransmissionMemo.clear()
     const previous = this.weather
     this.weather = weather
@@ -3225,8 +2995,7 @@ export class SceneRenderer {
       this.buildClouds()
       this.buildCirrus()
     }
-    if (precipitationKind) this.buildPrecipitation()
-    else if (precipitationAmount) this.updatePrecipitationDensity()
+    this.updatePrecipitation(weather)
     // The ice display and the bows are the weather's as much as the clouds are — how much cirrus,
     // how its crystals fall, whether it rains — and they were only restated with the sky: a weather
     // track that tumbled the crystals over nine seconds reached the display at a single instant of
@@ -3279,6 +3048,7 @@ export class SceneRenderer {
       DecorSystem.dispose(group)
     }
     this.occluders?.reset()
+    this.phenomenaPrepared = false
     this.decorGroups.clear()
     this.mirrors.clear()
     this.streetlightLights.clear()
@@ -6973,7 +6743,7 @@ export class SceneRenderer {
     // much as the room, the wall across it brighter than the windows in it. The eye adapts to it all the same (see adaptedInRoom).
     const eyeHidden: Object3D[] = [...this.starTiers.map(tier => tier.points),
       ...[...this.bodyMeshes.values()].filter(mesh => mesh instanceof Points),
-      ...[this.rainSystem?.points, this.precipitationPoints, this.rainSplashSystem?.points].filter((object): object is Points => object !== undefined),
+      ...(this.precipitation ? [this.precipitation.group] : []),
       ...this.cabinDecor(), ...this.enclosingDecor(), ...this.decorLamps, ...(this.facadeRoom ? [this.facadeRoom, this.roomReflection] : []), ...this.bodySystem.group.children.filter(holder => holder.name.startsWith("body:")),
       ...([this.meteorSystem?.object] as (Object3D | undefined)[]).filter((object): object is Object3D => object !== undefined),
       ...[...this.skyEventLayers.values()].filter(layer => layer.simulation?.hiddenFromEye).map(layer => layer.simulation!.object)]
@@ -6982,9 +6752,11 @@ export class SceneRenderer {
     const atMs = this.recordingTimeMs
     // Behind the loader nothing is on screen to spare the GPU for: the eye's probe is taken as soon
     // as the scene has changed, rather than a quarter of a second later.
+    // Never sample the eye's photograph from the materials drawing into that same cube.
+    this.groundCover.reflect()
     const waiting = this.reflections.refresh(this.renderer, this.scene, this.camera.position, this.bodySystem.reflectors,
       screenOnly, [...this.decorGroups.values(), ...(this.waterSystem ? [this.waterSystem.group] : []), ...(this.railwaySystem ? [this.railwaySystem.group] : [])], version, eyeHidden, photograph => this.measureSurroundings(photograph, scale, version, atMs),
-      holding ? 0 : Reflections.REFRESH_MS)
+      holding ? 0 : Reflections.REFRESH_MS, draw => this.withTrees(draw))
     if (waiting === undefined || this.reflectionTimer) return
     this.reflectionTimer = setTimeout(() => {
       this.reflectionTimer = undefined
@@ -7237,20 +7009,10 @@ export class SceneRenderer {
 
   /** Moves everything that moves on its own on to the frame's clock — see frame(). */
   private animate(timeMs: number, intervalMs: number): void {
-    // Clamped, not raw (timeMs - lastTimeMs) — a backgrounded/throttled tab can deliver a huge gap
-    // between two rAF callbacks (minimized window, tab switch, OS deprioritizing a hidden tab).
-    // updatePrecipitation does per-frame Euler integration (position -= speed*dt); an unclamped
-    // multi-second dt would move every particle's Y by more than the whole fall range in one step,
-    // so all 400 would cross the ground threshold in that same frame and respawn simultaneously —
-    // permanently locking the whole pool into one Y-synchronized sheet (found by testing hail,
-    // whose fast fall speed made it reproduce fastest, but the same overshoot can hit any type).
-    // MAX_ANIMATION_DT_SECONDS keeps a single step small enough that even hail's fastest cycle
-    // can't be skipped over.
-    const dtSeconds = Math.min(intervalMs / 1000, MAX_ANIMATION_DT_SECONDS)
     this.twinkleSeconds = timeMs / 1000
     this.updateTwinkle(this.twinkleSeconds)
-    this.updatePrecipitation(timeMs / 1000, dtSeconds)
-    this.updateRain(dtSeconds)
+    // A background tab should resume where it was, without a sudden jump across the scene.
+    this.precipitation?.advance(Math.min(.1, Math.max(0, intervalMs / 1000)))
     if (this.lensFlare) this.lensFlare.uniforms.uTime.value = timeMs / 1000
     // Not while a pose is being developed. Everything this loop animates — a star's twinkle, a
     // falling drop, a flash — lasts a fraction of a second, and a pose of minutes AVERAGES those
@@ -7310,6 +7072,12 @@ export class SceneRenderer {
   /** One instant, straight to the canvas — the ordinary frame, and what every recording drew before
    * poses long enough to move the sky existed. */
   private renderOnce(target?: UnfinishedFrame): void {
+    if (this.groundCover.value.z > 0) {
+      this.groundCover.reflect(this.framePhotograph, this.relativeScale)
+      this.groundCover.sky.value.copy(this.skyLight.color).multiplyScalar(1 / Math.PI).addScalar(this.lightningLight.intensity / Math.PI)
+    }
+    this.precipitation?.prepare(this.skyLight.color, this.lightningLight.intensity / Math.PI, this.camera.position.y,
+      this.renderer.getDrawingBufferSize(this.pointScratch).y, this.terrainMesh, this.precipitationGround)
     const horizonSlope = SceneRenderer.horizonSlope(this.siteElevationM + this.camera.position.y)
     this.layeredClouds?.setHorizonSlope(horizonSlope)
     if (this.cloudMesh && this.cloudUniforms) this.cloudUniforms.rimDrop.value = CLOUD_RADIUS * horizonSlope * this.cloudMesh.scale.y
@@ -7365,7 +7133,9 @@ export class SceneRenderer {
     this.applyMedium()
     this.bleachRetina()
     // What flies over the water, mirrored in it (see WaterSystem.reflectBodies), from the eye as the pass will draw it.
-    this.waterSystem?.reflectBodies(this.renderer, this.scene, this.camera, BODY_OVER_LAYER, this.bodySystem.any, pass && EquidistantProjectionPass.supports(this.camera.fov, this.camera.aspect, pass.kind) ? pass.sourceFovDeg(this.camera.fov, this.camera.aspect) : undefined)
+    const sourceFov = pass && EquidistantProjectionPass.supports(this.camera.fov, this.camera.aspect, pass.kind)
+      ? pass.sourceFovDeg(this.camera.fov, this.camera.aspect) : undefined
+    this.waterSystem?.reflectBodies(this.renderer, this.scene, this.camera, BODY_OVER_LAYER, this.bodySystem.any, sourceFov)
     const overlaid = !!this.references?.any || this.phenomena.any || this.compassSprites.some(sprite => sprite.visible)
     EYE_UNIFORMS.uHasOverlay.value = overlaid ? 1 : 0
     const overlays = overlaid ? (camera?: PerspectiveCamera) => this.renderOverlayPasses(camera) : undefined
@@ -7376,13 +7146,11 @@ export class SceneRenderer {
       this.renderThermal(this.medium.thermal, this.medium.display, overlays)
       return
     }
-    const trees: Object3D[] = []
-    for (const object of this.decorObjects) {
-      if (object.kind !== "tree") continue
-      const group = this.decorGroups.get(object.id)
-      if (group) trees.push(group)
-    }
-    this.treeInstances.draw(this.scene, trees, () => {
+    // Allow two source pixels for multisampling and the resampler's linear filter.
+    const halfY = sourceFov && pass?.kind === "equidistant" && this.camera.zoom === 1 && !this.camera.view?.enabled && !this.camera.filmOffset
+      ? this.camera.fov * Math.PI / 360 + 4 * Math.tan(sourceFov * Math.PI / 360) / Math.max(1, this.renderer.domElement.height)
+      : 0
+    this.withTrees(() => {
       if (!pass) {
         this.updateLensFlarePosition()
         const blur = this.usableDepthOfFieldPass()
@@ -7408,7 +7176,17 @@ export class SceneRenderer {
         target,
         this.pointLayerHost
       )
-    })
+    }, halfY)
+  }
+
+  private withTrees(draw: () => void, halfY = 0): void {
+    const trees: Object3D[] = []
+    for (const object of this.decorObjects) {
+      if (object.kind !== "tree") continue
+      const group = this.decorGroups.get(object.id)
+      if (group) trees.push(group)
+    }
+    this.treeInstances.draw(this.scene, trees, draw, this.camera, halfY)
   }
 
   private readonly treeInstances = new TreeInstances()
@@ -7449,10 +7227,18 @@ export class SceneRenderer {
   /** What is drawn over the scene once it is drawn, in order: the pictures of the place, then the
    * observer's own phenomena over them — see renderReferencesPass and renderPhenomenaPass. */
   private renderOverlayPasses(camera: PerspectiveCamera = this.camera): void {
-    this.renderReferencesPass(camera)
-    this.renderBodiesOverReferences(camera)
-    this.renderPhenomenaPass(camera)
-    this.renderHudPass(camera)
+    // The main view has already placed the scene at this instant. Overlay passes
+    // change the camera layers and depth state, never the objects' transforms.
+    const auto = this.scene.matrixWorldAutoUpdate
+    this.scene.matrixWorldAutoUpdate = false
+    try {
+      this.renderReferencesPass(camera)
+      this.renderBodiesOverReferences(camera)
+      this.renderPhenomenaPass(camera)
+      this.renderHudPass(camera)
+    } finally {
+      this.scene.matrixWorldAutoUpdate = auto
+    }
   }
 
   private renderHudPass(camera: PerspectiveCamera): void {
@@ -7612,7 +7398,11 @@ export class SceneRenderer {
     if (!this.phenomena.any) return
     camera.updateMatrixWorld()
     const box = this.phenomena.screenBox(camera)
-    if (box && (box.x0 > 1 || box.x1 < -1 || box.y0 > 1 || box.y1 < -1)) return
+    // The first pass also prepares the depth bounds and the overlay shader for
+    // a later pan. A plane wholly outside the viewport produces no fragments.
+    const outside = box && (box.x0 > 1 || box.x1 < -1 || box.y0 > 1 || box.y1 < -1)
+    if (outside && (this.phenomenaPrepared || this.framesDriven || !Number.isFinite(box.x0))) return
+    this.phenomenaPrepared = true
     const autoClear = this.renderer.autoClear
     const shadows = this.renderer.shadowMap.autoUpdate
     this.renderer.autoClear = false
@@ -7673,6 +7463,7 @@ export class SceneRenderer {
   private readonly phenomenaViewProjection = new Matrix4()
   private readonly occluderSphere = new Sphere()
   private readonly occluderEye = new Vector3()
+  private phenomenaPrepared = false
   /** Each decor group's bounds in its own frame, and how many objects it held when they were taken: a model arrives after its group. */
   private readonly localBounds = new WeakMap<Object3D, { sphere: Sphere, objects: number }>()
 
@@ -9345,8 +9136,8 @@ export class SceneRenderer {
     this.skyEventsStated = undefined
     this.disposeCloudSystem()
     this.disposeCirrus()
-    this.disposePrecipitationPoints()
-    this.disposeRain()
+    this.precipitation?.dispose()
+    this.precipitation = undefined
     this.disposeStarTiers()
     // Both were being left behind: every other subsystem here is released explicitly, and these two
     // hold a geometry and a material apiece.
@@ -9388,6 +9179,7 @@ export class SceneRenderer {
       DecorSystem.dispose(group)
     }
     this.occluders?.reset()
+    this.phenomenaPrepared = false
     this.decorGroups.clear()
     this.mirrors.clear()
     this.decorLamps = []
@@ -9492,8 +9284,7 @@ export class SceneRenderer {
       // Tiers can exist with no star in them (all of them below what the sky lets an eye pick out, by day),
       // and a tier of nothing twinkles nothing.
       this.starTiers.some(tier => tier.brightness.length > 0) ||
-      this.precipitationPoints !== undefined ||
-      this.rainSystem !== undefined ||
+      this.precipitation?.particles?.visible === true ||
       this.flareMayShow()
     )
   }
@@ -9593,6 +9384,7 @@ export class SceneRenderer {
     // The air no longer hides the disc's edge — at 900 m it takes a tenth of the light, not all of
     // it — so the disc fades out over its last quarter by itself, into the sky drawn behind it.
     AerialFog.fadeRim(material, this.groundRadius * 0.75, this.groundRadius)
+    installGroundCover(material, this.groundCover, "disc")
     this.groundMesh = new Mesh(geometry, material)
     this.groundMesh.rotation.x = -Math.PI / 2
     // World y=0 is real ground level — the camera's own y=1.6 (see the constructor/
@@ -9908,13 +9700,6 @@ export class SceneRenderer {
     const green = Math.max(g, 1e-30)
     return { scale: g / reference, tint: [r / green, 1, b / green] }
   }
-
-  /** A colour of what is falling as the scene draws it: its shade times the light round it — the
-   * horizon's, which is what a drop or a flake has most of around it. */
-  private static litBySky(shade: Color, horizon: readonly [number, number, number]): Color {
-    return SceneRenderer.litScratch.setRGB(shade.r * horizon[0], shade.g * horizon[1], shade.b * horizon[2])
-  }
-  private static readonly litScratch = new Color()
 
   /** What turns a point's light over the fovea's minute of arc into the same light over one pixel
    * of this frame: the ratio of the two solid angles, the pixel's read off the field and the
@@ -10647,489 +10432,6 @@ export class SceneRenderer {
     this.cloudUniforms = undefined
   }
 
-  /** Removes+disposes the current precipitation Points/geometry/material. Unlike disposeMesh, this
-   * never touches the texture referenced by uniforms.uTexture — that's one of the shared/cached
-   * procedural textures from getPrecipitationTexture, reused across every future buildPrecipitation()
-   * call (including after a type switch, e.g. snow -> hail -> snow again); disposing it here would
-   * leave the module-level cache holding a reference to an already-disposed GPU texture, and the next
-   * getPrecipitationTexture(type) call would return that same dead object instead of rebuilding it,
-   * rendering blank. (ShaderMaterial.dispose() itself never cascades into uniform textures anyway —
-   * this is about never adding that behavior later, not undoing something dispose() already does.) */
-  private disposePrecipitationPoints(): void {
-    if (this.precipitationPoints) {
-      this.precipitationPoints.removeFromParent()
-      this.precipitationPoints.geometry.dispose()
-      ;(this.precipitationPoints.material as ShaderMaterial).dispose()
-    }
-    this.precipitationPoints = undefined
-    this.precipitationPositions = undefined
-    this.precipitationPhase = undefined
-    this.precipitationSpeedJitter = undefined
-    this.precipitationWobbleFreqJitter = undefined
-    this.precipitationWobbleAmpJitter = undefined
-    this.precipitationBounceRemaining = undefined
-    this.precipitationBounceHeight = undefined
-    this.precipitationBounceDuration = undefined
-    this.precipitationBounceVelX = undefined
-    this.precipitationBounceVelZ = undefined
-    this.precipitationUniforms = undefined
-  }
-
-  /** Rebuilds whichever precipitation system the current weather.precipitationType needs — the GPU
-   * RainSystem for "rain" (see buildRain), or the CPU Points pool below for "snow"/"hail". Always
-   * disposes both first: switching type must tear down whichever one is currently live, not just
-   * build the new one on top. No-ops (leaves both undefined) for "none", which is also what
-   * needsAnimationLoop checks to know whether the shared RAF loop still needs to run at all. */
-  /** How many of a pool of drops are falling now: the kind of rain's own density, times how much
-   * of it has started (see Weather.precipitationAmount). */
-  private precipitationCount(poolSize: number): number {
-    return precipitationVisibleCount(poolSize, this.weather.precipitationIntensity, this.weather.precipitationAmount ?? 1)
-  }
-
-  /** Follows a shower starting or stopping without rebuilding anything: more or fewer of the same
-   * drops, still falling where they were — see setWeather. */
-  private updatePrecipitationDensity(): void {
-    const pools: [Points | undefined, number | undefined][] = [
-      [this.rainSystem?.points, RAIN_POOL_SIZE],
-      [this.rainSplashSystem?.points, RAIN_SPLASH_POOL_SIZE],
-      [this.precipitationPoints, this.weather.precipitationType === "none" || this.weather.precipitationType === "rain" ? undefined : PRECIPITATION_CONFIG[this.weather.precipitationType].poolSize]
-    ]
-    for (const [points, pool] of pools) if (points && pool !== undefined) points.geometry.setDrawRange(0, this.precipitationCount(pool))
-    if (this.rainSystem) this.rainSystem.uniforms.uSpeedStreak.value = speedStreakFactor(rainFallSpeedMPerS(this.weather.precipitationIntensity))
-  }
-
-  private buildPrecipitation(): void {
-    this.disposePrecipitationPoints()
-    this.disposeRain()
-    const type = this.weather.precipitationType
-    if (type === "none") return
-    if (type === "rain") {
-      this.buildRain()
-      return
-    }
-    const config = PRECIPITATION_CONFIG[type]
-    const poolSize = config.poolSize
-    const random = mulberry32(9001)
-    const positions = new Float32Array(poolSize * 3)
-    const phase = new Float32Array(poolSize)
-    const speedJitter = new Float32Array(poolSize)
-    const wobbleFreqJitter = new Float32Array(poolSize)
-    const wobbleAmpJitter = new Float32Array(poolSize)
-    const bounceRemaining = new Float32Array(poolSize) // starts at 0 — not bouncing
-    // Not seeded/pre-filled — see precipitationBounceHeight/DurationJitter's own comment: these are
-    // only ever written with a fresh Math.random() roll at the moment a bounce actually starts.
-    const bounceHeight = new Float32Array(poolSize)
-    const bounceDuration = new Float32Array(poolSize)
-    const bounceVelX = new Float32Array(poolSize)
-    const bounceVelZ = new Float32Array(poolSize)
-    for (let i = 0; i < poolSize; i++) {
-      const angle = random() * Math.PI * 2
-      const radius = random() * config.radiusM
-      positions[i * 3] = Math.cos(angle) * radius
-      // Spread through the full height range on initial build (not all starting at the top) so it
-      // doesn't visibly look like precipitation "just started" the instant it's turned on.
-      positions[i * 3 + 1] = PRECIPITATION_RESPAWN_Y_MIN + random() * (config.topYM - PRECIPITATION_RESPAWN_Y_MIN)
-      positions[i * 3 + 2] = Math.sin(angle) * radius
-      phase[i] = random() * Math.PI * 2
-      // ±30% around config.fallSpeedMPerS — see precipitationSpeedJitter's own comment.
-      speedJitter[i] = 0.7 + random() * 0.6
-      // See precipitationWobbleFreqJitter/AmpJitter's own comment on why phase alone wasn't enough.
-      wobbleFreqJitter[i] = 0.6 + random() * 0.8
-      wobbleAmpJitter[i] = 0.4 + random() * 1.2
-    }
-    const geometry = new BufferGeometry()
-    geometry.setAttribute("position", new BufferAttribute(positions, 3))
-    // Density (how many flakes/stones are visible), not opacity, is what should track intensity —
-    // see PRECIPITATION_INTENSITY_COUNT_FLOOR's own comment. Positions/phase are still built and
-    // updated for the full pool regardless (updatePrecipitation doesn't consult drawRange), so
-    // raising intensity later just reveals more of an already-simulated pool, not newly-spawned ones.
-    geometry.setDrawRange(0, this.precipitationCount(poolSize))
-    // uScale approximates PointsMaterial's own internal sizeAttenuation scale factor (tied to the
-    // real render target's pixel height) — not required to be bit-exact, this material replaced
-    // PointsMaterial for the depth-cue effect below, not to change the already-tuned base size.
-    const uniforms: CpuPrecipitationUniforms = {
-      uSize: { value: config.size },
-      uScale: { value: 0.5 * this.renderer.domElement.height },
-      uOpacity: { value: config.opacity },
-      // A shared/cached procedural texture per type (see getPrecipitationTexture) — snow a soft
-      // fluffy puff, hail a small bright hard-ish drop — reads as real precipitation instead of a
-      // uniform flat square.
-      uColor: { value: config.color.clone() },
-      uHazeColor: { value: new Color(...this.baseFogColor) },
-      uTexture: { value: getPrecipitationTexture(type) },
-      uNearFocusDistance: { value: PRECIPITATION_NEAR_FOCUS_DISTANCE_M },
-      uHazeDistance: { value: config.radiusM * PRECIPITATION_HAZE_DISTANCE_RATIO }
-    }
-    const material = new ShaderMaterial({
-      uniforms,
-      vertexShader: CPU_PRECIPITATION_VERTEX_SHADER,
-      fragmentShader: CPU_PRECIPITATION_FRAGMENT_SHADER,
-      transparent: true,
-      // depthWrite:false — a Points sprite's quad is always its full square footprint, even though
-      // the texture itself is mostly transparent (a soft round puff/drop). With depth writing on, a
-      // nearer flake's fully-opaque-in-the-depth-buffer square quad occludes farther flakes wherever
-      // the squares overlap — including the texture's transparent corners — which reads as a hard
-      // square silhouette cutting through flakes behind it. Turning depth writing off lets alpha
-      // blending combine overlapping flakes/drops normally, the same fix already applied to clouds'
-      // own depthTest (a related but distinct z-fighting issue, not this one — see buildClouds).
-      depthWrite: false
-    })
-    this.precipitationUniforms = uniforms
-    const points = new Points(geometry, material)
-    points.renderOrder = PRECIPITATION_RENDER_ORDER
-    this.scene.add(points)
-    this.precipitationPoints = points
-    this.precipitationPositions = positions
-    this.precipitationPhase = phase
-    this.precipitationSpeedJitter = speedJitter
-    this.precipitationWobbleFreqJitter = wobbleFreqJitter
-    this.precipitationWobbleAmpJitter = wobbleAmpJitter
-    this.precipitationBounceRemaining = bounceRemaining
-    this.precipitationBounceHeight = bounceHeight
-    this.precipitationBounceDuration = bounceDuration
-    this.precipitationBounceVelX = bounceVelX
-    this.precipitationBounceVelZ = bounceVelZ
-  }
-
-  /** Falls each particle by its type's real terminal velocity and drifts it horizontally by wind —
-   * see PRECIPITATION_CONFIG; weather.windSpeed is already real m/s, so it drives drift directly,
-   * scaled only by driftSensitivity (how much this precipitation type gets blown around). Respawns
-   * (not destroys/recreates) any particle that
-   * reaches ground level or drifts outside the precipitation volume's radius, picking a fresh random
-   * top-of-volume position — plain Math.random() here (unlike buildPrecipitation's seeded initial
-   * layout) since respawn timing is already effectively random/non-reproducible unless the whole
-   * scene time is frozen, so there's nothing determinism would actually buy here. Rain doesn't reach
-   * this method at all — see updateRain, driven entirely by the GPU shader's own uTime uniform. */
-  private updatePrecipitation(nowSeconds: number, dtSeconds: number): void {
-    if (!this.precipitationPoints || !this.precipitationPositions || !this.precipitationPhase || !this.precipitationSpeedJitter) return
-    // Keeps the haze target in sync with the sky's own current color — see updateRain's identical
-    // comment. Refreshed even when dtSeconds<=0 (the very first tick), unlike the fall/drift work
-    // below, since it's cheap and shouldn't wait an extra frame.
-    this.precipitationUniforms?.uHazeColor.value.setRGB(...this.baseFogColor)
-    const type = this.weather.precipitationType
-    if (type === "none" || type === "rain") return
-    const config = PRECIPITATION_CONFIG[type]
-    // A flake or a hailstone gives out nothing: it is the light around it, the sky's, thrown back.
-    this.precipitationUniforms?.uColor.value.copy(SceneRenderer.litBySky(config.color, this.baseFogColor))
-    if (dtSeconds <= 0) return
-    const windRad = this.weather.windDirectionDeg * DEG_TO_RAD
-    const driftX = Math.sin(windRad) * this.weather.windSpeed * config.driftSensitivity
-    const driftZ = -Math.cos(windRad) * this.weather.windSpeed * config.driftSensitivity
-    const positions = this.precipitationPositions
-    const phase = this.precipitationPhase
-    const speedJitter = this.precipitationSpeedJitter
-    const wobbleFreqJitter = this.precipitationWobbleFreqJitter
-    const wobbleAmpJitter = this.precipitationWobbleAmpJitter
-    const bounceRemaining = this.precipitationBounceRemaining
-    const bounceHeight = this.precipitationBounceHeight
-    const bounceDuration = this.precipitationBounceDuration
-    const bounceVelX = this.precipitationBounceVelX
-    const bounceVelZ = this.precipitationBounceVelZ
-    // Only snow flutters — real rain/hail are dense/heavy enough to fall in a near-straight line
-    // relative to the wind, unlike a fluttering snowflake (see SNOW_WOBBLE_* constants' own comment).
-    const wobbling = type === "snow" && wobbleFreqJitter && wobbleAmpJitter
-    // Only hail bounces on impact — real snow settles/doesn't rebound, and real rain splashes rather
-    // than bouncing (a genuinely different effect, not attempted here); a hard ice stone hitting the
-    // ground is the one case where a real, visible rebound is physically expected.
-    const bouncy = type === "hail" && bounceRemaining && bounceHeight && bounceDuration && bounceVelX && bounceVelZ
-    for (let i = 0, p = 0; i < positions.length; i += 3, p++) {
-      if (bouncy && bounceRemaining[p] > 0) {
-        // Mid-hop: skip the normal gravity/respawn logic below entirely for this particle this
-        // frame — the hop itself, not gravity, owns positions[i+1] until it finishes.
-        bounceRemaining[p] -= dtSeconds
-        if (bounceRemaining[p] <= 0) {
-          // Hop finished — respawn at the top, identical to the non-bouncing respawn branch below.
-          const angle = Math.random() * Math.PI * 2
-          const radius = Math.sqrt(Math.random()) * config.radiusM
-          positions[i] = Math.cos(angle) * radius
-          positions[i + 1] = config.topYM
-          positions[i + 2] = Math.sin(angle) * radius
-          bounceRemaining[p] = 0
-        } else {
-          // A half-sine arc: 0 at the moment of impact, peaks at HAIL_BOUNCE_HEIGHT_M halfway
-          // through, back to 0 (ground level) right as the hop ends — a small, quick rebound, not a
-          // real multi-bounce decay (the user asked for "un léger rebond", not a physically
-          // simulated bounce-and-settle). Horizontal drift/wrap keeps applying during the hop so it
-          // doesn't look frozen in X/Z while airborne, PLUS a per-bounce scatter velocity
-          // (bounceVelX/Z) so the stone visibly lands away from where it struck, not just
-          // wind-drifted in place — see HAIL_BOUNCE_SCATTER_M_PER_S's own comment.
-          const t = 1 - bounceRemaining[p] / bounceDuration[p]
-          positions[i + 1] = PRECIPITATION_RESPAWN_Y_MIN + Math.sin(Math.PI * t) * bounceHeight[p]
-          positions[i] = wrapPrecipitationAxis(positions[i] + (driftX + bounceVelX[p]) * dtSeconds, config.radiusM)
-          positions[i + 2] = wrapPrecipitationAxis(positions[i + 2] + (driftZ + bounceVelZ[p]) * dtSeconds, config.radiusM)
-        }
-        continue
-      }
-      let wobbleX = 0
-      let wobbleZ = 0
-      if (wobbling) {
-        // A quarter-turn phase offset between the X and Z terms traces a loose elliptical drift
-        // instead of a flat side-to-side sway — real snowflakes flutter in both horizontal
-        // directions, not just left-right, since they tumble rather than simply swinging like a
-        // pendulum. Frequency/amplitude are ALSO per-particle (not just phase) — a phase offset alone
-        // only shifts when in the cycle each flake is, every flake still traces the identical sine
-        // shape, which read as suspiciously uniform ("they all do the same move").
-        const freq = SNOW_WOBBLE_FREQUENCY_HZ * wobbleFreqJitter[p]
-        const amp = SNOW_WOBBLE_AMPLITUDE_M_PER_S * wobbleAmpJitter[p]
-        wobbleX = Math.sin(nowSeconds * freq * Math.PI * 2 + phase[p]) * amp
-        wobbleZ = Math.sin(nowSeconds * freq * Math.PI * 2 + phase[p] + Math.PI / 2) * amp
-      }
-      positions[i] += (driftX + wobbleX) * dtSeconds
-      // speedJitter (±30%) keeps flakes/stones from falling as one rigid, uniform-speed sheet —
-      // see precipitationSpeedJitter's own comment.
-      positions[i + 1] -= config.fallSpeedMPerS * speedJitter[p] * dtSeconds
-      positions[i + 2] += (driftZ + wobbleZ) * dtSeconds
-      // Wraps X/Z into a [-radiusM, radiusM] box every frame (a torus, not "exit the circle -> pick
-      // a brand-new random spot") — a real distribution bug, not just a visual nitpick: under any
-      // constant wind, every particle drifts the same direction, so ones that happen to spawn near
-      // the upwind edge have to cross almost the entire volume before they'd ever exit, while ones
-      // already near the downwind edge exit almost immediately. In steady state that produces a real
-      // density GRADIENT toward the downwind side (particles spend more of their "lifetime" — time
-      // between respawns — near the downwind edge, provable directly from the flux/continuity math,
-      // not just intuition), which is exactly the "no longer evenly distributed under wind" bug a
-      // user reported from a screenshot. A true wrap keeps density uniform regardless of wind speed
-      // or direction — the same technique RainSystem.ts's own uWindOffset already uses (see its
-      // `wrap` helper in updateRain), just applied per-particle here since this pool is CPU-driven.
-      positions[i] = wrapPrecipitationAxis(positions[i], config.radiusM)
-      positions[i + 2] = wrapPrecipitationAxis(positions[i + 2], config.radiusM)
-      if (positions[i + 1] < PRECIPITATION_RESPAWN_Y_MIN) {
-        if (bouncy) {
-          // Starts the hop instead of respawning immediately — rolls a FRESH random height/duration
-          // for THIS specific bounce (not a fixed per-particle-slot value like the other jitter
-          // arrays), so two consecutive impacts from the same pool slot don't repeat the identical
-          // hop — see precipitationBounceHeight/Duration's own comment. Clamp to ground level; the
-          // branch above takes over next frame while bounceRemaining[p] > 0.
-          // Widened after user feedback that a 0.5-1.5x spread wasn't visually distinguishable
-          // between stones ("on dirait qu'ils tombent tous sur la même toile tendue") — real hail
-          // impacts vary a lot more than that in practice depending on stone size/shape/how it lands;
-          // this keeps the same average (still centered on the base constants, still "léger" overall)
-          // but with individual bounces ranging from barely-there to clearly visible.
-          bounceHeight[p] = HAIL_BOUNCE_HEIGHT_M * (0.2 + Math.random() * 1.6)
-          bounceDuration[p] = HAIL_BOUNCE_DURATION_S * (0.5 + Math.random())
-          bounceRemaining[p] = bounceDuration[p]
-          // Scatter direction is a fresh random angle each impact (a stone doesn't always skid the
-          // same way); scatter SPEED scales with this bounce's own rolled height (bounceHeight[p] /
-          // HAIL_BOUNCE_HEIGHT_M is 1 at the "average" roll) so a bigger, higher-energy bounce also
-          // travels visibly farther from the impact point — not an independent random roll.
-          const scatterAngle = Math.random() * Math.PI * 2
-          const scatterSpeed = HAIL_BOUNCE_SCATTER_M_PER_S * (bounceHeight[p] / HAIL_BOUNCE_HEIGHT_M)
-          bounceVelX[p] = Math.cos(scatterAngle) * scatterSpeed
-          bounceVelZ[p] = Math.sin(scatterAngle) * scatterSpeed
-          positions[i + 1] = PRECIPITATION_RESPAWN_Y_MIN
-          continue
-        }
-        // Ground-level respawn only resets Y and picks a fresh X/Z — unlike the old wind-driven
-        // exit case above, falling to the ground isn't position-dependent (every particle falls at
-        // a roughly constant rate regardless of where it is horizontally), so a fresh random pick
-        // here introduces no directional bias the way the old circular respawn did.
-        const angle = Math.random() * Math.PI * 2
-        const radius = Math.sqrt(Math.random()) * config.radiusM
-        positions[i] = Math.cos(angle) * radius
-        positions[i + 1] = config.topYM
-        positions[i + 2] = Math.sin(angle) * radius
-      }
-    }
-    ;(this.precipitationPoints.geometry.attributes.position as BufferAttribute).needsUpdate = true
-  }
-
-  /** Builds the GPU shader-based rain system — see RainSystem.ts's own doc comment for the technique
-   * and why rain gets a separate system from the CPU snow/hail pool above. */
-  private buildRain(): void {
-    // Real fallSpeedMPerS drives ONLY the streak-length illusion below (speedStreak) — the actual
-    // fall/recycle animation runs at RAIN_OVERALL_SPEED, a deliberately unrelated, faster rate. See
-    // RainSystemConfig.overallSpeed's own comment for why conflating the two made rain read as far
-    // too slow, especially at low intensity.
-    const fallSpeedMPerS = rainFallSpeedMPerS(this.weather.precipitationIntensity)
-    this.rainSystem = buildRainSystem({
-      count: RAIN_POOL_SIZE,
-      radiusM: RAIN_RADIUS_M,
-      heightM: RAIN_HEIGHT_M,
-      bottomYM: RAIN_BOTTOM_Y_M,
-      overallSpeed: RAIN_OVERALL_SPEED,
-      color: RAIN_COLOR.clone(),
-      opacity: 0.85,
-      visibleCount: this.precipitationCount(RAIN_POOL_SIZE),
-      speedStreak: speedStreakFactor(fallSpeedMPerS),
-      pixelSize: RAIN_PIXEL_SIZE,
-      seed: 9001,
-      nearFocusDistanceM: PRECIPITATION_NEAR_FOCUS_DISTANCE_M,
-      hazeDistanceM: RAIN_RADIUS_M * PRECIPITATION_HAZE_DISTANCE_RATIO,
-      hazeColor: new Color(...this.baseFogColor)
-    })
-    this.rainLastVerticalFacing = -1 // forces the first updateRain call to (re)apply size/UV-squash
-    this.syncRainSlant()
-    this.rainSystem.points.renderOrder = PRECIPITATION_RENDER_ORDER
-    this.scene.add(this.rainSystem.points)
-    this.buildRainSplashes()
-  }
-
-  /** See RAIN_SPLASH_POOL_SIZE's own comment for why this is a separate CPU-driven pool rather than
-   * tracking RainSystem's own GPU-computed drop positions. Structurally mirrors buildPrecipitation's
-   * seeded-initial-layout + per-particle-jitter-arrays pattern, just for a much simpler "ring
-   * growing/fading over its own lifetime" effect instead of falling/drifting. */
-  private buildRainSplashes(): void {
-    const random = mulberry32(4242)
-    const positions = new Float32Array(RAIN_SPLASH_POOL_SIZE * 3)
-    const life = new Float32Array(RAIN_SPLASH_POOL_SIZE)
-    const duration = new Float32Array(RAIN_SPLASH_POOL_SIZE)
-    const lifeFraction = new Float32Array(RAIN_SPLASH_POOL_SIZE)
-    for (let p = 0; p < RAIN_SPLASH_POOL_SIZE; p++) {
-      const angle = random() * Math.PI * 2
-      const radius = Math.sqrt(random()) * RAIN_RADIUS_M
-      positions[p * 3] = Math.cos(angle) * radius
-      positions[p * 3 + 1] = RAIN_BOTTOM_Y_M
-      positions[p * 3 + 2] = Math.sin(angle) * radius
-      duration[p] = randomBetween(RAIN_SPLASH_MIN_DURATION_S, RAIN_SPLASH_MAX_DURATION_S)
-      // Staggered start — a fresh random point within [0, duration) rather than every splash
-      // starting at life=0 on the very first frame, so the whole pool doesn't visibly pulse in sync
-      // the instant rain is turned on (same reasoning as buildPrecipitation's own "spread through
-      // the full height range on initial build" comment).
-      life[p] = random() * duration[p]
-      lifeFraction[p] = life[p] / duration[p]
-    }
-    const geometry = new BufferGeometry()
-    geometry.setAttribute("position", new BufferAttribute(positions, 3))
-    const lifeAttribute = new BufferAttribute(lifeFraction, 1)
-    geometry.setAttribute("aLife", lifeAttribute)
-    // Same "density, not opacity, tracks intensity" convention as every other precipitation pool —
-    // a downpour shows many concurrent splashes, a drizzle shows almost none.
-    geometry.setDrawRange(0, this.precipitationCount(RAIN_SPLASH_POOL_SIZE))
-    const material = new ShaderMaterial({
-      uniforms: {
-        uMaxSize: { value: RAIN_SPLASH_MAX_SIZE_M },
-        uScale: { value: 0.5 * this.renderer.domElement.height },
-        uColor: { value: RAIN_SPLASH_COLOR.clone() },
-        uTexture: { value: getRainSplashTexture() }
-      },
-      vertexShader: RAIN_SPLASH_VERTEX_SHADER,
-      fragmentShader: RAIN_SPLASH_FRAGMENT_SHADER,
-      transparent: true,
-      depthWrite: false // same overlapping-ripples reasoning as every other precipitation material
-    })
-    const points = new Points(geometry, material)
-    // Splashes land ON the ground, so they need to outdraw the terrain for the same reason the
-    // drops above them do.
-    points.renderOrder = PRECIPITATION_RENDER_ORDER
-    this.scene.add(points)
-    this.rainSplashSystem = { points, positions, life, duration, lifeAttribute }
-  }
-
-  /** Doesn't dispose material.map — RainSystem's own texture is shared/cached at module scope
-   * (getRainStreakTexture), same reasoning as disposePrecipitationPoints not disposing its own
-   * shared textures. */
-  private disposeRain(): void {
-    if (this.rainSystem) {
-      this.rainSystem.points.removeFromParent()
-      this.rainSystem.points.geometry.dispose()
-      ;(this.rainSystem.points.material as ShaderMaterial).dispose()
-    }
-    this.rainSystem = undefined
-    this.disposeRainSplashes()
-  }
-
-  /** Same shared/cached-texture caveat as disposeRain — getRainSplashTexture is cached at module
-   * scope, but ShaderMaterial.dispose() never cascades into its uniform textures regardless, so no
-   * special-case skip is actually needed here (see disposeRain's own comment for the general rule). */
-  private disposeRainSplashes(): void {
-    if (this.rainSplashSystem) {
-      this.rainSplashSystem.points.removeFromParent()
-      this.rainSplashSystem.points.geometry.dispose()
-      ;(this.rainSplashSystem.points.material as ShaderMaterial).dispose()
-    }
-    this.rainSplashSystem = undefined
-  }
-
-  /** Advances the GPU rain system's own clock/wind offset and keeps its size/UV-squash uniforms
-   * matched to how steeply the camera is currently looking up/down — see RainSystem's fragment
-   * shader for why UV-squash matters, and the reference project's own identical technique (this
-   * method is a near-direct port of its RainSystem.update()). Unlike updatePrecipitation, this does
-   * no per-particle CPU work at all — the whole pool's fall/recycling is computed by the vertex
-   * shader from uTime, so an arbitrarily large dt (e.g. after a throttled/backgrounded tab, see
-   * startTwinkle's own dt-clamp comment) is inherently safe here: mod() is well-defined for any
-   * input, there's no "if past threshold, reset" branch to desync. */
-  /**
-   * States the velocity each streak leans along, and the aspect the lean is measured in.
-   *
-   * Called when the rain is BUILT as well as on every animated frame, and that is the whole point
-   * of it being its own method: this scene freezes when the recording is not playing (its
-   * animation loop stops with it), so anything set only in updateRain is never set at all for a
-   * paused sighting — which is most of them, and every screenshot. Rain stated with an 8 m/s wind
-   * would have sat there falling straight down until somebody pressed play.
-   */
-  private syncRainSlant(): void {
-    const rain = this.rainSystem
-    if (!rain) return
-    const windRad = this.weather.windDirectionDeg * DEG_TO_RAD
-    // The vertical component is the drop's real terminal speed at this intensity, so the lean is
-    // the true ratio of the two: 5 m/s of wind against a 9 m/s fall is a 29-degree slant.
-    rain.uniforms.uDropVelocity.value.set(
-      Math.sin(windRad) * this.weather.windSpeed,
-      -rainFallSpeedMPerS(this.weather.precipitationIntensity),
-      -Math.cos(windRad) * this.weather.windSpeed
-    )
-    const size = this.renderer.getSize(this.rainViewportSize)
-    rain.uniforms.uAspect.value = size.x / Math.max(size.y, 1)
-  }
-
-  private updateRain(dtSeconds: number): void {
-    const rain = this.rainSystem
-    if (!rain) return
-    rain.uniforms.uTime.value += dtSeconds
-    // Keeps the haze target in sync with the sky's own current color (baseFogColor changes every
-    // setAstronomy tick, e.g. as a sighting's playhead moves through dusk) — cheap (one Color write),
-    // so refreshed unconditionally every frame rather than only when setAstronomy itself ticks.
-    rain.uniforms.uHazeColor.value.setRGB(...this.baseFogColor)
-    // A drop gives out nothing: it is the light around it, the sky's, bent and thrown back.
-    rain.uniforms.uColor.value.copy(SceneRenderer.litBySky(RAIN_COLOR, this.baseFogColor))
-    const splash = (this.rainSplashSystem?.points.material as ShaderMaterial | undefined)?.uniforms?.uColor
-    if (splash) splash.value.copy(SceneRenderer.litBySky(RAIN_SPLASH_COLOR, this.baseFogColor))
-
-    const windRad = this.weather.windDirectionDeg * DEG_TO_RAD
-    const driftX = Math.sin(windRad) * this.weather.windSpeed
-    const driftZ = -Math.cos(windRad) * this.weather.windSpeed
-    const halfWidth = RAIN_RADIUS_M
-    const wrap = (value: number): number => (((value % (halfWidth * 2)) + halfWidth * 3) % (halfWidth * 2)) - halfWidth
-    rain.uniforms.uWindOffset.value.set(wrap(rain.uniforms.uWindOffset.value.x + driftX * dtSeconds), wrap(rain.uniforms.uWindOffset.value.y + driftZ * dtSeconds))
-    this.syncRainSlant()
-
-    this.camera.getWorldDirection(this.rainCameraDirection)
-    const verticalFacing = Math.abs(this.rainCameraDirection.y)
-    if (Math.abs(verticalFacing - this.rainLastVerticalFacing) > 0.001) {
-      this.rainLastVerticalFacing = verticalFacing
-      const sizeScale = RAIN_MIN_ANGLE_SIZE_SCALE + (1 - RAIN_MIN_ANGLE_SIZE_SCALE) * (1 - verticalFacing)
-      const uvSquash = RAIN_MIN_ANGLE_UV_SQUASH + (1 - RAIN_MIN_ANGLE_UV_SQUASH) * (1 - verticalFacing)
-      rain.uniforms.uUvSquash.value = uvSquash
-      rain.uniforms.uPixelSize.value = RAIN_PIXEL_SIZE * sizeScale * (0.5 + 0.5 * uvSquash)
-    }
-    this.updateRainSplashes(dtSeconds)
-  }
-
-  /** Ages every splash ring by dtSeconds and respawns any that finished their ripple at a fresh
-   * random ground position with a freshly rolled duration (re-rolled per event, same "no two
-   * splashes look identical" reasoning as hail's own bounceHeight/Duration) — plain Math.random()
-   * here, not the seeded generator buildRainSplashes uses for the initial layout, since respawn
-   * timing is already non-reproducible moment to moment. */
-  private updateRainSplashes(dtSeconds: number): void {
-    const splash = this.rainSplashSystem
-    if (!splash || dtSeconds <= 0) return
-    const { positions, life, duration, lifeAttribute } = splash
-    const lifeFraction = lifeAttribute.array as Float32Array
-    for (let i = 0, p = 0; i < positions.length; i += 3, p++) {
-      life[p] += dtSeconds
-      if (life[p] >= duration[p]) {
-        const angle = Math.random() * Math.PI * 2
-        const radius = Math.sqrt(Math.random()) * RAIN_RADIUS_M
-        positions[i] = Math.cos(angle) * radius
-        positions[i + 2] = Math.sin(angle) * radius
-        duration[p] = randomBetween(RAIN_SPLASH_MIN_DURATION_S, RAIN_SPLASH_MAX_DURATION_S)
-        life[p] = 0
-      }
-      lifeFraction[p] = life[p] / duration[p]
-    }
-    ;(splash.points.geometry.attributes.position as BufferAttribute).needsUpdate = true
-    lifeAttribute.needsUpdate = true
-  }
-
   /**
    * The flashes of this recording's storm — see LightningSchedule. Worked out by SceneElement from
    * the recording's own seed and length, like the meteors; drawn only while the weather at that
@@ -11295,208 +10597,6 @@ const DEG_TO_RAD = Math.PI / 180
 
 function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value))
-}
-
-function randomBetween(min: number, max: number): number {
-  return min + Math.random() * (max - min)
-}
-
-/** Wraps `value` into `[-halfWidth, halfWidth]` (a torus, not a clamp) — see
- * updatePrecipitation's own comment on why this replaced a "pick a new random position on exit"
- * respawn for the CPU snow/hail pool's horizontal wind drift. Mirrors RainSystem.ts's own inline
- * `wrap` helper in updateRain, factored out here since two unrelated call sites (X and Z) both need
- * it in the same loop. */
-function wrapPrecipitationAxis(value: number, halfWidth: number): number {
-  return ((value % (halfWidth * 2)) + halfWidth * 3) % (halfWidth * 2) - halfWidth
-}
-
-let sharedSnowflakeTexture: CanvasTexture | undefined
-let sharedHailDropTexture: CanvasTexture | undefined
-
-/** Returns the shared, cached procedural texture for one CPU-driven precipitation type — see
- * buildPrecipitation for why each type gets a distinct shape rather than reusing one plain dot. Rain
- * isn't handled here — see RainSystem.ts's own getRainStreakTexture. */
-function getPrecipitationTexture(type: CpuPrecipitationType): CanvasTexture {
-  switch (type) {
-    case "snow":
-      return getSnowflakeTexture()
-    case "hail":
-      return getHailDropTexture()
-  }
-}
-
-/** A single soft, fluffy radial blob — real snowflakes read as diffuse puffs at any distance a
- * observer would view them from, not sharp discs. */
-function getSnowflakeTexture(): CanvasTexture {
-  if (sharedSnowflakeTexture) return sharedSnowflakeTexture
-  const size = 64
-  const canvas = document.createElement("canvas")
-  canvas.width = size
-  canvas.height = size
-  const context = canvas.getContext("2d")!
-  const gradient = context.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2)
-  gradient.addColorStop(0, "rgba(255,255,255,0.95)")
-  gradient.addColorStop(0.5, "rgba(255,255,255,0.55)")
-  gradient.addColorStop(1, "rgba(255,255,255,0)")
-  context.fillStyle = gradient
-  context.fillRect(0, 0, size, size)
-  sharedSnowflakeTexture = new CanvasTexture(canvas)
-  return sharedSnowflakeTexture
-}
-
-/** A small, bright, comparatively hard-edged core — hail reads as a dense, glinting ice pellet, not
- * a soft blob like snow or a thin streak like rain. */
-function getHailDropTexture(): CanvasTexture {
-  if (sharedHailDropTexture) return sharedHailDropTexture
-  const size = 64
-  const canvas = document.createElement("canvas")
-  canvas.width = size
-  canvas.height = size
-  const context = canvas.getContext("2d")!
-  const gradient = context.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2)
-  gradient.addColorStop(0, "rgba(255,255,255,1)")
-  gradient.addColorStop(0.55, "rgba(255,255,255,0.95)")
-  gradient.addColorStop(0.8, "rgba(255,255,255,0.4)")
-  gradient.addColorStop(1, "rgba(255,255,255,0)")
-  context.fillStyle = gradient
-  context.fillRect(0, 0, size, size)
-  sharedHailDropTexture = new CanvasTexture(canvas)
-  return sharedHailDropTexture
-}
-
-let sharedRainSplashTexture: CanvasTexture | undefined
-
-/** A soft expanding ring, not a solid growing disc — a real raindrop impact briefly displaces a
- * thin circular ripple of water outward from the point of impact. Transparent at both the center
- * and the outer edge, opaque along a mid-radius band. */
-function getRainSplashTexture(): CanvasTexture {
-  if (sharedRainSplashTexture) return sharedRainSplashTexture
-  const size = 64
-  const canvas = document.createElement("canvas")
-  canvas.width = size
-  canvas.height = size
-  const context = canvas.getContext("2d")!
-  const gradient = context.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2)
-  gradient.addColorStop(0, "rgba(255,255,255,0)")
-  gradient.addColorStop(0.4, "rgba(255,255,255,0)")
-  gradient.addColorStop(0.6, "rgba(255,255,255,0.9)")
-  gradient.addColorStop(0.8, "rgba(255,255,255,0.25)")
-  gradient.addColorStop(1, "rgba(255,255,255,0)")
-  context.fillStyle = gradient
-  context.fillRect(0, 0, size, size)
-  sharedRainSplashTexture = new CanvasTexture(canvas)
-  return sharedRainSplashTexture
-}
-
-/** Vertex/fragment pair for the rain-splash ring pool (see RAIN_SPLASH_POOL_SIZE's own comment) —
- * each point's own size grows from 0 to uMaxSize over its lifetime (aLife: 0 at spawn -> 1 at the
- * end) while its opacity fades the opposite way, so a splash reads as a ring expanding outward and
- * dissolving, not a static dot that pops in and out. Reimplements the same basic size-attenuation
- * formula as CPU_PRECIPITATION_VERTEX_SHADER below (`size * scale / -mvPosition.z`), for the same
- * "don't fight Material.onBeforeCompile's undocumented internals" reason. */
-const RAIN_SPLASH_VERTEX_SHADER = `
-uniform float uMaxSize;
-uniform float uScale;
-attribute float aLife;
-varying float vOpacity;
-
-void main() {
-  vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
-  float dist = max(1.0, -mvPosition.z);
-  gl_PointSize = uMaxSize * aLife * uScale / dist;
-  vOpacity = 1.0 - aLife;
-  gl_Position = projectionMatrix * mvPosition;
-}
-`
-const RAIN_SPLASH_FRAGMENT_SHADER = `
-uniform vec3 uColor;
-uniform sampler2D uTexture;
-varying float vOpacity;
-
-void main() {
-  vec4 tex = texture2D(uTexture, gl_PointCoord);
-  float alpha = tex.a * vOpacity;
-  if (alpha < 0.01) discard;
-  gl_FragColor = vec4(uColor, alpha);
-}
-`
-
-/** Small custom ShaderMaterial for the CPU snow/hail pool — replaces plain PointsMaterial so it can
- * carry the same near-defocus/distance-haze depth cues as rain's own RainSystem.ts (see that
- * module's doc comment for the two physical effects this approximates and why not a full post-process
- * DOF pass). Positions are still owned and updated every frame by SceneRenderer's own CPU loop
- * (updatePrecipitation) — only the *material* changes here, not the simulation. Reimplements
- * PointsMaterial's basic size-attenuation formula (`size * scale / -mvPosition.z`) rather than
- * fighting `Material.onBeforeCompile`'s undocumented, version-fragile internal chunk names to inject
- * the same effect into the stock shader. */
-const CPU_PRECIPITATION_VERTEX_SHADER = `
-uniform float uSize;
-uniform float uScale;
-uniform float uNearFocusDistance;
-uniform float uHazeDistance;
-varying float vNearBlur;
-varying float vHaze;
-
-void main() {
-  vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
-  float dist = max(1.0, -mvPosition.z);
-  vNearBlur = clamp(1.0 - dist / uNearFocusDistance, 0.0, 1.0);
-  vHaze = clamp(dist / uHazeDistance, 0.0, 1.0);
-  // Real physical flake/stone size is uniform (uSize) — only perspective (1/dist) should make one
-  // look bigger or smaller than another; a random per-particle size multiplier read as physically
-  // wrong (a user directly caught it: darker/hazier — i.e. farther — particles could randomly end up
-  // as big or bigger than closer, less-hazy ones, since the old random jitter had no relationship to
-  // distance at all). Only vNearBlur adds to size — real optical defocus genuinely spreads a
-  // too-close point into a bigger, softer disc; vHaze does NOT add size (real atmospheric haze dims
-  // and desaturates a distant object, it doesn't enlarge it — see the fragment shader, which still
-  // uses vHaze for color/opacity, just not size). max(1.0, ...) is a hard floor: the farthest
-  // particles genuinely bottom out at a single pixel rather than shrinking to an invisible/flickery
-  // fractional size.
-  gl_PointSize = max(1.0, uSize * uScale / dist + vNearBlur * 12.0);
-  gl_Position = projectionMatrix * mvPosition;
-}
-`
-const CPU_PRECIPITATION_FRAGMENT_SHADER = `
-precision mediump float;
-uniform sampler2D uTexture;
-uniform vec3 uColor;
-uniform vec3 uHazeColor;
-uniform float uOpacity;
-varying float vNearBlur;
-varying float vHaze;
-
-void main() {
-  vec4 tex = texture2D(uTexture, gl_PointCoord);
-  vec3 color = mix(uColor, uHazeColor, vHaze * 0.55);
-  float blur = max(vNearBlur, vHaze);
-  gl_FragColor = vec4(color, tex.a * uOpacity * (1.0 - blur * 0.5));
-}
-`
-
-/** State for the rain ground-splash pool (see RAIN_SPLASH_POOL_SIZE's own comment) — positions is
- * the same Float32Array backing the geometry's "position" attribute (X/Z respawn on impact, Y is
- * fixed at ground level); life/duration are this-splash's own elapsed/total seconds (life resets
- * to 0 and duration is re-rolled every respawn); lifeAttribute is the geometry's own "aLife"
- * BufferAttribute, whose backing array updateRainSplashes writes life[p]/duration[p] into each
- * frame. */
-interface RainSplashSystem {
-  readonly points: Points
-  readonly positions: Float32Array
-  readonly life: Float32Array
-  readonly duration: Float32Array
-  readonly lifeAttribute: BufferAttribute
-}
-
-interface CpuPrecipitationUniforms {
-  [uniform: string]: { value: unknown }
-  uSize: { value: number }
-  uScale: { value: number }
-  uOpacity: { value: number }
-  uColor: { value: Color }
-  uHazeColor: { value: Color }
-  uTexture: { value: CanvasTexture }
-  uNearFocusDistance: { value: number }
-  uHazeDistance: { value: number }
 }
 
 /**

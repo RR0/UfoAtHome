@@ -156,7 +156,7 @@ import { ShapeHandles, ShapeGroup, MIN_SHAPE_SIZE, MIN_POLYGON_VERTICES, ROTATE_
 import type { HandleId, ResizeAxis } from "../engine/shape/ShapeHandles.js"
 import type { SightingRecordingJson } from "../engine/persistence/sightingJson.js"
 import { fromSightingJson, plainSightingJson, toSightingJson } from "../engine/persistence/sightingJson.js"
-import { DEFAULT_ICE_CRYSTAL_ALIGNMENT, DEFAULT_RARE_ICE_CRYSTALS } from "../engine/model/Weather.js"
+import { DEFAULT_ICE_CRYSTAL_ALIGNMENT, DEFAULT_PRECIPITATION_BOUNCE, DEFAULT_PRECIPITATION_SIZE, DEFAULT_RARE_ICE_CRYSTALS, DEFAULT_SNOW_ACCUMULATION, DEFAULT_HAIL_ACCUMULATION, GROUND_SETTINGS, puddleCoverage } from "../engine/model/Weather.js"
 import type { PrecipitationType, Weather } from "../engine/model/Weather.js"
 import type { People } from "../engine/model/People.js"
 import type { Account } from "../engine/model/Account.js"
@@ -766,6 +766,7 @@ export class SightingEditorElement extends HTMLElement {
   private readonly cloudDarknessInput: HTMLInputElement
   private readonly cloudBaseInput: HTMLInputElement
   private readonly precipitationTypeSelect: HTMLSelectElement
+  private readonly precipitationDetails: Record<"precipitationSize" | "precipitationBounce" | "puddles" | typeof GROUND_SETTINGS[number], HTMLInputElement>
   private readonly precipitationIntensityInput: HTMLInputElement
   private readonly windDirectionInput: HTMLInputElement
   private readonly windSpeedInput: HTMLInputElement
@@ -1647,6 +1648,18 @@ export class SightingEditorElement extends HTMLElement {
     this.cloudBaseInput = this.shadow.getElementById("cloudBase") as HTMLInputElement
     this.precipitationTypeSelect = this.shadow.getElementById("precipitationType") as HTMLSelectElement
     this.precipitationIntensityInput = this.shadow.getElementById("precipitationIntensity") as HTMLInputElement
+    this.precipitationDetails = {
+      precipitationSize: this.shadow.getElementById("precipitationSize") as HTMLInputElement,
+      precipitationBounce: this.shadow.getElementById("precipitationBounce") as HTMLInputElement,
+      puddles: this.shadow.getElementById("puddles") as HTMLInputElement,
+      puddleEvaporation: this.shadow.getElementById("puddleEvaporation") as HTMLInputElement,
+      snowCover: this.shadow.getElementById("snowCover") as HTMLInputElement,
+      snowAccumulation: this.shadow.getElementById("snowAccumulation") as HTMLInputElement,
+      snowMelt: this.shadow.getElementById("snowMelt") as HTMLInputElement,
+      hailCover: this.shadow.getElementById("hailCover") as HTMLInputElement,
+      hailAccumulation: this.shadow.getElementById("hailAccumulation") as HTMLInputElement,
+      hailMelt: this.shadow.getElementById("hailMelt") as HTMLInputElement
+    }
     this.windDirectionInput = this.shadow.getElementById("windDirection") as HTMLInputElement
     this.windSpeedInput = this.shadow.getElementById("windSpeed") as HTMLInputElement
     this.stormInput = this.shadow.getElementById("storm") as HTMLInputElement
@@ -1671,6 +1684,7 @@ export class SightingEditorElement extends HTMLElement {
       this.cloudBaseInput,
       this.precipitationTypeSelect,
       this.precipitationIntensityInput,
+      ...Object.values(this.precipitationDetails),
       this.windDirectionInput,
       this.windSpeedInput,
       this.stormInput
@@ -2564,6 +2578,18 @@ export class SightingEditorElement extends HTMLElement {
     })
     this.tagsInput.addEventListener("input", () => this.updateTags())
     for (const input of this.weatherFields) {
+      // The surface and the size distribution are not supplied by a weather station.
+      if (this.isPrecipitationDetail(input)) {
+        input.addEventListener("input", () => {
+          if (this.ufoElement.playbackState === "playing") return
+          const { sighting, currentTime } = this.ufoElement
+          if (!input.validity.valid) return
+          const value = input.value === "" ? undefined : Number(input.value)
+          sighting.weatherTrack.addKeyframe(currentTime, { ...resolveWeatherAt(sighting, currentTime), [input.id]: value })
+          this.ufoElement.refresh()
+        })
+        continue
+      }
       // The crystal alignment writes itself and only itself (see applyIceAlignmentAtPlayhead): it
       // is listed here because it IS a weather field and the whole point of that list is that no
       // weather field goes unlistened-to, but it must not go through the general path, which would
@@ -2572,7 +2598,13 @@ export class SightingEditorElement extends HTMLElement {
         input.addEventListener("input", () => this.applyIceAlignmentAtPlayhead())
         continue
       }
-      input.addEventListener("input", () => this.applyWeatherAtPlayhead())
+      input.addEventListener("input", () => {
+        // Selecting a kind on a dry sky should show it immediately. Zero on the slider still means no particles.
+        if (input === this.precipitationTypeSelect && input.value !== "none" && this.precipitationIntensityInput.valueAsNumber === 0) {
+          this.precipitationIntensityInput.value = "0.5"
+        }
+        this.applyWeatherAtPlayhead()
+      })
     }
     for (const field of this.soundFields) {
       field.addEventListener("input", () => this.applySoundAtPlayhead())
@@ -6791,13 +6823,17 @@ export class SightingEditorElement extends HTMLElement {
     this.scheduleWeatherLookup()
   }
 
+  private isPrecipitationDetail(field: HTMLInputElement | HTMLSelectElement): boolean {
+    return Object.hasOwn(this.precipitationDetails, field.id)
+  }
+
   /** Locks (or releases) the weather fields and states where their values came from. Locked only
    * while a real source is attached: see inferWeather's own doc comment. */
   private syncWeatherSourceState(): void {
     const source = this.ufoElement.sighting.weatherSource
     const inferred = this.weatherFromRecords
     for (const field of this.weatherFields) {
-      // Every field but one. What the crystals were doing eight kilometres up is in no reanalysis
+      // Surface effects and particle sizes are left to the observer too. What the crystals were doing eight kilometres up is in no reanalysis
       // and in no station log; locking that slider because ERA5 answered about the CLOUDS would be
       // claiming a measurement that does not exist, and would leave a reader unable to try the
       // display the record cannot decide (see Weather.iceCrystalAlignment).
@@ -6807,7 +6843,7 @@ export class SightingEditorElement extends HTMLElement {
       // sky did not, and the value snapped back. A control that cannot be acted on has to look
       // like one, which is the same rule the appearance fields already follow.
       field.disabled =
-        (inferred && source !== undefined && field !== this.iceCrystalAlignmentInput && field !== this.rareIceCrystalsInput) ||
+        (inferred && source !== undefined && field !== this.iceCrystalAlignmentInput && field !== this.rareIceCrystalsInput && !this.isPrecipitationDetail(field)) ||
         this.ufoElement.playbackState === "playing"
       if (this.ufoElement.playbackState === "playing") {
         field.title = this.messages.weatherWhilePlaying
@@ -7666,6 +7702,21 @@ export class SightingEditorElement extends HTMLElement {
     if (active !== this.precipitationIntensityInput) {
       this.precipitationIntensityInput.value = String(weather.precipitationIntensity)
     }
+    const { precipitationSize, precipitationBounce, puddles, snowAccumulation, hailAccumulation } = this.precipitationDetails
+    for (const key of GROUND_SETTINGS) {
+      const field = this.precipitationDetails[key]
+      if (active === field) continue
+      const fallback = field === snowAccumulation ? DEFAULT_SNOW_ACCUMULATION : field === hailAccumulation ? DEFAULT_HAIL_ACCUMULATION : 0
+      field.value = String(weather[key] ?? fallback)
+    }
+    // Melting can start after a shower has stopped, even while the other kind is falling.
+    snowAccumulation.parentElement!.hidden = weather.precipitationType !== "snow"
+    hailAccumulation.parentElement!.hidden = weather.precipitationType !== "hail"
+    if (active !== precipitationSize) precipitationSize.value = String(weather.precipitationSize ?? DEFAULT_PRECIPITATION_SIZE)
+    if (active !== precipitationBounce) precipitationBounce.value = String(weather.precipitationBounce ?? DEFAULT_PRECIPITATION_BOUNCE)
+    if (active !== puddles) puddles.value = String(puddleCoverage(weather))
+    precipitationSize.parentElement!.hidden = weather.precipitationType === "none"
+    precipitationBounce.parentElement!.hidden = weather.precipitationType !== "rain" && weather.precipitationType !== "hail"
     // To the fields' own steps (a degree, half a metre per second): between two hourly rows the
     // track holds a blend to sixteen decimals, which is not a thing to show in a field for typing.
     if (active !== this.windDirectionInput) this.windDirectionInput.value = String(Math.round(weather.windDirectionDeg))
@@ -14099,6 +14150,9 @@ export class SightingEditorElement extends HTMLElement {
     this.optionPrecipitationSnow.textContent = messages.precipitationSnow
     this.optionPrecipitationHail.textContent = messages.precipitationHail
     this.labelPrecipitationIntensity.textContent = messages.precipitationIntensity
+    for (const key of Object.keys(this.precipitationDetails) as (keyof typeof this.precipitationDetails)[]) {
+      this.shadow.getElementById("label-" + key)!.textContent = messages[key]
+    }
     this.labelWindDirection.textContent = messages.windDirection
     this.labelWindSpeed.textContent = messages.windSpeed
     this.labelStorm.textContent = messages.storm

@@ -1,3 +1,4 @@
+import { GroundCover } from "../../src/render3d/terrain/TerrainSurfaceDetail.js"
 import { describe, expect, it, vi } from "vitest"
 import { BoxGeometry, BufferGeometry, DirectionalLight, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, MeshLambertMaterial, Object3D, PerspectiveCamera, Raycaster, Sprite, Vector3 } from "three"
 import { SceneRenderer } from "../../src/render3d/SceneRenderer.js"
@@ -17,7 +18,7 @@ function renderer() {
     cloudRendering: "surface", weather: { cloudCover: 0.3, cloudDarkness: 0.2, highCloudCover: 0.1 },
     observerElevationM: 0, cloudFieldOffset: new Vector3(), celestialGroup: new Group(),
     camera: new PerspectiveCamera(), scene: new Group(), decorGroups: new Map(), lampNudges: new Map(), decorPresence: new Map(), decorSunlight: new Map(), pendingTrafficModels: new Map(), skyEventLayers: new Map(), sceneSunBeam: [0, 0, 0], groundRadius: 1000,
-    compassForced: false,
+    compassForced: false, groundCover: new GroundCover(),
     gaitOffset: { eastM: 0, northM: 0, upM: 0 }, poseCameraY: 1.6,
     // What the real constructor builds from the card — see AdaptiveResolution; nothing here has a card.
     resolution: { beginDrawing(): void {}, endDrawing(): void {}, update(): undefined { return undefined }, reset(): void {} },
@@ -37,6 +38,34 @@ function renderer() {
 }
 
 describe("scene playback resource reuse", () => {
+  it("only updates the ground uniform while snow settles during playback", () => {
+    const r = renderer()
+    const cover = r.groundCover
+    Object.assign(r, { frameDirty: false, framesDriven: true, render: vi.fn() })
+    r.setWeather({ ...r.weather, snowCover: .4 })
+    expect(cover.value.x).toBe(.4)
+    expect(r.frameDirty).toBe(true)
+    expect(r.render).not.toHaveBeenCalled()
+    r.framesDriven = false
+    r.setWeather({ ...r.weather, snowCover: 0 })
+    expect(cover.value.x).toBe(0)
+    expect(r.render).toHaveBeenCalledOnce()
+  })
+
+  it("moves wet patches with their source without creating a precipitation mesh", () => {
+    const r = renderer()
+    r.framesDriven = true
+    r.setWeather({ ...r.weather, puddles: .32, snowWater: .2 })
+    expect(r.groundCover.value.z).toBe(.32)
+    expect(r.groundCover.melt.value.toArray()).toEqual([.2, 0])
+    r.frameDirty = false
+    r.setWeather({ ...r.weather, puddles: .32, hailWater: .2 })
+    expect(r.frameDirty).toBe(true)
+    expect(r.groundCover.melt.value.toArray()).toEqual([0, .2])
+    expect(r.precipitation).toBeUndefined()
+    expect(r.scene.children).toHaveLength(0)
+  })
+
   it("keeps the decor's groups when it is only moved, as an observer walking moves all of it back, and builds them again when anything else changes", () => {
     const r = renderer()
     const tree = { id: "t", kind: "tree" as const, eastM: 5, northM: 10, sizeM: { heightM: 8 } }
@@ -631,7 +660,7 @@ describe("the patch of real ground for scenery out of the observer's reach", () 
 describe("what keeps the animation loop running", () => {
   function sunAt(altitudeDeg: number, position: Vector3) {
     return Object.assign(renderer(), {
-      starTiers: [], precipitationPoints: undefined, rainSystem: undefined,
+      starTiers: [], precipitation: undefined,
       lensFlare: { mesh: {} }, sunVisible: true, sunWorldPosition: position,
       lastAstronomy: { sun: { altitudeDeg } }, lensFlareScratch: new Vector3(), flareAimScratch: new Vector3()
     })

@@ -201,6 +201,16 @@ export interface SightingLabels {
   precipitationSnow: string
   precipitationHail: string
   precipitationIntensity: string
+  precipitationSize: string
+  precipitationBounce: string
+  puddles: string
+  puddleEvaporation: string
+  snowCover: string
+  snowAccumulation: string
+  snowMelt: string
+  hailCover: string
+  hailAccumulation: string
+  hailMelt: string
   windDirection: string
   windSpeed: string
   storm: string

@@ -4,6 +4,8 @@ import {
   HalfFloatType,
   Mesh,
   MeshBasicMaterial,
+  Matrix4,
+  Vector3,
   Points,
   Scene,
   WebGLRenderTarget,
@@ -101,6 +103,31 @@ export class PointLayerPass {
 
   restore(): void {
     for (const points of this.hidden) points.visible = true
+  }
+
+  private readonly modelView = new Matrix4()
+  private readonly point = new Vector3()
+
+  /** The widened pinhole view contains the entire resampled picture. If even that view
+   * misses every point, no foreground or cloud needs drawing for the points. Ignore
+   * near/far: the output shader projects directions, not distances. */
+  inView(camera: PerspectiveCamera): boolean {
+    const tanY = Math.tan(camera.fov * Math.PI / 360) * 1.01
+    const tanX = tanY * camera.aspect
+    for (const source of this.hidden) {
+      // A ribbon can cross the picture even with both ends outside. Keep dense skies
+      // on the GPU rather than walking a star catalogue on every frame.
+      if (!(source instanceof Points)) return true
+      const position = source.geometry.getAttribute("position")
+      if (position.count > 128 || source.morphTargetInfluences) return true
+      source.updateWorldMatrix(true, false)
+      this.modelView.multiplyMatrices(camera.matrixWorldInverse, source.matrixWorld)
+      for (let i = 0; i < position.count; i++) {
+        const p = this.point.fromBufferAttribute(position, i).applyMatrix4(this.modelView)
+        if (Math.abs(p.x) <= -p.z * tanX && Math.abs(p.y) <= -p.z * tanY) return true
+      }
+    }
+    return false
   }
 
   /** Whether it is drawn at all: itself and everything it hangs from. */

@@ -10,7 +10,8 @@ import { ObserverTrack } from "./ObserverTrack.js"
 import type { ObserverPose } from "./ObserverTrack.js"
 import { WeatherTrack } from "./WeatherTrack.js"
 import { SoundTrack } from "./SoundTrack.js"
-import { DEFAULT_WEATHER } from "./Weather.js"
+import { advanceGround, type SurfaceWeather } from "../weather/GroundPrecipitation.js"
+import { DEFAULT_WEATHER, puddleCoverage } from "./Weather.js"
 import type { Weather, WeatherSource } from "./Weather.js"
 import { DEFAULT_SOUND } from "./Sound.js"
 import type { SightingSound } from "./Sound.js"
@@ -970,8 +971,24 @@ export function resolveWeatherAt(sighting: Sighting, t: number): Weather {
 /** Resolves the weather as it actually was at t — the stated one, with rain that takes the time
  * real rain takes to start and stop (see WeatherTrack.getActualWeatherAt). What a scene draws; an
  * editor writing keyframes reads resolveWeatherAt instead. */
-export function resolveActualWeatherAt(sighting: Sighting, t: number): Weather {
-  return sighting.weatherTrack.getActualWeatherAt(t) ?? sighting.weather ?? DEFAULT_WEATHER
+export function resolveActualWeatherAt(sighting: Sighting, t: number): SurfaceWeather {
+  const actual = sighting.weatherTrack.getActualWeatherAt(t)
+  if (actual) return actual
+  const weather = sighting.weather ?? DEFAULT_WEATHER
+  const kind = weather.precipitationType
+  if (t <= 0 || !(kind === "snow" || kind === "hail" || weather.snowMelt || weather.hailMelt || weather.puddleEvaporation)) return weather
+  const ground = { snowWater: 0, hailWater: 0, snow: weather.snowCover ?? 0, hail: weather.hailCover ?? 0, water: weather.puddles ?? 0 }
+  const intensity = weather.precipitationIntensity * (weather.precipitationAmount ?? 1)
+  advanceGround(ground, weather, kind, t / 1000, intensity, intensity)
+  const result: SurfaceWeather = { ...weather }
+  if (ground.snow || weather.snowCover !== undefined) result.snowCover = ground.snow
+  if (ground.hail || weather.hailCover !== undefined) result.hailCover = ground.hail
+  if (ground.water || weather.puddles !== undefined) {
+    result.snowWater = ground.snowWater
+    result.hailWater = ground.hailWater
+    result.puddles = Math.min(1, ground.water + (weather.puddles === undefined ? puddleCoverage(weather) : 0))
+  }
+  return result
 }
 
 /** Resolves the sound at t (interpolated, see SoundTrack), falling back to DEFAULT_SOUND —

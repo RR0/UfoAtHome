@@ -1,8 +1,11 @@
+import { DEFAULT_PRECIPITATION_SIZE } from "../model/Weather.js"
+import { advanceGround, fraction, type Ground } from "./GroundPrecipitation.js"
 import type { PrecipitationType, Weather } from "../model/Weather.js"
 
 /** One keyframe as the ramp reads it: when, how hard, and as what. */
-interface RampPoint {
+interface RampPoint extends Ground {
   t: number
+  weather: Weather
   /** The last kind of precipitation stated at or before this keyframe: what is still falling
    * after a keyframe that says "none", until the rain has had time to stop. */
   lastFalling: PrecipitationType
@@ -29,7 +32,7 @@ interface RampPoint {
  * seconds, and reaches its stated rate a little later rather than earlier.
  *
  * The drops themselves need nothing more: how many are drawn already goes with the intensity (see
- * SceneRenderer's precipitationVisibleCount), so a ramp from nothing IS a few drops, then more.
+ * PrecipitationSystem.setWeather), so a ramp from nothing IS a few drops, then more.
  */
 export class PrecipitationRamp {
   /** From nothing to the heaviest rain in twenty seconds: what a convective shower does at its
@@ -50,6 +53,12 @@ export class PrecipitationRamp {
       }
       return {
         t,
+        weather,
+        water: weather.puddles ?? 0,
+        snowWater: 0,
+        hailWater: 0,
+        snow: weather.snowCover ?? 0,
+        hail: weather.hailCover ?? 0,
         lastFalling,
         lastFallingIntensity,
         intensity: weather.precipitationType === "none" ? 0 : weather.precipitationIntensity,
@@ -62,24 +71,73 @@ export class PrecipitationRamp {
         this.followed.push(this.points[0].intensity)
         continue
       }
-      const from = this.points[index - 1]
       const to = this.points[index]
-      this.followed.push(PrecipitationRamp.follow(this.followed[index - 1], from.intensity, to.intensity, (to.t - from.t) / 1000, (to.t - from.t) / 1000))
+      const end = this.sample(index - 1, to.t)
+      this.followed.push(end.intensity)
+      // Repeating a setting at the next keyframe must not restore what melted.
+      const previous = this.points[index - 1].weather
+      to.water = end.water
+      to.snowWater = end.snowWater
+      to.hailWater = end.hailWater
+      to.snow = fraction(end.snow + (to.snow - (previous.snowCover ?? 0)))
+      to.hail = fraction(end.hail + (to.hail - (previous.hailCover ?? 0)))
     }
   }
 
-  /** The precipitation at `t`: its type and how hard. Undefined outside the keyframes' span, where
-   * the caller holds the nearest keyframe as it always has. */
-  at(tMs: number): { type: PrecipitationType; intensity: number; character: number } | undefined {
+  /** Past the last keyframe the shower can still end, accumulate or melt. */
+  at(tMs: number): (Ground & { type: PrecipitationType; intensity: number; character: number }) | undefined {
     if (this.points.length === 0 || tMs < this.points[0].t) return undefined
-    let index = this.points.length - 1
-    while (index > 0 && this.points[index].t > tMs) index--
+    let low = 0, high = this.points.length
+    while (low + 1 < high) {
+      const middle = (low + high) >>> 1
+      if (this.points[middle].t <= tMs) low = middle
+      else high = middle
+    }
+    return this.sample(low, tMs)
+  }
+
+  private sample(index: number, tMs: number) {
     const from = this.points[index]
     const to = this.points[index + 1]
-    const intensity = to
-      ? PrecipitationRamp.follow(this.followed[index], from.intensity, to.intensity, (to.t - from.t) / 1000, (tMs - from.t) / 1000)
-      : PrecipitationRamp.follow(this.followed[index], from.intensity, from.intensity, 1, (tMs - from.t) / 1000)
-    return { type: PrecipitationRamp.typeBetween(from, to, tMs, intensity), intensity, character: PrecipitationRamp.characterBetween(from, to, tMs) }
+    const elapsed = (tMs - from.t) / 1000
+    const span = to ? (to.t - from.t) / 1000 : 1
+    const ground = { snow: from.snow, hail: from.hail, water: from.water, snowWater: from.snowWater, hailWater: from.hailWater }
+    const starting = from.type === "none" && to && to.type !== "none" ? to : undefined
+    const kind = starting?.type ?? from.lastFalling
+    const weather = from.weather
+    // Changes authored on the puddle slider add to the water balance. Repeating the same
+    // value must neither drain the meltwater nor replenish what has evaporated.
+    const waterRate = to ? ((to.weather.puddles ?? 0) - (weather.puddles ?? 0)) * 6000 / span : 0
+    const changing = kind === "snow" || kind === "hail" || weather.snowMelt || weather.hailMelt
+      || waterRate || weather.puddleEvaporation
+    const intensity = PrecipitationRamp.follow(this.followed[index], from.intensity, to?.intensity ?? from.intensity,
+      span, elapsed, changing ? (start, end, a, b) => {
+        // The renderer caps the ramp by the stated intensity. A zero-intensity keyframe
+        // (as opposed to "none") must not leave a deposit from invisible particles.
+        a = Math.min(a, PrecipitationRamp.characterBetween(from, to, from.t + start * 1000))
+        b = Math.min(b, PrecipitationRamp.characterBetween(from, to, from.t + end * 1000))
+        const size = weather.precipitationSize ?? DEFAULT_PRECIPITATION_SIZE
+        const delta = to ? (to.weather.precipitationSize ?? DEFAULT_PRECIPITATION_SIZE) - size : 0
+        if (!delta || (kind !== "hail" && kind !== "snow")) {
+          advanceGround(ground, weather, kind, end - start, a, b, starting?.weather, waterRate)
+          return
+        }
+        // Fixed size bins keep the footprint estimate independent of frame rate and seek order.
+        // Use the smaller footprint in each bin, never more than the visible flux.
+        const bins = Math.ceil(Math.abs(delta) * 16)
+        let left = start, before = a
+        for (let i = 0; i < bins && left < end; i++) {
+          const right = Math.min(end, span * ((i + 1) / bins))
+          if (right <= left) continue
+          const after = a + (b - a) * (right - start) / (end - start)
+          const small = size + delta * (delta > 0 ? i : i + 1) / bins
+          advanceGround(ground, weather, kind, right - left, before, after, starting?.weather, waterRate, small)
+          left = right
+          before = after
+        }
+      } : undefined)
+    return { type: PrecipitationRamp.typeBetween(from, to, tMs, intensity), intensity,
+      character: PrecipitationRamp.characterBetween(from, to, tMs), ...ground }
   }
 
   /** What rain it is between two keyframes, as stated: the one starting, the one stopping, or the
@@ -111,7 +169,8 @@ export class PrecipitationRamp {
    * MAX_CHANGE_PER_S. Closed form: the follower heads for the target at the maximum rate until it
    * meets it, and from then on moves with it wherever the target is slower than that rate.
    */
-  static follow(start: number, from: number, to: number, span: number, elapsed: number): number {
+  static follow(start: number, from: number, to: number, span: number, elapsed: number,
+    phase?: (start: number, end: number, a: number, b: number) => void): number {
     const rate = PrecipitationRamp.MAX_CHANGE_PER_S
     const slope = span > 0 ? (to - from) / span : 0
     const target = (s: number) => from + slope * Math.min(Math.max(s, 0), span)
@@ -126,12 +185,15 @@ export class PrecipitationRamp {
         const moving = s < span ? slope : 0
         if (Math.abs(moving) <= rate) {
           const until = s < span ? Math.min(elapsed, span) : elapsed
+          phase?.(s, until, value, target(until))
           value = target(until)
           s = until
           continue
         }
         const until = Math.min(elapsed, span)
-        value += Math.sign(moving) * rate * (until - s)
+        const next = value + Math.sign(moving) * rate * (until - s)
+        phase?.(s, until, value, next)
+        value = next
         s = until
         continue
       }
@@ -142,9 +204,10 @@ export class PrecipitationRamp {
       const meet = closing > 0 ? s + Math.abs(gap) / closing : Infinity
       const boundary = s < span ? span : Infinity
       const until = Math.min(elapsed, meet, boundary)
-      value += direction * rate * (until - s)
+      const next = until === meet ? target(until) : value + direction * rate * (until - s)
+      phase?.(s, until, value, next)
+      value = next
       s = until
-      if (until === meet) value = target(s)
     }
     return Math.min(1, Math.max(0, value))
   }

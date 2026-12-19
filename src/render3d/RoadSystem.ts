@@ -1,6 +1,7 @@
 // Named imports only — see SceneRenderer.ts's own top-of-file comment on why (tree-shaking).
 import { NearRelief } from "./terrain/NearRelief.js"
 import type { NearLattice } from "./terrain/NearRelief.js"
+import { type GroundCover, installGroundCover } from "./terrain/TerrainSurfaceDetail.js"
 import { BufferAttribute, BufferGeometry, Color, Group, Mesh, MeshLambertMaterial, Vector2 } from "three"
 import type { RoadSurface, RoadWay } from "./terrain/RoadProvider.js"
 import type { StatedRoad } from "../engine/model/Road.js"
@@ -125,7 +126,7 @@ export class RoadSystem {
   private readonly stated = new Group()
 
   /** Keep the asphalt grain fixed to the same geographic origin across prepared patches. */
-  constructor(previous?: RoadSystem) {
+  constructor(previous?: RoadSystem, private readonly groundCover: GroundCover | undefined = previous?.groundCover) {
     this.grainReference = previous?.grainReference
     this.group.name = "roads"
     this.surveyed.name = "roads surveyed"
@@ -609,6 +610,7 @@ export class RoadSystem {
       polygonOffsetUnits: -2
     })
     if (grained) this.addGrain(material, RoadSystem.GRAIN_CONTRAST[surface], verge)
+    if (this.groundCover) installGroundCover(material, this.groundCover, "road", this.grainOrigin)
     const mesh = new Mesh(geometry, material)
     mesh.name = `roads ${surface}`
     mesh.renderOrder = RoadSystem.RENDER_ORDER

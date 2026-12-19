@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { AdditiveBlending, BoxGeometry, BufferAttribute, BufferGeometry, Group, Mesh, MeshBasicMaterial, Object3D, Points, Scene } from "three"
+import { AdditiveBlending, BoxGeometry, BufferAttribute, BufferGeometry, Group, Mesh, MeshBasicMaterial, Object3D, PerspectiveCamera, Points, Scene } from "three"
 import { PointLayerPass, type PointLayerHost } from "../../src/render3d/PointLayerPass.js"
 import { PointSources } from "../../src/render3d/PointSources.js"
 
@@ -21,6 +21,38 @@ describe("PointLayerPass", () => {
     expect(shown.visible).toBe(false)
     layer.restore()
     expect(shown.visible).toBe(true)
+  })
+
+  it("skips the occlusion pass only when every point misses the widened view", () => {
+    const layer = new PointLayerPass(1000, 600)
+    const camera = new PerspectiveCamera(90, 2, 1, 100)
+    const sky = new Group()
+    const source = stars(2, sky)
+    const position = source.geometry.getAttribute("position")
+    position.setXYZ(0, 0, 0, 10)
+    position.setXYZ(1, 0, 21, -20)
+    layer.take(hostOf(source))
+    layer.restore()
+    expect(layer.inView(camera)).toBe(false)
+    expect(source.visible).toBe(true)
+    sky.position.y = -1
+    expect(layer.inView(camera)).toBe(true)
+    position.setXYZ(1, 2000, 1000, -1000)
+    expect(layer.inView(camera)).toBe(true)
+    position.setXYZ(1, 2100, 1000, -1000)
+    expect(layer.inView(camera)).toBe(false)
+  })
+
+  it("keeps the pass for a ribbon spanning the view and for dense star catalogues", () => {
+    const layer = new PointLayerPass(64, 36)
+    const camera = new PerspectiveCamera()
+    const ribbon = new Mesh(new BoxGeometry(), new MeshBasicMaterial())
+    layer.take({ ...hostOf(), points: () => [ribbon] })
+    layer.restore()
+    expect(layer.inView(camera)).toBe(true)
+    layer.take(hostOf(stars(5000)))
+    layer.restore()
+    expect(layer.inView(camera)).toBe(true)
   })
 
   it("leaves alone what is not drawn anyway: hidden, under a hidden group, or holding no points", () => {

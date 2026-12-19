@@ -12,7 +12,7 @@ import { AdditiveBlending, Color, Mesh, PlaneGeometry, ShaderMaterial, Vector2 }
  */
 export interface LensFlareUniforms {
   // Index signature so this satisfies ShaderMaterial's own `{ [uniform: string]: IUniform<any> }`
-  // uniforms type — same convention as RainSystem.ts's RainUniforms/CloudSystem.ts's CloudUniforms.
+  // uniforms type — same convention as PrecipitationSystem.ts's uniforms/CloudSystem.ts's CloudUniforms.
   [uniform: string]: { value: unknown }
   uTime: { value: number }
   uResolution: { value: Vector2 }

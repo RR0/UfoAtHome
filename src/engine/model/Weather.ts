@@ -100,9 +100,54 @@ export interface Weather {
    */
   seaSurfaceTemperatureC?: number
   precipitationType: PrecipitationType
-  /** 0-1; meaningless while precipitationType is "none". What KIND of rain: its drops, their speed,
-   * their streaks. How much of it is falling at this moment is precipitationAmount. */
+  /** 0-1; meaningless while precipitationType is "none". The steady rate of the shower.
+   * During its onset or end, precipitationAmount scales that rate. */
   precipitationIntensity: number
+  /** Particle size from fine to coarse, on a scale of 0 to 1.
+   * @minimum 0
+   * @maximum 1
+   */
+  precipitationSize?: number
+  /** Strength of rain splashes and hail rebounds from 0 to 1.
+   * @minimum 0
+   * @maximum 1
+   */
+  precipitationBounce?: number
+  /** Puddle coverage from dry ground (0) to widespread pools (1), even after rain stops.
+   * @minimum 0
+   * @maximum 1
+   */
+  puddles?: number
+  /** Puddle coverage lost to evaporation per minute, in percentage points (zero keeps meltwater).
+   * @minimum 0
+   */
+  puddleEvaporation?: number
+  /** Fraction of ground already covered by snow before new deposits, from 0 to 1.
+   * @minimum 0
+   * @maximum 1
+   */
+  snowCover?: number
+  /** Snow cover gained per minute at full snowfall, in percentage points (default 5, zero stops accumulation).
+   * @minimum 0
+   */
+  snowAccumulation?: number
+  /** Snow cover lost per minute in percentage points, zero keeps the snow (default).
+   * @minimum 0
+   */
+  snowMelt?: number
+  /** Fraction of ground already covered by hail, from 0 to 1.
+   * @minimum 0
+   * @maximum 1
+   */
+  hailCover?: number
+  /** Hail cover gained per minute at full intensity, in percentage points (default 10, zero stops accumulation).
+   * @minimum 0
+   */
+  hailAccumulation?: number
+  /** Hail cover lost per minute in percentage points, zero keeps the hail (default).
+   * @minimum 0
+   */
+  hailMelt?: number
   /**
    * How much of that precipitation is actually falling yet, 0 to 1 — absent meaning all of it.
    *
@@ -142,6 +187,21 @@ export const DEFAULT_ICE_CRYSTAL_ALIGNMENT = 0.65
 
 /** What stands in for Weather.rareIceCrystals when nobody said: the share of the ordinary mix. */
 export const DEFAULT_RARE_ICE_CRYSTALS = 0.05
+
+export const DEFAULT_SNOW_ACCUMULATION = 5
+
+export const DEFAULT_HAIL_ACCUMULATION = 10
+
+/** Unlike an observation of the sky, these local settings hold until the next explicit edit. */
+export const GROUND_SETTINGS = ["puddleEvaporation", "snowCover", "snowAccumulation", "snowMelt", "hailCover", "hailAccumulation", "hailMelt"] as const
+
+export const DEFAULT_PRECIPITATION_SIZE = 0.5
+export const DEFAULT_PRECIPITATION_BOUNCE = 0.55
+
+/** A stated wet surface is independent of the shower. Otherwise the ground follows the falling rain. */
+export function puddleCoverage(weather: Weather): number {
+  return weather.puddles ?? (weather.precipitationType === "rain" ? 0.5 * weather.precipitationIntensity * (weather.precipitationAmount ?? 1) : 0)
+}
 
 export const DEFAULT_WEATHER: Weather = {
   cloudCover: 0,

@@ -1,4 +1,4 @@
-import { DataTexture, LinearFilter, LinearMipmapLinearFilter, MeshLambertMaterial, RepeatWrapping, Vector2 } from "three"
+import { DataTexture, LinearFilter, LinearMipmapLinearFilter, MeshLambertMaterial, RepeatWrapping, Vector2, Vector3, type Texture, Color } from "three"
 
 // Two periodic slope fields in one mipmapped lookup. Rounded crowns use distance
 // to the nearest seed, fractured stone uses the gap to the second nearest.
@@ -76,6 +76,10 @@ function filteredAtlas(data: Uint8ClampedArray, size: number): DataTexture {
 let landscape: DataTexture | undefined
 let atlas: DataTexture | undefined
 
+export function groundNoise(): DataTexture {
+  return landscape ??= landscapeAtlas()
+}
+
 export function installTerrainSurfaceDetail(material: MeshLambertMaterial): void {
   const previous = material.onBeforeCompile, key = material.customProgramCacheKey()
   // SceneRenderer updates this offset when the terrain patch is recentered.
@@ -84,7 +88,7 @@ export function installTerrainSurfaceDetail(material: MeshLambertMaterial): void
   material.onBeforeCompile = (shader, renderer) => {
     previous.call(material, shader, renderer)
     shader.uniforms.surfaceAtlas = { value: atlas ??= surfaceAtlas() }
-    shader.uniforms.landscapeAtlas = { value: landscape ??= landscapeAtlas() }
+    shader.uniforms.landscapeAtlas = { value: groundNoise() }
     shader.uniforms.surfaceOrigin = { value: origin }
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", `#include <common>
@@ -166,6 +170,172 @@ varying vec3 vSurfaceM;`)
   // Crevices remain legible under diffuse sky light.
   diffuseColor.rgb *= 1. + fade*stone*clamp(.24*chips.x + .21*beds.y + .16*faults.x,-.24,.24);
   diffuseColor.rgb *= 1. - fade*canopy*min(.32,.65*dot(crowns,crowns)+.5*dot(stands,stands));
+}`)
+  }
+}
+
+// A tile of random impacts, in landing order. Several can land side by side or overlap.
+// A pixel remembers the first pellet to cover it. Ranking by the area already covered lets
+// the shader reveal a fraction of the surface with a single lookup, even after a long seek.
+function iceAtlas(): DataTexture {
+  const size = 512, mask = size - 1
+  const pixels = new Uint8ClampedArray(size * size * 4)
+  let state = 51719, covered = 0
+  const random = () => (state = Math.imul(state, 1664525) + 1013904223 >>> 0) / 4294967296
+  for (let i = 0; i < pixels.length; i += 4) {
+    pixels[i] = 255
+    pixels[i + 1] = 158
+    pixels[i + 2] = random() * 255
+  }
+  for (let n = 0; n < 30000; n++) {
+    const x = random() * size, y = random() * size
+    const radius = 2.2 + 4.2 * random() ** 2
+    const rank = Math.min(254, Math.round(255 * Math.sqrt(covered / (size * size))))
+    const endX = x + radius, endY = y + radius
+    for (let j = Math.ceil(y - radius); j <= endY; j++) for (let i = Math.ceil(x - radius); i <= endX; i++) {
+      const k = 4 * ((j & mask) * size + (i & mask))
+      if (pixels[k] !== 255) continue
+      const u = (i - x) / radius, v = (j - y) / radius
+      const r2 = u * u + v * v
+      if (r2 > 1) continue
+      covered++
+      pixels[k] = rank
+      pixels[k + 1] = 100 + 103 * (1 - r2) - 48 * (u + v)
+      pixels[k + 3] = 255 * r2
+    }
+  }
+  return filteredAtlas(pixels, size)
+}
+
+let ice: DataTexture | undefined
+
+/** Shared by the relief, fallback ground and roads. Probe sampling is disabled while
+ * the probe itself is being photographed, to avoid reading the active render target. */
+export class GroundCover {
+  readonly value = new Vector3()
+  readonly melt = { value: new Vector2() }
+  readonly probe = { value: null as Texture | null }
+  readonly scale = { value: 0 }
+  readonly sky = { value: new Color() }
+
+  reflect(photo?: { texture: Texture, scale: number }, scale = 0): void {
+    this.probe.value = this.value.z > 0 && photo ? photo.texture : null
+    this.scale.value = this.probe.value && photo && photo.scale > 0 ? scale / photo.scale : 0
+  }
+}
+
+/** Terrain-space hollows shared with rain impacts. Warp the intermediate scale so
+ * nearby hollows taper and join without tracing a cell edge or a large contour. */
+export const POOL_LEVEL = `
+float poolLevel(sampler2D atlas, vec2 m, vec3 fine, vec3 drift, float water) {
+  vec2 bed = mat2(.6,.8,-.8,.6) * m + .28*drift.gb + .035*fine.gb;
+  vec3 hollow = texture2D(atlas, bed / 18.7 + vec2(.37,.81)).rgb;
+  float floorM = .49*hollow.g + .21*drift.b + .19*fine.r + .11*hollow.r;
+  return .24 + .37*sqrt(water) - floorM;
+}
+`
+
+export function installGroundCover(material: MeshLambertMaterial, cover: GroundCover,
+  surface: "terrain" | "road" | "disc", origin?: Vector2): void {
+  const compile = material.onBeforeCompile, key = material.customProgramCacheKey()
+  material.customProgramCacheKey = () => key + "-ground-cover-" + surface
+  material.onBeforeCompile = (shader, renderer) => {
+    compile.call(material, shader, renderer)
+    shader.uniforms.uGroundCover = cover
+    shader.uniforms.uMeltWater = cover.melt
+    shader.uniforms.uPoolSky = cover.sky
+    shader.uniforms.uPoolProbe = cover.probe
+    shader.uniforms.uPoolScale = cover.scale
+    shader.uniforms.uIceAtlas = { value: ice ??= iceAtlas() }
+    // The local axes of the horizontal fallback disc are X and -Y. Roads share the grain origin
+    // of their asphalt, including untextured pavement and markings.
+    if (surface !== "terrain") {
+      shader.uniforms.landscapeAtlas = { value: groundNoise() }
+      if (origin) shader.uniforms.uCoverOrigin = { value: origin }
+      shader.vertexShader = "varying vec2 vCoverM;\nuniform vec2 uCoverOrigin;\n" + shader.vertexShader
+        .replace("#include <begin_vertex>", `#include <begin_vertex>
+          vCoverM = ${surface === "road" ? "position.xz + uCoverOrigin" : "vec2(position.x,-position.y)"};`)
+      shader.fragmentShader = "varying vec2 vCoverM;\nuniform sampler2D landscapeAtlas;\n" + shader.fragmentShader
+    }
+    shader.fragmentShader = `
+uniform vec3 uGroundCover;
+uniform vec2 uMeltWater;
+uniform sampler2D uIceAtlas;
+uniform samplerCube uPoolProbe;
+uniform vec3 uPoolSky;
+uniform float uPoolScale;
+${POOL_LEVEL}
+` + shader.fragmentShader
+      .replace("#include <normal_fragment_begin>", `#include <normal_fragment_begin>
+float surfaceUp = abs(transformDirectionByInverseViewMatrix(normal, viewMatrix).y);`)
+      .replace("#include <emissivemap_fragment>", `
+float pool = 0.;
+vec2 ripple = vec2(0.);
+if (uGroundCover.x + uGroundCover.y + uGroundCover.z > 0.) {
+  vec2 groundM = ${surface === "terrain" ? "vSurfaceM.xz" : "vCoverM"};
+  float retention = smoothstep(.47, .92, surfaceUp);
+  vec3 fine = texture2D(landscapeAtlas, groundM / 7.3).rgb;
+  vec3 drift = texture2D(landscapeAtlas, groundM / 49.).rgb;
+  float distanceM = length(vViewPosition);
+  float water = uGroundCover.z;
+  float solid = 0.;
+  float melted = 0.;
+  if (uGroundCover.x + uGroundCover.y + uMeltWater.x + uMeltWater.y > 0.) {
+    vec2 p = mat2(.8,.6,-.6,.8) * groundM + .17 * drift.gb;
+    vec4 grain = texture2D(uIceAtlas, p / 2.76);
+    float rank = grain.r * grain.r;
+    // Evaluate the same deposit twice at the same point. Only the part that has
+    // actually thawed leaves a wet imprint. Rewinding needs no history texture.
+    if (uGroundCover.x + uMeltWater.x > 0.) {
+      float cover = uGroundCover.x;
+      float exposure = .49*fine.r + .33*drift.r + .18*fine.b + .10*(grain.b-.5);
+      float threshold = min(3.9 * rank, .91*smoothstep(.23, .77, exposure) + .09*rank);
+      float edge = min(.027, .33 * min(cover, 1.-cover)) + .0002;
+      float snow = cover > 0. ? 1. - smoothstep(cover-edge, cover+edge, threshold) : 0.;
+      float prior = min(1., cover + uMeltWater.x);
+      float footprint = 1. - smoothstep(prior-.024, prior+.024, threshold);
+      melted = max(0., footprint - snow) * smoothstep(0., .02, uMeltWater.x);
+      float slush = water * smoothstep(cover-.19, cover, threshold);
+      vec3 albedo = vec3(.79, .84, .89) * (.83 + .18*fine.g + .09*grain.b + .07*drift.r - .36*slush);
+      solid = mix(snow, cover, smoothstep(23., 110., distanceM));
+      diffuseColor.rgb = mix(diffuseColor.rgb, albedo, retention * solid);
+    }
+    if (uGroundCover.y + uMeltWater.y > 0.) {
+      vec2 amount = min(vec2(1.), vec2(uGroundCover.y, uGroundCover.y + uMeltWater.y));
+      vec2 local = clamp(amount + min(amount, 1.-amount) * (.95 - drift.r - fine.g), 0., 1.);
+      vec2 edge = min(vec2(.012), local * .35) + .0001;
+      vec2 pellets = 1. - smoothstep(local-edge, local+edge, vec2(rank));
+      if (uGroundCover.y <= 0.) pellets.x = 0.;
+      float farField = smoothstep(5., 19., distanceM);
+      float light = mix(.23 + .95*grain.g - .11*grain.a, .75, farField);
+      float hail = mix(pellets.x, local.x, farField);
+      solid = max(solid, hail);
+      melted = max(melted, mix(pellets.y - pellets.x, local.y - local.x, farField));
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.77,.85,.92) * light, retention * hail);
+    }
+  }
+  if (water > 0.) {
+    float thaw = min(1., (uMeltWater.x + uMeltWater.y) / water);
+    // Meltwater wets the former deposit, spreading to nearby low spots. An incline
+    // can remain damp even where too little water collects for a mirror reflection.
+    float level = poolLevel(landscapeAtlas, groundM, fine, drift, water) + .085*melted - .036*thaw;
+    float film = smoothstep(0., .025, water) * (1.-solid) * retention;
+    float damp = max(.82*melted, smoothstep(-.12, .014, level)) * film;
+    diffuseColor.rgb *= 1. - .43*damp;
+    float bank = .014 + min(.03, .4*fwidth(level));
+    pool = smoothstep(-bank, bank, level) * film * smoothstep(.86, .997, surfaceUp);
+    ripple = .018*(fine.gb - .5) + .006*(drift.gb - .5);
+  }
+}
+#include <emissivemap_fragment>`)
+      .replace("#include <envmap_fragment>", `#include <envmap_fragment>
+if (pool > .001) {
+  vec3 view = transformDirectionByInverseViewMatrix(normalize(vViewPosition), viewMatrix);
+  vec3 ray = reflect(-view, normalize(vec3(ripple.x, 1., ripple.y)));
+  vec3 reflected = uPoolSky;
+  if (uPoolScale > 0.) reflected = mix(reflected, textureLod(uPoolProbe, ray, 1.).rgb * uPoolScale, .88);
+  float fresnel = .066 + .84 * pow(1. - clamp(view.y, 0., 1.), 5.);
+  outgoingLight = mix(outgoingLight, reflected * fresnel, .78 * pool);
 }`)
   }
 }

@@ -43,7 +43,8 @@ describe("AmbientNoise", () => {
     expect(AmbientNoise.bedVolume({ ...calm, windSpeed: 10 })).toBeCloseTo(0.5, 9)
     expect(AmbientNoise.bedVolume({ ...calm, windSpeed: 40 })).toBe(1)
     expect(AmbientNoise.bedVolume({ ...calm, precipitationType: "rain", precipitationIntensity: 0.4 })).toBeCloseTo(0.4, 9)
-    expect(AmbientNoise.bedVolume({ ...calm, precipitationType: "hail", precipitationIntensity: 0.5 })).toBeCloseTo(0.85, 9)
+    expect(AmbientNoise.bedVolume({ ...calm, precipitationType: "hail", precipitationIntensity: 0.5 })).toBeCloseTo(0.5, 9)
+    expect(AmbientNoise.bedVolume({ ...calm, precipitationType: "hail", precipitationIntensity: 1, precipitationAmount: 0 })).toBe(0)
     expect(AmbientNoise.bedVolume({ ...calm, precipitationType: "snow", precipitationIntensity: 1 })).toBe(0)
   })
 

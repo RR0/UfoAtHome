@@ -617,6 +617,16 @@ export const html = `
         </select>
       </label>
       <label><span id="label-precipitation-intensity"></span> <input id="precipitationIntensity" class="weather-field" type="range" min="0" max="1" step="0.05" value="0"/></label>
+      <label><span id="label-precipitationSize"></span> <input id="precipitationSize" class="weather-field" type="range" min="0" max="1" step="0.05"/></label>
+      <label><span id="label-precipitationBounce"></span> <input id="precipitationBounce" class="weather-field" type="range" min="0" max="1" step="0.05"/></label>
+      <label><span id="label-puddles"></span> <input id="puddles" class="weather-field" type="range" min="0" max="1" step="0.05"/></label>
+      <label><span id="label-puddleEvaporation"></span> <input id="puddleEvaporation" class="weather-field" type="number" min="0" step="any"/></label>
+      <label><span id="label-snowCover"></span> <input id="snowCover" class="weather-field" type="range" min="0" max="1" step="0.01"/></label>
+      <label><span id="label-snowAccumulation"></span> <input id="snowAccumulation" class="weather-field" type="number" min="0" step="any"/></label>
+      <label><span id="label-snowMelt"></span> <input id="snowMelt" class="weather-field" type="number" min="0" step="any"/></label>
+      <label><span id="label-hailCover"></span> <input id="hailCover" class="weather-field" type="range" min="0" max="1" step="0.01"/></label>
+      <label><span id="label-hailAccumulation"></span> <input id="hailAccumulation" class="weather-field" type="number" min="0" step="any"/></label>
+      <label><span id="label-hailMelt"></span> <input id="hailMelt" class="weather-field" type="number" min="0" step="any"/></label>
       <label><span id="label-storm"></span> <input id="storm" class="weather-field" type="checkbox"/></label>
     </div>
   </section>
@@ -994,7 +1004,7 @@ export const css = `${FieldQualifier.CSS}${PointMenu.CSS}${UncertainConditionsFo
   display: none;
 }
 
-#shape-shapes .toolbar > [hidden] { display: none !important; }
+#weather-precipitation .toolbar > [hidden], #shape-shapes .toolbar > [hidden] { display: none !important; }
 .toolbar {
   display: flex;
   align-items: center;
@@ -1031,7 +1041,7 @@ button.preset[aria-pressed="true"] {
    decimals, which is the widest thing in the list. Deliberately NOT here: #durationSeconds and
    #utcOffsetHours, whose placeholders are sentences ("observation length", "from longitude") that
    6em would cut off, and #objectSize/#objectDistance for the same reason. */
-#lat, #lng, #heading, #pitch, #roll, #elevation, #focalLength, #fNumber, #focusDistance, #samplingRate, #cloudBase, #windDirection, #windSpeed, #decorEast, #decorNorth, #decorHeading, #decorAltitude, #decorWidth, #decorLength, #decorHeight, #decorFloors, #decorOccupiedFloor, #decorWindowFront, #decorWindowBehind, #decorWindowLeft, #decorWindowRight, #decorWindowFrontLeft, #decorWindowFrontRight, #decorWindowBehindLeft, #decorWindowBehindRight {
+#lat, #lng, #heading, #pitch, #roll, #elevation, #focalLength, #fNumber, #focusDistance, #samplingRate, #cloudBase, #windDirection, #windSpeed, #puddleEvaporation, #snowAccumulation, #snowMelt, #hailAccumulation, #hailMelt, #decorEast, #decorNorth, #decorHeading, #decorAltitude, #decorWidth, #decorLength, #decorHeight, #decorFloors, #decorOccupiedFloor, #decorWindowFront, #decorWindowBehind, #decorWindowLeft, #decorWindowRight, #decorWindowFrontLeft, #decorWindowFrontRight, #decorWindowBehindLeft, #decorWindowBehindRight {
   width: 6em;
 }
 .time-qualifier {

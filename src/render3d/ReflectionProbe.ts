@@ -64,7 +64,8 @@ export class ReflectionProbe {
    * Photographs the scene from `position`, with `hidden` taken out of it for the time it takes —
    * the thing whose surroundings these are.
    */
-  capture(renderer: WebGLRenderer, scene: Scene, position: Vector3, hidden: readonly Object3D[] = []): void {
+  capture(renderer: WebGLRenderer, scene: Scene, position: Vector3, hidden: readonly Object3D[] = [],
+    batch?: (draw: () => void) => void): void {
     const shadows = renderer.shadowMap.autoUpdate
     // The six faces are not to redraw the shadows six times over: they reuse the ones the scene's own
     // frame drew. Unless there are none yet — a probe taken before the first frame, or the moment a
@@ -85,7 +86,8 @@ export class ReflectionProbe {
     try {
       if (auto) scene.updateMatrixWorld()
       scene.matrixWorldAutoUpdate = false
-      this.camera.update(renderer, scene)
+      if (batch) batch(() => this.camera.update(renderer, scene))
+      else this.camera.update(renderer, scene)
     } finally {
       scene.matrixWorldAutoUpdate = auto
       hidden.forEach((object, index) => { object.visible = shown[index] })
