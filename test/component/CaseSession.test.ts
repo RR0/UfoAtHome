@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest"
+import valensole from "../../public/demo-data/observer-valensole.json"
+import july from "../../public/demo-data/observer-valensole-pv-1965-07-02.json"
+import { fromSightingJson, toSightingJson } from "../../src/engine/persistence/sightingJson.js"
 import { CaseSession } from "../../src/component/CaseSession.js"
 import type { CaseJson } from "../../src/engine/persistence/caseJson.js"
 import type { SightingRecordingJson } from "../../src/engine/persistence/sightingJson.js"
@@ -50,6 +53,36 @@ describe("A case being edited", () => {
     track.event.time = "1950-05-11 19:45"
     session.keep(track, { ...account, witnessReading: { bodies: [] } }, true)
     expect(session.separateWitnessReading(track)?.event.time).toBe("1950-05-11 19:45")
+  })
+
+  it.each([["July", july], ["August", valensole]] as const)("keeps the projected Valensole shapes apart from the %s reading", (month, file) => {
+    const session = new CaseSession(caseJson(), url)
+    const account = session.tracks[0]
+    session.keep(account, structuredClone(file) as unknown as SightingRecordingJson, true)
+    const reading = session.separateWitnessReading(account)!
+    expect(reading.recording?.interpretation?.bodies).toHaveLength(3)
+    expect(account.recording?.witnessReading).toBeUndefined()
+    expect(account.recording?.interpretation).toBeUndefined()
+    const saved = toSightingJson(fromSightingJson(account.recording!))
+    const restored = fromSightingJson(saved)
+    expect(restored.loadIssues).toEqual([])
+    expect(restored.timeline.sourceIds).toHaveLength(11)
+    const at = (t: number, id: string) => restored.timeline.getInterpolatedShapeAt(t, id)!
+    if (month === "August") {
+      for (const id of ["silhouette-etre-1", "silhouette-etre-2"]) {
+        expect(at(48000, id).angular!.heightDeg).toBeGreaterThan(at(46000, id).angular!.heightDeg * 1.5)
+        expect(at(60000, id).transparency).toBe(1)
+      }
+      expect(at(248000, "pivot").transparency).toBe(1)
+      expect(at(249000, "pied-1").aim!.azimuthDeg).toBeGreaterThan(at(248000, "pied-1").aim!.azimuthDeg)
+      expect(restored.observerTrack.getInterpolatedPoseAt(262000)!.headingDeg).toBeGreaterThan(250)
+      expect(at(262500, "ufo-1").transparency).toBe(1)
+    } else {
+      expect(at(60500, "silhouette-homme-a-terre").transparency).toBe(1)
+      const passenger = "silhouette-passager"
+      expect(at(63800, passenger).aim!.altitudeDeg).toBeGreaterThan(at(61000, passenger).aim!.altitudeDeg + 4)
+      expect(at(64000, passenger).transparency).toBe(1)
+    }
   })
 
   it("finds the account a reading reads", () => {

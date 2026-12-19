@@ -112,7 +112,7 @@ describe("RecordingEvents", () => {
     const lost = craft.at(262000)!
     expect(Math.hypot(lost.eastM + 29.4, lost.upM - 25.87)).toBeLessThan(0.2)
     expect(craft.at(262500)).toBeUndefined()
-    const written = toSightingJson(sighting).interpretation!.bodies.find(body => body.id === "craft")!.track as unknown as { value: unknown[] }
+    const written = toSightingJson(sighting).witnessReading!.bodies!.find(body => body.id === "craft")!.track as unknown as { value: unknown[] }
     expect(written.value).toHaveLength(1)
   })
 
@@ -156,7 +156,7 @@ describe("RecordingEvents", () => {
       expect(lights(at.switch + 5000)).toMatchObject({ "rear-left": 30, "rear-right": 30 })
       expect(lights(at.vanish)["rear-left"]).toBe(0)
       // Written back as its events: the body states where it is to begin with, and how it is lit then.
-      const written = toSightingJson(sighting).interpretation!.bodies.find(body => body.id === "engin")!.track as unknown as { value: unknown[] }
+      const written = toSightingJson(sighting).witnessReading!.bodies!.find(body => body.id === "engin")!.track as unknown as { value: unknown[] }
       expect(written.value).toHaveLength(1)
     }
   })

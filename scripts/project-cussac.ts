@@ -1,9 +1,8 @@
 // Run with node --import tsx scripts/project-cussac.ts from the repository root.
 // Bake the two independent witness readings into editable angular tracks, offline.
 import { readFileSync, writeFileSync } from "node:fs"
-import { unzipSync } from "fflate"
-import { Box3, Mesh, Vector3 } from "three"
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js"
+import { groundOf, projectionModel } from "./projection-model.js"
+import { Mesh, Vector3 } from "three"
 import { BodyConfrontation } from "../src/engine/interpretation/BodyConfrontation.js"
 import { BodyPlacement, type BodyState, type LocalPoint } from "../src/engine/interpretation/BodyPlacement.js"
 import { fromSightingJson, type SightingRecordingJson } from "../src/engine/persistence/sightingJson.js"
@@ -11,27 +10,13 @@ import { Provenance } from "../src/engine/persistence/Provenance.js"
 import { KeyframeCompletion } from "../src/engine/model/KeyframeCompletion.js"
 import type { Keyframe } from "../src/engine/model/Keyframe.js"
 import type { Shape } from "../src/engine/shape/Shape.js"
-import { localMetersToGeo } from "../src/render3d/terrain/GeoProjection.js"
-import { ReliefAnnex, SnapshotElevationProvider } from "../src/render3d/terrain/snapshot/ReliefAnnex.js"
 
 const round = (v: number) => +v.toFixed(5)
 const folder = "public/demo-data/"
 
 // Reuse the model's real outline. No image, texture or WebGL context is needed.
 async function modelVertices() {
-  const catalog = JSON.parse(readFileSync("public/models/index.json", "utf8"))
-  const model = catalog.models.find((m: { id: string }) => m.id === "ufoathome-cussac-being")
-  const bytes = readFileSync("public/models/" + model.file)
-  const loader = new GLTFLoader().register(parser => ({
-    name: "geometryOnly",
-    async beforeRoot() { parser.json.materials = parser.json.materials.map(() => ({})) }
-  }))
-  const { scene } = await loader.parseAsync(Uint8Array.from(bytes).buffer, "")
-  // Same heading and unit box as BodySystem.fit.
-  scene.rotation.y = -model.headingOffsetDeg * Math.PI / 180
-  scene.updateMatrixWorld(true)
-  const box = new Box3().setFromObject(scene)
-  const centre = box.getCenter(new Vector3()), size = box.getSize(new Vector3())
+  const { scene, centre, size } = await projectionModel("ufoathome-cussac-being")
   const vertices: Vector3[] = []
   scene.traverse(mesh => {
     if (!(mesh instanceof Mesh)) return
@@ -65,16 +50,6 @@ function silhouette(state: BodyState, eye: LocalPoint) {
   const bands = rows.map((row, i) => ({ row, y: round(i / (rows.length - 1)) })).filter(({ row }) => row.length)
   return [...bands.map(({ row, y }) => ({ x: round(Math.min(...row)), y })),
     ...bands.reverse().map(({ row, y }) => ({ x: round(Math.max(...row)), y }))]
-}
-
-function groundOf(name: string) {
-  const [patch] = ReliefAnnex.decode(unzipSync(readFileSync(folder + name + ".relief.zip"))).patches
-  const elevation = (east: number, north: number) => {
-    const { lat, lng } = localMetersToGeo(east, -north, patch.lat, patch.lng)
-    return SnapshotElevationProvider.resample(patch.grid, { north: lat, south: lat, west: lng, east: lng }, { width: 1, height: 1 }).heights[0]
-  }
-  const origin = elevation(0, 0)
-  return { heightAt: (east: number, north: number) => elevation(east, north) - origin }
 }
 
 for (const name of ["observer-cussac", "observer-cussac-anne-marie"]) {

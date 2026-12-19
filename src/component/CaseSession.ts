@@ -461,6 +461,12 @@ export class CaseSession {
       reading.recording!.events = structuredClone(base.events)
       if (base.observer?.id) reading.recording!.observer = { id: base.observer.id }
     }
+    // A follow event can depend on a departing 3D body. Preserve the resulting gaze in the
+    // account before the two recordings go their separate ways. The reading keeps its events.
+    if (!base.observerTrack?.keyframes.length && events?.some(event =>
+      event.eventType === "follow" && ids.has(String(Provenance.within(event.params?.target))))) {
+      observation.observerTrack = fromSightingJson(base).observerTrack.toJSON()
+    }
     // Opening a file is not an edit. Both parts still have to be written on the first export.
     this.caseChanged = changed
     if (!edited) account.loaded = JSON.stringify(observation)
