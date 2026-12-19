@@ -108,10 +108,14 @@ const TEMPLATE = `
   .file-editor { min-height: 18em; margin-top: .5em; }
   ${InputFont.CSS}
   .toolbar input[type="url"] { width: 18em; max-width: 100%; }
-  dialog { max-width: min(30em, 92vw); }
+  dialog#dialog:not(.anchored) {
+    position: fixed; inset: 0; margin: auto; box-sizing: border-box;
+    max-width: min(30em, 92vw); max-height: calc(100dvh - 16px); overflow: auto;
+    border: 1px solid var(--line-strong); border-radius: 10px;
+  }
   /* By its id: the rule that makes room for the ✕ (see WindowClose) sets position: relative, and must not win here. */
   dialog#dialog.anchored { position: fixed; z-index: 30; margin: 0; inset: auto; box-shadow: 0 8px 28px rgba(0, 0, 0, .22); border: 1px solid var(--line, #ccc); border-radius: 10px; }
-  dialog.anchored #dialog-title { margin: 0 32px 12px 0; }
+  dialog #dialog-title { margin: 0 32px 12px 0; }
   dialog input:disabled { opacity: .75; }
   dialog label { display: flex; align-items: center; gap: .5em; margin: .4em 0; }
   dialog label > span { flex: 0 0 9em; }
@@ -153,8 +157,8 @@ const TEMPLATE = `
   @container (min-width: 760px) {
     #group-events.one-open { display: grid; grid-template-columns: var(${ColumnResize.PROPERTY}, clamp(15rem, 36%, 22rem)) minmax(0, 1fr); column-gap: 18px; align-items: start; }
     #group-events.one-open > * { grid-column: 2; }
-    #group-events.one-open > #case-overview[hidden] { display: block !important; }
-    #group-events.one-open > #case-overview { grid-column: 1; grid-row: 1 / span 6; position: sticky; top: 0; max-height: var(--rr0-editor-height, 100dvh); overflow: auto; overscroll-behavior: contain; }
+    #group-events.one-open > #case-overview[hidden] { display: flex !important; }
+    #group-events.one-open > #case-overview { grid-column: 1; grid-row: 1 / span 6; position: sticky; top: 0; max-height: var(--rr0-editor-height, 100dvh); display: flex; flex-direction: column; }
     /* The grip on the list's edge, as tall as it: the list's width, dragged (see ColumnResize). */
     #group-events.one-open > .column-resize { display: block; grid-column: 1; grid-row: 1 / span 6; margin-right: -15px; }
     /* Narrower than its fields, the case's column is its events' marks alone (see CaseTimeline.CSS): no button folds it away. */
@@ -192,6 +196,7 @@ const TEMPLATE = `
   }
   .editor-head .dirty { display: none !important; }
   #case-tabs { display: inline-flex; gap: 4px; }
+  #save-case { scroll-margin-block: calc(var(--rr0-sticky-top, 0px) + 1rem) 1rem; }
   .editor-head .head-actions #save-case:enabled,
   .editor-head .head-actions .icon-btn[aria-expanded="true"],
   .editor-head .head-actions .icon-btn[aria-pressed="true"],
@@ -214,8 +219,8 @@ const TEMPLATE = `
   ${InlineTitle.CSS}
   /* The case's column at its narrowest: its events' marks, nothing of the case's fields or of the list's head. */
   @container case-overview (max-width: 6rem) {
-    #case-overview > :not(.event-list) { display: none !important; }
-    #case-overview > .event-list { padding-left: 30px; }
+    #case-overview > :not(.event-scroll) { display: none !important; }
+    #case-overview .event-list { padding-left: 30px; }
   }
   :host {
     ${CaseTimeline.EDITOR_TOKENS}
@@ -326,8 +331,10 @@ const TEMPLATE = `
         <button id="group-readings" type="button" class="icon-btn" aria-pressed="false"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="4" cy="3.5" r="1.6"/><path d="M4 5.1v7.4M4 8.5h3.5M4 12.5h3.5"/><path d="M9.5 8.5h4M9.5 12.5h4"/></svg></button>
       </div>
       <p id="events-none" class="events-none" role="status" hidden></p>
-      <ol id="event-list" class="event-list"></ol>
-      <rr0-scenario-sweep id="scenario-sweep"></rr0-scenario-sweep>
+      <div id="event-scroll" class="event-scroll">
+        <ol id="event-list" class="event-list"></ol>
+        <rr0-scenario-sweep id="scenario-sweep"></rr0-scenario-sweep>
+      </div>
     </div>
     <p id="case-problems" class="recording-id-error" role="status" hidden></p>
     <!-- Laid out as every list of the editor is (see ElementList): the picker, 🗑, "+", then the frame of the event picked. -->
@@ -382,7 +389,7 @@ const TEMPLATE = `
     <div id="case-file-editor" class="file-editor"></div>
   </section>
 </div>
-<dialog id="dialog">
+<dialog id="dialog" aria-labelledby="dialog-title">
   <form method="dialog" id="form">
     <h3 id="dialog-title"></h3>
     <p id="dialog-message" hidden></p>
@@ -412,7 +419,7 @@ const TEMPLATE = `
 </dialog>
 `
 
-type DialogMode = "add" | "delete" | "export" | "discard"
+type DialogMode = "add" | "delete" | "export" | "leave" | "discard"
 
 /**
  * Edits a case: the recordings its `case.json` lists, the accounts of the observers and the readings
@@ -623,9 +630,18 @@ export class CaseEditorElement extends HTMLElement {
     this.byId("kind").addEventListener("change", () => this.syncSourceFields())
     this.input("author").addEventListener("input", () => this.syncReadingDate())
     this.byId("of").addEventListener("change", () => this.syncSourceFields())
-    this.byId("cancel").addEventListener("click", () => this.closeDialog())
+    this.input("export-recordings").addEventListener("change", () => {
+      if (this.dialogMode !== "leave") return
+      const note = this.byId("dialog-message")
+      note.textContent = this.messages.caseOnlyOnExit
+      note.hidden = this.input("export-recordings").checked
+    })
+    this.byId("cancel").addEventListener("click", () => {
+      if (this.dialogMode === "leave") this.proceedAfterDialog()
+      else this.closeDialog()
+    })
     // Escape closes the dialog without going through the button.
-    this.byId("dialog").addEventListener("close", () => { this.pendingLoad = undefined })
+    this.byId("dialog").addEventListener("close", () => { if (!this.dialog.open) this.pendingLoad = undefined })
     this.byId("form").addEventListener("submit", event => {
       event.preventDefault()
       void this.submitDialog()
@@ -706,11 +722,18 @@ export class CaseEditorElement extends HTMLElement {
     if (!this.dirty) return
     event.preventDefault()
     event.stopPropagation()
+    if (this.dialog.open) this.closeDialog()
     this.pendingLoad = () => {
       this.leaving = true
       location.assign(target.href)
     }
-    this.openDialog("discard", this.messages.discardTitle, this.messages.leaveQuestion, this.messages.leaveOk)
+    if (this.session) {
+      const save = this.byId("save-case")
+      save.scrollIntoView?.({ block: "nearest", behavior: "instant" })
+      this.askExport(save, "leave")
+    } else {
+      this.openDialog("discard", this.messages.discardTitle, this.messages.leaveQuestion, this.messages.leaveOk)
+    }
   }
 
   connectedCallback(): void {
@@ -1738,7 +1761,7 @@ export class CaseEditorElement extends HTMLElement {
     this.sweepScenarios(session)
     const open = events.findIndex(({ item }) => item.interview ? item.interview === this.currentInterview : item.track === this.current)
     const current = events[open]
-    this.revealOpenEvent(overview, current?.item.interview ?? current?.item.track)
+    this.revealOpenEvent(this.byId("event-scroll"), current?.item.interview ?? current?.item.track)
     if (current) {
       const kind = this.kindOf(current.item)
       const pill = this.byId("crumb-kind")
@@ -1767,16 +1790,16 @@ export class CaseEditorElement extends HTMLElement {
    * Brings the event open beside the history into sight in it, centred, when it is not: one opened from elsewhere (a reading the sweep of scenarios
    * plays, a link) may be far down a long case. Only when the open event changes: the history scrolled by hand stays where it was put.
    */
-  private revealOpenEvent(overview: HTMLElement, event: unknown): void {
+  private revealOpenEvent(viewport: HTMLElement, event: unknown): void {
     if (this.listShown || event === undefined || event === this.revealed) return
     this.revealed = event
     requestAnimationFrame(() => {
-      const row = overview.querySelector<HTMLElement>("[data-open]")
+      const row = viewport.querySelector<HTMLElement>("[data-open]")
       if (!row) return
-      const box = overview.getBoundingClientRect()
+      const box = viewport.getBoundingClientRect()
       const at = row.getBoundingClientRect()
       if (at.top >= box.top && at.bottom <= box.bottom) return
-      overview.scrollTo({ top: overview.scrollTop + at.top - box.top - Math.max(0, (box.height - at.height) / 2), behavior: "smooth" })
+      viewport.scrollTo({ top: viewport.scrollTop + at.top - box.top - Math.max(0, (box.height - at.height) / 2), behavior: "smooth" })
     })
   }
 
@@ -2749,7 +2772,9 @@ export class CaseEditorElement extends HTMLElement {
     note.hidden = message === undefined
     this.showError(undefined)
     this.byId("fields-add").hidden = mode !== "add"
-    this.byId("fields-export").hidden = mode !== "export"
+    this.byId("fields-export").hidden = mode !== "export" && mode !== "leave"
+    this.byId("cancel").textContent = mode === "leave" ? this.messages.quit : this.messages.cancel
+    this.byId("ok").toggleAttribute("autofocus", mode === "leave")
     this.byId("ok").hidden = false
     this.byId("ok").textContent = okLabel ?? (mode === "discard" ? this.messages.discardOk : this.messages.ok)
     this.dialog.classList.toggle("anchored", anchor !== undefined)
@@ -2871,10 +2896,12 @@ export class CaseEditorElement extends HTMLElement {
     this.input("date").value = when?.match(/^\d{4}-\d{2}-\d{2}/)?.[0] ?? ""
   }
 
-  private askExport(anchor?: HTMLElement): void {
+  private askExport(anchor?: HTMLElement, mode: "export" | "leave" = "export"): void {
     if (!this.session) return
-    this.openDialog("export", this.messages.exportTitle, undefined, this.messages.exportButton, anchor)
-    ;(this.input("export-recordings")).checked = true
+    if (this.dialog.open && this.dialogMode === "leave") return
+    this.input("export-recordings").checked = true
+    const title = mode === "leave" ? this.messages.saveBeforeLeaving : this.messages.exportTitle
+    this.openDialog(mode, title, undefined, this.messages.exportButton, anchor)
   }
 
   /** @param anchor The button it was asked from: the question is put under it (see openDialog). */
@@ -2897,22 +2924,44 @@ export class CaseEditorElement extends HTMLElement {
     this.openDialog("delete", this.messages.deleteRecording, track.kind === "reading" ? this.messages.deleteReadingQuestion : this.messages.deleteObservationQuestion, undefined, anchor)
   }
 
+  private proceedAfterDialog(): void {
+    const proceed = this.pendingLoad
+    this.closeDialog()
+    proceed?.()
+  }
+
   private async submitDialog(): Promise<void> {
     switch (this.dialogMode) {
       case "delete":
         this.closeDialog()
         this.deleteCurrent()
         return
-      case "discard": {
+      case "discard":
+        this.proceedAfterDialog()
+        return
+      case "leave":
+      case "export": {
         const proceed = this.pendingLoad
-        this.closeDialog()
-        proceed?.()
+        const save = this.byId("ok") as HTMLButtonElement
+        if (save.disabled) return
+        const cancel = this.byId("cancel") as HTMLButtonElement
+        save.disabled = true
+        cancel.disabled = true
+        try {
+          const saved = await this.exportCase(this.input("export-recordings").checked)
+          // Escape or the close button may have cancelled navigation during the download.
+          if (!this.dialog.open || this.pendingLoad !== proceed) return
+          if (!saved) this.showError(this.messages.loadFailed)
+          else if (this.dialogMode === "leave") this.proceedAfterDialog()
+          else this.closeDialog()
+        } catch {
+          if (this.dialog.open && this.pendingLoad === proceed) this.showError(this.messages.saveFailed)
+        } finally {
+          save.disabled = false
+          cancel.disabled = false
+        }
         return
       }
-      case "export":
-        if (await this.exportCase(this.input("export-recordings").checked)) this.closeDialog()
-        else this.showError(this.messages.loadFailed)
-        return
       case "add":
         if (await this.addRecording()) {
           this.closeDialog()
@@ -3043,10 +3092,10 @@ export class CaseEditorElement extends HTMLElement {
       }
     }
     const written = await this.archive(withRecordings)
+    this.download(written.blob, written.name)
     session.markExported(withRecordings)
     this.fileEditor?.markSaved()
     this.refreshDirty()
-    this.download(written.blob, written.name)
     return true
   }
 

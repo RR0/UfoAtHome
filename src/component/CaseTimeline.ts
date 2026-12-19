@@ -89,12 +89,13 @@ export class CaseTimeline {
   --tl-glow: var(--rr0-glow, #e8b84b);
   --tl-sans: var(--rr0-sans, system-ui, sans-serif);
 }
-  .event-filter-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .event-filter-row { --filter-height: 28px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .event-filter-row:has(> :not([hidden])) { margin-bottom: 10px; }
   .event-filter { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
-  #group-readings { flex: none; }
+  #group-readings, .filter-chip { box-sizing: border-box; height: var(--filter-height); min-height: 0; }
+  #group-readings { flex: none; width: var(--filter-height); min-width: 0; }
   .event-filter[hidden] { display: none; }
-  .filter-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 0; padding: 3px 10px; border: 1px solid var(--tl-line); border-radius: 999px;
+  .filter-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1px solid var(--tl-line); border-radius: 999px;
     background: none; color: var(--tl-ink-dim); font: 600 12px/1.6 var(--tl-sans); cursor: pointer; }
   .filter-chip[aria-pressed="true"] { border-color: var(--kind, var(--tl-glow)); color: var(--tl-ink); }
   .filter-chip[data-kind="interview"] { --kind: var(--tl-sky); }
@@ -110,6 +111,8 @@ export class CaseTimeline {
    wraps. */
 /* Its own container: the cards are laid out for the width the list is given, which a column beside an open event narrows (see the
    editor's and the reader's two columns), not for the whole component's. */
+/* Keep the controls above the scrollport and the sticky preview inside the full list. */
+.event-scroll { min-height: 0; overflow: auto; overscroll-behavior-x: contain; }
 .event-list { position: relative; --rail: 7px; --gap: 10px; display: grid; gap: var(--gap); margin: 0; padding: 0 0 0 24px; list-style: none; container-type: inline-size; }
 .event-card[hidden] { display: none; }
 .event-card { --dot-y: 50%; position: relative; border: 1px solid var(--tl-line); border-radius: 10px; background: var(--tl-ground); color: var(--tl-ink); }

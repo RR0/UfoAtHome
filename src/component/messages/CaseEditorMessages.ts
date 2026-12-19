@@ -147,6 +147,10 @@ export interface CaseEditorMessages extends InputFileMessages {
   discardQuestion: string
   discardTitle: string
   discardOk: string
+  saveFailed: string
+  caseOnlyOnExit: string
+  saveBeforeLeaving: string
+  quit: string
   leaveQuestion: string
   leaveOk: string
 }

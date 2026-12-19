@@ -110,6 +110,10 @@ export const caseEditorMessages_es: CaseEditorMessages = {
   discardQuestion: "Hay cambios que aún no se han guardado. ¿Cargar de todos modos y perderlos?",
   discardTitle: "Cambios sin guardar",
   discardOk: "Cargar de todos modos",
+  saveFailed: "No se pudo guardar el caso.",
+  caseOnlyOnExit: "Solo se guardará el caso. Se perderán los cambios en las observaciones.",
+  saveBeforeLeaving: "¿Guardar el caso antes de salir?",
+  quit: "Salir sin guardar",
   leaveQuestion: "Hay cambios que aún no se han guardado. ¿Salir de todos modos y perderlos?",
   leaveOk: "Salir de todos modos"
 }

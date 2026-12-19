@@ -110,6 +110,10 @@ export const caseEditorMessages_it: CaseEditorMessages = {
   discardQuestion: "Alcune modifiche non sono ancora state salvate. Caricare comunque e perderle?",
   discardTitle: "Modifiche non salvate",
   discardOk: "Carica comunque",
+  saveFailed: "Impossibile salvare il caso.",
+  caseOnlyOnExit: "Verrà salvato solo il caso. Le modifiche alle osservazioni andranno perse.",
+  saveBeforeLeaving: "Salvare il caso prima di uscire?",
+  quit: "Esci senza salvare",
   leaveQuestion: "Alcune modifiche non sono ancora state salvate. Uscire comunque e perderle?",
   leaveOk: "Esci comunque"
 }

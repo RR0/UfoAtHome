@@ -461,7 +461,7 @@ describe("<rr0-case>, a case read", () => {
     root.getElementById("render-button")!.click()
     expect(root.getElementById("open-events")!.hidden).toBe(true)
     expect(root.getElementById("timeline-button")!.getAttribute("aria-pressed")).toBe("true")
-    expect(root.getElementById("case-events")!.parentElement!.hidden).toBe(false)
+    expect(root.getElementById("case-timeline")!.hidden).toBe(false)
   })
 
   it("opens without what is open when the page asks for it", async () => {

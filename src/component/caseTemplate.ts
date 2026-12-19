@@ -31,7 +31,7 @@ export const caseHtml = `
 </header>
 <!-- The chronology and what is open, one above the other; side by side when the case is given the width for both (see .case-layout). -->
 <div class="case-layout">
-<section class="case-timeline">
+<section id="case-timeline" class="case-timeline">
   <div class="events-bar">
     <h3 class="events-heading"><span id="events-icon" class="events-icon" aria-hidden="true"></span><span id="events-heading"></span></h3>
   </div>
@@ -43,7 +43,7 @@ export const caseHtml = `
     <button id="group-readings" type="button" class="icon-btn" aria-pressed="false"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="4" cy="3.5" r="1.6"/><path d="M4 5.1v7.4M4 8.5h3.5M4 12.5h3.5"/><path d="M9.5 8.5h4M9.5 12.5h4"/></svg></button>
   </div>
   <p id="events-none" class="events-none" role="status" hidden></p>
-  <ol id="case-events" class="event-list"></ol>
+  <div class="event-scroll"><ol id="case-events" class="event-list"></ol></div>
 </section>
 <!-- The grip between the two, on the history's edge: its width, dragged. -->
 <div id="column-resize" class="column-resize"></div>
@@ -117,7 +117,7 @@ ${caseHeaderCss}
   .case-layout:has(> .open-events[hidden]):has(> .case-analysis[hidden]) > .column-resize { display: none; }
   /* Narrower than its cards, the history is its events' marks alone (see CaseTimeline.CSS). */
   .case-layout > .case-timeline { container: case-history / inline-size; }
-  .case-layout > .case-timeline { position: sticky; top: 0; max-height: 100dvh; overflow-y: auto; margin: 0; }
+  .case-layout > .case-timeline:not([hidden]) { position: sticky; top: 0; max-height: 100dvh; display: flex; flex-direction: column; margin: 0; }
   /* A dialogue open alone beside the chronology has the height the chronology has (dicté : « toute la hauteur »), not the 22 lines kept
      under a player when they are one above the other; kept in view as the page scrolls, as the chronology is. */
   .case-layout > .open-events:has(> .open-event:only-child rr0-interview) { position: sticky; top: 0; }
@@ -143,10 +143,10 @@ ${ColumnResize.CSS}
    the list, so the list is set in by as much as they and their ring stick out (as in the case editor). Asked of the column itself, the one
    container it is in: a query on the case's width, which is not its container, was never true for it. */
 @container case-history (min-width: 0) {
-  .case-timeline > .event-list { padding-left: 30px; }
+  .case-timeline .event-list { padding-left: 30px; }
 }
 @container case-history (max-width: 6rem) {
-  .case-timeline > :not(.event-list) { display: none !important; }
-  .case-timeline > .event-list { padding-left: 30px; }
+  .case-timeline > :not(.event-scroll) { display: none !important; }
+  .case-timeline .event-list { padding-left: 30px; }
 }
 `

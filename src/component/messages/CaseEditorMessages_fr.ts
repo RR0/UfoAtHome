@@ -110,6 +110,10 @@ export const caseEditorMessages_fr: CaseEditorMessages = {
   discardQuestion: "Des modifications ne sont pas encore sauvées. Charger quand même et les perdre ?",
   discardTitle: "Modifications non sauvées",
   discardOk: "Charger quand même",
+  saveFailed: "Impossible de sauver le dossier.",
+  caseOnlyOnExit: "Seul le dossier sera sauvé. Les modifications des observations seront perdues.",
+  saveBeforeLeaving: "Sauver le dossier avant de quitter ?",
+  quit: "Quitter sans sauver",
   leaveQuestion: "Des modifications ne sont pas encore sauvées. Quitter quand même et les perdre ?",
   leaveOk: "Quitter quand même"
 }

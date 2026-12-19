@@ -904,19 +904,82 @@ describe("CaseEditorElement", () => {
       expect(root.getElementById("dirty")!.hidden).toBe(false)
     })
 
-    it("asks in the page before one of its links is followed with changes not exported, and follows nothing if declined", async () => {
+    const requestExit = async () => {
       const element = await open()
-      element.shadowRoot!.getElementById("case-heading")!.textContent = "Another title"
-      element.shadowRoot!.getElementById("case-heading")!.dispatchEvent(new Event("input"))
+      const root = element.shadowRoot!
+      root.getElementById("case-heading")!.textContent = "Another title"
+      root.getElementById("case-heading")!.dispatchEvent(new Event("input"))
       const link = document.createElement("a")
       link.href = "https://example.org/elsewhere"
       document.body.appendChild(link)
       const event = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 })
       link.dispatchEvent(event)
       expect(event.defaultPrevented).toBe(true)
-      expect((element.shadowRoot!.getElementById("dialog") as HTMLDialogElement).open).toBe(true)
-      expect(element.shadowRoot!.getElementById("dialog-message")!.textContent).toContain("Leave anyway")
-      element.shadowRoot!.getElementById("cancel")!.click()
+      const dialog = root.querySelector<HTMLDialogElement>("#dialog")!
+      expect(dialog.open).toBe(true)
+      expect(dialog.classList.contains("anchored")).toBe(true)
+      expect(root.querySelector("[data-dialog-anchor]")).toBe(root.getElementById("save-case"))
+      const navigate = vi.fn()
+      // Replace the browser navigation, which jsdom cannot perform.
+      Object.assign(element, { pendingLoad: navigate })
+      return { element, root, dialog, navigate }
+    }
+
+    it("offers the same save options on exit and stays in the editor on close", async () => {
+      const { element, root, dialog, navigate } = await requestExit()
+      expect(root.getElementById("dialog-title")!.textContent).toBe("Save the case before leaving?")
+      expect(root.getElementById("fields-export")!.hidden).toBe(false)
+      expect(parts(element).field("export-recordings").checked).toBe(true)
+      expect(root.getElementById("ok")!.textContent).toBe("Save")
+      expect(root.getElementById("cancel")!.textContent).toBe("Leave without saving")
+      dialog.querySelector<HTMLButtonElement>(".window-close")!.click()
+      expect(dialog.open).toBe(false)
+      expect(element.dirty).toBe(true)
+      parts(element).exportButton.click()
+      expect(root.getElementById("cancel")!.textContent).toBe("Cancel")
+      root.getElementById("cancel")!.click()
+      expect(navigate).not.toHaveBeenCalled()
+    })
+
+    it("leaves without saving when the secondary action is chosen", async () => {
+      const { element, root, dialog, navigate } = await requestExit()
+      root.getElementById("cancel")!.click()
+      expect(navigate).toHaveBeenCalledOnce()
+      expect(dialog.open).toBe(false)
+      expect(element.dirty).toBe(true)
+    })
+
+    it.each([true, false])("starts the download before leaving, include observations %s", async include => {
+      const { element, dialog, navigate } = await requestExit()
+      const checkbox = parts(element).field("export-recordings")
+      if (!include) checkbox.click()
+      expect(dialog.querySelector<HTMLElement>("#dialog-message")!.hidden).toBe(include)
+      vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: () => "blob:x", revokeObjectURL: () => {} }))
+      const download = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {})
+      try {
+        await submit(element)
+        await until(() => !dialog.open)
+        expect(download).toHaveBeenCalledBefore(navigate)
+        expect(navigate).toHaveBeenCalledOnce()
+        expect(element.dirty).toBe(false)
+      } finally {
+        download.mockRestore()
+      }
+    })
+
+    it("keeps the changes and stays in the editor if the download fails", async () => {
+      const { element, dialog, navigate } = await requestExit()
+      parts(element).field("export-recordings").checked = false
+      vi.stubGlobal("URL", class extends URL { static createObjectURL(): string { throw new Error("failed") } })
+      try {
+        await submit(element)
+        expect(dialog.open).toBe(true)
+        expect(parts(element).error.hidden).toBe(false)
+        expect(element.dirty).toBe(true)
+        expect(navigate).not.toHaveBeenCalled()
+      } finally {
+        vi.unstubAllGlobals()
+      }
     })
 
     it("lets a link be followed when nothing would be lost", async () => {

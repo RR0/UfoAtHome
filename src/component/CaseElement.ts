@@ -128,7 +128,7 @@ export class CaseElement extends HTMLElement {
       })
     this.grouping = CaseTimeline.groupingRemembered()
     this.columns = new ColumnResize(this.byId("column-resize"), this.shadow.querySelector<HTMLElement>(".case-layout")!,
-      () => this.shadow.querySelector<HTMLElement>(".case-timeline")!, ColumnResize.CASE_HISTORY_KEY, ColumnResize.PROPERTY, 44)
+      () => this.byId("case-timeline"), ColumnResize.CASE_HISTORY_KEY, ColumnResize.PROPERTY, 44)
     // Typed in, the history keeps only the events that hold it, the readings folded away included (see draw).
     this.byId("events-search").addEventListener("input", event => {
       this.query = (event.target as HTMLInputElement).value
@@ -174,7 +174,7 @@ export class CaseElement extends HTMLElement {
     const info = this.byId("info")
     info.addEventListener("click", () => this.showSummary(this.byId("case-summary").hidden))
     this.byId("timeline-button").addEventListener("click", () => {
-      this.showTimeline(this.byId("case-events").parentElement!.hidden)
+      this.showTimeline(!this.timelineShown())
     })
     this.byId("analysis-button").addEventListener("click", () => void this.showAnalysis(!this.analysisShown()))
     this.byId("render-button").addEventListener("click", () => {
@@ -304,7 +304,7 @@ export class CaseElement extends HTMLElement {
 
   /** Whether the history is on show: a case shared with it put away opens with it put away, on what is open alone. */
   private timelineShown(): boolean {
-    return !this.byId("case-events").parentElement!.hidden
+    return !this.byId("case-timeline").hidden
   }
 
   /**
@@ -360,7 +360,7 @@ export class CaseElement extends HTMLElement {
    * picker of witnesses, the picker of readings — would offer the same choice twice. Hidden, they are the only way left, so they come back.
    */
   private showTimeline(shown: boolean): void {
-    this.byId("case-events").parentElement!.hidden = !shown
+    this.byId("case-timeline").hidden = !shown
     this.byId("timeline-button").setAttribute("aria-pressed", String(shown))
     for (const player of this.players()) player.toggleAttribute(HIDE_PICKERS_ATTRIBUTE, shown)
   }
@@ -670,7 +670,7 @@ export class CaseElement extends HTMLElement {
       player.readRecording = this.readRecording
       player.setAttribute(CASE_NAMED_ATTRIBUTE, "")
       // While the history is on show, it is the way through the case: this player's own pickers would say it a second time.
-      player.toggleAttribute(HIDE_PICKERS_ATTRIBUTE, !this.byId("case-events").parentElement!.hidden)
+      player.toggleAttribute(HIDE_PICKERS_ATTRIBUTE, this.timelineShown())
       player.setAttribute("src", this.url ?? "")
       // By its address: the id of an event of the case is not what the player looked for (it reads the witness's own id, a file name or a
       // rank), so two recordings of one witness both opened on the first.

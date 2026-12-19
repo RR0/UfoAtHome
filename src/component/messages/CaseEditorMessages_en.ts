@@ -110,6 +110,10 @@ export const caseEditorMessages_en: CaseEditorMessages = {
   discardQuestion: "Some changes are not saved yet. Load anyway and lose them?",
   discardTitle: "Unsaved changes",
   discardOk: "Load anyway",
+  saveFailed: "Could not save the case.",
+  caseOnlyOnExit: "Only the case will be saved. Any changes to the observations will be lost.",
+  saveBeforeLeaving: "Save the case before leaving?",
+  quit: "Leave without saving",
   leaveQuestion: "Some changes are not saved yet. Leave anyway and lose them?",
   leaveOk: "Leave anyway"
 }
