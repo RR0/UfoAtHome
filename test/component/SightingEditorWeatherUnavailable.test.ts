@@ -342,6 +342,23 @@ describe("weather records that cannot be asked", () => {
     expect(element.sightingData.weatherTrack?.keyframes[0].weather).toMatchObject({ puddles: .65, puddleEvaporation: 2.5, windSpeed: 1.5 })
   })
 
+  it("shows only the controls for the selected precipitation, including on a dry sky", async () => {
+    const shadow = (await mount()).shadowRoot!
+    const visible = () => [...shadow.querySelectorAll("#weather-precipitation .weather-field")]
+      .filter(field => !field.parentElement!.hidden).map(field => field.id).sort()
+    const common = ["precipitationType", "precipitationIntensity", "precipitationSize", "puddles", "puddleEvaporation"]
+    const rain = [...common, "precipitationBounce", "storm"]
+    expect(visible()).toEqual(["precipitationType"])
+    setInput(shadow, "precipitationType", "snow")
+    expect(visible()).toEqual([...common, "snowCover", "snowAccumulation", "snowMelt"].sort())
+    setInput(shadow, "precipitationType", "rain")
+    expect(visible()).toEqual([...rain].sort())
+    setInput(shadow, "precipitationType", "hail")
+    expect(visible()).toEqual([...rain, "hailCover", "hailAccumulation", "hailMelt"].sort())
+    setInput(shadow, "precipitationType", "none")
+    expect(visible()).toEqual(["precipitationType"])
+  })
+
   it("records the size and impacts separately and hides the bounce control for snow", async () => {
     const element = await mount()
     const shadow = element.shadowRoot!

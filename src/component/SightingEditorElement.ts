@@ -2600,8 +2600,11 @@ export class SightingEditorElement extends HTMLElement {
       }
       input.addEventListener("input", () => {
         // Selecting a kind on a dry sky should show it immediately. Zero on the slider still means no particles.
-        if (input === this.precipitationTypeSelect && input.value !== "none" && this.precipitationIntensityInput.valueAsNumber === 0) {
-          this.precipitationIntensityInput.value = "0.5"
+        if (input === this.precipitationTypeSelect) {
+          this.showPrecipitationFields()
+          if (input.value !== "none" && this.precipitationIntensityInput.valueAsNumber === 0) {
+            this.precipitationIntensityInput.value = "0.5"
+          }
         }
         this.applyWeatherAtPlayhead()
       })
@@ -7672,6 +7675,26 @@ export class SightingEditorElement extends HTMLElement {
     this.lightPollutionInput.value = sighting.lightPollution?.toString() ?? ""
   }
 
+  /** Hide the controls only. Earlier deposits still melt when the weather changes. */
+  private showPrecipitationFields(): void {
+    const type = this.precipitationTypeSelect.value
+    const dry = type === "none"
+    const impacts = type === "rain" || type === "hail"
+    const fields = this.precipitationDetails
+    this.precipitationIntensityInput.parentElement!.hidden = dry
+    fields.precipitationSize.parentElement!.hidden = dry
+    fields.precipitationBounce.parentElement!.hidden = !impacts
+    this.stormInput.parentElement!.hidden = !impacts
+    fields.puddles.parentElement!.hidden = dry
+    fields.puddleEvaporation.parentElement!.hidden = dry
+    for (const field of [fields.snowCover, fields.snowAccumulation, fields.snowMelt]) {
+      field.parentElement!.hidden = type !== "snow"
+    }
+    for (const field of [fields.hailCover, fields.hailAccumulation, fields.hailMelt]) {
+      field.parentElement!.hidden = type !== "hail"
+    }
+  }
+
   /** Keeps the weather toolbar honest as the playhead moves or a different keyframe region is
    * scrubbed to — same role/timing and the same playing-state bailout as syncObserverFromTimeline
    * (merely scrubbing must never itself write a keyframe). Reads resolveWeatherAt (interpolated,
@@ -7709,14 +7732,10 @@ export class SightingEditorElement extends HTMLElement {
       const fallback = field === snowAccumulation ? DEFAULT_SNOW_ACCUMULATION : field === hailAccumulation ? DEFAULT_HAIL_ACCUMULATION : 0
       field.value = String(weather[key] ?? fallback)
     }
-    // Melting can start after a shower has stopped, even while the other kind is falling.
-    snowAccumulation.parentElement!.hidden = weather.precipitationType !== "snow"
-    hailAccumulation.parentElement!.hidden = weather.precipitationType !== "hail"
+    this.showPrecipitationFields()
     if (active !== precipitationSize) precipitationSize.value = String(weather.precipitationSize ?? DEFAULT_PRECIPITATION_SIZE)
     if (active !== precipitationBounce) precipitationBounce.value = String(weather.precipitationBounce ?? DEFAULT_PRECIPITATION_BOUNCE)
     if (active !== puddles) puddles.value = String(puddleCoverage(weather))
-    precipitationSize.parentElement!.hidden = weather.precipitationType === "none"
-    precipitationBounce.parentElement!.hidden = weather.precipitationType !== "rain" && weather.precipitationType !== "hail"
     // To the fields' own steps (a degree, half a metre per second): between two hourly rows the
     // track holds a blend to sixteen decimals, which is not a thing to show in a field for typing.
     if (active !== this.windDirectionInput) this.windDirectionInput.value = String(Math.round(weather.windDirectionDeg))
