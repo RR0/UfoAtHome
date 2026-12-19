@@ -2,13 +2,14 @@ import type { CaseMessages } from "./CaseMessages.js"
 
 export const caseMessages_fr: CaseMessages = {
   caseHeading: "Dossier",
-  eventsHeading: "Historique",
+  eventsHeading: "Éléments",
   kindObservation: "Observation",
   kindReading: "Lecture",
   kindInterview: "Interview",
   openEvent: "Ouvrir cet élément seul",
   toggleEvent: "Afficher à côté des autres, ou retirer",
-  searchEvents: "Rechercher dans l'historique",
+  closeItem: "Fermer et revenir aux éléments du dossier",
+  searchEvents: "Rechercher dans les éléments du dossier",
   noEventFound: "Aucun élément ne correspond",
   groupReadings: "Regrouper les lectures et les interviews par observation",
   resizeColumns: "Redimensionner la colonne de l'historique (double-clic : largeur par défaut)",

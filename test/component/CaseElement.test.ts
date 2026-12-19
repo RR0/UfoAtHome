@@ -516,6 +516,28 @@ describe("<rr0-case>, a case read", () => {
     expect(open()).toEqual(["2"])
   })
 
+  it("lists portable readings in a small demo, turns its player and closes the current item", async () => {
+    files[new URL("demo.json", location.href).href] = { ...caseJson, events: [{ ...caseJson.events[0], url: "portable.json" }] }
+    files[new URL("portable.json", location.href).href] = { ...account, witnessReading: { title: "My reconstruction", bodies: [] } }
+    const element = await mount("demo.json", { "show-timeline": "false" })
+    const root = element.shadowRoot!
+    root.getElementById("timeline-button")!.click()
+    expect(root.getElementById("events-search")!.hidden).toBe(false)
+    const items = () => [...root.querySelectorAll<HTMLButtonElement>(".event-open")]
+    expect(items().map(item => item.textContent)).toEqual(["Q. B.", "My reconstruction"])
+    await element.player!.loaded
+    const menu = element.player!.shadowRoot!.getElementById("interpretation") as HTMLSelectElement
+    expect(menu.value).toBe("account")
+    items()[1].click()
+    await vi.waitFor(() => expect(menu.value).toBe("case-0"))
+    expect(root.querySelector(".open-heading")!.textContent).toContain("My reconstruction")
+    root.querySelector<HTMLButtonElement>(".close-item")!.click()
+    expect(root.querySelector(".open-event")).toBeNull()
+    expect(root.getElementById("open-events")!.hidden).toBe(true)
+    items()[0].click()
+    expect(root.getElementById("open-events")!.hidden).toBe(false)
+  })
+
   it("turns the player open to the reading chosen from its card, and back to the observation, rather than building another", async () => {
     const element = await mount()
     const root = element.shadowRoot!

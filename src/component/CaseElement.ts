@@ -1,3 +1,4 @@
+import { CaseSession } from "./CaseSession.js"
 import { CaseFile } from "../engine/persistence/caseJson.js"
 import type { ComparedReading } from "./ReadingsComparisonElement.js"
 import { HvsElement } from "./HvsElement.js"
@@ -284,7 +285,8 @@ export class CaseElement extends HTMLElement {
       const recordings = new Map<string, SightingRecordingJson>()
       await Promise.all(this.entries.filter(entry => entry.kind !== "interview" && entry.url).map(async entry => {
         try {
-          recordings.set(entry.url!, await SightingFetch.recording(entry.url!) as SightingRecordingJson)
+          const recording = await this.recordingAt(entry.url!)
+          if (recording) recordings.set(entry.url!, recording)
         } catch {
           // One that cannot be read leaves out what needed it: the report is on what could be read.
         }
@@ -393,16 +395,33 @@ export class CaseElement extends HTMLElement {
 
   /** The case at `url`, and the player pointed at the same file: it lists the case's recordings itself. */
   async load(url: string): Promise<void> {
-    this.url = new URL(url, location.href).href
+    const address = new URL(url, location.href).href
+    this.url = address
     // By its full address, as the recordings it lists will be: the same case works read from its dossier's page and from anywhere else.
     const json = await SightingFetch.recording(this.url) as CaseJson
+    if (address !== this.url) return
     if (!CaseFile.isCase(json)) throw new Error(`${url} is not a case: <${CASE_ELEMENT_NAME}> reads a case.json`)
-    this.json = json
     // Read again from the case as it is now: a case read anew (from its editor, say) may list recordings that changed.
     this.fetched.clear()
+    // The standalone file carries the witness reading. Give it the same place in
+    // the list, analysis and report as in the editor, without changing the source.
+    const session = new CaseSession({ ...json, events: json.events?.map(event => ({ ...event })) }, this.url)
+    const accounts = session.tracks.filter(track => track.kind === "observer")
+    const recordings = await Promise.all(accounts.map(track => this.recordingAt(track.url)))
+    if (session.url !== this.url) return
+    accounts.forEach((track, i) => {
+      const recording = recordings[i]
+      if (!recording?.witnessReading && !recording?.interpretation) return
+      track.recording = recording
+      const reading = session.separateWitnessReading(track)
+      if (!reading) return
+      this.fetched.set(track.url, Promise.resolve(track.recording))
+      this.fetched.set(reading.url, Promise.resolve(reading.recording))
+    })
+    this.json = session.json
     // A case an editor holds with no address of its own has none to give: nothing to share (see OpenFiles.local).
     this.byId("share").hidden = OpenFiles.local(this.url)
-    this.entries = CaseElement.inTime((json.events ?? []).map(event => this.entryOf(event)).filter((entry): entry is CaseEntry => entry !== undefined))
+    this.entries = CaseElement.inTime((session.json.events ?? []).map(event => this.entryOf(event)).filter((entry): entry is CaseEntry => entry !== undefined))
     this.shown.clear()
     this.folded.clear()
     this.openEvents.replaceChildren()
@@ -447,6 +466,11 @@ export class CaseElement extends HTMLElement {
 
   /** The recordings of the case read so far, by address: each read once, whatever asks for it. */
   private readonly fetched = new Map<string, Promise<SightingRecordingJson | undefined>>()
+
+  private readonly readRecording = async (url: string): Promise<unknown> => {
+    if (url === this.url) return this.json
+    return (await this.fetched.get(url)) ?? SightingFetch.recording(url)
+  }
 
   private recordingAt(url: string): Promise<SightingRecordingJson | undefined> {
     let known = this.fetched.get(url)
@@ -565,6 +589,7 @@ export class CaseElement extends HTMLElement {
         const shown = this.entries.find(candidate => candidate.event.id === id)
         if (!shown?.url) return undefined
         const replay = document.createElement(SIGHTING_ELEMENT_NAME) as SightingElement
+        replay.readRecording = this.readRecording
         replay.setAttribute(CASE_NAMED_ATTRIBUTE, "")
         replay.setAttribute(HIDE_PICKERS_ATTRIBUTE, "")
         replay.setAttribute("src", this.url ?? "")
@@ -604,6 +629,7 @@ export class CaseElement extends HTMLElement {
     } else {
       const player = document.createElement(SIGHTING_ELEMENT_NAME) as SightingElement
       // Pointed at the case, not at the file alone: a recording read from its case carries the case's readings and its other witnesses.
+      player.readRecording = this.readRecording
       player.setAttribute(CASE_NAMED_ATTRIBUTE, "")
       // While the history is on show, it is the way through the case: this player's own pickers would say it a second time.
       player.toggleAttribute(HIDE_PICKERS_ATTRIBUTE, !this.byId("case-events").parentElement!.hidden)
@@ -646,6 +672,18 @@ export class CaseElement extends HTMLElement {
         player.hvs = () => weighing.weigh()
       }
     }
+    const bar = document.createElement("div")
+    bar.className = "open-heading"
+    const close = document.createElement("button")
+    close.type = "button"
+    close.className = "icon-btn close-item"
+    close.textContent = "×"
+    close.addEventListener("click", () => {
+      this.shut(Number(block.dataset.at))
+      if (!this.shown.size) this.showRender(false)
+    })
+    bar.append(document.createElement("span"), close)
+    block.prepend(bar)
     this.shown.set(at, block)
     this.order()
     this.draw()
@@ -864,6 +902,16 @@ export class CaseElement extends HTMLElement {
     const m = this.messages
     const json = this.json
     if (!m || !json) return
+    for (const [at, block] of this.shown) {
+      const entry = this.entries[at]
+      const heading = block.querySelector<HTMLElement>(".open-heading")
+      if (!heading || !entry) continue
+      const kind = entry.kind === "reading" ? m.kindReading : entry.kind === "observation" ? m.kindObservation : m.kindInterview
+      heading.querySelector("span")!.textContent = entry.kind === "interview" ? kind : [kind, entry.title].filter(Boolean).join(" · ")
+      const close = heading.querySelector("button")!
+      close.title = m.closeItem
+      close.setAttribute("aria-label", m.closeItem)
+    }
     this.byId("case-kind").textContent = m.caseHeading
     this.byId("case-title").textContent = this.said.read(json.title as SaidText | undefined) ?? json.id ?? ""
     // What the case says of itself is behind the i, as a recording's is behind the player's own: a reader who wants it asks for it.
@@ -913,8 +961,7 @@ export class CaseElement extends HTMLElement {
     const search = this.byId("events-search") as HTMLInputElement
     search.placeholder = m.searchEvents
     search.setAttribute("aria-label", m.searchEvents)
-    // Worth it from a handful of events: a case of two has nothing to look for.
-    search.hidden = this.entries.length < 5
+    search.hidden = false
     const found = this.timeline.search(this.query)
     const none = this.byId("events-none")
     none.textContent = m.noEventFound

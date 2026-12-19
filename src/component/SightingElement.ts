@@ -609,9 +609,12 @@ export class SightingElement extends HTMLElement {
     return loading
   }
 
+  /** A case reader can supply its in-memory recordings, including readings unpacked from a witness file. */
+  readRecording: (url: string) => Promise<unknown> = url => SightingFetch.recording(url)
+
   private async readFromSrc(url: string): Promise<void> {
     this.startPending = true
-    const fetching = SightingFetch.recording(url)
+    const fetching = this.readRecording(url)
     // The loader from the moment a recording is asked for — see SceneElement.holdForNewScene.
     this.sceneElement.holdForNewScene(fetching)
     const json = await fetching
@@ -702,7 +705,7 @@ export class SightingElement extends HTMLElement {
   private async loadObserverUrls(urls: string[], caseSource?: { json: CaseJson, url: string }): Promise<void> {
     const entries = await Promise.all(
       urls.map(async (src): Promise<ObserverEntry> => (
-        { src, sighting: (await SightingFetch.recording(src)) as SightingRecordingJson }
+        { src, sighting: (await this.readRecording(src)) as SightingRecordingJson }
       ))
     )
     this.setEntries(entries, caseSource)
@@ -1024,7 +1027,7 @@ export class SightingElement extends HTMLElement {
         const title = this.said.read(event.title) ?? `#${index + 1}`
         const by = (event.by ?? []).map(agent => this.agentName(agent)).filter(Boolean).join(", ")
         offer(`case-${index}`, by ? (this.messages?.interpretationBy ?? "").replace("{title}", title).replace("{by}", by) : title,
-          () => CaseFile.interpretationOf(event, source.url, url => SightingFetch.recording(url)))
+          () => CaseFile.interpretationOf(event, source.url, url => this.readRecording(url)))
       })
     }
     // The variants the recording keeps, by verdict and cost: one that draws no body of its own (a body of the sky, which the sky has)
@@ -1176,7 +1179,7 @@ export class SightingElement extends HTMLElement {
       return undefined
     }) : undefined
     const readingUrl = this.readingUrlOf(value)
-    const fetched = readingUrl ? await SightingFetch.recording(readingUrl).catch(() => undefined) as SightingRecordingJson | undefined : undefined
+    const fetched = readingUrl ? await this.readRecording(readingUrl).catch(() => undefined) as SightingRecordingJson | undefined : undefined
     if (token !== this.interpretationToken) return
     const entry = this.entries.find(e => e.src === this.currentSrc)
     // A reading that says how its instrument or the sky made the phenomenon is shown in its most favourable configuration, as its

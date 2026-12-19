@@ -121,6 +121,10 @@ export const caseCss = `
   .case-layout > .open-events:has(> .open-event:only-child rr0-interview) { position: sticky; top: 0; }
   .open-event:only-child rr0-interview { max-height: calc(var(--rr0-editor-height, 100dvh) - 3rem); }
 }
+.case-layout:has(.case-timeline[hidden]) .open-heading { display: none; }
+.open-heading { display: flex; align-items: center; justify-content: space-between; gap: .5rem; font: 600 14px/1.4 var(--rr0-sans, system-ui, sans-serif); }
+.open-heading .close-item { flex: none; border: 0; opacity: .63; font-size: 22px; }
+.open-heading .close-item:is(:hover, :focus-visible) { opacity: 1; }
 .open-event { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
 .open-event > .open-title { margin: 0; font: 600 13px/1.4 var(--rr0-sans, system-ui, sans-serif); letter-spacing: .04em; text-transform: uppercase; }
 .open-event > .open-title > span { opacity: .7; }
