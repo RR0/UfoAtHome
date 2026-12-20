@@ -13,6 +13,18 @@ const glowing = (luminanceCdM2: number): BodyState => ({
 })
 
 describe("BodySystem veil", () => {
+  it("keeps a distant light's apparent point and glare out of reflection and ambient probes", () => {
+    const system = new BodySystem(async () => undefined as never, () => undefined, () => 1e-5)
+    system.set([{ ...glowing(2e6), northM: 20000 }], {
+      originX: 0, originZ: 0, originGroundY: 0, eye: new Vector3(0, 1.6, 0), pixelRad: 0.002
+    })
+    const excluded = system.screenOnly
+    expect(system.pointSources.length).toBeGreaterThan(0)
+    for (const point of system.pointSources) expect(excluded).toContain(point)
+    expect(excluded.map(object => object.name)).toContain("body-veil:ball")
+    expect(excluded.map(object => object.name)).not.toContain("body:ball")
+  })
+
   const veilAfter = (luminanceCdM2: number): Veil | undefined => {
     const system = new BodySystem(async () => undefined as never, () => undefined, () => 1e-5)
     system.set([glowing(luminanceCdM2)], { originX: 0, originZ: 0, originGroundY: 0, eye: new Vector3(0, 1.6, 0) })

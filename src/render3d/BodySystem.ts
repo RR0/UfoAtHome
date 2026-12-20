@@ -378,6 +378,18 @@ export class BodySystem {
     return this.points ?? []
   }
 
+  /**
+   * Apparent discs and glare belong to the viewer. Sampling them in a low-resolution probe spreads a
+   * distant lamp over a whole texel and feeds it back as ambient light. The model remains available
+   * to reflections, and EmitterLights still lights nearby surfaces from the source itself.
+   */
+  get screenOnly(): Object3D[] {
+    const objects: Object3D[] = [...this.pointSources, ...this.specks.values()]
+    for (const veil of this.glares.values()) objects.push(veil.mesh)
+    for (const veil of this.lightVeils.values()) objects.push(veil.mesh)
+    return objects
+  }
+
   /** The point sources the bodies under a pixel are drawn as, one set per tier of size, as the stars are (see STAR_BRIGHTNESS_TIERS). */
   private points?: Points[]
 

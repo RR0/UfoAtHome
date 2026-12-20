@@ -6807,7 +6807,7 @@ export class SceneRenderer {
     const discs: Object3D[] = (["sun", "moon"] as const).flatMap(key => this.bodyMeshes.get(key) ?? [])
     const screenOnly: Object3D[] = [...this.compassSprites, ...(this.lensFlare ? [this.lensFlare.mesh] : []), ...discs,
       ...[...this.glareSprites.values()].map(veil => veil.mesh),
-      ...this.bodySystem.group.children.filter(child => child.name.startsWith("body-speck:"))]
+      ...this.bodySystem.screenOnly]
     // The points the eye resolves stars and planets to carry more light than they send (see
     // PointSources): kept out of the photograph the eye's surroundings are measured on.
     // Nor what is falling: in a probe of a hundred and twenty-eight pixels a side, the drops within
