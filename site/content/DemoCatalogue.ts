@@ -1,10 +1,6 @@
 import type { Said } from "../SitePage.js"
 
-/**
- * The address a demo is watched at: the case where it has one, and what the player is asked to show. A demo of a case says what the case
- * is about and opens its first event, with no history in the way — a demo is something to watch, not a list to choose from; whoever wants
- * the rest brings the history back from its own button. A demo of a lone observation just keeps the chips on, the player's own default.
- */
+/** The catalogue opens its selected reading in the full case, with the history collapsed. */
 export function demoPlayUrl(demo: Demo, playerPath = "/play/"): string {
   // A whole address, as every link that opens a recording carries one (see PlayerPage): a path of this site would open here only.
   const file = new URL(demo.playSrc ?? demo.editSrc ?? demo.src, "https://ufoathome.org").href
@@ -26,11 +22,11 @@ export interface Demo {
    * for. The editor still opens one recording (`editSrc`, or `src`).
    */
   readonly playSrc?: string
-  /**
-   * The case's event the Player opens instead of its first one (see PlayUrl's `events=`): the reading that shows the case best, when the
-   * witness's own account shows little (Mount Rainier's nine flashes are specks at 20 miles; the Army Air Force's 60 m craft are not).
-   */
+  /** Resolved by DemoReadings when building the site. */
   readonly openEvents?: string
+  readonly observerSrc?: string
+  /** A separate reading file. A portable witness reading lives in the observer file itself. */
+  readonly readingSrc?: string
   readonly title: Said<string>
   /**
    * Whether the title is a NAME — a place, people — whose capital stays wherever the title goes.
@@ -229,7 +225,6 @@ export class DemoCatalogue {
           src: "/demo-data/observer-arnold.json",
           // The case, for the player: his own reading and the pelicans, solved from his two timings.
           playSrc: "/demo-data/case-mont-rainier.json",
-          openEvents: "interpretation-mont-rainier-aaf",
           title: { en: "Mount Rainier, 1947", fr: "Mont Rainier, 1947", es: "Monte Rainier, 1947", it: "Monte Rainier, 1947" },
           titleIsName: true,
           blurb: {
@@ -258,7 +253,6 @@ export class DemoCatalogue {
           src: "/demo-data/observer-montclair-2024-11-30-road.json",
           // The case, for the player: both nights "Friday night" may be, both ways he may have looked, and the readings of the Metabunk thread.
           playSrc: "/demo-data/case-montclair.json",
-          openEvents: "interpretation-montclair-spirit-nks1862-road",
           title: { en: "Montclair, 2024", fr: "Montclair, 2024", es: "Montclair, 2024", it: "Montclair, 2024" },
           titleIsName: true,
           blurb: {
@@ -419,6 +413,7 @@ export class DemoCatalogue {
         {
           id: "washington-capitol",
           src: "/demo-data/sky-test-washington-capitol.json",
+          playSrc: "/demo-data/case-washington-capitol.json",
           title: { en: "The Capitol, July 1952", fr: "Le Capitole, juillet 1952", es: "El Capitolio, julio de 1952", it: "Il Campidoglio, luglio 1952" },
           blurb: {
             en: "The photograph of lights above the Capitol dome during the Washington sightings, laid over the scene: each is the ghost of a lamp standard below, mirrored through the lens's axis by a filter, a pair of points because the standards carry several globes. Point at one to see which. Camera, standpoint and night assumed.",
@@ -432,7 +427,6 @@ export class DemoCatalogue {
           // The crowd of Davis Street, the most of the wave a card can show; the player opens the case on it, its other accounts and readings beside.
           src: "/demo-data/airships-1897/observer-evanston-davis-street.json",
           playSrc: "/demo-data/airships-1897/case.json",
-          openEvents: "davis-street",
           title: { en: "Phantom airships, 1896-1897", fr: "Les dirigeables fantômes, 1896-1897", es: "Los dirigibles fantasma, 1896-1897", it: "I dirigibili fantasma, 1896-1897" },
           blurb: {
             en: "The airship wave, from Sacramento to Milwaukee, and whether Betelgeuse, low in the west, was its coloured light. At Evanston on 9 April 1897 a crowd sees white, red and green lights come from the east over the lake, with the star behind them; at 10 pm an astronomer points his telescope at the light he is shown, and it is Betelgeuse. Replayed with the winds of a reanalysis of 1897: a candle balloon, and at Milwaukee the police's kite flown from North Point, go where the witnesses did not look.",
@@ -1020,6 +1014,10 @@ export class DemoCatalogue {
       ]
     }
   ]
+
+  constructor(resolve?: (demo: Demo) => Demo) {
+    if (resolve) this.groups = this.groups.map(group => ({ ...group, demos: group.demos.map(resolve) }))
+  }
 
   /** Flat, in reading order — what the carousel steps through. */
   get demos(): readonly Demo[] {

@@ -4,6 +4,7 @@
  "image": "https://ufoathome.org/demo-data/share/sky-test-washington-capitol.jpg",
  "summaryTime": 6,
  "tags": [
+  "interpretation",
   "lens flare",
   "lens ghost",
   "photograph",
@@ -92,6 +93,15 @@
     }
    }
   ]
+ },
+ "interpretation": {
+  "title": {
+   "fr": "Reflets des candélabres dans un filtre de l’objectif",
+   "en": "Lamp reflections in a lens filter",
+   "es": "Reflejos de las farolas en un filtro del objetivo",
+   "it": "Riflessi dei lampioni in un filtro dell’obiettivo"
+  },
+  "bodies": []
  },
  "timeline": {
   "keyframes": [

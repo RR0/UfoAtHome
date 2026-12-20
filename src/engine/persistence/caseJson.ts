@@ -153,6 +153,17 @@ export class CaseFile {
     return ids
   }
 
+  /** Match the sole author against the account witness, preferring identifiers over names. */
+  static isWitness(observer: SightingRecordingJson["observer"], by: AgentRef[] = [], nameOf: (agent: AgentRef) => string): boolean {
+    return by.length === 1 && !!observer && by.every(agent => {
+      if ("org" in agent) return false
+      const id = "people" in agent ? agent.people : agent.id
+      if (id && observer.id) return id === observer.id
+      const name = nameOf(agent).trim()
+      return !!name && name === nameOf(observer).trim()
+    })
+  }
+
   /** The interpretations of one recording, in the order the case lists them: its events of type
    * `sighting` that name it in `interpretationOf` (by any of its ids, see accountIds), and (the older form) its events of type
    * `interpretation` naming it in `sighting`. A recording with no id is named by none. */

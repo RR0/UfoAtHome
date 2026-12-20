@@ -1,0 +1,75 @@
+import { readFileSync } from "node:fs"
+import { describe, expect, it } from "vitest"
+import { DemoCatalogue, demoPlayUrl } from "../../site/content/DemoCatalogue.js"
+import { DemoReadings } from "../../site/content/DemoReadings.js"
+import { DemoCards } from "../../site/content/DemoCards.js"
+import { DemoIndex } from "../../site/content/DemoIndex.js"
+import { HomePage } from "../../site/content/HomePage.js"
+import { CaseSession } from "../../src/component/CaseSession.js"
+
+const read = (path: string) => JSON.parse(readFileSync("public" + path, "utf8"))
+const readings = new DemoReadings(read)
+const catalogue = new DemoCatalogue(demo => readings.resolve(demo))
+const cases = catalogue.demos.filter(demo => demo.playSrc)
+const demo = (id: string) => catalogue.demos.find(d => d.id === id)!
+
+describe("Catalogue playback", () => {
+  it.each(cases)("$id selects the featured witness's reading whenever possible", item => {
+    const url = new URL(demoPlayUrl(item), "https://ufoathome.org")
+    const session = new CaseSession(read(item.playSrc!), url.searchParams.get("file")!)
+    const accounts = session.tracks.filter(t => t.kind === "observer")
+    const featured = accounts.find(t => new URL(t.url).pathname === item.observerSrc)!
+    expect(featured).toBeDefined()
+    for (const track of accounts) {
+      track.recording = read(new URL(track.url).pathname)
+      session.separateWitnessReading(track)
+    }
+    const key = url.searchParams.get("events")
+    const matches = session.tracks.filter(t => t.event.id === key || t.url.endsWith("/" + key + ".json"))
+    expect(matches).toHaveLength(1)
+    const chosen = matches[0]
+    const available = session.readingsOf(featured)
+    if (!available.length) {
+      expect(chosen).toBe(featured)
+      expect(["saint-lo", "chelyabinsk", "csg2"]).toContain(item.id)
+      return
+    }
+    expect(available).toContain(chosen)
+    const own = available.find(t => t.aside)
+    if (own) expect(chosen).toBe(own)
+    else expect(item.readingSrc).toBe(new URL(chosen.url).pathname)
+    const preview = new DemoCards().render(item, "fr")
+    expect(preview).toContain(`data-src="${own ? item.observerSrc : item.readingSrc}"`)
+    expect(preview).toContain(`href="${demoPlayUrl(item)}"`)
+  })
+
+  it("prefers a separate reading by the featured witness, even if an analyst comes first", () => {
+    const resolve = new DemoReadings(path => path === "/case.json" ? {
+      events: [
+        { eventType: "sighting", id: "observer", url: "account.json" },
+        { eventType: "sighting", interpretationOf: "observer", url: "first.json", by: [{ org: "Lab" }] },
+        { eventType: "sighting", interpretationOf: "observer", url: "own.json", by: [{ people: "Witness" }] }
+      ]
+    } : { version: 5, observer: { id: "Witness" } })
+    const chosen = resolve.resolve({ ...demo("cussac"), src: "/account.json", playSrc: "/case.json" })
+    expect(chosen.openEvents).toBe("own")
+    expect(chosen.readingSrc).toBe("/own.json")
+  })
+
+  it("favours the witness over the Air Force, the flight analysis and the GEPAN", () => {
+    for (const id of ["mont-rainier", "montclair", "trans-en-provence"]) {
+      expect(demo(id).openEvents).toMatch(/^interpretation-/)
+      expect(demo(id).readingSrc).toBeUndefined()
+    }
+  })
+
+  it("links each search result and carousel caption to the same selection as its card", async () => {
+    const index = await new DemoIndex(process.cwd(), catalogue).build()
+    const home = new HomePage(catalogue).script("fr")
+    for (const item of catalogue.demos) {
+      const href = demoPlayUrl(item)
+      for (const entries of Object.values(index)) expect(entries.find(e => e.id === item.id)?.href).toBe(href)
+      expect(home).toContain(JSON.stringify(href))
+    }
+  })
+})

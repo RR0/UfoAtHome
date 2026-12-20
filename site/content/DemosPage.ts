@@ -24,9 +24,7 @@ export class DemosPage implements SitePage {
     }
   }
 
-  private readonly catalogue = new DemoCatalogue()
-
-  constructor(private readonly cards = new DemoCards()) {}
+  constructor(private readonly cards = new DemoCards(), private readonly catalogue = new DemoCatalogue()) {}
 
   /** The redirect of old links, and the search over every demo (see DemoSearch). */
   script(language: SiteLanguage): string {

@@ -13,6 +13,7 @@ import { AppPage } from "./content/AppPage.js"
 import { DemoCards } from "./content/DemoCards.js"
 import { DemosPage } from "./content/DemosPage.js"
 import { DemoSectionPage } from "./content/DemoSectionPage.js"
+import { DemoReadings } from "./content/DemoReadings.js"
 import { DemoCatalogue } from "./content/DemoCatalogue.js"
 import { DemoIndex } from "./content/DemoIndex.js"
 import { DocsPage } from "./content/DocsPage.js"
@@ -132,8 +133,10 @@ class SiteBuilder {
   async build(): Promise<void> {
     const version = JSON.parse(await readFile(join(this.root, "package.json"), "utf8")).version as string
     const example = await readFile(join(this.root, "public", "demo-data", "example-minimal.json"), "utf8")
+    const readings = new DemoReadings(path => JSON.parse(readFileSync(join(this.root, "public", path), "utf8")))
+    const catalogue = new DemoCatalogue(demo => readings.resolve(demo))
     this.pages = [
-      new HomePage(), new PlayerPage(), new EditorPage(), new AppPage(), new DemosPage(new DemoCards(src => this.coverOf(src), src => this.tagsOf(src))), ...new DemoCatalogue().sections.map(section => new DemoSectionPage(section, new DemoCatalogue(), src => this.coverOf(src), src => this.tagsOf(src))), new DocsPage(),
+      new HomePage(catalogue), new PlayerPage(), new EditorPage(), new AppPage(), new DemosPage(new DemoCards(src => this.coverOf(src), src => this.tagsOf(src)), catalogue), ...catalogue.sections.map(section => new DemoSectionPage(section, catalogue, src => this.coverOf(src), src => this.tagsOf(src))), new DocsPage(),
       // The documentation pages sit under the hub above and stay out of the navigation, which names
       // only it — see DocsSection for why they are split by question rather than by subject.
       new DocsCreatePage(), new DocsCreateEventPage("interpretation"), new DocsCreateEventPage("interview"), new DocsCasePage(), new DocsFormatPage(example.trim()), new DocsFormatContextPage(), new DocsFormatTimelinePage(), new DocsFormatReadingsPage(), new DocsFormatComponentsPage(), new DocsFormatSourcesPage(), new DocsInterviewPage(), new DocsSharePage(), new DocsModulesPage(), new DocsInstallPage(), new DocsWitnessPage(),
@@ -166,7 +169,7 @@ class SiteBuilder {
     }
 
     // The demos' search index, one file per language, fetched by the hub (see DemosPage).
-    const demoIndex = await new DemoIndex(this.root, new DemoCatalogue()).build()
+    const demoIndex = await new DemoIndex(this.root, catalogue).build()
     for (const language of SITE_LANGUAGES) {
       await writeFile(join(this.out, "demos", `index.${language}.json`), JSON.stringify(demoIndex[language]), "utf8")
     }

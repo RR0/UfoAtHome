@@ -15,7 +15,7 @@ export class DemoCards {
       const mount = cover
         ? `<img class="demo-cover" src="${cover}" alt="" loading="lazy" decoding="async" width="1200" height="630">`
         : `<span class="demo-cover" aria-hidden="true"></span>`
-      return `<figure class="demo-card" id="${demo.id}" data-src="${demo.src}"${cover ? ` data-cover="${cover}"` : ""}>
+      return `<figure class="demo-card" id="${demo.id}" data-src="${demo.readingSrc ?? demo.observerSrc ?? demo.src}"${cover ? ` data-cover="${cover}"` : ""}>
       <div class="demo-mount">${mount}</div>
       <figcaption>
         <h3 id="${demo.id}-title"><a href="${played}">${demo.title[language]}</a></h3>

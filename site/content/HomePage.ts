@@ -27,7 +27,7 @@ export class HomePage implements SitePage {
     modules: ["/lib/rr0-sighting.mjs"]
   }
 
-  private readonly catalogue = new DemoCatalogue()
+  constructor(private readonly catalogue = new DemoCatalogue()) {}
 
   /**
    * The carousel: plays each reconstruction through, then moves to the next.
@@ -41,7 +41,7 @@ export class HomePage implements SitePage {
    */
   script(language: SiteLanguage): string {
     const slides = JSON.stringify(this.catalogue.demos.map(demo => ({
-      src: demo.src,
+      src: demo.readingSrc ?? demo.observerSrc ?? demo.src,
       // The title is the way into the whole of it: its case where it has one, else the observation, as on the demos' own page.
       href: demoPlayUrl(demo),
       title: demo.title[language],

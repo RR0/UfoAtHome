@@ -90,12 +90,12 @@ describe("DemosPage", () => {
 })
 
 describe("demoPlayUrl", () => {
-  it("opens Mount Rainier on the Army Air Force's 60 m craft, not on the witness's specks", async () => {
+  it("uses the selected reading's event key and preserves the case controls", async () => {
     const { demoPlayUrl } = await import("../../site/content/DemoCatalogue.js")
-    const rainier = new DemoCatalogue().groups.flatMap(group => group.demos).find(demo => demo.id === "mont-rainier")!
+    const rainier = new DemoCatalogue(demo => ({ ...demo, openEvents: "reading-1" })).demos.find(demo => demo.id === "mont-rainier")!
     const url = new URL(demoPlayUrl(rainier), "https://ufoathome.org")
     expect(url.searchParams.get("file")).toBe("https://ufoathome.org/demo-data/case-mont-rainier.json")
-    expect(url.searchParams.get("events")).toBe("interpretation-mont-rainier-aaf")
+    expect(url.searchParams.get("events")).toBe("reading-1")
     expect(url.searchParams.get("timeline")).toBe("0")
   })
 })

@@ -1,0 +1,39 @@
+{
+  "id": "WashingtonCapitol",
+  "title": "Washington, 1952",
+  "time": "1952-07",
+  "summary": {
+    "fr": "Onze taches lumineuses orangées se détachent sur le ciel autour du dôme. Leur position et leur taille apparente sont estimées sur la photographie. La date précise, l’heure, le point de vue et les réglages de l’appareil sont supposés.",
+    "en": "Eleven orange lights appear in the sky around the dome. Their position and apparent size are estimated from the photograph. The exact date, time, viewpoint and camera settings are assumed.",
+    "it": "Undici macchie luminose arancioni si distinguono nel cielo attorno alla cupola. Posizione e dimensioni apparenti sono stimate dalla foto. La data precisa, l’ora, il punto di ripresa e le impostazioni della fotocamera sono ipotetici.",
+    "es": "Once manchas luminosas anaranjadas destacan en el cielo alrededor de la cúpula. Su posición y tamaño aparente se estiman a partir de la fotografía. La fecha exacta, la hora, el punto de vista y los ajustes de la cámara son supuestos."
+  },
+  "events": [
+    {
+      "type": "event",
+      "eventType": "sighting",
+      "id": "photo",
+      "time": "1952-07",
+      "title": {
+        "en": "The Capitol, July 1952",
+        "fr": "Le Capitole, juillet 1952",
+        "es": "El Capitolio, julio de 1952",
+        "it": "Il Campidoglio, luglio 1952"
+      },
+      "url": "observer-washington-capitol.json"
+    },
+    {
+      "type": "event",
+      "eventType": "sighting",
+      "id": "filter",
+      "interpretationOf": "photo",
+      "title": {
+        "fr": "Reflets des candélabres dans un filtre de l’objectif",
+        "en": "Lamp reflections in a lens filter",
+        "es": "Reflejos de las farolas en un filtro del objetivo",
+        "it": "Riflessi dei lampioni in un filtro dell’obiettivo"
+      },
+      "url": "sky-test-washington-capitol.json"
+    }
+  ]
+}
