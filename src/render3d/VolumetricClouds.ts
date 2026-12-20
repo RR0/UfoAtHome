@@ -290,6 +290,11 @@ vec2 clipLocal(vec3 dir, vec2 interval) {
 // full cloud, and past the rim it is nothing. The layer's deck carves the same rim out (see
 // holeCenter), so the two meet without summing.
 // fine: how the edges are carved, see carved below.
+#ifdef PROCEDURAL_DECK
+#define localSize vec3(0.0)
+#define holeCount 0
+#define lens 0.0
+#endif
 float densityAt(vec3 p, float fine, out float column) {
   column = 0.0;
   float alt = altitude(p);
@@ -977,6 +982,15 @@ export class VolumetricCloudLayer {
 
   update(layer: CloudLayer, eyeM: number, instance?: CloudInstance, holes: readonly CloudInstance[] = []): void {
     const u = this.uniforms
+    const march = this.picture.march
+    // Let the GPU remove per-sample ellipsoid, hole and lens calculations
+    // when the whole layer uses the same procedural density field.
+    const plain = !instance && holes.length === 0
+    if (plain !== (march.defines.PROCEDURAL_DECK !== undefined)) {
+      if (plain) march.defines.PROCEDURAL_DECK = 1
+      else delete march.defines.PROCEDURAL_DECK
+      march.needsUpdate = true
+    }
     u.localSize.value.set(instance?.widthM ?? 0, instance?.thicknessM ?? 0, instance?.depthM ?? 0)
     this.center.set(instance?.eastM ?? 0, instance ? instance.baseM + instance.thicknessM / 2 : 0, -(instance?.northM ?? 0))
     this.stands = instance !== undefined && cloudInstanceStands(instance)

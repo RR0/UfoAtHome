@@ -54,6 +54,32 @@ describe("EquidistantProjectionPass.faceRegions", () => {
     for (const side of [px!, nx!]) expect(side.width).toBeLessThan(600)
   })
 
+  it("covers the seams of pitched wide views without drawing a hidden hemisphere", () => {
+    const size = 1024, aspect = 16 / 9
+    for (const [field, pitch] of [[65, -12], [75, 20], [85, 38], [100, 50], [100, 85]]) {
+      const rotation = new Quaternion().setFromEuler(new Euler(pitch * Math.PI / 180, .6, 0, "YXZ"))
+      const cameras = faceCameras(rotation)
+      const kind = PictureMapping.eye(rotation)
+      const regions = EquidistantProjectionPass.faceRegions(cameras, rotation, field, aspect, size, kind)
+      if (field === 85) expect(regions.filter(r => r?.width === size && r.height === size).length).toBe(1)
+      for (let i = -65; i <= 65; i++) for (let j = -37; j <= 37; j++) {
+        const d = PictureMapping.direction(kind, i / 65, j / 37, field * Math.PI / 360, aspect)!
+        const ray = new Vector3(d.x, d.y, d.z).applyQuaternion(rotation)
+        for (const [index, camera] of cameras.entries()) {
+          const point = ray.clone().applyMatrix4(camera.matrixWorldInverse)
+          if (point.z >= 0) continue
+          point.applyMatrix4(camera.projectionMatrix)
+          if (Math.max(Math.abs(point.x), Math.abs(point.y)) > 1) continue
+          const x = (1 + point.x) * size / 2, y = (1 + point.y) * size / 2
+          const r = regions[index]
+          if (!r || x < r.x || x > r.x + r.width || y < r.y || y > r.y + r.height) {
+            throw new Error(`Missing face ${index} at ${field}°, pitch ${pitch}°, pixel ${x}, ${y}`)
+          }
+        }
+      }
+    }
+  })
+
   /*
    * three gives its cube cameras a NEGATIVE field, which turns each face's picture over: a region
    * found through an assumed +90° lands on the far side of its face, and the picture shows a band
@@ -129,13 +155,14 @@ describe("an eye on a flat display", () => {
   const rad = Math.PI / 180
   const eye = (pitch: number) => PictureMapping.eye(new Quaternion().setFromEuler(new Euler(pitch * rad, .62, 0, "YXZ")))
 
-  it("keeps a pitched horizon level without requiring the cube at 60 degrees", () => {
-    const aspect = 16 / 9, half = Math.PI / 6
-    for (const pitch of [-20, -8, 0, 8, 20]) {
-      const kind = eye(pitch)
-      expect(EquidistantProjectionPass.supports(60, aspect, kind)).toBe(true)
+  it("keeps a pitched horizon level in both single-source and wide cube views", () => {
+    const aspect = 16 / 9
+    for (const fov of [60, 75, 80, 85, 90, 100]) for (const pitch of [-50, -38, -27, -20, -8, 0, 8, 20, 27, 38, 50]) {
+      if (Math.abs(pitch) > fov / 2) continue
+      const kind = eye(pitch), half = fov * rad / 2
+      expect(EquidistantProjectionPass.supports(fov, aspect, kind)).toBe(fov === 60)
       for (const x of [-1, -.5, 0, .5, 1]) {
-        const d = PictureMapping.direction(kind, x, -pitch / 30, half, aspect)!
+        const d = PictureMapping.direction(kind, x, -pitch * rad / half, half, aspect)!
         expect(Math.atan2(d.y, -d.z) / rad).toBeCloseTo(-pitch, 9)
         expect(Math.asin(d.x)).toBeCloseTo(x * half * aspect, 9)
       }
@@ -154,9 +181,9 @@ describe("an eye on a flat display", () => {
   })
 
   it("preserves picks and fits the source throughout the transition to wide fields", () => {
-    for (const pitch of [-40, -19, 0, 12, 24, 90]) {
+    for (const pitch of [-50, -40, -19, 0, 12, 24, 39, 55, 90]) {
       const kind = eye(pitch)
-      for (const aspect of [9 / 16, 1, 16 / 9, 2.4]) for (const fov of [21, 45, 60, 63, 67, 72, 78, 85, 110]) {
+      for (const aspect of [9 / 16, 1, 16 / 9, 2.4]) for (const fov of [21, 45, 60, 63, 67, 72, 75, 78, 85, 92, 100, 110, 125]) {
         const half = fov * rad / 2
         const extent = PictureMapping.sourceTanHalfY(kind, fov, aspect)
         for (const x of [-1, -.72, 0, .35, 1]) for (const y of [-1, -.4, 0, .93, 1]) {

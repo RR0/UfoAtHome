@@ -273,6 +273,7 @@ export class EquidistantProjectionPass {
       beforeCube?.(false)
       return
     }
+    this.prepareWideZoom(renderer, fovDeg, aspect)
     this.material.uniforms.uHalfFovRad.value = ((fovDeg / 2) * Math.PI) / 180
     this.material.uniforms.uPictureProjection.value = PictureMapping.shaderCode(this.kind)
     this.material.uniforms.uSrcTanHalfFovY.value = this.sourceTanHalfFovY(fovDeg, aspect)
@@ -390,25 +391,29 @@ export class EquidistantProjectionPass {
     into?: UnfinishedFrame
   ): void {
     const fovRad = (fovDeg * Math.PI) / 180
+    // Round up so zooming does not reallocate every face at every frame.
+    // Keep at least the requested sampling density, including between steps.
     const face = Math.min(
       EquidistantProjectionPass.MAX_CUBE_FACE,
       renderer.capabilities.maxCubemapSize,
-      Math.max(256, Math.ceil(((this.height / fovRad) * Math.PI) / 2))
+      Math.max(256, 64 * Math.ceil(this.height * 90 / (64 * fovDeg)))
     )
     const options = { type: HalfFloatType, minFilter: LinearFilter, magFilter: LinearFilter, generateMipmaps: false }
     if (!this.cubeTarget || !this.cubeCamera || !this.cubeMaterial || !this.overlayCubeTarget) {
-      this.cubeTarget = new WebGLCubeRenderTarget(face, options)
-      this.overlayCubeTarget = new WebGLCubeRenderTarget(face, options)
+      this.cubeTarget = new WebGLCubeRenderTarget(face, { ...options, depthBuffer: false })
+      this.overlayCubeTarget = new WebGLCubeRenderTarget(overlays ? face : 1, options)
       this.cubeCamera = new CubeCamera(camera.near, camera.far, this.cubeTarget)
-      this.cubeMaterial = this.buildCubeMaterial(this.cubeTarget, this.overlayCubeTarget)
+      this.cubeMaterial ??= this.buildCubeMaterial()
+      this.cubeMaterial.uniforms.uCube.value = this.cubeTarget.texture
+      this.cubeMaterial.uniforms.uOverlayCube.value = this.overlayCubeTarget.texture
     } else if (this.cubeTarget.width !== face) {
       this.cubeTarget.setSize(face, face)
-      this.overlayCubeTarget.setSize(face, face)
     }
+    if (overlays && this.overlayCubeTarget.width !== face) this.overlayCubeTarget.setSize(face, face)
     // Each face drawn through a multisampled target of its own and copied in: a cube's faces cannot be multisampled, and drawn straight
     // into them the picture of every field over some 65° had no antialiasing at all. Far country seen from the air, its ridges and the
     // haze between them far finer than a pixel, came out in speckles under the horizon.
-    if (!this.faceTarget) this.faceTarget = new WebGLRenderTarget(face, face, { type: HalfFloatType, samples: EquidistantProjectionPass.SAMPLES })
+    if (!this.faceTarget) this.faceTarget = new WebGLRenderTarget(face, face, { type: HalfFloatType, samples: EquidistantProjectionPass.SAMPLES, resolveDepthBuffer: false })
     else if (this.faceTarget.width !== face) this.faceTarget.setSize(face, face)
     const cube = this.cubeCamera
     camera.updateMatrixWorld()
@@ -473,7 +478,7 @@ export class EquidistantProjectionPass {
     // Resampled into the targets first, not onto the canvas: what belongs on the FINISHED picture
     // rather than in the scene — the Sun's own dazzle, a screen-wide quad that cannot be drawn on six
     // faces — is added to the scene's there, as light, and the picture then finished once.
-    this.resample(renderer, quad, this.cubeMaterial, originalTarget, { scene: this.target, overlay: this.overlayTarget })
+    this.resample(renderer, quad, this.cubeMaterial, originalTarget, { scene: this.target, overlay: this.overlayTarget, single: true })
     renderer.setRenderTarget(this.target)
     afterResample?.()
     this.resample(renderer, quad, this.copyMaterial(), originalTarget, into)
@@ -484,8 +489,7 @@ export class EquidistantProjectionPass {
   private faceTarget?: WebGLRenderTarget
   private faceCopy?: ShaderMaterial
 
-  /** Copies the face just drawn into the cube's `index`th face, within the same scissor: as it is, its alpha (a lamp's mark) included. */
-  private copyFace(renderer: WebGLRenderer, index: number): void {
+  private faceCopyMaterial(): ShaderMaterial {
     this.faceCopy ??= new ShaderMaterial({
       uniforms: { uSource: { value: null as Texture | null } },
       vertexShader: `
@@ -507,10 +511,15 @@ export class EquidistantProjectionPass {
       depthTest: false,
       depthWrite: false
     })
-    this.faceCopy.uniforms.uSource.value = this.faceTarget!.texture
+    return this.faceCopy
+  }
+
+  private copyFace(renderer: WebGLRenderer, index: number): void {
+    const copy = this.faceCopyMaterial()
+    copy.uniforms.uSource.value = this.faceTarget!.texture
     const quad = this.quadScene.children[0] as Mesh
     const material = quad.material
-    quad.material = this.faceCopy
+    quad.material = copy
     renderer.setRenderTarget(this.cubeTarget!, index)
     const autoClear = renderer.autoClear
     renderer.autoClear = false
@@ -556,6 +565,31 @@ export class EquidistantProjectionPass {
       depthWrite: false
     })
     return this.copy
+  }
+
+  private lastField?: number
+
+  /** Start linking the wide shaders while a widening view still fits a single
+   * source. No cube textures are allocated until a frame actually needs them. */
+  private prepareWideZoom(renderer: WebGLRenderer, field: number, aspect: number): void {
+    const previous = this.lastField
+    this.lastField = field
+    if (this.cubeMaterial || previous === undefined || field <= previous ||
+      EquidistantProjectionPass.supports(field + 5, aspect, this.kind) ||
+      !renderer.extensions.has("KHR_parallel_shader_compile")) return
+    this.cubeMaterial = this.buildCubeMaterial()
+    const quad = this.quadScene.children[0] as Mesh
+    const saved = quad.material, target = renderer.getRenderTarget()
+    try {
+      for (const material of [this.copyMaterial(), this.cubeMaterial, this.faceCopyMaterial()]) {
+        quad.material = material
+        if (material !== this.copy) renderer.setRenderTarget(this.target)
+        renderer.compile(this.quadScene, this.quadCamera)
+      }
+    } finally {
+      quad.material = saved
+      renderer.setRenderTarget(target)
+    }
   }
 
   private readonly quaternionScratch = new Quaternion()
@@ -628,12 +662,33 @@ export class EquidistantProjectionPass {
     const reach = EquidistantProjectionPass.cornerHalfAngleDeg(fovDeg, aspect, kind)
     return bounds.map((bound, face) => {
       // A face the grid missed entirely may still hold a sliver of the picture between two samples:
-      // drawn whole when any of it is within reach of the axis, as before regions existed.
+      // keep the full fallback for projections without a continuous visible boundary.
       if (bound.minX > bound.maxX) {
-        return EquidistantProjectionPass.faceSeen(faceCameras[face], forward, reach) ? { x: 0, y: 0, width: faceSize, height: faceSize } : undefined
+        if (!EquidistantProjectionPass.faceSeen(faceCameras[face], forward, reach)) return undefined
+        if (typeof kind !== "object" || reach > 115) return { x: 0, y: 0, width: faceSize, height: faceSize }
+        // A face entered between samples must cross the picture boundary. Trace
+        // it more finely, retaining a band on both sides of each cube seam.
+        const steps = 4 * n
+        const pad = 0.06
+        for (let i = 0; i <= steps; i++) {
+          const t = 2 * i / steps - 1
+          for (let side = 0; side < 4; side++) {
+            const fixed = side % 2 ? 1 : -1
+            const ray = PictureMapping.direction(kind, side < 2 ? t : fixed, side < 2 ? fixed : t, halfFovRad, aspect)!
+            const local = direction.set(ray.x, ray.y, ray.z).applyQuaternion(rotation).transformDirection(inverses[face])
+            if (local.z >= 0) continue
+            const ndc = local.applyMatrix4(faceCameras[face].projectionMatrix)
+            if (Math.max(Math.abs(ndc.x), Math.abs(ndc.y)) > 1 + pad) continue
+            const x = (1 + ndc.x) * faceSize / 2, y = (1 + ndc.y) * faceSize / 2
+            bound.minX = Math.min(bound.minX, x)
+            bound.minY = Math.min(bound.minY, y)
+            bound.maxX = Math.max(bound.maxX, x)
+            bound.maxY = Math.max(bound.maxY, y)
+          }
+        }
+        if (bound.minX > bound.maxX) return undefined
+        bound.step = faceSize * pad
       }
-      // A face reached by a single sample has no neighbour to measure a step against: the whole
-      // face then, rather than a guess.
       const margin = bound.step > 0 ? bound.step + 2 : faceSize
       const x = Math.max(0, Math.floor(bound.minX - margin))
       const y = Math.max(0, Math.floor(bound.minY - margin))
@@ -666,12 +721,12 @@ export class EquidistantProjectionPass {
   private static readonly localScratch = new Vector3()
   private static readonly forwardScratch = new Vector3()
 
-  private buildCubeMaterial(target: WebGLCubeRenderTarget, overlay: WebGLCubeRenderTarget): ShaderMaterial {
+  private buildCubeMaterial(): ShaderMaterial {
     return new ShaderMaterial({
       uniforms: {
         ...EYE_UNIFORMS,
-        uCube: { value: target.texture },
-        uOverlayCube: { value: overlay.texture },
+        uCube: { value: null },
+        uOverlayCube: { value: null },
         uHalfFovRad: { value: 0.5236 },
         uAspect: { value: 1 },
         uPictureProjection: { value: 0 },
@@ -709,7 +764,7 @@ export class EquidistantProjectionPass {
             vec4 texel = textureCube(uCube, uCameraRotation * dir);
             scene = texel.rgb;
             lamp = lampOf(texel.a);
-            overlay = textureCube(uOverlayCube, uCameraRotation * dir);
+            if (uHasOverlay > 0.5) overlay = textureCube(uOverlayCube, uCameraRotation * dir);
           }
           ${FINISH_BY_MODE_GLSL}
         }

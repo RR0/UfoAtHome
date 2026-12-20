@@ -201,14 +201,19 @@ uniform sampler2D uOcclusion;`
     if (uOutputProjection > 1.5) {
       float k = eyeWeight(uOutputHalfFovRad, uOutputAspect);
       if (k > 0.0001) {
-        float pitch = k * (uOutputProjection - 2.0);
-        vec2 xy = viewDirection.xy * (sin(k * theta) / max(lateral, 1e-7));
-        float f = cos(k * theta);
-        float level = f * cos(pitch) - xy.y * sin(pitch);
-        float up = xy.y * cos(pitch) + f * sin(pitch);
+        float pitch = min(1.0, 2.0 * k) * (uOutputProjection - 3.0);
+        vec2 xy = vec2(viewDirection.x, viewDirection.y * cos(pitch) - viewDirection.z * sin(pitch));
+        float level = -viewDirection.z * cos(pitch) - viewDirection.y * sin(pitch);
+        if (k < 1.0) {
+          float r = length(xy);
+          float arc = k * atan(r, level);
+          xy *= r > 1e-7 ? sin(arc) / r : k;
+          level = cos(arc);
+        }
+        float up = xy.y;
         float parallel = length(vec2(xy.x, level));
         float u = atan(xy.x, level) * parallelScale(parallel);
-        float v = atan(up, parallel) * edgeScale(u) - pitch;
+        float v = atan(up, parallel) * edgeScale(u) - k * pitch;
         placed = vec2(u, v) / (k * uOutputHalfFovRad * vec2(uOutputAspect, 1.0));
       }
     } else if (uOutputProjection > 0.5) {

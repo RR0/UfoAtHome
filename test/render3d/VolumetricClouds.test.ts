@@ -11,6 +11,24 @@ beforeAll(() => { texture = createCloudNoise() })
 afterAll(() => texture.dispose())
 
 describe("curved cloud shell", () => {
+  it("uses the simpler shader only for decks without holes or individual clouds", () => {
+    const deck = new VolumetricCloudLayer(texture, 10000)
+    const march = (deck.mesh.userData.cloudPicture as CloudPicture).march
+    const cloud = { id: "mass", eastM: 0, northM: 0, baseM: 1500, thicknessM: 800, widthM: 1000, depthM: 1000, rotationDeg: 0, density: 1 }
+    deck.update(layer, 2)
+    expect(march.defines.PROCEDURAL_DECK).toBe(1)
+    const version = march.version
+    deck.update(layer, 3)
+    expect(march.version).toBe(version)
+    deck.update(layer, 2, undefined, [cloud])
+    expect(march.defines.PROCEDURAL_DECK).toBeUndefined()
+    deck.update(layer, 2, cloud)
+    expect(march.defines.PROCEDURAL_DECK).toBeUndefined()
+    deck.update(layer, 2)
+    expect(march.defines.PROCEDURAL_DECK).toBe(1)
+    deck.dispose()
+  })
+
   it("intersects the base and top vertically", () => {
     const [near, far] = cloudRayInterval(1, 2, 1500, 800)!
     expect(near).toBeCloseTo(1498)

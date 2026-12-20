@@ -18,20 +18,22 @@ export class PictureMapping {
    * poles, where longitude ceases to be defined and the horizon is out of frame. */
   static eye(q: {x: number, y: number, z: number, w: number}): { pitchRad: number } {
     const pitch = Math.asin(Math.max(-1, Math.min(1, 2 * (q.w * q.x - q.y * q.z))))
-    const t = Math.max(0, Math.min(1, (Math.abs(pitch) * 180 / Math.PI - 20) / 26))
+    const t = Math.max(0, Math.min(1, (Math.abs(pitch) * 180 / Math.PI - 50) / 25))
     return { pitchRad: pitch * (1 - t * t * (3 - 2 * t)) }
   }
 
-  /** For very wide fields map a smaller field, then restore its angular radius.
-   * In the limit this gives the original radial map, including behind the eye. */
+  /** Compress angular distances about the horizon BEFORE tilting back to
+   * camera space. This keeps latitude zero on one row even when the field
+   * contains the zenith. Limit the scaled latitude in tall frames too.
+   * Beyond a hemisphere the correction fades to the original radial map. */
   static eyeWeight(half: number, aspect: number): number {
-    const t = Math.max(0, Math.min(1, (80 - half * Math.hypot(aspect, 1) * 180 / Math.PI) / 18))
+    const t = Math.max(0, Math.min(1, (136 - half * Math.max(Math.hypot(aspect, 1), 2.0) * 180 / Math.PI) / 66))
     return t * t * (3 - 2 * t)
   }
 
-  /** 0 radial, 1 cylindrical, 2 plus the signed tilt (under half a radian) for an eye. */
+  /** 0 radial, 1 cylindrical, 3 plus the signed tilt (under one radian) for an eye. */
   static shaderCode(kind: ResampledKind): number {
-    return kind === "cylindrical" ? 1 : kind === "equidistant" ? 0 : 2 + kind.pitchRad
+    return kind === "cylindrical" ? 1 : kind === "equidistant" ? 0 : 3 + kind.pitchRad
   }
 
   // Horizontal scale between uniform longitude and true parallel length. A small
@@ -55,20 +57,18 @@ export class PictureMapping {
     if (typeof kind === "object") {
       const k = this.eyeWeight(halfFovRad, aspect)
       if (k > 0.0001) {
-        const pitch = k * kind.pitchRad
+        const pitch = Math.min(1, 2 * k) * kind.pitchRad
         const u = ax * k
-        const lat = (ay * k + pitch) / (1 + this.EDGE * u ** 4)
+        const lat = (ay + pitch) * k / (1 + this.EDGE * u ** 4)
         const parallel = Math.cos(lat)
         const lon = u / (1 - this.PARALLEL * (1 - parallel))
         const x = parallel * Math.sin(lon), f = parallel * Math.cos(lon), up = Math.sin(lat)
-        const y = up * Math.cos(pitch) - f * Math.sin(pitch)
-        const z = -f * Math.cos(pitch) - up * Math.sin(pitch)
-        if (k === 1) return { x, y, z }
-        const radius = Math.hypot(x, y)
-        if (!radius) return { x: 0, y: 0, z: -1 }
-        const theta = Math.atan2(radius, -z) / k
-        const scale = Math.sin(theta) / radius
-        return { x: x * scale, y: y * scale, z: -Math.cos(theta) }
+        const radius = Math.hypot(x, up)
+        const theta = k === 1 ? 0 : Math.atan2(radius, f) / k
+        const scale = k === 1 ? 1 : radius > 1e-9 ? Math.sin(theta) / radius : 1 / k
+        const front = k === 1 ? f : Math.cos(theta)
+        return { x: x * scale, y: up * scale * Math.cos(pitch) - front * Math.sin(pitch),
+          z: -front * Math.cos(pitch) - up * scale * Math.sin(pitch) }
       }
     }
     const theta = Math.hypot(ax, ay)
@@ -92,14 +92,17 @@ export class PictureMapping {
     if (typeof kind === "object") {
       const k = this.eyeWeight(halfFovRad, aspect)
       if (k > 0.0001) {
-        const pitch = k * kind.pitchRad
-        const scale = sin > 1e-9 ? Math.sin(k * theta) / (length * sin) : k / length
-        const x = direction.x * scale, y = direction.y * scale, f = Math.cos(k * theta)
-        const level = f * Math.cos(pitch) - y * Math.sin(pitch)
-        const up = y * Math.cos(pitch) + f * Math.sin(pitch)
+        const pitch = Math.min(1, 2 * k) * kind.pitchRad
+        const straight = (-direction.z * Math.cos(pitch) - direction.y * Math.sin(pitch)) / length
+        const height = (direction.y * Math.cos(pitch) - direction.z * Math.sin(pitch)) / length
+        const side = direction.x / length
+        const radius = Math.hypot(side, height)
+        const arc = k === 1 ? 0 : k * Math.atan2(radius, straight)
+        const scale = k === 1 ? 1 : radius > 1e-9 ? Math.sin(arc) / radius : k
+        const x = side * scale, up = height * scale, level = k === 1 ? straight : Math.cos(arc)
         const parallel = Math.hypot(x, level)
         const u = Math.atan2(x, level) * (1 - this.PARALLEL * (1 - parallel))
-        const v = Math.atan2(up, parallel) * (1 + this.EDGE * u ** 4) - pitch
+        const v = Math.atan2(up, parallel) * (1 + this.EDGE * u ** 4) - k * pitch
         return { ndcX: u / (k * aspect * halfFovRad), ndcY: v / (k * halfFovRad) }
       }
     }
@@ -158,7 +161,7 @@ export class PictureMapping {
 
   static readonly EYE_GLSL = `
 float eyeWeight(float halfField, float aspect) {
-  return smoothstep(0.0, 18.0, 80.0 - degrees(halfField * length(vec2(aspect, 1.0))));
+  return smoothstep(0.0, 66.0, 136.0 - degrees(halfField * max(length(vec2(aspect, 1.0)), 2.0)));
 }
 float parallelScale(float radius) { return 1.0 - ${this.PARALLEL} * (1.0 - radius); }
 float edgeScale(float u) { return 1.0 + ${this.EDGE} * u * u * u * u; }
@@ -171,18 +174,17 @@ vec3 pictureDirection(vec2 ndc, float halfFovRad, float aspect, float projection
   if (projection > 1.5) {
     float k = eyeWeight(halfFovRad, aspect);
     if (k > 0.0001) {
-      float pitch = k * (projection - 2.0);
+      float pitch = min(1.0, 2.0 * k) * (projection - 3.0);
       float u = k * angle.x;
-      float lat = (k * angle.y + pitch) / edgeScale(u);
+      float lat = k * (angle.y + pitch) / edgeScale(u);
       float lon = u / parallelScale(cos(lat));
-      float f = cos(lat) * cos(lon);
-      vec3 d = vec3(cos(lat) * sin(lon), sin(lat) * cos(pitch) - f * sin(pitch),
-                    -f * cos(pitch) - sin(lat) * sin(pitch));
-      if (k == 1.0) return d;
-      float r = length(d.xy);
-      if (r < 1e-7) return normalize(vec3(angle, -1.0));
-      float theta = atan(r, -d.z) / k;
-      return vec3(d.xy * (sin(theta) / r), -cos(theta));
+      vec3 d = vec3(cos(lat) * sin(lon), sin(lat), -cos(lat) * cos(lon));
+      if (k < 1.0) {
+        float r = length(d.xy);
+        float theta = atan(r, -d.z) / k;
+        d = vec3(d.xy * (r > 1e-7 ? sin(theta) / r : 1.0 / k), -cos(theta));
+      }
+      return vec3(d.x, d.y * cos(pitch) + d.z * sin(pitch), d.z * cos(pitch) - d.y * sin(pitch));
     }
   } else if (projection > 0.5) {
     float tanHalf = tan(halfFovRad);
