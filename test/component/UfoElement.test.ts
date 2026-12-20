@@ -1079,12 +1079,13 @@ describe("UfoElement", () => {
 
   describe("inspecting the scene from the witness's place (issue 2)", () => {
     /** What a scene lends the inspection: its turn is the player's own (see SceneElement.setLookOffset). */
-    function lend(element: UfoElement, unclipped: boolean[] = []) {
+    function lend(element: UfoElement, unclipped: boolean[] = [], inspections: boolean[] = []) {
       element.inspectionScene = {
         setLookOffset: (yawDeg, pitchDeg) => element.setLookOffset(yawDeg, pitchDeg),
         horizonPointAt: () => undefined,
         directionAt: () => ({ x: 0, y: 0, z: -1 }),
         compassPoint: () => "N",
+        setInspecting: value => inspections.push(value),
         setUnclipped: value => unclipped.push(value)
       }
     }
@@ -1124,16 +1125,36 @@ describe("UfoElement", () => {
     it("goes back to the witness's own look on Escape, and on playing", async () => {
       const element = await mount()
       element.sightingData = posedSighting()
-      lend(element)
+      const inspections: boolean[] = []
+      lend(element, [], inspections)
+      expect(inspections).toEqual([])
       await element.toggleInspection()
+      expect(inspections).toEqual([true])
       element.setLookOffset(30, 10)
       document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }))
       expect(element.inspecting).toBe(false)
       expect(element.frameShiftPx).toEqual({ x: 0, y: 0 })
+      expect(inspections).toEqual([true, false])
       await element.toggleInspection()
       element.togglePlayPause()
       expect(element.inspecting).toBe(false)
       expect(element.playbackState).toBe("playing")
+      expect(inspections).toEqual([true, false, true, false])
+    })
+
+    it("leaves the objective view when playback starts after a load or the player is removed", async () => {
+      const element = await mount()
+      element.sightingData = posedSighting()
+      const inspections: boolean[] = []
+      lend(element, [], inspections)
+      await element.toggleInspection()
+      element.holdClock(true)
+      element.play()
+      element.holdClock(false)
+      expect(element.inspecting).toBe(false)
+      await element.toggleInspection()
+      element.remove()
+      expect(inspections).toEqual([true, false, true, false])
     })
 
     it("shows the picture without what its exposure burns out while Shift is held, never once it is let go or the inspection left", async () => {

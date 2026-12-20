@@ -8,6 +8,8 @@ export interface PreviewableScene extends HTMLElement {
   interpretation: InterpretationJson | undefined
   compareAccount: boolean
   accountInTheRound: boolean
+  readonly objectiveView: boolean
+  set editing(active: boolean)
   /** Puts the scene at that instant of the recording. */
   showAt(t: number): void
   /** Draws the scene into the canvas if a frame could be drawn since it last was told an instant;
@@ -91,6 +93,7 @@ export class SeekPreview {
         // has to show the world the reader is looking at.
         if (scene.interpretation !== this.source.interpretation) scene.interpretation = this.source.interpretation
         if (scene.compareAccount !== this.source.compareAccount) scene.compareAccount = this.source.compareAccount
+        if (scene.objectiveView !== this.source.objectiveView) scene.editing = this.source.objectiveView
         scene.showAt(t)
         for (let frames = 0; frames < SeekPreview.PATIENCE_FRAMES && !this.wanted && !this.disposed; frames++) {
           await new Promise<void>(resolve => requestAnimationFrame(() => resolve()))

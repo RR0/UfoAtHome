@@ -1470,6 +1470,7 @@ export class SightingEditorElement extends HTMLElement {
     // The editor draws the angles it edits, never a observer's bodies over them — see
     // SceneElement.accountInTheRound.
     this.sceneElement.accountInTheRound = false
+    this.sceneElement.editing = true
     this.ufoElement = this.sceneElement.ufoElement
     // What is drawn here is stored in the instrument's own frame: never widened to the screen (see UfoElement.fillsScreen).
     this.ufoElement.fillsScreen = false

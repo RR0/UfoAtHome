@@ -1,3 +1,4 @@
+import { PeripheralVisionPass } from "./PeripheralVisionPass.js"
 import {
   HalfFloatType, Mesh, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, WebGLRenderTarget,
   type Camera, type WebGLRenderer
@@ -31,7 +32,7 @@ export class FinishPass {
     this.overlay = new WebGLRenderTarget(Math.max(1, width), Math.max(1, height), options)
     this.material = new ShaderMaterial({
       uniforms: {
-        ...EYE_UNIFORMS, uSource: { value: this.scene.texture }, uOverlay: { value: this.overlay.texture }, uMode: { value: FinishMode.Finished } },
+        ...EYE_UNIFORMS, ...PeripheralVisionPass.uniforms, uSource: { value: this.scene.texture }, uOverlay: { value: this.overlay.texture }, uMode: { value: FinishMode.Finished } },
       vertexShader: `
         varying vec2 vUv;
         void main() {
@@ -42,6 +43,8 @@ export class FinishPass {
       fragmentShader: `
         precision highp float;
         ${FINISH_GLSL}
+        ${PeripheralVisionPass.GLSL}
+        ${PeripheralVisionPass.DIRECTION}
         uniform sampler2D uSource;
         uniform sampler2D uOverlay;
         uniform float uMode;
@@ -51,6 +54,7 @@ export class FinishPass {
           vec3 scene = texel.rgb;
           float lamp = lampOf(texel.a);
           vec4 overlay = texture2D(uOverlay, vUv);
+          if (uVisualPower > 0.0) peripheralVision(visualRay(vUv), vUv, uSource, uOverlay, scene, overlay);
           ${FINISH_BY_MODE_GLSL}
         }
       `,

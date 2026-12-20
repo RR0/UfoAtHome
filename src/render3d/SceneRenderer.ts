@@ -135,6 +135,7 @@ import { LampColour } from "./LampColour.js"
 import type { CloudUniforms } from "./CloudSystem.js"
 import { CloudField } from "./CloudSystem.js"
 import { buildLensFlare } from "./LensFlareEffect.js"
+import { PeripheralVisionPass } from "./PeripheralVisionPass.js"
 import { EquidistantProjectionPass } from "./EquidistantProjectionPass.js"
 import { VolumetricCloudLayer } from "./VolumetricClouds.js"
 import type { PointLayerHost } from "./PointLayerPass.js"
@@ -1145,6 +1146,24 @@ export class SceneRenderer {
   /** Built on first equidistant frame and kept — a render target is not worth allocating for a
    * recording made through a lens, which is most of them once real photographs are in. */
   private equidistantPass?: EquidistantProjectionPass
+  private instrument: Instrument = Instruments.default
+  private objective = false
+
+  private get witnessVision(): boolean {
+    return !this.objective && !this.medium && Instruments.isVisual(this.instrument)
+  }
+
+  /** Editors and inspections suspend witness vision. A device keeps its own optics and exposure. */
+  get objectiveView(): boolean {
+    return this.objective
+  }
+
+  set objectiveView(active: boolean) {
+    if (this.objective === active) return
+    this.objective = active
+    this.render()
+  }
+
   /** Built the first time a lens is stopped somewhere that actually blurs something — see
    * setLensOptics. An eye never builds one. */
   private depthOfFieldPass?: DepthOfFieldPass
@@ -4509,7 +4528,7 @@ export class SceneRenderer {
     const medium = this.medium
     const relativeScale = Math.max(this.relativeScale, 1e-30)
     // The observer's own vision bends what an eye receives, never what a film records.
-    const perception = medium ? Perceptions.NONE : (this.perception ?? Perceptions.NONE)
+    const perception = !this.witnessVision ? Perceptions.NONE : (this.perception ?? Perceptions.NONE)
     EYE_UNIFORMS.uColorVision.value.set(...(perception.colorMatrix as [number, number, number, number, number, number, number, number, number]))
     EYE_UNIFORMS.uContrast.value = perception.contrastGain
     if (!medium) {
@@ -6130,6 +6149,7 @@ export class SceneRenderer {
    * every observer through a camera lens, which this class already stopped making.
    */
   setInstrument(instrument: Instrument, fNumber?: number): void {
+    this.instrument = instrument
     this.projectionKind = instrument.projection
     this.grain = instrument.detailUm !== undefined && instrument.frame
       ? { detailUm: instrument.detailUm, frameHeightMm: instrument.frame.heightMm }
@@ -6897,7 +6917,7 @@ export class SceneRenderer {
    */
   private bleachRetina(): void {
     EYE_UNIFORMS.uRetinaOn.value = 0
-    if (this.medium) return
+    if (!this.witnessVision) return
     const sources: BleachingSource[] = []
     for (const emitter of this.emitterLights.farEmitters) {
       const point = this.screenPointOf(emitter.direction)
@@ -6969,7 +6989,7 @@ export class SceneRenderer {
   /** Whether the eye's afterimage (see RetinalBleaching) darkens a point of the picture enough to be seen: a tenth or more of the pigment
    * gone. Never through a camera, which has none. */
   pickAfterimageAt(ndcX: number, ndcY: number): boolean {
-    return !this.medium && this.retina !== undefined && this.retina.any && this.retina.leftAt(ndcX, ndcY) < SceneRenderer.AFTERIMAGE_SEEN_BELOW
+    return this.witnessVision && this.retina !== undefined && this.retina.any && this.retina.leftAt(ndcX, ndcY) < SceneRenderer.AFTERIMAGE_SEEN_BELOW
   }
 
   /** The share of pigment left under which an afterimage is named on the picture: see pickAfterimageAt. */
@@ -7150,7 +7170,7 @@ export class SceneRenderer {
     const halfY = sourceFov && pass?.kind === "equidistant" && this.camera.zoom === 1 && !this.camera.view?.enabled && !this.camera.filmOffset
       ? this.camera.fov * Math.PI / 360 + 4 * Math.tan(sourceFov * Math.PI / 360) / Math.max(1, this.renderer.domElement.height)
       : 0
-    this.withTrees(() => {
+    const draw = () => this.withTrees(() => {
       if (!pass) {
         this.updateLensFlarePosition()
         const blur = this.usableDepthOfFieldPass()
@@ -7177,6 +7197,14 @@ export class SceneRenderer {
         this.pointLayerHost
       )
     }, halfY)
+    const power = !target && this.witnessVision ? PeripheralVisionPass.power(this.instrument, this.camera.fov) : 0
+    if (!power) return draw()
+    PeripheralVisionPass.begin(this.camera, pass?.kind ?? "rectilinear", power, this.lastAim, EYE_UNIFORMS.uRodShare.value)
+    try {
+      draw()
+    } finally {
+      PeripheralVisionPass.end()
+    }
   }
 
   private withTrees(draw: () => void, halfY = 0): void {
@@ -7762,7 +7790,7 @@ export class SceneRenderer {
    * to an eye looking out past it. Moon & Spencer (1944): D = 4.9 − 3 tanh(0.4 log₁₀ L) mm; the reduced eye's 17 mm.
    */
   private eyeOptics(): { focalLengthMm: number; fNumber: number; focusDistance: number; frameHeightMm: number } | undefined {
-    if (!this.eyeAsLens) return undefined
+    if (this.objective || !this.eyeAsLens) return undefined
     const adapted = Math.max(1e-6, this.scatteredSky?.sceneAdaptation ?? 1000)
     const pupilMm = 4.9 - 3 * Math.tanh(0.4 * Math.log10(adapted))
     const focalLengthMm = SceneRenderer.EYE_FOCAL_MM
@@ -7795,6 +7823,7 @@ export class SceneRenderer {
       this.depthOfFieldPass = new DepthOfFieldPass(width, height)
     }
     this.depthOfFieldPass.resize(width, height)
+    this.depthOfFieldPass.sharpness.set(this.instrument, this.lensOptics, height)
     this.depthOfFieldPass.setLens(optics.focalLengthMm, optics.fNumber, optics.focusDistance, optics.frameHeightMm)
     this.depthOfFieldPass.setAir(this.weather.visibilityKm !== undefined ? this.weather.visibilityKm * 1000 : undefined, this.camera.fov)
     return this.depthOfFieldPass
@@ -7977,6 +8006,7 @@ export class SceneRenderer {
     const size = this.renderer.getDrawingBufferSize(new Vector2())
     if (!this.equidistantPass) this.equidistantPass = new EquidistantProjectionPass(size.x, size.y)
     else this.equidistantPass.resize(size.x, size.y)
+    this.equidistantPass.sharpness.set(this.instrument, this.lensOptics, size.y)
     this.equidistantPass.kind = this.projectionKind === "cylindrical" ? "cylindrical" : "equidistant"
     return this.equidistantPass
   }

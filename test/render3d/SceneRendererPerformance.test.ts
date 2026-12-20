@@ -1,3 +1,4 @@
+import { Instruments } from "../../src/engine/instrument/Instrument.js"
 import { GroundCover } from "../../src/render3d/terrain/TerrainSurfaceDetail.js"
 import { describe, expect, it, vi } from "vitest"
 import { BoxGeometry, BufferGeometry, DirectionalLight, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, MeshLambertMaterial, Object3D, PerspectiveCamera, Raycaster, Sprite, Vector3 } from "three"
@@ -15,6 +16,7 @@ const SceneRendererTesting = SceneRenderer as unknown as { onlyMoved(previous: u
 // Exercise the CPU scene updates without constructing a WebGL context.
 function renderer() {
   return Object.assign(Object.create(SceneRenderer.prototype), {
+    instrument: Instruments.default, objective: false,
     cloudRendering: "surface", weather: { cloudCover: 0.3, cloudDarkness: 0.2, highCloudCover: 0.1 },
     observerElevationM: 0, cloudFieldOffset: new Vector3(), celestialGroup: new Group(),
     camera: new PerspectiveCamera(), scene: new Group(), decorGroups: new Map(), lampNudges: new Map(), decorPresence: new Map(), decorSunlight: new Map(), pendingTrafficModels: new Map(), skyEventLayers: new Map(), sceneSunBeam: [0, 0, 0], groundRadius: 1000,
@@ -38,6 +40,25 @@ function renderer() {
 }
 
 describe("scene playback resource reuse", () => {
+  it("uses the current instrument and restores the visual model on leaving the objective view", () => {
+    const r = renderer()
+    r.render = vi.fn()
+    expect(r.witnessVision).toBe(true)
+    r.objectiveView = true
+    expect(r.witnessVision).toBe(false)
+    r.setInstrument(Instruments.byId("binoculars-zeiss-6x30"))
+    expect(r.witnessVision).toBe(false)
+    r.objectiveView = false
+    expect(r.witnessVision).toBe(true)
+    r.setInstrument(Instruments.byId("rectilinear-lens"))
+    expect(r.witnessVision).toBe(false)
+    r.objectiveView = true
+    r.objectiveView = false
+    expect(r.witnessVision).toBe(false)
+    r.setInstrument(Instruments.default)
+    expect(r.witnessVision).toBe(true)
+  })
+
   it("only updates the ground uniform while snow settles during playback", () => {
     const r = renderer()
     const cover = r.groundCover

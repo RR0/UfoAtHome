@@ -251,6 +251,12 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
     <p>With the time bar focused, the keys work as on a video site: <kbd>←</kbd> goes back 5 s,
       <kbd>→</kbd> forward 5 s, and <kbd>Space</kbd> plays or pauses. Playing or pausing, from a key, the button or a
       click on the picture, shows its sign for a moment in the middle of the picture.</p>
+    <p>For a visual observation, fine details and small colour differences soften with angular distance from the witness's
+      recorded gaze. A faint star may be easier to see just off centre at night. This approximation also applies through binoculars
+      or a telescope. The <strong>objective view</strong> is only active during inspection or while paused in the editor.
+      Playback in the editor restores the witness’s vision. Cameras keep their own optics.</p>
+    <p>For lenses with a profile, sharpness falls towards the edges of the frame, including in the objective view. The amount
+      is estimated from the lens, zoom setting and aperture. A camera body alone gives no basis for adding this effect.</p>
     <p id="inspecting">To look further than the witness's own look, the <strong>magnifier</strong> among the controls pauses the
       reconstruction and enters an inspection, from the witness's place: a drag turns the view in any direction, the wheel, a pinch or the
       <kbd>+</kbd> and <kbd>−</kbd> keys zoom in around the point under the pointer, down to one degree of field. The heading, the horizon
@@ -347,6 +353,13 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
       <kbd>←</kbd> recule de 5 s, <kbd>→</kbd> avance de 5 s, et <kbd>Espace</kbd> lance ou met en
       pause. Chaque lancement ou mise en pause, au clavier, au bouton ou d'un clic sur l'image,
       affiche brièvement son symbole au centre de l'image.</p>
+    <p>Lors d'une observation visuelle, les détails fins et les petites différences de couleur s'estompent à mesure qu'on s'écarte
+      de la direction du regard indiquée dans le récit. La nuit, une étoile faible peut être plus visible juste à côté du point fixé.
+      Cette simulation approximative vaut aussi pour les jumelles et les télescopes. La <strong>vue objective</strong> suspend ces effets
+      uniquement en inspection ou dans l’éditeur à l’arrêt ou en pause. La lecture dans l’éditeur rétablit la vision du témoin.
+      Les appareils de prise de vue conservent leur propre optique.</p>
+    <p>Pour les objectifs dotés d’un profil, le piqué diminue vers les bords de l’image, même en vue objective. Cette perte
+      est estimée selon l’objectif, la focale et l’ouverture. Si seul le boîtier est connu, cet effet reste désactivé.</p>
     <p id="inspecting">Pour regarder au-delà du regard du témoin, la <strong>loupe</strong>, parmi les commandes, met la reconstitution
       en pause et ouvre une inspection depuis la place du témoin : un glissé tourne la vue dans toutes les directions, la molette, un
       pincement ou les touches <kbd>+</kbd> et <kbd>−</kbd> zooment autour du point sous le pointeur, jusqu'à un degré de champ. L'orientation,
@@ -442,6 +455,12 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
     <p>Con la barra de tiempo enfocada, las teclas funcionan como en un sitio de vídeos: <kbd>←</kbd> retrocede 5 s,
       <kbd>→</kbd> avanza 5 s y <kbd>Espacio</kbd> reproduce o pausa. Reproducir o pausar, con una tecla, con el botón o con un
       clic en la imagen, muestra su símbolo un instante en el centro de la imagen.</p>
+    <p>En una observación visual, los detalles finos y las pequeñas diferencias de color se atenúan al alejarse de la dirección
+      de la mirada indicada en el relato. De noche, una estrella tenue puede verse mejor al mirar un poco a su lado. Esta aproximación
+      también se aplica a los prismáticos y telescopios. La <strong>vista objetiva</strong> solo se activa durante la inspección o con la reproducción detenida
+      en el editor. Al reproducir la escena en el editor se recupera la visión del testigo. Las cámaras conservan su propia óptica.</p>
+    <p>Si el objetivo tiene un perfil, la nitidez disminuye hacia los bordes incluso en la vista objetiva. La pérdida se estima
+      según el objetivo, la distancia focal y la apertura. Si solo se conoce el cuerpo de la cámara, el efecto queda desactivado.</p>
     <p id="inspecting">Para mirar más allá de la mirada del testigo, la <strong>lupa</strong>, entre los controles, pausa la reconstrucción
       y abre una inspección desde el lugar del testigo: arrastrar gira la vista en cualquier dirección, la rueda, un pellizco o las teclas
       <kbd>+</kbd> y <kbd>−</kbd> amplían alrededor del punto bajo el puntero, hasta un grado de campo. El rumbo, el horizonte con su
@@ -536,6 +555,12 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
     <p>Con la barra del tempo attiva, i tasti funzionano come su un sito di video: <kbd>←</kbd> torna indietro di 5 s,
       <kbd>→</kbd> va avanti di 5 s e <kbd>Spazio</kbd> avvia o mette in pausa. Avviare o mettere in pausa, con un tasto, con il pulsante o con un
       clic sull'immagine, ne mostra il simbolo per un istante al centro dell'immagine.</p>
+    <p>In un'osservazione visiva i dettagli fini e le piccole differenze di colore si attenuano allontanandosi dalla direzione
+      dello sguardo indicata nel racconto. Di notte una stella debole può vedersi meglio guardando appena di lato. Questa
+      approssimazione vale anche per binocoli e telescopi. La <strong>vista oggettiva</strong> si attiva solo durante l’ispezione o a riproduzione ferma
+      nell’editor. La riproduzione nell’editor ripristina la visione del testimone. Le fotocamere mantengono la propria ottica.</p>
+    <p>Per gli obiettivi con un profilo, la nitidezza diminuisce verso i bordi anche nella vista oggettiva. La perdita è stimata
+      in base all’obiettivo, alla focale e all’apertura. Se si conosce solo il corpo macchina, l’effetto resta disattivato.</p>
     <p id="inspecting">Per guardare oltre lo sguardo del testimone, la <strong>lente</strong>, tra i comandi, mette in pausa la ricostruzione
       e apre un'ispezione dal posto del testimone: trascinare gira la vista in ogni direzione, la rotella, un pizzico o i tasti
       <kbd>+</kbd> e <kbd>−</kbd> ingrandiscono attorno al punto sotto il puntatore, fino a un grado di campo. La direzione, l'orizzonte con

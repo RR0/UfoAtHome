@@ -189,6 +189,10 @@ export interface Instrument {
    * back to the shape this project draws its own scene in (see Instruments.UNAIDED_ASPECT).
    */
   frame?: InstrumentFrame
+  /** ASSUMED additional per-axis spread (sigma, µm) at the image corner at full aperture.
+   * For a zoom, values at the short end, midpoint and long end. See LensSharpness.
+   * No profile for an unknown lens (including a body alone), eyes or thermal imagers. */
+  cornerSigmaUm?: number | readonly [number, number, number]
   /**
    * The widest it takes in at once, degrees, where that is known and wider than any picture drawn of it: what a picture widened to a
    * screen may show and never more (see UfoElement.displayFrameSizePx).
@@ -337,6 +341,7 @@ export const INSTRUMENTS: Instrument[] = [
     // works from (Condon's plates are 800 x 645 pixels, so 74 x 60 mm), the negative having been
     // cut narrower than the 6 x 9 the maker gave: 41 degrees across rather than 48.
     id: "roamer-1-120",
+    cornerSigmaUm: 58,
     filmFormat: "120",
     category: "camera",
     name: "Roamer 1, 120 film",
@@ -360,6 +365,7 @@ export const INSTRUMENTS: Instrument[] = [
     // Anastigmat Special, whose Kodamatic shutter went from a tenth to a two-hundredth of a second: Hart's tenth was its slowest. A 35 mm
     // negative, 36 x 24 mm. The film he was loaded with is not said: a black and white of the time, Plus-X or Super-XX, ASSUMED at ISO 100.
     id: "kodak-35",
+    cornerSigmaUm: 14,
     filmFormat: "135",
     category: "camera",
     name: "Kodak 35, 50 mm f/3.5",
@@ -378,7 +384,10 @@ export const INSTRUMENTS: Instrument[] = [
     // format is not decoration: the same sighting photographed on 126 film comes back in a frame
     // that is neither the scene's 16:9 nor a phone's tall rectangle. 28 x 28 mm of image behind a
     // 43 mm lens (the Instamatic 100's own), so 36 degrees of field each way.
+    // Simple fixed lens, hence a larger estimated spread than a corrected prime.
+    // https://collection.sciencemuseumgroup.org.uk/objects/co8207734/kodak-instamatic-100-camera
     id: "instamatic-126",
+    cornerSigmaUm: 32,
     filmFormat: "126",
     category: "camera",
     name: "Instamatic, 126 film",
@@ -404,6 +413,7 @@ export const INSTRUMENTS: Instrument[] = [
     // body, giving the narrow 27-degree vertical field that is why a photographed light so often
     // has nothing recognisable beside it in the frame.
     id: "slr-35mm-50",
+    cornerSigmaUm: 9,
     filmFormat: "135",
     category: "camera",
     name: "35 mm SLR, 50 mm lens",
@@ -435,6 +445,7 @@ export const INSTRUMENTS: Instrument[] = [
     // A cinema camera of the 1970s, as television shows it (see FilmPrints.BROADCAST_35MM): what aerial and documentary films reach us as.
     // A shutter of 180 degrees at 24 frames a second, and a 4:3 frame, since a broadcast shows no more. The lens is whatever a recording states.
     id: "cine-35mm-broadcast",
+    cornerSigmaUm: [10, 7, 11],
     filmFormat: "35mm-cine",
     category: "camera",
     name: "35 mm film camera, seen on television",
@@ -455,6 +466,7 @@ export const INSTRUMENTS: Instrument[] = [
     // the reason a distant aircraft can fill a frame — and the reason a hand-held shot at 210 mm
     // shakes.
     id: "slr-35mm-zoom",
+    cornerSigmaUm: [14, 10, 16],
     filmFormat: "135",
     category: "camera",
     name: "35 mm SLR, 70-210 mm zoom",
@@ -478,6 +490,7 @@ export const INSTRUMENTS: Instrument[] = [
     // A modern phone's main camera, landscape: about 7.6 x 5.7 mm of sensor behind a 5.7 mm lens —
     // the "26 mm equivalent" everybody quotes, which is 67 degrees across.
     id: "phone-landscape",
+    cornerSigmaUm: 1.4,
     category: "phone",
     name: "Phone, held sideways",
     projection: "rectilinear",
@@ -511,6 +524,7 @@ export const INSTRUMENTS: Instrument[] = [
     // wide — 67 degrees up and down against 53 across — and a observer who filmed a light rising had
     // rather more sky above it and rather less horizon than the landscape entry would draw.
     id: "phone-portrait",
+    cornerSigmaUm: 1.4,
     category: "phone",
     name: "Phone, held upright",
     projection: "rectilinear",
@@ -538,6 +552,7 @@ export const INSTRUMENTS: Instrument[] = [
     // sold on (118 across the diagonal, 103 across, 58 up and down). A fisheye, not a rectilinear lens: the bent horizon of every one of
     // those films is its r = f·θ.
     id: "dashcam",
+    cornerSigmaUm: 3.3,
     mounted: true,
     category: "video",
     name: "Dashcam",
@@ -561,6 +576,7 @@ export const INSTRUMENTS: Instrument[] = [
     // board lens most of them were fitted with (ASSUMED, the commonest), so 67 degrees across and 53 up and down. The smear a CCD draws
     // up and down from a light too bright for it is not drawn.
     id: "cctv",
+    cornerSigmaUm: 4.2,
     mounted: true,
     category: "video",
     name: "Security camera",
@@ -608,6 +624,11 @@ export const INSTRUMENTS: Instrument[] = [
 ]
 
 export class Instruments {
+  /** A direct view or a view through an eyepiece. A camera with unknown optics is still a recording device. */
+  static isVisual(instrument: Instrument): boolean {
+    return instrument.category === "eye" || !!instrument.visualAid
+  }
+
   /** The instrument a recording that says nothing is assumed to have used. An eye: every sighting
    * in this project's own files is one, and a observer who filmed says so. */
   static get default(): Instrument {

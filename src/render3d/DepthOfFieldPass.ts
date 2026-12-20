@@ -1,3 +1,5 @@
+import { LensSharpness } from "./LensSharpness.js"
+import { PeripheralVisionPass } from "./PeripheralVisionPass.js"
 import {
   DepthTexture,
   Mesh,
@@ -29,7 +31,7 @@ import type { UnfinishedFrame } from "./colorSpace.js"
  *
  * The scene is rendered once into a target that keeps its depth, and one fullscreen pass then
  * gathers, for every pixel, a disc whose radius is the blur that pixel's own distance earns. The
- * radius comes from the thin-lens geometry and nothing else: the aperture, the focal length and
+ * defocus comes from the thin-lens geometry: the aperture, the focal length and
  * where the lens was focused, turned into millimetres on the frame and then into pixels by the
  * frame's own height. So a phone blurs almost nothing (its focal length is a thirtieth of a film
  * camera's, and the numerator of that geometry is squared), and a 200 mm at f/8 blurs everything
@@ -41,6 +43,8 @@ import type { UnfinishedFrame } from "./colorSpace.js"
  * different distances, both plainly one or the other.
  */
 export class DepthOfFieldPass {
+  readonly sharpness = new LensSharpness()
+
   /** How far a single pixel may be smeared, in pixels of radius. A real 200 mm wide open on
    * something a metre away would run to hundreds; the cost of gathering is the square of it, and
    * nothing in a reconstruction turns on the difference between "very blurred" and "more blurred
@@ -77,7 +81,7 @@ export class DepthOfFieldPass {
     this.overlayTarget = new WebGLRenderTarget(this.width, this.height, { type: HalfFloatType, depthTexture: overlayDepth })
     this.material = new ShaderMaterial({
       uniforms: {
-        ...EYE_UNIFORMS,
+        ...EYE_UNIFORMS, ...PeripheralVisionPass.uniforms, ...this.sharpness.uniforms,
         uColour: { value: this.target.texture },
         uDepth: { value: depthTexture },
         uResolution: { value: new Vector2(this.width, this.height) },
@@ -109,6 +113,9 @@ export class DepthOfFieldPass {
       fragmentShader: `
         precision highp float;
         ${FINISH_GLSL}
+        ${PeripheralVisionPass.GLSL}
+        ${LensSharpness.GLSL}
+        ${PeripheralVisionPass.DIRECTION}
         varying vec2 vUv;
         uniform sampler2D uColour;
         uniform sampler2D uDepth;
@@ -153,11 +160,18 @@ export class DepthOfFieldPass {
         /** One layer through the lens: every channel, coverage included, averaged over the disc of
          * confusion of the distance its own depth gives. Averaged in LINEAR light, which is what a
          * lens does — it adds photons, not screen values. */
-        vec4 throughLens(sampler2D colourMap, sampler2D depthMap) {
-          vec4 colour = texture2D(colourMap, vUv);
-          float radius = blurRadius(distanceAt(depthMap, vUv));
-          if (radius < 0.75) return colour;
+        vec4 throughLens(sampler2D colourMap, sampler2D depthMap, float sigma, out float radius) {
+          radius = blurRadius(distanceAt(depthMap, vUv));
           vec2 texel = 1.0 / uResolution;
+          // A sharp subject needs only the small colour kernel, never the 32 depth tests.
+          if (radius < 0.75 && sigma > 0.05) {
+            return lensSample(colourMap, vUv, vec2(texel.x, 0.), vec2(0., texel.y), sigma);
+          }
+          vec4 colour = texture2D(colourMap, vUv);
+          if (radius < 0.75) return colour;
+          // An already defocused disc has variance r²/4 on each axis. Combine once,
+          // without another gather or introducing unblurred samples from the centre.
+          float totalRadius = sigma > 0.05 ? min(uMaxRadius, sqrt(radius * radius + 4.0 * sigma * sigma)) : radius;
           vec4 total = colour;
           float weight = 1.0;
           for (int tap = 0; tap < ${DepthOfFieldPass.TAPS}; tap++) {
@@ -165,12 +179,12 @@ export class DepthOfFieldPass {
             // cover the disc evenly rather than crowding its middle.
             float index = float(tap) + 0.5;
             float angle = index * 2.39996323;
-            float spread = sqrt(index / float(${DepthOfFieldPass.TAPS})) * radius;
-            vec2 at = vUv + vec2(cos(angle), sin(angle)) * spread * texel;
+            float fraction = sqrt(index / float(${DepthOfFieldPass.TAPS}));
+            vec2 at = vUv + vec2(cos(angle), sin(angle)) * (fraction * totalRadius) * texel;
             // A sample only lends its light to this pixel if it is at least as blurred as the
             // distance it would have to cross — otherwise a sharp foreground would bleed into the
             // background behind it, which a lens never does.
-            float share = step(spread, blurRadius(distanceAt(depthMap, at)) + 0.5);
+            float share = step(fraction * radius, blurRadius(distanceAt(depthMap, at)) + 0.5);
             total += texture2D(colourMap, at) * share;
             weight += share;
           }
@@ -178,13 +192,22 @@ export class DepthOfFieldPass {
         }
 
         void main() {
-          vec4 texel = throughLens(uColour, uDepth);
+          float sceneRadius, overlayRadius;
+          float sigma = lensSigma(2.0 * vUv - 1.0);
+          vec4 texel = throughLens(uColour, uDepth, sigma, sceneRadius);
           vec3 scene = texel.rgb;
           float lamp = lampOf(texel.a);
           // The phenomena are blurred by the distance they are DRAWN at — a parameter of the
           // picture, not a fact (see PhenomenonDepth), and the one place it shows as something
           // other than what hides the shape.
-          vec4 overlay = throughLens(uOverlay, uOverlayDepth);
+          vec4 overlay = throughLens(uOverlay, uOverlayDepth, sigma * uHasOverlay, overlayRadius);
+          if (uVisualPower > 0.0) {
+            // Never mix sharp samples back into a layer already blurred by the lens.
+            vec4 original = overlay;
+            peripheralVision(visualRay(vUv), vUv, uColour, uOverlay, scene, overlay);
+            if (sceneRadius >= 0.75) scene = texel.rgb;
+            if (overlayRadius >= 0.75) overlay = original;
+          }
           ${FINISH_BY_MODE_GLSL}
         }
       `,

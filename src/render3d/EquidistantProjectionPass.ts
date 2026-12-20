@@ -1,3 +1,5 @@
+import { LensSharpness } from "./LensSharpness.js"
+import { PeripheralVisionPass } from "./PeripheralVisionPass.js"
 import {
   Color,
   CubeCamera,
@@ -47,6 +49,8 @@ import { PictureMapping, type ResampledKind } from "./PictureMapping.js"
  * its direction differs (see PictureMapping, and `kind`).
  */
 export class EquidistantProjectionPass {
+  readonly sharpness = new LensSharpness()
+
   /** Which picture this pass resamples to: an eye's (the default), or a curved screen's. */
   kind: ResampledKind = "equidistant"
 
@@ -117,7 +121,7 @@ export class EquidistantProjectionPass {
     this.overlayTarget = new WebGLRenderTarget(this.width, this.height, { type: HalfFloatType, samples: EquidistantProjectionPass.SAMPLES })
     this.material = new ShaderMaterial({
       uniforms: {
-        ...EYE_UNIFORMS,
+        ...EYE_UNIFORMS, ...PeripheralVisionPass.uniforms, ...this.sharpness.uniforms,
         uSource: { value: this.target.texture },
         /** Half of the OUTPUT's vertical field, in radians: the whole mapping's scale, since the
          * image's half-height is exactly this many radians of arc. */
@@ -146,9 +150,12 @@ export class EquidistantProjectionPass {
       fragmentShader: `
         precision highp float;
         ${FINISH_GLSL}
+        ${PeripheralVisionPass.GLSL}
+        ${LensSharpness.GLSL}
         uniform sampler2D uSource;
         uniform sampler2D uOverlay;
         uniform sampler2D uPoints;
+        uniform vec2 uResolution;
         uniform float uPointsOn;
         uniform float uHalfFovRad;
         uniform float uAspect;
@@ -167,18 +174,28 @@ export class EquidistantProjectionPass {
           vec3 scene = vec3(0.0);
           vec4 overlay = vec4(0.0);
           float lamp = 0.0;
+          vec2 src = dir.xy / (max(-dir.z, 1e-6) * uSrcTanHalfFovY * vec2(uAspect, 1.0));
+          // A dashcam has an equidistant image. Map one output pixel back into
+          // its rectilinear source before sampling the physical spot.
+          vec2 uv = src * 0.5 + 0.5;
+          vec2 dx = dFdx(uv), dy = dFdy(uv);
+          float sigma = lensSigma(vNdc);
           if (dir.z < -1e-6) {
-            vec2 src = vec2(dir.x / -dir.z / (uSrcTanHalfFovY * uAspect), dir.y / -dir.z / uSrcTanHalfFovY);
             if (all(lessThanEqual(abs(src), vec2(1.0)))) {
-              vec4 texel = texture2D(uSource, src * 0.5 + 0.5);
+              vec4 texel = sigma > 0.05 ? lensSample(uSource, uv, dx, dy, sigma) : texture2D(uSource, uv);
               scene = texel.rgb;
               lamp = lampOf(texel.a);
-              overlay = texture2D(uOverlay, src * 0.5 + 0.5);
+              overlay = sigma > 0.05 && uHasOverlay > 0.5 ? lensSample(uOverlay, uv, dx, dy, sigma) : texture2D(uOverlay, uv);
             }
           }
+          if (uVisualPower > 0.0) peripheralVision(dir, src * 0.5 + 0.5, uSource, uOverlay, scene, overlay);
           // The stars and planets, already at this picture's pixels and already behind whatever hides
           // them: light added to the scene's, before the eye's response is applied to the sum.
-          scene += uPointsOn * texture2D(uPoints, vNdc * 0.5 + 0.5).rgb;
+          if (uPointsOn > 0.5) {
+            vec2 p = vNdc * 0.5 + 0.5;
+            scene += sigma > 0.05 ? lensSample(uPoints, p, vec2(1. / uResolution.x, 0.), vec2(0., 1. / uResolution.y), sigma).rgb
+                                  : texture2D(uPoints, p).rgb;
+          }
           // Finished here because this pass draws to the CANVAS, which three.js would have encoded
           // for itself had the scene gone there directly — see colorSpace.ts. Left as its two layers
           // when the frame is on its way into a longer exposure, which has to add up light.
@@ -523,7 +540,7 @@ export class EquidistantProjectionPass {
   private copyMaterial(): ShaderMaterial {
     this.copy ??= new ShaderMaterial({
       uniforms: {
-        ...EYE_UNIFORMS, uSource: { value: this.target.texture }, uOverlay: { value: this.overlayTarget.texture }, uMode: { value: FinishMode.Finished } },
+        ...EYE_UNIFORMS, ...PeripheralVisionPass.uniforms, ...this.sharpness.uniforms, uSource: { value: this.target.texture }, uOverlay: { value: this.overlayTarget.texture }, uMode: { value: FinishMode.Finished } },
       vertexShader: `
         varying vec2 vUv;
         void main() {
@@ -534,15 +551,21 @@ export class EquidistantProjectionPass {
       fragmentShader: `
         precision highp float;
         ${FINISH_GLSL}
+        ${PeripheralVisionPass.GLSL}
+        ${LensSharpness.GLSL}
+        ${PeripheralVisionPass.DIRECTION}
         uniform sampler2D uSource;
         uniform sampler2D uOverlay;
         uniform float uMode;
         varying vec2 vUv;
         void main() {
-          vec4 texel = texture2D(uSource, vUv);
+          float sigma = lensSigma(2.0 * vUv - 1.0);
+          vec2 dx = dFdx(vUv), dy = dFdy(vUv);
+          vec4 texel = sigma > 0.05 ? lensSample(uSource, vUv, dx, dy, sigma) : texture2D(uSource, vUv);
           vec3 scene = texel.rgb;
           float lamp = lampOf(texel.a);
-          vec4 overlay = texture2D(uOverlay, vUv);
+          vec4 overlay = sigma > 0.05 && uHasOverlay > 0.5 ? lensSample(uOverlay, vUv, dx, dy, sigma) : texture2D(uOverlay, vUv);
+          if (uVisualPower > 0.0) peripheralVision(visualRay(vUv), vUv, uSource, uOverlay, scene, overlay);
           ${FINISH_BY_MODE_GLSL}
         }
       `,

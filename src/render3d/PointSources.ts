@@ -1,4 +1,4 @@
-import { AdditiveBlending, PointsMaterial, Texture, Vector4, type Object3D, type WebGLRenderer } from "three"
+import { AdditiveBlending, PointsMaterial, Texture, Vector4, type Object3D, type Vector3, type WebGLRenderer } from "three"
 import { RoundPoints } from "./RoundPoints.js"
 
 /**
@@ -45,9 +45,17 @@ export class PointSources {
    * fovea takes over at (relative). */
   private static readonly shared = {
     uRodSolidAngle: { value: 1e-7 },
+    uFixation: { value: new Vector4(0, 0, 0, 0) },
+    uRodWeight: { value: 0 },
     uConeThreshold: { value: 0 },
     uViewportHeight: { value: 1 },
     uScintillationTime: { value: 0 }
+  }
+
+  /** Averted vision only during the eye's own draw. Zero weight outside it, including for probes and devices. */
+  static setFixation(gaze?: Vector3, power = 1, rods = 0): void {
+    if (gaze) this.shared.uFixation.value.set(gaze.x, gaze.y, gaze.z, power)
+    this.shared.uRodWeight.value = gaze ? rods : 0
   }
 
   /** The clock scintillation runs on, seconds — the scene's own animation clock. */
@@ -90,10 +98,7 @@ export class PointSources {
     material.depthWrite = false
     material.blending = AdditiveBlending
     material.onBeforeCompile = shader => {
-      shader.uniforms.uRodSolidAngle = PointSources.shared.uRodSolidAngle
-      shader.uniforms.uConeThreshold = PointSources.shared.uConeThreshold
-      shader.uniforms.uViewportHeight = PointSources.shared.uViewportHeight
-      shader.uniforms.uScintillationTime = PointSources.shared.uScintillationTime
+      Object.assign(shader.uniforms, PointSources.shared)
       shader.vertexShader = PointSources.patch(shader.vertexShader, scintillates)
       shader.fragmentShader = PointSources.patchFragment(shader.fragmentShader)
     }
@@ -143,10 +148,7 @@ export class PointSources {
     twin.depthTest = false
     twin.blending = AdditiveBlending
     twin.onBeforeCompile = shader => {
-      shader.uniforms.uRodSolidAngle = PointSources.shared.uRodSolidAngle
-      shader.uniforms.uConeThreshold = PointSources.shared.uConeThreshold
-      shader.uniforms.uViewportHeight = PointSources.shared.uViewportHeight
-      shader.uniforms.uScintillationTime = PointSources.shared.uScintillationTime
+      Object.assign(shader.uniforms, PointSources.shared)
       Object.assign(shader.uniforms, PointSources.output)
       shader.vertexShader = PointSources.patchOutput(shader.vertexShader, scintillates)
       shader.fragmentShader = PointSources.patchFragment(shader.fragmentShader)
@@ -225,12 +227,19 @@ uniform sampler2D uOcclusion;`
    */
   static patch(vertexShader: string, scintillates = true): string {
     return vertexShader
-      .replace("void main() {", `uniform float uRodSolidAngle;\nuniform float uConeThreshold;\nuniform float uViewportHeight;\nuniform float uScintillationTime;\nattribute float seed;\nvarying float vSize;\nvarying float vRaster;\nvarying float vTotal;\nvoid main() {`)
+      .replace("void main() {", `uniform vec4 uFixation;\nuniform float uRodWeight;\nuniform float uRodSolidAngle;\nuniform float uConeThreshold;\nuniform float uViewportHeight;\nuniform float uScintillationTime;\nattribute float seed;\nvarying float vSize;\nvarying float vRaster;\nvarying float vTotal;\nvoid main() {`)
       .replace(
         "gl_PointSize = size;",
         `gl_PointSize = size;
         float light = max(max(vColor.r, vColor.g), vColor.b);
         float foveal = smoothstep(0.25 * uConeThreshold, uConeThreshold, light);
+        // Rod-free central diameter about 1.25 degrees (Curcio et al., https://pubmed.ncbi.nlm.nih.gov/2324310/).
+        // A soft transition outside it avoids a visible boundary. Only the rod-dependent share of a point fades.
+        if (uRodWeight > 0.0 && foveal < 1.0) {
+          vec3 ray = normalize((modelMatrix * vec4(position, 1.0)).xyz - cameraPosition);
+          float angle = degrees(acos(clamp(dot(ray, uFixation.xyz), -1.0, 1.0))) * uFixation.w;
+          vColor.rgb *= 1.0 - uRodWeight * (1.0 - foveal) * (1.0 - smoothstep(0.625, 3.0, angle));
+        }
         float uAcuitySolidAngle = mix(uRodSolidAngle, ${PointSources.CONE_SOLID_ANGLE.toExponential(6)}, foveal);
         float pixelAngle = 2.0 / (projectionMatrix[1][1] * uViewportHeight);
         float drawn = ${PointSources.COVERAGE.toFixed(6)} * gl_PointSize * gl_PointSize * pixelAngle * pixelAngle;

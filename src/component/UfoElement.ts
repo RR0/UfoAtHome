@@ -1078,6 +1078,7 @@ export class UfoElement extends HTMLElement {
   }
 
   disconnectedCallback(): void {
+    this.inspection?.stop()
     this.viewingMenu.close()
     document.removeEventListener("fullscreenchange", this.handleFullscreenChange)
     window.removeEventListener("resize", this.handleScreenResize)
@@ -1516,6 +1517,7 @@ export class UfoElement extends HTMLElement {
     if (!this.playAfterHold) return
     this.playAfterHold = false
     if (this.player.seekableDuration <= 0 || this.playbackState === "playing") return
+    this.inspection?.stop()
     this.sightingAudio.resume()
     this.player.play()
     this.updatePlayPauseButton()
@@ -2586,10 +2588,11 @@ export class UfoElement extends HTMLElement {
           const t = this.currentTime
           const pose = resolveRecordedPoseAt(this.currentSighting, t)
           if (!pose) return undefined
-          const projection = this.currentSighting.instrumentAt(t).projection
+          const instrument = this.currentSighting.instrumentAt(t)
+          const projection = instrument.projection
           // The field the account is drawn at, before the magnification the inspection itself sets.
           const fovDeg = Magnification.fieldDeg(pose.fovDeg, 1 / this.currentSighting.magnification, projection)
-          return { headingDeg: pose.headingDeg, pitchDeg: pose.pitchDeg, fovDeg, projection }
+          return { headingDeg: pose.headingDeg, pitchDeg: pose.pitchDeg, fovDeg, projection, visual: Instruments.isVisual(instrument) }
         },
         look: () => ({ yawDeg: this.lookYawDeg, pitchDeg: this.lookPitchDeg }),
         get magnification() {
@@ -3038,6 +3041,7 @@ export class UfoElement extends HTMLElement {
     if (!this.resumeAfterScrub) return
     this.resumeAfterScrub = false
     // A real gesture, the release: what the sound needs to start again.
+    this.inspection?.stop()
     this.sightingAudio.resume()
     this.player.play()
     this.updatePlayPauseButton()
@@ -3090,9 +3094,12 @@ export class UfoElement extends HTMLElement {
     // Not at the start of a recording that began quietly (see quietControls) — unless a touch has
     // already brought them: they were shown while nothing played, so no timer is running, and only
     // playing starts the few seconds that take them away again. Without this they stayed for ever.
-    if (isPlaying !== this.wasPlaying && isPlaying && this.hoverless
-      && (!this.quietControlsValue || this.stageElement.classList.contains("touched"))) this.revealControls()
-    this.wasPlaying = isPlaying
+    if (isPlaying !== this.wasPlaying) {
+      this.wasPlaying = isPlaying
+      if (isPlaying && this.hoverless && (!this.quietControlsValue || this.stageElement.classList.contains("touched"))) this.revealControls()
+      // The scene can redraw before the player's first timeupdate, including on resuming a scrub.
+      this.dispatchEvent(new Event("playbackchange"))
+    }
     this.updateStartState()
     UfoElement.setIcon(this.playPauseButton, isPlaying ? PlayerIcons.PAUSE : PlayerIcons.PLAY)
     // Nothing to play with zero observation duration (no declared duration and nothing recorded

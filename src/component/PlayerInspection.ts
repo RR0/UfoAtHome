@@ -21,6 +21,7 @@ export interface InspectionScene {
   compassPoint(azimuthDeg: number): string
   /** Shows the picture without what the device's exposure burns out, or as the device took it (see SceneRenderer.setUnclipped). */
   setUnclipped(unclipped: boolean): void
+  setInspecting(active: boolean): void
   /** Runs `change`, which only turns the view or narrows its field: the world round the witness stays as it was (see SceneRenderer.turningView). */
   turningView?(change: () => void): void
 }
@@ -35,7 +36,7 @@ export interface InspectionHost {
   /** Where the overlay's styles go. */
   readonly root: ShadowRoot
   /** The recorded look at the instant on show, before any turn of the reader's, and the field the account draws it at, unmagnified. */
-  pose(): { headingDeg?: number, pitchDeg: number, fovDeg: number, projection: ProjectionKind } | undefined
+  pose(): { headingDeg?: number, pitchDeg: number, fovDeg: number, projection: ProjectionKind, visual: boolean } | undefined
   /** How far the view is turned now (see setLookOffset). */
   look(): { yawDeg: number, pitchDeg: number }
   /** How much the picture is magnified now, and magnifies it (see Sighting.magnification). */
@@ -95,6 +96,7 @@ export class PlayerInspection {
   start(): void {
     if (this.active) return
     this.active = true
+    this.host.scene.setInspecting(true)
     const { canvas, stage } = this.host
     stage.classList.add("inspecting")
     canvas.addEventListener("pointerdown", this.onPointerDown)
@@ -112,6 +114,7 @@ export class PlayerInspection {
   stop(): void {
     if (!this.active) return
     this.active = false
+    this.host.scene.setInspecting(false)
     const { canvas, stage } = this.host
     stage.classList.remove("inspecting", "inspect-dragging")
     canvas.removeEventListener("pointerdown", this.onPointerDown)
@@ -309,7 +312,8 @@ export class PlayerInspection {
     badge.className = "sfo-pill sfo-inspect"
     const field = Magnification.fieldDeg(pose.fovDeg, this.host.magnification, pose.projection)
     badge.textContent = messages.inspectBadge.replaceAll("{deg}", shown(field)).replaceAll("{times}", shown(this.host.magnification))
-      + (this.unclipped ? ` · ${messages.inspectUnclipped}` : "")
+      + (pose.visual ? ` · ${messages.inspectObjective}` : "")
+      + (!pose.visual && this.unclipped ? ` · ${messages.inspectUnclipped}` : "")
     this.overlay.orientation(heading, horizon, badge)
   }
 }

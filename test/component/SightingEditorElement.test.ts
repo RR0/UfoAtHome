@@ -7,6 +7,7 @@ import { sightingLabels_en } from "../../src/component/messages/SightingLabels_e
 import { Vector3 } from "three"
 import { EditorView } from "@codemirror/view"
 import { register, ELEMENT_NAME } from "../../src/component/SightingEditorElement.js"
+import type { SceneElement } from "../../src/component/SceneElement.js"
 import type { SightingEditorElement } from "../../src/component/SightingEditorElement.js"
 import type { PolygonShape, Shape } from "../../src/engine/shape/Shape.js"
 import { ShapeHandles } from "../../src/engine/shape/ShapeHandles.js"
@@ -34,6 +35,8 @@ vi.mock("../../src/render3d/SceneRenderer.js", () => ({
   SceneRenderer: class {
     resize(): void {}
     setObserverPose(): void {}
+    turningView(change: () => void): void { change() }
+    setLookOffset(): void {}
     cloudDirectionAt() { return { x: 0, y: 0.4, z: -0.9165 } }
     setCloudRendering(): void {}
     setCloudOffset(): void {}
@@ -334,6 +337,27 @@ async function waitFor(check: () => boolean, timeoutMs = 20000): Promise<void> {
 describe("SightingEditorElement appearance toolbar", () => {
   afterEach(() => {
     document.body.innerHTML = ""
+  })
+
+  it("uses the witness's vision during editor playback and restores the objective view on pause", async () => {
+    const editor = await mount()
+    const scene = editor.shadowRoot!.querySelector<SceneElement>("rr0-scene")!
+    const player = scene.ufoElement
+    player.durationSeconds = 5
+    expect(scene.objectiveView).toBe(true)
+    player.play()
+    expect(player.playbackState).toBe("playing")
+    expect(scene.objectiveView).toBe(false)
+    player.currentTime = 500
+    expect(scene.objectiveView).toBe(false)
+    player.pause()
+    expect(scene.objectiveView).toBe(true)
+    scene.editing = false
+    expect(scene.objectiveView).toBe(false)
+    await player.toggleInspection()
+    expect(scene.objectiveView).toBe(true)
+    await player.toggleInspection()
+    expect(scene.objectiveView).toBe(false)
   })
 
   it("defaults to an oval, opaque, green appearance", async () => {

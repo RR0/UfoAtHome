@@ -42,6 +42,7 @@ export const ufoMessages_en: UfoMessages = {
   inspectBadge: "Inspecting · field {deg}° (×{times})",
   inspectHeading: "Heading {deg}° · {point}",
   inspectHorizon: "Horizon · tilt {deg}°",
+  inspectObjective: "objective view",
   inspectUnclipped: "without burn-out",
   mute: "Mute",
   volume: "Volume",

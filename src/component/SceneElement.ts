@@ -321,6 +321,7 @@ export class SceneElement extends HTMLElement {
    * sighting/canvasElement/renderer getters. */
   readonly ufoElement: UfoElement
   private readonly sceneRenderer: SceneRenderer
+  private editingScene = false
   private readonly hoverTooltip: HTMLElement
   /** The way from a ghost of the lens pointed at to its light — see showGhostPath. */
   private readonly ghostPath: SVGSVGElement
@@ -1445,9 +1446,8 @@ export class SceneElement extends HTMLElement {
    * frozen instant of a sighting — weather still going on over it would be the reader's own room,
    * not the observer's evening.
    *
-   * Driven from timeupdate rather than from a playback-state event of its own because every
-   * transition already produces one: a play tick, a seek, and pause's own forced repaint all funnel
-   * through the nested player's single onFrame sink.
+   * Driven from timeupdate so a play tick, a seek and the forced repaint on pause share the
+   * player's clock. Vision changes immediately on playbackchange, before the first tick.
    */
   private syncAnimationsToPlayback(): void {
     // Paused is paused, in the editor as anywhere: the picture, the weather and the sound all stop
@@ -1527,11 +1527,13 @@ export class SceneElement extends HTMLElement {
     // The overlay widened to the screen, or narrowed back: the sky follows (see applyFrameFormat).
     this.ufoElement.addEventListener(UfoElement.FRAME_FORMAT_EVENT, () => this.applyFrameFormat())
     // There is a scene around the phenomenon to look round, from the witness's place (see PlayerInspection).
+    this.ufoElement.addEventListener("playbackchange", () => this.syncVision())
     this.ufoElement.inspectionScene = {
       setLookOffset: (yawDeg, pitchDeg) => this.setLookOffset(yawDeg, pitchDeg),
       horizonPointAt: azimuthDeg => this.horizonPointAt(azimuthDeg),
       directionAt: (ndcX, ndcY) => this.directionAt(ndcX, ndcY),
       compassPoint: azimuthDeg => this.naming.point(azimuthDeg),
+      setInspecting: active => this.syncVision(active),
       setUnclipped: unclipped => this.sceneRenderer.setUnclipped(unclipped),
       turningView: change => this.sceneRenderer.turningView(change)
     }
@@ -2274,6 +2276,7 @@ export class SceneElement extends HTMLElement {
     const css = { width: this.sceneCanvas.clientWidth, height: this.sceneCanvas.clientHeight }
     const ratio = options.height && css.height > 0 ? options.height / css.height : this.sceneRenderer.maxPixelRatio
     this.filming = true
+    this.syncVision()
     this.sceneRenderer.holdPixelRatio(ratio)
     player.filmMap(options.map)
     this.syncAnimationsToPlayback()
@@ -2300,6 +2303,7 @@ export class SceneElement extends HTMLElement {
       })
     } finally {
       this.filming = false
+      this.syncVision()
       this.sceneRenderer.holdPixelRatio(undefined)
       player.filmMap(undefined)
       player.currentTime = wasAtMs
@@ -4302,6 +4306,20 @@ export class SceneElement extends HTMLElement {
   /** The account's shapes are not drawn when an interpretation stands alone, and they then name nothing under the pointer either. */
   private syncAccountHidden(): void {
     this.ufoElement.accountHidden = this.replacesAccount && !this.comparing
+  }
+
+  get objectiveView(): boolean {
+    return this.sceneRenderer.objectiveView
+  }
+
+  set editing(active: boolean) {
+    this.editingScene = active
+    this.syncVision()
+  }
+
+  /** Only a still being edited or inspected bypasses the witness's vision. A film follows playback. */
+  private syncVision(inspecting = this.ufoElement.inspecting): void {
+    this.sceneRenderer.objectiveView = (this.editingScene || inspecting) && !this.filming && this.ufoElement.playbackState !== "playing"
   }
 
   get accountInTheRound(): boolean {
