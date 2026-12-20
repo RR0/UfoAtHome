@@ -13,8 +13,7 @@ export type GroundYAt = (x: number, z: number) => number
 
 /** Where a strip lies across its line at one rung: its middle, metres to the left of the direction of travel, and its half width. */
 type Lateral = { offsetM: number, halfM: number }
-/** Ribbons being laid for one mesh: their vertices and triangles, and for a track or a path where each vertex lies across its way (see RoadSystem.addGrain). */
-type RibbonBatch = { positions: number[], indices: number[], edges?: number[] }
+type RibbonBatch = { positions: number[], indices: number[] }
 
 /** A street across, at one rung of its line, in metres to the left of the direction of travel (right is negative): the carriageway, and each pavement from its kerb to its outer edge. */
 interface StreetAcross {
@@ -118,6 +117,8 @@ export class RoadSystem {
   private static markingsModule?: Promise<typeof import("./RoadMarkings.js")>
 
   readonly group = new Group()
+  /** Invalidates the grass footprint when either road layer is replaced. */
+  surfaceVersion = 0
   private surveyedGrid?: SegmentGrid
   private statedGrid?: SegmentGrid
 
@@ -174,6 +175,7 @@ export class RoadSystem {
   *layInSteps(allWays: RoadWay[], originLat: number, originLng: number, groundYAt: GroundYAt, contemporary: boolean, radiusM = Infinity, facades?: StreetFacades): Generator<void> {
     // Only what the patch can show: an archive holds the roads of the whole of a drive, and a town's worth of pavements is paid for by every one of them.
     const ways = RoadSystem.within(allWays, originLat, originLng, radiusM)
+    this.surfaceVersion++
     RoadSystem.empty(this.surveyed)
     this.surveyedGrid = undefined
     this.laidStreets = []
@@ -188,7 +190,7 @@ export class RoadSystem {
     const streets = ways.map((way, at) => this.streetOf(way, paths[at], facades))
     yield
     for (const [at, way] of ways.entries()) {
-      const batch = bySurface.get(way.surface) ?? RoadSystem.batchFor(way.surface)
+      const batch = bySurface.get(way.surface) ?? { positions: [], indices: [] }
       bySurface.set(way.surface, batch)
       const street = streets[at]
       this.appendPath(paths[at], way.widthM, groundYAt, batch,
@@ -210,6 +212,7 @@ export class RoadSystem {
         this.surveyed.add(mesh)
       }
     }
+    this.surfaceVersion++
     this.paint(ways, originLat, originLng, groundYAt, contemporary)
   }
 
@@ -440,12 +443,13 @@ export class RoadSystem {
    * years later.
    */
   setStated(roads: StatedRoad[], groundYAt: GroundYAt): void {
+    this.surfaceVersion++
     RoadSystem.empty(this.stated)
     const bySurface = new Map<RoadSurface, RibbonBatch>()
     const paths = roads.map(road => road.path.map(point => ({ x: point.eastM, z: -point.northM })))
     this.statedGrid = roads.length ? new SegmentGrid(roads, paths) : undefined
     for (const [index, road] of roads.entries()) {
-      const batch = bySurface.get(road.surface) ?? RoadSystem.batchFor(road.surface)
+      const batch = bySurface.get(road.surface) ?? { positions: [], indices: [] }
       bySurface.set(road.surface, batch)
       // z is the negated north axis, the same convention decor is placed under (see
       // GeoProjection, and SceneRenderer's own eastM/northM handling).
@@ -460,6 +464,7 @@ export class RoadSystem {
   /** Nothing surveyed to draw — an unreached provider, or a scene that has moved somewhere else.
    * What the case file states is not touched: it does not depend on anybody answering. */
   clear(): void {
+    this.surfaceVersion++
     RoadSystem.empty(this.surveyed)
     this.surveyedGrid = undefined
     this.laidStreets = []
@@ -505,7 +510,6 @@ export class RoadSystem {
     const kept: boolean[] = []
     // Where each rung's three points stand on the ground plane: the left edge, the middle, the right edge.
     const rungs: { x: number; z: number }[][] = []
-    const halves: number[] = []
     for (let i = 0; i < centre.length; i++) {
       const before = centre[Math.max(0, i - 1)]
       const after = centre[Math.min(centre.length - 1, i + 1)]
@@ -523,7 +527,6 @@ export class RoadSystem {
       const middle = { x: centre[i].x + (-dz) * rungOffset, z: centre[i].z + dx * rungOffset }
       kept.push(lateral !== undefined && lateral.halfM > 0 && !strip.skip?.(middle.x, middle.z))
       rungs.push([{ x: middle.x + nx, z: middle.z + nz }, middle, { x: middle.x - nx, z: middle.z - nz }])
-      halves.push(rungHalf)
     }
     // A ribbon is flat between two points and the ground is not, and a road on an embankment is crowned: its middle stands higher than its edges. A
     // rung of two points laid a flat ribbon under the crown, and the ground showed through it in patches, which read as dark polygons lying on the road. So
@@ -543,8 +546,6 @@ export class RoadSystem {
     }
     for (let i = 0; i < rungs.length; i++) {
       for (let k = 0; k < 3; k++) batch.positions.push(rungs[i][k].x, heights[i][k] + lift, rungs[i][k].z)
-      // Left edge, middle, right edge: how far each is from the middle, and the half-width, for the grass of the verge (see addGrain).
-      batch.edges?.push(halves[i], halves[i], 0, halves[i], -halves[i], halves[i])
     }
     for (let i = 0; i < centre.length - 1; i++) {
       if (!kept[i] || !kept[i + 1]) continue
@@ -594,9 +595,25 @@ export class RoadSystem {
     }
   }
 
-  /** A batch of ribbons for one surface: with where each vertex lies across its way for a track or a path, whose verge is grass (see addGrain). */
-  private static batchFor(surface: RoadSurface): RibbonBatch {
-    return surface === "paved" ? { positions: [], indices: [] } : { positions: [], indices: [], edges: [] }
+  /** A track is worn through in the middle and only partly worn at its margins.
+   * Interpolate wear from zero at either side to one at the bare strip. Keep the
+   * same strip for GrassTufts, in patch metres, independently of the view. */
+  private static trackWear(geometry: BufferGeometry): BufferAttribute {
+    const points = geometry.getAttribute("position")
+    const wear = new Float32Array(points.count)
+    const core = new BufferAttribute(new Float32Array(points.count * 3), 3)
+    // appendPath lays a left, centre and right vertex at each rung.
+    for (let i = 1; i < points.count; i += 3) {
+      const x = points.getX(i), z = points.getZ(i)
+      const half = Math.hypot(points.getX(i - 1) - x, points.getZ(i - 1) - z)
+      const share = Math.min(0.36, 0.55 / half)
+      wear[i] = 1 / share
+      for (let j = i - 1; j <= i + 1; j++) {
+        core.setXYZ(j, x + (points.getX(j) - x) * (1 - share), points.getY(j), z + (points.getZ(j) - z) * (1 - share))
+      }
+    }
+    geometry.setAttribute("trackWear", new BufferAttribute(wear, 1))
+    return core
   }
 
   /** All the roads of one surface as a single mesh — see set. */
@@ -604,14 +621,13 @@ export class RoadSystem {
     if (batch.indices.length === 0) return undefined
     const geometry = new BufferGeometry()
     geometry.setAttribute("position", new BufferAttribute(new Float32Array(batch.positions), 3))
-    const verge = batch.edges !== undefined && batch.edges.length * 3 === batch.positions.length * 2
-    if (verge) geometry.setAttribute("aEdge", new BufferAttribute(new Float32Array(batch.edges!), 2))
     geometry.setIndex(new BufferAttribute(new Uint32Array(batch.indices), 1))
     geometry.computeVertexNormals()
+    const track = surface !== "paved"
     const albedo = albedoOf ?? RoadSystem.ALBEDO[surface]
     const material = new MeshLambertMaterial({
       color: new Color(albedo[0], albedo[1], albedo[2]),
-      transparent: contemporary,
+      transparent: contemporary || track,
       opacity: contemporary ? RoadSystem.CONTEMPORARY_OPACITY : 1,
       fog: true,
       // Laid ON the relief, at nearly the same depth as it over hundreds of metres: LIFT_M alone
@@ -621,10 +637,11 @@ export class RoadSystem {
       polygonOffsetFactor: -2,
       polygonOffsetUnits: -2
     })
-    if (grained) this.addGrain(material, RoadSystem.GRAIN_CONTRAST[surface], verge)
+    if (grained) this.addGrain(material, RoadSystem.GRAIN_CONTRAST[surface], track)
     if (this.groundCover) installGroundCover(material, this.groundCover, "road", this.grainOrigin)
     const mesh = new Mesh(geometry, material)
     mesh.name = `roads ${surface}`
+    if (track) mesh.userData.trackCore = RoadSystem.trackWear(geometry)
     mesh.renderOrder = RoadSystem.RENDER_ORDER
     mesh.receiveShadow = true
     // A road casts nothing: it IS the ground there, and a shadow map that had it as an occluder
@@ -638,21 +655,21 @@ export class RoadSystem {
    * surface's own metres (see GrassDetail on why not the world's), so that it goes by under a moving observer as a road does, and fading with the distance, as
    * each scale of it is let go of before it is finer than a pixel.
    */
-  private addGrain(material: MeshLambertMaterial, contrast: number, verge = false): void {
+  private addGrain(material: MeshLambertMaterial, contrast: number, track: boolean): void {
     const origin = this.grainOrigin
     material.onBeforeCompile = shader => {
+      if (track) shader.defines = { ...shader.defines, TRACK_WEAR: "" }
       shader.uniforms.uRoadOrigin = { value: origin }
       shader.uniforms.uRoadContrast = { value: contrast }
-      if (verge) shader.defines = { ...shader.defines, ROAD_VERGE: "" }
       shader.vertexShader = shader.vertexShader
-        .replace("#include <common>", "#include <common>\nvarying vec2 vRoadXZ;\nuniform vec2 uRoadOrigin;\n#ifdef ROAD_VERGE\nattribute vec2 aEdge;\nvarying vec2 vRoadEdge;\n#endif")
-        .replace("#include <begin_vertex>", "#include <begin_vertex>\nvRoadXZ = position.xz + uRoadOrigin;\n#ifdef ROAD_VERGE\nvRoadEdge = aEdge;\n#endif")
+        .replace("#include <common>", "#include <common>\nvarying vec2 vRoadXZ;\nuniform vec2 uRoadOrigin;\n#ifdef TRACK_WEAR\nattribute float trackWear;\nvarying float vWear;\n#endif")
+        .replace("#include <begin_vertex>", "#include <begin_vertex>\nvRoadXZ = position.xz + uRoadOrigin;\n#ifdef TRACK_WEAR\nvWear = trackWear;\n#endif")
       shader.fragmentShader = shader.fragmentShader
         .replace("#include <common>", `#include <common>
 varying vec2 vRoadXZ;
 uniform float uRoadContrast;
-#ifdef ROAD_VERGE
-varying vec2 vRoadEdge;
+#ifdef TRACK_WEAR
+varying float vWear;
 #endif
 float roadHash(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
@@ -674,22 +691,17 @@ float roadNoise(vec2 p) {
     + (roadNoise(vRoadXZ * 13.0) - 0.5) * 0.7 * (1.0 - smoothstep(9.0, 40.0, eye))
     + (roadNoise(vRoadXZ * 47.0) - 0.5) * 0.7 * (1.0 - smoothstep(2.5, 12.0, eye));
   diffuseColor.rgb *= 1.0 + grain * uRoadContrast;
-#ifdef ROAD_VERGE
-  // The verge: on a track or a path the grass of the field reaches onto the earth, in tufts and in tongues, and its edge is not a ruled line.
-  // Cut away where it does, so that the ground under it (its grass, see GrassDetail) is what is seen there. Near only: past some tens of
-  // metres the edge is under a pixel, and a cut there would only shimmer.
-  float vergeNear = 1.0 - smoothstep(20.0, 60.0, eye);
-  if (vergeNear > 0.0) {
-    float fromEdge = vRoadEdge.y - abs(vRoadEdge.x);
-    float reach = min(0.75, vRoadEdge.y * 0.4) * vergeNear
-      * (0.15 + 0.6 * roadNoise(vRoadXZ * 0.7) + 0.35 * roadNoise(vRoadXZ * 3.3) + 0.25 * roadNoise(vRoadXZ * 11.0));
-    if (fromEdge < reach) discard;
-  }
+#ifdef TRACK_WEAR
+  // Small patches of earth showing among the blades, then a continuous bed.
+  // Keep the full mapped width at distances where the verge is lost.
+  float wear = clamp(vWear, 0., 1.);
+  float broken = wear + wear * (1. - wear) * (1.9 * grain + 1.7 * (roadNoise(vRoadXZ * 1.7) - 0.5));
+  diffuseColor.a *= mix(smoothstep(0.02, 0.93, broken), 1., smoothstep(12., 35., eye));
 #endif
 }`)
     }
     // A different program from every other Lambert material, which three tells apart by this key.
-    material.customProgramCacheKey = () => verge ? "rr0-road-grain-verge" : "rr0-road-grain"
+    material.customProgramCacheKey = () => track ? "rr0-track-grain" : "rr0-road-grain"
   }
 
   /**

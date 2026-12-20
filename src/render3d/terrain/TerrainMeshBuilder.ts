@@ -2,6 +2,7 @@
 import { TerrainCoverage } from "./TerrainCoverage.js"
 import { NearRelief } from "./NearRelief.js"
 import { RollingTerrain } from "./RollingTerrain.js"
+import { registerGrass } from "./GrassTufts.js"
 import { GrassDetail } from "./GrassDetail.js"
 import { addMicrorelief } from "./TerrainMicrorelief.js"
 import { woodlandAt, type WoodlandGrid } from "./Woodland.js"
@@ -323,6 +324,7 @@ export async function buildTerrainMesh(
   AerialFog.ground(material, Math.abs(imageryWestEast) / IMAGERY_RESOLUTION)
 
   const mesh = new Mesh(geometry, material)
+  if (!ring) registerGrass(mesh, imageryTexture, observerLat, observerLng)
   if (near && Number.isFinite(centreElevation)) {
     ElevationGaps.fill(near.grid.heights, near.grid.width)
     NearRelief.install(mesh, near.window, near.grid, centreElevation, TERRAIN_BASE_Y + TERRAIN_Y_OFFSET)

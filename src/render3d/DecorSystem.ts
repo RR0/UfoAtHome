@@ -1147,6 +1147,7 @@ export class DecorSystem {
     }
     lay(meshes[0], wall)
     lay(meshes[1], top)
+    group.userData.terraceColor = (meshes[1].material as MeshLambertMaterial).color
     return level
   }
 

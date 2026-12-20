@@ -97,6 +97,8 @@ import { TerrainReach } from "./terrain/TerrainReach.js"
 import { TerrainAhead } from "./terrain/TerrainAhead.js"
 import { NearRelief } from "./terrain/NearRelief.js"
 import { RollingTerrain } from "./terrain/RollingTerrain.js"
+import { terraceY, type TerraceGround } from "./terrain/TerraceGround.js"
+import { GrassTufts } from "./terrain/GrassTufts.js"
 import { updateCanopy } from "./terrain/AutomaticCanopy.js"
 import { boundsAroundObserver, buildTerrainMesh } from "./terrain/TerrainMeshBuilder.js"
 import { RoadSystem } from "./RoadSystem.js"
@@ -948,7 +950,7 @@ export class SceneRenderer {
    * per-tick allocation, unlike weatherEquals' field-by-field compare). */
   private decorObjects: DecorObject[] = []
   /** The terraces as placed at this instant, in the scene's frame: where ground is raised (see groundYUnder). */
-  private terraces: { x: number, z: number, cos: number, sin: number, halfWidthM: number, halfLengthM: number, levelY: number, bankM: number }[] = []
+  private terraces: TerraceGround[] = []
   private readonly decorGroups = new Map<string, Group>()
   /** When each decor object that exists only for a while is there, ms from the recording's start, by id:
    * the aircraft a record of air traffic gives (see TrafficDecor). Outside its span an object is not
@@ -2201,6 +2203,8 @@ export class SceneRenderer {
   /** Over the flat disc, under the patch. */
   private static readonly FAR_RING_RENDER_ORDER = 0.5
 
+  private readonly grass = new GrassTufts()
+  private readonly grassHeights = (patch: Mesh) => this.heightSampler(patch)
   /** The point the grain of the grass is measured from, for as long as the recording stays near it (see GrassDetail). */
   private grassReference?: { lat: number, lng: number }
 
@@ -4202,18 +4206,7 @@ export class SceneRenderer {
     // A terrace is part of the ground its people stand on: what stands on it (an observer, a body, a
     // cabin) stands on its top, which is the relief raised by the level's own height (see fitTerrace).
     let raised = relief
-    for (const terrace of this.terraces) {
-      const dx = x - terrace.x
-      const dz = z - terrace.z
-      const lx = dx * terrace.cos - dz * terrace.sin
-      const lz = dx * terrace.sin + dz * terrace.cos
-      if (Math.abs(lx) <= terrace.halfWidthM && Math.abs(lz) <= terrace.halfLengthM) {
-        // Flat along the whole of it but the two ends, which come down to the ground as a bank (see fitTerrace).
-        const into = Math.min(1, Math.max(0, (terrace.halfWidthM - Math.abs(lx)) / terrace.bankM))
-        const eased = into * into * (3 - 2 * into)
-        raised = Math.max(raised, eased * terrace.levelY + (1 - eased) * Math.min(terrace.levelY, relief))
-      }
-    }
+    for (const terrace of this.terraces) raised = Math.max(raised, terraceY(terrace, x, z, relief))
     return raised
   }
 
@@ -4245,7 +4238,7 @@ export class SceneRenderer {
         group.userData.terraceLevelY = DecorSystem.fitTerrace(group, object, (lx, lz) => this.terrainYUnder(x + lx * cos + lz * sin, z - lx * sin + lz * cos))
         group.userData.terraceKey = key
       }
-      this.terraces.push({ x, z, cos, sin, halfWidthM: size.widthM / 2, halfLengthM: size.lengthM / 2, levelY: group.userData.terraceLevelY as number, bankM: Math.min(10, size.widthM / 4) })
+      this.terraces.push({ x, z, cos, sin, color: group.userData.terraceColor as Color, halfWidthM: size.widthM / 2, halfLengthM: size.lengthM / 2, levelY: group.userData.terraceLevelY as number, bankM: Math.min(10, size.widthM / 4) })
     }
   }
 
@@ -6808,6 +6801,8 @@ export class SceneRenderer {
     const screenOnly: Object3D[] = [...this.compassSprites, ...(this.lensFlare ? [this.lensFlare.mesh] : []), ...discs,
       ...[...this.glareSprites.values()].map(veil => veil.mesh),
       ...this.bodySystem.screenOnly]
+    // At probe resolution the ground photograph already represents the grass.
+    if (this.grass.detail) screenOnly.push(this.grass.detail)
     // The points the eye resolves stars and planets to carry more light than they send (see
     // PointSources): kept out of the photograph the eye's surroundings are measured on.
     // Nor what is falling: in a probe of a hundred and twenty-eight pixels a side, the drops within
@@ -7163,6 +7158,8 @@ export class SceneRenderer {
     this.layeredClouds?.setHorizonSlope(horizonSlope)
     if (this.cloudMesh && this.cloudUniforms) this.cloudUniforms.rimDrop.value = CLOUD_RADIUS * horizonSlope * this.cloudMesh.scale.y
     if (this.cirrusUniforms) this.cirrusUniforms.rimDrop.value = CLOUD_RADIUS * 1.04 * horizonSlope
+    this.grass.update(this.terrainMesh, this.camera.position, this.groundCover.value.x, this.roadSystem,
+      this.waterSystem?.group, this.cropSystem?.group, this.railwaySystem?.group, this.grassHeights, this.terraces)
     const canopyPixels = this.renderer.domElement.height
     if (updateCanopy(this.terrainMesh, this.camera, canopyPixels)) this.frameDirty = true
     if (updateCanopy(this.farRing?.mesh, this.camera, canopyPixels)) this.frameDirty = true
@@ -9215,6 +9212,7 @@ export class SceneRenderer {
     this.dropFarRing()
     this.playbackQueue?.clear()
     this.treeInstances.dispose()
+    this.grass.dispose()
     this.roadSystem.dispose()
     this.waterSystem?.dispose()
     this.railwaySystem?.dispose()
