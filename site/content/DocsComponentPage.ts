@@ -282,8 +282,14 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
       the magnifier again or Play bring back the witness's own look. Nothing of it is written in the recording: the phenomenon as drawn
       keeps the direction and the angular size the account gives it. The magnifier is offered once the reconstruction has started, where
       there is a scene to look round, and never in the editor, which turns and zooms its own view.</p>
-    <p id="viewing">By default the naked-eye picture is spread evenly in angle (an equidistant projection, a little <q>fisheye</q> on a flat
-      screen), since the player cannot know from where you look at it. Its <strong>Display</strong> button turns on a
+    <h3 id="viewing">Projection and apparent size</h3>
+    <p>For a naked-eye observation, the player projects directions in the sky onto a flat picture. The default view
+      keeps the horizon level and limits stretching near the edges. At a vertical field of 100° on a 16∶9 display,
+      looking up by 50° puts the horizon along the bottom edge. Hills and buildings still follow the terrain.
+      The correction fades as you look towards the zenith or widen the field further.</p>
+    <p>At 60° over 720 pixels, one degree spans 12 pixels along the central vertical. The scale varies elsewhere.
+      Compare objects by their angular dimensions in the recording. Zooming changes their size on screen.</p>
+    <p>The <strong>Display</strong> button turns on a
       <strong>Real-scale view</strong>, where one degree of the witness's sky takes up one degree of your own view. Say there whether your
       <strong>screen</strong> is flat or curved, and its <strong>width as you see it</strong>, in degrees (10° to 150°, 50° until you say),
       measured from where you sit: a flat screen seen from as far away as it is wide covers about 53°. A flat screen is then drawn in a plain
@@ -394,8 +400,16 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
       écrit dans l'enregistrement : le phénomène dessiné garde la direction et la taille angulaire que lui donne le compte rendu. La loupe
       est proposée une fois la reconstitution démarrée, là où il y a une scène à parcourir, et jamais dans l'éditeur, qui tourne et zoome
       sa propre vue.</p>
-    <p id="viewing">Par défaut, l'image à l'œil nu est répartie également en angle (une projection équidistante, un peu <q>fisheye</q> sur un
-      écran plat), car le lecteur ne peut pas savoir d'où vous la regardez. Son bouton <strong>Affichage</strong> active une <strong>Vue à
+    <h3 id="viewing">Projection et taille apparente</h3>
+    <p>Pour une observation à l’œil nu, le lecteur projette les directions du ciel sur une image plane.
+      La vue par défaut garde l’horizon horizontal et limite l’étirement des objets en bordure.
+      Sur un écran 16/9, avec un champ vertical de 100° et le regard relevé de 50°, l’horizon se place au bas
+      de l’image. Le relief et les bâtiments conservent leur silhouette. La correction s’atténue quand le regard
+      se rapproche du zénith ou que le champ s’élargit davantage.</p>
+    <p>Avec un champ vertical de 60° sur 720 pixels de haut, un degré occupe 12 pixels sur la verticale centrale.
+      Ailleurs, l’échelle varie. Pour comparer deux objets, utilisez leurs dimensions angulaires dans l’enregistrement.
+      Le zoom modifie leur taille à l’écran.</p>
+    <p>Le bouton <strong>Affichage</strong> active une <strong>Vue à
       l'échelle réelle</strong>, où un degré du ciel du témoin occupe un degré de votre propre vue. Indiquez-y si votre <strong>écran</strong>
       est plat ou incurvé, et sa <strong>largeur vue d'où vous êtes</strong>, en degrés (de 10° à 150°, 50° tant que vous ne l'avez pas dit) :
       un écran plat vu d'aussi loin qu'il est large fait environ 53°. Un écran plat est alors dessiné en projection rectilinéaire, où les
@@ -502,8 +516,16 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
       aparato ocultaba. <kbd>Esc</kbd>, la lupa de nuevo o Reproducir devuelven la mirada del testigo. Nada de ello se escribe en la
       grabación: el fenómeno dibujado conserva la dirección y el tamaño angular que le da el relato. La lupa se ofrece una vez iniciada la
       reconstrucción, donde hay una escena que recorrer, y nunca en el editor, que gira y amplía su propia vista.</p>
-    <p id="viewing">Por defecto, la imagen a simple vista se reparte por igual en ángulo (una proyección equidistante, algo <q>ojo de pez</q>
-      en una pantalla plana), porque el reproductor no puede saber desde dónde la mira usted. Su botón <strong>Visualización</strong> activa
+    <h3 id="viewing">Proyección y tamaño aparente</h3>
+    <p>En una observación a simple vista, el reproductor proyecta las direcciones del cielo sobre una imagen plana.
+      La vista predeterminada mantiene el horizonte horizontal y limita el estiramiento en los bordes.
+      En una pantalla de formato 16/9, con un campo vertical de 100° y la mirada elevada 50°, el horizonte queda
+      en el borde inferior. El relieve y los edificios conservan su silueta. La corrección disminuye al acercar
+      la mirada al cenit o ampliar aún más el campo.</p>
+    <p>Con un campo vertical de 60° y 720 píxeles de altura, un grado ocupa 12 píxeles en la vertical central.
+      La escala varía en el resto de la imagen. Para comparar objetos, use sus dimensiones angulares en el registro.
+      El zoom modifica su tamaño en pantalla.</p>
+    <p>El botón <strong>Visualización</strong> activa
       una <strong>Vista a escala real</strong>, en la que un grado del cielo del testigo ocupa un grado de su propia vista. Indique allí si su
       <strong>pantalla</strong> es plana o curva, y su <strong>ancho visto desde donde está</strong>, en grados (de 10° a 150°, 50° mientras
       no lo diga): una pantalla plana vista desde tan lejos como es de ancha abarca unos 53°. Una pantalla plana se dibuja entonces en
@@ -611,8 +633,16 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
       sguardo del testimone. Nulla di ciò viene scritto nella registrazione: il fenomeno disegnato mantiene la direzione e la dimensione
       angolare che gli dà il resoconto. La lente è offerta una volta avviata la ricostruzione, dove c'è una scena da esplorare, e mai
       nell'editor, che gira e ingrandisce la propria vista.</p>
-    <p id="viewing">Per impostazione predefinita, l'immagine a occhio nudo è ripartita in modo uniforme in angolo (una proiezione equidistante,
-      un po' <q>fisheye</q> su uno schermo piatto), perché il lettore non può sapere da dove la si guarda. Il suo pulsante
+    <h3 id="viewing">Proiezione e dimensioni apparenti</h3>
+    <p>Per le osservazioni a occhio nudo, il lettore proietta le direzioni del cielo su un’immagine piana.
+      La vista predefinita mantiene l’orizzonte orizzontale e limita la deformazione degli oggetti ai bordi.
+      Su uno schermo 16/9, con un campo verticale di 100° e lo sguardo alzato di 50°, l’orizzonte coincide
+      con il bordo inferiore. I rilievi e gli edifici conservano il loro profilo. La correzione diminuisce
+      avvicinando lo sguardo allo zenit o ampliando ulteriormente il campo.</p>
+    <p>Con un campo verticale di 60° su 720 pixel di altezza, un grado occupa 12 pixel sulla verticale centrale.
+      Altrove la scala varia. Per confrontare gli oggetti, usate le loro dimensioni angolari nella registrazione.
+      Lo zoom ne modifica le dimensioni sullo schermo.</p>
+    <p>Il pulsante
       <strong>Visualizzazione</strong> attiva una <strong>Vista in scala reale</strong>, in cui un grado del cielo del testimone occupa un grado
       della propria vista. Vi si indica se lo <strong>schermo</strong> è piatto o curvo, e la sua <strong>larghezza vista da dove si
       trova</strong>, in gradi (da 10° a 150°, 50° finché non lo si dice): uno schermo piatto visto da una distanza pari alla sua larghezza

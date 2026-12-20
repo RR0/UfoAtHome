@@ -32,7 +32,8 @@ class ShareCards {
 
   /** Where the photographs are served from: absolute, so that the copies of a recording on rr0.org say the same. */
   static readonly ORIGIN = "https://ufoathome.org"
-  static readonly SIZE = { width: 1200, height: 675 }
+  // Include the player header in the viewport. The frame itself is 1200 × 675.
+  static readonly SIZE = { width: 1200, height: 900 }
   static readonly CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
   /** A frame needs the scene to be whole (the loader gone) and a moment for the last textures to be drawn. */
   static readonly SETTLE_MS = 2000
@@ -55,7 +56,8 @@ class ShareCards {
     // as such each took the time of one, and had an `image` written into it.
     const of = (pattern: RegExp) => readdirSync(this.demoData).filter(file => pattern.test(file)).map(file => file.replace(/\.json$/, ""))
     if (names.length === 0) return of(/^(observer|sky-test|instrument)-[^.]*\.json$/)
-    return of(/^(observer|sky-test|instrument|interpretation)-[^.]*\.json$/).filter(name => names.includes(name))
+    return names.filter(name => /^(?:[\w-]+\/)*(observer|sky-test|instrument|interpretation)-[\w-]+$/.test(name)
+      && statSync(path.join(this.demoData, name + ".json"), { throwIfNoEntry: false })?.isFile())
   }
 
   /** The instant the recording asks to be photographed at, in seconds, if it says. */
@@ -96,7 +98,7 @@ class ShareCards {
         const { start, end } = this.span(name)
         const instants = sheet ? [0, 0.25, 0.5, 0.75].map(fraction => Math.round((start + fraction * (end - start)) * 10) / 10) : [this.summaryTime(name) ?? 0]
         for (const seconds of instants) {
-          const file = path.join(out, sheet ? `${name}@${seconds}.jpg` : `${name.replace(/^observer-/, "")}.jpg`)
+          const file = path.join(out, sheet ? `${path.basename(name)}@${seconds}.jpg` : `${path.basename(name).replace(/^observer-/, "")}.jpg`)
           await this.photograph(browser, origin, name, seconds, file)
           if (!sheet) this.link(name)
           console.log(`${path.relative(this.root, file)} (${Math.round(statSync(file).size / 1024)} KB)`)
@@ -111,7 +113,7 @@ class ShareCards {
   /** Writes (or replaces) the recording's top-level `image`, in the file's own layout so that nothing else moves. */
   private link(name: string): void {
     const file = path.join(this.demoData, `${name}.json`)
-    const image = `${ShareCards.ORIGIN}/demo-data/share/${name.replace(/^observer-/, "")}.jpg`
+    const image = `${ShareCards.ORIGIN}/demo-data/share/${path.basename(name).replace(/^observer-/, "")}.jpg`
     const text = readFileSync(file, "utf8")
     const layout = /^( *)"version":( ?)/m.exec(text)
     if (!layout && /^\{ ?"version"/.test(text)) {
@@ -155,7 +157,7 @@ class ShareCards {
       await page.waitForTimeout(ShareCards.SETTLE_MS)
       const frame = await page.evaluate(() => {
         const box = (window as any).__stage.scene.shadowRoot.getElementById("frame").getBoundingClientRect()
-        return { x: box.x, y: box.y, width: box.width, height: box.height }
+        return { x: Math.ceil(box.x), y: Math.ceil(box.y), width: box.width, height: box.height }
       })
       // A scene whose ground and scenery are asked for over the network is still black once its loader has gone for a first time (the loader is not
       // shown before it starts waiting, and a hidden one says nothing): looked at again until there is a picture, a black frame being a few kilobytes.

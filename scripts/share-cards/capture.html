@@ -23,6 +23,8 @@
   stage.setAttribute("show-observer-map", "false")
   if (query.get("t")) stage.setAttribute("start-time", query.get("t"))
   stage.setAttribute("src", query.get("src"))
+  // A single photograph serves every language. Leave out the translated milestone caption.
+  stage.scene.ufoElement.shadowRoot.getElementById("milestone-caption").style.display = "none"
   window.__stage = stage
 </script>
 </body>

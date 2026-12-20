@@ -13,6 +13,51 @@ image unchanged. UfoAtHome uses different reference directions for these two eff
 The [view switch](../src/component/SceneElement.ts) also keeps the witness view during video export.
 The simulation uses the gaze in the reconstruction. It does not track the reader’s eyes.
 
+## Projection and apparent size
+
+The default naked-eye projection balances a level horizon with local angular scale. It is a display
+choice. A pixel distance alone cannot establish the angular separation in the account. To measure it,
+recover the two unit sightlines with [PictureMapping.direction](../src/render3d/PictureMapping.ts)
+and take the arccosine of their clamped dot product. The inverse, `ndc`, places a direction on screen.
+The shader, pointer picking and [point sources](../src/render3d/PointSources.ts) use the same geometry.
+
+### Mapping a pixel to a direction
+
+Let `x, y` be screen coordinates from −1 to 1, positive right and up, `a` the width divided by
+the height, `h` half the vertical field in radians and `p` the effective upward tilt. The weight
+`k` compresses the field before mapping it to a sphere. With a nonzero weight, compute
+
+    u = k a h x
+    latitude = k (h y + p) / (1 + 0.19 u⁴)
+    longitude = u / (0.4 + 0.6 cos(latitude))
+
+Convert these angles to a unit vector, expand its angular distance from the forward horizon
+direction by a factor of 1/k, then rotate back into camera coordinates. Expanding around the
+horizon before applying the tilt keeps latitude zero on the row `y = −p/h`. A 100° vertical field
+at a 50° upward tilt on a 16∶9 display puts that row at the lower edge. The skyline can still
+follow hills and rooftops. The coefficients are rendering choices that limit stretching away
+from the centre. The mapping does not preserve all shapes or distances.
+
+[PictureMapping.eyeWeight](../src/render3d/PictureMapping.ts) uses the larger of the diagonal
+half-field and vertical field in degrees. Its smooth transition takes k from 1 at 70° to 0 at
+136°. The effective tilt starts with the camera pitch, fades between 50° and 75° of absolute
+pitch, and is multiplied by min(1, 2k). This avoids a singularity near the poles. At zero weight
+the picture uses the radial equidistant projection.
+
+### Source images and display modes
+
+[SceneRenderer](../src/render3d/SceneRenderer.ts) uses a rectilinear view for narrow naked-eye
+fields up to 20°. For wider views, [EquidistantProjectionPass](../src/render3d/EquidistantProjectionPass.ts)
+samples a widened perspective image while the farthest corner stays within 80° of the axis and
+the centre retains at least half a source pixel per output pixel. Otherwise it samples the visible
+regions of a cube. Both paths use the same output mapping. The cube changes how the scene is
+rendered internally, so a zoom can cross this threshold without switching the projection.
+
+Real-scale display uses the specified viewing angle with a rectilinear mapping on flat screens
+and a cylindrical mapping on curved screens. Camera recordings keep their instrument projection.
+The [projection tests](../test/render3d/EquidistantProjectionPass.test.ts) check the horizon,
+off-axis size, direction round trips and cube seams.
+
 ## What does 48° from fixation mean?
 
 The minimum angle of resolution (MAR) describes the size of a detail that can be resolved.
@@ -28,7 +73,7 @@ to the apparent angular separation E between the direction of a scene point and 
     MAR(E) = 1′ × (1 + E / 2°)
     MAR(48°) = 1′ × (1 + 48 / 2) = 25′
 
-In a 1,080-pixel-high equidistant view spanning 60° vertically, the scale along a radius is
+In a 1,080-pixel-high naked-eye view spanning 60° vertically, the scale along the central vertical is
 18 pixels per degree. One resolution element at 48° then spans 25/60 × 18 = **7.5 pixels**.
 This length describes the model’s detail scale. Using it as a blur radius would overstate the effect.
 The estimate cannot establish what a particular person recognised at 48°. The model omits crowding,

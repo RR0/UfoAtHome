@@ -779,7 +779,7 @@ export const CONTEXT_SECTIONS: readonly ContextSection[] = [
     <p>A picture is a field of directions from one point, and it is lined up as one: heading, pitch,
       roll and the lens's field, angles and nothing else. It stands in the three-dimensional scene as
       a flat panel at that field — which is what a lens makes — and is drawn through whatever the
-      instrument declares, so the same picture is right under an eye's equidistant view and under a
+      instrument declares, so the same picture is right under the naked-eye projection and under a
       50 mm's rectilinear one, and stays put when the reader turns. Nothing in the scene hides it and
       it hides nothing.</p>
     <p>Lining it up is a measurement, not a feeling. Name a landmark on the picture and the same one
@@ -806,7 +806,7 @@ export const CONTEXT_SECTIONS: readonly ContextSection[] = [
     <p>Une photo est un champ de directions depuis un point, et se recale comme tel : cap, assiette,
       roulis et champ de l'objectif, des angles et rien d'autre. Elle se tient dans la scène en trois
       dimensions comme un panneau plan à ce champ — ce qu'un objectif produit — et se rend à travers
-      ce que l'instrument déclare, donc la même photo est juste sous la vue équidistante d'un œil et
+      ce que l'instrument déclare, donc la même photo est juste sous la vue à l’œil nu et
       sous la vue rectilinéaire d'un 50 mm, et reste en place quand le lecteur tourne. Rien dans la
       scène ne la cache et elle ne cache rien.</p>
     <p>Le recalage est une mesure, pas une impression. Nommez un repère sur la photo et le même
@@ -831,8 +831,8 @@ export const CONTEXT_SECTIONS: readonly ContextSection[] = [
     <p>Una foto es un campo de direcciones desde un punto, y se alinea como tal: rumbo, cabeceo,
       alabeo y el campo del objetivo, ángulos y nada más. Se sitúa en la escena tridimensional como
       un panel plano con ese campo — que es lo que produce un objetivo — y se dibuja a través de lo
-      que declara el instrumento, así que la misma foto es correcta bajo la vista equidistante de un
-      ojo y bajo la rectilínea de un 50 mm, y se queda en su sitio cuando el lector gira. Nada en la
+      que declara el instrumento, así que la misma foto es correcta en la proyección a simple vista
+      y bajo la rectilínea de un 50 mm, y se queda en su sitio cuando el lector gira. Nada en la
       escena la oculta y ella no oculta nada.</p>
     <p>Alinearla es una medida, no una impresión. Nombra un punto de referencia en la foto y el mismo
       en el render — un campanario, el extremo de un seto, el horizonte bajo un árbol — y dos de ellos
@@ -856,8 +856,8 @@ export const CONTEXT_SECTIONS: readonly ContextSection[] = [
     <p>Una foto è un campo di direzioni da un punto, e si allinea come tale: rotta, beccheggio, rollio
       e il campo dell'obiettivo, angoli e nient'altro. Sta nella scena tridimensionale come un
       pannello piano con quel campo — che è ciò che produce un obiettivo — ed è disegnata attraverso
-      ciò che lo strumento dichiara, quindi la stessa foto è corretta sotto la vista equidistante di un
-      occhio e sotto quella rettilinea di un 50 mm, e resta al suo posto quando il lettore si gira.
+      ciò che lo strumento dichiara, quindi la stessa foto è corretta sotto la proiezione a occhio nudo
+      e sotto quella rettilinea di un 50 mm, e resta al suo posto quando il lettore si gira.
       Niente nella scena la nasconde ed essa non nasconde niente.</p>
     <p>Allinearla è una misura, non un'impressione. Nomina un punto di riferimento sulla foto e lo
       stesso nel rendering — un campanile, la fine di una siepe, l'orizzonte sotto un albero — e due di
