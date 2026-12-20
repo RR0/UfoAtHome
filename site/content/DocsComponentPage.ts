@@ -1,6 +1,14 @@
 import { DocsSection } from "./DocsSection.js"
 import type { PageMeta, Said, SiteLanguage } from "../SitePage.js"
 
+const visionSources = {
+  resolution: "https://pubmed.ncbi.nlm.nih.gov/8729566/",
+  colour: "https://pmc.ncbi.nlm.nih.gov/articles/PMC1179877/",
+  stars: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8389526/",
+  optics: "https://www.usa.canon.com/learning/training-articles/training-articles-list/reading-and-understanding-lens-mtf-charts",
+  model: "https://github.com/RR0/UfoAtHome/blob/master/docs/vision-optics.md"
+}
+
 /** One component's own page: what it is for, the markup it takes, and its members in full. */
 interface ComponentDoc {
   slug: string
@@ -251,12 +259,20 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
     <p>With the time bar focused, the keys work as on a video site: <kbd>←</kbd> goes back 5 s,
       <kbd>→</kbd> forward 5 s, and <kbd>Space</kbd> plays or pauses. Playing or pausing, from a key, the button or a
       click on the picture, shows its sign for a moment in the middle of the picture.</p>
+    <h3 id="vision-optics">Peripheral vision and lens sharpness</h3>
     <p>For a visual observation, fine details and small colour differences soften with angular distance from the witness's
       recorded gaze. A faint star may be easier to see just off centre at night. This approximation also applies through binoculars
       or a telescope. The <strong>objective view</strong> is only active during inspection or while paused in the editor.
       Playback in the editor restores the witness’s vision. Cameras keep their own optics.</p>
     <p>For lenses with a profile, sharpness falls towards the edges of the frame, including in the objective view. The amount
       is estimated from the lens, zoom setting and aperture. A camera body alone gives no basis for adding this effect.</p>
+    <p><strong>How to read the simulation.</strong> At 48° from the line of sight the model gives a resolution of
+      25 arcminutes. This extrapolates from <a href="${visionSources.resolution}">resolution experiments</a>.
+      A witness may still <a href="${visionSources.stars}">detect a faint point</a> without being able to distinguish
+      its shape or <a href="${visionSources.colour}">fine colour differences</a>.</p>
+    <p><a href="${visionSources.optics}">Canon’s lens charts</a> show how contrast varies across the frame.
+      UfoAtHome estimates the extra blur at the corners. The profiles have no individual lens calibration.
+      <a href="${visionSources.model}">Calculations, lens profiles and sources</a></p>
     <p id="inspecting">To look further than the witness's own look, the <strong>magnifier</strong> among the controls pauses the
       reconstruction and enters an inspection, from the witness's place: a drag turns the view in any direction, the wheel, a pinch or the
       <kbd>+</kbd> and <kbd>−</kbd> keys zoom in around the point under the pointer, down to one degree of field. The heading, the horizon
@@ -353,6 +369,7 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
       <kbd>←</kbd> recule de 5 s, <kbd>→</kbd> avance de 5 s, et <kbd>Espace</kbd> lance ou met en
       pause. Chaque lancement ou mise en pause, au clavier, au bouton ou d'un clic sur l'image,
       affiche brièvement son symbole au centre de l'image.</p>
+    <h3 id="vision-optics">Vision périphérique et piqué des objectifs</h3>
     <p>Lors d'une observation visuelle, les détails fins et les petites différences de couleur s'estompent à mesure qu'on s'écarte
       de la direction du regard indiquée dans le récit. La nuit, une étoile faible peut être plus visible juste à côté du point fixé.
       Cette simulation approximative vaut aussi pour les jumelles et les télescopes. La <strong>vue objective</strong> suspend ces effets
@@ -360,6 +377,13 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
       Les appareils de prise de vue conservent leur propre optique.</p>
     <p>Pour les objectifs dotés d’un profil, le piqué diminue vers les bords de l’image, même en vue objective. Cette perte
       est estimée selon l’objectif, la focale et l’ouverture. Si seul le boîtier est connu, cet effet reste désactivé.</p>
+    <p><strong>Comment interpréter l’image ?</strong> À 48° de la direction du regard, le modèle donne un angle minimal
+      de résolution de 25 minutes d’arc. Cette valeur est une extrapolation des <a href="${visionSources.resolution}">travaux
+      de Latham et Whitaker</a>. On peut encore <a href="${visionSources.stars}">détecter une étoile peu lumineuse</a>
+      sans distinguer sa forme ou de <a href="${visionSources.colour}">fines nuances de couleur</a>.</p>
+    <p>Les <a href="${visionSources.optics}">courbes de Canon</a> montrent comment le contraste varie du centre aux bords.
+      UfoAtHome estime le flou supplémentaire dans les coins. Les profils n’ont pas été étalonnés sur chaque objectif.
+      <a href="${visionSources.model}" hreflang="en">Calculs, profils optiques et sources (en anglais)</a></p>
     <p id="inspecting">Pour regarder au-delà du regard du témoin, la <strong>loupe</strong>, parmi les commandes, met la reconstitution
       en pause et ouvre une inspection depuis la place du témoin : un glissé tourne la vue dans toutes les directions, la molette, un
       pincement ou les touches <kbd>+</kbd> et <kbd>−</kbd> zooment autour du point sous le pointeur, jusqu'à un degré de champ. L'orientation,
@@ -455,12 +479,20 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
     <p>Con la barra de tiempo enfocada, las teclas funcionan como en un sitio de vídeos: <kbd>←</kbd> retrocede 5 s,
       <kbd>→</kbd> avanza 5 s y <kbd>Espacio</kbd> reproduce o pausa. Reproducir o pausar, con una tecla, con el botón o con un
       clic en la imagen, muestra su símbolo un instante en el centro de la imagen.</p>
+    <h3 id="vision-optics">Visión periférica y nitidez del objetivo</h3>
     <p>En una observación visual, los detalles finos y las pequeñas diferencias de color se atenúan al alejarse de la dirección
       de la mirada indicada en el relato. De noche, una estrella tenue puede verse mejor al mirar un poco a su lado. Esta aproximación
       también se aplica a los prismáticos y telescopios. La <strong>vista objetiva</strong> solo se activa durante la inspección o con la reproducción detenida
       en el editor. Al reproducir la escena en el editor se recupera la visión del testigo. Las cámaras conservan su propia óptica.</p>
     <p>Si el objetivo tiene un perfil, la nitidez disminuye hacia los bordes incluso en la vista objetiva. La pérdida se estima
       según el objetivo, la distancia focal y la apertura. Si solo se conoce el cuerpo de la cámara, el efecto queda desactivado.</p>
+    <p><strong>Cómo interpretar la imagen.</strong> A 48° de la dirección de la mirada, el modelo da un ángulo mínimo
+      de resolución de 25 minutos de arco. Es una extrapolación de los <a href="${visionSources.resolution}">estudios
+      de Latham y Whitaker</a>. Es posible <a href="${visionSources.stars}">detectar un punto tenue en el cielo</a>
+      sin distinguir su forma ni los <a href="${visionSources.colour}">matices de color</a>.</p>
+    <p>Las <a href="${visionSources.optics}">curvas de Canon</a> muestran cómo varía el contraste del centro a los bordes.
+      UfoAtHome estima el desenfoque adicional en las esquinas. Los perfiles carecen de calibración individual.
+      <a href="${visionSources.model}" hreflang="en">Cálculos, perfiles ópticos y fuentes (en inglés)</a></p>
     <p id="inspecting">Para mirar más allá de la mirada del testigo, la <strong>lupa</strong>, entre los controles, pausa la reconstrucción
       y abre una inspección desde el lugar del testigo: arrastrar gira la vista en cualquier dirección, la rueda, un pellizco o las teclas
       <kbd>+</kbd> y <kbd>−</kbd> amplían alrededor del punto bajo el puntero, hasta un grado de campo. El rumbo, el horizonte con su
@@ -555,12 +587,20 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
     <p>Con la barra del tempo attiva, i tasti funzionano come su un sito di video: <kbd>←</kbd> torna indietro di 5 s,
       <kbd>→</kbd> va avanti di 5 s e <kbd>Spazio</kbd> avvia o mette in pausa. Avviare o mettere in pausa, con un tasto, con il pulsante o con un
       clic sull'immagine, ne mostra il simbolo per un istante al centro dell'immagine.</p>
+    <h3 id="vision-optics">Visione periferica e nitidezza degli obiettivi</h3>
     <p>In un'osservazione visiva i dettagli fini e le piccole differenze di colore si attenuano allontanandosi dalla direzione
       dello sguardo indicata nel racconto. Di notte una stella debole può vedersi meglio guardando appena di lato. Questa
       approssimazione vale anche per binocoli e telescopi. La <strong>vista oggettiva</strong> si attiva solo durante l’ispezione o a riproduzione ferma
       nell’editor. La riproduzione nell’editor ripristina la visione del testimone. Le fotocamere mantengono la propria ottica.</p>
     <p>Per gli obiettivi con un profilo, la nitidezza diminuisce verso i bordi anche nella vista oggettiva. La perdita è stimata
       in base all’obiettivo, alla focale e all’apertura. Se si conosce solo il corpo macchina, l’effetto resta disattivato.</p>
+    <p><strong>Come interpretare l’immagine.</strong> A 48° dalla direzione dello sguardo, il modello dà un angolo minimo
+      di risoluzione di 25 minuti d’arco. Il valore è un’estrapolazione degli <a href="${visionSources.resolution}">studi
+      di Latham e Whitaker</a>. Si può <a href="${visionSources.stars}">percepire un debole punto luminoso nel cielo</a>
+      senza distinguerne la forma o le <a href="${visionSources.colour}">lievi sfumature di colore</a>.</p>
+    <p>Le <a href="${visionSources.optics}">curve di Canon</a> mostrano come varia il contrasto dal centro ai bordi.
+      UfoAtHome stima la sfocatura aggiuntiva negli angoli. I profili non sono calibrati sui singoli obiettivi.
+      <a href="${visionSources.model}" hreflang="en">Calcoli, profili ottici e fonti (in inglese)</a></p>
     <p id="inspecting">Per guardare oltre lo sguardo del testimone, la <strong>lente</strong>, tra i comandi, mette in pausa la ricostruzione
       e apre un'ispezione dal posto del testimone: trascinare gira la vista in ogni direzione, la rotella, un pizzico o i tasti
       <kbd>+</kbd> e <kbd>−</kbd> ingrandiscono attorno al punto sotto il puntatore, fino a un grado di campo. La direzione, l'orizzonte con
