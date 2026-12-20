@@ -2767,6 +2767,7 @@
           "id": "ufoathome-trans-en-provence-craft"
         },
         "outlineNode": "hull",
+        "explains": ["silhouette"],
         "track": {
           "value": [
             {
