@@ -1,11 +1,11 @@
 /** A picture resampled from a pinhole render rather than drawn through one (see EquidistantProjectionPass). */
-export type ResampledKind = "equidistant" | "cylindrical"
+export type ResampledKind = "equidistant" | "cylindrical" | { pitchRad: number }
 
 /**
  * Which direction a point of a resampled picture stands for, and back: the one mapping the pass's shaders, its cube, the point sources
  * drawn at the picture's own pixels and every aim at the scene (hover, occlusion) have to agree on.
  *
- * Both pin the picture's half-height to half its vertical field. The EQUIDISTANT one, an eye's, puts every direction as far from the
+ * All pin the picture's half-height to half its vertical field. The EQUIDISTANT one, a fisheye lens, puts every direction as far from the
  * centre as its angle off the axis (`r = f·θ`). The CYLINDRICAL one, a curved screen's seen from its centre of curvature, puts it across by
  * the angle it is turned about the vertical (`x = f·λ`) and up by the tangent of its height (`y = f·tan φ`): the vertical is a pinhole's,
  * the horizontal goes evenly round the eye.
@@ -13,6 +13,33 @@ export type ResampledKind = "equidistant" | "cylindrical"
  * Points of the picture are in its normalised coordinates (-1 to 1 each way); directions in the camera's (x right, y up, -z ahead).
  */
 export class PictureMapping {
+  /** At the usual field, put the horizon on a row of the picture. The eye's pitch is
+   * relative to the local horizontal. Ease the tilt back to zero for a view of the
+   * poles, where longitude ceases to be defined and the horizon is out of frame. */
+  static eye(q: {x: number, y: number, z: number, w: number}): { pitchRad: number } {
+    const pitch = Math.asin(Math.max(-1, Math.min(1, 2 * (q.w * q.x - q.y * q.z))))
+    const t = Math.max(0, Math.min(1, (Math.abs(pitch) * 180 / Math.PI - 20) / 26))
+    return { pitchRad: pitch * (1 - t * t * (3 - 2 * t)) }
+  }
+
+  /** For very wide fields map a smaller field, then restore its angular radius.
+   * In the limit this gives the original radial map, including behind the eye. */
+  static eyeWeight(half: number, aspect: number): number {
+    const t = Math.max(0, Math.min(1, (80 - half * Math.hypot(aspect, 1) * 180 / Math.PI) / 18))
+    return t * t * (3 - 2 * t)
+  }
+
+  /** 0 radial, 1 cylindrical, 2 plus the signed tilt (under half a radian) for an eye. */
+  static shaderCode(kind: ResampledKind): number {
+    return kind === "cylindrical" ? 1 : kind === "equidistant" ? 0 : 2 + kind.pitchRad
+  }
+
+  // Horizontal scale between uniform longitude and true parallel length. A small
+  // vertical correction at the outer edges limits shear and keeps a 60° 16:9 view
+  // on a single source. The fourth power leaves the central field nearly unchanged.
+  private static readonly PARALLEL = 0.6
+  private static readonly EDGE = 0.19
+
   /** The direction a point of the picture stands for, of unit length, or undefined where it stands for none (past straight behind). */
   static direction(kind: ResampledKind, ndcX: number, ndcY: number, halfFovRad: number, aspect: number): { x: number; y: number; z: number } | undefined {
     if (kind === "cylindrical") {
@@ -25,6 +52,25 @@ export class PictureMapping {
     }
     const ax = ndcX * aspect * halfFovRad
     const ay = ndcY * halfFovRad
+    if (typeof kind === "object") {
+      const k = this.eyeWeight(halfFovRad, aspect)
+      if (k > 0.0001) {
+        const pitch = k * kind.pitchRad
+        const u = ax * k
+        const lat = (ay * k + pitch) / (1 + this.EDGE * u ** 4)
+        const parallel = Math.cos(lat)
+        const lon = u / (1 - this.PARALLEL * (1 - parallel))
+        const x = parallel * Math.sin(lon), f = parallel * Math.cos(lon), up = Math.sin(lat)
+        const y = up * Math.cos(pitch) - f * Math.sin(pitch)
+        const z = -f * Math.cos(pitch) - up * Math.sin(pitch)
+        if (k === 1) return { x, y, z }
+        const radius = Math.hypot(x, y)
+        if (!radius) return { x: 0, y: 0, z: -1 }
+        const theta = Math.atan2(radius, -z) / k
+        const scale = Math.sin(theta) / radius
+        return { x: x * scale, y: y * scale, z: -Math.cos(theta) }
+      }
+    }
     const theta = Math.hypot(ax, ay)
     if (theta < 1e-6) return { x: 0, y: 0, z: -1 }
     const sin = Math.sin(theta)
@@ -43,6 +89,20 @@ export class PictureMapping {
     if (length === 0 || direction.z >= length) return undefined
     const theta = Math.acos(Math.min(1, -direction.z / length))
     const sin = Math.sin(theta)
+    if (typeof kind === "object") {
+      const k = this.eyeWeight(halfFovRad, aspect)
+      if (k > 0.0001) {
+        const pitch = k * kind.pitchRad
+        const scale = sin > 1e-9 ? Math.sin(k * theta) / (length * sin) : k / length
+        const x = direction.x * scale, y = direction.y * scale, f = Math.cos(k * theta)
+        const level = f * Math.cos(pitch) - y * Math.sin(pitch)
+        const up = y * Math.cos(pitch) + f * Math.sin(pitch)
+        const parallel = Math.hypot(x, level)
+        const u = Math.atan2(x, level) * (1 - this.PARALLEL * (1 - parallel))
+        const v = Math.atan2(up, parallel) * (1 + this.EDGE * u ** 4) - pitch
+        return { ndcX: u / (k * aspect * halfFovRad), ndcY: v / (k * halfFovRad) }
+      }
+    }
     const stretch = sin < 1e-9 ? 1 : theta / sin
     return { ndcX: ((direction.x / length) * stretch) / (aspect * halfFovRad), ndcY: ((direction.y / length) * stretch) / halfFovRad }
   }
@@ -52,7 +112,13 @@ export class PictureMapping {
    * diagonal, 61 degrees for a 60 degree vertical field on 16:9; on a cylinder, the corner turned the most and raised the most.
    */
   static cornerHalfAngleDeg(kind: ResampledKind, fovDeg: number, aspect: number): number {
-    if (kind === "equidistant") return (fovDeg / 2) * Math.hypot(aspect, 1)
+    if (typeof kind === "object" && this.eyeWeight(fovDeg * Math.PI / 360, aspect) > 0.0001) {
+      const half = fovDeg * Math.PI / 360
+      const top = this.direction(kind, 1, 1, half, aspect)!
+      const bottom = this.direction(kind, 1, -1, half, aspect)!
+      return Math.acos(-Math.max(top.z, bottom.z)) * 180 / Math.PI
+    }
+    if (kind !== "cylindrical") return (fovDeg / 2) * Math.hypot(aspect, 1)
     const tanHalf = Math.tan((fovDeg / 2) * Math.PI / 180)
     const turn = Math.min(aspect * tanHalf, Math.PI)
     return (Math.acos(Math.cos(turn) / Math.hypot(1, tanHalf)) * 180) / Math.PI
@@ -63,7 +129,17 @@ export class PictureMapping {
    * shows, or Infinity when no pinhole can (a picture reaching a quarter turn from its axis).
    */
   static sourceTanHalfY(kind: ResampledKind, fovDeg: number, aspect: number): number {
-    if (kind === "equidistant") {
+    if (typeof kind === "object" && this.eyeWeight(fovDeg * Math.PI / 360, aspect) > 0.0001) {
+      const half = fovDeg * Math.PI / 360
+      let extent = Math.tan(half)
+      for (const y of [-1, 1]) {
+        const d = this.direction(kind, 1, y, half, aspect)!
+        if (d.z >= 0) return Infinity
+        extent = Math.max(extent, d.x / (-d.z * aspect), Math.abs(d.y / d.z))
+      }
+      return extent
+    }
+    if (kind !== "cylindrical") {
       const cornerRad = (PictureMapping.cornerHalfAngleDeg(kind, fovDeg, aspect) * Math.PI) / 180
       return cornerRad >= Math.PI / 2 ? Infinity : Math.tan(cornerRad) / Math.hypot(aspect, 1)
     }
@@ -80,19 +156,40 @@ export class PictureMapping {
     return kind === "cylindrical" ? Math.tan(halfFovRad) : halfFovRad
   }
 
-  /**
-   * The same mapping in GLSL: `pictureDirection(ndc, halfFovRad, aspect, cylindrical)`, `cylindrical` 1 for the cylinder and 0 for the eye.
-   * A zero vector where the picture stands for no direction.
-   */
+  static readonly EYE_GLSL = `
+float eyeWeight(float halfField, float aspect) {
+  return smoothstep(0.0, 18.0, 80.0 - degrees(halfField * length(vec2(aspect, 1.0))));
+}
+float parallelScale(float radius) { return 1.0 - ${this.PARALLEL} * (1.0 - radius); }
+float edgeScale(float u) { return 1.0 + ${this.EDGE} * u * u * u * u; }
+`
+
   static readonly GLSL = `
-vec3 pictureDirection(vec2 ndc, float halfFovRad, float aspect, float cylindrical) {
-  if (cylindrical > 0.5) {
+${this.EYE_GLSL}
+vec3 pictureDirection(vec2 ndc, float halfFovRad, float aspect, float projection) {
+  vec2 angle = vec2(ndc.x * aspect, ndc.y) * halfFovRad;
+  if (projection > 1.5) {
+    float k = eyeWeight(halfFovRad, aspect);
+    if (k > 0.0001) {
+      float pitch = k * (projection - 2.0);
+      float u = k * angle.x;
+      float lat = (k * angle.y + pitch) / edgeScale(u);
+      float lon = u / parallelScale(cos(lat));
+      float f = cos(lat) * cos(lon);
+      vec3 d = vec3(cos(lat) * sin(lon), sin(lat) * cos(pitch) - f * sin(pitch),
+                    -f * cos(pitch) - sin(lat) * sin(pitch));
+      if (k == 1.0) return d;
+      float r = length(d.xy);
+      if (r < 1e-7) return normalize(vec3(angle, -1.0));
+      float theta = atan(r, -d.z) / k;
+      return vec3(d.xy * (sin(theta) / r), -cos(theta));
+    }
+  } else if (projection > 0.5) {
     float tanHalf = tan(halfFovRad);
     float turn = ndc.x * aspect * tanHalf;
     if (abs(turn) > 3.14159265) return vec3(0.0);
     return normalize(vec3(sin(turn), ndc.y * tanHalf, -cos(turn)));
   }
-  vec2 angle = vec2(ndc.x * aspect, ndc.y) * halfFovRad;
   float theta = length(angle);
   if (theta > 3.14159265) return vec3(0.0);
   if (theta < 1e-6) return vec3(0.0, 0.0, -1.0);

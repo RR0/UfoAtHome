@@ -157,7 +157,7 @@ export class PointLayerPass {
     const uniforms = PointSources.output
     uniforms.uOutputHalfFovRad.value = halfFovRad
     uniforms.uOutputAspect.value = aspect
-    uniforms.uOutputCylindrical.value = kind === "cylindrical" ? 1 : 0
+    uniforms.uOutputProjection.value = PictureMapping.shaderCode(kind)
     uniforms.uOutputPixelAngle.value = (2 * PictureMapping.centreHalfHeight(kind, halfFovRad)) / this.height
     uniforms.uSrcTanHalfFovY.value = srcTanHalfFovY
     uniforms.uOcclusion.value = this.occlusion.texture

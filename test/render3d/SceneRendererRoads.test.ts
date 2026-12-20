@@ -82,3 +82,31 @@ it("reads the archived carriageway even when the moving eye has left the patch c
   await settle()
   expect(r.drapeRoads).toHaveBeenCalledWith([way], LUBBOCK.lat, LUBBOCK.lng, true)
 })
+
+it("mixes impact surfaces around the moving witness and lets cover intercept the drops", () => {
+  const r = renderer(survey())
+  r.groundCover = { value: { x: 0, y: 0, z: 0 } }
+  r.roadSystem.setStated([{ id: "lane", surface: "paved", widthM: 6,
+    path: [{ eastM: -20, northM: 0 }, { eastM: 20, northM: 0 }] }], () => 0)
+  r.setRecordingTime(0)
+  const lane = r.impactSurface()
+  expect(lane.rebound).toBe(1)
+  r.roadSystem.group.position.z = 3
+  r.setRecordingTime(16)
+  expect(r.impactSurface()).toBe(lane)
+  r.setRecordingTime(150)
+  expect(r.impactSurface().rebound).toBeCloseTo(.75 + .25 * .32)
+  r.roadSystem.group.position.z = 10
+  r.setRecordingTime(300)
+  expect(r.impactSurface().rebound).toBeCloseTo(.32)
+  r.groundCover.value.z = 1
+  r.setRecordingTime(450)
+  expect(r.impactSurface().rebound).toBe(0)
+  r.decorObjects = [{ kind: "tree", id: "oak", sizeM: { widthM: 8, lengthM: 8, heightM: 10 } }]
+  r.decorGroups = new Map([["oak", { visible: true, position: { x: 0, y: 0, z: 0 }, rotation: { y: 0 } }]])
+  r.setRecordingTime(600)
+  expect(r.impactSurface().rebound).toBeCloseTo(.15)
+  r.decorObjects = [{ kind: "vehicle", observerSide: "front" }]
+  r.setRecordingTime(0)
+  expect(r.impactSurface().rebound).toBeCloseTo((2 + .87) / 3)
+})

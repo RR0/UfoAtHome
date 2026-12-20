@@ -1,3 +1,5 @@
+import { PictureMapping } from "./PictureMapping.js"
+import { ImpactSurface } from "../audio/ImpactSurface.js"
 import type { SurfaceWeather } from "../engine/weather/GroundPrecipitation.js"
 import type { CropStage } from "../engine/model/Crops.js"
 import { RailwayCuttings } from "./RailwayCuttings.js"
@@ -1038,6 +1040,65 @@ export class SceneRenderer {
   /** The clock of the previous animation frame, for the animations' own time step — see frame(). */
   private lastFrameTimeMs: number | undefined
   private readonly raycaster = new Raycaster()
+
+  private nearbyImpacts?: ImpactSurface
+  private sampledAtMs = -Infinity
+
+  /** The patch moves under the listener. Sample it in metres, independent of gaze and
+   * particle budget. Nearby roofs and leaves intercept drops before they hit the ground. */
+  impactSurface(): ImpactSurface {
+    const elapsed = this.recordingTimeMs - this.sampledAtMs
+    if (this.nearbyImpacts && elapsed >= 0 && elapsed < 120) return this.nearbyImpacts
+    this.sampledAtMs = this.recordingTimeMs
+    const mix = this.nearbyImpacts = new ImpactSurface()
+    const spots: { x: number, z: number, weight: number, height: number, material?: "foliage" | "metal" | "paved" }[] = []
+    for (const x of [-2, 0, 2]) for (const z of [-2, 0, 2]) {
+      spots.push({ x, z, weight: (x ? 1 : 2) * (z ? 1 : 2), height: -Infinity })
+    }
+    for (const object of this.decorObjects) {
+      const kind = object.kind
+      const leaves = kind === "tree" || kind === "crop"
+      if (!leaves && !canHoldObserver(kind)) continue
+      if (object.observerSide !== undefined && canHoldObserver(kind)) {
+        return kind === "building" ? mix.add("glass") : mix.add("metal", 2).add("glass")
+      }
+      const group = this.decorGroups.get(object.id)
+      if (!group?.visible) continue
+      const natural = DecorSystem.naturalSize(kind, object.floors, object.lamp?.shade)
+      const width = (object.sizeM?.widthM ?? natural.widthM) / 2
+      const length = (object.sizeM?.lengthM ?? natural.lengthM) / 2
+      const { x, y, z } = group.position
+      if (Math.max(Math.abs(x), Math.abs(z)) > width + length + 2 || y > 12) continue
+      const cos = Math.cos(group.rotation.y), sin = Math.sin(group.rotation.y)
+      const height = y + (object.sizeM?.heightM ?? natural.heightM)
+      for (const spot of spots) {
+        const dx = spot.x - x, dz = spot.z - z
+        if (Math.abs(dx * cos - dz * sin) <= width && Math.abs(dx * sin + dz * cos) <= length
+          && height > spot.height) {
+          spot.height = height
+          spot.material = leaves ? "foliage" : kind === "building" ? "paved" : "metal"
+        }
+      }
+    }
+    const offset = this.roadSystem.group.position
+    const { x: snow, y: hail, z: wet } = this.groundCover.value
+    const ice = Math.min(1, snow + .35 * hail)
+    for (const { x, z, weight, material } of spots) {
+      if (material) {
+        mix.add(material, weight)
+        continue
+      }
+      const east = x - offset.x, south = z - offset.z
+      const road = this.roadSystem.surfaceAt(east, south)
+      if (!road && this.waterSystem?.waterAt(east, south)) mix.add("water", weight)
+      else {
+        mix.add("snow", weight * ice)
+        mix.add("water", weight * (1 - ice) * wet)
+        mix.add(road ?? "dirt", weight * (1 - ice) * (1 - wet))
+      }
+    }
+    return mix
+  }
 
   private weather: Weather = DEFAULT_WEATHER
   /** The cloud-layer shell (see buildCloudMaterial) — undefined whenever weather.cloudCover is 0. */
@@ -8007,7 +8068,7 @@ export class SceneRenderer {
     if (!this.equidistantPass) this.equidistantPass = new EquidistantProjectionPass(size.x, size.y)
     else this.equidistantPass.resize(size.x, size.y)
     this.equidistantPass.sharpness.set(this.instrument, this.lensOptics, size.y)
-    this.equidistantPass.kind = this.projectionKind === "cylindrical" ? "cylindrical" : "equidistant"
+    this.equidistantPass.kind = this.projectionKind === "cylindrical" ? "cylindrical" : this.instrument?.frame ? "equidistant" : PictureMapping.eye(this.camera.quaternion)
     return this.equidistantPass
   }
 
@@ -8202,7 +8263,7 @@ export class SceneRenderer {
     const size = this.renderer.getDrawingBufferSize(this.screenPointSize)
     flare.uniforms.uLensPosition.value.set(point.ndcX, point.ndcY)
     flare.uniforms.uResolution.value.set(size.x, size.y)
-    flare.uniforms.uEquidistant.value = this.projectionKind === "cylindrical" ? 2 : 1
+    flare.uniforms.uEquidistant.value = 1 + PictureMapping.shaderCode(this.equidistantPass!.kind)
     flare.uniforms.uHalfFovRad.value = (this.camera.fov * Math.PI) / 360
     const tanHalfFov = flare.uniforms.uTanHalfFov.value
     flare.uniforms.uTanHalfFov.value = Math.tan((this.camera.fov * Math.PI) / 360)

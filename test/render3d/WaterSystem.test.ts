@@ -31,6 +31,9 @@ describe("WaterSystem", () => {
     const water = new WaterSystem()
     // A lake reaching far past a patch of 50 m, with an island in the middle.
     water.set([{ id: "lake", rings: [ring([-500, -500], [500, -500], [500, 500], [-500, 500]), ring([-10, -10], [10, -10], [10, 10], [-10, 10])] }], ORIGIN.lat, ORIGIN.lng, () => 0, 50, 7)
+    expect(water.waterAt(25, 0)).toBe(true)
+    expect(water.waterAt(0, 0)).toBe(false)
+    expect(water.waterAt(60, 0)).toBe(false)
     const geometry = (water.group.children[0] as Mesh).geometry
     geometry.computeBoundingBox()
     expect(geometry.boundingBox!.min.x).toBeCloseTo(-50, 3)

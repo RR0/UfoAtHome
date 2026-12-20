@@ -1,0 +1,510 @@
+{
+  "version": 5,
+  "id": "sky-test-snow",
+  "image": "https://ufoathome.org/demo-data/share/sky-test-snow.jpg",
+  "summaryTime": 19,
+  "tags": [
+    "weather",
+    "snow"
+  ],
+  "description": {
+    "fr": "Scène fictive à Maffliers. Le vent pousse les flocons vers le bois. La neige recouvre peu à peu le chemin. Après l’averse, la fonte est accélérée.",
+    "en": "Simulated snowfall in Maffliers. Wind carries flakes towards the woods. Snow gradually covers the path. Melting is sped up after the shower.",
+    "es": "Escena ficticia en Maffliers. El viento empuja los copos hacia el bosque. La nieve cubre poco a poco el camino. El deshielo se acelera tras la nevada.",
+    "it": "Scena immaginaria a Maffliers. Il vento spinge i fiocchi verso il bosco. La neve copre a poco a poco il sentiero. Dopo la nevicata la fusione è accelerata."
+  },
+  "time": "2026-01-15T17:36:00",
+  "utcOffsetHours": 1,
+  "durationSeconds": 60,
+  "place": {
+    "name": "Maffliers, Val-d'Oise, France",
+    "locations": [
+      {
+        "lat": 49.0789012,
+        "lng": 2.3274002
+      }
+    ]
+  },
+  "weatherTrack": {
+    "keyframes": [
+      {
+        "t": 0,
+        "weather": {
+          "cloudCover": 0.94,
+          "cloudDarkness": 0.54,
+          "cloudBaseM": 700,
+          "precipitationType": "snow",
+          "precipitationIntensity": 0.68,
+          "precipitationSize": 0.78,
+          "windDirectionDeg": 250,
+          "windSpeed": 1.4,
+          "storm": false,
+          "snowCover": 0.23,
+          "snowAccumulation": 7,
+          "puddleEvaporation": 1.5
+        }
+      },
+      {
+        "t": 9000,
+        "weather": {
+          "cloudCover": 0.94,
+          "cloudDarkness": 0.54,
+          "cloudBaseM": 700,
+          "precipitationType": "snow",
+          "precipitationIntensity": 0.95,
+          "precipitationSize": 0.78,
+          "windDirectionDeg": 250,
+          "windSpeed": 2.7,
+          "storm": false
+        }
+      },
+      {
+        "t": 26000,
+        "weather": {
+          "cloudCover": 0.94,
+          "cloudDarkness": 0.54,
+          "cloudBaseM": 700,
+          "precipitationType": "snow",
+          "precipitationIntensity": 0.9,
+          "precipitationSize": 0.78,
+          "windDirectionDeg": 250,
+          "windSpeed": 1.8,
+          "storm": false
+        }
+      },
+      {
+        "t": 33000,
+        "weather": {
+          "cloudCover": 0.7,
+          "cloudDarkness": 0.54,
+          "cloudBaseM": 700,
+          "precipitationType": "none",
+          "precipitationIntensity": 0,
+          "precipitationSize": 0.78,
+          "windDirectionDeg": 250,
+          "windSpeed": 0.8,
+          "storm": false,
+          "snowMelt": 48
+        }
+      },
+      {
+        "t": 60000,
+        "weather": {
+          "cloudCover": 0.7,
+          "cloudDarkness": 0.54,
+          "cloudBaseM": 700,
+          "precipitationType": "none",
+          "precipitationIntensity": 0,
+          "precipitationSize": 0.78,
+          "windDirectionDeg": 250,
+          "windSpeed": 0.6,
+          "storm": false
+        }
+      }
+    ]
+  },
+  "timeline": {
+    "keyframes": [
+      {
+        "t": 0,
+        "shapes": []
+      }
+    ],
+    "order": [],
+    "groups": []
+  },
+  "observerTrack": {
+    "keyframes": [
+      {
+        "t": 0,
+        "pose": {
+          "lat": 49.0789012,
+          "lng": 2.3274002,
+          "elevationM": 0,
+          "headingDeg": 303,
+          "pitchDeg": -6,
+          "fovDeg": 60
+        }
+      },
+      {
+        "t": 19000,
+        "pose": {
+          "lat": 49.0789012,
+          "lng": 2.3274002,
+          "elevationM": 0,
+          "headingDeg": 312,
+          "pitchDeg": -14,
+          "fovDeg": 60
+        }
+      },
+      {
+        "t": 32000,
+        "pose": {
+          "lat": 49.0789012,
+          "lng": 2.3274002,
+          "elevationM": 0,
+          "headingDeg": 304,
+          "pitchDeg": -27,
+          "fovDeg": 60
+        }
+      },
+      {
+        "t": 53000,
+        "pose": {
+          "lat": 49.0789012,
+          "lng": 2.3274002,
+          "elevationM": 0,
+          "headingDeg": 304,
+          "pitchDeg": -27,
+          "fovDeg": 60
+        }
+      },
+      {
+        "t": 60000,
+        "pose": {
+          "lat": 49.0789012,
+          "lng": 2.3274002,
+          "elevationM": 0,
+          "headingDeg": 303,
+          "pitchDeg": -6,
+          "fovDeg": 60
+        }
+      }
+    ]
+  },
+  "soundTrack": {
+    "keyframes": []
+  },
+  "decor": [
+    {
+      "id": "tree-1",
+      "kind": "tree",
+      "eastM": -1.2,
+      "northM": 9.1,
+      "headingDeg": 0,
+      "sizeM": {
+        "widthM": 5,
+        "lengthM": 5,
+        "heightM": 8
+      }
+    },
+    {
+      "id": "tree-2",
+      "kind": "tree",
+      "eastM": -14.9,
+      "northM": 1.3,
+      "headingDeg": 103,
+      "sizeM": {
+        "widthM": 7,
+        "lengthM": 7,
+        "heightM": 13
+      }
+    },
+    {
+      "id": "tree-3",
+      "kind": "tree",
+      "eastM": -7.9,
+      "northM": 16.6,
+      "headingDeg": 206,
+      "sizeM": {
+        "widthM": 9,
+        "lengthM": 9,
+        "heightM": 11
+      }
+    },
+    {
+      "id": "tree-4",
+      "kind": "tree",
+      "eastM": -20.8,
+      "northM": 5.3,
+      "headingDeg": 309,
+      "sizeM": {
+        "widthM": 6,
+        "lengthM": 6,
+        "heightM": 9
+      }
+    },
+    {
+      "id": "tree-5",
+      "kind": "tree",
+      "eastM": -12.5,
+      "northM": 22.0,
+      "headingDeg": 52,
+      "sizeM": {
+        "widthM": 8,
+        "lengthM": 8,
+        "heightM": 14
+      }
+    },
+    {
+      "id": "tree-6",
+      "kind": "tree",
+      "eastM": -25.6,
+      "northM": 14.9,
+      "headingDeg": 155,
+      "sizeM": {
+        "widthM": 5,
+        "lengthM": 5,
+        "heightM": 12
+      }
+    },
+    {
+      "id": "tree-7",
+      "kind": "tree",
+      "eastM": -17.0,
+      "northM": 27.4,
+      "headingDeg": 258,
+      "sizeM": {
+        "widthM": 7,
+        "lengthM": 7,
+        "heightM": 10
+      }
+    },
+    {
+      "id": "tree-8",
+      "kind": "tree",
+      "eastM": -31.4,
+      "northM": 18.9,
+      "headingDeg": 1,
+      "sizeM": {
+        "widthM": 9,
+        "lengthM": 9,
+        "heightM": 8
+      }
+    },
+    {
+      "id": "tree-9",
+      "kind": "tree",
+      "eastM": -23.8,
+      "northM": 34.9,
+      "headingDeg": 104,
+      "sizeM": {
+        "widthM": 6,
+        "lengthM": 6,
+        "heightM": 13
+      }
+    },
+    {
+      "id": "tree-10",
+      "kind": "tree",
+      "eastM": -37.3,
+      "northM": 22.8,
+      "headingDeg": 207,
+      "sizeM": {
+        "widthM": 8,
+        "lengthM": 8,
+        "heightM": 11
+      }
+    },
+    {
+      "id": "tree-11",
+      "kind": "tree",
+      "eastM": -31.7,
+      "northM": 36.6,
+      "headingDeg": 310,
+      "sizeM": {
+        "widthM": 5,
+        "lengthM": 5,
+        "heightM": 9
+      }
+    },
+    {
+      "id": "tree-12",
+      "kind": "tree",
+      "eastM": -45.4,
+      "northM": 28.8,
+      "headingDeg": 53,
+      "sizeM": {
+        "widthM": 7,
+        "lengthM": 7,
+        "heightM": 14
+      }
+    },
+    {
+      "id": "tree-13",
+      "kind": "tree",
+      "eastM": -36.2,
+      "northM": 42.0,
+      "headingDeg": 156,
+      "sizeM": {
+        "widthM": 9,
+        "lengthM": 9,
+        "heightM": 12
+      }
+    },
+    {
+      "id": "tree-14",
+      "kind": "tree",
+      "eastM": -51.3,
+      "northM": 32.7,
+      "headingDeg": 259,
+      "sizeM": {
+        "widthM": 6,
+        "lengthM": 6,
+        "heightM": 10
+      }
+    },
+    {
+      "id": "tree-15",
+      "kind": "tree",
+      "eastM": -43.0,
+      "northM": 49.4,
+      "headingDeg": 2,
+      "sizeM": {
+        "widthM": 8,
+        "lengthM": 8,
+        "heightM": 8
+      }
+    },
+    {
+      "id": "tree-16",
+      "kind": "tree",
+      "eastM": -53.8,
+      "northM": 40.4,
+      "headingDeg": 105,
+      "sizeM": {
+        "widthM": 5,
+        "lengthM": 5,
+        "heightM": 13
+      }
+    },
+    {
+      "id": "tree-17",
+      "kind": "tree",
+      "eastM": -47.5,
+      "northM": 54.9,
+      "headingDeg": 208,
+      "sizeM": {
+        "widthM": 7,
+        "lengthM": 7,
+        "heightM": 11
+      }
+    },
+    {
+      "id": "tree-18",
+      "kind": "tree",
+      "eastM": -61.9,
+      "northM": 46.3,
+      "headingDeg": 311,
+      "sizeM": {
+        "widthM": 9,
+        "lengthM": 9,
+        "heightM": 9
+      }
+    },
+    {
+      "id": "tree-19",
+      "kind": "tree",
+      "eastM": -52.0,
+      "northM": 60.3,
+      "headingDeg": 54,
+      "sizeM": {
+        "widthM": 6,
+        "lengthM": 6,
+        "heightM": 14
+      }
+    },
+    {
+      "id": "tree-20",
+      "kind": "tree",
+      "eastM": -67.8,
+      "northM": 50.3,
+      "headingDeg": 157,
+      "sizeM": {
+        "widthM": 8,
+        "lengthM": 8,
+        "heightM": 12
+      }
+    },
+    {
+      "id": "tree-21",
+      "kind": "tree",
+      "eastM": -62.1,
+      "northM": 64.0,
+      "headingDeg": 260,
+      "sizeM": {
+        "widthM": 5,
+        "lengthM": 5,
+        "heightM": 10
+      }
+    },
+    {
+      "id": "tree-22",
+      "kind": "tree",
+      "eastM": -73.6,
+      "northM": 54.2,
+      "headingDeg": 3,
+      "sizeM": {
+        "widthM": 7,
+        "lengthM": 7,
+        "heightM": 8
+      }
+    },
+    {
+      "id": "tree-23",
+      "kind": "tree",
+      "eastM": -66.7,
+      "northM": 69.4,
+      "headingDeg": 106,
+      "sizeM": {
+        "widthM": 9,
+        "lengthM": 9,
+        "heightM": 13
+      }
+    },
+    {
+      "id": "tree-24",
+      "kind": "tree",
+      "eastM": -81.7,
+      "northM": 60.2,
+      "headingDeg": 209,
+      "sizeM": {
+        "widthM": 6,
+        "lengthM": 6,
+        "heightM": 11
+      }
+    }
+  ],
+  "snapshots": {
+    "crops": {
+      "src": "observer-maffliers.crops.json",
+      "takenOn": "2026-12-18",
+      "attribution": "Crops © ASP and IGN, Registre parcellaire graphique of the year (Licence Ouverte 2.0)"
+    },
+    "relief": {
+      "src": "observer-maffliers.relief.zip",
+      "takenOn": "2026-12-18",
+      "attribution": "Relief © IGN, LiDAR HD and RGE ALTI (Licence Ouverte 2.0) in France; © AWS Open Data (SRTM, ETOPO1) elsewhere"
+    },
+    "imagery": {
+      "src": "observer-maffliers.imagery.zip",
+      "takenOn": "2026-10-20",
+      "attribution": "Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community"
+    },
+    "roads": {
+      "src": "observer-maffliers.roads.json",
+      "takenOn": "2026-10-20",
+      "attribution": "Roads © IGN, BD TOPO (Licence Ouverte 2.0), as drawn today"
+    },
+    "water": {
+      "src": "observer-maffliers.water.json",
+      "takenOn": "2026-10-20",
+      "attribution": "Water © IGN, BD TOPO (Licence Ouverte 2.0)"
+    },
+    "railways": {
+      "src": "observer-maffliers.railways.json",
+      "takenOn": "2026-10-20",
+      "attribution": "Railways © IGN, BD TOPO (Licence Ouverte 2.0), as drawn today; names and services © OpenStreetMap contributors"
+    },
+    "map": {
+      "src": "observer-maffliers.map.zip",
+      "takenOn": "2026-10-20",
+      "attribution": "Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community"
+    },
+    "decor": {
+      "src": "observer-maffliers.decor.json",
+      "takenOn": "2026-10-14",
+      "attribution": "Canopy © IGN, LiDAR HD; buildings, bridges and lines © IGN, BD TOPO (Licence Ouverte 2.0), as surveyed on days the services do not give"
+    }
+  }
+}

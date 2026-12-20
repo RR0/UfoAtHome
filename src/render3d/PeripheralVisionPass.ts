@@ -37,12 +37,12 @@ export class PeripheralVisionPass {
   private static readonly worldGaze = new Vector3()
   private static readonly inverse = new Quaternion()
 
-  static begin(camera: PerspectiveCamera, projection: ProjectionKind, power: number,
+  static begin(camera: PerspectiveCamera, projection: ProjectionKind | { pitchRad: number }, power: number,
                aim: { headingDeg?: number, pitchDeg: number } | undefined, rods: number): void {
     const gaze = this.gaze(camera, aim, this.worldGaze)
     this.uniforms.uGaze.value.copy(gaze).applyQuaternion(this.inverse.copy(camera.quaternion).invert())
     this.uniforms.uVisualField.value = camera.fov * Math.PI / 360
-    this.uniforms.uVisualProjection.value = projection === "rectilinear" ? -1 : projection === "cylindrical" ? 1 : 0
+    this.uniforms.uVisualProjection.value = projection === "rectilinear" ? -1 : PictureMapping.shaderCode(projection)
     this.uniforms.uVisualAspect.value = camera.aspect
     this.uniforms.uVisualPower.value = power
     PointSources.setFixation(gaze, power, rods)

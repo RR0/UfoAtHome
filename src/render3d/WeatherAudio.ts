@@ -1,3 +1,5 @@
+import { ImpactSurface } from "../audio/ImpactSurface.js"
+import { RainSound } from "../audio/RainSound.js"
 import { DEFAULT_PRECIPITATION_BOUNCE, DEFAULT_PRECIPITATION_SIZE } from "../engine/model/Weather.js"
 import type { PrecipitationType } from "../engine/model/Weather.js"
 import { AudioUnlock } from "../audio/AudioUnlock.js"
@@ -5,23 +7,9 @@ import { SoundClock } from "../audio/SoundClock.js"
 import { SoundInAir } from "../engine/traffic/SoundInAir.js"
 
 /**
- * Recorded weather beds and synthesized hail impacts — the audio counterpart to
- * SceneRenderer's clouds/precipitation/lightning, but deliberately NOT owned by SceneRenderer (see
- * SceneElement's own doc comment on why): the renderer stays audio-agnostic, this class knows
- * nothing about three.js.
- *
- * Assets are fetched+decoded lazily — only the first time a given sound is actually needed (never
- * eagerly on construction/page load) — and referenced the same way SceneElement already references
- * the star catalog binary: `new URL("../assets/audio/X.ogg", import.meta.url).href`, so Vite emits
- * them as real assets into every dist-embed-* bundle with no extra build config (see
- * StarCatalog.ts/SceneElement.ts's own DEFAULT_STAR_CATALOG_URL for the precedent).
- *
- * No `<audio>` elements, no positional/3D panning (see the weather milestone's own v1 non-goals) —
- * plain looping AudioBufferSourceNodes for ambient beds (rain/hail/wind), gain-scaled by
- * intensity/wind speed, plus one-shot playback for thunder.
+ * Synthesized rain and hail, recorded wind and thunder. The same graph serves playback
+ * and offline video export. Recordings are fetched only when first heard.
  */
-
-const RAIN_URL = new URL("../assets/audio/rain.ogg", import.meta.url).href
 const WIND_URL = new URL("../assets/audio/wind.ogg", import.meta.url).href
 // .wav, not .ogg — the sourced file (see CREDITS.md) is actually WAV-encoded despite its
 // original ".ogg" filename on OpenGameArt; renamed to match its real format rather than mislabel
@@ -56,20 +44,19 @@ export class WeatherAudio {
   private context?: BaseAudioContext
 
   /** @param context What to play into instead of the reader's speakers, whose context is made at the first gesture: a film's (see VideoExport). */
-  constructor(context?: BaseAudioContext) {
+  constructor(context?: BaseAudioContext, private readonly surface?: () => ImpactSurface) {
     this.context = context
   }
   private readonly buffers = new Map<string, Promise<AudioBuffer>>()
 
-  private ambientSource?: AudioBufferSourceNode
-  private ambientGain?: GainNode
-  private ambientKey: "none" | "rain" = "none"
+  private impactBus?: ReturnType<typeof ImpactSurface.bus>
+  private lastSurface?: ImpactSurface
+  private rainBuffers?: AudioBuffer[]
+  private rainLoops?: LoopHandle[]
+  private rainIntensity = 0
+  private rainSize = 0
   private hailBuffers?: AudioBuffer[]
   private hailLoops?: LoopHandle[]
-  private ambientToken = 0
-  /** The most recently requested ambient volume — see setAmbient's own comment on why applyIfCurrent
-   * reads this instead of the volume captured when startLoop() was first called. */
-  private ambientVolume = 0
 
   private windSource?: AudioBufferSourceNode
   private windGain?: GainNode
@@ -275,17 +262,7 @@ export class WeatherAudio {
       this.hailLoops = undefined
       return
     }
-    if (!this.hailLoops) {
-      const start = SoundClock.now(context)
-      this.hailLoops = (this.hailBuffers ??= this.hailTracks(context)).map(buffer => {
-        const source = context.createBufferSource(), gain = context.createGain()
-        source.buffer = buffer
-        source.loop = true
-        source.connect(gain).connect(this.output(context))
-        source.start(start)
-        return { source, gain }
-      })
-    }
+    this.hailLoops ??= this.startTracks(context, this.hailBuffers ??= this.hailTracks(context))
     // More impacts as the shower intensifies. A larger stone hits harder and sounds lower.
     for (let i = 0; i < this.hailLoops.length; i++) {
       const { source, gain } = this.hailLoops[i]
@@ -296,7 +273,41 @@ export class WeatherAudio {
     }
   }
 
-  /** Snow has no ambient bed. Hail uses impacts, rain and wind use their own recordings. */
+  private startTracks(context: BaseAudioContext, buffers: AudioBuffer[], near = buffers.length): LoopHandle[] {
+    const start = SoundClock.now(context)
+    return buffers.map((buffer, i) => {
+      const source = context.createBufferSource(), gain = context.createGain()
+      source.buffer = buffer
+      source.loop = true
+      gain.gain.value = 0
+      source.connect(gain).connect(i < near && this.impactBus ? this.impactBus.input : this.output(context))
+      source.start(start)
+      return { source, gain }
+    })
+  }
+
+  private setRain(context: BaseAudioContext, intensity: number, size: number): void {
+    if (intensity <= 0) {
+      for (const loop of this.rainLoops ?? []) this.stopSource(loop.source, loop.gain)
+      this.rainLoops = undefined
+      return
+    }
+    if (this.rainLoops && this.rainIntensity === intensity && this.rainSize === size) return
+    this.rainIntensity = intensity
+    this.rainSize = size
+    this.rainLoops ??= this.startTracks(context, this.rainBuffers ??= RainSound.build(context), 2)
+    const now = SoundClock.now(context)
+    // Nearby drops remain distinct in drizzle. More distant contacts fill the gaps as rain builds.
+    for (let i = 0; i < this.rainLoops.length; i++) {
+      const { source, gain } = this.rainLoops[i]
+      const mix = i === 0 ? Math.min(1, intensity * 5)
+        : i === 1 ? Math.min(1, Math.max(0, intensity - .06) * 1.8)
+        : Math.max(0, intensity - .25) / .75
+      source.playbackRate.setTargetAtTime(1.13 - .44 * size + .22 * intensity, now, .045)
+      gain.gain.setTargetAtTime(mix, now, .035)
+    }
+  }
+
   setAmbient(type: PrecipitationType, intensity: number, windSpeed: number,
     size = DEFAULT_PRECIPITATION_SIZE, bounce = DEFAULT_PRECIPITATION_BOUNCE): void {
     this.requested = { type, intensity, windSpeed, size, bounce }
@@ -307,49 +318,23 @@ export class WeatherAudio {
       intensity = 0
       windSpeed = 0
     }
-    if (type === "hail" || this.hailLoops) this.setHail(this.context, type === "hail" ? intensity : 0, size, bounce)
-    const key = type === "rain" && intensity > 0 ? type : "none"
-    // Tracked in a field (not just a local `volume` const) so applyIfCurrent's resolve callback
-    // below can always read the *latest* requested volume, not the one captured in startLoop()'s
-    // closure at the moment loading began — see that callback's own comment for why that distinction
-    // matters (a user can move the intensity slider again before the fetch+decode finishes).
-    this.ambientVolume = key === "rain" ? intensity : 0
-    if (key !== this.ambientKey) {
-      this.ambientKey = key
-      // Bumped unconditionally on every key change — including *to* "none" — not just when
-      // starting a new loop. startLoop() is async (fetch+decodeAudioData): if a user switches away
-      // from rain before that resolves, the in-flight promise must still see a stale token so
-      // applyIfCurrent discards it instead of starting a loop nothing can ever stop afterward.
-      // Previously the token only advanced on the "start" branch, so a switch to "none" while a
-      // rain load was in flight left the old token valid — the late-arriving rain loop would start
-      // playing after the fact, and since "snow" and "none" both map to key="none", no later
-      // snow<->none toggle would ever re-enter this branch to stop it (key already equalled
-      // ambientKey), leaving it playing forever. This is the exact bug reported: rain audio that
-      // never stops once switched away from.
-      const token = ++this.ambientToken
-      this.stopSource(this.ambientSource, this.ambientGain)
-      this.ambientSource = undefined
-      this.ambientGain = undefined
-      if (key !== "none") {
-        void this.startLoop(RAIN_URL, this.ambientVolume).then(handle => this.applyIfCurrent(handle, token, () => this.ambientToken, h => {
-          this.ambientSource = h?.source
-          this.ambientGain = h?.gain
-          // Re-applies the *current* ambientVolume, not the one startLoop() was originally called
-          // with: if the user moved the intensity slider again during the fetch+decode wait, that
-          // change would otherwise be silently lost — the loop would start at a stale volume and
-          // only catch up on the next actual intensity edit.
-          if (h && this.context) SoundClock.set(this.context, h.gain.gain, this.ambientVolume)
-        }))
+    if (this.surface && intensity > 0 && (type === "rain" || type === "hail")) {
+      const surface = this.surface()
+      if (surface !== this.lastSurface) {
+        this.impactBus ??= ImpactSurface.bus(this.context, this.output(this.context))
+        this.impactBus.update(surface, SoundClock.now(this.context))
+        this.lastSurface = surface
       }
-    } else if (this.ambientGain) {
-      SoundClock.set(this.context, this.ambientGain.gain, this.ambientVolume)
+      bounce *= surface.rebound
     }
+    if (type === "hail" || this.hailLoops) this.setHail(this.context, type === "hail" ? intensity : 0, size, bounce)
+    if (type === "rain" || this.rainLoops) this.setRain(this.context, type === "rain" ? intensity : 0, size)
 
     this.windVolume = Math.min(windSpeed / MAX_WIND_FOR_FULL_VOLUME_MS, 1)
     const shouldWind = windSpeed > MIN_AUDIBLE_WIND_MS
     if (shouldWind !== this.windActive) {
       this.windActive = shouldWind
-      // Same fix, same reasoning as ambientToken above.
+      // Discard a pending fetch if the wind stops before the recording arrives.
       const token = ++this.windToken
       this.stopSource(this.windSource, this.windGain)
       this.windSource = undefined
@@ -358,7 +343,7 @@ export class WeatherAudio {
         void this.startLoop(WIND_URL, this.windVolume).then(handle => this.applyIfCurrent(handle, token, () => this.windToken, h => {
           this.windSource = h?.source
           this.windGain = h?.gain
-          // Same "apply the latest, not the stale closured value" fix as the ambient bed above.
+          // The wind may have changed during the fetch.
           if (h && this.context) SoundClock.set(this.context, h.gain.gain, this.windVolume)
         }))
       }
@@ -437,19 +422,16 @@ export class WeatherAudio {
 
   private crack?: AudioBuffer
 
-  /** Stops every active source and closes the AudioContext — called from SceneElement's own
-   * disconnectedCallback, alongside stopTwinkle(). Bumping both tokens first discards any loop-
-   * start still in flight, so a late-resolving fetch/decode can't start a new source into an
-   * already-closing context. */
+  /** Release synthesized tracks and invalidate any pending wind load. */
   dispose(): void {
-    if (this.context) this.setHail(this.context, 0, 0, 0)
+    if (this.context) {
+      this.setRain(this.context, 0, 0)
+      this.setHail(this.context, 0, 0, 0)
+    }
+    this.rainBuffers = undefined
     this.hailBuffers = undefined
-    this.ambientToken++
     this.windToken++
-    this.stopSource(this.ambientSource, this.ambientGain)
     this.stopSource(this.windSource, this.windGain)
-    this.ambientSource = undefined
-    this.ambientGain = undefined
     this.windSource = undefined
     this.windGain = undefined
     for (const source of this.around?.sources ?? []) {
@@ -464,6 +446,7 @@ export class WeatherAudio {
     if (AudioUnlock.isLive(this.context)) void this.context.close()
     this.context = undefined
     this.master = undefined
+    this.impactBus = this.lastSurface = undefined
     this.buffers.clear()
   }
 

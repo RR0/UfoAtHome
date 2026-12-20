@@ -124,3 +124,52 @@ describe("PictureMapping, a curved screen's picture", () => {
   })
 })
 
+
+describe("an eye on a flat display", () => {
+  const rad = Math.PI / 180
+  const eye = (pitch: number) => PictureMapping.eye(new Quaternion().setFromEuler(new Euler(pitch * rad, .62, 0, "YXZ")))
+
+  it("keeps a pitched horizon level without requiring the cube at 60 degrees", () => {
+    const aspect = 16 / 9, half = Math.PI / 6
+    for (const pitch of [-20, -8, 0, 8, 20]) {
+      const kind = eye(pitch)
+      expect(EquidistantProjectionPass.supports(60, aspect, kind)).toBe(true)
+      for (const x of [-1, -.5, 0, .5, 1]) {
+        const d = PictureMapping.direction(kind, x, -pitch / 30, half, aspect)!
+        expect(Math.atan2(d.y, -d.z) / rad).toBeCloseTo(-pitch, 9)
+        expect(Math.asin(d.x)).toBeCloseTo(x * half * aspect, 9)
+      }
+    }
+  })
+
+  it("keeps a sphere 35 degrees off axis within 3 percent of its central diameter", () => {
+    const aspect = 16 / 9, half = Math.PI / 6
+    const at = (turn: number, rise: number) => PictureMapping.ndc(eye(0), {
+      x: Math.sin(rad * turn) * Math.cos(rad * rise), y: Math.sin(rad * rise), z: -Math.cos(rad * turn) * Math.cos(rad * rise)
+    }, half, aspect)!
+    const width = (at(36, 0).ndcX - at(34, 0).ndcX) * aspect
+    const height = at(35, 1).ndcY - at(35, -1).ndcY
+    expect(width * 30).toBeCloseTo(2, 8)
+    expect(Math.abs(height / width - 1)).toBeLessThan(.03)
+  })
+
+  it("preserves picks and fits the source throughout the transition to wide fields", () => {
+    for (const pitch of [-40, -19, 0, 12, 24, 90]) {
+      const kind = eye(pitch)
+      for (const aspect of [9 / 16, 1, 16 / 9, 2.4]) for (const fov of [21, 45, 60, 63, 67, 72, 78, 85, 110]) {
+        const half = fov * rad / 2
+        const extent = PictureMapping.sourceTanHalfY(kind, fov, aspect)
+        for (const x of [-1, -.72, 0, .35, 1]) for (const y of [-1, -.4, 0, .93, 1]) {
+          const d = PictureMapping.direction(kind, x, y, half, aspect)!
+          const point = PictureMapping.ndc(kind, d, half, aspect)!
+          expect(point.ndcX).toBeCloseTo(x, 8)
+          expect(point.ndcY).toBeCloseTo(y, 8)
+          if (isFinite(extent)) {
+            expect(Math.abs(d.x)).toBeLessThanOrEqual(-d.z * aspect * extent + 1e-8)
+            expect(Math.abs(d.y)).toBeLessThanOrEqual(-d.z * extent + 1e-8)
+          }
+        }
+      }
+    }
+  })
+})

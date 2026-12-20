@@ -14,13 +14,13 @@ export class DemosPage implements SitePage {
     title: { en: "Demonstrations", fr: "Démonstrations", es: "Demostraciones", it: "Dimostrazioni" },
     description: {
       en: "Real sightings reconstructed, and skies set up for one sight at a time: haloes, rainbows, "
-        + "the Milky Way, a comet, a new star, a meteor shower, a Starlink train, a storm, an airliner on a long exposure.",
+        + "the Milky Way, a comet, a new star, a meteor shower, a Starlink train, a storm, snow, hail, an airliner on a long exposure.",
       fr: "Des observations réelles reconstituées, et des ciels réglés pour un phénomène à la fois : "
-        + "halos, arcs-en-ciel, Voie lactée, comète, étoile nouvelle, pluie de météores, train de Starlink, orage, avion en pose longue.",
+        + "halos, arcs-en-ciel, Voie lactée, comète, étoile nouvelle, pluie de météores, train de Starlink, orage, neige, grêle, avion en pose longue.",
       es: "Avistamientos reales reconstruidos, y cielos preparados para un fenómeno cada vez: halos, arcoíris, "
-        + "la Vía Láctea, un cometa, una estrella nueva, una lluvia de meteoros, un tren de Starlink, una tormenta, un avión de línea en exposición larga.",
+        + "la Vía Láctea, un cometa, una estrella nueva, una lluvia de meteoros, un tren de Starlink, una tormenta, nieve, granizo, un avión de línea en exposición larga.",
       it: "Avvistamenti reali ricostruiti, e cieli preparati per un fenomeno alla volta: aloni, arcobaleni, "
-        + "la Via Lattea, una cometa, una stella nuova, uno sciame meteorico, un treno di Starlink, un temporale, un aereo di linea in posa lunga."
+        + "la Via Lattea, una cometa, una stella nuova, uno sciame meteorico, un treno di Starlink, un temporale, neve, grandine, un aereo di linea in posa lunga."
     }
   }
 

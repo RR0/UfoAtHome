@@ -28,30 +28,15 @@ import { PointLayerPass, type PointLayerHost } from "./PointLayerPass.js"
 import { PictureMapping, type ResampledKind } from "./PictureMapping.js"
 
 /**
- * Renders the scene the way an eye sees it rather than the way a lens photographs it.
- *
- * three.js's PerspectiveCamera can only do one projection, `r = f·tan θ`: the pinhole a camera
- * really is. It spreads everything away from the axis by `sec²θ` — 42% at 33 degrees off-centre,
- * 105% at the corner of a 16:9 frame with a 60 degree vertical field. That is right for a
- * photograph and wrong for a observer, who perceives an angle as an angle wherever it falls. See
- * Instrument.ts.
- *
- * So the scene is rendered as usual into an offscreen target with a DELIBERATELY WIDER field, and
- * a single fullscreen pass resamples it: for each output pixel it works out which direction that
- * pixel stands for under `r = f·θ`, and fetches the colour the pinhole render put in that
- * direction. One extra target and one extra draw per frame.
- *
- * The wider source is not a quality compromise: a pinhole projection over-samples exactly where
- * this needs it least (the edges) and the target's own centre still carries more pixels per radian
- * than the output asks for, at equal resolution.
- *
- * The same pass draws the picture of a CURVED screen, seen from its centre of curvature (see Viewing): only the mapping from a pixel to
- * its direction differs (see PictureMapping, and `kind`).
+ * Resample a widened perspective source to the angles of the displayed picture. An eye
+ * keeps the horizon level at ordinary pitches and fields, a fisheye lens maps radially,
+ * and a curved display around its vertical axis (PictureMapping). All share the same
+ * source and finish pass. A field too wide for a single source uses the cube below.
  */
 export class EquidistantProjectionPass {
   readonly sharpness = new LensSharpness()
 
-  /** Which picture this pass resamples to: an eye's (the default), or a curved screen's. */
+  /** Which picture this pass resamples to: an eye, fisheye lens or curved screen. */
   kind: ResampledKind = "equidistant"
 
   /**
@@ -130,8 +115,8 @@ export class EquidistantProjectionPass {
         /** `tan` of half the SOURCE's vertical field — how to project a direction back into the
          * pinhole render this samples from. */
         uSrcTanHalfFovY: { value: 1 },
-        /** 1 for a curved screen's picture, 0 for an eye's (see PictureMapping). */
-        uCylindrical: { value: 0 },
+        /** Projection and zoom transition from PictureMapping.shaderCode. */
+        uPictureProjection: { value: 0 },
         uResolution: { value: new Vector2(this.width, this.height) },
         uOverlay: { value: this.overlayTarget.texture },
         /** The point sources drawn at the picture's own pixels (see PointLayerPass), and whether there are any. */
@@ -160,16 +145,14 @@ export class EquidistantProjectionPass {
         uniform float uHalfFovRad;
         uniform float uAspect;
         uniform float uSrcTanHalfFovY;
-        uniform float uCylindrical;
+        uniform float uPictureProjection;
         uniform float uMode;
         varying vec2 vNdc;
         ${PictureMapping.GLSL}
 
         void main() {
-          // Where this pixel sits in ANGLE, not in tangent: the whole point. Distance from the
-          // centre of the image is proportional to the angle off-axis, so a degree covers the same
-          // pixels in the middle of the frame and at its edge (on a cylinder, across).
-          vec3 dir = pictureDirection(vNdc, uHalfFovRad, uAspect, uCylindrical);
+          // Same angular mapping as directionFor, including the transition to wide fields.
+          vec3 dir = pictureDirection(vNdc, uHalfFovRad, uAspect, uPictureProjection);
           // Behind the observer: nothing the source could possibly hold.
           vec3 scene = vec3(0.0);
           vec4 overlay = vec4(0.0);
@@ -291,7 +274,7 @@ export class EquidistantProjectionPass {
       return
     }
     this.material.uniforms.uHalfFovRad.value = ((fovDeg / 2) * Math.PI) / 180
-    this.material.uniforms.uCylindrical.value = this.kind === "cylindrical" ? 1 : 0
+    this.material.uniforms.uPictureProjection.value = PictureMapping.shaderCode(this.kind)
     this.material.uniforms.uSrcTanHalfFovY.value = this.sourceTanHalfFovY(fovDeg, aspect)
 
     const originalFov = camera.fov
@@ -483,7 +466,7 @@ export class EquidistantProjectionPass {
     const uniforms = this.cubeMaterial.uniforms
     uniforms.uHalfFovRad.value = fovRad / 2
     uniforms.uAspect.value = this.width / this.height
-    uniforms.uCylindrical.value = this.kind === "cylindrical" ? 1 : 0
+    uniforms.uPictureProjection.value = PictureMapping.shaderCode(this.kind)
     // The cube already looks where the camera does: its own directions are the picture's.
     uniforms.uCameraRotation.value.identity()
     const quad = this.quadScene.children[0] as Mesh
@@ -691,7 +674,7 @@ export class EquidistantProjectionPass {
         uOverlayCube: { value: overlay.texture },
         uHalfFovRad: { value: 0.5236 },
         uAspect: { value: 1 },
-        uCylindrical: { value: 0 },
+        uPictureProjection: { value: 0 },
         uCameraRotation: { value: this.cubeRotation },
         uMode: { value: FinishMode.Finished }
       },
@@ -710,7 +693,7 @@ export class EquidistantProjectionPass {
         uniform float uHalfFovRad;
         uniform float uAspect;
         uniform mat3 uCameraRotation;
-        uniform float uCylindrical;
+        uniform float uPictureProjection;
         uniform float uMode;
         varying vec2 vNdc;
         ${PictureMapping.GLSL}
@@ -718,7 +701,7 @@ export class EquidistantProjectionPass {
         void main() {
           // The same mapping as the rectilinear source's, and here it may run past a quarter turn:
           // a cube holds what is beside and behind the eye too.
-          vec3 dir = pictureDirection(vNdc, uHalfFovRad, uAspect, uCylindrical);
+          vec3 dir = pictureDirection(vNdc, uHalfFovRad, uAspect, uPictureProjection);
           vec3 scene = vec3(0.0);
           vec4 overlay = vec4(0.0);
           float lamp = 0.0;

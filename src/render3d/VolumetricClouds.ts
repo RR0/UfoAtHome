@@ -537,6 +537,8 @@ const int MARCH_STEPS = 120;
 const float SHORT_STEP_M = 12.0;
 void main() {
   vec3 dir = normalize(vCloudDirection);
+  // Before any discard or divergent march: angular height of one cloud texel.
+  float pixelRise = length(vec2(dFdx(dir.y), dFdy(dir.y)));
   vec2 outer = roots(dir.y, baseM + thicknessM);
   float start = max(0.0, outer.x), end = outer.y;
   if (end <= start) discard;
@@ -584,6 +586,12 @@ void main() {
   float sheet = localSize.x > 0.0 || holeCount > 0 ? 0.0 :
     smoothstep(0.92, 1.0, coverage) * smoothstep(3.0, 10.0, depth)
     * (1.0 - smoothstep(baseM, baseM + 0.5 * thicknessM, eyeM));
+  // At grazing incidence adjacent rays can cross the base hundreds of metres apart.
+  // Differentiate the sphere intersection w.r.t. dir.y, including the Earth's curvature.
+  // Average only unresolved variations of a continuous deck's illumination. Its silhouette,
+  // optical depth, explicit openings and the air in front of it are still marched as before.
+  float footprint = start * pixelRise / max(abs(dir.y + start / (R + eyeM)), 1e-5);
+  float unresolved = smoothstep(0.05, 0.35, footprint / sizeM);
   float t = start;
   // Never retrace a stretch already sampled in short steps. At grazing angles half
   // a stride can exceed four such steps: backing up that far after each probe
@@ -673,6 +681,9 @@ void main() {
     // illumination is the whole sky, weighted by incidence, even at sunrise.
     // The column above the sample attenuates both on their way to the base.
     if (sheet > 0.0) {
+      // Same column as densityAt with the field and the billows at their mean (0.5).
+      float meanColumn = 0.6 * max(0.0, mix(0.725, 0.96, flatness) - h);
+      column = mix(column, meanColumn, unresolved);
       float incident = max(0.0, dot(sunDir, up));
       vec3 down = skyRadiance + sunColor * (sunUp * incident * 0.67);
       lit = mix(lit, down / (1.0 + 0.1125 * depth * column), sheet);

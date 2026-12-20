@@ -1,3 +1,4 @@
+import { ImpactSurface } from "../../src/audio/ImpactSurface.js"
 import { describe, expect, test } from "vitest"
 import { WeatherAudio } from "../../src/render3d/WeatherAudio.js"
 
@@ -20,12 +21,13 @@ class FakeNode {
   start(): void {
     this.started = true
   }
-  stop(): void {}
+  stop(): void { this.started = false }
 }
 class FakeGain extends FakeNode {
   gain = new FakeParam()
 }
 class FakeFilter extends FakeNode {
+  gain = new FakeParam()
   type = ""
   frequency = new FakeParam()
   Q = new FakeParam()
@@ -59,9 +61,9 @@ class FakeContext {
     this.sources.push(node)
     return node
   }
-  createBuffer(_channels: number, length: number): { length: number, getChannelData: () => Float32Array } {
-    const data = new Float32Array(length)
-    return { length, getChannelData: () => data }
+  createBuffer(channels: number, length: number) {
+    const data = Array.from({ length: channels }, () => new Float32Array(length))
+    return { length, getChannelData: (channel: number) => data[channel] }
   }
   resume(): Promise<void> {
     return Promise.resolve()
@@ -82,6 +84,43 @@ describe("WeatherAudio's bed of what is around", () => {
   }
   /** The bed's own gain: the one wired to the weather's master, which is wired to the speakers. */
   const bedGain = (context: FakeContext) => context.gains.find(gain => gain.connections.some(to => (to as FakeGain).connections?.includes(context.destination)))
+
+  test("builds stereo rain on demand, blending denser showers without restarting the drops", () => {
+    const { audio, context } = playing()
+    audio.setAmbient("rain", 0, 0)
+    expect(context.sources).toHaveLength(0)
+    audio.setAmbient("rain", .04, 0)
+    const active = () => context.sources.filter(source => source.started)
+    const gains = () => active().map(source => (source.connections[0] as FakeGain).gain.target!)
+    expect(gains().filter(g => g > 0)).toHaveLength(1)
+    const buffers = active().map(s => s.buffer as AudioBuffer)
+    expect(new Set(buffers.map(buffer => buffer.length)).size).toBe(3)
+    for (const buffer of buffers) {
+      const left = buffer.getChannelData(0), right = buffer.getChannelData(1)
+      expect(left.some((sample, i) => sample !== right[i])).toBe(true)
+      expect(left.every(Number.isFinite) && right.every(Number.isFinite)).toBe(true)
+    }
+    const drizzle = gains()[0]
+    audio.setAmbient("rain", .22, 0)
+    expect(gains().filter(g => g > 0)).toHaveLength(2)
+    expect(gains()[0]).toBeGreaterThan(drizzle)
+    audio.setAmbient("rain", 1, 0, .2)
+    expect(gains().every(g => g > 0)).toBe(true)
+    const pitch = active()[0].playbackRate.target!
+    audio.setAmbient("rain", 1, 0, .9)
+    expect(active()[0].playbackRate.target!).toBeLessThan(pitch)
+    expect(context.sources).toHaveLength(3)
+    audio.setPaused(true)
+    expect(active()).toHaveLength(0)
+    audio.setPaused(false)
+    expect(active().map(s => s.buffer)).toEqual(buffers)
+    audio.setAmbient("snow", 1, 0)
+    expect(active()).toHaveLength(0)
+    audio.setAmbient("rain", .5, 0)
+    audio.setAmbient("rain", 0, 0)
+    expect(active()).toHaveLength(0)
+    audio.dispose()
+  })
 
   test("scales hail impact density and rebounds separately, stopping at zero and while paused", () => {
     const { audio, context } = playing()
@@ -131,4 +170,27 @@ describe("WeatherAudio's bed of what is around", () => {
     audio.setPaused(false)
     expect(bedGain(context)?.gain.target).toBeCloseTo(0.1, 9)
   })
+})
+
+test("nearby surfaces colour only local drops and damp hail rebounds without restarting loops", () => {
+  const context = new FakeContext()
+  let surface = new ImpactSurface().add("paved")
+  const audio = new WeatherAudio(context as unknown as BaseAudioContext, () => surface)
+  audio.setPaused(false)
+  audio.setAmbient("rain", .7, 0)
+  const bus = (index: number) => (context.sources[index].connections[0] as FakeGain).connections[0] as FakeGain
+  expect(bus(0)).toBe(bus(1))
+  expect(bus(0)).not.toBe(bus(2))
+  surface = new ImpactSurface().add("snow")
+  audio.setAmbient("rain", .7, 0)
+  expect(context.sources).toHaveLength(3)
+  expect(bus(0).gain.target).toBeLessThan(.4)
+  expect(context.filters.at(-1)?.gain.target).toBe(-16)
+  surface = new ImpactSurface().add("water")
+  audio.setAmbient("hail", 1, 0, .5, 1)
+  const echo = context.sources[4].connections[0] as FakeGain
+  expect(echo.gain.value).toBe(0)
+  surface = new ImpactSurface().add("water").add("paved")
+  audio.setAmbient("hail", 1, 0, .5, 1)
+  expect(echo.gain.value).toBeCloseTo(.355)
 })

@@ -118,6 +118,14 @@ export class RoadSystem {
   private static markingsModule?: Promise<typeof import("./RoadMarkings.js")>
 
   readonly group = new Group()
+  private surveyedGrid?: SegmentGrid
+  private statedGrid?: SegmentGrid
+
+  /** Surface in the patch's own metres. A road drawn in the account takes priority. */
+  surfaceAt(x: number, z: number): RoadSurface | undefined {
+    return this.statedGrid?.surfaceAt(x, z) ?? this.surveyedGrid?.surfaceAt(x, z)
+  }
+
   /** What a survey of today reports, drawn faint, and what the case file states, drawn whole. Two
    * groups rather than one, because they arrive at different times and from different places: the
    * stated ones the moment a recording is loaded, the surveyed ones whenever the archive or the
@@ -167,6 +175,7 @@ export class RoadSystem {
     // Only what the patch can show: an archive holds the roads of the whole of a drive, and a town's worth of pavements is paid for by every one of them.
     const ways = RoadSystem.within(allWays, originLat, originLng, radiusM)
     RoadSystem.empty(this.surveyed)
+    this.surveyedGrid = undefined
     this.laidStreets = []
     this.markingsToken++
     this.anchorGrain(originLat, originLng)
@@ -406,7 +415,7 @@ export class RoadSystem {
   ): Generator<void, { positions: number[]; indices: number[] }> {
     const batch = { positions: [] as number[], indices: [] as number[] }
     // Where the carriageways are, by cell of ground: asking every segment of every road for every rung of every pavement took three seconds for a town.
-    const grid = new SegmentGrid(ways, paths)
+    const grid = this.surveyedGrid = new SegmentGrid(ways, paths)
     for (const at of ways.keys()) {
       const street = streets[at]
       if (!street) continue
@@ -433,12 +442,14 @@ export class RoadSystem {
   setStated(roads: StatedRoad[], groundYAt: GroundYAt): void {
     RoadSystem.empty(this.stated)
     const bySurface = new Map<RoadSurface, RibbonBatch>()
-    for (const road of roads) {
+    const paths = roads.map(road => road.path.map(point => ({ x: point.eastM, z: -point.northM })))
+    this.statedGrid = roads.length ? new SegmentGrid(roads, paths) : undefined
+    for (const [index, road] of roads.entries()) {
       const batch = bySurface.get(road.surface) ?? RoadSystem.batchFor(road.surface)
       bySurface.set(road.surface, batch)
       // z is the negated north axis, the same convention decor is placed under (see
       // GeoProjection, and SceneRenderer's own eastM/northM handling).
-      this.appendPath(road.path.map(point => ({ x: point.eastM, z: -point.northM })), road.widthM, groundYAt, batch)
+      this.appendPath(paths[index], road.widthM, groundYAt, batch)
     }
     for (const [surface, batch] of bySurface) {
       const mesh = this.meshOf(surface, batch, false)
@@ -450,6 +461,7 @@ export class RoadSystem {
    * What the case file states is not touched: it does not depend on anybody answering. */
   clear(): void {
     RoadSystem.empty(this.surveyed)
+    this.surveyedGrid = undefined
     this.laidStreets = []
     this.markingsToken++
   }
@@ -708,9 +720,9 @@ float roadNoise(vec2 p) {
 class SegmentGrid {
   /** Wider than the widest carriageway's half, so that a segment need only be filed under the cells it, and its margin, touch. */
   private static readonly CELL_M = 40
-  private readonly cells = new Map<number, { way: number, ax: number, az: number, dx: number, dz: number, length2: number, reach: number }[]>()
+  private readonly cells = new Map<number, { way: number, surface: RoadSurface, ax: number, az: number, dx: number, dz: number, length2: number, reach: number }[]>()
 
-  constructor(ways: RoadWay[], paths: { x: number, z: number }[][]) {
+  constructor(ways: (RoadWay | StatedRoad)[], paths: { x: number, z: number }[][]) {
     paths.forEach((path, way) => {
       const reach = ways[way].widthM / 2 + 0.3
       for (let i = 1; i < path.length; i++) {
@@ -718,7 +730,7 @@ class SegmentGrid {
         const az = path[i - 1].z
         const dx = path[i].x - ax
         const dz = path[i].z - az
-        const segment = { way, ax, az, dx, dz, length2: dx * dx + dz * dz, reach }
+        const segment = { way, surface: ways[way].surface, ax, az, dx, dz, length2: dx * dx + dz * dz, reach }
         const x0 = Math.floor((Math.min(ax, path[i].x) - reach) / SegmentGrid.CELL_M)
         const x1 = Math.floor((Math.max(ax, path[i].x) + reach) / SegmentGrid.CELL_M)
         const z0 = Math.floor((Math.min(az, path[i].z) - reach) / SegmentGrid.CELL_M)
@@ -741,13 +753,17 @@ class SegmentGrid {
 
   /** Whether a point lies on the carriageway of a street other than `own`. */
   onAnotherCarriageway(x: number, z: number, own: number): boolean {
+    return this.surfaceAt(x, z, own) !== undefined
+  }
+
+  surfaceAt(x: number, z: number, own = -1): RoadSurface | undefined {
     const list = this.cells.get(SegmentGrid.key(Math.floor(x / SegmentGrid.CELL_M), Math.floor(z / SegmentGrid.CELL_M)))
-    if (!list) return false
+    if (!list) return undefined
     for (const segment of list) {
       if (segment.way === own) continue
       const t = segment.length2 === 0 ? 0 : Math.max(0, Math.min(1, ((x - segment.ax) * segment.dx + (z - segment.az) * segment.dz) / segment.length2))
-      if (Math.hypot(x - (segment.ax + segment.dx * t), z - (segment.az + segment.dz * t)) < segment.reach) return true
+      if (Math.hypot(x - (segment.ax + segment.dx * t), z - (segment.az + segment.dz * t)) < segment.reach) return segment.surface
     }
-    return false
+    return undefined
   }
 }

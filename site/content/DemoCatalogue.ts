@@ -96,10 +96,10 @@ export class DemoCatalogue {
       id: "instruments",
       title: { en: "Instrument and weather", fr: "Instrument et météo", es: "Instrumento y tiempo", it: "Strumento e meteo" },
       blurb: {
-        en: "The same sighting through an eye, an Instamatic and a reflex; a storm; an airliner on a long exposure; the ghosts of a lens, and rain on the glass.",
-        fr: "La même observation à l'œil, à l'Instamatic et au reflex ; un orage ; un avion en pose longue ; les reflets d'un objectif, et la pluie sur le verre.",
-        es: "El mismo avistamiento a ojo, con una Instamatic y con una réflex; una tormenta; un avión en exposición larga; los reflejos de un objetivo, y la lluvia en el cristal.",
-        it: "Lo stesso avvistamento a occhio, con una Instamatic e con una reflex; un temporale; un aereo in posa lunga; i riflessi di un obiettivo, e la pioggia sul vetro."
+        en: "The same sighting through an eye, an Instamatic and a reflex; a storm, snow and hail; an airliner on a long exposure; the ghosts of a lens, and rain on the glass.",
+        fr: "La même observation à l'œil, à l'Instamatic et au reflex ; un orage, de la neige et de la grêle ; un avion en pose longue ; les reflets d'un objectif, et la pluie sur le verre.",
+        es: "El mismo avistamiento a ojo, con una Instamatic y con una réflex; tormenta, nieve y granizo; un avión en exposición larga; los reflejos de un objetivo, y la lluvia en el cristal.",
+        it: "Lo stesso avvistamento a occhio, con una Instamatic e con una reflex; un temporale, neve e grandine; un aereo in posa lunga; i riflessi di un obiettivo, e la pioggia sul vetro."
       }
     }
   ]
@@ -915,6 +915,28 @@ export class DemoCatalogue {
             fr: "Base des nuages à 600 m, pluie forte dérivant sur un vent de 5 m/s, éclairs illuminant les nuages et toute la scène, tonnerre en retard selon la distance. Mettez en pause : tout s'arrête.",
             es: "Base de las nubes a 600 m, lluvia intensa que deriva con un viento de 5 m/s, relámpagos que iluminan las nubes y toda la escena, truenos que llegan con el retraso que impone su distancia. Ponlo en pausa: todo se detiene.",
             it: "Base delle nubi a 600 m, pioggia forte che deriva con un vento di 5 m/s, lampi che illuminano le nubi e l'intera scena, tuoni che arrivano con il ritardo dovuto alla loro distanza. Mettilo in pausa: tutto si ferma."
+          }
+        },
+        {
+          id: "snow",
+          src: "/demo-data/sky-test-snow.json",
+          title: { en: "Snow on a country path", fr: "Neige sur un chemin", es: "Nieve en un camino", it: "Neve su un sentiero" },
+          blurb: {
+            en: "Wind sweeps flakes across a path in Maffliers. Watch the patches of snow spread, then break up as the snow melts. Simulated weather with accelerated melting.",
+            fr: "À Maffliers, le vent chasse les flocons en travers du chemin. Les plaques de neige s’étendent puis se morcellent en fondant. Météo simulée, fonte accélérée.",
+            es: "En Maffliers, el viento arrastra los copos de un lado al otro del camino. Las manchas de nieve se extienden y se fragmentan al derretirse. Tiempo simulado y deshielo acelerado.",
+            it: "A Maffliers il vento spinge i fiocchi di traverso sul sentiero. Le chiazze di neve si allargano e si frammentano con il disgelo. Meteo simulato e fusione accelerata."
+          }
+        },
+        {
+          id: "hail",
+          src: "/demo-data/sky-test-hail.json",
+          title: { en: "Hail on the road", fr: "Grêle sur la chaussée", es: "Granizo en la calzada", it: "Grandine sulla strada" },
+          blurb: {
+            en: "At a crossroads in Beauce, watch the hailstones bounce and settle. Listen as the impacts die away and watch puddles form. Simulated weather with accelerated melting.",
+            fr: "À un carrefour de Beauce, les grêlons rebondissent puis s’immobilisent. Le bruit des impacts s’estompe et des flaques se forment. Météo simulée, fonte accélérée.",
+            es: "En un cruce de Beauce, los granizos rebotan y se detienen. El ruido de los impactos se apaga y se forman charcos. Tiempo simulado y deshielo acelerado.",
+            it: "A un incrocio nella Beauce i chicchi di grandine rimbalzano e si fermano. Il rumore degli urti si attenua e si formano pozzanghere. Meteo simulato e fusione accelerata."
           }
         },
         {

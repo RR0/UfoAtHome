@@ -41,8 +41,7 @@ export class AmbientNoise {
   /** [precipitation intensity 0-1, dB(A)]: a drizzle's patter is 42, a downpour's drumming 65. */
   private static readonly RAIN_DB_A: [number, number][] = [[0, 0], [0.1, 42], [0.3, 50], [0.6, 58], [1, 65]]
   /**
-   * How loud the scene's own recorded beds are, as the root of the mean square of what they play, when their gain is 1. The wind and rain loops
-   * are normalised recordings, a good way under full scale.
+   * Approximate full-scale RMS reference for the wind and synthesized precipitation.
    */
   static readonly BED_RMS = 0.2
   /** The quietest an aircraft's reference is played at, where the scene plays no bed at all. */

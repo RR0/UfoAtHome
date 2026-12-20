@@ -482,7 +482,7 @@ export class SceneElement extends HTMLElement {
   /** Owned here, not by SceneRenderer — the renderer stays audio-agnostic (see its own
    * onLightningFlash callback param), this is the one place that already orchestrates a non-
    * rendering side effect alongside pure rendering (see the terrain-attribution label above). */
-  private weatherAudio = new WeatherAudio()
+  private weatherAudio = new WeatherAudio(undefined, () => this.sceneRenderer.impactSurface())
   /** The vehicles the observer hears, once there are any: its code comes with them (see vehicleRuntime). */
   private vehicleAudio?: InstanceType<VehicleRuntime["VehicleAudio"]>
   /** The sound of the aircraft of a record, once there are any: its code comes with them (see trafficRuntime). */
@@ -2338,7 +2338,7 @@ export class SceneElement extends HTMLElement {
     if (context) {
       this.liveSound ??= { weather: this.weatherAudio, vehicle: this.vehicleAudio, aircraft: this.aircraftAudio }
       this.filmSound = context
-      this.weatherAudio = new WeatherAudio(context)
+      this.weatherAudio = new WeatherAudio(context, () => this.sceneRenderer.impactSurface())
       const vehicles = SceneElement.vehicleRuntime
       this.vehicleAudio = this.liveSound.vehicle && vehicles ? this.newVehicleAudio(vehicles) : undefined
       const runtime = SceneElement.trafficRuntime

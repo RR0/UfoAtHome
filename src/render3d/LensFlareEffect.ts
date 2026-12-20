@@ -1,3 +1,4 @@
+import { PictureMapping } from "./PictureMapping.js"
 import { AdditiveBlending, Color, Mesh, PlaneGeometry, ShaderMaterial, Vector2 } from "three"
 
 /**
@@ -110,19 +111,12 @@ vec2 rotateUV(vec2 uv, float rotation)
 // which is why reading an angle off pixel distances here was wrong by half again at the edges) — so
 // a point of it is a direction through a pinhole, and the angle between two of them is exact under
 // both projections.
+${PictureMapping.GLSL}
 vec3 lookAt(vec2 p)
 {
     float aspect = uResolution.x / max(uResolution.y, 1.0);
-    if (uEquidistant > 1.5) {
-        // A curved screen's picture (see PictureMapping): across by the turn, up by the tangent.
-        float turn = 2.0 * p.x * aspect * uTanHalfFov;
-        return normalize(vec3(sin(turn), 2.0 * p.y * aspect * uTanHalfFov, -cos(turn)));
-    }
     if (uEquidistant > 0.5) {
-        vec2 angle = vec2(2.0 * p.x * aspect, 2.0 * p.y * aspect) * uHalfFovRad;
-        float theta = length(angle);
-        if (theta < 1e-6) return vec3(0.0, 0.0, -1.0);
-        return vec3(angle / theta * sin(theta), -cos(theta));
+        return pictureDirection(2.0 * p * vec2(1.0, aspect), uHalfFovRad, aspect, uEquidistant - 1.0);
     }
     return normalize(vec3(2.0 * p.x * uTanHalfFov * aspect, 2.0 * p.y * aspect * uTanHalfFov, -1.0));
 }

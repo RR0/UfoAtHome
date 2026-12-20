@@ -55,6 +55,7 @@ export class WaterSystem {
     color: new Color(...WaterSystem.BODY_ALBEDO), roughness: WaterSystem.ROUGHNESS, metalness: 0, ior: WaterSystem.IOR,
     polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2
   })
+  private readonly banks: { outline: Flat[], islands: Flat[][], geometry: BufferGeometry }[] = []
   /** The level of each surface laid, in the group's frame, and how large it is: the largest is the plane the bodies are mirrored in. */
   private readonly levels = new Map<Mesh, { y: number, areaM2: number }>()
   private reflectionTarget?: WebGLRenderTarget
@@ -126,8 +127,21 @@ export class WaterSystem {
       mesh.renderOrder = WaterSystem.RENDER_ORDER
       mesh.receiveShadow = true
       this.group.add(mesh)
+      this.banks.push({ outline, islands, geometry })
       this.levels.set(mesh, { y: level + WaterSystem.LIFT_M, areaM2: Math.abs(ShapeUtils.area(outline.map(point => new Vector2(point.x, point.z)))) })
     }
+  }
+
+  /** Whether a drop at this point on the patch lands between the banks, excluding islands. */
+  waterAt(x: number, z: number): boolean {
+    for (const { outline, islands, geometry } of this.banks) {
+      if (!geometry.boundingBox) geometry.computeBoundingBox()
+      const { min, max } = geometry.boundingBox!
+      if (x < min.x || x > max.x || z < min.z || z > max.z) continue
+      const point = { x, z }
+      if (WaterSystem.contains(outline, point) && !islands.some(ring => WaterSystem.contains(ring, point))) return true
+    }
+    return false
   }
 
   /** How many surfaces are laid. */
@@ -141,6 +155,7 @@ export class WaterSystem {
       this.group.remove(child)
     }
     this.levels.clear()
+    this.banks.length = 0
   }
 
   dispose(): void {

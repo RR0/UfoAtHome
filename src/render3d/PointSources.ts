@@ -1,3 +1,4 @@
+import { PictureMapping } from "./PictureMapping.js"
 import { AdditiveBlending, PointsMaterial, Texture, Vector4, type Object3D, type Vector3, type WebGLRenderer } from "three"
 import { RoundPoints } from "./RoundPoints.js"
 
@@ -114,7 +115,7 @@ export class PointSources {
     uOutputHalfFovRad: { value: 0.5236 },
     uOutputAspect: { value: 1 },
     /** 1 for a curved screen's picture, 0 for an eye's (see PictureMapping). */
-    uOutputCylindrical: { value: 0 },
+    uOutputProjection: { value: 0 },
     /** The angle one pixel of the picture covers at its centre, radians. */
     uOutputPixelAngle: { value: 0.003 },
     /** `tan` of half the SOURCE render's vertical field: where a direction is found in it. */
@@ -174,9 +175,10 @@ export class PointSources {
   }
 
   /** What the output vertex shaders read each frame (see `output`). */
-  static readonly OUTPUT_UNIFORMS_GLSL = `uniform float uOutputHalfFovRad;
+  static readonly OUTPUT_UNIFORMS_GLSL = `${PictureMapping.EYE_GLSL}
+uniform float uOutputHalfFovRad;
 uniform float uOutputAspect;
-uniform float uOutputCylindrical;
+uniform float uOutputProjection;
 uniform float uOutputPixelAngle;
 uniform float uSrcTanHalfFovY;
 uniform sampler2D uOcclusion;`
@@ -196,7 +198,20 @@ uniform sampler2D uOcclusion;`
     vec2 angle = lateral < 1e-6 ? vec2(0.0) : viewDirection.xy / lateral * theta;
     vec2 placed = vec2(angle.x / (uOutputHalfFovRad * uOutputAspect), angle.y / uOutputHalfFovRad);
     // A curved screen's picture (see PictureMapping): across by the turn about the vertical, up by the tangent of the height.
-    if (uOutputCylindrical > 0.5) {
+    if (uOutputProjection > 1.5) {
+      float k = eyeWeight(uOutputHalfFovRad, uOutputAspect);
+      if (k > 0.0001) {
+        float pitch = k * (uOutputProjection - 2.0);
+        vec2 xy = viewDirection.xy * (sin(k * theta) / max(lateral, 1e-7));
+        float f = cos(k * theta);
+        float level = f * cos(pitch) - xy.y * sin(pitch);
+        float up = xy.y * cos(pitch) + f * sin(pitch);
+        float parallel = length(vec2(xy.x, level));
+        float u = atan(xy.x, level) * parallelScale(parallel);
+        float v = atan(up, parallel) * edgeScale(u) - pitch;
+        placed = vec2(u, v) / (k * uOutputHalfFovRad * vec2(uOutputAspect, 1.0));
+      }
+    } else if (uOutputProjection > 0.5) {
       float tanHalf = tan(uOutputHalfFovRad);
       placed = vec2(atan(viewDirection.x, -viewDirection.z) / (tanHalf * uOutputAspect), viewDirection.y / max(length(viewDirection.xz), 1e-6) / tanHalf);
     }
