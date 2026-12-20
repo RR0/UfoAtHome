@@ -17,6 +17,13 @@ function surface(near: boolean) {
 }
 
 describe("Terrain surface detail", () => {
+  it("interpolates the terrain fade inside covered horizon triangles on both patches", () => {
+    for (const shader of [surface(true), surface(false)]) {
+      expect(shader.vertexShader).toContain("centroid varying vec4 vColor;")
+      expect(shader.fragmentShader).toContain("centroid varying vec4 vColor;")
+    }
+  })
+
   it("shares filtered detail textures across patches and preserves the moving grass origin", () => {
     const near = surface(true), far = surface(false)
     expect(near.uniforms.surfaceOrigin.value).toBe(near.uniforms.uGrassOrigin.value)

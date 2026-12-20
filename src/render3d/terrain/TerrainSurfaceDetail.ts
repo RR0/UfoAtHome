@@ -1,4 +1,4 @@
-import { DataTexture, LinearFilter, LinearMipmapLinearFilter, MeshLambertMaterial, RepeatWrapping, Vector2, Vector3, type Texture, Color } from "three"
+import { DataTexture, LinearFilter, LinearMipmapLinearFilter, MeshLambertMaterial, RepeatWrapping, Vector2, Vector3, type Texture, Color, ShaderChunk } from "three"
 
 // Two periodic slope fields in one mipmapped lookup. Rounded crowns use distance
 // to the nearest seed, fractured stone uses the gap to the second nearest.
@@ -90,13 +90,19 @@ export function installTerrainSurfaceDetail(material: MeshLambertMaterial): void
     shader.uniforms.surfaceAtlas = { value: atlas ??= surfaceAtlas() }
     shader.uniforms.landscapeAtlas = { value: groundNoise() }
     shader.uniforms.surfaceOrigin = { value: origin }
+    // At the horizon a triangle can cover an MSAA sample without covering the pixel centre.
+    // Extrapolating the terrain fade there can give wildly out-of-range alpha and bright streaks.
+    // Interpolate at a covered location, keeping texture derivatives at the pixel centre.
+    const coverage = (chunk: string) => chunk.replace("varying vec4 vColor;", "centroid varying vec4 vColor;")
     shader.vertexShader = shader.vertexShader
+      .replace("#include <color_pars_vertex>", coverage(ShaderChunk.color_pars_vertex))
       .replace("#include <common>", `#include <common>
 uniform vec2 surfaceOrigin;
 varying vec3 vSurfaceM;`)
       .replace("#include <begin_vertex>", `#include <begin_vertex>
 vSurfaceM = position + vec3(surfaceOrigin.x, 0., surfaceOrigin.y);`)
     shader.fragmentShader = shader.fragmentShader
+      .replace("#include <color_pars_fragment>", coverage(ShaderChunk.color_pars_fragment))
       .replace("#include <common>", `#include <common>
 // Optional material defines for inspecting coverage and world-space normals.
 #if defined(TERRAIN_SHOW_MASKS) || defined(TERRAIN_SHOW_NORMALS)
