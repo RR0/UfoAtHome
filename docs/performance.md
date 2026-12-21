@@ -2141,3 +2141,70 @@ unchanged. Only this report is published. A world-space field or
 per-view integration of a shared spatial source field would address
 the origin dependence, but their resolution, memory, invalidation and
 GPU cost remain unmeasured.
+
+## Spatial transmission sampled from each camera
+
+A further prototype integrated the shared, world-anchored cloud
+transmission map along each actual camera-to-fragment ray, including
+translated viewpoints. Separate Sun-direct and Moon-direct angular
+layers reused the existing spectral terms. Diffuse radiance stayed
+unchanged. Cumulative direct radiance was differenced over path
+intervals and weighted by transmission at interval midpoints.
+Three's current cameraPosition supplied each integration origin.
+No main-eye directional correction was reused for displaced views.
+
+This experiment reuses the below-deck spatial transmission field with
+height parallax; it is not a new fully volumetric irradiance field.
+That existing field has a finite footprint, blends to the eye value
+near its boundary and approximates height parallax with the source
+centre. Those limitations remain relevant to scientific accuracy.
+The experiment added no playback GPU readback.
+
+A controlled GPU comparison used one isolated 520 × 520 × 650 m cloud
+with base at 1000 m, eye altitude 120 m, and the Sun at zenith. Four
+1.6 km horizontal rays began at local coordinates (0,0,0), (300,0,0),
+(600,0,0) and (0,200,0). The first and fourth pointed east; the middle
+two pointed west through the cloud shadow. Floating-point black
+receivers isolated added atmospheric radiance. Identical clear-sky
+multiple scattering was retained in all variants.
+
+Sixteen intervals differed from 128 by 0.275% relative L2 over the
+four resulting linear-RGB receivers. Four intervals differed by
+1.085% of total radiance, or 11.31% of the correction alone. The
+corresponding 16-interval correction-relative error is about 2.87%.
+These are numerical convergence checks within the same engine model,
+not independent physical validation. They do not validate the ground
+field inside clouds, all slanted sources, or a full mirror scene.
+
+Chrome for Testing 161.0.8219.4 / Apple M3 Pro measurements were
+sequential, at 1000 × 800 CSS pixels, DPR 2, fixed ratio 1.5 and
+1500 × 844 drawing buffer. Silly-le-Long ran from 79 to 84 s with
+visible playback controls, 394 decor objects, 397 ways and loaded
+terrain in each version.
+
+| Variant | Pairs | Baseline / candidate submissions/s | Baseline / candidate mean p99, ms |
+| --- | --- | --- | --- |
+| 16 path intervals | 2 | 59.76 / 54.13 | 24.85 / 36.40 |
+| 4 path intervals | 1 | 59.86 / 59.43 | 23.70 / 26.30 |
+
+No interval exceeded 50 ms, page error or invalid WebGL operation was
+recorded in those comparisons. Eye copies took at most 0.1 ms.
+The first candidate ready times were about 10.3 s (16 intervals)
+and 10.2 s (4 intervals); a subsequent 16-interval load was about
+1.6 s. These include first program use and are not isolated compiler
+measurements. The expanded angular atlas retains the extra
+22,388,000 bytes of the earlier separated-direct prototype. Both
+variants increase per-surface shader work in every fogged view.
+
+TypeScript, the clear-air spectral GPU tests and existing ground-shadow
+GPU tests passed. The shorter integration recovers much of the frame
+rate but loses substantial correction accuracy, even in this controlled
+test. The longer integration measurably reduces playback performance.
+Neither meets the combined accuracy and performance requirement.
+
+The prototypes were removed from active source. Runtime behavior is
+unchanged. This report is the only published change. A camera-independent
+3D source field plus efficient per-view integration remains an open
+engineering task; these tests do not establish its impossibility or
+its cost. Replacing the ground map with a voxel volume alone would not
+remove the measured cost of per-fragment ray integration.
