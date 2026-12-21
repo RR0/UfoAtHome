@@ -17,7 +17,7 @@ export async function prepareRailwayParts(system: RailwaySystem, patch: Mesh, re
   const result = await build(patch, request, signal)
   if (!result || signal.aborted) return undefined
   system.adopt(result.centres, result.formations, new Map(result.parts.map(([name, part]) => [name, geometryOf(part)])))
-  return { cut: result.cut && geometryOf(result.cut) }
+  return { cut: result.cut && { geometry: geometryOf(result.cut), bins: result.cut.bins } }
 }
 
 function build(patch: Mesh, request: Omit<RailwayRequest, "ground">, signal: AbortSignal): Promise<RailwayResult | undefined> {

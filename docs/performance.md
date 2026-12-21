@@ -1560,3 +1560,104 @@ grass masks and active blades matched. Road buffers matched at 99.9 s.
 At 4.9 s the two known road variants again followed run order, swapping
 when order reversed, with 397 ways and 394 decor objects in both cases.
 No WebGL invalid operation, program error or page error was reported.
+
+### Vegetation masks and railway heights during playback
+
+Compared with `3f976ce5` on the same Apple M3 Pro, headless Chrome with
+ANGLE Metal, one run at a time. The settings and button command above
+are unchanged. Four pairs at 79–84 s alternated order. Two included
+extra timings around the vegetation mask and GPU copies. Two used the
+standard playback script. All loaded the terrain, 397 ways, four railway
+lines and 394 decor objects at 1500 × 844.
+
+A long gap near the same point as the previous 71.7 ms outlier had
+multiple causes. At 83.471 s, even with a prepared vegetation mask,
+a 62.6 ms interval included 34.1 ms in the 48-byte eye copy. In a
+separate trace near 79.117 s the copy took only 1 ms during a 64.8 ms
+gap. Several animation callbacks ran before the next submission,
+with outstanding GPU work and the replacement railway arriving.
+In one baseline run at 83.524 s the grass update alone took 37.2 ms,
+including 33.5 ms reading the canvas.
+
+- During playback, predict one placement ahead. Use the same photograph,
+  416 × 416 canvas, projection, ordered paths, strokes and antialiasing.
+  A worker reads the finished image at native size. Rasterizing the paths
+  a second time in a different context changed edge pixels in a trial.
+  Accept a result only for the actual rounded centre, photo, surface batches,
+  positions, geometry attributes and versions. Any miss, late reply or
+  unavailable worker uses the original synchronous path on that frame.
+  Blade placement always uses the current viewpoint, terrain and terraces.
+- The railway worker already constructs the spatial index for ground
+  heights. Transfer its bounds and plane coefficients as Float64 values
+  instead of rebuilding them on the rendering thread. The three vertical
+  edge planes have zero y coefficient and the floor has unit y coefficient.
+  The tolerance, height offset, clipping and original relief are unchanged.
+- Flush the end-of-frame fence during playback. Keep the three-frame
+  queue limit, exposure sampling, poll interval and all readbacks.
+  Deferring a ready copy by up to two extra polls increased median
+  measurement latency from 40.5 to 56.2 ms across four pairs. An extra
+  check before drawing increased the count of gaps over 50 ms in a
+  separate trial. Both experiments were discarded.
+
+| Button at 79–84 s | Before | After |
+| --- | ---: | ---: |
+| Mean first draw / ready, ms | 1694 / 1696 | 1735 / 1736 |
+| Mean play to draw, ms | 19.0 | 9.9 |
+| Mean submissions / s | 58.15 | 59.13 |
+| Mean p95 / p99, ms | 24.7 / 39.2 | 23.3 / 32.1 |
+| Gaps over 25 ms | 60 / 1170 | 38 / 1192 |
+| Gaps over 33.33 ms | 18 | 7 |
+| Gaps over 50 ms | 3 | 0 |
+| Peak interval, ms | 72.2 | 40.9 |
+| Median meter latency, ms (76 readings each) | 31.8 | 18.2 |
+| Peak eye copy, ms | 34.0 | 25.7 |
+
+In the two instrumented pairs the baseline had ten mask refreshes
+(median 10.7 ms including blade placement). Eight completed predictions
+were used at 0.9 ms median, plus a median 3.3 ms of work in an earlier
+frame. One synchronous refresh took 6 ms. Total time on the main thread
+in vegetation updates, including predictions and placements without
+refreshes, fell from 159.2 to 46.7 ms across the two runs. Replacement
+railways arrived at different points relative to the click, affecting
+the number and centres of refreshes.
+
+In separate checks on the same poses, all 19 accepted predictions
+(eight at 0–5 s and eleven at 79–93 s) matched an immediate synchronous
+rebuild in all 692,224 bytes per mask and all active blade components.
+This comparison includes nonempty grass. Predictions at high speed
+miss more often. Rebuilding for validation was disabled for timings.
+
+Two more pairs per scenario used programmatic play with the pointer
+away from the controls, reversing order on the second pair.
+
+| Scene | Mean ready, ms | Mean submissions / s | Mean p95, ms | Gaps >25 ms | Peak, ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Silly 0–5 s | 1794 / 1736 | 55.53 / 56.77 | 27.7 / 24.2 | 38 / 26 | 50.9 / 45.4 |
+| Silly 79–100 s | 1780 / 1783 | 59.49 / 59.61 | 21.8 / 21.6 | 33 / 31 | 36.7 / 42.8 |
+| Valensole 0–5 s | 1674 / 1710 | 60.26 / 60.28 | 20.4 / 20.7 | 1 / 0 | 25.1 / 24.7 |
+
+Across the eight Silly pairs, the mean time to ready was 1741 / 1748 ms
+(median 1767 / 1748 ms). The button subset was 40 ms slower to ready,
+including one 1838 ms start. The difference reversed for starts from
+zero. These are fresh pages, without a controlled cold GPU or audio cache.
+In programmatic play, the first run in either order took 264–284 ms from
+play to draw. The other run took 33–43 ms.
+
+There were four gaps over 50 ms in 4243 baseline intervals and none
+in 4285 after the changes. The longer segment's peak increased. At
+98.128 s the 42.8 ms interval included 35.4 ms before the next tick,
+with 13.5 ms inside the eye copy. The two longer runs delivered 160 / 159
+eye readings, median latency 9.9 / 9.6 ms. The two starts from zero
+delivered 38 / 39. The phase of the first measurement varies with the
+seek. These are submission intervals, with too few rare events to claim
+that stalls are gone. They still exceed the 16.7 ms budget for 60 Hz.
+
+At 4.9 and 99.9 s on Silly, terrain, railways, crops, grass masks and
+active blade buffers matched, including displaced grass samples. Road
+buffers matched at 99.9 s. The two earlier road variants again followed
+run order at 4.9 s with 397 ways and 394 decor objects in both cases.
+The railway test checks exact height equality at 9821 positions across
+the worker boundary. On identical inputs the light probe, camera meter
+and solar and lunar views agreed. Paired screenshot RMS differences
+were below 0.086% on Silly and 0.183% on Valensole. No page errors or
+WebGL invalid operations were reported.

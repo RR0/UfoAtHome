@@ -17,6 +17,7 @@ import {
   type Vector3
 } from "three"
 import { terraceY, type TerraceGround } from "./TerraceGround.js"
+import GrassMaskWorker from "./GrassMaskWorker.ts?worker&inline"
 import { GrassDetail } from "./GrassDetail.js"
 import type { ImageryTexture } from "./ImageryProvider.js"
 import { localMetersToGeo } from "./GeoProjection.js"
@@ -31,7 +32,7 @@ const HALF = 26,
   SCALE = 8,
   SIZE = 2 * HALF * SCALE
 const STRIDE = 12
-const images = new WeakMap<Mesh, { photo: ImageryTexture; lat: number; lng: number }>()
+const images = new WeakMap<Mesh, GrassPhoto>()
 
 /** Fixed to the photograph, even when the terrain lattice is moved or cut for a railway. */
 export function registerGrass(patch: Mesh, photo: ImageryTexture, lat: number, lng: number): void {
@@ -130,6 +131,50 @@ function exclude(ctx: CanvasRenderingContext2D, group: Object3D, x: number, z: n
   })
 }
 
+type GrassPhoto = { photo: ImageryTexture; lat: number; lng: number }
+type Layers = (Object3D | undefined)[]
+
+function drawMask(source: GrassPhoto, layers: Layers, x: number, z: number) {
+  const canvas = document.createElement("canvas")
+  canvas.width = canvas.height = SIZE
+  const ctx = canvas.getContext("2d", { willReadFrequently: true })
+  if (!ctx) return
+  const { photo, lat, lng } = source
+  const corner = (offset: number) => {
+    const point = localMetersToGeo(x + offset, z + offset, lat, lng)
+    return fractionWithinBounds(photo.bounds, point.lng, point.lat)
+  }
+  const a = corner(-HALF), b = corner(HALF)
+  ctx.drawImage(photo.source, a.x * photo.width, a.y * photo.height, (b.x - a.x) * photo.width, (b.y - a.y) * photo.height, 0, 0, SIZE, SIZE)
+  ctx.setTransform(SCALE, 0, 0, SCALE, SIZE / 2, SIZE / 2)
+  ctx.globalCompositeOperation = "destination-out"
+  ctx.lineJoin = "round"
+  for (const layer of layers) if (layer) exclude(ctx, layer, x, z)
+  return ctx
+}
+
+// Match the inputs of exclude, including in-place edits between prediction and use.
+function maskInputs(layers: Layers): unknown[] {
+  const inputs: unknown[] = []
+  for (const layer of layers) layer?.traverse(object => {
+    if (!(object instanceof Mesh) || "isInstancedMesh" in object) return
+    const { index, attributes } = object.geometry
+    const core = object.userData.trackCore
+    const p = core ?? attributes.position
+    inputs.push(object.position.x, object.position.z, !!core, p, "version" in p ? p.version : p.data.version, index, index?.version)
+  })
+  return inputs
+}
+
+interface PreparedMask {
+  id: number
+  source: GrassPhoto
+  x: number
+  z: number
+  inputs: unknown[]
+  pixels?: Uint8ClampedArray
+}
+
 const linear = Float32Array.from({ length: 256 }, (_, i) => new Color().setHex(i * 0x010101).r)
 
 /** One draw of randomly turned blade clusters, rooted in the same metres as GrassDetail.
@@ -152,6 +197,59 @@ export class GrassTufts {
   private instances?: InstancedInterleavedBuffer
   private readonly bare = { value: 1 }
 
+  private worker?: Worker
+  private disabled = false
+  private predicted?: PreparedMask
+  private serial = 0
+  private steps = 0
+
+  private stopWorker(): void {
+    this.worker?.terminate()
+    this.worker = undefined
+    this.predicted = undefined
+  }
+
+  private prepareMask(source: GrassPhoto, layers: Layers, x: number, z: number): void {
+    if (this.disabled || typeof Worker === "undefined" || typeof OffscreenCanvas === "undefined" || typeof createImageBitmap === "undefined") return
+    const fail = () => {
+      this.disabled = true
+      this.stopWorker()
+    }
+    try {
+      if (!this.worker) {
+        this.worker = new GrassMaskWorker()
+        this.worker.onerror = e => {
+          e.preventDefault()
+          fail()
+        }
+        this.worker.onmessageerror = fail
+        this.worker.onmessage = ({ data }) => {
+          const pending = this.predicted
+          if (pending && pending.id === data.id) pending.pixels = data.pixels
+        }
+      }
+      const ctx = drawMask(source, layers, x, z)
+      if (!ctx) return
+      const id = ++this.serial
+      const worker = this.worker
+      const prediction = { id, x, z, source, inputs: maskInputs(layers) }
+      this.predicted = prediction
+      void createImageBitmap(ctx.canvas).then(bitmap => {
+        if (this.predicted !== prediction) return bitmap.close()
+        try {
+          worker.postMessage({ id, bitmap }, [bitmap])
+        } catch {
+          bitmap.close()
+          fail()
+        }
+      }, () => {
+        if (this.predicted === prediction) fail()
+      })
+    } catch {
+      fail()
+    }
+  }
+
   /** A probe texel already covers a clump of blades. Use the underlying albedo there. */
   get detail(): Mesh | undefined {
     return this.mesh?.visible ? this.mesh : undefined
@@ -166,8 +264,13 @@ export class GrassTufts {
     crops: Group | undefined,
     rails: Group | undefined,
     heights: (patch: Mesh) => (x: number, z: number) => number,
-    terraces: readonly TerraceGround[] = []
+    terraces: readonly TerraceGround[] = [],
+    playback = false
   ): void {
+    if (!playback || patch !== this.patch) {
+      this.predicted = undefined
+      this.steps = 0
+    }
     if (patch !== this.patch) {
       this.mesh?.removeFromParent()
       this.patch = patch
@@ -214,10 +317,30 @@ export class GrassTufts {
       water?.children[0]?.id !== this.water ||
       crops?.children[0]?.id !== this.crops ||
       ballast?.id !== this.ballast
-    if (!changed && (x - this.lastX) ** 2 + (z - this.lastZ) ** 2 < MOVE * MOVE) return
+    const dx = x - this.lastX, dz = z - this.lastZ
+    const limit = HALF - REACH - MOVE
+    if (!changed && dx * dx + dz * dz < MOVE * MOVE) {
+      // Extrapolate just one placement on a moving track. No time, pose or
+      // rounding decision from the prediction enters the actual placement.
+      if (!playback || this.disabled || this.predicted) return
+      const distance = Math.hypot(dx, dz)
+      this.steps++
+      if (distance >= MOVE / 4) {
+        // The first sample beyond MOVE typically overshoots by half a frame.
+        const travel = MOVE + distance / (2 * this.steps)
+        const nextX = this.lastX + dx * travel / distance, nextZ = this.lastZ + dz * travel / distance
+        if (Math.max(Math.abs(nextX - this.mapX), Math.abs(nextZ - this.mapZ)) >= limit) {
+          this.prepareMask(source, [roads.group, water, crops, ballast], Math.round(nextX), Math.round(nextZ))
+        }
+      }
+      return
+    }
+    this.steps = 0
+    const prepared = this.predicted
+    this.predicted = undefined
     this.lastX = x
     this.lastZ = z
-    if (changed || Math.max(Math.abs(x - this.mapX), Math.abs(z - this.mapZ)) > HALF - REACH - MOVE) {
+    if (changed || Math.max(Math.abs(x - this.mapX), Math.abs(z - this.mapZ)) > limit) {
       this.roads = roads
       this.roadVersion = roads.surfaceVersion
       this.water = water?.children[0]?.id
@@ -226,24 +349,14 @@ export class GrassTufts {
       this.mapX = Math.round(x)
       this.mapZ = Math.round(z)
       this.pixels = undefined
-      const canvas = document.createElement("canvas")
-      canvas.width = canvas.height = SIZE
-      const ctx = canvas.getContext("2d", { willReadFrequently: true })
-      if (ctx) {
-        const { photo, lat, lng } = source
-        const corner = (offset: number) => {
-          const point = localMetersToGeo(this.mapX + offset, this.mapZ + offset, lat, lng)
-          return fractionWithinBounds(photo.bounds, point.lng, point.lat)
-        }
-        const a = corner(-HALF),
-          b = corner(HALF)
+      const layers = [roads.group, water, crops, ballast]
+      if (!changed && prepared?.pixels && prepared.source === source && prepared.x === this.mapX && prepared.z === this.mapZ) {
+        const inputs = maskInputs(layers)
+        if (inputs.length === prepared.inputs.length && inputs.every((v, i) => v === prepared.inputs[i])) this.pixels = prepared.pixels
+      }
+      if (!this.pixels) {
         try {
-          ctx.drawImage(photo.source, a.x * photo.width, a.y * photo.height, (b.x - a.x) * photo.width, (b.y - a.y) * photo.height, 0, 0, SIZE, SIZE)
-          ctx.setTransform(SCALE, 0, 0, SCALE, SIZE / 2, SIZE / 2)
-          ctx.globalCompositeOperation = "destination-out"
-          ctx.lineJoin = "round"
-          for (const layer of [roads.group, water, crops, ballast]) if (layer) exclude(ctx, layer, this.mapX, this.mapZ)
-          this.pixels = ctx.getImageData(0, 0, SIZE, SIZE).data
+          this.pixels = drawMask(source, layers, this.mapX, this.mapZ)?.getImageData(0, 0, SIZE, SIZE).data
         } catch {
           /* An unreadable photograph keeps its shader grain alone. */
         }
@@ -389,6 +502,7 @@ vTint = tint.rgb;`
   }
 
   dispose(): void {
+    this.stopWorker()
     this.mesh?.removeFromParent()
     this.mesh?.geometry.dispose()
     this.mesh?.material.map?.dispose()

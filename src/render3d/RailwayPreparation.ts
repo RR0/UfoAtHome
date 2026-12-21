@@ -1,6 +1,6 @@
 import { BufferAttribute, BufferGeometry, Mesh, Sphere, Vector3 } from "three"
 import { RailwaySystem } from "./RailwaySystem.js"
-import { RailwayCuttings, type RailwayFormation } from "./RailwayCuttings.js"
+import { RailwayCuttings, type PreparedCut, type RailwayFormation } from "./RailwayCuttings.js"
 import { heightGridOf } from "./terrain/HeightGrid.js"
 import type { RoadWay } from "./terrain/RoadProvider.js"
 import type { RailwayLine } from "./terrain/RailwayProvider.js"
@@ -25,7 +25,7 @@ export interface RailwayResult {
   parts: [string, GeometryData][]
   centres: RailwaySystem["centres"]
   formations: RailwayFormation[]
-  cut?: GeometryData
+  cut?: GeometryData & { bins: PreparedCut["bins"] }
 }
 
 /** Only detached rolling grids with ordinary, tightly packed attributes use the worker. */
@@ -70,6 +70,6 @@ export function prepareRailways({ ground, lines, roads, lat, lng, reach, spacing
   return {
     parts: system.group.children.map(child => [child.name, geometryData((child as Mesh).geometry)]),
     centres: system.centres, formations: system.formations,
-    cut: geometry === patch.geometry ? undefined : geometryData(patch.geometry)
+    cut: geometry === patch.geometry ? undefined : { ...geometryData(patch.geometry), bins: RailwayCuttings.packHeights(patch) }
   }
 }

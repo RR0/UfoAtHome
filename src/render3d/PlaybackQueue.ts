@@ -22,7 +22,11 @@ export class PlaybackQueue {
 
   submitted(): void {
     const sync = this.gl.fenceSync(this.gl.SYNC_GPU_COMMANDS_COMPLETE, 0)
-    if (sync) this.pending.push(sync)
+    if (sync) {
+      this.pending.push(sync)
+      // Submit the tail of the frame as well as the earlier light probe.
+      this.gl.flush()
+    }
   }
 
   clear(): void {

@@ -45,7 +45,9 @@ describe("RailwayCuttings", () => {
     expect(result.cut).toBeDefined()
     const copied = new RailwaySystem()
     copied.adopt(result.centres, result.formations, new Map(result.parts.map(([name, part]) => [name, geometryOf(part)])))
-    for (const _ of copied.fitGroundInSteps(b, geometryOf(result.cut!))) expect(b.geometry).toBe(source)
+    const cut = { geometry: geometryOf(result.cut!), bins: result.cut!.bins }
+    expect(cut.bins.size).toBeGreaterThan(0)
+    expect([...copied.fitGroundInSteps(b, cut)]).toEqual([])
     const buffers = (mesh: Mesh) => {
       const geometry = mesh.geometry
       if (!geometry.boundingSphere) geometry.computeBoundingSphere()
@@ -60,7 +62,9 @@ describe("RailwayCuttings", () => {
     const parts = (system: RailwaySystem) => system.group.children.map(o => [o.name, o.castShadow, buffers(o as Mesh)])
     expect(parts(copied)).toEqual(parts(direct))
     expect(copied.lineAt(0, -1)).toEqual(lines[0])
-    for (let x = -30; x <= 30; x++) expect(copied.groundAt(b, x, 0, 2)).toBe(direct.groundAt(a, x, 0, 2))
+    for (let x = -40; x <= 40; x += 0.5) for (let z = -15; z <= 15; z += 0.5) {
+      expect(copied.groundAt(b, x, z, 2)).toBe(direct.groundAt(a, x, z, 2))
+    }
     copied.restoreGround(b)
     expect(b.geometry).toBe(source)
     copied.fitGround(b)

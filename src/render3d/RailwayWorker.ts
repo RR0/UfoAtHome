@@ -8,6 +8,7 @@ self.onmessage = ({ data }: MessageEvent<RailwayRequest>) => {
     for (const [, array] of geometry.attributes) buffers.push(array.buffer)
     if (geometry.index) buffers.push(geometry.index.buffer)
   }
+  if (result.cut) for (const bin of result.cut.bins.values()) buffers.push(bin.buffer)
   for (const { surface } of result.formations) if (surface instanceof Float64Array) buffers.push(surface.buffer)
   self.postMessage(result, { transfer: buffers })
 }

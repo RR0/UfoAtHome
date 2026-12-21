@@ -13,7 +13,16 @@ type Plane = [number, number, number, number]
 type Cut = { planes: Plane[], west: number, east: number, north: number, south: number, height: Plane }
 type Bounds = Pick<Cut, "west" | "east" | "north" | "south">
 type CutTree = Bounds & { next?: CutTree } & ({ left: CutTree } | { shapes: Cut[] })
-type Cutting = { source: BufferGeometry, shown: boolean, bins: Map<string, Cut[]> }
+type HeightBins = Map<string, Float64Array>
+export interface PreparedCut {
+  geometry: BufferGeometry
+  bins: HeightBins
+}
+type Cutting = { source: BufferGeometry, shown: boolean, bins: Map<string, Cut[]> | HeightBins }
+
+// Four bounds, then (a, c, d) for three upright edge planes and the floor.
+// The omitted y coefficient is always zero on an edge and one on the floor.
+const STRIDE = 4 + 4 * 3
 
 /** Subtract the formation from the original terrain triangles. No coarse source vertex moves:
  * the ground meets the ballast and its earth faces on their exact edges, without texture texels
@@ -68,10 +77,52 @@ export class RailwayCuttings {
     }
   }
 
+  /** Transfer the worker's existing spatial index without cloning thousands
+   * of nested arrays or reconstructing the planes on the rendering thread. */
+  static packHeights(patch: Mesh): HeightBins {
+    const bins: HeightBins = new Map()
+    const state = this.cuts.get(patch)
+    if (!state?.shown) return bins
+    for (const [key, shapes] of state.bins) {
+      if (!Array.isArray(shapes)) {
+        bins.set(key, shapes)
+        continue
+      }
+      const data = new Float64Array(shapes.length * STRIDE)
+      let i = 0
+      for (const shape of shapes) {
+        data[i++] = shape.west
+        data[i++] = shape.east
+        data[i++] = shape.north
+        data[i++] = shape.south
+        for (const [a, , c, d] of shape.planes) {
+          data[i++] = a
+          data[i++] = c
+          data[i++] = d
+        }
+      }
+      bins.set(key, data)
+    }
+    return bins
+  }
+
   static heightAt(patch: Mesh, x: number, z: number, ground: number): number {
     const cut = this.cuts.get(patch)
     if (!cut?.shown) return ground
-    for (const shape of cut.bins.get(this.key(x, z)) ?? []) {
+    const bin = cut.bins.get(this.key(x, z))
+    if (!bin) return ground
+    if (!Array.isArray(bin)) {
+      triangle: for (let i = 0; i < bin.length; i += STRIDE) {
+        if (x < bin[i] || x > bin[i + 1] || z < bin[i + 2] || z > bin[i + 3]) continue
+        let p = i + 4
+        for (let edge = 0; edge < 3; edge++, p += 3) {
+          if (!(bin[p] * x + bin[p + 1] * z + bin[p + 2] >= -1e-7)) continue triangle
+        }
+        ground = Math.min(ground, -bin[p] * x - bin[p + 1] * z - bin[p + 2])
+      }
+      return ground
+    }
+    for (const shape of bin) {
       if (x < shape.west || x > shape.east || z < shape.north || z > shape.south) continue
       if (shape.planes.every(([a, , c, d], i) => i === 3 || a * x + c * z + d >= -1e-7)) {
         const [a, , c, d] = shape.height
@@ -86,11 +137,15 @@ export class RailwayCuttings {
   }
 
   /** Build off screen in bounded slices. The old relief remains installed until the final step. */
-  static *applyInSteps(patch: Mesh, formations: readonly RailwayFormation[], prepared?: BufferGeometry): Generator<void> {
+  static *applyInSteps(patch: Mesh, formations: readonly RailwayFormation[], prepared?: PreparedCut): Generator<void> {
     if (!formations.length) { this.restore(patch); return }
     let state = this.cuts.get(patch)
     if (!state) {
       state = { source: patch.geometry, shown: false, bins: new Map() }
+    }
+    if (prepared) {
+      this.install(patch, state, prepared.geometry, prepared.bins)
+      return
     }
     const cuts: Cut[] = []
     const add = (a: Point, b: Point, c: Point) => {
@@ -143,8 +198,12 @@ export class RailwayCuttings {
       }
     }
     if (!cuts.length) { this.restore(patch); return }
+    const geometry = yield* this.clipInSteps(state.source, cuts)
+    this.install(patch, state, geometry, bins)
+  }
+
+  private static install(patch: Mesh, state: Cutting, geometry: BufferGeometry, bins: Cutting["bins"]): void {
     const source = state.source
-    const geometry = prepared ?? (yield* this.clipInSteps(source, cuts))
     // Only the generated geometry is installed. Restore disposes it; destroying the active patch
     // also disposes the retained source geometry.
     geometry.addEventListener("dispose", () => { if (patch.geometry === geometry) source.dispose() })

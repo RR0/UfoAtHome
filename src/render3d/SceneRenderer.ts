@@ -2,7 +2,7 @@ import { PictureMapping } from "./PictureMapping.js"
 import { ImpactSurface } from "../audio/ImpactSurface.js"
 import type { SurfaceWeather } from "../engine/weather/GroundPrecipitation.js"
 import type { CropStage } from "../engine/model/Crops.js"
-import { RailwayCuttings } from "./RailwayCuttings.js"
+import { RailwayCuttings, type PreparedCut } from "./RailwayCuttings.js"
 import { PlaybackQueue } from "./PlaybackQueue.js"
 import { OcclusionCandidates } from "./OcclusionCandidates.js"
 import { TreeInstances } from "./TreeInstances.js"
@@ -2754,7 +2754,7 @@ export class SceneRenderer {
       system.setCrossingRoads(roads, lat, lng)
       // A seek can outrun the rolling look-ahead. Use the same worker on
       // uniform grids, keeping the near-window sampler on the main thread.
-      let prepared: { cut?: BufferGeometry } | undefined
+      let prepared: { cut?: PreparedCut } | undefined
       if (active() && this.drawn && !this.skyHoldUntilMs && !near && lines.length && typeof Worker !== "undefined") {
         const job = this.railwayWorker = new AbortController()
         prepared = await import("./PrepareRailwaysAhead.js").then(({ prepareRailwayParts }) =>
@@ -7390,7 +7390,7 @@ export class SceneRenderer {
     if (this.cloudMesh && this.cloudUniforms) this.cloudUniforms.rimDrop.value = CLOUD_RADIUS * horizonSlope * this.cloudMesh.scale.y
     if (this.cirrusUniforms) this.cirrusUniforms.rimDrop.value = CLOUD_RADIUS * 1.04 * horizonSlope
     this.grass.update(this.terrainMesh, this.camera.position, this.groundCover.value.x, this.roadSystem,
-      this.waterSystem?.group, this.cropSystem?.group, this.railwaySystem?.group, this.grassHeights, this.terraces)
+      this.waterSystem?.group, this.cropSystem?.group, this.railwaySystem?.group, this.grassHeights, this.terraces, this.framesDriven)
     const canopyPixels = this.renderer.domElement.height
     if (updateCanopy(this.terrainMesh, this.camera, canopyPixels)) this.frameDirty = true
     if (updateCanopy(this.farRing?.mesh, this.camera, canopyPixels)) this.frameDirty = true

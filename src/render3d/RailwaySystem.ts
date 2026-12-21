@@ -8,7 +8,7 @@ import type { GroundYAt } from "./RoadSystem.js"
 import { NearRelief } from "./terrain/NearRelief.js"
 import type { NearLattice } from "./terrain/NearRelief.js"
 import { RailwayCuttings } from "./RailwayCuttings.js"
-import type { RailwayFormation } from "./RailwayCuttings.js"
+import type { PreparedCut, RailwayFormation } from "./RailwayCuttings.js"
 import { TerrainCoverage } from "./terrain/TerrainCoverage.js"
 import { TrackProfile } from "./TrackProfile.js"
 import type { TrackLayout } from "./TrackProfile.js"
@@ -142,13 +142,13 @@ export class RailwaySystem {
   fitGround(patch: Mesh): void {
     for (const _ of this.fitGroundInSteps(patch)) { /* Synchronous callers. */ }
   }
-  *fitGroundInSteps(patch: Mesh, prepared?: BufferGeometry): Generator<void> {
+  *fitGroundInSteps(patch: Mesh, prepared?: PreparedCut): Generator<void> {
     this.fitMaterials(patch, prepared)
     yield* this.cutGroundInSteps(patch, prepared)
   }
 
   /** Select the rim material and the coverage shaders while the track is still detached. */
-  fitMaterials(patch: Mesh, prepared?: BufferGeometry): void {
+  fitMaterials(patch: Mesh, prepared?: PreparedCut): void {
     const rim = this.group.children.find(child => child.name === "railways bank rims") as Mesh | undefined
     if (rim) {
       if (!prepared) RailwayCuttings.copyGroundAppearance(patch, rim.geometry)
@@ -157,7 +157,7 @@ export class RailwaySystem {
     for (const child of this.group.children) if (child instanceof Mesh) TerrainCoverage.fit(child, patch, child !== rim)
   }
 
-  *cutGroundInSteps(patch: Mesh, prepared?: BufferGeometry): Generator<void> {
+  *cutGroundInSteps(patch: Mesh, prepared?: PreparedCut): Generator<void> {
     yield* RailwayCuttings.applyInSteps(patch, this.formations, prepared)
     const near = NearRelief.of(patch)
     if (near) yield* RailwayCuttings.applyInSteps(near.mesh, this.formations)
