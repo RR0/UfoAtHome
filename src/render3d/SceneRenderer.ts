@@ -7762,7 +7762,8 @@ export class SceneRenderer {
     // the scene by (see DepthOfFieldPass), a film as much as a phenomenon. A cabin round the eye covers every pixel, a metre away, and the
     // Concorde's film came out as blurred as a thing a metre from the lens. So the depth is the phenomena's own again: cleared, and theirs
     // written once more, colour untouched (a few planes).
-    if (occluders > 0) {
+    // Only the lens pass reads that depth texture. The HUD ignores depth.
+    if (occluders > 0 && this.renderer.getRenderTarget()?.depthTexture) {
       this.renderer.clearDepth()
       const colour = this.renderer.state.buffers.color
       colour.setMask(false)

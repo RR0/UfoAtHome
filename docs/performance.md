@@ -1376,3 +1376,87 @@ and resume at 1 s. No output preceded the scheduled start. Over two
 seconds, peak absolute sample differences stayed below 0.000005 of full
 scale, within the variation between repeats of the same version. This
 checks synthesis and scheduling in Chrome, excluding hardware latency.
+
+### Playback intervals with the toolbar visible
+
+Compared with `a4f5547f` in headless Chrome on the same Apple M3 Pro.
+Runs were sequential, with alternating source order, WAIT_READY=1,
+SCENE_HEIGHT=800, DPR=2 and RATIO=1.5 (1500 × 844 drawing buffer).
+Times are between starts of renderOnce. A submission does not measure
+when the display presented the frame. An interval over 25 ms exceeds
+one and a half 60 Hz frame periods.
+
+Two CPU profiles and timed WebGL calls showed a stall *before* some
+asynchronous light transfers. Three's textureTypeReadable calls
+getParameter(IMPLEMENTATION_COLOR_READ_TYPE) before accepting FloatType.
+In a 53.0 ms interval at 83.223 s this took 30.4 ms. Bypassing the
+query moved waits to getBufferSubData (up to 36 ms in a separate trial).
+Polling on animation frames also left long waits. The shipped code keeps
+the original read timing and precision. scripts/perf/playback.mjs records
+the query as readType separately from copy and mirror, plus gapCount
+and over25. Wall time inside these calls can include earlier GPU work.
+
+Another 54.3 ms interval at 80.210 s included 21.1 ms in getImageData
+for the grass mask and 7.6 ms in the read-type query. The mask now
+rejects spatially disjoint runs of triangles before testing the remainder
+in the original order. The canvas read and its original raster are retained.
+Forcing CPU storage of the whole source image made the reads consistently
+expensive. A diagnostic without toolbar backdrop blur lowered p95 from
+31.1 to 24.6 ms in one pair. Sharing a single clipped blur gave no
+reliable improvement. Both toolbar appearance and blur are unchanged.
+
+Each tick used to serialize 2107 observer poses and 414 timeline
+keyframes into keys up to 467415 characters long. Snapshot comparisons
+now check the values, including in-place edits, before reusing estimates.
+The player avoids replacing unchanged labels and paints map text before
+editing the seek controls. The overlay still uses the original multisampling.
+When it draws, its own render resolves the clear. An empty overlay still
+resolves to transparent. Only a pass sampling the overlay depth texture
+needs the extra colour-masked drawing of the phenomena.
+
+Four paired five-second runs on Silly-le-Long at START_MS=79000 with
+the actual button, pointer left over it (90 ms press). Two pairs included
+extra per-method timings. No program, WebGL or page errors were reported.
+
+| Button at 79–84 s | Before | After |
+| --- | ---: | ---: |
+| Mean first draw / ready, ms | 1764 / 1765 | 1747 / 1748 |
+| Mean submissions / s | 53.01 | 55.07 |
+| Mean p95 / p99, ms | 36.3 / 46.5 | 33.5 / 46.1 |
+| Peak interval, ms | 66.6 | 62.6 |
+| Gaps over 25 ms / total | 127 / 1068 | 114 / 1107 |
+| Gaps over 33.33 ms | 69 | 52 |
+| Gaps over 50 ms | 7 | 4 |
+
+The remaining gaps above 50 ms ended at 80.210, 80.220, 80.991 and
+83.634 s. In the 62.6 ms gap the previous render took 41 ms, the wait
+before the next tick 3.7 ms and the tick to next render 17.9 ms. These
+counts are small and variable. They do not establish a fixed reduction
+in the frequency of rare stalls.
+
+Two five-second pairs from zero with programmatic play gave 52.31 / 55.09
+submissions per second and mean ready times of 1785 / 1804 ms. Peak gaps
+were 49 / 43 ms. In both pairs the first patch prediction selected the
+same two road buffers as the earlier fixed-eye test. Their order reversed
+with run order (prediction starting at 42 / 24 and 40 / 23 ms). Both
+versions loaded 397 ways and 394 decor objects. Other geometry hashes
+matched. At 83.9 s road buffers matched too. At 4.9 and 83.9 s the
+grass masks, instance counts and active instance data matched byte for
+byte at the eye and two displaced viewpoints. Normalized screenshot
+RMS differences stayed below 0.05% at those instants.
+
+With the pointer away from the controls, one 79–84 s pair reached
+57.2 / 58.9 submissions per second. A separate 79–100 s pair reached
+59.01 / 59.39, p95 23.2 / 22.6 ms and peak 39.9 / 37.9 ms. There
+were 19 / 17 intervals over 25 ms and none over 50 ms. Ready times
+were 1821 / 1791 ms. The two versions started in opposite order in
+the two pairs. Whichever opened the audio device first spent about
+226 ms in play() versus 31 ms with warm output, before the measured
+frame intervals. At 99.9 s all checked geometry, grass and ice texture
+hashes matched and the normalized image RMS difference was 0.0595%.
+
+Two five-second Valensole control pairs gave about 60 submissions per
+second in both versions, mean ready 1700 / 1719 ms, peak intervals
+27.2 / 34.0 ms and no gaps above 50 ms. Geometry, grass and ice checks
+matched at 4.9 s with normalized image RMS differences below 0.13%.
+These results do not establish uninterrupted 60 Hz on Silly-le-Long.

@@ -2318,16 +2318,19 @@ export class UfoElement extends HTMLElement {
   private showMilestoneAt(t: number): void {
     const current =
       this.milestonesShown && this.sighting.milestones.length > 0 ? resolveMilestoneAt(this.sighting.milestones, t) : undefined
-    this.milestoneCaption.hidden = current === undefined
+    if (this.milestoneCaption.hidden !== !current) this.milestoneCaption.hidden = !current
     this.showCurrentMoment(current)
     if (!current) return
-    const label = document.createElement("b")
-    label.textContent = this.said.read(current.label) ?? ""
+    const title = this.said.read(current.label) ?? ""
     // A real separator in the DOM, not a CSS margin: the caption is read as text as often as it is
     // looked at (a screen reader, a copied line), and "AZamora entend un rugissement" is not a
     // sentence.
     const said = this.said.read(current.note)
     const note = said ? ` — ${said}` : ""
+    // Keep an unchanged caption in place across frames, including for assistive technology.
+    if (this.milestoneCaption.firstElementChild?.textContent === title && this.milestoneCaption.lastChild?.textContent === note) return
+    const label = document.createElement("b")
+    label.textContent = title
     this.milestoneCaption.replaceChildren(label, document.createTextNode(note))
   }
 
@@ -2821,12 +2824,14 @@ export class UfoElement extends HTMLElement {
     this.mapShapeBounds = instants.flatMap(instant => [...instant.shapes.values()]
       .filter(shape => shape.transparency < 1).map(shape => this.shifted(shape, shift).bounds))
     this.keepObserverMapClear()
+    // Canvas text can force layout. Paint the map before writing the seek controls.
+    this.paintObserverMap(t)
     this.seekInput.value = String(t)
     this.paintSeekProgress(t)
     if (this.minified) this.paintMiniProgress(t)
-    this.timeStartLabel.textContent = this.formatPosition(t)
+    const position = this.formatPosition(t)
+    if (this.timeStartLabel.textContent !== position) this.timeStartLabel.textContent = position
     this.showMilestoneAt(t)
-    this.paintObserverMap(t)
     // The track is heard only while actually playing: onFrame is also the seek sink, and a observer
     // dragging the bar through a keyframe shouldn't fire a burst of sound at every position they
     // pass through. A preview outlives repaints on purpose (see previewSound), and playing ends it
@@ -3119,10 +3124,10 @@ export class UfoElement extends HTMLElement {
     // immediate-stop branch when seekableDuration is 0). The title/label explain *why* it's
     // disabled instead of just showing a stale "Play" that gives no hint anything's wrong.
     const hasDuration = this.player.seekableDuration > 0
-    this.playPauseButton.disabled = !hasDuration
+    if (this.playPauseButton.disabled !== !hasDuration) this.playPauseButton.disabled = !hasDuration
     const label = !hasDuration ? (this.messages?.noDuration ?? "") : isPlaying ? (this.messages?.pause ?? "") : (this.messages?.play ?? "")
-    this.playPauseButton.title = label
-    this.playPauseButton.setAttribute("aria-label", label)
+    if (this.playPauseButton.title !== label) this.playPauseButton.title = label
+    if (this.playPauseButton.getAttribute("aria-label") !== label) this.playPauseButton.setAttribute("aria-label", label)
   }
 
   /** Public for the same reason as togglePlayPause — see its own doc comment. */

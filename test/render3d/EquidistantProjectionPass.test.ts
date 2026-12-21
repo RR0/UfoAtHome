@@ -1,6 +1,6 @@
 import { PictureMapping } from "../../src/render3d/PictureMapping.js"
 import { describe, expect, it } from "vitest"
-import { CubeCamera, Euler, Quaternion, Vector3, WebGLCoordinateSystem, WebGLCubeRenderTarget, type PerspectiveCamera } from "three"
+import { CubeCamera, Euler, Quaternion, Vector3, WebGLCoordinateSystem, WebGLCubeRenderTarget, type PerspectiveCamera, type WebGLRenderer, WebGLRenderTarget } from "three"
 import { EquidistantProjectionPass } from "../../src/render3d/EquidistantProjectionPass.js"
 
 /** directionFor as a pure function of the pass's own aspect, for the round trip below. */
@@ -246,5 +246,27 @@ describe("an eye on a flat display", () => {
         }
       }
     }
+  })
+})
+
+describe("transparent overlay resolves", () => {
+  it("resolves once even when the overlay draws nothing, with the original sample count", () => {
+    const target = new WebGLRenderTarget(1, 1, { samples: 4 })
+    const info = { render: { frame: 0 } }
+    const renderer = {
+      info, autoClear: true,
+      getClearColor: () => 0, getClearAlpha: () => 1,
+      setRenderTarget() {}, setClearColor() {}, clear() {},
+      render() { info.render.frame++ }
+    } as unknown as WebGLRenderer
+    EquidistantProjectionPass.drawTransparent(renderer, target, () => { info.render.frame++ })
+    expect(info.render.frame).toBe(1)
+    EquidistantProjectionPass.drawTransparent(renderer, target, () => {})
+    expect(info.render.frame).toBe(2)
+    expect(renderer.autoClear).toBe(true)
+    expect(target.samples).toBe(4)
+    target.samples = 0
+    EquidistantProjectionPass.clearTransparent(renderer, target)
+    expect(info.render.frame).toBe(2)
   })
 })

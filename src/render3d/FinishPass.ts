@@ -78,8 +78,7 @@ export class FinishPass {
     afterScene?.()
     // A longer exposure adds its overlay layer up whatever the finish does with it: cleared always.
     if (overlays || (into && !into.single)) {
-      EquidistantProjectionPass.clearTransparent(renderer, frame.overlay)
-      overlays?.()
+      EquidistantProjectionPass.drawTransparent(renderer, frame.overlay, overlays)
     }
     renderer.setRenderTarget(destination)
     if (into) return

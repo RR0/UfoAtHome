@@ -301,8 +301,7 @@ export class EquidistantProjectionPass {
     // alone (see SceneRenderer.renderPhenomenaPass) — onto a target of its own, through the same
     // widened camera, so that it is resampled the same way and finished over the eye's response.
     if (overlays) {
-      EquidistantProjectionPass.clearTransparent(renderer, this.overlayTarget)
-      overlays(camera)
+      EquidistantProjectionPass.drawTransparent(renderer, this.overlayTarget, () => overlays(camera))
     }
     if (taken) this.pointLayer!.restore()
     const drawnApart = taken && this.pointLayer!.inView(camera)
@@ -345,20 +344,24 @@ export class EquidistantProjectionPass {
    * Clears a target to nothing at all — no colour, no coverage, no depth — for an overlay to be
    * drawn onto.
    *
-   * And resolves it at once. A multisampled target is cleared in its samples, and three.js copies
-   * those into the texture only at the end of a render() into it: an overlay with nothing to draw
-   * (no photographs, no phenomena) made no render(), and the texture kept whatever the last demo
-   * had put there — Cussac's photograph laid over every demo opened after it. Rendering an empty
-   * scene into it is that copy and nothing else.
-   */
-  static clearTransparent(renderer: WebGLRenderer, target: WebGLRenderTarget, face?: number): void {
+   * Three resolves the multisampled target on every render. Only draw an
+   * empty scene if the overlay did not render at all (e.g. fully outside
+   * the view), or the texture would still hold the previous picture.
+   * The callback draws exclusively into this target. */
+  static drawTransparent(renderer: WebGLRenderer, target: WebGLRenderTarget, draw?: () => void, face?: number): void {
     this.beginTransparent(renderer, target, face)
-    if (target.samples > 0) {
+    const frame = renderer.info.render.frame
+    draw?.()
+    if (target.samples > 0 && frame === renderer.info.render.frame) {
       const autoClear = renderer.autoClear
       renderer.autoClear = false
       renderer.render(EquidistantProjectionPass.nothing, EquidistantProjectionPass.nothingCamera)
       renderer.autoClear = autoClear
     }
+  }
+
+  static clearTransparent(renderer: WebGLRenderer, target: WebGLRenderTarget, face?: number): void {
+    this.drawTransparent(renderer, target, undefined, face)
   }
 
   /** For a pass guaranteed to call render immediately afterwards, which resolves all samples. */

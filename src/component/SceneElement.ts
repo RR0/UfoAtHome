@@ -55,6 +55,7 @@ import { geoToLocalMeters } from "../render3d/terrain/GeoProjection.js"
 import { resolveActualWeatherAt, resolveObserverPoseAt, resolveWeatherAt, statedPoseAt } from "../engine/model/Sighting.js"
 import { Gait } from "../engine/place/Gait.js"
 import type { Sighting } from "../engine/model/Sighting.js"
+import { EstimateInputs } from "./EstimateInputs.js"
 import type { ObserverPose } from "../engine/model/ObserverTrack.js"
 import type { Weather } from "../engine/model/Weather.js"
 import type { SightingRecordingJson } from "../engine/persistence/sightingJson.js"
@@ -347,14 +348,15 @@ export class SceneElement extends HTMLElement {
    * was drawn and how wide, and where the observer stood. Bounds only tighten, so a crossing read before an edit (the shape dragged elsewhere,
    * a building moved, a mask declared) stays for good unless this changes: the estimates are then read again from the instants played since.
    */
-  private sizeEstimatesKey?: { decor: readonly DecorObject[], scene: string }
+  private estimateDecor?: readonly DecorObject[]
+  private estimateInputs?: EstimateInputs
   /**
    * What the observer's own approach establishes of each shape (see ShapeDistance.of), and what of the recording it was worked out from:
    * the instants, the shapes' widths and directions there, and where the observer was. It reads the whole recording, every pair of its
    * instants, and nothing of the instant on show: worked out at every frame, it was 45 ms of each on Mount Rainier (619 instants, nine
    * shapes). An edit of any of that changes the key, and it is worked out again.
    */
-  private approaches: { key: string, of: Map<string, ApproachEstimate | undefined> } = { key: "", of: new Map() }
+  private readonly approaches = new Map<string, ApproachEstimate | undefined>()
   /** A distance a reader is trying a phenomenon at, by sourceId — see PhenomenonDepth's
    * "hypothesis" and setDistanceHypothesis. Never part of the recording; dropped with the
    * estimates when another recording is loaded. */
@@ -4147,8 +4149,8 @@ export class SceneElement extends HTMLElement {
    */
   /** See approaches. */
   private approachOf(sighting: Sighting, sourceId: string): ApproachEstimate | undefined {
-    if (!this.approaches.of.has(sourceId)) this.approaches.of.set(sourceId, ShapeDistance.of(sighting, sourceId))
-    return this.approaches.of.get(sourceId)
+    if (!this.approaches.has(sourceId)) this.approaches.set(sourceId, ShapeDistance.of(sighting, sourceId))
+    return this.approaches.get(sourceId)
   }
 
   private pushPhenomenaAt(t: number): void {
@@ -4157,16 +4159,14 @@ export class SceneElement extends HTMLElement {
       this.sizeEstimates.clear()
       this.distanceHypotheses.clear()
       this.sizeEstimatesFor = sighting
+      this.estimateInputs = undefined
     }
-    const approachKey = JSON.stringify([
-      sighting.timeline.allKeyframes.map(keyframe => [keyframe.t, keyframe.shapes.map(state => [state.sourceId, state.shape.angular?.widthDeg, state.shape.aim?.azimuthDeg])]),
-      sighting.observerTrack.allKeyframes, sighting.event.place?.[0]
-    ])
-    if (approachKey !== this.approaches.key) this.approaches = { key: approachKey, of: new Map() }
-    const estimatesScene = approachKey + JSON.stringify(sighting.timeline.allKeyframes.map(keyframe => keyframe.shapes.map(state => state.shape.bounds)))
-    if (this.sizeEstimatesKey?.decor !== sighting.decor || this.sizeEstimatesKey.scene !== estimatesScene) {
+    const change = this.estimateInputs ? this.estimateInputs.change(sighting) : "approach"
+    if (change) this.estimateInputs = new EstimateInputs(sighting)
+    if (change === "approach") this.approaches.clear()
+    if (change || this.estimateDecor !== sighting.decor) {
       this.sizeEstimates.clear()
-      this.sizeEstimatesKey = { decor: sighting.decor, scene: estimatesScene }
+      this.estimateDecor = sighting.decor
     }
     const timeline = this.comparing && this.replacesAccount && this.comparisonTimeline ? this.comparisonTimeline : sighting.timeline
     const canvas = this.ufoElement.canvasElement

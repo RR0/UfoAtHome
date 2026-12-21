@@ -11,6 +11,7 @@ import {
   LinearMipmapLinearFilter,
   Mesh,
   MeshLambertMaterial,
+  type BufferAttribute,
   type Group,
   type Object3D,
   type Vector3
@@ -43,6 +44,39 @@ function random(i: number, j: number, n: number): number {
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296
 }
 
+// Successive triangles of a road or field usually lie near one another.
+// Reject whole runs outside the mask without changing the order or winding
+// of any path that reaches it. Keep double precision at the clipping edge.
+const RUN = 3 * 64
+type Position = BufferAttribute | InterleavedBufferAttribute
+const runs = new WeakMap<Position, { version: number, index: BufferAttribute | null, indexVersion?: number, bounds: Float64Array }>()
+
+function runBounds(p: Position, index: BufferAttribute | null, count: number): Float64Array | undefined {
+  if (count <= RUN) return
+  const version = "version" in p ? p.version : p.data.version
+  const cached = runs.get(p)
+  if (cached && cached.version === version && cached.index === index && cached.indexVersion === index?.version) return cached.bounds
+  const bounds = new Float64Array(Math.ceil(count / RUN) * 4)
+  for (let first = 0, at = 0; first < count; first += RUN, at += 4) {
+    let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity
+    const end = Math.min(count, first + RUN)
+    for (let k = first; k < end; k++) {
+      const i = index ? index.getX(k) : k
+      const x = p.getX(i), z = p.getZ(i)
+      left = Math.min(left, x)
+      right = Math.max(right, x)
+      top = Math.min(top, z)
+      bottom = Math.max(bottom, z)
+    }
+    bounds[at] = left
+    bounds[at + 1] = right
+    bounds[at + 2] = top
+    bounds[at + 3] = bottom
+  }
+  runs.set(p, { version, index, indexVersion: index?.version, bounds })
+  return bounds
+}
+
 // A small top view of the actual triangles, including flared junctions, pavements,
 // holes in fields and islands. Stroke the outline to leave room for leaning tips.
 function exclude(ctx: CanvasRenderingContext2D, group: Object3D, x: number, z: number): void {
@@ -54,8 +88,17 @@ function exclude(ctx: CanvasRenderingContext2D, group: Object3D, x: number, z: n
     const ox = object.position.x - x,
       oz = object.position.z - z
     const count = index?.count ?? p.count
+    const bounds = runBounds(p, index, count)
     ctx.beginPath()
     for (let k = 0; k < count; k += 3) {
+      if (bounds && k % RUN === 0) {
+        const at = k / RUN * 4
+        if (bounds[at] + ox > HALF || bounds[at + 1] + ox < -HALF ||
+          bounds[at + 2] + oz > HALF || bounds[at + 3] + oz < -HALF) {
+          k += RUN - 3
+          continue
+        }
+      }
       const a = index ? index.getX(k) : k,
         b = index ? index.getX(k + 1) : k + 1,
         c = index ? index.getX(k + 2) : k + 2

@@ -92,6 +92,15 @@ try {
           if (this.drawnAtMs !== previous) record("mirror", performance.now() - start)
           return value
         }
+        // The driver can block before the pixel transfer itself, even on an async read.
+        const parameter = gl.getParameter
+        gl.getParameter = function(name) {
+          if (name !== gl.IMPLEMENTATION_COLOR_READ_TYPE) return parameter.call(this, name)
+          const start = performance.now()
+          const value = parameter.call(this, name)
+          record("readType", performance.now() - start)
+          return value
+        }
         const read = gl.getBufferSubData
         stats.readbacks = []
         // Include fast copies as well. A slow transfer and time spent
@@ -232,6 +241,7 @@ try {
         return { ...data, playToDrawMs: draws[0][1] - start - data.playMs, intervals, totals, slowFrames, lastTimeMs: Math.round(draws.at(-1)[0]), decor: r.decorObjects.length, ways: r.roadWays?.ways.length, lines: r.railwaySystem?.count,
           buffer: [gl.drawingBufferWidth, gl.drawingBufferHeight],
           firstTimeMs: Math.round(draws[0][0]), terrain: !!r.terrainMesh, ratio: r.renderer.getPixelRatio(), firstMs: Math.round(draws[0][1] - start),
+          gapCount: gaps.length, over25: gaps.filter(ms => ms > 25).length,
           fps: 1000 * gaps.length / (draws.at(-1)[1] - draws[0][1]), p95: gaps[Math.ceil(.95 * gaps.length)-1],
           p99: gaps[Math.ceil(.99 * gaps.length)-1], max: gaps.at(-1), over50: gaps.filter(x => x > 50).length, programs: r.renderer.info.programs.length }
       })
