@@ -11,6 +11,8 @@ import type { GeoBounds } from "../render3d/terrain/GeoBounds.js"
 import type { InputFileElement, InputFilePick } from "./InputFileElement.js"
 import type { SightingFileEditor } from "./SightingFileEditor.js"
 
+export class SnapshotRefreshError extends Error {}
+
 /** What the panel needs of the editor holding it. */
 export interface SnapshotsHost {
   /** The recording on show, whose `snapshots` this panel states and changes. */
@@ -437,7 +439,12 @@ export class SnapshotsPanel {
         const group = named(name)
         if (live(name) || !group) continue
         const stale = plan.length > 0 && (group.refresh || !(await this.fits(name, group, plan)))
-        if (stale && !(await this.take(name, snapshots, plan, sources ??= this.host.sources(), base)) && group.refresh) snapshots[name] = { ...group, refresh: undefined }
+        if (stale && !(await this.take(name, snapshots, plan, sources ??= this.host.sources(), base))) {
+          if ((name === "roads" || name === "railways") && plan.some(patch => SnapshotPatches.networked(patch))) {
+            throw new SnapshotRefreshError(this.messages.snapshotFailed.replaceAll("{group}", this.groupName(name)))
+          }
+          if (group.refresh) snapshots[name] = { ...group, refresh: undefined }
+        }
         await this.keep(named(name)!, files)
       }
       const map = named("map")
@@ -453,6 +460,7 @@ export class SnapshotsPanel {
       }
     } finally {
       this.busy = false
+      this.render()
     }
     this.setSnapshots(snapshots)
     return files
@@ -465,6 +473,7 @@ export class SnapshotsPanel {
       MessageStyle.show(this.note, this.messages.snapshotTaking.replaceAll("{group}", groupName).replaceAll("{done}", String(done)).replaceAll("{of}", String(of))))
     MessageStyle.show(this.note, undefined)
     if (!annex) return false
+    if ((name === "roads" || name === "railways") && annex.answered < plan.filter(patch => SnapshotPatches.networked(patch)).length) return false
     const observationYear = this.host.sighting().event.time?.year ?? null
     const old = snapshots.imagery
     const woodland = name === "imagery" && old?.woodland && old.src &&
@@ -494,6 +503,11 @@ export class SnapshotsPanel {
     }
   }
 
+  /** A shared survey may cover other routes too, or reach farther than the current view needs. */
+  static coversNetwork(patches: readonly SnapshotPatch[], wanted: readonly SnapshotPatch[]): boolean {
+    return wanted.every(view => patches.some(patch => patch.lat === view.lat && patch.lng === view.lng && patch.radiusM >= view.radiusM))
+  }
+
   /** Whether the annex of a group was taken for the patches the recording plays through now: a moved place or track is another ground. */
   private async fits(name: SnapshotGroupName, group: HeldGroup, plan: readonly SnapshotPatch[]): Promise<boolean> {
     try {
@@ -505,6 +519,7 @@ export class SnapshotsPanel {
         : (await SnapshotAnnexes.json<{ patches: SnapshotPatch[] }>(address)).patches
       // The vector groups hold no patch too wide to draw them on (see TerrainSnapshotTaker.vector).
       const wanted = name === "relief" || name === "imagery" ? plan : plan.filter(patch => SnapshotPatches.networked(patch))
+      if (name === "roads" || name === "railways") return SnapshotsPanel.coversNetwork(patches, wanted)
       return SnapshotPatches.samePatches(patches.map(({ lat, lng, radiusM }) => ({ lat, lng, radiusM })), wanted)
     } catch {
       return false

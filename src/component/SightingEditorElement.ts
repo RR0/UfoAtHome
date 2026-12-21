@@ -221,7 +221,8 @@ import { DecorSystem } from "../render3d/DecorSystem.js"
 import { GroundElevation } from "../render3d/terrain/ElevationProvider.js"
 import { TimeZones } from "../engine/time/TimeZones.js"
 import { dataSourceById } from "../engine/source/DataSource.js"
-import { SnapshotsPanel } from "./SnapshotsPanel.js"
+import { RecordingExport } from "./RecordingExport.js"
+import { SnapshotRefreshError, SnapshotsPanel } from "./SnapshotsPanel.js"
 import { SectionFilePanel } from "./SectionFilePanel.js"
 import { SnapshotGroups, RecordingSections, type Snapshots, type SnapshotGroupName, type RecordingSectionName, type DecorSurvey } from "../engine/model/Snapshots.js"
 import { LiveScenery } from "../render3d/terrain/LiveScenery.js"
@@ -3252,11 +3253,22 @@ export class SightingEditorElement extends HTMLElement {
       try {
         if (this.surroundings.pendingWoodland) await this.surroundings.pendingWoodland
         annexes = await this.snapshotsPanel.prepare(base)
+      } catch (error) {
+        if (!(error instanceof SnapshotRefreshError)) throw error
+        this.showFileNote(error.message, "error")
+        return
       } finally {
         this.exportButton.disabled = false
       }
     }
     const json = this.sightingData
+    try {
+      if (json.snapshots?.roads || json.snapshots?.railways) await RecordingExport.playback(json, base, annexes)
+    } catch (error) {
+      console.warn("Could not prepare playback surveys", error)
+      this.showFileNote(this.messages.annexUnreadable, "error")
+      return
+    }
     // A recording asking its scenery of its survey at every play holds only the surveyed objects its author changed (see LiveScenery).
     const sighting = this.ufoElement.sighting
     if (LiveScenery.surveyOf(sighting)) LiveScenery.strip(json as unknown as Record<string, unknown>, LiveScenery.unchanged(sighting))
@@ -3438,7 +3450,7 @@ export class SightingEditorElement extends HTMLElement {
   }
 
   /** Where each frozen group is taken from: the sources chosen in the Position group, and the scene's own for the rest. */
-  private snapshotSources(): SnapshotSources {
+  snapshotSources(): SnapshotSources {
     const elevation = dataSourceById(ELEVATION_SOURCES, this.chosenSourceId.get("elevation"))
     return {
       elevation: elevation.create(),

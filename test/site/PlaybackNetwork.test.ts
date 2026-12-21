@@ -3,7 +3,7 @@ import { Sighting } from "../../src/engine/model/Sighting.js"
 import { localMetersToGeo } from "../../src/render3d/terrain/GeoProjection.js"
 import type { RoadWay } from "../../src/render3d/terrain/RoadProvider.js"
 import type { RailwayLine } from "../../src/render3d/terrain/RailwayProvider.js"
-import { PlaybackNetwork } from "../../site/PlaybackNetwork.js"
+import { PlaybackNetwork } from "../../src/render3d/terrain/snapshot/PlaybackNetwork.js"
 import { VectorAnnex } from "../../src/render3d/terrain/snapshot/VectorAnnex.js"
 
 const patch = { lat: 48, lng: 2, radiusM: 1500 }

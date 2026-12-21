@@ -563,12 +563,33 @@ resolution, not 60 presented FPS; they measure render submission intervals.
 
 ## Road and railway data for playback
 
-The site build runs `buildPlaybackAnnexes` on the published copies of recordings in
-`dist-site/demo-data`. It keeps each full survey at `src`. When a smaller selection is
-available, `snapshots.roads.playbackSrc` or `snapshots.railways.playbackSrc` points to
-a separate version 2 annex. The editor discards these optional references on input,
-so a new route or camera angle cannot inherit an old selection. Build the site again
-after editing. The source recordings under `public/demo-data` remain unchanged.
+Each time the editor saves a recording, including in a case ZIP, it recomputes
+the selection for frozen roads and railways from the full surveys and the current
+observer track. If the track leaves the surveyed area, the editor first refreshes
+the affected network. The editor discards old playback references on input.
+A recording can therefore gain or lose visible ways on the next save.
+
+```json
+{
+  "snapshots": {
+    "roads": {
+      "src": "demo.roads.json",
+      "playbackSrc": "demo.playback.roads.json"
+    }
+  }
+}
+```
+
+The ZIP includes the full survey at `src` and a version 2 annex at `playbackSrc`
+only when the selection is smaller. Each recording can have its own selection
+even when several share a survey. Extract the archive and serve the files together
+to download just the selection during normal playback. The ZIP itself carries
+both versions, as does a single JSON with inline data URLs. Live groups have no
+frozen annex. Other frozen groups use only `src`.
+
+The site build uses the same selection code in `buildPlaybackAnnexes` on the
+published copies under `dist-site/demo-data`. Its playback filenames use a content
+hash. Source recordings under `public/demo-data` remain unchanged.
 
 `PlaybackNetwork` uses the whole observer track, including turns between keyframes.
 It retains a margin for near objects, connected railway profiles, shared altitude

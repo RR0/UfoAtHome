@@ -1,13 +1,16 @@
-import { TrackProfile } from "../src/render3d/TrackProfile.js"
-import type { Sighting } from "../src/engine/model/Sighting.js"
-import type { ObserverPose } from "../src/engine/model/ObserverTrack.js"
-import { geoToLocalMeters, type LocalMeters } from "../src/render3d/terrain/GeoProjection.js"
-import { RoadsSeen } from "../src/render3d/terrain/RoadsSeen.js"
-import { TerrainReach } from "../src/render3d/terrain/TerrainReach.js"
-import type { RailwayLine } from "../src/render3d/terrain/RailwayProvider.js"
-import type { RoadWay } from "../src/render3d/terrain/RoadProvider.js"
-import { SurveyEra } from "../src/render3d/terrain/SurveyEra.js"
-import { VectorAnnex, type VectorAnnexData } from "../src/render3d/terrain/snapshot/VectorAnnex.js"
+import { TrackProfile } from "../../TrackProfile.js"
+import type { Sighting } from "../../../engine/model/Sighting.js"
+import type { ObserverPose } from "../../../engine/model/ObserverTrack.js"
+import { geoToLocalMeters, type LocalMeters } from "../GeoProjection.js"
+import { RoadsSeen } from "../RoadsSeen.js"
+import { TerrainReach } from "../TerrainReach.js"
+import type { RailwayLine } from "../RailwayProvider.js"
+import type { RoadWay } from "../RoadProvider.js"
+import { SurveyEra } from "../SurveyEra.js"
+import { VectorAnnex, type VectorAnnexData } from "./VectorAnnex.js"
+
+export type NetworkKind = "roads" | "railways"
+type Surveys = Partial<Record<NetworkKind, Uint8Array>>
 
 type Place = { lat: number, lng: number }
 type Sector = LocalMeters & { radius: number, heading: number, half: number }
@@ -15,6 +18,26 @@ const RAD = Math.PI / 180
 
 /** Broad phase for the published recording. Leave relief, walls and the final visibility test to the renderer. */
 export class PlaybackNetwork {
+  /** Same selection in an editor download and a site build. Keep the original survey when the selection saves no bytes. */
+  static compact(sighting: Sighting, full: Surveys): Surveys {
+    const network = new PlaybackNetwork(sighting)
+    const result: Surveys = {}
+    const decoder = new TextDecoder()
+    const encoder = new TextEncoder()
+    const smaller = (kind: NetworkKind, data: unknown, original: Uint8Array) => {
+      const bytes = encoder.encode(JSON.stringify(data))
+      if (bytes.length < original.length) result[kind] = bytes
+    }
+    let tracks: RailwayLine[] = []
+    if (full.railways) {
+      const lines = network.railways(JSON.parse(decoder.decode(full.railways)))
+      smaller("railways", lines, full.railways)
+      tracks = lines.items
+    }
+    if (full.roads) smaller("roads", network.roads(JSON.parse(decoder.decode(full.roads)), tracks), full.roads)
+    return result
+  }
+
   private readonly origin: Place
   private readonly sectors: Sector[] = []
   private readonly date?: Date

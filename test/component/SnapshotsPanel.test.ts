@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { SnapshotsPanel } from "../../src/component/SnapshotsPanel.js"
+import { SnapshotRefreshError, SnapshotsPanel } from "../../src/component/SnapshotsPanel.js"
 import { register as registerInputFile, type InputFileElement } from "../../src/component/InputFileElement.js"
 import { sightingEditorMessages_fr } from "../../src/component/messages/SightingEditorMessages_fr.js"
 import { Sighting } from "../../src/engine/model/Sighting.js"
@@ -108,6 +108,22 @@ describe("SnapshotsPanel", () => {
     sighting.observerTrack.addKeyframe(0, { lat: SILLY.lat + 0.01, lng: SILLY.lng, elevationM: 0, headingDeg: 0, pitchDeg: 0, fovDeg: 40 })
     await panel.prepare("silly-sighting")
     expect(from.asked).toHaveLength(2)
+  })
+
+  it("keeps the previous roads and retries a moved observation when the new survey was unavailable", async () => {
+    const sighting = standing()
+    const from = sources()
+    const { panel } = mounted(sighting, from)
+    await panel.keepNow(["roads"])
+    const original = (await panel.prepare("silly")).get("silly-sighting.roads.json")
+    sighting.observerTrack.addKeyframe(0, { ...SILLY, lat: 50, elevationM: 0, headingDeg: 0, pitchDeg: 0, fovDeg: 40 })
+    const roads = from.roads
+    from.roads = undefined
+    await expect(panel.prepare("silly")).rejects.toThrow(SnapshotRefreshError)
+    expect(await SnapshotAnnexes.bytes("https://example.org/case/silly-sighting.roads.json")).toBe(original)
+    from.roads = roads
+    const refreshed = (await panel.prepare("silly")).get("silly-sighting.roads.json")
+    expect(JSON.parse(new TextDecoder().decode(refreshed)).patches[0].lat).toBe(50)
   })
 
   it("takes nothing of a group asked live, says so, drops its annex once saved so, and takes it at once when kept again", async () => {

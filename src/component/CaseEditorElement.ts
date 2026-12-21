@@ -25,6 +25,7 @@ import { Provenance } from "../engine/persistence/Provenance.js"
 import { READING_CHECK_TEXTS } from "../engine/interpretation/messages/ReadingCheckTexts.js"
 import type { ReadingFinding } from "../engine/interpretation/Interpretation.js"
 import { HostLocale, selectLocale } from "../i18n/locale.js"
+import { RecordingExport } from "./RecordingExport.js"
 import { CaseSession } from "./CaseSession.js"
 import { ElementList } from "./ElementList.js"
 import { register as registerDateInput } from "./DateInputElement.js"
@@ -3102,8 +3103,22 @@ export class CaseEditorElement extends HTMLElement {
     const given = withRecordings ? session.attachments() : []
     if (files.length === 1 && given.length === 0) return { blob: new Blob([files[0].content], { type: "application/json" }), name: files[0].path }
     const { zipSync, strToU8 } = await import("fflate")
-    const archive: Record<string, Uint8Array> = {}
+    const archive: Record<string, Uint8Array> = Object.create(null)
     for (const file of files) archive[file.path] = strToU8(file.content)
+    for (const file of files.slice(1)) {
+      const track = session.tracks.find(item => item.url === new URL(file.path, session.url).href)
+      if (!track?.recording?.snapshots) continue
+      const json = JSON.parse(file.content) as SightingRecordingJson
+      const folder = file.path.slice(0, file.path.lastIndexOf("/") + 1)
+      const base = file.path.slice(folder.length).replace(/\.json$/i, "")
+      const annexes = await RecordingExport.caseFiles(json, track.url, base, () => this.editor.snapshotSources(), CaseSession.sealed(track.event))
+      for (const [name, bytes] of annexes) {
+        const path = folder + name
+        if (archive[path] && archive[path] !== bytes) throw new Error("Conflicting annexes: " + path)
+        archive[path] = bytes
+      }
+      archive[file.path] = strToU8(JSON.stringify(json, null, 2) + "\n")
+    }
     for (const file of given) archive[file.path] = new Uint8Array(await file.blob.arrayBuffer())
     return { blob: new Blob([zipSync(archive) as BlobPart], { type: "application/zip" }), name: `${session.json.id ?? "case"}.zip` }
   }
