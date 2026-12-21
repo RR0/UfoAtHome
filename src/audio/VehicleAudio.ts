@@ -1,6 +1,6 @@
 import type { VehicleProfile } from "../engine/model/Vehicle.js"
 import type { DriveState } from "../engine/place/VehicleDrive.js"
-import { AudioUnlock } from "./AudioUnlock.js"
+import { AudioUnlock, LiveAudioOutput } from "./AudioUnlock.js"
 import { SoundClock } from "./SoundClock.js"
 
 /** One vehicle to be heard at this instant. */
@@ -70,7 +70,7 @@ export class VehicleAudio {
   private context?: BaseAudioContext
 
   /** @param context What to play into instead of the reader's speakers, whose context is made at the first gesture: a film's (see VideoExport). */
-  constructor(context?: BaseAudioContext) {
+  constructor(context?: BaseAudioContext, private readonly liveOutput = new LiveAudioOutput()) {
     this.context = context
   }
   private noiseBuffer?: AudioBuffer
@@ -88,7 +88,7 @@ export class VehicleAudio {
     if (!this.context) {
       if (typeof AudioContext === "undefined") return
       try {
-        this.context = new AudioContext()
+        this.context = this.liveOutput.acquire()
       } catch (error) {
         console.warn("VehicleAudio: Web Audio unavailable, vehicles stay silent:", error)
         return
@@ -155,7 +155,7 @@ export class VehicleAudio {
   dispose(): void {
     this.setTicks([])
     for (const id of [...this.voices.keys()]) this.release(id)
-    if (AudioUnlock.isLive(this.context)) void this.context.close()
+    this.liveOutput.release(this.context)
     this.context = undefined
     this.master = undefined
   }

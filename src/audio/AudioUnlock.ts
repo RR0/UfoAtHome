@@ -47,3 +47,26 @@ export class AudioUnlock {
     }
   }
 }
+
+/** One device clock per player. Each mixer keeps its own graph and gain.
+ * Create the live context on the first gesture, even if a mixer arrives
+ * later. An offline export supplies its own context and never acquires one. */
+export class LiveAudioOutput {
+  private context?: AudioContext
+  private users = 0
+
+  acquire(): AudioContext {
+    const context = this.context ??= new AudioContext()
+    this.users++
+    return context
+  }
+
+  release(context: BaseAudioContext | undefined): void {
+    if (!AudioUnlock.isLive(context)) return
+    if (context === this.context) {
+      if (--this.users > 0) return
+      this.context = undefined
+    }
+    void context.close()
+  }
+}

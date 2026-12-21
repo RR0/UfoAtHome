@@ -1,5 +1,5 @@
 import type { SightingSound } from "../engine/model/Sound.js"
-import { AudioUnlock } from "./AudioUnlock.js"
+import { AudioUnlock, LiveAudioOutput } from "./AudioUnlock.js"
 import { SoundClock } from "./SoundClock.js"
 
 /**
@@ -62,7 +62,7 @@ export class SightingAudio {
   private context?: BaseAudioContext
 
   /** @param context What to play into instead of the reader's speakers, whose context is made at the first gesture: a film's (see VideoExport). */
-  constructor(context?: BaseAudioContext) {
+  constructor(context?: BaseAudioContext, private readonly liveOutput = new LiveAudioOutput()) {
     this.context = context
   }
   private voice?: Voice
@@ -104,7 +104,7 @@ export class SightingAudio {
     if (!this.context) {
       if (typeof AudioContext === "undefined") return
       try {
-        this.context = new AudioContext()
+        this.context = this.liveOutput.acquire()
       } catch (error) {
         console.warn("SightingAudio: Web Audio unavailable, the sighting stays silent:", error)
         return
@@ -148,10 +148,10 @@ export class SightingAudio {
     this.stopVoice()
   }
 
-  /** Stops everything and closes the AudioContext — UfoElement's disconnectedCallback. */
+  /** Stops everything and releases the audio output — UfoElement's disconnectedCallback. */
   dispose(): void {
     this.silence()
-    if (AudioUnlock.isLive(this.context)) void this.context.close()
+    this.liveOutput.release(this.context)
     this.context = undefined
     this.master = undefined
     this.buffers.clear()

@@ -13,6 +13,7 @@ import type { SightingTime } from "../engine/model/Sighting.js"
 import { Player } from "../engine/playback/Player.js"
 import type { PlaybackState } from "../engine/playback/Player.js"
 import { CanvasRenderer } from "../render/CanvasRenderer.js"
+import { LiveAudioOutput } from "../audio/AudioUnlock.js"
 import { SightingAudio } from "../audio/SightingAudio.js"
 import { PlayerIcons } from "./PlayerIcons.js"
 import { Icons } from "./Icons.js"
@@ -269,10 +270,11 @@ export class UfoElement extends HTMLElement {
   private sceneIssues: ReadonlyArray<RecordingIssue> = []
   /** Counts loads, so a check that finishes after another recording was loaded is dropped. */
   private issueCheck = 0
+  readonly liveAudioOutput = new LiveAudioOutput()
   /** The sighting's own sound (see SoundTrack), owned here rather than by SceneElement: it is part
    * of the recording, so it must be heard in the plain 2D embed too, not only in the 3D one that
    * happens to own the weather's audio. */
-  private sightingAudio = new SightingAudio()
+  private sightingAudio = new SightingAudio(undefined, this.liveAudioOutput)
   /** The reader's own player of the recording's sound, kept aside while it plays into a film instead (see hearInto). */
   private liveSightingAudio?: SightingAudio
 

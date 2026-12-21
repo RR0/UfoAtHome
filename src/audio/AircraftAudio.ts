@@ -1,6 +1,6 @@
 import { SoundInAir } from "../engine/traffic/SoundInAir.js"
 import type { AircraftVoice } from "../engine/traffic/TrafficSound.js"
-import { AudioUnlock } from "./AudioUnlock.js"
+import { AudioUnlock, LiveAudioOutput } from "./AudioUnlock.js"
 import { SoundClock } from "./SoundClock.js"
 
 /** How fast a voice follows a new state, as setTargetAtTime's time constant: slower than a vehicle's, for a sound that sweeps. */
@@ -145,7 +145,7 @@ export class AircraftAudio {
   private context?: BaseAudioContext
 
   /** @param context What to play into instead of the reader's speakers, whose context is made at the first gesture: a film's (see VideoExport). */
-  constructor(context?: BaseAudioContext) {
+  constructor(context?: BaseAudioContext, private readonly liveOutput = new LiveAudioOutput()) {
     this.context = context
   }
   private noiseBuffer?: AudioBuffer
@@ -167,7 +167,7 @@ export class AircraftAudio {
     if (!this.context) {
       if (typeof AudioContext === "undefined") return
       try {
-        this.context = new AudioContext()
+        this.context = this.liveOutput.acquire()
       } catch (error) {
         console.warn("AircraftAudio: Web Audio unavailable, aircraft stay silent:", error)
         return
@@ -198,7 +198,7 @@ export class AircraftAudio {
 
   dispose(): void {
     for (const id of [...this.voices.keys()]) this.release(id)
-    if (AudioUnlock.isLive(this.context)) void this.context.close()
+    this.liveOutput.release(this.context)
     this.context = undefined
     this.master = undefined
     this.bus = undefined
@@ -460,13 +460,14 @@ export class AircraftAudio {
 
   /** The impulse response of a room: noise that dies away, a little darker as it goes, the same in both ears but for its detail. */
   private roomImpulse(context: BaseAudioContext): AudioBuffer {
-    const length = Math.floor(context.sampleRate * REVERB_SECONDS)
-    const buffer = context.createBuffer(2, length, context.sampleRate)
+    const rate = context.sampleRate
+    const length = Math.floor(rate * REVERB_SECONDS)
+    const buffer = context.createBuffer(2, length, rate)
     for (let channel = 0; channel < 2; channel++) {
       const data = buffer.getChannelData(channel)
       let dark = 0
       for (let i = 0; i < length; i++) {
-        const t = i / context.sampleRate
+        const t = i / rate
         // One-pole low-pass on the noise whose cutoff falls as the tail goes on: high frequencies die first in a room.
         const k = 0.6 * Math.exp(-t / (REVERB_DECAY_S * 2)) + 0.04
         dark += k * ((Math.random() * 2 - 1) - dark)

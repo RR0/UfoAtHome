@@ -1,4 +1,9 @@
+import { VehicleProfiles } from "../../src/engine/model/Vehicle.js"
 import { beforeEach, afterEach, describe, expect, test, vi } from "vitest"
+import { LiveAudioOutput } from "../../src/audio/AudioUnlock.js"
+import { SightingAudio } from "../../src/audio/SightingAudio.js"
+import { AircraftAudio } from "../../src/audio/AircraftAudio.js"
+import { WeatherAudio } from "../../src/render3d/WeatherAudio.js"
 import { VehicleAudio } from "../../src/audio/VehicleAudio.js"
 import type { VehicleVoice } from "../../src/audio/VehicleAudio.js"
 
@@ -59,8 +64,8 @@ class FakeContext {
 
 const voice = (): VehicleVoice => ({
   id: "car",
-  profile: { engine: "petrol", cylinders: 4, idleRpm: 800, maxRpm: 6000, gears: 5 } as never,
-  state: { speedMs: 10, rpm: 2000, load: 0.5, braking: false } as never,
+  profile: VehicleProfiles.of("car"),
+  state: { speedMps: 10, rpm: 2000, load: 0.5, gear: 2 },
   noise: 1,
   inside: true,
   windowsOpen: false,
@@ -76,6 +81,50 @@ describe("VehicleAudio, the player's volume and mute button", () => {
   afterEach(() => vi.unstubAllGlobals())
 
   const masterOf = () => made.nodes.find(node => node.gain && node.connections.includes(made.contexts[0].destination))!
+
+  test("shares one live clock per player until its last mixer disconnects", () => {
+    const output = new LiveAudioOutput()
+    const sighting = new SightingAudio(undefined, output)
+    const weather = new WeatherAudio(undefined, undefined, output)
+    const vehicle = new VehicleAudio(undefined, output)
+    const aircraft = new AircraftAudio(undefined, output)
+    expect(made.contexts).toHaveLength(0)
+    for (const mixer of [sighting, weather, vehicle, aircraft]) {
+      mixer.resume()
+      mixer.resume()
+    }
+    expect(made.contexts).toHaveLength(1)
+    const close = vi.spyOn(made.contexts[0], "close")
+    const other = new VehicleAudio()
+    other.resume()
+    expect(made.contexts).toHaveLength(2)
+    other.dispose()
+    sighting.dispose()
+    weather.dispose()
+    aircraft.dispose()
+    vehicle.setVoices([voice()])
+    vehicle.setPaused(false)
+    expect(masterOf().gain.value).toBe(1)
+    vehicle.setPaused(true)
+    vehicle.setPaused(false)
+    expect(close).not.toHaveBeenCalled()
+    vehicle.dispose()
+    vehicle.dispose()
+    expect(close).toHaveBeenCalledOnce()
+    vehicle.resume()
+    expect(made.contexts).toHaveLength(3)
+    vehicle.dispose()
+  })
+
+  test("leaves an offline export on its own clock", () => {
+    const output = new LiveAudioOutput()
+    const offline = { close: vi.fn() }
+    const film = new VehicleAudio(offline as unknown as BaseAudioContext, output)
+    film.resume()
+    film.dispose()
+    expect(offline.close).not.toHaveBeenCalled()
+    expect(made.contexts).toHaveLength(0)
+  })
 
   test("plays at full level until it is told otherwise", () => {
     const audio = new VehicleAudio()

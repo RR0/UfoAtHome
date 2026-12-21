@@ -63,16 +63,28 @@ export class TraceWorker {
     }
   }
 
-  /** A macrotask, so that a message waiting in the port is delivered before the next batch. */
-  private static yield(): Promise<void> {
-    return new Promise<void>(resolve => setTimeout(resolve))
+  // Keep a task boundary for cancellation, without the minimum delay
+  // browsers impose on chains of nested timers. Only one batch can be
+  // waiting at a time because work() drains the queue serially.
+  private readonly turns = typeof MessageChannel === "undefined" ? undefined : new MessageChannel()
+
+  private yield(): Promise<void> {
+    const channel = this.turns
+    if (!channel) return new Promise(resolve => setTimeout(resolve))
+    return new Promise(resolve => {
+      channel.port1.onmessage = () => {
+        channel.port1.onmessage = null
+        resolve()
+      }
+      channel.port2.postMessage(null)
+    })
   }
 
   private async traceHalo(job: { id: number; altitudeDeg: number; alignment: number; rare: number; rays: number }): Promise<void> {
     this.sky.begin(job.altitudeDeg, job.alignment, undefined, HaloSky.populationsFor(job.rare))
     while (this.sky.tracedRays < job.rays && !this.cancelled.has(job.id)) {
       this.sky.trace(Math.min(TraceWorker.RAYS_PER_BATCH, job.rays - this.sky.tracedRays))
-      await TraceWorker.yield()
+      await this.yield()
     }
     if (this.cancelled.delete(job.id)) return
     const map = this.sky.harvest()

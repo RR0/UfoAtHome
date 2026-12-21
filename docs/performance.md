@@ -974,3 +974,71 @@ the four calls to adaptFromViews totalled 3.0 / 5.6 ms and readiness
 was 1082 / 1053 ms. The reference lost its context on the next attempt.
 The extra sampling has a measurable CPU cost when the sky changes.
 These short runs do not establish equal startup performance on all scenes.
+
+## Halo tracing and the first frames after a seek
+
+Chrome / Apple M3 Pro, sequential runs, WAIT_READY=1, SCENE_HEIGHT=800.
+The baseline here is 97b5af72 unless otherwise stated. The harness now
+records playMs (from measurement start), playCallMs (synchronous time)
+and playToDrawMs (from the request to the first playback submission).
+For long gaps previousRenderMs measures the preceding renderOnce call.
+Where a timeupdate intervened, beforeTickMs runs from that return to
+the last timeupdate and tickToDrawMs from there to the next submission.
+These are wall times, including scheduling delays. A context loss
+invalidates a run even when the playback clock keeps advancing.
+
+On Royan at 750 × 563, three alternating pairs against 765ca492 put
+median readiness at 1504 vs 1530 ms with directional airlight, a different
+delta from the earlier 40 ms. The total measured time in adaptFromViews
+was 4.4 vs 9.8 ms at the median. The earlier 40 ms cannot all be charged
+to the new sampling. A separate wait was common to both versions. In an
+isolated Chrome worker at 20.4°, alignment 0.9 and rare share 0.05, eight
+of the gaps between batches took about 6 ms apiece with nested timers.
+Using a message task between batches preserved cancellation and cut median
+time for the 900,000 rays and texture conversion from 660 to 606 ms over
+three alternating pairs. The output texels matched exactly in all six runs.
+Four alternating scene pairs isolating this change reduced median time
+to first draw from 1491 to 1444 ms and readiness from 1493 to 1446 ms.
+
+On Silly-le-Long the original 103.3 ms interval had only 34 ms of playhead
+advance and the original log cannot identify which work delayed submission.
+It did not recur on the unchanged revision. A seek can rebuild the crop
+mesh before play and the first playing tick can open three additional
+AudioContexts and build the sound graphs before a picture is submitted.
+Both waits can therefore escape the frame interval statistics.
+
+In two instrumented pairs at 1500 × 844 after the 79 s seek, time inside
+the crop generator fell from 53–58 to 42–46 ms. A run of cells between
+field edges shares an inclusion test. Clipping, triangle order and relief
+samples at the corners remain unchanged. First-tick animation and sound
+synchronization fell from 53–60 to 27–28 ms. The four live mixers now
+share one AudioContext for the player, with separate gains and effects.
+Opening the first context can still be slow. With deterministic noise,
+two seconds of stereo offline synthesis at 48 kHz including a pause and
+restart gave less than 0.00006% relative RMS difference on either channel
+for a car and aircraft together. This does not test speaker latency.
+
+Two full alternating pairs with DPR=2 RATIO=1.5 START_MS=79000
+SECONDS_PLAYED=21, terrain loaded, 394 decor objects and 397 ways:
+
+| Metric | Before | After |
+| --- | ---: | ---: |
+| Ready before seek, median (ms) | 2313 | 2276 |
+| Render submissions/s, mean | 58.07 | 58.12 |
+| p95 interval, median (ms) | 23.1 | 23.6 |
+| p99 interval, median (ms) | 30.8 | 31.2 |
+| Maximum in each run (ms) | 51.2, 52.5 | 46.4, 46.5 |
+| Total gaps above 50 ms | 2 | 0 |
+
+The two longest baseline intervals had 2.4 and 4.0 ms in the mirror
+and no pixel copies. A warm play call took 3 ms before and 2 ms after,
+with the first submitted picture at 118 vs 79–97 ms. The first baseline
+run paid 179 ms in play() itself, so its 301 ms to first submission is
+excluded from that warm comparison. These samples do not demonstrate
+sustained 60 Hz or eliminate every possible stall.
+
+With all changes in place, the available terrain, roads, railway, crops
+and ice texture checks matched byte for byte at 82.9 s on Silly-le-Long
+and 3.9 s on Royan and Valensole. Normalized screenshot RMS differences
+were 0.044%, 0.051% and 0.126% respectively. Both four-second controls
+stayed near 60 submissions/s without gaps over 50 ms.

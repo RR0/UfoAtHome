@@ -210,9 +210,19 @@ float cropKept(float cycles) {
         return look.heightM * (headed ? CropStalks.surfaceShare(away, fromEdge) : CropStalks.slopeShare(away, fromEdge))
       }
       for (const some of CropSystem.top(rings, squares)) {
-        for (const { x, z } of some) {
-          const top = topM(x, z)
-          points.push(x, heightAt(x, z) + top, z, CropSystem.UP, top / look.heightM, -1)
+        // Consecutive triangles share corners. Reuse an exact sample only
+        // inside this column, never across a yield (the relief can change).
+        let previous: Flat | undefined
+        let y = 0, up = 0
+        for (const point of some) {
+          const { x, z } = point
+          if (!previous || previous.x !== x || previous.z !== z) {
+            const top = topM(x, z)
+            y = heightAt(x, z) + top
+            up = top / look.heightM
+            previous = point
+          }
+          points.push(x, y, z, CropSystem.UP, up, -1)
         }
         yield
       }
@@ -283,7 +293,7 @@ float cropKept(float cycles) {
   private static *squares(rings: readonly Flat[][], { spacingM, x: x0, z: z0 }: GroundLattice, drawn: (x: number, z: number) => boolean, bounds?: NearLattice): Generator<Flat[]> {
     const column = (x: number) => Math.floor((x - x0) / spacingM)
     const row = (z: number) => Math.floor((z - z0) / spacingM)
-    const crossed = new Set<string>()
+    const crossed = new Map<number, Set<number>>()
     for (const ring of rings) {
       for (let i = 0; i < ring.length; i++) {
         const a = ring[i]
@@ -293,7 +303,9 @@ float cropKept(float cycles) {
           const from = { x: a.x + (b.x - a.x) * n / pieces, z: a.z + (b.z - a.z) * n / pieces }
           const to = { x: a.x + (b.x - a.x) * (n + 1) / pieces, z: a.z + (b.z - a.z) * (n + 1) / pieces }
           for (let c = column(Math.min(from.x, to.x)); c <= column(Math.max(from.x, to.x)); c++) {
-            for (let r = row(Math.min(from.z, to.z)); r <= row(Math.max(from.z, to.z)); r++) crossed.add(`${c}/${r}`)
+            let rows = crossed.get(c)
+            if (!rows) crossed.set(c, rows = new Set())
+            for (let r = row(Math.min(from.z, to.z)); r <= row(Math.max(from.z, to.z)); r++) rows.add(r)
           }
         }
       }
@@ -304,21 +316,30 @@ float cropKept(float cycles) {
     const [north, south] = [row(Math.max(Math.min(...zs), bounds?.north ?? -Infinity)), row(Math.min(Math.max(...zs), bounds?.south ?? Infinity))]
     for (let c = west; c <= east; c++) {
       const points: Flat[] = []
+      const rows = crossed.get(c)
+      let inside: boolean | undefined
       for (let r = north; r <= south; r++) {
         const a = { x: x0 + c * spacingM, z: z0 + r * spacingM }
+        // No outline or hole crosses a run of untouched cells, so the
+        // centre test has the same answer up to the next boundary.
+        const boundary = rows?.has(r)
+        if (boundary) inside = undefined
         if (!drawn(a.x + spacingM / 2, a.z + spacingM / 2)) continue
+        if (!boundary) {
+          inside ??= CropSystem.inside(rings, a.x + spacingM / 2, a.z + spacingM / 2)
+          if (!inside) continue
+        }
         const b = { x: a.x + spacingM, z: a.z }
         const below = { x: a.x, z: a.z + spacingM }
         const d = { x: b.x, z: below.z }
         // The same diagonal as the relief's (see TerrainMeshBuilder).
-        const halves = [[a, below, b], [b, below, d]]
-        if (!crossed.has(`${c}/${r}`)) {
-          if (CropSystem.inside(rings, a.x + spacingM / 2, a.z + spacingM / 2)) points.push(...halves.flat())
+        if (!boundary) {
+          points.push(a, below, b, b, below, d)
           continue
         }
         // The outline of a whole field is cut to the square once, and only what is left of it to each half.
         const here = rings.map(ring => CropSystem.within(ring, [a, below, d, b]))
-        for (const half of halves) points.push(...CropSystem.cut(here, half))
+        points.push(...CropSystem.cut(here, [a, below, b]), ...CropSystem.cut(here, [b, below, d]))
       }
       yield points
     }

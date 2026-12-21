@@ -49,6 +49,19 @@ describe("CropSystem", () => {
     expect(surface([...CropSystem.top(rings, { ...LATTICE, near })].flat())).toBeCloseTo(expected, 3)
   })
 
+  it("rechecks the field after each hole, even across a window of finer relief", () => {
+    const rect = (w: number, n: number, e: number, s: number) =>
+      [{ x: w, z: n }, { x: e, z: n }, { x: e, z: s }, { x: w, z: s }]
+    const rings = [rect(-25, -99, 25, 99), rect(-13, -72, 13, -43), rect(-18, -15, 18, 30)]
+    const near = { west: -20, east: 20, north: -40, south: 40, spacingM: 2 }
+    const points = [...CropSystem.top(rings, { x: -100, z: -100, spacingM: 10, near })].flat()
+    expect(surface(points)).toBeCloseTo(50 * 198 - 26 * 29 - 36 * 45, 5)
+    for (let i = 0; i < points.length; i += 3) {
+      const [a, b, c] = points.slice(i, i + 3)
+      expect(CropSystem.inside(rings, (a.x + b.x + c.x) / 3, (a.z + b.z + c.z) / 3)).toBe(true)
+    }
+  })
+
   it("draws nothing for another year than the register's, nor a crop the witness could not see over where they stand", () => {
     expect(laid([FIELD], { date: new Date("2013-06-29T04:06:00Z") }).count).toBe(0)
     const round = ring([-50, -50], [50, -50], [50, 50], [-50, 50])

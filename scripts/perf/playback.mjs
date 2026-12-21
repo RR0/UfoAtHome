@@ -48,6 +48,18 @@ try {
         const extension = gl.getExtension("WEBGL_debug_renderer_info")
         const stats = window.stats = { gpu: extension && gl.getParameter(extension.UNMASKED_RENDERER_WEBGL),
           draws: [], stalls: [], compiles: [], start: performance.now() }
+        // The currentTime setter and play() can both do substantial work
+        // before there are even two submissions to measure a gap between.
+        gl.canvas.addEventListener("webglcontextlost", () => { stats.lost = true })
+        const play = scene.ufoElement.play
+        scene.ufoElement.play = function(...args) {
+          stats.playMs = performance.now() - stats.start
+          const result = play.apply(this, args)
+          stats.playCallMs = performance.now() - stats.start - stats.playMs
+          return result
+        }
+        let tick, previousEnd
+        scene.ufoElement.addEventListener("timeupdate", () => { tick = performance.now() }, true)
         const map = scene.ufoElement.observerMapRenderer
         const markers = map.paintMarkers
         stats.markerMs = 0
@@ -124,14 +136,19 @@ try {
             seen.add(r.ahead)
             stats.preparations.push(Math.round(t))
           }
-          if (t > 0 && scene.ufoElement.playbackState === "playing") stats.draws.push([t, now])
-          return render.apply(this, args)
+          if (t <= 0 || scene.ufoElement.playbackState !== "playing") return render.apply(this, args)
+          const draw = [t, now, tick, previousEnd]
+          stats.draws.push(draw)
+          const value = render.apply(this, args)
+          previousEnd = performance.now()
+          return value
         }
         await scene.loadFromSrc("/demo-data/" + demo + ".json")
         if (!waitReady) scene.ufoElement.play()
       }, { root, demo, ratio, waitReady })
       if (waitReady) {
         await page.waitForFunction(() => {
+          if (window.stats.lost) throw Error("WebGL context lost during preparation")
           const r = window.scene.sceneRenderer
           // A replacement railway can still be fitting the terrain long after
           // the first frame. Keep that wait in readyMs and time the frame too.
@@ -145,6 +162,7 @@ try {
         }, startMs)
         if (startMs) {
           await page.waitForFunction(() => {
+            if (window.stats.lost) throw Error("WebGL context lost during preparation")
             const r = window.scene.sceneRenderer
             return r.sceneSettled() && !r.railwayPreparing
           }, undefined, { timeout: 90000 })
@@ -154,6 +172,7 @@ try {
       // The final tick is already stopped. A recording stretched to its
       // reported duration can end earlier on the keyframe clock.
       await page.waitForFunction(end => {
+        if (window.stats.lost) throw Error("WebGL context lost during playback")
         const ufo = window.scene.ufoElement
         return window.stats.draws.at(-1)?.[0] >= end ||
           (window.stats.draws.length > 1 && ufo.playbackState === "stopped" && ufo.currentTime >= ufo.player.seekableDuration)
@@ -178,13 +197,22 @@ try {
             entry.totalMs += ms
             entry.maxMs = Math.max(entry.maxMs, ms)
           }
-          if (gap > 1000 / 30) slowFrames.push({ t: Math.round(t), gap, events })
+          if (gap > 1000 / 30) {
+            // These wall-clock segments partition the gap. A tick can be
+            // skipped, or several submissions can share the same tick.
+            const [, , tick, end] = draws[i]
+            const previousRenderMs = end - draws[i - 1][1]
+            const beforeTickMs = tick >= end ? tick - end : undefined
+            const tickToDrawMs = tick >= end ? draws[i][1] - tick : undefined
+            slowFrames.push({ t: Math.round(t), gap, previousRenderMs, beforeTickMs, tickToDrawMs, events })
+          }
           interval.frames++
           interval.maxMs = Math.max(interval.maxMs, Math.round(gap))
           if (gap > 50) interval.over50++
         }
         const gl = r.renderer.getContext()
-        return { ...data, intervals, totals, slowFrames, lastTimeMs: Math.round(draws.at(-1)[0]), decor: r.decorObjects.length, ways: r.roadWays?.ways.length, lines: r.railwaySystem?.count,
+        if (gl.isContextLost() || data.lost) throw Error("WebGL context lost during measurement")
+        return { ...data, playToDrawMs: draws[0][1] - start - data.playMs, intervals, totals, slowFrames, lastTimeMs: Math.round(draws.at(-1)[0]), decor: r.decorObjects.length, ways: r.roadWays?.ways.length, lines: r.railwaySystem?.count,
           buffer: [gl.drawingBufferWidth, gl.drawingBufferHeight],
           firstTimeMs: Math.round(draws[0][0]), terrain: !!r.terrainMesh, ratio: r.renderer.getPixelRatio(), firstMs: Math.round(draws[0][1] - start),
           fps: 1000 * gaps.length / (draws.at(-1)[1] - draws[0][1]), p95: gaps[Math.ceil(.95 * gaps.length)-1],

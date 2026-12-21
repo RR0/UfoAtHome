@@ -482,7 +482,7 @@ export class SceneElement extends HTMLElement {
   /** Owned here, not by SceneRenderer — the renderer stays audio-agnostic (see its own
    * onLightningFlash callback param), this is the one place that already orchestrates a non-
    * rendering side effect alongside pure rendering (see the terrain-attribution label above). */
-  private weatherAudio = new WeatherAudio(undefined, () => this.sceneRenderer.impactSurface())
+  private weatherAudio: WeatherAudio
   /** The vehicles the observer hears, once there are any: its code comes with them (see vehicleRuntime). */
   private vehicleAudio?: InstanceType<VehicleRuntime["VehicleAudio"]>
   /** The sound of the aircraft of a record, once there are any: its code comes with them (see trafficRuntime). */
@@ -1510,6 +1510,7 @@ export class SceneElement extends HTMLElement {
     // SightingEditorElement's constructor for why (an inline tag parsed from
     // template.content.cloneNode(true) isn't upgraded to its class instance yet at this point).
     this.ufoElement = document.createElement(UFO_ELEMENT_NAME) as UfoElement
+    this.weatherAudio = new WeatherAudio(undefined, () => this.sceneRenderer.impactSurface(), this.ufoElement.liveAudioOutput)
     this.ufoElement.classList.add("ufo-overlay")
     // The phenomena stand in the scene below, not on the overlay — see UfoElement.paintsShapes.
     this.ufoElement.paintsShapes = false
@@ -3551,7 +3552,7 @@ export class SceneElement extends HTMLElement {
   }
 
   private newVehicleAudio(runtime: VehicleRuntime): InstanceType<VehicleRuntime["VehicleAudio"]> {
-    const audio = new runtime.VehicleAudio(this.filmSound)
+    const audio = new runtime.VehicleAudio(this.filmSound, this.ufoElement.liveAudioOutput)
     if (!this.filmSound) audio.setLevel(this.ufoElement.level)
     if (this.interacted || this.filmSound) audio.resume()
     audio.setPaused(this.ufoElement.playbackState !== "playing" && !this.filmSound)
@@ -3642,7 +3643,7 @@ export class SceneElement extends HTMLElement {
   }
 
   private newAircraftAudio(runtime: TrafficRuntime): InstanceType<TrafficRuntime["AircraftAudio"]> {
-    const audio = new runtime.AircraftAudio(this.filmSound)
+    const audio = new runtime.AircraftAudio(this.filmSound, this.ufoElement.liveAudioOutput)
     if (!this.filmSound) audio.setLevel(this.ufoElement.level)
     if (this.interacted || this.filmSound) audio.resume()
     audio.setPaused(this.ufoElement.playbackState !== "playing" && !this.filmSound)

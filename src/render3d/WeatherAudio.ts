@@ -2,7 +2,7 @@ import { ImpactSurface } from "../audio/ImpactSurface.js"
 import { RainSound } from "../audio/RainSound.js"
 import { DEFAULT_PRECIPITATION_BOUNCE, DEFAULT_PRECIPITATION_SIZE } from "../engine/model/Weather.js"
 import type { PrecipitationType } from "../engine/model/Weather.js"
-import { AudioUnlock } from "../audio/AudioUnlock.js"
+import { AudioUnlock, LiveAudioOutput } from "../audio/AudioUnlock.js"
 import { SoundClock } from "../audio/SoundClock.js"
 import { SoundInAir } from "../engine/traffic/SoundInAir.js"
 
@@ -44,7 +44,7 @@ export class WeatherAudio {
   private context?: BaseAudioContext
 
   /** @param context What to play into instead of the reader's speakers, whose context is made at the first gesture: a film's (see VideoExport). */
-  constructor(context?: BaseAudioContext, private readonly surface?: () => ImpactSurface) {
+  constructor(context?: BaseAudioContext, private readonly surface?: () => ImpactSurface, private readonly liveOutput = new LiveAudioOutput()) {
     this.context = context
   }
   private readonly buffers = new Map<string, Promise<AudioBuffer>>()
@@ -136,7 +136,7 @@ export class WeatherAudio {
       // construction errors (a real browser's own AudioContext throwing) get logged below.
       if (typeof AudioContext === "undefined") return
       try {
-        this.context = new AudioContext()
+        this.context = this.liveOutput.acquire()
       } catch (error) {
         console.warn("WeatherAudio: Web Audio unavailable, weather sounds disabled:", error)
         return
@@ -443,7 +443,7 @@ export class WeatherAudio {
     }
     for (const node of this.around?.nodes ?? []) node.disconnect()
     this.around = undefined
-    if (AudioUnlock.isLive(this.context)) void this.context.close()
+    this.liveOutput.release(this.context)
     this.context = undefined
     this.master = undefined
     this.impactBus = this.lastSurface = undefined

@@ -25,9 +25,19 @@ describe("TraceWorker", () => {
     return { send, answered, answers }
   }
 
+  it("honours cancellation between batches and accepts the next job", async () => {
+    const { send, answered, answers } = scope()
+    const job = { type: "halo", altitudeDeg: 8, alignment: 0.6, rare: 0.01 } as const
+    send({ ...job, id: 1, rays: 120_000 })
+    send({ type: "cancel", id: 1 })
+    send({ ...job, id: 2, rays: 5_000 })
+    await answered(2)
+    expect(answers.map(answer => answer.id)).toEqual([2])
+  })
+
   it("traces a halo display to the same texels as the page does, and says nothing of one called off", async () => {
     const { send, answered, answers } = scope()
-    const rays = 20_000
+    const rays = 125_000
     send({ type: "halo", id: 1, altitudeDeg: 22, alignment: 0.9, rare: 0.05, rays })
     send({ type: "halo", id: 2, altitudeDeg: 40, alignment: 0.5, rare: 0.05, rays })
     send({ type: "cancel", id: 2 })
