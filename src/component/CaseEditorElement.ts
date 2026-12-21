@@ -1,3 +1,4 @@
+import { PlaybackOption } from "./PlaybackOption.js"
 import { caseHeaderCss, caseInfoIcon, caseRenderIcon } from "./CaseHeader.js"
 import { CaseFile } from "../engine/persistence/caseJson.js"
 import { NARRATIVE_READINGS_EVENT, NARRATIVE_TITLE_EVENT, type NarrativeReading } from "../engine/narrative/NarrativeProvider.js"
@@ -121,9 +122,7 @@ const TEMPLATE = `
   dialog label { display: flex; align-items: center; gap: .5em; margin: .4em 0; }
   dialog label > span { flex: 0 0 9em; }
   dialog label.check > span { flex: 1 1 auto; }
-  #fields-export label:has(input:disabled) { color: var(--ink-dim); }
-  #export-playback-hint { margin: .4em 0; max-width: 32em; color: var(--ink-dim); font-size: .9em; }
-  #fields-export:not(:has(#export-playback:checked)) #export-playback-hint { display: none; }
+${PlaybackOption.css}
   .row.header { justify-content: space-between; }
   /* A dot after what it speaks of — the case's title, the recording's last tab. It takes its room whether it shows or not, so that
      it comes and goes without moving anything. */
@@ -414,8 +413,7 @@ const TEMPLATE = `
     </div>
     <div id="fields-export">
       <label class="check"><input id="export-recordings" type="checkbox" checked/> <span id="label-export-recordings"></span></label>
-      <label class="check"><input id="export-playback" type="checkbox" aria-describedby="export-playback-hint"/> <span id="label-export-playback"></span></label>
-      <p id="export-playback-hint"></p>
+      ${PlaybackOption.html}
     </div>
     <div class="actions">
       <button id="cancel" type="button" class="pill-btn"></button>
@@ -640,6 +638,7 @@ export class CaseEditorElement extends HTMLElement {
       const playback = this.input("export-playback")
       playback.disabled = !this.input("export-recordings").checked
       if (playback.disabled) playback.checked = false
+      else if (this.onlySealed()) playback.disabled = playback.checked = true
       if (this.dialogMode !== "leave") return
       const note = this.byId("dialog-message")
       note.textContent = this.messages.caseOnlyOnExit
@@ -2156,7 +2155,10 @@ export class CaseEditorElement extends HTMLElement {
       return
     }
     // What is on screen of it is written back before it is frozen, as freezing it from its padlock does.
-    if (this.current === track) this.commit()
+    if (this.current === track && !CaseSession.sealed(track.event)) {
+      if (!await this.editor.prepareNetworkEdits() || this.current !== track || this.session !== session) return
+      this.commit()
+    }
     const label = this.labelOf(track, session.tracks.indexOf(track))
     const interview = session.addPresentation(track, this.today(), this.messages.presentationTitle.replace("{title}", label), this.language)
     this.refreshRow()
@@ -2170,7 +2172,10 @@ export class CaseEditorElement extends HTMLElement {
     const track = item?.track
     if (!session || !track) return
     // What the editor holds of it is written back before it is frozen, so that freezing keeps the state on screen and not the one on file.
-    if (!CaseSession.sealed(track.event) && this.current === track) this.commit()
+    if (!CaseSession.sealed(track.event) && this.current === track) {
+      if (!await this.editor.prepareNetworkEdits() || this.current !== track || this.session !== session) return
+      this.commit()
+    }
     session.seal(track, !CaseSession.sealed(track.event))
     this.refreshRow()
   }
@@ -2901,15 +2906,18 @@ export class CaseEditorElement extends HTMLElement {
     this.input("date").value = when?.match(/^\d{4}-\d{2}-\d{2}/)?.[0] ?? ""
   }
 
+  private onlySealed(): boolean {
+    const tracks = this.session?.tracks ?? []
+    return tracks.length > 0 && tracks.every(track => CaseSession.sealed(track.event))
+  }
+
   private askExport(anchor?: HTMLElement, mode: "export" | "leave" = "export"): void {
     if (!this.session) return
     if (this.dialog.open && this.dialogMode === "leave") return
     this.input("export-recordings").checked = true
     const playback = this.input("export-playback")
-    playback.checked = false
-    playback.disabled = false
-    // Saving before navigating away must preserve the full surveys.
-    playback.closest("label")!.hidden = mode === "leave"
+    playback.checked = playback.disabled = this.onlySealed()
+    this.byId("playback-option").hidden = mode === "leave"
     const title = mode === "leave" ? this.messages.saveBeforeLeaving : this.messages.exportTitle
     this.openDialog(mode, title, undefined, this.messages.exportButton, anchor)
   }
@@ -2957,7 +2965,7 @@ export class CaseEditorElement extends HTMLElement {
         const cancel = this.byId("cancel") as HTMLButtonElement
         const recordings = this.input("export-recordings")
         const playback = this.input("export-playback")
-        const optimize = this.dialogMode === "export" && recordings.checked && playback.checked
+        const optimize = this.dialogMode === "export" && recordings.checked && playback.checked && !playback.disabled
         save.disabled = cancel.disabled = recordings.disabled = playback.disabled = true
         try {
           const saved = await this.exportCase(recordings.checked, optimize ? "playback" : "editable")
@@ -2970,7 +2978,7 @@ export class CaseEditorElement extends HTMLElement {
           if (this.dialog.open && this.pendingLoad === proceed) this.showError(this.messages.saveFailed)
         } finally {
           save.disabled = cancel.disabled = recordings.disabled = false
-          playback.disabled = !recordings.checked
+          playback.disabled = !recordings.checked || this.onlySealed()
         }
         return
       }
@@ -3118,6 +3126,10 @@ export class CaseEditorElement extends HTMLElement {
    */
   private async archive(withRecordings: boolean, mode: ExportMode = "editable"): Promise<{ blob: Blob, name: string }> {
     const session = this.session!
+    if (withRecordings && this.current && !CaseSession.sealed(this.current.event) && this.editor.edited) {
+      if (!await this.editor.prepareNetworkEdits() || this.session !== session) throw new Error("Cannot prepare the recording")
+      this.commit()
+    }
     const files = session.files(withRecordings, true)
     // The files the witnesses gave in this page (a map, a sketch, a photo), written beside their interview.
     const given = withRecordings ? session.attachments() : []

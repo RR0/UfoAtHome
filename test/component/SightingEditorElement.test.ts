@@ -468,6 +468,27 @@ describe("SightingEditorElement observer/time fields", () => {
     ])
   })
 
+  it("restores a partial survey automatically when the author turns the observer", async () => {
+    const element = await mount()
+    const shadow = element.shadowRoot!
+    const getRoads = vi.fn(async () => [])
+    vi.spyOn(element, "snapshotSources").mockReturnValue({
+      elevation: { getElevationGrid: vi.fn() }, elevationCredit: "", imagery: "",
+      roads: { attribution: "fresh", contemporary: true, getRoads }
+    })
+    setInput(shadow, "lat", "43.837")
+    setInput(shadow, "lng", "5.993")
+    setInput(shadow, "heading", "270")
+    element.sightingData = { ...element.sightingData, snapshots: { roads: { src: "view.playback.roads.json" } } }
+    expect(element.sightingData.snapshots?.roads?.partialView).toBeTruthy()
+    expect(getRoads).not.toHaveBeenCalled()
+    setInput(shadow, "heading", "90")
+    setInput(shadow, "heading", "95")
+    await vi.waitFor(() => expect(element.sightingData.snapshots?.roads?.attribution).toBe("fresh"), { timeout: 2500 })
+    expect(getRoads).toHaveBeenCalledOnce()
+    expect(element.sightingData.snapshots?.roads?.partialView).toBeUndefined()
+  })
+
   it("leaves heading undefined (not defaulted to north) when left blank", async () => {
     const element = await mount()
     const shadow = element.shadowRoot!

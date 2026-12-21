@@ -1,3 +1,4 @@
+import { PlaybackOption } from "./PlaybackOption.js"
 import { FieldQualifier } from "./FieldQualifier.js"
 import { HelpPopover } from "./HelpPopover.js"
 import { PointMenu } from "./PointMenu.js"
@@ -44,6 +45,7 @@ export const html = `
   </div>
 </header>
 <!-- Why the recording was not saved, when it would be read back as something else than what is meant (see RecordingActors). -->
+<p id="network-note" class="save-refused" role="alert" hidden></p>
 <p id="save-refused" class="save-refused" role="alert" hidden></p>
 <!-- Why the recording asked for was not loaded (see SightingEditorElement.showLoadError). -->
 <p id="load-error" class="save-refused" role="alert" hidden></p>
@@ -475,14 +477,13 @@ export const html = `
     <div class="toolbar">
       <span class="input-file-row"><span id="label-import-file"></span> <rr0-input-file id="import" name="import" accept="application/json,.json,application/zip,.zip" placeholder="https://…/sighting.json"></rr0-input-file></span>
       <button id="export" type="button"></button>
-      <label class="check"><input id="export-playback" type="checkbox" aria-describedby="export-playback-hint"/> <span id="label-export-playback"></span></label>
+      ${PlaybackOption.html}
       <!-- What the reconstruction holds geographically, for Google Earth or QGIS: see GeographicFigures. -->
       <button id="export-kml" type="button"></button>
       <button id="export-geojson" type="button"></button>
       <!-- How the keyframes are written, in the text below and in the file saved: see RecordingText.of. -->
       <label class="check"><input id="whole-keyframes" type="checkbox"/> <span id="label-whole-keyframes"></span></label>
     </div>
-    <p id="export-playback-hint"></p>
   <!-- A question about what an edit of the text just touched: data the editor reads dynamically (see SightingEditorElement.askAboutWeather). Modal: the author has to say what they mean before anything else is done, and the edit stands meanwhile. Escape is the safe answer, which puts back what was read. -->
   <dialog id="file-ask" class="file-ask" aria-labelledby="file-ask-text">
     <p id="file-ask-text"></p>
@@ -2330,8 +2331,7 @@ ${EditorTheme.TOKENS}
 .app > :is(.editor-head, .save-refused, .scene-card, #group-tabs, #timeline-tracks) { flex: none; }
 .save-refused { margin: 0; padding: 4px 24px 8px; }
 .save-refused[hidden] { display: none; }
-#export-playback-hint { margin: .4em 0; color: var(--ink-dim); font-size: .9em; }
-#file-recording:not(:has(#export-playback:checked)) #export-playback-hint { display: none; }
+${PlaybackOption.css}
 /* A grip under the scene: a line to drag up or down, wider where the pointer finds it. */
 .app > .scene-resize { flex: none; position: relative; height: 8px; margin: -4px 0; z-index: 5; cursor: ns-resize; touch-action: none; }
 .app > .scene-resize::after { content: ""; position: absolute; left: 50%; top: 50%; width: 36px; height: 4px; margin: -2px 0 0 -18px; border-radius: 2px;

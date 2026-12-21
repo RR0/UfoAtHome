@@ -39,6 +39,8 @@ export interface Snapshot {
   src?: string
   /** Optional subset of roads or railways for the recorded views. The full survey stays at src for editing and inspection. */
   playbackSrc?: string
+  /** When src itself holds only the visible roads or railways, the view for which they were selected. */
+  partialView?: string
   /** Asked of its source at every play, the annex `src` names kept only until the next save: what an author chooses by picking a source rather than the file. */
   live?: boolean
   /** The day it was taken from its source, YYYY-MM-DD: what the data is a picture of (a road network, a survey) is that day's. */

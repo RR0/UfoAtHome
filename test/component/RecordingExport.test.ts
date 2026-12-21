@@ -58,8 +58,8 @@ describe("RecordingExport", () => {
     const editable = new Map(files)
     await RecordingExport.playback(json, "copy", files, "playback")
     expect([...files.keys()].sort()).toEqual(["copy.playback.railways.json", "copy.playback.roads.json", "map.zip"])
-    expect(json.snapshots?.roads).toEqual({ src: "copy.playback.roads.json" })
-    expect(json.snapshots?.railways).toEqual({ src: "copy.playback.railways.json", attribution: "rail" })
+    expect(json.snapshots?.roads).toEqual({ src: "copy.playback.roads.json", partialView: expect.any(String) })
+    expect(json.snapshots?.railways).toEqual({ src: "copy.playback.railways.json", attribution: "rail", partialView: expect.any(String) })
     for (const kind of ["roads", "railways"] as const) {
       expect(items(files.get(json.snapshots![kind]!.src!)!)).toMatchObject([{ id: "north" }])
     }
@@ -83,6 +83,27 @@ describe("RecordingExport", () => {
     expect(items(await SnapshotAnnexes.bytes(json.snapshots!.roads!.src!))).toEqual([ways[1]])
   })
 
+  it("can resave an unchanged inline copy offline and restores the survey for a full save", async () => {
+    const json = recording(0)
+    json.snapshots!.roads!.src = SnapshotsPanel.dataUrl("roads", survey(ways))
+    await RecordingExport.playback(json, "copy", new Map(), "playback")
+    const reduced = json.snapshots!.roads!
+    expect(reduced.partialView).toBeTruthy()
+    const getRoads = vi.fn(async () => ways)
+    const sources = (): SnapshotSources => ({
+      elevation: { getElevationGrid: vi.fn() }, elevationCredit: "", imagery: "",
+      roads: { attribution: "fresh", contemporary: true, getRoads }
+    })
+    await RecordingExport.caseFiles(json, url, "copy", sources, false, "playback")
+    expect(getRoads).not.toHaveBeenCalled()
+    expect(json.snapshots!.roads!).toEqual(reduced)
+    await RecordingExport.caseFiles(json, url, "copy", sources, false)
+    expect(getRoads).toHaveBeenCalledOnce()
+    expect(json.snapshots!.roads!.partialView).toBeUndefined()
+    expect(items(await SnapshotAnnexes.bytes(json.snapshots!.roads!.src!))).toEqual(ways)
+    expect(items(await SnapshotAnnexes.bytes(json.snapshots!.roads!.playbackSrc!))).toEqual([ways[0]])
+  })
+
   it("keeps a single required survey when there is no smaller selection", async () => {
     const json = recording(0)
     const files = new Map([[src, survey([ways[0]])]])
@@ -99,10 +120,41 @@ describe("RecordingExport", () => {
       const files = await RecordingExport.caseFiles(json, url, "w" + heading, vi.fn(), false, "playback")
       const path = "w" + heading + ".playback.roads.json"
       expect([...files.keys()]).toEqual([path])
-      expect(json.snapshots?.roads).toEqual({ src: path })
+      expect(json.snapshots?.roads).toEqual({ src: path, partialView: expect.any(String) })
       expect(items(files.get(path)!)).toEqual([ways[heading / 180]])
     }
     expect(await SnapshotAnnexes.bytes(new URL(src, url).href)).toBe(bytes)
+  })
+
+  it("minimizes only the frozen witness by default, without touching the shared survey", async () => {
+    SnapshotAnnexes.hold(new URL(src, url).href, survey(ways))
+    const sources = vi.fn()
+    const frozen = recording(0)
+    const editable = recording(180)
+    const first = await RecordingExport.caseFiles(frozen, url, "first", sources, true)
+    const second = await RecordingExport.caseFiles(editable, url, "second", sources, false)
+    expect([...first.keys()]).toEqual(["first.playback.roads.json"])
+    expect(frozen.snapshots!.roads!.partialView).toBeTruthy()
+    expect([...second.keys()]).toEqual([src, "second.playback.roads.json"])
+    expect(sources).not.toHaveBeenCalled()
+  })
+
+  it("restores a thawed witness after a turn even inside the same geographic patch", async () => {
+    SnapshotAnnexes.hold(new URL(src, url).href, survey(ways))
+    const json = recording(0)
+    const first = await RecordingExport.caseFiles(json, url, "first", vi.fn(), true)
+    for (const [file, bytes] of first) SnapshotAnnexes.hold(new URL(file, url).href, bytes)
+    const getRoads = vi.fn(async () => ways)
+    const sources = (): SnapshotSources => ({
+      elevation: { getElevationGrid: vi.fn() }, elevationCredit: "", imagery: "",
+      roads: { attribution: "fresh", contemporary: true, getRoads }
+    })
+    await RecordingExport.caseFiles(json, url, "first", sources, false, "playback")
+    expect(getRoads).not.toHaveBeenCalled()
+    json.observerTrack!.keyframes[0].pose.headingDeg = 180
+    const second = await RecordingExport.caseFiles(json, url, "second", sources, false, "playback")
+    expect(getRoads).toHaveBeenCalledOnce()
+    expect(items(second.get(json.snapshots!.roads!.src!)!)).toMatchObject([{ id: "south" }])
   })
 
   it("drops the previous selection when the entire survey is needed or the source is live", async () => {

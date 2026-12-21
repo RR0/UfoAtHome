@@ -6,6 +6,7 @@ import { SnapshotAnnexes } from "../render3d/terrain/snapshot/SnapshotAnnexes.js
 import { SnapshotPatches, type SnapshotPatch } from "../render3d/terrain/snapshot/SnapshotPatches.js"
 import { TerrainSnapshotTaker, type SnapshotSources } from "../render3d/terrain/snapshot/TerrainSnapshotTaker.js"
 import type { SightingEditorMessages } from "./messages/SightingEditorMessages.js"
+import { NetworkSurvey } from "./NetworkSurvey.js"
 import { MessageStyle } from "./MessageStyle.js"
 import type { GeoBounds } from "../render3d/terrain/GeoBounds.js"
 import type { InputFileElement, InputFilePick } from "./InputFileElement.js"
@@ -411,6 +412,86 @@ export class SnapshotsPanel {
     if (failed.length === 0) MessageStyle.show(this.note, undefined)
   }
 
+  private lastView?: string
+  private loading?: { sighting: Sighting, view: string, complete: boolean, result: Promise<boolean> }
+
+  /** Opening a lightweight recording is local. Its first change of view may need a new survey. */
+  opened(): void {
+    this.loading = undefined
+    const sighting = this.host.sighting()
+    this.lastView = this.view()
+    for (const kind of NetworkSurvey.kinds) {
+      const group = SnapshotGroups.held(sighting.snapshots, kind)
+      if (group && NetworkSurvey.legacy(group)) {
+        sighting.snapshots = { ...sighting.snapshots, [kind]: { ...group, partialView: this.lastView } }
+      }
+    }
+  }
+
+  private view(): string | undefined {
+    const sighting = this.host.sighting()
+    if (NetworkSurvey.kinds.some(kind => SnapshotGroups.held(sighting.snapshots, kind))) return NetworkSurvey.view(sighting)
+  }
+
+  /** Share an in-flight lookup with Save. Only apply a complete answer to the view that requested it. */
+  async ensureNetworks(complete = false): Promise<boolean> {
+    const sighting = this.host.sighting()
+    const view = this.view()
+    if (!view) return true
+    const restore = NetworkSurvey.kinds.some(kind => {
+      const group = SnapshotGroups.held(sighting.snapshots, kind)
+      return group && NetworkSurvey.needsFull(group, view, complete)
+    })
+    if (!restore && view === this.lastView) return true
+    const loading = this.loading
+    if (loading?.sighting === sighting && loading.view === view) {
+      if (!await loading.result) return false
+      return complete && !loading.complete ? this.ensureNetworks(true) : true
+    }
+    const result = this.updateNetworks(sighting, view, complete)
+    this.loading = { sighting, view, complete, result }
+    try {
+      return await result
+    } finally {
+      if (this.loading?.result === result) this.loading = undefined
+    }
+  }
+
+  private async updateNetworks(sighting: Sighting, view: string, complete: boolean): Promise<boolean> {
+    const snapshots = sighting.snapshots!
+    const plan = TerrainSnapshotTaker.plan(sighting)
+    if (!plan.some(patch => SnapshotPatches.networked(patch))) {
+      this.lastView = view
+      return true
+    }
+    const current = () => this.root.isConnected && this.host.sighting() === sighting && sighting.snapshots === snapshots && this.view() === view
+    let sources: SnapshotSources | undefined
+    const results = await Promise.all(NetworkSurvey.kinds.map(async kind => {
+      const group = SnapshotGroups.held(snapshots, kind)
+      if (!group || (!NetworkSurvey.needsFull(group, view, complete) && await this.fits(kind, group, plan))) return
+      if (!current()) return
+      const taken = await NetworkSurvey.take(kind, sighting, plan, sources ??= this.host.sources())
+      return { kind, group, taken }
+    }))
+    if (!current()) return false
+    for (const result of results) {
+      if (result && !result.taken) throw new SnapshotRefreshError(this.messages.snapshotFailed.replaceAll("{group}", this.groupName(result.kind)))
+    }
+    this.lastView = view
+    if (!results.some(Boolean)) return true
+    const next = { ...snapshots }
+    for (const result of results) {
+      if (!result?.taken) continue
+      const { group, kind, taken } = result
+      // Give a clone its own file. Its original may still be playing from the shared, sealed survey.
+      const src = SnapshotsPanel.isInline(group.src) ? SnapshotsPanel.dataUrl(kind, taken.bytes)
+        : this.place(kind, undefined, this.host.base() + ".survey", taken.bytes)
+      next[kind] = { src, takenOn: taken.takenOn, attribution: taken.attribution }
+    }
+    this.setSnapshots(next)
+    return true
+  }
+
   /** Whether an export has anything to carry: the annexes the recording names. A recording that keeps nothing is its file alone. */
   hasWork(): boolean {
     return !SnapshotGroups.isEmpty(this.host.sighting().snapshots)
@@ -422,8 +503,10 @@ export class SnapshotsPanel {
    * witness moved), or asked to be taken again by hand (`refresh`), is taken again first: what the author keeps is the ground the recording
    * plays on. `base` is the recording's own file name without `.json`.
    */
-  async prepare(base: string): Promise<Map<string, Uint8Array>> {
+  async prepare(base: string, complete = true): Promise<Map<string, Uint8Array>> {
     const sighting = this.host.sighting()
+    const view = this.view()
+    if (!await this.ensureNetworks(complete)) throw new SnapshotRefreshError(this.messages.snapshotChanged)
     const snapshots: Snapshots = { ...(sighting.snapshots ?? {}) }
     const files = new Map<string, Uint8Array>()
     this.busy = true
@@ -462,6 +545,7 @@ export class SnapshotsPanel {
       this.busy = false
       this.render()
     }
+    if (sighting !== this.host.sighting() || view !== this.view()) throw new SnapshotRefreshError(this.messages.snapshotChanged)
     this.setSnapshots(snapshots)
     return files
   }
@@ -478,7 +562,10 @@ export class SnapshotsPanel {
     const old = snapshots.imagery
     const woodland = name === "imagery" && old?.woodland && old.src &&
       await this.fits("imagery", { ...old, src: old.src }, plan) ? old.woodland : undefined
-    snapshots[name] = { ...(name === "imagery" && { woodland, observationYear }), src: this.place(name, snapshots[name]?.src, base, annex.bytes), takenOn: annex.takenOn, attribution: annex.attribution }
+    const previous = snapshots[name]
+    const separate = previous?.src && !SnapshotsPanel.isInline(previous.src) && (previous.partialView || NetworkSurvey.legacy(previous))
+    const src = separate ? this.place(name, undefined, base + ".survey", annex.bytes) : this.place(name, previous?.src, base, annex.bytes)
+    snapshots[name] = { ...(name === "imagery" && { woodland, observationYear }), src, takenOn: annex.takenOn, attribution: annex.attribution }
     return true
   }
 

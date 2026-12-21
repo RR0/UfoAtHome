@@ -2817,6 +2817,7 @@ export class SightingEditorElement extends HTMLElement {
     this.shadow.removeEventListener("keydown", this.armHistory as EventListener, true)
     for (const type of ["input", "change", "click", "keyup", "pointerup"]) this.shadow.removeEventListener(type, this.scheduleHistoryRecord, true)
     clearTimeout(this.historyTimer)
+    clearTimeout(this.networkTimer)
     clearTimeout(this.moduleNamingTimer)
     this.shadow.removeEventListener("input", this.touch, true)
     this.shadow.removeEventListener("change", this.touch, true)
@@ -2929,7 +2930,12 @@ export class SightingEditorElement extends HTMLElement {
     // what it did in a case, from one reading to the one opened before it). The text applied and a draft patched are edits.
     if (!this.applyingFileText && !this.patchingDraft) {
       this.optimizePlaybackInput.checked = false
+      clearTimeout(this.networkTimer)
+      this.snapshotsPanel.opened()
+      MessageStyle.show(this.shadow.getElementById("network-note")!, undefined)
       this.resetHistory()
+    } else {
+      this.scheduleNetworkCheck()
     }
     this.markClean()
     // A recording just opened: its first assessment chooses the section to show, as long as the author has not chosen one
@@ -3070,7 +3076,34 @@ export class SightingEditorElement extends HTMLElement {
     if (this.fileEditor === undefined) void this.loadFileEditor().then(() => { this.recordHistory(); this.syncHistoryButtons() }, () => undefined)
   }
 
+  private networkTimer?: ReturnType<typeof setTimeout>
+
+  /** Only editor changes trigger this check. Playback refreshes the scene every frame. */
+  private scheduleNetworkCheck(): void {
+    clearTimeout(this.networkTimer)
+    const snapshots = this.ufoElement.sighting.snapshots
+    if (!snapshots?.roads && !snapshots?.railways) return
+    this.networkTimer = setTimeout(() => {
+      if (this.isConnected && !this.hasAttribute("inert") && this.edited) void this.prepareNetworkEdits()
+    }, 450)
+  }
+
+  /** Also called before a case freezes the current observation or saves it during a lookup. */
+  async prepareNetworkEdits(): Promise<boolean> {
+    clearTimeout(this.networkTimer)
+    const note = this.shadow.getElementById("network-note")!
+    try {
+      if (!await this.snapshotsPanel.ensureNetworks()) return false
+      MessageStyle.show(note, undefined)
+      return true
+    } catch (error) {
+      MessageStyle.show(note, error instanceof SnapshotRefreshError ? error.message : this.messages.annexUnreadable, "error")
+      return false
+    }
+  }
+
   private readonly scheduleHistoryRecord = (): void => {
+    this.scheduleNetworkCheck()
     this.scheduleModuleNaming()
     if (this.historySnapshot === undefined) return
     clearTimeout(this.historyTimer)
@@ -3261,7 +3294,9 @@ export class SightingEditorElement extends HTMLElement {
       this.exportButton.disabled = this.optimizePlaybackInput.disabled = true
       try {
         if (this.surroundings.pendingWoodland) await this.surroundings.pendingWoodland
-        annexes = await this.snapshotsPanel.prepare(base)
+        clearTimeout(this.networkTimer)
+        annexes = await this.snapshotsPanel.prepare(base, mode === "editable")
+        MessageStyle.show(this.shadow.getElementById("network-note")!, undefined)
       } catch (error) {
         if (!(error instanceof SnapshotRefreshError)) throw error
         this.showFileNote(error.message, "error")

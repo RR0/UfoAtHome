@@ -4,6 +4,7 @@ import { PlaybackNetwork, type NetworkKind } from "../render3d/terrain/snapshot/
 import { SnapshotAnnexes } from "../render3d/terrain/snapshot/SnapshotAnnexes.js"
 import { SnapshotPatches } from "../render3d/terrain/snapshot/SnapshotPatches.js"
 import { TerrainSnapshotTaker, type SnapshotSources } from "../render3d/terrain/snapshot/TerrainSnapshotTaker.js"
+import { NetworkSurvey } from "./NetworkSurvey.js"
 import { SnapshotsPanel } from "./SnapshotsPanel.js"
 
 export type ExportMode = "editable" | "playback"
@@ -39,7 +40,8 @@ export class RecordingExport {
       return bytes
     }
     const full = { roads: await read("roads"), railways: await read("railways") }
-    const reduced = PlaybackNetwork.compact(fromSightingJson(json), full)
+    const sighting = fromSightingJson(json)
+    const reduced = PlaybackNetwork.compact(sighting, full)
     for (const kind of ["roads", "railways"] as const) {
       const group = SnapshotGroups.held(json.snapshots, kind)
       const bytes = reduced[kind]
@@ -49,7 +51,7 @@ export class RecordingExport {
       if (mode === "playback") {
         // With only src, the player has no separate survey to request when looking around.
         files.delete(group.src)
-        json.snapshots[kind] = { ...group, src: playbackSrc }
+        json.snapshots[kind] = { ...group, src: playbackSrc, partialView: NetworkSurvey.view(sighting) }
       } else {
         json.snapshots[kind] = { ...group, playbackSrc }
       }
@@ -79,6 +81,7 @@ export class RecordingExport {
     }
     if (snapshots.live) return files
     const sighting = fromSightingJson(json)
+    const view = NetworkSurvey.view(sighting)
     let plan: ReturnType<typeof TerrainSnapshotTaker.plan> | undefined
     for (const name of SnapshotGroups.NAMES) {
       const group = snapshots[name]
@@ -86,21 +89,26 @@ export class RecordingExport {
       const inline = SnapshotsPanel.isInline(group.src)
       const network = name === "roads" || name === "railways"
       if (inline && !network) continue
-      let bytes = await SnapshotAnnexes.bytes(SnapshotAnnexes.address(group.src, url))
+      const original = () => SnapshotAnnexes.bytes(SnapshotAnnexes.address(group.src!, url))
+      let bytes: Uint8Array | undefined
       let refreshed = false
       if (network && !sealed) {
         plan ??= TerrainSnapshotTaker.plan(sighting)
         const wanted = plan.filter(patch => SnapshotPatches.networked(patch))
-        if (wanted.length && (group.refresh || !SnapshotsPanel.coversNetwork(JSON.parse(new TextDecoder().decode(bytes)).patches, wanted))) {
-          const taken = await TerrainSnapshotTaker.freeze(name, sighting, plan, sources())
-          if (!taken || taken.answered !== wanted.length) throw new Error("Incomplete survey: " + name)
+        const restore = group.refresh || NetworkSurvey.needsFull(group, view, mode === "editable")
+        if (!restore) bytes = await original()
+        if (wanted.length && (restore || !SnapshotsPanel.coversNetwork(JSON.parse(new TextDecoder().decode(bytes)).patches, wanted))) {
+          const taken = await NetworkSurvey.take(name, sighting, plan, sources())
+          if (!taken) throw new Error("Incomplete survey: " + name)
           bytes = taken.bytes
           group.attribution = taken.attribution
           group.takenOn = taken.takenOn
           delete group.refresh
+          delete group.partialView
           refreshed = true
         }
       }
+      bytes ??= await original()
       if (inline) {
         if (refreshed) group.src = SnapshotsPanel.dataUrl(name, bytes)
       } else {
@@ -110,7 +118,7 @@ export class RecordingExport {
         files.set(group.src, bytes)
       }
     }
-    await RecordingExport.playback(json, base, files, mode)
+    await RecordingExport.playback(json, base, files, sealed ? "playback" : mode)
     return files
   }
 }

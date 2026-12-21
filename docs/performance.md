@@ -587,15 +587,26 @@ to download just the selection during normal playback. The ZIP itself carries
 both versions, as does a single JSON with inline data URLs. Live groups have no
 frozen annex. Other frozen groups use only `src`.
 
-Check **Optimize for playback** in the recording's File panel or in the case
+Check **Reduce export size** in the recording's File panel or in the case
 save dialog with recordings included, then select **Save**. The checkbox
 defaults to off and applies to one download. The downloaded `.playback.zip` or
 `.playback.json` uses `src` directly for each selected network. It omits
 the separate full survey, including for inline data. If a selection saves
 no bytes, the single original survey remains. Other data needed for playback
-stays in place. Looking outside the recorded view can reveal missing roads
-or railways. The copy remains editable. Save with the checkbox cleared to
-keep full surveys. Optimizing leaves unsaved changes marked in the editor.
+stays in place. Frozen case recordings always use this smaller form, even
+when other recordings in the same case keep both surveys. If all recordings
+are frozen the option is checked automatically. Choosing a smaller copy for
+editable recordings leaves unsaved changes marked in the editor.
+
+A reduced survey records a `partialView` signature of the observer track and
+observation date. Opening it needs no new survey. After a change of route or
+framing, the editor requests the networks again, even within the same patch.
+Saving an editable recording with the option cleared also requests any missing
+full surveys. This requires access to the providers or a populated cache.
+If a survey fails, the editor keeps the previous data and reports the failure
+so the author can retry. Earlier lightweight ZIPs can be identified by their
+`.playback.roads.json` or `.playback.railways.json` file names. Older inline
+copies without a signature are indistinguishable from complete surveys.
 
 The demos in `public/demo-data` already include the playback references and
 annexes. After changing a demo or its network surveys, run `npm run build:playback`

@@ -719,6 +719,22 @@ describe("CaseEditorElement", () => {
     }
   })
 
+  it("automatically checks the smaller export when all recordings are frozen", async () => {
+    const element = await open()
+    const session = element.caseSession!
+    for (const track of session.tracks) session.seal(track, true)
+    const { exportButton, field } = parts(element)
+    exportButton.click()
+    const playback = field("export-playback")
+    expect(playback.checked).toBe(true)
+    expect(playback.disabled).toBe(true)
+    field("export-recordings").click()
+    expect(playback.checked).toBe(false)
+    field("export-recordings").click()
+    expect(playback.checked).toBe(true)
+    expect(playback.disabled).toBe(true)
+  })
+
   it("offers a playback export only with observations and leaves the editable case unsaved", async () => {
     const element = await open()
     const root = element.shadowRoot!
@@ -970,7 +986,7 @@ describe("CaseEditorElement", () => {
       expect(root.getElementById("dialog-title")!.textContent).toBe("Save the case before leaving?")
       expect(root.getElementById("fields-export")!.hidden).toBe(false)
       expect(parts(element).field("export-recordings").checked).toBe(true)
-      expect(parts(element).field("export-playback").closest("label")!.hidden).toBe(true)
+      expect(parts(element).field("export-playback").closest<HTMLElement>("#playback-option")!.hidden).toBe(true)
       expect(root.getElementById("ok")!.textContent).toBe("Save")
       expect(root.getElementById("cancel")!.textContent).toBe("Leave without saving")
       dialog.querySelector<HTMLButtonElement>(".window-close")!.click()

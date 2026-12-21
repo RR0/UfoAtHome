@@ -246,6 +246,7 @@ export interface SightingEditorMessages extends SectionFoldMessages, TimelineTra
   /** While a group is being taken: `{group}`, and `{done}` patches of `{of}`. */
   snapshotTaking: string
   /** A group whose source did not answer: `{group}`. */
+  snapshotChanged: string
   snapshotFailed: string
   /** An annex the recording names and that could not be read: `{file}`. */
   snapshotMissing: string

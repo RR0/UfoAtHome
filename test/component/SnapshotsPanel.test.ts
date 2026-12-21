@@ -110,6 +110,43 @@ describe("SnapshotsPanel", () => {
     expect(from.asked).toHaveLength(2)
   })
 
+  it("opens a light archive locally and shares the lookup on a change of heading with Save", async () => {
+    const sighting = standing()
+    sighting.snapshots = { roads: { src: "test.playback.roads.json" } }
+    const from = sources()
+    const { panel } = mounted(sighting, from)
+    panel.opened()
+    expect(sighting.snapshots.roads?.partialView).toBeTruthy()
+    await panel.ensureNetworks()
+    expect(from.roads!.getRoads).not.toHaveBeenCalled()
+    sighting.observerTrack.addKeyframe(0, { ...SILLY, elevationM: 0, headingDeg: 120, pitchDeg: 1, fovDeg: 40 })
+    await Promise.all([panel.ensureNetworks(), panel.prepare("silly")])
+    expect(from.roads!.getRoads).toHaveBeenCalledOnce()
+    expect(sighting.snapshots.roads?.partialView).toBeUndefined()
+    expect(sighting.snapshots.roads?.src).toBe("silly-sighting.survey.roads.json")
+  })
+
+  it("retries a wider inline view after a failed lookup and ignores an obsolete response", async () => {
+    const sighting = standing()
+    const from = sources()
+    const roads = from.roads!
+    const { panel } = mounted(sighting, from)
+    const src = SnapshotsPanel.dataUrl("roads", new Uint8Array())
+    sighting.snapshots = { roads: { src, partialView: "old" } }
+    panel.opened()
+    from.roads = undefined
+    await expect(panel.ensureNetworks()).rejects.toThrow(SnapshotRefreshError)
+    from.roads = roads
+    const pending = panel.prepare("silly")
+    sighting.observerTrack.addKeyframe(0, { ...SILLY, elevationM: 0, headingDeg: 353, pitchDeg: 1, fovDeg: 80 })
+    await expect(pending).rejects.toThrow(SnapshotRefreshError)
+    expect(sighting.snapshots.roads).toEqual({ src, partialView: "old" })
+    await panel.ensureNetworks()
+    expect(sighting.snapshots.roads?.partialView).toBeUndefined()
+    expect(sighting.snapshots.roads?.src).toMatch(/^data:/)
+    expect(roads.getRoads).toHaveBeenCalledTimes(2)
+  })
+
   it("keeps the previous roads and retries a moved observation when the new survey was unavailable", async () => {
     const sighting = standing()
     const from = sources()
@@ -122,7 +159,7 @@ describe("SnapshotsPanel", () => {
     await expect(panel.prepare("silly")).rejects.toThrow(SnapshotRefreshError)
     expect(await SnapshotAnnexes.bytes("https://example.org/case/silly-sighting.roads.json")).toBe(original)
     from.roads = roads
-    const refreshed = (await panel.prepare("silly")).get("silly-sighting.roads.json")
+    const refreshed = (await panel.prepare("silly")).get(sighting.snapshots!.roads!.src!)
     expect(JSON.parse(new TextDecoder().decode(refreshed)).patches[0].lat).toBe(50)
   })
 
