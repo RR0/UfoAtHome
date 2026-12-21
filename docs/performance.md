@@ -302,6 +302,12 @@ refreshes. Check terrain, errors, ratio, and a visual sample before comparing. C
 in ms per preparation, including asynchronous waits. `stalls` singles out getProgramInfoLog
 calls longer than 5 ms, which can include driver waits.
 
+With `WAIT_READY=1`, set `START_MS` to seek before playing a particular
+passage. `readyMs` is measured before the seek, while `firstMs` includes the
+seek. Check `surveys` for the network files actually requested and HTTP
+status, including fallback to a full survey. The final patch counts are
+`ways`, `lines` and `decor`.
+
 ## Diagnostics in the reader
 
 In About, select Measure playback, play the passage, then open About again and select Stop
@@ -734,3 +740,81 @@ and 45.5 calls/s. The direction varied between pairs (49.7 to 46.9 and
 40.6 to 44.1). Mean readiness was 2134 vs 2206 ms. At 28 s the same
 geometry checks passed and screenshot normalized RMS difference was 0.154%.
 These clips cover the opening portion of the drive on one GPU.
+
+## Silly-le-Long with detached railway construction
+
+The recording already loads a playback road survey. Chrome requested
+`playback.fb5a509fca68e4b89014.json` (397 of 676 ways) in both versions.
+The railway survey keeps all seven lines because the altitude reference
+uses the surveyed heights. The first patch drew three lines and the patch at 5 s drew five.
+The scene contained 394 decor objects. Exploration can still switch to full surveys.
+
+A 13 s profile showed repeated material program lookups when passes without
+lights changed Three's scene lighting state. Those passes now have a separate
+identity for the renderer cache while sharing the same live scene. Static
+mesh raycasts now use the triangle tree from 96 triangles, covering the
+433-triangle cabin part that was tested repeatedly. Gait checks the actual
+times and coordinates before reusing a walk or the result that there is none.
+
+On a rolling patch, a worker now runs the same railway profile, mesh and
+clipping code on a copy of the joined grid. It sends back the geometry buffers
+and the double precision formation surfaces. The page retains the original
+ground for height queries, restoration and subsequent joins. On a seek the
+pending worker stops. Where workers are unavailable the existing incremental
+construction runs on the page. The embedded worker loads only on demand
+(49 kB compressed in the standalone scene build).
+
+Two sequential 32 s pairs in opposite orders against ccc0835d on Apple
+M3 Pro, Chrome ANGLE Metal. Settings were `DPR=1 RATIO=1 SCENE_HEIGHT=800
+WAIT_READY=1 SECONDS_PLAYED=32`, 1000 × 563 drawing buffer. Each run
+crossed seven patch boundaries. Results in paired order.
+
+| Measurement | Before | After |
+|---|---:|---:|
+| First drawn frame observed (ms) | 1458 / 1558 | 1510 / 1692 |
+| Fully ready (ms) | 1821 / 1926 | 1853 / 2048 |
+| First playback render (ms) | 1884 / 2143 | 2061 / 2117 |
+| Render calls per second | 53.6 / 47.9 | 59.2 / 58.7 |
+| p95 interval (ms) | 28.0 / 33.0 | 21.8 / 22.3 |
+| Longest interval (ms) | 44 / 123 | 40 / 57 |
+| Intervals over 50 ms | 0 / 28 | 0 / 1 |
+
+The second baseline had a burst of GPU readback waits around 23–29 s.
+This varies between runs. Its full change in long frames cannot be attributed
+to the worker. A separate 64–80 s replay through the bridge measured 58.7
+then 59.7 calls/s. Both had one interval over 50 ms at the start after seeking.
+At 31.9 and 79.9 s, all terrain, road and railway attributes and indices
+matched byte for byte, as did the ice texture. Normalized screenshot RMS
+differences over the viewport were 0.113% and 0.189% at 31.9 s and 0.042%
+at 79.9 s. These comparisons allow for timing differences in the live scene.
+
+One continuous run of the compiled standalone scene submitted 12,063
+playing frames over the declared 204 seconds (about 59.1/s). The playhead
+advances 202.5 s in that time. The 20 s progress samples counted 24 terrain
+changes, with worker results at the sampled handoffs, and 16 intervals over
+50 ms. One occurred between 59.6 and 79.4 s on the playhead and 15 between
+79.4 and 99.3 s. The original harness waited for a timestamp beyond the last
+playing frame, so only those progress samples survived for this run. The
+harness now accepts a natural end and reports the last submitted timestamp.
+
+A second run of the compiled scene from 58 to 102 s yielded 59.7 calls/s,
+21.5 ms p95, 24.2 ms p99. Its two gaps above 50 ms were 82 ms on resuming
+after seeking and 58 ms at 96.924 s. A ground program check took 14 ms
+at 96.908 s. All four rolling replacements in that passage used worker
+results. The burst in the continuous run did not recur, so its cause is
+unresolved. The recording uses a 202.5 s timeline and plays for 204 s.
+
+Restricting the comparisons to the 1000 × 563 picture itself gives 0.135%,
+0.225% and 0.050% RMS respectively. Four further alternating one-second
+startup pairs gave median first drawn frame times of 1642 vs 1596 ms,
+readiness of 2007 vs 1973 ms and first playback render of 2076 vs 2066 ms.
+One optimized launch had a 984 ms shader wait and took 2789 ms to settle.
+Startup remains variable. Two 5 s control pairs on Royan's halos stayed
+near 60 calls/s with no gaps over 50 ms.
+
+Maffliers showed four gaps over 50 ms after and none before across four
+short 5 s pairs. One coincided with a 67 ms GPU buffer read. Two further
+10 s pairs had none on either version, with mean rates of 57.6 and 58.9/s
+respectively. This control has no rolling patch changes. The short-run
+stalls did not reproduce consistently. Geometry and ice checks also agreed
+on both control scenes at 4.9 s.

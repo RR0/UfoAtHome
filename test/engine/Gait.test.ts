@@ -32,6 +32,17 @@ function samples(gait: Gait, fromMs: number, toMs: number, stepMs = 5): GaitOffs
 }
 
 describe("Gait", () => {
+  it("rechecks the coordinates of a drive edited into a walk and back in place", () => {
+    const sighting = walking(25, 30)
+    const end = sighting.observerTrack.allKeyframes[1].pose
+    const latitude = end.lat
+    expect(Gait.of(sighting)).toBeUndefined()
+    end.lat = walking(1.5, 30).observerTrack.allKeyframes[1].pose.lat
+    expect(Gait.of(sighting)?.offsetAt(5000)).toEqual(Gait.of(walking(1.5, 30))!.offsetAt(5000))
+    end.lat = latitude
+    expect(Gait.of(sighting)).toBeUndefined()
+  })
+
   it("is nothing at all for a recording that states no path", () => {
     expect(Gait.of(Sighting.create())).toBeUndefined()
   })

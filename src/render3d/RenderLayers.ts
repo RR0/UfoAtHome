@@ -1,3 +1,5 @@
+import type { Scene } from "three"
+
 /**
  * Every layer of the scene a pass draws on its own, in one place so that no two of them share a number.
  *
@@ -25,3 +27,18 @@ export const RenderLayers = {
   /** The Sun's dazzle alone, drawn onto a picture resampled from the cube (see SceneRenderer.renderDazzleOnResample). */
   dazzle: 8
 } as const
+
+// Three keeps lighting state per scene identity. Drawing an unlit layer between
+// lit views otherwise changes the light count twice and makes every lit material
+// look up its program again. Forward all reads and writes to the live scene,
+// including the current tree batches, matrices, fog and override material.
+const layerViews = new WeakMap<Scene, Scene>()
+
+export function layerView(scene: Scene): Scene {
+  let view = layerViews.get(scene)
+  if (!view) {
+    view = new Proxy(scene, {})
+    layerViews.set(scene, view)
+  }
+  return view
+}

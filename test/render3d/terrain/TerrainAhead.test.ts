@@ -38,6 +38,7 @@ describe("TerrainAhead", () => {
     const ahead = new TerrainAhead(patch, new Mesh(), pending)
     const dispose = vi.fn()
     ahead.discard(dispose)
+    expect(ahead.cancellation.signal.aborted).toBe(true)
     expect(dispose).not.toHaveBeenCalled()
     const result = ground()
     finish(result)

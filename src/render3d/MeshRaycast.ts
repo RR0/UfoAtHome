@@ -28,7 +28,7 @@ interface BuiltTree {
  */
 export class MeshRaycast {
   /** Under this many triangles a tree costs more to build than it saves: three's own test is a short loop. */
-  static readonly MIN_TRIANGLES = 512
+  static readonly MIN_TRIANGLES = 96
 
   private static readonly installed = new WeakSet<Mesh>()
   private static readonly trees = new WeakMap<BufferGeometry, BuiltTree>()

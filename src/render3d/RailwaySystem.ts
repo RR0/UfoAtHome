@@ -142,14 +142,14 @@ export class RailwaySystem {
   fitGround(patch: Mesh): void {
     for (const _ of this.fitGroundInSteps(patch)) { /* Synchronous callers. */ }
   }
-  *fitGroundInSteps(patch: Mesh): Generator<void> {
+  *fitGroundInSteps(patch: Mesh, prepared?: BufferGeometry): Generator<void> {
     const rim = this.group.children.find(child => child.name === "railways bank rims") as Mesh | undefined
     if (rim) {
-      RailwayCuttings.copyGroundAppearance(patch, rim.geometry)
+      if (!prepared) RailwayCuttings.copyGroundAppearance(patch, rim.geometry)
       rim.material = patch.material
     }
     for (const child of this.group.children) if (child instanceof Mesh) TerrainCoverage.fit(child, patch, child !== rim)
-    yield* RailwayCuttings.applyInSteps(patch, this.formations)
+    yield* RailwayCuttings.applyInSteps(patch, this.formations, prepared)
     const near = NearRelief.of(patch)
     if (near) yield* RailwayCuttings.applyInSteps(near.mesh, this.formations)
   }
@@ -349,26 +349,47 @@ export class RailwaySystem {
       this.drawn++
       yield
     }
-    const meshes: [Batch, Material, string, boolean][] = [
-      [batches.ballast, this.ballastMaterial, "ballast", false],
-      [batches.earth, this.earthMaterial, "embankments", false],
-      [batches.rim, this.earthMaterial, "bank rims", false],
-      [batches.deck, this.deckMaterial, "decks", true],
-      [batches.concrete, this.concreteSleepers, "sleepers", false],
-      [batches.wood, this.woodSleepers, "sleepers wood", false],
-      [batches.rust, this.rustMaterial, "rails", false],
-      [batches.head, this.headMaterial, "rail heads", false],
-      [batches.steel, this.steelMaterial, "catenary masts", true],
-      [batches.wire, this.wireMaterial, "catenary wires", false]
-    ]
-    for (const [batch, material, name, casts] of meshes) {
-      const mesh = RailwaySystem.meshOf(batch, material)
+    for (const [key, material, name, casts] of this.parts()) {
+      const mesh = RailwaySystem.meshOf(batches[key], material)
       if (!mesh) continue
-      mesh.name = `railways ${name}`
-      mesh.castShadow = casts
-      mesh.receiveShadow = true
-      this.group.add(mesh)
+      this.addPart(mesh, name, casts)
       yield
+    }
+  }
+
+  private parts() {
+    return [
+      ["ballast", this.ballastMaterial, "ballast", false],
+      ["earth", this.earthMaterial, "embankments", false],
+      ["rim", this.earthMaterial, "bank rims", false],
+      ["deck", this.deckMaterial, "decks", true],
+      ["concrete", this.concreteSleepers, "sleepers", false],
+      ["wood", this.woodSleepers, "sleepers wood", false],
+      ["rust", this.rustMaterial, "rails", false],
+      ["head", this.headMaterial, "rail heads", false],
+      ["steel", this.steelMaterial, "catenary masts", true],
+      ["wire", this.wireMaterial, "catenary wires", false],
+    ] as const
+  }
+
+  private addPart(mesh: Mesh, name: string, casts: boolean): void {
+    mesh.name = `railways ${name}`
+    mesh.castShadow = casts
+    mesh.receiveShadow = true
+    this.group.add(mesh)
+  }
+
+  /** Centre lines are needed for picking even when a worker built the geometry. */
+  get centres() { return this.laid }
+
+  adopt(centres: RailwaySystem["centres"], formations: RailwayFormation[], parts: Map<string, BufferGeometry>): void {
+    this.clear()
+    this.laid = centres
+    this.drawn = centres.length
+    this.formations.push(...formations)
+    for (const [, material, name, casts] of this.parts()) {
+      const geometry = parts.get(`railways ${name}`)
+      if (geometry) this.addPart(new Mesh(geometry, material), name, casts)
     }
   }
 

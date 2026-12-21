@@ -169,13 +169,35 @@ export class Gait {
    * The gait implied by a recording's own observer track, or undefined when the recording states no
    * path to walk along — one point, or none, which is most recordings.
    *
-   * Built fresh by every caller that needs it rather than cached on the sighting: the editor mutates
-   * a recording's keyframes in place, so anything keyed on the sighting's identity would keep
-   * handing out the walk from before the edit. It is a few dozen keyframes of arithmetic.
+   * Check the actual coordinates and times on every call. Editors can mutate a
+   * pose in place. The instrument may also change independently of the walk.
    */
   static of(sighting: Sighting, tMs = 0): Gait | undefined {
-    const path = ObserverPath.of(sighting)
-    if (!path || path.points.length < 2) return undefined
+    const track = sighting.observerTrack
+    if (track.allKeyframes.length < 2) return undefined
+    let cached = Gait.walks.get(track)
+    if (!cached || !Gait.matches(cached.path, sighting)) {
+      const path = ObserverPath.of(sighting)
+      if (!path || path.points.length < 2) return undefined
+      cached = { path, stretches: Gait.stretchesOf(path) }
+      Gait.walks.set(track, cached)
+    }
+    return cached.stretches && new Gait(cached.stretches, 1 - (sighting.instrumentAt(tMs).stabilization ?? 0))
+  }
+
+  private static readonly walks = new WeakMap<Sighting["observerTrack"], { path: ObserverPath, stretches?: GaitStretch[] }>()
+
+  private static matches(path: ObserverPath, sighting: Sighting): boolean {
+    let i = 0
+    for (const { t, pose } of sighting.observerTrack.allKeyframes) {
+      if (pose.lat === undefined || pose.lng === undefined) continue
+      const point = path.points[i++]
+      if (!point || t !== point.t || pose.lat !== point.lat || pose.lng !== point.lng) return false
+    }
+    return i === path.points.length
+  }
+
+  private static stretchesOf(path: ObserverPath): GaitStretch[] | undefined {
     const stretches: GaitStretch[] = []
     let stepsBefore = 0
     for (let index = 1; index < path.points.length; index++) {
@@ -212,7 +234,7 @@ export class Gait {
       stretches[index].rampsOut = next === undefined || next.stepHz === 0
     }
     if (!stretches.some(stretch => stretch.stepHz > 0)) return undefined
-    return new Gait(stretches, 1 - (sighting.instrumentAt(tMs).stabilization ?? 0))
+    return stretches
   }
 
   /**

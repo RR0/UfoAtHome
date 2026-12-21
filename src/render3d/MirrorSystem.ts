@@ -1,3 +1,4 @@
+import { layerView } from "./RenderLayers.js"
 import {
   BufferGeometry, HalfFloatType, Raycaster, LinearFilter, Material, Matrix3, Matrix4, Mesh, Object3D, PerspectiveCamera, Plane, Scene, ShaderMaterial, Vector3,
   Vector4, WebGLRenderTarget, WebGLRenderer
@@ -213,7 +214,7 @@ export class MirrorSystem {
     renderer.autoClear = false
     for (const layer of afterLayers) {
       view.layers.set(layer)
-      renderer.render(scene, view)
+      renderer.render(layerView(scene), view)
     }
     view.layers.set(0)
     renderer.setRenderTarget(previousTarget)

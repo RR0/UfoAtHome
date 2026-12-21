@@ -1,3 +1,7 @@
+import { geometryData, geometryOf, prepareRailways } from "../../src/render3d/RailwayPreparation.js"
+import { RailwaySystem } from "../../src/render3d/RailwaySystem.js"
+import { heightGridOf } from "../../src/render3d/terrain/HeightGrid.js"
+import { localMetersToGeo } from "../../src/render3d/terrain/GeoProjection.js"
 import { bufferChecksum } from "./bufferChecksum.js"
 import { BufferAttribute, BufferGeometry, Mesh, Raycaster, Vector3 } from "three"
 import { describe, expect, it } from "vitest"
@@ -24,6 +28,44 @@ const formation: RailwayFormation = { halfWidthM: 4, centre: [
 ] }
 
 describe("RailwayCuttings", () => {
+  it("preserves geometry, picking, heights and refits across the rolling worker boundary", () => {
+    const a = ground(), b = ground()
+    const point = (x: number, z: number) => localMetersToGeo(x, z, 49, 2)
+    const lines = [{ id: "track", level: 0, tracks: 2, kind: "rail" as const, gaugeMm: 1435,
+      electrification: "overhead" as const, points: [point(-38, -7), point(38, 5)] }]
+    const roads = [{ id: "bridge", widthM: 6, surface: "paved" as const, points: [point(0, -30), point(0, 30)] }]
+    const direct = new RailwaySystem()
+    direct.setGroundSpacing(5, -40, -40)
+    direct.setCrossingRoads(roads, 49, 2)
+    direct.set(lines, 49, 2, heightGridOf(a.geometry.getAttribute("position"), 0).sample, 40)
+    direct.fitGround(a)
+    const source = b.geometry
+    const request = { ground: geometryData(source), lines, roads, lat: 49, lng: 2, reach: 40, spacing: 5 }
+    const result = structuredClone(prepareRailways(structuredClone(request)))
+    expect(result.cut).toBeDefined()
+    const copied = new RailwaySystem()
+    copied.adopt(result.centres, result.formations, new Map(result.parts.map(([name, part]) => [name, geometryOf(part)])))
+    for (const _ of copied.fitGroundInSteps(b, geometryOf(result.cut!))) expect(b.geometry).toBe(source)
+    const buffers = (mesh: Mesh) => {
+      const geometry = mesh.geometry
+      if (!geometry.boundingSphere) geometry.computeBoundingSphere()
+      return {
+        bounds: geometry.boundingSphere,
+        indices: bufferChecksum(geometry.index!.array),
+        attributes: Object.entries(geometry.attributes).map(([name, a]) => [name, a.itemSize, bufferChecksum(a.array)])
+      }
+    }
+    expect(buffers(b)).toEqual(buffers(a))
+    const parts = (system: RailwaySystem) => system.group.children.map(o => [o.name, o.castShadow, buffers(o as Mesh)])
+    expect(parts(copied)).toEqual(parts(direct))
+    expect(copied.lineAt(0, -1)).toEqual(lines[0])
+    for (let x = -30; x <= 30; x++) expect(copied.groundAt(b, x, 0, 2)).toBe(direct.groundAt(a, x, 0, 2))
+    copied.restoreGround(b)
+    expect(b.geometry).toBe(source)
+    copied.fitGround(b)
+    expect(buffers(b)).toEqual(buffers(a))
+  })
+
   it("slices the work inside a single coarse face crossed by many track segments", () => {
     const geometry = new BufferGeometry()
     geometry.setAttribute("position", new BufferAttribute(new Float32Array([-500, 2, 100, 500, 2, 100, 0, 2, -500]), 3))

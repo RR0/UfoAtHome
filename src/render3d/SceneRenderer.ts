@@ -217,7 +217,8 @@ import { SourceDiffraction } from "./SourceDiffraction.js"
 import { Reflections } from "./Reflections.js"
 import { Photometry } from "./Photometry.js"
 import { MeshRaycast } from "./MeshRaycast.js"
-import { RenderLayers } from "./RenderLayers.js"
+import { heightGridOf } from "./terrain/HeightGrid.js"
+import { layerView, RenderLayers } from "./RenderLayers.js"
 
 /** Plain field-by-field comparison — see setWeather's own doc comment on why reference equality
  * stopped being enough once weather started being resolved fresh every tick from a keyframe
@@ -1895,10 +1896,23 @@ export class SceneRenderer {
         const system = new RailwaySystem()
         const lattice = RailwayCuttings.sourcePosition(mesh)
         system.setGroundSpacing(spacing, lattice.getX(0), lattice.getZ(0), NearRelief.of(mesh))
-        system.setCrossingRoads(ahead.roads?.ways ?? this.roadWays?.ways ?? [], lat, lng)
+        const crossings = ahead.roads?.ways ?? this.roadWays?.ways ?? []
+        system.setCrossingRoads(crossings, lat, lng)
         try {
-          if (!await ahead.run(system.layInSteps(shown, lat, lng, at, reach))) return
-          if (!await ahead.run(system.fitGroundInSteps(mesh), 8)) return
+          // RollingTerrain.join excludes fine windows. This detached lattice
+          // has no previous cuttings and can be sampled independently.
+          const signal = ahead.cancellation.signal
+          const prepared = shown.length && typeof Worker !== "undefined"
+            ? await import("./PrepareRailwaysAhead.js").then(({ prepareRailwaysAhead }) =>
+              prepareRailwaysAhead(system, mesh, { lines: shown, roads: crossings, lat, lng, reach, spacing }, signal)).catch(() => undefined)
+            : undefined
+          if (signal.aborted) return
+          if (prepared) {
+            if (!await ahead.run(prepared, 2)) return
+          } else {
+            if (!await ahead.run(system.layInSteps(shown, lat, lng, at, reach))) return
+            if (!await ahead.run(system.fitGroundInSteps(mesh), 8)) return
+          }
           ahead.rails = { system, lines }
         } finally {
           if (!ahead.rails) system.dispose()
@@ -4360,7 +4374,7 @@ export class SceneRenderer {
     const version = "version" in position ? position.version : position.data.version
     let grid = this.heightGrid
     if (!grid || grid.position !== position || grid.version !== version) {
-      grid = SceneRenderer.heightGridOf(position, version)
+      grid = heightGridOf(position, version)
       // The ground drawn finer round its centre, where this patch has it.
       const near = NearRelief.of(mesh)
       if (near) {
@@ -4373,43 +4387,7 @@ export class SceneRenderer {
   }
 
   // A footprint can sample the same lattice hundreds of times. Cache the bounds, never heights.
-  private heightGrid?: ReturnType<typeof SceneRenderer.heightGridOf>
-
-  private static heightGridOf(position: ReturnType<BufferGeometry["getAttribute"]>, version: number) {
-    const side = Math.round(Math.sqrt(position.count))
-    if (side < 2 || side * side !== position.count) return { position, version, sample: () => DECOR_GROUND_Y }
-    // The grid runs west to east along a row and north to south down the columns (see
-    // TerrainMeshBuilder), so its own two extreme vertices give the whole mapping.
-    const west = position.getX(0)
-    const east = position.getX(side - 1)
-    const north = position.getZ(0)
-    const south = position.getZ((side - 1) * side)
-    const sample = (x: number, z: number) => {
-      // Clamped to the patch rather than refused outside it. The refusal was harmless while the whole
-      // world sat at zero and it stopped being so the moment the ground carried a real height: on
-      // Zamora's drive the mesa climbs thirty-two metres, and a shack half a kilometre past the
-      // patch's edge would have been dropped thirty-two metres into the air below him. The nearest
-      // ground the patch actually holds is the best answer available, and it is continuous.
-      const col = clamp(((x - west) / (east - west)) * (side - 1), 0, side - 1)
-      const row = clamp(((z - north) / (south - north)) * (side - 1), 0, side - 1)
-      if (!Number.isFinite(col) || !Number.isFinite(row)) return DECOR_GROUND_Y
-      const col0 = Math.min(Math.floor(col), side - 2)
-      const row0 = Math.min(Math.floor(row), side - 2)
-      const fx = col - col0
-      const fz = row - row0
-      // Same diagonal as TerrainMeshBuilder. Read only the three corners of the hit triangle.
-      const i = row0 * side + col0
-      const b = position.getY(i + 1)
-      const c = position.getY(i + side)
-      if (fx + fz <= 1) {
-        const a = position.getY(i)
-        return a + (b - a) * fx + (c - a) * fz
-      }
-      const d = position.getY(i + side + 1)
-      return d + (c - d) * (1 - fx) + (b - d) * (1 - fz)
-    }
-    return { position, version, sample }
-  }
+  private heightGrid?: ReturnType<typeof heightGridOf>
 
   /** The highest local ground under the whole footprint of a decor object.
    *
@@ -7377,7 +7355,7 @@ export class SceneRenderer {
     this.renderer.autoClear = false
     this.renderer.shadowMap.autoUpdate = false
     camera.layers.set(HUD_LAYER)
-    this.renderer.render(this.scene, camera)
+    this.renderer.render(layerView(this.scene), camera)
     camera.layers.set(0)
     this.renderer.autoClear = autoClear
     this.renderer.shadowMap.autoUpdate = shadows
@@ -7405,7 +7383,7 @@ export class SceneRenderer {
     this.renderer.shadowMap.autoUpdate = false
     camera.layers.set(BODY_OVER_LAYER)
     this.scene.overrideMaterial = this.bodyCutOutMaterial
-    this.renderer.render(this.scene, camera)
+    this.renderer.render(layerView(this.scene), camera)
     this.scene.overrideMaterial = null
     camera.layers.set(0)
     this.renderer.autoClear = autoClear
@@ -7436,7 +7414,7 @@ export class SceneRenderer {
     this.renderer.autoClear = false
     this.renderer.shadowMap.autoUpdate = false
     camera.layers.set(this.references.layer)
-    this.renderer.render(this.scene, camera)
+    this.renderer.render(layerView(this.scene), camera)
     camera.layers.set(0)
     this.renderer.autoClear = autoClear
     this.renderer.shadowMap.autoUpdate = shadows
@@ -7563,11 +7541,11 @@ export class SceneRenderer {
     if (occluders > 0) {
       camera.layers.set(DECOR_DEPTH_LAYER)
       this.scene.overrideMaterial = this.decorDepthMaterial
-      this.renderer.render(this.scene, camera)
+      this.renderer.render(layerView(this.scene), camera)
       this.scene.overrideMaterial = null
     }
     camera.layers.set(PHENOMENON_LAYER)
-    this.renderer.render(this.scene, camera)
+    this.renderer.render(layerView(this.scene), camera)
     // The decor's depth was there to hide the phenomena, and nothing else: left, it was the distance the lens blurred everything laid over
     // the scene by (see DepthOfFieldPass), a film as much as a phenomenon. A cabin round the eye covers every pixel, a metre away, and the
     // Concorde's film came out as blurred as a thing a metre from the lens. So the depth is the phenomena's own again: cleared, and theirs
@@ -7577,7 +7555,7 @@ export class SceneRenderer {
       const colour = this.renderer.state.buffers.color
       colour.setMask(false)
       colour.setLocked(true)
-      this.renderer.render(this.scene, camera)
+      this.renderer.render(layerView(this.scene), camera)
       colour.setLocked(false)
       colour.setMask(true)
     }

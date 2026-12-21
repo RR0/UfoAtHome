@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
-import { Layers } from "three"
-import { RenderLayers } from "../../src/render3d/RenderLayers.js"
+import { Layers, Mesh, MeshBasicMaterial, Scene } from "three"
+import { layerView, RenderLayers } from "../../src/render3d/RenderLayers.js"
 import { BODY_OVER_LAYER } from "../../src/render3d/BodySystem.js"
 import { PHENOMENON_LAYER } from "../../src/render3d/PhenomenonSystem.js"
 import { REFERENCE_LAYER } from "../../src/render3d/ReferenceSystem.js"
@@ -8,6 +8,24 @@ import { PointLayerPass } from "../../src/render3d/PointLayerPass.js"
 
 describe("RenderLayers", () => {
   const layers = Object.entries(RenderLayers)
+
+  it("isolates lighting state while sharing live objects, transforms and overrides", () => {
+    const scene = new Scene()
+    const view = layerView(scene)
+    expect(view).not.toBe(scene)
+    expect(layerView(scene)).toBe(view)
+    const mesh = new Mesh(undefined, new MeshBasicMaterial())
+    scene.add(mesh)
+    scene.overrideMaterial = mesh.material
+    scene.position.x = 2
+    view.updateMatrixWorld()
+    expect(view.children[0]).toBe(mesh)
+    expect(mesh.parent).toBe(scene)
+    expect(mesh.matrixWorld.elements[12]).toBe(2)
+    expect(view.overrideMaterial).toBe(mesh.material)
+    scene.remove(mesh)
+    expect(view.children).toHaveLength(0)
+  })
 
   it("gives each pass a layer of its own, never the scene's", () => {
     const numbers = layers.map(([, layer]) => layer)

@@ -4,7 +4,7 @@ import type { Mesh } from "three"
 export interface RailwayFormation {
   centre: { x: number, y: number, z: number, covered: boolean }[]
   /** Non-indexed ballast and earth triangles, in the same frame as the bed. */
-  surface?: number[]
+  surface?: number[] | Float64Array
   halfWidthM: number
 }
 type Point = { x: number, y: number, z: number }
@@ -81,7 +81,7 @@ export class RailwayCuttings {
   }
 
   /** Build off screen in bounded slices. The old relief remains installed until the final step. */
-  static *applyInSteps(patch: Mesh, formations: readonly RailwayFormation[]): Generator<void> {
+  static *applyInSteps(patch: Mesh, formations: readonly RailwayFormation[], prepared?: BufferGeometry): Generator<void> {
     if (!formations.length) { this.restore(patch); return }
     let state = this.cuts.get(patch)
     if (!state) {
@@ -138,6 +138,19 @@ export class RailwayCuttings {
       }
     }
     if (!cuts.length) { this.restore(patch); return }
+    const source = state.source
+    const geometry = prepared ?? (yield* this.clipInSteps(source, cuts))
+    // Only the generated geometry is installed. Restore disposes it; destroying the active patch
+    // also disposes the retained source geometry.
+    geometry.addEventListener("dispose", () => { if (patch.geometry === geometry) source.dispose() })
+    this.restore(patch)
+    patch.geometry = geometry
+    state.bins = bins
+    state.shown = true
+    this.cuts.set(patch, state)
+  }
+
+  private static *clipInSteps(source: BufferGeometry, cuts: Cut[]): Generator<void, BufferGeometry> {
     // A wide patch can put thousands of ballast faces in a single terrain triangle.
     // Keep neighbouring faces together in formation order. Once a piece of terrain
     // misses a whole stretch of track, no later cut can make it intersect that stretch.
@@ -183,7 +196,7 @@ export class RailwayCuttings {
       }
       return result
     }
-    const source = state.source, position = source.getAttribute("position"), index = source.index
+    const position = source.getAttribute("position"), index = source.index
     const attributes = Object.entries(source.attributes)
     const output = new Map<string, number[]>()
     // Keep the original lattice and every attribute. Copy it in slices so a
@@ -231,14 +244,7 @@ export class RailwayCuttings {
     for (const [name, attribute] of attributes) geometry.setAttribute(name,
       new BufferAttribute(new Float32Array(output.get(name)!), attribute.itemSize))
     geometry.setIndex(outputIndices)
-    // Only the generated geometry is installed. Restore disposes it; destroying the active patch
-    // also disposes the retained source geometry.
-    geometry.addEventListener("dispose", () => { if (patch.geometry === geometry) source.dispose() })
-    this.restore(patch)
-    patch.geometry = geometry
-    state.bins = bins
-    state.shown = true
-    this.cuts.set(patch, state)
+    return geometry
   }
 
   private static treeOf(shapes: Cut[], next?: CutTree): CutTree {

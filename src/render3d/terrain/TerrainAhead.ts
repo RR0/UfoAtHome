@@ -16,6 +16,7 @@ export class TerrainAhead {
   private frame?: number
   private resume?: (active: boolean) => void
   private active = true
+  readonly cancellation = new AbortController()
 
   constructor(readonly patch: SnapshotPatch, readonly base: Mesh, readonly ground: Promise<TerrainBuildResult>) {}
 
@@ -50,6 +51,7 @@ export class TerrainAhead {
   /** Stop building. On a hit the renderer takes ownership of all completed parts. */
   stop(): void {
     this.active = false
+    this.cancellation.abort()
     if (this.frame !== undefined) cancelAnimationFrame(this.frame)
     this.resume?.(false)
     this.resume = undefined

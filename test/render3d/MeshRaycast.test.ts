@@ -89,6 +89,18 @@ describe("raycasting a mesh through a tree of its triangles", () => {
     expect(second[0].distance).toBeCloseTo(11, 2)
   })
 
+  it("keeps every hit through a cabin panel below the old 512 triangle threshold", () => {
+    const mesh = new Mesh(new SphereGeometry(2, 16, 12), new MeshBasicMaterial({ side: DoubleSide }))
+    const vertex = vi.spyOn(mesh, "getVertexPosition")
+    for (const ray of lines()) {
+      const expected = plainHits(mesh, ray)
+      vertex.mockClear()
+      const hits = ray.intersectObject(mesh)
+      expect(vertex).not.toHaveBeenCalled()
+      expect(hits.map(hit => hit.distance)).toEqual(expected.map(hit => expect.closeTo(hit.distance, 6)))
+    }
+  })
+
   it("leaves a small mesh, and one the line does not come near, to three", () => {
     const box = new Mesh(new BoxGeometry(1, 1, 1), new MeshBasicMaterial())
     box.updateMatrixWorld(true)

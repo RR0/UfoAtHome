@@ -18,7 +18,7 @@ import {
 import { PointSources } from "./PointSources.js"
 import { SkyRibbons } from "./SkyRibbons.js"
 import { EquidistantProjectionPass } from "./EquidistantProjectionPass.js"
-import { RenderLayers } from "./RenderLayers.js"
+import { layerView, RenderLayers } from "./RenderLayers.js"
 import { PictureMapping, type ResampledKind } from "./PictureMapping.js"
 
 /** What the layer needs to know about the scene it draws for. */
@@ -181,7 +181,7 @@ export class PointLayerPass {
     // against: a cloud deck behind a hill is behind it.
     camera.layers.set(PointLayerPass.OCCLUDER_LAYER)
     scene.overrideMaterial = this.foreground
-    renderer.render(scene, camera)
+    renderer.render(layerView(scene), camera)
     scene.overrideMaterial = null
     // The decks over it, as themselves: only their alpha is read.
     camera.layers.set(PointLayerPass.CLOUD_LAYER)
@@ -189,7 +189,7 @@ export class PointLayerPass {
     const auto = scene.matrixWorldAutoUpdate
     try {
       scene.matrixWorldAutoUpdate = false
-      renderer.render(scene, camera)
+      renderer.render(layerView(scene), camera)
     } finally {
       scene.matrixWorldAutoUpdate = auto
       camera.layers.set(0)
