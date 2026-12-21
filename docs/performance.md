@@ -2208,3 +2208,76 @@ unchanged. This report is the only published change. A camera-independent
 engineering task; these tests do not establish its impossibility or
 its cost. Replacing the ground map with a voxel volume alone would not
 remove the measured cost of per-fragment ray integration.
+
+## Preintegrated cloud correction per camera
+
+A prototype cached a separate all-direction correction atlas for each
+camera object and reused it across that camera's surface passes.
+The renderer intercepted fogged view draws, covering the main camera,
+virtual mirror camera and reflection cube cameras. A frame serial
+invalidated cached values on the next main-view render. Offscreen
+rebuilds restored the previous render target, cube face and mip level.
+The field used the actual camera's world position while sampling the
+same world-anchored cloud-transmission map. Each surface needed two
+atlas fetches, with no GPU readback in playback.
+
+The same-camera texture was reused on repeat calls and distinct camera
+objects received distinct render targets in a controlled GPU check.
+On a five-second Silly-le-Long run, instrumentation reported nine
+allocated camera targets, 884 field-build requests and 636 cache hits,
+including setup. These counts establish actual use and reuse; they
+are not isolated steady-state GPU timings.
+
+The 129 × 65 angular grid was tried with 16 and 64 distance knots up
+to 1.8 km. Sixteen midpoint path intervals integrated the direct-only
+spectral terms and left the existing diffuse contribution unchanged.
+The half-cell interpolation check from the shared-field experiment,
+using 128 path intervals for the compared values, yielded:
+
+| Distances | RGBA32F bytes per camera | Total for nine allocated targets | Correction-relative interpolation L2 error |
+| --- | --- | --- | --- |
+| 16 | 2,146,560 | 19,319,040 | 2.855% |
+| 64 | 8,586,240 | 77,276,160 | 1.214% |
+
+The 16-versus-128 interval convergence errors at the stored field
+points were 1.087% and 1.195% respectively, relative to the correction
+alone. These are self-convergence checks sharing the engine's spectral
+terms and ground-shadow approximation, not errors of the complete
+image or independent physical validation.
+
+Chrome for Testing 161.0.8219.4 on Apple M3 Pro ran each measurement
+sequentially at 1000 × 800 CSS pixels, DPR 2 and fixed ratio 1.5
+(1500 × 844 drawing buffer). Silly-le-Long ran at 79–84 s with visible
+controls, 394 decor objects, 397 ways and loaded terrain.
+
+| Variant / pair | Baseline / candidate submissions/s | Baseline / candidate p99, ms |
+| --- | --- | --- |
+| 16 distances | 59.60 / 59.72 | 23.40 / 24.90 |
+| 64 distances, first candidate use | 58.89 / 57.82 | 33.00 / 34.00 |
+| 64 distances, warm | 58.59 / 58.89 | 32.60 / 33.70 |
+
+No interval exceeded 50 ms, page error or invalid WebGL operation was
+recorded in those comparisons. Eye copies took at most 0.1 ms. The
+first 64-distance candidate became ready in 9683 ms, versus 1592 ms
+for its baseline; the warm comparison was 1581 versus 1636 ms.
+First-use timings include program compilation and all preparation.
+They do not isolate a single compiler or atlas pass.
+
+The short comparisons do not demonstrate a sustained frame-rate
+regression, and per-camera caching resolves reuse of a main-eye
+integration from displaced origins. They also do not demonstrate the
+combined no-loss requirement. The denser field uses about 77 MB for
+nine targets, still interpolates the correction with measurable error
+and introduces first-use work. The prototype also inherited a 1.8 km
+distance clamp and below-cloud ground-map approximation, with no
+validated continuation for longer rays or cloud interiors. Spectral
+path terms retain their original reference-altitude approximation;
+per-camera atlases alone do not validate large camera height changes.
+Temporal edge stability and long playback were not established.
+
+TypeScript, existing clear-air spectral and ground-shadow GPU checks
+passed. The production prototypes were removed. Runtime rendering
+remains unchanged and only this report is published. A smaller field
+with adaptive spatial/distance resolution or validated error-driven
+refinement remains a possible approach, with accuracy, first-use cost
+and total per-camera memory still to be demonstrated.
