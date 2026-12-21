@@ -2281,3 +2281,77 @@ remains unchanged and only this report is published. A smaller field
 with adaptive spatial/distance resolution or validated error-driven
 refinement remains a possible approach, with accuracy, first-use cost
 and total per-camera memory still to be demonstrated.
+
+## Reducing per-camera atlas memory, interpolation and first-use cost
+
+A further prototype grouped camera fields by exactly equal world-space
+origin within the same frame. All-direction fields do not depend on camera
+orientation, so cube faces at an identical origin can share one target.
+Different origins retained separate fields. Old-frame origin keys were
+cleared to avoid an unbounded cache as the observer moves. This is exact
+origin sharing, with no snapping of camera positions or stale cloud data.
+
+A five-second Silly-le-Long run allocated four camera targets instead
+of the previous nine. Instrumentation recorded 743 build requests and
+749 cache hits including preparation. At 129 azimuth samples, 65
+elevations and 64 distances, signed log2(1+absolute radiance) in RGBA16F
+halved each target to 4,293,120 bytes. Four targets totalled 17,172,480
+bytes versus the previous nine RGBA32F targets' 77,276,160 bytes.
+Allocator overhead, shadow maps and unchanged clear-air tables are not
+included in those totals. Distinct test-camera targets and same-camera
+texture reuse were checked.
+
+Signed logarithmic values were decoded to linear radiance before
+bilinear interpolation using explicit texel fetches. Interpolating the
+encoded values directly would bias light transport. This added lookup
+and decoding work on surfaces. The logarithm retained range but its
+quantization error has not been independently bounded for every scene.
+
+GPU self-convergence checks reused the isolated-cloud setup and
+half-cell direction/distance comparisons from the preceding experiments.
+Errors below are relative to the correction alone after decoding to
+linear radiance.
+
+| Variant | 16-versus-128 path intervals | Half-cell interpolation |
+| --- | --- | --- |
+| 129 × 65 angles, square distance knots, compact storage | 1.217% | 1.222% |
+| Same count, distances concentrated at both ends | 1.528% | 1.247% |
+| 129 × 129 angles, square distance knots | 1.214% | 1.044% |
+
+The different distance mapping was not retained because it worsened
+these errors. Doubling elevations makes each compact target 8,520,192
+bytes, or 34,080,768 bytes for four. It reduces interpolation error
+modestly. With 32 path intervals, path convergence improved to 0.362%
+on that denser grid; interpolation remained 1.044%. These tests share
+spectral and shadow-map assumptions, so they do not establish an
+independent physical accuracy bound or validate all camera positions.
+
+The fixed integration loop was replaced by a uniform-bounded loop to
+test whether less compile-time expansion reduces first-use work.
+This did not remove the long first-use load. Moving compilation under
+a loader would change when it occurs, but would not itself demonstrate
+a reduced total first-load cost; no such improvement is claimed.
+
+Sequential Chrome for Testing 161.0.8219.4 / Apple M3 Pro checks used
+the same Silly-le-Long 79–84 s segment, visible controls, 1000 × 800
+CSS viewport, DPR 2, ratio fixed at 1.5 and 1500 × 844 drawing buffer.
+
+| Variant | Baseline / candidate submissions/s | Baseline / candidate p99, ms | Baseline / candidate ready time, ms |
+| --- | --- | --- | --- |
+| Compact 129 × 65, 16 intervals | 59.11 / 58.47 | 26.6 / 31.2 | 1732 / 10519 |
+| Compact 129 × 129, 32 intervals | 46.78 / 27.07 | 41.5 / 66.9 | 1587 / 10152 |
+
+The second comparison ran in degraded conditions for the baseline too,
+so it is not a clean estimate of normal production performance. It
+provides no evidence that the larger candidate is free of a regression.
+Its candidate recorded twenty intervals over 50 ms versus one in the
+baseline. Eye copies still took at most 0.1 ms. Neither comparison
+reported a page error or invalid WebGL operation. TypeScript passed.
+
+Memory reduction is demonstrated in this scene. The tested variants
+do not jointly establish unchanged image quality, unchanged playback
+performance and reduced first-use latency. Production source was
+restored and only these measurements are published. Shader warmup,
+adaptive distance refinement and bounded linear-light quantization
+remain to be validated; the renderer has not adopted an approximation
+whose quality and cost are still unresolved.
