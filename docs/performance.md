@@ -2008,3 +2008,63 @@ No production correction is enabled. No GPU playback-performance claim
 is made for the diagnostic's CPU sampling trials. Demonstrating a
 quality-preserving implementation at unchanged frame cost remains open.
 The diagnostic and illustration do not run during normal playback.
+
+## Trial separating direct aerial radiance from diffuse light
+
+A production-shader prototype was tested against ea8b1be7. It retained
+the original combined celestial radiance tile and added two equal-sized
+tiles containing only direct Rayleigh and aerosol radiance, separately
+for Sun and Moon. The existing multiple-scattering contribution was
+unchanged. This reused the original 15-wavelength spectral integration,
+phase functions and distance knots.
+
+For the source selected by the ground-shadow map, eight viewing-path
+intervals differenced cumulative direct radiance, multiplied by the
+actual RGB path loss, before weighting each interval by cloud transmission
+at its midpoint. Only the difference from eye-weighted direct light was
+added. This preserved the existing diffuse/cloud-illumination blend.
+Outside the ground map's spatial and below-deck validity range, the
+correction faded back to eye transmission. The prototype did not add
+a GPU readback or lower rendering resolution.
+
+This is still an approximation. Differencing interpolated cumulative
+radiance can amplify interpolation errors. Eight intervals do not resolve
+every shadow edge. The current ground map is not a general 3D cloud
+field. The clear-air spectral and ground-shadow GPU checks passed, and
+TypeScript passed, but those checks do not establish the full corrected
+path's accuracy. No claim of complete scientific validation is made.
+
+Four sequential alternating comparisons in Chrome for Testing
+161.0.8219.4 on Apple M3 Pro used Silly-le-Long at 79–84 s, visible
+playback controls, DPR 2, ratio fixed at 1.5, 1000 × 800 CSS pixels
+and the same 1500 × 844 buffer. Each version retained 394 decor objects,
+397 ways and loaded terrain. No page errors or invalid WebGL operations
+were recorded.
+
+| Measurement | Baseline | Separated direct-light prototype |
+| --- | --- | --- |
+| Mean submitted renders/s | 60.14 | 56.82 |
+| Mean p95 interval, ms | 20.15 | 27.35 |
+| Mean p99 interval, ms | 21.60 | 32.75 |
+| Largest interval, ms | 25.7 | 41.5 |
+| Intervals above 25 ms | 1 | 64 |
+| Intervals above 50 ms | 0 | 0 |
+| Eye-copy maximum, ms | 0.1 | 0.1 |
+
+The first candidate's ready time was 7389 ms, versus 1234 ms for its
+baseline. Its first-use compilation contributed to that difference.
+Subsequent candidate ready times ranged from 1184 to 1251 ms. The
+warm candidate still had long frames, including a run at 56.43
+submissions/s, p99 35.7 ms and maximum 41.5 ms. Thus cold compilation
+alone does not explain the regression. The final angular atlas grew
+from 11,194,000 to 33,582,000 bytes, excluding the unchanged intermediate
+spectral table. Additional atlas fetches and per-fragment integration
+were required for every fogged surface, including offscreen views.
+
+The prototype was removed from active source because it fails the
+unchanged-performance requirement. The production renderer remains at
+ea8b1be7 behavior. A subsequent approach should evaluate the spatial
+correction in a shared low-resolution directional/distance field, leaving
+surface draws at a small fixed lookup count. Its accuracy, source
+separation, invalidation with moving clouds and total GPU cost still
+need measurement. This is a proposed direction, not a validated solution.
