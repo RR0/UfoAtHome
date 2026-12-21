@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { AerialPerspective } from "../../../src/engine/atmosphere/AerialPerspective.js"
 import { AtmosphereProfile } from "../../../src/engine/atmosphere/AtmosphereProfile.js"
 import { SkyScattering } from "../../../src/engine/atmosphere/SkyScattering.js"
 import { VisibleSpectrum } from "../../../src/engine/atmosphere/Spectrum.js"
@@ -176,4 +177,31 @@ describe("the Monte Carlo reference", () => {
       expect(Math.abs(y / (x + y + z) - skyCase.chromaticity[1]), skyCase.name).toBeLessThan(0.015)
     }
    }, TABLE_BUILD_TIMEOUT_MS)
+})
+
+describe("directional airlight", () => {
+  it("preserves the angular mean and resolves a low Sun between azimuth samples", () => {
+    // Independent spectral integrations every quarter degree, including
+    // forward scattering centred halfway between two samples.
+    const sky = new SkyScattering(new AtmosphereProfile({ aerosolOpticalDepth: 0.14 }))
+    const count = AerialPerspective.AZIMUTHS
+    for (const altitude of [-6, -1, 2, 10, 35, 75]) {
+      const light = (azimuth: number) => xyzOf(sky, 120, { altitudeDeg: 2, azimuthDeg: azimuth - 252.5 }, altitude)[1]
+      const { mean, offsets } = AerialPerspective.horizon(a => [0, light(a), 0])
+      let sum = 0, squared = 0, reference = 0, peak = 0
+      for (let i = 0; i < 1440; i++) {
+        const bin = i * count / 1440
+        const k = Math.floor(bin), t = bin - k
+        const value = mean[1] + offsets[3 * k + 1] * (1 - t) + offsets[3 * ((k + 1) % count) + 1] * t
+        const exact = light(i / 4)
+        sum += value
+        squared += (value - exact) ** 2
+        reference += exact ** 2
+        peak = Math.max(peak, Math.abs(value / exact - 1))
+      }
+      expect(Math.abs(sum / (1440 * mean[1]) - 1)).toBeLessThan(1e-6)
+      expect(Math.sqrt(squared / reference)).toBeLessThan(0.002)
+      expect(peak).toBeLessThan(0.005)
+    }
+  }, TABLE_BUILD_TIMEOUT_MS)
 })

@@ -25,6 +25,27 @@ export type Rgb = [number, number, number]
  * crew at 1 500 m through thinner air still.
  */
 export class AerialPerspective {
+  static readonly AZIMUTHS = 360
+
+  /** Uniform azimuth bins. Periodic linear interpolation preserves the ring's
+   * angular mean. Keeping only deviations lets diffuse light under a deck
+   * and the light of a flash change the mean independently. */
+  static horizon(at: (azimuthDeg: number) => readonly number[]): { mean: Rgb, offsets: Float32Array } {
+    const n = AerialPerspective.AZIMUTHS
+    const mean: Rgb = [0, 0, 0]
+    const offsets = new Float32Array(3 * n)
+    for (let i = 0; i < n; i++) {
+      const rgb = at(i * 360 / n)
+      for (let c = 0; c < 3; c++) {
+        mean[c] += rgb[c]
+        offsets[3 * i + c] = rgb[c]
+      }
+    }
+    for (let c = 0; c < 3; c++) mean[c] /= n
+    for (let i = 0; i < offsets.length; i++) offsets[i] -= mean[i % 3]
+    return { mean, offsets }
+  }
+
   /**
    * The wavelength each channel of the screen stands for — the peaks of what a red, a green and a
    * blue pixel emit, near enough.

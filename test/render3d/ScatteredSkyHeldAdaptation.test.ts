@@ -47,3 +47,18 @@ test("an instant first drawn within a pose is adapted to once it is the one show
   sky.update(at(-0.74))
   expect(readSkyView).toHaveBeenCalledTimes(4)
 })
+
+test("turning the source at constant height reuses the views and updates the angular light", () => {
+  const { sky, readSkyView } = skyWithoutCard()
+  const state = at(5)
+  sky.update(state)
+  Object.assign(sky, { views: { sun: new Float32Array(), moon: new Float32Array() }, airlightAzimuths: [270, 60, 0] })
+  const turned = { ...state, sun: { ...state.sun, azimuthDeg: 90 } }
+  sky.holdAdaptation(true)
+  sky.update(turned)
+  expect((sky as any).adaptFromViews).not.toHaveBeenCalled()
+  sky.holdAdaptation(false)
+  sky.update(turned)
+  expect((sky as any).adaptFromViews).toHaveBeenCalledOnce()
+  expect(readSkyView).toHaveBeenCalledTimes(2)
+})

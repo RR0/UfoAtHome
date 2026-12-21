@@ -5511,6 +5511,9 @@ export class SceneRenderer {
     // an overcast Cussac ran away to ten million lux in a few photographs.
     this.baseFogColor = [skyColors.horizon[0], skyColors.horizon[1], skyColors.horizon[2]]
     this.airlight = shade(skyColors.airlight)
+    // Only the transmitted part of the clear-sky pattern survives under
+    // the deck. The diffuse contribution is already in the mean above.
+    this.aerialFog().setDirections(skyColors.airlightOffsets, underClouds?.through ?? 1)
     if (this.skyMesh && this.skyGradientMaterial) {
       this.skyMesh.material = this.scatteredSky?.ready ? this.scatteredSky.material : this.skyGradientMaterial
     }
@@ -5607,8 +5610,12 @@ export class SceneRenderer {
    * kilometres up and the air a few kilometres from the eye does not share it.
    */
   private applyAir(): void {
+    this.aerialFog().setAir(this.air, this.siteElevationM, this.airlight)
+  }
+
+  private aerialFog(): AerialFog {
     if (!(this.scene.fog instanceof AerialFog)) this.scene.fog = new AerialFog()
-    ;(this.scene.fog as AerialFog).setAir(this.air, this.siteElevationM, this.airlight)
+    return this.scene.fog as AerialFog
   }
 
   /** The light the air lays over a distant thing, on screen — see applyAir. */
@@ -9314,6 +9321,7 @@ export class SceneRenderer {
       ;(this.lensFlare.mesh.material as ShaderMaterial).dispose()
       this.lensFlare = undefined
     }
+    if (this.scene.fog instanceof AerialFog) this.scene.fog.dispose()
     this.compileTarget.dispose()
     this.renderer.dispose()
   }

@@ -3,6 +3,7 @@ import { AtmosphereProfile, type AtmosphereConditions } from "../engine/atmosphe
 import { EyeAdaptation, type DisplayRgb } from "../engine/atmosphere/EyeAdaptation.js"
 import { NightSkyBrightness } from "../engine/atmosphere/NightSkyBrightness.js"
 import { LightPollutionAround } from "../engine/atmosphere/LightPollutionAround.js"
+import { AerialPerspective } from "../engine/atmosphere/AerialPerspective.js"
 import { AtmosphereTables } from "./AtmosphereTables.js"
 
 export interface ScatteredSkyState {
@@ -52,6 +53,8 @@ export interface SkyAmbient {
    * the air a few kilometres off has nothing to send back.
    */
   readonly airlight: DisplayRgb
+  /** Departures from the mean low-air radiance, in linear RGB clockwise from north. */
+  readonly airlightOffsets?: Float32Array
   /**
    * The sky's light falling on a level surface, ∫ L cos θ dω over the upper hemisphere, relative
    * like the rest: what a HemisphereLight's sky colour is, three.js dividing it by π on a white
@@ -427,7 +430,13 @@ export class ScatteredSky {
     if (this.adaptationHeld) return
     // A Sun that has dimmed or come back without moving (an eclipse) changes no key above, and the
     // views it is drawn from are the same: only what the eye makes of them is stale.
-    if (sunScale !== this.drawnSunScale || glow !== this.drawnGlow || flareScale !== this.drawnFlareScale) {
+    // A turn at constant altitude rotates the scattering pattern without
+    // changing the sky textures. Reuse the CPU views, even after a held pose.
+    const last = this.airlightAzimuths
+    const turned = last && (ScatteredSky.azimuthBetween(state.sun.azimuthDeg, last[0]) > ScatteredSky.TURN_RAD
+      || ScatteredSky.azimuthBetween(state.moon.azimuthDeg, last[1]) > ScatteredSky.TURN_RAD
+      || (flare && ScatteredSky.azimuthBetween(flare.azimuthDeg, last[2]) > ScatteredSky.TURN_RAD))
+    if (turned || sunScale !== this.drawnSunScale || glow !== this.drawnGlow || flareScale !== this.drawnFlareScale) {
       this.drawnSunScale = sunScale
       this.drawnGlow = glow
       this.drawnFlareScale = flareScale
@@ -437,6 +446,9 @@ export class ScatteredSky {
     this.onChange()
   }
 
+  /** Refresh within a sixteenth of an azimuth bin, including across north. */
+  private static readonly TURN_RAD = 2 * Math.PI / (16 * AerialPerspective.AZIMUTHS)
+  private airlightAzimuths?: [number, number, number]
   private drawnSunScale = 1
   private drawnGlow = 0
   private drawnFlareScale = 0
@@ -632,18 +644,17 @@ export class ScatteredSky {
       }
     }
     const horizon: DisplayRgb = [0, 0, 0]
-    const airlight: DisplayRgb = [0, 0, 0]
     for (let azimuth = 0; azimuth < 360; azimuth += 20) {
       const colour = displayAt(2, azimuth)
-      const scattered = displayAt(2, azimuth, false)
-      for (let c = 0; c < 3; c++) {
-        horizon[c] += colour[c] / 18
-        airlight[c] += scattered[c] / 18
-      }
+      for (let c = 0; c < 3; c++) horizon[c] += colour[c] / 18
     }
+    // Keep the 2° horizon proxy, excluding high-altitude airglow. Sample
+    // the existing views more finely here to resolve forward scattering.
+    const { mean: airlight, offsets: airlightOffsets } = AerialPerspective.horizon(azimuth => displayAt(2, azimuth, false))
+    this.airlightAzimuths = [state.sun.azimuthDeg, state.moon.azimuthDeg, flare?.azimuthDeg ?? 0]
     const previous = this.ambientColours
     const previousAdaptation = this.announcedAdaptation
-    this.ambientColours = { zenith: displayAt(90, 0), horizon, airlight, skyIrradiance: relative(irradiance), scale: this.relativeScale }
+    this.ambientColours = { zenith: displayAt(90, 0), horizon, airlight, airlightOffsets, skyIrradiance: relative(irradiance), scale: this.relativeScale }
     this.announcedAdaptation = this.adaptingLuminance
     // Only a sky that reads differently is news. A read-back that finds what the last one found says
     // nothing new, and announcing it anyway restarted a long pose: every instant of the pose redraws

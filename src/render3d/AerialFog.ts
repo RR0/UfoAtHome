@@ -1,9 +1,27 @@
-import { Color, Fog, ShaderChunk } from "three"
-import type { Material, MeshLambertMaterial } from "three"
+import { Color, ColorManagement, DataTexture, FloatType, Fog, RGBAFormat, ShaderChunk } from "three"
+import type { Material, MeshLambertMaterial, RGB } from "three"
 import { AerialPerspective } from "../engine/atmosphere/AerialPerspective.js"
 import type { Rgb } from "../engine/atmosphere/AerialPerspective.js"
 import { AtmosphereProfile } from "../engine/atmosphere/AtmosphereProfile.js"
 import { AerialAdjacency } from "../engine/atmosphere/AerialAdjacency.js"
+
+/** Three calls fog.color.getRGB for each material. Supply the angular
+ * texture alongside the usual channels through the same uniform, so each
+ * camera reads its own scene's field, including during offscreen passes. */
+class Airlight extends Color {
+  readonly data = new Float32Array(AerialPerspective.AZIMUTHS * 4)
+  readonly ring = new DataTexture(this.data, AerialPerspective.AZIMUTHS, 1, RGBAFormat, FloatType)
+  through = 0
+
+  override getRGB(target: RGB & { ring?: DataTexture, through?: number }, colorSpace?: string): RGB {
+    // Only the scene's linear targets have radiance in the same units.
+    if ("isColor" in target) {
+      target.ring = this.ring
+      target.through = !colorSpace || colorSpace === ColorManagement.workingColorSpace ? this.through : 0
+    }
+    return super.getRGB(target, colorSpace)
+  }
+}
 
 /**
  * The air between the eye and everything real in the scene — see AerialPerspective — drawn by
@@ -22,24 +40,36 @@ import { AerialAdjacency } from "../engine/atmosphere/AerialAdjacency.js"
  * crew at 1 500 m sees through a fraction of the haze a man on the ground does; and it depends on
  * the weather. Here, per channel, `T = exp(−(σ_air·ρ_air + σ_haze·ρ_haze)·d)`, the densities
  * averaged along the actual line from the eye to the fragment, and the fragment becomes
- * `colour·T + airlight·(1 − T)` — the airlight being the horizon's light by day and, by night,
- * no more than a white surface would send back under the same stars (see SceneRenderer.applyAir).
+ * `colour·T + airlight·(1 − T)`. High-altitude airglow is excluded from that local airlight.
  *
- * Three's fog hands a shader four values and this needs three, so they travel in its slots: the
- * FOG'S `near` IS THE AIR'S EXTINCTION AT 550 nm AT THE SCENE'S GROUND, PER METRE, `far` THE HAZE'S
- * (anything falling included), and `color` the airlight. The ratios between the channels are the
- * physics' own and are fixed, so they are written into the shader once. The heights it measures
- * densities from are the scene's own y, zero at the ground under the recording's first position —
- * which is why the extinctions it is handed are those at THAT ground's altitude, not the sea's.
- *
- * Applied where three applies fog, after tone mapping, on the colour as it will be shown: not the
- * radiance a physicist would blend, but the same space the airlight is given in, as the scene
- * shows it.
+ * The near and far slots carry extinction at 550 nm at the scene's ground. The colour is the
+ * mean airlight. Like the sky, the scene is rendered in relative linear light before the finish
+ * pass. The directional part is a horizon approximation, not an integral of the source function
+ * over a finite oblique path.
  */
 export class AerialFog extends Fog {
+  override color = new Airlight()
+  private offsets?: Float32Array
+
   constructor() {
-    super(new Color(0, 0, 0), 0, 0)
+    super(0, 0, 0)
+    this.color.setRGB(0, 0, 0)
     AerialFog.install()
+    this.color.ring.needsUpdate = true
+  }
+
+  setDirections(offsets: Float32Array | undefined, through: number): void {
+    this.color.through = offsets ? through : 0
+    if (!offsets || this.offsets === offsets) return
+    this.offsets = offsets
+    for (let i = 0; i < AerialPerspective.AZIMUTHS; i++) {
+      for (let c = 0; c < 3; c++) this.color.data[i * 4 + c] = offsets[i * 3 + c]
+    }
+    this.color.ring.needsUpdate = true
+  }
+
+  dispose(): void {
+    this.color.ring.dispose()
   }
 
   /** The air of this instant, for a scene whose ground is at `groundAltitudeM` above sea level. */
@@ -124,6 +154,7 @@ export class AerialFog extends Fog {
   static install(): void {
     if (AerialFog.installed) return
     AerialFog.installed = true
+    const n = AerialPerspective.AZIMUTHS
     const reference = new AerialPerspective(1)
     const rayleigh = reference.rayleighRatios
     const haze: Rgb = [reference.aerosol[0] / reference.aerosol[1], 1, reference.aerosol[2] / reference.aerosol[1]]
@@ -142,13 +173,29 @@ export class AerialFog extends Fog {
       #endif`
     ShaderChunk.fog_pars_fragment = `
       #ifdef USE_FOG
-        uniform vec3 fogColor;
         varying vec3 vAerialWorld;
         #ifdef FOG_EXP2
+          uniform vec3 fogColor;
           uniform float fogDensity;
         #else
           uniform float fogNear;
           uniform float fogFar;
+          struct Airlight { float r; float g; float b; float through; sampler2D ring; };
+          uniform Airlight fogColor;
+          vec3 aerialLight(vec3 ray) {
+            // North is -Z and east +X. Interpolate around the closed ring.
+            // Extend it over the unit disc by linear interpolation towards
+            // the azimuthal mean on the vertical axis (no pole or seam).
+            float horizontal = length(ray.xz);
+            vec3 mean = vec3(fogColor.r, fogColor.g, fogColor.b);
+            if (horizontal == 0.0 || fogColor.through == 0.0) return mean;
+            float azimuth = atan(ray.x, -ray.z);
+            float bin = fract(azimuth * 0.15915494309189535) * ${n}.0;
+            int i = min(int(bin), ${n-1});
+            vec3 a = texelFetch(fogColor.ring, ivec2(i, 0), 0).rgb;
+            vec3 b = texelFetch(fogColor.ring, ivec2((i + 1) % ${n}, 0), 0).rgb;
+            return max(vec3(0.0), mean + mix(a, b, bin - float(i)) * (fogColor.through * horizontal / length(ray)));
+          }
         #endif
         // The mean of exp(-h/H) along the straight line from the eye's height to this one's.
         float aerialMeanDensity(float from, float to, float scaleHeight) {
@@ -191,6 +238,7 @@ export class AerialFog extends Fog {
           float fogFactor = 1.0 - exp(-fogDensity * fogDensity * dot(vAerialWorld - cameraPosition, vAerialWorld - cameraPosition));
           gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, fogFactor);
         #else
+          vec3 airlight = aerialLight(vAerialWorld - cameraPosition);
           #ifdef AERIAL_ADJACENCY
             // The ground's own share was laid in already, from the ground round it (see AerialFog.ground): only the sky's is laid here.
             vec3 aerialTransmittance;
@@ -198,13 +246,13 @@ export class AerialFog extends Fog {
             float aerialElevation;
             aerialAdjacency(aerialTransmittance, aerialGround, aerialElevation);
             vec3 aerialKept = aerialTransmittance + aerialGround * (1.0 - aerialTransmittance);
-            gl_FragColor.rgb = gl_FragColor.rgb * aerialKept + fogColor * (1.0 - aerialKept);
+            gl_FragColor.rgb = gl_FragColor.rgb * aerialKept + airlight * (1.0 - aerialKept);
           #else
             vec3 aerialAir;
             vec3 aerialHaze;
             aerialExtinctions(aerialAir, aerialHaze);
             vec3 aerialTransmittance = exp(-(aerialAir + aerialHaze) * length(vAerialWorld - cameraPosition));
-            gl_FragColor.rgb = gl_FragColor.rgb * aerialTransmittance + fogColor * (1.0 - aerialTransmittance);
+            gl_FragColor.rgb = gl_FragColor.rgb * aerialTransmittance + airlight * (1.0 - aerialTransmittance);
           #endif
         #endif
       #endif`

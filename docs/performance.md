@@ -899,3 +899,78 @@ passed against the source baseline. Normalized screenshot RMS differences
 were 0.082%, 0.004% and 0.044% respectively. Both five-second controls
 stayed near 60 submissions/s. These spot checks do not cover the whole
 drive or explain every scheduling delay.
+
+## Directional aerial perspective
+
+Run `node scripts/perf/aerial-perspective.mjs` with Vite serving the source.
+It checks the actual fog shader in a floating-point linear target against
+CPU transmission and an analytic light field. Twelve cases cover 1 m to
+8 km, both sides of north, zenith and cloud transmission of 0, 0.35 and 1.
+The maximum absolute RGB error was 0.000033 on Chrome / Apple M3 Pro.
+
+A second check uses the GPU sky views and compares 720 directions per
+solar elevation with direct spectral evaluations of SkyScattering. Both
+use 120 m altitude, aerosol optical depth 0.14, solar azimuth 252.5° and
+the same exposure. Relative L2 errors in linear RGB over the 2° horizon:
+
+| Solar elevation | Uniform angular mean | Directional |
+| ---: | ---: | ---: |
+| −6° | 56.12% | 0.615% |
+| −1° | 53.51% | 0.411% |
+| 2° | 89.43% | 0.347% |
+| 10° | 88.64% | 0.141% |
+| 35° | 37.46% | 0.050% |
+| 75° | 2.48% | 0.038% |
+
+The uniform control uses the new ring's mean to isolate the angular
+effect. This tests agreement with the engine's sky model. It cannot
+establish absolute accuracy against atmospheric measurements. The source
+still represents a low horizon, with deviations weighted by horizontal
+ray length per unit distance and by the existing cloud transmission.
+It does not integrate a varying source along each path. The model of
+extinction along the ray is unchanged. The 360 × 1 RGBA32F texture uses
+5760 bytes per scene and the existing sky readbacks. No new pass is needed.
+
+Against 765ca492, two alternating warm pairs with WAIT_READY=1,
+DPR=1, RATIO=1, 1000 × 563 and six seconds of playback gave the following
+medians. Rates measure render submissions. Times are milliseconds.
+
+| Scene | Ready before / after | Rate before / after | p95 before / after | p99 before / after |
+| --- | ---: | ---: | ---: | ---: |
+| Valensole | 1460 / 1452 | 60.16 / 60.12 | 19.8 / 20.2 | 20.3 / 20.7 |
+| Silly-le-Long | 1836 / 1840 | 58.72 / 58.83 | 22.5 / 22.6 | 29.6 / 31.9 |
+
+There were no gaps above 50 ms in those eight runs. At 3.9 s, available
+terrain, road, rail, crop and ice geometry checks matched across versions.
+Normalized screenshot RMS differences were 0.261% on Valensole, 0.086%
+on Silly-le-Long, 0.058% on the Royan halos, 0.069% at dusk and 0.211%
+at Gavarnie. These are spot checks including the intended lighting change.
+
+Shader cache state matters. To provoke recompilation in the old shader
+too, a control renamed a varying and reversed the subtraction inside a
+length. In a single cold comparison, time to first frame was 4439 / 4506 ms
+on Valensole and 11075 / 11180 ms on Silly-le-Long. Each Silly version
+also had five gaps above 50 ms. A first visit after a shader change can
+therefore be substantially slower than a visit with cached programs.
+
+One complete 1500 × 844 pair (DPR=2 RATIO=1.5 START_MS=79000
+SECONDS_PLAYED=21) covered the moving rear-view mirror on Silly-le-Long.
+Submissions went from 59.53 to 59.21/s, p95 from 21.0 to 21.1 ms and
+p99 from 23.8 to 24.7 ms. The longest interval increased from 33.2
+to 103.3 ms. This single gap above 50 ms occurred at 79.112 s on
+resume, near a terrain change, with 8.8 ms in the mirror and no recorded
+readback above 5 ms there. This does not account for the entire gap.
+Further attempts lost WebGL contexts on both revisions. A diagnostic
+Chrome run with GPU compositing disabled logged Metal insufficient memory
+on both. Only the complete pair is reported. The tail latency difference
+at this resolution remains unresolved.
+
+Two alternating three-second pairs at dusk and on the halos stayed near
+60 submissions/s with no gaps above 50 ms. Halo readiness was variable
+at 750 × 563. Across those pairs and three more one-second startup pairs
+the median was 1092 / 1132 ms. The latter three pairs on Gavarnie gave
+412 / 424 ms at 1000 × 563. In a separate fully instrumented halo pair
+the four calls to adaptFromViews totalled 3.0 / 5.6 ms and readiness
+was 1082 / 1053 ms. The reference lost its context on the next attempt.
+The extra sampling has a measurable CPU cost when the sky changes.
+These short runs do not establish equal startup performance on all scenes.
