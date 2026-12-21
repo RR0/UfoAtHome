@@ -236,6 +236,9 @@ const johnSighting = {
   observer: { id: "john", title: "Clarence Chiles" },
   timeline: { keyframes: [{ t: 0, shapes: [] }] }
 }
+const drawn = { ...johnSighting, timeline: { keyframes: [{ t: 0, shapes: [{ sourceId: "ufo", shape: {
+    kind: "oval", bounds: { x: 10, y: 10, width: 10, height: 10 }, color: "#fff", angle: 0, transparency: 0, haloScale: 0, selected: false
+  } }] }] } }
 const janeSighting = {
   version: 5 as const,
   observer: { id: "jane", title: "John Whitted" },
@@ -519,20 +522,34 @@ describe("SightingElement", () => {
 
   it("plays the portable witness reading separately from the account", async () => {
     const body = { id: "craft", explains: ["ufo"], model: { id: "sphere" }, track: [{ t: 0, eastM: 0, northM: 10, onGround: true }] }
-    stubFetch({ "john.json": { ...johnSighting, witnessReading: { title: "Own", bodies: [body] } } })
+    stubFetch({ "john.json": { ...drawn, image: "cover.jpg", durationSeconds: 10, witnessReading: { title: "Own", bodies: [body] } } })
     const element = await connect("john.json")
     const select = element.shadowRoot!.getElementById("interpretation") as HTMLSelectElement
     expect(select.value).toBe("witness")
     expect(element.scene.interpretation?.title).toBe("Own")
+    element.seekTo(3)
     select.value = "account"
     select.dispatchEvent(new Event("change"))
     await new Promise(resolve => setTimeout(resolve, 0))
     expect(element.scene.interpretation).toBeUndefined()
+    expect(element.scene.shadowRoot!.getElementById("scene-poster")!.hidden).toBe(true)
   })
 
-  it("offers the account, in the round when the observer said what it was, and the case's interpretations", async () => {
+  it("offers only the portable reading when the witness drew no shapes", async () => {
+    const body = { id: "craft", model: { id: "sphere" }, track: [{ t: 0, eastM: 0, northM: 10, onGround: true }] }
+    stubFetch({ "john.json": { ...johnSighting, witnessReading: { title: "Own", bodies: [body] } } })
+    const element = await connect("john.json")
+    const root = element.shadowRoot!
+    const menu = root.querySelector<HTMLSelectElement>("#interpretation")!
+    expect([...menu.options].map(option => option.value)).toEqual(["witness"])
+    expect(root.getElementById("interpretation-choice")!.hidden).toBe(true)
+    expect(root.getElementById("compare-account")!.hidden).toBe(true)
+    expect(element.scene.interpretation?.title).toBe("Own")
+  })
+
+  it("separates the drawing from a legacy witness reading and the case's interpretations", async () => {
     const body = { id: "craft", explains: ["ufo"], model: { id: "sphere" }, track: [{ t: 0, eastM: 0, northM: 10, onGround: true }] }
-    const withId = { ...johnSighting, id: "1948-07-24-ChilesClarence", place: { locations: [{ lat: 32.4, lng: -86.3 }] }, interpretation: { title: "Own", bodies: [body] } }
+    const withId = { ...drawn, id: "1948-07-24-ChilesClarence", place: { locations: [{ lat: 32.4, lng: -86.3 }] }, interpretation: { title: "Own", bodies: [body] } }
     const johnUrl = new URL("john.json", location.href).href
     stubFetch({
       "case.json": { events: [sightingEvent("john.json"), { type: "event", eventType: "interpretation", sighting: "1948-07-24-ChilesClarence", title: "Balloon", by: [{ people: "HynekJosefAllen" }], bodies: [body] }] },
@@ -542,10 +559,8 @@ describe("SightingElement", () => {
     const shadow = element.shadowRoot!
     const select = shadow.getElementById("interpretation") as HTMLSelectElement
     expect((shadow.getElementById("interpretation-choice") as HTMLElement).hidden).toBe(false)
-    // One account, not a raw one and the observer's own beside it: what they said it was is how
-    // their account is drawn, and what they saw is what it is compared with.
-    expect([...select.options].map(option => option.textContent)).toEqual(["Account", "Balloon, after Josef Allen Hynek"])
-    expect(select.value).toBe("account")
+    expect([...select.options].map(option => option.textContent)).toEqual(["Sighting", "Witness interpretation", "Balloon, after Josef Allen Hynek"])
+    expect(select.value).toBe("witness")
     expect(element.scene.interpretation?.title).toBe("Own")
 
     select.value = "case-0"
@@ -556,12 +571,16 @@ describe("SightingElement", () => {
     select.value = "account"
     select.dispatchEvent(new Event("change"))
     await new Promise(resolve => setTimeout(resolve, 0))
+    expect(element.scene.interpretation).toBeUndefined()
+    select.value = "witness"
+    select.dispatchEvent(new Event("change"))
+    await new Promise(resolve => setTimeout(resolve, 0))
     expect(element.scene.interpretation?.title).toBe("Own")
   })
 
   it("plays the reading a page asks for, over an account that has an interpretation of its own, with the reading's own cover", async () => {
     const body = { id: "craft", explains: ["ufo"], model: { id: "sphere" }, track: [{ t: 0, eastM: 0, northM: 10, onGround: true }] }
-    const withId = { ...johnSighting, id: "1948-07-24-ChilesClarence", place: { locations: [{ lat: 32.4, lng: -86.3 }] }, image: "account.jpg",
+    const withId = { ...drawn, id: "1948-07-24-ChilesClarence", place: { locations: [{ lat: 32.4, lng: -86.3 }] }, image: "account.jpg",
       interpretation: { title: "Own", bodies: [body] } }
     const johnUrl = new URL("john.json", location.href).href
     const readingUrl = new URL("reading.json", location.href).href
@@ -584,7 +603,7 @@ describe("SightingElement", () => {
 
   it("shows no cover for a reading whose only picture is its account's, copied with the rest of the account", async () => {
     const body = { id: "craft", explains: ["ufo"], model: { id: "sphere" }, track: [{ t: 0, eastM: 0, northM: 10, onGround: true }] }
-    const withId = { ...johnSighting, id: "1948-07-24-ChilesClarence", place: { locations: [{ lat: 32.4, lng: -86.3 }] }, image: "account.jpg" }
+    const withId = { ...drawn, id: "1948-07-24-ChilesClarence", place: { locations: [{ lat: 32.4, lng: -86.3 }] }, image: "account.jpg" }
     const johnUrl = new URL("john.json", location.href).href
     const readingUrl = new URL("reading.json", location.href).href
     // Written as a copy of the account, it kept the account's picture: shown, it stood over the reading as if the account were on show.
@@ -603,13 +622,39 @@ describe("SightingElement", () => {
     expect(poster.getAttribute("src") ?? "").not.toContain("account.jpg")
   })
 
+  it("compares a reading in its own scene with the shapes drawn by the original observation’s events", async () => {
+    const base = { ...johnSighting, place: { locations: [{ lat: 49, lng: 2.7 }] }, timeline: { keyframes: [] } }
+    const account = { ...base, events: [
+      { type: "event", eventType: "stand", who: "pan", t: 0, until: 10000,
+        params: { place: { lat: 49.01, lng: 2.7 }, metres: [{ t: 0, widthM: 30, heightM: 20 }] } },
+      { type: "event", eventType: "appearance", who: "pan", t: 0,
+        params: { parts: [{ sourceId: "pan", kind: "oval", color: "#fff", widthShare: 1 }] } }
+    ] }
+    const body = { id: "craft", explains: ["pan"], model: { id: "sphere" }, track: [{ t: 0, eastM: 0, northM: 1000, onGround: true }] }
+    const reading = { ...base, id: "reading", time: "2015-05-31T00:50", interpretation: { title: "Aircraft", bodies: [body] } }
+    stubFetch({
+      "case.json": { events: [{ ...sightingEvent("account.json"), id: "t1" },
+        { type: "event", eventType: "sighting", interpretationOf: "t1", title: "Aircraft", url: "aircraft.json" }] },
+      [new URL("account.json", location.href).href]: account,
+      [new URL("aircraft.json", location.href).href]: reading
+    })
+    const element = await connect("case.json")
+    const select = element.shadowRoot!.getElementById("interpretation") as HTMLSelectElement
+    expect(element.scene.ufoElement.sighting.timeline.sourceIds).toContain("pan")
+    select.value = "case-0"
+    select.dispatchEvent(new Event("change"))
+    await waitFor(() => element.scene.ufoElement.sighting.id === reading.id)
+    expect(element.scene.ufoElement.sighting.timeline.sourceIds).toContain("pan")
+    expect(element.scene.ufoElement.sighting.timeline.hasVisibleShapes).toBe(true)
+  })
+
   it("shows a reading of the case whole, in its own recording, with what it was tested against, and the account again after", async () => {
-    const withId = { ...johnSighting, id: "1948-07-24-ChilesClarence", place: { locations: [{ lat: 32.4, lng: -86.3 }] } }
+    const withId = { ...drawn, id: "1948-07-24-ChilesClarence", place: { locations: [{ lat: 32.4, lng: -86.3 }] } }
     const johnUrl = new URL("john.json", location.href).href
     const readingUrl = new URL("reading.json", location.href).href
     // Another hour, which is the reading's claim: its scene is not the account's.
     const reading = {
-      ...withId, id: "reading", time: "1948-07-24T05:00", timeline: { keyframes: [] },
+      ...withId, id: "reading", time: "1948-07-24T05:00", timeline: { keyframes: [{ t: 0, shapes: [] }] },
       interpretation: { title: "Later", bodies: [], findings: [{ text: { en: "The Sun is too low" }, outcome: "fails", against: "supposed" }] }
     }
     stubFetch({
@@ -625,7 +670,7 @@ describe("SightingElement", () => {
     select.dispatchEvent(new Event("change"))
     await waitFor(() => element.scene.ufoElement.sighting.id === "reading")
     // Drawn with the account's phenomenon, to be compared with: the reading states none of its own.
-    expect(element.scene.ufoElement.sighting.timeline.allKeyframes.length).toBe(johnSighting.timeline.keyframes.length)
+    expect(element.scene.ufoElement.sighting.timeline.sourceIds).toEqual(["ufo"])
     expect(findings.hidden).toBe(false)
     expect(findings.dataset.verdict).toBe("unsettled")
     // In a chip, as the description: its verdict and how many tests, the tests a click away.
@@ -646,7 +691,7 @@ describe("SightingElement", () => {
   })
 
   it("shows what a reading was tested against when it says on what its interpretation rests as a whole, its findings under `value`", async () => {
-    const withId = { ...johnSighting, id: "1948-07-24-ChilesClarence", place: { locations: [{ lat: 32.4, lng: -86.3 }] } }
+    const withId = { ...drawn, id: "1948-07-24-ChilesClarence", place: { locations: [{ lat: 32.4, lng: -86.3 }] } }
     const johnUrl = new URL("john.json", location.href).href
     const readingUrl = new URL("reading.json", location.href).href
     const reading = {
@@ -676,14 +721,14 @@ describe("SightingElement", () => {
       variant: { candidate, label: candidate, parameters: { clockMinutes: 0, headingDeg: 20, elevationFactor: 1, sizeFactor: 1 },
         moved: [{ field: "heading", stated: 200, variant: 220, parameter: "heading", amount: 20, z: 1, status: "consolidated" }], cost, verdict, modelId: "consolidated" }
     })
-    stubFetch({ "john.json": { ...johnSighting, variants: [variant("Saturn", "contested", 2.1), variant("Venus", "consolidated", 0.8)] } })
+    stubFetch({ "john.json": { ...drawn, variants: [variant("Saturn", "contested", 2.1), variant("Venus", "consolidated", 0.8)] } })
     const element = await connect("john.json")
     const shadow = element.shadowRoot!
     const select = shadow.getElementById("interpretation") as HTMLSelectElement
-    expect([...select.options].map(option => option.textContent)).toEqual(["Account", "Variant: Venus (compatible with consolidated biases)",
+    expect([...select.options].map(option => option.textContent)).toEqual(["Sighting", "Variant: Venus (compatible with consolidated biases)",
       "Variant: Saturn (only by invoking contested biases)"])
     const chips = [...shadow.querySelectorAll<HTMLButtonElement>("#variant-chips button")]
-    expect(chips.map(chip => chip.textContent)).toEqual(["Account", "Venus", "Saturn"])
+    expect(chips.map(chip => chip.textContent)).toEqual(["Sighting", "Venus", "Saturn"])
     expect(chips[1].dataset.verdict).toBe("consolidated")
     expect((shadow.getElementById("variant-moved") as HTMLElement).hidden).toBe(true)
 
@@ -713,7 +758,7 @@ describe("SightingElement", () => {
 
   it("shows the account in the round alone until the reader asks to compare it with what was seen", async () => {
     const body = { id: "craft", explains: ["ufo"], model: { id: "sphere" }, track: [{ t: 0, eastM: 0, northM: 10, onGround: true }] }
-    stubFetch({ "john.json": { ...johnSighting, id: "x", place: { locations: [{ lat: 32.4, lng: -86.3 }] }, interpretation: { title: "Own", bodies: [body] } } })
+    stubFetch({ "john.json": { ...drawn, id: "x", place: { locations: [{ lat: 32.4, lng: -86.3 }] }, interpretation: { title: "Own", bodies: [body] } } })
     const element = await connect("john.json")
     const shadow = element.shadowRoot!
     const compare = shadow.getElementById("compare-account") as HTMLButtonElement
@@ -731,7 +776,7 @@ describe("SightingElement", () => {
 
   it("keeps the choice and the scene in step when moved into a page of another language, and relabels its toggle", async () => {
     const body = { id: "craft", explains: ["ufo"], model: { id: "sphere" }, track: [{ t: 0, eastM: 0, northM: 10, onGround: true }] }
-    stubFetch({ "john.json": { ...johnSighting, id: "x", place: { locations: [{ lat: 32.4, lng: -86.3 }] }, interpretation: { title: "Own", bodies: [body] } } })
+    stubFetch({ "john.json": { ...drawn, id: "x", place: { locations: [{ lat: 32.4, lng: -86.3 }] }, interpretation: { title: "Own", bodies: [body] } } })
     const element = await connect("john.json")
     const shadow = element.shadowRoot!
     const select = shadow.getElementById("interpretation") as HTMLSelectElement
@@ -742,10 +787,10 @@ describe("SightingElement", () => {
     french.appendChild(element)
     const compare = shadow.getElementById("compare-account") as HTMLButtonElement
     // The French messages arrive by a dynamic import, which takes what it takes under load.
-    await waitFor(() => compare.title === "Comparer au compte rendu")
+    await waitFor(() => compare.title === "Comparer à l’observation")
 
     // Put somewhere else, it reads its recording again: the choice and the scene say the same thing.
-    expect(select.value).toBe("account")
+    expect(select.value).toBe("witness")
     expect(element.scene.interpretation?.title).toBe("Own")
   })
 

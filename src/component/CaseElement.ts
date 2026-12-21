@@ -411,7 +411,16 @@ export class CaseElement extends HTMLElement {
     this.fetched.clear()
     // The standalone file carries the witness reading. Give it the same place in
     // the list, analysis and report as in the editor, without changing the source.
-    const session = new CaseSession({ ...json, events: json.events?.map(event => ({ ...event })) }, this.url)
+    // A folder picked from disk has only the files supplied with it. A missing sibling
+    // must not become the player's default reading. Keep inline and remote readings.
+    const folder = OpenFiles.local(address) ? new URL(".", address).href : undefined
+    const events = json.events?.filter(event => {
+      if (!folder || !event.url || "bodies" in event) return true
+      if (event.interpretationOf === undefined && event.eventType !== CaseFile.INTERPRETATION_EVENT) return true
+      const url = new URL(event.url, address).href
+      return !url.startsWith(folder) || OpenFiles.local(url)
+    })
+    const session = new CaseSession({ ...json, events: events?.map(event => ({ ...event })) }, this.url)
     const accounts = session.tracks.filter(track => track.kind === "observer")
     const recordings = await Promise.all(accounts.map(track => this.recordingAt(track.url)))
     if (session.url !== this.url) return

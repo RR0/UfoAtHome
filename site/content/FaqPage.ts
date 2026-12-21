@@ -143,10 +143,7 @@ export class FaqPage implements SitePage {
 
     <div class="faq-item">
       <h3>Why is an account drawn flat, and when does 3D come in?</h3>
-      <p>The account itself is drawn as it reached the witness's eye: a shape in their field of view,
-        this big, moving this way. Because a 3D object placed in the scene is already a conclusion. It asserts a size, a
-        distance and a solidity that no witness could perceive — and, worse, it silently rules out
-        every explanation in which there was no object there at all:
+      <p>A sighting reconstructs the shape, apparent size and motion the witness describes in their field of view. The surroundings can already be in 3D. Leaving the phenomenon’s distance open lets us test different explanations, including
         <a href="https://rr0.org/science/crypto/ufo/enquete/meprise/optique/">a halo</a>,
         <a href="https://rr0.org/place/systeme/solaire/planete/venus/">a planet</a>,
         <a href="https://rr0.org/science/crypto/ufo/enquete/meprise/Satellites.html">a satellite</a>,
@@ -155,28 +152,9 @@ export class FaqPage implements SitePage {
         <a href="https://rr0.org/science/crypto/ufo/enquete/meprise/optique/lens/">a reflection on a windscreen</a>. Those links go to rr0.org's own
         <a href="https://rr0.org/science/crypto/ufo/enquete/meprise/">catalogue of misperceptions</a>, which is the reason this tool is built the
         way it is.</p>
-      <p>A flat shape on the witness's own field of view asserts exactly what they claimed: this is
-        what reached my eye, this big, moving this way. Everything else stays open — which is the
-        only way a reconstruction can be used to <em>test</em> a misperception rather than to rule
-        one out by construction.</p>
-      <p>3D comes in as a <em>reading</em>, kept apart from the account: what the witness
-        believes they saw (at Silly-le-Long, T1 describes one flat grey triangle, seen from the front
-        and then from behind), or an analyst's explanation stated in a case file (there, the GEIPAN's
-        light aircraft on final). Each is one choice of the player's <strong>Reading</strong>
-        selector, shown one at a time, with a model, a size and a track in metres. The
-        <strong>Compare with the account</strong> button then lays the account's own outlines over it
-        and states, instant by instant, how far apart they are in direction, width and height. The
-        account never changes to fit a reading: the reading answers to it.</p>
-      <p>It also means the tool is honest about size. A recording stores an angle, never metres —
-        but it does NOT mean distance is given up on. Where the witness saw the phenomenon cross
-        something whose position is known, that crossing is stated in the recording (it passed
-        <em>behind</em> that hangar, <em>in front of</em> that tree) and the scene raycasts the exact
-        line of sight to measure it. Each crossing bounds its real width from one side, an
-        angle plus a distance is a size, and a size does not change as it moves — so every
-        other instant of the recording reads back as a distance too. The editor prints the range
-        under the apparent size, reports a contradiction where the stated crossings cannot all be
-        true, and says “unknown” where nothing crosses the line of sight at all, which is the honest
-        answer for a light in an empty sky.</p>
+      <p>The <a href="/docs/method/">2D then 3D method</a> keeps each <em>reading</em> separate. At Silly-le-Long the witness describes a single grey triangle. GEIPAN proposes an aircraft on final approach. Each reading must fit the known conditions and reproduce the sighting from the witness’s viewpoint.</p>
+      <p>Select a reading and use <strong>Compare with the sighting</strong>. Dashed outlines show the original shapes. The player measures angular separation and apparent width and height ratios over time. A known landmark that hid the phenomenon can also constrain its distance. Agreement does not uniquely identify it.</p>
+      <p>For example, if it passed behind a hangar, the scene measures the distance to the hangar along the line of sight. Combined with the apparent width, that gives a lower bound on the width in metres. The editor shows the range under the apparent size, flags conflicting crossings and leaves an unconstrained distance unknown.</p>
     </div>
 
     <div class="faq-item">
@@ -488,11 +466,7 @@ export class FaqPage implements SitePage {
 
     <div class="faq-item">
       <h3>Pourquoi un compte rendu est-il dessiné à plat, et quand la 3D intervient-elle ?</h3>
-      <p>Le compte rendu lui-même est dessiné tel qu'il est parvenu à l'œil du témoin : une
-        forme dans son champ de vision, de cette taille, se déplaçant ainsi. Parce qu'un objet 3D placé
-        dans la scène est déjà une conclusion. Il affirme une taille,
-        une distance et une solidité qu'aucun témoin ne pouvait percevoir — et, pire, il écarte en
-        silence toutes les explications où il n'y avait aucun objet :
+      <p>L’observation reconstitue la forme, la taille apparente et le mouvement que décrit le témoin dans son champ de vision. Le décor peut déjà être en 3D. Laisser ouverte la distance du phénomène permet de tester différentes explications, par exemple
         <a href="https://rr0.org/science/crypto/ufo/enquete/meprise/optique/">un halo</a>,
         <a href="https://rr0.org/place/systeme/solaire/planete/venus/">une planète</a>,
         <a href="https://rr0.org/science/crypto/ufo/enquete/meprise/Satellites.html">un satellite</a>,
@@ -501,30 +475,9 @@ export class FaqPage implements SitePage {
         <a href="https://rr0.org/science/crypto/ufo/enquete/meprise/optique/lens/">un reflet sur un pare-brise</a>. Ces liens mènent au
         <a href="https://rr0.org/science/crypto/ufo/enquete/meprise/">catalogue des méprises</a> de rr0.org, qui est la raison pour laquelle cet
         outil est bâti ainsi.</p>
-      <p>Une forme plate dans le champ de vision du témoin affirme exactement ce qu'il a affirmé :
-        voilà ce qui est parvenu à mon œil, de cette taille, se déplaçant ainsi. Tout le reste reste
-        ouvert — c'est la seule façon qu'une reconstitution ait de <em>tester</em> une méprise au
-        lieu de l'exclure par construction.</p>
-      <p>La 3D intervient comme <em>lecture</em>, tenue à part du compte rendu : ce que
-        le témoin croit avoir vu (à Silly-le-Long, T1 décrit un seul triangle plat et gris, vu de
-        face puis de derrière), ou l'explication d'un analyste énoncée dans un dossier (là, l'avion
-        léger en finale du GEIPAN). Chacune est un choix du sélecteur <strong>Lecture</strong>
-        du lecteur, montrée une à la fois, avec un modèle, une taille et une trajectoire en mètres. Le
-        bouton <strong>Comparer au compte rendu</strong> superpose alors les contours du compte rendu
-        et chiffre, instant après instant, l'écart de direction, de largeur et de hauteur. Le compte
-        rendu ne change jamais pour coller à une lecture : c'est la lecture qui doit lui
-        répondre.</p>
-      <p>Cela rend aussi l'outil honnête sur la taille. Un enregistrement stocke un angle, jamais
-        des mètres — mais on ne renonce pas pour autant à la distance. Là où le témoin a vu le phénomène
-        croiser quelque chose dont la position est connue, ce croisement est énoncé dans
-        l'enregistrement (il est passé <em>derrière</em> ce hangar, <em>devant</em> cet arbre) et la
-        scène lance un rayon sur la ligne de visée exacte pour le mesurer. Chaque croisement borne
-        d'un côté sa largeur réelle ; or un angle plus une distance font une taille, et
-        une taille ne change pas pendant qu'il se déplace — chaque autre instant de l'enregistrement
-        se relit donc en distance. L'éditeur imprime la plage sous la taille apparente, signale une
-        contradiction quand les croisements énoncés ne peuvent pas tous être vrais, et dit
-        « inconnue » quand rien ne croise la ligne de visée — la réponse honnête pour une lumière
-        dans un ciel vide.</p>
+      <p>La <a href="/docs/method/">méthode « 2D puis 3D »</a> garde chaque <em>lecture</em> à part. À Silly-le-Long, le témoin décrit un seul triangle gris. Le GEIPAN propose un avion en approche. Chaque lecture doit respecter les contraintes connues et reproduire l’observation depuis la position du témoin.</p>
+      <p>Choisissez une lecture puis <strong>Comparer à l’observation</strong>. Les pointillés reprennent les formes d’origine. Le lecteur mesure au fil du temps l’écart angulaire entre les centres et les rapports de largeur et de hauteur apparentes. Un repère qui a masqué le phénomène peut aussi borner sa distance. Même un bon accord ne suffit pas à l’identifier.</p>
+      <p>Si le phénomène est passé derrière un hangar, par exemple, la scène mesure la distance au hangar le long de la ligne de visée. Avec la largeur apparente, on en déduit une largeur minimale en mètres. L’éditeur affiche la plage sous la taille apparente, signale les croisements contradictoires et laisse la distance inconnue en l’absence de repère.</p>
     </div>
 
     <div class="faq-item">
@@ -843,10 +796,7 @@ export class FaqPage implements SitePage {
 
     <div class="faq-item">
       <h3>¿Por qué un relato se dibuja plano, y cuándo entra el 3D?</h3>
-      <p>El relato en sí se dibuja tal como llegó al ojo del testigo: una forma en su campo de visión,
-        de este tamaño, moviéndose de esta manera. Porque un objeto 3D colocado en la escena ya es una conclusión. Afirma un tamaño, una
-        distancia y una solidez que ningún testigo podía percibir — y, peor aún, descarta en silencio
-        toda explicación en la que no hubiera ningún objeto allí:
+      <p>La observación reconstruye la forma, el tamaño aparente y el movimiento que el testigo describe en su campo visual. El entorno ya puede estar en 3D. Dejar abierta la distancia del fenómeno permite probar varias explicaciones, por ejemplo
         <a href="https://rr0.org/science/crypto/ufo/enquete/meprise/optique/">un halo</a>,
         <a href="https://rr0.org/place/systeme/solaire/planete/venus/">un planeta</a>,
         <a href="https://rr0.org/science/crypto/ufo/enquete/meprise/Satellites.html">un satélite</a>,
@@ -855,28 +805,9 @@ export class FaqPage implements SitePage {
         <a href="https://rr0.org/science/crypto/ufo/enquete/meprise/optique/lens/">un reflejo en un parabrisas</a>. Esos enlaces llevan al propio
         <a href="https://rr0.org/science/crypto/ufo/enquete/meprise/">catálogo de confusiones</a> de rr0.org, que es la razón por la que esta herramienta está construida
         como está.</p>
-      <p>Una forma plana en el propio campo de visión del testigo afirma exactamente lo que este declaró:
-        esto es lo que llegó a mi ojo, de este tamaño, moviéndose de esta manera. Todo lo demás queda
-        abierto — que es la única forma de que una reconstrucción sirva para <em>poner a prueba</em> una
-        confusión en lugar de descartarla por construcción.</p>
-      <p>El 3D entra como <em>lectura</em>, separada del relato: lo que el testigo
-        cree haber visto (en Silly-le-Long, T1 describe un único triángulo plano y gris, visto de frente
-        y luego por detrás), o la explicación de un analista expuesta en un expediente (allí, la avioneta
-        en final del GEIPAN). Cada una es una opción del selector <strong>Lectura</strong> del
-        reproductor, mostrada de una en una, con un modelo, un tamaño y una trayectoria en metros. El
-        botón <strong>Comparar con el relato</strong> superpone entonces los contornos del propio relato
-        y cifra, instante a instante, cuánto se separan en dirección, anchura y altura. El
-        relato nunca cambia para ajustarse a una lectura: es la lectura la que debe responderle.</p>
-      <p>También hace que la herramienta sea honesta con el tamaño. Una grabación guarda un ángulo, nunca metros —
-        pero eso NO significa renunciar a la distancia. Donde el testigo vio el fenómeno cruzar
-        algo cuya posición se conoce, ese cruce se declara en la grabación (pasó
-        <em>detrás</em> de aquel hangar, <em>delante</em> de aquel árbol) y la escena lanza un rayo por la línea
-        de visión exacta para medirlo. Cada cruce acota su anchura real por un lado; un
-        ángulo más una distancia dan un tamaño, y un tamaño no cambia mientras se mueve — así que cada
-        otro instante de la grabación se lee también como una distancia. El editor muestra el intervalo
-        bajo el tamaño aparente, señala una contradicción cuando los cruces declarados no pueden ser todos
-        ciertos, y dice «desconocida» donde nada cruza la línea de visión, que es la respuesta honesta
-        para una luz en un cielo vacío.</p>
+      <p>El <a href="/docs/method/">método «primero 2D y luego 3D»</a> mantiene separada cada <em>lectura</em>. En Silly-le-Long, el testigo describe un solo triángulo gris. El GEIPAN propone un avión en aproximación. Cada lectura debe respetar las condiciones conocidas y reproducir la observación desde la posición del testigo.</p>
+      <p>Elija una lectura y pulse <strong>Comparar con la observación</strong>. Los contornos discontinuos muestran las formas originales. El reproductor mide la separación angular entre los centros y las proporciones de anchura y altura aparentes a lo largo del tiempo. Un punto de referencia que ocultó el fenómeno también puede acotar su distancia. La coincidencia no basta para identificarlo.</p>
+      <p>Si pasó detrás de un hangar, la escena mide la distancia al hangar en la línea de visión. Con la anchura aparente se obtiene una anchura mínima en metros. El editor muestra el intervalo bajo el tamaño aparente, señala cruces contradictorios y deja la distancia desconocida si faltan referencias.</p>
     </div>
 
     <div class="faq-item">
@@ -1183,10 +1114,7 @@ export class FaqPage implements SitePage {
 
     <div class="faq-item">
       <h3>Perché un resoconto è disegnato piatto, e quando entra in gioco il 3D?</h3>
-      <p>Il resoconto stesso è disegnato così come è giunto all'occhio del testimone: una forma nel suo campo visivo,
-        di questa grandezza, che si muove in questo modo. Perché un oggetto 3D collocato nella scena è già una conclusione. Afferma una grandezza, una
-        distanza e una solidità che nessun testimone poteva percepire — e, peggio, esclude in silenzio
-        ogni spiegazione in cui lì non ci fosse alcun oggetto:
+      <p>L’osservazione ricostruisce la forma, la dimensione apparente e il movimento descritti dal testimone nel suo campo visivo. Lo scenario può già essere in 3D. Lasciare aperta la distanza del fenomeno permette di verificare varie spiegazioni, per esempio
         <a href="https://rr0.org/science/crypto/ufo/enquete/meprise/optique/">un alone</a>,
         <a href="https://rr0.org/place/systeme/solaire/planete/venus/">un pianeta</a>,
         <a href="https://rr0.org/science/crypto/ufo/enquete/meprise/Satellites.html">un satellite</a>,
@@ -1195,28 +1123,9 @@ export class FaqPage implements SitePage {
         <a href="https://rr0.org/science/crypto/ufo/enquete/meprise/optique/lens/">un riflesso su un parabrezza</a>. Quei link portano al
         <a href="https://rr0.org/science/crypto/ufo/enquete/meprise/">catalogo degli equivoci</a> di rr0.org, che è il motivo per cui questo strumento è costruito
         così.</p>
-      <p>Una forma piatta nel campo visivo del testimone stesso afferma esattamente ciò che ha dichiarato:
-        questo è ciò che è giunto al mio occhio, di questa grandezza, che si muove in questo modo. Tutto il resto rimane
-        aperto — ed è l'unico modo in cui una ricostruzione possa servire a <em>mettere alla prova</em> un equivoco anziché
-        escluderlo per costruzione.</p>
-      <p>Il 3D entra in gioco come <em>lettura</em>, tenuta separata dal resoconto: ciò che il testimone
-        crede di aver visto (a Silly-le-Long, T1 descrive un unico triangolo piatto e grigio, visto di fronte
-        e poi da dietro), o la spiegazione di un analista esposta in un dossier (lì, l'aereo leggero
-        in finale del GEIPAN). Ciascuna è una scelta del selettore <strong>Lettura</strong> del
-        lettore, mostrata una alla volta, con un modello, una grandezza e una traiettoria in metri. Il
-        pulsante <strong>Confronta con il resoconto</strong> sovrappone allora i contorni del resoconto stesso
-        e indica, istante per istante, quanto distano in direzione, larghezza e altezza. Il
-        resoconto non cambia mai per adattarsi a una lettura: è la lettura che deve rispondergli.</p>
-      <p>Rende anche lo strumento onesto sulla grandezza. Una registrazione memorizza un angolo, mai metri —
-        ma questo NON significa rinunciare alla distanza. Dove il testimone ha visto il fenomeno attraversare
-        qualcosa la cui posizione è nota, quell'attraversamento è dichiarato nella registrazione (è passato
-        <em>dietro</em> quell'hangar, <em>davanti</em> a quell'albero) e la scena lancia un raggio lungo l'esatta
-        linea di vista per misurarlo. Ogni attraversamento limita da un lato la sua larghezza reale; un
-        angolo più una distanza danno una grandezza, e una grandezza non cambia mentre si muove — così ogni
-        altro istante della registrazione si rilegge anch'esso come una distanza. L'editor mostra l'intervallo
-        sotto la grandezza apparente, segnala una contraddizione quando gli attraversamenti dichiarati non possono essere
-        tutti veri, e dice «sconosciuta» dove nulla attraversa la linea di vista, che è la risposta onesta
-        per una luce in un cielo vuoto.</p>
+      <p>Il <a href="/docs/method/">metodo «prima 2D, poi 3D»</a> mantiene distinta ogni <em>lettura</em>. A Silly-le-Long il testimone descrive un unico triangolo grigio. Il GEIPAN propone un aereo in avvicinamento. Ogni lettura deve rispettare i vincoli noti e riprodurre l’osservazione dal punto di vista del testimone.</p>
+      <p>Scelga una lettura e prema <strong>Confronta con l’osservazione</strong>. I contorni tratteggiati mostrano le forme originali. Il lettore misura nel tempo lo scarto angolare fra i centri e i rapporti di larghezza e altezza apparenti. Un riferimento che ha nascosto il fenomeno può anche limitarne la distanza. La corrispondenza non basta a identificarlo.</p>
+      <p>Se è passato dietro un hangar, lo scenario misura la distanza dall’hangar lungo la linea di vista. Con la larghezza apparente si ricava una larghezza minima in metri. L’editor mostra l’intervallo sotto la dimensione apparente, segnala gli incroci contraddittori e lascia ignota la distanza in assenza di riferimenti.</p>
     </div>
 
     <div class="faq-item">

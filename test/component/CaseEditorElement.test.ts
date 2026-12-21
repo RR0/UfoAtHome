@@ -2029,6 +2029,10 @@ describe("Opening files in the app", () => {
     expect(src).toMatch(/\/local\/[a-z0-9]+\/case\.json$/)
     expect(OpenFiles.local(src)).toBe(true)
     expect(OpenFiles.read(new URL("account.json", src).href)).toEqual(account)
+    // The case also names reading.json, which was not picked.
+    await until(() => !!reader.shadowRoot?.querySelector('.event-card[data-kind="observation"]'))
+    expect(reader.shadowRoot!.querySelectorAll(".event-card")).toHaveLength(1)
+    expect(reader.shadowRoot!.querySelector('.event-card[data-kind="reading"]')).toBeNull()
     expect(element.switcher.editorLoaded).toBe(false)
   })
 

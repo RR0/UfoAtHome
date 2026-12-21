@@ -242,11 +242,16 @@ float poolLevel(sampler2D atlas, vec2 m, vec3 fine, vec3 drift, float water) {
 `
 
 export function installGroundCover(material: MeshLambertMaterial, cover: GroundCover,
-  surface: "terrain" | "road" | "disc", origin?: Vector2): void {
+  surface: "terrain" | "road" | "disc", origin?: Vector2, liftM = 0): void {
   const compile = material.onBeforeCompile, key = material.customProgramCacheKey()
-  material.customProgramCacheKey = () => key + "-ground-cover-" + surface
+  // A translucent road is lifted to clear the terrain. Trace the view ray back to the
+  // underlying tangent plane so both layers sample one deposit. Bound the offset at
+  // grazing angles and leave opaque surfaces at their own physical height.
+  const draped = surface === "road" && liftM > 0
+  material.customProgramCacheKey = () => key + "-ground-cover-" + surface + (draped ? "-draped" : "")
   material.onBeforeCompile = (shader, renderer) => {
     compile.call(material, shader, renderer)
+    if (draped) shader.uniforms.uCoverLiftM = { value: liftM }
     shader.uniforms.uGroundCover = cover
     shader.uniforms.uMeltWater = cover.melt
     shader.uniforms.uPoolSky = cover.sky
@@ -264,6 +269,7 @@ export function installGroundCover(material: MeshLambertMaterial, cover: GroundC
       shader.fragmentShader = "varying vec2 vCoverM;\nuniform sampler2D landscapeAtlas;\n" + shader.fragmentShader
     }
     shader.fragmentShader = `
+${draped ? "uniform float uCoverLiftM;" : ""}
 uniform vec3 uGroundCover;
 uniform vec2 uMeltWater;
 uniform sampler2D uIceAtlas;
@@ -279,6 +285,9 @@ float pool = 0.;
 vec2 ripple = vec2(0.);
 if (uGroundCover.x + uGroundCover.y + uGroundCover.z > 0.) {
   vec2 groundM = ${surface === "terrain" ? "vSurfaceM.xz" : "vCoverM"};
+  ${draped ? `vec3 toEye = normalize(vViewPosition);
+  float inset = uCoverLiftM * surfaceUp / max(dot(normal, toEye), .05);
+  groundM -= (toEye * mat3(viewMatrix)).xz * inset;` : ""}
   float retention = smoothstep(.47, .92, surfaceUp);
   vec3 fine = texture2D(landscapeAtlas, groundM / 7.3).rgb;
   vec3 drift = texture2D(landscapeAtlas, groundM / 49.).rgb;

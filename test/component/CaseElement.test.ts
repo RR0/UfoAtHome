@@ -190,7 +190,9 @@ beforeAll(() => {
 
 register()
 
-const account = { version: 5, id: "qb", observer: { title: "Q. B." }, timeline: { keyframes: [] } }
+const account = { version: 5, id: "qb", observer: { title: "Q. B." }, timeline: { keyframes: [{ t: 0, shapes: [{ sourceId: "ufo", shape: {
+    kind: "oval", bounds: { x: 10, y: 10, width: 10, height: 10 }, color: "#fff", angle: 0, transparency: 0, haloScale: 0, selected: false
+  } }] }] } }
 const caseJson = {
   id: "Case", title: "Saint-Lô", summary: { en: "A night in Normandy." },
   events: [
@@ -573,6 +575,25 @@ describe("<rr0-case>, a case read", () => {
     root.querySelector<HTMLButtonElement>('.filter-chip[data-kind="reading"]')!.click()
     click(0, true)
     await vi.waitFor(() => expect(open()).toEqual(["0", "2"]))
+  })
+
+  it("never offers a blank drawing, even when returning from another reading through the history", async () => {
+    const observation = { ...caseJson.events[0], url: "empty.json" }
+    files[new URL("no-drawing.json", location.href).href] = { ...caseJson, events: [observation, caseJson.events[1]] }
+    files[new URL("empty.json", location.href).href] = { ...account, timeline: { keyframes: [{ t: 0, shapes: [] }] },
+      witnessReading: { title: "My reconstruction", bodies: [] } }
+    const element = await mount("no-drawing.json", { "show-timeline": "false", "open-events": "reading" })
+    const player = element.player!
+    await player.loaded
+    const menu = player.shadowRoot!.querySelector<HTMLSelectElement>("#interpretation")!
+    expect([...menu.options].map(option => option.value)).toEqual(["case-0", "case-1"])
+    expect(menu.value).toBe("case-0")
+    element.shadowRoot!.getElementById("timeline-button")!.click()
+    element.shadowRoot!.querySelector<HTMLButtonElement>('.event-card[data-kind="observation"] .event-open')!.click()
+    await vi.waitFor(() => expect(player.scene.interpretation?.title).toBe("My reconstruction"))
+    element.shadowRoot!.getElementById("timeline-button")!.click()
+    expect(menu.value).toBe("case-1")
+    expect(menu.querySelector('[value="account"]')).toBeNull()
   })
 
   it("lists portable readings in a small demo, turns its player and hides the rendering without discarding it", async () => {

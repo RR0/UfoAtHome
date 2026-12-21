@@ -1686,16 +1686,8 @@ export class CaseEditorElement extends HTMLElement {
     return CaseTimeline.kindLabel(kind, this.messages)
   }
 
-  /** Match the sole author against the account witness, preferring identifiers over names. */
   private isWitness(account: CaseTrack, by: AgentRef[] = []): boolean {
-    const observer = account.recording?.observer
-    return by.length === 1 && !!observer && by.every(agent => {
-      if ("org" in agent) return false
-      const id = "people" in agent ? agent.people : agent.id
-      if (id && observer.id) return id === observer.id
-      const name = this.authorName(agent).trim()
-      return !!name && name === this.authorName(observer).trim()
-    })
+    return CaseFile.isWitness(account.recording?.observer, by, agent => this.authorName(agent))
   }
 
   private eventTime(item: { track?: CaseTrack, interview?: InterviewEvent }): string {

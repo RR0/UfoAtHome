@@ -342,27 +342,10 @@ ${carousel}
 
     <div class="principle">
       <h3>Bound the hypotheses</h3>
-      <p class="lede prose-wide">From what is known with enough certainty and what the witness
-        reports, narrow down what the phenomenon can have been, without taking on the witness's own
-        interpretation of it. A testimony is an angle, not a measurement: it does not say that an
-        object was there, nor how far away. Set against the scene it still says a great deal: which
-        sizes go with which distances, a distance bounded once the phenomenon passed in front of or
-        behind something whose position is known, which candidates of that sky fit it and which it
-        rules out.</p>
+      <p class="lede prose-wide">The <a href="/docs/method/">2D then 3D method</a> separates the sighting from the explanations proposed for it. Each reading must fit the known facts and reproduce what the witness describes.</p>
       <div class="prose-wide">
-        <p>Nobody perceives metres. A witness perceives an <em>angle</em>: the thing covered a
-          thumbnail at arm's length, a fifth of the windscreen, two full Moons. “About thirty metres
-          long” is a conclusion drawn from a distance they could not perceive either, and the two
-          errors multiply.</p>
-        <p>So a UFO@home recording stores how big the object <em>looked</em>, in degrees, and stores
-          no real size and no real distance anywhere. Metres come back in one case only: when the
-          object was seen to pass behind or in front of something whose position is known. That is an
-          inequality, and the tool reports it as one — including, most of the time, “unknown”.</p>
-        <p>The object is drawn as a flat shape on the witness's field of view, never as a solid body
-          placed in space. That is deliberate. Assuming a craft at a distance is already an
-          interpretation, and it quietly rules out the explanations that matter most: a halo, a
-          planet, a satellite, an aircraft's landing light, a lenticular cloud. A 2D shape assumes
-          only what the witness actually claimed — that this is what reached their eye.</p>
+        <p>A witness might say the phenomenon covered a thumbnail at arm’s length. Draw that apparent size in their field of view. If it passed behind a building at a known distance, the building gives a lower bound on its distance.</p>
+        <p>Keep the witness’s own interpretation as the first reading if they offer one. Try other explanations in the same scene, from an aircraft on approach to a reflection in a window. Compare each with the original sighting from the witness’s viewpoint.</p>
         <p>Which is why a case with several witnesses is several recordings, not one. Each states
           what one person saw from where they stood, and a reconstruction can step from one to the
           other — the reader through a picker, the author by placing the others in the scene and
@@ -490,29 +473,10 @@ ${carousel}
 
       <div class="principle">
         <h3>Borner les hypothèses</h3>
-        <p class="lede prose-wide">À partir de ce qui est connu avec assez de certitude et de ce que
-          le témoin rapporte, cerner ce que le phénomène a pu être, sans adopter d'emblée
-          l'interprétation qu'en fait le témoin. Un témoignage est un angle, pas une mesure : il ne
-          dit pas qu'un objet était là, ni à quelle distance. Confronté à la scène, il en dit pourtant
-          beaucoup : quelles tailles vont avec quelles distances, une distance bornée dès que le
-          phénomène est passé devant ou derrière quelque chose dont la position est connue, quels
-          candidats de ce ciel lui conviennent et lesquels il exclut.</p>
-        <div class="prose-wide">
-        <p>Personne ne perçoit des mètres. Un témoin perçoit un <em>angle</em> : la chose couvrait un
-          ongle de pouce à bout de bras, un cinquième du pare-brise, deux pleines Lunes. « Une
-          trentaine de mètres de long » est une conclusion tirée d'une distance qu'il ne percevait pas
-          davantage, et les deux erreurs se multiplient.</p>
-        <p>Un enregistrement UFO@home retient donc la taille <em>apparente</em> de l'objet, en degrés,
-          et ne stocke nulle part une taille ni une distance réelles. Les mètres ne reviennent que
-          dans un cas : quand l'objet a été vu passer derrière ou devant quelque chose dont la
-          position est connue. C'est une inégalité, et l'outil la présente comme telle — y compris,
-          le plus souvent, « inconnue ».</p>
-        <p>L'objet est dessiné comme une forme plate dans le champ de vision du témoin, jamais comme
-          un corps solide placé dans l'espace. C'est délibéré. Supposer un engin à une distance donnée
-          est déjà une interprétation, et cela écarte en silence les explications qui comptent le
-          plus : un halo, une planète, un satellite, le phare d'atterrissage d'un avion, un nuage
-          lenticulaire. Une forme 2D ne suppose que ce que le témoin a réellement affirmé : voilà ce
-          qui est parvenu à son œil.</p>
+        <p class="lede prose-wide">La <a href="/docs/method/">méthode « 2D puis 3D »</a> distingue l’observation des explications proposées. Chaque lecture doit s’accorder avec les faits connus et reproduire ce que décrit le témoin.</p>
+      <div class="prose-wide">
+        <p>« Ça couvrait l’ongle de mon pouce à bout de bras. » On dessine cette taille apparente dans le champ de vision du témoin. Si le phénomène est passé derrière un bâtiment situé à une distance connue, on dispose aussi d’une distance minimale.</p>
+        <p>Si le témoin propose une interprétation, on la conserve comme première lecture. On peut en essayer d’autres dans la même scène, de l’avion en approche au reflet sur une vitre. On revient à la place du témoin pour comparer chacune à l’observation d’origine.</p>
         <p>C'est pourquoi un dossier à plusieurs témoins fait plusieurs enregistrements, et non un
           seul. Chacun énonce ce qu'une personne a vu d'où elle se tenait, et une reconstitution
           permet de passer de l'un à l'autre — le lecteur par un sélecteur, l'auteur en plaçant les
@@ -641,28 +605,10 @@ ${carousel}
 
     <div class="principle">
       <h3>Acotar las hipótesis</h3>
-      <p class="lede prose-wide">A partir de lo que se sabe con suficiente certeza y de lo que
-        relata el testigo, delimitar lo que pudo ser el fenómeno, sin asumir la interpretación que
-        el propio testigo hace de él. Un testimonio es un ángulo, no una medida: no dice que hubiera
-        un objeto allí, ni a qué distancia. Confrontado con la escena, dice sin embargo mucho: qué
-        tamaños van con qué distancias, una distancia acotada en cuanto el fenómeno pasó por delante
-        o por detrás de algo cuya posición se conoce, qué candidatos de ese cielo encajan y cuáles
-        descarta.</p>
+      <p class="lede prose-wide">El <a href="/docs/method/">método «primero 2D y luego 3D»</a> distingue la observación de las explicaciones propuestas. Cada lectura debe concordar con los hechos conocidos y reproducir lo que describe el testigo.</p>
       <div class="prose-wide">
-        <p>Nadie percibe metros. Un testigo percibe un <em>ángulo</em>: la cosa cubría una uña del
-          pulgar con el brazo extendido, una quinta parte del parabrisas, dos lunas llenas. «Unos
-          treinta metros de largo» es una conclusión sacada de una distancia que tampoco podía
-          percibir, y los dos errores se multiplican.</p>
-        <p>Por eso una grabación de UFO@home almacena lo grande que <em>parecía</em> el objeto, en
-          grados, y no almacena en ninguna parte un tamaño real ni una distancia real. Los metros solo
-          vuelven en un caso: cuando se vio al objeto pasar por detrás o por delante de algo cuya
-          posición se conoce. Eso es una desigualdad, y la herramienta la presenta como tal —
-          incluido, la mayoría de las veces, «desconocida».</p>
-        <p>El objeto se dibuja como una forma plana en el campo de visión del testigo, nunca como un
-          cuerpo sólido situado en el espacio. Es deliberado. Suponer una nave a cierta distancia ya
-          es una interpretación, y descarta en silencio las explicaciones que más importan: un halo,
-          un planeta, un satélite, el faro de aterrizaje de un avión, una nube lenticular. Una forma
-          2D solo supone lo que el testigo afirmó realmente: que esto es lo que llegó a su ojo.</p>
+        <p>«Cubría la uña del pulgar con el brazo extendido». Se dibuja ese tamaño aparente en el campo visual del testigo. Si el fenómeno pasó detrás de un edificio situado a una distancia conocida, se obtiene también una distancia mínima.</p>
+        <p>Si el testigo propone una interpretación, se conserva como primera lectura. Se pueden probar otras en la misma escena, desde un avión en aproximación hasta un reflejo en un cristal. Se vuelve al punto de vista del testigo para comparar cada una con la observación original.</p>
         <p>Por eso un caso con varios testigos son varias grabaciones, no una. Cada una expone lo que
           vio una persona desde donde estaba, y una reconstrucción permite pasar de una a otra — el
           lector mediante un selector, el autor colocando a los demás en la escena y abriendo sus
@@ -791,29 +737,10 @@ ${carousel}
 
     <div class="principle">
       <h3>Circoscrivere le ipotesi</h3>
-      <p class="lede prose-wide">A partire da ciò che si sa con sufficiente certezza e da ciò che il
-        testimone riferisce, restringere ciò che il fenomeno può essere stato, senza fare propria
-        l'interpretazione che ne dà il testimone stesso. Una testimonianza è un angolo, non una
-        misura: non dice che un oggetto fosse lì, né a quale distanza. Messa a confronto con la scena
-        dice però molto: quali dimensioni vanno con quali distanze, una distanza delimitata non appena
-        il fenomeno è passato davanti o dietro a qualcosa di cui si conosce la posizione, quali
-        candidati di quel cielo gli si addicono e quali esclude.</p>
+      <p class="lede prose-wide">Il <a href="/docs/method/">metodo «prima 2D, poi 3D»</a> distingue l’osservazione dalle spiegazioni proposte. Ogni lettura deve concordare con i fatti noti e riprodurre ciò che il testimone descrive.</p>
       <div class="prose-wide">
-        <p>Nessuno percepisce metri. Un testimone percepisce un <em>angolo</em>: la cosa copriva
-          un'unghia del pollice a braccio teso, un quinto del parabrezza, due lune piene. «Lungo una
-          trentina di metri» è una conclusione tratta da una distanza che non poteva percepire
-          nemmeno lei, e i due errori si moltiplicano.</p>
-        <p>Così una registrazione di UFO@home memorizza quanto grande <em>sembrava</em> l'oggetto, in
-          gradi, e non memorizza da nessuna parte una dimensione reale né una distanza reale. I metri
-          tornano in un solo caso: quando l'oggetto è stato visto passare dietro o davanti a qualcosa
-          di cui si conosce la posizione. È una disuguaglianza, e lo strumento la presenta come tale —
-          compreso, il più delle volte, «sconosciuta».</p>
-        <p>L'oggetto viene disegnato come una forma piatta nel campo visivo del testimone, mai come un
-          corpo solido collocato nello spazio. È una scelta deliberata. Supporre un velivolo a una
-          certa distanza è già un'interpretazione, e scarta in silenzio le spiegazioni che contano di
-          più: un alone, un pianeta, un satellite, il faro di atterraggio di un aereo, una nube
-          lenticolare. Una forma 2D presuppone solo ciò che il testimone ha davvero affermato: che è
-          questo ciò che è arrivato al suo occhio.</p>
+        <p>«Copre l’unghia del pollice a braccio teso». Si disegna questa dimensione apparente nel campo visivo del testimone. Se il fenomeno è passato dietro un edificio a distanza nota, si ottiene anche una distanza minima.</p>
+        <p>Se il testimone propone un’interpretazione, la si conserva come prima lettura. Si possono provarne altre nella stessa scena, da un aereo in avvicinamento a un riflesso su un vetro. Si torna al punto di vista del testimone per confrontarle con l’osservazione originale.</p>
         <p>Ecco perché un caso con più testimoni è fatto di più registrazioni, non di una sola.
           Ciascuna espone ciò che una persona ha visto dal punto in cui si trovava, e una ricostruzione
           permette di passare dall'una all'altra — il lettore tramite un selettore, l'autore

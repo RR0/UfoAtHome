@@ -268,6 +268,9 @@ def main(path, variant):
         else:
             body["track"] = kept
     for decor in recording["decor"]:
+        if decor["id"] == "van":
+            # The pillar can hide any part of the account, even without a 3D reading.
+            decor["occludesSourceIds"] = list(TITLES)
         if decor["id"] in ("van", "f-hobs"):
             decor.pop("track", None)
     with open(path, "w") as out:

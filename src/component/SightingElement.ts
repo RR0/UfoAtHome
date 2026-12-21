@@ -253,6 +253,11 @@ export class SightingElement extends HTMLElement {
   private interpretationToken = 0
   /** The menu's value whose interpretation the scene shows: what offerInterpretations checks the asked one against. */
   private shownInterpretation?: string
+  /** Taken from the expanded observation before a reading can replace the scene with its own. */
+  private hasShapes = false
+  private expandedAccountTimeline?: SightingRecordingJson["timeline"]
+  private ownReading?: InterpretationJson
+  private defaultInterpretation?: string
   /** The recording the choice was last built for — see offerInterpretations. */
   private offeredFor?: SightingRecordingJson
   private currentSrc?: string
@@ -554,19 +559,15 @@ export class SightingElement extends HTMLElement {
     }
     if (name === INTERPRETATION_ATTRIBUTE) {
       const entry = this.entries.find(candidate => candidate.src === this.currentSrc)
-      // The page no longer asking for a reading is the page asking for the account (a case turning its player back to the observation):
-      // what was chosen before would otherwise be kept.
-      if (entry && newValue === null && oldValue !== null && this.interpretationSelect.value !== ACCOUNT_OPTION) {
-        this.interpretationSelect.value = ACCOUNT_OPTION
-        void this.chooseInterpretation(ACCOUNT_OPTION)
+      if (entry && newValue === null && oldValue !== null) {
+        const value = this.interpretationLoaders.has(ACCOUNT_OPTION) ? ACCOUNT_OPTION : this.defaultInterpretation
+        if (value && value !== this.interpretationSelect.value) {
+          this.interpretationSelect.value = value
+          void this.chooseInterpretation(value)
+        }
       } else if (entry) this.offerInterpretations(entry)
     }
-    if (name === HIDE_PICKERS_ATTRIBUTE) {
-      // Both pickers follow it at once: the witnesses' own, and the readings' (whose row is worked out in offerInterpretations).
-      const entry = this.entries.find(candidate => candidate.src === this.currentSrc)
-      this.setEntries(this.entries, this.caseSource)
-      if (entry) this.offerInterpretations(entry)
-    }
+    if (name === HIDE_PICKERS_ATTRIBUTE) this.updatePickers()
     if (name === SHOW_INFO_ATTRIBUTE) this.applyAskedInfo()
     if (name === "show-labels") {
       this.applyLabels(this.hasAttribute("show-labels"))
@@ -769,9 +770,7 @@ export class SightingElement extends HTMLElement {
     this.sceneElement.ufoElement.caseObservations = caseSource ? SightingElement.observationsOf(caseSource, this.entries) : undefined
 
     this.toolbarElement.hidden = entries.length === 0
-    const showSelect = entries.length > 1 && !this.hasAttribute(HIDE_PICKERS_ATTRIBUTE)
-    this.observerSelect.hidden = !showSelect
-    this.observerText.hidden = showSelect
+    this.updatePickers()
     this.observerSelect.innerHTML = ""
     // Never the URL: a recording that names nobody is listed by its place in the list, which at
     // least says what it is. `/demo-data/sky-test-halos.json` as a observer's name said nothing
@@ -1017,14 +1016,15 @@ export class SightingElement extends HTMLElement {
     this.shareOpens.value = this.currentSrc ?? this.entries[0]!.src
   }
 
-  /**
-   * What the recording on show can be replayed as: its account, and every analyst's
-   * interpretation of it the case holds (see CaseFile.interpretationEvents). No choice is shown when
-   * the account is all there is.
-   *
-   * A portable witness reading has its own choice. Start on it to preserve the original
-   * playback, including recordings without shapes. Keep the choice across language changes.
-   */
+  /** Showing the case history changes the controls without reloading the scene. */
+  private updatePickers(): void {
+    const hidden = this.hasAttribute(HIDE_PICKERS_ATTRIBUTE)
+    this.observerSelect.hidden = hidden || this.entries.length < 2
+    this.observerText.hidden = !this.observerSelect.hidden
+    this.interpretationChoice.hidden = hidden || this.interpretationSelect.options.length < 2
+  }
+
+  /** Offer the drawn observation, the witness reading and the case's other readings where they exist. */
   private offerInterpretations(entry: ObserverEntry): void {
     const sameRecording = this.offeredFor === entry.sighting
     const previous = this.interpretationSelect.value
@@ -1039,17 +1039,22 @@ export class SightingElement extends HTMLElement {
       this.interpretationSelect.appendChild(option)
       this.interpretationLoaders.set(value, load)
     }
-    // The recording's own, as the scene read it: its values with their provenance taken off (see
-    // Provenance), the same object the scene is showing.
-    const current = entry === this.entries.find(e => e.src === this.currentSrc)
-    const own = current ? this.sceneElement.ufoElement.sighting.interpretation : undefined
-    const witness = current && this.sceneElement.ufoElement.sighting.hasWitnessReading
-    const account = witness ? undefined : own
-    offer(ACCOUNT_OPTION, (this.messages?.account ?? ""), () => Promise.resolve(account))
-    if (witness) offer("witness", this.messages?.witnessReading ?? "", () => Promise.resolve(own))
+    if (this.hasShapes) offer(ACCOUNT_OPTION, this.messages?.observation ?? "", () => Promise.resolve(undefined))
+    const own = this.ownReading
+    if (own) {
+      const label = entry.sighting.tags?.includes("interpretation")
+        ? this.said.read(own.title) ?? this.messages?.readingLabel : this.messages?.witnessReading
+      offer("witness", label ?? "", () => Promise.resolve(own))
+    }
+    // A case unpacks the portable witness reading into an ordinary event. Prefer it over an
+    // analyst's reading when the witness provided no shapes to play on their own.
+    let witness = own ? "witness" : undefined
     const source = this.caseSource
     if (source) {
       CaseFile.interpretationEvents(source.json, CaseFile.accountIds(source.json, source.url, entry.src, this.plain(entry).id)).forEach((event, index) => {
+        if (!this.hasShapes && !witness && CaseFile.isWitness(this.plain(entry).observer, event.by, agent => this.agentName(agent))) {
+          witness = `case-${index}`
+        }
         const title = this.said.read(event.title) ?? `#${index + 1}`
         const by = (event.by ?? []).map(agent => this.agentName(agent)).filter(Boolean).join(", ")
         offer(`case-${index}`, by ? (this.messages?.interpretationBy ?? "").replace("{title}", title).replace("{by}", by) : title,
@@ -1058,26 +1063,22 @@ export class SightingElement extends HTMLElement {
     }
     // The variants the recording keeps, by verdict and cost: one that draws no body of its own (a body of the sky, which the sky has)
     // replays the account itself, its moved values said under the render.
-    const variants = current ? this.keptVariants(entry) : []
+    const variants = this.keptVariants(entry)
     for (const { index, kept } of variants) {
       offer(`${VARIANT_OPTION}${index}`, `${this.variantLabel(kept)} (${this.messages?.verdicts[kept.variant!.verdict] ?? ""})`,
         () => Promise.resolve(kept.bodies.length > 0 ? kept : undefined))
     }
-    const kept = sameRecording && [...this.interpretationSelect.options].some(option => option.value === previous)
-    // What the page asked for wins over what was chosen before: a case opening one of its readings says which (see CaseElement).
-    const value = this.askedInterpretation() ?? (kept ? previous : witness ? "witness" : ACCOUNT_OPTION)
-    this.interpretationSelect.value = value
-    // The scene follows whatever is chosen, including when it was just emptied by the recording
-    // being read again (see SceneElement.sightingData) while the choice stayed the same.
+    this.defaultInterpretation = witness ?? this.interpretationSelect.options[0]?.value
+    const kept = sameRecording && this.interpretationLoaders.has(previous)
+    const value = this.askedInterpretation() ?? (kept ? previous : this.defaultInterpretation)
+    this.interpretationSelect.value = value ?? ""
     if (value === ACCOUNT_OPTION) {
-      if (this.sceneElement.interpretation !== account) this.sceneElement.interpretation = account
-      this.shownInterpretation = ACCOUNT_OPTION
-    } else if (!this.sceneElement.interpretation || this.shownInterpretation !== value) {
-      // Not only when the scene shows none: an account with an interpretation of its own (Kenneth Arnold's) shows it, and the reading a
-      // link asked for was named in the menu while the scene went on replaying the account's.
+      if (this.sceneElement.interpretation) this.sceneElement.interpretation = undefined
+      this.shownInterpretation = value
+    } else if (value && this.shownInterpretation !== value) {
       void this.chooseInterpretation(value)
     }
-    this.interpretationChoice.hidden = this.interpretationSelect.options.length < 2 || this.hasAttribute(HIDE_PICKERS_ATTRIBUTE)
+    this.updatePickers()
     this.showConfrontation(this.sceneElement.confrontation)
     this.updateCompareButton()
     this.showVariants(variants)
@@ -1121,7 +1122,8 @@ export class SightingElement extends HTMLElement {
       })
       this.variantChips.append(button)
     }
-    chip(ACCOUNT_OPTION, (this.messages?.account ?? ""))
+    const base = this.interpretationSelect.options[0]
+    if (base && !base.value.startsWith(VARIANT_OPTION)) chip(base.value, base.text)
     for (const { index, kept } of variants) chip(`${VARIANT_OPTION}${index}`, kept.variant!.label ?? kept.variant!.candidate, kept.variant!.verdict)
     this.showVariantMoved()
   }
@@ -1170,7 +1172,7 @@ export class SightingElement extends HTMLElement {
    * with. */
   private updateCompareButton(): void {
     const comparing = this.sceneElement.compareAccount
-    this.compareButton.hidden = !this.sceneElement.interpretation
+    this.compareButton.hidden = !this.hasShapes || !this.sceneElement.interpretation
     this.compareButton.setAttribute("aria-pressed", String(comparing))
     const label = comparing ? (this.messages?.hideComparison ?? "") : (this.messages?.showComparison ?? "")
     this.compareButton.title = label
@@ -1198,12 +1200,13 @@ export class SightingElement extends HTMLElement {
   }
 
   private async chooseInterpretation(value: string): Promise<void> {
-    const token = ++this.interpretationToken
     const load = this.interpretationLoaders.get(value)
-    const stated = load ? await load().catch(error => {
+    if (!load) return
+    const token = ++this.interpretationToken
+    const stated = await load().catch(error => {
       console.warn(`<rr0-sighting>: could not read interpretation "${value}":`, error)
       return undefined
-    }) : undefined
+    })
     const readingUrl = this.readingUrlOf(value)
     const fetched = readingUrl ? await this.readRecording(readingUrl).catch(() => undefined) as SightingRecordingJson | undefined : undefined
     if (token !== this.interpretationToken) return
@@ -1225,14 +1228,16 @@ export class SightingElement extends HTMLElement {
     // A reading is the observation as whoever reads it holds it, in its own recording: another Sun, another lens, a heading moved. It is
     // shown whole, the account's phenomenon drawn in it to be compared with; only its bodies, laid over the account's scene, showed
     // nothing of most of the Concorde's. A reading that changes nothing of the scene but its bodies keeps the account's, not built again.
+    // A timeline can contain empty frames marking only the start and end.
     const scene = entry && reading && "timeline" in reading && SightingElement.changesTheScene(entry.sighting, reading)
-      ? { ...reading, timeline: reading.timeline.keyframes?.length ? reading.timeline : entry.sighting.timeline } : undefined
+      ? { ...reading, timeline: reading.timeline.keyframes?.some(frame => frame.shapes?.length) ? reading.timeline
+        : this.expandedAccountTimeline ?? entry.sighting.timeline } : undefined
     if (scene && readingUrl) this.showScene(scene, readingUrl)
     else if (this.readingScene && entry) this.showScene(entry.sighting, entry.src, true)
     else if (entry) {
       // In the account's scene, its cover too: the reading's own picture for a reading (none when it has none, rather than the account's,
       // where a link to Mount Rainier's analysts' craft showed Arnold's empty sky), the account's back for the account.
-      const up = this.showCover
+      const up = this.showCover && this.sceneElement.ufoElement.currentTime === 0
       if (readingUrl) this.sceneElement.showPoster(this.ownCover(fetched?.image, readingUrl), readingUrl, up)
       else if (entry.sighting.image) this.sceneElement.showPoster(entry.sighting.image, entry.src ? new URL(entry.src, location.href).href : undefined, up)
       else this.sceneElement.showPoster(this.caseSource?.json.image, this.caseSource?.url, up)
@@ -1292,7 +1297,7 @@ export class SightingElement extends HTMLElement {
     this.sceneElement.documentUrl = src ? new URL(src, location.href).href : undefined
     // Its own cover, while play has not been asked: the account's picture (else the case's) for the account, a reading's own if it has one,
     // and none otherwise, so that what is shown is the reading's scene rather than the account's picture standing over it.
-    const up = this.showCover
+    const up = this.showCover && t === 0
     const base = src ? new URL(src, location.href).href : undefined
     const cover = account ? recording.image : this.ownCover(recording.image, base)
     if (cover) this.sceneElement.showPoster(cover, base, up)
@@ -1383,7 +1388,7 @@ export class SightingElement extends HTMLElement {
    */
   private showConfrontation(readings: ConfrontationReading[]): void {
     this.confrontationList.innerHTML = ""
-    this.confrontationElement.hidden = !this.sceneElement.interpretation || !this.sceneElement.compareAccount
+    this.confrontationElement.hidden = !this.hasShapes || !this.sceneElement.interpretation || !this.sceneElement.compareAccount
     const degrees = new Intl.NumberFormat(this.language, { maximumFractionDigits: 1, minimumFractionDigits: 1 })
     const times = new Intl.NumberFormat(this.language, { maximumFractionDigits: 2, minimumFractionDigits: 2 })
     for (const reading of readings) {
@@ -1458,9 +1463,19 @@ export class SightingElement extends HTMLElement {
     if (this.askedInterpretation()) { /* the reading's cover comes with it */ }
     else if (entry.sighting.image) this.sceneElement.showPoster(entry.sighting.image, entry.src ? new URL(entry.src, location.href).href : undefined, up)
     else this.sceneElement.showPoster(this.caseSource?.json.image, this.caseSource?.url, up)
+    if (this.readingEntry || this.readingSensible) this.showReadingFindings(undefined, undefined)
     // Another recording: shown once it is whole, not built in view — see SceneElement.holdForNewScene.
     this.sceneElement.holdForNewScene()
     this.sceneElement.sightingData = entry.sighting
+    // Events can draw all the shapes even when every saved keyframe is empty.
+    const observation = this.sceneElement.ufoElement.sighting
+    this.hasShapes = observation.timeline.hasVisibleShapes
+    // A reading with its own scene does not run the account's events. Keep the shapes those
+    // events produced from the original point of view, even across successive readings.
+    this.expandedAccountTimeline = observation.eventsExpansion?.timeline !== undefined ? observation.timeline.toJSON() : undefined
+    this.ownReading = observation.hasWitnessReading || observation.interpretation?.bodies.length || entry.sighting.tags?.includes("interpretation")
+      ? observation.interpretation : undefined
+    this.shownInterpretation = undefined
     this.readingScene = false
     if (this.startPending) {
       this.startPending = false

@@ -37,19 +37,10 @@ ${sections}
   private en(): string {
     return `
     <h2 id="what-it-was-interpretations">What it was: readings</h2>
-    <p>A recording states angles, and a body in metres is never part of what was seen. It is a
-      claim about it, and it is tested by standing it in the scene and looking at it from where
-      the witness stood: it casts its shadow, the ground can hide it, and its outline is measured
-      against what the witness said at every instant. A reading is shown alone, as the
-      world it claims; asked to compare (the ◌ button, or <code>compare-account</code> on
-      <code>&lt;rr0-sighting&gt;</code>), the player draws everything the witness saw beside it as
-      dashed outlines and lists how far off the direction is and how many times wider and taller
-      each body looks, in red when a witness could not have been that far off.</p>
-    <p>The witness's own reading goes in the recording, as <code>interpretation</code>. Someone else's reading is not part of the account: it is another sighting, listed in the case (see below). A account whose witness said what
-      it was is drawn in the round, as they said; one that says nothing in metres is drawn as the
-      angles it states. The player offers it and each analyst's reading, one at a time.</p>
+    <p>Follow the <a href="/docs/method/">2D then 3D method</a> to test a reading against the scene and the sighting. With <strong>Compare with the sighting</strong> (or <code>compare-account</code> on <code>&lt;rr0-sighting&gt;</code>), dashed outlines show the reported shapes. For each linked body, the player gives the angular separation in degrees and the ratios of predicted to reported width and height where available. Red marks a difference beyond the model’s tolerance.</p>
+    <p>A standalone sighting can carry the witness’s own reading in <code>witnessReading</code>. The case editor can separate it into a reading linked by <code>interpretationOf</code>. The reading’s file then uses <code>interpretation</code>. Older mixed files using that field are still accepted. Here is a fragment of a standalone sighting.</p>
     <pre data-json=""><code>{
-  "interpretation": {
+  "witnessReading": {
     "title": "A craft standing on its legs",
     "bodies": [{
       "id": "craft",
@@ -145,8 +136,7 @@ ${sections}
   }
 }</code></pre>
     <p>The player lists the case's witnesses from the events with no <code>interpretationOf</code> and offers each
-      reading beside the account it names, one at a time (the ◌ button measures it against the account). A recording
-      standing alone has no reading but its own <code>interpretation</code>. The older form, an event of type
+      reading beside the account it names, one at a time (the ◌ button measures it against the account). The older form, an event of type
       <code>interpretation</code> naming the recording in <code>sighting</code> with its bodies inline or in a file at
       <code>url</code>, is still read. The editor opens a case: its picker above the render lists the accounts and
       the readings, each opening as the recording it is, with a button to add a reading (a new recording that shares the
@@ -161,22 +151,10 @@ ${sections}
   private fr(): string {
     return `
     <h2>Ce que c'était : les lectures</h2>
-    <p>Un enregistrement énonce des angles. Un corps placé en mètres (ce que le phénomène aurait été, selon une lecture) ne fait jamais partie de ce qui
-      a été vu : c'est une affirmation à son sujet, que l'on met à l'épreuve en la posant dans la
-      scène et en la regardant depuis l'endroit où se tenait le témoin : elle projette son ombre,
-      le sol peut la cacher, et son contour est confronté à chaque instant à ce que le témoin a
-      dit. Une lecture s'affiche seule, montrant le monde tel qu'elle l'affirme ; quand on demande
-      la comparaison (le bouton ◌, ou <code>compare-account</code> sur
-      <code>&lt;rr0-sighting&gt;</code>), le lecteur dessine à côté tout ce que le témoin a vu, en
-      contours pointillés, et indique l'écart de direction et combien de fois plus large et plus
-      haut chaque corps paraît, en rouge quand un témoin n'aurait pas pu se tromper d'autant.</p>
-    <p>La lecture du témoin lui-même va dans l'enregistrement, en <code>interpretation</code>.
-      Celle d'un autre n'est pas dans le compte rendu : c'est une autre observation, listée dans le dossier (voir plus bas). Un
-      compte rendu dont le témoin a dit ce que c'était se dessine en volume, comme il l'a dit ;
-      celui qui ne dit rien en mètres se dessine avec les angles qu'il énonce. Le lecteur propose ce compte rendu
-      et chaque lecture d'analyste, un à la fois.</p>
+    <p>La <a href="/docs/method/">méthode « 2D puis 3D »</a> confronte la lecture aux contraintes de la scène et à l’observation. Avec <strong>Comparer à l’observation</strong> (ou <code>compare-account</code> sur <code>&lt;rr0-sighting&gt;</code>), les contours en pointillés reprennent les formes rapportées. Pour chaque corps associé, le lecteur indique, quand les données le permettent, l’écart de direction en degrés et les rapports entre dimensions apparentes simulées et rapportées, en largeur et en hauteur. Le rouge signale un écart qui dépasse la tolérance du modèle.</p>
+    <p>Une observation autonome peut inclure la lecture du témoin dans <code>witnessReading</code>. L’éditeur de dossier peut en faire une lecture distincte, reliée à l’observation par <code>interpretationOf</code>. Le fichier de cette lecture utilise alors <code>interpretation</code>. Les anciens fichiers mixtes utilisant ce dernier champ restent lisibles. Voici un extrait d’observation autonome.</p>
     <pre data-json=""><code>{
-  "interpretation": {
+  "witnessReading": {
     "title": "Un engin posé sur ses pieds",
     "bodies": [{
       "id": "craft",
@@ -275,7 +253,7 @@ ${sections}
 }</code></pre>
     <p>Le lecteur liste les témoins du dossier d'après les événements sans <code>interpretationOf</code> et propose
       chaque lecture à côté du compte rendu qu'elle désigne, une à la fois (le bouton ◌ la mesure contre le compte
-      rendu). Un enregistrement seul n'a d'autre lecture que son propre <code>interpretation</code>. L'ancienne forme, un
+      rendu). L'ancienne forme, un
       événement de type <code>interpretation</code> qui désigne l'enregistrement dans <code>sighting</code> avec ses corps
       sur place ou dans un fichier à <code>url</code>, est encore lue. L'éditeur ouvre un dossier : son sélecteur
       au-dessus du rendu liste les comptes rendus et les lectures, chacun s'ouvrant comme l'enregistrement qu'il est, avec
@@ -291,19 +269,10 @@ ${sections}
   private es(): string {
     return `
     <h2>Lo que era: lecturas</h2>
-    <p>Una grabación expresa ángulos, y un cuerpo en metros nunca forma parte de lo que se vio. Es una
-      afirmación sobre ello, y se pone a prueba colocándola en la escena y mirándola desde donde
-      estaba el testigo: proyecta su sombra, el suelo puede ocultarla, y su contorno se mide
-      en cada instante frente a lo que dijo el testigo. Una lectura se muestra sola, como el
-      mundo que afirma; si se pide comparar (el botón ◌, o <code>compare-account</code> en
-      <code>&lt;rr0-sighting&gt;</code>), el reproductor dibuja a su lado todo lo que vio el testigo como
-      contornos discontinuos e indica cuánto se desvía la dirección y cuántas veces más ancho y más alto
-      parece cada cuerpo, en rojo cuando un testigo no podría haberse equivocado tanto.</p>
-    <p>La lectura del propio testigo va en la grabación, como <code>interpretation</code>. La de otro no está en el relato: es otra observación, listada en el caso (véase abajo). Un relato cuyo testigo dijo lo que
-      era se dibuja en volumen, como lo dijo; uno que no dice nada en metros se dibuja como los
-      ángulos que expresa. El reproductor lo ofrece, junto con la lectura de cada analista, una cada vez.</p>
+    <p>El <a href="/docs/method/">método «primero 2D y luego 3D»</a> contrasta cada lectura con la escena y la observación. Con <strong>Comparar con la observación</strong> (o <code>compare-account</code> en <code>&lt;rr0-sighting&gt;</code>), los contornos discontinuos muestran las formas descritas. Para cada cuerpo asociado, cuando hay datos, el reproductor indica la separación angular en grados y las razones entre la anchura y la altura aparentes simuladas y las descritas. El rojo indica que se supera la tolerancia del modelo.</p>
+    <p>Una observación independiente puede incluir la lectura del testigo en <code>witnessReading</code>. El editor del caso puede separarla en una lectura vinculada mediante <code>interpretationOf</code>. El archivo de esta lectura usa entonces <code>interpretation</code>. Se siguen admitiendo los antiguos archivos mixtos que usan este último campo. Este es un fragmento de una observación independiente.</p>
     <pre data-json=""><code>{
-  "interpretation": {
+  "witnessReading": {
     "title": "Una nave posada sobre sus patas",
     "bodies": [{
       "id": "craft",
@@ -399,8 +368,7 @@ ${sections}
   }
 }</code></pre>
     <p>El reproductor lista los testigos del caso a partir de los eventos sin <code>interpretationOf</code> y ofrece
-      cada lectura junto al relato que nombra, una cada vez (el botón ◌ la mide contra el relato). Una grabación sola no
-      tiene más lectura que su propia <code>interpretation</code>. La forma antigua, un evento de tipo
+      cada lectura junto al relato que nombra, una cada vez (el botón ◌ la mide contra el relato). La forma antigua, un evento de tipo
       <code>interpretation</code> que nombra la grabación en <code>sighting</code> con sus cuerpos en línea o en un
       archivo en <code>url</code>, se sigue leyendo. El editor abre un caso: su selector sobre el render lista los
       relatos y las lecturas, cada uno abriéndose como la grabación que es, con un botón para añadir una lectura (una
@@ -415,19 +383,10 @@ ${sections}
   private it(): string {
     return `
     <h2>Che cos'era: le letture</h2>
-    <p>Una registrazione esprime angoli, e un corpo in metri non fa mai parte di ciò che è stato visto. È
-      un'affermazione su di esso, e la si mette alla prova collocandola nella scena e guardandola da dove
-      si trovava il testimone: proietta la sua ombra, il suolo può nasconderla, e il suo contorno viene misurato
-      in ogni istante rispetto a ciò che il testimone ha detto. Una lettura viene mostrata da sola, come il
-      mondo che afferma; se si chiede il confronto (il pulsante ◌, o <code>compare-account</code> su
-      <code>&lt;rr0-sighting&gt;</code>), il lettore disegna accanto tutto ciò che il testimone ha visto come
-      contorni tratteggiati e indica di quanto si discosta la direzione e quante volte più largo e più alto
-      appare ciascun corpo, in rosso quando un testimone non avrebbe potuto sbagliarsi di tanto.</p>
-    <p>La lettura del testimone stesso va nella registrazione, come <code>interpretation</code>. Quella di un altro non è nel resoconto: è un'altra osservazione, elencata nel caso (vedi sotto). Un resoconto il cui testimone ha detto che cosa
-      fosse viene disegnato a tutto tondo, come l'ha detto; uno che non dice nulla in metri viene disegnato come gli
-      angoli che esprime. Il lettore lo propone, insieme alla lettura di ciascun analista, una alla volta.</p>
+    <p>Il <a href="/docs/method/">metodo «prima 2D, poi 3D»</a> confronta la lettura con lo scenario e con l’osservazione. Con <strong>Confronta con l’osservazione</strong> (o <code>compare-account</code> su <code>&lt;rr0-sighting&gt;</code>), i contorni tratteggiati mostrano le forme descritte. Per ogni corpo associato, se i dati lo consentono, il lettore indica lo scarto angolare in gradi e i rapporti tra larghezza e altezza apparenti simulate e riferite. Il rosso segnala uno scarto oltre la tolleranza del modello.</p>
+    <p>Un’osservazione autonoma può includere la lettura del testimone in <code>witnessReading</code>. L’editor del caso può separarla in una lettura collegata tramite <code>interpretationOf</code>. Il file della lettura usa allora <code>interpretation</code>. I vecchi file misti che usano quest’ultimo campo restano leggibili. Ecco un estratto di un’osservazione autonoma.</p>
     <pre data-json=""><code>{
-  "interpretation": {
+  "witnessReading": {
     "title": "Un velivolo posato sulle sue zampe",
     "bodies": [{
       "id": "craft",
@@ -524,8 +483,7 @@ ${sections}
   }
 }</code></pre>
     <p>Il lettore elenca i testimoni del caso dagli eventi senza <code>interpretationOf</code> e propone ogni lettura
-      accanto al resoconto che designa, una alla volta (il pulsante ◌ la misura contro il resoconto). Una registrazione
-      da sola non ha altra lettura che la propria <code>interpretation</code>. La forma più vecchia, un evento di tipo
+      accanto al resoconto che designa, una alla volta (il pulsante ◌ la misura contro il resoconto). La forma più vecchia, un evento di tipo
       <code>interpretation</code> che designa la registrazione in <code>sighting</code> con i corpi in linea o in un file
       a <code>url</code>, si legge ancora. L'editor apre un caso: il suo selettore sopra il rendering elenca i resoconti e
       le letture, ciascuno aprendosi come la registrazione che è, con un pulsante per aggiungere una lettura (una nuova

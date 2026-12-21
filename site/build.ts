@@ -16,6 +16,7 @@ import { DemoSectionPage } from "./content/DemoSectionPage.js"
 import { DemoReadings } from "./content/DemoReadings.js"
 import { DemoCatalogue } from "./content/DemoCatalogue.js"
 import { DemoIndex } from "./content/DemoIndex.js"
+import { DocsMethodPage } from "./content/DocsMethodPage.js"
 import { DocsPage } from "./content/DocsPage.js"
 import { DocsCreatePage } from "./content/DocsCreatePage.js"
 import { DocsFormatPage } from "./content/DocsFormatPage.js"
@@ -139,7 +140,7 @@ class SiteBuilder {
       new HomePage(catalogue, src => this.coverOf(src)), new PlayerPage(), new EditorPage(), new AppPage(), new DemosPage(new DemoCards(src => this.coverOf(src), src => this.tagsOf(src)), catalogue), ...catalogue.sections.map(section => new DemoSectionPage(section, catalogue, src => this.coverOf(src), src => this.tagsOf(src))), new DocsPage(),
       // The documentation pages sit under the hub above and stay out of the navigation, which names
       // only it — see DocsSection for why they are split by question rather than by subject.
-      new DocsCreatePage(), new DocsCreateEventPage("interpretation"), new DocsCreateEventPage("interview"), new DocsCasePage(), new DocsFormatPage(example.trim()), new DocsFormatContextPage(), new DocsFormatTimelinePage(), new DocsFormatReadingsPage(), new DocsFormatComponentsPage(), new DocsFormatSourcesPage(), new DocsInterviewPage(), new DocsSharePage(), new DocsModulesPage(), new DocsInstallPage(), new DocsWitnessPage(),
+      new DocsMethodPage(), new DocsCreatePage(), new DocsCreateEventPage("interpretation"), new DocsCreateEventPage("interview"), new DocsCasePage(), new DocsFormatPage(example.trim()), new DocsFormatContextPage(), new DocsFormatTimelinePage(), new DocsFormatReadingsPage(), new DocsFormatComponentsPage(), new DocsFormatSourcesPage(), new DocsInterviewPage(), new DocsSharePage(), new DocsModulesPage(), new DocsInstallPage(), new DocsWitnessPage(),
       new FaqPage(),
       new PrivacyPage(),
       // Written as HTML, with its sub-pages as sub-directories — see HtmlPage and HtmlPageTree.
@@ -177,6 +178,7 @@ class SiteBuilder {
     for (const asset of ["favicon.ico", "icon-192.png", "apple-touch-icon.png", "logo.png", "logo-96.png"]) {
       await cp(join(this.root, "site", "assets", asset), join(this.out, asset))
     }
+    await cp(join(this.root, "site", "assets", "method"), join(this.out, "method"), { recursive: true })
     await cp(join(this.root, "site", "shots"), join(this.out, "shots"), { recursive: true })
     await cp(join(this.root, "public", "demo-data"), join(this.out, "demo-data"), { recursive: true })
     // The formats as JSON Schemas, generated from the types by build:schema, so that a file written by hand or by a language model can

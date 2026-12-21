@@ -24,7 +24,10 @@ describe("RecordingEvents", () => {
     const sighting = fromSightingJson(json as unknown as SightingRecordingJson)
     const expected = (reference as Record<string, Reference>)[name]
     const poses = new Map(sighting.observerTrack.allKeyframes.map(keyframe => [keyframe.t, keyframe.pose]))
-    const van = new Map(sighting.decor.find(object => object.id === "van")!.track!.map(keyframe => [keyframe.t, keyframe]))
+    const vehicle = sighting.decor.find(object => object.id === "van")!
+    // The pillar masks the entire 2D account, including lights introduced by later events.
+    expect(new Set(vehicle.occludesSourceIds)).toEqual(new Set(sighting.timeline.sourceIds))
+    const van = new Map(vehicle.track!.map(keyframe => [keyframe.t, keyframe]))
     // The same instants: dense where his head turns, every quarter of a second elsewhere.
     expect(poses.size).toBe(expected.count)
     for (const want of expected.poses) {

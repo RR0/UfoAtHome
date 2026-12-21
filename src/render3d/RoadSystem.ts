@@ -229,7 +229,7 @@ export class RoadSystem {
       const laid = RoadMarkings.lay(ways, originLat, originLng, (points, widthM, options) =>
         this.appendPath(points, widthM, groundYAt, batch, { offsetM: options.offsetM, liftM: RoadSystem.LIFT_M + options.liftM, minHalfM: options.minHalfM }))
       if (laid > 0 && batch.indices.length > 0) {
-        const mesh = this.meshOf("paved", batch, contemporary, RoadSystem.MARKINGS_ALBEDO, false)
+        const mesh = this.meshOf("paved", batch, contemporary, RoadSystem.MARKINGS_ALBEDO, false, RoadSystem.LIFT_M + RoadMarkings.LIFT_M)
         if (mesh) {
           mesh.name = "roads markings"
           mesh.renderOrder = RoadSystem.MARKINGS_RENDER_ORDER
@@ -617,7 +617,7 @@ export class RoadSystem {
   }
 
   /** All the roads of one surface as a single mesh — see set. */
-  private meshOf(surface: RoadSurface, batch: RibbonBatch, contemporary: boolean, albedoOf?: [number, number, number], grained = true): Mesh<BufferGeometry, MeshLambertMaterial> | undefined {
+  private meshOf(surface: RoadSurface, batch: RibbonBatch, contemporary: boolean, albedoOf?: [number, number, number], grained = true, coverLiftM = grained ? RoadSystem.LIFT_M : 0): Mesh<BufferGeometry, MeshLambertMaterial> | undefined {
     if (batch.indices.length === 0) return undefined
     const geometry = new BufferGeometry()
     geometry.setAttribute("position", new BufferAttribute(new Float32Array(batch.positions), 3))
@@ -638,7 +638,7 @@ export class RoadSystem {
       polygonOffsetUnits: -2
     })
     if (grained) this.addGrain(material, RoadSystem.GRAIN_CONTRAST[surface], track)
-    if (this.groundCover) installGroundCover(material, this.groundCover, "road", this.grainOrigin)
+    if (this.groundCover) installGroundCover(material, this.groundCover, "road", this.grainOrigin, material.transparent ? coverLiftM : 0)
     const mesh = new Mesh(geometry, material)
     mesh.name = `roads ${surface}`
     if (track) mesh.userData.trackCore = RoadSystem.trackWear(geometry)

@@ -432,6 +432,12 @@ export class Timeline {
     return [...this.order]
   }
 
+  /** A saved order or a pair of empty timing frames alone cannot replay an observation. */
+  get hasVisibleShapes(): boolean {
+    return this.keyframes.some(frame => frame.shapes.some(({ shape }) =>
+      shape.transparency < 1 && shape.bounds.width > 0 && shape.bounds.height > 0))
+  }
+
   get allKeyframes(): ReadonlyArray<Keyframe> {
     return this.keyframes
   }

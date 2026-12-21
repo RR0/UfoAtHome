@@ -75,6 +75,8 @@ export const tagNames_es: TagNames = {
   "space debris": "basura espacial",
   "space jellyfish": "medusa espacial",
   "speed of light": "velocidad de la luz",
+  snow: "nieve",
+  hail: "granizo",
   storm: "tormenta",
   sun: "Sol",
   superbolide: "superbólido",

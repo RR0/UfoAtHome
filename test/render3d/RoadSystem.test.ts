@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
-import { Raycaster, Vector3, type BufferGeometry, type Mesh } from "three"
+import { ShaderLib, type MeshLambertMaterial, Raycaster, Vector3, type BufferGeometry, type Mesh } from "three"
+import { GroundCover } from "../../src/render3d/terrain/TerrainSurfaceDetail.js"
 import { RoadSystem } from "../../src/render3d/RoadSystem.js"
 import type { RoadWay } from "../../src/render3d/terrain/RoadProvider.js"
 import { StreetFacades } from "../../src/render3d/StreetFacades.js"
@@ -39,6 +40,23 @@ describe("RoadSystem", () => {
       straight("a", "paved", 7, 200), straight("b", "paved", 5, 200), straight("c", "gravel", 4, 200)
     ], LAT, LNG, () => 0, true)
     expect(meshes(system).map(mesh => mesh.name).sort()).toEqual(["roads gravel", "roads paved"])
+  })
+
+  it("aligns deposits through a translucent surveyed road while leaving opaque paving alone", () => {
+    const system = new RoadSystem(undefined, new GroundCover())
+    const ways = [straight("path", "dirt", 3, 80), straight("lane", "paved", 4, 80)]
+    for (const contemporary of [true, false]) {
+      system.set(ways, LAT, LNG, SLOPE, contemporary)
+      for (const mesh of meshes(system)) {
+        const material = mesh.material as MeshLambertMaterial
+        const shader = { ...ShaderLib.lambert, uniforms: {} as Record<string, { value: unknown }> }
+        material.onBeforeCompile(shader as never, undefined as never)
+        const draped = contemporary || mesh.name === "roads dirt"
+        expect(shader.uniforms.uCoverLiftM?.value).toBe(draped ? RoadSystem.LIFT_M : undefined)
+        expect(shader.fragmentShader.includes("groundM -=")).toBe(draped)
+        expect(material.opacity).toBe(contemporary ? RoadSystem.CONTEMPORARY_OPACITY : 1)
+      }
+    }
   })
 
   it("lays the carriageway on the relief rather than flat between the survey's two points", () => {
