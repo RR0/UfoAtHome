@@ -9,7 +9,7 @@ export const html = `
   <span id="case-of" class="case-of" hidden></span>
   <span id="account" class="account">
     <span id="account-prefix"></span>
-    <span id="observer-text"></span><select id="observer" hidden></select>
+    <span id="observer-text"></span><select id="observer" aria-labelledby="account-prefix" hidden></select>
   </span>
   <!-- What to replay the account with: the raw account, the observer's own reading of it, or an
        analyst's from the case (see InterpretationJson). Only there when there is a choice. -->
@@ -144,7 +144,12 @@ slot[name="case-item-title"]::slotted(*) { flex: 1 1 9rem; min-width: 0; }
   min-width: 0;
 }
 .account select {
-  max-width: 12em;
+  max-width: min(100%, 20em);
+}
+/* When there is no witness picker, still distinguish the name from the following reading label. */
+.account:has(+ .interpretation-choice:not([hidden])) #observer-text {
+  font-weight: 600;
+  margin-inline-end: 0.5em;
 }
 /* The interpretation's name is long ("A straight, level flight 100 m up, in the plane fitted to…"), and
    the row has room: the choice takes what the account's own name and the buttons leave, instead of a
@@ -167,6 +172,10 @@ slot[name="case-item-title"]::slotted(*) { flex: 1 1 9rem; min-width: 0; }
   flex: 1 1 0;
   min-width: 0;
   text-overflow: ellipsis;
+}
+/* Keep the action buttons together on narrow screens, below the two choices. */
+@media (max-width: 480px) {
+  .interpretation-choice { flex-basis: 100%; min-width: 0; }
 }
 .confrontation {
   margin-top: 0.4em;

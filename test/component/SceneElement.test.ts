@@ -519,6 +519,25 @@ describe("a scene out of sight", () => {
     expect(element.ufoElement.playbackState).toBe("playing")
   })
 
+  it("keeps a decoded transition cover through play and observer selection until the first frame", () => {
+    const element = mount()
+    const loader = element.shadowRoot!.getElementById("scene-loader")!
+    const hold = (element as unknown as { sceneRenderer: { onFirstFrameHold: (holding: boolean) => void } }).sceneRenderer.onFirstFrameHold
+    const cover = new Image()
+    element.holdForNewScene(Promise.resolve(), cover)
+    hold(true)
+    element.holdForNewScene()
+    hold(true)
+    element.ufoElement.play()
+    expect(cover.isConnected).toBe(true)
+    expect(loader.hidden).toBe(true)
+    hold(false)
+    expect(cover.isConnected).toBe(false)
+    expect(loader.hidden).toBe(true)
+    hold(true)
+    expect(loader.hidden).toBe(false)
+  })
+
   it("shows the cover instead of the loader until play is asked, then the loader for what is left of the wait", () => {
     const element = mount()
     const shadow = element.shadowRoot!

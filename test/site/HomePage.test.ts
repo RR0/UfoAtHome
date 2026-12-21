@@ -1,0 +1,83 @@
+import { afterEach, describe, expect, it, vi } from "vitest"
+import { SITE_LANGUAGES, type SiteLanguage } from "../../site/SitePage.js"
+import { DemoCatalogue, demoPlayUrl } from "../../site/content/DemoCatalogue.js"
+import { HomePage } from "../../site/content/HomePage.js"
+
+describe("HomePage carousel", () => {
+  const catalogue = new DemoCatalogue()
+
+  function mount(language: SiteLanguage, load = vi.fn(async (_src: string) => {})) {
+    vi.useFakeTimers()
+    const page = new HomePage(catalogue, src => src + ".jpg")
+    document.body.innerHTML = page.render(language)
+    const stage = document.getElementById("hero-stage")!
+    const picker = document.querySelector<HTMLSelectElement>("#hero-picker")!
+    const player = Object.assign(new EventTarget(), {
+      play: vi.fn(), pause: vi.fn(), currentTime: 0, seekableDuration: 270000, playbackState: "paused"
+    })
+    const preload = vi.fn()
+    Object.assign(stage, { preloadFromSrc: preload, loadFromSrc: load, scene: { ufoElement: player }, sightingData: { summaryTime: 59 } })
+    new Function("IntersectionObserver", page.script(language))(class { observe() {} })
+    return { stage, picker, player, load, preload }
+  }
+
+  afterEach(() => {
+    vi.useRealTimers()
+    document.body.replaceChildren()
+  })
+
+  it.each(SITE_LANGUAGES)("offers the whole catalogue once in a single %s menu", language => {
+    const { picker } = mount(language)
+    const titles = Array.from(picker.options, option => option.text.replace(/^\d+\. /, ""))
+    expect(titles.slice(0, 3)).toEqual(["chelyabinsk", "valensole", "csg2"].map(id =>
+      catalogue.demos.find(demo => demo.id === id)!.title[language]))
+    expect(titles.sort()).toEqual(catalogue.demos.map(demo => demo.title[language]).sort())
+    expect(document.querySelector(".carousel-dot")).toBeNull()
+    expect(document.getElementById("hero-stage")!.hasAttribute("no-poster")).toBe(true)
+  })
+
+  it("prepares only the next demo on playback, never on a seek or on every tick", async () => {
+    const { player, preload, load } = mount("fr")
+    await vi.advanceTimersByTimeAsync(0)
+    player.dispatchEvent(new Event("timeupdate"))
+    expect(preload).not.toHaveBeenCalled()
+    player.playbackState = "playing"
+    player.dispatchEvent(new Event("timeupdate"))
+    player.dispatchEvent(new Event("timeupdate"))
+    const demo = catalogue.demos.find(demo => demo.id === "valensole")!
+    expect(preload).toHaveBeenCalledExactlyOnceWith(demo.playSrc, demo.src + ".jpg")
+    expect(load).toHaveBeenCalledOnce()
+  })
+
+  it("opens the case at the featured account, keeps its full-player link and clears it on a standalone demo", async () => {
+    const { stage, picker, player, load } = mount("fr")
+    await vi.advanceTimersByTimeAsync(25000)
+    const demo = catalogue.demos.find(demo => demo.id === "valensole")!
+    expect(load).toHaveBeenLastCalledWith(demo.playSrc)
+    expect(stage.getAttribute("observer")).toBe(demo.src)
+    expect(player.currentTime).toBe(53000)
+    expect(document.getElementById("hero-title")!.getAttribute("href")).toBe(demoPlayUrl(demo))
+    expect(picker.selectedIndex).toBe(1)
+    picker.selectedIndex = 3
+    picker.dispatchEvent(new Event("change"))
+    expect(stage.hasAttribute("observer")).toBe(false)
+    expect(document.getElementById("hero-position")!.textContent).toBe("4 / " + catalogue.demos.length)
+  })
+
+  it("keeps the last choice when a case is still loading and wraps both ways", async () => {
+    let finish!: () => void
+    const load = vi.fn(async (_src: string) => {}).mockReturnValueOnce(new Promise<void>(resolve => { finish = resolve }))
+    const { picker, player } = mount("fr", load)
+    const previous = document.querySelector<HTMLButtonElement>(".is-prev")!
+    previous.click()
+    expect(picker.selectedIndex).toBe(catalogue.demos.length - 1)
+    document.querySelector<HTMLButtonElement>(".is-next")!.click()
+    expect(picker.selectedIndex).toBe(0)
+    previous.click()
+    finish()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(load).toHaveBeenCalledTimes(2)
+    expect(load).toHaveBeenLastCalledWith(catalogue.demos.at(-1)!.src)
+    expect(player.play).toHaveBeenCalledTimes(1)
+  })
+})

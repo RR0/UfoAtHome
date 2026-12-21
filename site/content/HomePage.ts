@@ -1,4 +1,4 @@
-import { DemoCatalogue, demoPlayUrl } from "./DemoCatalogue.js"
+import { DemoCatalogue, demoPlayUrl, type Demo } from "./DemoCatalogue.js"
 import type { PageMeta, SiteLanguage, SitePage } from "../SitePage.js"
 
 /** The front page: what you can do with it, one carousel of live reconstructions, and why it is
@@ -27,7 +27,19 @@ export class HomePage implements SitePage {
     modules: ["/lib/rr0-sighting.mjs"]
   }
 
-  constructor(private readonly catalogue = new DemoCatalogue()) {}
+  // Lead with a mix of motion, lighting and different viewpoints. The rest keep their catalogue order.
+  private static readonly featured = ["chelyabinsk", "valensole", "csg2", "storm", "concorde-1976", "socorro", "reentry"]
+
+  private static rank(id: string): number {
+    const index = HomePage.featured.indexOf(id)
+    return index < 0 ? HomePage.featured.length : index
+  }
+
+  private readonly demos: Demo[]
+
+  constructor(catalogue = new DemoCatalogue(), private readonly coverOf: (src: string) => string | undefined = () => undefined) {
+    this.demos = [...catalogue.demos].sort((a, b) => HomePage.rank(a.id) - HomePage.rank(b.id))
+  }
 
   /**
    * The carousel: plays each reconstruction through, then moves to the next.
@@ -40,8 +52,11 @@ export class HomePage implements SitePage {
    * frozen last frame for a minute (a recording no longer loops by default).
    */
   script(language: SiteLanguage): string {
-    const slides = JSON.stringify(this.catalogue.demos.map(demo => ({
-      src: demo.readingSrc ?? demo.observerSrc ?? demo.src,
+    const slides = JSON.stringify(this.demos.map(demo => ({
+      src: demo.playSrc ?? demo.src,
+      cover: this.coverOf(demo.src),
+      observer: demo.playSrc ? demo.observerSrc ?? demo.src : undefined,
+      interpretation: demo.readingSrc,
       // The title is the way into the whole of it: its case where it has one, else the observation, as on the demos' own page.
       href: demoPlayUrl(demo),
       title: demo.title[language],
@@ -52,15 +67,22 @@ export class HomePage implements SitePage {
 // as the rest of the page put together, so a slide moves on at its own end OR at this, whichever
 // comes first. Long enough to see what a sky is doing, short enough that nobody waits for it.
 const MAX_SLIDE_MS = 25000
+const LEAD_IN_MS = 6000
 // How long the carousel stays out of the way after the reader has touched it.
 const RESUME_MS = 60000
 const stage = document.getElementById("hero-stage")
 const caption = document.getElementById("hero-caption")
-const dots = [...document.querySelectorAll(".carousel-dot")]
+const title = document.getElementById("hero-title")
+const picker = document.getElementById("hero-picker")
+const position = document.getElementById("hero-position")
+for (const [at, slide] of slides.entries()) {
+  picker.add(new Option((at + 1) + ". " + slide.title, String(at)))
+}
 const carousel = document.getElementById("hero-carousel")
 
 let index = 0
 let auto = true
+let loading = false
 let slideTimer
 let resumeTimer
 // Whether the stage is in the reader's viewport — see the witness below.
@@ -68,31 +90,65 @@ let onScreen = true
 
 const ufo = () => stage.scene?.ufoElement
 
-const armSlideTimer = () => {
-  clearTimeout(slideTimer)
-  if (auto && onScreen) slideTimer = setTimeout(() => { if (auto) show(index + 1) }, MAX_SLIDE_MS)
+// Wait for a real playback tick, not the initial seek. Only prepare one recording, without
+// a second 3D renderer competing for the current frame.
+const preloadNext = () => {
+  const player = ufo()
+  if (!onScreen || document.hidden || player?.playbackState !== "playing") return
+  player.removeEventListener("timeupdate", preloadNext)
+  const next = slides[(index + 1) % slides.length]
+  if (!navigator.connection?.saveData) stage.preloadFromSrc?.(next.src, next.cover)
 }
 
-const show = async position => {
-  index = (position + slides.length) % slides.length
-  const slide = slides[index]
-  caption.innerHTML = '<strong><a href="' + slide.href + '">' + slide.title + "</a></strong> " + slide.blurb
-  for (const [at, dot] of dots.entries()) dot.setAttribute("aria-current", String(at === index))
+const armSlideTimer = () => {
   clearTimeout(slideTimer)
+  if (auto && onScreen && !loading) slideTimer = setTimeout(() => { if (auto) show(index + 1) }, MAX_SLIDE_MS)
+}
+
+const show = async next => {
+  index = (next + slides.length) % slides.length
+  const slide = slides[index]
+  title.href = slide.href
+  title.textContent = slide.title
+  caption.textContent = slide.blurb
+  position.textContent = (index + 1) + " / " + slides.length
+  picker.selectedIndex = index
+  clearTimeout(slideTimer)
+  // A case fetches several recordings. Never let a slower response replace a more recent choice.
+  if (loading) return
+  loading = true
+  ufo()?.removeEventListener("timeupdate", preloadNext)
   try {
-    await stage.loadFromSrc(slide.src)
+    if (slide.observer) stage.setAttribute("observer", slide.observer)
+    else stage.removeAttribute("observer")
+    if (slide.interpretation) stage.setAttribute("interpretation", slide.interpretation)
+    else stage.removeAttribute("interpretation")
+    // Loading holds the clock silently. Pausing before the hold would flash the pause icon.
+    const arrival = stage.loadFromSrc(slide.src)
+    ufo()?.pause()
+    await arrival
+    if (slides[index] !== slide) return
     const player = ufo()
     if (player) {
       // Looping would mean this slide never ends, and the sequence never moves.
       player.autoReplayEnabled = false
       // Nobody asked for these recordings one by one: the controls come with a touch, not with each start.
       player.quietControls = true
+      // Long recordings have just one preview window. Start six seconds before their cover moment.
+      const highlight = (stage.sightingData?.summaryTime ?? 0) * 1000
+      if (player.seekableDuration > MAX_SLIDE_MS && highlight > LEAD_IN_MS && highlight <= player.seekableDuration) {
+        player.currentTime = highlight - LEAD_IN_MS
+      }
+      player.addEventListener("timeupdate", preloadNext)
       if (onScreen) player.play()
     }
   } catch {
     // A demo that will not load must not stop the carousel — move on.
-    if (auto) slideTimer = setTimeout(() => show(index + 1), 1000)
+    if (auto && onScreen) slideTimer = setTimeout(() => show(index + 1), 1000)
     return
+  } finally {
+    loading = false
+    if (slides[index] !== slide) show(index)
   }
   armSlideTimer()
 }
@@ -108,7 +164,7 @@ new IntersectionObserver(entries => {
     if (!onScreen) {
       clearTimeout(slideTimer)
       player?.pause()
-    } else if (auto) {
+    } else if (auto && !loading) {
       if (player && player.playbackState !== "playing") player.play()
       armSlideTimer()
     }
@@ -120,10 +176,9 @@ new IntersectionObserver(entries => {
 // Whoever started it: once the recording is over there is nothing left to examine, so the sequence
 // takes over again rather than leaving the reader on a stopped last frame.
 stage.addEventListener("ended", () => {
-  if (!onScreen) return
+  if (!onScreen || loading) return
   clearTimeout(resumeTimer)
   auto = true
-  carousel.dataset.auto = "on"
   show(index + 1)
 })
 
@@ -131,11 +186,9 @@ const takeOver = () => {
   auto = false
   clearTimeout(slideTimer)
   clearTimeout(resumeTimer)
-  carousel.dataset.auto = "off"
   resumeTimer = setTimeout(() => {
     auto = true
-    carousel.dataset.auto = "on"
-    show(index + 1)
+    if (onScreen) show(index + 1)
   }, RESUME_MS)
 }
 
@@ -146,31 +199,29 @@ for (const type of ["pointerdown", "keydown", "touchstart"]) {
 for (const button of carousel.querySelectorAll("[data-step]")) {
   button.addEventListener("click", () => show(index + Number(button.dataset.step)))
 }
-for (const [at, dot] of dots.entries()) {
-  dot.addEventListener("click", () => show(at))
-}
+picker.addEventListener("change", () => show(picker.selectedIndex))
 
 show(0)`
   }
 
   render(language: SiteLanguage): string {
-    const dots = this.catalogue.demos.map((demo, at) =>
-      `<button class="carousel-dot" type="button" aria-current="${at === 0}" title="${demo.title[language]}" aria-label="${demo.title[language]}"></button>`
-    ).join("\n          ")
+    const choose = { en: "Choose a reconstruction", fr: "Choisir une reconstitution", es: "Elegir una reconstrucción", it: "Scegli una ricostruzione" }[language]
     const carousel = `
-    <div class="carousel" id="hero-carousel" data-auto="on">
+    <div class="carousel" id="hero-carousel">
       <div class="stage">
+        <div class="carousel-heading">
+          <a id="hero-title" href="${demoPlayUrl(this.demos[0])}">${this.demos[0].title[language]}</a>
+          <label class="carousel-picker" title="${choose}">
+            <span id="hero-position" aria-hidden="true">1 / ${this.demos.length}</span>
+            <select id="hero-picker" aria-label="${choose}"></select>
+          </label>
+        </div>
         <div class="carousel-viewport">
-          <rr0-sighting id="hero-stage"></rr0-sighting>
+          <rr0-sighting id="hero-stage" case-named no-poster></rr0-sighting>
           <button class="carousel-nav is-prev" type="button" data-step="-1" aria-label="${({ en: "Previous", fr: "Précédente", es: "Anterior", it: "Precedente" })[language]}"></button>
           <button class="carousel-nav is-next" type="button" data-step="1" aria-label="${({ en: "Next", fr: "Suivante", es: "Siguiente", it: "Successiva" })[language]}"></button>
         </div>
-        <div class="carousel-dots" role="group" aria-label="${({ en: "Reconstructions", fr: "Reconstitutions", es: "Reconstrucciones", it: "Ricostruzioni" })[language]}">
-          ${dots}
-        </div>
-        <p class="stage-caption">
-          <span id="hero-caption"></span>
-        </p>
+        <p class="stage-caption" id="hero-caption">${this.demos[0].blurb[language]}</p>
       </div>
     </div>`
     switch (language) {

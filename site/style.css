@@ -345,30 +345,27 @@ a.card:focus-visible { outline: 2px solid var(--glow); outline-offset: 2px; }
 .carousel-nav.is-prev { left: 0.6rem; }
 .carousel-nav.is-next { right: 0.6rem; }
 
-.carousel-dots {
-  display: flex; justify-content: center; align-items: center; gap: 0.1rem; flex-wrap: wrap;
-  padding: 0.7rem 0 0.3rem;
+.carousel-heading {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; margin-bottom: 0.55rem;
 }
-/* The BUTTON is a comfortable target and the dot inside it is small: seventeen dots five pixels
-   apart are a row of things you cannot point at without hitting the neighbour. The visible mark
-   stays the same size; only the thing you are aiming at grew. */
-.carousel-dot {
-  cursor: pointer; width: 1.5rem; height: 1.5rem; padding: 0; border: 0; background: none;
-  display: flex; align-items: center; justify-content: center;
+.carousel-heading a {
+  font: 600 1.25rem/1.2 var(--serif); color: var(--ink); text-decoration-thickness: 1px; overflow-wrap: anywhere;
 }
-.carousel-dot::before {
-  content: ""; width: 0.5rem; height: 0.5rem; border-radius: 50%;
-  background: var(--line-strong); transition: background .15s, transform .15s;
+.carousel-heading a:hover { color: var(--sky); text-decoration: underline; }
+.carousel .stage-caption { margin: 0.5rem 0 0; }
+/* Show the position at rest. The native menu has room for the full, numbered titles. */
+.carousel-picker {
+  position: relative; flex: none; display: flex; align-items: center; gap: 0.65rem;
+  padding: 0.3rem 0.65rem; border: 1px solid var(--line-strong); border-radius: 5px;
+  color: var(--sky); font-size: 0.875rem; font-weight: 600; font-variant-numeric: tabular-nums;
 }
-.carousel-dot:hover::before { transform: scale(1.35); }
-.carousel-dot[aria-current="true"]::before { background: var(--glow); transform: scale(1.35); }
-/* While the reader is driving it, the sequence is visibly not. */
-.carousel[data-auto="off"] .carousel-dot[aria-current="true"]::before { background: var(--sky); }
-
-/* The edit link ends the description rather than sitting among the dots: it is about the
-   reconstruction being described, not about moving between them. */
-/* The dash separates the two and belongs to neither, so it is a sibling rather than the link's own
-   ::before — which would have made it part of what you click and part of what is underlined. */
+.carousel-picker::after {
+  content: ""; width: 0.4rem; height: 0.4rem; margin-top: -0.2rem;
+  border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+.carousel-picker:hover { background: var(--ground-sunken); }
+.carousel-picker:focus-within { outline: 2px solid var(--sky); outline-offset: 2px; }
+.carousel-picker select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 
 /* ---------------------------------------------------------------- demo catalogue */
 
@@ -621,10 +618,14 @@ td { color: var(--ink-dim); }
   h2 { margin-top: 1.8rem; }
   .lede { font-size: 1.08rem; }
   .hero-actions .btn { flex: 1 1 100%; text-align: center; }
-  .carousel-nav { width: 2rem; height: 2rem; font-size: 1.2rem; }
+  /* The toolbar can wrap to three lines above the 16:9 picture on a phone. */
+  .carousel-viewport { container-type: inline-size; }
+  .carousel-nav {
+    width: 2rem; height: 2rem; font-size: 1.2rem;
+    top: auto; bottom: 28.125cqw; transform: translateY(50%);
+  }
   .carousel-nav.is-prev { left: 0.3rem; }
   .carousel-nav.is-next { right: 0.3rem; }
-  .carousel-dot { width: 1.3rem; height: 1.3rem; }
   .stage-padded { padding: 0.5rem; }
   .stage { border-radius: 10px; }
   .cards, .uses { grid-template-columns: 1fr; }

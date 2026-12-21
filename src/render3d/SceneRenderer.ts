@@ -754,6 +754,8 @@ export class SceneRenderer {
 
   /** How many of the things a held first frame waits for are still on their way — see awaitArrival. */
   private arrivalsPending = 0
+  /** Until the recording arrives, even a complete sky belongs to the previous scene. */
+  private pendingRecording?: Promise<unknown>
   /** The scene version at which the eye last measured its surroundings and found nothing to adapt
    * to, -1 when its last measure moved it — see sceneSettled. */
   private eyeSettledVersion = -1
@@ -835,7 +837,13 @@ export class SceneRenderer {
     this.surroundings = undefined
     this.scatteredSky?.resetSurroundings()
     this.startHold()
-    if (arrival) void this.awaitArrival(arrival).catch(() => undefined)
+    this.pendingRecording = arrival
+    if (arrival) {
+      const settled = () => {
+        if (this.pendingRecording === arrival) this.pendingRecording = undefined
+      }
+      void this.awaitArrival(arrival).then(settled, settled)
+    }
   }
 
   private startHold(): void {
@@ -6395,6 +6403,8 @@ export class SceneRenderer {
     }
     if (this.compiling) return
     if (this.skyHoldUntilMs) {
+      // The timeout can fall back to a sky without its terrain, never to the wrong recording.
+      if (this.pendingRecording) return
       if (!this.sceneSettled() && performance.now() < this.skyHoldUntilMs) {
         // The eye adapts behind the loader: its probe is photographed and measured with no frame
         // drawn, and measureSurroundings asks for the next pass until nothing moves.

@@ -439,6 +439,58 @@ describe("SightingElement", () => {
   }
   const sightingEvent = (url: string) => ({ type: "event", eventType: "sighting", url })
 
+  it("keeps the first frame held across the case and its recording requests", async () => {
+    const element = mount()
+    const hold = vi.spyOn(element.scene, "holdForNewScene")
+    let finish!: (value: unknown) => void
+    const recording = new Promise(resolve => { finish = resolve })
+    element.readRecording = async url => url === "case.json" ? { events: [sightingEvent("john.json")] } : recording
+    const loading = element.loadFromSrc("case.json")
+    const released = vi.fn()
+    const arrival = hold.mock.calls[0][0]!
+    void arrival.then(released)
+    await new Promise(resolve => setTimeout(resolve, 0))
+    expect(released).not.toHaveBeenCalled()
+    finish(johnSighting)
+    await loading
+    expect(released).toHaveBeenCalledOnce()
+  })
+
+  it("reuses a preloaded case and its witnesses without changing the active scene early", async () => {
+    const element = mount()
+    const hold = vi.spyOn(element.scene, "holdForNewScene")
+    const read = vi.fn(async (url: string) => url === "case.json" ? { events: [sightingEvent("john.json")] } : johnSighting)
+    element.readRecording = read
+    element.preloadFromSrc("case.json")
+    await Promise.resolve()
+    expect(read).toHaveBeenCalledTimes(2)
+    expect(hold).not.toHaveBeenCalled()
+    expect(element.observerUrls).toEqual([])
+    await element.loadFromSrc("case.json")
+    expect(element.observerUrls).toEqual([new URL("john.json", location.href).href])
+    expect(read).toHaveBeenCalledTimes(2)
+  })
+
+  it("retries a failed speculative request when the recording is selected", async () => {
+    const element = mount()
+    const read = vi.fn(async () => johnSighting).mockRejectedValueOnce(new Error("offline"))
+    element.readRecording = read
+    element.preloadFromSrc("john.json")
+    await new Promise(resolve => setTimeout(resolve, 0))
+    await element.loadFromSrc("john.json")
+    expect(read).toHaveBeenCalledTimes(2)
+  })
+
+  it("leaves the loader in place for an autoplaying host without a poster", async () => {
+    const element = mount()
+    element.setAttribute("no-poster", "")
+    element.readRecording = async () => ({ ...johnSighting, image: "cover.jpg" })
+    const poster = element.scene.shadowRoot!.getElementById("scene-poster")!
+    await element.loadFromSrc("john.json")
+    expect(poster.hidden).toBe(true)
+    expect(poster.hasAttribute("src")).toBe(false)
+  })
+
   it("reads the observers of a case.json from its sighting events", async () => {
     const johnUrl = new URL("john.json", location.href).href
     stubFetch({ "case.json": { id: "Case", title: "A case", events: [sightingEvent("john.json")] }, [johnUrl]: johnSighting })

@@ -2023,6 +2023,7 @@ export class SceneElement extends HTMLElement {
 
   private loader!: HTMLElement
   private poster!: ScenePoster
+  private transitionCover?: HTMLImageElement
 
   /**
    * Shows the recording's cover picture at once, in place of the loader, until the reader asks to play; the scene is prepared behind it.
@@ -2037,7 +2038,11 @@ export class SceneElement extends HTMLElement {
   private applyHold(): void {
     const holding = this.holding
     const covered = this.poster.up
-    this.loader.hidden = !holding || covered
+    if (!holding && this.transitionCover) {
+      this.transitionCover.remove()
+      this.transitionCover = undefined
+    }
+    this.loader.hidden = !holding || covered || !!this.transitionCover
     // Nothing of the scene under the black screen or the cover is named: not an object's tooltip, not the account's first moment
     if (holding || covered) this.hoverTooltip.hidden = true
     this.ufoElement.namesHeld = holding || covered
@@ -2056,7 +2061,16 @@ export class SceneElement extends HTMLElement {
    * whole — see SceneRenderer.holdForNewScene. For loading a new recording, never for an edit of
    * the one on show: an edit is seen as it is made.
    */
-  holdForNewScene(arrival?: Promise<unknown>): void {
+  holdForNewScene(arrival?: Promise<unknown>, cover?: HTMLImageElement): void {
+    // A decoded transition cover outlasts play(), including the nested hold for observer selection.
+    if (arrival) {
+      this.transitionCover?.remove()
+      this.transitionCover = cover
+      if (cover) {
+        cover.className = "scene-poster"
+        this.frameElement.append(cover)
+      }
+    }
     this.sceneRenderer.holdForNewScene(arrival)
   }
 

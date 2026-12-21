@@ -709,6 +709,34 @@ describe("what keeps the animation loop running", () => {
   })
 })
 
+describe("first frame of a replacement recording", () => {
+  it.each(["loaded", "failed"])("does not uncover the old scene at the sky timeout while the recording is pending (%s)", async status => {
+    vi.useFakeTimers()
+    try {
+      const hold = vi.fn()
+      const r = Object.assign(renderer(), {
+        onFirstFrameHold: hold, frameDirty: true, framesDriven: true, arrivalsPending: 0,
+        arrivalDeadlineMs: 0, sceneVersion: 0, render: vi.fn(), renderOnce: vi.fn(), refreshReflections: vi.fn()
+      })
+      let finish!: () => void
+      const pending = new Promise<void>((resolve, reject) => {
+        finish = status === "loaded" ? resolve : () => reject(new Error("network"))
+      })
+      r.holdForNewScene(pending)
+      await vi.advanceTimersByTimeAsync(15000)
+      r.drawIfDirty()
+      expect(hold.mock.calls).toEqual([[true]])
+      expect(r.renderOnce).not.toHaveBeenCalled()
+      finish()
+      await vi.advanceTimersByTimeAsync(0)
+      r.drawIfDirty()
+      expect(hold.mock.calls).toEqual([[true], [false]])
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+})
+
 describe("a scene out of sight", () => {
   function suspendable() {
     const draws: string[] = []

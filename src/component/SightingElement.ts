@@ -55,6 +55,10 @@ interface ObserverEntry {
   sighting: SightingRecordingJson
 }
 
+interface LoadedRecordings {
+  entries: ObserverEntry[]
+  caseSource?: { json: CaseJson, url: string }
+}
 
 const APP_HOME_URL = AppLocation.home()
 
@@ -601,10 +605,37 @@ export class SightingElement extends HTMLElement {
   }
   private loading?: Promise<void>
 
+  private nextSource?: { url: string, data: Promise<LoadedRecordings>, cover?: HTMLImageElement }
+
+  /** Fetch the next recording and decode its cover without touching the current selection or scene. */
+  preloadFromSrc(url: string, coverUrl?: string): void {
+    const data = this.readFromSrc(url)
+    this.nextSource = { url, data }
+    // A speculative failure must not prevent a fresh request on navigation.
+    void data.catch(() => {
+      if (this.nextSource?.data === data) this.nextSource = undefined
+    })
+    if (!coverUrl) return
+    const cover = new Image()
+    cover.alt = ""
+    cover.fetchPriority = "low"
+    cover.src = coverUrl
+    void cover.decode().then(() => {
+      if (this.nextSource?.data === data) this.nextSource.cover = cover
+    }, () => { /* Keep the normal loader if the picture is unavailable. */ })
+  }
+
   loadFromSrc(url: string): Promise<void> {
     // Kept, whoever asked: a case opens its players by their `src`, and the page around it asks to play only once they are read, play
     // being nothing to a player with no recording yet (a link to a case never started).
-    const loading = this.readFromSrc(url)
+    this.startPending = true
+    const next = this.nextSource?.url === url ? this.nextSource : undefined
+    this.nextSource = undefined
+    const data = next?.data ?? this.readFromSrc(url)
+    const loading = data.then(({ entries, caseSource }) => this.setEntries(entries, caseSource))
+    // A case file only lists the recordings. Hold the outgoing frame until the recordings themselves
+    // have arrived too, or the renderer can uncover the old scene between the two requests.
+    this.sceneElement.holdForNewScene(loading, next?.cover)
     this.loading = loading.catch(() => undefined)
     return loading
   }
@@ -612,12 +643,8 @@ export class SightingElement extends HTMLElement {
   /** A case reader can supply its in-memory recordings, including readings unpacked from a witness file. */
   readRecording: (url: string) => Promise<unknown> = url => SightingFetch.recording(url)
 
-  private async readFromSrc(url: string): Promise<void> {
-    this.startPending = true
-    const fetching = this.readRecording(url)
-    // The loader from the moment a recording is asked for — see SceneElement.holdForNewScene.
-    this.sceneElement.holdForNewScene(fetching)
-    const json = await fetching
+  private async readFromSrc(url: string): Promise<LoadedRecordings> {
+    const json = await this.readRecording(url)
     if (Array.isArray(json)) {
       throw new Error(`${url} is a bare list of recordings, which is no longer read: list them as the sighting events of a case.json`)
     }
@@ -627,9 +654,9 @@ export class SightingElement extends HTMLElement {
       // the same case.json works read from its dossier's page and from anywhere else.
       const urls = CaseFile.sightingUrls(json, new URL(url, location.href).href)
       if (urls.length === 0) throw new Error(`${url} is a case with no sighting event: no recording to show`)
-      await this.loadObserverUrls(urls, { json, url: new URL(url, location.href).href })
+      return { entries: await this.readObserverUrls(urls), caseSource: { json, url: new URL(url, location.href).href } }
     } else {
-      this.setEntries([{ src: url, sighting: json as SightingRecordingJson }], undefined)
+      return { entries: [{ src: url, sighting: json as SightingRecordingJson }] }
     }
   }
 
@@ -699,16 +726,15 @@ export class SightingElement extends HTMLElement {
   }
 
   set observerUrls(urls: string[]) {
-    void this.loadObserverUrls(urls)
+    void this.readObserverUrls(urls).then(entries => this.setEntries(entries, undefined))
   }
 
-  private async loadObserverUrls(urls: string[], caseSource?: { json: CaseJson, url: string }): Promise<void> {
-    const entries = await Promise.all(
+  private readObserverUrls(urls: string[]): Promise<ObserverEntry[]> {
+    return Promise.all(
       urls.map(async (src): Promise<ObserverEntry> => (
         { src, sighting: (await this.readRecording(src)) as SightingRecordingJson }
       ))
     )
-    this.setEntries(entries, caseSource)
   }
 
   /** Says on the console what a case gets wrong about its own references, which would otherwise only show as a reading missing from the menu. */
@@ -1206,7 +1232,7 @@ export class SightingElement extends HTMLElement {
     else if (entry) {
       // In the account's scene, its cover too: the reading's own picture for a reading (none when it has none, rather than the account's,
       // where a link to Mount Rainier's analysts' craft showed Arnold's empty sky), the account's back for the account.
-      const up = !this.sceneElement.ufoElement.playRequested
+      const up = this.showCover
       if (readingUrl) this.sceneElement.showPoster(this.ownCover(fetched?.image, readingUrl), readingUrl, up)
       else if (entry.sighting.image) this.sceneElement.showPoster(entry.sighting.image, entry.src ? new URL(entry.src, location.href).href : undefined, up)
       else this.sceneElement.showPoster(this.caseSource?.json.image, this.caseSource?.url, up)
@@ -1266,7 +1292,7 @@ export class SightingElement extends HTMLElement {
     this.sceneElement.documentUrl = src ? new URL(src, location.href).href : undefined
     // Its own cover, while play has not been asked: the account's picture (else the case's) for the account, a reading's own if it has one,
     // and none otherwise, so that what is shown is the reading's scene rather than the account's picture standing over it.
-    const up = !this.sceneElement.ufoElement.playRequested
+    const up = this.showCover
     const base = src ? new URL(src, location.href).href : undefined
     const cover = account ? recording.image : this.ownCover(recording.image, base)
     if (cover) this.sceneElement.showPoster(cover, base, up)
@@ -1406,13 +1432,19 @@ export class SightingElement extends HTMLElement {
     return placed ?? PlaybackPosition.delta(this.getAttribute(START_TIME_ATTRIBUTE))
   }
 
+  // An autoplaying host goes straight from the loader to the scene. Raising a cover only to
+  // remove it in play() would restart the loader's fade and expose the previous frame.
+  private get showCover(): boolean {
+    return !this.hasAttribute("no-poster") && !this.sceneElement.ufoElement.playRequested
+  }
+
   private selectObserver(src: string): void {
     const entry = this.entries.find(e => e.src === src)
     if (!entry) return
     this.stopDiagnostics()
     this.currentSrc = src
     this.observerSelect.value = src
-    // Already fetched by loadObserverUrls — no need to re-fetch on every selection change.
+    // Already fetched by readObserverUrls — no need to re-fetch on every selection change.
     // SceneElement's own setter updates astronomy/weather/terrain for the new sighting too.
     // A recording read from an address states its models' addresses relative to it; one set in
     // memory (src "") has none, and the page's own address is all its relative ones can mean.
@@ -1422,7 +1454,7 @@ export class SightingElement extends HTMLElement {
     // Kept even then, for a thumbnail to put it back when the mouse leaves (see ScenePoster.restore).
     // Not when the page asks for one of its readings: that reading's cover is the one to show (see chooseInterpretation), and the account's,
     // put up meanwhile, stood for half a second over a reading opened from the case's history before giving way to it.
-    const up = !this.sceneElement.ufoElement.playRequested
+    const up = this.showCover
     if (this.askedInterpretation()) { /* the reading's cover comes with it */ }
     else if (entry.sighting.image) this.sceneElement.showPoster(entry.sighting.image, entry.src ? new URL(entry.src, location.href).href : undefined, up)
     else this.sceneElement.showPoster(this.caseSource?.json.image, this.caseSource?.url, up)
