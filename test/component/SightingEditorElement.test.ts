@@ -2933,6 +2933,27 @@ describe("SightingEditorElement export of a recording that names somebody", () =
     clickSpy.mockRestore()
   })
 
+  it("preserves the playback export choice through identity confirmation and keeps edits unsaved", async () => {
+    const { element, downloads, clickSpy } = await mountAndWatchDownloads()
+    try {
+      element.sightingData = { version: 5, timeline: { keyframes: [{ t: 0, shapes: [] }] } }
+      const lastName = shadowOf(element).getElementById("observerLastName") as HTMLInputElement
+      lastName.value = "Zamora"
+      lastName.dispatchEvent(new Event("input"))
+      button(element, "export-playback").click()
+      expect(downloads).toEqual([])
+      button(element, "identity-ask-keep").click()
+      expect(downloads[0]).toMatch(/\.playback\.json$/)
+      expect(element.dirty).toBe(true)
+      button(element, "export").click()
+      button(element, "identity-ask-keep").click()
+      expect(downloads[1]).not.toContain(".playback.")
+      expect(element.dirty).toBe(false)
+    } finally {
+      clickSpy.mockRestore()
+    }
+  })
+
   it("saves nothing when the author goes back", async () => {
     const { element, downloads, clickSpy } = await mountAndWatchDownloads()
     element.sightingData = { version: 5, timeline: { keyframes: [{ t: 0, shapes: [] }] } }

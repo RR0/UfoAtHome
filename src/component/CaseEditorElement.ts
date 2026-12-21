@@ -25,7 +25,7 @@ import { Provenance } from "../engine/persistence/Provenance.js"
 import { READING_CHECK_TEXTS } from "../engine/interpretation/messages/ReadingCheckTexts.js"
 import type { ReadingFinding } from "../engine/interpretation/Interpretation.js"
 import { HostLocale, selectLocale } from "../i18n/locale.js"
-import { RecordingExport } from "./RecordingExport.js"
+import { RecordingExport, type ExportMode } from "./RecordingExport.js"
 import { CaseSession } from "./CaseSession.js"
 import { ElementList } from "./ElementList.js"
 import { register as registerDateInput } from "./DateInputElement.js"
@@ -415,6 +415,7 @@ const TEMPLATE = `
     <div class="actions">
       <button id="cancel" type="button" class="pill-btn"></button>
       <button id="ok" type="submit" value="ok" class="pill-btn primary"></button>
+      <button id="export-playback" type="button" class="pill-btn" hidden></button>
     </div>
   </form>
 </dialog>
@@ -631,7 +632,9 @@ export class CaseEditorElement extends HTMLElement {
     this.byId("kind").addEventListener("change", () => this.syncSourceFields())
     this.input("author").addEventListener("input", () => this.syncReadingDate())
     this.byId("of").addEventListener("change", () => this.syncSourceFields())
+    this.byId("export-playback").addEventListener("click", () => void this.submitDialog("playback"))
     this.input("export-recordings").addEventListener("change", () => {
+      this.byId("export-playback").hidden = this.dialogMode !== "export" || !this.input("export-recordings").checked
       if (this.dialogMode !== "leave") return
       const note = this.byId("dialog-message")
       note.textContent = this.messages.caseOnlyOnExit
@@ -850,6 +853,10 @@ export class CaseEditorElement extends HTMLElement {
       this.byId(id).setAttribute("aria-label", m.unsavedChanges)
     }
     text("export", m.exportButton)
+    if (this.editorMessages) {
+      text("export-playback", this.editorMessages.exportPlayback)
+      this.byId("export-playback").title = this.editorMessages.exportPlaybackHint
+    }
     text("label-export-recordings", m.exportAlso)
     text("label-title", m.titleField)
     text("label-author", m.authorField)
@@ -2766,6 +2773,7 @@ export class CaseEditorElement extends HTMLElement {
     this.showError(undefined)
     this.byId("fields-add").hidden = mode !== "add"
     this.byId("fields-export").hidden = mode !== "export" && mode !== "leave"
+    this.byId("export-playback").hidden = mode !== "export"
     this.byId("cancel").textContent = mode === "leave" ? this.messages.quit : this.messages.cancel
     this.byId("ok").toggleAttribute("autofocus", mode === "leave")
     this.byId("ok").hidden = false
@@ -2923,7 +2931,7 @@ export class CaseEditorElement extends HTMLElement {
     proceed?.()
   }
 
-  private async submitDialog(): Promise<void> {
+  private async submitDialog(mode: ExportMode = "editable"): Promise<void> {
     switch (this.dialogMode) {
       case "delete":
         this.closeDialog()
@@ -2938,10 +2946,11 @@ export class CaseEditorElement extends HTMLElement {
         const save = this.byId("ok") as HTMLButtonElement
         if (save.disabled) return
         const cancel = this.byId("cancel") as HTMLButtonElement
-        save.disabled = true
+        const playback = this.byId("export-playback") as HTMLButtonElement
+        save.disabled = playback.disabled = true
         cancel.disabled = true
         try {
-          const saved = await this.exportCase(this.input("export-recordings").checked)
+          const saved = await this.exportCase(this.input("export-recordings").checked, mode)
           // Escape or the close button may have cancelled navigation during the download.
           if (!this.dialog.open || this.pendingLoad !== proceed) return
           if (!saved) this.showError(this.messages.loadFailed)
@@ -2950,7 +2959,7 @@ export class CaseEditorElement extends HTMLElement {
         } catch {
           if (this.dialog.open && this.pendingLoad === proceed) this.showError(this.messages.saveFailed)
         } finally {
-          save.disabled = false
+          save.disabled = playback.disabled = false
           cancel.disabled = false
         }
         return
@@ -3073,7 +3082,7 @@ export class CaseEditorElement extends HTMLElement {
    * The case, and with `withRecordings` every recording it lists beside it — the ones not looked at yet are fetched for it —
    * as one zip laid out as the case is; the case alone as the plain file. Says whether it could be written.
    */
-  private async exportCase(withRecordings = true): Promise<boolean> {
+  private async exportCase(withRecordings = true, mode: ExportMode = "editable"): Promise<boolean> {
     const session = this.session
     if (!session) return true
     this.commit()
@@ -3084,8 +3093,9 @@ export class CaseEditorElement extends HTMLElement {
         return false
       }
     }
-    const written = await this.archive(withRecordings)
+    const written = await this.archive(withRecordings, mode)
     this.download(written.blob, written.name)
+    if (mode === "playback") return true
     session.markExported(withRecordings)
     this.fileEditor?.markSaved()
     this.refreshDirty()
@@ -3096,7 +3106,7 @@ export class CaseEditorElement extends HTMLElement {
    * The case as it is written: with `withRecordings`, every recording, transcript and file a witness gave in this page beside it, as one zip laid out
    * as the case is; the case alone as the plain file when it is all there is.
    */
-  private async archive(withRecordings: boolean): Promise<{ blob: Blob, name: string }> {
+  private async archive(withRecordings: boolean, mode: ExportMode = "editable"): Promise<{ blob: Blob, name: string }> {
     const session = this.session!
     const files = session.files(withRecordings, true)
     // The files the witnesses gave in this page (a map, a sketch, a photo), written beside their interview.
@@ -3111,7 +3121,7 @@ export class CaseEditorElement extends HTMLElement {
       const json = JSON.parse(file.content) as SightingRecordingJson
       const folder = file.path.slice(0, file.path.lastIndexOf("/") + 1)
       const base = file.path.slice(folder.length).replace(/\.json$/i, "")
-      const annexes = await RecordingExport.caseFiles(json, track.url, base, () => this.editor.snapshotSources(), CaseSession.sealed(track.event))
+      const annexes = await RecordingExport.caseFiles(json, track.url, base, () => this.editor.snapshotSources(), CaseSession.sealed(track.event), mode)
       for (const [name, bytes] of annexes) {
         const path = folder + name
         if (archive[path] && archive[path] !== bytes) throw new Error("Conflicting annexes: " + path)
@@ -3120,7 +3130,7 @@ export class CaseEditorElement extends HTMLElement {
       archive[file.path] = strToU8(JSON.stringify(json, null, 2) + "\n")
     }
     for (const file of given) archive[file.path] = new Uint8Array(await file.blob.arrayBuffer())
-    return { blob: new Blob([zipSync(archive) as BlobPart], { type: "application/zip" }), name: `${session.json.id ?? "case"}.zip` }
+    return { blob: new Blob([zipSync(archive) as BlobPart], { type: "application/zip" }), name: `${session.json.id ?? "case"}${mode === "playback" ? ".playback" : ""}.zip` }
   }
 
   /**

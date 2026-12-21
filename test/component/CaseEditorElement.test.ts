@@ -719,6 +719,33 @@ describe("CaseEditorElement", () => {
     }
   })
 
+  it("offers a playback export only with observations and leaves the editable case unsaved", async () => {
+    const element = await open()
+    const root = element.shadowRoot!
+    root.getElementById("case-heading")!.textContent = "Another title"
+    root.getElementById("case-heading")!.dispatchEvent(new Event("input"))
+    const downloads: string[] = []
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+      downloads.push(this.download)
+    })
+    vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: () => "blob:x", revokeObjectURL: () => {} }))
+    try {
+      const { exportButton, field } = parts(element)
+      exportButton.click()
+      const playback = root.getElementById("export-playback")!
+      expect(playback.hidden).toBe(false)
+      field("export-recordings").click()
+      expect(playback.hidden).toBe(true)
+      field("export-recordings").click()
+      expect(playback.hidden).toBe(false)
+      playback.click()
+      await vi.waitFor(() => expect(downloads[0]).toMatch(/\.playback\.zip$/))
+      expect(element.dirty).toBe(true)
+    } finally {
+      click.mockRestore()
+    }
+  })
+
   it("adds an observation read from an address", async () => {
     const element = await open()
     files["https://example.org/other.json"] = { version: 5, id: "other-1", observer: { title: "Other" }, timeline: { keyframes: [] } }

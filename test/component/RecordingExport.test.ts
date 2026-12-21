@@ -48,6 +48,63 @@ describe("RecordingExport", () => {
     }
   })
 
+  it("ships only the playback files and leaves both original surveys available for a later save", async () => {
+    const json = recording(0)
+    const working = json.snapshots!
+    working.railways = { src: "lines.json", attribution: "rail" }
+    const original = survey(ways)
+    const rails = survey(ways.map(way => ({ ...way, level: 0 })))
+    const files = new Map([[src, original], ["lines.json", rails], ["map.zip", new Uint8Array()]])
+    const editable = new Map(files)
+    await RecordingExport.playback(json, "copy", files, "playback")
+    expect([...files.keys()].sort()).toEqual(["copy.playback.railways.json", "copy.playback.roads.json", "map.zip"])
+    expect(json.snapshots?.roads).toEqual({ src: "copy.playback.roads.json" })
+    expect(json.snapshots?.railways).toEqual({ src: "copy.playback.railways.json", attribution: "rail" })
+    for (const kind of ["roads", "railways"] as const) {
+      expect(items(files.get(json.snapshots![kind]!.src!)!)).toMatchObject([{ id: "north" }])
+    }
+    json.snapshots = working
+    await RecordingExport.playback(json, "copy", editable)
+    expect(editable.get(src)).toBe(original)
+    expect(editable.get("lines.json")).toBe(rails)
+    expect(json.snapshots?.roads).toEqual({ src, playbackSrc: "copy.playback.roads.json" })
+  })
+
+  it("replaces inline surveys in a playback copy and omits disabled data", async () => {
+    const json = recording(180)
+    const full = SnapshotsPanel.dataUrl("roads", survey(ways))
+    json.snapshots!.roads!.src = full
+    json.snapshots!.railways = { live: true, src: full }
+    const files = new Map()
+    await RecordingExport.playback(json, "copy", files, "playback")
+    expect(files.size).toBe(0)
+    expect(JSON.stringify(json)).not.toContain(full)
+    expect(json.snapshots?.roads?.playbackSrc).toBeUndefined()
+    expect(items(await SnapshotAnnexes.bytes(json.snapshots!.roads!.src!))).toEqual([ways[1]])
+  })
+
+  it("keeps a single required survey when there is no smaller selection", async () => {
+    const json = recording(0)
+    const files = new Map([[src, survey([ways[0]])]])
+    await RecordingExport.playback(json, "copy", files, "playback")
+    expect(json.snapshots?.roads).toEqual({ src })
+    expect([...files.keys()]).toEqual([src])
+  })
+
+  it("writes independent playback copies for witnesses sharing a survey", async () => {
+    const bytes = survey(ways)
+    SnapshotAnnexes.hold(new URL(src, url).href, bytes)
+    for (const heading of [0, 180]) {
+      const json = recording(heading)
+      const files = await RecordingExport.caseFiles(json, url, "w" + heading, vi.fn(), false, "playback")
+      const path = "w" + heading + ".playback.roads.json"
+      expect([...files.keys()]).toEqual([path])
+      expect(json.snapshots?.roads).toEqual({ src: path })
+      expect(items(files.get(path)!)).toEqual([ways[heading / 180]])
+    }
+    expect(await SnapshotAnnexes.bytes(new URL(src, url).href)).toBe(bytes)
+  })
+
   it("drops the previous selection when the entire survey is needed or the source is live", async () => {
     const json = recording(0)
     const files = new Map([[src, survey([ways[0]])]])

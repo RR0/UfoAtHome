@@ -6,14 +6,22 @@ import { SnapshotPatches } from "../render3d/terrain/snapshot/SnapshotPatches.js
 import { TerrainSnapshotTaker, type SnapshotSources } from "../render3d/terrain/snapshot/TerrainSnapshotTaker.js"
 import { SnapshotsPanel } from "./SnapshotsPanel.js"
 
+export type ExportMode = "editable" | "playback"
+
 type Files = Map<string, Uint8Array>
 
 /** Write the selection on the exported copy only. Editing and the next save always start from the full survey. */
 export class RecordingExport {
-  static async playback(json: SightingRecordingJson, base: string, files: Files): Promise<void> {
+  static async playback(json: SightingRecordingJson, base: string, files: Files, mode: ExportMode = "editable"): Promise<void> {
     const snapshots = SnapshotGroups.forEditing(json.snapshots)
     if (!snapshots) return
     json.snapshots = { ...snapshots }
+    if (mode === "playback") {
+      // A disabled group may still carry an inline survey in the editor.
+      for (const kind of ["roads", "railways"] as const) {
+        if (SnapshotGroups.isLive(snapshots, kind)) delete json.snapshots[kind]
+      }
+    }
     const roads = SnapshotGroups.held(snapshots, "roads")
     const railways = SnapshotGroups.held(snapshots, "railways")
     if (!roads && !railways) return
@@ -38,7 +46,13 @@ export class RecordingExport {
       if (!bytes || !group) continue
       const playbackSrc = SnapshotsPanel.isInline(group.src) ? SnapshotsPanel.dataUrl(kind, bytes)
         : RecordingExport.add(files, base + ".playback", kind, bytes)
-      json.snapshots[kind] = { ...group, playbackSrc }
+      if (mode === "playback") {
+        // With only src, the player has no separate survey to request when looking around.
+        files.delete(group.src)
+        json.snapshots[kind] = { ...group, src: playbackSrc }
+      } else {
+        json.snapshots[kind] = { ...group, playbackSrc }
+      }
     }
   }
 
@@ -51,7 +65,7 @@ export class RecordingExport {
 
   /** A case may contain recordings never opened in the form. Package their frozen sources beside each recording. */
   static async caseFiles(json: SightingRecordingJson, url: string, base: string, sources: () => SnapshotSources,
-                         sealed: boolean): Promise<Files> {
+                         sealed: boolean, mode: ExportMode = "editable"): Promise<Files> {
     const files: Files = new Map()
     const snapshots = json.snapshots = SnapshotGroups.forEditing(json.snapshots)
     if (!snapshots) return files
@@ -96,7 +110,7 @@ export class RecordingExport {
         files.set(group.src, bytes)
       }
     }
-    await RecordingExport.playback(json, base, files)
+    await RecordingExport.playback(json, base, files, mode)
     return files
   }
 }

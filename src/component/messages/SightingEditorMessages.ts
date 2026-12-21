@@ -195,6 +195,9 @@ export interface SightingEditorMessages extends SectionFoldMessages, TimelineTra
    * it is also what one does to a recording.
    */
   export: string
+  exportPlayback: string
+  exportPlaybackHint: string
+  playbackExported: string
   /** The buttons writing out what the recording holds geographically (see GeographicFigures), and what each says under it. */
   exportKml: string
   exportKmlHint: string

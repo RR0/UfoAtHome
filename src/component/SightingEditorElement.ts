@@ -221,7 +221,7 @@ import { DecorSystem } from "../render3d/DecorSystem.js"
 import { GroundElevation } from "../render3d/terrain/ElevationProvider.js"
 import { TimeZones } from "../engine/time/TimeZones.js"
 import { dataSourceById } from "../engine/source/DataSource.js"
-import { RecordingExport } from "./RecordingExport.js"
+import { RecordingExport, type ExportMode } from "./RecordingExport.js"
 import { SnapshotRefreshError, SnapshotsPanel } from "./SnapshotsPanel.js"
 import { SectionFilePanel } from "./SectionFilePanel.js"
 import { SnapshotGroups, RecordingSections, type Snapshots, type SnapshotGroupName, type RecordingSectionName, type DecorSurvey } from "../engine/model/Snapshots.js"
@@ -573,6 +573,7 @@ export class SightingEditorElement extends HTMLElement {
   /** The duration, exact or as stated: its number always holds the length the simulation is played at. */
   private readonly durationElement: DurationInputElement
   private readonly exportButton: HTMLButtonElement
+  private readonly playbackExportButton: HTMLButtonElement
   private readonly exportKmlButton: HTMLButtonElement
   private readonly exportGeoJsonButton: HTMLButtonElement
   /** The header's own Save: the same export as the File section's, the one way to keep what was done. */
@@ -747,6 +748,7 @@ export class SightingEditorElement extends HTMLElement {
   private readonly fileNote: HTMLElement
   private readonly fileAsk: HTMLDialogElement
   private readonly identityAsk: HTMLDialogElement
+  private identityExportMode: ExportMode = "editable"
   /** Waiting to put the form's changes into the text, and the text's into the form — see syncFileEditor. */
   private fileSyncTimer?: ReturnType<typeof setTimeout>
   private fileApplyTimer?: ReturnType<typeof setTimeout>
@@ -1563,6 +1565,7 @@ export class SightingEditorElement extends HTMLElement {
     this.durationElement = this.shadow.querySelector<DurationInputElement>(DURATION_INPUT_ELEMENT_NAME)!
     this.durationInput = this.durationElement.input
     this.exportButton = this.shadow.getElementById("export") as HTMLButtonElement
+    this.playbackExportButton = this.shadow.getElementById("export-playback") as HTMLButtonElement
     this.exportKmlButton = this.shadow.getElementById("export-kml") as HTMLButtonElement
     this.exportGeoJsonButton = this.shadow.getElementById("export-geojson") as HTMLButtonElement
     this.saveButton = this.shadow.getElementById("save") as HTMLButtonElement
@@ -1932,7 +1935,7 @@ export class SightingEditorElement extends HTMLElement {
     this.identityAsk = this.shadow.getElementById("identity-ask") as HTMLDialogElement
     this.shadow.getElementById("identity-ask-keep")!.addEventListener("click", () => {
       this.closeIdentityAsk()
-      void this.downloadJson()
+      void this.downloadJson(this.identityExportMode)
     })
     this.shadow.getElementById("identity-ask-back")!.addEventListener("click", () => this.closeIdentityAsk())
     this.shadow.getElementById("identity-ask-initials")!.addEventListener("click", () => {
@@ -2262,6 +2265,7 @@ export class SightingEditorElement extends HTMLElement {
     this.recordButton.addEventListener("click", () => this.toggleRecording())
     this.deleteShapeButton.addEventListener("click", () => this.deleteShape())
     this.exportButton.addEventListener("click", () => this.exportJson())
+    this.playbackExportButton.addEventListener("click", () => this.exportJson("playback"))
     this.exportKmlButton.addEventListener("click", () => void this.exportFigures("kml"))
     this.exportGeoJsonButton.addEventListener("click", () => void this.exportFigures("geojson"))
     this.saveButton.addEventListener("click", () => this.exportJson())
@@ -3158,7 +3162,7 @@ export class SightingEditorElement extends HTMLElement {
   /** Downloads the current recording as a standalone SightingRecordingJson file — a plain
    * Blob-and-anchor download, no server round-trip needed. Named from the observer reference
    * when known (e.g. "chiles-sighting.json"), falling back to a generic name otherwise. */
-  private exportJson(): void {
+  private exportJson(mode: ExportMode = "editable"): void {
     // Not written while it would be read back as something else: an event about nothing, an id of two things.
     const refused = this.shadow.getElementById("save-refused") as HTMLElement
     const issues = RecordingActors.issues(this.ufoElement.sighting)
@@ -3166,9 +3170,10 @@ export class SightingEditorElement extends HTMLElement {
     if (issues.length > 0) return
     const findings = IdentityGuard.inspect(this.sightingData, this.loadedJson())
     if (findings.length === 0) {
-      void this.downloadJson()
+      void this.downloadJson(mode)
       return
     }
+    this.identityExportMode = mode
     this.askAboutIdentity(findings)
   }
 
@@ -3244,12 +3249,13 @@ export class SightingEditorElement extends HTMLElement {
    * Downloads the recording as a file, once its author has seen what it states. With the data it carries frozen (see SnapshotsPanel),
    * taken first where it has to be: then one zip, of the recording and its annexes as they are to stand beside each other.
    */
-  private async downloadJson(): Promise<void> {
+  private async downloadJson(mode: ExportMode): Promise<void> {
     const base = this.fileBase()
+    const downloadBase = mode === "playback" ? base + ".playback" : base
     let annexes = new Map<string, Uint8Array>()
     // At once when there is nothing to take or to carry: a recording with no place stands on no ground.
     if (this.snapshotsPanel.hasWork() || this.surroundings.pendingWoodland) {
-      this.exportButton.disabled = true
+      this.exportButton.disabled = this.playbackExportButton.disabled = true
       try {
         if (this.surroundings.pendingWoodland) await this.surroundings.pendingWoodland
         annexes = await this.snapshotsPanel.prepare(base)
@@ -3258,12 +3264,12 @@ export class SightingEditorElement extends HTMLElement {
         this.showFileNote(error.message, "error")
         return
       } finally {
-        this.exportButton.disabled = false
+        this.exportButton.disabled = this.playbackExportButton.disabled = false
       }
     }
     const json = this.sightingData
     try {
-      if (json.snapshots?.roads || json.snapshots?.railways) await RecordingExport.playback(json, base, annexes)
+      if (json.snapshots?.roads || json.snapshots?.railways) await RecordingExport.playback(json, base, annexes, mode)
     } catch (error) {
       console.warn("Could not prepare playback surveys", error)
       this.showFileNote(this.messages.annexUnreadable, "error")
@@ -3283,17 +3289,20 @@ export class SightingEditorElement extends HTMLElement {
     const fileName = `${base}.json`
     const text = this.writtenText(json)
     if (annexes.size === 0) {
-      this.download(new Blob([text], { type: "application/json" }), fileName)
+      const blob = new Blob([text], { type: "application/json" })
+      this.download(blob, `${downloadBase}.json`)
+      if (mode === "playback") this.showFileNote(this.messages.playbackExported.replace("{size}", SnapshotsPanel.size(blob.size)))
     } else {
       const { zipSync, strToU8 } = await import("fflate")
       const archive: Record<string, Uint8Array> = { [fileName]: strToU8(text) }
       for (const [path, bytes] of annexes) archive[path] = bytes
       // Stored, not deflated: the annexes are compressed already, each its own way.
       const zip = zipSync(archive, { level: 0 })
-      this.download(new Blob([zip as BlobPart], { type: "application/zip" }), `${base}.zip`)
-      this.showFileNote(this.messages.snapshotExported.replaceAll("{count}", String(annexes.size)).replaceAll("{size}", SnapshotsPanel.size(zip.length)))
+      this.download(new Blob([zip as BlobPart], { type: "application/zip" }), `${downloadBase}.zip`)
+      const message = mode === "playback" ? this.messages.playbackExported : this.messages.snapshotExported
+      this.showFileNote(message.replaceAll("{count}", String(annexes.size)).replaceAll("{size}", SnapshotsPanel.size(zip.length)))
     }
-    this.markClean()
+    if (mode === "editable") this.markClean()
   }
 
   /**
@@ -13939,6 +13948,8 @@ export class SightingEditorElement extends HTMLElement {
     this.contextSendToBackButton.textContent = messages.sendToBack
     this.contextDeleteButton.textContent = messages.contextMenuDelete
     this.exportButton.textContent = messages.export
+    this.playbackExportButton.textContent = messages.exportPlayback
+    this.playbackExportButton.title = messages.exportPlaybackHint
     this.exportKmlButton.textContent = messages.exportKml
     this.exportKmlButton.title = messages.exportKmlHint
     this.exportGeoJsonButton.textContent = messages.exportGeoJson

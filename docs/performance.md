@@ -580,12 +580,21 @@ A recording can therefore gain or lose visible ways on the next save.
 }
 ```
 
-The ZIP includes the full survey at `src` and a version 2 annex at `playbackSrc`
+The default ZIP includes the full survey at `src` and a version 2 annex at `playbackSrc`
 only when the selection is smaller. Each recording can have its own selection
 even when several share a survey. Extract the archive and serve the files together
 to download just the selection during normal playback. The ZIP itself carries
 both versions, as does a single JSON with inline data URLs. Live groups have no
 frozen annex. Other frozen groups use only `src`.
+
+Choose **Export for playback** in the recording's File panel or in the case
+save dialog with recordings included. The downloaded `.playback.zip` or
+`.playback.json` uses `src` directly for each selected network. It omits
+the separate full survey, including for inline data. If a selection saves
+no bytes, the single original survey remains. Other data needed for playback
+stays in place. Looking outside the recorded view can reveal missing roads
+or railways. Use **Save** for the editable copy. Exporting for playback
+leaves unsaved changes marked in the editor.
 
 The site build uses the same selection code in `buildPlaybackAnnexes` on the
 published copies under `dist-site/demo-data`. Its playback filenames use a content
