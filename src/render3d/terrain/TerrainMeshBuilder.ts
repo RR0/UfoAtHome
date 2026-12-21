@@ -1,5 +1,6 @@
 // Named imports only — see SceneRenderer.ts's own top-of-file comment on why (tree-shaking).
 import { TerrainCoverage } from "./TerrainCoverage.js"
+import { computeTerrainNormals } from "./TerrainNormals.js"
 import { NearRelief } from "./NearRelief.js"
 import { RollingTerrain } from "./RollingTerrain.js"
 import { registerGrass } from "./GrassTufts.js"
@@ -278,7 +279,7 @@ export async function buildTerrainMesh(
   // per-pixel shading/shadows now that this is lit (see the material below), and a nice side
   // effect for free: the real relief now visibly self-shades (a slope facing the Sun reads
   // brighter than one facing away), not just flat-colored by its own photo texture.
-  geometry.computeVertexNormals()
+  computeTerrainNormals(geometry)
 
   const texture = new CanvasTexture(imageryTexture.source)
   texture.flipY = false // our uv.v=0 is already the raster's own top (north) row — see the loop above

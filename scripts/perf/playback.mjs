@@ -115,6 +115,26 @@ try {
         // delivery latency. A busy meter can ignore another request while the copy is pending.
         const measure = r.measureSurroundings
         let measuring, sent, requested, sentAtDraw
+        // Observe the existing zero-timeout polls. An extra poll here would
+        // change the very synchronisation we're timing. The queue retains
+        // submitted fences until the next playback tick checks them.
+        const retained = () => r.playbackQueue?.pending.length ?? 0
+        let atRead, probeFence, polls, signaled
+        const fence = gl.fenceSync
+        gl.fenceSync = function(...args) {
+          const value = fence.apply(this, args)
+          if (sent !== undefined && !probeFence) probeFence = value
+          return value
+        }
+        const wait = gl.clientWaitSync
+        gl.clientWaitSync = function(sync, ...args) {
+          const status = wait.call(this, sync, ...args)
+          if (sync === probeFence) {
+            polls++
+            if (status === gl.ALREADY_SIGNALED || status === gl.CONDITION_SATISFIED) signaled = performance.now()
+          }
+          return status
+        }
         r.measureSurroundings = function(...args) {
           measuring = performance.now()
           try {
@@ -128,6 +148,9 @@ try {
             sent = performance.now()
             sentAtDraw = stats.draws.length
             requested = measuring
+            atRead = retained()
+            polls = 0
+            probeFence = signaled = undefined
           }
           return pixels.apply(this, args)
         }
@@ -140,9 +163,12 @@ try {
             stats.probeCopies.push({ t: Math.round(scene.ufoElement.currentTime), waitMs: start - sent, ms,
               // The probe runs before renderOnce. One includes its own picture.
               drawsSinceRead: stats.draws.length - sentAtDraw,
+              retainedAtRead: atRead, retainedAtCopy: retained(), polls,
+              afterSignalMs: signaled === undefined ? undefined : start - signaled,
               measurementMs: requested === undefined ? undefined : start + ms - requested,
               playing: scene.ufoElement.playbackState === "playing" })
             sent = undefined
+            probeFence = undefined
           }
           if (ms > 5) stats.readbacks.push({ t: Math.round(scene.ufoElement.currentTime), ms: Math.round(ms) })
           return value

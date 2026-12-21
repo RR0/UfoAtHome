@@ -1875,3 +1875,71 @@ blade data matched. Mean submissions/s over the first five seconds
 were 56.95 → 57.35, 60.01 → 60.05, 60.10 → 60.09 and 60.07 → 60.20
 respectively. These rates are submissions, not screen presentations.
 No page errors or invalid WebGL operations were reported.
+
+## Modern Chrome, meter fences and terrain normals
+
+Measured on Apple M3 Pro, ANGLE Metal, at 1000 × 800 CSS pixels,
+DPR 2 and a fixed rendering ratio of 1.5 (1500 × 844 drawing buffer).
+Measurements were sequential against frozen commit 31480f53. Chrome
+for Testing 161.0.8219.4 Beta ran in isolated temporary profiles.
+Chrome 159.0.8154.113 was also checked for compatibility.
+
+Chrome 161's 48-byte eye copies took at most 0.1 ms, even when several
+pictures had been submitted since the meter fence. Chromium restored
+the readback shadow-copy fast path in commit
+[a5925e01](https://chromium.googlesource.com/chromium/src/gpu/%2B/2d71ac1c4072a522c51f164d3d6ad3a19b6e607a).
+The reported regression concerned Intel D3D11. These measurements on
+Metal establish the observed browser difference, without attributing
+every older-browser stall to that particular driver issue.
+Trying to copy before another picture, waiting for the playback tail
+fence and changing polling intervals did not improve the modern-browser
+results consistently. Keep the existing asynchronous fence policy.
+
+The remaining repeatable CPU costs at terrain preparation included
+two 13.8–13.9 ms calls to Three's computeVertexNormals on the 66,049
+vertex terrain. Direct packed-array access keeps triangle order,
+area-weighted contributions, Float32 rounding after every addition
+and the final reciprocal multiplication. The measured rolling join
+fell from 16.9 ms to about 4.5 ms. Unsupported geometry uses Three.
+Road batches share this path. Detached road preparation now yields
+after surveying and uses a 2 ms soft budget between streets, leaving
+more opportunities for rendering and meter delivery.
+
+Across four warm pairs using the visible playback button at 79–84 s,
+mean submissions/s rose from 59.16 to 59.44, mean p99 fell from
+28.02 to 25.67 ms and gaps above 33 ms fell from four to one.
+Mean first-draw time was 1621 versus 1611 ms. There were no gaps above
+50 ms or WebGL errors in those short runs. Two Chrome 159 pairs
+averaged 59.10 versus 59.47 submissions/s, with p99 30.95 versus
+25.65 ms. Older-browser copy time remained noisy and sometimes worse.
+
+A 21 s modern-browser pair crossed both replacements with identical
+terrain, road, rail, crop and grass checksums at 99.9 s. Initial
+screenshots matched exactly. Final screenshot RMS difference was
+0.073% of full scale. Five-second Valensole, halo and Silly-le-Long
+checks also preserved those data and initial images, with final RMS
+differences of 0.156%, 0.013% and 0.026%. Registered reference imagery
+was hidden. Same-input GPU meter checks matched. The normal tests
+compare Float32 bit patterns directly against Three, including shared,
+unused and collapsed vertices and recomputation after editing heights.
+
+Constant 60 FPS is not established. The first long candidate run
+contained a 111.7 ms interval around 86.7 s, including 106.8 ms in
+rendering and a 0 ms meter copy. This isolated event needs separate
+profiling. Its existence must not be hidden by the improved short-run
+statistics. Rates here count submitted renders, not screen presentations.
+TypeScript, 193 test files (1801 tests) and the embedded production
+build passed. The build retains its existing chunk-size warnings.
+
+The playback harness now records the existing meter fence's poll count,
+time from successful signal observation to copy, and retained playback
+fences at read and copy. These retained counts are bookkeeping and
+do not assert how many images the GPU still has to execute. The harness
+adds no fence polls of its own.
+
+Repeating the 21 s comparison produced 59.81 versus 58.88
+submissions/s, p99 23.2 versus 33.6 ms and maxima 31.7 versus 50.3 ms.
+All eye copies still took at most 0.1 ms. The two long candidate runs
+therefore do not demonstrate an overall playback improvement, despite
+the reduced normal-calculation cost and better short-run percentiles.
+Further render profiling is required before claiming stable 60 FPS.

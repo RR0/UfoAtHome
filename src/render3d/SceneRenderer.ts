@@ -1893,7 +1893,9 @@ export class SceneRenderer {
       const view = { patch: mesh, eye, eyeY: at(eye.x, eye.z) + 1.6 + elevation }
       try {
         const steps = this.surveyedSteps(system, mesh, ways, lat, lng, roads.contemporary, reach, view)
-        if (!await ahead.run(steps)) return
+        // Surveying the detached patch already used part of this frame.
+        // Leave time for the draw and pending meter callbacks between streets.
+        if (!await ahead.nextFrame() || !await ahead.run(steps, 2)) return
         ahead.roads = { system, ways }
       } finally {
         if (!ahead.roads) system.dispose()

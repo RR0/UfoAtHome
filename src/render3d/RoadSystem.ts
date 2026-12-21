@@ -1,4 +1,5 @@
 // Named imports only — see SceneRenderer.ts's own top-of-file comment on why (tree-shaking).
+import { computeTerrainNormals } from "./terrain/TerrainNormals.js"
 import { NearRelief } from "./terrain/NearRelief.js"
 import type { NearLattice } from "./terrain/NearRelief.js"
 import { type GroundCover, installGroundCover } from "./terrain/TerrainSurfaceDetail.js"
@@ -627,7 +628,7 @@ export class RoadSystem {
     const geometry = new BufferGeometry()
     geometry.setAttribute("position", new BufferAttribute(new Float32Array(batch.positions), 3))
     geometry.setIndex(new BufferAttribute(new Uint32Array(batch.indices), 1))
-    geometry.computeVertexNormals()
+    computeTerrainNormals(geometry)
     const track = surface !== "paved"
     const albedo = albedoOf ?? RoadSystem.ALBEDO[surface]
     const key = [surface, contemporary, albedo, grained, coverLiftM].join("/")

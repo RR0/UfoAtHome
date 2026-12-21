@@ -1,4 +1,5 @@
 import { TerrainCoverage } from "./TerrainCoverage.js"
+import { computeTerrainNormals } from "./TerrainNormals.js"
 import { NearRelief } from "./NearRelief.js"
 import { RailwayCuttings } from "../RailwayCuttings.js"
 import type { Mesh, MeshLambertMaterial } from "three"
@@ -87,7 +88,7 @@ export class RollingTerrain {
         uv.setXY(i, coords[c].x, coords[r].y)
       }
     }
-    next.geometry.computeVertexNormals()
+    computeTerrainNormals(next.geometry)
     return true
   }
 }
