@@ -1771,3 +1771,107 @@ The ready-time difference was +55 ms for the first four pairs and −9 ms
 for the two repeats. Allow for a small warm-start cost and variation
 between launches. These short tests show comparable sustained throughput
 on this machine. They do not establish locked 60 FPS or startup parity.
+
+### First sky reading and tree shadows during playback
+
+The 34 ms increase in warm ready time reported above was a difference
+between averages. Its sign changed between launches. It cannot all be
+assigned to the two new atmospheric passes. In two further alternating
+pairs, both versions submitted two sets of sky views before the first
+frame. The first synchronous solar and lunar read, which waits for work
+ahead of it, took 59 and 76 ms without the volume, 50 and 57 ms with it.
+The new spectral and angular programs also needed their first use. Adding
+their CPU times to the read time would count overlapping work twice.
+
+When the scene holds the first frame, it already waits for ambient
+colours before photographing the eye's surroundings. Start with the
+existing joint RGBA32F transfer instead of first blocking on the same
+two or three views. Terrain and model preparation can proceed while
+the GPU works. If altitude changes during this read, use the queued
+replacement before releasing the loader. Retain the synchronous path
+for immediate first draws, held exposures and an initial transfer
+failure on a live context.
+
+The earlier 55.1 ms gap ending at 82.123 s comprised 11.3 ms in the
+previous render, 39.9 ms to the next tick and 3.9 ms to the next draw.
+The middle segment included 37.9 ms inside getBufferSubData copying
+the 48-byte eye measurement. The 57.2 ms from dispatch to copy start
+was asynchronous and crossed frame boundaries. No mirror draw or new
+shader wait was recorded in the gap. A fence covers the meter's own
+work. The copy can still wait behind subsequent submissions.
+In scripts/perf/playback.mjs, probeCopies[].drawsSinceRead counts calls
+to renderOnce since readPixels, including the picture containing the
+probe. In the last three baseline runs, mean copy time was 1.20 ms for
+one such call and 20.93 ms for four. Sending mirror work early and
+limiting the queue to two frames during a read each left long gaps
+in separate trials. The original submission and polling policies remain.
+
+The main view already selects instances per camera, but each light was
+drawing every instance for shadows. In a 19-frame sample around 80 s,
+the two headlights and the celestial light together submitted about
+8.41 million tree indices per picture for depth alone. For each light
+and each shadow face, start with the whole batch and stop at the last
+instance whose transformed box could intersect the light frustum.
+The instancing buffer is already uploaded. Shortening the draw preserves
+its order and the full set of possible casters, including those outside
+the eye's view. Parts with displacement or disabled culling keep the
+whole batch. The sample dropped to about 2.79 million indices per frame.
+
+Sequential warm pairs against a75863d8 used Chrome on the same Apple
+M3 Pro, DPR=2, RATIO=1.5, SCENE_HEIGHT=800 and PLAY_BUTTON=1 at
+START_MS=79000. Six alternating pairs over five seconds spanned two
+browser launches. The last three included the first-read error and
+replacement guards and the extra counter. Each side had 397 ways,
+394 decor objects, terrain present and a 1500 × 844 drawing buffer.
+
+| Silly-le-Long 79–84 s | Before | After |
+| --- | ---: | ---: |
+| Mean first draw / ready, ms | 1723 / 1725 | 1638 / 1639 |
+| Median ready, ms | 1716 | 1633 |
+| Mean submissions/s | 58.66 | 58.85 |
+| Mean p95 / p99, ms | 24.32 / 37.73 | 23.08 / 30.88 |
+| Intervals over 25 ms | 72/1773 | 53/1779 |
+| Intervals over 33.33 ms | 24 | 12 |
+| Intervals over 50 ms | 0 | 1 |
+| Longest gap, ms | 47.9 | 52.3 |
+| Eye readings | 114 | 114 |
+| Mean / peak time in copy, ms | 8.48 / 34.1 | 5.04 / 25.4 |
+| Median measurement latency, ms | 35.6 | 23.3 |
+
+The mean warm gain of 85 ms exceeds the previous 34 ms difference on
+this setup. It does not predict cold shader compilation time. The
+52.3 ms peak at 80.243 s included 25.4 ms in the eye copy. There is
+still scheduling time outside that call. Two longer pairs in opposite order at 79–100 s gave 59.57 → 59.54
+submissions/s, p99 27.25 → 25.60 ms and peak 38.2 → 53.0 ms.
+The first pair had no gap above 50 ms, the second had one after
+the change. At 80.838 s, the 53.0 ms included 6.8 ms in the prior
+render, 40.7 ms before the next tick (including 23.8 ms in the eye
+copy), and 5.5 ms to draw. Average ready time in those two pairs
+was 1707 → 1719 ms, with differences of −123 and +147 ms.
+
+Across all eight starts, ready time averaged 1720 → 1659 ms with a
+median of 1716 → 1641 ms. The 273 measurements on each side had
+median latency 19.9 → 12.2 ms and mean copy cost 5.56 → 3.48 ms.
+Gaps above 33.33 ms fell from 30/4294 to 18/4298. Gaps above 50 ms
+rose from zero to two. The peak is worse in this sample despite the
+improvement in p99. The counts are too small to establish a trend
+for these rare events. Steady 60 FPS remains unverified.
+
+With the pose fixed at 4.9 s and 83.9 s, forcing the original full
+shadow draws and then restoring the shorter draws gave identical
+9,008,000 half-float components per unresampled Silly picture. At
+83.9 s, 1395 of 2070 instance submissions across shadow maps were
+skipped. Across separate runs at that instant the terrain, road,
+railway, crop, grass mask and active grass buffers matched.
+
+One additional warm pair per scene with SIMULATION_ONLY=1 (including
+the Concorde reference video hidden) compared the displayed canvas
+before play and at 4.9 s. The initial solar and lunar view bytes,
+exposure, airlight and screenshots matched in each pair. The later
+screenshot RMS changes as fractions of full scale were 0.023% on
+Silly-le-Long, 0.091% on Valensole, 0.008% on Royan and 0.010% on
+Concorde. Terrain, roads, railways, crops, ice, grass masks and active
+blade data matched. Mean submissions/s over the first five seconds
+were 56.95 → 57.35, 60.01 → 60.05, 60.10 → 60.09 and 60.07 → 60.20
+respectively. These rates are submissions, not screen presentations.
+No page errors or invalid WebGL operations were reported.

@@ -1,4 +1,4 @@
-import { type Camera, DynamicDrawUsage, Frustum, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, Scene } from "three"
+import { Box3, type Camera, DynamicDrawUsage, Frustum, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, Scene } from "three"
 import { RenderLayers } from "./RenderLayers.js"
 
 type Batch = {
@@ -74,6 +74,30 @@ export class TreeInstances {
 
   private readonly view = new Matrix4()
   private readonly frustum = new Frustum()
+  private readonly bounds = new Box3()
+
+  /** Three has already uploaded the matrices by the time it supplies the
+   * light's camera. Only shorten the draw, never change the buffer. A tree
+   * outside the picture can still cast a shadow, so start from ALL parts
+   * for every light and every face. Keep the whole intersecting prefix. */
+  private shadowCount(mesh: InstancedMesh, count: number, light: Camera): number {
+    const geometry = mesh.geometry
+    if (!geometry.boundingBox) geometry.computeBoundingBox()
+    const box = geometry.boundingBox
+    if (!box || box.isEmpty()) return count
+    this.view.multiplyMatrices(light.projectionMatrix, light.matrixWorldInverse)
+    this.frustum.setFromProjectionMatrix(this.view, light.coordinateSystem, light.reversedDepth)
+    while (count > 0) {
+      mesh.getMatrixAt(count - 1, this.modelView)
+      // Use the uploaded Float32 transforms and enclose even tilted,
+      // non-uniformly scaled crowns. Leave a centimetre for rounding.
+      this.modelView.premultiply(mesh.matrixWorld)
+      this.bounds.copy(box).applyMatrix4(this.modelView).expandByScalar(.01)
+      if (this.frustum.intersectsBox(this.bounds)) break
+      count--
+    }
+    return count
+  }
 
   /** Each pass has its own projection (including the widened picture and each face of a cube).
    * Put its visible trees first before three uploads the matrices. The shadow pass still gets
@@ -127,7 +151,11 @@ export class TreeInstances {
           mesh.receiveShadow = first.receiveShadow
           mesh.renderOrder = first.renderOrder
           mesh.frustumCulled = false
-          mesh.onBeforeShadow = () => { mesh.count = source.length }
+          mesh.onBeforeShadow = (_renderer, _scene, _camera, light) => {
+            const displaced = mesh.material instanceof MeshStandardMaterial && mesh.material.displacementMap
+            mesh.count = displaced || source.some(part => !part.frustumCulled)
+              ? source.length : this.shadowCount(mesh, source.length, light)
+          }
           mesh.onBeforeRender = () => { mesh.count = batch.shown }
         }
         const mesh = batch.mesh

@@ -114,7 +114,7 @@ try {
         // The format query used to precede readPixels. Include that time when comparing
         // delivery latency. A busy meter can ignore another request while the copy is pending.
         const measure = r.measureSurroundings
-        let measuring, sent, requested
+        let measuring, sent, requested, sentAtDraw
         r.measureSurroundings = function(...args) {
           measuring = performance.now()
           try {
@@ -126,6 +126,7 @@ try {
         gl.readPixels = function(...args) {
           if (args[2] === 3 && args[3] === 1 && args[5] === gl.FLOAT && typeof args[6] === "number") {
             sent = performance.now()
+            sentAtDraw = stats.draws.length
             requested = measuring
           }
           return pixels.apply(this, args)
@@ -137,6 +138,8 @@ try {
           if (args[0] === gl.PIXEL_PACK_BUFFER) record("copy", ms, args[2].byteLength)
           if (sent !== undefined && args[0] === gl.PIXEL_PACK_BUFFER && args[2].byteLength === 48) {
             stats.probeCopies.push({ t: Math.round(scene.ufoElement.currentTime), waitMs: start - sent, ms,
+              // The probe runs before renderOnce. One includes its own picture.
+              drawsSinceRead: stats.draws.length - sentAtDraw,
               measurementMs: requested === undefined ? undefined : start + ms - requested,
               playing: scene.ufoElement.playbackState === "playing" })
             sent = undefined

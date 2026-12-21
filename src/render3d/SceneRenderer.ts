@@ -1410,7 +1410,7 @@ export class SceneRenderer {
     const scatteredSky = new ScatteredSky(this.renderer, () => {
       this.skyColoursStale = true
       this.render()
-    })
+    }, () => !!this.skyHoldUntilMs && performance.now() < this.skyHoldUntilMs)
     if (scatteredSky.supported) this.scatteredSky = scatteredSky
     else scatteredSky.dispose()
   }

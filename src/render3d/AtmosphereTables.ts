@@ -453,11 +453,7 @@ export class AtmosphereTables {
     return Float32Array.from(halves, half => DataUtils.fromHalfFloat(half))
   }
 
-  /**
-   * The same, synchronously: it waits for the GPU. Only for a scene's first frame, which is held until
-   * its sky can be shown adapted — the asynchronous read took three hundred milliseconds to come back
-   * there, most of the wait for the first frame.
-   */
+  /** Synchronous first light for a draw that cannot wait for an asynchronous result. */
   readSkyViewNow(source: SkyViewSource): Float32Array {
     const target = this.viewOf(source)
     const buffer = new Float32Array(target.width * target.height * 4)
@@ -465,8 +461,17 @@ export class AtmosphereTables {
     return buffer
   }
 
-  readSkyViews(withFlare: boolean): Promise<Float32Array[]> {
-    return readPhotometry(this.renderer, withFlare ? [this.sunView, this.moonView, this.flareView] : [this.sunView, this.moonView])
+  readSkyViews(withFlare: boolean, initial = false): Promise<Float32Array[]> {
+    const pending = readPhotometry(this.renderer, withFlare ? [this.sunView, this.moonView, this.flareView] : [this.sunView, this.moonView])
+    if (!initial) return pending
+    // A failed buffer or fence allocation must not leave the loader
+    // waiting for colours that can no longer arrive.
+    return pending.catch(error => {
+      if (this.disposed || this.renderer.getContext().isContextLost()) throw error
+      const views = [this.readSkyViewNow("sun"), this.readSkyViewNow("moon")]
+      if (withFlare) views.push(this.readSkyViewNow("flare"))
+      return views
+    })
   }
 
   async readSkyView(source: SkyViewSource): Promise<Float32Array> {
@@ -474,7 +479,10 @@ export class AtmosphereTables {
     return view
   }
 
+  private disposed = false
+
   dispose(): void {
+    this.disposed = true
     this.abandonBuilding()
     this.releaseAdopted()
     this.transmittance.dispose()

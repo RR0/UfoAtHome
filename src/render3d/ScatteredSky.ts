@@ -126,7 +126,7 @@ export class ScatteredSky {
   private seenByEye = true
   private readAgain = false
 
-  constructor(renderer: WebGLRenderer, onChange: () => void) {
+  constructor(renderer: WebGLRenderer, onChange: () => void, private readonly behindLoader = () => false) {
     this.onChange = onChange
     this.tables = new AtmosphereTables(renderer)
     this.tables.setMedium(new AtmosphereProfile())
@@ -419,12 +419,15 @@ export class ScatteredSky {
       const first = !this.hasViews
       this.hasViews = true
       this.drawnKey = key
-      if (first && !this.ambientColours) {
+      // The loader already waits for ambient colours before taking the
+      // first eye photograph. Let terrain preparation overlap the GPU
+      // read in that case. An immediate draw still needs its light now.
+      if (first && !this.ambientColours && (this.adaptationHeld || !this.behindLoader())) {
         this.adaptFromViews(this.tables.readSkyViewNow("sun"), this.tables.readSkyViewNow("moon"), state, flare ? this.tables.readSkyViewNow("flare") : undefined)
       }
     }
-    // And the asynchronous read after it in every case: it is the one that cannot come back empty,
-    // and it is cheap to have the first frame's adaptation confirmed a frame later.
+    // This is the initial reading behind the loader. On an immediate
+    // draw it also confirms the synchronous measurement above.
     if (key !== this.readKey && !this.adaptationHeld) {
       this.readKey = key
       void this.readBack()
@@ -527,9 +530,14 @@ export class ScatteredSky {
     let failed = false
     try {
       const withFlare = this.state?.flare !== undefined
-      const [sun, moon, flare] = await this.tables.readSkyViews(withFlare)
+      const initial = !this.ambientColours
+      const [sun, moon, flare] = await this.tables.readSkyViews(withFlare, initial)
       const state = this.state
-      if (state) this.adaptFromViews(sun, moon, state, state.flare ? flare : undefined)
+      // Terrain can replace the observer altitude during the first read.
+      // Wait for the queued replacement before releasing the held frame.
+      if (state && !(initial && this.readAgain && this.behindLoader())) {
+        this.adaptFromViews(sun, moon, state, state.flare ? flare : undefined)
+      }
     } catch {
       // The context was lost under the read: a card scrolled out of a page of many skies gives its
       // context back (see SceneRenderer.releaseContext) while the read it had asked for is still on

@@ -101,10 +101,14 @@ describe("TreeInstances", () => {
     trees[0].position.z = 10
     trees[1].position.z = -10
     trees[2].position.z = -20
+    // The light sees all three, even when the eye turns away.
+    const light = camera.clone()
+    light.position.z = 30
+    light.updateMatrixWorld()
     const render = () => {
       scene.onBeforeRender(renderer, scene, camera, geometry, material, trees[0])
       const mesh = instance()
-      mesh.onBeforeShadow(renderer, scene, camera, camera, geometry, material, trees[0])
+      mesh.onBeforeShadow(renderer, scene, camera, light, geometry, material, trees[0])
       expect(mesh.count).toBe(3)
       mesh.onBeforeRender(renderer, scene, camera, geometry, material, trees[0])
       return mesh.count
@@ -127,6 +131,36 @@ describe("TreeInstances", () => {
     expect(scene.onBeforeRender).toBe(before)
     expect(scene.matrixWorldAutoUpdate).toBe(true)
     expect(trees.every(tree => tree.visible)).toBe(true)
+  })
+
+  it("trims only the tail outside each light, never rewriting the eye's instance buffer", () => {
+    const { scene, trees, batch, instance, geometry, material } = forest()
+    const eye = new PerspectiveCamera(80, 1, .1, 100)
+    const light = new PerspectiveCamera(60, 1, .1, 15)
+    const renderer = {} as WebGLRenderer
+    trees[0].position.set(0, 0, -10)
+    trees[1].position.set(0, 0, -20)
+    trees[2].position.set(0, 0, 10)
+    batch.draw(scene, trees, () => {
+      scene.onBeforeRender(renderer, scene, eye, geometry, material, trees[0])
+      const mesh = instance()
+      const uploaded = mesh.instanceMatrix.array.slice()
+      const count = () => {
+        light.updateMatrixWorld()
+        mesh.onBeforeShadow(renderer, scene, eye, light, geometry, material, trees[0])
+        return mesh.count
+      }
+      expect(count()).toBe(1)
+      light.rotation.y = Math.PI
+      expect(count()).toBe(3)
+      light.rotation.y = Math.PI / 2
+      expect(count()).toBe(0)
+      mesh.onBeforeRender(renderer, scene, eye, geometry, material, trees[0])
+      expect(mesh.count).toBe(2)
+      expect(mesh.instanceMatrix.array).toEqual(uploaded)
+      trees[2].children[0].frustumCulled = false
+      expect(count()).toBe(3)
+    })
   })
 
   it("clips only unused margins of the eye and keeps depth selection per instance", () => {

@@ -1,6 +1,7 @@
 import { FloatType, WebGLRenderTarget, type WebGLRenderer } from "three"
 import { afterEach, expect, it, vi } from "vitest"
 import { readPhotometry } from "../../src/render3d/PhotometryRead.js"
+import { AtmosphereTables } from "../../src/render3d/AtmosphereTables.js"
 
 afterEach(() => vi.useRealTimers())
 
@@ -55,6 +56,22 @@ it("discards failed reads without publishing zeros or leaking a buffer", async (
   expect(gl.getBufferSubData).not.toHaveBeenCalled()
   expect(gl.deleteSync).toHaveBeenCalledWith(fence)
   expect(gl.deleteBuffer).toHaveBeenCalledWith(buffer)
+})
+
+it("recovers first light after a pack allocation failure only on a live context", async () => {
+  const { renderer, gl, targets } = setup()
+  const readSkyViewNow = vi.fn(() => new Float32Array([1]))
+  const tables = Object.assign(Object.create(AtmosphereTables.prototype), {
+    renderer, sunView: targets[0], moonView: targets[1], flareView: targets[2], readSkyViewNow
+  }) as AtmosphereTables
+  Object.assign(gl, { createBuffer: () => null })
+  await expect(tables.readSkyViews(true, true)).resolves.toHaveLength(3)
+  expect(readSkyViewNow.mock.calls).toEqual([["sun"], ["moon"], ["flare"]])
+  readSkyViewNow.mockClear()
+  await expect(tables.readSkyViews(false)).rejects.toThrow("No photometry buffer")
+  gl.isContextLost = () => true
+  await expect(tables.readSkyViews(false, true)).rejects.toThrow("No photometry buffer")
+  expect(readSkyViewNow).not.toHaveBeenCalled()
 })
 
 it("rejects incompatible targets and restores state when dispatch fails", async () => {
