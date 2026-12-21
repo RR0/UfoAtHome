@@ -73,6 +73,27 @@ describe("CropSystem", () => {
     expect(system.group.children[0].position.x).toBe(0)
   })
 
+  it("offers new stalks for compilation before replacing the visible field, even if cancelled", () => {
+    const system = laid([wheat(ring([100, -100], [200, -100], [200, 100], [100, 100]))])
+    const previous = system.group.children[0]
+    const near = wheat(ring([2, -50], [50, -50], [50, 50], [2, 50]))
+    const replace = () => system.laying([near], { date: JUNE, ...ORIGIN, eyeM: 1.6 }, { heightAt: () => 5, radiusM: 500, lattice: LATTICE })
+    for (const mesh of replace()) {
+      if (!mesh) continue
+      expect(mesh.parent).toBeNull()
+      break
+    }
+    expect(system.group.children).toEqual([previous])
+    let prepared
+    for (const mesh of replace()) {
+      expect(system.group.children[0]).toBe(previous)
+      if (mesh) prepared = mesh
+    }
+    expect(prepared).toBeInstanceOf(InstancedMesh)
+    expect(system.group.children[1]).toBe(prepared)
+    expect([...replace()].filter(Boolean)).toHaveLength(0)
+  })
+
   it("has no wall at the edge of a field near the witness: its surface comes down to the ground there, behind rows of stalks", () => {
     const system = laid([wheat(ring([2, -100], [200, -100], [200, 100], [2, 100]))], { ground: () => 0 })
     const position = (system.group.children[0] as Mesh).geometry.getAttribute("position")

@@ -3,7 +3,8 @@ import {
   BufferGeometry, Color, Float32BufferAttribute, Group, HalfFloatType, LinearFilter, Matrix4, Mesh, MeshPhysicalMaterial, PerspectiveCamera, Plane,
   ShapeUtils, Vector2, Vector3, Vector4, WebGLRenderTarget
 } from "three"
-import type { Object3D, Scene, WebGLRenderer } from "three"
+import type { Scene, WebGLRenderer } from "three"
+import { prepareReflectionLights } from "./RenderLayers.js"
 import type { WaterSurface } from "./terrain/WaterProvider.js"
 import { geoToLocalMeters } from "./terrain/GeoProjection.js"
 import { Outlines } from "./terrain/Outlines.js"
@@ -172,7 +173,8 @@ export class WaterSystem {
    *
    * @param wide The field to draw it over, when the picture is drawn wider than `camera` and resampled (see EquidistantPass), degrees.
    */
-  reflectBodies(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera, layer: number, any: boolean, wide?: number): void {
+  reflectBodies(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera, layer: number, any: boolean, wide?: number,
+                batch?: (draw: () => void) => void): void {
     const uniforms = this.reflectionUniforms
     uniforms.uWaterReflectionOn.value = 0
     let largest: { y: number, areaM2: number } | undefined
@@ -207,28 +209,36 @@ export class WaterSystem {
     view.updateMatrixWorld()
     this.clipAtLevel(view, levelY)
     uniforms.uWaterReflectionMatrix.value.copy(this.bias).multiply(view.projectionMatrix).multiply(view.matrixWorldInverse)
-    // Lit as the scene is: its lights are put on the layer too (a light is drawn with a view only when it is on one of its layers).
-    scene.traverseVisible(object => {
-      if ((object as Object3D & { isLight?: boolean }).isLight) object.layers.enable(layer)
-    })
+    const missing = prepareReflectionLights(scene, layer)
     const previousTarget = renderer.getRenderTarget()
     const autoClear = renderer.autoClear
     const shadows = renderer.shadowMap.autoUpdate
     const background = scene.background
     const clearAlpha = renderer.getClearAlpha()
     renderer.getClearColor(WaterSystem.clearColor)
-    scene.background = null
-    renderer.shadowMap.autoUpdate = false
-    renderer.setRenderTarget(this.reflectionTarget)
-    renderer.setClearColor(0x000000, 0)
-    renderer.autoClear = true
-    view.layers.set(layer)
-    renderer.render(scene, view)
-    renderer.setRenderTarget(previousTarget)
-    renderer.setClearColor(WaterSystem.clearColor, clearAlpha)
-    renderer.autoClear = autoClear
-    renderer.shadowMap.autoUpdate = shadows
-    scene.background = background
+    try {
+      scene.background = null
+      renderer.setRenderTarget(this.reflectionTarget)
+      renderer.setClearColor(0x000000, 0)
+      renderer.autoClear = true
+      if (missing && shadows) {
+        // A resized sun map can be absent on leaving a cabin. Three selects
+        // shadow casters by camera layer, so initialise it with the full view.
+        // The body pass clears this temporary picture, including its depth.
+        uniforms.uWaterReflection.value = null
+        if (batch) batch(() => renderer.render(scene, camera))
+        else renderer.render(scene, camera)
+      }
+      renderer.shadowMap.autoUpdate = false
+      view.layers.set(layer)
+      renderer.render(scene, view)
+    } finally {
+      renderer.setRenderTarget(previousTarget)
+      renderer.setClearColor(WaterSystem.clearColor, clearAlpha)
+      renderer.autoClear = autoClear
+      renderer.shadowMap.autoUpdate = shadows
+      scene.background = background
+    }
     uniforms.uWaterReflection.value = this.reflectionTarget.texture
     uniforms.uWaterReflectionOn.value = 1
   }

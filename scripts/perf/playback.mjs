@@ -29,7 +29,11 @@ try {
         if (/(^playback\.[a-f0-9]+|\.(roads|railways|decor))\.json$/.test(name)) surveys.push([name, response.status()])
       })
       page.on("pageerror", e => errors.push(e.message))
-      page.on("console", m => { if (m.type() === "error" && m.text().includes("Shader Error")) errors.push(m.text()) })
+      let invalidOperations = 0
+      page.on("console", m => {
+        if (m.type() === "error" && m.text().includes("Shader Error")) errors.push(m.text())
+        if (m.text().includes("GL_INVALID_OPERATION") && ++invalidOperations === 1) errors.push(m.text())
+      })
       await page.route("**/perf-harness", route => route.fulfill({ contentType: "text/html", body:
         `<body style="margin:0"><rr0-scene style="display:block;width:${width}px;height:${height}px"></rr0-scene>` }))
       await page.goto(origin + "/perf-harness")
@@ -57,12 +61,31 @@ try {
           }
         }
         // An asynchronous pixel read can still block when the browser copies the result.
+        // Index by wall-clock render interval. The playhead can already have
+        // advanced when an earlier read completes or a new program is linked.
+        const work = stats.work = {}
+        const record = (kind, ms, bytes) => {
+          if (stats.draws.length && scene.ufoElement.playbackState === "playing") {
+            const events = work[stats.draws.length] ??= []
+            events.push({ kind, ms, bytes })
+          }
+        }
+        const mirrors = r.mirrors
+        const reflect = mirrors.render
+        mirrors.render = function(...args) {
+          const previous = this.drawnAtMs
+          const start = performance.now()
+          const value = reflect.apply(this, args)
+          if (this.drawnAtMs !== previous) record("mirror", performance.now() - start)
+          return value
+        }
         const read = gl.getBufferSubData
         stats.readbacks = []
         gl.getBufferSubData = function(...args) {
           const start = performance.now()
           const value = read.apply(this, args)
           const ms = performance.now() - start
+          if (args[0] === gl.PIXEL_PACK_BUFFER) record("copy", ms, args[2].byteLength)
           if (ms > 5) stats.readbacks.push({ t: Math.round(scene.ufoElement.currentTime), ms: Math.round(ms) })
           return value
         }
@@ -136,28 +159,38 @@ try {
           (window.stats.draws.length > 1 && ufo.playbackState === "stopped" && ufo.currentTime >= ufo.player.seekableDuration)
       }, startMs + seconds * 1000, { timeout: Math.max(150000, seconds * 1000 + 90000) })
       const result = await page.evaluate(() => {
-        const { draws, start, ...data } = window.stats
+        const { draws, start, work, ...data } = window.stats
         const r = window.scene.sceneRenderer
         const gaps = draws.slice(1).map(([, now], i) => now - draws[i][1]).sort((a,b) => a-b)
         const intervals = []
+        const slowFrames = []
+        const totals = {}
         for (let i = 1; i < draws.length; i++) {
           const t = draws[i][0]
           const startMs = Math.floor(t / 5000) * 5000
           if (intervals.at(-1)?.startMs !== startMs) intervals.push({ startMs, frames: 0, maxMs: 0, over50: 0 })
           const interval = intervals.at(-1)
           const gap = draws[i][1] - draws[i - 1][1]
+          const events = work[i] ?? []
+          for (const { kind, ms } of events) {
+            const entry = totals[kind] ??= { count: 0, totalMs: 0, maxMs: 0 }
+            entry.count++
+            entry.totalMs += ms
+            entry.maxMs = Math.max(entry.maxMs, ms)
+          }
+          if (gap > 1000 / 30) slowFrames.push({ t: Math.round(t), gap, events })
           interval.frames++
           interval.maxMs = Math.max(interval.maxMs, Math.round(gap))
           if (gap > 50) interval.over50++
         }
         const gl = r.renderer.getContext()
-        return { ...data, intervals, lastTimeMs: Math.round(draws.at(-1)[0]), decor: r.decorObjects.length, ways: r.roadWays?.ways.length, lines: r.railwaySystem?.count,
+        return { ...data, intervals, totals, slowFrames, lastTimeMs: Math.round(draws.at(-1)[0]), decor: r.decorObjects.length, ways: r.roadWays?.ways.length, lines: r.railwaySystem?.count,
           buffer: [gl.drawingBufferWidth, gl.drawingBufferHeight],
           firstTimeMs: Math.round(draws[0][0]), terrain: !!r.terrainMesh, ratio: r.renderer.getPixelRatio(), firstMs: Math.round(draws[0][1] - start),
           fps: 1000 * gaps.length / (draws.at(-1)[1] - draws[0][1]), p95: gaps[Math.ceil(.95 * gaps.length)-1],
           p99: gaps[Math.ceil(.99 * gaps.length)-1], max: gaps.at(-1), over50: gaps.filter(x => x > 50).length, programs: r.renderer.info.programs.length }
       })
-      console.log(JSON.stringify({ run, demo, root, dpr, width, height, seconds, startMs, surveys, ...result, errors }))
+      console.log(JSON.stringify({ run, demo, root, dpr, width, height, seconds, startMs, surveys, ...result, invalidOperations, errors }))
       if (errors.length || result.ratio !== ratio || !Number.isFinite(result.fps)) process.exitCode = 1
       await page.close()
     }

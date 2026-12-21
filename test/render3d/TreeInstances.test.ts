@@ -1,5 +1,6 @@
-import { BoxGeometry, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, PerspectiveCamera, Scene, type WebGLRenderer } from "three"
+import { BoxGeometry, DirectionalLight, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Scene, WebGLRenderTarget, type WebGLRenderer } from "three"
 import { describe, expect, it, vi } from "vitest"
+import { MirrorSystem } from "../../src/render3d/MirrorSystem.js"
 import { TreeInstances } from "../../src/render3d/TreeInstances.js"
 
 function forest() {
@@ -49,6 +50,47 @@ describe("TreeInstances", () => {
       instance().getMatrixAt(2, matrix)
       expect(matrix.elements[12]).toBe(7)
     })
+  })
+
+  it("draws trees behind the eye in the mirror and restores the original scene", () => {
+    const { scene, trees, batch, instance, geometry, material } = forest()
+    const eye = new PerspectiveCamera(65, 1, .1, 100)
+    const mirrors = new MirrorSystem()
+    const glass = new Mesh(new PlaneGeometry(2, 2), new MeshBasicMaterial({ name: MirrorSystem.MATERIAL_NAME }))
+    glass.position.z = -2
+    scene.add(glass)
+    mirrors.adopt(glass)
+    trees[0].position.set(0, 0, 8)
+    trees[1].position.set(0, 0, -8)
+    trees[2].position.set(30, 0, 8)
+    const sun = new DirectionalLight()
+    sun.castShadow = true
+    scene.add(sun)
+    const updates: boolean[] = []
+    const render = vi.fn((world: Scene, camera: PerspectiveCamera) => {
+      updates.push(renderer.shadowMap.autoUpdate)
+      world.onBeforeRender(renderer, world, camera, geometry, material, trees[0])
+      const mesh = instance()
+      mesh.onBeforeRender(renderer, world, camera, geometry, material, trees[0])
+      expect(mesh.count).toBe(1)
+      const matrix = new Matrix4()
+      mesh.getMatrixAt(0, matrix)
+      expect(matrix).toEqual(trees[0].matrixWorld)
+    })
+    const renderer = { render, getRenderTarget: () => null, setRenderTarget: vi.fn(),
+      shadowMap: { autoUpdate: true }, state: { buffers: { depth: { setMask: vi.fn() } } } } as unknown as WebGLRenderer
+    const group = vi.fn((draw: () => void) => batch.draw(scene, trees, draw, eye))
+    mirrors.render(renderer, scene, eye, [], false, group)
+    expect(render).toHaveBeenCalledOnce()
+    expect(instance()).toBeUndefined()
+    expect(trees.every(tree => tree.visible && tree.children[0].visible)).toBe(true)
+    sun.shadow.map = new WebGLRenderTarget()
+    mirrors.render(renderer, scene, eye, [], false, group)
+    expect(updates).toEqual([true, false])
+    expect(renderer.shadowMap.autoUpdate).toBe(true)
+    glass.visible = false
+    mirrors.render(renderer, scene, eye, [], false, group)
+    expect(group).toHaveBeenCalledTimes(2)
   })
 
   it("selects different instances on opposite cube faces, retaining offscreen shadow casters", () => {

@@ -143,12 +143,21 @@ export class RailwaySystem {
     for (const _ of this.fitGroundInSteps(patch)) { /* Synchronous callers. */ }
   }
   *fitGroundInSteps(patch: Mesh, prepared?: BufferGeometry): Generator<void> {
+    this.fitMaterials(patch, prepared)
+    yield* this.cutGroundInSteps(patch, prepared)
+  }
+
+  /** Select the rim material and the coverage shaders while the track is still detached. */
+  fitMaterials(patch: Mesh, prepared?: BufferGeometry): void {
     const rim = this.group.children.find(child => child.name === "railways bank rims") as Mesh | undefined
     if (rim) {
       if (!prepared) RailwayCuttings.copyGroundAppearance(patch, rim.geometry)
       rim.material = patch.material
     }
     for (const child of this.group.children) if (child instanceof Mesh) TerrainCoverage.fit(child, patch, child !== rim)
+  }
+
+  *cutGroundInSteps(patch: Mesh, prepared?: BufferGeometry): Generator<void> {
     yield* RailwayCuttings.applyInSteps(patch, this.formations, prepared)
     const near = NearRelief.of(patch)
     if (near) yield* RailwayCuttings.applyInSteps(near.mesh, this.formations)

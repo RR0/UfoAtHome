@@ -181,7 +181,7 @@ float cropKept(float cycles) {
    * Lays the fields of `fields` that `day` gives a look to, on a patch of ground centred on its place. In steps, for somebody who drives: a patch of
    * theirs is some sixty thousand triangles, worked out among the frames. What stood before stands until the last step, which puts the new in its place.
    */
-  *laying(fields: readonly CropField[], { date, lat, lng, eyeM, stage }: CropDayAndPlace, { heightAt, radiusM, lattice, grain = { x: 0, z: 0 } }: CropGround): Generator<void> {
+  *laying(fields: readonly CropField[], { date, lat, lng, eyeM, stage }: CropDayAndPlace, { heightAt, radiusM, lattice, grain = { x: 0, z: 0 } }: CropGround): Generator<InstancedMesh | undefined, void> {
     const points = new CropPoints()
     const stands: CropStand[] = []
     let laid = 0
@@ -223,7 +223,9 @@ float cropKept(float cycles) {
       laid++
     }
     const near = this.stalks.build(stands, { x: 0, z: 0 }, grain, heightAt)
-    yield
+    // A close field may introduce the instanced stalk shader. Let the caller link it
+    // while the preceding patch still stands, before publishing any part of this one.
+    yield near && !this.group.children.some(child => child instanceof InstancedMesh) ? near : undefined
     this.clear()
     this.laid = laid
     this.origin.set(grain.x, grain.z)

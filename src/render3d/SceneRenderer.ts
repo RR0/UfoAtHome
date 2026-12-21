@@ -2588,7 +2588,11 @@ export class SceneRenderer {
     // At once where none stands yet, a few milliseconds a frame where those of the last patch still do: somebody who drives is not stopped for them.
     const budgetMs = system.count > 0 ? SceneRenderer.CROPS_BUDGET_MS : Infinity
     let deadline = performance.now() + budgetMs
-    while (!steps.next().done) {
+    for (const stalks of steps) {
+      if (stalks && this.drawn && !this.contextReleased) {
+        await this.compileOffThread(new Set([stalks]))
+        if (laying !== this.cropLaying) return
+      }
       if (performance.now() < deadline) continue
       await new Promise<void>(resolve => requestAnimationFrame(() => resolve()))
       if (laying !== this.cropLaying) return
@@ -2722,12 +2726,22 @@ export class SceneRenderer {
       // is prepared. Keep both the old track and terrain intact until it is ready.
       const steps = (function* (ground: (x: number, z: number) => number) {
         yield* system.layInSteps(lines, lat, lng, ground, radiusM)
-        yield* system.fitGroundInSteps(patch)
+        system.fitMaterials(patch)
+        // The new materials are known now. Link them before any cutting
+        // changes the live terrain, keeping the previous track drawable.
+        if (system.group.children.length) yield system.group
+        yield* system.cutGroundInSteps(patch)
       })(this.heightSampler(patch))
       let deadline = performance.now() + 8
       try {
         while (active()) {
-          if (steps.next().done) break
+          const step = steps.next()
+          if (step.done) break
+          if (step.value && this.drawn) {
+            Reflections.reflectOn(step.value)
+            await this.compileOffThread(new Set([step.value]))
+            if (!active()) return
+          }
           if (performance.now() < deadline) continue
           await new Promise<void>(resolve => requestAnimationFrame(() => resolve()))
           deadline = performance.now() + 8
@@ -7217,7 +7231,8 @@ export class SceneRenderer {
     }
     this.hideVeilsBehindDecor()
     // What a mirror in view shows, the phenomena included: drawn before the frame that shows it (see MirrorSystem).
-    if (this.mirrors.any && !this.mirrors.render(this.renderer, this.scene, this.camera, this.phenomena.any ? [PHENOMENON_LAYER] : [], !target)) {
+    if (this.mirrors.any && !this.mirrors.render(this.renderer, this.scene, this.camera,
+      this.phenomena.any ? [PHENOMENON_LAYER] : [], !target, draw => this.withTrees(draw))) {
       this.mirrorCatchUp ??= setTimeout(() => {
         this.mirrorCatchUp = undefined
         this.render()
@@ -7232,7 +7247,8 @@ export class SceneRenderer {
     // What flies over the water, mirrored in it (see WaterSystem.reflectBodies), from the eye as the pass will draw it.
     const sourceFov = pass && EquidistantProjectionPass.supports(this.camera.fov, this.camera.aspect, pass.kind)
       ? pass.sourceFovDeg(this.camera.fov, this.camera.aspect) : undefined
-    this.waterSystem?.reflectBodies(this.renderer, this.scene, this.camera, BODY_OVER_LAYER, this.bodySystem.any, sourceFov)
+    this.waterSystem?.reflectBodies(this.renderer, this.scene, this.camera, BODY_OVER_LAYER, this.bodySystem.any, sourceFov,
+      draw => this.withTrees(draw))
     const overlaid = !!this.references?.any || this.phenomena.any || this.compassSprites.some(sprite => sprite.visible)
     EYE_UNIFORMS.uHasOverlay.value = overlaid ? 1 : 0
     const overlays = overlaid ? (camera?: PerspectiveCamera) => this.renderOverlayPasses(camera) : undefined

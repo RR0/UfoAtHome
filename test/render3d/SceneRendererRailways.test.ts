@@ -35,6 +35,27 @@ describe("railway preparation during timeline seeks", () => {
     expect(r.railwayPreparing).toBe(false)
   })
 
+  it("keeps the previous track and relief if another seek arrives during shader linking", async () => {
+    const r = renderer(), original = r.railwaySystem
+    r.drawn = 1
+    let finish!: () => void
+    r.compileOffThread = vi.fn(() => new Promise<void>(resolve => { finish = resolve }))
+    vi.spyOn(RailwaySystem.prototype, "layInSteps").mockImplementation(function* (this: RailwaySystem) {
+      this.group.add(new Mesh())
+    })
+    const fit = vi.spyOn(RailwaySystem.prototype, "cutGroundInSteps")
+    const pending = r.drapeRailways([], 49, 2, 80)
+    await vi.waitFor(() => expect(r.compileOffThread).toHaveBeenCalledOnce())
+    expect(r.railwaySystem).toBe(original)
+    expect(fit).not.toHaveBeenCalled()
+    r.terrainMesh = new Mesh()
+    finish()
+    await pending
+    expect(fit).not.toHaveBeenCalled()
+    expect(r.railwaySystem).toBe(original)
+    expect(r.render).not.toHaveBeenCalled()
+  })
+
   it("installs a completed replacement together, then disposes the old track", async () => {
     const r = renderer(), original = r.railwaySystem
     let clock = 0

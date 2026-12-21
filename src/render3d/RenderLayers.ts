@@ -1,4 +1,4 @@
-import type { Scene } from "three"
+import type { Light, Scene } from "three"
 
 /**
  * Every layer of the scene a pass draws on its own, in one place so that no two of them share a number.
@@ -41,4 +41,19 @@ export function layerView(scene: Scene): Scene {
     layerViews.set(scene, view)
   }
   return view
+}
+
+/** A reflection can precede the first main view after a seek or a change
+ * of light. PCF needs a depth texture with comparison enabled. Reusing an
+ * absent map binds a colour texture and WebGL rejects the entire draw.
+ * Enable lights on the requested layer and report any missing maps. */
+export function prepareReflectionLights(scene: Scene, layer?: number): boolean {
+  let missing = false
+  scene.traverseVisible(object => {
+    const light = object as Light & { shadow?: { map: unknown } }
+    if (!light.isLight) return
+    if (layer !== undefined) light.layers.enable(layer)
+    if (light.castShadow && light.shadow && !light.shadow.map) missing = true
+  })
+  return missing
 }

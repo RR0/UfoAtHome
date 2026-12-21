@@ -818,3 +818,84 @@ short 5 s pairs. One coincided with a 67 ms GPU buffer read. Two further
 respectively. This control has no rolling patch changes. The short-run
 stalls did not reproduce consistently. Geometry and ice checks also agreed
 on both control scenes at 4.9 s.
+
+## Pixel transfers and reflected views on Silly-le-Long
+
+The playback harness now associates pixel pack buffer copies and mirror
+passes with the interval between consecutive starts of `renderOnce`.
+`totals` gives counts, total and maximum wall times. `slowFrames` gives
+the events in gaps longer than 1/30 s and the destination buffer size for
+each copy. These times measure main-thread work and waits. GPU execution
+can overlap it. A copy in a long interval alone does not establish cause.
+The harness also reports WebGL invalid operations, which Chrome may cap.
+
+The flat mirror draws into a 512 × 512 texture sampled directly by the
+glass. The eye probe integrates 4096 directions into three RGBA float texels
+(48 bytes total). The elapsed time until the result
+arrives includes other work. In a 79–101 s profile against 69b24c43 at
+1000 × 563 on Apple M3 Pro, none of nine gaps over 33 ms included a
+buffer copy. Two diagnostic runs separately withheld the probe result
+and skipped the mirror. Both retained a gap near 96.9 s. Moving the read
+to the end of the frame gave no reliable benefit. The production renderer
+keeps the light measurement, exposure adaptation and original read timing.
+
+The first field with close stalks introduced a new shader while replacing
+the ground. The renderer now links the actual detached instances while the
+previous patch remains visible, checks that the request is current and
+still checks the programs when publishing. With the new mirror batching
+and this change, two alternating 89–99 s pairs with a settled seek gave
+42.8 and 55.4 ms before, 23.6 and 26.7 ms after for the largest interval
+in 96.8–97.1 s. The mean rate across these pairs stayed around 59.3/s.
+
+The mirror batches repeated opaque tree parts using its own oblique
+projection. The mirror, water and cube views check for missing shadow maps.
+A seek into the cabin and the sun shadow resize on leaving it exposed
+invalid shadow samplers on the baseline. WebGL rejected draws including
+roofs and walls. Water needs casters outside the reflected body layer,
+so when a map is missing it first draws the full view into its temporary
+target. The body reflection clears that image before writing its own.
+
+On a further 80–100 s run with both fixes, Chrome reported no invalid
+operations. At 99.9 s a same-instant redraw of the mirror with and without
+instancing gave 600 vs 219 calls for the same 1,094,892 triangles.
+The relative RMS difference in linear RGB was 0.0057%. Comparing the
+live runs at that timestamp gave a normalized screenshot RMS of 0.059%
+over the picture. Terrain, road, rail and crop vertex attributes and
+indices and the ice texture matched byte for byte. The same run submitted
+59.9 views/s, p95 21.2 ms, p99 24.0 ms and maximum 29.4 ms. Its 76 probe
+copies averaged 1.28 ms, maximum 4.2 ms. Delivery averaged 22 ms.
+
+Immediate playback after a seek is a separate load case. With
+`WAIT_READY=1 START_MS=89000 SECONDS_PLAYED=10 DPR=1 RATIO=1 SCENE_HEIGHT=800`,
+two alternating pairs put the mean mirror pass including batching at
+2.40 ms before vs 1.93 ms after the mirror and crop changes. No gap
+over 33.3 ms contained a pixel buffer copy. At 1500 × 844 one pair gave
+2.74 vs 1.96 ms, again without a copy in any such gap. The buffered road
+survey still provided 397 ways and the scene contained 394 decor objects.
+
+These runs also exposed a wait around a second after the seek. The railway
+replacement links its shaders after assigning the ground appearance and
+coverage, before cutting the existing ground. The active patch and seek
+token are checked again after linking. An interrupted seek can discard
+the detached railway without changing the displayed relief.
+
+Two more alternating pairs isolated this railway change. After a jump to
+89 s the largest gaps over ten seconds fell from 65.0 and 58.3 ms to
+36.8 and 41.0 ms. Both revised runs still had delays within the first
+300 ms of playback. First drawn frame times were 1526 and 1534 ms before,
+1540 and 1479 ms after. Readiness was 1859 and 1856 vs 1877 and 1825 ms.
+The average submission rate moved from 58.25 to 58.39/s. These timings
+describe Chrome submissions on this GPU. They cannot establish 60 displayed
+frames every second or rule out expensive copies under other GPU loads.
+
+The final standalone build submitted 59.65 views/s from 80 to 100 s,
+with p95 21.1 ms and p99 23.5 ms. The two gaps above 33.3 ms were
+72.3 ms at resume and 36.3 ms at 82.635 s. Neither included a copy.
+All 76 probe copies averaged 1.39 ms and peaked at 6.1 ms. The 99.9 s
+reflection again went from 600 to 219 calls for the same triangles,
+with 0.0057% relative RMS difference. At 4.9 s on Maffliers and the halo
+scene and at 99.9 s on Silly-le-Long the same geometry and ice checks
+passed against the source baseline. Normalized screenshot RMS differences
+were 0.082%, 0.004% and 0.044% respectively. Both five-second controls
+stayed near 60 submissions/s. These spot checks do not cover the whole
+drive or explain every scheduling delay.

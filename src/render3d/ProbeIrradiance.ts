@@ -29,8 +29,8 @@ export interface ProbeLight {
  * is drawn only for the eye (its veiling glare, the points the eye resolves stars to) is hidden from
  * the probe when it is taken.
  *
- * Done on the GPU into four texels, read back without waiting: a frame late costs nothing a
- * observer could see.
+ * The GPU reduces the samples to three RGBA float texels (48 bytes). The renderer requests
+ * an asynchronous read and applies the measurement when the copy completes.
  */
 export class ProbeIrradiance {
   /** Directions sampled, spread evenly over the sphere. */

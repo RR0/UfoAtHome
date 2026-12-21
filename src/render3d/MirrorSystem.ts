@@ -1,4 +1,4 @@
-import { layerView } from "./RenderLayers.js"
+import { layerView, prepareReflectionLights } from "./RenderLayers.js"
 import {
   BufferGeometry, HalfFloatType, Raycaster, LinearFilter, Material, Matrix3, Matrix4, Mesh, Object3D, PerspectiveCamera, Plane, Scene, ShaderMaterial, Vector3,
   Vector4, WebGLRenderTarget, WebGLRenderer
@@ -144,10 +144,12 @@ export class MirrorSystem {
    *
    * @param onScreen Whether the frame is for the screen, where a mirror drawn less than INTERVAL_MS ago keeps its picture; a frame of a film
    *   or of an export is an instant of its own and always gets its own.
+   * @param batch Groups repeated geometry only when a mirror actually draws, using the reflected view for culling.
    * @returns false if the mirrors kept a picture older than this frame: the caller draws again once INTERVAL_MS are up, or a scene that has
    *   stopped would keep it.
    */
-  render(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera, afterLayers: readonly number[] = [], onScreen = false): boolean {
+  render(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera, afterLayers: readonly number[] = [], onScreen = false,
+         batch?: (draw: () => void) => void): boolean {
     if (this.mirrors.length === 0) return true
     const now = performance.now()
     if (onScreen && now - this.drawnAtMs < MirrorSystem.INTERVAL_MS) return false
@@ -181,7 +183,9 @@ export class MirrorSystem {
       view.updateMatrixWorld()
       mirror.material.uniforms.uTextureMatrix.value.copy(this.bias).multiply(view.projectionMatrix).multiply(view.matrixWorldInverse).multiply(mesh.matrixWorld)
       this.clipAtGlass(view)
-      this.draw(renderer, scene, view, mirror, afterLayers)
+      const draw = () => this.draw(renderer, scene, view, mirror, afterLayers)
+      if (batch) batch(draw)
+      else draw()
       this.drawnAtMs = now
     }
     return true
@@ -205,22 +209,26 @@ export class MirrorSystem {
     const autoClear = renderer.autoClear
     const shadows = renderer.shadowMap.autoUpdate
     mirror.mesh.visible = false
-    renderer.shadowMap.autoUpdate = false
-    renderer.setRenderTarget(mirror.target)
-    renderer.state.buffers.depth.setMask(true)
-    renderer.autoClear = true
-    view.layers.set(0)
-    renderer.render(scene, view)
-    renderer.autoClear = false
-    for (const layer of afterLayers) {
-      view.layers.set(layer)
-      renderer.render(layerView(scene), view)
+    try {
+      renderer.shadowMap.autoUpdate = shadows && prepareReflectionLights(scene)
+      renderer.setRenderTarget(mirror.target)
+      renderer.state.buffers.depth.setMask(true)
+      renderer.autoClear = true
+      view.layers.set(0)
+      renderer.render(scene, view)
+      renderer.shadowMap.autoUpdate = false
+      renderer.autoClear = false
+      for (const layer of afterLayers) {
+        view.layers.set(layer)
+        renderer.render(layerView(scene), view)
+      }
+    } finally {
+      view.layers.set(0)
+      renderer.setRenderTarget(previousTarget)
+      renderer.autoClear = autoClear
+      renderer.shadowMap.autoUpdate = shadows
+      mirror.mesh.visible = true
     }
-    view.layers.set(0)
-    renderer.setRenderTarget(previousTarget)
-    renderer.autoClear = autoClear
-    renderer.shadowMap.autoUpdate = shadows
-    mirror.mesh.visible = true
   }
 
   /** The glass's centre, the side it faces and its radius, from the triangles of `geometry`, or undefined if it has none. */

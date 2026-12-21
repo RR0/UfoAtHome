@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { Mesh, Vector3 } from "three"
+import { DirectionalLight, Mesh, PerspectiveCamera, Scene, Vector2, Vector3, WebGLRenderTarget, type WebGLRenderer } from "three"
 import { WaterSystem } from "../../src/render3d/WaterSystem.js"
 import { localMetersToGeo } from "../../src/render3d/terrain/GeoProjection.js"
 
@@ -17,6 +17,34 @@ const quays = (_x: number, z: number): number => {
 }
 
 describe("WaterSystem", () => {
+  it("initialises a missing shadow with all casters before reflecting just the bodies", () => {
+    const water = new WaterSystem()
+    water.set([{ id: "lake", rings: [ring([-20, -20], [20, -20], [20, 20], [-20, 20])] }], ORIGIN.lat, ORIGIN.lng, () => 0, 50, 7)
+    const scene = new Scene(), camera = new PerspectiveCamera()
+    camera.position.y = 5
+    const light = new DirectionalLight()
+    light.castShadow = true
+    scene.add(light, water.group)
+    const passes: [number, boolean][] = []
+    const renderer = {
+      getDrawingBufferSize: (size: Vector2) => size.set(640, 480), getRenderTarget: () => null,
+      getClearAlpha: () => 1, getClearColor() {}, setClearColor() {}, setRenderTarget() {},
+      shadowMap: { autoUpdate: true },
+      render(world: Scene, view: PerspectiveCamera) {
+        expect(world).toBe(scene)
+        expect(light.layers.test(view.layers)).toBe(true)
+        passes.push([view.layers.mask, renderer.shadowMap.autoUpdate])
+        if (renderer.shadowMap.autoUpdate) light.shadow.map = new WebGLRenderTarget()
+      }
+    } as unknown as WebGLRenderer
+    water.reflectBodies(renderer, scene, camera, 4, true)
+    water.reflectBodies(renderer, scene, camera, 4, true)
+    expect(passes).toEqual([[1, true], [16, false], [16, false]])
+    expect(renderer.shadowMap.autoUpdate).toBe(true)
+    water.dispose()
+    light.dispose()
+  })
+
   it("lays a river at the level of its bed, not of the banks the mesh climbs inside its outline", () => {
     const water = new WaterSystem()
     water.set([{ id: "seine", rings: [ring([-100, -20], [100, -20], [100, 20], [-100, 20])] }], ORIGIN.lat, ORIGIN.lng, quays, 300, 7)
