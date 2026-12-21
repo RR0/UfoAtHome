@@ -56,6 +56,13 @@ describe("Catalogue playback", () => {
     expect(chosen.readingSrc).toBe("/own.json")
   })
 
+  it("opens the Concorde window reflection in the preview and full player", () => {
+    const item = demo("concorde-1976")
+    expect(item.openEvents).toBe("window")
+    expect(item.readingSrc).toBe("/demo-data/interpretation-concorde-1976-window.json")
+    expect(new HomePage(catalogue).script("fr")).toContain(`"interpretation":"${item.readingSrc}"`)
+  })
+
   it("opens the analysts' 60 m craft from the carousel, card and full player", () => {
     const item = demo("mont-rainier")
     expect(item.openEvents).toBe("interpretation-mont-rainier-aaf")

@@ -2023,7 +2023,7 @@ export class SceneElement extends HTMLElement {
 
   private loader!: HTMLElement
   private poster!: ScenePoster
-  private transitionCover?: HTMLImageElement | "keep-frame"
+  private transitionCover?: HTMLImageElement | HTMLCanvasElement
 
   /**
    * Shows the recording's cover picture at once, in place of the loader, until the reader asks to play; the scene is prepared behind it.
@@ -2039,7 +2039,7 @@ export class SceneElement extends HTMLElement {
     const holding = this.holding
     const covered = this.poster.up
     if (!holding && this.transitionCover) {
-      if (this.transitionCover !== "keep-frame") this.transitionCover.remove()
+      this.transitionCover.remove()
       this.transitionCover = undefined
     }
     this.loader.hidden = !holding || covered || !!this.transitionCover
@@ -2062,17 +2062,44 @@ export class SceneElement extends HTMLElement {
    * the one on show: an edit is seen as it is made.
    */
   holdForNewScene(arrival?: Promise<unknown>, cover?: HTMLImageElement | "keep-frame"): void {
-    // The renderer retains the previous frame until the new one is ready. Keep the
-    // transition choice through play() and the nested hold for observer selection.
     if (arrival) {
-      if (this.transitionCover !== "keep-frame") this.transitionCover?.remove()
-      this.transitionCover = cover
-      if (cover && cover !== "keep-frame") {
-        cover.className = "scene-poster"
-        this.frameElement.append(cover)
+      if (cover === "keep-frame") {
+        // A second selection during a hold still has the same outgoing frame.
+        if (!this.transitionCover) this.transitionCover = this.keepFrame()
+      } else {
+        this.transitionCover?.remove()
+        this.transitionCover = cover
+        if (cover) {
+          cover.className = "scene-poster"
+          this.frameElement.append(cover)
+        }
       }
     }
     this.sceneRenderer.holdForNewScene(arrival)
+  }
+
+  /** Changing the recording's aspect ratio clears the WebGL canvas. Redraw and
+   * copy it in the same task, once per switch, without preserving every frame. */
+  private keepFrame(): HTMLCanvasElement | undefined {
+    const renderer = this.sceneRenderer
+    if (this.holding || !renderer.framesDrawn) return undefined
+    const drawn = renderer.framesDrawn
+    renderer.render()
+    renderer.frame(performance.now())
+    if (renderer.framesDrawn === drawn) return undefined
+    const frame = document.createElement("canvas")
+    frame.width = this.sceneCanvas.width
+    frame.height = this.sceneCanvas.height
+    const context = frame.getContext("2d")
+    if (!context) return undefined
+    context.drawImage(this.sceneCanvas, 0, 0)
+    const overlay = this.ufoElement.canvasElement
+    if (overlay.width && overlay.height) context.drawImage(overlay, 0, 0, frame.width, frame.height)
+    frame.className = "scene-transition"
+    frame.setAttribute("aria-hidden", "true")
+    // Outside the resizing frame, so the outgoing picture keeps its own proportions.
+    this.stageElement.append(frame)
+    return frame
   }
 
   /** Where the recording on show was read from, which the addresses it states (a model's `url`) are

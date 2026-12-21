@@ -198,7 +198,7 @@ export const css = `
   margin: 0.6em 0;
   border-radius: 14px;
 }
-.scene-poster {
+.scene-transition, .scene-poster {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -208,6 +208,7 @@ export const css = `
   pointer-events: none;
   z-index: 1;
 }
+.scene-transition { object-fit: contain; }
 .scene-poster[hidden] {
   display: none;
 }

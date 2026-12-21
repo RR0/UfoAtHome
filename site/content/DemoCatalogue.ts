@@ -387,7 +387,7 @@ export class DemoCatalogue {
         {
           id: "concorde-1976",
           src: "/demo-data/observer-concorde-1976.json",
-          // The case, for the player: the film, and the eight readings of the orb tested against it.
+          readingSrc: "/demo-data/interpretation-concorde-1976-window.json",
           playSrc: "/demo-data/case-concorde-1976.json",
           title: { en: "Concorde and its orb, 1976", fr: "Le Concorde et son orbe, 1976", es: "El Concorde y su orbe, 1976", it: "Il Concorde e la sua sfera, 1976" },
           blurb: {

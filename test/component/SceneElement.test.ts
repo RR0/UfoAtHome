@@ -519,6 +519,31 @@ describe("a scene out of sight", () => {
     expect(element.ufoElement.playbackState).toBe("playing")
   })
 
+  it("retains the outgoing picture outside the resizing frame until the next render", () => {
+    const element = mount()
+    const shadow = element.shadowRoot!
+    const renderer = (element as unknown as { sceneRenderer: {
+      framesDrawn: number, frame(): void, onFirstFrameHold(holding: boolean): void
+    } }).sceneRenderer
+    renderer.framesDrawn = 1
+    renderer.frame = () => { renderer.framesDrawn++ }
+    const source = shadow.querySelector<HTMLCanvasElement>("#scene-canvas")!
+    source.width = 800
+    element.holdForNewScene(Promise.resolve(), "keep-frame")
+    renderer.onFirstFrameHold(true)
+    const retained = shadow.querySelector<HTMLCanvasElement>(".scene-transition")!
+    expect(retained.parentElement).toBe(shadow.getElementById("stage"))
+    source.width = 600
+    element.holdForNewScene()
+    element.holdForNewScene(Promise.resolve(), "keep-frame")
+    expect(shadow.querySelector(".scene-transition")).toBe(retained)
+    expect(retained.width).toBe(800)
+    expect(renderer.framesDrawn).toBe(2)
+    expect(shadow.getElementById("scene-loader")!.hidden).toBe(true)
+    renderer.onFirstFrameHold(false)
+    expect(retained.isConnected).toBe(false)
+  })
+
   it("keeps a decoded transition cover through play and observer selection until the first frame", () => {
     const element = mount()
     const loader = element.shadowRoot!.getElementById("scene-loader")!
