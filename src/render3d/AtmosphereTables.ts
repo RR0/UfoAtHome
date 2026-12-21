@@ -12,6 +12,7 @@ import {
   PlaneGeometry,
   RawShaderMaterial,
   Scene,
+  Vector2,
   Vector4,
   WebGLRenderTarget,
   type Texture,
@@ -20,13 +21,14 @@ import {
 import { AtmosphereProfile } from "../engine/atmosphere/AtmosphereProfile.js"
 import { VisibleSpectrum } from "../engine/atmosphere/Spectrum.js"
 import { readPhotometry } from "./PhotometryRead.js"
+import { aerialWidth, aerialHeight, aerialFragment, pathWidth, pathHeight, pathFragment } from "./AerialVolume.js"
 import { PixelRead } from "./PixelRead.js"
 
 /**
  * The tables a physically scattered sky is drawn from, computed on the GPU — the same formulas as
  * SkyScattering, which is the reference they are checked against, in GLSL.
  *
- * Three tables, and they change at three very different rates:
+ * The medium and view tables change at different rates.
  *
  * - TRANSMITTANCE (256 × 64) and MULTIPLE SCATTERING (64 × 64) depend on the air alone: its haze and
  *   its ozone. Built once per atmosphere, which is to say once per recording or weather change. The
@@ -34,6 +36,7 @@ import { PixelRead } from "./PixelRead.js"
  *   rows per frame against a time budget, the way the Milky Way's maps are.
  * - The SKY VIEW (192 × 108) is the whole sky seen from the observer, for the Sun where it stands and
  *   separately for the Moon. Rebuilt whenever either moves or the observer climbs: a single cheap draw.
+ * - The finite-path atlas uses the same medium and elevations as the views. It stays on the GPU.
  *
  * Sixty-four rows and columns are not a matter of taste: measured on the reference, with 32 the zenith
  * of a Sun ten degrees down came out more than half a magnitude too dark. Sixteen directions a side
@@ -81,6 +84,10 @@ export class AtmosphereTables {
   private readonly renderer: WebGLRenderer
   private readonly transmittance: WebGLRenderTarget
   private readonly multiple: WebGLRenderTarget
+  private readonly paths?: WebGLRenderTarget
+  private readonly pathsMaterial?: RawShaderMaterial
+  private readonly aerial?: WebGLRenderTarget
+  private readonly aerialMaterial?: RawShaderMaterial
   private readonly sunView: WebGLRenderTarget
   private readonly moonView: WebGLRenderTarget
   private readonly flareView: WebGLRenderTarget
@@ -170,6 +177,23 @@ export class AtmosphereTables {
       uObserverRadius: { value: AtmosphereProfile.GROUND_RADIUS_M + 2 },
       uSourceMu: { value: 1 }
     })
+    if (this.supported && renderer.extensions.has("OES_texture_float_linear")) {
+      this.aerial = new WebGLRenderTarget(aerialWidth, aerialHeight, {
+        type: FloatType, minFilter: LinearFilter, magFilter: LinearFilter, depthBuffer: false
+      })
+      this.aerialMaterial = material(AtmosphereTables.COMMON + aerialFragment, {
+        uObserverRadius: this.skyViewMaterial.uniforms.uObserverRadius,
+        uSourceMu: { value: new Vector2() }
+      })
+      this.paths = new WebGLRenderTarget(pathWidth, pathHeight, {
+        type: FloatType, minFilter: LinearFilter, magFilter: LinearFilter, depthBuffer: false
+      })
+      this.pathsMaterial = material(AtmosphereTables.COMMON + pathFragment, {
+        uTerms: { value: this.aerial.texture },
+        uSunMoon: { value: new Vector4() },
+        uSourceMu: this.aerialMaterial.uniforms.uSourceMu
+      })
+    }
     this.quad = new Mesh(new PlaneGeometry(2, 2), this.transmittanceMaterial)
     this.quad.frustumCulled = false
     this.scene.add(this.quad)
@@ -177,6 +201,29 @@ export class AtmosphereTables {
 
   get transmittanceTextures(): Texture[] {
     return this.transmittance.textures
+  }
+
+  private pathsReady = false
+
+  /** The spectral coefficients are rotationally symmetric around each source.
+   * Recombine them when a light turns or dims, without marching the air again. */
+  aerialTexture(sunDeg: number, moonDeg: number, sun: number, moon: number): Texture | undefined {
+    if (!this.paths || !this.pathsMaterial) return
+    const light: Vector4 = this.pathsMaterial.uniforms.uSunMoon.value
+    const a = sunDeg * Math.PI / 180, b = moonDeg * Math.PI / 180
+    if (!this.pathsReady || light.x !== a || light.y !== b || light.z !== sun || light.w !== moon) {
+      light.set(a, b, sun, moon)
+      const previous = this.renderer.getRenderTarget()
+      const face = this.renderer.getActiveCubeFace()
+      const mip = this.renderer.getActiveMipmapLevel()
+      try {
+        this.draw(this.pathsMaterial, this.paths)
+        this.pathsReady = true
+      } finally {
+        this.renderer.setRenderTarget(previous, face, mip)
+      }
+    }
+    return this.paths.texture
   }
 
   /** The sky as seen from the observer for a Sun of the real solar spectrum and irradiance: rgb = CIE
@@ -353,6 +400,11 @@ export class AtmosphereTables {
     this.draw(this.skyViewMaterial, this.sunView)
     uniforms.uSourceMu.value = Math.sin((moonAltitudeDeg * Math.PI) / 180)
     this.draw(this.skyViewMaterial, this.moonView)
+    if (this.aerial && this.aerialMaterial && this.paths && this.pathsMaterial) {
+      this.aerialMaterial.uniforms.uSourceMu.value.set(Math.sin(sunAltitudeDeg * Math.PI / 180), uniforms.uSourceMu.value)
+      this.draw(this.aerialMaterial, this.aerial)
+      this.pathsReady = false
+    }
     this.renderer.setRenderTarget(previousTarget)
   }
 
@@ -427,6 +479,10 @@ export class AtmosphereTables {
     this.releaseAdopted()
     this.transmittance.dispose()
     this.multiple.dispose()
+    this.aerialMaterial?.dispose()
+    this.aerial?.dispose()
+    this.pathsMaterial?.dispose()
+    this.paths?.dispose()
     this.sunView.dispose()
     this.moonView.dispose()
     this.flareView.dispose()

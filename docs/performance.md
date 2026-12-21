@@ -1661,3 +1661,113 @@ the worker boundary. On identical inputs the light probe, camera meter
 and solar and lunar views agreed. Paired screenshot RMS differences
 were below 0.086% on Silly and 0.183% on Valensole. No page errors or
 WebGL invalid operations were reported.
+
+
+### Finite-path aerial perspective
+
+For solar and lunar illumination the air between the eye and an object now
+uses the integral of the local source up to that object. The old model used
+the sky radiance at 2° elevation even along a steep or very short line of
+sight. The new atlas is generated alongside the sky views from the same
+15 wavelengths, ozone, aerosol and molecular profiles, solar spectrum,
+transmittance and multiple scattering tables. Two offscreen draws accompany a
+view rebuild with no new readback. A scene owns a 75 × 294 intermediate
+and a 965 × 725 final RGBA32F atlas (11,546,800 bytes altogether).
+They require filterable float textures.
+The horizon method remains available if float filtering is unavailable.
+
+Each celestial source uses 25 distances, 49 vertical directions and three
+cosines of relative azimuth. The coarse azimuth grid describes the change
+in local solar zenith along the ray due to planetary curvature. The two
+single-scattering phase functions are constant along each ray and evaluated
+on a second grid of 192 azimuth intervals and 145 elevations per
+distance. A copy of the first meridian closes each tile. This pass combines
+both celestial sources. A change of azimuth or strength only needs this
+second pass. Exposure and cloud changes are applied at draw time.
+Two bilinear fetches interpolate between distances.
+An earlier prototype evaluated phases per fragment and required twelve
+texture lookups. Six paired button runs on Silly-le-Long dropped from
+58.82 to 57.18 submissions/s and went from zero to eleven gaps above
+50 ms, so that version was discarded. A four-fetch trial
+kept separate angular tables for each light. Four gaps over 50 ms
+remained in three runs. Multiple scattering uses the sky model's isotropic transfer.
+Sixteen intervals concentrate at the denser end. Each interval integrates
+a constant spectral source against exponential extinction. No reflection
+from a terminal surface is included in the atmosphere.
+
+The atlas stores linear RGB radiance per unit loss. The actual eye-to-object
+RGB transmission still uses the weather and exponential density integrals
+at the two endpoint heights. This preserves contrast at short distances,
+including below the first metre. Distance knots cluster at both ends up
+to 65.536 km or the local sea-level plane, whichever comes first. Beyond
+that range the source is clamped and extinction continues. The scattering
+model uses the sky's discretized aerosol optical depth. Precipitation stays
+in the existing extinction model. The same ground adjacency weighting and
+cloud illumination blend apply. The model still approximates the light
+under a deck by a single blend along the path. It does not integrate
+cloud shadows through the air. Artificial glow, the eclipse rim and flares
+retain their horizon model. Upper-atmosphere airglow stays out of local haze.
+
+Run `node scripts/perf/aerial-perspective.mjs` with Vite as above. The
+test renders a black card in a floating-point target to isolate added
+light. It compares with 512 uniform midpoint intervals in double precision
+using the CPU sky's boundary tables and phase functions. This checks the
+integration and approximation against the engine model. The two share
+physical assumptions and are not an independent field calibration.
+
+On Apple M3 Pro / Chrome the 13 groups of 19 paths covered eye altitudes
+from 2 m to 10 km, lengths from 1 m to 38 km, nadir through zenith, both
+sides of north, solar elevations from −6° to 75°, a lunar case and aerosol
+optical depths of 0.03, 0.14 and 0.5. Relative L2 error in linear RGB was
+0.22–1.15% per group, versus 29–363% for the horizon proxy. The highest
+individual relative error was 1.63% looking down 20° from 10 km.
+These percentages apply only to the atmospheric contribution, which can
+be small relative to surface light. Tests also cover cloud transmission
+of 0 and 0.35. No claim is made for all geometries near a shadow boundary.
+
+Sequential Chrome runs against 00fe0ab3 used the same M3 Pro GPU, DPR 2,
+render ratio 1.5, 800 px scene height and WAIT_READY=1. Each row below
+summarises two warm five-second pairs in opposite order starting at zero.
+Times are milliseconds, rates are submitted frames per second. Values are
+means except for the longest gap. No gap exceeded 50 ms.
+
+| Scene | Buffer | First draw | Ready | FPS | p95 gap | Longest gap |
+| --- | --- | --- | --- | --- | --- | --- |
+| Silly-le-Long | 1500 × 844 | 1615 → 1639 | 1616 → 1641 | 57.39 → 57.38 | 24.0 → 23.2 | 48.2 → 39.9 |
+| Valensole | 1500 × 844 | 1562 → 1564 | 1563 → 1566 | 60.22 → 60.24 | 21.2 → 21.2 | 24.6 → 28.8 |
+| Royan halos | 1125 × 844 | 1160 → 1162 | 1170 → 1168 | 60.10 → 60.16 | 20.2 → 20.1 | 22.7 → 23.0 |
+| Concorde | 1122 × 844 | 504 → 520 | 505 → 521 | 60.16 → 60.18 | 18.8 → 18.7 | 22.2 → 21.6 |
+
+Use `SIMULATION_ONLY=1` with `scripts/perf/playback.mjs` to hide reference
+images and videos. All sixteen runs above had references hidden and
+terrain present. The first pair also checked the flag on capture at
+4.9 s. The RMS differences over the final images, in table order, were
+0.047%, 0.103%, 0.026% and 1.599% of full scale. These measure change,
+not error. The largest change was the descending view over the fields
+from 3 km. Terrain, railway, crop and ice buffers matched. The Silly
+road buffer differed again with identical counts of 397 ways and 394
+decor objects. The cost in texture units was one extra sampler, with
+a peak of 12 of 16 on these scenes. No page errors or invalid WebGL
+operations were reported.
+
+One pair with unprimed changed shaders used a mathematically equivalent
+source variant for the old fog to provoke a cache miss. This is not a
+full driver cache reset. Over the first three seconds, Silly reached
+ready in 9913 → 9665 ms with a peak gap of 48.3 → 42.0 ms. Valensole
+reached ready in 4810 → 4693 ms with two gaps above 50 ms on each side.
+The peak of 266.6 → 258.4 ms still included first-use program waits in
+the equidistant projection pass. One pair cannot establish a cold-start gain.
+
+For the rear-view mirror on Silly-le-Long, six alternating warm pairs
+across two launches used PLAY_BUTTON=1, START_MS=79000 and five seconds
+of playback. At 1500 × 844, submission rate averaged 58.73 → 58.97 FPS,
+mean p95 was 24.13 → 23.20 ms and mean p99 was 36.23 → 33.60 ms.
+Intervals above 25 ms numbered 68/1775 → 57/1780 and those above 50 ms
+fell from three to one. The longest gap fell from 61.0 to 55.1 ms.
+The latter included a 37.9 ms photometry copy. Each version recorded
+114 samples. Median measurement latency was 23.05 → 22.10 ms.
+First draw averaged 1673 → 1706 ms and ready 1674 → 1708 ms.
+The ready-time difference was +55 ms for the first four pairs and −9 ms
+for the two repeats. Allow for a small warm-start cost and variation
+between launches. These short tests show comparable sustained throughput
+on this machine. They do not establish locked 60 FPS or startup parity.

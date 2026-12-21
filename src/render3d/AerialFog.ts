@@ -1,8 +1,9 @@
-import { Color, ColorManagement, DataTexture, FloatType, Fog, RGBAFormat, ShaderChunk, Vector3 } from "three"
+import { Color, ColorManagement, DataTexture, FloatType, Fog, RGBAFormat, ShaderChunk, Vector3, Vector4 } from "three"
 import type { Material, MeshLambertMaterial, RGB, Texture } from "three"
 import { AerialPerspective } from "../engine/atmosphere/AerialPerspective.js"
 import type { Rgb } from "../engine/atmosphere/AerialPerspective.js"
 import { AtmosphereProfile } from "../engine/atmosphere/AtmosphereProfile.js"
+import { aerialSampling, type AerialVolume } from "./AerialVolume.js"
 import { CLOUD_SHADOW_GLSL } from "./CloudShadows.js"
 import { AerialAdjacency } from "../engine/atmosphere/AerialAdjacency.js"
 
@@ -12,6 +13,8 @@ import { AerialAdjacency } from "../engine/atmosphere/AerialAdjacency.js"
 class Airlight extends Color {
   readonly data = new Float32Array(AerialPerspective.AZIMUTHS * 4)
   readonly ring = new DataTexture(this.data, AerialPerspective.AZIMUTHS, 1, RGBAFormat, FloatType)
+  volume?: AerialVolume
+  readonly replaced = new Vector4()
   readonly clearBeam = new Vector3()
   readonly eye = new Vector3()
   readonly projection = new Vector3()
@@ -20,11 +23,16 @@ class Airlight extends Color {
   through = 0
 
   override getRGB(target: RGB & {
+    volume?: Texture, scale?: number, replaced?: Vector4, pattern?: boolean
     ring?: DataTexture, through?: number, clearBeam?: Vector3, eye?: Vector3, projection?: Vector3, cloudMap?: Texture, casts?: boolean
   }, colorSpace?: string): RGB {
     // Only the scene's linear targets have radiance in the same units.
     if ("isColor" in target) {
       target.ring = this.ring
+      target.volume = this.volume?.texture ?? this.ring
+      target.scale = this.volume?.scale ?? 0
+      target.replaced = this.replaced
+      target.pattern = !this.volume || !!this.volume.residual
       target.clearBeam = this.clearBeam
       target.eye = this.eye
       target.projection = this.projection
@@ -56,9 +64,8 @@ class Airlight extends Color {
  * `colour·T + airlight·(1 − T)`. High-altitude airglow is excluded from that local airlight.
  *
  * The near and far slots carry extinction at 550 nm at the scene's ground. The colour is the
- * mean airlight. Like the sky, the scene is rendered in relative linear light before the finish
- * pass. The directional part is a horizon approximation, not an integral of the source function
- * over a finite oblique path.
+ * mean airlight. Solar and lunar radiance come from the finite spectral path when available.
+ * Other sources and the fallback use a directional horizon approximation.
  */
 export class AerialFog extends Fog {
   override color = new Airlight()
@@ -71,8 +78,13 @@ export class AerialFog extends Fog {
     this.color.ring.needsUpdate = true
   }
 
-  setDirections(offsets: Float32Array | undefined, through: number): void {
-    this.color.through = offsets ? through : 0
+  setDirections(offsets: Float32Array | undefined, through: number, volume?: AerialVolume): void {
+    this.color.through = offsets || volume ? through : 0
+    this.color.volume = volume
+    if (volume) {
+      this.color.replaced.set(...volume.replaced, volume.altitudeM)
+      offsets = volume.residual
+    }
     if (!offsets || this.offsets === offsets) return
     this.offsets = offsets
     for (let i = 0; i < AerialPerspective.AZIMUTHS; i++) {
@@ -205,19 +217,25 @@ export class AerialFog extends Fog {
           uniform float fogFar;
           struct Airlight {
             float r; float g; float b; float through; sampler2D ring;
+            sampler2D volume; float scale; vec4 replaced; bool pattern;
             vec3 clearBeam; vec3 eye; vec3 projection; sampler2D cloudMap; bool casts;
           };
           uniform Airlight fogColor;
           ${CLOUD_SHADOW_GLSL}
+          ${aerialSampling}
           vec3 aerialLight(vec3 ray) {
             // North is -Z and east +X. Interpolate around the closed ring.
             // Extend it over the unit disc by linear interpolation towards
             // the azimuthal mean on the vertical axis (no pole or seam).
             float horizontal = length(ray.xz);
             vec3 mean = vec3(fogColor.r, fogColor.g, fogColor.b);
-            if (horizontal == 0.0 || fogColor.through == 0.0) return mean;
-            float azimuth = atan(ray.x, -ray.z);
-            float bin = fract(azimuth * 0.15915494309189535) * ${n}.0;
+            if (fogColor.through == 0.0) return mean;
+            float azimuth = horizontal > 0.0 ? fract(atan(ray.x, -ray.z) * 0.15915494309189535) : 0.0;
+            if (fogColor.scale > 0.0) {
+              mean += fogColor.through * (aerialPath(ray, azimuth) - fogColor.replaced.xyz);
+            }
+            if (!fogColor.pattern || horizontal == 0.0) return max(mean, vec3(0.0));
+            float bin = azimuth * ${n}.0;
             int i = min(int(bin), ${n-1});
             vec3 a = texelFetch(fogColor.ring, ivec2(i, 0), 0).rgb;
             vec3 b = texelFetch(fogColor.ring, ivec2((i + 1) % ${n}, 0), 0).rgb;

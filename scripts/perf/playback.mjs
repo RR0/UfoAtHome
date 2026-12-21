@@ -1,4 +1,5 @@
 // Run sequentially against Vite. ROOTS can name several source trees served by the same server.
+// Set SIMULATION_ONLY=1 to hide registered photo and video overlays for the whole measurement.
 // Example: ROOTS=/perf-out/before/src,/src DPR=2 RATIO=1.5 RUNS=3 node scripts/perf/playback.mjs observer-socorro
 import { createRequire } from "node:module"
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || "playwright")
@@ -12,6 +13,7 @@ const dpr = Number(process.env.DPR || 2)
 const ratio = Number(process.env.RATIO || 1.5)
 const seconds = Number(process.env.SECONDS_PLAYED || 15)
 const startMs = Number(process.env.START_MS || 0)
+const simulationOnly = process.env.SIMULATION_ONLY === "1"
 const runs = Number(process.env.RUNS || 1)
 const playButton = process.env.PLAY_BUTTON === "1"
 const waitReady = playButton || process.env.WAIT_READY === "1"
@@ -38,7 +40,7 @@ try {
       await page.route("**/perf-harness", route => route.fulfill({ contentType: "text/html", body:
         `<body style="margin:0"><rr0-scene style="display:block;width:${width}px;height:${height}px"></rr0-scene>` }))
       await page.goto(origin + "/perf-harness")
-      await page.evaluate(async ({ root, demo, ratio, waitReady, playButton }) => {
+      await page.evaluate(async ({ root, demo, ratio, simulationOnly, waitReady, playButton }) => {
         await import("/@vite/env")
         const { registerScene } = await import(root + "/component/SceneElement.ts")
         registerScene()
@@ -177,6 +179,7 @@ try {
             seen.add(r.ahead)
             stats.preparations.push(Math.round(t))
           }
+          if (simulationOnly && t > 0 && r.areReferencesShown) throw Error("Reference overlay enabled during playback")
           if (t <= 0 || scene.ufoElement.playbackState !== "playing") return render.apply(this, args)
           // A seek can submit its paused image just after play(). Time the first moving frame separately.
           if (t > stats.playheadMs) stats.playToAdvanceMs ??= now - stats.start - stats.playMs
@@ -187,8 +190,9 @@ try {
           return value
         }
         await scene.loadFromSrc("/demo-data/" + demo + ".json")
+        if (simulationOnly) r.setReferencesShown(false)
         if (!waitReady) scene.ufoElement.play()
-      }, { root, demo, ratio, waitReady, playButton })
+      }, { root, demo, ratio, simulationOnly, waitReady, playButton })
       if (waitReady) {
         await page.waitForFunction(() => {
           if (window.stats.lost) throw Error("WebGL context lost during preparation")
@@ -262,7 +266,7 @@ try {
         }
         const gl = r.renderer.getContext()
         if (gl.isContextLost() || data.lost) throw Error("WebGL context lost during measurement")
-        return { ...data, playToDrawMs: draws[0][1] - start - data.playMs, intervals, totals, slowFrames, lastTimeMs: Math.round(draws.at(-1)[0]), decor: r.decorObjects.length, ways: r.roadWays?.ways.length, lines: r.railwaySystem?.count,
+        return { ...data, referencesShown: r.areReferencesShown, playToDrawMs: draws[0][1] - start - data.playMs, intervals, totals, slowFrames, lastTimeMs: Math.round(draws.at(-1)[0]), decor: r.decorObjects.length, ways: r.roadWays?.ways.length, lines: r.railwaySystem?.count,
           buffer: [gl.drawingBufferWidth, gl.drawingBufferHeight],
           firstTimeMs: Math.round(draws[0][0]), terrain: !!r.terrainMesh, ratio: r.renderer.getPixelRatio(), firstMs: Math.round(draws[0][1] - start),
           gapCount: gaps.length, over25: gaps.filter(ms => ms > 25).length,

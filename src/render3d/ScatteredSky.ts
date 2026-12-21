@@ -4,6 +4,7 @@ import { EyeAdaptation, type DisplayRgb } from "../engine/atmosphere/EyeAdaptati
 import { NightSkyBrightness } from "../engine/atmosphere/NightSkyBrightness.js"
 import { LightPollutionAround } from "../engine/atmosphere/LightPollutionAround.js"
 import { AerialPerspective } from "../engine/atmosphere/AerialPerspective.js"
+import type { AerialVolume } from "./AerialVolume.js"
 import { AtmosphereTables } from "./AtmosphereTables.js"
 
 export interface ScatteredSkyState {
@@ -55,6 +56,7 @@ export interface SkyAmbient {
   readonly airlight: DisplayRgb
   /** Departures from the mean low-air radiance, in linear RGB clockwise from north. */
   readonly airlightOffsets?: Float32Array
+  readonly volume?: AerialVolume
   /**
    * The sky's light falling on a level surface, ∫ L cos θ dω over the upper hemisphere, relative
    * like the rest: what a HemisphereLight's sky colour is, three.js dividing it by π on a white
@@ -592,7 +594,7 @@ export class ScatteredSky {
     }
     const airglow = ScatteredSky.airglowXyzs()
     const artificial = ScatteredSky.artificialXyzs(state.lightPollution)
-    const lightAt = (altitudeDeg: number, azimuthDeg: number, withAirglow = true): [number, number, number, number] => {
+    const lightAt = (altitudeDeg: number, azimuthDeg: number, withAirglow = true, residual = false): [number, number, number, number] => {
       const zenith = ((90 - altitudeDeg) * Math.PI) / 180
       const sunUv = AtmosphereTables.skyViewUv(state.altitudeM, zenith, ScatteredSky.azimuthBetween(azimuthDeg, state.sun.azimuthDeg))
       const moonUv = AtmosphereTables.skyViewUv(state.altitudeM, zenith, ScatteredSky.azimuthBetween(azimuthDeg, state.moon.azimuthDeg))
@@ -608,7 +610,7 @@ export class ScatteredSky {
         : 0
       const fromUmbra = (c: number): number => !umbraReference || !umbra ? 0 : umbraGlow * (c < 3 ? umbraReference[1] * umbra.tint[c] : umbraReference[3])
       const fromFlare = (c: number): number => flare && f ? flare.scale * f[c] : 0
-      return [0, 1, 2, 3].map(c => sunScale * s[c] + moonScale * m[c] + airglow[c] * glow + artificial[c] * towns + fromUmbra(c) + fromFlare(c)) as [number, number, number, number]
+      return [0, 1, 2, 3].map(c => (residual ? 0 : sunScale * s[c] + moonScale * m[c]) + airglow[c] * glow + artificial[c] * towns + fromUmbra(c) + fromFlare(c)) as [number, number, number, number]
     }
     // The eye adapts to the upper hemisphere, weighted by solid angle, in log.
     let logSum = 0
@@ -650,10 +652,22 @@ export class ScatteredSky {
     // Keep the 2° horizon proxy, excluding high-altitude airglow. Sample
     // the existing views more finely here to resolve forward scattering.
     const { mean: airlight, offsets: airlightOffsets } = AerialPerspective.horizon(azimuth => displayAt(2, azimuth, false))
+    const texture = this.tables.aerialTexture(state.sun.azimuthDeg, state.moon.azimuthDeg, sunScale, moonScale)
+    let volume: AerialVolume | undefined
+    if (texture) {
+      // Only remove the Sun and Moon. A flare, towns and the eclipse rim
+      // retain their old angular model. High-altitude airglow stays excluded.
+      const other = flare || umbraReference || artificial.some(v => v !== 0)
+        ? AerialPerspective.horizon(az => relative(lightAt(2, az, false, true))) : undefined
+      volume = {
+        texture, altitudeM: Math.max(state.altitudeM, 2), scale: this.relativeScale,
+        replaced: airlight.map((v, i) => v - (other?.mean[i] ?? 0)) as DisplayRgb, residual: other?.offsets
+      }
+    }
     this.airlightAzimuths = [state.sun.azimuthDeg, state.moon.azimuthDeg, flare?.azimuthDeg ?? 0]
     const previous = this.ambientColours
     const previousAdaptation = this.announcedAdaptation
-    this.ambientColours = { zenith: displayAt(90, 0), horizon, airlight, airlightOffsets, skyIrradiance: relative(irradiance), scale: this.relativeScale }
+    this.ambientColours = { zenith: displayAt(90, 0), horizon, airlight, airlightOffsets, volume, skyIrradiance: relative(irradiance), scale: this.relativeScale }
     this.announcedAdaptation = this.adaptingLuminance
     // Only a sky that reads differently is news. A read-back that finds what the last one found says
     // nothing new, and announcing it anyway restarted a long pose: every instant of the pose redraws

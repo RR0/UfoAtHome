@@ -5559,7 +5559,7 @@ export class SceneRenderer {
     this.airlight = shade(skyColors.airlight)
     // Only the transmitted part of the clear-sky pattern survives under
     // the deck. The diffuse contribution is already in the mean above.
-    this.aerialFog().setDirections(skyColors.airlightOffsets, underClouds?.through ?? 1)
+    this.aerialFog().setDirections(skyColors.airlightOffsets, underClouds?.through ?? 1, skyColors.volume)
     if (this.skyMesh && this.skyGradientMaterial) {
       this.skyMesh.material = this.scatteredSky?.ready ? this.scatteredSky.material : this.skyGradientMaterial
     }
