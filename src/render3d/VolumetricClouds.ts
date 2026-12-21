@@ -65,21 +65,33 @@ function buildCloudNoiseBytes(): Uint8Array {
     return ((h ^ (h >>> 16)) >>> 0) / 4294967295
   }
   const smooth = (v: number) => v * v * (3 - 2 * v)
-  const noise = (x: number, y: number, z: number, period: number): number => {
-    const ix = Math.floor(x), iy = Math.floor(y), iz = Math.floor(z)
-    const fx = smooth(x - ix), fy = smooth(y - iy), fz = smooth(z - iz)
-    let value = 0
-    for (let dz = 0; dz < 2; dz++) for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) {
-      value += hash(ix + dx, iy + dy, iz + dz, period) * (dx ? fx : 1 - fx) * (dy ? fy : 1 - fy) * (dz ? fz : 1 - fz)
+  // One pair of interpolated lattice values serves a whole run along x. Reuse
+  // the right endpoint as the next left one, including the periodic seam.
+  const row = new Float64Array(NOISE_SIZE)
+  const octaves = NOISE_OCTAVES.map(([period, weight]) => {
+    const span = NOISE_SIZE / period
+    const blend = Float64Array.from({ length: span }, (_, i) => smooth(i / span))
+    return { period, weight, span, blend }
+  })
+  let out = 0
+  for (let z = 0; z < NOISE_SIZE; z++) for (let y = 0; y < NOISE_SIZE; y++) {
+    row.fill(0)
+    for (const { period, weight, span, blend } of octaves) {
+      let column = 0
+      const iy = Math.floor(y / span), iz = Math.floor(z / span)
+      const fy = blend[y % span], fz = blend[z % span]
+      let left = 0
+      for (let x = 0; x <= period; x++) {
+        const near = hash(x, iy, iz, period) * (1 - fy) + hash(x, iy + 1, iz, period) * fy
+        const far = hash(x, iy, iz + 1, period) * (1 - fy) + hash(x, iy + 1, iz + 1, period) * fy
+        const right = near * (1 - fz) + far * fz
+        if (x > 0) for (let i = 0; i < span; i++) {
+          row[column++] += (left * (1 - blend[i]) + right * blend[i]) * weight
+        }
+        left = right
+      }
     }
-    return value
-  }
-  for (let z = 0; z < NOISE_SIZE; z++) for (let y = 0; y < NOISE_SIZE; y++) for (let x = 0; x < NOISE_SIZE; x++) {
-    let value = 0
-    for (const [period, weight] of NOISE_OCTAVES) {
-      value += noise(x / NOISE_SIZE * period, y / NOISE_SIZE * period, z / NOISE_SIZE * period, period) * weight
-    }
-    bytes[x + NOISE_SIZE * (y + NOISE_SIZE * z)] = Math.round(value * 255)
+    for (let x = 0; x < NOISE_SIZE; x++) bytes[out++] = Math.round(row[x] * 255)
   }
   return bytes
 }
@@ -103,26 +115,31 @@ function buildCloudDetailBytes(): Uint8Array {
     h = Math.imul(h ^ (h >>> 13), 1274126177)
     return ((h ^ (h >>> 16)) >>> 0) / 4294967295
   }
+  // A centre contributes only within one cell. Visit the voxels in that
+  // box instead of looking up 27 periodic neighbours for every voxel.
+  const nearest = new Float64Array(bytes.length)
   for (const [cells, weight] of DETAIL_OCTAVES) {
-    // Where each cell's bump is centred, in the cell.
-    const centres = new Float32Array(cells ** 3 * 3)
-    for (let z = 0; z < cells; z++) for (let y = 0; y < cells; y++) for (let x = 0; x < cells; x++) {
-      const at = (x + cells * (y + cells * z)) * 3
-      for (let k = 0; k < 3; k++) centres[at + k] = hash(x, y, z, cells * 7 + k)
-    }
-    const perCell = DETAIL_SIZE / cells
-    for (let z = 0; z < DETAIL_SIZE; z++) for (let y = 0; y < DETAIL_SIZE; y++) for (let x = 0; x < DETAIL_SIZE; x++) {
-      const px = (x + 0.5) / perCell, py = (y + 0.5) / perCell, pz = (z + 0.5) / perCell
-      const ix = Math.floor(px), iy = Math.floor(py), iz = Math.floor(pz)
-      let nearest = 1
-      for (let dz = -1; dz <= 1; dz++) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
-        const cx = (ix + dx + cells) % cells, cy = (iy + dy + cells) % cells, cz = (iz + dz + cells) % cells
-        const at = (cx + cells * (cy + cells * cz)) * 3
-        const rx = ix + dx + centres[at] - px, ry = iy + dy + centres[at + 1] - py, rz = iz + dz + centres[at + 2] - pz
-        nearest = Math.min(nearest, rx * rx + ry * ry + rz * rz)
+    nearest.fill(1)
+    const span = DETAIL_SIZE / cells
+    // Include a copy of the boundary cells across each periodic seam. Keep
+    // the original single-precision offsets and sample at voxel centres.
+    const centre = (x: number, y: number, z: number, axis: number) =>
+      Math.fround(hash((x + cells) % cells, (y + cells) % cells, (z + cells) % cells, cells * 7 + axis))
+    for (let iz = -1; iz <= cells; iz++) for (let iy = -1; iy <= cells; iy++) for (let ix = -1; ix <= cells; ix++) {
+      const cx = ix + centre(ix, iy, iz, 0), cy = iy + centre(ix, iy, iz, 1), cz = iz + centre(ix, iy, iz, 2)
+      const x0 = Math.ceil((cx - 1) * span - 0.5), y0 = Math.ceil((cy - 1) * span - 0.5), z0 = Math.ceil((cz - 1) * span - 0.5)
+      const x1 = Math.min(DETAIL_SIZE, x0 + 2 * span), y1 = Math.min(DETAIL_SIZE, y0 + 2 * span), z1 = Math.min(DETAIL_SIZE, z0 + 2 * span)
+      for (let z = Math.max(0, z0); z < z1; z++) for (let y = Math.max(0, y0); y < y1; y++) {
+        const ry = cy - (y + 0.5) / span, rz = cz - (z + 0.5) / span
+        if (ry * ry + rz * rz >= 1) continue
+        const row = DETAIL_SIZE * (y + DETAIL_SIZE * z)
+        for (let x = Math.max(0, x0); x < x1; x++) {
+          const rx = cx - (x + 0.5) / span
+          nearest[row + x] = Math.min(nearest[row + x], rx * rx + ry * ry + rz * rz)
+        }
       }
-      values[x + DETAIL_SIZE * (y + DETAIL_SIZE * z)] += (1 - Math.sqrt(nearest)) * weight
     }
+    for (let i = 0; i < values.length; i++) values[i] += (1 - Math.sqrt(nearest[i])) * weight
   }
   for (let i = 0; i < values.length; i++) bytes[i] = Math.round(Math.max(0, Math.min(1, values[i])) * 255)
   return bytes

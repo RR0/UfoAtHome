@@ -1,6 +1,7 @@
+import { bufferChecksum } from "./bufferChecksum.js"
 import { beforeAll, afterAll, describe, expect, it } from "vitest"
 import { Group, Vector3 } from "three"
-import { CLOUD_EARTH_RADIUS_M as R, cloudRayInterval, cloudSeed, cloudTransmissionShader, createCloudNoise, VolumetricCloudLayer } from "../../src/render3d/VolumetricClouds.js"
+import { CLOUD_EARTH_RADIUS_M as R, cloudRayInterval, cloudSeed, cloudTransmissionShader, createCloudDetail, createCloudNoise, VolumetricCloudLayer } from "../../src/render3d/VolumetricClouds.js"
 import type { CloudLight, CloudPicture } from "../../src/render3d/VolumetricClouds.js"
 import { LayeredCloudSystem } from "../../src/render3d/LayeredCloudSystem.js"
 import { DEFAULT_WEATHER } from "../../src/engine/model/Weather.js"
@@ -11,6 +12,13 @@ beforeAll(() => { texture = createCloudNoise() })
 afterAll(() => texture.dispose())
 
 describe("curved cloud shell", () => {
+  it("preserves every density and detail byte of the original per-voxel sampling, including periodic seams", () => {
+    const detail = createCloudDetail()
+    expect(bufferChecksum(texture.image.data as Uint8Array)).toBe(678248549)
+    expect(bufferChecksum(detail.image.data as Uint8Array)).toBe(2925206879)
+    detail.dispose()
+  })
+
   it("uses the simpler shader only for decks without holes or individual clouds", () => {
     const deck = new VolumetricCloudLayer(texture, 10000)
     const march = (deck.mesh.userData.cloudPicture as CloudPicture).march

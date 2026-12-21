@@ -12,7 +12,7 @@ type Vertex = Point & { weights: number[] }
 type Plane = [number, number, number, number]
 type Cut = { planes: Plane[], west: number, east: number, north: number, south: number, height: Plane }
 type Bounds = Pick<Cut, "west" | "east" | "north" | "south">
-type CutTree = Bounds & ({ left: CutTree, right: CutTree } | { shapes: Cut[] })
+type CutTree = Bounds & { next?: CutTree } & ({ left: CutTree } | { shapes: Cut[] })
 type Cutting = { source: BufferGeometry, shown: boolean, bins: Map<string, Cut[]> }
 
 /** Subtract the formation from the original terrain triangles. No coarse source vertex moves:
@@ -143,27 +143,43 @@ export class RailwayCuttings {
     // misses a whole stretch of track, no later cut can make it intersect that stretch.
     const tree = this.treeOf(cuts)
     let visited = 0
-    function* clip(polygon: Vertex[], node: CutTree): Generator<void, Vertex[][]> {
-      if (++visited % 256 === 0) yield
-      let west = Infinity, east = -Infinity, north = Infinity, south = -Infinity
-      for (const point of polygon) {
-        west = Math.min(west, point.x)
-        east = Math.max(east, point.x)
-        north = Math.min(north, point.z)
-        south = Math.max(south, point.z)
-      }
-      if (node.east < west || node.west > east || node.south < north || node.north > south) return [polygon]
-      if ("shapes" in node) {
-        let pieces = [polygon]
-        for (const shape of node.shapes) {
-          if (shape.east < west || shape.west > east || shape.south < north || shape.north > south) continue
-          pieces = pieces.flatMap(piece => RailwayCuttings.subtract(piece, shape.planes))
-        }
-        return pieces
-      }
+    // Each node links to the first cut after its entire subtree. Walk straight
+    // through misses without allocating a generator and result array per node.
+    // Only a split needs more work items. Finish the first piece first, just
+    // as when applying each left subtree before its right neighbour.
+    function* clip(triangle: Vertex[], root: CutTree): Generator<void, Vertex[][]> {
       const result: Vertex[][] = []
-      for (const part of yield* clip(polygon, node.left)) {
-        for (const piece of yield* clip(part, node.right)) result.push(piece)
+      const pending: { polygon: Vertex[], start?: CutTree }[] = [{ polygon: triangle, start: root }]
+      while (pending.length) {
+        const { polygon, start } = pending.pop()!
+        let west = Infinity, east = -Infinity, north = Infinity, south = -Infinity
+        for (const point of polygon) {
+          west = Math.min(west, point.x)
+          east = Math.max(east, point.x)
+          north = Math.min(north, point.z)
+          south = Math.max(south, point.z)
+        }
+        let node = start
+        while (node) {
+          if (++visited % 256 === 0) yield
+          if (node.east < west || node.west > east || node.south < north || node.north > south) {
+            node = node.next
+          } else if ("left" in node) {
+            node = node.left
+          } else {
+            let pieces = [polygon]
+            for (const shape of node.shapes) {
+              if (shape.east < west || shape.west > east || shape.south < north || shape.north > south) continue
+              pieces = pieces.flatMap(piece => RailwayCuttings.subtract(piece, shape.planes))
+            }
+            if (pieces.length !== 1 || pieces[0] !== polygon) {
+              for (let i = pieces.length - 1; i >= 0; i--) pending.push({ polygon: pieces[i], start: node.next })
+              break
+            }
+            node = node.next
+          }
+        }
+        if (!node) result.push(polygon)
       }
       return result
     }
@@ -216,14 +232,15 @@ export class RailwayCuttings {
     this.cuts.set(patch, state)
   }
 
-  private static treeOf(shapes: Cut[]): CutTree {
+  private static treeOf(shapes: Cut[], next?: CutTree): CutTree {
     if (shapes.length <= 6) {
-      return { shapes, west: Math.min(...shapes.map(s => s.west)), east: Math.max(...shapes.map(s => s.east)),
+      return { shapes, next, west: Math.min(...shapes.map(s => s.west)), east: Math.max(...shapes.map(s => s.east)),
         north: Math.min(...shapes.map(s => s.north)), south: Math.max(...shapes.map(s => s.south)) }
     }
     const mid = Math.floor(shapes.length / 2)
-    const left = this.treeOf(shapes.slice(0, mid)), right = this.treeOf(shapes.slice(mid))
-    return { left, right, west: Math.min(left.west, right.west), east: Math.max(left.east, right.east),
+    const right = this.treeOf(shapes.slice(mid), next)
+    const left = this.treeOf(shapes.slice(0, mid), right)
+    return { left, next, west: Math.min(left.west, right.west), east: Math.max(left.east, right.east),
       north: Math.min(left.north, right.north), south: Math.max(left.south, right.south) }
   }
 

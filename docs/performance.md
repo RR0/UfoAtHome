@@ -628,3 +628,56 @@ To check the transfer in a browser, serve the built site and compare the network
 requests on a fresh play, during inspection and in the editor. Count the requested
 files per recording, since several recordings can share a survey. The sum of files
 on the server includes both versions.
+
+## Separating the first frame from terrain preparation
+
+With `WAIT_READY=1`, `scripts/perf/playback.mjs` reports `drawnMs` when polling
+first sees a drawn frame. `readyMs` additionally waits for the scene to settle
+and the railway preparation to finish. `firstMs` is the first render call during
+playback. All three are relative to the start of the scene measurement, after
+module import. They measure browser work up to these checkpoints, not physical
+screen presentation.
+
+On `sky-test-halos` (Royan), five alternating pairs around f1afb607 gave
+44 ms difference in median readiness, versus 111 ms in the initial comparison.
+Placing the celestial bodies cost 0.7 ms in both versions. The first frame
+already included the full 900,000-ray ice display. The harness then spent
+roughly another 1.2 s waiting for a replacement railway mesh. A CPU profile
+attributed about 630 ms to recursive clipping, spread over many frames.
+The exact earlier difference cannot be isolated from those runs.
+
+The cutting tree now links directly to the next subtree after a miss. Only
+pieces from actual cuts need to resume separately, in the original order.
+The cloud fields also reuse interpolated endpoints along a voxel row and
+visit only the support of each periodic detail centre. The recording includes
+a zero-cover volume. Its textures still get prepared up front, so making a
+cloud visible later cannot move first-time texture generation into playback.
+
+Three alternating six-second runs per version on Chrome / Apple M3 Pro,
+1000 × 800 viewport, DPR and pixel ratio 1, 750 × 563 drawing buffer, terrain
+loaded. The table gives medians against f1afb607 for `sky-test-halos`.
+
+| Measurement | Before | After |
+|---|---:|---:|
+| First drawn frame observed | 1828 ms | 1587 ms |
+| Ready including railway | 3008 ms | 1590 ms |
+| First playback render | 3232 ms | 1609 ms |
+| Render calls per second | 60.03 | 60.15 |
+| p95 interval | 20.1 ms | 20.0 ms |
+
+Neither version had a playback gap over 50 ms on this scene. The cloud texture
+bytes match the original generators. At 4 s the ice map, terrain attributes and
+indices, and railway geometry buffers matched across versions on Royan,
+`observer-silly-le-long` and `sky-test-clouds`. The Royan screenshots differed
+by 0.0067% normalized RMS over the viewport. Other devices, live survey
+requests and longer playback may have different timings.
+
+Five six-second pairs on the controls showed more variation. Silly-le-Long
+went from 3217 to 2129 ms ready and 25.95 to 37.73 render calls/s. Total gaps
+over 50 ms rose from 81 to 87, including one run with 49 such gaps. The cloud
+scene stayed at 60.08 calls/s with 0 then 2 gaps over 50 ms. Median readiness
+there went from 731 to 991 ms. Each version had a shader preparation lasting
+over a second in this series. A separate five-pair startup profile on the
+cloud scene measured median cloud construction at 114.4 vs 31.2 ms, but
+shader waits of about a second recurred in both versions. End-to-end startup
+on that control remains variable.

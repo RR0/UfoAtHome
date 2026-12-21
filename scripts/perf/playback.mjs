@@ -98,6 +98,9 @@ try {
       if (waitReady) {
         await page.waitForFunction(() => {
           const r = window.scene.sceneRenderer
+          // A replacement railway can still be fitting the terrain long after
+          // the first frame. Keep that wait in readyMs and time the frame too.
+          if (r.framesDrawn > 0) window.stats.drawnMs ??= Math.round(performance.now() - window.stats.start)
           return r.framesDrawn > 0 && r.sceneSettled() && !r.railwayPreparing
         }, undefined, { timeout: 90000 })
         await page.evaluate(() => {

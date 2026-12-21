@@ -1,3 +1,4 @@
+import { bufferChecksum } from "./bufferChecksum.js"
 import { BufferAttribute, BufferGeometry, Mesh, Raycaster, Vector3 } from "three"
 import { describe, expect, it } from "vitest"
 import { RailwayCuttings } from "../../src/render3d/RailwayCuttings.js"
@@ -37,6 +38,9 @@ describe("RailwayCuttings", () => {
     }
     // Three binning pauses and one source face alone would give only four.
     expect(pauses).toBeGreaterThan(4)
+    // The recursive left-then-right traversal's exact triangles, including their order.
+    expect(bufferChecksum(patch.geometry.getAttribute("position").array)).toBe(3727725452)
+    expect(bufferChecksum(patch.geometry.index!.array)).toBe(1090082166)
     for (const x of [-390.5, 0.5, 390.5]) {
       ray.set(new Vector3(x, 10, 0), new Vector3(0, -1, 0))
       expect(ray.intersectObject(patch)).toHaveLength(0)
