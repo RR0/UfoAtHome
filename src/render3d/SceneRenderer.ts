@@ -1357,7 +1357,9 @@ export class SceneRenderer {
     FiniteLight.install()
     // Lines of sight through the decor at every frame: through a tree of its triangles, not each of them (see MeshRaycast).
     MeshRaycast.install()
-    this.renderer = new WebGLRenderer({ canvas, antialias: true })
+    // Scene edges are multisampled in the linear targets. The final canvas displays a
+    // fullscreen image, with no geometry edges to resolve a second time.
+    this.renderer = new WebGLRenderer({ canvas, antialias: false })
     // The display's own ratio at most, and less while the frames are late — see AdaptiveResolution.
     this.resolution = new AdaptiveResolution(Math.min(window.devicePixelRatio || 1, 2), this.renderer.getContext())
     this.renderer.setPixelRatio(this.resolution.pixelRatio)

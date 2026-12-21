@@ -2,6 +2,7 @@ import {
   FloatType, Mesh, NearestFilter, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, Vector3, Vector4, WebGLRenderTarget,
   type PerspectiveCamera, type Texture, type WebGLRenderer
 } from "three"
+import { readPhotometry } from "./PhotometryRead.js"
 
 /** What a device that sets its own exposure reads of its own frame, in the scene's relative units (see FrameMeter). */
 export interface FrameLight {
@@ -125,9 +126,8 @@ export class FrameMeter {
     renderer.render(this.scene, this.camera)
     renderer.setRenderTarget(previous)
     this.reading = true
-    const texels = new Float32Array(8)
-    renderer.readRenderTargetPixelsAsync(this.target, 0, 0, 2, 1, texels)
-      .then(() => done({ mean: texels[0], brightest: texels[4] }))
+    readPhotometry(renderer, [this.target])
+      .then(([texels]) => done({ mean: texels[0], brightest: texels[4] }))
       .catch(() => undefined)
       .finally(() => { this.reading = false })
   }

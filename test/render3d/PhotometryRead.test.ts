@@ -1,0 +1,69 @@
+import { FloatType, WebGLRenderTarget, type WebGLRenderer } from "three"
+import { afterEach, expect, it, vi } from "vitest"
+import { readPhotometry } from "../../src/render3d/PhotometryRead.js"
+
+afterEach(() => vi.useRealTimers())
+
+function setup() {
+  vi.useFakeTimers()
+  const buffer = {}, fence = {}
+  const previous = new WebGLRenderTarget()
+  const targets = Array.from({ length: 3 }, () => new WebGLRenderTarget(2, 1, { type: FloatType }))
+  const gl = {
+    PIXEL_PACK_BUFFER: 1, STREAM_READ: 2, RGBA: 3, FLOAT: 4, SYNC_GPU_COMMANDS_COMPLETE: 5,
+    TIMEOUT_EXPIRED: 6, WAIT_FAILED: 7, CONDITION_SATISFIED: 8,
+    createBuffer: () => buffer, deleteBuffer: vi.fn(), bindBuffer: vi.fn(), bufferData: vi.fn(),
+    readPixels: vi.fn(), flush: vi.fn(), fenceSync: vi.fn(() => fence), deleteSync: vi.fn(),
+    clientWaitSync: vi.fn().mockReturnValue(8), isContextLost: () => false,
+    getBufferSubData: vi.fn((_pack, _offset, into: Float32Array) => {
+      for (let i = 0; i < into.length; i++) into[i] = i - 0.125
+    })
+  }
+  const renderer = {
+    getContext: () => gl, getRenderTarget: () => previous, setRenderTarget: vi.fn(),
+    getActiveCubeFace: () => 3, getActiveMipmapLevel: () => 1
+  } as unknown as WebGLRenderer
+  return { renderer, gl, targets, previous, buffer, fence }
+}
+
+it("queues every RGBA32F view before yielding and copies once after a non-blocking fence", async () => {
+  const { renderer, gl, targets, previous, buffer, fence } = setup()
+  gl.clientWaitSync.mockReturnValueOnce(gl.TIMEOUT_EXPIRED)
+  const pending = readPhotometry(renderer, targets)
+  expect(gl.bufferData).toHaveBeenCalledWith(gl.PIXEL_PACK_BUFFER, 96, gl.STREAM_READ)
+  expect(gl.readPixels.mock.calls).toEqual([0, 32, 64].map(offset => [0, 0, 2, 1, gl.RGBA, gl.FLOAT, offset]))
+  expect(renderer.setRenderTarget).toHaveBeenLastCalledWith(previous, 3, 1)
+  expect(gl.bindBuffer).toHaveBeenLastCalledWith(gl.PIXEL_PACK_BUFFER, null)
+  await vi.advanceTimersToNextTimerAsync()
+  expect(gl.clientWaitSync).toHaveBeenCalledWith(fence, 0, 0)
+  expect(gl.getBufferSubData).not.toHaveBeenCalled()
+  await vi.runAllTimersAsync()
+  const views = await pending
+  expect(views.map(view => [view.length, view[0], view[7]])).toEqual([[8, -.125, 6.875], [8, 7.875, 14.875], [8, 15.875, 22.875]])
+  expect(gl.getBufferSubData).toHaveBeenCalledOnce()
+  expect(gl.bindBuffer).toHaveBeenLastCalledWith(gl.PIXEL_PACK_BUFFER, null)
+  expect(gl.deleteSync).toHaveBeenCalledWith(fence)
+  expect(gl.deleteBuffer).toHaveBeenCalledWith(buffer)
+})
+
+it("discards failed reads without publishing zeros or leaking a buffer", async () => {
+  const { renderer, gl, targets, buffer, fence } = setup()
+  gl.clientWaitSync.mockReturnValue(gl.WAIT_FAILED)
+  const failure = expect(readPhotometry(renderer, targets)).rejects.toThrow("Photometry read failed")
+  await vi.runAllTimersAsync()
+  await failure
+  expect(gl.getBufferSubData).not.toHaveBeenCalled()
+  expect(gl.deleteSync).toHaveBeenCalledWith(fence)
+  expect(gl.deleteBuffer).toHaveBeenCalledWith(buffer)
+})
+
+it("rejects incompatible targets and restores state when dispatch fails", async () => {
+  const { renderer, gl, targets, previous, buffer } = setup()
+  await expect(readPhotometry(renderer, [previous])).rejects.toThrow("RGBA32F")
+  expect(gl.readPixels).not.toHaveBeenCalled()
+  gl.readPixels.mockImplementationOnce(() => { throw Error("dispatch failed") })
+  await expect(readPhotometry(renderer, targets)).rejects.toThrow("dispatch failed")
+  expect(renderer.setRenderTarget).toHaveBeenLastCalledWith(previous, 3, 1)
+  expect(gl.bindBuffer).toHaveBeenLastCalledWith(gl.PIXEL_PACK_BUFFER, null)
+  expect(gl.deleteBuffer).toHaveBeenCalledWith(buffer)
+})

@@ -19,6 +19,7 @@ import {
 } from "three"
 import { AtmosphereProfile } from "../engine/atmosphere/AtmosphereProfile.js"
 import { VisibleSpectrum } from "../engine/atmosphere/Spectrum.js"
+import { readPhotometry } from "./PhotometryRead.js"
 import { PixelRead } from "./PixelRead.js"
 
 /**
@@ -412,11 +413,13 @@ export class AtmosphereTables {
     return buffer
   }
 
+  readSkyViews(withFlare: boolean): Promise<Float32Array[]> {
+    return readPhotometry(this.renderer, withFlare ? [this.sunView, this.moonView, this.flareView] : [this.sunView, this.moonView])
+  }
+
   async readSkyView(source: SkyViewSource): Promise<Float32Array> {
-    const target = this.viewOf(source)
-    const buffer = new Float32Array(target.width * target.height * 4)
-    await this.renderer.readRenderTargetPixelsAsync(target, 0, 0, target.width, target.height, buffer)
-    return buffer
+    const [view] = await readPhotometry(this.renderer, [this.viewOf(source)])
+    return view
   }
 
   dispose(): void {

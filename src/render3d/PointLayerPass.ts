@@ -73,10 +73,10 @@ export class PointLayerPass {
   private hidden: (Points | Mesh)[] = []
 
   constructor(private width: number, private height: number) {
-    // Four samples to an edge: a ribbon is a fraction of a pixel wide, and a point's disc is drawn
-    // from its own Gaussian, which needs none.
+    // PointSources pads each sprite by at least half a pixel beyond its Gaussian cutoff.
+    // Every contributing fragment covers the whole pixel. Ribbons have actual edges (see take).
     // Both output shaders use the occlusion texture and have depth testing disabled.
-    this.target = new WebGLRenderTarget(width, height, { type: HalfFloatType, samples: 4, depthBuffer: false })
+    this.target = new WebGLRenderTarget(width, height, { type: HalfFloatType, depthBuffer: false })
     this.occlusion = new WebGLRenderTarget(...PointLayerPass.occlusionSize(width, height))
   }
 
@@ -97,6 +97,12 @@ export class PointLayerPass {
    */
   take(host: PointLayerHost): boolean {
     this.hidden = host.points().filter(points => PointLayerPass.shown(points) && PointLayerPass.holdsPoints(points.geometry))
+    // Once a ribbon needs subpixel coverage, keep the multisample buffer even if it
+    // leaves and re-enters the view. Never reallocate on each change of visibility.
+    if (!this.target.samples && this.hidden.some(object => object instanceof Mesh)) {
+      this.target.dispose()
+      this.target.samples = 4
+    }
     for (const points of this.hidden) points.visible = false
     return this.hidden.length > 0
   }

@@ -13,7 +13,8 @@ const ratio = Number(process.env.RATIO || 1.5)
 const seconds = Number(process.env.SECONDS_PLAYED || 15)
 const startMs = Number(process.env.START_MS || 0)
 const runs = Number(process.env.RUNS || 1)
-const waitReady = process.env.WAIT_READY === "1"
+const playButton = process.env.PLAY_BUTTON === "1"
+const waitReady = playButton || process.env.WAIT_READY === "1"
 if (!Number.isFinite(startMs) || startMs < 0) throw Error("Invalid START_MS")
 if (startMs && !waitReady) throw Error("A positive START_MS requires WAIT_READY=1")
 if (!demos.length || demos.some(name => !/^[a-z0-9-]+$/.test(name))) throw Error("Supply demo names without extensions")
@@ -37,7 +38,7 @@ try {
       await page.route("**/perf-harness", route => route.fulfill({ contentType: "text/html", body:
         `<body style="margin:0"><rr0-scene style="display:block;width:${width}px;height:${height}px"></rr0-scene>` }))
       await page.goto(origin + "/perf-harness")
-      await page.evaluate(async ({ root, demo, ratio, waitReady }) => {
+      await page.evaluate(async ({ root, demo, ratio, waitReady, playButton }) => {
         await import("/@vite/env")
         const { registerScene } = await import(root + "/component/SceneElement.ts")
         registerScene()
@@ -51,8 +52,9 @@ try {
         // The currentTime setter and play() can both do substantial work
         // before there are even two submissions to measure a gap between.
         gl.canvas.addEventListener("webglcontextlost", () => { stats.lost = true })
-        const play = scene.ufoElement.play
-        scene.ufoElement.play = function(...args) {
+        const action = playButton ? "togglePlayPause" : "play"
+        const play = scene.ufoElement[action]
+        scene.ufoElement[action] = function(...args) {
           stats.playheadMs = this.currentTime
           stats.playMs = performance.now() - stats.start
           const result = play.apply(this, args)
@@ -107,9 +109,23 @@ try {
         // waiting asynchronously for the fence are different quantities.
         stats.probeCopies = []
         const pixels = gl.readPixels
-        let sent
+        // The format query used to precede readPixels. Include that time when comparing
+        // delivery latency. A busy meter can ignore another request while the copy is pending.
+        const measure = r.measureSurroundings
+        let measuring, sent, requested
+        r.measureSurroundings = function(...args) {
+          measuring = performance.now()
+          try {
+            return measure.apply(this, args)
+          } finally {
+            measuring = undefined
+          }
+        }
         gl.readPixels = function(...args) {
-          if (args[2] === 3 && args[3] === 1 && args[5] === gl.FLOAT && typeof args[6] === "number") sent = performance.now()
+          if (args[2] === 3 && args[3] === 1 && args[5] === gl.FLOAT && typeof args[6] === "number") {
+            sent = performance.now()
+            requested = measuring
+          }
           return pixels.apply(this, args)
         }
         gl.getBufferSubData = function(...args) {
@@ -119,6 +135,7 @@ try {
           if (args[0] === gl.PIXEL_PACK_BUFFER) record("copy", ms, args[2].byteLength)
           if (sent !== undefined && args[0] === gl.PIXEL_PACK_BUFFER && args[2].byteLength === 48) {
             stats.probeCopies.push({ t: Math.round(scene.ufoElement.currentTime), waitMs: start - sent, ms,
+              measurementMs: requested === undefined ? undefined : start + ms - requested,
               playing: scene.ufoElement.playbackState === "playing" })
             sent = undefined
           }
@@ -171,7 +188,7 @@ try {
         }
         await scene.loadFromSrc("/demo-data/" + demo + ".json")
         if (!waitReady) scene.ufoElement.play()
-      }, { root, demo, ratio, waitReady })
+      }, { root, demo, ratio, waitReady, playButton })
       if (waitReady) {
         await page.waitForFunction(() => {
           if (window.stats.lost) throw Error("WebGL context lost during preparation")
@@ -181,18 +198,25 @@ try {
           if (r.framesDrawn > 0) window.stats.drawnMs ??= Math.round(performance.now() - window.stats.start)
           return r.framesDrawn > 0 && r.sceneSettled() && !r.railwayPreparing
         }, undefined, { timeout: 90000 })
-        await page.evaluate(start => {
+        await page.evaluate(({ start, playButton }) => {
           window.stats.readyMs = Math.round(performance.now() - window.stats.start)
           window.scene.ufoElement.currentTime = start
-          if (!start) window.scene.ufoElement.play()
-        }, startMs)
+          if (!start && !playButton) window.scene.ufoElement.play()
+        }, { start: startMs, playButton })
         if (startMs) {
           await page.waitForFunction(() => {
             if (window.stats.lost) throw Error("WebGL context lost during preparation")
             const r = window.scene.sceneRenderer
             return r.sceneSettled() && !r.railwayPreparing
           }, undefined, { timeout: 90000 })
-          await page.evaluate(() => window.scene.ufoElement.play())
+          if (!playButton) await page.evaluate(() => window.scene.ufoElement.play())
+        }
+        if (playButton) {
+          // Keep the controls visible throughout playback, including their backdrop blur.
+          await page.evaluate(() => window.scene.showPoster(undefined))
+          await page.mouse.move(width / 2, height / 2)
+          await page.waitForTimeout(450)
+          await page.locator("#play-pause").click({ delay: 90 })
         }
       }
       // The final tick is already stopped. A recording stretched to its
@@ -245,7 +269,7 @@ try {
           fps: 1000 * gaps.length / (draws.at(-1)[1] - draws[0][1]), p95: gaps[Math.ceil(.95 * gaps.length)-1],
           p99: gaps[Math.ceil(.99 * gaps.length)-1], max: gaps.at(-1), over50: gaps.filter(x => x > 50).length, programs: r.renderer.info.programs.length }
       })
-      console.log(JSON.stringify({ run, demo, root, dpr, width, height, seconds, startMs, surveys, ...result, invalidOperations, errors }))
+      console.log(JSON.stringify({ run, demo, root, dpr, width, height, seconds, startMs, playButton, surveys, ...result, invalidOperations, errors }))
       if (errors.length || result.ratio !== ratio || !Number.isFinite(result.fps)) process.exitCode = 1
       await page.close()
     }

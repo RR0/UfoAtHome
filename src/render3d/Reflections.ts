@@ -97,8 +97,7 @@ export class Reflections {
         stalest.probe.capture(renderer, scene, position, [stalest.reflector.holder, ...screenOnly], grouped)
         Reflections.reflectOn(stalest.reflector.holder, stalest.probe)
       } else {
-        stalest.probe.capture(renderer, scene, eye, [...screenOnly, ...eyeHidden], grouped)
-        onEye?.(stalest.probe.sharp)
+        stalest.probe.capture(renderer, scene, eye, [...screenOnly, ...eyeHidden], grouped, onEye)
         Reflections.decor = stalest.probe.filtered
         for (const object of decor) Reflections.reflectOn(object, stalest.probe)
         for (const reflector of reflectors) if (!reflector.shiny) Reflections.reflectOn(reflector.holder, stalest.probe)

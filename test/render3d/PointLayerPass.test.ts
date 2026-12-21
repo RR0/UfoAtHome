@@ -14,6 +14,26 @@ const stars = (count = 3, parent?: Object3D) => {
 describe("PointLayerPass", () => {
   const hostOf = (...found: Points[]): PointLayerHost => ({ points: () => found, clouds: () => [], sky: new Group() })
 
+  it("uses analytic point coverage and keeps four samples once a thin ribbon appears", () => {
+    const layer = new PointLayerPass(64, 36)
+    const points = stars()
+    const ribbon = new Mesh(new BoxGeometry(), new MeshBasicMaterial())
+    const host = { ...hostOf(), points: () => [points, ribbon] }
+    ribbon.visible = false
+    layer.take(host)
+    layer.restore()
+    expect(layer.target.samples).toBe(0)
+    ribbon.visible = true
+    layer.take(host)
+    expect(layer.target.samples).toBe(4)
+    layer.restore()
+    ribbon.visible = false
+    layer.take(host)
+    layer.restore()
+    expect(layer.target.samples).toBe(4)
+    layer.dispose()
+  })
+
   it("takes the point sources that are showing out of the render, and gives them back", () => {
     const layer = new PointLayerPass(64, 36)
     const shown = stars()

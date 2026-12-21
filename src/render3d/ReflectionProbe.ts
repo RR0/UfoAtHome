@@ -66,7 +66,7 @@ export class ReflectionProbe {
    * the thing whose surroundings these are.
    */
   capture(renderer: WebGLRenderer, scene: Scene, position: Vector3, hidden: readonly Object3D[] = [],
-    batch?: (draw: () => void) => void): void {
+    batch?: (draw: () => void) => void, onSharp?: (photograph: Texture) => void): void {
     const shadows = renderer.shadowMap.autoUpdate
     // Reuse shadows across the cube faces once the maps exist.
     renderer.shadowMap.autoUpdate = shadows && prepareReflectionLights(scene)
@@ -85,6 +85,8 @@ export class ReflectionProbe {
       hidden.forEach((object, index) => { object.visible = shown[index] })
       renderer.shadowMap.autoUpdate = shadows
     }
+    // The light meter uses only the sharp cube. Queue its transfer before filtering for glossy surfaces.
+    onSharp?.(this.sharp)
     this.filteredTarget = this.generator.fromCubemap(this.target.texture, this.filteredTarget)
     this.capturedAtMs = performance.now()
   }

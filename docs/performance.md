@@ -1460,3 +1460,103 @@ second in both versions, mean ready 1700 / 1719 ms, peak intervals
 27.2 / 34.0 ms and no gaps above 50 ms. Geometry, grass and ice checks
 matched at 4.9 s with normalized image RMS differences below 0.13%.
 These results do not establish uninterrupted 60 Hz on Silly-le-Long.
+
+### Photometry during playback
+
+Compared with `4e41a187` on the same M3 Pro in headless Chrome (ANGLE
+Metal), one run at a time, WAIT_READY=1, DPR=2, RATIO=1.5, SCENE_HEIGHT=800.
+The Silly-le-Long buffer is 1500 × 844. Timings are between submissions
+to renderOnce. They cannot establish the cadence presented on the display.
+
+The eye's probe, the camera meter and the sky views all produce single
+RGBA32F attachments. PhotometryRead submits the transfers without a
+driver query for the preferred read type. The Sun, Moon and optional
+flare occupy separate ranges of a single pixel-pack buffer. One fence
+covers the group. The buffer is unbound before yielding and copied after
+a zero-timeout check reports completion. A copy can still wait for work
+submitted since the fence. The first check runs as soon as the task
+yields, with a 4 ms interval if still pending. The initial synchronous
+sky reading behind the loader is unchanged.
+
+The sharp cube already contains the mip level used for metering. Its
+read starts before generating the rough reflections. Of the same 4096
+directions, each output integrates only the 2048 on its side of the
+horizon. The original weights, source exclusions, mip level, summation
+order and float precision are preserved. The probe refresh interval and
+the device's exposure response are unchanged. In scripts/perf/playback.mjs
+`probeCopies[].measurementMs` runs from measureSurroundings to the end of
+the copy, including work before readPixels. `waitMs` alone misses the old
+format query.
+
+The GPU also had to finish redundant multisample work. The linear scene
+and overlay retain four samples for edges. The fullscreen canvas no
+longer resolves the finished picture a second time. A point sprite's
+square extends at least half a pixel past the analytic Gaussian cutoff.
+Only a layer made entirely of those points can omit multisampling.
+The first visible ribbon switches its layer to four samples permanently.
+The resampler skips the overlay lookup when its contribution is zero.
+
+In two diagnostic runs with probe transfers suppressed during playback,
+gaps still reached 63.6 and 59.0 ms. Both included a grass mask read.
+Waiting for the end of all submitted work or unconditionally copying
+before the fence signalled did not give consistently smooth playback.
+Neither diagnostic is used.
+
+Two paired starts and one longer pair with the pointer away from the
+controls gave these results. Mean rates and per-run percentiles are
+averaged across runs. Peaks are maxima. Meter latency is the median
+of completed eye reads while playing.
+
+| Recording and range | Ready ms | Submissions/s | p95 ms | Peak ms | Meter ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Silly 0–5 s | 1774 / 1750 | 54.71 / 55.50 | 27.3 / 25.9 | 41.7 / 46.0 | 31.1 / 12.8 |
+| Silly 79–100 s | 1768 / 1726 | 59.25 / 59.57 | 22.9 / 21.6 | 44.8 / 38.5 | 24.7 / 10.4 |
+| Royan halos 0–5 s | 1316 / 1320 | 60.22 / 60.15 | 21.0 / 19.7 | 26.4 / 22.8 | 19.1 / 11.2 |
+
+Neither version exceeded 50 ms in these runs. At 79–100 s both delivered
+80 probe results. Gaps over 25 ms went from 24 to 16. The first five
+seconds still run below display rate. The increase in the peak there
+is not explained by a long photometry transfer alone.
+
+For a separate stress test leave the pointer on the real play button
+after a 90 ms press. PLAY_BUTTON=1 implies WAIT_READY=1.
+
+```sh
+ROOTS=/perf-out/before/src,/src DPR=2 RATIO=1.5 SCENE_HEIGHT=800 PLAY_BUTTON=1 START_MS=79000 SECONDS_PLAYED=5 RUNS=2 node scripts/perf/playback.mjs observer-silly-le-long
+```
+
+Six paired runs alternated source order at 79–84 s. Four used an
+instrumented harness with extra event timing, two the command above.
+The first two pairs preceded the camera meter change, which is inactive
+in this eye view. The mean first draw was 1740 / 1719 ms and mean ready
+1741 / 1720 ms. One new run took 1999 ms to ready, the other five
+1640–1685 ms. This is not a controlled cold-cache comparison.
+
+| Button at 79–84 s | Before | After |
+| --- | ---: | ---: |
+| Mean submissions / s | 55.43 | 58.27 |
+| Mean p95 / p99, ms | 32.3 / 47.1 | 24.0 / 35.5 |
+| Intervals over 25 ms | 151 / 1674 | 75 / 1756 |
+| Intervals over 33.33 ms | 83 | 17 |
+| Intervals over 50 ms | 10 | 1 |
+| Peak interval, ms | 60.4 | 71.7 |
+| Median meter latency, ms | 37.9 | 17.7 |
+
+The worst interval increased. At 83.736 s the 71.7 ms interval included
+36.6 ms inside getBufferSubData for the 48-byte eye reading. The prior
+render took 6.6 ms and the following tick to draw 6.2 ms, leaving about
+22.3 ms outside those calls. The other five runs peaked at or below
+47.1 ms. The counts are small, and a steady 16.7 ms is still out of reach.
+
+On the same GPU inputs, the old and new probe returned identical seven
+values with zero, one and two exclusions. Both camera values agreed with
+and without a source. Each of the 82,944 floats in each solar and lunar
+view matched an individual read. The optional flare was inactive.
+On fixed Silly frames at 4.9 and 99.9 s, redrawing the same point layer
+with and without multisampling gave identical half-float components.
+Normalized screenshot RMS differences between runs stayed below 0.053%
+on Silly and 0.014% on Royan (1125 × 844). Terrain, railways, crops,
+grass masks and active blades matched. Road buffers matched at 99.9 s.
+At 4.9 s the two known road variants again followed run order, swapping
+when order reversed, with 397 ways and 394 decor objects in both cases.
+No WebGL invalid operation, program error or page error was reported.

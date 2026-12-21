@@ -66,10 +66,8 @@ export class EquidistantProjectionPass {
   /**
    * How many samples an edge is drawn from in the offscreen render this resamples.
    *
-   * The canvas is asked for `antialias: true`, and for a photograph — drawn straight onto it —
-   * that is the whole answer. A OBSERVER is not: an eye perceives an angle as an angle, so the
-   * scene goes into the target below and is resampled out of it, and a plain render target has one
-   * sample per pixel however the canvas was asked for. The horizon a reader sees is then a
+   * The scene goes into the target below and is resampled out of it. With only one
+   * sample per pixel there, the horizon a reader sees would be a
    * staircase, and the resampling can only smear it, never undo it — the steps are already in the
    * bytes being read. Four samples is the usual place to stop: the edge is shaded once whatever
    * the count, so this buys coverage, not shading, and the resolve is one blit per frame.
@@ -171,7 +169,7 @@ export class EquidistantProjectionPass {
               vec4 texel = sigma > 0.05 ? lensSample(uSource, uv, dx, dy, sigma) : texture2D(uSource, uv);
               scene = texel.rgb;
               lamp = lampOf(texel.a);
-              overlay = sigma > 0.05 && uHasOverlay > 0.5 ? lensSample(uOverlay, uv, dx, dy, sigma) : texture2D(uOverlay, uv);
+              if (uHasOverlay > 0.5) overlay = sigma > 0.05 ? lensSample(uOverlay, uv, dx, dy, sigma) : texture2D(uOverlay, uv);
             }
           }
           if (uVisualPower > 0.0) peripheralVision(dir, src * 0.5 + 0.5, uSource, uOverlay, scene, overlay);

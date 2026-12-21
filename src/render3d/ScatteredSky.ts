@@ -525,8 +525,7 @@ export class ScatteredSky {
     let failed = false
     try {
       const withFlare = this.state?.flare !== undefined
-      const [sun, moon, flare] = await Promise.all([this.tables.readSkyView("sun"), this.tables.readSkyView("moon"),
-        withFlare ? this.tables.readSkyView("flare") : Promise.resolve(undefined)])
+      const [sun, moon, flare] = await this.tables.readSkyViews(withFlare)
       const state = this.state
       if (state) this.adaptFromViews(sun, moon, state, state.flare ? flare : undefined)
     } catch {

@@ -2,6 +2,7 @@ import {
   FloatType, Mesh, NearestFilter, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, Vector4, WebGLRenderTarget,
   type Texture, type WebGLRenderer
 } from "three"
+import { readPhotometry } from "./PhotometryRead.js"
 
 /** What the eye's probe says about the light round the observer, in the scene's relative units. */
 export interface ProbeLight {
@@ -74,17 +75,21 @@ export class ProbeIrradiance {
           vec3 sum = vec3(0.0);
           float logSum = 0.0;
           float count = 0.0;
-          for (int i = 0; i < ${ProbeIrradiance.SAMPLES}; i++) {
-            float k = float(i) + 0.5;
+          // The equal-area sequence runs north to south. Each output uses exactly one
+          // hemisphere, in its original summation order and with the full sphere's weights.
+          const int HALF = ${ProbeIrradiance.SAMPLES / 2};
+          int start = which == 1 ? HALF : 0;
+          for (int i = 0; i < HALF; i++) {
+            float k = float(start + i) + 0.5;
             float y = 1.0 - 2.0 * k / SAMPLES;
             float r = sqrt(max(0.0, 1.0 - y * y));
             float phi = k * 2.399963229728653;
             vec3 dir = vec3(r * cos(phi), y, r * sin(phi));
             if (dot(dir, uExcludeA.xyz) > uExcludeA.w || dot(dir, uExcludeB.xyz) > uExcludeB.w) continue;
             vec3 light = textureCubeLodEXT(uProbe, dir, ${ProbeIrradiance.LEVEL}.0).rgb;
-            if (which == 0 && y > 0.0) sum += light * y;
-            else if (which == 1 && y < 0.0) sum -= light * y;
-            else if (which == 2 && y > 0.0) {
+            if (which == 0) sum += light * y;
+            else if (which == 1) sum -= light * y;
+            else {
               logSum += log(max(dot(light, vec3(0.2126, 0.7152, 0.0722)), 1e-12));
               count += 1.0;
             }
@@ -120,9 +125,8 @@ export class ProbeIrradiance {
     renderer.render(this.scene, this.camera)
     renderer.setRenderTarget(previous)
     this.reading = true
-    const texels = new Float32Array(12)
-    renderer.readRenderTargetPixelsAsync(this.target, 0, 0, 3, 1, texels)
-      .then(() => done({ up: [texels[0], texels[1], texels[2]], down: [texels[4], texels[5], texels[6]], logAverage: texels[8] }))
+    readPhotometry(renderer, [this.target])
+      .then(([texels]) => done({ up: [texels[0], texels[1], texels[2]], down: [texels[4], texels[5], texels[6]], logAverage: texels[8] }))
       .catch(() => undefined)
       .finally(() => { this.reading = false })
   }
