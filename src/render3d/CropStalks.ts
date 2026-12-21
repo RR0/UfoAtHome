@@ -51,6 +51,14 @@ export class CropStalks {
   private readonly texture = CropStalks.picture()
   private readonly material = new MeshLambertMaterial({ map: this.texture, alphaTest: 0.45, side: DoubleSide })
 
+  sample(): InstancedMesh {
+    const mesh = new InstancedMesh(this.geometry, this.material, 1)
+    mesh.instanceColor = new InstancedBufferAttribute(new Float32Array([1, 1, 1]), 3)
+    mesh.frustumCulled = false
+    mesh.receiveShadow = true
+    return mesh
+  }
+
   constructor() {
     this.material.name = "crop stalks"
     // Lit as the canopy they are part of, not as the pictures they are.

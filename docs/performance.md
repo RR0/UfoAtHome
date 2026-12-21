@@ -1213,3 +1213,93 @@ of 0.077%. An earlier attempt at this longer comparison timed out on
 the second run and was excluded. Its unpaired baseline had gaps up to
 473 ms. All three WebGL checks for cloud shadows, cloud transmission and
 aerial perspective passed.
+
+## First use of reflections, foreground masks and replacement ground
+
+Compared with 322f92a6, the initial hold collects linked uniforms before
+submitting the eye's cube faces. The first eye photograph introduces
+environment maps. The renderer submits the resulting reflective material
+variants together, including batched trees.
+
+In a forced cold run, linking the opaque body program early reduced its
+first-use program log wait from 266 to 0.3 ms. The interval still reached
+262 ms. A driver can defer work until a draw with the actual attachments.
+On the first view we now issue isolated 1 × 1 draws with the reflection
+and main-view sample counts for temporarily faded meshes that can become
+opaque. A route through a survey with headed crops can introduce coloured
+instances later. A single detached instance prepares those programs,
+including the point-source cover mask. These drawings use the existing
+shadow maps, never update them and never enter a meter, probe or picture.
+The visible render targets, illumination and sampling rates are unchanged.
+
+When a drive overtakes patch preparation, acquire programs for incoming
+ground, roads and railways before releasing the outgoing materials.
+Finishes for the same road network survive a new drape. CPU samples
+after a seek also showed track height profiles and crossing calculations
+on the main thread. The existing rolling-ground worker can now handle
+replacement surveys on the original uncut grid. Its results stay detached
+until the materials and ground cut are ready. A newer survey cancels the
+job. Fine local relief and worker failures use the original sliced path.
+
+Two instrumented pairs in opposite order on Chrome / Apple M3 Pro used
+distinct fog varying names and permutations inside the view-distance
+length to exercise cold shader compilation. This simulates cache misses
+for affected shaders. It does not erase the system shader cache. In the
+first five seconds of Silly-le-Long (1000 × 563, DPR=RATIO=1), all four
+runs loaded terrain, 394 decor objects and five railway lines.
+
+| Cold start | Before | After |
+| --- | ---: | ---: |
+| Mean first draw, ms | 11540 | 10276 |
+| Mean ready, ms | 11543 | 10278 |
+| Mean submissions / s | 42.61 | 50.51 |
+| Mean p95 / p99, ms | 35.1 / 56.0 | 30.5 / 44.3 |
+| Peak interval per run, ms | 531.2 / 537.2 | 46.2 / 52.4 |
+| Total gaps above 50 ms | 6 | 2 |
+
+The earlier gaps near 1 s (531–537 ms) and 2.6 s (198–213 ms) did
+not recur. Three depth variants still appeared in playback, each taking
+1.7–2.2 ms inside the program log query. The two remaining intervals
+above 50 ms occurred before 0.4 s, outside those compilations.
+
+At the moving mirror, four warm alternating pairs at 1500 × 844
+(START_MS=79000, SECONDS_PLAYED=5, SCENE_HEIGHT=800, DPR=2, RATIO=1.5)
+gave the following means and maxima. Two pairs preceded the addition
+of cancellation and exception guards to the same worker and shader paths.
+
+| Warm seek | Before | After |
+| --- | ---: | ---: |
+| Ready, ms | 1823 | 1711 |
+| Submissions / s | 52.93 | 57.78 |
+| p95 / p99, ms | 28.7 / 38.3 | 24.2 / 31.6 |
+| Peak interval, ms | 64.1 | 51.2 |
+| Total gaps above 50 ms | 1 | 1 |
+| Median / maximum light copy, ms | 1.5 / 14.1 | 1.5 / 7.7 |
+
+The remaining 51.2 ms gap ended at 79.019 s and included 40.7 ms
+from tick to draw. No mirror update or light copy was recorded in it.
+Separate CPU profiles showed 28–31 ms unlocking and constructing audio
+on the first tick. Creating the audio context can also take time before
+the first playback submission. The audio path is unchanged.
+
+One 79–100 s pair at the same resolution gave 57.91 / 59.19 submissions
+per second, p99 32.4 / 26.2 ms and peak 46.2 / 48.0 ms. This leaves
+little margin for a continuous 60 Hz. At 83.9 and 99.9 s, terrain,
+roads, rails, crops and ice texture hashes matched. Normalized image RMS
+differences were 0.047% and 0.062% respectively.
+
+One warm five-second comparison per scene at DPR=RATIO=1 gave
+53.23 / 54.66 submissions per second on Silly-le-Long, 60.19 / 60.11 on
+Royan and 60.08 / 60.16 on Valensole with no intervals over 50 ms.
+The respective RMS differences at 4.9 s were 0.045%, 0.005% and 0.159%.
+The WebGL checks for cloud transmission, projected shadows and aerial
+perspective passed.
+
+At 4.9 s only the road geometry on Silly-le-Long differed. Both runs
+loaded 397 ways. They began predicting the next patch at 34 and 21 ms,
+respectively. To isolate visibility selection, the harness supplied the
+same predicted eye from the recording in both versions, first at 2.021 s
+and then at 2.034 s. Both versions selected 102 ways for the former
+and 111 for the latter. The road buffers matched byte for byte within
+each pair and reproduced the two original hashes. The player retains
+its usual timing and visibility selection.

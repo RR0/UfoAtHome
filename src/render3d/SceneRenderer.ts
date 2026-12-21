@@ -33,6 +33,8 @@ import {
   Float32BufferAttribute,
   Group,
   HemisphereLight,
+  HalfFloatType,
+  Light,
   Mesh,
   Matrix3,
   MeshBasicMaterial,
@@ -842,7 +844,10 @@ export class SceneRenderer {
     }
   }
 
+  private reflectionMaterialsPrepared = false
+
   private startHold(): void {
+    this.reflectionMaterialsPrepared = false
     // Not before a ground or roads fetch that began earlier has had the patience it was promised.
     this.skyHoldUntilMs = Math.max(performance.now() + SKY_HOLD_MS, this.arrivalDeadlineMs)
     this.eyeSettledVersion = -1
@@ -902,6 +907,7 @@ export class SceneRenderer {
   /** The tracks laid on the patch, loaded the first time a scene has any (see RailwaySystem), what they were laid from, and their credit. */
   private railwaySystem?: RailwaySystem
   private railwayDrapeToken = 0
+  private railwayWorker?: AbortController
   private railwayPreparing = false
   private railwayAttribution?: string
   private railwayLines?: { lat: number; lng: number; radiusM: number; lines: RailwayLine[] }
@@ -1958,6 +1964,7 @@ export class SceneRenderer {
     this.railwaySystem?.group.removeFromParent()
     this.railwaySystem?.dispose()
     this.railwaySystem = system
+    this.railwayWorker?.abort()
     this.railwayDrapeToken++
     this.railwayPreparing = false
     this.scene.add(system.group)
@@ -2074,6 +2081,15 @@ export class SceneRenderer {
         const outgoingY = outgoing?.position.y ?? 0
         const centre = outgoingOrigin ? geoToLocalMeters(lat, lng, outgoingOrigin.lat, outgoingOrigin.lng) : undefined
         const nearby = centre && Math.hypot(centre.x, centre.z) <= previousRadius
+        // Acquire the replacement's program before disposing its last user.
+        // The usual ground preparation still checks readiness before drawing.
+        if (outgoing && this.drawn && !prepared?.compiled && !this.contextReleased) {
+          const replacements = new Group()
+          replacements.children.push(mesh)
+          if (prepared?.roads) replacements.children.push(prepared.roads.system.group)
+          if (prepared?.rails) replacements.children.push(prepared.rails.system.group)
+          this.compileLinear(() => this.renderer.compile(replacements, this.camera, this.scene))
+        }
         if (outgoing && nearby && !TerrainReach.flying(this.observerElevationM) && (prepared?.joined || RollingTerrain.join(outgoing, mesh))) {
           this.stopTerrainFade()
           this.disposeMesh(outgoing)
@@ -2714,6 +2730,7 @@ export class SceneRenderer {
   private async drapeRailways(all: RailwayLine[], lat: number, lng: number, radiusM: number): Promise<void> {
     // Only the lines that were there on the recording's day (see SurveyEra).
     const lines = this.terrainProviders.railways?.contemporary === false ? all : all.filter(line => SurveyEra.stood(this.surveyDate, line.since, line.until))
+    this.railwayWorker?.abort()
     const token = ++this.railwayDrapeToken
     this.railwayPreparing = false
     if (!this.railwaySystem && !lines.some(line => line.level >= 0)) return
@@ -2728,17 +2745,30 @@ export class SceneRenderer {
     try {
       system.group.position.copy(patch.position)
       const lattice = RailwayCuttings.sourcePosition(patch)
-      system.setGroundSpacing(this.patchSpacingM(patch), lattice.getX(0), lattice.getZ(0), NearRelief.of(patch))
-      system.setCrossingRoads(this.roadWays?.ways ?? [], lat, lng)
+      const spacing = this.patchSpacingM(patch)
+      const near = NearRelief.of(patch)
+      const roads = this.roadWays?.ways ?? []
+      system.setGroundSpacing(spacing, lattice.getX(0), lattice.getZ(0), near)
+      system.setCrossingRoads(roads, lat, lng)
+      // A seek can outrun the rolling look-ahead. Use the same worker on
+      // uniform grids, keeping the near-window sampler on the main thread.
+      let prepared: { cut?: BufferGeometry } | undefined
+      if (active() && this.drawn && !this.skyHoldUntilMs && !near && lines.length && typeof Worker !== "undefined") {
+        const job = this.railwayWorker = new AbortController()
+        prepared = await import("./PrepareRailwaysAhead.js").then(({ prepareRailwayParts }) =>
+          prepareRailwayParts(system, patch, { lines, roads, lat, lng, reach: radiusM, spacing }, job.signal)).catch(() => undefined)
+        if (this.railwayWorker === job) this.railwayWorker = undefined
+        if (job.signal.aborted || !active()) return
+      }
       // Read the original lattice, not the previous cutting, while the replacement
       // is prepared. Keep both the old track and terrain intact until it is ready.
       const steps = (function* (ground: (x: number, z: number) => number) {
-        yield* system.layInSteps(lines, lat, lng, ground, radiusM)
-        system.fitMaterials(patch)
+        if (!prepared) yield* system.layInSteps(lines, lat, lng, ground, radiusM)
+        system.fitMaterials(patch, prepared?.cut)
         // The new materials are known now. Link them before any cutting
         // changes the live terrain, keeping the previous track drawable.
         if (system.group.children.length) yield system.group
-        yield* system.cutGroundInSteps(patch)
+        yield* system.cutGroundInSteps(patch, prepared?.cut)
       })(this.heightSampler(patch))
       let deadline = performance.now() + 8
       try {
@@ -2774,6 +2804,7 @@ export class SceneRenderer {
   }
 
   private clearRailways(): void {
+    this.railwayWorker?.abort()
     this.railwayDrapeToken++
     this.railwayPreparing = false
     const patch = this.terrainMesh
@@ -6483,6 +6514,7 @@ export class SceneRenderer {
       }
     }
     if (this.compiling) return
+    const firstView = !!this.skyHoldUntilMs
     if (this.skyHoldUntilMs) {
       // The timeout can fall back to a sky without its terrain, never to the wrong recording.
       if (this.pendingRecording) return
@@ -6520,6 +6552,7 @@ export class SceneRenderer {
       } else {
         this.renderOnce()
       }
+      if (firstView) this.prepareViewChanges()
       this.drawn++
     } finally {
       this.resolution.endDrawing()
@@ -6563,9 +6596,75 @@ export class SceneRenderer {
     this.changedGround.add(root)
     this.compileBeforeNextDraw = true
   }
-  /** Only bound while compiling, never drawn into: what has the programs for drawing off the screen compiled (see compileOffThread). */
+  /** Private linear target for shader preparation and the foreground mask sample. */
   private readonly compileTarget = new WebGLRenderTarget(1, 1)
   private compiling?: Promise<void>
+
+  /** Drivers may build the pipeline only on a real draw, for each target
+   * format and sample count. Use the first view's lights and completed
+   * shadow maps. No warm-up picture enters a probe or the finished frame. */
+  private prepareViewChanges(): void {
+    const stalk = this.observerRoute?.length ? this.cropSystem?.sampleStalk() : undefined
+    if (!stalk && !this.bodySystem.any) return
+    const scene = new Scene()
+    scene.matrixWorldAutoUpdate = false
+    scene.fog = this.scene.fog
+    scene.environment = this.scene.environment
+    this.scene.traverseVisible(object => {
+      if (object instanceof Light) scene.children.push(object)
+    })
+    const renderer = this.renderer
+    const previous = renderer.getRenderTarget()
+    const { autoUpdate, needsUpdate } = renderer.shadowMap
+    const draw = (samples: number) => {
+      const target = new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples })
+      try {
+        renderer.setRenderTarget(target)
+        renderer.render(scene, this.camera)
+      } finally {
+        renderer.setRenderTarget(previous)
+        target.dispose()
+      }
+    }
+    try {
+      renderer.shadowMap.autoUpdate = renderer.shadowMap.needsUpdate = false
+      this.bodySystem.prepareOpaque(parts => {
+        scene.children.push(...parts.children)
+        if (this.mirrors.any || this.waterSystem) draw(0)
+        draw(FinishPass.SAMPLES)
+        scene.children.length -= parts.children.length
+      })
+      if (stalk) {
+        scene.children.push(stalk)
+        draw(0)
+        draw(FinishPass.SAMPLES)
+        const foreground = this.equidistantPass?.occluder
+        if (foreground) {
+          scene.children = [stalk]
+          scene.overrideMaterial = foreground
+          renderer.setRenderTarget(this.compileTarget)
+          renderer.render(scene, this.camera)
+        }
+      }
+    } finally {
+      stalk?.dispose()
+      renderer.setRenderTarget(previous)
+      renderer.shadowMap.autoUpdate = autoUpdate
+      renderer.shadowMap.needsUpdate = needsUpdate
+    }
+  }
+
+  /** Compile with the same output colour space as the scene, without
+   * disturbing a capture or another offscreen pass. */
+  private compileLinear(prepare: () => void): void {
+    const drawing = this.renderer.getRenderTarget()
+    try {
+      this.renderer.setRenderTarget(this.compileTarget)
+      prepare()
+    } finally {
+      this.renderer.setRenderTarget(drawing)
+    }
+  }
 
   /** How long a frame waits for its shaders before drawing with whatever is ready. */
   private static readonly COMPILE_WAIT_MS = 1500
@@ -6592,27 +6691,30 @@ export class SceneRenderer {
     }
     // Every scene path renders to linear targets. Only the separate
     // finish quad (and a film's captions) goes directly to the canvas.
-    const drawing = this.renderer.getRenderTarget()
     const materials = new Set<Material>()
-    try {
-      this.renderer.setRenderTarget(this.compileTarget)
+    this.compileLinear(() => {
       const compile = () => {
         for (const material of this.renderer.compile(subject, this.camera, this.scene)) materials.add(material)
       }
       if (changed) compile()
       else this.withTrees(compile)
-    } finally {
-      this.renderer.setRenderTarget(drawing)
-    }
+    })
     if (!this.renderer.extensions.get("KHR_parallel_shader_compile")) return Promise.resolve()
     const properties = this.renderer.properties as {
-      get(material: Material): { programs?: Map<string, { isReady(): boolean }> } | undefined
+      get(material: Material): { programs?: Map<string, { isReady(): boolean, getUniforms(): unknown }> } | undefined
     }
     const ready = () => {
       for (const material of materials) {
         // A material may have several variants, e.g. instanced and individual.
         const programs = properties.get(material)?.programs
-        if (!programs || [...programs.values()].every(program => program.isReady())) materials.delete(material)
+        if (!programs || [...programs.values()].every(program => program.isReady())) {
+          // Three defers the first link diagnostics and uniform lookup until
+          // a draw. Batch those queries before the probe fills the GPU queue.
+          if (this.skyHoldUntilMs && !changed && programs) {
+            for (const program of programs.values()) program.getUniforms()
+          }
+          materials.delete(material)
+        }
       }
       return materials.size === 0
     }
@@ -6622,8 +6724,14 @@ export class SceneRenderer {
     const until = performance.now() + SceneRenderer.COMPILE_WAIT_MS
     return new Promise(resolve => {
       const check = () => {
-        if (this.contextReleased || ready() || performance.now() > until) resolve()
-        else setTimeout(check, 10)
+        try {
+          if (this.contextReleased || ready() || performance.now() > until) resolve()
+          else setTimeout(check, 10)
+        } catch (error) {
+          // A disposed program must not strand the loader in a timer.
+          console.warn("Shader preparation interrupted:", error)
+          resolve()
+        }
       }
       setTimeout(check, 10)
     })
@@ -6663,6 +6771,7 @@ export class SceneRenderer {
     if (this.contextReleased) return
     this.discardAhead()
     this.playbackQueue?.clear()
+    this.railwayWorker?.abort()
     this.contextReleased = true
     this.stopTwinkle()
     this.cancelFlush()
@@ -6938,6 +7047,20 @@ export class SceneRenderer {
     const waiting = this.reflections.refresh(this.renderer, this.scene, this.camera.position, this.bodySystem.reflectors,
       screenOnly, [...this.decorGroups.values(), ...(this.waterSystem ? [this.waterSystem.group] : []), ...(this.railwaySystem ? [this.railwaySystem.group] : [])], version, eyeHidden, photograph => this.measureSurroundings(photograph, scale, version, atMs),
       holding ? 0 : Reflections.REFRESH_MS, draw => this.withTrees(draw))
+    // The first photograph assigns the environment textures. Submit those
+    // variants together before the next cube face or main view uses them.
+    if (holding && !this.reflectionMaterialsPrepared) {
+      this.reflectionMaterialsPrepared = true
+      this.withTrees(() => {
+        const reflective = new Group()
+        this.scene.traverseVisible(object => {
+          if (!(object instanceof Mesh)) return
+          const materials = Array.isArray(object.material) ? object.material : [object.material]
+          if (materials.some(m => m instanceof MeshStandardMaterial && m.envMap)) reflective.children.push(object)
+        })
+        if (reflective.children.length) this.compileLinear(() => this.renderer.compile(reflective, this.camera, this.scene))
+      })
+    }
     if (waiting === undefined || this.reflectionTimer) return
     this.reflectionTimer = setTimeout(() => {
       this.reflectionTimer = undefined
@@ -9295,6 +9418,7 @@ export class SceneRenderer {
   private static readonly RAILWAY_GROUND_MARGIN_M = 1
 
   dispose(): void {
+    this.railwayWorker?.abort()
     this.railwayDrapeToken++
     this.railwayPreparing = false
     this.setPlaceMesh(undefined)

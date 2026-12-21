@@ -131,6 +131,10 @@ export class RoadSystem {
    * groups rather than one, because they arrive at different times and from different places: the
    * stated ones the moment a recording is loaded, the surveyed ones whenever the archive or the
    * service answers. */
+  // The meshes belong to a patch. Their finite set of surface finishes
+  // belongs to the network, including its shared grain origin. Disposing
+  // the last user of a finish between drapes makes Three relink its shader.
+  private readonly finishes = new Map<string, MeshLambertMaterial>()
   private readonly surveyed = new Group()
   private readonly stated = new Group()
 
@@ -476,13 +480,14 @@ export class RoadSystem {
       group.remove(child)
       const mesh = child as Mesh<BufferGeometry, MeshLambertMaterial>
       mesh.geometry?.dispose()
-      mesh.material?.dispose()
     }
   }
 
   dispose(): void {
     this.clear()
     RoadSystem.empty(this.stated)
+    for (const material of this.finishes.values()) material.dispose()
+    this.finishes.clear()
   }
 
   /**
@@ -625,20 +630,25 @@ export class RoadSystem {
     geometry.computeVertexNormals()
     const track = surface !== "paved"
     const albedo = albedoOf ?? RoadSystem.ALBEDO[surface]
-    const material = new MeshLambertMaterial({
-      color: new Color(albedo[0], albedo[1], albedo[2]),
-      transparent: contemporary || track,
-      opacity: contemporary ? RoadSystem.CONTEMPORARY_OPACITY : 1,
-      fog: true,
-      // Laid ON the relief, at nearly the same depth as it over hundreds of metres: LIFT_M alone
-      // stops a road sinking into a hillside, and this stops it flickering against flat ground,
-      // where six centimetres is below what the depth buffer can tell apart at that range.
-      polygonOffset: true,
-      polygonOffsetFactor: -2,
-      polygonOffsetUnits: -2
-    })
-    if (grained) this.addGrain(material, RoadSystem.GRAIN_CONTRAST[surface], track)
-    if (this.groundCover) installGroundCover(material, this.groundCover, "road", this.grainOrigin, material.transparent ? coverLiftM : 0)
+    const key = [surface, contemporary, albedo, grained, coverLiftM].join("/")
+    let material = this.finishes.get(key)
+    if (!material) {
+      material = new MeshLambertMaterial({
+        color: new Color(albedo[0], albedo[1], albedo[2]),
+        transparent: contemporary || track,
+        opacity: contemporary ? RoadSystem.CONTEMPORARY_OPACITY : 1,
+        fog: true,
+        // Laid ON the relief, at nearly the same depth as it over hundreds of metres: LIFT_M alone
+        // stops a road sinking into a hillside, and this stops it flickering against flat ground,
+        // where six centimetres is below what the depth buffer can tell apart at that range.
+        polygonOffset: true,
+        polygonOffsetFactor: -2,
+        polygonOffsetUnits: -2
+      })
+      if (grained) this.addGrain(material, RoadSystem.GRAIN_CONTRAST[surface], track)
+      if (this.groundCover) installGroundCover(material, this.groundCover, "road", this.grainOrigin, material.transparent ? coverLiftM : 0)
+      this.finishes.set(key, material)
+    }
     const mesh = new Mesh(geometry, material)
     mesh.name = `roads ${surface}`
     if (track) mesh.userData.trackCore = RoadSystem.trackWear(geometry)

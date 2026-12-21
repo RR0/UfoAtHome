@@ -12,6 +12,32 @@ const glowing = (luminanceCdM2: number): BodyState => ({
   appearance: { color: "#88ffaa", albedo: 0.5, finish: "matt", luminanceCdM2, transparency: 0, haloScale: 1 }, throwsFlame: false
 })
 
+describe("opaque body preparation", () => {
+  it("keeps the original glass and restores the faded material even when drawing fails", () => {
+    const system = new BodySystem(async () => undefined as never, () => undefined, () => 1)
+    const shell = new MeshBasicMaterial({ transparent: true, opacity: 0.4, depthWrite: false })
+    const glass = new MeshBasicMaterial({ transparent: true, opacity: 0.3 })
+    shell.userData.bodyOpacity = { transparent: false, depthWrite: true }
+    glass.userData.bodyOpacity = { transparent: true, depthWrite: true }
+    const mesh = new Mesh(new BoxGeometry(), [shell, glass])
+    system.group.add(mesh)
+    const version = shell.version
+    expect(() => system.prepareOpaque(parts => {
+      expect(parts.children).toHaveLength(1)
+      const proxy = parts.children[0] as Mesh
+      expect(proxy.geometry).toBe(mesh.geometry)
+      expect(proxy.material).toBe(shell)
+      expect(shell.transparent).toBe(false)
+      expect(shell.depthWrite).toBe(true)
+      expect(glass.transparent).toBe(true)
+      throw Error("interrupted")
+    })).toThrow("interrupted")
+    expect(mesh.parent).toBe(system.group)
+    expect(shell).toMatchObject({ transparent: true, depthWrite: false, opacity: 0.4 })
+    expect(shell.version).toBeGreaterThan(version)
+  })
+})
+
 describe("BodySystem veil", () => {
   it("keeps a distant light's apparent point and glare out of reflection and ambient probes", () => {
     const system = new BodySystem(async () => undefined as never, () => undefined, () => 1e-5)

@@ -111,6 +111,13 @@ export class CropSystem {
   private readonly material = new MeshLambertMaterial({ vertexColors: true, side: DoubleSide })
   private readonly origin = new Vector2()
   private readonly stalks = new CropStalks()
+  private headed = false
+
+  /** On a drive, prepare the close view of a headed crop already in the
+   * survey even if the first eye position only sees its canopy. */
+  sampleStalk(): InstancedMesh | undefined {
+    if (this.headed && !this.group.children.some(child => child instanceof InstancedMesh)) return this.stalks.sample()
+  }
   private laid = 0
 
   constructor() {
@@ -184,7 +191,7 @@ float cropKept(float cycles) {
   *laying(fields: readonly CropField[], { date, lat, lng, eyeM, stage }: CropDayAndPlace, { heightAt, radiusM, lattice, grain = { x: 0, z: 0 } }: CropGround): Generator<InstancedMesh | undefined, void> {
     const points = new CropPoints()
     const stands: CropStand[] = []
-    let laid = 0
+    let laid = 0, hasHeads = false
     const squares = Number.isFinite(lattice.spacingM) && lattice.spacingM > 0 ? lattice : { spacingM: CropSystem.FLAT_SPACING_M, x: 0, z: 0 }
     for (const field of fields) {
       // A register of another year says nothing of this one: what a recording keeps is of the day it had when it was taken.
@@ -198,6 +205,7 @@ float cropKept(float cycles) {
       // Maize is leaves, not stalks with a head, and stubble or a young crop has none yet or any more: their surface is all there is of them.
       const headed = field.crop !== "maize" && look.heightM >= CropStalks.LEAST_HEIGHT_M
       if (headed) {
+        hasHeads = true
         const reached = rings.map(ring => Outlines.clip(ring, CropStalks.REACH_M + 1))
         if (reached[0].length >= 3 || CropSystem.sidesWithin(rings, CropStalks.EDGE_REACH_M).length > 0) stands.push({ look, rings, holds: (x, z) => reached[0].length >= 3 && CropSystem.inside(reached, x, z) })
       }
@@ -237,6 +245,7 @@ float cropKept(float cycles) {
     // while the preceding patch still stands, before publishing any part of this one.
     yield near && !this.group.children.some(child => child instanceof InstancedMesh) ? near : undefined
     this.clear()
+    this.headed = hasHeads
     this.laid = laid
     this.origin.set(grain.x, grain.z)
     if (points.count === 0) return
@@ -268,6 +277,7 @@ float cropKept(float cycles) {
       else (child as Mesh).geometry.dispose()
       this.group.remove(child)
     }
+    this.headed = false
     this.laid = 0
   }
 

@@ -55,6 +55,7 @@ describe("RailwayCuttings", () => {
         attributes: Object.entries(geometry.attributes).map(([name, a]) => [name, a.itemSize, bufferChecksum(a.array)])
       }
     }
+    expect(RailwayCuttings.sourceGeometry(b)).toBe(source)
     expect(buffers(b)).toEqual(buffers(a))
     const parts = (system: RailwaySystem) => system.group.children.map(o => [o.name, o.castShadow, buffers(o as Mesh)])
     expect(parts(copied)).toEqual(parts(direct))

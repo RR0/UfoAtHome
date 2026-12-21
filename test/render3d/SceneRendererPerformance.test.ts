@@ -1084,6 +1084,46 @@ describe("shader preparation during a drive", () => {
     return r
   }
 
+  it("collects linked uniforms during the initial hold, never during a live replacement", async () => {
+    const r = compiling()
+    const ground = new Mesh()
+    const program = { isReady: () => true, getUniforms: vi.fn() }
+    r.renderer.compile.mockReturnValue(new Set([ground.material]))
+    r.renderer.extensions.get = () => ({})
+    r.renderer.properties = { get: () => ({ programs: new Map([["linear", program]]) }) }
+    r.skyHoldUntilMs = performance.now() + 1000
+    await r.compileOffThread()
+    expect(program.getUniforms).toHaveBeenCalledOnce()
+    await r.compileOffThread(new Set([ground]))
+    r.skyHoldUntilMs = null
+    await r.compileOffThread()
+    expect(program.getUniforms).toHaveBeenCalledOnce()
+  })
+
+  it("keeps the first view and shadow state intact if the offscreen sample fails", () => {
+    const r = compiling()
+    const before = {}, light = new DirectionalLight(), stalk = new Mesh()
+    r.scene.add(light)
+    const dispose = vi.fn()
+    r.observerRoute = [{ lat: 1, lng: 2 }, { lat: 1.01, lng: 2 }]
+    r.cropSystem = { sampleStalk: () => Object.assign(stalk, { dispose }) }
+    r.bodySystem = { prepareOpaque: vi.fn() }
+    r.renderer.shadowMap = { autoUpdate: true, needsUpdate: true }
+    r.renderer.getRenderTarget = () => before
+    r.renderer.render = (scene: Group) => {
+      expect(scene).not.toBe(r.scene)
+      expect(scene.children).toContain(light)
+      expect(scene.children).toContain(stalk)
+      expect(r.renderer.shadowMap).toEqual({ autoUpdate: false, needsUpdate: false })
+      throw Error("interrupted")
+    }
+    expect(() => r.prepareViewChanges()).toThrow("interrupted")
+    expect(light.parent).toBe(r.scene)
+    expect(r.renderer.setRenderTarget).toHaveBeenLastCalledWith(before)
+    expect(r.renderer.shadowMap).toEqual({ autoUpdate: true, needsUpdate: true })
+    expect(dispose).toHaveBeenCalledOnce()
+  })
+
   it.each([true, false])("draws replacement ground on this tick only if all variants are ready (%s)", async ready => {
     vi.useFakeTimers()
     try {

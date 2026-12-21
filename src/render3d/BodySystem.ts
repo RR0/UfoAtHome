@@ -1180,6 +1180,40 @@ export class BodySystem {
     return furthest
   }
 
+  /** Stand-ins for temporarily faded, normally opaque meshes. Share the
+   * linked program and vertex layout without moving a model or its children. */
+  prepareOpaque(draw: (parts: Group) => void): void {
+    const parts = new Group()
+    const faded = new Map<Material, boolean>()
+    this.group.traverse(child => {
+      if (!(child instanceof Mesh) || Object.getPrototypeOf(child) !== Mesh.prototype || child.morphTargetInfluences) return
+      for (const material of Array.isArray(child.material) ? child.material : [child.material]) {
+        const own = material.userData.bodyOpacity
+        if (!material.transparent || own?.transparent !== false || faded.has(material)) continue
+        faded.set(material, material.depthWrite)
+        const proxy = new Mesh(child.geometry, material)
+        proxy.frustumCulled = false
+        proxy.receiveShadow = child.receiveShadow
+        parts.add(proxy)
+      }
+    })
+    if (!faded.size) return
+    try {
+      for (const material of faded.keys()) {
+        material.transparent = false
+        material.depthWrite = material.userData.bodyOpacity.depthWrite
+        material.needsUpdate = true
+      }
+      draw(parts)
+    } finally {
+      for (const [material, depthWrite] of faded) {
+        material.transparent = true
+        material.depthWrite = depthWrite
+        material.needsUpdate = true
+      }
+    }
+  }
+
   /** Every body on show, for the reflections to photograph its surroundings from (see Reflections). */
   get reflectors(): Reflector[] {
     return [...this.built.entries()].filter(([, { holder }]) => holder.visible)

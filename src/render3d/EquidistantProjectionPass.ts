@@ -77,6 +77,9 @@ export class EquidistantProjectionPass {
   static readonly SAMPLES = 4
 
   private pointLayer?: PointLayerPass
+
+  /** The actual mask material, when point sources have a separate pass. */
+  get occluder() { return this.pointLayer?.foreground }
   private cubeTarget?: WebGLCubeRenderTarget
   private cubeCamera?: CubeCamera
   private cubeMaterial?: ShaderMaterial

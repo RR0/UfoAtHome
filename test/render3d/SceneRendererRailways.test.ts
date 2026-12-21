@@ -1,5 +1,6 @@
 import { Group, Mesh, PlaneGeometry, Scene } from "three"
 import { afterEach, describe, expect, it, vi } from "vitest"
+import * as preparation from "../../src/render3d/PrepareRailwaysAhead.js"
 import { SceneRenderer } from "../../src/render3d/SceneRenderer.js"
 import { RailwaySystem } from "../../src/render3d/RailwaySystem.js"
 
@@ -15,6 +16,27 @@ function renderer() {
 
 describe("railway preparation during timeline seeks", () => {
   afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals() })
+
+  it("cancels a replacement worker when a newer seek clears the survey", async () => {
+    const r = renderer()
+    r.drawn = 1
+    vi.stubGlobal("Worker", class {})
+    let signal: AbortSignal | undefined
+    const worker = vi.spyOn(preparation, "prepareRailwayParts").mockImplementation((_system, _patch, _request, stop) => {
+      signal = stop
+      return new Promise(resolve => stop.addEventListener("abort", () => resolve(undefined)))
+    })
+    const lay = vi.spyOn(RailwaySystem.prototype, "layInSteps")
+    const pending = r.drapeRailways([{ level: 0 }], 49, 2, 80)
+    await vi.waitFor(() => expect(worker).toHaveBeenCalledOnce())
+    r.railwaySystem = undefined
+    await r.drapeRailways([], 49, 2, 80)
+    await pending
+    expect(signal?.aborted).toBe(true)
+    expect(lay).not.toHaveBeenCalled()
+    expect(r.railwayPreparing).toBe(false)
+    expect(r.render).not.toHaveBeenCalled()
+  })
 
   it("keeps the existing track while working, and discards a build superseded by a seek", async () => {
     const frames: FrameRequestCallback[] = []

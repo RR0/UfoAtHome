@@ -34,6 +34,24 @@ function layer(system: RoadSystem, name: string): Mesh<BufferGeometry>[] {
 }
 
 describe("RoadSystem", () => {
+  it("reuses finishes across relief changes and releases each one with the network", () => {
+    const system = new RoadSystem()
+    const ways = [straight("lane", "paved", 4, 80)]
+    system.set(ways, LAT, LNG, SLOPE, true)
+    const first = meshes(system)[0]
+    let releases = 0
+    const material = first.material as MeshLambertMaterial
+    material.addEventListener("dispose", () => releases++)
+    system.set(ways, LAT, LNG, () => 20, true)
+    expect(meshes(system)[0].geometry).not.toBe(first.geometry)
+    expect(meshes(system)[0].material).toBe(material)
+    system.set(ways, LAT, LNG, SLOPE, false)
+    expect(meshes(system)[0].material).not.toBe(material)
+    expect(releases).toBe(0)
+    system.dispose()
+    expect(releases).toBe(1)
+  })
+
   it("draws one mesh per surface, not one per way — a town is five hundred ways", () => {
     const system = new RoadSystem()
     system.set([

@@ -86,6 +86,24 @@ describe("CropSystem", () => {
     expect(system.group.children[0].position.x).toBe(0)
   })
 
+  it("prepares a single detached instance only for distant headed fields", () => {
+    const away = wheat(ring([100, -100], [200, -100], [200, 100], [100, 100]))
+    const system = laid([away])
+    const sample = system.sampleStalk()!
+    expect(sample.count).toBe(1)
+    expect(sample.parent).toBeNull()
+    expect(sample.instanceColor?.count).toBe(1)
+    sample.dispose()
+    system.set([FIELD], { date: JUNE, ...ORIGIN, eyeM: 1.6 }, { heightAt: () => 0, radiusM: 500, lattice: LATTICE })
+    const near = system.group.children.find(child => child instanceof InstancedMesh) as InstancedMesh
+    expect(near.material).toBe(sample.material)
+    expect(near.geometry).toBe(sample.geometry)
+    expect(system.sampleStalk()).toBeUndefined()
+    system.clear()
+    expect(system.sampleStalk()).toBeUndefined()
+    expect(laid([{ ...away, crop: "maize" }]).sampleStalk()).toBeUndefined()
+  })
+
   it("offers new stalks for compilation before replacing the visible field, even if cancelled", () => {
     const system = laid([wheat(ring([100, -100], [200, -100], [200, 100], [100, 100]))])
     const previous = system.group.children[0]

@@ -23,13 +23,18 @@ export class RailwayCuttings {
   private static readonly cuts = new WeakMap<Mesh, Cutting>()
   private static readonly BIN_M = 20
 
+  /** Always rebuild from the uncut lattice, including on a second survey. */
+  static sourceGeometry(patch: Mesh): BufferGeometry {
+    return this.cuts.get(patch)?.source ?? patch.geometry
+  }
+
   static sourcePosition(patch: Mesh): ReturnType<BufferGeometry["getAttribute"]> {
-    return (this.cuts.get(patch)?.source ?? patch.geometry).getAttribute("position")
+    return this.sourceGeometry(patch).getAttribute("position")
   }
 
   /** Project the existing imagery and vertex colours onto a graded grassy shoulder. */
   static copyGroundAppearance(patch: Mesh, geometry: BufferGeometry): void {
-    const source = this.cuts.get(patch)?.source ?? patch.geometry
+    const source = this.sourceGeometry(patch)
     const grid = source.getAttribute("position"), side = Math.round(Math.sqrt(grid.count))
     if (side < 2 || side * side !== grid.count) return
     const west = grid.getX(0), north = grid.getZ(0)

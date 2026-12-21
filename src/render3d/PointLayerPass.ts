@@ -69,7 +69,7 @@ export class PointLayerPass {
   private readonly proxies = new Map<Points | Mesh, Points | Mesh>()
   /** Both sides: from inside a cabin (the van the observer drives), its roof and its pillars are the backs of a shell modelled to be seen
    * from outside, and drawn one-sided they hid no star. */
-  private readonly foreground = new MeshBasicMaterial({ color: 0x000000, fog: false, side: DoubleSide })
+  readonly foreground = new MeshBasicMaterial({ color: 0x000000, fog: false, side: DoubleSide })
   private hidden: (Points | Mesh)[] = []
 
   constructor(private width: number, private height: number) {
