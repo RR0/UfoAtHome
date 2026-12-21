@@ -1943,3 +1943,68 @@ All eye copies still took at most 0.1 ms. The two long candidate runs
 therefore do not demonstrate an overall playback improvement, despite
 the reduced normal-calculation cost and better short-run percentiles.
 Further render profiling is required before claiming stable 60 FPS.
+
+## Cloud shadows along the viewing path — controlled diagnostic
+
+Run scripts/perf/aerial-cloud-shadows.mjs with Vite and the same Chrome
+environment as cloud-shadows.mjs. OUT optionally saves the displayed
+comparison. This is a diagnostic only. The production renderer is unchanged.
+
+At 120 m altitude, look horizontally along a 1.6 km segment under an
+isolated 520 × 520 × 650 m cloud, with its base at 1000 m and the Sun
+at zenith. Resolve the actual VolumetricCloudLayer density and the same
+nine disc directions as the engine. With the cloud centred on the eye,
+the path leaves its shadow. With a field offset of −600 m, both endpoints
+are sunlit and the path passes through shadow.
+
+Integrate the direct spectral source with spatial cloud transmission,
+keeping the clear-sky multiple-scattering source identical in both
+calculations. This isolates the error from using the eye's transmission
+along the entire path. It is not a full reference solution for cloud
+multiple scattering, nor a pixel comparison of the complete production
+renderer's under-cloud blend. The distinction between single and multiple
+scattering is also explicit in
+[Bruneton's reference implementation](https://ebruneton.github.io/precomputed_atmospheric_scattering/atmosphere/functions.glsl.html).
+
+Chrome for Testing 161.0.8219.4 on Apple M3 Pro produced these relative
+L2 errors in XYZ radiance added by the air. Surface radiance is zero.
+
+| Cloud field offset, m | Aerosol optical depth | Eye-weighted direct source | Endpoint interpolation | Eight path samples |
+| --- | --- | --- | --- | --- |
+| 0 | 0.03 | 23.512% | 9.612% | 1.012% |
+| 0 | 0.14 | 11.136% | 4.639% | 0.511% |
+| 0 | 0.50 | 3.999% | 1.759% | 0.222% |
+| −600 | 0.03 | 7.945% | 7.945% | 0.613% |
+| −600 | 0.14 | 3.797% | 3.797% | 0.280% |
+| −600 | 0.50 | 1.452% | 1.452% | 0.092% |
+
+Doubling the path quadrature from 1024 to 2048 intervals, the cloud-field
+positions from 129 to 257 and each cloud ray from 256 to 512 samples
+changed the radiance by less than 0.005%. This checks convergence, not
+independent validation of the engine's optical properties or cloud shape.
+A uniform-transmission control checks linearity with unchanged diffuse light.
+
+![Controlled cloud-shadow radiance comparison](atmosphere-shadow-diagnostic.png)
+
+Each row uses one adaptation value for all three patches, chosen as
+the reference luminance, with the engine's photopic colour conversion
+and eye response followed by sRGB encoding. The largest displayed
+channel difference between eye weighting and the spatial reference is
+7.8 levels out of 255. This is a visible controlled example. It does not
+establish the visibility of the defect in existing recordings, where
+surface light, scene contrast and adaptation can conceal it.
+
+Endpoint correction misses a shadow entirely when both endpoints are
+sunlit. Eight samples are promising in these six cases, but do not
+establish a general error bound or temporal stability at moving edges.
+The existing final angular atlas combines direct and multiple scattering.
+Multiplying it by an averaged shadow transmission would also attenuate
+the diffuse component. A rigorous correction needs separate contributions
+and properly extinction-weighted path intervals. The existing ground
+shadow map is limited to the neighbourhood below the deck, so it cannot
+serve as a general 3D transmission field.
+
+No production correction is enabled. No GPU playback-performance claim
+is made for the diagnostic's CPU sampling trials. Demonstrating a
+quality-preserving implementation at unchanged frame cost remains open.
+The diagnostic and illustration do not run during normal playback.
