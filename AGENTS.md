@@ -15,3 +15,14 @@ recordings as regression tests and check another relevant scenario when availabl
 
 Aim for 60 FPS without reducing image quality. Lower resolutions or disabled effects are diagnostic
 experiments only. Compare performance gains at equal resolution, scene content and visual quality.
+
+## GitHub and deployment
+
+Automatically commit and push completed, verified changes to the working branch on GitHub.
+Include only the changes for the task. Leave unrelated work out of the commit.
+For production changes, also update GitHub's `master` by fast-forward when it includes only
+the intended changes. Never force-push. Verify the remote commits before reporting success.
+
+Netlify publishes a local build. Before deploying, fetch the latest `origin/master` and check
+that the source used for the build includes it and the commits being released. If the build is
+stale, integrate the missing changes, rebuild and verify before publishing.
