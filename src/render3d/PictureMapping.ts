@@ -13,27 +13,33 @@ export type ResampledKind = "equidistant" | "cylindrical" | { pitchRad: number }
  * Points of the picture are in its normalised coordinates (-1 to 1 each way); directions in the camera's (x right, y up, -z ahead).
  */
 export class PictureMapping {
-  /** At the usual field, put the horizon on a row of the picture. The eye's pitch is
-   * relative to the local horizontal. Ease the tilt back to zero for a view of the
-   * poles, where longitude ceases to be defined and the horizon is out of frame. */
+  /** Keep the true elevation until we know which part of the sky the frame includes. */
   static eye(q: {x: number, y: number, z: number, w: number}): { pitchRad: number } {
-    const pitch = Math.asin(Math.max(-1, Math.min(1, 2 * (q.w * q.x - q.y * q.z))))
-    const t = Math.max(0, Math.min(1, (Math.abs(pitch) * 180 / Math.PI - 50) / 25))
-    return { pitchRad: pitch * (1 - t * t * (3 - 2 * t)) }
+    return { pitchRad: Math.asin(Math.max(-1, Math.min(1, 2 * (q.w * q.x - q.y * q.z)))) }
   }
 
-  /** Compress angular distances about the horizon BEFORE tilting back to
-   * camera space. This keeps latitude zero on one row even when the field
-   * contains the zenith. Limit the scaled latitude in tall frames too.
-   * Beyond a hemisphere the correction fades to the original radial map. */
-  static eyeWeight(half: number, aspect: number): number {
-    const t = Math.max(0, Math.min(1, (136 - half * Math.max(Math.hypot(aspect, 1), 2.0) * 180 / Math.PI) / 66))
+  private static fade(distance: number, span: number): number {
+    const t = Math.max(0, Math.min(1, 1 - distance / span))
     return t * t * (3 - 2 * t)
   }
 
-  /** 0 radial, 1 cylindrical, 3 plus the signed tilt (under one radian) for an eye. */
+  /** Compress the grid as the gaze rises, before parallels crowd together at the
+   * top of the frame. Keep the horizon on one row until it leaves the picture,
+   * then ease the tilt back to the camera axis. At the pole only the radial map remains. */
+  private static eyeParameters(half: number, aspect: number, pitchRad: number) {
+    const halfDeg = half * 180 / Math.PI
+    const elevation = Math.abs(pitchRad) * 180 / Math.PI
+    const field = this.fade(halfDeg * Math.max(Math.hypot(aspect, 1), 2) - 70, 66)
+    const grid = this.fade(elevation - 15, 65)
+    const tilt = this.fade(elevation - Math.min(halfDeg, 50), 30)
+    // Fade the edge correction once with the grid. Raising the fade to the
+    // fourth power too would push the corners outside the usual 60° source.
+    return { k: field * grid, pitch: pitchRad * tilt * Math.min(1, 2 * field), edge: this.EDGE * field ** 4 * grid }
+  }
+
+  /** 0 radial, 1 cylindrical, 4 plus signed elevation for an eye, including at −π/2. */
   static shaderCode(kind: ResampledKind): number {
-    return kind === "cylindrical" ? 1 : kind === "equidistant" ? 0 : 3 + kind.pitchRad
+    return kind === "cylindrical" ? 1 : kind === "equidistant" ? 0 : 4 + kind.pitchRad
   }
 
   // Horizontal scale between uniform longitude and true parallel length. A small
@@ -55,11 +61,10 @@ export class PictureMapping {
     const ax = ndcX * aspect * halfFovRad
     const ay = ndcY * halfFovRad
     if (typeof kind === "object") {
-      const k = this.eyeWeight(halfFovRad, aspect)
+      const { k, pitch, edge } = this.eyeParameters(halfFovRad, aspect, kind.pitchRad)
       if (k > 0.0001) {
-        const pitch = Math.min(1, 2 * k) * kind.pitchRad
         const u = ax * k
-        const lat = (ay + pitch) * k / (1 + this.EDGE * u ** 4)
+        const lat = (ay + pitch) * k / (1 + edge * ax ** 4)
         const parallel = Math.cos(lat)
         const lon = u / (1 - this.PARALLEL * (1 - parallel))
         const x = parallel * Math.sin(lon), f = parallel * Math.cos(lon), up = Math.sin(lat)
@@ -90,9 +95,8 @@ export class PictureMapping {
     const theta = Math.acos(Math.min(1, -direction.z / length))
     const sin = Math.sin(theta)
     if (typeof kind === "object") {
-      const k = this.eyeWeight(halfFovRad, aspect)
+      const { k, pitch, edge } = this.eyeParameters(halfFovRad, aspect, kind.pitchRad)
       if (k > 0.0001) {
-        const pitch = Math.min(1, 2 * k) * kind.pitchRad
         const straight = (-direction.z * Math.cos(pitch) - direction.y * Math.sin(pitch)) / length
         const height = (direction.y * Math.cos(pitch) - direction.z * Math.sin(pitch)) / length
         const side = direction.x / length
@@ -101,9 +105,9 @@ export class PictureMapping {
         const scale = k === 1 ? 1 : radius > 1e-9 ? Math.sin(arc) / radius : k
         const x = side * scale, up = height * scale, level = k === 1 ? straight : Math.cos(arc)
         const parallel = Math.hypot(x, level)
-        const u = Math.atan2(x, level) * (1 - this.PARALLEL * (1 - parallel))
-        const v = Math.atan2(up, parallel) * (1 + this.EDGE * u ** 4) - k * pitch
-        return { ndcX: u / (k * aspect * halfFovRad), ndcY: v / (k * halfFovRad) }
+        const ax = Math.atan2(x, level) * (1 - this.PARALLEL * (1 - parallel)) / k
+        const ay = Math.atan2(up, parallel) * (1 + edge * ax ** 4) / k - pitch
+        return { ndcX: ax / (aspect * halfFovRad), ndcY: ay / halfFovRad }
       }
     }
     const stretch = sin < 1e-9 ? 1 : theta / sin
@@ -115,7 +119,7 @@ export class PictureMapping {
    * diagonal, 61 degrees for a 60 degree vertical field on 16:9; on a cylinder, the corner turned the most and raised the most.
    */
   static cornerHalfAngleDeg(kind: ResampledKind, fovDeg: number, aspect: number): number {
-    if (typeof kind === "object" && this.eyeWeight(fovDeg * Math.PI / 360, aspect) > 0.0001) {
+    if (typeof kind === "object" && this.eyeParameters(fovDeg * Math.PI / 360, aspect, kind.pitchRad).k > 0.0001) {
       const half = fovDeg * Math.PI / 360
       const top = this.direction(kind, 1, 1, half, aspect)!
       const bottom = this.direction(kind, 1, -1, half, aspect)!
@@ -132,7 +136,7 @@ export class PictureMapping {
    * shows, or Infinity when no pinhole can (a picture reaching a quarter turn from its axis).
    */
   static sourceTanHalfY(kind: ResampledKind, fovDeg: number, aspect: number): number {
-    if (typeof kind === "object" && this.eyeWeight(fovDeg * Math.PI / 360, aspect) > 0.0001) {
+    if (typeof kind === "object" && this.eyeParameters(fovDeg * Math.PI / 360, aspect, kind.pitchRad).k > 0.0001) {
       const half = fovDeg * Math.PI / 360
       let extent = Math.tan(half)
       for (const y of [-1, 1]) {
@@ -160,11 +164,17 @@ export class PictureMapping {
   }
 
   static readonly EYE_GLSL = `
-float eyeWeight(float halfField, float aspect) {
-  return smoothstep(0.0, 66.0, 136.0 - degrees(halfField * max(length(vec2(aspect, 1.0)), 2.0)));
+vec3 eyeParameters(float halfField, float aspect, float projection) {
+  float pitch = projection - 4.0;
+  float halfDeg = degrees(halfField);
+  float elevation = degrees(abs(pitch));
+  float field = smoothstep(0.0, 66.0, 136.0 - halfDeg * max(length(vec2(aspect, 1.0)), 2.0));
+  float grid = smoothstep(0.0, 65.0, 80.0 - elevation);
+  float tilt = smoothstep(0.0, 30.0, min(halfDeg, 50.0) + 30.0 - elevation);
+  return vec3(field * grid, pitch * tilt * min(1.0, 2.0 * field), ${this.EDGE} * field * field * field * field * grid);
 }
 float parallelScale(float radius) { return 1.0 - ${this.PARALLEL} * (1.0 - radius); }
-float edgeScale(float u) { return 1.0 + ${this.EDGE} * u * u * u * u; }
+float edgeScale(float ax, float edge) { return 1.0 + edge * ax * ax * ax * ax; }
 `
 
   static readonly GLSL = `
@@ -172,11 +182,12 @@ ${this.EYE_GLSL}
 vec3 pictureDirection(vec2 ndc, float halfFovRad, float aspect, float projection) {
   vec2 angle = vec2(ndc.x * aspect, ndc.y) * halfFovRad;
   if (projection > 1.5) {
-    float k = eyeWeight(halfFovRad, aspect);
+    vec3 eye = eyeParameters(halfFovRad, aspect, projection);
+    float k = eye.x;
     if (k > 0.0001) {
-      float pitch = min(1.0, 2.0 * k) * (projection - 3.0);
+      float pitch = eye.y;
       float u = k * angle.x;
-      float lat = k * (angle.y + pitch) / edgeScale(u);
+      float lat = k * (angle.y + pitch) / edgeScale(angle.x, eye.z);
       float lon = u / parallelScale(cos(lat));
       vec3 d = vec3(cos(lat) * sin(lon), sin(lat), -cos(lat) * cos(lon));
       if (k < 1.0) {

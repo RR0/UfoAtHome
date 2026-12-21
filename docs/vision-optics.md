@@ -24,12 +24,13 @@ The shader, pointer picking and [point sources](../src/render3d/PointSources.ts)
 ### Mapping a pixel to a direction
 
 Let `x, y` be screen coordinates from −1 to 1, positive right and up, `a` the width divided by
-the height, `h` half the vertical field in radians and `p` the effective upward tilt. The weight
-`k` compresses the field before mapping it to a sphere. With a nonzero weight, compute
+the height, `h` half the vertical field in radians and `p` the effective upward tilt. The field
+weight `f` and the elevation weight `g` compress the angles before mapping them to a sphere.
+With a nonzero combined weight `k = f g`, compute
 
-    u = k a h x
-    latitude = k (h y + p) / (1 + 0.19 u⁴)
-    longitude = u / (0.4 + 0.6 cos(latitude))
+    u = f a h x
+    latitude = k (h y + p) / (1 + 0.19 g u⁴)
+    longitude = g u / (0.4 + 0.6 cos(latitude))
 
 Convert these angles to a unit vector, expand its angular distance from the forward horizon
 direction by a factor of 1/k, then rotate back into camera coordinates. Expanding around the
@@ -38,11 +39,17 @@ at a 50° upward tilt on a 16∶9 display puts that row at the lower edge. The s
 follow hills and rooftops. The coefficients are rendering choices that limit stretching away
 from the centre. The mapping does not preserve all shapes or distances.
 
-[PictureMapping.eyeWeight](../src/render3d/PictureMapping.ts) uses the larger of the diagonal
-half-field and vertical field in degrees. Its smooth transition takes k from 1 at 70° to 0 at
-136°. The effective tilt starts with the camera pitch, fades between 50° and 75° of absolute
-pitch, and is multiplied by min(1, 2k). This avoids a singularity near the poles. At zero weight
-the picture uses the radial equidistant projection.
+[PictureMapping.eyeParameters](../src/render3d/PictureMapping.ts) uses the larger of the diagonal
+half-field and vertical field in degrees. The field weight falls smoothly from 1 at 70° to 0 at
+136°. The elevation weight falls from 1 at 15° of absolute pitch to 0 at 80°. This limits
+horizontal stretching near the top of the picture as the observer looks up. The same rule
+applies at the bottom when looking down.
+
+The effective tilt starts at the camera pitch multiplied by min(1, 2f). It fades to zero over
+30° starting when the horizon leaves the frame, or at 50° of absolute pitch for wider fields.
+For example, the 65° field in Lubbock starts this transition at 32.5°. At zero combined weight
+the projection is radial and equidistant, so turning while looking straight up preserves the
+shape of the formation.
 
 ### Source images and display modes
 

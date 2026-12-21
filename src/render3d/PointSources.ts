@@ -199,9 +199,10 @@ uniform sampler2D uOcclusion;`
     vec2 placed = vec2(angle.x / (uOutputHalfFovRad * uOutputAspect), angle.y / uOutputHalfFovRad);
     // A curved screen's picture (see PictureMapping): across by the turn about the vertical, up by the tangent of the height.
     if (uOutputProjection > 1.5) {
-      float k = eyeWeight(uOutputHalfFovRad, uOutputAspect);
+      vec3 eye = eyeParameters(uOutputHalfFovRad, uOutputAspect, uOutputProjection);
+      float k = eye.x;
       if (k > 0.0001) {
-        float pitch = min(1.0, 2.0 * k) * (uOutputProjection - 3.0);
+        float pitch = eye.y;
         vec2 xy = vec2(viewDirection.x, viewDirection.y * cos(pitch) - viewDirection.z * sin(pitch));
         float level = -viewDirection.z * cos(pitch) - viewDirection.y * sin(pitch);
         if (k < 1.0) {
@@ -212,9 +213,9 @@ uniform sampler2D uOcclusion;`
         }
         float up = xy.y;
         float parallel = length(vec2(xy.x, level));
-        float u = atan(xy.x, level) * parallelScale(parallel);
-        float v = atan(up, parallel) * edgeScale(u) - k * pitch;
-        placed = vec2(u, v) / (k * uOutputHalfFovRad * vec2(uOutputAspect, 1.0));
+        float ax = atan(xy.x, level) * parallelScale(parallel) / k;
+        float ay = atan(up, parallel) * edgeScale(ax, eye.z) / k - pitch;
+        placed = vec2(ax, ay) / (uOutputHalfFovRad * vec2(uOutputAspect, 1.0));
       }
     } else if (uOutputProjection > 0.5) {
       float tanHalf = tan(uOutputHalfFovRad);

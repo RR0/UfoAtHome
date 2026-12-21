@@ -56,7 +56,7 @@ describe("EquidistantProjectionPass.faceRegions", () => {
 
   it("covers the seams of pitched wide views without drawing a hidden hemisphere", () => {
     const size = 1024, aspect = 16 / 9
-    for (const [field, pitch] of [[65, -12], [75, 20], [85, 38], [100, 50], [100, 85]]) {
+    for (const [field, pitch] of [[65, -12], [65, 50], [75, 20], [85, 38], [100, 50], [100, 85]]) {
       const rotation = new Quaternion().setFromEuler(new Euler(pitch * Math.PI / 180, .6, 0, "YXZ"))
       const cameras = faceCameras(rotation)
       const kind = PictureMapping.eye(rotation)
@@ -180,10 +180,58 @@ describe("an eye on a flat display", () => {
     expect(Math.abs(height / width - 1)).toBeLessThan(.03)
   })
 
-  it("preserves picks and fits the source throughout the transition to wide fields", () => {
-    for (const pitch of [-50, -40, -19, 0, 12, 24, 39, 55, 90]) {
+  it("limits stretching as the lights cross the 65° field in Lubbock", () => {
+    const aspect = 16 / 9, half = 32.5 * rad
+    // Half a degree either side of the central meridian, measured on the sky.
+    // The top of the frame used to magnify that width more than fourfold.
+    const offset = .5 * rad
+    for (let pitch = -90; pitch <= 90; pitch++) {
       const kind = eye(pitch)
-      for (const aspect of [9 / 16, 1, 16 / 9, 2.4]) for (const fov of [21, 45, 60, 63, 67, 72, 75, 78, 85, 92, 100, 110, 125]) {
+      const scaleAt = (rise: number) => {
+        const point = PictureMapping.ndc(kind, {
+          x: Math.sin(offset), y: Math.sin(rise) * Math.cos(offset), z: -Math.cos(rise) * Math.cos(offset)
+        }, half, aspect)!
+        return point.ndcX * aspect * half / offset
+      }
+      expect(Math.abs(scaleAt(0) - 1)).toBeLessThan(.08)
+      expect(Math.abs(scaleAt(Math.sign(pitch) * half) - 1)).toBeLessThan(.4)
+    }
+  })
+
+  it("keeps the corners moving smoothly through the change of projection", () => {
+    const aspect = 16 / 9
+    for (const field of [60, 65]) {
+      const corner = (pitch: number) => PictureMapping.direction(eye(pitch), 1, 1, field * rad / 2, aspect)!
+      let previous = corner(-90)
+      for (let pitch = -89; pitch <= 90; pitch++) {
+        const next = corner(pitch)
+        // The projection alone used to move the sky by over 2° for a 1° turn.
+        expect(Math.hypot(next.x - previous.x, next.y - previous.y, next.z - previous.z)).toBeLessThan(rad)
+        if (field === 60) expect(EquidistantProjectionPass.supports(field, aspect, eye(pitch))).toBe(true)
+        previous = next
+      }
+    }
+  })
+
+  it("rotates the sky without changing its shape at either pole", () => {
+    const aspect = 16 / 9, field = 65
+    for (const pitch of [-90, -87, 87, 90]) {
+      const kind = eye(pitch)
+      expect(PictureMapping.shaderCode(kind)).toBeGreaterThan(1.5)
+      for (const [x, y] of [[.5, 0], [0, .5 * aspect], [-.72, .86], [1, -1]]) {
+        const d = PictureMapping.direction(kind, x, y, field * rad / 2, aspect)!
+        const radial = directionFor(x, y, field, aspect)
+        expect(d.x).toBeCloseTo(radial.x, 9)
+        expect(d.y).toBeCloseTo(radial.y, 9)
+        expect(d.z).toBeCloseTo(radial.z, 9)
+      }
+    }
+  })
+
+  it("preserves picks and fits the source throughout the transition to wide fields", () => {
+    for (const pitch of [-80, -61.5, -50, -40, -19, 0, 12, 24, 39, 55, 69, 79, 90]) {
+      const kind = eye(pitch)
+      for (const aspect of [9 / 16, 1, 16 / 9, 2.4]) for (const fov of [21, 45, 60, 63, 65, 67, 72, 75, 78, 85, 92, 100, 110, 125]) {
         const half = fov * rad / 2
         const extent = PictureMapping.sourceTanHalfY(kind, fov, aspect)
         for (const x of [-1, -.72, 0, .35, 1]) for (const y of [-1, -.4, 0, .93, 1]) {
