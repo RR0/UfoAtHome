@@ -232,6 +232,76 @@ section.band:first-of-type { border-top: 0; }
   filter: brightness(1.08);
 }
 
+/* Method film on the front page */
+.method-layout { display: grid; grid-template-columns: 1.04fr 1fr; gap: 1.45rem 2.5rem; align-items: center; }
+.method-copy h1 { text-wrap: balance; }
+@media (min-width: 851px) {
+  .method-copy h1 { font-size: clamp(2.15rem,3.55vw,3rem); max-width: 100%; }
+}
+.method-copy { grid-column: 1; grid-row: 1; }
+.method-copy .lede { margin: 0; text-wrap: pretty; font-size: clamp(1.05rem,1.8vw,1.17rem); }
+.method-copy .lede strong { color: var(--ink); }
+.method-layout .hero-actions { margin-top: 0; align-items: center; grid-column: 1/-1; }
+.method-layout .btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .55rem; min-height: 44px;
+}
+.more-demos {
+  font-weight: 600; font-size: .95rem; text-decoration: none; padding: .55rem .6rem; color: var(--sky);
+}
+.more-demos:hover, .film-links a:hover { text-decoration: underline; }
+.method-still {
+  grid-column: 2; grid-row: 1; position: relative; display: block; overflow: hidden; border-radius: 14px;
+  box-shadow: 0 12px 30px #03091820; isolation: isolate; aspect-ratio: 16/9; background: #152441;
+}
+.method-still img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.method-still .duration {
+  position: absolute; bottom: .6rem; right: .7rem; background: #070a12db; color: white; border-radius: 5px;
+  font: 600 .8rem/1.6 var(--sans); padding: 0 .4rem;
+}
+.play-icon {
+  display: grid; place-items: center; position: absolute; inset: 0; margin: auto; width: 3.75rem;
+  height: 3.75rem; background: #070a12a8; border: 1px solid #ffffffb0; color: white;
+  box-shadow: 0 3px 20px #0003; border-radius: 50%; transition: background .15s;
+}
+.play-icon svg { width: 44%; height: 44%; margin-left: .15rem; }
+.method-still:hover .play-icon {
+  background: var(--glow-solid); color: var(--glow-on-solid); border-color: transparent;
+}
+html:has(#method-film[open]) { overflow: hidden; }
+#method-film {
+  padding: 0; width: min(94vw,64rem,calc(155dvh - 9rem)); max-width: 96vw; max-height: 95dvh; color: var(--ink);
+  background: var(--ground-raised); border: 1px solid var(--line); border-radius: 16px;
+  box-shadow: 0 16px 70px #0006;
+}
+#method-film::backdrop { background: #030715c9; backdrop-filter: blur(4px); }
+.film-header, .film-links {
+  display: flex; align-items: center; justify-content: space-between; gap: .6rem 1rem;
+  padding: .65rem 1rem .65rem 1.25rem;
+}
+.film-header p { margin: 0; font: 600 clamp(1rem,2.4vw,1.18rem)/1.3 var(--sans); letter-spacing: normal; }
+.film-header button {
+  display: grid; place-items: center; width: 40px; height: 40px; flex-shrink: 0; border: 1px solid var(--line);
+  border-radius: 50%; background: var(--ground-sunken); color: var(--ink); cursor: pointer;
+}
+.film-header button:hover { border-color: var(--glow); }
+#method-film video { display: block; width: 100%; height: auto; aspect-ratio: 16/9; background: black; }
+.film-links { padding: 1.05rem 1.25rem; flex-wrap: wrap; font-size: .94rem; font-weight: 600; }
+.film-links a { text-decoration: none; }
+@media (max-width: 850px) {
+  .method-layout { display: block; }
+  .method-layout .method-still { display: none; }
+  .method-layout .hero-actions { margin-top: 1.25rem; }
+  .method-layout .lede { max-width: 58ch; }
+}
+@media (max-width: 700px) {
+  .method-layout .hero-actions { justify-content: center; gap: .6rem; }
+  .method-layout .btn { flex: 1 1 100%; text-align: center; }
+  .band.hero { padding-block: 1.55rem 1.05rem; }
+  .hero + dialog + .band { padding-top: 1.3rem; }
+  .film-links { display: grid; gap: 1rem; }
+  .film-header, .film-links { padding-inline: 1rem; }
+}
+
 /* ---------------------------------------------------------------- component stage */
 
 /* The card AROUND a player, not the sky inside it: the component's own toolbar sits in normal

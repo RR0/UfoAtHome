@@ -36,6 +36,36 @@ describe("HomePage carousel", () => {
     expect(document.getElementById("hero-stage")!.hasAttribute("no-poster")).toBe(true)
   })
 
+  it.each(SITE_LANGUAGES)("opens the %s film on demand and holds the carousel until dismissal", async language => {
+    const { player, load } = mount(language)
+    await vi.advanceTimersByTimeAsync(0)
+    const film = document.querySelector<HTMLDialogElement>("#method-film")!
+    const video = film.querySelector("video")!
+    expect(video.hasAttribute("src")).toBe(false)
+    expect(video.querySelector("track")?.getAttribute("srclang")).toBe(language)
+    const links = document.querySelectorAll<HTMLAnchorElement>('[aria-controls="method-film"]')
+    expect(links).toHaveLength(2)
+    expect(links[0].getAttribute("href")).toBe("/docs/method/")
+    film.showModal = () => { film.open = true }
+    film.close = () => { film.open = false; film.dispatchEvent(new Event("close")) }
+    video.play = vi.fn(async () => {})
+    video.pause = vi.fn()
+    player.pause.mockClear()
+    player.play.mockClear()
+    links[0].click()
+    expect(player.pause).toHaveBeenCalledOnce()
+    expect(video.getAttribute("src")).toBe("/method/method-" + language + ".mp4")
+    expect(video.play).toHaveBeenCalledOnce()
+    await vi.advanceTimersByTimeAsync(65000)
+    expect(load).toHaveBeenCalledOnce()
+    expect(player.play).not.toHaveBeenCalled()
+    film.querySelector("button")!.click()
+    expect(video.pause).toHaveBeenCalledOnce()
+    expect(player.play).toHaveBeenCalledOnce()
+    await vi.advanceTimersByTimeAsync(25000)
+    expect(load).toHaveBeenCalledTimes(2)
+  })
+
   it("prepares only the next demo on playback, never on a seek or on every tick", async () => {
     const { player, preload, load } = mount("fr")
     await vi.advanceTimersByTimeAsync(0)

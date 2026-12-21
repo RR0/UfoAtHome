@@ -85,7 +85,10 @@ let loading = false
 let slideTimer
 let resumeTimer
 // Whether the stage is in the reader's viewport — see the witness below.
+let inView = true
 let onScreen = true
+const film = document.getElementById("method-film")
+const video = film.querySelector("video")
 
 const ufo = () => stage.scene?.ufoElement
 
@@ -156,19 +159,50 @@ const show = async next => {
 // graphics card for its clouds sixty times a second, and that is what made the rest of this page
 // stutter under the reader's own scroll. Out of view it pauses where it stands and the sequence
 // holds; back in view it picks the same slide up — unless the reader had stopped it themselves.
-new IntersectionObserver(entries => {
-  for (const entry of entries) {
-    onScreen = entry.isIntersecting
-    const player = ufo()
-    if (!onScreen) {
-      clearTimeout(slideTimer)
-      player?.pause()
-    } else if (auto && !loading) {
-      if (player && player.playbackState !== "playing") player.play()
-      armSlideTimer()
-    }
+// A modal covers the stage without changing its intersection with the viewport.
+const syncStage = () => {
+  onScreen = inView && !film.open
+  const player = ufo()
+  if (!onScreen) {
+    clearTimeout(slideTimer)
+    player?.pause()
+  } else if (auto && !loading) {
+    if (player && player.playbackState !== "playing") player.play()
+    armSlideTimer()
   }
+}
+new IntersectionObserver(entries => {
+  inView = entries[entries.length - 1].isIntersecting
+  syncStage()
 }, { threshold: 0.05 }).observe(stage)
+
+// The links also work before the player module loads, taking readers to the same film in the guide.
+let resumeManual = false
+for (const link of document.querySelectorAll('[aria-controls="method-film"]')) {
+  link.addEventListener("click", event => {
+    if (!film.showModal || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    resumeManual = !auto && ufo()?.playbackState === "playing"
+    clearTimeout(resumeTimer)
+    film.showModal()
+    syncStage()
+    if (!video.src) video.src = video.dataset.src
+    video.play().catch(() => {}) // The native controls remain available if playback is blocked.
+  })
+}
+film.querySelector("button").addEventListener("click", () => film.close())
+film.addEventListener("click", event => {
+  if (event.target === film) film.close()
+})
+film.addEventListener("close", () => {
+  video.pause()
+  syncStage()
+  if (!auto) {
+    if (resumeManual && onScreen && !loading) ufo()?.play()
+    takeOver()
+  }
+})
+window.addEventListener("pagehide", () => video.pause())
 
 // Fired by the recording running off its own end, and composed, so it crosses the element's shadow
 // roots to reach this page.
@@ -231,22 +265,106 @@ show(0)`
     }
   }
 
-  private en(carousel: string): string {
+  private hero(language: SiteLanguage): string {
+    const t = {
+      en: {
+        eyebrow: "Free software · embeddable anywhere",
+        edit: "Reconstruct a sighting",
+        intro: "First, reconstruct what the witness describes in <strong>2D</strong>. Then test possible explanations in <strong>3D</strong> against the known facts and the original account.",
+        watch: "Watch the method in action",
+        demos: "Explore demos",
+        title: "From a 2D sighting to 3D readings",
+        more: "Explore the method",
+        example: "Try the Silly-le-Long case",
+        close: "Close",
+        label: "English",
+        duration: "5:18"
+      },
+      fr: {
+        eyebrow: "Logiciel libre · intégrable partout",
+        edit: "Reconstituer une observation",
+        intro: "D’abord, reconstituer en <strong>2D</strong> ce que le témoin décrit. Puis tester en <strong>3D</strong> les explications possibles en les confrontant aux faits connus et au témoignage d’origine.",
+        watch: "Découvrir la méthode en vidéo",
+        demos: "Voir les démos",
+        title: "De l’observation 2D aux lectures 3D",
+        more: "Approfondir la méthodologie",
+        example: "Essayer sur le cas de Silly-le-Long",
+        close: "Fermer",
+        label: "Français",
+        duration: "5:13"
+      },
+      es: {
+        eyebrow: "Software libre · integrable en cualquier sitio",
+        edit: "Reconstruye un avistamiento",
+        intro: "Primero, reconstruir en <strong>2D</strong> lo que describe el testigo. Después, probar las posibles explicaciones en <strong>3D</strong> y contrastarlas con los hechos conocidos y el testimonio original.",
+        watch: "Ver el método en vídeo",
+        demos: "Ver ejemplos",
+        title: "De la observación en 2D a las lecturas en 3D",
+        more: "Conocer el método en detalle",
+        example: "Probar con el caso de Silly-le-Long",
+        close: "Cerrar",
+        label: "Español",
+        duration: "5:41"
+      },
+      it: {
+        eyebrow: "Software libero · integrabile ovunque",
+        edit: "Ricostruisci un avvistamento",
+        intro: "Prima ricostruire in <strong>2D</strong> ciò che descrive il testimone. Poi verificare in <strong>3D</strong> le possibili spiegazioni confrontandole con i fatti noti e la testimonianza originale.",
+        watch: "Scopri il metodo in video",
+        demos: "Guarda gli esempi",
+        title: "Dall’osservazione 2D alle letture 3D",
+        more: "Approfondisci il metodo",
+        example: "Prova con il caso di Silly-le-Long",
+        close: "Chiudi",
+        label: "Italiano",
+        duration: "6:04"
+      }
+    }[language]
+    const film = `/method/method-${language}`
+    const play = `<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
+      <path fill="currentColor" d="M5 4a1.5 1.5 0 0 1 2.26-1.3l14 8a1.5 1.5 0 0 1 0 2.6l-14 8A1.5 1.5 0 0 1 5 20Z"/>
+    </svg>`
     return `
 <section class="band hero">
-  <div class="wrap">
-    <p class="eyebrow">Free software · embeddable anywhere</p>
-    <h1>Reconstruct what the witness saw.</h1>
-    <p class="lede">Draw the shape. Record how it moved. Replay it against the sky that was
-      actually over that place, at that hour, on that date — the Sun, the Moon, the stars, the
-      weather on record, the ground itself. Not an artist's impression: a reconstruction anyone
-      can check.</p>
-    <div class="hero-actions">
-      <a class="btn btn-primary" href="/edit/">Reconstruct a sighting</a>
-      <a class="btn" href="/demos/">See what it can do</a>
+  <div class="wrap method-layout">
+    <div class="method-copy">
+      <p class="eyebrow">${t.eyebrow}</p>
+      <h1>${this.meta.title[language]}.</h1>
+      <p class="lede">${t.intro}</p>
     </div>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="/docs/method/" aria-haspopup="dialog" aria-controls="method-film">${play} ${t.watch}</a>
+      <a class="btn" href="/edit/">${t.edit}</a>
+      <a class="more-demos" href="/demos/">${t.demos} <span aria-hidden="true">→</span></a>
+    </div>
+    <a class="method-still" href="/docs/method/" aria-label="${t.watch}" aria-haspopup="dialog" aria-controls="method-film" tabindex="-1">
+      <img src="${film}.jpg" width="960" height="540" alt=""/>
+      <span class="play-icon">${play}</span><span class="duration">${t.duration}</span>
+    </a>
   </div>
 </section>
+<dialog id="method-film" aria-labelledby="film-title">
+  <div class="film-header">
+    <p id="film-title">${t.title}</p>
+    <button autofocus aria-label="${t.close}" type="button">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <path d="M6 6l12 12M6 18L18 6"/>
+      </svg>
+    </button>
+  </div>
+  <video controls playsinline preload="none" width="960" height="540" data-src="${film}.mp4" poster="${film}.jpg" aria-labelledby="film-title">
+    <track kind="captions" src="${film}.vtt" srclang="${language}" label="${t.label}">
+  </video>
+  <div class="film-links">
+    <a href="/docs/method/">${t.more} <span aria-hidden="true">→</span></a>
+    <a href="/play/?file=https://ufoathome.org/demo-data/case-silly-le-long.json">${t.example} <span aria-hidden="true">→</span></a>
+  </div>
+</dialog>`
+  }
+
+  private en(carousel: string): string {
+    return `
+${this.hero("en")}
 
 <section class="band">
   <div class="wrap">
@@ -359,20 +477,7 @@ ${carousel}
 
     private fr(carousel: string): string {
       return `
-  <section class="band hero">
-    <div class="wrap">
-      <p class="eyebrow">Logiciel libre · intégrable partout</p>
-      <h1>Reconstituer ce que le témoin a vu.</h1>
-      <p class="lede">Dessinez la forme. Enregistrez son mouvement. Rejouez-la sous le ciel qui se
-        trouvait réellement au-dessus de ce lieu, à cette heure, ce jour-là — le Soleil, la Lune, les
-        étoiles, la météo relevée, le sol lui-même. Pas une vue d'artiste : une reconstitution que
-        n'importe qui peut vérifier.</p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="/edit/">Reconstituer une observation</a>
-        <a class="btn" href="/demos/">Voir ce qu'il sait faire</a>
-      </div>
-    </div>
-  </section>
+  ${this.hero("fr")}
 
   <section class="band">
     <div class="wrap">
@@ -491,20 +596,7 @@ ${carousel}
 
   private es(carousel: string): string {
     return `
-<section class="band hero">
-  <div class="wrap">
-    <p class="eyebrow">Software libre · integrable en cualquier sitio</p>
-    <h1>Reconstruir lo que vio el testigo.</h1>
-    <p class="lede">Dibuja la forma. Registra cómo se movió. Reprodúcela sobre el cielo que había
-      realmente sobre ese lugar, a esa hora, en esa fecha — el Sol, la Luna, las estrellas, el
-      tiempo que quedó registrado, el propio suelo. No una recreación artística: una reconstrucción
-      que cualquiera puede comprobar.</p>
-    <div class="hero-actions">
-      <a class="btn btn-primary" href="/edit/">Reconstruye un avistamiento</a>
-      <a class="btn" href="/demos/">Mira lo que sabe hacer</a>
-    </div>
-  </div>
-</section>
+${this.hero("es")}
 
 <section class="band">
   <div class="wrap">
@@ -621,20 +713,7 @@ ${carousel}
 
   private it(carousel: string): string {
     return `
-<section class="band hero">
-  <div class="wrap">
-    <p class="eyebrow">Software libero · integrabile ovunque</p>
-    <h1>Ricostruire ciò che ha visto il testimone.</h1>
-    <p class="lede">Disegna la forma. Registra come si è mossa. Riproducila sotto il cielo che c'era
-      davvero sopra quel luogo, a quell'ora, in quella data — il Sole, la Luna, le stelle, il meteo
-      registrato, il suolo stesso. Non un'impressione d'artista: una ricostruzione che chiunque può
-      verificare.</p>
-    <div class="hero-actions">
-      <a class="btn btn-primary" href="/edit/">Ricostruisci un avvistamento</a>
-      <a class="btn" href="/demos/">Scopri cosa sa fare</a>
-    </div>
-  </div>
-</section>
+${this.hero("it")}
 
 <section class="band">
   <div class="wrap">
