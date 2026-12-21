@@ -35,7 +35,10 @@ export class DemoReadings {
       const title = agent.title
       return typeof title === "string" ? title : title?.fr ?? title?.en ?? ""
     }))
-    const reading = own ?? authored ?? (featured.kind === "reading" ? featured : readings[0])
+    const requested = demo.readingSrc && new URL(demo.readingSrc, url).href
+    const selected = readings.find(track => track.url === requested)
+    if (requested && !selected) throw new Error(`${demo.readingSrc} is not a reading of ${account.url}`)
+    const reading = selected ?? own ?? authored ?? (featured.kind === "reading" ? featured : readings[0])
     // Sky simulations and cases without a reconstruction keep their featured scene.
     const target = reading ?? account
     const openEvents = target.event.id ?? new URL(target.url).pathname.split("/").pop()!.replace(/\.json$/i, "")

@@ -14,7 +14,7 @@ const cases = catalogue.demos.filter(demo => demo.playSrc)
 const demo = (id: string) => catalogue.demos.find(d => d.id === id)!
 
 describe("Catalogue playback", () => {
-  it.each(cases)("$id selects the featured witness's reading whenever possible", item => {
+  it.each(cases)("$id selects a reading of the featured observation when available", item => {
     const url = new URL(demoPlayUrl(item), "https://ufoathome.org")
     const session = new CaseSession(read(item.playSrc!), url.searchParams.get("file")!)
     const accounts = session.tracks.filter(t => t.kind === "observer")
@@ -36,10 +36,10 @@ describe("Catalogue playback", () => {
     }
     expect(available).toContain(chosen)
     const own = available.find(t => t.aside)
-    if (own) expect(chosen).toBe(own)
+    if (own && !item.readingSrc) expect(chosen).toBe(own)
     else expect(item.readingSrc).toBe(new URL(chosen.url).pathname)
     const preview = new DemoCards().render(item, "fr")
-    expect(preview).toContain(`data-src="${own ? item.observerSrc : item.readingSrc}"`)
+    expect(preview).toContain(`data-src="${item.readingSrc ?? item.observerSrc}"`)
     expect(preview).toContain(`href="${demoPlayUrl(item)}"`)
   })
 
@@ -56,8 +56,16 @@ describe("Catalogue playback", () => {
     expect(chosen.readingSrc).toBe("/own.json")
   })
 
-  it("favours the witness over the Air Force, the flight analysis and the GEPAN", () => {
-    for (const id of ["mont-rainier", "montclair", "trans-en-provence"]) {
+  it("opens the analysts' 60 m craft from the carousel, card and full player", () => {
+    const item = demo("mont-rainier")
+    expect(item.openEvents).toBe("interpretation-mont-rainier-aaf")
+    expect(item.readingSrc).toBe("/demo-data/interpretation-mont-rainier-aaf.json")
+    expect(new HomePage(catalogue).script("fr")).toContain(`"interpretation":"${item.readingSrc}"`)
+    expect(() => readings.resolve({ ...item, readingSrc: "/wrong.json" })).toThrow("not a reading")
+  })
+
+  it("favours the witness over the flight analysis and the GEPAN by default", () => {
+    for (const id of ["montclair", "trans-en-provence"]) {
       expect(demo(id).openEvents).toMatch(/^interpretation-/)
       expect(demo(id).readingSrc).toBeUndefined()
     }

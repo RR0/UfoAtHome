@@ -616,7 +616,7 @@ export class SightingElement extends HTMLElement {
     void data.catch(() => {
       if (this.nextSource?.data === data) this.nextSource = undefined
     })
-    if (!coverUrl) return
+    if (!coverUrl || this.hasAttribute("no-poster")) return
     const cover = new Image()
     cover.alt = ""
     cover.fetchPriority = "low"
@@ -636,7 +636,8 @@ export class SightingElement extends HTMLElement {
     const loading = data.then(({ entries, caseSource }) => this.setEntries(entries, caseSource))
     // A case file only lists the recordings. Hold the outgoing frame until the recordings themselves
     // have arrived too, or the renderer can uncover the old scene between the two requests.
-    this.sceneElement.holdForNewScene(loading, next?.cover)
+    const noPoster = this.hasAttribute("no-poster")
+    this.sceneElement.holdForNewScene(loading, noPoster ? (this.sightingData ? "keep-frame" : undefined) : next?.cover)
     this.loading = loading.catch(() => undefined)
     return loading
   }

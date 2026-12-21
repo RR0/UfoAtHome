@@ -2023,7 +2023,7 @@ export class SceneElement extends HTMLElement {
 
   private loader!: HTMLElement
   private poster!: ScenePoster
-  private transitionCover?: HTMLImageElement
+  private transitionCover?: HTMLImageElement | "keep-frame"
 
   /**
    * Shows the recording's cover picture at once, in place of the loader, until the reader asks to play; the scene is prepared behind it.
@@ -2039,7 +2039,7 @@ export class SceneElement extends HTMLElement {
     const holding = this.holding
     const covered = this.poster.up
     if (!holding && this.transitionCover) {
-      this.transitionCover.remove()
+      if (this.transitionCover !== "keep-frame") this.transitionCover.remove()
       this.transitionCover = undefined
     }
     this.loader.hidden = !holding || covered || !!this.transitionCover
@@ -2061,12 +2061,13 @@ export class SceneElement extends HTMLElement {
    * whole — see SceneRenderer.holdForNewScene. For loading a new recording, never for an edit of
    * the one on show: an edit is seen as it is made.
    */
-  holdForNewScene(arrival?: Promise<unknown>, cover?: HTMLImageElement): void {
-    // A decoded transition cover outlasts play(), including the nested hold for observer selection.
+  holdForNewScene(arrival?: Promise<unknown>, cover?: HTMLImageElement | "keep-frame"): void {
+    // The renderer retains the previous frame until the new one is ready. Keep the
+    // transition choice through play() and the nested hold for observer selection.
     if (arrival) {
-      this.transitionCover?.remove()
+      if (this.transitionCover !== "keep-frame") this.transitionCover?.remove()
       this.transitionCover = cover
-      if (cover) {
+      if (cover && cover !== "keep-frame") {
         cover.className = "scene-poster"
         this.frameElement.append(cover)
       }

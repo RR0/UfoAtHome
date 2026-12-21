@@ -37,7 +37,7 @@ export class HomePage implements SitePage {
 
   private readonly demos: Demo[]
 
-  constructor(catalogue = new DemoCatalogue(), private readonly coverOf: (src: string) => string | undefined = () => undefined) {
+  constructor(catalogue = new DemoCatalogue()) {
     this.demos = [...catalogue.demos].sort((a, b) => HomePage.rank(a.id) - HomePage.rank(b.id))
   }
 
@@ -54,7 +54,6 @@ export class HomePage implements SitePage {
   script(language: SiteLanguage): string {
     const slides = JSON.stringify(this.demos.map(demo => ({
       src: demo.playSrc ?? demo.src,
-      cover: this.coverOf(demo.src),
       observer: demo.playSrc ? demo.observerSrc ?? demo.src : undefined,
       interpretation: demo.readingSrc,
       // The title is the way into the whole of it: its case where it has one, else the observation, as on the demos' own page.
@@ -97,7 +96,7 @@ const preloadNext = () => {
   if (!onScreen || document.hidden || player?.playbackState !== "playing") return
   player.removeEventListener("timeupdate", preloadNext)
   const next = slides[(index + 1) % slides.length]
-  if (!navigator.connection?.saveData) stage.preloadFromSrc?.(next.src, next.cover)
+  if (!navigator.connection?.saveData) stage.preloadFromSrc?.(next.src)
 }
 
 const armSlideTimer = () => {

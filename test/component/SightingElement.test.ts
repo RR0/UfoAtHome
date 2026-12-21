@@ -474,6 +474,18 @@ describe("SightingElement", () => {
     expect(read).toHaveBeenCalledTimes(2)
   })
 
+  it("keeps the rendered frame on a poster-free switch, including manual navigation", async () => {
+    const element = mount()
+    element.setAttribute("no-poster", "")
+    element.readRecording = async () => johnSighting
+    const hold = vi.spyOn(element.scene, "holdForNewScene")
+    await element.loadFromSrc("first.json")
+    expect(hold.mock.calls[0][1]).toBeUndefined()
+    hold.mockClear()
+    await element.loadFromSrc("second.json")
+    expect(hold.mock.calls[0][1]).toBe("keep-frame")
+  })
+
   it("retries a failed speculative request when the recording is selected", async () => {
     const element = mount()
     const read = vi.fn(async () => johnSighting).mockRejectedValueOnce(new Error("offline"))

@@ -8,7 +8,7 @@ describe("HomePage carousel", () => {
 
   function mount(language: SiteLanguage, load = vi.fn(async (_src: string) => {})) {
     vi.useFakeTimers()
-    const page = new HomePage(catalogue, src => src + ".jpg")
+    const page = new HomePage(catalogue)
     document.body.innerHTML = page.render(language)
     const stage = document.getElementById("hero-stage")!
     const picker = document.querySelector<HTMLSelectElement>("#hero-picker")!
@@ -45,7 +45,7 @@ describe("HomePage carousel", () => {
     player.dispatchEvent(new Event("timeupdate"))
     player.dispatchEvent(new Event("timeupdate"))
     const demo = catalogue.demos.find(demo => demo.id === "valensole")!
-    expect(preload).toHaveBeenCalledExactlyOnceWith(demo.playSrc, demo.src + ".jpg")
+    expect(preload).toHaveBeenCalledExactlyOnceWith(demo.playSrc)
     expect(load).toHaveBeenCalledOnce()
   })
 

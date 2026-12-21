@@ -137,7 +137,7 @@ class SiteBuilder {
     const readings = new DemoReadings(path => JSON.parse(readFileSync(join(this.root, "public", path), "utf8")))
     const catalogue = new DemoCatalogue(demo => readings.resolve(demo))
     this.pages = [
-      new HomePage(catalogue, src => this.coverOf(src)), new PlayerPage(), new EditorPage(), new AppPage(), new DemosPage(new DemoCards(src => this.coverOf(src), src => this.tagsOf(src)), catalogue), ...catalogue.sections.map(section => new DemoSectionPage(section, catalogue, src => this.coverOf(src), src => this.tagsOf(src))), new DocsPage(),
+      new HomePage(catalogue), new PlayerPage(), new EditorPage(), new AppPage(), new DemosPage(new DemoCards(src => this.coverOf(src), src => this.tagsOf(src)), catalogue), ...catalogue.sections.map(section => new DemoSectionPage(section, catalogue, src => this.coverOf(src), src => this.tagsOf(src))), new DocsPage(),
       // The documentation pages sit under the hub above and stay out of the navigation, which names
       // only it — see DocsSection for why they are split by question rather than by subject.
       new DocsMethodPage(), new DocsCreatePage(), new DocsCreateEventPage("interpretation"), new DocsCreateEventPage("interview"), new DocsCasePage(), new DocsFormatPage(example.trim()), new DocsFormatContextPage(), new DocsFormatTimelinePage(), new DocsFormatReadingsPage(), new DocsFormatComponentsPage(), new DocsFormatSourcesPage(), new DocsInterviewPage(), new DocsSharePage(), new DocsModulesPage(), new DocsInstallPage(), new DocsWitnessPage(),

@@ -25,7 +25,7 @@ export interface Demo {
   /** Resolved by DemoReadings when building the site. */
   readonly openEvents?: string
   readonly observerSrc?: string
-  /** A separate reading file. A portable witness reading lives in the observer file itself. */
+  /** A separate reading file. Set explicitly to feature it instead of the default witness reading. */
   readonly readingSrc?: string
   readonly title: Said<string>
   /**
@@ -223,7 +223,8 @@ export class DemoCatalogue {
         {
           id: "mont-rainier",
           src: "/demo-data/observer-arnold.json",
-          // The case, for the player: his own reading and the pelicans, solved from his two timings.
+          // Feature the analysts' nine 60 m craft. The account and other readings stay in the case.
+          readingSrc: "/demo-data/interpretation-mont-rainier-aaf.json",
           playSrc: "/demo-data/case-mont-rainier.json",
           title: { en: "Mount Rainier, 1947", fr: "Mont Rainier, 1947", es: "Monte Rainier, 1947", it: "Monte Rainier, 1947" },
           titleIsName: true,
