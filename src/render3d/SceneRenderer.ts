@@ -137,6 +137,7 @@ import { LightPollutionAround, type LightPollutionAroundJson } from "../engine/a
 import { NightSkyBrightness } from "../engine/atmosphere/NightSkyBrightness.js"
 import { LampColour } from "./LampColour.js"
 import type { CloudUniforms } from "./CloudSystem.js"
+import { DiscTransmission } from "./DiscTransmission.js"
 import { CloudField } from "./CloudSystem.js"
 import { buildLensFlare } from "./LensFlareEffect.js"
 import { PeripheralVisionPass } from "./PeripheralVisionPass.js"
@@ -360,13 +361,6 @@ const BOW_LIGHT_REFERENCE = 20
  * deck's height, so its features come out correspondingly larger and slower across the sky. */
 const CIRRUS_LAYER_HEIGHT = 2600
 
-
-/** How much of the light a fully covered patch of each deck stops. A water deck is very nearly
- * opaque — a observer under overcast sees a bright patch where the Sun is and no disc at all — while
- * an ice veil takes only a little, which is exactly why a halo can form behind one. Mirrors the two
- * decks' own alphas in the cloud shader. */
-const WATER_DECK_OPACITY = 0.97
-const ICE_DECK_OPACITY = 0.38
 /** Same threshold as BODY_HIDE_BELOW_DEG, named separately for updateCelestialLight's own use —
  * a body that isn't even rendered shouldn't be lighting anything either. */
 /** Where the Sun stands for one thing that flies: its height above the sea, metres, and the Sun's elevation over its own horizon, degrees. */
@@ -1321,6 +1315,11 @@ export class SceneRenderer {
   private solarCorona?: SolarCorona
   /** The beam's share the Moon leaves, and the Sun's disc radiance in the scene's units: what the corona is a millionth of. */
   private sunBeamFraction = 1
+  private sunThrough?: number
+  private moonThrough?: number
+  private readonly solarTransmission = new DiscTransmission()
+  private readonly lunarTransmission = new DiscTransmission()
+  private clearSunRadiance: [number, number, number] = [0, 0, 0]
   private sunDiscRadiance: [number, number, number] = [0, 0, 0]
   /** What the Moon's glow was last worked out for, so it is only worked out again when that changes. */
   private lunarDiffractionKey = ""
@@ -5484,7 +5483,8 @@ export class SceneRenderer {
       this.solarCorona = new SolarCorona((drawnRadiusDeg * Math.PI) / 180, this.eclipsedSun.cut)
       this.celestialGroup.add(this.solarCorona.object)
     }
-    this.solarCorona.show(sun, this.sunDiscRadiance)
+    // The corona is drawn behind the decks, which attenuate it during composition.
+    this.solarCorona.show(sun, this.clearSunRadiance)
   }
 
   /** The relative scale the bodies were last placed at: a body is drawn from its light in the
@@ -5888,7 +5888,9 @@ export class SceneRenderer {
     // What the clouds take out of the beam they send down again, scattered: the two-stream answer
     // for a deck of that optical depth, whose total transmission is 1 / (1 + ¾(1 − g)τ) with the
     // droplets' forward asymmetry g = 0.85, less the beam that went straight through.
-    const direct = useSun || useMoon ? this.cloudTransmission(body) : 1
+    // Integrate the same disc as the eye sees, including an opening at its rim.
+    const direct = useSun ? (this.sunThrough ?? this.cloudTransmission(body))
+      : useMoon ? (this.moonThrough ?? this.cloudTransmission(body)) : 1
     const depth = -Math.log(Math.max(direct, 1e-6))
     const scattered = Math.max(0, 1 / (1 + 0.1125 * depth) - direct)
     const diffuse: [number, number, number] = [0, 0, 0]
@@ -5906,7 +5908,7 @@ export class SceneRenderer {
       if (reaching > 0) {
         const lightIlluminance = ForwardDiffraction.illuminanceOf(lighting.magnitude) * scale
         const lightThrough = lighting === body ? through : this.air.transmittanceFromSpace(heightM, lighting.altitudeDeg)
-        const lightDirect = lighting === body ? direct : this.cloudTransmission(lighting)
+        const lightDirect = lighting === body ? direct : (this.moonThrough ?? this.cloudTransmission(lighting))
         for (let c = 0; c < 3; c++) beam[c] = lightIlluminance * lightThrough[c] * lightDirect * reaching
       }
     } else this.cloudBeam.fill(0)
@@ -9619,19 +9621,14 @@ export class SceneRenderer {
 
   /** @param waterOnly Through the water decks alone, leaving the ice out — what a corona needs. */
   private computeCloudTransmission(position: HorizontalPosition, waterOnly = false): number {
-    const direction = horizontalToCartesian(position.altitudeDeg, position.azimuthDeg, 1)
+    return this.transmissionAlong(horizontalToCartesian(position.altitudeDeg, position.azimuthDeg, 1), waterOnly)
+  }
+
+  private transmissionAlong(direction: { x: number, y: number, z: number }, waterOnly = false): number {
     if (this.layeredClouds) return this.layeredClouds.transmissionAt(direction, waterOnly)
-    let through = 1
-    const water = this.lowerCloudCover()
-    if (water > 0) {
-      through *= 1 - CloudField.alphaAt(direction, Math.abs(this.cloudLayerOffset()), water, this.cloudFieldOffset) * WATER_DECK_OPACITY
-    }
-    const ice = waterOnly ? 0 : this.weather.highCloudCover ?? 0
-    if (ice > 0) {
-      // The cirrus deck's own fibre field, where it is drawn: it drifts with the same offset as the water.
-      through *= 1 - CloudField.iceAlphaAt(direction, CIRRUS_LAYER_HEIGHT, ice, this.cloudFieldOffset) * ICE_DECK_OPACITY
-    }
-    return Math.max(0, Math.min(1, through))
+    const water = this.cloudUniforms ? CloudField.transmissionAt(direction, this.cloudUniforms, CLOUD_RADIUS) : 1
+    if (waterOnly || !this.cirrusUniforms) return water
+    return water * CloudField.transmissionAt(direction, this.cirrusUniforms, CLOUD_RADIUS * 1.04)
   }
 
   /** Places (or updates) a single self-illuminated, true-to-scale disc mesh, keyed by name so
@@ -9651,6 +9648,7 @@ export class SceneRenderer {
       this.disposeHitArea(key)
       this.disposeGlare(key)
       if (key === "sun") {
+        this.sunThrough = undefined
         this.sunVisible = false
         GlassMaterial.setDisc("sun", undefined)
       }
@@ -9659,8 +9657,11 @@ export class SceneRenderer {
     const { x, y, z } = horizontalToCartesian(position.altitudeDeg, position.azimuthDeg, BODY_PLACEMENT_RADIUS)
     // What arrives of its light: through the air above the eye and whatever cloud stands in front
     // of it (see cloudTransmission), in the scene's own relative units.
-    const through = this.cloudTransmission(position)
-    const arriving = this.arrivingIlluminance(position, magnitude, through)
+    const through = key === "sun"
+      ? this.solarTransmission.update(new Vector3(x, y, z).normalize(), visualRadius / BODY_PLACEMENT_RADIUS, ray => this.transmissionAlong(ray))
+      : this.cloudTransmission(position)
+    const clear = this.arrivingIlluminance(position, magnitude, 1)
+    const arriving = clear.map(light => light * through) as [number, number, number]
     const hue = SceneRenderer.unitLuminance(color)
     // Kept, moved and scaled, not rebuilt: the sky is restated up to once per frame, and a body
     // rebuilt at each restatement was a material disposed and compiled again each time — one
@@ -9674,16 +9675,19 @@ export class SceneRenderer {
       // The luminance of the disc is the same in an eclipse as out of it: the Moon takes away part of
       // the disc, not light from each of its points. What arrives is what the Moon left, so the disc's
       // own light is that over the share left (and the corona is a millionth of this one).
-      const fullDisc = [0, 1, 2].map(c => (hue[c] * arriving[c]) / (this.sunBeamFraction * solidAngle)) as [number, number, number]
-      this.sunDiscRadiance = fullDisc
-      const shown = fullDisc.map(light => Math.min(SceneRenderer.BRIGHTEST_RELATIVE, light))
+      this.clearSunRadiance = [0, 1, 2].map(c => (hue[c] * clear[c]) / (this.sunBeamFraction * solidAngle)) as [number, number, number]
+      this.sunDiscRadiance = this.clearSunRadiance.map(light => light * through) as [number, number, number]
+      const shown = this.sunDiscRadiance.map(light => Math.min(SceneRenderer.BRIGHTEST_RELATIVE, light))
       if (!(mesh instanceof Mesh)) {
         this.disposeMesh(mesh)
-        mesh = new Mesh(new SphereGeometry(1, 16, 16), this.eclipsedSun.material())
+        const material = this.eclipsedSun.material()
+        this.solarTransmission.apply(material)
+        mesh = new Mesh(new SphereGeometry(1, 16, 16), material)
+        mesh.renderOrder = DiscTransmission.ORDER
         this.celestialGroup.add(mesh)
         this.bodyMeshes.set(key, mesh)
       }
-      ;(mesh.material as MeshBasicMaterial).color.setRGB(shown[0], shown[1], shown[2])
+      ;(mesh.material as MeshBasicMaterial).color.setRGB(...this.clearSunRadiance)
       mesh.scale.setScalar(visualRadius)
       // Glass mirrors the disc itself, sharp, where the probe no longer has it (see refreshReflections).
       GlassMaterial.setDisc("sun", { direction: [x / BODY_PLACEMENT_RADIUS, y / BODY_PLACEMENT_RADIUS, z / BODY_PLACEMENT_RADIUS],
@@ -9708,7 +9712,8 @@ export class SceneRenderer {
       // eye's minute (see PointSources, which divides by the latter). Drawn as a point, Ikeya-Seki's
       // head was a lamp at the end of its tail.
       const extended = key.startsWith("comet:") ? this.pointToPixel() : 1
-      colours.setXYZ(0, hue[0] * arriving[0] * extended, hue[1] * arriving[1] * extended, hue[2] * arriving[2] * extended)
+      // Like stars, points are drawn behind the decks or under PointLayerPass's cloud mask.
+      colours.setXYZ(0, hue[0] * clear[0] * extended, hue[1] * clear[1] * extended, hue[2] * clear[2] * extended)
       colours.needsUpdate = true
     }
     mesh.position.set(x, y, z)
@@ -9718,10 +9723,9 @@ export class SceneRenderer {
     // opacity is a fixed function of real magnitude, so calling it for "sun" too would put a
     // second, differently-derived halo on top of the veil that already has the Sun's photometry in
     // it. Every other tracked body (Moon, Venus, ...) still gets the ordinary sprite halo.
-    // The glare goes with the light that causes it: a magnitude of cloud is a magnitude less dazzle.
-    // Adding 2.5·log10 rather than scaling the colour, because that is what the halo's own strength
-    // function is written in terms of.
+    // Glare follows the transmitted illuminance, even when the displayed disc clips.
     if (key === "sun") {
+      this.sunThrough = through
       this.sunArriving = arriving
     }
     // A planet, a comet's head, a nova: points, whose veil is held over the point's own image.
@@ -9762,6 +9766,7 @@ export class SceneRenderer {
       this.bodyMeshes.delete(key)
       this.disposeHitArea(key)
       this.disposeGlare(key)
+      this.moonThrough = undefined
       this.moonDisc = undefined
       GlassMaterial.setDisc("moon", undefined)
       return
@@ -9769,14 +9774,16 @@ export class SceneRenderer {
     const { x, y, z } = horizontalToCartesian(position.altitudeDeg, position.azimuthDeg, BODY_PLACEMENT_RADIUS)
     // Resolved like the Sun's: what arrives of its light over the solid angle of its LIT part, which
     // is what its magnitude already counts, is the luminance of that part.
-    const through = this.cloudTransmission(position)
-    const arriving = this.arrivingIlluminance(position, position.magnitude, through)
     // Its own size on the day: a disc 14 % wider at perigee than at apogee, with the same light over it
     // spread on that much more sky (the magnitude it is drawn from already counts the distance).
     const radiusDeg = position.radiusDeg ?? LunarDisc.MEAN_RADIUS_DEG
     const radius = BODY_PLACEMENT_RADIUS * Math.tan(radiusDeg * DEG_TO_RAD)
     const lit = Math.max(clamp(position.phase.illuminatedFraction, 0, 1), 0.01) * Math.PI * (radius / BODY_PLACEMENT_RADIUS) ** 2
-    const tintColor = new Color(...arriving.map(value => Math.min(SceneRenderer.BRIGHTEST_RELATIVE, value / lit)) as [number, number, number])
+    const through = this.lunarTransmission.update(new Vector3(x, y, z).normalize(), radius / BODY_PLACEMENT_RADIUS, ray => this.transmissionAlong(ray))
+    this.moonThrough = through
+    const clear = this.arrivingIlluminance(position, position.magnitude, 1)
+    const arriving = clear.map(light => light * through) as [number, number, number]
+    const tintColor = new Color(clear[0] / lit, clear[1] / lit, clear[2] / lit)
     // Glass mirrors it from here, the probe leaving it out (see refreshReflections): its light over its whole disc.
     const wholeDisc = Math.PI * (radius / BODY_PLACEMENT_RADIUS) ** 2
     GlassMaterial.setDisc("moon", { direction: [x / BODY_PLACEMENT_RADIUS, y / BODY_PLACEMENT_RADIUS, z / BODY_PLACEMENT_RADIUS],
@@ -9792,6 +9799,8 @@ export class SceneRenderer {
       // is still there over the Moon's dark part. An opaque disc cut a black hole in a bright dusk sky
       // where a thin crescent (a sliver a fraction of a pixel wide) left only its dark side to be seen.
       sprite = new Sprite(new SpriteMaterial({ map: createMoonPhaseTexture(position.phase), color: tintColor, fog: false, blending: AdditiveBlending, depthWrite: false }))
+      this.lunarTransmission.apply(sprite.material)
+      sprite.renderOrder = DiscTransmission.ORDER
       sprite.userData.phaseKey = phaseKey
       this.celestialGroup.add(sprite)
       this.bodyMeshes.set(key, sprite)
@@ -9886,7 +9895,8 @@ export class SceneRenderer {
     // Updated in place rather than disposed and rebuilt: this runs on every astronomy tick.
     let veil = this.glareSprites.get(key)
     if (!veil) {
-      veil = new Veil(`veil:${key}`)
+      // Veiling glare is produced in the eye from the light already transmitted.
+      veil = new Veil(`veil:${key}`, 20)
       this.celestialGroup.add(veil.mesh)
       this.glareSprites.set(key, veil)
     }

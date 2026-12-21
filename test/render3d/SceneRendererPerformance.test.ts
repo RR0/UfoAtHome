@@ -16,7 +16,7 @@ const SceneRendererTesting = SceneRenderer as unknown as { onlyMoved(previous: u
 // Exercise the CPU scene updates without constructing a WebGL context.
 function renderer() {
   return Object.assign(Object.create(SceneRenderer.prototype), {
-    instrument: Instruments.default, objective: false,
+    instrument: Instruments.default, objective: false, terrainProviders: {},
     cloudRendering: "surface", weather: { cloudCover: 0.3, cloudDarkness: 0.2, highCloudCover: 0.1 },
     observerElevationM: 0, cloudFieldOffset: new Vector3(), celestialGroup: new Group(),
     camera: new PerspectiveCamera(), scene: new Group(), decorGroups: new Map(), lampNudges: new Map(), decorPresence: new Map(), decorSunlight: new Map(), pendingTrafficModels: new Map(), skyEventLayers: new Map(), sceneSunBeam: [0, 0, 0], groundRadius: 1000,
@@ -332,6 +332,10 @@ describe("scene playback resource reuse", () => {
     expect(dispose).not.toHaveBeenCalled()
     expect(r.cloudUniforms.coverage.value).toBeCloseTo(0.359)
     expect(r.cirrusUniforms.coverage.value).toBeCloseTo(0.159)
+    r.weather.cloudCover = 1
+    r.buildClouds()
+    expect(r.cloudMesh).toBe(cloud)
+    expect(r.computeCloudTransmission({ altitudeDeg: 90, azimuthDeg: 0 })).toBe(0)
     r.weather.cloudCover = 0
     r.weather.highCloudCover = 0
     r.buildClouds()

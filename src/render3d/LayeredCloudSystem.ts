@@ -277,8 +277,8 @@ export class LayeredCloudSystem {
     for (const deck of this.decks.values()) {
       if (waterOnly && deck.layer.type === "cirrus") continue
       if (deck.volume) through *= deck.volume.transmissionAt(direction)
-      else if (deck.uniforms) through *= 1 - (deck.layer.type === "cirrus" ? CloudField.iceAlphaAt : CloudField.alphaAt)(direction,
-        deck.uniforms.layerHeight.value, deck.layer.coverage, deck.uniforms.fieldOffset.value) * (deck.layer.type === "cirrus" ? 0.2 : 0.95)
+      else if (deck.uniforms) through *= CloudField.transmissionAt(direction, deck.uniforms, this.radius)
+      if (through === 0) break
     }
     return through
   }

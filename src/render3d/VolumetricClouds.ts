@@ -7,6 +7,11 @@ import { LightPollutionAround } from "../engine/atmosphere/LightPollutionAround.
 
 export const CLOUD_EARTH_RADIUS_M = 6371000
 const NOISE_SIZE = 64
+const EXTINCTION_PER_M = 0.03
+const DIRECT_SAMPLES = 48
+// At this optical depth even the direct solar beam (~1.6e9 cd/m²) contributes less
+// than 0.00003 cd/m². Accumulate depth, with a single exponential at the end.
+const DIRECT_DEPTH_LIMIT = 32
 /** How many of a layer's own individual clouds its field can be carved around — a uniform array's
  * size, fixed at compile time. */
 export const MAX_HOLES = 8
@@ -223,7 +228,7 @@ const float R = 6371000.0;
 // kilometre (their liquid water, 0.2 to 0.4 g/m3 in drops of 10 micrometres across: 3 LWC / 2 rho r), which is what makes a cumulus a thing
 // with a surface: its edge is crossed in tens of metres. At the 6 per kilometre this was drawn with, an edge faded over half a kilometre and
 // every cloud was a wad of cotton wool.
-const float EXTINCTION = 0.03;
+const float EXTINCTION = ${EXTINCTION_PER_M};
 // The slice of the noise the weather (where cloud is) is read from — one for every seed, because
 // each slice of the small texture has a distribution of its own and the threshold below is fitted
 // to this one; a seed shifts the pattern sideways (seedOffset.xz) and picks the billows' slice.
@@ -709,10 +714,16 @@ void main() {
     radiance += transmission * opacity * clearAir * lit;
     kept += transmission * opacity * clearAir;
     transmission *= 1.0 - opacity;
-    // What is left past here is taken as cloud, all of it: a ray that stopped with 1.5% of the sky still behind it showed a star of
-    // magnitude 0 at +4.6 through an overcast, which no overcast lets through.
-    if (transmission < 0.015) { radiance /= 1.0 - transmission; kept /= 1.0 - transmission; break; }
+    // This pass shades the diffuse sky. Resolved sources integrate their own direct
+    // transmission, independently of this much earlier stopping point.
+    if (transmission < 0.015) break;
   }
+  // Fade the last unresolved background into the deck continuously. A hard switch
+  // to full cover here used to make even the diffuse sky jump by 1.5%.
+  float tail = 1.0 - smoothstep(0.015, 0.03, transmission);
+  float normalization = 1.0 + tail * transmission / max(1.0 - transmission, 0.97);
+  radiance *= normalization;
+  kept *= normalization;
   float alpha = kept;
   // Into the deck's small picture (see CloudPicture), the light times its cover: what a picture read between its pixels must hold, for the
   // edge of a cloud not to be mixed with the black of the clear sky beside it.
@@ -903,13 +914,13 @@ float transmissionAt(vec3 dir, float distanceM) {
   start = localInterval.x; end = localInterval.y;
   end = min(end, distanceM);
   if (end <= start) return 1.0;
-  float ds = (end - start) / 48.0;
-  float transmission = 1.0;
-  for (int i = 0; i < 48; i++) {
-    transmission *= exp(-densityAt(dir * (start + (float(i) + 0.5) * ds)) * ds * EXTINCTION);
-    if (transmission < 0.015) return 0.0;
+  float ds = (end - start) / ${DIRECT_SAMPLES}.0;
+  float tau = 0.0;
+  for (int i = 0; i < ${DIRECT_SAMPLES}; i++) {
+    tau += densityAt(dir * (start + (float(i) + 0.5) * ds)) * ds * EXTINCTION;
+    if (tau >= ${DIRECT_DEPTH_LIMIT}.0) return 0.0;
   }
-  return transmission;
+  return exp(-tau);
 }`
   const names = /\b(noiseMap|sunDir|sunColor|ambientColor|skyRadiance|offsetM|seedOffset|localCenter|localSize|localRotation|lens|lensPlates|evolution|thinness|baseM|thicknessM|seaM|eyeM|coverage|sizeM|density|darkness|flatness|SLICE|EXTINCTION|LENS_DENSITY|CARVE|CARVE_FINE|CARVE_MOST|DETAIL_MEAN|FAR_GAP_MEAN|FAR_GAP_SEEN|VEIL_REACH|VEIL_DENSITY|GATHERING|detailMap|MAX_HOLES|holeCount|holeCenter|holeSize|holeRotation|R|roots|altitude|coverageThreshold|localCoords|ellipsoidRadius|clipLocal|densityAt|transmissionAt)\b/g
   return (definitions + body).replace(names, name => prefix + name)
@@ -920,7 +931,7 @@ float transmissionAt(vec3 dir, float distanceM) {
  */
 export class VolumetricCloudLayer {
   /** The shader's EXTINCTION, LENS_DENSITY and CLOUD_ASYMMETRY. */
-  static readonly EXTINCTION = 0.03
+  static readonly EXTINCTION = EXTINCTION_PER_M
   static readonly LENS_DENSITY = 0.2
   static readonly DETAIL_MEAN = 0.485
   /** Between which angles of the gap from one cloud to the next, in radians, a deck's field becomes its mean cover (the shader's). */
@@ -1263,6 +1274,7 @@ export class VolumetricCloudLayer {
 
   transmissionAt(direction: { x: number; y: number; z: number }, distanceM = Infinity): number {
     const u = this.uniforms
+    if (!u.density.value || (!u.coverage.value && !u.localSize.value.x)) return 1
     const interval = cloudRayInterval(direction.y, u.eyeM.value, u.baseM.value, u.thicknessM.value, u.seaM.value)
     if (!interval) return 1
     let [start, far] = interval
@@ -1278,15 +1290,14 @@ export class VolumetricCloudLayer {
     }
     const end = Math.min(far, distanceM)
     if (end <= start) return 1
-    const ds = (end - start) / 48
-    let transmission = 1
-    for (let i = 0; i < 48; i++) {
+    const ds = (end - start) / DIRECT_SAMPLES
+    let tau = 0
+    for (let i = 0; i < DIRECT_SAMPLES; i++) {
       const d = start + (i + 0.5) * ds
-      transmission *= Math.exp(-this.densityAt({ x: direction.x * d, y: direction.y * d, z: direction.z * d }) * ds * VolumetricCloudLayer.EXTINCTION)
-      // As the drawn deck: past this, all cloud.
-      if (transmission < 0.015) return 0
+      tau += this.densityAt({ x: direction.x * d, y: direction.y * d, z: direction.z * d }) * ds * EXTINCTION_PER_M
+      if (tau >= DIRECT_DEPTH_LIMIT) return 0
     }
-    return transmission
+    return Math.exp(-tau)
   }
 
   dispose(): void {

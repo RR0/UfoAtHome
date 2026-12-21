@@ -77,7 +77,8 @@ export class SatelliteField {
       const brightness = magnitudeToBrightness(magnitude, magnitudeLimit)
       const tier = starBrightnessTierIndex(brightness)
       const { x, y, z } = horizontalToCartesian(satellite.position.altitudeDeg, satellite.position.azimuthDeg, this.radius)
-      const [r, g, b] = light(satellite.position, magnitude)
+      // The point itself is covered by the deck (or the point pass mask) exactly once.
+      const [r, g, b] = light(satellite.position, satellite.magnitude)
       // Its own scintillation, from its catalogue number: it keeps twinkling its own way as it moves.
       byTier[tier].push({ x, y, z, r, g, b, seed: (satellite.norad * 0.6180339887) % 1 })
       this.drawn.push({ satellite, direction: new Vector3(x, y, z).normalize() })

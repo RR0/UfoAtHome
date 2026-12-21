@@ -63,8 +63,13 @@ void main() {
  * fields that merely looked alike would put the gaps in the halo somewhere the cirrus is not.
  */
 export const CLOUD_NOISE_GLSL = `vec3 hash3(vec3 p) {
-  p = vec3(dot(p, vec3(127.1, 311.7, 74.7)), dot(p, vec3(269.5, 183.3, 246.1)), dot(p, vec3(113.5, 271.9, 124.6)));
-  return fract(sin(p) * 43758.5453) * 2.0 - 1.0;
+  // The gradients must agree with CloudField even at a distant, wind-shifted
+  // cell. Small differences in sin(dot(p,...)) used to change entire clouds.
+  highp uvec3 cell = uvec3(ivec3(p));
+  highp uint h = cell.x * 374761393u + cell.y * 668265263u + cell.z * 2246822519u + 3266489917u;
+  h = (h ^ (h >> 13u)) * 1274126177u;
+  h ^= h >> 16u;
+  return vec3(uvec3(h, h >> 10u, h >> 20u) & 1023u) / 511.5 - 1.0;
 }
 float noise3D(vec3 p) {
   vec3 i = floor(p);
@@ -193,6 +198,7 @@ vec3 deckPlace(vec3 dir, float layerHeight) {
  * the fray. Spreads fitted on the sky the deck COVERS, over eight skies: a field this broad has
  * tails wider than a logistic's. */
 export const ICE_VEIL_MEAN = 0.5
+const ICE_OPACITY = 0.38
 export const ICE_VEIL_SD = 0.08
 export const ICE_FRAYED_SD = 0.055
 /** Half the width of the ramp a deck's edge is drawn across, in shape units: the water deck's, and
@@ -440,7 +446,7 @@ void main() {
   // THROUGH — that is the entire reason it can make a halo at all — so an ice deck is held down to
   // a fraction of the opacity a water deck reaches, however completely it covers.
   // Within the veil, thinner towards its edges (see cirrusThicknessOf).
-  alpha *= mix(1.0, 0.38 * cirrusThicknessOf(field, threshold, coverage), fibrous);
+  alpha *= mix(1.0, ${ICE_OPACITY} * cirrusThicknessOf(field, threshold, coverage), fibrous);
   alpha = 1.0 - pow(max(0.0, 1.0 - alpha), opticalDensity);
 
   // THE ICE DISPLAY, where this deck carries one: read off the very veil just worked out, where
@@ -457,10 +463,7 @@ void main() {
   }
   // Where the veil is too thin to draw, the display may still be there: the deck then adds its
   // light alone.
-  if (alpha < 0.02) {
-    if (!haloHere) discard;
-    alpha = 0.0;
-  }
+  if (alpha <= 0.0 && !haloHere) discard;
 
   float diff = dot(dir, L) * 0.5 + 0.5;
   float sunGlow = pow(max(dot(dir, L), 0.0), 6.0) * 0.6; // diffuse bright patch toward the sun, like light through an overcast layer
@@ -565,19 +568,11 @@ export class CloudField {
   private static readonly GAIN = 0.55
   private static readonly LACUNARITY = 2.03
 
-  private static fract(value: number): number {
-    return value - Math.floor(value)
-  }
-
   private static hash3(x: number, y: number, z: number): [number, number, number] {
-    const dx = x * 127.1 + y * 311.7 + z * 74.7
-    const dy = x * 269.5 + y * 183.3 + z * 246.1
-    const dz = x * 113.5 + y * 271.9 + z * 124.6
-    return [
-      CloudField.fract(Math.sin(dx) * 43758.5453) * 2 - 1,
-      CloudField.fract(Math.sin(dy) * 43758.5453) * 2 - 1,
-      CloudField.fract(Math.sin(dz) * 43758.5453) * 2 - 1
-    ]
+    let h = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(z, 2246822519) + 3266489917
+    h = Math.imul(h ^ (h >>> 13), 1274126177)
+    h ^= h >>> 16
+    return [(h & 1023) / 511.5 - 1, ((h >>> 10) & 1023) / 511.5 - 1, ((h >>> 20) & 1023) / 511.5 - 1]
   }
 
   private static noise3D(x: number, y: number, z: number): number {
@@ -628,7 +623,7 @@ export class CloudField {
     const fx = x - ix
     const fy = y - iy
     const fz = z - iz
-    let minDist = Infinity
+    let minDist = 1
     for (let nx = -1; nx <= 1; nx++) {
       for (let ny = -1; ny <= 1; ny++) {
         for (let nz = -1; nz <= 1; nz++) {
@@ -671,6 +666,31 @@ export class CloudField {
     const threshold = CloudField.thresholdFor(coverage, ICE_VEIL_MEAN, spread)
     const ramp = WATER_RAMP * spread / WATER_FIELD_SD
     return CloudField.smoothstep(threshold - ramp, threshold + ramp, CloudField.iceVeilAt(direction, layerHeight, coverage, fieldOffset))
+  }
+
+  /** Direct beam through the same surface the shader draws, at a single ray
+   * (no screen-space filtering). Density scales optical depth, not opacity. */
+  static transmissionAt(direction: { x: number; y: number; z: number }, u: CloudUniforms, radius: number): number {
+    const coverage = u.coverage.value
+    const density = u.opticalDensity.value
+    const up = u.uBelowM.value > 0 ? -direction.y : direction.y
+    if (coverage <= 0 || density <= 0 || up < -u.rimDrop.value / radius) return 1
+    const height = u.layerHeight.value
+    const offset = u.fieldOffset.value
+    const ray = up < 0 ? { ...direction, y: 0 } : direction
+    let opacity: number
+    if (u.fibrous.value === 1) {
+      const veil = CloudField.iceVeilAt(ray, height, coverage, offset)
+      const spread = CloudField.iceSpreadOf(coverage)
+      const threshold = CloudField.thresholdFor(coverage, ICE_VEIL_MEAN, spread)
+      const ramp = WATER_RAMP * spread / WATER_FIELD_SD
+      const presence = CloudField.smoothstep(threshold - ramp, threshold + ramp, veil)
+      const thickness = 0.5 + 0.5 * CloudField.smoothstep(threshold, threshold + 3 * spread, veil)
+      opacity = presence * thickness * ICE_OPACITY
+    } else {
+      opacity = CloudField.alphaAt(ray, height, coverage, offset)
+    }
+    return Math.max(0, 1 - opacity) ** density
   }
 
   /** The shader's cirrusFrayOf. */

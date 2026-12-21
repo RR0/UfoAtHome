@@ -20,7 +20,10 @@ describe("SatelliteField", () => {
 
   it("still hides a bright one behind thick cloud, and dims one behind thin cloud", () => {
     const field = new SatelliteField(1000)
-    field.set([at(1, 2), at(2, 4)], 6, position => (position.azimuthDeg === 121 ? 0 : 0.5), light)
+    const beam = vi.fn(light)
+    field.set([at(1, 2), at(2, 4)], 6, position => (position.azimuthDeg === 121 ? 0 : 0.5), beam)
+    // Its point is still going to be composited behind the deck.
+    expect(beam).toHaveBeenCalledWith(at(2, 4).position, 4)
     expect(field.count).toBe(1)
   })
 })

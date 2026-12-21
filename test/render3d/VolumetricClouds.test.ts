@@ -29,6 +29,19 @@ describe("curved cloud shell", () => {
     deck.dispose()
   })
 
+  it("integrates Beer transmission on both sides of 1.5% and through much thicker columns", () => {
+    const cloud = new VolumetricCloudLayer(texture, 700)
+    cloud.update(layer, 2)
+    const up = new Vector3(0, 1, 0)
+    for (const transmission of [1, 0.016, 0.015, 0.014, 0.001, 1e-8, 1e-12]) {
+      const density = -Math.log(transmission) / (layer.thicknessM * VolumetricCloudLayer.EXTINCTION)
+      cloud.densityAt = () => density
+      expect(cloud.transmissionAt(up) / transmission).toBeCloseTo(1, 9)
+      expect(cloud.transmissionAt(up, layer.baseM - 2 + layer.thicknessM / 2) / Math.sqrt(transmission)).toBeCloseTo(1, 9)
+    }
+    cloud.dispose()
+  })
+
   it("intersects the base and top vertically", () => {
     const [near, far] = cloudRayInterval(1, 2, 1500, 800)!
     expect(near).toBeCloseTo(1498)
@@ -338,10 +351,10 @@ describe("lit from below by a beam", () => {
 })
 
 describe("an overcast at night", () => {
-  it("lets no star through: a ray stopped by the cloud is all cloud past there", () => {
+  it("attenuates a star by more than 22 magnitudes through thick overcast", () => {
     const volume = new VolumetricCloudLayer(texture, 20000)
     volume.update({ id: "overcast", type: "stratocumulus", baseM: 900, thicknessM: 800, coverage: 1, sizeM: 1200, density: 2 }, 1.6)
-    expect(volume.transmissionAt({ x: 0, y: 1, z: 0 })).toBe(0)
+    expect(volume.transmissionAt({ x: 0, y: 1, z: 0 })).toBeLessThan(10 ** (-0.4 * 22))
     volume.dispose()
   })
 
