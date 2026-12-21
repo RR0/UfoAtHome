@@ -2933,6 +2933,16 @@ describe("SightingEditorElement export of a recording that names somebody", () =
     clickSpy.mockRestore()
   })
 
+  it("resets the playback option on a new recording and treats the checkbox as a save setting", async () => {
+    const element = await mount()
+    const playback = shadowOf(element).querySelector<HTMLInputElement>("#export-playback")!
+    playback.click()
+    expect(playback.checked).toBe(true)
+    expect(element.edited).toBe(false)
+    element.sightingData = { version: 5, timeline: { keyframes: [] } }
+    expect(playback.checked).toBe(false)
+  })
+
   it("preserves the playback export choice through identity confirmation and keeps edits unsaved", async () => {
     const { element, downloads, clickSpy } = await mountAndWatchDownloads()
     try {
@@ -2940,9 +2950,15 @@ describe("SightingEditorElement export of a recording that names somebody", () =
       const lastName = shadowOf(element).getElementById("observerLastName") as HTMLInputElement
       lastName.value = "Zamora"
       lastName.dispatchEvent(new Event("input"))
-      button(element, "export-playback").click()
+      const playback = shadowOf(element).querySelector<HTMLInputElement>("#export-playback")!
+      expect(playback.type).toBe("checkbox")
+      expect(playback.checked).toBe(false)
+      playback.click()
+      expect(downloads).toEqual([])
+      button(element, "export").click()
       expect(downloads).toEqual([])
       button(element, "identity-ask-keep").click()
+      expect(playback.checked).toBe(false)
       expect(downloads[0]).toMatch(/\.playback\.json$/)
       expect(element.dirty).toBe(true)
       button(element, "export").click()

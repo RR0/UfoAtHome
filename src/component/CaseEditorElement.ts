@@ -121,6 +121,9 @@ const TEMPLATE = `
   dialog label { display: flex; align-items: center; gap: .5em; margin: .4em 0; }
   dialog label > span { flex: 0 0 9em; }
   dialog label.check > span { flex: 1 1 auto; }
+  #fields-export label:has(input:disabled) { color: var(--ink-dim); }
+  #export-playback-hint { margin: .4em 0; max-width: 32em; color: var(--ink-dim); font-size: .9em; }
+  #fields-export:not(:has(#export-playback:checked)) #export-playback-hint { display: none; }
   .row.header { justify-content: space-between; }
   /* A dot after what it speaks of — the case's title, the recording's last tab. It takes its room whether it shows or not, so that
      it comes and goes without moving anything. */
@@ -411,11 +414,12 @@ const TEMPLATE = `
     </div>
     <div id="fields-export">
       <label class="check"><input id="export-recordings" type="checkbox" checked/> <span id="label-export-recordings"></span></label>
+      <label class="check"><input id="export-playback" type="checkbox" aria-describedby="export-playback-hint"/> <span id="label-export-playback"></span></label>
+      <p id="export-playback-hint"></p>
     </div>
     <div class="actions">
       <button id="cancel" type="button" class="pill-btn"></button>
       <button id="ok" type="submit" value="ok" class="pill-btn primary"></button>
-      <button id="export-playback" type="button" class="pill-btn" hidden></button>
     </div>
   </form>
 </dialog>
@@ -632,9 +636,10 @@ export class CaseEditorElement extends HTMLElement {
     this.byId("kind").addEventListener("change", () => this.syncSourceFields())
     this.input("author").addEventListener("input", () => this.syncReadingDate())
     this.byId("of").addEventListener("change", () => this.syncSourceFields())
-    this.byId("export-playback").addEventListener("click", () => void this.submitDialog("playback"))
     this.input("export-recordings").addEventListener("change", () => {
-      this.byId("export-playback").hidden = this.dialogMode !== "export" || !this.input("export-recordings").checked
+      const playback = this.input("export-playback")
+      playback.disabled = !this.input("export-recordings").checked
+      if (playback.disabled) playback.checked = false
       if (this.dialogMode !== "leave") return
       const note = this.byId("dialog-message")
       note.textContent = this.messages.caseOnlyOnExit
@@ -854,8 +859,8 @@ export class CaseEditorElement extends HTMLElement {
     }
     text("export", m.exportButton)
     if (this.editorMessages) {
-      text("export-playback", this.editorMessages.exportPlayback)
-      this.byId("export-playback").title = this.editorMessages.exportPlaybackHint
+      text("label-export-playback", this.editorMessages.exportPlayback)
+      text("export-playback-hint", this.editorMessages.exportPlaybackHint)
     }
     text("label-export-recordings", m.exportAlso)
     text("label-title", m.titleField)
@@ -2773,7 +2778,6 @@ export class CaseEditorElement extends HTMLElement {
     this.showError(undefined)
     this.byId("fields-add").hidden = mode !== "add"
     this.byId("fields-export").hidden = mode !== "export" && mode !== "leave"
-    this.byId("export-playback").hidden = mode !== "export"
     this.byId("cancel").textContent = mode === "leave" ? this.messages.quit : this.messages.cancel
     this.byId("ok").toggleAttribute("autofocus", mode === "leave")
     this.byId("ok").hidden = false
@@ -2901,6 +2905,11 @@ export class CaseEditorElement extends HTMLElement {
     if (!this.session) return
     if (this.dialog.open && this.dialogMode === "leave") return
     this.input("export-recordings").checked = true
+    const playback = this.input("export-playback")
+    playback.checked = false
+    playback.disabled = false
+    // Saving before navigating away must preserve the full surveys.
+    playback.closest("label")!.hidden = mode === "leave"
     const title = mode === "leave" ? this.messages.saveBeforeLeaving : this.messages.exportTitle
     this.openDialog(mode, title, undefined, this.messages.exportButton, anchor)
   }
@@ -2931,7 +2940,7 @@ export class CaseEditorElement extends HTMLElement {
     proceed?.()
   }
 
-  private async submitDialog(mode: ExportMode = "editable"): Promise<void> {
+  private async submitDialog(): Promise<void> {
     switch (this.dialogMode) {
       case "delete":
         this.closeDialog()
@@ -2946,11 +2955,12 @@ export class CaseEditorElement extends HTMLElement {
         const save = this.byId("ok") as HTMLButtonElement
         if (save.disabled) return
         const cancel = this.byId("cancel") as HTMLButtonElement
-        const playback = this.byId("export-playback") as HTMLButtonElement
-        save.disabled = playback.disabled = true
-        cancel.disabled = true
+        const recordings = this.input("export-recordings")
+        const playback = this.input("export-playback")
+        const optimize = this.dialogMode === "export" && recordings.checked && playback.checked
+        save.disabled = cancel.disabled = recordings.disabled = playback.disabled = true
         try {
-          const saved = await this.exportCase(this.input("export-recordings").checked, mode)
+          const saved = await this.exportCase(recordings.checked, optimize ? "playback" : "editable")
           // Escape or the close button may have cancelled navigation during the download.
           if (!this.dialog.open || this.pendingLoad !== proceed) return
           if (!saved) this.showError(this.messages.loadFailed)
@@ -2959,8 +2969,8 @@ export class CaseEditorElement extends HTMLElement {
         } catch {
           if (this.dialog.open && this.pendingLoad === proceed) this.showError(this.messages.saveFailed)
         } finally {
-          save.disabled = playback.disabled = false
-          cancel.disabled = false
+          save.disabled = cancel.disabled = recordings.disabled = false
+          playback.disabled = !recordings.checked
         }
         return
       }

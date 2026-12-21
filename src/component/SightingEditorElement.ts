@@ -573,7 +573,7 @@ export class SightingEditorElement extends HTMLElement {
   /** The duration, exact or as stated: its number always holds the length the simulation is played at. */
   private readonly durationElement: DurationInputElement
   private readonly exportButton: HTMLButtonElement
-  private readonly playbackExportButton: HTMLButtonElement
+  private readonly optimizePlaybackInput: HTMLInputElement
   private readonly exportKmlButton: HTMLButtonElement
   private readonly exportGeoJsonButton: HTMLButtonElement
   /** The header's own Save: the same export as the File section's, the one way to keep what was done. */
@@ -1565,7 +1565,7 @@ export class SightingEditorElement extends HTMLElement {
     this.durationElement = this.shadow.querySelector<DurationInputElement>(DURATION_INPUT_ELEMENT_NAME)!
     this.durationInput = this.durationElement.input
     this.exportButton = this.shadow.getElementById("export") as HTMLButtonElement
-    this.playbackExportButton = this.shadow.getElementById("export-playback") as HTMLButtonElement
+    this.optimizePlaybackInput = this.shadow.getElementById("export-playback") as HTMLInputElement
     this.exportKmlButton = this.shadow.getElementById("export-kml") as HTMLButtonElement
     this.exportGeoJsonButton = this.shadow.getElementById("export-geojson") as HTMLButtonElement
     this.saveButton = this.shadow.getElementById("save") as HTMLButtonElement
@@ -2265,7 +2265,6 @@ export class SightingEditorElement extends HTMLElement {
     this.recordButton.addEventListener("click", () => this.toggleRecording())
     this.deleteShapeButton.addEventListener("click", () => this.deleteShape())
     this.exportButton.addEventListener("click", () => this.exportJson())
-    this.playbackExportButton.addEventListener("click", () => this.exportJson("playback"))
     this.exportKmlButton.addEventListener("click", () => void this.exportFigures("kml"))
     this.exportGeoJsonButton.addEventListener("click", () => void this.exportFigures("geojson"))
     this.saveButton.addEventListener("click", () => this.exportJson())
@@ -2928,7 +2927,10 @@ export class SightingEditorElement extends HTMLElement {
     // keyframed track.
     // Another recording given is not an edit of this one: what came before it is not its past, and Undo must not give it back (which is
     // what it did in a case, from one reading to the one opened before it). The text applied and a draft patched are edits.
-    if (!this.applyingFileText && !this.patchingDraft) this.resetHistory()
+    if (!this.applyingFileText && !this.patchingDraft) {
+      this.optimizePlaybackInput.checked = false
+      this.resetHistory()
+    }
     this.markClean()
     // A recording just opened: its first assessment chooses the section to show, as long as the author has not chosen one
     // (see openMostLackingGroup).
@@ -3050,8 +3052,8 @@ export class SightingEditorElement extends HTMLElement {
    */
   private savedFileText?: string
 
-  private readonly touch = (): void => {
-    this.touched = true
+  private readonly touch = (event?: Event): void => {
+    if (event?.target !== this.optimizePlaybackInput) this.touched = true
   }
 
   /**
@@ -3162,7 +3164,8 @@ export class SightingEditorElement extends HTMLElement {
   /** Downloads the current recording as a standalone SightingRecordingJson file — a plain
    * Blob-and-anchor download, no server round-trip needed. Named from the observer reference
    * when known (e.g. "chiles-sighting.json"), falling back to a generic name otherwise. */
-  private exportJson(mode: ExportMode = "editable"): void {
+  private exportJson(): void {
+    const mode: ExportMode = this.optimizePlaybackInput.checked ? "playback" : "editable"
     // Not written while it would be read back as something else: an event about nothing, an id of two things.
     const refused = this.shadow.getElementById("save-refused") as HTMLElement
     const issues = RecordingActors.issues(this.ufoElement.sighting)
@@ -3255,7 +3258,7 @@ export class SightingEditorElement extends HTMLElement {
     let annexes = new Map<string, Uint8Array>()
     // At once when there is nothing to take or to carry: a recording with no place stands on no ground.
     if (this.snapshotsPanel.hasWork() || this.surroundings.pendingWoodland) {
-      this.exportButton.disabled = this.playbackExportButton.disabled = true
+      this.exportButton.disabled = this.optimizePlaybackInput.disabled = true
       try {
         if (this.surroundings.pendingWoodland) await this.surroundings.pendingWoodland
         annexes = await this.snapshotsPanel.prepare(base)
@@ -3264,7 +3267,7 @@ export class SightingEditorElement extends HTMLElement {
         this.showFileNote(error.message, "error")
         return
       } finally {
-        this.exportButton.disabled = this.playbackExportButton.disabled = false
+        this.exportButton.disabled = this.optimizePlaybackInput.disabled = false
       }
     }
     const json = this.sightingData
@@ -3302,7 +3305,9 @@ export class SightingEditorElement extends HTMLElement {
       const message = mode === "playback" ? this.messages.playbackExported : this.messages.snapshotExported
       this.showFileNote(message.replaceAll("{count}", String(annexes.size)).replaceAll("{size}", SnapshotsPanel.size(zip.length)))
     }
-    if (mode === "editable") this.markClean()
+    // A playback copy applies to this download only. Keep the full project marked as unsaved.
+    if (mode === "playback") this.optimizePlaybackInput.checked = false
+    else this.markClean()
   }
 
   /**
@@ -13948,8 +13953,8 @@ export class SightingEditorElement extends HTMLElement {
     this.contextSendToBackButton.textContent = messages.sendToBack
     this.contextDeleteButton.textContent = messages.contextMenuDelete
     this.exportButton.textContent = messages.export
-    this.playbackExportButton.textContent = messages.exportPlayback
-    this.playbackExportButton.title = messages.exportPlaybackHint
+    this.shadow.getElementById("label-export-playback")!.textContent = messages.exportPlayback
+    this.shadow.getElementById("export-playback-hint")!.textContent = messages.exportPlaybackHint
     this.exportKmlButton.textContent = messages.exportKml
     this.exportKmlButton.title = messages.exportKmlHint
     this.exportGeoJsonButton.textContent = messages.exportGeoJson
