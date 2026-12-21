@@ -282,29 +282,36 @@ vec3 localCoords(vec3 p, float alt, vec3 center, vec3 size, float rotation) {
 float ellipsoidRadius(vec3 p, float alt, vec3 center, vec3 size, float rotation) {
   return length(localCoords(p, alt, center, size, rotation));
 }
-vec2 roots(float dy, float height) {
-  float b = (R + eyeM) * dy;
-  float c = (eyeM - height) * (2.0 * R + eyeM + height);
+vec2 rootsFrom(float dy, float height, float along, float radiusSquared) {
+  float b = (R + eyeM) * dy + along;
+  float c = (eyeM - height) * (2.0 * R + eyeM + height) + radiusSquared;
   float d = b * b - c;
   if (d < 0.0) return vec2(1.0, -1.0);
   float q = -b - (b >= 0.0 ? 1.0 : -1.0) * sqrt(d);
   float other = abs(q) < 0.0001 ? 0.0 : c / q;
   return vec2(min(q, other), max(q, other));
 }
+vec2 roots(float dy, float height) {
+  return rootsFrom(dy, height, 0.0, 0.0);
+}
 float altitude(vec3 p) {
   float y = eyeM + p.y;
   float delta = 2.0 * R * y + dot(vec3(p.x, y, p.z), vec3(p.x, y, p.z));
   return delta / (sqrt(max(0.0, R * R + delta)) + R);
 }
-vec2 clipLocal(vec3 dir, vec2 interval) {
+vec2 clipLocalFrom(vec3 dir, vec2 interval, vec2 origin) {
   if (localSize.x <= 0.0) return interval;
   vec3 center = localCenter - offsetM - vec3(0.0, eyeM, 0.0);
   center.y -= dot(center.xz, center.xz) / (2.0 * R);
+  center.xz -= origin;
   float radius = length(localSize) * 0.5 + 25.0;
   float b = dot(dir, center);
   float d = b * b - dot(center, center) + radius * radius;
   if (d < 0.0) return vec2(1.0, -1.0);
   return vec2(max(interval.x, b - sqrt(d)), min(interval.y, b + sqrt(d)));
+}
+vec2 clipLocal(vec3 dir, vec2 interval) {
+  return clipLocalFrom(dir, interval, vec2(0.0));
 }
 // An individual cloud (localSize set) is a piece of its layer's own field — the same noise at the
 // same scale, seed and offset, under the same threshold — told apart from its neighbours by
@@ -916,30 +923,35 @@ export function cloudTransmissionShader(prefix: string): string {
   const definitions = FRAGMENT.slice(0, FRAGMENT.indexOf("// What only the drawn deck needs"))
     .replace("varying vec3 vCloudDirection;", "")
   const body = `
-float transmissionAt(vec3 dir, float distanceM) {
-  vec2 outer = roots(dir.y, baseM + thicknessM);
+float transmissionFrom(vec2 origin, vec3 dir, float distanceM) {
+  float along = dot(origin, dir.xz);
+  float r2 = dot(origin, origin);
+  vec2 outer = rootsFrom(dir.y, baseM + thicknessM, along, r2);
   float start = max(0.0, outer.x), end = outer.y;
   if (end <= start) return 1.0;
-  vec2 inner = roots(dir.y, baseM);
+  vec2 inner = rootsFrom(dir.y, baseM, along, r2);
   if (inner.x <= inner.y) {
     if (start >= inner.x && start < inner.y) start = inner.y;
     else if (inner.x > start) end = min(end, inner.x);
   }
-  vec2 ground = roots(dir.y, seaM);
+  vec2 ground = rootsFrom(dir.y, seaM, along, r2);
   if (ground.x <= ground.y && ground.x >= 0.0) end = min(end, ground.x);
-  vec2 localInterval = clipLocal(dir, vec2(start, end));
+  vec2 localInterval = clipLocalFrom(dir, vec2(start, end), origin);
   start = localInterval.x; end = localInterval.y;
   end = min(end, distanceM);
   if (end <= start) return 1.0;
   float ds = (end - start) / ${DIRECT_SAMPLES}.0;
   float tau = 0.0;
   for (int i = 0; i < ${DIRECT_SAMPLES}; i++) {
-    tau += densityAt(dir * (start + (float(i) + 0.5) * ds)) * ds * EXTINCTION;
+    tau += densityAt(vec3(origin.x, 0.0, origin.y) + dir * (start + (float(i) + 0.5) * ds)) * ds * EXTINCTION;
     if (tau >= ${DIRECT_DEPTH_LIMIT}.0) return 0.0;
   }
   return exp(-tau);
+}
+float transmissionAt(vec3 dir, float distanceM) {
+  return transmissionFrom(vec2(0.0), dir, distanceM);
 }`
-  const names = /\b(noiseMap|sunDir|sunColor|ambientColor|skyRadiance|offsetM|seedOffset|localCenter|localSize|localRotation|lens|lensPlates|evolution|thinness|baseM|thicknessM|seaM|eyeM|coverage|sizeM|density|darkness|flatness|SLICE|EXTINCTION|LENS_DENSITY|CARVE|CARVE_FINE|CARVE_MOST|DETAIL_MEAN|FAR_GAP_MEAN|FAR_GAP_SEEN|VEIL_REACH|VEIL_DENSITY|GATHERING|detailMap|MAX_HOLES|holeCount|holeCenter|holeSize|holeRotation|R|roots|altitude|coverageThreshold|localCoords|ellipsoidRadius|clipLocal|densityAt|transmissionAt)\b/g
+  const names = /\b(noiseMap|sunDir|sunColor|ambientColor|skyRadiance|offsetM|seedOffset|localCenter|localSize|localRotation|lens|lensPlates|evolution|thinness|baseM|thicknessM|seaM|eyeM|coverage|sizeM|density|darkness|flatness|SLICE|EXTINCTION|LENS_DENSITY|CARVE|CARVE_FINE|CARVE_MOST|DETAIL_MEAN|FAR_GAP_MEAN|FAR_GAP_SEEN|VEIL_REACH|VEIL_DENSITY|GATHERING|detailMap|MAX_HOLES|holeCount|holeCenter|holeSize|holeRotation|R|rootsFrom|roots|altitude|coverageThreshold|localCoords|ellipsoidRadius|clipLocalFrom|clipLocal|densityAt|transmissionFrom|transmissionAt)\b/g
   return (definitions + body).replace(names, name => prefix + name)
 }
 

@@ -137,6 +137,7 @@ import { LightPollutionAround, type LightPollutionAroundJson } from "../engine/a
 import { NightSkyBrightness } from "../engine/atmosphere/NightSkyBrightness.js"
 import { LampColour } from "./LampColour.js"
 import type { CloudUniforms } from "./CloudSystem.js"
+import { CloudShadows } from "./CloudShadows.js"
 import { DiscTransmission } from "./DiscTransmission.js"
 import { CloudField } from "./CloudSystem.js"
 import { buildLensFlare } from "./LensFlareEffect.js"
@@ -1318,6 +1319,10 @@ export class SceneRenderer {
   private sunBeamFraction = 1
   private sunThrough?: number
   private moonThrough?: number
+  private cloudShadows?: CloudShadows
+  private shadowsDirty = true
+  private shadowSource?: DiscTransmission
+  private readonly clearBeam = new Vector3()
   private readonly solarTransmission = new DiscTransmission()
   private readonly lunarTransmission = new DiscTransmission()
   private clearSunRadiance: [number, number, number] = [0, 0, 0]
@@ -1531,6 +1536,7 @@ export class SceneRenderer {
 
   /** ageS: the seconds since the recording's start, over which the clouds have changed as well as moved (see VolumetricCloudLayer.setAge). */
   setCloudOffset(offsetM: { x: number; z: number }, layersM: Record<string, { x: number; z: number }> = {}, ageS = 0): void {
+    this.shadowsDirty = true
     this.cloudOffsetM.set(offsetM.x, 0, offsetM.z)
     this.cloudLayerOffsetsM = layersM
     this.cloudAgeS = ageS
@@ -5613,6 +5619,38 @@ export class SceneRenderer {
     this.aerialFog().setAir(this.air, this.siteElevationM, this.airlight)
   }
 
+  /** Share one field between the main view, mirror and reflection probes. */
+  private prepareCloudShadows(): void {
+    if (!(this.scene.fog instanceof AerialFog)) return
+    const light = this.scene.fog.color
+    light.eye.copy(this.camera.position)
+    light.casts = this.celestialLight.castShadow
+    if (!this.shadowsDirty) {
+      if (light.cloudMap && this.cloudShadows) light.eye.sub(this.cloudShadows.shift)
+      return
+    }
+    this.shadowsDirty = false
+    light.projection.z = 0
+    light.cloudMap = undefined
+    const source = this.shadowSource
+    // Keep the eye's horizon treatment for a disc crossing the tangent
+    // plane. Its lower rays have no upward intersection from the ground.
+    if (!source || source.directions.some(ray => ray.y <= 0)) return
+    const layers = this.layeredClouds?.shadowLayers ?? [this.cloudUniforms, this.cirrusUniforms]
+      .filter((u): u is CloudUniforms => !!u && u.coverage.value > 0 && u.opticalDensity.value > 0)
+    if (!layers.length) return
+    const height = Math.min(...layers.map(l => l instanceof VolumetricCloudLayer
+      ? l.uniforms.baseM.value - l.uniforms.eyeM.value : -l.uBelowM.value))
+    if (height <= 0 || !(this.renderer.extensions.has("EXT_color_buffer_float")
+      || this.renderer.extensions.has("EXT_color_buffer_half_float"))) return
+    const { x, y, z } = source.directions[4]
+    this.cloudShadows ??= new CloudShadows()
+    light.cloudMap = this.cloudShadows.draw(this.renderer, layers, source)
+    light.eye.sub(this.cloudShadows.shift)
+    light.clearBeam.copy(this.clearBeam)
+    light.projection.set(x / y, z / y, height)
+  }
+
   private aerialFog(): AerialFog {
     if (!(this.scene.fog instanceof AerialFog)) this.scene.fog = new AerialFog()
     return this.scene.fog as AerialFog
@@ -5866,6 +5904,8 @@ export class SceneRenderer {
    * a level surface, with the ground's light thrown back up from below.
    */
   private updateCelestialLight(astronomy: SceneAstronomy, sky: SkyAmbient): void {
+    this.shadowSource = undefined
+    this.shadowsDirty = true
     const scale = this.relativeScale
     const useSun = astronomy.sun.altitudeDeg >= CELESTIAL_LIGHT_MIN_ALTITUDE_DEG
     const useMoon = !useSun && astronomy.moon.altitudeDeg >= CELESTIAL_LIGHT_MIN_ALTITUDE_DEG
@@ -5908,6 +5948,11 @@ export class SceneRenderer {
         const lightIlluminance = ForwardDiffraction.illuminanceOf(lighting.magnitude) * scale
         const lightThrough = lighting === body ? through : this.air.transmittanceFromSpace(heightM, lighting.altitudeDeg)
         const lightDirect = lighting === body ? direct : (this.moonThrough ?? this.cloudTransmission(lighting))
+        // Preserve the clear beam even when the eye is completely in shade.
+        this.clearBeam.fromArray(lightThrough).multiplyScalar(lightIlluminance * reaching)
+        this.shadowSource = lighting === astronomy.sun
+          ? (this.sunThrough !== undefined ? this.solarTransmission : undefined)
+          : (this.moonThrough !== undefined ? this.lunarTransmission : undefined)
         for (let c = 0; c < 3; c++) beam[c] = lightIlluminance * lightThrough[c] * lightDirect * reaching
       }
     } else this.cloudBeam.fill(0)
@@ -6618,6 +6663,9 @@ export class SceneRenderer {
 
   restoreContext(): void {
     if (!this.contextReleased) return
+    this.cloudShadows?.dispose()
+    this.cloudShadows = undefined
+    this.shadowsDirty = true
     this.contextReleased = false
     this.renderer.forceContextRestore()
     this.scatteredSky?.invalidate()
@@ -6829,6 +6877,7 @@ export class SceneRenderer {
    * the frames that give it to them. A still scene whose probes have all seen it asks for nothing.
    */
   private refreshReflections(holding = false): void {
+    this.prepareCloudShadows()
     this.reflections ??= new Reflections(this.renderer)
     // The veils are in the eye, not in the world: nothing mirrors them.
     // Nor the specks a body under a pixel is drawn as (see BodySystem.shineReflected): a pixel and a half of the picture, not a thing of
@@ -7188,6 +7237,7 @@ export class SceneRenderer {
   /** One instant, straight to the canvas — the ordinary frame, and what every recording drew before
    * poses long enough to move the sky existed. */
   private renderOnce(target?: UnfinishedFrame): void {
+    this.prepareCloudShadows()
     if (this.groundCover.value.z > 0) {
       this.groundCover.reflect(this.framePhotograph, this.relativeScale)
       this.groundCover.sky.value.copy(this.skyLight.color).multiplyScalar(1 / Math.PI).addScalar(this.lightningLight.intensity / Math.PI)
@@ -10344,6 +10394,7 @@ export class SceneRenderer {
    * lighting is applied separately and continuously by updateCloudLighting, called every
    * setAstronomy tick. */
   private buildClouds(): void {
+    this.shadowsDirty = true
     if (this.cloudRendering === "volume" || this.weather.cloudLayers !== undefined) {
       if (!this.layeredClouds) {
         this.disposeCloudSystem()
@@ -10383,6 +10434,7 @@ export class SceneRenderer {
     const { material, uniforms } = buildCloudMaterial(baseColor, cover, Math.abs(this.cloudLayerOffset()))
     this.cloudMaterial = material
     this.cloudUniforms = uniforms
+    uniforms.fieldScale.value = CLOUD_UNITS_PER_METRE
     uniforms.fieldOffset.value.copy(this.cloudFieldOffset)
     uniforms.uBelowM.value = this.observerElevationM - (this.weather.cloudBaseM ?? DEFAULT_CLOUD_BASE_M)
     // Seeds real lighting immediately from the last known sun position — see lastSunPosition's own
@@ -10443,6 +10495,7 @@ export class SceneRenderer {
     const { material, uniforms } = buildCloudMaterial(new Color(...CLOUD_LIGHT_COLOR), cover, CIRRUS_LAYER_HEIGHT, 1)
     this.cirrusMaterial = material
     this.cirrusUniforms = uniforms
+    uniforms.fieldScale.value = CLOUD_UNITS_PER_METRE
     uniforms.uBelowM.value = this.observerElevationM - 8000
     uniforms.fieldOffset.value.copy(this.cloudFieldOffset)
     if (this.lastSunPosition) this.updateCloudLighting(this.lastSunPosition, this.baseFogColor)
@@ -10473,6 +10526,7 @@ export class SceneRenderer {
   /** Re-aims an already-built deck at the observer's current altitude: how compressed it looks and
    * which way its shell faces, no geometry rebuild. */
   private syncCloudLayer(): void {
+    this.shadowsDirty = true
     this.layeredClouds?.update(this.weather, this.observerElevationM + 1.6)
     const offset = this.cloudLayerOffset()
     if (this.cloudUniforms) {
@@ -10560,6 +10614,9 @@ export class SceneRenderer {
   }
 
   private disposeCloudSystem(): void {
+    this.cloudShadows?.dispose()
+    this.cloudShadows = undefined
+    this.shadowsDirty = true
     this.layeredClouds?.dispose()
     this.layeredClouds = undefined
     if (this.cloudMesh) {

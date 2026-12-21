@@ -22,6 +22,7 @@ export interface CloudUniforms {
    * meters becomes this. Always positive: which SIDE the deck is on is the mesh's business (it
    * gets flipped), not the shading's. */
   layerHeight: { value: number }
+  fieldScale: { value: number }
   fieldOffset: { value: Vector3 }
   /**
    * How ICY the deck is, 0 to 1 — the difference between a cumulus and a cirrus.
@@ -297,6 +298,72 @@ vec3 iceHaloLight(vec3 dir, float ice) {
 }
 `
 
+const SURFACE_FIELD_GLSL = `
+vec3 warpedPlane(vec3 planePos) {
+  // Domain warp: distorts the position each noise layer below actually samples, using a slower,
+  // broader noise field of its own. Without this, Worley cells (shapeCell) come out as too-regular,
+  // too-round, near-identical-sized ovals — visually indistinguishable from a UFO's own saucer
+  // silhouette in this app, which is exactly the wrong thing for a cloud layer to look like. Warping
+  // the sample position stretches/bends those cell boundaries into irregular, organic shapes instead.
+  vec3 warpPos = planePos * 0.006;
+  vec3 warp = vec3(fbm(warpPos + 12.3), fbm(warpPos + 47.1), fbm(warpPos + 91.7)) * 40.0;
+  return planePos + warp;
+}
+
+// Cellular (Worley) noise — distance to the nearest of 27 randomly-jittered cell points. Unlike
+// fbm's smooth interpolated blobs, this has genuinely sharp valleys between cells, reading as
+// distinct billowy cloud masses with real gaps/shadows between them rather than one soft gradient.
+float worley(vec3 p) {
+  vec3 i = floor(p);
+  vec3 f = fract(p);
+  float minDist = 1.0;
+  for (int x = -1; x <= 1; x++) {
+    for (int y = -1; y <= 1; y++) {
+      for (int z = -1; z <= 1; z++) {
+        vec3 neighbor = vec3(float(x), float(y), float(z));
+        vec3 point = hash3(i + neighbor) * 0.5 + 0.5;
+        vec3 diff = neighbor + point - f;
+        minDist = min(minDist, dot(diff, diff));
+      }
+    }
+  }
+  return sqrt(minDist);
+}
+
+`
+
+/** Direct transmission of the surface at a displaced ground point. The
+ * illumination is independent of the screen-space filter of a sky pixel. */
+export const SURFACE_TRANSMISSION_GLSL = `
+${CLOUD_NOISE_GLSL}
+${CIRRUS_COVER_GLSL}
+${SURFACE_FIELD_GLSL}
+uniform float layerHeight, coverage, opticalDensity, fibrous, fieldScale;
+uniform vec3 fieldOffset;
+float surfaceBeam(vec2 origin, vec3 dir) {
+  vec3 plane = deckPlace(dir, layerHeight) + fieldOffset + vec3(origin.x, 0., origin.y) * fieldScale;
+  float alpha;
+  if (fibrous > 0.5) {
+    float fibre = 0.5;
+    if (cirrusFrayOf(coverage) > 0.0) {
+      fibre = fbm(warpedPlane(plane) * vec3(0.0016, 0.02, 0.045)) * 0.5 + 0.5;
+    }
+    float veil = cirrusVeilOf(cirrusSheetAt(plane), fibre, coverage);
+    float threshold = cirrusThresholdOf(coverage);
+    float ramp = cirrusRampOf(coverage);
+    alpha = smoothstep(threshold - ramp, threshold + ramp, veil)
+      * ${ICE_OPACITY} * cirrusThicknessOf(veil, threshold, coverage);
+  } else {
+    vec3 p = warpedPlane(plane);
+    float shape = mix(fbm(p * 0.014) * 0.5 + 0.5, 1.0 - worley(p * 0.011), 0.4);
+    float threshold = coverageThreshold(coverage, ${WATER_FIELD_MEAN}, ${WATER_FIELD_SD});
+    alpha = smoothstep(threshold - ${WATER_RAMP}, threshold + ${WATER_RAMP}, shape);
+    alpha = mix(alpha, 1.0, smoothstep(0.82, 1.0, coverage));
+  }
+  return pow(max(0.0, 1.0 - alpha), opticalDensity);
+}
+`
+
 const CLOUD_FRAGMENT_SHADER = `
 precision highp float;
 uniform vec3 sunDir;
@@ -331,25 +398,7 @@ ${CLOUD_NOISE_GLSL}
 ${CIRRUS_COVER_GLSL}
 ${ICE_HALO_LIGHT_GLSL}
 
-// Cellular (Worley) noise — distance to the nearest of 27 randomly-jittered cell points. Unlike
-// fbm's smooth interpolated blobs, this has genuinely sharp valleys between cells, reading as
-// distinct billowy cloud masses with real gaps/shadows between them rather than one soft gradient.
-float worley(vec3 p) {
-  vec3 i = floor(p);
-  vec3 f = fract(p);
-  float minDist = 1.0;
-  for (int x = -1; x <= 1; x++) {
-    for (int y = -1; y <= 1; y++) {
-      for (int z = -1; z <= 1; z++) {
-        vec3 neighbor = vec3(float(x), float(y), float(z));
-        vec3 point = hash3(i + neighbor) * 0.5 + 0.5;
-        vec3 diff = neighbor + point - f;
-        minDist = min(minDist, dot(diff, diff));
-      }
-    }
-  }
-  return sqrt(minDist);
-}
+${SURFACE_FIELD_GLSL}
 
 void main() {
   vec3 dir = normalize(vDir);
@@ -367,14 +416,7 @@ void main() {
   // infinity: the deck follows the Earth, and is met at the horizon (see deckReach).
   vec3 planePos = deckPlace(dir, layerHeight) + fieldOffset;
 
-  // Domain warp: distorts the position each noise layer below actually samples, using a slower,
-  // broader noise field of its own. Without this, Worley cells (shapeCell) come out as too-regular,
-  // too-round, near-identical-sized ovals — visually indistinguishable from a UFO's own saucer
-  // silhouette in this app, which is exactly the wrong thing for a cloud layer to look like. Warping
-  // the sample position stretches/bends those cell boundaries into irregular, organic shapes instead.
-  vec3 warpPos = planePos * 0.006;
-  vec3 warp = vec3(fbm(warpPos + 12.3), fbm(warpPos + 47.1), fbm(warpPos + 91.7)) * 40.0;
-  vec3 warpedPos = planePos + warp;
+  vec3 warpedPos = warpedPlane(planePos);
 
   // The water field is only worked out for a deck that has any water in it. An ice deck mixes it
   // away entirely below (mix at 1 is the second term alone), and it is the dearest part of the
@@ -511,6 +553,7 @@ export function buildCloudMaterial(
     opticalDensity: { value: 1 },
     darkness: { value: 0 },
     layerHeight: { value: layerHeight },
+    fieldScale: { value: 1 },
     fieldOffset: { value: new Vector3() },
     rimDrop: { value: 0 },
     fibrous: { value: fibrous },

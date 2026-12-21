@@ -1,8 +1,9 @@
-import { Color, ColorManagement, DataTexture, FloatType, Fog, RGBAFormat, ShaderChunk } from "three"
-import type { Material, MeshLambertMaterial, RGB } from "three"
+import { Color, ColorManagement, DataTexture, FloatType, Fog, RGBAFormat, ShaderChunk, Vector3 } from "three"
+import type { Material, MeshLambertMaterial, RGB, Texture } from "three"
 import { AerialPerspective } from "../engine/atmosphere/AerialPerspective.js"
 import type { Rgb } from "../engine/atmosphere/AerialPerspective.js"
 import { AtmosphereProfile } from "../engine/atmosphere/AtmosphereProfile.js"
+import { CLOUD_SHADOW_GLSL } from "./CloudShadows.js"
 import { AerialAdjacency } from "../engine/atmosphere/AerialAdjacency.js"
 
 /** Three calls fog.color.getRGB for each material. Supply the angular
@@ -11,12 +12,24 @@ import { AerialAdjacency } from "../engine/atmosphere/AerialAdjacency.js"
 class Airlight extends Color {
   readonly data = new Float32Array(AerialPerspective.AZIMUTHS * 4)
   readonly ring = new DataTexture(this.data, AerialPerspective.AZIMUTHS, 1, RGBAFormat, FloatType)
+  readonly clearBeam = new Vector3()
+  readonly eye = new Vector3()
+  readonly projection = new Vector3()
+  cloudMap?: Texture
+  casts = true
   through = 0
 
-  override getRGB(target: RGB & { ring?: DataTexture, through?: number }, colorSpace?: string): RGB {
+  override getRGB(target: RGB & {
+    ring?: DataTexture, through?: number, clearBeam?: Vector3, eye?: Vector3, projection?: Vector3, cloudMap?: Texture, casts?: boolean
+  }, colorSpace?: string): RGB {
     // Only the scene's linear targets have radiance in the same units.
     if ("isColor" in target) {
       target.ring = this.ring
+      target.clearBeam = this.clearBeam
+      target.eye = this.eye
+      target.projection = this.projection
+      target.cloudMap = this.cloudMap ?? this.ring
+      target.casts = this.casts
       target.through = !colorSpace || colorSpace === ColorManagement.workingColorSpace ? this.through : 0
     }
     return super.getRGB(target, colorSpace)
@@ -171,6 +184,16 @@ export class AerialFog extends Fog {
       #ifdef USE_FOG
         vAerialWorld = cameraPosition + transpose(mat3(viewMatrix)) * mvPosition.xyz;
       #endif`
+    // Three puts shadow casters first (stable sort). The celestial light is
+    // inserted first, so when it casts no shadow it follows all the casters.
+    // Apply cloud extinction before the ordinary terrain / object shadow.
+    ShaderChunk.lights_fragment_begin = ShaderChunk.lights_fragment_begin.replace(
+      "getDirectionalLightInfo( directionalLight, directLight );", `$&
+        #if defined( USE_FOG ) && ! defined( FOG_EXP2 )
+          if (UNROLLED_LOOP_INDEX == (fogColor.casts ? 0 : NUM_DIR_LIGHT_SHADOWS)) {
+            directLight.color = cloudBeamAt(vAerialWorld, directLight.color);
+          }
+        #endif`)
     ShaderChunk.fog_pars_fragment = `
       #ifdef USE_FOG
         varying vec3 vAerialWorld;
@@ -180,8 +203,12 @@ export class AerialFog extends Fog {
         #else
           uniform float fogNear;
           uniform float fogFar;
-          struct Airlight { float r; float g; float b; float through; sampler2D ring; };
+          struct Airlight {
+            float r; float g; float b; float through; sampler2D ring;
+            vec3 clearBeam; vec3 eye; vec3 projection; sampler2D cloudMap; bool casts;
+          };
           uniform Airlight fogColor;
+          ${CLOUD_SHADOW_GLSL}
           vec3 aerialLight(vec3 ray) {
             // North is -Z and east +X. Interpolate around the closed ring.
             // Extend it over the unit disc by linear interpolation towards

@@ -1042,3 +1042,91 @@ and ice texture checks matched byte for byte at 82.9 s on Silly-le-Long
 and 3.9 s on Royan and Valensole. Normalized screenshot RMS differences
 were 0.044%, 0.051% and 0.126% respectively. Both four-second controls
 stayed near 60 submissions/s without gaps over 50 ms.
+
+## Spatial cloud transmission on the ground
+
+With the Vite server running, use `node scripts/perf/cloud-shadows.mjs`
+with the same Chrome and Playwright variables as the cloud transmission
+check. Run `cloud-transmission.mjs` and `aerial-perspective.mjs` separately
+to check the discs and the intervening air.
+
+A 97 × 97 half-float transmission map covers ±1.8 km on each horizontal
+axis in the main eye's tangent plane. The spacing grows from about 10 m
+near the eye to 65 m at the edge. For each of the nine disc directions,
+the decks multiply their direct transmissions. The weighted average comes
+last. Each volume uses the usual 48 midpoint samples along the displaced
+ray with the same spherical shells, holes, local clouds and evolving
+noise. One thin deck can translate the entire field without resampling
+until its anchor changes. The residual displacement is applied on every
+draw, including between grid updates. No GPU readback is required.
+
+Only the celestial directional light on fog-enabled lit materials is
+modified, before ordinary shadowing. Diffuse sky light, the discs and
+other lights keep their own models. Height parallax uses the centre of
+the source, an approximation for receivers away from the reference plane.
+At the edge of the map and near the base the result blends back to the
+eye's transmission. That is also the fallback inside or above a deck, for
+a disc crossing the tangent plane and without a renderable half-float
+target. This does not model a spatially varying diffuse sky.
+
+On Chrome / Apple M3 Pro the ten cases sampled 37 positions each on a
+white Lambert receiver with separate ambient and directional controls.
+Against 512 midpoint samples per volume and ray and the analytic surface
+model, the largest absolute transmission error at the nominal grid points
+was 0.0070. Between adjacent points the largest per-case mean absolute
+error was 0.0204 (two surface layers). These are sampled errors, not
+bounds on sharp cloud edges. Translating an isolated cloud by 300 m
+changed the measured direct fraction at the eye from below 0.000001 to
+0.9995. A receiver displaced 25 m vertically along the beam kept the
+same illumination. A clear sky, an overcast deck, ice, water, mixed
+layers and the ordering of other shadow casters are included.
+
+Two alternating four-second pairs per recording compared the sources
+with f1bcd54e on the same GPU (WAIT_READY=1, DPR=1, RATIO=1, SCENE_HEIGHT=800).
+The buffers were 1000 × 563 and 750 × 563 for the halos. The table gives
+mean first-frame and ready times, mean frame submissions per second,
+mean p95 of submission gaps, then total gaps above 50 ms.
+
+| Recording | First ms | Ready ms | Rate / s | p95 ms | >50 ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Clouds | 745 / 754 | 746 / 755 | 60.14 / 60.18 | 20.1 / 19.7 | 0 / 0 |
+| Royan halos | 1428 / 1562 | 1440 / 1564 | 58.71 / 60.23 | 21.0 / 20.9 | 1 / 0 |
+| Silly-le-Long | 2012 / 2055 | 2404 / 2496 | 52.13 / 50.68 | 31.1 / 30.4 | 4 / 3 |
+| Valensole | 1861 / 1944 | 1862 / 1946 | 60.27 / 60.00 | 21.7 / 20.9 | 0 / 0 |
+
+Three further one-second pairs at Royan averaged 1484 / 1541 ms to ready
+and no intervals over 50 ms. In two instrumented launches the first shadow
+preparation took 7.1 and 6.2 ms of wall time. One had a 315 ms interval
+during playback that included 224 ms in getProgramInfoLog and 68 ms
+in a 48-byte read. The new map adds no readback. The startup difference
+cannot be attributed solely to generating the map.
+
+Forcing shader recompilation in both sources by renaming the fog varying
+and reversing a subtraction inside a length gave 16887 / 17293 ms to the
+first frame on Silly-le-Long. One asymmetric initial comparison with
+cached old shaders had given 2158 / 17785 ms. Cold launches can be slow
+in both versions and these short samples do not establish parity.
+
+At the moving mirror (START_MS=79000, SECONDS_PLAYED=5, DPR=2,
+RATIO=1.5, 1500 × 844), four alternating pairs averaged 52.61 / 52.03
+submissions/s, p95 29.0 / 29.1 ms, p99 43.9 / 45.5 ms, and readiness
+2489 / 2450 ms. Two intervals above 50 ms, both on the first new run,
+included a 196 ms gap at 79.351 s with 83 ms in an existing 48-byte
+probe read. The other three new runs peaked below 50 ms. The longest
+baseline gap was 49.6 ms. These observations leave the cause of the
+remaining stalls open. They do not demonstrate sustained 60 Hz.
+
+Using EXT_disjoint_timer_query_webgl2 around forced recalculations
+of the map (16 queries per case, median), the isolated cloud cost
+about 1 ms, two surface layers 2.7 ms and the two zenith cumulus
+samples 5.5 and 6.4 ms. This is additional GPU work even when
+the submission rate stays at the display limit.
+
+At 3.9 s on Royan and Valensole and 82.9 s on Silly-le-Long the available
+terrain, roads, rails, crops and ice texture checks matched byte for byte.
+Normalized screenshot RMS differences were 0.051%, 0.037% and 0.065%
+respectively. These include run-to-run variation. For a visible control,
+the synthetic clouds scene was viewed from 260 m, looking down 29°,
+with a single isolated cloud over a field and then shading the eye.
+The direct beam at the eye went from full to about 3.5%. The other
+fields remained sunlit in the second view. No recording was edited.

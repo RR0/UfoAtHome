@@ -99,7 +99,8 @@ export class LayeredCloudSystem {
         deck.uniforms.coverage.value = layer.coverage
         deck.uniforms.opticalDensity.value = layer.type === "cirrus" ? layer.density / 0.35 : layer.density
         deck.uniforms.darkness.value = Math.max(0, Math.min(1, layer.darkness ?? weather.cloudDarkness))
-        deck.uniforms.layerHeight.value = Math.max(1, Math.abs(layer.baseM - eyeM) * 0.25 * 1400 / Math.max(50, layer.sizeM))
+        deck.uniforms.fieldScale.value = 0.25 * 1400 / Math.max(50, layer.sizeM)
+        deck.uniforms.layerHeight.value = Math.max(1, Math.abs(layer.baseM - eyeM) * deck.uniforms.fieldScale.value)
         deck.uniforms.fibrous.value = layer.type === "cirrus" ? 1 : 0
         deck.uniforms.uBelowM.value = eyeM - layer.baseM
       }
@@ -177,9 +178,10 @@ export class LayeredCloudSystem {
       const offset = layersM[deck.parentId] ?? globalM
       deck.volume?.setOffset(offset.x, offset.z)
       deck.volume?.setAge(ageS)
-      const scale = 0.25 * 1400 / Math.max(50, deck.layer.sizeM)
+      if (!deck.uniforms) continue
+      const scale = deck.uniforms.fieldScale.value
       const seed = cloudSeed(deck.layer)
-      deck.uniforms?.fieldOffset.value.set(offset.x * scale + seed % 97, 0, offset.z * scale + seed % 37)
+      deck.uniforms.fieldOffset.value.set(offset.x * scale + seed % 97, 0, offset.z * scale + seed % 37)
     }
   }
 
@@ -249,6 +251,16 @@ export class LayeredCloudSystem {
   /** Every mesh the decks are drawn with — what hides the stars behind them (see PointLayerPass). */
   get meshes(): Object3D[] {
     return [...this.decks.values()].flatMap(deck => [deck.volume?.mesh, deck.surface].filter((mesh): mesh is NonNullable<typeof mesh> => mesh !== undefined))
+  }
+
+  /** Each visible deck contributes once, including separate local masses. */
+  get shadowLayers(): (VolumetricCloudLayer | CloudUniforms)[] {
+    const layers: (VolumetricCloudLayer | CloudUniforms)[] = []
+    for (const deck of this.decks.values()) {
+      if (deck.volume?.mesh.visible) layers.push(deck.volume)
+      else if (deck.surface?.visible && deck.uniforms) layers.push(deck.uniforms)
+    }
+    return layers
   }
 
   get volumes(): VolumetricCloudLayer[] {
