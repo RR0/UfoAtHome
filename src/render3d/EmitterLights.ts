@@ -138,6 +138,24 @@ export class EmitterLights {
     this.farBy.set(source, far.filter(emitter => Math.max(...emitter.lux) > 0))
   }
 
+  /** Three specializes all lit materials for the light counts. Reserve
+   * the slots before compilation, without lighting the first eye probe. */
+  prepareNear(litWindows: boolean): void {
+    if (litWindows) this.reserveFacing()
+    for (const emitters of this.nearBy.values()) {
+      if (!this.near && emitters.some(e => !e.facing)) this.reserveNear()
+      if (!this.facing && emitters.some(e => e.facing)) this.reserveFacing()
+    }
+  }
+
+  private reserveFacing(): SpotLight[] {
+    return this.facing ??= this.build(EmitterLights.FACING, () => new SpotLight(0xffffff, 0, 0, Math.PI / 2, 1, 2))
+  }
+
+  private reserveNear(): PointLight[] {
+    return this.near ??= this.build(EmitterLights.NEAR, () => new PointLight(0xffffff, 0, 0, 2))
+  }
+
   /** Lights the scene with what every source gives out, the near ones that light `eye` most first. */
   cast(eye: Vector3 | undefined): void {
     const near = [...this.nearBy.values()].flat()
@@ -146,9 +164,8 @@ export class EmitterLights {
     const atEye = (emitter: NearEmitter) => eye ? emitter.candela / Math.max(emitter.position.distanceToSquared(eye), 1e-6) : emitter.candela
     const facing = near.filter(emitter => emitter.facing)
     if (facing.length > 0 || this.facing) {
-      this.facing ??= this.build(EmitterLights.FACING, () => new SpotLight(0xffffff, 0, 0, Math.PI / 2, 1, 2))
       const ranked = facing.sort((a, b) => atEye(b) - atEye(a))
-      this.facing.forEach((light, index) => {
+      this.reserveFacing().forEach((light, index) => {
         const emitter = ranked[index]
         if (!emitter) {
           light.intensity = 0
@@ -164,9 +181,8 @@ export class EmitterLights {
     }
     const all = near.filter(emitter => !emitter.facing)
     if (all.length > 0 || this.near) {
-      this.near ??= this.build(EmitterLights.NEAR, () => new PointLight(0xffffff, 0, 0, 2))
       const ranked = all.sort((a, b) => atEye(b) - atEye(a))
-      this.near.forEach((light, index) => {
+      this.reserveNear().forEach((light, index) => {
         const emitter = ranked[index]
         if (!emitter) {
           light.intensity = 0

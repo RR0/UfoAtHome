@@ -2373,7 +2373,7 @@ export class SceneRenderer {
     const { bounds, asked } = provider.fixedPatches
       ? { bounds: boundsAroundObserver(lat, lng, roadsM), asked: undefined }
       : this.roadsAskedAround(lat, lng, roadsM)
-    this.awaitArrival(provider.getRoads(bounds, asked), SceneRenderer.ROADS_PATIENCE_MS)
+    this.awaitArrival(provider.getRoads(bounds, asked)
       .then(ways => {
         // Against the PLACE, not against the build token. A patch is rebuilt for reasons that have
         // nothing to do with where it is — a change of source, a observer walking a hundred and
@@ -2387,8 +2387,10 @@ export class SceneRenderer {
         // Railways may arrive first. Re-evaluate only actual road crossings once the
         // road survey is known, instead of treating a DEM crown as an overbridge.
         const rails = this.railwayLines
-        if (rails) void this.drapeRailways(rails.lines, lat, lng, rails.radiusM)
-      })
+        // This replaces the earlier railway build. Keep its materials
+        // inside the same first-frame budget as the survey.
+        if (rails) return this.drapeRailways(rails.lines, lat, lng, rails.radiusM)
+      }), SceneRenderer.ROADS_PATIENCE_MS)
       .catch(error => {
         console.warn("Roads unavailable, drawing none:", error)
       })
@@ -2749,7 +2751,12 @@ export class SceneRenderer {
             if (!active()) return
           }
           if (performance.now() < deadline) continue
-          await new Promise<void>(resolve => requestAnimationFrame(() => resolve()))
+          // While the first view waits for this track, yield to input and
+          // other arrivals without spending a display interval per batch.
+          if (this.skyHoldUntilMs) {
+            const { scheduler } = globalThis as { scheduler?: { yield?(): Promise<void> } }
+            await (scheduler?.yield?.() ?? new Promise<void>(resolve => setTimeout(resolve, 0)))
+          } else await new Promise<void>(resolve => requestAnimationFrame(() => resolve()))
           deadline = performance.now() + 8
         }
       } finally { steps.return(undefined) }
@@ -6458,6 +6465,10 @@ export class SceneRenderer {
     if (!this.frameDirty || this.contextReleased || this.suspended) return
     if (this.skyColoursStale && this.lastAstronomy) this.applySkyColours(this.lastAstronomy)
     if (this.compileBeforeNextDraw) {
+      // A held frame cannot photograph the scene until its arrivals have
+      // settled. Coalesce successive requests while the light counts and
+      // materials are still changing. awaitArrival schedules the retry.
+      if (this.skyHoldUntilMs && this.arrivalsPending > 0 && performance.now() < this.skyHoldUntilMs) return
       // See compileNextFrameOffThread: the frame stays dirty and is drawn once the programs exist.
       this.compileBeforeNextDraw = false
       const pending = this.compileOffThread()
@@ -6574,17 +6585,22 @@ export class SceneRenderer {
     // The target scene supplies the lights, fog and environment for the new materials.
     const subject = changed ? new Group() : this.scene
     if (changed) subject.children = detached ? [...detached] : [...changed].filter(object => object.parent)
-    const materials = new Set<Material>()
-    const compile = () => {
-      for (const material of this.renderer.compile(subject, this.camera, this.scene)) materials.add(material)
+    if (!changed) {
+      const share = DecorSystem.litShare
+      this.emitterLights.prepareNear(this.facadeMeshes.some(mesh => mesh.visible && mesh.parent?.visible &&
+        (mesh.geometry.userData.windows as readonly FacadeWindowSource[]).some(window => DecorSystem.windowCandela(window, share) > 0)))
     }
-    // The ground is drawn into a linear target before the finish pass. A full compile
-    // also includes the canvas for materials used directly on the finished picture.
+    // Every scene path renders to linear targets. Only the separate
+    // finish quad (and a film's captions) goes directly to the canvas.
     const drawing = this.renderer.getRenderTarget()
-    if (!changed) compile()
+    const materials = new Set<Material>()
     try {
       this.renderer.setRenderTarget(this.compileTarget)
-      compile()
+      const compile = () => {
+        for (const material of this.renderer.compile(subject, this.camera, this.scene)) materials.add(material)
+      }
+      if (changed) compile()
+      else this.withTrees(compile)
     } finally {
       this.renderer.setRenderTarget(drawing)
     }
@@ -6594,7 +6610,7 @@ export class SceneRenderer {
     }
     const ready = () => {
       for (const material of materials) {
-        // Every variant of it, the canvas's and the target's, not only the one compiled last.
+        // A material may have several variants, e.g. instanced and individual.
         const programs = properties.get(material)?.programs
         if (!programs || [...programs.values()].every(program => program.isReady())) materials.delete(material)
       }

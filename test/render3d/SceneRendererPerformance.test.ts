@@ -1077,6 +1077,9 @@ describe("shader preparation during a drive", () => {
     const compile = vi.fn(() => new Set())
     r.drawn = 1
     r.compileTarget = {}
+    r.facadeMeshes = []
+    r.emitterLights = { prepareNear: vi.fn() }
+    r.withTrees = (draw: () => void) => draw()
     r.renderer = { compile, extensions: { get: () => null }, getRenderTarget: () => null, setRenderTarget: vi.fn() }
     return r
   }
@@ -1125,6 +1128,24 @@ describe("shader preparation during a drive", () => {
     expect(r.renderer.setRenderTarget).toHaveBeenLastCalledWith(null)
   })
 
+  it("coalesces requests behind the loader until arrivals finish, without extending the hold", () => {
+    for (const expired of [false, true]) {
+      const r = compiling()
+      Object.assign(r, { frameDirty: true, skyHoldUntilMs: performance.now() + 1000, arrivalsPending: 2, render: vi.fn() })
+      r.compileNextFrameOffThread()
+      r.drawIfDirty()
+      r.arrivalsPending--
+      r.compileNextFrameOffThread()
+      r.drawIfDirty()
+      expect(r.renderer.compile).not.toHaveBeenCalled()
+      expect(r.frameDirty).toBe(true)
+      if (expired) r.skyHoldUntilMs = performance.now() - 1
+      else r.arrivalsPending--
+      r.drawIfDirty()
+      expect(r.renderer.compile).toHaveBeenCalledTimes(1)
+    }
+  })
+
   it("keeps a full compile requested before or after a road change", async () => {
     for (const first of [true, false]) {
       const r = compiling()
@@ -1132,8 +1153,10 @@ describe("shader preparation during a drive", () => {
       r.compileGroundChange(new Mesh())
       if (!first) r.compileNextFrameOffThread()
       await r.compileOffThread()
-      expect(r.renderer.compile).toHaveBeenCalledTimes(2)
+      expect(r.renderer.compile).toHaveBeenCalledTimes(1)
       expect(r.renderer.compile.mock.calls[0][0]).toBe(r.scene)
+      expect(r.renderer.setRenderTarget.mock.calls).toEqual([[r.compileTarget], [null]])
+      expect(r.emitterLights.prepareNear).toHaveBeenCalledBefore(r.renderer.compile)
     }
   })
 })

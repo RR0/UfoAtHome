@@ -32,6 +32,22 @@ function renderer(roads: RoadProvider) {
 const settle = () => new Promise(resolve => setTimeout(resolve, 0))
 
 describe("SceneRenderer's roads", () => {
+  it("keeps the replacement crossing geometry in the original road arrival", async () => {
+    const r = renderer(survey())
+    r.railwayLines = { lines: [], radiusM: 900 }
+    let complete!: () => void
+    r.drapeRailways = vi.fn(() => new Promise<void>(resolve => { complete = resolve }))
+    const ready = vi.fn()
+    r.awaitArrival = (arrival: Promise<unknown>) => arrival.then(ready)
+    r.buildRoads(LUBBOCK.lat, LUBBOCK.lng, 900)
+    await settle()
+    expect(r.drapeRailways).toHaveBeenCalledOnce()
+    expect(ready).not.toHaveBeenCalled()
+    complete()
+    await settle()
+    expect(ready).toHaveBeenCalledOnce()
+  })
+
   it("asks the survey once for a witness whose patch is rebuilt every few centimetres of height round the same spot", async () => {
     const roads = survey()
     const r = renderer(roads)

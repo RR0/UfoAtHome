@@ -93,11 +93,25 @@ try {
         }
         const read = gl.getBufferSubData
         stats.readbacks = []
+        // Include fast copies as well. A slow transfer and time spent
+        // waiting asynchronously for the fence are different quantities.
+        stats.probeCopies = []
+        const pixels = gl.readPixels
+        let sent
+        gl.readPixels = function(...args) {
+          if (args[2] === 3 && args[3] === 1 && args[5] === gl.FLOAT && typeof args[6] === "number") sent = performance.now()
+          return pixels.apply(this, args)
+        }
         gl.getBufferSubData = function(...args) {
           const start = performance.now()
           const value = read.apply(this, args)
           const ms = performance.now() - start
           if (args[0] === gl.PIXEL_PACK_BUFFER) record("copy", ms, args[2].byteLength)
+          if (sent !== undefined && args[0] === gl.PIXEL_PACK_BUFFER && args[2].byteLength === 48) {
+            stats.probeCopies.push({ t: Math.round(scene.ufoElement.currentTime), waitMs: start - sent, ms,
+              playing: scene.ufoElement.playbackState === "playing" })
+            sent = undefined
+          }
           if (ms > 5) stats.readbacks.push({ t: Math.round(scene.ufoElement.currentTime), ms: Math.round(ms) })
           return value
         }

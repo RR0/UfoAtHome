@@ -1130,3 +1130,86 @@ the synthetic clouds scene was viewed from 260 m, looking down 29°,
 with a single isolated cloud over a field and then shading the eye.
 The direct beam at the eye went from full to about 3.5%. The other
 fields remained sunlit in the second view. No recording was edited.
+
+## First-frame shaders and the moving mirror
+
+Compared with be1288ee, the loader groups requests while the scene is
+waiting for its inputs, up to the existing deadline. This includes the
+second railway drape when the roads arrive after the tracks. During the
+hold, the drape still yields after 8 ms of work, without waiting a whole
+display interval between batches. Live playback keeps its frame pacing.
+
+Full preparation uses the linear target and includes instanced trees.
+The canvas finish pass uses separate materials. One program audit found
+57 canvas variants on Silly-le-Long and 31 on Royan that the scene did
+not draw. Three also keys lit programs on the number of lights. Reserving
+the pools needed by present emitters and lit windows before compilation
+keeps those counts stable. New lights have zero intensity until the
+usual photometric calculation. This leaves the initial eye measurement,
+the selection of lights, shadow sampling and atmospheric equations alone.
+
+The original 196 ms submission interval ending at 79.351 s comprised
+7.1 ms in the previous render, 171.9 ms before the next tick and 17 ms
+to the next render. The middle part included 83.4 ms inside
+`getBufferSubData` for the 48-byte light measurement. There was no
+recorded mirror redraw in that interval or program log wait above 5 ms.
+The trace leaves 88.5 ms of the middle part unattributed. A synchronous
+API duration can include waiting for GPU work.
+
+`scripts/perf/playback.mjs` now records `probeCopies`. Each entry separates
+elapsed time from dispatch to copy start (`waitMs`, including asynchronous
+polling and scheduling) from wall time inside the copy (`ms`). An experiment
+deferring the copy by up to one more poll when the GPU queue was busy
+increased median dispatch-to-copy time from 24.6 to 58.1 ms and the slowest
+copy from 7.3 to 18.7 ms in two alternating pairs at 79–83 s. The shipped
+reader retains its original timing and precision.
+
+Three warm pairs on the same Chrome / Apple M3 Pro, with WAIT_READY=1,
+SCENE_HEIGHT=800, DPR=RATIO=1, played the first three seconds in sequence.
+Buffers were 1000 × 563, or 750 × 563 for Royan. Values are before / after,
+averaged per run except for the total count in the last column. Ready
+includes railway work and eye adaptation.
+
+| Recording | First ms | Ready ms | Submissions / s | p95 ms | p99 ms | >50 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Silly-le-Long | 2010 / 1775 | 2434 / 1778 | 49.99 / 50.19 | 32.7 / 31.1 | 47.7 / 39.4 | 3 / 0 |
+| Royan halos | 1462 / 1298 | 1468 / 1300 | 60.23 / 60.28 | 21.0 / 21.0 | 22.3 / 22.0 | 0 / 0 |
+| Valensole | 1837 / 1703 | 1840 / 1705 | 60.36 / 60.22 | 21.4 / 21.1 | 22.2 / 22.3 | 0 / 0 |
+
+Silly-le-Long requested six or seven shader preparations before the
+first frame and one after the change. All six runs had terrain, 394
+decor objects and five railway lines. At 2.9 s the available terrain,
+road, railway, crop and ice texture hashes matched in each pair of
+captures. Normalized image RMS differences were 0.044%, 0.008% and
+0.074% in table order, including temporal variation.
+
+In a separate cold test, different shader varying names and permutations
+of the components inside a vector length forced fresh compilations.
+Silly-le-Long took 14072 / 10873 ms to first draw. The baseline exceeded
+the hold deadline and reported three railway lines against five, so this
+single pair is diagnostic only. The new run still had 511 and 199 ms
+intervals within three seconds. They included program log waits in water
+reflections and point occlusion respectively. Further variants can be
+needed as faded objects become opaque and new geometry enters view.
+
+Four alternating pairs around the moving mirror at 1500 × 844
+(START_MS=79000, SECONDS_PLAYED=5, DPR=2, RATIO=1.5) averaged
+2466 / 1888 ms to ready, 212 / 83 ms from play to first submission,
+52.53 / 52.35 submissions/s, p95 28.9 / 29.0 ms and p99 39.2 / 41.3 ms.
+The old peak was 48.8 ms. Two new intervals, 53.1 and 58.1 ms, exceeded
+50 ms just after starting at 79.106 and 79.112 s. They included 12.7 and
+12.4 ms in mirror updates and no measured probe copy. No gap exceeded
+50 ms from 79.2 s through 84 s. The median time inside the probe copy
+was 1.5 / 1.6 ms and the maximum 9.5 / 19.0 ms. The 196 ms event did
+not recur in either version. This sample establishes neither elimination
+of rare stalls nor sustained 60 Hz. At 83.9 s the same geometry and ice
+checks matched and the normalized image RMS difference was 0.044%.
+
+A longer 79–100 s pair at the same resolution gave 57.66 / 57.68
+submissions/s, p99 31.7 / 32.2 ms and peak 46.1 / 47.9 ms. Of 80 light
+samples per run, median copy time was 1.5 ms in both. At 99.9 s the
+geometry and ice checks matched, with a normalized image RMS difference
+of 0.077%. An earlier attempt at this longer comparison timed out on
+the second run and was excluded. Its unpaired baseline had gaps up to
+473 ms. All three WebGL checks for cloud shadows, cloud transmission and
+aerial perspective passed.

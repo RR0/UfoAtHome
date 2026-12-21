@@ -17,6 +17,22 @@ describe("EmitterLights", () => {
     expect(gone).toEqual([])
   })
 
+  it("reserves only the required light slots, with zero flux until the first cast", () => {
+    const lights = new EmitterLights(new Group(), () => 1)
+    lights.prepareNear(false)
+    expect(lights.all).toHaveLength(0)
+    lights.set("body", [{ position: new Vector3(1, 2, 0), candela: 50, colour: [1, 1, 1] }])
+    lights.prepareNear(false)
+    expect(lights.all).toHaveLength(EmitterLights.NEAR)
+    lights.prepareNear(true)
+    const slots = lights.all
+    expect(slots).toHaveLength(EmitterLights.NEAR + EmitterLights.FACING)
+    expect(slots.every(light => light.intensity === 0)).toBe(true)
+    lights.cast(new Vector3())
+    expect(lights.all.every((light, i) => light === slots[i])).toBe(true)
+    expect(slots[0].intensity).toBeCloseTo(50)
+  })
+
   it("lights the near emitters that light the observer most, with their luminous intensity", () => {
     const scene = new Group()
     const lights = new EmitterLights(scene, () => 0.5)
