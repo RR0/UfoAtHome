@@ -1303,3 +1303,76 @@ and then at 2.034 s. Both versions selected 102 ways for the former
 and 111 for the latter. The road buffers matched byte for byte within
 each pair and reproduced the two original hashes. The player retains
 its usual timing and visibility selection.
+
+### Preparing live sound before playback
+
+Compared with `4c229d35` on the same M3 Pro in headless Chrome, sequential
+runs with alternating order, 1500 × 844 drawing buffer, SCENE_HEIGHT=800,
+DPR=2, RATIO=1.5, WAIT_READY=1. At START_MS=79000 on Silly-le-Long the
+vehicle and one aircraft were audible. Keeping Web Audio open but skipping
+the scene mixers in a diagnostic run brought the first moving submission
+down to 21–25 ms. The full path spent about 3 ms building the vehicle and
+25–26 ms on the aircraft, including about 17 ms setting up the room and
+convolver. At zero only the vehicle was present.
+
+A primary press on Play or a playable picture now prepares the requested
+voices silently. The clock start checks again to cover external play,
+loading and scrubbing. The first playback tick still starts the sources
+and sets their parameters. A paused seek discards unstarted nodes.
+No live output is acquired by prepare(), and film mixing skips it.
+In scripts/perf/playback.mjs, playToAdvanceMs measures from play() to
+the first submission beyond the original playhead. After a seek the
+earlier playToDrawMs can include a redraw at the unchanged time.
+
+Six paired one-second runs through the actual button at 79 s, with a
+90 ms simulated press (three pairs timing the release from mouse down,
+three from completion of its handler). Durations below start at the click,
+after the press. Time to a submission excludes display latency.
+
+| Button at 79 s | Before | After |
+| --- | ---: | ---: |
+| Median first tick synchronization, ms | 28.8 | 0.9 |
+| Median click to first moving submission, ms | 53.9 | 18.3 |
+| Mean submissions / s between first and last draw | 51.43 | 49.72 |
+| Mean p95, ms | 36.7 | 38.7 |
+| Peak interval, ms | 72.5 | 54.2 |
+| Total gaps above 50 ms | 2 | 2 |
+
+The first submission moved earlier, changing the short measurement window.
+The number of subsequent submissions in recording time [79, 80) averaged
+49.2 / 48.5. Both remaining gaps above 50 ms (79.094 and 79.105 s)
+occurred after the voices had started, with no audio build on those ticks.
+
+Two more alternating pairs per path at 79–84 s gave these results.
+
+| Five seconds | Button before / after | Programmatic before / after |
+| --- | ---: | ---: |
+| Mean ready, ms | 1754 / 1701 | 1777 / 1766 |
+| Mean submissions / s | 55.65 / 54.95 | 56.97 / 57.38 |
+| Mean p95, ms | 30.0 / 30.3 | 24.8 / 24.7 |
+| Peak interval, ms | 60.2 / 49.1 | 65.4 / 37.0 |
+| Total gaps above 50 ms | 1 / 0 | 1 / 0 |
+
+Without an earlier press, preparation adds work to play() itself
+(29.6–31.8 ms total with warm output). The first AudioContext in a new
+browser still took around 200 ms to open. From zero, reversing which
+version opened the device first gave 260 / 258 ms to the first moving
+submission cold and 46 / 43 ms warm. Four-second pairs from zero gave
+51.97 / 52.08 submissions per second on Silly-le-Long and one pair gave
+60.14 / 60.12 on Valensole. These measurements do not establish a
+sustained 60 Hz.
+
+At 83.9 s the terrain, roads, rails, crops and ice texture hashes matched.
+At 3.9 s on Silly-le-Long the two road hashes from the predicted-eye
+check above appeared again, swapping versions when run order reversed.
+Both loaded 397 ways. The other hashes matched, as did Valensole's.
+Normalized image RMS differences stayed below 0.06% in these comparisons.
+
+For a separate signal check, the two real voice requests at 79 s were
+rendered with fixed random input into a stereo OfflineAudioContext at
+44.1 and 48 kHz. The harness enabled the live preparation path on the
+test context only, then scheduled start at 125 ms, pause at 750 ms
+and resume at 1 s. No output preceded the scheduled start. Over two
+seconds, peak absolute sample differences stayed below 0.000005 of full
+scale, within the variation between repeats of the same version. This
+checks synthesis and scheduling in Chrome, excluding hardware latency.

@@ -958,6 +958,13 @@ export class UfoElement extends HTMLElement {
     })
     this.fullscreenTarget = this.stageElement
 
+    const preparePlay = (event: PointerEvent) => {
+      if (event.button === 0 && !this.playRequested) this.dispatchEvent(new CustomEvent("playintent"))
+    }
+    this.playPauseButton.addEventListener("pointerdown", preparePlay)
+    this.canvas.addEventListener("pointerdown", event => {
+      if (this.enableClickToPlay && !this.minified && !this.inspecting && !this.tapRevealedOnly) preparePlay(event)
+    })
     this.playPauseButton.addEventListener("click", () => this.togglePlayPause())
     this.fullscreenButton.addEventListener("click", () => this.toggleFullscreen())
     this.fullscreenButton.addEventListener("touchend", this.handleFullscreenTouch)
@@ -1520,9 +1527,16 @@ export class UfoElement extends HTMLElement {
     this.playAfterHold = false
     if (this.player.seekableDuration <= 0 || this.playbackState === "playing") return
     this.inspection?.stop()
-    this.sightingAudio.resume()
-    this.player.play()
+    this.startPlaybackClock()
     this.updatePlayPauseButton()
+  }
+
+  /** Prepare again at the actual start, including after a loader or a scrub.
+   * The voices at the playhead may have changed since the press. */
+  private startPlaybackClock(): void {
+    this.sightingAudio.resume()
+    this.dispatchEvent(new CustomEvent("playintent"))
+    this.player.play()
   }
 
   /** Stops playback where it stands. See `play()` for why this is not just the toggle. */
@@ -2916,11 +2930,7 @@ export class UfoElement extends HTMLElement {
       // Playing is the witness's own look again (see PlayerInspection).
       this.inspection?.stop()
       this.announcePlayRequest()
-      // This call is only ever reached from a real user gesture (the Play button, the canvas's own
-      // click-to-play, or a composing element's external button) — exactly what AudioContext.
-      // resume() requires, and the only place this element has one.
-      this.sightingAudio.resume()
-      this.player.play()
+      this.startPlaybackClock()
     }
     this.updatePlayPauseButton()
     this.flashPlayback()
@@ -3044,8 +3054,7 @@ export class UfoElement extends HTMLElement {
     this.resumeAfterScrub = false
     // A real gesture, the release: what the sound needs to start again.
     this.inspection?.stop()
-    this.sightingAudio.resume()
-    this.player.play()
+    this.startPlaybackClock()
     this.updatePlayPauseButton()
   }
 

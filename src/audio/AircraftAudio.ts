@@ -104,6 +104,7 @@ const SATURATION = 0.7
 const SATURATION_KNEE = 0.7
 
 interface Voice {
+  started: boolean
   sources: AudioScheduledSourceNode[]
   nodes: AudioNode[]
   filters: BiquadFilterNode[]
@@ -174,7 +175,7 @@ export class AircraftAudio {
       }
     }
     if (AudioUnlock.isLive(this.context)) AudioUnlock.unlock(this.context)
-    this.apply()
+    if (!this.paused) this.apply()
   }
 
   /** How loud everything is, 0 (muted) to 1, without touching what it is doing: the player's volume and its mute button. */
@@ -204,14 +205,25 @@ export class AircraftAudio {
     this.bus = undefined
   }
 
-  private apply(): void {
+  /** Build the requested live voices in silence before the player starts its clock.
+   * A seek while paused discards them through the usual setVoices/apply path. */
+  prepare(): void {
+    if (this.paused && this.requested.length && AudioUnlock.isLive(this.context)) this.apply(true)
+  }
+
+  private apply(preparing = false): void {
     const context = this.context
     if (!context) return
-    const wanted = this.paused ? [] : this.requested
+    const wanted = this.paused && !preparing ? [] : this.requested
     const ids = new Set(wanted.map(voice => voice.id))
     for (const id of [...this.voices.keys()]) if (!ids.has(id)) this.release(id)
     for (const voice of wanted) {
       const built = this.voices.get(voice.id) ?? this.build(context, voice)
+      if (preparing) continue
+      if (!built.started) {
+        for (const source of built.sources) source.start(SoundClock.now(context))
+        built.started = true
+      }
       this.retarget(context, built, voice)
     }
   }
@@ -342,8 +354,8 @@ export class AircraftAudio {
     }
 
     const sources = [source, rough, crackle, lfo, ...tones.map(tone => tone.oscillator), ...wander, ...(jitterSource ? [jitterSource] : [])]
-    for (const node of sources) node.start(SoundClock.now(context))
     const built: Voice = {
+      started: false,
       nodes: [output, beat, lfoDepth, roughDepth, crackleDepth, wanderDepth, ...(echo ? [echo.delay, echo.jitter, echo.shelf, echo.gain] : []), ...tones.map(tone => tone.gain), ...filters, ...seconds, ...gains, ...(send ? [send] : []), ...(panner ? [panner] : []), ...sources],
       sources, filters, seconds, gains, tones, lfo, lfoDepth, wander, wanderDepth, roughDepth, crackleDepth, beat, output, panner, send, echo
     }
@@ -513,6 +525,10 @@ export class AircraftAudio {
     const voice = this.voices.get(id)
     if (!voice) return
     this.voices.delete(id)
+    if (!voice.started) {
+      for (const node of voice.nodes) node.disconnect()
+      return
+    }
     const context = this.context
     if (!context) return
     const now = SoundClock.now(context)

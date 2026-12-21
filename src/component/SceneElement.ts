@@ -1529,6 +1529,14 @@ export class SceneElement extends HTMLElement {
     this.ufoElement.addEventListener(UfoElement.FRAME_FORMAT_EVENT, () => this.applyFrameFormat())
     // There is a scene around the phenomenon to look round, from the witness's place (see PlayerInspection).
     this.ufoElement.addEventListener("playbackchange", () => this.syncVision())
+    // A press gives us the down-to-click interval. External controls enter directly
+    // through startPlaybackClock. Only the subsequent timeupdate starts the voices.
+    this.ufoElement.addEventListener("playintent", () => {
+      if (this.filmSound) return
+      this.unlockIfAlreadyActivated()
+      this.vehicleAudio?.prepare()
+      this.aircraftAudio?.prepare()
+    })
     this.ufoElement.inspectionScene = {
       setLookOffset: (yawDeg, pitchDeg) => this.setLookOffset(yawDeg, pitchDeg),
       horizonPointAt: azimuthDeg => this.horizonPointAt(azimuthDeg),

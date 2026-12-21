@@ -184,6 +184,38 @@ describe("AircraftAudio", () => {
     expect(made.sources).toHaveLength(0)
   })
 
+  test("prepares silently after unlock and starts the same sources only once at playback", () => {
+    const audio = new AircraftAudio()
+    audio.setVoices([voice()])
+    audio.prepare()
+    expect(made.contexts).toHaveLength(0)
+    audio.resume()
+    audio.prepare()
+    const sources = [...made.sources, ...made.oscillators]
+    expect(made.sources).toHaveLength(3)
+    const starts = sources.map(source => vi.spyOn(source, "start"))
+    audio.resume()
+    audio.prepare()
+    expect(sources.every(source => !source.started)).toBe(true)
+    audio.setPaused(false)
+    audio.setVoices([voice({ distanceKm: 2 })])
+    expect(made.sources).toHaveLength(3)
+    for (const start of starts) expect(start).toHaveBeenCalledTimes(1)
+  })
+
+  test("discards a prepared voice on a paused seek without playing it or scheduling a fade", () => {
+    const audio = new AircraftAudio()
+    audio.resume()
+    audio.setVoices([voice()])
+    audio.prepare()
+    const old = [...made.sources, ...made.oscillators]
+    audio.setVoices([voice({ id: "another" })])
+    audio.setPaused(false)
+    expect(old.every(source => source.disconnected && !source.started && !source.stopped)).toBe(true)
+    expect(made.sources.filter(source => source.started)).toHaveLength(3)
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
   test("builds a voice for each aircraft it is given: a noise, a filter and a gain for each octave band", () => {
     const audio = playing()
     audio.setVoices([voice()])

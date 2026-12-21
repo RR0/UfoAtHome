@@ -82,6 +82,25 @@ describe("VehicleAudio, the player's volume and mute button", () => {
 
   const masterOf = () => made.nodes.find(node => node.gain && node.connections.includes(made.contexts[0].destination))!
 
+  test("prepares only audible vehicles and uses the clock at playback, even after another gesture", () => {
+    const audio = new VehicleAudio()
+    audio.resume()
+    audio.setVoices([{ ...voice(), inside: false, distanceM: 1e6 }])
+    audio.prepare()
+    expect(made.nodes).toHaveLength(0)
+    audio.setVoices([voice()])
+    audio.prepare()
+    const count = made.nodes.length
+    expect(count).toBeGreaterThan(0)
+    expect(made.nodes.every(node => node.started === undefined)).toBe(true)
+    audio.resume()
+    audio.prepare()
+    made.contexts[0].currentTime = 3
+    audio.setPaused(false)
+    expect(made.nodes).toHaveLength(count)
+    expect(made.nodes.filter(node => node.started === 3)).toHaveLength(5)
+  })
+
   test("shares one live clock per player until its last mixer disconnects", () => {
     const output = new LiveAudioOutput()
     const sighting = new SightingAudio(undefined, output)

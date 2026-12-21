@@ -40,6 +40,7 @@ const TICK_LEVEL = 0.35
 const TICK_SECONDS = 0.03
 
 interface Voice {
+  started: boolean
   nodes: AudioNode[]
   sources: AudioScheduledSourceNode[]
   firing: OscillatorNode
@@ -95,7 +96,7 @@ export class VehicleAudio {
       }
     }
     if (AudioUnlock.isLive(this.context)) AudioUnlock.unlock(this.context)
-    this.apply()
+    if (!this.paused) this.apply()
   }
 
   /** How loud everything is, 0 (muted) to 1, without touching what it is doing: the player's volume and its mute button. */
@@ -169,14 +170,25 @@ export class VehicleAudio {
     return this.master
   }
 
-  private apply(): void {
+  /** Build the requested live voices in silence before the player starts its clock.
+   * A seek while paused discards them through the usual setVoices/apply path. */
+  prepare(): void {
+    if (this.paused && this.requested.length && AudioUnlock.isLive(this.context)) this.apply(true)
+  }
+
+  private apply(preparing = false): void {
     const context = this.context
     if (!context) return
-    const wanted = this.paused ? [] : this.requested.filter(voice => voice.inside || voice.distanceM < MAX_AUDIBLE_M)
+    const wanted = this.paused && !preparing ? [] : this.requested.filter(voice => voice.inside || voice.distanceM < MAX_AUDIBLE_M)
     const ids = new Set(wanted.map(voice => voice.id))
     for (const id of [...this.voices.keys()]) if (!ids.has(id)) this.release(id)
     for (const voice of wanted) {
       const built = this.voices.get(voice.id) ?? this.build(context, voice.id)
+      if (preparing) continue
+      if (!built.started) {
+        for (const source of built.sources) source.start(SoundClock.now(context))
+        built.started = true
+      }
       this.retarget(context, built, voice)
     }
   }
@@ -230,8 +242,8 @@ export class VehicleAudio {
     windSource.connect(windFilter).connect(windGain).connect(cabin)
 
     const sources = [firing, crank, knockSource, roadSource, windSource]
-    for (const source of sources) source.start(SoundClock.now(context))
     const voice: Voice = {
+      started: false,
       nodes: [output, cabin, engineGain, engineTone, knock, knockGain, roadFilter, roadGain, windFilter, windGain, ...sources],
       sources, firing, crank, knock, engineGain, knockGain, roadGain, windGain, cabin, output
     }
@@ -268,6 +280,10 @@ export class VehicleAudio {
     const voice = this.voices.get(id)
     if (!voice) return
     this.voices.delete(id)
+    if (!voice.started) {
+      for (const node of voice.nodes) node.disconnect()
+      return
+    }
     const context = this.context
     if (!context) return
     const now = SoundClock.now(context)

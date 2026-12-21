@@ -1163,7 +1163,7 @@ describe("SceneElement air traffic", () => {
 
     /** Only the spies of these tests are taken off: the file's own (the canvas's context, the fetch) stand for all of them. */
     const spies: { mockRestore(): void }[] = []
-    const spyOn = <M extends "setVoices" | "setPaused" | "resume">(method: M) => {
+    const spyOn = <M extends "setVoices" | "setPaused" | "resume" | "prepare">(method: M) => {
       const spy = vi.spyOn(AircraftAudio.prototype, method)
       spies.push(spy)
       return spy
@@ -1265,6 +1265,29 @@ describe("SceneElement air traffic", () => {
       element.setAircraftSource(stubSource({ status: "outside" }).source)
       tick(60_000)
       expect(setVoices.mock.calls[setVoices.mock.calls.length - 1][0]).toEqual([])
+      element.remove()
+    })
+
+    it("prepares on a primary play press and again when a held playback actually starts", async () => {
+      const prepare = spyOn("prepare")
+      const { source } = stubSource(low)
+      const { element, tick } = mountAt(AT, source, calm)
+      tick()
+      await vi.waitFor(() => expect(element.aircraftState.status).toBe("ready"))
+      tick(60_000)
+      const player = element.ufoElement
+      const button = player.shadowRoot!.getElementById("play-pause")!
+      button.dispatchEvent(new MouseEvent("pointerdown", { button: 2 }))
+      expect(prepare).not.toHaveBeenCalled()
+      button.dispatchEvent(new MouseEvent("pointerdown", { button: 0 }))
+      expect(prepare).toHaveBeenCalledTimes(1)
+      player.holdClock(true)
+      player.play()
+      expect(player.playbackState).not.toBe("playing")
+      expect(prepare).toHaveBeenCalledTimes(1)
+      player.holdClock(false)
+      expect(prepare).toHaveBeenCalledTimes(2)
+      player.pause()
       element.remove()
     })
 

@@ -53,6 +53,7 @@ try {
         gl.canvas.addEventListener("webglcontextlost", () => { stats.lost = true })
         const play = scene.ufoElement.play
         scene.ufoElement.play = function(...args) {
+          stats.playheadMs = this.currentTime
           stats.playMs = performance.now() - stats.start
           const result = play.apply(this, args)
           stats.playCallMs = performance.now() - stats.start - stats.playMs
@@ -151,6 +152,8 @@ try {
             stats.preparations.push(Math.round(t))
           }
           if (t <= 0 || scene.ufoElement.playbackState !== "playing") return render.apply(this, args)
+          // A seek can submit its paused image just after play(). Time the first moving frame separately.
+          if (t > stats.playheadMs) stats.playToAdvanceMs ??= now - stats.start - stats.playMs
           const draw = [t, now, tick, previousEnd]
           stats.draws.push(draw)
           const value = render.apply(this, args)
