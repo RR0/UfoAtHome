@@ -161,6 +161,7 @@
     },
     "roads": {
       "src": "sky-test-balloons-prank.roads.json",
+      "playbackSrc": "playback.b1ad0d2e37cd1f4fa929.json",
       "takenOn": "2026-11-29",
       "attribution": "Roads © IGN, BD TOPO, in France; © OpenStreetMap contributors elsewhere, as drawn today"
     },

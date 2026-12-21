@@ -59,6 +59,7 @@
     "pretest": "npm run build:schema",
     "build:embed-sighting-editor": "npm run build:schema && tsc --noEmit && vite build --config vite.embed-sighting-editor.config.ts",
     "build:tle": "node scripts/build-tle-archive.ts",
+    "build:playback": "node --import tsx scripts/build-playback.ts",
     "build:roads": "tsx scripts/build-road-archive.ts",
     "build:water": "tsx scripts/build-water-archive.ts",
     "build:railways": "tsx scripts/build-railway-archive.ts",

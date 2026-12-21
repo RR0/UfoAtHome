@@ -5611,6 +5611,7 @@
     },
     "roads": {
       "src": "observer-socorro.roads.json",
+      "playbackSrc": "playback.b95a34840888b5b2687a.json",
       "takenOn": "2026-10-20",
       "attribution": "Roads © OpenStreetMap contributors, as surveyed today"
     },

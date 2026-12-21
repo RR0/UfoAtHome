@@ -127,6 +127,7 @@
     },
     "roads": {
       "src": "sky-test-moonbow.roads.json",
+      "playbackSrc": "playback.514afcafcf7c3da6e46c.json",
       "takenOn": "2026-12-13",
       "attribution": "Roads © OpenStreetMap contributors, as surveyed today"
     },

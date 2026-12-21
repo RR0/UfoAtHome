@@ -1030,6 +1030,7 @@
     },
     "roads": {
       "src": "sky-test-chelyabinsk.roads.json",
+      "playbackSrc": "playback.c5325a7f1a20f7f9d20d.json",
       "takenOn": "2026-12-13",
       "attribution": "Roads © IGN, BD TOPO, in France; © OpenStreetMap contributors elsewhere, as drawn today"
     },

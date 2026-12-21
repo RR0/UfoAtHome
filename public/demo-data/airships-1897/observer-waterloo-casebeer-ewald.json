@@ -562,6 +562,7 @@
     },
     "roads": {
       "src": "observer-waterloo-casebeer-ewald.roads.json",
+      "playbackSrc": "playback.369af748702aca93cd36.json",
       "takenOn": "2026-12-21",
       "attribution": "Roads © IGN, BD TOPO, in France; © OpenStreetMap contributors elsewhere, as drawn today"
     },
@@ -572,6 +573,7 @@
     },
     "railways": {
       "src": "observer-waterloo-casebeer-ewald.railways.json",
+      "playbackSrc": "playback.3fc62050d1a7d252f46f.json",
       "takenOn": "2026-12-21",
       "attribution": "© OpenStreetMap contributors"
     },

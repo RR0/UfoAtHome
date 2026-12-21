@@ -804,6 +804,7 @@
   "snapshots": {
     "roads": {
       "src": "sky-test-reentry.roads.json",
+      "playbackSrc": "playback.37e6d26321a85c9ebc55.json",
       "takenOn": "2026-12-21",
       "attribution": "© OpenStreetMap contributors"
     },
@@ -814,6 +815,7 @@
     },
     "railways": {
       "src": "sky-test-reentry.railways.json",
+      "playbackSrc": "playback.1085a87ab73b16ebc178.json",
       "takenOn": "2026-12-21",
       "attribution": "Railways © IGN, BD TOPO, in France; © OpenStreetMap contributors elsewhere, as drawn today"
     },

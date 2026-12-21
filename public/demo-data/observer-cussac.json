@@ -12914,6 +12914,7 @@
   },
   "roads": {
    "src": "observer-cussac.roads.json",
+   "playbackSrc": "playback.51ed93d384e826f67754.json",
    "takenOn": "2026-10-20",
    "attribution": "Roads © IGN, BD TOPO (Licence Ouverte 2.0), as drawn today"
   },

@@ -17,6 +17,7 @@
     },
     "roads": {
       "src": "observer-lubbock-robinson.roads.json",
+      "playbackSrc": "playback.f82c0b3d75a73bf808a8.json",
       "takenOn": "2026-12-21",
       "attribution": "© OpenStreetMap contributors"
     },

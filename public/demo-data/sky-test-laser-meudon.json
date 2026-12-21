@@ -621,6 +621,7 @@
   },
   "roads": {
    "src": "sky-test-laser-meudon.roads.json",
+   "playbackSrc": "playback.a8ae95745a7ccb617864.json",
    "takenOn": "2026-10-21",
    "attribution": "Roads © IGN, BD TOPO, in France; © OpenStreetMap contributors elsewhere, as drawn today"
   },
@@ -631,6 +632,7 @@
   },
   "railways": {
    "src": "sky-test-laser-meudon.railways.json",
+   "playbackSrc": "playback.fa9eaccc6579feefdb6a.json",
    "takenOn": "2026-10-21",
    "attribution": "Railways © IGN, BD TOPO, in France; © OpenStreetMap contributors elsewhere, as drawn today"
   },

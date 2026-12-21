@@ -78,6 +78,7 @@
     },
     "roads": {
       "src": "instrument-instamatic.roads.json",
+      "playbackSrc": "playback.57e0867b623a9c40e5c7.json",
       "takenOn": "2026-12-13",
       "attribution": "Roads © OpenStreetMap contributors, as surveyed today"
     },
@@ -88,6 +89,7 @@
     },
     "railways": {
       "src": "instrument-instamatic.railways.json",
+      "playbackSrc": "playback.f23cdb85a4e349b21826.json",
       "takenOn": "2026-10-20",
       "attribution": "Railways © OpenStreetMap contributors, as surveyed today"
     },

@@ -33,6 +33,21 @@ it("publishes separate views of a shared survey in a case directory without chan
       expect((await read(roads.playbackSrc)).items).toEqual([items[headingDeg / 180]])
     }
     expect(await readFile(join(folder, src), "utf8")).toBe(survey)
+    expect(await buildPlaybackAnnexes(root, { check: true })).toMatchObject({ surveyed: 2, optimized: 2 })
+
+    const changed = await read("0.json")
+    const first = changed.snapshots.roads.playbackSrc
+    await writeFile(join(folder, first), "{}")
+    await expect(buildPlaybackAnnexes(root, { check: true })).rejects.toThrow(first)
+    expect(await readFile(join(folder, first), "utf8")).toBe("{}")
+    await buildPlaybackAnnexes(root)
+    expect((await read(first)).items).toEqual([items[0]])
+
+    changed.observerTrack.keyframes[0].pose.headingDeg = 180
+    await writeFile(join(folder, "0.json"), JSON.stringify(changed))
+    await expect(buildPlaybackAnnexes(root, { check: true })).rejects.toThrow("roads.playbackSrc")
+    await buildPlaybackAnnexes(root)
+    expect((await read("0.json")).snapshots.roads).toEqual((await read("180.json")).snapshots.roads)
   } finally {
     await rm(root, { recursive: true, force: true })
   }

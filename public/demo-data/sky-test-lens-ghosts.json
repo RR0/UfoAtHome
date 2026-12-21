@@ -557,6 +557,7 @@
   },
   "roads": {
    "src": "sky-test-lens-ghosts.roads.json",
+   "playbackSrc": "playback.2c6b828a50b561c862ff.json",
    "takenOn": "2026-11-01",
    "attribution": "Roads © IGN, BD TOPO, in France; © OpenStreetMap contributors elsewhere, as drawn today"
   },

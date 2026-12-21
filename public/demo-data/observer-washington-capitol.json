@@ -641,6 +641,7 @@
     },
     "roads": {
       "src": "sky-test-washington-capitol.roads.json",
+      "playbackSrc": "playback.d8586ff0c4832f077c74.json",
       "takenOn": "2026-12-13",
       "attribution": "Roads © IGN, BD TOPO, in France; © OpenStreetMap contributors elsewhere, as drawn today"
     },
@@ -651,6 +652,7 @@
     },
     "railways": {
       "src": "sky-test-washington-capitol.railways.json",
+      "playbackSrc": "playback.94da3096eeb77e2f92a6.json",
       "takenOn": "2026-11-01",
       "attribution": "Railways © IGN, BD TOPO, in France; © OpenStreetMap contributors elsewhere, as drawn today"
     },

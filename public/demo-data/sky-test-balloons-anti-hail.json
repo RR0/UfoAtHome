@@ -188,6 +188,7 @@
     },
     "roads": {
       "src": "sky-test-balloons-anti-hail.roads.json",
+      "playbackSrc": "playback.2a076c08b22147823d88.json",
       "takenOn": "2026-11-29",
       "attribution": "Roads © IGN, BD TOPO, in France; © OpenStreetMap contributors elsewhere, as drawn today"
     },

@@ -117,6 +117,7 @@
     },
     "roads": {
       "src": "sky-test-storm.roads.json",
+      "playbackSrc": "playback.705cbe540b4ed5fbcd8b.json",
       "takenOn": "2026-12-13",
       "attribution": "Roads © OpenStreetMap contributors, as surveyed today"
     },
@@ -127,6 +128,7 @@
     },
     "railways": {
       "src": "sky-test-storm.railways.json",
+      "playbackSrc": "playback.bcefd307eb6a52222184.json",
       "takenOn": "2026-10-20",
       "attribution": "Railways © IGN, BD TOPO (Licence Ouverte 2.0), as drawn today; names and services © OpenStreetMap contributors"
     },

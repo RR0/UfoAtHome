@@ -1463,6 +1463,7 @@
   },
   "roads": {
    "src": "observer-maffliers.roads.json",
+   "playbackSrc": "playback.920187135f634e54acaa.json",
    "takenOn": "2026-10-20",
    "attribution": "Roads © IGN, BD TOPO (Licence Ouverte 2.0), as drawn today"
   },

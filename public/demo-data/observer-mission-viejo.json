@@ -4337,6 +4337,7 @@
   },
   "roads": {
    "src": "observer-mission-viejo.roads.json",
+   "playbackSrc": "playback.ed5f37e2d5beae525958.json",
    "takenOn": "2026-12-13",
    "attribution": "Roads © OpenStreetMap contributors, as surveyed today"
   },

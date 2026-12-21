@@ -497,6 +497,7 @@
   },
   "roads":{
    "src":"observer-silly-le-long.roads.json",
+   "playbackSrc":"playback.fb5a509fca68e4b89014.json",
    "takenOn":"2026-10-20",
    "attribution":"Roads © IGN, BD TOPO (Licence Ouverte 2.0), as drawn today"
   },

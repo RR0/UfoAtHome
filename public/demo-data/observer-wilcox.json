@@ -774,6 +774,7 @@
     },
     "roads": {
       "src": "observer-wilcox.roads.json",
+      "playbackSrc": "playback.5f09dfbb8a43ec421942.json",
       "takenOn": "2026-12-13",
       "attribution": "Roads © OpenStreetMap contributors, as surveyed today"
     },

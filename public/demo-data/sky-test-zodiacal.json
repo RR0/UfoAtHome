@@ -123,6 +123,7 @@
     },
     "roads": {
       "src": "sky-test-zodiacal.roads.json",
+      "playbackSrc": "playback.901a187bc3663030f69a.json",
       "takenOn": "2026-12-13",
       "attribution": "Roads © OpenStreetMap contributors, as surveyed today"
     },

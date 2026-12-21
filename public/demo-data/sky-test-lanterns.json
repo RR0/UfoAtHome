@@ -8422,6 +8422,7 @@
  "snapshots": {
     "roads": {
       "src": "sky-test-lanterns.roads.json",
+      "playbackSrc": "playback.12c09b1347bc7e01b940.json",
       "takenOn": "2026-12-21",
       "attribution": "Roads © IGN, BD TOPO, in France; © OpenStreetMap contributors elsewhere, as drawn today"
     },

@@ -447,6 +447,7 @@
     },
     "roads": {
       "src": "observer-sacramento-snyder.roads.json",
+      "playbackSrc": "playback.2aa4ad96d6c87280de57.json",
       "takenOn": "2026-12-21",
       "attribution": "Roads © IGN, BD TOPO, in France; © OpenStreetMap contributors elsewhere, as drawn today"
     },
@@ -457,6 +458,7 @@
     },
     "railways": {
       "src": "observer-sacramento-snyder.railways.json",
+      "playbackSrc": "playback.a7ed12b3a3e7f5cf145a.json",
       "takenOn": "2026-12-21",
       "attribution": "© OpenStreetMap contributors"
     },

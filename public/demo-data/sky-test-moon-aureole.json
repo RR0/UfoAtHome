@@ -93,6 +93,7 @@
     },
     "roads": {
       "src": "sky-test-moon-aureole.roads.json",
+      "playbackSrc": "playback.7395eba62e82a84bf635.json",
       "takenOn": "2026-12-13",
       "attribution": "Roads © OpenStreetMap contributors, as surveyed today"
     },
@@ -103,6 +104,7 @@
     },
     "railways": {
       "src": "sky-test-moon-aureole.railways.json",
+      "playbackSrc": "playback.c435ef4eb52fe8f97e39.json",
       "takenOn": "2026-10-20",
       "attribution": "Railways © IGN, BD TOPO (Licence Ouverte 2.0), as drawn today; names and services © OpenStreetMap contributors"
     },

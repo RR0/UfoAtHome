@@ -6,6 +6,7 @@ import { resolveObserverPoseAt } from "../../src/engine/model/Sighting.js"
 import { CaseFile } from "../../src/engine/persistence/caseJson.js"
 import { RecordingSections, SnapshotGroups, type SnapshotGroupName } from "../../src/engine/model/Snapshots.js"
 import { fromSightingJson, type SightingRecordingJson } from "../../src/engine/persistence/sightingJson.js"
+import { PlaybackNetwork } from "../../src/render3d/terrain/snapshot/PlaybackNetwork.js"
 import { TerrainSnapshotTaker } from "../../src/render3d/terrain/snapshot/TerrainSnapshotTaker.js"
 
 const root = new URL("https://ufoathome.org/demo-data/")
@@ -47,6 +48,25 @@ function check(url: URL, seen: Set<string>) {
   const plan = TerrainSnapshotTaker.plan(sighting)
   const groups: SnapshotGroupName[] = ["relief", "imagery", "map"]
   if (plan.some(patch => !patch.flying && !patch.far)) groups.push("roads", "water", "railways", "crops")
+  // Check every view of shared surveys against the full recording, including linked sections.
+  const survey = (kind: "roads" | "railways") => {
+    const group = SnapshotGroups.held(snapshots, kind)
+    if (!group) return
+    const path = local(group.src, url).pathname
+    expect(path, url.pathname).toMatch(new RegExp("[.]" + kind + "[.]json$"))
+    return readFileSync("public" + path)
+  }
+  const compact = PlaybackNetwork.compact(sighting, { roads: survey("roads"), railways: survey("railways") })
+  for (const kind of ["roads", "railways"] as const) {
+    const src = snapshots?.[kind]?.playbackSrc
+    const expected = compact[kind]
+    const message = url.pathname + " " + kind + " (npm run build:playback)"
+    if (!expected) expect(src, message).toBeUndefined()
+    else {
+      expect(src, message).toBeTruthy()
+      expect(readFileSync("public" + local(src!, url).pathname).equals(expected), message).toBe(true)
+    }
+  }
   // Archived aircraft can prompt a second request for the weather at cruising altitude.
   const pose = resolveObserverPoseAt(sighting, 0)
   const date = pose?.lng === undefined ? undefined

@@ -352,6 +352,7 @@
     },
     "roads": {
       "src": "observer-evanston-hough.roads.json",
+      "playbackSrc": "playback.39e8a7b5fb09239094ab.json",
       "takenOn": "2026-12-21",
       "attribution": "Roads © IGN, BD TOPO, in France; © OpenStreetMap contributors elsewhere, as drawn today"
     },
@@ -362,6 +363,7 @@
     },
     "railways": {
       "src": "observer-evanston-hough.railways.json",
+      "playbackSrc": "playback.09679310fd5bccd87958.json",
       "takenOn": "2026-12-21",
       "attribution": "© OpenStreetMap contributors"
     },

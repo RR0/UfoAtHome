@@ -597,9 +597,13 @@ stays in place. Looking outside the recorded view can reveal missing roads
 or railways. The copy remains editable. Save with the checkbox cleared to
 keep full surveys. Optimizing leaves unsaved changes marked in the editor.
 
-The site build uses the same selection code in `buildPlaybackAnnexes` on the
-published copies under `dist-site/demo-data`. Its playback filenames use a content
-hash. Source recordings under `public/demo-data` remain unchanged.
+The demos in `public/demo-data` already include the playback references and
+annexes. After changing a demo or its network surveys, run `npm run build:playback`
+and commit the recording and the files it names. The command processes tracked
+recordings, including individual readings in case directories. Run
+`npm run build:playback -- --check` to verify the references and bytes without
+writing. The site build repeats the selection in `dist-site/demo-data`.
+Identical selections in the same directory share a file named by its content hash.
 
 `PlaybackNetwork` uses the whole observer track, including turns between keyframes.
 It retains a margin for near objects, connected railway profiles, shared altitude

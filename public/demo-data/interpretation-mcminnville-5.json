@@ -315,6 +315,7 @@
   },
   "roads": {
    "src": "observer-mcminnville-closeup.roads.json",
+   "playbackSrc": "playback.4de8332c4477839ddc20.json",
    "takenOn": "2026-12-13",
    "attribution": "Roads © IGN, BD TOPO, in France; © OpenStreetMap contributors elsewhere, as drawn today"
   },

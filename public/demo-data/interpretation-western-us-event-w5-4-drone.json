@@ -2936,6 +2936,7 @@
   },
   "roads": {
    "src": "observer-western-us-event-w5-4.roads.json",
+   "playbackSrc": "playback.92e977d9621020de692f.json",
    "takenOn": "2026-10-25",
    "attribution": "Roads © IGN, BD TOPO, in France; © OpenStreetMap contributors elsewhere, as drawn today"
   },

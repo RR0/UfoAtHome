@@ -261,6 +261,7 @@
     },
     "roads": {
       "src": "sky-test-clouds.roads.json",
+      "playbackSrc": "playback.e3d79b64501852e672bd.json",
       "takenOn": "2026-10-20",
       "attribution": "Roads © OpenStreetMap contributors, as surveyed today"
     },

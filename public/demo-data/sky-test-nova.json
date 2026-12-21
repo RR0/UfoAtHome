@@ -113,6 +113,7 @@
     },
     "roads": {
       "src": "sky-test-nova.roads.json",
+      "playbackSrc": "playback.529cddb30062dbf2decd.json",
       "takenOn": "2026-12-13",
       "attribution": "Roads © OpenStreetMap contributors, as surveyed today"
     },
@@ -123,6 +124,7 @@
     },
     "railways": {
       "src": "sky-test-nova.railways.json",
+      "playbackSrc": "playback.e5035b53ae25eced8ca4.json",
       "takenOn": "2026-10-20",
       "attribution": "Railways © IGN, BD TOPO (Licence Ouverte 2.0), as drawn today; names and services © OpenStreetMap contributors"
     },

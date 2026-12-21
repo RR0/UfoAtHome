@@ -218,6 +218,7 @@
     },
     "roads": {
       "src": "sky-test-drones-night.roads.json",
+      "playbackSrc": "playback.3f582373ed6b948b4270.json",
       "takenOn": "2026-12-13",
       "attribution": "Roads © IGN, BD TOPO, in France; © OpenStreetMap contributors elsewhere, as drawn today"
     },

@@ -455,6 +455,7 @@
     },
     "roads": {
       "src": "sky-test-eclipse.roads.json",
+      "playbackSrc": "playback.5d6f7e976d81cbc970e6.json",
       "takenOn": "2026-10-20",
       "attribution": "Roads © IGN, BD TOPO, in France; © OpenStreetMap contributors elsewhere, as drawn today"
     },

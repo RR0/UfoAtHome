@@ -199,6 +199,7 @@
     },
     "roads": {
       "src": "sky-test-balloons-day.roads.json",
+      "playbackSrc": "playback.25e9f7cb5f9d7130bec3.json",
       "takenOn": "2026-12-13",
       "attribution": "Roads © IGN, BD TOPO, in France; © OpenStreetMap contributors elsewhere, as drawn today"
     },
@@ -209,6 +210,7 @@
     },
     "railways": {
       "src": "sky-test-balloons-day.railways.json",
+      "playbackSrc": "playback.174f2a7a6330db10589b.json",
       "takenOn": "2026-11-29",
       "attribution": "Railways © IGN, BD TOPO, in France; © OpenStreetMap contributors elsewhere, as drawn today"
     },

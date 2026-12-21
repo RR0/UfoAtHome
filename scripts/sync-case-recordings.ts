@@ -228,11 +228,11 @@ class CaseRecordingSync {
       add(recording)
       if (!recording.published.endsWith(".json")) continue
       const json = JSON.parse(readFileSync(path.join(this.here, recording.published), "utf8")) as {
-        snapshots?: Record<string, { src?: unknown } | boolean | undefined>
+        snapshots?: Record<string, { src?: unknown, playbackSrc?: unknown } | boolean | undefined>
         references?: { src?: unknown }[]
       }
       const named = [
-        ...Object.values(json.snapshots ?? {}).map(group => typeof group === "object" ? group?.src : undefined),
+        ...Object.values(json.snapshots ?? {}).flatMap(group => typeof group === "object" ? [group?.src, group?.playbackSrc] : []),
         ...(json.references ?? []).map(reference => reference.src)
       ]
       for (const src of named) {

@@ -388,6 +388,7 @@
     },
     "roads": {
       "src": "observer-milwaukee-moore.roads.json",
+      "playbackSrc": "playback.41774aca82b3d6785166.json",
       "takenOn": "2026-12-21",
       "attribution": "Roads © IGN, BD TOPO, in France; © OpenStreetMap contributors elsewhere, as drawn today"
     },
@@ -398,6 +399,7 @@
     },
     "railways": {
       "src": "observer-milwaukee-moore.railways.json",
+      "playbackSrc": "playback.7268a8a0516676ccc187.json",
       "takenOn": "2026-12-21",
       "attribution": "© OpenStreetMap contributors"
     },

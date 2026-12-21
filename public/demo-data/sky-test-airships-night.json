@@ -182,6 +182,7 @@
     },
     "roads": {
       "src": "sky-test-airships-night.roads.json",
+      "playbackSrc": "playback.0b5ad22064d3f16d0e3a.json",
       "takenOn": "2026-12-13",
       "attribution": "Roads © IGN, BD TOPO, in France; © OpenStreetMap contributors elsewhere, as drawn today"
     },

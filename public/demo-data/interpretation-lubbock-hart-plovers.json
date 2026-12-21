@@ -17,6 +17,7 @@
     },
     "roads": {
       "src": "interpretation-lubbock-hart-ducks.roads.json",
+      "playbackSrc": "playback.848eb78eb4f74e72119d.json",
       "takenOn": "2026-11-29",
       "attribution": "Roads © IGN, BD TOPO, in France; © OpenStreetMap contributors elsewhere, as drawn today"
     },
@@ -27,6 +28,7 @@
     },
     "railways": {
       "src": "observer-lubbock-hart.railways.json",
+      "playbackSrc": "playback.5d8741472d2d09cf7abe.json",
       "takenOn": "2026-11-29",
       "attribution": "Railways © IGN, BD TOPO, in France; © OpenStreetMap contributors elsewhere, as drawn today"
     },

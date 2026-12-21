@@ -1409,6 +1409,7 @@
     },
     "roads": {
       "src": "observer-evanston-davis-street.roads.json",
+      "playbackSrc": "playback.f06ef8e5c413fd86e88e.json",
       "takenOn": "2026-12-21",
       "attribution": "Roads © IGN, BD TOPO, in France; © OpenStreetMap contributors elsewhere, as drawn today"
     },
@@ -1419,6 +1420,7 @@
     },
     "railways": {
       "src": "observer-evanston-davis-street.railways.json",
+      "playbackSrc": "playback.c70a9bd6b843b03038b4.json",
       "takenOn": "2026-12-21",
       "attribution": "© OpenStreetMap contributors"
     },

@@ -102,6 +102,7 @@
     },
     "roads": {
       "src": "sky-test-meteors.roads.json",
+      "playbackSrc": "playback.d7206c44f02826c3a3f3.json",
       "takenOn": "2026-12-13",
       "attribution": "Roads © OpenStreetMap contributors, as surveyed today"
     },
@@ -112,6 +113,7 @@
     },
     "railways": {
       "src": "sky-test-meteors.railways.json",
+      "playbackSrc": "playback.454165b7d0dc003b8431.json",
       "takenOn": "2026-10-20",
       "attribution": "Railways © OpenStreetMap contributors, as surveyed today"
     },
