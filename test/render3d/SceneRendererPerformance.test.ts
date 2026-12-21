@@ -1081,6 +1081,34 @@ describe("shader preparation during a drive", () => {
     return r
   }
 
+  it.each([true, false])("draws replacement ground on this tick only if all variants are ready (%s)", async ready => {
+    vi.useFakeTimers()
+    try {
+      const r = compiling()
+      const ground = new Mesh()
+      r.scene.add(ground)
+      r.renderer.compile.mockReturnValue(new Set([ground.material]))
+      r.renderer.extensions.get = () => ({})
+      let linked = ready
+      const programs = new Map([["canvas", { isReady: () => true }], ["linear", { isReady: () => linked }]])
+      r.renderer.properties = { get: () => ({ programs }) }
+      Object.assign(r, { frameDirty: true, framesDriven: true, refreshReflections: vi.fn(), renderOnce: vi.fn(), render: vi.fn() })
+      r.compileGroundChange(ground)
+      r.drawIfDirty()
+      expect(r.renderOnce).toHaveBeenCalledTimes(ready ? 1 : 0)
+      if (!ready) {
+        expect(r.frameDirty).toBe(true)
+        linked = true
+        await vi.advanceTimersByTimeAsync(10)
+        expect(r.render).toHaveBeenCalledOnce()
+        r.drawIfDirty()
+        expect(r.renderOnce).toHaveBeenCalledOnce()
+      }
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it("only visits the new ground once with the scene lights and leaves its parents intact", async () => {
     const r = compiling()
     const ground = new Mesh(), roads = new Group(), gone = new Group()

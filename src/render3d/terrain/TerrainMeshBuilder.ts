@@ -200,13 +200,20 @@ export async function buildTerrainMesh(
   const uvs = new Float32Array(gridSize * gridSize * 2)
   const colors = new Float32Array(gridSize * gridSize * 4)
 
+  // Both projections are separable. Compute the east coordinate and image u
+  // once per column, the south coordinate and Mercator v once per row.
+  const coordinates = Array.from({ length: gridSize }, (_, i) => {
+    const t = i / (gridSize - 1)
+    const lat = bounds.north + (bounds.south - bounds.north) * t
+    const lng = bounds.west + (bounds.east - bounds.west) * t
+    const { x, z } = geoToLocalMeters(lat, lng, observerLat, observerLng)
+    const uv = fractionWithinBounds(imageryTexture.bounds, lng, lat)
+    return { x, z, u: uv.x, v: uv.y }
+  })
   for (let row = 0; row < gridSize; row++) {
-    const tRow = row / (gridSize - 1) // 0 = north edge, 1 = south edge
-    const lat = bounds.north + (bounds.south - bounds.north) * tRow
+    const { z, v } = coordinates[row]
     for (let col = 0; col < gridSize; col++) {
-      const tCol = col / (gridSize - 1) // 0 = west edge, 1 = east edge
-      const lng = bounds.west + (bounds.east - bounds.west) * tCol
-      const { x, z } = geoToLocalMeters(lat, lng, observerLat, observerLng)
+      const { x, u } = coordinates[col]
       const elevation = elevationGrid.heights[row * gridSize + col]
       const distance = Math.max(Math.abs(x), Math.abs(z))
       // A ring is open where the patch of the place is: nothing inside, all of it from the first posting outside.
@@ -227,9 +234,8 @@ export async function buildTerrainMesh(
       // was a piece of country several times too large, shrunk to fit and offset by however far
       // they stood from the centre of their own tile. Nothing about it LOOKED broken — it is
       // plausible ground either way — which is why it stood until a map asked to put a dot on it.
-      const uv = fractionWithinBounds(imageryTexture.bounds, lng, lat)
-      uvs[i * 2] = uv.x
-      uvs[i * 2 + 1] = uv.y
+      uvs[i * 2] = u
+      uvs[i * 2 + 1] = v
 
       // Chebyshev (box) distance, not Euclidean: the patch is a SQUARE of real, successfully-
       // fetched data out to fadeEndM on every side (see boundsAroundObserver) — a radial

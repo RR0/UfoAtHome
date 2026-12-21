@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { bufferChecksum } from "./bufferChecksum.js"
 import { TrackProfile } from "../../src/render3d/TrackProfile.js"
 import type { TrackLayout } from "../../src/render3d/TrackProfile.js"
 
@@ -16,6 +17,22 @@ function straight(fromX: number, toX: number, overrides: Partial<TrackLayout> = 
 }
 
 describe("TrackProfile", () => {
+  it("can pause within a connected solve while retaining every original double-precision height", () => {
+    const layouts = [straight(-900, 0), straight(0, 900)]
+    const ground = (x: number) => ((x / 3) ** 2 % 103) / 32 + x / 256
+    const steps = TrackProfile.heightsInSteps(layouts, ground, undefined)
+    let pauses = 0
+    let step = steps.next()
+    while (!step.done) {
+      pauses++
+      step = steps.next()
+    }
+    expect(pauses).toBeGreaterThan(2)
+    expect(step.value).toEqual(TrackProfile.heights(layouts, ground, undefined))
+    // Both lines, including the shared endpoint, from the original uninterrupted solve.
+    expect(bufferChecksum(new Float64Array(step.value.flat()))).toBe(621334595)
+  })
+
   it("passes over the hollow of an underpass in the bare relief, with no altitude to say so", () => {
     // Level ground at 10 m, and the road under the track 6 m down over 16 m.
     const ground = (x: number): number => Math.abs(x) < 8 ? 4 : 10

@@ -185,8 +185,17 @@ export class RailwayCuttings {
     }
     const source = state.source, position = source.getAttribute("position"), index = source.index
     const attributes = Object.entries(source.attributes)
-    const output = new Map(attributes.map(([name, attribute]) => [name,
-      Array.from({ length: attribute.count * attribute.itemSize }, (_, i) => attribute.getComponent(Math.floor(i / attribute.itemSize), i % attribute.itemSize))]))
+    const output = new Map<string, number[]>()
+    // Keep the original lattice and every attribute. Copy it in slices so a
+    // large patch does not hold up an entire frame before clipping begins.
+    for (const [name, attribute] of attributes) {
+      const values = new Array<number>(attribute.count * attribute.itemSize)
+      for (let i = 0; i < attribute.count; i++) {
+        if (i % 8192 === 0) yield
+        for (let k = 0; k < attribute.itemSize; k++) values[i * attribute.itemSize + k] = attribute.getComponent(i, k)
+      }
+      output.set(name, values)
+    }
     const outputIndices: number[] = []
     let vertexCount = position.count
     const count = index?.count ?? position.count

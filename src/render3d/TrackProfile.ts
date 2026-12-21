@@ -48,6 +48,14 @@ export class TrackProfile {
 
   /** The heights, rung by rung, of each layout, in the order given. */
   static heights(layouts: readonly TrackLayout[], groundYAt: GroundYAt, offset: number | undefined): number[][] {
+    const steps = this.heightsInSteps(layouts, groundYAt, offset)
+    let step = steps.next()
+    while (!step.done) step = steps.next()
+    return step.value
+  }
+
+  /** A detached terrain patch can give the renderer a frame between solver iterations. */
+  static *heightsInSteps(layouts: readonly TrackLayout[], groundYAt: GroundYAt, offset: number | undefined): Generator<void, number[][]> {
     const grounded = layouts.map(layout => layout.level === 0)
     const targets = layouts.map((layout, n) => grounded[n] ? TrackProfile.targets(layout, groundYAt, offset) : [])
     const samples = layouts.map((layout, n) => grounded[n] ? TrackProfile.samples(layout, targets[n]) : [])
@@ -76,7 +84,8 @@ export class TrackProfile {
       y[y.length - 1] = nodeHeight(last) ?? y[y.length - 1]
       return y
     })
-    const smooth = TrackProfile.networkProfile(layouts, raw, targets)
+    yield
+    const smooth = yield* TrackProfile.networkProfile(layouts, raw, targets)
     const result = layouts.map((layout, n) => grounded[n]
       ? TrackProfile.graded(smooth[n], layout.along, layout.highSpeed ? TrackProfile.MAX_GRADE.highSpeed : TrackProfile.MAX_GRADE[layout.kind]) : [])
     const joinedHeight = (point: { x: number, z: number }): number | undefined => {
@@ -93,7 +102,7 @@ export class TrackProfile {
    * Shared ends are one unknown; unrelated parallel tracks never enter the same profile.
    * Terminal targets anchor the part of the network available, while internal map nodes remain free.
    */
-  private static networkProfile(layouts: readonly TrackLayout[], raw: number[][], targets: number[][]): number[][] {
+  private static *networkProfile(layouts: readonly TrackLayout[], raw: number[][], targets: number[][]): Generator<void, number[][]> {
     type Node = { mass: number, rhs: number, anchor: number, edges: { node: number, weight: number }[] }
     const nodes: Node[] = [], keys = new Map<string, number>()
     const ids = layouts.map((layout, n) => {
@@ -129,20 +138,46 @@ export class TrackProfile {
     const value = nodes.map((node, i) => node.mass ? (fixed[i] ? node.anchor : node.rhs) / node.mass : 0)
     const diagonal = nodes.map((node, i) => fixed[i] ? 1 : node.mass + node.edges.reduce((sum, edge) => sum + edge.weight, 0))
     const rhs = nodes.map((node, i) => fixed[i] ? value[i] : node.rhs + node.edges.reduce((sum, edge) => sum + (fixed[edge.node] ? edge.weight * value[edge.node] : 0), 0))
-    const multiply = (x: number[]) => nodes.map((node, i) => fixed[i] ? x[i]
-      : diagonal[i] * x[i] - node.edges.reduce((sum, edge) => sum + (fixed[edge.node] ? 0 : edge.weight * x[edge.node]), 0))
-    const dot = (a: number[], b: number[]) => a.reduce((sum, v, i) => sum + v * b[i], 0)
-    const product = multiply(value)
-    let residual = rhs.map((v, i) => v - product[i])
-    let z = residual.map((v, i) => v / diagonal[i]), direction = [...z], rz = dot(residual, z)
+    // Keep the summation order and double precision. One product buffer serves
+    // the whole solve, even on a network that needs all 800 iterations.
+    const product = new Float64Array(nodes.length)
+    const multiply = (x: number[]) => {
+      for (let i = 0; i < nodes.length; i++) {
+        if (fixed[i]) {
+          product[i] = x[i]
+          continue
+        }
+        let sum = 0
+        const edges = nodes[i].edges
+        for (let j = 0; j < edges.length; j++) {
+          const edge = edges[j]
+          if (!fixed[edge.node]) sum += edge.weight * x[edge.node]
+        }
+        product[i] = diagonal[i] * x[i] - sum
+      }
+    }
+    const dot = (a: number[], b: ArrayLike<number>) => {
+      let sum = 0
+      for (let i = 0; i < a.length; i++) sum += a[i] * b[i]
+      return sum
+    }
+    multiply(value)
+    const residual = rhs.map((v, i) => v - product[i])
+    const z = residual.map((v, i) => v / diagonal[i]), direction = [...z]
+    let rz = dot(residual, z)
     for (let iteration = 0; iteration < Math.min(800, nodes.length * 2) && rz > 1e-16; iteration++) {
-      const ad = multiply(direction), denominator = dot(direction, ad)
+      if (iteration % 16 === 0) yield
+      multiply(direction)
+      const denominator = dot(direction, product)
       if (denominator < 1e-24) break
       const alpha = rz / denominator
-      value.forEach((_, i) => { value[i] += alpha * direction[i]; residual[i] -= alpha * ad[i] })
-      z = residual.map((v, i) => v / diagonal[i])
+      for (let i = 0; i < nodes.length; i++) {
+        value[i] += alpha * direction[i]
+        residual[i] -= alpha * product[i]
+        z[i] = residual[i] / diagonal[i]
+      }
       const next = dot(residual, z), beta = next / rz
-      direction = z.map((v, i) => v + beta * direction[i])
+      for (let i = 0; i < nodes.length; i++) direction[i] = z[i] + beta * direction[i]
       rz = next
     }
     return raw.map((row, n) => ids[n].length ? ids[n].map(i => value[i]) : row)
@@ -175,7 +210,11 @@ export class TrackProfile {
   /** The median of the samples within WINDOW_M of a point, or nothing where there are none. */
   private static median(samples: { x: number, z: number, y: number }[], at: { x: number, z: number }): number | undefined {
     const near: number[] = []
-    for (const sample of samples) if (Math.hypot(sample.x - at.x, sample.z - at.z) <= TrackProfile.WINDOW_M) near.push(sample.y)
+    for (const sample of samples) {
+      const dx = sample.x - at.x, dz = sample.z - at.z
+      if (Math.abs(dx) > TrackProfile.WINDOW_M || Math.abs(dz) > TrackProfile.WINDOW_M) continue
+      if (Math.hypot(dx, dz) <= TrackProfile.WINDOW_M) near.push(sample.y)
+    }
     if (near.length === 0) return undefined
     near.sort((a, b) => a - b)
     const middle = near.length >> 1

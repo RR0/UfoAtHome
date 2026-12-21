@@ -6416,13 +6416,16 @@ export class SceneRenderer {
     if (this.compileBeforeNextDraw) {
       // See compileNextFrameOffThread: the frame stays dirty and is drawn once the programs exist.
       this.compileBeforeNextDraw = false
-      const compiling = this.compileOffThread().then(() => {
-        if (this.compiling !== compiling) return
-        this.compiling = undefined
-        this.render()
-      })
-      this.compiling = compiling
-      return
+      const pending = this.compileOffThread()
+      if (pending) {
+        const compiling = pending.then(() => {
+          if (this.compiling !== compiling) return
+          this.compiling = undefined
+          this.render()
+        })
+        this.compiling = compiling
+        return
+      }
     }
     if (this.compiling) return
     if (this.skyHoldUntilMs) {
@@ -6520,7 +6523,7 @@ export class SceneRenderer {
    * for ever — and this renderer waiting for it, drawing nothing again. Here a material without a
    * program counts as done, and a wait longer than COMPILE_WAIT_MS draws with what is there.
    */
-  private compileOffThread(detached?: Set<Object3D>): Promise<void> {
+  private compileOffThread(detached?: Set<Object3D>): Promise<void> | undefined {
     const changed = detached ?? this.changedGround
     if (!detached) this.changedGround = undefined
     // A traversal list only. Group.add would detach the objects from the live scene.
@@ -6545,19 +6548,24 @@ export class SceneRenderer {
     const properties = this.renderer.properties as {
       get(material: Material): { programs?: Map<string, { isReady(): boolean }> } | undefined
     }
+    const ready = () => {
+      for (const material of materials) {
+        // Every variant of it, the canvas's and the target's, not only the one compiled last.
+        const programs = properties.get(material)?.programs
+        if (!programs || [...programs.values()].every(program => program.isReady())) materials.delete(material)
+      }
+      return materials.size === 0
+    }
+    // Replacement ground commonly reuses all its programs. In that case the
+    // current frame can draw it immediately, without skipping a playback tick.
+    if (ready()) return changed && !detached ? undefined : Promise.resolve()
     const until = performance.now() + SceneRenderer.COMPILE_WAIT_MS
     return new Promise(resolve => {
       const check = () => {
-        if (this.contextReleased) return resolve()
-        for (const material of materials) {
-          // Every variant of it, the canvas's and the target's, not only the one compiled last.
-          const programs = properties.get(material)?.programs
-          if (!programs || [...programs.values()].every(program => program.isReady())) materials.delete(material)
-        }
-        if (materials.size === 0 || performance.now() > until) resolve()
+        if (this.contextReleased || ready() || performance.now() > until) resolve()
         else setTimeout(check, 10)
       }
-      check()
+      setTimeout(check, 10)
     })
   }
 

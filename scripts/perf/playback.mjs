@@ -68,10 +68,14 @@ try {
           return value
         }
         const compile = r.compileOffThread
-        r.compileOffThread = async function(...args) {
+        r.compileOffThread = function(...args) {
           const start = performance.now()
-          await compile.apply(this, args)
-          stats.compiles.push([Math.round(scene.ufoElement.currentTime), Math.round(performance.now() - start)])
+          const pending = compile.apply(this, args)
+          const finish = () => stats.compiles.push([Math.round(scene.ufoElement.currentTime), Math.round(performance.now() - start)])
+          // An async wrapper would itself force an already-ready frame to wait.
+          if (pending) pending.then(finish)
+          else finish()
+          return pending
         }
         let ground
         const seen = new WeakSet()

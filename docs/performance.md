@@ -681,3 +681,56 @@ over a second in this series. A separate five-pair startup profile on the
 cloud scene measured median cloud construction at 114.4 vs 31.2 ms, but
 shader waits of about a second recurred in both versions. End-to-end startup
 on that control remains variable.
+
+## Silly-le-Long and long frames during railway preparation
+
+In a 16 s Chrome trace, the next terrain patch started building about every
+four seconds. The first step in laying its railway computed the whole connected
+height profile in one call (91–93 ms on three consecutive patches). A single
+long formation could then take 37–44 ms, and copying the terrain attributes
+at the start of clipping took another 25–29 ms on some frames.
+
+The network solve now reuses its work arrays and yields between batches of
+iterations. The 30 m median, junctions, target elevations, grade limits,
+double precision, reduction order and convergence tests are unchanged.
+Construction can pause within a long line and while copying attributes.
+Map projection is separable along rows and columns. A ground-only shader
+check that finds all program variants ready lets that frame draw immediately.
+The playback harness preserves this synchronous result.
+
+Sequential comparisons against c5efe2fa in Chrome on Apple M3 Pro, with
+`WAIT_READY=1 DPR=1 RATIO=1 SCENE_HEIGHT=800 SECONDS_PLAYED=16` and
+`observer-silly-le-long`. Each version drew at 1000 × 563 with terrain
+loaded and four patch changes per run. Medians over three alternating
+pairs, except for the total gap count and the worst gap across all runs.
+
+| Measurement | Before | After |
+|---|---:|---:|
+| First drawn frame observed | 1796 ms | 1873 ms |
+| Fully ready | 2122 ms | 1874 ms |
+| First playback render | 2186 ms | 1958 ms |
+| Render calls per second | 48.4 | 48.3 |
+| p95 interval | 31.7 ms | 31.7 ms |
+| Largest interval per run, median | 117.6 ms | 71.1 ms |
+| Worst interval overall | 182.7 ms | 94.6 ms |
+| Total gaps above 50 ms | 61 | 13 |
+
+Individual gap counts went from 15 to 0, 34 to 10 and 12 to 3. Under load a
+replacement can still miss its preparation window. Shader linking and GPU
+readback stalls also varied. These are intervals between submissions on
+the main thread. They do not measure display scanout or guarantee 60 fps.
+
+At 4 and 12 s after seeking, terrain and railway attributes and indices
+matched byte for byte. Screenshot normalized RMS differences were 0.054%
+and 0.085% over the viewport. Two 5 s control pairs on Maffliers and
+Royan's ice display stayed near 60 calls/s with no gaps above 50 ms.
+Five additional Royan startup pairs gave 1074 vs 1079 ms median readiness.
+
+Two further 32 s pairs, in opposite orders, included 4b66a343's projection
+changes on both sides. Each completed seven patch changes. The runs had
+22 and 39 gaps above 50 ms before, 1 and 6 after. The worst gap was 199 ms
+before and 113 ms after. Mean render rates over the two runs were 45.1
+and 45.5 calls/s. The direction varied between pairs (49.7 to 46.9 and
+40.6 to 44.1). Mean readiness was 2134 vs 2206 ms. At 28 s the same
+geometry checks passed and screenshot normalized RMS difference was 0.154%.
+These clips cover the opening portion of the drive on one GPU.

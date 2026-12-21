@@ -308,7 +308,8 @@ export class RailwaySystem {
       return layout ? [{ line, layout }] : []
     })
     // The height of the formation of every line together: a line meets the ones at its ends at the same height (see TrackProfile).
-    const heights = TrackProfile.heights(laid.map(({ layout }) => layout), groundYAt, offset)
+    yield
+    const heights = yield* TrackProfile.heightsInSteps(laid.map(({ layout }) => layout), groundYAt, offset)
     const batches = {
       ballast: new Batch(), earth: new Batch(), rim: new Batch(), deck: new Batch(), concrete: new Batch(), wood: new Batch(), rust: new Batch(), head: new Batch(), steel: new Batch(), wire: new Batch()
     }
@@ -329,12 +330,20 @@ export class RailwaySystem {
       const earthStart = batches.earth.indices.length
       const ballastStart = batches.ballast.indices.length
       const rimStart = batches.rim.indices.length
-      this.lay(line, { ...layout, y: heights[n],
+      yield* this.lay(line, { ...layout, y: heights[n],
         covered: line.level === 0 && line.kind !== "tram" ? this.formations[this.formations.length - 1].centre.map(p => p.covered) : undefined }, groundYAt, batches)
       if (line.level === 0 && line.kind !== "tram") {
         const formation = this.formations[this.formations.length - 1]
-        formation.surface = ([[batches.earth, earthStart], [batches.ballast, ballastStart], [batches.rim, rimStart]] as [Batch, number][])
-          .flatMap(([batch, start]) => batch.indices.slice(start).flatMap(i => batch.positions.slice(i * 3, i * 3 + 3)))
+        // Copy the same triangles in formation order without a temporary
+        // array per vertex. A single long line can have thousands of them.
+        const surface: number[] = []
+        for (const [batch, start] of [[batches.earth, earthStart], [batches.ballast, ballastStart], [batches.rim, rimStart]] as const) {
+          for (let i = start; i < batch.indices.length; i++) {
+            const p = batch.indices[i] * 3
+            surface.push(batch.positions[p], batch.positions[p + 1], batch.positions[p + 2])
+          }
+        }
+        formation.surface = surface
       }
       this.laid.push({ line, centre: layout.centre })
       this.drawn++
@@ -498,7 +507,7 @@ export class RailwaySystem {
   }
 
   /** The ballast, the sleepers and the rails of every track of a line, and its catenary when it has one. */
-  private lay(line: RailwayLine, profile: Profile, groundYAt: GroundYAt, batches: Record<"ballast" | "earth" | "rim" | "deck" | "concrete" | "wood" | "rust" | "head" | "steel" | "wire", Batch>): void {
+  private *lay(line: RailwayLine, profile: Profile, groundYAt: GroundYAt, batches: Record<"ballast" | "earth" | "rim" | "deck" | "concrete" | "wood" | "rust" | "head" | "steel" | "wire", Batch>): Generator<void> {
     const spacing = line.highSpeed ? RailwaySystem.TRACK_SPACING_M.highSpeed : RailwaySystem.TRACK_SPACING_M[line.kind]
     const tracks = Math.min(8, Math.max(1, line.tracks))
     const offsets = Array.from({ length: tracks }, (_, i) => (i - (tracks - 1) / 2) * spacing)
@@ -523,6 +532,7 @@ export class RailwaySystem {
         // the original relief, in both a cutting and an embankment.
         const toe = topHalf + bedM * RailwaySystem.BALLAST_SLOPE
         for (const side of [1, -1]) {
+          yield
           // One continuous earth face joins the ballast toe to the untouched relief.
           // Match every ground triangle crossed by its rim; overlapping flat aprons and
           // independently sampled banks leave jagged patches of grass through the bed.
@@ -542,12 +552,15 @@ export class RailwaySystem {
             const floor = profile.y[i] + lift
             let width = RailwaySystem.EARTH_JOIN_M
             for (let iteration = 0; iteration < 4; iteration++) {
-              width = Math.min(100, Math.max(RailwaySystem.EARTH_JOIN_M,
+              const next = Math.min(100, Math.max(RailwaySystem.EARTH_JOIN_M,
                 Math.abs(smoothGround(i, toe + width) - floor) * RailwaySystem.BANK_SLOPE))
+              if (next === width) break
+              width = next
             }
             return width
           })
           const crests = rungs.map(i => smoothGround(i, toe + widths[i]))
+          yield
           const feather = 8
           const levels = [0, 0.25, 0.5, 0.7, 0.85, 1, 1.5, 2]
           const eased = (t: number) => t * t * (3 - 2 * t)
@@ -567,6 +580,7 @@ export class RailwaySystem {
             return p
           }
           const bands = rungs.map(i => levels.map(level => pointAt(i, level)))
+          yield
           const rows: Point3[][] = [], skipped: boolean[] = []
           for (let k = 0; k + 1 < rungs.length; k++) {
             const a = bands[k][levels.length - 1], b = bands[k + 1][levels.length - 1]
@@ -632,6 +646,7 @@ export class RailwaySystem {
         batches.rust.strip(topR, rungs.map(i => at(i, middle - half, base)))
       }
     }
+    yield
     if (line.electrification === "overhead" && line.kind !== "subway" && line.kind !== "funicular") {
       this.catenary(line, profile, offsets, base + railHeight, at, groundYAt, batches)
     }
