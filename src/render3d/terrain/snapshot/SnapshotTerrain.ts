@@ -40,8 +40,20 @@ export class SnapshotTerrain {
       providers.imagery = new SnapshotImageryProvider(annex, imagery.attribution, woodland)
       lists.push(annex.then(data => data.patches))
     }
+    const network = <T>(group: HeldGroup) => {
+      const full = () => SnapshotAnnexes.json<VectorAnnexData<T>>(address(group))
+      return group.playbackSrc
+        ? SnapshotAnnexes.json<VectorAnnexData<T>>(SnapshotAnnexes.address(group.playbackSrc, documentUrl)).catch(full)
+        : full()
+    }
+    if (roads?.playbackSrc || railways?.playbackSrc) {
+      providers.explore = () => ({
+        ...(roads?.playbackSrc && { roads: new SnapshotRoadProvider(SnapshotAnnexes.json(address(roads)), roads.attribution) }),
+        ...(railways?.playbackSrc && { railways: new SnapshotRailwayProvider(SnapshotAnnexes.json(address(railways)), railways.attribution) })
+      })
+    }
     if (roads) {
-      const annex = SnapshotAnnexes.json<VectorAnnexData<RoadWay>>(address(roads))
+      const annex = network<RoadWay>(roads)
       providers.roads = new SnapshotRoadProvider(annex, roads.attribution)
       lists.push(annex.then(data => data.patches))
     }
@@ -51,7 +63,7 @@ export class SnapshotTerrain {
       lists.push(annex.then(data => data.patches))
     }
     if (railways) {
-      const annex = SnapshotAnnexes.json<VectorAnnexData<RailwayLine>>(address(railways))
+      const annex = network<RailwayLine>(railways)
       providers.railways = new SnapshotRailwayProvider(annex, railways.attribution)
       lists.push(annex.then(data => data.patches))
     }

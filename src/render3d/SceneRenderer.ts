@@ -2289,6 +2289,24 @@ export class SceneRenderer {
     }
   }
 
+  /** Replace only the filtered surveys. Keep the current meshes until the full surveys arrive. */
+  exploreNetwork(): void {
+    const expand = this.terrainProviders.explore
+    if (!expand) return
+    const full = expand()
+    this.discardAhead()
+    this.terrainProviders = { ...this.terrainProviders, ...full, explore: undefined }
+    const origin = this.terrainOrigin
+    if (full.roads) {
+      this.roadWays = undefined
+      if (origin && this.terrainMesh) this.buildRoads(origin.lat, origin.lng, this.terrainRadius)
+    }
+    if (full.railways) {
+      this.railwayLines = undefined
+      if (origin && this.terrainMesh) this.buildRailways(origin.lat, origin.lng, this.terrainRadius)
+    }
+  }
+
   /**
    * Asks the road provider for the ways over the patch just built, and lays them on it.
    *
@@ -2344,6 +2362,7 @@ export class SceneRenderer {
         // those races and quietly draw nothing. What makes these roads wrong is the scene having
         // moved somewhere else, and that is what this asks.
         if (this.terrainOrigin?.lat !== lat || this.terrainOrigin?.lng !== lng) return
+        if (provider !== this.terrainProviders.roads) return
         this.roadWays = { lat, lng, radiusM: roadsM, ways, askedLat: lat, askedLng: lng }
         this.drapeRoads(ways, lat, lng, provider.contemporary)
         // Railways may arrive first. Re-evaluate only actual road crossings once the
@@ -2657,6 +2676,7 @@ export class SceneRenderer {
       .then(lines => {
         // Against the place, as for the roads (see buildRoads).
         if (this.terrainOrigin?.lat !== lat || this.terrainOrigin?.lng !== lng) return
+        if (provider !== this.terrainProviders.railways) return
         this.railwayLines = { lat, lng, radiusM, lines }
         return this.drapeRailways(lines, lat, lng, radiusM)
       }), SceneRenderer.ROADS_PATIENCE_MS)
@@ -4453,6 +4473,7 @@ export class SceneRenderer {
   /** Turns the view without touching the record — what a click on the observer map's own scenery
    * does, and what returns to zero when the reader asks for the observer's own gaze again. */
   setLookOffset(yawDeg: number, pitchDeg: number): void {
+    if (yawDeg || pitchDeg) this.exploreNetwork()
     this.lookYawDeg = yawDeg
     this.lookPitchDeg = pitchDeg
     // Turned now, from the gaze last aimed at: what is asked of the view next (see SceneElement.directionAt) sees the turn before the scene

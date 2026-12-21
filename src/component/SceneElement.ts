@@ -2599,6 +2599,7 @@ export class SceneElement extends HTMLElement {
    */
   /** The instrument whose frame the scene was last given (see applyFrameFormat): the frame changes when the one looked through does. */
   private framedInstrumentId?: string
+  private expandedFrame = false
 
   applyFrameFormat(t: number = this.ufoElement.currentTime): void {
     const instrument = this.ufoElement.sighting.instrumentAt(t)
@@ -2607,6 +2608,8 @@ export class SceneElement extends HTMLElement {
     // UfoElement.displayFrameSizePx), and the sky has to follow the shapes painted over it. A taller picture holds more field at the
     // same scale, so the camera's field grows with it.
     const { width, height } = this.ufoElement.displayFrameSizePx(t)
+    // PlaybackNetwork covers the recorded field in frames up to 2:1, including the usual 16:9.
+    this.expandedFrame = width > 2 * ApparentSize.CANVAS_HEIGHT_PX || height > ApparentSize.CANVAS_HEIGHT_PX
     this.sceneRenderer.setFieldStretch(height / ApparentSize.CANVAS_HEIGHT_PX)
     // The ResizeObserver on this very element then resizes the 3D canvas and its camera's aspect,
     // so nothing else has to be told.
@@ -2917,6 +2920,7 @@ export class SceneElement extends HTMLElement {
     // play was pressed. The decor is re-anchored by the renderer itself at that moment (see
     // SceneRenderer.setTerrainOrigin); the bodies are this element's, so this is where it happens.
     this.applySnapshots(sighting.snapshots)
+    if (sighting.viewing || this.ufoElement.inspecting || this.expandedFrame) this.sceneRenderer.exploreNetwork()
     // What the mesh of the place shows already, as the recording says (see Sighting.placeMeshHides): read at every tick, as an edit may change it.
     this.sceneRenderer.setPlaceMeshHides(PlaceMeshHides.of(sighting.placeMeshHides, this.placeMeshSourceId))
     this.sceneRenderer.setObserverRoute(this.routeOf(sighting.observerTrack))

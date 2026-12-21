@@ -87,12 +87,15 @@ class SnapshotVectorReader<T> {
     const annex = await this.annex
     this.attributionRead = annex.attribution
     this.contemporaryRead = annex.contemporary
-    const patches = VectorAnnex.patchesOf(annex)
+    // Resolve only the requested patch. A long drive may have dozens of overlapping lists.
+    const patches = annex.patches
     const same = patches.find(patch => SnapshotPatches.sameBounds(SnapshotPatches.boundsOf(patch), bounds))
-    if (same) return same.items
     const within = this.within
-    const wider = within && patches.find(patch => SnapshotPatches.contains(SnapshotPatches.boundsOf(patch), bounds))
-    return wider ? wider.items.filter(item => within(item, bounds)) : []
+    const patch = same ?? (within && patches.find(p => SnapshotPatches.contains(SnapshotPatches.boundsOf(p), bounds)))
+    if (!patch) return []
+    const selected = annex.version === 2 ? annex.items : []
+    const items = "items" in patch ? patch.items : patch.at.map(i => selected[i])
+    return same || !within ? items : items.filter(item => within(item, bounds))
   }
 }
 

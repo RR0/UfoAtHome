@@ -2852,7 +2852,8 @@ export class SightingEditorElement extends HTMLElement {
     this.sourceUrl = undefined
     this.endDrag() // an in-progress drag references the OLD timeline's shape — don't let it
     // keep writing into the newly-loaded one
-    this.ufoElement.sightingData = json
+    const snapshots = SnapshotGroups.forEditing(json.snapshots)
+    this.ufoElement.sightingData = snapshots === json.snapshots ? json : { ...json, snapshots }
     const sighting = this.ufoElement.sighting
     this.portableReading = !this.navigation && !this.reading && !!sighting.interpretation?.bodies.length && !sighting.timeline.sourceIds.length
     this.sceneElement.requireModules(json.modules)

@@ -44,6 +44,8 @@ export interface TerrainProviders {
    * annexes answer. Absent is wherever the observer is, as always.
    */
   patches?: TerrainPatchIndex
+  /** Load the full frozen surveys on the first look away from the recorded view. */
+  explore?: () => { roads?: RoadProvider, railways?: RailwayProvider }
 }
 
 /**

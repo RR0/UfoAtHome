@@ -315,3 +315,32 @@ describe("frozen ground along a drive", () => {
     }
   })
 })
+
+describe("published surveys", () => {
+  it("loads only the playback subset until inspection, and edits the original survey", async () => {
+    const doc = "https://example.org/demo/view.json"
+    const roads = { src: "full.json", playbackSrc: "view.roads.json" }
+    const bounds = SnapshotPatches.boundsOf(PATCH)
+    const json = vi.spyOn(SnapshotAnnexes, "json")
+    const live = {} as TerrainProviders
+    try {
+      for (const src of [roads.src, roads.playbackSrc]) {
+        SnapshotAnnexes.hold(SnapshotAnnexes.address(src, doc), new TextEncoder().encode(JSON.stringify({
+          version: 1, patches: [{ ...PATCH, items: [{ id: src }] }]
+        })))
+      }
+      const player = SnapshotTerrain.providers({ roads }, doc, live)
+      expect(await player.roads!.getRoads(bounds)).toEqual([{ id: roads.playbackSrc }])
+      expect(json).toHaveBeenCalledTimes(1)
+      expect(await player.explore!().roads!.getRoads(bounds)).toEqual([{ id: roads.src }])
+      const editing = SnapshotGroups.forEditing({ roads })
+      expect(editing).toEqual({ roads: { src: roads.src } })
+      expect(roads.playbackSrc).toBe("view.roads.json")
+      const editor = SnapshotTerrain.providers(editing, doc, live)
+      expect(editor.explore).toBeUndefined()
+      expect(await editor.roads!.getRoads(bounds)).toEqual([{ id: roads.src }])
+    } finally {
+      json.mockRestore()
+    }
+  })
+})

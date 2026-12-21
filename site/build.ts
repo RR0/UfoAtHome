@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs"
 import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
+import { buildPlaybackAnnexes } from "./PlaybackAnnexes.js"
 import { Layout } from "./Layout.js"
 import { ModelIndex } from "./ModelIndex.js"
 import { ShareCard } from "./ShareCard.js"
@@ -181,6 +182,7 @@ class SiteBuilder {
     await cp(join(this.root, "site", "assets", "method"), join(this.out, "method"), { recursive: true })
     await cp(join(this.root, "site", "shots"), join(this.out, "shots"), { recursive: true })
     await cp(join(this.root, "public", "demo-data"), join(this.out, "demo-data"), { recursive: true })
+    await buildPlaybackAnnexes(join(this.out, "demo-data"))
     // The formats as JSON Schemas, generated from the types by build:schema, so that a file written by hand or by a language model can
     // be checked before it is played: a recording's (linked from the format page), a case's (which the editor of a case completes
     // from) and an interview transcript's. Each at two addresses: under the version of its format, which is its $id and what a file

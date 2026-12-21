@@ -560,3 +560,25 @@ The final comparisons loaded identical numbers of objects with geometry and
 vertices: 2687 / 6,767,939 in Maffliers, 1132 / 2,725,919 in Silly. No shader or
 page errors occurred. The results show no material playback regression at equal
 resolution, not 60 presented FPS; they measure render submission intervals.
+
+## Road and railway data for playback
+
+The site build runs `buildPlaybackAnnexes` on the published copies of recordings in
+`dist-site/demo-data`. It keeps each full survey at `src`. When a smaller selection is
+available, `snapshots.roads.playbackSrc` or `snapshots.railways.playbackSrc` points to
+a separate version 2 annex. The editor discards these optional references on input,
+so a new route or camera angle cannot inherit an old selection. Build the site again
+after editing. The source recordings under `public/demo-data` remain unchanged.
+
+`PlaybackNetwork` uses the whole observer track, including turns between keyframes.
+It retains a margin for near objects, connected railway profiles, shared altitude
+references and road crossings. A missing heading or a view near the poles can keep
+all bearings. The renderer still checks the relief and walls. Turning away from the
+recorded view or expanding the frame beyond the supported field loads the original
+surveys once for the scene. The full survey also serves as a fallback if a playback
+annex cannot be read.
+
+To check the transfer in a browser, serve the built site and compare the network
+requests on a fresh play, during inspection and in the editor. Count the requested
+files per recording, since several recordings can share a survey. The sum of files
+on the server includes both versions.

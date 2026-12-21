@@ -37,6 +37,8 @@ export interface Snapshot {
    * recording itself. Absent for a group asked live.
    */
   src?: string
+  /** Optional subset of roads or railways for the recorded views. The full survey stays at src for editing and inspection. */
+  playbackSrc?: string
   /** Asked of its source at every play, the annex `src` names kept only until the next save: what an author chooses by picking a source rather than the file. */
   live?: boolean
   /** The day it was taken from its source, YYYY-MM-DD: what the data is a picture of (a road network, a survey) is that day's. */
@@ -203,6 +205,18 @@ export class SnapshotGroups {
   static readonly NAMES: readonly SnapshotGroupName[] = ["relief", "imagery", "roads", "water", "railways", "crops", "upperAir", "map"]
   /** Those laid on a patch of ground, and therefore taken for each patch the scene builds. */
   static readonly TERRAIN: readonly SnapshotTerrainGroupName[] = ["relief", "imagery", "roads", "water", "railways", "crops"]
+
+  /** A change of route or gaze invalidates the published selection. Never save it with an edit. */
+  static forEditing(data: Snapshots | undefined): Snapshots | undefined {
+    if (!data?.roads?.playbackSrc && !data?.railways?.playbackSrc) return data
+    const copy = { ...data }
+    for (const kind of ["roads", "railways"] as const) {
+      if (!data[kind]?.playbackSrc) continue
+      const { playbackSrc: _published, ...source } = data[kind]
+      copy[kind] = source
+    }
+    return copy
+  }
 
   /** The group as the scene reads it: its annex, or undefined when it is asked for live (no annex, `live`, or a `refresh` asked). */
   static held(data: Snapshots | undefined, name: SnapshotGroupName): HeldGroup | undefined {
