@@ -138,6 +138,42 @@
   }
  ],
  "snapshots": {
+    "relief": {
+      "src": "sky-test-skytracker.relief.zip",
+      "takenOn": "2026-12-21",
+      "attribution": "Relief © IGN, LiDAR HD and RGE ALTI (Licence Ouverte 2.0) in France; © AWS Open Data (SRTM, ETOPO1) elsewhere"
+    },
+    "imagery": {
+      "src": "sky-test-skytracker.imagery.zip",
+      "takenOn": "2026-12-21",
+      "attribution": "Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community · Sentinel-2 Land Cover © Impact Observatory, Microsoft, Esri (CC BY 4.0), trees class 2025",
+      "observationYear": 2025
+    },
+    "map": {
+      "src": "sky-test-skytracker.map.zip",
+      "takenOn": "2026-12-21",
+      "attribution": "Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community"
+    },
+    "roads": {
+      "src": "sky-test-skytracker.roads.json",
+      "takenOn": "2026-12-21",
+      "attribution": "Roads © IGN, BD TOPO, in France; © OpenStreetMap contributors elsewhere, as drawn today"
+    },
+    "water": {
+      "src": "sky-test-skytracker.water.json",
+      "takenOn": "2026-12-21",
+      "attribution": "Water © IGN, BD TOPO, in France; © OpenStreetMap contributors elsewhere"
+    },
+    "railways": {
+      "src": "sky-test-skytracker.railways.json",
+      "takenOn": "2026-12-21",
+      "attribution": "© OpenStreetMap contributors"
+    },
+    "crops": {
+      "src": "sky-test-skytracker.crops.json",
+      "takenOn": "2026-12-21",
+      "attribution": "Crops © ASP and IGN, Registre parcellaire graphique of the year (Licence Ouverte 2.0)"
+    },
   "decor": {
    "src": "sky-test-skytracker.decor.json",
    "takenOn": "2026-11-23",

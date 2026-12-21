@@ -802,6 +802,26 @@
     ]
   },
   "snapshots": {
+    "roads": {
+      "src": "sky-test-reentry.roads.json",
+      "takenOn": "2026-12-21",
+      "attribution": "© OpenStreetMap contributors"
+    },
+    "water": {
+      "src": "sky-test-reentry.water.json",
+      "takenOn": "2026-12-21",
+      "attribution": "© OpenStreetMap contributors"
+    },
+    "railways": {
+      "src": "sky-test-reentry.railways.json",
+      "takenOn": "2026-12-21",
+      "attribution": "Railways © IGN, BD TOPO, in France; © OpenStreetMap contributors elsewhere, as drawn today"
+    },
+    "crops": {
+      "src": "sky-test-reentry.crops.json",
+      "takenOn": "2026-12-21",
+      "attribution": "Crops © ASP and IGN, Registre parcellaire graphique of the year (Licence Ouverte 2.0)"
+    },
     "relief": {
       "src": "sky-test-reentry.relief.zip",
       "takenOn": "2026-10-20",

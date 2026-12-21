@@ -23,6 +23,30 @@ const formation: RailwayFormation = { halfWidthM: 4, centre: [
 ] }
 
 describe("RailwayCuttings", () => {
+  it("slices the work inside a single coarse face crossed by many track segments", () => {
+    const geometry = new BufferGeometry()
+    geometry.setAttribute("position", new BufferAttribute(new Float32Array([-500, 2, 100, 500, 2, 100, 0, 2, -500]), 3))
+    const patch = new Mesh(geometry)
+    const centre = Array.from({ length: 401 }, (_, i) => ({ x: i * 2 - 400, y: 0, z: 0, covered: false }))
+    const steps = RailwayCuttings.applyInSteps(patch, [{ halfWidthM: 4, centre }])
+    const ray = new Raycaster()
+    let pauses = 0
+    for (const _ of steps) {
+      expect(patch.geometry).toBe(geometry)
+      pauses++
+    }
+    // Three binning pauses and one source face alone would give only four.
+    expect(pauses).toBeGreaterThan(4)
+    for (const x of [-390.5, 0.5, 390.5]) {
+      ray.set(new Vector3(x, 10, 0), new Vector3(0, -1, 0))
+      expect(ray.intersectObject(patch)).toHaveLength(0)
+      ray.set(new Vector3(x, 10, 5), new Vector3(0, -1, 0))
+      expect(ray.intersectObject(patch).length).toBeGreaterThan(0)
+    }
+    RailwayCuttings.restore(patch)
+    geometry.dispose()
+  })
+
   it("clips the railway bed without moving the coarse terrain vertices or sinking the neighbouring witness path", () => {
     const patch = ground()
     const before = Array.from(patch.geometry.getAttribute("position").array)

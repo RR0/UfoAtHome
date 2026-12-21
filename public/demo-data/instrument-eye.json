@@ -60,6 +60,11 @@
     "url": "https://archive-api.open-meteo.com/v1/archive?latitude=34.0425&longitude=-106.897778&start_date=1964-04-25&end_date=1964-04-25&hourly=cloud_cover%2Ccloud_cover_low%2Ccloud_cover_mid%2Ccloud_cover_high%2Cprecipitation%2Csnowfall%2Cweather_code%2Cwind_speed_10m%2Cwind_direction_10m%2Ctemperature_2m%2Cdew_point_2m&wind_speed_unit=ms&timezone=UTC"
   },
   "snapshots": {
+    "crops": {
+      "src": "instrument-eye.crops.json",
+      "takenOn": "2026-12-21",
+      "attribution": "Crops © ASP and IGN, Registre parcellaire graphique of the year (Licence Ouverte 2.0)"
+    },
     "relief": {
       "src": "instrument-eye.relief.zip",
       "takenOn": "2026-10-20",

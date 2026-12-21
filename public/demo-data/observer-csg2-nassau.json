@@ -898,6 +898,26 @@
     ]
   },
   "snapshots": {
+    "roads": {
+      "src": "observer-csg2-nassau.roads.json",
+      "takenOn": "2026-12-21",
+      "attribution": "Roads © IGN, BD TOPO, in France; © OpenStreetMap contributors elsewhere, as drawn today"
+    },
+    "water": {
+      "src": "observer-csg2-nassau.water.json",
+      "takenOn": "2026-12-21",
+      "attribution": "Water © IGN, BD TOPO, in France; © OpenStreetMap contributors elsewhere"
+    },
+    "railways": {
+      "src": "observer-csg2-nassau.railways.json",
+      "takenOn": "2026-12-21",
+      "attribution": "Railways © IGN, BD TOPO, in France; © OpenStreetMap contributors elsewhere, as drawn today"
+    },
+    "crops": {
+      "src": "observer-csg2-nassau.crops.json",
+      "takenOn": "2026-12-21",
+      "attribution": "Crops © ASP and IGN, Registre parcellaire graphique of the year (Licence Ouverte 2.0)"
+    },
     "relief": {
       "src": "observer-csg2-nassau.relief.zip",
       "takenOn": "2026-11-01",

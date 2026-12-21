@@ -11,6 +11,8 @@ type Point = { x: number, y: number, z: number }
 type Vertex = Point & { weights: number[] }
 type Plane = [number, number, number, number]
 type Cut = { planes: Plane[], west: number, east: number, north: number, south: number, height: Plane }
+type Bounds = Pick<Cut, "west" | "east" | "north" | "south">
+type CutTree = Bounds & ({ left: CutTree, right: CutTree } | { shapes: Cut[] })
 type Cutting = { source: BufferGeometry, shown: boolean, bins: Map<string, Cut[]> }
 
 /** Subtract the formation from the original terrain triangles. No coarse source vertex moves:
@@ -135,6 +137,36 @@ export class RailwayCuttings {
         }
       }
     }
+    if (!cuts.length) { this.restore(patch); return }
+    // A wide patch can put thousands of ballast faces in a single terrain triangle.
+    // Keep neighbouring faces together in formation order. Once a piece of terrain
+    // misses a whole stretch of track, no later cut can make it intersect that stretch.
+    const tree = this.treeOf(cuts)
+    let visited = 0
+    function* clip(polygon: Vertex[], node: CutTree): Generator<void, Vertex[][]> {
+      if (++visited % 256 === 0) yield
+      let west = Infinity, east = -Infinity, north = Infinity, south = -Infinity
+      for (const point of polygon) {
+        west = Math.min(west, point.x)
+        east = Math.max(east, point.x)
+        north = Math.min(north, point.z)
+        south = Math.max(south, point.z)
+      }
+      if (node.east < west || node.west > east || node.south < north || node.north > south) return [polygon]
+      if ("shapes" in node) {
+        let pieces = [polygon]
+        for (const shape of node.shapes) {
+          if (shape.east < west || shape.west > east || shape.south < north || shape.north > south) continue
+          pieces = pieces.flatMap(piece => RailwayCuttings.subtract(piece, shape.planes))
+        }
+        return pieces
+      }
+      const result: Vertex[][] = []
+      for (const part of yield* clip(polygon, node.left)) {
+        for (const piece of yield* clip(part, node.right)) result.push(piece)
+      }
+      return result
+    }
     const source = state.source, position = source.getAttribute("position"), index = source.index
     const attributes = Object.entries(source.attributes)
     const output = new Map(attributes.map(([name, attribute]) => [name,
@@ -149,23 +181,14 @@ export class RailwayCuttings {
       const east = Math.max(position.getX(a), position.getX(b), position.getX(c))
       const north = Math.min(position.getZ(a), position.getZ(b), position.getZ(c))
       const south = Math.max(position.getZ(a), position.getZ(b), position.getZ(c))
-      const candidates = new Set<Cut>()
-      for (let row = Math.floor(north / this.BIN_M); row <= Math.floor(south / this.BIN_M); row++) {
-        for (let col = Math.floor(west / this.BIN_M); col <= Math.floor(east / this.BIN_M); col++) {
-          for (const shape of bins.get(`${col},${row}`) ?? []) if (shape.east >= west && shape.west <= east && shape.south >= north && shape.north <= south) candidates.add(shape)
-        }
+      if (tree.east < west || tree.west > east || tree.south < north || tree.north > south) {
+        outputIndices.push(a, b, c)
+        continue
       }
-      // Nearly all source triangles miss the railway. Keep their indices without
-      // allocating clipping polygons, weights or interpolated vertices.
-      if (!candidates.size) { outputIndices.push(a, b, c); continue }
       const ids = [a, b, c]
       const triangle: Vertex[] = ids.map((i, k) => ({ x: position.getX(i), y: position.getY(i), z: position.getZ(i),
         weights: [Number(k === 0), Number(k === 1), Number(k === 2)] }))
-      let polygons: Vertex[][] = [triangle]
-      for (const shape of candidates) {
-        polygons = polygons.flatMap(polygon => this.subtract(polygon, shape.planes))
-        if (!polygons.length) break
-      }
+      const polygons = yield* clip(triangle, tree)
       if (polygons.length === 1 && polygons[0] === triangle) { outputIndices.push(...ids); continue }
       for (const polygon of polygons) for (let k = 1; k + 1 < polygon.length; k++) {
         for (const vertex of [polygon[0], polygon[k], polygon[k + 1]]) {
@@ -191,6 +214,17 @@ export class RailwayCuttings {
     state.bins = bins
     state.shown = true
     this.cuts.set(patch, state)
+  }
+
+  private static treeOf(shapes: Cut[]): CutTree {
+    if (shapes.length <= 6) {
+      return { shapes, west: Math.min(...shapes.map(s => s.west)), east: Math.max(...shapes.map(s => s.east)),
+        north: Math.min(...shapes.map(s => s.north)), south: Math.max(...shapes.map(s => s.south)) }
+    }
+    const mid = Math.floor(shapes.length / 2)
+    const left = this.treeOf(shapes.slice(0, mid)), right = this.treeOf(shapes.slice(mid))
+    return { left, right, west: Math.min(left.west, right.west), east: Math.max(left.east, right.east),
+      north: Math.min(left.north, right.north), south: Math.max(left.south, right.south) }
   }
 
   private static key(x: number, z: number): string { return `${Math.floor(x / this.BIN_M)},${Math.floor(z / this.BIN_M)}` }

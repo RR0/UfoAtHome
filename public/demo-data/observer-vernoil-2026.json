@@ -2651,6 +2651,11 @@
   "rationale": "World Atlas of the artificial night sky brightness (Falchi et al. 2016, doi:10.1126/sciadv.1600377; data doi:10.5880/GFZ.1.4.2016.001, CC BY-NC 4.0), at 47.3875, 0.0792: 108 µcd/m² artificial over the natural 171"
  },
  "snapshots": {
+    "crops": {
+      "src": "observer-vernoil-2026.crops.json",
+      "takenOn": "2026-12-21",
+      "attribution": "Crops © ASP and IGN, Registre parcellaire graphique of the year (Licence Ouverte 2.0)"
+    },
   "relief": {
    "src": "observer-vernoil-2026.relief.zip",
    "takenOn": "2026-12-13",

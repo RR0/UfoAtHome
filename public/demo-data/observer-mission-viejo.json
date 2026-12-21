@@ -4320,6 +4320,11 @@
   "url": "https://api.open-meteo.com/v1/forecast?latitude=33.60&longitude=-117.672&hourly=cloud_cover,precipitation,wind_speed_10m,wind_direction_10m,relative_humidity_2m&start_date=2026-09-29&end_date=2026-09-29&timezone=UTC"
  },
  "snapshots": {
+    "crops": {
+      "src": "observer-mission-viejo.crops.json",
+      "takenOn": "2026-12-21",
+      "attribution": "Crops © ASP and IGN, Registre parcellaire graphique of the year (Licence Ouverte 2.0)"
+    },
   "relief": {
    "src": "observer-mission-viejo.relief.zip",
    "takenOn": "2026-10-20",
