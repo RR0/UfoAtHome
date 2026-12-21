@@ -2068,3 +2068,76 @@ correction in a shared low-resolution directional/distance field, leaving
 surface draws at a small fixed lookup count. Its accuracy, source
 separation, invalidation with moving clouds and total GPU cost still
 need measurement. This is a proposed direction, not a validated solution.
+
+## Shared directional cloud correction — GPU field trials
+
+Three prototypes precomputed a separate direct-light correction on the
+GPU in a main-eye directional/distance field. Surface fog added the
+correction with two bilinear texture fetches. The original diffuse
+contribution and the combined clear-sky atlas remained unchanged.
+The source was the Sun or Moon selected by the ground-shadow field.
+Each field texel differenced direct-only cumulative Rayleigh and aerosol
+radiance from the existing spectral terms over 16 intervals, restored
+RGB path loss, weighted by cloud transmission and removed the original
+eye-weighted direct contribution. There was no GPU readback in playback.
+
+Sixteen distance knots used d = 1800 (i/15)^2 metres. Angular grids had
+a duplicated azimuth meridian and the existing concentrated elevation
+mapping. Every normal main-view render rebuilt the field, including
+when clouds moved; offscreen work also requested it. No deliberately
+stale cache, reduced scene resolution or disabled effect was used.
+This is a prototype, not a fully validated physical implementation.
+
+| Angular grid per distance | RGBA32F field bytes | Path integration L2 error | Half-cell interpolation L2 error |
+| --- | --- | --- | --- |
+| 65 × 33 | 549,120 | 1.094% | 5.424% |
+| 129 × 65 | 2,146,560 | 1.087% | 2.855% |
+| 257 × 129 | 8,487,168 | 1.087% | 2.536% |
+
+These errors are relative to the correction field alone, not the final
+image or its total atmospheric radiance. Path integration compares 16
+against 128 intervals at the field knots. Interpolation compares
+trilinear averages of the 128-interval field with 128-interval evaluation
+at half-cell directions and distance coordinates. The test used the
+engine's actual ground-shadow texture under an isolated cloud. It
+shares spectral terms and shadow-map approximations, so it is a
+self-convergence check, not an independent cloud radiative-transfer
+reference. Large relative errors near correction zero crossings are
+not a useful standalone quality metric and are not reported as image
+errors.
+
+On Chrome for Testing 161.0.8219.4 / Apple M3 Pro, sequential warm
+pairs at 79–84 s on Silly-le-Long retained 394 decor objects, 397 ways,
+loaded terrain, visible playback controls and the 1500 × 844 buffer.
+The viewport was 1000 × 800 CSS pixels, DPR 2, fixed ratio 1.5.
+
+| Grid | Warm pairs | Baseline / candidate submissions/s | Baseline / candidate mean p99, ms |
+| --- | --- | --- | --- |
+| 65 × 33 | 2 | 60.13 / 59.97 | 21.65 / 21.90 |
+| 129 × 65 | 2 | 60.16 / 59.92 | 21.90 / 22.60 |
+| 257 × 129 | 1 | 59.74 / 59.39 | 24.20 / 26.00 |
+
+No interval exceeded 50 ms, page error or invalid WebGL operation was
+recorded in those comparisons. First-use candidate ready times were
+about 7.0 s, 6.8 s and 9.8 s respectively; subsequent small/medium
+candidate starts were about 1.2 s. The startup samples include initial
+shader use and are not controlled isolated compiler measurements.
+The initially measured small-grid run that generated the field only
+for reflection work was excluded from the playback table.
+
+The shared field removes most of the sustained performance penalty
+of per-surface integration. It does not yet satisfy unchanged quality
+and startup performance. The persistent interpolation error when
+angular resolution increases suggests distance interpolation and
+shadow boundaries require further investigation. More importantly,
+a main-eye directional field cannot in general be reused unchanged
+by a displaced reflection probe or virtual mirror camera. Beyond
+1.8 km, simply clamping the correction per unit loss is also not a
+validated extension. These issues must be resolved before claiming
+a rigorous shared correction for every view and distance.
+
+All production-source prototypes were removed. Runtime behavior remains
+unchanged. Only this report is published. A world-space field or
+per-view integration of a shared spatial source field would address
+the origin dependence, but their resolution, memory, invalidation and
+GPU cost remain unmeasured.
