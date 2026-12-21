@@ -187,8 +187,10 @@ export class PositionInputElement extends HTMLElement {
     const range = Number(this.getAttribute("range") ?? 30000)
     const east = number(this.getAttribute("east-id") ?? `${name}-east`, -range, range, step)
     const north = number(this.getAttribute("north-id") ?? `${name}-north`, -range, range, step)
-    const lat = number(this.getAttribute("lat-id") ?? `${name}-lat`, -90, 90, "0.000001")
-    const lng = number(this.getAttribute("lng-id") ?? `${name}-lng`, -180, 180, "0.000001")
+    // Match SaidPositions.degrees. Otherwise fitting the fields rounds a loaded position,
+    // dispatches an edit and refreshes the same position again.
+    const lat = number(this.getAttribute("lat-id") ?? `${name}-lat`, -90, 90, "0.0000001")
+    const lng = number(this.getAttribute("lng-id") ?? `${name}-lng`, -180, 180, "0.0000001")
     const localRow = doc.createElement("span")
     localRow.className = "position-local"
     const eastAxis = axis(east, "m")

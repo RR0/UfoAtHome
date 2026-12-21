@@ -1,5 +1,6 @@
 import type { BasisInputElement } from "../../src/component/BasisInputElement.js"
 import { describe, expect, it } from "vitest"
+import { NumberFields } from "../../src/component/NumberFields.js"
 import { register } from "../../src/component/PositionInputElement.js"
 import type { PositionChange, PositionInputElement } from "../../src/component/PositionInputElement.js"
 import { SaidPositions } from "../../src/engine/model/SaidPosition.js"
@@ -45,6 +46,16 @@ describe("SaidPositions", () => {
 })
 
 describe("PositionInputElement", () => {
+  it("fits surveyed coordinates without reporting an edit on opening a recording", () => {
+    const { element, told } = make()
+    element.value = { eastM: 123.45, northM: 67.89 }
+    const before = [element.latInput.value, element.lngInput.value]
+    expect(before.some(value => /\.\d{7}$/.test(value))).toBe(true)
+    NumberFields.fit(element)
+    expect([element.latInput.value, element.lngInput.value]).toEqual(before)
+    expect(told).toEqual([])
+  })
+
   it("shows metres from the observer by default and tells what is typed, from the reference picked", () => {
     const { element, told, mode, from, type } = make()
     element.value = { eastM: 120, northM: 50 }
