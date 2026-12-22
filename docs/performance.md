@@ -2717,3 +2717,74 @@ The main-view prototype and its experimental class were removed from
 active source. Runtime rendering is unchanged; only these findings are
 published. These results do not prove that a better reprojection and
 error-control method is impossible.
+
+## Linear-distance history and reuse of fallback integration work
+
+A further prototype stored linear camera-to-surface distance in history
+alpha, instead of projected depth. The old world point was reconstructed
+from the previous view direction, previous eye and that stored distance.
+Local-origin translation, exposure rescaling, nearest history sampling
+and separate camera histories were retained. This avoids applying an
+ill-conditioned depth inverse to the stored historical value. It does
+not improve the precision of the current projected depth buffer.
+
+Geometry rejection moved before expensive integration. An already
+invalid history requested 32 intervals directly. This removed a redundant
+32-interval evaluation on some invalid-history paths in the prior trial.
+A geometrically consistent history used eight intervals to check the
+current correction and only requested 32 when the radiance discrepancy
+exceeded the existing 1% heuristic. The radiance threshold was not promoted
+to a certified error bound.
+
+With only a tight Float32 linear-distance tolerance, the controlled
+10 cm receiver-depth change at 1.6 km was rejected. However, the small
+camera turn and consistent 1 cm local-origin shift also failed validation.
+Adding a tolerance derived from the current depth reconstructed at
+±5.9604645e-8 restored the origin-shift history but accepted the 10 cm
+change again; the turn still failed. Fixed-view and 1 cm translation
+history was retained, while the 400 m depth change and large lighting
+change were rejected in both versions. These are one-pixel controlled
+cases. Acceptance of a small changed depth is not itself proof of a
+visible error, but neither trial establishes a reliable distinction
+between disocclusion and numerical uncertainty. The earlier conclusion
+about the current depth buffer remains relevant even with improved
+historical storage.
+
+A second change cached the eight cumulative direct-radiance endpoints
+computed by the coarse evaluation. Every fourth endpoint of the 32-step
+fallback is at exactly the same binary fraction of the same ray. Reusing
+those values reduces fresh cumulative evaluations from 40 to 32 on a
+coarse-then-fallback path. The 32 cloud-transmission samples were still
+freshly evaluated because the coarse jitter locations differ. The cache
+used eight shader-local vec3 values and conditional indexing. Controlled
+history acceptance flags and radiance-discrepancy outputs matched the
+non-cached variant on the same cases. No atlas, output resolution or
+surface antialiasing reduction was used.
+
+Sequential Chrome for Testing 161.0.8219.4 / Apple M3 Pro comparisons
+used Silly-le-Long at 79–84 s, visible playback controls, 1000 × 800
+CSS pixels, DPR 2, ratio fixed at 1.5 and a 1500 × 844 drawing buffer.
+
+| Variant | Baseline / candidate submissions/s | Baseline / candidate p99, ms | Baseline / candidate maximum, ms |
+| --- | --- | --- | --- |
+| Linear history, early geometry rejection | 59.70 / 54.10 | 22.40 / 38.20 | 32.70 / 38.50 |
+| Current-depth tolerance and reused cumulative endpoints | 60.11 / 53.30 | 20.90 / 37.60 | 23.20 / 43.90 |
+
+Both comparisons had no interval over 50 ms, page error or invalid
+WebGL operation. Eye transfers remained at most 0.1 ms. These are
+single short pairs, so their small difference is not evidence that
+endpoint caching itself is slower. They demonstrate no overall speedup
+or restoration of 60 FPS. Shader-local arrays, branches and changed
+register pressure may offset saved evaluations, but no GPU instruction
+profile was collected to attribute the costs. TypeScript passed.
+
+The variants remain screen-space main-view experiments. They do not
+validate transparency, every reflection camera, all moving occluders,
+shadow changes or spatial cloud histories. Endpoint depth agreement
+still cannot certify unchanged lighting along the full path, and the
+1% current-estimate test remains stochastic and heuristic. No universal
+history-rejection reliability claim or quality-preserving playback
+speedup is established. All production changes were removed, including
+the experimental class. Only these findings are published. Obtaining
+more reliable current-frame surface information and validating path-light
+changes remain unresolved, as does a GPU-efficient selective fallback.
