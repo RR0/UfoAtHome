@@ -2788,3 +2788,90 @@ speedup is established. All production changes were removed, including
 the experimental class. Only these findings are published. Obtaining
 more reliable current-frame surface information and validating path-light
 changes remain unresolved, as does a GPU-efficient selective fallback.
+
+## Writing precise current-frame metric distance
+
+The precision problem was isolated from history handling. With Vite
+running, run scripts/perf/current-depth-precision.mjs with the same
+PROFILE_ORIGIN, PLAYWRIGHT_MODULE and CHROME_PATH variables as the other
+GPU diagnostics. It draws an opaque plane large enough to cover all
+four samples of a one-pixel target. The near/far planes are 0.1 m and
+100 km. An extra RGBA32F output stores interpolated view-space distance
+and its second moment. A separate diagnostic pass samples the actual
+resolved DepthTexture. CPU reconstruction uses the camera's inverse
+projection. The script asserts finite positive metric values and a
+relative/absolute metric error threshold, and rejects WebGL errors.
+
+Chrome for Testing 161.0.8219.4 / Apple M3 Pro produced these signed
+errors in metres. They concern this camera and controlled receiver;
+they are not universal errors for every near/far plane or scene.
+
+| Actual distance, m | Direct Float32 metric error, m | Reconstructed projected-depth error, m |
+| --- | --- | --- |
+| 1 | 0 | 0.0000002983 |
+| 100 | 0 | −0.0032451 |
+| 1599.9 | −0.00009766 | 1.3213524 |
+| 1600 | 0 | −0.3053982 |
+| 1600.01 | 0.00000977 | −0.3153982 |
+| 10000 | 0 | −0.2923523 |
+
+This confirms that a direct metric output can distinguish the small
+changes that projected-depth reconstruction lost in the earlier tests.
+It does not remove all floating-point or interpolation errors. The
+isolated script uses a single coherent opaque surface, not a mixed
+silhouette, transparent foreground or every displaced material.
+
+An engine prototype added a second colour attachment to the normal
+finish and equidistant targets, retaining their four-sample surface
+antialiasing. Fog-enabled opaque materials wrote metric distance and
+squared distance in the ordinary draw. Non-fog and transparent draws
+were excluded from that attachment. The temporal pass reconstructed
+the ray direction from the projected depth but used metric distance
+for its length. It retained linear-distance history and early geometry
+rejection from the previous trial.
+
+The initial RGBA32F controlled trace preserved history for the fixed
+view, small translation, small turn and consistent local-origin shift,
+while rejecting the 10 cm receiver-depth change at 1.6 km, the larger
+depth change and the lighting change. Later diagnostic variants, including
+a compact RG32F attachment and changes to diagnostic target setup,
+reported framebuffer feedback and missing-output errors. A subsequent
+RGBA diagnostic setup also failed. Therefore the initial trace is
+preliminary and is not treated as reproducible validation of the whole
+engine integration. The independent published precision script passes
+and establishes the metric-distance principle without these engine hooks.
+The smaller format must not be declared unsupported by the GPU on the
+basis of those unresolved integration/diagnostic errors.
+
+Sequential Silly-le-Long 79–84 s workload measurements in Chrome 161
+used the same 1500 × 844 drawing buffer, 1000 × 800 CSS viewport,
+DPR 2, ratio fixed at 1.5, visible controls and original antialiasing.
+The main playback runs reported no page errors or invalid WebGL
+operations, but their timing alone cannot validate attachment contents.
+
+| Attachment trial | Baseline / candidate submissions/s | Baseline / candidate p99, ms |
+| --- | --- | --- |
+| RGBA32F metric and second moment | 59.94 / 42.41 | 22.30 / 37.80 |
+| RG32F compact metric and second moment | 59.74 / 45.07 | 22.90 / 34.30 |
+
+Neither pair had an interval above 50 ms; eye transfers remained at
+most 0.1 ms. Candidate first ready times were 7674 and 2291 ms,
+versus 1183 and 1175 ms. These are individual samples, not isolated
+compiler measurements. The comparisons demonstrate no performance-free
+integration, and are not accepted equal-quality rendering results.
+
+An RGBA32F attachment costs 16 bytes per pixel before multisample
+storage; RG32F costs eight. At a nominal 1500 × 844 size, a resolved
+RGBA32F texture plus a four-sample renderbuffer would be about 101 MB,
+or about 51 MB for RG32F, excluding allocation overhead and other
+passes. Actual driver allocation was not measured. The second moment
+can identify some mixtures of distances, but cancellation and finite
+precision mean it is not a universal silhouette or coverage proof.
+
+TypeScript passed after the material typing was corrected. All engine
+prototypes, new hooks and experimental classes were removed. Runtime
+rendering remains unchanged. The retained change is the standalone
+precision diagnostic and this report. Improved current-depth precision
+is demonstrated on an isolated GPU test; reliable rejection, lower
+fallback frequency, transparent/multisample-edge correctness and an
+unchanged-performance engine implementation are not established.
