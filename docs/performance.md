@@ -2875,3 +2875,116 @@ precision diagnostic and this report. Improved current-depth precision
 is demonstrated on an isolated GPU test; reliable rejection, lower
 fallback frequency, transparent/multisample-edge correctness and an
 unchanged-performance engine implementation are not established.
+
+
+## Isolating metric-distance cost and resolving the WebGL diagnostic errors
+
+The preceding 42–45 submissions/s measurements include the temporal
+correction and its extra resources. They do not measure metric-distance
+output alone. A follow-up removed the correction, restored the original
+aerial-volume layout and removed the extra resolved depth texture. Only
+the RG32F distance/second-moment attachment and its material hooks remained.
+No effect, resolution, decor or multisample coverage was reduced.
+
+Two sequential pairs on Chrome for Testing 161.0.8219.4, Apple M3 Pro,
+used Silly-le-Long 79–84 s, a 1000 × 800 CSS viewport, DPR 2, ratio 1.5,
+a 1500 × 844 drawing buffer, visible playback controls, 394 decor objects
+and 397 ways. The second pair reversed the order.
+
+| Pair | Baseline / metric submissions/s | Baseline / metric p99, ms | Baseline / metric ready, ms |
+| --- | --- | --- | --- |
+| Metric first | 60.15 / 55.72 | 22.30 / 37.30 | 1165 / 7347 |
+| Baseline first | 59.95 / 58.09 | 22.30 / 34.90 | 1175 / 1393 |
+
+All four measured playback windows reported zero intervals above 50 ms,
+zero invalid WebGL operations and no page errors. The candidate's worst
+intervals were 40.1 and 37.3 ms. These short runs establish a regression
+in these conditions, not constant 60 FPS or isolated GPU instruction
+costs. Allocation, bandwidth, resolve and material-program changes are
+part of this experiment. They do not establish that the `length`
+instruction alone explains the penalty. The first candidate ready time
+also includes first-use compilation; startup samples are not a controlled
+cold-cache average. The RG32F integration is therefore rejected.
+
+The controlled fixture exposed two different WebGL failures. A depth
+capture drew while a sampled texture was attached to the destination.
+The fixture needs separate source/destination targets and exclusion of
+recursive/unrelated render calls. Separately, a draw enabled colour
+attachment 1 while its active shader program had no metric output. The
+old global shader-chunk mutation was not a reliable way to obtain a new
+variant for already compiled materials. Pausing the host alone did not
+fix the latter failure.
+
+Local `onBeforeCompile` injection, a distinct `customProgramCacheKey`
+and `needsUpdate` produced the expected metric output. Nonparticipating
+materials must disable the second draw buffer. The corrected controlled
+trace preserved history for a fixed view, translation, rotation and a
+consistent origin shift, and rejected the 10 cm receiver-depth change at
+1.6 km, the larger depth change and changed illumination, without WebGL
+errors. This remains a controlled prototype result, not a proof for all
+engine materials, transparent surfaces or mixed MSAA edges.
+
+The retained regression `scripts/perf/current-depth-material.mjs`
+first compiles a stock fog material on a single-colour target, then
+installs a local metric variant and renders it into four-sample RG32F.
+It checks the actual distance values, WebGL errors and that the global
+fog chunk remains unchanged. It uses separate targets for depth sampling.
+It does not publish the rejected engine integration or turn off shader
+validation.
+
+A different storage strategy was also checked in
+`scripts/perf/current-depth-precision.mjs`.
+
+```sh
+REVERSED_DEPTH=1 METRIC_OUTPUT=0 node scripts/perf/current-depth-precision.mjs
+node scripts/perf/current-depth-material.mjs
+```
+
+Use the same `PROFILE_ORIGIN`, `PLAYWRIGHT_MODULE` and `CHROME_PATH`
+settings as the other browser diagnostics. Reversed depth explicitly
+requires `EXT_clip_control`; this test fails if the capability is absent.
+It uses a Float32 depth texture, four samples and one colour attachment.
+With `METRIC_OUTPUT=0`, neither metric distance nor its square is written.
+It samples the resolved depth texture in a separate pass and unprojects
+with the camera's actual inverse projection matrix, using its reversed
+0–1 convention. It does not substitute fragment depth for resolved depth.
+
+| Receiver distance, m | Conventional depth reconstruction error, m | Reversed Float32 depth error, m |
+| --- | --- | --- |
+| 1 | 0.0000002983 | 0.0000000002924 |
+| 100 | −0.0032451 | 0.00001442 |
+| 1599.9 | 1.3213524 | 0.00018550 |
+| 1600 | −0.3053982 | 0.00020322 |
+| 1600.01 | −0.3153982 | 0.00007529 |
+| 10000 | −0.2923523 | 0.00140571 |
+
+The conventional test uses the previous UnsignedInt depth texture.
+Both use near 0.1 m and far 100000 m and a single opaque plane covering
+all four samples. On the central ray axial depth equals metric distance.
+Elsewhere, an implementation must recover the full view-space position
+before taking its length. Reversed Float32 depth provides sufficient
+precision for this controlled 10 cm distinction without an additional
+metric colour attachment. It still needs a sampled depth allocation and
+resolve when the original pass did not have them. Its complete-engine
+cost has not been measured.
+
+Enabling it globally would also require adapting the explicit cloud
+depth writes, lens depth reconstruction and oblique near-plane clipping
+of mirrors and water reflections. Their current formulas assume the
+conventional depth convention. This change is not enabled merely on the
+basis of a central opaque-plane test. Motion, silhouettes, transparency,
+wide-angle views, reflection cameras, fallback hardware and equal-quality
+playback performance remain integration requirements.
+
+The accepted changes are the two reproducible diagnostics and this
+report. Production rendering source is identical to the task's baseline.
+No atmospheric coefficient, light transport model, image quality setting
+or runtime workload changes. The WebGL regression is reproducible and
+the alternative precision result is demonstrated; an equal-performance
+production implementation and constant 60 FPS are not established.
+
+Both retained browser diagnostics passed on the GPU above, including the
+one-colour reversed-depth mode and explicit `getError` checks. JavaScript
+syntax checks and `git diff --check` passed. The full `npm test` run passed
+559 files and 7514 tests. These checks do not substitute for the pending
+complete-engine integration and quality/performance comparisons.
