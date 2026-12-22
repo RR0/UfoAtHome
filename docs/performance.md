@@ -2355,3 +2355,68 @@ restored and only these measurements are published. Shader warmup,
 adaptive distance refinement and bounded linear-light quantization
 remain to be validated; the renderer has not adopted an approximation
 whose quality and cost are still unresolved.
+
+## Adaptive path refinement inside per-camera atlas builds
+
+A GPU prototype retained exact-origin camera sharing and compact signed
+logarithmic storage from the previous trial. For each atlas point it
+started with eight mandatory viewing-path intervals. It sampled cloud
+transmission at each interval's quarter, midpoint and three-quarter
+positions. Variation above 0.005 triggered bisection, bounded to five
+levels. A small explicit stack processed intervals in eye-to-object
+order. Accepted intervals differenced the same spectral direct-only
+cumulative radiance and retained the diffuse source unchanged.
+No CPU readback selected refinements in playback.
+
+On the isolated-cloud diagnostic, the 64-distance, 129 × 129-angle
+field had 0.694% correction-relative L2 difference from the same
+field evaluated with 128 uniform path intervals. Its half-cell
+interpolation remained 1.044%, because changing integration samples
+does not refine the stored angular/distance grid. This self-convergence
+test shares spectral tables and the shadow map. It is not independent
+validation or an error bound for arbitrary cloud geometry.
+
+The variation test is a heuristic. As a basic analytic counterexample,
+put a fully opaque interval at normalized distances 0.019–0.021 in
+an otherwise clear segment. All three probes in the first base cell
+miss it. The rule accepts eight coarse intervals, predicting mean
+transmission 1 instead of the exact 0.998. The 24 probes and the eight
+base cells do not certify the absence of narrow shadows. This example
+tests the estimator, not a physical cloud field. A rigorous adaptive
+bound would need additional spatial information such as conservative
+extinction/variation bounds or guaranteed minimum-feature coverage.
+
+Chrome for Testing 161.0.8219.4 on Apple M3 Pro ran sequential
+Silly-le-Long 79–84 s comparisons at the same fixed 1500 × 844 buffer,
+1000 × 800 CSS viewport, DPR 2 and ratio 1.5, with visible playback
+controls, loaded terrain, 394 decor objects and 397 ways.
+
+| Variant | Baseline / candidate submissions/s | Baseline / candidate p99, ms | Baseline / candidate intervals above 50 ms |
+| --- | --- | --- | --- |
+| Adaptive, 64 distances | 60.12 / 20.06 | 22.20 / 101.60 | 0 / 55 |
+| Adaptive, 16 distances | 60.08 / 39.29 | 20.60 / 44.10 | 0 / 0 |
+
+Eye copies took at most 0.1 ms in the larger trial and were zero to
+the timing precision in the smaller candidate. No page error or
+invalid WebGL operation was reported. Ready times were 1260 versus
+1171 ms for the first pair and 6992 versus 1141 ms for the smaller
+new shader variant. These are individual samples, not controlled
+compiler-cost measurements. The explicit adaptive traversal introduces
+additional texture samples, stack accesses and divergent branches;
+no GPU instruction breakdown was collected to apportion their costs.
+
+At the unchanged four-target layout, 64 distances occupy about 34 MB;
+16 distances occupy about 8.5 MB. Refining ray integration alone does
+not reduce allocated atlas storage. Reducing the number of distance
+knots is a separate quality tradeoff, so memory savings must not be
+attributed to adaptivity. A smaller-grid convergence check was
+inconsistent with the larger-grid result and is excluded from accuracy
+claims until its diagnostic and estimator behavior are investigated.
+
+The tested adaptive integration is rejected because of clear playback
+regressions and lack of a certified narrow-shadow error bound. TypeScript
+passed. Production source was restored. Only this report is published.
+These results do not rule out an adaptive atlas layout or GPU work
+compaction, which were not implemented or measured here. Neither a
+memory reduction nor a quality-preserving speedup of an adaptive
+per-camera atlas has been established.
