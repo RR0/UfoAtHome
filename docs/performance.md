@@ -2630,3 +2630,90 @@ result supports the demo's temporal approach, but no quality-preserving
 demonstrably cheaper than a second scene pass. Reprojection in the
 moving coordinate frame, validated history rejection, composition of
 transparency and per-view coverage remain necessary engineering work.
+
+## Reprojection and history rejection in moving views
+
+A screen-space prototype reprojected each current visible endpoint
+through the previous view-projection matrix. It accounted for the
+engine's moving local frame by translating the current point by
+previous terrain origin minus current terrain origin before projection.
+Each camera retained its own matrix, inverse matrix, origin and history.
+History radiance was rescaled by the ratio of current and previous
+relative exposure scales. A changed medium, terrain patch or selected
+celestial source reset the history. Playback time and camera motion
+alone no longer unconditionally reset it.
+
+The prototype rejected history outside the previous image, behind
+its camera, at invalid depth, at inconsistent reconstructed positions
+or after a sufficiently large difference from the current correction.
+History textures used nearest filtering to avoid interpolating depths
+from unrelated surfaces. This is not a full treatment of silhouettes
+or a four-neighbour reconstruction. The current correction was still
+integrated to the actual visible depth, using the existing spectral
+direct atlas and cloud-transmission map. Diffuse radiance was unchanged.
+
+A fixed 2 cm reconstructed-position threshold rejected a controlled
+small turn despite a continuous receiver. A precision-aware trial
+reconstructed old points with depth perturbed by ±1.1920929e-7 and
+used twice the larger world-space deviation, with a 2 cm minimum.
+This is an estimated numerical tolerance, not a certified geometric
+visibility bound. At 1.6 km it also accepted a 10 cm receiver-depth
+change. Acceptance alone does not demonstrate a visible artefact,
+but depth precision prevents a universal claim of reliable rejection.
+
+The isolated-cloud one-pixel floating-point diagnostic retained
+history for a fixed view, a camera translation of 1 cm, a turn aimed
+1 cm off centre at 1.6 km, and a consistent 1 cm local-origin shift.
+It rejected a receiver-depth change from 1600 to 1200 m and a large
+change of the eye's cloud transmission. These tests are small controlled
+cases, not validation of all playback motion, mirrors or thin geometry.
+
+Three integration policies were compared. The 32-interval version
+required old/current correction agreement within 5%. An 8-interval
+version reduced current-frame work with the same heuristic. A third
+version initially evaluated eight intervals when history was available,
+then recomputed 32 if depth was inconsistent or the correction differed
+by more than 1%. It retained history only within that tighter threshold.
+Neither radiance threshold is a scientific error bound. Endpoint
+correspondence does not prove that the entire ray's cloud lighting
+has remained unchanged. Rejecting history according to a noisy current
+estimate may also alter the estimator's bias and variance.
+
+On the fixed receiver, the eight-interval version differed from the
+256-midpoint reference by 1.727% after 16 frames and 0.846% after 32.
+The fallback version differed by 0.569% and 0.489% respectively. After
+a discontinuous cloud-shadow change, it immediately replaced stale
+history, giving 0.417% correction-relative error in that test, versus
+440.5% for the earlier unconditional history. Those values concern the
+correction alone and share the engine's optical model and shadow map.
+They do not establish whole-image accuracy or a universal error bound.
+
+Sequential Chrome for Testing 161.0.8219.4 / Apple M3 Pro comparisons
+used Silly-le-Long at 79–84 s, visible playback controls, 1000 × 800
+CSS pixels, DPR 2, ratio fixed at 1.5 and the same 1500 × 844 buffer.
+The 32-interval policy was repeated in opposite version order.
+
+| Policy | Pairs | Baseline / candidate submissions/s | Baseline / candidate p99, ms |
+| --- | --- | --- | --- |
+| 32 intervals with reprojection | 2 | 60.02 / 56.82 | 22.30 / 34.05 |
+| 8 intervals with reprojection | 1 | 60.07 / 59.92 | 22.30 / 21.70 |
+| 8 intervals with 32-interval fallback | 1 | 60.16 / 54.28 | 22.40 / 35.70 |
+
+No compared run reported a page error or invalid WebGL operation.
+None contained an interval over 50 ms; eye copies remained at most
+0.1 ms. The prototype maintained full effect resolution and surface
+antialiasing. It still computed a fresh current-frame correction, so
+history reuse primarily improved variance; it did not eliminate that
+integration. TypeScript passed for the final prototype.
+
+The controlled cases demonstrate motion-aware reprojection and rejection
+of large discontinuities. They do not establish reliable rejection for
+all disocclusions, small depth changes, moving occluders, transparent
+surfaces, spatially changing clouds or every camera path. The eight-
+interval policy retains cadence in the short test but loses precision.
+The fallback restores some precision at a clear playback cost. No
+policy satisfies all requested quality and performance requirements.
+The main-view prototype and its experimental class were removed from
+active source. Runtime rendering is unchanged; only these findings are
+published. These results do not prove that a better reprojection and
+error-control method is impossible.
