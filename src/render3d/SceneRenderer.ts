@@ -1,3 +1,4 @@
+import { DepthBuffer } from "./DepthBuffer.js"
 import { PictureMapping } from "./PictureMapping.js"
 import { ImpactSurface } from "../audio/ImpactSurface.js"
 import type { SurfaceWeather } from "../engine/weather/GroundPrecipitation.js"
@@ -1359,7 +1360,9 @@ export class SceneRenderer {
     MeshRaycast.install()
     // Scene edges are multisampled in the linear targets. The final canvas displays a
     // fullscreen image, with no geometry edges to resolve a second time.
-    this.renderer = new WebGLRenderer({ canvas, antialias: false })
+    DepthBuffer.install()
+    this.renderer = new WebGLRenderer({ canvas, antialias: false, reversedDepthBuffer: true })
+    DepthBuffer.configure(this.renderer)
     // The display's own ratio at most, and less while the frames are late — see AdaptiveResolution.
     this.resolution = new AdaptiveResolution(Math.min(window.devicePixelRatio || 1, 2), this.renderer.getContext())
     this.renderer.setPixelRatio(this.resolution.pixelRatio)
@@ -1372,6 +1375,7 @@ export class SceneRenderer {
     // the identical rendered result without that warning.
     this.renderer.shadowMap.type = PCFShadowMap
     this.camera = new PerspectiveCamera(60, canvas.width / Math.max(canvas.height, 1), 0.1, SKY_RADIUS * 1.2)
+    DepthBuffer.camera(this.camera, this.renderer.capabilities.reversedDepthBuffer)
     this.camera.position.set(0, 1.6, 0)
     this.terrainProviders = terrainProviders
 
@@ -7734,7 +7738,7 @@ export class SceneRenderer {
     // the first, cost 30 ms there (Maffliers' thousand trees), whatever it drew. Only chosen through that narrow view: drawn through the
     // camera itself, or the phenomena would be drawn through it too, blown up to the whole picture.
     const view = box ? this.narrowTo(camera, box) : camera
-    const frustum = this.phenomenaFrustum.setFromProjectionMatrix(this.phenomenaViewProjection.multiplyMatrices(view.projectionMatrix, view.matrixWorldInverse))
+    const frustum = this.phenomenaFrustum.setFromProjectionMatrix(this.phenomenaViewProjection.multiplyMatrices(view.projectionMatrix, view.matrixWorldInverse), view.coordinateSystem, view.reversedDepth)
     const furthestM = this.phenomena.furthestM
     let occluders = 0
     for (const object of this.decorObjects) {
@@ -7818,6 +7822,7 @@ export class SceneRenderer {
     const x1 = Math.min(size.x, Math.ceil(((Math.min(1, box.x1) + 1) / 2) * size.x + margin))
     const y1 = Math.min(size.y, Math.ceil(((Math.min(1, box.y1) + 1) / 2) * size.y + margin))
     const narrow = this.narrowCamera.copy(camera)
+    DepthBuffer.camera(narrow, camera.reversedDepth)
     // Where the camera is and looks in the world, not in what holds it: a face of the eye's cube hangs from the cube, turned with the eye, and
     // its own local turn looked elsewhere, so that the cabin round the eye was never taken as what may hide the account, and the account was
     // drawn over its windscreen's frame.

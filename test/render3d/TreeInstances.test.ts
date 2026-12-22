@@ -78,6 +78,7 @@ describe("TreeInstances", () => {
       expect(matrix).toEqual(trees[0].matrixWorld)
     })
     const renderer = { render, getRenderTarget: () => null, setRenderTarget: vi.fn(),
+      capabilities: { reversedDepthBuffer: false },
       shadowMap: { autoUpdate: true }, state: { buffers: { depth: { setMask: vi.fn() } } } } as unknown as WebGLRenderer
     const group = vi.fn((draw: () => void) => batch.draw(scene, trees, draw, eye))
     mirrors.render(renderer, scene, eye, [], false, group)

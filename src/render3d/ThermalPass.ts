@@ -235,7 +235,11 @@ uniform mat4 uInverseViewProjection;
 uniform vec3 uCamera;
 varying vec2 vUv;
 void main() {
-  vec4 far = uInverseViewProjection * vec4(vUv * 2.0 - 1.0, 1.0, 1.0);
+  #ifdef USE_REVERSED_DEPTH_BUFFER
+    vec4 far = uInverseViewProjection * vec4(vUv * 2.0 - 1.0, 0.0, 1.0);
+  #else
+    vec4 far = uInverseViewProjection * vec4(vUv * 2.0 - 1.0, 1.0, 1.0);
+  #endif
   vec3 dir = normalize(far.xyz / far.w - uCamera);
   float h0 = uCamera.y - uSeaY + curveDrop(uCamera.xz);
   float l;

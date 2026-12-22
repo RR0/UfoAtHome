@@ -59,7 +59,11 @@ export class DiscTransmission {
         #include <logdepthbuf_vertex>
         // The shell locates the disc in angle only. Even terrain beyond the
         // shell has to pass in front of it.
-        gl_Position.z = gl_Position.w;
+        #ifdef USE_REVERSED_DEPTH_BUFFER
+          gl_Position.z = 0.0;
+        #else
+          gl_Position.z = gl_Position.w;
+        #endif
         vec3 discRay = normalize(mvPosition.xyz) * mat3(viewMatrix);
         discOffset = vec2(dot(discRight, discRay), dot(discUp, discRay));`)
       shader.fragmentShader = `

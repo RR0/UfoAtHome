@@ -529,7 +529,11 @@ void main() {
   float c = height * (12742000.0 + height);
   float reach = uBelowM > 0.0 ? uBelowM / max(-toDeck.y, 0.0001) : c / max(0.0001, b + sqrt(b * b + c));
   vec4 deckClip = projectionMatrix * viewMatrix * vec4(cameraPosition + toDeck * clamp(reach, 1.0, 1.0e6), 1.0);
-  gl_FragDepth = clamp(0.5 * deckClip.z / deckClip.w + 0.5, 0.0, 1.0);
+  #ifdef USE_REVERSED_DEPTH_BUFFER
+    gl_FragDepth = clamp(deckClip.z / deckClip.w, 0.0, 1.0);
+  #else
+    gl_FragDepth = clamp(0.5 * deckClip.z / deckClip.w + 0.5, 0.0, 1.0);
+  #endif
 }
 `
 

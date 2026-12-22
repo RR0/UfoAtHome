@@ -1,3 +1,4 @@
+import { DepthBuffer } from "./DepthBuffer.js"
 // Named imports only — see SceneRenderer.ts's own top-of-file comment on why (tree-shaking).
 import {
   BufferGeometry, Color, Float32BufferAttribute, Group, HalfFloatType, LinearFilter, Matrix4, Mesh, MeshPhysicalMaterial, PerspectiveCamera, Plane,
@@ -205,6 +206,7 @@ export class WaterSystem {
     view.aspect = camera.aspect
     view.near = camera.near
     view.far = camera.far
+    DepthBuffer.camera(view, renderer.capabilities.reversedDepthBuffer)
     view.updateProjectionMatrix()
     view.updateMatrixWorld()
     this.clipAtLevel(view, levelY)
@@ -248,14 +250,7 @@ export class WaterSystem {
   /** Moves the near plane of `view` onto the water (Lengyel's oblique near plane): what is under it is not mirrored. */
   private clipAtLevel(view: PerspectiveCamera, levelY: number): void {
     this.plane.setFromNormalAndCoplanarPoint(new Vector3(0, 1, 0), new Vector3(0, levelY, 0)).applyMatrix4(view.matrixWorldInverse)
-    this.clip.set(this.plane.normal.x, this.plane.normal.y, this.plane.normal.z, this.plane.constant)
-    const m = view.projectionMatrix.elements
-    this.q.set((Math.sign(this.clip.x) + m[8]) / m[0], (Math.sign(this.clip.y) + m[9]) / m[5], -1, (1 + m[10]) / m[14])
-    this.clip.multiplyScalar(2 / this.clip.dot(this.q))
-    m[2] = this.clip.x
-    m[6] = this.clip.y
-    m[10] = this.clip.z + 1
-    m[14] = this.clip.w
+    DepthBuffer.clip(view, this.plane, this.clip, this.q)
   }
 
   /**

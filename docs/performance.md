@@ -2988,3 +2988,196 @@ one-colour reversed-depth mode and explicit `getError` checks. JavaScript
 syntax checks and `git diff --check` passed. The full `npm test` run passed
 559 files and 7514 tests. These checks do not substitute for the pending
 complete-engine integration and quality/performance comparisons.
+
+## Reversed depth with Float32 allocated to sampled depth
+
+The engine now requests reversed depth on Three r185.1. It retains the
+conventional path when `EXT_clip_control` is unavailable or Float32 cannot
+preserve the original multisample coverage. Format support is checked once
+per context through the [internal-format sample query](https://docs.gl/es3/glGetInternalformativ).
+No sample count or display resolution is reduced to enable this path.
+
+Float32 replaces the existing sampled depth textures of cloud pictures
+and the lens/depth-of-field pass. Unread targets keep their original depth
+format **and resolve policy**. A later draw may still depth-test against
+an earlier draw into the same target, even without sampling a depth texture.
+The GPU regression checks this multi-draw occlusion explicitly.
+
+This allocation policy matters. Eager Float32 for every owned target
+regressed the long Maffliers workload. In a controlled comparison with the
+same adapter, all-Float32 submissions/s were 48.93 and 48.86, versus 49.95
+and 50.54 when unread targets kept their original storage. That eager
+variant is rejected. The accepted version adds no metric colour attachment,
+second-moment output, extra scene draw or photometric CPU readback. A future
+current-depth consumer must explicitly request precise resolved storage
+before drawing; that optional configuration is exercised by the GPU test.
+Its whole-scene cost must be checked when such a consumer is introduced.
+
+Explicit cloud depth writes use `clip.z / clip.w`, with zero at the far
+plane, on the reversed path. Solar/lunar discs likewise remain at the far
+plane, so terrain beyond their display proxy still hides them. Camera
+conventions are established before CPU culling, including first-use cube
+cameras and copied/narrowed views. Thermal background rays use the matching
+far-plane coordinate. The atmospheric coefficients and transport model,
+cloud density/march settings, optical calibration and geometry are unchanged.
+
+Mirror and water cameras establish the convention before constructing the
+oblique near plane. With reversed near `z=w` and far `z=0`, the new projection
+row is `row4 - plane/dot(plane,q)`, where `q` is the opposite far corner
+unprojected through the original inverse matrix. The inverse projection is
+updated after clipping. The conventional branch retains its previous formula.
+
+Lens reconstruction retains finite near/far planes. Its reversed equation
+is `near*far / (near + depth*(far-near))`, avoiding cancellation between large
+nearly equal terms. This is axial lens distance. Future atmospheric path
+sampling must recover the full view-space position and its length, especially
+for oblique cameras. Focus, aperture, focal length and gather taps are unchanged.
+
+The shared adapter also addresses r185 compatibility issues and must be
+rechecked when upgrading Three.
+
+- Native reversed sorting reverses whole render lists, including explicit
+  render order, group order and material groups. The custom comparators
+  compensate those keys while retaining correct geometric depth order.
+  Without this, Silly-le-Long's headlight/layer composition visibly changed
+  despite valid shaders and near-60 submissions/s.
+- The native depth-function table complements Always/Never and Equal/NotEqual
+  as well as reversing inequalities. Numeric depth-state calls are adapted
+  so these retain their declared semantics. The cloud march must still draw
+  every covered sample.
+- The native polygon-offset slope factor is already reversed, but its
+  constant units are not. A renderer-context hook corrects only the units.
+  No per-material draw hook or material mutation is required. Hooks are
+  renewed with context state and the context hook is removed on disposal.
+- The hardware PCF branch needs reversed shadow-bias and far-frustum
+  handling, as the other shadow branches already have. Its guarded chunk
+  correction is installed before programs compile. Directional and spot
+  shadow fixtures match the conventional image exactly.
+
+### Reproducible GPU checks
+
+With Vite and the browser/module environment variables used above:
+
+```sh
+node scripts/perf/reversed-depth.mjs
+REVERSED_DEPTH=1 node scripts/perf/cloud-depth.mjs
+node scripts/perf/cloud-depth.mjs
+```
+
+The first script tests conventional, reversed, missing-extension and
+insufficient-Float32-coverage modes. It checks opaque/transparent/group
+order, transparent geometric order, multi-draw depth retention, actual
+mirror/water clipping, a distant foreground hiding a disc, lens reconstruction,
+thermal rendering, PCF shadows and depth-target resizing. Unread main depth
+retains its original format. An explicitly requested current-depth target is
+verified as `DEPTH_COMPONENT32F` with four samples on the reversed path.
+Both emulated fallbacks retain conventional depth and four samples. State
+reinstallation and original-resource restoration are also covered by unit tests.
+Cross-device context migration is not established by these checks.
+
+Engine-hook fixtures import Three through `render-test-three.mjs`, served
+by Vite, so the renderer and engine hooks share one shader-chunk registry.
+The raw build URL alongside Vite's optimized Three creates two registries
+and can silently omit the hook being tested.
+
+On Chrome for Testing 161.0.8219.4 / Apple M3 Pro, the actual GPU lens
+reconstruction produced the following errors. Expected distances come from
+opaque receiver geometry, not another depth reconstruction. Near is 0.1 m
+and far 100000 m.
+
+| Axial receiver distance, m | Conventional GPU lens error, m | Reversed Float32 GPU lens error, m |
+| --- | --- | --- |
+| 0.8 | 0.0000004292 | −0.0000000477 |
+| 1.6 | −0.0000000954 | −0.0000000954 |
+| 3.2 | 0.0000031471 | −0.0000001907 |
+| 800 | −0.3375244 | 0.0000610 |
+| 1600 | −0.7052002 | 0.0002441 |
+| 3200 | 1.5217285 | 0.0002441 |
+
+These differ from the earlier CPU-double inverse-matrix results because
+this fixture evaluates the real single-precision lens shader. Near lens
+images matched exactly. The distant lens image's normalized RMS difference
+was 0.0000923, maximum 0.0014205, with the more accurate input. Thermal image
+RMS was 0.0000107 with deterministic/noiseless fixture settings. Both fallback
+modes reproduced the conventional results. Foreground, background and
+covered-source checks passed in both cloud renderers, with no WebGL errors.
+
+### Whole-scene checks
+
+The baseline is `9f846c23`. Comparisons use the same GPU and Chrome, 1000 ×
+800 CSS viewport, DPR 2, pinned ratio 1.5 and 1500 × 844 drawing buffer, with
+visible playback controls and original effects/antialiasing. GPU workloads
+run sequentially, away from builds and unit tests. Reference photographs/videos
+are explicitly hidden for simulation-only comparisons.
+
+The playback harness now sets both the held ratio and its configured maximum.
+A return to a still previously restored the display maximum despite the held
+measurement ratio. Long Maffliers trials that ended at ratio 2 were rejected
+and repeated with the corrected fixture. The engine's resolution settings are
+not changed by this harness correction.
+
+The accepted long Maffliers comparisons, in alternating order and at fixed
+ratio 1.5, reported the following nominal 21 s windows (the recording's player
+clock ends slightly earlier).
+
+| Pair | Baseline / candidate submissions/s | Baseline / candidate p99, ms | Baseline / candidate maximum, ms | Baseline / candidate intervals >50 ms |
+| --- | --- | --- | --- | --- |
+| Baseline first | 50.15 / 50.41 | 39.0 / 38.8 | 50.0 / 51.6 | 0 / 1 |
+| Candidate first | 47.04 / 50.54 | 44.8 / 40.8 | 69.6 / 45.9 | 7 / 0 |
+
+The final simulation-only Silly-le-Long 79–100 s pair reported 59.601 /
+59.594 submissions/s, p99 23.8 / 24.7 ms and maxima 35.5 / 37.2 ms
+(baseline / candidate). Neither run had an interval above 50 ms, a page
+error or an invalid WebGL operation. Ready times were 1612 / 1584 ms.
+These samples support unchanged throughput in the tested conditions,
+not a claim that every interval is below 16.67 ms.
+
+Final simulation-only captures at the fixed ratio retained identical
+terrain/roads/railways/crops, vegetation masks, solar/lunar table hashes
+and original sample counts. Normalized full-image RMS was 0.000300 for
+Silly-le-Long, 0.0000781 for halos, 0.000680 for Maffliers and 0.000940
+for the wide rainbow view. Initial captures matched pixel-for-pixel after
+display quantization. The wide trial includes the transition through the
+85-degree cube view.
+
+Reproduce the moving comparison with a baseline source tree served by
+Vite alongside the current source, plus the same browser environment
+variables as the other diagnostics.
+
+```sh
+ROOTS=/perf-out/before/src,/src SIMULATION_ONLY=1 WAIT_READY=1 DPR=2 RATIO=1.5 START_MS=79000 PLAY_BUTTON=1 SCENE_HEIGHT=800 SECONDS_PLAYED=21 node scripts/perf/playback.mjs observer-silly-le-long
+```
+
+No consistent regression remains with targeted allocation. The second
+baseline is noisier, so its difference is not claimed as a speedup. Maffliers'
+existing slower sections and occasional long frames are not eliminated.
+
+All checked geometry/mask hashes, solar/lunar tables and sample counts match
+between versions. Same-input photometry checks match exactly. Small final-image
+differences include floating-point depth changes and asynchronously refreshed
+lighting/procedural effects. No lost surfaces, missing headlight beams, altered
+cloud occlusion or reduced edge coverage were found in the checked scenarios.
+An initial multi-scene capture sequence timed out waiting for Maffliers' eye
+settlement; the isolated repeat completed. That failed sequence is excluded
+from timing comparisons and does not establish a general startup guarantee.
+
+Startup samples depend on browser/driver caches. During investigation, the first new
+halo shader variants made one ready sample 3019 ms versus 1109 ms; later
+alternating samples were 808–943 versus 821–830 ms. No controlled OS shader-cache
+reset was performed, so neither the initial difference nor warm samples establish
+equal fully cold compilation cost. Submission intervals do not establish every
+GPU completion time or constant 16.67 ms frames on every platform.
+
+This precision improvement does not itself validate temporal history at mixed
+MSAA edges, transparent surfaces or disocclusions. No temporal atmosphere
+correction is enabled here. Its next integration must request resolved current
+depth and retain reliable history rejection, with its own performance comparison.
+
+Validation: `npm run build` passed. The full unit suite exercised 560 files and
+7523 tests: 7521 passed, while two reflection tests failed because their mocked
+renderers omitted the newly consulted capabilities. After declaring conventional
+depth in those two fixtures (no production change), the targeted rerun passed
+all 21 tests in `WaterSystem`, `TreeInstances` and `DepthBuffer`. Thus every test
+passed across the full run and corrected-fixture rerun; the entire suite was not
+run a second time. Both cloud-depth modes and all four reversed-depth GPU modes
+passed separately before the build and unit tests.

@@ -12,14 +12,16 @@ try {
   })
   await page.route("**/cloud-depth-harness", route => route.fulfill({ contentType: "text/html", body: "<body></body>" }))
   await page.goto(`${origin}/cloud-depth-harness`)
-  const results = await page.evaluate(async () => {
-    const T = await import("/node_modules/three/build/three.module.js")
+  const results = await page.evaluate(async (reversed) => {
+    const T = await import("/scripts/perf/render-test-three.mjs")
+    const { DepthBuffer } = await import("/src/render3d/DepthBuffer.ts")
     const { EclipsedSun } = await import("/src/render3d/EclipsedSun.ts")
     const { LayeredCloudSystem } = await import("/src/render3d/LayeredCloudSystem.ts")
     const { DEFAULT_WEATHER } = await import("/src/engine/model/Weather.ts")
     const results = []
     for (const mode of ["surface", "volume"]) {
-      const renderer = new T.WebGLRenderer()
+      const renderer = new T.WebGLRenderer({ reversedDepthBuffer: reversed })
+      DepthBuffer.configure(renderer)
       renderer.setSize(128, 128)
       const scene = new T.Scene()
       scene.background = new T.Color(0.1, 0.1, 0.1)
@@ -29,6 +31,7 @@ try {
       clouds.update({ ...DEFAULT_WEATHER, cloudLayers: [{ id: "low", type: "stratus", baseM: 241,
         thicknessM: 650, coverage: 1, sizeM: 1400, density: 1 }] }, 1.6)
       const camera = new T.PerspectiveCamera(12, 1, 0.1, 100000)
+      DepthBuffer.camera(camera, renderer.capabilities.reversedDepthBuffer)
       camera.lookAt(0, 100, -1000)
       const material = new T.MeshBasicMaterial({ color: 0x00ff00 })
       const building = new T.Mesh(new T.PlaneGeometry(80, 80), material)
@@ -71,7 +74,7 @@ try {
       renderer.dispose()
     }
     return results
-  })
+  }, process.env.REVERSED_DEPTH === "1")
   console.log(JSON.stringify({ results, errors }, null, 2))
   if (errors.length || results.some(result => !result.foregroundPreserved || !result.backgroundCovered || !result.noBlackSun)) process.exitCode = 1
 } finally {

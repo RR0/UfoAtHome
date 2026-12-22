@@ -1,3 +1,4 @@
+import { DepthBuffer } from "./DepthBuffer.js"
 import { LensSharpness } from "./LensSharpness.js"
 import { PeripheralVisionPass } from "./PeripheralVisionPass.js"
 import {
@@ -136,8 +137,12 @@ export class DepthOfFieldPass {
         /** How far away, in the scene's own units, whatever was drawn at this pixel stands. */
         float distanceAt(sampler2D depthMap, vec2 uv) {
           float depth = texture2D(depthMap, uv).x;
+          #ifdef USE_REVERSED_DEPTH_BUFFER
+            return (uNear * uFar) / (uNear + depth * (uFar - uNear));
+          #else
           float ndc = depth * 2.0 - 1.0;
           return (2.0 * uNear * uFar) / (uFar + uNear - ndc * (uFar - uNear));
+          #endif
         }
 
         /** The thin-lens geometry, in pixels: c = (f²/N)·|d−s| / (d·(s−f)), and at infinity simply
@@ -273,6 +278,10 @@ export class DepthOfFieldPass {
    * being drawn to, or, given `into`, left as its two layers there (see UnfinishedFrame).
    */
   render(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera, overlays?: () => void, into?: UnfinishedFrame): void {
+    DepthBuffer.target(this.target, renderer.capabilities.reversedDepthBuffer, true)
+    DepthBuffer.target(this.overlayTarget, renderer.capabilities.reversedDepthBuffer, true)
+    this.material.uniforms.uDepth.value = this.target.depthTexture
+    this.material.uniforms.uOverlayDepth.value = this.overlayTarget.depthTexture
     const uniforms = this.material.uniforms
     uniforms.uNear.value = camera.near
     uniforms.uFar.value = camera.far

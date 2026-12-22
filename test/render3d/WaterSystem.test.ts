@@ -27,6 +27,7 @@ describe("WaterSystem", () => {
     scene.add(light, water.group)
     const passes: [number, boolean][] = []
     const renderer = {
+      capabilities: { reversedDepthBuffer: false },
       getDrawingBufferSize: (size: Vector2) => size.set(640, 480), getRenderTarget: () => null,
       getClearAlpha: () => 1, getClearColor() {}, setClearColor() {}, setRenderTarget() {},
       shadowMap: { autoUpdate: true },

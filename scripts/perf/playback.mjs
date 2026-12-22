@@ -46,6 +46,8 @@ try {
         registerScene()
         const scene = window.scene = document.querySelector("rr0-scene")
         const r = scene.sceneRenderer
+        // Returning to a still uses the configured maximum; keep that at the measured ratio too.
+        scene.setAttribute("max-pixel-ratio", String(ratio))
         r.holdPixelRatio(ratio)
         const gl = r.renderer.getContext()
         const extension = gl.getExtension("WEBGL_debug_renderer_info")

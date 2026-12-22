@@ -1,3 +1,4 @@
+import { DepthBuffer } from "./DepthBuffer.js"
 import { AlwaysDepth, BackSide, Color, Data3DTexture, DepthTexture, HalfFloatType, LinearFilter, Mesh, NearestFilter, NoBlending, RedFormat,
   RepeatWrapping, Scene, ShaderMaterial, SphereGeometry, Vector3, Vector4, WebGLRenderTarget } from "three"
 import type { Camera, WebGLRenderer } from "three"
@@ -755,7 +756,11 @@ void main() {
   // Physical distance in every view: a building beyond the display shell can still be in front of this cloud.
   // Never clamp to the display shell: scenery beyond it must still hide the cloud.
   vec4 cloudClip = projectionMatrix * viewMatrix * vec4(cameraPosition + dir * max(firstM, 1.0), 1.0);
-  gl_FragDepth = firstM >= 0.0 ? clamp(0.5 * cloudClip.z / cloudClip.w + 0.5, 0.0, 1.0) : 1.0;
+  #ifdef USE_REVERSED_DEPTH_BUFFER
+    gl_FragDepth = firstM >= 0.0 ? clamp(cloudClip.z / cloudClip.w, 0.0, 1.0) : 0.0;
+  #else
+    gl_FragDepth = firstM >= 0.0 ? clamp(0.5 * cloudClip.z / cloudClip.w + 0.5, 0.0, 1.0) : 1.0;
+  #endif
 }`
 
 /** Lays a deck's small picture (see CloudPicture) over the scene, on the deck's own shell: where it is in the scene's order, hidden by what
@@ -833,6 +838,8 @@ export class CloudPicture {
       uniforms.cloudPicture.value = this.target.texture
       uniforms.cloudDepth.value = this.target.depthTexture
     } else if (target.width !== width || target.height !== height) target.setSize(width, height)
+    DepthBuffer.target(this.target!, renderer.capabilities.reversedDepthBuffer, true)
+    uniforms.cloudDepth.value = this.target!.depthTexture
     const picture = this.target!
     picture.scissorTest = scissored
     if (scissored) {

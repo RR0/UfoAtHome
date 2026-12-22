@@ -1,3 +1,4 @@
+import { DepthBuffer } from "./DepthBuffer.js"
 import { layerView, prepareReflectionLights } from "./RenderLayers.js"
 import {
   BufferGeometry, HalfFloatType, Raycaster, LinearFilter, Material, Matrix3, Matrix4, Mesh, Object3D, PerspectiveCamera, Plane, Scene, ShaderMaterial, Vector3,
@@ -179,6 +180,7 @@ export class MirrorSystem {
       view.aspect = 1
       view.near = 0.05
       view.far = camera.far
+      DepthBuffer.camera(view, renderer.capabilities.reversedDepthBuffer)
       view.updateProjectionMatrix()
       view.updateMatrixWorld()
       mirror.material.uniforms.uTextureMatrix.value.copy(this.bias).multiply(view.projectionMatrix).multiply(view.matrixWorldInverse).multiply(mesh.matrixWorld)
@@ -194,14 +196,7 @@ export class MirrorSystem {
   /** Moves the near plane of `view` onto the glass (Lengyel's oblique near plane): what is between the eye's image and the glass is not seen. */
   private clipAtGlass(view: PerspectiveCamera): void {
     this.plane.setFromNormalAndCoplanarPoint(this.normal, this.centre).applyMatrix4(view.matrixWorldInverse)
-    this.clip.set(this.plane.normal.x, this.plane.normal.y, this.plane.normal.z, this.plane.constant)
-    const m = view.projectionMatrix.elements
-    this.q.set((Math.sign(this.clip.x) + m[8]) / m[0], (Math.sign(this.clip.y) + m[9]) / m[5], -1, (1 + m[10]) / m[14])
-    this.clip.multiplyScalar(2 / this.clip.dot(this.q))
-    m[2] = this.clip.x
-    m[6] = this.clip.y
-    m[10] = this.clip.z + 1
-    m[14] = this.clip.w
+    DepthBuffer.clip(view, this.plane, this.clip, this.q)
   }
 
   private draw(renderer: WebGLRenderer, scene: Scene, view: PerspectiveCamera, mirror: Mirror, afterLayers: readonly number[]): void {

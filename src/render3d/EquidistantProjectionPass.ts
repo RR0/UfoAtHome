@@ -1,3 +1,4 @@
+import { DepthBuffer } from "./DepthBuffer.js"
 import { LensSharpness } from "./LensSharpness.js"
 import { PeripheralVisionPass } from "./PeripheralVisionPass.js"
 import {
@@ -437,6 +438,7 @@ export class EquidistantProjectionPass {
     const originalTarget = renderer.getRenderTarget()
     const shadows = renderer.shadowMap.autoUpdate
     const faceCameras = cube.children as PerspectiveCamera[]
+    for (const faceCamera of faceCameras) DepthBuffer.camera(faceCamera, renderer.capabilities.reversedDepthBuffer)
     const regions = EquidistantProjectionPass.faceRegions(faceCameras, rotation, fovDeg, this.width / this.height, face, this.kind)
     faceCameras.forEach((faceCamera, index) => {
       // A face no pixel of the picture looks into — behind the eye, for any field under 135° from
