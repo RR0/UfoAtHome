@@ -87,12 +87,24 @@ export class TreeInstances {
     if (!box || box.isEmpty()) return count
     this.view.multiplyMatrices(light.projectionMatrix, light.matrixWorldInverse)
     this.frustum.setFromProjectionMatrix(this.view, light.coordinateSystem, light.reversedDepth)
+    const cx = (box.min.x + box.max.x) / 2, cy = (box.min.y + box.max.y) / 2, cz = (box.min.z + box.max.z) / 2
+    const hx = (box.max.x - box.min.x) / 2, hy = (box.max.y - box.min.y) / 2, hz = (box.max.z - box.min.z) / 2
     while (count > 0) {
       mesh.getMatrixAt(count - 1, this.modelView)
       // Use the uploaded Float32 transforms and enclose even tilted,
       // non-uniformly scaled crowns. Leave a centimetre for rounding.
       this.modelView.premultiply(mesh.matrixWorld)
-      this.bounds.copy(box).applyMatrix4(this.modelView).expandByScalar(.01)
+      const m = this.modelView.elements
+      // For an affine transform, |M| times the half extents encloses
+      // the same eight corners. Keep the existing rounding margin.
+      const x = m[0] * cx + m[4] * cy + m[8] * cz + m[12]
+      const y = m[1] * cx + m[5] * cy + m[9] * cz + m[13]
+      const z = m[2] * cx + m[6] * cy + m[10] * cz + m[14]
+      const ex = Math.abs(m[0]) * hx + Math.abs(m[4]) * hy + Math.abs(m[8]) * hz + .01
+      const ey = Math.abs(m[1]) * hx + Math.abs(m[5]) * hy + Math.abs(m[9]) * hz + .01
+      const ez = Math.abs(m[2]) * hx + Math.abs(m[6]) * hy + Math.abs(m[10]) * hz + .01
+      this.bounds.min.set(x - ex, y - ey, z - ez)
+      this.bounds.max.set(x + ex, y + ey, z + ez)
       if (this.frustum.intersectsBox(this.bounds)) break
       count--
     }

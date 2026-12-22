@@ -2420,3 +2420,122 @@ These results do not rule out an adaptive atlas layout or GPU work
 compaction, which were not implemented or measured here. Neither a
 memory reduction nor a quality-preserving speedup of an adaptive
 per-camera atlas has been established.
+
+## Adaptive atlas structure, the vgpu comparison and scenery workload
+
+The public vgpu atmosphere source was inspected directly. Its
+[haze march](https://github.com/vercel-labs/vgpu/blob/main/apps/docs/registry/examples/atmosphere/haze-march.wgsl)
+integrates 32 distance intervals only as far as the visible terrain
+depth (or the configured atmosphere range), with spatially and
+temporally shifted sample positions. Its
+[renderer](https://github.com/vercel-labs/vgpu/blob/main/apps/docs/registry/examples/atmosphere/renderer.ts)
+combines those results with history, using a minimum new-frame blend
+of 1/16 once history is valid. Camera/scene changes invalidate that
+history. The inspected renderer also prepares its effects during setup.
+
+The recent local prototypes precomputed all-direction fields at many
+distances for multiple cameras. That work is not equivalent to the
+demo's visible-depth correction. The demo demonstrates a different
+allocation of work, not an unexplained performance impossibility.
+Its temporal method is worth testing with depth, disocclusion and
+moving-source validation. No equal-hardware, equal-scene benchmark of
+both engines was performed, and these observations do not establish
+a quality or scientific-accuracy ranking.
+
+A genuinely nonuniform atlas layout was explored using binary spatial
+subdivision in the direction/distance coordinate grid. Each leaf holds
+eight RGB corners. All dense grid points inside a candidate leaf were
+checked against trilinear reconstruction before accepting it. Failure
+split the longest dimension. This exhaustive finite-grid check avoids
+the earlier estimator's problem of accepting a cell after just a few
+probes miss a narrow interior feature. It still cannot certify values
+between the checked grid points or the physical cloud integration.
+
+The reference field had 129 azimuth samples, 65 elevations and 64
+distances. The zero-distance slice was excluded from subdivision.
+The error threshold below is an absolute RGB-channel error expressed
+as a fraction of the largest absolute correction channel in the
+entire reference field, not a local relative error or an image error.
+
+| Threshold | Internal and leaf nodes | Leaves | Estimated packed bytes | CPU construction |
+| --- | --- | --- | --- | --- |
+| 1% of peak | 5907 | 2954 | 330832 | 61.1 ms |
+| 0.2% of peak | 23053 | 11527 | 1291008 | 83.4 ms |
+| 0.05% of peak | 53473 | 26737 | 2994528 | 102.5 ms |
+
+The dense RGB32F payload is 6,439,680 bytes (the actual dense RGBA32F
+target has an extra unused channel). Estimates allocate 16 bytes per
+internal node and 96 per leaf for unshared RGB32F corners. They exclude
+GPU alignment, staging, resource overhead and a runtime lookup texture.
+Maximum tree depth was 19. A surface lookup would have to locate the
+leaf before interpolating its corners; that traversal was not benchmarked
+on the GPU. These figures are storage estimates, not measured VRAM use.
+
+This diagnostic constructed the tree after reading a dense GPU result.
+The CPU durations exclude the readback and original dense integration.
+Consequently it demonstrates spatial compressibility and a checked
+finite-grid reconstruction criterion, not a cheaper per-frame build.
+A production implementation needs GPU classification, allocation and
+lookup, plus a bound or refinement strategy for values not yet computed.
+The diagnostic was not placed in the playback path. No adaptive-layout
+speedup or complete no-loss guarantee is claimed.
+
+The published-playback optimization was also checked in the code and
+network requests. SnapshotTerrain prefers playbackSrc and loads the
+full survey on failure or on exploration. Silly-le-Long fetched its
+playback.fb5a509fca68e4b89014.json road subset, with 397 ways reported
+by the renderer. Its railway group currently has no separate
+playbackSrc. PlaybackNetwork.compact keeps original data when selection
+does not save bytes; the existence of an unshortened annex alone is
+not evidence that the parallel-session optimization is missing.
+
+Scenery is already instanced and culled per camera, including reflection
+faces. Shadow passes preserve offscreen casters. An object absent from
+the main image can still contribute to a mirror, reflection, shadow,
+light measurement, audio or later frames, so deleting all such objects
+would change the simulation. The retained original tree hierarchies
+also support occlusion, picking and editing.
+
+Five seconds of instrumented Silly-le-Long playback recorded about
+52,600 ground-footprint calls (263 ms total) and 440 withTrees calls
+(1110 ms including nested drawing). Ground cache misses were mainly
+changes of the object's coordinates relative to the moving terrain,
+not simply repeated calls with identical inputs. A cached footprint
+sampling lattice was tried with all original samples and arithmetic
+order preserved, but an alternating comparison did not show a CPU
+gain: footprint time was 254.6 ms for 51,428 baseline calls and
+263.9 ms for 49,503 candidate calls. That prototype was removed.
+
+The retained optimization computes affine instance shadow bounds
+from the transformed centre and absolute-matrix half extents instead
+of transforming eight corners repeatedly. It retains the centimetre
+rounding margin, full instance ordering, per-light frustum tests,
+offscreen casters and all unculled/displaced fallbacks. Tests compare
+the selected prefix with the old eight-corner calculation across
+80 camera/transform combinations including shear and nonuniform scale.
+
+Two instrumented short comparisons measured withTrees totals of
+2363.2 ms across 879 baseline calls versus 2258.3 ms across 874 candidate
+calls, about 3.9% lower time per call. This is inclusive CPU timing,
+not an isolated GPU shadow cost. Mean submissions/s were 60.10 versus
+59.87 and mean p99 intervals 21.95 versus 23.65 ms; no gaps exceeded
+50 ms. Those small cadence differences do not establish an overall
+frame-rate gain. TypeScript, 193 test files (1802 tests) and the embedded
+production build passed, with the existing chunk-size warnings.
+
+The actual road annexes contain 676 full-survey ways (381,732 bytes)
+versus 397 playback ways (232,827 bytes), about 39% fewer file bytes.
+The seven-line railway annex is 9,920 bytes. Explicit authored decor
+objects are a separate collection; the network subset is not a blanket
+filter for every category of scene object.
+
+A further 21 s comparison crossing terrain replacements measured
+59.99 versus 59.88 submissions/s, p99 22.3 versus 22.9 ms and maxima
+30.7 versus 36.6 ms, with no gaps above 50 ms or WebGL errors.
+The inclusive tree timing benefit is modest and does not by itself
+fund the earlier atmosphere prototypes. Registered reference imagery
+was hidden for separate five-second visual comparisons on Silly-le-Long
+and Valensole. Initial screenshots matched exactly. Final RMS differences
+were 0.029% and 0.043% of full scale. Terrain, roads, rails, crops and
+grass data matched; same-input meter comparisons also matched.
+This does not constitute a proof for every scene or exact timing path.

@@ -1,4 +1,4 @@
-import { BoxGeometry, DirectionalLight, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Scene, WebGLRenderTarget, type WebGLRenderer } from "three"
+import { Box3, Frustum, OrthographicCamera, BoxGeometry, DirectionalLight, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Scene, WebGLRenderTarget, type WebGLRenderer } from "three"
 import { describe, expect, it, vi } from "vitest"
 import { MirrorSystem } from "../../src/render3d/MirrorSystem.js"
 import { TreeInstances } from "../../src/render3d/TreeInstances.js"
@@ -212,4 +212,42 @@ describe("TreeInstances", () => {
     batch.dispose()
     expect(released).not.toHaveBeenCalled()
   })
+})
+
+
+it("retains the original shadow-prefix selection under affine instance transforms", () => {
+  const geometry = new BoxGeometry(3, 5, 7)
+  geometry.translate(2, -1, 3)
+  geometry.computeBoundingBox()
+  const mesh = new InstancedMesh(geometry, new MeshBasicMaterial(), 16)
+  const batch = new TreeInstances() as unknown as { shadowCount(mesh: InstancedMesh, n: number, camera: OrthographicCamera): number }
+  const camera = new OrthographicCamera(-12, 12, 12, -12, .1, 100)
+  const matrix = new Matrix4(), world = new Matrix4(), box = new Box3(), frustum = new Frustum()
+  for (let trial = 0; trial < 80; trial++) {
+    camera.position.set(Math.sin(trial) * 25, 20, Math.cos(trial) * 25)
+    camera.lookAt(0, 0, 0)
+    camera.updateMatrixWorld()
+    mesh.position.set(Math.sin(trial * .3), 0, 2)
+    mesh.rotation.set(.2, trial * .01, -.1)
+    mesh.updateMatrixWorld()
+    for (let i = 0; i < 16; i++) {
+      matrix.makeRotationFromEuler(mesh.rotation)
+      matrix.elements[4] += Math.sin(i + trial) * .3
+      matrix.scale(mesh.scale.set(1 + i * .1, .2 + (i % 3), 1.7))
+      matrix.setPosition((i - 8) * 4, Math.sin(i + trial) * 8, Math.cos(i * trial) * 25)
+      mesh.setMatrixAt(i, matrix)
+    }
+    frustum.setFromProjectionMatrix(world.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), camera.coordinateSystem, camera.reversedDepth)
+    let expected = 16
+    while (expected) {
+      mesh.getMatrixAt(expected - 1, matrix)
+      matrix.premultiply(mesh.matrixWorld)
+      box.copy(geometry.boundingBox!).applyMatrix4(matrix).expandByScalar(.01)
+      if (frustum.intersectsBox(box)) break
+      expected--
+    }
+    expect(batch.shadowCount(mesh, 16, camera)).toBe(expected)
+  }
+  mesh.dispose()
+  geometry.dispose()
 })
