@@ -2539,3 +2539,94 @@ and Valensole. Initial screenshots matched exactly. Final RMS differences
 were 0.029% and 0.043% of full scale. Terrain, roads, rails, crops and
 grass data matched; same-input meter comparisons also matched.
 This does not constitute a proof for every scene or exact timing path.
+
+## Visible-depth correction and temporal accumulation
+
+A screen-space prototype integrated direct-light correction from the
+current camera to the visible surface reconstructed from its depth.
+It used 32 equal path intervals, the original separated Sun/Moon direct
+spectral atlas, the same world-anchored cloud-transmission map and the
+same RGB extinction. A spatial hash plus a golden-ratio frame phase
+moved each interval's sample between frames. The correction remained
+in linear radiance and was added before the final eye response.
+The existing diffuse contribution was unchanged.
+
+Per-camera ping-pong buffers accumulated corrections with weight
+1/min(frameCount,16). The playback prototype conservatively invalidated
+history when the view, projection, scene time or exposure scale changed.
+It therefore did not exploit history throughout moving playback. A
+correct implementation for such playback needs reprojection and
+validation of both the surface and lighting history. Here the local
+world origin also shifts with the observer, so camera matrices alone
+do not establish correspondence to previous geometry.
+
+A one-pixel floating-point black receiver at 1.6 km was tested under
+the isolated-cloud setup with the Sun at zenith. The reference used
+256 midpoint intervals with no jitter. The same optical model and
+shadow map were shared; this tests numerical convergence rather than
+independent physical accuracy.
+
+| Accumulated stationary frames | Relative correction L2 error |
+| --- | --- |
+| 1 | 1.337% |
+| 4 | 0.316% |
+| 8 | 0.0528% |
+| 16 | 0.0146% |
+| 32 | 0.0818% |
+
+Error need not decrease monotonically for this jittered estimator
+with a minimum new-frame weight of 1/16. One ray is not a bound for
+all pixels or cloud fields. In a separate discontinuous-shadow test,
+keeping history after moving the cloud field from offset 0 to −600 m
+gave a positive first-frame correction while the new reference was
+negative. Its error was about 440.5% relative to the new correction
+alone. This is not a whole-image error, but it demonstrates why
+unconditionally retaining history is unacceptable.
+
+The first attempts to attach and reuse multisampled depth during a
+draw reported framebuffer blit feedback errors and were excluded
+from performance claims. A separate depth-producing scene pass
+preserved final antialiasing and ran without WebGL errors, but doubled
+scene work. A later prototype attached depth textures when the regular
+finish and equidistant targets were created and enabled their depth
+resolve. That shared existing depth without the extra scene draw,
+while retaining the original four-sample surface antialiasing.
+
+Sequential comparisons in Chrome for Testing 161.0.8219.4 on Apple
+M3 Pro used Silly-le-Long at 79–84 s, visible controls, the same
+1500 × 844 drawing buffer, 1000 × 800 CSS viewport, DPR 2 and ratio 1.5.
+
+| Prototype | Baseline / candidate submissions/s | Baseline / candidate p99, ms |
+| --- | --- | --- |
+| Shared existing depth, full-size correction | 60.18 / 51.97 | 21.40 / 37.90 |
+| Shared existing depth, half-size correction on each axis | 60.05 / 56.55 | 22.40 / 35.90 |
+
+Neither corrected comparison had an interval above 50 ms, a page error
+or an invalid WebGL operation. Eye copies took at most 0.1 ms. The
+half-size effect is a diagnostic resolution experiment, not an accepted
+equal-quality result. Its depth-edge reconstruction and thin geometry
+were not validated. Rendering geometry and the final output retained
+their original definition. Earlier measurements were discarded after
+TypeScript found incorrectly specified blend properties: they measured
+correction computation without correctly adding it to the final image.
+The rows above were rerun with explicit additive RGB and preserved
+alpha blend factors. The separate-depth performance trial had the same
+composition defect, so its original numbers are not retained as a
+validated correction result.
+
+The prototype only integrated the main perspective source camera.
+It did not establish corrected mirror and reflection views or the
+full cube-projection path. Adding correction after the composed scene
+also needs correct treatment of transparent surfaces and cloud
+transmission; an opaque first depth alone does not provide that.
+The extra direct atlas and full-size RGBA32F histories were retained
+for numerical diagnostics, so these trials are not a memory optimum.
+TypeScript passed.
+
+All production changes were removed, including the experimental
+visible-air class. Only these findings are published. The stationary
+result supports the demo's temporal approach, but no quality-preserving
+60 FPS implementation is established. Sharing resolved depth is
+demonstrably cheaper than a second scene pass. Reprojection in the
+moving coordinate frame, validated history rejection, composition of
+transparency and per-view coverage remain necessary engineering work.
