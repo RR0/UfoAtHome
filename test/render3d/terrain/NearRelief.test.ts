@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest"
 import type { Mesh } from "three"
 import { NearRelief } from "../../../src/render3d/terrain/NearRelief.js"
-import { boundsAroundObserver, buildTerrainMesh } from "../../../src/render3d/terrain/TerrainMeshBuilder.js"
+import { buildTerrainMesh } from "../../../src/render3d/terrain/TerrainMeshBuilder.js"
 import { geoToLocalMeters, localMetersToGeo } from "../../../src/render3d/terrain/GeoProjection.js"
 import type { ElevationGrid, ElevationProvider } from "../../../src/render3d/terrain/ElevationProvider.js"
-import type { GeoBounds } from "../../../src/render3d/terrain/GeoBounds.js"
+import { boundsAroundObserver, type GeoBounds } from "../../../src/render3d/terrain/GeoBounds.js"
 import type { ImageryProvider } from "../../../src/render3d/terrain/ImageryProvider.js"
 
 const PLACE = { lat: 49.0789, lng: 2.3274 }

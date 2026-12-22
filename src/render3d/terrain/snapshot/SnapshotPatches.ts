@@ -1,6 +1,5 @@
-import type { GeoBounds } from "../GeoBounds.js"
+import { boundsAroundObserver, type GeoBounds } from "../GeoBounds.js"
 import { geoToLocalMeters } from "../GeoProjection.js"
-import { boundsAroundObserver } from "../TerrainMeshBuilder.js"
 
 /** One patch of ground a scene builds: centred on a place, `radiusM` to each side (see SceneRenderer.setTerrainOrigin). */
 export interface SnapshotPatch {

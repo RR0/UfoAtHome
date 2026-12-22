@@ -1,7 +1,9 @@
 // @vitest-environment node
+import { execFile } from "node:child_process"
 import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
+import { promisify } from "node:util"
 import { expect, it } from "vitest"
 import { buildPlaybackAnnexes } from "../../site/PlaybackAnnexes.js"
 import { Sighting } from "../../src/engine/model/Sighting.js"
@@ -25,7 +27,9 @@ it("publishes separate views of a shared survey in a case directory without chan
       sighting.snapshots = { roads: { src } }
       await writeFile(join(folder, headingDeg + ".json"), JSON.stringify(toSightingJson(sighting)))
     }
-    await buildPlaybackAnnexes(root)
+    // The site runs in Node via tsx, without Vite's transforms for browser workers and assets.
+    await promisify(execFile)(process.execPath, ["--import", "tsx", "--input-type=module", "--eval",
+      'import { buildPlaybackAnnexes } from "./site/PlaybackAnnexes.ts"; await buildPlaybackAnnexes(process.argv[1])', root])
     const read = async (name: string) => JSON.parse(await readFile(join(folder, name), "utf8"))
     for (const headingDeg of [0, 180]) {
       const { roads } = (await read(headingDeg + ".json")).snapshots

@@ -14,8 +14,8 @@ import { AerialFog } from "../AerialFog.js"
 import { BufferAttribute, BufferGeometry, CanvasTexture, Color, Mesh, MeshLambertMaterial, SRGBColorSpace } from "three"
 import type { ElevationHints, ElevationProvider } from "./ElevationProvider.js"
 import type { ImageryProvider } from "./ImageryProvider.js"
-import type { GeoBounds } from "./GeoBounds.js"
-import { geoToLocalMeters, localMetersToGeo } from "./GeoProjection.js"
+import { boundsAroundObserver } from "./GeoBounds.js"
+import { geoToLocalMeters } from "./GeoProjection.js"
 import { fractionWithinBounds } from "./TileMath.js"
 import type { WaterProvider, WaterSurface } from "./WaterProvider.js"
 import { WaterBeds } from "./WaterBeds.js"
@@ -106,17 +106,6 @@ const WATER_WAIT_MS = 1500
 
 /** How long a patch waits for the fine ground round its centre, ms, once its own is in hand: past it the patch is the ground every patch was. */
 const NEAR_WAIT_MS = 2500
-
-/** The square of ground a patch of `radiusM` covers, centred on the observer — also what anything
- * else laid over that same ground has to ask for (see RoadProvider). */
-export function boundsAroundObserver(observerLat: number, observerLng: number, radiusM: number): GeoBounds {
-  return {
-    north: localMetersToGeo(0, -radiusM, observerLat, observerLng).lat,
-    south: localMetersToGeo(0, radiusM, observerLat, observerLng).lat,
-    east: localMetersToGeo(radiusM, 0, observerLat, observerLng).lng,
-    west: localMetersToGeo(-radiusM, 0, observerLat, observerLng).lng
-  }
-}
 
 /**
  * What makes a patch the far ring round another (see SceneRenderer.buildFarRing): open in its middle, where the patch of the place is, and
