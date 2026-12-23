@@ -13,14 +13,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest, macos-15-intel]
         # package.json's floor, and what Netlify builds the site with (netlify.toml).
         node: [20, 22]
-        # One macOS job, not two: GitHub's macOS runners were short, and both jobs waited 15 minutes for one, then were cancelled
-        # ("not acquired by Runner of type hosted", 2026-12-15 and 16) with no step run. The Mac is where this is written and tested
-        # before each release; one clean install on it is enough here.
+        # Keep macOS coverage on the standard Intel pool: macos-latest's ARM64
+        # pool repeatedly exhausted acquisition retries without running any step
+        # (2026-12-23: "Due to capacity constraints ... macOS arm64 runners").
+        # Do not hide these failures with continue-on-error or remove macOS tests.
+        # Apple Silicon is also exercised locally on the development machine.
         exclude:
-          - os: macos-latest
+          - os: macos-15-intel
             node: 20
     runs-on: ${{ matrix.os }}
     env:
