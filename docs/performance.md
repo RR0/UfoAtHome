@@ -3971,3 +3971,50 @@ renderer. The active engine's quality, memory and frame graph are unchanged.
 `npm run build` passes (8.89 s Vite stage, existing bundler warnings), and the
 codec names are absent from its assets. Whole-scene FPS is not claimed for this
 inactive metadata/layout checkpoint.
+
+### First bounded GPU integrator (diagnostic, not a production cache)
+
+`gpu-bounded-scattering.ts` ports the Stieltjes quadrature to GLSL3. Providers
+supply raw atlas nodes and cloud value/derivative enclosures; the integrator
+splits at atlas knots, intersects the transmission-range and derivative/Gruss
+bounds, and traverses a depth-first stack capped at 24 entries and 1024 steps.
+It allocates error from the remaining budget and reserves 25% for numerical
+allowances. Compensated accumulation limits cancellation in value/error sums;
+a short polynomial evaluates `1-exp(-x)` without subtractive cancellation.
+A proved uniform transmission is integrated analytically with no subdivisions.
+The final source-magnitude allowance includes raw RGB nodes before clamping, so
+near-zero clamped endpoints do not erase interpolation uncertainty.
+
+A successful result includes its value, error and tolerance. Invalid inputs or
+bounds, exhausted work/stack budgets and failed final numerical budgets return
+`converged=false`, a zero value and an unusably large error; partial integrals
+cannot be mistaken for successful anchors. The numerical allowances remain
+engineering margins, not formal interval proofs for all GPU arithmetic.
+
+`gpu-bounded-scattering.mjs` feeds actual reversed Float32/MSAA4 depth through
+GPU unprojection and compares successful results with independent 131072-step
+CPU Stieltjes sums. At the unchanged `1e-8 + 1e-4*Cend` model tolerance, constant,
+affine, quadratic, turning-cloud and tiny-optical-depth cases converge with
+0/109/107/224/13 intervals respectively, and their observed errors fit their
+reported bounds. The nonmonotone RGB case completes quadrature but fails the
+final numerical budget; clamped negative source and very long descent cases
+exhaust the fixed work budget. Deliberately strict tolerance and invalid enclosure
+cases are also rejected. These refusals are retained, not converted to successes
+by loosening the tolerance. Source cancellation and tiny endpoint radiance still
+need an output-based budget and/or tighter GPU numerical enclosures.
+
+```sh
+node scripts/perf/gpu-bounded-scattering.mjs
+```
+
+This is a numerical GPU reference using analytic continuous cloud fixtures,
+not yet the physical cloud hierarchy or a temporal delta consumer. Its node
+texture is diagnostic input, not a proposed full-screen source-node allocation.
+No production renderer imports it. It has not passed physical-cloud, whole-scene
+quality/cold-start/GPU-time gates, and no FPS improvement is claimed. Next work
+must connect shared cloud bounds and temporal changes without using these
+expensive fresh solves on every fragment. The existing per-material composition
+and native MSAA remain the production behavior.
+Validation: the diagnostic TypeScript project, 18 bounded/temporal reference
+unit tests, the ten-case GPU fixture (including required refusals), and
+`npm run build` pass (8.59 s Vite stage, existing bundler warnings).
