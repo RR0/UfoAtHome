@@ -190,8 +190,12 @@ CloudRawBounds cloudRawBoundsTight(highp sampler2D map,vec2 lower,vec2 upper,hig
   return r;
 }
 CloudRawBounds cloudRawBoundsTight(highp sampler2D map,vec2 lower,vec2 upper){return cloudRawBoundsTight(map,lower,upper,cloudBoundsEven,cloudBoundsOdd);}
+#ifndef CLOUD_CLIPPED_LONG_CELLS
+#define CLOUD_CLIPPED_LONG_CELLS 2
+#endif
 // Temporal drift needs gradients over the CLIPPED rectangle, not entire cells.
-// A small query touches at most 2x2 cells; broader queries retain the hierarchy.
+// Default queries cover at most 2x2 cells; diagnostics can extend a narrow rectangle.
+// Broader queries retain the hierarchy.
 CloudRawBounds cloudRawBoundsClipped(highp sampler2D map,vec2 lower,vec2 upper,highp usampler2D even,highp usampler2D odd){
   CloudRawBounds r=cloudRawBoundsTight(map,lower,upper,even,odd);if(!r.valid)return r;
   bvec2 boundary=bvec2(lower.x<=0.||upper.x>=96.,lower.y<=0.||upper.y>=96.);
@@ -200,10 +204,22 @@ CloudRawBounds cloudRawBoundsClipped(highp sampler2D map,vec2 lower,vec2 upper,h
   if(boundary.y)r.dy=vec2(min(0.,r.dy.x),max(0.,r.dy.y));
   lower=clamp(lower,0.,96.);upper=clamp(upper,0.,96.);
   ivec2 lo=clamp(ivec2(ceil(lower))-1,ivec2(0),ivec2(95)),hi=clamp(ivec2(floor(upper)),ivec2(0),ivec2(95));
+  #if CLOUD_CLIPPED_LONG_CELLS <= 2
   if(any(greaterThan(hi-lo,ivec2(1))))return r;
+  #else
+  ivec2 span=hi-lo;bool wideX=span.x>span.y;
+  if(min(span.x,span.y)>1||max(span.x,span.y)>=CLOUD_CLIPPED_LONG_CELLS)return r;
+  #endif
   vec2 dx=vec2(1.e30,-1.e30),dy=dx;float magnitude=0.;
+  #if CLOUD_CLIPPED_LONG_CELLS <= 2
   for(int j=0;j<2;j++)for(int i=0;i<2;i++){
     ivec2 p=lo+ivec2(i,j);if(any(greaterThan(p,hi)))continue;
+  #else
+  for(int j=0;j<CLOUD_CLIPPED_LONG_CELLS;j++){
+    if(j>max(span.x,span.y))break;
+    for(int i=0;i<2;i++){
+      if(i>min(span.x,span.y))break;ivec2 p=lo+(wideX?ivec2(j,i):ivec2(i,j));
+  #endif
     vec4 v=vec4(texelFetch(map,p,0).r,texelFetch(map,p+ivec2(1,0),0).r,texelFetch(map,p+ivec2(0,1),0).r,texelFetch(map,p+1,0).r);
     vec2 a=clamp(lower-vec2(p),0.,1.),b=clamp(upper-vec2(p),0.,1.);
     vec2 gx=mix(vec2(v.y-v.x),vec2(v.w-v.z),vec2(a.y,b.y));
@@ -212,6 +228,9 @@ CloudRawBounds cloudRawBoundsClipped(highp sampler2D map,vec2 lower,vec2 upper,h
     dy=vec2(min(dy.x,min(gy.x,gy.y)),max(dy.y,max(gy.x,gy.y)));
     magnitude=max(magnitude,max(max(abs(v.x),abs(v.y)),max(abs(v.z),abs(v.w))));
   }
+  #if CLOUD_CLIPPED_LONG_CELLS > 2
+  }
+  #endif
   float error=.000004*(1.+magnitude);dx+=vec2(-error,error);dy+=vec2(-error,error);
   if(boundary.x)dx=vec2(min(dx.x,0.),max(dx.y,0.));
   if(boundary.y)dy=vec2(min(dy.x,0.),max(dy.y,0.));

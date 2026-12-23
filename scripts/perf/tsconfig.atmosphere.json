@@ -14,7 +14,8 @@
     "gpu-kernel-history-reference.ts",
     "gpu-cloud-transmission-difference.ts",
     "gpu-temporal-history-reference.ts",
-    "shared-scattering-reference.ts"
+    "shared-scattering-reference.ts",
+    "gpu-shared-scattering-reference.ts"
   ],
   "exclude": [
     "../../test/scripts"

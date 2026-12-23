@@ -1,5 +1,7 @@
 // Coupled field-drift bounds against independent CPU transmission values.
 import assert from 'node:assert/strict'
+const clippedCells=Number(process.env.CLIPPED_LONG_CELLS||2)
+assert.ok([2,8].includes(clippedCells),'CLIPPED_LONG_CELLS must be 2 or 8')
 import {createRequire} from 'node:module'
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright')
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH})
@@ -9,7 +11,7 @@ try{
  page.on('console',m=>{if(m.type()==='error'||m.text().includes('GL_INVALID')){errors.push(m.text());console.error(m.text())}})
  await page.route('**/gpu-cloud-drift-harness',r=>r.fulfill({contentType:'text/html',body:'<body></body>'}))
  await page.goto((process.env.PROFILE_ORIGIN||'http://127.0.0.1:5173')+'/gpu-cloud-drift-harness')
- const result=await page.evaluate(async()=>{
+ const result=await page.evaluate(async({clippedCells})=>{
   const T=await import('/scripts/perf/render-test-three.mjs')
   const {CloudFieldBounds}=await import('/src/render3d/CloudFieldBounds.ts')
   const {CLOUD_TRANSMISSION_BOUNDS}=await import('/src/render3d/CloudTransmissionBounds.ts')
@@ -24,7 +26,7 @@ try{
   const intervals=[[0,1],[0,0],[1,1],[.849,.851],[.49999,.50001]]
   for(let i=0;i<95;i++){const a=random(),b=i%2?a+(1-a)*random():Math.min(1,a+random()*.0001);intervals.push([a,b])}
   const queries=new T.DataTexture(new Float32Array(intervals.flatMap(p=>[...p,0,0])),intervals.length,1,T.RGBAFormat,T.FloatType);queries.needsUpdate=true
-  const material=new T.RawShaderMaterial({glslVersion:T.GLSL3,depthTest:false,depthWrite:false,blending:T.NoBlending,
+  const material=new T.RawShaderMaterial({glslVersion:T.GLSL3,defines:{CLOUD_CLIPPED_LONG_CELLS:clippedCells},depthTest:false,depthWrite:false,blending:T.NoBlending,
    uniforms:{gcdOld:{value:{}},gcdNew:{value:{}},gcdOldMap:{value:maps[0]},gcdNewMap:{value:maps[1]},gcdDeltaMap:{value:delta.target.texture},gcdOldEven:{value:trees[0].even},gcdOldOdd:{value:trees[0].odd},gcdNewEven:{value:trees[1].even},gcdNewOdd:{value:trees[1].odd},gcdDeltaEven:{value:deltaTree.even},gcdDeltaOdd:{value:deltaTree.odd},uQuery:{value:queries}},
    vertexShader:'in vec3 position;void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`precision highp float;precision highp int;uniform sampler2D uQuery;layout(location=0)out vec4 outBounds;layout(location=1)out vec4 outValid;
    ${CLOUD_TRANSMISSION_BOUNDS}${GPU_CLOUD_TRANSMISSION_DIFFERENCE}
@@ -69,6 +71,6 @@ try{
   const invalid=new Float32Array(intervals.length*4);r.readRenderTargetPixels(target,0,0,intervals.length,1,invalid,0,1);check(invalid.every(v=>v===0),'Invalid root certified through fade')
   check(gl.getError()===gl.NO_ERROR,'WebGL error')
   maps.forEach(t=>t.dispose());trees.forEach(t=>t.dispose());delta.dispose();deltaTree.dispose();queries.dispose();target.dispose();quad.geometry.dispose();material.dispose();r.dispose();return {samples,rows}
- })
+ },{clippedCells})
  assert.deepEqual(errors,[]);console.log(JSON.stringify({...result,errors}))
 }finally{await browser.close()}

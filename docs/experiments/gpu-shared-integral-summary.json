@@ -1,0 +1,1171 @@
+{
+  "status": "Inactive GPU/model prototype; full-camera quality and performance gate not passed",
+  "baseCommit": "817538c2b71f21abefef2efcf0570e4a8450a275",
+  "environment": {
+    "browser": "Chrome 161",
+    "gpu": "Apple M3 Pro / ANGLE Metal",
+    "sceneSize": [
+      1500,
+      844
+    ],
+    "depth": "reversed Float32",
+    "msaaSamples": 4
+  },
+  "tolerance": "1e-8 + 1e-4 * current clear C(endpoint), unchanged",
+  "gpuAnchorAccuracy": {
+    "absolute": [
+      5e-09,
+      5e-09,
+      5e-09
+    ],
+    "relative": 5e-05,
+    "maxIntervals": 16384
+  },
+  "variation": {
+    "bins": 32,
+    "format": "RGBA32F",
+    "bytesForOnePreparedAnchor": 512,
+    "validity": "numeric source/kernel snapshot + renderer ownership; recreate after context loss"
+  },
+  "guardChecks": 7,
+  "rows": [
+    {
+      "cloudNorthM": 0,
+      "anchorSolves": 8,
+      "sharedPixels": 56,
+      "certificateQueriesIncludingRejected": 3704,
+      "anchorVariationChecks": 256,
+      "maxErrorBoundOverTolerance": 0.8234472581208773,
+      "maxDenseErrorOverBound": 0.17897196126775067
+    },
+    {
+      "cloudNorthM": 400,
+      "anchorSolves": 40,
+      "sharedPixels": 24,
+      "certificateQueriesIncludingRejected": 5320,
+      "anchorVariationChecks": 1280,
+      "maxErrorBoundOverTolerance": 0.839154704300922,
+      "maxDenseErrorOverBound": 0.2014470326252003
+    },
+    {
+      "cloudNorthM": 800,
+      "anchorSolves": 24,
+      "sharedPixels": 40,
+      "certificateQueriesIncludingRejected": 5304,
+      "anchorVariationChecks": 768,
+      "maxErrorBoundOverTolerance": 0.750774318320458,
+      "maxDenseErrorOverBound": 0.19941760662699076
+    }
+  ],
+  "timings": [
+    {
+      "kind": "accepted",
+      "pixel": [
+        746,
+        416
+      ],
+      "anchor": [
+        747,
+        416
+      ],
+      "width": 32,
+      "height": 32,
+      "repeatedRay": true,
+      "certificateBins": 32,
+      "certificateQueries": 128,
+      "absoluteIntervals": 504,
+      "samples": [
+        {
+          "certificate": 18.696916,
+          "anchorVariation": 0.033374,
+          "absolute": 23.742666
+        },
+        {
+          "absolute": 23.755708,
+          "anchorVariation": 0.039125,
+          "certificate": 18.814166
+        },
+        {
+          "certificate": 19.052874,
+          "anchorVariation": 0.025624,
+          "absolute": 23.62975
+        },
+        {
+          "absolute": 23.652416,
+          "anchorVariation": 0.033541,
+          "certificate": 18.804625
+        },
+        {
+          "certificate": 18.953916,
+          "anchorVariation": 0.029499,
+          "absolute": 23.565416
+        },
+        {
+          "absolute": 23.6295,
+          "anchorVariation": 0.032666,
+          "certificate": 18.96725
+        },
+        {
+          "certificate": 18.796625,
+          "anchorVariation": 0.032458,
+          "absolute": 24.068166
+        },
+        {
+          "absolute": 23.70725,
+          "anchorVariation": 0.070666,
+          "certificate": 18.8495
+        },
+        {
+          "certificate": 19.028208,
+          "anchorVariation": 0.0325,
+          "absolute": 23.754041
+        },
+        {
+          "absolute": 23.707333,
+          "anchorVariation": 0.034083,
+          "certificate": 18.701041
+        },
+        {
+          "certificate": 19.027083,
+          "anchorVariation": 0.037999,
+          "absolute": 23.656291
+        },
+        {
+          "absolute": 23.711249,
+          "anchorVariation": 0.038916,
+          "certificate": 18.886041
+        },
+        {
+          "certificate": 18.581583,
+          "anchorVariation": 0.034875,
+          "absolute": 23.749333
+        },
+        {
+          "absolute": 23.919666,
+          "anchorVariation": 0.034749,
+          "certificate": 19.1055
+        },
+        {
+          "certificate": 18.914208,
+          "anchorVariation": 0.0335,
+          "absolute": 23.745124
+        },
+        {
+          "absolute": 23.990041,
+          "anchorVariation": 0.031833,
+          "certificate": 18.793416
+        },
+        {
+          "certificate": 18.832708,
+          "anchorVariation": 0.038375,
+          "absolute": 23.664375
+        },
+        {
+          "absolute": 23.642249,
+          "anchorVariation": 0.032666,
+          "certificate": 19.007791
+        },
+        {
+          "certificate": 18.768374,
+          "anchorVariation": 0.038875,
+          "absolute": 23.817791
+        },
+        {
+          "absolute": 23.667,
+          "anchorVariation": 0.041499,
+          "certificate": 19.034249
+        },
+        {
+          "certificate": 18.851625,
+          "anchorVariation": 0.032333,
+          "absolute": 23.659541
+        },
+        {
+          "absolute": 23.691249,
+          "anchorVariation": 0.033833,
+          "certificate": 19.108875
+        },
+        {
+          "certificate": 18.764291,
+          "anchorVariation": 0.039666,
+          "absolute": 23.698875
+        },
+        {
+          "absolute": 23.602749,
+          "anchorVariation": 0.022374,
+          "certificate": 18.822625
+        },
+        {
+          "certificate": 18.97325,
+          "anchorVariation": 0.026374,
+          "absolute": 23.805916
+        },
+        {
+          "absolute": 23.896749,
+          "anchorVariation": 0.022874,
+          "certificate": 18.871708
+        },
+        {
+          "certificate": 18.928,
+          "anchorVariation": 0.032708,
+          "absolute": 23.672625
+        },
+        {
+          "absolute": 23.771375,
+          "anchorVariation": 0.037749,
+          "certificate": 18.910749
+        },
+        {
+          "certificate": 18.796125,
+          "anchorVariation": 0.03375,
+          "absolute": 23.643124
+        },
+        {
+          "absolute": 23.718458,
+          "anchorVariation": 0.024625,
+          "certificate": 18.9675
+        }
+      ],
+      "mode": "progressive",
+      "statistics": {
+        "certificate": {
+          "medianMs": 18.878874500000002,
+          "p95Ms": 19.1055
+        },
+        "anchorVariation": {
+          "medianMs": 0.0335205,
+          "p95Ms": 0.041499
+        },
+        "absolute": {
+          "medianMs": 23.707291499999997,
+          "p95Ms": 23.990041
+        }
+      }
+    },
+    {
+      "kind": "rejected",
+      "pixel": [
+        744,
+        416
+      ],
+      "anchor": [
+        747,
+        416
+      ],
+      "width": 32,
+      "height": 32,
+      "repeatedRay": true,
+      "certificateBins": 32,
+      "certificateQueries": 128,
+      "absoluteIntervals": 507,
+      "samples": [
+        {
+          "certificate": 18.887999,
+          "anchorVariation": 0.027208,
+          "absolute": 23.773166
+        },
+        {
+          "absolute": 23.634125,
+          "anchorVariation": 0.022875,
+          "certificate": 18.970166
+        },
+        {
+          "certificate": 18.859708,
+          "anchorVariation": 0.036249,
+          "absolute": 23.807583
+        },
+        {
+          "absolute": 23.881958,
+          "anchorVariation": 0.033791,
+          "certificate": 18.638125
+        },
+        {
+          "certificate": 18.9535,
+          "anchorVariation": 0.037791,
+          "absolute": 23.882291
+        },
+        {
+          "absolute": 23.778583,
+          "anchorVariation": 0.03975,
+          "certificate": 18.962625
+        },
+        {
+          "certificate": 18.798375,
+          "anchorVariation": 0.037458,
+          "absolute": 23.7555
+        },
+        {
+          "absolute": 23.76025,
+          "anchorVariation": 0.033833,
+          "certificate": 19.070375
+        },
+        {
+          "certificate": 19.177875,
+          "anchorVariation": 0.032416,
+          "absolute": 23.920416
+        },
+        {
+          "absolute": 23.889583,
+          "anchorVariation": 0.037125,
+          "certificate": 18.766166
+        },
+        {
+          "certificate": 18.951624,
+          "anchorVariation": 0.036333,
+          "absolute": 23.847666
+        },
+        {
+          "absolute": 23.999124,
+          "anchorVariation": 0.034499,
+          "certificate": 18.649749
+        },
+        {
+          "certificate": 19.220124,
+          "anchorVariation": 0.03425,
+          "absolute": 23.897874
+        },
+        {
+          "absolute": 23.843708,
+          "anchorVariation": 0.033208,
+          "certificate": 18.902125
+        },
+        {
+          "certificate": 18.857916,
+          "anchorVariation": 0.023,
+          "absolute": 23.853
+        },
+        {
+          "absolute": 23.80675,
+          "anchorVariation": 0.024666,
+          "certificate": 18.9065
+        },
+        {
+          "certificate": 19.028624,
+          "anchorVariation": 0.034208,
+          "absolute": 23.961375
+        },
+        {
+          "absolute": 23.782708,
+          "anchorVariation": 0.036625,
+          "certificate": 18.831083
+        },
+        {
+          "certificate": 18.894541,
+          "anchorVariation": 0.0385,
+          "absolute": 23.910874
+        },
+        {
+          "absolute": 23.899083,
+          "anchorVariation": 0.035083,
+          "certificate": 18.957625
+        },
+        {
+          "certificate": 19.005124,
+          "anchorVariation": 0.033874,
+          "absolute": 23.770958
+        },
+        {
+          "absolute": 23.797916,
+          "anchorVariation": 0.033916,
+          "certificate": 18.846374
+        },
+        {
+          "certificate": 19.266874,
+          "anchorVariation": 0.038333,
+          "absolute": 23.9195
+        },
+        {
+          "absolute": 23.827208,
+          "anchorVariation": 0.035125,
+          "certificate": 18.683874
+        },
+        {
+          "certificate": 18.917083,
+          "anchorVariation": 0.03475,
+          "absolute": 24.013874
+        },
+        {
+          "absolute": 23.928124,
+          "anchorVariation": 0.034708,
+          "certificate": 18.807874
+        },
+        {
+          "certificate": 18.910166,
+          "anchorVariation": 0.033,
+          "absolute": 23.852291
+        },
+        {
+          "absolute": 23.913,
+          "anchorVariation": 0.023916,
+          "certificate": 18.664375
+        },
+        {
+          "certificate": 18.989874,
+          "anchorVariation": 0.034583,
+          "absolute": 23.737749
+        },
+        {
+          "absolute": 23.913874,
+          "anchorVariation": 0.034333,
+          "certificate": 18.881958
+        }
+      ],
+      "mode": "progressive",
+      "statistics": {
+        "certificate": {
+          "medianMs": 18.904312500000003,
+          "p95Ms": 19.220124
+        },
+        "anchorVariation": {
+          "medianMs": 0.034416,
+          "p95Ms": 0.0385
+        },
+        "absolute": {
+          "medianMs": 23.8526455,
+          "p95Ms": 23.999124
+        }
+      }
+    },
+    {
+      "kind": "rejected",
+      "pixel": [
+        744,
+        416
+      ],
+      "anchor": [
+        747,
+        416
+      ],
+      "width": 32,
+      "height": 32,
+      "repeatedRay": true,
+      "certificateBins": 32,
+      "certificateQueries": 66,
+      "absoluteIntervals": 507,
+      "samples": [
+        {
+          "certificate": 9.416625,
+          "anchorVariation": 0.0215,
+          "absolute": 23.825499
+        },
+        {
+          "absolute": 23.677124,
+          "anchorVariation": 0.022208,
+          "certificate": 9.458958
+        },
+        {
+          "certificate": 9.605958,
+          "anchorVariation": 0.023,
+          "absolute": 23.72625
+        },
+        {
+          "absolute": 23.761291,
+          "anchorVariation": 0.032833,
+          "certificate": 9.751416
+        },
+        {
+          "certificate": 9.621375,
+          "anchorVariation": 0.021499,
+          "absolute": 23.721374
+        },
+        {
+          "absolute": 23.718833,
+          "anchorVariation": 0.028375,
+          "certificate": 9.442041
+        },
+        {
+          "certificate": 9.62425,
+          "anchorVariation": 0.024833,
+          "absolute": 23.75175
+        },
+        {
+          "absolute": 23.707583,
+          "anchorVariation": 0.0255,
+          "certificate": 9.536791
+        },
+        {
+          "certificate": 9.535749,
+          "anchorVariation": 0.021291,
+          "absolute": 23.735083
+        },
+        {
+          "absolute": 23.731291,
+          "anchorVariation": 0.018416,
+          "certificate": 9.507208
+        },
+        {
+          "certificate": 9.559958,
+          "anchorVariation": 0.021625,
+          "absolute": 23.85875
+        },
+        {
+          "absolute": 23.706583,
+          "anchorVariation": 0.025249,
+          "certificate": 9.564624
+        },
+        {
+          "certificate": 9.532166,
+          "anchorVariation": 0.021416,
+          "absolute": 23.729416
+        },
+        {
+          "absolute": 23.734291,
+          "anchorVariation": 0.021458,
+          "certificate": 9.57275
+        },
+        {
+          "certificate": 9.404791,
+          "anchorVariation": 0.021708,
+          "absolute": 23.730874
+        },
+        {
+          "absolute": 23.763416,
+          "anchorVariation": 0.021375,
+          "certificate": 9.526958
+        },
+        {
+          "certificate": 9.624458,
+          "anchorVariation": 0.024374,
+          "absolute": 23.77075
+        },
+        {
+          "absolute": 23.740999,
+          "anchorVariation": 0.018416,
+          "certificate": 9.316416
+        },
+        {
+          "certificate": 9.445583,
+          "anchorVariation": 0.022374,
+          "absolute": 23.726791
+        },
+        {
+          "absolute": 23.750916,
+          "anchorVariation": 0.021666,
+          "certificate": 9.630499
+        },
+        {
+          "certificate": 9.570499,
+          "anchorVariation": 0.023916,
+          "absolute": 23.700874
+        },
+        {
+          "absolute": 23.818208,
+          "anchorVariation": 0.02525,
+          "certificate": 9.476208
+        },
+        {
+          "certificate": 9.599375,
+          "anchorVariation": 0.025,
+          "absolute": 23.7605
+        },
+        {
+          "absolute": 23.744583,
+          "anchorVariation": 0.021708,
+          "certificate": 9.600999
+        },
+        {
+          "certificate": 9.561458,
+          "anchorVariation": 0.021874,
+          "absolute": 23.785375
+        },
+        {
+          "absolute": 23.729916,
+          "anchorVariation": 0.020125,
+          "certificate": 9.41075
+        },
+        {
+          "certificate": 9.5105,
+          "anchorVariation": 0.024166,
+          "absolute": 23.66775
+        },
+        {
+          "absolute": 23.753833,
+          "anchorVariation": 0.021249,
+          "certificate": 9.60275
+        },
+        {
+          "certificate": 9.38725,
+          "anchorVariation": 0.025874,
+          "absolute": 23.749375
+        },
+        {
+          "absolute": 23.706874,
+          "anchorVariation": 0.028791,
+          "certificate": 9.666208
+        }
+      ],
+      "mode": "fine",
+      "statistics": {
+        "certificate": {
+          "medianMs": 9.5483745,
+          "p95Ms": 9.666208
+        },
+        "anchorVariation": {
+          "medianMs": 0.022040999999999998,
+          "p95Ms": 0.028791
+        },
+        "absolute": {
+          "medianMs": 23.734687,
+          "p95Ms": 23.825499
+        }
+      }
+    },
+    {
+      "kind": "accepted",
+      "pixel": [
+        746,
+        416
+      ],
+      "anchor": [
+        747,
+        416
+      ],
+      "width": 32,
+      "height": 32,
+      "repeatedRay": true,
+      "certificateBins": 32,
+      "certificateQueries": 66,
+      "absoluteIntervals": 504,
+      "samples": [
+        {
+          "certificate": 9.445541,
+          "anchorVariation": 0.018124,
+          "absolute": 23.537666
+        },
+        {
+          "absolute": 23.600874,
+          "anchorVariation": 0.021166,
+          "certificate": 9.489
+        },
+        {
+          "certificate": 9.482666,
+          "anchorVariation": 0.019499,
+          "absolute": 23.626708
+        },
+        {
+          "absolute": 23.597166,
+          "anchorVariation": 0.024374,
+          "certificate": 9.437041
+        },
+        {
+          "certificate": 9.605,
+          "anchorVariation": 0.021583,
+          "absolute": 23.631124
+        },
+        {
+          "absolute": 23.607624,
+          "anchorVariation": 0.018124,
+          "certificate": 9.474541
+        },
+        {
+          "certificate": 9.621375,
+          "anchorVariation": 0.022166,
+          "absolute": 23.564166
+        },
+        {
+          "absolute": 23.619833,
+          "anchorVariation": 0.021999,
+          "certificate": 9.603708
+        },
+        {
+          "certificate": 9.626124,
+          "anchorVariation": 0.021999,
+          "absolute": 23.555916
+        },
+        {
+          "absolute": 23.63275,
+          "anchorVariation": 0.021583,
+          "certificate": 9.544125
+        },
+        {
+          "certificate": 9.375958,
+          "anchorVariation": 0.022041,
+          "absolute": 23.596375
+        },
+        {
+          "absolute": 23.569291,
+          "anchorVariation": 0.018458,
+          "certificate": 9.606875
+        },
+        {
+          "certificate": 9.512958,
+          "anchorVariation": 0.021375,
+          "absolute": 23.607958
+        },
+        {
+          "absolute": 23.597999,
+          "anchorVariation": 0.021874,
+          "certificate": 9.437833
+        },
+        {
+          "certificate": 9.529791,
+          "anchorVariation": 0.033416,
+          "absolute": 23.612375
+        },
+        {
+          "absolute": 23.576958,
+          "anchorVariation": 0.030958,
+          "certificate": 9.567916
+        },
+        {
+          "certificate": 9.424833,
+          "anchorVariation": 0.031541,
+          "absolute": 23.688624
+        },
+        {
+          "absolute": 23.701499,
+          "anchorVariation": 0.032833,
+          "certificate": 9.7095
+        },
+        {
+          "certificate": 9.530749,
+          "anchorVariation": 0.031874,
+          "absolute": 23.664999
+        },
+        {
+          "absolute": 23.6035,
+          "anchorVariation": 0.018291,
+          "certificate": 9.587541
+        },
+        {
+          "certificate": 9.51025,
+          "anchorVariation": 0.021958,
+          "absolute": 23.589333
+        },
+        {
+          "absolute": 23.592375,
+          "anchorVariation": 0.022374,
+          "certificate": 9.626291
+        },
+        {
+          "certificate": 9.508875,
+          "anchorVariation": 0.022083,
+          "absolute": 23.592166
+        },
+        {
+          "absolute": 23.610625,
+          "anchorVariation": 0.018625,
+          "certificate": 9.424625
+        },
+        {
+          "certificate": 9.523624,
+          "anchorVariation": 0.018249,
+          "absolute": 23.6135
+        },
+        {
+          "absolute": 23.627458,
+          "anchorVariation": 0.022666,
+          "certificate": 9.676833
+        },
+        {
+          "certificate": 9.458208,
+          "anchorVariation": 0.02575,
+          "absolute": 23.6215
+        },
+        {
+          "absolute": 23.625749,
+          "anchorVariation": 0.034958,
+          "certificate": 9.433041
+        },
+        {
+          "certificate": 9.649749,
+          "anchorVariation": 0.026708,
+          "absolute": 23.68475
+        },
+        {
+          "absolute": 23.716625,
+          "anchorVariation": 0.025291,
+          "certificate": 9.545499
+        }
+      ],
+      "mode": "fine",
+      "statistics": {
+        "certificate": {
+          "medianMs": 9.5267075,
+          "p95Ms": 9.676833
+        },
+        "anchorVariation": {
+          "medianMs": 0.02202,
+          "p95Ms": 0.033416
+        },
+        "absolute": {
+          "medianMs": 23.609291499999998,
+          "p95Ms": 23.701499
+        }
+      }
+    },
+    {
+      "kind": "rejected",
+      "pixel": [
+        744,
+        416
+      ],
+      "anchor": [
+        747,
+        416
+      ],
+      "width": 32,
+      "height": 32,
+      "repeatedRay": true,
+      "certificateBins": 32,
+      "certificateQueries": 66,
+      "absoluteIntervals": 507,
+      "samples": [
+        {
+          "certificate": 9.628125,
+          "anchorVariation": 0.028499,
+          "absolute": 23.687958
+        },
+        {
+          "absolute": 23.737416,
+          "anchorVariation": 0.039124,
+          "certificate": 9.618124
+        },
+        {
+          "certificate": 9.606208,
+          "anchorVariation": 0.028125,
+          "absolute": 23.815374
+        },
+        {
+          "absolute": 23.702208,
+          "anchorVariation": 0.025374,
+          "certificate": 9.3965
+        },
+        {
+          "certificate": 9.517083,
+          "anchorVariation": 0.021374,
+          "absolute": 23.796208
+        },
+        {
+          "absolute": 23.846124,
+          "anchorVariation": 0.025791,
+          "certificate": 9.507041
+        },
+        {
+          "certificate": 9.498791,
+          "anchorVariation": 0.025916,
+          "absolute": 23.779375
+        },
+        {
+          "absolute": 23.76125,
+          "anchorVariation": 0.025374,
+          "certificate": 9.296833
+        },
+        {
+          "certificate": 9.536416,
+          "anchorVariation": 0.019375,
+          "absolute": 23.711916
+        },
+        {
+          "absolute": 23.738375,
+          "anchorVariation": 0.025916,
+          "certificate": 9.651458
+        },
+        {
+          "certificate": 9.590041,
+          "anchorVariation": 0.02825,
+          "absolute": 23.717375
+        },
+        {
+          "absolute": 23.763291,
+          "anchorVariation": 0.021791,
+          "certificate": 9.519874
+        },
+        {
+          "certificate": 9.574625,
+          "anchorVariation": 0.021791,
+          "absolute": 23.686
+        },
+        {
+          "absolute": 23.750166,
+          "anchorVariation": 0.022666,
+          "certificate": 9.444249
+        },
+        {
+          "certificate": 9.558499,
+          "anchorVariation": 0.025374,
+          "absolute": 23.724708
+        },
+        {
+          "absolute": 23.768916,
+          "anchorVariation": 0.021249,
+          "certificate": 9.623749
+        },
+        {
+          "certificate": 9.496624,
+          "anchorVariation": 0.023958,
+          "absolute": 23.738333
+        },
+        {
+          "absolute": 23.702583,
+          "anchorVariation": 0.018583,
+          "certificate": 9.390541
+        },
+        {
+          "certificate": 9.558291,
+          "anchorVariation": 0.027916,
+          "absolute": 23.92
+        },
+        {
+          "absolute": 23.81625,
+          "anchorVariation": 0.030791,
+          "certificate": 9.575625
+        },
+        {
+          "certificate": 9.667375,
+          "anchorVariation": 0.032624,
+          "absolute": 23.9075
+        },
+        {
+          "absolute": 23.749125,
+          "anchorVariation": 0.026374,
+          "certificate": 9.56425
+        },
+        {
+          "certificate": 9.421,
+          "anchorVariation": 0.024916,
+          "absolute": 23.767874
+        },
+        {
+          "absolute": 23.740125,
+          "anchorVariation": 0.022624,
+          "certificate": 9.462791
+        },
+        {
+          "certificate": 9.377041,
+          "anchorVariation": 0.025416,
+          "absolute": 23.721291
+        },
+        {
+          "absolute": 23.698958,
+          "anchorVariation": 0.022875,
+          "certificate": 9.452708
+        },
+        {
+          "certificate": 9.554625,
+          "anchorVariation": 0.026916,
+          "absolute": 23.792708
+        },
+        {
+          "absolute": 23.725999,
+          "anchorVariation": 0.02175,
+          "certificate": 9.419541
+        },
+        {
+          "certificate": 9.563416,
+          "anchorVariation": 0.02125,
+          "absolute": 23.850791
+        },
+        {
+          "absolute": 23.731374,
+          "anchorVariation": 0.021125,
+          "certificate": 9.382999
+        }
+      ],
+      "mode": "fine-repeat",
+      "statistics": {
+        "certificate": {
+          "medianMs": 9.528144999999999,
+          "p95Ms": 9.651458
+        },
+        "anchorVariation": {
+          "medianMs": 0.025374,
+          "p95Ms": 0.032624
+        },
+        "absolute": {
+          "medianMs": 23.744625,
+          "p95Ms": 23.9075
+        }
+      }
+    },
+    {
+      "kind": "accepted",
+      "pixel": [
+        746,
+        416
+      ],
+      "anchor": [
+        747,
+        416
+      ],
+      "width": 32,
+      "height": 32,
+      "repeatedRay": true,
+      "certificateBins": 32,
+      "certificateQueries": 66,
+      "absoluteIntervals": 504,
+      "samples": [
+        {
+          "certificate": 9.573333,
+          "anchorVariation": 0.020458,
+          "absolute": 23.622291
+        },
+        {
+          "absolute": 23.546708,
+          "anchorVariation": 0.024,
+          "certificate": 9.414499
+        },
+        {
+          "certificate": 9.331291,
+          "anchorVariation": 0.023416,
+          "absolute": 23.631624
+        },
+        {
+          "absolute": 23.561958,
+          "anchorVariation": 0.025624,
+          "certificate": 9.394541
+        },
+        {
+          "certificate": 9.696749,
+          "anchorVariation": 0.024333,
+          "absolute": 23.657
+        },
+        {
+          "absolute": 23.595416,
+          "anchorVariation": 0.019625,
+          "certificate": 9.635166
+        },
+        {
+          "certificate": 9.496208,
+          "anchorVariation": 0.021166,
+          "absolute": 23.648
+        },
+        {
+          "absolute": 23.59225,
+          "anchorVariation": 0.025208,
+          "certificate": 9.500958
+        },
+        {
+          "certificate": 9.472416,
+          "anchorVariation": 0.018249,
+          "absolute": 23.579708
+        },
+        {
+          "absolute": 23.5875,
+          "anchorVariation": 0.0215,
+          "certificate": 9.528666
+        },
+        {
+          "certificate": 9.41425,
+          "anchorVariation": 0.021499,
+          "absolute": 23.623166
+        },
+        {
+          "absolute": 23.622916,
+          "anchorVariation": 0.023708,
+          "certificate": 9.506333
+        },
+        {
+          "certificate": 9.446333,
+          "anchorVariation": 0.018041,
+          "absolute": 23.683708
+        },
+        {
+          "absolute": 23.575458,
+          "anchorVariation": 0.023833,
+          "certificate": 9.330625
+        },
+        {
+          "certificate": 9.46,
+          "anchorVariation": 0.02375,
+          "absolute": 23.578333
+        },
+        {
+          "absolute": 23.660583,
+          "anchorVariation": 0.022833,
+          "certificate": 9.517125
+        },
+        {
+          "certificate": 9.623749,
+          "anchorVariation": 0.024124,
+          "absolute": 23.578999
+        },
+        {
+          "absolute": 23.600541,
+          "anchorVariation": 0.01825,
+          "certificate": 9.5975
+        },
+        {
+          "certificate": 9.596874,
+          "anchorVariation": 0.02325,
+          "absolute": 23.578374
+        },
+        {
+          "absolute": 23.670541,
+          "anchorVariation": 0.022874,
+          "certificate": 9.523874
+        },
+        {
+          "certificate": 9.344624,
+          "anchorVariation": 0.021833,
+          "absolute": 23.583374
+        },
+        {
+          "absolute": 23.574999,
+          "anchorVariation": 0.018374,
+          "certificate": 9.495458
+        },
+        {
+          "certificate": 9.273541,
+          "anchorVariation": 0.021333,
+          "absolute": 23.638999
+        },
+        {
+          "absolute": 23.621416,
+          "anchorVariation": 0.021375,
+          "certificate": 9.499958
+        },
+        {
+          "certificate": 9.522249,
+          "anchorVariation": 0.021125,
+          "absolute": 23.604208
+        },
+        {
+          "absolute": 23.595541,
+          "anchorVariation": 0.025208,
+          "certificate": 9.59475
+        },
+        {
+          "certificate": 9.317666,
+          "anchorVariation": 0.021333,
+          "absolute": 23.617458
+        },
+        {
+          "absolute": 23.581333,
+          "anchorVariation": 0.026124,
+          "certificate": 9.639375
+        },
+        {
+          "certificate": 9.609041,
+          "anchorVariation": 0.021083,
+          "absolute": 23.597583
+        },
+        {
+          "absolute": 23.668541,
+          "anchorVariation": 0.024666,
+          "certificate": 9.574416
+        }
+      ],
+      "mode": "fine-repeat",
+      "statistics": {
+        "certificate": {
+          "medianMs": 9.503645500000001,
+          "p95Ms": 9.639375
+        },
+        "anchorVariation": {
+          "medianMs": 0.022333,
+          "p95Ms": 0.025624
+        },
+        "absolute": {
+          "medianMs": 23.599062,
+          "p95Ms": 23.670541
+        }
+      }
+    }
+  ],
+  "errors": [],
+  "statisticsConvention": {
+    "median": "sample median",
+    "p95": "nearest rank, ceil(0.95 * N) - 1"
+  }
+}

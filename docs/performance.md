@@ -4461,3 +4461,94 @@ Seven targeted tests cover identical sharing, coupled geometry/nonuniform
 source changes, rejection without a usable value, inherited expired confidence,
 canonical geometry/Float32 validation, nonmonotone/clamped channels, and changes
 to the replaced direct-source weight. Active rendering code is unchanged.
+
+### GPU shared-integral certificate with per-anchor variation (inactive)
+
+`GpuSharedScatteringReference` ports the preceding sharing identity to GPU. It
+retains one 32 × 1 RGBA32F variation texture for the currently prepared anchor
+(512 bytes, not a full-camera storage estimate). A GPU producer bounds source
+variation on each depth bin, including raw RGB clamping, before any candidate
+certificate consumes it. Aligned coarse bins may sum these finer bounds;
+channelwise anchor normalization scales them without rebuilding the producer.
+A complete numeric key covers all source nodes, medium and geometric kernel
+parameters. Equal map/texture identities do not preserve old content. Raw source
+nodes must already be Float32, and validity flags are cleared before rebuilding.
+The diagnostic still uploads nodes and reads results for verification; this is
+not a proposed playback API or a GPU-resident camera cache.
+
+The first GPU version shared only eight of 192 pixels. Instrumentation isolated
+its main loss of precision in cloud-gradient bounds over narrow, elongated ray
+tubes. The existing clipped-gradient query tightened only 2 × 2 cells. An
+optional `CLOUD_CLIPPED_LONG_CELLS=8` path now visits at most 2 × 8 cells in either
+orientation and clips each gradient to the actual query rectangle. Wider
+rectangles retain the hierarchy fallback and invalid bounds still reject.
+**The default remains 2 × 2**, preserving the preceding shader path; only the
+new diagnostic consumer opts into the extended query.
+
+With extended clipping, GPU anchor solves and GPU certificates assign all 192
+physical pixels correctly using 8 / 40 / 24 anchors, as in the CPU scheduler.
+The final tolerance remains `1e-8 + 1e-4 * current C(1)`; every accepted value is
+checked against an independent dense reference. GPU anchors use
+`5e-9 + 5e-5 * C(1)`, and carry that entire error into the final budget. The
+CPU scheduler's tighter anchor request (`1e-5 * C(1)`) exhausted the generic GPU
+integrator's numerical budget; changing the **anchor allocation** does not
+relax the final acceptance tolerance. No exhausted anchor is used.
+All 2304 produced variation bounds also enclose the corresponding independent
+CPU analytic bounds. Seven additional checks refuse expired confidence, a
+changed replaced-source weight, non-Float32 or incomplete RGB source knots,
+subnormal coefficients, and reuse after actual
+WebGL context loss and restoration. An instance requires recreation after
+context loss; rebuilding external cloud/source snapshots and a fresh anchor
+remains the caller's responsibility. The restored old instance cannot certify
+its stale history.
+
+The independent bounds verifier covers 498 physical/signed rectangles with
+234080 value/gradient samples and 16434 ray samples. It includes elongated
+rectangles in both orientations, clamped field edges and grid alignment. The
+extended coupled-transmission verifier passes 99000 samples, including invalid
+root rejection through the fade. The default 2 × 2 verifier also passes. Nine
+physical GPU integrations and nine temporal GPU frames keep their previous
+values, error bounds and reuse decisions after the uniform-setup extraction.
+
+GPU timing uses two candidates in the partial-cloud fixture: one accepted and
+one rejected. Each repeats its actual ray across a 32 × 32 target; the producer
+still draws only 32 × 1. Timers exclude node uploads, readbacks and independent
+verification. The certificate, producer and corresponding absolute solve are
+alternated, with six warmups and 30 retained samples. This is the same Chrome
+161 / M3 Pro Metal environment as above, outside builds and tests:
+
+| Work | Progressive certificate | Direct 32-bin certificate | Direct 32-bin repeat |
+| --- | ---: | ---: | ---: |
+| Accepted candidate certificate | 18.879 ms | 9.527 ms | 9.504 ms |
+| Rejected candidate certificate | 18.904 ms | 9.548 ms | 9.528 ms |
+| Variation producer, accepted probe | 0.0335 ms | 0.0220 ms | 0.0223 ms |
+| Corresponding absolute solve, accepted probe | 23.707 ms | 23.609 ms | 23.599 ms |
+
+Every nontrivial accepted candidate needed 16 or 32 bins in the progressive
+probe. Evaluating the same 32 fine bounds directly avoids the preceding coarse
+work and retains the 72-anchor assignment. The new reference defaults to that
+path; `SHARED_PROGRESSIVE=1` retains the control. Direct certificates perform
+66 cloud queries instead of 128 at 32 progressive bins. Full scheduling still
+issues 3704 / 5320 / 5304 cloud queries in the three 64-pixel blocks, including
+rejected attempts. The partial-cloud block needs 40 absolute anchor solves plus
+80 nontrivial certificates for 64 output pixels. Therefore the cheaper
+**individual** certificate and reduced solve count do not prove a cheaper full
+scheduler. In particular, a rejected certificate adds work before fallback.
+
+The [result record](experiments/gpu-shared-integral-summary.json) includes raw
+paired timings, both repeats, numerical checks and the per-cloud scheduling
+counts. No whole-frame timing, camera-cache memory budget, Silly-le-Long image,
+startup or FPS improvement is claimed. A batched GPU scheduler with real anchor
+storage, a profitable rejection policy, actual atlas providers and per-material
+composition still has to pass those gates before activation. Continuous pixel
+footprints, mixed MSAA edges and transparent layers are not certified by these
+canonical centre-ray tests. The bounds concern the interpolated model and retain
+engineering Float32 margins, not a universal proof of GPU arithmetic or physical
+LUT approximation error. Active rendering remains unchanged.
+
+```sh
+SPATIAL_CHECK=1 GPU_SHARED_CHECK=1 GLOBAL_REGULARITY=gpu node scripts/perf/atmosphere-tile-physical.mjs
+SPATIAL_CHECK=1 GPU_SHARED_CHECK=1 SHARED_TIMING=1 GLOBAL_REGULARITY=gpu node scripts/perf/atmosphere-tile-physical.mjs
+CLIPPED_LONG_CELLS=8 node scripts/perf/multi-cloud-bounds.mjs
+CLIPPED_LONG_CELLS=8 node scripts/perf/gpu-cloud-transmission-difference.mjs
+```

@@ -1,6 +1,8 @@
 // Actual engine cloud map, Float32 MSAA depth and direct-radiance LUT; diagnostic readbacks only.
 import assert from 'node:assert/strict'
 if(process.env.GPU_TIMING==='1'&&process.env.GPU_CHECK!=='1')throw Error('GPU_TIMING requires GPU_CHECK=1')
+if(process.env.GPU_SHARED_CHECK==='1'&&process.env.SPATIAL_CHECK!=='1')throw Error('GPU_SHARED_CHECK requires SPATIAL_CHECK=1')
+if(process.env.SHARED_TIMING==='1'&&process.env.GPU_SHARED_CHECK!=='1')throw Error('SHARED_TIMING requires GPU_SHARED_CHECK=1')
 import {createRequire} from 'node:module'
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright')
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH})
@@ -10,7 +12,7 @@ try{
  page.on('console',m=>{if(m.type()==='error'||m.text().includes('GL_INVALID')){errors.push(m.text());console.error(m.text())}})
  await page.route('**/atmosphere-tile-physical-harness',r=>r.fulfill({contentType:'text/html',body:'<body></body>'}))
  await page.goto((process.env.PROFILE_ORIGIN||'http://127.0.0.1:5173')+'/atmosphere-tile-physical-harness')
- const result=await page.evaluate(async({variation,globalRegularity,gpuCheck,gpuTiming,spatialCheck})=>{
+ const result=await page.evaluate(async({variation,globalRegularity,gpuCheck,gpuTiming,spatialCheck,gpuSharedCheck,sharedTiming,sharedProgressive})=>{
   await import('/@vite/env')
   const T=await import('/scripts/perf/render-test-three.mjs')
   const {SceneRenderer}=await import('/src/render3d/SceneRenderer.ts')
@@ -59,6 +61,15 @@ try{
   const quad=new T.Mesh(new T.PlaneGeometry(2,2),copy);copyScene.add(quad);renderer.setRenderTarget(copyTarget);renderer.render(copyScene,copyCamera)
   const rays=new Float32Array(12);renderer.readRenderTargetPixels(copyTarget,0,0,3,1,rays)
   const boxes=tiles.rays.textures.map((_,index)=>{const a=new Float32Array(tiles.rays.width*tiles.rays.height*4);renderer.readRenderTargetPixels(tiles.rays,0,0,tiles.rays.width,tiles.rays.height,a,0,index);return a})
+  const sharedTimings=[],timingKinds=new Set();let sharedGuardChecks=0,lastShareArgs
+  let sharedGpu,sharedFresh,sharedDifference,sharedDelta,sharedProbeFresh
+  if(gpuSharedCheck){
+   const {GpuSharedScatteringReference}=await import('/scripts/perf/gpu-shared-scattering-reference.ts')
+   const {CloudFieldDifference}=await import('/scripts/perf/cloud-field-difference.ts')
+   sharedGpu=new GpuSharedScatteringReference(1,sharedProgressive);sharedFresh=new GpuBoundedAtmosphereReference(16384)
+   sharedDifference=new CloudFieldDifference();sharedDelta=new CloudFieldBounds(true)
+   if(sharedTiming)sharedProbeFresh=new GpuBoundedAtmosphereReference(16384,false,32)
+  }
   const accuracyForSpatial=()=>({absolute:[5e-9,5e-9,5e-9],relative:5e-5,maxIntervals:16384})
   const rows=[],history=[],gpuTimes=[],spatialRows=[];let previousThrough
   for(const north of [0,400,800]){
@@ -128,7 +139,7 @@ try{
     rows.push({north,gpuResult,gpuAtlasResult,directIntervals,pixel:740+10*i,depth:rays[i*4+3],through,converged:result.converged,intervals:result.intervals,evaluations:result.evaluations,errorBound:result.errorBound,error:result.quadratureError,referenceDelta:result.denseReference.difference,correction:result.denseReference.value,historyCertified:certified});history[i]=result.denseReference.value.map(Math.fround)
    }
    if(spatialCheck){
-    const {reuseSharedScattering}=await import('/scripts/perf/shared-scattering-reference.ts')
+    const {reuseSharedScattering,sharedSourceVariation}=await import('/scripts/perf/shared-scattering-reference.ts')
     const {scatteringHistory}=await import('/src/engine/atmosphere/TemporalScattering.ts')
     const {cumulativeScattering}=await import('/src/engine/atmosphere/ScatteringKernelDifference.ts')
     // Canonical pixel centres only. This experiment does not authorize a
@@ -157,7 +168,8 @@ try{
     // A conservative anisotropic scheduling probe: independent horizontal
     // strips, splitting rejected runs. Every member is tested, never inferred
     // from the two ends of a strip. No interpolated history is authorized.
-    const strips=[];let absoluteSolves=0,certificateQueries=0
+    if(sharedGpu){sharedDifference.update(renderer,cf.cloudMap,cf.cloudMap);sharedDelta.update(renderer,sharedDifference.target.texture)}
+    const strips=[],gpuRejections=[];let absoluteSolves=0,certificateQueries=0,anchorVariationChecks=0
     for(let y=0;y<8;y++){
      const assigned=new Set(),pending=[Array.from({length:8},(_,x)=>x)]
      while(pending.length){
@@ -165,35 +177,99 @@ try{
       const anchorSnapshot=reference.snapshot(ray,camera.position,cf.eye,cf.projection,volume,1,through,rAir,rHaze)
       const solved=reference.integrate(ray,camera.position,cf.eye,cf.projection,volume,1,through,rAir,rHaze,{absolute:[1e-10,1e-10,1e-10],relative:1e-5,maxIntervals:16384})
       check(solved.converged,'Strip anchor failed');absoluteSolves++
-      const h=scatteringHistory(solved),members=[],rejected=[]
+      const gpuAnchor=sharedGpu?sharedFresh.integrate(renderer,anchorSnapshot,hierarchy,cf.cloudMap,{absolute:[5e-9,5e-9,5e-9],relative:5e-5,maxIntervals:16384},undefined,{...volume,sourceLayer:1}):undefined
+      if(gpuAnchor)check(gpuAnchor.converged,JSON.stringify({message:'GPU shared anchor exhausted',north,gpuAnchor}))
+      const h=scatteringHistory(gpuAnchor??solved),members=[],rejected=[]
       for(const x of run){
        const i=y*8+x,ray=new T.Vector3().fromArray(data,i*4),snapshot=reference.snapshot(ray,camera.position,cf.eye,cf.projection,volume,1,through,rAir,rHaze)
        const tolerance=cumulativeScattering(snapshot.path,1).map(v=>1e-8+1e-4*v)
-       const r=reuseSharedScattering(anchorSnapshot,snapshot,h,tolerance,32);certificateQueries+=r.queries
-       if(!r.reused){check(x!==cx,'Strip rejected its own valid anchor');rejected.push(x);continue}
+       const cpu=reuseSharedScattering(anchorSnapshot,snapshot,h,tolerance,32)
+       const shareArgs=[renderer,anchorSnapshot,snapshot,hierarchy,cf.cloudMap,hierarchy,cf.cloudMap,sharedDelta,sharedDifference?.target.texture,h,tolerance]
+       const attempt=sharedGpu?.reuse(...shareArgs);if(attempt)lastShareArgs=shareArgs
+       if(attempt&&north===0&&absoluteSolves===1&&x===run[0]){
+        const builds=sharedGpu.stats.anchorBuilds
+        const expired=sharedGpu.reuse(...shareArgs.slice(0,9),{...h,errorBound:[1,1,1]},tolerance)
+        check(!expired.converged&&expired.rejection===3&&expired.value.every(v=>v===0),'Expired shared confidence accepted');sharedGuardChecks++
+        const w=snapshot.path.sourceWeight??snapshot.path.throughAtEye,changed={...snapshot,path:{...snapshot.path,sourceWeight:w>.5?w-.01:w+.01}}
+        const weight=sharedGpu.reuse(renderer,anchorSnapshot,changed,hierarchy,cf.cloudMap,hierarchy,cf.cloudMap,sharedDelta,sharedDifference.target.texture,h,tolerance)
+        check(!weight.converged&&weight.value.every(v=>v===0),'Changed shared source weight accepted');sharedGuardChecks++
+        const nodes=snapshot.path.sourceNodes.map(n=>[...n]);nodes[0][0]=.1
+        let refused=false;try{sharedGpu.reuse(renderer,anchorSnapshot,{...snapshot,path:{...snapshot.path,sourceNodes:nodes}},hierarchy,cf.cloudMap,hierarchy,cf.cloudMap,sharedDelta,sharedDifference.target.texture,h,tolerance)}catch(e){refused=String(e).includes('Float32')}
+        check(refused,'Non-Float32 shared knots accepted');sharedGuardChecks++
+        const coefficients=[...snapshot.path.airPerM];coefficients[0]=Math.fround(2**-130)
+        refused=false;try{sharedGpu.reuse(renderer,anchorSnapshot,{...snapshot,path:{...snapshot.path,airPerM:coefficients}},hierarchy,cf.cloudMap,hierarchy,cf.cloudMap,sharedDelta,sharedDifference.target.texture,h,tolerance)}catch(e){refused=String(e).includes('normal Float32')}
+        check(refused,'Subnormal shared coefficients accepted');sharedGuardChecks++
+        nodes[0]=nodes[0].slice(0,2)
+        refused=false;try{sharedGpu.reuse(renderer,anchorSnapshot,{...snapshot,path:{...snapshot.path,sourceNodes:nodes}},hierarchy,cf.cloudMap,hierarchy,cf.cloudMap,sharedDelta,sharedDifference.target.texture,h,tolerance)}catch(e){refused=String(e).includes('Float32')}
+        check(refused,'Incomplete shared RGB source accepted');sharedGuardChecks++
+        check(sharedGpu.stats.anchorBuilds===builds,'Unchanged anchor metadata rebuilt')
+       }
+       const r=attempt?{...attempt,reused:attempt.converged,bins:attempt.intervals}:cpu;certificateQueries+=r.queries
+       if(sharedGpu&&x===run[0]){
+        const metadata=sharedGpu.readAnchorVariation(renderer)
+        for(let bin=0;bin<32;bin++){
+         const expected=sharedSourceVariation(anchorSnapshot.path,bin/32,(bin+1)/32)
+         check(metadata[bin*4+3]>.5&&expected.every((v,c)=>metadata[bin*4+c]>=v),'GPU anchor variation below independent CPU bound');anchorVariationChecks++
+        }
+       }
+       const timingKind=attempt?.converged?'accepted':'rejected'
+       if(sharedTiming&&north===400&&x!==cx&&!timingKinds.has(timingKind)){
+        timingKinds.add(timingKind)
+        const extension=gl.getExtension('EXT_disjoint_timer_query_webgl2');check(extension,'Shared GPU timer unavailable')
+        sharedGpu.setProbeSize(32)
+        const probe=sharedGpu.reuse(renderer,anchorSnapshot,snapshot,hierarchy,cf.cloudMap,hierarchy,cf.cloudMap,sharedDelta,sharedDifference.target.texture,h,tolerance)
+        check(probe.converged===attempt.converged,'Probe target changed sharing decision')
+        const fresh=sharedProbeFresh.integrate(renderer,snapshot,hierarchy,cf.cloudMap,{absolute:[5e-9,5e-9,5e-9],relative:5e-5,maxIntervals:16384},undefined,{...volume,sourceLayer:1})
+        check(fresh.converged,'Absolute timing reference failed')
+        const samples=[]
+        for(let round=0;round<36;round++){
+         const pair={},variants=[['certificate',()=>sharedGpu.render(renderer)],['anchorVariation',()=>sharedGpu.renderAnchorVariation(renderer)],['absolute',()=>sharedProbeFresh.render(renderer)]]
+         if(round%2)variants.reverse()
+         for(const [name,draw] of variants){
+          const q=gl.createQuery();gl.beginQuery(extension.TIME_ELAPSED_EXT,q);draw();gl.endQuery(extension.TIME_ELAPSED_EXT);gl.flush()
+          while(!gl.getQueryParameter(q,gl.QUERY_RESULT_AVAILABLE))await new Promise(r=>setTimeout(r,5))
+          check(!gl.getParameter(extension.GPU_DISJOINT_EXT),'Disjoint shared GPU timer');pair[name]=gl.getQueryParameter(q,gl.QUERY_RESULT)/1e6;gl.deleteQuery(q)
+         }
+         if(round>=6)samples.push(pair)
+        }
+        sharedTimings.push({kind:timingKind,pixel:[744+x,416+y],anchor:[744+cx,416+y],width:32,height:32,repeatedRay:true,certificateBins:attempt.intervals,certificateQueries:attempt.queries,absoluteIntervals:fresh.intervals,samples})
+        sharedGpu.setProbeSize(1)
+       }
+       if(!r.reused){if(attempt&&gpuRejections.length<8)gpuRejections.push({pixel:[744+x,416+y],anchor:[744+cx,416+y],rejection:attempt.rejection,bins:attempt.intervals,queries:attempt.queries});check(x!==cx,'Strip rejected its own valid anchor');rejected.push(x);continue}
        check(!assigned.has(x),'Pixel assigned twice');assigned.add(x)
        const fresh=x===cx?solved:reference.integrate(ray,camera.position,cf.eye,cf.projection,volume,1,through,rAir,rHaze,accuracyForSpatial())
        const error=r.value.map((v,c)=>Math.abs(v-fresh.denseReference.value[c]))
        check(error.every((v,c)=>v<=r.errorBound[c]+fresh.denseReference.difference[c]*2),'Strip sharing outside dense reference bound')
        members.push({pixel:[744+x,416+y],bins:r.bins,queries:r.queries,error,errorBound:r.errorBound,tolerance})
       }
-      strips.push({anchor:[744+cx,416+y],members})
+      strips.push({anchor:[744+cx,416+y],gpuAnchor,members})
       let group=[]
       for(const x of rejected){if(group.length&&x!==group[group.length-1]+1){pending.push(group);group=[]}group.push(x)}
       if(group.length)pending.push(group)
      }
      check(assigned.size===8,'Incomplete strip coverage')
     }
-    spatialRows.push({north,anchorPixel:[747,419],anchorIntervals:anchor.intervals,accepted:pixels.filter(p=>p.reused).length,total:64,pixels,stripScheduling:{absoluteSolves,reusedPixels:64-absoluteSolves,certificateQueries,strips}})
+    spatialRows.push({north,anchorPixel:[747,419],anchorIntervals:anchor.intervals,accepted:pixels.filter(p=>p.reused).length,total:64,pixels,stripScheduling:{absoluteSolves,reusedPixels:64-absoluteSolves,certificateQueries,anchorVariationChecks,gpuRejections,gpu:!!sharedGpu,producerStats:sharedGpu?{...sharedGpu.stats}:undefined,strips}})
     rt.dispose();material.dispose();geometry.dispose()
    }
    reference.dispose()
   }
   check(gl.getError()===gl.NO_ERROR,'WebGL error')
   const depthType=target.depthTexture.type,samples=target.samples
-  gpu?.dispose();hierarchy.dispose();tiles.dispose();target.dispose();copyTarget.dispose();copy.dispose();quad.geometry.dispose();card.material.dispose();card.geometry.dispose();host.dispose()
-  return {variation,globalRegularity,depthType,samples,rows,spatialRows:spatialCheck?spatialRows:undefined,gpuTiming:gpuTiming?{width:32,height:32,repeatedRay:true,samples:gpuTimes}:undefined}
- },{variation:process.env.LOCAL_VARIATION!=='0',globalRegularity:process.env.GLOBAL_REGULARITY||'',gpuCheck:process.env.GPU_CHECK==='1',gpuTiming:process.env.GPU_TIMING==='1',spatialCheck:process.env.SPATIAL_CHECK==='1'})
+  if(sharedGpu){
+   const extension=gl.getExtension('WEBGL_lose_context');check(extension,'Context loss test unavailable')
+   const waitFor=name=>Promise.race([new Promise(resolve=>renderer.domElement.addEventListener(name,resolve,{once:true})),new Promise((_,reject)=>setTimeout(()=>reject(Error('Context event timed out: '+name)),15000))])
+   if(!renderer.domElement.isConnected)document.body.appendChild(renderer.domElement)
+   const lost=waitFor('webglcontextlost');extension.loseContext();const lostEvent=await lost;check(lostEvent.defaultPrevented,'Context loss did not allow restoration')
+   await new Promise(resolve=>setTimeout(resolve,100))
+   let refused=false;try{sharedGpu.reuse(...lastShareArgs)}catch(e){refused=String(e).includes('recreation')};check(refused,'Shared cache survived context loss');sharedGuardChecks++
+   const restored=waitFor('webglcontextrestored');extension.restoreContext();await restored
+   refused=false;try{sharedGpu.render(renderer)}catch(e){refused=String(e).includes('context')};check(refused,'Shared cache survived context restoration');sharedGuardChecks++
+   check(gl.getError()===gl.NO_ERROR,'Error after context restoration')
+  }
+  sharedGpu?.dispose();sharedFresh?.dispose();sharedProbeFresh?.dispose();sharedDifference?.dispose();sharedDelta?.dispose();gpu?.dispose();hierarchy.dispose();tiles.dispose();target.dispose();copyTarget.dispose();copy.dispose();quad.geometry.dispose();card.material.dispose();card.geometry.dispose();host.dispose()
+  return {variation,globalRegularity,depthType,samples,rows,sharedGuardChecks:gpuSharedCheck?sharedGuardChecks:undefined,spatialRows:spatialCheck?spatialRows:undefined,sharedTimings:sharedTiming?sharedTimings:undefined,gpuTiming:gpuTiming?{width:32,height:32,repeatedRay:true,samples:gpuTimes}:undefined}
+ },{variation:process.env.LOCAL_VARIATION!=='0',globalRegularity:process.env.GLOBAL_REGULARITY||'',gpuCheck:process.env.GPU_CHECK==='1',gpuTiming:process.env.GPU_TIMING==='1',spatialCheck:process.env.SPATIAL_CHECK==='1',gpuSharedCheck:process.env.GPU_SHARED_CHECK==='1',sharedTiming:process.env.SHARED_TIMING==='1',sharedProgressive:process.env.SHARED_PROGRESSIVE==='1'})
  assert.deepEqual(errors,[])
  console.log(JSON.stringify({...result,errors}))
 }finally{await browser.close()}

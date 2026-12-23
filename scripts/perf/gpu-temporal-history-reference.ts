@@ -13,11 +13,11 @@ import {GPU_BOUNDED_SCATTERING} from './gpu-bounded-scattering.js'
 export class GpuTemporalHistoryReference {
   private readonly data=[new Float32Array(100),new Float32Array(100)]
   private readonly nodes=this.data.map(a=>new DataTexture(a,25,1,RGBAFormat,FloatType))
-  private readonly target=new WebGLRenderTarget(1,1,{count:3,type:FloatType,depthBuffer:false})
+  protected readonly target=new WebGLRenderTarget(1,1,{count:3,type:FloatType,depthBuffer:false})
   private readonly scene=new Scene()
   private readonly camera=new OrthographicCamera(-1,1,1,-1,0,1)
   private readonly geometry=new PlaneGeometry(2,2)
-  private readonly material=new RawShaderMaterial({glslVersion:GLSL3,depthTest:false,depthWrite:false,blending:NoBlending,
+  protected readonly material=new RawShaderMaterial({glslVersion:GLSL3,depthTest:false,depthWrite:false,blending:NoBlending,
     uniforms:{gkOld:{value:{}},gkNew:{value:{}},gkOldNodes:{value:this.nodes[0]},gkNewNodes:{value:this.nodes[1]},gcdOld:{value:{}},gcdNew:{value:{}},gcdOldMap:{value:null},gcdNewMap:{value:null},gcdDeltaMap:{value:null},gcdOldEven:{value:null},gcdOldOdd:{value:null},gcdNewEven:{value:null},gcdNewOdd:{value:null},gcdDeltaEven:{value:null},gcdDeltaOdd:{value:null},uOldWeight:{value:1},uNewWeight:{value:1},uHistory:{value:new Vector3()},uHistoryError:{value:new Vector3()},uTolerance:{value:new Vector3()}},
     vertexShader:'in vec3 position;void main(){gl_Position=vec4(position.xy,0.,1.);}',
     fragmentShader:`precision highp float;precision highp int;
@@ -82,7 +82,7 @@ export class GpuTemporalHistoryReference {
       outValue=vec4(value,1.);outError=vec4(error,0.);outStats=vec4(float(first.intervals),float(queries),0.,float(first.steps));
     }`})
   constructor(size=1){if(!Number.isSafeInteger(size)||size<1||size>128)throw Error('Invalid diagnostic target size');this.target.setSize(size,size);this.nodes.forEach(t=>{t.minFilter=t.magFilter=NearestFilter});this.scene.add(new Mesh(this.geometry,this.material))}
-  reuse(renderer:WebGLRenderer,old:AtmospherePathSnapshot,next:AtmospherePathSnapshot,oldBounds:CloudFieldBounds,oldMap:Texture,newBounds:CloudFieldBounds,newMap:Texture,delta:CloudFieldBounds,deltaMap:Texture,history:{value:readonly number[],errorBound:readonly number[]},tolerance:readonly number[]){
+  protected configure(_renderer:WebGLRenderer,old:AtmospherePathSnapshot,next:AtmospherePathSnapshot,oldBounds:CloudFieldBounds,oldMap:Texture,newBounds:CloudFieldBounds,newMap:Texture,delta:CloudFieldBounds,deltaMap:Texture,history:{value:readonly number[],errorBound:readonly number[]},tolerance:readonly number[]){
     for(const s of [old,next])if((s.grid.scaleM??CLOUD_FIELD_SCALE_M)!==CLOUD_FIELD_SCALE_M||s.path.sourceNodes.length!==25||s.grid.size!==97||s.path.riseM!==s.ray.y||s.path.eyeHeightM!==s.grid.eye.y||s.path.throughAtEye!==s.grid.throughAtEye||Math.abs(s.path.lengthM-Math.hypot(s.ray.x,s.ray.y,s.ray.z))>64*Number.EPSILON*(1+s.path.lengthM))throw Error('Inconsistent temporal GPU snapshot')
     if(oldBounds.signed||newBounds.signed||!delta.signed||!oldBounds.matches(oldMap)||!newBounds.matches(newMap)||!delta.matches(deltaMap))throw Error('Mismatched temporal GPU fields')
     if(![history.value,history.errorBound,tolerance].every(v=>v.length===3&&v.every(Number.isFinite))||!history.value.every(v=>Math.fround(v)===v)||!history.errorBound.every(v=>v>=0)||!tolerance.every(v=>v>0))throw Error('Invalid temporal GPU confidence')
@@ -98,6 +98,9 @@ export class GpuTemporalHistoryReference {
     for(const [name,b] of [['gcdOld',oldBounds],['gcdNew',newBounds],['gcdDelta',delta]] as const){u[name+'Even'].value=b.even;u[name+'Odd'].value=b.odd}
     u.uOldWeight.value=old.path.sourceWeight??old.path.throughAtEye;u.uNewWeight.value=next.path.sourceWeight??next.path.throughAtEye
     u.uHistory.value.fromArray(history.value);u.uHistoryError.value.fromArray(history.errorBound);u.uTolerance.value.fromArray(tolerance)
+  }
+  reuse(renderer:WebGLRenderer,old:AtmospherePathSnapshot,next:AtmospherePathSnapshot,oldBounds:CloudFieldBounds,oldMap:Texture,newBounds:CloudFieldBounds,newMap:Texture,delta:CloudFieldBounds,deltaMap:Texture,history:{value:readonly number[],errorBound:readonly number[]},tolerance:readonly number[]){
+    this.configure(renderer,old,next,oldBounds,oldMap,newBounds,newMap,delta,deltaMap,history,tolerance)
     const previous=renderer.getRenderTarget(),face=renderer.getActiveCubeFace(),mip=renderer.getActiveMipmapLevel(),auto=renderer.autoClear,data=Array.from({length:3},()=>new Float32Array(4))
     try{renderer.autoClear=false;renderer.setRenderTarget(this.target);renderer.render(this.scene,this.camera);for(let i=0;i<3;i++)renderer.readRenderTargetPixels(this.target,0,0,1,1,data[i],0,i)}finally{renderer.autoClear=auto;renderer.setRenderTarget(previous,face,mip)}
     return {converged:data[0][3]===1,value:Array.from(data[0]).slice(0,3),errorBound:Array.from(data[1]).slice(0,3),intervals:data[2][0],queries:data[2][1],rejection:data[2][2],steps:data[2][3]}

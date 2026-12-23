@@ -40,7 +40,7 @@ export function reuseSharedScattering(anchor:AtmospherePathSnapshot,current:Atmo
  for(let bins=1;bins<=maxBins;bins*=2){
   const error=[...endpointError] as Rgb
   for(let j=0;j<bins;j++){
-   const a=j/bins,b=(j+1)/bins,d=pair.bounds(a,b),variation=sourceVariation(scaled,a,b),k=kernel.bounds(a,b),derivative=pair.next.derivativeBounds(a,b)
+   const a=j/bins,b=(j+1)/bins,d=pair.bounds(a,b),variation=sharedSourceVariation(scaled,a,b),k=kernel.bounds(a,b),derivative=pair.next.derivativeBounds(a,b)
    queries+=2
    const weight=Math.max(Math.abs(d[0]-dw),Math.abs(d[1]-dw)),tv=(b-a)*Math.max(Math.abs(derivative[0]),Math.abs(derivative[1]))
    for(let c=0;c<3;c++)error[c]+=weight*variation[c]+Math.max(Math.abs(k[c][0]),Math.abs(k[c][1]))*tv
@@ -53,7 +53,7 @@ export function reuseSharedScattering(anchor:AtmospherePathSnapshot,current:Atmo
 }
 
 // C need not be monotone: split all source knots and bound variation(S*loss).
-function sourceVariation(p:ScatteringPath,a:number,b:number):Rgb{
+export function sharedSourceVariation(p:ScatteringPath,a:number,b:number):Rgb{
  const extent=kernelExtent(p),points=[a,b],n=p.sourceNodes.length
  for(let k=1;k<n;k++){const u=k/(n-1),t=u*u/(u*u+(1-u)*(1-u))/extent;if(t>a&&t<b)points.push(t)}
  points.sort((a,b)=>a-b)

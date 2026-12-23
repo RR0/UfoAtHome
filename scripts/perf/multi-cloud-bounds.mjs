@@ -1,5 +1,7 @@
 // Independent explicit-field bindings and clipped-gradient validation; diagnostic only.
 import assert from 'node:assert/strict'
+const clippedCells=Number(process.env.CLIPPED_LONG_CELLS||2)
+assert.ok([2,8].includes(clippedCells),'CLIPPED_LONG_CELLS must be 2 or 8')
 import {createRequire} from 'node:module'
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright')
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH})
@@ -9,7 +11,7 @@ try{
  page.on('console',m=>{if(m.type()==='error'||m.text().includes('GL_INVALID')){errors.push(m.text());console.error(m.text())}})
  await page.route('**/multi-cloud-harness',r=>r.fulfill({contentType:'text/html',body:'<body></body>'}))
  await page.goto((process.env.PROFILE_ORIGIN||'http://127.0.0.1:5173')+'/multi-cloud-harness')
- const result=await page.evaluate(async()=>{
+ const result=await page.evaluate(async({clippedCells})=>{
   const T=await import('/scripts/perf/render-test-three.mjs')
   const {CloudFieldBounds,CLOUD_BOUNDS_QUERY,CLOUD_BOUNDS_TIGHTEN}=await import('/src/render3d/CloudFieldBounds.ts')
   const {CLOUD_TRANSMISSION_BOUNDS}=await import('/src/render3d/CloudTransmissionBounds.ts')
@@ -21,10 +23,13 @@ try{
   let seed=217;const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/2**32}
   const queries=[[48.123,52.345,48.123,52.345],[48,64,48,64],[0,0,0,0],[96,96,96,96],[47.75,63.9,48.25,64.1],[-5,-6,101,109],[-3,-3,-1,-1],[97,95,98,99],[48-2e-6,49-2e-6,48+2e-6,49+2e-6]]
   for(let i=0;i<200;i++){const x=random()*100-2,y=random()*100-2,width=i<180?random()*.2:random()*96,height=i<180?random()*.2:random()*96;queries.push([x,y,x+width,y+height])}
+  for(const [x,y] of [[48,48],[0,0],[95.7,95.7],[-2,48],[48,-2]])for(const length of [2.2,5.7,6.99,8.1]){
+   queries.push([x,y,x+.15,y+length],[x,y,x+length,y+.15])
+  }
   const data=new T.DataTexture(new Float32Array(queries.flat()),queries.length,1,T.RGBAFormat,T.FloatType);data.needsUpdate=true
   const common={cloudBoundsEven:{value:trees[0].even},cloudBoundsOdd:{value:trees[0].odd},uOtherEven:{value:trees[1].even},uOtherOdd:{value:trees[1].odd},uOld:{value:maps[0]},uNew:{value:maps[1]},uQuery:{value:data}}
   const vertex='in vec3 position;void main(){gl_Position=vec4(position.xy,0.,1.);}'
-  const material=new T.RawShaderMaterial({glslVersion:T.GLSL3,depthTest:false,depthWrite:false,blending:T.NoBlending,vertexShader:vertex,uniforms:common,
+  const material=new T.RawShaderMaterial({glslVersion:T.GLSL3,defines:{CLOUD_CLIPPED_LONG_CELLS:clippedCells},depthTest:false,depthWrite:false,blending:T.NoBlending,vertexShader:vertex,uniforms:common,
    fragmentShader:`precision highp float;precision highp int;uniform sampler2D uOld,uNew,uQuery;uniform highp usampler2D uOtherEven,uOtherOdd;
    layout(location=0)out vec4 outOld;layout(location=1)out vec4 outNew;layout(location=2)out vec4 outValue;layout(location=3)out vec4 outValid;
    ${CLOUD_BOUNDS_QUERY}${CLOUD_BOUNDS_TIGHTEN}
@@ -60,7 +65,7 @@ try{
   const config=[{eye:[0,20,0],mapEye:[0,0,0],projection:[.2,-.1,1000],through:.3},{eye:[-35,40,70],mapEye:[-5,0,10],projection:[-.5,.4,900],through:-.2}]
   const vectors=c=>Object.fromEntries(['eye','mapEye','projection'].map(key=>[key,new T.Vector3(...c[key])]))
   const v=config.map(vectors)
-  const rayMaterial=new T.RawShaderMaterial({glslVersion:T.GLSL3,depthTest:false,depthWrite:false,blending:T.NoBlending,vertexShader:vertex,
+  const rayMaterial=new T.RawShaderMaterial({glslVersion:T.GLSL3,defines:{CLOUD_CLIPPED_LONG_CELLS:clippedCells},depthTest:false,depthWrite:false,blending:T.NoBlending,vertexShader:vertex,
    uniforms:{...common,ends:{value:endMap},cloudBoundsMap:{value:maps[0]},cloudBoundsEye:{value:v[0].eye},cloudBoundsMapEye:{value:v[0].mapEye},cloudBoundsProjection:{value:v[0].projection},cloudBoundsThrough:{value:config[0].through},uEye:{value:v[1].eye},uMapEye:{value:v[1].mapEye},uProjection:{value:v[1].projection},uThrough:{value:config[1].through}},
    fragmentShader:`precision highp float;precision highp int;uniform sampler2D uNew,uQuery,ends;uniform highp usampler2D uOtherEven,uOtherOdd;uniform vec3 uEye,uMapEye,uProjection;uniform float uThrough;
    layout(location=0)out vec4 outOld;layout(location=1)out vec4 outNew;layout(location=2)out vec4 outValue;layout(location=3)out vec4 outValid;
@@ -81,6 +86,6 @@ try{
   }
   check(gl.getError()===gl.NO_ERROR,'WebGL error')
   maps.forEach(t=>t.dispose());trees.forEach(t=>t.dispose());data.dispose();endMap.dispose();target.dispose();quad.geometry.dispose();material.dispose();rayMaterial.dispose();r.dispose();return {rectangles:queries.length*2,samples,pointWidths,raySamples}
- })
+ },{clippedCells})
  assert.deepEqual(errors,[]);console.log(JSON.stringify({...result,errors}))
 }finally{await browser.close()}
