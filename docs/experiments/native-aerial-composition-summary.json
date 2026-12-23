@@ -1,0 +1,402 @@
+{
+  "checks": 50373000,
+  "negativeRawComponents": 566938,
+  "bytes": 22388000,
+  "rows": [
+    {
+      "altitude": 120,
+      "sun": 90,
+      "moon": -60,
+      "negativeRawPathSamples": 0,
+      "revision": 1,
+      "firstCallMs": 2,
+      "sunScale": 1,
+      "moonScale": 2e-06,
+      "negativeTotalComponents": 0,
+      "totalMinimum": 9215.3037109375,
+      "decompositionChecks": 2098875,
+      "maximumDecompositionBudgetRatio": 0.027723599277107658,
+      "nativePathChecks": 2052
+    },
+    {
+      "altitude": 120,
+      "sun": 0.2,
+      "moon": 20,
+      "negativeRawPathSamples": 0,
+      "revision": 2,
+      "firstCallMs": 0.19999998807907104,
+      "sunScale": 1,
+      "moonScale": 2e-06,
+      "negativeTotalComponents": 0,
+      "totalMinimum": 151.3565673828125,
+      "decompositionChecks": 2098875,
+      "maximumDecompositionBudgetRatio": 0.07438380100837973,
+      "nativePathChecks": 2052
+    },
+    {
+      "altitude": 1500,
+      "sun": -6,
+      "moon": 35,
+      "negativeRawPathSamples": 0,
+      "revision": 3,
+      "firstCallMs": 0.09999996423721313,
+      "sunScale": 1,
+      "moonScale": 2e-06,
+      "negativeTotalComponents": 0,
+      "totalMinimum": 0.9824914932250977,
+      "decompositionChecks": 2098875,
+      "maximumDecompositionBudgetRatio": 0.0647350479492224,
+      "nativePathChecks": 2052
+    },
+    {
+      "altitude": 120,
+      "sun": -18,
+      "moon": 35,
+      "negativeRawPathSamples": 0,
+      "revision": 4,
+      "firstCallMs": 0,
+      "sunScale": 0,
+      "moonScale": 2e-06,
+      "negativeTotalComponents": 0,
+      "totalMinimum": 0.011767284013330936,
+      "decompositionChecks": 2098875,
+      "maximumDecompositionBudgetRatio": 0.0691133319808271,
+      "nativePathChecks": 2052
+    },
+    {
+      "altitude": 120,
+      "sun": -18,
+      "moon": -25,
+      "negativeRawPathSamples": 3,
+      "revision": 5,
+      "firstCallMs": 0.09999996423721313,
+      "sunScale": 1,
+      "moonScale": 2e-06,
+      "negativeTotalComponents": 23932,
+      "totalMinimum": -5.93974469609293e-08,
+      "decompositionChecks": 2098875,
+      "maximumDecompositionBudgetRatio": 0,
+      "nativePathChecks": 2052
+    },
+    {
+      "altitude": 120,
+      "sun": -6,
+      "moon": -25,
+      "negativeRawPathSamples": 0,
+      "revision": 6,
+      "firstCallMs": 0.10000002384185791,
+      "sunScale": 1,
+      "moonScale": 2e-06,
+      "negativeTotalComponents": 0,
+      "totalMinimum": 0.7623982429504395,
+      "decompositionChecks": 2098875,
+      "maximumDecompositionBudgetRatio": 0.04953819163955827,
+      "nativePathChecks": 2052
+    },
+    {
+      "altitude": 120,
+      "sun": 90,
+      "moon": 35,
+      "negativeRawPathSamples": 0,
+      "revision": 7,
+      "firstCallMs": 0.10000002384185791,
+      "sunScale": 1,
+      "moonScale": 2e-06,
+      "negativeTotalComponents": 0,
+      "totalMinimum": 9215.3154296875,
+      "decompositionChecks": 2098875,
+      "maximumDecompositionBudgetRatio": 0.04914455878020858,
+      "nativePathChecks": 2052
+    },
+    {
+      "altitude": 10000,
+      "sun": -6,
+      "moon": 35,
+      "negativeRawPathSamples": 0,
+      "revision": 8,
+      "firstCallMs": 0,
+      "sunScale": 1,
+      "moonScale": 2e-06,
+      "negativeTotalComponents": 0,
+      "totalMinimum": 0.772824227809906,
+      "decompositionChecks": 2098875,
+      "maximumDecompositionBudgetRatio": 0.06398144474421555,
+      "nativePathChecks": 2052
+    },
+    {
+      "altitude": 120,
+      "sun": -18,
+      "moon": -25,
+      "negativeRawPathSamples": 0,
+      "revision": 9,
+      "firstCallMs": 0,
+      "sunScale": 0,
+      "moonScale": 0,
+      "negativeTotalComponents": 0,
+      "totalMinimum": 0,
+      "decompositionChecks": 2098875,
+      "maximumDecompositionBudgetRatio": 0,
+      "nativePathChecks": 2052
+    }
+  ],
+  "timings": [
+    {
+      "native": 1.519749,
+      "reference": 0.563208
+    },
+    {
+      "reference": 0.920124,
+      "native": 0.290916
+    },
+    {
+      "native": 1.181583,
+      "reference": 1.006708
+    },
+    {
+      "reference": 0.889458,
+      "native": 0.518999
+    },
+    {
+      "native": 1.181458,
+      "reference": 1.015708
+    },
+    {
+      "reference": 1.234124,
+      "native": 0.525666
+    },
+    {
+      "native": 1.179166,
+      "reference": 1.0065
+    },
+    {
+      "reference": 1.691083,
+      "native": 0.685625
+    },
+    {
+      "native": 1.974874,
+      "reference": 1.010458
+    },
+    {
+      "reference": 1.686999,
+      "native": 0.650458
+    },
+    {
+      "native": 1.182458,
+      "reference": 1.0195
+    },
+    {
+      "reference": 1.673333,
+      "native": 0.967125
+    },
+    {
+      "native": 1.287999,
+      "reference": 0.999499
+    },
+    {
+      "reference": 1.683,
+      "native": 0.611791
+    },
+    {
+      "native": 2.534791,
+      "reference": 0.998166
+    },
+    {
+      "reference": 1.694541,
+      "native": 0.620125
+    },
+    {
+      "native": 1.268791,
+      "reference": 2.826999
+    },
+    {
+      "reference": 1.679625,
+      "native": 0.623208
+    },
+    {
+      "native": 1.269125,
+      "reference": 1.005874
+    },
+    {
+      "reference": 1.683,
+      "native": 0.6205
+    },
+    {
+      "native": 1.265958,
+      "reference": 1.007375
+    },
+    {
+      "reference": 1.692041,
+      "native": 0.509
+    },
+    {
+      "native": 2.513499,
+      "reference": 1.01425
+    },
+    {
+      "reference": 1.672875,
+      "native": 1.363916
+    },
+    {
+      "native": 1.273875,
+      "reference": 1.05575
+    },
+    {
+      "reference": 1.67725,
+      "native": 0.5825
+    },
+    {
+      "native": 1.18075,
+      "reference": 1.018249
+    },
+    {
+      "reference": 1.679875,
+      "native": 0.623999
+    },
+    {
+      "native": 1.275208,
+      "reference": 1.000791
+    },
+    {
+      "reference": 1.680416,
+      "native": 0.652666
+    }
+  ],
+  "samplingTimings": [
+    {
+      "current": 0.110416,
+      "legacy": 0.105125
+    },
+    {
+      "legacy": 0.113375,
+      "current": 0.113249
+    },
+    {
+      "current": 0.111583,
+      "legacy": 0.110499
+    },
+    {
+      "legacy": 0.104916,
+      "current": 0.13025
+    },
+    {
+      "current": 0.111791,
+      "legacy": 0.110583
+    },
+    {
+      "legacy": 0.105291,
+      "current": 0.1155
+    },
+    {
+      "current": 0.136999,
+      "legacy": 0.1205
+    },
+    {
+      "legacy": 0.118666,
+      "current": 0.111666
+    },
+    {
+      "current": 0.1265,
+      "legacy": 0.119875
+    },
+    {
+      "legacy": 0.124833,
+      "current": 0.136583
+    },
+    {
+      "current": 0.114125,
+      "legacy": 0.129458
+    },
+    {
+      "legacy": 0.144416,
+      "current": 0.110374
+    },
+    {
+      "current": 1.46325,
+      "legacy": 0.109916
+    },
+    {
+      "legacy": 0.108041,
+      "current": 0.120666
+    },
+    {
+      "current": 0.135249,
+      "legacy": 0.122624
+    },
+    {
+      "legacy": 0.105916,
+      "current": 0.13525
+    },
+    {
+      "current": 0.119875,
+      "legacy": 0.127249
+    },
+    {
+      "legacy": 0.170999,
+      "current": 0.114958
+    },
+    {
+      "current": 0.116666,
+      "legacy": 0.075875
+    },
+    {
+      "legacy": 0.112375,
+      "current": 0.069375
+    },
+    {
+      "current": 0.111916,
+      "legacy": 0.117624
+    },
+    {
+      "legacy": 0.110083,
+      "current": 0.113625
+    },
+    {
+      "current": 0.115083,
+      "legacy": 0.126916
+    },
+    {
+      "legacy": 0.159499,
+      "current": 0.111
+    },
+    {
+      "current": 0.10825,
+      "legacy": 0.135041
+    },
+    {
+      "legacy": 0.064916,
+      "current": 0.112458
+    },
+    {
+      "current": 0.118166,
+      "legacy": 0.1305
+    },
+    {
+      "legacy": 0.108666,
+      "current": 0.167916
+    },
+    {
+      "current": 0.112875,
+      "legacy": 0.132916
+    },
+    {
+      "legacy": 0.066249,
+      "current": 0.070874
+    }
+  ],
+  "errors": [],
+  "scope": "Native signed total helper and source-decomposition audit; no playback correction enabled",
+  "samplingProbe": {
+    "width": 128,
+    "height": 128,
+    "warmups": 6,
+    "alternatingSamples": 30,
+    "currentMedianMs": 0.1145415,
+    "legacyMedianMs": 0.1154995,
+    "excludes": [
+      "compilation",
+      "uniform upload",
+      "readbacks",
+      "full-frame and startup work"
+    ]
+  }
+}

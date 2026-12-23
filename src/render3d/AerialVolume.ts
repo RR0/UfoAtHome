@@ -181,7 +181,9 @@ export const aerialSampling = `
     vec2 start = vec2(mod(tile, ${tiles}.0), floor(tile / ${tiles}.0));
     return textureLod(fogColor.volume, (uv + start) / ${tiles}.0, 0.0).rgb;
   }
-  vec3 aerialPath(vec3 ray, float azimuth) {
+  // Raw, unexposed source for linear direct/diffuse composition. The caller
+  // must preserve the native total clamp when reproducing existing fog.
+  vec3 aerialPathSource(vec3 ray, float azimuth) {
     float d = length(ray);
     float fraction = min(1.0, max(d / 65536.0, -ray.y / fogColor.replaced.w));
     float q = sqrt(fraction);
@@ -190,6 +192,9 @@ export const aerialSampling = `
     float row = (1.0 + sign(elevation)*sqrt(abs(elevation)*0.63661977236758)) * ${(angles-1)/2}.0;
     vec2 uv = (vec2(azimuth * ${directions-1}.0, row) + 0.5) / vec2(${directions}.0, ${angles}.0);
     float tile = min(floor(col), ${distances-2}.0);
-    return max(vec3(0.0), mix(aerialSlice(tile, uv), aerialSlice(tile + 1.0, uv), col - tile)) * fogColor.scale;
+    return mix(aerialSlice(tile, uv), aerialSlice(tile + 1.0, uv), col - tile);
+  }
+  vec3 aerialPath(vec3 ray, float azimuth) {
+    return max(vec3(0.0), aerialPathSource(ray, azimuth)) * fogColor.scale;
   }
 `

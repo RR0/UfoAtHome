@@ -4765,3 +4765,53 @@ SIGNED_SOURCE=1 KERNEL_FAST_RANGES=1 node scripts/perf/gpu-scattering-kernel-dif
 SIGNED_SOURCE=1 GPU_CHECK=1 node scripts/perf/temporal-scattering.mjs
 SIGNED_SOURCE=1 NATIVE_SOURCES=1 SPATIAL_CHECK=1 GPU_SHARED_CHECK=1 SHARED_BATCH_TIMING=1 GLOBAL_REGULARITY=gpu node scripts/perf/atmosphere-tile-physical.mjs
 ```
+
+### Native total source, clamp audit and signed decomposition
+
+`aerialPathSource(ray, azimuth)` now exposes the native total source **before
+clamping and exposure**. `aerialPath` retains the existing `max(source, 0) * scale`
+operation. Its two atlas samples, interpolation, uniforms and caller contract
+remain the same. No cache binding, correction pass, texture allocation or
+additional texture lookup is enabled by this helper.
+
+The native-source verifier now also renders a multiple-scattering-only atlas
+from the existing spectral terms. For nine illumination/altitude combinations,
+it compares native total RGB against the sum of independently rendered
+Sun-direct, Moon-direct and combined multiple contributions: 18889875 RGB
+component comparisons pass a stated Float32 engineering allowance
+`16 * 2^-23 * sum(abs(components)) + 1e-30`. The maximum observed error uses
+less than 7.5% of that allowance. This verifies the supplied interpolation and
+RGB decomposition, not physical LUT or spectral-model accuracy. Direct-source
+checks now cover 50373000 finite RGBA components against the separate diagnostic
+shader; native total contents and light uniforms still remain unchanged.
+
+The total-source clamp is inactive in the tested daylight, low Sun, lunar-only,
+crepuscular and high-altitude skies, but **is active** with Sun at -18° and Moon
+at -25° at 120 m: 23932 raw RGB components are negative, with minimum
+`-5.93974469609293e-8` before exposure. Three sampled ray components also retain
+negative values through the new helper. Small unexposed values cannot simply
+be treated as zero: scene exposure and composition still apply. The test with
+both irradiance multipliers set to zero returns zero. This evidence rules out
+assuming a globally inactive clamp when the cache adapter is assembled.
+
+A frozen copy of the pre-refactor sampling shader is the GPU regression oracle.
+Across 513 directions/distances for each of the nine skies, all 18468 RGBA
+components of the ordinary clamped/exposed path match that oracle exactly.
+The raw helper also returns finite signed values. On Chrome 161 / M3 Pro,
+30 alternating warmed 128² sampler draws give medians 0.11454 ms for the helper
+wrapper and 0.11550 ms for the frozen legacy path. This isolated probe shows no
+sampler regression; compilation, uploads, readbacks, startup and whole-frame
+work lie outside the timers. It does not replace matched playback-image and
+frame-interval checks after cache integration.
+[Audit data and timings](experiments/native-aerial-composition-summary.json)
+are retained.
+
+The remaining native adapter must account for the original total clamp, the
+final airlight clamp and the measured diffuse mean. It must not substitute a
+sum of individually clamped direct and diffuse sources. The raw helper makes
+that ordering available without changing current playback; it does not yet
+apply a correction or enable temporal reuse in native materials.
+
+```sh
+node scripts/perf/native-aerial-sources.mjs
+```
