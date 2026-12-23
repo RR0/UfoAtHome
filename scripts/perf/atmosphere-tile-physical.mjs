@@ -1,5 +1,9 @@
 // Actual engine cloud map, Float32 MSAA depth and direct-radiance LUT; diagnostic readbacks only.
 import assert from 'node:assert/strict'
+const pathDistance=Number(process.env.PATH_DISTANCE_M||1600),weightShift=Number(process.env.WEIGHT_SHIFT||0)
+assert.ok(Number.isFinite(pathDistance)&&pathDistance>0&&pathDistance<90000,'PATH_DISTANCE_M must lie in (0,90000)')
+assert.ok(Number.isFinite(weightShift)&&Math.abs(weightShift)<=1,'WEIGHT_SHIFT must lie in [-1,1]')
+if(process.env.BATCH_COMPACT==='1'&&!Number(process.env.BATCH_GLOBAL||0))throw Error('BATCH_COMPACT requires BATCH_GLOBAL')
 if(process.env.BATCH_MANUAL_SOURCE==='1'&&!Number(process.env.BATCH_GLOBAL||0))throw Error('BATCH_MANUAL_SOURCE requires BATCH_GLOBAL')
 if(process.env.BATCH_GLOBAL&&process.env.BATCH_CHECK!=='1')throw Error('BATCH_GLOBAL requires BATCH_CHECK=1')
 if(process.env.BATCH_TIMING==='1'&&process.env.BATCH_CHECK!=='1')throw Error('BATCH_TIMING requires BATCH_CHECK=1')
@@ -19,7 +23,7 @@ try{
  page.on('console',m=>{if(m.type()==='error'||m.text().includes('GL_INVALID')){errors.push(m.text());console.error(m.text())}})
  await page.route('**/atmosphere-tile-physical-harness',r=>r.fulfill({contentType:'text/html',body:'<body></body>'}))
  await page.goto((process.env.PROFILE_ORIGIN||'http://127.0.0.1:5173')+'/atmosphere-tile-physical-harness')
- const result=await page.evaluate(async({variation,globalRegularity,gpuCheck,gpuTiming,spatialCheck,gpuSharedCheck,sharedTiming,sharedProgressive,sharedFullTransmission,sharedRevalidate,sharedScalarRanges,sharedBatchTiming,stripWidth,nativeSources,signedSource,batchCheck,batchTiming,globalCapacity,manualSource})=>{
+ const result=await page.evaluate(async({variation,globalRegularity,gpuCheck,gpuTiming,spatialCheck,gpuSharedCheck,sharedTiming,sharedProgressive,sharedFullTransmission,sharedRevalidate,sharedScalarRanges,sharedBatchTiming,stripWidth,nativeSources,signedSource,batchCheck,batchTiming,globalCapacity,manualSource,compactPath,pathDistance,weightShift})=>{
   await import('/@vite/env')
   const T=await import('/scripts/perf/render-test-three.mjs')
   const {SceneRenderer}=await import('/src/render3d/SceneRenderer.ts')
@@ -31,8 +35,8 @@ try{
   const {CloudFieldBounds,decodeCloudBounds}=await import('/src/render3d/CloudFieldBounds.ts')
   const {AtmosphereTileBounds}=await import('/scripts/perf/atmosphere-tile-bounds.ts')
   const {GpuBoundedAtmosphereReference}=await import('/scripts/perf/gpu-bounded-atmosphere-reference.ts')
-  const batch=batchCheck?new GpuBoundedAtmosphereReference(8192,false,1,signedSource,true,false,manualSource?globalCapacity:0):undefined,batchRows=[]
-  const comparisonBatch=batchCheck?new GpuBoundedAtmosphereReference(8192,false,1,signedSource,true,!globalCapacity,globalCapacity,manualSource):undefined
+  const batch=batchCheck?new GpuBoundedAtmosphereReference(8192,false,1,signedSource,true,false,(manualSource||compactPath)?globalCapacity:0):undefined,batchRows=[]
+  const comparisonBatch=batchCheck?new GpuBoundedAtmosphereReference(8192,false,1,signedSource,true,!globalCapacity,globalCapacity,manualSource,compactPath):undefined
   const gpu=gpuCheck?new GpuBoundedAtmosphereReference(8192,false,gpuTiming?32:1,signedSource):undefined
   const {BoundedAtmosphereReference}=await import('/scripts/perf/bounded-atmosphere-reference.ts')
   const trial=await import('/scripts/perf/atmosphere-history-volume.ts'),original=await import('/src/render3d/AerialVolume.ts')
@@ -62,7 +66,7 @@ try{
   const volume=direct?{...nativeVolume,texture:direct.texture}:nativeVolume
   const ext=air.extinctionAt(120),rAir=new T.Vector3().fromArray(air.rayleigh.map(v=>v/air.rayleigh[1]*ext.rayleigh)),rHaze=new T.Vector3().fromArray(air.aerosol.map(v=>v/air.aerosol[1]*ext.aerosol))
   const width=1500,height=844,camera=new T.PerspectiveCamera(20,width/height,.1,100000);DepthBuffer.camera(camera,true);camera.updateMatrixWorld(true)
-  const scene=new T.Scene(),card=new T.Mesh(new T.PlaneGeometry(20000,20000),new T.MeshBasicMaterial({color:0,fog:false}));card.position.z=-1600;scene.add(card)
+  const scene=new T.Scene(),card=new T.Mesh(new T.PlaneGeometry(20000,20000),new T.MeshBasicMaterial({color:0,fog:false}));card.position.z=-pathDistance;scene.add(card)
   const target=new T.WebGLRenderTarget(width,height,{type:T.HalfFloatType,samples:4});DepthBuffer.target(target,true,true)
   renderer.setRenderTarget(target);renderer.render(scene,camera)
   check(target.depthTexture.type===T.FloatType&&target.samples===4,'depth precision or coverage changed')
@@ -82,6 +86,7 @@ try{
    sharedDifference=new CloudFieldDifference();sharedDelta=new CloudFieldBounds(true)
    if(sharedTiming)sharedProbeFresh=new GpuBoundedAtmosphereReference(16384,false,32,signedSource)
   }
+  const sourceWeight=through=>Math.fround(Math.max(0,Math.min(1,through+weightShift)))
   const accuracyForSpatial=()=>({absolute:[5e-9,5e-9,5e-9],relative:5e-5,maxIntervals:16384})
   const rows=[],history=[],gpuTimes=[],spatialRows=[];let previousThrough
   for(const north of [0,400,800]){
@@ -116,14 +121,14 @@ try{
      }
      return {transmissionBounds:(a,b)=>enclose(a,b,0),transmissionDerivativeBounds:(a,b)=>enclose(a,b,2),transmissionDerivativeVariationBound:(a,b)=>field.derivativeVariationBound(a,b,metadata(a,b))}
     }
-    const result=reference.integrate(end,camera.position,cf.eye,cf.projection,volume,1,through,rAir,rHaze,accuracy,variation?factory:{transmissionBounds:(a,b)=>enclose(a,b,0),transmissionDerivativeBounds:(a,b)=>enclose(a,b,2)})
+    const result=reference.integrate(end,camera.position,cf.eye,cf.projection,volume,1,through,rAir,rHaze,accuracy,variation?factory:{transmissionBounds:(a,b)=>enclose(a,b,0),transmissionDerivativeBounds:(a,b)=>enclose(a,b,2)},sourceWeight(through))
     check(result.quadratureError.every((v,c)=>v<=result.errorBound[c]+result.denseReference.difference[c]*2),JSON.stringify({north,i,result}))
     if(north===0)history[i]=result.denseReference.value.map(Math.fround)
     const literal=history[i],certified=literal.every((v,c)=>Math.abs(v-result.value[c])+result.errorBound[c]<=result.tolerance[c]*2)
     if(north!==0)check(!certified,'Moved cloud history accepted');else check(certified,'Correct Float32 history rejected')
-    const direct=i===1?reference.integrate(end,camera.position,cf.eye,cf.projection,volume,1,through,rAir,rHaze,accuracy):undefined
+    const direct=i===1?reference.integrate(end,camera.position,cf.eye,cf.projection,volume,1,through,rAir,rHaze,accuracy,undefined,sourceWeight(through)):undefined
     if(direct)check(direct.converged,'Local reference exhausted its budget')
-    const snapshot=gpu&&reference.snapshot(end,camera.position,cf.eye,cf.projection,volume,1,through,rAir,rHaze)
+    const snapshot=gpu&&reference.snapshot(end,camera.position,cf.eye,cf.projection,volume,1,through,rAir,rHaze,sourceWeight(through))
     const gpuResult=gpu?.integrate(renderer,snapshot,hierarchy,cf.cloudMap,accuracy)
     if(gpuTiming&&north===400&&i===1){
      const extension=gl.getExtension('EXT_disjoint_timer_query_webgl2');check(extension,'GPU timer unavailable')
@@ -154,7 +159,7 @@ try{
     const accuracy={absolute:[5e-9,5e-9,5e-9],relative:5e-5,maxIntervals:16384}
     const batchInput={depth:target.depthTexture,rayFromClip:camera.projectionMatrixInverse,
       viewport:target.viewport,origin:new T.Vector2(740,422),width:32,height:1,
-      eye:camera.position,mapEye:cf.eye,projection:cf.projection,through,sourceWeight:through,
+      eye:camera.position,mapEye:cf.eye,projection:cf.projection,through,sourceWeight:sourceWeight(through),
       air:rAir,haze:rHaze,atlas:{...volume,sourceLayer:1}}
     batch.prepareBatch(batchInput,hierarchy,cf.cloudMap,accuracy)
     comparisonBatch.prepareBatch(batchInput,hierarchy,cf.cloudMap,accuracy)
@@ -168,7 +173,7 @@ try{
       const value=Array.from(data[0].slice(4*x,4*x+3)),errorBound=Array.from(data[1].slice(4*x,4*x+3))
       const actualRay=Array.from(data[3].slice(4*x,4*x+3))
       const rayExact=actualRay.every((v,c)=>v===rays[i*4+c])
-      const independent=rayExact?rows.at(i-3):reference.integrate(new T.Vector3().fromArray(actualRay),camera.position,cf.eye,cf.projection,volume,1,through,rAir,rHaze,accuracy)
+      const independent=rayExact?rows.at(i-3):reference.integrate(new T.Vector3().fromArray(actualRay),camera.position,cf.eye,cf.projection,volume,1,through,rAir,rHaze,accuracy,undefined,sourceWeight(through))
       const dense=rayExact?independent.correction:independent.denseReference.value
       const delta=rayExact?independent.referenceDelta:independent.denseReference.difference
       check(value.every((v,c)=>Math.abs(v-dense[c])<=errorBound[c]+2*delta[c]),'Batched canonical correction outside independently checked error bound')
@@ -179,10 +184,10 @@ try{
     for(let i=0;i<4;i++)renderer.readRenderTargetPixels(comparisonBatch.target,0,0,32,1,comparisonData[i],0,i)
     for(let x=0;x<32;x++)check(comparisonData[0][4*x+3]===1,JSON.stringify({message:'Alternative integration rejected',north,x,stats:Array.from(comparisonData[2].slice(4*x,4*x+4))}))
     for(const p of probes){
-      p.alternativeIntervals=comparisonData[2][4*p.x+1];p.comparisonValue=Array.from(comparisonData[0].slice(4*p.x,4*p.x+3));p.comparisonErrorBound=Array.from(comparisonData[1].slice(4*p.x,4*p.x+3))
+      p.compactFraction=comparisonData[2][4*p.x+3];p.alternativeIntervals=comparisonData[2][4*p.x+1];p.comparisonValue=Array.from(comparisonData[0].slice(4*p.x,4*p.x+3));p.comparisonErrorBound=Array.from(comparisonData[1].slice(4*p.x,4*p.x+3))
       const actualRay=Array.from(comparisonData[3].slice(4*p.x,4*p.x+3));p.comparisonRay=actualRay
       const sameRay=actualRay.every((v,c)=>v===p.actualRay[c])
-      const independent=sameRay?undefined:reference.integrate(new T.Vector3().fromArray(actualRay),camera.position,cf.eye,cf.projection,volume,1,through,rAir,rHaze,accuracy)
+      const independent=sameRay?undefined:reference.integrate(new T.Vector3().fromArray(actualRay),camera.position,cf.eye,cf.projection,volume,1,through,rAir,rHaze,accuracy,undefined,sourceWeight(through))
       p.comparisonDense=independent?.denseReference.value??p.dense;p.comparisonDelta=independent?.denseReference.difference??p.delta
       check(p.comparisonValue.every((v,c)=>Math.abs(v-p.comparisonDense[c])<=p.comparisonErrorBound[c]+2*p.comparisonDelta[c]),'Alternative source integration outside independent bound')
     }
@@ -214,7 +219,7 @@ try{
         if(round>=6)timings.push(pair)
       }
     }
-    batchRows.push({north,width:32,height:1,distinctRays:true,comparisonKind:manualSource?"explicit-bilinear-native-source":globalCapacity?"global-error-budget":"on-demand-atlas",globalCapacity,rejectedAt32,converged:32,probes,timings})
+    batchRows.push({north,width:32,height:1,distinctRays:true,comparisonKind:compactPath?"compact-cloud-support":manualSource?"explicit-bilinear-native-source":globalCapacity?"global-error-budget":"on-demand-atlas",globalCapacity,pathDistance,weightShift,rejectedAt32,converged:32,probes,timings})
    }
    if(spatialCheck){
     const {reuseSharedScattering,sharedSourceVariation}=await import('/scripts/perf/shared-scattering-reference.ts')
@@ -386,7 +391,7 @@ try{
   sharedGpu?.dispose();sharedFresh?.dispose();sharedProbeFresh?.dispose();sharedDifference?.dispose();sharedDelta?.dispose();gpu?.dispose();hierarchy.dispose();tiles.dispose();target.dispose();copyTarget.dispose();copy.dispose();quad.geometry.dispose();card.material.dispose();card.geometry.dispose();host.dispose()
   batch?.dispose();comparisonBatch?.dispose()
   return {batchRows:batchCheck?batchRows:undefined,variation,globalRegularity,signedSource,nativeSources,depthType,samples,rows,sharedGuardChecks:gpuSharedCheck?sharedGuardChecks:undefined,spatialRows:spatialCheck?spatialRows:undefined,sharedTimings:sharedTiming?sharedTimings:undefined,gpuTiming:gpuTiming?{width:32,height:32,repeatedRay:true,samples:gpuTimes}:undefined}
- },{variation:process.env.LOCAL_VARIATION!=='0',globalRegularity:process.env.GLOBAL_REGULARITY||'',gpuCheck:process.env.GPU_CHECK==='1',gpuTiming:process.env.GPU_TIMING==='1',spatialCheck:process.env.SPATIAL_CHECK==='1',gpuSharedCheck:process.env.GPU_SHARED_CHECK==='1',sharedTiming:process.env.SHARED_TIMING==='1',sharedProgressive:process.env.SHARED_PROGRESSIVE==='1',sharedFullTransmission:process.env.SHARED_FULL_TRANSMISSION==='1',sharedRevalidate:process.env.SHARED_REVALIDATE==='1',sharedScalarRanges:process.env.SHARED_SCALAR_RANGES==='1',sharedBatchTiming:process.env.SHARED_BATCH_TIMING==='1',stripWidth,nativeSources:process.env.NATIVE_SOURCES==='1',signedSource:process.env.SIGNED_SOURCE==='1',batchCheck:process.env.BATCH_CHECK==='1',batchTiming:process.env.BATCH_TIMING==='1',globalCapacity:Number(process.env.BATCH_GLOBAL||0),manualSource:process.env.BATCH_MANUAL_SOURCE==='1'})
+ },{variation:process.env.LOCAL_VARIATION!=='0',globalRegularity:process.env.GLOBAL_REGULARITY||'',gpuCheck:process.env.GPU_CHECK==='1',gpuTiming:process.env.GPU_TIMING==='1',spatialCheck:process.env.SPATIAL_CHECK==='1',gpuSharedCheck:process.env.GPU_SHARED_CHECK==='1',sharedTiming:process.env.SHARED_TIMING==='1',sharedProgressive:process.env.SHARED_PROGRESSIVE==='1',sharedFullTransmission:process.env.SHARED_FULL_TRANSMISSION==='1',sharedRevalidate:process.env.SHARED_REVALIDATE==='1',sharedScalarRanges:process.env.SHARED_SCALAR_RANGES==='1',sharedBatchTiming:process.env.SHARED_BATCH_TIMING==='1',stripWidth,nativeSources:process.env.NATIVE_SOURCES==='1',signedSource:process.env.SIGNED_SOURCE==='1',batchCheck:process.env.BATCH_CHECK==='1',batchTiming:process.env.BATCH_TIMING==='1',globalCapacity:Number(process.env.BATCH_GLOBAL||0),manualSource:process.env.BATCH_MANUAL_SOURCE==='1',compactPath:process.env.BATCH_COMPACT==='1',pathDistance,weightShift})
  assert.deepEqual(errors,[])
  console.log(JSON.stringify({...result,errors}))
 }finally{await browser.close()}

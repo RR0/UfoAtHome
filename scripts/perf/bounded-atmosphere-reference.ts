@@ -47,7 +47,7 @@ export class BoundedAtmosphereReference {
       this.renderer.readRenderTargetPixels(target,0,0,target.width,target.height,data)
     }finally{this.renderer.autoClear=auto;this.renderer.setRenderTarget(previous)}
   }
-  snapshot(end:Vector3,eye:Vector3,mapEye:Vector3,projection:Vector3,volume:{texture:Texture,scale:number,altitudeM:number},source:number,through:number,air:Vector3,haze:Vector3):AtmospherePathSnapshot&{field:CloudTransmissionBounds}{
+  snapshot(end:Vector3,eye:Vector3,mapEye:Vector3,projection:Vector3,volume:{texture:Texture,scale:number,altitudeM:number},source:number,through:number,air:Vector3,haze:Vector3,sourceWeight=through):AtmospherePathSnapshot&{field:CloudTransmissionBounds}{
     const u=this.nodes.uniforms
     u.uEnd.value.copy(end);u.uSource.value=source
     u.fogColor.value={volume:volume.texture,scale:volume.scale,replaced:new Vector4(0,0,0,volume.altitudeM)}
@@ -57,20 +57,20 @@ export class BoundedAtmosphereReference {
     const sourceNodes:Rgb[]=Array.from({length:this.nodeTarget.width},(_,i)=>[data[i*4],data[i*4+1],data[i*4+2]])
     const grid={values:Float32Array.from(this.values),size:CLOUD_FIELD_SIZE,eye:{x:eye.x,y:eye.y,z:eye.z},mapEye:{x:mapEye.x,y:mapEye.y,z:mapEye.z},projection:{x:projection.x,y:projection.y,z:projection.z},throughAtEye:through}
     const ray={x:end.x,y:end.y,z:end.z},field=new CloudTransmissionBounds(grid,ray)
-    return {grid,ray,field,path:{lengthM:end.length(),riseM:end.y,eyeHeightM:eye.y,atlasAltitudeM:volume.altitudeM,airPerM:air.toArray().map(Math.fround) as Rgb,hazePerM:haze.toArray().map(Math.fround) as Rgb,sourceNodes,sourceMode:this.sourceMode,throughAtEye:through,
+    return {grid,ray,field,path:{lengthM:end.length(),riseM:end.y,eyeHeightM:eye.y,atlasAltitudeM:volume.altitudeM,airPerM:air.toArray().map(Math.fround) as Rgb,hazePerM:haze.toArray().map(Math.fround) as Rgb,sourceNodes,sourceMode:this.sourceMode,throughAtEye:through,...(sourceWeight===through?{}:{sourceWeight}),
       transmissionBounds:(a,b)=>field.bounds(a,b),transmissionAt:t=>field.at(t),transmissionDerivativeBounds:(a,b)=>field.derivativeBounds(a,b)}}
   }
   integrate(end:Vector3,eye:Vector3,mapEye:Vector3,projection:Vector3,volume:{texture:Texture,scale:number,altitudeM:number},source:number,through:number,air:Vector3,haze:Vector3,
     accuracy:ScatteringAccuracy={absolute:[1e-8,1e-8,1e-8],relative:1e-4,maxIntervals:16384},
     // Shared callbacks must enclose the same immutable field and shader-uniform snapshot.
-    shared?:SharedBounds|((field:CloudTransmissionBounds)=>SharedBounds)){
-    const snapshot=this.snapshot(end,eye,mapEye,projection,volume,source,through,air,haze),field=snapshot.field,sourceNodes=snapshot.path.sourceNodes
+    shared?:SharedBounds|((field:CloudTransmissionBounds)=>SharedBounds),sourceWeight=through){
+    const snapshot=this.snapshot(end,eye,mapEye,projection,volume,source,through,air,haze,sourceWeight),field=snapshot.field,sourceNodes=snapshot.path.sourceNodes
     const metadataStarted=performance.now(),sharedBounds=typeof shared==="function"?shared(field):shared
     const metadataMs=performance.now()-metadataStarted
     const started=performance.now()
     const result=boundedScattering({lengthM:end.length(),riseM:end.y,eyeHeightM:eye.y,atlasAltitudeM:volume.altitudeM,
       airPerM:air.toArray().map(Math.fround) as Rgb,hazePerM:haze.toArray().map(Math.fround) as Rgb,
-      sourceNodes,sourceMode:this.sourceMode,throughAtEye:through,transmissionBounds:sharedBounds?.transmissionBounds??((a,b)=>field.bounds(a,b)),transmissionAt:t=>field.at(t),transmissionDerivativeBounds:sharedBounds?.transmissionDerivativeBounds??((a,b)=>field.derivativeBounds(a,b)),transmissionDerivativeVariationBound:sharedBounds?.transmissionDerivativeVariationBound},accuracy)
+      sourceNodes,sourceMode:this.sourceMode,throughAtEye:through,sourceWeight,transmissionBounds:sharedBounds?.transmissionBounds??((a,b)=>field.bounds(a,b)),transmissionAt:t=>field.at(t),transmissionDerivativeBounds:sharedBounds?.transmissionDerivativeBounds??((a,b)=>field.derivativeBounds(a,b)),transmissionDerivativeVariationBound:sharedBounds?.transmissionDerivativeVariationBound},accuracy)
     const boundsStats={metadataMs,fieldQueries:field.stats.queries,fieldInterpolations:field.stats.interpolations,cpuMs:performance.now()-started}
     // Independent midpoint Stieltjes sums. They share the specified interpolation model,
     // not the adaptive subdivision, interval extrema or variation-bound calculation.
@@ -85,10 +85,10 @@ export class BoundedAtmosphereReference {
     let previous:Rgb=[0,0,0],coarsePrevious:Rgb=[0,0,0]
     const fine:Rgb=[0,0,0],coarse:Rgb=[0,0,0]
     for(let i=1;i<=n;i++){
-      const next=cumulative(i/n),transmission=field.at((i-.5)/n)-through
+      const next=cumulative(i/n),transmission=field.at((i-.5)/n)-sourceWeight
       for(let c=0;c<3;c++)fine[c]+=transmission*(next[c]-previous[c])
       if(i%2===0){
-        const transmission=field.at((i-1)/n)-through
+        const transmission=field.at((i-1)/n)-sourceWeight
         for(let c=0;c<3;c++)coarse[c]+=transmission*(next[c]-coarsePrevious[c])
         coarsePrevious=next
       }

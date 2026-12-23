@@ -26,6 +26,11 @@ uniform float bsRelative;
 uniform int bsIntervalLimit;
 uniform vec2 bsDomain; // [0,1] physical; [-1,1] only for a signed difference.
 #endif
+#ifndef BS_CUSTOM_DOMAIN
+float bsIntegrationBegin(){return 0.;}
+float bsIntegrationEnd(){return 1.;}
+float bsIntegrationWeight(){return bsWeight;}
+#endif
 vec3 bsSourceMaximum(vec3 a,vec3 b){
 #ifdef BS_SIGNED_SOURCE
 return max(abs(a),abs(b));
@@ -64,10 +69,10 @@ BsPoint bsPoint(float t){
 vec2 bsProduct(vec2 a,vec2 b){vec4 p=vec4(a.x*b.x,a.x*b.y,a.y*b.x,a.y*b.y);return vec2(min(min(p.x,p.y),min(p.z,p.w)),max(max(p.x,p.y),max(p.z,p.w)));}
 float bsDtDu(float u){float d=u*u+(1.-u)*(1.-u);return 2.*u*(1.-u)/(d*d*bsExtent());}
 BsPart bsPart(BsPoint a,BsPoint b){
-  BsPart p;vec2 r=bsCloudRange(a.t,b.t);p.valid=r.x<=r.y&&r.x>=bsDomain.x&&r.y<=bsDomain.y&&!any(isnan(r))&&!any(isinf(r));
-  p.weightMaximum=max(abs(r.x-bsWeight),abs(r.y-bsWeight))+.000002;
+  BsPart p;float weight=bsIntegrationWeight();vec2 r=bsCloudRange(a.t,b.t);p.valid=r.x<=r.y&&r.x>=bsDomain.x&&r.y<=bsDomain.y&&!any(isnan(r))&&!any(isinf(r));
+  p.weightMaximum=max(abs(r.x-weight),abs(r.y-weight))+.000002;
   vec3 change=b.cumulative-a.cumulative;
-  p.value=((r.x+r.y)*.5-bsWeight)*change;
+  p.value=((r.x+r.y)*.5-weight)*change;
   p.error=(r.y-r.x)*.5*(bsSourceMaximum(a.source,b.source)*max(vec3(0.),b.loss-a.loss)+max(a.loss,b.loss)*abs(b.source-a.source));
   #ifndef BS_RANGE_ONLY
   if(p.valid&&any(greaterThan(p.error,vec3(0.)))&&b.u>a.u&&b.t<=1./bsExtent()){
@@ -88,7 +93,7 @@ BsPart bsPart(BsPoint a,BsPoint b){
       vec2 first=bsProduct(ds,vec2(a.loss[c],b.loss[c]));
       vec2 second=bsProduct(vec2(min(a.source[c],b.source[c]),max(a.source[c],b.source[c])),bsProduct(dl,dt));
       float width=max(0.,first.y+second.y-first.x-second.x);
-      float estimate=((ta+tb)*.5-bsWeight)*change[c];
+      float estimate=((ta+tb)*.5-weight)*change[c];
       float bound=abs(change[c])*du*.125*(cloudSlope.y-cloudSlope.x)+du*.25*width*(r.y-r.x);
       float lo=max(p.value[c]-p.error[c],estimate-bound),hi=min(p.value[c]+p.error[c],estimate+bound);
       if(lo<=hi){p.value[c]=(lo+hi)*.5;p.error[c]=(hi-lo)*.5;}
@@ -100,23 +105,30 @@ BsPart bsPart(BsPoint a,BsPoint b){
 }
 void bsAdd(inout vec3 sum,inout vec3 compensation,vec3 value){vec3 adjusted=value-compensation;vec3 next=sum+adjusted;compensation=(next-sum)-adjusted;sum=next;}
 BsResult bsReject(BsResult r){r.value=vec3(0.);r.error=vec3(1.e30);r.converged=false;return r;}
-float bsKnot(int index){if(index>=BS_NODE_COUNT)return 1.;float s=float(index)/float(BS_NODE_COUNT-1);return min(1.,s*s/(s*s+(1.-s)*(1.-s))/bsExtent());}
+float bsKnot(int index){float begin=bsIntegrationBegin(),end=bsIntegrationEnd();if(index>=BS_NODE_COUNT)return end;float s=float(index)/float(BS_NODE_COUNT-1);return clamp(s*s/(s*s+(1.-s)*(1.-s))/bsExtent(),begin,end);}
 #ifndef BS_EXTERNAL_NUMERICS
 vec3 bsNumericalError(vec3 value,vec3 variation,vec3 cumulative,vec3 sourceMagnitude,vec3 loss,int intervals,float maxWeight){return .000004*(abs(value)+variation+abs(cumulative)+sourceMagnitude*loss)+1.e-36*max(sourceMagnitude*loss,vec3(1.));}
 #endif
 BsResult bsIntegrate(){
   BsResult result;result.value=vec3(0.);result.error=vec3(0.);result.converged=false;result.steps=0;result.intervals=0;result.rejection=2;
-  BsPoint endpoint=bsPoint(1.);result.tolerance=bsAbsolute+bsRelative*abs(endpoint.cumulative);
+  float begin=bsIntegrationBegin(),end=bsIntegrationEnd(),weight=bsIntegrationWeight();
+  BsPoint initial=bsPoint(begin),terminal=bsPoint(end),endpoint=bsPoint(1.);result.tolerance=bsAbsolute+bsRelative*abs(endpoint.cumulative);
+  #ifdef BS_RESERVED_ERROR
+  result.tolerance-=bsReservedError();
+  #endif
   if(bsIntervalLimit<1||!(bsLength>0.)||!(bsAtlasAltitude>0.)||!bsFinite(vec3(bsLength,bsRise,bsEyeHeight))||!bsFinite(vec3(bsAtlasAltitude,bsWeight,bsRelative))||any(isnan(bsDomain))||any(isinf(bsDomain))||bsDomain.x>=bsDomain.y||bsWeight<bsDomain.x||bsWeight>bsDomain.y||bsRelative<0.||!bsFinite(bsAir)||!bsFinite(bsHaze)||any(lessThan(bsAir,vec3(0.)))||any(lessThan(bsHaze,vec3(0.)))||any(lessThan(bsAbsolute,vec3(0.)))||!bsFinite(result.tolerance)||any(lessThanEqual(result.tolerance,vec3(0.)))){result.rejection=1;return bsReject(result);}
+  if(!(begin>=0.&&begin<=end&&end<=1.)||isnan(weight)||isinf(weight)||weight<bsDomain.x||weight>bsDomain.y){result.rejection=1;return bsReject(result);}
   vec3 sourceMagnitude=vec3(0.);
   for(int i=0;i<BS_NODE_COUNT;i++)sourceMagnitude=max(sourceMagnitude,abs(bsSourceNode(i)));
-  vec2 whole=bsCloudRange(0.,1.);
+  vec2 whole=bsCloudRange(begin,end);
   if(whole.x>whole.y||whole.x<bsDomain.x||whole.y>bsDomain.y||any(isnan(whole))||any(isinf(whole))){result.rejection=1;return bsReject(result);}
-  float maximumWeight=max(abs(whole.x-bsWeight),abs(whole.y-bsWeight));
+  if(begin==end){result.converged=true;result.rejection=0;return result;}
+  vec3 numericalCumulative=abs(initial.cumulative)+abs(terminal.cumulative),numericalLoss=initial.loss+terminal.loss;
+  float maximumWeight=max(abs(whole.x-weight),abs(whole.y-weight));
   if(whole.x==whole.y){
-    if(whole.x==bsWeight){result.converged=true;result.rejection=0;return result;}
-    result.value=(whole.x-bsWeight)*endpoint.cumulative;
-    result.error=bsNumericalError(result.value,vec3(0.),endpoint.cumulative,sourceMagnitude,endpoint.loss,1,maximumWeight);
+    if(whole.x==weight){result.converged=true;result.rejection=0;return result;}
+    result.value=(whole.x-weight)*(terminal.cumulative-initial.cumulative);
+    result.error=bsNumericalError(result.value,vec3(0.),numericalCumulative,sourceMagnitude,numericalLoss,1,maximumWeight);
     result.converged=bsFinite(result.value)&&bsFinite(result.error)&&all(lessThanEqual(result.error,result.tolerance));
     result.rejection=result.converged?0:3;if(result.converged)return result;return bsReject(result);
   }
@@ -126,7 +138,7 @@ BsResult bsIntegrate(){
   #endif
   if(bsIntervalLimit>BS_GLOBAL_CAPACITY){result.rejection=1;return bsReject(result);}
   vec2 ranges[BS_GLOBAL_CAPACITY];vec3 values[BS_GLOBAL_CAPACITY],errors[BS_GLOBAL_CAPACITY];float priorities[BS_GLOBAL_CAPACITY],weights[BS_GLOBAL_CAPACITY];
-  int count=0;float from=0.;vec3 valueComp=vec3(0.),errorComp=vec3(0.),variationInitial=vec3(0.);
+  int count=0;float from=begin;vec3 valueComp=vec3(0.),errorComp=vec3(0.),variationInitial=vec3(0.);
   for(int i=1;i<=BS_NODE_COUNT;i++){
     float to=bsKnot(i);if(to<=from)continue;
     if(count>=bsIntervalLimit)return bsReject(result);
@@ -134,10 +146,10 @@ BsResult bsIntegrate(){
     ranges[count]=vec2(from,to);values[count]=p.value;errors[count]=p.error;weights[count]=p.weightMaximum;vec3 relative=p.error/result.tolerance;priorities[count]=max(max(relative.x,relative.y),relative.z);
     bsAdd(result.value,valueComp,p.value);bsAdd(result.error,errorComp,p.error);
     variationInitial+=bsSourceMaximum(left.source,right.source)*max(vec3(0.),right.loss-left.loss)+max(left.loss,right.loss)*abs(right.source-left.source);
-    count++;result.steps++;from=to;if(to>=1.)break;
+    count++;result.steps++;from=to;if(to>=end)break;
   }
   for(int step=0;step<BS_GLOBAL_CAPACITY;step++){
-    result.intervals=count;float weightSum=0.;for(int i=0;i<BS_GLOBAL_CAPACITY;i++){if(i>=count)break;weightSum+=weights[i];}weightSum*=1.000004;vec3 numerical=bsNumericalError(result.value,variationInitial,endpoint.cumulative,sourceMagnitude,endpoint.loss,count,weightSum);
+    result.intervals=count;float weightSum=0.;for(int i=0;i<BS_GLOBAL_CAPACITY;i++){if(i>=count)break;weightSum+=weights[i];}weightSum*=1.000004;vec3 numerical=bsNumericalError(result.value,variationInitial,numericalCumulative,sourceMagnitude,numericalLoss,count,weightSum);
     if(all(lessThanEqual(max(result.error,vec3(0.))+numerical,result.tolerance))){result.error=max(result.error,vec3(0.))+numerical;result.converged=bsFinite(result.value)&&bsFinite(result.error);result.rejection=result.converged?0:3;if(result.converged)return result;return bsReject(result);}
     if(count>=bsIntervalLimit||result.steps+2>BS_MAX_STEPS)return bsReject(result);
     int selected=0;float priority=-1.;for(int i=0;i<BS_GLOBAL_CAPACITY;i++){if(i>=count)break;if(priorities[i]>priority){priority=priorities[i];selected=i;}}
@@ -153,16 +165,17 @@ BsResult bsIntegrate(){
   }
   return bsReject(result);
   #else
-  vec2 stack[24];int top=0,cell=0;float a=0.,b=bsKnot(1),weightSum=0.;vec3 variation=vec3(0.),valueCompensation=vec3(0.),errorCompensation=vec3(0.),variationCompensation=vec3(0.);
+  vec2 stack[24];int top=0,cell=0;for(int i=0;i<BS_NODE_COUNT;i++){if(bsKnot(cell+1)>begin)break;cell++;}
+  float a=begin,b=bsKnot(cell+1),weightSum=0.;vec3 variation=vec3(0.),valueCompensation=vec3(0.),errorCompensation=vec3(0.),variationCompensation=vec3(0.);
   for(int step=0;step<BS_MAX_STEPS;step++){
     result.steps=step+1;if(result.intervals>=bsIntervalLimit)return bsReject(result);BsPoint left=bsPoint(a),right=bsPoint(b);BsPart p=bsPart(left,right);
     if(!p.valid){result.rejection=1;return bsReject(result);}
-    if(all(lessThanEqual(p.error,max(result.tolerance*.75-result.error,vec3(0.))*(b-a)/(1.-a)))){
+    if(all(lessThanEqual(p.error,max(result.tolerance*.75-result.error,vec3(0.))*(b-a)/(end-a)))){
       weightSum+=p.weightMaximum;bsAdd(result.value,valueCompensation,p.value);bsAdd(result.error,errorCompensation,p.error);bsAdd(variation,variationCompensation,bsSourceMaximum(left.source,right.source)*max(vec3(0.),right.loss-left.loss)+max(left.loss,right.loss)*abs(right.source-left.source));result.intervals++;
       if(top>0){vec2 next=stack[--top];a=next.x;b=next.y;}
       else{
-        if(b>=1.){
-          result.error+=bsNumericalError(result.value,variation,endpoint.cumulative,sourceMagnitude,endpoint.loss,result.intervals,weightSum*1.000004);
+        if(b>=end){
+          result.error+=bsNumericalError(result.value,variation,numericalCumulative,sourceMagnitude,numericalLoss,result.intervals,weightSum*1.000004);
           result.converged=bsFinite(result.value)&&bsFinite(result.error)&&all(lessThanEqual(result.error,result.tolerance));result.rejection=result.converged?0:3;if(result.converged)return result;return bsReject(result);
         }
         cell++;a=b;b=bsKnot(cell+1);

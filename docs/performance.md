@@ -5107,3 +5107,48 @@ project and the production build (8.57 s). The build emits the same 349 hashed
 JavaScript asset names as the preceding checkpoint; the helper is unimported by
 the live renderer. This verifies the absence of an ordinary-renderer code change,
 not completion of the native cache or its enabled-scene acceptance gates.
+
+### Finite cloud-field support (diagnostic only)
+
+The declared ground-map/height-fade model has a finite horizontal footprint:
+`T` equals `throughAtEye` outside either projected ground slab of half-width
+`4 * CLOUD_FIELD_SCALE_M` (1,800 m), or above the cloud-height plane. There is
+no lower plane. `CloudFieldSupport.ts` intersects these affine constraints with
+the entire visible ray, including rays starting outside and entering later.
+Invalid geometry falls back to the full path; an empty support is distinct from
+an invalid interval. CPU and GLSL routines include separate outward arithmetic
+margins. These margins are engineering bounds validated on the stated backend,
+not a universal floating-point proof or a claim about real cloud boundaries.
+
+For cumulative radiance C with C(0)=0, the exact model decomposition is
+`I = (throughAtEye - sourceWeight) * C(1) + integral_support (T-throughAtEye) dC`.
+The uniform term is retained explicitly, with its numerical error reserved
+before adaptive integration. Final tolerance still uses the original full-ray
+endpoint. Source knots retain the original parameterization; signed RGB is not
+clamped. This does not introduce a cutoff in atmospheric extinction or discard
+radiance beyond the cloud map.
+
+`BATCH_COMPACT=1 BATCH_GLOBAL=256 BATCH_CHECK=1 NATIVE_SOURCES=1 GPU_CHECK=1
+SIGNED_SOURCE=1 PATH_DISTANCE_M=20000 BATCH_TIMING=1` compares identical actual
+32-ray windows, native source atlases and error budgets. All three windows
+converge; the compact fraction is about 0.090023. Independent dense-reference
+checks pass, including `WEIGHT_SHIFT=-0.2`, which exercises a nonzero uniform
+term. The 1,071-case GPU geometry fixture contains all 213 nonempty reference
+intervals, reports 854 empty supports and falls back on both invalid inputs,
+with no WebGL errors. Four CPU tests additionally check transmission outside the
+support, entering rays, downward unbounded columns and invalid geometry.
+
+Without a uniform term, baseline/compact warm GPU medians are 1.930/1.699,
+1.811/1.677 and 1.457/1.380 ms. With the nonzero term they are 1.983/1.966,
+1.920/1.955 and 1.482/1.486 ms: the extra numerical work removes the consistent
+benefit. These are alternating 30-pair microbenchmarks, not whole-scene FPS or
+startup results. A 40 km extension fails in the existing scalar GPU atlas
+baseline before a valid comparison; no tolerance or work-limit relaxation is
+used to hide this limitation. [Results and timings](experiments/cloud-field-support-summary.json)
+retain the probes, bounds and limitation.
+
+The default GPU solver (15 cases), signed temporal controls (9 cases), 63 targeted
+unit tests and diagnostic TypeScript checks pass. The compact path remains
+opt-in in the verifier only. No live shader, camera-cache lookup or scene draw
+path imports the new support module; native cache production and enabled-scene
+quality/performance gates remain open.
