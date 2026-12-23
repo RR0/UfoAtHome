@@ -10,7 +10,7 @@ try{
  page.on('console',m=>{if(m.type()==='error'||m.text().includes('GL_INVALID')){errors.push(m.text());console.error(m.text())}})
  await page.route('**/native-source-harness',r=>r.fulfill({contentType:'text/html',body:'<body></body>'}))
  await page.goto((process.env.PROFILE_ORIGIN||'http://127.0.0.1:5173')+'/native-source-harness')
- const result=await page.evaluate(async({sourceBundle,sourceBundleTiming})=>{
+ const result=await page.evaluate(async({sourceBundle,sourceBundleTiming,kernelBundle})=>{
   const T=await import('/scripts/perf/render-test-three.mjs')
   const {AtmosphereTables}=await import('/src/render3d/AtmosphereTables.ts')
   const {AtmosphereProfile}=await import('/src/engine/atmosphere/AtmosphereProfile.ts')
@@ -67,6 +67,8 @@ try{
     current=vec4(aerialPath(ray,azimuth),1.);legacy=vec4(legacyAerialPath(ray,azimuth),1.);raw=vec4(aerialPathSource(ray,azimuth),1.);
    }`});
   const bundleRows=[],bundleVerify=sourceBundle?(await import('/scripts/perf/verify-aerial-source-bundles.mjs')).verifyAerialSourceBundles:undefined
+  const kernelVerify=kernelBundle?(await import('/scripts/perf/verify-aerial-kernel-bundles.mjs')).verifyAerialKernelBundles:undefined
+  const kernelRows=[]
   const rows=[];let previous,checks=0,negative=0
   for(const [altitude,sun,moon,sunScale=1,moonScale=.000002] of [[120,90,-60],[120,.2,20],[1500,-6,35],[120,-18,35,0,.000002],[120,-18,-25],[120,-6,-25],[120,90,35],[10000,-6,35],[120,-18,-25,0,0]]){
    tables.renderSkyViews(altitude,sun,moon);const total=tables.aerialTexture(20,33,sunScale,moonScale),rt=total.renderTarget
@@ -87,6 +89,7 @@ try{
    r.setRenderTarget(target);r.render(scene,camera)
    const expected=new Float32Array(actual.length);read(target,0,0,target.width,target.height,expected)
    for(let i=0;i<actual.length;i++){check(Number.isFinite(actual[i])&&actual[i]===expected[i]&&(i%4!==3||actual[i]===1),'Native source differs from independent shader at '+i);if(actual[i]<0)negative++;checks++}
+   if(kernelVerify)kernelRows.push({altitude,sun,moon,...await kernelVerify(T,r,source,actual)})
    if(bundleVerify)bundleRows.push({altitude,sun,moon,sunScale,moonScale,...await bundleVerify(T,r,source,actual,sourceBundleTiming)})
    scene.children[0].material=multipleMaterial;r.setRenderTarget(multipleTarget);r.render(scene,camera);scene.children[0].material=material;
    const multiple=new Float32Array(before.length);read(multipleTarget,0,0,multipleTarget.width,multipleTarget.height,multiple);
@@ -113,6 +116,21 @@ try{
    let negativeRawPathSamples=0;
    for(let i=0;i<sampled[2].length;i++)if(i%4!==3&&sampled[2][i]<0)negativeRawPathSamples++;
    rows.push({altitude,sun,moon,negativeRawPathSamples,revision:source.revision,firstCallMs,sunScale,moonScale,negativeTotalComponents,totalMinimum,decompositionChecks,maximumDecompositionBudgetRatio,nativePathChecks:513*4});previous=source
+  }
+  let kernelStress;const kernelFaults=[]
+  if(kernelVerify){
+   // Signed source with distance oscillation and a discontinuous meridian;
+   // this stresses interpolation, not a physical sky claim.
+   const values=new Float32Array(native.pathWidth*native.directPathHeight*4)
+   for(let y=0;y<native.directPathHeight;y++)for(let x=0;x<native.pathWidth;x++){
+    const node=Math.floor(y%725/145)*5+Math.floor(x/193),v=Math.sin(node*2.7)*3+(x%193<96?-.7:.7)+(y%145-72)*.001
+    values.set([v,-v,v*.2,1],(y*native.pathWidth+x)*4)
+   }
+   const texture=new T.DataTexture(values,native.pathWidth,native.directPathHeight,T.RGBAFormat,T.FloatType);texture.needsUpdate=true
+   const stress={texture,altitudeM:120}
+   kernelStress=await kernelVerify(T,r,stress,values)
+   for(const fault of [1,2,3])kernelFaults.push({fault,...await kernelVerify(T,r,stress,values,fault)})
+   texture.dispose();check(gl.getError()===gl.NO_ERROR,'Kernel bundle stress WebGL error')
   }
   const extension=gl.getExtension('EXT_disjoint_timer_query_webgl2');check(extension,'GPU timer unavailable')
   const timings=[]
@@ -178,7 +196,7 @@ try{
   check(gl.getError()===gl.NO_ERROR,'WebGL error '+gl.getError())
   const bytes=target.width*target.height*16
   tables.dispose();material.dispose();sampleMaterial.dispose();sampleTarget.dispose();multipleMaterial.dispose();multipleTarget.dispose();geometry.dispose();target.dispose();r.dispose()
-  return {bundleRows:sourceBundle?bundleRows:undefined,bundleSeamStress,bundleFaults:sourceBundle?bundleFaults:undefined,checks,negativeRawComponents:negative,bytes,rows,timings,samplingTimings}
- },{sourceBundle:process.env.SOURCE_BUNDLE==='1',sourceBundleTiming:process.env.SOURCE_BUNDLE_TIMING==='1'})
+  return {kernelRows:kernelBundle?kernelRows:undefined,kernelStress,kernelFaults:kernelBundle?kernelFaults:undefined,bundleRows:sourceBundle?bundleRows:undefined,bundleSeamStress,bundleFaults:sourceBundle?bundleFaults:undefined,checks,negativeRawComponents:negative,bytes,rows,timings,samplingTimings}
+ },{sourceBundle:process.env.SOURCE_BUNDLE==='1',sourceBundleTiming:process.env.SOURCE_BUNDLE_TIMING==='1',kernelBundle:process.env.KERNEL_BUNDLE==='1'})
  assert.deepEqual(errors,[]);console.log(JSON.stringify({...result,errors}))
 }finally{await browser.close()}

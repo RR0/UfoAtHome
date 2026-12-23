@@ -1,0 +1,4746 @@
+{
+  "status": "diagnostic only; no material or camera-cache activation",
+  "backend": "Chrome 161.0.8219.4; Apple M3 Pro; ANGLE Metal",
+  "native": [
+    {
+      "altitude": 120,
+      "sun": 90,
+      "moon": -60,
+      "cases": 29,
+      "intervals": 8,
+      "checks": 993168,
+      "canonicalChecks": 912,
+      "rejected": 160,
+      "negative": 0,
+      "maximumRatio": 0.8895649712420599,
+      "variationChecks": 30096,
+      "maximumVariationRatio": 0.9999565623861498,
+      "rows": [
+        {
+          "name": "20m/-75deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0.42208859237900276
+        },
+        {
+          "name": "20m/-5deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0.5838002248114169
+        },
+        {
+          "name": "20m/0deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0.889244192962644
+        },
+        {
+          "name": "20m/0.0001deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0.7636734766936893
+        },
+        {
+          "name": "20m/35deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0.4609733777402311
+        },
+        {
+          "name": "20m/75deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0.1766006602100685
+        },
+        {
+          "name": "1600m/-75deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0.44436571343572995
+        },
+        {
+          "name": "1600m/-5deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0.589672253805993
+        },
+        {
+          "name": "1600m/0deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0.8895649712420599
+        },
+        {
+          "name": "1600m/0.0001deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0.7509319286153291
+        },
+        {
+          "name": "1600m/35deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0.45836625628546296
+        },
+        {
+          "name": "1600m/75deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0.17638530636913738
+        },
+        {
+          "name": "20000m/-75deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0.1947063938213619
+        },
+        {
+          "name": "20000m/-5deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0.510834722518782
+        },
+        {
+          "name": "20000m/0deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0.8202706349883401
+        },
+        {
+          "name": "20000m/0.0001deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0.8447888519977648
+        },
+        {
+          "name": "20000m/35deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0.25713509070374796
+        },
+        {
+          "name": "20000m/75deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0.1294464523294419
+        },
+        {
+          "name": "saturation",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0.7563757652162096
+        },
+        {
+          "name": "zero-ray",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "invalid-height",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "invalid-order",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "negative-air",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "subnormal-air",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "nonfinite-ray",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "nonfinite-height",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "density-overflow",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "density-underflow",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "rate-overflow",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/-75deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/-5deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/0deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/0.0001deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/35deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/75deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/-75deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/-5deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/0deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/0.0001deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/35deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/75deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/-75deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/-5deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/0deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/0.0001deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/35deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/75deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "saturation",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "zero-ray",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "invalid-height",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "invalid-order",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "negative-air",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "subnormal-air",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "nonfinite-ray",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "nonfinite-height",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "density-overflow",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "density-underflow",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "rate-overflow",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        }
+      ],
+      "model": "Signed native C=S(u)*(1-exp(-tau)), continuous ray/height family; no cloud-weighted integral reuse authorized"
+    },
+    {
+      "altitude": 120,
+      "sun": 0.2,
+      "moon": 20,
+      "cases": 29,
+      "intervals": 8,
+      "checks": 993168,
+      "canonicalChecks": 912,
+      "rejected": 160,
+      "negative": 133947,
+      "maximumRatio": 0.9129251913168014,
+      "variationChecks": 30096,
+      "maximumVariationRatio": 0.9998409487315515,
+      "rows": [
+        {
+          "name": "20m/-75deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0.15090136094351891
+        },
+        {
+          "name": "20m/-5deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0.7781307044076763
+        },
+        {
+          "name": "20m/0deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0.6319320049319146
+        },
+        {
+          "name": "20m/0.0001deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0.41547699360901313
+        },
+        {
+          "name": "20m/35deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0.47051562402144964
+        },
+        {
+          "name": "20m/75deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0.12846566739296542
+        },
+        {
+          "name": "1600m/-75deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0.1666548383633425
+        },
+        {
+          "name": "1600m/-5deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0.8031739704259786
+        },
+        {
+          "name": "1600m/0deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0.6588935448804264
+        },
+        {
+          "name": "1600m/0.0001deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0.7924604553219329
+        },
+        {
+          "name": "1600m/35deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0.4585162144138082
+        },
+        {
+          "name": "1600m/75deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0.31129724543504467
+        },
+        {
+          "name": "20000m/-75deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0.1396631213760627
+        },
+        {
+          "name": "20000m/-5deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0.48952277307056313
+        },
+        {
+          "name": "20000m/0deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0.7139589724860324
+        },
+        {
+          "name": "20000m/0.0001deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0.9129251913168014
+        },
+        {
+          "name": "20000m/35deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0.2129357148355141
+        },
+        {
+          "name": "20000m/75deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0.11748011815096077
+        },
+        {
+          "name": "saturation",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0.8087242608160042
+        },
+        {
+          "name": "zero-ray",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "invalid-height",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "invalid-order",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "negative-air",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "subnormal-air",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "nonfinite-ray",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "nonfinite-height",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "density-overflow",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "density-underflow",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "rate-overflow",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/-75deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.2964370790876368
+        },
+        {
+          "name": "20m/-5deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.6502565813553547
+        },
+        {
+          "name": "20m/0deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.7752818761295465
+        },
+        {
+          "name": "20m/0.0001deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.797331103420128
+        },
+        {
+          "name": "20m/35deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.4469341203099823
+        },
+        {
+          "name": "20m/75deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.14637520873190596
+        },
+        {
+          "name": "1600m/-75deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.3094873910841974
+        },
+        {
+          "name": "1600m/-5deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.6711961007360765
+        },
+        {
+          "name": "1600m/0deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.7937389858787165
+        },
+        {
+          "name": "1600m/0.0001deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.7972130592048458
+        },
+        {
+          "name": "1600m/35deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.45589821269363334
+        },
+        {
+          "name": "1600m/75deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.15327228624905728
+        },
+        {
+          "name": "20000m/-75deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.17221075116310564
+        },
+        {
+          "name": "20000m/-5deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.3017920165692031
+        },
+        {
+          "name": "20000m/0deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.6771027638547802
+        },
+        {
+          "name": "20000m/0.0001deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.7925935572825544
+        },
+        {
+          "name": "20000m/35deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.14815791341950701
+        },
+        {
+          "name": "20000m/75deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.08947699914433326
+        },
+        {
+          "name": "saturation",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.6117992324266069
+        },
+        {
+          "name": "zero-ray",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "invalid-height",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "invalid-order",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "negative-air",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "subnormal-air",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "nonfinite-ray",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "nonfinite-height",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "density-overflow",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "density-underflow",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "rate-overflow",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        }
+      ],
+      "model": "Signed native C=S(u)*(1-exp(-tau)), continuous ray/height family; no cloud-weighted integral reuse authorized"
+    },
+    {
+      "altitude": 1500,
+      "sun": -6,
+      "moon": 35,
+      "cases": 29,
+      "intervals": 8,
+      "checks": 993168,
+      "canonicalChecks": 912,
+      "rejected": 160,
+      "negative": 0,
+      "maximumRatio": 0.8449372379531584,
+      "variationChecks": 30096,
+      "maximumVariationRatio": 0.9998975816539964,
+      "rows": [
+        {
+          "name": "20m/-75deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/-5deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/0deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/0.0001deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/35deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/75deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/-75deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/-5deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/0deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/0.0001deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/35deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/75deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/-75deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/-5deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/0deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/0.0001deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/35deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/75deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "saturation",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "zero-ray",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "invalid-height",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "invalid-order",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "negative-air",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "subnormal-air",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "nonfinite-ray",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "nonfinite-height",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "density-overflow",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "density-underflow",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "rate-overflow",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/-75deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.33219448219807163
+        },
+        {
+          "name": "20m/-5deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.6780750705255355
+        },
+        {
+          "name": "20m/0deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.80084260844643
+        },
+        {
+          "name": "20m/0.0001deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.8409595091268902
+        },
+        {
+          "name": "20m/35deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.6561227820258677
+        },
+        {
+          "name": "20m/75deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.14601236289630234
+        },
+        {
+          "name": "1600m/-75deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.4758135347955276
+        },
+        {
+          "name": "1600m/-5deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.7048475448631031
+        },
+        {
+          "name": "1600m/0deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.8197379079829086
+        },
+        {
+          "name": "1600m/0.0001deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.8449372379531584
+        },
+        {
+          "name": "1600m/35deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.6724083703154093
+        },
+        {
+          "name": "1600m/75deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.14851942464208126
+        },
+        {
+          "name": "20000m/-75deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.21500940190439533
+        },
+        {
+          "name": "20000m/-5deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.31723923968241485
+        },
+        {
+          "name": "20000m/0deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.6900583765510263
+        },
+        {
+          "name": "20000m/0.0001deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.7808673146595689
+        },
+        {
+          "name": "20000m/35deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.15613311050939782
+        },
+        {
+          "name": "20000m/75deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.06909209807957876
+        },
+        {
+          "name": "saturation",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.7346660625728894
+        },
+        {
+          "name": "zero-ray",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "invalid-height",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "invalid-order",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "negative-air",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "subnormal-air",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "nonfinite-ray",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "nonfinite-height",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "density-overflow",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "density-underflow",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "rate-overflow",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        }
+      ],
+      "model": "Signed native C=S(u)*(1-exp(-tau)), continuous ray/height family; no cloud-weighted integral reuse authorized"
+    },
+    {
+      "altitude": 120,
+      "sun": -18,
+      "moon": 35,
+      "cases": 29,
+      "intervals": 8,
+      "checks": 993168,
+      "canonicalChecks": 912,
+      "rejected": 160,
+      "negative": 0,
+      "maximumRatio": 0.8442082461556916,
+      "variationChecks": 30096,
+      "maximumVariationRatio": 0.9999368460387893,
+      "rows": [
+        {
+          "name": "20m/-75deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/-5deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/0deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/0.0001deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/35deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/75deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/-75deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/-5deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/0deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/0.0001deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/35deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/75deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/-75deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/-5deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/0deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/0.0001deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/35deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/75deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "saturation",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "zero-ray",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "invalid-height",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "invalid-order",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "negative-air",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "subnormal-air",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "nonfinite-ray",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "nonfinite-height",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "density-overflow",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "density-underflow",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "rate-overflow",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/-75deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.6990630401216484
+        },
+        {
+          "name": "20m/-5deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.6893637890239332
+        },
+        {
+          "name": "20m/0deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.8071811453881567
+        },
+        {
+          "name": "20m/0.0001deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.841679043552704
+        },
+        {
+          "name": "20m/35deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.6548032983483691
+        },
+        {
+          "name": "20m/75deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.13847668075091307
+        },
+        {
+          "name": "1600m/-75deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.67133085968786
+        },
+        {
+          "name": "1600m/-5deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.7145906761007217
+        },
+        {
+          "name": "1600m/0deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.820927410469933
+        },
+        {
+          "name": "1600m/0.0001deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.8442082461556916
+        },
+        {
+          "name": "1600m/35deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.6709747679522452
+        },
+        {
+          "name": "1600m/75deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.14104805428498512
+        },
+        {
+          "name": "20000m/-75deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.20686215149055975
+        },
+        {
+          "name": "20000m/-5deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.38407277213096486
+        },
+        {
+          "name": "20000m/0deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.6956026681187496
+        },
+        {
+          "name": "20000m/0.0001deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.8141969761552248
+        },
+        {
+          "name": "20000m/35deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.16948294963713653
+        },
+        {
+          "name": "20000m/75deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.08190172049438399
+        },
+        {
+          "name": "saturation",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.5978990484194544
+        },
+        {
+          "name": "zero-ray",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "invalid-height",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "invalid-order",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "negative-air",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "subnormal-air",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "nonfinite-ray",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "nonfinite-height",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "density-overflow",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "density-underflow",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "rate-overflow",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        }
+      ],
+      "model": "Signed native C=S(u)*(1-exp(-tau)), continuous ray/height family; no cloud-weighted integral reuse authorized"
+    },
+    {
+      "altitude": 120,
+      "sun": -18,
+      "moon": -25,
+      "cases": 29,
+      "intervals": 8,
+      "checks": 993168,
+      "canonicalChecks": 912,
+      "rejected": 160,
+      "negative": 0,
+      "maximumRatio": 0,
+      "variationChecks": 30096,
+      "maximumVariationRatio": 0,
+      "rows": [
+        {
+          "name": "20m/-75deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/-5deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/0deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/0.0001deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/35deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/75deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/-75deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/-5deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/0deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/0.0001deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/35deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/75deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/-75deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/-5deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/0deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/0.0001deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/35deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/75deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "saturation",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "zero-ray",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "invalid-height",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "invalid-order",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "negative-air",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "subnormal-air",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "nonfinite-ray",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "nonfinite-height",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "density-overflow",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "density-underflow",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "rate-overflow",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/-75deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/-5deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/0deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/0.0001deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/35deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/75deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/-75deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/-5deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/0deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/0.0001deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/35deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/75deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/-75deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/-5deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/0deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/0.0001deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/35deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/75deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "saturation",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "zero-ray",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "invalid-height",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "invalid-order",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "negative-air",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "subnormal-air",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "nonfinite-ray",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "nonfinite-height",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "density-overflow",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "density-underflow",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "rate-overflow",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        }
+      ],
+      "model": "Signed native C=S(u)*(1-exp(-tau)), continuous ray/height family; no cloud-weighted integral reuse authorized"
+    },
+    {
+      "altitude": 120,
+      "sun": -6,
+      "moon": -25,
+      "cases": 29,
+      "intervals": 8,
+      "checks": 993168,
+      "canonicalChecks": 912,
+      "rejected": 160,
+      "negative": 0,
+      "maximumRatio": 0,
+      "variationChecks": 30096,
+      "maximumVariationRatio": 0,
+      "rows": [
+        {
+          "name": "20m/-75deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/-5deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/0deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/0.0001deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/35deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/75deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/-75deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/-5deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/0deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/0.0001deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/35deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/75deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/-75deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/-5deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/0deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/0.0001deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/35deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/75deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "saturation",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "zero-ray",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "invalid-height",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "invalid-order",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "negative-air",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "subnormal-air",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "nonfinite-ray",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "nonfinite-height",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "density-overflow",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "density-underflow",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "rate-overflow",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/-75deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/-5deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/0deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/0.0001deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/35deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/75deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/-75deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/-5deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/0deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/0.0001deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/35deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/75deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/-75deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/-5deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/0deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/0.0001deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/35deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/75deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "saturation",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "zero-ray",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "invalid-height",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "invalid-order",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "negative-air",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "subnormal-air",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "nonfinite-ray",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "nonfinite-height",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "density-overflow",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "density-underflow",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "rate-overflow",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        }
+      ],
+      "model": "Signed native C=S(u)*(1-exp(-tau)), continuous ray/height family; no cloud-weighted integral reuse authorized"
+    },
+    {
+      "altitude": 120,
+      "sun": 90,
+      "moon": 35,
+      "cases": 29,
+      "intervals": 8,
+      "checks": 993168,
+      "canonicalChecks": 912,
+      "rejected": 160,
+      "negative": 0,
+      "maximumRatio": 0.8895648941714533,
+      "variationChecks": 30096,
+      "maximumVariationRatio": 0.9999565623861498,
+      "rows": [
+        {
+          "name": "20m/-75deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0.42215632941630704
+        },
+        {
+          "name": "20m/-5deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0.5838001699055727
+        },
+        {
+          "name": "20m/0deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0.8892443033000234
+        },
+        {
+          "name": "20m/0.0001deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0.7633913625721286
+        },
+        {
+          "name": "20m/35deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0.4609733777402311
+        },
+        {
+          "name": "20m/75deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0.17660064867467856
+        },
+        {
+          "name": "1600m/-75deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0.44461064251846044
+        },
+        {
+          "name": "1600m/-5deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0.589963625293864
+        },
+        {
+          "name": "1600m/0deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0.8895648941714533
+        },
+        {
+          "name": "1600m/0.0001deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0.7509319286153291
+        },
+        {
+          "name": "1600m/35deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0.4578608485518
+        },
+        {
+          "name": "1600m/75deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0.1763921937352435
+        },
+        {
+          "name": "20000m/-75deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0.19478725641138525
+        },
+        {
+          "name": "20000m/-5deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0.510834722518782
+        },
+        {
+          "name": "20000m/0deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0.8202706349883401
+        },
+        {
+          "name": "20000m/0.0001deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0.8447890092998297
+        },
+        {
+          "name": "20000m/35deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0.25713509070374796
+        },
+        {
+          "name": "20000m/75deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0.13024070145604238
+        },
+        {
+          "name": "saturation",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0.7563757652162096
+        },
+        {
+          "name": "zero-ray",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "invalid-height",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "invalid-order",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "negative-air",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "subnormal-air",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "nonfinite-ray",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "nonfinite-height",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "density-overflow",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "density-underflow",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "rate-overflow",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/-75deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.6990630401216484
+        },
+        {
+          "name": "20m/-5deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.6893637890239332
+        },
+        {
+          "name": "20m/0deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.8071811453881567
+        },
+        {
+          "name": "20m/0.0001deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.841679043552704
+        },
+        {
+          "name": "20m/35deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.6548032983483691
+        },
+        {
+          "name": "20m/75deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.13847668075091307
+        },
+        {
+          "name": "1600m/-75deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.67133085968786
+        },
+        {
+          "name": "1600m/-5deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.7145906761007217
+        },
+        {
+          "name": "1600m/0deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.820927410469933
+        },
+        {
+          "name": "1600m/0.0001deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.8442082461556916
+        },
+        {
+          "name": "1600m/35deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.6709747679522452
+        },
+        {
+          "name": "1600m/75deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.14104805428498512
+        },
+        {
+          "name": "20000m/-75deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.20686215149055975
+        },
+        {
+          "name": "20000m/-5deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.38407277213096486
+        },
+        {
+          "name": "20000m/0deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.6956026681187496
+        },
+        {
+          "name": "20000m/0.0001deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.8141969761552248
+        },
+        {
+          "name": "20000m/35deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.16948294963713653
+        },
+        {
+          "name": "20000m/75deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.08190172049438399
+        },
+        {
+          "name": "saturation",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.5978990484194544
+        },
+        {
+          "name": "zero-ray",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "invalid-height",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "invalid-order",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "negative-air",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "subnormal-air",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "nonfinite-ray",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "nonfinite-height",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "density-overflow",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "density-underflow",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "rate-overflow",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        }
+      ],
+      "model": "Signed native C=S(u)*(1-exp(-tau)), continuous ray/height family; no cloud-weighted integral reuse authorized"
+    },
+    {
+      "altitude": 10000,
+      "sun": -6,
+      "moon": 35,
+      "cases": 29,
+      "intervals": 8,
+      "checks": 993168,
+      "canonicalChecks": 912,
+      "rejected": 160,
+      "negative": 0,
+      "maximumRatio": 0.6259347221225707,
+      "variationChecks": 30096,
+      "maximumVariationRatio": 0.9999209979999591,
+      "rows": [
+        {
+          "name": "20m/-75deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/-5deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/0deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/0.0001deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/35deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/75deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/-75deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/-5deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/0deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/0.0001deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/35deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/75deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/-75deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/-5deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/0deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/0.0001deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/35deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/75deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "saturation",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "zero-ray",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "invalid-height",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "invalid-order",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "negative-air",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "subnormal-air",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "nonfinite-ray",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "nonfinite-height",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "density-overflow",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "density-underflow",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "rate-overflow",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/-75deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.19852249197193708
+        },
+        {
+          "name": "20m/-5deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.44865667802906145
+        },
+        {
+          "name": "20m/0deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.5647902291718174
+        },
+        {
+          "name": "20m/0.0001deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.591450995912063
+        },
+        {
+          "name": "20m/35deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.41822573327984564
+        },
+        {
+          "name": "20m/75deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.20851156651730632
+        },
+        {
+          "name": "1600m/-75deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.2057803551262778
+        },
+        {
+          "name": "1600m/-5deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.4970683301459157
+        },
+        {
+          "name": "1600m/0deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.6074590037629849
+        },
+        {
+          "name": "1600m/0.0001deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.6259347221225707
+        },
+        {
+          "name": "1600m/35deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.45224898150509224
+        },
+        {
+          "name": "1600m/75deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.21747025696646569
+        },
+        {
+          "name": "20000m/-75deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.05350167993107627
+        },
+        {
+          "name": "20000m/-5deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.09367276398932639
+        },
+        {
+          "name": "20000m/0deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.24873106265806277
+        },
+        {
+          "name": "20000m/0.0001deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.3126500802879651
+        },
+        {
+          "name": "20000m/35deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.04351027677145526
+        },
+        {
+          "name": "20000m/75deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.043064652616324146
+        },
+        {
+          "name": "saturation",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0.394807759273324
+        },
+        {
+          "name": "zero-ray",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "invalid-height",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "invalid-order",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "negative-air",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "subnormal-air",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "nonfinite-ray",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "nonfinite-height",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "density-overflow",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "density-underflow",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "rate-overflow",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        }
+      ],
+      "model": "Signed native C=S(u)*(1-exp(-tau)), continuous ray/height family; no cloud-weighted integral reuse authorized"
+    },
+    {
+      "altitude": 120,
+      "sun": -18,
+      "moon": -25,
+      "cases": 29,
+      "intervals": 8,
+      "checks": 993168,
+      "canonicalChecks": 912,
+      "rejected": 160,
+      "negative": 0,
+      "maximumRatio": 0,
+      "variationChecks": 30096,
+      "maximumVariationRatio": 0,
+      "rows": [
+        {
+          "name": "20m/-75deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/-5deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/0deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/0.0001deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/35deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/75deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/-75deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/-5deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/0deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/0.0001deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/35deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/75deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/-75deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/-5deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/0deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/0.0001deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/35deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/75deg",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "saturation",
+          "layer": 0,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "zero-ray",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "invalid-height",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "invalid-order",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "negative-air",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "subnormal-air",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "nonfinite-ray",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "nonfinite-height",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "density-overflow",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "density-underflow",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "rate-overflow",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/-75deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/-5deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/0deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/0.0001deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/35deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/75deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/-75deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/-5deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/0deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/0.0001deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/35deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/75deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/-75deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/-5deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/0deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/0.0001deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/35deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/75deg",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "saturation",
+          "layer": 1,
+          "valid": true,
+          "maximumRatio": 0
+        },
+        {
+          "name": "zero-ray",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "invalid-height",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "invalid-order",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "negative-air",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "subnormal-air",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "nonfinite-ray",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "nonfinite-height",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "density-overflow",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "density-underflow",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "rate-overflow",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        }
+      ],
+      "model": "Signed native C=S(u)*(1-exp(-tau)), continuous ray/height family; no cloud-weighted integral reuse authorized"
+    }
+  ],
+  "syntheticStress": {
+    "cases": 29,
+    "intervals": 8,
+    "checks": 993168,
+    "canonicalChecks": 912,
+    "rejected": 160,
+    "negative": 451441,
+    "maximumRatio": 0.9999338745657568,
+    "variationChecks": 30096,
+    "maximumVariationRatio": 0.9572520548123241,
+    "rows": [
+      {
+        "name": "20m/-75deg",
+        "layer": 0,
+        "valid": true,
+        "maximumRatio": 0.5089878217944794
+      },
+      {
+        "name": "20m/-5deg",
+        "layer": 0,
+        "valid": true,
+        "maximumRatio": 0.7858530138162155
+      },
+      {
+        "name": "20m/0deg",
+        "layer": 0,
+        "valid": true,
+        "maximumRatio": 0.9999049498667896
+      },
+      {
+        "name": "20m/0.0001deg",
+        "layer": 0,
+        "valid": true,
+        "maximumRatio": 0.9384778235345387
+      },
+      {
+        "name": "20m/35deg",
+        "layer": 0,
+        "valid": true,
+        "maximumRatio": 0.6592337469415674
+      },
+      {
+        "name": "20m/75deg",
+        "layer": 0,
+        "valid": true,
+        "maximumRatio": 0.6280520027516057
+      },
+      {
+        "name": "1600m/-75deg",
+        "layer": 0,
+        "valid": true,
+        "maximumRatio": 0.4955438394303202
+      },
+      {
+        "name": "1600m/-5deg",
+        "layer": 0,
+        "valid": true,
+        "maximumRatio": 0.7746944814958407
+      },
+      {
+        "name": "1600m/0deg",
+        "layer": 0,
+        "valid": true,
+        "maximumRatio": 0.9998800279217964
+      },
+      {
+        "name": "1600m/0.0001deg",
+        "layer": 0,
+        "valid": true,
+        "maximumRatio": 0.9098072307096048
+      },
+      {
+        "name": "1600m/35deg",
+        "layer": 0,
+        "valid": true,
+        "maximumRatio": 0.49065826469495355
+      },
+      {
+        "name": "1600m/75deg",
+        "layer": 0,
+        "valid": true,
+        "maximumRatio": 0.4465809818458266
+      },
+      {
+        "name": "20000m/-75deg",
+        "layer": 0,
+        "valid": true,
+        "maximumRatio": 0.14968706652015587
+      },
+      {
+        "name": "20000m/-5deg",
+        "layer": 0,
+        "valid": true,
+        "maximumRatio": 0.49954030521339754
+      },
+      {
+        "name": "20000m/0deg",
+        "layer": 0,
+        "valid": true,
+        "maximumRatio": 0.9999338745657568
+      },
+      {
+        "name": "20000m/0.0001deg",
+        "layer": 0,
+        "valid": true,
+        "maximumRatio": 0.8570052500533057
+      },
+      {
+        "name": "20000m/35deg",
+        "layer": 0,
+        "valid": true,
+        "maximumRatio": 0.12229700900985652
+      },
+      {
+        "name": "20000m/75deg",
+        "layer": 0,
+        "valid": true,
+        "maximumRatio": 0.10812871528625134
+      },
+      {
+        "name": "saturation",
+        "layer": 0,
+        "valid": true,
+        "maximumRatio": 0.4941547710030915
+      },
+      {
+        "name": "zero-ray",
+        "layer": 0,
+        "valid": false,
+        "maximumRatio": 0
+      },
+      {
+        "name": "invalid-height",
+        "layer": 0,
+        "valid": false,
+        "maximumRatio": 0
+      },
+      {
+        "name": "invalid-order",
+        "layer": 0,
+        "valid": false,
+        "maximumRatio": 0
+      },
+      {
+        "name": "negative-air",
+        "layer": 0,
+        "valid": false,
+        "maximumRatio": 0
+      },
+      {
+        "name": "subnormal-air",
+        "layer": 0,
+        "valid": false,
+        "maximumRatio": 0
+      },
+      {
+        "name": "nonfinite-ray",
+        "layer": 0,
+        "valid": false,
+        "maximumRatio": 0
+      },
+      {
+        "name": "nonfinite-height",
+        "layer": 0,
+        "valid": false,
+        "maximumRatio": 0
+      },
+      {
+        "name": "density-overflow",
+        "layer": 0,
+        "valid": false,
+        "maximumRatio": 0
+      },
+      {
+        "name": "density-underflow",
+        "layer": 0,
+        "valid": false,
+        "maximumRatio": 0
+      },
+      {
+        "name": "rate-overflow",
+        "layer": 0,
+        "valid": false,
+        "maximumRatio": 0
+      },
+      {
+        "name": "20m/-75deg",
+        "layer": 1,
+        "valid": true,
+        "maximumRatio": 0.5089878217944794
+      },
+      {
+        "name": "20m/-5deg",
+        "layer": 1,
+        "valid": true,
+        "maximumRatio": 0.7858530138162155
+      },
+      {
+        "name": "20m/0deg",
+        "layer": 1,
+        "valid": true,
+        "maximumRatio": 0.9999049498667896
+      },
+      {
+        "name": "20m/0.0001deg",
+        "layer": 1,
+        "valid": true,
+        "maximumRatio": 0.9384778235345387
+      },
+      {
+        "name": "20m/35deg",
+        "layer": 1,
+        "valid": true,
+        "maximumRatio": 0.5828378747952393
+      },
+      {
+        "name": "20m/75deg",
+        "layer": 1,
+        "valid": true,
+        "maximumRatio": 0.6280520027516057
+      },
+      {
+        "name": "1600m/-75deg",
+        "layer": 1,
+        "valid": true,
+        "maximumRatio": 0.4955438394303202
+      },
+      {
+        "name": "1600m/-5deg",
+        "layer": 1,
+        "valid": true,
+        "maximumRatio": 0.7746944814958407
+      },
+      {
+        "name": "1600m/0deg",
+        "layer": 1,
+        "valid": true,
+        "maximumRatio": 0.9998800279217964
+      },
+      {
+        "name": "1600m/0.0001deg",
+        "layer": 1,
+        "valid": true,
+        "maximumRatio": 0.9098072307096048
+      },
+      {
+        "name": "1600m/35deg",
+        "layer": 1,
+        "valid": true,
+        "maximumRatio": 0.49065826469495355
+      },
+      {
+        "name": "1600m/75deg",
+        "layer": 1,
+        "valid": true,
+        "maximumRatio": 0.4465809818458266
+      },
+      {
+        "name": "20000m/-75deg",
+        "layer": 1,
+        "valid": true,
+        "maximumRatio": 0.14968706652015587
+      },
+      {
+        "name": "20000m/-5deg",
+        "layer": 1,
+        "valid": true,
+        "maximumRatio": 0.49954030521339754
+      },
+      {
+        "name": "20000m/0deg",
+        "layer": 1,
+        "valid": true,
+        "maximumRatio": 0.9999338745657568
+      },
+      {
+        "name": "20000m/0.0001deg",
+        "layer": 1,
+        "valid": true,
+        "maximumRatio": 0.8570052500533057
+      },
+      {
+        "name": "20000m/35deg",
+        "layer": 1,
+        "valid": true,
+        "maximumRatio": 0.12229700900985652
+      },
+      {
+        "name": "20000m/75deg",
+        "layer": 1,
+        "valid": true,
+        "maximumRatio": 0.10812871528625134
+      },
+      {
+        "name": "saturation",
+        "layer": 1,
+        "valid": true,
+        "maximumRatio": 0.4941547710030915
+      },
+      {
+        "name": "zero-ray",
+        "layer": 1,
+        "valid": false,
+        "maximumRatio": 0
+      },
+      {
+        "name": "invalid-height",
+        "layer": 1,
+        "valid": false,
+        "maximumRatio": 0
+      },
+      {
+        "name": "invalid-order",
+        "layer": 1,
+        "valid": false,
+        "maximumRatio": 0
+      },
+      {
+        "name": "negative-air",
+        "layer": 1,
+        "valid": false,
+        "maximumRatio": 0
+      },
+      {
+        "name": "subnormal-air",
+        "layer": 1,
+        "valid": false,
+        "maximumRatio": 0
+      },
+      {
+        "name": "nonfinite-ray",
+        "layer": 1,
+        "valid": false,
+        "maximumRatio": 0
+      },
+      {
+        "name": "nonfinite-height",
+        "layer": 1,
+        "valid": false,
+        "maximumRatio": 0
+      },
+      {
+        "name": "density-overflow",
+        "layer": 1,
+        "valid": false,
+        "maximumRatio": 0
+      },
+      {
+        "name": "density-underflow",
+        "layer": 1,
+        "valid": false,
+        "maximumRatio": 0
+      },
+      {
+        "name": "rate-overflow",
+        "layer": 1,
+        "valid": false,
+        "maximumRatio": 0
+      }
+    ],
+    "model": "Signed native C=S(u)*(1-exp(-tau)), continuous ray/height family; no cloud-weighted integral reuse authorized"
+  },
+  "faults": [
+    {
+      "fault": 1,
+      "cases": 29,
+      "intervals": 8,
+      "checks": 0,
+      "canonicalChecks": 0,
+      "rejected": 464,
+      "negative": 0,
+      "maximumRatio": 0,
+      "variationChecks": 0,
+      "maximumVariationRatio": 0,
+      "rows": [
+        {
+          "name": "20m/-75deg",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/-5deg",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/0deg",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/0.0001deg",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/35deg",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/75deg",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/-75deg",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/-5deg",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/0deg",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/0.0001deg",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/35deg",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/75deg",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/-75deg",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/-5deg",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/0deg",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/0.0001deg",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/35deg",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/75deg",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "saturation",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "zero-ray",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "invalid-height",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "invalid-order",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "negative-air",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "subnormal-air",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "nonfinite-ray",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "nonfinite-height",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "density-overflow",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "density-underflow",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "rate-overflow",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/-75deg",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/-5deg",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/0deg",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/0.0001deg",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/35deg",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/75deg",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/-75deg",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/-5deg",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/0deg",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/0.0001deg",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/35deg",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/75deg",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/-75deg",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/-5deg",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/0deg",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/0.0001deg",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/35deg",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/75deg",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "saturation",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "zero-ray",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "invalid-height",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "invalid-order",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "negative-air",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "subnormal-air",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "nonfinite-ray",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "nonfinite-height",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "density-overflow",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "density-underflow",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "rate-overflow",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        }
+      ],
+      "model": "Signed native C=S(u)*(1-exp(-tau)), continuous ray/height family; no cloud-weighted integral reuse authorized"
+    },
+    {
+      "fault": 2,
+      "cases": 29,
+      "intervals": 8,
+      "checks": 0,
+      "canonicalChecks": 0,
+      "rejected": 464,
+      "negative": 0,
+      "maximumRatio": 0,
+      "variationChecks": 0,
+      "maximumVariationRatio": 0,
+      "rows": [
+        {
+          "name": "20m/-75deg",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/-5deg",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/0deg",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/0.0001deg",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/35deg",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/75deg",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/-75deg",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/-5deg",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/0deg",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/0.0001deg",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/35deg",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/75deg",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/-75deg",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/-5deg",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/0deg",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/0.0001deg",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/35deg",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/75deg",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "saturation",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "zero-ray",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "invalid-height",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "invalid-order",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "negative-air",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "subnormal-air",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "nonfinite-ray",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "nonfinite-height",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "density-overflow",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "density-underflow",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "rate-overflow",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/-75deg",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/-5deg",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/0deg",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/0.0001deg",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/35deg",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/75deg",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/-75deg",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/-5deg",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/0deg",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/0.0001deg",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/35deg",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/75deg",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/-75deg",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/-5deg",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/0deg",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/0.0001deg",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/35deg",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/75deg",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "saturation",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "zero-ray",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "invalid-height",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "invalid-order",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "negative-air",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "subnormal-air",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "nonfinite-ray",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "nonfinite-height",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "density-overflow",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "density-underflow",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "rate-overflow",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        }
+      ],
+      "model": "Signed native C=S(u)*(1-exp(-tau)), continuous ray/height family; no cloud-weighted integral reuse authorized"
+    },
+    {
+      "fault": 3,
+      "cases": 29,
+      "intervals": 8,
+      "checks": 0,
+      "canonicalChecks": 0,
+      "rejected": 464,
+      "negative": 0,
+      "maximumRatio": 0,
+      "variationChecks": 0,
+      "maximumVariationRatio": 0,
+      "rows": [
+        {
+          "name": "20m/-75deg",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/-5deg",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/0deg",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/0.0001deg",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/35deg",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/75deg",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/-75deg",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/-5deg",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/0deg",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/0.0001deg",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/35deg",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/75deg",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/-75deg",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/-5deg",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/0deg",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/0.0001deg",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/35deg",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/75deg",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "saturation",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "zero-ray",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "invalid-height",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "invalid-order",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "negative-air",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "subnormal-air",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "nonfinite-ray",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "nonfinite-height",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "density-overflow",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "density-underflow",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "rate-overflow",
+          "layer": 0,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/-75deg",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/-5deg",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/0deg",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/0.0001deg",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/35deg",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20m/75deg",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/-75deg",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/-5deg",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/0deg",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/0.0001deg",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/35deg",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "1600m/75deg",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/-75deg",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/-5deg",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/0deg",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/0.0001deg",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/35deg",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "20000m/75deg",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "saturation",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "zero-ray",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "invalid-height",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "invalid-order",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "negative-air",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "subnormal-air",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "nonfinite-ray",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "nonfinite-height",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "density-overflow",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "density-underflow",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        },
+        {
+          "name": "rate-overflow",
+          "layer": 1,
+          "valid": false,
+          "maximumRatio": 0
+        }
+      ],
+      "model": "Signed native C=S(u)*(1-exp(-tau)), continuous ray/height family; no cloud-weighted integral reuse authorized"
+    }
+  ],
+  "errors": [],
+  "validationScope": "Analytical continuous domains; independent Float64 sample checks and sampled total-variation lower sums validate engineering margins on this backend, not a proof for every GPU. No full cloud-weighted integral reuse is authorized."
+}

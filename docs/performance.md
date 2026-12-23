@@ -5152,3 +5152,64 @@ unit tests and diagnostic TypeScript checks pass. The compact path remains
 opt-in in the verifier only. No live shader, camera-cache lookup or scene draw
 path imports the new support module; native cache production and enabled-scene
 quality/performance gates remain open.
+
+### Continuous native transport-kernel bounds (diagnostic only)
+
+`AerialKernelBounds.ts` joins the native signed source-node enclosures to the
+altitude-dependent extinction kernel. Its domain contains a continuous ray box
+and an independent observer-height interval, with fixed medium coefficients,
+atlas altitude and source epoch. It encloses `C(ray,t)-C(canonical,t)` over any
+supplied time interval; it does not infer a family bound from sampled rays.
+The source values and radii share the unexposed native atlas units. All signed
+components are retained. The producer must prepare and consume the same
+immutable kernel/source snapshot.
+
+For each exponential density term with scale height H, pairing the same path
+parameter s gives a density-rate log-ratio bounded by
+`abs(log(Dnew/Dold)) + abs(deltaHeight)/H + abs(deltaRise)*b/H` for `0 <= s <= b`.
+Positivity then bounds the optical-depth difference by the old depth times
+`expm1(logBound)`. The attenuation difference is bounded with the minimum optical
+depth over the family. Source uncertainty, source-cell slope envelopes and drift
+of the nonlinear distance parameter complete the cumulative-radiance enclosure.
+The parameter derivative is bounded away from saturation; a square-root modulus
+handles the saturation boundary. The separate total-variation bound uses
+`TV(S*L) <= max(abs(S)) * (L(b)-L(a)) + L(b) * TV(S)` with monotone loss L, and
+integrates every overlapping source-cell slope envelope. Small `expm1`, `log1p`
+and loss evaluations avoid subtractive cancellation.
+
+Invalid order, nonfinite geometry/source nodes/radii, negative or subnormal
+medium coefficients, zero-distance domains, unsafe density exponents and
+full-path rate overflow fail closed. The supported metric norm is between
+`2^-60` and `2^60`; path heights must keep both density exponents in [-80,80].
+Returned invalid bounds are finite and deliberately unusable. Float32 pads,
+including source/parameter arithmetic and tiny optical-depth allowances, remain
+engineering margins requiring validation per backend, not universal GPU proofs.
+
+`KERNEL_BUNDLE=1 node scripts/perf/native-aerial-sources.mjs` verifies 29 domains,
+eight time intervals, two source layers and nine native lighting poses. Valid
+families cover 20 m, 1.6 km and 20 km paths, varying elevation, height offsets,
+a meridian crossing and the 65,536 m source-parameter saturation. Independent
+Float64 interpolation/density evaluations perform 8,938,512 component checks,
+8,208 GPU-canonical comparisons and 270,864 sampled total-variation checks.
+Largest native error/bound ratio is 0.912926; the sampled variation/bound ratio
+is 0.999957. These lower sums check the variation bound without constituting an
+exhaustive computation of continuous total variation.
+
+A separate signed synthetic atlas has strongly oscillating distance nodes and
+a discontinuous meridian. It passes another 993,168 component checks and 30,096
+sampled variation checks (largest ratios 0.999934 and 0.957253). Negative source
+radii, a NaN source node and an infinite radius each reject all 464 interval
+queries, including the nominally valid geometries. Combining `KERNEL_BUNDLE=1`
+with `SOURCE_BUNDLE=1` also passes the existing source/meridian/fault controls.
+[Results](experiments/aerial-kernel-bounds-summary.json) retain the per-domain
+checks and fault outcomes. Readbacks and test textures belong to the verifier;
+the helper owns no GPU allocation and performs no CPU readbacks.
+
+This completes a kernel bound, not a cloud-weighted path-integral certificate.
+Bounding cloud-path displacement, combining inherited quadrature error and
+source/field epochs, producing native cache records and testing enabled scenes
+remain required. No material or cache lookup enables this helper. The 63 targeted
+unit tests, diagnostic TypeScript checks and production build (9.41 s) pass.
+The same 349 hashed JavaScript asset names are emitted as the preceding
+checkpoint. This confirms unchanged ordinary renderer code, not an enabled-cache
+quality/performance improvement or an unmeasured speedup from this verifier.
