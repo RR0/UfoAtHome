@@ -1,0 +1,182 @@
+{
+  "checks": 16791000,
+  "negativeRawComponents": 524233,
+  "bytes": 22388000,
+  "rows": [
+    {
+      "altitude": 120,
+      "sun": 90,
+      "moon": -60,
+      "revision": 1,
+      "firstCallMs": 2.399999976158142
+    },
+    {
+      "altitude": 120,
+      "sun": 0.2,
+      "moon": 20,
+      "revision": 2,
+      "firstCallMs": 0.09999996423721313
+    },
+    {
+      "altitude": 1500,
+      "sun": -6,
+      "moon": 35,
+      "revision": 3,
+      "firstCallMs": 0.10000002384185791
+    }
+  ],
+  "timings": [
+    {
+      "native": 0.647791,
+      "reference": 0.548208
+    },
+    {
+      "reference": 1.225458,
+      "native": 0.284708
+    },
+    {
+      "native": 2.647416,
+      "reference": 0.931125
+    },
+    {
+      "reference": 1.672249,
+      "native": 1.5005
+    },
+    {
+      "native": 1.182708,
+      "reference": 1.565374
+    },
+    {
+      "reference": 1.719541,
+      "native": 0.513249
+    },
+    {
+      "native": 0.78375,
+      "reference": 0.567958
+    },
+    {
+      "reference": 1.679875,
+      "native": 0.38875
+    },
+    {
+      "native": 1.632166,
+      "reference": 1.020833
+    },
+    {
+      "reference": 0.868333,
+      "native": 1.622624
+    },
+    {
+      "native": 1.223375,
+      "reference": 0.632999
+    },
+    {
+      "reference": 0.929708,
+      "native": 0.651874
+    },
+    {
+      "native": 0.855541,
+      "reference": 0.6435
+    },
+    {
+      "reference": 3.664833,
+      "native": 0.607374
+    },
+    {
+      "native": 1.176875,
+      "reference": 1.004708
+    },
+    {
+      "reference": 1.660791,
+      "native": 0.505833
+    },
+    {
+      "native": 1.185791,
+      "reference": 1.01325
+    },
+    {
+      "reference": 1.77475,
+      "native": 0.631749
+    },
+    {
+      "native": 2.722833,
+      "reference": 1.021375
+    },
+    {
+      "reference": 1.644625,
+      "native": 0.639375
+    },
+    {
+      "native": 1.182875,
+      "reference": 1.004708
+    },
+    {
+      "reference": 1.680166,
+      "native": 0.590124
+    },
+    {
+      "native": 0.969375,
+      "reference": 1.431666
+    },
+    {
+      "reference": 1.687458,
+      "native": 0.416583
+    },
+    {
+      "native": 1.198249,
+      "reference": 2.667124
+    },
+    {
+      "reference": 1.674583,
+      "native": 0.664375
+    },
+    {
+      "native": 1.180083,
+      "reference": 1.109958
+    },
+    {
+      "reference": 1.668916,
+      "native": 0.622749
+    },
+    {
+      "native": 1.183249,
+      "reference": 1.004541
+    },
+    {
+      "reference": 1.600874,
+      "native": 1.822374
+    }
+  ],
+  "errors": [],
+  "status": "Lazy native source provider; no atmospheric cache enabled in playback",
+  "statistics": {
+    "native": {
+      "medianMs": 0.912458,
+      "p95Ms": 2.647416
+    },
+    "reference": {
+      "medianMs": 1.328562,
+      "p95Ms": 2.667124
+    }
+  },
+  "physical": {
+    "guards": 7,
+    "rows": [
+      {
+        "north": 0,
+        "anchorSolves": 32,
+        "variationChecks": 1024
+      },
+      {
+        "north": 400,
+        "anchorSolves": 40,
+        "variationChecks": 1024
+      },
+      {
+        "north": 800,
+        "anchorSolves": 32,
+        "variationChecks": 1024
+      }
+    ]
+  }
+}

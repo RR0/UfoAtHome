@@ -13,6 +13,20 @@ export interface AerialVolume {
   residual?: Float32Array
 }
 
+/** Live GPU source data, before exposure/cloud weighting or RGB clamping.
+ * The two vertical layers hold Sun-direct and Moon-direct radiance per RGB loss.
+ * A revision identifies current contents; retaining this handle does NOT retain
+ * old pixels when the owning tables redraw. Copy before keeping temporal data. */
+export interface AerialDirectSources {
+  readonly texture: Texture
+  readonly revision: number
+  readonly altitudeM: number
+  readonly sunAzimuthRad: number
+  readonly moonAzimuthRad: number
+  readonly sunScale: number
+  readonly moonScale: number
+}
+
 // Distance × sin(elevation) × cos(relative azimuth). Separate the phase
 // functions, constant along a ray to a distant source. Only the slow change
 // of the local solar zenith with Earth curvature then needs azimuth samples.
@@ -126,6 +140,39 @@ export const pathFragment = `
     vec3 sun = source(uv, mu, uSourceMu.x, cos(azimuth - uSunMoon.x));
     vec3 moon = source(uv + vec2(0.0, 0.5), mu, uSourceMu.y, cos(azimuth - uSunMoon.y));
     outColor = vec4(uSunMoon.z * sun + uSunMoon.w * moon, 1.0);
+  }
+`
+
+/** Optional source-only companion to the ordinary total-radiance atlas.
+ * It uses the same spectral terms/phase/angular/distance interpolation. Signed
+ * RGB remains raw: clamping individual components is not a linear decomposition
+ * of the total after its clamp. No multiple-scattering term enters these layers. */
+export const directPathHeight = pathHeight * 2
+export const directPathFragment = `
+  uniform sampler2D uTerms;
+  uniform vec2 uSourceMu;
+  uniform vec4 uSunMoon;
+  out vec4 outColor;
+  vec3 radiance(vec2 uv, float c) {
+    return textureLod(uTerms, uv, 0.0).rgb * rayleighPhase(c)
+      + textureLod(uTerms, uv + vec2(1.0/3.0, 0.0), 0.0).rgb * aerosolPhase(c);
+  }
+  vec3 source(vec2 uv, float mu, float sun, float x) {
+    float c = clamp(mu * sun + x * sqrt(max(0.0, (1.0 - mu*mu) * (1.0 - sun*sun))), -1.0, 1.0);
+    return mix(radiance(uv, c), radiance(uv + vec2(0.0, sign(x)/6.0), c), abs(x));
+  }
+  void main() {
+    int col = int(gl_FragCoord.x), row = int(gl_FragCoord.y);
+    int layer = row / ${pathHeight};
+    row = row % ${pathHeight};
+    int tile = (col / ${directions}) + (row / ${angles}) * ${tiles};
+    float azimuth = 2.0 * PI * float(col % ${directions}) / ${directions-1}.0;
+    float h = float(row % ${angles}) / ${(angles-1)/2}.0 - 1.0;
+    float mu = sin(0.5 * PI * h * abs(h));
+    float y = (1.0 + sign(mu)*sqrt(abs(mu))) * ${(elevations-1)/2}.0;
+    vec2 uv = (vec2(float(tile), y + ${elevations}.0) + 0.5) / vec2(${aerialWidth}.0, ${aerialHeight}.0);
+    if (layer == 0) outColor = vec4(uSunMoon.z * source(uv, mu, uSourceMu.x, cos(azimuth - uSunMoon.x)), 1.0);
+    else outColor = vec4(uSunMoon.w * source(uv + vec2(0.0, 0.5), mu, uSourceMu.y, cos(azimuth - uSunMoon.y)), 1.0);
   }
 `
 

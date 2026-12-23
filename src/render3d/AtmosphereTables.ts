@@ -21,7 +21,7 @@ import {
 import { AtmosphereProfile } from "../engine/atmosphere/AtmosphereProfile.js"
 import { VisibleSpectrum } from "../engine/atmosphere/Spectrum.js"
 import { readPhotometry } from "./PhotometryRead.js"
-import { aerialWidth, aerialHeight, aerialFragment, pathWidth, pathHeight, pathFragment } from "./AerialVolume.js"
+import { aerialWidth, aerialHeight, aerialFragment, pathWidth, pathHeight, pathFragment, directPathHeight, directPathFragment, type AerialDirectSources } from "./AerialVolume.js"
 import { PixelRead } from "./PixelRead.js"
 
 /**
@@ -86,6 +86,14 @@ export class AtmosphereTables {
   private readonly multiple: WebGLRenderTarget
   private readonly paths?: WebGLRenderTarget
   private readonly pathsMaterial?: RawShaderMaterial
+  private directPaths?: WebGLRenderTarget
+  private directPathsMaterial?: RawShaderMaterial
+  private directSources?: AerialDirectSources
+  private aerialAvailable = false
+  private aerialRevision = 0
+  private directAerialRevision = -1
+  private directRevision = 0
+  private aerialAltitudeM = 2
   private readonly aerial?: WebGLRenderTarget
   private readonly aerialMaterial?: RawShaderMaterial
   private readonly sunView: WebGLRenderTarget
@@ -226,6 +234,46 @@ export class AtmosphereTables {
     return this.paths.texture
   }
 
+  /** Companion for the currently recombined native volume. It never replaces
+   * or redraws the total atlas. Allocation and GPU work are lazy; no readback.
+   * Consumers must retain immutable copies before reusing a previous epoch. */
+  aerialDirectSources(): AerialDirectSources | undefined {
+    if (this.disposed || !this.ready || !this.aerialAvailable || !this.pathsReady || !this.pathsMaterial) return
+    const light = this.pathsMaterial.uniforms.uSunMoon.value as Vector4
+    if (!light.toArray().every(Number.isFinite) || light.z < 0 || light.w < 0) throw Error("Invalid aerial source illumination")
+    if (!this.directPaths) {
+      this.directPaths = new WebGLRenderTarget(pathWidth, directPathHeight, {
+        type: FloatType, minFilter: LinearFilter, magFilter: LinearFilter, depthBuffer: false
+      })
+      this.directPathsMaterial = new RawShaderMaterial({
+        glslVersion: GLSL3, vertexShader: AtmosphereTables.VERTEX,
+        fragmentShader: AtmosphereTables.COMMON + directPathFragment,
+        uniforms: { ...this.pathsMaterial.uniforms, uSunMoon: { value: new Vector4() } },
+        depthTest: false, depthWrite: false
+      })
+    }
+    const cached = this.directSources
+    if (cached && this.directAerialRevision === this.aerialRevision && cached.sunAzimuthRad === light.x
+      && cached.moonAzimuthRad === light.y && cached.sunScale === light.z && cached.moonScale === light.w) return cached
+    const material = this.directPathsMaterial!
+    const previous = this.renderer.getRenderTarget(), face = this.renderer.getActiveCubeFace(), mip = this.renderer.getActiveMipmapLevel(), auto = this.renderer.autoClear
+    try {
+      (material.uniforms.uSunMoon.value as Vector4).copy(light)
+      material.uniformsNeedUpdate = true
+      this.renderer.autoClear = false
+      this.draw(material, this.directPaths)
+      this.directAerialRevision = this.aerialRevision
+      return this.directSources = Object.freeze({texture: this.directPaths.texture, revision: ++this.directRevision,
+        altitudeM: this.aerialAltitudeM, sunAzimuthRad: light.x, moonAzimuthRad: light.y, sunScale: light.z, moonScale: light.w})
+    } finally { this.renderer.autoClear = auto; this.renderer.setRenderTarget(previous, face, mip) }
+  }
+
+  isAerialDirectCurrent(sources: AerialDirectSources): boolean {
+    if (this.disposed || !this.ready || !this.pathsReady || !this.aerialAvailable || this.directSources !== sources || this.directAerialRevision !== this.aerialRevision) return false
+    const light = this.pathsMaterial!.uniforms.uSunMoon.value as Vector4
+    return sources.sunAzimuthRad === light.x && sources.moonAzimuthRad === light.y && sources.sunScale === light.z && sources.moonScale === light.w
+  }
+
   /** The sky as seen from the observer for a Sun of the real solar spectrum and irradiance: rgb = CIE
    * XYZ in cd/m², alpha = scotopic luminance in scotopic cd/m². */
   get sunViewTexture(): Texture {
@@ -257,6 +305,7 @@ export class AtmosphereTables {
     this.abandonBuilding()
     this.releaseAdopted()
     this.mediumKey = key
+    this.aerialAvailable = false
     const pack = (name: string, values: Float64Array) => {
       const packed = this.transmittanceMaterial.uniforms[name].value as Vector4[]
       for (let group = 0; group < 4; group++) {
@@ -275,6 +324,7 @@ export class AtmosphereTables {
 
   /** Starts the tables over for the same air — after a lost context, which took their contents. */
   invalidate(): void {
+    this.aerialAvailable = false
     // Adopted tables are data textures, which three uploads again on its own.
     if (this.adopted) return
     this.abandonBuilding()
@@ -403,6 +453,9 @@ export class AtmosphereTables {
     if (this.aerial && this.aerialMaterial && this.paths && this.pathsMaterial) {
       this.aerialMaterial.uniforms.uSourceMu.value.set(Math.sin(sunAltitudeDeg * Math.PI / 180), uniforms.uSourceMu.value)
       this.draw(this.aerialMaterial, this.aerial)
+      this.aerialRevision++
+      this.aerialAltitudeM = Math.max(altitudeM, 2)
+      this.aerialAvailable = true
       this.pathsReady = false
     }
     this.renderer.setRenderTarget(previousTarget)
@@ -489,6 +542,9 @@ export class AtmosphereTables {
     this.multiple.dispose()
     this.aerialMaterial?.dispose()
     this.aerial?.dispose()
+    this.directSources = undefined
+    this.directPathsMaterial?.dispose()
+    this.directPaths?.dispose()
     this.pathsMaterial?.dispose()
     this.paths?.dispose()
     this.sunView.dispose()

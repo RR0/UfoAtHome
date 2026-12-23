@@ -15,7 +15,7 @@ try{
  page.on('console',m=>{if(m.type()==='error'||m.text().includes('GL_INVALID')){errors.push(m.text());console.error(m.text())}})
  await page.route('**/atmosphere-tile-physical-harness',r=>r.fulfill({contentType:'text/html',body:'<body></body>'}))
  await page.goto((process.env.PROFILE_ORIGIN||'http://127.0.0.1:5173')+'/atmosphere-tile-physical-harness')
- const result=await page.evaluate(async({variation,globalRegularity,gpuCheck,gpuTiming,spatialCheck,gpuSharedCheck,sharedTiming,sharedProgressive,sharedFullTransmission,sharedRevalidate,sharedScalarRanges,sharedBatchTiming,stripWidth})=>{
+ const result=await page.evaluate(async({variation,globalRegularity,gpuCheck,gpuTiming,spatialCheck,gpuSharedCheck,sharedTiming,sharedProgressive,sharedFullTransmission,sharedRevalidate,sharedScalarRanges,sharedBatchTiming,stripWidth,nativeSources})=>{
   await import('/@vite/env')
   const T=await import('/scripts/perf/render-test-three.mjs')
   const {SceneRenderer}=await import('/src/render3d/SceneRenderer.ts')
@@ -34,8 +34,8 @@ try{
   const check=(v,m)=>{if(!v)throw Error(m)}
   check(renderer.capabilities.reversedDepthBuffer,'Requires reversed depth')
   const tables=host.scatteredSky.tables
-  tables.paths.dispose();tables.paths=new T.WebGLRenderTarget(trial.pathWidth,trial.pathHeight,{type:T.FloatType,minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:false})
-  tables.pathsMaterial.fragmentShader=tables.pathsMaterial.fragmentShader.replace(original.pathFragment,trial.pathFragment);tables.pathsMaterial.needsUpdate=true
+  if(!nativeSources){tables.paths.dispose();tables.paths=new T.WebGLRenderTarget(trial.pathWidth,trial.pathHeight,{type:T.FloatType,minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:false})
+  tables.pathsMaterial.fragmentShader=tables.pathsMaterial.fragmentShader.replace(original.pathFragment,trial.pathFragment);tables.pathsMaterial.needsUpdate=true}
   const clouds=new LayeredCloudSystem(new T.Group(),700,'volume');host.layeredClouds=clouds
   const disc=host.shadowSource=host.solarTransmission
   const weather=north=>({...DEFAULT_WEATHER,cloudLayers:[{id:'test',type:'cumulus',baseM:1000,thicknessM:650,coverage:0,sizeM:1400,density:1,instances:[{id:'mass',eastM:0,northM:north,widthM:520,depthM:520,baseM:1000,thicknessM:650,rotationDeg:0,density:2}]}]})
@@ -50,7 +50,10 @@ try{
   tables.setMedium(new AtmosphereProfile({aerosolOpticalDepth:.14}));tables.advance(1000)
   tables.renderSkyViews(120,90,-60)
   sky.adaptFromViews(await tables.readSkyView('sun'),await tables.readSkyView('moon'),{altitudeM:120,sun:{altitudeDeg:90,azimuthDeg:0,magnitude:-26.74},moon:{altitudeDeg:-60,azimuthDeg:0,magnitude:100}})
-  const volume=sky.ambientColours.volume;check(volume,'Missing direct volume')
+  const nativeVolume=sky.ambientColours.volume;check(nativeVolume,'Missing direct volume')
+  const direct=nativeSources?tables.aerialDirectSources():undefined
+  if(nativeSources)check(direct&&tables.isAerialDirectCurrent(direct),'Native direct sources unavailable')
+  const volume=direct?{...nativeVolume,texture:direct.texture}:nativeVolume
   const ext=air.extinctionAt(120),rAir=new T.Vector3().fromArray(air.rayleigh.map(v=>v/air.rayleigh[1]*ext.rayleigh)),rHaze=new T.Vector3().fromArray(air.aerosol.map(v=>v/air.aerosol[1]*ext.aerosol))
   const width=1500,height=844,camera=new T.PerspectiveCamera(20,width/height,.1,100000);DepthBuffer.camera(camera,true);camera.updateMatrixWorld(true)
   const scene=new T.Scene(),card=new T.Mesh(new T.PlaneGeometry(20000,20000),new T.MeshBasicMaterial({color:0,fog:false}));card.position.z=-1600;scene.add(card)
@@ -310,7 +313,7 @@ try{
   }
   sharedGpu?.dispose();sharedFresh?.dispose();sharedProbeFresh?.dispose();sharedDifference?.dispose();sharedDelta?.dispose();gpu?.dispose();hierarchy.dispose();tiles.dispose();target.dispose();copyTarget.dispose();copy.dispose();quad.geometry.dispose();card.material.dispose();card.geometry.dispose();host.dispose()
   return {variation,globalRegularity,depthType,samples,rows,sharedGuardChecks:gpuSharedCheck?sharedGuardChecks:undefined,spatialRows:spatialCheck?spatialRows:undefined,sharedTimings:sharedTiming?sharedTimings:undefined,gpuTiming:gpuTiming?{width:32,height:32,repeatedRay:true,samples:gpuTimes}:undefined}
- },{variation:process.env.LOCAL_VARIATION!=='0',globalRegularity:process.env.GLOBAL_REGULARITY||'',gpuCheck:process.env.GPU_CHECK==='1',gpuTiming:process.env.GPU_TIMING==='1',spatialCheck:process.env.SPATIAL_CHECK==='1',gpuSharedCheck:process.env.GPU_SHARED_CHECK==='1',sharedTiming:process.env.SHARED_TIMING==='1',sharedProgressive:process.env.SHARED_PROGRESSIVE==='1',sharedFullTransmission:process.env.SHARED_FULL_TRANSMISSION==='1',sharedRevalidate:process.env.SHARED_REVALIDATE==='1',sharedScalarRanges:process.env.SHARED_SCALAR_RANGES==='1',sharedBatchTiming:process.env.SHARED_BATCH_TIMING==='1',stripWidth})
+ },{variation:process.env.LOCAL_VARIATION!=='0',globalRegularity:process.env.GLOBAL_REGULARITY||'',gpuCheck:process.env.GPU_CHECK==='1',gpuTiming:process.env.GPU_TIMING==='1',spatialCheck:process.env.SPATIAL_CHECK==='1',gpuSharedCheck:process.env.GPU_SHARED_CHECK==='1',sharedTiming:process.env.SHARED_TIMING==='1',sharedProgressive:process.env.SHARED_PROGRESSIVE==='1',sharedFullTransmission:process.env.SHARED_FULL_TRANSMISSION==='1',sharedRevalidate:process.env.SHARED_REVALIDATE==='1',sharedScalarRanges:process.env.SHARED_SCALAR_RANGES==='1',sharedBatchTiming:process.env.SHARED_BATCH_TIMING==='1',stripWidth,nativeSources:process.env.NATIVE_SOURCES==='1'})
  assert.deepEqual(errors,[])
  console.log(JSON.stringify({...result,errors}))
 }finally{await browser.close()}

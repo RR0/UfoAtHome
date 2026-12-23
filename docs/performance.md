@@ -4643,3 +4643,68 @@ KERNEL_FAST_RANGES=1 node scripts/perf/gpu-scattering-kernel-difference.mjs
 CLIPPED_LONG_CELLS=8 node scripts/perf/gpu-cloud-transmission-difference.mjs
 SPATIAL_CHECK=1 GPU_SHARED_CHECK=1 SHARED_BATCH_TIMING=1 GLOBAL_REGULARITY=gpu node scripts/perf/atmosphere-tile-physical.mjs
 ```
+
+### Native lazy direct-source atlas and live revisions
+
+`AtmosphereTables.aerialDirectSources()` now exposes an optional GPU companion to
+the **currently recombined native volume**. It reads the same spectral terms,
+source altitudes, azimuths and Sun/Moon irradiance multipliers. Its two stacked
+layers contain direct Rayleigh + direct aerosol radiance per RGB loss, one for
+each source. Multiple scattering is excluded. No CPU readback constructs this
+atlas, and no diagnostic shader replacement is needed. The ordinary total atlas
+and the material fog remain unchanged.
+
+The allocation and draw occur only when requested. Repeated requests for the
+same terms and illumination reuse the result. A new terms draw, medium change,
+illumination change, invalidation or disposal makes the old handle non-current;
+`isAerialDirectCurrent()` checks that state. Its revision identifies live content,
+**not an immutable retained texture snapshot**. Old handles share the texture
+that a later request overwrites. Temporal consumers must copy old data or reject
+its history; retaining a handle or texture identity is insufficient. New sources
+are unavailable until sky views and the native total have been recombined.
+The existing owner context-loss path calls `AtmosphereTables.invalidate()`.
+
+The native-source verifier compares all RGBA texels against the independently
+maintained diagnostic direct shader for day, low Sun and a lunar sky at a second
+observer altitude: 16791000 finite component checks match exactly. It also reads
+the complete total atlas before/after each request and checks that every value
+and the native light uniforms remain unchanged. The source texture contains
+524233 **negative raw RGB components** in those tests. Signed linear RGB is not
+negative photon energy; independently clamping direct and multiple components
+would not preserve their sum. For example, `max(-1 + 2, 0) = 1`, whereas
+`max(-1, 0) + max(2, 0) = 2`. The provider therefore leaves RGB raw. This is a
+concrete requirement for native composition: the current cache diagnostic's
+explicit per-source-clamped model does not itself verify the native mixed
+source/clamp ordering. No new correction is applied to playback by this change.
+
+Native cloud weighting also needs its real adapter. The fog's uniform source
+weight comes from `lightUnderClouds()` when surroundings have been measured; it
+selects the Sun or Moon's `cloudTransmission(body)`, while the mean also receives
+the measured diffuse radiance. Surface cloud shadows fade to their supplied
+**RGB at-eye beam**, not to the fog's generic scalar automatically. Source
+identity, measurement state, exposure (`volume.scale`) and the field-edge fade
+must remain distinct when native cache inputs are assembled. The new API uses
+the native illumination parameters rather than reconstructing them from a probe.
+
+The optional packed texture is 965 × 1450 RGBA32F: 22388000 bytes (about
+21.35 MiB), excluding existing tables. This cost is absent when the API is unused;
+it is not a camera-cache memory budget. At equal resolution on Chrome 161 / M3
+Pro, 30 alternating warm GPU samples measure 0.912 ms median for this producer
+versus 1.329 ms for the diagnostic producer. The total-atlas recombination lies
+outside those source-only timers. First-call wall samples measure CPU enqueue
+latency only and do not establish cold-start or whole-frame performance.
+[Raw measurements and source checks](experiments/native-aerial-sources-summary.json)
+are retained.
+
+`NATIVE_SOURCES=1` lets the physical fixture consume this native texture while
+leaving its native total intact. Its 192 dense pixel checks, seven refusal
+scenarios and 3072 variation checks pass; pair scheduling still needs 32 / 40 /
+32 anchors. Node-readback instrumentation and the clamped diagnostic model remain
+in that fixture, so this is not yet a GPU-resident playback integration or an
+image/performance result on Silly-le-Long. The dormant API does not add a per-frame
+pass, source attachment or texture fetch to existing playback.
+
+```sh
+node scripts/perf/native-aerial-sources.mjs
+NATIVE_SOURCES=1 SPATIAL_CHECK=1 GPU_SHARED_CHECK=1 GLOBAL_REGULARITY=gpu node scripts/perf/atmosphere-tile-physical.mjs
+```
