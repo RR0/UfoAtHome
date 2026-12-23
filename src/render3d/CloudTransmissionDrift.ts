@@ -11,11 +11,22 @@ struct CloudTransmissionDrift{float bound;bool valid;};
 bool cdFinite(vec3 x){return !any(isnan(x))&&!any(isinf(x));}
 CloudTransmissionDrift cloudTransmissionDrift(vec3 ray,vec3 lowerRay,vec3 upperRay,vec3 originRadius,float a,float b){
  CloudTransmissionDrift r;r.bound=1.e30;r.valid=false;
+ #ifndef CD_INPUTS_ONLY
  CloudTransmissionRange baseRange=cloudTransmissionBundleBounds(lowerRay,upperRay,a,b);
- if(!baseRange.valid||!cdFinite(ray)||!cdFinite(originRadius)||any(lessThan(originRadius,vec3(0.)))
+ bool inputsValid=baseRange.valid;
+ #else
+ bool inputsValid=cloudTransmissionInputsValid(lowerRay,upperRay,a,b);
+ #endif
+ if(!inputsValid||!cdFinite(ray)||!cdFinite(originRadius)||any(lessThan(originRadius,vec3(0.)))
   ||any(greaterThan(lowerRay,ray))||any(greaterThan(ray,upperRay)))return r;
  // A correlated identical evaluation has exactly zero drift. Check validity first.
- if(all(equal(lowerRay,upperRay))&&all(equal(originRadius,vec3(0.)))){r.bound=0.;r.valid=true;return r;}
+ if(all(equal(lowerRay,upperRay))&&all(equal(originRadius,vec3(0.)))){
+  #ifdef CD_INPUTS_ONLY
+  // Preserve the original point-domain numerical checks on this shortcut.
+  CloudTransmissionRange point=cloudTransmissionBounds(ray,a,b);if(!point.valid)return r;
+  #endif
+  r.bound=0.;r.valid=true;return r;
+ }
  vec3 eye=cloudBoundsEye-cloudBoundsMapEye;
  vec2 projection=cloudBoundsProjection.xy;
  vec2 py0=lowerRay.y*projection,py1=upperRay.y*projection;
@@ -34,8 +45,8 @@ CloudTransmissionDrift cloudTransmissionDrift(vec3 ray,vec3 lowerRay,vec3 upperR
   eye.y+originRadius.y+max(upperRay.y*a,upperRay.y*b)+originError.y)/cloudBoundsProjection.z);
  if(any(isnan(x))||any(isinf(x))||any(isnan(z))||any(isinf(z))||any(isnan(h))||any(isinf(h)))return r;
  vec2 ax=cbAbs(x),az=cbAbs(z),edge=vec2(max(max(ax.x,az.x),h.x),max(max(ax.y,az.y),h.y));
- vec2 fade=vec2(smoothstep(.85,1.,edge.x),smoothstep(.85,1.,edge.y));
- if(fade.x>=1.){r.bound=0.;r.valid=true;return r;}
+ vec2 fade=cbFadeRange(edge);
+ if(edge.x>=1.){r.bound=0.;r.valid=true;return r;}
  CloudRawBounds raw=cloudRawBoundsTight(cloudBoundsMap,vec2(x.x,z.x)*48.+48.-.00002,vec2(x.y,z.y)*48.+48.+.00002,cloudBoundsEven,cloudBoundsOdd);
  if(!raw.valid)return r;
  if(raw.value.x==raw.value.y&&(fade.y==0.||raw.value.x==cloudBoundsThrough)){r.bound=0.;r.valid=true;return r;}

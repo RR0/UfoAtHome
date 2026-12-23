@@ -1,6 +1,6 @@
 // Independent Float64 evaluations of the signed native kernel over continuous
 // GPU domains. Samples validate engineering margins, not prove their universality.
-export async function verifyAerialKernelBundles(T,renderer,source,texels,fault=0){
+export async function verifyAerialKernelBundles(T,renderer,source,texels,fault=0,prepared=false){
  const {AERIAL_SOURCE_BOUNDS_GLSL}=await import('/src/render3d/AerialSourceBounds.ts')
  const {AERIAL_KERNEL_BOUNDS_GLSL}=await import('/src/render3d/AerialKernelBounds.ts')
  const check=(v,m)=>{if(!v)throw Error(m)},cases=[],intervals=[[0,0],[0,1],[0,.001],[0,.1],[.1,.2],[.4,.6],[.9,1],[1,1]],air=[5.8e-6,13.5e-6,33.1e-6].map(Math.fround),haze=[15e-6,12e-6,9e-6].map(Math.fround)
@@ -22,7 +22,7 @@ export async function verifyAerialKernelBundles(T,renderer,source,texels,fault=0
  const input=new T.DataTexture(data,6,cases.length,T.RGBAFormat,T.FloatType);input.needsUpdate=true
  const times=new Float32Array(intervals.flatMap(([a,b])=>[a,b,0,1])),timeTexture=new T.DataTexture(times,intervals.length,1,T.RGBAFormat,T.FloatType);timeTexture.needsUpdate=true
  const target=new T.WebGLRenderTarget(intervals.length,cases.length*2,{count:3,type:T.FloatType,depthBuffer:false})
- const material=new T.RawShaderMaterial({glslVersion:T.GLSL3,depthTest:false,depthWrite:false,blending:T.NoBlending,
+ const material=new T.RawShaderMaterial({defines:prepared?{AKB_PREPARED_API:1,AKB_SKIP_EMPTY_CELLS:1}:{},glslVersion:T.GLSL3,depthTest:false,depthWrite:false,blending:T.NoBlending,
   uniforms:{asbAtlas:{value:source.texture},uCases:{value:input},uTimes:{value:timeTexture},uAltitude:{value:source.altitudeM},uCaseCount:{value:cases.length},uFault:{value:fault}},vertexShader:'in vec3 position;void main(){gl_Position=vec4(position.xy,0.,1.);}',
   fragmentShader:`precision highp float;precision highp int;uniform sampler2D uCases,uTimes;uniform float uAltitude;uniform int uCaseCount,uFault;
    ${AERIAL_SOURCE_BOUNDS_GLSL}
@@ -37,8 +37,13 @@ export async function verifyAerialKernelBundles(T,renderer,source,texels,fault=0
     AsbDomain domain=asbRayBox(k.ray,k.lower,k.upper);bool sourceValid=true;
     for(int i=0;i<25;i++){AsbSource s=asbNodeBox(i,layer,domain);sourceValid=sourceValid&&s.valid;nodes[i]=s.value;radii[i]=s.radius;}
     if(uFault==1)radii[12].x=-1.;if(uFault==2)nodes[12].x=uintBitsToFloat(0x7fc00000u);if(uFault==3)radii[12].y=uintBitsToFloat(0x7f800000u);
-    AkbDomain d=akbPrepare(k);vec2 time=texelFetch(uTimes,ivec2(x,0),0).xy;AkbBound r=akbDifferenceBounds(k,d,time.x,time.y);
-    AkbBound tv=akbVariationBounds(k,d,time.x,time.y);bool valid=sourceValid&&r.valid&&tv.valid;outVariation=vec4(valid?tv.radius:vec3(1.e30),valid?1.:0.);outBound=vec4(valid?r.radius:vec3(1.e30),valid?1.:0.);outCanonical=vec4(0.);
+    AkbDomain d=akbPrepare(k);vec2 time=texelFetch(uTimes,ivec2(x,0),0).xy;
+    #ifdef AKB_PREPARED_API
+    AkbOpticalBox optical=akbPrepareOptical(k,d,time.x,time.y);AkbBound r=akbDifferencePrepared(k,d,time.x,time.y,optical),tv=akbVariationPrepared(k,d,time.x,time.y,optical);
+    #else
+    AkbBound r=akbDifferenceBounds(k,d,time.x,time.y),tv=akbVariationBounds(k,d,time.x,time.y);
+    #endif
+    bool valid=sourceValid&&r.valid&&tv.valid;outVariation=vec4(valid?tv.radius:vec3(1.e30),valid?1.:0.);outBound=vec4(valid?r.radius:vec3(1.e30),valid?1.:0.);outCanonical=vec4(0.);
     if(!valid)return;
     float t=(time.x+time.y)*.5,u=akbParameter(d.extent,t),column=u*24.;int i=min(23,int(floor(column)));
     outCanonical=vec4(mix(nodes[i],nodes[i+1],column-float(i))*akbLoss(akbTau(d.distance,k.height,k.ray.y,k.air,k.haze,t)),1.);
@@ -99,5 +104,5 @@ export async function verifyAerialKernelBundles(T,renderer,source,texels,fault=0
   }
   maximumRatio=Math.max(maximumRatio,maxRatio);rows.push({name:item.name,layer,valid:expected,maximumRatio:maxRatio})
  }
- return {cases:cases.length,intervals:intervals.length,checks,canonicalChecks,rejected,negative,maximumRatio,variationChecks,maximumVariationRatio,rows,model:'Signed native C=S(u)*(1-exp(-tau)), continuous ray/height family; no cloud-weighted integral reuse authorized'}
+ return {prepared,cases:cases.length,intervals:intervals.length,checks,canonicalChecks,rejected,negative,maximumRatio,variationChecks,maximumVariationRatio,rows,model:'Signed native C=S(u)*(1-exp(-tau)), continuous ray/height family; no cloud-weighted integral reuse authorized'}
 }

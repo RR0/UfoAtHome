@@ -23,16 +23,39 @@ float cbWarp(float v){float a=(12./${CLOUD_FIELD_SCALE_M}.)*abs(v);return sign(v
 vec2 cbWarpRange(vec2 p){return cbPad(vec2(cbWarp(p.x),cbWarp(p.y)));}
 vec2 cbWarpSlope(vec2 q,vec2 speed){vec2 s=cbAbs(q);return cbProduct(speed,vec2(1./(${CLOUD_FIELD_SCALE_M}.*(1.+6.*s.y)),1./(${CLOUD_FIELD_SCALE_M}.*(1.+6.*s.x))));}
 float cbFadeSlope(float x){float t=clamp((x-.85)/.15,0.,1.);return 6.*t*(1.-t)/.15;}
-struct CloudTransmissionRange{vec2 value;vec2 derivative;bool valid;};
+// Preserve exact flat regions by geometry, not a smoothstep result that can
+// round to one just inside the boundary. Interior fade endpoints round outward.
+vec2 cbFadeRange(vec2 edge){
+ vec2 value=vec2(smoothstep(.85,1.,edge.x),smoothstep(.85,1.,edge.y));
+ vec2 fade=clamp(cbPad(value),0.,1.);
+ if(edge.x<=.85)fade.x=0.;if(edge.x>=1.)fade.x=1.;
+ if(edge.y<=.85)fade.y=0.;if(edge.y>=1.)fade.y=1.;return fade;
+}
+struct CloudTransmissionRange{vec2 value;vec2 derivative;bool valid;
+#ifdef CB_GEOMETRIC_VARIATION
+float variation;
+#endif
+};
+bool cloudTransmissionInputsValid(vec3 rayLo,vec3 rayHi,float a,float b,
+ highp usampler2D cloudBoundsEven,highp usampler2D cloudBoundsOdd,vec3 cloudBoundsEye,vec3 cloudBoundsMapEye,vec3 cloudBoundsProjection,float cloudBoundsThrough,vec2 cbDomain){
+ return a>=0.&&a<=b&&b<=1.&&cloudBoundsProjection.z>0.&&cloudBoundsThrough>=cbDomain.x&&cloudBoundsThrough<=cbDomain.y
+    &&all(lessThanEqual(rayLo,rayHi))&&!any(isnan(rayLo))&&!any(isinf(rayLo))&&!any(isnan(rayHi))&&!any(isinf(rayHi))
+    &&!any(isnan(cloudBoundsEye))&&!any(isinf(cloudBoundsEye))&&!any(isnan(cloudBoundsMapEye))&&!any(isinf(cloudBoundsMapEye))
+    &&!any(isnan(cloudBoundsProjection))&&!any(isinf(cloudBoundsProjection))&&boundsMetadataValid(cloudBoundsNode(ivec2(0),7,cloudBoundsEven,cloudBoundsOdd).w);
+}
+bool cloudTransmissionInputsValid(vec3 rayLo,vec3 rayHi,float a,float b){return cloudTransmissionInputsValid(rayLo,rayHi,a,b,cloudBoundsEven,cloudBoundsOdd,cloudBoundsEye,cloudBoundsMapEye,cloudBoundsProjection,cloudBoundsThrough,cbDomain);}
 CloudTransmissionRange cloudTransmissionBundleBounds(vec3 rayLo,vec3 rayHi,float a,float b,
   highp sampler2D cloudBoundsMap,highp usampler2D cloudBoundsEven,highp usampler2D cloudBoundsOdd,
   vec3 cloudBoundsEye,vec3 cloudBoundsMapEye,vec3 cloudBoundsProjection,float cloudBoundsThrough,vec2 cbDomain){
   CloudTransmissionRange result;result.value=cbDomain;result.derivative=vec2(-1.e30,1.e30);
-  result.valid=a>=0.&&a<=b&&b<=1.&&cloudBoundsProjection.z>0.&&cloudBoundsThrough>=cbDomain.x&&cloudBoundsThrough<=cbDomain.y
-    &&all(lessThanEqual(rayLo,rayHi))&&!any(isnan(rayLo))&&!any(isinf(rayLo))&&!any(isnan(rayHi))&&!any(isinf(rayHi))
-    &&!any(isnan(cloudBoundsEye))&&!any(isinf(cloudBoundsEye))&&!any(isnan(cloudBoundsMapEye))&&!any(isinf(cloudBoundsMapEye))
-    &&!any(isnan(cloudBoundsProjection))&&!any(isinf(cloudBoundsProjection))&&boundsMetadataValid(cloudBoundsNode(ivec2(0),7,cloudBoundsEven,cloudBoundsOdd).w);
+  #ifdef CB_GEOMETRIC_VARIATION
+  result.variation=1.e30;
+  #endif
+  result.valid=cloudTransmissionInputsValid(rayLo,rayHi,a,b,cloudBoundsEven,cloudBoundsOdd,cloudBoundsEye,cloudBoundsMapEye,cloudBoundsProjection,cloudBoundsThrough,cbDomain);
   if(!result.valid)return result;
+  #ifdef CB_GEOMETRIC_VARIATION
+  result.variation=0.;
+  #endif
   vec3 eye=cloudBoundsEye-cloudBoundsMapEye;
   vec2 py0=rayLo.y*cloudBoundsProjection.xy,py1=rayHi.y*cloudBoundsProjection.xy;
   vec2 speedLo=rayLo.xz-max(py0,py1),speedHi=rayHi.xz-min(py0,py1);
@@ -48,9 +71,10 @@ CloudTransmissionRange cloudTransmissionBundleBounds(vec3 rayLo,vec3 rayHi,float
   vec2 x=cbWarpRange(vec2(min(p.x,q.x)-error.x,max(p.x,q.x)+error.x));
   vec2 z=cbWarpRange(vec2(min(p.y,q.y)-error.y,max(p.y,q.y)+error.y));
   vec2 h=cbPad(vec2(eye.y+min(rayLo.y*a,rayLo.y*b)-originError.y,eye.y+max(rayHi.y*a,rayHi.y*b)+originError.y)/cloudBoundsProjection.z);
+  if(any(isnan(x))||any(isinf(x))||any(isnan(z))||any(isinf(z))||any(isnan(h))||any(isinf(h))){result.valid=false;return result;}
   vec2 ax=cbAbs(x),az=cbAbs(z),edge=vec2(max(max(ax.x,az.x),h.x),max(max(ax.y,az.y),h.y));
-  vec2 fade=vec2(smoothstep(.85,1.,edge.x),smoothstep(.85,1.,edge.y));
-  if(fade.x>=1.){result.value=vec2(cloudBoundsThrough);result.derivative=vec2(0.);return result;}
+  vec2 fade=cbFadeRange(edge);
+  if(edge.x>=1.){result.value=vec2(cloudBoundsThrough);result.derivative=vec2(0.);return result;}
   vec2 lower=vec2(x.x,z.x)*48.+48.,upper=vec2(x.y,z.y)*48.+48.;
   // Grid-conversion rounding must not drop a cell touched by the exact rectangle.
   lower-=.00002;upper+=.00002;
@@ -77,6 +101,19 @@ CloudTransmissionRange cloudTransmissionBundleBounds(vec3 rayLo,vec3 rayHi,float
   float fa=cbFadeSlope(edge.x),fb=cbFadeSlope(edge.y);
   vec2 fadeSlope=cbProduct(cbPad(vec2(min(fa,fb),edge.x<=.925&&edge.y>=.925?10.:max(fa,fb))),slope);
   result.derivative=cbPad(cbProduct(vec2(1.-fade.y,1.-fade.x),rawSlope)+cbProduct(fadeSlope,vec2(cloudBoundsThrough-raw.value.y,cloudBoundsThrough-raw.value.x)));
+  #ifdef CB_GEOMETRIC_VARIATION
+  // Each projected coordinate is affine in t followed by a monotone warp.
+  // Its clamped total variation is at most the rectangle's clamped width.
+  vec2 width=vec2(clamp(x.y,-1.,1.)-clamp(x.x,-1.,1.),clamp(z.y,-1.,1.)-clamp(z.x,-1.,1.));
+  float rawVariation=48.*(max(abs(raw.dx.x),abs(raw.dx.y))*width.x+max(abs(raw.dy.x),abs(raw.dy.y))*width.y);
+  // |warp(affine)| and affine height have interval sublevel sets. Their max,
+  // followed by monotone smoothstep, is quasiconvex on this 1D path, hence
+  // unimodal. TV(fade)<=2*(maxFade-minFade), without a derivative supremum.
+  float fadeVariation=2.*max(0.,fade.y-fade.x);
+  float amplitude=max(abs(cloudBoundsThrough-raw.value.x),abs(cloudBoundsThrough-raw.value.y));
+  result.variation=a==b?0.:((1.-fade.x)*rawVariation+amplitude*fadeVariation)*1.000016+1.e-30;
+  result.valid=result.valid&&!isnan(result.variation)&&!isinf(result.variation)&&result.variation>=0.;
+  #endif
   result.valid=result.valid&&!any(isnan(result.value))&&!any(isinf(result.value))&&!any(isnan(result.derivative))&&!any(isinf(result.derivative));
   return result;
 }

@@ -5354,3 +5354,92 @@ relaxation or activation of these costly variants.
 Validation passes the 63 targeted tests, the atmosphere diagnostic TypeScript
 project and the production build (9.66 s). The same 349 hashed JavaScript asset
 names are emitted; no live rendering path imports the experimental variants.
+
+### Bound evaluation work and outward cloud-fade bounds
+
+The proposed deletion of repeated work was tested, not assumed to be faster.
+The verifier can now compare two compiled programs using the same source, map,
+partition, ray, inherited error and query budgets. `PATH_DUPLICATE_CONTROL=1`
+with `PATH_TIMING=1` retains both bounds, independent-reference checks and paired
+GPU timings. Additional candidates are opt-in: input-only cloud-domain
+validation, a local prepared optical-depth box, exact-zero part elimination,
+skipping empty source-cell overlaps, and geometric cloud-variation bounds.
+The original four-argument kernel bodies and full cloud-range validation remain
+the default control. No global cache of optical state was introduced.
+
+The local optical preparation belongs only to one immutable kernel/domain/time
+interval. Its explicit prepared API is guarded by `AKB_PREPARED_API`; the ordinary
+entry points keep their original evaluation order. Exact-zero part elimination
+requires both an exactly zero cloud-derivative interval and a proven zero spatial
+drift, not a threshold or a product that might underflow. The global endpoint term
+is retained. Empty source cells have exactly zero parameter overlap; source data
+are still validated globally before any cells can be skipped.
+
+The exploratory results do not justify selecting these variants. On the shared
+32-bin / 32 x 32 repeated-ray probe, input-only validation gives original/candidate
+medians of 3.052/2.660, 1.646/2.492 and 2.110/3.259 ms. Prepared optical sharing
+with full cloud validation gives 3.024/2.951, 2.462/4.358 and 2.483/4.434 ms;
+a repeat gives 3.984/4.046, 1.610/2.781 and 1.701/3.167 ms. A smaller source
+or fewer apparent operations is not evidence of lower GPU cost. These runs include
+intermediate local prepared representations; the original standalone kernel
+bodies were subsequently retained as the final default control.
+
+Exact-zero part elimination in the uniform control gives 3.656/2.246,
+2.547/2.919 and 1.958/2.334 ms. Empty-cell skipping with restored standalone
+kernel bodies gives 2.968/2.795, 2.364/4.068 and 2.716/4.550 ms. Both have a gain
+in one window and regressions in the others, so neither is enabled by default.
+The shader-translation diagnostic uses a separate live compile: Three deletes
+its shader handles after linking. It captures ANGLE's translated source without
+querying deleted handles or changing the measured linked program. Translated
+program sizes alone (about 158 kB in the optical comparison) do not identify
+hardware register allocation or prove a cause for the regression.
+
+The compiled certificates are not always bit-identical: independent programs
+show differences around 1e-10 to 2e-9 in some controls. The verifier retains these
+differences and checks each bound against the independent integral and each
+query's acceptance decision; it does not demand arbitrary binary identity or
+relax the native accuracy target to accommodate a failed comparison.
+
+A geometric variation candidate also avoids a derivative supremum times interval
+length. Along a fixed ray, each projected coordinate is affine followed by a
+monotone warp and clamp. The raw bilinear-field variation is bounded by the map
+gradient envelopes times the two clamped coordinate widths. Each absolute warped
+coordinate and the affine height have interval sublevel sets. Their maximum,
+followed by monotone smoothstep, is therefore quasiconvex on this one-dimensional
+path and hence unimodal. Thus `TV(fade) <= 2*(maxFade-minFade)`. Applying the
+product-variation inequality to `(1-fade)*raw + fade*through` gives a second
+continuous cloud-variation upper bound. The verifier intersects it with the
+existing derivative-based bound, without adding texture reads or changing the
+input model. It tightens some bounds but gives no additional nonzero query
+acceptance in the tested uniform windows, and its paired costs also regress in
+two windows (3.010/2.861, 2.544/4.178 and 1.993/3.570 ms). It remains opt-in.
+
+This test exposed a real enclosure defect at the field boundary: Float32
+`smoothstep` can round to one slightly inside the fade region. Testing its rounded
+value as a proof of a constant field produced a zero variation bound, while the
+independent smooth-field ray-box corner had variation 1.0276e-12. Constant-region
+proofs now use the outward geometric domain (`edge.lower >= 1`); interior fade
+values are rounded outward, while geometrically flat regions retain exact zero
+or one. Intermediate projection/origin overflow also rejects before an invalid
+coordinate can reach a field query. This fixes a bound, not an observed visual
+artifact or an enabled-renderer performance problem.
+
+The final cloud verifier passes 2,553,525 independent transmission comparisons,
+39,285 sampled variation checks and 307 invalid-query controls, including two new
+overflow geometries. Maximum transmission/error-bound ratio is 0.999976 and
+sampled variation/bound ratio is 0.999942. The two validation routes match on
+these cases. `KERNEL_BUNDLE=1 KERNEL_PREPARED=1` separately passes 8,938,512 native
+component checks, 270,864 sampled kernel-variation checks, the signed seam stress
+and all three source-fault controls (464 rejected queries each).
+[Results and limitations](experiments/aerial-bound-work-summary.json) retain the
+successful checks, boundary counterexample and nonselected variants. Sampling
+validates engineering margins on this backend; it is not a universal Float32
+proof or a replacement for the analytical model assumptions.
+
+No native camera-cache producer, material activation or whole-scene FPS gain is
+claimed. Enabled-scene startup, quality, memory and frame-interval gates on
+Silly-le-Long and Maffliers remain open. The 63 targeted tests and diagnostic
+TypeScript checks pass; all optional performance variants remain disabled.
+The final production build passes (9.35 s), emitting the same 349 hashed JavaScript
+asset names as the preceding checkpoint. None of these helpers is imported by
+the ordinary rendering path; that is the scope of the nonregression evidence.

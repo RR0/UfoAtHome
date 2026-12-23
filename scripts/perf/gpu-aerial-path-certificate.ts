@@ -38,11 +38,11 @@ export class GpuAerialPathCertificate {
     #endif
     if(bound.valid){result=vec4(bound.radius,1.);spatialTerm=vec4(apbSpatial,0.);kernelTerm=vec4(apbKernel,0.);endpointTerm=vec4(apbEndpoint,apbCloudVariation);}
    }`})
- constructor(readonly adaptive=false,size=1,readonly partitionMode:'none'|'produce'|'consume'='none'){
+ constructor(readonly adaptive=false,size=1,readonly partitionMode:'none'|'produce'|'consume'='none',readonly fullValidation=true,readonly sharedOptics=false,readonly skipZero=false,readonly geometricVariation=false,readonly skipEmptySource=false){
   if(!Number.isSafeInteger(size)||size<1||size>128)throw Error("Invalid certificate probe size")
   if((partitionMode==='produce'&&!adaptive)||(partitionMode==='consume'&&adaptive))throw Error('Invalid shared partition mode')
   this.target.setSize(partitionMode==='produce'?32:size,partitionMode==='produce'?1:size)
-  this.material.defines={APB_DIAGNOSTICS:1,...(adaptive?{APB_ADAPTIVE:1}:{}),...(partitionMode==='produce'?{APB_EXPORT_PARTITION:1}:{}),...(partitionMode==='consume'?{APB_SHARED_PARTITION:1}:{})};this.scene.add(new Mesh(this.geometry,this.material))
+  this.material.defines={APB_DIAGNOSTICS:1,...(skipEmptySource?{AKB_SKIP_EMPTY_CELLS:1}:{}),...(geometricVariation?{CB_GEOMETRIC_VARIATION:1,APB_GEOMETRIC_VARIATION:1}:{}),...(skipZero?{APB_SKIP_ZERO:1}:{}),...(sharedOptics?{APB_SHARED_OPTICS:1,AKB_PREPARED_API:1}:{}),...(!fullValidation?{CD_INPUTS_ONLY:1}:{}),...(adaptive?{APB_ADAPTIVE:1}:{}),...(partitionMode==='produce'?{APB_EXPORT_PARTITION:1}:{}),...(partitionMode==='consume'?{APB_SHARED_PARTITION:1}:{})};this.scene.add(new Mesh(this.geometry,this.material))
  }
  get partitionTexture(){if(this.partitionMode!=='produce')throw Error('Not a partition producer');return this.target.texture}
  usePartition(texture:Texture){if(this.partitionMode!=='consume')throw Error('Not a partition consumer');this.material.uniforms.apbPartition.value=texture}
@@ -60,7 +60,20 @@ export class GpuAerialPathCertificate {
   this.prepare(...args);const renderer=args[0];this.render(renderer)
   const data=Array.from({length:4},()=>new Float32Array(4)),gl=renderer.getContext() as WebGL2RenderingContext
   gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);for(let i=0;i<4;i++)renderer.readRenderTargetPixels(this.target,0,0,1,1,data[i],0,i)
-  return {valid:data[0][3]===1,errorBound:Array.from(data[0].slice(0,3)),terms:{spatial:Array.from(data[1].slice(0,3)),kernel:Array.from(data[2].slice(0,3)),endpoint:Array.from(data[3].slice(0,3)),lastPartitionCloudVariation:data[3][3]},adaptive:this.adaptive,partitionMode:this.partitionMode}
+  return {valid:data[0][3]===1,errorBound:Array.from(data[0].slice(0,3)),terms:{spatial:Array.from(data[1].slice(0,3)),kernel:Array.from(data[2].slice(0,3)),endpoint:Array.from(data[3].slice(0,3)),lastPartitionCloudVariation:data[3][3]},adaptive:this.adaptive,partitionMode:this.partitionMode,fullValidation:this.fullValidation,sharedOptics:this.sharedOptics,skipZero:this.skipZero,geometricVariation:this.geometricVariation,skipEmptySource:this.skipEmptySource}
+ }
+ translatedSource(renderer:WebGLRenderer){
+  const gl=renderer.getContext() as WebGL2RenderingContext,extension=gl.getExtension('WEBGL_debug_shaders')
+  if(!extension)return
+  // Three deletes linked shader handles; inspect a separate live compile, never
+  // query its deleted handles or interfere with the measured linked program.
+  const shader=gl.createShader(gl.FRAGMENT_SHADER);if(!shader)return
+  try{
+   const defines=Object.entries(this.material.defines??{}).map(([name,value])=>`#define ${name} ${value}`).join('\n')
+   gl.shaderSource(shader,'#version 300 es\n'+defines+'\n'+this.material.fragmentShader);gl.compileShader(shader)
+   if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader)||'Diagnostic shader translation failed')
+   return extension.getTranslatedShaderSource(shader)
+  }finally{gl.deleteShader(shader)}
  }
  /** Draw prepared uniforms without diagnostic readback; use for GPU timing. */
  render(renderer:WebGLRenderer){

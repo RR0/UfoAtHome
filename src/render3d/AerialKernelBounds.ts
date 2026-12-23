@@ -74,6 +74,10 @@ AkbBound akbVariationBounds(AkbKernel k,AkbDomain d,float a,float b){
  for(int i=0;i<25;i++){
   if(float(i+1)/24.>=lo&&float(i-1)/24.<=hi)magnitude=max(magnitude,abs(akbNode(i))+akbRadius(i));
   if(i<24){float width=max(0.,min(hi,float(i+1)/24.)-max(lo,float(i)/24.));
+   #ifdef AKB_SKIP_EMPTY_CELLS
+   // No overlap contributes exactly zero; all source data were validated once.
+   if(width==0.)continue;
+   #endif
    variation+=width*24.*(abs(akbNode(i+1)-akbNode(i))+akbRadius(i+1)+akbRadius(i));}
  }
  vec3 tauLo=akbTau(d.lowerDistance,k.upperHeight,k.upper.y,k.air,k.haze,a),tauHi=akbTau(d.upperDistance,k.lowerHeight,k.lower.y,k.air,k.haze,b);
@@ -114,4 +118,69 @@ AkbBound akbDifferenceBounds(AkbKernel k,AkbDomain d,float a,float b){
   &&all(greaterThanEqual(tauHi,tauLo))&&all(greaterThanEqual(r.radius,vec3(0.)));
  if(!r.valid)r.radius=vec3(1.e30);return r;
 }
+#ifdef AKB_PREPARED_API
+// Local to one immutable (kernel, domain, interval) call. No global cache can
+// survive a changed source, medium or interval. Prepared callers must reuse only
+// this exact tuple; standalone entry points prepare their own optical box.
+struct AkbOpticalBox{vec3 tauLo;vec3 tauHi;vec3 lossLo;vec3 lossHi;bool valid;};
+AkbOpticalBox akbPrepareOptical(AkbKernel k,AkbDomain d,float a,float b){
+ AkbOpticalBox o;o.tauLo=o.tauHi=o.lossLo=o.lossHi=vec3(0.);o.valid=d.valid&&a>=0.&&a<=b&&b<=1.;if(!o.valid)return o;
+ o.tauLo=akbTau(d.lowerDistance,k.upperHeight,k.upper.y,k.air,k.haze,a);o.tauHi=akbTau(d.upperDistance,k.lowerHeight,k.lower.y,k.air,k.haze,b);
+ o.lossLo=akbLoss(o.tauLo);o.lossHi=akbLoss(o.tauHi);
+ o.valid=akbFinite(o.tauLo)&&akbFinite(o.tauHi)&&all(greaterThanEqual(o.tauHi,o.tauLo))&&all(greaterThanEqual(o.tauLo,vec3(0.)));return o;
+}
+AkbBound akbVariationPrepared(AkbKernel k,AkbDomain d,float a,float b,AkbOpticalBox optical){
+ AkbBound r;r.radius=vec3(1.e30);r.valid=d.valid&&a>=0.&&a<=b&&b<=1.;if(!r.valid)return r;
+ if(a==b){r.radius=vec3(0.);return r;}
+ float lo=akbParameter(d.lowerExtent,a),hi=akbParameter(d.upperExtent,b);
+ vec3 magnitude=vec3(0.),variation=vec3(0.);
+ for(int i=0;i<25;i++){
+  if(float(i+1)/24.>=lo&&float(i-1)/24.<=hi)magnitude=max(magnitude,abs(akbNode(i))+akbRadius(i));
+  if(i<24){float width=max(0.,min(hi,float(i+1)/24.)-max(lo,float(i)/24.));
+   #ifdef AKB_SKIP_EMPTY_CELLS
+   // A zero overlap contributes exactly zero; source data were validated once
+   // by akbPrepare. Do not fetch/evaluate the other 23 source cells per bin.
+   if(width==0.)continue;
+   #endif
+   variation+=width*24.*(abs(akbNode(i+1)-akbNode(i))+akbRadius(i+1)+akbRadius(i));}
+ }
+ vec3 tauLo=optical.tauLo,tauHi=optical.tauHi;
+ vec3 lossLo=optical.lossLo,lossHi=optical.lossHi;
+ r.radius=(magnitude*max(vec3(0.),lossHi-lossLo)+lossHi*variation)*1.000016
+  +.000008*(1.+(abs(k.height)+max(abs(k.lower.y),abs(k.upper.y)))/1200.)*magnitude*lossHi
+  +1.e-36*max(magnitude,vec3(1.));
+ r.valid=optical.valid&&akbFinite(tauLo)&&akbFinite(tauHi)&&all(greaterThanEqual(tauHi,tauLo))&&all(greaterThanEqual(tauLo,vec3(0.)))
+  &&akbFinite(r.radius)&&all(greaterThanEqual(r.radius,vec3(0.)));
+ if(!r.valid)r.radius=vec3(1.e30);return r;
+}
+AkbBound akbDifferencePrepared(AkbKernel k,AkbDomain d,float a,float b,AkbOpticalBox optical){
+ AkbBound r;r.radius=vec3(1.e30);r.valid=d.valid&&a>=0.&&a<=b&&b<=1.;if(!r.valid)return r;
+ if(b==0.){r.radius=vec3(0.);return r;}
+ float rounding=2.*akbParameterRounding(d.upperExtent,a,b);
+ float lo=max(0.,akbParameter(d.lowerExtent,a)-rounding),hi=min(1.,akbParameter(d.upperExtent,b)+rounding);
+ vec3 uncertainty=vec3(0.),slope=vec3(0.),magnitude=vec3(0.);
+ for(int i=0;i<25;i++){
+  if(float(i+1)/24.>=lo&&float(i-1)/24.<=hi){uncertainty=max(uncertainty,akbRadius(i));magnitude=max(magnitude,abs(akbNode(i)));}
+  if(i<24&&float(i+1)/24.>=lo&&float(i)/24.<=hi)slope=max(slope,24.*abs(akbNode(i+1)-akbNode(i)));
+ }
+ float du=akbParameterDrift(d,a,b)+rounding;
+ vec3 ds=uncertainty+slope*du;
+ float distanceLog=max(abs(akbLog1p((d.lowerDistance-d.distance)/d.distance)),abs(akbLog1p((d.upperDistance-d.distance)/d.distance)));
+ float dh=max(abs(k.lowerHeight-k.height),abs(k.upperHeight-k.height)),dr=max(abs(k.lower.y-k.ray.y),abs(k.upper.y-k.ray.y));
+ vec2 logDrift=distanceLog+(dh+dr*b)/vec2(8000.,1200.);
+ logDrift=logDrift*1.000008+vec2(1.e-36);
+ // Pair density at each same t: exp(-deltaHeight/H-deltaRise*t/H), including
+ // distance ratio. Monotone positive optical depth bounds every t in [a,b].
+ vec3 dt=d.distance*b*(k.air*akbMean(k.height,k.ray.y*b,8000.)*akbExpm1(logDrift.x)
+  +k.haze*akbMean(k.height,k.ray.y*b,1200.)*akbExpm1(logDrift.y));
+ vec3 tauLo=optical.tauLo,tauHi=optical.tauHi;
+ vec3 dl=min(vec3(1.),dt*exp(-tauLo));
+ r.radius=(ds*optical.lossHi+magnitude*dl)*1.000016
+  +.000008*(1.+(abs(k.height)+max(abs(k.lower.y),abs(k.upper.y)))/1200.)*(magnitude+uncertainty)*optical.lossHi
+  +1.e-36*max(magnitude+uncertainty,vec3(1.));
+ r.valid=optical.valid&&akbFinite(tauLo)&&akbFinite(tauHi)&&akbFinite(dt)&&akbFinite(r.radius)&&all(greaterThanEqual(tauLo,vec3(0.)))
+  &&all(greaterThanEqual(tauHi,tauLo))&&all(greaterThanEqual(r.radius,vec3(0.)));
+ if(!r.valid)r.radius=vec3(1.e30);return r;
+}
+#endif
 `

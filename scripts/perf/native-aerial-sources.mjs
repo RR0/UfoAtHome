@@ -10,7 +10,7 @@ try{
  page.on('console',m=>{if(m.type()==='error'||m.text().includes('GL_INVALID')){errors.push(m.text());console.error(m.text())}})
  await page.route('**/native-source-harness',r=>r.fulfill({contentType:'text/html',body:'<body></body>'}))
  await page.goto((process.env.PROFILE_ORIGIN||'http://127.0.0.1:5173')+'/native-source-harness')
- const result=await page.evaluate(async({sourceBundle,sourceBundleTiming,kernelBundle})=>{
+ const result=await page.evaluate(async({sourceBundle,sourceBundleTiming,kernelBundle,kernelPrepared})=>{
   const T=await import('/scripts/perf/render-test-three.mjs')
   const {AtmosphereTables}=await import('/src/render3d/AtmosphereTables.ts')
   const {AtmosphereProfile}=await import('/src/engine/atmosphere/AtmosphereProfile.ts')
@@ -67,7 +67,8 @@ try{
     current=vec4(aerialPath(ray,azimuth),1.);legacy=vec4(legacyAerialPath(ray,azimuth),1.);raw=vec4(aerialPathSource(ray,azimuth),1.);
    }`});
   const bundleRows=[],bundleVerify=sourceBundle?(await import('/scripts/perf/verify-aerial-source-bundles.mjs')).verifyAerialSourceBundles:undefined
-  const kernelVerify=kernelBundle?(await import('/scripts/perf/verify-aerial-kernel-bundles.mjs')).verifyAerialKernelBundles:undefined
+  const kernelVerifier=kernelBundle?(await import('/scripts/perf/verify-aerial-kernel-bundles.mjs')).verifyAerialKernelBundles:undefined
+  const kernelVerify=kernelVerifier?(t,r,s,v,f=0)=>kernelVerifier(t,r,s,v,f,kernelPrepared):undefined
   const kernelRows=[]
   const rows=[];let previous,checks=0,negative=0
   for(const [altitude,sun,moon,sunScale=1,moonScale=.000002] of [[120,90,-60],[120,.2,20],[1500,-6,35],[120,-18,35,0,.000002],[120,-18,-25],[120,-6,-25],[120,90,35],[10000,-6,35],[120,-18,-25,0,0]]){
@@ -197,6 +198,6 @@ try{
   const bytes=target.width*target.height*16
   tables.dispose();material.dispose();sampleMaterial.dispose();sampleTarget.dispose();multipleMaterial.dispose();multipleTarget.dispose();geometry.dispose();target.dispose();r.dispose()
   return {kernelRows:kernelBundle?kernelRows:undefined,kernelStress,kernelFaults:kernelBundle?kernelFaults:undefined,bundleRows:sourceBundle?bundleRows:undefined,bundleSeamStress,bundleFaults:sourceBundle?bundleFaults:undefined,checks,negativeRawComponents:negative,bytes,rows,timings,samplingTimings}
- },{sourceBundle:process.env.SOURCE_BUNDLE==='1',sourceBundleTiming:process.env.SOURCE_BUNDLE_TIMING==='1',kernelBundle:process.env.KERNEL_BUNDLE==='1'})
+ },{sourceBundle:process.env.SOURCE_BUNDLE==='1',sourceBundleTiming:process.env.SOURCE_BUNDLE_TIMING==='1',kernelBundle:process.env.KERNEL_BUNDLE==='1',kernelPrepared:process.env.KERNEL_PREPARED==='1'})
  assert.deepEqual(errors,[]);console.log(JSON.stringify({...result,errors}))
 }finally{await browser.close()}

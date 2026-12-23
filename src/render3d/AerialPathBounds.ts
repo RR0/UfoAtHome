@@ -24,9 +24,23 @@ ApbPart apbPart(AkbKernel k,AkbDomain domain,vec3 originRadius,float a,float b){
  ApbPart p;p.spatial=p.kernel=vec3(1.e30);p.cloudVariation=1.e30;p.valid=false;
  CloudTransmissionRange cloud=cloudTransmissionBounds(k.ray,a,b);
  CloudTransmissionDrift drift=cloudTransmissionDrift(k.ray,k.lower,k.upper,originRadius,a,b);
+ if(!cloud.valid||!drift.valid)return p;
+ #ifdef APB_SKIP_ZERO
+ // Both exact-zero proofs are required, not a small-value cutoff or a product
+ // that might underflow. The global endpoint term remains outside this part.
+ if(all(equal(cloud.derivative,vec2(0.)))&&drift.bound==0.){p.spatial=p.kernel=vec3(0.);p.cloudVariation=0.;p.valid=true;return p;}
+ #endif
+ #ifdef APB_SHARED_OPTICS
+ AkbOpticalBox optical=akbPrepareOptical(k,domain,a,b);
+ AkbBound difference=akbDifferencePrepared(k,domain,a,b,optical),variation=akbVariationPrepared(k,domain,a,b,optical);
+ #else
  AkbBound difference=akbDifferenceBounds(k,domain,a,b),variation=akbVariationBounds(k,domain,a,b);
+ #endif
  if(!cloud.valid||!drift.valid||!difference.valid||!variation.valid)return p;
  p.cloudVariation=max(abs(cloud.derivative.x),abs(cloud.derivative.y))*(b-a);
+ #ifdef APB_GEOMETRIC_VARIATION
+ p.cloudVariation=min(p.cloudVariation,cloud.variation);
+ #endif
  p.spatial=drift.bound*variation.radius;p.kernel=p.cloudVariation*difference.radius;
  p.valid=akbFinite(p.spatial)&&akbFinite(p.kernel);return p;
 }
