@@ -4325,3 +4325,62 @@ GPU_CHECK=1 GPU_TIMING=1 GLOBAL_REGULARITY=gpu node scripts/perf/atmosphere-tile
 GPU_CHECK=1 GPU_TIMING=1 node scripts/perf/temporal-scattering.mjs
 npx tsc --noEmit -p scripts/perf/tsconfig.atmosphere.json
 ```
+
+### Rejected shared tile-query consumer experiment
+
+The next experiment reused the existing 32-depth-bin, 8 × 8-pixel cloud-bound
+atlas inside the absolute GPU integrator. A query unions the intersected bins;
+endpoint derivative cones tighten its transmission interval. Using only these
+bounds exhausted the 8192-part evaluation budget on the first physical ray:
+fixed endpoint uncertainty does not disappear with subdivision. Returning to the
+original fine hierarchy queries below a general interval width of 1/512 made
+all nine physical rays converge within the unchanged tolerance and independent
+dense-reference error checks. It nevertheless required more intervals:
+180→264, 257→337, 259→337, 520→631, 1030→1106, 1029→1096, 175→197,
+200→228 and 202→237.
+
+A second variant memoized identical transmission/derivative hierarchy queries
+within an interval. An initially tempting comparison against a uniform-disabled
+cache was misleading: that shader still carried the cache's private state and
+control flow. The final paired test instead imported the **exact original
+shader from commit `30eb7783`** as its baseline. It used the preceding section's
+32 × 32 repeated-ray protocol, four alternating variants, six warmups and 30
+retained samples per variant, outside builds/tests:
+
+| Variant | Median GPU draw | Estimated p95 |
+| --- | ---: | ---: |
+| Exact preceding baseline, direct atlas | 48.363 ms | 48.449 ms |
+| Memoized queries, copied knots | 50.879 ms | 51.432 ms |
+| Memoized queries, direct atlas | 50.931 ms | 51.502 ms |
+| Shared tile bounds with fine fallback, direct atlas | 53.142 ms | 53.653 ms |
+
+Median paired differences against the exact baseline were +2.606 ms for the
+memoized/direct-atlas variant and +4.742 ms for the shared-bound variant. There
+is no measured improvement to ship. Fewer duplicated source-level queries do
+not guarantee less GPU work; the shader's additional state/control flow and the
+larger integration workload matter. These observations do not isolate register
+spilling as a cause, and do not claim a full-scene timing or FPS result. Shared
+atlas construction is excluded from the timer, so adding its cost cannot rescue
+the measured consumer regression.
+
+Both changes were removed from the default reference tool; its source and the
+physical fixture are restored byte-for-byte to `30eb7783`. The active renderer
+was never changed. The negative experiment is retained as an unapplied
+[patch](experiments/shared-cloud-query.patch), with
+[raw paired GPU measurements and nine physical checks](experiments/shared-cloud-query-cost.json).
+The patch passes `git apply --check` against the stated base. To reproduce it,
+use an isolated checkout of that base with dependencies and a Vite server, copy
+the patch there, then run:
+
+```sh
+git apply shared-cloud-query.patch
+git show 30eb7783:scripts/perf/gpu-bounded-atmosphere-reference.ts > scripts/perf/gpu-bounded-atmosphere-baseline.ts
+GPU_CHECK=1 GPU_TIMING=1 GLOBAL_REGULARITY=gpu node scripts/perf/atmosphere-tile-physical.mjs
+```
+
+As for the other fixtures, supply `PROFILE_ORIGIN`, `CHROME_PATH` and
+`PLAYWRIGHT_MODULE` when the server/browser/module differs from the defaults.
+The patch is a rejected diagnostic, not a production feature or an accepted
+optimization. This result rules out this particular fixed-bin consumer as the
+next implementation path; it does not rule out a genuinely shared radiance
+solve, where the integral itself rather than only its query metadata is reused.

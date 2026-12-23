@@ -1,0 +1,915 @@
+{
+  "baseCommit": "30eb77833c91517c2779be060ee670b61f704473",
+  "purpose": "Rejected shared cloud-bound GPU consumer experiment; inactive",
+  "environment": {
+    "browser": "Chrome 161",
+    "gpu": "Apple M3 Pro / ANGLE Metal",
+    "sceneSize": [
+      1500,
+      844
+    ],
+    "reversedFloat32Depth": true,
+    "msaaSamples": 4
+  },
+  "timing": {
+    "width": 32,
+    "height": 32,
+    "repeatedRay": true,
+    "samples": [
+      {
+        "uncached": 48.33825,
+        "copiedKnots": 50.656166,
+        "directAtlas": 50.904333,
+        "sharedBounds": 53.233624
+      },
+      {
+        "sharedBounds": 53.102624,
+        "directAtlas": 50.746875,
+        "copiedKnots": 50.688208,
+        "uncached": 48.434208
+      },
+      {
+        "uncached": 48.441208,
+        "copiedKnots": 50.82275,
+        "directAtlas": 51.473125,
+        "sharedBounds": 53.156874
+      },
+      {
+        "sharedBounds": 52.982375,
+        "directAtlas": 51.354749,
+        "copiedKnots": 51.43175,
+        "uncached": 48.375125
+      },
+      {
+        "uncached": 48.309125,
+        "copiedKnots": 50.763916,
+        "directAtlas": 51.434249,
+        "sharedBounds": 53.394125
+      },
+      {
+        "sharedBounds": 52.916374,
+        "directAtlas": 51.46275,
+        "copiedKnots": 50.866999,
+        "uncached": 48.352625
+      },
+      {
+        "uncached": 48.416166,
+        "copiedKnots": 50.832708,
+        "directAtlas": 50.698749,
+        "sharedBounds": 52.971124
+      },
+      {
+        "sharedBounds": 52.966125,
+        "directAtlas": 50.911624,
+        "copiedKnots": 50.879999,
+        "uncached": 48.293875
+      },
+      {
+        "uncached": 48.492,
+        "copiedKnots": 50.872625,
+        "directAtlas": 50.830541,
+        "sharedBounds": 52.853999
+      },
+      {
+        "sharedBounds": 53.013833,
+        "directAtlas": 51.055166,
+        "copiedKnots": 51.367999,
+        "uncached": 48.264249
+      },
+      {
+        "uncached": 48.304416,
+        "copiedKnots": 51.525624,
+        "directAtlas": 50.82175,
+        "sharedBounds": 53.611083
+      },
+      {
+        "sharedBounds": 53.534708,
+        "directAtlas": 50.759375,
+        "copiedKnots": 51.217375,
+        "uncached": 48.277499
+      },
+      {
+        "uncached": 48.391791,
+        "copiedKnots": 50.808875,
+        "directAtlas": 50.945875,
+        "sharedBounds": 53.305999
+      },
+      {
+        "sharedBounds": 53.003875,
+        "directAtlas": 50.654083,
+        "copiedKnots": 50.816916,
+        "uncached": 48.34425
+      },
+      {
+        "uncached": 48.429166,
+        "copiedKnots": 51.279624,
+        "directAtlas": 50.772499,
+        "sharedBounds": 53.653291
+      },
+      {
+        "sharedBounds": 53.208999,
+        "directAtlas": 51.160625,
+        "copiedKnots": 51.04025,
+        "uncached": 48.295874
+      },
+      {
+        "uncached": 48.26325,
+        "copiedKnots": 51.227,
+        "directAtlas": 51.777,
+        "sharedBounds": 53.1745
+      },
+      {
+        "sharedBounds": 53.40575,
+        "directAtlas": 50.91675,
+        "copiedKnots": 50.902375,
+        "uncached": 48.240999
+      },
+      {
+        "uncached": 48.300749,
+        "copiedKnots": 50.763666,
+        "directAtlas": 51.278791,
+        "sharedBounds": 53.373583
+      },
+      {
+        "sharedBounds": 52.882374,
+        "directAtlas": 51.554291,
+        "copiedKnots": 50.779999,
+        "uncached": 48.446416
+      },
+      {
+        "uncached": 48.448625,
+        "copiedKnots": 50.879374,
+        "directAtlas": 50.723374,
+        "sharedBounds": 53.064249
+      },
+      {
+        "sharedBounds": 53.127166,
+        "directAtlas": 51.011374,
+        "copiedKnots": 50.809041,
+        "uncached": 48.417499
+      },
+      {
+        "uncached": 48.837375,
+        "copiedKnots": 50.877708,
+        "directAtlas": 50.571375,
+        "sharedBounds": 53.741999
+      },
+      {
+        "sharedBounds": 52.973749,
+        "directAtlas": 50.877625,
+        "copiedKnots": 51.4425,
+        "uncached": 48.401875
+      },
+      {
+        "uncached": 48.315458,
+        "copiedKnots": 50.964375,
+        "directAtlas": 50.9955,
+        "sharedBounds": 53.688958
+      },
+      {
+        "sharedBounds": 53.163249,
+        "directAtlas": 51.199333,
+        "copiedKnots": 51.272083,
+        "uncached": 48.328041
+      },
+      {
+        "uncached": 48.414999,
+        "copiedKnots": 50.882958,
+        "directAtlas": 50.653208,
+        "sharedBounds": 52.844
+      },
+      {
+        "sharedBounds": 53.625,
+        "directAtlas": 51.502166,
+        "copiedKnots": 50.924624,
+        "uncached": 48.384374
+      },
+      {
+        "uncached": 48.372499,
+        "copiedKnots": 50.749249,
+        "directAtlas": 50.801874,
+        "sharedBounds": 52.802416
+      },
+      {
+        "sharedBounds": 53.00075,
+        "directAtlas": 51.049166,
+        "copiedKnots": 50.835208,
+        "uncached": 48.2665
+      }
+    ]
+  },
+  "physicalChecks": [
+    {
+      "north": 0,
+      "gpuResult": {
+        "converged": true,
+        "value": [
+          0.10231111943721771,
+          0.12797947227954865,
+          0.18776008486747742
+        ],
+        "errorBound": [
+          5.837875050929142e-06,
+          7.283298145921435e-06,
+          1.0684583685360849e-05
+        ],
+        "steps": 356,
+        "intervals": 180,
+        "rejection": 0
+      },
+      "gpuAtlasResult": {
+        "converged": true,
+        "value": [
+          0.10231111943721771,
+          0.12797947227954865,
+          0.18776008486747742
+        ],
+        "errorBound": [
+          5.837875050929142e-06,
+          7.283298145921435e-06,
+          1.0684583685360849e-05
+        ],
+        "steps": 356,
+        "intervals": 180,
+        "rejection": 0
+      },
+      "gpuSharedResult": {
+        "converged": true,
+        "value": [
+          0.10231209546327591,
+          0.12798069417476654,
+          0.1877618432044983
+        ],
+        "errorBound": [
+          5.948622856521979e-06,
+          7.3985102062579244e-06,
+          1.0782867320813239e-05
+        ],
+        "steps": 524,
+        "intervals": 264,
+        "rejection": 0
+      },
+      "pixel": 740,
+      "depth": 6.150005356175825e-05,
+      "through": 1.247144155058777e-06,
+      "converged": true,
+      "intervals": 160,
+      "evaluations": 161,
+      "errorBound": [
+        5.926363985000042e-06,
+        7.434079739709917e-06,
+        1.0976580760430989e-05
+      ],
+      "error": [
+        5.27402520128506e-07,
+        6.799657344125354e-07,
+        1.0555438039183684e-06
+      ],
+      "referenceDelta": [
+        8.043843369165415e-12,
+        1.0117129356501664e-11,
+        1.502409308073993e-11
+      ],
+      "correction": [
+        0.10231218368398805,
+        0.1279808115985878,
+        0.18776206962793274
+      ],
+      "historyCertified": true
+    },
+    {
+      "north": 0,
+      "gpuResult": {
+        "converged": true,
+        "value": [
+          0.10230916738510132,
+          0.12797699868679047,
+          0.1877564936876297
+        ],
+        "errorBound": [
+          5.835491720063146e-06,
+          7.279949386429507e-06,
+          1.0679106708266772e-05
+        ],
+        "steps": 510,
+        "intervals": 257,
+        "rejection": 0
+      },
+      "gpuAtlasResult": {
+        "converged": true,
+        "value": [
+          0.10230916738510132,
+          0.12797699868679047,
+          0.1877564936876297
+        ],
+        "errorBound": [
+          5.835491720063146e-06,
+          7.279949386429507e-06,
+          1.0679106708266772e-05
+        ],
+        "steps": 510,
+        "intervals": 257,
+        "rejection": 0
+      },
+      "gpuSharedResult": {
+        "converged": true,
+        "value": [
+          0.10231015086174011,
+          0.12797822058200836,
+          0.18775825202465057
+        ],
+        "errorBound": [
+          5.954782864137087e-06,
+          7.406203621940222e-06,
+          1.0793926776386797e-05
+        ],
+        "steps": 670,
+        "intervals": 337,
+        "rejection": 0
+      },
+      "directIntervals": 66,
+      "pixel": 750,
+      "depth": 6.150005356175825e-05,
+      "through": 1.247144155058777e-06,
+      "converged": true,
+      "intervals": 157,
+      "evaluations": 158,
+      "errorBound": [
+        5.966439680601742e-06,
+        7.480353173221191e-06,
+        1.1034220005905547e-05
+      ],
+      "error": [
+        5.179763360591005e-07,
+        6.69354709798009e-07,
+        1.0432711134988892e-06
+      ],
+      "referenceDelta": [
+        8.044315213950881e-12,
+        1.0117823245892055e-11,
+        1.502498125915963e-11
+      ],
+      "correction": [
+        0.1023102278319903,
+        0.12797835990350193,
+        0.18775845724896378
+      ],
+      "historyCertified": true
+    },
+    {
+      "north": 0,
+      "gpuResult": {
+        "converged": true,
+        "value": [
+          0.10231150686740875,
+          0.12797996401786804,
+          0.1877608597278595
+        ],
+        "errorBound": [
+          5.8358186834084336e-06,
+          7.280582394741941e-06,
+          1.0680329069145955e-05
+        ],
+        "steps": 514,
+        "intervals": 259,
+        "rejection": 0
+      },
+      "gpuAtlasResult": {
+        "converged": true,
+        "value": [
+          0.10231150686740875,
+          0.12797996401786804,
+          0.1877608597278595
+        ],
+        "errorBound": [
+          5.8358186834084336e-06,
+          7.280582394741941e-06,
+          1.0680329069145955e-05
+        ],
+        "steps": 514,
+        "intervals": 259,
+        "rejection": 0
+      },
+      "gpuSharedResult": {
+        "converged": true,
+        "value": [
+          0.10231249034404755,
+          0.12798118591308594,
+          0.18776261806488037
+        ],
+        "errorBound": [
+          5.958497240499128e-06,
+          7.411023943859618e-06,
+          1.080137644748902e-05
+        ],
+        "steps": 670,
+        "intervals": 337,
+        "rejection": 0
+      },
+      "pixel": 760,
+      "depth": 6.150005356175825e-05,
+      "through": 1.247144155058777e-06,
+      "converged": true,
+      "intervals": 169,
+      "evaluations": 170,
+      "errorBound": [
+        5.9029947483038266e-06,
+        7.404261554517539e-06,
+        1.093120552588046e-05
+      ],
+      "error": [
+        7.516430018950082e-07,
+        9.661838023811153e-07,
+        1.4913313834130637e-06
+      ],
+      "referenceDelta": [
+        8.043843369165415e-12,
+        1.0117018334199201e-11,
+        1.5026091482184256e-11
+      ],
+      "correction": [
+        0.10231258107906696,
+        0.1279813097157829,
+        0.18776280358503933
+      ],
+      "historyCertified": true
+    },
+    {
+      "north": 400,
+      "gpuResult": {
+        "converged": true,
+        "value": [
+          -0.0249538104981184,
+          -0.031584471464157104,
+          -0.04736527055501938
+        ],
+        "errorBound": [
+          2.3657562451262493e-06,
+          2.9704897315241396e-06,
+          4.418308435560903e-06
+        ],
+        "steps": 1036,
+        "intervals": 520,
+        "rejection": 0
+      },
+      "gpuAtlasResult": {
+        "converged": true,
+        "value": [
+          -0.0249538104981184,
+          -0.031584471464157104,
+          -0.04736527055501938
+        ],
+        "errorBound": [
+          2.3657562451262493e-06,
+          2.9704897315241396e-06,
+          4.418308435560903e-06
+        ],
+        "steps": 1036,
+        "intervals": 520,
+        "rejection": 0
+      },
+      "gpuSharedResult": {
+        "converged": true,
+        "value": [
+          -0.024953877553343773,
+          -0.03158456087112427,
+          -0.047365400940179825
+        ],
+        "errorBound": [
+          2.55117174674524e-06,
+          3.2034909054345917e-06,
+          4.766488473251229e-06
+        ],
+        "steps": 1258,
+        "intervals": 631,
+        "rejection": 0
+      },
+      "pixel": 740,
+      "depth": 6.150005356175825e-05,
+      "through": 1,
+      "converged": true,
+      "intervals": 138,
+      "evaluations": 139,
+      "errorBound": [
+        5.772124660847729e-06,
+        7.319501434092278e-06,
+        1.102804084817297e-05
+      ],
+      "error": [
+        8.785712443948324e-07,
+        1.1148568808405646e-06,
+        1.6797046950428607e-06
+      ],
+      "referenceDelta": [
+        1.477651334624852e-12,
+        1.9721654864746085e-12,
+        3.1027680424955406e-12
+      ],
+      "correction": [
+        -0.024953819580041822,
+        -0.031584485545505435,
+        -0.04736529045863557
+      ],
+      "historyCertified": false
+    },
+    {
+      "north": 400,
+      "gpuResult": {
+        "converged": true,
+        "value": [
+          -0.024932878091931343,
+          -0.03155803680419922,
+          -0.04732581228017807
+        ],
+        "errorBound": [
+          2.3676175260334276e-06,
+          2.9727289074799046e-06,
+          4.4217813410796225e-06
+        ],
+        "steps": 2056,
+        "intervals": 1030,
+        "rejection": 0
+      },
+      "gpuAtlasResult": {
+        "converged": true,
+        "value": [
+          -0.024932878091931343,
+          -0.03155803680419922,
+          -0.04732581228017807
+        ],
+        "errorBound": [
+          2.3676175260334276e-06,
+          2.9727289074799046e-06,
+          4.4217813410796225e-06
+        ],
+        "steps": 2056,
+        "intervals": 1030,
+        "rejection": 0
+      },
+      "gpuSharedResult": {
+        "converged": true,
+        "value": [
+          -0.02493283897638321,
+          -0.03155798837542534,
+          -0.0473257340490818
+        ],
+        "errorBound": [
+          2.6598099793773144e-06,
+          3.340194780321326e-06,
+          4.9699574447004125e-06
+        ],
+        "steps": 2208,
+        "intervals": 1106,
+        "rejection": 0
+      },
+      "directIntervals": 66,
+      "pixel": 750,
+      "depth": 6.150005356175825e-05,
+      "through": 1,
+      "converged": true,
+      "intervals": 122,
+      "evaluations": 123,
+      "errorBound": [
+        5.747197565015266e-06,
+        7.288423325500795e-06,
+        1.0986734541630116e-05
+      ],
+      "error": [
+        8.312359362251664e-07,
+        1.0546177908535292e-06,
+        1.5885849513480599e-06
+      ],
+      "referenceDelta": [
+        1.5135774578123318e-12,
+        1.9707291354364997e-12,
+        3.06241837444432e-12
+      ],
+      "correction": [
+        -0.02493289599283119,
+        -0.03155806052637862,
+        -0.04732584653005385
+      ],
+      "historyCertified": false
+    },
+    {
+      "north": 400,
+      "gpuResult": {
+        "converged": true,
+        "value": [
+          -0.024878814816474915,
+          -0.03148973733186722,
+          -0.04722379893064499
+        ],
+        "errorBound": [
+          2.3751526896376163e-06,
+          2.981851139338687e-06,
+          4.435330083651934e-06
+        ],
+        "steps": 2054,
+        "intervals": 1029,
+        "rejection": 0
+      },
+      "gpuAtlasResult": {
+        "converged": true,
+        "value": [
+          -0.024878814816474915,
+          -0.03148973733186722,
+          -0.04722379893064499
+        ],
+        "errorBound": [
+          2.3751526896376163e-06,
+          2.981851139338687e-06,
+          4.435330083651934e-06
+        ],
+        "steps": 2054,
+        "intervals": 1029,
+        "rejection": 0
+      },
+      "gpuSharedResult": {
+        "converged": true,
+        "value": [
+          -0.0248789694160223,
+          -0.03148993104696274,
+          -0.04722409322857857
+        ],
+        "errorBound": [
+          2.563908765296219e-06,
+          3.219447535229847e-06,
+          4.788931619259529e-06
+        ],
+        "steps": 2188,
+        "intervals": 1096,
+        "rejection": 0
+      },
+      "pixel": 760,
+      "depth": 6.150005356175825e-05,
+      "through": 1,
+      "converged": true,
+      "intervals": 133,
+      "evaluations": 134,
+      "errorBound": [
+        5.739502966780332e-06,
+        7.280023567518838e-06,
+        1.097104974756867e-05
+      ],
+      "error": [
+        7.667104917376266e-07,
+        9.752326544862355e-07,
+        1.4727763062369337e-06
+      ],
+      "referenceDelta": [
+        1.4690887395474306e-12,
+        1.9733034650748493e-12,
+        3.1160907187910425e-12
+      ],
+      "correction": [
+        -0.024878834163214392,
+        -0.03148976274631432,
+        -0.047223839192444064
+      ],
+      "historyCertified": false
+    },
+    {
+      "north": 800,
+      "gpuResult": {
+        "converged": true,
+        "value": [
+          -0.024418776854872704,
+          -0.030571594834327698,
+          -0.04490235075354576
+        ],
+        "errorBound": [
+          2.7276919354335405e-06,
+          3.4160989343945403e-06,
+          5.050653271609917e-06
+        ],
+        "steps": 346,
+        "intervals": 175,
+        "rejection": 0
+      },
+      "gpuAtlasResult": {
+        "converged": true,
+        "value": [
+          -0.024418776854872704,
+          -0.030571594834327698,
+          -0.04490235075354576
+        ],
+        "errorBound": [
+          2.7276919354335405e-06,
+          3.4160989343945403e-06,
+          5.050653271609917e-06
+        ],
+        "steps": 346,
+        "intervals": 175,
+        "rejection": 0
+      },
+      "gpuSharedResult": {
+        "converged": true,
+        "value": [
+          -0.024418741464614868,
+          -0.030571553856134415,
+          -0.044902291148900986
+        ],
+        "errorBound": [
+          2.6541738407104276e-06,
+          3.3223009268112946e-06,
+          4.914684723189566e-06
+        ],
+        "steps": 390,
+        "intervals": 197,
+        "rejection": 0
+      },
+      "pixel": 740,
+      "depth": 6.150005356175825e-05,
+      "through": 1,
+      "converged": true,
+      "intervals": 81,
+      "evaluations": 82,
+      "errorBound": [
+        5.8950808512995335e-06,
+        7.403550937599793e-06,
+        1.0963650785483516e-05
+      ],
+      "error": [
+        2.1253784206198834e-07,
+        2.593980619886027e-07,
+        3.6397741180055343e-07
+      ],
+      "referenceDelta": [
+        3.6001757131032264e-13,
+        4.631919847675192e-13,
+        7.275222091429612e-13
+      ],
+      "correction": [
+        -0.024418837788100743,
+        -0.030571672128110124,
+        -0.04490246389383389
+      ],
+      "historyCertified": false
+    },
+    {
+      "north": 800,
+      "gpuResult": {
+        "converged": true,
+        "value": [
+          -0.024434586986899376,
+          -0.030591262504458427,
+          -0.04493090882897377
+        ],
+        "errorBound": [
+          2.6415223146614153e-06,
+          3.3090309443650767e-06,
+          4.8991910261975136e-06
+        ],
+        "steps": 396,
+        "intervals": 200,
+        "rejection": 0
+      },
+      "gpuAtlasResult": {
+        "converged": true,
+        "value": [
+          -0.024434586986899376,
+          -0.030591262504458427,
+          -0.04493090882897377
+        ],
+        "errorBound": [
+          2.6415223146614153e-06,
+          3.3090309443650767e-06,
+          4.8991910261975136e-06
+        ],
+        "steps": 396,
+        "intervals": 200,
+        "rejection": 0
+      },
+      "gpuSharedResult": {
+        "converged": true,
+        "value": [
+          -0.024434447288513184,
+          -0.03059108927845955,
+          -0.044930655509233475
+        ],
+        "errorBound": [
+          2.559223730713711e-06,
+          3.20394156005932e-06,
+          4.740007170767058e-06
+        ],
+        "steps": 452,
+        "intervals": 228,
+        "rejection": 0
+      },
+      "directIntervals": 59,
+      "pixel": 750,
+      "depth": 6.150005356175825e-05,
+      "through": 1,
+      "converged": true,
+      "intervals": 73,
+      "evaluations": 74,
+      "errorBound": [
+        5.905775667781662e-06,
+        7.429208088025455e-06,
+        1.1041857398917032e-05
+      ],
+      "error": [
+        5.721884888468254e-08,
+        6.794137638599373e-08,
+        9.100465335476482e-08
+      ],
+      "referenceDelta": [
+        3.597226683194066e-13,
+        4.630185124199215e-13,
+        7.278760927320604e-13
+      ],
+      "correction": [
+        -0.024434625543540173,
+        -0.030591312763393965,
+        -0.0449309819027363
+      ],
+      "historyCertified": false
+    },
+    {
+      "north": 800,
+      "gpuResult": {
+        "converged": true,
+        "value": [
+          -0.024436408653855324,
+          -0.03059343621134758,
+          -0.04493381083011627
+        ],
+        "errorBound": [
+          2.6451539270055946e-06,
+          3.313746447020094e-06,
+          4.905548848910257e-06
+        ],
+        "steps": 400,
+        "intervals": 202,
+        "rejection": 0
+      },
+      "gpuAtlasResult": {
+        "converged": true,
+        "value": [
+          -0.024436408653855324,
+          -0.03059343621134758,
+          -0.04493381083011627
+        ],
+        "errorBound": [
+          2.6451539270055946e-06,
+          3.313746447020094e-06,
+          4.905548848910257e-06
+        ],
+        "steps": 400,
+        "intervals": 202,
+        "rejection": 0
+      },
+      "gpuSharedResult": {
+        "converged": true,
+        "value": [
+          -0.02443617954850197,
+          -0.0305931493639946,
+          -0.044933393597602844
+        ],
+        "errorBound": [
+          2.6534016797086224e-06,
+          3.32027730109985e-06,
+          4.9111108637589496e-06
+        ],
+        "steps": 470,
+        "intervals": 237,
+        "rejection": 0
+      },
+      "pixel": 760,
+      "depth": 6.150005356175825e-05,
+      "through": 1,
+      "converged": true,
+      "intervals": 84,
+      "evaluations": 85,
+      "errorBound": [
+        5.921013342874673e-06,
+        7.430649212519935e-06,
+        1.099250517819906e-05
+      ],
+      "error": [
+        2.6926070206823027e-08,
+        4.1256871207567825e-08,
+        7.992150172914103e-08
+      ],
+      "referenceDelta": [
+        3.5960470712304016e-13,
+        4.630011651851618e-13,
+        7.273556756892674e-13
+      ],
+      "correction": [
+        -0.02443644868428847,
+        -0.030593486834014957,
+        -0.04493388781147625
+      ],
+      "historyCertified": false
+    }
+  ],
+  "errors": [],
+  "limitations": [
+    "32x32 repeats one trajectory, not full-frame or playback timing",
+    "Producer cost excluded from draw timer",
+    "uncached label denotes the exact baseline module, not a uniform-disabled cache",
+    "Shared derivative cones use a 4e-6 engineering endpoint margin and fine-query fallback below interval width 1/512; not a formal all-GPU numerical proof"
+  ]
+}
