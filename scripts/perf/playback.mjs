@@ -3,8 +3,12 @@
 // Example: ROOTS=/perf-out/before/src,/src DPR=2 RATIO=1.5 RUNS=3 node scripts/perf/playback.mjs observer-socorro
 import { createRequire } from "node:module"
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || "playwright")
+const historyTrial = process.env.ATMOSPHERE_HISTORY_TRIAL || ""
+const historyRoot = process.env.ATMOSPHERE_HISTORY_ROOT || "/src"
+if (!["", "depth", "temporal"].includes(historyTrial)) throw Error("Invalid ATMOSPHERE_HISTORY_TRIAL")
 const origin = process.env.PROFILE_ORIGIN || "http://127.0.0.1:5173"
 const roots = (process.env.ROOTS || "/src").split(",")
+if (historyTrial && !roots.includes(historyRoot)) throw Error("ATMOSPHERE_HISTORY_ROOT must be one of ROOTS")
 const demos = process.argv.slice(2)
 const width = Number(process.env.SCENE_WIDTH || 1000)
 const height = Number(process.env.SCENE_HEIGHT || 600)
@@ -40,12 +44,16 @@ try {
       await page.route("**/perf-harness", route => route.fulfill({ contentType: "text/html", body:
         `<body style="margin:0"><rr0-scene style="display:block;width:${width}px;height:${height}px"></rr0-scene>` }))
       await page.goto(origin + "/perf-harness")
-      await page.evaluate(async ({ root, demo, ratio, simulationOnly, waitReady, playButton }) => {
+      await page.evaluate(async ({ root, demo, ratio, simulationOnly, waitReady, playButton, historyTrial, historyRoot }) => {
         await import("/@vite/env")
         const { registerScene } = await import(root + "/component/SceneElement.ts")
         registerScene()
         const scene = window.scene = document.querySelector("rr0-scene")
         const r = scene.sceneRenderer
+        if (historyTrial && root === historyRoot) {
+          const { installAtmosphereHistoryTrial } = await import("/scripts/perf/install-atmosphere-history-trial.mjs")
+          installAtmosphereHistoryTrial(r, historyTrial)
+        }
         // Returning to a still uses the configured maximum; keep that at the measured ratio too.
         scene.setAttribute("max-pixel-ratio", String(ratio))
         r.holdPixelRatio(ratio)
@@ -59,6 +67,7 @@ try {
         const action = playButton ? "togglePlayPause" : "play"
         const play = scene.ufoElement[action]
         scene.ufoElement[action] = function(...args) {
+          stats.historyStart = r.atmosphereHistoryStats && { ...r.atmosphereHistoryStats }
           stats.playheadMs = this.currentTime
           stats.playMs = performance.now() - stats.start
           const result = play.apply(this, args)
@@ -223,7 +232,7 @@ try {
         await scene.loadFromSrc("/demo-data/" + demo + ".json")
         if (simulationOnly) r.setReferencesShown(false)
         if (!waitReady) scene.ufoElement.play()
-      }, { root, demo, ratio, simulationOnly, waitReady, playButton })
+      }, { root, demo, ratio, simulationOnly, waitReady, playButton, historyTrial, historyRoot })
       if (waitReady) {
         await page.waitForFunction(() => {
           if (window.stats.lost) throw Error("WebGL context lost during preparation")
@@ -297,7 +306,7 @@ try {
         }
         const gl = r.renderer.getContext()
         if (gl.isContextLost() || data.lost) throw Error("WebGL context lost during measurement")
-        return { ...data, referencesShown: r.areReferencesShown, playToDrawMs: draws[0][1] - start - data.playMs, intervals, totals, slowFrames, lastTimeMs: Math.round(draws.at(-1)[0]), decor: r.decorObjects.length, ways: r.roadWays?.ways.length, lines: r.railwaySystem?.count,
+        return { ...data, atmosphereHistory: r.atmosphereHistoryStats, referencesShown: r.areReferencesShown, playToDrawMs: draws[0][1] - start - data.playMs, intervals, totals, slowFrames, lastTimeMs: Math.round(draws.at(-1)[0]), decor: r.decorObjects.length, ways: r.roadWays?.ways.length, lines: r.railwaySystem?.count,
           buffer: [gl.drawingBufferWidth, gl.drawingBufferHeight],
           firstTimeMs: Math.round(draws[0][0]), terrain: !!r.terrainMesh, ratio: r.renderer.getPixelRatio(), firstMs: Math.round(draws[0][1] - start),
           gapCount: gaps.length, over25: gaps.filter(ms => ms > 25).length,

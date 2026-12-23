@@ -3181,3 +3181,177 @@ all 21 tests in `WaterSystem`, `TreeInstances` and `DepthBuffer`. Thus every tes
 passed across the full run and corrected-fixture rerun; the entire suite was not
 run a second time. Both cloud-depth modes and all four reversed-depth GPU modes
 passed separately before the build and unit tests.
+
+## Reversed Float32 depth for atmospheric history
+
+The published renderer has reversed depth, with Float32 textures on sampled
+cloud and lens targets, but still has no temporal atmosphere pass. Its unread
+main scene depth remains unresolved. Consequently this investigation compares
+an additional correction with the published approximation, rather than claiming
+to accelerate an existing runtime history. All production prototypes below were
+removed. Only explicitly invoked performance diagnostics are retained.
+
+### Reproducible geometry and radiance checks
+
+With Vite running and the browser environment variables used above, run:
+
+```sh
+node scripts/perf/atmosphere-history.mjs
+```
+
+The fixture uses the engine's spectral atmosphere terms and cloud-transmission
+map, with a diagnostic atlas separating direct Sun and Moon contributions.
+It retains their original knots and interpolation. The correction integrates
+only the selected direct contribution, preserving the existing diffuse model.
+Depth is resolved from the normal four-sample opaque draw as Float32; there is
+no metric-distance MRT, second scene draw, CPU photometric read or reduced
+resolution. The test readbacks are confined to diagnostics.
+
+Histories are per camera and account for local-origin translation and exposure
+rescaling. Two geometric policies are compared. The first stores linear ray
+distance and reconstructs the historical sample at its actual texel centre.
+The older experiment had instead combined a nearest sample with the continuous
+projected UV's ray. Correcting that mismatch is necessary, but point-to-point
+agreement still rejects motion along a continuous surface.
+
+The second stores reversed projected depth in history alpha. Four historical
+texels may be interpolated only when all are in bounds, non-background and
+within a tight relative depth range. The predicted previous depth must match
+that result. Its relative tolerance is `2^-20`, rather than the fixed D24-depth
+quantum used in an earlier prototype. This is a tested heuristic, not a certified
+bound for all matrix arithmetic, surface slopes, mixed MSAA pixels or materials.
+A complete engine integration also needs coverage/transparency information.
+
+On Chrome 161.0.8219.4 / Apple M3 Pro, near 0.1 m and far 100 km, an opaque
+receiver at 1600 m gives the following 33 × 33 checks. Camera translation is
+1 cm; the small turn aims 1 cm aside at the receiver. Fractions count final
+history acceptance after both geometry and the radiance check.
+
+| Controlled change | Linear-distance history | Coherent four-texel history |
+| --- | --- | --- |
+| Still view | 100% | 100% |
+| Small camera translation | 0% | about 97% |
+| Small camera turn | 0% | about 94% |
+| Consistent 1 cm local-origin translation | about 56% | 100% |
+| Receiver moved 1 cm or 10 cm closer | rejected | rejected |
+| Receiver moved 400 m closer | rejected | rejected |
+
+A stable tilted plane is conservatively rejected by the four-texel policy:
+its footprint exceeds the very tight coherence range. This policy does not
+establish general motion reuse on terrain. The one-pixel checks separately
+retain fixed-view/origin history and reject the small depth changes.
+
+Geometry acceptance does not mean reduced integration. An eight-interval
+estimate checks the current correction against history using the previous
+1% radiance heuristic; disagreement requests 32 intervals. In the retained
+centre-pixel still/motion cases, this fallback occurs even though the final
+history is accepted: **40 cloud-transmission samples**, not eight. Reusing the
+eight matching cumulative-radiance endpoints avoids duplicate direct-atlas
+endpoint work, but the cloud jitter locations differ and must be resampled.
+The diagnostic now reports the intervals actually evaluated, including this
+fallback, separately from final history acceptance.
+
+A 1024-interval reference estimates correction error; it is not an independent
+radiative-transfer model or a certified error bound. Selected one-pixel cases
+are also checked at 2048 and 4096 intervals. The still-view 1024/4096 difference
+is about 0.021%, and the changed-light difference about 0.30%, of the correction.
+The temporally accumulated still result differs by about 0.37% from the
+1024-interval result. Fresh 32-interval changed-light results can differ by
+roughly 8–10%. These percentages concern the direct correction alone, not the
+whole image. A 1% estimate/history comparison therefore does not certify 1%
+physical accuracy, particularly across a cloud-shadow discontinuity.
+
+The transparent-layer counterexample inserts a 50%-opaque layer at 800 m
+without changing opaque depth at 1600 m. The expected correction is the alpha
+weighted sum of the two independently integrated paths. The endpoint-only pass
+still accepts history and applies the full background correction; the tested
+centre differs by roughly 35% from that mixed-path correction. This is a linear
+correction-composition test, not a whole-image metric. More depth precision
+cannot supply the missing layer composition.
+
+### Whole-playback cost
+
+The source baseline is `1b39fbd4`. Sequential, alternating Silly-le-Long
+79–100 s comparisons use Chrome 161 /
+M3 Pro, visible playback controls, hidden reference media, 1000 × 800 CSS pixels,
+DPR 2, pinned ratio 1.5, 1500 × 844 drawing buffer, all original effects and
+four-sample antialiasing. Geometry counts remain 394 decor objects / 397 ways.
+The prototype preserves ordinary fog's total direct/diffuse contribution and
+adds a direct cloud-weighting correction. Its main-view-only composition is
+incomplete for transparency, reflections and cube faces, so its timings are
+not accepted equal-quality integration results.
+
+The first source-hook prototype retained total/Sun-direct/Moon-direct atlas
+layers. Its key invalidated history on actual cloud-map or atmosphere-atlas
+rebuilds, map placement, physical medium, source and terrain changes; it did
+not rely solely on endpoint depth to infer unchanged path illumination.
+
+| Pair | Baseline / correction submissions/s | Baseline / correction p99, ms | Baseline / correction maximum, ms | Baseline / correction intervals >50 ms |
+| --- | --- | --- | --- | --- |
+| Baseline first | 60.00 / 56.89 | 21.5 / 36.0 | 29.6 / 46.5 | 0 / 0 |
+| Correction first | 60.00 / 57.01 | 22.0 / 35.1 | 28.9 / 52.7 | 0 / 2 |
+
+Both pairs had no page error or invalid WebGL operation. Candidate ready times
+were 6317 and 1203 ms versus 1222 and 1165 ms: first-use compilation/cache state
+was not controlled. Across setup and playback, about two-thirds of correction
+calls reset their key (2430/3646 and 2434/3652). These are not per-pixel rejection
+rates or counts limited to the measured playback window.
+
+Depth allocation/resolve alone was also isolated, with no correction, histories
+or extra atmosphere atlas. Its two alternating pairs gave 59.98 / 60.04 and
+60.02 / 59.02 submissions/s; p99 was 21.8 / 21.7 and 21.9 / 33.3 ms. No interval
+exceeded 50 ms; no page/GL errors occurred. The noisier second candidate means
+these samples do not establish free depth resolution or a precise isolated GPU
+cost. They do show that the full correction's repeated approximately 5% penalty
+cannot simply be attributed to an expensive metric-distance MRT, which is absent.
+An earlier depth-only attempt omitted an import, reported page errors and was
+interrupted; all of its timings were discarded.
+
+The retained playback harness can reproduce either experiment without editing
+production modules. It installs the optional hook only on the configured source
+root. The temporal hook preserves the normal runtime atlas and builds a separate
+two-layer direct atlas from the same spectral terms. Two alternating checks of
+this retained hook gave:
+
+| Order | Baseline / diagnostic submissions/s | Baseline / diagnostic p99, ms | Baseline / diagnostic maximum, ms | Baseline / diagnostic intervals >50 ms |
+| --- | --- | --- | --- | --- |
+| Baseline first | 60.01 / 58.36 | 21.7 / 35.1 | 27.0 / 52.3 | 0 / 1 |
+| Diagnostic first | 60.02 / 58.53 | 21.9 / 34.1 | 25.0 / 40.6 | 0 / 0 |
+
+Both had no page error or invalid WebGL operation. Candidate ready times were
+1135 ms in both, versus 1147 / 1152 ms. From play invocation to the final sample,
+2473 of 3709 and 2479 of 3718 correction calls reset their physical-input key.
+These CPU-side call counts are not GPU per-pixel rejection rates. The repeated
+cadence regression rejects this integration; its difference from the earlier
+source-hook variant is not attributed to an isolated optimization.
+
+At the nominal scene resolution, two RGBA32F histories store about 40.5 MB,
+a resolved Float32 depth texture about 5.1 MB and the extra two-layer direct
+atlas about 22.4 MB, before driver overhead and other resources. No driver VRAM
+allocation was measured. This prototype is not a memory optimum.
+
+```sh
+ATMOSPHERE_HISTORY_TRIAL=temporal ROOTS=/perf-out/history-base/src,/src SIMULATION_ONLY=1 WAIT_READY=1 DPR=2 RATIO=1.5 START_MS=79000 PLAY_BUTTON=1 SCENE_HEIGHT=800 SECONDS_PLAYED=21 RUNS=2 node scripts/perf/playback.mjs observer-silly-le-long
+```
+
+Use a baseline source snapshot matching this commit's unchanged runtime under
+`/perf-out/history-base/src`, and set the browser environment variables as above.
+`ATMOSPHERE_HISTORY_TRIAL=depth` selects allocation/resolve alone;
+`ATMOSPHERE_HISTORY_ROOT` defaults to `/src`. With the trial unset, playback
+retains its normal behavior. Trial statistics include a snapshot at play start
+so setup calls can be separated from playback.
+
+The depth precision obstacle is reduced on the tested coherent opaque surfaces.
+The quality/performance conditions for activating temporal correction are still
+not met. The next useful work is an error-controlled path-integration check that
+avoids the repeated 8+32 fallback, plus correct layer composition and reliable
+illumination-change tracking; simply loosening geometry or radiance thresholds
+would not satisfy the requested constraints.
+
+Validation: all 33 retained GPU cases passed with no page/GL errors, including
+the asserted transparency counterexample and reference-convergence checks.
+TypeScript passed with an explicit project including both diagnostic `.ts`
+modules as well as `src` and `test`. The three targeted `AerialFog`, `DepthBuffer`
+and `AtmosphericExtinction` test files passed (15 tests). `npm run build` passed
+with the existing chunk-size warnings. The full unit suite was not repeated for
+these diagnostic-only changes; `git diff HEAD -- src test` is empty.
