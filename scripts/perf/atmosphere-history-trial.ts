@@ -1,19 +1,28 @@
+import { COHERENT_OPTICAL_DEPTH, MAX_RECURRENCE_EYE_HEIGHT_M } from "../../src/render3d/AerialIntegration.js"
 import { CustomBlending, OneFactor, ZeroFactor, FloatType, Matrix4, Mesh, NearestFilter, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, Vector2, Vector3, Vector4, WebGLRenderTarget, type PerspectiveCamera, type Texture, type WebGLRenderer } from "three"
-import { aerialSampling } from "./atmosphere-history-volume.js"
+import { aerialSampling, coherentAerialSampling } from "./atmosphere-history-volume.js"
+
+interface ViewHistory {
+  targets:WebGLRenderTarget[], step:number, key:string, view:Matrix4, inverse:Matrix4,
+  origin:Vector3, eye:Vector3, scale:number, release():void
+}
 
 /** Diagnostic only: incomplete opaque main-view experiment, never installed by the engine.
  * The supplied volume must have the diagnostic sun-direct/moon-direct layout.
  * The key must change with the medium, illumination, cloud field and scene revisions. */
 export class AtmosphereHistoryTrial {
-  readonly stats={calls:0,keyResets:0}
+  fastOptics=true
+  readonly stats={calls:0,keyResets:0,inputKeyResets:0,allocations:0,sizeResets:0}
   private readonly scene = new Scene()
   private readonly camera = new OrthographicCamera(-1, 1, 1, -1, 0, 1)
   private readonly quad = new Mesh(new PlaneGeometry(2, 2))
-  private readonly history = new WeakMap<object, { targets:WebGLRenderTarget[], step:number, key:string, view:Matrix4, inverse:Matrix4, origin:Vector3, eye:Vector3, scale:number }>()
+  private readonly history = new WeakMap<object,WeakMap<WebGLRenderTarget,ViewHistory>>()
+  private readonly views = new Set<ViewHistory>()
+  historyFor(camera:object,target:WebGLRenderTarget):ViewHistory|undefined {return this.history.get(camera)?.get(target)}
   private readonly targets = new Set<WebGLRenderTarget>()
   private readonly material = new ShaderMaterial({
     depthTest:false,depthWrite:false,
-    uniforms:{uDepth:{value:null},uHistory:{value:null},uInverse:{value:new Matrix4()},uWorld:{value:new Matrix4()},uEye:{value:new Vector3()},uMapEye:{value:new Vector3()},uProjection:{value:new Vector3()},uMap:{value:null},uSource:{value:1},uThrough:{value:1},uPhase:{value:0},uBlend:{value:1},uSize:{value:new Vector2()},uPreviousView:{value:new Matrix4()},uPreviousInverse:{value:new Matrix4()},uOriginShift:{value:new Vector3()},uPreviousOrigin:{value:new Vector3()},uPreviousEye:{value:new Vector3()},uGeometryMode:{value:1},uFreshSteps:{value:32},uForceFresh:{value:false},uValid:{value:false},uDebug:{value:false},uHistoryScale:{value:1},uAir:{value:new Vector3()},uHaze:{value:new Vector3()},fogColor:{value:{volume:null,scale:0,replaced:{w:120}}}},
+    uniforms:{uDepth:{value:null},uHistory:{value:null},uInverse:{value:new Matrix4()},uWorld:{value:new Matrix4()},uEye:{value:new Vector3()},uMapEye:{value:new Vector3()},uProjection:{value:new Vector3()},uMap:{value:null},uSource:{value:1},uThrough:{value:1},uPhase:{value:0},uBlend:{value:1},uSize:{value:new Vector2()},uPreviousView:{value:new Matrix4()},uPreviousInverse:{value:new Matrix4()},uOriginShift:{value:new Vector3()},uPreviousOrigin:{value:new Vector3()},uPreviousEye:{value:new Vector3()},uFastOptics:{value:true},uFastKernel:{value:true},uGeometryMode:{value:1},uFreshSteps:{value:32},uForceFresh:{value:false},uValid:{value:false},uDebug:{value:false},uHistoryScale:{value:1},uAir:{value:new Vector3()},uHaze:{value:new Vector3()},fogColor:{value:{volume:null,scale:0,replaced:{w:120}}}},
     vertexShader:'varying vec2 vUv; void main(){vUv=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}',
     fragmentShader:`
       precision highp float;
@@ -21,7 +30,7 @@ export class AtmosphereHistoryTrial {
       uniform sampler2D uDepth,uHistory,uMap;
       uniform mat4 uInverse,uWorld,uPreviousView,uPreviousInverse;
       uniform vec3 uOriginShift,uPreviousOrigin,uPreviousEye;
-      uniform bool uValid,uDebug;
+      uniform bool uValid,uDebug,uFastKernel,uFastOptics;
       uniform float uHistoryScale;
       uniform vec2 uSize;
       uniform int uFreshSteps,uGeometryMode;
@@ -30,17 +39,20 @@ export class AtmosphereHistoryTrial {
       struct Airlight {sampler2D volume;float scale;vec4 replaced;};
       uniform Airlight fogColor;
       ${aerialSampling}
-      float density(float y,float H){if(abs(y)<.01)return exp(-uEye.y/H);return H*(exp(-uEye.y/H)-exp(-(uEye.y+y)/H))/y;}
-      vec3 loss(vec3 ray){vec3 tau=(uAir*density(ray.y,8000.)+uHaze*density(ray.y,1200.))*length(ray);return mix(1.-exp(-tau),tau*(1.-tau*.5+tau*tau/6.),lessThan(tau,vec3(.01)));}
+      ${coherentAerialSampling}
+      ${COHERENT_OPTICAL_DEPTH}
       vec3 coarseCumulative[8];
       bool reuseCoarse=false;
       vec3 integratePath(vec3 end,float az,float jitter,int steps){
         vec3 sum=vec3(0.),previous=vec3(0.);
+        if(uFastKernel)prepareAerialPath(end,az);
+        if(uFastOptics)prepareOpticalDepth(end,steps);
         for(int i=0;i<steps;i++){
           float a=float(i)/float(steps),b=float(i+1)/float(steps);
+          if(uFastOptics)advanceOpticalDepth();
           vec3 cumulative;
           if(steps==32&&reuseCoarse&&i%4==3)cumulative=coarseCumulative[i/4];
-          else cumulative=aerialPathLayer(end*b,az,uSource)*loss(end*b);
+          else cumulative=(uFastKernel?coherentAerialPath(b,uSource):aerialPathLayer(end*b,az,uSource))*(uFastOptics?opticalLoss():directOpticalLoss(end*b));
           if(steps==8)coarseCumulative[i]=cumulative;
           vec3 q=uEye+end*mix(a,b,jitter)-uMapEye;
           vec2 ground=q.xz-q.y*uProjection.xy;
@@ -112,16 +124,33 @@ export class AtmosphereHistoryTrial {
   constructor(){this.scene.add(this.quad)}
   render(renderer:WebGLRenderer,target:WebGLRenderTarget,camera:PerspectiveCamera,volume:{texture:Texture,scale:number,altitudeM:number},map:Texture,mapEye:Vector3,projection:Vector3,source:number,through:number,air:Vector3,haze:Vector3,key:string, origin=new Vector3()):void{
     const width=Math.max(1,target.width),height=Math.max(1,target.height)
-    let h=this.history.get(camera)
-    if(!h||h.targets[0].width!==width||h.targets[0].height!==height){
-      h?.targets.forEach(t=>{this.targets.delete(t);t.dispose()})
-      h={targets:[0,1].map(()=>new WebGLRenderTarget(width,height,{type:FloatType,minFilter:NearestFilter,magFilter:NearestFilter,depthBuffer:false})),step:0,key:'',view:new Matrix4(),inverse:new Matrix4(),origin:new Vector3(),eye:new Vector3(),scale:volume.scale}
-      h.targets.forEach(t=>this.targets.add(t));this.history.set(camera,h)
+    let byTarget=this.history.get(camera)
+    if(!byTarget){byTarget=new WeakMap();this.history.set(camera,byTarget)}
+    let h=byTarget.get(target)
+    if(h&&(h.targets[0].width!==width||h.targets[0].height!==height)){this.stats.sizeResets++;h.release();h=undefined}
+    if(!h){
+      this.stats.allocations++
+      let released=false
+      const view:ViewHistory={targets:[0,1].map(()=>new WebGLRenderTarget(width,height,{type:FloatType,minFilter:NearestFilter,magFilter:NearestFilter,depthBuffer:false})),
+        step:0,key:'',view:new Matrix4(),inverse:new Matrix4(),origin:new Vector3(),eye:new Vector3(),scale:volume.scale,
+        release:()=>{
+          if(released)return
+          released=true
+          target.removeEventListener('dispose',onDispose)
+          view.targets.forEach(t=>{this.targets.delete(t);t.dispose()})
+          byTarget!.delete(target);this.views.delete(view)
+        }}
+      const onDispose=()=>{
+        if(target.width!==width||target.height!==height)this.stats.sizeResets++
+        view.release()
+      }
+      target.addEventListener('dispose',onDispose)
+      view.targets.forEach(t=>this.targets.add(t));this.views.add(view);byTarget.set(target,view);h=view
     }
     const u=this.material.uniforms
     const viewKey=key
     this.stats.calls++
-    if(viewKey!==h.key){this.stats.keyResets++;h.step=0;h.key=viewKey}
+    if(viewKey!==h.key){if(h.step>0)this.stats.inputKeyResets++;this.stats.keyResets++;h.step=0;h.key=viewKey}
     u.uHistoryScale.value=h.scale>0?volume.scale/h.scale:1
     u.uValid.value=h.step>0&&!u.uForceFresh.value
     u.uPreviousView.value.copy(h.view);u.uPreviousInverse.value.copy(h.inverse)
@@ -129,7 +158,11 @@ export class AtmosphereHistoryTrial {
     u.uSize.value.set(width,height)
     u.uDepth.value=target.depthTexture;u.uHistory.value=h.targets[h.step%2].texture
     u.uInverse.value.copy(camera.projectionMatrixInverse);u.uWorld.value.copy(camera.matrixWorld)
-    camera.getWorldPosition(u.uEye.value);u.uMapEye.value.copy(mapEye);u.uProjection.value.copy(projection)
+    camera.getWorldPosition(u.uEye.value)
+    // Do not advance an underflowed density from zero toward the dense end of a high-altitude descent.
+    // Analytic evaluation remains the same model and has no recurrence drift.
+    u.uFastOptics.value=this.fastOptics&&Math.abs(u.uEye.value.y)<=MAX_RECURRENCE_EYE_HEIGHT_M
+    u.uMapEye.value.copy(mapEye);u.uProjection.value.copy(projection)
     u.uMap.value=map;u.uSource.value=source;u.uThrough.value=through;u.uAir.value.copy(air);u.uHaze.value.copy(haze)
     u.uPhase.value=h.step*.618033988749895;u.uBlend.value=1/Math.min(h.step+1,16)
     u.fogColor.value={volume:volume.texture,scale:volume.scale,replaced:new Vector4(0,0,0,volume.altitudeM)}
@@ -143,5 +176,5 @@ export class AtmosphereHistoryTrial {
     h.inverse.copy(h.view).invert();h.origin.copy(origin);camera.getWorldPosition(h.eye);h.scale=volume.scale
     h.step++
   }
-  dispose(){for(const t of this.targets)t.dispose();this.material.dispose();this.add.dispose();this.quad.geometry.dispose()}
+  dispose(){for(const view of [...this.views])view.release();this.material.dispose();this.add.dispose();this.quad.geometry.dispose()}
 }

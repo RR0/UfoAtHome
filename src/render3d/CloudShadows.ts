@@ -1,3 +1,4 @@
+import { CLOUD_FIELD_SIZE, CLOUD_FIELD_SCALE_M } from "../engine/atmosphere/CloudField.js"
 import {
   Color, CustomBlending, DstColorFactor, HalfFloatType, Mesh, OrthographicCamera, PlaneGeometry, RedFormat,
   Scene, ShaderMaterial, Vector3, WebGLRenderTarget, ZeroFactor
@@ -11,8 +12,8 @@ import { cloudTransmissionShader, VolumetricCloudLayer } from "./VolumetricCloud
 type Layer = VolumetricCloudLayer | CloudUniforms
 
 // Concentrate samples around the eye, with a continuous inverse in the lighting shader.
-const N = 97
-const SCALE_M = 450
+const N = CLOUD_FIELD_SIZE
+const SCALE_M = CLOUD_FIELD_SCALE_M
 const HALF = (N - 1) / 2
 const vertexShader = "void main() { gl_Position = vec4(position.xy, 0., 1.); }"
 const target = (n: number) => new WebGLRenderTarget(n, n, {

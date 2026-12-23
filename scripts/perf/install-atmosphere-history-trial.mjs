@@ -9,7 +9,7 @@ export function installAtmosphereHistoryTrial(host, mode) {
   if(!['depth','temporal'].includes(mode))throw Error('Unknown atmosphere history trial')
   if(!host.renderer.capabilities.reversedDepthBuffer)throw Error('Requires reversed Float32 depth')
   const renderer=host.renderer, tables=host.scatteredSky?.tables
-  const stats=host.atmosphereHistoryStats={mode,calls:0,keyResets:0,depthTargets:0}
+  const stats=host.atmosphereHistoryStats={mode,calls:0,keyResets:0,inputKeyResets:0,allocations:0,sizeResets:0,auxiliarySkipped:0,depthTargets:0}
   let atlasRevision=0, cloudRevision=0, directTarget, directMaterial
   if(mode==='temporal') {
     if(!tables?.paths)throw Error('No aerial atlas')
@@ -49,6 +49,8 @@ export function installAtmosphereHistoryTrial(host, mode) {
   renderer.render=(scene,camera)=>{
     const target=renderer.getRenderTarget(),light=host.aerialFog().color
     if(busy||camera!==host.camera||scene.fog!==host.scene.fog||!target||!light.volume||!light.cloudMap||light.projection.z<=0)return render(scene,camera)
+    // Layer proxies and override draws produce masks, not physical scene radiance.
+    if(scene!==host.scene||scene.overrideMaterial||camera.layers.mask!==1){stats.auxiliarySkipped++;return render(scene,camera)}
     busy=true
     try {
       if(target.depthTexture?.type!==FloatType){
@@ -68,7 +70,7 @@ export function installAtmosphereHistoryTrial(host, mode) {
           host.shadowSource===host.solarTransmission?host.sunThrough??1:host.moonThrough??1,
           new Vector3().fromArray(host.air.rayleigh.map(v=>v/host.air.rayleigh[1]*a.rayleigh)),
           new Vector3().fromArray(host.air.aerosol.map(v=>v/host.air.aerosol[1]*a.aerosol)),key,host.terrainMesh?.position)
-        stats.calls=pass.stats.calls;stats.keyResets=pass.stats.keyResets
+        Object.assign(stats,pass.stats)
       }else stats.calls++
     }finally{busy=false}
   }

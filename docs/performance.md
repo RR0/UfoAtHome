@@ -3232,7 +3232,7 @@ history acceptance after both geometry and the radiance check.
 | Still view | 100% | 100% |
 | Small camera translation | 0% | about 97% |
 | Small camera turn | 0% | about 94% |
-| Consistent 1 cm local-origin translation | about 56% | 100% |
+| Earlier endpoint/origin metadata perturbation | about 56% | 100% |
 | Receiver moved 1 cm or 10 cm closer | rejected | rejected |
 | Receiver moved 400 m closer | rejected | rejected |
 
@@ -3294,8 +3294,10 @@ not rely solely on endpoint depth to infer unchanged path illumination.
 Both pairs had no page error or invalid WebGL operation. Candidate ready times
 were 6317 and 1203 ms versus 1222 and 1165 ms: first-use compilation/cache state
 was not controlled. Across setup and playback, about two-thirds of correction
-calls reset their key (2430/3646 and 2434/3652). These are not per-pixel rejection
-rates or counts limited to the measured playback window.
+calls incremented the combined initialization/key counter (2430/3646 and
+2434/3652). That counter included history replacement after resolution changes;
+it was not a count of physical lighting changes. These are not per-pixel
+rejection rates or counts limited to the measured playback window.
 
 Depth allocation/resolve alone was also isolated, with no correction, histories
 or extra atmosphere atlas. Its two alternating pairs gave 59.98 / 60.04 and
@@ -3320,7 +3322,8 @@ this retained hook gave:
 
 Both had no page error or invalid WebGL operation. Candidate ready times were
 1135 ms in both, versus 1147 / 1152 ms. From play invocation to the final sample,
-2473 of 3709 and 2479 of 3718 correction calls reset their physical-input key.
+2473 of 3709 and 2479 of 3718 correction calls incremented that combined
+initialization/key counter.
 These CPU-side call counts are not GPU per-pixel rejection rates. The repeated
 cadence regression rejects this integration; its difference from the earlier
 source-hook variant is not attributed to an isolated optimization.
@@ -3355,3 +3358,206 @@ modules as well as `src` and `test`. The three targeted `AerialFog`, `DepthBuffe
 and `AtmosphericExtinction` test files passed (15 tests). `npm run build` passed
 with the existing chunk-size warnings. The full unit suite was not repeated for
 these diagnostic-only changes; `git diff HEAD -- src test` is empty.
+
+
+## Continuing toward bounded atmospheric history reuse
+
+This work remains in progress. No temporal correction is enabled in the published
+renderer. The new numerical modules are CPU references for a bounded GPU method,
+not callbacks inserted into playback. The only active rendering refactor shares
+the unchanged cloud-grid constants (97 and 450 m); the cloud-sampling GLSL,
+resolve GLSL and target dimensions were compared with the source baseline and
+match exactly.
+
+### Correcting what the prototype was measuring
+
+The earlier interception checked camera and fog identity, but also intercepted
+two `PointLayerPass` mask draws through a scene proxy. They share the camera and
+fog while changing its layers. Their smaller targets replaced the camera's main
+history, so the old combined key counter included repeated allocations. These
+mask draws do not represent atmospheric scene radiance and must not be corrected.
+The depth-only trial also allocated depth on those auxiliary targets; its timing
+must not be treated as isolated main-buffer resolution cost.
+
+The retained hook now requires the actual scene, ordinary camera layer and no
+override material. Allocation, size replacement and input-signature resets have
+separate counters. An initial main-only comparison skips approximately 2500
+auxiliary draws over setup/playback and records three allocations/two replacements,
+rather than alternating main/mask histories every frame. Input signatures still
+change very frequently; these conservative signatures include more than a physical
+illumination revision, so their counts do not measure actual lighting changes.
+
+History is now keyed by both camera and source render target. Switching target
+must not replace another view's data merely because its dimensions differ.
+Disposal/resize releases only that target's history. A GPU check alternates
+4×4 and 2×2 source targets, verifies reuse, resizes the first to 8×8, verifies
+that the second retains finite GPU data and nonzero depth, then verifies release.
+It records three allocations and one actual size replacement.
+
+The origin-shift fixture was also corrected: a pure coordinate rebase translates
+camera, geometry, cloud-map origin and origin metadata together. The old fixture
+translated only the receiver and origin metadata, also changing the physical
+viewpoint/path. Its approximately 56% result must not be cited as rejection of a
+pure frame translation. The corrected fixture retains 100% at 33×33 with either
+geometry policy. The 1 cm and 10 cm independent receiver-depth changes still fail
+history validation.
+
+### Reducing kernel work without changing quadrature
+
+The atlas is piecewise linear in its transformed distance coordinate. Angular
+coordinates are invariant along one straight ray. `coherentAerialSampling`
+prepares them once and retains the two raw distance nodes until the next knot;
+clamping still occurs after interpolation. This removes redundant angular work
+and repeated node fetches without selecting fewer knots or samples. The 33 GPU
+cases kept the same acceptance decisions and differed by at most 1.49e-8 in the
+checked correction RGB values before the subsequent optics change.
+
+`AerialIntegration` provides an exponential-density recurrence for equally spaced
+steps: integrate each step's mean density, then advance density by its exponential
+ratio. This is not a constant-density shortcut. Small optical depths use a stable
+Taylor expansion. An analytic version evaluates arbitrary endpoints without
+accumulating recurrence error and is used by fine diagnostic references.
+
+`optical-depth.mjs` compares both versions with independent double-precision
+`expm1` over 368 cases: 92 combinations of path length, height and rise, at 8,
+32, 128 and 1024 steps. On Chrome 161 / M3 Pro the analytic version's maximum
+absolute loss error was 1.99e-7. The recurrence's 32-step maximum was 8.92e-7;
+its 1024-step maximum was 1.08e-5. Consequently high-step reference calculations
+use analytic evaluation, rather than treating recurrence output as exact.
+These are sampled errors, not a universal GPU numerical bound.
+
+The range check was then extended to 892 cases, including optical columns from
+100 km and 1000 km down to the ground. Factoring density at the sparse endpoint
+can create `0 * Infinity` even though the column is finite. The CPU and GPU
+analytic formulas now anchor at the denser endpoint. The recurrence is selected
+only when the starting height is within 50 times the smaller scale height
+(60 km with the current profile), keeping initial density well inside Float32's
+normal range; higher views use analytic evaluation. The expanded GPU checks
+assert this selection and pass in both modes. They validate exponential-column
+arithmetic, not the physical accuracy of the atmosphere LUT at 1000 km.
+
+### A checked current-path enclosure
+
+`BoundedScattering` integrates the same piecewise direct-source-per-loss atlas
+and exponential RGB extinction model. It accepts transmission enclosures over
+whole intervals, rather than estimating error from agreement of sparse samples.
+It splits at atlas knots because the source is componentwise monotone within
+each knot cell. The cumulative RGB contribution need not be monotone.
+
+For source L, increasing loss F and cumulative C=L F, total variation is bounded
+by `max(L) delta(F) + max(F) abs(delta(L))` on each cell. The centre of a cloud
+transmission enclosure therefore yields an integral enclosure using half that
+transmission range times variation(C). This remains valid when an RGB component
+of C decreases. Budget exhaustion returns `converged=false`; an initial budget
+smaller than the required knot partition is rejected.
+
+A tighter enclosure uses the atlas-column parameter u, in which L is linear.
+Let `h=delta(u)` and `w=dC/du`. The covariance error is at most
+`h range(T) range(w)/4`. The trapezoidal mean of continuous, Lipschitz T has
+error at most `h range(T')/8`, giving another integral bound after multiplication
+by `abs(delta(C))`. The two independent enclosures can be intersected. No
+continuous derivative is assumed across bilinear grid/fade boundaries.
+
+`CloudTransmissionBounds` supplies T and derivative enclosures for the existing
+warped, bilinear ground field, including its edge/height fade. Monotone warped
+coordinates enclose a ray interval in a rectangle. Its extrema are checked at
+boundary/grid intersections; derivatives include both adjacent cells at grid
+boundaries. The fade uses interval arithmetic and all potentially active maximum
+branches. Field and camera inputs are snapshotted for memoization. These bounds
+describe the supplied map model, not cloud structure missing from that map.
+
+The uniform source weight being replaced is a separate optional parameter from
+transmission at the eye. They can differ before the surroundings measurement is
+ready. The eye transmission controls the field's fallback fade; the actual fog
+source weight must be subtracted from the integral. The default keeps the
+standalone correction fixture's original equal-weight convention.
+
+Analytic tests include uniform clouds, independently integrated exponential/ramp
+cases, source extrema/gamut clamping, a thin shadow missed by every one of 32
+uniform midpoint samples, negative cumulative increments, budget exhaustion,
+separate alpha-weighted paths, derivative bounds and snapshot ownership.
+
+With `BOUND_REFERENCE=1`, the GPU fixture reads the actual cloud map and raw
+source knots into the CPU reference. Playback never performs these readbacks.
+It compares adaptive results with independent midpoint Stieltjes sums at 65536
+and 131072 intervals, not with the adaptive subdivision itself. On the controlled
+1.6 km cloud-shadow paths, the first enclosure required 1225 intervals at a
+1e-4 clear-contribution-relative tolerance; the derivative enclosure needs 49.
+Other checked paths need 22 or 23 instead of 230 or 311. The independent fine
+reference differs by about 6.29e-6 at worst on the 49-interval cases, inside the
+reported componentwise bounds; its own two-resolution difference is below 1e-10.
+
+These are analytic discretization bounds in exact arithmetic for this LUT/ground
+field model. They do not certify JavaScript/GPU roundoff, physical LUT accuracy,
+cloud interiors, or display-level accuracy. In particular a tolerance normalized
+to the clear contribution is not automatically suitable for a heavily attenuated
+dark scene. A GPU port must pad numerical enclosures and choose an error budget
+for the actual composed output; it cannot label a sparse estimate certified.
+
+Reproduce the checked numerical cases with the browser environment above:
+
+```sh
+BOUND_REFERENCE=1 node scripts/perf/atmosphere-history.mjs
+node scripts/perf/optical-depth.mjs
+OPTICAL_MODE=analytic node scripts/perf/optical-depth.mjs
+```
+
+### Performance and remaining integration
+
+Sequential, alternating 21 s comparisons used the same Chrome 161 / M3 Pro,
+controls, simulation-only view, viewport, pinned ratio, effects and antialiasing
+as above. The source baseline is `cb4a47a2` (its engine matches `1b39fbd4`).
+These are optional incomplete-correction prototype results, not accepted visual
+integration results.
+
+| Stage on Silly-le-Long | Baseline / candidate submissions/s in the two pairs | Baseline / candidate p99, ms |
+| --- | --- | --- |
+| Main views only, original lookup | 59.97 / 58.59; 59.98 / 58.40 | 21.5 / 33.7; 21.7 / 33.6 |
+| Coherent node lookup | 59.99 / 59.54; 59.99 / 59.51 | 21.2 / 24.3; 22.0 / 24.9 |
+| Initial recurrence variant | 59.98 / 59.83; 60.03 / 60.03 | 21.6 / 21.9; 21.5 / 21.6 |
+| Stabilized analytic/Taylor helpers | 60.02 / 59.70; 60.02 / 59.50 | 21.9 / 21.8; 21.6 / 23.3 |
+
+No >50 ms interval, page error or invalid WebGL operation was recorded in those
+Silly-le-Long comparisons. The small final cadence deficit is not declared free
+of regression. These stage measurements preceded the final per-target cache
+lifetime correction, which is checked separately.
+
+Maffliers remains a clear rejection: two stabilized-kernel pairs gave baseline /
+candidate 47.73 / 43.30 and 47.44 / 43.24 submissions/s. Corresponding p99 values
+were 38.9 / 40.0 and 39.1 / 39.8 ms. Baseline/candidate >50 ms counts were 1/1
+and 1/0. No page/GL errors occurred. The prototype still cannot be enabled on
+the strength of its near-60 FPS Silly-le-Long samples.
+
+The next implementation step is a GPU current-path enclosure. A stored history
+value H is reusable only when its distance from every value of the current
+integral enclosure is within the chosen output tolerance. That check can remain
+valid after lighting updates, instead of trusting a matching endpoint or the old
+1% stochastic comparison. Geometry/depth selects useful candidates; it does not
+certify the path lighting. Rendering must also apply the correction within each
+material's fog before alpha composition/ground-adjacency weighting, preserving
+fog-exempt emitters, rather than adding one opaque-depth correction after them.
+The CPU reference and faster kernel are foundations for that work, not completion
+of those requirements.
+
+After per-target history ownership was installed, an additional Silly-le-Long
+pair measured 59.98 / 59.56 submissions/s, p99 21.7 / 23.4 ms and maxima
+29.1 / 47.9 ms. There were no >50 ms intervals or page/GL errors. The candidate
+records two history allocations, zero size replacements and 2543 excluded
+auxiliary draws over setup/playback. This confirms resource lifetime, not
+completion of the cadence, quality or startup requirements.
+
+Validation of this checkpoint: 42 targeted tests pass across the bounded-integral,
+field-enclosure, fog, extinction, depth and point-layer files. The explicit
+TypeScript project including diagnostic modules passes, as does `npm run build`
+with the existing chunk-size warnings. The 33 GPU cases plus view-isolation checks
+pass; the expanded 892-case optical check passes in analytic and selected-recurrence
+modes. The full unit suite was not repeated for this reference/tooling checkpoint.
+A separate default-rendering 79–84 s pair, with the trial unset, reports 60.08 /
+60.08 submissions/s, p99 21.8 / 21.1 ms, maxima 23.5 / 23.0 ms and no >50 ms
+intervals, page errors or invalid WebGL operations. This is a short check of the
+unchanged active rendering path, not validation of a completed atmosphere feature.
+
+The CPU-reference `cpuMs` covers the adaptive solve only, excluding map/node GPU
+readbacks, field copying/validation and the independent dense reference. Logical
+interval/interpolation counters are not measured GPU instructions or complete
+memory-access counts.

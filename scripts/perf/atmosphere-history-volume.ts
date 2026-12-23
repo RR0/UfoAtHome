@@ -61,3 +61,30 @@ export const aerialSampling = `
   }
 
 `
+
+/** Same piecewise-linear atlas, with invariant angular coordinates prepared once per ray.
+ * Raw node values stay unclamped until interpolation, matching aerialPathLayer. */
+export const coherentAerialSampling = `
+  vec2 pathUv;
+  float pathExtent, pathCell;
+  vec3 pathLo,pathHi;
+  void prepareAerialPath(vec3 ray,float azimuth){
+    float d=length(ray);
+    pathExtent=max(d/65536.0,-ray.y/fogColor.replaced.w);
+    float elevation=asin(clamp(ray.y/max(d,1e-8),-1.0,1.0));
+    float row=(1.0+sign(elevation)*sqrt(abs(elevation)*0.63661977236758))*${(angles-1)/2}.0;
+    pathUv=(vec2(azimuth*${directions-1}.0,row)+0.5)/vec2(${directions}.0,${angles}.0);
+    pathCell=-1.0;
+  }
+  vec3 coherentAerialPath(float fraction,float layer){
+    float f=min(1.0,pathExtent*fraction),q=sqrt(f);
+    float col=${distances-1}.0*q/(q+sqrt(1.0-f));
+    float cell=min(floor(col),${distances-2}.0);
+    if(cell!=pathCell){
+      pathLo=pathCell>=0.0&&cell==pathCell+1.0?pathHi:aerialSlice(cell,pathUv,layer);
+      pathHi=aerialSlice(cell+1.0,pathUv,layer);
+      pathCell=cell;
+    }
+    return max(vec3(0.0),mix(pathLo,pathHi,col-cell))*fogColor.scale;
+  }
+`
