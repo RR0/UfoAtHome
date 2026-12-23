@@ -1,5 +1,6 @@
 import { FloatType, Mesh, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, Vector3, Vector4, WebGLRenderTarget, type Texture, type WebGLRenderer } from "three"
 import { boundedScattering, meanDensity, type ScatteringAccuracy, type ScatteringPath } from "../../src/engine/atmosphere/BoundedScattering.js"
+import type { AtmospherePathSnapshot } from "../../src/engine/atmosphere/TemporalScattering.js"
 import { CloudTransmissionBounds } from "../../src/engine/atmosphere/CloudTransmissionBounds.js"
 import { CLOUD_FIELD_SIZE } from "../../src/engine/atmosphere/CloudField.js"
 import type { Rgb } from "../../src/engine/atmosphere/AerialPerspective.js"
@@ -46,10 +47,7 @@ export class BoundedAtmosphereReference {
       this.renderer.readRenderTargetPixels(target,0,0,target.width,target.height,data)
     }finally{this.renderer.autoClear=auto;this.renderer.setRenderTarget(previous)}
   }
-  integrate(end:Vector3,eye:Vector3,mapEye:Vector3,projection:Vector3,volume:{texture:Texture,scale:number,altitudeM:number},source:number,through:number,air:Vector3,haze:Vector3,
-    accuracy:ScatteringAccuracy={absolute:[1e-8,1e-8,1e-8],relative:1e-4,maxIntervals:16384},
-    // Shared callbacks must enclose the same immutable field and shader-uniform snapshot.
-    shared?:SharedBounds|((field:CloudTransmissionBounds)=>SharedBounds)){
+  snapshot(end:Vector3,eye:Vector3,mapEye:Vector3,projection:Vector3,volume:{texture:Texture,scale:number,altitudeM:number},source:number,through:number,air:Vector3,haze:Vector3):AtmospherePathSnapshot&{field:CloudTransmissionBounds}{
     const u=this.nodes.uniforms
     u.uEnd.value.copy(end);u.uSource.value=source
     u.fogColor.value={volume:volume.texture,scale:volume.scale,replaced:new Vector4(0,0,0,volume.altitudeM)}
@@ -57,7 +55,16 @@ export class BoundedAtmosphereReference {
     const data=new Float32Array(this.nodeTarget.width*4)
     this.read(this.nodeTarget,data)
     const sourceNodes:Rgb[]=Array.from({length:this.nodeTarget.width},(_,i)=>[data[i*4],data[i*4+1],data[i*4+2]])
-    const field=new CloudTransmissionBounds({values:this.values,size:CLOUD_FIELD_SIZE,eye,mapEye,projection,throughAtEye:through},end)
+    const grid={values:Float32Array.from(this.values),size:CLOUD_FIELD_SIZE,eye:{x:eye.x,y:eye.y,z:eye.z},mapEye:{x:mapEye.x,y:mapEye.y,z:mapEye.z},projection:{x:projection.x,y:projection.y,z:projection.z},throughAtEye:through}
+    const ray={x:end.x,y:end.y,z:end.z},field=new CloudTransmissionBounds(grid,ray)
+    return {grid,ray,field,path:{lengthM:end.length(),riseM:end.y,eyeHeightM:eye.y,atlasAltitudeM:volume.altitudeM,airPerM:air.toArray().map(Math.fround) as Rgb,hazePerM:haze.toArray().map(Math.fround) as Rgb,sourceNodes,throughAtEye:through,
+      transmissionBounds:(a,b)=>field.bounds(a,b),transmissionAt:t=>field.at(t),transmissionDerivativeBounds:(a,b)=>field.derivativeBounds(a,b)}}
+  }
+  integrate(end:Vector3,eye:Vector3,mapEye:Vector3,projection:Vector3,volume:{texture:Texture,scale:number,altitudeM:number},source:number,through:number,air:Vector3,haze:Vector3,
+    accuracy:ScatteringAccuracy={absolute:[1e-8,1e-8,1e-8],relative:1e-4,maxIntervals:16384},
+    // Shared callbacks must enclose the same immutable field and shader-uniform snapshot.
+    shared?:SharedBounds|((field:CloudTransmissionBounds)=>SharedBounds)){
+    const snapshot=this.snapshot(end,eye,mapEye,projection,volume,source,through,air,haze),field=snapshot.field,sourceNodes=snapshot.path.sourceNodes
     const metadataStarted=performance.now(),sharedBounds=typeof shared==="function"?shared(field):shared
     const metadataMs=performance.now()-metadataStarted
     const started=performance.now()

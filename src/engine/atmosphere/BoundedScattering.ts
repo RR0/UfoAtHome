@@ -13,6 +13,8 @@ export interface ScatteringPath {
   /** Raw (possibly out-of-gamut) direct-radiance-per-loss nodes, at uniform atlas columns.
    * Angular interpolation and the source's physical strength/exposure are already applied. */
   sourceNodes: readonly Rgb[]
+  /** Signed [-1,1] is used only for a difference of physical transmissions. */
+  transmissionDomain?: readonly [number,number]
   throughAtEye: number
   /** Uniform direct-source weight being replaced in the existing fog. Defaults to throughAtEye.
    * It can differ before the surroundings measurement is ready; it is not the field-edge fade. */
@@ -81,10 +83,11 @@ export function meanDensity(fromM: number, riseM: number, scaleM: number): numbe
  * This CPU reference establishes the quadrature rule, not a cheap GPU implementation.
  */
 export function boundedScattering(path: ScatteringPath, accuracy: ScatteringAccuracy): BoundedScatteringResult {
-  const n = path.sourceNodes.length,sourceWeight=path.sourceWeight??path.throughAtEye
+  const n = path.sourceNodes.length,sourceWeight=path.sourceWeight??path.throughAtEye,domain=path.transmissionDomain??[0,1]
   if (n < 2 || path.airPerM.length!==3 || path.hazePerM.length!==3 || accuracy.absolute.length!==3 || !(path.lengthM > 0) || !(path.atlasAltitudeM > 0)
     || ![path.lengthM, path.riseM, path.eyeHeightM, path.atlasAltitudeM, path.throughAtEye].every(Number.isFinite)
-    || path.throughAtEye < 0 || path.throughAtEye > 1 || !Number.isFinite(sourceWeight) || sourceWeight<0 || sourceWeight>1
+    || domain.length!==2||!domain.every(Number.isFinite)||domain[0]>=domain[1]
+    || path.throughAtEye < domain[0] || path.throughAtEye > domain[1] || !Number.isFinite(sourceWeight) || sourceWeight<domain[0] || sourceWeight>domain[1]
     || ![...path.airPerM, ...path.hazePerM].every(x => Number.isFinite(x) && x >= 0)
     || !path.sourceNodes.every(node => node.length === 3 && node.every(Number.isFinite))
     || !Number.isFinite(accuracy.relative) || accuracy.relative < 0
@@ -113,7 +116,7 @@ export function boundedScattering(path: ScatteringPath, accuracy: ScatteringAccu
   if(!tolerance.every(Number.isFinite))throw Error("Scattering accuracy exceeds the numerical domain")
   const interval = (left: Point, right: Point): Interval => {
     let [lo, hi] = path.transmissionBounds(left.at, right.at)
-    if (![lo, hi].every(Number.isFinite) || lo < 0 || hi > 1 || lo > hi) throw Error("Invalid cloud transmission enclosure")
+    if (![lo, hi].every(Number.isFinite) || lo < domain[0] || hi > domain[1] || lo > hi) throw Error("Invalid cloud transmission enclosure")
     const middle = (lo + hi) / 2 - sourceWeight
     const value = rgb(c => middle * (right.cumulative[c] - left.cumulative[c]))
     const error = rgb(c => (hi - lo) / 2 * (
@@ -126,7 +129,7 @@ export function boundedScattering(path: ScatteringPath, accuracy: ScatteringAccu
       // This remains valid across Lipschitz grid/fade kinks, without a smoothness guess.
       const ta=path.transmissionAt(left.at),tb=path.transmissionAt(right.at)
       let slope=path.transmissionDerivativeBounds(left.at,right.at)
-      if(![ta,tb,...slope].every(Number.isFinite)||ta<0||ta>1||tb<0||tb>1||slope[0]>slope[1])throw Error("Invalid cloud derivative enclosure")
+      if(![ta,tb,...slope].every(Number.isFinite)||ta<domain[0]||ta>domain[1]||tb<domain[0]||tb>domain[1]||slope[0]>slope[1])throw Error("Invalid cloud derivative enclosure")
       if(path.transmissionDerivativeVariationBound){
         const variation=path.transmissionDerivativeVariationBound(left.at,right.at),h=right.at-left.at
         if(!(variation>=0))throw Error("Invalid derivative variation enclosure")

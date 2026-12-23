@@ -133,3 +133,11 @@ it("retains a fade derivative jump where height overtakes the warped map edge",(
   expect(Math.abs(right-left)).toBeGreaterThan(.4)
   expect(field.derivativeVariationBound(a,b,field.globalRegularityBounds())).toBeGreaterThanOrEqual(Math.abs(right-left))
 })
+it("allows negative values only in an explicitly signed difference domain",()=>{
+ const g=grid(Array(9).fill(-.2),{throughAtEye:-.1})
+ expect(()=>new CloudTransmissionBounds(g,{x:10,y:0,z:0})).toThrow("grid")
+ const domain:[number,number]=[-1,1],field=new CloudTransmissionBounds({...g,domain},{x:10,y:0,z:0})
+ domain[0]=0
+ expect(field.bounds(0,1)).toEqual([-.2,-.2])
+ expect(field.derivativeBounds(0,1)).toEqual([0,0])
+})

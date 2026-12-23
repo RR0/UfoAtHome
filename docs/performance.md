@@ -3836,3 +3836,66 @@ inactive diagnostic checkpoint.
 The original 33-case GPU history/reference harness and its per-target isolation
 checks also pass after the format change. The new helper names remain absent
 from the default build assets; no production quality/FPS improvement is claimed.
+
+### Temporal change certificates (CPU reference, inactive in playback)
+
+The temporal reference now bounds the change in scattering instead of computing
+an absolute current integral to decide whether to reuse the previous one.
+For C the cumulative unclouded source and w the source weight, I = integral
+(T-w) dC. For any nonnegative channelwise normalization s, the exact identity is:
+
+```
+Inew - s Iold = integral (Tnew - Told - wnew + wold) d(s Cold)
+             + (Tnew(1)-wnew) (Cnew(1)-s Cold(1))
+             - integral (Cnew-s Cold) dTnew
+```
+
+`TemporalScattering` bounds both terms with adaptive intervals and includes the
+scaled historical error and Float32 storage rounding in the current tolerance.
+The normalization uses endpoint cumulative radiance ratios; its residual is
+bounded explicitly, so changing illumination is not assumed to be a pure scale.
+`CloudTransmissionDifference` preserves cancellation in signed vertex changes,
+spatial mapping drift and the active height/edge fade maximum.
+`ScatteringKernelDifference` preserves cancellation in source interpolation and
+optical-depth changes. An exhausted certificate returns no usable current value.
+A quarter of the total tolerance is the maximum new quadrature budget per update,
+which avoids spending almost all remaining confidence on the first frame.
+
+The physical GPU-input fixture on Chrome 161 / M3 Pro, at 1500x844 with reversed
+Float32 depth and 4x MSAA, passes independent dense-reference checks. An unchanged
+path requires zero subdivisions; two small cloud movements require 10 each and
+an X camera movement requires 6. A small source change uses zero field intervals
+and 4 kernel-bound bins. The absolute reference requires 66 intervals. A subsequent
+Z camera movement and a large cloud change exhaust the 32-interval update budget
+and correctly request a fresh anchor. The reference checks include the propagated
+error across successive updates, rather than resetting confidence every frame.
+These counts measure different CPU operations, not GPU speed or whole-scene FPS.
+The current absolute solve in this fixture is used only after the reuse decision,
+for independent validation or an explicitly rejected-history refresh.
+
+Reproduce with the browser environment above:
+
+```sh
+node scripts/perf/temporal-scattering.mjs
+node scripts/perf/integer-history-msaa.mjs
+```
+
+The second probe reports no multisample RGBA32UI support on this GPU (`samples:
+[]`). A coherent integer MRT history record therefore cannot simply be added to
+the existing 4x MSAA target. Silently dropping MSAA would violate the quality
+requirement. This result rules out that cache layout on this configuration; it
+does not rule out temporal integration itself.
+
+Validation: 63 targeted unit tests pass; the explicit diagnostic TypeScript
+project passes. Numerical bounds concern the stated interpolated real-arithmetic
+model, with engineering floating-point allowances; this is not a formal proof
+of every GPU implementation's arithmetic/filtering. The helpers remain absent
+from the production renderer. A GPU consumer, per-material composition before
+alpha blending, an output-based accuracy budget, a compatible history cache and
+matched whole-scene cold-start/performance/image comparisons are still required
+before enabling reuse. No production reduction in recalculations is claimed.
+`npm run build` also passes (8.83 s Vite stage, existing bundler warnings),
+and the 33-case GPU history harness retains its expected rejection/isolation
+behavior with no page or GL errors. This harness still exposes the previously
+known inaccurate experimental post-opaque compositor; it remains disabled.
+The new helpers are absent from the default build assets.

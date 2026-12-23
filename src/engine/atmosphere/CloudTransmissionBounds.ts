@@ -9,6 +9,8 @@ export interface CloudTransmissionGrid {
   eye: Point3
   mapEye: Point3
   projection: Point3
+  /** [-1,1] for a signed difference field; ordinary transmission stays [0,1]. */
+  domain?:readonly[number,number]
   throughAtEye: number
 }
 
@@ -36,14 +38,17 @@ const minAbs = (a: number, b: number) => a * b <= 0 ? 0 : Math.min(Math.abs(a), 
 export class CloudTransmissionBounds {
   readonly stats = { queries: 0, interpolations: 0 }
   private readonly scale: number
+  private readonly domain:readonly[number,number]
   private last?: {a:number,b:number,range:Range,derivative:Range}
   constructor(private readonly grid: CloudTransmissionGrid, private readonly ray: Point3) {
     this.scale = grid.scaleM ?? CLOUD_FIELD_SCALE_M
+    this.domain=[...(grid.domain??[0,1])] as [number,number]
     if (!Number.isSafeInteger(grid.size) || grid.size < 2 || grid.values.length !== grid.size * grid.size
       || !(this.scale > 0) || !Number.isFinite(this.scale) || !(grid.projection.z > 0)
       || ![...[grid.eye,grid.mapEye,grid.projection,ray].flatMap(p=>[p.x,p.y,p.z]),grid.throughAtEye].every(Number.isFinite)
-      || grid.throughAtEye < 0 || grid.throughAtEye > 1
-      || !Array.from(grid.values).every(v => Number.isFinite(v) && v >= 0 && v <= 1)) throw Error("Invalid cloud transmission grid")
+      || this.domain.length!==2||!this.domain.every(Number.isFinite)||this.domain[0]>=this.domain[1]
+      || grid.throughAtEye < this.domain[0] || grid.throughAtEye > this.domain[1]
+      || !Array.from(grid.values).every(v => Number.isFinite(v) && v >= this.domain[0] && v <= this.domain[1])) throw Error("Invalid cloud transmission grid")
     // Memoized enclosures describe this snapshot, not mutable camera/array objects owned by the caller.
     this.grid={...grid,values:Float64Array.from(grid.values),eye:{...grid.eye},mapEye:{...grid.mapEye},projection:{...grid.projection}}
     this.ray={...ray}
@@ -102,7 +107,7 @@ export class CloudTransmissionBounds {
       return [Math.min(n-2,Math.max(0,Math.ceil(lo-pad)-1)),Math.min(n-2,Math.max(0,Math.floor(hi+pad)))]
     }
     const x=entireGrid?[0,n-2]:axis("x",projection.x),z=entireGrid?[0,n-2]:axis("z",projection.y)
-    let gx=0,gz=0,mixed=0,jx=0,jz=0,lo=1,hi=0
+    let gx=0,gz=0,mixed=0,jx=0,jz=0,lo=this.domain[1],hi=this.domain[0]
     const value=(i:number,j:number)=>this.grid.values[Math.max(0,Math.min(n-1,j))*n+Math.max(0,Math.min(n-1,i))]
     for(let j=z[0];j<=z[1];j++)for(let i=x[0];i<=x[1];i++){
       const a=value(i,j),b=value(i+1,j),c=value(i,j+1),d=value(i+1,j+1)
@@ -131,8 +136,8 @@ export class CloudTransmissionBounds {
   derivativeVariationBound(a:number,b:number,metadata=this.regularityBounds(a,b)):number{
     const m=metadata
     if(!(a>=m.from&&a<=b&&b<=m.to&&m.from>=0&&m.to<=1)
-      ||![...m.gradient,m.mixed,...m.jump,...m.raw].every(v=>Number.isFinite(v)&&v>=0)
-      ||m.raw[0]>m.raw[1]||m.raw[1]>1
+      ||![...m.gradient,m.mixed,...m.jump].every(v=>Number.isFinite(v)&&v>=0)||!m.raw.every(Number.isFinite)
+      ||m.raw[0]>m.raw[1]||m.raw[0]<this.domain[0]||m.raw[1]>this.domain[1]
       ||!["x","y","z"].every(i=>this.ray[i as keyof Point3]>=m.lower[i as keyof Point3]&&this.ray[i as keyof Point3]<=m.upper[i as keyof Point3]))throw Error("Invalid shared regularity enclosure")
     const p=this.coordinates(a),q=this.coordinates(b),half=(this.grid.size-1)/2
     const ranges=[0,1,2].map(i=>[Math.min(p[i],q[i]),Math.max(p[i],q[i])] as const)
@@ -202,7 +207,7 @@ export class CloudTransmissionBounds {
       if (hi !== lo) points.push(hi)
       return points
     }
-    let lo = 1, hi = 0, dxLo=Infinity,dxHi=-Infinity,dyLo=Infinity,dyHi=-Infinity
+    let lo = this.domain[1], hi = this.domain[0], dxLo=Infinity,dxHi=-Infinity,dyLo=Infinity,dyHi=-Infinity
     for (const x of partition(p[0], q[0])) for (const y of partition(p[1], q[1])) {
       const value = this.atGrid(x, y)
       lo = Math.min(lo, value); hi = Math.max(hi, value)
@@ -236,7 +241,7 @@ export class CloudTransmissionBounds {
     const fa=smoothstepDerivative(lower),fb=smoothstepDerivative(upper)
     const fadeSlope=product([Math.min(fa,fb),lower<=.925&&upper>=.925?10:Math.max(fa,fb)],slope)
     const first=product([1-fadeHi,1-fadeLo],rawDerivative),second=product(fadeSlope,[mean-hi,mean-lo])
-    this.last={a,b,range:[Math.max(0,Math.min(...corners)),Math.min(1,Math.max(...corners))],derivative:[first[0]+second[0],first[1]+second[1]]}
+    this.last={a,b,range:[Math.max(this.domain[0],Math.min(...corners)),Math.min(this.domain[1],Math.max(...corners))],derivative:[first[0]+second[0],first[1]+second[1]]}
     return this.last
   }
 }
