@@ -5443,3 +5443,50 @@ TypeScript checks pass; all optional performance variants remain disabled.
 The final production build passes (9.35 s), emitting the same 349 hashed JavaScript
 asset names as the preceding checkpoint. None of these helpers is imported by
 the ordinary rendering path; that is the scope of the nonregression evidence.
+
+### Per-axis uncertainty of reversed Float32 projection (diagnostic)
+
+`PATH_CERTIFICATE=1` now also exercises the actual `aerialCacheRay` shader with
+its original inverse-projection matrix, pixel centre and hardware Float32 depth.
+An independent Float64 matrix product checks its unchanged rounding allowance.
+The fresh-integral shader can reconstruct a slightly different Float32 ray, so
+its measured offset is added component by component before testing reuse. The
+verifier retains the matrix, depth, both rays, offset and rounding allowances.
+It does not replace these allowances with the smaller observed error.
+
+Four sequential functional runs use the native signed source at 1500x844, MSAA 4,
+FOV 20, near/far 0.1/100000, distances 1600/6400 m, three cloud windows and either
+adaptive or shared 32 partitions. Reproduction uses `NATIVE_SOURCES=1
+SIGNED_SOURCE=1 GPU_CHECK=1 PATH_CERTIFICATE=1`, `PATH_DISTANCE_M=1600` or `6400`
+and either `PATH_ADAPTIVE=1` or `PATH_SHARED=1` with
+`node scripts/perf/atmosphere-tile-physical.mjs`. The independent source/medium
+reference and accuracy remain unchanged: 32768/65536 midpoint Stieltjes sums,
+absolute 5e-9 plus relative 5e-5 of each current query's endpoint source.
+
+At 1600 m the per-axis box radii are approximately 0.742 mm, 0.410 mm and 27.5–27.7 mm.
+Replacing this box by its maximum radius in every axis unnecessarily enlarges
+angular uncertainty. Per-axis bounds tighten, but neither approach passes the
+current error budget in any of the three cloud windows. The adaptive 32 red
+bounds are approximately 12.37e-6, 6.97e-6 and 10.86e-6, against a budget 6.00e-6.
+Inherited point error contributes 5.84e-6, 2.37e-6 and 2.64e-6 respectively; kernel
+and cloud-path variation still matter. Merely computing the anchor more
+accurately therefore cannot solve every case.
+
+At 6400 m the radii are approximately 2.97 mm, 1.64 mm and 110 mm. Adaptive 32 and shared 32
+both accept the centre and all eight nonzero box corners in every cloud window.
+The isotropic 32 control rejects all nine in the first window and accepts them in
+the other two. Eight-interval adaptive bounds accept none. The two controls are
+compared at the SAME nine anisotropic-box points; corners exclusive to the wider
+isotropic box are not independently sampled. Across the four runs all 972 RGB
+integral comparisons pass their respective bounds, as do the existing source
+and invalid-partition controls. No tolerance or projection margin was relaxed.
+[Inputs, queries and bounds](experiments/aerial-anisotropic-projection-summary.json)
+retain the complete new checks and their limitations.
+
+This supports preserving per-axis uncertainty in a future producer rather than
+forcing an isotropic box. It does not show enough usable angular or camera-motion
+coverage to activate that producer. The tests cover one orientation and pixel,
+not a full viewport or arbitrary matrices. Reference convergence and backend
+sampling are not universal arithmetic proofs. No GPU timing or enabled-scene
+FPS gain is claimed: only diagnostic scripts and documentation changed, with no
+change to the active renderer, image quality, effects, memory or runtime code.

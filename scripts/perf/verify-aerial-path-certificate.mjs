@@ -1,5 +1,5 @@
 // Independent Float64 midpoint Stieltjes sums for a signed native source.
-export async function verifyAerialPathCertificate(T,renderer,certificate,fresh,snapshot,source,bounds,map,volume,accuracy,timing=false,proposalBins=32,duplicateControl=false,shaderSource=false){
+export async function verifyAerialPathCertificate(T,renderer,certificate,fresh,snapshot,source,bounds,map,volume,accuracy,timing=false,proposalBins=32,duplicateControl=false,shaderSource=false,projection){
  const check=(v,m)=>{if(!v)throw Error(m)},p=snapshot.path,grid=snapshot.grid,point=v=>new T.Vector3(v.x,v.y,v.z)
  const gl=renderer.getContext(),target=source.texture.renderTarget,texels=new Float32Array(target.width*target.height*4);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);renderer.readRenderTargetPixels(target,0,0,target.width,target.height,texels)
  const anchor=fresh.integrate(renderer,snapshot,bounds,map,accuracy,undefined,{...volume,sourceLayer:1});check(anchor.converged,'Explicit source anchor rejected '+JSON.stringify(anchor))
@@ -43,6 +43,34 @@ export async function verifyAerialPathCertificate(T,renderer,certificate,fresh,s
    for(let c=0;c<3;c++){const error=Math.abs(probe.value[c]-anchor.value[c]),allowance=result.errorBound[c]+2*probe.referenceDifference[c];check(error<=allowance,JSON.stringify({message:'Native path certificate escaped',radius,origin,bins,c,error,allowance,probe}));maximumRatio=Math.max(maximumRatio,error/(allowance+1.e-30));comparisons++}
   }
   rows.push({radius,originRadius:origin,bins,...result,comparisons,acceptedProbes,maximumRatio})
+ }
+ const projectionRows=[]
+ let projectionProbe
+ if(projection){
+  projectionProbe=await (await import('/scripts/perf/verify-aerial-projection.mjs')).verifyAerialProjection(T,renderer,projection,ray)
+  const radii=projectionProbe.radius,maximum=Math.max(...radii),projectedProbes=[]
+  // All eight corners and the centre; unlike the old millimetre rows, these
+  // actually exercise nonzero points in the complete anisotropic family.
+  for(const signs of [[0,0,0],...Array.from({length:8},(_,i)=>[0,1,2].map(c=>(i>>c&1)?1:-1))]){
+   const delta=signs.map((v,c)=>v*radii[c]),r=ray.clone().add(new T.Vector3(...delta)),fine=dense(r,eye,65536),coarse=dense(r,eye,32768)
+   projectedProbes.push({deltaRay:delta,value:fine.value,referenceDifference:fine.value.map((v,c)=>Math.abs(v-coarse.value[c])),tolerance:fine.endpoint.map((v,c)=>accuracy.absolute[c]+accuracy.relative*Math.abs(v))})
+  }
+  for(const mode of ['anisotropic','isotropic'])for(const bins of certificate.partitionMode==='consume'?[32]:[8,32]){
+   const radius=mode==='anisotropic'?radii:[maximum,maximum,maximum]
+   const result=certificate.certify(renderer,{...baseInput,radius:new T.Vector3(...radius),bins},bounds,map)
+   check(result.valid,'Original depth uncertainty rejected structurally')
+   let acceptedProbes=0,maximumRatio=0
+   for(const probe of projectedProbes){
+    if(result.errorBound.every((v,c)=>v<=probe.tolerance[c]))acceptedProbes++
+    for(let c=0;c<3;c++){
+     const error=Math.abs(probe.value[c]-anchor.value[c]),allowance=result.errorBound[c]+2*probe.referenceDifference[c]
+     check(error<=allowance,JSON.stringify({message:'Projection family escaped',mode,bins,c,error,allowance,probe}))
+     maximumRatio=Math.max(maximumRatio,error/(allowance+1e-30))
+    }
+   }
+   projectionRows.push({mode,radius,bins,...result,acceptedProbes,maximumRatio})
+  }
+  projectionProbe.probes=projectedProbes
  }
  const faults=[]
  const common={ray,radius:new T.Vector3(),originRadius:new T.Vector3(),eye,mapEye:point(grid.mapEye),projection:point(grid.projection),through:p.throughAtEye,weight:p.sourceWeight??p.throughAtEye,air:new T.Vector3(...p.airPerM),haze:new T.Vector3(...p.hazePerM),altitude:p.atlasAltitudeM,scale:volume.scale,source:source.texture,layer:0,error:anchor.errorBound,bins:32}
@@ -105,5 +133,5 @@ export async function verifyAerialPathCertificate(T,renderer,certificate,fresh,s
   gpuProbe={translated:shaderSource?{original:control.translatedSource(renderer),candidate:certificate.translatedSource(renderer)}:undefined,comparison,width:32,height:32,repeatedRay:true,bins:32,duplicateControl,proposal:partitionOwner?{width:32,height:1,bins:proposalBins}:undefined,radius:.01,originRadius:0,timings}
  }
  partitionOwner?.dispose()
- return {anchor,probes,rows,faults,partitionFaults,gpuProbe}
+ return {anchor,probes,rows,projectionProbe,projectionRows,faults,partitionFaults,gpuProbe}
 }

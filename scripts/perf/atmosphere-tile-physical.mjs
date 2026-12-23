@@ -158,7 +158,7 @@ try{
     }
     if(gpuResult)check(gpuResult.converged,JSON.stringify({north,i,gpuResult}));
     if(gpuResult?.converged)check(gpuResult.value.every((v,c)=>Math.abs(v-result.denseReference.value[c])<=gpuResult.errorBound[c]+result.denseReference.difference[c]*2),'GPU physical error outside bound')
-    if(certificate&&i===1)certificateRows.push({north,...await (await import('/scripts/perf/verify-aerial-path-certificate.mjs')).verifyAerialPathCertificate(T,renderer,certificate,certificateFresh,snapshot,{texture:volume.texture},hierarchy,cf.cloudMap,volume,accuracy,pathTiming,proposalBins,duplicateControl,shaderSource)})
+    if(certificate&&i===1)certificateRows.push({north,...await (await import('/scripts/perf/verify-aerial-path-certificate.mjs')).verifyAerialPathCertificate(T,renderer,certificate,certificateFresh,snapshot,{texture:volume.texture},hierarchy,cf.cloudMap,volume,accuracy,pathTiming,proposalBins,duplicateControl,shaderSource,{matrix:camera.projectionMatrixInverse,uv:[(740+10*i+.5)/width,(422+.5)/height],depth:rays[i*4+3]})})
     const directIntervals=direct?.intervals
     rows.push({north,gpuResult,gpuAtlasResult,directIntervals,pixel:740+10*i,depth:rays[i*4+3],through,converged:result.converged,intervals:result.intervals,evaluations:result.evaluations,errorBound:result.errorBound,error:result.quadratureError,referenceDelta:result.denseReference.difference,correction:result.denseReference.value,historyCertified:certified});history[i]=result.denseReference.value.map(Math.fround)
    }
