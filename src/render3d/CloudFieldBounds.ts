@@ -65,6 +65,9 @@ void main(){
 /** GPU-only min/max/gradient hierarchy of the resolved cloud map. No readback.
  * Owned viewports are changed, while the caller's framebuffer, cube face, mip and clear state return unchanged. */
 export class CloudFieldBounds {
+  private source?:Texture
+  /** Identity/initialization only: GPU writes do not increment Texture.version. */
+  matches(map:Texture):boolean{return this.source!==undefined&&this.source===map}
   readonly targets = [0,1].map(()=>new WebGLRenderTarget(width,side,{type:UnsignedIntType,format:RGBAIntegerFormat,minFilter:NearestFilter,magFilter:NearestFilter,depthBuffer:false}))
   readonly even = this.targets[0].texture
   readonly odd = this.targets[1].texture
@@ -77,6 +80,7 @@ export class CloudFieldBounds {
   update(renderer:WebGLRenderer,cloud:Texture):void {
     const image=cloud.image as {width?:number,height?:number}|undefined
     if(image?.width!==CLOUD_FIELD_SIZE||image?.height!==CLOUD_FIELD_SIZE)throw Error("Cloud bounds require the resolved 97×97 map")
+    this.source=undefined
     const previous=renderer.getRenderTarget(),face=renderer.getActiveCubeFace(),mip=renderer.getActiveMipmapLevel(),auto=renderer.autoClear
     try{
       renderer.autoClear=false
@@ -93,9 +97,10 @@ export class CloudFieldBounds {
         this.material.uniformsNeedUpdate=true
         renderer.setRenderTarget(target);renderer.render(this.scene,this.camera)
       }
+      this.source=cloud
     }finally{renderer.autoClear=auto;renderer.setRenderTarget(previous,face,mip)}
   }
-  dispose(){this.targets.forEach(t=>t.dispose());this.material.dispose();this.geometry.dispose()}
+  dispose(){this.source=undefined;this.targets.forEach(t=>t.dispose());this.material.dispose();this.geometry.dispose()}
 }
 
 /** Conservative raw bilinear-field bounds in grid coordinates (0..96).
@@ -116,8 +121,10 @@ CloudRawBounds cloudRawBounds(vec2 lower,vec2 upper){
   if(!r.valid){r.value=vec2(0.,1.);r.dx=r.dy=vec2(-1.,1.);return r;}
   lower=clamp(lower,vec2(0.),vec2(96.));upper=clamp(upper,vec2(0.),vec2(96.));
   ivec2 lo=max(ivec2(ceil(lower))-1,ivec2(0)),hi=min(ivec2(floor(upper)),ivec2(96));
-  int span=max(hi.x-lo.x+1,hi.y-lo.y+1),level=0;
-  for(int i=0;i<7;i++){if((1<<level)<span)level++;}
+  // Choose the finest level actually covered by at most 2×2 nodes, including alignment.
+  // Sizing by rectangle width alone needlessly includes up to 4×4 leaf cells for a 2×2 query.
+  int level=0;
+  for(int i=0;i<7;i++){if(any(greaterThan((hi>>level)-(lo>>level),ivec2(1))))level++;}
   ivec2 a=lo>>level,b=hi>>level;
   uvec4 n[4];n[0]=cloudBoundsNode(a,level);n[1]=cloudBoundsNode(ivec2(b.x,a.y),level);
   n[2]=cloudBoundsNode(ivec2(a.x,b.y),level);n[3]=cloudBoundsNode(b,level);

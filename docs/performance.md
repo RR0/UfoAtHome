@@ -3636,3 +3636,106 @@ tests pass; `npm run build` passes with the existing bundler warnings. The final
 GPU diagnostic passes, including incompatible source-size rejection and actual
 GL viewport restoration. The complete unit suite was not repeated for this
 inactive diagnostic checkpoint.
+
+### Sharing cloud enclosures across reversed-depth tiles
+
+The next inactive diagnostic groups 8×8 depth texels. It reduces their positive
+reversed Float32 depths to a range, then transforms the eight corners of the
+clip-space box into camera-relative world rays. When the homogeneous denominator
+has constant sign, a projective transform maps this box into the convex hull of
+those corners. This handles slanted surfaces and depth discontinuities without
+assuming a plane or averaging foreground/background depths. Sky texels are
+excluded; invalid depth or a denominator interval crossing zero rejects the tile.
+Shader numerical allowances include matrix-product magnitudes, division and
+large-origin cancellation. These are engineering margins, not a universal GPU
+floating-point proof. The box encloses reconstructed texel-centre paths; it is
+not a certificate for transparent fragments or every MSAA subsample.
+
+`AtmosphereTileBounds` stores ray minima/maxima and 32 transmission/derivative
+enclosures per tile. The cloud enclosure now accepts a box of rays, not only one
+ray, and includes every point and almost-everywhere derivative in that box.
+Invalid field metadata produces inverted intervals that a consumer must reject.
+Hierarchy queries choose the finest aligned level coverable by four nodes;
+choosing a level by width alone included unnecessary cells. Equal outward raw
+endpoints also preserve proven constant regions exactly, rather than inventing
+numerical derivative width. Inputs with nonfinite projection/eye coordinates
+cannot take the constant-field shortcut. A root invalid-source flag rejects a
+corrupted map even outside the fade region; an uninitialized or differently
+owned map hierarchy is rejected before use. Texture identity is only an
+ownership check: GPU writes still require an explicit hierarchy refresh.
+
+The GPU diagnostics pass 3810 positive-depth ray cases, 609600 transmission
+samples and 365760 finite-difference derivative checks, including silhouette
+jumps, partial tiles, off-axis, oblique and orthographic projections, a 1000 km origin,
+invalid depths and homogeneous-denominator sign changes. The separate hierarchy
+check still passes all 21845 nodes and 2007 rectangle queries; additional tests
+check exact constant fields at 0, 0.5 and 1 and rejection of an infinite projection.
+These are sampled checks, not a proof over all inputs.
+
+At 1500×844, the two ray targets, 32-interval atlas and shared hierarchy allocate
+11889408 bytes (about 11.34 MiB). Synthetic GPU timing runs after warmup measured:
+
+| Stage | Earlier bundle | Final bundle run | Final repeat |
+| --- | ---: | ---: | ---: |
+| Depth-to-ray boxes, median ms | 0.755 | 0.583 | 0.581 |
+| Shared transmission bounds, median ms | 1.147 | 0.649 | 0.646 |
+| Complete hierarchy + boxes + bounds, median ms | 2.212 | 0.831 | 2.184 |
+
+The aligned-query repeat's complete-work p95 is 2.432 ms. After adding global
+invalid-source validation and the oblique checks, a final run measured
+0.589 / 0.665 / 1.533 ms medians for depth / field / complete work. Its complete
+p95 was 3.535 ms and maximum 4.704 ms. The 0.831 ms combined result is
+not stable enough to claim as the cost; retaining about 2.2 ms is conservative
+for these experiments. Isolated stage medians need not sum to a batched median.
+The old per-pixel 32-interval certificate was about 16.4 ms. This reduces the
+precalculation cost substantially but excludes radiance integration, history
+consumption, compositing and the rest of the scene. It is not a whole-scene FPS
+result or an accepted production overhead.
+
+A second fixture uses the engine's actual resolved HalfFloat cloud map, physical
+Sun-direct LUT and sampled reversed Float32 depth with the original 4× MSAA.
+It checks three nearby pixels at each of three real cloud positions (north 0,
+400 and 800 m), refreshing both the GPU hierarchy and immutable CPU field
+snapshot at each position. The 400→800 m move keeps observer transmission equal
+to 1 and leaves geometry/depth unchanged: a matching depth and matching observer
+transmission still do not imply matching path lighting. Stored historical values
+are explicitly rounded to Float32. All three initial histories are certifiable;
+all six histories from the preceding cloud position are rejected. The current
+integral enclosures contain independent 65536/131072-step reference sums; those
+references differ by at most about 1.6e-11 on these cases.
+
+However, derivative enclosures that stay fixed over a shared tile/bin become too
+loose during fine refinement. Before the aligned-query/constant-region changes,
+the first two cloud positions needed about 3800/7800 intervals; afterward they
+still need 1930–1939 / 5140–5808. The third position needs 2606–2641. The local
+reference at the centre pixel needs only 66 / 66 / 59 at the same accuracy.
+The reference solve uses half of a 1e-8 absolute + 1e-4 clear-contribution-relative
+budget, reserving room to certify the literal history against the full budget.
+This remains a supplied-model error policy, not a validated composed-output
+budget for dark/transparent scenes. Thousands of per-pixel subdivisions would
+undo the GPU sharing gain; this consumer strategy remains rejected.
+
+Reproduce with the same browser environment as above, one GPU workload at a time:
+
+```sh
+node scripts/perf/cloud-field-bounds.mjs
+BOUNDS_BENCH=1 node scripts/perf/atmosphere-tile-bounds.mjs
+node scripts/perf/atmosphere-tile-physical.mjs
+```
+
+The measured next problem is local tightening of a shared enclosure (or bounding
+a change from an already certified path), rather than building more uniform
+samples or relaxing the tolerance. The tile class and consumers remain diagnostic
+only. The active renderer, its allocations/shaders, effects and loaded decor are
+unchanged. No production reduction in recalculations, quality equivalence or
+constant-60-FPS result is claimed by this checkpoint.
+
+Validation of this checkpoint: the 42 targeted unit tests and the explicit
+TypeScript project including diagnostic modules pass. The original 33-case GPU
+history/reference harness and its per-target lifetime/isolation checks pass.
+The full unit suite was not repeated for these inactive rendering diagnostics.
+The final `npm run build` passes (9.53 s Vite stage, existing bundler warnings).
+The new shader-uniform/function names are absent from its assets, consistent
+with the inspected import graph: no additional production draw, target or cold
+shader compilation is installed. This is not a measurement of a completed
+integrated feature; full visual/compositing and whole-scene cadence gates remain.

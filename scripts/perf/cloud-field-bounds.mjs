@@ -139,6 +139,27 @@ try{
     rayCases++
    }
   }
+  const saved=grid.slice()
+  for(const value of [NaN,Infinity,-.001,1.001]){
+   grid[0]=value;cloud.needsUpdate=true;bounds.update(renderer,cloud)
+   renderer.setRenderTarget(pathTarget);renderer.render(scene,camera)
+   const out=new Float32Array(paths.length*4);renderer.readRenderTargetPixels(pathTarget,0,0,paths.length,1,out)
+   check(Array.from(out).every(Number.isNaN),'invalid source certified, including outside fade')
+  }
+  grid.set(saved)
+  for(const value of [0,.5,1]){
+   grid.fill(value);cloud.needsUpdate=true;bounds.update(renderer,cloud)
+   rayMaterial.uniforms.cloudBoundsThrough.value=value
+   renderer.setRenderTarget(pathTarget);renderer.render(scene,camera)
+   const out=new Float32Array(paths.length*4);renderer.readRenderTargetPixels(pathTarget,0,0,paths.length,1,out)
+   for(let i=0;i<paths.length;i++)check(out[i*4]===value&&out[i*4+1]===value&&out[i*4+2]===0&&out[i*4+3]===0,'uniform field widened')
+  }
+  rayMaterial.uniforms.cloudBoundsProjection.value.set(Infinity,0,1000)
+  renderer.setRenderTarget(pathTarget);renderer.render(scene,camera)
+  const invalid=new Float32Array(paths.length*4);renderer.readRenderTargetPixels(pathTarget,0,0,paths.length,1,invalid)
+  check(Array.from(invalid).every(Number.isNaN),'invalid projection accepted')
+  rayMaterial.uniforms.cloudBoundsProjection.value.set(0,0,1000);rayMaterial.uniforms.cloudBoundsThrough.value=.3
+  grid.set(saved);cloud.needsUpdate=true;bounds.update(renderer,cloud)
   const timings={}
   if(benchmark){
    const extension=gl.getExtension('EXT_disjoint_timer_query_webgl2')

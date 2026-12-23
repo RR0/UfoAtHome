@@ -1,0 +1,93 @@
+// Actual engine cloud map, Float32 MSAA depth and direct-radiance LUT; diagnostic readbacks only.
+import assert from 'node:assert/strict'
+import {createRequire} from 'node:module'
+const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright')
+const browser=await chromium.launch({executablePath:process.env.CHROME_PATH})
+try{
+ const page=await browser.newPage(),errors=[]
+ page.on('pageerror',e=>errors.push(e.message))
+ page.on('console',m=>{if(m.type()==='error'||m.text().includes('GL_INVALID')){errors.push(m.text());console.error(m.text())}})
+ await page.route('**/atmosphere-tile-physical-harness',r=>r.fulfill({contentType:'text/html',body:'<body></body>'}))
+ await page.goto((process.env.PROFILE_ORIGIN||'http://127.0.0.1:5173')+'/atmosphere-tile-physical-harness')
+ const result=await page.evaluate(async()=>{
+  await import('/@vite/env')
+  const T=await import('/scripts/perf/render-test-three.mjs')
+  const {SceneRenderer}=await import('/src/render3d/SceneRenderer.ts')
+  const {DepthBuffer}=await import('/src/render3d/DepthBuffer.ts')
+  const {AerialPerspective}=await import('/src/engine/atmosphere/AerialPerspective.ts')
+  const {AtmosphereProfile}=await import('/src/engine/atmosphere/AtmosphereProfile.ts')
+  const {LayeredCloudSystem}=await import('/src/render3d/LayeredCloudSystem.ts')
+  const {DEFAULT_WEATHER}=await import('/src/engine/model/Weather.ts')
+  const {CloudFieldBounds}=await import('/src/render3d/CloudFieldBounds.ts')
+  const {AtmosphereTileBounds}=await import('/scripts/perf/atmosphere-tile-bounds.ts')
+  const {BoundedAtmosphereReference}=await import('/scripts/perf/bounded-atmosphere-reference.ts')
+  const trial=await import('/scripts/perf/atmosphere-history-volume.ts'),original=await import('/src/render3d/AerialVolume.ts')
+  const host=new SceneRenderer(document.createElement('canvas')),renderer=host.renderer,gl=renderer.getContext()
+  const check=(v,m)=>{if(!v)throw Error(m)}
+  check(renderer.capabilities.reversedDepthBuffer,'Requires reversed depth')
+  const tables=host.scatteredSky.tables
+  tables.paths.dispose();tables.paths=new T.WebGLRenderTarget(trial.pathWidth,trial.pathHeight,{type:T.FloatType,minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:false})
+  tables.pathsMaterial.fragmentShader=tables.pathsMaterial.fragmentShader.replace(original.pathFragment,trial.pathFragment);tables.pathsMaterial.needsUpdate=true
+  const clouds=new LayeredCloudSystem(new T.Group(),700,'volume');host.layeredClouds=clouds
+  const disc=host.shadowSource=host.solarTransmission
+  const weather=north=>({...DEFAULT_WEATHER,cloudLayers:[{id:'test',type:'cumulus',baseM:1000,thicknessM:650,coverage:0,sizeM:1400,density:1,instances:[{id:'mass',eastM:0,northM:north,widthM:520,depthM:520,baseM:1000,thicknessM:650,rotationDeg:0,density:2}]}]})
+  const prepare=north=>{
+   clouds.update(weather(north),120)
+   const through=disc.update(new T.Vector3(0,1,0),.00465,dir=>clouds.transmissionAt(dir))
+   host.camera.position.set(0,0,0);host.shadowsDirty=true;host.aerialFog();host.prepareCloudShadows()
+   return through
+  }
+  prepare(0)
+  const sky=host.scatteredSky,air=new AerialPerspective(.14)
+  tables.setMedium(new AtmosphereProfile({aerosolOpticalDepth:.14}));tables.advance(1000)
+  tables.renderSkyViews(120,90,-60)
+  sky.adaptFromViews(await tables.readSkyView('sun'),await tables.readSkyView('moon'),{altitudeM:120,sun:{altitudeDeg:90,azimuthDeg:0,magnitude:-26.74},moon:{altitudeDeg:-60,azimuthDeg:0,magnitude:100}})
+  const volume=sky.ambientColours.volume;check(volume,'Missing direct volume')
+  const ext=air.extinctionAt(120),rAir=new T.Vector3().fromArray(air.rayleigh.map(v=>v/air.rayleigh[1]*ext.rayleigh)),rHaze=new T.Vector3().fromArray(air.aerosol.map(v=>v/air.aerosol[1]*ext.aerosol))
+  const width=1500,height=844,camera=new T.PerspectiveCamera(20,width/height,.1,100000);DepthBuffer.camera(camera,true);camera.updateMatrixWorld(true)
+  const scene=new T.Scene(),card=new T.Mesh(new T.PlaneGeometry(20000,20000),new T.MeshBasicMaterial({color:0,fog:false}));card.position.z=-1600;scene.add(card)
+  const target=new T.WebGLRenderTarget(width,height,{type:T.HalfFloatType,samples:4});DepthBuffer.target(target,true,true)
+  renderer.setRenderTarget(target);renderer.render(scene,camera)
+  check(target.depthTexture.type===T.FloatType&&target.samples===4,'depth precision or coverage changed')
+  const hierarchy=new CloudFieldBounds(),tiles=new AtmosphereTileBounds(width,height)
+  tiles.depth(renderer,target.depthTexture,camera)
+  const copyTarget=new T.WebGLRenderTarget(3,1,{type:T.FloatType,depthBuffer:false}),copyScene=new T.Scene(),copyCamera=new T.OrthographicCamera(-1,1,1,-1,0,1)
+  const copy=new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{depthMap:{value:target.depthTexture},inverse:{value:camera.projectionMatrixInverse}},vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`uniform sampler2D depthMap;uniform mat4 inverse;void main(){int x=740+10*int(gl_FragCoord.x);float d=texelFetch(depthMap,ivec2(x,422),0).r;vec4 p=inverse*vec4((vec2(x,422)+.5)/vec2(1500.,844.)*2.-1.,d,1.);gl_FragColor=vec4(p.xyz/p.w,d);}`})
+  const quad=new T.Mesh(new T.PlaneGeometry(2,2),copy);copyScene.add(quad);renderer.setRenderTarget(copyTarget);renderer.render(copyScene,copyCamera)
+  const rays=new Float32Array(12);renderer.readRenderTargetPixels(copyTarget,0,0,3,1,rays)
+  const rows=[],history=[];let previousThrough
+  for(const north of [0,400,800]){
+   const through=Math.fround(prepare(north)),cf=host.scene.fog.color
+   if(north===800)check(through===previousThrough,'same-through fixture no longer isolates the cloud field')
+   previousThrough=through
+   hierarchy.update(renderer,cf.cloudMap);tiles.field(renderer,hierarchy,cf.cloudMap,camera.position,cf.eye,cf.projection,through)
+   const shared=new Float32Array(tiles.transmission.width*tiles.transmission.height*4);renderer.readRenderTargetPixels(tiles.transmission,0,0,tiles.transmission.width,tiles.transmission.height,shared)
+   const reference=new BoundedAtmosphereReference(renderer,cf.cloudMap)
+   for(let i=0;i<3;i++){
+    const end=new T.Vector3().fromArray(rays,i*4),tx=Math.floor((740+10*i)/8),ty=Math.floor(422/8)
+    const enclose=(a,b,c)=>{
+     let lo=Infinity,hi=-Infinity
+     for(let j=Math.max(0,Math.ceil(a*32)-1);j<=Math.min(31,Math.floor(b*32));j++){const k=((j*tiles.rays.height+ty)*tiles.rays.width+tx)*4+c;lo=Math.min(lo,shared[k]);hi=Math.max(hi,shared[k+1])}
+     return [lo,hi]
+    }
+    const accuracy={absolute:[5e-9,5e-9,5e-9],relative:5e-5,maxIntervals:16384}
+    const result=reference.integrate(end,camera.position,cf.eye,cf.projection,volume,1,through,rAir,rHaze,accuracy,{transmissionBounds:(a,b)=>enclose(a,b,0),transmissionDerivativeBounds:(a,b)=>enclose(a,b,2)})
+    check(result.quadratureError.every((v,c)=>v<=result.errorBound[c]+result.denseReference.difference[c]*2),JSON.stringify({north,i,result}))
+    if(north===0)history[i]=result.denseReference.value.map(Math.fround)
+    const literal=history[i],certified=literal.every((v,c)=>Math.abs(v-result.value[c])+result.errorBound[c]<=result.tolerance[c]*2)
+    if(north!==0)check(!certified,'Moved cloud history accepted');else check(certified,'Correct Float32 history rejected')
+    const direct=i===1?reference.integrate(end,camera.position,cf.eye,cf.projection,volume,1,through,rAir,rHaze,accuracy):undefined
+    if(direct)check(direct.converged,'Local reference exhausted its budget')
+    const directIntervals=direct?.intervals
+    rows.push({north,directIntervals,pixel:740+10*i,depth:rays[i*4+3],through,converged:result.converged,intervals:result.intervals,evaluations:result.evaluations,errorBound:result.errorBound,error:result.quadratureError,referenceDelta:result.denseReference.difference,correction:result.denseReference.value,historyCertified:certified});history[i]=result.denseReference.value.map(Math.fround)
+   }
+   reference.dispose()
+  }
+  check(gl.getError()===gl.NO_ERROR,'WebGL error')
+  const depthType=target.depthTexture.type,samples=target.samples
+  hierarchy.dispose();tiles.dispose();target.dispose();copyTarget.dispose();copy.dispose();quad.geometry.dispose();card.material.dispose();card.geometry.dispose();host.dispose()
+  return {depthType,samples,rows}
+ })
+ assert.deepEqual(errors,[])
+ console.log(JSON.stringify({...result,errors}))
+}finally{await browser.close()}
