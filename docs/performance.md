@@ -5213,3 +5213,80 @@ unit tests, diagnostic TypeScript checks and production build (9.41 s) pass.
 The same 349 hashed JavaScript asset names are emitted as the preceding
 checkpoint. This confirms unchanged ordinary renderer code, not an enabled-cache
 quality/performance improvement or an unmeasured speedup from this verifier.
+
+### Spatial cloud drift and combined native path bounds (diagnostic only)
+
+`CloudTransmissionDrift.ts` bounds the difference in transmission between a
+canonical ray and every ray/relative-origin position in a continuous box. The
+bilinear cloud map, projection and through value must remain immutable. A map
+translation may be represented as a relative-origin displacement; modified map
+texels require another field certificate or rejection. Texture identity alone
+does not establish this condition.
+
+The bound combines raw map-gradient envelopes, the maximum warp derivative on
+the entire projected rectangle, and the smoothstep fade derivative (at most 10).
+It uses `deltaT = (1-fnew)*deltaRaw + deltaFade*(through-rawOld)`; no contribution
+is discarded independently. The rectangle retains outward Float32 geometry pads
+to locate every derivative. Those location pads are not counted again as two
+independent physical displacements: inherited quadrature error already encloses
+the ideal canonical integral. The displacement bound concerns that same ideal
+bilinear/height-fade model. Arithmetic pads still require backend validation.
+Identical evaluations and certified uniformly faded regions retain zero drift;
+invalid geometry, hierarchy metadata or field values never yield a usable bound.
+
+`cloud-transmission-drift.mjs` verifies 87 geometry queries on five valid fields
+(smooth, checkerboard, spike and constants), including 64 independent ray/origin
+box corners, random interior samples, both warp/fade boundaries, height-fade
+boundaries and 65 path positions. All 2,553,525 independent CPU transmission
+comparisons pass; maximum error/bound ratio is 0.999976. Six invalid geometry
+queries per valid field and all 87 queries on each negative/NaN/infinite field
+reject, giving 291 invalid-query controls. The verifier uses the independent
+Float64 `CloudTransmissionBounds.at` model, not hardware-filter precision.
+
+`AerialPathBounds.ts` combines the spatial bound with native cumulative-kernel
+and total-variation bounds and inherited signed quadrature error. For unchanged
+source/medium/map/projection epochs and DeltaC=Cnew-C0, it uses the exact identity
+
+```
+Inew-I0 = integral (Tnew-T0) dCnew
+        + (T0(1)-weight) DeltaC(1) - integral DeltaC dT0.
+```
+
+Each bin bounds the first integral with spatial drift times TV(Cnew), and the
+last with the cumulative-kernel difference times TV(T0). The fixed observer-height
+kernel interval must independently enclose actual height changes. A valid bound
+is not an acceptance decision: each component must fit the current query budget.
+The producer still owns epoch validity, units, projection rounding and material
+composition. Identical paths return the inherited error without inventing motion
+error, after source/kernel/field validity checks.
+
+`PATH_CERTIFICATE=1 NATIVE_SOURCES=1 SIGNED_SOURCE=1 GPU_CHECK=1` in
+`atmosphere-tile-physical.mjs` verifies the combined bound on the three native
+cloud windows. Canonical integration uses explicit bilinear native sunlight
+nodes. Independent Float64 midpoint Stieltjes sums at 32,768 and 65,536 intervals
+check six ray/origin probes, with refinement differences retained as convergence
+controls. Across 8/32 bins, ray radii 0/0.001/0.01/0.1 m and origin radii 0/0.01 m,
+all 432 component comparisons pass (maximum error/enclosure ratio 0.186744).
+Twenty-four fault controls reject negative/NaN inherited errors, invalid bin
+counts, invalid source layer/scale/weight, negative origin radii and zero rays.
+[Results](experiments/aerial-path-bounds-summary.json) retain the bounds,
+independent integrals, per-query budgets and acceptance outcomes.
+
+The outcome does **not** justify cache activation. At the existing native budgets,
+only the strictly identical ray/origin probes pass; all nonzero families tested
+are too conservatively enclosed. Thirty-two bins tighten the bound but do not
+resolve this. Quarter-budget depth-first anchors and quarter/half-budget anchors
+with the 256-interval global solver also exhaust their work limits. These failed
+attempts are recorded, not hidden by increasing tolerances or silently increasing
+work. The passing comparison keeps the original point-integrator tolerance.
+Tighter coupled kernel/cloud-variation bounds and a producer with a useful reuse
+rate remain necessary before enabled-scene startup, quality and performance gates.
+
+The helpers own no GPU allocations or readbacks; the diagnostic owner and fixture
+own theirs. No live material or view-cache lookup imports these helpers. The 63
+targeted tests and diagnostic TypeScript checks pass. This is a verified path-bound
+experiment, not a Silly-le-Long frame-rate result or completion of native cache
+production.
+The production build also passes (9.46 s), emitting the same 349 hashed JavaScript
+asset names as the preceding checkpoint. Ordinary renderer code is unchanged;
+no whole-frame speedup or enabled-cache nonregression follows from these controls.

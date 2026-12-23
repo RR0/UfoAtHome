@@ -9,6 +9,7 @@
     "atmosphere-tile-bounds.ts",
     "gpu-bounded-scattering.ts",
     "gpu-bounded-atmosphere-reference.ts",
+    "gpu-aerial-path-certificate.ts",
     "cloud-field-difference.ts",
     "gpu-scattering-kernel-difference.ts",
     "gpu-kernel-history-reference.ts",
