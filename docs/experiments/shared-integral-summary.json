@@ -1,0 +1,67 @@
+{
+  "status": "Inactive CPU/model scheduling experiment; no GPU or playback gain established",
+  "fixture": {
+    "scene": [
+      1500,
+      844
+    ],
+    "tileOrigin": [
+      744,
+      416
+    ],
+    "tileSize": [
+      8,
+      8
+    ],
+    "depthType": 1015,
+    "samples": 4,
+    "reversedDepth": true,
+    "anchorAccuracy": {
+      "absolute": [
+        1e-10,
+        1e-10,
+        1e-10
+      ],
+      "relative": 1e-05,
+      "maxIntervals": 16384
+    },
+    "sharingTolerance": "1e-8 + 1e-4 * current clear C(endpoint), unchanged",
+    "maxCertificateBins": 32
+  },
+  "rows": [
+    {
+      "cloudNorthM": 0,
+      "singleAnchorAccepted": 16,
+      "stripAnchors": 8,
+      "sharedPixels": 56,
+      "certificateQueriesIncludingRejected": 1800,
+      "verifiedPixels": 64,
+      "maxErrorBoundOverTolerance": 0.8195225493322079,
+      "maxObservedDenseErrorOverBound": 0.3479906614850103,
+      "maxAcceptedBins": 16
+    },
+    {
+      "cloudNorthM": 400,
+      "singleAnchorAccepted": 3,
+      "stripAnchors": 40,
+      "sharedPixels": 24,
+      "certificateQueriesIncludingRejected": 8744,
+      "verifiedPixels": 64,
+      "maxErrorBoundOverTolerance": 0.6976955279278573,
+      "maxObservedDenseErrorOverBound": 0.23709373812396226,
+      "maxAcceptedBins": 16
+    },
+    {
+      "cloudNorthM": 800,
+      "singleAnchorAccepted": 5,
+      "stripAnchors": 24,
+      "sharedPixels": 40,
+      "certificateQueriesIncludingRejected": 6424,
+      "verifiedPixels": 64,
+      "maxErrorBoundOverTolerance": 0.9203616293069811,
+      "maxObservedDenseErrorOverBound": 0.39470122174293387,
+      "maxAcceptedBins": 32
+    }
+  ],
+  "errors": []
+}

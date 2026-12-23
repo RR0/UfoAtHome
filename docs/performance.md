@@ -4384,3 +4384,80 @@ The patch is a rejected diagnostic, not a production feature or an accepted
 optimization. This result rules out this particular fixed-bin consumer as the
 next implementation path; it does not rule out a genuinely shared radiance
 solve, where the integral itself rather than only its query metadata is reused.
+
+### Shared integrals across canonical pixel rays (inactive model reference)
+
+The next scheduling reference shares the **integral itself**, instead of making
+all pixels solve it using shared metadata. `reuseSharedScattering` returns the
+Float32 anchor correction, scaled per RGB channel by the ratio of endpoint
+clear contributions. It performs no current absolute integration and applies
+no integrated delta update. Any nonnegative scale is a change of basis, not an
+assumption that source changes are purely multiplicative: the full residual
+kernel is still bounded.
+
+For scaled old cumulative source C₀, current source C₁, transmissions T₀/T₁ and
+uniform weights w₀/w₁, the change omitted by sharing is
+
+```
+∫ (T₁ − T₀ − w₁ + w₀) dC₀
++ (T₁(1) − w₁) (C₁(1) − C₀(1))
+− ∫ (C₁ − C₀) dT₁.
+```
+
+The first term is bounded by the maximum absolute transmission/weight difference
+times variation(C₀) in each bin; the last uses a coupled kernel enclosure times
+variation(T₁). The endpoint, inherited anchor error, channel scaling and Float32
+value rounding also consume the **current** tolerance. Variation(C₀) is split at
+every source knot and includes decreasing and clamped RGB channels; C₀(1) alone
+is not a valid replacement for that variation. Progressive 1/2/4/8/16/32 bins
+refine the bound. A rejected candidate returns no usable correction. This is a
+CPU/model reference with engineering numerical allowances, not a GPU arithmetic
+proof or an implementation in playback.
+
+`SPATIAL_CHECK=1` extends the physical depth fixture with an 8 × 8 block of
+canonical pixel centres. Rays come from the actual reversed Float32 depth
+texture at 1500 × 844 and MSAA4. For each of three physical cloud positions, an
+initial single-anchor probe shares with only 16, 3 and 5 of the 64 rays. This
+includes the anchor and does **not** justify reusing one value over a whole tile.
+A second scheduling probe treats horizontal strips independently and subdivides
+rejected runs. Every assigned pixel receives its own certificate; acceptance
+at the ends never implies acceptance in between. An anchor solve is performed
+only when the scheduler needs another group. Separate absolute/dense solves
+verify the accepted members and are excluded from the following candidate
+scheduler's solve counts:
+
+| Cloud north position | Anchor solves for 64 pixels | Shared pixels | Certificate queries, including rejected attempts |
+| --- | ---: | ---: | ---: |
+| 0 m | 8 | 56 | 1800 |
+| 400 m | 40 | 24 | 8744 |
+| 800 m | 24 | 40 | 6424 |
+
+All 192 final pixel assignments pass their independent dense-reference error
+checks at the unchanged tolerance `1e-8 + 1e-4 * current C(1)`. Anchors use
+`1e-10 + 1e-5 * C(1)`; their retained error is propagated, never reset. The
+candidate scheduler requires 72 anchors versus 192 independent solves in this
+fixture, but the diagnostic itself also executes the independent verification
+solves. [The compact result record](experiments/shared-integral-summary.json)
+contains acceptance, query counts and maximum error/budget ratios.
+
+This establishes bounded sharing between the **specified rays**. It does not
+certify the continuous footprint between their centres, mixed MSAA edges,
+transparent layers, a full-camera scheduling layout, or a full-scene image.
+The current horizontal-strip layout is an experiment, not a general optimal
+orientation or a recording-specific runtime shortcut. Certificate construction
+still involves many queries; no GPU throughput, startup or FPS improvement is
+claimed. Those costs must be measured after a GPU implementation with genuine
+shared anchor storage, stable field/source snapshots and per-material
+composition, before any activation in Silly-le-Long or another recording.
+The physical atlas/readbacks in this fixture remain diagnostic-only.
+
+```sh
+SPATIAL_CHECK=1 GLOBAL_REGULARITY=gpu node scripts/perf/atmosphere-tile-physical.mjs
+npx vitest run test/render3d/SharedScattering.test.ts
+npx tsc --noEmit -p scripts/perf/tsconfig.atmosphere.json
+```
+
+Seven targeted tests cover identical sharing, coupled geometry/nonuniform
+source changes, rejection without a usable value, inherited expired confidence,
+canonical geometry/Float32 validation, nonmonotone/clamped channels, and changes
+to the replaced direct-source weight. Active rendering code is unchanged.

@@ -10,7 +10,7 @@ try{
  page.on('console',m=>{if(m.type()==='error'||m.text().includes('GL_INVALID')){errors.push(m.text());console.error(m.text())}})
  await page.route('**/atmosphere-tile-physical-harness',r=>r.fulfill({contentType:'text/html',body:'<body></body>'}))
  await page.goto((process.env.PROFILE_ORIGIN||'http://127.0.0.1:5173')+'/atmosphere-tile-physical-harness')
- const result=await page.evaluate(async({variation,globalRegularity,gpuCheck,gpuTiming})=>{
+ const result=await page.evaluate(async({variation,globalRegularity,gpuCheck,gpuTiming,spatialCheck})=>{
   await import('/@vite/env')
   const T=await import('/scripts/perf/render-test-three.mjs')
   const {SceneRenderer}=await import('/src/render3d/SceneRenderer.ts')
@@ -59,7 +59,8 @@ try{
   const quad=new T.Mesh(new T.PlaneGeometry(2,2),copy);copyScene.add(quad);renderer.setRenderTarget(copyTarget);renderer.render(copyScene,copyCamera)
   const rays=new Float32Array(12);renderer.readRenderTargetPixels(copyTarget,0,0,3,1,rays)
   const boxes=tiles.rays.textures.map((_,index)=>{const a=new Float32Array(tiles.rays.width*tiles.rays.height*4);renderer.readRenderTargetPixels(tiles.rays,0,0,tiles.rays.width,tiles.rays.height,a,0,index);return a})
-  const rows=[],history=[],gpuTimes=[];let previousThrough
+  const accuracyForSpatial=()=>({absolute:[5e-9,5e-9,5e-9],relative:5e-5,maxIntervals:16384})
+  const rows=[],history=[],gpuTimes=[],spatialRows=[];let previousThrough
   for(const north of [0,400,800]){
    const through=Math.fround(prepare(north)),cf=host.scene.fog.color
    if(north===800)check(through===previousThrough,'same-through fixture no longer isolates the cloud field')
@@ -126,13 +127,73 @@ try{
     const directIntervals=direct?.intervals
     rows.push({north,gpuResult,gpuAtlasResult,directIntervals,pixel:740+10*i,depth:rays[i*4+3],through,converged:result.converged,intervals:result.intervals,evaluations:result.evaluations,errorBound:result.errorBound,error:result.quadratureError,referenceDelta:result.denseReference.difference,correction:result.denseReference.value,historyCertified:certified});history[i]=result.denseReference.value.map(Math.fround)
    }
+   if(spatialCheck){
+    const {reuseSharedScattering}=await import('/scripts/perf/shared-scattering-reference.ts')
+    const {scatteringHistory}=await import('/src/engine/atmosphere/TemporalScattering.ts')
+    const {cumulativeScattering}=await import('/src/engine/atmosphere/ScatteringKernelDifference.ts')
+    // Canonical pixel centres only. This experiment does not authorize a
+    // continuous tile interpolation or resolved-MSAA history reuse.
+    const rt=new T.WebGLRenderTarget(8,8,{type:T.FloatType,depthBuffer:false}),sc=new T.Scene()
+    const material=new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{depthMap:{value:target.depthTexture},inverse:{value:camera.projectionMatrixInverse}},vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`uniform sampler2D depthMap;uniform mat4 inverse;void main(){ivec2 pixel=ivec2(744,416)+ivec2(gl_FragCoord.xy);float d=texelFetch(depthMap,pixel,0).r;vec4 p=inverse*vec4((vec2(pixel)+.5)/vec2(1500.,844.)*2.-1.,d,1.);gl_FragColor=vec4(p.xyz/p.w,d);}`})
+    const geometry=new T.PlaneGeometry(2,2);sc.add(new T.Mesh(geometry,material));renderer.setRenderTarget(rt);renderer.render(sc,copyCamera)
+    const data=new Float32Array(8*8*4);renderer.readRenderTargetPixels(rt,0,0,8,8,data)
+    const end=new T.Vector3().fromArray(data,(3*8+3)*4)
+    const centre=reference.snapshot(end,camera.position,cf.eye,cf.projection,volume,1,through,rAir,rHaze)
+    const anchor=reference.integrate(end,camera.position,cf.eye,cf.projection,volume,1,through,rAir,rHaze,{absolute:[1e-10,1e-10,1e-10],relative:1e-5,maxIntervals:16384})
+    check(anchor.converged,'Spatial anchor failed')
+    const history=scatteringHistory(anchor),pixels=[]
+    for(let i=0;i<64;i++){
+     const ray=new T.Vector3().fromArray(data,i*4),snapshot=reference.snapshot(ray,camera.position,cf.eye,cf.projection,volume,1,through,rAir,rHaze)
+     const tolerance=cumulativeScattering(snapshot.path,1).map(v=>1e-8+1e-4*v)
+     const reused=reuseSharedScattering(centre,snapshot,history,tolerance,32)
+     let denseError
+     if(reused.reused){
+      const independent=reference.integrate(ray,camera.position,cf.eye,cf.projection,volume,1,through,rAir,rHaze,accuracyForSpatial())
+      denseError=reused.value.map((v,c)=>Math.abs(v-independent.denseReference.value[c]))
+      check(denseError.every((v,c)=>v<=reused.errorBound[c]+independent.denseReference.difference[c]*2),'Shared integral outside independent error bound')
+     }
+     pixels.push({pixel:[744+i%8,416+Math.floor(i/8)],depth:data[i*4+3],...reused,denseError})
+    }
+    // A conservative anisotropic scheduling probe: independent horizontal
+    // strips, splitting rejected runs. Every member is tested, never inferred
+    // from the two ends of a strip. No interpolated history is authorized.
+    const strips=[];let absoluteSolves=0,certificateQueries=0
+    for(let y=0;y<8;y++){
+     const assigned=new Set(),pending=[Array.from({length:8},(_,x)=>x)]
+     while(pending.length){
+      const run=pending.shift(),cx=run[Math.floor((run.length-1)/2)],index=y*8+cx,ray=new T.Vector3().fromArray(data,index*4)
+      const anchorSnapshot=reference.snapshot(ray,camera.position,cf.eye,cf.projection,volume,1,through,rAir,rHaze)
+      const solved=reference.integrate(ray,camera.position,cf.eye,cf.projection,volume,1,through,rAir,rHaze,{absolute:[1e-10,1e-10,1e-10],relative:1e-5,maxIntervals:16384})
+      check(solved.converged,'Strip anchor failed');absoluteSolves++
+      const h=scatteringHistory(solved),members=[],rejected=[]
+      for(const x of run){
+       const i=y*8+x,ray=new T.Vector3().fromArray(data,i*4),snapshot=reference.snapshot(ray,camera.position,cf.eye,cf.projection,volume,1,through,rAir,rHaze)
+       const tolerance=cumulativeScattering(snapshot.path,1).map(v=>1e-8+1e-4*v)
+       const r=reuseSharedScattering(anchorSnapshot,snapshot,h,tolerance,32);certificateQueries+=r.queries
+       if(!r.reused){check(x!==cx,'Strip rejected its own valid anchor');rejected.push(x);continue}
+       check(!assigned.has(x),'Pixel assigned twice');assigned.add(x)
+       const fresh=x===cx?solved:reference.integrate(ray,camera.position,cf.eye,cf.projection,volume,1,through,rAir,rHaze,accuracyForSpatial())
+       const error=r.value.map((v,c)=>Math.abs(v-fresh.denseReference.value[c]))
+       check(error.every((v,c)=>v<=r.errorBound[c]+fresh.denseReference.difference[c]*2),'Strip sharing outside dense reference bound')
+       members.push({pixel:[744+x,416+y],bins:r.bins,queries:r.queries,error,errorBound:r.errorBound,tolerance})
+      }
+      strips.push({anchor:[744+cx,416+y],members})
+      let group=[]
+      for(const x of rejected){if(group.length&&x!==group[group.length-1]+1){pending.push(group);group=[]}group.push(x)}
+      if(group.length)pending.push(group)
+     }
+     check(assigned.size===8,'Incomplete strip coverage')
+    }
+    spatialRows.push({north,anchorPixel:[747,419],anchorIntervals:anchor.intervals,accepted:pixels.filter(p=>p.reused).length,total:64,pixels,stripScheduling:{absoluteSolves,reusedPixels:64-absoluteSolves,certificateQueries,strips}})
+    rt.dispose();material.dispose();geometry.dispose()
+   }
    reference.dispose()
   }
   check(gl.getError()===gl.NO_ERROR,'WebGL error')
   const depthType=target.depthTexture.type,samples=target.samples
   gpu?.dispose();hierarchy.dispose();tiles.dispose();target.dispose();copyTarget.dispose();copy.dispose();quad.geometry.dispose();card.material.dispose();card.geometry.dispose();host.dispose()
-  return {variation,globalRegularity,depthType,samples,rows,gpuTiming:gpuTiming?{width:32,height:32,repeatedRay:true,samples:gpuTimes}:undefined}
- },{variation:process.env.LOCAL_VARIATION!=='0',globalRegularity:process.env.GLOBAL_REGULARITY||'',gpuCheck:process.env.GPU_CHECK==='1',gpuTiming:process.env.GPU_TIMING==='1'})
+  return {variation,globalRegularity,depthType,samples,rows,spatialRows:spatialCheck?spatialRows:undefined,gpuTiming:gpuTiming?{width:32,height:32,repeatedRay:true,samples:gpuTimes}:undefined}
+ },{variation:process.env.LOCAL_VARIATION!=='0',globalRegularity:process.env.GLOBAL_REGULARITY||'',gpuCheck:process.env.GPU_CHECK==='1',gpuTiming:process.env.GPU_TIMING==='1',spatialCheck:process.env.SPATIAL_CHECK==='1'})
  assert.deepEqual(errors,[])
  console.log(JSON.stringify({...result,errors}))
 }finally{await browser.close()}
