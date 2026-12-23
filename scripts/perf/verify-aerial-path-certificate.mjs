@@ -109,7 +109,7 @@ export async function verifyAerialPathCertificate(T,renderer,certificate,fresh,s
    for(const probe of probes){
     if(probe.deltaEye.some(v=>v!==0))continue
     const accepted=r=>r.valid&&r.errorBound.every((v,c)=>v<=probe.tolerance[c])
-    check(certificate.geometricVariation?(!accepted(original)||accepted(optimized)):accepted(original)===accepted(optimized),'Candidate lost a certified query')
+    check((certificate.geometricVariation||certificate.coupledGeometry)?(!accepted(original)||accepted(optimized)):accepted(original)===accepted(optimized),'Candidate lost a certified query')
     for(let c=0;c<3;c++){
      const error=Math.abs(probe.value[c]-anchor.value[c]),referenceError=2*probe.referenceDifference[c]
      check(error<=Math.min(original.errorBound[c],optimized.errorBound[c])+referenceError,'Deduplicated bound escaped independent reference');referenceChecks++

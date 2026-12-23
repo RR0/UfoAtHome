@@ -1,6 +1,6 @@
 // Independent Float64 evaluations of the signed native kernel over continuous
 // GPU domains. Samples validate engineering margins, not prove their universality.
-export async function verifyAerialKernelBundles(T,renderer,source,texels,fault=0,prepared=false){
+export async function verifyAerialKernelBundles(T,renderer,source,texels,fault=0,prepared=false,coupledGeometry=false){
  const {AERIAL_SOURCE_BOUNDS_GLSL}=await import('/src/render3d/AerialSourceBounds.ts')
  const {AERIAL_KERNEL_BOUNDS_GLSL}=await import('/src/render3d/AerialKernelBounds.ts')
  const check=(v,m)=>{if(!v)throw Error(m)},cases=[],intervals=[[0,0],[0,1],[0,.001],[0,.1],[.1,.2],[.4,.6],[.9,1],[1,1]],air=[5.8e-6,13.5e-6,33.1e-6].map(Math.fround),haze=[15e-6,12e-6,9e-6].map(Math.fround)
@@ -9,8 +9,22 @@ export async function verifyAerialKernelBundles(T,renderer,source,texels,fault=0
   const radius=distance===20?.001:.1
   cases.push({name:`${distance}m/${elevation}deg`,ray,lower:ray.map(v=>Math.fround(v-radius)),upper:ray.map(v=>Math.fround(v+radius)),height:source.altitudeM,lowerHeight:Math.fround(source.altitudeM-.05),upperHeight:Math.fround(source.altitudeM+.05),valid:true})
  }
+ // One-ULP and anisotropic families expose independent-domain error floors.
+ // These are actual adjacent Float32 endpoints, not requested radii that vanish
+ // when uploaded at a much larger canonical distance.
+ const adjacent=(value,direction)=>{
+  const f=new Float32Array([value]),u=new Uint32Array(f.buffer)
+  if(f[0]===0){u[0]=direction>0?1:0x80000001;return f[0]}
+  u[0]+=(f[0]>0)===(direction>0)?1:-1;return f[0]
+ }
+ for(const distance of [20,1600,20000]){
+  const base=cases.find(c=>c.name===`${distance}m/0.0001deg`)
+  for(const axes of [[0,1,2],[2],[1]])cases.push({...base,name:`${distance}m/ULP-${axes.join('')}`,lower:base.ray.map((v,c)=>axes.includes(c)?adjacent(v,-1):v),upper:base.ray.map((v,c)=>axes.includes(c)?adjacent(v,1):v),lowerHeight:base.height,upperHeight:base.height})
+ }
  // Dedicated family crossing the source-parameter saturation at t=1.
  cases.push({name:'saturation',ray:[65536,0,-.1],lower:[65535.4,-.01,-.11],upper:[65536.6,.01,-.09],height:120,lowerHeight:119.99,upperHeight:120.01,valid:true})
+ const saturation=cases.at(-1)
+ cases.push({...saturation,name:'saturation-ULP',lower:saturation.ray.map(v=>adjacent(v,-1)),upper:saturation.ray.map(v=>adjacent(v,1)),lowerHeight:120,upperHeight:120})
  for(const [name,patch] of [['zero-ray',{ray:[0,0,0],lower:[0,0,0],upper:[0,0,0]}],['invalid-height',{lowerHeight:source.altitudeM+1}],['invalid-order',{lower:[1000,1000,1000]}],['negative-air',{air:[-1,0,0]}],['subnormal-air',{air:[2**-140,0,0]}],['nonfinite-ray',{ray:[NaN,0,-1600]}],['nonfinite-height',{upperHeight:Infinity}],['density-overflow',{height:-1e30,lowerHeight:-1e30,upperHeight:-1e30}],['density-underflow',{height:1e30,lowerHeight:1e30,upperHeight:1e30}],['rate-overflow',{air:[3e38,3e38,3e38]}]])cases.push({...cases[7],name,...patch,valid:false})
  const data=new Float32Array(cases.length*24)
  cases.forEach((c,j)=>{
@@ -22,7 +36,7 @@ export async function verifyAerialKernelBundles(T,renderer,source,texels,fault=0
  const input=new T.DataTexture(data,6,cases.length,T.RGBAFormat,T.FloatType);input.needsUpdate=true
  const times=new Float32Array(intervals.flatMap(([a,b])=>[a,b,0,1])),timeTexture=new T.DataTexture(times,intervals.length,1,T.RGBAFormat,T.FloatType);timeTexture.needsUpdate=true
  const target=new T.WebGLRenderTarget(intervals.length,cases.length*2,{count:3,type:T.FloatType,depthBuffer:false})
- const material=new T.RawShaderMaterial({defines:prepared?{AKB_PREPARED_API:1,AKB_SKIP_EMPTY_CELLS:1}:{},glslVersion:T.GLSL3,depthTest:false,depthWrite:false,blending:T.NoBlending,
+ const material=new T.RawShaderMaterial({defines:{...(prepared?{AKB_PREPARED_API:1,AKB_SKIP_EMPTY_CELLS:1}:{}),...(coupledGeometry?{AKB_COUPLED_GEOMETRY:1}:{})},glslVersion:T.GLSL3,depthTest:false,depthWrite:false,blending:T.NoBlending,
   uniforms:{asbAtlas:{value:source.texture},uCases:{value:input},uTimes:{value:timeTexture},uAltitude:{value:source.altitudeM},uCaseCount:{value:cases.length},uFault:{value:fault}},vertexShader:'in vec3 position;void main(){gl_Position=vec4(position.xy,0.,1.);}',
   fragmentShader:`precision highp float;precision highp int;uniform sampler2D uCases,uTimes;uniform float uAltitude;uniform int uCaseCount,uFault;
    ${AERIAL_SOURCE_BOUNDS_GLSL}
@@ -104,5 +118,5 @@ export async function verifyAerialKernelBundles(T,renderer,source,texels,fault=0
   }
   maximumRatio=Math.max(maximumRatio,maxRatio);rows.push({name:item.name,layer,valid:expected,maximumRatio:maxRatio})
  }
- return {prepared,cases:cases.length,intervals:intervals.length,checks,canonicalChecks,rejected,negative,maximumRatio,variationChecks,maximumVariationRatio,rows,model:'Signed native C=S(u)*(1-exp(-tau)), continuous ray/height family; no cloud-weighted integral reuse authorized'}
+ return {prepared,coupledGeometry,cases:cases.length,intervals:intervals.length,checks,canonicalChecks,rejected,negative,maximumRatio,variationChecks,maximumVariationRatio,rows,model:'Signed native C=S(u)*(1-exp(-tau)), continuous ray/height family; no cloud-weighted integral reuse authorized'}
 }

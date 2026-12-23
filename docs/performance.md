@@ -5490,3 +5490,74 @@ not a full viewport or arbitrary matrices. Reference convergence and backend
 sampling are not universal arithmetic proofs. No GPU timing or enabled-scene
 FPS gain is claimed: only diagnostic scripts and documentation changed, with no
 change to the active renderer, image quality, effects, memory or runtime code.
+
+### Coupled geometric drift (not selected for activation)
+
+`AKB_COUPLED_GEOMETRY`, enabled only through explicit diagnostic flags, tests a
+continuous relative-displacement bound rather than subtracting two independently
+padded absolute norm evaluations. If `delta` is the norm of the component-wise
+maximum endpoint displacement, the reverse triangle inequality gives
+`abs(Dnew-D0) <= delta`. Both lengths exceed the family's conservative lower
+length, so `abs(log(Dnew/D0)) <= log1p(delta/lowerDistance)`. The native source
+parameter extent is `max(D/65536,-y/altitude)`; its displacement is at most
+`max(delta/65536,deltaY/altitude)`. This is a geometric bound, not an assumption
+that nearby paths have identical radiance or cloud transmission.
+
+The candidate intersects these relative bounds with the original bounds.
+Absolute domains still locate source cells and derivative envelopes. Source,
+parameter, kernel and inherited integration margins remain unchanged, including
+signed RGB and saturation handling. The point-integration accuracy target is
+unchanged. Neither lower operation counts nor a tighter individual bound justify
+activation without a paired cost and useful-query comparison.
+
+The kernel verifier now includes ten actual adjacent-Float32 families: radial,
+vertical and full one-ULP boxes at 20, 1600 and 20000 m, plus a source-parameter
+saturation crossing. Requested tiny decimal radii can disappear during Float32
+upload; these endpoints are genuinely distinct representable numbers. Both the
+standalone and prepared APIs pass 13,642,992 independent native RGB comparisons,
+413,424 sampled total-variation checks, the signed seam/oscillating-source stress
+(maximum ratio about 0.999934), and three source-fault controls rejecting 624
+queries each. These are engineering checks of the declared model, not universal
+GPU arithmetic proofs.
+
+Two sequential paired GPU trials use adaptive 32 certificates at the same
+1600 m ray, native sources, viewport and accuracy as the preceding projection
+experiment. There are 6 warmups and 30 alternating measured pairs of 32x32 repeated
+rays per cloud window. Diagnostic readbacks occur outside the timer. Original /
+candidate medians are 6.501/6.586, 4.454/6.580 and 4.444/6.626 ms; the repeat gives
+6.471/6.584, 4.509/6.571 and 4.475/6.579 ms. The regressions in the latter two windows
+are approximately 46–49%. Per-axis projection bounds tighten by about 4–6% at 32
+intervals, but no additional query passes the unchanged budget. The isotropic
+controls also gain no accepted query. No hardware register-pressure or compiler
+cause is inferred from these measurements.
+
+The variant remains disabled by default. Reproduce the path test with
+`PATH_COUPLED_GEOMETRY=1 PATH_ADAPTIVE=1 PATH_TIMING=1 PATH_DUPLICATE_CONTROL=1`
+in addition to the native signed-source certificate flags. Kernel checks use
+`KERNEL_BUNDLE=1 KERNEL_COUPLED_GEOMETRY=1`, optionally `KERNEL_PREPARED=1`.
+[Queries, bounds, faults and paired timings](experiments/aerial-coupled-geometry-summary.json)
+retain the final representation's checks. No full-camera producer or material
+activation is made; Silly-le-Long frame pacing and enabled-scene quality gates
+remain open.
+
+A separate current-scene check returns to actual playback rather than inferring
+its performance from repeated-ray kernels. With `SIMULATION_ONLY=1 WAIT_READY=1
+PLAY_BUTTON=1 SECONDS_PLAYED=15 DPR=2 RATIO=1.5 SCENE_WIDTH=1000 SCENE_HEIGHT=600`,
+the actual drawing buffers are 1500x844 on ANGLE Metal / Apple M3 Pro. Both scenes
+retain terrain and all effects; photo/video references are hidden throughout.
+Silly-le-Long has 394 decor objects, 397 road ways and 4 railway lines; Maffliers has
+1027/245/26. Silly measures 57.72 calls/s, p95 23.6 ms, maximum 53.7 ms and two gaps
+above 50 ms. Maffliers measures 44.76 calls/s, p95 35.1 ms and maximum 42.9 ms, with no
+gap above 50 ms. Both report no WebGL/page errors. Photometric copies take at most
+0.2 ms in these runs; this does not exclude other GPU synchronization costs.
+Silly also records a 13 ms program-info-log wait around playback 2.416 s, so complete
+cold-start shader readiness is not proved. These are one current-state run per
+scene, with no candidate enabled and no before/after gain claim. Constant 60 FPS
+is not established. The baseline and event breakdowns are retained in the same
+artifact to guide whole-frame profiling rather than further speculative
+certificate micro-optimizations.
+
+All 60 targeted tests across nine files, diagnostic TypeScript and the production
+build pass (9.85 s). The build emits the same 349 hashed JavaScript asset names as
+before this experiment. No active-renderer quality or performance change follows
+from retaining this opt-in diagnostic.

@@ -59,6 +59,27 @@ float akbParameterDrift(AkbDomain d,float a,float b){
  if(d.upperExtent*b<1.)return min(1.,de*sqrt(b)/(2.*sqrt(d.lowerExtent)*sqrt(1.-d.upperExtent*b)));
  return min(1.,2.*sqrt(de*b));
 }
+#ifdef AKB_COUPLED_GEOMETRY
+// Reverse triangle inequality couples the two norms instead of treating their
+// separately padded absolute evaluations as independent physical displacements.
+// |Dnew-D0| <= ||max(|lower-ray|,|upper-ray|)|| = delta.
+// Both norms >= lowerDistance, hence |log(Dnew/D0)| <= log1p(delta/lowerDistance).
+// max(D/65536,-y/altitude) is Lipschitz with the maximum of the two input drifts.
+// Existing absolute domains still locate source cells and derivative envelopes;
+// source, parameter and kernel arithmetic margins remain separate and unchanged.
+vec2 akbCoupledGeometry(AkbKernel k,AkbDomain d){
+ vec3 delta=max(abs(k.lower-k.ray),abs(k.upper-k.ray));
+ float distance=akbLength(delta)*1.000008+1.e-36;
+ float extent=max(distance/65536.,delta.y/k.altitude)*1.000008+1.e-36;
+ float logarithm=akbLog1p(distance/d.lowerDistance)*1.000008+1.e-36;
+ return vec2(extent,logarithm);
+}
+float akbCoupledParameterDrift(AkbDomain d,float de,float a,float b){
+ if(d.lowerExtent*a>=1.)return 0.;
+ if(d.upperExtent*b<1.)return min(1.,de*sqrt(b)/(2.*sqrt(d.lowerExtent)*sqrt(1.-d.upperExtent*b)));
+ return min(1.,2.*sqrt(de*b));
+}
+#endif
 float akbParameterRounding(float extent,float a,float b){
  float eta=.000002;if(extent*a>1.+eta)return 0.;float f=min(1.,extent*b);
  float drift=(1.+eta)*f<1.?eta*sqrt(f)/(2.*sqrt((1.-eta)*(1.-(1.+eta)*f))):2.*sqrt(eta);
@@ -99,9 +120,15 @@ AkbBound akbDifferenceBounds(AkbKernel k,AkbDomain d,float a,float b){
   if(float(i+1)/24.>=lo&&float(i-1)/24.<=hi){uncertainty=max(uncertainty,akbRadius(i));magnitude=max(magnitude,abs(akbNode(i)));}
   if(i<24&&float(i+1)/24.>=lo&&float(i)/24.<=hi)slope=max(slope,24.*abs(akbNode(i+1)-akbNode(i)));
  }
+ #ifdef AKB_COUPLED_GEOMETRY
+ vec2 geometry=akbCoupledGeometry(k,d);
+ float du=min(akbParameterDrift(d,a,b),akbCoupledParameterDrift(d,geometry.x,a,b))+rounding;
+ float distanceLog=min(geometry.y,max(abs(akbLog1p((d.lowerDistance-d.distance)/d.distance)),abs(akbLog1p((d.upperDistance-d.distance)/d.distance))));
+ #else
  float du=akbParameterDrift(d,a,b)+rounding;
- vec3 ds=uncertainty+slope*du;
  float distanceLog=max(abs(akbLog1p((d.lowerDistance-d.distance)/d.distance)),abs(akbLog1p((d.upperDistance-d.distance)/d.distance)));
+ #endif
+ vec3 ds=uncertainty+slope*du;
  float dh=max(abs(k.lowerHeight-k.height),abs(k.upperHeight-k.height)),dr=max(abs(k.lower.y-k.ray.y),abs(k.upper.y-k.ray.y));
  vec2 logDrift=distanceLog+(dh+dr*b)/vec2(8000.,1200.);
  logDrift=logDrift*1.000008+vec2(1.e-36);
@@ -163,9 +190,15 @@ AkbBound akbDifferencePrepared(AkbKernel k,AkbDomain d,float a,float b,AkbOptica
   if(float(i+1)/24.>=lo&&float(i-1)/24.<=hi){uncertainty=max(uncertainty,akbRadius(i));magnitude=max(magnitude,abs(akbNode(i)));}
   if(i<24&&float(i+1)/24.>=lo&&float(i)/24.<=hi)slope=max(slope,24.*abs(akbNode(i+1)-akbNode(i)));
  }
+ #ifdef AKB_COUPLED_GEOMETRY
+ vec2 geometry=akbCoupledGeometry(k,d);
+ float du=min(akbParameterDrift(d,a,b),akbCoupledParameterDrift(d,geometry.x,a,b))+rounding;
+ float distanceLog=min(geometry.y,max(abs(akbLog1p((d.lowerDistance-d.distance)/d.distance)),abs(akbLog1p((d.upperDistance-d.distance)/d.distance))));
+ #else
  float du=akbParameterDrift(d,a,b)+rounding;
- vec3 ds=uncertainty+slope*du;
  float distanceLog=max(abs(akbLog1p((d.lowerDistance-d.distance)/d.distance)),abs(akbLog1p((d.upperDistance-d.distance)/d.distance)));
+ #endif
+ vec3 ds=uncertainty+slope*du;
  float dh=max(abs(k.lowerHeight-k.height),abs(k.upperHeight-k.height)),dr=max(abs(k.lower.y-k.ray.y),abs(k.upper.y-k.ray.y));
  vec2 logDrift=distanceLog+(dh+dr*b)/vec2(8000.,1200.);
  logDrift=logDrift*1.000008+vec2(1.e-36);
