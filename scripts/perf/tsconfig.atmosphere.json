@@ -9,7 +9,11 @@
     "atmosphere-tile-bounds.ts",
     "gpu-bounded-scattering.ts",
     "gpu-bounded-atmosphere-reference.ts",
-    "cloud-field-difference.ts"
+    "cloud-field-difference.ts",
+    "gpu-scattering-kernel-difference.ts",
+    "gpu-kernel-history-reference.ts"
   ],
-  "exclude": ["../../test/scripts"]
+  "exclude": [
+    "../../test/scripts"
+  ]
 }

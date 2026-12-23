@@ -4109,3 +4109,68 @@ npx tsc --noEmit -p scripts/perf/tsconfig.atmosphere.json
 ```
 
 The new shader/helper names are absent from the default build assets.
+
+### Coupled GPU kernel changes and source-history transport (inactive)
+
+`gpu-scattering-kernel-difference.ts` ports the coupled `Cnew - Cold` enclosure
+to GPU. It preserves cancellation in atlas-node changes, extent changes and each
+species' optical-depth difference. Stationary optical-depth differences are
+bounded at the endpoints and at the analytic derivative root. Stable `log1p`
+ratios avoid subtracting almost equal logarithms; root-position uncertainty is
+included. Raw RGB clamps, descent, atlas saturation and source interpolation
+conditioning remain part of the bound. Parameter-rounding allowances grow near
+the atlas endpoints instead of pretending that the coordinate is well conditioned.
+Neighbouring node magnitudes/slopes account for source cancellation at zero.
+
+The GPU fixture checks 234531 channel samples over 23 kernel pairs and 103
+intervals each, including camera-length/rise/height changes, medium changes,
+nonuniform and normalized source changes, RGB cancellation, atlas saturation
+and long descent. All direct independent model differences fit their GPU
+ranges; identical unscaled kernels retain an exact zero range. Five invalid
+kernel/source/normalization cases are rejected. The ranges can be wide near saturation or
+large descents; a wide bound is not silently treated as a reusable history.
+These remain numerical engineering allowances rather than formal proofs of
+all backend floating-point operations.
+
+`GpuKernelHistoryReference` uses these bounds to transport an existing integral
+when its cloud path is unchanged but its scattering kernel changes. With any
+nonnegative channelwise normalization s and DeltaC = Cnew - s Cold:
+
+```
+Inew - s Iold = (T(1)-w)*DeltaC(1) - integral DeltaC dT
+abs(Inew-s Iold) <= sup(abs(DeltaC)) * (abs(T(1)-w) + variation(T))
+```
+
+Normalization uses endpoint radiance ratios, but its residual is still bounded.
+It is not an assumption that lighting changes by a pure scale. The signed delta
+hierarchy must first prove an unchanged full cloud map, and through/source
+weights and mapping must agree. Texture identity or scalar through-at-eye
+agreement alone cannot authorize reuse. Up to 32 derivative bins bound the
+cloud variation. Historical error is scaled and carried forward; expired
+confidence is rejected before the expensive bound traversal. Partial or rejected
+results have zero value and an unusably large error.
+
+The physical temporal fixture is extended to nine frames. Two successive 0.1%
+source-strength changes reuse the GPU anchor, with 32 then 64 total cloud-bound
+queries (16 then 32 bins, including the progressive search and endpoint query).
+Those counts are not fresh-integration subdivisions or frame-time measurements.
+Both accepted values and accumulated errors remain within the current tolerance
+and the dense reference. Additional tests accept a small *nonuniform* atlas-node
+change against a 131072-step reference, reject a large nonuniform change, reject
+an expired confidence without cloud traversal, and reject a changed cloud map
+before this kernel-only transport. No page or GL errors occur.
+
+```sh
+node scripts/perf/gpu-scattering-kernel-difference.mjs
+GPU_CHECK=1 node scripts/perf/temporal-scattering.mjs
+npx tsc --noEmit -p scripts/perf/tsconfig.atmosphere.json
+```
+
+The diagnostic type project, 22 bounded/kernel/temporal reference tests and
+`npm run build` pass (9.31 s Vite stage, existing bundler warnings). New helper
+names remain absent from default assets. This step does not install CPU node
+uploads/readbacks or these reference shaders in playback. It does not establish
+a whole-scene performance gain. Moving-camera transport still needs the spatial
+cloud-mapping drift term; cache reprojection, per-material consumption, an
+output-based tolerance and matched cold-start/image/GPU/stall gates remain open.
+The original moving-camera and performance requirements are unchanged.
