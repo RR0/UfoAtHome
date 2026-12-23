@@ -4984,3 +4984,49 @@ objects, 245 road ways and 26 railway lines. Both load terrain and report no
 errors. These short unchanged-path checks show no significant regression, not
 constant 60 FPS or a cold-start guarantee. The historical clamped-source batch
 control also passes the independent dense-reference checks.
+
+
+### Global error scheduling for native aerial quadrature
+
+The GPU reference can now use a bounded global interval list instead of the
+previous depth-first scheduler, with `BATCH_GLOBAL=256 BATCH_CHECK=1 NATIVE_SOURCES=1
+GPU_CHECK=1 SIGNED_SOURCE=1 BATCH_TIMING=1` on `atmosphere-tile-physical.mjs`.
+It repeatedly splits the interval with the largest normalized error. Acceptance
+still requires the sum of quadrature enclosures plus the same numerical allowance
+to fit the same absolute/relative tolerance. No new cloud smoothness assumption,
+source approximation, depth quantization or looser acceptance budget is used.
+`BS_GLOBAL_CAPACITY` defaults to 32, preserving the existing temporal reference;
+optional diagnostic capacities are 32, 64, 128 and 256. Exhaustion rejects the
+result. A production owner would still need a valid fresh fallback.
+
+For the same 32 distinct rays and three cloud positions, 30 alternating warm GPU
+pairs give depth-first/global medians of 5.897/2.395 ms, 23.140/4.825 ms and
+4.567/2.080 ms. A separate preceding measurement gives the same direction of gain
+(6.380/2.595, 23.197/4.799, 4.627/2.071 ms). Three probe interval counts per cloud
+position fall from 180/257/259 to 85/88/88, from 520/1030/1029 to 109/160/162, and
+from 175/200/202 to 78/76/77. These are isolated solver timings, not frame FPS or
+startup measurements. In particular they are still far too expensive for naive
+full-camera integration and establish no enabled-playback gain.
+
+Both signed and historical clamped source modes converge on all 96 native test
+rays. Nine actual GPU rays are checked against independent dense integration;
+the largest observed error/enclosure ratio is 0.202. The comparison's rays are
+bit-identical to the depth-first reference in this run. Limiting capacity to 32
+rejects all 32 rays at each cloud position and publishes no partial integral.
+Capacity 128 is also insufficient for part of the harder cloud window; it is not
+silently treated as success. Eighteen independent signed-source GPU cases cover
+constant/affine/quadratic transmission, non-monotone sources, negative channels,
+source zero crossings, tiny/long paths, invalid ranges and exhausted capacities.
+The harder zero crossing and two non-monotone cases exhaust 256 intervals and
+are correctly rejected, rather than weakening the tolerance. The existing
+32-interval temporal fixture matches its prior signed results exactly (excluding
+CPU timing fields).
+
+The global list's logical maximum is 256 × 40 bytes of interval data per invocation;
+actual register/spill storage is driver-dependent. This is a work reduction, not
+a demonstrated memory reduction. No new production target, shader or import is
+enabled. Forty-four targeted unit tests, diagnostic TypeScript and the production
+build are checked alongside the GPU fixtures. Raw probes, timings and rejection
+controls are retained in [the results](experiments/aerial-global-budget-summary.json).
+Native camera-cache production, bounded observer/cloud-shift reuse, immutable
+field epochs and full enabled-scene quality/startup/performance gates remain open.

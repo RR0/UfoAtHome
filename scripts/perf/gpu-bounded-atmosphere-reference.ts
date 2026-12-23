@@ -23,14 +23,15 @@ export class GpuBoundedAtmosphereReference {
   private readonly camera=new OrthographicCamera(-1,1,1,-1,0,1)
   private readonly geometry=new PlaneGeometry(2,2)
   private readonly material:RawShaderMaterial
-  constructor(maxSteps=8192,readonly signed=false,size=1,readonly signedSource=false,readonly depthBatch=false,readonly lazyAtlas=false){
+  constructor(maxSteps=8192,readonly signed=false,size=1,readonly signedSource=false,readonly depthBatch=false,readonly lazyAtlas=false,readonly globalCapacity=0){
+    if(![0,32,64,128,256].includes(globalCapacity))throw Error('Invalid diagnostic global capacity')
     if(!Number.isSafeInteger(size)||size<1||size>128)throw Error('Invalid diagnostic target size')
     if(depthBatch)this.output.textures.push(this.output.texture.clone())
     this.output.setSize(size,size)
     if(!Number.isSafeInteger(maxSteps)||maxSteps<1||maxSteps>16384)throw Error('Invalid GPU diagnostic work budget')
     this.nodes.minFilter=this.nodes.magFilter=NearestFilter
     this.material=new RawShaderMaterial({glslVersion:GLSL3,depthTest:false,depthWrite:false,blending:NoBlending,
-      defines:{...(lazyAtlas?{BS_LAZY_ATLAS:1}:{}),...(depthBatch?{BS_DEPTH_BATCH:1}:{}),...(signed?{CLOUD_FIELD_SIGNED:1}:{}),...(signedSource?{BS_SIGNED_SOURCE:1}:{})},
+      defines:{...(globalCapacity?{BS_GLOBAL_BUDGET:1,BS_GLOBAL_CAPACITY:globalCapacity}:{}),...(lazyAtlas?{BS_LAZY_ATLAS:1}:{}),...(depthBatch?{BS_DEPTH_BATCH:1}:{}),...(signed?{CLOUD_FIELD_SIGNED:1}:{}),...(signedSource?{BS_SIGNED_SOURCE:1}:{})},
       vertexShader:'in vec3 position;void main(){gl_Position=vec4(position.xy,0.,1.);}',
       uniforms:{uDepthMode:{value:false},uDepth:{value:null},uRayFromClip:{value:new Matrix4()},uDepthViewport:{value:new Vector4()},uPixelOrigin:{value:new Vector2()},uUseAtlas:{value:false},uSourceLayer:{value:1},fogColor:{value:{volume:this.nodes,scale:1,replaced:new Vector4(0,0,0,120)}},uNodes:{value:this.nodes},uInputRay:{value:new Vector3()},cloudBoundsEven:{value:null},cloudBoundsOdd:{value:null},cloudBoundsMap:{value:null},cloudBoundsEye:{value:new Vector3()},cloudBoundsMapEye:{value:new Vector3()},cloudBoundsProjection:{value:new Vector3()},cloudBoundsThrough:{value:1},bsIntervalLimit:{value:16384},bsDomain:{value:new Vector2(signed?-1:0,1)},bsEyeHeight:{value:0},bsAtlasAltitude:{value:120},bsWeight:{value:1},bsAir:{value:new Vector3()},bsHaze:{value:new Vector3()},bsAbsolute:{value:new Vector3()},bsRelative:{value:0},uUseHistory:{value:false},uHistory:{value:new Vector3()},uHistoryError:{value:new Vector3()},uCurrentTolerance:{value:new Vector3()}},
       fragmentShader:`precision highp float;precision highp int;
@@ -105,7 +106,7 @@ export class GpuBoundedAtmosphereReference {
     if(!Number.isSafeInteger(accuracy.maxIntervals)||accuracy.maxIntervals<1)throw Error('Invalid GPU interval limit')
     if(this.lazyAtlas&&!atlas)throw Error('Lazy source mode requires a native atlas')
     const u=this.material.uniforms,p=snapshot.path,g=snapshot.grid
-    u.bsIntervalLimit.value=accuracy.maxIntervals
+    u.bsIntervalLimit.value=this.globalCapacity?Math.min(accuracy.maxIntervals,this.globalCapacity):accuracy.maxIntervals
     if(history&&(![history.value,history.errorBound,history.tolerance].every(v=>v.length===3&&v.every(Number.isFinite))||!history.errorBound.every(v=>v>=0)||!history.tolerance.every(v=>v>0)))throw Error('Invalid GPU history')
     u.uUseHistory.value=!!history
     if(history){u.uHistory.value.fromArray(history.value);u.uHistoryError.value.fromArray(history.errorBound);u.uCurrentTolerance.value.fromArray(history.tolerance)}
@@ -155,7 +156,7 @@ export class GpuBoundedAtmosphereReference {
     u.cloudBoundsEven.value=hierarchy.even;u.cloudBoundsOdd.value=hierarchy.odd;u.cloudBoundsMap.value=map
     u.cloudBoundsEye.value.copy(input.eye);u.cloudBoundsMapEye.value.copy(input.mapEye);u.cloudBoundsProjection.value.copy(input.projection);u.cloudBoundsThrough.value=input.through
     u.bsEyeHeight.value=input.eye.y;u.bsAtlasAltitude.value=atlas.altitudeM;u.bsWeight.value=input.sourceWeight
-    u.bsAir.value.copy(input.air);u.bsHaze.value.copy(input.haze);u.bsAbsolute.value.fromArray(accuracy.absolute);u.bsRelative.value=accuracy.relative;u.bsIntervalLimit.value=accuracy.maxIntervals
+    u.bsAir.value.copy(input.air);u.bsHaze.value.copy(input.haze);u.bsAbsolute.value.fromArray(accuracy.absolute);u.bsRelative.value=accuracy.relative;u.bsIntervalLimit.value=this.globalCapacity?Math.min(accuracy.maxIntervals,this.globalCapacity):accuracy.maxIntervals
   }
   /** Diagnostic readback ownership stays with the fixture, never render(). */
   get target(){return this.output}

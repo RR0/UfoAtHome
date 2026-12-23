@@ -121,8 +121,11 @@ BsResult bsIntegrate(){
     result.rejection=result.converged?0:3;if(result.converged)return result;return bsReject(result);
   }
   #ifdef BS_GLOBAL_BUDGET
-  if(bsIntervalLimit>32){result.rejection=1;return bsReject(result);}
-  vec2 ranges[32];vec3 values[32],errors[32];float priorities[32],weights[32];
+  #ifndef BS_GLOBAL_CAPACITY
+  #define BS_GLOBAL_CAPACITY 32
+  #endif
+  if(bsIntervalLimit>BS_GLOBAL_CAPACITY){result.rejection=1;return bsReject(result);}
+  vec2 ranges[BS_GLOBAL_CAPACITY];vec3 values[BS_GLOBAL_CAPACITY],errors[BS_GLOBAL_CAPACITY];float priorities[BS_GLOBAL_CAPACITY],weights[BS_GLOBAL_CAPACITY];
   int count=0;float from=0.;vec3 valueComp=vec3(0.),errorComp=vec3(0.),variationInitial=vec3(0.);
   for(int i=1;i<=BS_NODE_COUNT;i++){
     float to=bsKnot(i);if(to<=from)continue;
@@ -133,11 +136,11 @@ BsResult bsIntegrate(){
     variationInitial+=bsSourceMaximum(left.source,right.source)*max(vec3(0.),right.loss-left.loss)+max(left.loss,right.loss)*abs(right.source-left.source);
     count++;result.steps++;from=to;if(to>=1.)break;
   }
-  for(int step=0;step<32;step++){
-    result.intervals=count;float weightSum=0.;for(int i=0;i<32;i++){if(i>=count)break;weightSum+=weights[i];}weightSum*=1.000004;vec3 numerical=bsNumericalError(result.value,variationInitial,endpoint.cumulative,sourceMagnitude,endpoint.loss,count,weightSum);
+  for(int step=0;step<BS_GLOBAL_CAPACITY;step++){
+    result.intervals=count;float weightSum=0.;for(int i=0;i<BS_GLOBAL_CAPACITY;i++){if(i>=count)break;weightSum+=weights[i];}weightSum*=1.000004;vec3 numerical=bsNumericalError(result.value,variationInitial,endpoint.cumulative,sourceMagnitude,endpoint.loss,count,weightSum);
     if(all(lessThanEqual(max(result.error,vec3(0.))+numerical,result.tolerance))){result.error=max(result.error,vec3(0.))+numerical;result.converged=bsFinite(result.value)&&bsFinite(result.error);result.rejection=result.converged?0:3;if(result.converged)return result;return bsReject(result);}
     if(count>=bsIntervalLimit||result.steps+2>BS_MAX_STEPS)return bsReject(result);
-    int selected=0;float priority=-1.;for(int i=0;i<32;i++){if(i>=count)break;if(priorities[i]>priority){priority=priorities[i];selected=i;}}
+    int selected=0;float priority=-1.;for(int i=0;i<BS_GLOBAL_CAPACITY;i++){if(i>=count)break;if(priorities[i]>priority){priority=priorities[i];selected=i;}}
     if(priority<=0.){result.rejection=3;return bsReject(result);}
     vec2 range=ranges[selected];float middle=(range.x+range.y)*.5;if(middle<=range.x||middle>=range.y){result.rejection=4;return bsReject(result);}
     BsPoint left=bsPoint(range.x),mid=bsPoint(middle),right=bsPoint(range.y);BsPart a=bsPart(left,mid),b=bsPart(mid,right);

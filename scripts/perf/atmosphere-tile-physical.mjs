@@ -1,5 +1,6 @@
 // Actual engine cloud map, Float32 MSAA depth and direct-radiance LUT; diagnostic readbacks only.
 import assert from 'node:assert/strict'
+if(process.env.BATCH_GLOBAL&&process.env.BATCH_CHECK!=='1')throw Error('BATCH_GLOBAL requires BATCH_CHECK=1')
 if(process.env.BATCH_TIMING==='1'&&process.env.BATCH_CHECK!=='1')throw Error('BATCH_TIMING requires BATCH_CHECK=1')
 if(process.env.BATCH_CHECK==='1'&&(process.env.NATIVE_SOURCES!=='1'||process.env.GPU_CHECK!=='1'))throw Error('BATCH_CHECK requires NATIVE_SOURCES=1 GPU_CHECK=1')
 if(process.env.GPU_TIMING==='1'&&process.env.GPU_CHECK!=='1')throw Error('GPU_TIMING requires GPU_CHECK=1')
@@ -17,7 +18,7 @@ try{
  page.on('console',m=>{if(m.type()==='error'||m.text().includes('GL_INVALID')){errors.push(m.text());console.error(m.text())}})
  await page.route('**/atmosphere-tile-physical-harness',r=>r.fulfill({contentType:'text/html',body:'<body></body>'}))
  await page.goto((process.env.PROFILE_ORIGIN||'http://127.0.0.1:5173')+'/atmosphere-tile-physical-harness')
- const result=await page.evaluate(async({variation,globalRegularity,gpuCheck,gpuTiming,spatialCheck,gpuSharedCheck,sharedTiming,sharedProgressive,sharedFullTransmission,sharedRevalidate,sharedScalarRanges,sharedBatchTiming,stripWidth,nativeSources,signedSource,batchCheck,batchTiming})=>{
+ const result=await page.evaluate(async({variation,globalRegularity,gpuCheck,gpuTiming,spatialCheck,gpuSharedCheck,sharedTiming,sharedProgressive,sharedFullTransmission,sharedRevalidate,sharedScalarRanges,sharedBatchTiming,stripWidth,nativeSources,signedSource,batchCheck,batchTiming,globalCapacity})=>{
   await import('/@vite/env')
   const T=await import('/scripts/perf/render-test-three.mjs')
   const {SceneRenderer}=await import('/src/render3d/SceneRenderer.ts')
@@ -30,7 +31,7 @@ try{
   const {AtmosphereTileBounds}=await import('/scripts/perf/atmosphere-tile-bounds.ts')
   const {GpuBoundedAtmosphereReference}=await import('/scripts/perf/gpu-bounded-atmosphere-reference.ts')
   const batch=batchCheck?new GpuBoundedAtmosphereReference(8192,false,1,signedSource,true):undefined,batchRows=[]
-  const lazyBatch=batchCheck?new GpuBoundedAtmosphereReference(8192,false,1,signedSource,true,true):undefined
+  const comparisonBatch=batchCheck?new GpuBoundedAtmosphereReference(8192,false,1,signedSource,true,!globalCapacity,globalCapacity):undefined
   const gpu=gpuCheck?new GpuBoundedAtmosphereReference(8192,false,gpuTiming?32:1,signedSource):undefined
   const {BoundedAtmosphereReference}=await import('/scripts/perf/bounded-atmosphere-reference.ts')
   const trial=await import('/scripts/perf/atmosphere-history-volume.ts'),original=await import('/src/render3d/AerialVolume.ts')
@@ -155,7 +156,7 @@ try{
       eye:camera.position,mapEye:cf.eye,projection:cf.projection,through,sourceWeight:through,
       air:rAir,haze:rHaze,atlas:{...volume,sourceLayer:1}}
     batch.prepareBatch(batchInput,hierarchy,cf.cloudMap,accuracy)
-    lazyBatch.prepareBatch(batchInput,hierarchy,cf.cloudMap,accuracy)
+    comparisonBatch.prepareBatch(batchInput,hierarchy,cf.cloudMap,accuracy)
     batch.render(renderer)
     const data=Array.from({length:4},()=>new Float32Array(32*4))
     for(let i=0;i<4;i++)renderer.readRenderTargetPixels(batch.target,0,0,32,1,data[i],0,i)
@@ -172,20 +173,38 @@ try{
       check(value.every((v,c)=>Math.abs(v-dense[c])<=errorBound[c]+2*delta[c]),'Batched canonical correction outside independently checked error bound')
       probes.push({x,actualRay,rayExact,value,errorBound,dense,delta,scalarValue:scalar.value,intervals:data[2][4*x+1]})
     }
-    lazyBatch.render(renderer)
-    const lazy=Array.from({length:3},()=>new Float32Array(32*4))
-    for(let i=0;i<3;i++)renderer.readRenderTargetPixels(lazyBatch.target,0,0,32,1,lazy[i],0,i)
-    for(let x=0;x<32;x++)check(lazy[0][4*x+3]===1,'Lazy source fetch integration rejected')
+    comparisonBatch.render(renderer)
+    const comparisonData=Array.from({length:4},()=>new Float32Array(32*4))
+    for(let i=0;i<4;i++)renderer.readRenderTargetPixels(comparisonBatch.target,0,0,32,1,comparisonData[i],0,i)
+    for(let x=0;x<32;x++)check(comparisonData[0][4*x+3]===1,JSON.stringify({message:'Alternative integration rejected',north,x,stats:Array.from(comparisonData[2].slice(4*x,4*x+4))}))
     for(const p of probes){
-      p.lazyValue=Array.from(lazy[0].slice(4*p.x,4*p.x+3));p.lazyErrorBound=Array.from(lazy[1].slice(4*p.x,4*p.x+3))
-      check(p.lazyValue.every((v,c)=>Math.abs(v-p.dense[c])<=p.lazyErrorBound[c]+2*p.delta[c]),'Lazy source integration outside independent bound')
+      p.alternativeIntervals=comparisonData[2][4*p.x+1];p.comparisonValue=Array.from(comparisonData[0].slice(4*p.x,4*p.x+3));p.comparisonErrorBound=Array.from(comparisonData[1].slice(4*p.x,4*p.x+3))
+      const actualRay=Array.from(comparisonData[3].slice(4*p.x,4*p.x+3));p.comparisonRay=actualRay
+      const sameRay=actualRay.every((v,c)=>v===p.actualRay[c])
+      const independent=sameRay?undefined:reference.integrate(new T.Vector3().fromArray(actualRay),camera.position,cf.eye,cf.projection,volume,1,through,rAir,rHaze,accuracy)
+      p.comparisonDense=independent?.denseReference.value??p.dense;p.comparisonDelta=independent?.denseReference.difference??p.delta
+      check(p.comparisonValue.every((v,c)=>Math.abs(v-p.comparisonDense[c])<=p.comparisonErrorBound[c]+2*p.comparisonDelta[c]),'Alternative source integration outside independent bound')
+    }
+    let rejectedAt32
+    if(globalCapacity>32){
+      const limited=new GpuBoundedAtmosphereReference(8192,false,1,signedSource,true,false,32)
+      try{
+        limited.prepareBatch(batchInput,hierarchy,cf.cloudMap,accuracy);limited.render(renderer)
+        const value=new Float32Array(32*4),error=new Float32Array(32*4)
+        renderer.readRenderTargetPixels(limited.target,0,0,32,1,value,0,0);renderer.readRenderTargetPixels(limited.target,0,0,32,1,error,0,1)
+        rejectedAt32=0
+        for(let x=0;x<32;x++)if(value[4*x+3]!==1){
+          rejectedAt32++;check([0,1,2].every(c=>value[4*x+c]===0&&error[4*x+c]>=1.e29),'Exhausted global budget published a value')
+        }
+        check(rejectedAt32>0,'Limited-capacity rejection fixture became trivial')
+      }finally{limited.dispose()}
     }
     const timings=[]
     if(batchTiming){
       const extension=gl.getExtension('EXT_disjoint_timer_query_webgl2');check(extension,'GPU timer unavailable')
       for(let round=0;round<36;round++){
         const pair={}
-        for(const [name,producer]of round%2?[['lazy',lazyBatch],['prepared',batch]]:[['prepared',batch],['lazy',lazyBatch]]){
+        for(const [name,producer]of round%2?[['comparison',comparisonBatch],['prepared',batch]]:[['prepared',batch],['comparison',comparisonBatch]]){
           const q=gl.createQuery();gl.beginQuery(extension.TIME_ELAPSED_EXT,q);producer.render(renderer);gl.endQuery(extension.TIME_ELAPSED_EXT);gl.flush()
           while(!gl.getQueryParameter(q,gl.QUERY_RESULT_AVAILABLE))await new Promise(r=>setTimeout(r,5))
           check(!gl.getParameter(extension.GPU_DISJOINT_EXT),'Disjoint batch timer')
@@ -194,7 +213,7 @@ try{
         if(round>=6)timings.push(pair)
       }
     }
-    batchRows.push({north,width:32,height:1,distinctRays:true,converged:32,probes,timings})
+    batchRows.push({north,width:32,height:1,distinctRays:true,comparisonKind:globalCapacity?"global-error-budget":"on-demand-atlas",globalCapacity,rejectedAt32,converged:32,probes,timings})
    }
    if(spatialCheck){
     const {reuseSharedScattering,sharedSourceVariation}=await import('/scripts/perf/shared-scattering-reference.ts')
@@ -364,9 +383,9 @@ try{
    check(gl.getError()===gl.NO_ERROR,'Error after context restoration')
   }
   sharedGpu?.dispose();sharedFresh?.dispose();sharedProbeFresh?.dispose();sharedDifference?.dispose();sharedDelta?.dispose();gpu?.dispose();hierarchy.dispose();tiles.dispose();target.dispose();copyTarget.dispose();copy.dispose();quad.geometry.dispose();card.material.dispose();card.geometry.dispose();host.dispose()
-  batch?.dispose();lazyBatch?.dispose()
+  batch?.dispose();comparisonBatch?.dispose()
   return {batchRows:batchCheck?batchRows:undefined,variation,globalRegularity,signedSource,nativeSources,depthType,samples,rows,sharedGuardChecks:gpuSharedCheck?sharedGuardChecks:undefined,spatialRows:spatialCheck?spatialRows:undefined,sharedTimings:sharedTiming?sharedTimings:undefined,gpuTiming:gpuTiming?{width:32,height:32,repeatedRay:true,samples:gpuTimes}:undefined}
- },{variation:process.env.LOCAL_VARIATION!=='0',globalRegularity:process.env.GLOBAL_REGULARITY||'',gpuCheck:process.env.GPU_CHECK==='1',gpuTiming:process.env.GPU_TIMING==='1',spatialCheck:process.env.SPATIAL_CHECK==='1',gpuSharedCheck:process.env.GPU_SHARED_CHECK==='1',sharedTiming:process.env.SHARED_TIMING==='1',sharedProgressive:process.env.SHARED_PROGRESSIVE==='1',sharedFullTransmission:process.env.SHARED_FULL_TRANSMISSION==='1',sharedRevalidate:process.env.SHARED_REVALIDATE==='1',sharedScalarRanges:process.env.SHARED_SCALAR_RANGES==='1',sharedBatchTiming:process.env.SHARED_BATCH_TIMING==='1',stripWidth,nativeSources:process.env.NATIVE_SOURCES==='1',signedSource:process.env.SIGNED_SOURCE==='1',batchCheck:process.env.BATCH_CHECK==='1',batchTiming:process.env.BATCH_TIMING==='1'})
+ },{variation:process.env.LOCAL_VARIATION!=='0',globalRegularity:process.env.GLOBAL_REGULARITY||'',gpuCheck:process.env.GPU_CHECK==='1',gpuTiming:process.env.GPU_TIMING==='1',spatialCheck:process.env.SPATIAL_CHECK==='1',gpuSharedCheck:process.env.GPU_SHARED_CHECK==='1',sharedTiming:process.env.SHARED_TIMING==='1',sharedProgressive:process.env.SHARED_PROGRESSIVE==='1',sharedFullTransmission:process.env.SHARED_FULL_TRANSMISSION==='1',sharedRevalidate:process.env.SHARED_REVALIDATE==='1',sharedScalarRanges:process.env.SHARED_SCALAR_RANGES==='1',sharedBatchTiming:process.env.SHARED_BATCH_TIMING==='1',stripWidth,nativeSources:process.env.NATIVE_SOURCES==='1',signedSource:process.env.SIGNED_SOURCE==='1',batchCheck:process.env.BATCH_CHECK==='1',batchTiming:process.env.BATCH_TIMING==='1',globalCapacity:Number(process.env.BATCH_GLOBAL||0)})
  assert.deepEqual(errors,[])
  console.log(JSON.stringify({...result,errors}))
 }finally{await browser.close()}
