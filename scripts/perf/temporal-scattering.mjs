@@ -1,6 +1,7 @@
 // CPU delta-certificate reference over actual Float32 depth, physical atlas and cloud maps.
 // Readbacks, dense references and absolute verification solves are diagnostic only.
 import assert from 'node:assert/strict'
+if(process.env.GPU_TIMING==='1'&&process.env.GPU_CHECK!=='1')throw Error('GPU_TIMING requires GPU_CHECK=1')
 import {createRequire} from 'node:module'
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright')
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH})
@@ -10,7 +11,7 @@ try{
  page.on('console',m=>{if(m.type()==='error'||m.text().includes('GL_INVALID')){errors.push(m.text());console.error(m.text())}})
  await page.route('**/temporal-scattering-harness',r=>r.fulfill({contentType:'text/html',body:'<body></body>'}))
  await page.goto((process.env.PROFILE_ORIGIN||'http://127.0.0.1:5173')+'/temporal-scattering-harness')
- const result=await page.evaluate(async({gpuCheck})=>{
+ const result=await page.evaluate(async({gpuCheck,gpuTiming})=>{
   await import('/@vite/env')
   const T=await import('/scripts/perf/render-test-three.mjs')
   const {SceneRenderer}=await import('/src/render3d/SceneRenderer.ts')
@@ -56,14 +57,14 @@ try{
    {name:'cloud-step',north:.1,x:0,z:0,scale:1},{name:'cloud-step',north:.2,x:0,z:0,scale:1},
    {name:'view-camera-x',north:.2,x:.23,z:0,scale:1},{name:'view-camera-z',north:.2,x:.23,z:.23,scale:1},
    {name:'source-step',north:.2,x:.23,z:.23,scale:1.001},{name:'source-step-again',north:.2,x:.23,z:.23,scale:1.002},{name:'large-cloud-change',north:400,x:.23,z:.23,scale:1.002}]
-  const gpuGeneral=gpuCheck?new GpuTemporalHistoryReference():undefined,oldHierarchy=gpuCheck?new CloudFieldBounds():undefined
+  const gpuGeneral=gpuCheck?new GpuTemporalHistoryReference(gpuTiming?32:1):undefined,oldHierarchy=gpuCheck?new CloudFieldBounds():undefined
   const gpuKernel=gpuCheck?new GpuKernelHistoryReference():undefined
   const gpuFresh=gpuCheck?new GpuBoundedAtmosphereReference():undefined,gpuDelta=gpuCheck?new GpuBoundedAtmosphereReference(64,true):undefined
   const hierarchy=gpuCheck?new CloudFieldBounds():undefined,deltaHierarchy=gpuCheck?new CloudFieldBounds(true):undefined,difference=gpuCheck?new CloudFieldDifference():undefined
   const previousMap=gpuCheck?new T.WebGLRenderTarget(97,97,{format:T.RedFormat,type:T.HalfFloatType,depthBuffer:false}):undefined
   const mapCopy=gpuCheck?new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{uMap:{value:null}},vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'uniform sampler2D uMap;void main(){gl_FragColor=vec4(texelFetch(uMap,ivec2(gl_FragCoord.xy),0).r);}'}):undefined
   const mapScene=new T.Scene();if(mapCopy)mapScene.add(new T.Mesh(new T.PlaneGeometry(2,2),mapCopy))
-  const rows=[];let previous,history,gpuHistory
+  const rows=[],gpuTimes=[];let previous,history,gpuHistory
   for(const frame of frames){
    const through=prepare(frame.north),cf=host.scene.fog.color,v={...volume,scale:volume.scale*frame.scale}
    camera.position.set(frame.x,0,frame.z);camera.updateMatrixWorld(true)
@@ -108,6 +109,15 @@ try{
      difference.update(renderer,previousMap.texture,cf.cloudMap);deltaHierarchy.update(renderer,difference.target.texture);oldHierarchy.update(renderer,previousMap.texture);hierarchy.update(renderer,cf.cloudMap)
      gpuGeneralAttempt=gpuGeneral.reuse(renderer,previous,current,oldHierarchy,previousMap.texture,hierarchy,cf.cloudMap,deltaHierarchy,difference.target.texture,gpuHistory,tolerance)
      if(gpuGeneralAttempt.converged){gpuResult=gpuGeneralAttempt;gpuReused=true}
+     if(gpuTiming&&frame.name==='view-camera-x'){
+      const extension=gl.getExtension('EXT_disjoint_timer_query_webgl2');check(extension,'GPU timer unavailable')
+      for(let round=0;round<36;round++){
+       const q=gl.createQuery();gl.beginQuery(extension.TIME_ELAPSED_EXT,q);gpuGeneral.render(renderer);gl.endQuery(extension.TIME_ELAPSED_EXT);gl.flush()
+       while(!gl.getQueryParameter(q,gl.QUERY_RESULT_AVAILABLE))await new Promise(r=>setTimeout(r,5))
+       check(!gl.getParameter(extension.GPU_DISJOINT_EXT),'Disjoint GPU timer')
+       if(round>=6)gpuTimes.push(gl.getQueryParameter(q,gl.QUERY_RESULT)/1e6);gl.deleteQuery(q)
+      }
+     }
      if(frame.name==='view-camera-z'){
       // Independent trajectory probes: do not replace the live chain's history
       // or use their fresh anchor to authorize that chain's reuse decision.
@@ -150,7 +160,7 @@ try{
   const depthType=target.depthTexture.type,samples=target.samples
   gpuGeneral?.dispose();oldHierarchy?.dispose();gpuKernel?.dispose();gpuFresh?.dispose();gpuDelta?.dispose();hierarchy?.dispose();deltaHierarchy?.dispose();difference?.dispose();previousMap?.dispose();mapCopy?.dispose();mapScene.children.forEach(o=>o.geometry?.dispose());
   target.dispose();copyTarget.dispose();copy.dispose();quad.geometry.dispose();card.material.dispose();card.geometry.dispose();host.dispose()
-  return {depthType,samples,rows}
- },{gpuCheck:process.env.GPU_CHECK==='1'})
+  return {depthType,samples,rows,gpuTiming:gpuTiming?{width:32,height:32,repeatedRay:true,samples:gpuTimes}:undefined}
+ },{gpuCheck:process.env.GPU_CHECK==='1',gpuTiming:process.env.GPU_TIMING==='1'})
  assert.deepEqual(errors,[]);console.log(JSON.stringify({...result,errors}))
 }finally{await browser.close()}

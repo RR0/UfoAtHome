@@ -1,5 +1,6 @@
 // Actual engine cloud map, Float32 MSAA depth and direct-radiance LUT; diagnostic readbacks only.
 import assert from 'node:assert/strict'
+if(process.env.GPU_TIMING==='1'&&process.env.GPU_CHECK!=='1')throw Error('GPU_TIMING requires GPU_CHECK=1')
 import {createRequire} from 'node:module'
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright')
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH})
@@ -9,7 +10,7 @@ try{
  page.on('console',m=>{if(m.type()==='error'||m.text().includes('GL_INVALID')){errors.push(m.text());console.error(m.text())}})
  await page.route('**/atmosphere-tile-physical-harness',r=>r.fulfill({contentType:'text/html',body:'<body></body>'}))
  await page.goto((process.env.PROFILE_ORIGIN||'http://127.0.0.1:5173')+'/atmosphere-tile-physical-harness')
- const result=await page.evaluate(async({variation,globalRegularity,gpuCheck})=>{
+ const result=await page.evaluate(async({variation,globalRegularity,gpuCheck,gpuTiming})=>{
   await import('/@vite/env')
   const T=await import('/scripts/perf/render-test-three.mjs')
   const {SceneRenderer}=await import('/src/render3d/SceneRenderer.ts')
@@ -21,7 +22,7 @@ try{
   const {CloudFieldBounds,decodeCloudBounds}=await import('/src/render3d/CloudFieldBounds.ts')
   const {AtmosphereTileBounds}=await import('/scripts/perf/atmosphere-tile-bounds.ts')
   const {GpuBoundedAtmosphereReference}=await import('/scripts/perf/gpu-bounded-atmosphere-reference.ts')
-  const gpu=gpuCheck?new GpuBoundedAtmosphereReference():undefined
+  const gpu=gpuCheck?new GpuBoundedAtmosphereReference(8192,false,gpuTiming?32:1):undefined
   const {BoundedAtmosphereReference}=await import('/scripts/perf/bounded-atmosphere-reference.ts')
   const trial=await import('/scripts/perf/atmosphere-history-volume.ts'),original=await import('/src/render3d/AerialVolume.ts')
   const host=new SceneRenderer(document.createElement('canvas')),renderer=host.renderer,gl=renderer.getContext()
@@ -58,7 +59,7 @@ try{
   const quad=new T.Mesh(new T.PlaneGeometry(2,2),copy);copyScene.add(quad);renderer.setRenderTarget(copyTarget);renderer.render(copyScene,copyCamera)
   const rays=new Float32Array(12);renderer.readRenderTargetPixels(copyTarget,0,0,3,1,rays)
   const boxes=tiles.rays.textures.map((_,index)=>{const a=new Float32Array(tiles.rays.width*tiles.rays.height*4);renderer.readRenderTargetPixels(tiles.rays,0,0,tiles.rays.width,tiles.rays.height,a,0,index);return a})
-  const rows=[],history=[];let previousThrough
+  const rows=[],history=[],gpuTimes=[];let previousThrough
   for(const north of [0,400,800]){
    const through=Math.fround(prepare(north)),cf=host.scene.fog.color
    if(north===800)check(through===previousThrough,'same-through fixture no longer isolates the cloud field')
@@ -98,19 +99,40 @@ try{
     if(north!==0)check(!certified,'Moved cloud history accepted');else check(certified,'Correct Float32 history rejected')
     const direct=i===1?reference.integrate(end,camera.position,cf.eye,cf.projection,volume,1,through,rAir,rHaze,accuracy):undefined
     if(direct)check(direct.converged,'Local reference exhausted its budget')
-    const gpuResult=gpu?.integrate(renderer,reference.snapshot(end,camera.position,cf.eye,cf.projection,volume,1,through,rAir,rHaze),hierarchy,cf.cloudMap,accuracy)
+    const snapshot=gpu&&reference.snapshot(end,camera.position,cf.eye,cf.projection,volume,1,through,rAir,rHaze)
+    const gpuResult=gpu?.integrate(renderer,snapshot,hierarchy,cf.cloudMap,accuracy)
+    if(gpuTiming&&north===400&&i===1){
+     const extension=gl.getExtension('EXT_disjoint_timer_query_webgl2');check(extension,'GPU timer unavailable')
+     for(let round=0;round<36;round++){
+      const pair={}
+      for(const atlas of round%2?[true,false]:[false,true]){
+       gpu.integrate(renderer,snapshot,hierarchy,cf.cloudMap,accuracy,undefined,atlas?{...volume,sourceLayer:1}:undefined)
+       const q=gl.createQuery();gl.beginQuery(extension.TIME_ELAPSED_EXT,q);gpu.render(renderer);gl.endQuery(extension.TIME_ELAPSED_EXT);gl.flush()
+       while(!gl.getQueryParameter(q,gl.QUERY_RESULT_AVAILABLE))await new Promise(r=>setTimeout(r,5))
+       check(!gl.getParameter(extension.GPU_DISJOINT_EXT),'Disjoint GPU timer')
+       pair[atlas?'directAtlas':'copiedKnots']=gl.getQueryParameter(q,gl.QUERY_RESULT)/1e6;gl.deleteQuery(q)
+      }
+      if(round>=6)gpuTimes.push(pair)
+     }
+    }
+    const gpuAtlasResult=gpu?.integrate(renderer,snapshot,hierarchy,cf.cloudMap,accuracy,undefined,{...volume,sourceLayer:1})
+    if(gpuAtlasResult){
+     check(gpuAtlasResult.converged,'Direct GPU atlas integration rejected')
+     check(gpuAtlasResult.value.every((v,c)=>Math.abs(v-result.denseReference.value[c])<=gpuAtlasResult.errorBound[c]+result.denseReference.difference[c]*2),'GPU direct atlas error outside bound')
+     check(gpuAtlasResult.value.every((v,c)=>v===gpuResult.value[c])&&gpuAtlasResult.errorBound.every((v,c)=>v===gpuResult.errorBound[c])&&gpuAtlasResult.intervals===gpuResult.intervals,'Direct GPU atlas differs from copied raw knots')
+    }
     if(gpuResult)check(gpuResult.converged,JSON.stringify({north,i,gpuResult}));
     if(gpuResult?.converged)check(gpuResult.value.every((v,c)=>Math.abs(v-result.denseReference.value[c])<=gpuResult.errorBound[c]+result.denseReference.difference[c]*2),'GPU physical error outside bound')
     const directIntervals=direct?.intervals
-    rows.push({north,gpuResult,directIntervals,pixel:740+10*i,depth:rays[i*4+3],through,converged:result.converged,intervals:result.intervals,evaluations:result.evaluations,errorBound:result.errorBound,error:result.quadratureError,referenceDelta:result.denseReference.difference,correction:result.denseReference.value,historyCertified:certified});history[i]=result.denseReference.value.map(Math.fround)
+    rows.push({north,gpuResult,gpuAtlasResult,directIntervals,pixel:740+10*i,depth:rays[i*4+3],through,converged:result.converged,intervals:result.intervals,evaluations:result.evaluations,errorBound:result.errorBound,error:result.quadratureError,referenceDelta:result.denseReference.difference,correction:result.denseReference.value,historyCertified:certified});history[i]=result.denseReference.value.map(Math.fround)
    }
    reference.dispose()
   }
   check(gl.getError()===gl.NO_ERROR,'WebGL error')
   const depthType=target.depthTexture.type,samples=target.samples
   gpu?.dispose();hierarchy.dispose();tiles.dispose();target.dispose();copyTarget.dispose();copy.dispose();quad.geometry.dispose();card.material.dispose();card.geometry.dispose();host.dispose()
-  return {variation,globalRegularity,depthType,samples,rows}
- },{variation:process.env.LOCAL_VARIATION!=='0',globalRegularity:process.env.GLOBAL_REGULARITY||'',gpuCheck:process.env.GPU_CHECK==='1'})
+  return {variation,globalRegularity,depthType,samples,rows,gpuTiming:gpuTiming?{width:32,height:32,repeatedRay:true,samples:gpuTimes}:undefined}
+ },{variation:process.env.LOCAL_VARIATION!=='0',globalRegularity:process.env.GLOBAL_REGULARITY||'',gpuCheck:process.env.GPU_CHECK==='1',gpuTiming:process.env.GPU_TIMING==='1'})
  assert.deepEqual(errors,[])
  console.log(JSON.stringify({...result,errors}))
 }finally{await browser.close()}

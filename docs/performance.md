@@ -4263,3 +4263,65 @@ for widely separated amplitudes, avoiding cancellation when a ratio approaches
 zero. Nonzero subnormal optical coefficients are refused explicitly. Fresh
 numerical error bounds retain a tiny positive floor so a flushed underflow
 cannot later be amplified through a source normalization with zero confidence.
+
+
+### Direct GPU atlas source and consumer cost gate (inactive)
+
+Inspection of the **active** renderer matters here: `AerialFog.aerialLight`
+uses the precomputed spectral `AerialVolume` atlas. `aerialPath` interpolates two
+texture samples at the surface distance, then the material applies extinction
+before transparency and the ground adjacency composition. The hundreds of
+adaptive intervals reported in the reference fixtures are **not** work currently
+performed by that active fog. Reducing those counts alone cannot demonstrate an
+improvement in playback FPS.
+
+`GpuBoundedAtmosphereReference` can now fetch its 25 raw directional knots
+straight from the diagnostic two-layer direct-light atlas, retaining the exact
+angular interpolation, scale and clamp-after-distance-interpolation convention.
+This removes the source-node upload from that variant. The physical fixture
+still reads knots for its independent CPU comparison; neither its synchronous
+readbacks nor its CPU snapshot API is a proposed playback path. The atlas must
+remain stable during the draw. Retaining an old GPU texture identity would not
+preserve its contents across an asynchronous LUT update.
+
+All nine physical rays at 1500 × 844, MSAA4 and reversed Float32 depth produce
+exactly the same RGB values, error bounds and interval counts with copied knots
+and direct atlas access. Both paths remain inside the independent dense-reference
+error checks. The moving temporal fixture also retains its accepted/rejected
+history decisions, including the 13-interval / 22-part lateral movement.
+
+Optional `GPU_TIMING=1` measurements draw a **32 × 32 target repeating one ray**.
+The depth/scene fixture remains 1500 × 844. `EXT_disjoint_timer_query_webgl2`
+queries enclose just the prepared GPU draw: no diagnostic readback, source upload,
+hierarchy construction or absolute CPU verification lies in the timed region.
+There are six warmups and 30 retained samples, with alternating source-provider
+order for the absolute solver. Queries reject a disjoint timer.
+
+On Chrome 161 / M3 Pro ANGLE Metal, the partial-cloud absolute solve (1030
+intervals) costs 48.373 ms median with copied knots versus 48.383 ms with direct
+atlas access; median paired difference is −0.022 ms. The two providers have
+essentially the same cost in this probe. The temporal moving-camera solver
+(13 intervals, no kernel-TV queries) costs 2.816 / 1.645 ms median in two separate
+runs; nearest-rank-index p95 is 5.103 / 1.931 ms. This variability is retained,
+not hidden by averaging the runs. These are isolated repeated-ray throughput
+probes, **not** full-frame timings, an extrapolation to full resolution, or a
+Silly-le-Long regression measurement. Divergent rays, cache scheduling and
+history reprojection are not represented.
+
+The GPU consumer therefore has not passed the production performance gate.
+Direct texture access removes a round trip but does not make the certified
+integrator cheap enough to activate indiscriminately on surfaces. The active
+renderer, its image quality and its GPU workload remain unchanged: all changes
+in this checkpoint are diagnostic-only. A production candidate still needs
+shared/sparse scheduling with bounded spatial and temporal error, stable source
+snapshots, correct per-material composition, then equal-condition image,
+startup and frame-interval comparisons on Silly-le-Long and another recording.
+The existing numerical allowances remain engineering margins for the specified
+interpolated model, not a proof of every GPU floating-point operation or of the
+underlying radiative-transfer approximation.
+
+```sh
+GPU_CHECK=1 GPU_TIMING=1 GLOBAL_REGULARITY=gpu node scripts/perf/atmosphere-tile-physical.mjs
+GPU_CHECK=1 GPU_TIMING=1 node scripts/perf/temporal-scattering.mjs
+npx tsc --noEmit -p scripts/perf/tsconfig.atmosphere.json
+```

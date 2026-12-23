@@ -81,7 +81,7 @@ export class GpuTemporalHistoryReference {
       if(!gkFinite(value)||!gkFinite(error)||any(greaterThan(error,uTolerance))){outStats=vec4(float(first.intervals),float(queries),3.,float(first.steps));return;}
       outValue=vec4(value,1.);outError=vec4(error,0.);outStats=vec4(float(first.intervals),float(queries),0.,float(first.steps));
     }`})
-  constructor(){this.nodes.forEach(t=>{t.minFilter=t.magFilter=NearestFilter});this.scene.add(new Mesh(this.geometry,this.material))}
+  constructor(size=1){if(!Number.isSafeInteger(size)||size<1||size>128)throw Error('Invalid diagnostic target size');this.target.setSize(size,size);this.nodes.forEach(t=>{t.minFilter=t.magFilter=NearestFilter});this.scene.add(new Mesh(this.geometry,this.material))}
   reuse(renderer:WebGLRenderer,old:AtmospherePathSnapshot,next:AtmospherePathSnapshot,oldBounds:CloudFieldBounds,oldMap:Texture,newBounds:CloudFieldBounds,newMap:Texture,delta:CloudFieldBounds,deltaMap:Texture,history:{value:readonly number[],errorBound:readonly number[]},tolerance:readonly number[]){
     for(const s of [old,next])if((s.grid.scaleM??CLOUD_FIELD_SCALE_M)!==CLOUD_FIELD_SCALE_M||s.path.sourceNodes.length!==25||s.grid.size!==97||s.path.riseM!==s.ray.y||s.path.eyeHeightM!==s.grid.eye.y||s.path.throughAtEye!==s.grid.throughAtEye||Math.abs(s.path.lengthM-Math.hypot(s.ray.x,s.ray.y,s.ray.z))>64*Number.EPSILON*(1+s.path.lengthM))throw Error('Inconsistent temporal GPU snapshot')
     if(oldBounds.signed||newBounds.signed||!delta.signed||!oldBounds.matches(oldMap)||!newBounds.matches(newMap)||!delta.matches(deltaMap))throw Error('Mismatched temporal GPU fields')
@@ -101,6 +101,13 @@ export class GpuTemporalHistoryReference {
     const previous=renderer.getRenderTarget(),face=renderer.getActiveCubeFace(),mip=renderer.getActiveMipmapLevel(),auto=renderer.autoClear,data=Array.from({length:3},()=>new Float32Array(4))
     try{renderer.autoClear=false;renderer.setRenderTarget(this.target);renderer.render(this.scene,this.camera);for(let i=0;i<3;i++)renderer.readRenderTargetPixels(this.target,0,0,1,1,data[i],0,i)}finally{renderer.autoClear=auto;renderer.setRenderTarget(previous,face,mip)}
     return {converged:data[0][3]===1,value:Array.from(data[0]).slice(0,3),errorBound:Array.from(data[1]).slice(0,3),intervals:data[2][0],queries:data[2][1],rejection:data[2][2],steps:data[2][3]}
+  }
+  /** Isolated draw of prepared uniforms, without diagnostic readback. A larger
+   * target repeats one trajectory; it is not a full-scene timing. */
+  render(renderer:WebGLRenderer):void{
+    const previous=renderer.getRenderTarget(),face=renderer.getActiveCubeFace(),mip=renderer.getActiveMipmapLevel(),auto=renderer.autoClear
+    try{renderer.autoClear=false;renderer.setRenderTarget(this.target);renderer.render(this.scene,this.camera)}
+    finally{renderer.autoClear=auto;renderer.setRenderTarget(previous,face,mip)}
   }
   dispose(){this.nodes.forEach(t=>t.dispose());this.target.dispose();this.geometry.dispose();this.material.dispose()}
 }
