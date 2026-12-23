@@ -3312,7 +3312,9 @@ describe("SightingEditorElement canvas mode", () => {
 
   /** What lines a picture up is loaded when the Pictures group opens on one (see SightingEditorElement.loadPictureRegistration). */
   async function linedUp(element: SightingEditorElement): Promise<void> {
-    await vi.waitFor(() => expect((element as unknown as { pictureRegistration?: unknown }).pictureRegistration).toBeDefined())
+    // Wait for the lazy module itself, rather than a one-second polling deadline on shared CI runners.
+    await vi.dynamicImportSettled()
+    expect((element as unknown as { pictureRegistration?: unknown }).pictureRegistration).toBeDefined()
   }
 
   it("hands the canvas to the picture while the Pictures group is open, and to the shapes while Phenomenon is", async () => {
