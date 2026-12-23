@@ -4904,3 +4904,83 @@ No playback cache or production performance gain is claimed by this adapter.
 ```sh
 node scripts/perf/native-aerial-composition.mjs
 ```
+
+
+### GPU-resident aerial cache and native canonical-ray batches
+
+`AerialViewCache` is an optional, currently unimported owner for one GPU cache per
+camera/render target. Its 64 MiB default cap covers 24 bytes per pixel: signed
+scene-linear correction plus original reversed Float32 depth in RGBA32F, and
+usable ray-box radii plus an upward rounded error/tolerance ratio in RGBA16F.
+At 1500 × 844 one view needs 30,384,000 bytes. Allocation is lazy. It performs no
+GPU readbacks. Nested mirror bindings restore the enclosing view; resize,
+disposal, context loss, a changed source predicate or an unsupported depth target
+reject stale data. Translation requires a producer-certified observer box.
+
+A hit requires the actual material fragment ray to lie inside the producer's
+continuous ray box, with projection rounding subtracted and radii rounded down.
+Error ratios round up, with normal HalfFloat storage to avoid subnormal flushing.
+The producer must cover all observer positions in its declared box, current
+lighting/cloud/exposure inputs, and numerical error. A miss requires a fresh
+integral; it must not be interpreted as a zero correction. The material-local
+composition adapter remains the integration point, before alpha/ground adjacency.
+Neither the cache nor its adapter is enabled in the ordinary renderer.
+
+`scripts/perf/aerial-view-cache.mjs` verifies 22 GPU cases using a homogeneous
+analytic transport field: stable views, rotation, selective occluder rejection,
+certified observer motion, changed input epochs, invalid/unwritten certificates,
+other cameras and target resizing. It checks actual GPU fragment rays against an
+independent CPU formula. Explicit fixed-24 depth quantization rejects 1024/1024
+paths where reversed Float32 accepts them; the hardware-requested D24 control on
+this backend does not distinguish precision and proves no driver allocation fact.
+These are consumer checks, **not** a native sky/cloud ray-box producer proof.
+The analytic fresh formula is cheaper than cache lookup; its timings are an
+overhead control and do not establish a playback improvement.
+
+`BATCH_CHECK=1 NATIVE_SOURCES=1 GPU_CHECK=1 SIGNED_SOURCE=1` on
+`scripts/perf/atmosphere-tile-physical.mjs` additionally evaluates 32 **distinct**
+canonical rays directly from the resolved simulation depth and the native direct
+Sun atlas. Ray/source-node inputs stay on GPU. Diagnostic readbacks check the
+actual calculated rays and nine probes against independent dense integration,
+including three cloud positions. All 96 rays converge with unchanged accuracy
+(absolute 5e-9 per channel plus relative 5e-5 of the absolute endpoint).
+Different shader arithmetic reconstructs slightly different Float32 rays than
+the scalar diagnostic; each probe therefore uses its own actual GPU ray for the
+dense reference, rather than assuming identical inputs. The largest observed
+error/enclosure ratio is 0.185. This bounds integration on the canonical ray;
+it does not yet certify a surrounding ray/observer box or changed cloud inputs.
+
+With `BATCH_TIMING=1`, 30 alternating warm GPU pairs compare prepared source knots
+against fetching the same native atlas nodes on demand, at the same 32 × 1 window.
+Prepared/on-demand medians are respectively 5.936/6.508 ms, 23.092/25.449 ms and
+4.488/4.953 ms for the three cloud positions. Queries exclude diagnostic readbacks
+and run away from tests/builds. On-demand fetching is slower and is retained only
+as a diagnostic control. Even the prepared reference is far too expensive for a
+full camera pass: these timings prohibit enabling this solver per pixel. They
+are not whole-frame FPS, startup, or production performance claims.
+
+A separate five-second simulation-only Silly-le-Long instrumentation run records
+304 submitted frames: relative cloud coordinates and local observer height change
+303 times, the cloud-map key changes 26 times, native source terms/azimuths twice,
+and exposure three times. The same texture object is therefore insufficient for
+history validity. Reuse must enclose these coordinate/observer changes and detect
+actual field/source redraws; a stationary-field assumption would be incorrect.
+
+The checked-in [raw results](experiments/aerial-view-cache-summary.json) retain
+all cache rows, native reference/probe data and paired timings. Forty-four targeted
+unit tests, the atmosphere diagnostic TypeScript project and the production build
+pass. The active renderer imports neither new cache nor diagnostic batch code,
+so its shader sources, allocations and draw path remain unchanged. Actual enabled
+Silly-le-Long/second-recording image, startup, stall and memory gates remain open;
+there is no claim of constant 60 FPS or completed native temporal integration.
+
+A short before/after ordinary-playback check uses the same Chrome/GPU, 1000 × 600
+scene viewport, DPR 2, pinned ratio 1.5 (1500 × 844 buffers), controls visible and
+reference media hidden. Silly-le-Long 79–84 s: ready 1285/1150 ms, submission rate
+60.07/60.15 FPS, p99 21.7/21.5 ms, zero >50 ms stalls in both; 394 decor objects,
+397 road ways and 4 railway lines. Maffliers 0–5 s: ready 1431/1402 ms, 58.61/59.09
+FPS, p99 33.3/33.4 ms, max 35.4/38.5 ms, zero >50 ms stalls in both; 1027 decor
+objects, 245 road ways and 26 railway lines. Both load terrain and report no
+errors. These short unchanged-path checks show no significant regression, not
+constant 60 FPS or a cold-start guarantee. The historical clamped-source batch
+control also passes the independent dense-reference checks.
