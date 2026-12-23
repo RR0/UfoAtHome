@@ -1,3 +1,4 @@
+import {CLOUD_FIELD_SCALE_M} from "../../src/engine/atmosphere/CloudField.js"
 import {DataTexture,FloatType,GLSL3,Mesh,NearestFilter,NoBlending,OrthographicCamera,PlaneGeometry,RawShaderMaterial,RGBAFormat,Scene,Vector2,Vector3,WebGLRenderTarget,type Texture,type WebGLRenderer} from 'three'
 import {CLOUD_TRANSMISSION_BOUNDS} from '../../src/render3d/CloudTransmissionBounds.js'
 import type {CloudFieldBounds} from '../../src/render3d/CloudFieldBounds.js'
@@ -45,6 +46,7 @@ export class GpuBoundedAtmosphereReference {
         bool unchanged=all(equal(r.value,vec3(0.)))&&all(equal(r.error,vec3(0.)));
         vec3 next=uHistory+r.value;
         r.error+=uHistoryError+(unchanged?vec3(0.):.000001*(abs(uHistory)+abs(r.value)+abs(next)));
+        if(!unchanged)r.error=r.error*1.000002+vec3(1.e-36);
         r.value=next;r.converged=bsFinite(next)&&bsFinite(r.error)&&all(lessThanEqual(r.error,uCurrentTolerance));
         if(!r.converged){r.rejection=3;r=bsReject(r);}
       }
@@ -52,7 +54,7 @@ export class GpuBoundedAtmosphereReference {
     this.scene.add(new Mesh(this.geometry,this.material))
   }
   integrate(renderer:WebGLRenderer,snapshot:AtmospherePathSnapshot,hierarchy:CloudFieldBounds,map:Texture,accuracy:ScatteringAccuracy,history?:{value:readonly number[],errorBound:readonly number[],tolerance:readonly number[]}){
-    if(hierarchy.signed!==this.signed||!hierarchy.matches(map)||snapshot.path.sourceNodes.length!==25||snapshot.grid.size!==97)throw Error('Mismatched GPU physical snapshot')
+    if((snapshot.grid.scaleM??CLOUD_FIELD_SCALE_M)!==CLOUD_FIELD_SCALE_M||hierarchy.signed!==this.signed||!hierarchy.matches(map)||snapshot.path.sourceNodes.length!==25||snapshot.grid.size!==97)throw Error('Mismatched GPU physical snapshot')
     if(!Number.isSafeInteger(accuracy.maxIntervals)||accuracy.maxIntervals<1)throw Error('Invalid GPU interval limit')
     const u=this.material.uniforms,p=snapshot.path,g=snapshot.grid
     u.bsIntervalLimit.value=accuracy.maxIntervals

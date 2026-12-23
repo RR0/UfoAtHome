@@ -24,12 +24,14 @@ vec2 cbWarpRange(vec2 p){return cbPad(vec2(cbWarp(p.x),cbWarp(p.y)));}
 vec2 cbWarpSlope(vec2 q,vec2 speed){vec2 s=cbAbs(q);return cbProduct(speed,vec2(1./(${CLOUD_FIELD_SCALE_M}.*(1.+6.*s.y)),1./(${CLOUD_FIELD_SCALE_M}.*(1.+6.*s.x))));}
 float cbFadeSlope(float x){float t=clamp((x-.85)/.15,0.,1.);return 6.*t*(1.-t)/.15;}
 struct CloudTransmissionRange{vec2 value;vec2 derivative;bool valid;};
-CloudTransmissionRange cloudTransmissionBundleBounds(vec3 rayLo,vec3 rayHi,float a,float b){
+CloudTransmissionRange cloudTransmissionBundleBounds(vec3 rayLo,vec3 rayHi,float a,float b,
+  highp sampler2D cloudBoundsMap,highp usampler2D cloudBoundsEven,highp usampler2D cloudBoundsOdd,
+  vec3 cloudBoundsEye,vec3 cloudBoundsMapEye,vec3 cloudBoundsProjection,float cloudBoundsThrough,vec2 cbDomain){
   CloudTransmissionRange result;result.value=cbDomain;result.derivative=vec2(-1.e30,1.e30);
   result.valid=a>=0.&&a<=b&&b<=1.&&cloudBoundsProjection.z>0.&&cloudBoundsThrough>=cbDomain.x&&cloudBoundsThrough<=cbDomain.y
     &&all(lessThanEqual(rayLo,rayHi))&&!any(isnan(rayLo))&&!any(isinf(rayLo))&&!any(isnan(rayHi))&&!any(isinf(rayHi))
     &&!any(isnan(cloudBoundsEye))&&!any(isinf(cloudBoundsEye))&&!any(isnan(cloudBoundsMapEye))&&!any(isinf(cloudBoundsMapEye))
-    &&!any(isnan(cloudBoundsProjection))&&!any(isinf(cloudBoundsProjection))&&boundsMetadataValid(cloudBoundsNode(ivec2(0),7).w);
+    &&!any(isnan(cloudBoundsProjection))&&!any(isinf(cloudBoundsProjection))&&boundsMetadataValid(cloudBoundsNode(ivec2(0),7,cloudBoundsEven,cloudBoundsOdd).w);
   if(!result.valid)return result;
   vec3 eye=cloudBoundsEye-cloudBoundsMapEye;
   vec2 py0=rayLo.y*cloudBoundsProjection.xy,py1=rayHi.y*cloudBoundsProjection.xy;
@@ -52,7 +54,7 @@ CloudTransmissionRange cloudTransmissionBundleBounds(vec3 rayLo,vec3 rayHi,float
   vec2 lower=vec2(x.x,z.x)*48.+48.,upper=vec2(x.y,z.y)*48.+48.;
   // Grid-conversion rounding must not drop a cell touched by the exact rectangle.
   lower-=.00002;upper+=.00002;
-  CloudRawBounds raw=cloudRawBoundsTight(cloudBoundsMap,lower,upper);
+  CloudRawBounds raw=cloudRawBoundsTight(cloudBoundsMap,lower,upper,cloudBoundsEven,cloudBoundsOdd);
   result.valid=result.valid&&raw.valid;
   // Equal outward endpoints prove a constant raw field throughout this rectangle.
   // Preserve exact uniform regions instead of inventing derivative/numerical width there.
@@ -78,5 +80,6 @@ CloudTransmissionRange cloudTransmissionBundleBounds(vec3 rayLo,vec3 rayHi,float
   result.valid=result.valid&&!any(isnan(result.value))&&!any(isinf(result.value))&&!any(isnan(result.derivative))&&!any(isinf(result.derivative));
   return result;
 }
+CloudTransmissionRange cloudTransmissionBundleBounds(vec3 rayLo,vec3 rayHi,float a,float b){return cloudTransmissionBundleBounds(rayLo,rayHi,a,b,cloudBoundsMap,cloudBoundsEven,cloudBoundsOdd,cloudBoundsEye,cloudBoundsMapEye,cloudBoundsProjection,cloudBoundsThrough,cbDomain);}
 CloudTransmissionRange cloudTransmissionBounds(vec3 ray,float a,float b){return cloudTransmissionBundleBounds(ray,ray,a,b);}
 `

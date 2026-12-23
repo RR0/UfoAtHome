@@ -22,6 +22,7 @@ try{
   const {BoundedAtmosphereReference}=await import('/scripts/perf/bounded-atmosphere-reference.ts')
   const {CloudFieldDifference}=await import('/scripts/perf/cloud-field-difference.ts')
   const {CloudFieldBounds}=await import('/src/render3d/CloudFieldBounds.ts')
+  const {GpuTemporalHistoryReference}=await import('/scripts/perf/gpu-temporal-history-reference.ts')
   const {GpuKernelHistoryReference}=await import('/scripts/perf/gpu-kernel-history-reference.ts')
   const {GpuBoundedAtmosphereReference}=await import('/scripts/perf/gpu-bounded-atmosphere-reference.ts')
   const {cumulativeScattering,sameScatteringKernel}=await import('/src/engine/atmosphere/ScatteringKernelDifference.ts')
@@ -55,6 +56,7 @@ try{
    {name:'cloud-step',north:.1,x:0,z:0,scale:1},{name:'cloud-step',north:.2,x:0,z:0,scale:1},
    {name:'view-camera-x',north:.2,x:.23,z:0,scale:1},{name:'view-camera-z',north:.2,x:.23,z:.23,scale:1},
    {name:'source-step',north:.2,x:.23,z:.23,scale:1.001},{name:'source-step-again',north:.2,x:.23,z:.23,scale:1.002},{name:'large-cloud-change',north:400,x:.23,z:.23,scale:1.002}]
+  const gpuGeneral=gpuCheck?new GpuTemporalHistoryReference():undefined,oldHierarchy=gpuCheck?new CloudFieldBounds():undefined
   const gpuKernel=gpuCheck?new GpuKernelHistoryReference():undefined
   const gpuFresh=gpuCheck?new GpuBoundedAtmosphereReference():undefined,gpuDelta=gpuCheck?new GpuBoundedAtmosphereReference(64,true):undefined
   const hierarchy=gpuCheck?new CloudFieldBounds():undefined,deltaHierarchy=gpuCheck?new CloudFieldBounds(true):undefined,difference=gpuCheck?new CloudFieldDifference():undefined
@@ -72,7 +74,7 @@ try{
    const tolerance=cumulativeScattering(current.path,1).map(c=>1e-8+1e-4*c)
    // The certificate is evaluated BEFORE the absolute solve used only for verification.
    const result=previous?updateScatteringHistory(previous,current,history,tolerance,32):undefined
-   let gpuResult,gpuReused=false,gpuAttempt,gpuKernelAttempt,gpuExpiredAttempt,gpuShapeSmall,gpuShapeLarge
+   let gpuResult,gpuReused=false,gpuAttempt,gpuKernelAttempt,gpuExpiredAttempt,gpuShapeSmall,gpuShapeLarge,gpuGeneralAttempt,gpuMotionProbes
    if(gpuCheck){
     const samePoint=(a,b)=>a.x===b.x&&a.y===b.y&&a.z===b.z
     const sameMapping=previous&&samePoint(previous.ray,current.ray)&&['eye','mapEye','projection'].every(k=>samePoint(previous.grid[k],current.grid[k]))
@@ -102,6 +104,29 @@ try{
       }
      }
     }
+    if(previous&&gpuHistory&&!gpuResult&&(!sameMapping||gpuKernelAttempt?.rejection===1)){
+     difference.update(renderer,previousMap.texture,cf.cloudMap);deltaHierarchy.update(renderer,difference.target.texture);oldHierarchy.update(renderer,previousMap.texture);hierarchy.update(renderer,cf.cloudMap)
+     gpuGeneralAttempt=gpuGeneral.reuse(renderer,previous,current,oldHierarchy,previousMap.texture,hierarchy,cf.cloudMap,deltaHierarchy,difference.target.texture,gpuHistory,tolerance)
+     if(gpuGeneralAttempt.converged){gpuResult=gpuGeneralAttempt;gpuReused=true}
+     if(frame.name==='view-camera-z'){
+      // Independent trajectory probes: do not replace the live chain's history
+      // or use their fresh anchor to authorize that chain's reuse decision.
+      const anchor=gpuFresh.integrate(renderer,previous,oldHierarchy,previousMap.texture,{absolute:[5e-9,5e-9,5e-9],relative:5e-5,maxIntervals:16384});check(anchor.converged,'Independent motion anchor failed')
+      const saved=camera.position.clone();gpuMotionProbes=[]
+      for(const factor of [1,.1,.01]){
+       camera.position.set(previous.grid.eye.x+(current.grid.eye.x-previous.grid.eye.x)*factor,previous.grid.eye.y+(current.grid.eye.y-previous.grid.eye.y)*factor,previous.grid.eye.z+(current.grid.eye.z-previous.grid.eye.z)*factor);camera.updateMatrixWorld(true)
+       renderer.setRenderTarget(target);renderer.render(scene,camera);renderer.setRenderTarget(copyTarget);renderer.render(copyScene,copyCamera)
+       const sample=new Float32Array(4);renderer.readRenderTargetPixels(copyTarget,0,0,1,1,sample)
+       const ray=new T.Vector3().fromArray(sample),snapshot=reference.snapshot(ray,camera.position,cf.eye,cf.projection,v,1,through,rAir,rHaze),tol=cumulativeScattering(snapshot.path,1).map(c=>1e-8+1e-4*c)
+       const update=gpuGeneral.reuse(renderer,previous,snapshot,oldHierarchy,previousMap.texture,hierarchy,cf.cloudMap,deltaHierarchy,difference.target.texture,anchor,tol)
+       if(update.converged){const dense=reference.integrate(ray,camera.position,cf.eye,cf.projection,v,1,through,rAir,rHaze,{absolute:[5e-9,5e-9,5e-9],relative:5e-5,maxIntervals:16384});check(update.errorBound.every((e,c)=>e<=tol[c])&&update.value.every((x,c)=>Math.abs(x-dense.denseReference.value[c])<=update.errorBound[c]+dense.denseReference.difference[c]*2),'Independent motion confidence failed')}
+       gpuMotionProbes.push({factor,...update})
+      }
+      camera.position.copy(saved);camera.updateMatrixWorld(true)
+      check(gpuMotionProbes.some(p=>p.converged),JSON.stringify({message:'No independent depth-motion probe reused history',anchor,probes:gpuMotionProbes}))
+     }
+
+    }
     if(!gpuResult){hierarchy.update(renderer,cf.cloudMap);gpuResult=gpuFresh.integrate(renderer,current,hierarchy,cf.cloudMap,{absolute:[5e-9,5e-9,5e-9],relative:5e-5,maxIntervals:16384});check(gpuResult.converged,JSON.stringify({frame,gpuResult}))}
     gpuHistory={value:gpuResult.value,errorBound:gpuResult.errorBound}
     mapCopy.uniforms.uMap.value=cf.cloudMap;renderer.setRenderTarget(previousMap);renderer.render(mapScene,copyCamera)
@@ -113,16 +138,17 @@ try{
    check(history.errorBound.every((v,c)=>v<=tolerance[c]),'Accepted confidence exceeds current tolerance')
    if(gpuResult)check(gpuResult.errorBound.every((v,c)=>v<=tolerance[c]),'GPU history exceeded current error budget')
    if(gpuResult)check(gpuResult.value.every((v,c)=>Math.abs(v-fresh.denseReference.value[c])<=gpuResult.errorBound[c]+fresh.denseReference.difference[c]*2),JSON.stringify({frame,gpuResult,reference:fresh.denseReference}))
-   rows.push({gpuReused,gpuResult,gpuAttempt,gpuKernelAttempt,gpuExpiredAttempt,gpuShapeSmall,gpuShapeLarge,name:frame.name,depth:raw[3],reused:result?.reused??false,reason:result?.reason??'anchor',deltaIntervals:result?.intervals??0,kernelIntervals:result?.kernelIntervals??0,freshIntervals:fresh.intervals,error,errorBound:history.errorBound,tolerance})
+   rows.push({gpuReused,gpuResult,gpuAttempt,gpuKernelAttempt,gpuExpiredAttempt,gpuShapeSmall,gpuShapeLarge,gpuGeneralAttempt,gpuMotionProbes,name:frame.name,depth:raw[3],reused:result?.reused??false,reason:result?.reason??'anchor',deltaIntervals:result?.intervals??0,kernelIntervals:result?.kernelIntervals??0,freshIntervals:fresh.intervals,error,errorBound:history.errorBound,tolerance})
    previous=current;reference.dispose()
   }
   check(rows.find(r=>r.name==='still').reused,'Unchanged path not reused')
   if(gpuCheck)check(!rows.find(r=>r.name==='large-cloud-change').gpuKernelAttempt.converged,'Kernel history ignored changed cloud map')
+  if(gpuCheck)check(rows.find(r=>r.name==='view-camera-x').gpuReused&&rows.find(r=>r.name==='view-camera-x').gpuGeneralAttempt.intervals<=32,'GPU moving-camera history not reused within budget')
   if(gpuCheck)check(rows.find(r=>r.name==='source-step').gpuReused,'GPU source history not reused')
   if(gpuCheck)check(rows.filter(r=>r.name==='still'||r.name==='cloud-step').every(r=>r.gpuReused),'GPU small-step history not reused')
   check(gl.getError()===gl.NO_ERROR,'WebGL error')
   const depthType=target.depthTexture.type,samples=target.samples
-  gpuKernel?.dispose();gpuFresh?.dispose();gpuDelta?.dispose();hierarchy?.dispose();deltaHierarchy?.dispose();difference?.dispose();previousMap?.dispose();mapCopy?.dispose();mapScene.children.forEach(o=>o.geometry?.dispose());
+  gpuGeneral?.dispose();oldHierarchy?.dispose();gpuKernel?.dispose();gpuFresh?.dispose();gpuDelta?.dispose();hierarchy?.dispose();deltaHierarchy?.dispose();difference?.dispose();previousMap?.dispose();mapCopy?.dispose();mapScene.children.forEach(o=>o.geometry?.dispose());
   target.dispose();copyTarget.dispose();copy.dispose();quad.geometry.dispose();card.material.dispose();card.geometry.dispose();host.dispose()
   return {depthType,samples,rows}
  },{gpuCheck:process.env.GPU_CHECK==='1'})

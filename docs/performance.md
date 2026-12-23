@@ -4174,3 +4174,92 @@ a whole-scene performance gain. Moving-camera transport still needs the spatial
 cloud-mapping drift term; cache reprojection, per-material consumption, an
 output-based tolerance and matched cold-start/image/GPU/stall gates remain open.
 The original moving-camera and performance requirements are unchanged.
+
+### Coupled spatial transport on GPU (diagnostic, inactive)
+
+Cloud-bound queries now accept explicit map/hierarchy/geometry/domain parameters
+while retaining their existing uniform wrappers. A shader can therefore query
+old, current and signed-delta fields independently. `cloudRawBoundsClipped`
+additionally bounds gradients over the actual clipped parts of at most 2x2
+cells; wider rectangles retain the conservative hierarchy. Boundary queries
+include the zero derivative of clamped coordinates. This avoids treating an
+entire cell's gradient range as the uncertainty at one point.
+
+The new two-field fixture verifies 418 rectangles with 231680 corner/gradient
+samples and 13794 ray samples, including distinct physical/signed fields and
+projections in the same shader. Point-gradient widths are about 9e-6 to 1.2e-5.
+The existing physical and signed hierarchy/ray verifiers also pass after the
+API refactor; default queries retain their original numerical rules.
+
+`gpu-cloud-transmission-difference.ts` ports the coupled spatial drift model.
+It combines the signed vertex-difference field at the new mapping with the old
+field's gradient over the tube between mappings. Warp differences retain
+cancellation. Fade changes use only potentially active old/new maxima, so an
+inactive horizontal axis cannot invent a height/edge fade change. The result
+is intersected with independent current-minus-old ranges. Invalid roots reject
+reuse even outside the fade. Its fixture passes 99000 transmission samples over
+30 camera/projection/origin/through configurations, plus derivative checks and
+invalid-field rejection. A 1e-13 allowance in that verifier accounts solely for
+Float64 subtraction of two independent CPU transmission evaluations.
+
+`GpuTemporalHistoryReference` combines this spatial term with the coupled
+kernel term and the full temporal identity already established by the CPU
+reference. It never computes the current absolute integral to authorize reuse.
+The field-difference term integrates against the scaled old kernel with a
+strict 32-interval budget. Its optional global error allocation concentrates
+refinement on the largest remaining enclosure, using at most 32 local work
+records; this is not the previous depth-first time-proportional allocation.
+For this signed term the quadrature uses interval ranges only. Source/CDF
+uncertainty is weighted by each interval's integrand magnitude, including atlas
+parameter conditioning, rather than charging the uncertainty of a full absolute
+integral. The ordinary fresh-solver path retains its existing default rule.
+The local work-record/register/spill cost has not been measured at full-scene
+scale and is a remaining performance gate.
+
+The kernel remainder now pairs a kernel enclosure and transmission variation
+on each depth bin, instead of multiplying unrelated whole-ray maxima. Root
+uncertainty is omitted only when the stationary root's entire uncertainty window
+is outside the interval; nonfinite or ill-conditioned roots retain the broad
+fallback. Previous confidence and positive error sums include outward rounding
+allowances. These numerical margins remain engineering allowances, not formal
+proofs for every backend.
+
+On the physical nine-frame chain at 1500x844, native reversed Float32 depth and
+MSAA4, the lateral camera movement now reuses history in 13 intervals / 22 part
+evaluations, versus 255 intervals for a fresh GPU solve at that pose. Its value
+and propagated error fit the dense reference and unchanged tolerance. The next
+0.23 m depth movement still rejects the nearly exhausted history, returning no
+usable partial value; the large cloud change also rejects within 32 intervals.
+Existing small-cloud/source reuse and expired-confidence rejection remain valid.
+
+Independent depth-motion trajectories use a separate fresh anchor at the old
+pose. They do not replace the live chain's history or authorize its decisions.
+Each probe renders actual MSAA4 geometry and samples its Float32 depth. Movements
+of 0.023 m and 0.0023 m accept in 11 / 5 intervals (18 / 6 part evaluations),
+with 32 cloud-variation queries each plus the kernel-bound work. Both fit
+independent dense references and their current budgets. The 0.23 m probe still
+rejects at this tolerance. These are operation counts, not comparable GPU times
+or evidence of 60 FPS. The raw-node uploads and readbacks remain diagnostic.
+
+```sh
+node scripts/perf/multi-cloud-bounds.mjs
+node scripts/perf/gpu-cloud-transmission-difference.mjs
+GPU_CHECK=1 node scripts/perf/temporal-scattering.mjs
+```
+
+Validation also passes the extended 265122-sample kernel verifier (26 pairs and
+six invalid cases), 15 analytic GPU solver
+cases with required refusals, nine physical fresh GPU solves, the diagnostic
+TypeScript project, 68 targeted unit tests and `npm run build` (8.56 s Vite stage,
+existing bundler warnings). The new helpers are absent from default build assets.
+No production recalculation/FPS improvement is claimed. Per-camera cache and
+reprojection ownership, per-material composition, a composed-output accuracy
+budget, and matched Silly-le-Long/Maffliers startup/image/GPU/stall comparisons
+still precede activation. The larger moving-camera cases remain part of the
+objective; these successful small trajectories do not replace them.
+
+The root calculation additionally uses stable close ratios and direct logarithms
+for widely separated amplitudes, avoiding cancellation when a ratio approaches
+zero. Nonzero subnormal optical coefficients are refused explicitly. Fresh
+numerical error bounds retain a tiny positive floor so a flushed underflow
+cannot later be amplified through a source normalization with zero confidence.

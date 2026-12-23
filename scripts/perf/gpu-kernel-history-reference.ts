@@ -1,3 +1,4 @@
+import {CLOUD_FIELD_SCALE_M} from "../../src/engine/atmosphere/CloudField.js"
 import {DataTexture,FloatType,GLSL3,Mesh,NearestFilter,NoBlending,OrthographicCamera,PlaneGeometry,RawShaderMaterial,RGBAFormat,Scene,Vector3,WebGLRenderTarget,type Texture,type WebGLRenderer} from 'three'
 import {CLOUD_TRANSMISSION_BOUNDS} from '../../src/render3d/CloudTransmissionBounds.js'
 import type {CloudFieldBounds} from '../../src/render3d/CloudFieldBounds.js'
@@ -32,7 +33,7 @@ export class GpuKernelHistoryReference {
       vec3 oldEnd=gkCumulative(gkOld,false,1.),newEnd=gkCumulative(gkNew,true,1.);
       for(int c=0;c<3;c++){float s=oldEnd[c]>0.?newEnd[c]/oldEnd[c]:1.;gkOldSourceScale[c]=!isnan(s)&&!isinf(s)&&s>=0.?s:1.;}
       vec3 value=gkOldSourceScale*uHistory;
-      vec3 previousError=gkOldSourceScale*uHistoryError+.000002*(abs(value)+abs(gkOldSourceScale*uHistory));
+      vec3 previousError=gkOldSourceScale*uHistoryError*1.000002+vec3(1.e-36)+.000002*(abs(value)+abs(gkOldSourceScale*uHistory));
       if(!gkFinite(value)||!gkFinite(previousError)||any(greaterThan(previousError,uTolerance))){outStats=vec4(0.,0.,3.,0.);return;}
       GkRange change=gkDifferenceBounds(0.,1.);if(!change.valid)return;
       CloudTransmissionRange end=cloudTransmissionBounds(uRay,1.,1.);if(!end.valid)return;
@@ -48,14 +49,14 @@ export class GpuKernelHistoryReference {
         if(!valid)return;
         // Inew-sIold=(T(1)-w)*DeltaC(1)-integral DeltaC dT.
         // No absolute current integral or unbounded pure-scale assumption.
-        vec3 error=previousError+magnitude*(endpointWeight+variation);
+        vec3 error=(previousError+magnitude*(endpointWeight+variation*1.000004))*1.000002+vec3(1.e-36);
         if(gkFinite(value)&&gkFinite(error)&&all(lessThanEqual(error,uTolerance))){outValue=vec4(value,1.);outError=vec4(error,0.);outStats=vec4(float(queries),float(n),0.,0.);return;}
       }
       outStats=vec4(float(queries),32.,3.,0.);
     }`})
   constructor(){this.nodes.forEach(t=>{t.minFilter=t.magFilter=NearestFilter});this.scene.add(new Mesh(this.geometry,this.material))}
   reuse(renderer:WebGLRenderer,old:AtmospherePathSnapshot,next:AtmospherePathSnapshot,bounds:CloudFieldBounds,map:Texture,delta:CloudFieldBounds,deltaMap:Texture,history:{value:readonly number[],errorBound:readonly number[]},tolerance:readonly number[]){
-    for(const s of [old,next])if(s.path.riseM!==s.ray.y||s.path.eyeHeightM!==s.grid.eye.y||s.path.throughAtEye!==s.grid.throughAtEye||Math.abs(s.path.lengthM-Math.hypot(s.ray.x,s.ray.y,s.ray.z))>64*Number.EPSILON*(1+s.path.lengthM))throw Error('Inconsistent kernel history snapshot')
+    for(const s of [old,next])if((s.grid.scaleM??CLOUD_FIELD_SCALE_M)!==CLOUD_FIELD_SCALE_M||s.path.riseM!==s.ray.y||s.path.eyeHeightM!==s.grid.eye.y||s.path.throughAtEye!==s.grid.throughAtEye||Math.abs(s.path.lengthM-Math.hypot(s.ray.x,s.ray.y,s.ray.z))>64*Number.EPSILON*(1+s.path.lengthM))throw Error('Inconsistent kernel history snapshot')
     const reject=()=>({converged:false,value:[0,0,0],errorBound:[1e30,1e30,1e30],queries:0,bins:0,rejection:4})
     const same=(a:{x:number,y:number,z:number},b:{x:number,y:number,z:number})=>a.x===b.x&&a.y===b.y&&a.z===b.z
     if(!same(old.ray,next.ray)||!same(old.grid.eye,next.grid.eye)||!same(old.grid.mapEye,next.grid.mapEye)||!same(old.grid.projection,next.grid.projection))return reject()

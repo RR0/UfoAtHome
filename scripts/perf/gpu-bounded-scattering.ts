@@ -13,13 +13,21 @@ export const GPU_BOUNDED_SCATTERING=`
 #define BS_MAX_STEPS 1024
 #endif
 float bsLength,bsRise;
+#ifdef BS_DYNAMIC_INPUTS
+float bsEyeHeight,bsAtlasAltitude,bsWeight;
+vec3 bsAir,bsHaze,bsAbsolute;
+float bsRelative;
+int bsIntervalLimit;
+vec2 bsDomain; // [0,1] physical; [-1,1] only for a signed difference.
+#else
 uniform float bsEyeHeight,bsAtlasAltitude,bsWeight;
 uniform vec3 bsAir,bsHaze,bsAbsolute;
 uniform float bsRelative;
 uniform int bsIntervalLimit;
 uniform vec2 bsDomain; // [0,1] physical; [-1,1] only for a signed difference.
+#endif
 struct BsPoint{float t;float u;vec3 raw;vec3 source;vec3 loss;vec3 transmission;vec2 density;vec3 cumulative;};
-struct BsPart{vec3 value;vec3 error;bool valid;};
+struct BsPart{vec3 value;vec3 error;float weightMaximum;bool valid;};
 struct BsResult{vec3 value;vec3 error;vec3 tolerance;bool converged;int steps;int intervals;int rejection;};
 bool bsFinite(vec3 x){return !any(isnan(x))&&!any(isinf(x));}
 float bsLoss(float x){
@@ -45,9 +53,11 @@ vec2 bsProduct(vec2 a,vec2 b){vec4 p=vec4(a.x*b.x,a.x*b.y,a.y*b.x,a.y*b.y);retur
 float bsDtDu(float u){float d=u*u+(1.-u)*(1.-u);return 2.*u*(1.-u)/(d*d*bsExtent());}
 BsPart bsPart(BsPoint a,BsPoint b){
   BsPart p;vec2 r=bsCloudRange(a.t,b.t);p.valid=r.x<=r.y&&r.x>=bsDomain.x&&r.y<=bsDomain.y&&!any(isnan(r))&&!any(isinf(r));
+  p.weightMaximum=max(abs(r.x-bsWeight),abs(r.y-bsWeight))+.000002;
   vec3 change=b.cumulative-a.cumulative;
   p.value=((r.x+r.y)*.5-bsWeight)*change;
   p.error=(r.y-r.x)*.5*(max(a.source,b.source)*max(vec3(0.),b.loss-a.loss)+max(a.loss,b.loss)*abs(b.source-a.source));
+  #ifndef BS_RANGE_ONLY
   if(p.valid&&any(greaterThan(p.error,vec3(0.)))&&b.u>a.u&&b.t<=1./bsExtent()){
     float ta=bsCloudAt(a.t),tb=bsCloudAt(b.t);vec2 slope=bsCloudDerivative(a.t,b.t);
     p.valid=ta>=bsDomain.x&&ta<=bsDomain.y&&tb>=bsDomain.x&&tb<=bsDomain.y&&slope.x<=slope.y&&!any(isnan(slope))&&!any(isinf(slope));
@@ -69,11 +79,15 @@ BsPart bsPart(BsPoint a,BsPoint b){
       // Small floating enclosure inconsistencies retain the original wider bound.
     }
   }
+  #endif
   p.valid=p.valid&&bsFinite(p.value)&&bsFinite(p.error);return p;
 }
 void bsAdd(inout vec3 sum,inout vec3 compensation,vec3 value){vec3 adjusted=value-compensation;vec3 next=sum+adjusted;compensation=(next-sum)-adjusted;sum=next;}
 BsResult bsReject(BsResult r){r.value=vec3(0.);r.error=vec3(1.e30);r.converged=false;return r;}
 float bsKnot(int index){if(index>=BS_NODE_COUNT)return 1.;float s=float(index)/float(BS_NODE_COUNT-1);return min(1.,s*s/(s*s+(1.-s)*(1.-s))/bsExtent());}
+#ifndef BS_EXTERNAL_NUMERICS
+vec3 bsNumericalError(vec3 value,vec3 variation,vec3 cumulative,vec3 sourceMagnitude,vec3 loss,int intervals,float maxWeight){return .000004*(abs(value)+variation+abs(cumulative)+sourceMagnitude*loss)+1.e-36*max(sourceMagnitude*loss,vec3(1.));}
+#endif
 BsResult bsIntegrate(){
   BsResult result;result.value=vec3(0.);result.error=vec3(0.);result.converged=false;result.steps=0;result.intervals=0;result.rejection=2;
   BsPoint endpoint=bsPoint(1.);result.tolerance=bsAbsolute+bsRelative*endpoint.cumulative;
@@ -82,23 +96,54 @@ BsResult bsIntegrate(){
   for(int i=0;i<BS_NODE_COUNT;i++)sourceMagnitude=max(sourceMagnitude,abs(bsSourceNode(i)));
   vec2 whole=bsCloudRange(0.,1.);
   if(whole.x>whole.y||whole.x<bsDomain.x||whole.y>bsDomain.y||any(isnan(whole))||any(isinf(whole))){result.rejection=1;return bsReject(result);}
+  float maximumWeight=max(abs(whole.x-bsWeight),abs(whole.y-bsWeight));
   if(whole.x==whole.y){
     if(whole.x==bsWeight){result.converged=true;result.rejection=0;return result;}
     result.value=(whole.x-bsWeight)*endpoint.cumulative;
-    result.error=.000004*(abs(result.value)+abs(endpoint.cumulative)+sourceMagnitude*endpoint.loss);
+    result.error=bsNumericalError(result.value,vec3(0.),endpoint.cumulative,sourceMagnitude,endpoint.loss,1,maximumWeight);
     result.converged=bsFinite(result.value)&&bsFinite(result.error)&&all(lessThanEqual(result.error,result.tolerance));
     result.rejection=result.converged?0:3;if(result.converged)return result;return bsReject(result);
   }
-  vec2 stack[24];int top=0,cell=0;float a=0.,b=bsKnot(1);vec3 variation=vec3(0.),valueCompensation=vec3(0.),errorCompensation=vec3(0.),variationCompensation=vec3(0.);
+  #ifdef BS_GLOBAL_BUDGET
+  if(bsIntervalLimit>32){result.rejection=1;return bsReject(result);}
+  vec2 ranges[32];vec3 values[32],errors[32];float priorities[32],weights[32];
+  int count=0;float from=0.;vec3 valueComp=vec3(0.),errorComp=vec3(0.),variationInitial=vec3(0.);
+  for(int i=1;i<=BS_NODE_COUNT;i++){
+    float to=bsKnot(i);if(to<=from)continue;
+    if(count>=bsIntervalLimit)return bsReject(result);
+    BsPoint left=bsPoint(from),right=bsPoint(to);BsPart p=bsPart(left,right);if(!p.valid){result.rejection=1;return bsReject(result);}
+    ranges[count]=vec2(from,to);values[count]=p.value;errors[count]=p.error;weights[count]=p.weightMaximum;vec3 relative=p.error/result.tolerance;priorities[count]=max(max(relative.x,relative.y),relative.z);
+    bsAdd(result.value,valueComp,p.value);bsAdd(result.error,errorComp,p.error);
+    variationInitial+=max(left.source,right.source)*max(vec3(0.),right.loss-left.loss)+max(left.loss,right.loss)*abs(right.source-left.source);
+    count++;result.steps++;from=to;if(to>=1.)break;
+  }
+  for(int step=0;step<32;step++){
+    result.intervals=count;float weightSum=0.;for(int i=0;i<32;i++){if(i>=count)break;weightSum+=weights[i];}weightSum*=1.000004;vec3 numerical=bsNumericalError(result.value,variationInitial,endpoint.cumulative,sourceMagnitude,endpoint.loss,count,weightSum);
+    if(all(lessThanEqual(max(result.error,vec3(0.))+numerical,result.tolerance))){result.error=max(result.error,vec3(0.))+numerical;result.converged=bsFinite(result.value)&&bsFinite(result.error);result.rejection=result.converged?0:3;if(result.converged)return result;return bsReject(result);}
+    if(count>=bsIntervalLimit||result.steps+2>BS_MAX_STEPS)return bsReject(result);
+    int selected=0;float priority=-1.;for(int i=0;i<32;i++){if(i>=count)break;if(priorities[i]>priority){priority=priorities[i];selected=i;}}
+    if(priority<=0.){result.rejection=3;return bsReject(result);}
+    vec2 range=ranges[selected];float middle=(range.x+range.y)*.5;if(middle<=range.x||middle>=range.y){result.rejection=4;return bsReject(result);}
+    BsPoint left=bsPoint(range.x),mid=bsPoint(middle),right=bsPoint(range.y);BsPart a=bsPart(left,mid),b=bsPart(mid,right);
+    if(!a.valid||!b.valid){result.rejection=1;return bsReject(result);}
+    bsAdd(result.value,valueComp,-values[selected]);bsAdd(result.error,errorComp,-errors[selected]);
+    bsAdd(result.value,valueComp,a.value);bsAdd(result.error,errorComp,a.error);bsAdd(result.value,valueComp,b.value);bsAdd(result.error,errorComp,b.error);
+    ranges[selected]=vec2(range.x,middle);values[selected]=a.value;errors[selected]=a.error;weights[selected]=a.weightMaximum;vec3 relativeA=a.error/result.tolerance;priorities[selected]=max(max(relativeA.x,relativeA.y),relativeA.z);
+    ranges[count]=vec2(middle,range.y);values[count]=b.value;errors[count]=b.error;weights[count]=b.weightMaximum;vec3 relativeB=b.error/result.tolerance;priorities[count]=max(max(relativeB.x,relativeB.y),relativeB.z);
+    count++;result.steps+=2;
+  }
+  return bsReject(result);
+  #else
+  vec2 stack[24];int top=0,cell=0;float a=0.,b=bsKnot(1),weightSum=0.;vec3 variation=vec3(0.),valueCompensation=vec3(0.),errorCompensation=vec3(0.),variationCompensation=vec3(0.);
   for(int step=0;step<BS_MAX_STEPS;step++){
     result.steps=step+1;if(result.intervals>=bsIntervalLimit)return bsReject(result);BsPoint left=bsPoint(a),right=bsPoint(b);BsPart p=bsPart(left,right);
     if(!p.valid){result.rejection=1;return bsReject(result);}
     if(all(lessThanEqual(p.error,max(result.tolerance*.75-result.error,vec3(0.))*(b-a)/(1.-a)))){
-      bsAdd(result.value,valueCompensation,p.value);bsAdd(result.error,errorCompensation,p.error);bsAdd(variation,variationCompensation,max(left.source,right.source)*max(vec3(0.),right.loss-left.loss)+max(left.loss,right.loss)*abs(right.source-left.source));result.intervals++;
+      weightSum+=p.weightMaximum;bsAdd(result.value,valueCompensation,p.value);bsAdd(result.error,errorCompensation,p.error);bsAdd(variation,variationCompensation,max(left.source,right.source)*max(vec3(0.),right.loss-left.loss)+max(left.loss,right.loss)*abs(right.source-left.source));result.intervals++;
       if(top>0){vec2 next=stack[--top];a=next.x;b=next.y;}
       else{
         if(b>=1.){
-          result.error+=.000004*(abs(result.value)+variation+abs(endpoint.cumulative)+sourceMagnitude*endpoint.loss);
+          result.error+=bsNumericalError(result.value,variation,endpoint.cumulative,sourceMagnitude,endpoint.loss,result.intervals,weightSum*1.000004);
           result.converged=bsFinite(result.value)&&bsFinite(result.error)&&all(lessThanEqual(result.error,result.tolerance));result.rejection=result.converged?0:3;if(result.converged)return result;return bsReject(result);
         }
         cell++;a=b;b=bsKnot(cell+1);
@@ -109,5 +154,6 @@ BsResult bsIntegrate(){
     }
   }
   return bsReject(result);
+  #endif
 }
 `

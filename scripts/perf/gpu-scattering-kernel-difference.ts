@@ -15,6 +15,10 @@ float gkParameter(float extent,float t){float f=clamp(extent*t,0.,1.),q=sqrt(f);
 vec3 gkRaw(bool next,float u){float x=u*24.;int i=min(23,int(floor(x)));return mix(gkNode(next,i),gkNode(next,i+1),x-float(i));}
 float gkLoss(float x){if(abs(x)<.125)return x*(1.-x*(.5-x*(.16666666666666667-x*(.04166666666666667-x*(.008333333333333333-x*.001388888888888889)))));return 1.-exp(-x);}
 float gkLog1p(float x){if(abs(x)<.125)return x*(1.-x*(.5-x*(.3333333333333333-x*(.25-x*(.2-x*(.1666666666666667-x*(.1428571428571429-x*.125)))))));return log(1.+x);}
+float gkLogRatio(float numerator,float denominator,out float magnitude){
+ if(numerator>=denominator*.5&&numerator<=denominator*2.){float r=gkLog1p((numerator-denominator)/denominator);magnitude=abs(r);return r;}
+ float a=log(numerator),b=log(denominator);magnitude=abs(a)+abs(b);return a-b;
+}
 float gkMean(GkKernel k,float t,float height){float x=abs(k.riseM*t/height);return exp(-min(k.eyeHeightM,k.eyeHeightM+k.riseM*t)/height)*(x==0.?1.:gkLoss(x)/x);}
 float gkTau(GkKernel k,float t,int c,float height){return k.lengthM*t*(height==8000.?k.air[c]:k.haze[c])*gkMean(k,t,height);}
 float gkTau(GkKernel k,float t,int c){return gkTau(k,t,c,8000.)+gkTau(k,t,c,1200.);}
@@ -34,8 +38,9 @@ vec2 gkOpticalDifference(float a,float b,int c,float height){
  float dr=(gkNew.riseM-gkOld.riseM)/height;
  float root=-1.,logMagnitude=0.;
  if(op>0.&&np>0.&&dr!=0.){
-  float lengthRatio=gkLog1p((gkNew.lengthM-gkOld.lengthM)/gkOld.lengthM),coefficientRatio=gkLog1p((np-op)/op),eyeDifference=(gkNew.eyeHeightM-gkOld.eyeHeightM)/height;
-  root=(lengthRatio+coefficientRatio-eyeDifference)/dr;logMagnitude=abs(lengthRatio)+abs(coefficientRatio)+abs(eyeDifference);
+  float lengthMagnitude,coefficientMagnitude;
+  float lengthRatio=gkLogRatio(gkNew.lengthM,gkOld.lengthM,lengthMagnitude),coefficientRatio=gkLogRatio(np,op,coefficientMagnitude),eyeDifference=(gkNew.eyeHeightM-gkOld.eyeHeightM)/height;
+  root=(lengthRatio+coefficientRatio-eyeDifference)/dr;logMagnitude=lengthMagnitude+coefficientMagnitude+abs(eyeDifference);
  }
  float lo=1.e30,hi=-1.e30,magnitude=0.;
  for(int i=0;i<3;i++){
@@ -51,7 +56,9 @@ vec2 gkOpticalDifference(float a,float b,int c,float height){
   float rate=gkNew.lengthM*np*exp(-(gkNew.eyeHeightM+min(gkNew.riseM*a,gkNew.riseM*b))/height)+gkOld.lengthM*op*exp(-(gkOld.eyeHeightM+min(gkOld.riseM*a,gkOld.riseM*b))/height);
   // The stationary value can only lie within the whole interval's Lipschitz
   // range; cap a poorly conditioned root's engineering allowance accordingly.
-  rootPad=rate*min(uncertainty,b-a);
+  bool finiteRoot=!isnan(root)&&!isinf(root)&&!isnan(uncertainty)&&!isinf(uncertainty);
+  if(!finiteRoot)rootPad=rate*(b-a);
+  else if(root+uncertainty>=a&&root-uncertainty<=b)rootPad=rate*min(uncertainty,b-a);
  }
  float pad=.000002*magnitude+rootPad+1.e-36;return vec2(lo-pad,hi+pad);
 }
@@ -61,7 +68,8 @@ float gkParameterError(float extent,float a,float b){
  return drift+.000002*sqrt(f)+1.e-36;
 }
 float gkNodeMagnitude(bool next,float a,float b,int c){float m=0.;for(int i=0;i<25;i++)if(float(i+1)/24.>=a&&float(i-1)/24.<=b)m=max(m,abs(gkNode(next,i)[c]));return m;}
-bool gkValidKernel(GkKernel k){return k.lengthM>0.&&k.atlasAltitudeM>0.&&gkFinite(vec3(k.lengthM,k.riseM,k.eyeHeightM))&&gkFinite(vec3(k.atlasAltitudeM))&&gkFinite(k.air)&&gkFinite(k.haze)&&all(greaterThanEqual(k.air,vec3(0.)))&&all(greaterThanEqual(k.haze,vec3(0.)));}
+bool gkNormalCoefficients(vec3 coefficients){for(int c=0;c<3;c++){uint bits=floatBitsToUint(coefficients[c])&0x7fffffffu;if(bits!=0u&&bits<0x00800000u)return false;}return true;}
+bool gkValidKernel(GkKernel k){return gkNormalCoefficients(k.air)&&gkNormalCoefficients(k.haze)&&k.lengthM>0.&&k.atlasAltitudeM>0.&&gkFinite(vec3(k.lengthM,k.riseM,k.eyeHeightM))&&gkFinite(vec3(k.atlasAltitudeM))&&gkFinite(k.air)&&gkFinite(k.haze)&&all(greaterThanEqual(k.air,vec3(0.)))&&all(greaterThanEqual(k.haze,vec3(0.)));}
 GkRange gkDifferenceBounds(float a,float b){
  GkRange r;r.lo=vec3(1.);r.hi=vec3(0.);r.valid=a>=0.&&a<=b&&b<=1.&&gkFinite(gkOldSourceScale)&&all(greaterThanEqual(gkOldSourceScale,vec3(0.)))&&gkValidKernel(gkOld)&&gkValidKernel(gkNew);
  if(!r.valid)return r;

@@ -135,12 +135,13 @@ export class CloudFieldBounds {
 export const CLOUD_BOUNDS_QUERY = `
 uniform highp usampler2D cloudBoundsEven,cloudBoundsOdd;
 ${CLOUD_BOUNDS_PACKING}
-uvec4 cloudBoundsNode(ivec2 p,int level){
+uvec4 cloudBoundsNode(ivec2 p,int level,highp usampler2D cloudBoundsEven,highp usampler2D cloudBoundsOdd){
   p.x+=256-(256>>level);
   return (level&1)==0?texelFetch(cloudBoundsEven,p,0):texelFetch(cloudBoundsOdd,p,0);
 }
+uvec4 cloudBoundsNode(ivec2 p,int level){return cloudBoundsNode(p,level,cloudBoundsEven,cloudBoundsOdd);}
 struct CloudRawBounds{vec2 value;vec2 dx;vec2 dy;bool valid;};
-CloudRawBounds cloudRawBounds(vec2 lower,vec2 upper){
+CloudRawBounds cloudRawBounds(vec2 lower,vec2 upper,highp usampler2D cloudBoundsEven,highp usampler2D cloudBoundsOdd){
   CloudRawBounds r;
   r.valid=!any(isnan(lower))&&!any(isinf(lower))&&!any(isnan(upper))&&!any(isinf(upper))&&all(lessThanEqual(lower,upper));
   if(!r.valid){r.value=vec2(0.,1.);r.dx=r.dy=vec2(-1.,1.);return r;}
@@ -151,8 +152,8 @@ CloudRawBounds cloudRawBounds(vec2 lower,vec2 upper){
   int level=0;
   for(int i=0;i<7;i++){if(any(greaterThan((hi>>level)-(lo>>level),ivec2(1))))level++;}
   ivec2 a=lo>>level,b=hi>>level;
-  uvec4 n[4];n[0]=cloudBoundsNode(a,level);n[1]=cloudBoundsNode(ivec2(b.x,a.y),level);
-  n[2]=cloudBoundsNode(ivec2(a.x,b.y),level);n[3]=cloudBoundsNode(b,level);
+  uvec4 n[4];n[0]=cloudBoundsNode(a,level,cloudBoundsEven,cloudBoundsOdd);n[1]=cloudBoundsNode(ivec2(b.x,a.y),level,cloudBoundsEven,cloudBoundsOdd);
+  n[2]=cloudBoundsNode(ivec2(a.x,b.y),level,cloudBoundsEven,cloudBoundsOdd);n[3]=cloudBoundsNode(b,level,cloudBoundsEven,cloudBoundsOdd);
   r.value=r.dx=r.dy=vec2(1.e30,-1.e30);
   for(int i=0;i<4;i++){
     vec2 t=boundsUnpack(n[i].x),x=boundsUnpack(n[i].y),y=boundsUnpack(n[i].z);
@@ -163,6 +164,7 @@ CloudRawBounds cloudRawBounds(vec2 lower,vec2 upper){
   }
   return r;
 }
+CloudRawBounds cloudRawBounds(vec2 lower,vec2 upper){return cloudRawBounds(lower,upper,cloudBoundsEven,cloudBoundsOdd);}
 `
 
 /** Tightening by the bilinear field's Lipschitz constants. Full-cell extrema alone
@@ -176,8 +178,8 @@ float cloudBilinear(highp sampler2D map,vec2 p){
   return mix(mix(texelFetch(map,a,0).r,texelFetch(map,ivec2(b.x,a.y),0).r,f.x),
     mix(texelFetch(map,ivec2(a.x,b.y),0).r,texelFetch(map,b,0).r,f.x),f.y);
 }
-CloudRawBounds cloudRawBoundsTight(highp sampler2D map,vec2 lower,vec2 upper){
-  CloudRawBounds r=cloudRawBounds(lower,upper);
+CloudRawBounds cloudRawBoundsTight(highp sampler2D map,vec2 lower,vec2 upper,highp usampler2D cloudBoundsEven,highp usampler2D cloudBoundsOdd){
+  CloudRawBounds r=cloudRawBounds(lower,upper,cloudBoundsEven,cloudBoundsOdd);
   if(!r.valid)return r;
   lower=clamp(lower,vec2(0.),vec2(96.));upper=clamp(upper,vec2(0.),vec2(96.));
   vec2 halfWidth=(upper-lower)*.5;
@@ -187,6 +189,38 @@ CloudRawBounds cloudRawBoundsTight(highp sampler2D map,vec2 lower,vec2 upper){
   r.valid=r.valid&&r.value.x<=r.value.y&&!isnan(middle)&&!isinf(middle);
   return r;
 }
+CloudRawBounds cloudRawBoundsTight(highp sampler2D map,vec2 lower,vec2 upper){return cloudRawBoundsTight(map,lower,upper,cloudBoundsEven,cloudBoundsOdd);}
+// Temporal drift needs gradients over the CLIPPED rectangle, not entire cells.
+// A small query touches at most 2x2 cells; broader queries retain the hierarchy.
+CloudRawBounds cloudRawBoundsClipped(highp sampler2D map,vec2 lower,vec2 upper,highp usampler2D even,highp usampler2D odd){
+  CloudRawBounds r=cloudRawBoundsTight(map,lower,upper,even,odd);if(!r.valid)return r;
+  bvec2 boundary=bvec2(lower.x<=0.||upper.x>=96.,lower.y<=0.||upper.y>=96.);
+  bvec2 outside=bvec2(upper.x<0.||lower.x>96.,upper.y<0.||lower.y>96.);
+  if(boundary.x)r.dx=vec2(min(0.,r.dx.x),max(0.,r.dx.y));
+  if(boundary.y)r.dy=vec2(min(0.,r.dy.x),max(0.,r.dy.y));
+  lower=clamp(lower,0.,96.);upper=clamp(upper,0.,96.);
+  ivec2 lo=clamp(ivec2(ceil(lower))-1,ivec2(0),ivec2(95)),hi=clamp(ivec2(floor(upper)),ivec2(0),ivec2(95));
+  if(any(greaterThan(hi-lo,ivec2(1))))return r;
+  vec2 dx=vec2(1.e30,-1.e30),dy=dx;float magnitude=0.;
+  for(int j=0;j<2;j++)for(int i=0;i<2;i++){
+    ivec2 p=lo+ivec2(i,j);if(any(greaterThan(p,hi)))continue;
+    vec4 v=vec4(texelFetch(map,p,0).r,texelFetch(map,p+ivec2(1,0),0).r,texelFetch(map,p+ivec2(0,1),0).r,texelFetch(map,p+1,0).r);
+    vec2 a=clamp(lower-vec2(p),0.,1.),b=clamp(upper-vec2(p),0.,1.);
+    vec2 gx=mix(vec2(v.y-v.x),vec2(v.w-v.z),vec2(a.y,b.y));
+    vec2 gy=mix(vec2(v.z-v.x),vec2(v.w-v.y),vec2(a.x,b.x));
+    dx=vec2(min(dx.x,min(gx.x,gx.y)),max(dx.y,max(gx.x,gx.y)));
+    dy=vec2(min(dy.x,min(gy.x,gy.y)),max(dy.y,max(gy.x,gy.y)));
+    magnitude=max(magnitude,max(max(abs(v.x),abs(v.y)),max(abs(v.z),abs(v.w))));
+  }
+  float error=.000004*(1.+magnitude);dx+=vec2(-error,error);dy+=vec2(-error,error);
+  if(boundary.x)dx=vec2(min(dx.x,0.),max(dx.y,0.));
+  if(boundary.y)dy=vec2(min(dy.x,0.),max(dy.y,0.));
+  r.dx=outside.x?vec2(0.):vec2(max(r.dx.x,dx.x),min(r.dx.y,dx.y));
+  r.dy=outside.y?vec2(0.):vec2(max(r.dy.x,dy.x),min(r.dy.y,dy.y));
+  if(r.value.x==r.value.y)r.dx=r.dy=vec2(0.);
+  r.valid=r.valid&&r.dx.x<=r.dx.y&&r.dy.x<=r.dy.y;return r;
+}
+
 `
 
 /** Diagnostic decoder of one integer hierarchy node. Curvature fields are upward
