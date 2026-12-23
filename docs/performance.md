@@ -3899,3 +3899,75 @@ and the 33-case GPU history harness retains its expected rejection/isolation
 behavior with no page or GL errors. This harness still exposes the previously
 known inaccurate experimental post-opaque compositor; it remains disabled.
 The new helpers are absent from the default build assets.
+
+### Exact resolved-depth metadata and cache-layout gate
+
+`HistoryDepthRecord` adds a metadata-only alternative to the unsupported integer
+MSAA attachment. It stores a positive normal Float32 reversed depth and a
+6-bit confidence level in four 9-bit digits. The two unused depth bits and one
+extra bit per digit hold the confidence. Digits (0–511) use RGBA16F; their squared
+norm uses the alpha channel of an RGBA32F radiance record. Level 63 means invalid;
+levels 0–62 represent upward-rounded error caps `(level+1)/64` of the old path's
+channelwise tolerance. Decoding the cap must use that old tolerance, not the new
+frame's tolerance. A consumer must additionally account for radiance resolve
+rounding; the metadata certificate itself is not a radiance accuracy proof.
+
+For 1, 2 or 4 samples, resolved digit means are multiples of a quarter. Each
+square and the sum of squares are exact Float32 values: multiplying the squared
+mean by 16 gives an integer below 2^24. The resolved second moment is also exact.
+Equality `sum(meanDigits^2) == mean(sum(digits^2))` therefore certifies zero
+variance in every digit. Any differing depth bit or confidence code rejects the
+record, even when all resolved means happen to be integers. No approximate
+variance threshold is used. Filtering, blending and tone mapping are forbidden
+for these metadata attachments. The claimed arithmetic is limited to equal
+1/2/4-sample resolution; other modes require a separate validation.
+
+`float-history-msaa.mjs` verifies the actual mixed RGBA16F/RGBA32F/MSAA4 target
+on Chrome 161 / M3 Pro with native reversed Float32 depth. Its 84 cases cover all
+63 usable confidence codes, normal depth extremes, a one-ULP depth discontinuity,
+a confidence discontinuity and clear/background boundaries. Partial coverage
+of 1/4, 1/2 and 3/4 is observed. CPU and GPU decoding agree; homogeneous normal
+records preserve the native depth bits; every tested mixed edge is rejected.
+Subnormal depths are explicitly rejected: this GPU can preserve their stored
+bits while flushing them to zero in floating comparisons. The ordinary colour
+attachment retains its original MSAA4 edges. No page or GL errors occur.
+
+The metadata only proves a common encoded path. Cached radiance must refer to
+the canonical pixel-centre path derived from that depth and the same immutable
+field/kernel snapshot; material colour, ground adjacency and transparency must
+not be folded into it. These requirements are not yet installed in the renderer.
+
+The cache-layout comparison includes clear, draw and resolve at 1500x844 with
+MSAA4 and the same two-triangle colour scene/shader. GPU samples are interleaved
+baseline/cache/separate-cache and reversed every other trial, 32 trials per
+phase, two phases, without builds/tests running. Adding the two metadata targets
+to the main MSAA target costs 2.276 / 3.263 ms median paired GPU time (3.320 /
+3.411 ms p95) and 151920000 bytes for the additional multisample plus one resolved
+cache allocation; another history texture set would add 30384000 bytes.
+This layout has not passed the no-performance-loss gate and remains inactive.
+
+A separate single-sample full-screen metadata pass reading the existing resolved
+Float32 depth costs 0.243 / 0.267 ms median paired time (0.439 / 0.397 ms p95).
+One cache target set occupies 30384000 bytes without multisample storage. The
+main colour remains MSAA4; the separate cache stores a single coherent sampled
+path, not an averaged colour correction. This is the preferred next layout to
+investigate. Its measurement computes a trivial depth-dependent radiance, not
+the physical atmospheric integral: duplicate integration work, scheduling,
+per-material consumption, cold-start and full-scene performance remain unproven.
+It must not be interpreted as a net frame-time gain.
+
+Reproduce the functional checks or the isolated layout timings:
+
+```sh
+node scripts/perf/float-history-msaa.mjs
+MEASURE_CACHE=1 node scripts/perf/float-history-msaa.mjs
+```
+
+Five new codec tests cover normal Float32 bit preservation, upward confidence
+quantization, mixed samples with integer means, invalid records, and 10000 random
+mixed records. They and the five temporal-solver tests pass, as does the explicit
+diagnostic TypeScript project. The helper is not imported by the production
+renderer. The active engine's quality, memory and frame graph are unchanged.
+`npm run build` passes (8.89 s Vite stage, existing bundler warnings), and the
+codec names are absent from its assets. Whole-scene FPS is not claimed for this
+inactive metadata/layout checkpoint.
