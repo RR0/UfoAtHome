@@ -3561,3 +3561,78 @@ The CPU-reference `cpuMs` covers the adaptive solve only, excluding map/node GPU
 readbacks, field copying/validation and the independent dense reference. Logical
 interval/interpolation counters are not measured GPU instructions or complete
 memory-access counts.
+
+### GPU enclosure port: shared hierarchy, per-ray cost rejected
+
+The next diagnostic ports the cloud-field bounds to WebGL without a readback.
+`CloudFieldBounds` builds eight levels over the 97×97 resolved map's bilinear
+cells. Two 256×128 RGBA32UI atlases hold outward-rounded HalfFloat endpoints
+for transmission and both grid gradients, with an invalid-source flag. Integer
+storage preserves packed bit patterns that would otherwise be floating-point
+subnormals. Allocated storage is 1 MiB, shared in principle by all cameras;
+no camera-specific hierarchy is required. Rebuilding must follow an actual map
+update, not simply texture identity or every camera render.
+
+A rectangular query fetches at most four nodes at its selected level. Full-cell
+extrema alone do not shrink inside a cell: a manual bilinear centre sample and
+gradient Lipschitz bound tighten them, with a numerical allowance. The ray port
+also encloses projection, monotone coordinate warping, map clamping, the edge and
+height fade, and derivative branches at grid/fade kinks. Its margins include
+subtractions with cancellation and large origin coordinates. This is still an
+engineering floating-point allowance checked on one GPU backend, not a formal
+proof for every GPU. It bounds the ideal bilinear ground field, not hardware
+filter quantization, unresolved clouds or the physical accuracy of that model.
+
+`node scripts/perf/cloud-field-bounds.mjs` verifies all 21845 hierarchy nodes
+against double-precision source extrema/gradients; 2007 rectangle queries include
+grid boundaries, point queries, clamping and subnormal HalfFloat magnitudes.
+Point-query transmission width is at most 4.054e-6 including numerical allowance.
+1628 ray/configuration cases cover 53724 reference values and interior finite-
+difference derivative checks, including high projection slopes and a 1000 km
+origin. NaN, infinity and out-of-domain source values propagate invalid flags
+through every ancestor. Caller framebuffer and clear state are preserved.
+No page error or WebGL error was observed on Chrome 161 / M3 Pro.
+These checks validate sampled cases; they do not prove universal coverage.
+
+With `BOUNDS_BENCH=1`, GPU timer queries additionally measure 24 sequential
+samples after warmup. At 1500×844, RGBA32F output, the repeated run reports:
+
+| Diagnostic workload | Median GPU time | p95 GPU time |
+| --- | ---: | ---: |
+| Shared hierarchy, eight draws | 0.237 ms | 0.246 ms |
+| One ray interval per pixel | 1.479 ms | 2.441 ms |
+| Eight ray intervals per pixel | 4.160 ms | 4.179 ms |
+| 32 ray intervals per pixel | 16.402 ms | 16.422 ms |
+
+The preceding run gave 0.227 / 1.325 / 4.113 / 16.211 ms respectively.
+The final run includes stronger cancellation margins. These synthetic times
+exclude radiance/optical integration, history reprojection and the rest of the
+scene; they are not whole-scene FPS or startup measurements. The source grid is
+deliberately irregular to exercise bounds, not a substituted scene recording.
+The 32-interval per-pixel strategy is rejected: certification alone consumes
+almost the entire 60 FPS frame budget. A shared hierarchy is affordable enough
+to investigate, but is not by itself a complete or accepted optimization.
+
+Neither helper is imported by the active renderer. No additional target, draw,
+startup compilation, or readback is introduced in playback. No gain in production
+FPS or reduction in production recalculations is claimed. Next work must share
+integral certification spatially/temporally, preserve per-material composition,
+and establish a composed-output error budget before enabling history reuse.
+
+A short default-rendering check (trial unset, same Chrome/GPU, controls visible,
+DPR 2, ratio 1.5, 1000×800 CSS viewport) compared baseline/current for five seconds
+on each scene. Silly-le-Long 79–84 s gave 60.10/60.21 submissions/s, p99
+20.9/21.5 ms, maxima 23.4/23.6 ms and ready times 1181/1110 ms. Maffliers 0–5 s
+gave 58.61/58.70 submissions/s, p99 32.5/34.0 ms, maxima 37.1/35.3 ms and ready
+times 1403/1396 ms. Both pairs had zero >50 ms intervals and zero page/GL errors;
+terrain/decor/ways/railway counts and shader-program counts matched (88 on Silly,
+64 on Maffliers). These short samples do not demonstrate a speedup or constant
+60 FPS. The active source changes at this checkpoint are zero: the new modules
+are imported only by the diagnostic, which is the main reason there is no
+additional production shader or compilation cost.
+
+Validation after the final changes: all 42 targeted reference/fog/depth/point-layer
+tests pass; `npm run build` passes with the existing bundler warnings. The final
+GPU diagnostic passes, including incompatible source-size rejection and actual
+GL viewport restoration. The complete unit suite was not repeated for this
+inactive diagnostic checkpoint.
