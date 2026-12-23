@@ -4815,3 +4815,92 @@ apply a correction or enable temporal reuse in native materials.
 ```sh
 node scripts/perf/native-aerial-sources.mjs
 ```
+
+### Native material composition adapter, without global shader changes
+
+`aerialCorrectionShader(fragmentShader)` in `AerialComposition.ts` expands and
+adapts the native fog chunks **only for an opted-in material**. Its owner calls
+it from `onBeforeCompile`, supplies `bool aerialPathCorrection(vec3 ray, out
+vec3 integral)` and a provider-specific program cache key. Uniform/texture data
+changes must not produce new program keys. Unsupported custom shaders, repeated
+application and changed native fog contracts are rejected before an adapted
+source is returned. The global shader chunks and ordinary `AerialFog.ts` remain
+unchanged, preserving ordinary program source/cache keys. No active renderer
+imports this adapter yet; no extra target, pass, lookup or readback is enabled.
+Keeping the adapter local also avoids invalidating ordinary compiled programs
+merely because optional source code was added.
+
+The provider returns a full-ray signed integral `I` in current scene linear
+units, including exposure: the sum of `integral (T_source - nativeUniformWeight)
+dC_source` for the supplied direct sources. It must establish current path,
+depth/coverage, camera/target, source/field snapshot and composed-output error
+validity. Returning false, zero or nonfinite data retains native composition.
+A texture identity is not a validity certificate. This adapter does not provide
+that cache ownership or history-rejection implementation itself.
+
+The native total-source clamp remains in the baseline. In particular its
+`max(S_total,0) - S_total` gamut residual is retained, not relabelled as physical
+multiple scattering or discarded on dark skies. Only the **final** airlight
+clamp is deferred. If `R` is the native pre-final-clamp airlight, the corrected
+sky contribution is `max(R * (1-T) + I, 0)`. It is composed directly, rather than
+subtracting a large old sky contribution after adding it to the surface. The
+surface's attenuation stays unchanged. Under the existing ground-adjacency
+model, the sky term receives its remaining `(1-groundShare)` weight; texture
+neighbourhood lighting stays in its original material stage. This preserves that
+existing approximation, rather than deriving a new ground-scattering model.
+Transparent blending happens afterwards, with unchanged alpha. Fog-exempt
+materials and exponential-fog scenes do not consume the native correction.
+
+The final clamp is 1-Lipschitz in the supplied integral, and a sky share in [0,1]
+does not amplify its error in real arithmetic. This is not a GPU rounding proof.
+Enabled shader compilation can reassociate Float32 operations, including on the
+fallback branch; composition rounding must be included in the provider's error
+budget. No independent direct/diffuse gamut clamps are introduced.
+
+`native-aerial-composition.mjs` verifies 96 configurations / 393216 RGBA
+comparisons using real Basic and textured Lambert materials. Constant-source
+closed-form integrals supply an independent composition reference. Cases cover
+signed corrections, crossing the final clamp, negative native total RGB, zero
+at-eye transmission, a directional residual at its azimuth seam, HDR values,
+zero/rejected/NaN/infinite providers, opaque surfaces, textured ground with its
+neighbourhood mipmap stage, multiple transparent layers and fog-exempt overlays.
+RGBA32F and RGBA16F targets use reversed Float32 depth; the latter retains four
+samples. Narrow edge geometry produces 64 partially covered resolved pixels,
+so MSAA is exercised rather than just requested. Alpha matches exactly. Normal
+rendering matches the frozen legacy fog exactly. Adapted output stays inside
+explicit format-scaled rounding allowances (maximum observed budget use 0.623
+for Float32 and 0.707 for Float16). All global fog chunks remain unchanged after
+adapted rendering. These tests establish composition for the supplied synthetic
+integrals; they do not establish production history validity or full-scene image
+quality with a real cache provider.
+
+A short final default-rendering check uses Chrome 161 / M3 Pro, simulation-only
+views, visible controls, 1000×800 CSS viewport, DPR 2, pinned ratio 1.5 and equal
+1500×844 buffers. Parent/current five-second results are:
+
+| Recording interval | Ready, ms | Submissions/s | p99, ms | Maximum, ms | >50 ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Silly-le-Long 79–84 s | 1245 / 1147 | 59.98 / 60.21 | 22.9 / 21.0 | 26.8 / 24.3 | 0 / 0 |
+| Maffliers 0–5 s | 1442 / 1412 | 58.42 / 58.44 | 34.2 / 35.4 | 39.3 / 40.6 | 0 / 0 |
+
+Terrain/decor/ways/railway counts match (394/397/4 on Silly; 1027/245/26 on
+Maffliers); ordinary shader-program counts match at 88 and 64 respectively.
+No page or invalid WebGL operation was recorded. These short startup/cadence
+checks do not prove a speedup, cold-start completeness or constant 60 FPS.
+The ordinary runtime code and shader sources are unchanged in the final design.
+The separate 30-pair warmed 128² alpha-draw probe reports about 0.180 / 0.178 ms
+for native/frozen legacy; its GPU query spans can include CPU submission gaps
+and are not whole-frame or startup evidence.
+[Composition cases, timings and playback records](experiments/native-fog-material-adapter-summary.json)
+are retained.
+
+Forty targeted tests, the atmosphere diagnostic TypeScript project and the
+production build pass. Next integration must supply GPU-resident per-view cache
+bindings, coherent source/field lifetimes, current reversed-depth/coverage and
+error checks, including transparent/auxiliary paths. Actual enabled-cache images,
+startup, memory and frame-interval comparisons on both recordings remain gates.
+No playback cache or production performance gain is claimed by this adapter.
+
+```sh
+node scripts/perf/native-aerial-composition.mjs
+```

@@ -1,0 +1,3405 @@
+{
+  "rows": [
+    {
+      "name": "unchanged",
+      "mode": "opaque",
+      "fallback": true,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.11999999731779099,
+      "type": 1015,
+      "samples": 0,
+      "error": 1.1175870895385742e-08,
+      "tolerance": 2.288828308215923e-07,
+      "components": 4096
+    },
+    {
+      "name": "source-shadow",
+      "mode": "opaque",
+      "fallback": false,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.09140761941671371,
+      "type": 1015,
+      "samples": 0,
+      "error": 2.2351741790771484e-08,
+      "tolerance": 1.7434719792311423e-07,
+      "components": 4096
+    },
+    {
+      "name": "source-brighter",
+      "mode": "opaque",
+      "fallback": false,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.20568010210990906,
+      "type": 1015,
+      "samples": 0,
+      "error": 5.960464477539063e-08,
+      "tolerance": 3.923046615560704e-07,
+      "components": 4096
+    },
+    {
+      "name": "negative-preclamp",
+      "mode": "opaque",
+      "fallback": false,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.09855571389198303,
+      "type": 1015,
+      "samples": 0,
+      "error": 2.9802322387695312e-08,
+      "tolerance": 1.8798110614773375e-07,
+      "components": 4096
+    },
+    {
+      "name": "preclamp-crossing",
+      "mode": "opaque",
+      "fallback": false,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.16617004573345184,
+      "type": 1015,
+      "samples": 0,
+      "error": 1.1920928955078125e-07,
+      "tolerance": 3.1694520954408995e-07,
+      "components": 4096
+    },
+    {
+      "name": "total-gamut",
+      "mode": "opaque",
+      "fallback": false,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.11935776472091675,
+      "type": 1015,
+      "samples": 0,
+      "error": 4.470348358154297e-08,
+      "tolerance": 2.276578693559966e-07,
+      "components": 4096
+    },
+    {
+      "name": "zero-at-eye",
+      "mode": "opaque",
+      "fallback": false,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.1599840372800827,
+      "type": 1015,
+      "samples": 0,
+      "error": 2.9802322387695312e-08,
+      "tolerance": 3.0514633477798975e-07,
+      "components": 4096
+    },
+    {
+      "name": "rejected-history",
+      "mode": "opaque",
+      "fallback": true,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.11999999731779099,
+      "type": 1015,
+      "samples": 0,
+      "error": 1.1175870895385742e-08,
+      "tolerance": 2.288828308215923e-07,
+      "components": 4096
+    },
+    {
+      "name": "nonfinite-history",
+      "mode": "opaque",
+      "fallback": 1,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.11999999731779099,
+      "type": 1015,
+      "samples": 0,
+      "error": 1.1175870895385742e-08,
+      "tolerance": 2.288828308215923e-07,
+      "components": 4096
+    },
+    {
+      "name": "infinite-history",
+      "mode": "opaque",
+      "fallback": 2,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.11999999731779099,
+      "type": 1015,
+      "samples": 0,
+      "error": 1.1175870895385742e-08,
+      "tolerance": 2.288828308215923e-07,
+      "components": 4096
+    },
+    {
+      "name": "HDR-signed-source",
+      "mode": "opaque",
+      "fallback": false,
+      "resolvedEdgePixels": 0,
+      "magnitude": 83.79647064208984,
+      "type": 1015,
+      "samples": 0,
+      "error": 8.392333984375e-05,
+      "tolerance": 0.00015982908471370285,
+      "components": 4096
+    },
+    {
+      "name": "directional-residual",
+      "mode": "opaque",
+      "fallback": false,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.13420072197914124,
+      "type": 1015,
+      "samples": 0,
+      "error": 1.4901161193847656e-08,
+      "tolerance": 2.5596856358936543e-07,
+      "components": 4096
+    },
+    {
+      "name": "unchanged",
+      "mode": "ground",
+      "fallback": true,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.03583504632115364,
+      "type": 1015,
+      "samples": 0,
+      "error": 1.4901161193847656e-08,
+      "tolerance": 6.8350926607425e-08,
+      "components": 4096
+    },
+    {
+      "name": "source-shadow",
+      "mode": "ground",
+      "fallback": false,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.019563794136047363,
+      "type": 1015,
+      "samples": 0,
+      "error": 5.587935447692871e-09,
+      "tolerance": 3.7315975998015144e-08,
+      "components": 4096
+    },
+    {
+      "name": "source-brighter",
+      "mode": "ground",
+      "fallback": false,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.07784339785575867,
+      "type": 1015,
+      "samples": 0,
+      "error": 5.21540641784668e-08,
+      "tolerance": 1.484754984736608e-07,
+      "components": 4096
+    },
+    {
+      "name": "negative-preclamp",
+      "mode": "ground",
+      "fallback": false,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.023232540115714073,
+      "type": 1015,
+      "samples": 0,
+      "error": 9.313225746154785e-09,
+      "tolerance": 4.43135536264688e-08,
+      "components": 4096
+    },
+    {
+      "name": "preclamp-crossing",
+      "mode": "ground",
+      "fallback": false,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.06898590922355652,
+      "type": 1015,
+      "samples": 0,
+      "error": 8.195638656616211e-08,
+      "tolerance": 1.3158117964087776e-07,
+      "components": 4096
+    },
+    {
+      "name": "total-gamut",
+      "mode": "ground",
+      "fallback": false,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.04076654464006424,
+      "type": 1015,
+      "samples": 0,
+      "error": 3.3527612686157227e-08,
+      "tolerance": 7.775701318371628e-08,
+      "components": 4096
+    },
+    {
+      "name": "zero-at-eye",
+      "mode": "ground",
+      "fallback": false,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.05543893948197365,
+      "type": 1015,
+      "samples": 0,
+      "error": 2.9802322387695312e-08,
+      "tolerance": 1.0574238542551737e-07,
+      "components": 4096
+    },
+    {
+      "name": "rejected-history",
+      "mode": "ground",
+      "fallback": true,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.03583504632115364,
+      "type": 1015,
+      "samples": 0,
+      "error": 1.4901161193847656e-08,
+      "tolerance": 6.8350926607425e-08,
+      "components": 4096
+    },
+    {
+      "name": "nonfinite-history",
+      "mode": "ground",
+      "fallback": 1,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.03583504632115364,
+      "type": 1015,
+      "samples": 0,
+      "error": 1.4901161193847656e-08,
+      "tolerance": 6.8350926607425e-08,
+      "components": 4096
+    },
+    {
+      "name": "infinite-history",
+      "mode": "ground",
+      "fallback": 2,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.03583504632115364,
+      "type": 1015,
+      "samples": 0,
+      "error": 1.4901161193847656e-08,
+      "tolerance": 6.8350926607425e-08,
+      "components": 4096
+    },
+    {
+      "name": "HDR-signed-source",
+      "mode": "ground",
+      "fallback": false,
+      "resolvedEdgePixels": 0,
+      "magnitude": 40.86580276489258,
+      "type": 1015,
+      "samples": 0,
+      "error": 4.1961669921875e-05,
+      "tolerance": 7.794533403240314e-05,
+      "components": 4096
+    },
+    {
+      "name": "directional-residual",
+      "mode": "ground",
+      "fallback": false,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.04283639416098595,
+      "type": 1015,
+      "samples": 0,
+      "error": 1.862645149230957e-08,
+      "tolerance": 8.17049378375739e-08,
+      "components": 4096
+    },
+    {
+      "name": "unchanged",
+      "mode": "alpha",
+      "fallback": true,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.1252894401550293,
+      "type": 1015,
+      "samples": 0,
+      "error": 2.9802322387695312e-08,
+      "tolerance": 2.3897164238553864e-07,
+      "components": 4096
+    },
+    {
+      "name": "source-shadow",
+      "mode": "alpha",
+      "fallback": false,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.10716833174228668,
+      "type": 1015,
+      "samples": 0,
+      "error": 2.9802322387695312e-08,
+      "tolerance": 2.0440837102944695e-07,
+      "components": 4096
+    },
+    {
+      "name": "source-brighter",
+      "mode": "alpha",
+      "fallback": false,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.1771795004606247,
+      "type": 1015,
+      "samples": 0,
+      "error": 7.450580596923828e-08,
+      "tolerance": 3.379440779659742e-07,
+      "components": 4096
+    },
+    {
+      "name": "negative-preclamp",
+      "mode": "alpha",
+      "fallback": false,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.11162590980529785,
+      "type": 1015,
+      "samples": 0,
+      "error": 2.9802322387695312e-08,
+      "tolerance": 2.129105264535863e-07,
+      "components": 4096
+    },
+    {
+      "name": "preclamp-crossing",
+      "mode": "alpha",
+      "fallback": false,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.16304855048656464,
+      "type": 1015,
+      "samples": 0,
+      "error": 5.960464477539063e-08,
+      "tolerance": 3.109914298526089e-07,
+      "components": 4096
+    },
+    {
+      "name": "total-gamut",
+      "mode": "alpha",
+      "fallback": false,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.12369992583990097,
+      "type": 1015,
+      "samples": 0,
+      "error": 2.9802322387695312e-08,
+      "tolerance": 2.3593988442974276e-07,
+      "components": 4096
+    },
+    {
+      "name": "zero-at-eye",
+      "mode": "alpha",
+      "fallback": false,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.14950479567050934,
+      "type": 1015,
+      "samples": 0,
+      "error": 2.9802322387695312e-08,
+      "tolerance": 2.8515876762105813e-07,
+      "components": 4096
+    },
+    {
+      "name": "rejected-history",
+      "mode": "alpha",
+      "fallback": true,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.1252894401550293,
+      "type": 1015,
+      "samples": 0,
+      "error": 2.9802322387695312e-08,
+      "tolerance": 2.3897164238553864e-07,
+      "components": 4096
+    },
+    {
+      "name": "nonfinite-history",
+      "mode": "alpha",
+      "fallback": 1,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.1252894401550293,
+      "type": 1015,
+      "samples": 0,
+      "error": 2.9802322387695312e-08,
+      "tolerance": 2.3897164238553864e-07,
+      "components": 4096
+    },
+    {
+      "name": "infinite-history",
+      "mode": "alpha",
+      "fallback": 2,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.1252894401550293,
+      "type": 1015,
+      "samples": 0,
+      "error": 2.9802322387695312e-08,
+      "tolerance": 2.3897164238553864e-07,
+      "components": 4096
+    },
+    {
+      "name": "HDR-signed-source",
+      "mode": "alpha",
+      "fallback": false,
+      "resolvedEdgePixels": 0,
+      "magnitude": 50.2740478515625,
+      "type": 1015,
+      "samples": 0,
+      "error": 4.57763671875e-05,
+      "tolerance": 9.589013743562793e-05,
+      "components": 4096
+    },
+    {
+      "name": "directional-residual",
+      "mode": "alpha",
+      "fallback": false,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.13388976454734802,
+      "type": 1015,
+      "samples": 0,
+      "error": 2.2351741790771484e-08,
+      "tolerance": 2.5537545935697176e-07,
+      "components": 4096
+    },
+    {
+      "name": "unchanged",
+      "mode": "edge",
+      "fallback": true,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.11999999731779099,
+      "type": 1015,
+      "samples": 0,
+      "error": 7.450580596923828e-09,
+      "tolerance": 2.288828308215923e-07,
+      "components": 4096
+    },
+    {
+      "name": "source-shadow",
+      "mode": "edge",
+      "fallback": false,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.09140761941671371,
+      "type": 1015,
+      "samples": 0,
+      "error": 2.2351741790771484e-08,
+      "tolerance": 1.7434719792311423e-07,
+      "components": 4096
+    },
+    {
+      "name": "source-brighter",
+      "mode": "edge",
+      "fallback": false,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.20485490560531616,
+      "type": 1015,
+      "samples": 0,
+      "error": 4.470348358154297e-08,
+      "tolerance": 3.907307241312335e-07,
+      "components": 4096
+    },
+    {
+      "name": "negative-preclamp",
+      "mode": "edge",
+      "fallback": false,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.09855571389198303,
+      "type": 1015,
+      "samples": 0,
+      "error": 2.2351741790771484e-08,
+      "tolerance": 1.8798110614773375e-07,
+      "components": 4096
+    },
+    {
+      "name": "preclamp-crossing",
+      "mode": "edge",
+      "fallback": false,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.1649521440267563,
+      "type": 1015,
+      "samples": 0,
+      "error": 1.043081283569336e-07,
+      "tolerance": 3.1462224638892417e-07,
+      "components": 4096
+    },
+    {
+      "name": "total-gamut",
+      "mode": "edge",
+      "fallback": false,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.11895827203989029,
+      "type": 1015,
+      "samples": 0,
+      "error": 2.9802322387695312e-08,
+      "tolerance": 2.268958975370222e-07,
+      "components": 4096
+    },
+    {
+      "name": "zero-at-eye",
+      "mode": "edge",
+      "fallback": false,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.1595989614725113,
+      "type": 1015,
+      "samples": 0,
+      "error": 2.9802322387695312e-08,
+      "tolerance": 3.0441186096288925e-07,
+      "components": 4096
+    },
+    {
+      "name": "rejected-history",
+      "mode": "edge",
+      "fallback": true,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.11999999731779099,
+      "type": 1015,
+      "samples": 0,
+      "error": 7.450580596923828e-09,
+      "tolerance": 2.288828308215923e-07,
+      "components": 4096
+    },
+    {
+      "name": "nonfinite-history",
+      "mode": "edge",
+      "fallback": 1,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.11999999731779099,
+      "type": 1015,
+      "samples": 0,
+      "error": 7.450580596923828e-09,
+      "tolerance": 2.288828308215923e-07,
+      "components": 4096
+    },
+    {
+      "name": "infinite-history",
+      "mode": "edge",
+      "fallback": 2,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.11999999731779099,
+      "type": 1015,
+      "samples": 0,
+      "error": 7.450580596923828e-09,
+      "tolerance": 2.288828308215923e-07,
+      "components": 4096
+    },
+    {
+      "name": "HDR-signed-source",
+      "mode": "edge",
+      "fallback": false,
+      "resolvedEdgePixels": 0,
+      "magnitude": 82.94672393798828,
+      "type": 1015,
+      "samples": 0,
+      "error": 5.340576171875e-05,
+      "tolerance": 0.0001582083214993978,
+      "components": 4096
+    },
+    {
+      "name": "directional-residual",
+      "mode": "edge",
+      "fallback": false,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.13406211137771606,
+      "type": 1015,
+      "samples": 0,
+      "error": 1.4901161193847656e-08,
+      "tolerance": 2.557041848482438e-07,
+      "components": 4096
+    },
+    {
+      "name": "unchanged",
+      "mode": "opaque",
+      "fallback": true,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.1199951171875,
+      "type": 1016,
+      "samples": 4,
+      "error": 0,
+      "tolerance": 0.00011719273162841796,
+      "components": 4096
+    },
+    {
+      "name": "source-shadow",
+      "mode": "opaque",
+      "fallback": false,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.09136962890625,
+      "type": 1016,
+      "samples": 4,
+      "error": 0,
+      "tolerance": 8.923815322875976e-05,
+      "components": 4096
+    },
+    {
+      "name": "source-brighter",
+      "mode": "opaque",
+      "fallback": false,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.20556640625,
+      "type": 1016,
+      "samples": 4,
+      "error": 0,
+      "tolerance": 0.00020075844360351562,
+      "components": 4096
+    },
+    {
+      "name": "negative-preclamp",
+      "mode": "opaque",
+      "fallback": false,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.0985107421875,
+      "type": 1016,
+      "samples": 4,
+      "error": 0,
+      "tolerance": 9.621189666748046e-05,
+      "components": 4096
+    },
+    {
+      "name": "preclamp-crossing",
+      "mode": "opaque",
+      "fallback": false,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.1661376953125,
+      "type": 1016,
+      "samples": 4,
+      "error": 0,
+      "tolerance": 0.00016225384307861328,
+      "components": 4096
+    },
+    {
+      "name": "total-gamut",
+      "mode": "opaque",
+      "fallback": false,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.11932373046875,
+      "type": 1016,
+      "samples": 4,
+      "error": 0,
+      "tolerance": 0.00011653708053588867,
+      "components": 4096
+    },
+    {
+      "name": "zero-at-eye",
+      "mode": "opaque",
+      "fallback": false,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.159912109375,
+      "type": 1016,
+      "samples": 4,
+      "error": 0,
+      "tolerance": 0.00015617416931152343,
+      "components": 4096
+    },
+    {
+      "name": "rejected-history",
+      "mode": "opaque",
+      "fallback": true,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.1199951171875,
+      "type": 1016,
+      "samples": 4,
+      "error": 0,
+      "tolerance": 0.00011719273162841796,
+      "components": 4096
+    },
+    {
+      "name": "nonfinite-history",
+      "mode": "opaque",
+      "fallback": 1,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.1199951171875,
+      "type": 1016,
+      "samples": 4,
+      "error": 0,
+      "tolerance": 0.00011719273162841796,
+      "components": 4096
+    },
+    {
+      "name": "infinite-history",
+      "mode": "opaque",
+      "fallback": 2,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.1199951171875,
+      "type": 1016,
+      "samples": 4,
+      "error": 0,
+      "tolerance": 0.00011719273162841796,
+      "components": 4096
+    },
+    {
+      "name": "HDR-signed-source",
+      "mode": "opaque",
+      "fallback": false,
+      "resolvedEdgePixels": 0,
+      "magnitude": 83.75,
+      "type": 1016,
+      "samples": 4,
+      "error": 0,
+      "tolerance": 0.081787119375,
+      "components": 4096
+    },
+    {
+      "name": "directional-residual",
+      "mode": "opaque",
+      "fallback": false,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.1341552734375,
+      "type": 1016,
+      "samples": 4,
+      "error": 0,
+      "tolerance": 0.0001310210092163086,
+      "components": 4096
+    },
+    {
+      "name": "unchanged",
+      "mode": "ground",
+      "fallback": true,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.03582763671875,
+      "type": 1016,
+      "samples": 4,
+      "error": 3.814697265625e-06,
+      "tolerance": 3.49979264831543e-05,
+      "components": 4096
+    },
+    {
+      "name": "source-shadow",
+      "mode": "ground",
+      "fallback": false,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.019561767578125,
+      "type": 1016,
+      "samples": 4,
+      "error": 3.814697265625e-06,
+      "tolerance": 1.9113288650512697e-05,
+      "components": 4096
+    },
+    {
+      "name": "source-brighter",
+      "mode": "ground",
+      "fallback": false,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.07781982421875,
+      "type": 1016,
+      "samples": 4,
+      "error": 0,
+      "tolerance": 7.600592208862304e-05,
+      "components": 4096
+    },
+    {
+      "name": "negative-preclamp",
+      "mode": "ground",
+      "fallback": false,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.023223876953125,
+      "type": 1016,
+      "samples": 4,
+      "error": 1.52587890625e-05,
+      "tolerance": 2.2689567337036134e-05,
+      "components": 4096
+    },
+    {
+      "name": "preclamp-crossing",
+      "mode": "ground",
+      "fallback": false,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.0689697265625,
+      "type": 1016,
+      "samples": 4,
+      "error": 1.52587890625e-05,
+      "tolerance": 6.73632485961914e-05,
+      "components": 4096
+    },
+    {
+      "name": "total-gamut",
+      "mode": "ground",
+      "fallback": false,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.040740966796875,
+      "type": 1016,
+      "samples": 4,
+      "error": 3.814697265625e-06,
+      "tolerance": 3.9796100387573244e-05,
+      "components": 4096
+    },
+    {
+      "name": "zero-at-eye",
+      "mode": "ground",
+      "fallback": false,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.055419921875,
+      "type": 1016,
+      "samples": 4,
+      "error": 7.62939453125e-06,
+      "tolerance": 5.413101745605469e-05,
+      "components": 4096
+    },
+    {
+      "name": "rejected-history",
+      "mode": "ground",
+      "fallback": true,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.03582763671875,
+      "type": 1016,
+      "samples": 4,
+      "error": 3.814697265625e-06,
+      "tolerance": 3.49979264831543e-05,
+      "components": 4096
+    },
+    {
+      "name": "nonfinite-history",
+      "mode": "ground",
+      "fallback": 1,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.03582763671875,
+      "type": 1016,
+      "samples": 4,
+      "error": 3.814697265625e-06,
+      "tolerance": 3.49979264831543e-05,
+      "components": 4096
+    },
+    {
+      "name": "infinite-history",
+      "mode": "ground",
+      "fallback": 2,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.03582763671875,
+      "type": 1016,
+      "samples": 4,
+      "error": 3.814697265625e-06,
+      "tolerance": 3.49979264831543e-05,
+      "components": 4096
+    },
+    {
+      "name": "HDR-signed-source",
+      "mode": "ground",
+      "fallback": false,
+      "resolvedEdgePixels": 0,
+      "magnitude": 40.84375,
+      "type": 1016,
+      "samples": 4,
+      "error": 0.00390625,
+      "tolerance": 0.039886484609375,
+      "components": 4096
+    },
+    {
+      "name": "directional-residual",
+      "mode": "ground",
+      "fallback": false,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.042816162109375,
+      "type": 1016,
+      "samples": 4,
+      "error": 3.814697265625e-06,
+      "tolerance": 4.1822658309936525e-05,
+      "components": 4096
+    },
+    {
+      "name": "unchanged",
+      "mode": "alpha",
+      "fallback": true,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.125244140625,
+      "type": 1016,
+      "samples": 4,
+      "error": 0,
+      "tolerance": 0.00012231873107910156,
+      "components": 4096
+    },
+    {
+      "name": "source-shadow",
+      "mode": "alpha",
+      "fallback": false,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.10711669921875,
+      "type": 1016,
+      "samples": 4,
+      "error": 0,
+      "tolerance": 0.00010461615158081054,
+      "components": 4096
+    },
+    {
+      "name": "source-brighter",
+      "mode": "alpha",
+      "fallback": false,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.177001953125,
+      "type": 1016,
+      "samples": 4,
+      "error": 0.0001220703125,
+      "tolerance": 0.0001728634698486328,
+      "components": 4096
+    },
+    {
+      "name": "negative-preclamp",
+      "mode": "alpha",
+      "fallback": false,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.111572265625,
+      "type": 1016,
+      "samples": 4,
+      "error": 0,
+      "tolerance": 0.00010896729064941406,
+      "components": 4096
+    },
+    {
+      "name": "preclamp-crossing",
+      "mode": "alpha",
+      "fallback": false,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.1627197265625,
+      "type": 1016,
+      "samples": 4,
+      "error": 0,
+      "tolerance": 0.0001589159829711914,
+      "components": 4096
+    },
+    {
+      "name": "total-gamut",
+      "mode": "alpha",
+      "fallback": false,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.1236572265625,
+      "type": 1016,
+      "samples": 4,
+      "error": 0,
+      "tolerance": 0.0001207690103149414,
+      "components": 4096
+    },
+    {
+      "name": "zero-at-eye",
+      "mode": "alpha",
+      "fallback": false,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.1492919921875,
+      "type": 1016,
+      "samples": 4,
+      "error": 0,
+      "tolerance": 0.00014580296112060546,
+      "components": 4096
+    },
+    {
+      "name": "rejected-history",
+      "mode": "alpha",
+      "fallback": true,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.125244140625,
+      "type": 1016,
+      "samples": 4,
+      "error": 0,
+      "tolerance": 0.00012231873107910156,
+      "components": 4096
+    },
+    {
+      "name": "nonfinite-history",
+      "mode": "alpha",
+      "fallback": 1,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.125244140625,
+      "type": 1016,
+      "samples": 4,
+      "error": 0,
+      "tolerance": 0.00012231873107910156,
+      "components": 4096
+    },
+    {
+      "name": "infinite-history",
+      "mode": "alpha",
+      "fallback": 2,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.125244140625,
+      "type": 1016,
+      "samples": 4,
+      "error": 0,
+      "tolerance": 0.00012231873107910156,
+      "components": 4096
+    },
+    {
+      "name": "HDR-signed-source",
+      "mode": "alpha",
+      "fallback": false,
+      "resolvedEdgePixels": 0,
+      "magnitude": 50.25,
+      "type": 1016,
+      "samples": 4,
+      "error": 0,
+      "tolerance": 0.049072275625,
+      "components": 4096
+    },
+    {
+      "name": "directional-residual",
+      "mode": "alpha",
+      "fallback": false,
+      "resolvedEdgePixels": 0,
+      "magnitude": 0.1337890625,
+      "type": 1016,
+      "samples": 4,
+      "error": 0,
+      "tolerance": 0.00013066338134765624,
+      "components": 4096
+    },
+    {
+      "name": "unchanged",
+      "mode": "edge",
+      "fallback": true,
+      "resolvedEdgePixels": 64,
+      "magnitude": 0.1199951171875,
+      "type": 1016,
+      "samples": 4,
+      "error": 0,
+      "tolerance": 0.00011719273162841796,
+      "components": 4096
+    },
+    {
+      "name": "source-shadow",
+      "mode": "edge",
+      "fallback": false,
+      "resolvedEdgePixels": 64,
+      "magnitude": 0.09136962890625,
+      "type": 1016,
+      "samples": 4,
+      "error": 0,
+      "tolerance": 8.923815322875976e-05,
+      "components": 4096
+    },
+    {
+      "name": "source-brighter",
+      "mode": "edge",
+      "fallback": false,
+      "resolvedEdgePixels": 64,
+      "magnitude": 0.2047119140625,
+      "type": 1016,
+      "samples": 4,
+      "error": 0,
+      "tolerance": 0.00019992397857666015,
+      "components": 4096
+    },
+    {
+      "name": "negative-preclamp",
+      "mode": "edge",
+      "fallback": false,
+      "resolvedEdgePixels": 64,
+      "magnitude": 0.0985107421875,
+      "type": 1016,
+      "samples": 4,
+      "error": 0,
+      "tolerance": 9.621189666748046e-05,
+      "components": 4096
+    },
+    {
+      "name": "preclamp-crossing",
+      "mode": "edge",
+      "fallback": false,
+      "resolvedEdgePixels": 64,
+      "magnitude": 0.164794921875,
+      "type": 1016,
+      "samples": 4,
+      "error": 0,
+      "tolerance": 0.00016094254089355468,
+      "components": 4096
+    },
+    {
+      "name": "total-gamut",
+      "mode": "edge",
+      "fallback": false,
+      "resolvedEdgePixels": 64,
+      "magnitude": 0.118896484375,
+      "type": 1016,
+      "samples": 4,
+      "error": 0,
+      "tolerance": 0.00011611984802246093,
+      "components": 4096
+    },
+    {
+      "name": "zero-at-eye",
+      "mode": "edge",
+      "fallback": false,
+      "resolvedEdgePixels": 64,
+      "magnitude": 0.1595458984375,
+      "type": 1016,
+      "samples": 4,
+      "error": 0,
+      "tolerance": 0.0001558165414428711,
+      "components": 4096
+    },
+    {
+      "name": "rejected-history",
+      "mode": "edge",
+      "fallback": true,
+      "resolvedEdgePixels": 64,
+      "magnitude": 0.1199951171875,
+      "type": 1016,
+      "samples": 4,
+      "error": 0,
+      "tolerance": 0.00011719273162841796,
+      "components": 4096
+    },
+    {
+      "name": "nonfinite-history",
+      "mode": "edge",
+      "fallback": 1,
+      "resolvedEdgePixels": 64,
+      "magnitude": 0.1199951171875,
+      "type": 1016,
+      "samples": 4,
+      "error": 0,
+      "tolerance": 0.00011719273162841796,
+      "components": 4096
+    },
+    {
+      "name": "infinite-history",
+      "mode": "edge",
+      "fallback": 2,
+      "resolvedEdgePixels": 64,
+      "magnitude": 0.1199951171875,
+      "type": 1016,
+      "samples": 4,
+      "error": 0,
+      "tolerance": 0.00011719273162841796,
+      "components": 4096
+    },
+    {
+      "name": "HDR-signed-source",
+      "mode": "edge",
+      "fallback": false,
+      "resolvedEdgePixels": 64,
+      "magnitude": 82.875,
+      "type": 1016,
+      "samples": 4,
+      "error": 0,
+      "tolerance": 0.0809326271875,
+      "components": 4096
+    },
+    {
+      "name": "directional-residual",
+      "mode": "edge",
+      "fallback": false,
+      "resolvedEdgePixels": 64,
+      "magnitude": 0.134033203125,
+      "type": 1016,
+      "samples": 4,
+      "error": 0,
+      "tolerance": 0.0001309017999267578,
+      "components": 4096
+    }
+  ],
+  "timings": [
+    {
+      "native": 0.102708,
+      "legacy": 0.185624
+    },
+    {
+      "legacy": 0.185166,
+      "native": 0.167166
+    },
+    {
+      "native": 0.179416,
+      "legacy": 0.167333
+    },
+    {
+      "legacy": 0.180875,
+      "native": 0.186624
+    },
+    {
+      "native": 0.1805,
+      "legacy": 0.184
+    },
+    {
+      "legacy": 0.188208,
+      "native": 0.184666
+    },
+    {
+      "native": 0.182833,
+      "legacy": 0.182624
+    },
+    {
+      "legacy": 0.183833,
+      "native": 0.17075
+    },
+    {
+      "native": 0.128291,
+      "legacy": 0.1785
+    },
+    {
+      "legacy": 0.179624,
+      "native": 0.183208
+    },
+    {
+      "native": 0.182125,
+      "legacy": 0.169499
+    },
+    {
+      "legacy": 0.184124,
+      "native": 0.191208
+    },
+    {
+      "native": 0.1855,
+      "legacy": 0.182499
+    },
+    {
+      "legacy": 0.169,
+      "native": 0.180291
+    },
+    {
+      "native": 0.173125,
+      "legacy": 0.171624
+    },
+    {
+      "legacy": 0.170583,
+      "native": 1.467958
+    },
+    {
+      "native": 0.1265,
+      "legacy": 0.178458
+    },
+    {
+      "legacy": 1.474875,
+      "native": 0.108541
+    },
+    {
+      "native": 0.178499,
+      "legacy": 0.174875
+    },
+    {
+      "legacy": 0.104708,
+      "native": 0.181583
+    },
+    {
+      "native": 0.169791,
+      "legacy": 1.477166
+    },
+    {
+      "legacy": 0.177083,
+      "native": 0.17325
+    },
+    {
+      "native": 1.519916,
+      "legacy": 0.180541
+    },
+    {
+      "legacy": 0.170916,
+      "native": 0.183583
+    },
+    {
+      "native": 0.181499,
+      "legacy": 0.170874
+    },
+    {
+      "legacy": 0.172499,
+      "native": 0.172583
+    },
+    {
+      "native": 0.174499,
+      "legacy": 0.126874
+    },
+    {
+      "legacy": 0.174624,
+      "native": 0.105375
+    },
+    {
+      "native": 1.50025,
+      "legacy": 0.173625
+    },
+    {
+      "legacy": 0.175874,
+      "native": 0.174375
+    }
+  ],
+  "checks": 393216,
+  "errors": [],
+  "scope": "Material-local native fog adapter; no history provider enabled in playback",
+  "baseline": "6e78c2c3b043f7ba95cfac3975bb6e634b91f3d8",
+  "ordinaryShaderSources": "AerialFog.ts unchanged; global chunks unchanged by adapter, checked on GPU and in unit tests",
+  "timingProbe": {
+    "width": 128,
+    "height": 128,
+    "samples": 4,
+    "warmups": 6,
+    "alternatingSamples": 30,
+    "nativeMedianMs": 0.1798535,
+    "legacyMedianMs": 0.1777705,
+    "scope": "Warmed synthetic alpha draws. Query spans may include CPU command submission gaps; no FPS or startup inference."
+  },
+  "defaultPlayback": [
+    {
+      "run": 1,
+      "demo": "observer-silly-le-long",
+      "root": "/perf-out/native-composition-before/src",
+      "dpr": 2,
+      "width": 1000,
+      "height": 600,
+      "seconds": 5,
+      "startMs": 79000,
+      "playButton": false,
+      "surveys": [
+        [
+          "observer-silly-le-long-temoins.decor.json",
+          200
+        ],
+        [
+          "playback.fb5a509fca68e4b89014.json",
+          200
+        ],
+        [
+          "observer-silly-le-long.railways.json",
+          200
+        ]
+      ],
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+      "stalls": [
+        {
+          "t": 0,
+          "ms": 5,
+          "stack": [
+            "at gl.getProgramInfoLog",
+            "at onFirstUse",
+            "at WebGLProgram.getUniforms",
+            "at ready",
+            "at SceneRenderer.compileOffThread",
+            "at r.compileOffThread",
+            "at SceneRenderer.drawIfDirty",
+            "at http://127.0.0.1:51873/perf-out/native-composition-before/src/render3d/SceneRenderer.ts:5264:12"
+          ]
+        },
+        {
+          "t": 0,
+          "ms": 30,
+          "stack": [
+            "at gl.getProgramInfoLog",
+            "at onFirstUse",
+            "at WebGLProgram.getUniforms",
+            "at setProgram",
+            "at WebGLRenderer.renderBufferDirect",
+            "at renderObject",
+            "at renderObjects",
+            "at renderScene",
+            "at WebGLRenderer.render",
+            "at renderer.render"
+          ]
+        },
+        {
+          "t": 0,
+          "ms": 9,
+          "stack": [
+            "at gl.getProgramInfoLog",
+            "at onFirstUse",
+            "at WebGLProgram.getUniforms",
+            "at setProgram",
+            "at WebGLRenderer.renderBufferDirect",
+            "at renderObject",
+            "at renderObjects",
+            "at renderScene",
+            "at WebGLRenderer.render",
+            "at renderer.render"
+          ]
+        },
+        {
+          "t": 0,
+          "ms": 8,
+          "stack": [
+            "at gl.getProgramInfoLog",
+            "at onFirstUse",
+            "at WebGLProgram.getUniforms",
+            "at setProgram",
+            "at WebGLRenderer.renderBufferDirect",
+            "at renderObject",
+            "at renderObjects",
+            "at renderScene",
+            "at WebGLRenderer.render",
+            "at renderer.render"
+          ]
+        },
+        {
+          "t": 0,
+          "ms": 9,
+          "stack": [
+            "at gl.getProgramInfoLog",
+            "at onFirstUse",
+            "at WebGLProgram.getUniforms",
+            "at setProgram",
+            "at WebGLRenderer.renderBufferDirect",
+            "at renderObject",
+            "at renderObjects",
+            "at renderScene",
+            "at WebGLRenderer.render",
+            "at renderer.render"
+          ]
+        },
+        {
+          "t": 0,
+          "ms": 9,
+          "stack": [
+            "at gl.getProgramInfoLog",
+            "at onFirstUse",
+            "at WebGLProgram.getUniforms",
+            "at setProgram",
+            "at WebGLRenderer.renderBufferDirect",
+            "at renderObject",
+            "at renderObjects",
+            "at renderScene",
+            "at WebGLRenderer.render",
+            "at renderer.render"
+          ]
+        },
+        {
+          "t": 0,
+          "ms": 5,
+          "stack": [
+            "at gl.getProgramInfoLog",
+            "at onFirstUse",
+            "at WebGLProgram.getUniforms",
+            "at setProgram",
+            "at WebGLRenderer.renderBufferDirect",
+            "at renderObject",
+            "at renderObjects",
+            "at renderScene",
+            "at WebGLRenderer.render",
+            "at renderer.render"
+          ]
+        },
+        {
+          "t": 0,
+          "ms": 8,
+          "stack": [
+            "at gl.getProgramInfoLog",
+            "at onFirstUse",
+            "at WebGLProgram.getUniforms",
+            "at setProgram",
+            "at WebGLRenderer.renderBufferDirect",
+            "at renderObject",
+            "at renderObjects",
+            "at renderScene",
+            "at WebGLRenderer.render",
+            "at renderer.render"
+          ]
+        }
+      ],
+      "compiles": [
+        [
+          0,
+          96
+        ],
+        [
+          79000,
+          1
+        ],
+        [
+          79493,
+          1
+        ],
+        [
+          79509,
+          1
+        ],
+        [
+          83065,
+          0
+        ]
+      ],
+      "markerMs": 2.4000003337860107,
+      "markerFrames": 303,
+      "readbacks": [],
+      "probeCopies": [
+        {
+          "t": 0,
+          "waitMs": 17.69999998807907,
+          "ms": 0,
+          "drawsSinceRead": 0,
+          "retainedAtRead": 0,
+          "retainedAtCopy": 0,
+          "polls": 2,
+          "afterSignalMs": 0.10000002384185791,
+          "measurementMs": 26.100000023841858,
+          "playing": false
+        },
+        {
+          "t": 0,
+          "waitMs": 10.899999976158142,
+          "ms": 0,
+          "drawsSinceRead": 0,
+          "retainedAtRead": 0,
+          "retainedAtCopy": 0,
+          "polls": 3,
+          "afterSignalMs": 0,
+          "measurementMs": 10.899999976158142,
+          "playing": false
+        },
+        {
+          "t": 0,
+          "waitMs": 10.699999988079071,
+          "ms": 0,
+          "drawsSinceRead": 0,
+          "retainedAtRead": 0,
+          "retainedAtCopy": 0,
+          "polls": 3,
+          "afterSignalMs": 0,
+          "measurementMs": 10.699999988079071,
+          "playing": false
+        },
+        {
+          "t": 79028,
+          "waitMs": 34.19999998807907,
+          "ms": 0,
+          "drawsSinceRead": 2,
+          "retainedAtRead": 0,
+          "retainedAtCopy": 1,
+          "polls": 1,
+          "afterSignalMs": 0,
+          "measurementMs": 34.19999998807907,
+          "playing": true
+        },
+        {
+          "t": 79261,
+          "waitMs": 6.300000011920929,
+          "ms": 0,
+          "drawsSinceRead": 1,
+          "retainedAtRead": 1,
+          "retainedAtCopy": 2,
+          "polls": 1,
+          "afterSignalMs": 0,
+          "measurementMs": 6.400000035762787,
+          "playing": true
+        },
+        {
+          "t": 79545,
+          "waitMs": 18.299999952316284,
+          "ms": 0,
+          "drawsSinceRead": 2,
+          "retainedAtRead": 1,
+          "retainedAtCopy": 2,
+          "polls": 2,
+          "afterSignalMs": 0,
+          "measurementMs": 18.299999952316284,
+          "playing": true
+        },
+        {
+          "t": 79807,
+          "waitMs": 21.30000001192093,
+          "ms": 0,
+          "drawsSinceRead": 2,
+          "retainedAtRead": 1,
+          "retainedAtCopy": 2,
+          "polls": 2,
+          "afterSignalMs": 0,
+          "measurementMs": 21.399999976158142,
+          "playing": true
+        },
+        {
+          "t": 80055,
+          "waitMs": 5.300000011920929,
+          "ms": 0,
+          "drawsSinceRead": 1,
+          "retainedAtRead": 1,
+          "retainedAtCopy": 2,
+          "polls": 1,
+          "afterSignalMs": 0,
+          "measurementMs": 5.400000035762787,
+          "playing": true
+        },
+        {
+          "t": 80336,
+          "waitMs": 20.600000023841858,
+          "ms": 0,
+          "drawsSinceRead": 2,
+          "retainedAtRead": 1,
+          "retainedAtCopy": 2,
+          "polls": 2,
+          "afterSignalMs": 0,
+          "measurementMs": 20.600000023841858,
+          "playing": true
+        },
+        {
+          "t": 80583,
+          "waitMs": 10.899999976158142,
+          "ms": 0,
+          "drawsSinceRead": 1,
+          "retainedAtRead": 1,
+          "retainedAtCopy": 2,
+          "polls": 2,
+          "afterSignalMs": 0,
+          "measurementMs": 11,
+          "playing": true
+        },
+        {
+          "t": 80864,
+          "waitMs": 18.700000047683716,
+          "ms": 0,
+          "drawsSinceRead": 2,
+          "retainedAtRead": 1,
+          "retainedAtCopy": 2,
+          "polls": 2,
+          "afterSignalMs": 0,
+          "measurementMs": 18.80000001192093,
+          "playing": true
+        },
+        {
+          "t": 81112,
+          "waitMs": 5.5,
+          "ms": 0,
+          "drawsSinceRead": 1,
+          "retainedAtRead": 1,
+          "retainedAtCopy": 2,
+          "polls": 1,
+          "afterSignalMs": 0,
+          "measurementMs": 5.5,
+          "playing": true
+        },
+        {
+          "t": 81379,
+          "waitMs": 7.100000023841858,
+          "ms": 0,
+          "drawsSinceRead": 1,
+          "retainedAtRead": 0,
+          "retainedAtCopy": 1,
+          "polls": 1,
+          "afterSignalMs": 0,
+          "measurementMs": 7.100000023841858,
+          "playing": true
+        },
+        {
+          "t": 81660,
+          "waitMs": 21.099999964237213,
+          "ms": 0,
+          "drawsSinceRead": 2,
+          "retainedAtRead": 0,
+          "retainedAtCopy": 2,
+          "polls": 2,
+          "afterSignalMs": 0,
+          "measurementMs": 21.19999998807907,
+          "playing": true
+        },
+        {
+          "t": 81907,
+          "waitMs": 6.800000011920929,
+          "ms": 0,
+          "drawsSinceRead": 1,
+          "retainedAtRead": 0,
+          "retainedAtCopy": 1,
+          "polls": 1,
+          "afterSignalMs": 0,
+          "measurementMs": 6.899999976158142,
+          "playing": true
+        },
+        {
+          "t": 82171,
+          "waitMs": 7,
+          "ms": 0,
+          "drawsSinceRead": 1,
+          "retainedAtRead": 1,
+          "retainedAtCopy": 2,
+          "polls": 1,
+          "afterSignalMs": 0,
+          "measurementMs": 7.099999964237213,
+          "playing": true
+        },
+        {
+          "t": 82436,
+          "waitMs": 6.5,
+          "ms": 0.09999996423721313,
+          "drawsSinceRead": 1,
+          "retainedAtRead": 0,
+          "retainedAtCopy": 1,
+          "polls": 1,
+          "afterSignalMs": 0,
+          "measurementMs": 6.599999964237213,
+          "playing": true
+        },
+        {
+          "t": 82701,
+          "waitMs": 6.600000023841858,
+          "ms": 0,
+          "drawsSinceRead": 1,
+          "retainedAtRead": 0,
+          "retainedAtCopy": 1,
+          "polls": 1,
+          "afterSignalMs": 0,
+          "measurementMs": 6.699999988079071,
+          "playing": true
+        },
+        {
+          "t": 82965,
+          "waitMs": 5.800000011920929,
+          "ms": 0.10000002384185791,
+          "drawsSinceRead": 1,
+          "retainedAtRead": 1,
+          "retainedAtCopy": 2,
+          "polls": 1,
+          "afterSignalMs": 0,
+          "measurementMs": 6,
+          "playing": true
+        },
+        {
+          "t": 83230,
+          "waitMs": 10,
+          "ms": 0,
+          "drawsSinceRead": 1,
+          "retainedAtRead": 1,
+          "retainedAtCopy": 2,
+          "polls": 2,
+          "afterSignalMs": 0,
+          "measurementMs": 10.100000023841858,
+          "playing": true
+        },
+        {
+          "t": 83494,
+          "waitMs": 5.199999988079071,
+          "ms": 0,
+          "drawsSinceRead": 1,
+          "retainedAtRead": 1,
+          "retainedAtCopy": 2,
+          "polls": 1,
+          "afterSignalMs": 0,
+          "measurementMs": 5.199999988079071,
+          "playing": true
+        },
+        {
+          "t": 83759,
+          "waitMs": 10.400000035762787,
+          "ms": 0,
+          "drawsSinceRead": 1,
+          "retainedAtRead": 1,
+          "retainedAtCopy": 2,
+          "polls": 2,
+          "afterSignalMs": 0,
+          "measurementMs": 10.400000035762787,
+          "playing": true
+        }
+      ],
+      "changes": [
+        79000
+      ],
+      "preparations": [
+        82454
+      ],
+      "drawnMs": 1243,
+      "readyMs": 1245,
+      "playheadMs": 79000,
+      "playMs": 1358.6000000238419,
+      "playCallMs": 177.79999995231628,
+      "playToAdvanceMs": 215.19999998807907,
+      "referencesShown": false,
+      "playToDrawMs": 188.39999997615814,
+      "intervals": [
+        {
+          "startMs": 75000,
+          "frames": 59,
+          "maxMs": 27,
+          "over50": 0
+        },
+        {
+          "startMs": 80000,
+          "frames": 243,
+          "maxMs": 23,
+          "over50": 0
+        }
+      ],
+      "totals": {
+        "mirror": {
+          "count": 116,
+          "totalMs": 212.5,
+          "maxMs": 2.800000011920929
+        },
+        "copy": {
+          "count": 21,
+          "totalMs": 0.19999998807907104,
+          "maxMs": 0.10000002384185791
+        }
+      },
+      "slowFrames": [],
+      "lastTimeMs": 84008,
+      "decor": 394,
+      "ways": 397,
+      "lines": 4,
+      "buffer": [
+        1500,
+        844
+      ],
+      "firstTimeMs": 79000,
+      "terrain": true,
+      "ratio": 1.5,
+      "firstMs": 1547,
+      "gapCount": 302,
+      "over25": 2,
+      "fps": 59.977756593723186,
+      "p95": 19.899999976158142,
+      "p99": 22.899999976158142,
+      "max": 26.80000001192093,
+      "over50": 0,
+      "programs": 88,
+      "invalidOperations": 0,
+      "errors": []
+    },
+    {
+      "run": 1,
+      "demo": "observer-silly-le-long",
+      "root": "/src",
+      "dpr": 2,
+      "width": 1000,
+      "height": 600,
+      "seconds": 5,
+      "startMs": 79000,
+      "playButton": false,
+      "surveys": [
+        [
+          "observer-silly-le-long-temoins.decor.json",
+          200
+        ],
+        [
+          "playback.fb5a509fca68e4b89014.json",
+          200
+        ],
+        [
+          "observer-silly-le-long.railways.json",
+          200
+        ]
+      ],
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+      "stalls": [
+        {
+          "t": 0,
+          "ms": 30,
+          "stack": [
+            "at gl.getProgramInfoLog",
+            "at onFirstUse",
+            "at WebGLProgram.getUniforms",
+            "at ready",
+            "at SceneRenderer.compileOffThread",
+            "at r.compileOffThread",
+            "at SceneRenderer.drawIfDirty",
+            "at http://127.0.0.1:51873/src/render3d/SceneRenderer.ts?t=1798048547949:5264:12"
+          ]
+        },
+        {
+          "t": 0,
+          "ms": 21,
+          "stack": [
+            "at gl.getProgramInfoLog",
+            "at onFirstUse",
+            "at WebGLProgram.getUniforms",
+            "at setProgram",
+            "at WebGLRenderer.renderBufferDirect",
+            "at renderObject",
+            "at renderObjects",
+            "at renderScene",
+            "at WebGLRenderer.render",
+            "at renderer.render"
+          ]
+        },
+        {
+          "t": 0,
+          "ms": 6,
+          "stack": [
+            "at gl.getProgramInfoLog",
+            "at onFirstUse",
+            "at WebGLProgram.getUniforms",
+            "at setProgram",
+            "at WebGLRenderer.renderBufferDirect",
+            "at renderObject",
+            "at renderObjects",
+            "at renderScene",
+            "at WebGLRenderer.render",
+            "at renderer.render"
+          ]
+        },
+        {
+          "t": 0,
+          "ms": 6,
+          "stack": [
+            "at gl.getProgramInfoLog",
+            "at onFirstUse",
+            "at WebGLProgram.getUniforms",
+            "at setProgram",
+            "at WebGLRenderer.renderBufferDirect",
+            "at renderObject",
+            "at renderObjects",
+            "at renderScene",
+            "at WebGLRenderer.render",
+            "at renderer.render"
+          ]
+        },
+        {
+          "t": 0,
+          "ms": 6,
+          "stack": [
+            "at gl.getProgramInfoLog",
+            "at onFirstUse",
+            "at WebGLProgram.getUniforms",
+            "at setProgram",
+            "at WebGLRenderer.renderBufferDirect",
+            "at renderObject",
+            "at renderObjects",
+            "at renderScene",
+            "at WebGLRenderer.render",
+            "at renderer.render"
+          ]
+        },
+        {
+          "t": 0,
+          "ms": 6,
+          "stack": [
+            "at gl.getProgramInfoLog",
+            "at onFirstUse",
+            "at WebGLProgram.getUniforms",
+            "at setProgram",
+            "at WebGLRenderer.renderBufferDirect",
+            "at renderObject",
+            "at renderObjects",
+            "at renderScene",
+            "at WebGLRenderer.render",
+            "at renderer.render"
+          ]
+        }
+      ],
+      "compiles": [
+        [
+          0,
+          116
+        ],
+        [
+          79000,
+          1
+        ],
+        [
+          79490,
+          1
+        ],
+        [
+          79507,
+          0
+        ],
+        [
+          83047,
+          0
+        ]
+      ],
+      "markerMs": 2.900000214576721,
+      "markerFrames": 305,
+      "readbacks": [],
+      "probeCopies": [
+        {
+          "t": 0,
+          "waitMs": 15.800000011920929,
+          "ms": 0,
+          "drawsSinceRead": 0,
+          "retainedAtRead": 0,
+          "retainedAtCopy": 0,
+          "polls": 2,
+          "afterSignalMs": 0,
+          "measurementMs": 17.600000023841858,
+          "playing": false
+        },
+        {
+          "t": 0,
+          "waitMs": 10.5,
+          "ms": 0,
+          "drawsSinceRead": 0,
+          "retainedAtRead": 0,
+          "retainedAtCopy": 0,
+          "polls": 3,
+          "afterSignalMs": 0,
+          "measurementMs": 10.599999964237213,
+          "playing": false
+        },
+        {
+          "t": 0,
+          "waitMs": 10.600000023841858,
+          "ms": 0,
+          "drawsSinceRead": 0,
+          "retainedAtRead": 0,
+          "retainedAtCopy": 0,
+          "polls": 3,
+          "afterSignalMs": 0,
+          "measurementMs": 10.800000011920929,
+          "playing": false
+        },
+        {
+          "t": 79001,
+          "waitMs": 9.300000011920929,
+          "ms": 0,
+          "drawsSinceRead": 1,
+          "retainedAtRead": 0,
+          "retainedAtCopy": 1,
+          "polls": 1,
+          "afterSignalMs": 0,
+          "measurementMs": 9.400000035762787,
+          "playing": true
+        },
+        {
+          "t": 79259,
+          "waitMs": 8,
+          "ms": 0,
+          "drawsSinceRead": 1,
+          "retainedAtRead": 0,
+          "retainedAtCopy": 1,
+          "polls": 1,
+          "afterSignalMs": 0,
+          "measurementMs": 8,
+          "playing": true
+        },
+        {
+          "t": 79542,
+          "waitMs": 15.300000011920929,
+          "ms": 0.10000002384185791,
+          "drawsSinceRead": 2,
+          "retainedAtRead": 1,
+          "retainedAtCopy": 2,
+          "polls": 2,
+          "afterSignalMs": 0,
+          "measurementMs": 15.5,
+          "playing": true
+        },
+        {
+          "t": 79788,
+          "waitMs": 7.5,
+          "ms": 0,
+          "drawsSinceRead": 1,
+          "retainedAtRead": 1,
+          "retainedAtCopy": 2,
+          "polls": 1,
+          "afterSignalMs": 0,
+          "measurementMs": 7.600000023841858,
+          "playing": true
+        },
+        {
+          "t": 80052,
+          "waitMs": 7.5,
+          "ms": 0,
+          "drawsSinceRead": 1,
+          "retainedAtRead": 0,
+          "retainedAtCopy": 1,
+          "polls": 1,
+          "afterSignalMs": 0,
+          "measurementMs": 7.5,
+          "playing": true
+        },
+        {
+          "t": 80318,
+          "waitMs": 10.399999976158142,
+          "ms": 0.10000002384185791,
+          "drawsSinceRead": 1,
+          "retainedAtRead": 1,
+          "retainedAtCopy": 2,
+          "polls": 2,
+          "afterSignalMs": 0,
+          "measurementMs": 10.5,
+          "playing": true
+        },
+        {
+          "t": 80583,
+          "waitMs": 11,
+          "ms": 0,
+          "drawsSinceRead": 1,
+          "retainedAtRead": 1,
+          "retainedAtCopy": 2,
+          "polls": 2,
+          "afterSignalMs": 0,
+          "measurementMs": 11.099999964237213,
+          "playing": true
+        },
+        {
+          "t": 80863,
+          "waitMs": 18.69999998807907,
+          "ms": 0,
+          "drawsSinceRead": 2,
+          "retainedAtRead": 1,
+          "retainedAtCopy": 2,
+          "polls": 2,
+          "afterSignalMs": 0,
+          "measurementMs": 18.80000001192093,
+          "playing": true
+        },
+        {
+          "t": 81111,
+          "waitMs": 5.300000011920929,
+          "ms": 0,
+          "drawsSinceRead": 1,
+          "retainedAtRead": 1,
+          "retainedAtCopy": 2,
+          "polls": 1,
+          "afterSignalMs": 0,
+          "measurementMs": 5.300000011920929,
+          "playing": true
+        },
+        {
+          "t": 81376,
+          "waitMs": 4.899999976158142,
+          "ms": 0,
+          "drawsSinceRead": 1,
+          "retainedAtRead": 1,
+          "retainedAtCopy": 2,
+          "polls": 1,
+          "afterSignalMs": 0,
+          "measurementMs": 5,
+          "playing": true
+        },
+        {
+          "t": 81641,
+          "waitMs": 6,
+          "ms": 0,
+          "drawsSinceRead": 1,
+          "retainedAtRead": 0,
+          "retainedAtCopy": 1,
+          "polls": 1,
+          "afterSignalMs": 0,
+          "measurementMs": 6.099999964237213,
+          "playing": true
+        },
+        {
+          "t": 81906,
+          "waitMs": 6.800000011920929,
+          "ms": 0,
+          "drawsSinceRead": 1,
+          "retainedAtRead": 0,
+          "retainedAtCopy": 1,
+          "polls": 1,
+          "afterSignalMs": 0,
+          "measurementMs": 6.900000035762787,
+          "playing": true
+        },
+        {
+          "t": 82170,
+          "waitMs": 6.199999988079071,
+          "ms": 0,
+          "drawsSinceRead": 1,
+          "retainedAtRead": 0,
+          "retainedAtCopy": 1,
+          "polls": 1,
+          "afterSignalMs": 0,
+          "measurementMs": 6.199999988079071,
+          "playing": true
+        },
+        {
+          "t": 82435,
+          "waitMs": 7.399999976158142,
+          "ms": 0,
+          "drawsSinceRead": 1,
+          "retainedAtRead": 0,
+          "retainedAtCopy": 1,
+          "polls": 1,
+          "afterSignalMs": 0,
+          "measurementMs": 7.399999976158142,
+          "playing": true
+        },
+        {
+          "t": 82716,
+          "waitMs": 19.399999976158142,
+          "ms": 0,
+          "drawsSinceRead": 2,
+          "retainedAtRead": 0,
+          "retainedAtCopy": 2,
+          "polls": 2,
+          "afterSignalMs": 0,
+          "measurementMs": 19.5,
+          "playing": true
+        },
+        {
+          "t": 82964,
+          "waitMs": 5.5,
+          "ms": 0,
+          "drawsSinceRead": 1,
+          "retainedAtRead": 1,
+          "retainedAtCopy": 2,
+          "polls": 1,
+          "afterSignalMs": 0,
+          "measurementMs": 5.5,
+          "playing": true
+        },
+        {
+          "t": 83229,
+          "waitMs": 10,
+          "ms": 0,
+          "drawsSinceRead": 1,
+          "retainedAtRead": 1,
+          "retainedAtCopy": 2,
+          "polls": 2,
+          "afterSignalMs": 0,
+          "measurementMs": 10,
+          "playing": true
+        },
+        {
+          "t": 83493,
+          "waitMs": 10.100000023841858,
+          "ms": 0,
+          "drawsSinceRead": 1,
+          "retainedAtRead": 1,
+          "retainedAtCopy": 2,
+          "polls": 2,
+          "afterSignalMs": 0,
+          "measurementMs": 10.100000023841858,
+          "playing": true
+        },
+        {
+          "t": 83758,
+          "waitMs": 10.199999988079071,
+          "ms": 0,
+          "drawsSinceRead": 1,
+          "retainedAtRead": 1,
+          "retainedAtCopy": 2,
+          "polls": 2,
+          "afterSignalMs": 0,
+          "measurementMs": 10.300000011920929,
+          "playing": true
+        }
+      ],
+      "changes": [
+        79000
+      ],
+      "preparations": [
+        82435
+      ],
+      "drawnMs": 1146,
+      "readyMs": 1147,
+      "playheadMs": 79000,
+      "playMs": 1283,
+      "playCallMs": 20.100000023841858,
+      "playToAdvanceMs": 31.900000035762787,
+      "referencesShown": false,
+      "playToDrawMs": 31.900000035762787,
+      "intervals": [
+        {
+          "startMs": 75000,
+          "frames": 60,
+          "maxMs": 24,
+          "over50": 0
+        },
+        {
+          "startMs": 80000,
+          "frames": 243,
+          "maxMs": 22,
+          "over50": 0
+        }
+      ],
+      "totals": {
+        "mirror": {
+          "count": 114,
+          "totalMs": 205.20000004768372,
+          "maxMs": 2.799999952316284
+        },
+        "copy": {
+          "count": 21,
+          "totalMs": 0.30000007152557373,
+          "maxMs": 0.10000002384185791
+        }
+      },
+      "slowFrames": [],
+      "lastTimeMs": 84006,
+      "decor": 394,
+      "ways": 397,
+      "lines": 4,
+      "buffer": [
+        1500,
+        844
+      ],
+      "firstTimeMs": 79001,
+      "terrain": true,
+      "ratio": 1.5,
+      "firstMs": 1315,
+      "gapCount": 303,
+      "over25": 0,
+      "fps": 60.20505484010537,
+      "p95": 20,
+      "p99": 21,
+      "max": 24.30000001192093,
+      "over50": 0,
+      "programs": 88,
+      "invalidOperations": 0,
+      "errors": []
+    },
+    {
+      "run": 1,
+      "demo": "observer-maffliers",
+      "root": "/perf-out/native-composition-before/src",
+      "dpr": 2,
+      "width": 1000,
+      "height": 600,
+      "seconds": 5,
+      "startMs": 0,
+      "playButton": false,
+      "surveys": [
+        [
+          "observer-maffliers.decor.json",
+          200
+        ],
+        [
+          "playback.920187135f634e54acaa.json",
+          200
+        ],
+        [
+          "observer-maffliers.railways.json",
+          200
+        ]
+      ],
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+      "stalls": [
+        {
+          "t": 0,
+          "ms": 25,
+          "stack": [
+            "at gl.getProgramInfoLog",
+            "at onFirstUse",
+            "at WebGLProgram.getUniforms",
+            "at setProgram",
+            "at WebGLRenderer.renderBufferDirect",
+            "at renderObject",
+            "at renderObjects",
+            "at renderScene",
+            "at WebGLRenderer.render",
+            "at renderer.render"
+          ]
+        },
+        {
+          "t": 0,
+          "ms": 6,
+          "stack": [
+            "at gl.getProgramInfoLog",
+            "at onFirstUse",
+            "at WebGLProgram.getUniforms",
+            "at setProgram",
+            "at WebGLRenderer.renderBufferDirect",
+            "at renderObject",
+            "at renderObjects",
+            "at renderScene",
+            "at WebGLRenderer.render",
+            "at renderer.render"
+          ]
+        },
+        {
+          "t": 0,
+          "ms": 12,
+          "stack": [
+            "at gl.getProgramInfoLog",
+            "at onFirstUse",
+            "at WebGLProgram.getUniforms",
+            "at setProgram",
+            "at WebGLRenderer.renderBufferDirect",
+            "at renderObject",
+            "at renderObjects",
+            "at renderScene",
+            "at WebGLRenderer.render",
+            "at renderer.render"
+          ]
+        },
+        {
+          "t": 0,
+          "ms": 7,
+          "stack": [
+            "at gl.getProgramInfoLog",
+            "at onFirstUse",
+            "at WebGLProgram.getUniforms",
+            "at setProgram",
+            "at WebGLRenderer.renderBufferDirect",
+            "at renderObject",
+            "at renderObjects",
+            "at renderScene",
+            "at WebGLRenderer.render",
+            "at renderer.render"
+          ]
+        },
+        {
+          "t": 0,
+          "ms": 10,
+          "stack": [
+            "at gl.getProgramInfoLog",
+            "at onFirstUse",
+            "at WebGLProgram.getUniforms",
+            "at setProgram",
+            "at WebGLRenderer.renderBufferDirect",
+            "at renderObject",
+            "at renderObjects",
+            "at renderScene",
+            "at WebGLRenderer.render",
+            "at renderer.render"
+          ]
+        },
+        {
+          "t": 0,
+          "ms": 6,
+          "stack": [
+            "at gl.getProgramInfoLog",
+            "at onFirstUse",
+            "at WebGLProgram.getUniforms",
+            "at setProgram",
+            "at WebGLRenderer.renderBufferDirect",
+            "at renderObject",
+            "at renderObjects",
+            "at renderScene",
+            "at WebGLRenderer.render",
+            "at renderer.render"
+          ]
+        }
+      ],
+      "compiles": [
+        [
+          0,
+          102
+        ]
+      ],
+      "markerMs": 0,
+      "markerFrames": 0,
+      "readbacks": [],
+      "probeCopies": [
+        {
+          "t": 0,
+          "waitMs": 16.30000001192093,
+          "ms": 0.10000002384185791,
+          "drawsSinceRead": 0,
+          "retainedAtRead": 0,
+          "retainedAtCopy": 0,
+          "polls": 2,
+          "afterSignalMs": 0,
+          "measurementMs": 18.80000001192093,
+          "playing": false
+        },
+        {
+          "t": 0,
+          "waitMs": 15.800000011920929,
+          "ms": 0,
+          "drawsSinceRead": 0,
+          "retainedAtRead": 0,
+          "retainedAtCopy": 0,
+          "polls": 4,
+          "afterSignalMs": 0,
+          "measurementMs": 15.899999976158142,
+          "playing": false
+        },
+        {
+          "t": 0,
+          "waitMs": 11.199999988079071,
+          "ms": 0,
+          "drawsSinceRead": 0,
+          "retainedAtRead": 0,
+          "retainedAtCopy": 0,
+          "polls": 3,
+          "afterSignalMs": 0,
+          "measurementMs": 11.299999952316284,
+          "playing": false
+        },
+        {
+          "t": 27,
+          "waitMs": 16.5,
+          "ms": 0,
+          "drawsSinceRead": 2,
+          "retainedAtRead": 0,
+          "retainedAtCopy": 2,
+          "polls": 2,
+          "afterSignalMs": 0,
+          "measurementMs": 16.5,
+          "playing": true
+        },
+        {
+          "t": 246,
+          "waitMs": 13.699999988079071,
+          "ms": 0,
+          "drawsSinceRead": 2,
+          "retainedAtRead": 0,
+          "retainedAtCopy": 2,
+          "polls": 2,
+          "afterSignalMs": 0,
+          "measurementMs": 13.699999988079071,
+          "playing": true
+        },
+        {
+          "t": 464,
+          "waitMs": 13.899999976158142,
+          "ms": 0,
+          "drawsSinceRead": 2,
+          "retainedAtRead": 0,
+          "retainedAtCopy": 2,
+          "polls": 2,
+          "afterSignalMs": 0,
+          "measurementMs": 14,
+          "playing": true
+        },
+        {
+          "t": 683,
+          "waitMs": 14.900000035762787,
+          "ms": 0,
+          "drawsSinceRead": 2,
+          "retainedAtRead": 1,
+          "retainedAtCopy": 2,
+          "polls": 2,
+          "afterSignalMs": 0,
+          "measurementMs": 14.900000035762787,
+          "playing": true
+        },
+        {
+          "t": 903,
+          "waitMs": 15.599999964237213,
+          "ms": 0,
+          "drawsSinceRead": 2,
+          "retainedAtRead": 0,
+          "retainedAtCopy": 2,
+          "polls": 2,
+          "afterSignalMs": 0,
+          "measurementMs": 15.699999988079071,
+          "playing": true
+        },
+        {
+          "t": 1121,
+          "waitMs": 14.699999988079071,
+          "ms": 0.09999996423721313,
+          "drawsSinceRead": 2,
+          "retainedAtRead": 0,
+          "retainedAtCopy": 2,
+          "polls": 2,
+          "afterSignalMs": 0,
+          "measurementMs": 14.899999976158142,
+          "playing": true
+        },
+        {
+          "t": 1340,
+          "waitMs": 14.5,
+          "ms": 0.10000002384185791,
+          "drawsSinceRead": 2,
+          "retainedAtRead": 0,
+          "retainedAtCopy": 2,
+          "polls": 2,
+          "afterSignalMs": 0,
+          "measurementMs": 14.600000023841858,
+          "playing": true
+        },
+        {
+          "t": 1558,
+          "waitMs": 14.600000023841858,
+          "ms": 0,
+          "drawsSinceRead": 2,
+          "retainedAtRead": 1,
+          "retainedAtCopy": 2,
+          "polls": 3,
+          "afterSignalMs": 0,
+          "measurementMs": 14.699999988079071,
+          "playing": true
+        },
+        {
+          "t": 1776,
+          "waitMs": 14.699999988079071,
+          "ms": 0.10000002384185791,
+          "drawsSinceRead": 2,
+          "retainedAtRead": 0,
+          "retainedAtCopy": 2,
+          "polls": 3,
+          "afterSignalMs": 0,
+          "measurementMs": 14.800000011920929,
+          "playing": true
+        },
+        {
+          "t": 1995,
+          "waitMs": 15.5,
+          "ms": 0,
+          "drawsSinceRead": 2,
+          "retainedAtRead": 1,
+          "retainedAtCopy": 2,
+          "polls": 3,
+          "afterSignalMs": 0,
+          "measurementMs": 15.5,
+          "playing": true
+        },
+        {
+          "t": 2214,
+          "waitMs": 14.899999976158142,
+          "ms": 0,
+          "drawsSinceRead": 2,
+          "retainedAtRead": 0,
+          "retainedAtCopy": 2,
+          "polls": 3,
+          "afterSignalMs": 0,
+          "measurementMs": 14.899999976158142,
+          "playing": true
+        },
+        {
+          "t": 2433,
+          "waitMs": 14.899999976158142,
+          "ms": 0,
+          "drawsSinceRead": 2,
+          "retainedAtRead": 0,
+          "retainedAtCopy": 2,
+          "polls": 3,
+          "afterSignalMs": 0,
+          "measurementMs": 15,
+          "playing": true
+        },
+        {
+          "t": 2651,
+          "waitMs": 15.399999976158142,
+          "ms": 0,
+          "drawsSinceRead": 2,
+          "retainedAtRead": 0,
+          "retainedAtCopy": 2,
+          "polls": 3,
+          "afterSignalMs": 0,
+          "measurementMs": 15.399999976158142,
+          "playing": true
+        },
+        {
+          "t": 2870,
+          "waitMs": 13.400000035762787,
+          "ms": 0,
+          "drawsSinceRead": 2,
+          "retainedAtRead": 0,
+          "retainedAtCopy": 2,
+          "polls": 2,
+          "afterSignalMs": 0,
+          "measurementMs": 13.400000035762787,
+          "playing": true
+        },
+        {
+          "t": 3089,
+          "waitMs": 14.699999988079071,
+          "ms": 0.10000002384185791,
+          "drawsSinceRead": 2,
+          "retainedAtRead": 0,
+          "retainedAtCopy": 2,
+          "polls": 3,
+          "afterSignalMs": 0,
+          "measurementMs": 14.800000011920929,
+          "playing": true
+        },
+        {
+          "t": 3307,
+          "waitMs": 16,
+          "ms": 0,
+          "drawsSinceRead": 2,
+          "retainedAtRead": 0,
+          "retainedAtCopy": 2,
+          "polls": 3,
+          "afterSignalMs": 0,
+          "measurementMs": 16.099999964237213,
+          "playing": true
+        },
+        {
+          "t": 3526,
+          "waitMs": 15,
+          "ms": 0,
+          "drawsSinceRead": 2,
+          "retainedAtRead": 0,
+          "retainedAtCopy": 2,
+          "polls": 3,
+          "afterSignalMs": 0,
+          "measurementMs": 15.100000023841858,
+          "playing": true
+        },
+        {
+          "t": 3744,
+          "waitMs": 15.299999952316284,
+          "ms": 0,
+          "drawsSinceRead": 2,
+          "retainedAtRead": 0,
+          "retainedAtCopy": 2,
+          "polls": 3,
+          "afterSignalMs": 0,
+          "measurementMs": 15.299999952316284,
+          "playing": true
+        },
+        {
+          "t": 3963,
+          "waitMs": 14.799999952316284,
+          "ms": 0,
+          "drawsSinceRead": 2,
+          "retainedAtRead": 1,
+          "retainedAtCopy": 2,
+          "polls": 3,
+          "afterSignalMs": 0,
+          "measurementMs": 14.799999952316284,
+          "playing": true
+        },
+        {
+          "t": 4183,
+          "waitMs": 16.19999998807907,
+          "ms": 0.09999996423721313,
+          "drawsSinceRead": 2,
+          "retainedAtRead": 1,
+          "retainedAtCopy": 2,
+          "polls": 2,
+          "afterSignalMs": 0,
+          "measurementMs": 16.299999952316284,
+          "playing": true
+        },
+        {
+          "t": 4443,
+          "waitMs": 68.59999996423721,
+          "ms": 0,
+          "drawsSinceRead": 4,
+          "retainedAtRead": 2,
+          "retainedAtCopy": 3,
+          "polls": 8,
+          "afterSignalMs": 0,
+          "measurementMs": 68.59999996423721,
+          "playing": true
+        },
+        {
+          "t": 4648,
+          "waitMs": 54.59999996423721,
+          "ms": 0.10000002384185791,
+          "drawsSinceRead": 3,
+          "retainedAtRead": 2,
+          "retainedAtCopy": 3,
+          "polls": 8,
+          "afterSignalMs": 0,
+          "measurementMs": 54.69999998807907,
+          "playing": true
+        },
+        {
+          "t": 4880,
+          "waitMs": 65.59999996423721,
+          "ms": 0.10000002384185791,
+          "drawsSinceRead": 4,
+          "retainedAtRead": 2,
+          "retainedAtCopy": 3,
+          "polls": 9,
+          "afterSignalMs": 0,
+          "measurementMs": 65.69999998807907,
+          "playing": true
+        }
+      ],
+      "changes": [],
+      "preparations": [],
+      "drawnMs": 1440,
+      "readyMs": 1442,
+      "playheadMs": 0,
+      "playMs": 1445.2999999523163,
+      "playCallMs": 131.4000000357628,
+      "playToAdvanceMs": 158,
+      "referencesShown": false,
+      "playToDrawMs": 158,
+      "intervals": [
+        {
+          "startMs": 0,
+          "frames": 354,
+          "maxMs": 39,
+          "over50": 0
+        },
+        {
+          "startMs": 5000,
+          "frames": 1,
+          "maxMs": 17,
+          "over50": 0
+        }
+      ],
+      "totals": {
+        "copy": {
+          "count": 25,
+          "totalMs": 0.7000000476837158,
+          "maxMs": 0.10000002384185791
+        }
+      },
+      "slowFrames": [
+        {
+          "t": 4319,
+          "gap": 36.19999998807907,
+          "previousRenderMs": 5.300000011920929,
+          "beforeTickMs": 9.899999976158142,
+          "tickToDrawMs": 21,
+          "events": []
+        },
+        {
+          "t": 4429,
+          "gap": 33.59999996423721,
+          "previousRenderMs": 9.299999952316284,
+          "beforeTickMs": 20.400000035762787,
+          "tickToDrawMs": 3.899999976158142,
+          "events": []
+        },
+        {
+          "t": 4525,
+          "gap": 34.19999998807907,
+          "previousRenderMs": 5.399999976158142,
+          "beforeTickMs": 25.5,
+          "tickToDrawMs": 3.300000011920929,
+          "events": []
+        },
+        {
+          "t": 4606,
+          "gap": 39.30000001192093,
+          "previousRenderMs": 5.100000023841858,
+          "beforeTickMs": 24,
+          "tickToDrawMs": 10.199999988079071,
+          "events": []
+        },
+        {
+          "t": 4798,
+          "gap": 34.5,
+          "previousRenderMs": 4.400000035762787,
+          "beforeTickMs": 27.099999964237213,
+          "tickToDrawMs": 3,
+          "events": []
+        },
+        {
+          "t": 4866,
+          "gap": 33.60000002384186,
+          "previousRenderMs": 5,
+          "beforeTickMs": 25.400000035762787,
+          "tickToDrawMs": 3.199999988079071,
+          "events": []
+        }
+      ],
+      "lastTimeMs": 5003,
+      "decor": 1027,
+      "ways": 245,
+      "lines": 26,
+      "buffer": [
+        1500,
+        844
+      ],
+      "firstTimeMs": 6,
+      "terrain": true,
+      "ratio": 1.5,
+      "firstMs": 1603,
+      "gapCount": 355,
+      "over25": 13,
+      "fps": 58.417943358934785,
+      "p95": 23.80000001192093,
+      "p99": 34.19999998807907,
+      "max": 39.30000001192093,
+      "over50": 0,
+      "programs": 64,
+      "invalidOperations": 0,
+      "errors": []
+    },
+    {
+      "run": 1,
+      "demo": "observer-maffliers",
+      "root": "/src",
+      "dpr": 2,
+      "width": 1000,
+      "height": 600,
+      "seconds": 5,
+      "startMs": 0,
+      "playButton": false,
+      "surveys": [
+        [
+          "observer-maffliers.decor.json",
+          200
+        ],
+        [
+          "playback.920187135f634e54acaa.json",
+          200
+        ],
+        [
+          "observer-maffliers.railways.json",
+          200
+        ]
+      ],
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+      "stalls": [
+        {
+          "t": 0,
+          "ms": 18,
+          "stack": [
+            "at gl.getProgramInfoLog",
+            "at onFirstUse",
+            "at WebGLProgram.getUniforms",
+            "at ready",
+            "at SceneRenderer.compileOffThread",
+            "at r.compileOffThread",
+            "at SceneRenderer.drawIfDirty",
+            "at http://127.0.0.1:51873/src/render3d/SceneRenderer.ts?t=1798048547949:5264:12"
+          ]
+        },
+        {
+          "t": 0,
+          "ms": 20,
+          "stack": [
+            "at gl.getProgramInfoLog",
+            "at onFirstUse",
+            "at WebGLProgram.getUniforms",
+            "at setProgram",
+            "at WebGLRenderer.renderBufferDirect",
+            "at renderObject",
+            "at renderObjects",
+            "at renderScene",
+            "at WebGLRenderer.render",
+            "at renderer.render"
+          ]
+        },
+        {
+          "t": 0,
+          "ms": 5,
+          "stack": [
+            "at gl.getProgramInfoLog",
+            "at onFirstUse",
+            "at WebGLProgram.getUniforms",
+            "at setProgram",
+            "at WebGLRenderer.renderBufferDirect",
+            "at renderObject",
+            "at renderObjects",
+            "at renderScene",
+            "at WebGLRenderer.render",
+            "at renderer.render"
+          ]
+        },
+        {
+          "t": 0,
+          "ms": 8,
+          "stack": [
+            "at gl.getProgramInfoLog",
+            "at onFirstUse",
+            "at WebGLProgram.getUniforms",
+            "at setProgram",
+            "at WebGLRenderer.renderBufferDirect",
+            "at renderObject",
+            "at renderObjects",
+            "at renderScene",
+            "at WebGLRenderer.render",
+            "at renderer.render"
+          ]
+        },
+        {
+          "t": 0,
+          "ms": 5,
+          "stack": [
+            "at gl.getProgramInfoLog",
+            "at onFirstUse",
+            "at WebGLProgram.getUniforms",
+            "at setProgram",
+            "at WebGLRenderer.renderBufferDirect",
+            "at renderObject",
+            "at renderObjects",
+            "at renderScene",
+            "at WebGLRenderer.render",
+            "at renderer.render"
+          ]
+        },
+        {
+          "t": 0,
+          "ms": 8,
+          "stack": [
+            "at gl.getProgramInfoLog",
+            "at onFirstUse",
+            "at WebGLProgram.getUniforms",
+            "at setProgram",
+            "at WebGLRenderer.renderBufferDirect",
+            "at renderObject",
+            "at renderObjects",
+            "at renderScene",
+            "at WebGLRenderer.render",
+            "at renderer.render"
+          ]
+        },
+        {
+          "t": 0,
+          "ms": 5,
+          "stack": [
+            "at gl.getProgramInfoLog",
+            "at onFirstUse",
+            "at WebGLProgram.getUniforms",
+            "at setProgram",
+            "at WebGLRenderer.renderBufferDirect",
+            "at renderObject",
+            "at renderObjects",
+            "at renderScene",
+            "at WebGLRenderer.render",
+            "at renderer.render"
+          ]
+        }
+      ],
+      "compiles": [
+        [
+          0,
+          101
+        ]
+      ],
+      "markerMs": 0,
+      "markerFrames": 0,
+      "readbacks": [],
+      "probeCopies": [
+        {
+          "t": 0,
+          "waitMs": 15.600000023841858,
+          "ms": 0.09999996423721313,
+          "drawsSinceRead": 0,
+          "retainedAtRead": 0,
+          "retainedAtCopy": 0,
+          "polls": 2,
+          "afterSignalMs": 0,
+          "measurementMs": 17.599999964237213,
+          "playing": false
+        },
+        {
+          "t": 0,
+          "waitMs": 11.699999988079071,
+          "ms": 0,
+          "drawsSinceRead": 0,
+          "retainedAtRead": 0,
+          "retainedAtCopy": 0,
+          "polls": 3,
+          "afterSignalMs": 0,
+          "measurementMs": 11.800000011920929,
+          "playing": false
+        },
+        {
+          "t": 0,
+          "waitMs": 15.900000035762787,
+          "ms": 0,
+          "drawsSinceRead": 0,
+          "retainedAtRead": 0,
+          "retainedAtCopy": 0,
+          "polls": 4,
+          "afterSignalMs": 0,
+          "measurementMs": 16,
+          "playing": false
+        },
+        {
+          "t": 142,
+          "waitMs": 14,
+          "ms": 0.10000002384185791,
+          "drawsSinceRead": 2,
+          "retainedAtRead": 1,
+          "retainedAtCopy": 2,
+          "polls": 2,
+          "afterSignalMs": 0,
+          "measurementMs": 14.199999988079071,
+          "playing": true
+        },
+        {
+          "t": 360,
+          "waitMs": 12.800000011920929,
+          "ms": 0.10000002384185791,
+          "drawsSinceRead": 2,
+          "retainedAtRead": 1,
+          "retainedAtCopy": 2,
+          "polls": 2,
+          "afterSignalMs": 0,
+          "measurementMs": 13,
+          "playing": true
+        },
+        {
+          "t": 580,
+          "waitMs": 14.5,
+          "ms": 0.10000002384185791,
+          "drawsSinceRead": 2,
+          "retainedAtRead": 1,
+          "retainedAtCopy": 2,
+          "polls": 2,
+          "afterSignalMs": 0,
+          "measurementMs": 14.600000023841858,
+          "playing": true
+        },
+        {
+          "t": 799,
+          "waitMs": 13.800000011920929,
+          "ms": 0,
+          "drawsSinceRead": 2,
+          "retainedAtRead": 0,
+          "retainedAtCopy": 2,
+          "polls": 2,
+          "afterSignalMs": 0,
+          "measurementMs": 13.900000035762787,
+          "playing": true
+        },
+        {
+          "t": 1017,
+          "waitMs": 12.800000011920929,
+          "ms": 0.09999996423721313,
+          "drawsSinceRead": 2,
+          "retainedAtRead": 1,
+          "retainedAtCopy": 2,
+          "polls": 2,
+          "afterSignalMs": 0,
+          "measurementMs": 13,
+          "playing": true
+        },
+        {
+          "t": 1235,
+          "waitMs": 14.100000023841858,
+          "ms": 0,
+          "drawsSinceRead": 2,
+          "retainedAtRead": 1,
+          "retainedAtCopy": 2,
+          "polls": 2,
+          "afterSignalMs": 0,
+          "measurementMs": 14.100000023841858,
+          "playing": true
+        },
+        {
+          "t": 1454,
+          "waitMs": 15.100000023841858,
+          "ms": 0,
+          "drawsSinceRead": 2,
+          "retainedAtRead": 0,
+          "retainedAtCopy": 2,
+          "polls": 2,
+          "afterSignalMs": 0,
+          "measurementMs": 15.199999988079071,
+          "playing": true
+        },
+        {
+          "t": 1673,
+          "waitMs": 16.399999976158142,
+          "ms": 0.10000002384185791,
+          "drawsSinceRead": 2,
+          "retainedAtRead": 0,
+          "retainedAtCopy": 2,
+          "polls": 3,
+          "afterSignalMs": 0,
+          "measurementMs": 16.600000023841858,
+          "playing": true
+        },
+        {
+          "t": 1892,
+          "waitMs": 18.099999964237213,
+          "ms": 0,
+          "drawsSinceRead": 2,
+          "retainedAtRead": 1,
+          "retainedAtCopy": 2,
+          "polls": 3,
+          "afterSignalMs": 0,
+          "measurementMs": 18.099999964237213,
+          "playing": true
+        },
+        {
+          "t": 2110,
+          "waitMs": 14.5,
+          "ms": 0,
+          "drawsSinceRead": 2,
+          "retainedAtRead": 0,
+          "retainedAtCopy": 2,
+          "polls": 3,
+          "afterSignalMs": 0,
+          "measurementMs": 14.5,
+          "playing": true
+        },
+        {
+          "t": 2329,
+          "waitMs": 14.799999952316284,
+          "ms": 0.10000002384185791,
+          "drawsSinceRead": 2,
+          "retainedAtRead": 0,
+          "retainedAtCopy": 2,
+          "polls": 3,
+          "afterSignalMs": 0,
+          "measurementMs": 14.899999976158142,
+          "playing": true
+        },
+        {
+          "t": 2548,
+          "waitMs": 14.599999964237213,
+          "ms": 0,
+          "drawsSinceRead": 2,
+          "retainedAtRead": 0,
+          "retainedAtCopy": 2,
+          "polls": 2,
+          "afterSignalMs": 0,
+          "measurementMs": 14.599999964237213,
+          "playing": true
+        },
+        {
+          "t": 2766,
+          "waitMs": 15.800000011920929,
+          "ms": 0,
+          "drawsSinceRead": 2,
+          "retainedAtRead": 1,
+          "retainedAtCopy": 2,
+          "polls": 3,
+          "afterSignalMs": 0,
+          "measurementMs": 15.800000011920929,
+          "playing": true
+        },
+        {
+          "t": 2985,
+          "waitMs": 14,
+          "ms": 0,
+          "drawsSinceRead": 2,
+          "retainedAtRead": 1,
+          "retainedAtCopy": 2,
+          "polls": 2,
+          "afterSignalMs": 0,
+          "measurementMs": 14.100000023841858,
+          "playing": true
+        },
+        {
+          "t": 3204,
+          "waitMs": 15,
+          "ms": 0,
+          "drawsSinceRead": 2,
+          "retainedAtRead": 0,
+          "retainedAtCopy": 2,
+          "polls": 3,
+          "afterSignalMs": 0,
+          "measurementMs": 15.099999964237213,
+          "playing": true
+        },
+        {
+          "t": 3422,
+          "waitMs": 14.5,
+          "ms": 0,
+          "drawsSinceRead": 2,
+          "retainedAtRead": 0,
+          "retainedAtCopy": 2,
+          "polls": 3,
+          "afterSignalMs": 0,
+          "measurementMs": 14.5,
+          "playing": true
+        },
+        {
+          "t": 3641,
+          "waitMs": 13.899999976158142,
+          "ms": 0,
+          "drawsSinceRead": 2,
+          "retainedAtRead": 1,
+          "retainedAtCopy": 2,
+          "polls": 2,
+          "afterSignalMs": 0,
+          "measurementMs": 13.899999976158142,
+          "playing": true
+        },
+        {
+          "t": 3859,
+          "waitMs": 14.799999952316284,
+          "ms": 0,
+          "drawsSinceRead": 2,
+          "retainedAtRead": 1,
+          "retainedAtCopy": 2,
+          "polls": 3,
+          "afterSignalMs": 0,
+          "measurementMs": 14.899999976158142,
+          "playing": true
+        },
+        {
+          "t": 4078,
+          "waitMs": 16,
+          "ms": 0,
+          "drawsSinceRead": 2,
+          "retainedAtRead": 1,
+          "retainedAtCopy": 2,
+          "polls": 3,
+          "afterSignalMs": 0,
+          "measurementMs": 16,
+          "playing": true
+        },
+        {
+          "t": 4297,
+          "waitMs": 15.399999976158142,
+          "ms": 0.10000002384185791,
+          "drawsSinceRead": 2,
+          "retainedAtRead": 1,
+          "retainedAtCopy": 2,
+          "polls": 2,
+          "afterSignalMs": 0,
+          "measurementMs": 15.600000023841858,
+          "playing": true
+        },
+        {
+          "t": 4556,
+          "waitMs": 61.30000001192093,
+          "ms": 0.09999996423721313,
+          "drawsSinceRead": 3,
+          "retainedAtRead": 2,
+          "retainedAtCopy": 3,
+          "polls": 9,
+          "afterSignalMs": 0,
+          "measurementMs": 61.39999997615814,
+          "playing": true
+        },
+        {
+          "t": 4788,
+          "waitMs": 64,
+          "ms": 0,
+          "drawsSinceRead": 4,
+          "retainedAtRead": 2,
+          "retainedAtCopy": 3,
+          "polls": 9,
+          "afterSignalMs": 0,
+          "measurementMs": 64,
+          "playing": true
+        },
+        {
+          "t": 5008,
+          "waitMs": 55.69999998807907,
+          "ms": 0,
+          "drawsSinceRead": 3,
+          "retainedAtRead": 2,
+          "retainedAtCopy": 3,
+          "polls": 8,
+          "afterSignalMs": 0.10000002384185791,
+          "measurementMs": 55.80000001192093,
+          "playing": true
+        }
+      ],
+      "changes": [],
+      "preparations": [],
+      "drawnMs": 1411,
+      "readyMs": 1412,
+      "playheadMs": 0,
+      "playMs": 1416.2000000476837,
+      "playCallMs": 2,
+      "playToAdvanceMs": 19.799999952316284,
+      "referencesShown": false,
+      "playToDrawMs": 19.799999952316284,
+      "intervals": [
+        {
+          "startMs": 0,
+          "frames": 356,
+          "maxMs": 41,
+          "over50": 0
+        },
+        {
+          "startMs": 5000,
+          "frames": 1,
+          "maxMs": 33,
+          "over50": 0
+        }
+      ],
+      "totals": {
+        "copy": {
+          "count": 25,
+          "totalMs": 0.8000000715255737,
+          "maxMs": 0.10000002384185791
+        }
+      },
+      "slowFrames": [
+        {
+          "t": 4310,
+          "gap": 35.69999998807907,
+          "previousRenderMs": 4.899999976158142,
+          "beforeTickMs": 9.800000011920929,
+          "tickToDrawMs": 21,
+          "events": [
+            {
+              "kind": "copy",
+              "ms": 0.10000002384185791,
+              "bytes": 48
+            }
+          ]
+        },
+        {
+          "t": 4571,
+          "gap": 35.39999997615814,
+          "previousRenderMs": 4.5,
+          "beforeTickMs": 27.099999964237213,
+          "tickToDrawMs": 3.800000011920929,
+          "events": [
+            {
+              "kind": "copy",
+              "ms": 0.09999996423721313,
+              "bytes": 48
+            }
+          ]
+        },
+        {
+          "t": 4735,
+          "gap": 40.60000002384186,
+          "previousRenderMs": 4.5,
+          "beforeTickMs": 26.100000023841858,
+          "tickToDrawMs": 10,
+          "events": []
+        },
+        {
+          "t": 4831,
+          "gap": 34.39999997615814,
+          "previousRenderMs": 4.099999964237213,
+          "beforeTickMs": 27,
+          "tickToDrawMs": 3.300000011920929,
+          "events": []
+        },
+        {
+          "t": 4899,
+          "gap": 34.5,
+          "previousRenderMs": 4.100000023841858,
+          "beforeTickMs": 26.899999976158142,
+          "tickToDrawMs": 3.5,
+          "events": []
+        },
+        {
+          "t": 4966,
+          "gap": 39.80000001192093,
+          "previousRenderMs": 4.199999988079071,
+          "beforeTickMs": 26.400000035762787,
+          "tickToDrawMs": 9.199999988079071,
+          "events": []
+        }
+      ],
+      "lastTimeMs": 5022,
+      "decor": 1027,
+      "ways": 245,
+      "lines": 26,
+      "buffer": [
+        1500,
+        844
+      ],
+      "firstTimeMs": 11,
+      "terrain": true,
+      "ratio": 1.5,
+      "firstMs": 1436,
+      "gapCount": 357,
+      "over25": 13,
+      "fps": 58.435499975333244,
+      "p95": 24.30000001192093,
+      "p99": 35.39999997615814,
+      "max": 40.60000002384186,
+      "over50": 0,
+      "programs": 64,
+      "invalidOperations": 0,
+      "errors": []
+    }
+  ]
+}
