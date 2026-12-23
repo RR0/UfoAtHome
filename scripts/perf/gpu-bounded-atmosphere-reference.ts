@@ -1,9 +1,11 @@
+import {pathWidth,directPathHeight} from '../../src/render3d/AerialVolume.js'
 import {CLOUD_FIELD_SCALE_M} from "../../src/engine/atmosphere/CloudField.js"
 import {DataTexture,FloatType,GLSL3,Matrix4,Mesh,NearestFilter,NoBlending,OrthographicCamera,PlaneGeometry,RawShaderMaterial,RGBAFormat,Scene,Vector2,Vector3,Vector4,WebGLRenderTarget,type Texture,type WebGLRenderer} from 'three'
 import {CLOUD_TRANSMISSION_BOUNDS} from '../../src/render3d/CloudTransmissionBounds.js'
 import type {CloudFieldBounds} from '../../src/render3d/CloudFieldBounds.js'
 import type {AtmospherePathSnapshot} from '../../src/engine/atmosphere/TemporalScattering.js'
 import type {ScatteringAccuracy} from '../../src/engine/atmosphere/BoundedScattering.js'
+import {AERIAL_SOURCE_BOUNDS_GLSL} from '../../src/render3d/AerialSourceBounds.js'
 import {GPU_BOUNDED_SCATTERING} from './gpu-bounded-scattering.js'
 import {aerialSampling,coherentAerialSampling} from './atmosphere-history-volume.js'
 
@@ -23,7 +25,8 @@ export class GpuBoundedAtmosphereReference {
   private readonly camera=new OrthographicCamera(-1,1,1,-1,0,1)
   private readonly geometry=new PlaneGeometry(2,2)
   private readonly material:RawShaderMaterial
-  constructor(maxSteps=8192,readonly signed=false,size=1,readonly signedSource=false,readonly depthBatch=false,readonly lazyAtlas=false,readonly globalCapacity=0){
+  constructor(maxSteps=8192,readonly signed=false,size=1,readonly signedSource=false,readonly depthBatch=false,readonly lazyAtlas=false,readonly globalCapacity=0,readonly manualNative=false){
+    if(manualNative&&lazyAtlas)throw Error('Manual native interpolation excludes the on-demand source control')
     if(![0,32,64,128,256].includes(globalCapacity))throw Error('Invalid diagnostic global capacity')
     if(!Number.isSafeInteger(size)||size<1||size>128)throw Error('Invalid diagnostic target size')
     if(depthBatch)this.output.textures.push(this.output.texture.clone())
@@ -33,7 +36,7 @@ export class GpuBoundedAtmosphereReference {
     this.material=new RawShaderMaterial({glslVersion:GLSL3,depthTest:false,depthWrite:false,blending:NoBlending,
       defines:{...(globalCapacity?{BS_GLOBAL_BUDGET:1,BS_GLOBAL_CAPACITY:globalCapacity}:{}),...(lazyAtlas?{BS_LAZY_ATLAS:1}:{}),...(depthBatch?{BS_DEPTH_BATCH:1}:{}),...(signed?{CLOUD_FIELD_SIGNED:1}:{}),...(signedSource?{BS_SIGNED_SOURCE:1}:{})},
       vertexShader:'in vec3 position;void main(){gl_Position=vec4(position.xy,0.,1.);}',
-      uniforms:{uDepthMode:{value:false},uDepth:{value:null},uRayFromClip:{value:new Matrix4()},uDepthViewport:{value:new Vector4()},uPixelOrigin:{value:new Vector2()},uUseAtlas:{value:false},uSourceLayer:{value:1},fogColor:{value:{volume:this.nodes,scale:1,replaced:new Vector4(0,0,0,120)}},uNodes:{value:this.nodes},uInputRay:{value:new Vector3()},cloudBoundsEven:{value:null},cloudBoundsOdd:{value:null},cloudBoundsMap:{value:null},cloudBoundsEye:{value:new Vector3()},cloudBoundsMapEye:{value:new Vector3()},cloudBoundsProjection:{value:new Vector3()},cloudBoundsThrough:{value:1},bsIntervalLimit:{value:16384},bsDomain:{value:new Vector2(signed?-1:0,1)},bsEyeHeight:{value:0},bsAtlasAltitude:{value:120},bsWeight:{value:1},bsAir:{value:new Vector3()},bsHaze:{value:new Vector3()},bsAbsolute:{value:new Vector3()},bsRelative:{value:0},uUseHistory:{value:false},uHistory:{value:new Vector3()},uHistoryError:{value:new Vector3()},uCurrentTolerance:{value:new Vector3()}},
+      uniforms:{asbAtlas:{value:this.nodes},uDepthMode:{value:false},uDepth:{value:null},uRayFromClip:{value:new Matrix4()},uDepthViewport:{value:new Vector4()},uPixelOrigin:{value:new Vector2()},uUseAtlas:{value:false},uSourceLayer:{value:1},fogColor:{value:{volume:this.nodes,scale:1,replaced:new Vector4(0,0,0,120)}},uNodes:{value:this.nodes},uInputRay:{value:new Vector3()},cloudBoundsEven:{value:null},cloudBoundsOdd:{value:null},cloudBoundsMap:{value:null},cloudBoundsEye:{value:new Vector3()},cloudBoundsMapEye:{value:new Vector3()},cloudBoundsProjection:{value:new Vector3()},cloudBoundsThrough:{value:1},bsIntervalLimit:{value:16384},bsDomain:{value:new Vector2(signed?-1:0,1)},bsEyeHeight:{value:0},bsAtlasAltitude:{value:120},bsWeight:{value:1},bsAir:{value:new Vector3()},bsHaze:{value:new Vector3()},bsAbsolute:{value:new Vector3()},bsRelative:{value:0},uUseHistory:{value:false},uHistory:{value:new Vector3()},uHistoryError:{value:new Vector3()},uCurrentTolerance:{value:new Vector3()}},
       fragmentShader:`precision highp float;precision highp int;
       uniform sampler2D uNodes,uDepth;uniform vec3 uInputRay;vec3 uRay;
       uniform bool uDepthMode;uniform mat4 uRayFromClip;uniform vec4 uDepthViewport;uniform vec2 uPixelOrigin;
@@ -41,6 +44,7 @@ export class GpuBoundedAtmosphereReference {
       struct Airlight{sampler2D volume;float scale;vec4 replaced;};uniform Airlight fogColor;
       ${aerialSampling}
       ${coherentAerialSampling}
+      ${manualNative?AERIAL_SOURCE_BOUNDS_GLSL:""}
       vec3 sourceNodes[25];uniform bool uUseHistory;uniform vec3 uHistory,uHistoryError,uCurrentTolerance;
       layout(location=0)out vec4 outValue;layout(location=1)out vec4 outError;layout(location=2)out vec4 outStats;
       #ifdef BS_DEPTH_BATCH
@@ -86,7 +90,10 @@ export class GpuBoundedAtmosphereReference {
       }
       if(uUseAtlas)prepareAerialPath(uRay,fract(atan(uRay.x,-uRay.z)*.15915494309189535));
       #ifndef BS_LAZY_ATLAS
-      for(int i=0;i<25;i++)sourceNodes[i]=uUseAtlas?aerialSlice(float(i),pathUv,uSourceLayer)*fogColor.scale:texelFetch(uNodes,ivec2(i,0),0).rgb;
+      ${manualNative?`vec2 sourceGrid=clamp(asbGrid(uRay),vec2(0.),vec2(asbDx-1,asbDy-1));
+      ivec2 sourceCell=min(ivec2(floor(sourceGrid)),ivec2(asbDx-2,asbDy-2));vec2 sourceFraction=sourceGrid-vec2(sourceCell);
+      for(int i=0;i<25;i++)sourceNodes[i]=asbSampleCell(i,int(uSourceLayer)-1,sourceCell,sourceFraction)*fogColor.scale;`:
+      "for(int i=0;i<25;i++)sourceNodes[i]=uUseAtlas?aerialSlice(float(i),pathUv,uSourceLayer)*fogColor.scale:texelFetch(uNodes,ivec2(i,0),0).rgb;"}
       #endif
       bsLength=length(uRay);bsRise=uRay.y;BsResult r=bsIntegrate();
       if(uUseHistory&&r.converged){
@@ -100,11 +107,18 @@ export class GpuBoundedAtmosphereReference {
       outValue=vec4(r.value,r.converged?1.:0.);outError=vec4(r.error,0.);outStats=vec4(float(r.steps),float(r.intervals),float(r.rejection),0.);}`})
     this.scene.add(new Mesh(this.geometry,this.material))
   }
+  private nativeAtlas(texture:Texture):boolean{
+    const image=texture.image
+    return texture.type===FloatType&&typeof image==='object'&&image!==null&&'width' in image&&'height' in image
+      &&image.width===pathWidth&&image.height===directPathHeight
+  }
   integrate(renderer:WebGLRenderer,snapshot:AtmospherePathSnapshot,hierarchy:CloudFieldBounds,map:Texture,accuracy:ScatteringAccuracy,history?:{value:readonly number[],errorBound:readonly number[],tolerance:readonly number[]},atlas?:{texture:Texture,scale:number,altitudeM:number,sourceLayer:1|2}){
     if((snapshot.grid.scaleM??CLOUD_FIELD_SCALE_M)!==CLOUD_FIELD_SCALE_M||hierarchy.signed!==this.signed||!hierarchy.matches(map)||snapshot.path.sourceNodes.length!==25||snapshot.grid.size!==97)throw Error('Mismatched GPU physical snapshot')
     if((snapshot.path.sourceMode!==undefined&&snapshot.path.sourceMode!=="clamped"&&snapshot.path.sourceMode!=="signed")||(snapshot.path.sourceMode==="signed")!==this.signedSource)throw Error('Mismatched GPU source mode')
     if(!Number.isSafeInteger(accuracy.maxIntervals)||accuracy.maxIntervals<1)throw Error('Invalid GPU interval limit')
+    if(this.manualNative&&!atlas)throw Error('Manual source mode requires a native atlas')
     if(this.lazyAtlas&&!atlas)throw Error('Lazy source mode requires a native atlas')
+    if(this.manualNative&&atlas&&!this.nativeAtlas(atlas.texture))throw Error('Manual source mode requires native Float32 atlas dimensions')
     const u=this.material.uniforms,p=snapshot.path,g=snapshot.grid
     u.bsIntervalLimit.value=this.globalCapacity?Math.min(accuracy.maxIntervals,this.globalCapacity):accuracy.maxIntervals
     if(history&&(![history.value,history.errorBound,history.tolerance].every(v=>v.length===3&&v.every(Number.isFinite))||!history.errorBound.every(v=>v>=0)||!history.tolerance.every(v=>v>0)))throw Error('Invalid GPU history')
@@ -114,7 +128,7 @@ export class GpuBoundedAtmosphereReference {
     if(atlas){
       if(!Number.isFinite(atlas.scale)||atlas.scale<0||atlas.altitudeM!==p.atlasAltitudeM||(atlas.sourceLayer!==1&&atlas.sourceLayer!==2))throw Error('Invalid direct-source atlas')
       u.uSourceLayer.value=atlas.sourceLayer
-      u.fogColor.value={volume:atlas.texture,scale:atlas.scale,replaced:new Vector4(0,0,0,atlas.altitudeM)}
+      u.asbAtlas.value=atlas.texture;u.fogColor.value={volume:atlas.texture,scale:atlas.scale,replaced:new Vector4(0,0,0,atlas.altitudeM)}
     }else{
       for(let i=0;i<25;i++)this.nodeData.set([...p.sourceNodes[i],1],i*4)
       this.nodes.needsUpdate=true
@@ -139,6 +153,7 @@ export class GpuBoundedAtmosphereReference {
     hierarchy:CloudFieldBounds,map:Texture,accuracy:ScatteringAccuracy):void{
     if(!this.depthBatch)throw Error('Depth batch requires a diagnostic ray attachment')
     const {width,height,viewport,origin,atlas}=input
+    if(this.manualNative&&!this.nativeAtlas(atlas.texture))throw Error('Manual source mode requires native Float32 atlas dimensions')
     if(![width,height,...viewport.toArray(),...origin.toArray()].every(Number.isSafeInteger)||width<1||height<1||width>128||height>128
       ||viewport.x<0||viewport.y<0||viewport.z<1||viewport.w<1||origin.x<viewport.x||origin.y<viewport.y
       ||origin.x+width>viewport.x+viewport.z||origin.y+height>viewport.y+viewport.w)throw Error('Invalid diagnostic depth window')
@@ -152,7 +167,7 @@ export class GpuBoundedAtmosphereReference {
     const u=this.material.uniforms
     u.uDepthMode.value=true;u.uUseAtlas.value=true;u.uUseHistory.value=false
     u.uDepth.value=input.depth;u.uRayFromClip.value=input.rayFromClip.clone();u.uDepthViewport.value.copy(viewport);u.uPixelOrigin.value.copy(origin)
-    u.uSourceLayer.value=atlas.sourceLayer;u.fogColor.value={volume:atlas.texture,scale:atlas.scale,replaced:new Vector4(0,0,0,atlas.altitudeM)}
+    u.uSourceLayer.value=atlas.sourceLayer;u.asbAtlas.value=atlas.texture;u.fogColor.value={volume:atlas.texture,scale:atlas.scale,replaced:new Vector4(0,0,0,atlas.altitudeM)}
     u.cloudBoundsEven.value=hierarchy.even;u.cloudBoundsOdd.value=hierarchy.odd;u.cloudBoundsMap.value=map
     u.cloudBoundsEye.value.copy(input.eye);u.cloudBoundsMapEye.value.copy(input.mapEye);u.cloudBoundsProjection.value.copy(input.projection);u.cloudBoundsThrough.value=input.through
     u.bsEyeHeight.value=input.eye.y;u.bsAtlasAltitude.value=atlas.altitudeM;u.bsWeight.value=input.sourceWeight

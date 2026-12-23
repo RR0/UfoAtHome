@@ -5030,3 +5030,80 @@ build are checked alongside the GPU fixtures. Raw probes, timings and rejection
 controls are retained in [the results](experiments/aerial-global-budget-summary.json).
 Native camera-cache production, bounded observer/cloud-shift reuse, immutable
 field epochs and full enabled-scene quality/startup/performance gates remain open.
+
+
+### Continuous native source bounds for neighbouring rays
+
+`src/render3d/AerialSourceBounds.ts` supplies optional GLSL enclosures for each of
+the 25 native direct Sun/Moon source knots over a continuous ray-direction box.
+The signed, unexposed RGB texels retain their native irradiance multipliers.
+Bounding bilinear cell gradients bounds the entire declared angular rectangle;
+the meridian's actual endpoint difference is included explicitly, so duplicated
+meridian texels need not be bit-identical. No independent direct-source RGB clamp
+is introduced. Source-knot bounds still need propagation through distance
+parameterization, optical depth and the spatial cloud transmission before they
+can authorize a cached path integral.
+
+This provider defines **explicit bilinear interpolation** via `texelFetch`.
+It assumes no accuracy for hardware linear filtering. `manualNative` on the GPU
+reference uses exactly that explicit source model for its fresh solve. Enclosure generation fails closed for
+wide or polar domains, coordinates outside their box, non-finite texels, invalid
+alpha and incorrect atlas dimensions. The raw sampling primitive expects validated
+native tiles; source readiness and epoch ownership remain the caller's duty. Boxes must cover at most
+1.99 angular cells per axis; very small/large distances are excluded to keep
+metric scaling in a normal Float32 domain; scaled norms avoid overflow or
+underflow of component squares. A rejected enclosure
+requires a fresh path, never a zero correction. The real-arithmetic cell-gradient
+bound is analytical; projection/trigonometric/Float32 margins are engineering
+allowances validated on the stated backend, not a universal GPU proof.
+
+`SOURCE_BUNDLE=1 SOURCE_BUNDLE_TIMING=1 node scripts/perf/native-aerial-sources.mjs`
+checks 40 direction/domain cases across nine native lighting states, including
+low Sun, night, negative RGB and both celestial directions. The validation checks
+1,336,500 GPU RGB samples, 276,750 independent CPU bilinear rectangle extrema and
+8,352 independent geometric projections. Extrema enumeration covers every cell
+intersected by a rectangle, including both sides of the wrap; these are continuous
+domain checks, not confidence inferred from sparse samples. A separate signed
+synthetic texture crosses zero and has a deliberately discontinuous meridian.
+Nearest filtering on that texture also checks that the helper relies on explicit
+interpolation. NaN, infinity, invalid alpha and wrong-sized atlas controls each
+reject all 2,000 source-node domains with no usable partial bound.
+
+The warm GPU enclosure probe is 50 × 40 fragments (two sources × 25 knots × 40
+input boxes, of which 30 boxes are admissible). Thirty samples after six warmups
+give pose medians between 0.1100 and 0.1571 ms. The raw per-pose timings are retained;
+this is not a full-camera workload, startup cost, allocation measurement or FPS
+gain. The helper itself owns no GPU allocation and performs no CPU readbacks;
+all readbacks and the synthetic textures belong to the verifier.
+
+`BATCH_MANUAL_SOURCE=1 BATCH_GLOBAL=256 BATCH_CHECK=1 NATIVE_SOURCES=1 GPU_CHECK=1
+SIGNED_SOURCE=1 BATCH_TIMING=1` compares hardware-filtered and explicit-bilinear
+fresh integration on the same three cloud windows and actual rays. Both pass the
+independent dense-reference checks, with largest observed error/enclosure ratio
+0.216. Two alternating 30-pair measurements compare the same 32 rays and global work
+capacity, with cell coordinates prepared once for all 25 source knots.
+Hardware/explicit medians are 2.315/2.316, 4.772/4.849, 2.505/2.447 ms, then
+2.426/2.452, 4.781/4.930, 3.290/3.357 ms. The harder window retains about 1.6–3.1%
+overhead in this standalone control. It remains a diagnostic, not a per-fragment
+activation candidate; the eventual producer can consume the source values already
+emitted alongside their bounds rather than resampling them. No whole-frame
+nonregression claim follows from these probes. The clamped historical reference mode also
+passes. This does not establish hardware/explicit equivalence for every lighting
+condition or prove an enabled-scene image/performance improvement.
+
+A diagnostic readback race initially returned a zero-filled atlas while Three's
+asynchronous table sharing held a pixel-pack buffer. The fixture now unbinds that
+buffer before each synchronous/MRT read, following the renderer's existing
+`PixelRead.now` convention. This changes validation reliability, not the live
+renderer. [Raw results](experiments/aerial-source-bounds-summary.json) retain the
+native enclosures, seam/fault controls and fresh-integration pairs. The ordinary
+renderer imports none of this new helper; no default shader, scene effect,
+resolution or draw path is changed. Full native camera-cache production and
+bounded observer/cloud-shift reuse, followed by enabled-scene image, startup and
+performance gates, remain required before activation.
+
+Validation also passes 44 targeted unit tests, the atmosphere diagnostic TypeScript
+project and the production build (8.57 s). The build emits the same 349 hashed
+JavaScript asset names as the preceding checkpoint; the helper is unimported by
+the live renderer. This verifies the absence of an ordinary-renderer code change,
+not completion of the native cache or its enabled-scene acceptance gates.

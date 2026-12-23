@@ -1,6 +1,7 @@
 // Native lazy direct-source atlas versus independent diagnostic shader; readbacks only for validation.
 import assert from 'node:assert/strict'
 import {createRequire} from 'node:module'
+if(process.env.SOURCE_BUNDLE_TIMING==='1'&&process.env.SOURCE_BUNDLE!=='1')throw Error('SOURCE_BUNDLE_TIMING requires SOURCE_BUNDLE=1')
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright')
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH})
 try{
@@ -9,13 +10,16 @@ try{
  page.on('console',m=>{if(m.type()==='error'||m.text().includes('GL_INVALID')){errors.push(m.text());console.error(m.text())}})
  await page.route('**/native-source-harness',r=>r.fulfill({contentType:'text/html',body:'<body></body>'}))
  await page.goto((process.env.PROFILE_ORIGIN||'http://127.0.0.1:5173')+'/native-source-harness')
- const result=await page.evaluate(async()=>{
+ const result=await page.evaluate(async({sourceBundle,sourceBundleTiming})=>{
   const T=await import('/scripts/perf/render-test-three.mjs')
   const {AtmosphereTables}=await import('/src/render3d/AtmosphereTables.ts')
   const {AtmosphereProfile}=await import('/src/engine/atmosphere/AtmosphereProfile.ts')
   const reference=await import('/scripts/perf/atmosphere-history-volume.ts')
   const native=await import('/src/render3d/AerialVolume.ts')
   const r=new T.WebGLRenderer(),gl=r.getContext(),tables=new AtmosphereTables(r),check=(v,m)=>{if(!v)throw Error(m)}
+  // Same isolation as PixelRead.now, including MRT attachments in this fixture:
+  // the tables' asynchronous sharing can leave a pack buffer bound until its fence.
+  const read=(...args)=>{gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);r.readRenderTargetPixels(...args)}
   tables.setMedium(new AtmosphereProfile({aerosolOpticalDepth:.14}));tables.advance(1000)
   tables.renderSkyViews(120,90,-60);await tables.readSkyView('sun')
   check(gl.getError()===gl.NO_ERROR,'WebGL initialization error')
@@ -62,15 +66,16 @@ try{
     vec3 ray=distance*vec3(sin(azimuth*6.283185307179586)*cos(elevation),sin(elevation),-cos(azimuth*6.283185307179586)*cos(elevation));
     current=vec4(aerialPath(ray,azimuth),1.);legacy=vec4(legacyAerialPath(ray,azimuth),1.);raw=vec4(aerialPathSource(ray,azimuth),1.);
    }`});
+  const bundleRows=[],bundleVerify=sourceBundle?(await import('/scripts/perf/verify-aerial-source-bundles.mjs')).verifyAerialSourceBundles:undefined
   const rows=[];let previous,checks=0,negative=0
   for(const [altitude,sun,moon,sunScale=1,moonScale=.000002] of [[120,90,-60],[120,.2,20],[1500,-6,35],[120,-18,35,0,.000002],[120,-18,-25],[120,-6,-25],[120,90,35],[10000,-6,35],[120,-18,-25,0,0]]){
    tables.renderSkyViews(altitude,sun,moon);const total=tables.aerialTexture(20,33,sunScale,moonScale),rt=total.renderTarget
    check(gl.getError()===gl.NO_ERROR,'WebGL total error')
    if(previous)check(!tables.isAerialDirectCurrent(previous),'Old direct epoch remained current')
-   const before=new Float32Array(rt.width*rt.height*4);r.readRenderTargetPixels(rt,0,0,rt.width,rt.height,before)
+   const before=new Float32Array(rt.width*rt.height*4);read(rt,0,0,rt.width,rt.height,before)
    let negativeTotalComponents=0,totalMinimum=Infinity;
    for(let i=0;i<before.length;i++){
-    check(Number.isFinite(before[i])&&(i%4!==3||before[i]===1),'Invalid total atlas at '+i);
+    check(Number.isFinite(before[i])&&(i%4!==3||before[i]===1),JSON.stringify({message:'Invalid total atlas',i,altitude,sun,moon,rgba:Array.from(before.slice(0,4)),contextLost:gl.isContextLost()}));
     if(i%4!==3){if(before[i]<0)negativeTotalComponents++;totalMinimum=Math.min(totalMinimum,before[i])}
    }
    const wall=performance.now(),source=tables.aerialDirectSources(),firstCallMs=performance.now()-wall
@@ -78,12 +83,13 @@ try{
    check(source&&tables.isAerialDirectCurrent(source),'Native direct source missing')
    check(source.altitudeM===altitude&&source.sunScale===sunScale&&source.moonScale===moonScale,'Wrong native source units/parameters')
    check(tables.aerialDirectSources()===source,'Unchanged source rebuilt')
-   const actual=new Float32Array(target.width*target.height*4);r.readRenderTargetPixels(source.texture.renderTarget,0,0,target.width,target.height,actual)
+   const actual=new Float32Array(target.width*target.height*4);read(source.texture.renderTarget,0,0,target.width,target.height,actual)
    r.setRenderTarget(target);r.render(scene,camera)
-   const expected=new Float32Array(actual.length);r.readRenderTargetPixels(target,0,0,target.width,target.height,expected)
+   const expected=new Float32Array(actual.length);read(target,0,0,target.width,target.height,expected)
    for(let i=0;i<actual.length;i++){check(Number.isFinite(actual[i])&&actual[i]===expected[i]&&(i%4!==3||actual[i]===1),'Native source differs from independent shader at '+i);if(actual[i]<0)negative++;checks++}
+   if(bundleVerify)bundleRows.push({altitude,sun,moon,sunScale,moonScale,...await bundleVerify(T,r,source,actual,sourceBundleTiming)})
    scene.children[0].material=multipleMaterial;r.setRenderTarget(multipleTarget);r.render(scene,camera);scene.children[0].material=material;
-   const multiple=new Float32Array(before.length);r.readRenderTargetPixels(multipleTarget,0,0,multipleTarget.width,multipleTarget.height,multiple);
+   const multiple=new Float32Array(before.length);read(multipleTarget,0,0,multipleTarget.width,multipleTarget.height,multiple);
    let decompositionChecks=0,maximumDecompositionBudgetRatio=0;
    for(let i=0;i<before.length;i++){
     check(Number.isFinite(multiple[i])&&(i%4!==3||multiple[i]===1),'Invalid multiple atlas at '+i);
@@ -98,10 +104,10 @@ try{
    }
    sampleMaterial.uniforms.fogColor.value.volume=total;sampleMaterial.uniforms.fogColor.value.replaced.w=altitude;
    scene.children[0].material=sampleMaterial;r.setRenderTarget(sampleTarget);r.render(scene,camera);scene.children[0].material=material;
-   const sampled=Array.from({length:3},()=>new Float32Array(513*4));for(let i=0;i<3;i++)r.readRenderTargetPixels(sampleTarget,0,0,513,1,sampled[i],0,i);
+   const sampled=Array.from({length:3},()=>new Float32Array(513*4));for(let i=0;i<3;i++)read(sampleTarget,0,0,513,1,sampled[i],0,i);
    check(sampled[0].every((v,i)=>Number.isFinite(v)&&v===sampled[1][i]&&(i%4!==3||v===1)),'Raw helper changed native path result');
    check(sampled[2].every(Number.isFinite),'Nonfinite raw native path');
-   const after=new Float32Array(before.length);r.readRenderTargetPixels(rt,0,0,rt.width,rt.height,after)
+   const after=new Float32Array(before.length);read(rt,0,0,rt.width,rt.height,after)
    check(after.every((v,i)=>v===before[i]),'Direct request modified total atlas')
    const u=material.uniforms.uSunMoon.value;check(u.x===source.sunAzimuthRad&&u.y===source.moonAzimuthRad&&u.z===source.sunScale&&u.w===source.moonScale,'Direct request modified native illumination')
    let negativeRawPathSamples=0;
@@ -111,6 +117,28 @@ try{
   const extension=gl.getExtension('EXT_disjoint_timer_query_webgl2');check(extension,'GPU timer unavailable')
   const timings=[]
   tables.renderSkyViews(120,35,20)
+  let bundleSeamStress;const bundleFaults=[]
+  if(bundleVerify){
+   // Deliberately discontinuous meridian, signed RGB and NearestFilter: this
+   // checks explicit interpolation/seam handling, not a physical sky claim.
+   const values=new Float32Array(native.pathWidth*native.directPathHeight*4)
+   for(let y=0;y<native.directPathHeight;y++)for(let x=0;x<native.pathWidth;x++){
+    const index=(y*native.pathWidth+x)*4,v=((x%193)-10.6666666666667)*.02+((y%145)-72)*.001
+    values.set([v,-v,v*.5,1],index)
+   }
+   const texture=new T.DataTexture(values,native.pathWidth,native.directPathHeight,T.RGBAFormat,T.FloatType)
+   texture.minFilter=texture.magFilter=T.NearestFilter;texture.needsUpdate=true
+   try{
+    bundleSeamStress=await bundleVerify(T,r,{texture},values)
+    for(const mode of ['invalid-alpha','nan-source','infinite-source']){
+     for(let i=0;i<values.length;i+=4){values[i]=mode==='nan-source'?NaN:mode==='infinite-source'?Infinity:1;values[i+3]=mode==='invalid-alpha'?0:1}
+     texture.needsUpdate=true
+     bundleFaults.push({mode,...await bundleVerify(T,r,{texture},values,false,false)})
+    }
+   }finally{texture.dispose()}
+   const wrong=new T.DataTexture(new Float32Array([1,-1,.5,1]),1,1,T.RGBAFormat,T.FloatType);wrong.needsUpdate=true
+   try{bundleFaults.push({mode:'wrong-atlas-size',...await bundleVerify(T,r,{texture:wrong},new Float32Array(4),false,false)})}finally{wrong.dispose()}
+  }
   for(let round=0;round<36;round++){
    tables.aerialTexture(20,33,1+round*.000001,.000002)
    const pair={},variants=[['native',()=>tables.aerialDirectSources()],['reference',()=>{r.setRenderTarget(target);r.render(scene,camera)}]]
@@ -150,7 +178,7 @@ try{
   check(gl.getError()===gl.NO_ERROR,'WebGL error '+gl.getError())
   const bytes=target.width*target.height*16
   tables.dispose();material.dispose();sampleMaterial.dispose();sampleTarget.dispose();multipleMaterial.dispose();multipleTarget.dispose();geometry.dispose();target.dispose();r.dispose()
-  return {checks,negativeRawComponents:negative,bytes,rows,timings,samplingTimings}
- })
+  return {bundleRows:sourceBundle?bundleRows:undefined,bundleSeamStress,bundleFaults:sourceBundle?bundleFaults:undefined,checks,negativeRawComponents:negative,bytes,rows,timings,samplingTimings}
+ },{sourceBundle:process.env.SOURCE_BUNDLE==='1',sourceBundleTiming:process.env.SOURCE_BUNDLE_TIMING==='1'})
  assert.deepEqual(errors,[]);console.log(JSON.stringify({...result,errors}))
 }finally{await browser.close()}

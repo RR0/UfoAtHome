@@ -1,5 +1,6 @@
 // Actual engine cloud map, Float32 MSAA depth and direct-radiance LUT; diagnostic readbacks only.
 import assert from 'node:assert/strict'
+if(process.env.BATCH_MANUAL_SOURCE==='1'&&!Number(process.env.BATCH_GLOBAL||0))throw Error('BATCH_MANUAL_SOURCE requires BATCH_GLOBAL')
 if(process.env.BATCH_GLOBAL&&process.env.BATCH_CHECK!=='1')throw Error('BATCH_GLOBAL requires BATCH_CHECK=1')
 if(process.env.BATCH_TIMING==='1'&&process.env.BATCH_CHECK!=='1')throw Error('BATCH_TIMING requires BATCH_CHECK=1')
 if(process.env.BATCH_CHECK==='1'&&(process.env.NATIVE_SOURCES!=='1'||process.env.GPU_CHECK!=='1'))throw Error('BATCH_CHECK requires NATIVE_SOURCES=1 GPU_CHECK=1')
@@ -18,7 +19,7 @@ try{
  page.on('console',m=>{if(m.type()==='error'||m.text().includes('GL_INVALID')){errors.push(m.text());console.error(m.text())}})
  await page.route('**/atmosphere-tile-physical-harness',r=>r.fulfill({contentType:'text/html',body:'<body></body>'}))
  await page.goto((process.env.PROFILE_ORIGIN||'http://127.0.0.1:5173')+'/atmosphere-tile-physical-harness')
- const result=await page.evaluate(async({variation,globalRegularity,gpuCheck,gpuTiming,spatialCheck,gpuSharedCheck,sharedTiming,sharedProgressive,sharedFullTransmission,sharedRevalidate,sharedScalarRanges,sharedBatchTiming,stripWidth,nativeSources,signedSource,batchCheck,batchTiming,globalCapacity})=>{
+ const result=await page.evaluate(async({variation,globalRegularity,gpuCheck,gpuTiming,spatialCheck,gpuSharedCheck,sharedTiming,sharedProgressive,sharedFullTransmission,sharedRevalidate,sharedScalarRanges,sharedBatchTiming,stripWidth,nativeSources,signedSource,batchCheck,batchTiming,globalCapacity,manualSource})=>{
   await import('/@vite/env')
   const T=await import('/scripts/perf/render-test-three.mjs')
   const {SceneRenderer}=await import('/src/render3d/SceneRenderer.ts')
@@ -30,8 +31,8 @@ try{
   const {CloudFieldBounds,decodeCloudBounds}=await import('/src/render3d/CloudFieldBounds.ts')
   const {AtmosphereTileBounds}=await import('/scripts/perf/atmosphere-tile-bounds.ts')
   const {GpuBoundedAtmosphereReference}=await import('/scripts/perf/gpu-bounded-atmosphere-reference.ts')
-  const batch=batchCheck?new GpuBoundedAtmosphereReference(8192,false,1,signedSource,true):undefined,batchRows=[]
-  const comparisonBatch=batchCheck?new GpuBoundedAtmosphereReference(8192,false,1,signedSource,true,!globalCapacity,globalCapacity):undefined
+  const batch=batchCheck?new GpuBoundedAtmosphereReference(8192,false,1,signedSource,true,false,manualSource?globalCapacity:0):undefined,batchRows=[]
+  const comparisonBatch=batchCheck?new GpuBoundedAtmosphereReference(8192,false,1,signedSource,true,!globalCapacity,globalCapacity,manualSource):undefined
   const gpu=gpuCheck?new GpuBoundedAtmosphereReference(8192,false,gpuTiming?32:1,signedSource):undefined
   const {BoundedAtmosphereReference}=await import('/scripts/perf/bounded-atmosphere-reference.ts')
   const trial=await import('/scripts/perf/atmosphere-history-volume.ts'),original=await import('/src/render3d/AerialVolume.ts')
@@ -213,7 +214,7 @@ try{
         if(round>=6)timings.push(pair)
       }
     }
-    batchRows.push({north,width:32,height:1,distinctRays:true,comparisonKind:globalCapacity?"global-error-budget":"on-demand-atlas",globalCapacity,rejectedAt32,converged:32,probes,timings})
+    batchRows.push({north,width:32,height:1,distinctRays:true,comparisonKind:manualSource?"explicit-bilinear-native-source":globalCapacity?"global-error-budget":"on-demand-atlas",globalCapacity,rejectedAt32,converged:32,probes,timings})
    }
    if(spatialCheck){
     const {reuseSharedScattering,sharedSourceVariation}=await import('/scripts/perf/shared-scattering-reference.ts')
@@ -385,7 +386,7 @@ try{
   sharedGpu?.dispose();sharedFresh?.dispose();sharedProbeFresh?.dispose();sharedDifference?.dispose();sharedDelta?.dispose();gpu?.dispose();hierarchy.dispose();tiles.dispose();target.dispose();copyTarget.dispose();copy.dispose();quad.geometry.dispose();card.material.dispose();card.geometry.dispose();host.dispose()
   batch?.dispose();comparisonBatch?.dispose()
   return {batchRows:batchCheck?batchRows:undefined,variation,globalRegularity,signedSource,nativeSources,depthType,samples,rows,sharedGuardChecks:gpuSharedCheck?sharedGuardChecks:undefined,spatialRows:spatialCheck?spatialRows:undefined,sharedTimings:sharedTiming?sharedTimings:undefined,gpuTiming:gpuTiming?{width:32,height:32,repeatedRay:true,samples:gpuTimes}:undefined}
- },{variation:process.env.LOCAL_VARIATION!=='0',globalRegularity:process.env.GLOBAL_REGULARITY||'',gpuCheck:process.env.GPU_CHECK==='1',gpuTiming:process.env.GPU_TIMING==='1',spatialCheck:process.env.SPATIAL_CHECK==='1',gpuSharedCheck:process.env.GPU_SHARED_CHECK==='1',sharedTiming:process.env.SHARED_TIMING==='1',sharedProgressive:process.env.SHARED_PROGRESSIVE==='1',sharedFullTransmission:process.env.SHARED_FULL_TRANSMISSION==='1',sharedRevalidate:process.env.SHARED_REVALIDATE==='1',sharedScalarRanges:process.env.SHARED_SCALAR_RANGES==='1',sharedBatchTiming:process.env.SHARED_BATCH_TIMING==='1',stripWidth,nativeSources:process.env.NATIVE_SOURCES==='1',signedSource:process.env.SIGNED_SOURCE==='1',batchCheck:process.env.BATCH_CHECK==='1',batchTiming:process.env.BATCH_TIMING==='1',globalCapacity:Number(process.env.BATCH_GLOBAL||0)})
+ },{variation:process.env.LOCAL_VARIATION!=='0',globalRegularity:process.env.GLOBAL_REGULARITY||'',gpuCheck:process.env.GPU_CHECK==='1',gpuTiming:process.env.GPU_TIMING==='1',spatialCheck:process.env.SPATIAL_CHECK==='1',gpuSharedCheck:process.env.GPU_SHARED_CHECK==='1',sharedTiming:process.env.SHARED_TIMING==='1',sharedProgressive:process.env.SHARED_PROGRESSIVE==='1',sharedFullTransmission:process.env.SHARED_FULL_TRANSMISSION==='1',sharedRevalidate:process.env.SHARED_REVALIDATE==='1',sharedScalarRanges:process.env.SHARED_SCALAR_RANGES==='1',sharedBatchTiming:process.env.SHARED_BATCH_TIMING==='1',stripWidth,nativeSources:process.env.NATIVE_SOURCES==='1',signedSource:process.env.SIGNED_SOURCE==='1',batchCheck:process.env.BATCH_CHECK==='1',batchTiming:process.env.BATCH_TIMING==='1',globalCapacity:Number(process.env.BATCH_GLOBAL||0),manualSource:process.env.BATCH_MANUAL_SOURCE==='1'})
  assert.deepEqual(errors,[])
  console.log(JSON.stringify({...result,errors}))
 }finally{await browser.close()}

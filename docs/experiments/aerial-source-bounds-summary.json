@@ -1,0 +1,5465 @@
+{
+  "scope": "Optional native source-knot direction bounds and an explicit-bilinear source control. Not a complete path-integral/observer/cloud-history certificate; not enabled in playback.",
+  "backend": "Chrome 161.0.8219.4 / Apple M3 Pro / ANGLE Metal",
+  "nativeBounds": [
+    {
+      "altitude": 120,
+      "sun": 90,
+      "moon": -60,
+      "sunScale": 1,
+      "moonScale": 2e-06,
+      "gpuProbe": {
+        "width": 50,
+        "height": 40,
+        "repeatSamples": 1,
+        "timingsMs": [
+          0.0875,
+          0.092958,
+          0.087874,
+          0.157208,
+          0.156374,
+          0.12375,
+          0.154874,
+          0.146583,
+          0.595124,
+          0.150875,
+          0.146666,
+          0.179208,
+          0.17025,
+          0.156291,
+          0.16225,
+          0.159999,
+          0.157,
+          0.966,
+          0.331333,
+          0.158374,
+          0.153916,
+          0.244958,
+          0.148166,
+          0.149541,
+          0.261666,
+          0.159291,
+          0.157124,
+          0.457749,
+          0.187416,
+          0.148374
+        ]
+      },
+      "rows": [
+        {
+          "name": "direction-0-0",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-0--5",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-0-35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-0.0001-0",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-0.0001--5",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-0.0001-35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-359.9999-0",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-359.9999--5",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-359.9999-35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-20-0",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-20--5",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-20-35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-180-0",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-180--5",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-180-35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-270-0",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-270--5",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-270-35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "steep--75",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "steep--35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "steep-60",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "steep-75",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "steep-89",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "narrow-near-pole",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "wide-near-pole",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "tiny-elevation",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "sun-forward-near-horizon",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "moon-forward",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "zero-ray",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "underflow-ray",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "overflow-ray",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "centre-outside-box",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "larger-box",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "nearby",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "singleton",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "too-wide",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "vertical-axis",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "near-pole",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "invalid-order",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "nonfinite",
+          "acceptedNodes": 0
+        }
+      ],
+      "checkedSamples": 148500,
+      "continuousChecks": 30750,
+      "geometryChecks": 928,
+      "maximumRatio": 0.9996728742919758,
+      "negativeSamples": 0,
+      "rejected": 500,
+      "model": "Explicit bilinear interpolation of signed native Float32 texels, not hardware-filter precision"
+    },
+    {
+      "altitude": 120,
+      "sun": 0.2,
+      "moon": 20,
+      "sunScale": 1,
+      "moonScale": 2e-06,
+      "gpuProbe": {
+        "width": 50,
+        "height": 40,
+        "repeatSamples": 1,
+        "timingsMs": [
+          0.103333,
+          0.108333,
+          0.101916,
+          0.11,
+          0.108624,
+          0.108833,
+          0.108458,
+          0.102624,
+          0.106,
+          0.106458,
+          0.119208,
+          0.119375,
+          0.10975,
+          0.112666,
+          0.124374,
+          0.125374,
+          0.10775,
+          0.122249,
+          0.113124,
+          0.109916,
+          0.114291,
+          0.104208,
+          0.1165,
+          0.116333,
+          0.108291,
+          0.1035,
+          0.1175,
+          0.11875,
+          0.124,
+          0.120666
+        ]
+      },
+      "rows": [
+        {
+          "name": "direction-0-0",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-0--5",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-0-35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-0.0001-0",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-0.0001--5",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-0.0001-35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-359.9999-0",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-359.9999--5",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-359.9999-35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-20-0",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-20--5",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-20-35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-180-0",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-180--5",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-180-35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-270-0",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-270--5",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-270-35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "steep--75",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "steep--35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "steep-60",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "steep-75",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "steep-89",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "narrow-near-pole",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "wide-near-pole",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "tiny-elevation",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "sun-forward-near-horizon",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "moon-forward",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "zero-ray",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "underflow-ray",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "overflow-ray",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "centre-outside-box",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "larger-box",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "nearby",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "singleton",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "too-wide",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "vertical-axis",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "near-pole",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "invalid-order",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "nonfinite",
+          "acceptedNodes": 0
+        }
+      ],
+      "checkedSamples": 148500,
+      "continuousChecks": 30750,
+      "geometryChecks": 928,
+      "maximumRatio": 0.9995511471099304,
+      "negativeSamples": 16467,
+      "rejected": 500,
+      "model": "Explicit bilinear interpolation of signed native Float32 texels, not hardware-filter precision"
+    },
+    {
+      "altitude": 1500,
+      "sun": -6,
+      "moon": 35,
+      "sunScale": 1,
+      "moonScale": 2e-06,
+      "gpuProbe": {
+        "width": 50,
+        "height": 40,
+        "repeatSamples": 1,
+        "timingsMs": [
+          0.0625,
+          0.057625,
+          0.06325,
+          0.105625,
+          0.1075,
+          0.123,
+          0.109624,
+          0.112166,
+          0.111499,
+          0.106874,
+          0.110791,
+          0.123,
+          0.109083,
+          0.108624,
+          0.109416,
+          0.249875,
+          0.110624,
+          0.115375,
+          0.112541,
+          0.110416,
+          0.119,
+          0.111625,
+          0.117041,
+          0.113125,
+          0.107916,
+          0.602875,
+          0.111875,
+          0.292916,
+          0.152416,
+          0.113083
+        ]
+      },
+      "rows": [
+        {
+          "name": "direction-0-0",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-0--5",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-0-35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-0.0001-0",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-0.0001--5",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-0.0001-35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-359.9999-0",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-359.9999--5",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-359.9999-35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-20-0",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-20--5",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-20-35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-180-0",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-180--5",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-180-35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-270-0",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-270--5",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-270-35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "steep--75",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "steep--35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "steep-60",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "steep-75",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "steep-89",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "narrow-near-pole",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "wide-near-pole",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "tiny-elevation",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "sun-forward-near-horizon",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "moon-forward",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "zero-ray",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "underflow-ray",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "overflow-ray",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "centre-outside-box",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "larger-box",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "nearby",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "singleton",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "too-wide",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "vertical-axis",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "near-pole",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "invalid-order",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "nonfinite",
+          "acceptedNodes": 0
+        }
+      ],
+      "checkedSamples": 148500,
+      "continuousChecks": 30750,
+      "geometryChecks": 928,
+      "maximumRatio": 0.9997944163794736,
+      "negativeSamples": 1584,
+      "rejected": 500,
+      "model": "Explicit bilinear interpolation of signed native Float32 texels, not hardware-filter precision"
+    },
+    {
+      "altitude": 120,
+      "sun": -18,
+      "moon": 35,
+      "sunScale": 0,
+      "moonScale": 2e-06,
+      "gpuProbe": {
+        "width": 50,
+        "height": 40,
+        "repeatSamples": 1,
+        "timingsMs": [
+          0.177583,
+          0.109874,
+          0.7645,
+          0.133166,
+          0.110875,
+          0.106666,
+          0.659124,
+          0.120999,
+          0.10975,
+          0.112124,
+          0.112791,
+          0.12,
+          0.796875,
+          0.108833,
+          0.112208,
+          0.416333,
+          0.110624,
+          0.111416,
+          0.281999,
+          0.112583,
+          0.113124,
+          0.113333,
+          0.110124,
+          0.124583,
+          0.110916,
+          0.104,
+          0.126249,
+          0.120625,
+          0.109083,
+          0.125249
+        ]
+      },
+      "rows": [
+        {
+          "name": "direction-0-0",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-0--5",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-0-35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-0.0001-0",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-0.0001--5",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-0.0001-35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-359.9999-0",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-359.9999--5",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-359.9999-35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-20-0",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-20--5",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-20-35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-180-0",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-180--5",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-180-35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-270-0",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-270--5",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-270-35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "steep--75",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "steep--35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "steep-60",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "steep-75",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "steep-89",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "narrow-near-pole",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "wide-near-pole",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "tiny-elevation",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "sun-forward-near-horizon",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "moon-forward",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "zero-ray",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "underflow-ray",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "overflow-ray",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "centre-outside-box",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "larger-box",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "nearby",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "singleton",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "too-wide",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "vertical-axis",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "near-pole",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "invalid-order",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "nonfinite",
+          "acceptedNodes": 0
+        }
+      ],
+      "checkedSamples": 148500,
+      "continuousChecks": 30750,
+      "geometryChecks": 928,
+      "maximumRatio": 0.9940626696251055,
+      "negativeSamples": 0,
+      "rejected": 500,
+      "model": "Explicit bilinear interpolation of signed native Float32 texels, not hardware-filter precision"
+    },
+    {
+      "altitude": 120,
+      "sun": -18,
+      "moon": -25,
+      "sunScale": 1,
+      "moonScale": 2e-06,
+      "gpuProbe": {
+        "width": 50,
+        "height": 40,
+        "repeatSamples": 1,
+        "timingsMs": [
+          0.045583,
+          0.062624,
+          0.05425,
+          0.0585,
+          0.064374,
+          0.065375,
+          0.063749,
+          0.108249,
+          0.072249,
+          0.120708,
+          0.112625,
+          0.108083,
+          0.107208,
+          0.106999,
+          0.117749,
+          0.119166,
+          0.118458,
+          0.113916,
+          0.104416,
+          0.17125,
+          0.114041,
+          0.200416,
+          0.649249,
+          0.103791,
+          0.1235,
+          0.131499,
+          0.106875,
+          0.111875,
+          0.383875,
+          0.119958
+        ]
+      },
+      "rows": [
+        {
+          "name": "direction-0-0",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-0--5",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-0-35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-0.0001-0",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-0.0001--5",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-0.0001-35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-359.9999-0",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-359.9999--5",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-359.9999-35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-20-0",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-20--5",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-20-35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-180-0",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-180--5",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-180-35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-270-0",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-270--5",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-270-35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "steep--75",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "steep--35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "steep-60",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "steep-75",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "steep-89",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "narrow-near-pole",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "wide-near-pole",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "tiny-elevation",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "sun-forward-near-horizon",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "moon-forward",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "zero-ray",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "underflow-ray",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "overflow-ray",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "centre-outside-box",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "larger-box",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "nearby",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "singleton",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "too-wide",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "vertical-axis",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "near-pole",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "invalid-order",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "nonfinite",
+          "acceptedNodes": 0
+        }
+      ],
+      "checkedSamples": 148500,
+      "continuousChecks": 30750,
+      "geometryChecks": 928,
+      "maximumRatio": 0,
+      "negativeSamples": 0,
+      "rejected": 500,
+      "model": "Explicit bilinear interpolation of signed native Float32 texels, not hardware-filter precision"
+    },
+    {
+      "altitude": 120,
+      "sun": -6,
+      "moon": -25,
+      "sunScale": 1,
+      "moonScale": 2e-06,
+      "gpuProbe": {
+        "width": 50,
+        "height": 40,
+        "repeatSamples": 1,
+        "timingsMs": [
+          0.112083,
+          0.113458,
+          0.10875,
+          0.105666,
+          0.1705,
+          0.640666,
+          0.119583,
+          0.107874,
+          0.127666,
+          0.111125,
+          0.18425,
+          0.105791,
+          0.106499,
+          0.196625,
+          0.21525,
+          0.111249,
+          0.107083,
+          0.116541,
+          0.107874,
+          0.1935,
+          0.112041,
+          0.111125,
+          0.112125,
+          0.107125,
+          0.110416,
+          0.111125,
+          0.113749,
+          0.66825,
+          0.107541,
+          0.114625
+        ]
+      },
+      "rows": [
+        {
+          "name": "direction-0-0",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-0--5",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-0-35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-0.0001-0",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-0.0001--5",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-0.0001-35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-359.9999-0",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-359.9999--5",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-359.9999-35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-20-0",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-20--5",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-20-35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-180-0",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-180--5",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-180-35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-270-0",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-270--5",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-270-35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "steep--75",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "steep--35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "steep-60",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "steep-75",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "steep-89",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "narrow-near-pole",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "wide-near-pole",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "tiny-elevation",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "sun-forward-near-horizon",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "moon-forward",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "zero-ray",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "underflow-ray",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "overflow-ray",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "centre-outside-box",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "larger-box",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "nearby",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "singleton",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "too-wide",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "vertical-axis",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "near-pole",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "invalid-order",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "nonfinite",
+          "acceptedNodes": 0
+        }
+      ],
+      "checkedSamples": 148500,
+      "continuousChecks": 30750,
+      "geometryChecks": 928,
+      "maximumRatio": 0.9998070519928941,
+      "negativeSamples": 1485,
+      "rejected": 500,
+      "model": "Explicit bilinear interpolation of signed native Float32 texels, not hardware-filter precision"
+    },
+    {
+      "altitude": 120,
+      "sun": 90,
+      "moon": 35,
+      "sunScale": 1,
+      "moonScale": 2e-06,
+      "gpuProbe": {
+        "width": 50,
+        "height": 40,
+        "repeatSamples": 1,
+        "timingsMs": [
+          0.106166,
+          0.109208,
+          0.108291,
+          0.11575,
+          0.114708,
+          0.112166,
+          0.105249,
+          0.103208,
+          0.111208,
+          0.117208,
+          0.116541,
+          0.106749,
+          0.102958,
+          0.112749,
+          0.110999,
+          0.107166,
+          0.118666,
+          0.112375,
+          0.109624,
+          0.104875,
+          0.112249,
+          0.112958,
+          0.107416,
+          0.113166,
+          0.117374,
+          0.107083,
+          0.104541,
+          0.168041,
+          0.11,
+          0.106041
+        ]
+      },
+      "rows": [
+        {
+          "name": "direction-0-0",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-0--5",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-0-35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-0.0001-0",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-0.0001--5",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-0.0001-35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-359.9999-0",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-359.9999--5",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-359.9999-35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-20-0",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-20--5",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-20-35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-180-0",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-180--5",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-180-35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-270-0",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-270--5",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-270-35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "steep--75",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "steep--35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "steep-60",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "steep-75",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "steep-89",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "narrow-near-pole",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "wide-near-pole",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "tiny-elevation",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "sun-forward-near-horizon",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "moon-forward",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "zero-ray",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "underflow-ray",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "overflow-ray",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "centre-outside-box",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "larger-box",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "nearby",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "singleton",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "too-wide",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "vertical-axis",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "near-pole",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "invalid-order",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "nonfinite",
+          "acceptedNodes": 0
+        }
+      ],
+      "checkedSamples": 148500,
+      "continuousChecks": 30750,
+      "geometryChecks": 928,
+      "maximumRatio": 0.9996720667212706,
+      "negativeSamples": 0,
+      "rejected": 500,
+      "model": "Explicit bilinear interpolation of signed native Float32 texels, not hardware-filter precision"
+    },
+    {
+      "altitude": 10000,
+      "sun": -6,
+      "moon": 35,
+      "sunScale": 1,
+      "moonScale": 2e-06,
+      "gpuProbe": {
+        "width": 50,
+        "height": 40,
+        "repeatSamples": 1,
+        "timingsMs": [
+          0.111666,
+          0.104374,
+          0.113541,
+          0.120541,
+          0.111749,
+          0.167375,
+          0.114124,
+          0.170583,
+          0.106208,
+          0.111541,
+          0.108708,
+          0.119958,
+          0.110333,
+          0.113541,
+          0.120333,
+          0.120041,
+          0.111083,
+          0.11725,
+          0.111625,
+          0.11775,
+          0.11425,
+          0.118875,
+          0.114916,
+          0.113833,
+          0.1095,
+          0.11475,
+          0.116666,
+          0.103,
+          0.115291,
+          0.112583
+        ]
+      },
+      "rows": [
+        {
+          "name": "direction-0-0",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-0--5",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-0-35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-0.0001-0",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-0.0001--5",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-0.0001-35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-359.9999-0",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-359.9999--5",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-359.9999-35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-20-0",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-20--5",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-20-35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-180-0",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-180--5",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-180-35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-270-0",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-270--5",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-270-35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "steep--75",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "steep--35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "steep-60",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "steep-75",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "steep-89",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "narrow-near-pole",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "wide-near-pole",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "tiny-elevation",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "sun-forward-near-horizon",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "moon-forward",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "zero-ray",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "underflow-ray",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "overflow-ray",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "centre-outside-box",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "larger-box",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "nearby",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "singleton",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "too-wide",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "vertical-axis",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "near-pole",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "invalid-order",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "nonfinite",
+          "acceptedNodes": 0
+        }
+      ],
+      "checkedSamples": 148500,
+      "continuousChecks": 30750,
+      "geometryChecks": 928,
+      "maximumRatio": 0.9997525055163448,
+      "negativeSamples": 1221,
+      "rejected": 500,
+      "model": "Explicit bilinear interpolation of signed native Float32 texels, not hardware-filter precision"
+    },
+    {
+      "altitude": 120,
+      "sun": -18,
+      "moon": -25,
+      "sunScale": 0,
+      "moonScale": 0,
+      "gpuProbe": {
+        "width": 50,
+        "height": 40,
+        "repeatSamples": 1,
+        "timingsMs": [
+          0.84275,
+          0.105999,
+          0.117999,
+          0.170083,
+          0.106333,
+          0.113583,
+          0.1185,
+          0.855708,
+          0.11625,
+          0.113125,
+          0.1075,
+          0.110208,
+          0.112749,
+          0.118083,
+          0.107041,
+          0.110124,
+          0.911916,
+          0.126124,
+          0.115791,
+          0.141666,
+          0.128041,
+          0.248583,
+          0.112666,
+          0.113041,
+          0.118124,
+          0.10575,
+          0.125041,
+          0.118416,
+          0.113499,
+          0.112708
+        ]
+      },
+      "rows": [
+        {
+          "name": "direction-0-0",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-0--5",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-0-35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-0.0001-0",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-0.0001--5",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-0.0001-35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-359.9999-0",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-359.9999--5",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-359.9999-35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-20-0",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-20--5",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-20-35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-180-0",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-180--5",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-180-35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-270-0",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-270--5",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "direction-270-35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "steep--75",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "steep--35",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "steep-60",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "steep-75",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "steep-89",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "narrow-near-pole",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "wide-near-pole",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "tiny-elevation",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "sun-forward-near-horizon",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "moon-forward",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "zero-ray",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "underflow-ray",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "overflow-ray",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "centre-outside-box",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "larger-box",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "nearby",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "singleton",
+          "acceptedNodes": 50
+        },
+        {
+          "name": "too-wide",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "vertical-axis",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "near-pole",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "invalid-order",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "nonfinite",
+          "acceptedNodes": 0
+        }
+      ],
+      "checkedSamples": 148500,
+      "continuousChecks": 30750,
+      "geometryChecks": 928,
+      "maximumRatio": 0,
+      "negativeSamples": 0,
+      "rejected": 500,
+      "model": "Explicit bilinear interpolation of signed native Float32 texels, not hardware-filter precision"
+    }
+  ],
+  "syntheticSignedSeam": {
+    "rows": [
+      {
+        "name": "direction-0-0",
+        "acceptedNodes": 50
+      },
+      {
+        "name": "direction-0--5",
+        "acceptedNodes": 50
+      },
+      {
+        "name": "direction-0-35",
+        "acceptedNodes": 50
+      },
+      {
+        "name": "direction-0.0001-0",
+        "acceptedNodes": 50
+      },
+      {
+        "name": "direction-0.0001--5",
+        "acceptedNodes": 50
+      },
+      {
+        "name": "direction-0.0001-35",
+        "acceptedNodes": 50
+      },
+      {
+        "name": "direction-359.9999-0",
+        "acceptedNodes": 50
+      },
+      {
+        "name": "direction-359.9999--5",
+        "acceptedNodes": 50
+      },
+      {
+        "name": "direction-359.9999-35",
+        "acceptedNodes": 50
+      },
+      {
+        "name": "direction-20-0",
+        "acceptedNodes": 50
+      },
+      {
+        "name": "direction-20--5",
+        "acceptedNodes": 50
+      },
+      {
+        "name": "direction-20-35",
+        "acceptedNodes": 50
+      },
+      {
+        "name": "direction-180-0",
+        "acceptedNodes": 50
+      },
+      {
+        "name": "direction-180--5",
+        "acceptedNodes": 50
+      },
+      {
+        "name": "direction-180-35",
+        "acceptedNodes": 50
+      },
+      {
+        "name": "direction-270-0",
+        "acceptedNodes": 50
+      },
+      {
+        "name": "direction-270--5",
+        "acceptedNodes": 50
+      },
+      {
+        "name": "direction-270-35",
+        "acceptedNodes": 50
+      },
+      {
+        "name": "steep--75",
+        "acceptedNodes": 50
+      },
+      {
+        "name": "steep--35",
+        "acceptedNodes": 50
+      },
+      {
+        "name": "steep-60",
+        "acceptedNodes": 50
+      },
+      {
+        "name": "steep-75",
+        "acceptedNodes": 50
+      },
+      {
+        "name": "steep-89",
+        "acceptedNodes": 50
+      },
+      {
+        "name": "narrow-near-pole",
+        "acceptedNodes": 50
+      },
+      {
+        "name": "wide-near-pole",
+        "acceptedNodes": 0
+      },
+      {
+        "name": "tiny-elevation",
+        "acceptedNodes": 50
+      },
+      {
+        "name": "sun-forward-near-horizon",
+        "acceptedNodes": 50
+      },
+      {
+        "name": "moon-forward",
+        "acceptedNodes": 50
+      },
+      {
+        "name": "zero-ray",
+        "acceptedNodes": 0
+      },
+      {
+        "name": "underflow-ray",
+        "acceptedNodes": 0
+      },
+      {
+        "name": "overflow-ray",
+        "acceptedNodes": 0
+      },
+      {
+        "name": "centre-outside-box",
+        "acceptedNodes": 0
+      },
+      {
+        "name": "larger-box",
+        "acceptedNodes": 50
+      },
+      {
+        "name": "nearby",
+        "acceptedNodes": 50
+      },
+      {
+        "name": "singleton",
+        "acceptedNodes": 50
+      },
+      {
+        "name": "too-wide",
+        "acceptedNodes": 0
+      },
+      {
+        "name": "vertical-axis",
+        "acceptedNodes": 0
+      },
+      {
+        "name": "near-pole",
+        "acceptedNodes": 0
+      },
+      {
+        "name": "invalid-order",
+        "acceptedNodes": 0
+      },
+      {
+        "name": "nonfinite",
+        "acceptedNodes": 0
+      }
+    ],
+    "checkedSamples": 148500,
+    "continuousChecks": 30750,
+    "geometryChecks": 928,
+    "maximumRatio": 0.9999757493253398,
+    "negativeSamples": 61250,
+    "rejected": 500,
+    "model": "Explicit bilinear interpolation of signed native Float32 texels, not hardware-filter precision"
+  },
+  "invalidAtlasControls": [
+    {
+      "mode": "invalid-alpha",
+      "rows": [
+        {
+          "name": "direction-0-0",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-0--5",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-0-35",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-0.0001-0",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-0.0001--5",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-0.0001-35",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-359.9999-0",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-359.9999--5",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-359.9999-35",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-20-0",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-20--5",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-20-35",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-180-0",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-180--5",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-180-35",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-270-0",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-270--5",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-270-35",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "steep--75",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "steep--35",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "steep-60",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "steep-75",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "steep-89",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "narrow-near-pole",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "wide-near-pole",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "tiny-elevation",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "sun-forward-near-horizon",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "moon-forward",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "zero-ray",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "underflow-ray",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "overflow-ray",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "centre-outside-box",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "larger-box",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "nearby",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "singleton",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "too-wide",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "vertical-axis",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "near-pole",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "invalid-order",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "nonfinite",
+          "acceptedNodes": 0
+        }
+      ],
+      "checkedSamples": 0,
+      "continuousChecks": 0,
+      "geometryChecks": 0,
+      "maximumRatio": 0,
+      "negativeSamples": 0,
+      "rejected": 2000,
+      "model": "Explicit bilinear interpolation of signed native Float32 texels, not hardware-filter precision"
+    },
+    {
+      "mode": "nan-source",
+      "rows": [
+        {
+          "name": "direction-0-0",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-0--5",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-0-35",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-0.0001-0",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-0.0001--5",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-0.0001-35",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-359.9999-0",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-359.9999--5",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-359.9999-35",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-20-0",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-20--5",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-20-35",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-180-0",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-180--5",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-180-35",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-270-0",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-270--5",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-270-35",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "steep--75",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "steep--35",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "steep-60",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "steep-75",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "steep-89",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "narrow-near-pole",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "wide-near-pole",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "tiny-elevation",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "sun-forward-near-horizon",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "moon-forward",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "zero-ray",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "underflow-ray",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "overflow-ray",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "centre-outside-box",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "larger-box",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "nearby",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "singleton",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "too-wide",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "vertical-axis",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "near-pole",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "invalid-order",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "nonfinite",
+          "acceptedNodes": 0
+        }
+      ],
+      "checkedSamples": 0,
+      "continuousChecks": 0,
+      "geometryChecks": 0,
+      "maximumRatio": 0,
+      "negativeSamples": 0,
+      "rejected": 2000,
+      "model": "Explicit bilinear interpolation of signed native Float32 texels, not hardware-filter precision"
+    },
+    {
+      "mode": "infinite-source",
+      "rows": [
+        {
+          "name": "direction-0-0",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-0--5",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-0-35",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-0.0001-0",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-0.0001--5",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-0.0001-35",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-359.9999-0",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-359.9999--5",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-359.9999-35",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-20-0",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-20--5",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-20-35",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-180-0",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-180--5",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-180-35",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-270-0",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-270--5",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-270-35",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "steep--75",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "steep--35",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "steep-60",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "steep-75",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "steep-89",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "narrow-near-pole",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "wide-near-pole",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "tiny-elevation",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "sun-forward-near-horizon",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "moon-forward",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "zero-ray",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "underflow-ray",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "overflow-ray",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "centre-outside-box",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "larger-box",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "nearby",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "singleton",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "too-wide",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "vertical-axis",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "near-pole",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "invalid-order",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "nonfinite",
+          "acceptedNodes": 0
+        }
+      ],
+      "checkedSamples": 0,
+      "continuousChecks": 0,
+      "geometryChecks": 0,
+      "maximumRatio": 0,
+      "negativeSamples": 0,
+      "rejected": 2000,
+      "model": "Explicit bilinear interpolation of signed native Float32 texels, not hardware-filter precision"
+    },
+    {
+      "mode": "wrong-atlas-size",
+      "rows": [
+        {
+          "name": "direction-0-0",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-0--5",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-0-35",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-0.0001-0",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-0.0001--5",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-0.0001-35",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-359.9999-0",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-359.9999--5",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-359.9999-35",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-20-0",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-20--5",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-20-35",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-180-0",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-180--5",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-180-35",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-270-0",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-270--5",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "direction-270-35",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "steep--75",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "steep--35",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "steep-60",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "steep-75",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "steep-89",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "narrow-near-pole",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "wide-near-pole",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "tiny-elevation",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "sun-forward-near-horizon",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "moon-forward",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "zero-ray",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "underflow-ray",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "overflow-ray",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "centre-outside-box",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "larger-box",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "nearby",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "singleton",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "too-wide",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "vertical-axis",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "near-pole",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "invalid-order",
+          "acceptedNodes": 0
+        },
+        {
+          "name": "nonfinite",
+          "acceptedNodes": 0
+        }
+      ],
+      "checkedSamples": 0,
+      "continuousChecks": 0,
+      "geometryChecks": 0,
+      "maximumRatio": 0,
+      "negativeSamples": 0,
+      "rejected": 2000,
+      "model": "Explicit bilinear interpolation of signed native Float32 texels, not hardware-filter precision"
+    }
+  ],
+  "nativeDirectAtlasChecks": 50373000,
+  "nativeCompositionRows": [
+    {
+      "altitude": 120,
+      "sun": 90,
+      "moon": -60,
+      "negativeRawPathSamples": 0,
+      "revision": 1,
+      "firstCallMs": 3.399999976158142,
+      "sunScale": 1,
+      "moonScale": 2e-06,
+      "negativeTotalComponents": 0,
+      "totalMinimum": 9215.3037109375,
+      "decompositionChecks": 2098875,
+      "maximumDecompositionBudgetRatio": 0.027723599277107658,
+      "nativePathChecks": 2052
+    },
+    {
+      "altitude": 120,
+      "sun": 0.2,
+      "moon": 20,
+      "negativeRawPathSamples": 0,
+      "revision": 2,
+      "firstCallMs": 0.19999998807907104,
+      "sunScale": 1,
+      "moonScale": 2e-06,
+      "negativeTotalComponents": 0,
+      "totalMinimum": 151.3565673828125,
+      "decompositionChecks": 2098875,
+      "maximumDecompositionBudgetRatio": 0.07438380100837973,
+      "nativePathChecks": 2052
+    },
+    {
+      "altitude": 1500,
+      "sun": -6,
+      "moon": 35,
+      "negativeRawPathSamples": 0,
+      "revision": 3,
+      "firstCallMs": 0.19999998807907104,
+      "sunScale": 1,
+      "moonScale": 2e-06,
+      "negativeTotalComponents": 0,
+      "totalMinimum": 0.9824914932250977,
+      "decompositionChecks": 2098875,
+      "maximumDecompositionBudgetRatio": 0.0647350479492224,
+      "nativePathChecks": 2052
+    },
+    {
+      "altitude": 120,
+      "sun": -18,
+      "moon": 35,
+      "negativeRawPathSamples": 0,
+      "revision": 4,
+      "firstCallMs": 0.19999998807907104,
+      "sunScale": 0,
+      "moonScale": 2e-06,
+      "negativeTotalComponents": 0,
+      "totalMinimum": 0.011767284013330936,
+      "decompositionChecks": 2098875,
+      "maximumDecompositionBudgetRatio": 0.0691133319808271,
+      "nativePathChecks": 2052
+    },
+    {
+      "altitude": 120,
+      "sun": -18,
+      "moon": -25,
+      "negativeRawPathSamples": 3,
+      "revision": 5,
+      "firstCallMs": 0.09999996423721313,
+      "sunScale": 1,
+      "moonScale": 2e-06,
+      "negativeTotalComponents": 23932,
+      "totalMinimum": -5.93974469609293e-08,
+      "decompositionChecks": 2098875,
+      "maximumDecompositionBudgetRatio": 0,
+      "nativePathChecks": 2052
+    },
+    {
+      "altitude": 120,
+      "sun": -6,
+      "moon": -25,
+      "negativeRawPathSamples": 0,
+      "revision": 6,
+      "firstCallMs": 0.10000002384185791,
+      "sunScale": 1,
+      "moonScale": 2e-06,
+      "negativeTotalComponents": 0,
+      "totalMinimum": 0.7623982429504395,
+      "decompositionChecks": 2098875,
+      "maximumDecompositionBudgetRatio": 0.04953819163955827,
+      "nativePathChecks": 2052
+    },
+    {
+      "altitude": 120,
+      "sun": 90,
+      "moon": 35,
+      "negativeRawPathSamples": 0,
+      "revision": 7,
+      "firstCallMs": 0.09999996423721313,
+      "sunScale": 1,
+      "moonScale": 2e-06,
+      "negativeTotalComponents": 0,
+      "totalMinimum": 9215.3154296875,
+      "decompositionChecks": 2098875,
+      "maximumDecompositionBudgetRatio": 0.04914455878020858,
+      "nativePathChecks": 2052
+    },
+    {
+      "altitude": 10000,
+      "sun": -6,
+      "moon": 35,
+      "negativeRawPathSamples": 0,
+      "revision": 8,
+      "firstCallMs": 0,
+      "sunScale": 1,
+      "moonScale": 2e-06,
+      "negativeTotalComponents": 0,
+      "totalMinimum": 0.772824227809906,
+      "decompositionChecks": 2098875,
+      "maximumDecompositionBudgetRatio": 0.06398144474421555,
+      "nativePathChecks": 2052
+    },
+    {
+      "altitude": 120,
+      "sun": -18,
+      "moon": -25,
+      "negativeRawPathSamples": 0,
+      "revision": 9,
+      "firstCallMs": 0.09999996423721313,
+      "sunScale": 0,
+      "moonScale": 0,
+      "negativeTotalComponents": 0,
+      "totalMinimum": 0,
+      "decompositionChecks": 2098875,
+      "maximumDecompositionBudgetRatio": 0,
+      "nativePathChecks": 2052
+    }
+  ],
+  "manualSignedBatches": [
+    [
+      {
+        "north": 0,
+        "width": 32,
+        "height": 1,
+        "distinctRays": true,
+        "comparisonKind": "explicit-bilinear-native-source",
+        "globalCapacity": 256,
+        "rejectedAt32": 32,
+        "converged": 32,
+        "probes": [
+          {
+            "x": 0,
+            "actualRay": [
+              -6.351101398468018,
+              0.33426550030708313,
+              -1600
+            ],
+            "rayExact": false,
+            "value": [
+              0.10231098532676697,
+              0.1279793232679367,
+              0.1877598613500595
+            ],
+            "errorBound": [
+              5.9213007261860184e-06,
+              7.427340733556775e-06,
+              1.1000742233591154e-05
+            ],
+            "dense": [
+              0.10231217681077158,
+              0.12798080316956698,
+              0.18776205771642546
+            ],
+            "delta": [
+              8.044051535982533e-12,
+              1.0119044491219142e-11,
+              1.5026979660603956e-11
+            ],
+            "scalarValue": [
+              0.10231111943721771,
+              0.12797947227954865,
+              0.18776008486747742
+            ],
+            "intervals": 85,
+            "alternativeIntervals": 85,
+            "comparisonValue": [
+              0.1023109033703804,
+              0.12797921895980835,
+              0.18775971233844757
+            ],
+            "comparisonErrorBound": [
+              5.921020601817872e-06,
+              7.4279168984503485e-06,
+              1.0999347068718635e-05
+            ],
+            "comparisonRay": [
+              -6.351101398468018,
+              0.33426550030708313,
+              -1600
+            ],
+            "comparisonDense": [
+              0.10231217681077158,
+              0.12798080316956698,
+              0.18776205771642546
+            ],
+            "comparisonDelta": [
+              8.044051535982533e-12,
+              1.0119044491219142e-11,
+              1.5026979660603956e-11
+            ]
+          },
+          {
+            "x": 10,
+            "actualRay": [
+              0.3342449367046356,
+              0.33426550030708313,
+              -1600
+            ],
+            "rayExact": false,
+            "value": [
+              0.10230916738510132,
+              0.12797702848911285,
+              0.1877565234899521
+            ],
+            "errorBound": [
+              5.907274498895276e-06,
+              7.419855592161184e-06,
+              1.1010182788595557e-05
+            ],
+            "dense": [
+              0.10231022096238435,
+              0.12797835147886577,
+              0.1877584453435297
+            ],
+            "delta": [
+              8.046313615395206e-12,
+              1.0117573445711514e-11,
+              1.502442614764732e-11
+            ],
+            "scalarValue": [
+              0.10230916738510132,
+              0.12797699868679047,
+              0.1877564936876297
+            ],
+            "intervals": 88,
+            "alternativeIntervals": 88,
+            "comparisonValue": [
+              0.10230907797813416,
+              0.1279769241809845,
+              0.18775637447834015
+            ],
+            "comparisonErrorBound": [
+              5.907393642701209e-06,
+              7.419156645482872e-06,
+              1.101047109841602e-05
+            ],
+            "comparisonRay": [
+              0.3342449367046356,
+              0.33426550030708313,
+              -1600
+            ],
+            "comparisonDense": [
+              0.10231022096238435,
+              0.12797835147886577,
+              0.1877584453435297
+            ],
+            "comparisonDelta": [
+              8.046313615395206e-12,
+              1.0117573445711514e-11,
+              1.502442614764732e-11
+            ]
+          },
+          {
+            "x": 20,
+            "actualRay": [
+              7.019681453704834,
+              0.33426550030708313,
+              -1600
+            ],
+            "rayExact": false,
+            "value": [
+              0.10231151431798935,
+              0.12797997891902924,
+              0.1877608597278595
+            ],
+            "errorBound": [
+              5.91430944041349e-06,
+              7.428606295434292e-06,
+              1.1023881597793661e-05
+            ],
+            "dense": [
+              0.10231257423030131,
+              0.12798130131720933,
+              0.18776279171784832
+            ],
+            "delta": [
+              8.04330213544091e-12,
+              1.0118544890858061e-11,
+              1.5024148591891162e-11
+            ],
+            "scalarValue": [
+              0.10231150686740875,
+              0.12797996401786804,
+              0.1877608597278595
+            ],
+            "intervals": 88,
+            "alternativeIntervals": 88,
+            "comparisonValue": [
+              0.10231143236160278,
+              0.12797987461090088,
+              0.18776069581508636
+            ],
+            "comparisonErrorBound": [
+              5.9157650866836775e-06,
+              7.4285135269747116e-06,
+              1.1023820661648642e-05
+            ],
+            "comparisonRay": [
+              7.019681453704834,
+              0.33426550030708313,
+              -1600
+            ],
+            "comparisonDense": [
+              0.10231257423030131,
+              0.12798130131720933,
+              0.18776279171784832
+            ],
+            "comparisonDelta": [
+              8.04330213544091e-12,
+              1.0118544890858061e-11,
+              1.5024148591891162e-11
+            ]
+          }
+        ],
+        "timings": [
+          {
+            "prepared": 2.496,
+            "comparison": 2.672249
+          },
+          {
+            "comparison": 2.855041,
+            "prepared": 2.919249
+          },
+          {
+            "prepared": 2.628541,
+            "comparison": 2.658208
+          },
+          {
+            "comparison": 2.419749,
+            "prepared": 2.393458
+          },
+          {
+            "prepared": 2.468041,
+            "comparison": 2.537499
+          },
+          {
+            "comparison": 2.318708,
+            "prepared": 2.894041
+          },
+          {
+            "prepared": 2.26375,
+            "comparison": 2.299416
+          },
+          {
+            "comparison": 2.303083,
+            "prepared": 2.347625
+          },
+          {
+            "prepared": 2.268124,
+            "comparison": 2.304875
+          },
+          {
+            "comparison": 2.472958,
+            "prepared": 2.267125
+          },
+          {
+            "prepared": 2.25775,
+            "comparison": 2.298624
+          },
+          {
+            "comparison": 2.303,
+            "prepared": 2.269999
+          },
+          {
+            "prepared": 2.52575,
+            "comparison": 2.313499
+          },
+          {
+            "comparison": 2.296583,
+            "prepared": 2.277833
+          },
+          {
+            "prepared": 2.301708,
+            "comparison": 2.30525
+          },
+          {
+            "comparison": 2.299499,
+            "prepared": 2.472916
+          },
+          {
+            "prepared": 2.293291,
+            "comparison": 2.289749
+          },
+          {
+            "comparison": 2.311374,
+            "prepared": 2.827499
+          },
+          {
+            "prepared": 2.294125,
+            "comparison": 2.306125
+          },
+          {
+            "comparison": 2.433791,
+            "prepared": 2.258041
+          },
+          {
+            "prepared": 2.328875,
+            "comparison": 2.302375
+          },
+          {
+            "comparison": 2.388624,
+            "prepared": 2.275666
+          },
+          {
+            "prepared": 2.264874,
+            "comparison": 2.396625
+          },
+          {
+            "comparison": 2.307416,
+            "prepared": 2.288375
+          },
+          {
+            "prepared": 2.269749,
+            "comparison": 2.35625
+          },
+          {
+            "comparison": 2.488625,
+            "prepared": 2.397625
+          },
+          {
+            "prepared": 2.425041,
+            "comparison": 2.451999
+          },
+          {
+            "comparison": 2.427083,
+            "prepared": 2.399875
+          },
+          {
+            "prepared": 2.269041,
+            "comparison": 2.3895
+          },
+          {
+            "comparison": 2.292958,
+            "prepared": 2.37075
+          }
+        ]
+      },
+      {
+        "north": 400,
+        "width": 32,
+        "height": 1,
+        "distinctRays": true,
+        "comparisonKind": "explicit-bilinear-native-source",
+        "globalCapacity": 256,
+        "rejectedAt32": 32,
+        "converged": 32,
+        "probes": [
+          {
+            "x": 0,
+            "actualRay": [
+              -6.351101398468018,
+              0.33426550030708313,
+              -1600
+            ],
+            "rayExact": false,
+            "value": [
+              -0.024953920394182205,
+              -0.031584616750478745,
+              -0.04736547917127609
+            ],
+            "errorBound": [
+              5.797536687168758e-06,
+              7.325453680095961e-06,
+              1.0990275768563151e-05
+            ],
+            "dense": [
+              -0.02495381952823678,
+              -0.03158448548009224,
+              -0.04736529036102888
+            ],
+            "delta": [
+              1.477960115403576e-12,
+              1.9720405863843382e-12,
+              3.1020186419539186e-12
+            ],
+            "scalarValue": [
+              -0.0249538104981184,
+              -0.031584471464157104,
+              -0.04736527055501938
+            ],
+            "intervals": 109,
+            "alternativeIntervals": 109,
+            "comparisonValue": [
+              -0.02495390735566616,
+              -0.031584594398736954,
+              -0.0473654568195343
+            ],
+            "comparisonErrorBound": [
+              5.7988577282230835e-06,
+              7.324926627916284e-06,
+              1.0990740520355757e-05
+            ],
+            "comparisonRay": [
+              -6.351101398468018,
+              0.33426550030708313,
+              -1600
+            ],
+            "comparisonDense": [
+              -0.02495381952823678,
+              -0.03158448548009224,
+              -0.04736529036102888
+            ],
+            "comparisonDelta": [
+              1.477960115403576e-12,
+              1.9720405863843382e-12,
+              3.1020186419539186e-12
+            ]
+          },
+          {
+            "x": 10,
+            "actualRay": [
+              0.3342449367046356,
+              0.33426550030708313,
+              -1600
+            ],
+            "rayExact": false,
+            "value": [
+              -0.024932915344834328,
+              -0.0315580815076828,
+              -0.04732588678598404
+            ],
+            "errorBound": [
+              5.855288236489287e-06,
+              7.392520274152048e-06,
+              1.1063206329708919e-05
+            ],
+            "dense": [
+              -0.02493289614771386,
+              -0.031558060722041814,
+              -0.0473258468222759
+            ],
+            "delta": [
+              1.5142609388618666e-12,
+              1.9704377018925356e-12,
+              3.0629040970175936e-12
+            ],
+            "scalarValue": [
+              -0.024932878091931343,
+              -0.03155803680419922,
+              -0.04732581228017807
+            ],
+            "intervals": 160,
+            "alternativeIntervals": 160,
+            "comparisonValue": [
+              -0.024932896718382835,
+              -0.031558066606521606,
+              -0.04732586070895195
+            ],
+            "comparisonErrorBound": [
+              5.85599264013581e-06,
+              7.392581210297067e-06,
+              1.1062049452448264e-05
+            ],
+            "comparisonRay": [
+              0.3342449367046356,
+              0.33426550030708313,
+              -1600
+            ],
+            "comparisonDense": [
+              -0.02493289614771386,
+              -0.031558060722041814,
+              -0.0473258468222759
+            ],
+            "comparisonDelta": [
+              1.5142609388618666e-12,
+              1.9704377018925356e-12,
+              3.0629040970175936e-12
+            ]
+          },
+          {
+            "x": 20,
+            "actualRay": [
+              7.019681453704834,
+              0.33426550030708313,
+              -1600
+            ],
+            "rayExact": false,
+            "value": [
+              -0.02487885020673275,
+              -0.0314897783100605,
+              -0.04722387343645096
+            ],
+            "errorBound": [
+              5.834614512423286e-06,
+              7.3656865424709395e-06,
+              1.1022058060916606e-05
+            ],
+            "dense": [
+              -0.024878833885395274,
+              -0.03148976239532614,
+              -0.047223838668187315
+            ],
+            "delta": [
+              1.4693975203261544e-12,
+              1.9736781653456603e-12,
+              3.1146821233285493e-12
+            ],
+            "scalarValue": [
+              -0.024878814816474915,
+              -0.03148973733186722,
+              -0.04722379893064499
+            ],
+            "intervals": 162,
+            "alternativeIntervals": 162,
+            "comparisonValue": [
+              -0.024878831580281258,
+              -0.03148976340889931,
+              -0.04722384735941887
+            ],
+            "comparisonErrorBound": [
+              5.835669071529992e-06,
+              7.366049430856947e-06,
+              1.1020578313036822e-05
+            ],
+            "comparisonRay": [
+              7.019681453704834,
+              0.33426550030708313,
+              -1600
+            ],
+            "comparisonDense": [
+              -0.024878833885395274,
+              -0.03148976239532614,
+              -0.047223838668187315
+            ],
+            "comparisonDelta": [
+              1.4693975203261544e-12,
+              1.9736781653456603e-12,
+              3.1146821233285493e-12
+            ]
+          }
+        ],
+        "timings": [
+          {
+            "prepared": 4.960249,
+            "comparison": 4.690791
+          },
+          {
+            "comparison": 4.712249,
+            "prepared": 4.67475
+          },
+          {
+            "prepared": 4.666249,
+            "comparison": 4.761916
+          },
+          {
+            "comparison": 4.814333,
+            "prepared": 5.155583
+          },
+          {
+            "prepared": 4.668999,
+            "comparison": 4.775791
+          },
+          {
+            "comparison": 4.966375,
+            "prepared": 4.684208
+          },
+          {
+            "prepared": 4.750666,
+            "comparison": 4.765124
+          },
+          {
+            "comparison": 4.853749,
+            "prepared": 4.693291
+          },
+          {
+            "prepared": 4.701125,
+            "comparison": 4.780541
+          },
+          {
+            "comparison": 4.842624,
+            "prepared": 4.778416
+          },
+          {
+            "prepared": 4.781791,
+            "comparison": 4.988999
+          },
+          {
+            "comparison": 4.872541,
+            "prepared": 4.730375
+          },
+          {
+            "prepared": 4.906791,
+            "comparison": 4.880874
+          },
+          {
+            "comparison": 4.827833,
+            "prepared": 5.171
+          },
+          {
+            "prepared": 4.780583,
+            "comparison": 4.7715
+          },
+          {
+            "comparison": 5.347958,
+            "prepared": 4.841999
+          },
+          {
+            "prepared": 4.785375,
+            "comparison": 4.909874
+          },
+          {
+            "comparison": 4.775708,
+            "prepared": 4.8495
+          },
+          {
+            "prepared": 4.745625,
+            "comparison": 4.792125
+          },
+          {
+            "comparison": 4.874666,
+            "prepared": 4.678208
+          },
+          {
+            "prepared": 4.644875,
+            "comparison": 4.918499
+          },
+          {
+            "comparison": 4.993666,
+            "prepared": 4.770833
+          },
+          {
+            "prepared": 4.656083,
+            "comparison": 4.8505
+          },
+          {
+            "comparison": 4.826124,
+            "prepared": 4.77475
+          },
+          {
+            "prepared": 4.802249,
+            "comparison": 4.868499
+          },
+          {
+            "comparison": 4.702708,
+            "prepared": 4.714291
+          },
+          {
+            "prepared": 4.772916,
+            "comparison": 5.002833
+          },
+          {
+            "comparison": 4.847583,
+            "prepared": 4.723999
+          },
+          {
+            "prepared": 5.028666,
+            "comparison": 5.039749
+          },
+          {
+            "comparison": 5.102291,
+            "prepared": 5.722541
+          }
+        ]
+      },
+      {
+        "north": 800,
+        "width": 32,
+        "height": 1,
+        "distinctRays": true,
+        "comparisonKind": "explicit-bilinear-native-source",
+        "globalCapacity": 256,
+        "rejectedAt32": 32,
+        "converged": 32,
+        "probes": [
+          {
+            "x": 0,
+            "actualRay": [
+              -6.351101398468018,
+              0.33426550030708313,
+              -1600
+            ],
+            "rayExact": false,
+            "value": [
+              -0.024418961256742477,
+              -0.030571818351745605,
+              -0.04490267112851143
+            ],
+            "errorBound": [
+              5.868978405487724e-06,
+              7.3835381044773385e-06,
+              1.0981714694935363e-05
+            ],
+            "dense": [
+              -0.024418837830994803,
+              -0.0305716721815066,
+              -0.04490246397145577
+            ],
+            "delta": [
+              3.596706266151273e-13,
+              4.631191263815282e-13,
+              7.271544477660541e-13
+            ],
+            "scalarValue": [
+              -0.024418776854872704,
+              -0.030571594834327698,
+              -0.04490235075354576
+            ],
+            "intervals": 78,
+            "alternativeIntervals": 78,
+            "comparisonValue": [
+              -0.024418940767645836,
+              -0.030571797862648964,
+              -0.044902633875608444
+            ],
+            "comparisonErrorBound": [
+              5.8688269746198785e-06,
+              7.379176622634986e-06,
+              1.0983245374518447e-05
+            ],
+            "comparisonRay": [
+              -6.351101398468018,
+              0.33426550030708313,
+              -1600
+            ],
+            "comparisonDense": [
+              -0.024418837830994803,
+              -0.0305716721815066,
+              -0.04490246397145577
+            ],
+            "comparisonDelta": [
+              3.596706266151273e-13,
+              4.631191263815282e-13,
+              7.271544477660541e-13
+            ]
+          },
+          {
+            "x": 10,
+            "actualRay": [
+              0.3342449367046356,
+              0.33426550030708313,
+              -1600
+            ],
+            "rayExact": false,
+            "value": [
+              -0.02443486824631691,
+              -0.030591605231165886,
+              -0.04493139684200287
+            ],
+            "errorBound": [
+              5.892070930713089e-06,
+              7.408169039990753e-06,
+              1.1028478184016421e-05
+            ],
+            "dense": [
+              -0.024434625538439787,
+              -0.030591312757316413,
+              -0.04493098189462326
+            ],
+            "delta": [
+              3.5962899325170383e-13,
+              4.628415706253719e-13,
+              7.271822033416697e-13
+            ],
+            "scalarValue": [
+              -0.024434586986899376,
+              -0.030591262504458427,
+              -0.04493090882897377
+            ],
+            "intervals": 76,
+            "alternativeIntervals": 76,
+            "comparisonValue": [
+              -0.024434847757220268,
+              -0.030591581016778946,
+              -0.044931359589099884
+            ],
+            "comparisonErrorBound": [
+              5.892172339372337e-06,
+              7.410376383631956e-06,
+              1.1028194421669468e-05
+            ],
+            "comparisonRay": [
+              0.3342449367046356,
+              0.33426550030708313,
+              -1600
+            ],
+            "comparisonDense": [
+              -0.024434625538439787,
+              -0.030591312757316413,
+              -0.04493098189462326
+            ],
+            "comparisonDelta": [
+              3.5962899325170383e-13,
+              4.628415706253719e-13,
+              7.271822033416697e-13
+            ]
+          },
+          {
+            "x": 20,
+            "actualRay": [
+              7.019681453704834,
+              0.33426550030708313,
+              -1600
+            ],
+            "rayExact": false,
+            "value": [
+              -0.024436699226498604,
+              -0.030593786388635635,
+              -0.04493430629372597
+            ],
+            "errorBound": [
+              5.773630164185306e-06,
+              7.2603506851010025e-06,
+              1.0797787581395824e-05
+            ],
+            "dense": [
+              -0.024436448694098216,
+              -0.030593486845722696,
+              -0.044933887827149355
+            ],
+            "delta": [
+              3.5964287103951165e-13,
+              4.635319905688107e-13,
+              7.274181257344026e-13
+            ],
+            "scalarValue": [
+              -0.024436408653855324,
+              -0.03059343621134758,
+              -0.04493381083011627
+            ],
+            "intervals": 77,
+            "alternativeIntervals": 77,
+            "comparisonValue": [
+              -0.024436678737401962,
+              -0.030593762174248695,
+              -0.04493427276611328
+            ],
+            "comparisonErrorBound": [
+              5.773895281890873e-06,
+              7.256766366481315e-06,
+              1.079768844647333e-05
+            ],
+            "comparisonRay": [
+              7.019681453704834,
+              0.33426550030708313,
+              -1600
+            ],
+            "comparisonDense": [
+              -0.024436448694098216,
+              -0.030593486845722696,
+              -0.044933887827149355
+            ],
+            "comparisonDelta": [
+              3.5964287103951165e-13,
+              4.635319905688107e-13,
+              7.274181257344026e-13
+            ]
+          }
+        ],
+        "timings": [
+          {
+            "prepared": 2.001499,
+            "comparison": 2.003375
+          },
+          {
+            "comparison": 1.98575,
+            "prepared": 1.996583
+          },
+          {
+            "prepared": 1.998916,
+            "comparison": 2.55125
+          },
+          {
+            "comparison": 2.026,
+            "prepared": 2.060833
+          },
+          {
+            "prepared": 1.999499,
+            "comparison": 2.052416
+          },
+          {
+            "comparison": 2.146916,
+            "prepared": 2.555166
+          },
+          {
+            "prepared": 2.168916,
+            "comparison": 2.0825
+          },
+          {
+            "comparison": 2.307916,
+            "prepared": 2.086375
+          },
+          {
+            "prepared": 2.285208,
+            "comparison": 2.332875
+          },
+          {
+            "comparison": 2.248625,
+            "prepared": 2.363791
+          },
+          {
+            "prepared": 2.586625,
+            "comparison": 2.4255
+          },
+          {
+            "comparison": 2.467916,
+            "prepared": 2.621291
+          },
+          {
+            "prepared": 2.825874,
+            "comparison": 2.634375
+          },
+          {
+            "comparison": 2.983916,
+            "prepared": 3.004291
+          },
+          {
+            "prepared": 2.970875,
+            "comparison": 3.062166
+          },
+          {
+            "comparison": 3.422375,
+            "prepared": 3.233791
+          },
+          {
+            "prepared": 3.461124,
+            "comparison": 3.577041
+          },
+          {
+            "comparison": 4.271375,
+            "prepared": 4.457125
+          },
+          {
+            "prepared": 5.638708,
+            "comparison": 6.185833
+          },
+          {
+            "comparison": 3.46825,
+            "prepared": 3.492375
+          },
+          {
+            "prepared": 3.745375,
+            "comparison": 3.379
+          },
+          {
+            "comparison": 2.981708,
+            "prepared": 3.059458
+          },
+          {
+            "prepared": 2.584291,
+            "comparison": 2.677333
+          },
+          {
+            "comparison": 2.567625,
+            "prepared": 2.55525
+          },
+          {
+            "prepared": 2.455083,
+            "comparison": 2.687416
+          },
+          {
+            "comparison": 2.376624,
+            "prepared": 2.421916
+          },
+          {
+            "prepared": 2.296041,
+            "comparison": 2.315249
+          },
+          {
+            "comparison": 2.264708,
+            "prepared": 2.218624
+          },
+          {
+            "prepared": 2.361291,
+            "comparison": 2.196833
+          },
+          {
+            "comparison": 2.088708,
+            "prepared": 2.234749
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "north": 0,
+        "width": 32,
+        "height": 1,
+        "distinctRays": true,
+        "comparisonKind": "explicit-bilinear-native-source",
+        "globalCapacity": 256,
+        "rejectedAt32": 32,
+        "converged": 32,
+        "probes": [
+          {
+            "x": 0,
+            "actualRay": [
+              -6.351101398468018,
+              0.33426550030708313,
+              -1600
+            ],
+            "rayExact": false,
+            "value": [
+              0.10231098532676697,
+              0.1279793232679367,
+              0.1877598613500595
+            ],
+            "errorBound": [
+              5.9213007261860184e-06,
+              7.427340733556775e-06,
+              1.1000742233591154e-05
+            ],
+            "dense": [
+              0.10231217681077158,
+              0.12798080316956698,
+              0.18776205771642546
+            ],
+            "delta": [
+              8.044051535982533e-12,
+              1.0119044491219142e-11,
+              1.5026979660603956e-11
+            ],
+            "scalarValue": [
+              0.10231111943721771,
+              0.12797947227954865,
+              0.18776008486747742
+            ],
+            "intervals": 85,
+            "alternativeIntervals": 85,
+            "comparisonValue": [
+              0.1023109033703804,
+              0.12797921895980835,
+              0.18775971233844757
+            ],
+            "comparisonErrorBound": [
+              5.921020601817872e-06,
+              7.4279168984503485e-06,
+              1.0999347068718635e-05
+            ],
+            "comparisonRay": [
+              -6.351101398468018,
+              0.33426550030708313,
+              -1600
+            ],
+            "comparisonDense": [
+              0.10231217681077158,
+              0.12798080316956698,
+              0.18776205771642546
+            ],
+            "comparisonDelta": [
+              8.044051535982533e-12,
+              1.0119044491219142e-11,
+              1.5026979660603956e-11
+            ]
+          },
+          {
+            "x": 10,
+            "actualRay": [
+              0.3342449367046356,
+              0.33426550030708313,
+              -1600
+            ],
+            "rayExact": false,
+            "value": [
+              0.10230916738510132,
+              0.12797702848911285,
+              0.1877565234899521
+            ],
+            "errorBound": [
+              5.907274498895276e-06,
+              7.419855592161184e-06,
+              1.1010182788595557e-05
+            ],
+            "dense": [
+              0.10231022096238435,
+              0.12797835147886577,
+              0.1877584453435297
+            ],
+            "delta": [
+              8.046313615395206e-12,
+              1.0117573445711514e-11,
+              1.502442614764732e-11
+            ],
+            "scalarValue": [
+              0.10230916738510132,
+              0.12797699868679047,
+              0.1877564936876297
+            ],
+            "intervals": 88,
+            "alternativeIntervals": 88,
+            "comparisonValue": [
+              0.10230907797813416,
+              0.1279769241809845,
+              0.18775637447834015
+            ],
+            "comparisonErrorBound": [
+              5.907393642701209e-06,
+              7.419156645482872e-06,
+              1.101047109841602e-05
+            ],
+            "comparisonRay": [
+              0.3342449367046356,
+              0.33426550030708313,
+              -1600
+            ],
+            "comparisonDense": [
+              0.10231022096238435,
+              0.12797835147886577,
+              0.1877584453435297
+            ],
+            "comparisonDelta": [
+              8.046313615395206e-12,
+              1.0117573445711514e-11,
+              1.502442614764732e-11
+            ]
+          },
+          {
+            "x": 20,
+            "actualRay": [
+              7.019681453704834,
+              0.33426550030708313,
+              -1600
+            ],
+            "rayExact": false,
+            "value": [
+              0.10231151431798935,
+              0.12797997891902924,
+              0.1877608597278595
+            ],
+            "errorBound": [
+              5.91430944041349e-06,
+              7.428606295434292e-06,
+              1.1023881597793661e-05
+            ],
+            "dense": [
+              0.10231257423030131,
+              0.12798130131720933,
+              0.18776279171784832
+            ],
+            "delta": [
+              8.04330213544091e-12,
+              1.0118544890858061e-11,
+              1.5024148591891162e-11
+            ],
+            "scalarValue": [
+              0.10231150686740875,
+              0.12797996401786804,
+              0.1877608597278595
+            ],
+            "intervals": 88,
+            "alternativeIntervals": 88,
+            "comparisonValue": [
+              0.10231143236160278,
+              0.12797987461090088,
+              0.18776069581508636
+            ],
+            "comparisonErrorBound": [
+              5.9157650866836775e-06,
+              7.4285135269747116e-06,
+              1.1023820661648642e-05
+            ],
+            "comparisonRay": [
+              7.019681453704834,
+              0.33426550030708313,
+              -1600
+            ],
+            "comparisonDense": [
+              0.10231257423030131,
+              0.12798130131720933,
+              0.18776279171784832
+            ],
+            "comparisonDelta": [
+              8.04330213544091e-12,
+              1.0118544890858061e-11,
+              1.5024148591891162e-11
+            ]
+          }
+        ],
+        "timings": [
+          {
+            "prepared": 2.338625,
+            "comparison": 2.447625
+          },
+          {
+            "comparison": 2.262083,
+            "prepared": 2.409541
+          },
+          {
+            "prepared": 2.231874,
+            "comparison": 2.266625
+          },
+          {
+            "comparison": 2.413375,
+            "prepared": 2.419749
+          },
+          {
+            "prepared": 2.224208,
+            "comparison": 2.33575
+          },
+          {
+            "comparison": 2.259833,
+            "prepared": 2.2365
+          },
+          {
+            "prepared": 2.288166,
+            "comparison": 2.472541
+          },
+          {
+            "comparison": 2.265291,
+            "prepared": 2.371041
+          },
+          {
+            "prepared": 2.24325,
+            "comparison": 2.263708
+          },
+          {
+            "comparison": 2.357541,
+            "prepared": 2.446291
+          },
+          {
+            "prepared": 2.236958,
+            "comparison": 2.403041
+          },
+          {
+            "comparison": 2.274,
+            "prepared": 2.265458
+          },
+          {
+            "prepared": 2.431791,
+            "comparison": 2.502541
+          },
+          {
+            "comparison": 2.276166,
+            "prepared": 2.369624
+          },
+          {
+            "prepared": 2.244625,
+            "comparison": 2.320749
+          },
+          {
+            "comparison": 2.425374,
+            "prepared": 2.394041
+          },
+          {
+            "prepared": 2.543874,
+            "comparison": 2.455916
+          },
+          {
+            "comparison": 2.401624,
+            "prepared": 2.388124
+          },
+          {
+            "prepared": 2.455375,
+            "comparison": 2.482375
+          },
+          {
+            "comparison": 2.724874,
+            "prepared": 2.577166
+          },
+          {
+            "prepared": 2.468291,
+            "comparison": 2.890625
+          },
+          {
+            "comparison": 2.649916,
+            "prepared": 2.801416
+          },
+          {
+            "prepared": 2.742708,
+            "comparison": 3.007749
+          },
+          {
+            "comparison": 2.692874,
+            "prepared": 3.249125
+          },
+          {
+            "prepared": 3.160624,
+            "comparison": 3.554666
+          },
+          {
+            "comparison": 3.100541,
+            "prepared": 3.464874
+          },
+          {
+            "prepared": 3.749249,
+            "comparison": 3.71625
+          },
+          {
+            "comparison": 3.672458,
+            "prepared": 4.103416
+          },
+          {
+            "prepared": 3.87675,
+            "comparison": 4.943583
+          },
+          {
+            "comparison": 5.722583,
+            "prepared": 6.38825
+          }
+        ]
+      },
+      {
+        "north": 400,
+        "width": 32,
+        "height": 1,
+        "distinctRays": true,
+        "comparisonKind": "explicit-bilinear-native-source",
+        "globalCapacity": 256,
+        "rejectedAt32": 32,
+        "converged": 32,
+        "probes": [
+          {
+            "x": 0,
+            "actualRay": [
+              -6.351101398468018,
+              0.33426550030708313,
+              -1600
+            ],
+            "rayExact": false,
+            "value": [
+              -0.024953920394182205,
+              -0.031584616750478745,
+              -0.04736547917127609
+            ],
+            "errorBound": [
+              5.797536687168758e-06,
+              7.325453680095961e-06,
+              1.0990275768563151e-05
+            ],
+            "dense": [
+              -0.02495381952823678,
+              -0.03158448548009224,
+              -0.04736529036102888
+            ],
+            "delta": [
+              1.477960115403576e-12,
+              1.9720405863843382e-12,
+              3.1020186419539186e-12
+            ],
+            "scalarValue": [
+              -0.0249538104981184,
+              -0.031584471464157104,
+              -0.04736527055501938
+            ],
+            "intervals": 109,
+            "alternativeIntervals": 109,
+            "comparisonValue": [
+              -0.02495390735566616,
+              -0.031584594398736954,
+              -0.0473654568195343
+            ],
+            "comparisonErrorBound": [
+              5.7988577282230835e-06,
+              7.324926627916284e-06,
+              1.0990740520355757e-05
+            ],
+            "comparisonRay": [
+              -6.351101398468018,
+              0.33426550030708313,
+              -1600
+            ],
+            "comparisonDense": [
+              -0.02495381952823678,
+              -0.03158448548009224,
+              -0.04736529036102888
+            ],
+            "comparisonDelta": [
+              1.477960115403576e-12,
+              1.9720405863843382e-12,
+              3.1020186419539186e-12
+            ]
+          },
+          {
+            "x": 10,
+            "actualRay": [
+              0.3342449367046356,
+              0.33426550030708313,
+              -1600
+            ],
+            "rayExact": false,
+            "value": [
+              -0.024932915344834328,
+              -0.0315580815076828,
+              -0.04732588678598404
+            ],
+            "errorBound": [
+              5.855288236489287e-06,
+              7.392520274152048e-06,
+              1.1063206329708919e-05
+            ],
+            "dense": [
+              -0.02493289614771386,
+              -0.031558060722041814,
+              -0.0473258468222759
+            ],
+            "delta": [
+              1.5142609388618666e-12,
+              1.9704377018925356e-12,
+              3.0629040970175936e-12
+            ],
+            "scalarValue": [
+              -0.024932878091931343,
+              -0.03155803680419922,
+              -0.04732581228017807
+            ],
+            "intervals": 160,
+            "alternativeIntervals": 160,
+            "comparisonValue": [
+              -0.024932896718382835,
+              -0.031558066606521606,
+              -0.04732586070895195
+            ],
+            "comparisonErrorBound": [
+              5.85599264013581e-06,
+              7.392581210297067e-06,
+              1.1062049452448264e-05
+            ],
+            "comparisonRay": [
+              0.3342449367046356,
+              0.33426550030708313,
+              -1600
+            ],
+            "comparisonDense": [
+              -0.02493289614771386,
+              -0.031558060722041814,
+              -0.0473258468222759
+            ],
+            "comparisonDelta": [
+              1.5142609388618666e-12,
+              1.9704377018925356e-12,
+              3.0629040970175936e-12
+            ]
+          },
+          {
+            "x": 20,
+            "actualRay": [
+              7.019681453704834,
+              0.33426550030708313,
+              -1600
+            ],
+            "rayExact": false,
+            "value": [
+              -0.02487885020673275,
+              -0.0314897783100605,
+              -0.04722387343645096
+            ],
+            "errorBound": [
+              5.834614512423286e-06,
+              7.3656865424709395e-06,
+              1.1022058060916606e-05
+            ],
+            "dense": [
+              -0.024878833885395274,
+              -0.03148976239532614,
+              -0.047223838668187315
+            ],
+            "delta": [
+              1.4693975203261544e-12,
+              1.9736781653456603e-12,
+              3.1146821233285493e-12
+            ],
+            "scalarValue": [
+              -0.024878814816474915,
+              -0.03148973733186722,
+              -0.04722379893064499
+            ],
+            "intervals": 162,
+            "alternativeIntervals": 162,
+            "comparisonValue": [
+              -0.024878831580281258,
+              -0.03148976340889931,
+              -0.04722384735941887
+            ],
+            "comparisonErrorBound": [
+              5.835669071529992e-06,
+              7.366049430856947e-06,
+              1.1020578313036822e-05
+            ],
+            "comparisonRay": [
+              7.019681453704834,
+              0.33426550030708313,
+              -1600
+            ],
+            "comparisonDense": [
+              -0.024878833885395274,
+              -0.03148976239532614,
+              -0.047223838668187315
+            ],
+            "comparisonDelta": [
+              1.4693975203261544e-12,
+              1.9736781653456603e-12,
+              3.1146821233285493e-12
+            ]
+          }
+        ],
+        "timings": [
+          {
+            "prepared": 4.673,
+            "comparison": 4.82725
+          },
+          {
+            "comparison": 4.7095,
+            "prepared": 4.77825
+          },
+          {
+            "prepared": 4.700125,
+            "comparison": 4.804124
+          },
+          {
+            "comparison": 4.996375,
+            "prepared": 4.678958
+          },
+          {
+            "prepared": 4.684916,
+            "comparison": 4.828625
+          },
+          {
+            "comparison": 4.725541,
+            "prepared": 4.703249
+          },
+          {
+            "prepared": 4.695833,
+            "comparison": 4.806375
+          },
+          {
+            "comparison": 4.864749,
+            "prepared": 4.702124
+          },
+          {
+            "prepared": 4.715333,
+            "comparison": 4.863999
+          },
+          {
+            "comparison": 4.758875,
+            "prepared": 4.706625
+          },
+          {
+            "prepared": 4.734291,
+            "comparison": 4.928541
+          },
+          {
+            "comparison": 4.953624,
+            "prepared": 4.748124
+          },
+          {
+            "prepared": 4.810833,
+            "comparison": 4.818374
+          },
+          {
+            "comparison": 4.871166,
+            "prepared": 4.796374
+          },
+          {
+            "prepared": 4.68225,
+            "comparison": 4.887374
+          },
+          {
+            "comparison": 4.803874,
+            "prepared": 4.776499
+          },
+          {
+            "prepared": 4.850124,
+            "comparison": 4.817333
+          },
+          {
+            "comparison": 4.984208,
+            "prepared": 4.782999
+          },
+          {
+            "prepared": 4.680999,
+            "comparison": 4.931125
+          },
+          {
+            "comparison": 4.960749,
+            "prepared": 4.83275
+          },
+          {
+            "prepared": 4.941499,
+            "comparison": 4.947458
+          },
+          {
+            "comparison": 4.951666,
+            "prepared": 5.125499
+          },
+          {
+            "prepared": 5.159083,
+            "comparison": 5.159791
+          },
+          {
+            "comparison": 5.701874,
+            "prepared": 5.4705
+          },
+          {
+            "prepared": 5.970958,
+            "comparison": 6.669624
+          },
+          {
+            "comparison": 6.69275,
+            "prepared": 6.812708
+          },
+          {
+            "prepared": 6.749958,
+            "comparison": 6.502625
+          },
+          {
+            "comparison": 6.609833,
+            "prepared": 6.586958
+          },
+          {
+            "prepared": 6.609416,
+            "comparison": 6.869625
+          },
+          {
+            "comparison": 6.079916,
+            "prepared": 5.85875
+          }
+        ]
+      },
+      {
+        "north": 800,
+        "width": 32,
+        "height": 1,
+        "distinctRays": true,
+        "comparisonKind": "explicit-bilinear-native-source",
+        "globalCapacity": 256,
+        "rejectedAt32": 32,
+        "converged": 32,
+        "probes": [
+          {
+            "x": 0,
+            "actualRay": [
+              -6.351101398468018,
+              0.33426550030708313,
+              -1600
+            ],
+            "rayExact": false,
+            "value": [
+              -0.024418961256742477,
+              -0.030571818351745605,
+              -0.04490267112851143
+            ],
+            "errorBound": [
+              5.868978405487724e-06,
+              7.3835381044773385e-06,
+              1.0981714694935363e-05
+            ],
+            "dense": [
+              -0.024418837830994803,
+              -0.0305716721815066,
+              -0.04490246397145577
+            ],
+            "delta": [
+              3.596706266151273e-13,
+              4.631191263815282e-13,
+              7.271544477660541e-13
+            ],
+            "scalarValue": [
+              -0.024418776854872704,
+              -0.030571594834327698,
+              -0.04490235075354576
+            ],
+            "intervals": 78,
+            "alternativeIntervals": 78,
+            "comparisonValue": [
+              -0.024418940767645836,
+              -0.030571797862648964,
+              -0.044902633875608444
+            ],
+            "comparisonErrorBound": [
+              5.8688269746198785e-06,
+              7.379176622634986e-06,
+              1.0983245374518447e-05
+            ],
+            "comparisonRay": [
+              -6.351101398468018,
+              0.33426550030708313,
+              -1600
+            ],
+            "comparisonDense": [
+              -0.024418837830994803,
+              -0.0305716721815066,
+              -0.04490246397145577
+            ],
+            "comparisonDelta": [
+              3.596706266151273e-13,
+              4.631191263815282e-13,
+              7.271544477660541e-13
+            ]
+          },
+          {
+            "x": 10,
+            "actualRay": [
+              0.3342449367046356,
+              0.33426550030708313,
+              -1600
+            ],
+            "rayExact": false,
+            "value": [
+              -0.02443486824631691,
+              -0.030591605231165886,
+              -0.04493139684200287
+            ],
+            "errorBound": [
+              5.892070930713089e-06,
+              7.408169039990753e-06,
+              1.1028478184016421e-05
+            ],
+            "dense": [
+              -0.024434625538439787,
+              -0.030591312757316413,
+              -0.04493098189462326
+            ],
+            "delta": [
+              3.5962899325170383e-13,
+              4.628415706253719e-13,
+              7.271822033416697e-13
+            ],
+            "scalarValue": [
+              -0.024434586986899376,
+              -0.030591262504458427,
+              -0.04493090882897377
+            ],
+            "intervals": 76,
+            "alternativeIntervals": 76,
+            "comparisonValue": [
+              -0.024434847757220268,
+              -0.030591581016778946,
+              -0.044931359589099884
+            ],
+            "comparisonErrorBound": [
+              5.892172339372337e-06,
+              7.410376383631956e-06,
+              1.1028194421669468e-05
+            ],
+            "comparisonRay": [
+              0.3342449367046356,
+              0.33426550030708313,
+              -1600
+            ],
+            "comparisonDense": [
+              -0.024434625538439787,
+              -0.030591312757316413,
+              -0.04493098189462326
+            ],
+            "comparisonDelta": [
+              3.5962899325170383e-13,
+              4.628415706253719e-13,
+              7.271822033416697e-13
+            ]
+          },
+          {
+            "x": 20,
+            "actualRay": [
+              7.019681453704834,
+              0.33426550030708313,
+              -1600
+            ],
+            "rayExact": false,
+            "value": [
+              -0.024436699226498604,
+              -0.030593786388635635,
+              -0.04493430629372597
+            ],
+            "errorBound": [
+              5.773630164185306e-06,
+              7.2603506851010025e-06,
+              1.0797787581395824e-05
+            ],
+            "dense": [
+              -0.024436448694098216,
+              -0.030593486845722696,
+              -0.044933887827149355
+            ],
+            "delta": [
+              3.5964287103951165e-13,
+              4.635319905688107e-13,
+              7.274181257344026e-13
+            ],
+            "scalarValue": [
+              -0.024436408653855324,
+              -0.03059343621134758,
+              -0.04493381083011627
+            ],
+            "intervals": 77,
+            "alternativeIntervals": 77,
+            "comparisonValue": [
+              -0.024436678737401962,
+              -0.030593762174248695,
+              -0.04493427276611328
+            ],
+            "comparisonErrorBound": [
+              5.773895281890873e-06,
+              7.256766366481315e-06,
+              1.079768844647333e-05
+            ],
+            "comparisonRay": [
+              7.019681453704834,
+              0.33426550030708313,
+              -1600
+            ],
+            "comparisonDense": [
+              -0.024436448694098216,
+              -0.030593486845722696,
+              -0.044933887827149355
+            ],
+            "comparisonDelta": [
+              3.5964287103951165e-13,
+              4.635319905688107e-13,
+              7.274181257344026e-13
+            ]
+          }
+        ],
+        "timings": [
+          {
+            "prepared": 2.016708,
+            "comparison": 2.181791
+          },
+          {
+            "comparison": 2.125374,
+            "prepared": 2.067916
+          },
+          {
+            "prepared": 2.34075,
+            "comparison": 2.254999
+          },
+          {
+            "comparison": 2.27075,
+            "prepared": 2.404333
+          },
+          {
+            "prepared": 2.306249,
+            "comparison": 2.472708
+          },
+          {
+            "comparison": 2.588375,
+            "prepared": 2.477208
+          },
+          {
+            "prepared": 2.523,
+            "comparison": 2.99725
+          },
+          {
+            "comparison": 2.693124,
+            "prepared": 2.962333
+          },
+          {
+            "prepared": 3.298791,
+            "comparison": 3.3655
+          },
+          {
+            "comparison": 3.349,
+            "prepared": 3.537374
+          },
+          {
+            "prepared": 3.466624,
+            "comparison": 3.414416
+          },
+          {
+            "comparison": 3.816124,
+            "prepared": 4.373999
+          },
+          {
+            "prepared": 4.494708,
+            "comparison": 5.078666
+          },
+          {
+            "comparison": 6.836624,
+            "prepared": 5.880625
+          },
+          {
+            "prepared": 6.650624,
+            "comparison": 8.120208
+          },
+          {
+            "comparison": 2.953916,
+            "prepared": 3.350124
+          },
+          {
+            "prepared": 3.013416,
+            "comparison": 3.027083
+          },
+          {
+            "comparison": 3.391458,
+            "prepared": 3.113124
+          },
+          {
+            "prepared": 2.8855,
+            "comparison": 3.442416
+          },
+          {
+            "comparison": 3.293583,
+            "prepared": 3.263583
+          },
+          {
+            "prepared": 3.144125,
+            "comparison": 3.491625
+          },
+          {
+            "comparison": 3.055874,
+            "prepared": 3.053749
+          },
+          {
+            "prepared": 3.413375,
+            "comparison": 3.487
+          },
+          {
+            "comparison": 3.088541,
+            "prepared": 3.467625
+          },
+          {
+            "prepared": 3.282,
+            "comparison": 3.105333
+          },
+          {
+            "comparison": 3.565,
+            "prepared": 3.51125
+          },
+          {
+            "prepared": 3.689749,
+            "comparison": 3.565499
+          },
+          {
+            "comparison": 3.492416,
+            "prepared": 3.784
+          },
+          {
+            "prepared": 4.190166,
+            "comparison": 3.898208
+          },
+          {
+            "comparison": 4.302749,
+            "prepared": 4.669958
+          }
+        ]
+      }
+    ]
+  ],
+  "manualClampedBatches": [
+    {
+      "north": 0,
+      "width": 32,
+      "height": 1,
+      "distinctRays": true,
+      "comparisonKind": "explicit-bilinear-native-source",
+      "globalCapacity": 256,
+      "rejectedAt32": 32,
+      "converged": 32,
+      "probes": [
+        {
+          "x": 0,
+          "actualRay": [
+            -6.351101398468018,
+            0.33426550030708313,
+            -1600
+          ],
+          "rayExact": false,
+          "value": [
+            0.10231098532676697,
+            0.1279793232679367,
+            0.1877598613500595
+          ],
+          "errorBound": [
+            5.9213007261860184e-06,
+            7.427340733556775e-06,
+            1.1000742233591154e-05
+          ],
+          "dense": [
+            0.10231217681077158,
+            0.12798080316956698,
+            0.18776205771642546
+          ],
+          "delta": [
+            8.044051535982533e-12,
+            1.0119044491219142e-11,
+            1.5026979660603956e-11
+          ],
+          "scalarValue": [
+            0.10231111943721771,
+            0.12797947227954865,
+            0.18776008486747742
+          ],
+          "intervals": 85,
+          "alternativeIntervals": 85,
+          "comparisonValue": [
+            0.1023109033703804,
+            0.12797921895980835,
+            0.18775971233844757
+          ],
+          "comparisonErrorBound": [
+            5.921020601817872e-06,
+            7.4279168984503485e-06,
+            1.0999347068718635e-05
+          ],
+          "comparisonRay": [
+            -6.351101398468018,
+            0.33426550030708313,
+            -1600
+          ],
+          "comparisonDense": [
+            0.10231217681077158,
+            0.12798080316956698,
+            0.18776205771642546
+          ],
+          "comparisonDelta": [
+            8.044051535982533e-12,
+            1.0119044491219142e-11,
+            1.5026979660603956e-11
+          ]
+        },
+        {
+          "x": 10,
+          "actualRay": [
+            0.3342449367046356,
+            0.33426550030708313,
+            -1600
+          ],
+          "rayExact": false,
+          "value": [
+            0.10230916738510132,
+            0.12797702848911285,
+            0.1877565234899521
+          ],
+          "errorBound": [
+            5.907274498895276e-06,
+            7.419855592161184e-06,
+            1.1010182788595557e-05
+          ],
+          "dense": [
+            0.10231022096238435,
+            0.12797835147886577,
+            0.1877584453435297
+          ],
+          "delta": [
+            8.046313615395206e-12,
+            1.0117573445711514e-11,
+            1.502442614764732e-11
+          ],
+          "scalarValue": [
+            0.10230916738510132,
+            0.12797699868679047,
+            0.1877564936876297
+          ],
+          "intervals": 88,
+          "alternativeIntervals": 88,
+          "comparisonValue": [
+            0.10230907797813416,
+            0.1279769241809845,
+            0.18775637447834015
+          ],
+          "comparisonErrorBound": [
+            5.907393642701209e-06,
+            7.419156645482872e-06,
+            1.101047109841602e-05
+          ],
+          "comparisonRay": [
+            0.3342449367046356,
+            0.33426550030708313,
+            -1600
+          ],
+          "comparisonDense": [
+            0.10231022096238435,
+            0.12797835147886577,
+            0.1877584453435297
+          ],
+          "comparisonDelta": [
+            8.046313615395206e-12,
+            1.0117573445711514e-11,
+            1.502442614764732e-11
+          ]
+        },
+        {
+          "x": 20,
+          "actualRay": [
+            7.019681453704834,
+            0.33426550030708313,
+            -1600
+          ],
+          "rayExact": false,
+          "value": [
+            0.10231151431798935,
+            0.12797997891902924,
+            0.1877608597278595
+          ],
+          "errorBound": [
+            5.91430944041349e-06,
+            7.428606295434292e-06,
+            1.1023881597793661e-05
+          ],
+          "dense": [
+            0.10231257423030131,
+            0.12798130131720933,
+            0.18776279171784832
+          ],
+          "delta": [
+            8.04330213544091e-12,
+            1.0118544890858061e-11,
+            1.5024148591891162e-11
+          ],
+          "scalarValue": [
+            0.10231150686740875,
+            0.12797996401786804,
+            0.1877608597278595
+          ],
+          "intervals": 88,
+          "alternativeIntervals": 88,
+          "comparisonValue": [
+            0.10231143236160278,
+            0.12797987461090088,
+            0.18776069581508636
+          ],
+          "comparisonErrorBound": [
+            5.9157650866836775e-06,
+            7.4285135269747116e-06,
+            1.1023820661648642e-05
+          ],
+          "comparisonRay": [
+            7.019681453704834,
+            0.33426550030708313,
+            -1600
+          ],
+          "comparisonDense": [
+            0.10231257423030131,
+            0.12798130131720933,
+            0.18776279171784832
+          ],
+          "comparisonDelta": [
+            8.04330213544091e-12,
+            1.0118544890858061e-11,
+            1.5024148591891162e-11
+          ]
+        }
+      ],
+      "timings": []
+    },
+    {
+      "north": 400,
+      "width": 32,
+      "height": 1,
+      "distinctRays": true,
+      "comparisonKind": "explicit-bilinear-native-source",
+      "globalCapacity": 256,
+      "rejectedAt32": 32,
+      "converged": 32,
+      "probes": [
+        {
+          "x": 0,
+          "actualRay": [
+            -6.351101398468018,
+            0.33426550030708313,
+            -1600
+          ],
+          "rayExact": false,
+          "value": [
+            -0.024953920394182205,
+            -0.031584616750478745,
+            -0.04736547917127609
+          ],
+          "errorBound": [
+            5.797536687168758e-06,
+            7.325453680095961e-06,
+            1.0990275768563151e-05
+          ],
+          "dense": [
+            -0.02495381952823678,
+            -0.03158448548009224,
+            -0.04736529036102888
+          ],
+          "delta": [
+            1.477960115403576e-12,
+            1.9720405863843382e-12,
+            3.1020186419539186e-12
+          ],
+          "scalarValue": [
+            -0.0249538104981184,
+            -0.031584471464157104,
+            -0.04736527055501938
+          ],
+          "intervals": 109,
+          "alternativeIntervals": 109,
+          "comparisonValue": [
+            -0.02495390735566616,
+            -0.031584594398736954,
+            -0.0473654568195343
+          ],
+          "comparisonErrorBound": [
+            5.7988577282230835e-06,
+            7.324926627916284e-06,
+            1.0990740520355757e-05
+          ],
+          "comparisonRay": [
+            -6.351101398468018,
+            0.33426550030708313,
+            -1600
+          ],
+          "comparisonDense": [
+            -0.02495381952823678,
+            -0.03158448548009224,
+            -0.04736529036102888
+          ],
+          "comparisonDelta": [
+            1.477960115403576e-12,
+            1.9720405863843382e-12,
+            3.1020186419539186e-12
+          ]
+        },
+        {
+          "x": 10,
+          "actualRay": [
+            0.3342449367046356,
+            0.33426550030708313,
+            -1600
+          ],
+          "rayExact": false,
+          "value": [
+            -0.024932915344834328,
+            -0.0315580815076828,
+            -0.04732588678598404
+          ],
+          "errorBound": [
+            5.855288236489287e-06,
+            7.392520274152048e-06,
+            1.1063206329708919e-05
+          ],
+          "dense": [
+            -0.02493289614771386,
+            -0.031558060722041814,
+            -0.0473258468222759
+          ],
+          "delta": [
+            1.5142609388618666e-12,
+            1.9704377018925356e-12,
+            3.0629040970175936e-12
+          ],
+          "scalarValue": [
+            -0.024932878091931343,
+            -0.03155803680419922,
+            -0.04732581228017807
+          ],
+          "intervals": 160,
+          "alternativeIntervals": 160,
+          "comparisonValue": [
+            -0.024932896718382835,
+            -0.031558066606521606,
+            -0.04732586070895195
+          ],
+          "comparisonErrorBound": [
+            5.85599264013581e-06,
+            7.392581210297067e-06,
+            1.1062049452448264e-05
+          ],
+          "comparisonRay": [
+            0.3342449367046356,
+            0.33426550030708313,
+            -1600
+          ],
+          "comparisonDense": [
+            -0.02493289614771386,
+            -0.031558060722041814,
+            -0.0473258468222759
+          ],
+          "comparisonDelta": [
+            1.5142609388618666e-12,
+            1.9704377018925356e-12,
+            3.0629040970175936e-12
+          ]
+        },
+        {
+          "x": 20,
+          "actualRay": [
+            7.019681453704834,
+            0.33426550030708313,
+            -1600
+          ],
+          "rayExact": false,
+          "value": [
+            -0.02487885020673275,
+            -0.0314897783100605,
+            -0.04722387343645096
+          ],
+          "errorBound": [
+            5.834614512423286e-06,
+            7.3656865424709395e-06,
+            1.1022058060916606e-05
+          ],
+          "dense": [
+            -0.024878833885395274,
+            -0.03148976239532614,
+            -0.047223838668187315
+          ],
+          "delta": [
+            1.4693975203261544e-12,
+            1.9736781653456603e-12,
+            3.1146821233285493e-12
+          ],
+          "scalarValue": [
+            -0.024878814816474915,
+            -0.03148973733186722,
+            -0.04722379893064499
+          ],
+          "intervals": 162,
+          "alternativeIntervals": 162,
+          "comparisonValue": [
+            -0.024878831580281258,
+            -0.03148976340889931,
+            -0.04722384735941887
+          ],
+          "comparisonErrorBound": [
+            5.835669071529992e-06,
+            7.366049430856947e-06,
+            1.1020578313036822e-05
+          ],
+          "comparisonRay": [
+            7.019681453704834,
+            0.33426550030708313,
+            -1600
+          ],
+          "comparisonDense": [
+            -0.024878833885395274,
+            -0.03148976239532614,
+            -0.047223838668187315
+          ],
+          "comparisonDelta": [
+            1.4693975203261544e-12,
+            1.9736781653456603e-12,
+            3.1146821233285493e-12
+          ]
+        }
+      ],
+      "timings": []
+    },
+    {
+      "north": 800,
+      "width": 32,
+      "height": 1,
+      "distinctRays": true,
+      "comparisonKind": "explicit-bilinear-native-source",
+      "globalCapacity": 256,
+      "rejectedAt32": 32,
+      "converged": 32,
+      "probes": [
+        {
+          "x": 0,
+          "actualRay": [
+            -6.351101398468018,
+            0.33426550030708313,
+            -1600
+          ],
+          "rayExact": false,
+          "value": [
+            -0.024418961256742477,
+            -0.030571818351745605,
+            -0.04490267112851143
+          ],
+          "errorBound": [
+            5.868978405487724e-06,
+            7.3835381044773385e-06,
+            1.0981714694935363e-05
+          ],
+          "dense": [
+            -0.024418837830994803,
+            -0.0305716721815066,
+            -0.04490246397145577
+          ],
+          "delta": [
+            3.596706266151273e-13,
+            4.631191263815282e-13,
+            7.271544477660541e-13
+          ],
+          "scalarValue": [
+            -0.024418776854872704,
+            -0.030571594834327698,
+            -0.04490235075354576
+          ],
+          "intervals": 78,
+          "alternativeIntervals": 78,
+          "comparisonValue": [
+            -0.024418940767645836,
+            -0.030571797862648964,
+            -0.044902633875608444
+          ],
+          "comparisonErrorBound": [
+            5.8688269746198785e-06,
+            7.379176622634986e-06,
+            1.0983245374518447e-05
+          ],
+          "comparisonRay": [
+            -6.351101398468018,
+            0.33426550030708313,
+            -1600
+          ],
+          "comparisonDense": [
+            -0.024418837830994803,
+            -0.0305716721815066,
+            -0.04490246397145577
+          ],
+          "comparisonDelta": [
+            3.596706266151273e-13,
+            4.631191263815282e-13,
+            7.271544477660541e-13
+          ]
+        },
+        {
+          "x": 10,
+          "actualRay": [
+            0.3342449367046356,
+            0.33426550030708313,
+            -1600
+          ],
+          "rayExact": false,
+          "value": [
+            -0.02443486824631691,
+            -0.030591605231165886,
+            -0.04493139684200287
+          ],
+          "errorBound": [
+            5.892070930713089e-06,
+            7.408169039990753e-06,
+            1.1028478184016421e-05
+          ],
+          "dense": [
+            -0.024434625538439787,
+            -0.030591312757316413,
+            -0.04493098189462326
+          ],
+          "delta": [
+            3.5962899325170383e-13,
+            4.628415706253719e-13,
+            7.271822033416697e-13
+          ],
+          "scalarValue": [
+            -0.024434586986899376,
+            -0.030591262504458427,
+            -0.04493090882897377
+          ],
+          "intervals": 76,
+          "alternativeIntervals": 76,
+          "comparisonValue": [
+            -0.024434847757220268,
+            -0.030591581016778946,
+            -0.044931359589099884
+          ],
+          "comparisonErrorBound": [
+            5.892172339372337e-06,
+            7.410376383631956e-06,
+            1.1028194421669468e-05
+          ],
+          "comparisonRay": [
+            0.3342449367046356,
+            0.33426550030708313,
+            -1600
+          ],
+          "comparisonDense": [
+            -0.024434625538439787,
+            -0.030591312757316413,
+            -0.04493098189462326
+          ],
+          "comparisonDelta": [
+            3.5962899325170383e-13,
+            4.628415706253719e-13,
+            7.271822033416697e-13
+          ]
+        },
+        {
+          "x": 20,
+          "actualRay": [
+            7.019681453704834,
+            0.33426550030708313,
+            -1600
+          ],
+          "rayExact": false,
+          "value": [
+            -0.024436699226498604,
+            -0.030593786388635635,
+            -0.04493430629372597
+          ],
+          "errorBound": [
+            5.773630164185306e-06,
+            7.2603506851010025e-06,
+            1.0797787581395824e-05
+          ],
+          "dense": [
+            -0.024436448694098216,
+            -0.030593486845722696,
+            -0.044933887827149355
+          ],
+          "delta": [
+            3.5964287103951165e-13,
+            4.635319905688107e-13,
+            7.274181257344026e-13
+          ],
+          "scalarValue": [
+            -0.024436408653855324,
+            -0.03059343621134758,
+            -0.04493381083011627
+          ],
+          "intervals": 77,
+          "alternativeIntervals": 77,
+          "comparisonValue": [
+            -0.024436678737401962,
+            -0.030593762174248695,
+            -0.04493427276611328
+          ],
+          "comparisonErrorBound": [
+            5.773895281890873e-06,
+            7.256766366481315e-06,
+            1.079768844647333e-05
+          ],
+          "comparisonRay": [
+            7.019681453704834,
+            0.33426550030708313,
+            -1600
+          ],
+          "comparisonDense": [
+            -0.024436448694098216,
+            -0.030593486845722696,
+            -0.044933887827149355
+          ],
+          "comparisonDelta": [
+            3.5964287103951165e-13,
+            4.635319905688107e-13,
+            7.274181257344026e-13
+          ]
+        }
+      ],
+      "timings": []
+    }
+  ],
+  "manualMediansMs": [
+    [
+      {
+        "north": 0,
+        "prepared": 2.3152915,
+        "comparison": 2.3161035
+      },
+      {
+        "north": 400,
+        "prepared": 4.7718745,
+        "comparison": 4.8490415
+      },
+      {
+        "north": 800,
+        "prepared": 2.5051245,
+        "comparison": 2.446708
+      }
+    ],
+    [
+      {
+        "north": 0,
+        "prepared": 2.42577,
+        "comparison": 2.4517705000000003
+      },
+      {
+        "north": 400,
+        "prepared": 4.7806245,
+        "comparison": 4.929833
+      },
+      {
+        "north": 800,
+        "prepared": 3.2903955,
+        "comparison": 3.35725
+      }
+    ]
+  ],
+  "errors": [],
+  "validation": {
+    "targetedUnitTests": 44,
+    "diagnosticTypescript": "pass",
+    "productionBuild": "pass",
+    "productionBuildSeconds": 8.57,
+    "sameHashedJavaScriptAssetNamesAsPrior": true,
+    "javaScriptAssets": 349
+  }
+}
