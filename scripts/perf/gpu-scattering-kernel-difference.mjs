@@ -40,6 +40,9 @@ try{
    {name:'source-clamp',a:{...base,sourceNodes:base.sourceNodes.map((n,i)=>n.map(v=>v*Math.sin(i)))},b:{...base,sourceNodes:base.sourceNodes.map((n,i)=>n.map(v=>v*Math.sin(i+.01)))}},
    {name:'normalized-source',a:base,b:{...base,sourceNodes:base.sourceNodes.map(n=>n.map((v,c)=>v*[1.001,1.002,.999][c]))},scale:[1.001,1.002,.999]},
    {name:'clamp-cancellation',a:{...base,sourceNodes:base.sourceNodes.map((_,i)=>[i%2?1:-1,i%2?1:-1,i%2?1:-1])},b:{...base,lengthM:1600.0001,sourceNodes:base.sourceNodes.map((_,i)=>[i%2?1:-1,i%2?1:-1,i%2?1:-1])}},
+   {name:'coefficient-ratio-small',a:{...base,lengthM:20000,eyeHeightM:18000,airPerM:[0,0,0]},b:{...base,lengthM:20000,riseM:3000,airPerM:[0,0,0],hazePerM:base.hazePerM.map(v=>v*1e-6)}},
+   {name:'coefficient-ratio-large',a:{...base,lengthM:20000,airPerM:[0,0,0],hazePerM:base.hazePerM.map(v=>v*1e-6)},b:{...base,lengthM:20000,riseM:3000,eyeHeightM:18000,airPerM:[0,0,0]}},
+   {name:'length-ratio-small',a:{...base,lengthM:1000000},b:{...base,lengthM:100}},
    {name:'underflow-descent',a:{...base,lengthM:1000000,riseM:-10000},b:{...base,lengthM:1000001,riseM:-9999.9}}]
   for(let i=0;i<12;i++){const a=clone(base),b=clone(base);a.riseM=(random()-.5)*1000;b.riseM=a.riseM+(random()-.5)*10;b.lengthM+=random()*10;b.eyeHeightM+=random();b.hazePerM=b.hazePerM.map(v=>v*(.95+.1*random()));cases.push({name:'random-'+i,a,b})}
   const uniform=p=>({lengthM:p.lengthM,riseM:p.riseM,eyeHeightM:p.eyeHeightM,atlasAltitudeM:p.atlasAltitudeM,air:new T.Vector3(...p.airPerM),haze:new T.Vector3(...p.hazePerM)})
@@ -64,7 +67,7 @@ try{
    rows.push({name:entry.name,maxWidth:width,wholeLo:Array.from(lo.slice(0,3)),wholeHi:Array.from(hi.slice(0,3))})
   }
   let invalidCases=0
-  for(const kernel of [{...uniform(snap(base)),lengthM:-1},{...uniform(snap(base)),atlasAltitudeM:0},{...uniform(snap(base)),air:new T.Vector3(-1,0,0)}]){
+  for(const kernel of [{...uniform(snap(base)),lengthM:-1},{...uniform(snap(base)),atlasAltitudeM:0},{...uniform(snap(base)),air:new T.Vector3(-1,0,0)},{...uniform(snap(base)),air:new T.Vector3(2**-149,0,0)}]){
    material.uniforms.gkNew.value=kernel;r.setRenderTarget(target);r.render(scene,camera)
    const invalid=new Float32Array(intervals.length*4);r.readRenderTargetPixels(target,0,0,intervals.length,1,invalid);check(invalid.filter((_,i)=>i%4===3).every(v=>v===0),'Invalid kernel accepted');invalidCases++
   }
