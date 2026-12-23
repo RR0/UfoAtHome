@@ -31,7 +31,7 @@ export class GpuKernelHistoryReference {
       if(!boundsMetadataValid(root.w)||delta.x!=0.||delta.y!=0.||uOldThrough!=cloudBoundsThrough||uOldWeight!=uNewWeight)return;
       if(!gkValidKernel(gkOld)||!gkValidKernel(gkNew))return;
       vec3 oldEnd=gkCumulative(gkOld,false,1.),newEnd=gkCumulative(gkNew,true,1.);
-      for(int c=0;c<3;c++){float s=oldEnd[c]>0.?newEnd[c]/oldEnd[c]:1.;gkOldSourceScale[c]=!isnan(s)&&!isinf(s)&&s>=0.?s:1.;}
+      for(int c=0;c<3;c++){float s=oldEnd[c]!=0.?newEnd[c]/oldEnd[c]:1.;gkOldSourceScale[c]=!isnan(s)&&!isinf(s)&&s>=0.?s:1.;}
       vec3 value=gkOldSourceScale*uHistory;
       vec3 previousError=gkOldSourceScale*uHistoryError*1.000002+vec3(1.e-36)+.000002*(abs(value)+abs(gkOldSourceScale*uHistory));
       if(!gkFinite(value)||!gkFinite(previousError)||any(greaterThan(previousError,uTolerance))){outStats=vec4(0.,0.,3.,0.);return;}
@@ -54,12 +54,13 @@ export class GpuKernelHistoryReference {
       }
       outStats=vec4(float(queries),32.,3.,0.);
     }`})
-  constructor(){this.nodes.forEach(t=>{t.minFilter=t.magFilter=NearestFilter});this.scene.add(new Mesh(this.geometry,this.material))}
+  constructor(readonly signedSource=false){if(signedSource)this.material.defines={GK_SIGNED_SOURCE:1};this.nodes.forEach(t=>{t.minFilter=t.magFilter=NearestFilter});this.scene.add(new Mesh(this.geometry,this.material))}
   reuse(renderer:WebGLRenderer,old:AtmospherePathSnapshot,next:AtmospherePathSnapshot,bounds:CloudFieldBounds,map:Texture,delta:CloudFieldBounds,deltaMap:Texture,history:{value:readonly number[],errorBound:readonly number[]},tolerance:readonly number[]){
     for(const s of [old,next])if((s.grid.scaleM??CLOUD_FIELD_SCALE_M)!==CLOUD_FIELD_SCALE_M||s.path.riseM!==s.ray.y||s.path.eyeHeightM!==s.grid.eye.y||s.path.throughAtEye!==s.grid.throughAtEye||Math.abs(s.path.lengthM-Math.hypot(s.ray.x,s.ray.y,s.ray.z))>64*Number.EPSILON*(1+s.path.lengthM))throw Error('Inconsistent kernel history snapshot')
     const reject=()=>({converged:false,value:[0,0,0],errorBound:[1e30,1e30,1e30],queries:0,bins:0,rejection:4})
     const same=(a:{x:number,y:number,z:number},b:{x:number,y:number,z:number})=>a.x===b.x&&a.y===b.y&&a.z===b.z
     if(!same(old.ray,next.ray)||!same(old.grid.eye,next.grid.eye)||!same(old.grid.mapEye,next.grid.mapEye)||!same(old.grid.projection,next.grid.projection))return reject()
+    if([old,next].some(s=>(s.path.sourceMode!==undefined&&s.path.sourceMode!=="clamped"&&s.path.sourceMode!=="signed")||(s.path.sourceMode==="signed")!==this.signedSource))throw Error("Mismatched GPU source mode")
     if(bounds.signed||!delta.signed||!bounds.matches(map)||!delta.matches(deltaMap)||old.path.sourceNodes.length!==25||next.path.sourceNodes.length!==25)throw Error('Mismatched kernel history fields')
     if(![history.value,history.errorBound,tolerance].every(v=>v.length===3&&v.every(Number.isFinite))||!history.value.every(v=>Math.fround(v)===v)||!history.errorBound.every(v=>v>=0)||!tolerance.every(v=>v>0))throw Error('Invalid kernel history')
     const u=this.material.uniforms

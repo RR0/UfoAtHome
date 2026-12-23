@@ -55,3 +55,11 @@ it('counts a change of the replaced direct-source weight even when the map is id
  const r=reuseSharedScattering(p,q,scatteringHistory(solve(p)),[1e-6,1e-6,1e-6])
  expect(r.reused).toBe(false);expect('value' in r).toBe(false)
 })
+it('reuses signed neighbouring sources without clamping their negative channels',()=>{
+ const p=snapshot(),q=snapshot(100.001,1.0001)
+ for(const s of [p,q]){s.path.sourceMode='signed';s.path.sourceNodes=s.path.sourceNodes.map(n=>n.map((v,c)=>c===1?-v:v) as [number,number,number])}
+ const r=reuseSharedScattering(p,q,scatteringHistory(solve(p)),[1e-6,1e-6,1e-6])
+ expect(r.reused).toBe(true);if(!r.reused)throw Error(r.reason)
+ const fresh=solve(q);expect(fresh.converged).toBe(true)
+ for(let c=0;c<3;c++)expect(Math.abs(r.value[c]-fresh.value[c])).toBeLessThanOrEqual(r.errorBound[c]+fresh.errorBound[c])
+})

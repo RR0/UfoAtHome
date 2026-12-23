@@ -60,3 +60,11 @@ it("rejects before accumulated storage uncertainty can be used as current confid
  }
  expect(rejected).toBe(true)
 })
+it("reuses a negative signed source with a positive change of basis",()=>{
+ const p=snapshot(-1),q=snapshot(-1.001)
+ p.path.sourceMode=q.path.sourceMode="signed"
+ const h=anchor(p),result=updateScatteringHistory(p,q,h,[1e-6,1e-6,1e-6])
+ expect(result.reused).toBe(true);if(!result.reused)throw Error(result.reason)
+ const expected=cumulativeScattering(q.path,1).map(v=>-.2*v)
+ for(let c=0;c<3;c++)expect(Math.abs(result.value[c]-expected[c])).toBeLessThanOrEqual(result.errorBound[c])
+})

@@ -36,3 +36,17 @@ it("bounds a long descent even when the initial density underflows",()=>{
   }
  }
 })
+it("bounds signed source changes across zero crossings, extinction and camera changes",()=>{
+ const p:ScatteringKernel={...base(),sourceMode:"signed",lengthM:65536,sourceNodes:[[-2,1,-3],[1,-2,.1],[-1,.3,2],[.4,-1,-.8]]}
+ const q:ScatteringKernel={...p,lengthM:65530,riseM:-30,airPerM:[9e-6,13e-6,24e-6],sourceNodes:p.sourceNodes.map(n=>n.map(v=>v*1.001-.02) as [number,number,number])}
+ const d=new ScatteringKernelDifference(p,q)
+ for(const [a,b] of [[0,1],[.01,.1],[.3,.7],[.99,1]]){
+  const bounds=d.bounds(a,b)
+  for(let i=0;i<=512;i++){
+   const t=a+(b-a)*i/512,x=cumulativeScattering(p,t),y=cumulativeScattering(q,t)
+   for(let c=0;c<3;c++){expect(y[c]-x[c]).toBeGreaterThanOrEqual(bounds[c][0]);expect(y[c]-x[c]).toBeLessThanOrEqual(bounds[c][1])}
+  }
+ }
+ expect(cumulativeScattering(p,1)[1]).toBeLessThan(0)
+ expect(()=>new ScatteringKernelDifference(p,{...q,sourceMode:"clamped"})).toThrow('modes must match')
+})

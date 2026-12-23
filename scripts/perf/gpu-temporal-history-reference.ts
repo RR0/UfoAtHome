@@ -51,7 +51,7 @@ export class GpuTemporalHistoryReference {
       if(!gkValidKernel(gkOld)||!gkValidKernel(gkNew))return;
       CloudTransmissionRange whole=gcdDifferenceBounds(0.,1.);if(!whole.valid)return;
       vec3 oldEnd=gkCumulative(gkOld,false,1.),newEnd=gkCumulative(gkNew,true,1.);
-      for(int c=0;c<3;c++){float s=oldEnd[c]>0.?newEnd[c]/oldEnd[c]:1.;gkOldSourceScale[c]=!isnan(s)&&!isinf(s)&&s>=0.?s:1.;}
+      for(int c=0;c<3;c++){float s=oldEnd[c]!=0.?newEnd[c]/oldEnd[c]:1.;gkOldSourceScale[c]=!isnan(s)&&!isinf(s)&&s>=0.?s:1.;}
       vec3 history=gkOldSourceScale*uHistory,previousError=gkOldSourceScale*uHistoryError*1.000002+vec3(1.e-36)+.000002*(abs(history)+abs(gkOldSourceScale*uHistory));
       vec3 available=uTolerance-previousError;if(!gkFinite(history)||!gkFinite(available)||any(lessThanEqual(available,vec3(0.)))){outStats.z=3.;return;}
       GkRange kernel=gkDifferenceBounds(0.,1.);if(!kernel.valid)return;
@@ -83,10 +83,11 @@ export class GpuTemporalHistoryReference {
       if(!gkFinite(value)||!gkFinite(error)||any(greaterThan(error,uTolerance))){outStats=vec4(float(first.intervals),float(queries),3.,float(first.steps));return;}
       outValue=vec4(value,1.);outError=vec4(error,0.);outStats=vec4(float(first.intervals),float(queries),0.,float(first.steps));
     }`})
-  constructor(size=1){if(!Number.isSafeInteger(size)||size<1||size>128)throw Error('Invalid diagnostic target size');this.target.setSize(size,size);this.nodes.forEach(t=>{t.minFilter=t.magFilter=NearestFilter});this.scene.add(new Mesh(this.geometry,this.material))}
+  constructor(size=1,readonly signedSource=false){if(signedSource)this.material.defines={BS_SIGNED_SOURCE:1,GK_SIGNED_SOURCE:1};if(!Number.isSafeInteger(size)||size<1||size>128)throw Error('Invalid diagnostic target size');this.target.setSize(size,size);this.nodes.forEach(t=>{t.minFilter=t.magFilter=NearestFilter});this.scene.add(new Mesh(this.geometry,this.material))}
   protected configure(_renderer:WebGLRenderer,old:AtmospherePathSnapshot,next:AtmospherePathSnapshot,oldBounds:CloudFieldBounds,oldMap:Texture,newBounds:CloudFieldBounds,newMap:Texture,delta:CloudFieldBounds,deltaMap:Texture,history:{value:readonly number[],errorBound:readonly number[]},tolerance:readonly number[]){
     for(const s of [old,next])if((s.grid.scaleM??CLOUD_FIELD_SCALE_M)!==CLOUD_FIELD_SCALE_M||s.path.sourceNodes.length!==25||s.grid.size!==97||s.path.riseM!==s.ray.y||s.path.eyeHeightM!==s.grid.eye.y||s.path.throughAtEye!==s.grid.throughAtEye||Math.abs(s.path.lengthM-Math.hypot(s.ray.x,s.ray.y,s.ray.z))>64*Number.EPSILON*(1+s.path.lengthM))throw Error('Inconsistent temporal GPU snapshot')
     if(oldBounds.signed||newBounds.signed||!delta.signed||!oldBounds.matches(oldMap)||!newBounds.matches(newMap)||!delta.matches(deltaMap))throw Error('Mismatched temporal GPU fields')
+    if([old,next].some(s=>(s.path.sourceMode!==undefined&&s.path.sourceMode!=="clamped"&&s.path.sourceMode!=="signed")||(s.path.sourceMode==="signed")!==this.signedSource))throw Error("Mismatched GPU source mode")
     if(![history.value,history.errorBound,tolerance].every(v=>v.length===3&&v.every(Number.isFinite))||!history.value.every(v=>Math.fround(v)===v)||!history.errorBound.every(v=>v>=0)||!tolerance.every(v=>v>0))throw Error('Invalid temporal GPU confidence')
     const u=this.material.uniforms,vec=(p:{x:number,y:number,z:number})=>new Vector3(p.x,p.y,p.z)
     for(const [index,snapshot] of [old,next].entries()){

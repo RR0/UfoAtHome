@@ -26,6 +26,13 @@ uniform float bsRelative;
 uniform int bsIntervalLimit;
 uniform vec2 bsDomain; // [0,1] physical; [-1,1] only for a signed difference.
 #endif
+vec3 bsSourceMaximum(vec3 a,vec3 b){
+#ifdef BS_SIGNED_SOURCE
+return max(abs(a),abs(b));
+#else
+return max(a,b);
+#endif
+}
 struct BsPoint{float t;float u;vec3 raw;vec3 source;vec3 loss;vec3 transmission;vec2 density;vec3 cumulative;};
 struct BsPart{vec3 value;vec3 error;float weightMaximum;bool valid;};
 struct BsResult{vec3 value;vec3 error;vec3 tolerance;bool converged;int steps;int intervals;int rejection;};
@@ -44,7 +51,12 @@ BsPoint bsPoint(float t){
   BsPoint p;p.t=t;
   float f=clamp(bsExtent()*t,0.,1.),q=sqrt(f);p.u=q/(q+sqrt(1.-f));
   float column=float(BS_NODE_COUNT-1)*p.u;int cell=min(BS_NODE_COUNT-2,int(floor(column)));
-  p.raw=mix(bsSourceNode(cell),bsSourceNode(cell+1),column-float(cell));p.source=max(p.raw,vec3(0.));
+  p.raw=mix(bsSourceNode(cell),bsSourceNode(cell+1),column-float(cell));
+#ifdef BS_SIGNED_SOURCE
+  p.source=p.raw;
+#else
+  p.source=max(p.raw,vec3(0.));
+#endif
   vec3 tau=bsLength*t*(bsAir*bsMean(bsRise*t,8000.)+bsHaze*bsMean(bsRise*t,1200.));
   p.loss=bsLoss(tau);p.transmission=exp(-tau);
   p.density=exp(-(bsEyeHeight+bsRise*t)/vec2(8000.,1200.));p.cumulative=p.source*p.loss;return p;
@@ -56,7 +68,7 @@ BsPart bsPart(BsPoint a,BsPoint b){
   p.weightMaximum=max(abs(r.x-bsWeight),abs(r.y-bsWeight))+.000002;
   vec3 change=b.cumulative-a.cumulative;
   p.value=((r.x+r.y)*.5-bsWeight)*change;
-  p.error=(r.y-r.x)*.5*(max(a.source,b.source)*max(vec3(0.),b.loss-a.loss)+max(a.loss,b.loss)*abs(b.source-a.source));
+  p.error=(r.y-r.x)*.5*(bsSourceMaximum(a.source,b.source)*max(vec3(0.),b.loss-a.loss)+max(a.loss,b.loss)*abs(b.source-a.source));
   #ifndef BS_RANGE_ONLY
   if(p.valid&&any(greaterThan(p.error,vec3(0.)))&&b.u>a.u&&b.t<=1./bsExtent()){
     float ta=bsCloudAt(a.t),tb=bsCloudAt(b.t);vec2 slope=bsCloudDerivative(a.t,b.t);
@@ -67,7 +79,11 @@ BsPart bsPart(BsPoint a,BsPoint b){
     vec3 sourceSlope=float(BS_NODE_COUNT-1)*(bsSourceNode(cell+1)-bsSourceNode(cell));
     vec3 rateA=bsLength*(bsAir*a.density.x+bsHaze*a.density.y),rateB=bsLength*(bsAir*b.density.x+bsHaze*b.density.y);
     for(int c=0;c<3;c++){
+      #ifdef BS_SIGNED_SOURCE
+      vec2 ds=vec2(sourceSlope[c]);
+#else
       vec2 ds=a.raw[c]>=0.&&b.raw[c]>=0.?vec2(sourceSlope[c]):a.raw[c]<=0.&&b.raw[c]<=0.?vec2(0.):vec2(min(0.,sourceSlope[c]),max(0.,sourceSlope[c]));
+      #endif
       vec2 dl=vec2(b.transmission[c]*min(rateA[c],rateB[c]),a.transmission[c]*max(rateA[c],rateB[c]));
       vec2 first=bsProduct(ds,vec2(a.loss[c],b.loss[c]));
       vec2 second=bsProduct(vec2(min(a.source[c],b.source[c]),max(a.source[c],b.source[c])),bsProduct(dl,dt));
@@ -90,7 +106,7 @@ vec3 bsNumericalError(vec3 value,vec3 variation,vec3 cumulative,vec3 sourceMagni
 #endif
 BsResult bsIntegrate(){
   BsResult result;result.value=vec3(0.);result.error=vec3(0.);result.converged=false;result.steps=0;result.intervals=0;result.rejection=2;
-  BsPoint endpoint=bsPoint(1.);result.tolerance=bsAbsolute+bsRelative*endpoint.cumulative;
+  BsPoint endpoint=bsPoint(1.);result.tolerance=bsAbsolute+bsRelative*abs(endpoint.cumulative);
   if(bsIntervalLimit<1||!(bsLength>0.)||!(bsAtlasAltitude>0.)||!bsFinite(vec3(bsLength,bsRise,bsEyeHeight))||!bsFinite(vec3(bsAtlasAltitude,bsWeight,bsRelative))||any(isnan(bsDomain))||any(isinf(bsDomain))||bsDomain.x>=bsDomain.y||bsWeight<bsDomain.x||bsWeight>bsDomain.y||bsRelative<0.||!bsFinite(bsAir)||!bsFinite(bsHaze)||any(lessThan(bsAir,vec3(0.)))||any(lessThan(bsHaze,vec3(0.)))||any(lessThan(bsAbsolute,vec3(0.)))||!bsFinite(result.tolerance)||any(lessThanEqual(result.tolerance,vec3(0.)))){result.rejection=1;return bsReject(result);}
   vec3 sourceMagnitude=vec3(0.);
   for(int i=0;i<BS_NODE_COUNT;i++)sourceMagnitude=max(sourceMagnitude,abs(bsSourceNode(i)));
@@ -114,7 +130,7 @@ BsResult bsIntegrate(){
     BsPoint left=bsPoint(from),right=bsPoint(to);BsPart p=bsPart(left,right);if(!p.valid){result.rejection=1;return bsReject(result);}
     ranges[count]=vec2(from,to);values[count]=p.value;errors[count]=p.error;weights[count]=p.weightMaximum;vec3 relative=p.error/result.tolerance;priorities[count]=max(max(relative.x,relative.y),relative.z);
     bsAdd(result.value,valueComp,p.value);bsAdd(result.error,errorComp,p.error);
-    variationInitial+=max(left.source,right.source)*max(vec3(0.),right.loss-left.loss)+max(left.loss,right.loss)*abs(right.source-left.source);
+    variationInitial+=bsSourceMaximum(left.source,right.source)*max(vec3(0.),right.loss-left.loss)+max(left.loss,right.loss)*abs(right.source-left.source);
     count++;result.steps++;from=to;if(to>=1.)break;
   }
   for(int step=0;step<32;step++){
@@ -139,7 +155,7 @@ BsResult bsIntegrate(){
     result.steps=step+1;if(result.intervals>=bsIntervalLimit)return bsReject(result);BsPoint left=bsPoint(a),right=bsPoint(b);BsPart p=bsPart(left,right);
     if(!p.valid){result.rejection=1;return bsReject(result);}
     if(all(lessThanEqual(p.error,max(result.tolerance*.75-result.error,vec3(0.))*(b-a)/(1.-a)))){
-      weightSum+=p.weightMaximum;bsAdd(result.value,valueCompensation,p.value);bsAdd(result.error,errorCompensation,p.error);bsAdd(variation,variationCompensation,max(left.source,right.source)*max(vec3(0.),right.loss-left.loss)+max(left.loss,right.loss)*abs(right.source-left.source));result.intervals++;
+      weightSum+=p.weightMaximum;bsAdd(result.value,valueCompensation,p.value);bsAdd(result.error,errorCompensation,p.error);bsAdd(variation,variationCompensation,bsSourceMaximum(left.source,right.source)*max(vec3(0.),right.loss-left.loss)+max(left.loss,right.loss)*abs(right.source-left.source));result.intervals++;
       if(top>0){vec2 next=stack[--top];a=next.x;b=next.y;}
       else{
         if(b>=1.){

@@ -2,7 +2,7 @@ import { meanDensity, type ScatteringPath } from "./BoundedScattering.js"
 import type { Rgb } from "./AerialPerspective.js"
 
 type Range=readonly[number,number]
-export type ScatteringKernel=Pick<ScatteringPath,"lengthM"|"riseM"|"eyeHeightM"|"atlasAltitudeM"|"airPerM"|"hazePerM"|"sourceNodes">
+export type ScatteringKernel=Pick<ScatteringPath,"lengthM"|"riseM"|"eyeHeightM"|"atlasAltitudeM"|"airPerM"|"hazePerM"|"sourceNodes"|"sourceMode">
 const product=(a:Range,b:Range):Range=>{const p=[a[0]*b[0],a[0]*b[1],a[1]*b[0],a[1]*b[1]];return [Math.min(...p),Math.max(...p)]}
 export const kernelExtent=(p:ScatteringKernel)=>Math.max(p.lengthM/65536,-p.riseM/p.atlasAltitudeM)
 const parameter=(extent:number,t:number)=>{const f=Math.min(1,extent*t),q=Math.sqrt(f);return q/(q+Math.sqrt(1-f))}
@@ -10,10 +10,10 @@ const rawAt=(nodes:readonly Rgb[],u:number,c:number)=>{const x=u*(nodes.length-1
 const tau=(p:ScatteringKernel,t:number,c:number,H?:number)=>p.lengthM*t*(H===8000?p.airPerM[c]*meanDensity(p.eyeHeightM,p.riseM*t,8000):H===1200?p.hazePerM[c]*meanDensity(p.eyeHeightM,p.riseM*t,1200):p.airPerM[c]*meanDensity(p.eyeHeightM,p.riseM*t,8000)+p.hazePerM[c]*meanDensity(p.eyeHeightM,p.riseM*t,1200))
 export function cumulativeScattering(p:ScatteringKernel,t:number):Rgb{
   const u=parameter(kernelExtent(p),t)
-  return [0,1,2].map(c=>Math.max(0,rawAt(p.sourceNodes,u,c))*-Math.expm1(-tau(p,t,c))) as Rgb
+  return [0,1,2].map(c=>(p.sourceMode==="signed"?rawAt(p.sourceNodes,u,c):Math.max(0,rawAt(p.sourceNodes,u,c)))*-Math.expm1(-tau(p,t,c))) as Rgb
 }
 export function sameScatteringKernel(a:ScatteringKernel,b:ScatteringKernel):boolean{
-  return a.lengthM===b.lengthM&&a.riseM===b.riseM&&a.eyeHeightM===b.eyeHeightM&&a.atlasAltitudeM===b.atlasAltitudeM
+  return (a.sourceMode??"clamped")===(b.sourceMode??"clamped")&&a.lengthM===b.lengthM&&a.riseM===b.riseM&&a.eyeHeightM===b.eyeHeightM&&a.atlasAltitudeM===b.atlasAltitudeM
     &&a.airPerM.every((v,c)=>v===b.airPerM[c])&&a.hazePerM.every((v,c)=>v===b.hazePerM[c])
     &&a.sourceNodes.length===b.sourceNodes.length&&a.sourceNodes.every((n,i)=>n.every((v,c)=>v===b.sourceNodes[i][c]))
 }
@@ -42,7 +42,8 @@ const nodeDifference=(old:readonly Rgb[],next:readonly Rgb[],a:number,b:number,c
 export class ScatteringKernelDifference {
   readonly identical:boolean
   constructor(private readonly old:ScatteringKernel,private readonly next:ScatteringKernel){
-    for(const p of [old,next])if(!(p.lengthM>0&&p.atlasAltitudeM>0)||p.airPerM.length!==3||p.hazePerM.length!==3||![p.lengthM,p.riseM,p.eyeHeightM,p.atlasAltitudeM,...p.airPerM,...p.hazePerM].every(Number.isFinite)
+    if((old.sourceMode??"clamped")!==(next.sourceMode??"clamped"))throw Error("Scattering source modes must match")
+    for(const p of [old,next])if(p.sourceMode!==undefined&&p.sourceMode!=="clamped"&&p.sourceMode!=="signed"||!(p.lengthM>0&&p.atlasAltitudeM>0)||p.airPerM.length!==3||p.hazePerM.length!==3||![p.lengthM,p.riseM,p.eyeHeightM,p.atlasAltitudeM,...p.airPerM,...p.hazePerM].every(Number.isFinite)
       ||![...p.airPerM,...p.hazePerM].every(v=>v>=0)||p.sourceNodes.length<2||!p.sourceNodes.every(n=>n.length===3&&n.every(Number.isFinite)))throw Error("Invalid scattering kernel")
     this.old={...old,airPerM:[...old.airPerM],hazePerM:[...old.hazePerM],sourceNodes:old.sourceNodes.map(n=>[...n] as Rgb)}
     this.next={...next,airPerM:[...next.airPerM],hazePerM:[...next.hazePerM],sourceNodes:next.sourceNodes.map(n=>[...n] as Rgb)}
@@ -80,14 +81,14 @@ export class ScatteringKernelDifference {
       const nd=nodeDifference(p.sourceNodes,q.sourceNodes,uq[0],uq[1],c)
       const drift=product(du,rawSlopes(p.sourceNodes,Math.min(up[0],uq[0]),Math.max(up[1],uq[1]),c))
       let ds:Range=[nd[0]+drift[0],nd[1]+drift[1]]
-      if(nr[1]<=0&&or[1]<=0)ds=[0,0]
-      else if(nr[0]<0||or[0]<0)ds=[Math.min(0,ds[0]),Math.max(0,ds[1])]
+      if(p.sourceMode!=="signed"&&nr[1]<=0&&or[1]<=0)ds=[0,0]
+      else if(p.sourceMode!=="signed"&&(nr[0]<0||or[0]<0))ds=[Math.min(0,ds[0]),Math.max(0,ds[1])]
       const r=this.opticalDifference(a,b,c,8000),h=this.opticalDifference(a,b,c,1200),dt:Range=[r[0]+h[0],r[1]+h[1]]
       const oldTau:Range=[tau(p,a,c),tau(p,b,c)],newTau:Range=[tau(q,a,c),tau(q,b,c)]
       let dl:Range
       if(dt[0]>-50)dl=product([Math.exp(-oldTau[1]),Math.exp(-oldTau[0])],[-Math.expm1(-dt[0]),-Math.expm1(-dt[1])])
       else dl=[-Math.exp(-newTau[0]),Math.exp(-oldTau[0])]
-      const first=product(ds,[-Math.expm1(-newTau[0]),-Math.expm1(-newTau[1])]),second=product([Math.max(0,or[0]),Math.max(0,or[1])],dl)
+      const first=product(ds,[-Math.expm1(-newTau[0]),-Math.expm1(-newTau[1])]),second=product(p.sourceMode==="signed"?or:[Math.max(0,or[0]),Math.max(0,or[1])],dl)
       const lo=first[0]+second[0],hi=first[1]+second[1],pad=512*Number.EPSILON*(1+Math.abs(lo)+Math.abs(hi)+Math.max(...nr.map(Math.abs),...or.map(Math.abs)))
       if(!Number.isFinite(lo)||!Number.isFinite(hi))throw Error("Kernel difference exceeds numerical domain")
       return [lo-pad,hi+pad] as Range

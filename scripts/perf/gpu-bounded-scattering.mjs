@@ -9,7 +9,7 @@ try{
  page.on('console',m=>{if(m.type()==='error'||m.text().includes('GL_INVALID')){errors.push(m.text());console.error(m.text())}})
  await page.route('**/gpu-bounded-harness',r=>r.fulfill({contentType:'text/html',body:'<body></body>'}))
  await page.goto((process.env.PROFILE_ORIGIN||'http://127.0.0.1:5173')+'/gpu-bounded-harness')
- const result=await page.evaluate(async()=>{
+ const result=await page.evaluate(async({signedSource})=>{
   const T=await import('/scripts/perf/render-test-three.mjs')
   const {DepthBuffer}=await import('/src/render3d/DepthBuffer.ts')
   const {GPU_BOUNDED_SCATTERING}=await import('/scripts/perf/gpu-bounded-scattering.ts')
@@ -33,7 +33,7 @@ try{
     void main(){float d=texelFetch(uDepth,ivec2(0),0).r;if(!(d>0.)||isnan(d)||isinf(d)){outValue=vec4(0.);outError=vec4(0.);outRay=vec4(0.);outStats=vec4(0.);return;}vec4 h=uRayFromClip*vec4(0.,0.,d,1.);vec3 ray=h.xyz/h.w;
      bsLength=length(ray);bsRise=ray.y;BsResult result=bsIntegrate();
      outValue=vec4(result.value,result.converged?1.:0.);outError=vec4(result.error,0.);outRay=vec4(ray,d);outStats=vec4(float(result.steps),float(result.intervals),result.tolerance.x,float(result.rejection));}`
-  const material=new T.RawShaderMaterial({glslVersion:T.GLSL3,depthTest:false,depthWrite:false,blending:T.NoBlending,vertexShader:vertex,fragmentShader:fragment,
+  const material=new T.RawShaderMaterial({glslVersion:T.GLSL3,defines:signedSource?{BS_SIGNED_SOURCE:1}:{},depthTest:false,depthWrite:false,blending:T.NoBlending,vertexShader:vertex,fragmentShader:fragment,
    uniforms:{uNodes:{value:nodes},uDepth:{value:depth.depthTexture},uRayFromClip:{value:new T.Matrix4()},uPolynomial:{value:coefficients},uInvalid:{value:false},
     bsIntervalLimit:{value:1024},bsDomain:{value:new T.Vector2(0,1)},bsEyeHeight:{value:0},bsAtlasAltitude:{value:120},bsWeight:{value:.4},bsAir:{value:new T.Vector3(.00004,.00007,.00012)},bsHaze:{value:new T.Vector3(.00003,.00003,.00003)},bsAbsolute:{value:new T.Vector3(1e-8,1e-8,1e-8)},bsRelative:{value:1e-4}}})
   const output=new T.WebGLRenderTarget(1,1,{count:4,type:T.FloatType,depthBuffer:false}),quadScene=new T.Scene(),quadCamera=new T.OrthographicCamera(-1,1,1,-1,0,1),quad=new T.Mesh(new T.PlaneGeometry(2,2),material);quadScene.add(quad)
@@ -52,17 +52,18 @@ try{
    {name:'signed-as-physical',ray:[0,0,-1600],poly:[-.1,0,0],physicalNegative:true},
    {name:'budget-exhaustion',ray:[0,0,-1600],poly:[.1,0,.8],strict:true},
    {name:'invalid-enclosure',ray:[0,0,-1600],poly:[.1,0,.8],invalid:true}]
+  if(signedSource)cases.push({name:"negative-signed-source",ray:[0,0,-1600],poly:[.2,0,0],negative:true})
   const rows=[]
   for(const c of cases){
    const ray=new T.Vector3(...c.ray);camera.lookAt(ray);camera.updateMatrixWorld(true);card.position.copy(ray);card.quaternion.copy(camera.quaternion);card.scale.setScalar(ray.length()/100000)
    r.setRenderTarget(depth);r.render(scene,camera)
    material.uniforms.uRayFromClip.value.multiplyMatrices(camera.matrixWorld,camera.projectionMatrixInverse)
-   const source=Array.from({length:25},(_,i)=>[0,1,2].map(ch=>Math.fround(c.clamp?Math.sin(i*.65+ch):c.nonmonotone?1+Math.sin(i*.8+ch)*.9:.7+ch*.2+i*.03)))
+   const source=Array.from({length:25},(_,i)=>[0,1,2].map(ch=>Math.fround(c.negative?-(.7+ch*.2+i*.03):c.clamp?Math.sin(i*.65+ch):c.nonmonotone?1+Math.sin(i*.8+ch)*.9:.7+ch*.2+i*.03)))
    for(let i=0;i<25;i++)nodes.image.data.set([...source[i],1],i*4);nodes.needsUpdate=true
    coefficients.fromArray(c.poly.map(Math.fround));material.uniforms.bsDomain.value.set(c.signed?-1:0,1);material.uniforms.bsWeight.value=c.signed?(c.weight??.05):.4;material.uniforms.uInvalid.value=!!c.invalid;material.uniforms.bsRelative.value=c.strict?1e-10:1e-4;material.uniforms.bsAbsolute.value.setScalar(c.strict?1e-14:1e-8)
    r.setRenderTarget(output);r.render(quadScene,quadCamera)
    const data=Array.from({length:4},()=>new Float32Array(4));for(let i=0;i<4;i++)r.readRenderTargetPixels(output,0,0,1,1,data[i],0,i)
-   const end=new T.Vector3().fromArray(data[2]),path={lengthM:end.length(),riseM:end.y,eyeHeightM:0,atlasAltitudeM:120,airPerM:material.uniforms.bsAir.value.toArray().map(Math.fround),hazePerM:material.uniforms.bsHaze.value.toArray().map(Math.fround),sourceNodes:source,throughAtEye:Math.fround(material.uniforms.bsWeight.value),transmissionBounds:range,transmissionAt:t=>coefficients.x+coefficients.y*t+coefficients.z*t*t,transmissionDerivativeBounds:(a,b)=>{const d=[coefficients.y+2*coefficients.z*a,coefficients.y+2*coefficients.z*b];return [Math.min(...d),Math.max(...d)]}}
+   const end=new T.Vector3().fromArray(data[2]),path={lengthM:end.length(),riseM:end.y,eyeHeightM:0,atlasAltitudeM:120,airPerM:material.uniforms.bsAir.value.toArray().map(Math.fround),hazePerM:material.uniforms.bsHaze.value.toArray().map(Math.fround),sourceNodes:source,sourceMode:signedSource?"signed":"clamped",throughAtEye:Math.fround(material.uniforms.bsWeight.value),transmissionBounds:range,transmissionAt:t=>coefficients.x+coefficients.y*t+coefficients.z*t*t,transmissionDerivativeBounds:(a,b)=>{const d=[coefficients.y+2*coefficients.z*a,coefficients.y+2*coefficients.z*b];return [Math.min(...d),Math.max(...d)]}}
    const converged=data[0][3]===1
    if(!converged){check(data[0].slice(0,3).every(v=>v===0)&&data[1].slice(0,3).every(v=>v>=1e29),'Rejected partial integral leaked');check(data[3][3]>=1,'Missing rejection reason')}
    let error=[],reference
@@ -77,6 +78,6 @@ try{
   }
   check(gl.getError()===gl.NO_ERROR,'WebGL error')
   nodes.dispose();depth.dispose();output.dispose();quad.geometry.dispose();material.dispose();card.geometry.dispose();card.material.dispose();r.dispose();return {rows}
- })
+ },{signedSource:process.env.SIGNED_SOURCE==='1'})
  assert.deepEqual(errors,[]);console.log(JSON.stringify({...result,errors}))
 }finally{await browser.close()}

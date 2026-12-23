@@ -137,3 +137,27 @@ it("encloses continuous transmission with a derivative jump instead of assuming 
   enclosed([.7,1.3,2].map(v=>v*(.05*loss-.7*jumpIntegral)) as Rgb,result)
   expect(result.intervals).toBeLessThan(100)
 })
+
+it("retains signed out-of-gamut channels and encloses their independent linear decomposition",()=>{
+ const nodes:Rgb[]=[[-2,1,-.3],[1,-3,.2],[-1,2,-2],[.4,-1,-.8]]
+ for(const derivatives of [false,true]){
+  const p=path({lengthM:65536,sourceNodes:nodes,sourceMode:"signed",
+   transmissionBounds:(a,b)=>[.1+.6*a,.1+.6*b],
+   ...(derivatives?{transmissionAt:(t:number)=>.1+.6*t,transmissionDerivativeBounds:()=>[.6,.6] as const}:{})})
+  const r=boundedScattering(p,accuracy)
+  // S = max(S,0) - max(-S,0) pointwise, including zero crossings within cells.
+  const decompositionAccuracy={...accuracy,absolute:[1e-4,1e-4,1e-4] as Rgb,maxIntervals:65536}
+  const positive=boundedScattering({...p,sourceMode:"clamped"},decompositionAccuracy)
+  const negative=boundedScattering({...p,sourceMode:"clamped",sourceNodes:nodes.map(n=>n.map(v=>-v) as Rgb)},decompositionAccuracy)
+  expect([r.converged,positive.converged,negative.converged],JSON.stringify({derivatives,r,positive,negative})).toEqual([true,true,true])
+  for(let c=0;c<3;c++){
+   expect(Math.abs(r.value[c]-(positive.value[c]-negative.value[c]))).toBeLessThanOrEqual(r.errorBound[c]+positive.errorBound[c]+negative.errorBound[c]+1e-12)
+   expect(r.tolerance[c]).toBeGreaterThan(0)
+  }
+ }
+})
+it("integrates negative signed endpoints exactly without a negative relative tolerance",()=>{
+ const r=boundedScattering(path({sourceMode:"signed",sourceNodes:[[-1,-2,-3],[-1,-2,-3]]}),accuracy)
+ enclosed([1,2,3].map(v=>.2*v*-Math.expm1(-.8)) as Rgb,r)
+ expect(r.errorBound).toEqual([0,0,0])
+})

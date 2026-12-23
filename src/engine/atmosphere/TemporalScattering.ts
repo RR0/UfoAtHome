@@ -19,7 +19,7 @@ export function updateScatteringHistory(previous:AtmospherePathSnapshot,current:
  // Any nonnegative channelwise scaling is an exact change of basis, not an
  // assumed illumination model: the residual kernel is still bounded explicitly.
  const scale=oldEnd.map((v,c)=>{
-  const s=v>0?newEnd[c]/v:1
+  const s=v!==0?newEnd[c]/v:1
   return Number.isFinite(s)&&s>=0&&Number.isFinite(s*history.value[c])&&previous.path.sourceNodes.every(n=>Number.isFinite(n[c]*s))?s:1
  }) as Rgb
  const scaled:ScatteringPath={...previous.path,sourceNodes:previous.path.sourceNodes.map(n=>n.map((v,c)=>v*scale[c]) as Rgb)}

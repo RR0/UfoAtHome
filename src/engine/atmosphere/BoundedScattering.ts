@@ -13,6 +13,8 @@ export interface ScatteringPath {
   /** Raw (possibly out-of-gamut) direct-radiance-per-loss nodes, at uniform atlas columns.
    * Angular interpolation and the source's physical strength/exposure are already applied. */
   sourceNodes: readonly Rgb[]
+  /** Keep out-of-gamut RGB for linear source decomposition. Default preserves the legacy clamp. */
+  sourceMode?: "clamped" | "signed"
   /** Signed [-1,1] is used only for a difference of physical transmissions. */
   transmissionDomain?: readonly [number,number]
   throughAtEye: number
@@ -33,7 +35,7 @@ export interface ScatteringPath {
 
 export interface ScatteringAccuracy {
   absolute: Rgb
-  /** Relative to the clear direct contribution at the endpoint, not the signed correction. */
+  /** Relative to the absolute clear direct contribution at the endpoint, not the signed correction. */
   relative: number
   maxIntervals: number
 }
@@ -68,10 +70,12 @@ export function meanDensity(fromM: number, riseM: number, scaleM: number): numbe
 
 /** Integrate (cloud transmission - existing uniform source weight) dC along a finite ray.
  * C = max(interpolated direct source,0) * (1-exp(-optical depth)), matching the
- * renderer's current RGB path model. Split at every atlas knot: within each
- * resulting cell source is monotone per channel, and loss is nondecreasing.
+ * renderer's current RGB path model. In signed mode C retains the raw source
+ * for linear direct/diffuse decomposition; clamp only after recomposition.
+ * Split at every atlas knot: within each resulting cell source is monotone
+ * per channel, and loss is nondecreasing.
  *
- * For an interval, variation(C) <= max(source)*delta(loss) + max(loss)*abs(delta(source)).
+ * For an interval, variation(C) <= max(abs(source))*delta(loss) + max(loss)*abs(delta(source)).
  * Using the centre of the transmission enclosure therefore has error no greater
  * than half its width times this variation, even when a channel of C decreases.
  * When derivative enclosures exist, use atlas parameter u (source linear in u).
@@ -84,7 +88,7 @@ export function meanDensity(fromM: number, riseM: number, scaleM: number): numbe
  */
 export function boundedScattering(path: ScatteringPath, accuracy: ScatteringAccuracy): BoundedScatteringResult {
   const n = path.sourceNodes.length,sourceWeight=path.sourceWeight??path.throughAtEye,domain=path.transmissionDomain??[0,1]
-  if (n < 2 || path.airPerM.length!==3 || path.hazePerM.length!==3 || accuracy.absolute.length!==3 || !(path.lengthM > 0) || !(path.atlasAltitudeM > 0)
+  if (path.sourceMode!==undefined&&path.sourceMode!=="clamped"&&path.sourceMode!=="signed" || n < 2 || path.airPerM.length!==3 || path.hazePerM.length!==3 || accuracy.absolute.length!==3 || !(path.lengthM > 0) || !(path.atlasAltitudeM > 0)
     || ![path.lengthM, path.riseM, path.eyeHeightM, path.atlasAltitudeM, path.throughAtEye].every(Number.isFinite)
     || domain.length!==2||!domain.every(Number.isFinite)||domain[0]>=domain[1]
     || path.throughAtEye < domain[0] || path.throughAtEye > domain[1] || !Number.isFinite(sourceWeight) || sourceWeight<domain[0] || sourceWeight>domain[1]
@@ -103,7 +107,7 @@ export function boundedScattering(path: ScatteringPath, accuracy: ScatteringAccu
     const column = (n - 1) * q / (q + Math.sqrt(1 - f))
     const cell = Math.min(n - 2, Math.floor(column)), weight = column - cell
     const raw = rgb(c => path.sourceNodes[cell][c]*(1-weight)+path.sourceNodes[cell+1][c]*weight)
-    const source = rgb(c => Math.max(0,raw[c]))
+    const source = rgb(c => path.sourceMode==="signed"?raw[c]:Math.max(0,raw[c]))
     const rayleigh = meanDensity(path.eyeHeightM, path.riseM * at, AtmosphereProfile.RAYLEIGH_SCALE_HEIGHT_M)
     const haze = meanDensity(path.eyeHeightM, path.riseM * at, AtmosphereProfile.AEROSOL_SCALE_HEIGHT_M)
     const tau=rgb(c=>path.lengthM*at*(path.airPerM[c]*rayleigh+path.hazePerM[c]*haze))
@@ -112,7 +116,7 @@ export function boundedScattering(path: ScatteringPath, accuracy: ScatteringAccu
     if (![...source, ...loss].every(Number.isFinite)) throw Error("Scattering path exceeds the numerical domain")
     return { at, parameter:column/(n-1),raw,source,loss,transmission,density,cumulative: rgb(c => source[c] * loss[c]) }
   }
-  const endpoint = point(1), tolerance = rgb(c => accuracy.absolute[c] + accuracy.relative * endpoint.cumulative[c])
+  const endpoint = point(1), tolerance = rgb(c => accuracy.absolute[c] + accuracy.relative * Math.abs(endpoint.cumulative[c]))
   if(!tolerance.every(Number.isFinite))throw Error("Scattering accuracy exceeds the numerical domain")
   const interval = (left: Point, right: Point): Interval => {
     let [lo, hi] = path.transmissionBounds(left.at, right.at)
@@ -120,7 +124,7 @@ export function boundedScattering(path: ScatteringPath, accuracy: ScatteringAccu
     const middle = (lo + hi) / 2 - sourceWeight
     const value = rgb(c => middle * (right.cumulative[c] - left.cumulative[c]))
     const error = rgb(c => (hi - lo) / 2 * (
-      Math.max(left.source[c], right.source[c]) * Math.max(0, right.loss[c] - left.loss[c])
+      Math.max(Math.abs(left.source[c]), Math.abs(right.source[c])) * Math.max(0, right.loss[c] - left.loss[c])
       + Math.max(left.loss[c], right.loss[c]) * Math.abs(right.source[c] - left.source[c])
     ))
     if(error.some(e=>e>0)&&path.transmissionAt&&path.transmissionDerivativeBounds&&right.parameter>left.parameter&&right.at<=1/extent){
@@ -145,7 +149,7 @@ export function boundedScattering(path: ScatteringPath, accuracy: ScatteringAccu
         if(lo>hi)throw Error("Inconsistent transmission variation enclosure")
         for(let c=0;c<3;c++){
           value[c]=((lo+hi)/2-sourceWeight)*(right.cumulative[c]-left.cumulative[c])
-          error[c]=(hi-lo)/2*(Math.max(left.source[c],right.source[c])*Math.max(0,right.loss[c]-left.loss[c])+Math.max(left.loss[c],right.loss[c])*Math.abs(right.source[c]-left.source[c]))
+          error[c]=(hi-lo)/2*(Math.max(Math.abs(left.source[c]),Math.abs(right.source[c]))*Math.max(0,right.loss[c]-left.loss[c])+Math.max(left.loss[c],right.loss[c])*Math.abs(right.source[c]-left.source[c]))
         }
       }
       const du=right.parameter-left.parameter
@@ -156,7 +160,7 @@ export function boundedScattering(path: ScatteringPath, accuracy: ScatteringAccu
       const cell=Math.min(n-2,Math.floor((left.parameter+right.parameter)*.5*(n-1)))
       for(let c=0;c<3;c++){
         const sourceSlope=(n-1)*(path.sourceNodes[cell+1][c]-path.sourceNodes[cell][c])
-        const dSource:Range=left.raw[c]>=0&&right.raw[c]>=0?[sourceSlope,sourceSlope]:left.raw[c]<=0&&right.raw[c]<=0?[0,0]:[Math.min(0,sourceSlope),Math.max(0,sourceSlope)]
+        const dSource:Range=path.sourceMode==="signed"?[sourceSlope,sourceSlope]:left.raw[c]>=0&&right.raw[c]>=0?[sourceSlope,sourceSlope]:left.raw[c]<=0&&right.raw[c]<=0?[0,0]:[Math.min(0,sourceSlope),Math.max(0,sourceSlope)]
         const a=path.lengthM*(path.airPerM[c]*left.density[0]+path.hazePerM[c]*left.density[1])
         const b=path.lengthM*(path.airPerM[c]*right.density[0]+path.hazePerM[c]*right.density[1])
         const dLoss:Range=[right.transmission[c]*Math.min(a,b),left.transmission[c]*Math.max(a,b)]

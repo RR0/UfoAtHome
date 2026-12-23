@@ -21,8 +21,8 @@ export class GpuSharedScatteringReference extends GpuTemporalHistoryReference {
   private readonly sourceCamera=new OrthographicCamera(-1,1,1,-1,0,1)
   private readonly sourceGeometry=new PlaneGeometry(2,2)
   private readonly sourceMaterial:RawShaderMaterial
-  constructor(size=1,progressive=false,valueOnly=true,cacheValidation=true,vectorRanges=true){
-    super(size)
+  constructor(size=1,progressive=false,valueOnly=true,cacheValidation=true,vectorRanges=true,signedSource=false){
+    super(size,signedSource)
     this.material.defines={...this.material.defines,CLOUD_CLIPPED_LONG_CELLS:8}
     if(!valueOnly)this.material.defines.GS_FULL_TRANSMISSION=1
     if(cacheValidation)this.material.defines.GK_CACHE_VALIDATION=1
@@ -48,7 +48,7 @@ export class GpuSharedScatteringReference extends GpuTemporalHistoryReference {
       if(!(uOldWeight>=0.&&uOldWeight<=1.&&uNewWeight>=0.&&uNewWeight<=1.))return;
       for(int i=0;i<25;i++)if(!gkFinite(gkNode(false,i))||!gkFinite(gkNode(true,i)))return;
       vec3 oldEnd=gkCumulative(gkOld,false,1.),newEnd=gkCumulative(gkNew,true,1.);
-      for(int c=0;c<3;c++){float s=oldEnd[c]>0.?newEnd[c]/oldEnd[c]:1.;gkOldSourceScale[c]=!isnan(s)&&!isinf(s)&&s>=0.?s:1.;}
+      for(int c=0;c<3;c++){float s=oldEnd[c]!=0.?newEnd[c]/oldEnd[c]:1.;gkOldSourceScale[c]=!isnan(s)&&!isinf(s)&&s>=0.?s:1.;}
       vec3 value=uHistory*gkOldSourceScale,base=uHistoryError*gkOldSourceScale*1.000002+.000004*abs(value)+vec3(1.e-36);
       if(!gkFinite(value)||!gkFinite(base)||any(greaterThan(base,uTolerance))){outStats.z=3.;return;}
       GcdValueRange whole=gsDifferenceBounds(0.,1.);if(!whole.valid)return;
@@ -87,15 +87,22 @@ export class GpuSharedScatteringReference extends GpuTemporalHistoryReference {
         vec3 sourceMax=vec3(0.),variation=vec3(0.);
         for(int i=0;i<24;i++){
           float x=max(lo,float(i)/24.),y=min(hi,float(i+1)/24.);if(x>y)continue;
-          vec3 left=max(vec3(0.),mix(gkNode(false,i),gkNode(false,i+1),clamp(x*24.-float(i),0.,1.)));
-          vec3 right=max(vec3(0.),mix(gkNode(false,i),gkNode(false,i+1),clamp(y*24.-float(i),0.,1.)));
-          variation+=abs(right-left);sourceMax=max(sourceMax,max(left,right));
+          vec3 left=mix(gkNode(false,i),gkNode(false,i+1),clamp(x*24.-float(i),0.,1.));
+          vec3 right=mix(gkNode(false,i),gkNode(false,i+1),clamp(y*24.-float(i),0.,1.));
+          #ifndef GK_SIGNED_SOURCE
+          left=max(vec3(0.),left);right=max(vec3(0.),right);
+          sourceMax=max(sourceMax,max(left,right));
+          #else
+          sourceMax=max(sourceMax,max(abs(left),abs(right)));
+          #endif
+          variation+=abs(right-left);
         }
         vec3 lossA=vec3(gkLoss(gkTau(gkOld,a,0)),gkLoss(gkTau(gkOld,a,1)),gkLoss(gkTau(gkOld,a,2))),lossB=vec3(gkLoss(gkTau(gkOld,b,0)),gkLoss(gkTau(gkOld,b,1)),gkLoss(gkTau(gkOld,b,2)));
         vec3 bound=sourceMax*max(vec3(0.),lossB-lossA)+lossB*variation;
         bound=bound*1.000008+.000008*(sourceMax*lossB+vec3(1.));
         if(gkFinite(bound)&&all(greaterThanEqual(bound,vec3(0.))))result=vec4(bound,1.);
       }`})
+    if(signedSource)this.sourceMaterial.defines={...this.sourceMaterial.defines,GK_SIGNED_SOURCE:1}
     this.sourceScene.add(new Mesh(this.sourceGeometry,this.sourceMaterial))
   }
   protected override configure(...args:Parameters<GpuTemporalHistoryReference['reuse']>){
@@ -110,7 +117,7 @@ export class GpuSharedScatteringReference extends GpuTemporalHistoryReference {
     super.configure(...args)
     const [renderer,old]=args,p=old.path
     if(!this.owner){this.owner=renderer;renderer.domElement.addEventListener('webglcontextlost',this.invalidate);renderer.domElement.addEventListener('webglcontextrestored',this.invalidate)}
-    const values=[p.lengthM,p.riseM,p.eyeHeightM,p.atlasAltitudeM,...p.airPerM,...p.hazePerM,...p.sourceNodes.flat()]
+    const values=[p.sourceMode==="signed"?1:0,p.lengthM,p.riseM,p.eyeHeightM,p.atlasAltitudeM,...p.airPerM,...p.hazePerM,...p.sourceNodes.flat()]
     if(!values.every(Number.isFinite))throw Error('Invalid shared GPU anchor')
     const key=JSON.stringify(values);if(key===this.key)return
     this.renderAnchorVariation(renderer);this.key=key;this.stats.anchorBuilds++

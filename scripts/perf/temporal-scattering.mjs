@@ -11,7 +11,7 @@ try{
  page.on('console',m=>{if(m.type()==='error'||m.text().includes('GL_INVALID')){errors.push(m.text());console.error(m.text())}})
  await page.route('**/temporal-scattering-harness',r=>r.fulfill({contentType:'text/html',body:'<body></body>'}))
  await page.goto((process.env.PROFILE_ORIGIN||'http://127.0.0.1:5173')+'/temporal-scattering-harness')
- const result=await page.evaluate(async({gpuCheck,gpuTiming})=>{
+ const result=await page.evaluate(async({gpuCheck,gpuTiming,signedSource})=>{
   await import('/@vite/env')
   const T=await import('/scripts/perf/render-test-three.mjs')
   const {SceneRenderer}=await import('/src/render3d/SceneRenderer.ts')
@@ -57,9 +57,9 @@ try{
    {name:'cloud-step',north:.1,x:0,z:0,scale:1},{name:'cloud-step',north:.2,x:0,z:0,scale:1},
    {name:'view-camera-x',north:.2,x:.23,z:0,scale:1},{name:'view-camera-z',north:.2,x:.23,z:.23,scale:1},
    {name:'source-step',north:.2,x:.23,z:.23,scale:1.001},{name:'source-step-again',north:.2,x:.23,z:.23,scale:1.002},{name:'large-cloud-change',north:400,x:.23,z:.23,scale:1.002}]
-  const gpuGeneral=gpuCheck?new GpuTemporalHistoryReference(gpuTiming?32:1):undefined,oldHierarchy=gpuCheck?new CloudFieldBounds():undefined
-  const gpuKernel=gpuCheck?new GpuKernelHistoryReference():undefined
-  const gpuFresh=gpuCheck?new GpuBoundedAtmosphereReference():undefined,gpuDelta=gpuCheck?new GpuBoundedAtmosphereReference(64,true):undefined
+  const gpuGeneral=gpuCheck?new GpuTemporalHistoryReference(gpuTiming?32:1,signedSource):undefined,oldHierarchy=gpuCheck?new CloudFieldBounds():undefined
+  const gpuKernel=gpuCheck?new GpuKernelHistoryReference(signedSource):undefined
+  const gpuFresh=gpuCheck?new GpuBoundedAtmosphereReference(8192,false,1,signedSource):undefined,gpuDelta=gpuCheck?new GpuBoundedAtmosphereReference(64,true,1,signedSource):undefined
   const hierarchy=gpuCheck?new CloudFieldBounds():undefined,deltaHierarchy=gpuCheck?new CloudFieldBounds(true):undefined,difference=gpuCheck?new CloudFieldDifference():undefined
   const previousMap=gpuCheck?new T.WebGLRenderTarget(97,97,{format:T.RedFormat,type:T.HalfFloatType,depthBuffer:false}):undefined
   const mapCopy=gpuCheck?new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{uMap:{value:null}},vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'uniform sampler2D uMap;void main(){gl_FragColor=vec4(texelFetch(uMap,ivec2(gl_FragCoord.xy),0).r);}'}):undefined
@@ -70,9 +70,9 @@ try{
    camera.position.set(frame.x,0,frame.z);camera.updateMatrixWorld(true)
    renderer.setRenderTarget(target);renderer.render(scene,camera);renderer.setRenderTarget(copyTarget);renderer.render(copyScene,copyCamera)
    const raw=new Float32Array(4);renderer.readRenderTargetPixels(copyTarget,0,0,1,1,raw)
-   const end=new T.Vector3().fromArray(raw),reference=new BoundedAtmosphereReference(renderer,cf.cloudMap)
+   const end=new T.Vector3().fromArray(raw),reference=new BoundedAtmosphereReference(renderer,cf.cloudMap,signedSource?"signed":"clamped")
    const current=reference.snapshot(end,camera.position,cf.eye,cf.projection,v,1,through,rAir,rHaze)
-   const tolerance=cumulativeScattering(current.path,1).map(c=>1e-8+1e-4*c)
+   const tolerance=cumulativeScattering(current.path,1).map(c=>1e-8+1e-4*Math.abs(c))
    // The certificate is evaluated BEFORE the absolute solve used only for verification.
    const result=previous?updateScatteringHistory(previous,current,history,tolerance,32):undefined
    let gpuResult,gpuReused=false,gpuAttempt,gpuKernelAttempt,gpuExpiredAttempt,gpuShapeSmall,gpuShapeLarge,gpuGeneralAttempt,gpuMotionProbes
@@ -127,7 +127,7 @@ try{
        camera.position.set(previous.grid.eye.x+(current.grid.eye.x-previous.grid.eye.x)*factor,previous.grid.eye.y+(current.grid.eye.y-previous.grid.eye.y)*factor,previous.grid.eye.z+(current.grid.eye.z-previous.grid.eye.z)*factor);camera.updateMatrixWorld(true)
        renderer.setRenderTarget(target);renderer.render(scene,camera);renderer.setRenderTarget(copyTarget);renderer.render(copyScene,copyCamera)
        const sample=new Float32Array(4);renderer.readRenderTargetPixels(copyTarget,0,0,1,1,sample)
-       const ray=new T.Vector3().fromArray(sample),snapshot=reference.snapshot(ray,camera.position,cf.eye,cf.projection,v,1,through,rAir,rHaze),tol=cumulativeScattering(snapshot.path,1).map(c=>1e-8+1e-4*c)
+       const ray=new T.Vector3().fromArray(sample),snapshot=reference.snapshot(ray,camera.position,cf.eye,cf.projection,v,1,through,rAir,rHaze),tol=cumulativeScattering(snapshot.path,1).map(c=>1e-8+1e-4*Math.abs(c))
        const update=gpuGeneral.reuse(renderer,previous,snapshot,oldHierarchy,previousMap.texture,hierarchy,cf.cloudMap,deltaHierarchy,difference.target.texture,anchor,tol)
        if(update.converged){const dense=reference.integrate(ray,camera.position,cf.eye,cf.projection,v,1,through,rAir,rHaze,{absolute:[5e-9,5e-9,5e-9],relative:5e-5,maxIntervals:16384});check(update.errorBound.every((e,c)=>e<=tol[c])&&update.value.every((x,c)=>Math.abs(x-dense.denseReference.value[c])<=update.errorBound[c]+dense.denseReference.difference[c]*2),'Independent motion confidence failed')}
        gpuMotionProbes.push({factor,...update})
@@ -161,6 +161,6 @@ try{
   gpuGeneral?.dispose();oldHierarchy?.dispose();gpuKernel?.dispose();gpuFresh?.dispose();gpuDelta?.dispose();hierarchy?.dispose();deltaHierarchy?.dispose();difference?.dispose();previousMap?.dispose();mapCopy?.dispose();mapScene.children.forEach(o=>o.geometry?.dispose());
   target.dispose();copyTarget.dispose();copy.dispose();quad.geometry.dispose();card.material.dispose();card.geometry.dispose();host.dispose()
   return {depthType,samples,rows,gpuTiming:gpuTiming?{width:32,height:32,repeatedRay:true,samples:gpuTimes}:undefined}
- },{gpuCheck:process.env.GPU_CHECK==='1',gpuTiming:process.env.GPU_TIMING==='1'})
+ },{gpuCheck:process.env.GPU_CHECK==='1',gpuTiming:process.env.GPU_TIMING==='1',signedSource:process.env.SIGNED_SOURCE==='1'})
  assert.deepEqual(errors,[]);console.log(JSON.stringify({...result,errors}))
 }finally{await browser.close()}

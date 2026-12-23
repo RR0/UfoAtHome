@@ -4708,3 +4708,60 @@ pass, source attachment or texture fetch to existing playback.
 node scripts/perf/native-aerial-sources.mjs
 NATIVE_SOURCES=1 SPATIAL_CHECK=1 GPU_SHARED_CHECK=1 GLOBAL_REGULARITY=gpu node scripts/perf/atmosphere-tile-physical.mjs
 ```
+
+### Signed RGB kernels for native source decomposition
+
+The optional `ScatteringPath.sourceMode: "signed"` keeps raw linear RGB in the
+cumulative source `C = S * (1 - exp(-tau))`. The existing default still clamps
+that source. These modes describe the RGB basis, independently of the signed
+`[-1,1]` transmission-difference domain. Kernel comparisons reject mixed source
+modes; spatial variation cache keys include the mode.
+
+The variation bound uses `max(abs(Sa), abs(Sb)) * delta(loss) +
+max(loss) * abs(Sb - Sa)`. The derivative enclosure retains the unmodified source
+slope, including across zero. Coupled kernel differences retain signed old RGB
+in the extinction-difference product. Relative error budgets use `abs(Cend)`;
+a zero endpoint still requires the absolute budget. A finite, nonnegative
+normalization ratio is usable for negative endpoints as well as positive ones;
+zero denominators and unsuitable ratios fall back to unit scaling. This does
+not assume that a changing source is a scalar multiple: the residual kernel is
+still bounded. GPU variants select the source model at shader compilation,
+without adding a per-fragment mode branch to existing diagnostics.
+
+CPU tests compare the signed integral against the independently subdivided
+identity `max(S,0) - max(-S,0)`, including zero crossings, wholly negative
+endpoints and optional derivative bounds. Camera/extinction/source-change bounds
+and spatial/temporal transport are also checked. The GPU quadrature verifier
+passes 16 cases against dense sums reconstructed from actual reversed Float32
+MSAA depth. The signed coupled-kernel verifier checks 275319 samples and eight
+invalid-input cases with cached validation and vector RGB ranges enabled. The
+moving temporal GPU fixture also passes.
+
+With `SIGNED_SOURCE=1 NATIVE_SOURCES=1`, the physical spatial fixture passes all
+192 dense pixel comparisons, seven rejection scenarios and 3072 GPU-produced
+variation bounds. Pair scheduling retains 32 / 40 / 32 absolute solves; it does
+not relax the final `1e-8 + 1e-4 * abs(Cend)` budget. Alternating independent /
+shared then shared / independent GPU replays, with each ray repeated on a 32²
+target, give cumulative shared/independent ratios of 0.72755 / 0.72745,
+0.77428 / 0.77267, and 0.75513 / 0.75416. Timers include anchor integrations,
+variation production and all certificate attempts, including rejections.
+Uploads, diagnostic readbacks and CPU scheduling lie outside these timers.
+They measure diagnostic kernel workload, not native batched frame time or
+startup. [Results](experiments/signed-atmosphere-sources-summary.json) retain
+bounds, decisions and timer totals.
+
+Default-mode GPU quadrature, coupled-kernel, moving temporal and native spatial
+fixtures also pass. The active fog/material shaders and their source/clamp order
+are unchanged; no cache is enabled in playback. Signed integration removes one
+prerequisite error, but does **not** yet establish correct native direct/diffuse
+recomposition: the total-source clamp, diffuse mean, source-specific cloud
+weights and before-transparency/ground-adjacency composition still need their
+adapter and full-image checks. Silly-le-Long and another recording still need
+matched startup, image and frame-interval measurements after that integration.
+
+```sh
+SIGNED_SOURCE=1 node scripts/perf/gpu-bounded-scattering.mjs
+SIGNED_SOURCE=1 KERNEL_FAST_RANGES=1 node scripts/perf/gpu-scattering-kernel-difference.mjs
+SIGNED_SOURCE=1 GPU_CHECK=1 node scripts/perf/temporal-scattering.mjs
+SIGNED_SOURCE=1 NATIVE_SOURCES=1 SPATIAL_CHECK=1 GPU_SHARED_CHECK=1 SHARED_BATCH_TIMING=1 GLOBAL_REGULARITY=gpu node scripts/perf/atmosphere-tile-physical.mjs
+```

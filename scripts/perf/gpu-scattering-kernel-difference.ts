@@ -22,7 +22,11 @@ float gkLogRatio(float numerator,float denominator,out float magnitude){
 float gkMean(GkKernel k,float t,float height){float x=abs(k.riseM*t/height);return exp(-min(k.eyeHeightM,k.eyeHeightM+k.riseM*t)/height)*(x==0.?1.:gkLoss(x)/x);}
 float gkTau(GkKernel k,float t,int c,float height){return k.lengthM*t*(height==8000.?k.air[c]:k.haze[c])*gkMean(k,t,height);}
 float gkTau(GkKernel k,float t,int c){return gkTau(k,t,c,8000.)+gkTau(k,t,c,1200.);}
-vec3 gkCumulative(GkKernel k,bool next,float t){vec3 loss=vec3(gkLoss(gkTau(k,t,0)),gkLoss(gkTau(k,t,1)),gkLoss(gkTau(k,t,2)));return max(vec3(0.),gkRaw(next,gkParameter(gkExtent(k),t)))*loss;}
+vec3 gkCumulative(GkKernel k,bool next,float t){vec3 loss=vec3(gkLoss(gkTau(k,t,0)),gkLoss(gkTau(k,t,1)),gkLoss(gkTau(k,t,2)));vec3 source=gkRaw(next,gkParameter(gkExtent(k),t));
+#ifndef GK_SIGNED_SOURCE
+source=max(vec3(0.),source);
+#endif
+return source*loss;}
 vec2 gkProduct(vec2 a,vec2 b){vec4 p=vec4(a.x*b.x,a.x*b.y,a.y*b.x,a.y*b.y);return vec2(min(min(p.x,p.y),min(p.z,p.w)),max(max(p.x,p.y),max(p.z,p.w)));}
 vec2 gkRawBounds(bool next,float a,float b,int c){float x=gkRaw(next,a)[c],y=gkRaw(next,b)[c];vec2 r=vec2(min(x,y),max(x,y));for(int i=0;i<25;i++){float u=float(i)/24.;if(u>=a&&u<=b){float v=gkNode(next,i)[c];r=vec2(min(r.x,v),max(r.y,v));}}return r;}
 vec2 gkRawSlopes(bool next,float a,float b,int c){vec2 r=vec2(1.e30,-1.e30);for(int i=0;i<24;i++)if(float(i+1)/24.>=a&&float(i)/24.<=b){float d=24.*(gkNode(next,i+1)[c]-gkNode(next,i)[c]);r=vec2(min(r.x,d),max(r.y,d));}return r;}
@@ -129,11 +133,17 @@ GkRange gkDifferenceBounds(float a,float b){
   #else
   vec2 nr=gkRawBounds(true,uq.x,uq.y,c),oldRaw=gkRawBounds(false,up.x,up.y,c),nd=gkNodeDifference(uq.x,uq.y,c),drift=gkProduct(du,gkRawSlopes(false,min(up.x,uq.x),max(up.y,uq.y),c));
   #endif
-  vec2 ds=nd+drift;if(nr.y<=0.&&oldRaw.y<=0.)ds=vec2(0.);else if(nr.x<0.||oldRaw.x<0.)ds=vec2(min(0.,ds.x),max(0.,ds.y));
+  vec2 ds=nd+drift;
+#ifndef GK_SIGNED_SOURCE
+if(nr.y<=0.&&oldRaw.y<=0.)ds=vec2(0.);else if(nr.x<0.||oldRaw.x<0.)ds=vec2(min(0.,ds.x),max(0.,ds.y));
+  #endif
   vec2 dt=gkOpticalDifference(a,b,c,8000.)+gkOpticalDifference(a,b,c,1200.);
   vec2 oldTau=vec2(gkTau(gkOld,a,c),gkTau(gkOld,b,c)),newTau=vec2(gkTau(gkNew,a,c),gkTau(gkNew,b,c));
   vec2 dl=dt.x> -50.?gkProduct(exp(-oldTau.yx),vec2(gkLoss(dt.x),gkLoss(dt.y))):vec2(-exp(-newTau.x),exp(-oldTau.x));
-  vec2 first=gkProduct(ds,vec2(gkLoss(newTau.x),gkLoss(newTau.y))),second=gkProduct(max(oldRaw,vec2(0.)),dl);
+  #ifndef GK_SIGNED_SOURCE
+  oldRaw=max(oldRaw,vec2(0.));
+#endif
+  vec2 first=gkProduct(ds,vec2(gkLoss(newTau.x),gkLoss(newTau.y))),second=gkProduct(oldRaw,dl);
   float lo=first.x+second.x,hi=first.y+second.y;
   #ifdef GK_VECTOR_RANGES
   float sourceMagnitude=magnitudeRgb[c];vec2 oldSlope=vec2(oldSlopeRgb.lo[c],oldSlopeRgb.hi[c]),newSlope=vec2(newSlopeRgb.lo[c],newSlopeRgb.hi[c]);

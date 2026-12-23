@@ -23,13 +23,13 @@ export class GpuBoundedAtmosphereReference {
   private readonly camera=new OrthographicCamera(-1,1,1,-1,0,1)
   private readonly geometry=new PlaneGeometry(2,2)
   private readonly material:RawShaderMaterial
-  constructor(maxSteps=8192,readonly signed=false,size=1){
+  constructor(maxSteps=8192,readonly signed=false,size=1,readonly signedSource=false){
     if(!Number.isSafeInteger(size)||size<1||size>128)throw Error('Invalid diagnostic target size')
     this.output.setSize(size,size)
     if(!Number.isSafeInteger(maxSteps)||maxSteps<1||maxSteps>16384)throw Error('Invalid GPU diagnostic work budget')
     this.nodes.minFilter=this.nodes.magFilter=NearestFilter
     this.material=new RawShaderMaterial({glslVersion:GLSL3,depthTest:false,depthWrite:false,blending:NoBlending,
-      defines:signed?{CLOUD_FIELD_SIGNED:1}:{},
+      defines:{...(signed?{CLOUD_FIELD_SIGNED:1}:{}),...(signedSource?{BS_SIGNED_SOURCE:1}:{})},
       vertexShader:'in vec3 position;void main(){gl_Position=vec4(position.xy,0.,1.);}',
       uniforms:{uUseAtlas:{value:false},uSourceLayer:{value:1},fogColor:{value:{volume:this.nodes,scale:1,replaced:new Vector4(0,0,0,120)}},uNodes:{value:this.nodes},uRay:{value:new Vector3()},cloudBoundsEven:{value:null},cloudBoundsOdd:{value:null},cloudBoundsMap:{value:null},cloudBoundsEye:{value:new Vector3()},cloudBoundsMapEye:{value:new Vector3()},cloudBoundsProjection:{value:new Vector3()},cloudBoundsThrough:{value:1},bsIntervalLimit:{value:16384},bsDomain:{value:new Vector2(signed?-1:0,1)},bsEyeHeight:{value:0},bsAtlasAltitude:{value:120},bsWeight:{value:1},bsAir:{value:new Vector3()},bsHaze:{value:new Vector3()},bsAbsolute:{value:new Vector3()},bsRelative:{value:0},uUseHistory:{value:false},uHistory:{value:new Vector3()},uHistoryError:{value:new Vector3()},uCurrentTolerance:{value:new Vector3()}},
       fragmentShader:`precision highp float;precision highp int;
@@ -71,6 +71,7 @@ export class GpuBoundedAtmosphereReference {
   }
   integrate(renderer:WebGLRenderer,snapshot:AtmospherePathSnapshot,hierarchy:CloudFieldBounds,map:Texture,accuracy:ScatteringAccuracy,history?:{value:readonly number[],errorBound:readonly number[],tolerance:readonly number[]},atlas?:{texture:Texture,scale:number,altitudeM:number,sourceLayer:1|2}){
     if((snapshot.grid.scaleM??CLOUD_FIELD_SCALE_M)!==CLOUD_FIELD_SCALE_M||hierarchy.signed!==this.signed||!hierarchy.matches(map)||snapshot.path.sourceNodes.length!==25||snapshot.grid.size!==97)throw Error('Mismatched GPU physical snapshot')
+    if((snapshot.path.sourceMode!==undefined&&snapshot.path.sourceMode!=="clamped"&&snapshot.path.sourceMode!=="signed")||(snapshot.path.sourceMode==="signed")!==this.signedSource)throw Error('Mismatched GPU source mode')
     if(!Number.isSafeInteger(accuracy.maxIntervals)||accuracy.maxIntervals<1)throw Error('Invalid GPU interval limit')
     const u=this.material.uniforms,p=snapshot.path,g=snapshot.grid
     u.bsIntervalLimit.value=accuracy.maxIntervals

@@ -9,7 +9,7 @@ try{
  page.on('console',m=>{if(m.type()==='error'||m.text().includes('GL_INVALID')){errors.push(m.text());console.error(m.text())}})
  await page.route('**/gpu-kernel-harness',r=>r.fulfill({contentType:'text/html',body:'<body></body>'}))
  await page.goto((process.env.PROFILE_ORIGIN||'http://127.0.0.1:5173')+'/gpu-kernel-harness')
- const result=await page.evaluate(async({fastRanges})=>{
+ const result=await page.evaluate(async({fastRanges,signedSource})=>{
   const T=await import('/scripts/perf/render-test-three.mjs')
   const {GPU_SCATTERING_KERNEL_DIFFERENCE}=await import('/scripts/perf/gpu-scattering-kernel-difference.ts')
   const {cumulativeScattering}=await import('/src/engine/atmosphere/ScatteringKernelDifference.ts')
@@ -20,14 +20,14 @@ try{
   const intervals=[[0,1],[0,0],[1,1],[.2,.3],[.99,1],[.65536,.65536],[.65536-2**-24,.65536+2**-24],[t,t]]
   for(let i=0;i<95;i++){const a=random(),b=a+(1-a)*random();intervals.push([Math.fround(a),Math.fround(b)])}
   const query=new T.DataTexture(new Float32Array(intervals.flatMap(p=>[...p,0,0])),intervals.length,1,T.RGBAFormat,T.FloatType);query.needsUpdate=true
-  const material=new T.RawShaderMaterial({glslVersion:T.GLSL3,defines:fastRanges?{GK_CACHE_VALIDATION:1,GK_VECTOR_RANGES:1}:{},depthTest:false,depthWrite:false,blending:T.NoBlending,
+  const material=new T.RawShaderMaterial({glslVersion:T.GLSL3,defines:{...(fastRanges?{GK_CACHE_VALIDATION:1,GK_VECTOR_RANGES:1}:{}),...(signedSource?{GK_SIGNED_SOURCE:1}:{})},depthTest:false,depthWrite:false,blending:T.NoBlending,
    uniforms:{gkOld:{value:{}},gkNew:{value:{}},gkOldNodes:{value:nodes[0]},gkNewNodes:{value:nodes[1]},uQuery:{value:query},uScale:{value:new T.Vector3(1,1,1)}},
    vertexShader:'in vec3 position;void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`precision highp float;precision highp int;uniform sampler2D uQuery;uniform vec3 uScale;layout(location=0)out vec4 outLo;layout(location=1)out vec4 outHi;
    ${GPU_SCATTERING_KERNEL_DIFFERENCE}
    void main(){gkOldSourceScale=vec3(1.);GkRange primed=gkDifferenceBounds(0.,1.);gkOldSourceScale=uScale;vec2 q=texelFetch(uQuery,ivec2(gl_FragCoord.xy),0).xy;GkRange bounds=gkDifferenceBounds(q.x,q.y);outLo=vec4(bounds.lo,bounds.valid?1.:0.);outHi=vec4(bounds.hi,bounds.valid?1.:0.);}`})
   const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,0,1),quad=new T.Mesh(new T.PlaneGeometry(2,2),material);scene.add(quad)
   const target=new T.WebGLRenderTarget(intervals.length,1,{count:2,type:T.FloatType,depthBuffer:false})
-  const base={lengthM:1600,riseM:0,eyeHeightM:120,atlasAltitudeM:120,airPerM:[.00004,.00007,.00012],hazePerM:[.00003,.00003,.00003],sourceNodes:Array.from({length:25},(_,i)=>[.7+i*.03,.9+i*.03,1.1+i*.03])}
+  const base={sourceMode:signedSource?"signed":"clamped",lengthM:1600,riseM:0,eyeHeightM:120,atlasAltitudeM:120,airPerM:[.00004,.00007,.00012],hazePerM:[.00003,.00003,.00003],sourceNodes:Array.from({length:25},(_,i)=>[.7+i*.03,.9+i*.03,1.1+i*.03])}
   const snap=p=>({...p,lengthM:Math.fround(p.lengthM),riseM:Math.fround(p.riseM),eyeHeightM:Math.fround(p.eyeHeightM),atlasAltitudeM:Math.fround(p.atlasAltitudeM),airPerM:p.airPerM.map(Math.fround),hazePerM:p.hazePerM.map(Math.fround),sourceNodes:p.sourceNodes.map(n=>n.map(Math.fround))})
   const clone=p=>({...p,airPerM:[...p.airPerM],hazePerM:[...p.hazePerM],sourceNodes:p.sourceNodes.map(n=>[...n])})
   const cases=[{name:'identical',a:base,b:base},{name:'renormalized-identical-nodes',a:base,b:base,scale:[2,.5,1.125]},
@@ -81,6 +81,6 @@ try{
   }
   check(gl.getError()===gl.NO_ERROR,'WebGL error')
   nodes.forEach(n=>n.dispose());query.dispose();target.dispose();quad.geometry.dispose();material.dispose();r.dispose();return {samples,invalidCases,rows}
- },{fastRanges:process.env.KERNEL_FAST_RANGES==='1'})
+ },{fastRanges:process.env.KERNEL_FAST_RANGES==='1',signedSource:process.env.SIGNED_SOURCE==='1'})
  assert.deepEqual(errors,[]);console.log(JSON.stringify({...result,errors}))
 }finally{await browser.close()}

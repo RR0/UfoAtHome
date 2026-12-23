@@ -18,7 +18,7 @@ export function reuseSharedScattering(anchor:AtmospherePathSnapshot,current:Atmo
  const original=new ScatteringKernelDifference(anchor.path,current.path)
  const oldEnd=cumulativeScattering(anchor.path,1),newEnd=cumulativeScattering(current.path,1)
  const scale=oldEnd.map((v,c)=>{
-  const s=v>0?newEnd[c]/v:1
+  const s=v!==0?newEnd[c]/v:1
   return Number.isFinite(s)&&s>=0&&anchor.path.sourceNodes.every(n=>Number.isFinite(n[c]*s))&&Number.isFinite(s*history.value[c])?s:1
  }) as Rgb
  const scaled={...anchor.path,sourceNodes:anchor.path.sourceNodes.map(n=>n.map((v,c)=>v*scale[c]) as Rgb)}
@@ -59,14 +59,14 @@ export function sharedSourceVariation(p:ScatteringPath,a:number,b:number):Rgb{
  points.sort((a,b)=>a-b)
  const at=(t:number)=>{
   const f=Math.min(1,extent*t),q=Math.sqrt(f),u=q/(q+Math.sqrt(1-f)),x=(n-1)*u,k=Math.min(n-2,Math.floor(x)),w=x-k
-  const source=p.sourceNodes[k].map((v,c)=>Math.max(0,v*(1-w)+p.sourceNodes[k+1][c]*w)) as Rgb
+  const source=p.sourceNodes[k].map((v,c)=>p.sourceMode==="signed"?v*(1-w)+p.sourceNodes[k+1][c]*w:Math.max(0,v*(1-w)+p.sourceNodes[k+1][c]*w)) as Rgb
   const loss=source.map((_,c)=>-Math.expm1(-p.lengthM*t*(p.airPerM[c]*meanDensity(p.eyeHeightM,p.riseM*t,8000)+p.hazePerM[c]*meanDensity(p.eyeHeightM,p.riseM*t,1200)))) as Rgb
   return {source,loss}
  }
  const sum:Rgb=[0,0,0];let left=at(points[0])
  for(const t of points.slice(1)){
   const right=at(t)
-  for(let c=0;c<3;c++)sum[c]+=Math.max(left.source[c],right.source[c])*Math.max(0,right.loss[c]-left.loss[c])+Math.max(left.loss[c],right.loss[c])*Math.abs(right.source[c]-left.source[c])
+  for(let c=0;c<3;c++)sum[c]+=Math.max(Math.abs(left.source[c]),Math.abs(right.source[c]))*Math.max(0,right.loss[c]-left.loss[c])+Math.max(left.loss[c],right.loss[c])*Math.abs(right.source[c]-left.source[c])
   left=right
  }
  return sum
