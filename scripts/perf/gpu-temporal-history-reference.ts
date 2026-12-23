@@ -11,6 +11,8 @@ import {GPU_BOUNDED_SCATTERING} from './gpu-bounded-scattering.js'
  * test instrumentation, not production cache storage. All bounds, integration,
  * history addition and current confidence checks run on GPU. */
 export class GpuTemporalHistoryReference {
+  /** Diagnostic synchronous draw tap; callbacks must execute the supplied draw. */
+  drawProbe?: (draw:()=>void)=>void
   private readonly data=[new Float32Array(100),new Float32Array(100)]
   private readonly nodes=this.data.map(a=>new DataTexture(a,25,1,RGBAFormat,FloatType))
   protected readonly target=new WebGLRenderTarget(1,1,{count:3,type:FloatType,depthBuffer:false})
@@ -102,15 +104,16 @@ export class GpuTemporalHistoryReference {
   reuse(renderer:WebGLRenderer,old:AtmospherePathSnapshot,next:AtmospherePathSnapshot,oldBounds:CloudFieldBounds,oldMap:Texture,newBounds:CloudFieldBounds,newMap:Texture,delta:CloudFieldBounds,deltaMap:Texture,history:{value:readonly number[],errorBound:readonly number[]},tolerance:readonly number[]){
     this.configure(renderer,old,next,oldBounds,oldMap,newBounds,newMap,delta,deltaMap,history,tolerance)
     const previous=renderer.getRenderTarget(),face=renderer.getActiveCubeFace(),mip=renderer.getActiveMipmapLevel(),auto=renderer.autoClear,data=Array.from({length:3},()=>new Float32Array(4))
-    try{renderer.autoClear=false;renderer.setRenderTarget(this.target);renderer.render(this.scene,this.camera);for(let i=0;i<3;i++)renderer.readRenderTargetPixels(this.target,0,0,1,1,data[i],0,i)}finally{renderer.autoClear=auto;renderer.setRenderTarget(previous,face,mip)}
+    try{renderer.autoClear=false;renderer.setRenderTarget(this.target);this.draw(renderer);for(let i=0;i<3;i++)renderer.readRenderTargetPixels(this.target,0,0,1,1,data[i],0,i)}finally{renderer.autoClear=auto;renderer.setRenderTarget(previous,face,mip)}
     return {converged:data[0][3]===1,value:Array.from(data[0]).slice(0,3),errorBound:Array.from(data[1]).slice(0,3),intervals:data[2][0],queries:data[2][1],rejection:data[2][2],steps:data[2][3]}
   }
   /** Isolated draw of prepared uniforms, without diagnostic readback. A larger
    * target repeats one trajectory; it is not a full-scene timing. */
   render(renderer:WebGLRenderer):void{
     const previous=renderer.getRenderTarget(),face=renderer.getActiveCubeFace(),mip=renderer.getActiveMipmapLevel(),auto=renderer.autoClear
-    try{renderer.autoClear=false;renderer.setRenderTarget(this.target);renderer.render(this.scene,this.camera)}
+    try{renderer.autoClear=false;renderer.setRenderTarget(this.target);this.draw(renderer)}
     finally{renderer.autoClear=auto;renderer.setRenderTarget(previous,face,mip)}
   }
+  protected draw(renderer:WebGLRenderer):void{const run=()=>renderer.render(this.scene,this.camera);if(this.drawProbe)this.drawProbe(run);else run()}
   dispose(){this.nodes.forEach(t=>t.dispose());this.target.dispose();this.geometry.dispose();this.material.dispose()}
 }

@@ -4552,3 +4552,94 @@ SPATIAL_CHECK=1 GPU_SHARED_CHECK=1 SHARED_TIMING=1 GLOBAL_REGULARITY=gpu node sc
 CLIPPED_LONG_CELLS=8 node scripts/perf/multi-cloud-bounds.mjs
 CLIPPED_LONG_CELLS=8 node scripts/perf/gpu-cloud-transmission-difference.mjs
 ```
+
+### Value-only transmission and shared RGB extrema (inactive)
+
+The shared-integral certificate needs a transmission **value** enclosure, but
+previously requested the full transmission/derivative result. The new
+`gcdDifferenceValueBounds` validates both physical roots, the signed-difference
+root, the input domain and finite projected endpoint geometry. It then uses the
+same coupled warp, clipped-gradient and fade-difference enclosure. It omits the
+independent old/new transmission intersection and promises no derivative. The
+separate current-field derivative bound used in the kernel residual is retained.
+A zero signed root plus equal through values proves zero **vertex** difference;
+geometry drift is still bounded. Texture identity alone never selects this
+shortcut. Nonzero vertex differences or unequal through values retain the delta
+field calculation. The full value/derivative API remains available and shares
+the common coupled expression.
+
+Two opt-in kernel changes remove repeated work without changing its mathematical
+bound. `GK_CACHE_VALIDATION` validates immutable kernel/source data once within
+a fragment and caches the identity decision. Its key includes the mutable RGB
+normalization, so changing that normalization revalidates the cache.
+`GK_VECTOR_RANGES` computes RGB extrema and slopes in common texture traversals,
+rather than repeating each traversal per channel. Both default off for existing
+consumers; only the experimental shared certificate opts in. A verifier primes
+the cache with unit normalization before changing it, including identical source
+nodes with nonunit scaling and invalid normalization values.
+
+The combined path passes 275319 independent kernel samples and eight invalid
+cases. The transmission verifier now checks full and value-only bounds over
+changed and identical vertex grids: 198000 samples / 396000 value-enclosure
+checks, plus derivatives for the full API. Eight invalid geometry/root cases
+exercise the exact-zero shortcut, including overflowing projected positions.
+The physical fixture retains its dense checks, propagated uncertainty and final
+`1e-8 + 1e-4 * C(1)` tolerance.
+
+On identical legacy-width candidates, the final full/scalar control costs
+9.613 ms median for an accepted certificate and 9.576 ms for a rejection.
+Value-only transmission, cached validation and common RGB traversals together
+cost 4.483 / 4.473 ms. Corresponding absolute solves cost 23.650 / 23.799 ms in
+the control and 23.614 / 23.762 ms with the optimized certificate. These use the
+preceding 32 × 32 repeated-ray protocol; they are not frame times.
+
+A cumulative replay benchmark now measures **all** work requested by a candidate
+scheduler. It records the GPU anchor solves and certificate attempts, then
+replays those requests and the 64 independent solves in A/B/B/A order within
+each unchanged cloud pose. Each logical ray is repeated across a 32 × 32 target;
+variation producers remain 32 × 1. Synchronous draw taps warm the exact bindings
+and finish diagnostic uploads outside each query, then time one draw. Queries
+end before diagnostic readbacks. Shared totals include anchor solves, variation
+production, accepted certificates and rejected certificates. Replay must retain
+the same values, errors and decisions. These are coherent kernel-workload
+comparisons, not a batched native camera implementation, CPU latency or playback
+measurement.
+
+The eight-wide scheduler gives cumulative shared/independent ratios of
+0.532/0.535, 0.873/0.873 and 1.002/1.001 in the three poses. Thus the original
+solve-count reduction still failed to establish a gain in every case.
+The scheduling probe now starts from adjacent pairs and splits rejections; a
+fresh anchor is assigned directly with its computed uncertainty after checking
+the current budget. Certifying that same freshly solved pixel again is
+unnecessary. Every other assigned pixel still requires its own certificate;
+no endpoint implies acceptance of an intervening ray.
+
+| Cloud north position | Anchors for 64 pixels | Non-anchor certificates | Shared/independent GPU cost, two orders |
+| --- | ---: | ---: | ---: |
+| 0 m | 32 | 32 | 0.740 / 0.741 |
+| 400 m | 40 | 32 | 0.785 / 0.776 |
+| 800 m | 32 | 32 | 0.770 / 0.769 |
+
+All 192 final assignments pass their dense-reference checks, and 3072 produced
+variation bins enclose their independent CPU analytic bounds. Pair scheduling
+uses more anchors (104 versus the old 72), while its smaller number of failed
+attempts produces a lower measured total. The bounds and quality tolerance were
+not relaxed. `SHARED_STRIP_WIDTH=8` retains the wide control; 2, 4 and 8 are
+supported experiment sizes. `SHARED_FULL_TRANSMISSION=1`, `SHARED_REVALIDATE=1`
+and `SHARED_SCALAR_RANGES=1` retain the unoptimized callback controls.
+
+[Raw draw timings, replay totals and validation metrics](experiments/fast-shared-integral-summary.json)
+are retained. The roughly 21–26% cumulative improvement applies to these three
+synthetic physical blocks and their repeated-ray workloads. It does not prove a
+native FPS gain, camera-wide memory bound, correct continuous/MSAA footprint
+reconstruction, transparent composition or performance on another GPU. The
+prototype still uses diagnostic node uploads/readbacks and CPU scheduling.
+Actual atlas providers, GPU batching, per-camera cache ownership and the
+Silly-le-Long/second-recording image, startup and frame-interval gates remain
+necessary before activation. Existing playback rendering is unchanged.
+
+```sh
+KERNEL_FAST_RANGES=1 node scripts/perf/gpu-scattering-kernel-difference.mjs
+CLIPPED_LONG_CELLS=8 node scripts/perf/gpu-cloud-transmission-difference.mjs
+SPATIAL_CHECK=1 GPU_SHARED_CHECK=1 SHARED_BATCH_TIMING=1 GLOBAL_REGULARITY=gpu node scripts/perf/atmosphere-tile-physical.mjs
+```

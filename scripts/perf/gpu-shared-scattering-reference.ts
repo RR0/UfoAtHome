@@ -9,6 +9,7 @@ import {GpuTemporalHistoryReference} from './gpu-temporal-history-reference.js'
  * Values/decisions are GPU computed. The specified pixel ray is certified;
  * neither a continuous tile footprint nor MSAA edge coverage is inferred. */
 export class GpuSharedScatteringReference extends GpuTemporalHistoryReference {
+  anchorProbe?: (draw:()=>void)=>void
   readonly stats={anchorBuilds:0,invalidations:0}
   private key=''
   private owner?:WebGLRenderer
@@ -20,9 +21,12 @@ export class GpuSharedScatteringReference extends GpuTemporalHistoryReference {
   private readonly sourceCamera=new OrthographicCamera(-1,1,1,-1,0,1)
   private readonly sourceGeometry=new PlaneGeometry(2,2)
   private readonly sourceMaterial:RawShaderMaterial
-  constructor(size=1,progressive=false){
+  constructor(size=1,progressive=false,valueOnly=true,cacheValidation=true,vectorRanges=true){
     super(size)
     this.material.defines={...this.material.defines,CLOUD_CLIPPED_LONG_CELLS:8}
+    if(!valueOnly)this.material.defines.GS_FULL_TRANSMISSION=1
+    if(cacheValidation)this.material.defines.GK_CACHE_VALIDATION=1
+    if(vectorRanges)this.material.defines.GK_VECTOR_RANGES=1
     this.material.uniforms.uVariation={value:this.variation.texture}
     this.material.fragmentShader=`precision highp float;precision highp int;
     uniform vec3 uHistory,uHistoryError,uTolerance;uniform float uOldWeight,uNewWeight;
@@ -31,6 +35,13 @@ export class GpuSharedScatteringReference extends GpuTemporalHistoryReference {
     ${CLOUD_TRANSMISSION_BOUNDS}
     ${GPU_SCATTERING_KERNEL_DIFFERENCE}
     ${GPU_CLOUD_TRANSMISSION_DIFFERENCE}
+    GcdValueRange gsDifferenceBounds(float a,float b){
+      #ifdef GS_FULL_TRANSMISSION
+      CloudTransmissionRange r=gcdDifferenceBounds(a,b);return GcdValueRange(r.value,r.valid);
+      #else
+      return gcdDifferenceValueBounds(a,b);
+      #endif
+    }
     void main(){
       outValue=vec4(0.);outError=vec4(1.e30);outStats=vec4(0.,0.,1.,0.);
       if(!gkValidKernel(gkOld)||!gkValidKernel(gkNew)||!gkFinite(uHistory)||!gkFinite(uHistoryError)||!gkFinite(uTolerance)||any(lessThan(uHistoryError,vec3(0.)))||any(lessThanEqual(uTolerance,vec3(0.))))return;
@@ -40,7 +51,7 @@ export class GpuSharedScatteringReference extends GpuTemporalHistoryReference {
       for(int c=0;c<3;c++){float s=oldEnd[c]>0.?newEnd[c]/oldEnd[c]:1.;gkOldSourceScale[c]=!isnan(s)&&!isinf(s)&&s>=0.?s:1.;}
       vec3 value=uHistory*gkOldSourceScale,base=uHistoryError*gkOldSourceScale*1.000002+.000004*abs(value)+vec3(1.e-36);
       if(!gkFinite(value)||!gkFinite(base)||any(greaterThan(base,uTolerance))){outStats.z=3.;return;}
-      CloudTransmissionRange whole=gcdDifferenceBounds(0.,1.);if(!whole.valid)return;
+      GcdValueRange whole=gsDifferenceBounds(0.,1.);if(!whole.valid)return;
       float dw=uNewWeight-uOldWeight;int queries=1;
       if(gkIdentical()&&whole.value.x==dw&&whole.value.y==dw){outValue=vec4(value,1.);outError=vec4(base,0.);outStats=vec4(0.,1.,0.,0.);return;}
       CloudTransmissionRange end=gcdFieldBounds(true,1.,1.);GkRange endKernel=gkDifferenceBounds(1.,1.);if(!end.valid||!endKernel.valid)return;queries++;
@@ -49,7 +60,7 @@ export class GpuSharedScatteringReference extends GpuTemporalHistoryReference {
         vec3 error=endpoint;
         for(int i=0;i<32;i++){
           if(i>=n)break;float a=float(i)/float(n),b=float(i+1)/float(n);
-          CloudTransmissionRange delta=gcdDifferenceBounds(a,b),field=gcdFieldBounds(true,a,b);GkRange kernel=gkDifferenceBounds(a,b);queries+=2;
+          GcdValueRange delta=gsDifferenceBounds(a,b);CloudTransmissionRange field=gcdFieldBounds(true,a,b);GkRange kernel=gkDifferenceBounds(a,b);queries+=2;
           if(!delta.valid||!field.valid||!kernel.valid)return;
           vec3 variation=vec3(0.);
           for(int j=0;j<32;j++){
@@ -106,7 +117,8 @@ export class GpuSharedScatteringReference extends GpuTemporalHistoryReference {
   }
   override render(renderer:WebGLRenderer):void{if(this.owner!==renderer||this.disposed||this.contextInvalid)throw Error('Invalid shared GPU context');super.render(renderer)}
   /** Includes clearing the valid flag. No diagnostic readback. */
-  renderAnchorVariation(renderer:WebGLRenderer):void{
+  renderAnchorVariation(renderer:WebGLRenderer):void{const run=()=>this.drawAnchorVariation(renderer);if(this.anchorProbe)this.anchorProbe(run);else run()}
+  private drawAnchorVariation(renderer:WebGLRenderer):void{
     if(this.owner!==renderer||this.disposed||this.contextInvalid)throw Error('Invalid shared GPU context')
     const previous=renderer.getRenderTarget(),face=renderer.getActiveCubeFace(),mip=renderer.getActiveMipmapLevel(),auto=renderer.autoClear,colour=renderer.getClearColor(new Color()),alpha=renderer.getClearAlpha()
     try{renderer.autoClear=false;renderer.setRenderTarget(this.variation);renderer.setClearColor(0,0);renderer.clear(true,false,false);renderer.render(this.sourceScene,this.sourceCamera)}finally{renderer.setClearColor(colour,alpha);renderer.autoClear=auto;renderer.setRenderTarget(previous,face,mip)}

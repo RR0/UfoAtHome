@@ -14,6 +14,8 @@ import {aerialSampling,coherentAerialSampling} from './atmosphere-history-volume
  * owns a stable, two-layer direct-light atlas for the duration of the draw;
  * neither a mutable atlas nor texture identity constitutes a history snapshot. */
 export class GpuBoundedAtmosphereReference {
+  /** Diagnostic synchronous draw tap; callbacks must execute the supplied draw. */
+  drawProbe?: (draw:()=>void)=>void
   private readonly nodeData=new Float32Array(25*4)
   private readonly nodes=new DataTexture(this.nodeData,25,1,RGBAFormat,FloatType)
   private readonly output=new WebGLRenderTarget(1,1,{count:3,type:FloatType,depthBuffer:false})
@@ -90,7 +92,7 @@ export class GpuBoundedAtmosphereReference {
     u.cloudBoundsThrough.value=g.throughAtEye;u.bsEyeHeight.value=p.eyeHeightM;u.bsAtlasAltitude.value=p.atlasAltitudeM;u.bsWeight.value=p.sourceWeight??p.throughAtEye
     u.bsAir.value.fromArray(p.airPerM);u.bsHaze.value.fromArray(p.hazePerM);u.bsAbsolute.value.fromArray(accuracy.absolute);u.bsRelative.value=accuracy.relative
     const previous=renderer.getRenderTarget(),face=renderer.getActiveCubeFace(),mip=renderer.getActiveMipmapLevel(),auto=renderer.autoClear,data=Array.from({length:3},()=>new Float32Array(4))
-    try{renderer.autoClear=false;renderer.setRenderTarget(this.output);renderer.render(this.scene,this.camera);for(let i=0;i<3;i++)renderer.readRenderTargetPixels(this.output,0,0,1,1,data[i],0,i)}
+    try{renderer.autoClear=false;renderer.setRenderTarget(this.output);this.draw(renderer);for(let i=0;i<3;i++)renderer.readRenderTargetPixels(this.output,0,0,1,1,data[i],0,i)}
     finally{renderer.autoClear=auto;renderer.setRenderTarget(previous,face,mip)}
     return {converged:data[0][3]===1,value:Array.from(data[0]).slice(0,3),errorBound:Array.from(data[1]).slice(0,3),steps:data[2][0],intervals:data[2][1],rejection:data[2][2]}
   }
@@ -99,8 +101,9 @@ export class GpuBoundedAtmosphereReference {
    * targets repeat one ray and are an optimistic throughput probe only. */
   render(renderer:WebGLRenderer):void{
     const previous=renderer.getRenderTarget(),face=renderer.getActiveCubeFace(),mip=renderer.getActiveMipmapLevel(),auto=renderer.autoClear
-    try{renderer.autoClear=false;renderer.setRenderTarget(this.output);renderer.render(this.scene,this.camera)}
+    try{renderer.autoClear=false;renderer.setRenderTarget(this.output);this.draw(renderer)}
     finally{renderer.autoClear=auto;renderer.setRenderTarget(previous,face,mip)}
   }
+  protected draw(renderer:WebGLRenderer):void{const run=()=>renderer.render(this.scene,this.camera);if(this.drawProbe)this.drawProbe(run);else run()}
   dispose(){this.nodes.dispose();this.output.dispose();this.geometry.dispose();this.material.dispose()}
 }

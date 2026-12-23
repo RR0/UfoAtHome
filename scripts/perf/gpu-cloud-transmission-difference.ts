@@ -45,12 +45,15 @@ float gcdAt(bool next,float t){
  float raw;if(next)raw=cloudBilinear(gcdNewMap,q*48.+48.);else raw=cloudBilinear(gcdOldMap,q*48.+48.);
  return mix(raw,p.through,smoothstep(.85,1.,max(max(abs(q.x),abs(q.y)),point.y/p.projection.z)));
 }
-CloudTransmissionRange gcdDifferenceBounds(float a,float b){
- CloudTransmissionRange r;r.value=vec2(1.,0.);r.derivative=vec2(1.,0.);r.valid=false;
- CloudTransmissionRange old=gcdFieldBounds(false,a,b),next=gcdFieldBounds(true,a,b),delta=gcdDeltaBounds(a,b);
- if(!old.valid||!next.valid||!delta.valid)return r;
- bool same=all(equal(gcdOld.eye,gcdNew.eye))&&all(equal(gcdOld.mapEye,gcdNew.mapEye))&&all(equal(gcdOld.projection,gcdNew.projection))&&all(equal(gcdOld.ray,gcdNew.ray));
- if(same&&gcdOld.through==gcdNew.through)return delta;
+struct GcdValueRange{vec2 value;bool valid;};
+bool gcdValidPhysicalField(GcdField p,float a,float b,highp usampler2D even,highp usampler2D odd){
+ if(!gcdFinite(p.eye)||!gcdFinite(p.mapEye)||!gcdFinite(p.projection)||!gcdFinite(p.ray)||!(p.projection.z>0.&&p.through>=0.&&p.through<=1.)||!boundsMetadataValid(cloudBoundsNode(ivec2(0),7,even,odd).w))return false;
+ vec3 eye=p.eye-p.mapEye,lo=eye+p.ray*a,hi=eye+p.ray*b;
+ return gcdFinite(eye)&&gcdFinite(lo)&&gcdFinite(hi)&&gcdFinite(vec3(lo.xz-lo.y*p.projection.xy,lo.y/p.projection.z))&&gcdFinite(vec3(hi.xz-hi.y*p.projection.xy,hi.y/p.projection.z));
+}
+// Coupled value enclosure only. The caller validates all physical/delta roots.
+GcdValueRange gcdCoupledValue(float a,float b,vec2 delta){
+ GcdValueRange r;r.value=vec2(1.,0.);r.valid=false;
  GcdMapping p=gcdMapping(gcdOld),q=gcdMapping(gcdNew),d=gcdMappingDifference();
  if(!gcdFinite(p.base)||!gcdFinite(p.speed)||!gcdFinite(q.base)||!gcdFinite(q.speed)||!gcdFinite(d.base)||!gcdFinite(d.speed))return r;
  vec2 ox=gcdWarpInterval(p.base.x,p.speed.x,a,b),oz=gcdWarpInterval(p.base.y,p.speed.y,a,b),nx=gcdWarpInterval(q.base.x,q.speed.x,a,b),nz=gcdWarpInterval(q.base.y,q.speed.y,a,b);
@@ -71,8 +74,31 @@ CloudTransmissionRange gcdDifferenceBounds(float a,float b){
  vec2 oldFade=vec2(smoothstep(.85,1.,om.x),smoothstep(.85,1.,om.y)),newFade=vec2(smoothstep(.85,1.,nm.x),smoothstep(.85,1.,nm.y));
  fadeDelta=vec2(max(fadeDelta.x,newFade.x-oldFade.y),min(fadeDelta.y,newFade.y-oldFade.x));
  vec2 drift=gcdAdd(gcdProduct(rawDrift,1.-newFade.yx),gcdProduct(vec2(gcdOld.through-raw.value.y,gcdOld.through-raw.value.x),fadeDelta));
- vec2 coupled=delta.value+drift;float pad=.000004*(1.+max(abs(delta.value.x),abs(delta.value.y))+max(abs(drift.x),abs(drift.y)));
- r.value=vec2(max(max(-1.,next.value.x-old.value.y),coupled.x-pad),min(min(1.,next.value.y-old.value.x),coupled.y+pad));
+ vec2 coupled=delta+drift;float pad=.000004*(1.+max(abs(delta.x),abs(delta.y))+max(abs(drift.x),abs(drift.y)));
+ r.value=vec2(max(-1.,coupled.x-pad),min(1.,coupled.y+pad));
+ r.valid=r.value.x<=r.value.y&&!any(isnan(r.value))&&!any(isinf(r.value));return r;
+}
+// No derivative is promised by this type. In particular a zero signed root
+// proves identical vertices, not identical geometry or through/fade values.
+GcdValueRange gcdDifferenceValueBounds(float a,float b){
+ GcdValueRange r;r.value=vec2(1.,0.);r.valid=false;
+ if(!(a>=0.&&a<=b&&b<=1.)||!gcdValidPhysicalField(gcdOld,a,b,gcdOldEven,gcdOldOdd)||!gcdValidPhysicalField(gcdNew,a,b,gcdNewEven,gcdNewOdd))return r;
+ uvec4 root=cloudBoundsNode(ivec2(0),7,gcdDeltaEven,gcdDeltaOdd);if(!boundsMetadataValid(root.w))return r;
+ bool same=all(equal(gcdOld.eye,gcdNew.eye))&&all(equal(gcdOld.mapEye,gcdNew.mapEye))&&all(equal(gcdOld.projection,gcdNew.projection))&&all(equal(gcdOld.ray,gcdNew.ray));
+ vec2 vertices=boundsUnpack(root.x),delta;
+ if(all(equal(vertices,vec2(0.)))&&gcdOld.through==gcdNew.through){delta=vec2(0.);}
+ else {CloudTransmissionRange d=gcdDeltaBounds(a,b);if(!d.valid)return r;delta=d.value;}
+ if(same&&gcdOld.through==gcdNew.through){r.value=delta;r.valid=true;return r;}
+ return gcdCoupledValue(a,b,delta);
+}
+CloudTransmissionRange gcdDifferenceBounds(float a,float b){
+ CloudTransmissionRange r;r.value=vec2(1.,0.);r.derivative=vec2(1.,0.);r.valid=false;
+ CloudTransmissionRange old=gcdFieldBounds(false,a,b),next=gcdFieldBounds(true,a,b),delta=gcdDeltaBounds(a,b);
+ if(!old.valid||!next.valid||!delta.valid)return r;
+ bool same=all(equal(gcdOld.eye,gcdNew.eye))&&all(equal(gcdOld.mapEye,gcdNew.mapEye))&&all(equal(gcdOld.projection,gcdNew.projection))&&all(equal(gcdOld.ray,gcdNew.ray));
+ if(same&&gcdOld.through==gcdNew.through)return delta;
+ GcdValueRange coupled=gcdCoupledValue(a,b,delta.value);if(!coupled.valid)return r;
+ r.value=vec2(max(next.value.x-old.value.y,coupled.value.x),min(next.value.y-old.value.x,coupled.value.y));
  r.derivative=cbPad(vec2(next.derivative.x-old.derivative.y,next.derivative.y-old.derivative.x));
  r.valid=r.value.x<=r.value.y&&!any(isnan(r.value))&&!any(isinf(r.value))&&!any(isnan(r.derivative))&&!any(isinf(r.derivative));return r;
 }
