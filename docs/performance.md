@@ -5290,3 +5290,67 @@ production.
 The production build also passes (9.46 s), emitting the same 349 hashed JavaScript
 asset names as the preceding checkpoint. Ordinary renderer code is unchanged;
 no whole-frame speedup or enabled-cache nonregression follows from these controls.
+
+### Adaptive and shared native path partitions (diagnostic only)
+
+The path verifier now separates inherited quadrature error, spatial drift,
+cumulative-kernel drift and the endpoint term. In the 1 mm / 32-bin control,
+the kernel-drift term dominates the additional error. Uniform cloud-variation
+upper sums are about 5.58, 8.16 and 5.00 on the three windows; a greedy adaptive
+partition reduces the corresponding last-partition sums to about 2.14, 2.84 and
+2.46 without changing any input, source-node model or accuracy budget.
+
+`APB_ADAPTIVE` bisects the interval with the largest component error, retaining
+at most 32 leaves. It recomputes positive sums rather than subtracting a large
+parent, and may retain the component-wise best bound from earlier partitions:
+every such partition independently encloses the same complete path family.
+This preserves a bound when a split widens an arithmetic allowance. Canonical
+quadrature and current-query tolerances remain unchanged. The native tests now
+accept the three nonzero 1 cm axis probes in the middle cloud window, where
+uniform 32-bin bounds reject them. Other windows/radii still reject according to
+their budgets. This is query-budget acceptance, not proof of a fixed budget for
+every camera pixel or completion of camera-cache production.
+
+Per-fragment adaptive reconstruction is too expensive for activation. Alternating
+30-pair GPU probes at 32 x 32 repeated-ray fragments give uniform/adaptive medians
+of 2.730/6.457, 1.582/6.595 and 1.530/6.448 ms. The shader does up to 63 part
+queries for 32 leaves and keeps the bounded split arrays; fewer error rejects do
+not imply a rendering speedup.
+
+The verifier also has a GPU-only shared proposal path. A 32 x 1 pass constructs
+and sorts one adaptive proposal; every consumer independently evaluates the
+current kernel/cloud bounds over these intervals. The proposal is only a layout,
+not a transferable physical certificate. Its contiguous, finite, tagged [0,1]
+coverage must be verified before use. Source/field changes do not make a complete
+layout mathematically invalid, but still require new physical bounds and epoch
+checks. No source identity or proposal confidence substitutes for those checks.
+Gaps, overlaps, NaNs, invalid tags/endpoints and wrong texture sizes all reject
+on the three native windows (18 corrupted-proposal controls); uniform valid
+proposal controls also pass. Rejection requires a fresh solve; no live material is enabled here.
+
+`PATH_SHARED=1 PATH_CERTIFICATE=1 NATIVE_SOURCES=1 SIGNED_SOURCE=1 GPU_CHECK=1`
+exercises this path. `PATH_TIMING=1` measures the prepared certificate draw with
+no CPU readbacks inside its timer, and reports the separate proposal-pass cost.
+The shared 32-leaf layout retains the middle-window nonzero 1 cm acceptance.
+Uniform/shared/proposal medians are 4.788/4.836/4.054,
+2.974/5.660/3.014 and 2.580/4.800/2.601 ms. A second 30-pair run gives
+2.987/3.048/2.673, 1.565/2.931/1.609 and 1.722/3.312/1.815 ms. Absolute GPU
+clocks vary, but the paired shared/uniform ratio remains about 1.01-1.02 in the
+first window and 1.86-1.92 in the others, before adding proposal construction.
+The nonuniform layout concentrates work where cloud bounds are more expensive;
+sharing reconstruction does not remove that cost. These repeated-ray controls
+are not whole-camera timings, startup measurements or Silly-le-Long FPS results.
+
+`PATH_SHARED_BINS=16` uses 16 active leaves plus zero-width terminal padding,
+which consumers skip after verifying coverage. It lowers certificate costs
+(uniform/shared/proposal medians 5.804/3.279/2.577,
+2.701/2.665/1.601 and 3.127/2.675/1.348 ms), but loses every nonzero query
+acceptance in these windows. It therefore is not selected as a quality-preserving
+optimization. [Raw bounds, query budgets and timings](experiments/aerial-adaptive-partition-summary.json)
+retain all variants and the repeated measurements. The justified next step is
+tighter coupled bounds or less expensive bound evaluation, not tolerance
+relaxation or activation of these costly variants.
+
+Validation passes the 63 targeted tests, the atmosphere diagnostic TypeScript
+project and the production build (9.66 s). The same 349 hashed JavaScript asset
+names are emitted; no live rendering path imports the experimental variants.

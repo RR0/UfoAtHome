@@ -1,5 +1,5 @@
 // Independent Float64 midpoint Stieltjes sums for a signed native source.
-export async function verifyAerialPathCertificate(T,renderer,certificate,fresh,snapshot,source,bounds,map,volume,accuracy){
+export async function verifyAerialPathCertificate(T,renderer,certificate,fresh,snapshot,source,bounds,map,volume,accuracy,timing=false,proposalBins=32){
  const check=(v,m)=>{if(!v)throw Error(m)},p=snapshot.path,grid=snapshot.grid,point=v=>new T.Vector3(v.x,v.y,v.z)
  const gl=renderer.getContext(),target=source.texture.renderTarget,texels=new Float32Array(target.width*target.height*4);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);renderer.readRenderTargetPixels(target,0,0,target.width,target.height,texels)
  const anchor=fresh.integrate(renderer,snapshot,bounds,map,accuracy,undefined,{...volume,sourceLayer:1});check(anchor.converged,'Explicit source anchor rejected '+JSON.stringify(anchor))
@@ -26,7 +26,13 @@ export async function verifyAerialPathCertificate(T,renderer,certificate,fresh,s
   const r=ray.clone().add(new T.Vector3(...deltaRay)),e=eye.clone().add(new T.Vector3(...deltaEye)),fine=dense(r,e,65536),coarse=dense(r,e,32768),difference=fine.value.map((v,c)=>Math.abs(v-coarse.value[c]))
   probes.push({deltaRay,deltaEye,value:fine.value,referenceDifference:difference,tolerance:fine.endpoint.map((v,c)=>accuracy.absolute[c]+accuracy.relative*Math.abs(v))})
  }
- for(const radius of [0,.001,.01,.1])for(const origin of [0,.01])for(const bins of [8,32]){
+ const baseInput={ray,eye,mapEye:point(grid.mapEye),projection:point(grid.projection),through:p.throughAtEye,weight:p.sourceWeight??p.throughAtEye,air:new T.Vector3(...p.airPerM),haze:new T.Vector3(...p.hazePerM),altitude:p.atlasAltitudeM,scale:volume.scale,source:source.texture,layer:0,error:anchor.errorBound,bins:32,radius:new T.Vector3(.01,.01,.01),originRadius:new T.Vector3()}
+ let partitionOwner
+ if(certificate.partitionMode==='consume'){
+  const {GpuAerialPathCertificate}=await import('/scripts/perf/gpu-aerial-path-certificate.ts');partitionOwner=new GpuAerialPathCertificate(true,1,'produce')
+  partitionOwner.updatePartition(renderer,{...baseInput,bins:proposalBins},bounds,map);certificate.usePartition(partitionOwner.partitionTexture)
+ }
+ for(const radius of [0,.001,.01,.1])for(const origin of [0,.01])for(const bins of certificate.partitionMode==='consume'?[32]:[8,32]){
   const result=certificate.certify(renderer,{ray,radius:new T.Vector3(radius,radius,radius),originRadius:new T.Vector3(origin,origin,origin),eye,mapEye:point(grid.mapEye),projection:point(grid.projection),through:p.throughAtEye,weight:p.sourceWeight??p.throughAtEye,air:new T.Vector3(...p.airPerM),haze:new T.Vector3(...p.hazePerM),altitude:p.atlasAltitudeM,scale:volume.scale,source:source.texture,layer:0,error:anchor.errorBound,bins},bounds,map)
   check(result.valid,'Valid native path family rejected structurally')
   if(radius===0&&origin===0)check(result.errorBound.every((v,c)=>v===anchor.errorBound[c]),'Identical path invented transport error')
@@ -43,5 +49,45 @@ export async function verifyAerialPathCertificate(T,renderer,certificate,fresh,s
  for(const [name,patch] of [['negative-error',{error:[-1,0,0]}],['NaN-error',{error:[NaN,0,0]}],['zero-bins',{bins:0}],['wrong-source-layer',{layer:2}],['infinite-scale',{scale:Infinity}],['invalid-weight',{weight:2}],['negative-origin',{originRadius:new T.Vector3(0,-1,0)}],['zero-ray',{ray:new T.Vector3()}]]){
   const result=certificate.certify(renderer,{...common,...patch},bounds,map);check(!result.valid&&result.errorBound.every(v=>Number.isFinite(v)&&v>=1.e29),'Invalid combined certificate accepted '+name);faults.push({name,...result})
  }
- return {anchor,probes,rows,faults}
+ const partitionFaults=[]
+ if(partitionOwner){
+  for(const name of ['valid-uniform','gap','overlap','NaN','bad-tag','wrong-end','wrong-size']){
+   const values=new Float32Array(32*4)
+   for(let i=0;i<32;i++)values.set([i/32,(i+1)/32,1,1],i*4)
+   if(name==='gap')values[16*4]+=.001
+   if(name==='overlap')values[16*4]-=.001
+   if(name==='NaN')values[16*4]=NaN
+   if(name==='bad-tag')values[16*4+2]=0
+   if(name==='wrong-end')values[31*4+1]=.99
+   const width=name==='wrong-size'?16:32,texture=new T.DataTexture(values.slice(0,width*4),width,1,T.RGBAFormat,T.FloatType);texture.needsUpdate=true
+   certificate.usePartition(texture)
+   const result=certificate.certify(renderer,baseInput,bounds,map)
+   check(result.valid===(name==='valid-uniform'),'Invalid partition coverage accepted '+name)
+   if(!result.valid)check(result.errorBound.every(v=>Number.isFinite(v)&&v>=1.e29),'Invalid partition leaked usable error')
+   partitionFaults.push({name,...result});texture.dispose()
+  }
+  certificate.usePartition(partitionOwner.partitionTexture)
+ }
+ let gpuProbe
+ if(timing){
+  const {GpuAerialPathCertificate}=await import('/scripts/perf/gpu-aerial-path-certificate.ts')
+  const control=new GpuAerialPathCertificate(certificate.partitionMode==='consume'?false:!certificate.adaptive,32),input={...common,radius:new T.Vector3(.01,.01,.01)},timings=[]
+  certificate.certify(renderer,input,bounds,map);control.certify(renderer,input,bounds,map)
+  const extension=gl.getExtension('EXT_disjoint_timer_query_webgl2');check(extension,'Certificate timer unavailable')
+  try{
+   for(let round=0;round<36;round++){
+    const pair={}
+    for(const owner of round%2?[control,certificate,...(partitionOwner?[partitionOwner]:[])]:[...(partitionOwner?[partitionOwner]:[]),certificate,control]){
+     const q=gl.createQuery();gl.beginQuery(extension.TIME_ELAPSED_EXT,q);owner.render(renderer);gl.endQuery(extension.TIME_ELAPSED_EXT);gl.flush()
+     while(!gl.getQueryParameter(q,gl.QUERY_RESULT_AVAILABLE))await new Promise(resolve=>setTimeout(resolve,5))
+     check(!gl.getParameter(extension.GPU_DISJOINT_EXT),'Disjoint certificate timer')
+     pair[owner.partitionMode==='produce'?'proposal':owner.partitionMode==='consume'?'shared':owner.adaptive?'adaptive':'uniform']=gl.getQueryParameter(q,gl.QUERY_RESULT)/1e6;gl.deleteQuery(q)
+    }
+    if(round>=6)timings.push(pair)
+   }
+  }finally{control.dispose()}
+  gpuProbe={width:32,height:32,repeatedRay:true,bins:32,proposal:partitionOwner?{width:32,height:1,bins:proposalBins}:undefined,radius:.01,originRadius:0,timings}
+ }
+ partitionOwner?.dispose()
+ return {anchor,probes,rows,faults,partitionFaults,gpuProbe}
 }
