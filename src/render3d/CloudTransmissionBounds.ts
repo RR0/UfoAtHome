@@ -10,6 +10,11 @@ ${CLOUD_BOUNDS_TIGHTEN}
 uniform highp sampler2D cloudBoundsMap;
 uniform vec3 cloudBoundsEye,cloudBoundsMapEye,cloudBoundsProjection;
 uniform float cloudBoundsThrough;
+#ifdef CLOUD_FIELD_SIGNED
+const vec2 cbDomain=vec2(-1.,1.);
+#else
+const vec2 cbDomain=vec2(0.,1.);
+#endif
 vec2 cbPad(vec2 x){float e=0.000002*(1.+max(abs(x.x),abs(x.y)));return x+vec2(-e,e);}
 vec2 cbProduct(vec2 a,vec2 b){vec4 p=vec4(a.x*b,a.y*b);return cbPad(vec2(min(min(p.x,p.y),min(p.z,p.w)),max(max(p.x,p.y),max(p.z,p.w))));}
 float cbMinAbs(vec2 p){return p.x<=0.&&p.y>=0.?0.:min(abs(p.x),abs(p.y));}
@@ -20,8 +25,8 @@ vec2 cbWarpSlope(vec2 q,vec2 speed){vec2 s=cbAbs(q);return cbProduct(speed,vec2(
 float cbFadeSlope(float x){float t=clamp((x-.85)/.15,0.,1.);return 6.*t*(1.-t)/.15;}
 struct CloudTransmissionRange{vec2 value;vec2 derivative;bool valid;};
 CloudTransmissionRange cloudTransmissionBundleBounds(vec3 rayLo,vec3 rayHi,float a,float b){
-  CloudTransmissionRange result;result.value=vec2(0.,1.);result.derivative=vec2(-1.e30,1.e30);
-  result.valid=a>=0.&&a<=b&&b<=1.&&cloudBoundsProjection.z>0.&&cloudBoundsThrough>=0.&&cloudBoundsThrough<=1.
+  CloudTransmissionRange result;result.value=cbDomain;result.derivative=vec2(-1.e30,1.e30);
+  result.valid=a>=0.&&a<=b&&b<=1.&&cloudBoundsProjection.z>0.&&cloudBoundsThrough>=cbDomain.x&&cloudBoundsThrough<=cbDomain.y
     &&all(lessThanEqual(rayLo,rayHi))&&!any(isnan(rayLo))&&!any(isinf(rayLo))&&!any(isnan(rayHi))&&!any(isinf(rayHi))
     &&!any(isnan(cloudBoundsEye))&&!any(isinf(cloudBoundsEye))&&!any(isnan(cloudBoundsMapEye))&&!any(isinf(cloudBoundsMapEye))
     &&!any(isnan(cloudBoundsProjection))&&!any(isinf(cloudBoundsProjection))&&boundsMetadataValid(cloudBoundsNode(ivec2(0),7).w);
@@ -55,7 +60,7 @@ CloudTransmissionRange cloudTransmissionBundleBounds(vec3 rayLo,vec3 rayHi,float
     result.value=raw.value;result.derivative=vec2(0.);return result;
   }
   vec2 t0=mix(raw.value,vec2(cloudBoundsThrough),fade.x),t1=mix(raw.value,vec2(cloudBoundsThrough),fade.y);
-  result.value=clamp(cbPad(vec2(min(t0.x,t1.x),max(t0.y,t1.y))),0.,1.);
+  result.value=clamp(cbPad(vec2(min(t0.x,t1.x),max(t0.y,t1.y))),cbDomain.x,cbDomain.y);
   if(x.x<=-1.||x.y>=1.)raw.dx=vec2(min(raw.dx.x,0.),max(raw.dx.y,0.));
   if(z.x<=-1.||z.y>=1.)raw.dy=vec2(min(raw.dy.x,0.),max(raw.dy.y,0.));
   vec2 sx=cbWarpSlope(x,vec2(speedLo.x-speedError.x,speedHi.x+speedError.x)),sz=cbWarpSlope(z,vec2(speedLo.y-speedError.y,speedHi.y+speedError.y));

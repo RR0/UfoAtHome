@@ -1,0 +1,15 @@
+{
+  "extends": "../../tsconfig.json",
+  "include": [
+    "../../src",
+    "../../test",
+    "atmosphere-history-trial.ts",
+    "atmosphere-history-volume.ts",
+    "bounded-atmosphere-reference.ts",
+    "atmosphere-tile-bounds.ts",
+    "gpu-bounded-scattering.ts",
+    "gpu-bounded-atmosphere-reference.ts",
+    "cloud-field-difference.ts"
+  ],
+  "exclude": ["../../test/scripts"]
+}

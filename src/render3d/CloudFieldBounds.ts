@@ -44,6 +44,11 @@ const side = 128, width = 256
 const vertex = "in vec3 position;void main(){gl_Position=vec4(position.xy,0.,1.);}"
 const fragment = `precision highp float;precision highp int;
 uniform highp sampler2D uCloud;
+#ifdef CLOUD_FIELD_SIGNED
+const vec2 fieldDomain=vec2(-1.,1.);
+#else
+const vec2 fieldDomain=vec2(0.,1.);
+#endif
 uniform highp usampler2D uPrevious;
 uniform int uLevel,uDestination,uSource;
 layout(location=0)out highp uvec4 result;
@@ -56,7 +61,7 @@ void main(){
   if(uLevel==0){
     ivec2 a=min(p,ivec2(${CLOUD_FIELD_SIZE-1})),b=min(p+1,ivec2(${CLOUD_FIELD_SIZE-1}));
     vec4 v=vec4(texelFetch(uCloud,a,0).r,texelFetch(uCloud,ivec2(b.x,a.y),0).r,texelFetch(uCloud,ivec2(a.x,b.y),0).r,texelFetch(uCloud,b,0).r);
-    bool invalid=any(isnan(v))||any(isinf(v))||any(lessThan(v,vec4(0.)))||any(greaterThan(v,vec4(1.)));
+    bool invalid=any(isnan(v))||any(isinf(v))||any(lessThan(v,vec4(fieldDomain.x)))||any(greaterThan(v,vec4(fieldDomain.y)));
     vec2 t=vec2(min(min(v.x,v.y),min(v.z,v.w)),max(max(v.x,v.y),max(v.z,v.w)));
     vec2 dx=vec2(min(v.y-v.x,v.w-v.z),max(v.y-v.x,v.w-v.z));
     vec2 dy=vec2(min(v.z-v.x,v.w-v.y),max(v.z-v.x,v.w-v.y));
@@ -93,7 +98,10 @@ export class CloudFieldBounds {
   private readonly geometry = new PlaneGeometry(2,2)
   private readonly material = new RawShaderMaterial({glslVersion:GLSL3,vertexShader:vertex,fragmentShader:fragment,depthTest:false,depthWrite:false,blending:NoBlending,
     uniforms:{uCloud:{value:null},uPrevious:{value:this.odd},uLevel:{value:0},uDestination:{value:0},uSource:{value:0}}})
-  constructor(){const quad=new Mesh(this.geometry,this.material);quad.frustumCulled=false;this.scene.add(quad)}
+  constructor(readonly signed=false){
+    if(typeof signed!=="boolean")throw Error("Invalid cloud bounds domain")
+    if(signed)this.material.defines.CLOUD_FIELD_SIGNED=1
+    const quad=new Mesh(this.geometry,this.material);quad.frustumCulled=false;this.scene.add(quad)}
   update(renderer:WebGLRenderer,cloud:Texture):void {
     const image=cloud.image as {width?:number,height?:number}|undefined
     if(image?.width!==CLOUD_FIELD_SIZE||image?.height!==CLOUD_FIELD_SIZE)throw Error("Cloud bounds require the resolved 97×97 map")
@@ -145,7 +153,7 @@ CloudRawBounds cloudRawBounds(vec2 lower,vec2 upper){
   ivec2 a=lo>>level,b=hi>>level;
   uvec4 n[4];n[0]=cloudBoundsNode(a,level);n[1]=cloudBoundsNode(ivec2(b.x,a.y),level);
   n[2]=cloudBoundsNode(ivec2(a.x,b.y),level);n[3]=cloudBoundsNode(b,level);
-  r.value=vec2(1.,0.);r.dx=r.dy=vec2(1.,-1.);
+  r.value=r.dx=r.dy=vec2(1.e30,-1.e30);
   for(int i=0;i<4;i++){
     vec2 t=boundsUnpack(n[i].x),x=boundsUnpack(n[i].y),y=boundsUnpack(n[i].z);
     r.value=vec2(min(r.value.x,t.x),max(r.value.y,t.y));

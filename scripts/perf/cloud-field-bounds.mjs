@@ -9,16 +9,17 @@ try{
  page.on('console',m=>{if(m.type()==='error'||m.text().includes('GL_INVALID')){errors.push(m.text());console.error(m.text())}})
  await page.route('**/cloud-field-bounds-harness',r=>r.fulfill({contentType:'text/html',body:'<body></body>'}))
  await page.goto((process.env.PROFILE_ORIGIN||'http://127.0.0.1:5173')+'/cloud-field-bounds-harness')
- const result=await page.evaluate(async({benchmark})=>{
+ const result=await page.evaluate(async({benchmark,signed})=>{
   const T=await import('/scripts/perf/render-test-three.mjs')
   const {CloudFieldBounds,CLOUD_BOUNDS_QUERY,CLOUD_BOUNDS_TIGHTEN,decodeCloudBounds}=await import('/src/render3d/CloudFieldBounds.ts')
-  const renderer=new T.WebGLRenderer(),gl=renderer.getContext(),bounds=new CloudFieldBounds()
+  const renderer=new T.WebGLRenderer(),gl=renderer.getContext(),bounds=new CloudFieldBounds(signed)
   const debug=gl.getExtension('WEBGL_debug_renderer_info')
   const gpu=debug&&gl.getParameter(debug.UNMASKED_RENDERER_WEBGL)
   const grid=new Float32Array(97*97)
   let seed=937;const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)|0;return (seed>>>0)/4294967296}
   for(let y=0;y<97;y++)for(let x=0;x<97;x++)grid[y*97+x]=random()<.2?Math.pow(2,-24)*Math.floor(random()*1024):random()
   grid[0]=0;grid[1]=1;grid[2]=Math.pow(2,-24);grid[3]=Math.fround(1-Math.pow(2,-24))
+  if(signed){for(let i=0;i<grid.length;i++)grid[i]=grid[i]*2-1;grid[0]=-1;grid[1]=1;grid[2]=-(2**-24);grid[3]=2**-24}
   const cloud=new T.DataTexture(grid,97,97,T.RedFormat,T.FloatType);cloud.needsUpdate=true
   const caller=new T.WebGLRenderTarget(17,11,{depthBuffer:false});caller.viewport.set(2,3,7,5)
   renderer.setRenderTarget(caller);renderer.autoClear=true
@@ -73,7 +74,7 @@ try{
   }
   const data=new T.DataTexture(new Float32Array(queries.flat()),queries.length,1,T.RGBAFormat,T.FloatType);data.needsUpdate=true
   const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,0,1)
-  const material=new T.RawShaderMaterial({glslVersion:T.GLSL3,depthTest:false,depthWrite:false,blending:T.NoBlending,
+  const material=new T.RawShaderMaterial({defines:signed?{CLOUD_FIELD_SIGNED:1}:{},glslVersion:T.GLSL3,depthTest:false,depthWrite:false,blending:T.NoBlending,
    uniforms:{cloudBoundsEven:{value:bounds.even},cloudBoundsOdd:{value:bounds.odd},parameters:{value:data},cloudMap:{value:cloud},gradientY:{value:false},tight:{value:false}},
    vertexShader:'in vec3 position;void main(){gl_Position=vec4(position.xy,0.,1.);}',
    fragmentShader:`precision highp float;precision highp int;uniform sampler2D parameters;uniform sampler2D cloudMap;uniform bool gradientY,tight;out vec4 result;
@@ -115,7 +116,7 @@ try{
   const pathData=new T.DataTexture(new Float32Array(paths.flatMap(p=>p.slice(0,4))),paths.length,1,T.RGBAFormat,T.FloatType);pathData.needsUpdate=true
   const endData=new T.DataTexture(new Float32Array(paths.map(p=>p[4])),paths.length,1,T.RedFormat,T.FloatType);endData.needsUpdate=true
   const pathTarget=new T.WebGLRenderTarget(paths.length,1,{type:T.FloatType,depthBuffer:false})
-  const rayMaterial=new T.RawShaderMaterial({glslVersion:T.GLSL3,depthTest:false,depthWrite:false,blending:T.NoBlending,
+  const rayMaterial=new T.RawShaderMaterial({defines:signed?{CLOUD_FIELD_SIGNED:1}:{},glslVersion:T.GLSL3,depthTest:false,depthWrite:false,blending:T.NoBlending,
    uniforms:{cloudBoundsEven:{value:bounds.even},cloudBoundsOdd:{value:bounds.odd},cloudBoundsMap:{value:cloud},cloudBoundsEye:{value:new T.Vector3()},cloudBoundsMapEye:{value:new T.Vector3()},cloudBoundsProjection:{value:new T.Vector3()},cloudBoundsThrough:{value:.3},paths:{value:pathData},ends:{value:endData}},
    vertexShader:'in vec3 position;void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`precision highp float;precision highp int;uniform sampler2D paths,ends;out vec4 result;
    ${CLOUD_TRANSMISSION_BOUNDS}
@@ -126,16 +127,16 @@ try{
    {eye:[0,0,0],mapEye:[0,0,0],projection:[0,0,1000]},
    {eye:[-120,40,70],mapEye:[-100,0,100],projection:[1.2,-.7,1000]},
    {eye:[1000000,120,1000000],mapEye:[1000000,0,1000000],projection:[-.3,.4,1000]},
-   {eye:[0,0,0],mapEye:[0,0,0],projection:[10,-5,300]},
+   {eye:[0,0,0],mapEye:[0,0,0],projection:[10,-5,300],through:-.3},
   ]){
-   const u=rayMaterial.uniforms;u.cloudBoundsEye.value.fromArray(config.eye);u.cloudBoundsMapEye.value.fromArray(config.mapEye);u.cloudBoundsProjection.value.fromArray(config.projection)
+   const u=rayMaterial.uniforms;u.cloudBoundsThrough.value=signed?(config.through??.3):.3;u.cloudBoundsEye.value.fromArray(config.eye);u.cloudBoundsMapEye.value.fromArray(config.mapEye);u.cloudBoundsProjection.value.fromArray(config.projection)
    renderer.setRenderTarget(pathTarget);renderer.render(scene,camera)
    const out=new Float32Array(paths.length*4);renderer.readRenderTargetPixels(pathTarget,0,0,paths.length,1,out)
    const point=v=>({x:Math.fround(v[0]),y:Math.fround(v[1]),z:Math.fround(v[2])})
    for(let i=0;i<paths.length;i++){
     const p=paths[i].map(Math.fround),actual=Array.from(out.slice(i*4,i*4+4))
     check(actual.every(Number.isFinite),'invalid ray enclosure '+JSON.stringify({config,p,actual}))
-    const field=new CloudTransmissionBounds({values:grid,size:97,eye:point(config.eye),mapEye:point(config.mapEye),projection:point(config.projection),throughAtEye:Math.fround(.3)},point(p))
+    const field=new CloudTransmissionBounds({values:grid,size:97,domain:signed?[-1,1]:[0,1],eye:point(config.eye),mapEye:point(config.mapEye),projection:point(config.projection),throughAtEye:Math.fround(u.cloudBoundsThrough.value)},point(p))
     for(let j=0;j<=32;j++){
      const t=p[3]+(p[4]-p[3])*j/32,value=field.at(t)
      check(actual[0]<=value&&actual[1]>=value,JSON.stringify({config,p,t,value,actual}))
@@ -149,14 +150,14 @@ try{
    }
   }
   const saved=grid.slice()
-  for(const value of [NaN,Infinity,-.001,1.001]){
+  for(const value of [NaN,Infinity,signed?-1.001:-.001,1.001]){
    grid[0]=value;cloud.needsUpdate=true;bounds.update(renderer,cloud)
    renderer.setRenderTarget(pathTarget);renderer.render(scene,camera)
    const out=new Float32Array(paths.length*4);renderer.readRenderTargetPixels(pathTarget,0,0,paths.length,1,out)
    check(Array.from(out).every(Number.isNaN),'invalid source certified, including outside fade')
   }
   grid.set(saved)
-  for(const value of [0,.5,1]){
+  for(const value of (signed?[-1,-.5,0,.5,1]:[0,.5,1])){
    grid.fill(value);cloud.needsUpdate=true;bounds.update(renderer,cloud)
    rayMaterial.uniforms.cloudBoundsThrough.value=value
    renderer.setRenderTarget(pathTarget);renderer.render(scene,camera)
@@ -186,7 +187,7 @@ try{
    for(let i=0;i<8;i++)bounds.update(renderer,cloud)
    timings.hierarchy=await measure(()=>bounds.update(renderer,cloud))
    const full=new T.WebGLRenderTarget(1500,844,{type:T.FloatType,depthBuffer:false})
-   const benchmarkMaterial=new T.RawShaderMaterial({glslVersion:T.GLSL3,depthTest:false,depthWrite:false,blending:T.NoBlending,
+   const benchmarkMaterial=new T.RawShaderMaterial({defines:signed?{CLOUD_FIELD_SIGNED:1}:{},glslVersion:T.GLSL3,depthTest:false,depthWrite:false,blending:T.NoBlending,
     uniforms:{...rayMaterial.uniforms,intervals:{value:1}},vertexShader:rayMaterial.vertexShader,
     fragmentShader:`precision highp float;precision highp int;uniform int intervals;out vec4 result;
     ${CLOUD_TRANSMISSION_BOUNDS}
@@ -204,7 +205,7 @@ try{
   }
   rayMaterial.dispose();pathData.dispose();endData.dispose();pathTarget.dispose();quad.material=material
   // NaN/out-of-domain field values must prevent certification throughout ancestor nodes.
-  for(const bad of [NaN,Infinity,-.001,1.001]){
+  for(const bad of [NaN,Infinity,signed?-1.001:-.001,1.001]){
    grid[0]=bad;cloud.needsUpdate=true;bounds.update(renderer,cloud)
    for(let level=0;level<8;level++){
     const out=new Uint32Array(4);renderer.readRenderTargetPixels(bounds.targets[level&1],256-(256>>level),0,1,1,out)
@@ -213,8 +214,8 @@ try{
   }
   check(gl.getError()===gl.NO_ERROR,'WebGL error')
   bounds.dispose();cloud.dispose();caller.dispose();data.dispose();target.dispose();material.dispose();quad.geometry.dispose();renderer.dispose()
-  return {gpu,nodes,queries:queries.length,maxSlack,maxPointWidth,rayCases,raySamples,timings}
- },{benchmark:process.env.BOUNDS_BENCH==='1'})
+  return {signed,gpu,nodes,queries:queries.length,maxSlack,maxPointWidth,rayCases,raySamples,timings}
+ },{benchmark:process.env.BOUNDS_BENCH==='1',signed:process.env.SIGNED_BOUNDS==='1'})
  assert.deepEqual(errors,[])
  console.log(JSON.stringify({...result,errors}))
 }finally{await browser.close()}

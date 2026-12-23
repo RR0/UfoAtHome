@@ -9,7 +9,7 @@ try{
  page.on('console',m=>{if(m.type()==='error'||m.text().includes('GL_INVALID')){errors.push(m.text());console.error(m.text())}})
  await page.route('**/atmosphere-tile-physical-harness',r=>r.fulfill({contentType:'text/html',body:'<body></body>'}))
  await page.goto((process.env.PROFILE_ORIGIN||'http://127.0.0.1:5173')+'/atmosphere-tile-physical-harness')
- const result=await page.evaluate(async({variation,globalRegularity})=>{
+ const result=await page.evaluate(async({variation,globalRegularity,gpuCheck})=>{
   await import('/@vite/env')
   const T=await import('/scripts/perf/render-test-three.mjs')
   const {SceneRenderer}=await import('/src/render3d/SceneRenderer.ts')
@@ -20,6 +20,8 @@ try{
   const {DEFAULT_WEATHER}=await import('/src/engine/model/Weather.ts')
   const {CloudFieldBounds,decodeCloudBounds}=await import('/src/render3d/CloudFieldBounds.ts')
   const {AtmosphereTileBounds}=await import('/scripts/perf/atmosphere-tile-bounds.ts')
+  const {GpuBoundedAtmosphereReference}=await import('/scripts/perf/gpu-bounded-atmosphere-reference.ts')
+  const gpu=gpuCheck?new GpuBoundedAtmosphereReference():undefined
   const {BoundedAtmosphereReference}=await import('/scripts/perf/bounded-atmosphere-reference.ts')
   const trial=await import('/scripts/perf/atmosphere-history-volume.ts'),original=await import('/src/render3d/AerialVolume.ts')
   const host=new SceneRenderer(document.createElement('canvas')),renderer=host.renderer,gl=renderer.getContext()
@@ -96,16 +98,19 @@ try{
     if(north!==0)check(!certified,'Moved cloud history accepted');else check(certified,'Correct Float32 history rejected')
     const direct=i===1?reference.integrate(end,camera.position,cf.eye,cf.projection,volume,1,through,rAir,rHaze,accuracy):undefined
     if(direct)check(direct.converged,'Local reference exhausted its budget')
+    const gpuResult=gpu?.integrate(renderer,reference.snapshot(end,camera.position,cf.eye,cf.projection,volume,1,through,rAir,rHaze),hierarchy,cf.cloudMap,accuracy)
+    if(gpuResult)check(gpuResult.converged,JSON.stringify({north,i,gpuResult}));
+    if(gpuResult?.converged)check(gpuResult.value.every((v,c)=>Math.abs(v-result.denseReference.value[c])<=gpuResult.errorBound[c]+result.denseReference.difference[c]*2),'GPU physical error outside bound')
     const directIntervals=direct?.intervals
-    rows.push({north,directIntervals,pixel:740+10*i,depth:rays[i*4+3],through,converged:result.converged,intervals:result.intervals,evaluations:result.evaluations,errorBound:result.errorBound,error:result.quadratureError,referenceDelta:result.denseReference.difference,correction:result.denseReference.value,historyCertified:certified});history[i]=result.denseReference.value.map(Math.fround)
+    rows.push({north,gpuResult,directIntervals,pixel:740+10*i,depth:rays[i*4+3],through,converged:result.converged,intervals:result.intervals,evaluations:result.evaluations,errorBound:result.errorBound,error:result.quadratureError,referenceDelta:result.denseReference.difference,correction:result.denseReference.value,historyCertified:certified});history[i]=result.denseReference.value.map(Math.fround)
    }
    reference.dispose()
   }
   check(gl.getError()===gl.NO_ERROR,'WebGL error')
   const depthType=target.depthTexture.type,samples=target.samples
-  hierarchy.dispose();tiles.dispose();target.dispose();copyTarget.dispose();copy.dispose();quad.geometry.dispose();card.material.dispose();card.geometry.dispose();host.dispose()
+  gpu?.dispose();hierarchy.dispose();tiles.dispose();target.dispose();copyTarget.dispose();copy.dispose();quad.geometry.dispose();card.material.dispose();card.geometry.dispose();host.dispose()
   return {variation,globalRegularity,depthType,samples,rows}
- },{variation:process.env.LOCAL_VARIATION!=='0',globalRegularity:process.env.GLOBAL_REGULARITY||''})
+ },{variation:process.env.LOCAL_VARIATION!=='0',globalRegularity:process.env.GLOBAL_REGULARITY||'',gpuCheck:process.env.GPU_CHECK==='1'})
  assert.deepEqual(errors,[])
  console.log(JSON.stringify({...result,errors}))
 }finally{await browser.close()}

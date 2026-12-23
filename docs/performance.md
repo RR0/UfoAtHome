@@ -4018,3 +4018,94 @@ and native MSAA remain the production behavior.
 Validation: the diagnostic TypeScript project, 18 bounded/temporal reference
 unit tests, the ten-case GPU fixture (including required refusals), and
 `npm run build` pass (8.59 s Vite stage, existing bundler warnings).
+
+### Shared signed cloud deltas and GPU history updates (inactive)
+
+The GPU quadrature now requires an explicit transmission domain: physical
+transmission remains `[0,1]`; only differences use `[-1,1]`. A negative physical
+field is rejected rather than clipped into an apparently valid result. Its
+interval count is enforced independently of the fixed traversal-step budget.
+A proved constant transmission equal to the replaced source weight gives an
+exact zero correction/error and performs no quadrature.
+
+`CloudFieldBounds(true)` and `CLOUD_FIELD_SIGNED` opt into signed hierarchy and
+ray queries. The default domain and allocation remain unchanged. Query extrema
+use domain-independent inverted sentinels, preserving a constant negative field
+instead of widening it to zero. The same packed hierarchy stores the signed
+ranges and gradient/curvature bounds; negative values do not set the invalid flag
+in signed mode, while out-of-domain or nonfinite values still invalidate every
+ancestor and even an otherwise fully faded ray.
+
+The diagnostic `CloudFieldDifference` computes a shared R32F map of new minus old
+HalfFloat cloud vertices on GPU. Every physical HalfFloat vertex in `[0,1]` is a
+multiple of 2^-24, so their differences fit exactly in Float32. Invalid physical
+sources produce an invalid delta instead of being silently converted to a valid
+signed field. The producer explicitly requires 97x97 HalfFloat inputs. The map
+occupies 37636 bytes; retaining one old HalfFloat map plus the signed hierarchy
+makes 1105030 bytes, excluding per-camera radiance history and other existing
+buffers. Vertex differences describe a transmission difference only when both
+maps have the same spatial mapping; camera/projection changes require additional
+terms, not this shortcut.
+
+`GpuBoundedAtmosphereReference` connects the solver to the real shared cloud
+hierarchy and the actual direct-radiance LUT nodes read by the fixture. All nine
+physical rays at the existing 1500x844/MSAA4/reversed-Float32 fixture now require
+GPU convergence and agreement with independent dense references. Fresh solves
+use 175–1030 intervals across the three cloud positions. Source nodes are uploaded
+only as diagnostic input; this is not a proposed per-pixel source-node texture or
+CPU readback in playback.
+
+The temporal fixture also performs the actual history addition and error-budget
+check on GPU. With unchanged ray/kernel/mapping, the shared signed field permits
+an unchanged frame with zero subdivisions and two 0.1 m cloud movements with
+32 intervals each, compared with a 257-interval fresh GPU anchor for the tested
+ray. Both updates preserve the previous error and add the delta/rounding allowance;
+accepted values fit the current tolerance and the independent dense reference.
+The 32-interval limit is strict. A large cloud change exhausts the update budget
+and produces no usable partial result. Camera or source changes still refresh
+this GPU reference; general camera/kernel delta transport remains implemented
+only in the CPU reference and must still be ported. This checkpoint does not
+replace that requirement with static-camera reuse.
+
+Validation includes 15 analytic GPU-domain cases (including required refusals),
+the nine physical GPU rays, the eight-frame temporal GPU chain, and an exact
+9409-vertex difference comparison with four invalid-source cases. Both physical
+and signed hierarchy verification pass 21845 nodes, 2007 spatial queries and
+53724 ray samples each, including negative uniform fields in signed mode.
+No page or GL errors were recorded.
+
+The shared producer and signed hierarchy were timed on the same 97x97 HalfFloat
+inputs, alternating order for 32 paired trials in each of two phases, then
+repeated away from builds/tests. Combined median GPU time was 0.265–0.278 ms;
+the paired median difference from a physical-hierarchy build ranged from -0.010
+to +0.038 ms across the four phases. Tails were noisy in both variants: in the
+repeat, physical p95 was 1.94–2.04 ms and delta p95 0.69–1.67 ms. These are isolated
+producer measurements, not net GPU-consumer savings or whole-scene FPS evidence.
+The signed-domain support has no additional hierarchy allocation.
+
+```sh
+GPU_CHECK=1 GLOBAL_REGULARITY=gpu node scripts/perf/atmosphere-tile-physical.mjs
+GPU_CHECK=1 node scripts/perf/temporal-scattering.mjs
+SIGNED_BOUNDS=1 node scripts/perf/cloud-field-bounds.mjs
+node scripts/perf/cloud-field-difference.mjs
+BENCH_DIFF=1 node scripts/perf/cloud-field-difference.mjs
+```
+
+The active renderer does not import these helpers. Per-material consumption,
+a separate per-camera cache with reliable reprojection, general moving-camera
+and source updates, a composed-output accuracy budget, and matched full-scene
+image/cold-start/GPU/stall comparisons remain required before activation.
+Numerical allowances remain engineering margins for the stated interpolated
+model rather than a formal proof for every GPU implementation. No production
+recalculation or FPS improvement is claimed.
+The final signed ray fixture also covers a negative through-at-eye variation,
+and the analytic solver covers negative source-weight changes and an exactly
+zero signed correction. The 68 targeted unit tests and `npm run build` pass
+(9.53 s Vite stage, existing bundler warnings). The diagnostic type-check is
+now reproducible with the checked-in project:
+
+```sh
+npx tsc --noEmit -p scripts/perf/tsconfig.atmosphere.json
+```
+
+The new shader/helper names are absent from the default build assets.

@@ -10,7 +10,7 @@ try{
  page.on('console',m=>{if(m.type()==='error'||m.text().includes('GL_INVALID')){errors.push(m.text());console.error(m.text())}})
  await page.route('**/temporal-scattering-harness',r=>r.fulfill({contentType:'text/html',body:'<body></body>'}))
  await page.goto((process.env.PROFILE_ORIGIN||'http://127.0.0.1:5173')+'/temporal-scattering-harness')
- const result=await page.evaluate(async()=>{
+ const result=await page.evaluate(async({gpuCheck})=>{
   await import('/@vite/env')
   const T=await import('/scripts/perf/render-test-three.mjs')
   const {SceneRenderer}=await import('/src/render3d/SceneRenderer.ts')
@@ -20,7 +20,10 @@ try{
   const {LayeredCloudSystem}=await import('/src/render3d/LayeredCloudSystem.ts')
   const {DEFAULT_WEATHER}=await import('/src/engine/model/Weather.ts')
   const {BoundedAtmosphereReference}=await import('/scripts/perf/bounded-atmosphere-reference.ts')
-  const {cumulativeScattering}=await import('/src/engine/atmosphere/ScatteringKernelDifference.ts')
+  const {CloudFieldDifference}=await import('/scripts/perf/cloud-field-difference.ts')
+  const {CloudFieldBounds}=await import('/src/render3d/CloudFieldBounds.ts')
+  const {GpuBoundedAtmosphereReference}=await import('/scripts/perf/gpu-bounded-atmosphere-reference.ts')
+  const {cumulativeScattering,sameScatteringKernel}=await import('/src/engine/atmosphere/ScatteringKernelDifference.ts')
   const {scatteringHistory,updateScatteringHistory}=await import('/src/engine/atmosphere/TemporalScattering.ts')
   const trial=await import('/scripts/perf/atmosphere-history-volume.ts'),original=await import('/src/render3d/AerialVolume.ts')
   const host=new SceneRenderer(document.createElement('canvas')),renderer=host.renderer,gl=renderer.getContext(),check=(v,m)=>{if(!v)throw Error(m)}
@@ -51,7 +54,12 @@ try{
    {name:'cloud-step',north:.1,x:0,z:0,scale:1},{name:'cloud-step',north:.2,x:0,z:0,scale:1},
    {name:'view-camera-x',north:.2,x:.23,z:0,scale:1},{name:'view-camera-z',north:.2,x:.23,z:.23,scale:1},
    {name:'source-step',north:.2,x:.23,z:.23,scale:1.001},{name:'large-cloud-change',north:400,x:.23,z:.23,scale:1.001}]
-  const rows=[];let previous,history
+  const gpuFresh=gpuCheck?new GpuBoundedAtmosphereReference():undefined,gpuDelta=gpuCheck?new GpuBoundedAtmosphereReference(64,true):undefined
+  const hierarchy=gpuCheck?new CloudFieldBounds():undefined,deltaHierarchy=gpuCheck?new CloudFieldBounds(true):undefined,difference=gpuCheck?new CloudFieldDifference():undefined
+  const previousMap=gpuCheck?new T.WebGLRenderTarget(97,97,{format:T.RedFormat,type:T.HalfFloatType,depthBuffer:false}):undefined
+  const mapCopy=gpuCheck?new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{uMap:{value:null}},vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'uniform sampler2D uMap;void main(){gl_FragColor=vec4(texelFetch(uMap,ivec2(gl_FragCoord.xy),0).r);}'}):undefined
+  const mapScene=new T.Scene();if(mapCopy)mapScene.add(new T.Mesh(new T.PlaneGeometry(2,2),mapCopy))
+  const rows=[];let previous,history,gpuHistory
   for(const frame of frames){
    const through=prepare(frame.north),cf=host.scene.fog.color,v={...volume,scale:volume.scale*frame.scale}
    camera.position.set(frame.x,0,frame.z);camera.updateMatrixWorld(true)
@@ -62,19 +70,39 @@ try{
    const tolerance=cumulativeScattering(current.path,1).map(c=>1e-8+1e-4*c)
    // The certificate is evaluated BEFORE the absolute solve used only for verification.
    const result=previous?updateScatteringHistory(previous,current,history,tolerance,32):undefined
+   let gpuResult,gpuReused=false,gpuAttempt
+   if(gpuCheck){
+    const samePoint=(a,b)=>a.x===b.x&&a.y===b.y&&a.z===b.z
+    const sameMapping=previous&&samePoint(previous.ray,current.ray)&&['eye','mapEye','projection'].every(k=>samePoint(previous.grid[k],current.grid[k]))
+    if(previous&&gpuHistory&&sameMapping&&sameScatteringKernel(previous.path,current.path)){
+     difference.update(renderer,previousMap.texture,cf.cloudMap);deltaHierarchy.update(renderer,difference.target.texture)
+     const weight=(current.path.sourceWeight??current.path.throughAtEye)-(previous.path.sourceWeight??previous.path.throughAtEye)
+     const signed={...current,grid:{...current.grid,domain:[-1,1],throughAtEye:current.grid.throughAtEye-previous.grid.throughAtEye},path:{...current.path,transmissionDomain:[-1,1],throughAtEye:current.grid.throughAtEye-previous.grid.throughAtEye,sourceWeight:weight}}
+     const available=tolerance.map((v,c)=>Math.min(v-gpuHistory.errorBound[c],v*.25))
+     if(available.every(v=>v>0))gpuAttempt=gpuDelta.integrate(renderer,signed,deltaHierarchy,difference.target.texture,{absolute:available,relative:0,maxIntervals:32},{...gpuHistory,tolerance})
+     if(gpuAttempt?.converged){gpuResult=gpuAttempt;gpuReused=true}
+    }
+    if(!gpuResult){hierarchy.update(renderer,cf.cloudMap);gpuResult=gpuFresh.integrate(renderer,current,hierarchy,cf.cloudMap,{absolute:[5e-9,5e-9,5e-9],relative:5e-5,maxIntervals:16384});check(gpuResult.converged,JSON.stringify({frame,gpuResult}))}
+    gpuHistory={value:gpuResult.value,errorBound:gpuResult.errorBound}
+    mapCopy.uniforms.uMap.value=cf.cloudMap;renderer.setRenderTarget(previousMap);renderer.render(mapScene,copyCamera)
+   }
    const fresh=reference.integrate(end,camera.position,cf.eye,cf.projection,v,1,through,rAir,rHaze,{absolute:[5e-9,5e-9,5e-9],relative:5e-5,maxIntervals:16384})
    if(result?.reused)history={value:result.value,errorBound:result.errorBound};else history=scatteringHistory(fresh)
    const error=history.value.map((x,c)=>Math.abs(x-fresh.denseReference.value[c]))
    check(error.every((e,c)=>e<=history.errorBound[c]+fresh.denseReference.difference[c]*2),JSON.stringify({frame,result,history,error,fresh}))
    check(history.errorBound.every((v,c)=>v<=tolerance[c]),'Accepted confidence exceeds current tolerance')
-   rows.push({name:frame.name,depth:raw[3],reused:result?.reused??false,reason:result?.reason??'anchor',deltaIntervals:result?.intervals??0,kernelIntervals:result?.kernelIntervals??0,freshIntervals:fresh.intervals,error,errorBound:history.errorBound,tolerance})
+   if(gpuResult)check(gpuResult.errorBound.every((v,c)=>v<=tolerance[c]),'GPU history exceeded current error budget')
+   if(gpuResult)check(gpuResult.value.every((v,c)=>Math.abs(v-fresh.denseReference.value[c])<=gpuResult.errorBound[c]+fresh.denseReference.difference[c]*2),JSON.stringify({frame,gpuResult,reference:fresh.denseReference}))
+   rows.push({gpuReused,gpuResult,gpuAttempt,name:frame.name,depth:raw[3],reused:result?.reused??false,reason:result?.reason??'anchor',deltaIntervals:result?.intervals??0,kernelIntervals:result?.kernelIntervals??0,freshIntervals:fresh.intervals,error,errorBound:history.errorBound,tolerance})
    previous=current;reference.dispose()
   }
   check(rows.find(r=>r.name==='still').reused,'Unchanged path not reused')
+  if(gpuCheck)check(rows.filter(r=>r.name==='still'||r.name==='cloud-step').every(r=>r.gpuReused),'GPU small-step history not reused')
   check(gl.getError()===gl.NO_ERROR,'WebGL error')
   const depthType=target.depthTexture.type,samples=target.samples
+  gpuFresh?.dispose();gpuDelta?.dispose();hierarchy?.dispose();deltaHierarchy?.dispose();difference?.dispose();previousMap?.dispose();mapCopy?.dispose();mapScene.children.forEach(o=>o.geometry?.dispose());
   target.dispose();copyTarget.dispose();copy.dispose();quad.geometry.dispose();card.material.dispose();card.geometry.dispose();host.dispose()
   return {depthType,samples,rows}
- })
+ },{gpuCheck:process.env.GPU_CHECK==='1'})
  assert.deepEqual(errors,[]);console.log(JSON.stringify({...result,errors}))
 }finally{await browser.close()}

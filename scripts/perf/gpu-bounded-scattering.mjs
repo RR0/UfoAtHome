@@ -35,7 +35,7 @@ try{
      outValue=vec4(result.value,result.converged?1.:0.);outError=vec4(result.error,0.);outRay=vec4(ray,d);outStats=vec4(float(result.steps),float(result.intervals),result.tolerance.x,float(result.rejection));}`
   const material=new T.RawShaderMaterial({glslVersion:T.GLSL3,depthTest:false,depthWrite:false,blending:T.NoBlending,vertexShader:vertex,fragmentShader:fragment,
    uniforms:{uNodes:{value:nodes},uDepth:{value:depth.depthTexture},uRayFromClip:{value:new T.Matrix4()},uPolynomial:{value:coefficients},uInvalid:{value:false},
-    bsEyeHeight:{value:0},bsAtlasAltitude:{value:120},bsWeight:{value:.4},bsAir:{value:new T.Vector3(.00004,.00007,.00012)},bsHaze:{value:new T.Vector3(.00003,.00003,.00003)},bsAbsolute:{value:new T.Vector3(1e-8,1e-8,1e-8)},bsRelative:{value:1e-4}}})
+    bsIntervalLimit:{value:1024},bsDomain:{value:new T.Vector2(0,1)},bsEyeHeight:{value:0},bsAtlasAltitude:{value:120},bsWeight:{value:.4},bsAir:{value:new T.Vector3(.00004,.00007,.00012)},bsHaze:{value:new T.Vector3(.00003,.00003,.00003)},bsAbsolute:{value:new T.Vector3(1e-8,1e-8,1e-8)},bsRelative:{value:1e-4}}})
   const output=new T.WebGLRenderTarget(1,1,{count:4,type:T.FloatType,depthBuffer:false}),quadScene=new T.Scene(),quadCamera=new T.OrthographicCamera(-1,1,1,-1,0,1),quad=new T.Mesh(new T.PlaneGeometry(2,2),material);quadScene.add(quad)
   const cases=[{name:'constant',ray:[0,0,-1600],poly:[.2,0,0]},
    {name:'affine',ray:[0,0,-1600],poly:[.2,.6,0]},
@@ -45,6 +45,11 @@ try{
    {name:'negative-source-clamp',ray:[0,0,-10000],poly:[.1,.7,0],clamp:true,allowReject:true},
    {name:'tiny-optical-depth',ray:[0,0,-.01],poly:[.1,0,.8]},
    {name:'long-descent-atlas-clamp',ray:[100000,-5000,-1000000],poly:[.1,.7,0],allowReject:true},
+   {name:'signed-difference',ray:[0,0,-1600],poly:[-.2,.3,0],signed:true},
+   {name:'negative-difference',ray:[0,0,-1600],poly:[-.1,0,0],signed:true},
+   {name:'negative-difference-weight',ray:[0,0,-1600],poly:[-.2,.3,0],signed:true,weight:-.05},
+   {name:'exact-zero-difference',ray:[0,0,-1600],poly:[-.1,0,0],signed:true,weight:-.1},
+   {name:'signed-as-physical',ray:[0,0,-1600],poly:[-.1,0,0],physicalNegative:true},
    {name:'budget-exhaustion',ray:[0,0,-1600],poly:[.1,0,.8],strict:true},
    {name:'invalid-enclosure',ray:[0,0,-1600],poly:[.1,0,.8],invalid:true}]
   const rows=[]
@@ -54,14 +59,14 @@ try{
    material.uniforms.uRayFromClip.value.multiplyMatrices(camera.matrixWorld,camera.projectionMatrixInverse)
    const source=Array.from({length:25},(_,i)=>[0,1,2].map(ch=>Math.fround(c.clamp?Math.sin(i*.65+ch):c.nonmonotone?1+Math.sin(i*.8+ch)*.9:.7+ch*.2+i*.03)))
    for(let i=0;i<25;i++)nodes.image.data.set([...source[i],1],i*4);nodes.needsUpdate=true
-   coefficients.fromArray(c.poly);material.uniforms.uInvalid.value=!!c.invalid;material.uniforms.bsRelative.value=c.strict?1e-10:1e-4;material.uniforms.bsAbsolute.value.setScalar(c.strict?1e-14:1e-8)
+   coefficients.fromArray(c.poly.map(Math.fround));material.uniforms.bsDomain.value.set(c.signed?-1:0,1);material.uniforms.bsWeight.value=c.signed?(c.weight??.05):.4;material.uniforms.uInvalid.value=!!c.invalid;material.uniforms.bsRelative.value=c.strict?1e-10:1e-4;material.uniforms.bsAbsolute.value.setScalar(c.strict?1e-14:1e-8)
    r.setRenderTarget(output);r.render(quadScene,quadCamera)
    const data=Array.from({length:4},()=>new Float32Array(4));for(let i=0;i<4;i++)r.readRenderTargetPixels(output,0,0,1,1,data[i],0,i)
-   const end=new T.Vector3().fromArray(data[2]),path={lengthM:end.length(),riseM:end.y,eyeHeightM:0,atlasAltitudeM:120,airPerM:material.uniforms.bsAir.value.toArray().map(Math.fround),hazePerM:material.uniforms.bsHaze.value.toArray().map(Math.fround),sourceNodes:source,throughAtEye:Math.fround(.4),transmissionBounds:range,transmissionAt:t=>coefficients.x+coefficients.y*t+coefficients.z*t*t,transmissionDerivativeBounds:(a,b)=>{const d=[coefficients.y+2*coefficients.z*a,coefficients.y+2*coefficients.z*b];return [Math.min(...d),Math.max(...d)]}}
+   const end=new T.Vector3().fromArray(data[2]),path={lengthM:end.length(),riseM:end.y,eyeHeightM:0,atlasAltitudeM:120,airPerM:material.uniforms.bsAir.value.toArray().map(Math.fround),hazePerM:material.uniforms.bsHaze.value.toArray().map(Math.fround),sourceNodes:source,throughAtEye:Math.fround(material.uniforms.bsWeight.value),transmissionBounds:range,transmissionAt:t=>coefficients.x+coefficients.y*t+coefficients.z*t*t,transmissionDerivativeBounds:(a,b)=>{const d=[coefficients.y+2*coefficients.z*a,coefficients.y+2*coefficients.z*b];return [Math.min(...d),Math.max(...d)]}}
    const converged=data[0][3]===1
    if(!converged){check(data[0].slice(0,3).every(v=>v===0)&&data[1].slice(0,3).every(v=>v>=1e29),'Rejected partial integral leaked');check(data[3][3]>=1,'Missing rejection reason')}
    let error=[],reference
-   if(!c.invalid&&!c.strict){
+   if(!c.invalid&&!c.strict&&!c.physicalNegative){
     const n=131072;reference=[0,0,0];let previous=[0,0,0]
     for(let i=1;i<=n;i++){const next=cumulativeScattering(path,i/n),t=path.transmissionAt((i-.5)/n)-path.throughAtEye;for(let ch=0;ch<3;ch++)reference[ch]+=t*(next[ch]-previous[ch]);previous=next}
     if(converged)error=reference.map((v,ch)=>Math.abs(v-data[0][ch]))
