@@ -11,7 +11,7 @@ try{
  await page.goto((process.env.PROFILE_ORIGIN||'http://127.0.0.1:5173')+'/cloud-field-bounds-harness')
  const result=await page.evaluate(async({benchmark})=>{
   const T=await import('/scripts/perf/render-test-three.mjs')
-  const {CloudFieldBounds,CLOUD_BOUNDS_QUERY,CLOUD_BOUNDS_TIGHTEN}=await import('/src/render3d/CloudFieldBounds.ts')
+  const {CloudFieldBounds,CLOUD_BOUNDS_QUERY,CLOUD_BOUNDS_TIGHTEN,decodeCloudBounds}=await import('/src/render3d/CloudFieldBounds.ts')
   const renderer=new T.WebGLRenderer(),gl=renderer.getContext(),bounds=new CloudFieldBounds()
   const debug=gl.getExtension('WEBGL_debug_renderer_info')
   const gpu=debug&&gl.getParameter(debug.UNMASKED_RENDERER_WEBGL)
@@ -42,17 +42,26 @@ try{
   for(let level=0;level<8;level++){
    const size=128>>level,offset=256-(256>>level),array=arrays[level&1]
    for(let y=0;y<size;y++)for(let x=0;x<size;x++){
-    const expected=[[Infinity,-Infinity],[Infinity,-Infinity],[Infinity,-Infinity]]
+    const expected=[[Infinity,-Infinity],[Infinity,-Infinity],[Infinity,-Infinity]];const regularity=[0,0,0]
     for(let cy=y*(1<<level);cy<(y+1)*(1<<level);cy++)for(let cx=x*(1<<level);cx<(x+1)*(1<<level);cx++){
+     const value=(x,y)=>grid[Math.max(0,Math.min(96,y))*97+Math.max(0,Math.min(96,x))]
+     const ix=Math.min(96,cx),iy=Math.min(96,cy),jx=Math.min(96,cx+1),jy=Math.min(96,cy+1)
+     regularity[0]=Math.max(regularity[0],Math.abs(value(jx,jy)-value(jx,iy)-value(ix,jy)+value(ix,iy)))
+     for(const x of [ix,jx])for(const y of [iy,jy]){
+      regularity[1]=Math.max(regularity[1],Math.abs(value(x+1,y)-2*value(x,y)+value(x-1,y)))
+      regularity[2]=Math.max(regularity[2],Math.abs(value(x,y+1)-2*value(x,y)+value(x,y-1)))
+     }
      const c=cell(cx,cy);for(let k=0;k<3;k++){expected[k][0]=Math.min(expected[k][0],c[k][0]);expected[k][1]=Math.max(expected[k][1],c[k][1])}
     }
     const index=((y*256)+offset+x)*4
-    check(array[index+3]===0,'finite grid marked invalid')
+    check(decodeCloudBounds(array.subarray(index,index+4)).valid,'finite grid marked invalid')
     for(let k=0;k<3;k++){
      const actual=unpack(array[index+k]),want=expected[k]
      check(actual[0]<=want[0]&&actual[1]>=want[1],JSON.stringify({level,x,y,k,actual,want}))
      maxSlack=Math.max(maxSlack,want[0]-actual[0],actual[1]-want[1])
     }
+    const decoded=decodeCloudBounds(array.subarray(index,index+4))
+    check(decoded.mixed>=regularity[0]&&decoded.jump[0]>=regularity[1]&&decoded.jump[1]>=regularity[2],JSON.stringify({level,x,y,decoded,regularity}))
     nodes++
    }
   }
@@ -199,7 +208,7 @@ try{
    grid[0]=bad;cloud.needsUpdate=true;bounds.update(renderer,cloud)
    for(let level=0;level<8;level++){
     const out=new Uint32Array(4);renderer.readRenderTargetPixels(bounds.targets[level&1],256-(256>>level),0,1,1,out)
-    check(out[3]===1,'invalid source lost at level '+level)
+    check(!decodeCloudBounds(out).valid,'invalid source lost at level '+level)
    }
   }
   check(gl.getError()===gl.NO_ERROR,'WebGL error')

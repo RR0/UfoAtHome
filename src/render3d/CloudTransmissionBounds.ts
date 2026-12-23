@@ -24,7 +24,7 @@ CloudTransmissionRange cloudTransmissionBundleBounds(vec3 rayLo,vec3 rayHi,float
   result.valid=a>=0.&&a<=b&&b<=1.&&cloudBoundsProjection.z>0.&&cloudBoundsThrough>=0.&&cloudBoundsThrough<=1.
     &&all(lessThanEqual(rayLo,rayHi))&&!any(isnan(rayLo))&&!any(isinf(rayLo))&&!any(isnan(rayHi))&&!any(isinf(rayHi))
     &&!any(isnan(cloudBoundsEye))&&!any(isinf(cloudBoundsEye))&&!any(isnan(cloudBoundsMapEye))&&!any(isinf(cloudBoundsMapEye))
-    &&!any(isnan(cloudBoundsProjection))&&!any(isinf(cloudBoundsProjection))&&cloudBoundsNode(ivec2(0),7).w==0u;
+    &&!any(isnan(cloudBoundsProjection))&&!any(isinf(cloudBoundsProjection))&&boundsMetadataValid(cloudBoundsNode(ivec2(0),7).w);
   if(!result.valid)return result;
   vec3 eye=cloudBoundsEye-cloudBoundsMapEye;
   vec2 py0=rayLo.y*cloudBoundsProjection.xy,py1=rayHi.y*cloudBoundsProjection.xy;

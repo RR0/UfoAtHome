@@ -9,7 +9,7 @@ try{
  page.on('console',m=>{if(m.type()==='error'||m.text().includes('GL_INVALID')){errors.push(m.text());console.error(m.text())}})
  await page.route('**/atmosphere-tile-physical-harness',r=>r.fulfill({contentType:'text/html',body:'<body></body>'}))
  await page.goto((process.env.PROFILE_ORIGIN||'http://127.0.0.1:5173')+'/atmosphere-tile-physical-harness')
- const result=await page.evaluate(async()=>{
+ const result=await page.evaluate(async({variation,globalRegularity})=>{
   await import('/@vite/env')
   const T=await import('/scripts/perf/render-test-three.mjs')
   const {SceneRenderer}=await import('/src/render3d/SceneRenderer.ts')
@@ -18,7 +18,7 @@ try{
   const {AtmosphereProfile}=await import('/src/engine/atmosphere/AtmosphereProfile.ts')
   const {LayeredCloudSystem}=await import('/src/render3d/LayeredCloudSystem.ts')
   const {DEFAULT_WEATHER}=await import('/src/engine/model/Weather.ts')
-  const {CloudFieldBounds}=await import('/src/render3d/CloudFieldBounds.ts')
+  const {CloudFieldBounds,decodeCloudBounds}=await import('/src/render3d/CloudFieldBounds.ts')
   const {AtmosphereTileBounds}=await import('/scripts/perf/atmosphere-tile-bounds.ts')
   const {BoundedAtmosphereReference}=await import('/scripts/perf/bounded-atmosphere-reference.ts')
   const trial=await import('/scripts/perf/atmosphere-history-volume.ts'),original=await import('/src/render3d/AerialVolume.ts')
@@ -55,6 +55,7 @@ try{
   const copy=new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{depthMap:{value:target.depthTexture},inverse:{value:camera.projectionMatrixInverse}},vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`uniform sampler2D depthMap;uniform mat4 inverse;void main(){int x=740+10*int(gl_FragCoord.x);float d=texelFetch(depthMap,ivec2(x,422),0).r;vec4 p=inverse*vec4((vec2(x,422)+.5)/vec2(1500.,844.)*2.-1.,d,1.);gl_FragColor=vec4(p.xyz/p.w,d);}`})
   const quad=new T.Mesh(new T.PlaneGeometry(2,2),copy);copyScene.add(quad);renderer.setRenderTarget(copyTarget);renderer.render(copyScene,copyCamera)
   const rays=new Float32Array(12);renderer.readRenderTargetPixels(copyTarget,0,0,3,1,rays)
+  const boxes=tiles.rays.textures.map((_,index)=>{const a=new Float32Array(tiles.rays.width*tiles.rays.height*4);renderer.readRenderTargetPixels(tiles.rays,0,0,tiles.rays.width,tiles.rays.height,a,0,index);return a})
   const rows=[],history=[];let previousThrough
   for(const north of [0,400,800]){
    const through=Math.fround(prepare(north)),cf=host.scene.fog.color
@@ -62,6 +63,8 @@ try{
    previousThrough=through
    hierarchy.update(renderer,cf.cloudMap);tiles.field(renderer,hierarchy,cf.cloudMap,camera.position,cf.eye,cf.projection,through)
    const shared=new Float32Array(tiles.transmission.width*tiles.transmission.height*4);renderer.readRenderTargetPixels(tiles.transmission,0,0,tiles.transmission.width,tiles.transmission.height,shared)
+   const rootWords=new Uint32Array(4);renderer.readRenderTargetPixels(hierarchy.targets[1],254,0,1,1,rootWords)
+   const root=decodeCloudBounds(rootWords);check(root.valid,'Invalid GPU regularity metadata')
    const reference=new BoundedAtmosphereReference(renderer,cf.cloudMap)
    for(let i=0;i<3;i++){
     const end=new T.Vector3().fromArray(rays,i*4),tx=Math.floor((740+10*i)/8),ty=Math.floor(422/8)
@@ -71,7 +74,22 @@ try{
      return [lo,hi]
     }
     const accuracy={absolute:[5e-9,5e-9,5e-9],relative:5e-5,maxIntervals:16384}
-    const result=reference.integrate(end,camera.position,cf.eye,cf.projection,volume,1,through,rAir,rHaze,accuracy,{transmissionBounds:(a,b)=>enclose(a,b,0),transmissionDerivativeBounds:(a,b)=>enclose(a,b,2)})
+    const factory=field=>{
+     const k=(ty*tiles.rays.width+tx)*4,lower={x:boxes[0][k],y:boxes[0][k+1],z:boxes[0][k+2]},upper={x:boxes[1][k],y:boxes[1][k+1],z:boxes[1][k+2]}
+     const domain=Number.MAX_VALUE
+     const global=globalRegularity==='gpu'?{...root,from:0,to:1,lower:{x:-domain,y:-domain,z:-domain},upper:{x:domain,y:domain,z:domain}}:globalRegularity?field.globalRegularityBounds():undefined
+     if(globalRegularity==='gpu'&&i===1){const expected=field.globalRegularityBounds();check(root.gradient.every((v,c)=>v>=expected.gradient[c])&&root.mixed>=expected.mixed&&root.jump.every((v,c)=>v>=expected.jump[c]),'GPU regularity narrowed the source bounds')}
+     const cache=global?[]:Array.from({length:32},(_,j)=>field.regularityBounds(j/32,(j+1)/32,lower,upper))
+     const metadata=(a,b)=>{
+      if(global)return global
+      const entries=cache.slice(Math.max(0,Math.ceil(a*32)-1),Math.min(31,Math.floor(b*32))+1)
+      return {from:entries[0].from,to:entries.at(-1).to,lower,upper,
+       gradient:[Math.max(...entries.map(m=>m.gradient[0])),Math.max(...entries.map(m=>m.gradient[1]))],mixed:Math.max(...entries.map(m=>m.mixed)),
+       jump:[Math.max(...entries.map(m=>m.jump[0])),Math.max(...entries.map(m=>m.jump[1]))],raw:[Math.min(...entries.map(m=>m.raw[0])),Math.max(...entries.map(m=>m.raw[1]))]}
+     }
+     return {transmissionBounds:(a,b)=>enclose(a,b,0),transmissionDerivativeBounds:(a,b)=>enclose(a,b,2),transmissionDerivativeVariationBound:(a,b)=>field.derivativeVariationBound(a,b,metadata(a,b))}
+    }
+    const result=reference.integrate(end,camera.position,cf.eye,cf.projection,volume,1,through,rAir,rHaze,accuracy,variation?factory:{transmissionBounds:(a,b)=>enclose(a,b,0),transmissionDerivativeBounds:(a,b)=>enclose(a,b,2)})
     check(result.quadratureError.every((v,c)=>v<=result.errorBound[c]+result.denseReference.difference[c]*2),JSON.stringify({north,i,result}))
     if(north===0)history[i]=result.denseReference.value.map(Math.fround)
     const literal=history[i],certified=literal.every((v,c)=>Math.abs(v-result.value[c])+result.errorBound[c]<=result.tolerance[c]*2)
@@ -86,8 +104,8 @@ try{
   check(gl.getError()===gl.NO_ERROR,'WebGL error')
   const depthType=target.depthTexture.type,samples=target.samples
   hierarchy.dispose();tiles.dispose();target.dispose();copyTarget.dispose();copy.dispose();quad.geometry.dispose();card.material.dispose();card.geometry.dispose();host.dispose()
-  return {depthType,samples,rows}
- })
+  return {variation,globalRegularity,depthType,samples,rows}
+ },{variation:process.env.LOCAL_VARIATION!=='0',globalRegularity:process.env.GLOBAL_REGULARITY||''})
  assert.deepEqual(errors,[])
  console.log(JSON.stringify({...result,errors}))
 }finally{await browser.close()}

@@ -90,3 +90,46 @@ describe("cloud transmission enclosures", () => {
     expect(() => field.bounds(.8, .2)).toThrow("interval")
   })
 })
+
+it("bounds derivative variation using shared curvature and seam jumps",()=>{
+  const data=Array.from({length:49},(_,i)=>((i*13+7)%29)/28)
+  for(const ray of [{x:4000,y:1200,z:-1600},{x:-8000,y:-300,z:2000},{x:1600,y:0,z:1600},{x:0,y:1200,z:0}]){
+    const field=new CloudTransmissionBounds(grid(data,{eye:{x:-400,y:20,z:30},projection:{x:.4,y:-.2,z:700}}),ray)
+    const metadata=field.regularityBounds(0,1)
+    for(const [a,b] of [[0,1],[.02,.12],[.3,.7],[.8,.95]]){
+      const bound=field.derivativeVariationBound(a,b,metadata)
+      let previous=0,variation=0
+      for(let i=0;i<2048;i++){
+        const t=a+(b-a)*(i+.5)/2048,d=field.derivativeBounds(t,t),slope=(d[0]+d[1])/2
+        if(i)variation+=Math.abs(slope-previous)
+        previous=slope
+      }
+      expect(variation).toBeLessThanOrEqual(bound+1e-8)
+    }
+  }
+})
+
+it("shrinks local derivative variation without shrinking the shared metadata domain",()=>{
+  const ray={x:100,y:0,z:80},field=new CloudTransmissionBounds(grid(Array.from({length:49},(_,i)=>((i*13+7)%29)/28)),ray)
+  const metadata=field.regularityBounds(0,1,{x:80,y:0,z:60},{x:120,y:0,z:100})
+  const wide=field.derivativeVariationBound(.321,.322,metadata),fine=field.derivativeVariationBound(.321,.3211,metadata)
+  expect(fine).toBeLessThan(wide*.101)
+  expect(()=>field.derivativeVariationBound(0,1,{...metadata,from:.2})).toThrow("regularity")
+  expect(()=>field.derivativeVariationBound(0,1,{...metadata,upper:{x:99,y:0,z:100}})).toThrow("regularity")
+})
+
+it("retains the normal-gradient jump at a bilinear seam in an arbitrarily short interval",()=>{
+  const field=new CloudTransmissionBounds(grid([0,1,0,0,1,0,0,1,0],{eye:{x:-180,y:0,z:0}}),{x:360,y:0,z:0})
+  const a=.5-1e-6,b=.5+1e-6
+  const left=field.derivativeBounds(a,a)[0],right=field.derivativeBounds(b,b)[0]
+  expect(Math.abs(right-left)).toBeGreaterThan(1.59)
+  expect(field.derivativeVariationBound(a,b,field.globalRegularityBounds())).toBeGreaterThanOrEqual(Math.abs(right-left))
+})
+
+it("retains a fade derivative jump where height overtakes the warped map edge",()=>{
+  const field=new CloudTransmissionBounds(grid(Array(9).fill(.25),{eye:{x:1800,y:800,z:0}}),{x:-576,y:200,z:0})
+  const crossing=1152/(1098+Math.sqrt(1098**2+4*54*576)),a=crossing-1e-6,b=crossing+1e-6
+  const left=field.derivativeBounds(a,a)[0],right=field.derivativeBounds(b,b)[0]
+  expect(Math.abs(right-left)).toBeGreaterThan(.4)
+  expect(field.derivativeVariationBound(a,b,field.globalRegularityBounds())).toBeGreaterThanOrEqual(Math.abs(right-left))
+})

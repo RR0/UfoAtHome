@@ -6,6 +6,8 @@ import type { Rgb } from "../../src/engine/atmosphere/AerialPerspective.js"
 import { aerialWidth } from "../../src/render3d/AerialVolume.js"
 import { aerialSampling, coherentAerialSampling } from "./atmosphere-history-volume.js"
 
+type SharedBounds=Pick<ScatteringPath,"transmissionBounds"|"transmissionDerivativeBounds"|"transmissionDerivativeVariationBound">
+
 /** Diagnostic readbacks only. The caller must not install this CPU reference in playback. */
 export class BoundedAtmosphereReference {
   private readonly scene = new Scene()
@@ -47,7 +49,7 @@ export class BoundedAtmosphereReference {
   integrate(end:Vector3,eye:Vector3,mapEye:Vector3,projection:Vector3,volume:{texture:Texture,scale:number,altitudeM:number},source:number,through:number,air:Vector3,haze:Vector3,
     accuracy:ScatteringAccuracy={absolute:[1e-8,1e-8,1e-8],relative:1e-4,maxIntervals:16384},
     // Shared callbacks must enclose the same immutable field and shader-uniform snapshot.
-    shared?:Pick<ScatteringPath,"transmissionBounds"|"transmissionDerivativeBounds">){
+    shared?:SharedBounds|((field:CloudTransmissionBounds)=>SharedBounds)){
     const u=this.nodes.uniforms
     u.uEnd.value.copy(end);u.uSource.value=source
     u.fogColor.value={volume:volume.texture,scale:volume.scale,replaced:new Vector4(0,0,0,volume.altitudeM)}
@@ -56,11 +58,13 @@ export class BoundedAtmosphereReference {
     this.read(this.nodeTarget,data)
     const sourceNodes:Rgb[]=Array.from({length:this.nodeTarget.width},(_,i)=>[data[i*4],data[i*4+1],data[i*4+2]])
     const field=new CloudTransmissionBounds({values:this.values,size:CLOUD_FIELD_SIZE,eye,mapEye,projection,throughAtEye:through},end)
+    const metadataStarted=performance.now(),sharedBounds=typeof shared==="function"?shared(field):shared
+    const metadataMs=performance.now()-metadataStarted
     const started=performance.now()
     const result=boundedScattering({lengthM:end.length(),riseM:end.y,eyeHeightM:eye.y,atlasAltitudeM:volume.altitudeM,
       airPerM:air.toArray().map(Math.fround) as Rgb,hazePerM:haze.toArray().map(Math.fround) as Rgb,
-      sourceNodes,throughAtEye:through,transmissionBounds:shared?.transmissionBounds??((a,b)=>field.bounds(a,b)),transmissionAt:t=>field.at(t),transmissionDerivativeBounds:shared?.transmissionDerivativeBounds??((a,b)=>field.derivativeBounds(a,b))},accuracy)
-    const boundsStats={fieldQueries:field.stats.queries,fieldInterpolations:field.stats.interpolations,cpuMs:performance.now()-started}
+      sourceNodes,throughAtEye:through,transmissionBounds:sharedBounds?.transmissionBounds??((a,b)=>field.bounds(a,b)),transmissionAt:t=>field.at(t),transmissionDerivativeBounds:sharedBounds?.transmissionDerivativeBounds??((a,b)=>field.derivativeBounds(a,b)),transmissionDerivativeVariationBound:sharedBounds?.transmissionDerivativeVariationBound},accuracy)
+    const boundsStats={metadataMs,fieldQueries:field.stats.queries,fieldInterpolations:field.stats.interpolations,cpuMs:performance.now()-started}
     // Independent midpoint Stieltjes sums. They share the specified interpolation model,
     // not the adaptive subdivision, interval extrema or variation-bound calculation.
     const n=131072,length=end.length(),extent=Math.max(length/65536,-end.y/volume.altitudeM)

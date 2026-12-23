@@ -3739,3 +3739,100 @@ The new shader-uniform/function names are absent from its assets, consistent
 with the inspected import graph: no additional production draw, target or cold
 shader compilation is installed. This is not a measurement of a completed
 integrated feature; full visual/compositing and whole-scene cadence gates remain.
+
+### Local tightening from curvature and derivative jumps
+
+The shared-bin precision floor is now addressed in the numerical reference by
+bounding variation of the transmission derivative. A cell of the bilinear field
+has a mixed coefficient D, gradient magnitudes Gx/Gz and normal-gradient jumps
+Jx/Jz at its boundaries. Along warped grid coordinates X/Z, the smooth part obeys
+
+```
+|R''| <= Gx |X''| + Gz |Z''| + 2 D |X' Z'|.
+```
+
+Crossed grid seams contribute their gradient-jump bounds times coordinate speed.
+The smoothstep fade adds product/chain-rule terms. Changes of its active maximum
+also need derivative jumps: the two absolute warped coordinates intersect at
+most twice, and each intersects the linear height at most four times (the
+inverse warp is quadratic in height). Counting ten possible switches bounds
+these jumps; coincident functions introduce no extra jump. No continuity of the
+bilinear gradient or fade maximum is assumed.
+
+If V encloses variation(T') on [a,b], then the derivative range is contained in
+`secant ± V`, where secant is `(T(b)-T(a))/(b-a)`. Intersecting this with the
+cached derivative interval restores local tightening as the interval shrinks.
+Endpoint cones and a chord-deviation bound also tighten the cached value range.
+The original componentwise error tolerance is unchanged. This is a real-
+arithmetic model bound, with numerical allowances, not a proof of universal
+GPU floating-point behavior or hardware texture-filter continuity.
+
+The physical fixture gives the following adaptive interval counts at the same
+accuracy and original Float32 depth / 4× MSAA. Each range covers three pixels:
+
+| Cloud north, m | Shared bounds without tightening | CPU tile regularity | Global regularity produced on GPU |
+| --- | ---: | ---: | ---: |
+| 0 | 1930–1939 | 93 | 157–169 |
+| 400 | 5140–5808 | 97–100 | 122–138 |
+| 800 | 2606–2641 | 65–68 | 73–84 |
+
+The local reference still uses 66 / 66 / 59 intervals at the centre pixel.
+All nine tightened enclosures contain the independent dense reference. The three
+initial Float32 histories are accepted and the six histories from a preceding
+cloud position are rejected, including the 400→800 m move that preserves both
+geometry and observer transmission. A control run with `LOCAL_VARIATION=0`
+reproduces the large interval counts, rather than comparing different tolerances.
+
+Global regularity avoids a new per-camera metadata atlas. The GPU hierarchy now
+uses the former flag word for three positive e5m5 upper bounds (mixed coefficient
+and two normal-gradient jumps), plus its invalid-source flag. Rounding is directed
+upward; parent nodes select maxima of the integer codes. The existing two
+RGBA32UI targets remain exactly 1 MiB. No new texture or readback is installed in
+playback. All 21845 nodes are checked against independent source-cell curvature
+and jump calculations, in addition to the prior value/gradient checks. The
+physical diagnostic decodes the actual GPU root and verifies that it contains
+the CPU source-grid bounds before using it. Its readbacks and solve remain
+strictly diagnostic.
+
+A paired synthetic hierarchy-build check against `1fae31f1`, with the same map,
+Chrome 161 and M3 Pro, measured baseline/new median GPU milliseconds of
+0.23675/0.23575 and, in reversed order, 0.24221/0.24263. Corresponding p95 values
+were 0.26363/0.26225 and 0.28025/0.31042. CPU submission medians alternated
+0.1/0.2 ms and 0.2/0.1 ms at the timer's available precision. These samples do
+not show a significant producer cost increase. They exclude cold compilation.
+The complete shared hierarchy/box/bin precomputation measured 1.936 ms median,
+2.561 ms p95, with the same 11889408 allocated bytes as before. No page or GL
+error was recorded. These remain microbenchmarks, not whole-scene FPS evidence.
+
+Reproduce the numerical comparison using the browser environment above:
+
+```sh
+LOCAL_VARIATION=0 node scripts/perf/atmosphere-tile-physical.mjs
+node scripts/perf/atmosphere-tile-physical.mjs
+GLOBAL_REGULARITY=gpu node scripts/perf/atmosphere-tile-physical.mjs
+```
+
+`cloud-bound-build.mjs` compares the current hierarchy with a baseline source
+root (`BOUNDS_BASE_ROOT`, default `/perf-out/regularity-base/src`). That snapshot
+contains `render3d/CloudFieldBounds.ts` and `engine/atmosphere/CloudField.ts` from
+`1fae31f1`; it is measurement data, not a second production implementation.
+
+This removes a major reference-solver precision problem. It does not yet reduce
+production recalculations: the local variation consumer and adaptive integration
+still run on the CPU only in the fixture. The engine does not import these
+helpers. Also, completing a fresh absolute integral merely to certify a cached
+literal would not save that integration work. The next consumer must avoid it,
+for example by bounding a change from a previously certified path or sharing a
+certified current integral. Per-material composition, a composed-output error
+budget, cold-start and whole-scene performance/quality gates remain open.
+
+Validation: 49 targeted tests pass, including analytic affine/quadratic and
+piecewise-affine integrals, isolated grid and fade-maximum derivative jumps,
+local tightening with fixed shared metadata, metadata-domain rejection, and the
+existing fog/depth/extinction/point-layer tests. The explicit TypeScript project
+including diagnostic modules passes. `npm run build` passes (9.06 s Vite stage,
+existing bundler warnings). The complete unit suite was not repeated for this
+inactive diagnostic checkpoint.
+The original 33-case GPU history/reference harness and its per-target isolation
+checks also pass after the format change. The new helper names remain absent
+from the default build assets; no production quality/FPS improvement is claimed.

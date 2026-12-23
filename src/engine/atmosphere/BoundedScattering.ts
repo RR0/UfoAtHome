@@ -24,6 +24,9 @@ export interface ScatteringPath {
    * Supply this together with transmissionAt. It is not valid for a discontinuous field. */
   transmissionDerivativeBounds?(a:number,b:number):readonly [number,number]
   transmissionAt?(at:number):number
+  /** Optional bound on total variation of T' in physical ray fraction, including
+   * derivative jumps. This tightens a shared derivative interval using its secant. */
+  transmissionDerivativeVariationBound?(a:number,b:number):number
 }
 
 export interface ScatteringAccuracy {
@@ -87,6 +90,7 @@ export function boundedScattering(path: ScatteringPath, accuracy: ScatteringAccu
     || !Number.isFinite(accuracy.relative) || accuracy.relative < 0
     || !accuracy.absolute.every(x => Number.isFinite(x) && x >= 0)
     || !!path.transmissionAt !== !!path.transmissionDerivativeBounds
+    || !!path.transmissionDerivativeVariationBound&&!path.transmissionAt
     || !Number.isSafeInteger(accuracy.maxIntervals) || accuracy.maxIntervals < 1) throw Error("Invalid bounded scattering inputs")
   const extent = Math.max(path.lengthM / 65536, -path.riseM / path.atlasAltitudeM)
   let evaluations = 0
@@ -108,7 +112,7 @@ export function boundedScattering(path: ScatteringPath, accuracy: ScatteringAccu
   const endpoint = point(1), tolerance = rgb(c => accuracy.absolute[c] + accuracy.relative * endpoint.cumulative[c])
   if(!tolerance.every(Number.isFinite))throw Error("Scattering accuracy exceeds the numerical domain")
   const interval = (left: Point, right: Point): Interval => {
-    const [lo, hi] = path.transmissionBounds(left.at, right.at)
+    let [lo, hi] = path.transmissionBounds(left.at, right.at)
     if (![lo, hi].every(Number.isFinite) || lo < 0 || hi > 1 || lo > hi) throw Error("Invalid cloud transmission enclosure")
     const middle = (lo + hi) / 2 - sourceWeight
     const value = rgb(c => middle * (right.cumulative[c] - left.cumulative[c]))
@@ -121,8 +125,26 @@ export function boundedScattering(path: ScatteringPath, accuracy: ScatteringAccu
       // transmission with C'(u); a derivative enclosure bounds its trapezoidal mean.
       // This remains valid across Lipschitz grid/fade kinks, without a smoothness guess.
       const ta=path.transmissionAt(left.at),tb=path.transmissionAt(right.at)
-      const slope=path.transmissionDerivativeBounds(left.at,right.at)
+      let slope=path.transmissionDerivativeBounds(left.at,right.at)
       if(![ta,tb,...slope].every(Number.isFinite)||ta<0||ta>1||tb<0||tb>1||slope[0]>slope[1])throw Error("Invalid cloud derivative enclosure")
+      if(path.transmissionDerivativeVariationBound){
+        const variation=path.transmissionDerivativeVariationBound(left.at,right.at),h=right.at-left.at
+        if(!(variation>=0))throw Error("Invalid derivative variation enclosure")
+        const secant=(tb-ta)/h,roundoff=64*Number.EPSILON*(1+Math.max(Math.abs(ta),Math.abs(tb))),pad=roundoff/h+64*Number.EPSILON*(1+Math.abs(secant)+variation)
+        const tightened:Range=[Math.max(slope[0],secant-variation-pad),Math.min(slope[1],secant+variation+pad)]
+        if(tightened[0]>tightened[1])throw Error("Inconsistent derivative variation enclosure")
+        slope=tightened
+        // The chord deviation of a Lipschitz function with derivative range D
+        // is at most h*width(D)/4. Also enclose it by integrating from either end.
+        const bulge=h*(slope[1]-slope[0])/4
+        lo=Math.max(lo,Math.min(ta,tb)-bulge-roundoff,ta+Math.min(0,slope[0]*h)-roundoff,tb+Math.min(0,-slope[1]*h)-roundoff)
+        hi=Math.min(hi,Math.max(ta,tb)+bulge+roundoff,ta+Math.max(0,slope[1]*h)+roundoff,tb+Math.max(0,-slope[0]*h)+roundoff)
+        if(lo>hi)throw Error("Inconsistent transmission variation enclosure")
+        for(let c=0;c<3;c++){
+          value[c]=((lo+hi)/2-sourceWeight)*(right.cumulative[c]-left.cumulative[c])
+          error[c]=(hi-lo)/2*(Math.max(left.source[c],right.source[c])*Math.max(0,right.loss[c]-left.loss[c])+Math.max(left.loss[c],right.loss[c])*Math.abs(right.source[c]-left.source[c]))
+        }
+      }
       const du=right.parameter-left.parameter
       const derivative=(u:number)=>{const d=u*u+(1-u)*(1-u);return 2*u*(1-u)/(d*d*extent)}
       const da=derivative(left.parameter),db=derivative(right.parameter)

@@ -28,6 +28,16 @@ uint boundsHalfUp(float v){
 }
 uint boundsPack(vec2 v){return boundsHalfDown(v.x)|(boundsHalfUp(v.y)<<16u);}
 vec2 boundsUnpack(uint v){return vec2(boundsHalf(v&65535u),boundsHalf(v>>16u));}
+// Three positive e5m5 upper bounds and one invalid flag occupy the former flag word.
+uint boundsCurveCode(float v){return min(1023u,(boundsHalfUp(v)+31u)>>5u);}
+uint boundsMetadata(vec3 v,uint invalid){return boundsCurveCode(v.x)|(boundsCurveCode(v.y)<<10u)|(boundsCurveCode(v.z)<<20u)|(invalid<<30u);}
+bool boundsMetadataValid(uint v){return (v&1073741824u)==0u;}
+vec3 boundsMetadataUnpack(uint v){return vec3(boundsHalf((v&1023u)<<5u),boundsHalf(((v>>10u)&1023u)<<5u),boundsHalf(((v>>20u)&1023u)<<5u));}
+uint boundsMetadataUnion(uvec4 v){
+  uvec4 a=v&1023u,b=(v>>10u)&1023u,c=(v>>20u)&1023u;
+  return max(max(a.x,a.y),max(a.z,a.w))|(max(max(b.x,b.y),max(b.z,b.w))<<10u)
+    |(max(max(c.x,c.y),max(c.z,c.w))<<20u)|((v.x|v.y|v.z|v.w)&1073741824u);
+}
 `
 
 const side = 128, width = 256
@@ -38,7 +48,9 @@ uniform highp usampler2D uPrevious;
 uniform int uLevel,uDestination,uSource;
 layout(location=0)out highp uvec4 result;
 ${CLOUD_BOUNDS_PACKING}
-uvec4 packed(vec2 t,vec2 x,vec2 y,uint invalid){return uvec4(boundsPack(t),boundsPack(x),boundsPack(y),invalid);}
+uvec4 packed(vec2 t,vec2 x,vec2 y,uint metadata){return uvec4(boundsPack(t),boundsPack(x),boundsPack(y),metadata);}
+float field(ivec2 p){return texelFetch(uCloud,clamp(p,ivec2(0),ivec2(96)),0).r;}
+float jumpBound(float a,float b,float c){return a==b&&b==c?0.:abs(c-2.*b+a)+.000001;}
 void main(){
   ivec2 p=ivec2(gl_FragCoord.xy)-ivec2(uDestination,0);
   if(uLevel==0){
@@ -49,7 +61,12 @@ void main(){
     vec2 dx=vec2(min(v.y-v.x,v.w-v.z),max(v.y-v.x,v.w-v.z));
     vec2 dy=vec2(min(v.z-v.x,v.w-v.y),max(v.z-v.x,v.w-v.y));
     // Covers subtraction rounding even for Float32 input fields, not just native HalfFloat maps.
-    result=packed(t,dx+vec2(-1.,1.)*1.1920928955078125e-7,dy+vec2(-1.,1.)*1.1920928955078125e-7,invalid?1u:0u);
+    float mixed=v.x==v.y&&v.x==v.z&&v.x==v.w?0.:abs(v.w-v.y-v.z+v.x)+.000001;
+    float jx=max(max(jumpBound(field(a-ivec2(1,0)),v.x,v.y),jumpBound(field(ivec2(a.x-1,b.y)),v.z,v.w)),
+      max(jumpBound(v.x,v.y,field(ivec2(b.x+1,a.y))),jumpBound(v.z,v.w,field(b+ivec2(1,0)))));
+    float jy=max(max(jumpBound(field(a-ivec2(0,1)),v.x,v.z),jumpBound(field(ivec2(b.x,a.y-1)),v.y,v.w)),
+      max(jumpBound(v.x,v.z,field(ivec2(a.x,b.y+1))),jumpBound(v.y,v.w,field(b+ivec2(0,1)))));
+    result=packed(t,dx+vec2(-1.,1.)*1.1920928955078125e-7,dy+vec2(-1.,1.)*1.1920928955078125e-7,boundsMetadata(vec3(mixed,jx,jy),invalid?1u:0u));
   }else{
     ivec2 q=p*2+ivec2(uSource,0);
     uvec4 a=texelFetch(uPrevious,q,0),b=texelFetch(uPrevious,q+ivec2(1,0),0),c=texelFetch(uPrevious,q+ivec2(0,1),0),d=texelFetch(uPrevious,q+1,0);
@@ -58,7 +75,7 @@ void main(){
     vec2 y0=boundsUnpack(a.z),y1=boundsUnpack(b.z),y2=boundsUnpack(c.z),y3=boundsUnpack(d.z);
     result=packed(vec2(min(min(t0.x,t1.x),min(t2.x,t3.x)),max(max(t0.y,t1.y),max(t2.y,t3.y))),
       vec2(min(min(x0.x,x1.x),min(x2.x,x3.x)),max(max(x0.y,x1.y),max(x2.y,x3.y))),
-      vec2(min(min(y0.x,y1.x),min(y2.x,y3.x)),max(max(y0.y,y1.y),max(y2.y,y3.y))),a.w|b.w|c.w|d.w);
+      vec2(min(min(y0.x,y1.x),min(y2.x,y3.x)),max(max(y0.y,y1.y),max(y2.y,y3.y))),boundsMetadataUnion(uvec4(a.w,b.w,c.w,d.w)));
   }
 }`
 
@@ -134,7 +151,7 @@ CloudRawBounds cloudRawBounds(vec2 lower,vec2 upper){
     r.value=vec2(min(r.value.x,t.x),max(r.value.y,t.y));
     r.dx=vec2(min(r.dx.x,x.x),max(r.dx.y,x.y));
     r.dy=vec2(min(r.dy.x,y.x),max(r.dy.y,y.y));
-    r.valid=r.valid&&n[i].w==0u;
+    r.valid=r.valid&&boundsMetadataValid(n[i].w);
   }
   return r;
 }
@@ -163,3 +180,13 @@ CloudRawBounds cloudRawBoundsTight(highp sampler2D map,vec2 lower,vec2 upper){
   return r;
 }
 `
+
+/** Diagnostic decoder of one integer hierarchy node. Curvature fields are upward
+ * rounded bounds on the mixed grid coefficient and both normal-gradient jumps. */
+export function decodeCloudBounds(words:ArrayLike<number>){
+  const half=(h:number)=>{const e=h>>>10&31,m=h&1023;return (h&32768?-1:1)*(e===0?m*2**-24:(1+m/1024)*2**(e-15))}
+  const pair=(v:number):[number,number]=>[half(v&65535),half(v>>>16)]
+  const dx=pair(words[1]),dy=pair(words[2]),m=words[3]
+  return {raw:pair(words[0]),gradient:[Math.max(Math.abs(dx[0]),Math.abs(dx[1])),Math.max(Math.abs(dy[0]),Math.abs(dy[1]))] as const,
+    mixed:half((m&1023)<<5),jump:[half((m>>>10&1023)<<5),half((m>>>20&1023)<<5)] as const,valid:(m&1073741824)===0}
+}

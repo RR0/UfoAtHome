@@ -113,3 +113,27 @@ it("recovers finite optical columns when descending from a height whose initial 
     expect(Math.abs(meanDensity(height,-height,H)-expected)).toBeLessThan(1e-16)
   }
 })
+
+it("tightens shared derivative bounds using a local variation certificate at unchanged tolerance",()=>{
+  const p=path({transmissionBounds:()=>[0,1],transmissionAt:t=>.1+.7*t,transmissionDerivativeBounds:()=>[-2,2]})
+  const coarse=boundedScattering(p,{...accuracy,relative:1e-4})
+  const tight=boundedScattering({...p,transmissionDerivativeVariationBound:()=>0},{...accuracy,relative:1e-4})
+  const k=.8,loss=-Math.expm1(-k),moment=(loss-k*Math.exp(-k))/k
+  enclosed([.7,1.3,2].map(v=>v*((.1-.4)*loss+.7*moment)) as Rgb,tight)
+  expect(tight.tolerance).toEqual(coarse.tolerance)
+  expect(tight.intervals).toBeLessThan(coarse.intervals/5)
+  expect(()=>boundedScattering({...p,transmissionDerivativeVariationBound:()=>-1},accuracy)).toThrow("variation")
+})
+
+it("encloses a quadratic transmission using shared first-derivative and local variation bounds",()=>{
+  const k=.8,loss=-Math.expm1(-k),second=(2*loss-(k*k+2*k)*Math.exp(-k))/(k*k)
+  const result=boundedScattering(path({transmissionBounds:()=>[.1,.8],transmissionAt:t=>.1+.7*t*t,transmissionDerivativeBounds:()=>[0,1.4],transmissionDerivativeVariationBound:(a,b)=>1.4*(b-a)}),{...accuracy,relative:1e-4})
+  enclosed([.7,1.3,2].map(v=>v*((.1-.4)*loss+.7*second)) as Rgb,result)
+})
+
+it("encloses continuous transmission with a derivative jump instead of assuming smoothness",()=>{
+  const k=.8,loss=-Math.expm1(-k),jumpIntegral=(2*-Math.expm1(-k*.5)-loss)/k
+  const result=boundedScattering(path({transmissionBounds:()=>[.1,.45],transmissionAt:t=>.1+.7*Math.abs(t-.5),transmissionDerivativeBounds:()=>[-.7,.7],transmissionDerivativeVariationBound:(a,b)=>a<=.5&&b>=.5?1.4:0}),{...accuracy,relative:1e-4})
+  enclosed([.7,1.3,2].map(v=>v*(.05*loss-.7*jumpIntegral)) as Rgb,result)
+  expect(result.intervals).toBeLessThan(100)
+})
