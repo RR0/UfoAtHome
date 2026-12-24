@@ -5690,3 +5690,70 @@ ROOTS=/perf-out/road-prepare-before/src,/src node scripts/perf/road-preparation-
 Set `CHROME_PATH`, `PLAYWRIGHT_MODULE` and `PROFILE_ORIGIN` as for the other
 harnesses. The HDR harness is a state-isolation diagnostic, not a playback or
 startup benchmark. Run every GPU measurement separately from builds and tests.
+
+### Distinct GPU anchors connected to native material fog (diagnostic)
+
+The full-family verifier can now consume a window of distinct fresh GPU anchors,
+errors and reversed Float32 rays. It reconstructs the projected centre and its
+per-axis arithmetic allowance, adds the difference from the fresh integrator's
+rounded ray, and certifies the requested family. It no longer needs a CPU value
+or repeats one uniform ray for this path. Failed fresh anchors remain invalid.
+The output's diagnostic alpha channels carry outward family radii; the standalone
+API retains its original variation diagnostics and passes its existing controls.
+
+`BATCH_CERTIFICATE=1` joins that output to the actual `aerialCorrectionShader`
+material hook. GPU results are checked against the current fragment ray, current
+native signed-source endpoint budget and an additional Float32 composition reserve.
+The correction is composed inside material fog. The fixture supplies an explicit
+immutable-epoch flag; this is not a production epoch owner or temporal cache.
+A constant mean-airlight MeshBasic baseline isolates composition of the physical
+signed source. It is not a full recorded-scene rendering comparison.
+
+On Chrome161/M3 Pro, three physical cloud positions and two distances exercise
+32x1 distinct rays in a1500x844, four-sample source with reversed Float32 depth.
+At6400m all96 rays pass and are consumed by the native material. At1600m none
+pass, and rejected material RGB stays exactly native. Every canonical ray and
+all eight outward-box corners of four selected rays are checked independently:
+1152 RGB comparisons use65536/131072-step midpoint Stieltjes references. The
+accuracy stays5e-9 absolute plus5e-5 of each current endpoint; no budget is relaxed.
+The requested projected-centre radius is1cm per axis, expanded by the actual
+projection/fresh-ray allowances, not by an observed smaller rounding error.
+
+Fifty-four corrupted anchors reject locally across the six field/distance
+windows: failed integration, NaN radiance/error, negative error, zero/subnormal/
+out-of-range depth, and NaN/infinite rays. Thirty malformed projection/attachment
+inputs also reject. Valid neighbours retain validity. The native-material checks
+preserve RGB exactly for an expired epoch, an out-of-family surface moved1m and
+fog-exempt materials. The final6400m run also rejects a nonfinite current source.
+
+An initial composition assertion incorrectly assumed nearest rounding into
+RGBA16F. On this backend the native control itself can store the lower adjacent
+half value, beyond half an ULP. The destination allowance now brackets adjacent
+representable values and checks that allowance on the uncorrected native control
+separately. This accounts for destination conversion; the integration and
+Float32 composition acceptance budgets remain unchanged.
+
+This path fails the performance gate. Two sequential trials, six warmups and
+thirty isolated measurements per cloud window, give fresh-integration medians
+10.972/10.994,43.659/43.694 and6.934/6.927ms for32 rays. Certificate medians are
+2.824/4.579,3.140/2.336 and2.353/2.344ms. Representative fresh integrations use
+397-490,834-1980 and283-296 intervals respectively. The32 certificate partitions
+are not32 fresh quadrature intervals. Queries measure elapsed intervals around
+draws, not exclusive busy time; they are not whole-camera FPS or startup results.
+The repeat confirms that enabling this per-pixel fresh method is unjustified.
+
+The next producer must reduce fresh-solving work and amortize certified data
+before any live activation. These diagnostic attachments also do not yet use the
+packed camera-cache layout. Production epoch ownership, both direct sources,
+full-viewport/transparent/ground composition, temporal camera motion, startup,
+memory and enabled-scene gates on Silly-le-Long and Maffliers remain open.
+The24 targeted tests and diagnostic TypeScript checks pass. Production builds in
+9.55s with exactly the same349 hashed JavaScript assets as before this experiment;
+no ordinary render path imports it.
+[Functional queries, native material checks and timing samples](experiments/aerial-distinct-producer-summary.json)
+retain the evidence and limitations.
+
+Reproduce functional checks with `NATIVE_SOURCES=1 SIGNED_SOURCE=1 GPU_CHECK=1
+BATCH_CHECK=1 BATCH_CERTIFICATE=1 PATH_DISTANCE_M=6400 node
+scripts/perf/atmosphere-tile-physical.mjs`, then repeat at1600m. Add `BATCH_TIMING=1`
+for the separate GPU timings. Run sequentially, away from builds and tests.
