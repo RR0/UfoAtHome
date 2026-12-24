@@ -198,7 +198,7 @@ function surroundings() {
 
 const LIGHT = "light"
 /** "what looks like the full Moon", "right over the horizon", then "starting to move to the left and heading towards me". */
-function timeline(look: Look, atS: number, endS: number) {
+function timeline(look: Look, atS: number, endS: number, playedToS: number) {
   // Compared with an object he knows, not estimated at arm's length: what its law of error is (see WitnessError, "recalled-object").
   const fullMoon = {
     ...said({ widthDeg: 0.52, heightDeg: 0.52 }, "stated",
@@ -223,7 +223,9 @@ function timeline(look: Look, atS: number, endS: number) {
       },
       // "starting to move to the left and heading towards me": left, higher, larger by the end of the recording; how far and how fast is ASSUMED, the
       // account saying no more.
-      { t: endS * 1000, shapes: [{ sourceId: LIGHT, shape: { aim: { azimuthDeg: look.azimuthDeg - 8, altitudeDeg: look.horizonDeg + 4 }, angular: { widthDeg: 0.8, heightDeg: 0.8 } } }] }
+      { t: endS * 1000, shapes: [{ sourceId: LIGHT, shape: { aim: { azimuthDeg: look.azimuthDeg - 8, altitudeDeg: look.horizonDeg + 4 }, angular: { widthDeg: 0.8, heightDeg: 0.8 } } }] },
+      // Past what he tells, nothing of it is drawn.
+      ...(playedToS > endS ? [endS + 1, playedToS].map(s => ({ t: s * 1000, shapes: [{ sourceId: LIGHT, shape: { transparency: 1 } }] })) : [])
     ],
     order: [LIGHT],
     groups: []
@@ -231,7 +233,7 @@ function timeline(look: Look, atS: number, endS: number) {
 }
 
 /** His own reading: "a large drone the size of a school bus or two car garage", "way too low": as large as that at the distance where it looks as the Moon does. */
-function hisReading(look: Look, startS: number, endS: number) {
+function hisReading(look: Look, startS: number, endS: number, playedToS: number) {
   const widthM = 12
   const distanceM = Math.round(widthM / (0.52 * Math.PI / 180))
   const heightM = Math.round(distanceM * Math.sin(look.horizonDeg * Math.PI / 180))
@@ -254,7 +256,8 @@ function hisReading(look: Look, startS: number, endS: number) {
             "« de la taille d'un bus scolaire ou d'un garage double » : quelque 12 m de large, rond comme il l'a vu", DOCUMENTS.teej),
           appearance: { color: "#fff6e6", luminanceCdM2: 2500 }
         },
-        { t: endS * 1000, azimuthDeg: look.azimuthDeg - 8, altitudeDeg: look.horizonDeg + 4, distanceM: Math.round(distanceM * 0.52 / 0.8) }
+        { t: endS * 1000, azimuthDeg: look.azimuthDeg - 8, altitudeDeg: look.horizonDeg + 4, distanceM: Math.round(distanceM * 0.52 / 0.8) },
+        ...(playedToS > endS ? [{ t: (endS + 1) * 1000, azimuthDeg: look.azimuthDeg - 8, altitudeDeg: look.horizonDeg + 4, distanceM: Math.round(distanceM * 0.52 / 0.8), appearance: { transparency: 1, luminanceCdM2: 0 } }] : [])
       ]
     }]
   }
@@ -301,14 +304,14 @@ function airlinerAsLarge(look: Look, night: Night, type: string, name: Text) {
     return { eastM: r1(seenAt.eastM + run * Math.sin(h)), northM: r1(seenAt.northM + run * Math.cos(h)) }
   }
   const altitudeM = r1(seenAt.upM + 1.6)
-  const times = [0, night.lightAtS, night.durationS]
+  const times = [0, night.lightAtS, night.playedToS]
   const modelId = TrafficModels.idOf(model.code) ?? "poly-google-airliner"
   const lights = [
     ...TrafficLights.lights(model, -30),
-    ...TrafficLights.landingLights(model, -30, [{ t: 0, altitudeFt: altitudeM / 0.3048 }, { t: night.durationS * 1000, altitudeFt: altitudeM / 0.3048 }])
+    ...TrafficLights.landingLights(model, -30, [{ t: 0, altitudeFt: altitudeM / 0.3048 }, { t: night.playedToS * 1000, altitudeFt: altitudeM / 0.3048 }])
   ]
   const decor = {
-    id: `${type.toLowerCase()}-as-large`, kind: "aircraft", title: name, ...along(0), headingDeg, sizeM: size, model: { id: modelId },
+    id: `${type.toLowerCase()}-as-large`, kind: "aircraft", title: name, ...along(0), localEdit: along(0), headingDeg, sizeM: size, model: { id: modelId },
     color: TrafficLights.bodyColor(model), lights, aircraftSound: model.kind,
     track: times.map(t => ({ t: t * 1000, ...along(t), altitudeM, headingDeg }))
   }
@@ -364,7 +367,11 @@ function quadcopterAsLarge(look: Look, night: Night) {
 
 // ---- The nights ----
 
-interface Night { day: string, id: string, start: string, durationS: number, lightAtS: number, title: Text, summary: Text }
+/**
+ * `durationS` is how long what he tells lasts; `playedToS` how long the recording plays, past it where the traffic of the night goes on being worth
+ * seeing: the light he describes is no longer drawn there, since he says nothing of it.
+ */
+interface Night { day: string, id: string, start: string, durationS: number, playedToS: number, lightAtS: number, title: Text, summary: Text }
 
 /** ERA5 at the spot (Open-Meteo, 05:00 UTC): clear both nights, a westerly of some 3 m/s. */
 const WEATHER = {
@@ -383,7 +390,7 @@ function recording(night: Night, look: Look, decorFile: string) {
       time: night.start,
       utcOffsetHours: UTC_OFFSET_H,
       timeZone: "America/New_York",
-      durationSeconds: night.durationS,
+      durationSeconds: night.playedToS,
       place: { name: "Grove Street at Mount Hebron Road, Montclair, New Jersey", locations: [{ lat: SPOT.lat, lng: SPOT.lng }] },
       observer: { id: "CutlerEvan", title: "Evan Cutler" },
       description: { en: `${night.summary.en} Seen ${look.title.en}: ${look.why.en}.`, fr: `${night.summary.fr} Vu ${look.title.fr} : ${look.why.fr}.` },
@@ -410,7 +417,7 @@ function recording(night: Night, look: Look, decorFile: string) {
       observerTrack: {
         keyframes: [{ t: 0, pose: { lat: SPOT.lat, lng: SPOT.lng, elevationM: 0, headingDeg: look.azimuthDeg, pitchDeg: 4, fovDeg: 60 } }]
       },
-      timeline: timeline(look, night.lightAtS, night.durationS),
+      timeline: timeline(look, night.lightAtS, night.durationS, night.playedToS),
       soundTrack: { keyframes: [] },
       snapshots: {
         decor: {
@@ -418,7 +425,7 @@ function recording(night: Night, look: Look, decorFile: string) {
           attribution: "Building footprints © Microsoft, US Building Footprints (ODbL 1.0); two storeys and a pitched roof assumed for each"
         }
       },
-      interpretation: hisReading(look, night.lightAtS, night.durationS)
+      interpretation: hisReading(look, night.lightAtS, night.durationS, night.playedToS)
     }
   }
 }
@@ -429,9 +436,9 @@ function main(): void {
   writeFileSync(path.join(demoData, decorFile), JSON.stringify({ version: 5, takenOn: "2026-11-18", attribution: "Building footprints © Microsoft, US Building Footprints (ODbL 1.0)", decor }) + "\n")
   console.log(`${decor.length} houses`)
 
-  // Saturday 30 November, the night Trailblazer argues for: from 00:38 to the Spirit flight's pass over him.
+  // Saturday 30 November, the night Trailblazer argues for: from 00:38 to 00:56, past the Spirit flight's second pass near him.
   const saturday: Night = {
-    day: "2024-11-30", id: "2024-11-30-CutlerEvan", start: "2024-11-30T00:38:00", durationS: 420, lightAtS: 120,
+    day: "2024-11-30", id: "2024-11-30-CutlerEvan", start: "2024-11-30T00:38:00", durationS: 420, playedToS: 1080, lightAtS: 120,
     title: { en: "Evan Cutler, the night of Friday to Saturday 30 November", fr: "Evan Cutler, la nuit du vendredi au samedi 30 novembre" },
     summary: {
       en: "Driving into Montclair on Grove Street at about 00:40, Evan Cutler sees \"what looks like the full Moon\" right over the horizon, which starts to move to the left and comes towards him: too big and too low to be a plane, he says. The night of Friday into Saturday 30 November, as Trailblazer reads \"Friday night\".",
@@ -440,7 +447,7 @@ function main(): void {
   }
   // Friday 29 November, the small hours TEEJ first took: from TAP's departure at 00:28 to Turkish's climb past him.
   const friday: Night = {
-    day: "2024-11-29", id: "2024-11-29-CutlerEvan", start: "2024-11-29T00:27:00", durationS: 1200, lightAtS: 780,
+    day: "2024-11-29", id: "2024-11-29-CutlerEvan", start: "2024-11-29T00:27:00", durationS: 1200, playedToS: 1200, lightAtS: 780,
     title: { en: "Evan Cutler, the small hours of Friday 29 November", fr: "Evan Cutler, au petit matin du vendredi 29 novembre" },
     summary: {
       en: "The same account, set on the small hours of Friday 29 November, as TEEJ first read \"Friday night\", from 00:27: two departures from Newark climb east past Montclair, TAP's A321neo at 00:28 and Turkish's A350 at 00:39.",
@@ -450,7 +457,9 @@ function main(): void {
   const accounts = (night: Night, short: string) => LOOKS.map(look => {
     const made = recording(night, look, decorFile)
     const file = `observer-montclair-${night.day}-${look.id}.json`
-    write(file, made.json)
+    // His own reading of what he saw, which is not a reading of his account by someone else (see SightingEvent.witnessReading).
+    const { interpretation, ...account } = made.json
+    write(file, { ...account, witnessReading: interpretation })
     const event = { type: "event", eventType: "sighting", id: `cutler-${short}-${look.id}`, time: `${night.start.slice(0, 10)} ${night.start.slice(11, 16)}`, title: { en: `${night.title.en}, ${look.title.en}`, fr: `${night.title.fr}, ${look.title.fr}` }, url: file }
     return { ...made, look, event }
   })
@@ -475,11 +484,32 @@ function main(): void {
       write(named, { ...account.json, id: `${account.json.id}-${id}`, interpretation: { title, bodies: bodies(account.startMs) } })
       return { type: "event", eventType: "sighting", interpretationOf: account.event.id, title, url: named }
     })
-  const nearKm = over.at.distanceKm.toFixed(1)
+  // Between the record's points, some 20 s apart: the nearest point of the record is not the nearest the aircraft came.
+  const nearest = (flight: Flight, fromLocal: string, toLocal: string) => {
+    let best = at(flight, fromLocal), ms = Date.parse(`${fromLocal}Z`)
+    for (let t = ms; t <= Date.parse(`${toLocal}Z`); t += 1000) {
+      const s = seen(flight, t - UTC_OFFSET_H * 3600000)
+      if (s.distanceKm < best.distanceKm) { best = s; ms = t }
+    }
+    return { ...best, local: new Date(ms).toISOString().slice(11, 19) }
+  }
+  const pass1 = nearest(spirit, "2024-11-30T00:41:00", "2024-11-30T00:45:00")
+  const pass2 = nearest(spirit, "2024-11-30T00:50:00", "2024-11-30T00:55:00")
+  const tapSaturday = flightOf("2024-11-30", [5], "495306")
+  const tapNear = nearest(tapSaturday, "2024-11-30T00:42:00", "2024-11-30T00:50:00")
+  for (const [name, s] of [["Spirit, 1st pass", pass1], ["Spirit, 2nd pass", pass2], ["CS-TXF", tapNear]] as const) {
+    console.log(`${name}: ${s.local} az ${s.azimuthDeg.toFixed(0)} alt ${s.altitudeDeg.toFixed(0)} at ${s.distanceKm.toFixed(2)} km`)
+  }
+  const nearKm = pass1.distanceKm.toFixed(1)
+  const againKm = pass2.distanceKm.toFixed(1)
   const spiritReading = reading(sat, "interpretation-montclair-spirit-nks1862", "nks1862", {
-    en: `Spirit NKS1862, an A320neo (N923NK) coming down to Newark at ${Math.round(lined.altitudeFt / 50) * 50} ft, flying straight at him at 00:40 with its landing lights on, and passing ${nearKm} km from him three minutes later (Trailblazer)`,
-    fr: `Spirit NKS1862, un A320neo (N923NK) qui descend vers Newark à ${Math.round(lined.altitudeFt / 50) * 50} ft, volant droit sur lui à 0 h 40 phares d'atterrissage allumés, et passant à ${nearKm.replace(".", ",")} km de lui trois minutes plus tard (Trailblazer)`
-  }, startMs => [bodyOf(spirit, "nks1862", { en: "Spirit NKS1862 (A320neo N923NK)", fr: "Spirit NKS1862 (A320neo N923NK)" }, startMs, saturday.durationS, [LIGHT])])
+    en: `Spirit NKS1862, an A320neo (N923NK) coming down to Newark at ${Math.round(lined.altitudeFt / 50) * 50} ft, flying straight at him at 00:40 with its landing lights on, and passing ${nearKm} km from him three minutes later (Trailblazer); it then breaks off its approach and passes again at 00:52, ${againKm} km from him and nearly overhead`,
+    fr: `Spirit NKS1862, un A320neo (N923NK) qui descend vers Newark à ${Math.round(lined.altitudeFt / 50) * 50} ft, volant droit sur lui à 0 h 40 phares d'atterrissage allumés, et passant à ${nearKm.replace(".", ",")} km de lui trois minutes plus tard (Trailblazer) ; il interrompt ensuite son approche et repasse à 0 h 52, à ${againKm.replace(".", ",")} km de lui et presque à la verticale`
+  }, startMs => [bodyOf(spirit, "nks1862", { en: "Spirit NKS1862 (A320neo N923NK)", fr: "Spirit NKS1862 (A320neo N923NK)" }, startMs, saturday.playedToS, [LIGHT])])
+  const tapSaturdayReading = reading(sat, "interpretation-montclair-tap-cs-txf", "cs-txf", {
+    en: `TAP Air Portugal's A321neo CS-TXF, off Newark at 00:41 the same night, turning towards him as it climbs, then passing east, ${tapNear.distanceKm.toFixed(1)} km off at its nearest`,
+    fr: `L'A321neo CS-TXF de TAP Air Portugal, parti de Newark à 0 h 41 la même nuit, tournant vers lui en montant puis passant vers l'est, à ${tapNear.distanceKm.toFixed(1).replace(".", ",")} km au plus près`
+  }, startMs => [bodyOf(tapSaturday, "cs-txf", { en: "TAP Air Portugal A321neo CS-TXF", fr: "A321neo CS-TXF de TAP Air Portugal" }, startMs, saturday.playedToS, [LIGHT])])
   const turkishReading = reading(fri, "interpretation-montclair-turkish-tc-lgb", "tc-lgb", {
     en: "Turkish Airlines' A350-900 TC-LGB, off Newark at 00:39 and climbing east past him, 11.6 km off at its nearest (TEEJ)",
     fr: "L'A350-900 TC-LGB de Turkish Airlines, parti de Newark à 0 h 39 et montant vers l'est en le dépassant, à 11,6 km au plus près (TEEJ)"
@@ -508,13 +538,14 @@ function main(): void {
     id: "Montclair2024",
     title: "Montclair",
     summary: {
-      en: "Night of 29 to 30 November 2024, New Jersey's drone wave. Driving into Montclair, Evan Cutler sees a light \"like the full Moon\" right over the horizon, which comes towards him, and takes it for a drone the size of a school bus. Replayed on both nights \"Friday night\" may mean, looking either ahead down the street or where his photograph looks, with every aircraft of the ADS-B record and the readings of the Metabunk thread: the Spirit A320neo lined up with him at 00:40 on the 30th, the Newark departures of the 29th, and his own drone.",
-      fr: "Nuit du 29 au 30 novembre 2024, vague de drones du New Jersey. En entrant dans Montclair, Evan Cutler voit une lumière « comme la pleine Lune » juste au-dessus de l'horizon, qui vient vers lui, et la prend pour un drone de la taille d'un bus scolaire. Rejoué sur les deux nuits que « vendredi soir » peut désigner, regardant soit devant lui dans la rue, soit où regarde sa photo, avec tous les avions du relevé ADS-B et les lectures du fil Metabunk : l'A320neo de Spirit aligné sur lui à 0 h 40 le 30, les départs de Newark du 29, et son propre drone."
+      en: "Night of 29 to 30 November 2024, New Jersey's drone wave. Driving into Montclair, Evan Cutler sees a light \"like the full Moon\" right over the horizon, which comes towards him, and takes it for a drone the size of a school bus. Replayed on both nights \"Friday night\" may mean, looking either ahead down the street or where his photograph looks, with every aircraft of the ADS-B record and the readings of the Metabunk thread: the Spirit A320neo lined up with him at 00:40 on the 30th, which broke off its approach and came back over him at 00:52, a TAP departure in the sky at the same time, the Newark departures of the 29th, and his own drone.",
+      fr: "Nuit du 29 au 30 novembre 2024, vague de drones du New Jersey. En entrant dans Montclair, Evan Cutler voit une lumière « comme la pleine Lune » juste au-dessus de l'horizon, qui vient vers lui, et la prend pour un drone de la taille d'un bus scolaire. Rejoué sur les deux nuits que « vendredi soir » peut désigner, regardant soit devant lui dans la rue, soit où regarde sa photo, avec tous les avions du relevé ADS-B et les lectures du fil Metabunk : l'A320neo de Spirit aligné sur lui à 0 h 40 le 30, qui interrompt son approche et repasse au-dessus de lui à 0 h 52, un départ de TAP dans le ciel au même moment, les départs de Newark du 29, et son propre drone."
     },
     time: "2024-11-30 00:40",
     events: [
       ...sat.map(account => account.event),
       ...spiritReading,
+      ...tapSaturdayReading,
       ...asQuadcopter,
       ...asA320,
       ...asA350,

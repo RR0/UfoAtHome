@@ -2,8 +2,8 @@
  "id": "Montclair2024",
  "title": "Montclair",
  "summary": {
-  "en": "Night of 29 to 30 November 2024, New Jersey's drone wave. Driving into Montclair, Evan Cutler sees a light \"like the full Moon\" right over the horizon, which comes towards him, and takes it for a drone the size of a school bus. Replayed on both nights \"Friday night\" may mean, looking either ahead down the street or where his photograph looks, with every aircraft of the ADS-B record and the readings of the Metabunk thread: the Spirit A320neo lined up with him at 00:40 on the 30th, the Newark departures of the 29th, and his own drone.",
-  "fr": "Nuit du 29 au 30 novembre 2024, vague de drones du New Jersey. En entrant dans Montclair, Evan Cutler voit une lumière « comme la pleine Lune » juste au-dessus de l'horizon, qui vient vers lui, et la prend pour un drone de la taille d'un bus scolaire. Rejoué sur les deux nuits que « vendredi soir » peut désigner, regardant soit devant lui dans la rue, soit où regarde sa photo, avec tous les avions du relevé ADS-B et les lectures du fil Metabunk : l'A320neo de Spirit aligné sur lui à 0 h 40 le 30, les départs de Newark du 29, et son propre drone."
+  "en": "Night of 29 to 30 November 2024, New Jersey's drone wave. Driving into Montclair, Evan Cutler sees a light \"like the full Moon\" right over the horizon, which comes towards him, and takes it for a drone the size of a school bus. Replayed on both nights \"Friday night\" may mean, looking either ahead down the street or where his photograph looks, with every aircraft of the ADS-B record and the readings of the Metabunk thread: the Spirit A320neo lined up with him at 00:40 on the 30th, which broke off its approach and came back over him at 00:52, a TAP departure in the sky at the same time, the Newark departures of the 29th, and his own drone.",
+  "fr": "Nuit du 29 au 30 novembre 2024, vague de drones du New Jersey. En entrant dans Montclair, Evan Cutler voit une lumière « comme la pleine Lune » juste au-dessus de l'horizon, qui vient vers lui, et la prend pour un drone de la taille d'un bus scolaire. Rejoué sur les deux nuits que « vendredi soir » peut désigner, regardant soit devant lui dans la rue, soit où regarde sa photo, avec tous les avions du relevé ADS-B et les lectures du fil Metabunk : l'A320neo de Spirit aligné sur lui à 0 h 40 le 30, qui interrompt son approche et repasse au-dessus de lui à 0 h 52, un départ de TAP dans le ciel au même moment, les départs de Newark du 29, et son propre drone."
  },
  "time": "2024-11-30 00:40",
  "events": [
@@ -34,8 +34,8 @@
    "eventType": "sighting",
    "interpretationOf": "cutler-30-road",
    "title": {
-    "en": "Spirit NKS1862, an A320neo (N923NK) coming down to Newark at 3650 ft, flying straight at him at 00:40 with its landing lights on, and passing 1.5 km from him three minutes later (Trailblazer)",
-    "fr": "Spirit NKS1862, un A320neo (N923NK) qui descend vers Newark à 3650 ft, volant droit sur lui à 0 h 40 phares d'atterrissage allumés, et passant à 1,5 km de lui trois minutes plus tard (Trailblazer)"
+    "en": "Spirit NKS1862, an A320neo (N923NK) coming down to Newark at 3650 ft, flying straight at him at 00:40 with its landing lights on, and passing 1.4 km from him three minutes later (Trailblazer); it then breaks off its approach and passes again at 00:52, 0.9 km from him and nearly overhead",
+    "fr": "Spirit NKS1862, un A320neo (N923NK) qui descend vers Newark à 3650 ft, volant droit sur lui à 0 h 40 phares d'atterrissage allumés, et passant à 1,4 km de lui trois minutes plus tard (Trailblazer) ; il interrompt ensuite son approche et repasse à 0 h 52, à 0,9 km de lui et presque à la verticale"
    },
    "url": "interpretation-montclair-spirit-nks1862-road.json"
   },
@@ -44,10 +44,30 @@
    "eventType": "sighting",
    "interpretationOf": "cutler-30-photo",
    "title": {
-    "en": "Spirit NKS1862, an A320neo (N923NK) coming down to Newark at 3650 ft, flying straight at him at 00:40 with its landing lights on, and passing 1.5 km from him three minutes later (Trailblazer)",
-    "fr": "Spirit NKS1862, un A320neo (N923NK) qui descend vers Newark à 3650 ft, volant droit sur lui à 0 h 40 phares d'atterrissage allumés, et passant à 1,5 km de lui trois minutes plus tard (Trailblazer)"
+    "en": "Spirit NKS1862, an A320neo (N923NK) coming down to Newark at 3650 ft, flying straight at him at 00:40 with its landing lights on, and passing 1.4 km from him three minutes later (Trailblazer); it then breaks off its approach and passes again at 00:52, 0.9 km from him and nearly overhead",
+    "fr": "Spirit NKS1862, un A320neo (N923NK) qui descend vers Newark à 3650 ft, volant droit sur lui à 0 h 40 phares d'atterrissage allumés, et passant à 1,4 km de lui trois minutes plus tard (Trailblazer) ; il interrompt ensuite son approche et repasse à 0 h 52, à 0,9 km de lui et presque à la verticale"
    },
    "url": "interpretation-montclair-spirit-nks1862-photo.json"
+  },
+  {
+   "type": "event",
+   "eventType": "sighting",
+   "interpretationOf": "cutler-30-road",
+   "title": {
+    "en": "TAP Air Portugal's A321neo CS-TXF, off Newark at 00:41 the same night, turning towards him as it climbs, then passing east, 11.5 km off at its nearest",
+    "fr": "L'A321neo CS-TXF de TAP Air Portugal, parti de Newark à 0 h 41 la même nuit, tournant vers lui en montant puis passant vers l'est, à 11,5 km au plus près"
+   },
+   "url": "interpretation-montclair-tap-cs-txf-road.json"
+  },
+  {
+   "type": "event",
+   "eventType": "sighting",
+   "interpretationOf": "cutler-30-photo",
+   "title": {
+    "en": "TAP Air Portugal's A321neo CS-TXF, off Newark at 00:41 the same night, turning towards him as it climbs, then passing east, 11.5 km off at its nearest",
+    "fr": "L'A321neo CS-TXF de TAP Air Portugal, parti de Newark à 0 h 41 la même nuit, tournant vers lui en montant puis passant vers l'est, à 11,5 km au plus près"
+   },
+   "url": "interpretation-montclair-tap-cs-txf-photo.json"
   },
   {
    "type": "event",
