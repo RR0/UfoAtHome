@@ -5824,3 +5824,62 @@ BATCH_CERTIFICATE=1 BATCH_CLIPPED_CLOUD=1 BATCH_TIMING=1 PATH_DISTANCE_M=6400 no
 scripts/perf/atmosphere-tile-physical.mjs`, then repeat at1600m. General enclosure
 checks use `CLIPPED_GRADIENT=1 node scripts/perf/cloud-field-bounds.mjs`, with
 `SIGNED_BOUNDS=1` for the signed field. Run sequentially, away from builds/tests.
+
+### Joint per-ray error allocation: unselected experiment
+
+The global256 fresh solver cannot spend the whole current-query allowance and
+still leave room for path reuse and material composition. A GPU planner was
+therefore tested before refinement. For the same immutable field/source/medium,
+it computes a lower bound `Q` on the existing endpoint-relative query allowance,
+a family-drift enclosure `D` and a composition reserve `C`. The remaining fresh
+absolute budget is no greater than `(Q - D - C) / 1.000016`, with additional
+downward arithmetic padding. Nonpositive budgets reject. This changes scheduling,
+not the physical model, source resolution or final acceptance threshold.
+
+The planner and global256 refiner exchange GPU textures without a readback.
+Readbacks belong only to independent verification. At6400m all96 refined anchors
+pass the original family and actual-material gates. Independent centre/corner
+checks cover192 current-query lower bounds, alongside the dense integral checks.
+At1600m all96 plans reject: none publishes a correction, and ordinary native RGB
+is preserved exactly. Six invalid host inputs and four corrupted GPU budgets
+reject locally in each window without changing neighbouring convergence.
+
+This implementation still requires a converged initial integral to bound the
+magnitude of its replacement. It also recomputes the final family certificate.
+Those costs must be counted. On the same Chrome161/M3 Pro setup as above:
+
+| Cloud offset at6400m | Existing fresh + certificate | Initial + plan + refine + certificate |
+| --- | --- | --- |
+| 0m | 11.736ms | 19.475ms |
+| 400m | 9.514ms | 15.180ms |
+| 800m | 7.343ms | 13.536ms |
+
+These are sums of separately measured pass medians, not measured end-to-end frame
+latency. Each pass has six warmups and thirty measurements, with sequential GPU
+queries and no concurrent build/tests. The extra initial integration makes this
+variant slower. It is **not selected** and its shader/helper changes were removed.
+No runtime or ordinary diagnostic changes are introduced by this experiment.
+The next candidate must eliminate redundant initial integration/certification,
+then pass the same precision, complete-cost and enabled-scene gates.
+
+A separate HDR negative control exposed a quality gate: with surface and mean
+both `[100,100,100]`, one rejected-cache shader output is `[100,99.9375,100]`,
+versus `[100,100,100]` from the independently compiled native shader in RGBA16F.
+The 0.0625 difference is one adjacent destination value at100. The enabled shader
+can reassociate Float32 operations even on its rejection path; this result does
+not establish a universal explanation of GPU compiler behavior. Cache rejection
+is verified against the same enabled program with its cache expired, and this
+independent-program discrepancy is retained separately as a **failed activation
+quality gate**. It is not labelled exact native fallback. The existing ordinary
+fixtures still require exact native RGB; their tolerance has not been relaxed.
+
+The [archived patch](experiments/aerial-joint-budget-unselected.patch) applies to
+this checkpoint's unchanged diagnostic scripts. Apply it only in an isolated
+checkout, then add `BATCH_PLAN=1` to the clipped native-source command above and
+run6400m and1600m sequentially. The prototype passes diagnostic TypeScript, syntax,
+24 targeted tests and the prior standalone certificate controls.
+[Functional results, raw timing samples and the HDR counterexample](experiments/aerial-joint-budget-unselected.json)
+retain the evidence. The ordinary production build emits the same349 JavaScript
+assets, including identical content hashes. Live camera epochs, both direct
+sources, temporal ownership, full-scene quality and Silly/Maff startup/FPS remain
+open; this result is not an atmosphere activation or a60-FPS claim.
