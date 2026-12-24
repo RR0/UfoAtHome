@@ -5556,6 +5556,10 @@ export class SceneRenderer {
     // irradiance over π being the radiance of an evenly lit sky. An overcast day's haze is the grey
     // of its deck, not the glare of the clear sky above it.
     const underClouds = this.lightUnderClouds(astronomy)
+    // Zero is the shader's exact early exit, not a dim-light threshold. The
+    // shared fog covers reflection/probe cameras too. Restore its pending volume
+    // before any material can observe a nonzero transmitted weight.
+    this.scatteredSky?.setAerialNeeded(underClouds?.through !== 0)
     const shade = (colour: readonly number[]): [number, number, number] => underClouds
       ? [0, 1, 2].map(c => colour[c] * underClouds.through + underClouds.radiance[c] * (1 - underClouds.through)) as [number, number, number]
       : [colour[0], colour[1], colour[2]]

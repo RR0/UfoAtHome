@@ -5957,3 +5957,105 @@ are removed on completion or a handled failure. Run in the checkout served by
 `PROFILE_ORIGIN`. [Independent checks, exact-reference controls and raw paired timings](experiments/aerial-seedfree-producer-summary.json)
 retain the evidence and limitations. The next step is camera-level amortization
 and an enabled-scene comparison, rather than further local quadrature tuning.
+
+### Native camera audit and unused aerial recombination
+
+The full-camera audit changes the interpretation of the earlier synthetic
+6400 m producer. At 3 s, Silly-le-Long's camera far plane is about 4899 m.
+Seven opaque rays in a sparse 4 × 3 resolved-depth grid span 0.7–144.1 m;
+the independent signed-reference corrections on these rays are approximately
+1e-8–1e-5. This grid does not establish a bound for every visible surface.
+The selected-source cloud map spans 0.8203125–1, while the shared fog's direct
+weight is about 0.99797. Source-disc transmission is a separate quantity and
+must not be substituted for that fog weight. Maffliers' 9409 map values and
+shared fog direct weight are all exactly zero, including the field's fade value.
+Its selected-source correction is therefore zero throughout this field.
+Neither observation justifies relaxing the existing experimental error budget.
+
+`scripts/perf/camera-atmosphere-audit.mjs` records the real camera, native source,
+cloud field and independent bounded integrals. Its diagnostic depth target uses
+reversed Float32 depth and the native MSAA count. It is not a timing run and does
+not change ordinary depth allocation. [Camera and ray evidence](experiments/aerial-camera-audit.json)
+is retained separately from performance measurements.
+
+The selected runtime change avoids recombining the large native total-radiance
+atlas while the shared fog's direct weight is **exactly zero**, matching its
+existing shader early exit. The scene owner establishes this for the shared
+fog used by the main view, mirrors and reflection probes. There is no dim-light
+threshold, recording identifier or changed physical model. First use and context
+restoration remain eager. Requests coalesce while hidden; the pending atlas is
+finished before any nonzero consumer can sample it. Explicit direct-source access
+also finishes pending work. Public table calls remain eager by default.
+
+If sky coefficients change while a request is pending, a GPU framebuffer copy
+retains its small 75 × 294 Float32 coefficient table and source directions.
+The last ambient epoch remains reproducible even after subsequent sky or medium
+changes, without a CPU readback or a new shader. This lazy snapshot adds 352800
+bytes when needed. It replaces unused recombinations of the 965 × 725 Float32
+atlas; it does not reduce allocated atlas memory. Old ambient data is never
+advertised as a current direct-source epoch.
+
+On Chrome for Testing 161.0.8219.4 / Apple M3 Pro, all six eager/deferred GPU
+atlas states compare exactly: 16791000 Float32 components, including coefficient
+replacement, explicit source access and medium replacement. On the full recorded
+3D scenes at 8 s, unchanged repeats, zero-weight invisibility and first visible
+use compare exactly over 30384000 RGBA16F components. A changed-source positive
+control affects 753633 RGB components on Silly-le-Long and 119201 on Maffliers,
+so wake-up equality is not a vacuous test. Maffliers' positive wake-up weight is
+a synthetic control on its actual geometry; ordinary playback retains its real
+zero weight. These checks cover this GPU and these states, not every device.
+
+Thirty alternating paired GPU measurements give the following medians. A masked
+request includes its coefficient snapshot, conservatively charging one copy per
+request. A complete-frame query includes the request plus actual scene rendering.
+The query is an elapsed submission interval, not exclusive GPU busy time.
+
+| Recording | Eager request | Candidate request | Eager complete frame | Candidate complete frame |
+| --- | --- | --- | --- | --- |
+| Silly-le-Long | 0.369 ms | 0.396 ms | 10.740 ms | 10.786 ms |
+| Maffliers | 0.385 ms | 0.207 ms | 14.787 ms | 14.811 ms |
+
+Silly's weight is nonzero, so the two modes execute the same work. Only the
+masked request demonstrates a local reduction. The complete-frame results do
+**not** demonstrate a whole-frame speedup. Earlier exploratory generic texture
+copies and burst-submission timings are not the selected implementation or
+independent playback evidence.
+
+Two alternating 15 s playback repetitions per recording/version use the same
+1000 × 563 CSS viewport, DPR 2, pinned ratio 1.5, 1500 × 844 source buffer,
+loaded terrain, effects and visible controls. Reference photo/video overlays are
+hidden in both versions. Against baseline `b81b40b1`, Silly's FPS pairs are
+59.277/59.270 and 59.130/58.551; neither version has a >50 ms interval in these
+runs. Maffliers' pairs are 48.488/48.548 and 50.844/51.407; >50 ms counts are
+0/0 and 1/2. Ready times, scene membership and shader counts are retained with
+the results. There are no shader/WebGL errors. An earlier three-repetition series
+also showed variable long intervals in both versions. The small FPS differences
+are not established causal gains, and these samples cannot prove the absence of
+future stalls or a small regression. No cold-start speedup is claimed.
+
+Maffliers' total aerial recombinations fall from seven to one per 15 s, with five
+small snapshots. Silly's ten recombinations remain unchanged. This is a limited
+removal of unused GPU work, **not** a solution to constant 60 FPS and **not** an
+activation of the experimental camera-wide correction. Four state-transition
+tests, all 1241 renderer tests, TypeScript, the production build and the GPU
+checks pass. [Raw paired GPU samples, playback measurements and quality checks](experiments/aerial-deferred-native-summary.json)
+retain the limits alongside the results.
+
+Run the atlas and full-scene controls sequentially against the Vite checkout:
+
+```sh
+PROFILE_ORIGIN=http://127.0.0.1:51874 node scripts/perf/aerial-deferred-volume.mjs
+PROFILE_ORIGIN=http://127.0.0.1:51874 BENCH=1 node scripts/perf/aerial-deferred-scene.mjs observer-silly-le-long observer-maffliers
+PROFILE_ORIGIN=http://127.0.0.1:51874 node scripts/perf/camera-atmosphere-audit.mjs observer-silly-le-long observer-maffliers
+```
+
+Set `CHROME_PATH` and `PLAYWRIGHT_MODULE` to available local installations. These
+scripts use real temporary HTTP harness pages, respecting current Chrome network
+protections. `LIVE_HARNESS=1` enables the same optional harness for `playback.mjs`;
+its default behavior is unchanged. For before/after playback, serve an immutable
+baseline source copy (including generated files) alongside `/src`, then use
+`ROOTS=/perf-out/aerial-defer-before/src,/src DPR=2 RATIO=1.5 SCENE_WIDTH=1000
+SCENE_HEIGHT=563 LIVE_HARNESS=1 GPU_READY_FENCE=1 PLAY_BUTTON=1 SIMULATION_ONLY=1
+SECONDS_PLAYED=15 RUNS=2`. Run one GPU measurement at a time, away from builds
+and tests. The next atmosphere gate remains a demonstrably better full-camera
+image at comparable total cost, rather than another per-ray optimization.

@@ -116,6 +116,13 @@ export class ScatteredSky {
   get sceneAdaptation(): number {
     return this.adaptingLuminance
   }
+  /** Only the scene owner can establish that every fog consumer has zero
+   * transmitted weight. Re-enable before handing a nonzero weight to materials. */
+  setAerialNeeded(needed: boolean): void {
+    this.deferAerial = !needed
+    if (needed) this.tables.prepareAerial()
+  }
+  private deferAerial = false
   private ambientColours?: SkyAmbient
   private reading = false
   /** How much more light the instrument gathers than an eye, as a factor (see setInstrument). */
@@ -660,7 +667,7 @@ export class ScatteredSky {
     // Keep the 2° horizon proxy, excluding high-altitude airglow. Sample
     // the existing views more finely here to resolve forward scattering.
     const { mean: airlight, offsets: airlightOffsets } = AerialPerspective.horizon(azimuth => displayAt(2, azimuth, false))
-    const texture = this.tables.aerialTexture(state.sun.azimuthDeg, state.moon.azimuthDeg, sunScale, moonScale)
+    const texture = this.tables.aerialTexture(state.sun.azimuthDeg, state.moon.azimuthDeg, sunScale, moonScale, this.deferAerial)
     let volume: AerialVolume | undefined
     if (texture) {
       // Only remove the Sun and Moon. A flare, towns and the eclipse rim

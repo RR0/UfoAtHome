@@ -3,6 +3,7 @@ import {
   DataUtils,
   RGBAFormat,
   FloatType,
+  FramebufferTexture,
   GLSL3,
   HalfFloatType,
   LinearFilter,
@@ -212,32 +213,73 @@ export class AtmosphereTables {
   }
 
   private pathsReady = false
+  private pathsDrawn = false
+  private pendingAerial?: { revision: number, sourceMu: Vector2, saved: boolean }
+  private savedAerial?: FramebufferTexture
+
+  /** Finish a previously requested recombination before it becomes visible.
+   * A saved small coefficient table preserves the exact last ambient epoch,
+   * even if new sky coefficients have arrived before their readback. */
+  prepareAerial(): void {
+    const pending = this.pendingAerial
+    if (!pending || this.disposed || !this.paths || !this.pathsMaterial) return
+    const material = this.pathsMaterial, terms = material.uniforms.uTerms, source = material.uniforms.uSourceMu
+    const previous = this.renderer.getRenderTarget(), face = this.renderer.getActiveCubeFace(), mip = this.renderer.getActiveMipmapLevel()
+    try {
+      material.uniforms.uTerms = { value: pending.saved ? this.savedAerial! : this.aerial!.texture }
+      material.uniforms.uSourceMu = { value: pending.sourceMu }
+      material.uniformsNeedUpdate = true
+      this.draw(material, this.paths)
+      this.pathsReady = pending.revision === this.aerialRevision
+      this.pathsDrawn = true
+      this.pendingAerial = undefined
+    } finally {
+      material.uniforms.uTerms = terms; material.uniforms.uSourceMu = source
+      this.renderer.setRenderTarget(previous, face, mip)
+    }
+  }
+
+  private preservePendingAerial(): void {
+    const pending = this.pendingAerial
+    if (!pending || pending.saved || !this.aerial) return
+    if (!this.savedAerial) {
+      this.savedAerial = new FramebufferTexture(aerialWidth, aerialHeight)
+      this.savedAerial.type = FloatType
+      this.savedAerial.minFilter = this.savedAerial.magFilter = LinearFilter
+    }
+    const previous = this.renderer.getRenderTarget(), face = this.renderer.getActiveCubeFace(), mip = this.renderer.getActiveMipmapLevel()
+    try {
+      this.renderer.setRenderTarget(this.aerial)
+      this.renderer.copyFramebufferToTexture(this.savedAerial)
+      pending.saved = true
+    } finally { this.renderer.setRenderTarget(previous, face, mip) }
+  }
 
   /** The spectral coefficients are rotationally symmetric around each source.
-   * Recombine them when a light turns or dims, without marching the air again. */
-  aerialTexture(sunDeg: number, moonDeg: number, sun: number, moon: number): Texture | undefined {
+   * Recombine them when a light turns or dims, without marching the air again.
+   * Deferral requires an owner-established zero fog weight for every consumer.
+   * The first request stays eager; prepareAerial restores later requests before
+   * any nonzero consumer can sample them. Public calls remain eager by default. */
+  aerialTexture(sunDeg: number, moonDeg: number, sun: number, moon: number, defer = false): Texture | undefined {
     if (!this.paths || !this.pathsMaterial) return
     const light: Vector4 = this.pathsMaterial.uniforms.uSunMoon.value
     const a = sunDeg * Math.PI / 180, b = moonDeg * Math.PI / 180
     if (!this.pathsReady || light.x !== a || light.y !== b || light.z !== sun || light.w !== moon) {
       light.set(a, b, sun, moon)
-      const previous = this.renderer.getRenderTarget()
-      const face = this.renderer.getActiveCubeFace()
-      const mip = this.renderer.getActiveMipmapLevel()
-      try {
-        this.draw(this.pathsMaterial, this.paths)
-        this.pathsReady = true
-      } finally {
-        this.renderer.setRenderTarget(previous, face, mip)
-      }
+      this.pathsReady = false
+      this.pendingAerial = { revision: this.aerialRevision, sourceMu: (this.aerialMaterial!.uniforms.uSourceMu.value as Vector2).clone(), saved: false }
+      // Keep the first use and context restoration identical to eager rendering.
+      if (!defer || !this.pathsDrawn) this.prepareAerial()
     }
     return this.paths.texture
   }
 
-  /** Companion for the currently recombined native volume. It never replaces
-   * or redraws the total atlas. Allocation and GPU work are lazy; no readback.
+  /** Companion for the current native volume. Pending total work is finished
+   * first; an already current total atlas is never replaced or redrawn here.
+   * Allocation and GPU work are lazy; no readback.
    * Consumers must retain immutable copies before reusing a previous epoch. */
   aerialDirectSources(): AerialDirectSources | undefined {
+    this.prepareAerial()
     if (this.disposed || !this.ready || !this.aerialAvailable || !this.pathsReady || !this.pathsMaterial) return
     const light = this.pathsMaterial.uniforms.uSunMoon.value as Vector4
     if (!light.toArray().every(Number.isFinite) || light.z < 0 || light.w < 0) throw Error("Invalid aerial source illumination")
@@ -324,6 +366,8 @@ export class AtmosphereTables {
 
   /** Starts the tables over for the same air — after a lost context, which took their contents. */
   invalidate(): void {
+    this.pendingAerial = undefined
+    this.pathsDrawn = this.pathsReady = false
     this.aerialAvailable = false
     // Adopted tables are data textures, which three uploads again on its own.
     if (this.adopted) return
@@ -443,6 +487,7 @@ export class AtmosphereTables {
    */
   renderSkyViews(altitudeM: number, sunAltitudeDeg: number, moonAltitudeDeg: number): void {
     if (!this.ready) return
+    this.preservePendingAerial()
     const previousTarget = this.renderer.getRenderTarget()
     const uniforms = this.skyViewMaterial.uniforms
     uniforms.uObserverRadius.value = AtmosphereProfile.GROUND_RADIUS_M + Math.max(altitudeM, 2)
@@ -536,6 +581,8 @@ export class AtmosphereTables {
 
   dispose(): void {
     this.disposed = true
+    this.pendingAerial = undefined
+    this.savedAerial?.dispose()
     this.abandonBuilding()
     this.releaseAdopted()
     this.transmittance.dispose()

@@ -1,0 +1,1168 @@
+{
+  "baseline": "b81b40b132fc0741c8720a5d358ef6f31e253234",
+  "selection": "Defer only total native aerial-volume recombination when the shared fog weight is exactly zero; no new atmosphere shader or native 3D correction activation.",
+  "limits": [
+    "No statistically established whole-frame FPS gain.",
+    "No constant-60-FPS or cold-start speedup claim.",
+    "Sparse camera rays are not a full-image scientific reference.",
+    "Full-scene equality covers the tested states and GPU, not all hardware."
+  ],
+  "atlas": {
+    "rows": [
+      {
+        "name": "first-use-eager",
+        "components": 2798500,
+        "different": 0,
+        "maxError": 0,
+        "draws": 1,
+        "copies": 0,
+        "pathsCurrent": true
+      },
+      {
+        "name": "coalesced-latest",
+        "components": 2798500,
+        "different": 0,
+        "maxError": 0,
+        "draws": 2,
+        "copies": 0,
+        "pathsCurrent": true
+      },
+      {
+        "name": "old-epoch-after-two-replacements",
+        "components": 2798500,
+        "different": 0,
+        "maxError": 0,
+        "draws": 3,
+        "copies": 1,
+        "pathsCurrent": false
+      },
+      {
+        "name": "explicit-current-source-consumer",
+        "components": 2798500,
+        "different": 0,
+        "maxError": 0,
+        "draws": 4,
+        "copies": 1,
+        "pathsCurrent": true
+      },
+      {
+        "name": "old-epoch-after-medium-change",
+        "components": 2798500,
+        "different": 0,
+        "maxError": 0,
+        "draws": 5,
+        "copies": 2,
+        "pathsCurrent": false
+      },
+      {
+        "name": "new-medium-current",
+        "components": 2798500,
+        "different": 0,
+        "maxError": 0,
+        "draws": 6,
+        "copies": 2,
+        "pathsCurrent": true
+      }
+    ],
+    "draws": 6,
+    "copies": 2,
+    "sourceSize": [
+      75,
+      294
+    ],
+    "largeSize": [
+      965,
+      725
+    ],
+    "snapshotBytes": 352800,
+    "errors": []
+  },
+  "scene": [
+    {
+      "demo": "observer-silly-le-long",
+      "result": {
+        "timings": [
+          {
+            "eagerRequest": 0.331083,
+            "eagerFrame": 9.862749,
+            "candidateRequest": 0.347333,
+            "candidateFrame": 10.816624
+          },
+          {
+            "candidateRequest": 0.376916,
+            "candidateFrame": 10.974999,
+            "eagerRequest": 0.35225,
+            "eagerFrame": 10.897916
+          },
+          {
+            "eagerRequest": 0.329583,
+            "eagerFrame": 10.200416,
+            "candidateRequest": 0.403749,
+            "candidateFrame": 10.461208
+          },
+          {
+            "candidateRequest": 0.370958,
+            "candidateFrame": 11.10225,
+            "eagerRequest": 0.432499,
+            "eagerFrame": 10.487583
+          },
+          {
+            "eagerRequest": 0.36725,
+            "eagerFrame": 11.211333,
+            "candidateRequest": 0.352749,
+            "candidateFrame": 10.431208
+          },
+          {
+            "candidateRequest": 0.365999,
+            "candidateFrame": 9.384249,
+            "eagerRequest": 0.349875,
+            "eagerFrame": 10.432166
+          },
+          {
+            "eagerRequest": 0.476874,
+            "eagerFrame": 10.358541,
+            "candidateRequest": 0.395666,
+            "candidateFrame": 9.508916
+          },
+          {
+            "candidateRequest": 0.364708,
+            "candidateFrame": 11.026,
+            "eagerRequest": 0.370708,
+            "eagerFrame": 10.386625
+          },
+          {
+            "eagerRequest": 0.453458,
+            "eagerFrame": 10.821125,
+            "candidateRequest": 0.302,
+            "candidateFrame": 11.571666
+          },
+          {
+            "candidateRequest": 0.518499,
+            "candidateFrame": 10.592999,
+            "eagerRequest": 0.535375,
+            "eagerFrame": 10.161083
+          },
+          {
+            "eagerRequest": 0.434166,
+            "eagerFrame": 11.949124,
+            "candidateRequest": 0.432291,
+            "candidateFrame": 11.458875
+          },
+          {
+            "candidateRequest": 0.550249,
+            "candidateFrame": 9.580791,
+            "eagerRequest": 0.310166,
+            "eagerFrame": 10.519374
+          },
+          {
+            "eagerRequest": 0.321958,
+            "eagerFrame": 9.582999,
+            "candidateRequest": 0.314,
+            "candidateFrame": 10.798874
+          },
+          {
+            "candidateRequest": 0.370875,
+            "candidateFrame": 12.017583,
+            "eagerRequest": 0.350083,
+            "eagerFrame": 11.666374
+          },
+          {
+            "eagerRequest": 0.382124,
+            "eagerFrame": 10.902125,
+            "candidateRequest": 0.399,
+            "candidateFrame": 9.629125
+          },
+          {
+            "candidateRequest": 0.317791,
+            "candidateFrame": 10.77225,
+            "eagerRequest": 0.343874,
+            "eagerFrame": 11.280749
+          },
+          {
+            "eagerRequest": 0.420916,
+            "eagerFrame": 9.92275,
+            "candidateRequest": 0.368458,
+            "candidateFrame": 11.426583
+          },
+          {
+            "candidateRequest": 0.563416,
+            "candidateFrame": 10.992583,
+            "eagerRequest": 0.325875,
+            "eagerFrame": 9.711416
+          },
+          {
+            "eagerRequest": 0.335083,
+            "eagerFrame": 10.934499,
+            "candidateRequest": 0.5075,
+            "candidateFrame": 12.826166
+          },
+          {
+            "candidateRequest": 0.397124,
+            "candidateFrame": 10.978,
+            "eagerRequest": 0.346,
+            "eagerFrame": 10.959583
+          },
+          {
+            "eagerRequest": 0.324374,
+            "eagerFrame": 11.773708,
+            "candidateRequest": 0.441958,
+            "candidateFrame": 9.512916
+          },
+          {
+            "candidateRequest": 0.335666,
+            "candidateFrame": 15.190416,
+            "eagerRequest": 0.331958,
+            "eagerFrame": 14.737249
+          },
+          {
+            "eagerRequest": 0.547333,
+            "eagerFrame": 10.990624,
+            "candidateRequest": 0.429374,
+            "candidateFrame": 10.179041
+          },
+          {
+            "candidateRequest": 0.419249,
+            "candidateFrame": 10.467374,
+            "eagerRequest": 0.399124,
+            "eagerFrame": 14.580958
+          },
+          {
+            "eagerRequest": 0.31525,
+            "eagerFrame": 9.783749,
+            "candidateRequest": 0.440249,
+            "candidateFrame": 10.700999
+          },
+          {
+            "candidateRequest": 0.431833,
+            "candidateFrame": 10.509708,
+            "eagerRequest": 0.434166,
+            "eagerFrame": 10.044916
+          },
+          {
+            "eagerRequest": 0.520916,
+            "eagerFrame": 14.537791,
+            "candidateRequest": 0.320416,
+            "candidateFrame": 11.348499
+          },
+          {
+            "candidateRequest": 0.424708,
+            "candidateFrame": 9.553375,
+            "eagerRequest": 0.465125,
+            "eagerFrame": 10.658124
+          },
+          {
+            "eagerRequest": 0.415999,
+            "eagerFrame": 10.550708,
+            "candidateRequest": 0.339041,
+            "candidateFrame": 10.645875
+          },
+          {
+            "candidateRequest": 0.419583,
+            "candidateFrame": 11.550291,
+            "eagerRequest": 0.392916,
+            "eagerFrame": 11.001
+          }
+        ],
+        "width": 1500,
+        "height": 844,
+        "samples": 4,
+        "actualThrough": 0.9955824090279832,
+        "testThrough": 0.9955824090279832,
+        "visibleSourceChanges": 753633,
+        "rows": [
+          {
+            "name": "unchanged-repeat",
+            "componentsChecked": 5064000,
+            "changed": 0
+          },
+          {
+            "name": "zero-weight-volume-invisible",
+            "componentsChecked": 5064000,
+            "changed": 0
+          },
+          {
+            "name": "first-visible-use",
+            "componentsChecked": 5064000,
+            "changed": 0
+          }
+        ],
+        "terrain": true
+      },
+      "errors": []
+    },
+    {
+      "demo": "observer-maffliers",
+      "result": {
+        "timings": [
+          {
+            "eagerRequest": 0.316124,
+            "eagerFrame": 14.667166,
+            "candidateRequest": 0.31425,
+            "candidateFrame": 14.457541
+          },
+          {
+            "candidateRequest": 0.21825,
+            "candidateFrame": 14.940499,
+            "eagerRequest": 0.330624,
+            "eagerFrame": 14.958333
+          },
+          {
+            "eagerRequest": 0.360125,
+            "eagerFrame": 14.855166,
+            "candidateRequest": 0.195,
+            "candidateFrame": 14.476249
+          },
+          {
+            "candidateRequest": 0.286833,
+            "candidateFrame": 14.725625,
+            "eagerRequest": 0.499041,
+            "eagerFrame": 15.928416
+          },
+          {
+            "eagerRequest": 0.578749,
+            "eagerFrame": 14.963666,
+            "candidateRequest": 0.217124,
+            "candidateFrame": 14.947874
+          },
+          {
+            "candidateRequest": 0.081125,
+            "candidateFrame": 14.389666,
+            "eagerRequest": 0.513458,
+            "eagerFrame": 14.977625
+          },
+          {
+            "eagerRequest": 0.317875,
+            "eagerFrame": 14.82275,
+            "candidateRequest": 0.147416,
+            "candidateFrame": 14.577374
+          },
+          {
+            "candidateRequest": 0.169624,
+            "candidateFrame": 16.063124,
+            "eagerRequest": 0.409,
+            "eagerFrame": 15.37625
+          },
+          {
+            "eagerRequest": 0.324374,
+            "eagerFrame": 14.722749,
+            "candidateRequest": 0.113249,
+            "candidateFrame": 14.833999
+          },
+          {
+            "candidateRequest": 0.221625,
+            "candidateFrame": 15.308416,
+            "eagerRequest": 0.611708,
+            "eagerFrame": 14.70325
+          },
+          {
+            "eagerRequest": 0.564166,
+            "eagerFrame": 16.08825,
+            "candidateRequest": 0.130083,
+            "candidateFrame": 15.279083
+          },
+          {
+            "candidateRequest": 0.204791,
+            "candidateFrame": 15.165375,
+            "eagerRequest": 0.486416,
+            "eagerFrame": 14.766625
+          },
+          {
+            "eagerRequest": 0.311958,
+            "eagerFrame": 14.9285,
+            "candidateRequest": 0.209374,
+            "candidateFrame": 14.347208
+          },
+          {
+            "candidateRequest": 0.19975,
+            "candidateFrame": 16.015874,
+            "eagerRequest": 0.497624,
+            "eagerFrame": 14.786416
+          },
+          {
+            "eagerRequest": 0.53775,
+            "eagerFrame": 17.002041,
+            "candidateRequest": 0.129749,
+            "candidateFrame": 14.379958
+          },
+          {
+            "candidateRequest": 0.067375,
+            "candidateFrame": 15.044041,
+            "eagerRequest": 0.330124,
+            "eagerFrame": 14.673999
+          },
+          {
+            "eagerRequest": 0.305125,
+            "eagerFrame": 14.786708,
+            "candidateRequest": 0.202458,
+            "candidateFrame": 14.787333
+          },
+          {
+            "candidateRequest": 0.215041,
+            "candidateFrame": 14.383416,
+            "eagerRequest": 0.475708,
+            "eagerFrame": 14.551041
+          },
+          {
+            "eagerRequest": 0.415291,
+            "eagerFrame": 14.874999,
+            "candidateRequest": 0.122541,
+            "candidateFrame": 14.64325
+          },
+          {
+            "candidateRequest": 0.222208,
+            "candidateFrame": 14.638833,
+            "eagerRequest": 0.447624,
+            "eagerFrame": 14.437999
+          },
+          {
+            "eagerRequest": 0.3185,
+            "eagerFrame": 14.355249,
+            "candidateRequest": 0.221875,
+            "candidateFrame": 14.487916
+          },
+          {
+            "candidateRequest": 0.213374,
+            "candidateFrame": 14.466708,
+            "eagerRequest": 0.3105,
+            "eagerFrame": 14.594166
+          },
+          {
+            "eagerRequest": 0.481708,
+            "eagerFrame": 14.787624,
+            "candidateRequest": 0.226041,
+            "candidateFrame": 15.044291
+          },
+          {
+            "candidateRequest": 0.105666,
+            "candidateFrame": 14.896374,
+            "eagerRequest": 0.32875,
+            "eagerFrame": 14.533416
+          },
+          {
+            "eagerRequest": 0.337791,
+            "eagerFrame": 14.694708,
+            "candidateRequest": 0.219041,
+            "candidateFrame": 14.601458
+          },
+          {
+            "candidateRequest": 0.227416,
+            "candidateFrame": 15.436874,
+            "eagerRequest": 0.327499,
+            "eagerFrame": 14.563666
+          },
+          {
+            "eagerRequest": 0.441041,
+            "eagerFrame": 14.796208,
+            "candidateRequest": 0.242249,
+            "candidateFrame": 15.423375
+          },
+          {
+            "candidateRequest": 0.201208,
+            "candidateFrame": 14.782791,
+            "eagerRequest": 0.463874,
+            "eagerFrame": 14.699749
+          },
+          {
+            "eagerRequest": 0.324124,
+            "eagerFrame": 15.055124,
+            "candidateRequest": 0.224124,
+            "candidateFrame": 16.295458
+          },
+          {
+            "candidateRequest": 0.1725,
+            "candidateFrame": 15.320333,
+            "eagerRequest": 0.322583,
+            "eagerFrame": 14.807333
+          }
+        ],
+        "width": 1500,
+        "height": 844,
+        "samples": 4,
+        "actualThrough": 0,
+        "testThrough": 0.5,
+        "visibleSourceChanges": 119201,
+        "rows": [
+          {
+            "name": "unchanged-repeat",
+            "componentsChecked": 5064000,
+            "changed": 0
+          },
+          {
+            "name": "zero-weight-volume-invisible",
+            "componentsChecked": 5064000,
+            "changed": 0
+          },
+          {
+            "name": "first-visible-use",
+            "componentsChecked": 5064000,
+            "changed": 0
+          }
+        ],
+        "terrain": true
+      },
+      "errors": []
+    }
+  ],
+  "playback": [
+    {
+      "run": 1,
+      "demo": "observer-silly-le-long",
+      "root": "/perf-out/aerial-defer-before/src",
+      "dpr": 2,
+      "width": 1000,
+      "height": 563,
+      "seconds": 15,
+      "startMs": 0,
+      "playButton": true,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+      "aerialVolumes": {
+        "draws": 10,
+        "copies": 0
+      },
+      "aerialStart": {
+        "draws": 2,
+        "copies": 0
+      },
+      "drawnMs": 1358,
+      "gpuReadyMs": 1400,
+      "readyMs": 1401,
+      "playCallMs": 1.4000000357627869,
+      "playToAdvanceMs": 21.400000035762787,
+      "playToDrawMs": 21.400000035762787,
+      "referencesShown": false,
+      "intervals": [
+        {
+          "startMs": 0,
+          "frames": 294,
+          "maxMs": 46,
+          "over50": 0
+        },
+        {
+          "startMs": 5000,
+          "frames": 301,
+          "maxMs": 29,
+          "over50": 0
+        },
+        {
+          "startMs": 10000,
+          "frames": 299,
+          "maxMs": 35,
+          "over50": 0
+        },
+        {
+          "startMs": 15000,
+          "frames": 1,
+          "maxMs": 17,
+          "over50": 0
+        }
+      ],
+      "totals": {
+        "mirror": {
+          "count": 433,
+          "totalMs": 601.5000005960464,
+          "maxMs": 4.600000023841858
+        },
+        "copy": {
+          "count": 67,
+          "totalMs": 0.699999988079071,
+          "maxMs": 0.19999998807907104
+        }
+      },
+      "decor": 394,
+      "ways": 397,
+      "lines": 4,
+      "buffer": [
+        1500,
+        844
+      ],
+      "terrain": true,
+      "ratio": 1.5,
+      "firstMs": 2306,
+      "gapCount": 895,
+      "over25": 16,
+      "fps": 59.27662646457686,
+      "p95": 21,
+      "p99": 28.200000047683716,
+      "max": 45.60000002384186,
+      "over50": 0,
+      "programs": 85,
+      "invalidOperations": 0,
+      "errors": []
+    },
+    {
+      "run": 1,
+      "demo": "observer-silly-le-long",
+      "root": "/src",
+      "dpr": 2,
+      "width": 1000,
+      "height": 563,
+      "seconds": 15,
+      "startMs": 0,
+      "playButton": true,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+      "aerialVolumes": {
+        "draws": 10,
+        "copies": 0
+      },
+      "aerialStart": {
+        "draws": 2,
+        "copies": 0
+      },
+      "drawnMs": 1211,
+      "gpuReadyMs": 1222,
+      "readyMs": 1223,
+      "playCallMs": 0.9000000357627869,
+      "playToAdvanceMs": 22.100000023841858,
+      "playToDrawMs": 22.100000023841858,
+      "referencesShown": false,
+      "intervals": [
+        {
+          "startMs": 0,
+          "frames": 295,
+          "maxMs": 36,
+          "over50": 0
+        },
+        {
+          "startMs": 5000,
+          "frames": 300,
+          "maxMs": 32,
+          "over50": 0
+        },
+        {
+          "startMs": 10000,
+          "frames": 299,
+          "maxMs": 37,
+          "over50": 0
+        },
+        {
+          "startMs": 15000,
+          "frames": 1,
+          "maxMs": 16,
+          "over50": 0
+        }
+      ],
+      "totals": {
+        "mirror": {
+          "count": 432,
+          "totalMs": 645.9000008702278,
+          "maxMs": 5.5
+        },
+        "copy": {
+          "count": 67,
+          "totalMs": 0.7000001072883606,
+          "maxMs": 0.10000002384185791
+        }
+      },
+      "decor": 394,
+      "ways": 397,
+      "lines": 4,
+      "buffer": [
+        1500,
+        844
+      ],
+      "terrain": true,
+      "ratio": 1.5,
+      "firstMs": 1910,
+      "gapCount": 895,
+      "over25": 16,
+      "fps": 59.26956061057581,
+      "p95": 21.19999998807907,
+      "p99": 30.19999998807907,
+      "max": 36.60000002384186,
+      "over50": 0,
+      "programs": 85,
+      "invalidOperations": 0,
+      "errors": []
+    },
+    {
+      "run": 1,
+      "demo": "observer-maffliers",
+      "root": "/perf-out/aerial-defer-before/src",
+      "dpr": 2,
+      "width": 1000,
+      "height": 563,
+      "seconds": 15,
+      "startMs": 0,
+      "playButton": true,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+      "aerialVolumes": {
+        "draws": 7,
+        "copies": 0
+      },
+      "aerialStart": {
+        "draws": 1,
+        "copies": 0
+      },
+      "drawnMs": 1589,
+      "gpuReadyMs": 1607,
+      "readyMs": 1608,
+      "playCallMs": 1.300000011920929,
+      "playToAdvanceMs": 27.80000001192093,
+      "playToDrawMs": 27.80000001192093,
+      "referencesShown": false,
+      "intervals": [
+        {
+          "startMs": 0,
+          "frames": 352,
+          "maxMs": 43,
+          "over50": 0
+        },
+        {
+          "startMs": 5000,
+          "frames": 268,
+          "maxMs": 41,
+          "over50": 0
+        },
+        {
+          "startMs": 10000,
+          "frames": 266,
+          "maxMs": 43,
+          "over50": 0
+        },
+        {
+          "startMs": 15000,
+          "frames": 1,
+          "maxMs": 26,
+          "over50": 0
+        }
+      ],
+      "totals": {
+        "copy": {
+          "count": 74,
+          "totalMs": 2.9999999403953552,
+          "maxMs": 0.19999998807907104
+        }
+      },
+      "decor": 1027,
+      "ways": 245,
+      "lines": 26,
+      "buffer": [
+        1500,
+        844
+      ],
+      "terrain": true,
+      "ratio": 1.5,
+      "firstMs": 2299,
+      "gapCount": 887,
+      "over25": 161,
+      "fps": 48.48769768179126,
+      "p95": 34,
+      "p99": 39.5,
+      "max": 43.19999998807907,
+      "over50": 0,
+      "programs": 64,
+      "invalidOperations": 0,
+      "errors": []
+    },
+    {
+      "run": 1,
+      "demo": "observer-maffliers",
+      "root": "/src",
+      "dpr": 2,
+      "width": 1000,
+      "height": 563,
+      "seconds": 15,
+      "startMs": 0,
+      "playButton": true,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+      "aerialVolumes": {
+        "draws": 1,
+        "copies": 5
+      },
+      "aerialStart": {
+        "draws": 1,
+        "copies": 0
+      },
+      "drawnMs": 1513,
+      "gpuReadyMs": 1522,
+      "readyMs": 1523,
+      "playCallMs": 1.699999988079071,
+      "playToAdvanceMs": 32.80000001192093,
+      "playToDrawMs": 32.80000001192093,
+      "referencesShown": false,
+      "intervals": [
+        {
+          "startMs": 0,
+          "frames": 351,
+          "maxMs": 36,
+          "over50": 0
+        },
+        {
+          "startMs": 5000,
+          "frames": 265,
+          "maxMs": 43,
+          "over50": 0
+        },
+        {
+          "startMs": 10000,
+          "frames": 271,
+          "maxMs": 41,
+          "over50": 0
+        },
+        {
+          "startMs": 15000,
+          "frames": 1,
+          "maxMs": 35,
+          "over50": 0
+        }
+      ],
+      "totals": {
+        "copy": {
+          "count": 74,
+          "totalMs": 2.6000001430511475,
+          "maxMs": 0.20000004768371582
+        }
+      },
+      "decor": 1027,
+      "ways": 245,
+      "lines": 26,
+      "buffer": [
+        1500,
+        844
+      ],
+      "terrain": true,
+      "ratio": 1.5,
+      "firstMs": 2218,
+      "gapCount": 888,
+      "over25": 182,
+      "fps": 48.54820103775805,
+      "p95": 33.40000003576279,
+      "p99": 39.5,
+      "max": 42.5,
+      "over50": 0,
+      "programs": 64,
+      "invalidOperations": 0,
+      "errors": []
+    },
+    {
+      "run": 2,
+      "demo": "observer-silly-le-long",
+      "root": "/src",
+      "dpr": 2,
+      "width": 1000,
+      "height": 563,
+      "seconds": 15,
+      "startMs": 0,
+      "playButton": true,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+      "aerialVolumes": {
+        "draws": 10,
+        "copies": 0
+      },
+      "aerialStart": {
+        "draws": 2,
+        "copies": 0
+      },
+      "drawnMs": 1188,
+      "gpuReadyMs": 1200,
+      "readyMs": 1201,
+      "playCallMs": 0.9000000357627869,
+      "playToAdvanceMs": 19.900000035762787,
+      "playToDrawMs": 19.900000035762787,
+      "referencesShown": false,
+      "intervals": [
+        {
+          "startMs": 0,
+          "frames": 283,
+          "maxMs": 47,
+          "over50": 0
+        },
+        {
+          "startMs": 5000,
+          "frames": 300,
+          "maxMs": 43,
+          "over50": 0
+        },
+        {
+          "startMs": 10000,
+          "frames": 300,
+          "maxMs": 33,
+          "over50": 0
+        },
+        {
+          "startMs": 15000,
+          "frames": 1,
+          "maxMs": 16,
+          "over50": 0
+        }
+      ],
+      "totals": {
+        "mirror": {
+          "count": 426,
+          "totalMs": 594.0999999046326,
+          "maxMs": 4.800000011920929
+        },
+        "copy": {
+          "count": 67,
+          "totalMs": 1.399999976158142,
+          "maxMs": 0.19999998807907104
+        }
+      },
+      "decor": 394,
+      "ways": 397,
+      "lines": 4,
+      "buffer": [
+        1500,
+        844
+      ],
+      "terrain": true,
+      "ratio": 1.5,
+      "firstMs": 1873,
+      "gapCount": 884,
+      "over25": 22,
+      "fps": 58.55118923833089,
+      "p95": 21.30000001192093,
+      "p99": 36.09999996423721,
+      "max": 46.89999997615814,
+      "over50": 0,
+      "programs": 85,
+      "invalidOperations": 0,
+      "errors": []
+    },
+    {
+      "run": 2,
+      "demo": "observer-silly-le-long",
+      "root": "/perf-out/aerial-defer-before/src",
+      "dpr": 2,
+      "width": 1000,
+      "height": 563,
+      "seconds": 15,
+      "startMs": 0,
+      "playButton": true,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+      "aerialVolumes": {
+        "draws": 10,
+        "copies": 0
+      },
+      "aerialStart": {
+        "draws": 2,
+        "copies": 0
+      },
+      "drawnMs": 1182,
+      "gpuReadyMs": 1199,
+      "readyMs": 1200,
+      "playCallMs": 1.600000023841858,
+      "playToAdvanceMs": 15.300000011920929,
+      "playToDrawMs": 15.300000011920929,
+      "referencesShown": false,
+      "intervals": [
+        {
+          "startMs": 0,
+          "frames": 291,
+          "maxMs": 44,
+          "over50": 0
+        },
+        {
+          "startMs": 5000,
+          "frames": 301,
+          "maxMs": 24,
+          "over50": 0
+        },
+        {
+          "startMs": 10000,
+          "frames": 300,
+          "maxMs": 31,
+          "over50": 0
+        },
+        {
+          "startMs": 15000,
+          "frames": 1,
+          "maxMs": 16,
+          "over50": 0
+        }
+      ],
+      "totals": {
+        "mirror": {
+          "count": 436,
+          "totalMs": 577.5000005364418,
+          "maxMs": 5.099999964237213
+        },
+        "copy": {
+          "count": 67,
+          "totalMs": 1.2999998927116394,
+          "maxMs": 0.10000002384185791
+        }
+      },
+      "decor": 394,
+      "ways": 397,
+      "lines": 4,
+      "buffer": [
+        1500,
+        844
+      ],
+      "terrain": true,
+      "ratio": 1.5,
+      "firstMs": 1851,
+      "gapCount": 893,
+      "over25": 12,
+      "fps": 59.13045781413999,
+      "p95": 20.80000001192093,
+      "p99": 28.399999976158142,
+      "max": 43.90000003576279,
+      "over50": 0,
+      "programs": 85,
+      "invalidOperations": 0,
+      "errors": []
+    },
+    {
+      "run": 2,
+      "demo": "observer-maffliers",
+      "root": "/src",
+      "dpr": 2,
+      "width": 1000,
+      "height": 563,
+      "seconds": 15,
+      "startMs": 0,
+      "playButton": true,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+      "aerialVolumes": {
+        "draws": 1,
+        "copies": 5
+      },
+      "aerialStart": {
+        "draws": 1,
+        "copies": 0
+      },
+      "drawnMs": 1414,
+      "gpuReadyMs": 1428,
+      "readyMs": 1429,
+      "playCallMs": 2.699999988079071,
+      "playToAdvanceMs": 34.10000002384186,
+      "playToDrawMs": 34.10000002384186,
+      "referencesShown": false,
+      "intervals": [
+        {
+          "startMs": 0,
+          "frames": 355,
+          "maxMs": 34,
+          "over50": 0
+        },
+        {
+          "startMs": 5000,
+          "frames": 292,
+          "maxMs": 57,
+          "over50": 2
+        },
+        {
+          "startMs": 10000,
+          "frames": 292,
+          "maxMs": 40,
+          "over50": 0
+        },
+        {
+          "startMs": 15000,
+          "frames": 1,
+          "maxMs": 33,
+          "over50": 0
+        }
+      ],
+      "totals": {
+        "copy": {
+          "count": 75,
+          "totalMs": 2.3000000715255737,
+          "maxMs": 0.19999998807907104
+        }
+      },
+      "decor": 1027,
+      "ways": 245,
+      "lines": 26,
+      "buffer": [
+        1500,
+        844
+      ],
+      "terrain": true,
+      "ratio": 1.5,
+      "firstMs": 2127,
+      "gapCount": 940,
+      "over25": 155,
+      "fps": 51.40657129117111,
+      "p95": 33.5,
+      "p99": 38.5,
+      "max": 57.10000002384186,
+      "over50": 2,
+      "programs": 64,
+      "invalidOperations": 0,
+      "errors": []
+    },
+    {
+      "run": 2,
+      "demo": "observer-maffliers",
+      "root": "/perf-out/aerial-defer-before/src",
+      "dpr": 2,
+      "width": 1000,
+      "height": 563,
+      "seconds": 15,
+      "startMs": 0,
+      "playButton": true,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+      "aerialVolumes": {
+        "draws": 7,
+        "copies": 0
+      },
+      "aerialStart": {
+        "draws": 1,
+        "copies": 0
+      },
+      "drawnMs": 1399,
+      "gpuReadyMs": 1414,
+      "readyMs": 1414,
+      "playCallMs": 1.9000000357627869,
+      "playToAdvanceMs": 32.60000002384186,
+      "playToDrawMs": 32.60000002384186,
+      "referencesShown": false,
+      "intervals": [
+        {
+          "startMs": 0,
+          "frames": 356,
+          "maxMs": 42,
+          "over50": 0
+        },
+        {
+          "startMs": 5000,
+          "frames": 286,
+          "maxMs": 51,
+          "over50": 1
+        },
+        {
+          "startMs": 10000,
+          "frames": 286,
+          "maxMs": 41,
+          "over50": 0
+        },
+        {
+          "startMs": 15000,
+          "frames": 1,
+          "maxMs": 17,
+          "over50": 0
+        }
+      ],
+      "totals": {
+        "copy": {
+          "count": 74,
+          "totalMs": 3,
+          "maxMs": 0.19999998807907104
+        }
+      },
+      "decor": 1027,
+      "ways": 245,
+      "lines": 26,
+      "buffer": [
+        1500,
+        844
+      ],
+      "terrain": true,
+      "ratio": 1.5,
+      "firstMs": 2112,
+      "gapCount": 929,
+      "over25": 162,
+      "fps": 50.844489201769555,
+      "p95": 33.60000002384186,
+      "p99": 39.10000002384186,
+      "max": 50.59999996423721,
+      "over50": 1,
+      "programs": 64,
+      "invalidOperations": 0,
+      "errors": []
+    }
+  ]
+}
