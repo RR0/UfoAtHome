@@ -23,7 +23,7 @@ try{
   await page.waitForFunction(()=>scene.sceneRenderer.framesDrawn>0&&scene.sceneRenderer.sceneSettled()&&!scene.sceneRenderer.railwayPreparing,undefined,{timeout:120000}).catch(async e=>{console.error(await page.evaluate(()=>{const r=scene.sceneRenderer;return{frames:r.framesDrawn,settled:r.sceneSettled(),railway:r.railwayPreparing,terrain:!!r.terrainMesh,lost:r.renderer.getContext().isContextLost()}}));throw e})
   console.error('Loaded',demo)
   await page.waitForTimeout(2000)
-  const result=await page.evaluate(async({identity,copied})=>{
+  const result=await page.evaluate(async({identity,copied,sourceBasis,prefetchSource})=>{
    const T=await import('/scripts/perf/render-test-three.mjs'),r=scene.sceneRenderer,check=(v,m)=>{if(!v)throw Error(m)}
    const {AerialUniformTransmission}=await import('/src/render3d/AerialUniformTransmission.ts')
    const {nativePathCorrectionTrial}=await import('/scripts/perf/native-path-correction-trial.mjs')
@@ -36,11 +36,15 @@ try{
    const image=()=>{r.renderOnce();const p=new Uint16Array(target.width*target.height*4);r.renderer.readRenderTargetPixels(target,0,0,target.width,target.height,p);return p}
    const diff=(a,b)=>{let changed=0,alpha=0;for(let i=0;i<a.length;i++)if(a[i]!==b[i]){changed++;if(i%4===3)alpha++}return{changed,alpha,components:a.length}}
    image()
-   const reference=await nativePathCorrectionTrial(r);reference.dispose()
-   const otherPixels=new Float32Array(r.scatteredSky.tables.directPaths.width*r.scatteredSky.tables.directPaths.height/2*4)
-   r.renderer.readRenderTargetPixels(r.scatteredSky.tables.directPaths,0,reference.selected===1?r.scatteredSky.tables.directPaths.height/2:0,r.scatteredSky.tables.directPaths.width,r.scatteredSky.tables.directPaths.height/2,otherPixels)
+   if(sourceBasis&&!copied)throw Error('Basis source diagnostic requires owned material copies')
+   const reference=await nativePathCorrectionTrial(r,'native',{sourceBasis,prefetchSource});reference.detach()
+   let otherPixels
+   if(sourceBasis){otherPixels=new Float32Array(50*147*4);r.renderer.readRenderTargetPixels(r.scatteredSky.tables.aerial,0,reference.selected===1?147:0,50,147,otherPixels)}
+   else{otherPixels=new Float32Array(r.scatteredSky.tables.directPaths.width*r.scatteredSky.tables.directPaths.height/2*4);r.renderer.readRenderTargetPixels(r.scatteredSky.tables.directPaths,0,reference.selected===1?r.scatteredSky.tables.directPaths.height/2:0,r.scatteredSky.tables.directPaths.width,r.scatteredSky.tables.directPaths.height/2,otherPixels)}
+   const companionAllocatedByCandidate=!!r.scatteredSky.tables.directPaths
+   if(sourceBasis)check(!companionAllocatedByCandidate,'Basis field allocated a companion')
    check(otherPixels.every((v,i)=>i%4===3||v===0),'Second direct source requires its own cloud field')
-   const sourceRevision=reference.source.revision,proof=new AerialUniformTransmission(r.renderer)
+   const sourceRevision=reference.source.revision,sourceSelected=reference.selected,proof=new AerialUniformTransmission(r.renderer)
    const field=await cameraFroxelTrial(r,reference,{camera:sourceCamera})
    let state='pending',ready=false,enabled=true,forceInvalid=false,generations=0,owner
    const beforeView=view=>{
@@ -50,20 +54,49 @@ try{
     const c=r.scene.fog.color,fade=r.shadowSource===r.solarTransmission?r.sunThrough:r.shadowSource===r.lunarTransmission?r.moonThrough:undefined
     if(fade===undefined)return
     state=proof.poll(c.cloudMap,r.cloudShadows.revision,c.through,fade)
-    if(state==='varying'&&reference.refresh()&&reference.source.revision===sourceRevision&&field.updateCamera(view)){field.generate();generations++;ready=true}
+    if(state==='varying'&&reference.refresh()&&reference.source.revision===sourceRevision&&reference.selected===sourceSelected&&field.updateCamera(view)){field.generate();generations++;ready=true}
    }
    const withCamera=identity?((view,target,draw)=>{const previous=field.uniforms.fieldEnabled.value;field.uniforms.fieldEnabled.value=!!target;try{return draw()}finally{field.uniforms.fieldEnabled.value=previous}}):field.withCamera
-   const current=()=>enabled&&ready&&(identity||field.valid&&r.scatteredSky.tables.isAerialDirectCurrent(reference.source))
+   const current=()=>enabled&&ready&&(identity||field.valid&&reference.isCurrent())
    if(copied){
     const {nativeViewProgramTrial}=await import('/scripts/perf/native-view-program-trial.mjs'),{aerialCorrectionShader}=await import('/src/render3d/AerialComposition.ts')
     owner=nativeViewProgramTrial(r,{...field,withCamera,beforeView,isCurrent:()=>current()&&field.uniforms.fieldEnabled.value,shader:identity?undefined:(shader=>aerialCorrectionShader(shader).replace('void main() {',field.provider+'\nvoid main() {'))})
    }else owner=await nativePathCorrectionTrial(r,'native',{...field,withCamera,nativeIdentity:identity,key:identity?'native-identity-view-v1':field.key,nativeProgramFallback:true,beforeView,isCurrent:current})
-   const originalPosition=r.camera.position.clone(),originalQuaternion=r.camera.quaternion.clone(),poses=[]
+   const originalPosition=r.camera.position.clone(),originalQuaternion=r.camera.quaternion.clone(),poses=[],epochChecks=[]
    try{
     const gl=r.renderer.getContext(),deadline=performance.now()+5000
     // Let an initial uniform proof complete without blocking on GPU work.
     image();gl.flush()
     while(state==='pending'){check(performance.now()<deadline,'Uniform proof timeout');await new Promise(resolve=>setTimeout(resolve,2));image()}
+    if(sourceBasis&&state==='varying'){
+     check(field.valid,'Initial field unavailable for epoch checks')
+     const c=r.scene.fog.color
+     const changed=(name,object,key,value)=>{
+      const old=object[key];object[key]=value
+      try{check(!field.valid,'Stale '+name+' accepted');epochChecks.push(name)}finally{object[key]=old}
+      check(field.valid,'Restored '+name+' rejected')
+     }
+     changed('exposure',c.volume,'scale',c.volume.scale*1.1)
+     changed('extinction',r.scene.fog,'near',r.scene.fog.near*1.1)
+     changed('haze',r.scene.fog,'far',r.scene.fog.far*1.1)
+     changed('cloud revision',r.cloudShadows,'mapRevision',r.cloudShadows.revision+1)
+     const changedMap=new T.Texture();try{changed('cloud map',c,'cloudMap',changedMap)}finally{changedMap.dispose()}
+     changed('cloud origin',c.eye,'x',c.eye.x+1)
+     changed('cloud projection',c.projection,'z',c.projection.z+1)
+     changed('source weight',c,'through',c.through+.01)
+     changed('volume height',c.replaced,'w',c.replaced.w+1)
+     changed('source fade',r,reference.selected===1?'sunThrough':'moonThrough',reference.uniforms.trialFade.value+.01)
+     const table=r.scatteredSky.tables,original=reference.source
+     const setPhase=delta=>table.aerialTexture((original.sunAzimuthRad+delta)*180/Math.PI,original.moonAzimuthRad*180/Math.PI,original.sunScale,original.moonScale)
+     setPhase(.01)
+     check(!field.valid,'Changed phase accepted')
+     check(reference.refresh()&&!field.valid,'Refreshing descriptor revived old integration')
+     check(field.updateCamera(sourceCamera),'Changed phase update failed');field.generate();check(field.valid,'Changed phase regeneration rejected')
+     setPhase(0)
+     check(!field.valid&&reference.refresh()&&!field.valid,'Restoring phase revived wrong integration')
+     check(field.updateCamera(sourceCamera),'Restored phase update failed');field.generate();check(field.valid,'Restored phase regeneration rejected')
+     epochChecks.push('phase invalidation, descriptor refresh and regeneration')
+    }
     for(const [x,z,yaw] of [[0,0,0],[0,0,.2],[0,0,-.2],[4,0,0],[-4,3,.1],[0,0,0]]){
      r.camera.position.copy(originalPosition).add(new T.Vector3(x,0,z));r.camera.quaternion.copy(originalQuaternion).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),yaw));r.camera.updateMatrixWorld(true)
      owner.attach(false);image();const native=image()
@@ -114,9 +147,9 @@ try{
     }finally{for(const name of calls)gl[name]=originals[name];r.mirrors.drawnAtMs=mirrorAt}
     const glError=gl.getError();check(glError===0,'WebGL error '+glError)
     const copies=copied?owner.copies:undefined,ownedPrograms=copied?owner.programs().size:undefined;owner.dispose()
-    return {copied,copies,ownedPrograms,identity,visibility,poses,otherComparison,nestedComparison,nestedCalls,nestedActive,timings,mirrorProtocol:'Refresh on every timed and warm-up frame in both modes',generations,source:{width:target.width,height:target.height,samples:target.samples},fieldBytes:field.bytes,glError,readbacks:'Diagnostic image/reference checks only; classifier and producer use none'}
-   }finally{owner.dispose();field.dispose();proof.dispose();r.camera.position.copy(originalPosition);r.camera.quaternion.copy(originalQuaternion);r.camera.updateMatrixWorld(true);r.renderer.render=render}
-  },{identity:process.env.NATIVE_IDENTITY==='1',copied:process.env.OWNER_COPIES==='1'})
+    return {epochChecks,prefetchSource,sourceBasis,companionAllocatedByCandidate,copied,copies,ownedPrograms,identity,visibility,poses,otherComparison,nestedComparison,nestedCalls,nestedActive,timings,mirrorProtocol:'Refresh on every timed and warm-up frame in both modes',generations,source:{width:target.width,height:target.height,samples:target.samples},fieldBytes:field.bytes,glError,readbacks:'Diagnostic image/reference checks only; classifier and producer use none'}
+   }finally{owner.dispose();field.dispose();reference.dispose();proof.dispose();r.camera.position.copy(originalPosition);r.camera.quaternion.copy(originalQuaternion);r.camera.updateMatrixWorld(true);r.renderer.render=render}
+  },{identity:process.env.NATIVE_IDENTITY==='1',copied:process.env.OWNER_COPIES==='1',sourceBasis:process.env.SOURCE_BASIS==='1',prefetchSource:process.env.SOURCE_PREFETCH==='1'})
   assert.deepEqual(errors,[]);assert.equal(result.glError,0,'WebGL error');rows.push({demo,result,errors});await page.close()
  }
  console.log(JSON.stringify(rows,null,2))

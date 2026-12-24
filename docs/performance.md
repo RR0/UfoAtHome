@@ -6391,3 +6391,81 @@ node scripts/perf/aerial-cloud-state.mjs observer-silly-le-long observer-mafflie
 unselected interpolation controls. No model or production quality/performance
 threshold is changed. These diagnostics remain outside the application bundle;
 there are no source, test, package or dependency changes in the ordinary engine.
+
+### Native source coefficients without a companion atlas
+
+The optional camera-field diagnostic can now observe the current native
+75 x 294 source basis through `AtmosphereTables.aerialSourceBasis()`. Observation
+allocates no GPU object, draws nothing and does not finish pending atmospheric
+work. Its immutable descriptor identifies live texture contents, the raw
+coefficient revision, altitude, source elevations, azimuths and irradiances.
+It is not a retained history image. A pending/saved or different total-volume
+texture is rejected. No ordinary renderer calls this API yet.
+
+`AerialBasisSampling.ts` reuses the native phase and direct-source expressions,
+including the four neighbouring texels of the native angular/distance atlas.
+It preserves signed RGB, spectral integration already contained in the basis,
+and separation from multiple scattering. Naive Float32 bilinear weights failed
+against hardware filtering and are retained as a failed control. Two alternating
+R16F ramps at the native axis lengths recover the hardware's interpolation
+weights instead. Their texel payload is 4,830 bytes, replacing the diagnostic's
+22,388,000-byte RGBA32F companion; the existing 352,800-byte source basis and
+174,080-byte camera field remain. These payload sizes exclude driver allocation
+and staging overhead.
+
+On Chrome for Testing 161 / Apple M3 Pro ANGLE Metal, 786,432 component checks
+cover native texel centres, angular poles/seams, both source layers, all distance
+tiles, random filtered locations, changing illumination and synthetic signed
+coefficients. All pass the unchanged `16 * 2^-23 * max(abs(referenceRGB)) + 1e-12`
+budget; the largest ratio is 0.113 of that budget. Pixel-centre evaluation is
+bit identical in these tests. This is not a portability certificate for every
+texture format/backend or an error bound for the complete atmospheric field.
+
+Direct on-demand reconstruction repeated at every integration endpoint is too
+slow: one controlled Silly run gives 15.13 / 17.39 ms median native/field GPU
+time. Optional `SOURCE_PREFETCH=1` evaluates the needed distance knots once per
+actual ray, then reuses them in its integration. One run gives 15.22 / 11.81 ms,
+but a repeat gives 13.09 / 15.58 ms; median paired differences are approximately
++0.04 and +0.28 ms. These noisy results do not establish a performance gain or
+non-regression. They must not be reported as production FPS improvements.
+
+The moving-camera owner verifies exact native output for invalid fields, other
+cameras, nested rendering and Maffliers' uniform bypass. It never allocates the
+companion in basis mode. Additional controls reject exposure, extinction,
+cloud-map identity/revision/origin/projection, source weights/fade and phase
+changes. Refreshing a source descriptor cannot revive an integration computed
+from an older descriptor; regeneration is required. Other-source darkness is
+still verified once by diagnostic readback and guarded by raw revision, not a
+completed runtime evolving-source ownership mechanism.
+
+Final-display comparison against the native-companion 256-interval reference
+still fails the strict quality gate: Silly improves 2,999 RGB components but
+worsens 33 by one level of 255; 64 differ from the reference. Alpha is unchanged.
+The HDR fixture retains its 10 reported budget failures. High-precision sampler
+qualifiers alone do not resolve this interpolation/rounding issue. Maffliers'
+physical correction is zero; the native owner bypass is tested separately from
+the always-enabled quality shader. No threshold is relaxed and this field is
+not enabled in the ordinary renderer.
+
+The renderer suite passes 1,244 tests in 156 files, and the production TypeScript
+and Vite build passes. The accompanying native playback comparison uses the
+previous committed source plus identical generated schemas, the same browser,
+recordings, 1.5 pixel ratio, 1500 x 844 buffer, actual 3D terrain and effects.
+Runs are sequential, in alternating source order, with posters hidden and
+reference overlays disabled. Startup figures include browser/driver cache
+order effects; no cold-start gain is claimed. Full raw timing samples, rejected
+controls and native playback summaries are retained in
+[the source-basis experiment](experiments/aerial-source-basis.json).
+
+Reproduce with the common Vite/browser environment, sequentially and away from
+builds/tests:
+
+```sh
+node scripts/perf/aerial-basis-sampling.mjs observer-silly-le-long observer-maffliers
+SOURCE_BASIS=1 SOURCE_PREFETCH=1 OWNER_COPIES=1 node scripts/perf/aerial-camera-owner.mjs observer-silly-le-long observer-maffliers
+SOURCE_BASIS=1 SOURCE_PREFETCH=1 REFERENCE_MAIN_ONLY=1 VISIBLE_OUTPUT=1 node scripts/perf/native-path-scene.mjs observer-silly-le-long observer-maffliers
+```
+
+This completes a tested source-sampling primitive and diagnostic coherence
+checks, not production camera-field integration, verified constant 60 FPS,
+cold-start acceptance, or resolution of the remaining spatial quality failures.

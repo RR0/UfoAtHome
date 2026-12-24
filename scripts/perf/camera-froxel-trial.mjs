@@ -1,7 +1,8 @@
 // Per-view diagnostic, never imported by the engine. A separate producer keeps
 // integration loops out of surfaces. Refresh camera/inputs explicitly before use;
 // no temporal history or reuse across a changed pose is accepted.
-export async function cameraFroxelTrial(host,reference,{width=32,height=18,depth=16,steps=32,camera=host.camera,depthInterpolation='linear',lookup='screen'}={}){
+export async function cameraFroxelTrial(host,reference,{width=32,height=18,depth=16,steps=32,camera=host.camera,depthInterpolation='linear',lookup='screen',highpSamplers=false}={}){
+ if(reference.samplerDisposed)throw Error('Disposed source sampler')
  const T=await import('/scripts/perf/render-test-three.mjs')
  const {EXPONENTIAL_MEAN_DENSITY_GLSL}=await import('/src/render3d/AerialIntegration.ts')
  const {FINITE_FLOAT_GLSL}=await import('/src/render3d/FiniteFloat.ts')
@@ -22,7 +23,7 @@ export async function cameraFroxelTrial(host,reference,{width=32,height=18,depth
  uniforms.fieldClipX={value:new T.Vector3(clip[0],clip[4],clip[8])}
  uniforms.fieldClipY={value:new T.Vector3(clip[1],clip[5],clip[9])}
  const fog={volume:c.volume.texture,scale:c.volume.scale,replaced:c.replaced.clone(),cloudMap:c.cloudMap,eye:c.eye.clone(),projection:c.projection.clone(),through:c.through}
- const material=new T.RawShaderMaterial({glslVersion:T.GLSL3,depthTest:false,depthWrite:false,blending:T.NoBlending,uniforms:{...reference.uniforms,testEye:uniforms.fieldEye,testAir:{value:air},testHaze:{value:haze},fieldRotation:{value:rotation},fieldInverse:{value:camera.projectionMatrixInverse.clone()},fieldFar:uniforms.fieldFar,fogColor:{value:fog}},vertexShader:'in vec3 position;void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`precision highp float;precision highp int;
+ const material=new T.RawShaderMaterial({glslVersion:T.GLSL3,depthTest:false,depthWrite:false,blending:T.NoBlending,uniforms:{...reference.uniforms,testEye:uniforms.fieldEye,testAir:{value:air},testHaze:{value:haze},fieldRotation:{value:rotation},fieldInverse:{value:camera.projectionMatrixInverse.clone()},fieldFar:uniforms.fieldFar,fogColor:{value:fog}},vertexShader:'in vec3 position;void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`precision highp float;precision highp int;${highpSamplers?'precision highp sampler2D;':''}
  #define USE_FOG
  uniform vec3 testEye,testAir,testHaze;uniform mat4 fieldRotation,fieldInverse;uniform float fieldFar;vec3 vAerialWorld;
  struct Airlight{sampler2D volume;sampler2D cloudMap;float scale;vec4 replaced;vec3 eye;vec3 projection;float through;};uniform Airlight fogColor;
@@ -42,12 +43,26 @@ export async function cameraFroxelTrial(host,reference,{width=32,height=18,depth
    vec3 unitRay=(fieldRotation*vec4(near.xyz*(-1./near.z),0.)).xyz;
    float az=fract(atan(unitRay.x,-unitRay.z)*.15915494309189535),elevation=asin(clamp(unitRay.y/length(unitRay),-1.,1.));
    float row=(1.+sign(elevation)*sqrt(abs(elevation)*.63661977236758))*72.;vec2 sourceUv=(vec2(az*192.,row)+.5)/vec2(193.,145.);
-   integral=trialSlice(0.,sourceUv)*trialScale*length(unitRay)*(testAir*exp(-testEye.y/8000.)+testHaze*exp(-testEye.y/1200.))*(trialTransmission(testEye)-fogColor.through);
+   integral=${reference.cachedSourceNodes?'trialSliceUncached':'trialSlice'}(0.,sourceUv)*trialScale*length(unitRay)*(testAir*exp(-testEye.y/8000.)+testHaze*exp(-testEye.y/1200.))*(trialTransmission(testEye)-fogColor.through);
   }else{aerialPathCorrection(ray,integral);integral/=distance;}
   value=vec4(integral,1.);
  }`})
  const scene=new T.Scene(),quadCamera=new T.OrthographicCamera(-1,1,1,-1,0,1),geometry=new T.PlaneGeometry(2,2);scene.add(new T.Mesh(geometry,material))
- let valid=false
+ let valid=false,producedSource,cloudRevision,producedFade,producedScale,inputNear=host.scene.fog.near,inputHaze=host.scene.fog.far
+ const same=(a,b)=>Number.isFinite(Math.fround(a))&&Math.fround(a)===Math.fround(b)
+ const same3=(a,b)=>same(a.x,b.x)&&same(a.y,b.y)&&same(a.z,b.z)
+ const currentInputs=()=>{
+  if(!valid||producedSource!==reference.source||!reference.isCurrent())return false
+  const current=host.scene.fog?.color
+  const selected=host.shadowSource===host.solarTransmission?1:host.shadowSource===host.lunarTransmission?2:0
+  const fade=selected===1?host.sunThrough:selected===2?host.moonThrough:undefined
+  return !!current?.volume&&selected===reference.selected&&same(fade,producedFade)
+   &&current.volume.texture===fog.volume&&same(current.volume.scale,producedScale)
+   &&current.cloudMap===fog.cloudMap&&host.cloudShadows?.revision===cloudRevision
+   &&same3(current.eye,fog.eye)&&same3(current.projection,fog.projection)
+   &&same(current.through,fog.through)&&same(current.replaced.w,fog.replaced.w)
+   &&same(host.scene.fog.near,inputNear)&&same(host.scene.fog.far,inputHaze)
+ }
  const updateCamera=view=>{
   valid=false
   const current=host.scene.fog.color
@@ -60,6 +75,7 @@ export async function cameraFroxelTrial(host,reference,{width=32,height=18,depth
   uniforms.fieldClip.value.multiplyMatrices(view.projectionMatrix,view.matrixWorldInverse)
   uniforms.fieldClipX.value.set(clip[0],clip[4],clip[8]);uniforms.fieldClipY.value.set(clip[1],clip[5],clip[9])
   material.uniforms.fieldInverse.value.copy(view.projectionMatrixInverse)
+  inputNear=host.scene.fog.near;inputHaze=host.scene.fog.far
   air.fromArray(ratios.rayleighRatios.map(x=>Math.fround(host.scene.fog.near*Number(x.toFixed(4)))))
   haze.fromArray(ratios.aerosol.map(x=>Math.fround(host.scene.fog.far*Number((x/ratios.aerosol[1]).toFixed(4)))))
   fog.volume=current.volume.texture;fog.scale=current.volume.scale;fog.replaced.copy(current.replaced)
@@ -68,9 +84,10 @@ export async function cameraFroxelTrial(host,reference,{width=32,height=18,depth
  }
  const generate=(intervals=steps)=>{
   if(!Number.isSafeInteger(intervals)||intervals<2||intervals>256)throw Error('Invalid integration interval count')
+  if(!reference.isCurrent()){valid=false;return false}
   const previous=renderer.getRenderTarget(),face=renderer.getActiveCubeFace(),mip=renderer.getActiveMipmapLevel(),auto=renderer.autoClear
   try{renderer.autoClear=false;renderer.setRenderTarget(output);const enabled=reference.uniforms.trialEnabled.value,n=reference.uniforms.trialSteps.value
-   try{reference.uniforms.trialEnabled.value=true;reference.uniforms.trialSteps.value=intervals;renderer.render(scene,quadCamera);valid=true}
+   try{reference.uniforms.trialEnabled.value=true;reference.uniforms.trialSteps.value=intervals;renderer.render(scene,quadCamera);producedSource=reference.source;cloudRevision=host.cloudShadows?.revision;producedFade=reference.uniforms.trialFade.value;producedScale=reference.uniforms.trialScale.value;valid=true}
    finally{reference.uniforms.trialEnabled.value=enabled;reference.uniforms.trialSteps.value=n}
   }finally{renderer.autoClear=auto;renderer.setRenderTarget(previous,face,mip)}
  }
@@ -117,10 +134,10 @@ export async function cameraFroxelTrial(host,reference,{width=32,height=18,depth
  const withCamera=(view,target,draw)=>{
   const previous=uniforms.fieldEnabled.value
   renderer.getCurrentViewport(viewport)
-  const matches=valid&&!!target&&view.isPerspectiveCamera&&view.projectionMatrix.elements.every((v,i)=>Math.fround(v)===sourceProjection[i])&&view.matrixWorldInverse.elements.every((v,i)=>Math.fround(v)===sourceView[i])
+  const matches=valid&&!!target&&view.isPerspectiveCamera&&view.projectionMatrix.elements.every((v,i)=>Math.fround(v)===sourceProjection[i])&&view.matrixWorldInverse.elements.every((v,i)=>Math.fround(v)===sourceView[i])&&currentInputs()
   uniforms.fieldEnabled.value=matches
   if(matches)uniforms.fieldViewport.value.copy(viewport)
   try{return draw()}finally{uniforms.fieldEnabled.value=previous}
  }
- return {provider,uniforms,withCamera,updateCamera,key:`froxel-normalized-viewport-trial-${width}-${height}-${depth}-${depthInterpolation}-${lookup}`,generate,output,bytes:output.width*output.height*16,get valid(){return valid},dispose(){output.dispose();material.dispose();geometry.dispose()}}
+ return {provider,uniforms,withCamera,updateCamera,key:`froxel-normalized-viewport-trial-${width}-${height}-${depth}-${depthInterpolation}-${lookup}`,generate,output,bytes:output.width*output.height*16,get valid(){return currentInputs()},dispose(){valid=false;output.dispose();material.dispose();geometry.dispose()}}
 }

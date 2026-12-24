@@ -4,11 +4,13 @@ export async function nativePathCorrectionTrial(host,adapter="native",override) 
  const T=await import('/scripts/perf/render-test-three.mjs')
  if(adapter!=='native')throw Error('Unknown material adapter')
  const {aerialCorrectionShader}=await import('/src/render3d/AerialComposition.ts')
- const fog=host.scene.fog.color;let direct=host.scatteredSky.tables.aerialDirectSources()
+ const basisMode=override?.sourceBasis===true,tables=host.scatteredSky.tables
+ const cachedSourceNodes=basisMode&&override?.prefetchSource===true
+ const fog=host.scene.fog.color;let direct=basisMode?tables.aerialSourceBasis(fog.volume?.texture):tables.aerialDirectSources()
  if(!direct||!fog.cloudMap||!fog.volume||!(fog.projection.z>0))throw Error('Missing native physical inputs')
  let selected=host.shadowSource===host.solarTransmission?1:2
  const uniforms={trialSource:{value:direct.texture},trialScale:{value:fog.volume.scale},trialLayer:{value:selected},trialFade:{value:selected===1?host.sunThrough??1:host.moonThrough??1},trialSteps:{value:32},trialEnabled:{value:true}}
- const provider=`
+ let provider=`
  #if defined(USE_FOG) && !defined(FOG_EXP2)
  uniform sampler2D trialSource;uniform float trialScale,trialLayer,trialFade;uniform int trialSteps;uniform bool trialEnabled;
  vec3 trialSlice(float tile,vec2 uv){vec2 start=vec2(mod(tile,5.),floor(tile/5.));return texture2D(trialSource,vec2((uv.x+start.x)/5.,((uv.y+start.y)/5.+trialLayer-1.)/2.)).rgb;}
@@ -49,6 +51,28 @@ export async function nativePathCorrectionTrial(host,adapter="native",override) 
  }
  #endif
  `
+ let basisFilter
+ if(basisMode){
+  const {AERIAL_BASIS_SAMPLING_GLSL,AerialBasisFilter}=await import('/src/render3d/AerialBasisSampling.ts')
+  const sourceFunction=provider.slice(provider.indexOf(' vec3 trialSlice('),provider.indexOf(' vec3 trialLoss('))
+  if(!sourceFunction.startsWith(' vec3 trialSlice('))throw Error('Missing source sampler')
+  const slice='\n vec3 trialSlice(float tile,vec2 uv){vec2 start=vec2(mod(tile,5.),floor(tile/5.));return aerialBasisFiltered(vec2((uv.x+start.x)/5.,((uv.y+start.y)/5.+trialLayer-1.)/2.));}\n'
+  const cache=`
+ vec3 trialSourceNodes[25];
+ void trialPrepareSource(vec3 ray,vec2 uv){
+  float fraction=min(1.,max(length(ray)/65536.,-ray.y/fogColor.replaced.w)),q=sqrt(fraction);
+  float column=24.*q/(q+sqrt(1.-fraction));
+  // One extra knot covers a Float32 endpoint lying just across a cell edge.
+  int last=min(24,int(floor(column))+2);
+  for(int i=0;i<25;i++){if(i>last)break;trialSourceNodes[i]=trialSliceUncached(float(i),uv);}
+ }
+ vec3 trialSlice(float tile,vec2 uv){return trialSourceNodes[int(tile)];}
+ `
+  provider=provider.replace(sourceFunction,AERIAL_BASIS_SAMPLING_GLSL+(cachedSourceNodes?slice.replace('trialSlice(','trialSliceUncached(')+cache:slice))
+  if(cachedSourceNodes)provider=provider.replace('  vec3 air,haze;aerialExtinctions(air,haze);','  trialPrepareSource(ray,uv);\n  vec3 air,haze;aerialExtinctions(air,haze);')
+  basisFilter=new AerialBasisFilter()
+  Object.assign(uniforms,basisFilter.uniforms,{aerialBasisTerms:{value:direct.texture},aerialBasisMu:{value:new T.Vector2(direct.sunMu,direct.moonMu)},aerialBasisLights:{value:new T.Vector4(direct.sunAzimuthRad,direct.moonAzimuthRad,direct.sunScale,direct.moonScale)}})
+ }
  const activeProvider=override?.provider??provider
  if(override)Object.assign(uniforms,override.uniforms)
  const seen=new Set(),patched=[],unsupported=[]
@@ -63,7 +87,7 @@ export async function nativePathCorrectionTrial(host,adapter="native",override) 
    patched.push({material,before,key,after,afterKey})
   }
  })
- let renderBefore,renderOwned,disposed=false,requested=true,active=true
+ let renderBefore,renderOwned,detached=false,disposed=false,requested=true,active=true
  const setActive=enabled=>{if(active===enabled)return;active=enabled;for(const {material,before,key,after,afterKey} of patched){material.onBeforeCompile=enabled?after:before;material.customProgramCacheKey=enabled?afterKey:key;material.needsUpdate=true}}
  const attach=enabled=>{requested=enabled;setActive(override?.nativeProgramFallback?false:enabled)}
  if(override?.withCamera){
@@ -83,20 +107,25 @@ export async function nativePathCorrectionTrial(host,adapter="native",override) 
   if(override.nativeProgramFallback)setActive(false)
  }
  const refresh=()=>{
+  if(basisMode&&disposed)return false
   const c=host.scene.fog.color,t=host.scatteredSky.tables
   if(!c.cloudMap||!c.volume||!(c.projection.z>0)||![host.solarTransmission,host.lunarTransmission].includes(host.shadowSource))return false
-  const next=t.aerialDirectSources();if(!next||!t.isAerialDirectCurrent(next))return false
+  const next=basisMode?t.aerialSourceBasis(c.volume.texture):t.aerialDirectSources();if(!next||(basisMode?!t.isAerialBasisCurrent(next,c.volume.texture):!t.isAerialDirectCurrent(next)))return false
   direct=next;selected=host.shadowSource===host.solarTransmission?1:2
   uniforms.trialSource.value=direct.texture;uniforms.trialScale.value=c.volume.scale;uniforms.trialLayer.value=selected
   uniforms.trialFade.value=selected===1?host.sunThrough??1:host.moonThrough??1
+  if(basisMode){uniforms.aerialBasisTerms.value=direct.texture;uniforms.aerialBasisMu.value.set(direct.sunMu,direct.moonMu);uniforms.aerialBasisLights.value.set(direct.sunAzimuthRad,direct.moonAzimuthRad,direct.sunScale,direct.moonScale)}
   return true
  }
- return {uniforms,get selected(){return selected},provider,patched:patched.length,unsupported,get source(){return direct},refresh,attach,dispose(){if(disposed)return;disposed=true;if(renderOwned&&host.renderer.render===renderOwned)host.renderer.render=renderBefore;for(const {material,before,key} of patched){material.onBeforeCompile=before;material.customProgramCacheKey=key;material.needsUpdate=true}}}
+ const detach=()=>{if(detached)return;detached=true;if(renderOwned&&host.renderer.render===renderOwned)host.renderer.render=renderBefore;for(const {material,before,key} of patched){material.onBeforeCompile=before;material.customProgramCacheKey=key;material.needsUpdate=true}}
+ const isCurrent=()=>basisMode?!disposed&&tables.isAerialBasisCurrent(direct,host.scene.fog.color.volume?.texture):tables.isAerialDirectCurrent(direct)
+ return {uniforms,get selected(){return selected},provider,patched:patched.length,unsupported,get source(){return direct},sourceBasis:basisMode,cachedSourceNodes,get samplerDisposed(){return basisMode&&disposed},isCurrent,refresh,attach,detach,dispose(){if(disposed)return;disposed=true;detach();basisFilter?.dispose()}}
 }
 
 // Independent CPU transport on actual resolved opaque-depth sample rays.
 // This readback is a diagnostic only, never a playback producer.
 export async function validateNativePathTrial(host,trial,target,viewCamera=host.camera){
+ if(trial.sourceBasis)throw Error('Independent transport checks require the native companion reference')
  const T=await import('/scripts/perf/render-test-three.mjs')
  const {BoundedAtmosphereReference}=await import('/scripts/perf/bounded-atmosphere-reference.ts')
  const {EXPONENTIAL_MEAN_DENSITY_GLSL}=await import('/src/render3d/AerialIntegration.ts')

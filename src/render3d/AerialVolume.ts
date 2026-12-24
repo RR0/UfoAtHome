@@ -27,6 +27,23 @@ export interface AerialDirectSources {
   readonly moonScale: number
 }
 
+/** Current native coefficients and illumination, without a companion atlas.
+ * Texture contents are live: this descriptor is not a retained history image.
+ * Revision identifies coefficients; the illumination tuple must match too.
+ */
+export interface AerialSourceBasis {
+  readonly texture: Texture
+  readonly totalTexture: Texture
+  readonly revision: number
+  readonly altitudeM: number
+  readonly sunMu: number
+  readonly moonMu: number
+  readonly sunAzimuthRad: number
+  readonly moonAzimuthRad: number
+  readonly sunScale: number
+  readonly moonScale: number
+}
+
 // Distance × sin(elevation) × cos(relative azimuth). Separate the phase
 // functions, constant along a ray to a distant source. Only the slow change
 // of the local solar zenith with Earth curvature then needs azimuth samples.

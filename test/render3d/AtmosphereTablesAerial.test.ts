@@ -78,3 +78,61 @@ test('context loss discards pending GPU data and requires a fresh first use',()=
  table.aerialTexture(12,22,3,.3,true)
  expect(draws).toHaveLength(2)
 })
+
+test('native basis observation does no GPU work and rejects unfinished or wrong-volume epochs',()=>{
+ const {table,draws,renderer}=fixture()
+ expect(table.aerialSourceBasis()).toBeUndefined()
+ table.aerialTexture(10,20,1,.1)
+ const before=draws.length
+ renderer.setRenderTarget.mockClear()
+ const basis=table.aerialSourceBasis(table.paths.texture)
+ expect(basis).toMatchObject({revision:1,altitudeM:120,sunMu:.1,moonMu:.2,sunScale:1,moonScale:.1})
+ expect(Object.isFrozen(basis)).toBe(true)
+ expect(table.aerialSourceBasis()).toBe(basis)
+ expect(table.isAerialBasisCurrent(basis,table.paths.texture)).toBe(true)
+ expect(table.aerialSourceBasis(table.aerial.texture)).toBeUndefined()
+ expect(draws).toHaveLength(before)
+ expect(renderer.setRenderTarget).not.toHaveBeenCalled()
+ expect(renderer.copyFramebufferToTexture).not.toHaveBeenCalled()
+ expect(table.directPaths).toBeUndefined()
+ table.aerialTexture(12,22,3,.3,true)
+ expect(table.isAerialBasisCurrent(basis)).toBe(false)
+ expect(table.aerialSourceBasis()).toBeUndefined()
+})
+
+test('basis epochs reject changed phases, replaced coefficients, saved totals and lost contexts',()=>{
+ const {table}=fixture()
+ table.aerialTexture(10,20,1,.1)
+ const first=table.aerialSourceBasis()
+ table.aerialTexture(11,21,2,.2)
+ expect(table.isAerialBasisCurrent(first)).toBe(false)
+ const next=table.aerialSourceBasis()
+ expect(next.revision).toBe(first.revision)
+ expect(next.sunScale).toBe(2)
+ table.aerialTexture(12,22,3,.3,true)
+ table.renderSkyViews(130,15,-20)
+ table.prepareAerial()
+ expect(table.aerialSourceBasis()).toBeUndefined()
+ expect(table.isAerialBasisCurrent(next)).toBe(false)
+ table.aerialTexture(15,30,4,.4)
+ const current=table.aerialSourceBasis()
+ expect(current.revision).toBeGreaterThan(next.revision)
+ expect(current.altitudeM).toBe(130)
+ table.invalidate()
+ expect(table.isAerialBasisCurrent(current)).toBe(false)
+ expect(table.aerialSourceBasis()).toBeUndefined()
+})
+
+test('invalid basis source values fail closed without drawing',()=>{
+ const {table,draws}=fixture()
+ table.aerialTexture(10,20,1,.1)
+ const before=draws.length
+ for(const bad of [NaN,Infinity,-Infinity,1.01]){
+  table.aerialMaterial.uniforms.uSourceMu.value.x=bad
+  expect(table.aerialSourceBasis()).toBeUndefined()
+ }
+ table.aerialMaterial.uniforms.uSourceMu.value.x=.1
+ table.pathsMaterial.uniforms.uSunMoon.value.z=-1
+ expect(table.aerialSourceBasis()).toBeUndefined()
+ expect(draws).toHaveLength(before)
+})

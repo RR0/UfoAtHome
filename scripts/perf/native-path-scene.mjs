@@ -24,7 +24,7 @@ try{
   },demo)
   await page.waitForFunction(()=>scene.sceneRenderer.framesDrawn>0&&scene.sceneRenderer.sceneSettled()&&!scene.sceneRenderer.railwayPreparing,undefined,{timeout:120000})
   await page.waitForTimeout(2000)
-  const result=await page.evaluate(async({adapter,visibleOutput,depthInterpolation,fieldWidth,fieldHeight,stepProfiles,lookup,referenceMainOnly})=>{
+  const result=await page.evaluate(async({adapter,visibleOutput,depthInterpolation,fieldWidth,fieldHeight,stepProfiles,lookup,referenceMainOnly,highpSamplers,sourceBasis,prefetchSource})=>{
    const T=await import('/scripts/perf/render-test-three.mjs'),r=scene.sceneRenderer,check=(v,m)=>{if(!v)throw Error(m)}
    r.suspend();r.renderOnce()
    const native=r.renderer.render.bind(r.renderer);let target,sourceCamera
@@ -39,7 +39,7 @@ try{
    const {nativePathCorrectionTrial,validateNativePathTrial}=await import('/scripts/perf/native-path-correction-trial.mjs')
    const {cameraFroxelTrial}=await import('/scripts/perf/camera-froxel-trial.mjs')
    const referenceTrial=await nativePathCorrectionTrial(r,adapter)
-   let field,qualityTrial,fieldTrial
+   let field,qualityTrial,fieldTrial,fieldReference=referenceTrial
    try{
     const reference=await validateNativePathTrial(r,referenceTrial,target,sourceCamera)
     const sourceTarget=r.scatteredSky.tables.directPaths,sourceHeight=sourceTarget.height/2,otherPixels=new Float32Array(sourceTarget.width*sourceHeight*4)
@@ -48,7 +48,8 @@ try{
     check(r.scatteredSky.tables.isAerialDirectCurrent(referenceTrial.source),'Source epoch changed during independent checks')
     check(reference.length>0,'Missing independent transport checks')
     referenceTrial.dispose()
-    field=await cameraFroxelTrial(r,referenceTrial,{camera:sourceCamera,depthInterpolation,width:fieldWidth,height:fieldHeight,lookup})
+    if(sourceBasis){fieldReference=await nativePathCorrectionTrial(r,adapter,{sourceBasis:true,prefetchSource});fieldReference.detach()}
+    field=await cameraFroxelTrial(r,fieldReference,{camera:sourceCamera,depthInterpolation,width:fieldWidth,height:fieldHeight,lookup,highpSamplers})
     field.generate();check(field.valid,'No current froxel field')
     const qualityMode={value:0},qualityUniforms={...referenceTrial.uniforms,...field.uniforms,trialQualityMode:qualityMode}
     const qualityProvider=referenceTrial.provider.replace('bool aerialPathCorrection(', 'bool trialReferencePath(')+field.provider.replace('bool aerialPathCorrection(', 'bool trialFieldPath(')+`
@@ -100,9 +101,9 @@ try{
      }
      if(round>=4)timings.push(pair)
     }
-    return {referenceMainOnly,lookup,fieldStepProfiles,depthInterpolation,displayComparisons,canvasPng,adapter,visibility,reference,otherSourceMax,sourceFov:sourceCamera.fov,selected:referenceTrial.selected,unsupported:referenceTrial.unsupported,comparisons,improvement,timings,field:{width:field.output.width,height:field.output.height,bytes:field.bytes},source:{width:target.width,height:target.height,samples:target.samples,glError:gl.getError()},fogThrough:r.scene.fog.color.through,terrain:!!r.terrainMesh}
-   }finally{qualityTrial?.dispose();fieldTrial?.dispose();referenceTrial.dispose();field?.dispose();r.renderer.render=native}
-  },{adapter:process.env.COMPOSITION||'native',visibleOutput:process.env.VISIBLE_OUTPUT==='1',depthInterpolation:process.env.CUBIC_DEPTH==='1'?'monotone':'linear',fieldWidth:Number(process.env.FIELD_WIDTH||32),fieldHeight:Number(process.env.FIELD_HEIGHT||18),stepProfiles:process.env.STEP_PROFILES==='1',lookup:process.env.RAY_LOOKUP==='1'?'ray':'screen',referenceMainOnly:process.env.REFERENCE_MAIN_ONLY==='1'})
+    return {sourceBasis,prefetchSource,highpSamplers,referenceMainOnly,lookup,fieldStepProfiles,depthInterpolation,displayComparisons,canvasPng,adapter,visibility,reference,otherSourceMax,sourceFov:sourceCamera.fov,selected:referenceTrial.selected,unsupported:referenceTrial.unsupported,comparisons,improvement,timings,field:{width:field.output.width,height:field.output.height,bytes:field.bytes},source:{width:target.width,height:target.height,samples:target.samples,glError:gl.getError()},fogThrough:r.scene.fog.color.through,terrain:!!r.terrainMesh}
+   }finally{qualityTrial?.dispose();fieldTrial?.dispose();referenceTrial.dispose();field?.dispose();if(fieldReference!==referenceTrial)fieldReference.dispose();r.renderer.render=native}
+  },{adapter:process.env.COMPOSITION||'native',visibleOutput:process.env.VISIBLE_OUTPUT==='1',depthInterpolation:process.env.CUBIC_DEPTH==='1'?'monotone':'linear',fieldWidth:Number(process.env.FIELD_WIDTH||32),fieldHeight:Number(process.env.FIELD_HEIGHT||18),stepProfiles:process.env.STEP_PROFILES==='1',lookup:process.env.RAY_LOOKUP==='1'?'ray':'screen',referenceMainOnly:process.env.REFERENCE_MAIN_ONLY==='1',highpSamplers:process.env.HIGHP_SAMPLERS==='1',sourceBasis:process.env.SOURCE_BASIS==='1',prefetchSource:process.env.SOURCE_PREFETCH==='1'})
   if(result.canvasPng){const dir=process.env.OUT_DIR||'/private/tmp/rr0-atm-visible-quality';mkdirSync(dir,{recursive:true});result.canvasImages={};for(const [mode,data] of Object.entries(result.canvasPng)){const path=dir+'/'+demo+'-'+mode+'.png';writeFileSync(path,Buffer.from(data.split(',')[1],'base64'));result.canvasImages[mode]=path}delete result.canvasPng}
   assert.deepEqual(errors,[]);assert.equal(result.source.glError,0,'WebGL error');rows.push({demo,result,errors});await page.close()
  }
