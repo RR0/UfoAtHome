@@ -1,7 +1,7 @@
 // Per-view diagnostic, never imported by the engine. A separate producer keeps
 // integration loops out of surfaces. Refresh camera/inputs explicitly before use;
 // no temporal history or reuse across a changed pose is accepted.
-export async function cameraFroxelTrial(host,reference,{width=32,height=18,depth=16,steps=32,camera=host.camera,depthInterpolation='linear',lookup='screen',highpSamplers=false,normalization='distance'}={}){
+export async function cameraFroxelTrial(host,reference,{width=32,height=18,depth=16,steps=32,camera=host.camera,depthInterpolation='linear',lookup='screen',highpSamplers=true,normalization='distance'}={}){
  if(reference.samplerDisposed)throw Error('Disposed source sampler')
  const T=await import('/scripts/perf/render-test-three.mjs')
  const {EXPONENTIAL_MEAN_DENSITY_GLSL}=await import('/src/render3d/AerialIntegration.ts')
@@ -19,7 +19,7 @@ export async function cameraFroxelTrial(host,reference,{width=32,height=18,depth
  const rotation=camera.matrixWorld.clone();rotation.setPosition(0,0,0)
  const view=camera.matrixWorldInverse.clone();view.setPosition(0,0,0)
  const sourceProjection=camera.projectionMatrix.elements.map(Math.fround),sourceView=camera.matrixWorldInverse.elements.map(Math.fround),viewport=new T.Vector4()
- const uniforms={fieldEnabled:{value:false},fieldViewport:{value:new T.Vector4()},fieldForward:{value:new T.Vector3(-sourceView[2],-sourceView[6],-sourceView[10])},fieldValue:{value:output.texture},fieldEye:{value:camera.position.clone()},fieldView:{value:camera.matrixWorldInverse.clone()},fieldClip:{value:new T.Matrix4().multiplyMatrices(camera.projectionMatrix,view)},fieldFar:{value:camera.far}}
+ const uniforms={fieldEnabled:{value:false},fieldViewport:{value:new T.Vector4()},fieldForward:{value:new T.Vector3(-sourceView[2],-sourceView[6],-sourceView[10])},fieldValue:{value:output.texture},fieldEye:{value:new T.Vector3().setFromMatrixPosition(camera.matrixWorld)},fieldView:{value:camera.matrixWorldInverse.clone()},fieldClip:{value:new T.Matrix4().multiplyMatrices(camera.projectionMatrix,view)},fieldFar:{value:camera.far}}
  const clip=uniforms.fieldClip.value.elements
  uniforms.fieldClipX={value:new T.Vector3(clip[0],clip[4],clip[8])}
  uniforms.fieldClipY={value:new T.Vector3(clip[1],clip[5],clip[9])}
@@ -144,5 +144,5 @@ export async function cameraFroxelTrial(host,reference,{width=32,height=18,depth
   if(matches)uniforms.fieldViewport.value.copy(viewport)
   try{return draw()}finally{uniforms.fieldEnabled.value=previous}
  }
- return {provider,uniforms,withCamera,updateCamera,key:`froxel-normalized-viewport-trial-${width}-${height}-${depth}-${depthInterpolation}-${lookup}-${normalization}`,generate,output,bytes:output.width*output.height*16,get valid(){return currentInputs()},dispose(){valid=false;output.dispose();material.dispose();geometry.dispose()}}
+ return {grid:{width,height,depth},normalization,depthInterpolation,provider,uniforms,withCamera,updateCamera,key:`froxel-normalized-viewport-trial-${width}-${height}-${depth}-${depthInterpolation}-${lookup}-${normalization}`,generate,output,bytes:output.width*output.height*16,get valid(){return currentInputs()},dispose(){valid=false;output.dispose();material.dispose();geometry.dispose()}}
 }

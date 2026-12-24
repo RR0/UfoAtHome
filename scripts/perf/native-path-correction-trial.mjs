@@ -4,6 +4,10 @@ export async function nativePathCorrectionTrial(host,adapter="native",override) 
  const T=await import('/scripts/perf/render-test-three.mjs')
  if(adapter!=='native')throw Error('Unknown material adapter')
  const {aerialCorrectionShader}=await import('/src/render3d/AerialComposition.ts')
+ const partition=override?.partition??'uniform'
+ if(!['uniform','source-knots'].includes(partition))throw Error('Invalid integration partition')
+ const cloudFilter=override?.cloudFilter??'native'
+ if(!['native','manual'].includes(cloudFilter))throw Error('Invalid cloud filter')
  const basisMode=override?.sourceBasis===true,tables=host.scatteredSky.tables
  const cachedSourceNodes=basisMode&&override?.prefetchSource===true
  const fog=host.scene.fog.color;let direct=basisMode?tables.aerialSourceBasis(fog.volume?.texture):tables.aerialDirectSources()
@@ -23,11 +27,21 @@ export async function nativePathCorrectionTrial(host,adapter="native",override) 
   vec3 tau=length(ray)*t*(air*aerialMeanDensity(cameraPosition.y,end.y,8000.)+haze*aerialMeanDensity(cameraPosition.y,end.y,1200.));
   return source*trialLoss(tau);
  }
+ ${cloudFilter==='manual'?`
+ float trialCloud(vec2 uv){
+  ivec2 size=textureSize(fogColor.cloudMap,0),last=size-1;
+  vec2 p=uv*vec2(size)-.5,f=fract(p);ivec2 at=ivec2(floor(p));
+  float a=texelFetch(fogColor.cloudMap,clamp(at,ivec2(0),last),0).r;
+  float b=texelFetch(fogColor.cloudMap,clamp(at+ivec2(1,0),ivec2(0),last),0).r;
+  float c=texelFetch(fogColor.cloudMap,clamp(at+ivec2(0,1),ivec2(0),last),0).r;
+  float d=texelFetch(fogColor.cloudMap,clamp(at+ivec2(1),ivec2(0),last),0).r;
+  return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);
+ }`:''}
  float trialTransmission(vec3 world){
   vec3 p=world-fogColor.eye;vec2 ground=p.xz-p.y*fogColor.projection.xy;
   vec2 q=sign(ground)*((12./450.)*abs(ground))/(6.*(sqrt(1.+(12./450.)*abs(ground))+1.));
   float fade=smoothstep(.85,1.,max(max(abs(q.x),abs(q.y)),p.y/fogColor.projection.z));
-  return mix(texture2D(fogColor.cloudMap,.5+q*(48./97.)).r,trialFade,fade);
+  return mix(${cloudFilter==='manual'?'trialCloud(.5+q*(48./97.))':'texture2D(fogColor.cloudMap,.5+q*(48./97.)).r'},trialFade,fade);
  }
  bool aerialPathCorrection(vec3 ray,out vec3 integral){
   integral=vec3(0.);if(!trialEnabled)return false;
@@ -51,6 +65,20 @@ export async function nativePathCorrectionTrial(host,adapter="native",override) 
  }
  #endif
  `
+ if(partition==='source-knots'){
+  provider=provider.replace('  vec3 previous=vec3(0.);',`  vec3 previous=vec3(0.);
+  float extent=max(length(ray)/65536.,-ray.y/fogColor.replaced.w),f=min(1.,extent),q=sqrt(f);
+  float lastColumn=24.*q/(q+sqrt(1.-f));
+  int knots=min(int(floor(lastColumn)),max(0,trialSteps-1)),uniformSteps=max(1,trialSteps-knots),uniformIndex=1,knotIndex=1;
+  float intervalStart=0.;`)
+  provider=provider.replace('   float a=float(i)/float(trialSteps),b=float(i+1)/float(trialSteps);',`   if(intervalStart>=1.)break;
+   float uniformEnd=float(uniformIndex)/float(uniformSteps),k=float(knotIndex);
+   float knotEnd=knotIndex<=knots?(k*k/(k*k+(24.-k)*(24.-k)))/extent:1.;
+   float a=intervalStart,b=min(1.,min(uniformEnd,knotEnd));
+   if(uniformEnd<=b)uniformIndex++;
+   if(knotEnd<=b)knotIndex++;`)
+  provider=provider.replace('previous=current;','previous=current;intervalStart=b;')
+ }
  let basisFilter
  if(basisMode){
   const {AERIAL_BASIS_SAMPLING_GLSL,AerialBasisFilter}=await import('/src/render3d/AerialBasisSampling.ts')
@@ -83,7 +111,7 @@ export async function nativePathCorrectionTrial(host,adapter="native",override) 
    if(material.isShaderMaterial&&(!material.fragmentShader.includes('#include <fog_pars_fragment>')||!material.fragmentShader.includes('#include <fog_fragment>'))){unsupported.push({type:material.type,name:material.name});continue}
    const before=material.onBeforeCompile,key=material.customProgramCacheKey,keyValue=key.call(material)
    const after=(shader,renderer)=>{before.call(material,shader,renderer);if(!override?.nativeIdentity){Object.assign(shader.uniforms,uniforms);shader.fragmentShader=aerialCorrectionShader(shader.fragmentShader).replace('void main() {',activeProvider+'\nvoid main() {')}}
-   const afterKey=()=>keyValue+'-'+(override?.key??'native-path-reference-v1');material.onBeforeCompile=after;material.customProgramCacheKey=afterKey;material.needsUpdate=true
+   const afterKey=()=>keyValue+'-'+(override?.key??('native-path-reference-v1-'+Number(basisMode)+'-'+Number(cachedSourceNodes)+'-'+cloudFilter+'-'+partition));material.onBeforeCompile=after;material.customProgramCacheKey=afterKey;material.needsUpdate=true
    patched.push({material,before,key,after,afterKey})
   }
  })
@@ -119,18 +147,19 @@ export async function nativePathCorrectionTrial(host,adapter="native",override) 
  }
  const detach=()=>{if(detached)return;detached=true;if(renderOwned&&host.renderer.render===renderOwned)host.renderer.render=renderBefore;for(const {material,before,key} of patched){material.onBeforeCompile=before;material.customProgramCacheKey=key;material.needsUpdate=true}}
  const isCurrent=()=>basisMode?!disposed&&tables.isAerialBasisCurrent(direct,host.scene.fog.color.volume?.texture):tables.isAerialDirectCurrent(direct)
- return {uniforms,get selected(){return selected},provider,patched:patched.length,unsupported,get source(){return direct},sourceBasis:basisMode,cachedSourceNodes,get samplerDisposed(){return basisMode&&disposed},isCurrent,refresh,attach,detach,dispose(){if(disposed)return;disposed=true;detach();basisFilter?.dispose()}}
+ return {partition,cloudFilter,uniforms,get selected(){return selected},provider,patched:patched.length,unsupported,get source(){return direct},sourceBasis:basisMode,cachedSourceNodes,get samplerDisposed(){return basisMode&&disposed},isCurrent,refresh,attach,detach,dispose(){if(disposed)return;disposed=true;detach();basisFilter?.dispose()}}
 }
 
 // Independent CPU transport on actual resolved opaque-depth sample rays.
 // This readback is a diagnostic only, never a playback producer.
-export async function validateNativePathTrial(host,trial,target,viewCamera=host.camera){
+export async function validateNativePathTrial(host,trial,target,viewCamera=host.camera,field,searchProbes=false){
  if(trial.sourceBasis)throw Error('Independent transport checks require the native companion reference')
  const T=await import('/scripts/perf/render-test-three.mjs')
  const {BoundedAtmosphereReference}=await import('/scripts/perf/bounded-atmosphere-reference.ts')
  const {EXPONENTIAL_MEAN_DENSITY_GLSL}=await import('/src/render3d/AerialIntegration.ts')
  const {DepthBuffer}=await import('/src/render3d/DepthBuffer.ts')
  const {AerialPerspective}=await import('/src/engine/atmosphere/AerialPerspective.ts')
+ const eye=new T.Vector3().setFromMatrixPosition(viewCamera.matrixWorld)
  const renderer=host.renderer,c=host.scene.fog.color,reference=new BoundedAtmosphereReference(renderer,c.cloudMap,'signed'),ratios=new AerialPerspective(1)
  const air=new T.Vector3().fromArray(ratios.rayleighRatios.map(x=>Math.fround(host.scene.fog.near*Number(x.toFixed(4)))))
  const haze=new T.Vector3().fromArray(ratios.aerosol.map(x=>Math.fround(host.scene.fog.far*Number((x/ratios.aerosol[1]).toFixed(4)))))
@@ -138,8 +167,16 @@ export async function validateNativePathTrial(host,trial,target,viewCamera=host.
  const quad=new T.Mesh(geometry);scene.add(quad)
  const world=viewCamera.matrixWorld.clone();world.setPosition(0,0,0);const inverse=world.multiply(viewCamera.projectionMatrixInverse)
  const vertex='in vec3 position;void main(){gl_Position=vec4(position.xy,0.,1.);}'
- const depth=new T.RawShaderMaterial({glslVersion:T.GLSL3,depthTest:false,depthWrite:false,vertexShader:vertex,uniforms:{uDepth:{value:target.depthTexture},uUv:{value:new T.Vector2()},uInverse:{value:inverse}},fragmentShader:'precision highp float;precision highp int;uniform sampler2D uDepth;uniform vec2 uUv;uniform mat4 uInverse;out vec4 value;void main(){float d=texture(uDepth,uUv).r;vec4 p=uInverse*vec4(uUv*2.-1.,d,1.);value=d>0.?vec4(p.xyz/p.w,d):vec4(0.);}'})
- const material=new T.RawShaderMaterial({glslVersion:T.GLSL3,depthTest:false,depthWrite:false,vertexShader:vertex,uniforms:{...trial.uniforms,testRay:{value:new T.Vector3()},testEye:{value:viewCamera.position.clone()},testAir:{value:air},testHaze:{value:haze},fogColor:{value:{volume:c.volume.texture,scale:c.volume.scale,replaced:c.replaced,cloudMap:c.cloudMap,eye:c.eye,projection:c.projection,through:c.through}}},fragmentShader:`precision highp float;precision highp int;
+ const depth=new T.RawShaderMaterial({glslVersion:T.GLSL3,depthTest:false,depthWrite:false,vertexShader:vertex,uniforms:{uDepth:{value:target.depthTexture},uUv:{value:new T.Vector2()},uBounds:{value:new T.Vector4()},uInverse:{value:inverse}},fragmentShader:`precision highp float;precision highp int;precision highp sampler2D;uniform sampler2D uDepth;uniform vec2 uUv;uniform vec4 uBounds;uniform mat4 uInverse;out vec4 value;
+ vec4 probe(vec2 uv){float d=texture(uDepth,uv).r;vec4 p=uInverse*vec4(uv*2.-1.,d,1.);return d>0.?vec4(p.xyz/p.w,d):vec4(0.);}
+ void main(){${searchProbes?`
+  value=vec4(0.);float farthest=0.;vec2 size=vec2(textureSize(uDepth,0));
+  for(int y=0;y<16;y++)for(int x=0;x<16;x++){
+   vec2 uv=(floor(mix(uBounds.xy,uBounds.zw,(vec2(x,y)+.5)/16.)*size)+.5)/size;
+   vec4 p=probe(uv);float distance=dot(p.xyz,p.xyz);
+   if(p.a>0.&&distance>farthest){farthest=distance;value=p;}
+  }`:'value=probe(uUv);'}}`})
+ const material=new T.RawShaderMaterial({glslVersion:T.GLSL3,depthTest:false,depthWrite:false,vertexShader:vertex,uniforms:{...trial.uniforms,testRay:{value:new T.Vector3()},testEye:{value:eye.clone()},testAir:{value:air},testHaze:{value:haze},fogColor:{value:{volume:c.volume.texture,scale:c.volume.scale,replaced:c.replaced,cloudMap:c.cloudMap,eye:c.eye,projection:c.projection,through:c.through}}},fragmentShader:`precision highp float;precision highp int;precision highp sampler2D;
  #define USE_FOG
  uniform vec3 testRay,testEye,testAir,testHaze;vec3 vAerialWorld;
  struct Airlight{sampler2D volume;sampler2D cloudMap;float scale;vec4 replaced;vec3 eye;vec3 projection;float through;};uniform Airlight fogColor;
@@ -147,23 +184,58 @@ export async function validateNativePathTrial(host,trial,target,viewCamera=host.
  void aerialExtinctions(out vec3 air,out vec3 haze){air=testAir*aerialMeanDensity(testEye.y,vAerialWorld.y,8000.);haze=testHaze*aerialMeanDensity(testEye.y,vAerialWorld.y,1200.);}
  ${trial.provider.replaceAll('cameraPosition','testEye').replaceAll('texture2D(','texture(')}
  out vec4 value;void main(){vAerialWorld=testEye+testRay;vec3 integral;aerialPathCorrection(testRay,integral);value=vec4(integral,1.);}`})
+ const fieldMaterial=field?new T.RawShaderMaterial({glslVersion:T.GLSL3,depthTest:false,depthWrite:false,vertexShader:vertex,uniforms:{...material.uniforms,...field.uniforms,testUv:{value:new T.Vector2()}},fragmentShader:material.fragmentShader.replace(trial.provider.replaceAll('cameraPosition','testEye').replaceAll('texture2D(','texture('),field.provider.replaceAll('cameraPosition','testEye').replaceAll('texture2D(','texture(').replace('(gl_FragCoord.xy-fieldViewport.xy)/fieldViewport.zw','testUv')).replace('uniform vec3 testRay,testEye,testAir,testHaze;','uniform vec2 testUv;uniform vec3 testRay,testEye,testAir,testHaze;').replace('vec3 integral;aerialPathCorrection(testRay,integral);value=vec4(integral,1.);','vec3 integral;bool accepted=aerialPathCorrection(testRay,integral);value=vec4(integral,accepted?1.:0.);')}):undefined
  const previous=renderer.getRenderTarget(),face=renderer.getActiveCubeFace(),mip=renderer.getActiveMipmapLevel(),result=[]
  const depthTarget=target.clone();DepthBuffer.target(depthTarget,true,true);depthTarget.resolveDepthBuffer=true
- const depthScene=new T.Scene();depthScene.children=host.scene.children;depthScene.fog=host.scene.fog;depthScene.environment=host.scene.environment
- renderer.setRenderTarget(depthTarget);renderer.clear();renderer.render(depthScene,viewCamera);depth.uniforms.uDepth.value=depthTarget.depthTexture
+ // Preserve the actual scene and its render callbacks. Use a snapshot camera
+ // so this diagnostic depth prepass cannot impersonate the main camera pass.
+ const depthCamera=viewCamera.clone();depthCamera.matrixWorldAutoUpdate=false;depthCamera.matrixAutoUpdate=false
+ renderer.setRenderTarget(depthTarget);renderer.clear();renderer.render(host.scene,depthCamera);depth.uniforms.uDepth.value=depthTarget.depthTexture
  const read=m=>{quad.material=m;renderer.setRenderTarget(output);renderer.render(scene,camera);const p=new Float32Array(4);renderer.readRenderTargetPixels(output,0,0,1,1,p);return [...p]}
  try{
   trial.uniforms.trialEnabled.value=true
   for(let y=0;y<3;y++)for(let x=0;x<4;x++){
-   depth.uniforms.uUv.value.set((x+.5)/4,(y+.5)/3);const p=read(depth);if(!(p[3]>0))continue
-   const ray=new T.Vector3(...p.slice(0,3));material.uniforms.testRay.value.copy(ray)
-   const cpu=reference.integrate(ray,viewCamera.position,c.eye,c.projection,{...c.volume,texture:trial.source.texture},trial.selected,trial.uniforms.trialFade.value,air,haze,{absolute:[5e-9,5e-9,5e-9],relative:5e-5,maxIntervals:16384},undefined,c.through)
-   const other=reference.snapshot(ray,viewCamera.position,c.eye,c.projection,{...c.volume,texture:trial.source.texture},3-trial.selected,trial.uniforms.trialFade.value,air,haze,c.through)
+   depth.uniforms.uUv.value.set((x+.5)/4,(y+.5)/3);depth.uniforms.uBounds.value.set(x/4,y/3,(x+1)/4,(y+1)/3);const p=read(depth);if(!(p[3]>0))continue
+   const ray=new T.Vector3(...p.slice(0,3));if(searchProbes){const rotation=viewCamera.matrixWorldInverse.clone();rotation.setPosition(0,0,0);const projected=ray.clone().applyMatrix4(rotation).applyMatrix4(viewCamera.projectionMatrix);depth.uniforms.uUv.value.set(projected.x*.5+.5,projected.y*.5+.5)}material.uniforms.testRay.value.copy(ray)
+   const cpu=reference.integrate(ray,eye,c.eye,c.projection,{...c.volume,texture:trial.source.texture},trial.selected,trial.uniforms.trialFade.value,air,haze,{absolute:[5e-9,5e-9,5e-9],relative:5e-5,maxIntervals:16384},undefined,c.through)
+   const other=reference.snapshot(ray,eye,c.eye,c.projection,{...c.volume,texture:trial.source.texture},3-trial.selected,trial.uniforms.trialFade.value,air,haze,c.through)
    const samples={}
    for(const n of [8,32,128,256]){trial.uniforms.trialSteps.value=n;const gpu=read(material).slice(0,3),error=gpu.map((v,i)=>Math.abs(v-cpu.denseReference.value[i]));samples[n]={gpu,error,withinBudget:error.every((v,i)=>v<=cpu.tolerance[i])}}
-   result.push({grid:[x,y],ray:ray.toArray(),distance:ray.length(),cpu:{value:cpu.value,errorBound:cpu.errorBound,tolerance:cpu.tolerance,converged:cpu.converged,dense:cpu.denseReference},otherSourceMax:Math.max(...other.path.sourceNodes.flat().map(Math.abs)),samples})
+   let fieldSample
+   if(fieldMaterial){
+    if(!field.valid)throw Error('Stale field in independent transport check')
+    fieldMaterial.uniforms.testUv.value.copy(depth.uniforms.uUv.value)
+    const enabled=field.uniforms.fieldEnabled.value
+    try{field.uniforms.fieldEnabled.value=true;const sample=read(fieldMaterial);if(sample[3]!==1||!sample.slice(0,3).every(Number.isFinite))throw Error('Uncovered or nonfinite independent field sample');const gpu=sample.slice(0,3),error=gpu.map((v,i)=>Math.abs(v-cpu.denseReference.value[i]));fieldSample={gpu,error,withinBudget:error.every((v,i)=>v<=cpu.tolerance[i])}}finally{field.uniforms.fieldEnabled.value=enabled}
+   }
+   let interpolationAxes
+   if(field&&field.normalization==='distance'&&field.depthInterpolation==='linear'){
+    const dimensions=field.grid,forward=ray.dot(field.uniforms.fieldForward.value),far=field.uniforms.fieldFar.value
+    const lo=Math.min(Math.floor(Math.cbrt(forward/far)*(dimensions.depth-1)),dimensions.depth-2)
+    const a=far*(lo/(dimensions.depth-1))**3,b=far*((lo+1)/(dimensions.depth-1))**3
+    const error=value=>value.map((v,i)=>Math.abs(v-cpu.denseReference.value[i]))
+    trial.uniforms.trialSteps.value=256
+    let depthOnly
+    if(a>0){
+     material.uniforms.testRay.value.copy(ray).multiplyScalar(a/forward);const va=read(material).slice(0,3)
+     material.uniforms.testRay.value.copy(ray).multiplyScalar(b/forward);const vb=read(material).slice(0,3)
+     const t=(forward-a)/(b-a),value=va.map((v,c)=>(v/a*(1-t)+vb[c]/b*t)*forward)
+     depthOnly={value,error:error(value)}
+    }
+    const uv=depth.uniforms.uUv.value,px=uv.x*(dimensions.width-1),py=uv.y*(dimensions.height-1),ix=Math.floor(px),iy=Math.floor(py),fx=px-ix,fy=py-iy,corners=[]
+    const rotation=viewCamera.matrixWorld.clone();rotation.setPosition(0,0,0)
+    for(const [dx,dy] of [[0,0],[1,0],[0,1],[1,1]]){
+     const local=new T.Vector3((ix+dx)/(dimensions.width-1)*2-1,(iy+dy)/(dimensions.height-1)*2-1,1).applyMatrix4(viewCamera.projectionMatrixInverse)
+     local.multiplyScalar(-forward/local.z).applyMatrix4(rotation);material.uniforms.testRay.value.copy(local)
+     corners.push(read(material).slice(0,3))
+    }
+    const value=corners[0].map((v,c)=>(v*(1-fx)+corners[1][c]*fx)*(1-fy)+(corners[2][c]*(1-fx)+corners[3][c]*fx)*fy)
+    interpolationAxes={forward,depthBracket:[a,b],depthOnly,angularOnly:{value,error:error(value)}}
+    material.uniforms.testRay.value.copy(ray)
+   }
+   result.push({selection:searchProbes?'farthest-of-16x16-tile':'tile-centre',interpolationAxes,fieldSample,grid:[x,y],ray:ray.toArray(),distance:ray.length(),cpu:{value:cpu.value,errorBound:cpu.errorBound,tolerance:cpu.tolerance,converged:cpu.converged,dense:cpu.denseReference},otherSourceMax:Math.max(...other.path.sourceNodes.flat().map(Math.abs)),samples})
   }
   if(!result.length)throw Error('Independent transport reference sampled no opaque depths')
   return result
- }finally{depthTarget.dispose();renderer.setRenderTarget(previous,face,mip);reference.dispose();output.dispose();geometry.dispose();depth.dispose();material.dispose()}
+ }finally{depthTarget.dispose();renderer.setRenderTarget(previous,face,mip);reference.dispose();output.dispose();geometry.dispose();depth.dispose();material.dispose();fieldMaterial?.dispose()}
 }

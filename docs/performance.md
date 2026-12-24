@@ -6529,3 +6529,95 @@ SOURCE_BASIS=1 SOURCE_PREFETCH=1 OWNER_COPIES=1 node scripts/perf/aerial-camera-
 TIMING_BATCH=8 FIELD_NORMALIZATION=optical SOURCE_BASIS=1 SOURCE_PREFETCH=1 OWNER_COPIES=1 node scripts/perf/aerial-camera-owner.mjs observer-silly-le-long observer-maffliers
 FIELD_NORMALIZATION=optical SOURCE_BASIS=1 SOURCE_PREFETCH=1 REFERENCE_MAIN_ONLY=1 VISIBLE_OUTPUT=1 node scripts/perf/native-path-scene.mjs observer-silly-le-long observer-maffliers
 ```
+
+### Unquantized native transport and actual-material field audit
+
+The spatial-field comparison now reads the signed correction directly into
+RGBA32F before material blending, MSAA resolve or HDR/display quantization. It
+compares the field with the existing independent bounded/dense transport
+reference on the same rays. The original absolute/relative budgets remain
+unchanged. A finite accepted field sample is required; a cache miss cannot be
+reported as a successful zero integral. Reports distinguish converged references,
+direct 32-interval failures and spatial-field failures.
+
+For linear interpolation, separate controls evaluate exact-direction transport
+at the two depth nodes, and exact-depth transport at the four angular nodes.
+On the original Silly 32 x 18 x 16 field, three of eight centre probes fail the
+transport budget. Two are dominated by depth interpolation; one is dominated by
+angular interpolation near the horizon. This is a real transport error before
+quantization. Binary16 storage has a finite spacing (see [OpenGL ES 3.0.6,
+section 2.1.2](https://registry.khronos.org/OpenGL/specs/es/3.0/es_spec_3.0.withchanges.pdf#page=20));
+that does not excuse these independent Float32 failures or change any threshold.
+
+Depth validation now preserves the actual scene and its render callbacks and
+uses a snapshot of the camera matrices captured in the real main pass. The
+snapshot is not recomputed from an unparented camera's local transform. Raw
+reference/depth samplers explicitly request high precision, and the producer
+requests high-precision samplers by default (`HIGHP_SAMPLERS=0` retains the old
+diagnostic control). The initial producer eye also comes from its world matrix.
+These explicit precision annotations do not change the final measured results
+on this M3 backend; they avoid silently relying on it promoting lower precision.
+
+A complementary probe selector scans 16 x 16 candidates inside each of twelve
+screen tiles and selects the farthest sampled opaque point. It is not an
+exhaustive farthest-pixel search. All twelve selected Silly reference integrations
+converge; the 65,536/131,072-interval dense checks differ by at most about 4.5e-15.
+Direct GPU integration at 32 intervals passes all twelve unchanged budgets. The
+32 x 19 x 32 monotone field fails four far probes at roughly 305–626 m, with a
+largest component error about 8.44e-7. The evidence therefore points to spatial
+interpolation, rather than a need to increase the direct solver's interval count.
+
+`CLOUD_FILTER=manual` interpolates the stored cloud-map texels explicitly in
+Float32. On the same eight centre rays, the largest error of the direct
+256-interval GPU reference against the independent integration falls from about
+7.17e-9 to 1.16e-10. This is a sampled backend result, not a universal proof or
+an application-wide transmission change. The optional `FIELD_PARTITION=source-knots`
+places interval endpoints at native source-coefficient knots, sharing a total
+budget of at most 32 intervals with the remaining uniform partition. Its modest
+probe improvement does not fix the field or establish a runtime gain.
+
+The rejected controls are retained rather than selected:
+
+- A centred 19-row grid improves the angular probes with 8,704 additional bytes;
+  monotone depth interpolation reduces some errors but leaves depth failures.
+- 32/48 depth planes and 64 angular columns do not consistently improve the
+  independent transport probes. More field memory alone is insufficient.
+- A higher-order Stieltjes quadrature at 32 intervals does not resolve the field;
+  its implementation is removed and its reproducible patch retained.
+- A native-source/reciprocal-depth coordinate increases final differences sharply
+  (559 worsened RGB components in that run). It is removed with its patch retained.
+
+`ACTUAL_CANDIDATE=1` additionally renders through the actual separately owned
+material programs, without the combined reference/field mode switch in the
+candidate shader. It requires `REFERENCE_MAIN_ONLY=1` so the comparison covers
+matching views. Uniform transmission bypasses the candidate entirely. Exact HDR
+and final-display checks confirm that disposing the candidate restores the same
+native image. Actual candidate PNGs are exported as `*-actualField.png`.
+
+The final 411,264-byte 32 x 19 x 32 candidate on Silly has HDR RMS error 1.56e-7
+against the physical reference. Its final image improves 3,019 RGB components but
+worsens 16 by one byte level; 28 differ from the reference and alpha is unchanged.
+It remains unaccepted. Maffliers' uniform bypass creates no material copies and
+is exactly native in both HDR and display. Its separately compiled reference
+still differs by 14 display components, illustrating why that reference's code
+generation must not be confused with a change caused by the zero candidate.
+No existing comparison failure is hidden or waived.
+
+Two equal-work eight-frame timing batches measure Silly native/field medians
+11.45/12.19 ms and 11.60/12.17 ms; median paired differences are +0.74/+0.64 ms.
+Maffliers' bypass has identical draw work but retains timing variation. These
+are frozen-view measurements with mirrors refreshed every frame, not constant
+playback FPS or cold-start acceptance. No ordinary source, package or dependency
+changes; the field stays disabled in the application. The selected next route
+is direct integration at visible depths, using the existing certified cache
+and native-source work, rather than further blind expansion of the 3D atlas.
+
+[Raw Float32, far-depth, material-program and timing controls](experiments/aerial-field-transport.json)
+include failed alternatives, source hashes and image hashes. With the common
+Vite/Chrome environment, reproduce sequentially, away from builds/tests:
+
+```sh
+SOURCE_BASIS=1 SOURCE_PREFETCH=1 REFERENCE_MAIN_ONLY=1 VISIBLE_OUTPUT=1 node scripts/perf/native-path-scene.mjs observer-silly-le-long observer-maffliers
+ACTUAL_CANDIDATE=1 FARTHEST_PROBES=1 CLOUD_FILTER=manual FIELD_DEPTH=32 FIELD_HEIGHT=19 CUBIC_DEPTH=1 SOURCE_BASIS=1 SOURCE_PREFETCH=1 REFERENCE_MAIN_ONLY=1 VISIBLE_OUTPUT=1 node scripts/perf/native-path-scene.mjs observer-silly-le-long observer-maffliers
+TIMING_BATCH=8 CLOUD_FILTER=manual FIELD_DEPTH=32 FIELD_HEIGHT=19 CUBIC_DEPTH=1 SOURCE_BASIS=1 SOURCE_PREFETCH=1 OWNER_COPIES=1 node scripts/perf/aerial-camera-owner.mjs observer-silly-le-long observer-maffliers
+```

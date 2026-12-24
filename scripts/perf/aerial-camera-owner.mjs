@@ -25,7 +25,7 @@ try{
   await page.waitForFunction(()=>scene.sceneRenderer.framesDrawn>0&&scene.sceneRenderer.sceneSettled()&&!scene.sceneRenderer.railwayPreparing,undefined,{timeout:120000}).catch(async e=>{console.error(await page.evaluate(()=>{const r=scene.sceneRenderer;return{frames:r.framesDrawn,settled:r.sceneSettled(),railway:r.railwayPreparing,terrain:!!r.terrainMesh,lost:r.renderer.getContext().isContextLost()}}));throw e})
   console.error('Loaded',demo)
   await page.waitForTimeout(2000)
-  const result=await page.evaluate(async({identity,copied,sourceBasis,prefetchSource,normalization,timingBatch})=>{
+  const result=await page.evaluate(async({identity,copied,sourceBasis,prefetchSource,normalization,timingBatch,fieldWidth,fieldHeight,fieldDepth,depthInterpolation,cloudFilter,partition})=>{
    const T=await import('/scripts/perf/render-test-three.mjs'),r=scene.sceneRenderer,check=(v,m)=>{if(!v)throw Error(m)}
    const {AerialUniformTransmission}=await import('/src/render3d/AerialUniformTransmission.ts')
    const {AerialDirectDarkness}=await import('/src/render3d/AerialDirectDarkness.ts')
@@ -40,11 +40,11 @@ try{
    const diff=(a,b)=>{let changed=0,alpha=0;for(let i=0;i<a.length;i++)if(a[i]!==b[i]){changed++;if(i%4===3)alpha++}return{changed,alpha,components:a.length}}
    image()
    if(sourceBasis&&!copied)throw Error('Basis source diagnostic requires owned material copies')
-   const reference=await nativePathCorrectionTrial(r,'native',{sourceBasis,prefetchSource});reference.detach()
+   const reference=await nativePathCorrectionTrial(r,'native',{sourceBasis,prefetchSource,cloudFilter,partition});reference.detach()
    const companionAllocatedByCandidate=!!r.scatteredSky.tables.directPaths
    if(sourceBasis)check(!companionAllocatedByCandidate,'Basis field allocated a companion')
    const proof=new AerialUniformTransmission(r.renderer),darkProof=new AerialDirectDarkness(r.renderer)
-   const field=await cameraFroxelTrial(r,reference,{camera:sourceCamera,normalization})
+   const field=await cameraFroxelTrial(r,reference,{camera:sourceCamera,normalization,width:fieldWidth,height:fieldHeight,depth:fieldDepth,depthInterpolation})
    let state='pending',darkState='pending',ready=false,enabled=true,forceInvalid=false,generations=0,owner
    const beforeView=view=>{
     ready=false
@@ -161,9 +161,9 @@ try{
     }finally{for(const name of calls)gl[name]=originals[name];r.mirrors.drawnAtMs=mirrorAt}
     const glError=gl.getError();check(glError===0,'WebGL error '+glError)
     const copies=copied?owner.copies:undefined,ownedPrograms=copied?owner.programs().size:undefined;owner.dispose()
-    return {normalization,timingBatch,otherSourceProof:darkState,epochChecks,prefetchSource,sourceBasis,companionAllocatedByCandidate,copied,copies,ownedPrograms,identity,visibility,poses,otherComparison,nestedComparison,nestedCalls,nestedActive,timings,mirrorProtocol:'Refresh on every timed and warm-up frame in both modes',generations,source:{width:target.width,height:target.height,samples:target.samples},fieldBytes:field.bytes,glError,readbacks:'Diagnostic image/reference checks only; both uniformity and other-source classification use asynchronous occlusion queries'}
+    return {fieldGrid:field.grid,depthInterpolation,cloudFilter,partition,normalization,timingBatch,otherSourceProof:darkState,epochChecks,prefetchSource,sourceBasis,companionAllocatedByCandidate,copied,copies,ownedPrograms,identity,visibility,poses,otherComparison,nestedComparison,nestedCalls,nestedActive,timings,mirrorProtocol:'Refresh on every timed and warm-up frame in both modes',generations,source:{width:target.width,height:target.height,samples:target.samples},fieldBytes:field.bytes,glError,readbacks:'Diagnostic image/reference checks only; both uniformity and other-source classification use asynchronous occlusion queries'}
    }finally{owner.dispose();field.dispose();reference.dispose();proof.dispose();darkProof.dispose();r.camera.position.copy(originalPosition);r.camera.quaternion.copy(originalQuaternion);r.camera.updateMatrixWorld(true);r.renderer.render=render}
-  },{identity:process.env.NATIVE_IDENTITY==='1',copied:process.env.OWNER_COPIES==='1',sourceBasis:process.env.SOURCE_BASIS==='1',prefetchSource:process.env.SOURCE_PREFETCH==='1',normalization:process.env.FIELD_NORMALIZATION||'distance',timingBatch})
+  },{identity:process.env.NATIVE_IDENTITY==='1',copied:process.env.OWNER_COPIES==='1',sourceBasis:process.env.SOURCE_BASIS==='1',prefetchSource:process.env.SOURCE_PREFETCH==='1',normalization:process.env.FIELD_NORMALIZATION||'distance',timingBatch,fieldWidth:Number(process.env.FIELD_WIDTH||32),fieldHeight:Number(process.env.FIELD_HEIGHT||18),fieldDepth:Number(process.env.FIELD_DEPTH||16),depthInterpolation:process.env.CUBIC_DEPTH==='1'?'monotone':'linear',cloudFilter:process.env.CLOUD_FILTER||'native',partition:process.env.FIELD_PARTITION||'uniform'})
   assert.deepEqual(errors,[]);assert.equal(result.glError,0,'WebGL error');rows.push({demo,result,errors});await page.close()
  }
  console.log(JSON.stringify(rows,null,2))
