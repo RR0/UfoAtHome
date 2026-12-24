@@ -6621,3 +6621,27 @@ SOURCE_BASIS=1 SOURCE_PREFETCH=1 REFERENCE_MAIN_ONLY=1 VISIBLE_OUTPUT=1 node scr
 ACTUAL_CANDIDATE=1 FARTHEST_PROBES=1 CLOUD_FILTER=manual FIELD_DEPTH=32 FIELD_HEIGHT=19 CUBIC_DEPTH=1 SOURCE_BASIS=1 SOURCE_PREFETCH=1 REFERENCE_MAIN_ONLY=1 VISIBLE_OUTPUT=1 node scripts/perf/native-path-scene.mjs observer-silly-le-long observer-maffliers
 TIMING_BATCH=8 CLOUD_FILTER=manual FIELD_DEPTH=32 FIELD_HEIGHT=19 CUBIC_DEPTH=1 SOURCE_BASIS=1 SOURCE_PREFETCH=1 OWNER_COPIES=1 node scripts/perf/aerial-camera-owner.mjs observer-silly-le-long observer-maffliers
 ```
+
+### Bounded final source-normalization attempt — rejected
+
+At the user's request, the final attempt was limited to at most 30 minutes,
+followed by pausing the automatic objective. Its single hypothesis stored the
+correction divided by the native direct-source cumulative contribution and
+reconstructed it with that contribution at each surface's exact depth. This
+retained signed RGB and the existing physical integral, with invalid or near-zero
+denominators marking those field values unusable.
+
+On the 32 x 19 x 32 field, the actual Silly material-program image has 27 RGB
+components different from the reference, with 14 worsened by one byte level.
+All four far transport probes remain outside their original budgets. The small
+RMS improvement does not resolve the accuracy failure. Maffliers' uniform bypass
+and native restoration remain exact. The equal-work eight-frame GPU timings
+measure Silly native/variant medians of 11.31/15.46 ms, with a median paired cost
+of +4.19 ms. Thus the hypothesis fails both required acceptance conditions.
+
+The GPU runs completed within seven minutes of the attempt's start. The variant
+is removed, no ordinary rendering changes, and no new hypothesis follows this
+attempt. [Raw rejected-attempt results and its reproduction patch](experiments/aerial-source-normalization-rejected.json)
+are retained so the same failed investigation need not be repeated. The objective
+is unfinished; pausing it does not claim that the atmosphere or 60 FPS goal has
+been achieved.
