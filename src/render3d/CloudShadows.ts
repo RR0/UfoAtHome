@@ -44,6 +44,9 @@ vec3 cloudBeamAt(vec3 world, vec3 atEye) {
  * the disc. Averaging each deck separately would invent paths through
  * non-overlapping openings. No readback and no cloud radiance in the map. */
 export class CloudShadows {
+  private mapRevision = 0
+  /** Changes only after drawing new transmission texels, not a cached lookup. */
+  get revision(): number { return this.mapRevision }
   readonly shift = new Vector3()
   private readonly fieldOffset = { value: new Vector3() }
   private surfaceKey?: string
@@ -145,6 +148,7 @@ export class CloudShadows {
       renderer.setRenderTarget(this.map)
       this.plane.material = this.resolve
       renderer.render(this.scene, this.camera)
+      this.mapRevision++
       this.surfaceKey = key
       return this.map.texture
     } finally {

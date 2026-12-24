@@ -6198,3 +6198,90 @@ LIVE_HARNESS=1 node scripts/perf/aerial-view-cache.mjs
 node scripts/perf/native-path-scene.mjs observer-silly-le-long observer-maffliers
 node scripts/perf/camera-froxel-scene.mjs observer-silly-le-long observer-maffliers
 ```
+
+
+## Native programs for uniform transmission and controlled camera views
+
+A transmission map that is everywhere equal to the native fog weight, including
+its outside-map fade, makes the signed correction identically zero. Keep the
+untouched native material program in that case: a false uniform in a different
+shader does not guarantee identical Float32 rounding. The previous Maffliers
+zero-correction program differences are eliminated by this program selection.
+
+`AerialUniformTransmission` tests every texel with a conservative occlusion
+query. Each different/nonfinite texel produces a point; matching texels are
+clipped. A zero query result certifies uniformity for that texture-content
+revision and weight. While a query is pending, the owner retains native
+rendering. Settled revisions return through a CPU cache without calling WebGL.
+Context loss/restoration invalidates it. No pixel readback, fence wait, or
+spatial subsampling is used. A conservative query false positive only forgoes
+the zero fast path. `CloudShadows.revision` advances after an actual map draw,
+not on a cached lookup. The ordinary renderer only adds this revision counter;
+it does not instantiate the classifier or enable the new field.
+
+Sixteen GPU controls pass, including the first/last texel, nonsquare dimensions,
+a one-ULP Float32 difference, a small normal value, NaN and signed infinities,
+changed content revisions, and a settled-cache lookup with `getContext` made to
+throw if contacted. Sampler precision is explicitly highp. These controls test
+the classification mechanism, not the field's integration error.
+
+The diagnostic camera field can now refresh its camera projection, inverse
+view, eye, extinction and current physical inputs before regenerating. Program
+selection is scoped to the real main scene/camera/layer. Other views, invalid
+inputs and uniform transmission use the exact original hooks and keys. A nested
+render restores the outer view's program rather than leaking its native choice
+into the rest of the main draw. Data refresh never changes the shader key.
+
+`aerial-camera-owner.mjs` verifies six actual 3D camera poses per recording,
+including rotations and translations, at 1500 x 844 / MSAA4 with hidden posters
+and reference overlays off. Each rejection compares all 5,064,000 RGBA16F
+components exactly; another camera and an explicitly nested render also retain
+their respective images exactly. Silly's field refreshes at the changed poses
+and its nonzero effect is checked. Maffliers stays exactly native and performs
+zero field generations. The physical source epoch remains frozen for these
+controls: they do not establish full recording-time/cloud/source refresh or
+history accumulation. The other direct-source atlas layer is explicitly checked
+zero for these snapshots, not assumed negligible in general.
+
+A timing-protocol issue was identified: paused `renderOnce` GPU query pairs
+could refresh a mirror in one mode but reuse its image in the other, due to the
+ordinary 30 ms mirror cadence. Thus earlier whole-frame query medians alone did
+not establish equal mirror work. The ownership diagnostic now forces a mirror
+refresh in every timed and warm-up frame in both modes and counts GPU calls.
+This increases mirror work equally; it does not lower quality or change ordinary
+playback. All 14 retained pairs in both repetitions have the same call pattern:
+Silly adds only the field's one indexed quad and two framebuffer binds; Maffliers
+adds no draw, bind or transfer. No warm-sample shader compilation is recorded.
+
+With that controlled workload, native/owned median GPU elapsed times are
+15.32/10.89 and 14.21/10.72 ms on Silly; CPU spans are 6.80/7.60 and 6.65/7.45 ms.
+Maffliers measures 15.82/15.73 and 15.77/15.82 ms GPU with the same commands and no
+integration. These results are promising but not a presented-frame FPS gain or
+an activation result. `NATIVE_IDENTITY=1` is an additional control: only the
+main-view program key changes, with unchanged native GLSL and exact images. One
+Silly run measures 14.83/13.44 ms GPU but 6.65/7.45 ms CPU. Investigate program
+ownership separately from shader math before attributing the entire GPU change
+to the new atmosphere; this control is not selected for production.
+
+Ordinary playback is separately compared against cef79e74 with its normal
+mirror cadence: two 15 s runs per recording and version, reversing version order
+in the second pass. All eight launches have hidden posters, no reference overlay,
+1500 x 844 terrain-loaded scenes and matching decor/road/railway counts. No shader
+or WebGL errors occur. Silly measures 58.01/57.50 FPS then 57.16/57.52 FPS for
+before/after; each run has one interval above 50 ms. Maffliers measures
+50.73/50.52 then 49.36/50.11 FPS, with none above 50 ms. These do not show a
+significant revision-counter regression or establish a performance improvement.
+The 1,241 renderer tests, final TypeScript check and production build pass.
+
+[Raw classification, ownership, command-count and playback checks](experiments/aerial-camera-ownership.json)
+retain the evidence. Run sequentially with the common browser/server environment:
+
+```sh
+node scripts/perf/aerial-uniform-transmission.mjs
+node scripts/perf/aerial-camera-owner.mjs observer-silly-le-long observer-maffliers
+NATIVE_IDENTITY=1 node scripts/perf/aerial-camera-owner.mjs observer-silly-le-long
+```
+
+The field remains disabled in the ordinary engine. The earlier interpolation
+quality gate still fails; live source/cloud domains, complete playback, startup
+cost and safe material/program lifecycle still need acceptance before activation.

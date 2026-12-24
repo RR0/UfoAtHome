@@ -1,3 +1,5 @@
+// Timing queries retain ordinary mirror scheduling; use aerial-camera-owner.mjs
+// for controlled equal-mirror-load timings and GPU command counts.
 // Frozen visible 3D geometry: paired full-frame native/shared-field GPU timings.
 import assert from 'node:assert/strict'
 import {createRequire} from 'node:module'

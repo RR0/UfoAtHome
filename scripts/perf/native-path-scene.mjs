@@ -1,3 +1,5 @@
+// Timing queries retain ordinary mirror scheduling; use aerial-camera-owner.mjs
+// for controlled equal-mirror-load timings and GPU command counts.
 // Full recorded 3D surfaces, before alpha blending and with ground adjacency.
 // Native/disabled/8/32/128/256 interval comparisons use one frozen physical epoch.
 import assert from 'node:assert/strict'

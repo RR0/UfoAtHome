@@ -1,5 +1,6 @@
-// Frozen-camera diagnostic, never imported by the engine. A separate producer
-// keeps integration loops out of surface shaders. No stale temporal use allowed.
+// Per-view diagnostic, never imported by the engine. A separate producer keeps
+// integration loops out of surfaces. Refresh camera/inputs explicitly before use;
+// no temporal history or reuse across a changed pose is accepted.
 export async function cameraFroxelTrial(host,reference,{width=32,height=18,depth=16,steps=32,camera=host.camera}={}){
  const T=await import('/scripts/perf/render-test-three.mjs')
  const {EXPONENTIAL_MEAN_DENSITY_GLSL}=await import('/src/render3d/AerialIntegration.ts')
@@ -15,7 +16,7 @@ export async function cameraFroxelTrial(host,reference,{width=32,height=18,depth
  const view=camera.matrixWorldInverse.clone();view.setPosition(0,0,0)
  const sourceProjection=camera.projectionMatrix.elements.map(Math.fround),sourceView=camera.matrixWorldInverse.elements.map(Math.fround),viewport=new T.Vector4()
  const uniforms={fieldEnabled:{value:false},fieldViewport:{value:new T.Vector4()},fieldForward:{value:new T.Vector3(-sourceView[2],-sourceView[6],-sourceView[10])},fieldValue:{value:output.texture},fieldEye:{value:camera.position.clone()},fieldView:{value:camera.matrixWorldInverse.clone()},fieldClip:{value:new T.Matrix4().multiplyMatrices(camera.projectionMatrix,view)},fieldFar:{value:camera.far}}
- const fog={volume:c.volume.texture,scale:c.volume.scale,replaced:c.replaced,cloudMap:c.cloudMap,eye:c.eye.clone(),projection:c.projection.clone(),through:c.through}
+ const fog={volume:c.volume.texture,scale:c.volume.scale,replaced:c.replaced.clone(),cloudMap:c.cloudMap,eye:c.eye.clone(),projection:c.projection.clone(),through:c.through}
  const material=new T.RawShaderMaterial({glslVersion:T.GLSL3,depthTest:false,depthWrite:false,blending:T.NoBlending,uniforms:{...reference.uniforms,testEye:uniforms.fieldEye,testAir:{value:air},testHaze:{value:haze},fieldRotation:{value:rotation},fieldInverse:{value:camera.projectionMatrixInverse.clone()},fieldFar:uniforms.fieldFar,fogColor:{value:fog}},vertexShader:'in vec3 position;void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`precision highp float;precision highp int;
  #define USE_FOG
  uniform vec3 testEye,testAir,testHaze;uniform mat4 fieldRotation,fieldInverse;uniform float fieldFar;vec3 vAerialWorld;
@@ -42,6 +43,22 @@ export async function cameraFroxelTrial(host,reference,{width=32,height=18,depth
  }`})
  const scene=new T.Scene(),quadCamera=new T.OrthographicCamera(-1,1,1,-1,0,1),geometry=new T.PlaneGeometry(2,2);scene.add(new T.Mesh(geometry,material))
  let valid=false
+ const updateCamera=view=>{
+  valid=false
+  const current=host.scene.fog.color
+  if(!view.isPerspectiveCamera||!Number.isFinite(view.far)||!(view.far>0)||!reference.refresh())return false
+  rotation.copy(view.matrixWorld);rotation.setPosition(0,0,0)
+  view.projectionMatrix.elements.forEach((v,i)=>sourceProjection[i]=Math.fround(v))
+  view.matrixWorldInverse.elements.forEach((v,i)=>sourceView[i]=Math.fround(v))
+  uniforms.fieldEye.value.setFromMatrixPosition(view.matrixWorld)
+  uniforms.fieldForward.value.set(-sourceView[2],-sourceView[6],-sourceView[10]);uniforms.fieldFar.value=view.far
+  material.uniforms.fieldInverse.value.copy(view.projectionMatrixInverse)
+  air.fromArray(ratios.rayleighRatios.map(x=>Math.fround(host.scene.fog.near*Number(x.toFixed(4)))))
+  haze.fromArray(ratios.aerosol.map(x=>Math.fround(host.scene.fog.far*Number((x/ratios.aerosol[1]).toFixed(4)))))
+  fog.volume=current.volume.texture;fog.scale=current.volume.scale;fog.replaced.copy(current.replaced)
+  fog.cloudMap=current.cloudMap;fog.eye.copy(current.eye);fog.projection.copy(current.projection);fog.through=current.through
+  return true
+ }
  const generate=()=>{
   const previous=renderer.getRenderTarget(),face=renderer.getActiveCubeFace(),mip=renderer.getActiveMipmapLevel(),auto=renderer.autoClear
   try{renderer.autoClear=false;renderer.setRenderTarget(output);const enabled=reference.uniforms.trialEnabled.value,n=reference.uniforms.trialSteps.value
@@ -71,10 +88,10 @@ export async function cameraFroxelTrial(host,reference,{width=32,height=18,depth
  const withCamera=(view,target,draw)=>{
   const previous=uniforms.fieldEnabled.value
   renderer.getCurrentViewport(viewport)
-  const matches=!!target&&view.isPerspectiveCamera&&view.projectionMatrix.elements.every((v,i)=>Math.fround(v)===sourceProjection[i])&&view.matrixWorldInverse.elements.every((v,i)=>Math.fround(v)===sourceView[i])
+  const matches=valid&&!!target&&view.isPerspectiveCamera&&view.projectionMatrix.elements.every((v,i)=>Math.fround(v)===sourceProjection[i])&&view.matrixWorldInverse.elements.every((v,i)=>Math.fround(v)===sourceView[i])
   uniforms.fieldEnabled.value=matches
   if(matches)uniforms.fieldViewport.value.copy(viewport)
   try{return draw()}finally{uniforms.fieldEnabled.value=previous}
  }
- return {provider,uniforms,withCamera,key:`froxel-normalized-viewport-trial-${width}-${height}-${depth}`,generate,output,bytes:output.width*output.height*16,get valid(){return valid},dispose(){output.dispose();material.dispose();geometry.dispose()}}
+ return {provider,uniforms,withCamera,updateCamera,key:`froxel-normalized-viewport-trial-${width}-${height}-${depth}`,generate,output,bytes:output.width*output.height*16,get valid(){return valid},dispose(){output.dispose();material.dispose();geometry.dispose()}}
 }

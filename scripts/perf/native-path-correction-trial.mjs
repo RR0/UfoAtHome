@@ -4,9 +4,9 @@ export async function nativePathCorrectionTrial(host,adapter="native",override) 
  const T=await import('/scripts/perf/render-test-three.mjs')
  if(adapter!=='native')throw Error('Unknown material adapter')
  const {aerialCorrectionShader}=await import('/src/render3d/AerialComposition.ts')
- const fog=host.scene.fog.color,direct=host.scatteredSky.tables.aerialDirectSources()
+ const fog=host.scene.fog.color;let direct=host.scatteredSky.tables.aerialDirectSources()
  if(!direct||!fog.cloudMap||!fog.volume||!(fog.projection.z>0))throw Error('Missing native physical inputs')
- const selected=host.shadowSource===host.solarTransmission?1:2
+ let selected=host.shadowSource===host.solarTransmission?1:2
  const uniforms={trialSource:{value:direct.texture},trialScale:{value:fog.volume.scale},trialLayer:{value:selected},trialFade:{value:selected===1?host.sunThrough??1:host.moonThrough??1},trialSteps:{value:32},trialEnabled:{value:true}}
  const provider=`
  #if defined(USE_FOG) && !defined(FOG_EXP2)
@@ -57,17 +57,41 @@ export async function nativePathCorrectionTrial(host,adapter="native",override) 
   for(const material of values){
    if(!material||!material.fog||seen.has(material))continue;seen.add(material)
    if(material.isShaderMaterial&&(!material.fragmentShader.includes('#include <fog_pars_fragment>')||!material.fragmentShader.includes('#include <fog_fragment>'))){unsupported.push({type:material.type,name:material.name});continue}
-   const before=material.onBeforeCompile,keyValue=material.customProgramCacheKey(),key=()=>keyValue
-   const after=(shader,renderer)=>{before.call(material,shader,renderer);Object.assign(shader.uniforms,uniforms);shader.fragmentShader=aerialCorrectionShader(shader.fragmentShader).replace('void main() {',activeProvider+'\nvoid main() {')}
-   const afterKey=()=>key()+'-'+(override?.key??'native-path-reference-v1');material.onBeforeCompile=after;material.customProgramCacheKey=afterKey;material.needsUpdate=true
+   const before=material.onBeforeCompile,key=material.customProgramCacheKey,keyValue=key.call(material)
+   const after=(shader,renderer)=>{before.call(material,shader,renderer);if(!override?.nativeIdentity){Object.assign(shader.uniforms,uniforms);shader.fragmentShader=aerialCorrectionShader(shader.fragmentShader).replace('void main() {',activeProvider+'\nvoid main() {')}}
+   const afterKey=()=>keyValue+'-'+(override?.key??'native-path-reference-v1');material.onBeforeCompile=after;material.customProgramCacheKey=afterKey;material.needsUpdate=true
    patched.push({material,before,key,after,afterKey})
   }
  })
- let renderBefore,renderOwned
- if(override?.withCamera){renderBefore=host.renderer.render;renderOwned=(s,c)=>override.withCamera(c,host.renderer.getRenderTarget(),()=>renderBefore.call(host.renderer,s,c));host.renderer.render=renderOwned}
- let disposed=false
- const attach=enabled=>{for(const {material,before,key,after,afterKey} of patched){material.onBeforeCompile=enabled?after:before;material.customProgramCacheKey=enabled?afterKey:key;material.needsUpdate=true}}
- return {uniforms,selected,provider,patched:patched.length,unsupported,source:direct,attach,dispose(){if(disposed)return;disposed=true;if(renderOwned&&host.renderer.render===renderOwned)host.renderer.render=renderBefore;for(const {material,before,key} of patched){material.onBeforeCompile=before;material.customProgramCacheKey=key;material.needsUpdate=true}}}
+ let renderBefore,renderOwned,disposed=false,requested=true,active=true
+ const setActive=enabled=>{if(active===enabled)return;active=enabled;for(const {material,before,key,after,afterKey} of patched){material.onBeforeCompile=enabled?after:before;material.customProgramCacheKey=enabled?afterKey:key;material.needsUpdate=true}}
+ const attach=enabled=>{requested=enabled;setActive(override?.nativeProgramFallback?false:enabled)}
+ if(override?.withCamera){
+  renderBefore=host.renderer.render
+  renderOwned=(s,c)=>{
+   const target=host.renderer.getRenderTarget(),main=s===host.scene&&c===host.camera&&c.layers.mask===1&&!s.overrideMaterial
+   if(main&&requested)override.beforeView?.(c,target)
+   return override.withCamera(c,target,()=>{
+    const previous=active
+    try{
+     if(override.nativeProgramFallback)setActive(requested&&main&&override.uniforms.fieldEnabled.value&&override.isCurrent())
+     return renderBefore.call(host.renderer,s,c)
+    }finally{if(override.nativeProgramFallback)setActive(previous)}
+   })
+  }
+  host.renderer.render=renderOwned
+  if(override.nativeProgramFallback)setActive(false)
+ }
+ const refresh=()=>{
+  const c=host.scene.fog.color,t=host.scatteredSky.tables
+  if(!c.cloudMap||!c.volume||!(c.projection.z>0)||![host.solarTransmission,host.lunarTransmission].includes(host.shadowSource))return false
+  const next=t.aerialDirectSources();if(!next||!t.isAerialDirectCurrent(next))return false
+  direct=next;selected=host.shadowSource===host.solarTransmission?1:2
+  uniforms.trialSource.value=direct.texture;uniforms.trialScale.value=c.volume.scale;uniforms.trialLayer.value=selected
+  uniforms.trialFade.value=selected===1?host.sunThrough??1:host.moonThrough??1
+  return true
+ }
+ return {uniforms,get selected(){return selected},provider,patched:patched.length,unsupported,get source(){return direct},refresh,attach,dispose(){if(disposed)return;disposed=true;if(renderOwned&&host.renderer.render===renderOwned)host.renderer.render=renderBefore;for(const {material,before,key} of patched){material.onBeforeCompile=before;material.customProgramCacheKey=key;material.needsUpdate=true}}}
 }
 
 // Independent CPU transport on actual resolved opaque-depth sample rays.
