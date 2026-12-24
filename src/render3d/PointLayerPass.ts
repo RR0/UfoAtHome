@@ -207,7 +207,9 @@ export class PointLayerPass {
    * frame: models arrive under groups that were built before them. */
   private static markForeground(object: Object3D, sky: Object3D): void {
     for (const child of object.children) {
-      if (child === sky) continue
+      // Instancing hides the source trees; only their visible batches need marking.
+      // A group that returns is revisited before its next occlusion draw.
+      if (child === sky || !child.visible) continue
       // Only what is part of the world: the observer's phenomena and the pictures of the place are on
       // layers of their own, and do not hide a star.
       if (child instanceof Mesh && child.layers.isEnabled(0)) {

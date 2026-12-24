@@ -1,0 +1,1267 @@
+{
+  "baseline": "110c11074461cbfd6224b489521881c9f1c8ef4a",
+  "comparisonSource": "ca635d17 snapshot; src identical to baseline, verified with git diff",
+  "change": "Skip invisible subtrees when marking point-source foreground occluders. Revisit when visible again. No shader, resolution, scientific model or draw policy changes.",
+  "environment": {
+    "chrome": "161.0.8219.4",
+    "gpu": "Apple M3 Pro / ANGLE Metal",
+    "css": [
+      1000,
+      600
+    ],
+    "drawingBuffer": [
+      1500,
+      844
+    ],
+    "pixelRatio": 1.5,
+    "simulationOnly": true,
+    "sequential": true
+  },
+  "traversalCPU": [
+    {
+      "demo": "observer-maffliers",
+      "rows": [
+        {
+          "original": 0.11775000005960465,
+          "candidate": 0.021499999910593034
+        },
+        {
+          "candidate": 0.021499999910593034,
+          "original": 0.11774999991059304
+        },
+        {
+          "original": 0.11799999997019768,
+          "candidate": 0.021500000059604646
+        },
+        {
+          "candidate": 0.021500000059604646,
+          "original": 0.11700000002980232
+        },
+        {
+          "original": 0.11700000002980232,
+          "candidate": 0.020999999940395354
+        },
+        {
+          "candidate": 0.021499999910593034,
+          "original": 0.11674999997019768
+        },
+        {
+          "original": 0.11649999991059304,
+          "candidate": 0.021500000059604646
+        },
+        {
+          "candidate": 0.02125,
+          "original": 0.11724999994039535
+        },
+        {
+          "original": 0.11674999997019768,
+          "candidate": 0.02125
+        },
+        {
+          "candidate": 0.02125,
+          "original": 0.11700000002980232
+        },
+        {
+          "original": 0.1175,
+          "candidate": 0.021499999910593034
+        },
+        {
+          "candidate": 0.021749999970197678,
+          "original": 0.1175
+        },
+        {
+          "original": 0.11674999997019768,
+          "candidate": 0.02125
+        },
+        {
+          "candidate": 0.02125,
+          "original": 0.11674999997019768
+        },
+        {
+          "original": 0.11674999997019768,
+          "candidate": 0.02125
+        },
+        {
+          "candidate": 0.02125,
+          "original": 0.11775000005960465
+        },
+        {
+          "original": 0.11700000002980232,
+          "candidate": 0.02125
+        },
+        {
+          "candidate": 0.02125,
+          "original": 0.11674999997019768
+        },
+        {
+          "original": 0.11850000008940696,
+          "candidate": 0.021499999910593034
+        },
+        {
+          "candidate": 0.02125,
+          "original": 0.11724999994039535
+        }
+      ],
+      "errors": []
+    },
+    {
+      "demo": "observer-silly-le-long",
+      "rows": [
+        {
+          "original": 0.05,
+          "candidate": 0.016499999910593033
+        },
+        {
+          "candidate": 0.0175,
+          "original": 0.05224999994039536
+        },
+        {
+          "original": 0.0525,
+          "candidate": 0.017749999910593034
+        },
+        {
+          "candidate": 0.017249999940395354,
+          "original": 0.052000000029802325
+        },
+        {
+          "original": 0.0525,
+          "candidate": 0.01700000002980232
+        },
+        {
+          "candidate": 0.01700000002980232,
+          "original": 0.04950000002980232
+        },
+        {
+          "original": 0.050499999970197676,
+          "candidate": 0.01700000002980232
+        },
+        {
+          "candidate": 0.01675000011920929,
+          "original": 0.050249999910593035
+        },
+        {
+          "original": 0.050499999970197676,
+          "candidate": 0.01625
+        },
+        {
+          "candidate": 0.016500000059604645,
+          "original": 0.049749999940395355
+        },
+        {
+          "original": 0.05,
+          "candidate": 0.016749999970197677
+        },
+        {
+          "candidate": 0.016749999970197677,
+          "original": 0.05
+        },
+        {
+          "original": 0.049749999940395355,
+          "candidate": 0.01675000011920929
+        },
+        {
+          "candidate": 0.016749999970197677,
+          "original": 0.05
+        },
+        {
+          "original": 0.05,
+          "candidate": 0.01699999988079071
+        },
+        {
+          "candidate": 0.016500000059604645,
+          "original": 0.04950000002980232
+        },
+        {
+          "original": 0.04950000002980232,
+          "candidate": 0.016500000059604645
+        },
+        {
+          "candidate": 0.01675000011920929,
+          "original": 0.050249999910593035
+        },
+        {
+          "original": 0.050250000059604644,
+          "candidate": 0.01700000002980232
+        },
+        {
+          "candidate": 0.016749999970197677,
+          "original": 0.050249999910593035
+        }
+      ],
+      "errors": []
+    }
+  ],
+  "forcedMaskPairs": [
+    {
+      "demo": "observer-maffliers",
+      "rows": [
+        {
+          "original": {
+            "gpuMs": 2.130375,
+            "cpuMs": 2.199999988079071
+          },
+          "candidate": {
+            "gpuMs": 2.044166,
+            "cpuMs": 2.600000023841858
+          }
+        },
+        {
+          "candidate": {
+            "gpuMs": 2.107541,
+            "cpuMs": 2.399999976158142
+          },
+          "original": {
+            "gpuMs": 2.206541,
+            "cpuMs": 3
+          }
+        },
+        {
+          "original": {
+            "gpuMs": 2.088583,
+            "cpuMs": 2.199999988079071
+          },
+          "candidate": {
+            "gpuMs": 2.005624,
+            "cpuMs": 1.899999976158142
+          }
+        },
+        {
+          "candidate": {
+            "gpuMs": 2.009166,
+            "cpuMs": 2
+          },
+          "original": {
+            "gpuMs": 2.061666,
+            "cpuMs": 2.300000011920929
+          }
+        },
+        {
+          "original": {
+            "gpuMs": 2.104916,
+            "cpuMs": 1.9000000357627869
+          },
+          "candidate": {
+            "gpuMs": 2.043624,
+            "cpuMs": 1.800000011920929
+          }
+        },
+        {
+          "candidate": {
+            "gpuMs": 2.006833,
+            "cpuMs": 1.699999988079071
+          },
+          "original": {
+            "gpuMs": 2.084708,
+            "cpuMs": 2.600000023841858
+          }
+        },
+        {
+          "original": {
+            "gpuMs": 2.077208,
+            "cpuMs": 2.100000023841858
+          },
+          "candidate": {
+            "gpuMs": 2.094916,
+            "cpuMs": 1.800000011920929
+          }
+        },
+        {
+          "candidate": {
+            "gpuMs": 2.1135,
+            "cpuMs": 1.800000011920929
+          },
+          "original": {
+            "gpuMs": 2.227624,
+            "cpuMs": 2.5
+          }
+        },
+        {
+          "original": {
+            "gpuMs": 2.1015,
+            "cpuMs": 2.699999988079071
+          },
+          "candidate": {
+            "gpuMs": 2.097833,
+            "cpuMs": 2.200000047683716
+          }
+        },
+        {
+          "candidate": {
+            "gpuMs": 2.105541,
+            "cpuMs": 2
+          },
+          "original": {
+            "gpuMs": 2.008375,
+            "cpuMs": 2.199999988079071
+          }
+        },
+        {
+          "original": {
+            "gpuMs": 2.223375,
+            "cpuMs": 3.800000011920929
+          },
+          "candidate": {
+            "gpuMs": 2.066333,
+            "cpuMs": 3.200000047683716
+          }
+        },
+        {
+          "candidate": {
+            "gpuMs": 2.085625,
+            "cpuMs": 3.400000035762787
+          },
+          "original": {
+            "gpuMs": 2.108458,
+            "cpuMs": 2.699999988079071
+          }
+        },
+        {
+          "original": {
+            "gpuMs": 2.137625,
+            "cpuMs": 2.5
+          },
+          "candidate": {
+            "gpuMs": 2.03825,
+            "cpuMs": 1.9000000357627869
+          }
+        },
+        {
+          "candidate": {
+            "gpuMs": 2.129625,
+            "cpuMs": 2.300000011920929
+          },
+          "original": {
+            "gpuMs": 2.092375,
+            "cpuMs": 2.300000011920929
+          }
+        },
+        {
+          "original": {
+            "gpuMs": 2.123541,
+            "cpuMs": 2.300000011920929
+          },
+          "candidate": {
+            "gpuMs": 2.104333,
+            "cpuMs": 2
+          }
+        },
+        {
+          "candidate": {
+            "gpuMs": 2.03725,
+            "cpuMs": 2.100000023841858
+          },
+          "original": {
+            "gpuMs": 2.069125,
+            "cpuMs": 3.300000011920929
+          }
+        },
+        {
+          "original": {
+            "gpuMs": 2.052041,
+            "cpuMs": 2.200000047683716
+          },
+          "candidate": {
+            "gpuMs": 2.161416,
+            "cpuMs": 2.300000011920929
+          }
+        },
+        {
+          "candidate": {
+            "gpuMs": 2.183125,
+            "cpuMs": 2
+          },
+          "original": {
+            "gpuMs": 2.139958,
+            "cpuMs": 2.5
+          }
+        },
+        {
+          "original": {
+            "gpuMs": 2.373999,
+            "cpuMs": 2.199999988079071
+          },
+          "candidate": {
+            "gpuMs": 2.413583,
+            "cpuMs": 2
+          }
+        },
+        {
+          "candidate": {
+            "gpuMs": 2.669333,
+            "cpuMs": 2
+          },
+          "original": {
+            "gpuMs": 2.613499,
+            "cpuMs": 1.800000011920929
+          }
+        },
+        {
+          "original": {
+            "gpuMs": 2.748375,
+            "cpuMs": 2.5
+          },
+          "candidate": {
+            "gpuMs": 2.967124,
+            "cpuMs": 3.199999988079071
+          }
+        },
+        {
+          "candidate": {
+            "gpuMs": 3.304666,
+            "cpuMs": 2.399999976158142
+          },
+          "original": {
+            "gpuMs": 3.482375,
+            "cpuMs": 2.399999976158142
+          }
+        },
+        {
+          "original": {
+            "gpuMs": 3.462708,
+            "cpuMs": 2.800000011920929
+          },
+          "candidate": {
+            "gpuMs": 4.042875,
+            "cpuMs": 2.199999988079071
+          }
+        },
+        {
+          "candidate": {
+            "gpuMs": 4.182,
+            "cpuMs": 1.899999976158142
+          },
+          "original": {
+            "gpuMs": 5.635374,
+            "cpuMs": 2.599999964237213
+          }
+        },
+        {
+          "original": {
+            "gpuMs": 5.3595,
+            "cpuMs": 3
+          },
+          "candidate": {
+            "gpuMs": 7.726416,
+            "cpuMs": 2.399999976158142
+          }
+        },
+        {
+          "candidate": {
+            "gpuMs": 3.129458,
+            "cpuMs": 2.899999976158142
+          },
+          "original": {
+            "gpuMs": 3.185791,
+            "cpuMs": 2.5
+          }
+        },
+        {
+          "original": {
+            "gpuMs": 2.986875,
+            "cpuMs": 2.300000011920929
+          },
+          "candidate": {
+            "gpuMs": 3.223,
+            "cpuMs": 2.599999964237213
+          }
+        },
+        {
+          "candidate": {
+            "gpuMs": 3.220291,
+            "cpuMs": 2.899999976158142
+          },
+          "original": {
+            "gpuMs": 3.489624,
+            "cpuMs": 2.599999964237213
+          }
+        },
+        {
+          "original": {
+            "gpuMs": 3.519999,
+            "cpuMs": 2.700000047683716
+          },
+          "candidate": {
+            "gpuMs": 3.728999,
+            "cpuMs": 2.699999988079071
+          }
+        },
+        {
+          "candidate": {
+            "gpuMs": 3.469291,
+            "cpuMs": 2.5
+          },
+          "original": {
+            "gpuMs": 3.850291,
+            "cpuMs": 2.700000047683716
+          }
+        }
+      ],
+      "calls": 72,
+      "error": 0,
+      "time": 8000,
+      "buffer": [
+        1500,
+        844
+      ],
+      "errors": []
+    },
+    {
+      "demo": "observer-silly-le-long",
+      "rows": [
+        {
+          "original": {
+            "gpuMs": 1.031666,
+            "cpuMs": 1.300000011920929
+          },
+          "candidate": {
+            "gpuMs": 1.047458,
+            "cpuMs": 1.100000023841858
+          }
+        },
+        {
+          "candidate": {
+            "gpuMs": 1.065541,
+            "cpuMs": 1.5
+          },
+          "original": {
+            "gpuMs": 0.986125,
+            "cpuMs": 1.5
+          }
+        },
+        {
+          "original": {
+            "gpuMs": 0.990541,
+            "cpuMs": 1.300000011920929
+          },
+          "candidate": {
+            "gpuMs": 1.056833,
+            "cpuMs": 1.199999988079071
+          }
+        },
+        {
+          "candidate": {
+            "gpuMs": 1.066875,
+            "cpuMs": 1.0999999642372131
+          },
+          "original": {
+            "gpuMs": 1.099833,
+            "cpuMs": 1.4000000357627869
+          }
+        },
+        {
+          "original": {
+            "gpuMs": 1.1435,
+            "cpuMs": 1.5
+          },
+          "candidate": {
+            "gpuMs": 1.069583,
+            "cpuMs": 1.2999999523162842
+          }
+        },
+        {
+          "candidate": {
+            "gpuMs": 1.154083,
+            "cpuMs": 1.199999988079071
+          },
+          "original": {
+            "gpuMs": 1.1205,
+            "cpuMs": 1.2999999523162842
+          }
+        },
+        {
+          "original": {
+            "gpuMs": 1.314249,
+            "cpuMs": 1.5999999642372131
+          },
+          "candidate": {
+            "gpuMs": 1.37175,
+            "cpuMs": 1.4000000357627869
+          }
+        },
+        {
+          "candidate": {
+            "gpuMs": 1.407166,
+            "cpuMs": 1.399999976158142
+          },
+          "original": {
+            "gpuMs": 1.63725,
+            "cpuMs": 1.4000000357627869
+          }
+        },
+        {
+          "original": {
+            "gpuMs": 1.72075,
+            "cpuMs": 1.5
+          },
+          "candidate": {
+            "gpuMs": 1.596958,
+            "cpuMs": 1.699999988079071
+          }
+        },
+        {
+          "candidate": {
+            "gpuMs": 1.639999,
+            "cpuMs": 1.399999976158142
+          },
+          "original": {
+            "gpuMs": 2.060333,
+            "cpuMs": 1.5999999642372131
+          }
+        },
+        {
+          "original": {
+            "gpuMs": 1.979583,
+            "cpuMs": 1.4000000357627869
+          },
+          "candidate": {
+            "gpuMs": 3.956625,
+            "cpuMs": 1.699999988079071
+          }
+        },
+        {
+          "candidate": {
+            "gpuMs": 2.579291,
+            "cpuMs": 1.899999976158142
+          },
+          "original": {
+            "gpuMs": 1.437374,
+            "cpuMs": 1.699999988079071
+          }
+        },
+        {
+          "original": {
+            "gpuMs": 1.403583,
+            "cpuMs": 1.9000000357627869
+          },
+          "candidate": {
+            "gpuMs": 1.403875,
+            "cpuMs": 1.800000011920929
+          }
+        },
+        {
+          "candidate": {
+            "gpuMs": 1.576041,
+            "cpuMs": 1.5
+          },
+          "original": {
+            "gpuMs": 1.640875,
+            "cpuMs": 1.399999976158142
+          }
+        },
+        {
+          "original": {
+            "gpuMs": 1.928541,
+            "cpuMs": 1.4000000357627869
+          },
+          "candidate": {
+            "gpuMs": 1.833749,
+            "cpuMs": 1.800000011920929
+          }
+        },
+        {
+          "candidate": {
+            "gpuMs": 1.625125,
+            "cpuMs": 1.600000023841858
+          },
+          "original": {
+            "gpuMs": 1.711916,
+            "cpuMs": 1.399999976158142
+          }
+        },
+        {
+          "original": {
+            "gpuMs": 1.918166,
+            "cpuMs": 1.2999999523162842
+          },
+          "candidate": {
+            "gpuMs": 1.939,
+            "cpuMs": 1.300000011920929
+          }
+        },
+        {
+          "candidate": {
+            "gpuMs": 2.865958,
+            "cpuMs": 1.199999988079071
+          },
+          "original": {
+            "gpuMs": 3.3965,
+            "cpuMs": 1.5
+          }
+        },
+        {
+          "original": {
+            "gpuMs": 2.676374,
+            "cpuMs": 1.4000000357627869
+          },
+          "candidate": {
+            "gpuMs": 2.473749,
+            "cpuMs": 1.399999976158142
+          }
+        },
+        {
+          "candidate": {
+            "gpuMs": 3.572374,
+            "cpuMs": 1.300000011920929
+          },
+          "original": {
+            "gpuMs": 4.501999,
+            "cpuMs": 1.399999976158142
+          }
+        },
+        {
+          "original": {
+            "gpuMs": 1.77375,
+            "cpuMs": 1.600000023841858
+          },
+          "candidate": {
+            "gpuMs": 1.432375,
+            "cpuMs": 1.300000011920929
+          }
+        },
+        {
+          "candidate": {
+            "gpuMs": 1.391374,
+            "cpuMs": 1.5
+          },
+          "original": {
+            "gpuMs": 1.314541,
+            "cpuMs": 1.7999999523162842
+          }
+        },
+        {
+          "original": {
+            "gpuMs": 1.627583,
+            "cpuMs": 1.5
+          },
+          "candidate": {
+            "gpuMs": 1.5825,
+            "cpuMs": 1.300000011920929
+          }
+        },
+        {
+          "candidate": {
+            "gpuMs": 1.812333,
+            "cpuMs": 1.100000023841858
+          },
+          "original": {
+            "gpuMs": 1.866541,
+            "cpuMs": 1.399999976158142
+          }
+        },
+        {
+          "original": {
+            "gpuMs": 1.597166,
+            "cpuMs": 1.4000000357627869
+          },
+          "candidate": {
+            "gpuMs": 1.799541,
+            "cpuMs": 1.199999988079071
+          }
+        },
+        {
+          "candidate": {
+            "gpuMs": 2.037791,
+            "cpuMs": 1.199999988079071
+          },
+          "original": {
+            "gpuMs": 2.010124,
+            "cpuMs": 1.199999988079071
+          }
+        },
+        {
+          "original": {
+            "gpuMs": 3.113125,
+            "cpuMs": 1.399999976158142
+          },
+          "candidate": {
+            "gpuMs": 3.360999,
+            "cpuMs": 1.5
+          }
+        },
+        {
+          "candidate": {
+            "gpuMs": 2.118249,
+            "cpuMs": 1.300000011920929
+          },
+          "original": {
+            "gpuMs": 2.707374,
+            "cpuMs": 1.199999988079071
+          }
+        },
+        {
+          "original": {
+            "gpuMs": 3.628333,
+            "cpuMs": 1.0999999642372131
+          },
+          "candidate": {
+            "gpuMs": 4.877208,
+            "cpuMs": 1.2000000476837158
+          }
+        },
+        {
+          "candidate": {
+            "gpuMs": 3.169125,
+            "cpuMs": 1.300000011920929
+          },
+          "original": {
+            "gpuMs": 3.470874,
+            "cpuMs": 1.5
+          }
+        }
+      ],
+      "calls": 72,
+      "error": 0,
+      "time": 8000,
+      "buffer": [
+        1500,
+        844
+      ],
+      "errors": []
+    }
+  ],
+  "maskRGBAComparisons": [
+    {
+      "demo": "observer-maffliers",
+      "comparisons": [
+        {
+          "ms": 0,
+          "changed": 0,
+          "nonzero": 316500
+        },
+        {
+          "ms": 8000,
+          "changed": 0,
+          "nonzero": 149891
+        },
+        {
+          "ms": 16000,
+          "changed": 0,
+          "nonzero": 149891
+        }
+      ],
+      "error": 0,
+      "mask": [
+        750,
+        422
+      ],
+      "errors": []
+    },
+    {
+      "demo": "observer-silly-le-long",
+      "comparisons": [
+        {
+          "ms": 0,
+          "changed": 0,
+          "nonzero": 254515
+        },
+        {
+          "ms": 8000,
+          "changed": 0,
+          "nonzero": 256780
+        },
+        {
+          "ms": 16000,
+          "changed": 0,
+          "nonzero": 258903
+        }
+      ],
+      "error": 0,
+      "mask": [
+        750,
+        422
+      ],
+      "errors": []
+    }
+  ],
+  "playback": [
+    {
+      "run": 1,
+      "demo": "observer-maffliers",
+      "root": "/perf-out/atmosphere-footprint-before/src",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+      "width": 1000,
+      "height": 600,
+      "buffer": [
+        1500,
+        844
+      ],
+      "ratio": 1.5,
+      "readyMs": 1461,
+      "drawnMs": 1459,
+      "playToDrawMs": 15.600000023841858,
+      "fps": 48.672687092461736,
+      "p95": 33.59999996423721,
+      "p99": 39.700000047683716,
+      "max": 42.89999997615814,
+      "over50": 0,
+      "decor": 1027,
+      "ways": 245,
+      "lines": 26,
+      "terrain": true,
+      "invalidOperations": 0,
+      "errors": [],
+      "maskCalls": null,
+      "slowFramesOver50": []
+    },
+    {
+      "run": 1,
+      "demo": "observer-maffliers",
+      "root": "/src",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+      "width": 1000,
+      "height": 600,
+      "buffer": [
+        1500,
+        844
+      ],
+      "ratio": 1.5,
+      "readyMs": 1438,
+      "drawnMs": 1437,
+      "playToDrawMs": 24.900000035762787,
+      "fps": 49.09974684664483,
+      "p95": 33.5,
+      "p99": 39,
+      "max": 41.30000001192093,
+      "over50": 0,
+      "decor": 1027,
+      "ways": 245,
+      "lines": 26,
+      "terrain": true,
+      "invalidOperations": 0,
+      "errors": [],
+      "maskCalls": null,
+      "slowFramesOver50": []
+    },
+    {
+      "run": 1,
+      "demo": "observer-silly-le-long",
+      "root": "/perf-out/atmosphere-footprint-before/src",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+      "width": 1000,
+      "height": 600,
+      "buffer": [
+        1500,
+        844
+      ],
+      "ratio": 1.5,
+      "readyMs": 1229,
+      "drawnMs": 1228,
+      "playToDrawMs": 16.80000001192093,
+      "fps": 59.58015848326858,
+      "p95": 20.799999952316284,
+      "p99": 25.19999998807907,
+      "max": 33.89999997615814,
+      "over50": 0,
+      "decor": 394,
+      "ways": 397,
+      "lines": 4,
+      "terrain": true,
+      "invalidOperations": 0,
+      "errors": [],
+      "maskCalls": null,
+      "slowFramesOver50": []
+    },
+    {
+      "run": 1,
+      "demo": "observer-silly-le-long",
+      "root": "/src",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+      "width": 1000,
+      "height": 600,
+      "buffer": [
+        1500,
+        844
+      ],
+      "ratio": 1.5,
+      "readyMs": 1165,
+      "drawnMs": 1164,
+      "playToDrawMs": 19.69999998807907,
+      "fps": 59.758187798306174,
+      "p95": 20.299999952316284,
+      "p99": 23.099999964237213,
+      "max": 35.60000002384186,
+      "over50": 0,
+      "decor": 394,
+      "ways": 397,
+      "lines": 4,
+      "terrain": true,
+      "invalidOperations": 0,
+      "errors": [],
+      "maskCalls": null,
+      "slowFramesOver50": []
+    },
+    {
+      "run": 2,
+      "demo": "observer-maffliers",
+      "root": "/src",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+      "width": 1000,
+      "height": 600,
+      "buffer": [
+        1500,
+        844
+      ],
+      "ratio": 1.5,
+      "readyMs": 1409,
+      "drawnMs": 1408,
+      "playToDrawMs": 24.799999952316284,
+      "fps": 49.30583297294193,
+      "p95": 33.39999997615814,
+      "p99": 38.90000003576279,
+      "max": 55.10000002384186,
+      "over50": 1,
+      "decor": 1027,
+      "ways": 245,
+      "lines": 26,
+      "terrain": true,
+      "invalidOperations": 0,
+      "errors": [],
+      "maskCalls": null,
+      "slowFramesOver50": [
+        {
+          "t": 7915,
+          "gap": 55.10000002384186,
+          "previousRenderMs": 3.900000035762787,
+          "beforeTickMs": 42.69999998807907,
+          "tickToDrawMs": 8.5,
+          "events": []
+        }
+      ]
+    },
+    {
+      "run": 2,
+      "demo": "observer-maffliers",
+      "root": "/perf-out/atmosphere-footprint-before/src",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+      "width": 1000,
+      "height": 600,
+      "buffer": [
+        1500,
+        844
+      ],
+      "ratio": 1.5,
+      "readyMs": 1448,
+      "drawnMs": 1447,
+      "playToDrawMs": 26.19999998807907,
+      "fps": 49.23871476009328,
+      "p95": 33.5,
+      "p99": 38.5,
+      "max": 42.09999996423721,
+      "over50": 0,
+      "decor": 1027,
+      "ways": 245,
+      "lines": 26,
+      "terrain": true,
+      "invalidOperations": 0,
+      "errors": [],
+      "maskCalls": null,
+      "slowFramesOver50": []
+    },
+    {
+      "run": 2,
+      "demo": "observer-silly-le-long",
+      "root": "/src",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+      "width": 1000,
+      "height": 600,
+      "buffer": [
+        1500,
+        844
+      ],
+      "ratio": 1.5,
+      "readyMs": 1147,
+      "drawnMs": 1146,
+      "playToDrawMs": 14.699999988079071,
+      "fps": 59.66397671649689,
+      "p95": 20.80000001192093,
+      "p99": 24.80000001192093,
+      "max": 35.69999998807907,
+      "over50": 0,
+      "decor": 394,
+      "ways": 397,
+      "lines": 4,
+      "terrain": true,
+      "invalidOperations": 0,
+      "errors": [],
+      "maskCalls": null,
+      "slowFramesOver50": []
+    },
+    {
+      "run": 2,
+      "demo": "observer-silly-le-long",
+      "root": "/perf-out/atmosphere-footprint-before/src",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+      "width": 1000,
+      "height": 600,
+      "buffer": [
+        1500,
+        844
+      ],
+      "ratio": 1.5,
+      "readyMs": 1253,
+      "drawnMs": 1252,
+      "playToDrawMs": 10.700000047683716,
+      "fps": 59.346199395337486,
+      "p95": 21.400000035762787,
+      "p99": 26.30000001192093,
+      "max": 39.19999998807907,
+      "over50": 0,
+      "decor": 394,
+      "ways": 397,
+      "lines": 4,
+      "terrain": true,
+      "invalidOperations": 0,
+      "errors": [],
+      "maskCalls": null,
+      "slowFramesOver50": []
+    },
+    {
+      "run": 1,
+      "demo": "observer-maffliers",
+      "root": "/perf-out/atmosphere-footprint-before/src",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+      "width": 1000,
+      "height": 600,
+      "buffer": [
+        1500,
+        844
+      ],
+      "ratio": 1.5,
+      "readyMs": 1562,
+      "drawnMs": 1561,
+      "playToDrawMs": 15.099999964237213,
+      "fps": 48.88439795723298,
+      "p95": 33.299999952316284,
+      "p99": 39,
+      "max": 45.5,
+      "over50": 0,
+      "decor": 1027,
+      "ways": 245,
+      "lines": 26,
+      "terrain": true,
+      "invalidOperations": 0,
+      "errors": [],
+      "maskCalls": 0,
+      "slowFramesOver50": []
+    },
+    {
+      "run": 1,
+      "demo": "observer-maffliers",
+      "root": "/src",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+      "width": 1000,
+      "height": 600,
+      "buffer": [
+        1500,
+        844
+      ],
+      "ratio": 1.5,
+      "readyMs": 1416,
+      "drawnMs": 1414,
+      "playToDrawMs": 27.599999964237213,
+      "fps": 49.358017808145156,
+      "p95": 33.39999997615814,
+      "p99": 37.10000002384186,
+      "max": 50.5,
+      "over50": 2,
+      "decor": 1027,
+      "ways": 245,
+      "lines": 26,
+      "terrain": true,
+      "invalidOperations": 0,
+      "errors": [],
+      "maskCalls": 0,
+      "slowFramesOver50": [
+        {
+          "t": 10785,
+          "gap": 50.19999998807907,
+          "previousRenderMs": 4.299999952316284,
+          "beforeTickMs": 42.700000047683716,
+          "tickToDrawMs": 3.199999988079071,
+          "events": []
+        },
+        {
+          "t": 10894,
+          "gap": 50.5,
+          "previousRenderMs": 4.600000023841858,
+          "beforeTickMs": 42.5,
+          "tickToDrawMs": 3.399999976158142,
+          "events": []
+        }
+      ]
+    },
+    {
+      "run": 2,
+      "demo": "observer-maffliers",
+      "root": "/src",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+      "width": 1000,
+      "height": 600,
+      "buffer": [
+        1500,
+        844
+      ],
+      "ratio": 1.5,
+      "readyMs": 1411,
+      "drawnMs": 1410,
+      "playToDrawMs": 24.5,
+      "fps": 49.72375690607735,
+      "p95": 33.60000002384186,
+      "p99": 39.40000003576279,
+      "max": 45,
+      "over50": 0,
+      "decor": 1027,
+      "ways": 245,
+      "lines": 26,
+      "terrain": true,
+      "invalidOperations": 0,
+      "errors": [],
+      "maskCalls": 0,
+      "slowFramesOver50": []
+    },
+    {
+      "run": 2,
+      "demo": "observer-maffliers",
+      "root": "/perf-out/atmosphere-footprint-before/src",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+      "width": 1000,
+      "height": 600,
+      "buffer": [
+        1500,
+        844
+      ],
+      "ratio": 1.5,
+      "readyMs": 1442,
+      "drawnMs": 1441,
+      "playToDrawMs": 30.099999964237213,
+      "fps": 49.83506835223743,
+      "p95": 33.59999996423721,
+      "p99": 38.90000003576279,
+      "max": 45.5,
+      "over50": 0,
+      "decor": 1027,
+      "ways": 245,
+      "lines": 26,
+      "terrain": true,
+      "invalidOperations": 0,
+      "errors": [],
+      "maskCalls": 0,
+      "slowFramesOver50": []
+    }
+  ],
+  "tests": [
+    "PointLayerPass + TreeInstances: 16 passed",
+    "tsc --noEmit passed",
+    "git diff --check passed"
+  ],
+  "limits": [
+    "Forced mask pairs exercise an active mask; ordinary audited Maffliers playback invokes it zero times.",
+    "CPU traversal measurements repeat 400 calls per sample in the actual instanced scene, 4 warm pairs then 20 kept alternating pairs.",
+    "Isolated traversal savings do not establish an overall FPS improvement.",
+    "Observed candidate-only Maffliers playback gaps up to 55.1ms; repeat max50.5ms. Audited path had zero mask calls; overall frame pacing remains unresolved.",
+    "Mask comparisons cover requested poses only, not all camera movements or scenes.",
+    "Cold-load checks use fresh browser pages in one Chrome process; they do not prove completely cold OS or GPU caches.",
+    "Direct main-depth reuse remains rejected pending edge sampling, transparency, backface and cloud correctness.",
+    "Original foliage alpha-cutout defect remains unchanged by this optimization."
+  ]
+}

@@ -110,6 +110,30 @@ describe("PointLayerPass", () => {
     expect(proxy.matrixWorld.elements[13]).toBeCloseTo(1499.5, 6)
   })
 
+  it("refreshes occlusion when a hidden decor group returns with a changed material", () => {
+    const mark = (PointLayerPass as unknown as { markForeground(object: Scene, sky: Group): void }).markForeground
+    const scene = new Scene(), sky = new Group(), hidden = new Group()
+    const material = new MeshBasicMaterial({ transparent: true })
+    const source = new Mesh(new BoxGeometry(), material)
+    const replacement = new Mesh(new BoxGeometry(), new MeshBasicMaterial())
+    hidden.add(source)
+    hidden.visible = false
+    scene.add(hidden, replacement, sky)
+    mark(scene, sky)
+    expect(source.layers.isEnabled(PointLayerPass.OCCLUDER_LAYER)).toBe(false)
+    expect(replacement.layers.isEnabled(PointLayerPass.OCCLUDER_LAYER)).toBe(true)
+    hidden.visible = true
+    mark(scene, sky)
+    expect(source.layers.isEnabled(PointLayerPass.OCCLUDER_LAYER)).toBe(true)
+    hidden.visible = false
+    material.opacity = 0.2
+    mark(scene, sky)
+    hidden.visible = true
+    mark(scene, sky)
+    expect(source.layers.isEnabled(PointLayerPass.OCCLUDER_LAYER)).toBe(false)
+    expect(replacement.layers.isEnabled(PointLayerPass.OCCLUDER_LAYER)).toBe(true)
+  })
+
   it("hides the stars behind the ground, which is transparent at the edge of its patch, and not behind what is mostly see-through or added light", () => {
     const markForeground = (PointLayerPass as unknown as { markForeground(object: Scene, sky: Group): void }).markForeground.bind(PointLayerPass)
     const scene = new Scene()
