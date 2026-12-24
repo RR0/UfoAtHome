@@ -1,0 +1,708 @@
+{
+  "baseCommit": "c4b7aca616c8ebf2086a45bbcaf772274915ffca",
+  "scope": "Improve numerical evaluation of the existing exponential-density fog law; no native 3D correction producer or temporal cache is activated.",
+  "formula": {
+    "x": "abs(to-from)/H",
+    "density": "exp(-min(from,to)/H)",
+    "smallX": "density*(1-x*(1/2-x*(1/6-x*(1/24-x/120)))) for x<0.05",
+    "other": "density*(1-exp(-x))/x",
+    "taylorFactorRemainderBound": "x^5/720 <4.35e-10 for 0<=x<0.05; this is the exact-arithmetic factor truncation bound, not a universal Float32 GPU proof.",
+    "physicalModel": "Same straight segment and exponential density, finite scene heights, H=8000m for Rayleigh and H=1200m for aerosol. No new constant-density shortcut, fewer samples, or lower resolution."
+  },
+  "accuracy": {
+    "script": "scripts/perf/aerial-mean-density.mjs",
+    "scalarCases": 576,
+    "reference": "Float64 Math.expm1 with inputs rounded to Float32 before evaluation.",
+    "baseline": {
+      "maxRelativeDensityError": 0.45721558860666595,
+      "maxTransmissionError": 0.016966062925772074,
+      "invalid": 0,
+      "worst": {
+        "from": 60000,
+        "to": 59999.98828125,
+        "scale": 1200,
+        "length": 10000,
+        "expected": 1.9287592657184455e-22,
+        "value": 1.0469004627624257e-22
+      },
+      "worstTransmission": {
+        "from": 120,
+        "to": 119.98999786376953,
+        "scale": 8000,
+        "length": 10000,
+        "expected": 0.9851125554298081,
+        "channel": 3,
+        "value": 0.6573576331138611,
+        "reference": 0.6743236960396332
+      },
+      "byHeight": {
+        "0": 0.049042403698089494,
+        "120": 0.06466793871509043,
+        "1500": 0.03492429724592037,
+        "10000": 0.056347603527056804,
+        "30000": 0.13965525757579286,
+        "60000": 0.45721558860666595,
+        "-50": 0.032049766225787625,
+        "1.5": 0.03884855679545857
+      }
+    },
+    "stable": {
+      "maxRelativeDensityError": 3.515085123676562e-06,
+      "maxTransmissionError": 2.062379832468153e-07,
+      "invalid": 0,
+      "worst": {
+        "from": 60000,
+        "to": 59939.8984375,
+        "scale": 1200,
+        "length": 10000,
+        "expected": 1.977866781844086e-22,
+        "value": 1.9778598294739846e-22
+      },
+      "worstTransmission": {
+        "from": 120,
+        "to": -280,
+        "scale": 8000,
+        "length": 10000,
+        "expected": 1.010155383931212,
+        "channel": 3,
+        "value": 0.6676024198532104,
+        "reference": 0.6676026260911937
+      },
+      "byHeight": {
+        "0": 6.360086064358111e-07,
+        "120": 6.449424287612689e-07,
+        "1500": 7.321621905761383e-07,
+        "10000": 7.321621905761383e-07,
+        "30000": 1.638037257179197e-06,
+        "60000": 3.515085123676562e-06,
+        "-50": 6.563537908739913e-07,
+        "1.5": 7.108474516271647e-07
+      }
+    },
+    "physicalSurfaceCases": 65,
+    "physicalBaseline": {
+      "cases": 65,
+      "maxColourError": 0.0018973272490324655,
+      "worstColour": {
+        "from": 120,
+        "to": 119.98999786376953,
+        "channel": 0,
+        "value": 0.3839074373245239,
+        "reference": 0.3858047645735564
+      }
+    },
+    "physicalStable": {
+      "cases": 65,
+      "maxColourError": 7.612327795891716e-08,
+      "worstColour": {
+        "from": 120,
+        "to": 20,
+        "channel": 0,
+        "value": 0.3768269717693329,
+        "reference": 0.3768268956460549
+      }
+    },
+    "physicalReference": "Actual Three MeshBasicMaterial with AerialFog, compared with analytic colour*T+airlight*(1-T), using actual extinction coefficients and the declared four-decimal channel ratios.",
+    "errors": [],
+    "glError": 0
+  },
+  "timing": {
+    "protocol": "1024x1024 RGBA16F scalar density plus RGB transmission; one isolated elapsed GPU query per draw, flush and await each result, 4 warm-up pairs then 16 pairs in alternating order.",
+    "baselineControl": {
+      "production": [
+        0.124874,
+        0.069333,
+        0.124374,
+        0.124583,
+        0.124708,
+        0.1245,
+        0.124999,
+        0.12475,
+        0.12475,
+        0.124958,
+        1.819041,
+        0.127833,
+        0.127375,
+        0.12475,
+        0.438374,
+        0.127583
+      ],
+      "stable": [
+        0.083249,
+        0.1265,
+        0.127249,
+        1.290291,
+        0.126791,
+        0.126749,
+        2.775916,
+        0.133583,
+        0.1315,
+        0.1285,
+        0.127625,
+        0.127375,
+        0.129499,
+        0.126583,
+        0.133249,
+        0.129125
+      ]
+    },
+    "currentControl": {
+      "production": [
+        0.062958,
+        0.1325,
+        0.127541,
+        0.130166,
+        0.126999,
+        0.132708,
+        0.126083,
+        0.134708,
+        0.127333,
+        0.135666,
+        0.136083,
+        0.147624,
+        0.215999,
+        0.241875,
+        0.231916,
+        0.285625
+      ],
+      "stable": [
+        0.129416,
+        1.242625,
+        0.134625,
+        0.134958,
+        0.136166,
+        0.135625,
+        0.131624,
+        0.135749,
+        0.125249,
+        0.127625,
+        0.207083,
+        0.165541,
+        0.197624,
+        0.134833,
+        0.236125,
+        0.287125
+      ]
+    },
+    "finding": "Small differences vary in direction between repetitions; no isolated GPU speedup claimed."
+  },
+  "normalPlayback": {
+    "protocol": "New Chrome process for each read; baseline/candidate/candidate/baseline for each scene, 15 seconds, no forced point mask. Same terrain/decor, CSS1000x600, DPR2, ratio1.5, source1500x844, photo/video references hidden.",
+    "browser": "Chrome161.0.8219.4",
+    "gpu": "ANGLE Metal / Apple M3 Pro",
+    "readings": [
+      {
+        "demo": "observer-maffliers",
+        "root": "/perf-out/aerial-density-before/src",
+        "seconds": 15,
+        "readyMs": 1635,
+        "drawnMs": 1634,
+        "playToDrawMs": 15,
+        "fps": 49.11505392820651,
+        "p95": 33.10000002384186,
+        "p99": 40.09999996423721,
+        "max": 49.89999997615814,
+        "over50": 0,
+        "programs": 64,
+        "buffer": [
+          1500,
+          844
+        ],
+        "ratio": 1.5,
+        "terrain": true,
+        "decor": 1027,
+        "ways": 245,
+        "errors": [],
+        "invalidOperations": 0
+      },
+      {
+        "demo": "observer-maffliers",
+        "root": "/src",
+        "seconds": 15,
+        "readyMs": 4725,
+        "drawnMs": 4720,
+        "playToDrawMs": 15.5,
+        "fps": 49.483566534957255,
+        "p95": 33.5,
+        "p99": 40.5,
+        "max": 42.700000047683716,
+        "over50": 0,
+        "programs": 64,
+        "buffer": [
+          1500,
+          844
+        ],
+        "ratio": 1.5,
+        "terrain": true,
+        "decor": 1027,
+        "ways": 245,
+        "errors": [],
+        "invalidOperations": 0
+      },
+      {
+        "demo": "observer-maffliers",
+        "root": "/src",
+        "seconds": 15,
+        "readyMs": 1478,
+        "drawnMs": 1476,
+        "playToDrawMs": 15.300000011920929,
+        "fps": 49.55639912048827,
+        "p95": 33.5,
+        "p99": 38.5,
+        "max": 41.700000047683716,
+        "over50": 0,
+        "programs": 64,
+        "buffer": [
+          1500,
+          844
+        ],
+        "ratio": 1.5,
+        "terrain": true,
+        "decor": 1027,
+        "ways": 245,
+        "errors": [],
+        "invalidOperations": 0
+      },
+      {
+        "demo": "observer-maffliers",
+        "root": "/perf-out/aerial-density-before/src",
+        "seconds": 15,
+        "readyMs": 1462,
+        "drawnMs": 1461,
+        "playToDrawMs": 14.300000011920929,
+        "fps": 49.806187776500195,
+        "p95": 33.30000001192093,
+        "p99": 38.69999998807907,
+        "max": 40,
+        "over50": 0,
+        "programs": 64,
+        "buffer": [
+          1500,
+          844
+        ],
+        "ratio": 1.5,
+        "terrain": true,
+        "decor": 1027,
+        "ways": 245,
+        "errors": [],
+        "invalidOperations": 0
+      },
+      {
+        "demo": "observer-silly-le-long",
+        "root": "/perf-out/aerial-density-before/src",
+        "seconds": 15,
+        "readyMs": 1207,
+        "drawnMs": 1205,
+        "playToDrawMs": 15.699999988079071,
+        "fps": 59.64043634804306,
+        "p95": 20.19999998807907,
+        "p99": 24,
+        "max": 32.69999998807907,
+        "over50": 0,
+        "programs": 85,
+        "buffer": [
+          1500,
+          844
+        ],
+        "ratio": 1.5,
+        "terrain": true,
+        "decor": 394,
+        "ways": 397,
+        "errors": [],
+        "invalidOperations": 0
+      },
+      {
+        "demo": "observer-silly-le-long",
+        "root": "/src",
+        "seconds": 15,
+        "readyMs": 6838,
+        "drawnMs": 6837,
+        "playToDrawMs": 15,
+        "fps": 59.27886205755872,
+        "p95": 20.30000001192093,
+        "p99": 24.30000001192093,
+        "max": 80.20000004768372,
+        "over50": 1,
+        "programs": 85,
+        "buffer": [
+          1500,
+          844
+        ],
+        "ratio": 1.5,
+        "terrain": true,
+        "decor": 394,
+        "ways": 397,
+        "errors": [],
+        "invalidOperations": 0
+      },
+      {
+        "demo": "observer-silly-le-long",
+        "root": "/src",
+        "seconds": 15,
+        "readyMs": 1189,
+        "drawnMs": 1187,
+        "playToDrawMs": 16.100000023841858,
+        "fps": 59.74118767867525,
+        "p95": 20.100000023841858,
+        "p99": 23.600000023841858,
+        "max": 31.399999976158142,
+        "over50": 0,
+        "programs": 85,
+        "buffer": [
+          1500,
+          844
+        ],
+        "ratio": 1.5,
+        "terrain": true,
+        "decor": 394,
+        "ways": 397,
+        "errors": [],
+        "invalidOperations": 0
+      },
+      {
+        "demo": "observer-silly-le-long",
+        "root": "/perf-out/aerial-density-before/src",
+        "seconds": 15,
+        "readyMs": 1193,
+        "drawnMs": 1191,
+        "playToDrawMs": 16.299999952316284,
+        "fps": 59.839413255924256,
+        "p95": 20.30000001192093,
+        "p99": 23.69999998807907,
+        "max": 32.30000001192093,
+        "over50": 0,
+        "programs": 85,
+        "buffer": [
+          1500,
+          844
+        ],
+        "ratio": 1.5,
+        "terrain": true,
+        "decor": 394,
+        "ways": 397,
+        "errors": [],
+        "invalidOperations": 0
+      }
+    ],
+    "finding": "Steady throughput comparable. First candidate loads were slower and retained here: they compiled unseen shaders while baseline source code was already cached."
+  },
+  "distinctShaderSources": {
+    "protocol": "Only the aerialMeanDensity function identifier and its calls are renamed with a fresh identifier. Shader source upload is audited: 56 renamed, zero unrenamed per read. No calculation, material or scene change. New browser process per read; reverse order in the second pair. The two sets differ in playback duration, so only startup statistics are pooled.",
+    "readings": [
+      {
+        "demo": "observer-silly-le-long",
+        "root": "/perf-out/aerial-density-before/src",
+        "seconds": 15,
+        "readyMs": 6782,
+        "drawnMs": 6780,
+        "playToDrawMs": 16.900000035762787,
+        "fps": 59.42061591004361,
+        "p95": 20.5,
+        "p99": 26.899999976158142,
+        "max": 75.5,
+        "over50": 1,
+        "programs": 85,
+        "buffer": [
+          1500,
+          844
+        ],
+        "ratio": 1.5,
+        "terrain": true,
+        "decor": 394,
+        "ways": 397,
+        "shaderAudit": {
+          "nonce": "old_1",
+          "renamed": 56,
+          "unrenamed": 0
+        },
+        "errors": [],
+        "invalidOperations": 0
+      },
+      {
+        "demo": "observer-silly-le-long",
+        "root": "/src",
+        "seconds": 15,
+        "readyMs": 6753,
+        "drawnMs": 6752,
+        "playToDrawMs": 15.200000047683716,
+        "fps": 58.95781637717121,
+        "p95": 20.400000035762787,
+        "p99": 30.700000047683716,
+        "max": 77.29999995231628,
+        "over50": 2,
+        "programs": 85,
+        "buffer": [
+          1500,
+          844
+        ],
+        "ratio": 1.5,
+        "terrain": true,
+        "decor": 394,
+        "ways": 397,
+        "shaderAudit": {
+          "nonce": "new_1",
+          "renamed": 56,
+          "unrenamed": 0
+        },
+        "errors": [],
+        "invalidOperations": 0
+      },
+      {
+        "demo": "observer-silly-le-long",
+        "root": "/src",
+        "seconds": 15,
+        "readyMs": 6806,
+        "drawnMs": 6804,
+        "playToDrawMs": 13.800000011920929,
+        "fps": 59.268274936048904,
+        "p95": 21.200000047683716,
+        "p99": 26.30000001192093,
+        "max": 76.19999998807907,
+        "over50": 1,
+        "programs": 85,
+        "buffer": [
+          1500,
+          844
+        ],
+        "ratio": 1.5,
+        "terrain": true,
+        "decor": 394,
+        "ways": 397,
+        "shaderAudit": {
+          "nonce": "new_2",
+          "renamed": 56,
+          "unrenamed": 0
+        },
+        "errors": [],
+        "invalidOperations": 0
+      },
+      {
+        "demo": "observer-silly-le-long",
+        "root": "/perf-out/aerial-density-before/src",
+        "seconds": 15,
+        "readyMs": 6585,
+        "drawnMs": 6584,
+        "playToDrawMs": 13.899999976158142,
+        "fps": 59.43988826870839,
+        "p95": 21.100000023841858,
+        "p99": 26.19999998807907,
+        "max": 75.90000003576279,
+        "over50": 1,
+        "programs": 85,
+        "buffer": [
+          1500,
+          844
+        ],
+        "ratio": 1.5,
+        "terrain": true,
+        "decor": 394,
+        "ways": 397,
+        "shaderAudit": {
+          "nonce": "old_2",
+          "renamed": 56,
+          "unrenamed": 0
+        },
+        "errors": [],
+        "invalidOperations": 0
+      },
+      {
+        "demo": "observer-silly-le-long",
+        "root": "/perf-out/aerial-density-before/src",
+        "seconds": 5,
+        "readyMs": 6889,
+        "drawnMs": 6888,
+        "playToDrawMs": 15.200000047683716,
+        "fps": 59.56044392412397,
+        "p95": 20.69999998807907,
+        "p99": 27.099999964237213,
+        "max": 37.80000001192093,
+        "over50": 0,
+        "programs": 85,
+        "buffer": [
+          1500,
+          844
+        ],
+        "ratio": 1.5,
+        "terrain": true,
+        "decor": 394,
+        "ways": 397,
+        "fogShaderAudit": {
+          "nonce": "portable_old3",
+          "renamed": 56,
+          "unrenamed": 0
+        },
+        "errors": [],
+        "invalidOperations": 0
+      },
+      {
+        "demo": "observer-silly-le-long",
+        "root": "/src",
+        "seconds": 5,
+        "readyMs": 6729,
+        "drawnMs": 6728,
+        "playToDrawMs": 14.199999988079071,
+        "fps": 59.87785712822188,
+        "p95": 20.100000023841858,
+        "p99": 22,
+        "max": 29.899999976158142,
+        "over50": 0,
+        "programs": 85,
+        "buffer": [
+          1500,
+          844
+        ],
+        "ratio": 1.5,
+        "terrain": true,
+        "decor": 394,
+        "ways": 397,
+        "fogShaderAudit": {
+          "nonce": "portable_new3",
+          "renamed": 56,
+          "unrenamed": 0
+        },
+        "errors": [],
+        "invalidOperations": 0
+      },
+      {
+        "demo": "observer-silly-le-long",
+        "root": "/src",
+        "seconds": 5,
+        "readyMs": 6717,
+        "drawnMs": 6713,
+        "playToDrawMs": 15,
+        "fps": 59.67722748707098,
+        "p95": 20.400000035762787,
+        "p99": 23.600000023841858,
+        "max": 31.5,
+        "over50": 0,
+        "programs": 85,
+        "buffer": [
+          1500,
+          844
+        ],
+        "ratio": 1.5,
+        "terrain": true,
+        "decor": 394,
+        "ways": 397,
+        "fogShaderAudit": {
+          "nonce": "portable_new4",
+          "renamed": 56,
+          "unrenamed": 0
+        },
+        "errors": [],
+        "invalidOperations": 0
+      },
+      {
+        "demo": "observer-silly-le-long",
+        "root": "/perf-out/aerial-density-before/src",
+        "seconds": 5,
+        "readyMs": 6632,
+        "drawnMs": 6630,
+        "playToDrawMs": 15.600000023841858,
+        "fps": 59.183349221620894,
+        "p95": 20.399999976158142,
+        "p99": 31.099999964237213,
+        "max": 50.80000001192093,
+        "over50": 1,
+        "programs": 85,
+        "buffer": [
+          1500,
+          844
+        ],
+        "ratio": 1.5,
+        "terrain": true,
+        "decor": 394,
+        "ways": 397,
+        "fogShaderAudit": {
+          "nonce": "portable_old4",
+          "renamed": 56,
+          "unrenamed": 0
+        },
+        "errors": [],
+        "invalidOperations": 0
+      }
+    ],
+    "startup": {
+      "baseline": {
+        "reads": 4,
+        "meanReadyMs": 6722,
+        "minReadyMs": 6585,
+        "maxReadyMs": 6889
+      },
+      "stable": {
+        "reads": 4,
+        "meanReadyMs": 6751.25,
+        "minReadyMs": 6717,
+        "maxReadyMs": 6806
+      }
+    },
+    "finding": "Both versions load around6.7s with distinct shader sources; the earlier cached-versus-new startup comparison was biased. No significant systematic startup change demonstrated by these samples.",
+    "limits": "Source identifiers force distinct GLSL source keys. This is not a universal purge of all hardware/OS caches. readyMs is the existing scene-ready measurement, not first-presentation GPU timing."
+  },
+  "roadPause": {
+    "status": "Identified, not corrected in this commit.",
+    "normalColdPauseMs": [
+      75.5,
+      77.3,
+      76.2,
+      75.9
+    ],
+    "timeMs": "About10166..10175ms in the common cold-source controls.",
+    "coarseTrace": "A WebGL command buffer occupies CrGpuMain for100.1ms while prior renderer JavaScript takes about6ms; no late getProgramInfoLog call.",
+    "fineTrace": "With Chromium per-GL tracing, one glDrawElements takes89.19ms.",
+    "exactMapping": {
+      "clientIndexedDraws": 81851,
+      "gpuIndexedDrawsAfterStartMark": 81851,
+      "unattributedClientDraws": 0,
+      "slowDrawOrdinal": 40732,
+      "gpuDurationMs": 81.854,
+      "clientTimeMs": 10042.808823517571,
+      "object": "roads dirt / roads surveyed / roads / Scene",
+      "material": "MeshLambertMaterial",
+      "fog": true,
+      "transparent": true,
+      "opacityPolicy": "Modern survey uncertainty remains faded, not physically opaque.",
+      "target": [
+        1500,
+        844
+      ],
+      "samples": 4,
+      "type": "HalfFloat",
+      "attributes": [
+        "Float32 position3",
+        "Float32 normal3",
+        "Float32 trackWear1"
+      ],
+      "indices": "Uint32",
+      "indexCount": 1308
+    },
+    "interpretation": "First raster draw of that road variant is slow, despite its GLSL program being prepared. Driver raster-state preparation is implicated; the trace does not identify a specific Metal compiler API.",
+    "rejectedPrototypes": [
+      "A temporary first-view warm-up removed the playback pause in one run but did not establish unchanged startup latency.",
+      "An earlier warm-up during program readiness produced a shadow-sampler format error before real shadow maps existed. It is not in production."
+    ],
+    "primaryTraceDocumentation": "https://chromium.googlesource.com/chromium/src.git/+/refs/tags/144.0.7517.0/docs/gpu/debugging_gpu_related_code.md"
+  },
+  "validation": {
+    "typeScript": "tsc --noEmit passed",
+    "unitFiles": 5,
+    "unitTests": 32,
+    "gpuScalarCases": 576,
+    "gpuActualFogSurfaces": 65,
+    "shaderErrors": 0,
+    "glErrors": 0
+  },
+  "reproduction": {
+    "common": "PROFILE_ORIGIN=<Vite origin> PLAYWRIGHT_MODULE=<playwright> CHROME_PATH=<Chrome executable>",
+    "numeric": "OUT_FILE=<report.json> node scripts/perf/aerial-mean-density.mjs",
+    "baseline": "SOURCE_ROOT=<baseline source tree served by Vite> OUT_FILE=<report.json> node scripts/perf/aerial-mean-density.mjs",
+    "startup": "ROOTS=<single source root> FOG_SHADER_NONCE=<new identifier for every read> DPR=2 RATIO=1.5 SIMULATION_ONLY=1 WAIT_READY=1 PLAY_BUTTON=1 RUNS=1 SECONDS_PLAYED=15 node scripts/perf/playback.mjs observer-silly-le-long"
+  },
+  "limits": [
+    "The numerical checks certify the tested implementation/model cases, not the physical accuracy of all atmospheric LUTs or every GPU backend.",
+    "The scalar worst relative error at60km concerns extremely small density; no45% visible-image error is claimed.",
+    "The colour comparison checks linear radiance on controlled surfaces, not a whole-scene perceptual metric.",
+    "No memory reduction or constant60FPS claim. The road pause and the broader native atmosphere producer remain open.",
+    "No road warm-up or shadow-map modification is enabled by this change."
+  ]
+}

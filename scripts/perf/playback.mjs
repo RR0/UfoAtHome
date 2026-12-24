@@ -21,6 +21,9 @@ const simulationOnly = process.env.SIMULATION_ONLY === "1"
 const runs = Number(process.env.RUNS || 1)
 // Diagnostic equal workload: keep the point-source mask active even if all points leave the view.
 const forcePointMask = process.env.FORCE_POINT_MASK === "1"
+// A unique identifier tests new fog shader sources without changing their calculations.
+const fogShaderNonce = process.env.FOG_SHADER_NONCE || ""
+if (fogShaderNonce && !/^[a-zA-Z0-9_]+$/.test(fogShaderNonce)) throw Error("Invalid fog shader nonce")
 const playButton = process.env.PLAY_BUTTON === "1"
 const waitReady = playButton || process.env.WAIT_READY === "1"
 if (!Number.isFinite(startMs) || startMs < 0) throw Error("Invalid START_MS")
@@ -46,8 +49,24 @@ try {
       await page.route("**/perf-harness", route => route.fulfill({ contentType: "text/html", body:
         `<body style="margin:0"><rr0-scene style="display:block;width:${width}px;height:${height}px"></rr0-scene>` }))
       await page.goto(origin + "/perf-harness")
-      await page.evaluate(async ({ root, demo, ratio, simulationOnly, waitReady, playButton, historyTrial, historyRoot, forcePointMask }) => {
+      await page.evaluate(async ({ root, demo, ratio, simulationOnly, waitReady, playButton, historyTrial, historyRoot, forcePointMask, fogShaderNonce }) => {
         await import("/@vite/env")
+        if (fogShaderNonce) {
+          const T = await import("/scripts/perf/render-test-three.mjs")
+          const name = "aerialMeanDensity_cold_" + fogShaderNonce
+          let pars = T.ShaderChunk.fog_pars_fragment
+          Object.defineProperty(T.ShaderChunk, "fog_pars_fragment", {
+            configurable: true, get: () => pars,
+            set: value => { pars = value.replace(/\baerialMeanDensity\b/g, name) }
+          })
+          const audit = window.fogShaderAudit = { nonce: fogShaderNonce, renamed: 0, unrenamed: 0 }
+          const shaderSource = WebGL2RenderingContext.prototype.shaderSource
+          WebGL2RenderingContext.prototype.shaderSource = function(shader, source) {
+            if (source.includes("float " + name + "(")) audit.renamed++
+            if (/float aerialMeanDensity\(/.test(source)) audit.unrenamed++
+            return shaderSource.call(this, shader, source)
+          }
+        }
         const { registerScene } = await import(root + "/component/SceneElement.ts")
         registerScene()
         const scene = window.scene = document.querySelector("rr0-scene")
@@ -62,7 +81,7 @@ try {
         const gl = r.renderer.getContext()
         const extension = gl.getExtension("WEBGL_debug_renderer_info")
         const stats = window.stats = { gpu: extension && gl.getParameter(extension.UNMASKED_RENDERER_WEBGL),
-          draws: [], stalls: [], compiles: [], start: performance.now() }
+          draws: [], stalls: [], compiles: [], fogShaderAudit: window.fogShaderAudit, start: performance.now() }
         // The currentTime setter and play() can both do substantial work
         // before there are even two submissions to measure a gap between.
         gl.canvas.addEventListener("webglcontextlost", () => { stats.lost = true })
@@ -253,7 +272,7 @@ try {
         }
         if (simulationOnly) r.setReferencesShown(false)
         if (!waitReady) scene.ufoElement.play()
-      }, { root, demo, ratio, simulationOnly, waitReady, playButton, historyTrial, historyRoot, forcePointMask })
+      }, { root, demo, ratio, simulationOnly, waitReady, playButton, historyTrial, historyRoot, forcePointMask, fogShaderNonce })
       if (waitReady) {
         await page.waitForFunction(() => {
           if (window.stats.lost) throw Error("WebGL context lost during preparation")
@@ -335,6 +354,9 @@ try {
           p99: gaps[Math.ceil(.99 * gaps.length)-1], max: gaps.at(-1), over50: gaps.filter(x => x > 50).length, programs: r.renderer.info.programs.length }
       })
       if (forcePointMask && !result.maskCalls) throw Error("Vacuous forced-mask playback")
+      if (fogShaderNonce && (!result.fogShaderAudit?.renamed || result.fogShaderAudit.unrenamed)) {
+        throw Error("Fog shader control not applied: " + JSON.stringify(result.fogShaderAudit))
+      }
       console.log(JSON.stringify({ run, demo, root, dpr, width, height, seconds, startMs, playButton, surveys, ...result, invalidOperations, errors }))
       if (errors.length || result.ratio !== ratio || !Number.isFinite(result.fps)) process.exitCode = 1
       await page.close()

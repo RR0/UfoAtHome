@@ -6,6 +6,7 @@ import { AtmosphereProfile } from "../engine/atmosphere/AtmosphereProfile.js"
 import { aerialSampling, type AerialVolume } from "./AerialVolume.js"
 import { CLOUD_SHADOW_GLSL } from "./CloudShadows.js"
 import { AerialAdjacency } from "../engine/atmosphere/AerialAdjacency.js"
+import { EXPONENTIAL_MEAN_DENSITY_GLSL } from "./AerialIntegration.js"
 
 /** Three calls fog.color.getRGB for each material. Supply the angular
  * texture alongside the usual channels through the same uniform, so each
@@ -242,12 +243,8 @@ export class AerialFog extends Fog {
             return max(vec3(0.0), mean + mix(a, b, bin - float(i)) * (fogColor.through * horizontal / length(ray)));
           }
         #endif
-        // The mean of exp(-h/H) along the straight line from the eye's height to this one's.
-        float aerialMeanDensity(float from, float to, float scaleHeight) {
-          float rise = to - from;
-          if (abs(rise) < 0.01) return exp(-from / scaleHeight);
-          return scaleHeight * (exp(-from / scaleHeight) - exp(-to / scaleHeight)) / rise;
-        }
+        // The mean of exp(-h/H), stable even for nearly horizontal paths.
+        ${EXPONENTIAL_MEAN_DENSITY_GLSL}
         // The air's and the haze's extinction per metre, per channel, averaged along the line from the eye to this fragment.
         void aerialExtinctions(out vec3 air, out vec3 haze) {
           air = fogNear * ${vec3(rayleigh)} * aerialMeanDensity(cameraPosition.y, vAerialWorld.y, ${air});
