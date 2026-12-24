@@ -17,12 +17,14 @@ try{
   await page.evaluate(async demo=>{
    await import('/@vite/env');const {registerScene}=await import('/src/component/SceneElement.ts');registerScene()
    const s=window.scene=document.querySelector('rr0-scene');s.setAttribute('max-pixel-ratio','1.5');s.sceneRenderer.holdPixelRatio(1.5);s.sceneRenderer.setReferencesShown(false)
-   await s.loadFromSrc('/demo-data/'+demo+'.json');s.ufoElement.currentTime=8000
+   await s.loadFromSrc('/demo-data/'+demo+'.json');s.showPoster(undefined);s.ufoElement.currentTime=8000
   },demo)
   await page.waitForFunction(()=>scene.sceneRenderer.framesDrawn>0&&scene.sceneRenderer.sceneSettled()&&!scene.sceneRenderer.railwayPreparing,undefined,{timeout:120000})
   await page.waitForTimeout(2000)
   const result=await page.evaluate(async({bench,burst})=>{
    const r=scene.sceneRenderer,c=r.scene.fog.color,t=r.scatteredSky.tables,check=(v,m)=>{if(!v)throw Error(m)}
+   const visibility={posterHidden:scene.shadowRoot.querySelector('#scene-poster').hidden,referencesShown:r.areReferencesShown,canvasDisplay:getComputedStyle(r.renderer.domElement).display}
+   check(visibility.posterHidden&&!visibility.referencesShown&&visibility.canvasDisplay!=='none','3D scene is covered')
    r.suspend();r.renderOnce()
    const actualThrough=c.through,light=t.pathsMaterial.uniforms.uSunMoon.value.clone(),a=[light.x*180/Math.PI,light.y*180/Math.PI,light.z,light.w],b=[a[0]+37,a[1]+61,a[2],a[3]]
    const native=r.renderer.render.bind(r.renderer);let target
@@ -74,7 +76,7 @@ try{
       if(round>=6)timings.push(pair)
      }
     }
-    return {timings,width:target.width,height:target.height,samples:target.samples,actualThrough,testThrough,visibleSourceChanges:changed,rows,terrain:!!r.terrainMesh}
+    return {visibility,timings,width:target.width,height:target.height,samples:target.samples,actualThrough,testThrough,visibleSourceChanges:changed,rows,terrain:!!r.terrainMesh}
    }finally{c.through=actualThrough;t.aerialTexture(...a);r.renderer.render=native}
   },{bench:process.env.BENCH==='1',burst:process.env.BURST==='1'})
   assert.deepEqual(errors,[]);rows.push({demo,result,errors});await page.close()

@@ -1,0 +1,40 @@
+<!doctype html>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>Simulation 3D — diagnostic atmosphérique</title>
+<style>
+body { margin: 0; background: #171717; color: #eee; font: 16px system-ui; }
+header { padding: 12px; }
+a { color: #9dc9ff; margin-right: 20px; }
+rr0-scene { display: block; width: min(100vw, 1000px); height: 563px; }
+#state { display: block; margin-top: 12px; }
+</style>
+<header>
+ <a href="?demo=observer-silly-le-long">Silly-le-Long — simulation 3D</a>
+ <a href="?demo=observer-maffliers">Maffliers — simulation 3D</a>
+ <span id="state">Chargement de la simulation…</span>
+</header>
+<rr0-scene></rr0-scene>
+<script type="module">
+import '/@vite/env'
+import {registerScene} from '/src/component/SceneElement.ts'
+registerScene()
+const demo=new URLSearchParams(location.search).get('demo')||'observer-silly-le-long'
+if(!['observer-silly-le-long','observer-maffliers'].includes(demo))throw Error('Scène inconnue')
+const scene=window.scene=document.querySelector('rr0-scene'),state=document.querySelector('#state'),r=scene.sceneRenderer
+try {
+ scene.setAttribute('max-pixel-ratio','1.5');r.holdPixelRatio(1.5)
+ await scene.loadFromSrc('/demo-data/'+demo+'.json')
+ scene.showPoster(undefined);r.setReferencesShown(false)
+ scene.ufoElement.currentTime=8000
+ const deadline=performance.now()+120000
+ while(!r.sceneSettled()||r.railwayPreparing){
+  if(performance.now()>deadline)throw Error('Le chargement de la scène ne se termine pas')
+  await new Promise(resolve=>setTimeout(resolve,30))
+ }
+ scene.showPoster(undefined);r.setReferencesShown(false);r.renderOnce()
+ if(!scene.shadowRoot.querySelector('#scene-poster').hidden||r.areReferencesShown)throw Error('Une image de référence masque encore la simulation')
+ state.textContent='Simulation 3D native à 8 s — miniature, photo et vidéo masquées. Correction expérimentale désactivée.'
+ window.previewReady=true
+} catch(e) {state.textContent=e.message;throw e}
+</script>

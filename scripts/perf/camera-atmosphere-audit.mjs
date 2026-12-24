@@ -20,7 +20,7 @@ try{
    const {registerScene}=await import('/src/component/SceneElement.ts');registerScene()
    const s=document.querySelector('rr0-scene');window.auditScene=s
    s.setAttribute('max-pixel-ratio','1');s.sceneRenderer.holdPixelRatio(1)
-   await s.loadFromSrc('/demo-data/'+demo+'.json')
+   await s.loadFromSrc('/demo-data/'+demo+'.json');s.showPoster(undefined);s.sceneRenderer.setReferencesShown(false)
   },demo)
   await page.waitForFunction(()=>window.auditScene?.sceneRenderer?.sceneSettled()&&!window.auditScene.sceneRenderer.railwayPreparing,undefined,{timeout:120000})
   const data=await page.evaluate(async()=>{

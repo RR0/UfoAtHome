@@ -113,6 +113,10 @@ try {
           stats.playheadMs = this.currentTime
           stats.playMs = performance.now() - stats.start
           const result = play.apply(this, args)
+          stats.visualStart = { posterHidden: scene.shadowRoot.querySelector("#scene-poster").hidden,
+            referencesShown: r.areReferencesShown, canvasDisplay: getComputedStyle(r.renderer.domElement).display }
+          if (!stats.visualStart.posterHidden || stats.visualStart.canvasDisplay === "none"
+            || (simulationOnly && stats.visualStart.referencesShown)) throw Error("Playback 3D scene is covered")
           stats.playCallMs = performance.now() - stats.start - stats.playMs
           return result
         }

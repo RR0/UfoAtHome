@@ -6059,3 +6059,60 @@ SCENE_HEIGHT=563 LIVE_HARNESS=1 GPU_READY_FENCE=1 PLAY_BUTTON=1 SIMULATION_ONLY=
 SECONDS_PLAYED=15 RUNS=2`. Run one GPU measurement at a time, away from builds
 and tests. The next atmosphere gate remains a demonstrably better full-camera
 image at comparable total cost, rather than another per-ray optimization.
+
+### Thumbnail audit and visible 3D controls
+
+Some paused-scene harness pages left the recording's HTML cover image over the
+3D canvas. Those pages were not valid visual demonstrations of the simulation.
+The cover is a DOM `HTMLImageElement` owned by `ScenePoster`, not a source of the
+native scene render target. Atlas fixtures read their own GPU targets; the
+full-scene equality fixture captures `renderer.getRenderTarget()` specifically
+when rendering the actual scene with its main camera/layer, then reads that
+RGBA16F target. These numerical comparisons did not compare the cover image.
+Many earlier quadrature fixtures instantiate `SceneRenderer` or `THREE.Scene`
+directly and have no cover-image component at all. They remain kernel tests,
+not full-camera FPS evidence.
+
+The published paired playback series used `PLAY_BUTTON=1`: `playback.mjs`
+explicitly clears the poster before clicking Play. For older direct `play()`
+profiles, `UfoElement.play()` calls `togglePlayPause()`, which announces a
+`revealrequest`; `SceneElement` releases its poster on that event. This protocol
+review identifies the intended path; it does not retrospectively certify every
+historical browser run or screenshot. Covered paused-page GPU timings must not
+be treated as visible playback performance: Chrome scheduling can differ for
+covered canvases. Numerical render-target equality alone is not visual review.
+
+The paused scene and camera-audit harnesses now explicitly remove the poster and
+hide photo/video reference overlays. The full-scene control records and asserts
+`posterHidden=true`, `referencesShown=false` and a displayed canvas before
+capturing the actual 3D texture. Playback records the same visibility checks at
+launch. Two persistent, self-initializing local preview URLs replace temporary
+harness pages that depended on Playwright injecting their setup:
+
+- `/scripts/perf/native-path-preview.html?demo=observer-silly-le-long`
+- `/scripts/perf/native-path-preview.html?demo=observer-maffliers`
+
+Both previews show the ordinary native simulation at 8 s, with experimental
+correction disabled. They were opened in Chrome161, checked for the hidden
+poster, absent reference overlays and loaded terrain, then visually inspected
+from full-page screenshots. Silly shows the simulated car interior/road and
+Maffliers its simulated field/trees. These screenshots establish the identity of
+the displayed content; they do not prove atmospheric accuracy or 60 FPS.
+
+A fresh visible-scene GPU run repeats all six repeat/zero-weight/wake-up image
+comparisons exactly: 30384000 RGBA16F components, no differing components,
+terrain loaded, source1500 × 844 / MSAA4 and no errors. Thirty paired query
+medians are 10.569/10.598 ms for Silly's complete frame and 15.245/14.932 ms for
+Maffliers; request medians are 0.347/0.344 and 0.384/0.197 ms respectively.
+Silly executes the same work in both modes. These timings still do not establish
+a playback FPS improvement; the selected optimization only avoids unused total
+atlas recombinations. [Visible-scene checks and timing samples](experiments/aerial-visible-verification.json)
+retain the evidence. The original task remains incomplete: none of this activates
+the camera-wide experimental correction.
+
+A further 15 s paired playback run per scene now records the visibility
+assertions as well: all four baseline/candidate launches have a hidden poster,
+reference overlays off, a displayed canvas, loaded terrain and source1500 × 844;
+all finish without shader/WebGL errors. Their frame statistics are included in
+the same artifact as a visibility check, not as a new statistically established
+performance gain.
