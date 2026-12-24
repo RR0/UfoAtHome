@@ -1,11 +1,11 @@
 // Join native signed-source GPU anchors/certificates to the real material fog.
 // This diagnostic supplies an explicit immutable-epoch flag, not a live owner.
-export async function verifyAerialBatchMaterial(T,renderer,camera,target,certificate,anchors,input,volume,accuracy,pixels,distance){
+export async function verifyAerialBatchMaterial(T,renderer,camera,target,certificate,anchors,input,volume,accuracy,pixels,distance,materialCase={}){
  const {AerialFog}=await import('/src/render3d/AerialFog.ts')
  const {aerialCorrectionShader}=await import('/src/render3d/AerialComposition.ts')
  const {COHERENT_OPTICAL_DEPTH}=await import('/src/render3d/AerialIntegration.ts')
  const check=(v,m)=>{if(!v)throw Error(m)}
- const mean=[.2,.25,.3],colour=[.05,.08,.12],fog=new AerialFog()
+ const mean=materialCase.mean??[.2,.25,.3],colour=materialCase.colour??[.05,.08,.12],fog=new AerialFog()
  fog.near=input.air.y;fog.far=input.haze.y;fog.color.setRGB(...mean)
  const uniforms={uNativeCurrent:{value:true},uAnchorRay:{value:anchors.textures[3]},uAnchorValue:{value:anchors.textures[0]},uFamily:{value:certificate.textures[0]},uFamilyX:{value:certificate.textures[1]},uFamilyY:{value:certificate.textures[2]},uFamilyZ:{value:certificate.textures[3]},uNativeDirect:{value:volume.texture},uWindow:{value:new T.Vector4(input.origin.x,input.origin.y,input.width,input.height)},uNativeScale:{value:volume.scale},uNativeAltitude:{value:volume.altitudeM},uNativeLayer:{value:input.atlas.sourceLayer},uAbsolute:{value:new T.Vector3().fromArray(accuracy.absolute)},uRelative:{value:accuracy.relative},uEye:{value:input.eye},uAir:{value:input.air},uHaze:{value:input.haze}}
  const provider=`
@@ -67,7 +67,15 @@ export async function verifyAerialBatchMaterial(T,renderer,camera,target,certifi
   return Array.from(data,T.DataUtils.fromHalfFloat)
  }
  try{
-  const baseline=draw(native),active=draw(corrected),rows=[]
+  const nativeBaseline=draw(native)
+  // Isolate budget rejection from cross-program Float32 reassociation. Keep
+  // the original exact native checks for all ordinary fixtures. HDR diagnostics
+  // explicitly retain the independent-program discrepancy as an activation gate.
+  uniforms.uNativeCurrent.value=false
+  const rejectedBaseline=draw(corrected)
+  uniforms.uNativeCurrent.value=true
+  const baseline=materialCase.rejectAll?rejectedBaseline:nativeBaseline,active=draw(corrected),rows=[]
+  const nativeProgramDelta=Math.max(...rejectedBaseline.map((v,i)=>i%4===3?0:Math.abs(v-nativeBaseline[i])))
   let hits=0,maxError=0
   for(let i=0;i<pixels.length;i++){
    const hit=active[4*i+3]===1;hits+=Number(hit)
@@ -90,9 +98,10 @@ export async function verifyAerialBatchMaterial(T,renderer,camera,target,certifi
     check(nativeExpected.every((v,c)=>Math.abs(v-baseline[4*i+c])<=nativeStorage[c]+2e-7),'Native control exceeded adjacent-half storage bracket')
     check(error.every((e,c)=>e<=bound[c]+halfRounding[c]+2e-7),JSON.stringify({message:'Native physical material exceeded certificate and destination rounding',i,actual:active.slice(4*i,4*i+4),baseline:baseline.slice(4*i,4*i+4),expected,error,bound,halfRounding,ray,tau,dense,toneMapping:renderer.toneMapping}))
     maxError=Math.max(maxError,...error);rows.push({pixel:pixels[i].pixel,error,bound,halfRounding,nativeExpected,nativeStored:baseline.slice(4*i,4*i+3)})
-   }else check([0,1,2].every(c=>active[4*i+c]===baseline[4*i+c]),'Rejected certificate changed native RGB')
+   }else check([0,1,2].every(c=>active[4*i+c]===baseline[4*i+c]),JSON.stringify({message:'Rejected certificate changed native RGB',i,actual:active.slice(4*i,4*i+4),baseline:baseline.slice(4*i,4*i+4),mean,colour,materialCase}))
   }
-  if(pixels.some(p=>p.accepted&&p.value.some(v=>v!==0)))check(hits>0,'Vacuous native physical material fixture')
+  if(materialCase.rejectAll)check(hits===0,'Material outside declared magnitude envelope used a correction')
+  else if(pixels.some(p=>p.accepted&&p.value.some(v=>v!==0)))check(hits>0,'Vacuous native physical material fixture')
   // Rejected/out-of-window paths must keep native RGB exactly. Epoch ownership
   // is deliberately supplied by the fixture; production still needs its owner.
   uniforms.uNativeCurrent.value=false
@@ -102,12 +111,16 @@ export async function verifyAerialBatchMaterial(T,renderer,camera,target,certifi
   const invalidSource=draw(corrected)
   check(invalidSource.every((v,i)=>i%4===3?v===0:v===baseline[i]),'Nonfinite current source changed native RGB')
   uniforms.uNativeScale.value=volume.scale;surface.position.z+=1
-  const movedNative=draw(native),moved=draw(corrected)
+  const movedOriginal=draw(native)
+  uniforms.uNativeCurrent.value=false
+  const movedRejected=draw(corrected)
+  uniforms.uNativeCurrent.value=true
+  const movedNative=materialCase.rejectAll?movedRejected:movedOriginal,moved=draw(corrected)
   check(moved.every((v,i)=>i%4===3?v===0:v===movedNative[i]),'Out-of-family surface used a cached correction')
   surface.position.z=-distance;native.fog=corrected.fog=false;native.needsUpdate=corrected.needsUpdate=true
   const exemptNative=draw(native),exempt=draw(corrected)
   check(exempt.every((v,i)=>i%4===3?v===0:v===exemptNative[i]),'Fog-exempt surface consumed an atmospheric correction')
-  return {hits,total:pixels.length,maxError,expiredNativeExact:true,invalidSourceNativeExact:true,movedNativeExact:true,fogExemptNativeExact:true,rows}
+  return {materialCase,nativeProgramDelta,independentNativeExact:nativeProgramDelta===0,hits,total:pixels.length,maxError,expiredControlExact:true,invalidSourceControlExact:true,movedControlExact:true,expiredNativeExact:nativeProgramDelta===0,invalidSourceNativeExact:nativeProgramDelta===0,movedNativeExact:movedRejected.every((v,i)=>i%4===3||v===movedOriginal[i]),fogExemptNativeExact:true,rows}
  }finally{
   surface.position.z=-distance;draw(native)
   renderer.setClearColor(oldClear,oldAlpha);renderer.setRenderTarget(oldTarget,face,mip)

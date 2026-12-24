@@ -5803,7 +5803,7 @@ or prove all GPU arithmetic universally.
 Two additional paths are not selected. A strict single-cell direct query gives
 only small improvements in two windows and no gain in the third exploratory
 trial. Its code was removed; the [unselected patch](experiments/aerial-local-cell-unselected.patch)
-can reproduce it on this checkpoint with `BATCH_LOCAL_CLOUD=1` in addition to the
+can reproduce it at commit `577f0f11` with `BATCH_LOCAL_CLOUD=1` in addition to the
 clipped flag. The matched global256 scheduler cuts fresh intervals further but
 uses nearly all the error budget: zero cached-material uses pass. Reserving an
 anchor fraction0.4 fails the native nonvacuity guard; at0.3 the original global
@@ -5874,7 +5874,7 @@ quality gate**. It is not labelled exact native fallback. The existing ordinary
 fixtures still require exact native RGB; their tolerance has not been relaxed.
 
 The [archived patch](experiments/aerial-joint-budget-unselected.patch) applies to
-this checkpoint's unchanged diagnostic scripts. Apply it only in an isolated
+the unchanged diagnostic scripts at commit `475a6184`. Apply it only in an isolated
 checkout, then add `BATCH_PLAN=1` to the clipped native-source command above and
 run6400m and1600m sequentially. The prototype passes diagnostic TypeScript, syntax,
 24 targeted tests and the prior standalone certificate controls.
@@ -5883,3 +5883,77 @@ retain the evidence. The ordinary production build emits the same349 JavaScript
 assets, including identical content hashes. Live camera epochs, both direct
 sources, temporal ownership, full-scene quality and Silly/Maff startup/FPS remain
 open; this result is not an atmosphere activation or a60-FPS claim.
+
+### Seed-free current-view producer and reused certificate (diagnostic)
+
+The rejected joint-budget prototype duplicated a complete initial integration
+and the final source/cloud traversal. The new opt-in producer removes both. It
+bounds the signed correction magnitude before integrating, using
+`abs(integral (T-w)dC) <= sum_j W_j TV_j(C)`. For four path subdomains, `W_j`
+bounds `abs(T-w)` from the canonical transmission range plus the existing
+ray-family drift enclosure, capped by the physical global bound
+`max(abs(w),abs(1-w))`. The existing signed-source total-variation enclosure
+bounds `TV_j(C)` with monotone optical loss. This is a conservative magnitude
+bound, not an initial estimate of the integral. The original query threshold,
+source interpolation and numerical reserves remain unchanged.
+
+The planner stores its computed canonical ray. Fresh integration reads those
+exact Float32 components: independently evaluating the same inverse projection
+had produced slightly different centres, enlarging the recomputed family. A
+small final pass adds the fresh point error to the already computed family-drift
+bound, with outward padding. It requires the same stored ray, current depth and
+valid finite plan/anchor data. No source/cloud traversal is repeated, and no
+readback occurs between the three producer draws. The fixture still owns the
+immutable input epoch; these texture checks do not replace a live epoch owner.
+
+At6400m all96 corrections pass native-material use. The finalized bounds enclose
+the independently recomputed family bounds with identical radii; independent
+dense centre/corner integrals,192 current-query checks and actual material
+composition checks pass. At1600m all96 plans reject, and native RGB remains
+exact. Eight corrupted finalization inputs per window reject locally; the six
+host-input, four planned-budget, nine anchor and five projection/type controls
+also remain intact. The24 targeted tests and diagnostic TypeScript checks pass.
+The ordinary build still emits the same349 JavaScript asset names and SHA256
+contents. No ordinary renderer imports the experimental producer.
+
+The following are complete pipeline medians, measured by single elapsed GPU
+queries around each pipeline, with six warmups and thirty alternating pairs.
+The reference uses the actual published classes from local commit `475a6184`,
+not classes modified to support the candidate:
+
+| Distance | Cloud offset | Published pipeline | Seed-free pipeline |
+| --- | --- | --- | --- |
+| 6400m | 0m | 23.958ms | 21.236ms |
+| 6400m | 400m | 21.666ms | 11.495ms |
+| 6400m | 800m | 15.659ms | 12.286ms |
+| 1600m | 0m | 23.238ms | 6.297ms |
+| 1600m | 400m | 16.902ms | 6.777ms |
+| 1600m | 800m | 13.526ms | 6.316ms |
+
+A previous historical6400m trial gives22.339/20.178,19.813/11.001 and
+16.049/12.758ms. Exploratory comparisons within the modified diagnostic checkout
+gave9.825/9.499,8.522/2.833,6.373/3.325ms, then
+9.808/9.465,8.548/2.808,7.106/3.471ms. Absolute timings changed markedly between
+the synthetic and real HTTP harnesses, and other browser renderer activity was
+observed during the first historical trial. Only paired within-trial comparisons
+are meaningful; these draw intervals are not exclusive GPU busy time. There were
+no concurrent builds/tests. The historical control uses temporary local HTTP
+modules and a real local HTML page, preserving Chrome161 network protections;
+failed synthetic-origin trials with WebSocket errors are excluded.
+
+These results justify retaining this as a diagnostic building block. They do
+**not** justify extending the current per-ray computation directly to the whole
+image: even32 rays remain expensive. Working textures total192 bytes per processed
+ray; no full-viewport memory or cold-compilation improvement is demonstrated.
+Native camera activation, live source/field/medium epochs, temporal ownership,
+both direct sources, packed storage and full-scene startup/quality/FPS checks on
+Silly-le-Long and Maffliers remain open. The HDR independent-program fallback
+counterexample above is also unresolved. No constant60-FPS claim follows.
+
+Reproduce with the prior clipped native-source command plus `BATCH_PLAN=1
+BATCH_SEED_FREE=1 BATCH_BASELINE_REV=475a6184`, with `BATCH_TIMING=1`, first6400m
+then1600m. The historical commit must be present in local Git; temporary modules
+are removed on completion or a handled failure. Run in the checkout served by
+`PROFILE_ORIGIN`. [Independent checks, exact-reference controls and raw paired timings](experiments/aerial-seedfree-producer-summary.json)
+retain the evidence and limitations. The next step is camera-level amortization
+and an enabled-scene comparison, rather than further local quadrature tuning.

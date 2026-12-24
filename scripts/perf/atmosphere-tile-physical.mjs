@@ -12,6 +12,8 @@ if(['PATH_COUPLED_GEOMETRY','PATH_TIMING','PATH_ADAPTIVE','PATH_SHARED','PATH_SH
 if(['PATH_SHADER_SOURCE','PATH_DUPLICATE_CONTROL'].some(k=>process.env[k]==='1')&&process.env.PATH_TIMING!=='1')throw Error('Shader/control capture requires PATH_TIMING=1')
 if(process.env.PATH_CERTIFICATE==='1'&&(process.env.NATIVE_SOURCES!=='1'||process.env.SIGNED_SOURCE!=='1'||process.env.GPU_CHECK!=='1'))throw Error('PATH_CERTIFICATE requires native signed GPU sources')
 if(process.env.BATCH_CERTIFICATE==='1'&&(process.env.BATCH_CHECK!=='1'||process.env.SIGNED_SOURCE!=='1'))throw Error('BATCH_CERTIFICATE requires native signed BATCH_CHECK')
+if(process.env.BATCH_SEED_FREE==='1'&&process.env.BATCH_PLAN!=='1')throw Error('BATCH_SEED_FREE requires BATCH_PLAN')
+if(process.env.BATCH_PLAN==='1'&&(process.env.BATCH_CERTIFICATE!=='1'||process.env.BATCH_CLIPPED_CLOUD!=='1'))throw Error('BATCH_PLAN requires clipped native certificate controls')
 if(process.env.BATCH_CLIPPED_CLOUD==='1'&&(process.env.BATCH_CHECK!=='1'||process.env.BATCH_COMPACT==='1'||process.env.BATCH_MANUAL_SOURCE==='1'))throw Error('BATCH_CLIPPED_CLOUD requires an otherwise identical plain batch control')
 if(process.env.BATCH_COMPACT==='1'&&!Number(process.env.BATCH_GLOBAL||0))throw Error('BATCH_COMPACT requires BATCH_GLOBAL')
 if(process.env.BATCH_MANUAL_SOURCE==='1'&&!Number(process.env.BATCH_GLOBAL||0))throw Error('BATCH_MANUAL_SOURCE requires BATCH_GLOBAL')
@@ -26,14 +28,18 @@ const stripWidth=Number(process.env.SHARED_STRIP_WIDTH||2)
 assert.ok([2,4,8].includes(stripWidth),'SHARED_STRIP_WIDTH must be 2, 4 or 8')
 import {createRequire} from 'node:module'
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright')
+if(process.env.BATCH_BASELINE_REV&&(process.env.BATCH_SEED_FREE!=='1'||process.env.BATCH_TIMING!=='1'||Number(process.env.BATCH_GLOBAL||0)!==0||anchorFraction!==1))throw Error('Historical baseline requires seed-free timing, default DFS anchors and full anchor budget')
+let historicalBaseline
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH})
 try{
+ historicalBaseline=process.env.BATCH_BASELINE_REV?await (await import('./load-aerial-baseline.mjs')).loadAerialBaseline(process.env.BATCH_BASELINE_REV,process.env.PROFILE_ORIGIN||'http://127.0.0.1:5173'):undefined
  const page=await browser.newPage(),errors=[]
+ const historicalModules=historicalBaseline?{revision:historicalBaseline.revision,reference:historicalBaseline.reference,certificate:historicalBaseline.certificate}:undefined
  page.on('pageerror',e=>errors.push(e.message))
  page.on('console',m=>{if(m.type()==='error'||m.text().includes('GL_INVALID')){errors.push(m.text());console.error(m.text())}})
  await page.route('**/atmosphere-tile-physical-harness',r=>r.fulfill({contentType:'text/html',body:'<body></body>'}))
- await page.goto((process.env.PROFILE_ORIGIN||'http://127.0.0.1:5173')+'/atmosphere-tile-physical-harness')
- const result=await page.evaluate(async({variation,globalRegularity,gpuCheck,gpuTiming,spatialCheck,gpuSharedCheck,sharedTiming,sharedProgressive,sharedFullTransmission,sharedRevalidate,sharedScalarRanges,sharedBatchTiming,stripWidth,nativeSources,signedSource,batchCheck,batchTiming,batchCertificate,clippedCloud,anchorFraction,globalCapacity,manualSource,compactPath,pathDistance,weightShift,pathCertificate,adaptiveCertificate,pathTiming,sharedCertificate,proposalBins,duplicateControl,sharedOptics,inputsOnly,shaderSource,skipZero,geometricVariation,skipEmptySource,coupledGeometry})=>{
+ await page.goto(historicalBaseline?.harness??((process.env.PROFILE_ORIGIN||'http://127.0.0.1:5173')+'/atmosphere-tile-physical-harness'))
+ const result=await page.evaluate(async({variation,globalRegularity,gpuCheck,gpuTiming,spatialCheck,gpuSharedCheck,sharedTiming,sharedProgressive,sharedFullTransmission,sharedRevalidate,sharedScalarRanges,sharedBatchTiming,stripWidth,nativeSources,signedSource,batchCheck,batchTiming,batchCertificate,clippedCloud,batchPlan,seedFree,historicalBaseline,anchorFraction,globalCapacity,manualSource,compactPath,pathDistance,weightShift,pathCertificate,adaptiveCertificate,pathTiming,sharedCertificate,proposalBins,duplicateControl,sharedOptics,inputsOnly,shaderSource,skipZero,geometricVariation,skipEmptySource,coupledGeometry})=>{
   await import('/@vite/env')
   const T=await import('/scripts/perf/render-test-three.mjs')
   const {SceneRenderer}=await import('/src/render3d/SceneRenderer.ts')
@@ -221,6 +227,7 @@ try{
       }finally{limited.dispose()}
     }
     const familyCertificate=batchCertificate?await (await import('/scripts/perf/verify-aerial-batch-certificate.mjs')).verifyAerialBatchCertificate(T,renderer,reference,batchInput,hierarchy,cf.cloudMap,volume,accuracy,clippedCloud?comparisonBatch.target:batch.target,clippedCloud?comparisonData:data,batchTiming,{camera,target,distance:pathDistance}):undefined
+    const budgetPlan=batchPlan?await (await import('/scripts/perf/verify-aerial-budget-plan.mjs')).verifyAerialBudgetPlan(T,renderer,reference,batchInput,hierarchy,cf.cloudMap,volume,accuracy,comparisonBatch.target,comparisonData,{camera,target,distance:pathDistance,initialProducer:comparisonBatch,historicalBaseline},batchTiming,seedFree):undefined
     const timings=[]
     if(batchTiming){
       const extension=gl.getExtension('EXT_disjoint_timer_query_webgl2');check(extension,'GPU timer unavailable')
@@ -235,7 +242,7 @@ try{
         if(round>=6)timings.push(pair)
       }
     }
-    batchRows.push({north,width:32,height:1,distinctRays:true,preparedScheduler:(clippedCloud||manualSource||compactPath)&&globalCapacity?"global":"depth-first",comparisonScheduler:globalCapacity?"global":"depth-first",comparisonKind:clippedCloud?"clipped-cloud-gradients":compactPath?"compact-cloud-support":manualSource?"explicit-bilinear-native-source":globalCapacity?"global-error-budget":"on-demand-atlas",globalCapacity,anchorFraction,pathDistance,weightShift,rejectedAt32,converged:32,probes,timings,familyCertificate})
+    batchRows.push({north,width:32,height:1,distinctRays:true,preparedScheduler:(clippedCloud||manualSource||compactPath)&&globalCapacity?"global":"depth-first",comparisonScheduler:globalCapacity?"global":"depth-first",comparisonKind:clippedCloud?"clipped-cloud-gradients":compactPath?"compact-cloud-support":manualSource?"explicit-bilinear-native-source":globalCapacity?"global-error-budget":"on-demand-atlas",globalCapacity,anchorFraction,pathDistance,weightShift,rejectedAt32,converged:32,probes,timings,familyCertificate,budgetPlan})
    }
    if(spatialCheck){
     const {reuseSharedScattering,sharedSourceVariation}=await import('/scripts/perf/shared-scattering-reference.ts')
@@ -408,7 +415,7 @@ try{
   sharedGpu?.dispose();sharedFresh?.dispose();sharedProbeFresh?.dispose();sharedDifference?.dispose();sharedDelta?.dispose();gpu?.dispose();hierarchy.dispose();tiles.dispose();target.dispose();copyTarget.dispose();copy.dispose();quad.geometry.dispose();card.material.dispose();card.geometry.dispose();host.dispose()
   batch?.dispose();comparisonBatch?.dispose()
   return {certificateRows:pathCertificate?certificateRows:undefined,batchRows:batchCheck?batchRows:undefined,variation,globalRegularity,signedSource,nativeSources,depthType,samples,rows,sharedGuardChecks:gpuSharedCheck?sharedGuardChecks:undefined,spatialRows:spatialCheck?spatialRows:undefined,sharedTimings:sharedTiming?sharedTimings:undefined,gpuTiming:gpuTiming?{width:32,height:32,repeatedRay:true,samples:gpuTimes}:undefined}
- },{variation:process.env.LOCAL_VARIATION!=='0',globalRegularity:process.env.GLOBAL_REGULARITY||'',gpuCheck:process.env.GPU_CHECK==='1',gpuTiming:process.env.GPU_TIMING==='1',spatialCheck:process.env.SPATIAL_CHECK==='1',gpuSharedCheck:process.env.GPU_SHARED_CHECK==='1',sharedTiming:process.env.SHARED_TIMING==='1',sharedProgressive:process.env.SHARED_PROGRESSIVE==='1',sharedFullTransmission:process.env.SHARED_FULL_TRANSMISSION==='1',sharedRevalidate:process.env.SHARED_REVALIDATE==='1',sharedScalarRanges:process.env.SHARED_SCALAR_RANGES==='1',sharedBatchTiming:process.env.SHARED_BATCH_TIMING==='1',stripWidth,nativeSources:process.env.NATIVE_SOURCES==='1',signedSource:process.env.SIGNED_SOURCE==='1',batchCheck:process.env.BATCH_CHECK==='1',batchTiming:process.env.BATCH_TIMING==='1',batchCertificate:process.env.BATCH_CERTIFICATE==='1',clippedCloud:process.env.BATCH_CLIPPED_CLOUD==='1',anchorFraction,globalCapacity:Number(process.env.BATCH_GLOBAL||0),manualSource:process.env.BATCH_MANUAL_SOURCE==='1',compactPath:process.env.BATCH_COMPACT==='1',pathDistance,weightShift,pathCertificate:process.env.PATH_CERTIFICATE==='1',adaptiveCertificate:process.env.PATH_ADAPTIVE==='1',pathTiming:process.env.PATH_TIMING==='1',sharedCertificate:process.env.PATH_SHARED==='1',proposalBins,duplicateControl:process.env.PATH_DUPLICATE_CONTROL==='1',sharedOptics:process.env.PATH_SHARED_OPTICS==='1',inputsOnly:process.env.PATH_INPUTS_ONLY==='1',shaderSource:process.env.PATH_SHADER_SOURCE==='1',skipZero:process.env.PATH_SKIP_ZERO==='1',geometricVariation:process.env.PATH_GEOMETRIC_VARIATION==='1',skipEmptySource:process.env.PATH_SKIP_EMPTY_SOURCE==='1',coupledGeometry:process.env.PATH_COUPLED_GEOMETRY==='1'})
+ },{variation:process.env.LOCAL_VARIATION!=='0',globalRegularity:process.env.GLOBAL_REGULARITY||'',gpuCheck:process.env.GPU_CHECK==='1',gpuTiming:process.env.GPU_TIMING==='1',spatialCheck:process.env.SPATIAL_CHECK==='1',gpuSharedCheck:process.env.GPU_SHARED_CHECK==='1',sharedTiming:process.env.SHARED_TIMING==='1',sharedProgressive:process.env.SHARED_PROGRESSIVE==='1',sharedFullTransmission:process.env.SHARED_FULL_TRANSMISSION==='1',sharedRevalidate:process.env.SHARED_REVALIDATE==='1',sharedScalarRanges:process.env.SHARED_SCALAR_RANGES==='1',sharedBatchTiming:process.env.SHARED_BATCH_TIMING==='1',stripWidth,nativeSources:process.env.NATIVE_SOURCES==='1',signedSource:process.env.SIGNED_SOURCE==='1',batchCheck:process.env.BATCH_CHECK==='1',batchTiming:process.env.BATCH_TIMING==='1',batchCertificate:process.env.BATCH_CERTIFICATE==='1',clippedCloud:process.env.BATCH_CLIPPED_CLOUD==='1',batchPlan:process.env.BATCH_PLAN==='1',seedFree:process.env.BATCH_SEED_FREE==='1',historicalBaseline:historicalModules,anchorFraction,globalCapacity:Number(process.env.BATCH_GLOBAL||0),manualSource:process.env.BATCH_MANUAL_SOURCE==='1',compactPath:process.env.BATCH_COMPACT==='1',pathDistance,weightShift,pathCertificate:process.env.PATH_CERTIFICATE==='1',adaptiveCertificate:process.env.PATH_ADAPTIVE==='1',pathTiming:process.env.PATH_TIMING==='1',sharedCertificate:process.env.PATH_SHARED==='1',proposalBins,duplicateControl:process.env.PATH_DUPLICATE_CONTROL==='1',sharedOptics:process.env.PATH_SHARED_OPTICS==='1',inputsOnly:process.env.PATH_INPUTS_ONLY==='1',shaderSource:process.env.PATH_SHADER_SOURCE==='1',skipZero:process.env.PATH_SKIP_ZERO==='1',geometricVariation:process.env.PATH_GEOMETRIC_VARIATION==='1',skipEmptySource:process.env.PATH_SKIP_EMPTY_SOURCE==='1',coupledGeometry:process.env.PATH_COUPLED_GEOMETRY==='1'})
  assert.deepEqual(errors,[])
  console.log(JSON.stringify({...result,errors}))
-}finally{await browser.close()}
+}finally{try{await browser.close()}finally{historicalBaseline?.dispose()}}

@@ -21,8 +21,12 @@ int bsIntervalLimit;
 vec2 bsDomain; // [0,1] physical; [-1,1] only for a signed difference.
 #else
 uniform float bsEyeHeight,bsAtlasAltitude,bsWeight;
-uniform vec3 bsAir,bsHaze,bsAbsolute;
-uniform float bsRelative;
+uniform vec3 bsAir,bsHaze;
+#ifdef BS_DYNAMIC_ACCURACY
+vec3 bsAbsolute;float bsRelative;
+#else
+uniform vec3 bsAbsolute;uniform float bsRelative;
+#endif
 uniform int bsIntervalLimit;
 uniform vec2 bsDomain; // [0,1] physical; [-1,1] only for a signed difference.
 #endif
@@ -132,6 +136,12 @@ BsResult bsIntegrate(){
     result.converged=bsFinite(result.value)&&bsFinite(result.error)&&all(lessThanEqual(result.error,result.tolerance));
     result.rejection=result.converged?0:3;if(result.converged)return result;return bsReject(result);
   }
+  #if defined(BS_DYNAMIC_ACCURACY) && !defined(BS_EXTERNAL_NUMERICS)
+  // The declared numerical allowance is nonnegative in |value| and variation.
+  // No refinement can satisfy a budget below its fixed endpoint/source terms.
+  vec3 minimumNumerics=bsNumericalError(vec3(0.),vec3(0.),numericalCumulative,sourceMagnitude,numericalLoss,0,0.);
+  if(any(greaterThan(minimumNumerics,result.tolerance))){result.rejection=3;return bsReject(result);}
+  #endif
   #ifdef BS_GLOBAL_BUDGET
   #ifndef BS_GLOBAL_CAPACITY
   #define BS_GLOBAL_CAPACITY 32

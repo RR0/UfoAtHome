@@ -17,10 +17,10 @@ export class GpuAerialPathCertificate {
  private readonly camera=new OrthographicCamera(-1,1,1,-1,0,1)
  private readonly geometry=new PlaneGeometry(2,2)
  private readonly material=new RawShaderMaterial({glslVersion:GLSL3,depthTest:false,depthWrite:false,blending:NoBlending,
-  uniforms:{uBatch:{value:false},uAnchorRay:{value:null},uAnchorValue:{value:null},uAnchorError:{value:null},uBatchOrigin:{value:new Vector2()},uBatchViewport:{value:new Vector4()},uRayFromClip:{value:new Matrix4()},asbAtlas:{value:null},apbPartition:{value:null},cloudBoundsEven:{value:null},cloudBoundsOdd:{value:null},cloudBoundsMap:{value:null},cloudBoundsEye:{value:new Vector3()},cloudBoundsMapEye:{value:new Vector3()},cloudBoundsProjection:{value:new Vector3()},cloudBoundsThrough:{value:1},uRay:{value:new Vector3()},uRadius:{value:new Vector3()},uOriginRadius:{value:new Vector3()},uAir:{value:new Vector3()},uHaze:{value:new Vector3()},uAltitude:{value:120},uScale:{value:1},uWeight:{value:1},uError:{value:new Vector3()},uBins:{value:32},uLayer:{value:0}},
+  uniforms:{uBatch:{value:false},uPlan:{value:false},uSeedFree:{value:false},uDepth:{value:null},uPlanAbsolute:{value:new Vector3()},uPlanRelative:{value:0},uSurfaceBound:{value:new Vector3()},uAirlightBound:{value:new Vector3()},uAnchorRay:{value:null},uAnchorValue:{value:null},uAnchorError:{value:null},uBatchOrigin:{value:new Vector2()},uBatchViewport:{value:new Vector4()},uRayFromClip:{value:new Matrix4()},asbAtlas:{value:null},apbPartition:{value:null},cloudBoundsEven:{value:null},cloudBoundsOdd:{value:null},cloudBoundsMap:{value:null},cloudBoundsEye:{value:new Vector3()},cloudBoundsMapEye:{value:new Vector3()},cloudBoundsProjection:{value:new Vector3()},cloudBoundsThrough:{value:1},uRay:{value:new Vector3()},uRadius:{value:new Vector3()},uOriginRadius:{value:new Vector3()},uAir:{value:new Vector3()},uHaze:{value:new Vector3()},uAltitude:{value:120},uScale:{value:1},uWeight:{value:1},uError:{value:new Vector3()},uBins:{value:32},uLayer:{value:0}},
   vertexShader:'in vec3 position;void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`precision highp float;precision highp int;
    uniform vec3 uRay,uRadius,uOriginRadius,uAir,uHaze,uError;uniform float uAltitude,uScale,uWeight;uniform int uBins,uLayer;layout(location=0)out vec4 result;layout(location=1)out vec4 spatialTerm;layout(location=2)out vec4 kernelTerm;layout(location=3)out vec4 endpointTerm;
-   uniform bool uBatch;uniform sampler2D uAnchorRay,uAnchorValue,uAnchorError;
+   uniform bool uBatch,uPlan,uSeedFree;uniform sampler2D uDepth;uniform vec3 uPlanAbsolute,uSurfaceBound,uAirlightBound;uniform float uPlanRelative;uniform sampler2D uAnchorRay,uAnchorValue,uAnchorError;
    uniform vec2 uBatchOrigin;uniform vec4 uBatchViewport;uniform mat4 uRayFromClip;
    ${AERIAL_CACHE_GLSL}
    ${AERIAL_SOURCE_BOUNDS_GLSL}
@@ -29,11 +29,20 @@ export class GpuAerialPathCertificate {
    ${CLOUD_TRANSMISSION_BOUNDS}
    ${CLOUD_TRANSMISSION_DRIFT_GLSL}
    ${AERIAL_PATH_BOUNDS_GLSL}
+   vec3 planAnchorValue,planAnchorError;
    void main(){
     result=vec4(1.e30,1.e30,1.e30,0.);spatialTerm=kernelTerm=endpointTerm=vec4(0.);
     if(!akbFinite(uRadius)||any(lessThan(uRadius,vec3(0.)))||isnan(uScale)||isinf(uScale))return;
     vec3 ray=uRay,error=uError,radius=uRadius;
-    if(uBatch){
+    if(uBatch&&uSeedFree){
+      ivec2 pixel=ivec2(gl_FragCoord.xy);
+      float depth=texelFetch(uDepth,ivec2(uBatchOrigin)+pixel,0).r;
+      if(!(depth>=uintBitsToFloat(0x00800000u))||depth>1.)return;
+      vec2 uv=(uBatchOrigin+vec2(pixel)+.5-uBatchViewport.xy)/uBatchViewport.zw;
+      vec3 rounding;
+      if(!aerialCacheRay(uRayFromClip,uv,depth,ray,rounding))return;
+      error=vec3(0.);radius+=rounding;
+    }else if(uBatch){
       ivec2 pixel=ivec2(gl_FragCoord.xy);
       if(any(notEqual(textureSize(uAnchorRay,0),textureSize(uAnchorValue,0)))
         ||any(notEqual(textureSize(uAnchorRay,0),textureSize(uAnchorError,0))))return;
@@ -43,7 +52,7 @@ export class GpuAerialPathCertificate {
       vec2 uv=(uBatchOrigin+vec2(pixel)+.5-uBatchViewport.xy)/uBatchViewport.zw;
       vec3 canonical,rounding;
       if(!aerialCacheRay(uRayFromClip,uv,anchor.a,canonical,rounding))return;
-      ray=anchor.xyz;error=e.rgb;
+      ray=anchor.xyz;error=uPlan?vec3(0.):e.rgb;planAnchorValue=value.rgb;planAnchorError=e.rgb;
       // Certify the requested family about the exact projected centre, not
       // only the independently rounded Float32 fresh-integrator ray.
       radius+=abs(ray-canonical)+rounding;
@@ -55,6 +64,49 @@ export class GpuAerialPathCertificate {
     for(int i=0;i<25;i++){AsbSource s=asbNodeBox(i,uLayer,domain);valid=valid&&s.valid;nodes[i]=s.value*uScale;radii[i]=s.radius*abs(uScale)+.000002*abs(nodes[i]);}
     if(!valid)return;
     AkbDomain kernel=akbPrepare(k);AkbBound bound=aerialPathReuseBound(k,kernel,uOriginRadius,uWeight,error,uBins);
+    if(uPlan){
+      // All terms concern this same immutable field/source/medium tuple.
+      // The final consumer still rechecks its actual ray and composition.
+      AkbBound endpoint=akbDifferenceBounds(k,kernel,1.,1.);
+      if(!uBatch||!bound.valid||!endpoint.valid||!akbFinite(uPlanAbsolute)||any(lessThan(uPlanAbsolute,vec3(0.)))
+        ||isnan(uPlanRelative)||isinf(uPlanRelative)||uPlanRelative<0.
+        ||!akbFinite(uSurfaceBound)||!akbFinite(uAirlightBound)||any(lessThan(uSurfaceBound,vec3(0.)))||any(lessThan(uAirlightBound,vec3(0.))))return;
+      float column=24.*akbParameter(kernel.extent,1.);int cell=min(23,int(floor(column)));
+      vec3 cumulative=mix(nodes[cell],nodes[cell+1],column-float(cell))*akbLoss(akbTau(kernel.distance,k.height,k.ray.y,k.air,k.haze,1.));
+      vec3 lower=max(vec3(0.),abs(cumulative)-endpoint.radius),upper=abs(cumulative)+endpoint.radius;
+      vec3 queryLower=(uPlanAbsolute+uPlanRelative*lower)*.999992;
+      vec3 queryUpper=(uPlanAbsolute+uPlanRelative*upper)*1.000008+vec3(1.e-36);
+      // A refined value differs from the exact integral by at most its own
+      // budget, itself no larger than queryUpper. The initial certified value
+      // therefore bounds its magnitude without assuming both values equal.
+      vec3 valueMagnitude;
+      if(uSeedFree){
+        // |integral (T-w)dC| <= max(|w|,|1-w|) TV(C), T in [0,1].
+        // Existing TV enclosure includes signed source cells and monotone loss.
+        AkbBound variation=akbVariationBounds(k,kernel,0.,1.);
+        if(!variation.valid)return;
+        vec3 magnitude=max(abs(uWeight),abs(1.-uWeight))*variation.radius*1.000008;
+        vec3 weighted=vec3(0.);
+        for(int j=0;j<4;j++){
+          float a=float(j)/4.,b=float(j+1)/4.;
+          AkbBound part=akbVariationBounds(k,kernel,a,b);
+          CloudTransmissionRange cloud=cloudTransmissionBounds(k.ray,a,b);
+          CloudTransmissionDrift drift=cloudTransmissionDrift(k.ray,k.lower,k.upper,uOriginRadius,a,b);
+          if(!part.valid||!cloud.valid||!drift.valid)return;
+          float weight=min(max(abs(uWeight),abs(1.-uWeight)),max(abs(cloud.value.x-uWeight),abs(cloud.value.y-uWeight))+drift.bound);
+          weighted+=weight*part.radius;
+        }
+        magnitude=min(magnitude,weighted*1.000016+vec3(1.e-36));
+        valueMagnitude=magnitude+queryUpper;
+      }else valueMagnitude=abs(planAnchorValue)+planAnchorError+bound.radius+queryUpper;
+      vec3 composition=.000003814697265625*(uSurfaceBound+uAirlightBound+valueMagnitude)*1.000016+vec3(1.e-36);
+      // aerialPathReuseBound multiplies inherited error by1.000016.
+      // Downward padding leaves room for arithmetic in this subtraction.
+      vec3 remaining=(queryLower-composition-bound.radius)/1.000016;
+      remaining=remaining*.999984-.000002*(queryLower+composition+bound.radius)-vec3(1.e-36);
+      if(!akbFinite(remaining)||any(lessThanEqual(remaining,vec3(0.))))return;
+      result=vec4(remaining,1.);spatialTerm=vec4(bound.radius,radius.x);kernelTerm=vec4(uSeedFree?k.ray:queryLower,radius.y);endpointTerm=vec4(composition,radius.z);return;
+    }
     #ifdef APB_EXPORT_PARTITION
     if(bound.valid&&apbExportCount>0){int i=int(gl_FragCoord.x);result=vec4(apbExportRanges[i],1.,1.);}return;
     #endif
@@ -73,7 +125,7 @@ export class GpuAerialPathCertificate {
  private prepare(_renderer:WebGLRenderer,input:{ray:Vector3;radius:Vector3;originRadius:Vector3;eye:Vector3;mapEye:Vector3;projection:Vector3;through:number;weight:number;air:Vector3;haze:Vector3;altitude:number;scale:number;source:Texture;layer:number;error:readonly number[];bins:number},bounds:CloudFieldBounds,map:Texture){
   if(bounds.signed||!bounds.matches(map))throw Error('Mismatched physical cloud field')
   const u=this.material.uniforms
-  u.uBatch.value=false
+  u.uBatch.value=false;u.uPlan.value=false;u.uSeedFree.value=false
   for(const [name,value] of [['uRay',input.ray],['uRadius',input.radius],['uOriginRadius',input.originRadius],['cloudBoundsEye',input.eye],['cloudBoundsMapEye',input.mapEye],['cloudBoundsProjection',input.projection],['uAir',input.air],['uHaze',input.haze]] as const)u[name].value.copy(value)
   for(const [name,value] of [['cloudBoundsThrough',input.through],['uWeight',input.weight],['uAltitude',input.altitude],['uScale',input.scale],['uLayer',input.layer],['uBins',input.bins]] as const)u[name].value=value
   u.uError.value.fromArray(input.error);u.asbAtlas.value=input.source;u.cloudBoundsMap.value=map;u.cloudBoundsEven.value=bounds.even;u.cloudBoundsOdd.value=bounds.odd
@@ -98,6 +150,37 @@ export class GpuAerialPathCertificate {
   const u=this.material.uniforms
   u.uBatch.value=true;u.uAnchorRay.value=anchors.ray;u.uAnchorValue.value=anchors.value;u.uAnchorError.value=anchors.error
   u.uBatchOrigin.value.copy(origin);u.uBatchViewport.value.copy(viewport);u.uRayFromClip.value.copy(rayFromClip)
+ }
+ /** Allocate an absolute per-ray fresh-error budget after certified spatial
+  * drift and a caller-supplied surface/raw-airlight magnitude envelope. The
+  * initial anchors must be converged/current; planning does not certify reuse.
+  * Output0 RGB is the remaining anchor budget, alpha1 only when positive. */
+ planBatch(renderer:WebGLRenderer,input:Parameters<GpuAerialPathCertificate['prepare']>[1],bounds:CloudFieldBounds,map:Texture,
+  anchors:Parameters<GpuAerialPathCertificate['prepareBatch']>[4],budget:{absolute:readonly number[],relative:number,surface:Vector3,airlight:Vector3}):void{
+  if(budget.absolute.length!==3||!budget.absolute.every(v=>Number.isFinite(v)&&v>=0)||!Number.isFinite(budget.relative)||budget.relative<0
+    ||![...budget.surface.toArray(),...budget.airlight.toArray()].every(v=>Number.isFinite(v)&&v>=0))throw Error('Invalid aerial planning budget')
+  this.prepareBatch(renderer,input,bounds,map,anchors)
+  const u=this.material.uniforms;u.uPlan.value=true;u.uPlanAbsolute.value.fromArray(budget.absolute);u.uPlanRelative.value=budget.relative
+  u.uSurfaceBound.value.copy(budget.surface);u.uAirlightBound.value.copy(budget.airlight)
+ }
+ /** Seed-free plan: depth + source enclosures suffice. No anchor textures read.
+  * Output0 budget/valid, output1 drift/radiusX, output2 canonical ray/radiusY,
+  * output3 composition reserve/radiusZ. The refiner must use this stored ray;
+  * independent Float32 matrix reconstruction need not produce identical bits. */
+ planDepth(renderer:WebGLRenderer,input:Parameters<GpuAerialPathCertificate['prepare']>[1],bounds:CloudFieldBounds,map:Texture,
+  frame:{depth:Texture,width:number,height:number,origin:Vector2,viewport:Vector4,rayFromClip:Matrix4},budget:Parameters<GpuAerialPathCertificate['planBatch']>[5]):void{
+  const {width,height,origin,viewport,rayFromClip,depth}=frame,image=depth.image as {width?:number,height?:number}|null
+  if(this.partitionMode!=='none'||![width,height,...origin.toArray(),...viewport.toArray()].every(Number.isSafeInteger)||width<1||height<1||width>128||height>128
+    ||viewport.x<0||viewport.y<0||viewport.z<1||viewport.w<1||origin.x<viewport.x||origin.y<viewport.y
+    ||origin.x+width>viewport.x+viewport.z||origin.y+height>viewport.y+viewport.w||depth.type!==FloatType
+    ||!image||!Number.isSafeInteger(image.width)||!Number.isSafeInteger(image.height)||viewport.x+viewport.z>image.width!||viewport.y+viewport.w>image.height!
+    ||!rayFromClip.elements.every(Number.isFinite)||rayFromClip.determinant()===0)throw Error('Invalid depth planning projection')
+  if(budget.absolute.length!==3||!budget.absolute.every(v=>Number.isFinite(v)&&v>=0)||!Number.isFinite(budget.relative)||budget.relative<0
+    ||![...budget.surface.toArray(),...budget.airlight.toArray()].every(v=>Number.isFinite(v)&&v>=0))throw Error('Invalid aerial planning budget')
+  this.prepare(renderer,input,bounds,map);this.target.setSize(width,height)
+  const u=this.material.uniforms;u.uBatch.value=true;u.uPlan.value=true;u.uSeedFree.value=true;u.uDepth.value=depth
+  u.uBatchOrigin.value.copy(origin);u.uBatchViewport.value.copy(viewport);u.uRayFromClip.value.copy(rayFromClip)
+  u.uPlanAbsolute.value.fromArray(budget.absolute);u.uPlanRelative.value=budget.relative;u.uSurfaceBound.value.copy(budget.surface);u.uAirlightBound.value.copy(budget.airlight)
  }
  /** Output ownership stays here; readback belongs only to diagnostics. */
  get output(){return this.target}
