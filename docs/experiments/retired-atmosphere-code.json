@@ -1,0 +1,424 @@
+{
+  "status": "retired; automatic objective remains paused",
+  "sourceCommit": "552cf181e4c5b5c5739675a01afbf9df3e9dd696",
+  "sourceTree": "https://github.com/RR0/UfoAtHome/tree/552cf181e4c5b5c5739675a01afbf9df3e9dd696",
+  "removedFiles": [
+    {
+      "path": "scripts/perf/aerial-basis-sampling.mjs",
+      "blob": "c99423e029e7785be3cdcae60710954c48141565"
+    },
+    {
+      "path": "scripts/perf/aerial-camera-owner.mjs",
+      "blob": "51b41401b11e445507a311a1aa56b80d57df0612"
+    },
+    {
+      "path": "scripts/perf/aerial-cloud-shadows.mjs",
+      "blob": "5d19f19c2c35f9e695f962373c759142536d4d28"
+    },
+    {
+      "path": "scripts/perf/aerial-cloud-state.mjs",
+      "blob": "72a228183c5177e76ea7f50fbdc5ec7dd533db24"
+    },
+    {
+      "path": "scripts/perf/aerial-direct-darkness.mjs",
+      "blob": "f708a2e21e1a9ceccd4f77c1ea612fb73eb302d0"
+    },
+    {
+      "path": "scripts/perf/aerial-uniform-transmission.mjs",
+      "blob": "2d8c001fd4d9b93a0aa158fe27f791ffe2e51c8b"
+    },
+    {
+      "path": "scripts/perf/aerial-view-cache.mjs",
+      "blob": "63cc8fa9317083b11dc746511898e758119009b2"
+    },
+    {
+      "path": "scripts/perf/atmosphere-history-trial.ts",
+      "blob": "126d9fde4225deb77543b98f76e8f6d0d2f41685"
+    },
+    {
+      "path": "scripts/perf/atmosphere-history-volume.ts",
+      "blob": "8fb68018721015c09fa261644d21ea08b590ccb4"
+    },
+    {
+      "path": "scripts/perf/atmosphere-history.mjs",
+      "blob": "6197d5bff13216245136bf35a20dccf874aea2f8"
+    },
+    {
+      "path": "scripts/perf/atmosphere-tile-bounds.mjs",
+      "blob": "f60d0e3e0266e4878e759f6183ff09287fa44f9a"
+    },
+    {
+      "path": "scripts/perf/atmosphere-tile-bounds.ts",
+      "blob": "97c94fa4e66ebf0c01392d650778a6cb5111696d"
+    },
+    {
+      "path": "scripts/perf/atmosphere-tile-physical.mjs",
+      "blob": "855a87229c3d8366c642bdcd851131969ba51da1"
+    },
+    {
+      "path": "scripts/perf/bounded-atmosphere-reference.ts",
+      "blob": "9391415039aa67bcd045aac5a0a6416817503454"
+    },
+    {
+      "path": "scripts/perf/camera-atmosphere-audit.mjs",
+      "blob": "d21063452ecbc100999d6539d52148cc2c8e5aff"
+    },
+    {
+      "path": "scripts/perf/camera-froxel-scene.mjs",
+      "blob": "706ea4e8fd4aaa8c72e6996dbc0bd4aad3eea018"
+    },
+    {
+      "path": "scripts/perf/camera-froxel-trial.mjs",
+      "blob": "adc75048eb3705061834d3f58b86a078c29c4491"
+    },
+    {
+      "path": "scripts/perf/cloud-bound-build.mjs",
+      "blob": "606c8c35f902b046933295458c81071febddf8fe"
+    },
+    {
+      "path": "scripts/perf/cloud-field-bounds.mjs",
+      "blob": "a587c06f8fe824a8b564c34fbad8b9791e733482"
+    },
+    {
+      "path": "scripts/perf/cloud-field-difference.mjs",
+      "blob": "2003a850bbdcab1673dbaea62355a6f540abd99b"
+    },
+    {
+      "path": "scripts/perf/cloud-field-difference.ts",
+      "blob": "54581041081d45eb8e59c56c4720335d4b3e779a"
+    },
+    {
+      "path": "scripts/perf/cloud-field-support.mjs",
+      "blob": "09d258fb2ac5439235488518acec71680a08e01e"
+    },
+    {
+      "path": "scripts/perf/cloud-transmission-drift.mjs",
+      "blob": "b8cc217c25aa64ea58185f19becc10fa25ee4a29"
+    },
+    {
+      "path": "scripts/perf/finite-float.mjs",
+      "blob": "c3c6baa943a750d50cc3edbeffac8fd6b6ac05c6"
+    },
+    {
+      "path": "scripts/perf/float-history-msaa.mjs",
+      "blob": "058044d702599b20444504048ea32bc1c3ba45ba"
+    },
+    {
+      "path": "scripts/perf/gpu-aerial-path-certificate.ts",
+      "blob": "44d9fa8a45890893c36834f72f1b286e06f090e2"
+    },
+    {
+      "path": "scripts/perf/gpu-aerial-planned-certificate.ts",
+      "blob": "6428af9426020fe77bdb4fa19f3bf9aab4a70f64"
+    },
+    {
+      "path": "scripts/perf/gpu-bounded-atmosphere-reference.ts",
+      "blob": "77b6d92967376ac2e70207be0af223db88eecbda"
+    },
+    {
+      "path": "scripts/perf/gpu-bounded-scattering.mjs",
+      "blob": "267eafdd781d139ee302ce301751b89dfb487e8c"
+    },
+    {
+      "path": "scripts/perf/gpu-bounded-scattering.ts",
+      "blob": "0f683aeb9edd11f899903b27fc06410242194fcd"
+    },
+    {
+      "path": "scripts/perf/gpu-cloud-transmission-difference.mjs",
+      "blob": "5783353b582846c7a501ac4a76d38f0e10f45434"
+    },
+    {
+      "path": "scripts/perf/gpu-cloud-transmission-difference.ts",
+      "blob": "a7f6f268487529568fa541f47080fabc9ac466da"
+    },
+    {
+      "path": "scripts/perf/gpu-kernel-history-reference.ts",
+      "blob": "661d14812f219624a7ce78d886b483913f1e6bf8"
+    },
+    {
+      "path": "scripts/perf/gpu-scattering-kernel-difference.mjs",
+      "blob": "8528294021964b56171e3e5774857e2bccd9d182"
+    },
+    {
+      "path": "scripts/perf/gpu-scattering-kernel-difference.ts",
+      "blob": "0339a13b0fd9f1a92a798f57238261d31da6edba"
+    },
+    {
+      "path": "scripts/perf/gpu-shared-scattering-reference.ts",
+      "blob": "951e4eb63be73edd0d339b71f31149a0df891cd6"
+    },
+    {
+      "path": "scripts/perf/gpu-temporal-history-reference.ts",
+      "blob": "5334b735431682a233dcba5af951ab9c62178f96"
+    },
+    {
+      "path": "scripts/perf/install-atmosphere-history-trial.mjs",
+      "blob": "1bc2118a7a36d4daba3288b895486f913b5f600c"
+    },
+    {
+      "path": "scripts/perf/integer-history-msaa.mjs",
+      "blob": "7177de469ff4eafa05daef1ecf83e5ff4c83dabf"
+    },
+    {
+      "path": "scripts/perf/load-aerial-baseline.mjs",
+      "blob": "94cf14c6e4675c477faac244a4a3a9b580160fc1"
+    },
+    {
+      "path": "scripts/perf/multi-cloud-bounds.mjs",
+      "blob": "4d6c6acd38d741586fe11bf66341c83f429da0be"
+    },
+    {
+      "path": "scripts/perf/native-aerial-composition.mjs",
+      "blob": "28bc2c225c13a917a38316de0c622b6f8c265a00"
+    },
+    {
+      "path": "scripts/perf/native-aerial-sources.mjs",
+      "blob": "c22d8ea4f7db89ab3f3d896456866d431efc1c26"
+    },
+    {
+      "path": "scripts/perf/native-path-correction-trial.mjs",
+      "blob": "64c138260b062304c6c28288a05dae6384527287"
+    },
+    {
+      "path": "scripts/perf/native-path-preview.html",
+      "blob": "6a7f3da34a1b3c524b27876f4091eeade2570a5b"
+    },
+    {
+      "path": "scripts/perf/native-path-scene.mjs",
+      "blob": "deeb8d014640551b036e65a982925a78d6237ec1"
+    },
+    {
+      "path": "scripts/perf/native-view-program-scene.mjs",
+      "blob": "6b611f715f4422ce0e91f22beae6e5c69f905d3a"
+    },
+    {
+      "path": "scripts/perf/native-view-program-trial.mjs",
+      "blob": "9a72f2f08f2826344ecabb809084a12a94e0ef6b"
+    },
+    {
+      "path": "scripts/perf/optical-depth.mjs",
+      "blob": "360814fccc921ee2f8e6849f5a07a03624ccb587"
+    },
+    {
+      "path": "scripts/perf/shared-scattering-reference.ts",
+      "blob": "b635124711f8c8f8cc685dfb6b3339c2899a86ec"
+    },
+    {
+      "path": "scripts/perf/temporal-scattering.mjs",
+      "blob": "cd7d25295130e4e6fd9634885647ba4fdaa0f55a"
+    },
+    {
+      "path": "scripts/perf/tsconfig.atmosphere.json",
+      "blob": "cf38ade64c15395d2264cf239bbbbc176e4dd31f"
+    },
+    {
+      "path": "scripts/perf/verify-aerial-batch-certificate.mjs",
+      "blob": "6ba69be78b386e531359e8a3f61a474406a8e2a0"
+    },
+    {
+      "path": "scripts/perf/verify-aerial-batch-material.mjs",
+      "blob": "e22b7a6e04980bbcac58b30a8f96fbf787f1499d"
+    },
+    {
+      "path": "scripts/perf/verify-aerial-budget-plan.mjs",
+      "blob": "d4fe954cb6b8c295b0072ba504e58ed4244759f6"
+    },
+    {
+      "path": "scripts/perf/verify-aerial-kernel-bundles.mjs",
+      "blob": "0283ea06b168bda78948df9488d8751eba880433"
+    },
+    {
+      "path": "scripts/perf/verify-aerial-path-certificate.mjs",
+      "blob": "043a2dbd75c61d0afba6311b5495ab5c600cc801"
+    },
+    {
+      "path": "scripts/perf/verify-aerial-projection.mjs",
+      "blob": "262c8ce256ffc0c940d9a7e3b640113e098ad1b3"
+    },
+    {
+      "path": "scripts/perf/verify-aerial-source-bundles.mjs",
+      "blob": "ac90d89feb54bf08c910a1575a348c1a77d21180"
+    },
+    {
+      "path": "src/engine/atmosphere/BoundedScattering.ts",
+      "blob": "cc259dc05c4a60d6b374278128ee8771632f17b1"
+    },
+    {
+      "path": "src/engine/atmosphere/CloudTransmissionBounds.ts",
+      "blob": "734e83813220e72863a62c8c5b3af77eae6f6fae"
+    },
+    {
+      "path": "src/engine/atmosphere/CloudTransmissionDifference.ts",
+      "blob": "d134dd88a1b3bb7e07a7b7fb6adbaf0d74cb9628"
+    },
+    {
+      "path": "src/engine/atmosphere/HistoryDepthRecord.ts",
+      "blob": "20cc8e913c5a112bbc35a25ecd8ee05a76128d00"
+    },
+    {
+      "path": "src/engine/atmosphere/ScatteringKernelDifference.ts",
+      "blob": "65a1cceea6fe513894aca3f83b39f84c53ab9ca4"
+    },
+    {
+      "path": "src/engine/atmosphere/TemporalScattering.ts",
+      "blob": "d5ce50d808a5e4c71d97a8912183eea8f53170d3"
+    },
+    {
+      "path": "src/render3d/AerialBasisSampling.ts",
+      "blob": "ec898252799a682a66ed4b8efae1d75ac31e02dc"
+    },
+    {
+      "path": "src/render3d/AerialComposition.ts",
+      "blob": "9afd715d5cf0e5871fc25e8de0e727eb4d5858b0"
+    },
+    {
+      "path": "src/render3d/AerialDirectDarkness.ts",
+      "blob": "2c5e507109d38c87bdbc1f9ef0cec6b82401778c"
+    },
+    {
+      "path": "src/render3d/AerialKernelBounds.ts",
+      "blob": "48468d984216d322dde24593564c307fe6637dba"
+    },
+    {
+      "path": "src/render3d/AerialPathBounds.ts",
+      "blob": "bfcd87e205cb8b5247faddc9371e61b3a5f88934"
+    },
+    {
+      "path": "src/render3d/AerialSourceBounds.ts",
+      "blob": "afe29b680ba2c66b8b8845fbc9584a34b7b377ed"
+    },
+    {
+      "path": "src/render3d/AerialUniformTransmission.ts",
+      "blob": "ccc2bb892869c4f17bb8cff6d8a85f8738f17521"
+    },
+    {
+      "path": "src/render3d/AerialViewCache.ts",
+      "blob": "fb71b067cf60e6658c4add747beb67a02c1302e8"
+    },
+    {
+      "path": "src/render3d/CloudFieldBounds.ts",
+      "blob": "02d80de5187ff5e076c4267474aad2f694e89364"
+    },
+    {
+      "path": "src/render3d/CloudFieldSupport.ts",
+      "blob": "1dc8bf9cdb25b100e2d7e21e4d55205e863ce5c6"
+    },
+    {
+      "path": "src/render3d/CloudTransmissionBounds.ts",
+      "blob": "55a7672bfe54fa1d526ea4317817892540321029"
+    },
+    {
+      "path": "src/render3d/CloudTransmissionDrift.ts",
+      "blob": "6428fc34ef1855ec3d323e24da1974d875b3556a"
+    },
+    {
+      "path": "src/render3d/FiniteFloat.ts",
+      "blob": "6ed0e90248c607c0bf01a168f599fa0ade31ba9d"
+    },
+    {
+      "path": "test/render3d/AerialComposition.test.ts",
+      "blob": "eaeb0cd163bd977c34e26bd55e7f948b4272fbea"
+    },
+    {
+      "path": "test/render3d/AerialViewCache.test.ts",
+      "blob": "e3ebb15043caf1c74b0519cd506d3c9673f6bb15"
+    },
+    {
+      "path": "test/render3d/BoundedScattering.test.ts",
+      "blob": "3403a88b0909309f7f9fc65541ce40d9b7189a5a"
+    },
+    {
+      "path": "test/render3d/CloudFieldSupport.test.ts",
+      "blob": "6f5e88098093e9999a6fa8941b89ea96d298448a"
+    },
+    {
+      "path": "test/render3d/CloudTransmissionBounds.test.ts",
+      "blob": "c7caed3c0fd5fb3d1180539b3dccf75d979097a0"
+    },
+    {
+      "path": "test/render3d/CloudTransmissionDifference.test.ts",
+      "blob": "c704fcbc0887fa88df1ea64cf4b3a7f7cce6a156"
+    },
+    {
+      "path": "test/render3d/HistoryDepthRecord.test.ts",
+      "blob": "79959a9dba0a8ed064be2fe633d1b89807c5ec19"
+    },
+    {
+      "path": "test/render3d/ScatteringKernelDifference.test.ts",
+      "blob": "7f77e4b60b516acb3b14c2b3e6c3a81c2fab151a"
+    },
+    {
+      "path": "test/render3d/SharedScattering.test.ts",
+      "blob": "324a11115dd44bfc0edc1785ed8edb309e704e25"
+    },
+    {
+      "path": "test/render3d/TemporalScattering.test.ts",
+      "blob": "268e3575d5008014a0ceb5ab5bf20ca22a7e4ceb"
+    }
+  ],
+  "partiallyCleanedFiles": [
+    "src/render3d/AtmosphereTables.ts",
+    "src/render3d/AerialVolume.ts",
+    "src/render3d/AerialIntegration.ts",
+    "test/render3d/AerialFog.test.ts",
+    "test/render3d/AtmosphereTablesAerial.test.ts",
+    "scripts/perf/aerial-deferred-volume.mjs",
+    "scripts/perf/playback.mjs",
+    "src/render3d/CloudShadows.ts"
+  ],
+  "preservedResultSha256": {
+    "docs/experiments/aerial-joint-budget-unselected.patch": "1f0ec0d414c255a4db8c61d4db5262bba8ab1b17b411075815088a9afc96cf6a",
+    "docs/experiments/aerial-seedfree-producer-summary.json": "ab2d78e6a26fb037da7646161dbe313cd725bb7cdc85efbff683acd617f73c26",
+    "docs/experiments/fast-shared-integral-summary.json": "b5b6a084b3232996aba6a7fe88b739a4585193fb0f76343577acdbe98667fd8b",
+    "docs/experiments/footprint-sampling-rejected.json": "39fdf6906479e04f089a1f1cae73df34f870c5cdfa6b22c2e5f9c3f07328a0a1",
+    "docs/experiments/aerial-field-transport.json": "8f52d528e8f7033beac25a267481978391cf9dce1e260b0d67c164f221b0a6b1",
+    "docs/experiments/footprint-sampling-rejected.patch": "8c23cb622d81227c717b2dd37cffcb4be02dbd98d2d095446c9dc926b2c900fa",
+    "docs/experiments/aerial-global-budget-summary.json": "6d456cff0466c29669b9c7af662095993f0a41d8a46ac08879e109454df1b735",
+    "docs/experiments/aerial-mean-density-summary.json": "5dcdd1913c91dec9f30a9894cd1e6fec4317fcc2eec2ef6c4cf2e39846ecf1a8",
+    "docs/experiments/aerial-clipped-gradients-summary.json": "486434422f2da95d442959d6d5aaf3885b751e59632a758f2e33a57d3fc1c9cc",
+    "docs/experiments/aerial-distinct-producer-summary.json": "f50ec9054062fcfd98d559d4405786fd6b95c9304ddc0de1e2b4af8d922ca2d6",
+    "docs/experiments/aerial-local-cell-unselected.patch": "7308d653aa35d88300bc2f92e2af8e8b5fb831c28c44de8c7fa942b80ed04c99",
+    "docs/experiments/aerial-path-bounds-summary.json": "26f288db3a4360a5373e611a75ae59cda982425f4feb88f3287e6fb3a131f66f",
+    "docs/experiments/signed-atmosphere-sources-summary.json": "3ddc0d2b3101661f96eb33f94785d9af019cc37f48a4205a0db59d79b2ed92ff",
+    "docs/experiments/aerial-view-cache-summary.json": "8034e40c4e5da7ce28bc3d2fea2f44ae3138b4d5239c1e8e268777c128788fb9",
+    "docs/experiments/point-occlusion-depth-summary.json": "8626f9b31f694f1c1f13d598ab7c4a7257f7d54680f5977dd9144c15fff794f0",
+    "docs/experiments/gpu-shared-integral-summary.json": "aaf8cea3b36d4e1dc9abe214346b8cfd989443ad2111eb387df4162f65861b76",
+    "docs/experiments/aerial-anisotropic-projection-summary.json": "395ce3f0c9fc5ad48e8f074c04fc25dd9404bcf3aaf7d38af42d1e001eb5fc28",
+    "docs/experiments/aerial-adaptive-partition-summary.json": "e8ec73ea5cb8de7623ad0833fc2e0e49acb2d28d438af32512a58926d2be77c0",
+    "docs/experiments/native-aerial-composition-summary.json": "1b15f3eb0b64df7ab144b418fce18810a93f93c1e8316cc658e809e50dc0f7bc",
+    "docs/experiments/aerial-kernel-bounds-summary.json": "1019552841d06a6204a000670d68df56cf494b0db29d6d6f9e73f4f726351630",
+    "docs/experiments/shared-integral-summary.json": "36072e6570abd1b8cb32d6400e5d5a482d3638f8717fcc5a616e9ea0e7ba960c",
+    "docs/experiments/aerial-visible-verification.json": "c39a8338519d48fc28fc86cf91eec0a2f390d2c03a56c146c8ea33c3b96b0f03",
+    "docs/experiments/gpu-decor-attribution.json": "19e85df166a68bd4c46413d03821d5baeedcb86e8182b20be491f403469789c6",
+    "docs/experiments/aerial-source-basis.json": "4abe126f114d4a7d9c39024665ec3e3eb3b794ee33790488c08d22f8232f285a",
+    "docs/experiments/aerial-display-interpolation.json": "72c57190abeb68f9e14dfd4cf7c32a42cce1acd2de793c9cfd18b8a3241e6daf",
+    "docs/experiments/aerial-joint-budget-unselected.json": "4379e35a84670ac861db62bf6eab550dd5550165a17c419b68eaebaed4242cf3",
+    "docs/experiments/native-aerial-sources-summary.json": "0fea2d62d6bf4834a0c5870f1b5aeb3648bc78afe4c9d3f28a66502fc0800f58",
+    "docs/experiments/aerial-direct-darkness.json": "990ec791e2a5755468d4f6c8fc6e7f1e7fc4f1efc6d2c33a29c86ab0f459a76b",
+    "docs/experiments/shared-cloud-query-cost.json": "7172a1994c7a3eedcdeda4c8fa4b9a156a4ca252ae856371d7fcbd0000e2f40e",
+    "docs/experiments/cloud-field-support-summary.json": "c678cc797d16c45a8b81fd020a8553efc77291062813683cd78c0a108c090371",
+    "docs/experiments/shared-cloud-query.patch": "91133583b42311393e0b7f625b0d7ed30a88606493f1c0bc615c9b5ece81a661",
+    "docs/experiments/aerial-source-bounds-summary.json": "4ed3b06d7f99e5bb933c82138a2ff0522b9db0d068787c1675f14bc115178242",
+    "docs/experiments/aerial-camera-audit.json": "541bb6ca73a95310067f008370aed90bd7e2e7a3be8779ac5dd64b1484148fca",
+    "docs/experiments/aerial-finite-validity.json": "b916fa54b75bf7f4646163590792f6999cf9ed4e804ab465c545f3b6549e36a6",
+    "docs/experiments/native-fog-material-adapter-summary.json": "4641b671c010f2902e2604db3944fa2ee406557fe26cd07c78935e8f3ce57e0b",
+    "docs/experiments/point-occlusion-visible-traversal.json": "14c055aed952a5203c309e7731235de2bf54f607a7e1b7898a3a79a8b5ee0fd6",
+    "docs/experiments/aerial-bound-work-summary.json": "3dc011f8d8ad604cb5855c7df6cfe766596c264c4e2e9ea8a0833cb760b6f390",
+    "docs/experiments/aerial-coupled-geometry-summary.json": "7bd9c5db8fc0a0f6c343243ea4562cab12356b4573f678c9f81ccfb5e86d1a02",
+    "docs/experiments/aerial-source-normalization-rejected.json": "b6d1f2a817d9de22316ba6e60454fbbc3d2672fbc07a17023960e7d04ad44140",
+    "docs/experiments/aerial-deferred-native-summary.json": "3f810573c95f6b02fff2c42f36cdf26eab5144b1f8bb079f47fb45edbcf70330",
+    "docs/experiments/road-preparation-summary.json": "a7266de149a685f4e718fba5f6320184cdadd2e5b8c56d293afa06dd665a719c",
+    "docs/experiments/aerial-camera-ownership.json": "001214372add1358e578e83ba411913844d17a8b8798c536f9f100b56a8502e6"
+  },
+  "validation": "Static inspection and TypeScript checks only; no experiments, benchmarks, tests or automatic goal restarted.",
+  "staticChecks": {
+    "typescript": "tsc --noEmit passed; no tests/build/rendering started",
+    "javascriptSyntax": [
+      "scripts/perf/playback.mjs",
+      "scripts/perf/aerial-deferred-volume.mjs"
+    ],
+    "retainedShaderDeclarationsByteIdentical": 17,
+    "historicalResultFilesByteIdentical": 42,
+    "retiredPathsResolvableAtSourceCommit": 88
+  }
+}

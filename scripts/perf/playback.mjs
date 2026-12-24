@@ -5,12 +5,8 @@ import { createRequire } from "node:module"
 import {mkdtempSync,writeFileSync,rmSync} from "node:fs"
 import {basename} from "node:path"
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || "playwright")
-const historyTrial = process.env.ATMOSPHERE_HISTORY_TRIAL || ""
-const historyRoot = process.env.ATMOSPHERE_HISTORY_ROOT || "/src"
-if (!["", "depth", "temporal"].includes(historyTrial)) throw Error("Invalid ATMOSPHERE_HISTORY_TRIAL")
 const origin = process.env.PROFILE_ORIGIN || "http://127.0.0.1:5173"
 const roots = (process.env.ROOTS || "/src").split(",")
-if (historyTrial && !roots.includes(historyRoot)) throw Error("ATMOSPHERE_HISTORY_ROOT must be one of ROOTS")
 const demos = process.argv.slice(2)
 const width = Number(process.env.SCENE_WIDTH || 1000)
 const height = Number(process.env.SCENE_HEIGHT || 600)
@@ -58,7 +54,7 @@ try {
       await page.route("**/perf-harness", route => route.fulfill({ contentType: "text/html", body:
         `<body style="margin:0"><rr0-scene style="display:block;width:${width}px;height:${height}px"></rr0-scene>` }))
       await page.goto(origin + (harnessDirectory?"/scripts/perf/"+basename(harnessDirectory)+"/harness.html":"/perf-harness"))
-      await page.evaluate(async ({ root, demo, ratio, simulationOnly, waitReady, playButton, historyTrial, historyRoot, forcePointMask, fogShaderNonce }) => {
+      await page.evaluate(async ({ root, demo, ratio, simulationOnly, waitReady, playButton, forcePointMask, fogShaderNonce }) => {
         await import("/@vite/env")
         if (fogShaderNonce) {
           const T = await import("/scripts/perf/render-test-three.mjs")
@@ -80,10 +76,6 @@ try {
         registerScene()
         const scene = window.scene = document.querySelector("rr0-scene")
         const r = scene.sceneRenderer
-        if (historyTrial && root === historyRoot) {
-          const { installAtmosphereHistoryTrial } = await import("/scripts/perf/install-atmosphere-history-trial.mjs")
-          installAtmosphereHistoryTrial(r, historyTrial)
-        }
         // Returning to a still uses the configured maximum; keep that at the measured ratio too.
         scene.setAttribute("max-pixel-ratio", String(ratio))
         r.holdPixelRatio(ratio)
@@ -109,7 +101,6 @@ try {
         const play = scene.ufoElement[action]
         scene.ufoElement[action] = function(...args) {
           stats.aerialStart={...stats.aerialVolumes}
-          stats.historyStart = r.atmosphereHistoryStats && { ...r.atmosphereHistoryStats }
           stats.playheadMs = this.currentTime
           stats.playMs = performance.now() - stats.start
           const result = play.apply(this, args)
@@ -297,7 +288,7 @@ try {
         }
         if (simulationOnly) r.setReferencesShown(false)
         if (!waitReady) scene.ufoElement.play()
-      }, { root, demo, ratio, simulationOnly, waitReady, playButton, historyTrial, historyRoot, forcePointMask, fogShaderNonce })
+      }, { root, demo, ratio, simulationOnly, waitReady, playButton, forcePointMask, fogShaderNonce })
       if (waitReady) {
         await page.waitForFunction(gpuReadyFence => {
           if (window.stats.lost) throw Error("WebGL context lost during preparation")
@@ -383,7 +374,7 @@ try {
         }
         const gl = r.renderer.getContext()
         if (gl.isContextLost() || data.lost) throw Error("WebGL context lost during measurement")
-        return { ...data, atmosphereHistory: r.atmosphereHistoryStats, referencesShown: r.areReferencesShown, playToDrawMs: draws[0][1] - start - data.playMs, intervals, totals, slowFrames, lastTimeMs: Math.round(draws.at(-1)[0]), decor: r.decorObjects.length, ways: r.roadWays?.ways.length, lines: r.railwaySystem?.count,
+        return { ...data, referencesShown: r.areReferencesShown, playToDrawMs: draws[0][1] - start - data.playMs, intervals, totals, slowFrames, lastTimeMs: Math.round(draws.at(-1)[0]), decor: r.decorObjects.length, ways: r.roadWays?.ways.length, lines: r.railwaySystem?.count,
           buffer: [gl.drawingBufferWidth, gl.drawingBufferHeight],
           firstTimeMs: Math.round(draws[0][0]), terrain: !!r.terrainMesh, ratio: r.renderer.getPixelRatio(), firstMs: Math.round(draws[0][1] - start),
           gapCount: gaps.length, over25: gaps.filter(ms => ms > 25).length,

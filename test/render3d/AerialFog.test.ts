@@ -2,7 +2,6 @@ import { Color, SRGBColorSpace, Texture, Vector4, type WebGLRenderer } from "thr
 import { describe, expect, it, vi } from "vitest"
 import { AtmosphereTables } from "../../src/render3d/AtmosphereTables.js"
 import { AerialFog } from "../../src/render3d/AerialFog.js"
-import { AtmosphereProfile } from "../../src/engine/atmosphere/AtmosphereProfile.js"
 import { AerialPerspective } from "../../src/engine/atmosphere/AerialPerspective.js"
 
 describe("AerialFog", () => {
@@ -103,52 +102,4 @@ it("reuses the path texture until a view, source bearing or brightness changes",
   texture.renderTarget!.addEventListener("dispose", disposed)
   tables.dispose()
   expect(disposed).toHaveBeenCalledOnce()
-})
-
-it("lazily exposes direct source epochs without changing the total volume or its uniforms", () => {
-  const renderer = {
-    capabilities: { isWebGL2: true }, extensions: { has: () => true }, autoClear: true,
-    getRenderTarget: () => null, getActiveCubeFace: () => 0, getActiveMipmapLevel: () => 0,
-    setRenderTarget: vi.fn(), render: vi.fn()
-  }
-  const tables = new AtmosphereTables(renderer as unknown as WebGLRenderer)
-  vi.spyOn(tables, "ready", "get").mockReturnValue(true)
-  expect(tables.aerialDirectSources()).toBeUndefined()
-  tables.renderSkyViews(120, 35, -8)
-  const total = tables.aerialTexture(20, 33, 1, .001)!
-  renderer.render.mockClear()
-  const source = tables.aerialDirectSources()!
-  expect(source.texture).not.toBe(total)
-  expect(source.altitudeM).toBe(120)
-  expect((source.texture.image as {height:number}).height).toBe((total.image as {height:number}).height * 2)
-  expect(renderer.render).toHaveBeenCalledOnce()
-  expect(renderer.autoClear).toBe(true)
-  expect(tables.isAerialDirectCurrent(source)).toBe(true)
-  renderer.render.mockClear()
-  expect(tables.aerialDirectSources()).toBe(source)
-  expect(tables.aerialTexture(20, 33, 1, .001)).toBe(total)
-  expect(renderer.render).not.toHaveBeenCalled()
-  tables.aerialTexture(20, 33, .9, .001)
-  expect(tables.isAerialDirectCurrent(source)).toBe(false)
-  const changed = tables.aerialDirectSources()!
-  expect(changed.revision).toBeGreaterThan(source.revision)
-  expect(changed.texture).toBe(source.texture) // Live storage, not immutable history.
-  tables.renderSkyViews(130, 35, -8)
-  expect(tables.isAerialDirectCurrent(changed)).toBe(false)
-  expect(tables.aerialDirectSources()).toBeUndefined()
-  tables.aerialTexture(20, 33, .9, .001)
-  const moved = tables.aerialDirectSources()!
-  expect(moved.altitudeM).toBe(130)
-  expect(moved.revision).toBeGreaterThan(changed.revision)
-  tables.setMedium(new AtmosphereProfile({aerosolOpticalDepth:.2}))
-  expect(tables.isAerialDirectCurrent(moved)).toBe(false)
-  expect(tables.aerialDirectSources()).toBeUndefined()
-  tables.invalidate()
-  expect(tables.isAerialDirectCurrent(moved)).toBe(false)
-  expect(tables.aerialDirectSources()).toBeUndefined()
-  const released = vi.fn()
-  source.texture.renderTarget!.addEventListener("dispose", released)
-  tables.dispose()
-  expect(released).toHaveBeenCalledOnce()
-  expect(tables.aerialDirectSources()).toBeUndefined()
 })

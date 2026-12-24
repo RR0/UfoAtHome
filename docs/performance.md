@@ -1,5 +1,11 @@
 # Playback performance
 
+> The atmosphere research trials described below are historical. Their abandoned
+> code has been retired; results and production measurements remain unchanged.
+> See [the retained implementation and archive index](experiments/README.md) for
+> the active features, removed tools and immutable source revision. Historical
+> commands naming removed tools apply to that revision, not the current tree.
+
 ## Reproducing a CPU profile
 
 Start `npm run dev`. With Playwright available, run:
