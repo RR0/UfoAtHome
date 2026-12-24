@@ -1,0 +1,1280 @@
+{
+  "scope": "Diagnostics only; no renderer optimization retained.",
+  "baseCommit": "456f3dfbe55947b848b2883db4b9641c14fbd124",
+  "pairedDecor": [
+    {
+      "demo": "observer-maffliers",
+      "atSeconds": 8,
+      "actualTimeMs": 8000,
+      "referencesShown": false,
+      "triangles": 6481326,
+      "calls": 99,
+      "canvas": [
+        1500,
+        844
+      ],
+      "pixelRatio": 1.5,
+      "fov": 40,
+      "projection": "equidistant",
+      "cloudRendering": "volume",
+      "parts": [
+        "DirectionalLight\u00d72",
+        "Object3D\u00d71",
+        "HemisphereLight\u00d71",
+        "sky/Mesh:MeshBasicMaterial\u00d72",
+        "sky/Mesh:Shader[uSunView,uMoonView]\u00d71",
+        "sky/Sprite\u00d72",
+        "sky/Mesh:Shader[uSource,uUp]\u00d71",
+        "sky/Mesh:Shader[uSource,uStrength]\u00d71",
+        "sky/Mesh:Shader[sunDir,sunColor]\u00d71",
+        "sky/Mesh:Shader[cloudPicture,cloudDepth]\u00d72",
+        "sky/Points:PointsMaterial\u00d74",
+        "sky/Mesh:Shader[uMilkyWay,uZodiacal]\u00d71",
+        "bodies\u00d71",
+        "roads\u00d71",
+        "room-reflection\u00d71",
+        "Mesh:MeshLambertMaterial\u00d72",
+        "Mesh:Shader[uTime,uResolution]\u00d71",
+        "decor/tree\u00d7718",
+        "decor/building\u00d7300",
+        "decor/bridge\u00d79",
+        "Mesh:MeshBasicMaterial\u00d72",
+        "water\u00d71",
+        "crops\u00d71",
+        "railways\u00d71"
+      ],
+      "membership": [
+        {
+          "label": "DirectionalLight",
+          "objects": 2,
+          "kinds": {},
+          "other": [
+            {
+              "type": "DirectionalLight",
+              "name": "",
+              "children": 0
+            },
+            {
+              "type": "DirectionalLight",
+              "name": "",
+              "children": 0
+            }
+          ],
+          "meshes": {
+            "count": 0,
+            "triangles": 0,
+            "casters": 0
+          }
+        },
+        {
+          "label": "Object3D",
+          "objects": 1,
+          "kinds": {},
+          "other": [
+            {
+              "type": "Object3D",
+              "name": "",
+              "children": 0
+            }
+          ],
+          "meshes": {
+            "count": 0,
+            "triangles": 0,
+            "casters": 0
+          }
+        },
+        {
+          "label": "HemisphereLight",
+          "objects": 1,
+          "kinds": {},
+          "other": [
+            {
+              "type": "HemisphereLight",
+              "name": "",
+              "children": 0
+            }
+          ],
+          "meshes": {
+            "count": 0,
+            "triangles": 0,
+            "casters": 0
+          }
+        },
+        {
+          "label": "sky/Mesh:MeshBasicMaterial",
+          "objects": 2,
+          "kinds": {},
+          "other": [
+            {
+              "type": "Mesh",
+              "name": "",
+              "children": 0
+            },
+            {
+              "type": "Mesh",
+              "name": "",
+              "children": 0
+            }
+          ],
+          "meshes": {
+            "count": 2,
+            "triangles": 1152,
+            "casters": 0
+          }
+        },
+        {
+          "label": "sky/Mesh:Shader[uSunView,uMoonView]",
+          "objects": 1,
+          "kinds": {},
+          "other": [
+            {
+              "type": "Mesh",
+              "name": "",
+              "children": 0
+            }
+          ],
+          "meshes": {
+            "count": 1,
+            "triangles": 960,
+            "casters": 0
+          }
+        },
+        {
+          "label": "sky/Sprite",
+          "objects": 2,
+          "kinds": {},
+          "other": [
+            {
+              "type": "Sprite",
+              "name": "",
+              "children": 0
+            },
+            {
+              "type": "Sprite",
+              "name": "",
+              "children": 0
+            }
+          ],
+          "meshes": {
+            "count": 0,
+            "triangles": 0,
+            "casters": 0
+          }
+        },
+        {
+          "label": "sky/Mesh:Shader[uSource,uUp]",
+          "objects": 1,
+          "kinds": {},
+          "other": [
+            {
+              "type": "Mesh",
+              "name": "",
+              "children": 0
+            }
+          ],
+          "meshes": {
+            "count": 1,
+            "triangles": 3968,
+            "casters": 0
+          }
+        },
+        {
+          "label": "sky/Mesh:Shader[uSource,uStrength]",
+          "objects": 1,
+          "kinds": {},
+          "other": [
+            {
+              "type": "Mesh",
+              "name": "",
+              "children": 0
+            }
+          ],
+          "meshes": {
+            "count": 1,
+            "triangles": 3968,
+            "casters": 0
+          }
+        },
+        {
+          "label": "sky/Mesh:Shader[sunDir,sunColor]",
+          "objects": 1,
+          "kinds": {},
+          "other": [
+            {
+              "type": "Mesh",
+              "name": "",
+              "children": 0
+            }
+          ],
+          "meshes": {
+            "count": 1,
+            "triangles": 2256,
+            "casters": 0
+          }
+        },
+        {
+          "label": "sky/Mesh:Shader[cloudPicture,cloudDepth]",
+          "objects": 2,
+          "kinds": {},
+          "other": [
+            {
+              "type": "Mesh",
+              "name": "",
+              "children": 0
+            },
+            {
+              "type": "Mesh",
+              "name": "",
+              "children": 0
+            }
+          ],
+          "meshes": {
+            "count": 2,
+            "triangles": 1920,
+            "casters": 0
+          }
+        },
+        {
+          "label": "sky/Points:PointsMaterial",
+          "objects": 4,
+          "kinds": {},
+          "other": [
+            {
+              "type": "Points",
+              "name": "",
+              "children": 0
+            },
+            {
+              "type": "Points",
+              "name": "",
+              "children": 0
+            },
+            {
+              "type": "Points",
+              "name": "",
+              "children": 0
+            },
+            {
+              "type": "Points",
+              "name": "",
+              "children": 0
+            }
+          ],
+          "meshes": {
+            "count": 0,
+            "triangles": 0,
+            "casters": 0
+          }
+        },
+        {
+          "label": "sky/Mesh:Shader[uMilkyWay,uZodiacal]",
+          "objects": 1,
+          "kinds": {},
+          "other": [
+            {
+              "type": "Mesh",
+              "name": "",
+              "children": 0
+            }
+          ],
+          "meshes": {
+            "count": 1,
+            "triangles": 3968,
+            "casters": 0
+          }
+        },
+        {
+          "label": "bodies",
+          "objects": 1,
+          "kinds": {},
+          "other": [
+            {
+              "type": "Group",
+              "name": "bodies",
+              "children": 0
+            }
+          ],
+          "meshes": {
+            "count": 0,
+            "triangles": 0,
+            "casters": 0
+          }
+        },
+        {
+          "label": "roads",
+          "objects": 1,
+          "kinds": {},
+          "other": [
+            {
+              "type": "Group",
+              "name": "roads",
+              "children": 2
+            }
+          ],
+          "meshes": {
+            "count": 6,
+            "triangles": 51912,
+            "casters": 1
+          }
+        },
+        {
+          "label": "room-reflection",
+          "objects": 1,
+          "kinds": {},
+          "other": [
+            {
+              "type": "Group",
+              "name": "room-reflection",
+              "children": 0
+            }
+          ],
+          "meshes": {
+            "count": 0,
+            "triangles": 0,
+            "casters": 0
+          }
+        },
+        {
+          "label": "Mesh:MeshLambertMaterial",
+          "objects": 2,
+          "kinds": {},
+          "other": [
+            {
+              "type": "Mesh",
+              "name": "",
+              "children": 0
+            },
+            {
+              "type": "Mesh",
+              "name": "",
+              "children": 2
+            }
+          ],
+          "meshes": {
+            "count": 4,
+            "triangles": 196164,
+            "casters": 1
+          }
+        },
+        {
+          "label": "Mesh:Shader[uTime,uResolution]",
+          "objects": 1,
+          "kinds": {},
+          "other": [
+            {
+              "type": "Mesh",
+              "name": "",
+              "children": 0
+            }
+          ],
+          "meshes": {
+            "count": 1,
+            "triangles": 2,
+            "casters": 0
+          }
+        },
+        {
+          "label": "decor/tree",
+          "objects": 718,
+          "kinds": {
+            "tree": 718
+          },
+          "other": [],
+          "meshes": {
+            "count": 2154,
+            "triangles": 2963071,
+            "casters": 2154
+          }
+        },
+        {
+          "label": "decor/building",
+          "objects": 300,
+          "kinds": {
+            "building": 300
+          },
+          "other": [],
+          "meshes": {
+            "count": 595,
+            "triangles": 52026,
+            "casters": 595
+          }
+        },
+        {
+          "label": "decor/bridge",
+          "objects": 9,
+          "kinds": {
+            "bridge": 9
+          },
+          "other": [],
+          "meshes": {
+            "count": 36,
+            "triangles": 20160,
+            "casters": 36
+          }
+        },
+        {
+          "label": "Mesh:MeshBasicMaterial",
+          "objects": 2,
+          "kinds": {},
+          "other": [
+            {
+              "type": "Mesh",
+              "name": "",
+              "children": 0
+            },
+            {
+              "type": "Mesh",
+              "name": "",
+              "children": 0
+            }
+          ],
+          "meshes": {
+            "count": 2,
+            "triangles": 514,
+            "casters": 0
+          }
+        },
+        {
+          "label": "water",
+          "objects": 1,
+          "kinds": {},
+          "other": [
+            {
+              "type": "Group",
+              "name": "water",
+              "children": 14
+            }
+          ],
+          "meshes": {
+            "count": 14,
+            "triangles": 323,
+            "casters": 0
+          }
+        },
+        {
+          "label": "crops",
+          "objects": 1,
+          "kinds": {},
+          "other": [
+            {
+              "type": "Group",
+              "name": "crops",
+              "children": 2
+            }
+          ],
+          "meshes": {
+            "count": 2,
+            "triangles": 48122,
+            "casters": 0
+          }
+        },
+        {
+          "label": "railways",
+          "objects": 1,
+          "kinds": {},
+          "other": [
+            {
+              "type": "Group",
+              "name": "railways",
+              "children": 10
+            }
+          ],
+          "meshes": {
+            "count": 10,
+            "triangles": 211060,
+            "casters": 2
+          }
+        }
+      ],
+      "gpuMs": {
+        "full": 20.25,
+        "-decor/tree": 7.93,
+        "-decor/building": 17.66,
+        "-decor/bridge": 18.02,
+        "-shadow map update": 17.49,
+        "fullAgain": 17.39
+      },
+      "paired": {
+        "decor/tree": {
+          "samples": [
+            {
+              "full": 18.59,
+              "removed": 7.3
+            },
+            {
+              "removed": 7.77,
+              "full": 19.35
+            },
+            {
+              "full": 20,
+              "removed": 7.78
+            },
+            {
+              "removed": 7.96,
+              "full": 21.26
+            },
+            {
+              "full": 20.75,
+              "removed": 7.93
+            },
+            {
+              "removed": 8.58,
+              "full": 20.19
+            },
+            {
+              "full": 19.94,
+              "removed": 7.7
+            },
+            {
+              "removed": 8.43,
+              "full": 21.06
+            },
+            {
+              "full": 20.01,
+              "removed": 8.69
+            },
+            {
+              "removed": 8.49,
+              "full": 19.56
+            },
+            {
+              "full": 19.38,
+              "removed": 7.52
+            },
+            {
+              "removed": 7.6,
+              "full": 20.7
+            }
+          ],
+          "hiddenRespected": true,
+          "full": 20.01,
+          "removed": 7.93,
+          "medianDifference": 12.219999999999999
+        },
+        "decor/building": {
+          "samples": [
+            {
+              "full": 18.39,
+              "removed": 18.18
+            },
+            {
+              "removed": 18.42,
+              "full": 17.31
+            },
+            {
+              "full": 17.25,
+              "removed": 17.66
+            },
+            {
+              "removed": 18.42,
+              "full": 17.43
+            },
+            {
+              "full": 18.79,
+              "removed": 17.45
+            },
+            {
+              "removed": 18.14,
+              "full": 17.14
+            },
+            {
+              "full": 18.16,
+              "removed": 17.38
+            },
+            {
+              "removed": 17.33,
+              "full": 17.46
+            },
+            {
+              "full": 17.5,
+              "removed": 17.05
+            },
+            {
+              "removed": 17.48,
+              "full": 18.14
+            },
+            {
+              "full": 17.19,
+              "removed": 18.02
+            },
+            {
+              "removed": 17.57,
+              "full": 18.13
+            }
+          ],
+          "hiddenRespected": true,
+          "full": 17.5,
+          "removed": 17.66,
+          "medianDifference": 0.21000000000000085
+        },
+        "decor/bridge": {
+          "samples": [
+            {
+              "full": 17.56,
+              "removed": 18.21
+            },
+            {
+              "removed": 17.74,
+              "full": 18.05
+            },
+            {
+              "full": 17.53,
+              "removed": 17.03
+            },
+            {
+              "removed": 18.15,
+              "full": 17.24
+            },
+            {
+              "full": 17.4,
+              "removed": 17.98
+            },
+            {
+              "removed": 17.55,
+              "full": 17.23
+            },
+            {
+              "full": 17.45,
+              "removed": 17.52
+            },
+            {
+              "removed": 18.02,
+              "full": 17.3
+            },
+            {
+              "full": 17.11,
+              "removed": 18.76
+            },
+            {
+              "removed": 17.86,
+              "full": 17.86
+            },
+            {
+              "full": 17.71,
+              "removed": 21.99
+            },
+            {
+              "removed": 36.77,
+              "full": 18.41
+            }
+          ],
+          "hiddenRespected": true,
+          "full": 17.53,
+          "removed": 18.02,
+          "medianDifference": -0.5800000000000018
+        }
+      },
+      "errors": []
+    }
+  ],
+  "timerCalibration": {
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+    "rows": [
+      {
+        "mode": "batched",
+        "round": 0,
+        "draws": 0,
+        "ms": 0
+      },
+      {
+        "mode": "batched",
+        "round": 0,
+        "draws": 1,
+        "ms": 0.327874
+      },
+      {
+        "mode": "batched",
+        "round": 0,
+        "draws": 16,
+        "ms": 5.052625
+      },
+      {
+        "mode": "batched",
+        "round": 1,
+        "draws": 16,
+        "ms": 10.095208
+      },
+      {
+        "mode": "batched",
+        "round": 1,
+        "draws": 1,
+        "ms": 10.3735
+      },
+      {
+        "mode": "batched",
+        "round": 1,
+        "draws": 0,
+        "ms": 0
+      },
+      {
+        "mode": "batched",
+        "round": 2,
+        "draws": 0,
+        "ms": 0
+      },
+      {
+        "mode": "batched",
+        "round": 2,
+        "draws": 1,
+        "ms": 10.668041
+      },
+      {
+        "mode": "batched",
+        "round": 2,
+        "draws": 16,
+        "ms": 15.377874
+      },
+      {
+        "mode": "batched",
+        "round": 3,
+        "draws": 16,
+        "ms": 20.074916
+      },
+      {
+        "mode": "batched",
+        "round": 3,
+        "draws": 1,
+        "ms": 20.259624
+      },
+      {
+        "mode": "batched",
+        "round": 3,
+        "draws": 0,
+        "ms": 0
+      },
+      {
+        "mode": "batched",
+        "round": 4,
+        "draws": 0,
+        "ms": 0
+      },
+      {
+        "mode": "batched",
+        "round": 4,
+        "draws": 1,
+        "ms": 20.954624
+      },
+      {
+        "mode": "batched",
+        "round": 4,
+        "draws": 16,
+        "ms": 25.692291
+      },
+      {
+        "mode": "batched",
+        "round": 5,
+        "draws": 16,
+        "ms": 26.863791
+      },
+      {
+        "mode": "batched",
+        "round": 5,
+        "draws": 1,
+        "ms": 23.556999
+      },
+      {
+        "mode": "batched",
+        "round": 5,
+        "draws": 0,
+        "ms": 0
+      },
+      {
+        "mode": "batched",
+        "round": 6,
+        "draws": 0,
+        "ms": 0
+      },
+      {
+        "mode": "batched",
+        "round": 6,
+        "draws": 1,
+        "ms": 18.607624
+      },
+      {
+        "mode": "batched",
+        "round": 6,
+        "draws": 16,
+        "ms": 20.321041
+      },
+      {
+        "mode": "batched",
+        "round": 7,
+        "draws": 16,
+        "ms": 21.84175
+      },
+      {
+        "mode": "batched",
+        "round": 7,
+        "draws": 1,
+        "ms": 17.188999
+      },
+      {
+        "mode": "batched",
+        "round": 7,
+        "draws": 0,
+        "ms": 0
+      },
+      {
+        "mode": "batched",
+        "round": 8,
+        "draws": 0,
+        "ms": 0
+      },
+      {
+        "mode": "batched",
+        "round": 8,
+        "draws": 1,
+        "ms": 12.556999
+      },
+      {
+        "mode": "batched",
+        "round": 8,
+        "draws": 16,
+        "ms": 14.030416
+      },
+      {
+        "mode": "batched",
+        "round": 9,
+        "draws": 16,
+        "ms": 14.895125
+      },
+      {
+        "mode": "batched",
+        "round": 9,
+        "draws": 1,
+        "ms": 10.239625
+      },
+      {
+        "mode": "batched",
+        "round": 9,
+        "draws": 0,
+        "ms": 0
+      },
+      {
+        "mode": "batched",
+        "round": 10,
+        "draws": 0,
+        "ms": 0
+      },
+      {
+        "mode": "batched",
+        "round": 10,
+        "draws": 1,
+        "ms": 8.26475
+      },
+      {
+        "mode": "batched",
+        "round": 10,
+        "draws": 16,
+        "ms": 9.869958
+      },
+      {
+        "mode": "batched",
+        "round": 11,
+        "draws": 16,
+        "ms": 11.491374
+      },
+      {
+        "mode": "batched",
+        "round": 11,
+        "draws": 1,
+        "ms": 9.590499
+      },
+      {
+        "mode": "batched",
+        "round": 11,
+        "draws": 0,
+        "ms": 0
+      },
+      {
+        "mode": "batched",
+        "wallMs": 46
+      },
+      {
+        "mode": "isolated",
+        "round": 0,
+        "draws": 0,
+        "ms": 0
+      },
+      {
+        "mode": "isolated",
+        "round": 0,
+        "draws": 1,
+        "ms": 0.126916
+      },
+      {
+        "mode": "isolated",
+        "round": 0,
+        "draws": 16,
+        "ms": 1.7825
+      },
+      {
+        "mode": "isolated",
+        "round": 1,
+        "draws": 16,
+        "ms": 2.032375
+      },
+      {
+        "mode": "isolated",
+        "round": 1,
+        "draws": 1,
+        "ms": 0.142999
+      },
+      {
+        "mode": "isolated",
+        "round": 1,
+        "draws": 0,
+        "ms": 0
+      },
+      {
+        "mode": "isolated",
+        "round": 2,
+        "draws": 0,
+        "ms": 0
+      },
+      {
+        "mode": "isolated",
+        "round": 2,
+        "draws": 1,
+        "ms": 0.145708
+      },
+      {
+        "mode": "isolated",
+        "round": 2,
+        "draws": 16,
+        "ms": 1.774374
+      },
+      {
+        "mode": "isolated",
+        "round": 3,
+        "draws": 16,
+        "ms": 2.029124
+      },
+      {
+        "mode": "isolated",
+        "round": 3,
+        "draws": 1,
+        "ms": 0.143333
+      },
+      {
+        "mode": "isolated",
+        "round": 3,
+        "draws": 0,
+        "ms": 0
+      },
+      {
+        "mode": "isolated",
+        "round": 4,
+        "draws": 0,
+        "ms": 0
+      },
+      {
+        "mode": "isolated",
+        "round": 4,
+        "draws": 1,
+        "ms": 0.145166
+      },
+      {
+        "mode": "isolated",
+        "round": 4,
+        "draws": 16,
+        "ms": 2.200416
+      },
+      {
+        "mode": "isolated",
+        "round": 5,
+        "draws": 16,
+        "ms": 2.613374
+      },
+      {
+        "mode": "isolated",
+        "round": 5,
+        "draws": 1,
+        "ms": 0.18175
+      },
+      {
+        "mode": "isolated",
+        "round": 5,
+        "draws": 0,
+        "ms": 0
+      },
+      {
+        "mode": "isolated",
+        "round": 6,
+        "draws": 0,
+        "ms": 0
+      },
+      {
+        "mode": "isolated",
+        "round": 6,
+        "draws": 1,
+        "ms": 0.184999
+      },
+      {
+        "mode": "isolated",
+        "round": 6,
+        "draws": 16,
+        "ms": 4.242333
+      },
+      {
+        "mode": "isolated",
+        "round": 7,
+        "draws": 16,
+        "ms": 2.614041
+      },
+      {
+        "mode": "isolated",
+        "round": 7,
+        "draws": 1,
+        "ms": 0.177458
+      },
+      {
+        "mode": "isolated",
+        "round": 7,
+        "draws": 0,
+        "ms": 0
+      },
+      {
+        "mode": "isolated",
+        "round": 8,
+        "draws": 0,
+        "ms": 0
+      },
+      {
+        "mode": "isolated",
+        "round": 8,
+        "draws": 1,
+        "ms": 0.184374
+      },
+      {
+        "mode": "isolated",
+        "round": 8,
+        "draws": 16,
+        "ms": 5.091708
+      },
+      {
+        "mode": "isolated",
+        "round": 9,
+        "draws": 16,
+        "ms": 5.537083
+      },
+      {
+        "mode": "isolated",
+        "round": 9,
+        "draws": 1,
+        "ms": 0.33125
+      },
+      {
+        "mode": "isolated",
+        "round": 9,
+        "draws": 0,
+        "ms": 0
+      },
+      {
+        "mode": "isolated",
+        "round": 10,
+        "draws": 0,
+        "ms": 0
+      },
+      {
+        "mode": "isolated",
+        "round": 10,
+        "draws": 1,
+        "ms": 0.332499
+      },
+      {
+        "mode": "isolated",
+        "round": 10,
+        "draws": 16,
+        "ms": 4.782125
+      },
+      {
+        "mode": "isolated",
+        "round": 11,
+        "draws": 16,
+        "ms": 4.786416
+      },
+      {
+        "mode": "isolated",
+        "round": 11,
+        "draws": 1,
+        "ms": 0.331833
+      },
+      {
+        "mode": "isolated",
+        "round": 11,
+        "draws": 0,
+        "ms": 0
+      },
+      {
+        "mode": "isolated",
+        "wallMs": 232.0999999642372
+      }
+    ]
+  },
+  "rejectedShadowProxy": {
+    "reason": "Maffliers small gain accompanied by Silly throughput loss and additional >50ms gaps. Source and tests reverted.",
+    "playback": [
+      {
+        "run": 1,
+        "demo": "observer-silly-le-long",
+        "root": "/perf-out/atmosphere-footprint-before/src",
+        "fps": 58.047947472279425,
+        "p95": 22.80000001192093,
+        "p99": 33.10000002384186,
+        "max": 40,
+        "over50": 0,
+        "buffer": [
+          1500,
+          844
+        ],
+        "ratio": 1.5,
+        "terrain": true,
+        "decor": 394,
+        "ways": 397,
+        "lines": 4,
+        "errors": []
+      },
+      {
+        "run": 1,
+        "demo": "observer-silly-le-long",
+        "root": "/src",
+        "fps": 56.993619623789215,
+        "p95": 24.400000035762787,
+        "p99": 38.69999998807907,
+        "max": 54.19999998807907,
+        "over50": 3,
+        "buffer": [
+          1500,
+          844
+        ],
+        "ratio": 1.5,
+        "terrain": true,
+        "decor": 394,
+        "ways": 397,
+        "lines": 4,
+        "errors": []
+      },
+      {
+        "run": 1,
+        "demo": "observer-maffliers",
+        "root": "/perf-out/atmosphere-footprint-before/src",
+        "fps": 49.850612325238934,
+        "p95": 33.39999997615814,
+        "p99": 38.299999952316284,
+        "max": 41.5,
+        "over50": 0,
+        "buffer": [
+          1500,
+          844
+        ],
+        "ratio": 1.5,
+        "terrain": true,
+        "decor": 1027,
+        "ways": 245,
+        "lines": 26,
+        "errors": []
+      },
+      {
+        "run": 1,
+        "demo": "observer-maffliers",
+        "root": "/src",
+        "fps": 50.22022579981843,
+        "p95": 33.69999998807907,
+        "p99": 40.59999996423721,
+        "max": 43.5,
+        "over50": 0,
+        "buffer": [
+          1500,
+          844
+        ],
+        "ratio": 1.5,
+        "terrain": true,
+        "decor": 1027,
+        "ways": 245,
+        "lines": 26,
+        "errors": []
+      },
+      {
+        "run": 2,
+        "demo": "observer-silly-le-long",
+        "root": "/src",
+        "fps": 57.778983804631004,
+        "p95": 22.80000001192093,
+        "p99": 32.69999998807907,
+        "max": 58.5,
+        "over50": 1,
+        "buffer": [
+          1500,
+          844
+        ],
+        "ratio": 1.5,
+        "terrain": true,
+        "decor": 394,
+        "ways": 397,
+        "lines": 4,
+        "errors": []
+      },
+      {
+        "run": 2,
+        "demo": "observer-silly-le-long",
+        "root": "/perf-out/atmosphere-footprint-before/src",
+        "fps": 57.42455180421111,
+        "p95": 23.900000035762787,
+        "p99": 33.19999998807907,
+        "max": 54.30000001192093,
+        "over50": 1,
+        "buffer": [
+          1500,
+          844
+        ],
+        "ratio": 1.5,
+        "terrain": true,
+        "decor": 394,
+        "ways": 397,
+        "lines": 4,
+        "errors": []
+      },
+      {
+        "run": 2,
+        "demo": "observer-maffliers",
+        "root": "/src",
+        "fps": 50.181209924760886,
+        "p95": 33.69999998807907,
+        "p99": 40.5,
+        "max": 43.60000002384186,
+        "over50": 0,
+        "buffer": [
+          1500,
+          844
+        ],
+        "ratio": 1.5,
+        "terrain": true,
+        "decor": 1027,
+        "ways": 245,
+        "lines": 26,
+        "errors": []
+      },
+      {
+        "run": 2,
+        "demo": "observer-maffliers",
+        "root": "/perf-out/atmosphere-footprint-before/src",
+        "fps": 50.03257043692596,
+        "p95": 33.30000001192093,
+        "p99": 37.60000002384186,
+        "max": 41.39999997615814,
+        "over50": 0,
+        "buffer": [
+          1500,
+          844
+        ],
+        "ratio": 1.5,
+        "terrain": true,
+        "decor": 1027,
+        "ways": 245,
+        "lines": 26,
+        "errors": []
+      }
+    ]
+  }
+}

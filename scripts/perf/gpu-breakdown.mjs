@@ -22,11 +22,12 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "playwright")
 const origin = process.env.ORIGIN || "http://localhost:5182"
 const outDir = process.env.OUT_DIR || "perf-out"
 const width = Number(process.env.W || 1100), height = Number(process.env.H || 620)
+const ratio = Number(process.env.RATIO || process.env.DPR || 2)
 const dpr = Number(process.env.DPR || 2), draws = Number(process.env.DRAWS || 40)
 const demos = process.argv.slice(2).length ? process.argv.slice(2) : ["observer-valensole"]
 
 await mkdir(outDir, { recursive: true })
-const browser = await chromium.launch({ headless: false, args: ["--window-size=1300,900"] })
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, headless: process.env.HEADLESS === "1", args: ["--window-size=1300,900"] })
 const results = []
 try {
   for (const demo of demos) {
@@ -40,7 +41,9 @@ try {
         const lib = await import("${process.env.LIB || "/lib/rr0-scene.mjs"}"); lib.registerScene?.();
         await customElements.whenDefined("rr0-scene");
         const scene = document.getElementById("s"); window.scene = scene;
+        scene.setAttribute("max-pixel-ratio", "${ratio}"); scene.sceneRenderer.holdPixelRatio(${ratio});
         await scene.loadFromSrc("/demo-data/${demo}.json");
+        ${process.env.SIMULATION_ONLY === "1" ? 'scene.sceneRenderer.setReferencesShown(false);' : ''}
         window.ready = true;
       </script>` }))
     if (process.env.VIEWING) {
@@ -55,14 +58,23 @@ try {
     await page.waitForFunction(() => window.ready, undefined, { timeout: Number(process.env.LOAD_TIMEOUT_MS || 60000) })
       .catch(error => { throw new Error(`${error.message}\n${errors.slice(0, 5).join("\n")}`) })
     await page.waitForTimeout(4000)
-    const measured = await page.evaluate(async ({ draws, list, at, only, cloudScale }) => {
+    const measured = await page.evaluate(async ({ draws, list, at, only, cloudScale, decorParts, partFilter }) => {
       const scene = window.scene, r = scene.sceneRenderer, three = r.renderer
       scene.ufoElement.play()
       await new Promise(res => setTimeout(res, 2500))
       scene.ufoElement.pause()
       // One instant for every run, so two revisions are timed, and pictured, on the same frame.
-      scene.ufoElement.currentTime = at
+      scene.ufoElement.currentTime = at * 1000
       await new Promise(res => setTimeout(res, 1500))
+      // A paused player can still have autonomous sky/reflection redraws.
+      // Direct renderOnce below remains available; suspend only those background
+      // submissions so they cannot enter the diagnostic timer's command batch.
+      const settledBy = performance.now() + 90000
+      while (!r.sceneSettled() || r.railwayPreparing) {
+        if (performance.now() > settledBy) throw Error("Scene did not settle")
+        await new Promise(resolve => setTimeout(resolve, 20))
+      }
+      r.suspend()
       const gl = three.getContext()
       const ext = gl.getExtension("EXT_disjoint_timer_query_webgl2")
       if (!ext) return { error: "no GPU timer" }
@@ -79,20 +91,22 @@ try {
         })
         r.renderOnce()
       }
-      const timeDraws = async () => {
-        for (let i = 0; i < 8; i++) { draw(); await frame() }
-        const queries = []
-        for (let i = 0; i < draws; i++) {
+      const timeDraws = async (count = draws, warmups = 8) => {
+        for (let i = 0; i < warmups; i++) { draw(); await frame() }
+        const ms = []
+        for (let i = 0; i < count; i++) {
           const q = gl.createQuery(); gl.beginQuery(ext.TIME_ELAPSED_EXT, q)
           draw()
-          gl.endQuery(ext.TIME_ELAPSED_EXT); queries.push(q)
-          await frame()
-        }
-        const ms = []
-        for (const q of queries) {
-          while (!gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE)) await frame()
-          if (!gl.getParameter(ext.GPU_DISJOINT_EXT)) ms.push(gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6)
-          gl.deleteQuery(q)
+          gl.endQuery(ext.TIME_ELAPSED_EXT); gl.flush()
+          const deadline = performance.now() + 15000
+          try {
+            while (!gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE)) {
+              if (gl.isContextLost() || performance.now() > deadline) throw Error("GPU timer did not complete")
+              await frame()
+            }
+            if (gl.getParameter(ext.GPU_DISJOINT_EXT)) throw Error("Disjoint GPU timer")
+            ms.push(gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6)
+          } finally { gl.deleteQuery(q) }
         }
         ms.sort((a, b) => a - b)
         return Math.round(ms[Math.floor(ms.length / 2)] * 100) / 100
@@ -105,8 +119,11 @@ try {
       const parts = new Map()
       // The sky's group holds the dome, the stars, the clouds and the bodies: each is a part of its own.
       const roots = r.scene.children.flatMap(child => child === r.celestialGroup ? child.children.map(c => Object.assign(c, { __sky: true })) : [child])
+      const kindsById = new Map(r.decorObjects.map(object => [object.id, object.kind]))
+      const kindsByGroup = new Map([...r.decorGroups].map(([id, group]) => [group, kindsById.get(id)]))
       for (const child of roots) {
-        const key = (child.__sky ? "sky/" : "") + label(child)
+        const decorKind = decorParts && kindsByGroup.get(child)
+        const key = decorKind ? "decor/" + decorKind : (child.__sky ? "sky/" : "") + label(child)
         if (!parts.has(key)) parts.set(key, [])
         parts.get(key).push(child)
       }
@@ -116,16 +133,42 @@ try {
       three.info.reset()
       r.renderOnce()
       three.info.autoReset = true
-      const info = { triangles: three.info.render.triangles, calls: three.info.render.calls, canvas: [canvas.width, canvas.height], pixelRatio: three.getPixelRatio(), fov: r.camera.fov,
+      const info = { atSeconds: at, actualTimeMs: scene.ufoElement.currentTime, referencesShown: r.areReferencesShown, triangles: three.info.render.triangles, calls: three.info.render.calls, canvas: [canvas.width, canvas.height], pixelRatio: three.getPixelRatio(), fov: r.camera.fov,
         projection: r.projectionKind, cloudRendering: r.cloudRendering,
-        parts: [...parts].map(([k, v]) => `${k}×${v.length}`) }
+        parts: [...parts].map(([k, v]) => `${k}×${v.length}`),
+        membership: [...parts].map(([label, objects]) => {
+          const kinds = {}, other = [], meshes = { count: 0, triangles: 0, casters: 0 }
+          for (const object of objects) {
+            const id = [...r.decorGroups].find(([,group]) => group === object)?.[0]
+            const kind = r.decorObjects.find(o => o.id === id)?.kind
+            if (kind) kinds[kind] = (kinds[kind] || 0) + 1
+            else other.push({ type: object.type, name: object.name, children: object.children.length })
+            object.traverse(o => { if (o.isMesh) { meshes.count++; meshes.triangles += (o.geometry.index?.count ?? o.geometry.attributes.position?.count ?? 0)/3; if(o.castShadow) meshes.casters++ } })
+          }
+          return { label, objects: objects.length, kinds, other, meshes }
+        }) }
       if (list) return info
       const rows = { full: await timeDraws() }
+      const paired = {}
       for (const [key, objects] of parts) {
-        const before = objects.map(o => o.visible)
-        objects.forEach(o => { o.visible = false })
-        rows[`-${key}`] = await timeDraws()
-        objects.forEach((o, i) => { o.visible = before[i] })
+        if (partFilter && !partFilter.includes(key)) continue
+        const before = objects.map(o => o.visible), samples = []
+        const set = full => objects.forEach((o, i) => { o.visible = full ? before[i] : false })
+        let hiddenRespected = true
+        try {
+          for (const full of [false, true]) { set(full); await timeDraws(2, 8) }
+          for (let round = 0; round < draws; round++) {
+            const sample = {}
+            for (const full of round % 2 ? [false, true] : [true, false]) {
+              set(full);sample[full ? "full" : "removed"] = await timeDraws(1, 0)
+              if (!full && objects.some(o => o.visible)) hiddenRespected = false
+            }
+            samples.push(sample)
+          }
+        } finally { set(true) }
+        const median = values => values.sort((a,b) => a-b)[Math.floor(values.length/2)]
+        paired[key] = { samples, hiddenRespected, full: median(samples.map(s=>s.full)), removed: median(samples.map(s=>s.removed)), medianDifference: median(samples.map(s=>s.full-s.removed)) }
+        rows[`-${key}`] = paired[key].removed
       }
       // ONLY=<part> also times that part drawn alone (with the lights): a part too cheap to show against the
       // noise of the whole frame is then timed against an empty one.
@@ -144,8 +187,8 @@ try {
       rows["-shadow map update"] = await timeDraws()
       three.shadowMap.autoUpdate = shadows
       rows.fullAgain = await timeDraws()
-      return { ...info, gpuMs: rows }
-    }, { draws, list: process.env.LIST === "1", at: Number(process.env.AT || 3), only: process.env.ONLY, cloudScale: Number(process.env.CLOUD_SCALE || 0) })
+      return { ...info, gpuMs: rows, paired }
+    }, { draws, list: process.env.LIST === "1", at: Number(process.env.AT || 3), only: process.env.ONLY, cloudScale: Number(process.env.CLOUD_SCALE || 0), decorParts: process.env.DECOR_PARTS === "1", partFilter: process.env.PARTS?.split(",") })
     if (process.env.SHOT === "1") {
       await page.evaluate(() => window.scene.sceneRenderer.renderOnce())
       await page.locator("#s").screenshot({ path: `${outDir}/${demo}-${process.env.TAG || "now"}.png` })

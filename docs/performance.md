@@ -5586,3 +5586,33 @@ query counts. GPU elapsed intervals around renderOnce are not exclusive busy tim
 other GPU work can affect scheduling. A final GPU-enabled smoke run passes on the
 restored renderer. No rendering improvement or completion of the atmosphere goal
 is claimed from this instrumentation change.
+
+### Corrected GPU attribution and rejected shadow-proxy trial
+
+The GPU breakdown tool now interprets AT in seconds, as documented: AT=8
+sets currentTime=8000, not8ms. Earlier ablations at AT=8 did not cover the
+intended pose and must not be used as evidence for that pose. Playback.mjs uses
+milliseconds correctly and its playback comparisons are unaffected.
+
+The diagnostic pins RATIO independently of browser DPR, supports CHROME_PATH,
+HEADLESS and SIMULATION_ONLY, waits for the scene to settle, and suspends automatic
+redraws before direct still renders. Queries are isolated and disjoint/context
+errors reject. Every ablation alternates with its own complete-scene control;
+raw pairs and a check for objects re-enabled by renderer callbacks are retained.
+DECOR_PARTS=1 and PARTS=decor/tree,decor/building,decor/bridge select focused
+comparisons. These are diagnostic removals, never proposed quality reductions.
+Batched Metal timer results overlap and are not additive exclusive pass costs;
+controlled empty/one/sixteen-draw calibration distinguishes that from isolated
+queries. Even isolated measurements require matched controls to handle drift.
+
+At8000ms,1500x844,ratio1.5 on Chrome161/M3 Pro, Maffliers' 1027 decor groups contain
+718trees,300buildings and9bridges. Paired tree removal reduces median GPU time
+by12.22ms; buildings/bridges are near noise. A proposed skip of shadow-only trunk
+proxies in attachment-free passes preserved override/shadow paths in eight unit
+tests but failed the actual playback acceptance gate. In eight alternating
+15-second runs Maffliers averages49.94/50.20 calls/s before/after; Silly averages
+57.74/57.39 and has1/4 gaps over50ms. The prototype and its test additions were
+reverted. No renderer improvement is claimed from the retained diagnostic work.
+[Calibration, matched samples and rejected-trial results](experiments/gpu-decor-attribution.json)
+record the evidence. The next target is unnecessary tree geometry work while
+preserving all visible geometry, off-camera shadow casters and reflections.
