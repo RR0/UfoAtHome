@@ -1,0 +1,3575 @@
+{
+  "baselineCommit": "6c6242967d182efece5f5c27549c8a43a41c97da",
+  "protocol": {
+    "browser": "Chrome for Testing 161.0.8219.4",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+    "resolution": [
+      1500,
+      844
+    ],
+    "pixelRatio": 1.5,
+    "samples": 4,
+    "simulationOnly": true,
+    "controlsVisible": true,
+    "effectsReduced": false,
+    "sequential": true,
+    "coldControl": "Fresh browser process and unique fog function identifier per run; audit confirms every original fog function renamed. Disk asset and non-fog driver caches are not cleared.",
+    "startupFence": "Initial eight runs fence after the first view and also wait for sceneSettled/railway readiness. Final versioned-tool pair fences after logical readiness; both include the early road preparations.",
+    "frameMetric": "renderOnce starts per second, not browser presentation or exclusive GPU time",
+    "order": "control,candidate,candidate,control per scene; then final versioned-tool control,candidate on Silly-le-Long"
+  },
+  "initialColdRuns": [
+    {
+      "demo": "observer-silly-le-long",
+      "root": "/perf-out/road-prepare-before/src",
+      "dpr": 2,
+      "width": 1000,
+      "height": 600,
+      "seconds": 15,
+      "startMs": 0,
+      "playButton": true,
+      "surveys": [
+        [
+          "observer-silly-le-long-temoins.decor.json",
+          200
+        ],
+        [
+          "playback.fb5a509fca68e4b89014.json",
+          200
+        ],
+        [
+          "observer-silly-le-long.railways.json",
+          200
+        ]
+      ],
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+      "shaderAudit": {
+        "nonce": "roadproduction_1798121173998327000",
+        "renamed": 56,
+        "unrenamed": 0
+      },
+      "nativeRoadWarmupDraws": 0,
+      "nativeRoadWarmupLayouts": [],
+      "drawnMs": 7230,
+      "gpuReadyMs": 7252,
+      "readyMs": 7255,
+      "playCallMs": 1.300000011920929,
+      "playToDrawMs": 17.80000001192093,
+      "referencesShown": false,
+      "intervals": [
+        {
+          "startMs": 0,
+          "frames": 298,
+          "maxMs": 33,
+          "over50": 0
+        },
+        {
+          "startMs": 5000,
+          "frames": 298,
+          "maxMs": 35,
+          "over50": 0
+        },
+        {
+          "startMs": 10000,
+          "frames": 294,
+          "maxMs": 82,
+          "over50": 1
+        },
+        {
+          "startMs": 15000,
+          "frames": 1,
+          "maxMs": 17,
+          "over50": 0
+        }
+      ],
+      "slowFrames": [
+        {
+          "t": 5181,
+          "gap": 35.19999998807907,
+          "previousRenderMs": 31,
+          "beforeTickMs": 1.5,
+          "tickToDrawMs": 2.699999988079071,
+          "events": [
+            {
+              "kind": "mirror",
+              "ms": 1.199999988079071
+            }
+          ]
+        },
+        {
+          "t": 6420,
+          "gap": 33.80000001192093,
+          "previousRenderMs": 7.800000011920929,
+          "beforeTickMs": 23.19999998807907,
+          "tickToDrawMs": 2.800000011920929,
+          "events": [
+            {
+              "kind": "mirror",
+              "ms": 1.5
+            }
+          ]
+        },
+        {
+          "t": 6454,
+          "gap": 33.90000003576279,
+          "previousRenderMs": 29.400000035762787,
+          "beforeTickMs": 1.699999988079071,
+          "tickToDrawMs": 2.800000011920929,
+          "events": [
+            {
+              "kind": "mirror",
+              "ms": 1.2999999523162842
+            }
+          ]
+        },
+        {
+          "t": 10053,
+          "gap": 36,
+          "previousRenderMs": 6.100000023841858,
+          "beforeTickMs": 15.199999988079071,
+          "tickToDrawMs": 14.699999988079071,
+          "events": []
+        },
+        {
+          "t": 10183,
+          "gap": 82.09999996423721,
+          "previousRenderMs": 6.399999976158142,
+          "beforeTickMs": 70.10000002384186,
+          "tickToDrawMs": 5.599999964237213,
+          "events": [
+            {
+              "kind": "mirror",
+              "ms": 1.300000011920929
+            }
+          ]
+        },
+        {
+          "t": 10274,
+          "gap": 35.69999998807907,
+          "previousRenderMs": 28.5,
+          "beforeTickMs": 1.600000023841858,
+          "tickToDrawMs": 5.599999964237213,
+          "events": [
+            {
+              "kind": "mirror",
+              "ms": 1.7000000476837158
+            }
+          ]
+        }
+      ],
+      "lastTimeMs": 15006,
+      "decor": 394,
+      "ways": 397,
+      "lines": 4,
+      "buffer": [
+        1500,
+        844
+      ],
+      "firstTimeMs": 2,
+      "terrain": true,
+      "ratio": 1.5,
+      "firstMs": 8169,
+      "gapCount": 891,
+      "over25": 16,
+      "fps": 58.98748088377986,
+      "p95": 21,
+      "p99": 29.5,
+      "max": 82.09999996423721,
+      "over50": 1,
+      "programs": 85,
+      "invalidOperations": 0,
+      "errors": []
+    },
+    {
+      "demo": "observer-silly-le-long",
+      "root": "/src",
+      "dpr": 2,
+      "width": 1000,
+      "height": 600,
+      "seconds": 15,
+      "startMs": 0,
+      "playButton": true,
+      "surveys": [
+        [
+          "observer-silly-le-long-temoins.decor.json",
+          200
+        ],
+        [
+          "playback.fb5a509fca68e4b89014.json",
+          200
+        ],
+        [
+          "observer-silly-le-long.railways.json",
+          200
+        ]
+      ],
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+      "shaderAudit": {
+        "nonce": "roadproduction_1798121198805648000",
+        "renamed": 56,
+        "unrenamed": 0
+      },
+      "nativeRoadWarmupDraws": 10,
+      "nativeRoadWarmupLayouts": [
+        "position,normal",
+        "position,normal",
+        "position,normal",
+        "position,normal",
+        "position,normal",
+        "position,normal",
+        "position,normal,trackWear",
+        "position,normal,trackWear",
+        "position,normal",
+        "position,normal"
+      ],
+      "drawnMs": 6724,
+      "gpuReadyMs": 6732,
+      "readyMs": 6746,
+      "playCallMs": 0.699999988079071,
+      "playToDrawMs": 15.100000023841858,
+      "referencesShown": false,
+      "intervals": [
+        {
+          "startMs": 0,
+          "frames": 298,
+          "maxMs": 36,
+          "over50": 0
+        },
+        {
+          "startMs": 5000,
+          "frames": 301,
+          "maxMs": 30,
+          "over50": 0
+        },
+        {
+          "startMs": 10000,
+          "frames": 300,
+          "maxMs": 35,
+          "over50": 0
+        },
+        {
+          "startMs": 15000,
+          "frames": 1,
+          "maxMs": 16,
+          "over50": 0
+        }
+      ],
+      "slowFrames": [
+        {
+          "t": 1669,
+          "gap": 36.40000003576279,
+          "previousRenderMs": 7.700000047683716,
+          "beforeTickMs": 24.69999998807907,
+          "tickToDrawMs": 4,
+          "events": [
+            {
+              "kind": "mirror",
+              "ms": 1.399999976158142
+            }
+          ]
+        },
+        {
+          "t": 2065,
+          "gap": 33.60000002384186,
+          "previousRenderMs": 24.600000023841858,
+          "beforeTickMs": 6.399999976158142,
+          "tickToDrawMs": 2.600000023841858,
+          "events": [
+            {
+              "kind": "mirror",
+              "ms": 5.900000035762787
+            }
+          ]
+        },
+        {
+          "t": 10046,
+          "gap": 34.69999998807907,
+          "previousRenderMs": 5.800000011920929,
+          "beforeTickMs": 15.100000023841858,
+          "tickToDrawMs": 13.799999952316284,
+          "events": [
+            {
+              "kind": "mirror",
+              "ms": 1.399999976158142
+            }
+          ]
+        }
+      ],
+      "lastTimeMs": 15001,
+      "decor": 394,
+      "ways": 397,
+      "lines": 4,
+      "buffer": [
+        1500,
+        844
+      ],
+      "firstTimeMs": 1,
+      "terrain": true,
+      "ratio": 1.5,
+      "firstMs": 7585,
+      "gapCount": 900,
+      "over25": 8,
+      "fps": 59.59278265187883,
+      "p95": 20.80000001192093,
+      "p99": 24.80000001192093,
+      "max": 36.40000003576279,
+      "over50": 0,
+      "programs": 85,
+      "invalidOperations": 0,
+      "errors": []
+    },
+    {
+      "demo": "observer-silly-le-long",
+      "root": "/src",
+      "dpr": 2,
+      "width": 1000,
+      "height": 600,
+      "seconds": 15,
+      "startMs": 0,
+      "playButton": true,
+      "surveys": [
+        [
+          "observer-silly-le-long-temoins.decor.json",
+          200
+        ],
+        [
+          "playback.fb5a509fca68e4b89014.json",
+          200
+        ],
+        [
+          "observer-silly-le-long.railways.json",
+          200
+        ]
+      ],
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+      "shaderAudit": {
+        "nonce": "roadproduction_1798121222500704000",
+        "renamed": 56,
+        "unrenamed": 0
+      },
+      "nativeRoadWarmupDraws": 10,
+      "nativeRoadWarmupLayouts": [
+        "position,normal",
+        "position,normal",
+        "position,normal,trackWear",
+        "position,normal,trackWear",
+        "position,normal",
+        "position,normal",
+        "position,normal",
+        "position,normal",
+        "position,normal",
+        "position,normal"
+      ],
+      "drawnMs": 7203,
+      "gpuReadyMs": 7244,
+      "readyMs": 7250,
+      "playCallMs": 0.7000000476837158,
+      "playToDrawMs": 17.400000035762787,
+      "referencesShown": false,
+      "intervals": [
+        {
+          "startMs": 0,
+          "frames": 285,
+          "maxMs": 97,
+          "over50": 1
+        },
+        {
+          "startMs": 5000,
+          "frames": 299,
+          "maxMs": 44,
+          "over50": 0
+        },
+        {
+          "startMs": 10000,
+          "frames": 299,
+          "maxMs": 33,
+          "over50": 0
+        },
+        {
+          "startMs": 15000,
+          "frames": 1,
+          "maxMs": 17,
+          "over50": 0
+        }
+      ],
+      "slowFrames": [
+        {
+          "t": 389,
+          "gap": 96.5,
+          "previousRenderMs": 89.80000001192093,
+          "beforeTickMs": 2.600000023841858,
+          "tickToDrawMs": 4.099999964237213,
+          "events": [
+            {
+              "kind": "mirror",
+              "ms": 2.400000035762787
+            }
+          ]
+        },
+        {
+          "t": 2071,
+          "gap": 35.5,
+          "previousRenderMs": 26.100000023841858,
+          "beforeTickMs": 6.100000023841858,
+          "tickToDrawMs": 3.299999952316284,
+          "events": [
+            {
+              "kind": "mirror",
+              "ms": 6.900000035762787
+            }
+          ]
+        },
+        {
+          "t": 4689,
+          "gap": 42.40000003576279,
+          "previousRenderMs": 36.10000002384186,
+          "beforeTickMs": 2.100000023841858,
+          "tickToDrawMs": 4.199999988079071,
+          "events": [
+            {
+              "kind": "mirror",
+              "ms": 2.400000035762787
+            }
+          ]
+        },
+        {
+          "t": 6034,
+          "gap": 43.5,
+          "previousRenderMs": 8.199999988079071,
+          "beforeTickMs": 19.80000001192093,
+          "tickToDrawMs": 15.5,
+          "events": [
+            {
+              "kind": "mirror",
+              "ms": 1.4000000357627869
+            },
+            {
+              "kind": "copy",
+              "ms": 0.09999996423721313,
+              "bytes": 663552
+            }
+          ]
+        }
+      ],
+      "lastTimeMs": 15002,
+      "decor": 394,
+      "ways": 397,
+      "lines": 4,
+      "buffer": [
+        1500,
+        844
+      ],
+      "firstTimeMs": 1,
+      "terrain": true,
+      "ratio": 1.5,
+      "firstMs": 8114,
+      "gapCount": 884,
+      "over25": 21,
+      "fps": 58.53645616061091,
+      "p95": 21.900000035762787,
+      "p99": 32,
+      "max": 96.5,
+      "over50": 1,
+      "programs": 85,
+      "invalidOperations": 0,
+      "errors": []
+    },
+    {
+      "demo": "observer-silly-le-long",
+      "root": "/perf-out/road-prepare-before/src",
+      "dpr": 2,
+      "width": 1000,
+      "height": 600,
+      "seconds": 15,
+      "startMs": 0,
+      "playButton": true,
+      "surveys": [
+        [
+          "observer-silly-le-long-temoins.decor.json",
+          200
+        ],
+        [
+          "playback.fb5a509fca68e4b89014.json",
+          200
+        ],
+        [
+          "observer-silly-le-long.railways.json",
+          200
+        ]
+      ],
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+      "shaderAudit": {
+        "nonce": "roadproduction_1798121246828927000",
+        "renamed": 56,
+        "unrenamed": 0
+      },
+      "nativeRoadWarmupDraws": 0,
+      "nativeRoadWarmupLayouts": [],
+      "drawnMs": 7200,
+      "gpuReadyMs": 7223,
+      "readyMs": 7225,
+      "playCallMs": 0.5999999642372131,
+      "playToDrawMs": 14.699999988079071,
+      "referencesShown": false,
+      "intervals": [
+        {
+          "startMs": 0,
+          "frames": 295,
+          "maxMs": 38,
+          "over50": 0
+        },
+        {
+          "startMs": 5000,
+          "frames": 295,
+          "maxMs": 43,
+          "over50": 0
+        },
+        {
+          "startMs": 10000,
+          "frames": 296,
+          "maxMs": 78,
+          "over50": 1
+        },
+        {
+          "startMs": 15000,
+          "frames": 1,
+          "maxMs": 17,
+          "over50": 0
+        }
+      ],
+      "slowFrames": [
+        {
+          "t": 274,
+          "gap": 34.69999998807907,
+          "previousRenderMs": 22.899999976158142,
+          "beforeTickMs": 2.300000011920929,
+          "tickToDrawMs": 9.5,
+          "events": [
+            {
+              "kind": "mirror",
+              "ms": 1.7999999523162842
+            }
+          ]
+        },
+        {
+          "t": 572,
+          "gap": 38,
+          "previousRenderMs": 31.600000023841858,
+          "beforeTickMs": 1.800000011920929,
+          "tickToDrawMs": 4.599999964237213,
+          "events": [
+            {
+              "kind": "mirror",
+              "ms": 1.7999999523162842
+            },
+            {
+              "kind": "copy",
+              "ms": 0,
+              "bytes": 48
+            }
+          ]
+        },
+        {
+          "t": 2038,
+          "gap": 33.40000003576279,
+          "previousRenderMs": 8.700000047683716,
+          "beforeTickMs": 19,
+          "tickToDrawMs": 5.699999988079071,
+          "events": [
+            {
+              "kind": "mirror",
+              "ms": 1.399999976158142
+            }
+          ]
+        },
+        {
+          "t": 2075,
+          "gap": 34,
+          "previousRenderMs": 25.099999964237213,
+          "beforeTickMs": 6,
+          "tickToDrawMs": 2.900000035762787,
+          "events": [
+            {
+              "kind": "mirror",
+              "ms": 5.699999988079071
+            }
+          ]
+        },
+        {
+          "t": 6073,
+          "gap": 42.60000002384186,
+          "previousRenderMs": 29,
+          "beforeTickMs": 5.800000011920929,
+          "tickToDrawMs": 7.800000011920929,
+          "events": [
+            {
+              "kind": "mirror",
+              "ms": 4.800000011920929
+            }
+          ]
+        },
+        {
+          "t": 7264,
+          "gap": 34,
+          "previousRenderMs": 27.30000001192093,
+          "beforeTickMs": 1.5,
+          "tickToDrawMs": 5.199999988079071,
+          "events": [
+            {
+              "kind": "mirror",
+              "ms": 1.7999999523162842
+            }
+          ]
+        },
+        {
+          "t": 9386,
+          "gap": 40.80000001192093,
+          "previousRenderMs": 34.30000001192093,
+          "beforeTickMs": 1.5,
+          "tickToDrawMs": 5,
+          "events": [
+            {
+              "kind": "mirror",
+              "ms": 1.2999999523162842
+            }
+          ]
+        },
+        {
+          "t": 10053,
+          "gap": 34.5,
+          "previousRenderMs": 6.699999988079071,
+          "beforeTickMs": 14.899999976158142,
+          "tickToDrawMs": 12.900000035762787,
+          "events": [
+            {
+              "kind": "mirror",
+              "ms": 1.600000023841858
+            }
+          ]
+        },
+        {
+          "t": 10177,
+          "gap": 77.69999998807907,
+          "previousRenderMs": 6.800000011920929,
+          "beforeTickMs": 65.69999998807907,
+          "tickToDrawMs": 5.199999988079071,
+          "events": [
+            {
+              "kind": "mirror",
+              "ms": 1.5
+            }
+          ]
+        }
+      ],
+      "lastTimeMs": 15006,
+      "decor": 394,
+      "ways": 397,
+      "lines": 4,
+      "buffer": [
+        1500,
+        844
+      ],
+      "firstTimeMs": 1,
+      "terrain": true,
+      "ratio": 1.5,
+      "firstMs": 8069,
+      "gapCount": 887,
+      "over25": 17,
+      "fps": 58.70867392527385,
+      "p95": 21.5,
+      "p99": 33.40000003576279,
+      "max": 77.69999998807907,
+      "over50": 1,
+      "programs": 85,
+      "invalidOperations": 0,
+      "errors": []
+    },
+    {
+      "demo": "observer-maffliers",
+      "root": "/perf-out/road-prepare-before/src",
+      "dpr": 2,
+      "width": 1000,
+      "height": 600,
+      "seconds": 15,
+      "startMs": 0,
+      "playButton": true,
+      "surveys": [
+        [
+          "observer-maffliers.decor.json",
+          200
+        ],
+        [
+          "playback.920187135f634e54acaa.json",
+          200
+        ],
+        [
+          "observer-maffliers.railways.json",
+          200
+        ]
+      ],
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+      "shaderAudit": {
+        "nonce": "roadproduction_1798121271085353000",
+        "renamed": 40,
+        "unrenamed": 0
+      },
+      "nativeRoadWarmupDraws": 0,
+      "nativeRoadWarmupLayouts": [],
+      "drawnMs": 4238,
+      "gpuReadyMs": 4250,
+      "readyMs": 4265,
+      "playCallMs": 0.800000011920929,
+      "playToDrawMs": 16.30000001192093,
+      "referencesShown": false,
+      "intervals": [
+        {
+          "startMs": 0,
+          "frames": 356,
+          "maxMs": 34,
+          "over50": 0
+        },
+        {
+          "startMs": 5000,
+          "frames": 272,
+          "maxMs": 45,
+          "over50": 0
+        },
+        {
+          "startMs": 10000,
+          "frames": 260,
+          "maxMs": 40,
+          "over50": 0
+        },
+        {
+          "startMs": 15000,
+          "frames": 1,
+          "maxMs": 9,
+          "over50": 0
+        }
+      ],
+      "slowFrames": [
+        {
+          "t": 4425,
+          "gap": 33.89999997615814,
+          "previousRenderMs": 7.699999988079071,
+          "beforeTickMs": 22.399999976158142,
+          "tickToDrawMs": 3.800000011920929,
+          "events": []
+        },
+        {
+          "t": 4863,
+          "gap": 33.90000003576279,
+          "previousRenderMs": 4.800000011920929,
+          "beforeTickMs": 25.69999998807907,
+          "tickToDrawMs": 3.400000035762787,
+          "events": []
+        },
+        {
+          "t": 5333,
+          "gap": 35.89999997615814,
+          "previousRenderMs": 6.600000023841858,
+          "beforeTickMs": 26,
+          "tickToDrawMs": 3.299999952316284,
+          "events": []
+        },
+        {
+          "t": 5551,
+          "gap": 33.80000001192093,
+          "previousRenderMs": 6.200000047683716,
+          "beforeTickMs": 24.19999998807907,
+          "tickToDrawMs": 3.399999976158142,
+          "events": []
+        },
+        {
+          "t": 5805,
+          "gap": 33.80000001192093,
+          "previousRenderMs": 4.300000011920929,
+          "beforeTickMs": 26.100000023841858,
+          "tickToDrawMs": 3.399999976158142,
+          "events": [
+            {
+              "kind": "copy",
+              "ms": 0,
+              "bytes": 48
+            }
+          ]
+        },
+        {
+          "t": 5874,
+          "gap": 33.799999952316284,
+          "previousRenderMs": 4.699999988079071,
+          "beforeTickMs": 25.599999964237213,
+          "tickToDrawMs": 3.5,
+          "events": []
+        },
+        {
+          "t": 5942,
+          "gap": 41.69999998807907,
+          "previousRenderMs": 6.900000035762787,
+          "beforeTickMs": 22.69999998807907,
+          "tickToDrawMs": 12.099999964237213,
+          "events": []
+        },
+        {
+          "t": 6174,
+          "gap": 39.09999996423721,
+          "previousRenderMs": 4.899999976158142,
+          "beforeTickMs": 25.30000001192093,
+          "tickToDrawMs": 8.899999976158142,
+          "events": []
+        },
+        {
+          "t": 6817,
+          "gap": 33.5,
+          "previousRenderMs": 4.800000011920929,
+          "beforeTickMs": 25.399999976158142,
+          "tickToDrawMs": 3.300000011920929,
+          "events": []
+        },
+        {
+          "t": 6887,
+          "gap": 35.700000047683716,
+          "previousRenderMs": 5.700000047683716,
+          "beforeTickMs": 27,
+          "tickToDrawMs": 3,
+          "events": []
+        },
+        {
+          "t": 7107,
+          "gap": 36,
+          "previousRenderMs": 6.399999976158142,
+          "beforeTickMs": 26.5,
+          "tickToDrawMs": 3.100000023841858,
+          "events": []
+        },
+        {
+          "t": 7268,
+          "gap": 37.19999998807907,
+          "previousRenderMs": 5.5,
+          "beforeTickMs": 22.600000023841858,
+          "tickToDrawMs": 9.099999964237213,
+          "events": []
+        },
+        {
+          "t": 7322,
+          "gap": 34.09999996423721,
+          "previousRenderMs": 6,
+          "beforeTickMs": 25.299999952316284,
+          "tickToDrawMs": 2.800000011920929,
+          "events": [
+            {
+              "kind": "copy",
+              "ms": 0.10000002384185791,
+              "bytes": 48
+            }
+          ]
+        },
+        {
+          "t": 7486,
+          "gap": 40,
+          "previousRenderMs": 4.699999988079071,
+          "beforeTickMs": 25.200000047683716,
+          "tickToDrawMs": 10.099999964237213,
+          "events": []
+        },
+        {
+          "t": 7541,
+          "gap": 34.19999998807907,
+          "previousRenderMs": 6.399999976158142,
+          "beforeTickMs": 24.5,
+          "tickToDrawMs": 3.300000011920929,
+          "events": [
+            {
+              "kind": "copy",
+              "ms": 0.09999996423721313,
+              "bytes": 48
+            }
+          ]
+        },
+        {
+          "t": 7650,
+          "gap": 33.799999952316284,
+          "previousRenderMs": 5.199999988079071,
+          "beforeTickMs": 25.19999998807907,
+          "tickToDrawMs": 3.399999976158142,
+          "events": []
+        },
+        {
+          "t": 7814,
+          "gap": 34.30000001192093,
+          "previousRenderMs": 4.900000035762787,
+          "beforeTickMs": 25.69999998807907,
+          "tickToDrawMs": 3.699999988079071,
+          "events": []
+        },
+        {
+          "t": 7869,
+          "gap": 34.19999998807907,
+          "previousRenderMs": 4.699999988079071,
+          "beforeTickMs": 26.399999976158142,
+          "tickToDrawMs": 3.100000023841858,
+          "events": []
+        },
+        {
+          "t": 7937,
+          "gap": 39.69999998807907,
+          "previousRenderMs": 4.699999988079071,
+          "beforeTickMs": 25.100000023841858,
+          "tickToDrawMs": 9.899999976158142,
+          "events": []
+        },
+        {
+          "t": 7994,
+          "gap": 36.19999998807907,
+          "previousRenderMs": 6.799999952316284,
+          "beforeTickMs": 26.100000023841858,
+          "tickToDrawMs": 3.300000011920929,
+          "events": []
+        },
+        {
+          "t": 8225,
+          "gap": 36.69999998807907,
+          "previousRenderMs": 7,
+          "beforeTickMs": 26.5,
+          "tickToDrawMs": 3.199999988079071,
+          "events": []
+        },
+        {
+          "t": 8607,
+          "gap": 36.69999998807907,
+          "previousRenderMs": 5.699999988079071,
+          "beforeTickMs": 22.69999998807907,
+          "tickToDrawMs": 8.300000011920929,
+          "events": []
+        },
+        {
+          "t": 8662,
+          "gap": 33.69999998807907,
+          "previousRenderMs": 6.199999988079071,
+          "beforeTickMs": 24.400000035762787,
+          "tickToDrawMs": 3.099999964237213,
+          "events": []
+        },
+        {
+          "t": 8826,
+          "gap": 35.40000003576279,
+          "previousRenderMs": 4.5,
+          "beforeTickMs": 22.19999998807907,
+          "tickToDrawMs": 8.700000047683716,
+          "events": []
+        },
+        {
+          "t": 9044,
+          "gap": 41.19999998807907,
+          "previousRenderMs": 4.300000011920929,
+          "beforeTickMs": 27,
+          "tickToDrawMs": 9.899999976158142,
+          "events": []
+        },
+        {
+          "t": 9222,
+          "gap": 34,
+          "previousRenderMs": 4.599999964237213,
+          "beforeTickMs": 26.30000001192093,
+          "tickToDrawMs": 3.100000023841858,
+          "events": []
+        },
+        {
+          "t": 9687,
+          "gap": 33.5,
+          "previousRenderMs": 4.199999988079071,
+          "beforeTickMs": 26.30000001192093,
+          "tickToDrawMs": 3,
+          "events": []
+        },
+        {
+          "t": 9754,
+          "gap": 33.39999997615814,
+          "previousRenderMs": 5.399999976158142,
+          "beforeTickMs": 24.19999998807907,
+          "tickToDrawMs": 3.800000011920929,
+          "events": [
+            {
+              "kind": "copy",
+              "ms": 0.10000002384185791,
+              "bytes": 48
+            }
+          ]
+        },
+        {
+          "t": 9919,
+          "gap": 45,
+          "previousRenderMs": 7.699999988079071,
+          "beforeTickMs": 18.80000001192093,
+          "tickToDrawMs": 18.5,
+          "events": []
+        },
+        {
+          "t": 10219,
+          "gap": 35.40000003576279,
+          "previousRenderMs": 6.400000035762787,
+          "beforeTickMs": 25.69999998807907,
+          "tickToDrawMs": 3.300000011920929,
+          "events": []
+        },
+        {
+          "t": 10793,
+          "gap": 33.5,
+          "previousRenderMs": 4.5,
+          "beforeTickMs": 25.900000035762787,
+          "tickToDrawMs": 3.099999964237213,
+          "events": []
+        },
+        {
+          "t": 11544,
+          "gap": 34,
+          "previousRenderMs": 6,
+          "beforeTickMs": 24.80000001192093,
+          "tickToDrawMs": 3.199999988079071,
+          "events": []
+        },
+        {
+          "t": 11764,
+          "gap": 37.90000003576279,
+          "previousRenderMs": 5.700000047683716,
+          "beforeTickMs": 26.899999976158142,
+          "tickToDrawMs": 5.300000011920929,
+          "events": []
+        },
+        {
+          "t": 12078,
+          "gap": 33.5,
+          "previousRenderMs": 5.5,
+          "beforeTickMs": 24.80000001192093,
+          "tickToDrawMs": 3.199999988079071,
+          "events": []
+        },
+        {
+          "t": 12133,
+          "gap": 39.09999996423721,
+          "previousRenderMs": 5.099999964237213,
+          "beforeTickMs": 25.19999998807907,
+          "tickToDrawMs": 8.800000011920929,
+          "events": []
+        },
+        {
+          "t": 12189,
+          "gap": 35.30000001192093,
+          "previousRenderMs": 5.800000011920929,
+          "beforeTickMs": 26.600000023841858,
+          "tickToDrawMs": 2.899999976158142,
+          "events": []
+        },
+        {
+          "t": 12851,
+          "gap": 38.30000001192093,
+          "previousRenderMs": 6.699999988079071,
+          "beforeTickMs": 28.5,
+          "tickToDrawMs": 3.100000023841858,
+          "events": []
+        },
+        {
+          "t": 12898,
+          "gap": 33.39999997615814,
+          "previousRenderMs": 5.099999964237213,
+          "beforeTickMs": 25,
+          "tickToDrawMs": 3.300000011920929,
+          "events": []
+        },
+        {
+          "t": 13007,
+          "gap": 37.69999998807907,
+          "previousRenderMs": 4.800000011920929,
+          "beforeTickMs": 24.19999998807907,
+          "tickToDrawMs": 8.699999988079071,
+          "events": []
+        },
+        {
+          "t": 13066,
+          "gap": 34.80000001192093,
+          "previousRenderMs": 6.300000011920929,
+          "beforeTickMs": 25.30000001192093,
+          "tickToDrawMs": 3.199999988079071,
+          "events": []
+        },
+        {
+          "t": 13131,
+          "gap": 33.90000003576279,
+          "previousRenderMs": 4.800000011920929,
+          "beforeTickMs": 26,
+          "tickToDrawMs": 3.100000023841858,
+          "events": []
+        },
+        {
+          "t": 13185,
+          "gap": 34.19999998807907,
+          "previousRenderMs": 4.799999952316284,
+          "beforeTickMs": 26.30000001192093,
+          "tickToDrawMs": 3.100000023841858,
+          "events": []
+        },
+        {
+          "t": 13239,
+          "gap": 36.59999996423721,
+          "previousRenderMs": 5,
+          "beforeTickMs": 23.19999998807907,
+          "tickToDrawMs": 8.399999976158142,
+          "events": []
+        },
+        {
+          "t": 13298,
+          "gap": 36.69999998807907,
+          "previousRenderMs": 6,
+          "beforeTickMs": 27.80000001192093,
+          "tickToDrawMs": 2.899999976158142,
+          "events": []
+        },
+        {
+          "t": 13471,
+          "gap": 33.69999998807907,
+          "previousRenderMs": 7,
+          "beforeTickMs": 18.599999964237213,
+          "tickToDrawMs": 8.100000023841858,
+          "events": []
+        },
+        {
+          "t": 13535,
+          "gap": 36.59999996423721,
+          "previousRenderMs": 6.699999988079071,
+          "beforeTickMs": 26.69999998807907,
+          "tickToDrawMs": 3.199999988079071,
+          "events": []
+        },
+        {
+          "t": 13746,
+          "gap": 33.69999998807907,
+          "previousRenderMs": 5.800000011920929,
+          "beforeTickMs": 24.5,
+          "tickToDrawMs": 3.399999976158142,
+          "events": []
+        },
+        {
+          "t": 13965,
+          "gap": 34.60000002384186,
+          "previousRenderMs": 6.100000023841858,
+          "beforeTickMs": 25.30000001192093,
+          "tickToDrawMs": 3.199999988079071,
+          "events": []
+        },
+        {
+          "t": 14176,
+          "gap": 34.59999996423721,
+          "previousRenderMs": 5.599999964237213,
+          "beforeTickMs": 25.80000001192093,
+          "tickToDrawMs": 3.199999988079071,
+          "events": []
+        },
+        {
+          "t": 14415,
+          "gap": 33.80000001192093,
+          "previousRenderMs": 4.5,
+          "beforeTickMs": 25.80000001192093,
+          "tickToDrawMs": 3.5,
+          "events": [
+            {
+              "kind": "copy",
+              "ms": 0.10000002384185791,
+              "bytes": 48
+            }
+          ]
+        },
+        {
+          "t": 14757,
+          "gap": 34,
+          "previousRenderMs": 7.300000011920929,
+          "beforeTickMs": 16.100000023841858,
+          "tickToDrawMs": 10.599999964237213,
+          "events": []
+        },
+        {
+          "t": 14821,
+          "gap": 34.69999998807907,
+          "previousRenderMs": 6.5,
+          "beforeTickMs": 24.899999976158142,
+          "tickToDrawMs": 3.300000011920929,
+          "events": []
+        },
+        {
+          "t": 14989,
+          "gap": 39.69999998807907,
+          "previousRenderMs": 4.600000023841858,
+          "beforeTickMs": 25.5,
+          "tickToDrawMs": 9.599999964237213,
+          "events": []
+        }
+      ],
+      "lastTimeMs": 15002,
+      "decor": 1027,
+      "ways": 245,
+      "lines": 26,
+      "buffer": [
+        1500,
+        844
+      ],
+      "firstTimeMs": 1,
+      "terrain": true,
+      "ratio": 1.5,
+      "firstMs": 5120,
+      "gapCount": 889,
+      "over25": 167,
+      "fps": 48.62653291182569,
+      "p95": 33.69999998807907,
+      "p99": 38.30000001192093,
+      "max": 45,
+      "over50": 0,
+      "programs": 64,
+      "invalidOperations": 0,
+      "errors": []
+    },
+    {
+      "demo": "observer-maffliers",
+      "root": "/src",
+      "dpr": 2,
+      "width": 1000,
+      "height": 600,
+      "seconds": 15,
+      "startMs": 0,
+      "playButton": true,
+      "surveys": [
+        [
+          "observer-maffliers.decor.json",
+          200
+        ],
+        [
+          "playback.920187135f634e54acaa.json",
+          200
+        ],
+        [
+          "observer-maffliers.railways.json",
+          200
+        ]
+      ],
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+      "shaderAudit": {
+        "nonce": "roadproduction_1798121295558368000",
+        "renamed": 40,
+        "unrenamed": 0
+      },
+      "nativeRoadWarmupDraws": 10,
+      "nativeRoadWarmupLayouts": [
+        "position,normal",
+        "position,normal",
+        "position,normal,trackWear",
+        "position,normal,trackWear",
+        "position,normal",
+        "position,normal",
+        "position,normal",
+        "position,normal",
+        "position,normal",
+        "position,normal"
+      ],
+      "drawnMs": 4087,
+      "gpuReadyMs": 4099,
+      "readyMs": 4115,
+      "playCallMs": 0.7999999523162842,
+      "playToDrawMs": 16.899999976158142,
+      "referencesShown": false,
+      "intervals": [
+        {
+          "startMs": 0,
+          "frames": 355,
+          "maxMs": 34,
+          "over50": 0
+        },
+        {
+          "startMs": 5000,
+          "frames": 262,
+          "maxMs": 56,
+          "over50": 1
+        },
+        {
+          "startMs": 10000,
+          "frames": 276,
+          "maxMs": 41,
+          "over50": 0
+        },
+        {
+          "startMs": 15000,
+          "frames": 1,
+          "maxMs": 33,
+          "over50": 0
+        }
+      ],
+      "slowFrames": [
+        {
+          "t": 4561,
+          "gap": 33.39999997615814,
+          "previousRenderMs": 4.699999988079071,
+          "beforeTickMs": 25.30000001192093,
+          "tickToDrawMs": 3.399999976158142,
+          "events": []
+        },
+        {
+          "t": 4861,
+          "gap": 33.89999997615814,
+          "previousRenderMs": 4.299999952316284,
+          "beforeTickMs": 26.400000035762787,
+          "tickToDrawMs": 3.199999988079071,
+          "events": []
+        },
+        {
+          "t": 4971,
+          "gap": 34.39999997615814,
+          "previousRenderMs": 4.399999976158142,
+          "beforeTickMs": 26.69999998807907,
+          "tickToDrawMs": 3.300000011920929,
+          "events": []
+        },
+        {
+          "t": 5039,
+          "gap": 56.299999952316284,
+          "previousRenderMs": 7,
+          "beforeTickMs": 39,
+          "tickToDrawMs": 10.299999952316284,
+          "events": []
+        },
+        {
+          "t": 5330,
+          "gap": 36.80000001192093,
+          "previousRenderMs": 4.899999976158142,
+          "beforeTickMs": 28.5,
+          "tickToDrawMs": 3.400000035762787,
+          "events": []
+        },
+        {
+          "t": 5490,
+          "gap": 35.200000047683716,
+          "previousRenderMs": 5,
+          "beforeTickMs": 21.700000047683716,
+          "tickToDrawMs": 8.5,
+          "events": []
+        },
+        {
+          "t": 5777,
+          "gap": 34.299999952316284,
+          "previousRenderMs": 5.399999976158142,
+          "beforeTickMs": 25.899999976158142,
+          "tickToDrawMs": 3,
+          "events": []
+        },
+        {
+          "t": 6002,
+          "gap": 38.30000001192093,
+          "previousRenderMs": 6.300000011920929,
+          "beforeTickMs": 28.69999998807907,
+          "tickToDrawMs": 3.300000011920929,
+          "events": []
+        },
+        {
+          "t": 6366,
+          "gap": 33.5,
+          "previousRenderMs": 7,
+          "beforeTickMs": 15.899999976158142,
+          "tickToDrawMs": 10.600000023841858,
+          "events": []
+        },
+        {
+          "t": 6436,
+          "gap": 37.19999998807907,
+          "previousRenderMs": 5.800000011920929,
+          "beforeTickMs": 27.899999976158142,
+          "tickToDrawMs": 3.5,
+          "events": []
+        },
+        {
+          "t": 7299,
+          "gap": 34,
+          "previousRenderMs": 5.5,
+          "beforeTickMs": 25.399999976158142,
+          "tickToDrawMs": 3.100000023841858,
+          "events": []
+        },
+        {
+          "t": 7362,
+          "gap": 34.200000047683716,
+          "previousRenderMs": 4.200000047683716,
+          "beforeTickMs": 26.799999952316284,
+          "tickToDrawMs": 3.200000047683716,
+          "events": []
+        },
+        {
+          "t": 7471,
+          "gap": 37.39999997615814,
+          "previousRenderMs": 5,
+          "beforeTickMs": 24,
+          "tickToDrawMs": 8.399999976158142,
+          "events": []
+        },
+        {
+          "t": 7529,
+          "gap": 35.39999997615814,
+          "previousRenderMs": 6.199999988079071,
+          "beforeTickMs": 26.399999976158142,
+          "tickToDrawMs": 2.800000011920929,
+          "events": []
+        },
+        {
+          "t": 7753,
+          "gap": 36.69999998807907,
+          "previousRenderMs": 5.800000011920929,
+          "beforeTickMs": 28,
+          "tickToDrawMs": 2.899999976158142,
+          "events": []
+        },
+        {
+          "t": 7923,
+          "gap": 35.19999998807907,
+          "previousRenderMs": 4.5,
+          "beforeTickMs": 22.399999976158142,
+          "tickToDrawMs": 8.300000011920929,
+          "events": []
+        },
+        {
+          "t": 8373,
+          "gap": 34.69999998807907,
+          "previousRenderMs": 5.099999964237213,
+          "beforeTickMs": 20.69999998807907,
+          "tickToDrawMs": 8.900000035762787,
+          "events": []
+        },
+        {
+          "t": 8496,
+          "gap": 33.700000047683716,
+          "previousRenderMs": 4.400000035762787,
+          "beforeTickMs": 26.399999976158142,
+          "tickToDrawMs": 2.900000035762787,
+          "events": []
+        },
+        {
+          "t": 8688,
+          "gap": 34.5,
+          "previousRenderMs": 4.5,
+          "beforeTickMs": 26.69999998807907,
+          "tickToDrawMs": 3.300000011920929,
+          "events": [
+            {
+              "kind": "copy",
+              "ms": 0,
+              "bytes": 48
+            }
+          ]
+        },
+        {
+          "t": 8743,
+          "gap": 34,
+          "previousRenderMs": 4.100000023841858,
+          "beforeTickMs": 27,
+          "tickToDrawMs": 2.899999976158142,
+          "events": []
+        },
+        {
+          "t": 8797,
+          "gap": 34.5,
+          "previousRenderMs": 4.300000011920929,
+          "beforeTickMs": 27.099999964237213,
+          "tickToDrawMs": 3.100000023841858,
+          "events": []
+        },
+        {
+          "t": 8852,
+          "gap": 34.19999998807907,
+          "previousRenderMs": 4.100000023841858,
+          "beforeTickMs": 27,
+          "tickToDrawMs": 3.099999964237213,
+          "events": []
+        },
+        {
+          "t": 9139,
+          "gap": 33.700000047683716,
+          "previousRenderMs": 5.100000023841858,
+          "beforeTickMs": 25.19999998807907,
+          "tickToDrawMs": 3.400000035762787,
+          "events": []
+        },
+        {
+          "t": 9261,
+          "gap": 37.90000003576279,
+          "previousRenderMs": 4.5,
+          "beforeTickMs": 24.600000023841858,
+          "tickToDrawMs": 8.800000011920929,
+          "events": []
+        },
+        {
+          "t": 9319,
+          "gap": 36.19999998807907,
+          "previousRenderMs": 6,
+          "beforeTickMs": 27,
+          "tickToDrawMs": 3.199999988079071,
+          "events": []
+        },
+        {
+          "t": 9549,
+          "gap": 33.5,
+          "previousRenderMs": 3.900000035762787,
+          "beforeTickMs": 26.599999964237213,
+          "tickToDrawMs": 3,
+          "events": []
+        },
+        {
+          "t": 9699,
+          "gap": 39,
+          "previousRenderMs": 4.5,
+          "beforeTickMs": 24.19999998807907,
+          "tickToDrawMs": 10.300000011920929,
+          "events": []
+        },
+        {
+          "t": 9917,
+          "gap": 39.19999998807907,
+          "previousRenderMs": 4,
+          "beforeTickMs": 26,
+          "tickToDrawMs": 9.199999988079071,
+          "events": []
+        },
+        {
+          "t": 10765,
+          "gap": 33.39999997615814,
+          "previousRenderMs": 4.100000023841858,
+          "beforeTickMs": 26.399999976158142,
+          "tickToDrawMs": 2.899999976158142,
+          "events": []
+        },
+        {
+          "t": 11052,
+          "gap": 33.40000003576279,
+          "previousRenderMs": 5,
+          "beforeTickMs": 25.200000047683716,
+          "tickToDrawMs": 3.199999988079071,
+          "events": []
+        },
+        {
+          "t": 11448,
+          "gap": 40.10000002384186,
+          "previousRenderMs": 5,
+          "beforeTickMs": 24.900000035762787,
+          "tickToDrawMs": 10.199999988079071,
+          "events": []
+        },
+        {
+          "t": 11505,
+          "gap": 36.69999998807907,
+          "previousRenderMs": 6.699999988079071,
+          "beforeTickMs": 26.69999998807907,
+          "tickToDrawMs": 3.300000011920929,
+          "events": []
+        },
+        {
+          "t": 11885,
+          "gap": 35.5,
+          "previousRenderMs": 4,
+          "beforeTickMs": 23.80000001192093,
+          "tickToDrawMs": 7.699999988079071,
+          "events": []
+        },
+        {
+          "t": 12117,
+          "gap": 40.5,
+          "previousRenderMs": 4.299999952316284,
+          "beforeTickMs": 26.600000023841858,
+          "tickToDrawMs": 9.600000023841858,
+          "events": []
+        },
+        {
+          "t": 12282,
+          "gap": 33.89999997615814,
+          "previousRenderMs": 4.399999976158142,
+          "beforeTickMs": 26.399999976158142,
+          "tickToDrawMs": 3.100000023841858,
+          "events": []
+        },
+        {
+          "t": 12747,
+          "gap": 33.90000003576279,
+          "previousRenderMs": 4.699999988079071,
+          "beforeTickMs": 26.200000047683716,
+          "tickToDrawMs": 3,
+          "events": []
+        },
+        {
+          "t": 13225,
+          "gap": 39.30000001192093,
+          "previousRenderMs": 4.099999964237213,
+          "beforeTickMs": 27.100000023841858,
+          "tickToDrawMs": 8.100000023841858,
+          "events": []
+        },
+        {
+          "t": 13280,
+          "gap": 33.89999997615814,
+          "previousRenderMs": 3.899999976158142,
+          "beforeTickMs": 27.200000047683716,
+          "tickToDrawMs": 2.799999952316284,
+          "events": [
+            {
+              "kind": "copy",
+              "ms": 0,
+              "bytes": 48
+            }
+          ]
+        },
+        {
+          "t": 13334,
+          "gap": 33.60000002384186,
+          "previousRenderMs": 4.300000011920929,
+          "beforeTickMs": 26.30000001192093,
+          "tickToDrawMs": 3,
+          "events": []
+        },
+        {
+          "t": 13403,
+          "gap": 34,
+          "previousRenderMs": 4.300000011920929,
+          "beforeTickMs": 26.69999998807907,
+          "tickToDrawMs": 3,
+          "events": []
+        },
+        {
+          "t": 13867,
+          "gap": 33.60000002384186,
+          "previousRenderMs": 5.199999988079071,
+          "beforeTickMs": 25.400000035762787,
+          "tickToDrawMs": 3,
+          "events": []
+        },
+        {
+          "t": 14100,
+          "gap": 39.60000002384186,
+          "previousRenderMs": 4.100000023841858,
+          "beforeTickMs": 26.899999976158142,
+          "tickToDrawMs": 8.600000023841858,
+          "events": []
+        },
+        {
+          "t": 14154,
+          "gap": 34,
+          "previousRenderMs": 5.099999964237213,
+          "beforeTickMs": 25.600000023841858,
+          "tickToDrawMs": 3.300000011920929,
+          "events": []
+        },
+        {
+          "t": 14318,
+          "gap": 35,
+          "previousRenderMs": 4.5,
+          "beforeTickMs": 22.200000047683716,
+          "tickToDrawMs": 8.299999952316284,
+          "events": []
+        },
+        {
+          "t": 14378,
+          "gap": 35,
+          "previousRenderMs": 5.600000023841858,
+          "beforeTickMs": 26.399999976158142,
+          "tickToDrawMs": 3,
+          "events": []
+        },
+        {
+          "t": 14441,
+          "gap": 33.5,
+          "previousRenderMs": 4.600000023841858,
+          "beforeTickMs": 25.69999998807907,
+          "tickToDrawMs": 3.199999988079071,
+          "events": []
+        },
+        {
+          "t": 14496,
+          "gap": 34.39999997615814,
+          "previousRenderMs": 8.099999964237213,
+          "beforeTickMs": 21.69999998807907,
+          "tickToDrawMs": 4.600000023841858,
+          "events": []
+        }
+      ],
+      "lastTimeMs": 15015,
+      "decor": 1027,
+      "ways": 245,
+      "lines": 26,
+      "buffer": [
+        1500,
+        844
+      ],
+      "firstTimeMs": 1,
+      "terrain": true,
+      "ratio": 1.5,
+      "firstMs": 4971,
+      "gapCount": 894,
+      "over25": 188,
+      "fps": 48.86127006512554,
+      "p95": 33.40000003576279,
+      "p99": 37.90000003576279,
+      "max": 56.299999952316284,
+      "over50": 1,
+      "programs": 64,
+      "invalidOperations": 0,
+      "errors": []
+    },
+    {
+      "demo": "observer-maffliers",
+      "root": "/src",
+      "dpr": 2,
+      "width": 1000,
+      "height": 600,
+      "seconds": 15,
+      "startMs": 0,
+      "playButton": true,
+      "surveys": [
+        [
+          "observer-maffliers.decor.json",
+          200
+        ],
+        [
+          "playback.920187135f634e54acaa.json",
+          200
+        ],
+        [
+          "observer-maffliers.railways.json",
+          200
+        ]
+      ],
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+      "shaderAudit": {
+        "nonce": "roadproduction_1798121319880578000",
+        "renamed": 40,
+        "unrenamed": 0
+      },
+      "nativeRoadWarmupDraws": 10,
+      "nativeRoadWarmupLayouts": [
+        "position,normal",
+        "position,normal",
+        "position,normal,trackWear",
+        "position,normal,trackWear",
+        "position,normal",
+        "position,normal",
+        "position,normal",
+        "position,normal",
+        "position,normal",
+        "position,normal"
+      ],
+      "drawnMs": 4092,
+      "gpuReadyMs": 4116,
+      "readyMs": 4118,
+      "playCallMs": 0.5999999642372131,
+      "playToDrawMs": 14.5,
+      "referencesShown": false,
+      "intervals": [
+        {
+          "startMs": 0,
+          "frames": 353,
+          "maxMs": 36,
+          "over50": 0
+        },
+        {
+          "startMs": 5000,
+          "frames": 275,
+          "maxMs": 49,
+          "over50": 0
+        },
+        {
+          "startMs": 10000,
+          "frames": 281,
+          "maxMs": 41,
+          "over50": 0
+        },
+        {
+          "startMs": 15000,
+          "frames": 1,
+          "maxMs": 17,
+          "over50": 0
+        }
+      ],
+      "slowFrames": [
+        {
+          "t": 4663,
+          "gap": 36.30000001192093,
+          "previousRenderMs": 6.899999976158142,
+          "beforeTickMs": 25.69999998807907,
+          "tickToDrawMs": 3.700000047683716,
+          "events": []
+        },
+        {
+          "t": 5243,
+          "gap": 33.80000001192093,
+          "previousRenderMs": 4.300000011920929,
+          "beforeTickMs": 26.19999998807907,
+          "tickToDrawMs": 3.300000011920929,
+          "events": []
+        },
+        {
+          "t": 5435,
+          "gap": 33.39999997615814,
+          "previousRenderMs": 6.600000023841858,
+          "beforeTickMs": 23.19999998807907,
+          "tickToDrawMs": 3.599999964237213,
+          "events": []
+        },
+        {
+          "t": 6201,
+          "gap": 33.5,
+          "previousRenderMs": 6,
+          "beforeTickMs": 24.100000023841858,
+          "tickToDrawMs": 3.399999976158142,
+          "events": []
+        },
+        {
+          "t": 6337,
+          "gap": 33.39999997615814,
+          "previousRenderMs": 6.099999964237213,
+          "beforeTickMs": 23.900000035762787,
+          "tickToDrawMs": 3.399999976158142,
+          "events": []
+        },
+        {
+          "t": 6678,
+          "gap": 33.69999998807907,
+          "previousRenderMs": 4.800000011920929,
+          "beforeTickMs": 26.100000023841858,
+          "tickToDrawMs": 2.799999952316284,
+          "events": []
+        },
+        {
+          "t": 6733,
+          "gap": 34.30000001192093,
+          "previousRenderMs": 4.600000023841858,
+          "beforeTickMs": 26.399999976158142,
+          "tickToDrawMs": 3.300000011920929,
+          "events": []
+        },
+        {
+          "t": 6801,
+          "gap": 39.10000002384186,
+          "previousRenderMs": 4.700000047683716,
+          "beforeTickMs": 24.899999976158142,
+          "tickToDrawMs": 9.5,
+          "events": []
+        },
+        {
+          "t": 6863,
+          "gap": 36.40000003576279,
+          "previousRenderMs": 6.5,
+          "beforeTickMs": 26.80000001192093,
+          "tickToDrawMs": 3.100000023841858,
+          "events": []
+        },
+        {
+          "t": 6924,
+          "gap": 34.09999996423721,
+          "previousRenderMs": 6.199999988079071,
+          "beforeTickMs": 24.5,
+          "tickToDrawMs": 3.399999976158142,
+          "events": []
+        },
+        {
+          "t": 7034,
+          "gap": 38.60000002384186,
+          "previousRenderMs": 4.5,
+          "beforeTickMs": 24.80000001192093,
+          "tickToDrawMs": 9.300000011920929,
+          "events": []
+        },
+        {
+          "t": 7091,
+          "gap": 37.39999997615814,
+          "previousRenderMs": 7.399999976158142,
+          "beforeTickMs": 26.600000023841858,
+          "tickToDrawMs": 3.399999976158142,
+          "events": []
+        },
+        {
+          "t": 7485,
+          "gap": 35.30000001192093,
+          "previousRenderMs": 5.300000011920929,
+          "beforeTickMs": 21.5,
+          "tickToDrawMs": 8.5,
+          "events": []
+        },
+        {
+          "t": 7766,
+          "gap": 35.60000002384186,
+          "previousRenderMs": 5.700000047683716,
+          "beforeTickMs": 27,
+          "tickToDrawMs": 2.899999976158142,
+          "events": []
+        },
+        {
+          "t": 7881,
+          "gap": 33.80000001192093,
+          "previousRenderMs": 4.300000011920929,
+          "beforeTickMs": 26.69999998807907,
+          "tickToDrawMs": 2.800000011920929,
+          "events": []
+        },
+        {
+          "t": 8181,
+          "gap": 33.69999998807907,
+          "previousRenderMs": 4.400000035762787,
+          "beforeTickMs": 26.19999998807907,
+          "tickToDrawMs": 3.099999964237213,
+          "events": []
+        },
+        {
+          "t": 8373,
+          "gap": 39.80000001192093,
+          "previousRenderMs": 4,
+          "beforeTickMs": 26.900000035762787,
+          "tickToDrawMs": 8.899999976158142,
+          "events": []
+        },
+        {
+          "t": 8427,
+          "gap": 33.40000003576279,
+          "previousRenderMs": 4.400000035762787,
+          "beforeTickMs": 26.19999998807907,
+          "tickToDrawMs": 2.800000011920929,
+          "events": [
+            {
+              "kind": "copy",
+              "ms": 0.19999998807907104,
+              "bytes": 48
+            }
+          ]
+        },
+        {
+          "t": 8482,
+          "gap": 34.09999996423721,
+          "previousRenderMs": 4.399999976158142,
+          "beforeTickMs": 26.30000001192093,
+          "tickToDrawMs": 3.399999976158142,
+          "events": []
+        },
+        {
+          "t": 8564,
+          "gap": 49.39999997615814,
+          "previousRenderMs": 3.899999976158142,
+          "beforeTickMs": 42.60000002384186,
+          "tickToDrawMs": 2.899999976158142,
+          "events": []
+        },
+        {
+          "t": 8660,
+          "gap": 33.5,
+          "previousRenderMs": 4.300000011920929,
+          "beforeTickMs": 26.30000001192093,
+          "tickToDrawMs": 2.899999976158142,
+          "events": []
+        },
+        {
+          "t": 8797,
+          "gap": 33.69999998807907,
+          "previousRenderMs": 4.699999988079071,
+          "beforeTickMs": 25.899999976158142,
+          "tickToDrawMs": 3.100000023841858,
+          "events": []
+        },
+        {
+          "t": 8865,
+          "gap": 34,
+          "previousRenderMs": 4.399999976158142,
+          "beforeTickMs": 26.5,
+          "tickToDrawMs": 3.100000023841858,
+          "events": [
+            {
+              "kind": "copy",
+              "ms": 0,
+              "bytes": 48
+            }
+          ]
+        },
+        {
+          "t": 8920,
+          "gap": 34.90000003576279,
+          "previousRenderMs": 4.5,
+          "beforeTickMs": 25.5,
+          "tickToDrawMs": 4.900000035762787,
+          "events": []
+        },
+        {
+          "t": 9070,
+          "gap": 33.69999998807907,
+          "previousRenderMs": 4,
+          "beforeTickMs": 26.900000035762787,
+          "tickToDrawMs": 2.799999952316284,
+          "events": []
+        },
+        {
+          "t": 9234,
+          "gap": 33.39999997615814,
+          "previousRenderMs": 4.300000011920929,
+          "beforeTickMs": 26.19999998807907,
+          "tickToDrawMs": 2.899999976158142,
+          "events": []
+        },
+        {
+          "t": 9303,
+          "gap": 34.10000002384186,
+          "previousRenderMs": 6.5,
+          "beforeTickMs": 24.900000035762787,
+          "tickToDrawMs": 2.699999988079071,
+          "events": []
+        },
+        {
+          "t": 9999,
+          "gap": 33.700000047683716,
+          "previousRenderMs": 4.100000023841858,
+          "beforeTickMs": 26.5,
+          "tickToDrawMs": 3.100000023841858,
+          "events": [
+            {
+              "kind": "copy",
+              "ms": 0,
+              "bytes": 48
+            }
+          ]
+        },
+        {
+          "t": 10068,
+          "gap": 34,
+          "previousRenderMs": 4,
+          "beforeTickMs": 26.799999952316284,
+          "tickToDrawMs": 3.200000047683716,
+          "events": []
+        },
+        {
+          "t": 10136,
+          "gap": 39.80000001192093,
+          "previousRenderMs": 4.5,
+          "beforeTickMs": 25.400000035762787,
+          "tickToDrawMs": 9.899999976158142,
+          "events": []
+        },
+        {
+          "t": 10354,
+          "gap": 36.39999997615814,
+          "previousRenderMs": 4.5,
+          "beforeTickMs": 21.399999976158142,
+          "tickToDrawMs": 10.5,
+          "events": []
+        },
+        {
+          "t": 10411,
+          "gap": 35,
+          "previousRenderMs": 5.699999988079071,
+          "beforeTickMs": 26.30000001192093,
+          "tickToDrawMs": 3,
+          "events": []
+        },
+        {
+          "t": 10586,
+          "gap": 38.19999998807907,
+          "previousRenderMs": 4,
+          "beforeTickMs": 25.5,
+          "tickToDrawMs": 8.699999988079071,
+          "events": []
+        },
+        {
+          "t": 10641,
+          "gap": 33.80000001192093,
+          "previousRenderMs": 4.200000047683716,
+          "beforeTickMs": 26.19999998807907,
+          "tickToDrawMs": 3.399999976158142,
+          "events": [
+            {
+              "kind": "copy",
+              "ms": 0,
+              "bytes": 48
+            }
+          ]
+        },
+        {
+          "t": 10819,
+          "gap": 37.80000001192093,
+          "previousRenderMs": 4.300000011920929,
+          "beforeTickMs": 25.30000001192093,
+          "tickToDrawMs": 8.199999988079071,
+          "events": []
+        },
+        {
+          "t": 10875,
+          "gap": 34.80000001192093,
+          "previousRenderMs": 5.199999988079071,
+          "beforeTickMs": 26.5,
+          "tickToDrawMs": 3.100000023841858,
+          "events": []
+        },
+        {
+          "t": 11037,
+          "gap": 36,
+          "previousRenderMs": 4.299999952316284,
+          "beforeTickMs": 23.600000023841858,
+          "tickToDrawMs": 8.100000023841858,
+          "events": []
+        },
+        {
+          "t": 11270,
+          "gap": 39.19999998807907,
+          "previousRenderMs": 4.100000023841858,
+          "beforeTickMs": 26.399999976158142,
+          "tickToDrawMs": 8.699999988079071,
+          "events": []
+        },
+        {
+          "t": 11489,
+          "gap": 40.69999998807907,
+          "previousRenderMs": 4.5,
+          "beforeTickMs": 26.799999952316284,
+          "tickToDrawMs": 9.400000035762787,
+          "events": []
+        },
+        {
+          "t": 11543,
+          "gap": 33.69999998807907,
+          "previousRenderMs": 4.299999952316284,
+          "beforeTickMs": 26.400000035762787,
+          "tickToDrawMs": 3,
+          "events": [
+            {
+              "kind": "copy",
+              "ms": 0,
+              "bytes": 48
+            }
+          ]
+        },
+        {
+          "t": 11667,
+          "gap": 33.5,
+          "previousRenderMs": 4,
+          "beforeTickMs": 26.099999964237213,
+          "tickToDrawMs": 3.400000035762787,
+          "events": []
+        },
+        {
+          "t": 11749,
+          "gap": 34.89999997615814,
+          "previousRenderMs": 4.099999964237213,
+          "beforeTickMs": 26.100000023841858,
+          "tickToDrawMs": 4.699999988079071,
+          "events": []
+        },
+        {
+          "t": 11913,
+          "gap": 34,
+          "previousRenderMs": 4.199999988079071,
+          "beforeTickMs": 26.900000035762787,
+          "tickToDrawMs": 2.899999976158142,
+          "events": []
+        },
+        {
+          "t": 12145,
+          "gap": 39.60000002384186,
+          "previousRenderMs": 5.399999976158142,
+          "beforeTickMs": 24.700000047683716,
+          "tickToDrawMs": 9.5,
+          "events": []
+        },
+        {
+          "t": 12639,
+          "gap": 35,
+          "previousRenderMs": 6.300000011920929,
+          "beforeTickMs": 25.80000001192093,
+          "tickToDrawMs": 2.899999976158142,
+          "events": []
+        },
+        {
+          "t": 12814,
+          "gap": 36.90000003576279,
+          "previousRenderMs": 4.600000023841858,
+          "beforeTickMs": 24.69999998807907,
+          "tickToDrawMs": 7.600000023841858,
+          "events": []
+        },
+        {
+          "t": 12869,
+          "gap": 33.799999952316284,
+          "previousRenderMs": 5.799999952316284,
+          "beforeTickMs": 25,
+          "tickToDrawMs": 3,
+          "events": [
+            {
+              "kind": "copy",
+              "ms": 0,
+              "bytes": 48
+            }
+          ]
+        },
+        {
+          "t": 13047,
+          "gap": 38.69999998807907,
+          "previousRenderMs": 4,
+          "beforeTickMs": 26.399999976158142,
+          "tickToDrawMs": 8.300000011920929,
+          "events": []
+        },
+        {
+          "t": 13170,
+          "gap": 33.59999996423721,
+          "previousRenderMs": 4.5,
+          "beforeTickMs": 26.099999964237213,
+          "tickToDrawMs": 3,
+          "events": []
+        },
+        {
+          "t": 13320,
+          "gap": 33.799999952316284,
+          "previousRenderMs": 4.399999976158142,
+          "beforeTickMs": 26.399999976158142,
+          "tickToDrawMs": 3,
+          "events": [
+            {
+              "kind": "copy",
+              "ms": 0,
+              "bytes": 48
+            }
+          ]
+        },
+        {
+          "t": 13497,
+          "gap": 38.5,
+          "previousRenderMs": 4.5,
+          "beforeTickMs": 25.099999964237213,
+          "tickToDrawMs": 8.900000035762787,
+          "events": []
+        },
+        {
+          "t": 13621,
+          "gap": 33.5,
+          "previousRenderMs": 4.200000047683716,
+          "beforeTickMs": 26.5,
+          "tickToDrawMs": 2.799999952316284,
+          "events": []
+        },
+        {
+          "t": 13894,
+          "gap": 33.80000001192093,
+          "previousRenderMs": 3.900000035762787,
+          "beforeTickMs": 26.899999976158142,
+          "tickToDrawMs": 3,
+          "events": []
+        },
+        {
+          "t": 13976,
+          "gap": 33.5,
+          "previousRenderMs": 4.099999964237213,
+          "beforeTickMs": 26.30000001192093,
+          "tickToDrawMs": 3.100000023841858,
+          "events": []
+        },
+        {
+          "t": 14168,
+          "gap": 40.30000001192093,
+          "previousRenderMs": 4,
+          "beforeTickMs": 27.100000023841858,
+          "tickToDrawMs": 9.199999988079071,
+          "events": []
+        },
+        {
+          "t": 14345,
+          "gap": 33.80000001192093,
+          "previousRenderMs": 4.100000023841858,
+          "beforeTickMs": 26.899999976158142,
+          "tickToDrawMs": 2.800000011920929,
+          "events": []
+        },
+        {
+          "t": 14577,
+          "gap": 33.89999997615814,
+          "previousRenderMs": 4.199999988079071,
+          "beforeTickMs": 26.19999998807907,
+          "tickToDrawMs": 3.5,
+          "events": []
+        }
+      ],
+      "lastTimeMs": 15001,
+      "decor": 1027,
+      "ways": 245,
+      "lines": 26,
+      "buffer": [
+        1500,
+        844
+      ],
+      "firstTimeMs": 1,
+      "terrain": true,
+      "ratio": 1.5,
+      "firstMs": 4951,
+      "gapCount": 910,
+      "over25": 165,
+      "fps": 49.773557660882,
+      "p95": 33.69999998807907,
+      "p99": 38.60000002384186,
+      "max": 49.39999997615814,
+      "over50": 0,
+      "programs": 64,
+      "invalidOperations": 0,
+      "errors": []
+    },
+    {
+      "demo": "observer-maffliers",
+      "root": "/perf-out/road-prepare-before/src",
+      "dpr": 2,
+      "width": 1000,
+      "height": 600,
+      "seconds": 15,
+      "startMs": 0,
+      "playButton": true,
+      "surveys": [
+        [
+          "observer-maffliers.decor.json",
+          200
+        ],
+        [
+          "playback.920187135f634e54acaa.json",
+          200
+        ],
+        [
+          "observer-maffliers.railways.json",
+          200
+        ]
+      ],
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+      "shaderAudit": {
+        "nonce": "roadproduction_1798121344107106000",
+        "renamed": 40,
+        "unrenamed": 0
+      },
+      "nativeRoadWarmupDraws": 0,
+      "nativeRoadWarmupLayouts": [],
+      "drawnMs": 4208,
+      "gpuReadyMs": 4255,
+      "readyMs": 4256,
+      "playCallMs": 0.6000000238418579,
+      "playToDrawMs": 15.300000011920929,
+      "referencesShown": false,
+      "intervals": [
+        {
+          "startMs": 0,
+          "frames": 354,
+          "maxMs": 42,
+          "over50": 0
+        },
+        {
+          "startMs": 5000,
+          "frames": 279,
+          "maxMs": 54,
+          "over50": 1
+        },
+        {
+          "startMs": 10000,
+          "frames": 277,
+          "maxMs": 46,
+          "over50": 0
+        },
+        {
+          "startMs": 15000,
+          "frames": 1,
+          "maxMs": 16,
+          "over50": 0
+        }
+      ],
+      "slowFrames": [
+        {
+          "t": 4428,
+          "gap": 33.69999998807907,
+          "previousRenderMs": 7.400000035762787,
+          "beforeTickMs": 22.299999952316284,
+          "tickToDrawMs": 4,
+          "events": []
+        },
+        {
+          "t": 4605,
+          "gap": 41.69999998807907,
+          "previousRenderMs": 5.5,
+          "beforeTickMs": 25.19999998807907,
+          "tickToDrawMs": 11,
+          "events": []
+        },
+        {
+          "t": 4770,
+          "gap": 33.69999998807907,
+          "previousRenderMs": 5.5,
+          "beforeTickMs": 24.900000035762787,
+          "tickToDrawMs": 3.299999952316284,
+          "events": []
+        },
+        {
+          "t": 4838,
+          "gap": 40.5,
+          "previousRenderMs": 4.399999976158142,
+          "beforeTickMs": 26,
+          "tickToDrawMs": 10.100000023841858,
+          "events": []
+        },
+        {
+          "t": 5001,
+          "gap": 33.39999997615814,
+          "previousRenderMs": 5,
+          "beforeTickMs": 24.899999976158142,
+          "tickToDrawMs": 3.5,
+          "events": []
+        },
+        {
+          "t": 5070,
+          "gap": 39.5,
+          "previousRenderMs": 4.700000047683716,
+          "beforeTickMs": 25.599999964237213,
+          "tickToDrawMs": 9.199999988079071,
+          "events": []
+        },
+        {
+          "t": 5234,
+          "gap": 33.799999952316284,
+          "previousRenderMs": 5.299999952316284,
+          "beforeTickMs": 25.900000035762787,
+          "tickToDrawMs": 2.599999964237213,
+          "events": []
+        },
+        {
+          "t": 5480,
+          "gap": 33.60000002384186,
+          "previousRenderMs": 5,
+          "beforeTickMs": 26,
+          "tickToDrawMs": 2.600000023841858,
+          "events": []
+        },
+        {
+          "t": 5726,
+          "gap": 34.39999997615814,
+          "previousRenderMs": 5,
+          "beforeTickMs": 21.19999998807907,
+          "tickToDrawMs": 8.199999988079071,
+          "events": []
+        },
+        {
+          "t": 5944,
+          "gap": 35.799999952316284,
+          "previousRenderMs": 4.899999976158142,
+          "beforeTickMs": 22.30000001192093,
+          "tickToDrawMs": 8.599999964237213,
+          "events": []
+        },
+        {
+          "t": 6177,
+          "gap": 36.80000001192093,
+          "previousRenderMs": 4.699999988079071,
+          "beforeTickMs": 24,
+          "tickToDrawMs": 8.100000023841858,
+          "events": []
+        },
+        {
+          "t": 6409,
+          "gap": 38.80000001192093,
+          "previousRenderMs": 4.400000035762787,
+          "beforeTickMs": 26.099999964237213,
+          "tickToDrawMs": 8.300000011920929,
+          "events": []
+        },
+        {
+          "t": 6627,
+          "gap": 38.30000001192093,
+          "previousRenderMs": 5.100000023841858,
+          "beforeTickMs": 24.30000001192093,
+          "tickToDrawMs": 8.899999976158142,
+          "events": []
+        },
+        {
+          "t": 6806,
+          "gap": 33.39999997615814,
+          "previousRenderMs": 6.099999964237213,
+          "beforeTickMs": 24.100000023841858,
+          "tickToDrawMs": 3.199999988079071,
+          "events": []
+        },
+        {
+          "t": 6860,
+          "gap": 39.80000001192093,
+          "previousRenderMs": 4.300000011920929,
+          "beforeTickMs": 26.600000023841858,
+          "tickToDrawMs": 8.899999976158142,
+          "events": []
+        },
+        {
+          "t": 7078,
+          "gap": 36.39999997615814,
+          "previousRenderMs": 4.5,
+          "beforeTickMs": 22.80000001192093,
+          "tickToDrawMs": 9.099999964237213,
+          "events": []
+        },
+        {
+          "t": 7133,
+          "gap": 33.89999997615814,
+          "previousRenderMs": 5.699999988079071,
+          "beforeTickMs": 25,
+          "tickToDrawMs": 3.199999988079071,
+          "events": []
+        },
+        {
+          "t": 7298,
+          "gap": 34.80000001192093,
+          "previousRenderMs": 4.300000011920929,
+          "beforeTickMs": 22.100000023841858,
+          "tickToDrawMs": 8.399999976158142,
+          "events": []
+        },
+        {
+          "t": 7516,
+          "gap": 39.10000002384186,
+          "previousRenderMs": 5.600000023841858,
+          "beforeTickMs": 24.19999998807907,
+          "tickToDrawMs": 9.300000011920929,
+          "events": []
+        },
+        {
+          "t": 7735,
+          "gap": 33.89999997615814,
+          "previousRenderMs": 4.800000011920929,
+          "beforeTickMs": 21.399999976158142,
+          "tickToDrawMs": 7.699999988079071,
+          "events": []
+        },
+        {
+          "t": 7967,
+          "gap": 39.30000001192093,
+          "previousRenderMs": 4.900000035762787,
+          "beforeTickMs": 25.5,
+          "tickToDrawMs": 8.899999976158142,
+          "events": []
+        },
+        {
+          "t": 8185,
+          "gap": 40.19999998807907,
+          "previousRenderMs": 4.800000011920929,
+          "beforeTickMs": 25.19999998807907,
+          "tickToDrawMs": 10.199999988079071,
+          "events": []
+        },
+        {
+          "t": 8418,
+          "gap": 38.39999997615814,
+          "previousRenderMs": 4.299999952316284,
+          "beforeTickMs": 25.5,
+          "tickToDrawMs": 8.600000023841858,
+          "events": []
+        },
+        {
+          "t": 8486,
+          "gap": 33.59999996423721,
+          "previousRenderMs": 4.800000011920929,
+          "beforeTickMs": 25.799999952316284,
+          "tickToDrawMs": 3,
+          "events": [
+            {
+              "kind": "copy",
+              "ms": 0,
+              "bytes": 48
+            }
+          ]
+        },
+        {
+          "t": 8623,
+          "gap": 33.59999996423721,
+          "previousRenderMs": 4.5,
+          "beforeTickMs": 25.899999976158142,
+          "tickToDrawMs": 3.199999988079071,
+          "events": []
+        },
+        {
+          "t": 8692,
+          "gap": 33.5,
+          "previousRenderMs": 4.599999964237213,
+          "beforeTickMs": 26,
+          "tickToDrawMs": 2.900000035762787,
+          "events": [
+            {
+              "kind": "copy",
+              "ms": 0.10000002384185791,
+              "bytes": 48
+            }
+          ]
+        },
+        {
+          "t": 9115,
+          "gap": 33.60000002384186,
+          "previousRenderMs": 4.5,
+          "beforeTickMs": 26.200000047683716,
+          "tickToDrawMs": 2.899999976158142,
+          "events": []
+        },
+        {
+          "t": 9224,
+          "gap": 33.40000003576279,
+          "previousRenderMs": 5,
+          "beforeTickMs": 25.400000035762787,
+          "tickToDrawMs": 3,
+          "events": []
+        },
+        {
+          "t": 9293,
+          "gap": 54,
+          "previousRenderMs": 6.199999988079071,
+          "beforeTickMs": 39.69999998807907,
+          "tickToDrawMs": 8.100000023841858,
+          "events": []
+        },
+        {
+          "t": 9730,
+          "gap": 35.80000001192093,
+          "previousRenderMs": 4.900000035762787,
+          "beforeTickMs": 22.899999976158142,
+          "tickToDrawMs": 8,
+          "events": []
+        },
+        {
+          "t": 9785,
+          "gap": 33.39999997615814,
+          "previousRenderMs": 5.199999988079071,
+          "beforeTickMs": 25.19999998807907,
+          "tickToDrawMs": 3,
+          "events": [
+            {
+              "kind": "copy",
+              "ms": 0.09999996423721313,
+              "bytes": 48
+            }
+          ]
+        },
+        {
+          "t": 9949,
+          "gap": 40,
+          "previousRenderMs": 4.5,
+          "beforeTickMs": 26,
+          "tickToDrawMs": 9.5,
+          "events": []
+        },
+        {
+          "t": 10003,
+          "gap": 33.40000003576279,
+          "previousRenderMs": 4.300000011920929,
+          "beforeTickMs": 26.30000001192093,
+          "tickToDrawMs": 2.800000011920929,
+          "events": [
+            {
+              "kind": "copy",
+              "ms": 0.10000002384185791,
+              "bytes": 48
+            }
+          ]
+        },
+        {
+          "t": 10181,
+          "gap": 39.80000001192093,
+          "previousRenderMs": 4.599999964237213,
+          "beforeTickMs": 25.900000035762787,
+          "tickToDrawMs": 9.300000011920929,
+          "events": []
+        },
+        {
+          "t": 10441,
+          "gap": 44.60000002384186,
+          "previousRenderMs": 4.900000035762787,
+          "beforeTickMs": 36.799999952316284,
+          "tickToDrawMs": 2.900000035762787,
+          "events": []
+        },
+        {
+          "t": 10536,
+          "gap": 33.39999997615814,
+          "previousRenderMs": 4.5,
+          "beforeTickMs": 25.80000001192093,
+          "tickToDrawMs": 3.099999964237213,
+          "events": []
+        },
+        {
+          "t": 10673,
+          "gap": 33.799999952316284,
+          "previousRenderMs": 5,
+          "beforeTickMs": 25.799999952316284,
+          "tickToDrawMs": 3,
+          "events": [
+            {
+              "kind": "copy",
+              "ms": 0,
+              "bytes": 48
+            }
+          ]
+        },
+        {
+          "t": 11097,
+          "gap": 33.39999997615814,
+          "previousRenderMs": 4.199999988079071,
+          "beforeTickMs": 26.30000001192093,
+          "tickToDrawMs": 2.899999976158142,
+          "events": []
+        },
+        {
+          "t": 11274,
+          "gap": 45.5,
+          "previousRenderMs": 4.800000011920929,
+          "beforeTickMs": 25.299999952316284,
+          "tickToDrawMs": 15.400000035762787,
+          "events": []
+        },
+        {
+          "t": 11711,
+          "gap": 36.09999996423721,
+          "previousRenderMs": 4.599999964237213,
+          "beforeTickMs": 23.30000001192093,
+          "tickToDrawMs": 8.199999988079071,
+          "events": []
+        },
+        {
+          "t": 11930,
+          "gap": 35.80000001192093,
+          "previousRenderMs": 5.300000011920929,
+          "beforeTickMs": 21.100000023841858,
+          "tickToDrawMs": 9.399999976158142,
+          "events": []
+        },
+        {
+          "t": 11987,
+          "gap": 35.59999996423721,
+          "previousRenderMs": 5.099999964237213,
+          "beforeTickMs": 27.5,
+          "tickToDrawMs": 3,
+          "events": []
+        },
+        {
+          "t": 12162,
+          "gap": 35.90000003576279,
+          "previousRenderMs": 4.5,
+          "beforeTickMs": 23.200000047683716,
+          "tickToDrawMs": 8.199999988079071,
+          "events": []
+        },
+        {
+          "t": 12381,
+          "gap": 35.69999998807907,
+          "previousRenderMs": 4.399999976158142,
+          "beforeTickMs": 23.19999998807907,
+          "tickToDrawMs": 8.100000023841858,
+          "events": []
+        },
+        {
+          "t": 12559,
+          "gap": 33.60000002384186,
+          "previousRenderMs": 4.300000011920929,
+          "beforeTickMs": 26.19999998807907,
+          "tickToDrawMs": 3.100000023841858,
+          "events": []
+        },
+        {
+          "t": 12641,
+          "gap": 33.39999997615814,
+          "previousRenderMs": 4.199999988079071,
+          "beforeTickMs": 26.30000001192093,
+          "tickToDrawMs": 2.899999976158142,
+          "events": []
+        },
+        {
+          "t": 12832,
+          "gap": 39,
+          "previousRenderMs": 4.399999976158142,
+          "beforeTickMs": 26.600000023841858,
+          "tickToDrawMs": 8,
+          "events": []
+        },
+        {
+          "t": 12996,
+          "gap": 33.39999997615814,
+          "previousRenderMs": 4.300000011920929,
+          "beforeTickMs": 26.30000001192093,
+          "tickToDrawMs": 2.799999952316284,
+          "events": []
+        },
+        {
+          "t": 13065,
+          "gap": 40.30000001192093,
+          "previousRenderMs": 4.5,
+          "beforeTickMs": 25.5,
+          "tickToDrawMs": 10.300000011920929,
+          "events": []
+        },
+        {
+          "t": 13283,
+          "gap": 40.59999996423721,
+          "previousRenderMs": 4.599999964237213,
+          "beforeTickMs": 25.700000047683716,
+          "tickToDrawMs": 10.299999952316284,
+          "events": []
+        },
+        {
+          "t": 13393,
+          "gap": 33.799999952316284,
+          "previousRenderMs": 5.199999988079071,
+          "beforeTickMs": 25.599999964237213,
+          "tickToDrawMs": 3,
+          "events": []
+        },
+        {
+          "t": 13721,
+          "gap": 40.30000001192093,
+          "previousRenderMs": 6.300000011920929,
+          "beforeTickMs": 24.299999952316284,
+          "tickToDrawMs": 9.700000047683716,
+          "events": []
+        },
+        {
+          "t": 13776,
+          "gap": 33.40000003576279,
+          "previousRenderMs": 4.200000047683716,
+          "beforeTickMs": 26.299999952316284,
+          "tickToDrawMs": 2.900000035762787,
+          "events": [
+            {
+              "kind": "copy",
+              "ms": 0.09999996423721313,
+              "bytes": 48
+            }
+          ]
+        },
+        {
+          "t": 13953,
+          "gap": 35.5,
+          "previousRenderMs": 9.899999976158142,
+          "beforeTickMs": 16.5,
+          "tickToDrawMs": 9.100000023841858,
+          "events": []
+        },
+        {
+          "t": 14015,
+          "gap": 36.80000001192093,
+          "previousRenderMs": 7,
+          "beforeTickMs": 26,
+          "tickToDrawMs": 3.800000011920929,
+          "events": []
+        },
+        {
+          "t": 14185,
+          "gap": 36.09999996423721,
+          "previousRenderMs": 4.799999952316284,
+          "beforeTickMs": 23.80000001192093,
+          "tickToDrawMs": 7.5,
+          "events": []
+        },
+        {
+          "t": 14245,
+          "gap": 38.80000001192093,
+          "previousRenderMs": 7.700000047683716,
+          "beforeTickMs": 28,
+          "tickToDrawMs": 3.099999964237213,
+          "events": []
+        },
+        {
+          "t": 14622,
+          "gap": 40.90000003576279,
+          "previousRenderMs": 4.600000023841858,
+          "beforeTickMs": 25.69999998807907,
+          "tickToDrawMs": 10.600000023841858,
+          "events": []
+        },
+        {
+          "t": 14678,
+          "gap": 33.60000002384186,
+          "previousRenderMs": 7.300000011920929,
+          "beforeTickMs": 23,
+          "tickToDrawMs": 3.300000011920929,
+          "events": []
+        },
+        {
+          "t": 14855,
+          "gap": 38.60000002384186,
+          "previousRenderMs": 4.5,
+          "beforeTickMs": 25.80000001192093,
+          "tickToDrawMs": 8.300000011920929,
+          "events": []
+        },
+        {
+          "t": 14914,
+          "gap": 35.90000003576279,
+          "previousRenderMs": 6.700000047683716,
+          "beforeTickMs": 26.099999964237213,
+          "tickToDrawMs": 3.100000023841858,
+          "events": []
+        },
+        {
+          "t": 14978,
+          "gap": 34,
+          "previousRenderMs": 6.199999988079071,
+          "beforeTickMs": 24.30000001192093,
+          "tickToDrawMs": 3.5,
+          "events": []
+        }
+      ],
+      "lastTimeMs": 15005,
+      "decor": 1027,
+      "ways": 245,
+      "lines": 26,
+      "buffer": [
+        1500,
+        844
+      ],
+      "firstTimeMs": 1,
+      "terrain": true,
+      "ratio": 1.5,
+      "firstMs": 5071,
+      "gapCount": 911,
+      "over25": 172,
+      "fps": 49.81680975556406,
+      "p95": 33.60000002384186,
+      "p99": 40.19999998807907,
+      "max": 54,
+      "over50": 1,
+      "programs": 64,
+      "invalidOperations": 0,
+      "errors": []
+    }
+  ],
+  "finalVersionedToolRuns": [
+    {
+      "demo": "observer-silly-le-long",
+      "root": "/perf-out/road-prepare-before/src",
+      "dpr": 2,
+      "width": 1000,
+      "height": 600,
+      "seconds": 15,
+      "startMs": 0,
+      "playButton": true,
+      "surveys": [
+        [
+          "observer-silly-le-long-temoins.decor.json",
+          200
+        ],
+        [
+          "playback.fb5a509fca68e4b89014.json",
+          200
+        ],
+        [
+          "observer-silly-le-long.railways.json",
+          200
+        ]
+      ],
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+      "fogShaderAudit": {
+        "nonce": "roadcanonical_1798121707016910000",
+        "renamed": 56,
+        "unrenamed": 0
+      },
+      "roadPreparationDraws": 0,
+      "drawnMs": 6887,
+      "gpuReadyMs": 6905,
+      "readyMs": 6906,
+      "playCallMs": 1.199999988079071,
+      "playToDrawMs": 16.600000023841858,
+      "referencesShown": false,
+      "intervals": [
+        {
+          "startMs": 0,
+          "frames": 298,
+          "maxMs": 33,
+          "over50": 0
+        },
+        {
+          "startMs": 5000,
+          "frames": 292,
+          "maxMs": 36,
+          "over50": 0
+        },
+        {
+          "startMs": 10000,
+          "frames": 296,
+          "maxMs": 76,
+          "over50": 1
+        },
+        {
+          "startMs": 15000,
+          "frames": 1,
+          "maxMs": 16,
+          "over50": 0
+        }
+      ],
+      "slowFrames": [
+        {
+          "t": 5359,
+          "gap": 33.60000002384186,
+          "previousRenderMs": 7.200000047683716,
+          "beforeTickMs": 23.599999964237213,
+          "tickToDrawMs": 2.800000011920929,
+          "events": [
+            {
+              "kind": "copy",
+              "ms": 0,
+              "bytes": 48
+            }
+          ]
+        },
+        {
+          "t": 5394,
+          "gap": 35,
+          "previousRenderMs": 30.399999976158142,
+          "beforeTickMs": 1.7000000476837158,
+          "tickToDrawMs": 2.899999976158142,
+          "events": [
+            {
+              "kind": "mirror",
+              "ms": 1.2999999523162842
+            }
+          ]
+        },
+        {
+          "t": 5773,
+          "gap": 33.40000003576279,
+          "previousRenderMs": 6.900000035762787,
+          "beforeTickMs": 21.5,
+          "tickToDrawMs": 5,
+          "events": [
+            {
+              "kind": "mirror",
+              "ms": 1.5
+            }
+          ]
+        },
+        {
+          "t": 6067,
+          "gap": 36.19999998807907,
+          "previousRenderMs": 27.399999976158142,
+          "beforeTickMs": 5.899999976158142,
+          "tickToDrawMs": 2.900000035762787,
+          "events": [
+            {
+              "kind": "mirror",
+              "ms": 3.5
+            }
+          ]
+        },
+        {
+          "t": 7245,
+          "gap": 33.39999997615814,
+          "previousRenderMs": 26.30000001192093,
+          "beforeTickMs": 1.5999999642372131,
+          "tickToDrawMs": 5.5,
+          "events": [
+            {
+              "kind": "mirror",
+              "ms": 1.300000011920929
+            }
+          ]
+        },
+        {
+          "t": 10051,
+          "gap": 33.60000002384186,
+          "previousRenderMs": 6.900000035762787,
+          "beforeTickMs": 14.899999976158142,
+          "tickToDrawMs": 11.800000011920929,
+          "events": [
+            {
+              "kind": "mirror",
+              "ms": 1.600000023841858
+            }
+          ]
+        },
+        {
+          "t": 10173,
+          "gap": 75.60000002384186,
+          "previousRenderMs": 5.900000035762787,
+          "beforeTickMs": 64.59999996423721,
+          "tickToDrawMs": 5.100000023841858,
+          "events": [
+            {
+              "kind": "mirror",
+              "ms": 1.199999988079071
+            }
+          ]
+        }
+      ],
+      "lastTimeMs": 15004,
+      "decor": 394,
+      "ways": 397,
+      "lines": 4,
+      "buffer": [
+        1500,
+        844
+      ],
+      "firstTimeMs": 2,
+      "terrain": true,
+      "ratio": 1.5,
+      "firstMs": 7773,
+      "gapCount": 887,
+      "over25": 20,
+      "fps": 58.72499884134319,
+      "p95": 21.600000023841858,
+      "p99": 32.80000001192093,
+      "max": 75.60000002384186,
+      "over50": 1,
+      "programs": 85,
+      "invalidOperations": 0,
+      "errors": []
+    },
+    {
+      "demo": "observer-silly-le-long",
+      "root": "/src",
+      "dpr": 2,
+      "width": 1000,
+      "height": 600,
+      "seconds": 15,
+      "startMs": 0,
+      "playButton": true,
+      "surveys": [
+        [
+          "observer-silly-le-long-temoins.decor.json",
+          200
+        ],
+        [
+          "playback.fb5a509fca68e4b89014.json",
+          200
+        ],
+        [
+          "observer-silly-le-long.railways.json",
+          200
+        ]
+      ],
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+      "fogShaderAudit": {
+        "nonce": "roadcanonical_1798121731378969000",
+        "renamed": 56,
+        "unrenamed": 0
+      },
+      "roadPreparationDraws": 10,
+      "drawnMs": 6620,
+      "gpuReadyMs": 6634,
+      "readyMs": 6649,
+      "playCallMs": 0.5999999642372131,
+      "playToDrawMs": 14.5,
+      "referencesShown": false,
+      "intervals": [
+        {
+          "startMs": 0,
+          "frames": 300,
+          "maxMs": 32,
+          "over50": 0
+        },
+        {
+          "startMs": 5000,
+          "frames": 300,
+          "maxMs": 32,
+          "over50": 0
+        },
+        {
+          "startMs": 10000,
+          "frames": 300,
+          "maxMs": 35,
+          "over50": 0
+        },
+        {
+          "startMs": 15000,
+          "frames": 1,
+          "maxMs": 16,
+          "over50": 0
+        }
+      ],
+      "slowFrames": [
+        {
+          "t": 10052,
+          "gap": 35.39999997615814,
+          "previousRenderMs": 6.800000011920929,
+          "beforeTickMs": 14.899999976158142,
+          "tickToDrawMs": 13.699999988079071,
+          "events": [
+            {
+              "kind": "mirror",
+              "ms": 1.300000011920929
+            }
+          ]
+        }
+      ],
+      "lastTimeMs": 15005,
+      "decor": 394,
+      "ways": 397,
+      "lines": 4,
+      "buffer": [
+        1500,
+        844
+      ],
+      "firstTimeMs": 1,
+      "terrain": true,
+      "ratio": 1.5,
+      "firstMs": 7448,
+      "gapCount": 901,
+      "over25": 9,
+      "fps": 59.64201551614432,
+      "p95": 20.399999976158142,
+      "p99": 24.80000001192093,
+      "max": 35.39999997615814,
+      "over50": 0,
+      "programs": 85,
+      "invalidOperations": 0,
+      "errors": []
+    }
+  ],
+  "sameWorldHdrEquality": {
+    "method": "Freeze each loaded scene, render current mirrors without screen throttling, snapshot full RGBA16F source, prepare roads using copied lights with uninitialised shadows and owned triangles, render same world again. Every HDR bit must match; no probe replacement or image tolerance.",
+    "runs": [
+      {
+        "root": "/perf-out/road-prepare-before/src",
+        "demo": "observer-maffliers",
+        "time": 0,
+        "before": {
+          "width": 1500,
+          "height": 844,
+          "samples": 4,
+          "type": 1016,
+          "digest": "ec7b808e17c48b6903988e2b10f383f45d1b8a0755d937915fe60b1981c36934",
+          "nonzero": true,
+          "glError": 0
+        },
+        "after": {
+          "width": 1500,
+          "height": 844,
+          "samples": 4,
+          "type": 1016,
+          "digest": "ec7b808e17c48b6903988e2b10f383f45d1b8a0755d937915fe60b1981c36934",
+          "nonzero": true,
+          "glError": 0
+        },
+        "preparationDraws": 10,
+        "unchanged": true,
+        "errors": []
+      },
+      {
+        "root": "/perf-out/road-prepare-before/src",
+        "demo": "observer-maffliers",
+        "time": 8000,
+        "before": {
+          "width": 1500,
+          "height": 844,
+          "samples": 4,
+          "type": 1016,
+          "digest": "51fdfc08841798fd169644f7f0ff7c30e9a4f3d908424e7fd17dde2529e8dc25",
+          "nonzero": true,
+          "glError": 0
+        },
+        "after": {
+          "width": 1500,
+          "height": 844,
+          "samples": 4,
+          "type": 1016,
+          "digest": "51fdfc08841798fd169644f7f0ff7c30e9a4f3d908424e7fd17dde2529e8dc25",
+          "nonzero": true,
+          "glError": 0
+        },
+        "preparationDraws": 10,
+        "unchanged": true,
+        "errors": []
+      },
+      {
+        "root": "/perf-out/road-prepare-before/src",
+        "demo": "observer-maffliers",
+        "time": 16000,
+        "before": {
+          "width": 1500,
+          "height": 844,
+          "samples": 4,
+          "type": 1016,
+          "digest": "81e59e108cd2db0a00e15996ffb8920c0b8e385a77402825f16e6353acc30ab0",
+          "nonzero": true,
+          "glError": 0
+        },
+        "after": {
+          "width": 1500,
+          "height": 844,
+          "samples": 4,
+          "type": 1016,
+          "digest": "81e59e108cd2db0a00e15996ffb8920c0b8e385a77402825f16e6353acc30ab0",
+          "nonzero": true,
+          "glError": 0
+        },
+        "preparationDraws": 10,
+        "unchanged": true,
+        "errors": []
+      },
+      {
+        "root": "/perf-out/road-prepare-before/src",
+        "demo": "observer-silly-le-long",
+        "time": 0,
+        "before": {
+          "width": 1500,
+          "height": 844,
+          "samples": 4,
+          "type": 1016,
+          "digest": "847c31b0a0c2f062ccbd1e64244c3b71070276b1e7d8c7e20c9c63b31b946d0c",
+          "nonzero": true,
+          "glError": 0
+        },
+        "after": {
+          "width": 1500,
+          "height": 844,
+          "samples": 4,
+          "type": 1016,
+          "digest": "847c31b0a0c2f062ccbd1e64244c3b71070276b1e7d8c7e20c9c63b31b946d0c",
+          "nonzero": true,
+          "glError": 0
+        },
+        "preparationDraws": 10,
+        "unchanged": true,
+        "errors": []
+      },
+      {
+        "root": "/perf-out/road-prepare-before/src",
+        "demo": "observer-silly-le-long",
+        "time": 8000,
+        "before": {
+          "width": 1500,
+          "height": 844,
+          "samples": 4,
+          "type": 1016,
+          "digest": "5515177ce9dd98b671b0bc42011a4b172564b65b51dd78881cce2bfadd09a530",
+          "nonzero": true,
+          "glError": 0
+        },
+        "after": {
+          "width": 1500,
+          "height": 844,
+          "samples": 4,
+          "type": 1016,
+          "digest": "5515177ce9dd98b671b0bc42011a4b172564b65b51dd78881cce2bfadd09a530",
+          "nonzero": true,
+          "glError": 0
+        },
+        "preparationDraws": 10,
+        "unchanged": true,
+        "errors": []
+      },
+      {
+        "root": "/perf-out/road-prepare-before/src",
+        "demo": "observer-silly-le-long",
+        "time": 16000,
+        "before": {
+          "width": 1500,
+          "height": 844,
+          "samples": 4,
+          "type": 1016,
+          "digest": "34935587fe3e55d054bb07b7abdcab473bcaebf6ebc8d6827c6d0427748738df",
+          "nonzero": true,
+          "glError": 0
+        },
+        "after": {
+          "width": 1500,
+          "height": 844,
+          "samples": 4,
+          "type": 1016,
+          "digest": "34935587fe3e55d054bb07b7abdcab473bcaebf6ebc8d6827c6d0427748738df",
+          "nonzero": true,
+          "glError": 0
+        },
+        "preparationDraws": 10,
+        "unchanged": true,
+        "errors": []
+      },
+      {
+        "root": "/src",
+        "demo": "observer-maffliers",
+        "time": 0,
+        "before": {
+          "width": 1500,
+          "height": 844,
+          "samples": 4,
+          "type": 1016,
+          "digest": "ec7b808e17c48b6903988e2b10f383f45d1b8a0755d937915fe60b1981c36934",
+          "nonzero": true,
+          "glError": 0
+        },
+        "after": {
+          "width": 1500,
+          "height": 844,
+          "samples": 4,
+          "type": 1016,
+          "digest": "ec7b808e17c48b6903988e2b10f383f45d1b8a0755d937915fe60b1981c36934",
+          "nonzero": true,
+          "glError": 0
+        },
+        "preparationDraws": 10,
+        "unchanged": true,
+        "errors": []
+      },
+      {
+        "root": "/src",
+        "demo": "observer-maffliers",
+        "time": 8000,
+        "before": {
+          "width": 1500,
+          "height": 844,
+          "samples": 4,
+          "type": 1016,
+          "digest": "51fdfc08841798fd169644f7f0ff7c30e9a4f3d908424e7fd17dde2529e8dc25",
+          "nonzero": true,
+          "glError": 0
+        },
+        "after": {
+          "width": 1500,
+          "height": 844,
+          "samples": 4,
+          "type": 1016,
+          "digest": "51fdfc08841798fd169644f7f0ff7c30e9a4f3d908424e7fd17dde2529e8dc25",
+          "nonzero": true,
+          "glError": 0
+        },
+        "preparationDraws": 10,
+        "unchanged": true,
+        "errors": []
+      },
+      {
+        "root": "/src",
+        "demo": "observer-maffliers",
+        "time": 16000,
+        "before": {
+          "width": 1500,
+          "height": 844,
+          "samples": 4,
+          "type": 1016,
+          "digest": "c55b48a1c12355429e37167c2ac04f5c433f2ac183ce8ad0063a3ac2ef3335c2",
+          "nonzero": true,
+          "glError": 0
+        },
+        "after": {
+          "width": 1500,
+          "height": 844,
+          "samples": 4,
+          "type": 1016,
+          "digest": "c55b48a1c12355429e37167c2ac04f5c433f2ac183ce8ad0063a3ac2ef3335c2",
+          "nonzero": true,
+          "glError": 0
+        },
+        "preparationDraws": 10,
+        "unchanged": true,
+        "errors": []
+      },
+      {
+        "root": "/src",
+        "demo": "observer-silly-le-long",
+        "time": 0,
+        "before": {
+          "width": 1500,
+          "height": 844,
+          "samples": 4,
+          "type": 1016,
+          "digest": "2f658fceaf5732a81103dfc9c76ba11d49b7895cf5ab47fdcdd536c574cd806a",
+          "nonzero": true,
+          "glError": 0
+        },
+        "after": {
+          "width": 1500,
+          "height": 844,
+          "samples": 4,
+          "type": 1016,
+          "digest": "2f658fceaf5732a81103dfc9c76ba11d49b7895cf5ab47fdcdd536c574cd806a",
+          "nonzero": true,
+          "glError": 0
+        },
+        "preparationDraws": 10,
+        "unchanged": true,
+        "errors": []
+      },
+      {
+        "root": "/src",
+        "demo": "observer-silly-le-long",
+        "time": 8000,
+        "before": {
+          "width": 1500,
+          "height": 844,
+          "samples": 4,
+          "type": 1016,
+          "digest": "cba724925878cd4dc0b122e6a335832ca39732379ea625b0a69588be18cc2ef9",
+          "nonzero": true,
+          "glError": 0
+        },
+        "after": {
+          "width": 1500,
+          "height": 844,
+          "samples": 4,
+          "type": 1016,
+          "digest": "cba724925878cd4dc0b122e6a335832ca39732379ea625b0a69588be18cc2ef9",
+          "nonzero": true,
+          "glError": 0
+        },
+        "preparationDraws": 10,
+        "unchanged": true,
+        "errors": []
+      },
+      {
+        "root": "/src",
+        "demo": "observer-silly-le-long",
+        "time": 16000,
+        "before": {
+          "width": 1500,
+          "height": 844,
+          "samples": 4,
+          "type": 1016,
+          "digest": "34935587fe3e55d054bb07b7abdcab473bcaebf6ebc8d6827c6d0427748738df",
+          "nonzero": true,
+          "glError": 0
+        },
+        "after": {
+          "width": 1500,
+          "height": 844,
+          "samples": 4,
+          "type": 1016,
+          "digest": "34935587fe3e55d054bb07b7abdcab473bcaebf6ebc8d6827c6d0427748738df",
+          "nonzero": true,
+          "glError": 0
+        },
+        "preparationDraws": 10,
+        "unchanged": true,
+        "errors": []
+      }
+    ]
+  },
+  "uncontrolledCrossStartupInputs": {
+    "finding": "Reference itself has two native HDR states at Maffliers time zero. Among sampled colour textures, CPU texture multiset and other GPU targets match; the eye PMREM environment differs. This is not a startup image equality guarantee or a fix of probe variability.",
+    "samples": [
+      {
+        "root": "/perf-out/road-prepare-before/src",
+        "rootIndex": 0,
+        "nativeHdrDigest": "4ad6f4ad9abd1244d0e30aa921b48acfd792ef500734a1796d3a7d4542831067",
+        "eyeEnvironmentGpuDigest": "9ee0577bb3a2e5c9b463ae056e31cd4d6e10f3bcfeb949f5b6ae1fb081fafd55"
+      },
+      {
+        "root": "/perf-out/road-prepare-before/src",
+        "rootIndex": 1,
+        "nativeHdrDigest": "ec7b808e17c48b6903988e2b10f383f45d1b8a0755d937915fe60b1981c36934",
+        "eyeEnvironmentGpuDigest": "017e01c43b6bb36e967ebf95f3bc385316505425bf5c9026e2d50d754bae0faf"
+      },
+      {
+        "root": "/src",
+        "rootIndex": 2,
+        "nativeHdrDigest": "ec7b808e17c48b6903988e2b10f383f45d1b8a0755d937915fe60b1981c36934",
+        "eyeEnvironmentGpuDigest": "017e01c43b6bb36e967ebf95f3bc385316505425bf5c9026e2d50d754bae0faf"
+      },
+      {
+        "root": "/src",
+        "rootIndex": 3,
+        "nativeHdrDigest": "ec7b808e17c48b6903988e2b10f383f45d1b8a0755d937915fe60b1981c36934",
+        "eyeEnvironmentGpuDigest": "017e01c43b6bb36e967ebf95f3bc385316505425bf5c9026e2d50d754bae0faf"
+      }
+    ]
+  },
+  "validation": {
+    "unitTests": 116,
+    "testFiles": 6,
+    "typecheck": "npm run build includes tsc --noEmit",
+    "productionBuild": "passed, Vite 10.05 s",
+    "shaderEquationsChanged": false
+  },
+  "limits": [
+    "The targeted road draw stall is absent in all three production candidate Silly runs, present in all three controls near 10.1 s.",
+    "One initial candidate has another 96.5 ms gap at 389 ms; no late getProgramInfoLog call explains it. Constant 60 FPS is not achieved.",
+    "Maffliers throughput remains comparable, with one gap over 50 ms in each initial arm.",
+    "The same-world HDR test isolates preparation side effects; independently loaded probe and mirror histories need not match.",
+    "No temporal atmosphere correction is enabled by this change."
+  ]
+}

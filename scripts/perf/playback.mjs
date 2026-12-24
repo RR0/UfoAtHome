@@ -26,6 +26,8 @@ const fogShaderNonce = process.env.FOG_SHADER_NONCE || ""
 if (fogShaderNonce && !/^[a-zA-Z0-9_]+$/.test(fogShaderNonce)) throw Error("Invalid fog shader nonce")
 const playButton = process.env.PLAY_BUTTON === "1"
 const waitReady = playButton || process.env.WAIT_READY === "1"
+const gpuReadyFence = process.env.GPU_READY_FENCE === "1"
+if (gpuReadyFence && !waitReady) throw Error("GPU_READY_FENCE requires WAIT_READY=1 or PLAY_BUTTON=1")
 if (!Number.isFinite(startMs) || startMs < 0) throw Error("Invalid START_MS")
 if (startMs && !waitReady) throw Error("A positive START_MS requires WAIT_READY=1")
 if (!demos.length || demos.some(name => !/^[a-z0-9-]+$/.test(name))) throw Error("Supply demo names without extensions")
@@ -81,7 +83,12 @@ try {
         const gl = r.renderer.getContext()
         const extension = gl.getExtension("WEBGL_debug_renderer_info")
         const stats = window.stats = { gpu: extension && gl.getParameter(extension.UNMASKED_RENDERER_WEBGL),
-          draws: [], stalls: [], compiles: [], fogShaderAudit: window.fogShaderAudit, start: performance.now() }
+          roadPreparationDraws: 0, draws: [], stalls: [], compiles: [], fogShaderAudit: window.fogShaderAudit, start: performance.now() }
+        const renderScene = r.renderer.render
+        r.renderer.render = function(subject, camera) {
+          if (subject.name === "road program preparation") stats.roadPreparationDraws++
+          return renderScene.call(this, subject, camera)
+        }
         // The currentTime setter and play() can both do substantial work
         // before there are even two submissions to measure a gap between.
         gl.canvas.addEventListener("webglcontextlost", () => { stats.lost = true })
@@ -274,14 +281,26 @@ try {
         if (!waitReady) scene.ufoElement.play()
       }, { root, demo, ratio, simulationOnly, waitReady, playButton, historyTrial, historyRoot, forcePointMask, fogShaderNonce })
       if (waitReady) {
-        await page.waitForFunction(() => {
+        await page.waitForFunction(gpuReadyFence => {
           if (window.stats.lost) throw Error("WebGL context lost during preparation")
           const r = window.scene.sceneRenderer
           // A replacement railway can still be fitting the terrain long after
           // the first frame. Keep that wait in readyMs and time the frame too.
           if (r.framesDrawn > 0) window.stats.drawnMs ??= Math.round(performance.now() - window.stats.start)
-          return r.framesDrawn > 0 && r.sceneSettled() && !r.railwayPreparing
-        }, undefined, { timeout: 90000 })
+          const ready = r.framesDrawn > 0 && r.sceneSettled() && !r.railwayPreparing
+          if (ready && gpuReadyFence && !window.stats.gpuReadyMs) {
+            // Include preparation already submitted to the GPU, without a blocking finish().
+            const gl = r.renderer.getContext(), stats = window.stats
+            if (!stats.readyFence) { stats.readyFence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush() }
+            const status = gl.clientWaitSync(stats.readyFence, 0, 0)
+            if (status === gl.WAIT_FAILED) throw Error("GPU startup fence failed")
+            if (status === gl.ALREADY_SIGNALED || status === gl.CONDITION_SATISFIED) {
+              gl.deleteSync(stats.readyFence); delete stats.readyFence
+              stats.gpuReadyMs = Math.round(performance.now() - stats.start)
+            }
+          }
+          return ready && (!gpuReadyFence || !!window.stats.gpuReadyMs)
+        }, gpuReadyFence, { timeout: 90000 })
         await page.evaluate(({ start, playButton }) => {
           window.stats.readyMs = Math.round(performance.now() - window.stats.start)
           window.scene.ufoElement.currentTime = start

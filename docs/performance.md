@@ -5616,3 +5616,77 @@ reverted. No renderer improvement is claimed from the retained diagnostic work.
 [Calibration, matched samples and rejected-trial results](experiments/gpu-decor-attribution.json)
 record the evidence. The next target is unnecessary tree geometry work while
 preserving all visible geometry, off-camera shadow casters and reflections.
+
+### Early road raster preparation
+
+The cold-source pause near ten seconds on Silly-le-Long was a first road draw,
+not a late program-link query. GPU service tracing isolated an 81.9 ms
+`glDrawElements` on the dirt road. Client/GPU draw ordinals matched exactly
+(81,851 draws). The road was already loaded but outside the first camera view;
+its program had linked before playback. This identifies first-raster pipeline
+work, without attributing it to a particular private Metal API.
+
+During the initial hold, each ready program now completes its uniform queries
+while the other variants still link. Already loaded roads also draw an owned
+three-vertex copy into private 1×1 HDR targets with four and zero samples.
+Geometry formats and material raster settings are preserved. No additional
+scenery is loaded. Camera updates are isolated, temporary lights exclude visible
+children, and missing PCF shadow maps get owned typed comparison textures.
+Live playback and replacement-ground compilation do not perform these draws.
+Borrowed geometry, materials, lights and shadow maps are not disposed or edited.
+No scattering law, opacity, resolution, effect or scientific approximation changes.
+
+Sequential Chrome161/M3 Pro tests retain the 1500×844 buffer, ratio1.5, four-sample
+MSAA, all effects and visible controls. Fresh browser processes and unique fog
+shader identifiers exercise new fog sources in both arms; non-fog and disk caches
+are not reset. The first eight runs alternate control/candidate/candidate/control
+per scene. Mean results over two runs per arm are:
+
+| Scene | Initial readiness, control → candidate | Render starts/s, control → candidate |
+| --- | --- | --- |
+| Silly-le-Long | 7240 → 6998 ms | 58.85 → 59.06 |
+| Maffliers | 4261 → 4117 ms | 49.22 → 49.32 |
+
+Silly's two control road gaps are82.1/77.7ms around10.18s; neither candidate has
+that pause. One candidate retains an unrelated96.5ms gap at389ms, so constant
+60FPS is not established. Maffliers has one gap over50ms in each arm. These
+measurements support removal of the targeted pause with comparable throughput,
+not a general guarantee against scheduling stalls.
+
+A final pair using the versioned playback tool waits for logical readiness and
+then a nonblocking GPU fence: readiness6906→6649ms, render starts58.72→59.64/s,
+maximum gap75.6→35.4ms, and gaps over50ms1→0. All runs retain85 programs on
+Silly and64 on Maffliers; the candidate performs ten tiny road draws. All page,
+shader and WebGL checks pass. GPU completion is included rather than moving
+unfinished preparation beyond the reported startup time.
+
+For image isolation, `road-preparation-image.mjs` captures actual scene-linear
+RGBA16F source pixels before and after preparation in the **same frozen world**.
+It recreates initially missing shadows on copied lights, preserves every effect,
+and draws the current mirror pose in both pictures without its screen timer.
+All twelve checks (both source roots, two scenes, times0/8000/16000ms) preserve
+every HDR bit, with four samples and zero GL errors. Six test files/116 tests
+and the production build/type check pass.
+
+Independent startup images are not assumed deterministic: even the reference
+produces two different eye-environment PMREM maps at Maffliers time zero. Their
+water reflections differ although sampled cloud targets and CPU image inputs
+match. Mirror history also varies with capture timing. The same-world test
+separates preparation side effects from those existing physical-input differences;
+it does not fix them or certify all cross-start histories. No temporal atmosphere
+correction is enabled here.
+[Measurements, HDR checks and limitations](experiments/road-preparation-summary.json)
+retain the evidence.
+
+Reproduce the final measurement in separate processes, choosing a new identifier
+for each repeated run and an archived source root for the control:
+
+```sh
+ROOTS=/perf-out/road-prepare-before/src FOG_SHADER_NONCE=control_unique_01 GPU_READY_FENCE=1 PLAY_BUTTON=1 SIMULATION_ONLY=1 DPR=2 RATIO=1.5 node scripts/perf/playback.mjs observer-silly-le-long
+ROOTS=/src FOG_SHADER_NONCE=candidate_unique_01 GPU_READY_FENCE=1 PLAY_BUTTON=1 SIMULATION_ONLY=1 DPR=2 RATIO=1.5 node scripts/perf/playback.mjs observer-silly-le-long
+ROOTS=/perf-out/road-prepare-before/src,/src node scripts/perf/road-preparation-image.mjs
+```
+
+Set `CHROME_PATH`, `PLAYWRIGHT_MODULE` and `PROFILE_ORIGIN` as for the other
+harnesses. The HDR harness is a state-isolation diagnostic, not a playback or
+startup benchmark. Run every GPU measurement separately from builds and tests.

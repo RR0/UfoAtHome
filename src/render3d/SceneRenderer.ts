@@ -105,6 +105,7 @@ import { GrassTufts } from "./terrain/GrassTufts.js"
 import { updateCanopy } from "./terrain/AutomaticCanopy.js"
 import { buildTerrainMesh } from "./terrain/TerrainMeshBuilder.js"
 import { RoadSystem } from "./RoadSystem.js"
+import { RoadPreparation } from "./RoadPreparation.js"
 import { StreetFacades } from "./StreetFacades.js"
 import { DecorFadeIn } from "./DecorFadeIn.js"
 import type { Footprint } from "./StreetFacades.js"
@@ -6607,6 +6608,7 @@ export class SceneRenderer {
   /** Private linear target for shader preparation and the foreground mask sample. */
   private readonly compileTarget = new WebGLRenderTarget(1, 1)
   private compiling?: Promise<void>
+  private readonly preparedRoadPrograms = new WeakMap<object, Set<string>>()
 
   /** Drivers may build the pipeline only on a real draw, for each target
    * format and sample count. Use the first view's lights and completed
@@ -6711,16 +6713,22 @@ export class SceneRenderer {
     const properties = this.renderer.properties as {
       get(material: Material): { programs?: Map<string, { isReady(): boolean, getUniforms(): unknown }> } | undefined
     }
+    const roads = this.skyHoldUntilMs && !changed
+      ? new RoadPreparation(this.renderer, this.scene, this.camera, this.roadSystem.group, this.preparedRoadPrograms, [FinishPass.SAMPLES, 0])
+      : undefined
     const ready = () => {
       for (const material of materials) {
         // A material may have several variants, e.g. instanced and individual.
         const programs = properties.get(material)?.programs
-        if (!programs || [...programs.values()].every(program => program.isReady())) {
-          // Three defers the first link diagnostics and uniform lookup until
-          // a draw. Batch those queries before the probe fills the GPU queue.
-          if (this.skyHoldUntilMs && !changed && programs) {
-            for (const program of programs.values()) program.getUniforms()
+        if (!programs || [...programs.values()].every(program => {
+          const linked = program.isReady()
+          if (linked && this.skyHoldUntilMs && !changed) {
+            // Complete each ready program's queries and road raster state while others still link.
+            program.getUniforms()
+            roads?.prepare(material, program)
           }
+          return linked
+        })) {
           materials.delete(material)
         }
       }

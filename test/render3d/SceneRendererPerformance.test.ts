@@ -1100,6 +1100,27 @@ describe("shader preparation during a drive", () => {
     expect(program.getUniforms).toHaveBeenCalledOnce()
   })
 
+  it("collects each ready variant while other initial variants still link", async () => {
+    vi.useFakeTimers()
+    try {
+      const r = compiling(), material = new Mesh().material
+      let linked = false
+      const ready = { isReady: () => true, getUniforms: vi.fn() }
+      const waiting = { isReady: () => linked, getUniforms: vi.fn() }
+      r.renderer.compile.mockReturnValue(new Set([material]))
+      r.renderer.extensions.get = () => ({})
+      r.renderer.properties = { get: () => ({ programs: new Map([["ready", ready], ["waiting", waiting]]) }) }
+      r.skyHoldUntilMs = performance.now() + 1000
+      const pending = r.compileOffThread()
+      expect(ready.getUniforms).toHaveBeenCalledOnce()
+      expect(waiting.getUniforms).not.toHaveBeenCalled()
+      linked = true
+      await vi.advanceTimersByTimeAsync(10)
+      await pending
+      expect(waiting.getUniforms).toHaveBeenCalledOnce()
+    } finally { vi.useRealTimers() }
+  })
+
   it("keeps the first view and shadow state intact if the offscreen sample fails", () => {
     const r = compiling()
     const before = {}, light = new DirectionalLight(), stalk = new Mesh()
