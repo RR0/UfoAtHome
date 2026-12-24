@@ -23,7 +23,7 @@ try{
   await page.waitForFunction(()=>scene.sceneRenderer.framesDrawn>0&&scene.sceneRenderer.sceneSettled()&&!scene.sceneRenderer.railwayPreparing,undefined,{timeout:120000}).catch(async e=>{console.error(await page.evaluate(()=>{const r=scene.sceneRenderer;return{frames:r.framesDrawn,settled:r.sceneSettled(),railway:r.railwayPreparing,terrain:!!r.terrainMesh,lost:r.renderer.getContext().isContextLost()}}));throw e})
   console.error('Loaded',demo)
   await page.waitForTimeout(2000)
-  const result=await page.evaluate(async({identity})=>{
+  const result=await page.evaluate(async({identity,copied})=>{
    const T=await import('/scripts/perf/render-test-three.mjs'),r=scene.sceneRenderer,check=(v,m)=>{if(!v)throw Error(m)}
    const {AerialUniformTransmission}=await import('/src/render3d/AerialUniformTransmission.ts')
    const {nativePathCorrectionTrial}=await import('/scripts/perf/native-path-correction-trial.mjs')
@@ -53,7 +53,11 @@ try{
     if(state==='varying'&&reference.refresh()&&reference.source.revision===sourceRevision&&field.updateCamera(view)){field.generate();generations++;ready=true}
    }
    const withCamera=identity?((view,target,draw)=>{const previous=field.uniforms.fieldEnabled.value;field.uniforms.fieldEnabled.value=!!target;try{return draw()}finally{field.uniforms.fieldEnabled.value=previous}}):field.withCamera
-   owner=await nativePathCorrectionTrial(r,'native',{...field,withCamera,nativeIdentity:identity,key:identity?'native-identity-view-v1':field.key,nativeProgramFallback:true,beforeView,isCurrent:()=>enabled&&ready&&(identity||field.valid&&r.scatteredSky.tables.isAerialDirectCurrent(reference.source))})
+   const current=()=>enabled&&ready&&(identity||field.valid&&r.scatteredSky.tables.isAerialDirectCurrent(reference.source))
+   if(copied){
+    const {nativeViewProgramTrial}=await import('/scripts/perf/native-view-program-trial.mjs'),{aerialCorrectionShader}=await import('/src/render3d/AerialComposition.ts')
+    owner=nativeViewProgramTrial(r,{...field,withCamera,beforeView,isCurrent:()=>current()&&field.uniforms.fieldEnabled.value,shader:identity?undefined:(shader=>aerialCorrectionShader(shader).replace('void main() {',field.provider+'\nvoid main() {'))})
+   }else owner=await nativePathCorrectionTrial(r,'native',{...field,withCamera,nativeIdentity:identity,key:identity?'native-identity-view-v1':field.key,nativeProgramFallback:true,beforeView,isCurrent:current})
    const originalPosition=r.camera.position.clone(),originalQuaternion=r.camera.quaternion.clone(),poses=[]
    try{
     const gl=r.renderer.getContext(),deadline=performance.now()+5000
@@ -109,9 +113,10 @@ try{
     }
     }finally{for(const name of calls)gl[name]=originals[name];r.mirrors.drawnAtMs=mirrorAt}
     const glError=gl.getError();check(glError===0,'WebGL error '+glError)
-    return {identity,visibility,poses,otherComparison,nestedComparison,nestedCalls,nestedActive,timings,mirrorProtocol:'Refresh on every timed and warm-up frame in both modes',generations,source:{width:target.width,height:target.height,samples:target.samples},fieldBytes:field.bytes,glError,readbacks:'Diagnostic image/reference checks only; classifier and producer use none'}
+    const copies=copied?owner.copies:undefined,ownedPrograms=copied?owner.programs().size:undefined;owner.dispose()
+    return {copied,copies,ownedPrograms,identity,visibility,poses,otherComparison,nestedComparison,nestedCalls,nestedActive,timings,mirrorProtocol:'Refresh on every timed and warm-up frame in both modes',generations,source:{width:target.width,height:target.height,samples:target.samples},fieldBytes:field.bytes,glError,readbacks:'Diagnostic image/reference checks only; classifier and producer use none'}
    }finally{owner.dispose();field.dispose();proof.dispose();r.camera.position.copy(originalPosition);r.camera.quaternion.copy(originalQuaternion);r.camera.updateMatrixWorld(true);r.renderer.render=render}
-  },{identity:process.env.NATIVE_IDENTITY==='1'})
+  },{identity:process.env.NATIVE_IDENTITY==='1',copied:process.env.OWNER_COPIES==='1'})
   assert.deepEqual(errors,[]);assert.equal(result.glError,0,'WebGL error');rows.push({demo,result,errors});await page.close()
  }
  console.log(JSON.stringify(rows,null,2))

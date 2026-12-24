@@ -1,12 +1,14 @@
 // Per-view diagnostic, never imported by the engine. A separate producer keeps
 // integration loops out of surfaces. Refresh camera/inputs explicitly before use;
 // no temporal history or reuse across a changed pose is accepted.
-export async function cameraFroxelTrial(host,reference,{width=32,height=18,depth=16,steps=32,camera=host.camera}={}){
+export async function cameraFroxelTrial(host,reference,{width=32,height=18,depth=16,steps=32,camera=host.camera,depthInterpolation='linear',lookup='screen'}={}){
  const T=await import('/scripts/perf/render-test-three.mjs')
  const {EXPONENTIAL_MEAN_DENSITY_GLSL}=await import('/src/render3d/AerialIntegration.ts')
  const {FINITE_FLOAT_GLSL}=await import('/src/render3d/FiniteFloat.ts')
  const {AerialPerspective}=await import('/src/engine/atmosphere/AerialPerspective.ts')
  if(![width,height,depth,steps].every(n=>Number.isSafeInteger(n)&&n>=2)||steps>256)throw Error('Invalid froxel grid')
+ if(!['linear','monotone'].includes(depthInterpolation))throw Error('Invalid depth interpolation')
+ if(!['screen','ray'].includes(lookup))throw Error('Invalid field lookup')
  const renderer=host.renderer,c=host.scene.fog.color
  const columns=Math.ceil(Math.sqrt(depth)),rows=Math.ceil(depth/columns),tile=new T.Vector2(width+2,height+2)
  const output=new T.WebGLRenderTarget(tile.x*columns,tile.y*rows,{type:T.FloatType,minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:false})
@@ -16,6 +18,9 @@ export async function cameraFroxelTrial(host,reference,{width=32,height=18,depth
  const view=camera.matrixWorldInverse.clone();view.setPosition(0,0,0)
  const sourceProjection=camera.projectionMatrix.elements.map(Math.fround),sourceView=camera.matrixWorldInverse.elements.map(Math.fround),viewport=new T.Vector4()
  const uniforms={fieldEnabled:{value:false},fieldViewport:{value:new T.Vector4()},fieldForward:{value:new T.Vector3(-sourceView[2],-sourceView[6],-sourceView[10])},fieldValue:{value:output.texture},fieldEye:{value:camera.position.clone()},fieldView:{value:camera.matrixWorldInverse.clone()},fieldClip:{value:new T.Matrix4().multiplyMatrices(camera.projectionMatrix,view)},fieldFar:{value:camera.far}}
+ const clip=uniforms.fieldClip.value.elements
+ uniforms.fieldClipX={value:new T.Vector3(clip[0],clip[4],clip[8])}
+ uniforms.fieldClipY={value:new T.Vector3(clip[1],clip[5],clip[9])}
  const fog={volume:c.volume.texture,scale:c.volume.scale,replaced:c.replaced.clone(),cloudMap:c.cloudMap,eye:c.eye.clone(),projection:c.projection.clone(),through:c.through}
  const material=new T.RawShaderMaterial({glslVersion:T.GLSL3,depthTest:false,depthWrite:false,blending:T.NoBlending,uniforms:{...reference.uniforms,testEye:uniforms.fieldEye,testAir:{value:air},testHaze:{value:haze},fieldRotation:{value:rotation},fieldInverse:{value:camera.projectionMatrixInverse.clone()},fieldFar:uniforms.fieldFar,fogColor:{value:fog}},vertexShader:'in vec3 position;void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`precision highp float;precision highp int;
  #define USE_FOG
@@ -52,6 +57,8 @@ export async function cameraFroxelTrial(host,reference,{width=32,height=18,depth
   view.matrixWorldInverse.elements.forEach((v,i)=>sourceView[i]=Math.fround(v))
   uniforms.fieldEye.value.setFromMatrixPosition(view.matrixWorld)
   uniforms.fieldForward.value.set(-sourceView[2],-sourceView[6],-sourceView[10]);uniforms.fieldFar.value=view.far
+  uniforms.fieldClip.value.multiplyMatrices(view.projectionMatrix,view.matrixWorldInverse)
+  uniforms.fieldClipX.value.set(clip[0],clip[4],clip[8]);uniforms.fieldClipY.value.set(clip[1],clip[5],clip[9])
   material.uniforms.fieldInverse.value.copy(view.projectionMatrixInverse)
   air.fromArray(ratios.rayleighRatios.map(x=>Math.fround(host.scene.fog.near*Number(x.toFixed(4)))))
   haze.fromArray(ratios.aerosol.map(x=>Math.fround(host.scene.fog.far*Number((x/ratios.aerosol[1]).toFixed(4)))))
@@ -59,29 +66,51 @@ export async function cameraFroxelTrial(host,reference,{width=32,height=18,depth
   fog.cloudMap=current.cloudMap;fog.eye.copy(current.eye);fog.projection.copy(current.projection);fog.through=current.through
   return true
  }
- const generate=()=>{
+ const generate=(intervals=steps)=>{
+  if(!Number.isSafeInteger(intervals)||intervals<2||intervals>256)throw Error('Invalid integration interval count')
   const previous=renderer.getRenderTarget(),face=renderer.getActiveCubeFace(),mip=renderer.getActiveMipmapLevel(),auto=renderer.autoClear
   try{renderer.autoClear=false;renderer.setRenderTarget(output);const enabled=reference.uniforms.trialEnabled.value,n=reference.uniforms.trialSteps.value
-   try{reference.uniforms.trialEnabled.value=true;reference.uniforms.trialSteps.value=steps;renderer.render(scene,quadCamera);valid=true}
+   try{reference.uniforms.trialEnabled.value=true;reference.uniforms.trialSteps.value=intervals;renderer.render(scene,quadCamera);valid=true}
    finally{reference.uniforms.trialEnabled.value=enabled;reference.uniforms.trialSteps.value=n}
   }finally{renderer.autoClear=auto;renderer.setRenderTarget(previous,face,mip)}
  }
  const provider=`
  #if defined(USE_FOG) && !defined(FOG_EXP2)
  ${FINITE_FLOAT_GLSL}
- uniform sampler2D fieldValue;uniform vec3 fieldForward;uniform vec4 fieldViewport;uniform bool fieldEnabled;uniform float fieldFar;
+ uniform sampler2D fieldValue;uniform vec3 fieldForward,fieldClipX,fieldClipY;uniform vec4 fieldViewport;uniform bool fieldEnabled;uniform float fieldFar;
  vec3 fieldSlice(float slice,vec2 uv){vec2 tile=vec2(mod(slice,${columns}.),floor(slice/${columns}.));vec2 at=tile*vec2(${width+2}.,${height+2}.)+vec2(1.5)+uv*vec2(${width-1}.,${height-1}.);return texture2D(fieldValue,at/vec2(${output.width}.,${output.height}.)).rgb;}
+ ${depthInterpolation==='monotone'?`
+ // Nonuniform PCHIP slopes, scaled by the current interval. Positive weights
+ // and same-sign secants preserve monotonicity; signed radiance is retained.
+ vec3 fieldSlope(vec3 a,vec3 b,float weight){
+  vec3 result=vec3(0.);
+  for(int c=0;c<3;c++)if((a[c]>0.&&b[c]>0.)||(a[c]<0.&&b[c]<0.)){
+   float scale=max(abs(a[c]),abs(b[c])),x=a[c]/scale,y=b[c]/scale;
+   result[c]=(x*y/(weight*y+(1.-weight)*x))*scale;
+  }
+  return result;
+ }`:''}
  bool aerialPathCorrection(vec3 ray,out vec3 integral){
   integral=vec3(0.);
   // The caller establishes the frozen view once per draw, not per fragment.
   if(!fieldEnabled)return false;
   float forward=dot(fieldForward,ray);if(!(forward>0.)||forward>fieldFar)return false;
-  vec2 uv=(gl_FragCoord.xy-fieldViewport.xy)/fieldViewport.zw;
+  vec2 uv=${lookup==='ray'?'vec2(dot(fieldClipX,ray),dot(fieldClipY,ray))*(.5/forward)+.5':'(gl_FragCoord.xy-fieldViewport.xy)/fieldViewport.zw'};
   if(any(lessThan(uv,vec2(0.)))||any(greaterThan(uv,vec2(1.))))return false;
   float z=pow(forward/fieldFar,1./3.)*${depth-1}.,lo=min(floor(z),${depth-2}.);
   float a=lo/${depth-1}.,b=(lo+1.)/${depth-1}.;
   float da=fieldFar*a*a*a,db=fieldFar*b*b*b;
-  integral=mix(fieldSlice(lo,uv),fieldSlice(lo+1.,uv),clamp((forward-da)/(db-da),0.,1.))*forward;
+  float t=clamp((forward-da)/(db-da),0.,1.);vec3 aValue=fieldSlice(lo,uv),bValue=fieldSlice(lo+1.,uv),value=mix(aValue,bValue,t);
+  ${depthInterpolation==='monotone'?`
+  if(lo>=1.&&lo+2.<${depth}.){
+   float p=(lo-1.)/${depth-1}.,q=(lo+2.)/${depth-1}.;
+   float h0=da-fieldFar*p*p*p,h1=db-da,h2=fieldFar*q*q*q-db;
+   vec3 d0=(aValue-fieldSlice(lo-1.,uv))*(h1/h0),d1=bValue-aValue,d2=(fieldSlice(lo+2.,uv)-bValue)*(h1/h2);
+   vec3 m0=fieldSlope(d0,d1,(2.*h1+h0)/(3.*(h1+h0))),m1=fieldSlope(d1,d2,(2.*h2+h1)/(3.*(h1+h2)));
+   value+=t*(1.-t)*((1.-t)*(m0-d1)+t*(d1-m1));
+   value=clamp(value,min(aValue,bValue),max(aValue,bValue));
+  }`:''}
+  integral=value*forward;
   return aerialFiniteFloat(integral);
  }
  #endif`
@@ -93,5 +122,5 @@ export async function cameraFroxelTrial(host,reference,{width=32,height=18,depth
   if(matches)uniforms.fieldViewport.value.copy(viewport)
   try{return draw()}finally{uniforms.fieldEnabled.value=previous}
  }
- return {provider,uniforms,withCamera,updateCamera,key:`froxel-normalized-viewport-trial-${width}-${height}-${depth}`,generate,output,bytes:output.width*output.height*16,get valid(){return valid},dispose(){output.dispose();material.dispose();geometry.dispose()}}
+ return {provider,uniforms,withCamera,updateCamera,key:`froxel-normalized-viewport-trial-${width}-${height}-${depth}-${depthInterpolation}-${lookup}`,generate,output,bytes:output.width*output.height*16,get valid(){return valid},dispose(){output.dispose();material.dispose();geometry.dispose()}}
 }

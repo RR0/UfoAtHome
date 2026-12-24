@@ -6285,3 +6285,109 @@ NATIVE_IDENTITY=1 node scripts/perf/aerial-camera-owner.mjs observer-silly-le-lo
 The field remains disabled in the ordinary engine. The earlier interpolation
 quality gate still fails; live source/cloud domains, complete playback, startup
 cost and safe material/program lifecycle still need acceptance before activation.
+
+
+## Owned material copies and final-display error attribution
+
+The callback-based diagnostic owner changed material versions on every main-view
+entry/exit. `native-view-program-trial.mjs` instead owns material copies, choosing
+them inside `renderBufferDirect` after the original object/material callbacks.
+Original `object.material`, sort order and native hooks/keys remain intact.
+Current material data is shared/copied before drawing, including ground defines,
+colours, texture references and uniform values. ShaderMaterial's upload flag is
+cleared on the original as its native draw would clear it. Source disposal
+releases its copy; owner disposal releases its programs without disposing native
+materials/programs. This remains a diagnostic with frozen inputs, not a general
+production material-variant implementation: arbitrary replacement of uniform
+entries/dictionaries and complete dynamic-material interoperability still need
+coverage before integration.
+
+The native-only control reproduces all six pose images, the other camera and
+nested main image exactly, with equal vertex/draw/transfer counts. Silly owns
+292 material copies and 25 programs: disposing them drops the renderer's program
+count from 112 to 87, retaining native programs. Maffliers owns 53 copies and
+21 programs, dropping 88 to 67. Native-only GPU gains do not repeat reliably:
+Silly first measures 12.81/14.56 ms native/copied, then 15.85/15.68 ms. This
+hypothesis is not selected as an ordinary rendering optimization.
+
+`OWNER_COPIES=1` applies the actual experimental field only to eligible views.
+Uniform/invalid/other-camera paths still retain exact native images; nested
+renders restore the right view. Maffliers creates zero copies/programs and
+performs zero integrations. A further improvement installs the per-object
+interception only inside an eligible main draw. Native views use the original
+`renderBufferDirect` function directly. The final frozen-scene GPU medians are
+15.81/11.42 ms native/copied-field on Silly, with CPU spans 5.90/6.00 ms;
+Maffliers measures 16.78/16.26 ms GPU and 4.00/4.10 ms CPU, with identical commands
+and no field work. Earlier repetitions are retained as well: timings remain
+noisy and are not a full-playback or startup acceptance result. The ordinary
+engine has no change from this step.
+
+The quality harness now optionally reads the actual final canvas immediately
+after the complete render, as well as the native HDR target. It asserts an
+uncovered 3D canvas and stable repeated native HDR/display images. PNGs are
+exported with `VISIBLE_OUTPUT=1` (`OUT_DIR` selects their local directory).
+The exported Silly car/road and Maffliers field/trees were visually inspected;
+these are 3D renderings, not poster images. They show diagnostic shader modes,
+not an enabled production correction.
+
+At the fixed Silly epoch, the same-program 256-interval reference differs from
+the disabled correction in 3,045 final RGB bytes, each by one level out of 255.
+The 32-interval camera field differs from that reference in 79 bytes: it improves
+2,999 components but worsens 33 by one level. Alpha is unchanged. This confirms
+that the strict failed comparison is not confined to an invisible intermediate
+texture. Maffliers' physical correction is zero. Its always-enabled quality
+shader differs from the independent native program in 14 display bytes through
+rounding; the native-program owner bypass, separately tested, avoids that issue.
+
+Additional controls separate the causes rather than spending more work blindly:
+
+- Nonuniform monotone cubic depth interpolation, retaining signed radiance and
+  clamping to the two neighbouring node values, uses the same 174,080-byte field
+  but four rather than two filtered samples for interior intervals. It reduces
+  final-reference differences from 79 to 63 and worsened bytes from 33 to 24;
+  the quality gate still fails. Its performance has not been accepted.
+- Doubling angular resolution to 64 x 36 grows the atlas to 642,048 bytes but only
+  reduces final-reference differences to 71 and worsened bytes to 29. This is
+  not selected as a memory/performance tradeoff.
+- Regenerating the same grid at 64/128/256 intervals uses the same producer and
+  consumer programs. It leaves 33/34/34 worsened display bytes, compared to 33 at
+  32 intervals. Extra quadrature work does not resolve this snapshot's error.
+- Projecting the supplied photometric ray into the field instead of using screen
+  coordinates has essentially the same error on this scene. The optional ray
+  lookup preserves its more explicit query semantics, but is not a measured
+  quality/performance improvement here.
+
+A reference-scope issue is also exposed. The old 256-interval diagnostic corrects
+all camera views, whereas the prototype field is main-view only. With
+`REFERENCE_MAIN_ONLY=1`, both are restricted to the same current view, retaining
+the existing all-view control by default. Final-reference differences drop from
+79 to 62; 32 worsened bytes remain. HDR comparison failures against the existing
+relative FP16 fixture budget fall from 248 to 9, with worst budget ratio 1.35.
+The same fixture budget also reports one failure for 128 versus 256 reference
+intervals, near FP16 subnormal rounding. That precision-floor observation is not
+used to suppress failures or relax the current tests. Neither interpolator alone
+nor omission of other views fully explains the remaining comparison.
+
+The real cloud inputs rule out treating Silly's transmission as spatially
+constant: 334 distinct map values span 0.82568359375 to 1, the selected lunar
+outside fade is 0.971625708, and the native uniform fog weight is 0.995582409.
+Maffliers' map and outside fade are exactly zero, which justifies its uniform
+native bypass. Cloud-state readback is a diagnostic only, never a runtime path.
+
+[Raw ownership, final-display and convergence controls](experiments/aerial-display-interpolation.json)
+retain all failed alternatives. Reproduce sequentially with the common browser
+and Vite environment, away from builds/tests:
+
+```sh
+node scripts/perf/native-view-program-scene.mjs observer-silly-le-long observer-maffliers
+OWNER_COPIES=1 node scripts/perf/aerial-camera-owner.mjs observer-silly-le-long observer-maffliers
+VISIBLE_OUTPUT=1 node scripts/perf/native-path-scene.mjs observer-silly-le-long observer-maffliers
+STEP_PROFILES=1 VISIBLE_OUTPUT=1 node scripts/perf/native-path-scene.mjs observer-silly-le-long
+REFERENCE_MAIN_ONLY=1 VISIBLE_OUTPUT=1 node scripts/perf/native-path-scene.mjs observer-silly-le-long
+node scripts/perf/aerial-cloud-state.mjs observer-silly-le-long observer-maffliers
+```
+
+`CUBIC_DEPTH=1`, `FIELD_WIDTH`/`FIELD_HEIGHT`, and `RAY_LOOKUP=1` reproduce the
+unselected interpolation controls. No model or production quality/performance
+threshold is changed. These diagnostics remain outside the application bundle;
+there are no source, test, package or dependency changes in the ordinary engine.
