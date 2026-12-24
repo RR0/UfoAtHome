@@ -1,0 +1,177 @@
+diff --git a/src/render3d/SceneRenderer.ts b/src/render3d/SceneRenderer.ts
+index 6937e1dd..99afbbc7 100644
+--- a/src/render3d/SceneRenderer.ts
++++ b/src/render3d/SceneRenderer.ts
+@@ -4435,7 +4435,7 @@ export class SceneRenderer {
+     return this.railwaySystem?.groundAt(mesh, x, z, ground) ?? ground
+   }
+ 
+-  private heightSampler(mesh: Mesh): (x: number, z: number) => number {
++  private heightSampler(mesh: Mesh, footprint = false): (x: number, z: number) => number {
+     const position = RailwayCuttings.sourcePosition(mesh)
+     const version = "version" in position ? position.version : position.data.version
+     let grid = this.heightGrid
+@@ -4446,13 +4446,18 @@ export class SceneRenderer {
+       if (near) {
+         const coarse = grid.sample
+         grid.sample = (x, z) => near.heightAt(x, z) ?? coarse(x, z)
++        const factory = grid.footprintSampler
++        grid.footprintSampler = () => {
++          const sample = factory()
++          return (x, z) => near.heightAt(x, z) ?? sample(x, z)
++        }
+       }
+       this.heightGrid = grid
+     }
+-    return grid.sample
++    return footprint ? grid.footprintSampler() : grid.sample
+   }
+ 
+-  // A footprint can sample the same lattice hundreds of times. Cache the bounds, never heights.
++  // Bounds persist; a footprint's cell-value cache lasts only for its synchronous call.
+   private heightGrid?: ReturnType<typeof heightGridOf>
+ 
+   /** The highest local ground under the whole footprint of a decor object.
+@@ -4472,7 +4477,7 @@ export class SceneRenderer {
+     }
+     // The grid and its placement are invariant throughout one footprint. Keep every sample,
+     // including the sea floor correction at the coast.
+-    const sample = this.heightSampler(mesh)
++    const sample = this.heightSampler(mesh, true)
+     const origin = mesh.position
+     return DecorSystem.groundUnderFootprint(object, x, z, headingDeg, (px, pz) => {
+       const terrain = origin.y + sample(px - origin.x, pz - origin.z)
+diff --git a/src/render3d/terrain/HeightGrid.ts b/src/render3d/terrain/HeightGrid.ts
+index a4a99411..3854c694 100644
+--- a/src/render3d/terrain/HeightGrid.ts
++++ b/src/render3d/terrain/HeightGrid.ts
+@@ -7,7 +7,7 @@ function clamp(value: number, min: number, max: number): number {
+ /** The same triangle and interpolation for scene queries and detached railway preparation. */
+ export function heightGridOf(position: ReturnType<BufferGeometry["getAttribute"]>, version: number) {
+   const side = Math.round(Math.sqrt(position.count))
+-  if (side < 2 || side * side !== position.count) return { position, version, sample: () => 0 }
++  if (side < 2 || side * side !== position.count) return { position, version, sample: () => 0, footprintSampler: () => () => 0 }
+   // The grid runs west to east along a row and north to south down the columns (see
+   // TerrainMeshBuilder), so its own two extreme vertices give the whole mapping.
+   const west = position.getX(0)
+@@ -38,5 +38,26 @@ export function heightGridOf(position: ReturnType<BufferGeometry["getAttribute"]
+     const d = position.getY(i + side + 1)
+     return d + (c - d) * (1 - fx) + (b - d) * (1 - fz)
+   }
+-  return { position, version, sample }
++  /** A fresh synchronous footprint may reuse the same cell's four values.
++   * Never retain this sampler across changes to the attribute. Coordinates,
++   * triangle selection, samples and arithmetic remain identical to sample(). */
++  const footprintSampler = () => {
++    let cell = -1, a = 0, b = 0, c = 0, d = 0
++    return (x: number, z: number) => {
++      const col = clamp(((x - west) / (east - west)) * (side - 1), 0, side - 1)
++      const row = clamp(((z - north) / (south - north)) * (side - 1), 0, side - 1)
++      if (!Number.isFinite(col) || !Number.isFinite(row)) return 0
++      const col0 = Math.min(Math.floor(col), side - 2)
++      const row0 = Math.min(Math.floor(row), side - 2)
++      const fx = col - col0, fz = row - row0, i = row0 * side + col0
++      if (cell !== i) {
++        a = position.getY(i); b = position.getY(i + 1)
++        c = position.getY(i + side); d = position.getY(i + side + 1)
++        cell = i
++      }
++      if (fx + fz <= 1) return a + (b - a) * fx + (c - a) * fz
++      return d + (c - d) * (1 - fx) + (b - d) * (1 - fz)
++    }
++  }
++  return { position, version, sample, footprintSampler }
+ }
+diff --git a/test/render3d/terrain/HeightGridFootprint.test.ts b/test/render3d/terrain/HeightGridFootprint.test.ts
+new file mode 100644
+index 00000000..1ce71bdc
+--- /dev/null
++++ b/test/render3d/terrain/HeightGridFootprint.test.ts
+@@ -0,0 +1,31 @@
++import {BufferAttribute,Float32BufferAttribute,InterleavedBuffer,InterleavedBufferAttribute} from 'three'
++import {describe,expect,it,vi} from 'vitest'
++import {heightGridOf} from '../../../src/render3d/terrain/HeightGrid.js'
++
++describe('synchronous footprint height sampler',()=>{
++ for(const kind of ['float','interleaved','normalized'] as const)it(`preserves every interpolation result (${kind})`,()=>{
++  const side=17,values=[]
++  for(let z=0;z<side;z++)for(let x=0;x<side;x++)values.push((x-8)/8,Math.sin(x*3+z)*.7,(z-8)/8)
++  const position=kind==='normalized'?new BufferAttribute(new Int16Array(values.map(v=>Math.round(v*32767))),3,true):kind==='interleaved'?new InterleavedBufferAttribute(new InterleavedBuffer(new Float32Array(values),3),3,0):new Float32BufferAttribute(values,3)
++  const grid=heightGridOf(position,0)
++  for(let batch=0;batch<12;batch++){
++   const sample=grid.footprintSampler(),angle=batch*.73,cos=Math.cos(angle),sin=Math.sin(angle)
++   for(let z=0;z<=40;z++)for(let x=0;x<=40;x++){
++    const px=(x/40-.5)*2.8,pz=(z/40-.5)*2.8
++    const a=px*cos+pz*sin,b=pz*cos-px*sin
++    expect(Object.is(sample(a,b),grid.sample(a,b))).toBe(true)
++   }
++   for(const [x,z] of [[0,0],[1,1],[-1,-1],[Infinity,0],[NaN,0],[0,NaN]])expect(Object.is(sample(x,z),grid.sample(x,z))).toBe(true)
++  }
++ })
++ it('reads one cell once per footprint and sees edits in the next footprint',()=>{
++  const position=new Float32BufferAttribute([0,0,0,1,1,0,0,2,1,1,3,1],3),grid=heightGridOf(position,0),getY=vi.spyOn(position,'getY')
++  const first=grid.footprintSampler()
++  for(let i=0;i<100;i++)first(.1+i*.001,.2)
++  expect(getY).toHaveBeenCalledTimes(4)
++  position.setY(0,9);position.needsUpdate=true
++  const next=grid.footprintSampler()
++  expect(next(.1,.2)).toBe(grid.sample(.1,.2))
++  expect(next(.1,.2)).not.toBe(first(.1,.2))
++ })
++})
+diff --git a/scripts/perf/verify-footprint-sampling.mjs b/scripts/perf/verify-footprint-sampling.mjs
+new file mode 100644
+index 00000000..312b419d
+--- /dev/null
++++ b/scripts/perf/verify-footprint-sampling.mjs
+@@ -0,0 +1,50 @@
++// Actual-scene point-for-point equivalence; never use this instrumented run for timing.
++import assert from 'node:assert/strict'
++import {createRequire} from 'node:module'
++const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright')
++const origin=process.env.PROFILE_ORIGIN||'http://127.0.0.1:5173',demos=process.argv.slice(2)
++assert.ok(demos.length&&demos.every(v=>/^[a-z0-9-]+$/.test(v)))
++const browser=await chromium.launch({executablePath:process.env.CHROME_PATH})
++try{
++ for(const demo of demos){
++  const page=await browser.newPage({viewport:{width:1000,height:800},deviceScaleFactor:2}),errors=[]
++  page.on('pageerror',e=>errors.push(e.message))
++  await page.route('**/footprint-check',r=>r.fulfill({contentType:'text/html',body:'<rr0-scene style="display:block;width:1000px;height:600px"></rr0-scene>'}))
++  await page.goto(origin+'/footprint-check')
++  await page.evaluate(async demo=>{
++   await import('/@vite/env');const {registerScene}=await import('/src/component/SceneElement.ts');registerScene()
++   window.scene=document.querySelector('rr0-scene');scene.setAttribute('max-pixel-ratio','1.5');scene.sceneRenderer.holdPixelRatio(1.5)
++   await scene.loadFromSrc('/demo-data/'+demo+'.json');scene.sceneRenderer.setReferencesShown(false)
++  },demo)
++  const ready=()=>page.waitForFunction(()=>{const r=scene.sceneRenderer;return r.framesDrawn>0&&r.sceneSettled()&&!r.railwayPreparing},undefined,{timeout:90000})
++  await ready()
++  await page.evaluate(()=>{
++   const r=scene.sceneRenderer,original=r.heightSampler
++   window.footprintChecks={points:0,footprints:0}
++   r.heightSampler=function(mesh,footprint=false){
++    const sample=original.call(this,mesh,footprint)
++    if(!footprint)return sample
++    const reference=original.call(this,mesh,false);footprintChecks.footprints++
++    return(x,z)=>{
++     const actual=sample(x,z),expected=reference(x,z);footprintChecks.points++
++     if(!Object.is(actual,expected))throw Error(JSON.stringify({message:'Footprint sample changed',x,z,actual,expected}))
++     return actual
++    }
++   }
++  })
++  const rows=[]
++  for(const time of [0,6000,10000,15000]){
++   await page.evaluate(t=>{scene.ufoElement.currentTime=t},time);await ready()
++   rows.push(await page.evaluate(t=>{
++    const r=scene.sceneRenderer
++    // Force every object's current footprint through both samplers, including
++    // stationary objects that correctly reuse their ground during playback.
++    for(const group of r.decorGroups.values())delete group.userData.footprintKey
++    r.updateDecorAnchoring(r.decorReferencePose,r.decorCurrentPose,t)
++    return{t,...footprintChecks,terrain:!!r.terrainMesh,decor:r.decorObjects.length,referencesShown:r.areReferencesShown}
++   },time))
++  }
++  assert.ok(rows.at(-1).points>0&&rows.every(r=>r.terrain&&!r.referencesShown));assert.deepEqual(errors,[])
++  console.log(JSON.stringify({demo,rows,errors}));await page.close()
++ }
++}finally{await browser.close()}

@@ -5561,3 +5561,28 @@ All 60 targeted tests across nine files, diagnostic TypeScript and the productio
 build pass (9.85 s). The build emits the same 349 hashed JavaScript asset names as
 before this experiment. No active-renderer quality or performance change follows
 from retaining this opt-in diagnostic.
+
+### Footprint cell-read experiment rejected
+
+The acceptance criterion is a demonstrated improvement in performance at equal
+rendering quality, or improved rendering at comparable performance, with neither
+axis regressing. Reduced operation counts and passing tests alone do not qualify.
+A synchronous footprint-local cache preserved all 2,418,575 actual-scene sampled
+heights and 60,732 interpolation comparisons. It reduced observed anchoring time
+from 2.36 to 2.24 ms in one CPU-profile pair, but did not demonstrate an overall
+playback improvement. Twelve sequential, alternating-order playback runs retained
+1500x844 buffers, ratio1.5, terrain and effects, with photo/video references hidden.
+Maffliers averaged46.76 calls/s before and46.59 after, with one additional gap
+above50ms. Silly averaged57.73/58.01; those results do not prove a general gain.
+The production changes and their executable test additions were therefore removed.
+The [rejected patch](experiments/footprint-sampling-rejected.patch) and
+[measurements](experiments/footprint-sampling-rejected.json) preserve reproducibility.
+
+The retained change is diagnostic: profile-scene.mjs supports PROFILE_ROOT, RATIO,
+SIMULATION_ONLY, WAIT_READY, PROFILE_GPU, PROFILE_WARMUP_MS and PROFILE_DURATION_MS.
+It excludes sampling-profiler startup from frame intervals, awaits module imports
+so failures surface immediately, and checks context loss, empty profiles and
+query counts. GPU elapsed intervals around renderOnce are not exclusive busy time;
+other GPU work can affect scheduling. A final GPU-enabled smoke run passes on the
+restored renderer. No rendering improvement or completion of the atmosphere goal
+is claimed from this instrumentation change.
