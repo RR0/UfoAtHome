@@ -6469,3 +6469,63 @@ SOURCE_BASIS=1 SOURCE_PREFETCH=1 REFERENCE_MAIN_ONLY=1 VISIBLE_OUTPUT=1 node scr
 This completes a tested source-sampling primitive and diagnostic coherence
 checks, not production camera-field integration, verified constant 60 FPS,
 cold-start acceptance, or resolution of the remaining spatial quality failures.
+
+### Asynchronous direct-source darkness proof and conditioning controls
+
+`AerialDirectDarkness` tests all 7,350 RGB coefficient texels of the two direct
+terms for one source in the native 75 x 294 basis. Its conservative occlusion
+query proves zero only when every magnitude bit is zero, accepting either sign
+of zero while rejecting nonzero subnormals, negative values, infinities and
+NaNs. Multiple scattering and alpha are deliberately excluded. No texel or
+buffer readback occurs. A settled result is a CPU lookup by texture identity,
+raw revision and source; phase/irradiance changes cannot make zero raw terms
+nonzero. The caller must still validate the current basis descriptor.
+
+The camera-owner diagnostic now uses this proof instead of its initial source
+readback and frozen-raw-revision restriction. A new/pending raw epoch retains
+the exact native program until its own query completes. The GPU controls pass
+42 recorded scenarios, including each RGB channel, first/last direct texels,
+both sources, excluded terms, subnormals, nonfinite values and content changes.
+Additional assertions cover pending query replacement, query conflicts, invalid
+layout and disposal. The actual 3D owner checks six poses, other/nested cameras,
+all prior input invalidations, and a conservatively advanced raw revision with
+identical texels. Its first pending draw is exactly native; it then recovers
+asynchronously. The latter is a revision-invalidation control, not a claim that
+the physical recording clock is already integrated. Maffliers' uniform bypass
+needs no source query or camera-field generation.
+
+Two interpolation controls remain unsuccessful. Explicit Float32 angular
+bilinear filtering leaves the same 33 worsened final-display components as
+hardware filtering; it is removed, with its patch retained in the artifact.
+Optional `FIELD_NORMALIZATION=optical` stores the signed correction divided by
+`1 - exp(-tauGreen)`, using the actual green-channel path extinction, instead
+of dividing by forward distance. At zero distance it uses the analytic ratio
+of derivatives. This changes representation, not the physical integral at the
+computed nodes, preserves signed RGB and keeps the 174,080-byte field. It lowers
+the recorded HDR RMS from about 2.64e-7 to 2.57e-7, but still worsens 29 final RGB
+components by one byte level and retains nine HDR fixture budget failures.
+Reference shader code generation also changes slightly between these controls;
+the small count difference is not a pixel-identical causal proof. It is not
+selected as an accepted quality improvement.
+
+`TIMING_BATCH=8` measures eight equal-load frames per GPU query, reporting time
+per frame and command counts per batch. Mirrors refresh on every frame in both
+variants. Two optical-field runs give Silly native/field median GPU times
+11.02/11.44 ms and 11.10/11.09 ms; median paired differences are +0.383 and
+-0.016 ms. This reduces the earlier wide per-image variation but does not
+establish a speed improvement or production playback/cold-start acceptance.
+
+The TypeScript/Vite build passes. All 367 generated application assets have the
+same names and SHA-256 contents before/after: the new classifier and these
+experiments are not imported by the ordinary application. No ordinary renderer
+is switched to the field, and no existing error threshold is relaxed.
+
+[Raw proof, ownership, filtering and timing controls](experiments/aerial-direct-darkness.json)
+retain the failed alternatives and the asset comparison. Reproduce sequentially:
+
+```sh
+node scripts/perf/aerial-direct-darkness.mjs
+SOURCE_BASIS=1 SOURCE_PREFETCH=1 OWNER_COPIES=1 node scripts/perf/aerial-camera-owner.mjs observer-silly-le-long observer-maffliers
+TIMING_BATCH=8 FIELD_NORMALIZATION=optical SOURCE_BASIS=1 SOURCE_PREFETCH=1 OWNER_COPIES=1 node scripts/perf/aerial-camera-owner.mjs observer-silly-le-long observer-maffliers
+FIELD_NORMALIZATION=optical SOURCE_BASIS=1 SOURCE_PREFETCH=1 REFERENCE_MAIN_ONLY=1 VISIBLE_OUTPUT=1 node scripts/perf/native-path-scene.mjs observer-silly-le-long observer-maffliers
+```

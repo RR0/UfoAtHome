@@ -6,6 +6,8 @@ import {basename} from 'node:path'
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright')
 const origin=process.env.PROFILE_ORIGIN||'http://127.0.0.1:51874',directory=mkdtempSync('scripts/perf/.deferred-scene-')
 writeFileSync(directory+'/harness.html','<!doctype html><link rel="icon" href="data:,"><body style="margin:0"><rr0-scene style="display:block;width:1000px;height:563px"></rr0-scene></body>')
+const timingBatch=Number(process.env.TIMING_BATCH||1)
+if(!Number.isSafeInteger(timingBatch)||timingBatch<1||timingBatch>64)throw Error('Invalid timer batch')
 let browser
 try{
  browser=await chromium.launch({executablePath:process.env.CHROME_PATH,headless:false})
@@ -23,9 +25,10 @@ try{
   await page.waitForFunction(()=>scene.sceneRenderer.framesDrawn>0&&scene.sceneRenderer.sceneSettled()&&!scene.sceneRenderer.railwayPreparing,undefined,{timeout:120000}).catch(async e=>{console.error(await page.evaluate(()=>{const r=scene.sceneRenderer;return{frames:r.framesDrawn,settled:r.sceneSettled(),railway:r.railwayPreparing,terrain:!!r.terrainMesh,lost:r.renderer.getContext().isContextLost()}}));throw e})
   console.error('Loaded',demo)
   await page.waitForTimeout(2000)
-  const result=await page.evaluate(async({identity,copied,sourceBasis,prefetchSource})=>{
+  const result=await page.evaluate(async({identity,copied,sourceBasis,prefetchSource,normalization,timingBatch})=>{
    const T=await import('/scripts/perf/render-test-three.mjs'),r=scene.sceneRenderer,check=(v,m)=>{if(!v)throw Error(m)}
    const {AerialUniformTransmission}=await import('/src/render3d/AerialUniformTransmission.ts')
+   const {AerialDirectDarkness}=await import('/src/render3d/AerialDirectDarkness.ts')
    const {nativePathCorrectionTrial}=await import('/scripts/perf/native-path-correction-trial.mjs')
    const {cameraFroxelTrial}=await import('/scripts/perf/camera-froxel-trial.mjs')
    const visibility={posterHidden:scene.shadowRoot.querySelector('#scene-poster').hidden,referencesShown:r.areReferencesShown,canvasDisplay:getComputedStyle(r.renderer.domElement).display}
@@ -38,15 +41,11 @@ try{
    image()
    if(sourceBasis&&!copied)throw Error('Basis source diagnostic requires owned material copies')
    const reference=await nativePathCorrectionTrial(r,'native',{sourceBasis,prefetchSource});reference.detach()
-   let otherPixels
-   if(sourceBasis){otherPixels=new Float32Array(50*147*4);r.renderer.readRenderTargetPixels(r.scatteredSky.tables.aerial,0,reference.selected===1?147:0,50,147,otherPixels)}
-   else{otherPixels=new Float32Array(r.scatteredSky.tables.directPaths.width*r.scatteredSky.tables.directPaths.height/2*4);r.renderer.readRenderTargetPixels(r.scatteredSky.tables.directPaths,0,reference.selected===1?r.scatteredSky.tables.directPaths.height/2:0,r.scatteredSky.tables.directPaths.width,r.scatteredSky.tables.directPaths.height/2,otherPixels)}
    const companionAllocatedByCandidate=!!r.scatteredSky.tables.directPaths
    if(sourceBasis)check(!companionAllocatedByCandidate,'Basis field allocated a companion')
-   check(otherPixels.every((v,i)=>i%4===3||v===0),'Second direct source requires its own cloud field')
-   const sourceRevision=reference.source.revision,sourceSelected=reference.selected,proof=new AerialUniformTransmission(r.renderer)
-   const field=await cameraFroxelTrial(r,reference,{camera:sourceCamera})
-   let state='pending',ready=false,enabled=true,forceInvalid=false,generations=0,owner
+   const proof=new AerialUniformTransmission(r.renderer),darkProof=new AerialDirectDarkness(r.renderer)
+   const field=await cameraFroxelTrial(r,reference,{camera:sourceCamera,normalization})
+   let state='pending',darkState='pending',ready=false,enabled=true,forceInvalid=false,generations=0,owner
    const beforeView=view=>{
     ready=false
     if(forceInvalid)return
@@ -54,7 +53,11 @@ try{
     const c=r.scene.fog.color,fade=r.shadowSource===r.solarTransmission?r.sunThrough:r.shadowSource===r.lunarTransmission?r.moonThrough:undefined
     if(fade===undefined)return
     state=proof.poll(c.cloudMap,r.cloudShadows.revision,c.through,fade)
-    if(state==='varying'&&reference.refresh()&&reference.source.revision===sourceRevision&&reference.selected===sourceSelected&&field.updateCamera(view)){field.generate();generations++;ready=true}
+    if(state!=='varying'||!reference.refresh())return
+    const basis=r.scatteredSky.tables.aerialSourceBasis(c.volume.texture)
+    if(!basis){darkState='pending';return}
+    darkState=darkProof.poll(basis,reference.selected===1?2:1)
+    if(darkState==='dark'&&field.updateCamera(view)){field.generate();generations++;ready=true}
    }
    const withCamera=identity?((view,target,draw)=>{const previous=field.uniforms.fieldEnabled.value;field.uniforms.fieldEnabled.value=!!target;try{return draw()}finally{field.uniforms.fieldEnabled.value=previous}}):field.withCamera
    const current=()=>enabled&&ready&&(identity||field.valid&&reference.isCurrent())
@@ -67,7 +70,7 @@ try{
     const gl=r.renderer.getContext(),deadline=performance.now()+5000
     // Let an initial uniform proof complete without blocking on GPU work.
     image();gl.flush()
-    while(state==='pending'){check(performance.now()<deadline,'Uniform proof timeout');await new Promise(resolve=>setTimeout(resolve,2));image()}
+    while(state==='pending'||state==='varying'&&darkState==='pending'){check(performance.now()<deadline,'Uniform proof timeout');await new Promise(resolve=>setTimeout(resolve,2));image()}
     if(sourceBasis&&state==='varying'){
      check(field.valid,'Initial field unavailable for epoch checks')
      const c=r.scene.fog.color
@@ -96,13 +99,24 @@ try{
      check(!field.valid&&reference.refresh()&&!field.valid,'Restoring phase revived wrong integration')
      check(field.updateCamera(sourceCamera),'Restored phase update failed');field.generate();check(field.valid,'Restored phase regeneration rejected')
      epochChecks.push('phase invalidation, descriptor refresh and regeneration')
+     // Conservatively advance the raw epoch with identical texels: the first
+     // draw must reject the old proof, even when the physical image is unchanged.
+     owner.attach(false);image();const beforeEpoch=image()
+     table.aerialRevision++
+     owner.attach(true);const pendingEpoch=image()
+     check(darkState==='pending'&&!ready,'Old darkness proof accepted for new raw epoch')
+     check(diff(beforeEpoch,pendingEpoch).changed===0,'Pending darkness epoch changed native image')
+     gl.flush();const epochDeadline=performance.now()+5000
+     while(darkState==='pending'){check(performance.now()<epochDeadline,'Raw darkness epoch timeout');await new Promise(resolve=>setTimeout(resolve,2));image()}
+     check(darkState==='dark'&&ready,'New raw epoch did not recover')
+     epochChecks.push('raw epoch invalidates darkness proof, exact native pending draw, async recovery')
     }
     for(const [x,z,yaw] of [[0,0,0],[0,0,.2],[0,0,-.2],[4,0,0],[-4,3,.1],[0,0,0]]){
      r.camera.position.copy(originalPosition).add(new T.Vector3(x,0,z));r.camera.quaternion.copy(originalQuaternion).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),yaw));r.camera.updateMatrixWorld(true)
      owner.attach(false);image();const native=image()
      enabled=true;owner.attach(true);image();const candidate=image(),active=diff(native,candidate)
      check(active.alpha===0,'Alpha changed')
-     if(state==='uniform'||identity)check(active.changed===0,JSON.stringify({message:'Uniform correction changed native scene',active,x,z,yaw}))
+     if(!ready||state==='uniform'||identity)check(active.changed===0,JSON.stringify({message:'Inactive correction changed native scene',active,x,z,yaw}))
      const eye=field.uniforms.fieldEye.value.toArray();if(ready&&!identity)check(eye.every((v,i)=>v===r.camera.position.toArray()[i]),'Stale field eye')
      forceInvalid=true;image();const invalid=image();forceInvalid=false
      const rejected=diff(native,invalid);check(rejected.changed===0,JSON.stringify({message:'Invalid owner changed native scene',rejected}))
@@ -137,19 +151,19 @@ try{
      for(const mode of round%2?['owned','native']:['native','owned']){
       owner.attach(mode==='owned');sameMirrorFrame()
       const query=gl.createQuery();gl.beginQuery(extension.TIME_ELAPSED_EXT,query)
-      counted={};const started=performance.now();sameMirrorFrame();pair[mode+'Cpu']=performance.now()-started;pair[mode+'Calls']=counted;counted=undefined
+      counted={};const started=performance.now();for(let i=0;i<timingBatch;i++)sameMirrorFrame();pair[mode+'Cpu']=(performance.now()-started)/timingBatch;pair[mode+'Calls']=counted;counted=undefined
       gl.endQuery(extension.TIME_ELAPSED_EXT);gl.flush();const until=performance.now()+15000
       while(!gl.getQueryParameter(query,gl.QUERY_RESULT_AVAILABLE)){check(performance.now()<until&&!gl.isContextLost(),'GPU timer timeout');await new Promise(resolve=>setTimeout(resolve,5))}
-      check(!gl.getParameter(extension.GPU_DISJOINT_EXT),'Disjoint timer');pair[mode]=gl.getQueryParameter(query,gl.QUERY_RESULT)/1e6;gl.deleteQuery(query)
+      check(!gl.getParameter(extension.GPU_DISJOINT_EXT),'Disjoint timer');pair[mode]=gl.getQueryParameter(query,gl.QUERY_RESULT)/1e6/timingBatch;gl.deleteQuery(query)
      }
      if(round>=4)timings.push(pair)
     }
     }finally{for(const name of calls)gl[name]=originals[name];r.mirrors.drawnAtMs=mirrorAt}
     const glError=gl.getError();check(glError===0,'WebGL error '+glError)
     const copies=copied?owner.copies:undefined,ownedPrograms=copied?owner.programs().size:undefined;owner.dispose()
-    return {epochChecks,prefetchSource,sourceBasis,companionAllocatedByCandidate,copied,copies,ownedPrograms,identity,visibility,poses,otherComparison,nestedComparison,nestedCalls,nestedActive,timings,mirrorProtocol:'Refresh on every timed and warm-up frame in both modes',generations,source:{width:target.width,height:target.height,samples:target.samples},fieldBytes:field.bytes,glError,readbacks:'Diagnostic image/reference checks only; classifier and producer use none'}
-   }finally{owner.dispose();field.dispose();reference.dispose();proof.dispose();r.camera.position.copy(originalPosition);r.camera.quaternion.copy(originalQuaternion);r.camera.updateMatrixWorld(true);r.renderer.render=render}
-  },{identity:process.env.NATIVE_IDENTITY==='1',copied:process.env.OWNER_COPIES==='1',sourceBasis:process.env.SOURCE_BASIS==='1',prefetchSource:process.env.SOURCE_PREFETCH==='1'})
+    return {normalization,timingBatch,otherSourceProof:darkState,epochChecks,prefetchSource,sourceBasis,companionAllocatedByCandidate,copied,copies,ownedPrograms,identity,visibility,poses,otherComparison,nestedComparison,nestedCalls,nestedActive,timings,mirrorProtocol:'Refresh on every timed and warm-up frame in both modes',generations,source:{width:target.width,height:target.height,samples:target.samples},fieldBytes:field.bytes,glError,readbacks:'Diagnostic image/reference checks only; both uniformity and other-source classification use asynchronous occlusion queries'}
+   }finally{owner.dispose();field.dispose();reference.dispose();proof.dispose();darkProof.dispose();r.camera.position.copy(originalPosition);r.camera.quaternion.copy(originalQuaternion);r.camera.updateMatrixWorld(true);r.renderer.render=render}
+  },{identity:process.env.NATIVE_IDENTITY==='1',copied:process.env.OWNER_COPIES==='1',sourceBasis:process.env.SOURCE_BASIS==='1',prefetchSource:process.env.SOURCE_PREFETCH==='1',normalization:process.env.FIELD_NORMALIZATION||'distance',timingBatch})
   assert.deepEqual(errors,[]);assert.equal(result.glError,0,'WebGL error');rows.push({demo,result,errors});await page.close()
  }
  console.log(JSON.stringify(rows,null,2))

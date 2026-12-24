@@ -1,7 +1,7 @@
 // Per-view diagnostic, never imported by the engine. A separate producer keeps
 // integration loops out of surfaces. Refresh camera/inputs explicitly before use;
 // no temporal history or reuse across a changed pose is accepted.
-export async function cameraFroxelTrial(host,reference,{width=32,height=18,depth=16,steps=32,camera=host.camera,depthInterpolation='linear',lookup='screen',highpSamplers=false}={}){
+export async function cameraFroxelTrial(host,reference,{width=32,height=18,depth=16,steps=32,camera=host.camera,depthInterpolation='linear',lookup='screen',highpSamplers=false,normalization='distance'}={}){
  if(reference.samplerDisposed)throw Error('Disposed source sampler')
  const T=await import('/scripts/perf/render-test-three.mjs')
  const {EXPONENTIAL_MEAN_DENSITY_GLSL}=await import('/src/render3d/AerialIntegration.ts')
@@ -10,6 +10,7 @@ export async function cameraFroxelTrial(host,reference,{width=32,height=18,depth
  if(![width,height,depth,steps].every(n=>Number.isSafeInteger(n)&&n>=2)||steps>256)throw Error('Invalid froxel grid')
  if(!['linear','monotone'].includes(depthInterpolation))throw Error('Invalid depth interpolation')
  if(!['screen','ray'].includes(lookup))throw Error('Invalid field lookup')
+ if(!['distance','optical'].includes(normalization))throw Error('Invalid field normalization')
  const renderer=host.renderer,c=host.scene.fog.color
  const columns=Math.ceil(Math.sqrt(depth)),rows=Math.ceil(depth/columns),tile=new T.Vector2(width+2,height+2)
  const output=new T.WebGLRenderTarget(tile.x*columns,tile.y*rows,{type:T.FloatType,minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:false})
@@ -44,7 +45,8 @@ export async function cameraFroxelTrial(host,reference,{width=32,height=18,depth
    float az=fract(atan(unitRay.x,-unitRay.z)*.15915494309189535),elevation=asin(clamp(unitRay.y/length(unitRay),-1.,1.));
    float row=(1.+sign(elevation)*sqrt(abs(elevation)*.63661977236758))*72.;vec2 sourceUv=(vec2(az*192.,row)+.5)/vec2(193.,145.);
    integral=${reference.cachedSourceNodes?'trialSliceUncached':'trialSlice'}(0.,sourceUv)*trialScale*length(unitRay)*(testAir*exp(-testEye.y/8000.)+testHaze*exp(-testEye.y/1200.))*(trialTransmission(testEye)-fogColor.through);
-  }else{aerialPathCorrection(ray,integral);integral/=distance;}
+   ${normalization==='optical'?`float derivative=length(unitRay)*(testAir.g*exp(-testEye.y/8000.)+testHaze.g*exp(-testEye.y/1200.));if(!(derivative>0.))return;integral/=derivative;`:''}
+  }else{aerialPathCorrection(ray,integral);${normalization==='optical'?`vec3 air,haze;aerialExtinctions(air,haze);float loss=trialLoss(vec3(length(ray)*(air.g+haze.g))).g;if(!(loss>0.))return;integral/=loss;`:'integral/=distance;'}}
   value=vec4(integral,1.);
  }`})
  const scene=new T.Scene(),quadCamera=new T.OrthographicCamera(-1,1,1,-1,0,1),geometry=new T.PlaneGeometry(2,2);scene.add(new T.Mesh(geometry,material))
@@ -127,7 +129,10 @@ export async function cameraFroxelTrial(host,reference,{width=32,height=18,depth
    value+=t*(1.-t)*((1.-t)*(m0-d1)+t*(d1-m1));
    value=clamp(value,min(aValue,bValue),max(aValue,bValue));
   }`:''}
-  integral=value*forward;
+  ${normalization==='optical'?`
+  vec3 air,haze;aerialExtinctions(air,haze);float tau=length(ray)*(air.g+haze.g);
+  float loss=tau<.1?tau*(1.-tau*(.5-tau*(1./6.-tau*(1./24.-tau*(1./120.-tau/720.))))):1.-exp(-tau);
+  integral=value*loss;`:'integral=value*forward;'}
   return aerialFiniteFloat(integral);
  }
  #endif`
@@ -139,5 +144,5 @@ export async function cameraFroxelTrial(host,reference,{width=32,height=18,depth
   if(matches)uniforms.fieldViewport.value.copy(viewport)
   try{return draw()}finally{uniforms.fieldEnabled.value=previous}
  }
- return {provider,uniforms,withCamera,updateCamera,key:`froxel-normalized-viewport-trial-${width}-${height}-${depth}-${depthInterpolation}-${lookup}`,generate,output,bytes:output.width*output.height*16,get valid(){return currentInputs()},dispose(){valid=false;output.dispose();material.dispose();geometry.dispose()}}
+ return {provider,uniforms,withCamera,updateCamera,key:`froxel-normalized-viewport-trial-${width}-${height}-${depth}-${depthInterpolation}-${lookup}-${normalization}`,generate,output,bytes:output.width*output.height*16,get valid(){return currentInputs()},dispose(){valid=false;output.dispose();material.dispose();geometry.dispose()}}
 }
