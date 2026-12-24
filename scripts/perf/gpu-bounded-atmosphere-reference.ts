@@ -26,7 +26,7 @@ export class GpuBoundedAtmosphereReference {
   private readonly camera=new OrthographicCamera(-1,1,1,-1,0,1)
   private readonly geometry=new PlaneGeometry(2,2)
   private readonly material:RawShaderMaterial
-  constructor(maxSteps=8192,readonly signed=false,size=1,readonly signedSource=false,readonly depthBatch=false,readonly lazyAtlas=false,readonly globalCapacity=0,readonly manualNative=false,readonly compactPath=false){
+  constructor(maxSteps=8192,readonly signed=false,size=1,readonly signedSource=false,readonly depthBatch=false,readonly lazyAtlas=false,readonly globalCapacity=0,readonly manualNative=false,readonly compactPath=false,readonly clippedCloud=false){
     if(manualNative&&lazyAtlas)throw Error('Manual native interpolation excludes the on-demand source control')
     if(![0,32,64,128,256].includes(globalCapacity))throw Error('Invalid diagnostic global capacity')
     if(!Number.isSafeInteger(size)||size<1||size>128)throw Error('Invalid diagnostic target size')
@@ -35,7 +35,7 @@ export class GpuBoundedAtmosphereReference {
     if(!Number.isSafeInteger(maxSteps)||maxSteps<1||maxSteps>16384)throw Error('Invalid GPU diagnostic work budget')
     this.nodes.minFilter=this.nodes.magFilter=NearestFilter
     this.material=new RawShaderMaterial({glslVersion:GLSL3,depthTest:false,depthWrite:false,blending:NoBlending,
-      defines:{...(compactPath?{BS_CUSTOM_DOMAIN:1,BS_RESERVED_ERROR:1}:{}),...(globalCapacity?{BS_GLOBAL_BUDGET:1,BS_GLOBAL_CAPACITY:globalCapacity}:{}),...(lazyAtlas?{BS_LAZY_ATLAS:1}:{}),...(depthBatch?{BS_DEPTH_BATCH:1}:{}),...(signed?{CLOUD_FIELD_SIGNED:1}:{}),...(signedSource?{BS_SIGNED_SOURCE:1}:{})},
+      defines:{...(clippedCloud?{CB_CLIPPED_GRADIENT:1}:{}),...(compactPath?{BS_CUSTOM_DOMAIN:1,BS_RESERVED_ERROR:1}:{}),...(globalCapacity?{BS_GLOBAL_BUDGET:1,BS_GLOBAL_CAPACITY:globalCapacity}:{}),...(lazyAtlas?{BS_LAZY_ATLAS:1}:{}),...(depthBatch?{BS_DEPTH_BATCH:1}:{}),...(signed?{CLOUD_FIELD_SIGNED:1}:{}),...(signedSource?{BS_SIGNED_SOURCE:1}:{})},
       vertexShader:'in vec3 position;void main(){gl_Position=vec4(position.xy,0.,1.);}',
       uniforms:{asbAtlas:{value:this.nodes},uDepthMode:{value:false},uDepth:{value:null},uRayFromClip:{value:new Matrix4()},uDepthViewport:{value:new Vector4()},uPixelOrigin:{value:new Vector2()},uUseAtlas:{value:false},uSourceLayer:{value:1},fogColor:{value:{volume:this.nodes,scale:1,replaced:new Vector4(0,0,0,120)}},uNodes:{value:this.nodes},uInputRay:{value:new Vector3()},cloudBoundsEven:{value:null},cloudBoundsOdd:{value:null},cloudBoundsMap:{value:null},cloudBoundsEye:{value:new Vector3()},cloudBoundsMapEye:{value:new Vector3()},cloudBoundsProjection:{value:new Vector3()},cloudBoundsThrough:{value:1},bsIntervalLimit:{value:16384},bsDomain:{value:new Vector2(signed?-1:0,1)},bsEyeHeight:{value:0},bsAtlasAltitude:{value:120},bsWeight:{value:1},bsAir:{value:new Vector3()},bsHaze:{value:new Vector3()},bsAbsolute:{value:new Vector3()},bsRelative:{value:0},uUseHistory:{value:false},uHistory:{value:new Vector3()},uHistoryError:{value:new Vector3()},uCurrentTolerance:{value:new Vector3()}},
       fragmentShader:`precision highp float;precision highp int;

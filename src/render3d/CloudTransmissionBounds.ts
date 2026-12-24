@@ -78,7 +78,11 @@ CloudTransmissionRange cloudTransmissionBundleBounds(vec3 rayLo,vec3 rayHi,float
   vec2 lower=vec2(x.x,z.x)*48.+48.,upper=vec2(x.y,z.y)*48.+48.;
   // Grid-conversion rounding must not drop a cell touched by the exact rectangle.
   lower-=.00002;upper+=.00002;
+  #ifdef CB_CLIPPED_GRADIENT
+  CloudRawBounds raw=cloudRawBoundsClipped(cloudBoundsMap,lower,upper,cloudBoundsEven,cloudBoundsOdd);
+  #else
   CloudRawBounds raw=cloudRawBoundsTight(cloudBoundsMap,lower,upper,cloudBoundsEven,cloudBoundsOdd);
+  #endif
   result.valid=result.valid&&raw.valid;
   // Equal outward endpoints prove a constant raw field throughout this rectangle.
   // Preserve exact uniform regions instead of inventing derivative/numerical width there.

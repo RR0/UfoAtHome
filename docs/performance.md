@@ -5757,3 +5757,70 @@ Reproduce functional checks with `NATIVE_SOURCES=1 SIGNED_SOURCE=1 GPU_CHECK=1
 BATCH_CHECK=1 BATCH_CERTIFICATE=1 PATH_DISTANCE_M=6400 node
 scripts/perf/atmosphere-tile-physical.mjs`, then repeat at1600m. Add `BATCH_TIMING=1`
 for the separate GPU timings. Run sequentially, away from builds and tests.
+
+### Clipped gradients reduce fresh-integration work (diagnostic)
+
+The fresh GPU solver used full-cell gradient ranges even after its transmission
+interval shrank inside a cell. `CB_CLIPPED_GRADIENT` now opts into the existing
+`cloudRawBoundsClipped` enclosure, which evaluates bilinear derivatives on the
+actual clipped rectangle. Broader rectangles retain hierarchy bounds; grid/clamp
+boundaries include both one-sided derivatives and zero where appropriate. The
+field, source interpolation, quadrature rule, numerical allowances and current
+error target are unchanged. This option is not installed in ordinary rendering.
+
+`BATCH_CLIPPED_CLOUD=1` compares identical prefetched25 native source nodes and
+identical schedulers. It also sends the candidate GPU anchors through the family
+certificate and native-material checks. On Chrome161/M3 Pro, the same32x1 window
+in a1500x844, four-sample source with reversed Float32 depth gives:
+
+| Distance | Cloud offset | Full-cell median | Clipped median |
+| --- | --- | --- | --- |
+| 1600m | 0m | 5.841ms | 3.789ms |
+| 1600m | 400m | 22.975ms | 4.949ms |
+| 1600m | 800m | 5.907ms | 4.771ms |
+| 6400m | 0m | 10.993ms | 8.468ms |
+| 6400m | 400m | 43.792ms | 7.212ms |
+| 6400m | 800m | 6.948ms | 4.979ms |
+
+Each measurement uses six warmups and thirty alternating, individually polled
+GPU-query pairs. The6400m trial is repeated three times; the harder window gives
+43.738/7.219,43.668/7.162 and43.792/7.212ms. Representative fresh interval counts
+change from397-490 to352,834-1980 to283-294, and283-296 to197-199. The decrease
+comes from tighter enclosures, not a smaller source or a relaxed tolerance.
+These elapsed draw intervals are not exclusive GPU busy time or full-camera FPS.
+
+All96 candidate rays at6400m retain certificate acceptance and native-material
+use; all96 at1600m still reject and retain native RGB. Independent centre/corner
+references pass1152 RGB family checks with the same5e-9 absolute plus5e-5 current
+endpoint target and65536/131072-step reference sums. Source/epoch/geometry/fog
+rejection controls remain intact. General physical and signed-field checks also
+pass1,129,480 clipped-cell gradient enclosures,3256 ray configurations and107448
+transmission samples. The existing derivative spot check uses a1e-4 finite-
+difference allowance; the cell-gradient comparisons themselves use exact bilinear
+endpoint formulas. These checks do not replace the analytical model assumptions
+or prove all GPU arithmetic universally.
+
+Two additional paths are not selected. A strict single-cell direct query gives
+only small improvements in two windows and no gain in the third exploratory
+trial. Its code was removed; the [unselected patch](experiments/aerial-local-cell-unselected.patch)
+can reproduce it on this checkpoint with `BATCH_LOCAL_CLOUD=1` in addition to the
+clipped flag. The matched global256 scheduler cuts fresh intervals further but
+uses nearly all the error budget: zero cached-material uses pass. Reserving an
+anchor fraction0.4 fails the native nonvacuity guard; at0.3 the original global
+control exhausts256 intervals before a matched candidate result. No precision is
+weakened to hide these failures. `BATCH_ANCHOR_FRACTION` exposes that stricter
+anchor-only experiment while consumers keep the original current-query target.
+
+The24 targeted tests, diagnostic TypeScript checks and production build pass
+(10.48s). The same349 hashed JavaScript assets are emitted. No full-camera
+producer or temporal material activation follows: the selected method still
+needs about150-350 fresh intervals here, and live epochs, both direct sources,
+packed memory/startup and enabled-scene gates on Silly-le-Long and Maffliers remain
+open. [Matched timings, independent checks and unselected results](experiments/aerial-clipped-gradients-summary.json)
+retain the evidence.
+
+Reproduce with `NATIVE_SOURCES=1 SIGNED_SOURCE=1 GPU_CHECK=1 BATCH_CHECK=1
+BATCH_CERTIFICATE=1 BATCH_CLIPPED_CLOUD=1 BATCH_TIMING=1 PATH_DISTANCE_M=6400 node
+scripts/perf/atmosphere-tile-physical.mjs`, then repeat at1600m. General enclosure
+checks use `CLIPPED_GRADIENT=1 node scripts/perf/cloud-field-bounds.mjs`, with
+`SIGNED_BOUNDS=1` for the signed field. Run sequentially, away from builds/tests.

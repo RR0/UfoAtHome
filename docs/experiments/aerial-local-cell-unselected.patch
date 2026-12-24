@@ -1,0 +1,122 @@
+--- a/src/render3d/CloudFieldBounds.ts
++++ b/src/render3d/CloudFieldBounds.ts
+@@ -239,6 +239,37 @@
+   if(r.value.x==r.value.y)r.dx=r.dy=vec2(0.);
+   r.valid=r.valid&&r.dx.x<=r.dx.y&&r.dy.x<=r.dy.y;return r;
+ }
++// A strict single-cell rectangle has exact bilinear extrema at its four
++// corners. Grid seams, clamp boundaries and broader rectangles keep the
++// original clipped hierarchy path, including both one-sided derivatives.
++CloudRawBounds cloudRawBoundsClippedLocal(highp sampler2D map,vec2 lower,vec2 upper,highp usampler2D even,highp usampler2D odd){
++  CloudRawBounds r;r.valid=false;r.value=vec2(0.,1.);r.dx=r.dy=vec2(-1.,1.);
++  if(any(isnan(lower))||any(isinf(lower))||any(isnan(upper))||any(isinf(upper))||any(greaterThan(lower,upper)))return r;
++  if(any(lessThanEqual(lower,vec2(0.)))||any(greaterThanEqual(upper,vec2(96.))))return cloudRawBoundsClipped(map,lower,upper,even,odd);
++  ivec2 lo=ivec2(ceil(lower))-1,hi=ivec2(floor(upper));
++  if(any(notEqual(lo,hi)))return cloudRawBoundsClipped(map,lower,upper,even,odd);
++  if(!boundsMetadataValid(cloudBoundsNode(ivec2(0),7,even,odd).w))return r;
++  vec4 v=vec4(texelFetch(map,lo,0).r,texelFetch(map,lo+ivec2(1,0),0).r,texelFetch(map,lo+ivec2(0,1),0).r,texelFetch(map,lo+1,0).r);
++  #ifdef CLOUD_FIELD_SIGNED
++  const float domainLo=-1.;
++  #else
++  const float domainLo=0.;
++  #endif
++  if(any(isnan(v))||any(isinf(v))||any(lessThan(v,vec4(domainLo)))||any(greaterThan(v,vec4(1.))))return r;
++  r.valid=true;
++  if(all(equal(v,vec4(v.x)))){r.value=vec2(v.x);r.dx=r.dy=vec2(0.);return r;}
++  vec2 a=lower-vec2(lo),b=upper-vec2(lo);
++  vec2 bottom=mix(vec2(v.x),vec2(v.y),vec2(a.x,b.x)),top=mix(vec2(v.z),vec2(v.w),vec2(a.x,b.x));
++  vec4 corners=vec4(mix(bottom,top,a.y),mix(bottom,top,b.y));
++  vec2 gx=mix(vec2(v.y-v.x),vec2(v.w-v.z),vec2(a.y,b.y));
++  vec2 gy=mix(vec2(v.z-v.x),vec2(v.w-v.y),vec2(a.x,b.x));
++  // Same engineering allowance as clipped gradients, also covering the two
++  // bilinear interpolation stages. Verified separately against CPU samples.
++  float error=.000004*(1.+max(max(abs(v.x),abs(v.y)),max(abs(v.z),abs(v.w))));
++  r.value=vec2(min(min(corners.x,corners.y),min(corners.z,corners.w))-error,max(max(corners.x,corners.y),max(corners.z,corners.w))+error);
++  r.dx=vec2(min(gx.x,gx.y)-error,max(gx.x,gx.y)+error);
++  r.dy=vec2(min(gy.x,gy.y)-error,max(gy.x,gy.y)+error);return r;
++}
+
+ `
+
+--- a/src/render3d/CloudTransmissionBounds.ts
++++ b/src/render3d/CloudTransmissionBounds.ts
+@@ -78,7 +78,9 @@
+   vec2 lower=vec2(x.x,z.x)*48.+48.,upper=vec2(x.y,z.y)*48.+48.;
+   // Grid-conversion rounding must not drop a cell touched by the exact rectangle.
+   lower-=.00002;upper+=.00002;
+-  #ifdef CB_CLIPPED_GRADIENT
++  #ifdef CB_LOCAL_CELL
++  CloudRawBounds raw=cloudRawBoundsClippedLocal(cloudBoundsMap,lower,upper,cloudBoundsEven,cloudBoundsOdd);
++  #elif defined(CB_CLIPPED_GRADIENT)
+   CloudRawBounds raw=cloudRawBoundsClipped(cloudBoundsMap,lower,upper,cloudBoundsEven,cloudBoundsOdd);
+   #else
+   CloudRawBounds raw=cloudRawBoundsTight(cloudBoundsMap,lower,upper,cloudBoundsEven,cloudBoundsOdd);
+--- a/scripts/perf/gpu-bounded-atmosphere-reference.ts
++++ b/scripts/perf/gpu-bounded-atmosphere-reference.ts
+@@ -26,7 +26,8 @@
+   private readonly camera=new OrthographicCamera(-1,1,1,-1,0,1)
+   private readonly geometry=new PlaneGeometry(2,2)
+   private readonly material:RawShaderMaterial
+-  constructor(maxSteps=8192,readonly signed=false,size=1,readonly signedSource=false,readonly depthBatch=false,readonly lazyAtlas=false,readonly globalCapacity=0,readonly manualNative=false,readonly compactPath=false,readonly clippedCloud=false){
++  constructor(maxSteps=8192,readonly signed=false,size=1,readonly signedSource=false,readonly depthBatch=false,readonly lazyAtlas=false,readonly globalCapacity=0,readonly manualNative=false,readonly compactPath=false,readonly clippedCloud=false,readonly localCloud=false){
++    if(localCloud&&!clippedCloud)throw Error('Local cloud cells require clipped gradients')
+     if(manualNative&&lazyAtlas)throw Error('Manual native interpolation excludes the on-demand source control')
+     if(![0,32,64,128,256].includes(globalCapacity))throw Error('Invalid diagnostic global capacity')
+     if(!Number.isSafeInteger(size)||size<1||size>128)throw Error('Invalid diagnostic target size')
+@@ -35,7 +36,7 @@
+     if(!Number.isSafeInteger(maxSteps)||maxSteps<1||maxSteps>16384)throw Error('Invalid GPU diagnostic work budget')
+     this.nodes.minFilter=this.nodes.magFilter=NearestFilter
+     this.material=new RawShaderMaterial({glslVersion:GLSL3,depthTest:false,depthWrite:false,blending:NoBlending,
+-      defines:{...(clippedCloud?{CB_CLIPPED_GRADIENT:1}:{}),...(compactPath?{BS_CUSTOM_DOMAIN:1,BS_RESERVED_ERROR:1}:{}),...(globalCapacity?{BS_GLOBAL_BUDGET:1,BS_GLOBAL_CAPACITY:globalCapacity}:{}),...(lazyAtlas?{BS_LAZY_ATLAS:1}:{}),...(depthBatch?{BS_DEPTH_BATCH:1}:{}),...(signed?{CLOUD_FIELD_SIGNED:1}:{}),...(signedSource?{BS_SIGNED_SOURCE:1}:{})},
++      defines:{...(localCloud?{CB_LOCAL_CELL:1}:{}),...(clippedCloud?{CB_CLIPPED_GRADIENT:1}:{}),...(compactPath?{BS_CUSTOM_DOMAIN:1,BS_RESERVED_ERROR:1}:{}),...(globalCapacity?{BS_GLOBAL_BUDGET:1,BS_GLOBAL_CAPACITY:globalCapacity}:{}),...(lazyAtlas?{BS_LAZY_ATLAS:1}:{}),...(depthBatch?{BS_DEPTH_BATCH:1}:{}),...(signed?{CLOUD_FIELD_SIGNED:1}:{}),...(signedSource?{BS_SIGNED_SOURCE:1}:{})},
+       vertexShader:'in vec3 position;void main(){gl_Position=vec4(position.xy,0.,1.);}',
+       uniforms:{asbAtlas:{value:this.nodes},uDepthMode:{value:false},uDepth:{value:null},uRayFromClip:{value:new Matrix4()},uDepthViewport:{value:new Vector4()},uPixelOrigin:{value:new Vector2()},uUseAtlas:{value:false},uSourceLayer:{value:1},fogColor:{value:{volume:this.nodes,scale:1,replaced:new Vector4(0,0,0,120)}},uNodes:{value:this.nodes},uInputRay:{value:new Vector3()},cloudBoundsEven:{value:null},cloudBoundsOdd:{value:null},cloudBoundsMap:{value:null},cloudBoundsEye:{value:new Vector3()},cloudBoundsMapEye:{value:new Vector3()},cloudBoundsProjection:{value:new Vector3()},cloudBoundsThrough:{value:1},bsIntervalLimit:{value:16384},bsDomain:{value:new Vector2(signed?-1:0,1)},bsEyeHeight:{value:0},bsAtlasAltitude:{value:120},bsWeight:{value:1},bsAir:{value:new Vector3()},bsHaze:{value:new Vector3()},bsAbsolute:{value:new Vector3()},bsRelative:{value:0},uUseHistory:{value:false},uHistory:{value:new Vector3()},uHistoryError:{value:new Vector3()},uCurrentTolerance:{value:new Vector3()}},
+       fragmentShader:`precision highp float;precision highp int;
+--- a/scripts/perf/atmosphere-tile-physical.mjs
++++ b/scripts/perf/atmosphere-tile-physical.mjs
+@@ -12,6 +12,7 @@
+ if(['PATH_SHADER_SOURCE','PATH_DUPLICATE_CONTROL'].some(k=>process.env[k]==='1')&&process.env.PATH_TIMING!=='1')throw Error('Shader/control capture requires PATH_TIMING=1')
+ if(process.env.PATH_CERTIFICATE==='1'&&(process.env.NATIVE_SOURCES!=='1'||process.env.SIGNED_SOURCE!=='1'||process.env.GPU_CHECK!=='1'))throw Error('PATH_CERTIFICATE requires native signed GPU sources')
+ if(process.env.BATCH_CERTIFICATE==='1'&&(process.env.BATCH_CHECK!=='1'||process.env.SIGNED_SOURCE!=='1'))throw Error('BATCH_CERTIFICATE requires native signed BATCH_CHECK')
++if(process.env.BATCH_LOCAL_CLOUD==='1'&&(process.env.BATCH_CLIPPED_CLOUD!=='1'||Number(process.env.BATCH_GLOBAL||0)||anchorFraction!==1))throw Error('Local-cell trial requires clipped depth-first controls and the original anchor budget')
+ if(process.env.BATCH_CLIPPED_CLOUD==='1'&&(process.env.BATCH_CHECK!=='1'||process.env.BATCH_COMPACT==='1'||process.env.BATCH_MANUAL_SOURCE==='1'))throw Error('BATCH_CLIPPED_CLOUD requires an otherwise identical plain batch control')
+ if(process.env.BATCH_COMPACT==='1'&&!Number(process.env.BATCH_GLOBAL||0))throw Error('BATCH_COMPACT requires BATCH_GLOBAL')
+ if(process.env.BATCH_MANUAL_SOURCE==='1'&&!Number(process.env.BATCH_GLOBAL||0))throw Error('BATCH_MANUAL_SOURCE requires BATCH_GLOBAL')
+@@ -33,7 +34,7 @@
+  page.on('console',m=>{if(m.type()==='error'||m.text().includes('GL_INVALID')){errors.push(m.text());console.error(m.text())}})
+  await page.route('**/atmosphere-tile-physical-harness',r=>r.fulfill({contentType:'text/html',body:'<body></body>'}))
+  await page.goto((process.env.PROFILE_ORIGIN||'http://127.0.0.1:5173')+'/atmosphere-tile-physical-harness')
+- const result=await page.evaluate(async({variation,globalRegularity,gpuCheck,gpuTiming,spatialCheck,gpuSharedCheck,sharedTiming,sharedProgressive,sharedFullTransmission,sharedRevalidate,sharedScalarRanges,sharedBatchTiming,stripWidth,nativeSources,signedSource,batchCheck,batchTiming,batchCertificate,clippedCloud,anchorFraction,globalCapacity,manualSource,compactPath,pathDistance,weightShift,pathCertificate,adaptiveCertificate,pathTiming,sharedCertificate,proposalBins,duplicateControl,sharedOptics,inputsOnly,shaderSource,skipZero,geometricVariation,skipEmptySource,coupledGeometry})=>{
++ const result=await page.evaluate(async({variation,globalRegularity,gpuCheck,gpuTiming,spatialCheck,gpuSharedCheck,sharedTiming,sharedProgressive,sharedFullTransmission,sharedRevalidate,sharedScalarRanges,sharedBatchTiming,stripWidth,nativeSources,signedSource,batchCheck,batchTiming,batchCertificate,clippedCloud,localCloud,anchorFraction,globalCapacity,manualSource,compactPath,pathDistance,weightShift,pathCertificate,adaptiveCertificate,pathTiming,sharedCertificate,proposalBins,duplicateControl,sharedOptics,inputsOnly,shaderSource,skipZero,geometricVariation,skipEmptySource,coupledGeometry})=>{
+   await import('/@vite/env')
+   const T=await import('/scripts/perf/render-test-three.mjs')
+   const {SceneRenderer}=await import('/src/render3d/SceneRenderer.ts')
+@@ -45,8 +46,8 @@
+   const {CloudFieldBounds,decodeCloudBounds}=await import('/src/render3d/CloudFieldBounds.ts')
+   const {AtmosphereTileBounds}=await import('/scripts/perf/atmosphere-tile-bounds.ts')
+   const {GpuBoundedAtmosphereReference}=await import('/scripts/perf/gpu-bounded-atmosphere-reference.ts')
+-  const batch=batchCheck?new GpuBoundedAtmosphereReference(8192,false,1,signedSource,true,false,(clippedCloud||manualSource||compactPath)?globalCapacity:0):undefined,batchRows=[]
+-  const comparisonBatch=batchCheck?new GpuBoundedAtmosphereReference(8192,false,1,signedSource,true,clippedCloud?false:!globalCapacity,globalCapacity,manualSource,compactPath,clippedCloud):undefined
++  const batch=batchCheck?new GpuBoundedAtmosphereReference(8192,false,1,signedSource,true,false,(clippedCloud||manualSource||compactPath)?globalCapacity:0,false,false,localCloud):undefined,batchRows=[]
++  const comparisonBatch=batchCheck?new GpuBoundedAtmosphereReference(8192,false,1,signedSource,true,clippedCloud?false:!globalCapacity,globalCapacity,manualSource,compactPath,clippedCloud,localCloud):undefined
+   const gpu=gpuCheck?new GpuBoundedAtmosphereReference(8192,false,gpuTiming?32:1,signedSource):undefined
+   const {BoundedAtmosphereReference}=await import('/scripts/perf/bounded-atmosphere-reference.ts')
+   const trial=await import('/scripts/perf/atmosphere-history-volume.ts'),original=await import('/src/render3d/AerialVolume.ts')
+@@ -235,7 +236,7 @@
+         if(round>=6)timings.push(pair)
+       }
+     }
+-    batchRows.push({north,width:32,height:1,distinctRays:true,preparedScheduler:(clippedCloud||manualSource||compactPath)&&globalCapacity?"global":"depth-first",comparisonScheduler:globalCapacity?"global":"depth-first",comparisonKind:clippedCloud?"clipped-cloud-gradients":compactPath?"compact-cloud-support":manualSource?"explicit-bilinear-native-source":globalCapacity?"global-error-budget":"on-demand-atlas",globalCapacity,anchorFraction,pathDistance,weightShift,rejectedAt32,converged:32,probes,timings,familyCertificate})
++    batchRows.push({north,width:32,height:1,distinctRays:true,preparedScheduler:(clippedCloud||manualSource||compactPath)&&globalCapacity?"global":"depth-first",comparisonScheduler:globalCapacity?"global":"depth-first",comparisonKind:localCloud?"local-cloud-cell":clippedCloud?"clipped-cloud-gradients":compactPath?"compact-cloud-support":manualSource?"explicit-bilinear-native-source":globalCapacity?"global-error-budget":"on-demand-atlas",globalCapacity,anchorFraction,pathDistance,weightShift,rejectedAt32,converged:32,probes,timings,familyCertificate})
+    }
+    if(spatialCheck){
+     const {reuseSharedScattering,sharedSourceVariation}=await import('/scripts/perf/shared-scattering-reference.ts')
+@@ -408,7 +409,7 @@
+   sharedGpu?.dispose();sharedFresh?.dispose();sharedProbeFresh?.dispose();sharedDifference?.dispose();sharedDelta?.dispose();gpu?.dispose();hierarchy.dispose();tiles.dispose();target.dispose();copyTarget.dispose();copy.dispose();quad.geometry.dispose();card.material.dispose();card.geometry.dispose();host.dispose()
+   batch?.dispose();comparisonBatch?.dispose()
+   return {certificateRows:pathCertificate?certificateRows:undefined,batchRows:batchCheck?batchRows:undefined,variation,globalRegularity,signedSource,nativeSources,depthType,samples,rows,sharedGuardChecks:gpuSharedCheck?sharedGuardChecks:undefined,spatialRows:spatialCheck?spatialRows:undefined,sharedTimings:sharedTiming?sharedTimings:undefined,gpuTiming:gpuTiming?{width:32,height:32,repeatedRay:true,samples:gpuTimes}:undefined}
+- },{variation:process.env.LOCAL_VARIATION!=='0',globalRegularity:process.env.GLOBAL_REGULARITY||'',gpuCheck:process.env.GPU_CHECK==='1',gpuTiming:process.env.GPU_TIMING==='1',spatialCheck:process.env.SPATIAL_CHECK==='1',gpuSharedCheck:process.env.GPU_SHARED_CHECK==='1',sharedTiming:process.env.SHARED_TIMING==='1',sharedProgressive:process.env.SHARED_PROGRESSIVE==='1',sharedFullTransmission:process.env.SHARED_FULL_TRANSMISSION==='1',sharedRevalidate:process.env.SHARED_REVALIDATE==='1',sharedScalarRanges:process.env.SHARED_SCALAR_RANGES==='1',sharedBatchTiming:process.env.SHARED_BATCH_TIMING==='1',stripWidth,nativeSources:process.env.NATIVE_SOURCES==='1',signedSource:process.env.SIGNED_SOURCE==='1',batchCheck:process.env.BATCH_CHECK==='1',batchTiming:process.env.BATCH_TIMING==='1',batchCertificate:process.env.BATCH_CERTIFICATE==='1',clippedCloud:process.env.BATCH_CLIPPED_CLOUD==='1',anchorFraction,globalCapacity:Number(process.env.BATCH_GLOBAL||0),manualSource:process.env.BATCH_MANUAL_SOURCE==='1',compactPath:process.env.BATCH_COMPACT==='1',pathDistance,weightShift,pathCertificate:process.env.PATH_CERTIFICATE==='1',adaptiveCertificate:process.env.PATH_ADAPTIVE==='1',pathTiming:process.env.PATH_TIMING==='1',sharedCertificate:process.env.PATH_SHARED==='1',proposalBins,duplicateControl:process.env.PATH_DUPLICATE_CONTROL==='1',sharedOptics:process.env.PATH_SHARED_OPTICS==='1',inputsOnly:process.env.PATH_INPUTS_ONLY==='1',shaderSource:process.env.PATH_SHADER_SOURCE==='1',skipZero:process.env.PATH_SKIP_ZERO==='1',geometricVariation:process.env.PATH_GEOMETRIC_VARIATION==='1',skipEmptySource:process.env.PATH_SKIP_EMPTY_SOURCE==='1',coupledGeometry:process.env.PATH_COUPLED_GEOMETRY==='1'})
++ },{variation:process.env.LOCAL_VARIATION!=='0',globalRegularity:process.env.GLOBAL_REGULARITY||'',gpuCheck:process.env.GPU_CHECK==='1',gpuTiming:process.env.GPU_TIMING==='1',spatialCheck:process.env.SPATIAL_CHECK==='1',gpuSharedCheck:process.env.GPU_SHARED_CHECK==='1',sharedTiming:process.env.SHARED_TIMING==='1',sharedProgressive:process.env.SHARED_PROGRESSIVE==='1',sharedFullTransmission:process.env.SHARED_FULL_TRANSMISSION==='1',sharedRevalidate:process.env.SHARED_REVALIDATE==='1',sharedScalarRanges:process.env.SHARED_SCALAR_RANGES==='1',sharedBatchTiming:process.env.SHARED_BATCH_TIMING==='1',stripWidth,nativeSources:process.env.NATIVE_SOURCES==='1',signedSource:process.env.SIGNED_SOURCE==='1',batchCheck:process.env.BATCH_CHECK==='1',batchTiming:process.env.BATCH_TIMING==='1',batchCertificate:process.env.BATCH_CERTIFICATE==='1',clippedCloud:process.env.BATCH_CLIPPED_CLOUD==='1',localCloud:process.env.BATCH_LOCAL_CLOUD==='1',anchorFraction,globalCapacity:Number(process.env.BATCH_GLOBAL||0),manualSource:process.env.BATCH_MANUAL_SOURCE==='1',compactPath:process.env.BATCH_COMPACT==='1',pathDistance,weightShift,pathCertificate:process.env.PATH_CERTIFICATE==='1',adaptiveCertificate:process.env.PATH_ADAPTIVE==='1',pathTiming:process.env.PATH_TIMING==='1',sharedCertificate:process.env.PATH_SHARED==='1',proposalBins,duplicateControl:process.env.PATH_DUPLICATE_CONTROL==='1',sharedOptics:process.env.PATH_SHARED_OPTICS==='1',inputsOnly:process.env.PATH_INPUTS_ONLY==='1',shaderSource:process.env.PATH_SHADER_SOURCE==='1',skipZero:process.env.PATH_SKIP_ZERO==='1',geometricVariation:process.env.PATH_GEOMETRIC_VARIATION==='1',skipEmptySource:process.env.PATH_SKIP_EMPTY_SOURCE==='1',coupledGeometry:process.env.PATH_COUPLED_GEOMETRY==='1'})
+  assert.deepEqual(errors,[])
+  console.log(JSON.stringify({...result,errors}))
+ }finally{await browser.close()}

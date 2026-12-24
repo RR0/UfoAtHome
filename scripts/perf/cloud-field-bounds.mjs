@@ -9,7 +9,7 @@ try{
  page.on('console',m=>{if(m.type()==='error'||m.text().includes('GL_INVALID')){errors.push(m.text());console.error(m.text())}})
  await page.route('**/cloud-field-bounds-harness',r=>r.fulfill({contentType:'text/html',body:'<body></body>'}))
  await page.goto((process.env.PROFILE_ORIGIN||'http://127.0.0.1:5173')+'/cloud-field-bounds-harness')
- const result=await page.evaluate(async({benchmark,signed})=>{
+ const result=await page.evaluate(async({benchmark,signed,clipped})=>{
   const T=await import('/scripts/perf/render-test-three.mjs')
   const {CloudFieldBounds,CLOUD_BOUNDS_QUERY,CLOUD_BOUNDS_TIGHTEN,decodeCloudBounds}=await import('/src/render3d/CloudFieldBounds.ts')
   const renderer=new T.WebGLRenderer(),gl=renderer.getContext(),bounds=new CloudFieldBounds(signed)
@@ -75,12 +75,12 @@ try{
   const data=new T.DataTexture(new Float32Array(queries.flat()),queries.length,1,T.RGBAFormat,T.FloatType);data.needsUpdate=true
   const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,0,1)
   const material=new T.RawShaderMaterial({defines:signed?{CLOUD_FIELD_SIGNED:1}:{},glslVersion:T.GLSL3,depthTest:false,depthWrite:false,blending:T.NoBlending,
-   uniforms:{cloudBoundsEven:{value:bounds.even},cloudBoundsOdd:{value:bounds.odd},parameters:{value:data},cloudMap:{value:cloud},gradientY:{value:false},tight:{value:false}},
+   uniforms:{cloudBoundsEven:{value:bounds.even},cloudBoundsOdd:{value:bounds.odd},parameters:{value:data},cloudMap:{value:cloud},gradientY:{value:false},tight:{value:false},clipped:{value:false}},
    vertexShader:'in vec3 position;void main(){gl_Position=vec4(position.xy,0.,1.);}',
-   fragmentShader:`precision highp float;precision highp int;uniform sampler2D parameters;uniform sampler2D cloudMap;uniform bool gradientY,tight;out vec4 result;
+   fragmentShader:`precision highp float;precision highp int;uniform sampler2D parameters;uniform sampler2D cloudMap;uniform bool gradientY,tight,clipped;out vec4 result;
    ${CLOUD_BOUNDS_QUERY}
    ${CLOUD_BOUNDS_TIGHTEN}
-   void main(){vec4 p=texelFetch(parameters,ivec2(int(gl_FragCoord.x),0),0);CloudRawBounds b=cloudRawBounds(p.xy,p.zw);if(tight)b=cloudRawBoundsTight(cloudMap,p.xy,p.zw);result=gradientY?vec4(b.dy,b.valid?1.:0.,0.):vec4(b.value,b.dx);}`})
+   void main(){vec4 p=texelFetch(parameters,ivec2(int(gl_FragCoord.x),0),0);CloudRawBounds b=cloudRawBounds(p.xy,p.zw);if(tight)b=cloudRawBoundsTight(cloudMap,p.xy,p.zw);if(clipped)b=cloudRawBoundsClipped(cloudMap,p.xy,p.zw,cloudBoundsEven,cloudBoundsOdd);result=gradientY?vec4(b.dy,b.valid?1.:0.,0.):vec4(b.value,b.dx);}`})
   const quad=new T.Mesh(new T.PlaneGeometry(2,2),material);scene.add(quad)
   const target=new T.WebGLRenderTarget(queries.length,1,{type:T.FloatType,depthBuffer:false})
   const draw=()=>{renderer.setRenderTarget(target);renderer.render(scene,camera);const out=new Float32Array(queries.length*4);renderer.readRenderTargetPixels(target,0,0,queries.length,1,out);return out}
@@ -109,6 +109,26 @@ try{
    if(q[0]===q[2]&&q[1]===q[3])maxPointWidth=Math.max(maxPointWidth,tight[i*4+1]-tight[i*4])
   }
   check(maxPointWidth<=4.1e-6,'tightening fails to converge')
+  let clippedCellChecks=0
+  if(clipped){
+   material.uniforms.clipped.value=true;material.uniforms.gradientY.value=false;const cx=draw()
+   material.uniforms.gradientY.value=true;const cy=draw()
+   for(let i=0;i<queries.length;i++){
+    const q=queries[i].map(Math.fround),lower=q.slice(0,2).map(v=>Math.max(0,Math.min(96,v))),upper=q.slice(2).map(v=>Math.max(0,Math.min(96,v)))
+    const lo=lower.map(v=>Math.max(0,Math.ceil(v)-1)),hi=upper.map(v=>Math.min(96,Math.floor(v)))
+    check(cy[4*i+2]===1,'clipped query invalid')
+    for(let y=lo[1];y<=hi[1];y++)for(let x=lo[0];x<=hi[0];x++){
+     const value=(dx,dy)=>grid[Math.min(96,y+dy)*97+Math.min(96,x+dx)]
+     const a=value(0,0),b=value(1,0),c=value(0,1),d=value(1,1)
+     const fx=[lower[0],upper[0]].map(v=>Math.max(0,Math.min(1,v-x))),fy=[lower[1],upper[1]].map(v=>Math.max(0,Math.min(1,v-y)))
+     const gx=fy.map(t=>(b-a)*(1-t)+(d-c)*t),gy=fx.map(t=>(c-a)*(1-t)+(d-b)*t)
+     check(cx[4*i+2]<=Math.min(...gx)&&cx[4*i+3]>=Math.max(...gx),JSON.stringify({message:'clipped x gradient excludes exact cell',i,q,x,y,gx,actual:Array.from(cx.slice(4*i+2,4*i+4))}))
+     check(cy[4*i]<=Math.min(...gy)&&cy[4*i+1]>=Math.max(...gy),JSON.stringify({message:'clipped y gradient excludes exact cell',i,q,x,y,gy,actual:Array.from(cy.slice(4*i,4*i+2))}))
+     clippedCellChecks++
+    }
+   }
+  }
+
   const {CLOUD_TRANSMISSION_BOUNDS}=await import('/src/render3d/CloudTransmissionBounds.ts')
   const {CloudTransmissionBounds}=await import('/src/engine/atmosphere/CloudTransmissionBounds.ts')
   const paths=[[0,0,-1600,0,1],[0,0,-1600,.49999,.50001],[1800,0,0,0,1],[0,1000,0,0,1],[0,1000,0,.849,.851],[0,0,0,0,1],[-3000,-300,1500,.2,.3]]
@@ -116,7 +136,7 @@ try{
   const pathData=new T.DataTexture(new Float32Array(paths.flatMap(p=>p.slice(0,4))),paths.length,1,T.RGBAFormat,T.FloatType);pathData.needsUpdate=true
   const endData=new T.DataTexture(new Float32Array(paths.map(p=>p[4])),paths.length,1,T.RedFormat,T.FloatType);endData.needsUpdate=true
   const pathTarget=new T.WebGLRenderTarget(paths.length,1,{type:T.FloatType,depthBuffer:false})
-  const rayMaterial=new T.RawShaderMaterial({defines:signed?{CLOUD_FIELD_SIGNED:1}:{},glslVersion:T.GLSL3,depthTest:false,depthWrite:false,blending:T.NoBlending,
+  const rayMaterial=new T.RawShaderMaterial({defines:{...(signed?{CLOUD_FIELD_SIGNED:1}:{}),...(clipped?{CB_CLIPPED_GRADIENT:1}:{})},glslVersion:T.GLSL3,depthTest:false,depthWrite:false,blending:T.NoBlending,
    uniforms:{cloudBoundsEven:{value:bounds.even},cloudBoundsOdd:{value:bounds.odd},cloudBoundsMap:{value:cloud},cloudBoundsEye:{value:new T.Vector3()},cloudBoundsMapEye:{value:new T.Vector3()},cloudBoundsProjection:{value:new T.Vector3()},cloudBoundsThrough:{value:.3},paths:{value:pathData},ends:{value:endData}},
    vertexShader:'in vec3 position;void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`precision highp float;precision highp int;uniform sampler2D paths,ends;out vec4 result;
    ${CLOUD_TRANSMISSION_BOUNDS}
@@ -187,7 +207,7 @@ try{
    for(let i=0;i<8;i++)bounds.update(renderer,cloud)
    timings.hierarchy=await measure(()=>bounds.update(renderer,cloud))
    const full=new T.WebGLRenderTarget(1500,844,{type:T.FloatType,depthBuffer:false})
-   const benchmarkMaterial=new T.RawShaderMaterial({defines:signed?{CLOUD_FIELD_SIGNED:1}:{},glslVersion:T.GLSL3,depthTest:false,depthWrite:false,blending:T.NoBlending,
+   const benchmarkMaterial=new T.RawShaderMaterial({defines:{...(signed?{CLOUD_FIELD_SIGNED:1}:{}),...(clipped?{CB_CLIPPED_GRADIENT:1}:{})},glslVersion:T.GLSL3,depthTest:false,depthWrite:false,blending:T.NoBlending,
     uniforms:{...rayMaterial.uniforms,intervals:{value:1}},vertexShader:rayMaterial.vertexShader,
     fragmentShader:`precision highp float;precision highp int;uniform int intervals;out vec4 result;
     ${CLOUD_TRANSMISSION_BOUNDS}
@@ -214,8 +234,8 @@ try{
   }
   check(gl.getError()===gl.NO_ERROR,'WebGL error')
   bounds.dispose();cloud.dispose();caller.dispose();data.dispose();target.dispose();material.dispose();quad.geometry.dispose();renderer.dispose()
-  return {signed,gpu,nodes,queries:queries.length,maxSlack,maxPointWidth,rayCases,raySamples,timings}
- },{benchmark:process.env.BOUNDS_BENCH==='1',signed:process.env.SIGNED_BOUNDS==='1'})
+  return {signed,clipped,clippedCellChecks,gpu,nodes,queries:queries.length,maxSlack,maxPointWidth,rayCases,raySamples,timings}
+ },{benchmark:process.env.BOUNDS_BENCH==='1',signed:process.env.SIGNED_BOUNDS==='1',clipped:process.env.CLIPPED_GRADIENT==='1'})
  assert.deepEqual(errors,[])
  console.log(JSON.stringify({...result,errors}))
 }finally{await browser.close()}
