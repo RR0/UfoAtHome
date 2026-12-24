@@ -1,4 +1,5 @@
 import {FloatType,HalfFloatType,Matrix4,NearestFilter,Vector3,Vector4,WebGLRenderTarget,type Camera,type IUniform,type Texture,type WebGLRenderer} from "three"
+import {FINITE_FLOAT_GLSL} from "./FiniteFloat.js"
 import type {Rgb} from "../engine/atmosphere/AerialPerspective.js"
 
 /** A producer writes one canonical-path value, not an MSAA average of values.
@@ -12,10 +13,11 @@ import type {Rgb} from "../engine/atmosphere/AerialPerspective.js"
  * and its computed Float32 representation. Merely storing depth is not a proof.
  */
 export const AERIAL_CACHE_GLSL = `
+${FINITE_FLOAT_GLSL}
 uniform bool aerialCacheEnabled;
 uniform sampler2D aerialCacheValue, aerialCacheCertificate;
 uniform mat4 aerialCacheRayFromClip, aerialCacheClipFromRay;
-bool aerialCacheFinite(vec3 x){return !any(isnan(x))&&!any(isinf(x));}
+bool aerialCacheFinite(vec3 x){return aerialFiniteFloat(x);}
 // Error allowance for a Float32 matrix-vector product and homogeneous divide.
 // This engineering margin is not a universal proof of a GPU implementation.
 bool aerialCacheRay(mat4 matrix,vec2 uv,float depth,out vec3 ray,out vec3 rounding){
@@ -25,7 +27,7 @@ bool aerialCacheRay(mat4 matrix,vec2 uv,float depth,out vec3 ray,out vec3 roundi
  vec2 clipError=.000000476837158203125*(vec2(1.)+abs(uv));
  vec4 e=.000003814697265625*magnitude+abs(matrix[0])*clipError.x+abs(matrix[1])*clipError.y;
  float denominator=abs(h.w)-e.w;
- if(!(denominator>0.)||any(isnan(h))||any(isinf(h)))return false;
+ if(!(denominator>0.)||!aerialFiniteFloat(h))return false;
  ray=h.xyz/h.w;
  rounding=2.*((e.xyz+abs(ray)*e.w)/denominator+.00000095367431640625*abs(ray))+vec3(1.e-30);
  return aerialCacheFinite(ray)&&aerialCacheFinite(rounding);
@@ -34,14 +36,14 @@ bool aerialCachedPathCorrection(vec3 ray,out vec3 integral){
  integral=vec3(0.);
  if(!aerialCacheEnabled||!aerialCacheFinite(ray))return false;
  vec4 projected=aerialCacheClipFromRay*vec4(ray,1.);
- if(!(projected.w>0.)||any(isnan(projected))||any(isinf(projected)))return false;
+ if(!(projected.w>0.)||!aerialFiniteFloat(projected))return false;
  vec3 ndc=projected.xyz/projected.w;
  if(any(lessThan(ndc,vec3(-1.,-1.,0.)))||any(greaterThanEqual(ndc.xy,vec2(1.)))||ndc.z>1.)return false;
  ivec2 size=textureSize(aerialCacheValue,0),pixel=ivec2(floor((ndc.xy*.5+.5)*vec2(size)));
  vec4 value=texelFetch(aerialCacheValue,pixel,0),certificate=texelFetch(aerialCacheCertificate,pixel,0);
  uint depthBits=floatBitsToUint(value.a);
  if(depthBits<0x00800000u||depthBits>0x3f800000u||!aerialCacheFinite(value.rgb)
-  ||any(isnan(certificate))||any(isinf(certificate))||any(lessThan(certificate,vec4(0.)))
+  ||!aerialFiniteFloat(certificate)||any(lessThan(certificate,vec4(0.)))
   ||certificate.a>1.)return false;
  vec2 uv=(vec2(pixel)+.5)/vec2(size);vec3 canonical;
  #ifdef AERIAL_CACHE_RECHECK_PROJECTION
@@ -49,7 +51,7 @@ bool aerialCachedPathCorrection(vec3 ray,out vec3 integral){
  if(!aerialCacheRay(aerialCacheRayFromClip,uv,value.a,canonical,rounding))return false;
  #else
  vec4 h=aerialCacheRayFromClip*vec4(uv*2.-1.,value.a,1.);
- if(h.w==0.||any(isnan(h))||any(isinf(h)))return false;
+ if(h.w==0.||!aerialFiniteFloat(h))return false;
  canonical=h.xyz/h.w;if(!aerialCacheFinite(canonical))return false;
  #endif
  if(any(greaterThan(abs(ray-canonical),certificate.rgb)))return false;

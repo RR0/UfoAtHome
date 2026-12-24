@@ -1,14 +1,18 @@
 // Actual surface rays + reversed D32F; an analytic transport field isolates cache correctness.
 import assert from 'node:assert/strict'
 import {createRequire} from 'node:module'
+import {mkdtempSync,writeFileSync,rmSync} from 'node:fs'
+import {basename} from 'node:path'
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright')
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH})
+let directory
 try{
+ if(process.env.LIVE_HARNESS==='1'){directory=mkdtempSync('scripts/perf/.aerial-view-cache-');writeFileSync(directory+'/harness.html','<!doctype html><link rel="icon" href="data:,"><p>Contrôles numériques du cache atmosphérique GPU.</p>')}
  const page=await browser.newPage(),errors=[]
  page.on('pageerror',e=>errors.push(e.message))
  page.on('console',m=>{if(m.type()==='error'||m.text().includes('GL_INVALID')){errors.push(m.text());console.error(m.text())}})
  await page.route('**/view-cache-harness',r=>r.fulfill({contentType:'text/html',body:'<body></body>'}))
- await page.goto((process.env.PROFILE_ORIGIN||'http://127.0.0.1:51873')+'/view-cache-harness')
+ await page.goto((process.env.PROFILE_ORIGIN||'http://127.0.0.1:51873')+(directory?'/scripts/perf/'+basename(directory)+'/harness.html':'/view-cache-harness'))
  const result=await page.evaluate(async({bench})=>{
   const T=await import('/scripts/perf/render-test-three.mjs')
   const {AerialFog}=await import('/src/render3d/AerialFog.ts')
@@ -170,4 +174,4 @@ try{
   cache.dispose();parent.dispose();coarse.dispose();material.dispose();production.dispose();geometry.dispose();occluder.geometry.dispose();quadGeometry.dispose();fog.dispose();r.dispose();return result
  },{bench:process.env.CACHE_BENCH==='1'})
  assert.deepEqual(errors,[]);console.log(JSON.stringify({...result,errors}))
-}finally{await browser.close()}
+}finally{try{await browser.close()}finally{if(directory)rmSync(directory,{recursive:true})}}

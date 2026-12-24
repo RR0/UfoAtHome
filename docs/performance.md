@@ -6116,3 +6116,85 @@ reference overlays off, a displayed canvas, loaded terrain and source1500 × 844
 all finish without shader/WebGL errors. Their frame statistics are included in
 the same artifact as a visibility check, not as a new statistically established
 performance gain.
+
+
+## Optional aerial shader validity and shared-field diagnostic
+
+The optional composition and cache-consumer shaders now classify finite Float32
+values by their IEEE exponent bits. An exponent of 255 rejects both infinities
+and every NaN; signed zero, subnormal and normal finite values remain accepted.
+The correction's error budgets, spatial certificates and epoch/depth rejection
+rules are unchanged. Cache-producer encoding arithmetic is unchanged. This is a
+validity predicate, not a proof of the accuracy of surrounding GPU arithmetic.
+
+This change avoids `isnan`/`isinf` in those optional consumers. ANGLE's Metal
+backend explicitly uses their presence to disable fast math (see
+[ProgramExecutableMtl.mm](https://chromium.googlesource.com/angle/angle/+/main/src/libANGLE/renderer/metal/ProgramExecutableMtl.mm)).
+That implementation detail explains why apparently small validity checks can
+change the cost of the entire shader. It does not certify every Chrome revision,
+GPU backend or floating-point calculation. Retain the numerical accuracy gates.
+
+Validation uses actual GPU outputs: 3,072 Float32 bit patterns spanning all
+256 exponents, both signs and six mantissas, loaded through integer bitcasts and
+Float32 textures, test scalar/vector predicates in 24,576 checks. The extended
+native composition fixture passes 120 cases / 491,520 RGBA components, including
+HDR rejection, signed NaN/infinity, adjacency, alpha blending and MSAA edges.
+With `STRICT_FALLBACK=1`, rejected/zero/nonfinite corrections must match the
+independent native RGBA16F result exactly. The 22 cache states still pass,
+including observer motion, projection, occlusion, epoch and invalid-data cases.
+The 1,241 renderer tests, TypeScript check and production build pass. All 349
+ordinary production JavaScript assets retain the same names and SHA-256 hashes:
+the ordinary renderer still does not activate these optional modules.
+
+Three new diagnostics exercise actual native scene surfaces with the cover
+explicitly hidden and reference photo/video overlays off:
+
+- `native-path-correction-trial.mjs` builds a signed selected-source transport
+  reference from the actual native direct-source atlas and cloud transmission.
+- `camera-froxel-trial.mjs` integrates once per frozen camera into a 32 x 18 x 16
+  field (136 x 80 RGBA32F atlas, 174,080 bytes), then uses two filtered slice
+  samples per surface. Depth nodes are cubic; interpolated physical depth and
+  the analytic near-origin limit avoid the previous normalization error.
+- `native-path-scene.mjs` compares full RGBA16F scene targets with 8/32/128/256
+  interval references and independent CPU checks on actual opaque-depth rays.
+  It captures the actual projection during the main scene draw, including the
+  widened equidistant camera, rather than assuming the camera's nominal FOV.
+  `camera-froxel-scene.mjs` repeats alternating full-frame GPU timings.
+
+These diagnostics freeze the physical epoch. Both recordings' entire other
+source atlas layer is verified zero for these particular snapshots; this is
+not a general justification to discard a second light source. Nonempty
+independent CPU ray checks and current-source checks are required. No prototype
+is imported by the ordinary renderer, and no diagnostic URL is a standalone
+visual preview. Use `native-path-preview.html` for the native simulation.
+
+The full-scene accuracy gate still fails: in the final Silly snapshot the field
+improves 326,333 RGB components relative to the same-program 256-interval
+reference, but worsens 849 (maximum additional error 0.000030517578125).
+Maffliers' physical correction is zero, yet the separate optional program
+changes 1,105 RGB components through rounding. Neither alpha changes nor WebGL
+errors occur. These results rule out enabling the field merely because its
+aggregate error improves. A live camera/source owner, reliable local error
+rejection and native-program bypass remain necessary.
+
+Cost has become substantially more manageable than the earlier roughly
+27-29 ms Silly field experiment, but it is not a validated playback gain. One
+visible whole-frame run measures 10.05 / 10.67 / 10.85 ms median GPU elapsed time
+for native / reused / regenerated field; the repeated accuracy run measures
+12.98 / 12.83 / 14.88 ms. A separate 30-pair benchmark finds a median paired
+regeneration overhead of 0.78 ms on Silly and 0.41 ms on Maffliers, with wide
+variation. These queries include scheduling effects and establish neither
+constant 60 FPS nor an absence of startup/moving-camera stalls.
+
+[Raw checks, full-scene comparisons and timing samples](experiments/aerial-finite-validity.json)
+retain the failed activation gates as well as passing controls. Reproduce with
+an isolated Vite server and `PLAYWRIGHT_MODULE`, `CHROME_PATH`, `PROFILE_ORIGIN`
+set as described above; run one command at a time, away from builds/tests:
+
+```sh
+node scripts/perf/finite-float.mjs
+LIVE_HARNESS=1 STRICT_FALLBACK=1 node scripts/perf/native-aerial-composition.mjs
+LIVE_HARNESS=1 node scripts/perf/aerial-view-cache.mjs
+node scripts/perf/native-path-scene.mjs observer-silly-le-long observer-maffliers
+node scripts/perf/camera-froxel-scene.mjs observer-silly-le-long observer-maffliers
+```

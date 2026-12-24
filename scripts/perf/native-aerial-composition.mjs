@@ -1,15 +1,19 @@
 // Native material fog composition, signed integrals, adjacency and alpha order.
 import assert from 'node:assert/strict'
 import {createRequire} from 'node:module'
+import {mkdtempSync,writeFileSync,rmSync} from 'node:fs'
+import {basename} from 'node:path'
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright')
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH})
+let directory
 try{
+ if(process.env.LIVE_HARNESS==='1'){directory=mkdtempSync('scripts/perf/.native-composition-');writeFileSync(directory+'/harness.html','<!doctype html><link rel="icon" href="data:,"><body></body>')}
  const page=await browser.newPage(),errors=[]
  page.on('pageerror',e=>errors.push(e.message))
  page.on('console',m=>{if(m.type()==='error'||m.text().includes('GL_INVALID')){errors.push(m.text());console.error(m.text())}})
  await page.route('**/native-composition-harness',r=>r.fulfill({contentType:'text/html',body:'<body></body>'}))
- await page.goto((process.env.PROFILE_ORIGIN||'http://127.0.0.1:51873')+'/native-composition-harness')
- const result=await page.evaluate(async()=>{
+ await page.goto((process.env.PROFILE_ORIGIN||'http://127.0.0.1:51873')+(directory?'/scripts/perf/'+basename(directory)+'/harness.html':'/native-composition-harness'))
+ const result=await page.evaluate(async({strictFallback,collectFailures})=>{
   const T=await import('/scripts/perf/render-test-three.mjs')
   const {AerialFog}=await import('/src/render3d/AerialFog.ts')
   const {aerialCorrectionShader}=await import('/src/render3d/AerialComposition.ts')
@@ -93,6 +97,8 @@ try{
     integral=referenceCoefficient*(1.-exp(-(air+haze)*length(ray)));
     if(providerInvalid==1)integral=vec3(uintBitsToFloat(0x7fc00000u));
     if(providerInvalid==2)integral=vec3(uintBitsToFloat(0x7f800000u));
+    if(providerInvalid==3)integral=vec3(uintBitsToFloat(0xffc00001u));
+    if(providerInvalid==4)integral=vec3(uintBitsToFloat(0xff800000u));
     return referenceValid;
    }
    #endif`
@@ -144,8 +150,11 @@ try{
    {name:'total-gamut',total:[-.1,.4,.5],coefficient:[-.1,.2,-.4]},
    {name:'zero-at-eye',through:0,coefficient:[.02,.04,.06]},
    {name:'rejected-history',coefficient:[1,2,3],valid:false},
+   {name:'HDR-rejected-history',mean:[100,100,100],through:0,surface:[100,100,100],coefficient:[1,2,3],valid:false},
    {name:'nonfinite-history',coefficient:[1,2,3],invalid:1,valid:true},
    {name:'infinite-history',coefficient:[1,2,3],invalid:2,valid:true},
+   {name:'negative-nonfinite-history',coefficient:[1,2,3],invalid:3,valid:true},
+   {name:'negative-infinite-history',coefficient:[1,2,3],invalid:4,valid:true},
    {name:'HDR-signed-source',mean:[300,200,100],coefficient:[-500,200,-50]},
    {name:'directional-residual',coefficient:[.05,-.1,.03],ring:true}
   ]
@@ -158,6 +167,7 @@ try{
    uniforms.referenceRing.value=!!c.ring
    uniforms.referenceMean.value.fromArray(mean);uniforms.referenceTotal.value.fromArray(total);uniforms.referenceReplaced.value.fromArray(replaced);uniforms.referenceThrough.value=through;uniforms.referenceCoefficient.value.fromArray(c.coefficient);uniforms.referenceValid.value=c.valid!==false;uniforms.providerInvalid.value=c.invalid??0
    for(const scene of Object.values(scenes))scene.children.forEach((m,i)=>{if(m.isLight){m.visible=true;return}m.visible=mode==='ground'?i===4:mode==='alpha'?i<4:i===0;m.scale.x=(mode==='edge'&&i===0) ? .12 : 1;m.position.x=(mode==='edge'&&i===0) ? .37 : 0})
+   for(const scene of Object.values(scenes))scene.traverse(o=>{if(o.material?.color){o.userData.originalColor??=o.material.color.clone();o.material.color.copy(o.userData.originalColor);if(c.surface)o.material.color.fromArray(c.surface)}})
    const native=draw('native',target),legacy=draw('legacy',target),corrected=draw('corrected',target)
    check(native.every((v,i)=>Number.isFinite(v)&&v===legacy[i]),'Default fog differs from frozen legacy '+c.name+' '+mode)
    const fallback=c.invalid||c.valid===false||c.coefficient.every(v=>v===0)
@@ -165,10 +175,11 @@ try{
    check(corrected.every((v,i)=>i%4!==3||v===expected[i]),'Correction changed alpha '+c.name+' '+mode)
    const magnitude=expected.reduce((m,v,i)=>i%4===3?m:Math.max(m,Math.abs(v)),0)
    const tolerance=target.texture.type===T.FloatType?16*2**-23*magnitude+1e-12:2**-10*magnitude+1e-8
-   check(corrected.every(Number.isFinite)&&error<=tolerance,JSON.stringify({name:c.name,mode,type:target.texture.type,error,tolerance}))
+   if(!collectFailures&&strictFallback&&fallback&&target.texture.type===T.HalfFloatType)check(error===0,JSON.stringify({name:c.name,mode,type:target.texture.type,error,message:'Rejected correction differs from independent native program'}))
+   if(!collectFailures)check(corrected.every(Number.isFinite)&&error<=tolerance,JSON.stringify({name:c.name,mode,type:target.texture.type,error,tolerance}))
    const resolvedEdgePixels=native.filter((v,i)=>i%4===3&&v>0&&v<1).length
    if(mode==='edge'&&target.samples===4)check(resolvedEdgePixels>0,'Missing resolved MSAA edge coverage')
-   rows.push({name:c.name,mode,fallback,resolvedEdgePixels,magnitude,type:target.texture.type,samples:target.samples,error,tolerance,components:corrected.length})
+   rows.push({passed:corrected.every(Number.isFinite)&&error<=tolerance&&(!(strictFallback&&fallback&&target.texture.type===T.HalfFloatType)||error===0),name:c.name,mode,fallback,resolvedEdgePixels,magnitude,type:target.texture.type,samples:target.samples,error,tolerance,components:corrected.length})
   }
   // Measure default native versus frozen legacy at the same alpha workload.
   for(const scene of Object.values(scenes))scene.children.forEach((m,i)=>{if(m.isLight){m.visible=true;return}m.visible=i<4;m.scale.x=1;m.position.x=0})
@@ -187,9 +198,10 @@ try{
   }
   timerTarget.dispose()
   check(T.ShaderChunk.fog_pars_fragment===nativeChunks[0]&&T.ShaderChunk.fog_fragment===nativeChunks[1],'Material adapter mutated native shader chunks')
-  check(gl.getError()===gl.NO_ERROR,'WebGL error')
-  const result={rows,timings,checks:rows.reduce((s,r)=>s+r.components,0),errors:[]}
+  const glError=gl.getError()
+  if(!collectFailures)check(glError===gl.NO_ERROR,'WebGL error '+glError)
+  const result={glError,strictFallback,collectFailures,rows,timings,checks:rows.reduce((s,r)=>s+r.components,0),errors:[]}
   materials.forEach(m=>m.dispose());geometry.dispose();source.dispose();groundMap.dispose();targets.forEach(t=>t.dispose());fog.dispose();r.dispose();return result
- })
- assert.deepEqual(errors,[]);console.log(JSON.stringify(result))
-}finally{await browser.close()}
+ },{strictFallback:process.env.STRICT_FALLBACK==='1',collectFailures:process.env.COLLECT_FAILURES==='1'})
+ assert.deepEqual(errors,[]);console.log(JSON.stringify(result));if(result.glError||result.rows.some(r=>!r.passed))process.exitCode=1
+}finally{try{await browser.close()}finally{if(directory)rmSync(directory,{recursive:true})}}

@@ -1,4 +1,5 @@
 import { ShaderChunk } from "three"
+import { FINITE_FLOAT_GLSL } from "./FiniteFloat.js"
 
 /** Optional native material hook, evaluated before transparent blending.
  * Apply aerialCorrectionShader to an opted-in material and supply
@@ -23,13 +24,14 @@ import { ShaderChunk } from "three"
  */
 export const AERIAL_CORRECTION_GLSL = `
 #ifdef AERIAL_PATH_CORRECTION
+${FINITE_FLOAT_GLSL}
 bool aerialPathCorrection(vec3 ray, out vec3 integral);
 bool aerialCorrectedSky(vec3 ray, vec3 rawAirlight, vec3 loss, out vec3 sky) {
   vec3 integral;
   if (!aerialPathCorrection(ray, integral)) return false;
-  if (any(isnan(integral)) || any(isinf(integral)) || all(equal(integral, vec3(0.0)))) return false;
+  if (!aerialFiniteFloat(integral) || all(equal(integral, vec3(0.0)))) return false;
   sky = max(rawAirlight * loss + integral, vec3(0.0));
-  return !any(isnan(sky)) && !any(isinf(sky));
+  return aerialFiniteFloat(sky);
 }
 #endif
 `
