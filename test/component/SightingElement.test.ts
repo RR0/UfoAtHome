@@ -547,6 +547,18 @@ describe("SightingElement", () => {
     expect(element.scene.shadowRoot!.getElementById("scene-poster")!.hidden).toBe(true)
   })
 
+  it("names a reading opened on its own by its title, and only the witness's as the witness's", async () => {
+    const body = { id: "craft", explains: ["ufo"], model: { id: "sphere" }, track: [{ t: 0, eastM: 0, northM: 10, onGround: true }] }
+    const labels = (element: SightingElement) =>
+      [...element.shadowRoot!.querySelectorAll<HTMLOptionElement>("#interpretation option")].map(option => option.textContent)
+    stubFetch({
+      "airliner.json": { ...drawn, interpretation: { title: "An airliner", bodies: [body] } },
+      "own.json": { ...drawn, witnessReading: { title: "Own", bodies: [body] } }
+    })
+    expect(labels(await connect("airliner.json"))).toEqual(["Sighting", "An airliner"])
+    expect(labels(await connect("own.json"))).toEqual(["Sighting", "Witness interpretation"])
+  })
+
   it("offers only the portable reading when the witness drew no shapes", async () => {
     const body = { id: "craft", model: { id: "sphere" }, track: [{ t: 0, eastM: 0, northM: 10, onGround: true }] }
     stubFetch({ "john.json": { ...johnSighting, witnessReading: { title: "Own", bodies: [body] } } })

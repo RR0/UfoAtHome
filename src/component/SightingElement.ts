@@ -257,6 +257,11 @@ export class SightingElement extends HTMLElement {
   private hasShapes = false
   private expandedAccountTimeline?: SightingRecordingJson["timeline"]
   private ownReading?: InterpretationJson
+  /**
+   * Whether `ownReading` is the witness's: said so by the recording (`witnessReading`), or an account of a case that carries it as recordings
+   * did before that field (`interpretation`). Opened on its own, a file with an `interpretation` is somebody else's reading, and says its title.
+   */
+  private ownIsWitness = false
   private defaultInterpretation?: string
   /** The recording the choice was last built for — see offerInterpretations. */
   private offeredFor?: SightingRecordingJson
@@ -1043,8 +1048,8 @@ export class SightingElement extends HTMLElement {
     if (this.hasShapes) offer(ACCOUNT_OPTION, this.messages?.observation ?? "", () => Promise.resolve(undefined))
     const own = this.ownReading
     if (own) {
-      const label = entry.sighting.tags?.includes("interpretation")
-        ? this.said.read(own.title) ?? this.messages?.readingLabel : this.messages?.witnessReading
+      const label = this.ownIsWitness
+        ? this.messages?.witnessReading : this.said.read(own.title) ?? this.messages?.readingLabel
       offer("witness", label ?? "", () => Promise.resolve(own))
     }
     // A case unpacks the portable witness reading into an ordinary event. Prefer it over an
@@ -1476,6 +1481,7 @@ export class SightingElement extends HTMLElement {
     this.expandedAccountTimeline = observation.eventsExpansion?.timeline !== undefined ? observation.timeline.toJSON() : undefined
     this.ownReading = observation.hasWitnessReading || observation.interpretation?.bodies.length || entry.sighting.tags?.includes("interpretation")
       ? observation.interpretation : undefined
+    this.ownIsWitness = observation.hasWitnessReading || (this.caseSource !== undefined && !entry.sighting.tags?.includes("interpretation"))
     this.shownInterpretation = undefined
     this.readingScene = false
     if (this.startPending) {
