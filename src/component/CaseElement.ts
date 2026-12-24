@@ -17,7 +17,7 @@ import type { CaseMessages } from "./messages/CaseMessages.js"
 import { Icons } from "./Icons.js"
 import { INTERVIEW_SEEK_EVENT } from "./interviewEvents.js"
 import { TIME_CHANGE_EVENT } from "./UfoElement.js"
-import { CASE_NAMED_ATTRIBUTE, HIDE_PICKERS_ATTRIBUTE, INTERPRETATION_ATTRIBUTE, INTERPRETATION_CHANGE_EVENT, OBSERVER_ATTRIBUTE, OBSERVER_CHANGE_EVENT, SHOW_INFO_ATTRIBUTE, SIGHTING_ELEMENT_NAME, registerSighting } from "./SightingElement.js"
+import { CASE_NAMED_ATTRIBUTE, HIDE_PICKERS_ATTRIBUTE, INTERPRETATION_ATTRIBUTE, INTERPRETATION_CHANGE_EVENT, OBSERVER_ATTRIBUTE, OBSERVER_CHANGE_EVENT, SHOW_INFO_ATTRIBUTE, SIGHTING_ELEMENT_NAME, START_CLOCK_ATTRIBUTE, START_TIME_ATTRIBUTE, registerSighting } from "./SightingElement.js"
 import type { ShownReplay } from "./InterviewElement.js"
 import type { SightingElement } from "./SightingElement.js"
 import { caseHtml, caseCss } from "./caseTemplate.js"
@@ -88,6 +88,10 @@ export class CaseElement extends HTMLElement {
    * CASE says of itself, and a demo linked with `info=1` would otherwise open every observation's own panel over its picture as well.
    */
   private static readonly PASSED_ON = ["show-labels"] as const
+
+  /** Where a link to the case opens it (`d=`, `t=`): said of the first recording it opens, not of those picked in it afterwards. */
+  private static readonly START = [START_TIME_ATTRIBUTE, START_CLOCK_ATTRIBUTE] as const
+  private startPending = true
 
   private readonly shadow: ShadowRoot
   private readonly openEvents: HTMLElement
@@ -403,6 +407,7 @@ export class CaseElement extends HTMLElement {
   async load(url: string): Promise<void> {
     const address = new URL(url, location.href).href
     this.url = address
+    this.startPending = true
     // By its full address, as the recordings it lists will be: the same case works read from its dossier's page and from anywhere else.
     const json = await SightingFetch.recording(this.url) as CaseJson
     if (address !== this.url) return
@@ -680,6 +685,13 @@ export class CaseElement extends HTMLElement {
       player.setAttribute(CASE_NAMED_ATTRIBUTE, "")
       // While the history is on show, it is the way through the case: this player's own pickers would say it a second time.
       player.toggleAttribute(HIDE_PICKERS_ATTRIBUTE, this.timelineShown())
+      if (this.startPending) {
+        this.startPending = false
+        for (const option of CaseElement.START) {
+          const asked = this.getAttribute(option)
+          if (asked !== null) player.setAttribute(option, asked)
+        }
+      }
       player.setAttribute("src", this.url ?? "")
       // By its address: the id of an event of the case is not what the player looked for (it reads the witness's own id, a file name or a
       // rank), so two recordings of one witness both opened on the first.

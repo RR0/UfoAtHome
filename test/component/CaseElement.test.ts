@@ -754,6 +754,7 @@ describe("<rr0-case>, a case read", () => {
     element.setAttribute("src", "case.json")
     element.setAttribute("show-info", "")
     element.setAttribute("show-labels", "")
+    element.setAttribute("start-clock", "00:41:30")
     element.setAttribute("show-timeline", "false")
     document.body.appendChild(element)
     for (let left = 400; left > 0 && element.shadowRoot!.getElementById("case-title")!.textContent === ""; left--) {
@@ -768,6 +769,8 @@ describe("<rr0-case>, a case read", () => {
     // The player opened wears the options the case was given, but not the case's own information: its panel would cover the picture.
     expect(element.player!.hasAttribute("show-labels")).toBe(true)
     expect(element.player!.hasAttribute("show-info")).toBe(false)
+    // Where the link opens it is said to the player too, which lost it: a link to a moment of a case opened at its start.
+    expect(element.player!.getAttribute("start-clock")).toBe("00:41:30")
     // And the button gives the chronology back.
     root.getElementById("timeline-button")!.click()
     expect(root.querySelector(".case-timeline")!.hasAttribute("hidden")).toBe(false)
