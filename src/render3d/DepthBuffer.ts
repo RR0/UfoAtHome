@@ -123,6 +123,31 @@ export class DepthBuffer {
     target.resolveDepthBuffer = sampled
   }
 
+  /** Resolve depth during an opaque draw without resolving or discarding its multisampled colour.
+   * The caller owns the current 2D target and resumes drawing into it after taking its depth.
+   * Unsupported framebuffer layouts keep the existing separate occlusion draw. */
+  static resolveOpaqueDepth(renderer: WebGLRenderer, target: WebGLRenderTarget): boolean {
+    if (renderer.getRenderTarget() !== target || target.samples <= 0 || target.stencilBuffer ||
+      target.textures.length !== 1 || target.depthTexture?.type !== FloatType) return false
+    const properties = renderer.properties.get(target) as {
+      __webglMultisampledFramebuffer?: WebGLFramebuffer
+      __webglFramebuffer?: WebGLFramebuffer | WebGLFramebuffer[]
+    }
+    const multisampled = properties.__webglMultisampledFramebuffer
+    const resolved = properties.__webglFramebuffer
+    if (!multisampled || !resolved || Array.isArray(resolved) || multisampled === resolved) return false
+    const gl = renderer.getContext() as WebGL2RenderingContext
+    try {
+      renderer.state.bindFramebuffer(gl.READ_FRAMEBUFFER, multisampled)
+      renderer.state.bindFramebuffer(gl.DRAW_FRAMEBUFFER, resolved)
+      gl.blitFramebuffer(0, 0, target.width, target.height, 0, 0, target.width, target.height,
+        gl.DEPTH_BUFFER_BIT, gl.NEAREST)
+    } finally {
+      renderer.state.bindFramebuffer(gl.FRAMEBUFFER, multisampled)
+    }
+    return true
+  }
+
   /** Lengyel's oblique near plane. Reversed clip space has near z=w, far z=0.
    * The far corner q remains on the original far plane, so the new row is row4 - plane/dot(plane,q).
    * Conventional OpenGL has near z=-w, far z=w and retains its original formula. */

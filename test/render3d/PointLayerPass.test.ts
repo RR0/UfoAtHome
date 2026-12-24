@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { AdditiveBlending, BoxGeometry, BufferAttribute, BufferGeometry, Group, Mesh, MeshBasicMaterial, Object3D, PerspectiveCamera, Points, Scene } from "three"
+import { AdditiveBlending, BoxGeometry, BufferAttribute, BufferGeometry, Group, Mesh, MeshBasicMaterial, Object3D, PerspectiveCamera, Points, Scene, WebGLRenderTarget } from "three"
 import { PointLayerPass, type PointLayerHost } from "../../src/render3d/PointLayerPass.js"
 import { PointSources } from "../../src/render3d/PointSources.js"
 
@@ -63,6 +63,18 @@ describe("PointLayerPass", () => {
     expect(layer.inView(camera)).toBe(false)
   })
 
+  it("tests the current camera pose before the scene has rendered", () => {
+    const layer = new PointLayerPass(64, 36), camera = new PerspectiveCamera(60, 1, 0.1, 100)
+    const source = stars(1)
+    source.geometry.getAttribute("position").setXYZ(0, 0, 0, -10)
+    layer.take(hostOf(source))
+    expect(layer.inView(camera)).toBe(true)
+    camera.position.x = 1000
+    expect(layer.inView(camera)).toBe(false)
+    layer.restore()
+    layer.dispose()
+  })
+
   it("keeps the pass for a ribbon spanning the view and for dense star catalogues", () => {
     const layer = new PointLayerPass(64, 36)
     const camera = new PerspectiveCamera()
@@ -108,6 +120,100 @@ describe("PointLayerPass", () => {
     const proxy = inside.proxies.get(source)!
     expect(proxy.matrixWorld.elements[0]).toBeCloseTo(100 / 3, 6)
     expect(proxy.matrixWorld.elements[13]).toBeCloseTo(1499.5, 6)
+  })
+
+  it("updates a reused proxy when its owner changes the visibility policy", () => {
+    const layer = new PointLayerPass(64, 36), source = stars(1)
+    PointSources.track(source)
+    layer.take(hostOf(source))
+    const inside = layer as unknown as { placeProxies(): void, proxies: Map<Points, Points> }
+    inside.placeProxies()
+    const proxy = inside.proxies.get(source)!, original = proxy.material
+    PointSources.track(source, "cloud")
+    inside.placeProxies()
+    expect(proxy.material).not.toBe(original)
+    expect(proxy.material).toBe(PointSources.outputMaterial(source.material, "cloud"))
+    layer.restore()
+    layer.dispose()
+  })
+
+  it("retains legacy visibility for finite sources without an explicit transport policy", () => {
+    const layer = new PointLayerPass(32, 32), scene = new Scene(), camera = new PerspectiveCamera()
+    const sourcePoint = stars(1)
+    sourcePoint.geometry.getAttribute("position").setXYZ(0, 0, 0, -10)
+    const host = hostOf(sourcePoint)
+    // Otherwise an empty scene would fall back simply because no transparent hook exists.
+    const geometry = new BoxGeometry()
+    const material = new MeshBasicMaterial({ transparent: true, opacity: 0.25 })
+    const transparent = new Mesh(geometry, material)
+    scene.add(transparent)
+    const before = transparent.onBeforeRender
+    layer.take(host)
+    const source = layer.target.clone()
+    source.depthBuffer = true
+    source.samples = 4
+    const renderer = { capabilities: { reversedDepthBuffer: true } } as unknown as Parameters<PointLayerPass["captureOpaqueBeforeTransparency"]>[0]
+    const finish = layer.captureOpaqueBeforeTransparency(renderer, scene, camera, source, host)
+    expect(source.depthTexture).toBeNull()
+    expect(transparent.onBeforeRender).toBe(before)
+    finish()
+    // The identical scene is eligible once its owner explicitly handles finite visibility.
+    PointSources.track(sourcePoint, "cloud")
+    const finishHandled = layer.captureOpaqueBeforeTransparency(renderer, scene, camera, source, host)
+    expect(source.depthTexture).not.toBeNull()
+    expect(transparent.onBeforeRender).not.toBe(before)
+    finishHandled()
+    expect(transparent.onBeforeRender).toBe(before)
+    layer.restore()
+    source.depthTexture?.dispose()
+    source.dispose()
+    geometry.dispose()
+    material.dispose()
+    layer.dispose()
+  })
+
+  it.each([
+    { name: "no multisampling", options: { samples: 0 } },
+    { name: "stencil", options: { samples: 4, stencilBuffer: true } },
+    { name: "multiple colour attachments", options: { samples: 4, count: 2 } },
+    { name: "no depth buffer", options: { samples: 4, depthBuffer: false } }
+  ])("retains the original target for $name", ({ options }) => {
+    const layer = new PointLayerPass(32, 32), scene = new Scene(), camera = new PerspectiveCamera()
+    const geometry = new BoxGeometry(), material = new MeshBasicMaterial({ transparent: true })
+    const transparent = new Mesh(geometry, material)
+    scene.add(transparent)
+    const before = transparent.onBeforeRender, source = new WebGLRenderTarget(32, 32, options)
+    const renderer = { capabilities: { reversedDepthBuffer: true } } as unknown as Parameters<PointLayerPass["captureOpaqueBeforeTransparency"]>[0]
+    const finish = layer.captureOpaqueBeforeTransparency(renderer, scene, camera, source, hostOf())
+    expect(source.depthTexture).toBeNull()
+    expect(transparent.onBeforeRender).toBe(before)
+    finish()
+    source.dispose()
+    geometry.dispose()
+    material.dispose()
+    layer.dispose()
+  })
+
+  it("keeps faded multi-material decor out of the opaque depth capture", () => {
+    const layer = new PointLayerPass(32, 32), scene = new Scene(), camera = new PerspectiveCamera()
+    const faded = new MeshBasicMaterial({ transparent: true, opacity: 0.45 })
+    const opaque = new MeshBasicMaterial()
+    const decor = new Mesh(new BoxGeometry(), [faded, opaque])
+    scene.add(decor)
+    const before = decor.onBeforeRender
+    const source = layer.target.clone()
+    source.depthBuffer = true
+    source.samples = 4
+    const renderer = { capabilities: { reversedDepthBuffer: true } } as unknown as Parameters<PointLayerPass["captureOpaqueBeforeTransparency"]>[0]
+    const finish = layer.captureOpaqueBeforeTransparency(renderer, scene, camera, source, hostOf())
+    expect(source.depthTexture).toBeNull()
+    expect(decor.onBeforeRender).toBe(before)
+    finish()
+    source.dispose()
+    decor.geometry.dispose()
+    faded.dispose()
+    opaque.dispose()
+    layer.dispose()
   })
 
   it("refreshes occlusion when a hidden decor group returns with a changed material", () => {

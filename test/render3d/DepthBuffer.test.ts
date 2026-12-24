@@ -149,3 +149,32 @@ describe("Three r185 depth adapter", () => {
     target.dispose()
   })
 })
+
+describe("opaque depth capture", () => {
+  it("keeps the separate occlusion pass when no independent multisample framebuffer exists", () => {
+    const target = new WebGLRenderTarget(32, 32, { samples: 4 })
+    target.depthTexture = new DepthTexture(32, 32, FloatType)
+    const getContext = vi.fn()
+    const renderer = { getRenderTarget: () => target, properties: { get: () => ({}) }, getContext } as unknown as WebGLRenderer
+    expect(DepthBuffer.resolveOpaqueDepth(renderer, target)).toBe(false)
+    expect(getContext).not.toHaveBeenCalled()
+    target.depthTexture.dispose()
+    target.dispose()
+  })
+
+  it("restores the drawing framebuffer even when the depth blit fails", () => {
+    const target = new WebGLRenderTarget(32, 32, { samples: 4 })
+    target.depthTexture = new DepthTexture(32, 32, FloatType)
+    const multisampled = {}, resolved = {}
+    const bindFramebuffer = vi.fn()
+    const gl = { READ_FRAMEBUFFER: 1, DRAW_FRAMEBUFFER: 2, FRAMEBUFFER: 3, DEPTH_BUFFER_BIT: 4, NEAREST: 5,
+      blitFramebuffer: vi.fn(() => { throw Error("Depth copy failed") }) }
+    const renderer = { getRenderTarget: () => target, getContext: () => gl,
+      properties: { get: () => ({ __webglMultisampledFramebuffer: multisampled, __webglFramebuffer: resolved }) },
+      state: { bindFramebuffer } } as unknown as WebGLRenderer
+    expect(() => DepthBuffer.resolveOpaqueDepth(renderer, target)).toThrow("Depth copy failed")
+    expect(bindFramebuffer).toHaveBeenLastCalledWith(gl.FRAMEBUFFER, multisampled)
+    target.depthTexture.dispose()
+    target.dispose()
+  })
+})

@@ -1,0 +1,522 @@
+{
+  "baseCommit": "95a941e736b6b012bb7a4044a3ed8028ef6c0915",
+  "scope": "Reuse opaque reversed Float32 depth for a full-resolution R8 celestial solid mask, combining it with a separate half-resolution cloud opacity field at each point direction. Finite sources with no declared owner visibility retain the legacy path.",
+  "physicalContract": [
+    "Only opaque depth is copied before transparent draws; uncertain faded modern decor does not become an opaque occluder.",
+    "Existing cabin-backface and eligible transparent-foreground policies are preserved. Cloud attenuation is applied once.",
+    "No quality, resolution, scene content, depth precision or sample count reduction.",
+    "A sky mask is not a finite-distance visibility test. BodySystem is deliberately not marked as handling all geometry."
+  ],
+  "gpu": {
+    "browser": "Chrome 161.0.8219.4",
+    "backend": "ANGLE Metal / Apple M3 Pro",
+    "cssViewport": [
+      1000,
+      600
+    ],
+    "deviceScaleFactor": 2,
+    "renderPixelRatio": 1.5,
+    "renderBuffer": [
+      1500,
+      844
+    ],
+    "referencesShown": false
+  },
+  "flux": {
+    "script": "scripts/perf/point-occlusion-flux.mjs",
+    "reference": "Analytical visibility of a point behind a straight opaque edge, times cloud transmission. Flux normalised by the same unoccluded point at each direction, removing PSF pixel-phase variation.",
+    "samples": 1536,
+    "edgeAlignments": 8,
+    "directionsPerAlignment": 64,
+    "results": [
+      {
+        "cloudCover": 0,
+        "legacyMAE": 0.08300357614076195,
+        "nativeMAE": 0.041016675477640284,
+        "improvedAlignments": 8
+      },
+      {
+        "cloudCover": 0.25,
+        "legacyMAE": 0.06264411561510991,
+        "nativeMAE": 0.031188285104086964,
+        "improvedAlignments": 8
+      },
+      {
+        "cloudCover": 0.75,
+        "legacyMAE": 0.021076414821837974,
+        "nativeMAE": 0.010659274253180428,
+        "improvedAlignments": 8
+      }
+    ],
+    "glErrors": 0,
+    "pageErrors": [],
+    "limitations": "Controlled edge neighbourhood, not a whole-scene perceptual metric or a new atmospheric transport model."
+  },
+  "integration": {
+    "script": "scripts/perf/point-occlusion-depth.mjs",
+    "cases": [
+      "HDR reversed",
+      "U8 reversed",
+      "odd-width reversed",
+      "non-reversed fallback",
+      "no-transparent-hook fallback"
+    ],
+    "sourceColourChangedComponents": 0,
+    "glErrors": 0,
+    "checks": [
+      "Cutout holes",
+      "uncertain transparent depth writers",
+      "cabin backfaces",
+      "cloud transmission",
+      "hook restoration"
+    ]
+  },
+  "sceneColour": {
+    "timesMs": [
+      0,
+      8000,
+      16000
+    ],
+    "scenes": [
+      "observer-maffliers",
+      "observer-silly-le-long"
+    ],
+    "changedHDRComponents": 0,
+    "nonzeroRGBComponentsPerScene": 3798000,
+    "nativeCapturesPerMaffliersInstant": 4,
+    "nativeCapturesPerSillyInstant": 0,
+    "reference": "Source target after normal depth24 rendering versus opaque-depth capture with Float32. Photo/video references hidden."
+  },
+  "freshBrowserPlayback": {
+    "protocol": "15 seconds per read, separate Chrome process for every read, baseline/candidate/candidate/baseline. FORCE_POINT_MASK=1 deliberately exercises the mask even with no visible point. Same loaded geometry and settings.",
+    "maffliers": [
+      {
+        "root": "/perf-out/cloud-layers-before/src",
+        "demo": "observer-maffliers",
+        "fps": 49.38258101911928,
+        "readyMs": 1451,
+        "playToDrawMs": 17.19999998807907,
+        "p95": 34,
+        "p99": 39.39999997615814,
+        "max": 51.39999997615814,
+        "over50": 3,
+        "maskCalls": 907,
+        "nativeMaskCalls": 0,
+        "programs": 69,
+        "buffer": [
+          1500,
+          844
+        ],
+        "ratio": 1.5,
+        "terrain": true,
+        "decor": 1027,
+        "ways": 245,
+        "invalidOperations": 0,
+        "errors": []
+      },
+      {
+        "root": "/src",
+        "demo": "observer-maffliers",
+        "fps": 49.473016705994176,
+        "readyMs": 1397,
+        "playToDrawMs": 15.699999988079071,
+        "p95": 34.19999998807907,
+        "p99": 38.69999998807907,
+        "max": 42.19999998807907,
+        "over50": 0,
+        "maskCalls": 908,
+        "nativeMaskCalls": 908,
+        "programs": 68,
+        "buffer": [
+          1500,
+          844
+        ],
+        "ratio": 1.5,
+        "terrain": true,
+        "decor": 1027,
+        "ways": 245,
+        "invalidOperations": 0,
+        "errors": []
+      },
+      {
+        "root": "/src",
+        "demo": "observer-maffliers",
+        "fps": 49.439431227782336,
+        "readyMs": 1446,
+        "playToDrawMs": 16,
+        "p95": 34.5,
+        "p99": 40.80000001192093,
+        "max": 55.10000002384186,
+        "over50": 2,
+        "maskCalls": 908,
+        "nativeMaskCalls": 908,
+        "programs": 68,
+        "buffer": [
+          1500,
+          844
+        ],
+        "ratio": 1.5,
+        "terrain": true,
+        "decor": 1027,
+        "ways": 245,
+        "invalidOperations": 0,
+        "errors": []
+      },
+      {
+        "root": "/perf-out/cloud-layers-before/src",
+        "demo": "observer-maffliers",
+        "fps": 49.015049151905785,
+        "readyMs": 1398,
+        "playToDrawMs": 17,
+        "p95": 33.5,
+        "p99": 38.89999997615814,
+        "max": 40.90000003576279,
+        "over50": 0,
+        "maskCalls": 899,
+        "nativeMaskCalls": 0,
+        "programs": 69,
+        "buffer": [
+          1500,
+          844
+        ],
+        "ratio": 1.5,
+        "terrain": true,
+        "decor": 1027,
+        "ways": 245,
+        "invalidOperations": 0,
+        "errors": []
+      }
+    ],
+    "silly": [
+      {
+        "root": "/perf-out/cloud-layers-before/src",
+        "demo": "observer-silly-le-long",
+        "fps": 59.90084920204695,
+        "readyMs": 1263,
+        "playToDrawMs": 15.5,
+        "p95": 20.19999998807907,
+        "p99": 22.899999976158142,
+        "max": 34.09999996423721,
+        "over50": 0,
+        "maskCalls": 912,
+        "nativeMaskCalls": 0,
+        "programs": 85,
+        "buffer": [
+          1500,
+          844
+        ],
+        "ratio": 1.5,
+        "terrain": true,
+        "decor": 394,
+        "ways": 397,
+        "invalidOperations": 0,
+        "errors": []
+      },
+      {
+        "root": "/src",
+        "demo": "observer-silly-le-long",
+        "fps": 59.81921890903691,
+        "readyMs": 1167,
+        "playToDrawMs": 14.5,
+        "p95": 20,
+        "p99": 22.399999976158142,
+        "max": 33.80000001192093,
+        "over50": 0,
+        "maskCalls": 910,
+        "nativeMaskCalls": 0,
+        "programs": 85,
+        "buffer": [
+          1500,
+          844
+        ],
+        "ratio": 1.5,
+        "terrain": true,
+        "decor": 394,
+        "ways": 397,
+        "invalidOperations": 0,
+        "errors": []
+      },
+      {
+        "root": "/src",
+        "demo": "observer-silly-le-long",
+        "fps": 59.89292072290332,
+        "readyMs": 1168,
+        "playToDrawMs": 15.300000011920929,
+        "p95": 19.899999976158142,
+        "p99": 22.600000023841858,
+        "max": 33.69999998807907,
+        "over50": 0,
+        "maskCalls": 912,
+        "nativeMaskCalls": 0,
+        "programs": 85,
+        "buffer": [
+          1500,
+          844
+        ],
+        "ratio": 1.5,
+        "terrain": true,
+        "decor": 394,
+        "ways": 397,
+        "invalidOperations": 0,
+        "errors": []
+      },
+      {
+        "root": "/perf-out/cloud-layers-before/src",
+        "demo": "observer-silly-le-long",
+        "fps": 59.84297837954922,
+        "readyMs": 1151,
+        "playToDrawMs": 15,
+        "p95": 20.100000023841858,
+        "p99": 22.900000035762787,
+        "max": 34.09999996423721,
+        "over50": 0,
+        "maskCalls": 911,
+        "nativeMaskCalls": 0,
+        "programs": 85,
+        "buffer": [
+          1500,
+          844
+        ],
+        "ratio": 1.5,
+        "terrain": true,
+        "decor": 394,
+        "ways": 397,
+        "invalidOperations": 0,
+        "errors": []
+      }
+    ]
+  },
+  "sharedBrowserPlayback": {
+    "protocol": "Two runs, reversed order on the second run, one browser process and new pages. Kept for transparency; do not silently discard the adverse candidate sample.",
+    "rows": [
+      {
+        "root": "/perf-out/cloud-layers-before/src",
+        "demo": "observer-maffliers",
+        "fps": 47.93161683132896,
+        "readyMs": 1630,
+        "playToDrawMs": 15.400000035762787,
+        "p95": 33.69999998807907,
+        "p99": 38.5,
+        "max": 42,
+        "over50": 0,
+        "maskCalls": 881,
+        "nativeMaskCalls": 0,
+        "programs": 69,
+        "buffer": [
+          1500,
+          844
+        ],
+        "ratio": 1.5,
+        "terrain": true,
+        "decor": 1027,
+        "ways": 245,
+        "invalidOperations": 0,
+        "errors": []
+      },
+      {
+        "root": "/src",
+        "demo": "observer-maffliers",
+        "fps": 48.65101515897773,
+        "readyMs": 1831,
+        "playToDrawMs": 24,
+        "p95": 33.40000003576279,
+        "p99": 36.80000001192093,
+        "max": 43.80000001192093,
+        "over50": 0,
+        "maskCalls": 892,
+        "nativeMaskCalls": 892,
+        "programs": 68,
+        "buffer": [
+          1500,
+          844
+        ],
+        "ratio": 1.5,
+        "terrain": true,
+        "decor": 1027,
+        "ways": 245,
+        "invalidOperations": 0,
+        "errors": []
+      },
+      {
+        "root": "/perf-out/cloud-layers-before/src",
+        "demo": "observer-silly-le-long",
+        "fps": 59.599886098042504,
+        "readyMs": 1177,
+        "playToDrawMs": 15.900000035762787,
+        "p95": 20.200000047683716,
+        "p99": 23.5,
+        "max": 34.40000003576279,
+        "over50": 0,
+        "maskCalls": 907,
+        "nativeMaskCalls": 0,
+        "programs": 85,
+        "buffer": [
+          1500,
+          844
+        ],
+        "ratio": 1.5,
+        "terrain": true,
+        "decor": 394,
+        "ways": 397,
+        "invalidOperations": 0,
+        "errors": []
+      },
+      {
+        "root": "/src",
+        "demo": "observer-silly-le-long",
+        "fps": 47.74644716096457,
+        "readyMs": 1265,
+        "playToDrawMs": 20.19999998807907,
+        "p95": 35.40000003576279,
+        "p99": 53.700000047683716,
+        "max": 75.89999997615814,
+        "over50": 11,
+        "maskCalls": 727,
+        "nativeMaskCalls": 0,
+        "programs": 85,
+        "buffer": [
+          1500,
+          844
+        ],
+        "ratio": 1.5,
+        "terrain": true,
+        "decor": 394,
+        "ways": 397,
+        "invalidOperations": 0,
+        "errors": []
+      },
+      {
+        "root": "/src",
+        "demo": "observer-maffliers",
+        "fps": 48.53147159236964,
+        "readyMs": 1405,
+        "playToDrawMs": 26.80000001192093,
+        "p95": 33.69999998807907,
+        "p99": 38.19999998807907,
+        "max": 41.10000002384186,
+        "over50": 0,
+        "maskCalls": 891,
+        "nativeMaskCalls": 891,
+        "programs": 68,
+        "buffer": [
+          1500,
+          844
+        ],
+        "ratio": 1.5,
+        "terrain": true,
+        "decor": 1027,
+        "ways": 245,
+        "invalidOperations": 0,
+        "errors": []
+      },
+      {
+        "root": "/perf-out/cloud-layers-before/src",
+        "demo": "observer-maffliers",
+        "fps": 48.392653065593606,
+        "readyMs": 1430,
+        "playToDrawMs": 22.69999998807907,
+        "p95": 32.5,
+        "p99": 37.5,
+        "max": 42.10000002384186,
+        "over50": 0,
+        "maskCalls": 888,
+        "nativeMaskCalls": 0,
+        "programs": 69,
+        "buffer": [
+          1500,
+          844
+        ],
+        "ratio": 1.5,
+        "terrain": true,
+        "decor": 1027,
+        "ways": 245,
+        "invalidOperations": 0,
+        "errors": []
+      },
+      {
+        "root": "/src",
+        "demo": "observer-silly-le-long",
+        "fps": 59.51435229309535,
+        "readyMs": 1172,
+        "playToDrawMs": 23.5,
+        "p95": 20.5,
+        "p99": 24.900000035762787,
+        "max": 50.200000047683716,
+        "over50": 1,
+        "maskCalls": 906,
+        "nativeMaskCalls": 0,
+        "programs": 85,
+        "buffer": [
+          1500,
+          844
+        ],
+        "ratio": 1.5,
+        "terrain": true,
+        "decor": 394,
+        "ways": 397,
+        "invalidOperations": 0,
+        "errors": []
+      },
+      {
+        "root": "/perf-out/cloud-layers-before/src",
+        "demo": "observer-silly-le-long",
+        "fps": 57.95316059989017,
+        "readyMs": 1168,
+        "playToDrawMs": 20.200000047683716,
+        "p95": 22,
+        "p99": 33.700000047683716,
+        "max": 46.59999996423721,
+        "over50": 0,
+        "maskCalls": 881,
+        "nativeMaskCalls": 0,
+        "programs": 85,
+        "buffer": [
+          1500,
+          844
+        ],
+        "ratio": 1.5,
+        "terrain": true,
+        "decor": 394,
+        "ways": 397,
+        "invalidOperations": 0,
+        "errors": []
+      }
+    ],
+    "finding": "One candidate Silly run fell to 47.75 FPS with 11 gaps over 50ms although native capture was inactive. The reversed run and four independent fresh-browser reads did not reproduce that slowdown. Its cause is not established."
+  },
+  "cloudProducer": {
+    "script": "scripts/perf/cloud-picture-layers.mjs",
+    "finding": "Private marcher must be visible to specialised camera layers. Unchanged cache hit performs no extra march; forced refresh preserves alpha on layers 0, 7 and 31.",
+    "oldVersion": "Forced refresh on specialised layers cleared the picture without rendering the marcher.",
+    "limitations": "A cache miss requires the real march previously omitted. Not claimed to have zero GPU cost in isolation."
+  },
+  "reproduction": {
+    "commonEnvironment": "PROFILE_ORIGIN=http://127.0.0.1:51873 PLAYWRIGHT_MODULE=<playwright> CHROME_PATH=<Chrome executable>",
+    "quality": [
+      "node scripts/perf/point-occlusion-depth.mjs",
+      "node scripts/perf/point-occlusion-flux.mjs",
+      "node scripts/perf/cloud-picture-layers.mjs"
+    ],
+    "playback": "ROOTS=<single source root> DPR=2 RATIO=1.5 SIMULATION_ONLY=1 WAIT_READY=1 PLAY_BUTTON=1 FORCE_POINT_MASK=1 RUNS=1 SECONDS_PLAYED=15 node scripts/perf/playback.mjs observer-maffliers (or observer-silly-le-long); launch a separate process for each comparison read."
+  },
+  "limitations": [
+    "No guarantee of constant 60 FPS on arbitrary hardware; Maffliers remains around 49 FPS in the forced workload.",
+    "Silly retains legacy finite-source masking; its fresh-browser results validate preservation, not a new speedup.",
+    "Unsupported views retain the legacy path. Native capture currently depends on Three r185 framebuffer properties, guarded at runtime.",
+    "Startup measurements include a Vite-served application and do not establish production-build cold-load latency.",
+    "This is a point-source/cloud visibility improvement; it does not activate the experimental native 3D atmospheric RTE producer or finish the broader atmosphere plan.",
+    "Native capture allocates a full-resolution R8 solid field and sampled Float32 depth. No memory reduction is claimed."
+  ],
+  "validation": {
+    "typeScript": "tsc --noEmit passed",
+    "unitTests": 95,
+    "unitFiles": 7,
+    "gpuIntegrationCases": 5,
+    "gpuFluxCases": 1536,
+    "cloudProducerLayers": [
+      0,
+      7,
+      31
+    ]
+  }
+}

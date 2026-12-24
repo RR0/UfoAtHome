@@ -807,6 +807,8 @@ export class CloudPicture {
 
   constructor(private readonly shell: Mesh<SphereGeometry, ShaderMaterial>, readonly march: ShaderMaterial) {
     this.marcher = new Mesh(shell.geometry, march)
+    // This private producer must also draw when its caller uses a specialised camera layer.
+    this.marcher.layers.enableAll()
     this.marcher.frustumCulled = false
     this.marcher.matrixAutoUpdate = false
     this.scene.add(this.marcher)

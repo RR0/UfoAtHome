@@ -39,7 +39,7 @@ export class SkyRibbons {
       Object.assign(shader.uniforms, PointSources.output)
       shader.vertexShader = SkyRibbons.patchOutput(shader.vertexShader)
     }
-    twin.customProgramCacheKey = () => "sky-ribbon-output"
+    twin.customProgramCacheKey = () => "sky-ribbon-output-separated"
     SkyRibbons.twins.set(material, twin)
     return twin
   }

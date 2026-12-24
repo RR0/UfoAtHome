@@ -2,6 +2,9 @@ import { PictureMapping } from "./PictureMapping.js"
 import { AdditiveBlending, PointsMaterial, Texture, Vector4, type Object3D, type Vector3, type WebGLRenderer } from "three"
 import { RoundPoints } from "./RoundPoints.js"
 
+/** Visibility still to apply to a point's calibrated light. */
+export type PointOcclusion = "full" | "cloud" | "none"
+
 /**
  * Lights too small to be seen for their size — a star, a planet, a comet's head — drawn from the
  * light they SEND, their illuminance at the eye, rather than from a brightness chosen for them.
@@ -68,10 +71,11 @@ export class PointSources {
   /** Has `object` tell the shared uniforms which viewport it is being drawn into: the frame's
    * pixel is what the drawn disc's solid angle comes from, and it differs on every path (the canvas,
    * a widened camera, the faces of a cube, a reflection probe). */
-  static track(object: Object3D): void {
+  static track(object: Object3D, occlusion: PointOcclusion = "full"): void {
     // Marked too, so that a renderer can find every point source of a scene without being told of
     // each (see PointLayerPass): they are what the eye's picture draws at the picture's own pixels.
     object.userData.pointSource = true
+    object.userData.pointOcclusion = occlusion
     object.onBeforeRender = (renderer: WebGLRenderer) => {
       PointSources.shared.uViewportHeight.value = Math.max(1, renderer.getCurrentViewport(PointSources.viewport).w)
     }
@@ -121,10 +125,20 @@ export class PointSources {
     /** `tan` of half the SOURCE render's vertical field: where a direction is found in it. */
     uSrcTanHalfFovY: { value: 1 },
     /** What stands between the eye and the sky, as the alpha of a small picture of the source's view. */
-    uOcclusion: { value: null as Texture | null }
+    uOcclusion: { value: null as Texture | null },
+    uSolidOcclusion: { value: null as Texture | null },
+    uSeparateSolidOcclusion: { value: 0 },
+    uPointOcclusionMode: { value: 2 }
   }
 
-  private static readonly twins = new WeakMap<PointsMaterial, PointsMaterial>()
+  private static readonly twins = new WeakMap<PointsMaterial, Partial<Record<PointOcclusion, PointsMaterial>>>()
+
+  /** A separated mask can keep cloud attenuation without repeating geometry already tested by an owner.
+   * Legacy targets retain their combined mask. "none" requires a fully transported input light. */
+  static occlusionOf(source: Object3D): PointOcclusion {
+    const mode = source.userData.pointOcclusion
+    return mode === "cloud" || mode === "none" ? mode : "full"
+  }
 
   /**
    * The same points material, to be drawn into the picture itself rather than into the render the
@@ -139,8 +153,10 @@ export class PointSources {
    * point alone, which the clouds and the ground still have to be allowed to hide — read off the
    * small picture of them that PointLayerPass draws.
    */
-  static outputMaterial(material: PointsMaterial): PointsMaterial {
-    let twin = PointSources.twins.get(material)
+  static outputMaterial(material: PointsMaterial, occlusion: PointOcclusion = "full"): PointsMaterial {
+    let twins = PointSources.twins.get(material)
+    if (!twins) { twins = {}; PointSources.twins.set(material, twins) }
+    let twin = twins[occlusion]
     if (twin) return twin
     const scintillates = material.customProgramCacheKey() === "point-sources"
     twin = new PointsMaterial({ vertexColors: true, size: material.size, sizeAttenuation: false, fog: false })
@@ -151,11 +167,12 @@ export class PointSources {
     twin.onBeforeCompile = shader => {
       Object.assign(shader.uniforms, PointSources.shared)
       Object.assign(shader.uniforms, PointSources.output)
+      shader.uniforms.uPointOcclusionMode = { value: occlusion === "none" ? 0 : occlusion === "cloud" ? 1 : 2 }
       shader.vertexShader = PointSources.patchOutput(shader.vertexShader, scintillates)
       shader.fragmentShader = PointSources.patchFragment(shader.fragmentShader)
     }
-    twin.customProgramCacheKey = () => (scintillates ? "point-sources-output" : "point-sources-output-steady")
-    PointSources.twins.set(material, twin)
+    twin.customProgramCacheKey = () => (scintillates ? "point-sources-output-separated" : "point-sources-output-steady-separated")
+    twins[occlusion] = twin
     return twin
   }
 
@@ -181,7 +198,10 @@ uniform float uOutputAspect;
 uniform float uOutputProjection;
 uniform float uOutputPixelAngle;
 uniform float uSrcTanHalfFovY;
-uniform sampler2D uOcclusion;`
+uniform sampler2D uOcclusion;
+uniform sampler2D uSolidOcclusion;
+uniform float uSeparateSolidOcclusion;
+uniform float uPointOcclusionMode;`
 
   /**
    * Puts a vertex where the eye's picture puts its direction, and dims it by what stands in front of
@@ -226,7 +246,14 @@ uniform sampler2D uOcclusion;`
     // What is in front of the sky along that direction: found in the small picture of the source's
     // view, where the ground and the clouds were drawn (alpha is their cover).
     vec2 seenAt = vec2(viewDirection.x / -viewDirection.z / (uSrcTanHalfFovY * uOutputAspect), viewDirection.y / -viewDirection.z / uSrcTanHalfFovY) * 0.5 + 0.5;
-    float covered = viewDirection.z < 0.0 && all(lessThan(abs(seenAt - 0.5), vec2(0.5))) ? texture2D(uOcclusion, seenAt).a : 0.0;
+    float covered = 0.0;
+    if (uPointOcclusionMode > 0.5 && viewDirection.z < 0.0 && all(lessThan(abs(seenAt - 0.5), vec2(0.5)))) {
+      covered = texture2D(uOcclusion, seenAt).a;
+      if (uSeparateSolidOcclusion > 0.5 && uPointOcclusionMode > 1.5) {
+        float solid = texture2D(uSolidOcclusion, seenAt).r;
+        covered = solid + (1.0 - solid) * covered;
+      }
+    }
     vColor.rgb *= 1.0 - covered;
   }`
 

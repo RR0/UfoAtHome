@@ -19,6 +19,8 @@ const seconds = Number(process.env.SECONDS_PLAYED || 15)
 const startMs = Number(process.env.START_MS || 0)
 const simulationOnly = process.env.SIMULATION_ONLY === "1"
 const runs = Number(process.env.RUNS || 1)
+// Diagnostic equal workload: keep the point-source mask active even if all points leave the view.
+const forcePointMask = process.env.FORCE_POINT_MASK === "1"
 const playButton = process.env.PLAY_BUTTON === "1"
 const waitReady = playButton || process.env.WAIT_READY === "1"
 if (!Number.isFinite(startMs) || startMs < 0) throw Error("Invalid START_MS")
@@ -44,7 +46,7 @@ try {
       await page.route("**/perf-harness", route => route.fulfill({ contentType: "text/html", body:
         `<body style="margin:0"><rr0-scene style="display:block;width:${width}px;height:${height}px"></rr0-scene>` }))
       await page.goto(origin + "/perf-harness")
-      await page.evaluate(async ({ root, demo, ratio, simulationOnly, waitReady, playButton, historyTrial, historyRoot }) => {
+      await page.evaluate(async ({ root, demo, ratio, simulationOnly, waitReady, playButton, historyTrial, historyRoot, forcePointMask }) => {
         await import("/@vite/env")
         const { registerScene } = await import(root + "/component/SceneElement.ts")
         registerScene()
@@ -230,9 +232,28 @@ try {
           return value
         }
         await scene.loadFromSrc("/demo-data/" + demo + ".json")
+        if (forcePointMask) {
+          const untilMask = performance.now() + 90000
+          while (!r.equidistantPass?.pointLayer) {
+            if (performance.now() > untilMask) throw Error("Missing live point layer")
+            await new Promise(resolve => setTimeout(resolve, 10))
+          }
+          const liveMask = r.equidistantPass.pointLayer
+          const takePoints = liveMask.take
+          liveMask.take = function(host) { takePoints.call(this, host); return true }
+          liveMask.inView = () => true
+          const drawMask = liveMask.drawOcclusion
+          stats.maskCalls = 0
+          stats.nativeMaskCalls = 0
+          liveMask.drawOcclusion = function(...args) {
+            stats.maskCalls++
+            if (this.capturedOpaque) stats.nativeMaskCalls++
+            return drawMask.apply(this, args)
+          }
+        }
         if (simulationOnly) r.setReferencesShown(false)
         if (!waitReady) scene.ufoElement.play()
-      }, { root, demo, ratio, simulationOnly, waitReady, playButton, historyTrial, historyRoot })
+      }, { root, demo, ratio, simulationOnly, waitReady, playButton, historyTrial, historyRoot, forcePointMask })
       if (waitReady) {
         await page.waitForFunction(() => {
           if (window.stats.lost) throw Error("WebGL context lost during preparation")
@@ -313,6 +334,7 @@ try {
           fps: 1000 * gaps.length / (draws.at(-1)[1] - draws[0][1]), p95: gaps[Math.ceil(.95 * gaps.length)-1],
           p99: gaps[Math.ceil(.99 * gaps.length)-1], max: gaps.at(-1), over50: gaps.filter(x => x > 50).length, programs: r.renderer.info.programs.length }
       })
+      if (forcePointMask && !result.maskCalls) throw Error("Vacuous forced-mask playback")
       console.log(JSON.stringify({ run, demo, root, dpr, width, height, seconds, startMs, playButton, surveys, ...result, invalidOperations, errors }))
       if (errors.length || result.ratio !== ratio || !Number.isFinite(result.fps)) process.exitCode = 1
       await page.close()

@@ -71,7 +71,24 @@ describe("points drawn into the eye's picture", () => {
     }
   })
 
-  it("is one twin per material, drawn without depth", () => {
+  it("keeps visibility policies independent while sharing the shader program", () => {
+    const material = PointSources.material(2, false)
+    const twins = ["full", "cloud", "none"].map(mode => PointSources.outputMaterial(material, mode as "full" | "cloud" | "none"))
+    expect(new Set(twins).size).toBe(3)
+    expect(new Set(twins.map(twin => twin.customProgramCacheKey())).size).toBe(1)
+    for (const [mode, value] of [["full", 2], ["cloud", 1], ["none", 0]] as const) {
+      const twin = PointSources.outputMaterial(material, mode)
+      expect(PointSources.outputMaterial(material, mode)).toBe(twin)
+      const shader = { uniforms: {}, vertexShader: ShaderLib.points.vertexShader, fragmentShader: ShaderLib.points.fragmentShader } as Parameters<typeof twin.onBeforeCompile>[0]
+      twin.onBeforeCompile(shader, {} as Parameters<typeof twin.onBeforeCompile>[1])
+      expect(shader.uniforms.uPointOcclusionMode.value).toBe(value)
+    }
+    expect(PointSources.output.uPointOcclusionMode.value).toBe(2)
+    for (const twin of twins) twin.dispose()
+    material.dispose()
+  })
+
+  it("caches each material’s default policy, drawn without depth", () => {
     const material = PointSources.material(2)
     const twin = PointSources.outputMaterial(material)
     expect(PointSources.outputMaterial(material)).toBe(twin)

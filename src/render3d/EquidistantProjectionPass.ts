@@ -294,8 +294,11 @@ export class EquidistantProjectionPass {
     // into the picture's own pixels below, from the same camera.
     if (points) this.pointLayer ??= new PointLayerPass(this.width, this.height)
     const taken = points ? this.pointLayer!.take(points) : false
+    const drawnApart = taken && this.pointLayer!.inView(camera)
+    const finishCapture = drawnApart ? this.pointLayer!.captureOpaqueBeforeTransparency(renderer, scene, camera, this.target, points!) : undefined
     renderer.setRenderTarget(this.target)
-    renderer.render(scene, camera)
+    try { renderer.render(scene, camera) }
+    finally { finishCapture?.() }
     // What is laid over the picture — the observer's own phenomena, depth-tested against the decor
     // alone (see SceneRenderer.renderPhenomenaPass) — onto a target of its own, through the same
     // widened camera, so that it is resampled the same way and finished over the eye's response.
@@ -303,7 +306,6 @@ export class EquidistantProjectionPass {
       EquidistantProjectionPass.drawTransparent(renderer, this.overlayTarget, () => overlays(camera))
     }
     if (taken) this.pointLayer!.restore()
-    const drawnApart = taken && this.pointLayer!.inView(camera)
     if (drawnApart) {
       this.pointLayer!.draw(renderer, scene, camera, points!, (fovDeg / 2) * Math.PI / 180, this.sourceTanHalfFovY(fovDeg, aspect), this.kind)
     }

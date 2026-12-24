@@ -1,5 +1,11 @@
 import {
   BufferGeometry,
+  OrthographicCamera,
+  PlaneGeometry,
+  ShaderMaterial,
+  NoBlending,
+  RedFormat,
+  type Material,
   DoubleSide,
   HalfFloatType,
   Mesh,
@@ -15,6 +21,7 @@ import {
   type PointsMaterial,
   type WebGLRenderer
 } from "three"
+import { DepthBuffer } from "./DepthBuffer.js"
 import { PointSources } from "./PointSources.js"
 import { SkyRibbons } from "./SkyRibbons.js"
 import { EquidistantProjectionPass } from "./EquidistantProjectionPass.js"
@@ -43,11 +50,12 @@ export interface PointLayerHost {
  *
  * THE COST OF DOING IT APART is that the stars are no longer drawn among the rest, where the ground
  * hid them by being in front and the clouds hid them by being drawn over them. Both are given back
- * from a small picture of the source's view: the opaque foreground drawn in black (alpha one), then
- * the cloud decks over it with their own alpha, which accumulates to the cover of the sky. A star
- * reads the cover along its own direction and shows through what is left. The picture is half the
- * source's size each way: the clouds are soft, and a star within a few pixels of the horizon's edge
- * is dimmed over that margin rather than cut, which no eye could tell from the haze there.
+ * from the source view. When compatible opaque depth is available, a full-resolution single-channel
+ * picture preserves its coverage, and a separate half-resolution picture carries cloud opacity.
+ * Their transmissions are combined at each source direction, avoiding another coarse filtering of
+ * the solid edge. Cabin back faces and eligible transparent foreground retain the existing policy.
+ * Unsupported views and finite sources without an explicit visibility policy keep the combined
+ * half-resolution foreground/cloud picture. A sky mask cannot determine finite-distance visibility.
  *
  * Not used for a field too wide for one source (the cube path), nor for a pinhole picture, which
  * already draws its stars at its own pixels.
@@ -69,8 +77,98 @@ export class PointLayerPass {
   private readonly proxies = new Map<Points | Mesh, Points | Mesh>()
   /** Both sides: from inside a cabin (the van the observer drives), its roof and its pillars are the backs of a shell modelled to be seen
    * from outside, and drawn one-sided they hid no star. */
-  readonly foreground = new MeshBasicMaterial({ color: 0x000000, fog: false, side: DoubleSide })
+  readonly foreground = new MeshBasicMaterial({ color: 0xffffff, fog: false, side: DoubleSide, toneMapped: false })
   private hidden: (Points | Mesh)[] = []
+  private capturedOpaque = false
+  private separatedOcclusion = false
+  private solidOcclusion?: WebGLRenderTarget
+  private cloudOcclusion?: WebGLRenderTarget
+  private coverage?: { scene: Scene, camera: OrthographicCamera, quad: Mesh<PlaneGeometry, ShaderMaterial> }
+
+  /** Called inside the live tree batches, after widening the source camera. */
+  captureOpaqueBeforeTransparency(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera,
+    source: WebGLRenderTarget, host: PointLayerHost): () => void {
+    this.capturedOpaque = false
+    if (!renderer.capabilities.reversedDepthBuffer || scene.overrideMaterial || camera.layers.mask !== 1 ||
+      camera.zoom !== 1 || camera.filmOffset || camera.view?.enabled || !source.depthBuffer ||
+      source.samples <= 0 || source.stencilBuffer || source.textures.length !== 1) return () => {}
+    // A sky mask is not a finite-distance visibility test. Owners must declare handled geometry.
+    for (const source of this.hidden) {
+      if (PointSources.occlusionOf(source) !== "full") continue
+      let celestial = false
+      for (let parent: Object3D | null = source; parent; parent = parent.parent) if (parent === host.sky) celestial = true
+      if (!celestial) return () => {}
+    }
+    let compatible = true
+    const restored: [Object3D, Object3D["onBeforeRender"]][] = []
+    const inspect = (object: Object3D, inSky: boolean): void => {
+      if (!object.visible) return
+      inSky ||= object === host.sky
+      const part = object as Object3D & { material?: Material | Material[] }
+      if (part.material && part.layers.test(camera.layers)) {
+        let transparent = false
+        const primary = Array.isArray(part.material) ? part.material[0] : part.material
+        for (const material of Array.isArray(part.material) ? part.material : [part.material]) {
+          if (!material.visible) continue
+          if (material.transparent) { transparent = true; continue }
+          if (!material.depthWrite) continue
+          // The existing mask classifies a multi-material object from its first material.
+          if (material !== primary && !PointLayerPass.isForeground(primary)) compatible = false
+          if (!(part instanceof Mesh) || inSky || material.blending === AdditiveBlending || material.stencilWrite || material.alphaHash) compatible = false
+        }
+        if (transparent) restored.push([object, object.onBeforeRender])
+      }
+      for (const child of object.children) inspect(child, inSky)
+    }
+    inspect(scene, false)
+    if (!compatible || !restored.length) return () => {}
+    DepthBuffer.target(source, true, true)
+    source.resolveDepthBuffer = false
+    let attempted = false
+    const capture = () => {
+      if (attempted) return
+      attempted = true
+      if (!DepthBuffer.resolveOpaqueDepth(renderer, source)) return
+      this.coverage ??= this.createCoverage()
+      this.solidOcclusion ??= new WebGLRenderTarget(source.width, source.height, { format: RedFormat, depthBuffer: false })
+      if (this.solidOcclusion.width !== source.width || this.solidOcclusion.height !== source.height) this.solidOcclusion.setSize(source.width, source.height)
+      this.coverage.quad.material.uniforms.uDepth.value = source.depthTexture
+      const previous = renderer.getRenderTarget(), auto = renderer.autoClear, shadows = renderer.shadowMap.autoUpdate
+      try {
+        renderer.autoClear = false
+        renderer.shadowMap.autoUpdate = false
+        renderer.setRenderTarget(this.solidOcclusion)
+        renderer.render(this.coverage.scene, this.coverage.camera)
+        this.capturedOpaque = true
+      } finally {
+        renderer.setRenderTarget(previous)
+        renderer.autoClear = auto
+        renderer.shadowMap.autoUpdate = shadows
+      }
+    }
+    for (const [object, before] of restored) {
+      object.onBeforeRender = function(...args) {
+        if (args[2] === camera && args[4].transparent && renderer.getRenderTarget() === source) capture()
+        before.apply(this, args)
+      }
+    }
+    return () => {
+      // The end of render may invalidate multisample depth: an uncaptured frame uses the old pass.
+      for (const [object, before] of restored) object.onBeforeRender = before
+    }
+  }
+
+  private createCoverage(): NonNullable<PointLayerPass["coverage"]> {
+    const scene = new Scene(), camera = new OrthographicCamera(-1, 1, 1, -1, 0, 1)
+    const quad = new Mesh(new PlaneGeometry(2, 2), new ShaderMaterial({
+      uniforms: { uDepth: { value: null } }, blending: NoBlending, depthTest: false, depthWrite: false,
+      vertexShader: "varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}",
+      fragmentShader: `uniform sampler2D uDepth;varying vec2 v;
+        void main(){float a=texture2D(uDepth,v).r>0.?1.:0.;gl_FragColor=vec4(a);}`
+    }))
+    scene.add(quad)
+    return { scene, camera, quad }
+  }
 
   constructor(private width: number, private height: number) {
     // PointSources pads each sprite by at least half a pixel beyond its Gaussian cutoff.
@@ -89,6 +187,7 @@ export class PointLayerPass {
     this.height = height
     this.target.setSize(width, height)
     this.occlusion.setSize(...PointLayerPass.occlusionSize(width, height))
+    this.cloudOcclusion?.setSize(...PointLayerPass.occlusionSize(width, height))
   }
 
   /**
@@ -118,6 +217,7 @@ export class PointLayerPass {
    * misses every point, no foreground or cloud needs drawing for the points. Ignore
    * near/far: the output shader projects directions, not distances. */
   inView(camera: PerspectiveCamera): boolean {
+    camera.updateWorldMatrix(true, false)
     const tanY = Math.tan(camera.fov * Math.PI / 360) * 1.01
     const tanX = tanY * camera.aspect
     for (const source of this.hidden) {
@@ -166,7 +266,9 @@ export class PointLayerPass {
     uniforms.uOutputProjection.value = PictureMapping.shaderCode(kind)
     uniforms.uOutputPixelAngle.value = (2 * PictureMapping.centreHalfHeight(kind, halfFovRad)) / this.height
     uniforms.uSrcTanHalfFovY.value = srcTanHalfFovY
-    uniforms.uOcclusion.value = this.occlusion.texture
+    uniforms.uOcclusion.value = this.separatedOcclusion ? this.cloudOcclusion!.texture : this.occlusion.texture
+    uniforms.uSolidOcclusion.value = this.solidOcclusion?.texture ?? null
+    uniforms.uSeparateSolidOcclusion.value = this.separatedOcclusion ? 1 : 0
     this.placeProxies()
     EquidistantProjectionPass.beginTransparent(renderer, this.target)
     renderer.render(this.scene, camera)
@@ -179,28 +281,65 @@ export class PointLayerPass {
   private drawOcclusion(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera, host: PointLayerHost): void {
     PointLayerPass.markForeground(scene, host.sky)
     for (const cloud of host.clouds()) cloud.layers.enable(PointLayerPass.CLOUD_LAYER)
-    EquidistantProjectionPass.clearTransparent(renderer, this.occlusion)
-    renderer.setRenderTarget(this.occlusion)
+    const captured = this.capturedOpaque && !!this.solidOcclusion
+    this.capturedOpaque = false
+    this.separatedOcclusion = captured
+    if (captured) {
+      this.cloudOcclusion ??= new WebGLRenderTarget(...PointLayerPass.occlusionSize(this.width, this.height), { depthBuffer: false })
+      EquidistantProjectionPass.clearTransparent(renderer, this.cloudOcclusion)
+    } else EquidistantProjectionPass.clearTransparent(renderer, this.occlusion)
+    renderer.setRenderTarget(captured ? this.solidOcclusion! : this.occlusion)
     const background = scene.background
     scene.background = null
-    // The ground and everything solid, black, opaque, and writing the depth the clouds are tested
-    // against: a cloud deck behind a hill is behind it.
+    // The fallback writes solid coverage and the depth against which clouds are tested.
+    // Captured depth needs only the foreground missing from the source's opaque draw.
     camera.layers.set(PointLayerPass.OCCLUDER_LAYER)
     scene.overrideMaterial = this.foreground
-    renderer.render(layerView(scene), camera)
-    scene.overrideMaterial = null
-    // The decks over it, as themselves: only their alpha is read.
+    const hidden: Mesh[] = []
+    if (captured) {
+      scene.traverseVisible(object => {
+        if (!(object instanceof Mesh) || !object.layers.isEnabled(PointLayerPass.OCCLUDER_LAYER)) return
+        const materials = Array.isArray(object.material) ? object.material : [object.material]
+        if (materials.every(material => !material.transparent && material.side === DoubleSide && material.depthWrite && material.depthTest)) {
+          hidden.push(object)
+          object.visible = false
+        }
+      })
+      this.foreground.depthTest = this.foreground.depthWrite = false
+    }
+    try { renderer.render(layerView(scene), camera) }
+    finally {
+      for (const object of hidden) object.visible = true
+      this.foreground.depthTest = this.foreground.depthWrite = true
+      scene.overrideMaterial = null
+    }
+    // Keep cloud transmission separate: filtering an already averaged solid mask blurs a point's flux.
+    if (captured) renderer.setRenderTarget(this.cloudOcclusion!)
     camera.layers.set(PointLayerPass.CLOUD_LAYER)
     // The preceding solid pass already placed the clouds. Only the camera layer changed.
+    const cloudStates = new Map<Material, [boolean, boolean]>()
+    if (captured) for (const cloud of host.clouds()) cloud.traverse(object => {
+      if (!(object instanceof Mesh)) return
+      for (const material of Array.isArray(object.material) ? object.material : [object.material]) {
+        if (cloudStates.has(material)) continue
+        cloudStates.set(material, [material.depthTest, material.depthWrite])
+        material.depthTest = material.depthWrite = false
+      }
+    })
     const auto = scene.matrixWorldAutoUpdate
     try {
       scene.matrixWorldAutoUpdate = false
       renderer.render(layerView(scene), camera)
     } finally {
       scene.matrixWorldAutoUpdate = auto
+      for (const [material, [test, write]] of cloudStates) { material.depthTest = test; material.depthWrite = write }
       camera.layers.set(0)
       scene.background = background
     }
+  }
+
+  private static isForeground(material: Material): boolean {
+    return material.depthWrite !== false && material.blending !== AdditiveBlending && (!material.transparent || material.opacity >= PointLayerPass.SOLID_OPACITY)
   }
 
   /** Puts the solid meshes of the scene, outside the sky, on the foreground layer. Walked every
@@ -217,7 +356,7 @@ export class PointLayerPass {
         // A surface that writes its depth hides what is behind it, transparent or not: the ground is (it fades into the haze at the edge of its patch),
         // and taken for see-through it let the stars shine through every hill and bank over the horizon (the RN2's embankment at Silly-le-Long).
         // Not what is mostly see-through, nor added light.
-        const solid = material.depthWrite !== false && material.blending !== AdditiveBlending && (!material.transparent || material.opacity >= PointLayerPass.SOLID_OPACITY)
+        const solid = PointLayerPass.isForeground(material)
         if (solid) child.layers.enable(PointLayerPass.OCCLUDER_LAYER)
         else child.layers.disable(PointLayerPass.OCCLUDER_LAYER)
       }
@@ -228,17 +367,19 @@ export class PointLayerPass {
   /** One stand-in per point source, following it: its geometry as it stands, its place in the world. */
   private placeProxies(): void {
     for (const points of this.hidden) {
+      const material = points instanceof Points
+        ? PointSources.outputMaterial(points.material as PointsMaterial, PointSources.occlusionOf(points))
+        : SkyRibbons.outputMaterial(points.material as MeshBasicMaterial)
       let proxy = this.proxies.get(points)
       if (!proxy) {
-        proxy = points instanceof Points
-          ? new Points(points.geometry, PointSources.outputMaterial(points.material as PointsMaterial))
-          : new Mesh(points.geometry, SkyRibbons.outputMaterial(points.material as MeshBasicMaterial))
+        proxy = points instanceof Points ? new Points(points.geometry, material) : new Mesh(points.geometry, material)
         proxy.matrixAutoUpdate = false
         proxy.frustumCulled = false
         this.proxies.set(points, proxy)
         this.scene.add(proxy)
       }
       proxy.geometry = points.geometry
+      proxy.material = material
       // Into `matrix`, not `matrixWorld`: three works the world matrix out again from `matrix` when it
       // renders this scene, and would put every star back at the origin — which is exactly right for
       // an observer on the ground under an unscaled sky, and wrong for one at fifteen hundred metres
@@ -262,6 +403,10 @@ export class PointLayerPass {
   dispose(): void {
     this.target.dispose()
     this.occlusion.dispose()
+    this.solidOcclusion?.dispose()
+    this.cloudOcclusion?.dispose()
     this.foreground.dispose()
+    this.coverage?.quad.geometry.dispose()
+    this.coverage?.quad.material.dispose()
   }
 }
