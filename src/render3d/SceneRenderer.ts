@@ -947,7 +947,9 @@ export class SceneRenderer {
   /** The bodies of the interpretation being replayed, if one is — see setBodies. */
   /** Every light of what gives out light in the scene, but the sky's, the Sun's and the Moon's (see EmitterLights). */
   private readonly emitterLights = new EmitterLights(this.scene, () => this.relativeScale, {
-    halfExtentM: SHADOW_HALF_EXTENT_M, depthHalfRangeM: SHADOW_DEPTH_HALF_RANGE_M, biasM: SHADOW_BIAS_M, normalBiasM: SHADOW_NORMAL_BIAS_M, mapSize: 1024
+    halfExtentM: SHADOW_HALF_EXTENT_M, depthHalfRangeM: SHADOW_DEPTH_HALF_RANGE_M, biasM: SHADOW_BIAS_M,
+    // Twelve centimetres a texel: at twice that, a car's tyre fell between two and its shadow did not reach it.
+    normalBiasM: SHADOW_NORMAL_BIAS_M / 2, mapSize: 2048
   })
   private readonly bodySystem = new BodySystem(ref => this.awaitArrival(this.loadBodyModel(ref)), () => this.render(), () => this.relativeScale,
     emitters => this.emitterLights.set("bodies", emitters))
@@ -4272,6 +4274,7 @@ export class SceneRenderer {
       const group = object.aboard && this.decorGroups.get(object.id)
       if (group) this.carryAboard(object, group)
     }
+    this.shadeGroundUnderVehicles(t)
     // The seat is on the object, and the object stands where the loop above put it: on the HIGHEST
     // ground under its footprint (a car must not have a wheel in a slope), which on a hillside is
     // higher than the ground under its seat. An eye measured from the ground under the seat then sat
@@ -4295,6 +4298,24 @@ export class SceneRenderer {
       this.camera.far = needed
       this.camera.updateProjectionMatrix()
     }
+  }
+
+  /** The height of a vehicle's floor over its own, and of its body under the windows (which let the sky through): a saloon's. */
+  private static readonly VEHICLE_FLOOR = 0.14
+  private static readonly VEHICLE_WAIST = 0.62
+
+  /** Tells the ground which vehicles stand on it and hide the sky from it, the nearest to the eye first (see GroundOcclusion). */
+  private shadeGroundUnderVehicles(t: number): void {
+    const standing = []
+    for (const object of this.decorObjects) {
+      if (object.kind !== "vehicle" || object.aboard) continue
+      const group = this.decorGroups.get(object.id)
+      if (!group?.visible || resolveDecorPlacementAt(object, t).altitudeM !== 0) continue
+      const { x: widthM, y: heightM, z: lengthM } = DecorSystem.drawnSize(group)
+      standing.push({ group, widthM, lengthM, floorM: heightM * SceneRenderer.VEHICLE_FLOOR, topM: heightM * SceneRenderer.VEHICLE_WAIST,
+        distance: group.position.distanceToSquared(this.camera.position) })
+    }
+    this.groundCover.occlusion.set(standing.sort((one, other) => one.distance - other.distance))
   }
 
   /**

@@ -597,6 +597,14 @@ describe("decor terrain anchoring", () => {
     }
   })
 
+  it("measures a vehicle as it is drawn, whichever way it is turned", () => {
+    const group = DecorSystem.build(vehicle({ sizeM: { widthM: 1.8, lengthM: 4.2, heightM: 1.5 } }), false)
+    group.position.set(8, 2, -3)
+    group.rotation.set(0.1, 0.7, 0.05, "YXZ")
+    const { x, y, z } = DecorSystem.drawnSize(group)
+    expect([x, y, z]).toEqual([1.8, 1.5, 4.2].map(value => expect.closeTo(value, 1)))
+  })
+
   it("stands a vehicle level on level ground, and clear of a ridge under its middle", () => {
     const car = vehicle({ sizeM: { widthM: 1.8, lengthM: 4.2, heightM: 1.5 } })
     const level = DecorSystem.vehicleStance(car, 0, 0, 30, () => 2)

@@ -198,7 +198,7 @@ export class EmitterLights {
     }
     if (far.length > 0 || this.far) {
       this.far ??= this.buildFar()
-      const ranked = far.sort((a, b) => EmitterLights.luminanceOf(b.lux) - EmitterLights.luminanceOf(a.lux))
+      const ranked = EmitterLights.gathered(far)
       this.far.forEach((light, index) => {
         const emitter = ranked[index]
         // Its shadow drawn only while it lights anything.
@@ -215,6 +215,28 @@ export class EmitterLights {
         light.intensity = luminance * perLux
       })
     }
+  }
+
+  /** The cosine of the angle (25 degrees) within which far emitters light the ground as one: a bolide's pieces strung along its path. */
+  private static readonly TOGETHER = Math.cos(25 * Math.PI / 180)
+
+  /**
+   * The far emitters as the ground is lit by them, the brightest first: those that stand close together in the sky (the pieces of a bolide
+   * that breaks up) as one, of all their light, from between them. Only the first casts a shadow (see buildFar), and the light of a second
+   * piece beside it went through the bodies: it lit the ground under a car.
+   */
+  private static gathered(emitters: readonly FarEmitter[]): Pick<FarEmitter, "direction" | "lux">[] {
+    const groups: { lead: Vector3, direction: Vector3, lux: [number, number, number] }[] = []
+    for (const { direction, lux } of [...emitters].sort((a, b) => EmitterLights.luminanceOf(b.lux) - EmitterLights.luminanceOf(a.lux))) {
+      const weight = EmitterLights.luminanceOf(lux)
+      const group = groups.find(({ lead }) => lead.dot(direction) > EmitterLights.TOGETHER)
+      if (group) {
+        group.direction.addScaledVector(direction, weight)
+        lux.forEach((value, channel) => group.lux[channel] += value)
+      } else groups.push({ lead: direction, direction: direction.clone().multiplyScalar(weight), lux: [...lux] })
+    }
+    for (const { direction } of groups) direction.normalize()
+    return groups.sort((a, b) => EmitterLights.luminanceOf(b.lux) - EmitterLights.luminanceOf(a.lux))
   }
 
   /**

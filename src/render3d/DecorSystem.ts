@@ -911,6 +911,29 @@ export class DecorSystem {
   }
 
   /**
+   * How wide, high and long an object is as drawn, metres, along its own axes: a model comes at its own size, which is not always the one
+   * the decor states. Measured once for each body it is given (see BODY_NAME).
+   */
+  static drawnSize(group: Object3D): Vector3 {
+    const body = DecorSystem.bodyOf(group)
+    const key = body.children.map(child => child.uuid).join()
+    const measured = group.userData.drawnSize as { key: string, size: Vector3 } | undefined
+    if (measured?.key === key) return measured.size
+    group.updateWorldMatrix(true, true)
+    const toGroup = group.matrixWorld.clone().invert()
+    const box = new Box3()
+    body.traverse(child => {
+      const mesh = child as Mesh
+      if (!mesh.isMesh) return
+      if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox()
+      box.union(mesh.geometry.boundingBox!.clone().applyMatrix4(toGroup.clone().multiply(mesh.matrixWorld)))
+    })
+    const size = box.getSize(new Vector3())
+    group.userData.drawnSize = { key, size }
+    return size
+  }
+
+  /**
    * How a vehicle rests on the ground: leaning as the slope under it does, on the plane that fits its footprint best (least squares),
    * raised until no ground of the footprint comes through it. Set level on the highest ground instead (see groundUnderFootprint), its
    * downhill wheels hung in the air, by 18 cm on a slope of 8 %, over a shadow that did not touch them.

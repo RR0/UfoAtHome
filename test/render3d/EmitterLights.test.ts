@@ -84,6 +84,18 @@ describe("EmitterLights", () => {
     expect(directional[0].position.y).toBeGreaterThan(0)
   })
 
+  it("lights the ground with the pieces of a bolide as one, whose shadow holds all their light, and with what is elsewhere apart", () => {
+    const lights = new EmitterLights(new Group(), () => 1)
+    const far = (x: number, y: number, z: number, lux: number) =>
+      ({ direction: new Vector3(x, y, z).normalize(), lux: [lux, lux, lux] as const, sky: { altitudeDeg: 40, azimuthDeg: 220, magnitude: -20 } })
+    lights.set("meteors", [], [far(0.1, 1, 0, 1), far(0, 1, 0, 3), far(1, 0.2, 0, 2)])
+    lights.cast(new Vector3())
+    const [together, apart] = lights.all.filter((light): light is DirectionalLight => light instanceof DirectionalLight)
+    expect(together.intensity).toBeCloseTo(4, 6)
+    expect(together.position.x / together.position.y).toBeCloseTo(0.025, 3)
+    expect(apart.intensity).toBeCloseTo(2, 6)
+  })
+
   it("lights the sky with the brightest far emitter, when it is bright enough to", () => {
     const lights = new EmitterLights(new Group(), () => 1)
     const far = (magnitude: number) => ({ direction: new Vector3(0, 1, 0), lux: [1, 1, 1] as const, sky: { altitudeDeg: 40, azimuthDeg: 220, magnitude } })

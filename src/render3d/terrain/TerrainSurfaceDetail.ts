@@ -1,4 +1,5 @@
 import { DataTexture, LinearFilter, LinearMipmapLinearFilter, MeshLambertMaterial, RepeatWrapping, Vector2, Vector3, type Texture, Color, ShaderChunk } from "three"
+import { GroundOcclusion } from "./GroundOcclusion.js"
 
 // Two periodic slope fields in one mipmapped lookup. Rounded crowns use distance
 // to the nearest seed, fractured stone uses the gap to the second nearest.
@@ -223,6 +224,8 @@ export class GroundCover {
   readonly probe = { value: null as Texture | null }
   readonly scale = { value: 0 }
   readonly sky = { value: new Color() }
+  /** What stands on the ground and hides the sky from it. */
+  readonly occlusion = new GroundOcclusion()
 
   reflect(photo?: { texture: Texture, scale: number }, scale = 0): void {
     this.probe.value = this.value.z > 0 && photo ? photo.texture : null
@@ -257,6 +260,9 @@ export function installGroundCover(material: MeshLambertMaterial, cover: GroundC
     shader.uniforms.uPoolSky = cover.sky
     shader.uniforms.uPoolProbe = cover.probe
     shader.uniforms.uPoolScale = cover.scale
+    shader.uniforms.uBodies = cover.occlusion.count
+    shader.uniforms.uToBody = cover.occlusion.toBody
+    shader.uniforms.uBodyBox = cover.occlusion.box
     shader.uniforms.uIceAtlas = { value: ice ??= iceAtlas() }
     // The local axes of the horizontal fallback disc are X and -Y. Roads share the grain origin
     // of their asphalt, including untextured pavement and markings.
@@ -277,6 +283,7 @@ uniform samplerCube uPoolProbe;
 uniform vec3 uPoolSky;
 uniform float uPoolScale;
 ${POOL_LEVEL}
+${GroundOcclusion.GLSL}
 ` + shader.fragmentShader
       .replace("#include <normal_fragment_begin>", `#include <normal_fragment_begin>
 float surfaceUp = abs(transformDirectionByInverseViewMatrix(normal, viewMatrix).y);`)
@@ -343,6 +350,9 @@ if (uGroundCover.x + uGroundCover.y + uGroundCover.z > 0.) {
   }
 }
 #include <emissivemap_fragment>`)
+      // The sky's light alone: what a lamp or the Sun loses there is the shadow map's to say.
+      .replace("#include <lights_fragment_end>", `if (uBodies > 0) irradiance *= skySeenBeside(cameraPosition - vViewPosition * mat3(viewMatrix));
+#include <lights_fragment_end>`)
       .replace("#include <envmap_fragment>", `#include <envmap_fragment>
 if (pool > .001) {
   vec3 view = transformDirectionByInverseViewMatrix(normalize(vViewPosition), viewMatrix);
