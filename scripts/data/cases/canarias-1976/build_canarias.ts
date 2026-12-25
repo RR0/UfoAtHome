@@ -204,8 +204,8 @@ class CanariasCase {
           massKgPerS: said(250, "assumed", "gas let out all round once the motors are spent: half a tonne, which leaves the globe visible until about 2135, as said", "du gaz lâché tout autour une fois les moteurs éteints : une demi-tonne, qui laisse le globe visible jusque vers 21 h 35, comme dit"),
           condensedShare: 0.27, particleRadiusUm: 0.8, initialRadiusKm: 1, lifetimeS: 1620,
           speedKmPerS: { value: GLOBE_KM_PER_S, basis: "fitted", rationale: {
-            en: "fitted on the upper limb's altitudes measured from the Osaka Bay from 2120 to 2135. A solid motor's exhaust leaves at about that speed",
-            fr: "ajusté sur les hauteurs du bord supérieur mesurées de l'Osaka Bay de 21 h 20 à 21 h 35. Les gaz d'un moteur à propergol solide sortent à peu près à cette vitesse"
+            en: "fitted on the upper limb's altitudes measured from the Osaka Bay from 2120 to 2135, which it does not meet everywhere: taken where the light falls to a third of its brightest, the computed limb is some 17 degrees up at 2125, for 24.5 measured, and 23 at 2130. A solid motor's exhaust leaves at about that speed",
+            fr: "ajusté sur les hauteurs du bord supérieur mesurées de l'Osaka Bay de 21 h 20 à 21 h 35, sans les rejoindre partout : pris là où la lumière tombe au tiers de son maximum, le bord calculé est vers 17° à 21 h 25, pour 24,5° mesurés, et vers 23° à 21 h 30. Les gaz d'un moteur à propergol solide sortent à peu près à cette vitesse"
           } }
         }]
       }
