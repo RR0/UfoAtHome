@@ -81,8 +81,9 @@ const SPOT = { lat: 40.8517119, lng: -74.1944201, groundM: 76.8 }
 /**
  * Where he looked, which he does not say: two variants of his account, each a recording of the case.
  *
- * - "photo": the direction of TEEJ's Street View link (121°), which frames the view as his photograph does. It is also the one low gap in the
- *   roofs round the spot, 1 to 2.5 degrees high from 115 to 125.
+ * - "photo": through the lowest gap in the roofs round the spot, 1 to 2.5 degrees high from 115 to 125. Nothing he says or shows points there: 121°
+ *   is where the Street View of TEEJ's link happened to open, matched to nothing in his photograph (TEEJ, post 21 of the thread), whose direction
+ *   is unknown. The id is what it was first taken for, kept because the names of the published files, and so the links to them, hold it.
  * - "road": ahead of him, driving south into Montclair down Grove Street (which runs from 17 to 28 degrees here, OpenStreetMap), where the roofs
  *   leave the lowest gap, 2.8 degrees high at 205 (the houses either side of the street stand 10).
  *
@@ -100,10 +101,10 @@ const LOOKS: Look[] = [
   },
   {
     id: "photo", azimuthDeg: 121, horizonDeg: 2.5,
-    title: { en: "looking where his photograph does", fr: "regardant où regarde sa photo" },
+    title: { en: "looking through the gap between the roofs", fr: "regardant par la trouée entre les toits" },
     why: {
-      en: "ASSUMED: the direction of the Street View TEEJ framed as the photograph is, the one low gap in the roofs round the spot",
-      fr: "SUPPOSÉ : la direction de la vue Street View que TEEJ a cadrée comme la photo, la seule trouée basse dans les toits alentour"
+      en: "ASSUMED: the lowest gap in the roofs round the spot, to the south-east. Nothing he says or shows points there, and the direction of his photograph is unknown",
+      fr: "SUPPOSÉ : la trouée la plus basse dans les toits alentour, au sud-est. Rien de ce qu'il dit ou montre n'indique cette direction, et celle de sa photo est inconnue"
     }
   }
 ]
@@ -538,8 +539,8 @@ function main(): void {
     id: "Montclair2024",
     title: "Montclair",
     summary: {
-      en: "Night of 29 to 30 November 2024, New Jersey's drone wave. Driving into Montclair, Evan Cutler sees a light \"like the full Moon\" right over the horizon, which comes towards him, and takes it for a drone the size of a school bus. Replayed on both nights \"Friday night\" may mean, looking either ahead down the street or where his photograph looks, with every aircraft of the ADS-B record and the readings of the Metabunk thread: the Spirit A320neo lined up with him at 00:40 on the 30th, which broke off its approach and came back over him at 00:52, a TAP departure in the sky at the same time, the Newark departures of the 29th, and his own drone.",
-      fr: "Nuit du 29 au 30 novembre 2024, vague de drones du New Jersey. En entrant dans Montclair, Evan Cutler voit une lumière « comme la pleine Lune » juste au-dessus de l'horizon, qui vient vers lui, et la prend pour un drone de la taille d'un bus scolaire. Rejoué sur les deux nuits que « vendredi soir » peut désigner, regardant soit devant lui dans la rue, soit où regarde sa photo, avec tous les avions du relevé ADS-B et les lectures du fil Metabunk : l'A320neo de Spirit aligné sur lui à 0 h 40 le 30, qui interrompt son approche et repasse au-dessus de lui à 0 h 52, un départ de TAP dans le ciel au même moment, les départs de Newark du 29, et son propre drone."
+      en: "Night of 29 to 30 November 2024, New Jersey's drone wave. Driving into Montclair, Evan Cutler sees a light \"like the full Moon\" right over the horizon, which comes towards him, and takes it for a drone the size of a school bus. Replayed on both nights \"Friday night\" may mean, looking either ahead down the street or through the gap between the roofs, with every aircraft of the ADS-B record and the readings of the Metabunk thread: the Spirit A320neo lined up with him at 00:40 on the 30th, which broke off its approach and came back over him at 00:52, a TAP departure in the sky at the same time, the Newark departures of the 29th, and his own drone.",
+      fr: "Nuit du 29 au 30 novembre 2024, vague de drones du New Jersey. En entrant dans Montclair, Evan Cutler voit une lumière « comme la pleine Lune » juste au-dessus de l'horizon, qui vient vers lui, et la prend pour un drone de la taille d'un bus scolaire. Rejoué sur les deux nuits que « vendredi soir » peut désigner, regardant soit devant lui dans la rue, soit par la trouée entre les toits, avec tous les avions du relevé ADS-B et les lectures du fil Metabunk : l'A320neo de Spirit aligné sur lui à 0 h 40 le 30, qui interrompt son approche et repasse au-dessus de lui à 0 h 52, un départ de TAP dans le ciel au même moment, les départs de Newark du 29, et son propre drone."
     },
     time: "2024-11-30 00:40",
     events: [
