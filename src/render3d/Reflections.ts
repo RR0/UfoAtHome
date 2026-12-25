@@ -97,7 +97,8 @@ export class Reflections {
         stalest.probe.capture(renderer, scene, position, [stalest.reflector.holder, ...screenOnly], grouped)
         Reflections.reflectOn(stalest.reflector.holder, stalest.probe)
       } else {
-        stalest.probe.capture(renderer, scene, eye, [...screenOnly, ...eyeHidden], grouped, onEye)
+        Reflections.withoutGlassOf(decor, stalest.probe,
+          () => stalest.probe.capture(renderer, scene, eye, [...screenOnly, ...eyeHidden], grouped, onEye))
         Reflections.decor = stalest.probe.filtered
         for (const object of decor) Reflections.reflectOn(object, stalest.probe)
         for (const reflector of reflectors) if (!reflector.shiny) Reflections.reflectOn(reflector.holder, stalest.probe)
@@ -110,6 +111,29 @@ export class Reflections {
   }
 
   private readonly scratch = new Vector3()
+
+  /**
+   * Runs `capture` with the glass that mirrors `probe`'s own photograph left out: a photograph being taken cannot be read, and WebGL
+   * refuses the draw as a feedback loop. What stands behind that glass is photographed as if through an open window. The glass that
+   * mirrors another probe's stays.
+   */
+  static withoutGlassOf(objects: readonly Object3D[], probe: { sharp?: Texture }, capture: () => void): void {
+    const hidden = new Set<GlassMaterial>()
+    for (const object of objects) {
+      object.traverseVisible(child => {
+        const material = (child as { material?: Material | Material[] }).material
+        for (const each of Array.isArray(material) ? material : material ? [material] : []) {
+          if (each instanceof GlassMaterial && each.visible && each.surroundings === probe.sharp) hidden.add(each)
+        }
+      })
+    }
+    for (const each of hidden) each.visible = false
+    try {
+      capture()
+    } finally {
+      for (const each of hidden) each.visible = true
+    }
+  }
 
   /** Hands a probe's photographs to every material under `object`: the sharp one to glass, the
    * filtered one to every physical material. */

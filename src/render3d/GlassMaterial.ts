@@ -136,6 +136,11 @@ export class GlassMaterial extends ShaderMaterial {
     discs.uDiscRadiance.value[i].set(...disc.radiance)
   }
 
+  /** The photograph it mirrors, if it was handed one. */
+  get surroundings(): Texture | undefined {
+    return this.uniforms.uSurroundings.value ?? undefined
+  }
+
   /** What stands round this glass, as a probe photographed it — see ReflectionProbe. */
   setSurroundings(texture: Texture): void {
     this.uniforms.uSurroundings.value = texture
