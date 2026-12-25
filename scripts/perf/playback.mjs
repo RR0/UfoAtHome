@@ -2,13 +2,11 @@
 // Set SIMULATION_ONLY=1 to hide registered photo and video overlays for the whole measurement.
 // Example: ROOTS=/perf-out/before/src,/src DPR=2 RATIO=1.5 RUNS=3 node scripts/perf/playback.mjs observer-socorro
 import { createRequire } from "node:module"
+import {mkdtempSync,writeFileSync,rmSync} from "node:fs"
+import {basename} from "node:path"
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || "playwright")
-const historyTrial = process.env.ATMOSPHERE_HISTORY_TRIAL || ""
-const historyRoot = process.env.ATMOSPHERE_HISTORY_ROOT || "/src"
-if (!["", "depth", "temporal"].includes(historyTrial)) throw Error("Invalid ATMOSPHERE_HISTORY_TRIAL")
 const origin = process.env.PROFILE_ORIGIN || "http://127.0.0.1:5173"
 const roots = (process.env.ROOTS || "/src").split(",")
-if (historyTrial && !roots.includes(historyRoot)) throw Error("ATMOSPHERE_HISTORY_ROOT must be one of ROOTS")
 const demos = process.argv.slice(2)
 const width = Number(process.env.SCENE_WIDTH || 1000)
 const height = Number(process.env.SCENE_HEIGHT || 600)
@@ -32,7 +30,12 @@ if (!Number.isFinite(startMs) || startMs < 0) throw Error("Invalid START_MS")
 if (startMs && !waitReady) throw Error("A positive START_MS requires WAIT_READY=1")
 if (!demos.length || demos.some(name => !/^[a-z0-9-]+$/.test(name))) throw Error("Supply demo names without extensions")
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined })
+let harnessDirectory
 try {
+  if(process.env.LIVE_HARNESS==='1'){
+    harnessDirectory=mkdtempSync('scripts/perf/.playback-harness-')
+    writeFileSync(harnessDirectory+'/harness.html',`<!doctype html><link rel="icon" href="data:,"><body style="margin:0"><rr0-scene style="display:block;width:${width}px;height:${height}px"></rr0-scene></body>`)
+  }
   for (let run = 1; run <= runs; run++) {
     for (const demo of demos) for (const root of run % 2 ? roots : [...roots].reverse()) {
       const page = await browser.newPage({ viewport: { width, height: Math.max(800, height) }, deviceScaleFactor: dpr })
@@ -50,8 +53,8 @@ try {
       })
       await page.route("**/perf-harness", route => route.fulfill({ contentType: "text/html", body:
         `<body style="margin:0"><rr0-scene style="display:block;width:${width}px;height:${height}px"></rr0-scene>` }))
-      await page.goto(origin + "/perf-harness")
-      await page.evaluate(async ({ root, demo, ratio, simulationOnly, waitReady, playButton, historyTrial, historyRoot, forcePointMask, fogShaderNonce }) => {
+      await page.goto(origin + (harnessDirectory?"/scripts/perf/"+basename(harnessDirectory)+"/harness.html":"/perf-harness"))
+      await page.evaluate(async ({ root, demo, ratio, simulationOnly, waitReady, playButton, forcePointMask, fogShaderNonce }) => {
         await import("/@vite/env")
         if (fogShaderNonce) {
           const T = await import("/scripts/perf/render-test-three.mjs")
@@ -73,17 +76,19 @@ try {
         registerScene()
         const scene = window.scene = document.querySelector("rr0-scene")
         const r = scene.sceneRenderer
-        if (historyTrial && root === historyRoot) {
-          const { installAtmosphereHistoryTrial } = await import("/scripts/perf/install-atmosphere-history-trial.mjs")
-          installAtmosphereHistoryTrial(r, historyTrial)
-        }
         // Returning to a still uses the configured maximum; keep that at the measured ratio too.
         scene.setAttribute("max-pixel-ratio", String(ratio))
         r.holdPixelRatio(ratio)
         const gl = r.renderer.getContext()
         const extension = gl.getExtension("WEBGL_debug_renderer_info")
         const stats = window.stats = { gpu: extension && gl.getParameter(extension.UNMASKED_RENDERER_WEBGL),
-          roadPreparationDraws: 0, draws: [], stalls: [], compiles: [], fogShaderAudit: window.fogShaderAudit, start: performance.now() }
+          aerialVolumes:{draws:0,copies:0},roadPreparationDraws: 0, draws: [], stalls: [], compiles: [], fogShaderAudit: window.fogShaderAudit, start: performance.now() }
+        const tables=r.scatteredSky?.tables
+        if(tables){
+          const draw=tables.draw,copy=r.renderer.copyFramebufferToTexture
+          tables.draw=function(material,target){if(target===this.paths)stats.aerialVolumes.draws++;return draw.call(this,material,target)}
+          r.renderer.copyFramebufferToTexture=function(destination,...args){if(destination===tables.savedAerial)stats.aerialVolumes.copies++;return copy.call(this,destination,...args)}
+        }
         const renderScene = r.renderer.render
         r.renderer.render = function(subject, camera) {
           if (subject.name === "road program preparation") stats.roadPreparationDraws++
@@ -95,10 +100,14 @@ try {
         const action = playButton ? "togglePlayPause" : "play"
         const play = scene.ufoElement[action]
         scene.ufoElement[action] = function(...args) {
-          stats.historyStart = r.atmosphereHistoryStats && { ...r.atmosphereHistoryStats }
+          stats.aerialStart={...stats.aerialVolumes}
           stats.playheadMs = this.currentTime
           stats.playMs = performance.now() - stats.start
           const result = play.apply(this, args)
+          stats.visualStart = { posterHidden: scene.shadowRoot.querySelector("#scene-poster").hidden,
+            referencesShown: r.areReferencesShown, canvasDisplay: getComputedStyle(r.renderer.domElement).display }
+          if (!stats.visualStart.posterHidden || stats.visualStart.canvasDisplay === "none"
+            || (simulationOnly && stats.visualStart.referencesShown)) throw Error("Playback 3D scene is covered")
           stats.playCallMs = performance.now() - stats.start - stats.playMs
           return result
         }
@@ -279,7 +288,7 @@ try {
         }
         if (simulationOnly) r.setReferencesShown(false)
         if (!waitReady) scene.ufoElement.play()
-      }, { root, demo, ratio, simulationOnly, waitReady, playButton, historyTrial, historyRoot, forcePointMask, fogShaderNonce })
+      }, { root, demo, ratio, simulationOnly, waitReady, playButton, forcePointMask, fogShaderNonce })
       if (waitReady) {
         await page.waitForFunction(gpuReadyFence => {
           if (window.stats.lost) throw Error("WebGL context lost during preparation")
@@ -365,7 +374,7 @@ try {
         }
         const gl = r.renderer.getContext()
         if (gl.isContextLost() || data.lost) throw Error("WebGL context lost during measurement")
-        return { ...data, atmosphereHistory: r.atmosphereHistoryStats, referencesShown: r.areReferencesShown, playToDrawMs: draws[0][1] - start - data.playMs, intervals, totals, slowFrames, lastTimeMs: Math.round(draws.at(-1)[0]), decor: r.decorObjects.length, ways: r.roadWays?.ways.length, lines: r.railwaySystem?.count,
+        return { ...data, referencesShown: r.areReferencesShown, playToDrawMs: draws[0][1] - start - data.playMs, intervals, totals, slowFrames, lastTimeMs: Math.round(draws.at(-1)[0]), decor: r.decorObjects.length, ways: r.roadWays?.ways.length, lines: r.railwaySystem?.count,
           buffer: [gl.drawingBufferWidth, gl.drawingBufferHeight],
           firstTimeMs: Math.round(draws[0][0]), terrain: !!r.terrainMesh, ratio: r.renderer.getPixelRatio(), firstMs: Math.round(draws[0][1] - start),
           gapCount: gaps.length, over25: gaps.filter(ms => ms > 25).length,
@@ -382,5 +391,5 @@ try {
     }
   }
 } finally {
-  await browser.close()
+  try{await browser.close()}finally{if(harnessDirectory)rmSync(harnessDirectory,{recursive:true})}
 }

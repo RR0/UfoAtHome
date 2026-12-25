@@ -1,5 +1,11 @@
 # Playback performance
 
+> The atmosphere research trials described below are historical. Their abandoned
+> code has been retired; results and production measurements remain unchanged.
+> See [the retained implementation and archive index](experiments/README.md) for
+> the active features, removed tools and immutable source revision. Historical
+> commands naming removed tools apply to that revision, not the current tree.
+
 ## Reproducing a CPU profile
 
 Start `npm run dev`. With Playwright available, run:
@@ -5803,7 +5809,7 @@ or prove all GPU arithmetic universally.
 Two additional paths are not selected. A strict single-cell direct query gives
 only small improvements in two windows and no gain in the third exploratory
 trial. Its code was removed; the [unselected patch](experiments/aerial-local-cell-unselected.patch)
-can reproduce it on this checkpoint with `BATCH_LOCAL_CLOUD=1` in addition to the
+can reproduce it at commit `577f0f11` with `BATCH_LOCAL_CLOUD=1` in addition to the
 clipped flag. The matched global256 scheduler cuts fresh intervals further but
 uses nearly all the error budget: zero cached-material uses pass. Reserving an
 anchor fraction0.4 fails the native nonvacuity guard; at0.3 the original global
@@ -5874,7 +5880,7 @@ quality gate**. It is not labelled exact native fallback. The existing ordinary
 fixtures still require exact native RGB; their tolerance has not been relaxed.
 
 The [archived patch](experiments/aerial-joint-budget-unselected.patch) applies to
-this checkpoint's unchanged diagnostic scripts. Apply it only in an isolated
+the unchanged diagnostic scripts at commit `475a6184`. Apply it only in an isolated
 checkout, then add `BATCH_PLAN=1` to the clipped native-source command above and
 run6400m and1600m sequentially. The prototype passes diagnostic TypeScript, syntax,
 24 targeted tests and the prior standalone certificate controls.
@@ -5883,3 +5889,860 @@ retain the evidence. The ordinary production build emits the same349 JavaScript
 assets, including identical content hashes. Live camera epochs, both direct
 sources, temporal ownership, full-scene quality and Silly/Maff startup/FPS remain
 open; this result is not an atmosphere activation or a60-FPS claim.
+
+### Seed-free current-view producer and reused certificate (diagnostic)
+
+The rejected joint-budget prototype duplicated a complete initial integration
+and the final source/cloud traversal. The new opt-in producer removes both. It
+bounds the signed correction magnitude before integrating, using
+`abs(integral (T-w)dC) <= sum_j W_j TV_j(C)`. For four path subdomains, `W_j`
+bounds `abs(T-w)` from the canonical transmission range plus the existing
+ray-family drift enclosure, capped by the physical global bound
+`max(abs(w),abs(1-w))`. The existing signed-source total-variation enclosure
+bounds `TV_j(C)` with monotone optical loss. This is a conservative magnitude
+bound, not an initial estimate of the integral. The original query threshold,
+source interpolation and numerical reserves remain unchanged.
+
+The planner stores its computed canonical ray. Fresh integration reads those
+exact Float32 components: independently evaluating the same inverse projection
+had produced slightly different centres, enlarging the recomputed family. A
+small final pass adds the fresh point error to the already computed family-drift
+bound, with outward padding. It requires the same stored ray, current depth and
+valid finite plan/anchor data. No source/cloud traversal is repeated, and no
+readback occurs between the three producer draws. The fixture still owns the
+immutable input epoch; these texture checks do not replace a live epoch owner.
+
+At6400m all96 corrections pass native-material use. The finalized bounds enclose
+the independently recomputed family bounds with identical radii; independent
+dense centre/corner integrals,192 current-query checks and actual material
+composition checks pass. At1600m all96 plans reject, and native RGB remains
+exact. Eight corrupted finalization inputs per window reject locally; the six
+host-input, four planned-budget, nine anchor and five projection/type controls
+also remain intact. The24 targeted tests and diagnostic TypeScript checks pass.
+The ordinary build still emits the same349 JavaScript asset names and SHA256
+contents. No ordinary renderer imports the experimental producer.
+
+The following are complete pipeline medians, measured by single elapsed GPU
+queries around each pipeline, with six warmups and thirty alternating pairs.
+The reference uses the actual published classes from local commit `475a6184`,
+not classes modified to support the candidate:
+
+| Distance | Cloud offset | Published pipeline | Seed-free pipeline |
+| --- | --- | --- | --- |
+| 6400m | 0m | 23.958ms | 21.236ms |
+| 6400m | 400m | 21.666ms | 11.495ms |
+| 6400m | 800m | 15.659ms | 12.286ms |
+| 1600m | 0m | 23.238ms | 6.297ms |
+| 1600m | 400m | 16.902ms | 6.777ms |
+| 1600m | 800m | 13.526ms | 6.316ms |
+
+A previous historical6400m trial gives22.339/20.178,19.813/11.001 and
+16.049/12.758ms. Exploratory comparisons within the modified diagnostic checkout
+gave9.825/9.499,8.522/2.833,6.373/3.325ms, then
+9.808/9.465,8.548/2.808,7.106/3.471ms. Absolute timings changed markedly between
+the synthetic and real HTTP harnesses, and other browser renderer activity was
+observed during the first historical trial. Only paired within-trial comparisons
+are meaningful; these draw intervals are not exclusive GPU busy time. There were
+no concurrent builds/tests. The historical control uses temporary local HTTP
+modules and a real local HTML page, preserving Chrome161 network protections;
+failed synthetic-origin trials with WebSocket errors are excluded.
+
+These results justify retaining this as a diagnostic building block. They do
+**not** justify extending the current per-ray computation directly to the whole
+image: even32 rays remain expensive. Working textures total192 bytes per processed
+ray; no full-viewport memory or cold-compilation improvement is demonstrated.
+Native camera activation, live source/field/medium epochs, temporal ownership,
+both direct sources, packed storage and full-scene startup/quality/FPS checks on
+Silly-le-Long and Maffliers remain open. The HDR independent-program fallback
+counterexample above is also unresolved. No constant60-FPS claim follows.
+
+Reproduce with the prior clipped native-source command plus `BATCH_PLAN=1
+BATCH_SEED_FREE=1 BATCH_BASELINE_REV=475a6184`, with `BATCH_TIMING=1`, first6400m
+then1600m. The historical commit must be present in local Git; temporary modules
+are removed on completion or a handled failure. Run in the checkout served by
+`PROFILE_ORIGIN`. [Independent checks, exact-reference controls and raw paired timings](experiments/aerial-seedfree-producer-summary.json)
+retain the evidence and limitations. The next step is camera-level amortization
+and an enabled-scene comparison, rather than further local quadrature tuning.
+
+### Native camera audit and unused aerial recombination
+
+The full-camera audit changes the interpretation of the earlier synthetic
+6400 m producer. At 3 s, Silly-le-Long's camera far plane is about 4899 m.
+Seven opaque rays in a sparse 4 × 3 resolved-depth grid span 0.7–144.1 m;
+the independent signed-reference corrections on these rays are approximately
+1e-8–1e-5. This grid does not establish a bound for every visible surface.
+The selected-source cloud map spans 0.8203125–1, while the shared fog's direct
+weight is about 0.99797. Source-disc transmission is a separate quantity and
+must not be substituted for that fog weight. Maffliers' 9409 map values and
+shared fog direct weight are all exactly zero, including the field's fade value.
+Its selected-source correction is therefore zero throughout this field.
+Neither observation justifies relaxing the existing experimental error budget.
+
+`scripts/perf/camera-atmosphere-audit.mjs` records the real camera, native source,
+cloud field and independent bounded integrals. Its diagnostic depth target uses
+reversed Float32 depth and the native MSAA count. It is not a timing run and does
+not change ordinary depth allocation. [Camera and ray evidence](experiments/aerial-camera-audit.json)
+is retained separately from performance measurements.
+
+The selected runtime change avoids recombining the large native total-radiance
+atlas while the shared fog's direct weight is **exactly zero**, matching its
+existing shader early exit. The scene owner establishes this for the shared
+fog used by the main view, mirrors and reflection probes. There is no dim-light
+threshold, recording identifier or changed physical model. First use and context
+restoration remain eager. Requests coalesce while hidden; the pending atlas is
+finished before any nonzero consumer can sample it. Explicit direct-source access
+also finishes pending work. Public table calls remain eager by default.
+
+If sky coefficients change while a request is pending, a GPU framebuffer copy
+retains its small 75 × 294 Float32 coefficient table and source directions.
+The last ambient epoch remains reproducible even after subsequent sky or medium
+changes, without a CPU readback or a new shader. This lazy snapshot adds 352800
+bytes when needed. It replaces unused recombinations of the 965 × 725 Float32
+atlas; it does not reduce allocated atlas memory. Old ambient data is never
+advertised as a current direct-source epoch.
+
+On Chrome for Testing 161.0.8219.4 / Apple M3 Pro, all six eager/deferred GPU
+atlas states compare exactly: 16791000 Float32 components, including coefficient
+replacement, explicit source access and medium replacement. On the full recorded
+3D scenes at 8 s, unchanged repeats, zero-weight invisibility and first visible
+use compare exactly over 30384000 RGBA16F components. A changed-source positive
+control affects 753633 RGB components on Silly-le-Long and 119201 on Maffliers,
+so wake-up equality is not a vacuous test. Maffliers' positive wake-up weight is
+a synthetic control on its actual geometry; ordinary playback retains its real
+zero weight. These checks cover this GPU and these states, not every device.
+
+Thirty alternating paired GPU measurements give the following medians. A masked
+request includes its coefficient snapshot, conservatively charging one copy per
+request. A complete-frame query includes the request plus actual scene rendering.
+The query is an elapsed submission interval, not exclusive GPU busy time.
+
+| Recording | Eager request | Candidate request | Eager complete frame | Candidate complete frame |
+| --- | --- | --- | --- | --- |
+| Silly-le-Long | 0.369 ms | 0.396 ms | 10.740 ms | 10.786 ms |
+| Maffliers | 0.385 ms | 0.207 ms | 14.787 ms | 14.811 ms |
+
+Silly's weight is nonzero, so the two modes execute the same work. Only the
+masked request demonstrates a local reduction. The complete-frame results do
+**not** demonstrate a whole-frame speedup. Earlier exploratory generic texture
+copies and burst-submission timings are not the selected implementation or
+independent playback evidence.
+
+Two alternating 15 s playback repetitions per recording/version use the same
+1000 × 563 CSS viewport, DPR 2, pinned ratio 1.5, 1500 × 844 source buffer,
+loaded terrain, effects and visible controls. Reference photo/video overlays are
+hidden in both versions. Against baseline `b81b40b1`, Silly's FPS pairs are
+59.277/59.270 and 59.130/58.551; neither version has a >50 ms interval in these
+runs. Maffliers' pairs are 48.488/48.548 and 50.844/51.407; >50 ms counts are
+0/0 and 1/2. Ready times, scene membership and shader counts are retained with
+the results. There are no shader/WebGL errors. An earlier three-repetition series
+also showed variable long intervals in both versions. The small FPS differences
+are not established causal gains, and these samples cannot prove the absence of
+future stalls or a small regression. No cold-start speedup is claimed.
+
+Maffliers' total aerial recombinations fall from seven to one per 15 s, with five
+small snapshots. Silly's ten recombinations remain unchanged. This is a limited
+removal of unused GPU work, **not** a solution to constant 60 FPS and **not** an
+activation of the experimental camera-wide correction. Four state-transition
+tests, all 1241 renderer tests, TypeScript, the production build and the GPU
+checks pass. [Raw paired GPU samples, playback measurements and quality checks](experiments/aerial-deferred-native-summary.json)
+retain the limits alongside the results.
+
+Run the atlas and full-scene controls sequentially against the Vite checkout:
+
+```sh
+PROFILE_ORIGIN=http://127.0.0.1:51874 node scripts/perf/aerial-deferred-volume.mjs
+PROFILE_ORIGIN=http://127.0.0.1:51874 BENCH=1 node scripts/perf/aerial-deferred-scene.mjs observer-silly-le-long observer-maffliers
+PROFILE_ORIGIN=http://127.0.0.1:51874 node scripts/perf/camera-atmosphere-audit.mjs observer-silly-le-long observer-maffliers
+```
+
+Set `CHROME_PATH` and `PLAYWRIGHT_MODULE` to available local installations. These
+scripts use real temporary HTTP harness pages, respecting current Chrome network
+protections. `LIVE_HARNESS=1` enables the same optional harness for `playback.mjs`;
+its default behavior is unchanged. For before/after playback, serve an immutable
+baseline source copy (including generated files) alongside `/src`, then use
+`ROOTS=/perf-out/aerial-defer-before/src,/src DPR=2 RATIO=1.5 SCENE_WIDTH=1000
+SCENE_HEIGHT=563 LIVE_HARNESS=1 GPU_READY_FENCE=1 PLAY_BUTTON=1 SIMULATION_ONLY=1
+SECONDS_PLAYED=15 RUNS=2`. Run one GPU measurement at a time, away from builds
+and tests. The next atmosphere gate remains a demonstrably better full-camera
+image at comparable total cost, rather than another per-ray optimization.
+
+### Thumbnail audit and visible 3D controls
+
+Some paused-scene harness pages left the recording's HTML cover image over the
+3D canvas. Those pages were not valid visual demonstrations of the simulation.
+The cover is a DOM `HTMLImageElement` owned by `ScenePoster`, not a source of the
+native scene render target. Atlas fixtures read their own GPU targets; the
+full-scene equality fixture captures `renderer.getRenderTarget()` specifically
+when rendering the actual scene with its main camera/layer, then reads that
+RGBA16F target. These numerical comparisons did not compare the cover image.
+Many earlier quadrature fixtures instantiate `SceneRenderer` or `THREE.Scene`
+directly and have no cover-image component at all. They remain kernel tests,
+not full-camera FPS evidence.
+
+The published paired playback series used `PLAY_BUTTON=1`: `playback.mjs`
+explicitly clears the poster before clicking Play. For older direct `play()`
+profiles, `UfoElement.play()` calls `togglePlayPause()`, which announces a
+`revealrequest`; `SceneElement` releases its poster on that event. This protocol
+review identifies the intended path; it does not retrospectively certify every
+historical browser run or screenshot. Covered paused-page GPU timings must not
+be treated as visible playback performance: Chrome scheduling can differ for
+covered canvases. Numerical render-target equality alone is not visual review.
+
+The paused scene and camera-audit harnesses now explicitly remove the poster and
+hide photo/video reference overlays. The full-scene control records and asserts
+`posterHidden=true`, `referencesShown=false` and a displayed canvas before
+capturing the actual 3D texture. Playback records the same visibility checks at
+launch. Two persistent, self-initializing local preview URLs replace temporary
+harness pages that depended on Playwright injecting their setup:
+
+- `/scripts/perf/native-path-preview.html?demo=observer-silly-le-long`
+- `/scripts/perf/native-path-preview.html?demo=observer-maffliers`
+
+Both previews show the ordinary native simulation at 8 s, with experimental
+correction disabled. They were opened in Chrome161, checked for the hidden
+poster, absent reference overlays and loaded terrain, then visually inspected
+from full-page screenshots. Silly shows the simulated car interior/road and
+Maffliers its simulated field/trees. These screenshots establish the identity of
+the displayed content; they do not prove atmospheric accuracy or 60 FPS.
+
+A fresh visible-scene GPU run repeats all six repeat/zero-weight/wake-up image
+comparisons exactly: 30384000 RGBA16F components, no differing components,
+terrain loaded, source1500 × 844 / MSAA4 and no errors. Thirty paired query
+medians are 10.569/10.598 ms for Silly's complete frame and 15.245/14.932 ms for
+Maffliers; request medians are 0.347/0.344 and 0.384/0.197 ms respectively.
+Silly executes the same work in both modes. These timings still do not establish
+a playback FPS improvement; the selected optimization only avoids unused total
+atlas recombinations. [Visible-scene checks and timing samples](experiments/aerial-visible-verification.json)
+retain the evidence. The original task remains incomplete: none of this activates
+the camera-wide experimental correction.
+
+A further 15 s paired playback run per scene now records the visibility
+assertions as well: all four baseline/candidate launches have a hidden poster,
+reference overlays off, a displayed canvas, loaded terrain and source1500 × 844;
+all finish without shader/WebGL errors. Their frame statistics are included in
+the same artifact as a visibility check, not as a new statistically established
+performance gain.
+
+
+## Optional aerial shader validity and shared-field diagnostic
+
+The optional composition and cache-consumer shaders now classify finite Float32
+values by their IEEE exponent bits. An exponent of 255 rejects both infinities
+and every NaN; signed zero, subnormal and normal finite values remain accepted.
+The correction's error budgets, spatial certificates and epoch/depth rejection
+rules are unchanged. Cache-producer encoding arithmetic is unchanged. This is a
+validity predicate, not a proof of the accuracy of surrounding GPU arithmetic.
+
+This change avoids `isnan`/`isinf` in those optional consumers. ANGLE's Metal
+backend explicitly uses their presence to disable fast math (see
+[ProgramExecutableMtl.mm](https://chromium.googlesource.com/angle/angle/+/main/src/libANGLE/renderer/metal/ProgramExecutableMtl.mm)).
+That implementation detail explains why apparently small validity checks can
+change the cost of the entire shader. It does not certify every Chrome revision,
+GPU backend or floating-point calculation. Retain the numerical accuracy gates.
+
+Validation uses actual GPU outputs: 3,072 Float32 bit patterns spanning all
+256 exponents, both signs and six mantissas, loaded through integer bitcasts and
+Float32 textures, test scalar/vector predicates in 24,576 checks. The extended
+native composition fixture passes 120 cases / 491,520 RGBA components, including
+HDR rejection, signed NaN/infinity, adjacency, alpha blending and MSAA edges.
+With `STRICT_FALLBACK=1`, rejected/zero/nonfinite corrections must match the
+independent native RGBA16F result exactly. The 22 cache states still pass,
+including observer motion, projection, occlusion, epoch and invalid-data cases.
+The 1,241 renderer tests, TypeScript check and production build pass. All 349
+ordinary production JavaScript assets retain the same names and SHA-256 hashes:
+the ordinary renderer still does not activate these optional modules.
+
+Three new diagnostics exercise actual native scene surfaces with the cover
+explicitly hidden and reference photo/video overlays off:
+
+- `native-path-correction-trial.mjs` builds a signed selected-source transport
+  reference from the actual native direct-source atlas and cloud transmission.
+- `camera-froxel-trial.mjs` integrates once per frozen camera into a 32 x 18 x 16
+  field (136 x 80 RGBA32F atlas, 174,080 bytes), then uses two filtered slice
+  samples per surface. Depth nodes are cubic; interpolated physical depth and
+  the analytic near-origin limit avoid the previous normalization error.
+- `native-path-scene.mjs` compares full RGBA16F scene targets with 8/32/128/256
+  interval references and independent CPU checks on actual opaque-depth rays.
+  It captures the actual projection during the main scene draw, including the
+  widened equidistant camera, rather than assuming the camera's nominal FOV.
+  `camera-froxel-scene.mjs` repeats alternating full-frame GPU timings.
+
+These diagnostics freeze the physical epoch. Both recordings' entire other
+source atlas layer is verified zero for these particular snapshots; this is
+not a general justification to discard a second light source. Nonempty
+independent CPU ray checks and current-source checks are required. No prototype
+is imported by the ordinary renderer, and no diagnostic URL is a standalone
+visual preview. Use `native-path-preview.html` for the native simulation.
+
+The full-scene accuracy gate still fails: in the final Silly snapshot the field
+improves 326,333 RGB components relative to the same-program 256-interval
+reference, but worsens 849 (maximum additional error 0.000030517578125).
+Maffliers' physical correction is zero, yet the separate optional program
+changes 1,105 RGB components through rounding. Neither alpha changes nor WebGL
+errors occur. These results rule out enabling the field merely because its
+aggregate error improves. A live camera/source owner, reliable local error
+rejection and native-program bypass remain necessary.
+
+Cost has become substantially more manageable than the earlier roughly
+27-29 ms Silly field experiment, but it is not a validated playback gain. One
+visible whole-frame run measures 10.05 / 10.67 / 10.85 ms median GPU elapsed time
+for native / reused / regenerated field; the repeated accuracy run measures
+12.98 / 12.83 / 14.88 ms. A separate 30-pair benchmark finds a median paired
+regeneration overhead of 0.78 ms on Silly and 0.41 ms on Maffliers, with wide
+variation. These queries include scheduling effects and establish neither
+constant 60 FPS nor an absence of startup/moving-camera stalls.
+
+[Raw checks, full-scene comparisons and timing samples](experiments/aerial-finite-validity.json)
+retain the failed activation gates as well as passing controls. Reproduce with
+an isolated Vite server and `PLAYWRIGHT_MODULE`, `CHROME_PATH`, `PROFILE_ORIGIN`
+set as described above; run one command at a time, away from builds/tests:
+
+```sh
+node scripts/perf/finite-float.mjs
+LIVE_HARNESS=1 STRICT_FALLBACK=1 node scripts/perf/native-aerial-composition.mjs
+LIVE_HARNESS=1 node scripts/perf/aerial-view-cache.mjs
+node scripts/perf/native-path-scene.mjs observer-silly-le-long observer-maffliers
+node scripts/perf/camera-froxel-scene.mjs observer-silly-le-long observer-maffliers
+```
+
+
+## Native programs for uniform transmission and controlled camera views
+
+A transmission map that is everywhere equal to the native fog weight, including
+its outside-map fade, makes the signed correction identically zero. Keep the
+untouched native material program in that case: a false uniform in a different
+shader does not guarantee identical Float32 rounding. The previous Maffliers
+zero-correction program differences are eliminated by this program selection.
+
+`AerialUniformTransmission` tests every texel with a conservative occlusion
+query. Each different/nonfinite texel produces a point; matching texels are
+clipped. A zero query result certifies uniformity for that texture-content
+revision and weight. While a query is pending, the owner retains native
+rendering. Settled revisions return through a CPU cache without calling WebGL.
+Context loss/restoration invalidates it. No pixel readback, fence wait, or
+spatial subsampling is used. A conservative query false positive only forgoes
+the zero fast path. `CloudShadows.revision` advances after an actual map draw,
+not on a cached lookup. The ordinary renderer only adds this revision counter;
+it does not instantiate the classifier or enable the new field.
+
+Sixteen GPU controls pass, including the first/last texel, nonsquare dimensions,
+a one-ULP Float32 difference, a small normal value, NaN and signed infinities,
+changed content revisions, and a settled-cache lookup with `getContext` made to
+throw if contacted. Sampler precision is explicitly highp. These controls test
+the classification mechanism, not the field's integration error.
+
+The diagnostic camera field can now refresh its camera projection, inverse
+view, eye, extinction and current physical inputs before regenerating. Program
+selection is scoped to the real main scene/camera/layer. Other views, invalid
+inputs and uniform transmission use the exact original hooks and keys. A nested
+render restores the outer view's program rather than leaking its native choice
+into the rest of the main draw. Data refresh never changes the shader key.
+
+`aerial-camera-owner.mjs` verifies six actual 3D camera poses per recording,
+including rotations and translations, at 1500 x 844 / MSAA4 with hidden posters
+and reference overlays off. Each rejection compares all 5,064,000 RGBA16F
+components exactly; another camera and an explicitly nested render also retain
+their respective images exactly. Silly's field refreshes at the changed poses
+and its nonzero effect is checked. Maffliers stays exactly native and performs
+zero field generations. The physical source epoch remains frozen for these
+controls: they do not establish full recording-time/cloud/source refresh or
+history accumulation. The other direct-source atlas layer is explicitly checked
+zero for these snapshots, not assumed negligible in general.
+
+A timing-protocol issue was identified: paused `renderOnce` GPU query pairs
+could refresh a mirror in one mode but reuse its image in the other, due to the
+ordinary 30 ms mirror cadence. Thus earlier whole-frame query medians alone did
+not establish equal mirror work. The ownership diagnostic now forces a mirror
+refresh in every timed and warm-up frame in both modes and counts GPU calls.
+This increases mirror work equally; it does not lower quality or change ordinary
+playback. All 14 retained pairs in both repetitions have the same call pattern:
+Silly adds only the field's one indexed quad and two framebuffer binds; Maffliers
+adds no draw, bind or transfer. No warm-sample shader compilation is recorded.
+
+With that controlled workload, native/owned median GPU elapsed times are
+15.32/10.89 and 14.21/10.72 ms on Silly; CPU spans are 6.80/7.60 and 6.65/7.45 ms.
+Maffliers measures 15.82/15.73 and 15.77/15.82 ms GPU with the same commands and no
+integration. These results are promising but not a presented-frame FPS gain or
+an activation result. `NATIVE_IDENTITY=1` is an additional control: only the
+main-view program key changes, with unchanged native GLSL and exact images. One
+Silly run measures 14.83/13.44 ms GPU but 6.65/7.45 ms CPU. Investigate program
+ownership separately from shader math before attributing the entire GPU change
+to the new atmosphere; this control is not selected for production.
+
+Ordinary playback is separately compared against cef79e74 with its normal
+mirror cadence: two 15 s runs per recording and version, reversing version order
+in the second pass. All eight launches have hidden posters, no reference overlay,
+1500 x 844 terrain-loaded scenes and matching decor/road/railway counts. No shader
+or WebGL errors occur. Silly measures 58.01/57.50 FPS then 57.16/57.52 FPS for
+before/after; each run has one interval above 50 ms. Maffliers measures
+50.73/50.52 then 49.36/50.11 FPS, with none above 50 ms. These do not show a
+significant revision-counter regression or establish a performance improvement.
+The 1,241 renderer tests, final TypeScript check and production build pass.
+
+[Raw classification, ownership, command-count and playback checks](experiments/aerial-camera-ownership.json)
+retain the evidence. Run sequentially with the common browser/server environment:
+
+```sh
+node scripts/perf/aerial-uniform-transmission.mjs
+node scripts/perf/aerial-camera-owner.mjs observer-silly-le-long observer-maffliers
+NATIVE_IDENTITY=1 node scripts/perf/aerial-camera-owner.mjs observer-silly-le-long
+```
+
+The field remains disabled in the ordinary engine. The earlier interpolation
+quality gate still fails; live source/cloud domains, complete playback, startup
+cost and safe material/program lifecycle still need acceptance before activation.
+
+
+## Owned material copies and final-display error attribution
+
+The callback-based diagnostic owner changed material versions on every main-view
+entry/exit. `native-view-program-trial.mjs` instead owns material copies, choosing
+them inside `renderBufferDirect` after the original object/material callbacks.
+Original `object.material`, sort order and native hooks/keys remain intact.
+Current material data is shared/copied before drawing, including ground defines,
+colours, texture references and uniform values. ShaderMaterial's upload flag is
+cleared on the original as its native draw would clear it. Source disposal
+releases its copy; owner disposal releases its programs without disposing native
+materials/programs. This remains a diagnostic with frozen inputs, not a general
+production material-variant implementation: arbitrary replacement of uniform
+entries/dictionaries and complete dynamic-material interoperability still need
+coverage before integration.
+
+The native-only control reproduces all six pose images, the other camera and
+nested main image exactly, with equal vertex/draw/transfer counts. Silly owns
+292 material copies and 25 programs: disposing them drops the renderer's program
+count from 112 to 87, retaining native programs. Maffliers owns 53 copies and
+21 programs, dropping 88 to 67. Native-only GPU gains do not repeat reliably:
+Silly first measures 12.81/14.56 ms native/copied, then 15.85/15.68 ms. This
+hypothesis is not selected as an ordinary rendering optimization.
+
+`OWNER_COPIES=1` applies the actual experimental field only to eligible views.
+Uniform/invalid/other-camera paths still retain exact native images; nested
+renders restore the right view. Maffliers creates zero copies/programs and
+performs zero integrations. A further improvement installs the per-object
+interception only inside an eligible main draw. Native views use the original
+`renderBufferDirect` function directly. The final frozen-scene GPU medians are
+15.81/11.42 ms native/copied-field on Silly, with CPU spans 5.90/6.00 ms;
+Maffliers measures 16.78/16.26 ms GPU and 4.00/4.10 ms CPU, with identical commands
+and no field work. Earlier repetitions are retained as well: timings remain
+noisy and are not a full-playback or startup acceptance result. The ordinary
+engine has no change from this step.
+
+The quality harness now optionally reads the actual final canvas immediately
+after the complete render, as well as the native HDR target. It asserts an
+uncovered 3D canvas and stable repeated native HDR/display images. PNGs are
+exported with `VISIBLE_OUTPUT=1` (`OUT_DIR` selects their local directory).
+The exported Silly car/road and Maffliers field/trees were visually inspected;
+these are 3D renderings, not poster images. They show diagnostic shader modes,
+not an enabled production correction.
+
+At the fixed Silly epoch, the same-program 256-interval reference differs from
+the disabled correction in 3,045 final RGB bytes, each by one level out of 255.
+The 32-interval camera field differs from that reference in 79 bytes: it improves
+2,999 components but worsens 33 by one level. Alpha is unchanged. This confirms
+that the strict failed comparison is not confined to an invisible intermediate
+texture. Maffliers' physical correction is zero. Its always-enabled quality
+shader differs from the independent native program in 14 display bytes through
+rounding; the native-program owner bypass, separately tested, avoids that issue.
+
+Additional controls separate the causes rather than spending more work blindly:
+
+- Nonuniform monotone cubic depth interpolation, retaining signed radiance and
+  clamping to the two neighbouring node values, uses the same 174,080-byte field
+  but four rather than two filtered samples for interior intervals. It reduces
+  final-reference differences from 79 to 63 and worsened bytes from 33 to 24;
+  the quality gate still fails. Its performance has not been accepted.
+- Doubling angular resolution to 64 x 36 grows the atlas to 642,048 bytes but only
+  reduces final-reference differences to 71 and worsened bytes to 29. This is
+  not selected as a memory/performance tradeoff.
+- Regenerating the same grid at 64/128/256 intervals uses the same producer and
+  consumer programs. It leaves 33/34/34 worsened display bytes, compared to 33 at
+  32 intervals. Extra quadrature work does not resolve this snapshot's error.
+- Projecting the supplied photometric ray into the field instead of using screen
+  coordinates has essentially the same error on this scene. The optional ray
+  lookup preserves its more explicit query semantics, but is not a measured
+  quality/performance improvement here.
+
+A reference-scope issue is also exposed. The old 256-interval diagnostic corrects
+all camera views, whereas the prototype field is main-view only. With
+`REFERENCE_MAIN_ONLY=1`, both are restricted to the same current view, retaining
+the existing all-view control by default. Final-reference differences drop from
+79 to 62; 32 worsened bytes remain. HDR comparison failures against the existing
+relative FP16 fixture budget fall from 248 to 9, with worst budget ratio 1.35.
+The same fixture budget also reports one failure for 128 versus 256 reference
+intervals, near FP16 subnormal rounding. That precision-floor observation is not
+used to suppress failures or relax the current tests. Neither interpolator alone
+nor omission of other views fully explains the remaining comparison.
+
+The real cloud inputs rule out treating Silly's transmission as spatially
+constant: 334 distinct map values span 0.82568359375 to 1, the selected lunar
+outside fade is 0.971625708, and the native uniform fog weight is 0.995582409.
+Maffliers' map and outside fade are exactly zero, which justifies its uniform
+native bypass. Cloud-state readback is a diagnostic only, never a runtime path.
+
+[Raw ownership, final-display and convergence controls](experiments/aerial-display-interpolation.json)
+retain all failed alternatives. Reproduce sequentially with the common browser
+and Vite environment, away from builds/tests:
+
+```sh
+node scripts/perf/native-view-program-scene.mjs observer-silly-le-long observer-maffliers
+OWNER_COPIES=1 node scripts/perf/aerial-camera-owner.mjs observer-silly-le-long observer-maffliers
+VISIBLE_OUTPUT=1 node scripts/perf/native-path-scene.mjs observer-silly-le-long observer-maffliers
+STEP_PROFILES=1 VISIBLE_OUTPUT=1 node scripts/perf/native-path-scene.mjs observer-silly-le-long
+REFERENCE_MAIN_ONLY=1 VISIBLE_OUTPUT=1 node scripts/perf/native-path-scene.mjs observer-silly-le-long
+node scripts/perf/aerial-cloud-state.mjs observer-silly-le-long observer-maffliers
+```
+
+`CUBIC_DEPTH=1`, `FIELD_WIDTH`/`FIELD_HEIGHT`, and `RAY_LOOKUP=1` reproduce the
+unselected interpolation controls. No model or production quality/performance
+threshold is changed. These diagnostics remain outside the application bundle;
+there are no source, test, package or dependency changes in the ordinary engine.
+
+### Native source coefficients without a companion atlas
+
+The optional camera-field diagnostic can now observe the current native
+75 x 294 source basis through `AtmosphereTables.aerialSourceBasis()`. Observation
+allocates no GPU object, draws nothing and does not finish pending atmospheric
+work. Its immutable descriptor identifies live texture contents, the raw
+coefficient revision, altitude, source elevations, azimuths and irradiances.
+It is not a retained history image. A pending/saved or different total-volume
+texture is rejected. No ordinary renderer calls this API yet.
+
+`AerialBasisSampling.ts` reuses the native phase and direct-source expressions,
+including the four neighbouring texels of the native angular/distance atlas.
+It preserves signed RGB, spectral integration already contained in the basis,
+and separation from multiple scattering. Naive Float32 bilinear weights failed
+against hardware filtering and are retained as a failed control. Two alternating
+R16F ramps at the native axis lengths recover the hardware's interpolation
+weights instead. Their texel payload is 4,830 bytes, replacing the diagnostic's
+22,388,000-byte RGBA32F companion; the existing 352,800-byte source basis and
+174,080-byte camera field remain. These payload sizes exclude driver allocation
+and staging overhead.
+
+On Chrome for Testing 161 / Apple M3 Pro ANGLE Metal, 786,432 component checks
+cover native texel centres, angular poles/seams, both source layers, all distance
+tiles, random filtered locations, changing illumination and synthetic signed
+coefficients. All pass the unchanged `16 * 2^-23 * max(abs(referenceRGB)) + 1e-12`
+budget; the largest ratio is 0.113 of that budget. Pixel-centre evaluation is
+bit identical in these tests. This is not a portability certificate for every
+texture format/backend or an error bound for the complete atmospheric field.
+
+Direct on-demand reconstruction repeated at every integration endpoint is too
+slow: one controlled Silly run gives 15.13 / 17.39 ms median native/field GPU
+time. Optional `SOURCE_PREFETCH=1` evaluates the needed distance knots once per
+actual ray, then reuses them in its integration. One run gives 15.22 / 11.81 ms,
+but a repeat gives 13.09 / 15.58 ms; median paired differences are approximately
++0.04 and +0.28 ms. These noisy results do not establish a performance gain or
+non-regression. They must not be reported as production FPS improvements.
+
+The moving-camera owner verifies exact native output for invalid fields, other
+cameras, nested rendering and Maffliers' uniform bypass. It never allocates the
+companion in basis mode. Additional controls reject exposure, extinction,
+cloud-map identity/revision/origin/projection, source weights/fade and phase
+changes. Refreshing a source descriptor cannot revive an integration computed
+from an older descriptor; regeneration is required. Other-source darkness is
+still verified once by diagnostic readback and guarded by raw revision, not a
+completed runtime evolving-source ownership mechanism.
+
+Final-display comparison against the native-companion 256-interval reference
+still fails the strict quality gate: Silly improves 2,999 RGB components but
+worsens 33 by one level of 255; 64 differ from the reference. Alpha is unchanged.
+The HDR fixture retains its 10 reported budget failures. High-precision sampler
+qualifiers alone do not resolve this interpolation/rounding issue. Maffliers'
+physical correction is zero; the native owner bypass is tested separately from
+the always-enabled quality shader. No threshold is relaxed and this field is
+not enabled in the ordinary renderer.
+
+The renderer suite passes 1,244 tests in 156 files, and the production TypeScript
+and Vite build passes. The accompanying native playback comparison uses the
+previous committed source plus identical generated schemas, the same browser,
+recordings, 1.5 pixel ratio, 1500 x 844 buffer, actual 3D terrain and effects.
+Runs are sequential, in alternating source order, with posters hidden and
+reference overlays disabled. Startup figures include browser/driver cache
+order effects; no cold-start gain is claimed. Full raw timing samples, rejected
+controls and native playback summaries are retained in
+[the source-basis experiment](experiments/aerial-source-basis.json).
+
+Reproduce with the common Vite/browser environment, sequentially and away from
+builds/tests:
+
+```sh
+node scripts/perf/aerial-basis-sampling.mjs observer-silly-le-long observer-maffliers
+SOURCE_BASIS=1 SOURCE_PREFETCH=1 OWNER_COPIES=1 node scripts/perf/aerial-camera-owner.mjs observer-silly-le-long observer-maffliers
+SOURCE_BASIS=1 SOURCE_PREFETCH=1 REFERENCE_MAIN_ONLY=1 VISIBLE_OUTPUT=1 node scripts/perf/native-path-scene.mjs observer-silly-le-long observer-maffliers
+```
+
+This completes a tested source-sampling primitive and diagnostic coherence
+checks, not production camera-field integration, verified constant 60 FPS,
+cold-start acceptance, or resolution of the remaining spatial quality failures.
+
+### Asynchronous direct-source darkness proof and conditioning controls
+
+`AerialDirectDarkness` tests all 7,350 RGB coefficient texels of the two direct
+terms for one source in the native 75 x 294 basis. Its conservative occlusion
+query proves zero only when every magnitude bit is zero, accepting either sign
+of zero while rejecting nonzero subnormals, negative values, infinities and
+NaNs. Multiple scattering and alpha are deliberately excluded. No texel or
+buffer readback occurs. A settled result is a CPU lookup by texture identity,
+raw revision and source; phase/irradiance changes cannot make zero raw terms
+nonzero. The caller must still validate the current basis descriptor.
+
+The camera-owner diagnostic now uses this proof instead of its initial source
+readback and frozen-raw-revision restriction. A new/pending raw epoch retains
+the exact native program until its own query completes. The GPU controls pass
+42 recorded scenarios, including each RGB channel, first/last direct texels,
+both sources, excluded terms, subnormals, nonfinite values and content changes.
+Additional assertions cover pending query replacement, query conflicts, invalid
+layout and disposal. The actual 3D owner checks six poses, other/nested cameras,
+all prior input invalidations, and a conservatively advanced raw revision with
+identical texels. Its first pending draw is exactly native; it then recovers
+asynchronously. The latter is a revision-invalidation control, not a claim that
+the physical recording clock is already integrated. Maffliers' uniform bypass
+needs no source query or camera-field generation.
+
+Two interpolation controls remain unsuccessful. Explicit Float32 angular
+bilinear filtering leaves the same 33 worsened final-display components as
+hardware filtering; it is removed, with its patch retained in the artifact.
+Optional `FIELD_NORMALIZATION=optical` stores the signed correction divided by
+`1 - exp(-tauGreen)`, using the actual green-channel path extinction, instead
+of dividing by forward distance. At zero distance it uses the analytic ratio
+of derivatives. This changes representation, not the physical integral at the
+computed nodes, preserves signed RGB and keeps the 174,080-byte field. It lowers
+the recorded HDR RMS from about 2.64e-7 to 2.57e-7, but still worsens 29 final RGB
+components by one byte level and retains nine HDR fixture budget failures.
+Reference shader code generation also changes slightly between these controls;
+the small count difference is not a pixel-identical causal proof. It is not
+selected as an accepted quality improvement.
+
+`TIMING_BATCH=8` measures eight equal-load frames per GPU query, reporting time
+per frame and command counts per batch. Mirrors refresh on every frame in both
+variants. Two optical-field runs give Silly native/field median GPU times
+11.02/11.44 ms and 11.10/11.09 ms; median paired differences are +0.383 and
+-0.016 ms. This reduces the earlier wide per-image variation but does not
+establish a speed improvement or production playback/cold-start acceptance.
+
+The TypeScript/Vite build passes. All 367 generated application assets have the
+same names and SHA-256 contents before/after: the new classifier and these
+experiments are not imported by the ordinary application. No ordinary renderer
+is switched to the field, and no existing error threshold is relaxed.
+
+[Raw proof, ownership, filtering and timing controls](experiments/aerial-direct-darkness.json)
+retain the failed alternatives and the asset comparison. Reproduce sequentially:
+
+```sh
+node scripts/perf/aerial-direct-darkness.mjs
+SOURCE_BASIS=1 SOURCE_PREFETCH=1 OWNER_COPIES=1 node scripts/perf/aerial-camera-owner.mjs observer-silly-le-long observer-maffliers
+TIMING_BATCH=8 FIELD_NORMALIZATION=optical SOURCE_BASIS=1 SOURCE_PREFETCH=1 OWNER_COPIES=1 node scripts/perf/aerial-camera-owner.mjs observer-silly-le-long observer-maffliers
+FIELD_NORMALIZATION=optical SOURCE_BASIS=1 SOURCE_PREFETCH=1 REFERENCE_MAIN_ONLY=1 VISIBLE_OUTPUT=1 node scripts/perf/native-path-scene.mjs observer-silly-le-long observer-maffliers
+```
+
+### Unquantized native transport and actual-material field audit
+
+The spatial-field comparison now reads the signed correction directly into
+RGBA32F before material blending, MSAA resolve or HDR/display quantization. It
+compares the field with the existing independent bounded/dense transport
+reference on the same rays. The original absolute/relative budgets remain
+unchanged. A finite accepted field sample is required; a cache miss cannot be
+reported as a successful zero integral. Reports distinguish converged references,
+direct 32-interval failures and spatial-field failures.
+
+For linear interpolation, separate controls evaluate exact-direction transport
+at the two depth nodes, and exact-depth transport at the four angular nodes.
+On the original Silly 32 x 18 x 16 field, three of eight centre probes fail the
+transport budget. Two are dominated by depth interpolation; one is dominated by
+angular interpolation near the horizon. This is a real transport error before
+quantization. Binary16 storage has a finite spacing (see [OpenGL ES 3.0.6,
+section 2.1.2](https://registry.khronos.org/OpenGL/specs/es/3.0/es_spec_3.0.withchanges.pdf#page=20));
+that does not excuse these independent Float32 failures or change any threshold.
+
+Depth validation now preserves the actual scene and its render callbacks and
+uses a snapshot of the camera matrices captured in the real main pass. The
+snapshot is not recomputed from an unparented camera's local transform. Raw
+reference/depth samplers explicitly request high precision, and the producer
+requests high-precision samplers by default (`HIGHP_SAMPLERS=0` retains the old
+diagnostic control). The initial producer eye also comes from its world matrix.
+These explicit precision annotations do not change the final measured results
+on this M3 backend; they avoid silently relying on it promoting lower precision.
+
+A complementary probe selector scans 16 x 16 candidates inside each of twelve
+screen tiles and selects the farthest sampled opaque point. It is not an
+exhaustive farthest-pixel search. All twelve selected Silly reference integrations
+converge; the 65,536/131,072-interval dense checks differ by at most about 4.5e-15.
+Direct GPU integration at 32 intervals passes all twelve unchanged budgets. The
+32 x 19 x 32 monotone field fails four far probes at roughly 305–626 m, with a
+largest component error about 8.44e-7. The evidence therefore points to spatial
+interpolation, rather than a need to increase the direct solver's interval count.
+
+`CLOUD_FILTER=manual` interpolates the stored cloud-map texels explicitly in
+Float32. On the same eight centre rays, the largest error of the direct
+256-interval GPU reference against the independent integration falls from about
+7.17e-9 to 1.16e-10. This is a sampled backend result, not a universal proof or
+an application-wide transmission change. The optional `FIELD_PARTITION=source-knots`
+places interval endpoints at native source-coefficient knots, sharing a total
+budget of at most 32 intervals with the remaining uniform partition. Its modest
+probe improvement does not fix the field or establish a runtime gain.
+
+The rejected controls are retained rather than selected:
+
+- A centred 19-row grid improves the angular probes with 8,704 additional bytes;
+  monotone depth interpolation reduces some errors but leaves depth failures.
+- 32/48 depth planes and 64 angular columns do not consistently improve the
+  independent transport probes. More field memory alone is insufficient.
+- A higher-order Stieltjes quadrature at 32 intervals does not resolve the field;
+  its implementation is removed and its reproducible patch retained.
+- A native-source/reciprocal-depth coordinate increases final differences sharply
+  (559 worsened RGB components in that run). It is removed with its patch retained.
+
+`ACTUAL_CANDIDATE=1` additionally renders through the actual separately owned
+material programs, without the combined reference/field mode switch in the
+candidate shader. It requires `REFERENCE_MAIN_ONLY=1` so the comparison covers
+matching views. Uniform transmission bypasses the candidate entirely. Exact HDR
+and final-display checks confirm that disposing the candidate restores the same
+native image. Actual candidate PNGs are exported as `*-actualField.png`.
+
+The final 411,264-byte 32 x 19 x 32 candidate on Silly has HDR RMS error 1.56e-7
+against the physical reference. Its final image improves 3,019 RGB components but
+worsens 16 by one byte level; 28 differ from the reference and alpha is unchanged.
+It remains unaccepted. Maffliers' uniform bypass creates no material copies and
+is exactly native in both HDR and display. Its separately compiled reference
+still differs by 14 display components, illustrating why that reference's code
+generation must not be confused with a change caused by the zero candidate.
+No existing comparison failure is hidden or waived.
+
+Two equal-work eight-frame timing batches measure Silly native/field medians
+11.45/12.19 ms and 11.60/12.17 ms; median paired differences are +0.74/+0.64 ms.
+Maffliers' bypass has identical draw work but retains timing variation. These
+are frozen-view measurements with mirrors refreshed every frame, not constant
+playback FPS or cold-start acceptance. No ordinary source, package or dependency
+changes; the field stays disabled in the application. The selected next route
+is direct integration at visible depths, using the existing certified cache
+and native-source work, rather than further blind expansion of the 3D atlas.
+
+[Raw Float32, far-depth, material-program and timing controls](experiments/aerial-field-transport.json)
+include failed alternatives, source hashes and image hashes. With the common
+Vite/Chrome environment, reproduce sequentially, away from builds/tests:
+
+```sh
+SOURCE_BASIS=1 SOURCE_PREFETCH=1 REFERENCE_MAIN_ONLY=1 VISIBLE_OUTPUT=1 node scripts/perf/native-path-scene.mjs observer-silly-le-long observer-maffliers
+ACTUAL_CANDIDATE=1 FARTHEST_PROBES=1 CLOUD_FILTER=manual FIELD_DEPTH=32 FIELD_HEIGHT=19 CUBIC_DEPTH=1 SOURCE_BASIS=1 SOURCE_PREFETCH=1 REFERENCE_MAIN_ONLY=1 VISIBLE_OUTPUT=1 node scripts/perf/native-path-scene.mjs observer-silly-le-long observer-maffliers
+TIMING_BATCH=8 CLOUD_FILTER=manual FIELD_DEPTH=32 FIELD_HEIGHT=19 CUBIC_DEPTH=1 SOURCE_BASIS=1 SOURCE_PREFETCH=1 OWNER_COPIES=1 node scripts/perf/aerial-camera-owner.mjs observer-silly-le-long observer-maffliers
+```
+
+### Bounded final source-normalization attempt — rejected
+
+At the user's request, the final attempt was limited to at most 30 minutes,
+followed by pausing the automatic objective. Its single hypothesis stored the
+correction divided by the native direct-source cumulative contribution and
+reconstructed it with that contribution at each surface's exact depth. This
+retained signed RGB and the existing physical integral, with invalid or near-zero
+denominators marking those field values unusable.
+
+On the 32 x 19 x 32 field, the actual Silly material-program image has 27 RGB
+components different from the reference, with 14 worsened by one byte level.
+All four far transport probes remain outside their original budgets. The small
+RMS improvement does not resolve the accuracy failure. Maffliers' uniform bypass
+and native restoration remain exact. The equal-work eight-frame GPU timings
+measure Silly native/variant medians of 11.31/15.46 ms, with a median paired cost
+of +4.19 ms. Thus the hypothesis fails both required acceptance conditions.
+
+The GPU runs completed within seven minutes of the attempt's start. The variant
+is removed, no ordinary rendering changes, and no new hypothesis follows this
+attempt. [Raw rejected-attempt results and its reproduction patch](experiments/aerial-source-normalization-rejected.json)
+are retained so the same failed investigation need not be repeated. The objective
+is unfinished; pausing it does not claim that the atmosphere or 60 FPS goal has
+been achieved.
+
+## First visible frame and carousel playback clock
+
+A readiness notification ran before the first `renderOnce` and the subsequent
+`prepareViewChanges`. `SceneElement` releases its loader and observation clock on
+that notification. Synchronous first-draw and pipeline-preparation work could
+therefore consume observation time before the browser could show the first image.
+The release now follows that drawing, preparation and drawing-scope cleanup. No
+render pass, shader, sample count or physical model is changed or added.
+
+The home-page carousel also armed its 25-second preview timer as soon as the
+recording file was loaded, even while the renderer still held the clock. It now
+arms only when playback is actually running, listens for playback-state changes,
+and clears the listener when replacing the recording. The intentional featured
+preview start position is unchanged. Preparing a scene can still take time, and
+keeping the outgoing image during replacement is unchanged; this correction does
+not claim to shorten that preparation or remove all transition waits.
+
+Validation: 301 targeted tests passed across `SceneRendererPerformance`,
+`HomePage`, `SceneElement` and `UfoElement`. New deterministic regression cases
+verify release after a simulated 2-second drawing plus 3-second preparation, with
+no extra draw/preparation on subsequent frames, and preservation of the carousel
+preview window after a 30-second readiness delay. These are synthetic functional
+checks, not measured startup gains. No atmospheric research experiment or
+automatic objective was restarted.
+
+## Loading the next recording without rebuilding a provisional sky
+
+The home-page preload previously fetched recording JSON and its text sections,
+but left the selected observer's frozen terrain annexes until the switch. It now
+fetches those bytes at low priority into the existing `SnapshotAnnexes` byte cache.
+Only the chosen next witness is warmed. Roads/railways use their playback subset,
+with the existing full-data fallback. Live/refresh groups, the map and upper air
+are not speculatively fetched by this helper. There is no background unzip, vector
+JSON decoding, geometry construction, extra scene or GPU work.
+
+Independent weather/place/light-pollution/decor sections are fetched concurrently,
+then applied in their original order, with the original per-section fallback.
+A single text annex cannot benefit from this concurrency; Silly and Maffliers each
+have only their decor in such an annex. Their initial timing changes in the first
+network-only series are therefore not attributed to parallel section reads.
+
+A nested `<rr0-scene>` is now held for its first promised recording before it is
+connected. While that recording is pending, connection skips the default empty
+scene's astronomy. The actual recording still receives the full astronomy,
+terrain, shader preparation, adaptation and first-frame hold. Standalone scenes
+and editors keep their existing empty-scene behavior. The observation clock is
+still released only after the actual first frame and its final preparation.
+
+Final comparison: two paired source runs in alternating order, one Chromium at a
+time, real Silly then Maffliers, six seconds of playback each. Both versions use
+1500×844 actual scene buffers, ratio 1.5, DPR 2, references disabled, poster hidden,
+visible canvas, loaded terrain and respectively 394/1027 decor objects. On the
+local network, the mean time from constructing the player to Silly's first image
+was **1681 → 1456 ms**. Measured from the recording load request it was
+**1611 → 1422 ms**. The transition to Maffliers was **1373 → 1332 ms**; that small
+difference does not establish a general transition gain on an already-fast local
+connection.
+
+The earlier network-prefetch-only comparison with an added 100 ms delay per
+recording/annex response gave **1496 → 1406 ms** for the Maffliers transition.
+This is a controlled latency fixture, not a public-site network measurement. It
+shows where fetching the next terrain before the switch helps; it does not remove
+terrain construction or shader/eye preparation time.
+
+Final playback submission rates were **64.81/63.81 per second** before/after on
+Silly and **53.73/54.04** on Maffliers; p95 intervals **23.25/24.40 ms** and
+**30.70/31.10 ms**. These short windows vary and are not presented-screen FPS or a
+claim of a steady-state speedup. Candidate windows had no interval above 50 ms;
+this is not a guarantee about all later playback. The initial fetch/connection
+changes add no code to the ordinary per-frame rendering path.
+
+All loaded-recording and terrain-position SHA-256 values match across sources and
+pairs. Silly's actual first main linear RGBA16F image is also byte-identical across
+all four final runs. Maffliers' first-image hashes vary within the baseline too,
+so pixel identity is not claimed for its startup. No shader, physical model,
+sample count, effect or resolution was reduced. The measurements do not certify
+all possible recordings or hardware.
+
+Validation: 282 targeted tests and `tsc --noEmit` passed. Tests cover concurrent
+section reads with reversed response order, byte-cache reuse, playback fallback,
+live/refresh exclusion, chosen-witness-only prefetch, no early scene replacement,
+and skipping the placeholder while still initializing the actual recording.
+Raw results, environment, hashes and limits are retained in
+[loading-prefetch-summary.json](experiments/loading-prefetch-summary.json).
+
+Reproduce the source comparison with `scripts/perf/loading.mjs`: archive the
+baseline commit's `src`, `site/assets`, `package.json` and `tsconfig.json` under
+`perf-out/startup-before`, copy the matching generated schemas to its
+`src/generated`, serve both trees with Vite, then use
+`ROOTS=/perf-out/startup-before/src,/src RUNS=2 CAPTURE_FIRST=1` and recordings
+`observer-silly-le-long observer-maffliers`. `PLAYWRIGHT_MODULE`, `CHROME_PATH`,
+`PROFILE_ORIGIN`, `OUTPUT`, `DELAY_MS` and `SECONDS_PLAYED` select the local
+measurement environment. Run alone, away from builds and tests. The automatic
+atmosphere objective remains paused.

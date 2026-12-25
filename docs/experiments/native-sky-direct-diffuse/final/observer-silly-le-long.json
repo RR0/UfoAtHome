@@ -1,0 +1,472 @@
+{
+  "name": "observer-silly-le-long",
+  "readyMs": 2977,
+  "initial": {
+    "posterHidden": true,
+    "referencesShown": false,
+    "canvasDisplay": "block",
+    "terrain": true,
+    "buffer": [
+      1500,
+      844
+    ],
+    "ratio": 1.5,
+    "decor": 394,
+    "ways": 397,
+    "cloudMode": "volume",
+    "viewSize": [
+      192,
+      108
+    ],
+    "maxDrawBuffers": 8,
+    "maxColorAttachments": 8,
+    "componentSupported": true,
+    "sourceScales": [
+      1,
+      0.0000010352188852736053,
+      0
+    ]
+  },
+  "checks": {
+    "firstDefaultMs": 31.30000001192093,
+    "defaultHDR": {
+      "changed": 0,
+      "maxBits": 0,
+      "maxRadianceAbsolute": 0,
+      "maxRadianceRelative": 0,
+      "nonfinite": 0,
+      "components": 5064000
+    },
+    "attachments": [
+      1,
+      1,
+      1
+    ],
+    "componentsUnavailable": true,
+    "glError": 0
+  },
+  "defaults": [
+    {
+      "baseline": {
+        "gpu": 7.412208,
+        "cpu": 3.199999988079071
+      },
+      "candidate": {
+        "gpu": 15.178499,
+        "cpu": 3.800000011920929
+      }
+    },
+    {
+      "candidate": {
+        "gpu": 7.4995,
+        "cpu": 3.5
+      },
+      "baseline": {
+        "gpu": 16.507333,
+        "cpu": 3.100000023841858
+      }
+    },
+    {
+      "baseline": {
+        "gpu": 7.329208,
+        "cpu": 3.400000035762787
+      },
+      "candidate": {
+        "gpu": 17.146458,
+        "cpu": 2.600000023841858
+      }
+    },
+    {
+      "candidate": {
+        "gpu": 7.39825,
+        "cpu": 3
+      },
+      "baseline": {
+        "gpu": 13.873374,
+        "cpu": 5.5
+      }
+    },
+    {
+      "baseline": {
+        "gpu": 13.906125,
+        "cpu": 5.399999976158142
+      },
+      "candidate": {
+        "gpu": 13.116874,
+        "cpu": 6.100000023841858
+      }
+    },
+    {
+      "candidate": {
+        "gpu": 13.191458,
+        "cpu": 5.799999952316284
+      },
+      "baseline": {
+        "gpu": 13.426,
+        "cpu": 6.099999964237213
+      }
+    },
+    {
+      "baseline": {
+        "gpu": 15.12325,
+        "cpu": 4.899999976158142
+      },
+      "candidate": {
+        "gpu": 14.088708,
+        "cpu": 5
+      }
+    },
+    {
+      "candidate": {
+        "gpu": 15.33475,
+        "cpu": 4.800000011920929
+      },
+      "baseline": {
+        "gpu": 12.528166,
+        "cpu": 3
+      }
+    },
+    {
+      "baseline": {
+        "gpu": 17.179208,
+        "cpu": 2.600000023841858
+      },
+      "candidate": {
+        "gpu": 11.404958,
+        "cpu": 4.900000035762787
+      }
+    },
+    {
+      "candidate": {
+        "gpu": 11.7815,
+        "cpu": 5.5
+      },
+      "baseline": {
+        "gpu": 11.451041,
+        "cpu": 5.800000011920929
+      }
+    },
+    {
+      "baseline": {
+        "gpu": 11.752833,
+        "cpu": 6.5
+      },
+      "candidate": {
+        "gpu": 7.461875,
+        "cpu": 2.699999988079071
+      }
+    },
+    {
+      "candidate": {
+        "gpu": 14.987375,
+        "cpu": 5.100000023841858
+      },
+      "baseline": {
+        "gpu": 14.641333,
+        "cpu": 4.899999976158142
+      }
+    }
+  ],
+  "optional": {
+    "supported": true,
+    "first": {
+      "gpu": 11.710166,
+      "cpu": 128.60000002384186
+    },
+    "activationWallMs": 218.10000002384186,
+    "hdr": {
+      "changed": 55,
+      "maxBits": 2,
+      "maxRadianceAbsolute": 0.00006103515625,
+      "maxRadianceRelative": 0.0010548523206751054,
+      "nonfinite": 0,
+      "components": 5064000
+    },
+    "sourceResults": {
+      "sun": {
+        "revision": 1,
+        "relativeL1": 7.006646696184784e-10,
+        "maxRelative": 2.2530551744383654e-7,
+        "nonfinite": 0,
+        "energy": [
+          2.5080029077175428,
+          0.010232141967672548,
+          8.950468485793374e-28,
+          2.4977707657681143,
+          0
+        ],
+        "nonzero": [
+          41624,
+          1412,
+          153,
+          41624,
+          0
+        ],
+        "totalChanged": 98,
+        "maxTotalAbsolute": 1.4551915228366852e-11,
+        "components": 82944
+      },
+      "moon": {
+        "revision": 2,
+        "relativeL1": 6.404363376213395e-8,
+        "maxRelative": 3.993264162011519e-7,
+        "nonfinite": 0,
+        "energy": [
+          575953453.3289795,
+          96459853.03071451,
+          157294278.43603015,
+          166553274.32777023,
+          155646047.0661888
+        ],
+        "nonzero": [
+          82944,
+          82944,
+          82944,
+          82944,
+          41472
+        ],
+        "totalChanged": 7791,
+        "maxTotalAbsolute": 0.015625,
+        "components": 82944
+      }
+    },
+    "rows": [
+      {
+        "candidate": {
+          "gpu": 7.404041,
+          "cpu": 3.100000023841858
+        },
+        "components": {
+          "gpu": 18.185874,
+          "cpu": 3.100000023841858
+        }
+      },
+      {
+        "components": {
+          "gpu": 7.409875,
+          "cpu": 2.699999988079071
+        },
+        "candidate": {
+          "gpu": 18.413749,
+          "cpu": 2.600000023841858
+        }
+      },
+      {
+        "candidate": {
+          "gpu": 7.390749,
+          "cpu": 2.5
+        },
+        "components": {
+          "gpu": 19.517333,
+          "cpu": 3.300000011920929
+        }
+      },
+      {
+        "components": {
+          "gpu": 7.671125,
+          "cpu": 3.100000023841858
+        },
+        "candidate": {
+          "gpu": 18.217791,
+          "cpu": 2.600000023841858
+        }
+      },
+      {
+        "candidate": {
+          "gpu": 7.40325,
+          "cpu": 2.800000011920929
+        },
+        "components": {
+          "gpu": 19.355041,
+          "cpu": 2.600000023841858
+        }
+      },
+      {
+        "components": {
+          "gpu": 7.632374,
+          "cpu": 2.900000035762787
+        },
+        "candidate": {
+          "gpu": 17.665625,
+          "cpu": 3.100000023841858
+        }
+      },
+      {
+        "candidate": {
+          "gpu": 7.381999,
+          "cpu": 2.800000011920929
+        },
+        "components": {
+          "gpu": 18.970624,
+          "cpu": 3.199999988079071
+        }
+      },
+      {
+        "components": {
+          "gpu": 7.410749,
+          "cpu": 2.900000035762787
+        },
+        "candidate": {
+          "gpu": 15.745541,
+          "cpu": 3.899999976158142
+        }
+      },
+      {
+        "candidate": {
+          "gpu": 7.503208,
+          "cpu": 2.800000011920929
+        },
+        "components": {
+          "gpu": 19.395125,
+          "cpu": 3
+        }
+      },
+      {
+        "components": {
+          "gpu": 7.579124,
+          "cpu": 2.900000035762787
+        },
+        "candidate": {
+          "gpu": 20.033916,
+          "cpu": 2.699999988079071
+        }
+      },
+      {
+        "candidate": {
+          "gpu": 7.445375,
+          "cpu": 2.699999988079071
+        },
+        "components": {
+          "gpu": 17.621874,
+          "cpu": 4.099999964237213
+        }
+      },
+      {
+        "components": {
+          "gpu": 7.873583,
+          "cpu": 3.300000011920929
+        },
+        "candidate": {
+          "gpu": 17.183291,
+          "cpu": 3.399999976158142
+        }
+      }
+    ],
+    "updateRows": [
+      {
+        "candidate": {
+          "gpu": 18.969333,
+          "cpu": 3.599999964237213
+        },
+        "components": {
+          "gpu": 19.869333,
+          "cpu": 3.200000047683716
+        }
+      },
+      {
+        "components": {
+          "gpu": 21.2295,
+          "cpu": 3
+        },
+        "candidate": {
+          "gpu": 21.128458,
+          "cpu": 3
+        }
+      },
+      {
+        "candidate": {
+          "gpu": 19.954666,
+          "cpu": 3.100000023841858
+        },
+        "components": {
+          "gpu": 21.855791,
+          "cpu": 4.399999976158142
+        }
+      },
+      {
+        "components": {
+          "gpu": 11.581791,
+          "cpu": 2.5
+        },
+        "candidate": {
+          "gpu": 21.333083,
+          "cpu": 3
+        }
+      },
+      {
+        "candidate": {
+          "gpu": 19.984083,
+          "cpu": 2.600000023841858
+        },
+        "components": {
+          "gpu": 21.153791,
+          "cpu": 2.699999988079071
+        }
+      },
+      {
+        "components": {
+          "gpu": 20.380166,
+          "cpu": 2.699999988079071
+        },
+        "candidate": {
+          "gpu": 14.691125,
+          "cpu": 3.100000023841858
+        }
+      },
+      {
+        "candidate": {
+          "gpu": 19.488833,
+          "cpu": 2.899999976158142
+        },
+        "components": {
+          "gpu": 22.622041,
+          "cpu": 3.100000023841858
+        }
+      },
+      {
+        "components": {
+          "gpu": 11.463583,
+          "cpu": 2.699999988079071
+        },
+        "candidate": {
+          "gpu": 20.786041,
+          "cpu": 3.5
+        }
+      }
+    ],
+    "restored": {
+      "changed": 0,
+      "maxBits": 0,
+      "maxRadianceAbsolute": 0,
+      "maxRadianceRelative": 0,
+      "nonfinite": 0,
+      "components": 5064000
+    },
+    "bytesPerSource": 1327104,
+    "descriptor": {
+      "sunScale": 1,
+      "moonScale": 0.0000010352188852736053,
+      "horizonDip": 0.0058013918111202495,
+      "otherAirglow": [
+        0.00016341673661689709,
+        0.00017193510184508842,
+        0.00018724725529208262,
+        0.00017193510184508842
+      ],
+      "otherArtificial": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "umbraGlow": 0,
+      "adaptation": {
+        "rodShare": 0,
+        "inverseSemiSaturation": 7.4441456549547755,
+        "exposureScale": 1
+      }
+    },
+    "glError": 0
+  },
+  "errors": []
+}

@@ -13,6 +13,7 @@ function setup() {
   const gl = {
     PIXEL_PACK_BUFFER: 1, STREAM_READ: 2, RGBA: 3, FLOAT: 4, SYNC_GPU_COMMANDS_COMPLETE: 5,
     TIMEOUT_EXPIRED: 6, WAIT_FAILED: 7, CONDITION_SATISFIED: 8,
+    COLOR_ATTACHMENT0: 9, readBuffer: vi.fn(),
     createBuffer: () => buffer, deleteBuffer: vi.fn(), bindBuffer: vi.fn(), bufferData: vi.fn(),
     readPixels: vi.fn(), flush: vi.fn(), fenceSync: vi.fn(() => fence), deleteSync: vi.fn(),
     clientWaitSync: vi.fn().mockReturnValue(8), isContextLost: () => false,
@@ -83,4 +84,16 @@ it("rejects incompatible targets and restores state when dispatch fails", async 
   expect(renderer.setRenderTarget).toHaveBeenLastCalledWith(previous, 3, 1)
   expect(gl.bindBuffer).toHaveBeenLastCalledWith(gl.PIXEL_PACK_BUFFER, null)
   expect(gl.deleteBuffer).toHaveBeenCalledWith(buffer)
+})
+
+
+it("optional sky components read only their unchanged primary total without extra pixels or buffers", async () => {
+  const {renderer,gl}=setup()
+  const target=new WebGLRenderTarget(2,1,{count:5,type:FloatType})
+  const pending=readPhotometry(renderer,[target])
+  expect(gl.readBuffer).toHaveBeenCalledExactlyOnceWith(gl.COLOR_ATTACHMENT0)
+  expect(gl.readPixels).toHaveBeenCalledExactlyOnceWith(0,0,2,1,gl.RGBA,gl.FLOAT,0)
+  await vi.runAllTimersAsync()
+  expect((await pending)[0]).toHaveLength(8)
+  target.dispose()
 })

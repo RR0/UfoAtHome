@@ -1,0 +1,47 @@
+
+ RUN  v3.2.7 /private/tmp/rr0-native-sky-direct-diffuse
+
+ ✓ test/engine/atmosphere/providers/AtlasLightPollutionProvider.test.ts (5 tests) 15ms
+ ✓ test/engine/atmosphere/LightPollutionAround.test.ts (6 tests) 20ms
+ ✓ test/engine/atmosphere/ForwardDiffraction.test.ts (6 tests) 66ms
+ ✓ test/engine/atmosphere/AerialAdjacency.test.ts (8 tests) 90ms
+ ✓ test/engine/atmosphere/RainbowSky.test.ts (8 tests) 97ms
+ ✓ test/render3d/AerialFog.test.ts (3 tests) 13ms
+ ✓ test/engine/atmosphere/WaterDrop.test.ts (4 tests) 370ms
+ ✓ test/engine/atmosphere/LightPollutionTrack.test.ts (5 tests) 13ms
+ ✓ test/engine/atmosphere/IceHalos.test.ts (15 tests) 12ms
+ ✓ test/render3d/ScatteredSkyHeldAdaptation.test.ts (7 tests) 24ms
+ ✓ test/engine/atmosphere/AerialPerspective.test.ts (7 tests) 12ms
+ ✓ test/render3d/PhotometryRead.test.ts (5 tests) 27ms
+ ✓ test/engine/atmosphere/NightSkyBrightness.test.ts (19 tests) 22ms
+ ✓ test/render3d/AtmosphereTablesComponents.test.ts (3 tests) 9ms
+ ✓ test/engine/atmosphere/Rainbows.test.ts (9 tests) 5ms
+ ✓ test/engine/atmosphere/EyeAdaptation.test.ts (7 tests) 6ms
+ ✓ test/render3d/AtmosphereTablesAerial.test.ts (4 tests) 9ms
+ ✓ test/engine/atmosphere/HumidHaze.test.ts (4 tests) 3ms
+ ✓ test/engine/atmosphere/EyeAdaptationColour.test.ts (2 tests) 4ms
+ ✓ test/render3d/ScatteredSkyComponents.test.ts (3 tests) 4ms
+ ✓ test/engine/atmosphere/HaloFeatures.test.ts (5 tests) 5592ms
+   ✓ HaloFeatures, which names what a pointer is over and only where the display has light > names a sundog where the trace puts one, and not on a sky whose crystals tumble  1768ms
+   ✓ HaloFeatures, which names what a pointer is over and only where the display has light > names the common ring on its own radius, and nothing inside it  569ms
+   ✓ HaloFeatures, which names what a pointer is over and only where the display has light > names an odd-radius ring only where pyramid crystals made one, at the radius their wedge gives  2736ms
+   ✓ HaloFeatures, which names what a pointer is over and only where the display has light > names the arc near the zenith at the altitude the top-face refraction gives  506ms
+ ✓ test/engine/atmosphere/HaloSky.test.ts (16 tests) 7781ms
+   ✓ HaloSky, which traces light through crystals and is told no angles at all > the rings > puts the common ring exactly where the refractive index says, with nothing inside it  582ms
+   ✓ HaloSky, which traces light through crystals and is told no angles at all > the rings > puts the second, fainter ring where the ninety-degree faces say, and keeps it fainter  528ms
+   ✓ HaloSky, which traces light through crystals and is told no angles at all > the sundogs > stands them at the source's own altitude, at the separation IceHalos derives  453ms
+   ✓ HaloSky, which traces light through crystals and is told no angles at all > what the crystals were doing, which no record holds > leaves nothing but the rings when they tumble  543ms
+   ✓ HaloSky, which traces light through crystals and is told no angles at all > the crystals HaloSim lets its user add > draws the odd-radius rings from pyramid ends alone, and none from a plain prism  1834ms
+   ✓ HaloSky, which traces light through crystals and is told no angles at all > the crystals HaloSim lets its user add > lights, in Lowitz's orientation, places that level plates leave dark  2004ms
+   ✓ HaloSky, which traces light through crystals and is told no angles at all > the crystals HaloSim lets its user add > takes the mixture it is given, in proportions and not in absolutes  409ms
+ ✓ test/engine/atmosphere/SkyScattering.test.ts (11 tests) 7459ms
+   ✓ twilight at the zenith > is deep blue because of ozone, and nearly white without it (Hulburt, 1953)  1310ms
+   ✓ the Monte Carlo reference > comes from a tracer whose two estimators agree where both work  2010ms
+   ✓ the Monte Carlo reference > is met by the model within a few tenths of a magnitude, all the way into deep twilight  2599ms
+   ✓ directional airlight > preserves the angular mean and resolves a low Sun between azimuth samples  1536ms
+
+ Test Files  23 passed (23)
+      Tests  162 passed (162)
+   Start at  17:43:36
+   Duration  10.44s (transform 1.05s, setup 204ms, collect 4.36s, tests 21.65s, environment 7.88s, prepare 1.33s)
+

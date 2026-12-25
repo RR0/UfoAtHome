@@ -1,0 +1,12 @@
+
+ RUN  v3.2.7 /private/tmp/rr0-native-sky-direct-diffuse
+
+ ✓ test/render3d/ScatteredSkyComponents.test.ts (3 tests) 3ms
+ ✓ test/render3d/AtmosphereTablesComponents.test.ts (3 tests) 6ms
+ ✓ test/render3d/PhotometryRead.test.ts (5 tests) 8ms
+
+ Test Files  3 passed (3)
+      Tests  11 passed (11)
+   Start at  17:49:43
+   Duration  621ms (transform 111ms, setup 15ms, collect 223ms, tests 17ms, environment 550ms, prepare 120ms)
+

@@ -1708,7 +1708,7 @@ export class SceneElement extends HTMLElement {
     this.ready = this.loadSceneNames()
     this.sceneRenderer.restoreContext()
     this.resizeToStage()
-    this.updateAstronomy(this.lastTimeMs)
+    if (!this.sceneRenderer.recordingPending) this.updateAstronomy(this.lastTimeMs)
     void this.loadStars()
 
     // Keeps the 3D canvas' backing resolution matched to its actual displayed size (e.g. a

@@ -1,0 +1,794 @@
+{
+  "baselineCommit": "78985fb3b2e9bdc5eb2587626da29798ec96b245",
+  "status": "integrated loading optimizations; no automatic atmosphere objective resumed",
+  "changes": [
+    "Parallel fetch of independent recording sections, preserving their original assembly order and error fallbacks",
+    "Low-priority fetch of only the selected next observer frozen terrain bytes, using playback subsets and the existing shared byte cache; no background decoding, geometry or GPU work",
+    "Hold the first promised recording before connecting the nested scene; omit astronomy of the empty placeholder; standalone scenes/editors unchanged"
+  ],
+  "environment": {
+    "browser": "Chrome for Testing 161.0.8219.4",
+    "viewport": [
+      1000,
+      800
+    ],
+    "deviceScaleFactor": 2,
+    "sceneBuffer": [
+      1500,
+      844
+    ],
+    "pixelRatio": 1.5,
+    "sequence": [
+      "observer-silly-le-long",
+      "observer-maffliers"
+    ],
+    "playbackSecondsPerScene": 6,
+    "order": "two paired runs per series, reversed source order on second pair",
+    "sourceImportTime": "reported separately; excluded from first-scene timing; development module graphs do not establish production import latency"
+  },
+  "validation": {
+    "targetedTestsPassed": 282,
+    "typecheck": "tsc --noEmit passed",
+    "realSceneChecks": "all runs: poster hidden, canvas displayed, references disabled, actual terrain present, identical dimensions/decor counts; observation time 0 at release",
+    "uniqueFirstImageAndInputHashes": {
+      "observer-silly-le-long": {
+        "recordingSha256": 1,
+        "terrainSha256": 1,
+        "mainLinearSha256": 1
+      },
+      "observer-maffliers": {
+        "recordingSha256": 1,
+        "terrainSha256": 1,
+        "mainLinearSha256": 4
+      }
+    },
+    "siteBuild": "npm run build:site passed: 156 pages, 6 bundles"
+  },
+  "limits": [
+    "Short local comparisons are not presented-frame FPS guarantees; per-frame timing varies",
+    "Intermediate network-only changes have no established startup benefit on recordings with only one text annex; their measured initial timing variation is not attributed to parallel fetch",
+    "Final first Silly linear images and loaded records/terrain are byte-identical across both source roots and both pairs",
+    "First Maffliers linear image hashes vary within baseline as well as candidate; no pixel-identity claim for Maffliers startup; rendering models, sample counts and shaders are unchanged",
+    "100ms response-delay series is a controlled latency fixture, not a measured public network speed",
+    "Six-second playback samples cannot prove absence of all future stalls; final candidate has no >50ms interval in these windows",
+    "Preparation still takes about a second or more and transitions are not instantaneous",
+    "No old atmospheric trials or automatic objective were restarted"
+  ],
+  "summary": {
+    "networkPrefetchWith100msResponseDelay": [
+      {
+        "root": "/perf-out/startup-before/src",
+        "demo": "observer-silly-le-long",
+        "runs": 2,
+        "firstMs": 1859.4000000059605,
+        "recordingMs": 428.85000002384186,
+        "submissionsPerSecond": 63.32184056174781,
+        "p95": 25.44999998807907,
+        "max": 48.29999998211861,
+        "over50Total": 1
+      },
+      {
+        "root": "/perf-out/startup-before/src",
+        "demo": "observer-maffliers",
+        "runs": 2,
+        "firstMs": 1495.5,
+        "recordingMs": 193.59999999403954,
+        "submissionsPerSecond": 54.32425189539073,
+        "p95": 31.69999998807907,
+        "max": 54.5,
+        "over50Total": 1
+      },
+      {
+        "root": "/src",
+        "demo": "observer-silly-le-long",
+        "runs": 2,
+        "firstMs": 1706.0,
+        "recordingMs": 417.7000000178814,
+        "submissionsPerSecond": 64.62522165820965,
+        "p95": 23.099999994039536,
+        "max": 40.75,
+        "over50Total": 0
+      },
+      {
+        "root": "/src",
+        "demo": "observer-maffliers",
+        "runs": 2,
+        "firstMs": 1406.2500000298023,
+        "recordingMs": 218.09999999403954,
+        "submissionsPerSecond": 53.86670180224631,
+        "p95": 31.25,
+        "max": 43.80000001192093,
+        "over50Total": 0
+      }
+    ],
+    "networkPrefetchOnLocalNetwork": [
+      {
+        "root": "/perf-out/startup-before/src",
+        "demo": "observer-silly-le-long",
+        "runs": 2,
+        "firstMs": 1529.1500000059605,
+        "recordingMs": 201.80000001192093,
+        "submissionsPerSecond": 64.33454913883878,
+        "p95": 24.849999994039536,
+        "max": 43.599999994039536,
+        "over50Total": 0
+      },
+      {
+        "root": "/perf-out/startup-before/src",
+        "demo": "observer-maffliers",
+        "runs": 2,
+        "firstMs": 1335.0499999821186,
+        "recordingMs": 192.5,
+        "submissionsPerSecond": 53.502644005577125,
+        "p95": 31.150000005960464,
+        "max": 44.400000005960464,
+        "over50Total": 0
+      },
+      {
+        "root": "/src",
+        "demo": "observer-silly-le-long",
+        "runs": 2,
+        "firstMs": 1414.4000000059605,
+        "recordingMs": 196.19999998807907,
+        "submissionsPerSecond": 65.37086026570515,
+        "p95": 23.5,
+        "max": 42.599999994039536,
+        "over50Total": 0
+      },
+      {
+        "root": "/src",
+        "demo": "observer-maffliers",
+        "runs": 2,
+        "firstMs": 1368.7999999821186,
+        "recordingMs": 191.9500000178814,
+        "submissionsPerSecond": 54.57839038131588,
+        "p95": 31.599999994039536,
+        "max": 40.849999994039536,
+        "over50Total": 0
+      }
+    ],
+    "finalIncludingDeferredEmptyScene": [
+      {
+        "root": "/perf-out/startup-before/src",
+        "demo": "observer-silly-le-long",
+        "runs": 2,
+        "firstMs": 1610.6500000059605,
+        "recordingMs": 216.15000000596046,
+        "submissionsPerSecond": 64.80906655710716,
+        "p95": 23.25,
+        "max": 48.05000001192093,
+        "over50Total": 1,
+        "firstFromConstructionMs": 1681.3999999761581
+      },
+      {
+        "root": "/perf-out/startup-before/src",
+        "demo": "observer-maffliers",
+        "runs": 2,
+        "firstMs": 1372.9000000059605,
+        "recordingMs": 189.15000000596046,
+        "submissionsPerSecond": 53.730456626012554,
+        "p95": 30.69999998807907,
+        "max": 52.5,
+        "over50Total": 2
+      },
+      {
+        "root": "/src",
+        "demo": "observer-silly-le-long",
+        "runs": 2,
+        "firstMs": 1422.4500000178814,
+        "recordingMs": 208.75,
+        "submissionsPerSecond": 63.808253586499816,
+        "p95": 24.400000005960464,
+        "max": 41.80000004172325,
+        "over50Total": 0,
+        "firstFromConstructionMs": 1455.9500000178814
+      },
+      {
+        "root": "/src",
+        "demo": "observer-maffliers",
+        "runs": 2,
+        "firstMs": 1331.9000000059605,
+        "recordingMs": 188.5,
+        "submissionsPerSecond": 54.03564908400709,
+        "p95": 31.100000023841858,
+        "max": 41.65000003576279,
+        "over50Total": 0
+      }
+    ]
+  },
+  "reports": {
+    "networkPrefetchWith100msResponseDelay": {
+      "delayMs": 100,
+      "seconds": 6,
+      "runs": 2,
+      "rows": [
+        {
+          "run": 0,
+          "root": "/perf-out/startup-before/src",
+          "importMs": 492.2000000476837,
+          "rows": [
+            {
+              "demo": "observer-silly-le-long",
+              "recordingMs": 444.80000001192093,
+              "firstMs": 2075.099999964237,
+              "atRelease": 0,
+              "posterHidden": true,
+              "canvasShown": true,
+              "referencesShown": false,
+              "terrain": true,
+              "decor": 394,
+              "width": 1500,
+              "height": 844,
+              "ratio": 1.5,
+              "submissionsPerSecond": 63.210286188303606,
+              "p95": 24.80000001192093,
+              "max": 36.30000001192093,
+              "over50": 0
+            },
+            {
+              "demo": "observer-maffliers",
+              "recordingMs": 183,
+              "firstMs": 1457.5999999642372,
+              "atRelease": 0,
+              "posterHidden": true,
+              "canvasShown": true,
+              "referencesShown": false,
+              "terrain": true,
+              "decor": 1027,
+              "width": 1500,
+              "height": 844,
+              "ratio": 1.5,
+              "submissionsPerSecond": 53.99550037496875,
+              "p95": 31.19999998807907,
+              "max": 68.20000004768372,
+              "over50": 1
+            }
+          ],
+          "errors": []
+        },
+        {
+          "run": 0,
+          "root": "/src",
+          "importMs": 533.8999999761581,
+          "rows": [
+            {
+              "demo": "observer-silly-le-long",
+              "recordingMs": 423,
+              "firstMs": 1638.0999999642372,
+              "atRelease": 0,
+              "posterHidden": true,
+              "canvasShown": true,
+              "referencesShown": false,
+              "terrain": true,
+              "decor": 394,
+              "width": 1500,
+              "height": 844,
+              "ratio": 1.5,
+              "submissionsPerSecond": 65.86478639568644,
+              "p95": 22.799999952316284,
+              "max": 42.5,
+              "over50": 0
+            },
+            {
+              "demo": "observer-maffliers",
+              "recordingMs": 195.69999998807907,
+              "firstMs": 1336.300000011921,
+              "atRelease": 0,
+              "posterHidden": true,
+              "canvasShown": true,
+              "referencesShown": false,
+              "terrain": true,
+              "decor": 1027,
+              "width": 1500,
+              "height": 844,
+              "ratio": 1.5,
+              "submissionsPerSecond": 54.57116712419932,
+              "p95": 30.80000001192093,
+              "max": 45.60000002384186,
+              "over50": 0
+            }
+          ],
+          "errors": []
+        },
+        {
+          "run": 1,
+          "root": "/src",
+          "importMs": 270.60000002384186,
+          "rows": [
+            {
+              "demo": "observer-silly-le-long",
+              "recordingMs": 412.4000000357628,
+              "firstMs": 1773.9000000357628,
+              "atRelease": 0,
+              "posterHidden": true,
+              "canvasShown": true,
+              "referencesShown": false,
+              "terrain": true,
+              "decor": 394,
+              "width": 1500,
+              "height": 844,
+              "ratio": 1.5,
+              "submissionsPerSecond": 63.38565692073288,
+              "p95": 23.400000035762787,
+              "max": 39,
+              "over50": 0
+            },
+            {
+              "demo": "observer-maffliers",
+              "recordingMs": 240.5,
+              "firstMs": 1476.2000000476837,
+              "atRelease": 0,
+              "posterHidden": true,
+              "canvasShown": true,
+              "referencesShown": false,
+              "terrain": true,
+              "decor": 1027,
+              "width": 1500,
+              "height": 844,
+              "ratio": 1.5,
+              "submissionsPerSecond": 53.16223648029331,
+              "p95": 31.69999998807907,
+              "max": 42,
+              "over50": 0
+            }
+          ],
+          "errors": []
+        },
+        {
+          "run": 1,
+          "root": "/perf-out/startup-before/src",
+          "importMs": 263.19999998807907,
+          "rows": [
+            {
+              "demo": "observer-silly-le-long",
+              "recordingMs": 412.9000000357628,
+              "firstMs": 1643.7000000476837,
+              "atRelease": 0,
+              "posterHidden": true,
+              "canvasShown": true,
+              "referencesShown": false,
+              "terrain": true,
+              "decor": 394,
+              "width": 1500,
+              "height": 844,
+              "ratio": 1.5,
+              "submissionsPerSecond": 63.43339493519202,
+              "p95": 26.099999964237213,
+              "max": 60.299999952316284,
+              "over50": 1
+            },
+            {
+              "demo": "observer-maffliers",
+              "recordingMs": 204.19999998807907,
+              "firstMs": 1533.4000000357628,
+              "atRelease": 0,
+              "posterHidden": true,
+              "canvasShown": true,
+              "referencesShown": false,
+              "terrain": true,
+              "decor": 1027,
+              "width": 1500,
+              "height": 844,
+              "ratio": 1.5,
+              "submissionsPerSecond": 54.65300341581271,
+              "p95": 32.19999998807907,
+              "max": 40.799999952316284,
+              "over50": 0
+            }
+          ],
+          "errors": []
+        }
+      ]
+    },
+    "networkPrefetchOnLocalNetwork": {
+      "delayMs": 0,
+      "seconds": 6,
+      "runs": 2,
+      "rows": [
+        {
+          "run": 0,
+          "root": "/perf-out/startup-before/src",
+          "importMs": 259.80000001192093,
+          "rows": [
+            {
+              "demo": "observer-silly-le-long",
+              "recordingMs": 208.60000002384186,
+              "firstMs": 1606.699999988079,
+              "atRelease": 0,
+              "posterHidden": true,
+              "canvasShown": true,
+              "referencesShown": false,
+              "terrain": true,
+              "decor": 394,
+              "width": 1500,
+              "height": 844,
+              "ratio": 1.5,
+              "recordingSha256": "3b4b8b966719e53dfee1d1ea26b1b6d526f3e843beb137a5aaca03f8b781733c",
+              "terrainSha256": "b8068eea19b0a8aea961ac188e6ea31257eedc1660a8b0cb782aa249564f11f1",
+              "submissionsPerSecond": 64.38979056773712,
+              "p95": 25.100000023841858,
+              "max": 43.80000001192093,
+              "over50": 0
+            },
+            {
+              "demo": "observer-maffliers",
+              "recordingMs": 187.69999998807907,
+              "firstMs": 1285.699999988079,
+              "atRelease": 0,
+              "posterHidden": true,
+              "canvasShown": true,
+              "referencesShown": false,
+              "terrain": true,
+              "decor": 1027,
+              "width": 1500,
+              "height": 844,
+              "ratio": 1.5,
+              "recordingSha256": "c436088b4f11651bc83aa9a5a345b01622486f458973ec818e7b2bda48d8c229",
+              "terrainSha256": "a555db75dc82eaf916d71041fea63742d641c88b23c96dc03288df767461f3f6",
+              "submissionsPerSecond": 53.75449340955918,
+              "p95": 30.80000001192093,
+              "max": 43.19999998807907,
+              "over50": 0
+            }
+          ],
+          "errors": []
+        },
+        {
+          "run": 0,
+          "root": "/src",
+          "importMs": 210.10000002384186,
+          "rows": [
+            {
+              "demo": "observer-silly-le-long",
+              "recordingMs": 197.79999995231628,
+              "firstMs": 1411.5,
+              "atRelease": 0,
+              "posterHidden": true,
+              "canvasShown": true,
+              "referencesShown": false,
+              "terrain": true,
+              "decor": 394,
+              "width": 1500,
+              "height": 844,
+              "ratio": 1.5,
+              "recordingSha256": "3b4b8b966719e53dfee1d1ea26b1b6d526f3e843beb137a5aaca03f8b781733c",
+              "terrainSha256": "b8068eea19b0a8aea961ac188e6ea31257eedc1660a8b0cb782aa249564f11f1",
+              "submissionsPerSecond": 64.15918142896076,
+              "p95": 24.100000023841858,
+              "max": 40,
+              "over50": 0
+            },
+            {
+              "demo": "observer-maffliers",
+              "recordingMs": 183.70000004768372,
+              "firstMs": 1332.300000011921,
+              "atRelease": 0,
+              "posterHidden": true,
+              "canvasShown": true,
+              "referencesShown": false,
+              "terrain": true,
+              "decor": 1027,
+              "width": 1500,
+              "height": 844,
+              "ratio": 1.5,
+              "recordingSha256": "c436088b4f11651bc83aa9a5a345b01622486f458973ec818e7b2bda48d8c229",
+              "terrainSha256": "a555db75dc82eaf916d71041fea63742d641c88b23c96dc03288df767461f3f6",
+              "submissionsPerSecond": 55.07304249453538,
+              "p95": 30.80000001192093,
+              "max": 43.19999998807907,
+              "over50": 0
+            }
+          ],
+          "errors": []
+        },
+        {
+          "run": 1,
+          "root": "/src",
+          "importMs": 202.80000001192093,
+          "rows": [
+            {
+              "demo": "observer-silly-le-long",
+              "recordingMs": 194.60000002384186,
+              "firstMs": 1417.300000011921,
+              "atRelease": 0,
+              "posterHidden": true,
+              "canvasShown": true,
+              "referencesShown": false,
+              "terrain": true,
+              "decor": 394,
+              "width": 1500,
+              "height": 844,
+              "ratio": 1.5,
+              "recordingSha256": "3b4b8b966719e53dfee1d1ea26b1b6d526f3e843beb137a5aaca03f8b781733c",
+              "terrainSha256": "b8068eea19b0a8aea961ac188e6ea31257eedc1660a8b0cb782aa249564f11f1",
+              "submissionsPerSecond": 66.58253910244953,
+              "p95": 22.899999976158142,
+              "max": 45.19999998807907,
+              "over50": 0
+            },
+            {
+              "demo": "observer-maffliers",
+              "recordingMs": 200.19999998807907,
+              "firstMs": 1405.2999999523163,
+              "atRelease": 0,
+              "posterHidden": true,
+              "canvasShown": true,
+              "referencesShown": false,
+              "terrain": true,
+              "decor": 1027,
+              "width": 1500,
+              "height": 844,
+              "ratio": 1.5,
+              "recordingSha256": "c436088b4f11651bc83aa9a5a345b01622486f458973ec818e7b2bda48d8c229",
+              "terrainSha256": "a555db75dc82eaf916d71041fea63742d641c88b23c96dc03288df767461f3f6",
+              "submissionsPerSecond": 54.083738268096376,
+              "p95": 32.39999997615814,
+              "max": 38.5,
+              "over50": 0
+            }
+          ],
+          "errors": []
+        },
+        {
+          "run": 1,
+          "root": "/perf-out/startup-before/src",
+          "importMs": 191.80000001192093,
+          "rows": [
+            {
+              "demo": "observer-silly-le-long",
+              "recordingMs": 195,
+              "firstMs": 1451.6000000238419,
+              "atRelease": 0,
+              "posterHidden": true,
+              "canvasShown": true,
+              "referencesShown": false,
+              "terrain": true,
+              "decor": 394,
+              "width": 1500,
+              "height": 844,
+              "ratio": 1.5,
+              "recordingSha256": "3b4b8b966719e53dfee1d1ea26b1b6d526f3e843beb137a5aaca03f8b781733c",
+              "terrainSha256": "b8068eea19b0a8aea961ac188e6ea31257eedc1660a8b0cb782aa249564f11f1",
+              "submissionsPerSecond": 64.27930770994045,
+              "p95": 24.599999964237213,
+              "max": 43.39999997615814,
+              "over50": 0
+            },
+            {
+              "demo": "observer-maffliers",
+              "recordingMs": 197.30000001192093,
+              "firstMs": 1384.3999999761581,
+              "atRelease": 0,
+              "posterHidden": true,
+              "canvasShown": true,
+              "referencesShown": false,
+              "terrain": true,
+              "decor": 1027,
+              "width": 1500,
+              "height": 844,
+              "ratio": 1.5,
+              "recordingSha256": "c436088b4f11651bc83aa9a5a345b01622486f458973ec818e7b2bda48d8c229",
+              "terrainSha256": "a555db75dc82eaf916d71041fea63742d641c88b23c96dc03288df767461f3f6",
+              "submissionsPerSecond": 53.25079460159506,
+              "p95": 31.5,
+              "max": 45.60000002384186,
+              "over50": 0
+            }
+          ],
+          "errors": []
+        }
+      ]
+    },
+    "finalIncludingDeferredEmptyScene": {
+      "delayMs": 0,
+      "seconds": 6,
+      "runs": 2,
+      "rows": [
+        {
+          "run": 0,
+          "root": "/perf-out/startup-before/src",
+          "importMs": 301.60000002384186,
+          "rows": [
+            {
+              "demo": "observer-silly-le-long",
+              "recordingMs": 240.10000002384186,
+              "firstMs": 1766.1000000238419,
+              "firstFromConstructionMs": 1858.3999999761581,
+              "atRelease": 0,
+              "posterHidden": true,
+              "canvasShown": true,
+              "referencesShown": false,
+              "terrain": true,
+              "decor": 394,
+              "width": 1500,
+              "height": 844,
+              "ratio": 1.5,
+              "mainLinearSha256": "b37d511d2254dbe600f4fceb51d469755ab842315d51b8a5899bcccc17fff020",
+              "recordingSha256": "3b4b8b966719e53dfee1d1ea26b1b6d526f3e843beb137a5aaca03f8b781733c",
+              "terrainSha256": "b8068eea19b0a8aea961ac188e6ea31257eedc1660a8b0cb782aa249564f11f1",
+              "submissionsPerSecond": 63.79585326966383,
+              "p95": 23.80000001192093,
+              "max": 56.40000003576279,
+              "over50": 1
+            },
+            {
+              "demo": "observer-maffliers",
+              "recordingMs": 181.5,
+              "firstMs": 1323,
+              "atRelease": 0,
+              "posterHidden": true,
+              "canvasShown": true,
+              "referencesShown": false,
+              "terrain": true,
+              "decor": 1027,
+              "width": 1500,
+              "height": 844,
+              "ratio": 1.5,
+              "mainLinearSha256": "5e36bce9ddb54b977da2651039d1c1b86b7d9e010e3bbff886bcf1b593dc28c1",
+              "recordingSha256": "c436088b4f11651bc83aa9a5a345b01622486f458973ec818e7b2bda48d8c229",
+              "terrainSha256": "a555db75dc82eaf916d71041fea63742d641c88b23c96dc03288df767461f3f6",
+              "submissionsPerSecond": 52.603542415872134,
+              "p95": 30.69999998807907,
+              "max": 44.80000001192093,
+              "over50": 0
+            }
+          ],
+          "errors": []
+        },
+        {
+          "run": 0,
+          "root": "/src",
+          "importMs": 323.2000000476837,
+          "rows": [
+            {
+              "demo": "observer-silly-le-long",
+              "recordingMs": 208.89999997615814,
+              "firstMs": 1397.800000011921,
+              "firstFromConstructionMs": 1430.5,
+              "atRelease": 0,
+              "posterHidden": true,
+              "canvasShown": true,
+              "referencesShown": false,
+              "terrain": true,
+              "decor": 394,
+              "width": 1500,
+              "height": 844,
+              "ratio": 1.5,
+              "mainLinearSha256": "b37d511d2254dbe600f4fceb51d469755ab842315d51b8a5899bcccc17fff020",
+              "recordingSha256": "3b4b8b966719e53dfee1d1ea26b1b6d526f3e843beb137a5aaca03f8b781733c",
+              "terrainSha256": "b8068eea19b0a8aea961ac188e6ea31257eedc1660a8b0cb782aa249564f11f1",
+              "submissionsPerSecond": 64.74533501534901,
+              "p95": 24,
+              "max": 40.200000047683716,
+              "over50": 0
+            },
+            {
+              "demo": "observer-maffliers",
+              "recordingMs": 179.9000000357628,
+              "firstMs": 1301.6000000238419,
+              "atRelease": 0,
+              "posterHidden": true,
+              "canvasShown": true,
+              "referencesShown": false,
+              "terrain": true,
+              "decor": 1027,
+              "width": 1500,
+              "height": 844,
+              "ratio": 1.5,
+              "mainLinearSha256": "12746d3e9116315f1bfbbd87df8980b7233cb920a98a60fa8b57a75e061618a5",
+              "recordingSha256": "c436088b4f11651bc83aa9a5a345b01622486f458973ec818e7b2bda48d8c229",
+              "terrainSha256": "a555db75dc82eaf916d71041fea63742d641c88b23c96dc03288df767461f3f6",
+              "submissionsPerSecond": 55.45286506502525,
+              "p95": 29,
+              "max": 40.700000047683716,
+              "over50": 0
+            }
+          ],
+          "errors": []
+        },
+        {
+          "run": 1,
+          "root": "/src",
+          "importMs": 201.89999997615814,
+          "rows": [
+            {
+              "demo": "observer-silly-le-long",
+              "recordingMs": 208.60000002384186,
+              "firstMs": 1447.1000000238419,
+              "firstFromConstructionMs": 1481.4000000357628,
+              "atRelease": 0,
+              "posterHidden": true,
+              "canvasShown": true,
+              "referencesShown": false,
+              "terrain": true,
+              "decor": 394,
+              "width": 1500,
+              "height": 844,
+              "ratio": 1.5,
+              "mainLinearSha256": "b37d511d2254dbe600f4fceb51d469755ab842315d51b8a5899bcccc17fff020",
+              "recordingSha256": "3b4b8b966719e53dfee1d1ea26b1b6d526f3e843beb137a5aaca03f8b781733c",
+              "terrainSha256": "b8068eea19b0a8aea961ac188e6ea31257eedc1660a8b0cb782aa249564f11f1",
+              "submissionsPerSecond": 62.87117215765062,
+              "p95": 24.80000001192093,
+              "max": 43.40000003576279,
+              "over50": 0
+            },
+            {
+              "demo": "observer-maffliers",
+              "recordingMs": 197.0999999642372,
+              "firstMs": 1362.199999988079,
+              "atRelease": 0,
+              "posterHidden": true,
+              "canvasShown": true,
+              "referencesShown": false,
+              "terrain": true,
+              "decor": 1027,
+              "width": 1500,
+              "height": 844,
+              "ratio": 1.5,
+              "mainLinearSha256": "2ae89e979da559ba1b7186fdb6033f62c773e5afa61a3d8f5d265a6e4d2a3237",
+              "recordingSha256": "c436088b4f11651bc83aa9a5a345b01622486f458973ec818e7b2bda48d8c229",
+              "terrainSha256": "a555db75dc82eaf916d71041fea63742d641c88b23c96dc03288df767461f3f6",
+              "submissionsPerSecond": 52.618433102988924,
+              "p95": 33.200000047683716,
+              "max": 42.60000002384186,
+              "over50": 0
+            }
+          ],
+          "errors": []
+        },
+        {
+          "run": 1,
+          "root": "/perf-out/startup-before/src",
+          "importMs": 198.5,
+          "rows": [
+            {
+              "demo": "observer-silly-le-long",
+              "recordingMs": 192.19999998807907,
+              "firstMs": 1455.199999988079,
+              "firstFromConstructionMs": 1504.3999999761581,
+              "atRelease": 0,
+              "posterHidden": true,
+              "canvasShown": true,
+              "referencesShown": false,
+              "terrain": true,
+              "decor": 394,
+              "width": 1500,
+              "height": 844,
+              "ratio": 1.5,
+              "mainLinearSha256": "b37d511d2254dbe600f4fceb51d469755ab842315d51b8a5899bcccc17fff020",
+              "recordingSha256": "3b4b8b966719e53dfee1d1ea26b1b6d526f3e843beb137a5aaca03f8b781733c",
+              "terrainSha256": "b8068eea19b0a8aea961ac188e6ea31257eedc1660a8b0cb782aa249564f11f1",
+              "submissionsPerSecond": 65.8222798445505,
+              "p95": 22.69999998807907,
+              "max": 39.69999998807907,
+              "over50": 0
+            },
+            {
+              "demo": "observer-maffliers",
+              "recordingMs": 196.80000001192093,
+              "firstMs": 1422.800000011921,
+              "atRelease": 0,
+              "posterHidden": true,
+              "canvasShown": true,
+              "referencesShown": false,
+              "terrain": true,
+              "decor": 1027,
+              "width": 1500,
+              "height": 844,
+              "ratio": 1.5,
+              "mainLinearSha256": "0351f0c1890071d5d4dade30cf97ae14fb1ec94ab2ee60c2c7b4096fda79bf6a",
+              "recordingSha256": "c436088b4f11651bc83aa9a5a345b01622486f458973ec818e7b2bda48d8c229",
+              "terrainSha256": "a555db75dc82eaf916d71041fea63742d641c88b23c96dc03288df767461f3f6",
+              "submissionsPerSecond": 54.85737083615298,
+              "p95": 30.69999998807907,
+              "max": 60.19999998807907,
+              "over50": 2
+            }
+          ],
+          "errors": []
+        }
+      ]
+    }
+  }
+}

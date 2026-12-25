@@ -1,0 +1,12 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+page.evaluate: TypeError: Cannot read properties of null (reading 'GPU_DISJOINT_EXT')
+    at eval (eval at evaluate (:377:30), <anonymous>:6:133)
+    at async <anonymous>:388:23
+    at /private/tmp/rr0-native-sky-direct-diffuse/scripts/perf/native-sky-separation/playback.mjs:1:2954 {
+  log: []
+}
+
+Node.js v24.16.0

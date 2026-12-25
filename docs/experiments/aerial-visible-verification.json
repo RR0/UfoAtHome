@@ -1,0 +1,634 @@
+{
+  "scope": "Visibility audit of recent protocols and rerun of native deferred-volume checks; not a retrospective certification of every experiment in the preceding 24 hours.",
+  "productionChanged": false,
+  "previews": [
+    {
+      "demo": "observer-silly-le-long",
+      "posterHidden": true,
+      "referencesShown": false,
+      "frames": 7,
+      "terrain": true,
+      "timeMs": 8000,
+      "buffer": [
+        1500,
+        844
+      ],
+      "errors": []
+    },
+    {
+      "demo": "observer-maffliers",
+      "posterHidden": true,
+      "referencesShown": false,
+      "frames": 3,
+      "terrain": true,
+      "timeMs": 8000,
+      "buffer": [
+        1500,
+        844
+      ],
+      "errors": []
+    }
+  ],
+  "visibleScene": [
+    {
+      "demo": "observer-silly-le-long",
+      "result": {
+        "visibility": {
+          "posterHidden": true,
+          "referencesShown": false,
+          "canvasDisplay": "block"
+        },
+        "timings": [
+          {
+            "eagerRequest": 0.3325,
+            "eagerFrame": 9.814666,
+            "candidateRequest": 0.309875,
+            "candidateFrame": 11.89775
+          },
+          {
+            "candidateRequest": 0.314249,
+            "candidateFrame": 10.462625,
+            "eagerRequest": 0.32975,
+            "eagerFrame": 9.689708
+          },
+          {
+            "eagerRequest": 0.403958,
+            "eagerFrame": 15.36725,
+            "candidateRequest": 0.294083,
+            "candidateFrame": 10.371874
+          },
+          {
+            "candidateRequest": 0.327874,
+            "candidateFrame": 9.38375,
+            "eagerRequest": 0.330708,
+            "eagerFrame": 14.294749
+          },
+          {
+            "eagerRequest": 0.3155,
+            "eagerFrame": 15.223124,
+            "candidateRequest": 0.340375,
+            "candidateFrame": 11.628333
+          },
+          {
+            "candidateRequest": 0.303375,
+            "candidateFrame": 10.53525,
+            "eagerRequest": 0.298125,
+            "eagerFrame": 10.952041
+          },
+          {
+            "eagerRequest": 0.300874,
+            "eagerFrame": 12.509833,
+            "candidateRequest": 0.297333,
+            "candidateFrame": 10.445083
+          },
+          {
+            "candidateRequest": 0.450249,
+            "candidateFrame": 11.323874,
+            "eagerRequest": 0.320749,
+            "eagerFrame": 9.3585
+          },
+          {
+            "eagerRequest": 0.326333,
+            "eagerFrame": 12.598166,
+            "candidateRequest": 0.316874,
+            "candidateFrame": 11.6455
+          },
+          {
+            "candidateRequest": 0.337708,
+            "candidateFrame": 10.530749,
+            "eagerRequest": 0.324624,
+            "eagerFrame": 10.489291
+          },
+          {
+            "eagerRequest": 0.296041,
+            "eagerFrame": 9.38375,
+            "candidateRequest": 0.320375,
+            "candidateFrame": 10.59525
+          },
+          {
+            "candidateRequest": 0.311416,
+            "candidateFrame": 10.352999,
+            "eagerRequest": 0.365541,
+            "eagerFrame": 10.117749
+          },
+          {
+            "eagerRequest": 0.330833,
+            "eagerFrame": 10.518916,
+            "candidateRequest": 0.330125,
+            "candidateFrame": 10.389124
+          },
+          {
+            "candidateRequest": 0.337874,
+            "candidateFrame": 12.265499,
+            "eagerRequest": 0.355249,
+            "eagerFrame": 10.587666
+          },
+          {
+            "eagerRequest": 0.444375,
+            "eagerFrame": 12.127249,
+            "candidateRequest": 0.346791,
+            "candidateFrame": 10.736041
+          },
+          {
+            "candidateRequest": 0.359624,
+            "candidateFrame": 10.631541,
+            "eagerRequest": 0.358333,
+            "eagerFrame": 9.3665
+          },
+          {
+            "eagerRequest": 0.343375,
+            "eagerFrame": 10.422958,
+            "candidateRequest": 0.372375,
+            "candidateFrame": 10.532124
+          },
+          {
+            "candidateRequest": 0.381875,
+            "candidateFrame": 9.443999,
+            "eagerRequest": 0.363666,
+            "eagerFrame": 10.525749
+          },
+          {
+            "eagerRequest": 0.350583,
+            "eagerFrame": 11.10975,
+            "candidateRequest": 0.3495,
+            "candidateFrame": 12.100583
+          },
+          {
+            "candidateRequest": 0.374166,
+            "candidateFrame": 10.425916,
+            "eagerRequest": 0.349999,
+            "eagerFrame": 10.549874
+          },
+          {
+            "eagerRequest": 0.45275,
+            "eagerFrame": 13.947791,
+            "candidateRequest": 0.430374,
+            "candidateFrame": 11.083999
+          },
+          {
+            "candidateRequest": 0.447833,
+            "candidateFrame": 10.600625,
+            "eagerRequest": 0.3045,
+            "eagerFrame": 13.406499
+          },
+          {
+            "eagerRequest": 0.480499,
+            "eagerFrame": 9.786958,
+            "candidateRequest": 0.396124,
+            "candidateFrame": 14.083291
+          },
+          {
+            "candidateRequest": 0.429083,
+            "candidateFrame": 10.541249,
+            "eagerRequest": 0.432541,
+            "eagerFrame": 10.109708
+          },
+          {
+            "eagerRequest": 0.461,
+            "eagerFrame": 10.62125,
+            "candidateRequest": 0.32425,
+            "candidateFrame": 10.646208
+          },
+          {
+            "candidateRequest": 0.399958,
+            "candidateFrame": 9.575749,
+            "eagerRequest": 0.327541,
+            "eagerFrame": 10.4685
+          },
+          {
+            "eagerRequest": 0.461166,
+            "eagerFrame": 13.591249,
+            "candidateRequest": 0.420666,
+            "candidateFrame": 12.584374
+          },
+          {
+            "candidateRequest": 0.408374,
+            "candidateFrame": 14.59825,
+            "eagerRequest": 0.396999,
+            "eagerFrame": 10.509375
+          },
+          {
+            "eagerRequest": 0.444708,
+            "eagerFrame": 14.57475,
+            "candidateRequest": 0.390541,
+            "candidateFrame": 10.629291
+          },
+          {
+            "candidateRequest": 0.306541,
+            "candidateFrame": 9.645375,
+            "eagerRequest": 0.323291,
+            "eagerFrame": 13.712125
+          }
+        ],
+        "width": 1500,
+        "height": 844,
+        "samples": 4,
+        "actualThrough": 0.9955824090279832,
+        "testThrough": 0.9955824090279832,
+        "visibleSourceChanges": 753633,
+        "rows": [
+          {
+            "name": "unchanged-repeat",
+            "componentsChecked": 5064000,
+            "changed": 0
+          },
+          {
+            "name": "zero-weight-volume-invisible",
+            "componentsChecked": 5064000,
+            "changed": 0
+          },
+          {
+            "name": "first-visible-use",
+            "componentsChecked": 5064000,
+            "changed": 0
+          }
+        ],
+        "terrain": true
+      },
+      "errors": []
+    },
+    {
+      "demo": "observer-maffliers",
+      "result": {
+        "visibility": {
+          "posterHidden": true,
+          "referencesShown": false,
+          "canvasDisplay": "block"
+        },
+        "timings": [
+          {
+            "eagerRequest": 0.310249,
+            "eagerFrame": 15.380291,
+            "candidateRequest": 0.076541,
+            "candidateFrame": 15.287124
+          },
+          {
+            "candidateRequest": 0.2015,
+            "candidateFrame": 14.364583,
+            "eagerRequest": 0.371125,
+            "eagerFrame": 15.336041
+          },
+          {
+            "eagerRequest": 0.347999,
+            "eagerFrame": 16.488166,
+            "candidateRequest": 0.092875,
+            "candidateFrame": 15.677999
+          },
+          {
+            "candidateRequest": 0.094541,
+            "candidateFrame": 15.743083,
+            "eagerRequest": 0.455875,
+            "eagerFrame": 14.912333
+          },
+          {
+            "eagerRequest": 0.331374,
+            "eagerFrame": 14.722875,
+            "candidateRequest": 0.117874,
+            "candidateFrame": 14.675541
+          },
+          {
+            "candidateRequest": 0.239583,
+            "candidateFrame": 15.289208,
+            "eagerRequest": 0.303916,
+            "eagerFrame": 14.715874
+          },
+          {
+            "eagerRequest": 0.4695,
+            "eagerFrame": 14.630499,
+            "candidateRequest": 0.069875,
+            "candidateFrame": 15.187833
+          },
+          {
+            "candidateRequest": 0.213749,
+            "candidateFrame": 14.4595,
+            "eagerRequest": 0.474833,
+            "eagerFrame": 15.774166
+          },
+          {
+            "eagerRequest": 0.433499,
+            "eagerFrame": 15.691499,
+            "candidateRequest": 0.169624,
+            "candidateFrame": 14.956499
+          },
+          {
+            "candidateRequest": 0.215,
+            "candidateFrame": 14.666,
+            "eagerRequest": 0.465,
+            "eagerFrame": 14.725
+          },
+          {
+            "eagerRequest": 0.5735,
+            "eagerFrame": 14.50575,
+            "candidateRequest": 0.190624,
+            "candidateFrame": 14.749999
+          },
+          {
+            "candidateRequest": 0.219333,
+            "candidateFrame": 15.54975,
+            "eagerRequest": 0.320541,
+            "eagerFrame": 15.264458
+          },
+          {
+            "eagerRequest": 0.396874,
+            "eagerFrame": 15.341625,
+            "candidateRequest": 0.157166,
+            "candidateFrame": 14.71775
+          },
+          {
+            "candidateRequest": 0.136999,
+            "candidateFrame": 14.594999,
+            "eagerRequest": 0.461916,
+            "eagerFrame": 15.378874
+          },
+          {
+            "eagerRequest": 0.431083,
+            "eagerFrame": 14.638625,
+            "candidateRequest": 0.235541,
+            "candidateFrame": 15.20475
+          },
+          {
+            "candidateRequest": 0.196083,
+            "candidateFrame": 14.58875,
+            "eagerRequest": 0.4695,
+            "eagerFrame": 15.225333
+          },
+          {
+            "eagerRequest": 0.321874,
+            "eagerFrame": 15.1445,
+            "candidateRequest": 0.230624,
+            "candidateFrame": 14.694875
+          },
+          {
+            "candidateRequest": 0.132208,
+            "candidateFrame": 15.194583,
+            "eagerRequest": 0.342249,
+            "eagerFrame": 16.31425
+          },
+          {
+            "eagerRequest": 0.448125,
+            "eagerFrame": 15.424041,
+            "candidateRequest": 0.129874,
+            "candidateFrame": 15.34225
+          },
+          {
+            "candidateRequest": 0.227249,
+            "candidateFrame": 14.530041,
+            "eagerRequest": 0.563916,
+            "eagerFrame": 14.550166
+          },
+          {
+            "eagerRequest": 0.300999,
+            "eagerFrame": 16.127958,
+            "candidateRequest": 0.213625,
+            "candidateFrame": 14.975374
+          },
+          {
+            "candidateRequest": 0.215249,
+            "candidateFrame": 15.651791,
+            "eagerRequest": 0.53675,
+            "eagerFrame": 15.90075
+          },
+          {
+            "eagerRequest": 0.4635,
+            "eagerFrame": 15.122291,
+            "candidateRequest": 0.132458,
+            "candidateFrame": 14.859875
+          },
+          {
+            "candidateRequest": 0.205999,
+            "candidateFrame": 14.908083,
+            "eagerRequest": 0.37025,
+            "eagerFrame": 14.954874
+          },
+          {
+            "eagerRequest": 0.301666,
+            "eagerFrame": 14.839,
+            "candidateRequest": 0.2265,
+            "candidateFrame": 15.000499
+          },
+          {
+            "candidateRequest": 0.19325,
+            "candidateFrame": 15.077124,
+            "eagerRequest": 0.3195,
+            "eagerFrame": 16.562625
+          },
+          {
+            "eagerRequest": 0.349,
+            "eagerFrame": 15.443999,
+            "candidateRequest": 0.20475,
+            "candidateFrame": 14.559625
+          },
+          {
+            "candidateRequest": 0.197624,
+            "candidateFrame": 14.65375,
+            "eagerRequest": 0.329,
+            "eagerFrame": 14.73175
+          },
+          {
+            "eagerRequest": 0.306291,
+            "eagerFrame": 14.773875,
+            "candidateRequest": 0.196999,
+            "candidateFrame": 14.708458
+          },
+          {
+            "candidateRequest": 0.210499,
+            "candidateFrame": 15.523833,
+            "eagerRequest": 0.4065,
+            "eagerFrame": 19.761541
+          }
+        ],
+        "width": 1500,
+        "height": 844,
+        "samples": 4,
+        "actualThrough": 0,
+        "testThrough": 0.5,
+        "visibleSourceChanges": 119201,
+        "rows": [
+          {
+            "name": "unchanged-repeat",
+            "componentsChecked": 5064000,
+            "changed": 0
+          },
+          {
+            "name": "zero-weight-volume-invisible",
+            "componentsChecked": 5064000,
+            "changed": 0
+          },
+          {
+            "name": "first-visible-use",
+            "componentsChecked": 5064000,
+            "changed": 0
+          }
+        ],
+        "terrain": true
+      },
+      "errors": []
+    }
+  ],
+  "playbackVisibility": [
+    {
+      "run": 1,
+      "demo": "observer-silly-le-long",
+      "root": "/perf-out/aerial-defer-before/src",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+      "visualStart": {
+        "posterHidden": true,
+        "referencesShown": false,
+        "canvasDisplay": "block"
+      },
+      "aerialVolumes": {
+        "draws": 10,
+        "copies": 0
+      },
+      "aerialStart": {
+        "draws": 2,
+        "copies": 0
+      },
+      "drawnMs": 1172,
+      "readyMs": 1183,
+      "gpuReadyMs": 1182,
+      "referencesShown": false,
+      "firstTimeMs": 2,
+      "lastTimeMs": 15017,
+      "decor": 394,
+      "ways": 397,
+      "lines": 4,
+      "buffer": [
+        1500,
+        844
+      ],
+      "terrain": true,
+      "ratio": 1.5,
+      "fps": 59.46868467710349,
+      "max": 39.39999997615814,
+      "p95": 20.5,
+      "p99": 27.30000001192093,
+      "over50": 0,
+      "errors": [],
+      "invalidOperations": 0
+    },
+    {
+      "run": 1,
+      "demo": "observer-silly-le-long",
+      "root": "/src",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+      "visualStart": {
+        "posterHidden": true,
+        "referencesShown": false,
+        "canvasDisplay": "block"
+      },
+      "aerialVolumes": {
+        "draws": 11,
+        "copies": 0
+      },
+      "aerialStart": {
+        "draws": 2,
+        "copies": 0
+      },
+      "drawnMs": 1154,
+      "readyMs": 1173,
+      "gpuReadyMs": 1172,
+      "referencesShown": false,
+      "firstTimeMs": 1,
+      "lastTimeMs": 15003,
+      "decor": 394,
+      "ways": 397,
+      "lines": 4,
+      "buffer": [
+        1500,
+        844
+      ],
+      "terrain": true,
+      "ratio": 1.5,
+      "fps": 59.706629951093056,
+      "max": 32.200000047683716,
+      "p95": 20.19999998807907,
+      "p99": 24,
+      "over50": 0,
+      "errors": [],
+      "invalidOperations": 0
+    },
+    {
+      "run": 1,
+      "demo": "observer-maffliers",
+      "root": "/perf-out/aerial-defer-before/src",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+      "visualStart": {
+        "posterHidden": true,
+        "referencesShown": false,
+        "canvasDisplay": "block"
+      },
+      "aerialVolumes": {
+        "draws": 7,
+        "copies": 0
+      },
+      "aerialStart": {
+        "draws": 1,
+        "copies": 0
+      },
+      "drawnMs": 1471,
+      "readyMs": 1478,
+      "gpuReadyMs": 1477,
+      "referencesShown": false,
+      "firstTimeMs": 1,
+      "lastTimeMs": 15008,
+      "decor": 1027,
+      "ways": 245,
+      "lines": 26,
+      "buffer": [
+        1500,
+        844
+      ],
+      "terrain": true,
+      "ratio": 1.5,
+      "fps": 49.0501656879146,
+      "max": 40.90000003576279,
+      "p95": 33.5,
+      "p99": 38,
+      "over50": 0,
+      "errors": [],
+      "invalidOperations": 0
+    },
+    {
+      "run": 1,
+      "demo": "observer-maffliers",
+      "root": "/src",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)",
+      "visualStart": {
+        "posterHidden": true,
+        "referencesShown": false,
+        "canvasDisplay": "block"
+      },
+      "aerialVolumes": {
+        "draws": 1,
+        "copies": 5
+      },
+      "aerialStart": {
+        "draws": 1,
+        "copies": 0
+      },
+      "drawnMs": 1453,
+      "readyMs": 1466,
+      "gpuReadyMs": 1465,
+      "referencesShown": false,
+      "firstTimeMs": 2,
+      "lastTimeMs": 15007,
+      "decor": 1027,
+      "ways": 245,
+      "lines": 26,
+      "buffer": [
+        1500,
+        844
+      ],
+      "terrain": true,
+      "ratio": 1.5,
+      "fps": 49.68889715824339,
+      "max": 58.5,
+      "p95": 33.5,
+      "p99": 38.89999997615814,
+      "over50": 2,
+      "errors": [],
+      "invalidOperations": 0
+    }
+  ]
+}

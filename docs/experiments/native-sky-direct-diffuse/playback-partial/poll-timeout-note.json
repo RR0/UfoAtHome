@@ -1,0 +1,6 @@
+{
+  "actualError": "page.waitForFunction sceneSettled timed out120s at observer-maffliers pair1 baseline (12th context). Earlier query-wait diagnosis was not confirmed.",
+  "completedBursts": 11,
+  "laterFailure": "First standalone baseline retry returned a null timer extension;noGPUtime fabricated.",
+  "finalState": "Last bounded baselineMaffliers state:timer available,contextLostfalse,disjointfalse,WebGL0;unmaskedvendor and UA not captured."
+}

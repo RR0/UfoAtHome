@@ -714,6 +714,31 @@ describe("what keeps the animation loop running", () => {
 })
 
 describe("first frame of a replacement recording", () => {
+  it("keeps the observation clock held through first drawing and pipeline preparation", () => {
+    const order: string[] = []
+    let elapsed = 0
+    const r = Object.assign(renderer(), {
+      skyHoldUntilMs: -1, frameDirty: true, framesDriven: true,
+      sceneSettled: () => true,
+      refreshReflections: vi.fn(),
+      renderOnce: vi.fn(() => { order.push("draw"); elapsed += 2000 }),
+      prepareViewChanges: vi.fn(() => { order.push("prepare"); elapsed += 3000 }),
+      onFirstFrameHold: vi.fn((held: boolean) => {
+        expect(held).toBe(false)
+        expect(elapsed).toBe(5000)
+        order.push("release")
+      })
+    })
+    r.drawIfDirty()
+    expect(order).toEqual(["draw", "prepare", "release"])
+    expect(r.renderOnce).toHaveBeenCalledOnce()
+    expect(r.prepareViewChanges).toHaveBeenCalledOnce()
+    r.frameDirty = true
+    r.drawIfDirty()
+    expect(r.onFirstFrameHold).toHaveBeenCalledOnce()
+    expect(r.prepareViewChanges).toHaveBeenCalledOnce()
+  })
+
   it.each(["loaded", "failed"])("does not uncover the old scene at the sky timeout while the recording is pending (%s)", async status => {
     vi.useFakeTimers()
     try {

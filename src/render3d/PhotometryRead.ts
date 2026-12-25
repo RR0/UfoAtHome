@@ -1,8 +1,8 @@
 import { FloatType, RGBAFormat, type WebGLRenderer, type WebGLRenderTarget } from "three"
 
 /**
- * Read one measurement, possibly made up of several views. Only single-attachment RGBA32F targets
- * qualify. WebGL2 can read those as RGBA/FLOAT without asking the driver for its preferred format
+ * Read one measurement, possibly made up of several views. Every primary attachment is RGBA32F.
+ * WebGL2 can read it as RGBA/FLOAT without asking the driver for its preferred format
  * (a possible synchronisation point in three). All views go into one pack buffer before yielding,
  * so later draws may immediately reuse their targets.
  */
@@ -11,8 +11,8 @@ export async function readPhotometry(renderer: WebGLRenderer, targets: readonly 
   const pack = gl.PIXEL_PACK_BUFFER
   const first = targets[0]
   if (!first || targets.some(t => t.width !== first.width || t.height !== first.height || t.samples ||
-    t.textures.length !== 1 || t.texture.type !== FloatType || t.texture.format !== RGBAFormat)) {
-    throw Error("Expected matching, single-sample RGBA32F photometry targets")
+    t.texture.type !== FloatType || t.texture.format !== RGBAFormat)) {
+    throw Error("Expected matching, single-sample primary RGBA32F photometry targets")
   }
   const length = first.width * first.height * 4
   const data = new Float32Array(length * targets.length)
@@ -28,6 +28,8 @@ export async function readPhotometry(renderer: WebGLRenderer, targets: readonly 
       gl.bufferData(pack, data.byteLength, gl.STREAM_READ)
       for (let i = 0; i < targets.length; i++) {
         renderer.setRenderTarget(targets[i])
+        // Optional source-component MRTs retain native total radiance in attachment zero.
+        if (targets[i].textures.length > 1) gl.readBuffer(gl.COLOR_ATTACHMENT0)
         gl.readPixels(0, 0, first.width, first.height, gl.RGBA, gl.FLOAT, i * length * data.BYTES_PER_ELEMENT)
       }
     } finally {

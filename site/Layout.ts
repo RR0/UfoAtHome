@@ -241,7 +241,7 @@ ${SkyGaze.SCRIPT}
 ${app ? this.appHeader(language) : this.header(page, language)}
 ${outline ?? ""}
 <main>
-${content}
+${SkyGaze.behind(content)}
 </main>
 ${app ? "" : this.siteFooter(language)}
 ${scripts}

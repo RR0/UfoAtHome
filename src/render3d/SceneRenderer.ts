@@ -758,6 +758,9 @@ export class SceneRenderer {
   private arrivalsPending = 0
   /** Until the recording arrives, even a complete sky belongs to the previous scene. */
   private pendingRecording?: Promise<unknown>
+  /** No astronomy or terrain of an empty placeholder is needed while its recording is still arriving. */
+  get recordingPending(): boolean { return this.pendingRecording !== undefined }
+
   /** The scene version at which the eye last measured its surroundings and found nothing to adapt
    * to, -1 when its last measure moved it — see sceneSettled. */
   private eyeSettledVersion = -1
@@ -5600,6 +5603,10 @@ export class SceneRenderer {
     // irradiance over π being the radiance of an evenly lit sky. An overcast day's haze is the grey
     // of its deck, not the glare of the clear sky above it.
     const underClouds = this.lightUnderClouds(astronomy)
+    // Zero is the shader's exact early exit, not a dim-light threshold. The
+    // shared fog covers reflection/probe cameras too. Restore its pending volume
+    // before any material can observe a nonzero transmitted weight.
+    this.scatteredSky?.setAerialNeeded(underClouds?.through !== 0)
     const shade = (colour: readonly number[]): [number, number, number] => underClouds
       ? [0, 1, 2].map(c => colour[c] * underClouds.through + underClouds.radiance[c] * (1 - underClouds.through)) as [number, number, number]
       : [colour[0], colour[1], colour[2]]
@@ -6583,7 +6590,6 @@ export class SceneRenderer {
       this.skyHoldUntilMs = null
       this.skyGlow?.setWithheld(false)
       this.iceHalos?.setUrgent(false)
-      this.onFirstFrameHold?.(false)
       if (this.skyColoursStale && this.lastAstronomy) this.applySkyColours(this.lastAstronomy)
     }
     this.frameDirty = false
@@ -6610,6 +6616,9 @@ export class SceneRenderer {
     } finally {
       this.resolution.endDrawing()
     }
+    // Starting playback here must follow the actual first draw and its pipeline
+    // preparation: their synchronous cost belongs to loading, not the observation.
+    if (firstView) this.onFirstFrameHold?.(false)
     if (this.poseFollows) this.startExposure()
   }
 

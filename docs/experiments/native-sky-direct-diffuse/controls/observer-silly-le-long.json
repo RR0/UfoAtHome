@@ -1,0 +1,315 @@
+{
+  "name": "observer-silly-le-long",
+  "readyMs": 2568,
+  "initial": {
+    "posterHidden": true,
+    "referencesShown": false,
+    "canvasDisplay": "block",
+    "terrain": true,
+    "buffer": [
+      1500,
+      844
+    ],
+    "ratio": 1.5,
+    "decor": 394,
+    "ways": 397,
+    "cloudMode": "volume",
+    "mainSamples": 4,
+    "mainTextureType": 1016,
+    "viewSize": [
+      192,
+      108
+    ],
+    "maxDrawBuffers": 8,
+    "maxColorAttachments": 8,
+    "componentSupported": true,
+    "sourceScales": [
+      1,
+      0.0000010352188852736053,
+      0
+    ]
+  },
+  "controls": {
+    "supported": true,
+    "fields": {
+      "sun": {
+        "shape": [
+          192,
+          108,
+          4
+        ],
+        "terms": [
+          "total",
+          "rayleigh",
+          "aerosol",
+          "multiple",
+          "ground"
+        ],
+        "files": [
+          "observer-silly-le-long-sun-total.f32",
+          "observer-silly-le-long-sun-rayleigh.f32",
+          "observer-silly-le-long-sun-aerosol.f32",
+          "observer-silly-le-long-sun-multiple.f32",
+          "observer-silly-le-long-sun-ground.f32"
+        ]
+      },
+      "moon": {
+        "shape": [
+          192,
+          108,
+          4
+        ],
+        "terms": [
+          "total",
+          "rayleigh",
+          "aerosol",
+          "multiple",
+          "ground"
+        ],
+        "files": [
+          "observer-silly-le-long-moon-total.f32",
+          "observer-silly-le-long-moon-rayleigh.f32",
+          "observer-silly-le-long-moon-aerosol.f32",
+          "observer-silly-le-long-moon-multiple.f32",
+          "observer-silly-le-long-moon-ground.f32"
+        ]
+      }
+    },
+    "units": "unexposedXYZcd/m2 + scotopiccd/m2; per native solar-spectrum strength, no relativeOf/exposure in tests",
+    "firstFlare": {
+      "beforeUnavailable": true,
+      "available": true,
+      "revision": 3,
+      "scale": 2.0137242498623896e-7
+    },
+    "hiddenFlare": true,
+    "rows": [
+      {
+        "direction": [
+          0,
+          1,
+          0
+        ],
+        "modes": {
+          "other": [
+            0.00016341674199793488,
+            0.00017193509847857058,
+            0.000187247249414213,
+            0.00017193509847857058
+          ],
+          "sun": [
+            0.00017953358474187553,
+            0.00018639504560269415,
+            0.0002397531206952408,
+            0.00024789333110675216
+          ],
+          "moon": [
+            1451.281005859375,
+            1476.00244140625,
+            2917.552978515625,
+            5036.96435546875
+          ],
+          "flare": [
+            1595.6153564453125,
+            1622.1614990234375,
+            3184.841064453125,
+            5507.01318359375
+          ],
+          "all": [
+            3046.896240234375,
+            3098.163818359375,
+            6102.3935546875,
+            10543.9775390625
+          ]
+        },
+        "expected": [
+          3046.8962150047882,
+          3098.163782954536,
+          6102.393908227372,
+          10543.977443085634
+        ],
+        "recomposed": [
+          3046.896240234375,
+          3098.16357421875,
+          6102.39453125,
+          10543.978515625
+        ],
+        "linearityMaxRelative": 5.793461995138746e-8,
+        "recompositionMaxRelative": 1.600293941991265e-7,
+        "nonfinite": false
+      },
+      {
+        "direction": [
+          1,
+          0.01,
+          0
+        ],
+        "modes": {
+          "other": [
+            0.0005204989574849606,
+            0.0005476307705976069,
+            0.0005964015144854784,
+            0.0005476307705976069
+          ],
+          "sun": [
+            0.0005205940688028932,
+            0.00054769596317783,
+            0.0005964056472294033,
+            0.0005476770456880331
+          ],
+          "moon": [
+            4901.11767578125,
+            5110.5458984375,
+            5970.4755859375,
+            13052.8916015625
+          ],
+          "flare": [
+            15292.880859375,
+            15778.4482421875,
+            14561.2744140625,
+            35573.734375
+          ],
+          "all": [
+            20193.99609375,
+            20888.9921875,
+            20531.748046875,
+            48626.625
+          ]
+        },
+        "expected": [
+          20193.998014752404,
+          20888.993593059422,
+          20531.74940360262,
+          48626.625428978004
+        ],
+        "recomposed": [
+          20193.998046875,
+          20888.9921875,
+          20531.751953125,
+          48626.625
+        ],
+        "linearityMaxRelative": 9.512739391326147e-8,
+        "recompositionMaxRelative": 1.902541005228468e-7,
+        "nonfinite": false
+      },
+      {
+        "direction": [
+          0,
+          0.1,
+          -1
+        ],
+        "modes": {
+          "other": [
+            0.00048618792789056897,
+            0.0005115312524139881,
+            0.000557087070774287,
+            0.0005115312524139881
+          ],
+          "sun": [
+            0.0006381977582350373,
+            0.0006790696061216295,
+            0.0008586886106058955,
+            0.0011526956222951412
+          ],
+          "moon": [
+            5864.765625,
+            6259.35107421875,
+            8421.5703125,
+            17526.857421875
+          ],
+          "flare": [
+            5927.78955078125,
+            6287.1240234375,
+            8447.275390625,
+            17502.904296875
+          ],
+          "all": [
+            11792.5546875,
+            12546.4755859375,
+            16868.84375,
+            35029.76171875
+          ]
+        },
+        "expected": [
+          11792.554841603152,
+          12546.474753663351,
+          16868.84544763947,
+          35029.76184838312
+        ],
+        "recomposed": [
+          11792.5546875,
+          12546.4755859375,
+          16868.84375,
+          35029.76171875
+        ],
+        "linearityMaxRelative": 1.0063756137471042e-7,
+        "recompositionMaxRelative": 0,
+        "nonfinite": false
+      },
+      {
+        "direction": [
+          0,
+          -0.01,
+          -1
+        ],
+        "modes": {
+          "other": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "sun": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "moon": [
+            4583.8134765625,
+            4748.4970703125,
+            5536.20068359375,
+            12063.28515625
+          ],
+          "flare": [
+            5257.83935546875,
+            5432.19091796875,
+            6118.63916015625,
+            13517.251953125
+          ],
+          "all": [
+            9841.65234375,
+            10180.6875,
+            11654.83984375,
+            25580.537109375
+          ]
+        },
+        "expected": [
+          9841.65283203125,
+          10180.68798828125,
+          11654.83984375,
+          25580.537109375
+        ],
+        "recomposed": [
+          9841.65234375,
+          10180.6884765625,
+          11654.83984375,
+          25580.5390625
+        ],
+        "linearityMaxRelative": 4.9613744594892614e-8,
+        "recompositionMaxRelative": 9.592303135963703e-8,
+        "nonfinite": false
+      }
+    ],
+    "invalidation": {
+      "invalidated": true,
+      "readyAfter": true,
+      "revisionBefore": 1,
+      "revisionAfter": 4,
+      "advances": 1,
+      "scope": "Native view epoch invalidation;hardware context loss not forced"
+    },
+    "glError": 0
+  },
+  "errors": []
+}
