@@ -260,6 +260,37 @@
         "heightDeg": 5
        }
       }
+     },
+     {
+      "sourceId": "disc",
+      "shape": {
+       "kind": "oval",
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 10
+       },
+       "color": "#eef2f6",
+       "angle": 0,
+       "selected": false,
+       "haloScale": 0,
+       "title": {
+        "en": "The \"ghostly white disc\"",
+        "fr": "Le « disque blanc fantomatique »"
+       },
+       "transparency": 1,
+       "brightness": 0.35,
+       "blur": 0.12,
+       "aim": {
+        "azimuthDeg": 290,
+        "altitudeDeg": 10
+       },
+       "angular": {
+        "widthDeg": 7.6,
+        "heightDeg": 7.6
+       }
+      }
      }
     ]
    },
@@ -530,12 +561,41 @@
         "heightDeg": 2.5
        }
       }
+     },
+     {
+      "sourceId": "disc",
+      "shape": {
+       "transparency": 1,
+       "aim": {
+        "azimuthDeg": 290,
+        "altitudeDeg": -8
+       },
+       "angular": {
+        "widthDeg": 65,
+        "heightDeg": 65
+       }
+      }
      }
     ]
    },
    {
     "t": 1920000,
-    "shapes": []
+    "shapes": [
+     {
+      "sourceId": "glow",
+      "shape": {
+       "aim": {
+        "azimuthDeg": 305,
+        "altitudeDeg": 8
+       },
+       "angular": {
+        "widthDeg": 18,
+        "heightDeg": 2.5
+       },
+       "transparency": 1
+      }
+     }
+    ]
    }
   ],
   "order": [

@@ -1,11 +1,12 @@
 /**
- * Builds the Canary Islands case of 22 June 1976, as two ships saw it: the container ship Osaka Bay, 400 km south of La Gomera, whose officers
+ * Builds the Canary Islands case of 22 June 1976, as two ships and a physician of Gran Canaria saw it: the container ship Osaka Bay, 400 km south of La Gomera, whose officers
  * measured it, and the Spanish Navy corvette Atrevida, off Fuerteventura; and the reading of it as two Poseidon C-3 missiles.
  *
  * Sources:
  * - R. Moore (master), "Unidentified phenomenon", The Marine Observer, vol. 47, no. 256, April 1977, pp. 66-68 (Met Office Digital Library and
  *   Archive, MarObs_1977_04): the times (GMT), bearing, altitudes, sketches at 2115, 2120, 2125, 2130 and 2135, the weather, the position.
  * - The commander of the Atrevida, Spanish Air Force file 760622, p. 66, as quoted by Ricardo Campo Pérez (Naukas, 22 June 2016).
+ * - Dr F. J. Padrón León, the same file, pp. 32-36, quoted by Campo and translated on P. Gross's site.
  * - Jonathan McDowell, GCAT launch list: 1976-S207 and S208, Poseidon C3, SSBN-632, Eastern Test Range, 22 June 1976, 2016 and 2017. Campo holds
  *   the hour to be a compilation error, an hour short: every sighting is at 21:13 to 21:30 UTC, when the Sun was right for it. The ship's glow
  *   at 2113 is three minutes before even the corrected hour, so the firing is put where the ship's clock wants it.
@@ -15,7 +16,7 @@
  * least-energy ellipse, flown west. Nothing in it is fitted to the disc's bearing, 290.
  * FITTED: the instant of the firing, the instant the gas is let out and its speed, on the altitudes of the globe from 2115 to 2130.
  *
- * Writes public/demo-data/{observer,interpretation}-canarias-{osaka-bay,atrevida}.json and case-canarias-1976.json.
+ * Writes public/demo-data/{observer,interpretation}-canarias-{osaka-bay,atrevida,padron}.json and case-canarias-1976.json.
  * Run with: node --import tsx scripts/data/cases/canarias-1976/build_canarias.ts
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
@@ -29,6 +30,14 @@ type Text = { en: string, fr: string }
 type Vector = [number, number, number]
 interface ValueSource { document: Text, at?: string, url: string }
 const said = (value: unknown, basis: string, en: string, fr: string, source?: ValueSource) => ({ value, basis, rationale: { en, fr }, ...(source ? { source } : {}) })
+const PADRON: ValueSource = {
+  document: { en: "Dr F. J. Padrón León, Spanish Air Force file 760622, quoted by R. Campo Pérez", fr: "Dr F. J. Padrón León, dossier 760622 de l'armée de l'Air espagnole, cité par R. Campo Pérez" },
+  at: "pp. 32-36", url: "https://naukas.com/2016/06/22/dos-gigantes-rojos-cabalgando-un-misil/"
+}
+const PADRON_EN: ValueSource = {
+  document: { en: "Dr F. J. Padrón León, file 760622, as translated on P. Gross's site", fr: "Dr F. J. Padrón León, dossier 760622, traduit sur le site de P. Gross" },
+  url: "https://ufologie.patrickgross.org/htm/canaries.htm"
+}
 const round = (value: number, digits: number) => Number(value.toFixed(digits))
 
 const MARINE_OBSERVER: ValueSource = {
@@ -129,6 +138,12 @@ const ATREVIDA_START = Date.UTC(1976, 5, 22, 21, 13, 0)
 const ATREVIDA_S = 32 * 60
 const at = (hour: number, minute: number, start = START) => Date.UTC(1976, 5, 22, hour, minute, 0) - start
 
+/** Dr Padrón's: he gives the hour, 22:30 there, and no duration. */
+const GALDAR_START = Date.UTC(1976, 5, 22, 21, 30, 0)
+const GALDAR_S = 240
+/** The last climb of the road into Las Rosas from Gáldar (GC-293, from 183 to 188 m up, westwards): the car as its headlights catch the sphere, then stopped. */
+const LAS_ROSAS = [{ s: 0, lat: 28.111066, lng: -15.680493 }, { s: 12, lat: 28.111093, lng: -15.680773 }, { s: 20, lat: 28.111109, lng: -15.680900 }, { s: 240, lat: 28.111109, lng: -15.680900 }]
+
 /** The firing: see the head of this file. The first motor lights so that its glow is over the horizon at 2113. */
 const SITE = { lat: 27.75, lng: -24.3 }
 const HEADING_DEG = 270
@@ -216,6 +231,23 @@ class CanariasCase {
     return { sourceId, shape: { ...(title ? { kind: "oval", bounds: { x: 0, y: 0, width: 10, height: 10 }, color, angle: 0, selected: false, haloScale: 0, title } : {}), ...look } }
   }
 
+  /**
+   * A source holds its first shape before its first keyframe and its last one after its last: each that comes later than the recording's start is
+   * unseen until the keyframe before, and each that goes is unseen from the first keyframe that leaves it out.
+   */
+  private static appearing<K extends { t: number, shapes: { sourceId: string, shape: Record<string, unknown> }[] }>(keyframes: K[]): K[] {
+    const sources = new Set(keyframes.flatMap(keyframe => keyframe.shapes.map(({ sourceId }) => sourceId)))
+    const bare = (value: unknown) => value && typeof value === "object" && "basis" in value ? (value as unknown as { value: unknown }).value : value
+    for (const sourceId of sources) {
+      const has = (keyframe: K) => keyframe.shapes.find(entry => entry.sourceId === sourceId)
+      const unseen = (shape: Record<string, unknown>) => ({ sourceId, shape: { ...Object.fromEntries(Object.entries(shape).map(([key, value]) => [key, bare(value)])), transparency: 1 } })
+      const first = keyframes.findIndex(has), last = keyframes.findLastIndex(has)
+      if (first > 0) keyframes[first - 1]!.shapes.push(unseen(has(keyframes[first]!)!.shape))
+      if (last < keyframes.length - 1) keyframes[last + 1]!.shapes.push(unseen(has(keyframes[last]!)!.shape))
+    }
+    return keyframes
+  }
+
   osakaBay() {
     const sketch = (en: string, fr: string) => ({ basis: "derived", rationale: { en, fr }, source: MARINE_OBSERVER })
     const stated = (value: unknown, en: string, fr: string) => said(value, "stated", en, fr, MARINE_OBSERVER)
@@ -274,7 +306,7 @@ class CanariasCase {
         precipitationType: "none", precipitationIntensity: 0, storm: false
       } }] },
       observerTrack: CanariasCase.observerTrack(OSAKA_BAY, OSAKA_S, passes, { headingDeg: 293, pitchDeg: 9, fovDeg: 60 }),
-      timeline: { keyframes, order: ["disc", "glow"], groups: [] },
+      timeline: { keyframes: CanariasCase.appearing(keyframes), order: ["disc", "glow"], groups: [] },
       soundTrack: { keyframes: [] },
       decor: CanariasCase.hull(OSAKA_BAY, OSAKA_S, "ufoathome-ship-container", { en: "The container ship Osaka Bay", fr: "Le porte-conteneurs Osaka Bay" }, {
         en: "289.5 m by 32.3 m, as the five ships of her class (P&O Nedlloyd's fleet list); her masthead's height assumed",
@@ -334,12 +366,140 @@ class CanariasCase {
         lowerCloudCover: 0, highCloudCover: 0, cloudDarkness: 0, precipitationType: "none", precipitationIntensity: 0, storm: false, windDirectionDeg: 200, windSpeed: 6
       } }] },
       observerTrack: CanariasCase.observerTrack(ATREVIDA, ATREVIDA_S, T(0) / 1000, { headingDeg: 272, pitchDeg: 10, fovDeg: 60 }),
-      timeline: { keyframes, order: ["focus", "small", "halo"], groups: [] },
+      timeline: { keyframes: CanariasCase.appearing(keyframes), order: ["focus", "small", "halo"], groups: [] },
       soundTrack: { keyframes: [] },
       decor: CanariasCase.hull(ATREVIDA, ATREVIDA_S, "ufoathome-ship-corvette", { en: "The corvette Atrevida", fr: "La corvette Atrevida" }, {
         en: "75.5 m by 10.2 m (Hispanopedia, Navypedia); her masthead's height assumed",
         fr: "75,5 m sur 10,2 m (Hispanopedia, Navypedia) ; la hauteur de son mât est supposée"
       })
+    }
+  }
+
+  /**
+   * Dr Padrón's sphere, in angles. He gives metres and no distance: Campo, after Borraz, has it 15 to 20 m away. He also gives a radius of some
+   * 30 m before it grows, and "a 20-story house" after, which is that same size: 30 m is taken as its width at first, as Campo does, close to
+   * the 20 by 25 m of the taxi driver.
+   */
+  padron() {
+    const oval = CanariasCase.oval
+    const polygon = (sourceId: string, title: Text, color: string, points: [number, number][], look: Record<string, unknown>) =>
+      ({ sourceId, shape: { kind: "polygon", points: points.map(([x, y]) => ({ x, y })), bounds: { x: 0, y: 0, width: Math.max(...points.map(([x]) => x)), height: Math.max(...points.map(([, y]) => y)) }, color, angle: 0, selected: false, haloScale: 0, title, ...look } })
+    const quoted = (value: unknown, es: string, fr: string) => said(value, "stated", `"${es}"`, `« ${fr} »`, PADRON)
+    const AZIMUTH = 272, DISTANCE_M = 32.5, EYE_M = 1.2
+    // What a thing `widthM` by `heightM`, its middle `upM` over the ground and `acrossM` to the right of the sphere's, looks like from the car.
+    const seen = (widthM: number, heightM: number, upM: number, acrossM = 0, awayM = DISTANCE_M) => {
+      const slant = Math.hypot(awayM, upM - EYE_M)
+      const angle = (sizeM: number) => round(2 * Math.atan(sizeM / 2 / slant) / DEG, 2)
+      return { aim: { azimuthDeg: round(AZIMUTH + Math.atan(acrossM / awayM) / DEG, 2), altitudeDeg: round(Math.atan((upM - EYE_M) / awayM) / DEG, 2) }, angular: { widthDeg: angle(widthM), heightDeg: angle(heightM) } }
+    }
+    // A ball is seen by its tangents, wider than its diameter at that distance.
+    const ball = (radiusM: number, upM: number, awayM = DISTANCE_M) => {
+      const slant = Math.hypot(awayM, upM - EYE_M), widthDeg = round(2 * Math.asin(Math.min(0.99, radiusM / slant)) / DEG, 1)
+      return { aim: seen(1, 1, upM, 0, awayM).aim, angular: { widthDeg, heightDeg: widthDeg } }
+    }
+    const sizeWhy = {
+      en: "\"su radio era como de 30m\", then \"huge like a 20-story house\", which is the same size: 30 m is taken as its width before it grew, as Campo does, near the 25 by 20 m of the taxi driver. He gives no distance: 15 to 20 m to its nearest side, as Campo puts it",
+      fr: "« son rayon était d'environ 30 m », puis « énorme comme une maison de 20 étages », ce qui est la même taille : 30 m est pris pour sa largeur avant qu'elle grossisse, comme le fait Campo, près des 25 m sur 20 du chauffeur. Il ne donne pas de distance : de 15 à 20 m jusqu'à son bord le plus proche, comme l'écrit Campo"
+    }
+    const aimWhy = {
+      en: "no direction is given for the first sight; the file's sketch (p. 89) puts the great sphere towards Tenerife, to the left of the Teide, which bears 281 from here",
+      fr: "aucune direction n'est donnée pour la première vue ; le croquis du dossier (p. 89) met la grande sphère vers Tenerife, à gauche du Teide, qui est au 281 d'ici"
+    }
+    const measured = (look: { aim: unknown, angular: unknown }) => ({
+      aim: { value: look.aim, basis: "derived", rationale: aimWhy, source: PADRON }, angular: { value: look.angular, basis: "derived", rationale: sizeWhy, source: PADRON }
+    })
+    const sphere = { en: "The transparent sphere, electric blue", fr: "La sphère transparente, bleu électrique" }
+    // Facing right, in profile: head with its headgear, chest, arm forward, legs.
+    const PROFILE: [number, number][] = [[3, 0], [6, 0], [7.4, 1], [7.2, 2.6], [6, 3.2], [7.6, 4.6], [9.8, 6.8], [9.2, 7.6], [7.2, 6.4], [7, 10], [7.2, 15], [7, 19], [9, 20], [3.4, 20], [3.8, 15], [3, 10], [2.4, 6], [3.2, 3.6], [2.4, 1.4]].map(([x, y]) => [x! - 2.4, y!])
+    const mirrored = PROFILE.map(([x, y]): [number, number] => [7.4 - x, y])
+    const console: [number, number][] = [[1, 0], [9, 0], [10, 3], [8.6, 4], [8.6, 10], [1.4, 10], [1.4, 4], [0, 3]]
+    const PLATFORM_M = 10
+    const inside = (awayM = DISTANCE_M) => [
+      ...([-5, 0, 5] as const).map((acrossM, index) => polygon(`console-${index + 1}`, { en: `Console ${index + 1} of three`, fr: `Console ${index + 1} sur trois` }, "#8d949b", console,
+        { brightness: 0.35, transparency: 0, blur: 0.05, ...seen(2.2, 1.6, PLATFORM_M + 0.9, acrossM, awayM) })),
+      polygon("figure-left", { en: "Figure in red, on the left, in profile", fr: "Personnage en rouge, à gauche, de profil" }, "#c8101c", PROFILE, { brightness: 0.45, transparency: 0, blur: 0.03, ...seen(1.1, 2.75, PLATFORM_M + 1.5, -2.6, awayM) }),
+      polygon("figure-right", { en: "Figure in red, on the right, in profile", fr: "Personnage en rouge, à droite, de profil" }, "#c8101c", mirrored, { brightness: 0.45, transparency: 0, blur: 0.03, ...seen(1.1, 2.75, PLATFORM_M + 1.5, 2.6, awayM) })
+    ]
+    const platform = (look: Record<string, unknown> = {}) => oval("platform", { en: "The aluminium-coloured platform", fr: "La plate-forme couleur aluminium" }, "#b4bac0", { brightness: 0.35, transparency: 0.1, blur: 0.05, ...seen(28, 1.2, PLATFORM_M), ...look })
+    const tube = (look: Record<string, unknown> = {}) => oval("tube", { en: "The semi-transparent central tube", fr: "Le tube central semi-transparent" }, "#9cc4e8", { brightness: 0.3, transparency: 0.75, blur: 0.1, ...seen(1.6, 14, PLATFORM_M + 8), ...look })
+    const smoke = (look: Record<string, unknown>) => oval("smoke", { en: "The bluish smoke, spreading along the inside of the sphere", fr: "La fumée bleutée, qui gagne le pourtour intérieur de la sphère" }, "#7fb0e6", { brightness: 0.35, blur: 0.7, ...look })
+    const body = (look: Record<string, unknown>) => oval("sphere", sphere, "#2f7dff", { brightness: 0.35, transparency: 0.85, blur: 0.04, haloScale: 0, ...look })
+    const ORDER = ["sphere", "smoke", "blue-halo", "white-halo", "red", "spindle", "tube", "platform", "console-1", "console-2", "console-3", "figure-left", "figure-right"]
+    /** East and north, m, of where the recording starts. */
+    const way = (point: { lat: number, lng: number }) => ({
+      eastM: round((point.lng - LAS_ROSAS[0]!.lng) * 111320 * Math.cos(LAS_ROSAS[0]!.lat * DEG), 2), northM: round((point.lat - LAS_ROSAS[0]!.lat) * 111320, 2)
+    })
+    const gone = { transparency: 1, brightness: 0 }
+    const S = (s: number) => s * 1000
+    const [first, grown] = [ball(15, 15.5), ball(30, 31)]
+    const high = ball(30, 150, 160), away = ball(30, 420, 2400)
+    const [spindle, white, blue] = [
+      (look: Record<string, unknown>) => oval("spindle", { en: "The bluish spindle", fr: "Le fuseau bleuté" }, "#8ab6f2", { brightness: 0.8, transparency: 0, blur: 0.25, ...look }),
+      (look: Record<string, unknown>) => oval("white-halo", { en: "The brilliant white halo", fr: "Le halo blanc brillant" }, "#f2f5fb", { brightness: 0.35, transparency: 0.82, blur: 0.5, ...look }),
+      (look: Record<string, unknown>) => oval("blue-halo", { en: "The second halo, brilliant blue", fr: "Le second halo, bleu très brillant" }, "#5c93ff", { brightness: 0.4, transparency: 0.82, blur: 0.5, ...look })
+    ]
+    const red = (look: Record<string, unknown>) => oval("red", { en: "The red underneath", fr: "Le rouge en dessous" }, "#e2482e", { brightness: 0.7, transparency: 0, blur: 0.3, ...look })
+    const at = (altitudeDeg: number, widthDeg: number, heightDeg = widthDeg) => ({ aim: { azimuthDeg: 281, altitudeDeg }, angular: { widthDeg, heightDeg } })
+    const keyframes = [
+      ...[[0, 72.5], [12, 45], [20, DISTANCE_M]].map(([s, awayM]) => ({ t: S(s), shapes: [
+        body(s === 0 ? measured(ball(15, 15.5, awayM)) : ball(15, 15.5, awayM)), platform(seen(28, 1.2, PLATFORM_M, 0, awayM)), tube(seen(1.6, 14, PLATFORM_M + 8, 0, awayM)), ...inside(awayM)
+      ] })),
+      { t: S(30), shapes: [body(first), platform(), tube(), smoke({ ...seen(1.6, 1.6, PLATFORM_M + 15), transparency: 0.9 }), ...inside()] },
+      { t: S(50), shapes: [body(first), platform(), tube(), smoke({ ...first, transparency: 0.9 }), ...inside()] },
+      { t: S(80), shapes: [body({ ...grown }), platform(), tube(), smoke({ ...grown, transparency: 0.9 }), ...inside()] },
+      { t: S(125), shapes: [body(high), platform({ ...seen(28, 1.2, 145, 0, 160) }), tube({ ...seen(1.6, 14, 153, 0, 160) }), smoke({ ...high, transparency: 0.9 }),
+        ...inside().map((entry, index) => ({ ...entry, shape: { ...entry.shape, ...(index < 3 ? seen(2.2, 1.6, 146, [-5, 0, 5][index], 160) : seen(1.1, 2.75, 146.5, index === 3 ? -2.6 : 2.6, 160)) } }))] },
+      { t: S(160), shapes: [body({ ...away, aim: { azimuthDeg: 281, altitudeDeg: 14 }, transparency: 0.5 })] },
+      { t: S(166), shapes: [body({ ...at(12, 1.2), ...gone }), spindle(at(12, 1, 3)), red(at(10.2, 0.8, 1)), white({ ...at(12, 2), transparency: 0.95 })] },
+      { t: S(185), shapes: [spindle(at(11, 1, 3)), red(at(9.2, 0.8, 1)), white(at(11, 7)), blue({ ...at(11, 7), transparency: 0.95 })] },
+      { t: S(215), shapes: [spindle(at(9, 0.4, 1.2)), red(at(8.4, 0.3, 0.4)), white(at(9, 9)), blue(at(9, 14))] },
+      { t: S(235), shapes: [spindle({ ...at(8, 0.2, 0.6), ...gone }), red({ ...at(7.7, 0.2, 0.2), ...gone }), white({ ...at(8, 10), ...gone }), blue({ ...at(8, 16), ...gone })] }
+    ]
+    return {
+      version: 5, id: "1976-06-22-Padron",
+      time: quoted(CanariasCase.local(GALDAR_START, 1), "eran las 22:30 horas", "il était 22 h 30"),
+      utcOffsetHours: said(1, "stated", "local time, as in the same file: \"21:27Z (22:27 hora local)\"", "heure locale, comme dans le même dossier : « 21:27Z (22:27 heure locale) »", FILE_760622),
+      durationSeconds: said(GALDAR_S, "assumed", "no duration is given for any part of his account: the pace of the scenes is supposed", "aucune durée n'est donnée pour aucune partie de son récit : le rythme des scènes est supposé"),
+      place: { value: { name: "Las Rosas, Gáldar, Gran Canaria", locations: [{ lat: LAS_ROSAS.at(-1)!.lat, lng: LAS_ROSAS.at(-1)!.lng }] }, basis: "derived",
+        rationale: { en: "Las Rosas, Gáldar, \"al remontar el último repecho fuerte del camino\": the road into the hamlet; the house is not located", fr: "Las Rosas, Gáldar, « en gravissant la dernière forte côte du chemin » : la route qui entre dans le hameau ; la maison n'est pas située" }, source: PADRON },
+      observer: { id: "PadronLeonFranciscoJulio", title: { en: "Dr Francisco Julio Padrón León, physician", fr: "Dr Francisco Julio Padrón León, médecin" } },
+      description: {
+        en: "Called to a sick woman in Las Rosas, the physician of Guía rides in a taxi with the driver and one of her sons. On the last steep climb the headlights catch a slightly luminous sphere, still and very close to the ground, so transparent that the stars show through, of a faint electric blue. In its lower third he sees an aluminium-coloured platform, three large consoles and two huge figures, 2.5 to 3 m tall, all in red, facing each other, always in profile. The driver sees it too. As the car reaches the house a bluish smoke comes out of a central tube and spreads inside the sphere, which grows as huge as a 20-storey house, the platform and the figures keeping their size, and rises slowly with, it seems to him, a very faint whistling. High up, it moves slowly towards Tenerife, then at enormous speed, dissolves into a bluish spindle with red underneath, a white halo then a blue one, and is gone.",
+        fr: "Appelé auprès d'une malade à Las Rosas, le médecin de Guía est dans un taxi avec le chauffeur et l'un des fils de celle-ci. Dans la dernière forte côte, les phares éclairent une sphère un peu lumineuse, immobile et très près du sol, si transparente que les étoiles se voient au travers, d'un bleu électrique ténu. Dans son tiers inférieur, il voit une plate-forme couleur aluminium, trois grandes consoles et deux personnages énormes, de 2,50 à 3 m, tout en rouge, face à face, toujours de profil. Le chauffeur la voit aussi. Quand la voiture atteint la maison, une fumée bleutée sort d'un tube central et se répand dans la sphère, qui grossit jusqu'à la taille d'une maison de 20 étages, la plate-forme et les personnages gardant la leur, et s'élève lentement avec, lui semble-t-il, un sifflement très ténu. Une fois haute, elle va lentement vers Tenerife, puis à une vitesse énorme, se dissout en un fuseau bleuté, rouge en dessous, avec un halo blanc puis un bleu, et disparaît."
+      },
+      tags: ["entities", "taxi", "sphere", "missile", "twilight phenomenon"],
+      sources: [
+        { title: "Dos gigantes rojos cabalgando un misil", url: PADRON.url, publication: { publisher: "Naukas", time: "2016-06-22" } },
+        { title: "Canary Islands, June 22, 1976", url: PADRON_EN.url, publication: { publisher: "Patrick Gross" } }
+      ],
+      instrument: "eye", summaryTime: 40,
+      weatherTrack: { keyframes: [{ t: 0, weather: {
+        cloudCover: quoted(0, "a través de ella se podía ver las estrellas del cielo", "à travers elle on pouvait voir les étoiles du ciel"),
+        lowerCloudCover: 0, highCloudCover: 0, cloudDarkness: 0, precipitationType: "none", precipitationIntensity: 0, storm: false, windDirectionDeg: 20, windSpeed: 4
+      } }] },
+      // In the car up the climb, then out beside it ("the doctor got out of the car", the driver told El Eco de Canarias), his eyes on the sphere.
+      observerTrack: { keyframes: [
+        ...LAS_ROSAS.slice(0, 3).map(({ s, lat, lng }) => ({ t: S(s), pose: { lat, lng, elevationM: 0, headingDeg: AZIMUTH, pitchDeg: 9, fovDeg: 75 } })),
+        ...([[23, 1.7, AZIMUTH, 16], [30, 2.6, AZIMUTH, 20], [55, 2.6, AZIMUTH, 20], [80, 2.6, AZIMUTH, 27], [125, 2.6, AZIMUTH, 38], [160, 2.6, 281, 14], [240, 2.6, 281, 10]] as const).map(([s, northM, headingDeg, pitchDeg]) => ({
+          t: S(s), pose: { lat: round(LAS_ROSAS.at(-1)!.lat + northM / 111320, 6), lng: LAS_ROSAS.at(-1)!.lng, elevationM: 0, headingDeg, pitchDeg, fovDeg: 75 }
+        }))
+      ] },
+      timeline: { keyframes: CanariasCase.appearing(keyframes), order: ORDER, groups: [] },
+      soundTrack: { keyframes: [
+        { t: 0, sound: { kind: "none", volume: 0, pitchHz: 0 } },
+        { t: S(85), sound: { kind: "whistle", volume: 0.12, pitchHz: 2000 } },
+        { t: S(125), sound: { kind: "none", volume: 0, pitchHz: 0 } }
+      ] },
+      decor: [{
+        id: "taxi", kind: "vehicle", title: { en: "The taxi (its make is not given)", fr: "Le taxi (sa marque n'est pas donnée)" }, ...way(LAS_ROSAS[0]!), headingDeg: AZIMUTH, lit: false,
+        track: LAS_ROSAS.map(point => ({ t: S(point.s), ...way(point), headingDeg: AZIMUTH })),
+        occludesSourceIds: ORDER,
+        sizeM: said({ widthM: 1.8, lengthM: 4.6, heightM: 1.45 }, "assumed", "a saloon of the time; no source gives the car", "une berline de l'époque ; aucune source ne donne la voiture"),
+        observerFacing: "front", observerKeyframes: [{ t: 0, side: "front-right", facing: "front" }, { t: S(23) }], engine: { kind: "car", noise: 1 }, headlights: "auto",
+        // ASSUMED: put out once the car has stopped. On, what they light in the air is in front of what he looks at.
+        headlightKeyframes: [{ t: 0, mode: "auto" }, { t: S(23), mode: "off" }],
+        windows: { front: 10, "front-left": 10, "front-right": 10, "behind-left": 10, "behind-right": 10 }
+      }]
     }
   }
 
@@ -377,26 +537,31 @@ class CanariasCase {
   }
 
   build(): void {
-    const osaka = this.osakaBay(), atrevida = this.atrevida()
+    const osaka = this.osakaBay(), atrevida = this.atrevida(), padron = this.padron()
     CanariasCase.write("observer-canarias-osaka-bay", osaka)
     CanariasCase.write("observer-canarias-atrevida", atrevida)
     CanariasCase.write("interpretation-canarias-osaka-bay-poseidon", CanariasCase.reading(osaka, START, OSAKA_S))
     CanariasCase.write("interpretation-canarias-atrevida-poseidon", CanariasCase.reading(atrevida, ATREVIDA_START, ATREVIDA_S))
+    CanariasCase.write("observer-canarias-padron", padron)
+    // Without his sphere, its whistling goes too.
+    CanariasCase.write("interpretation-canarias-padron-poseidon", { ...CanariasCase.reading(padron, GALDAR_START, GALDAR_S), soundTrack: { keyframes: [] } })
     const poseidon = { en: "Two Poseidon C-3 missiles fired from a submarine 800 to 1,000 km to the west, their gas still in the Sun", fr: "Deux missiles Poseidon C-3 tirés d'un sous-marin de 800 à 1 000 km à l'ouest, leurs gaz encore au soleil",
       es: "Dos misiles Poseidon C-3 lanzados desde un submarino entre 800 y 1.000 km al oeste, su gas todavía al sol", it: "Due missili Poseidon C-3 lanciati da un sottomarino da 800 a 1.000 km a ovest, il loro gas ancora al sole" }
     CanariasCase.write("case-canarias-1976", {
       id: "Canarias1976", title: "Canarias", time: "1976-06-22 21:13",
       summary: {
-        en: "Evening of 22 June 1976. A light rises in the west and swells into a huge transparent globe, seen from all the Canary Islands and from two ships: the Osaka Bay, 400 km to the south, whose officers take its bearing and altitude every five minutes, and the corvette Atrevida, whose commander judges it near. Two Poseidon missiles were being tested that evening.",
-        fr: "Soir du 22 juin 1976. Une lumière monte à l'ouest et enfle en un immense globe transparent, vu de toutes les Canaries et de deux navires : l'Osaka Bay, à 400 km au sud, dont les officiers relèvent la direction et la hauteur toutes les cinq minutes, et la corvette Atrevida, dont le commandant le juge proche. Deux missiles Poseidon étaient essayés ce soir-là.",
-        es: "Atardecer del 22 de junio de 1976. Una luz sube por el oeste y crece hasta ser un inmenso globo transparente, visto desde todas las Canarias y desde dos barcos: el Osaka Bay, 400 km al sur, cuyos oficiales miden su dirección y su altura cada cinco minutos, y la corbeta Atrevida, cuyo comandante lo cree cercano. Aquella noche se ensayaban dos misiles Poseidon.",
-        it: "Sera del 22 giugno 1976. Una luce sale a ovest e cresce fino a diventare un immenso globo trasparente, visto da tutte le Canarie e da due navi: la Osaka Bay, 400 km a sud, i cui ufficiali ne rilevano direzione e altezza ogni cinque minuti, e la corvetta Atrevida, il cui comandante lo giudica vicino. Quella sera si provavano due missili Poseidon."
+        en: "Evening of 22 June 1976. A light rises in the west and swells into a huge transparent globe, seen from all the Canary Islands and from two ships: the Osaka Bay, 400 km to the south, whose officers take its bearing and altitude every five minutes, and the corvette Atrevida, whose commander judges it near. In Gáldar, a physician in a taxi describes a sphere close to the ground, with two tall figures in red. Two Poseidon missiles were being tested that evening.",
+        fr: "Soir du 22 juin 1976. Une lumière monte à l'ouest et enfle en un immense globe transparent, vu de toutes les Canaries et de deux navires : l'Osaka Bay, à 400 km au sud, dont les officiers relèvent la direction et la hauteur toutes les cinq minutes, et la corvette Atrevida, dont le commandant le juge proche. À Gáldar, un médecin en taxi décrit une sphère au ras du sol, avec deux grands personnages en rouge. Deux missiles Poseidon étaient essayés ce soir-là.",
+        es: "Atardecer del 22 de junio de 1976. Una luz sube por el oeste y crece hasta ser un inmenso globo transparente, visto desde todas las Canarias y desde dos barcos: el Osaka Bay, 400 km al sur, cuyos oficiales miden su dirección y su altura cada cinco minutos, y la corbeta Atrevida, cuyo comandante lo cree cercano. En Gáldar, un médico que va en taxi describe una esfera a ras del suelo, con dos grandes figuras vestidas de rojo. Aquella noche se ensayaban dos misiles Poseidon.",
+        it: "Sera del 22 giugno 1976. Una luce sale a ovest e cresce fino a diventare un immenso globo trasparente, visto da tutte le Canarie e da due navi: la Osaka Bay, 400 km a sud, i cui ufficiali ne rilevano direzione e altezza ogni cinque minuti, e la corvetta Atrevida, il cui comandante lo giudica vicino. A Gáldar, un medico in taxi descrive una sfera a filo del suolo, con due grandi figure in rosso. Quella sera si provavano due missili Poseidon."
       },
       events: [
         { type: "event", eventType: "sighting", id: "osaka-bay", time: "1976-06-22 21:13", title: osaka.observer.title, url: "observer-canarias-osaka-bay.json" },
         { type: "event", eventType: "sighting", interpretationOf: "osaka-bay", title: poseidon, url: "interpretation-canarias-osaka-bay-poseidon.json" },
         { type: "event", eventType: "sighting", id: "atrevida", time: "1976-06-22 21:27", title: atrevida.observer.title, url: "observer-canarias-atrevida.json" },
-        { type: "event", eventType: "sighting", interpretationOf: "atrevida", title: poseidon, url: "interpretation-canarias-atrevida-poseidon.json" }
+        { type: "event", eventType: "sighting", interpretationOf: "atrevida", title: poseidon, url: "interpretation-canarias-atrevida-poseidon.json" },
+        { type: "event", eventType: "sighting", id: "padron", time: "1976-06-22 21:30", title: padron.observer.title, url: "observer-canarias-padron.json" },
+        { type: "event", eventType: "sighting", interpretationOf: "padron", title: poseidon, url: "interpretation-canarias-padron-poseidon.json" }
       ]
     })
   }

@@ -17,6 +17,7 @@ import type { CloudRendering } from "./LayeredCloudSystem.js"
 import {
   AdditiveBlending,
   BoxGeometry,
+  FrontSide,
   DoubleSide,
   CustomBlending,
   ZeroFactor,
@@ -7800,7 +7801,7 @@ export class SceneRenderer {
       // "crop"), and decorDistancesAt leaves it out of every crossing for the same reason: a row
       // that hid the feet of Masse's craft would be the generator deciding what he saw.
       const occludes = object.kind !== "crop" && !group.userData.underPlaceMesh && this.mayHide(group, camera, frustum, furthestM)
-      SceneRenderer.markDecorDepth(group, occludes)
+      SceneRenderer.markDecorDepth(group, occludes, this.occluderEye.setFromMatrixPosition(camera.matrixWorld))
       if (occludes) occluders++
     }
     // The place mesh hides a phenomenon behind its trees and roofs as the decor does (see setPlaceMesh).
@@ -7915,15 +7916,27 @@ export class SceneRenderer {
     return material.depthWrite !== false && material.blending !== AdditiveBlending
   }
 
+  private static readonly eyeInShell = new Vector3()
+
+  /** Whether a mesh is a box, its faces drawn from outside only, that the eye is inside of. */
+  static isShellRound(mesh: Mesh, eye: Vector3): boolean {
+    if (!(mesh.geometry instanceof BoxGeometry) || Array.isArray(mesh.material) || mesh.material.side !== FrontSide) return false
+    if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox()
+    return mesh.geometry.boundingBox!.containsPoint(mesh.worldToLocal(SceneRenderer.eyeInShell.copy(eye)))
+  }
+
   /** Puts a decor object's SOLID parts on the layer the phenomena are depth-tested against — its
    * body, its walls, its window panes, a real model's hull — and keeps its light off it: a lamp's
    * glow is drawn without depth and added, and a glow that hid a phenomenon would be the one thing
    * about a lamp that is not solid. Re-walked every frame rather than once, because a real model
-   * arrives asynchronously under a group that was built before it (see DecorSystem.applyModel). */
-  private static markDecorDepth(group: Object3D, occludes: boolean): void {
+   * arrives asynchronously under a group that was built before it (see DecorSystem.applyModel).
+   * A closed box round the eye is left off too: the picture shows none of it, its faces being turned
+   * outwards, and the depth, which has no sides, had the shell of a plain car hide everything from
+   * whoever sits in it. What they do see, the cabin with its windows, is drawn beside it. */
+  private static markDecorDepth(group: Object3D, occludes: boolean, eye: Vector3): void {
     group.traverse(object => {
       if (!(object instanceof Mesh)) return
-      const solid = occludes && SceneRenderer.isSolidSurface(object)
+      const solid = occludes && SceneRenderer.isSolidSurface(object) && !SceneRenderer.isShellRound(object, eye)
       if (solid) object.layers.enable(DECOR_DEPTH_LAYER)
       else object.layers.disable(DECOR_DEPTH_LAYER)
     })
