@@ -38,6 +38,10 @@ const PADRON_EN: ValueSource = {
   document: { en: "Dr F. J. Padrón León, file 760622, as translated on P. Gross's site", fr: "Dr F. J. Padrón León, dossier 760622, traduit sur le site de P. Gross" },
   url: "https://ufologie.patrickgross.org/htm/canaries.htm"
 }
+const LA_TARDE: ValueSource = {
+  document: { en: "La Tarde, 23 June 1976, quoted by R. Campo Pérez", fr: "La Tarde, 23 juin 1976, cité par R. Campo Pérez" },
+  url: "https://naukas.com/2016/06/22/dos-gigantes-rojos-cabalgando-un-misil/"
+}
 const round = (value: number, digits: number) => Number(value.toFixed(digits))
 
 const MARINE_OBSERVER: ValueSource = {
@@ -141,6 +145,8 @@ const at = (hour: number, minute: number, start = START) => Date.UTC(1976, 5, 22
 /** Dr Padrón's: he gives the hour, 22:30 there, and no duration. */
 const GALDAR_START = Date.UTC(1976, 5, 22, 21, 30, 0)
 const GALDAR_S = 240
+/** The scenario of a rounded hour: 22:20 there, when La Tarde has the ferry Villa de Agaete see it. */
+const GALDAR_ROUNDED_START = Date.UTC(1976, 5, 22, 21, 20, 0)
 /** The last climb of the road into Las Rosas from Gáldar (GC-293, from 183 to 188 m up, westwards): the car as its headlights catch the sphere, then stopped. */
 const LAS_ROSAS = [{ s: 0, lat: 28.111066, lng: -15.680493 }, { s: 12, lat: 28.111093, lng: -15.680773 }, { s: 20, lat: 28.111109, lng: -15.680900 }, { s: 240, lat: 28.111109, lng: -15.680900 }]
 
@@ -514,7 +520,7 @@ class CanariasCase {
 
   /** The surroundings taken once beside a ship's account, which its reading shares: whichever of the annexes are there. */
   private static snapshots(name: string): Record<string, unknown> {
-    const account = name.replace("interpretation", "observer").replace("-poseidon", "")
+    const account = name.replace("interpretation", "observer").replace(/-poseidon.*$/, "")
     const imagery = "Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community"
     const groups: [string, string, string][] = [
       ["relief", "zip", "© AWS Open Data (SRTM, ETOPO1)"], ["imagery", "zip", imagery], ["map", "zip", imagery],
@@ -545,6 +551,14 @@ class CanariasCase {
     CanariasCase.write("observer-canarias-padron", padron)
     // Without his sphere, its whistling goes too.
     CanariasCase.write("interpretation-canarias-padron-poseidon", { ...CanariasCase.reading(padron, GALDAR_START, GALDAR_S), soundTrack: { keyframes: [] } })
+    CanariasCase.write("interpretation-canarias-padron-poseidon-2220", {
+      ...CanariasCase.reading(padron, GALDAR_ROUNDED_START, GALDAR_S), id: `${padron.id}-poseidon-2220`, soundTrack: { keyframes: [] },
+      time: said(CanariasCase.local(GALDAR_ROUNDED_START, 1), "assumed",
+        "a scenario, not what he said: he says 22:30, taken here as a rounded hour. La Tarde has the same phenomenon seen at 22:14 from Los Llanos de Aridane and at 22:20 from the ferry Villa de Agaete",
+        "un scénario, pas ce qu'il a dit : il dit 22 h 30, pris ici pour une heure arrondie. La Tarde fait voir le même phénomène à 22 h 14 de Los Llanos de Aridane et à 22 h 20 du ferry Villa de Agaete", LA_TARDE)
+    })
+    const scenario = { en: "Scenario: the same two missiles, if it was 22:20 and not 22:30", fr: "Scénario : les deux mêmes missiles, s'il était 22 h 20 et non 22 h 30",
+      es: "Escenario: los dos mismos misiles, si eran las 22:20 y no las 22:30", it: "Scenario: gli stessi due missili, se erano le 22:20 e non le 22:30" }
     const poseidon = { en: "Two Poseidon C-3 missiles fired from a submarine 800 to 1,000 km to the west, their gas still in the Sun", fr: "Deux missiles Poseidon C-3 tirés d'un sous-marin de 800 à 1 000 km à l'ouest, leurs gaz encore au soleil",
       es: "Dos misiles Poseidon C-3 lanzados desde un submarino entre 800 y 1.000 km al oeste, su gas todavía al sol", it: "Due missili Poseidon C-3 lanciati da un sottomarino da 800 a 1.000 km a ovest, il loro gas ancora al sole" }
     CanariasCase.write("case-canarias-1976", {
@@ -561,7 +575,8 @@ class CanariasCase {
         { type: "event", eventType: "sighting", id: "atrevida", time: "1976-06-22 21:27", title: atrevida.observer.title, url: "observer-canarias-atrevida.json" },
         { type: "event", eventType: "sighting", interpretationOf: "atrevida", title: poseidon, url: "interpretation-canarias-atrevida-poseidon.json" },
         { type: "event", eventType: "sighting", id: "padron", time: "1976-06-22 21:30", title: padron.observer.title, url: "observer-canarias-padron.json" },
-        { type: "event", eventType: "sighting", interpretationOf: "padron", title: poseidon, url: "interpretation-canarias-padron-poseidon.json" }
+        { type: "event", eventType: "sighting", interpretationOf: "padron", title: poseidon, url: "interpretation-canarias-padron-poseidon.json" },
+        { type: "event", eventType: "sighting", interpretationOf: "padron", title: scenario, url: "interpretation-canarias-padron-poseidon-2220.json" }
       ]
     })
   }

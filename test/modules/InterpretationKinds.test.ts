@@ -120,6 +120,10 @@ describe("kinds of interpretation", () => {
     const read = await CaseFile.interpretationOf({ eventType: "sighting", url: "reading.json" } as never, "https://example.org/case.json", async () => recording)
     expect(read.bodies).toEqual([])
     expect(read.skyEvents?.launches?.map(event => event.id)).toEqual(["missile"])
+    expect(read.startsAtMs).toBeUndefined()
+    const dated = { ...recording, time: "1976-06-22T22:20:00", utcOffsetHours: 1, place: { name: "Las Rosas", locations: [{ lat: 28.11, lng: -15.68 }] } }
+    expect((await CaseFile.interpretationOf({ eventType: "sighting", url: "reading.json" } as never, "https://example.org/case.json", async () => dated)).startsAtMs)
+      .toBe(Date.UTC(1976, 5, 22, 21, 20))
     expect((await CaseFile.interpretationOf({ url: "x.json" } as never, "https://example.org/case.json", async () => ({ version: 5, timeline: { keyframes: [] } }))).skyEvents).toBeUndefined()
   })
 })

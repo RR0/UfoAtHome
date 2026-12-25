@@ -77,6 +77,18 @@
     "it": "Due missili Poseidon C-3 lanciati da un sottomarino da 800 a 1.000 km a ovest, il loro gas ancora al sole"
    },
    "url": "interpretation-canarias-padron-poseidon.json"
+  },
+  {
+   "type": "event",
+   "eventType": "sighting",
+   "interpretationOf": "padron",
+   "title": {
+    "en": "Scenario: the same two missiles, if it was 22:20 and not 22:30",
+    "fr": "Scénario : les deux mêmes missiles, s'il était 22 h 20 et non 22 h 30",
+    "es": "Escenario: los dos mismos misiles, si eran las 22:20 y no las 22:30",
+    "it": "Scenario: gli stessi due missili, se erano le 22:20 e non le 22:30"
+   },
+   "url": "interpretation-canarias-padron-poseidon-2220.json"
   }
  ]
 }

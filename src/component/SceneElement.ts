@@ -2974,7 +2974,9 @@ export class SceneElement extends HTMLElement {
     const lng = pose?.lng ?? DEFAULT_OBSERVER_POSE.lng!
     const stated = sightingTimeToDate(sighting.event.time ?? {}, lng, sighting.event.utcOffsetHours)
     // A variant on show is the sky the observer would have seen it in: later or earlier by its clock offset and date shift.
-    const shiftMs = this.variantOnShow?.skyShiftMs ?? 0
+    // So is a reading that brings events of the sky of its own, at the hour it supposes (see LinkedReading.startsAtMs).
+    const readingStartMs = (this.interpretationAsked as LinkedReading | undefined)?.startsAtMs
+    const shiftMs = this.variantOnShow?.skyShiftMs ?? (stated && readingStartMs !== undefined ? readingStartMs - stated.getTime() : 0)
     const startDate = stated && shiftMs !== 0 ? new Date(stated.getTime() + shiftMs) : stated
     const observer: ObserverGeo = { lat, lng, elevationM: this.altitudeOf(pose) }
     // Every instant, like the decor: a satellite crosses a pixel in a fraction of a frame, and a pose

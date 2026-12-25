@@ -107,6 +107,11 @@ export interface CaseEventJson {
  */
 export interface LinkedReading extends InterpretationJson {
   skyEvents?: SkyEventsJson
+  /**
+   * The instant its recording starts at, UTC, in ms, when it brings events of the sky: they run on its clock, which may not be the account's (a
+   * reading that supposes another hour), and are lit by the Sun of that hour.
+   */
+  startsAtMs?: number
 }
 
 /** Reading a case file for what UFO@home replays of it. */
@@ -250,7 +255,11 @@ export class CaseFile {
     const reading = CaseFile.withModelsFrom({ title: event.title ?? stated.title, bodies: stated.bodies ?? [], smoke: stated.smoke, findings: stated.findings, ...InterpretationKinds.computedPart(stated, InterpretationRegistry.kinds()) }, fileUrl)
     if (!("timeline" in file) || !(file as { skyEvents?: unknown }).skyEvents) return reading
     const { fromSightingJson } = await import("./sightingJson.js")
-    return { ...reading, skyEvents: fromSightingJson(file as unknown as SightingRecordingJson).skyEvents }
+    const { sightingTimeToDate } = await import("../astronomy/CelestialPositions.js")
+    const { skyEvents, event: recorded } = fromSightingJson(file as unknown as SightingRecordingJson)
+    const lng = recorded.place?.[0]?.lng
+    const startsAtMs = recorded.time && lng !== undefined ? sightingTimeToDate(recorded.time, lng, recorded.utcOffsetHours)?.getTime() : undefined
+    return { ...reading, skyEvents, ...(startsAtMs === undefined ? {} : { startsAtMs }) }
   }
 
   /** An interpretation with its bodies' model addresses made absolute against the file that states
