@@ -72,7 +72,7 @@ One or more models for every decor kind, realistic where one has been found:
 
 | Kind | Entries | Source |
 | --- | --- | --- |
-| vehicle | Peugeot Expert van 2012, Pontiac GTO 1965 (realistic, with their cabins) | tonielpro520 (CC BY 4.0), Ddiaz Design (CC BY-NC-SA 4.0) |
+| vehicle | Peugeot Expert van 2012, Pontiac GTO 1965 (realistic, with their cabins), VAZ-2107 | tonielpro520 (CC BY 4.0), Ddiaz Design (CC BY-NC-SA 4.0), Arkady Gribachev (CC BY 4.0) |
 | building | wooden farmhouse with a porch (realistic) | Mehdi Shahsavan (CC BY 4.0) |
 | tree | realistic broadleaf trees, pines and a juniper (see "The trees" below) | Jungle Jim, Jagobo, Nicholas-3D (CC BY 4.0) |
 | shrub | rosemary willow shrubs, two in leaf and two leafless (see "The trees" below) | PlantCatalog (CC BY 4.0) |

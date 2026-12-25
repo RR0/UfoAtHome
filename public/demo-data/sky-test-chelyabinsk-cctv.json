@@ -592,6 +592,7 @@
       },
       "headingDeg": 270,
       "lit": false,
+     "model": {"id": "prephonat-vaz-2107"},
      "localEdit": {"eastM":-14,"northM":-4}
     },
     {
@@ -615,6 +616,7 @@
       },
       "headingDeg": 90,
       "lit": false,
+     "model": {"id": "prephonat-vaz-2107"},
      "localEdit": {"eastM":22,"northM":4}
     },
     {
