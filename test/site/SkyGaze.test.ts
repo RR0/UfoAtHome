@@ -22,4 +22,9 @@ describe("SkyGaze", () => {
     expect(SkyGaze.behind(`<section class="band hero"><h1>FAQ</h1></section>`)).toMatch(/^<section class="band hero"><div class="sky"[\s\S]*<h1>FAQ/)
     expect(SkyGaze.behind("<p>app</p>")).toBe("<p>app</p>")
   })
+
+  it("lets the sky be drawn to every section of the menu, in its order", () => {
+    expect(SkyGaze.SCRIPT).toContain('var sections = ["","play","edit","demos","docs","faq"]')
+    expect(() => new Function(SkyGaze.SCRIPT.replace(/<\/?script>/g, ""))).not.toThrow()
+  })
 })

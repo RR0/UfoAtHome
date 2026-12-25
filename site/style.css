@@ -263,6 +263,12 @@ section.band:is(.hero + *, .hero + dialog + *) { border-top-color: transparent; 
   ::view-transition-group(root) { animation-duration: 0.3s; }
   .turning .sky picture { animation: turn-the-head 1.2s cubic-bezier(0.35, 0, 0.15, 1); }
 }
+/* The sky can be taken hold of, to look towards another section (see SkyGaze); a finger still scrolls the page up and down. */
+@media screen {
+  .hero:has(.sky) { cursor: grab; touch-action: pan-y pinch-zoom; }
+  .hero :is(h1, p) { cursor: auto; }
+  .holding-sky, .holding-sky .hero * { cursor: grabbing; }
+}
 /* Over a sky, the quiet inks are too quiet. */
 .hero { --ink-dim: #26324a; --glow-dim: #5a4006; --sky: #0a3c60; --sky-dim: #0a3c60; padding-bottom: 2.5rem; }
 @media (prefers-color-scheme: dark) {
