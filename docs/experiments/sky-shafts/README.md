@@ -4,11 +4,17 @@
 
 ## Démo du catalogue
 
-[Rayons crépusculaires](../../../public/demo-data/sky-test-crepuscular-rays.json) se trouve dans « Ce que contient le ciel », à `/demos/sky/#crepuscular-rays`. La caméra reste fixe pendant 42 s au-dessus de Royan. Le vent de 8 m/s déplace les trouées d’une couche synthétique de stratocumulus à 2 250 m. Deux passages de lumière traversent le premier plan, notamment vers 10 s et 34 s. Le relief et le décor sont ceux de la démo des halos.
+[Rayons crépusculaires](../../../public/demo-data/sky-test-crepuscular-rays.json) se trouve dans « Ce que contient le ciel », à `/demos/sky/#crepuscular-rays`. Pendant 42 s, le regard suit les rayons des nuages jusqu’aux champs, puis remonte vers les trouées. Seuls l’azimut et l’inclinaison varient. Le point de vue au-dessus de Royan et le champ vertical de 25,2° restent constants. Le vent de 8 m/s déplace les trouées d’une couche synthétique de stratocumulus à 2 250 m. Deux passages de lumière traversent le premier plan, notamment vers 10 s et 34 s. Le relief et le décor sont ceux de la démo des halos.
 
 La démo active [SolarShafts](../../../src/render3d/SolarShafts.ts) par `lightShafts` sur une unique couche d’eau sans masses individuelles. Jusqu’à huit trouées elliptiques sont décrites en mètres dans `openings`, puis déformées par le bruit de la couche. Le ciel, le disque solaire et la carte des ombres au sol partagent le champ de transmission. La carte au sol garde sa projection locale et sa propre résolution. Les objets opaques masquent les rayons, sans correction de la diffusion dans l’air entre ces objets et la caméra. Le calcul du ciel suppose le disque solaire entièrement levé et l’observateur sous la couche. Il est désactivé pendant une éclipse, pour la Lune et sans les capacités WebGL nécessaires.
 
-### Contrôles de la démo
+### Mouvement du regard
+
+Les neuf images clés de la piste d’observation utilisent l’interpolation du lecteur. Le regard descend vers les champs vers 11,5 s et 33,6 s. La vidéo de secours reprend les mêmes 42 s du moteur à 24 images par seconde.
+
+Comparaison sur le même poste dans Chrome, à 1 125 × 844 pixels, ratio 1,5, terrain et rayons actifs. Deux lectures par variante en ordre inversé, sur deux extraits de 2,1 s à partir de 8,4 et 30 s. L’intervalle médian vaut 8,3 ms dans les deux cas. Le 95ᵉ centile passe de 9,2–9,3 ms en plan fixe à 9,2–9,4 ms avec le mouvement, sans intervalle supérieur à 50 ms. Le démarrage local a pris 1,08 à 1,25 s en plan fixe et 1,03 à 1,08 s en mouvement. Ces mesures courtes ne permettent pas de conclure à un gain au démarrage.
+
+### Contrôles du rendu sur la version initiale en plan fixe
 
 Sur le lecteur local dans Chrome avec ANGLE Metal, terrain chargé, cible de 1 125 × 844 pixels, ratio 1,5. Deux passages de 2,1 s par variante, en ordre alterné, avec les mêmes trouées et ombres au sol. Le témoin coupe le calcul supplémentaire dans l’air. Le démarrage inclut le chargement du module et de la scène depuis le serveur de développement. Une image sur trois est chronométrée sur le GPU.
 

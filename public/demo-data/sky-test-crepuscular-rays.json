@@ -134,8 +134,104 @@
           "lat": 45.631536,
           "lng": -0.9868809,
           "elevationM": 14,
-          "headingDeg": 232.6,
-          "pitchDeg": 6.5,
+          "headingDeg": 227.7,
+          "pitchDeg": 7.3,
+          "rollDeg": 0,
+          "fovDeg": 25.2
+        }
+      },
+      {
+        "t": 4900,
+        "pose": {
+          "lat": 45.631536,
+          "lng": -0.9868809,
+          "elevationM": 14,
+          "headingDeg": 229.9,
+          "pitchDeg": 6.45,
+          "rollDeg": 0,
+          "fovDeg": 25.2
+        }
+      },
+      {
+        "t": 11500,
+        "pose": {
+          "lat": 45.631536,
+          "lng": -0.9868809,
+          "elevationM": 14,
+          "headingDeg": 234,
+          "pitchDeg": 3.35,
+          "rollDeg": 0,
+          "fovDeg": 25.2
+        }
+      },
+      {
+        "t": 15300,
+        "pose": {
+          "lat": 45.631536,
+          "lng": -0.9868809,
+          "elevationM": 14,
+          "headingDeg": 236.2,
+          "pitchDeg": 4.1,
+          "rollDeg": 0,
+          "fovDeg": 25.2
+        }
+      },
+      {
+        "t": 22200,
+        "pose": {
+          "lat": 45.631536,
+          "lng": -0.9868809,
+          "elevationM": 14,
+          "headingDeg": 234.1,
+          "pitchDeg": 7.35,
+          "rollDeg": 0,
+          "fovDeg": 25.2
+        }
+      },
+      {
+        "t": 27800,
+        "pose": {
+          "lat": 45.631536,
+          "lng": -0.9868809,
+          "elevationM": 14,
+          "headingDeg": 230.3,
+          "pitchDeg": 6.4,
+          "rollDeg": 0,
+          "fovDeg": 25.2
+        }
+      },
+      {
+        "t": 33600,
+        "pose": {
+          "lat": 45.631536,
+          "lng": -0.9868809,
+          "elevationM": 14,
+          "headingDeg": 232.9,
+          "pitchDeg": 2.7,
+          "rollDeg": 0,
+          "fovDeg": 25.2
+        }
+      },
+      {
+        "t": 37500,
+        "pose": {
+          "lat": 45.631536,
+          "lng": -0.9868809,
+          "elevationM": 14,
+          "headingDeg": 235.6,
+          "pitchDeg": 3.9,
+          "rollDeg": 0,
+          "fovDeg": 25.2
+        }
+      },
+      {
+        "t": 42000,
+        "pose": {
+          "lat": 45.631536,
+          "lng": -0.9868809,
+          "elevationM": 14,
+          "headingDeg": 234.8,
+          "pitchDeg": 7.1,
           "rollDeg": 0,
           "fovDeg": 25.2
         }
@@ -189,7 +285,7 @@
     },
     "roads": {
       "src": "sky-test-halos.roads.json",
-      "playbackSrc": "playback.4535b7c0cd2acc649eda.json",
+      "playbackSrc": "playback.c2ab60e8377be18922f1.json",
       "takenOn": "2026-10-30",
       "attribution": "Roads © IGN, BD TOPO, in France; © OpenStreetMap contributors elsewhere, as drawn today"
     },

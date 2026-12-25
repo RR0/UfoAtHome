@@ -503,10 +503,10 @@ export class DemoCatalogue {
           videoSrc: "/demo-data/sky-test-crepuscular-rays.mp4",
           title: { en: "Crepuscular rays", fr: "Rayons crépusculaires", es: "Rayos crepusculares", it: "Raggi crepuscolari" },
           blurb: {
-            en: "A fixed view over Royan in simulated weather. As the wind carries gaps in the clouds across the Sun, shafts of light sweep through the haze and bright patches cross the fields.",
-            fr: "Dans ce ciel simulé au-dessus de Royan, le vent déplace les trouées entre les nuages. En plan fixe, on voit les rayons traverser la brume et les taches de soleil glisser sur les champs.",
-            es: "En este cielo simulado sobre Royan, el viento desplaza los claros entre las nubes. En un plano fijo se ven los rayos atravesar la bruma y las manchas de sol recorrer los campos.",
-            it: "In questo cielo simulato sopra Royan, il vento sposta i varchi fra le nuvole. A inquadratura fissa si vedono i raggi attraversare la foschia e le chiazze di sole scorrere sui campi."
+            en: "In this simulated sky over Royan, the wind moves gaps in the clouds. Follow the beams down through the haze to the patches of sunlight sweeping across the fields.",
+            fr: "Dans ce ciel simulé au-dessus de Royan, le vent déplace les trouées entre les nuages. Le regard suit les rayons à travers la brume, jusqu’aux taches de soleil qui glissent sur les champs.",
+            es: "En este cielo simulado sobre Royan, el viento desplaza los claros entre las nubes. La mirada sigue los rayos a través de la bruma hasta las manchas de sol que recorren los campos.",
+            it: "In questo cielo simulato sopra Royan, il vento sposta i varchi fra le nuvole. Lo sguardo segue i raggi attraverso la foschia fino alle chiazze di sole che scorrono sui campi."
           }
         },
         {
