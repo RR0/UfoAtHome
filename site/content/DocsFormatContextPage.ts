@@ -158,6 +158,8 @@ ${sections}
       <tr><td><code>seed</code></td><td>Which pattern, out of the endless ones the same numbers can draw. Absent means one derived from the id, which is why the id must not change</td></tr>
       <tr><td><code>windDirectionDeg</code>, <code>windSpeed</code></td><td>This layer's own wind, when it differs from the general one — the high deck usually does. Absent means the general wind</td></tr>
       <tr><td><code>iceCrystalAlignment</code></td><td>For a cirrus only</td></tr>
+      <tr><td><code>lightShafts</code></td><td>Set to <code>true</code> to model sunlight scattering below a single thin water cloud layer without individual clouds. The observer must be below it and the entire Sun above the horizon.</td></tr>
+      <tr><td><code>openings</code></td><td>Up to eight gaps carried by the wind when <code>lightShafts</code> is on. The clouds, beams and sunlit patches on the ground share these gaps. Give the centre in metres east and north of the initial observer (<code>eastM</code>, <code>northM</code>), the bearing clockwise from north in degrees (<code>bearingDeg</code>) and the two radii along and across that direction in metres (<code>radiusM</code>, <code>halfWidthM</code>).</td></tr>
       <tr><td><code>instances</code></td><td>Individual clouds inside this layer — see below</td></tr>
     </table>
     </div>
@@ -333,6 +335,8 @@ ${sections}
       <tr><td><code>seed</code></td><td>Le choix du motif, parmi les innombrables que peuvent dessiner les mêmes valeurs. Absent : un motif dérivé de l'id, c'est pourquoi l'id ne doit pas changer</td></tr>
       <tr><td><code>windDirectionDeg</code>, <code>windSpeed</code></td><td>Le vent propre à cette couche, lorsqu'il diffère du vent général — c'est le cas de la couche haute d'ordinaire. Absent : le vent général</td></tr>
       <tr><td><code>iceCrystalAlignment</code></td><td>Pour un cirrus seulement</td></tr>
+      <tr><td><code>lightShafts</code></td><td>Avec <code>true</code>, le lecteur calcule la diffusion de la lumière solaire sous une unique couche mince de gouttelettes d’eau sans nuages individuels. L’observateur doit se trouver sous la couche et le disque solaire entièrement au-dessus de l’horizon.</td></tr>
+      <tr><td><code>openings</code></td><td>Jusqu’à huit trouées entraînées par le vent quand <code>lightShafts</code> est activé. Elles déterminent à la fois les ouvertures visibles, les rayons et les taches de soleil au sol. Indiquez le centre en mètres à l’est et au nord de la position initiale de l’observateur (<code>eastM</code>, <code>northM</code>), l’orientation en degrés depuis le nord dans le sens horaire (<code>bearingDeg</code>) et les deux rayons en mètres dans cette direction et perpendiculairement à celle-ci (<code>radiusM</code>, <code>halfWidthM</code>).</td></tr>
       <tr><td><code>instances</code></td><td>Les nuages individuels de cette couche — voir plus bas</td></tr>
     </table>
     </div>
@@ -509,6 +513,8 @@ ${sections}
       <tr><td><code>seed</code></td><td>Qué patrón, de entre los infinitos que los mismos números pueden dibujar. Si falta, uno derivado del id, y por eso el id no debe cambiar</td></tr>
       <tr><td><code>windDirectionDeg</code>, <code>windSpeed</code></td><td>El viento propio de esta capa, cuando difiere del general — la capa alta suele hacerlo. Si falta, el viento general</td></tr>
       <tr><td><code>iceCrystalAlignment</code></td><td>Solo para un cirro</td></tr>
+      <tr><td><code>lightShafts</code></td><td>Con <code>true</code> se calcula la dispersión de la luz solar bajo una sola capa fina de gotas de agua sin nubes individuales. El observador debe estar debajo y el disco solar entero sobre el horizonte.</td></tr>
+      <tr><td><code>openings</code></td><td>Hasta ocho claros que mueve el viento con <code>lightShafts</code> activo. Los mismos claros determinan los haces y las manchas de sol en el suelo. Indique el centro en metros al este y al norte de la posición inicial del observador (<code>eastM</code>, <code>northM</code>), la orientación en grados desde el norte en sentido horario (<code>bearingDeg</code>) y los dos radios en metros en esa dirección y en la perpendicular (<code>radiusM</code>, <code>halfWidthM</code>).</td></tr>
       <tr><td><code>instances</code></td><td>Nubes individuales dentro de esta capa — véase más abajo</td></tr>
     </table>
     </div>
@@ -684,6 +690,8 @@ ${sections}
       <tr><td><code>seed</code></td><td>Quale motivo, fra gli infiniti che gli stessi numeri possono disegnare. Se manca, uno ricavato dall'id, ed è per questo che l'id non deve cambiare</td></tr>
       <tr><td><code>windDirectionDeg</code>, <code>windSpeed</code></td><td>Il vento proprio di questo strato, quando differisce da quello generale — di solito è il caso dello strato alto. Se manca, il vento generale</td></tr>
       <tr><td><code>iceCrystalAlignment</code></td><td>Solo per un cirro</td></tr>
+      <tr><td><code>lightShafts</code></td><td>Con <code>true</code> si calcola la diffusione della luce solare sotto un unico strato sottile di gocce d’acqua senza nuvole singole. L’osservatore deve trovarsi sotto lo strato e il disco solare interamente sopra l’orizzonte.</td></tr>
+      <tr><td><code>openings</code></td><td>Fino a otto varchi trasportati dal vento con <code>lightShafts</code> attivo. Gli stessi varchi determinano i fasci e le chiazze di sole al suolo. Indicate il centro in metri a est e a nord della posizione iniziale dell’osservatore (<code>eastM</code>, <code>northM</code>), l’orientamento in gradi da nord in senso orario (<code>bearingDeg</code>) e i due raggi in metri lungo questa direzione e quella perpendicolare (<code>radiusM</code>, <code>halfWidthM</code>).</td></tr>
       <tr><td><code>instances</code></td><td>Nuvole singole all'interno di questo strato — vedi sotto</td></tr>
     </table>
     </div>
