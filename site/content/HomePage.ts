@@ -99,7 +99,7 @@ const preloadNext = () => {
   if (!onScreen || document.hidden || player?.playbackState !== "playing") return
   player.removeEventListener("timeupdate", preloadNext)
   const next = slides[(index + 1) % slides.length]
-  if (!navigator.connection?.saveData) stage.preloadFromSrc?.(next.src)
+  if (!navigator.connection?.saveData) stage.preloadFromSrc?.(next.src, undefined, next.observer)
 }
 
 const armSlideTimer = () => {

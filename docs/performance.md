@@ -6676,3 +6676,73 @@ no extra draw/preparation on subsequent frames, and preservation of the carousel
 preview window after a 30-second readiness delay. These are synthetic functional
 checks, not measured startup gains. No atmospheric research experiment or
 automatic objective was restarted.
+
+## Loading the next recording without rebuilding a provisional sky
+
+The home-page preload previously fetched recording JSON and its text sections,
+but left the selected observer's frozen terrain annexes until the switch. It now
+fetches those bytes at low priority into the existing `SnapshotAnnexes` byte cache.
+Only the chosen next witness is warmed. Roads/railways use their playback subset,
+with the existing full-data fallback. Live/refresh groups, the map and upper air
+are not speculatively fetched by this helper. There is no background unzip, vector
+JSON decoding, geometry construction, extra scene or GPU work.
+
+Independent weather/place/light-pollution/decor sections are fetched concurrently,
+then applied in their original order, with the original per-section fallback.
+A single text annex cannot benefit from this concurrency; Silly and Maffliers each
+have only their decor in such an annex. Their initial timing changes in the first
+network-only series are therefore not attributed to parallel section reads.
+
+A nested `<rr0-scene>` is now held for its first promised recording before it is
+connected. While that recording is pending, connection skips the default empty
+scene's astronomy. The actual recording still receives the full astronomy,
+terrain, shader preparation, adaptation and first-frame hold. Standalone scenes
+and editors keep their existing empty-scene behavior. The observation clock is
+still released only after the actual first frame and its final preparation.
+
+Final comparison: two paired source runs in alternating order, one Chromium at a
+time, real Silly then Maffliers, six seconds of playback each. Both versions use
+1500×844 actual scene buffers, ratio 1.5, DPR 2, references disabled, poster hidden,
+visible canvas, loaded terrain and respectively 394/1027 decor objects. On the
+local network, the mean time from constructing the player to Silly's first image
+was **1681 → 1456 ms**. Measured from the recording load request it was
+**1611 → 1422 ms**. The transition to Maffliers was **1373 → 1332 ms**; that small
+difference does not establish a general transition gain on an already-fast local
+connection.
+
+The earlier network-prefetch-only comparison with an added 100 ms delay per
+recording/annex response gave **1496 → 1406 ms** for the Maffliers transition.
+This is a controlled latency fixture, not a public-site network measurement. It
+shows where fetching the next terrain before the switch helps; it does not remove
+terrain construction or shader/eye preparation time.
+
+Final playback submission rates were **64.81/63.81 per second** before/after on
+Silly and **53.73/54.04** on Maffliers; p95 intervals **23.25/24.40 ms** and
+**30.70/31.10 ms**. These short windows vary and are not presented-screen FPS or a
+claim of a steady-state speedup. Candidate windows had no interval above 50 ms;
+this is not a guarantee about all later playback. The initial fetch/connection
+changes add no code to the ordinary per-frame rendering path.
+
+All loaded-recording and terrain-position SHA-256 values match across sources and
+pairs. Silly's actual first main linear RGBA16F image is also byte-identical across
+all four final runs. Maffliers' first-image hashes vary within the baseline too,
+so pixel identity is not claimed for its startup. No shader, physical model,
+sample count, effect or resolution was reduced. The measurements do not certify
+all possible recordings or hardware.
+
+Validation: 282 targeted tests and `tsc --noEmit` passed. Tests cover concurrent
+section reads with reversed response order, byte-cache reuse, playback fallback,
+live/refresh exclusion, chosen-witness-only prefetch, no early scene replacement,
+and skipping the placeholder while still initializing the actual recording.
+Raw results, environment, hashes and limits are retained in
+[loading-prefetch-summary.json](experiments/loading-prefetch-summary.json).
+
+Reproduce the source comparison with `scripts/perf/loading.mjs`: archive the
+baseline commit's `src`, `site/assets`, `package.json` and `tsconfig.json` under
+`perf-out/startup-before`, copy the matching generated schemas to its
+`src/generated`, serve both trees with Vite, then use
+`ROOTS=/perf-out/startup-before/src,/src RUNS=2 CAPTURE_FIRST=1` and recordings
+`observer-silly-le-long observer-maffliers`. `PLAYWRIGHT_MODULE`, `CHROME_PATH`,
+`PROFILE_ORIGIN`, `OUTPUT`, `DELAY_MS` and `SECONDS_PLAYED` select the local
+measurement environment. Run alone, away from builds and tests. The automatic
+atmosphere objective remains paused.

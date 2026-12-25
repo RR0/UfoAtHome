@@ -19,6 +19,24 @@ import { SnapshotCropProvider, SnapshotRailwayProvider, SnapshotRoadProvider, Sn
  * (see SnapshotPatches).
  */
 export class SnapshotTerrain {
+  /** Fetch only the frozen terrain bytes the next playback will use. No unzip,
+   * JSON decoding, live survey, mesh building or GPU work while another scene plays.
+   * The normal providers reuse these exact bytes through SnapshotAnnexes. */
+  static async preload(snapshots: Snapshots | undefined, documentUrl: string | undefined): Promise<void> {
+    await Promise.all((["relief", "imagery", "roads", "water", "railways", "crops"] as const).map(async name => {
+      const group = SnapshotGroups.held(snapshots, name)
+      if (!group) return
+      const playback = (name === "roads" || name === "railways") && group.playbackSrc
+      const read = (src: string) => SnapshotAnnexes.preload(SnapshotAnnexes.address(src, documentUrl))
+      try {
+        if (playback) await read(playback).catch(() => read(group.src))
+        else await read(group.src)
+      } catch {
+        // Speculative failure is never a scene failure; the provider retries on use.
+      }
+    }))
+  }
+
   /** `live` itself when nothing of the ground is frozen, so that a scene given it has nothing to rebuild. */
   static providers(snapshots: Snapshots | undefined, documentUrl: string | undefined, live: TerrainProviders): TerrainProviders {
     const held = (name: "relief" | "imagery" | "roads" | "water" | "railways" | "crops") => SnapshotGroups.held(snapshots, name)

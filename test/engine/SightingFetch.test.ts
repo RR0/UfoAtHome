@@ -44,6 +44,22 @@ describe("SightingFetch", () => {
     expect(await SightingFetch.recording(`${OTHER}/d/t.json`)).toMatchObject({ weatherTrack: { keyframes: [] } })
   })
 
+  it("requests independent sections together and assembles them in the original order", async () => {
+    const finishes = new Map<string, (response: Response) => void>()
+    const json = { version: 5, snapshots: { weather: { src: "weather.json" }, place: { src: "place.json" }, decor: { src: "decor.json" } } }
+    const fetch = vi.fn((url: string) => url.endsWith("/s.json") ? Promise.resolve(respond(json))
+      : new Promise<Response>(resolve => finishes.set(url, resolve)))
+    vi.stubGlobal("fetch", fetch)
+    const loading = SightingFetch.recording(`${OTHER}/s.json`)
+    await vi.waitFor(() => expect(finishes.size).toBe(3))
+    finishes.get(`${OTHER}/decor.json`)!(respond({ version: 5, decor: [{ id: "tree", kind: "tree" }] }))
+    finishes.get(`${OTHER}/place.json`)!(respond({ version: 5, place: [{ lat: 1, lng: 2 }] }))
+    finishes.get(`${OTHER}/weather.json`)!(respond({ version: 5, weatherTrack: { keyframes: [] } }))
+    const loaded = await loading as Record<string, unknown>
+    expect(Object.keys(loaded)).toEqual(["version", "snapshots", "weatherTrack", "place", "decor"])
+    expect(loaded).toMatchObject({ place: [{ lat: 1, lng: 2 }], decor: [{ id: "tree" }] })
+  })
+
   it("puts the surveyed scenery it keeps beside it after the scenery the recording states itself", async () => {
     const van = { id: "van", kind: "car", eastM: 0, northM: 0 }
     const tree = { id: "ign-lidar-topo-1", kind: "tree", eastM: 9, northM: 15, origin: "ign-lidar-topo" }

@@ -49,6 +49,12 @@ export class SnapshotAnnexes {
     return loading
   }
 
+  /** The next scene's network data, at lower priority than visible resources.
+   * Kept in the same table as ordinary reads, so selecting it does not fetch twice. */
+  static preload(url: string): Promise<Uint8Array> {
+    return SnapshotAnnexes.bytes(url, (input, init) => fetch(input, { ...init, priority: "low" }))
+  }
+
   static async json<T>(url: string): Promise<T> {
     return JSON.parse(new TextDecoder().decode(await SnapshotAnnexes.bytes(url))) as T
   }

@@ -84,7 +84,7 @@ describe("HomePage carousel", () => {
     player.dispatchEvent(new Event("timeupdate"))
     player.dispatchEvent(new Event("timeupdate"))
     const demo = catalogue.demos.find(demo => demo.id === "valensole")!
-    expect(preload).toHaveBeenCalledExactlyOnceWith(demo.playSrc)
+    expect(preload).toHaveBeenCalledExactlyOnceWith(demo.playSrc, undefined, demo.observerSrc ?? demo.src)
     expect(load).toHaveBeenCalledOnce()
   })
 

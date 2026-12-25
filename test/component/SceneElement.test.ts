@@ -505,6 +505,17 @@ describe("a scene out of sight", () => {
     expect(watchers).toBe(1)
   })
 
+  it("waits for a promised recording instead of preparing the empty placeholder on connection", () => {
+    const element = document.createElement(SCENE_ELEMENT_NAME) as SceneElement
+    const internal = element as unknown as { sceneRenderer: { recordingPending: boolean }, updateAstronomy(t: number): void }
+    internal.sceneRenderer.recordingPending = true
+    const update = vi.spyOn(internal, "updateAstronomy")
+    document.body.appendChild(element)
+    expect(update).not.toHaveBeenCalled()
+    element.sightingData = rainyJson
+    expect(update).toHaveBeenCalled()
+  })
+
   it("holds the clock behind the loader and starts a replay from where it was", async () => {
     const element = mount()
     element.ufoElement.togglePlayPause()

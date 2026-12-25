@@ -172,6 +172,38 @@ describe("SnapshotTerrain", () => {
     imagery: { attribution: "live", getImageryTexture: vi.fn(async () => { throw new Error("asked live") }) }
   })
 
+  it("preloads only frozen playback terrain bytes and reuses them without decoding or refetching", async () => {
+    const bytes = new Uint8Array([9, 8, 7])
+    const network = vi.spyOn(globalThis, "fetch").mockImplementation(async () => ({ ok: true, arrayBuffer: async () => bytes.buffer } as Response))
+    const unzip = vi.spyOn(SnapshotAnnexes, "zip")
+    try {
+      const doc = "https://example.org/preload/s.json"
+      await SnapshotTerrain.preload({ relief: { src: "relief.zip" }, imagery: { src: "live.zip", live: true },
+        roads: { src: "full.json", playbackSrc: "playback.json" }, crops: { src: "refresh.json", refresh: true },
+        map: { src: "map.zip" }, upperAir: { src: "air.json" } }, doc)
+      expect(network.mock.calls.map(([url]) => url)).toEqual(["https://example.org/preload/relief.zip", "https://example.org/preload/playback.json"])
+      expect(network.mock.calls.every(([, options]) => options?.priority === "low")).toBe(true)
+      expect(unzip).not.toHaveBeenCalled()
+      expect(await SnapshotAnnexes.bytes("https://example.org/preload/relief.zip")).toEqual(bytes)
+      expect(network).toHaveBeenCalledTimes(2)
+      await SnapshotTerrain.preload({ live: true, relief: { src: "never.zip" } }, doc)
+      expect(network).toHaveBeenCalledTimes(2)
+    } finally { network.mockRestore(); unzip.mockRestore() }
+  })
+
+  it("keeps the normal playback-subset fallback and retries failed speculative terrain reads", async () => {
+    const bytes = new Uint8Array([1])
+    const network = vi.spyOn(globalThis, "fetch").mockImplementation(async url => ({ ok: !String(url).endsWith("missing.json"), status: 404, arrayBuffer: async () => bytes.buffer } as Response))
+    try {
+      const url = "https://example.org/preload-fallback/s.json"
+      await SnapshotTerrain.preload({ roads: { src: "full.json", playbackSrc: "missing.json" } }, url)
+      expect(network.mock.calls.map(([url]) => url)).toEqual(["https://example.org/preload-fallback/missing.json", "https://example.org/preload-fallback/full.json"])
+      expect(await SnapshotAnnexes.bytes("https://example.org/preload-fallback/full.json")).toEqual(bytes)
+      await expect(SnapshotAnnexes.bytes("https://example.org/preload-fallback/missing.json")).rejects.toThrow()
+      expect(network).toHaveBeenCalledTimes(3)
+    } finally { network.mockRestore() }
+  })
+
   it("keeps a standalone survey when the imagery is live", () => {
     const sources = live()
     const woodland = { ...SILLY, cellM: 10, year: 2020, source: "survey", rows: ["64"] }

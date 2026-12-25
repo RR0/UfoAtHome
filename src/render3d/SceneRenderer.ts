@@ -756,6 +756,9 @@ export class SceneRenderer {
   private arrivalsPending = 0
   /** Until the recording arrives, even a complete sky belongs to the previous scene. */
   private pendingRecording?: Promise<unknown>
+  /** No astronomy or terrain of an empty placeholder is needed while its recording is still arriving. */
+  get recordingPending(): boolean { return this.pendingRecording !== undefined }
+
   /** The scene version at which the eye last measured its surroundings and found nothing to adapt
    * to, -1 when its last measure moved it — see sceneSettled. */
   private eyeSettledVersion = -1

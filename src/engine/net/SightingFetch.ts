@@ -43,17 +43,19 @@ export class SightingFetch {
     const held = OpenFiles.read(url)
     if (held !== undefined) return held
     const json = await SightingFetch.json(url) as Record<string, unknown> & { snapshots?: Record<string, { src?: string, live?: boolean } | undefined> }
-    for (const name of RecordingSections.NAMES) {
+    const sections = await Promise.all(RecordingSections.NAMES.map(async name => {
       const section = json?.snapshots?.[name]
-      if (!section?.src || section.live) continue
+      if (!section?.src || section.live) return
       try {
         // Its keys as the current version of the format writes them, whichever the annex was written in.
         const annex = FormatVersion.recording(await SightingFetch.json(new URL(section.src, new URL(url, location.href)).href) as Record<string, unknown>)
-        RecordingSections.put(name, json, annex)
+        return { name, annex }
       } catch {
         // The recording plays with what it holds itself.
       }
-    }
+    }))
+    // Preserve the original assembly order even when network replies arrive out of order.
+    for (const section of sections) if (section) RecordingSections.put(section.name, json, section.annex)
     return json
   }
 

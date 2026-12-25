@@ -1,3 +1,4 @@
+import { SnapshotTerrain } from "../render3d/terrain/snapshot/SnapshotTerrain.js"
 import { PlaybackDiagnostics } from "./PlaybackDiagnostics.js"
 import { QuantityElement } from "./QuantityElement.js"
 import { FormatVersion } from "../engine/persistence/FormatVersion.js"
@@ -292,6 +293,9 @@ export class SightingElement extends HTMLElement {
     // SightingEditorElement's constructor for why (an inline tag parsed from
     // template.content.cloneNode(true) isn't upgraded to its class instance yet at this point).
     this.sceneElement = document.createElement(SCENE_ELEMENT_NAME) as SceneElement
+    // Until the first recording is known, there is no provisional sky to prepare.
+    // Standalone scenes/editors still prepare their own empty scene normally.
+    this.sceneElement.holdForNewScene(new Promise<void>(resolve => { this.firstRecordingArrived = resolve }))
     // Already-set attributes fired no callback: the scene did not exist when they were parsed.
     this.forwardPlayerAttributes()
     // This element has an info panel with a credits list in it, so the map need not print its own
@@ -611,12 +615,21 @@ export class SightingElement extends HTMLElement {
   }
   private loading?: Promise<void>
 
+  private firstRecordingArrived?: () => void
+
   private nextSource?: { url: string, data: Promise<LoadedRecordings>, cover?: HTMLImageElement }
 
-  /** Fetch the next recording and decode its cover without touching the current selection or scene. */
-  preloadFromSrc(url: string, coverUrl?: string): void {
+  /** Fetch the next recording, its selected observer's frozen terrain bytes and cover, without building another scene. */
+  preloadFromSrc(url: string, coverUrl?: string, observerSrc?: string): void {
     const data = this.readFromSrc(url)
     this.nextSource = { url, data }
+    void data.then(({ entries }) => {
+      if (this.nextSource?.data !== data) return
+      const base = new URL(url, location.href).href
+      const asked = observerSrc ? new URL(observerSrc, base).href : undefined
+      const entry = entries.find(candidate => candidate.src === asked) ?? entries[0]
+      if (entry) return SnapshotTerrain.preload(entry.sighting.snapshots, new URL(entry.src || url, location.href).href)
+    }).catch(() => { /* Keep selection independent of speculative data. */ })
     // A speculative failure must not prevent a fresh request on navigation.
     void data.catch(() => {
       if (this.nextSource?.data === data) this.nextSource = undefined
@@ -1473,6 +1486,8 @@ export class SightingElement extends HTMLElement {
     // Another recording: shown once it is whole, not built in view — see SceneElement.holdForNewScene.
     this.sceneElement.holdForNewScene()
     this.sceneElement.sightingData = entry.sighting
+    this.firstRecordingArrived?.()
+    this.firstRecordingArrived = undefined
     // Events can draw all the shapes even when every saved keyframe is empty.
     const observation = this.sceneElement.ufoElement.sighting
     this.hasShapes = observation.timeline.hasVisibleShapes

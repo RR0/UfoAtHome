@@ -1,3 +1,4 @@
+import { SnapshotTerrain } from "../../src/render3d/terrain/snapshot/SnapshotTerrain.js"
 import { describe, expect, it, afterEach, beforeAll, beforeEach, vi } from "vitest"
 import { registerSighting, SIGHTING_ELEMENT_NAME } from "../../src/component/SightingElement.js"
 import { sightingLabels_en } from "../../src/component/messages/SightingLabels_en.js"
@@ -472,6 +473,21 @@ describe("SightingElement", () => {
     await element.loadFromSrc("case.json")
     expect(element.observerUrls).toEqual([new URL("john.json", location.href).href])
     expect(read).toHaveBeenCalledTimes(2)
+  })
+
+  it("preloads terrain only for the next selected witness without touching the displayed recording", async () => {
+    const element = mount()
+    const hold = vi.spyOn(element.scene, "holdForNewScene")
+    const warm = vi.spyOn(SnapshotTerrain, "preload").mockResolvedValue()
+    const snapshots = { roads: { src: "second.roads.json" } }
+    element.readRecording = async url => url === "case.json" ? { events: [sightingEvent("first.json"), sightingEvent("second.json")] }
+      : { ...johnSighting, snapshots: url.endsWith("second.json") ? snapshots : undefined }
+    try {
+      element.preloadFromSrc("case.json", undefined, "second.json")
+      await vi.waitFor(() => expect(warm).toHaveBeenCalledExactlyOnceWith(snapshots, new URL("second.json", location.href).href))
+      expect(hold).not.toHaveBeenCalled()
+      expect(element.observerUrls).toEqual([])
+    } finally { warm.mockRestore() }
   })
 
   it("keeps the rendered frame on a poster-free switch, including manual navigation", async () => {
