@@ -2,8 +2,8 @@
  "id": "Montclair2024",
  "title": "Montclair",
  "summary": {
-  "en": "Night of 29 to 30 November 2024, New Jersey's drone wave. Driving into Montclair, Evan Cutler sees a light \"like the full Moon\" right over the horizon, which comes towards him, and takes it for a drone the size of a school bus. Replayed on both nights \"Friday night\" may mean, looking either ahead down the street or where his photograph looks, with every aircraft of the ADS-B record and the readings of the Metabunk thread: the Spirit A320neo lined up with him at 00:40 on the 30th, which broke off its approach and came back over him at 00:52, a TAP departure in the sky at the same time, the Newark departures of the 29th, and his own drone.",
-  "fr": "Nuit du 29 au 30 novembre 2024, vague de drones du New Jersey. En entrant dans Montclair, Evan Cutler voit une lumière « comme la pleine Lune » juste au-dessus de l'horizon, qui vient vers lui, et la prend pour un drone de la taille d'un bus scolaire. Rejoué sur les deux nuits que « vendredi soir » peut désigner, regardant soit devant lui dans la rue, soit où regarde sa photo, avec tous les avions du relevé ADS-B et les lectures du fil Metabunk : l'A320neo de Spirit aligné sur lui à 0 h 40 le 30, qui interrompt son approche et repasse au-dessus de lui à 0 h 52, un départ de TAP dans le ciel au même moment, les départs de Newark du 29, et son propre drone."
+  "en": "Night of 29 to 30 November 2024, New Jersey's drone wave. Driving into Montclair, Evan Cutler sees a light \"like the full Moon\" right over the horizon, which comes towards him, and takes it for a drone the size of a school bus. Replayed on both nights \"Friday night\" may mean, looking either ahead down the street or through the gap between the roofs, with every aircraft of the ADS-B record and the readings of the Metabunk thread: the Spirit A320neo lined up with him at 00:40 on the 30th, which broke off its approach and came back over him at 00:52, a TAP departure in the sky at the same time, the Newark departures of the 29th, and his own drone.",
+  "fr": "Nuit du 29 au 30 novembre 2024, vague de drones du New Jersey. En entrant dans Montclair, Evan Cutler voit une lumière « comme la pleine Lune » juste au-dessus de l'horizon, qui vient vers lui, et la prend pour un drone de la taille d'un bus scolaire. Rejoué sur les deux nuits que « vendredi soir » peut désigner, regardant soit devant lui dans la rue, soit par la trouée entre les toits, avec tous les avions du relevé ADS-B et les lectures du fil Metabunk : l'A320neo de Spirit aligné sur lui à 0 h 40 le 30, qui interrompt son approche et repasse au-dessus de lui à 0 h 52, un départ de TAP dans le ciel au même moment, les départs de Newark du 29, et son propre drone."
  },
  "time": "2024-11-30 00:40",
  "events": [
@@ -24,8 +24,8 @@
    "id": "cutler-30-photo",
    "time": "2024-11-30 00:38",
    "title": {
-    "en": "Evan Cutler, the night of Friday to Saturday 30 November, looking where his photograph does",
-    "fr": "Evan Cutler, la nuit du vendredi au samedi 30 novembre, regardant où regarde sa photo"
+    "en": "Evan Cutler, the night of Friday to Saturday 30 November, looking through the gap between the roofs",
+    "fr": "Evan Cutler, la nuit du vendredi au samedi 30 novembre, regardant par la trouée entre les toits"
    },
    "url": "observer-montclair-2024-11-30-photo.json"
   },
@@ -146,8 +146,8 @@
    "id": "cutler-29-photo",
    "time": "2024-11-29 00:27",
    "title": {
-    "en": "Evan Cutler, the small hours of Friday 29 November, looking where his photograph does",
-    "fr": "Evan Cutler, au petit matin du vendredi 29 novembre, regardant où regarde sa photo"
+    "en": "Evan Cutler, the small hours of Friday 29 November, looking through the gap between the roofs",
+    "fr": "Evan Cutler, au petit matin du vendredi 29 novembre, regardant par la trouée entre les toits"
    },
    "url": "observer-montclair-2024-11-29-photo.json"
   },
