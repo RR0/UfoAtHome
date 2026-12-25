@@ -1,3 +1,6 @@
+import { Group, Vector3 } from "three"
+import { DEFAULT_WEATHER } from "../../src/engine/model/Weather.js"
+import type { CloudLayer } from "../../src/engine/model/CloudLayer.js"
 import { describe, expect, it } from "vitest"
 import { LayeredCloudSystem } from "../../src/render3d/LayeredCloudSystem.js"
 import { RainbowEffect } from "../../src/render3d/RainbowEffect.js"
@@ -36,5 +39,41 @@ describe("LayeredCloudSystem.sunVisibility", () => {
     expect(LayeredCloudSystem.sunVisibility(-1, 0)).toBe(0)
     expect(LayeredCloudSystem.sunVisibility(-1, 1500)).toBeGreaterThan(0.5)
     expect(LayeredCloudSystem.sunVisibility(-23, 3000)).toBe(0)
+  })
+})
+
+describe("LayeredCloudSystem sunlit gaps", () => {
+  const layer: CloudLayer = {
+    id: "sheet", type: "stratus", seed: 12, sizeM: 1400, baseM: 1800, thicknessM: 70,
+    density: 1, coverage: 1, lightShafts: true,
+    openings: [{ eastM: 0, northM: 0, radiusM: 500, halfWidthM: 250, bearingDeg: 0 }]
+  }
+
+  it("carries a gap with the deck, including the direct beam used to light the ground", () => {
+    const clouds = new LayeredCloudSystem(new Group(), 700, "volume")
+    clouds.update({ ...DEFAULT_WEATHER, cloudLayers: [layer] }, 0)
+    expect(clouds.shaftDeck?.material.uniforms).toBe(clouds.shadowLayers[0])
+    const up = new Vector3(0, 1, 0), west = new Vector3(-850, 1800, 0).normalize()
+    clouds.setOffsets({ x: 0, z: 0 }, {})
+    expect(clouds.transmissionAt(up)).toBe(1)
+    expect(clouds.transmissionAt(west)).toBe(0)
+    clouds.setOffsets({ x: 850, z: 0 }, {})
+    expect(clouds.transmissionAt(up)).toBe(0)
+    expect(clouds.transmissionAt(west)).toBe(1)
+    clouds.dispose()
+    expect(clouds.shaftDeck).toBeUndefined()
+  })
+
+  it("clears the openings and the air pass when the sheet no longer qualifies", () => {
+    const clouds = new LayeredCloudSystem(new Group(), 700, "surface")
+    clouds.update({ ...DEFAULT_WEATHER, cloudLayers: [layer] }, 0)
+    const sheet = clouds.shaftDeck!
+    expect(sheet.material.uniforms.gapCount.value).toBe(1)
+    for (const layers of [[layer, { ...layer, id: "other" }], [{ ...layer, lightShafts: false }], [{ ...layer, type: "cirrus" as const }]]) {
+      clouds.update({ ...DEFAULT_WEATHER, cloudLayers: layers }, 0)
+      expect(clouds.shaftDeck).toBeUndefined()
+      expect(sheet.material.uniforms.gapCount.value).toBe(0)
+    }
+    clouds.dispose()
   })
 })

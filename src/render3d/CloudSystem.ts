@@ -1,4 +1,4 @@
-import { BackSide, Color, ShaderMaterial, SphereGeometry, Vector3 } from "three"
+import { BackSide, Color, ShaderMaterial, SphereGeometry, Vector3, Vector4 } from "three"
 
 /** Lightweight surface clouds used by the fallback renderer and thin cirrus.
  * VolumetricClouds provides metre-based density integration for thick layers. Both systems
@@ -16,6 +16,9 @@ export interface CloudUniforms {
   baseColor: { value: Color }
   coverage: { value: number }
   opticalDensity: { value: number }
+  gapCount: { value: number }
+  gapAxes: { value: Vector4[] }
+  gapCenters: { value: Vector4[] }
   darkness: { value: number }
   /** How far the deck is from the observer, along the vertical, in this scene's own units — see
    * the shader's own use of it, and SceneRenderer.cloudLayerOffset for how a real cloud base in
@@ -299,6 +302,19 @@ vec3 iceHaloLight(vec3 dir, float ice) {
 `
 
 const SURFACE_FIELD_GLSL = `
+uniform int gapCount;
+uniform vec4 gapAxes[8], gapCenters[8];
+// Evaluate the same openings for the visible cloud, sky and surface lighting.
+// The noise warp roughens their edges in the cloud's own coordinates.
+float sheetCover(vec3 p) {
+  float cover = 1.;
+  for (int i = 0; i < gapCount; ++i) {
+    vec2 d = p.xz - gapCenters[i].xy;
+    vec2 q = vec2(dot(d,gapAxes[i].xy),dot(d,gapAxes[i].zw));
+    cover = min(cover, smoothstep(.5,1.5,dot(q,q)));
+  }
+  return cover;
+}
 vec3 warpedPlane(vec3 planePos) {
   // Domain warp: distorts the position each noise layer below actually samples, using a slower,
   // broader noise field of its own. Without this, Worley cells (shapeCell) come out as too-regular,
@@ -332,6 +348,13 @@ float worley(vec3 p) {
 
 `
 
+/** Include moving or edited openings in both transmission caches. */
+export function openingKey(u: CloudUniforms): string {
+  let key = ""
+  for (let i = 0; i < u.gapCount.value; i++) key += "/" + u.gapCenters.value[i].toArray() + "/" + u.gapAxes.value[i].toArray()
+  return key
+}
+
 /** Direct transmission of the surface at a displaced ground point. The
  * illumination is independent of the screen-space filter of a sky pixel. */
 export const SURFACE_TRANSMISSION_GLSL = `
@@ -359,12 +382,14 @@ float surfaceBeam(vec2 origin, vec3 dir) {
     float threshold = coverageThreshold(coverage, ${WATER_FIELD_MEAN}, ${WATER_FIELD_SD});
     alpha = smoothstep(threshold - ${WATER_RAMP}, threshold + ${WATER_RAMP}, shape);
     alpha = mix(alpha, 1.0, smoothstep(0.82, 1.0, coverage));
+    if (gapCount > 0) alpha *= sheetCover(p);
   }
   return pow(max(0.0, 1.0 - alpha), opticalDensity);
 }
 `
 
-const CLOUD_FRAGMENT_SHADER = `
+export const cloudFragment = (foreground = "") => `
+${foreground}
 precision highp float;
 uniform vec3 sunDir;
 uniform vec3 sunColor;
@@ -489,6 +514,7 @@ void main() {
   // a fraction of the opacity a water deck reaches, however completely it covers.
   // Within the veil, thinner towards its edges (see cirrusThicknessOf).
   alpha *= mix(1.0, ${ICE_OPACITY} * cirrusThicknessOf(field, threshold, coverage), fibrous);
+  if (gapCount > 0) alpha *= sheetCover(warpedPos);
   alpha = 1.0 - pow(max(0.0, 1.0 - alpha), opticalDensity);
 
   // THE ICE DISPLAY, where this deck carries one: read off the very veil just worked out, where
@@ -519,6 +545,7 @@ void main() {
   color = mix(color, baseColor * (sunColor * 0.85 + ambientColor * 0.45) * mix(0.72, 1.25, shape), fibrous * 0.75);
   color *= mix(1.0, mix(0.32, 0.62, fibrous), darkness);
 
+  ${foreground ? "if (alpha > 0.0) color = withForeground(dir, color, alpha);" : ""}
   // Premultiplied, the result is the display's light seen THROUGH the veil, then the veil over
   // what is behind: exactly what the display drawn first and the deck laid over it gave.
   gl_FragColor = uPremultiplied > 0.5 ? vec4(color * alpha + halo * (1.0 - alpha), alpha) : vec4(color, alpha);
@@ -555,6 +582,9 @@ export function buildCloudMaterial(
     baseColor: { value: baseColor },
     coverage: { value: coverage },
     opticalDensity: { value: 1 },
+    gapCount: { value: 0 },
+    gapAxes: { value: Array.from({ length: 8 }, () => new Vector4()) },
+    gapCenters: { value: Array.from({ length: 8 }, () => new Vector4()) },
     darkness: { value: 0 },
     layerHeight: { value: layerHeight },
     fieldScale: { value: 1 },
@@ -575,7 +605,7 @@ export function buildCloudMaterial(
   const material = new ShaderMaterial({
     uniforms,
     vertexShader: CLOUD_VERTEX_SHADER,
-    fragmentShader: CLOUD_FRAGMENT_SHADER,
+    fragmentShader: cloudFragment(),
     transparent: true,
     depthWrite: false,
     // Opaque scene geometry can occlude the shell; the cloud surface itself writes no depth.
@@ -736,6 +766,17 @@ export class CloudField {
       opacity = presence * thickness * ICE_OPACITY
     } else {
       opacity = CloudField.alphaAt(ray, height, coverage, offset)
+    }
+    if (u.gapCount.value > 0) {
+      const [x, , z] = CloudField.warpedAt(ray, height, offset)
+      let cover = 1
+      for (let i = 0; i < u.gapCount.value; i++) {
+        const center = u.gapCenters.value[i], axes = u.gapAxes.value[i]
+        const dx = x - center.x, dz = z - center.y
+        const q = (dx * axes.x + dz * axes.y) ** 2 + (dx * axes.z + dz * axes.w) ** 2
+        cover = Math.min(cover, CloudField.smoothstep(0.5, 1.5, q))
+      }
+      opacity *= cover
     }
     return Math.max(0, 1 - opacity) ** density
   }

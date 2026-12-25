@@ -1,3 +1,9 @@
+import { reference } from './shafts.js'
+
+export function checkNative(r) {
+  return check(r, reference, {result:r.shafts.result, dispose(){}})
+}
+
 // Compare between nodes, not just at the angular table's own centres.
 // Same source physics, independent sampling without either spatial cache.
 export function check(r,prepare,api){

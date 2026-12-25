@@ -7,6 +7,7 @@ import { RailwayCuttings, type PreparedCut } from "./RailwayCuttings.js"
 import { PlaybackQueue } from "./PlaybackQueue.js"
 import { OcclusionCandidates } from "./OcclusionCandidates.js"
 import { TreeInstances } from "./TreeInstances.js"
+import { SolarShafts } from "./SolarShafts.js"
 import { LayeredCloudSystem } from "./LayeredCloudSystem.js"
 import { FilmExposure } from "../engine/instrument/FilmExposure.js"
 import { Thermal, type ThermalDisplay, type ThermalMedium } from "../engine/instrument/Thermal.js"
@@ -1340,6 +1341,7 @@ export class SceneRenderer {
   private sunThrough?: number
   private moonThrough?: number
   private cloudShadows?: CloudShadows
+  private shafts?: SolarShafts
   private shadowsDirty = true
   private shadowSource?: DiscTransmission
   private readonly clearBeam = new Vector3()
@@ -1553,6 +1555,8 @@ export class SceneRenderer {
     if (mode === this.cloudRendering) return
     this.cloudTransmissionMemo.clear()
     this.cloudRendering = mode
+    this.shafts?.dispose()
+    this.shafts = undefined
     this.layeredClouds?.dispose()
     this.layeredClouds = undefined
     this.buildClouds()
@@ -5750,8 +5754,25 @@ export class SceneRenderer {
     this.aerialFog().setAir(this.air, this.siteElevationM, this.airlight)
   }
 
+  private prepareSolarShafts(): void {
+    const sky = this.scatteredSky, deck = this.layeredClouds?.shaftDeck
+    if (!sky?.ready || !sky.tables.ready || !deck || !deck.visible || deck.material.uniforms.uBelowM.value >= 0
+      || this.shadowSource !== this.solarTransmission || this.solarTransmission.directions.some(ray => ray.y <= 0)
+      || this.lastAstronomy?.eclipse || !this.renderer.extensions.has("OES_texture_float_linear")) {
+      this.shafts?.dispose()
+      this.shafts = undefined
+      return
+    }
+    if (this.shafts?.deck !== deck.material) {
+      this.shafts?.dispose()
+      this.shafts = new SolarShafts(sky, deck.material, this.solarTransmission)
+    }
+    this.shafts.update(this.framesDriven)
+  }
+
   /** Share one field between the main view, mirror and reflection probes. */
   private prepareCloudShadows(): void {
+    if (this.shafts || this.layeredClouds?.shaftDeck) this.prepareSolarShafts()
     if (!(this.scene.fog instanceof AerialFog)) return
     const light = this.scene.fog.color
     light.eye.copy(this.camera.position)
@@ -6890,6 +6911,8 @@ export class SceneRenderer {
 
   restoreContext(): void {
     if (!this.contextReleased) return
+    this.shafts?.dispose()
+    this.shafts = undefined
     this.cloudShadows?.dispose()
     this.cloudShadows = undefined
     this.shadowsDirty = true
@@ -9552,6 +9575,8 @@ export class SceneRenderer {
     this.cancelScatteredSkyPump()
     // The dome may be wearing the scattered sky's material, which is not the mesh's to dispose.
     if (this.skyMesh && this.skyGradientMaterial) this.skyMesh.material = this.skyGradientMaterial
+    this.shafts?.dispose()
+    this.shafts = undefined
     this.scatteredSky?.dispose()
     this.scatteredSky = undefined
     this.retina?.dispose()
@@ -10872,6 +10897,8 @@ export class SceneRenderer {
   }
 
   private disposeCloudSystem(): void {
+    this.shafts?.dispose()
+    this.shafts = undefined
     this.cloudShadows?.dispose()
     this.cloudShadows = undefined
     this.shadowsDirty = true

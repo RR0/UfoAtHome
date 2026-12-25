@@ -2,7 +2,31 @@
 
 [Comparer les trois rendus dans le navigateur](comparer.html) · [Prototype WebGL](../../../scripts/perf/sky-shafts/shafts.js) · [Mesures](summary.json)
 
-Prototype expérimental sur UfoAtHome b4877941. Le moteur ordinaire, les enregistrements et les réglages de production restent inchangés. Le code de mesure branche les shaders sur les matériaux du vrai lecteur. Les captures montrent la page autour du canvas, avec ses éventuelles incrustations.
+## Démo du catalogue
+
+[Rayons crépusculaires](../../../public/demo-data/sky-test-crepuscular-rays.json) se trouve dans « Ce que contient le ciel », à `/demos/sky/#crepuscular-rays`. La caméra reste fixe pendant 42 s au-dessus de Royan. Le vent de 8 m/s déplace les trouées d’une couche synthétique de stratocumulus à 2 250 m. Deux passages de lumière traversent le premier plan, notamment vers 10 s et 34 s. Le relief et le décor sont ceux de la démo des halos.
+
+La démo active [SolarShafts](../../../src/render3d/SolarShafts.ts) par `lightShafts` sur une unique couche d’eau sans masses individuelles. Jusqu’à huit trouées elliptiques sont décrites en mètres dans `openings`, puis déformées par le bruit de la couche. Le ciel, le disque solaire et la carte des ombres au sol partagent le champ de transmission. La carte au sol garde sa projection locale et sa propre résolution. Les objets opaques masquent les rayons, sans correction de la diffusion dans l’air entre ces objets et la caméra. Le calcul du ciel suppose le disque solaire entièrement levé et l’observateur sous la couche. Il est désactivé pendant une éclipse, pour la Lune et sans les capacités WebGL nécessaires.
+
+### Contrôles de la démo
+
+Sur le lecteur local dans Chrome avec ANGLE Metal, terrain chargé, cible de 1 125 × 844 pixels, ratio 1,5. Deux passages de 2,1 s par variante, en ordre alterné, avec les mêmes trouées et ombres au sol. Le témoin coupe le calcul supplémentaire dans l’air. Le démarrage inclut le chargement du module et de la scène depuis le serveur de développement. Une image sur trois est chronométrée sur le GPU.
+
+| Mesure | Témoin | Avec rayons |
+|---|---:|---:|
+| Démarrage | 944–979 ms | 995–1 052 ms |
+| Intervalle médian | 8,3 ms | 8,3 ms |
+| Intervalle au 95ᵉ centile | 9,2 ms | 9,4 ms |
+| GPU médian | 4,46–4,47 ms | 4,50–4,63 ms |
+| GPU au 95ᵉ centile | 4,78–4,95 ms | 8,47–8,67 ms |
+
+Aucun intervalle de plus de 50 ms pendant ces lectures. Sur la démo des halos, l’intervalle médian reste à 8,3 ms avant et après intégration. Ces séries courtes sur une seule machine ne garantissent pas la cadence ailleurs.
+
+La fonction `checkNative` de [quality.js](../../../scripts/perf/sky-shafts/quality.js) compare les textures du lecteur à la quadrature directe décrite plus bas, en incluant la dépression de l’horizon. À 0, 14, 34 et 41,99 s, l’erreur L2 de l’ombre D rapportée à la lumière du trajet clair P est respectivement de 1,09 %, 1,27 %, 1,10 % et 1,35 %. Le maximum ponctuel sur cet échantillon atteint 5,39 %. Le premier calcul de référence en une passe a perdu le contexte Metal. La référence hors ligne est donc calculée par bandes de quatre lignes. Cette comparaison mesure une approximation numérique du modèle, sans valider le réalisme de la météo.
+
+## Banc expérimental initial
+
+Les mesures et images ci-dessous concernent le prototype sur UfoAtHome b4877941. Le code de mesure branche les shaders sur les matériaux du lecteur. Les captures montrent la page autour du canvas, avec ses éventuelles incrustations.
 
 ## Ce que l’on voit
 

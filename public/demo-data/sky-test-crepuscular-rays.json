@@ -1,0 +1,218 @@
+{
+  "version": 5,
+  "id": "sky-test-crepuscular-rays",
+  "image": "https://ufoathome.org/demo-data/share/sky-test-crepuscular-rays.jpg",
+  "tags": [
+    "light beam",
+    "atmospheric optics",
+    "clouds",
+    "daylight"
+  ],
+  "description": {
+    "fr": "Simulation au-dessus de Royan. Le Soleil, en haut à gauche hors champ, éclaire la brume à travers les trouées d’une couche nuageuse. Le vent déplace les nuages et les taches de soleil sur les champs. Les faisceaux presque parallèles semblent s’écarter par effet de perspective. La météo est fictive.",
+    "en": "Simulation above Royan. The Sun, just outside the picture at the upper left, lights the haze through gaps in a cloud layer. The wind moves the clouds and the patches of sunlight on the fields. Perspective makes the nearly parallel beams appear to spread apart. The weather is fictional.",
+    "es": "Simulación sobre Royan. El Sol, fuera del encuadre por arriba a la izquierda, ilumina la bruma a través de los claros entre las nubes. El viento desplaza las nubes y las manchas de sol en los campos. Por efecto de la perspectiva, los haces casi paralelos parecen abrirse. El tiempo es ficticio.",
+    "it": "Simulazione sopra Royan. Il Sole, fuori campo in alto a sinistra, illumina la foschia attraverso i varchi fra le nuvole. Il vento sposta le nuvole e le chiazze di sole sui campi. Per effetto della prospettiva i fasci quasi paralleli sembrano divergere. Le condizioni meteo sono immaginarie."
+  },
+  "time": "2026-10-29T15:30",
+  "utcOffsetHours": 1,
+  "durationSeconds": 42,
+  "place": {
+    "name": "Royan, France",
+    "locations": [
+      {
+        "lat": 45.631536,
+        "lng": -0.9868809
+      }
+    ]
+  },
+  "weatherTrack": {
+    "keyframes": [
+      {
+        "t": 0,
+        "weather": {
+          "cloudLayers": [
+            {
+              "id": "deck",
+              "type": "stratocumulus",
+              "lightShafts": true,
+              "baseM": 2250,
+              "thicknessM": 80,
+              "coverage": 0.86,
+              "sizeM": 3700,
+              "density": 1.6,
+              "darkness": 1,
+              "seed": 176,
+              "openings": [
+                {
+                  "eastM": -4070,
+                  "northM": -4650,
+                  "bearingDeg": 230,
+                  "radiusM": 90,
+                  "halfWidthM": 42
+                },
+                {
+                  "eastM": -4881,
+                  "northM": -5778,
+                  "bearingDeg": 211.4,
+                  "radiusM": 555,
+                  "halfWidthM": 155
+                },
+                {
+                  "eastM": -5788,
+                  "northM": -6541,
+                  "bearingDeg": 219.4,
+                  "radiusM": 640,
+                  "halfWidthM": 87
+                },
+                {
+                  "eastM": -6395,
+                  "northM": -6307,
+                  "bearingDeg": 231.4,
+                  "radiusM": 510,
+                  "halfWidthM": 62
+                },
+                {
+                  "eastM": -5888,
+                  "northM": -5247,
+                  "bearingDeg": 246.4,
+                  "radiusM": 820,
+                  "halfWidthM": 215
+                },
+                {
+                  "eastM": -3915,
+                  "northM": -4780,
+                  "bearingDeg": 235,
+                  "radiusM": 99,
+                  "halfWidthM": 46
+                },
+                {
+                  "eastM": -5770,
+                  "northM": -4354,
+                  "bearingDeg": 273.4,
+                  "radiusM": 740,
+                  "halfWidthM": 152
+                },
+                {
+                  "eastM": -6756,
+                  "northM": -3765,
+                  "bearingDeg": 284.4,
+                  "radiusM": 540,
+                  "halfWidthM": 95
+                }
+              ]
+            }
+          ],
+          "cloudCover": 0.86,
+          "cloudBaseM": 2250,
+          "cloudDarkness": 1,
+          "windDirectionDeg": 318,
+          "windSpeed": 8,
+          "visibilityKm": 16,
+          "precipitationType": "none",
+          "precipitationIntensity": 0,
+          "storm": false
+        }
+      }
+    ]
+  },
+  "timeline": {
+    "keyframes": [
+      {
+        "t": 0,
+        "shapes": []
+      }
+    ],
+    "order": [],
+    "groups": []
+  },
+  "observerTrack": {
+    "keyframes": [
+      {
+        "t": 0,
+        "pose": {
+          "lat": 45.631536,
+          "lng": -0.9868809,
+          "elevationM": 14,
+          "headingDeg": 232.6,
+          "pitchDeg": 6.5,
+          "rollDeg": 0,
+          "fovDeg": 25.2
+        }
+      }
+    ]
+  },
+  "soundTrack": {
+    "keyframes": []
+  },
+  "sources": [
+    {
+      "title": "LiDAR HD, canopy height model and classification (the trees, the heights and the roofs of what stands round the spot), flown 2021-09-02",
+      "url": "https://geoservices.ign.fr/lidarhd",
+      "publication": {
+        "publisher": "IGN",
+        "time": "2021-09-02"
+      }
+    },
+    {
+      "title": "BD TOPO (the buildings with their heights and materials, the bridges and the lines round the spot), edited 2026-03-20",
+      "url": "https://geoservices.ign.fr/bdtopo",
+      "publication": {
+        "publisher": "IGN",
+        "time": "2026-03-20"
+      }
+    },
+    {
+      "title": "Aerial photograph of the IGN (the colour of the roofs), flown 2024-08-26",
+      "url": "https://geoservices.ign.fr/bdortho",
+      "publication": {
+        "publisher": "IGN",
+        "time": "2024-08-26"
+      }
+    }
+  ],
+  "snapshots": {
+    "crops": {
+      "src": "sky-test-halos.crops.json",
+      "takenOn": "2026-12-21",
+      "attribution": "Crops © ASP and IGN, Registre parcellaire graphique of the year (Licence Ouverte 2.0)"
+    },
+    "relief": {
+      "src": "sky-test-halos.relief.zip",
+      "takenOn": "2026-10-30",
+      "attribution": "Relief © IGN, LiDAR HD and RGE ALTI (Licence Ouverte 2.0) in France; © AWS Open Data (SRTM, ETOPO1) elsewhere"
+    },
+    "imagery": {
+      "src": "sky-test-halos.imagery.zip",
+      "takenOn": "2026-10-30",
+      "attribution": "Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community"
+    },
+    "roads": {
+      "src": "sky-test-halos.roads.json",
+      "takenOn": "2026-10-30",
+      "attribution": "Roads © IGN, BD TOPO, in France; © OpenStreetMap contributors elsewhere, as drawn today"
+    },
+    "water": {
+      "src": "sky-test-halos.water.json",
+      "takenOn": "2026-10-30",
+      "attribution": "Water © IGN, BD TOPO, in France; © OpenStreetMap contributors elsewhere"
+    },
+    "railways": {
+      "src": "sky-test-halos.railways.json",
+      "takenOn": "2026-10-30",
+      "attribution": "Railways © IGN, BD TOPO, in France; © OpenStreetMap contributors elsewhere, as drawn today"
+    },
+    "map": {
+      "src": "sky-test-halos.map.zip",
+      "takenOn": "2026-10-30",
+      "attribution": "Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community"
+    },
+    "decor": {
+      "src": "sky-test-halos.decor.json",
+      "takenOn": "2026-10-30",
+      "attribution": "Canopy © IGN, LiDAR HD; buildings, bridges and lines © IGN, BD TOPO (Licence Ouverte 2.0), as surveyed on days the services do not give"
+    }
+  },
+  "instrument": "phone-landscape",
+  "sway": 0
+}

@@ -18,6 +18,8 @@ type Deck = { layer: CloudLayer; parentId: string; instance?: CloudInstance; vol
 /** Owns a stable render object per layer. Timeline interpolation only changes uniforms. */
 export class LayeredCloudSystem {
   private readonly decks = new Map<string, Deck>()
+  /** Single opt-in sheet, shared by the sky and cloud-shadow passes. */
+  shaftDeck?: Mesh<SphereGeometry, ShaderMaterial>
   private noise?: ReturnType<typeof createCloudNoise>
   private detail?: ReturnType<typeof createCloudDetail>
   private halo?: IceHaloEffect
@@ -50,6 +52,9 @@ export class LayeredCloudSystem {
           density: instance.density, darkness: instance.darkness ?? layer.darkness,
           seed: instance.seed ?? cloudSeed(layer), instances: undefined } }))
     ]})
+    this.shaftDeck = undefined
+    const only = layers.length === 1 ? layers[0].layer : undefined
+    const sheet = only?.lightShafts && only.type !== "cirrus" ? only : undefined
     const wanted = new Set(layers.map(entry => entry.key))
     for (const [id, deck] of this.decks) if (!wanted.has(id)) {
       this.disposeDeck(deck)
@@ -62,7 +67,7 @@ export class LayeredCloudSystem {
       // whatever the mode: a volume set among a surface's flat texture is a thing of another kind
       // (which is exactly how the catalogue page, which never asks for volumes, showed it).
       const volumetric = instance !== undefined
-        || (layer.type !== "cirrus" && (this.mode === "volume" || (layer.instances?.length ?? 0) > 0))
+        || (layer !== sheet && layer.type !== "cirrus" && (this.mode === "volume" || (layer.instances?.length ?? 0) > 0))
       let deck = this.decks.get(key)
       if (deck && !!deck.volume !== volumetric) {
         this.disposeDeck(deck)
@@ -93,6 +98,7 @@ export class LayeredCloudSystem {
         deck.volume.mesh.renderOrder = order
       }
       if (deck.surface && deck.uniforms) {
+        if (layer === sheet) this.shaftDeck = deck.surface
         deck.surface.renderOrder = order
         deck.surface.scale.y = layer.baseM < eyeM ? -1 : 1
         deck.surface.visible = layer.coverage > 0 && layer.density > 0
@@ -103,6 +109,16 @@ export class LayeredCloudSystem {
         deck.uniforms.layerHeight.value = Math.max(1, Math.abs(layer.baseM - eyeM) * deck.uniforms.fieldScale.value)
         deck.uniforms.fibrous.value = layer.type === "cirrus" ? 1 : 0
         deck.uniforms.uBelowM.value = eyeM - layer.baseM
+        const gaps = layer === sheet ? layer.openings : undefined
+        const u = deck.uniforms
+        u.gapCount.value = Math.min(u.gapCenters.value.length, gaps?.length ?? 0)
+        if (gaps) for (let i = 0; i < u.gapCount.value; i++) {
+          const g = gaps[i], scale = u.fieldScale.value, seed = cloudSeed(layer)
+          const b = g.bearingDeg * Math.PI / 180, x = Math.sin(b), z = -Math.cos(b)
+          const along = Math.max(1, g.radiusM) * scale, across = Math.max(1, g.halfWidthM) * scale
+          u.gapCenters.value[i].set(g.eastM * scale + seed % 97, -g.northM * scale + seed % 37, 0, 0)
+          u.gapAxes.value[i].set(x / along, z / along, -z / across, x / across)
+        }
       }
     })
     // The strongest ice deck may be another one now, or a new one.
@@ -310,6 +326,7 @@ export class LayeredCloudSystem {
     this.halo = undefined
     for (const deck of this.decks.values()) this.disposeDeck(deck)
     this.decks.clear()
+    this.shaftDeck = undefined
     this.noise?.dispose()
     this.detail?.dispose()
   }

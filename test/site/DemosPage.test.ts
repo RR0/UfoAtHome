@@ -9,6 +9,14 @@ describe("DemoSectionPage", () => {
   const catalogue = new DemoCatalogue()
   const html = catalogue.sections.map(section => new DemoSectionPage(section, catalogue).render("fr")).join("\n")
 
+  it("lists the crepuscular rays recording in the sky section", () => {
+    const sky = catalogue.sections.find(section => section.id === "sky")!
+    const page = new DemoSectionPage(sky, catalogue).render("fr")
+    expect(page).toContain('id="crepuscular-rays"')
+    expect(page).toContain("Rayons crépusculaires")
+    expect(page).toContain("sky-test-crepuscular-rays.json")
+  })
+
   it("gives each card's title an id, so that the site adds no anchor link beside it", () => {
     const titles = [...html.matchAll(/<h3\b([^>]*)>/g)]
     expect(titles.length).toBeGreaterThan(10)

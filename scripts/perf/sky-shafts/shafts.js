@@ -2,6 +2,7 @@
 // No scene, weather or quality changes. Only one visible thin shell is supported.
 import { FloatType, RedFormat, HalfFloatType, LinearFilter, RepeatWrapping, WebGLRenderTarget,
   GLSL3, RawShaderMaterial, Vector3 } from 'three'
+import { ScatteredSky } from '../../../src/render3d/ScatteredSky.ts'
 import { AtmosphereTables } from '../../../src/render3d/AtmosphereTables.ts'
 import { SURFACE_TRANSMISSION_GLSL, DECK_SHELL_RATIO } from '../../../src/render3d/CloudSystem.ts'
 import { AerialPerspective } from '../../../src/engine/atmosphere/AerialPerspective.ts'
@@ -27,7 +28,7 @@ const fieldShader = size => `
     result = vec4(surfaceBeam(sinh(grid) * layerHeight / fieldScale, vec3(0.,1.,0.)));
   }`
 
-const prefixShader = (width, height, steps, exact) => AtmosphereTables.COMMON + `
+const prefixShader = (width, height, steps, exact, dipped = false) => AtmosphereTables.COMMON + `
   uniform vec4 uCieX[4], uCieY[4], uCieZ[4], uScotopic[4];
   uniform vec3 rays[9];
   uniform float uObserverRadius, deckHeight;
@@ -67,7 +68,8 @@ const prefixShader = (width, height, steps, exact) => AtmosphereTables.COMMON + 
   void main() {
     vec2 uv = gl_FragCoord.xy / vec2(${width}.0,${height}.0);
     float az = (uv.x-.5)*2.*PI;
-    float el = uv.y*PI*.5;
+    float dip = ${dipped ? 'acos(GROUND/uObserverRadius)' : '0.'};
+    float el = uv.y*(PI*.5+dip)-dip;
     vec3 dir = vec3(sin(az)*cos(el),sin(el),-cos(az)*cos(el));
     float r = uObserverRadius;
     float c = deckHeight*(2.*r+deckHeight);
@@ -120,7 +122,7 @@ function replace(source, token, replacement) {
 
 // Both paths use the sky's own radiance and eye transfer. Keep resolved
 // sources, halo, disc, terrain depth and shell opacity in native passes.
-function composition(sky, cloud, moon) {
+function composition(cloud, moon) {
   const scale = moon ? 'uMoonScale' : 'uSunScale'
   const helper = `
     uniform sampler2D uLost, uPrefix, uThrough;
@@ -132,16 +134,8 @@ function composition(sky, cloud, moon) {
     vec3 eyeOf(vec4 a){ return relativeOf(a.xyz*uExposureScale,a.w*uExposureScale); }
     vec4 lossAt(vec2 uv){return ${scale}*uOcclude*textureLod(uLost,uv,0.);}
   `
-  const begin = sky.indexOf('uniform sampler2D uSunView')
-  const end = sky.indexOf('light *= uExposureScale;')
-  const common = replace(sky.slice(begin,end),'void main() {\n          vec3 dir = normalize(vDirection);',
-    'vec4 nativeLight(vec3 dir) {') + 'return light; }\n' + helper
-  const dome = sky.slice(0,begin)+common+`
-    void main(){
-      vec3 dir=normalize(vDirection);
-      vec4 light=nativeLight(dir);
-      if(dir.y>0.) light-=lossAt(shaftUv(dir));
-      `+sky.slice(end)
+  const common = ScatteredSky.radianceShader()+helper
+  const dome = ScatteredSky.fragment(helper)
   const deck = replace(replace(cloud,'void main() {',common+'\nvoid main() {'),
     'gl_FragColor = uPremultiplied',`if(dir.y>0. && alpha>0.){
       vec2 uv=shaftUv(dir);
@@ -155,6 +149,25 @@ function composition(sky, cloud, moon) {
     }
     gl_FragColor = uPremultiplied`)
   return [dome,deck]
+}
+
+// Independent, dense direct evaluation of the native air pass for quality.js.
+// Use the same angular domain down to the depressed horizon.
+export function reference(r, {width, height, steps}) {
+  const tables = r.scatteredSky.tables
+  const sheet = r.layeredClouds.shaftDeck.material.uniforms
+  const result = new WebGLRenderTarget(width, height, {count:3, type:FloatType, depthBuffer:false})
+  const pass = shader({...tables.pathInputs.uniforms, ...sheet, rays:{value:r.shadowSource.directions},
+    deckHeight:{value:-sheet.uBelowM.value}}, prefixShader(width,height,steps,true,true))
+  // Split this offline reference into short draws for the GPU watchdog.
+  result.scissorTest = true
+  return {result, set(){}, update(){
+    for(let y=0;y<height;y+=4) {
+      result.scissor.set(0,y,width,Math.min(4,height-y))
+      tables.drawPath(pass,result)
+      r.renderer.readRenderTargetPixels(result,0,y,1,1,new Float32Array(4))
+    }
+  }, dispose(){pass.dispose();result.dispose()}}
 }
 
 export function prepare(r, {size=1024,width=512,height=128,steps=48,exact=false}={}) {
@@ -176,7 +189,7 @@ export function prepare(r, {size=1024,width=512,height=128,steps=48,exact=false}
   const pass=shader({...tables.skyViewMaterial.uniforms,...u,rays:{value:source.directions},
     deckHeight:{value:-u.uBelowM.value},field:{value:atlas.texture},shift},prefixShader(width,height,steps,exact))
   const materials=[sky.material,deck.material], original=materials.map(m=>m.fragmentShader)
-  const modified=composition(...original,moon)
+  const modified=composition(original[1],moon)
   const additions={uLost:{value:result.textures[0]},uPrefix:{value:result.textures[1]},
     uThrough:{value:result.textures[2]},uOcclude:{value:1}}
   Object.assign(deck.material.uniforms,sky.material.uniforms,additions)

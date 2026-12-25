@@ -631,6 +631,20 @@ export class AtmosphereTables {
     return source === "sun" ? this.sunView : source === "moon" ? this.moonView : this.flareView
   }
 
+  /** A finite sky integral must use the same medium and spectral response as the dome. */
+  get pathInputs() {
+    return { key: this.mediumKey, uniforms: this.skyViewMaterial.uniforms }
+  }
+
+  drawPath(material: RawShaderMaterial, target: WebGLRenderTarget): void {
+    const previous = this.renderer.getRenderTarget(), face = this.renderer.getActiveCubeFace(), level = this.renderer.getActiveMipmapLevel()
+    try {
+      this.draw(material, target)
+    } finally {
+      this.renderer.setRenderTarget(previous, face, level)
+    }
+  }
+
   private draw(material: RawShaderMaterial, target: WebGLRenderTarget): void {
     this.quad.material = material
     this.renderer.setRenderTarget(target)

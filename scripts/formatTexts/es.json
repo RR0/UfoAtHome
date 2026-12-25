@@ -1,4 +1,6 @@
 {
+ "Opt in to a thin surface and integrate sunlight below it.": "Usar una capa delgada y calcular la dispersión de la luz solar bajo ella.",
+ "Up to eight gaps in a lightShafts sheet.": "Hasta ocho claros en una capa con lightShafts.",
  "Puddle coverage lost to evaporation per minute, in percentage points (zero keeps meltwater).": "Pérdida de cobertura de charcos por evaporación por minuto en puntos porcentuales (cero conserva el agua de deshielo).",
  "Snow cover lost per minute in percentage points, zero keeps the snow (default).": "Pérdida de cobertura de nieve por minuto en puntos porcentuales, cero conserva la nieve (por defecto).",
  "Fraction of ground already covered by hail, from 0 to 1.": "Fracción del suelo ya cubierto de granizo, de 0 a 1.",

@@ -4,7 +4,7 @@ import {
   Scene, ShaderMaterial, Vector3, WebGLRenderTarget, ZeroFactor
 } from "three"
 import type { WebGLRenderer } from "three"
-import { SURFACE_TRANSMISSION_GLSL } from "./CloudSystem.js"
+import { openingKey, SURFACE_TRANSMISSION_GLSL } from "./CloudSystem.js"
 import type { CloudUniforms } from "./CloudSystem.js"
 import { DiscTransmission } from "./DiscTransmission.js"
 import { cloudTransmissionShader, VolumetricCloudLayer } from "./VolumetricClouds.js"
@@ -114,7 +114,7 @@ export class CloudShadows {
       .divideScalar(4 * scale).round().multiplyScalar(4 * scale)
     this.shift.subVectors(u.fieldOffset.value, anchor).divideScalar(scale)
     return [anchor.x, anchor.z, scale, u.layerHeight.value, u.coverage.value, u.opticalDensity.value,
-      u.fibrous.value, ...source.directions.flatMap(d => d.toArray())].join(",")
+      u.fibrous.value, openingKey(u), ...source.directions.flatMap(d => d.toArray())].join(",")
   }
 
   draw(renderer: WebGLRenderer, layers: Layer[], source: DiscTransmission) {

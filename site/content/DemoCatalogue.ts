@@ -496,6 +496,17 @@ export class DemoCatalogue {
           }
         },
         {
+          id: "crepuscular-rays",
+          src: "/demo-data/sky-test-crepuscular-rays.json",
+          title: { en: "Crepuscular rays", fr: "Rayons crépusculaires", es: "Rayos crepusculares", it: "Raggi crepuscolari" },
+          blurb: {
+            en: "A fixed view over Royan in simulated weather. As the wind carries gaps in the clouds across the Sun, shafts of light sweep through the haze and bright patches cross the fields.",
+            fr: "Dans ce ciel simulé au-dessus de Royan, le vent déplace les trouées entre les nuages. En plan fixe, on voit les rayons traverser la brume et les taches de soleil glisser sur les champs.",
+            es: "En este cielo simulado sobre Royan, el viento desplaza los claros entre las nubes. En un plano fijo se ven los rayos atravesar la bruma y las manchas de sol recorrer los campos.",
+            it: "In questo cielo simulato sopra Royan, il vento sposta i varchi fra le nuvole. A inquadratura fissa si vedono i raggi attraversare la foschia e le chiazze di sole scorrere sui campi."
+          }
+        },
+        {
           id: "halos",
           src: "/demo-data/sky-test-halos.json",
           title: { en: "Ice haloes and sundogs", fr: "Halos de glace et parhélies", es: "Halos de hielo y parhelios", it: "Aloni di ghiaccio e pareli" },
