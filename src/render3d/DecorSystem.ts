@@ -911,6 +911,44 @@ export class DecorSystem {
   }
 
   /**
+   * How a vehicle rests on the ground: leaning as the slope under it does, on the plane that fits its footprint best (least squares),
+   * raised until no ground of the footprint comes through it. Set level on the highest ground instead (see groundUnderFootprint), its
+   * downhill wheels hung in the air, by 18 cm on a slope of 8 %, over a shadow that did not touch them.
+   *
+   * @returns The height under its middle, and its attitude for a group turned in the order YXZ: nose up, then right side up, radians.
+   */
+  static vehicleStance(object: DecorObject, x: number, z: number, headingDeg: number | undefined,
+    ground: (x: number, z: number) => number): { y: number, pitchRad: number, rollRad: number } {
+    const { widthM, lengthM } = DecorSystem.sizeOf(object)
+    const heading = (headingDeg ?? 0) * DEG_TO_RAD
+    const sin = Math.sin(heading), cos = Math.cos(heading)
+    const rows = Math.min(21, Math.max(2, Math.ceil(lengthM / 0.75) + 1))
+    const columns = Math.min(21, Math.max(2, Math.ceil(widthM / 0.75) + 1))
+    const samples: { along: number, across: number, y: number }[] = []
+    let sum = 0, alongY = 0, acrossY = 0, alongSquare = 0, acrossSquare = 0
+    for (let row = 0; row < rows; row++) {
+      const along = (row / (rows - 1) - 0.5) * lengthM
+      for (let column = 0; column < columns; column++) {
+        const across = (column / (columns - 1) - 0.5) * widthM
+        const y = ground(x + sin * along + cos * across, z - cos * along + sin * across)
+        samples.push({ along, across, y })
+        // The samples are even about the middle: the three terms of the plane are found each on its own.
+        sum += y
+        alongY += along * y
+        acrossY += across * y
+        alongSquare += along * along
+        acrossSquare += across * across
+      }
+    }
+    const middle = sum / samples.length
+    const climb = alongSquare > 0 ? alongY / alongSquare : 0
+    const bank = acrossSquare > 0 ? acrossY / acrossSquare : 0
+    const above = samples.reduce((most, each) => Math.max(most, each.y - (middle + climb * each.along + bank * each.across)), 0)
+    const pitchRad = Math.atan(climb)
+    return { y: middle + above, pitchRad, rollRad: Math.atan(bank * Math.cos(pitchRad)) }
+  }
+
+  /**
    * Where the two ends of an overhead line stand: the ground under the end its heading points away from (where the line is laid) and how much
    * higher or lower the ground is under the end it points to.
    *

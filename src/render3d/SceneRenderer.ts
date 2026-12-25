@@ -4191,9 +4191,11 @@ export class SceneRenderer {
       // the object (the offset above), so a still object keeps its answer while the observer moves.
       // The four hundred ground readings a footprint takes were a tenth of every frame of Valensole.
       const terrain = this.terrainMesh
+      // A vehicle on its wheels leans with the slope. Not the one the eye is in, whose cabin and view are stated level (see occupantView).
+      const leans = object.kind === "vehicle" && placement.altitudeM === 0 && object.id !== inhabited?.id
       const footprintKey = `${terrain?.geometry.uuid}:${(x - (terrain?.position.x ?? 0)).toFixed(3)}:`
         + `${(z - (terrain?.position.z ?? 0)).toFixed(3)}:${(terrain?.position.y ?? 0).toFixed(3)}:`
-        + `${placement.headingDeg}:${placement.altitudeM}:${terraceStamp}`
+        + `${placement.headingDeg}:${placement.altitudeM}:${terraceStamp}:${leans}`
       if (group.userData.footprintKey !== footprintKey) {
         if (object.kind === "wire") {
           // A span stands on the ground at each of its two poles, not on the highest of the ground along it (see DecorSystem.wireGround).
@@ -4208,8 +4210,15 @@ export class SceneRenderer {
           const sin = Math.sin(theta)
           group.userData.footprintGroundY = centreY
           StreetFurnitureGeometry.drape(DecorSystem.bodyOf(group), (lx, lz) => this.groundYUnder(x + lx * cos + lz * sin, z - lx * sin + lz * cos) - centreY)
+        } else if (leans) {
+          const stance = DecorSystem.vehicleStance(object, x, z, placement.headingDeg, this.footprintGround())
+          group.userData.footprintGroundY = stance.y
+          group.rotation.order = "YXZ"
+          group.rotation.x = stance.pitchRad
+          group.rotation.z = stance.rollRad
         } else {
           group.userData.footprintGroundY = this.groundUnderFootprint(object, x, z, placement.headingDeg, placement.altitudeM)
+          if (object.kind === "vehicle") group.rotation.x = group.rotation.z = 0
         }
         group.userData.footprintKey = footprintKey
       }
@@ -4514,18 +4523,21 @@ export class SceneRenderer {
    * Crops receive their finer per-plant fit immediately afterwards. Altitude is added by the caller.
    */
   private groundUnderFootprint(object: DecorObject, x: number, z: number, headingDeg: number | undefined, altitudeM = 0): number {
+    return DecorSystem.groundUnderFootprint(object, x, z, headingDeg, this.footprintGround(), altitudeM)
+  }
+
+  /** The ground as a whole footprint is about to read it, sample after sample (see groundYUnder). */
+  private footprintGround(): (x: number, z: number) => number {
     const mesh = this.terrainMesh
-    if (!mesh || this.terraces.length) {
-      return DecorSystem.groundUnderFootprint(object, x, z, headingDeg, (px, pz) => this.groundYUnder(px, pz), altitudeM)
-    }
+    if (!mesh || this.terraces.length) return (px, pz) => this.groundYUnder(px, pz)
     // The grid and its placement are invariant throughout one footprint. Keep every sample,
     // including the sea floor correction at the coast.
     const sample = this.heightSampler(mesh)
     const origin = mesh.position
-    return DecorSystem.groundUnderFootprint(object, x, z, headingDeg, (px, pz) => {
+    return (px, pz) => {
       const terrain = origin.y + sample(px - origin.x, pz - origin.z)
       return terrain >= -this.siteElevationM ? terrain : Math.max(terrain, this.seaSurfaceYAt(px, pz))
-    }, altitudeM)
+    }
   }
 
   /**

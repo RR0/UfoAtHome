@@ -580,6 +580,32 @@ describe("decor terrain anchoring", () => {
     expect(DecorSystem.groundUnderFootprint(car, 0, 0, 90, counted, 300)).toBe(0)
     expect(reads).toBe(1)
   })
+
+  it("leans a vehicle with the slope, its four wheels on the ground whichever way it faces", () => {
+    const car = vehicle({ sizeM: { widthM: 1.8, lengthM: 4.2, heightM: 1.5 } })
+    const slope = (x: number, z: number) => 3 + 0.12 * x - 0.2 * z
+    for (const headingDeg of [0, 57, 270]) {
+      const stance = DecorSystem.vehicleStance(car, 5, -7, headingDeg, slope)
+      const group = new Group()
+      group.position.set(5, stance.y, -7)
+      group.rotation.set(stance.pitchRad, -headingDeg * Math.PI / 180, stance.rollRad, "YXZ")
+      group.updateMatrixWorld()
+      for (const [x, z] of [[-0.7, -1.3], [0.7, -1.3], [-0.7, 1.3], [0.7, 1.3]]) {
+        const wheel = new Vector3(x, 0, z).applyMatrix4(group.matrixWorld)
+        expect(wheel.y - slope(wheel.x, wheel.z)).toBeCloseTo(0, 6)
+      }
+    }
+  })
+
+  it("stands a vehicle level on level ground, and clear of a ridge under its middle", () => {
+    const car = vehicle({ sizeM: { widthM: 1.8, lengthM: 4.2, heightM: 1.5 } })
+    const level = DecorSystem.vehicleStance(car, 0, 0, 30, () => 2)
+    expect([level.y, level.pitchRad, level.rollRad]).toEqual([2, 0, 0].map(value => expect.closeTo(value, 9)))
+    const ridge = (_x: number, z: number) => Math.max(0, 0.3 - Math.abs(z) * 0.3)
+    const over = DecorSystem.vehicleStance(car, 0, 0, 0, ridge)
+    expect(over.pitchRad).toBeCloseTo(0, 6)
+    expect(over.y).toBeCloseTo(0.3, 6)
+  })
 })
 
 describe("DecorSystem declared lamps seen against a sky", () => {
