@@ -1,3 +1,4 @@
+import { SkyGaze } from "./SkyGaze.js"
 import { EmbedScript } from "../src/component/EmbedScript.js"
 import { Licence } from "./Licence.js"
 import { Headings } from "./Headings.js"
@@ -214,11 +215,12 @@ export class Layout {
     const outline = app ? undefined : this.outline.render(content, words.onThisPage, crumb?.[1])
     const scripts = loader || script ? `<script type="module">\n// Where this site's own pages load their modules from — see Layout.versioned.\nconst SITE_LIB = ${JSON.stringify(this.versioned("/lib"))}\n${loader}${script ?? ""}\n</script>` : ""
     return `<!doctype html>
-<html lang="${language}">
+<html lang="${language}" style="--gaze: ${SkyGaze.of(meta)}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 ${this.languageRedirect(page, language)}
+${SkyGaze.SCRIPT}
   <title>${this.text(meta.title[language])} — UFO@home</title>
   <meta name="description" content="${this.attribute(meta.description[language])}">
   <link rel="canonical" href="${Layout.ORIGIN}${self}">
