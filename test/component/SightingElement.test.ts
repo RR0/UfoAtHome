@@ -1139,6 +1139,33 @@ describe("SightingElement i18n", () => {
     spy.mockRestore()
   })
 
+  it("names the observers of a case in the reader's language when it comes after the case", async () => {
+    const event = (url: string, en: string, fr: string) => ({ type: "event", eventType: "sighting", time: "2013-02-15", title: { en, fr }, url })
+    const unnamed = { ...bilingual, observer: undefined }
+    stubFetch({
+      "case.json": { events: [event("eye.json", "Naked eye", "À l'œil nu"), event("dashcam.json", "Dashcam", "Caméra de tableau de bord")] },
+      [new URL("eye.json", location.href).href]: unnamed, [new URL("dashcam.json", location.href).href]: unnamed
+    })
+    const section = document.createElement("section")
+    section.lang = "en"
+    document.body.appendChild(section)
+    const element = document.createElement(SIGHTING_ELEMENT_NAME) as SightingElement
+    section.appendChild(element)
+    await element.loadFromSrc("case.json")
+    const select = element.shadowRoot!.getElementById("observer") as HTMLSelectElement
+    const names = () => [...select.options].map(option => option.textContent)
+    await waitFor(() => names().join() === "Naked eye,Dashcam")
+    select.value = select.options[1]!.value
+    select.dispatchEvent(new Event("change"))
+
+    const french = document.createElement("section")
+    french.lang = "fr"
+    document.body.appendChild(french)
+    french.appendChild(element)
+    await waitFor(() => names().join() === "À l'œil nu,Caméra de tableau de bord")
+    expect(select.selectedIndex).toBe(1)
+  })
+
   it("takes the page's language when put in it after being created, for its messages and the recording's texts alike", async () => {
     const spy = vi.spyOn(navigator, "languages", "get").mockReturnValue(["fr", "en"])
     stubFetch({ "john.json": bilingual })

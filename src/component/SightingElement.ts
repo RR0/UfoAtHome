@@ -468,6 +468,7 @@ export class SightingElement extends HTMLElement {
     this.accountPrefix.textContent = (this.messages?.accountBy ?? "")
     this.interpretationLabel.textContent = (this.messages?.interpretation ?? "")
     this.confrontationHeading.textContent = (this.messages?.confrontation ?? "")
+    this.nameObservers()
     const shown = this.entries.find(entry => entry.src === this.currentSrc)
     if (shown) this.offerInterpretations(shown)
     this.updateCompareButton()
@@ -791,20 +792,12 @@ export class SightingElement extends HTMLElement {
     this.toolbarElement.hidden = entries.length === 0
     this.updatePickers()
     this.observerSelect.innerHTML = ""
-    // Never the URL: a recording that names nobody is listed by its place in the list, which at
-    // least says what it is. `/demo-data/sky-test-halos.json` as a observer's name said nothing
-    // and looked like a fault.
-    // A recording that names nobody (a dashcam, a security camera) is told by what the case calls it, when it calls it anything.
-    const names = entries.map((entry, index) => this.observerName(this.plain(entry).observer) ?? this.caseTitleOf(entry)
-      ?? this.plain(entry).observer?.id ?? (this.messages?.unnamedObserver ?? "").replace("{n}", String(index + 1)))
-    for (const [index, entry] of entries.entries()) {
+    for (const entry of entries) {
       const option = document.createElement("option")
       option.value = entry.src
-      // One observer who saw several things has several recordings: each is then told by what the case calls it.
-      const shared = names.filter(name => name === names[index]).length > 1
-      option.textContent = (shared ? this.caseTitleOf(entry) : undefined) ?? names[index]
       this.observerSelect.appendChild(option)
     }
+    this.nameObservers()
 
     // Keeps the current observer selected if the new list still has them (e.g. a case
     // re-read), otherwise falls back to the first observer.
@@ -813,6 +806,22 @@ export class SightingElement extends HTMLElement {
       this.selectObserver(next.src)
     } else {
       this.updateAccountLine()
+    }
+  }
+
+  /** Writes the observers' names in their list, in the reader's language: again when that language comes after the case (see loadLocaleMessages). */
+  private nameObservers(): void {
+    // Never the URL: a recording that names nobody is listed by its place in the list, which at
+    // least says what it is. `/demo-data/sky-test-halos.json` as a observer's name said nothing
+    // and looked like a fault.
+    // A recording that names nobody (a dashcam, a security camera) is told by what the case calls it, when it calls it anything.
+    const names = this.entries.map((entry, index) => this.observerName(this.plain(entry).observer) ?? this.caseTitleOf(entry)
+      ?? this.plain(entry).observer?.id ?? (this.messages?.unnamedObserver ?? "").replace("{n}", String(index + 1)))
+    for (const [index, entry] of this.entries.entries()) {
+      // One observer who saw several things has several recordings: each is then told by what the case calls it.
+      const shared = names.filter(name => name === names[index]).length > 1
+      const option = this.observerSelect.options[index]
+      if (option) option.textContent = (shared ? this.caseTitleOf(entry) : undefined) ?? names[index]
     }
   }
 
