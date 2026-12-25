@@ -4,13 +4,30 @@
 
 ## Démo du catalogue
 
-[Rayons crépusculaires](../../../public/demo-data/sky-test-crepuscular-rays.json) se trouve dans « Ce que contient le ciel », à `/demos/sky/#crepuscular-rays`. Pendant 42 s, le regard suit les rayons des nuages jusqu’aux champs, puis remonte vers les trouées. Seuls l’azimut et l’inclinaison varient. Le point de vue au-dessus de Royan et le champ vertical de 25,2° restent constants. Le vent de 8 m/s déplace les trouées d’une couche synthétique de stratocumulus à 2 250 m. Deux passages de lumière traversent le premier plan, notamment vers 10 s et 34 s. Le relief et le décor sont ceux de la démo des halos.
+[Rayons crépusculaires](../../../public/demo-data/sky-test-crepuscular-rays.json) se trouve dans « Ce que contient le ciel », à `/demos/sky/#crepuscular-rays`. À Royan le 29 octobre 2026 à 8 h 48 (UTC+1), le Soleil est à environ 10° de hauteur vers l’est-sud-est. Le vent de 8 m/s déplace une couche synthétique de stratocumulus à 2 250 m. Les variations de densité de cette couche suffisent à produire les faisceaux. La scène ne définit aucune ouverture dans `openings`. Le premier plan reste largement à l’ombre. Le relief et le décor sont ceux de la démo des halos.
 
-La démo active [SolarShafts](../../../src/render3d/SolarShafts.ts) par `lightShafts` sur une unique couche d’eau sans masses individuelles. Jusqu’à huit trouées elliptiques sont décrites en mètres dans `openings`, puis déformées par le bruit de la couche. Le ciel, le disque solaire et la carte des ombres au sol partagent le champ de transmission. La carte au sol garde sa projection locale et sa propre résolution. Les objets opaques masquent les rayons, sans correction de la diffusion dans l’air entre ces objets et la caméra. Le calcul du ciel suppose le disque solaire entièrement levé et l’observateur sous la couche. Il est désactivé pendant une éclipse, pour la Lune et sans les capacités WebGL nécessaires.
+La démo active [SolarShafts](../../../src/render3d/SolarShafts.ts) par `lightShafts` sur une unique couche d’eau sans masses individuelles. Le ciel, le disque solaire et la carte des ombres au sol partagent le champ de transmission. La carte au sol garde sa projection locale et sa propre résolution. Les objets opaques masquent les rayons, sans correction de la diffusion dans l’air entre ces objets et la caméra. Le calcul du ciel suppose le disque solaire entièrement levé et l’observateur sous la couche. Il est désactivé pendant une éclipse, pour la Lune et sans les capacités WebGL nécessaires.
 
 ### Mouvement du regard
 
-Les neuf images clés de la piste d’observation utilisent l’interpolation du lecteur. Le regard descend vers les champs vers 11,5 s et 33,6 s. La vidéo de secours reprend les mêmes 42 s du moteur à 24 images par seconde.
+Les huit images clés utilisent l’interpolation du lecteur. À 8 h 48 min 07 s, le regard porte à 121,9° d’azimut et 2,8° de hauteur. Il remonte le long des faisceaux jusqu’à 15,7° de hauteur vers 22,5 s, puis redescend vers l’horizon. L’observateur reste au même endroit et le champ vertical reste à 25,2°. La vidéo de secours reprend les mêmes 42 s du moteur à 24 images par seconde.
+
+### Fluidité de la scène du matin
+
+Comparaison avec la démo précédente de 15 h 30 (`27cd4f00`) dans Chrome sur un seul poste, terrain chargé, rayons actifs, à 1 125 × 844 pixels et au ratio 1,5. Deux passages par scène en ordre inversé, sur deux extraits de 2,1 s à partir de 8,4 et 30 s.
+
+| Mesure | 15 h 30 | 8 h 48 |
+|---|---:|---:|
+| Démarrage local | 1 047–1 406 ms | 699–721 ms |
+| Intervalle médian | 8,3 ms | 8,3 ms |
+| Intervalle au 95ᵉ centile | 9,2–9,3 ms | 9,1–9,4 ms |
+| Intervalles de plus de 50 ms | 0 | 0 |
+
+L’orientation et le décor visible changent aussi. Ces mesures courtes comparent la lecture des deux scènes et ne permettent pas d’isoler le coût des ouvertures ni de conclure à un gain au démarrage.
+
+### Mesures sur l’ancienne scène de 15 h 30
+
+Les comparaisons de mouvement et les contrôles en plan fixe ci-dessous portent sur la version qui utilisait huit ouvertures elliptiques dans la couche nuageuse.
 
 Comparaison sur le même poste dans Chrome, à 1 125 × 844 pixels, ratio 1,5, terrain et rayons actifs. Deux lectures par variante en ordre inversé, sur deux extraits de 2,1 s à partir de 8,4 et 30 s. L’intervalle médian vaut 8,3 ms dans les deux cas. Le 95ᵉ centile passe de 9,2–9,3 ms en plan fixe à 9,2–9,4 ms avec le mouvement, sans intervalle supérieur à 50 ms. Le démarrage local a pris 1,08 à 1,25 s en plan fixe et 1,03 à 1,08 s en mouvement. Ces mesures courtes ne permettent pas de conclure à un gain au démarrage.
 

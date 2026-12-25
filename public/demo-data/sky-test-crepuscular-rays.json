@@ -9,12 +9,12 @@
     "daylight"
   ],
   "description": {
-    "fr": "Simulation au-dessus de Royan. Le Soleil, en haut à gauche hors champ, éclaire la brume à travers les trouées d’une couche nuageuse. Le vent déplace les nuages et les taches de soleil sur les champs. Les faisceaux presque parallèles semblent s’écarter par effet de perspective. La météo est fictive.",
-    "en": "Simulation above Royan. The Sun, just outside the picture at the upper left, lights the haze through gaps in a cloud layer. The wind moves the clouds and the patches of sunlight on the fields. Perspective makes the nearly parallel beams appear to spread apart. The weather is fictional.",
-    "es": "Simulación sobre Royan. El Sol, fuera del encuadre por arriba a la izquierda, ilumina la bruma a través de los claros entre las nubes. El viento desplaza las nubes y las manchas de sol en los campos. Por efecto de la perspectiva, los haces casi paralelos parecen abrirse. El tiempo es ficticio.",
-    "it": "Simulazione sopra Royan. Il Sole, fuori campo in alto a sinistra, illumina la foschia attraverso i varchi fra le nuvole. Il vento sposta le nuvole e le chiazze di sole sui campi. Per effetto della prospettiva i fasci quasi paralleli sembrano divergere. Le condizioni meteo sono immaginarie."
+    "fr": "Royan, le 29 octobre 2026 à 8 h 48. Le regard se lève vers le Soleil derrière les nuages, puis revient vers l’horizon. Le vent déplace les nuages et la brume révèle les faisceaux de lumière qui passent entre eux. Presque parallèles, ils semblent s’écarter par effet de perspective. La météo est simulée.",
+    "en": "Royan, 29 October 2026 at 8:48 am. The view lifts towards the Sun behind the clouds, then returns to the horizon. As the wind moves the clouds, haze reveals the beams of sunlight passing between them. The nearly parallel beams appear to spread apart due to perspective. The weather is simulated.",
+    "es": "Royan, 29 de octubre de 2026 a las 8:48. La mirada se eleva hacia el Sol detrás de las nubes y vuelve al horizonte. El viento desplaza las nubes y la bruma revela los haces de luz que pasan entre ellas. Aunque son casi paralelos, parecen abrirse por efecto de la perspectiva. El tiempo es simulado.",
+    "it": "Royan, 29 ottobre 2026 alle 8:48. Lo sguardo sale verso il Sole dietro le nuvole, poi torna all’orizzonte. Il vento sposta le nuvole e la foschia rivela i fasci di luce che passano fra di esse. Quasi paralleli, sembrano divergere per effetto della prospettiva. Le condizioni meteo sono simulate."
   },
-  "time": "2026-10-29T15:30",
+  "time": "2026-10-29T08:48",
   "utcOffsetHours": 1,
   "durationSeconds": 42,
   "place": {
@@ -42,65 +42,7 @@
               "sizeM": 3700,
               "density": 1.6,
               "darkness": 1,
-              "seed": 176,
-              "openings": [
-                {
-                  "eastM": -4070,
-                  "northM": -4650,
-                  "bearingDeg": 230,
-                  "radiusM": 90,
-                  "halfWidthM": 42
-                },
-                {
-                  "eastM": -4881,
-                  "northM": -5778,
-                  "bearingDeg": 211.4,
-                  "radiusM": 555,
-                  "halfWidthM": 155
-                },
-                {
-                  "eastM": -5788,
-                  "northM": -6541,
-                  "bearingDeg": 219.4,
-                  "radiusM": 640,
-                  "halfWidthM": 87
-                },
-                {
-                  "eastM": -6395,
-                  "northM": -6307,
-                  "bearingDeg": 231.4,
-                  "radiusM": 510,
-                  "halfWidthM": 62
-                },
-                {
-                  "eastM": -5888,
-                  "northM": -5247,
-                  "bearingDeg": 246.4,
-                  "radiusM": 820,
-                  "halfWidthM": 215
-                },
-                {
-                  "eastM": -3915,
-                  "northM": -4780,
-                  "bearingDeg": 235,
-                  "radiusM": 99,
-                  "halfWidthM": 46
-                },
-                {
-                  "eastM": -5770,
-                  "northM": -4354,
-                  "bearingDeg": 273.4,
-                  "radiusM": 740,
-                  "halfWidthM": 152
-                },
-                {
-                  "eastM": -6756,
-                  "northM": -3765,
-                  "bearingDeg": 284.4,
-                  "radiusM": 540,
-                  "halfWidthM": 95
-                }
-              ]
+              "seed": 176
             }
           ],
           "cloudCover": 0.86,
@@ -134,92 +76,80 @@
           "lat": 45.631536,
           "lng": -0.9868809,
           "elevationM": 14,
-          "headingDeg": 227.7,
-          "pitchDeg": 7.3,
+          "headingDeg": 124.4,
+          "pitchDeg": 3.8,
           "rollDeg": 0,
           "fovDeg": 25.2
         }
       },
       {
-        "t": 4900,
+        "t": 7000,
         "pose": {
           "lat": 45.631536,
           "lng": -0.9868809,
           "elevationM": 14,
-          "headingDeg": 229.9,
-          "pitchDeg": 6.45,
+          "headingDeg": 121.9,
+          "pitchDeg": 2.8,
           "rollDeg": 0,
           "fovDeg": 25.2
         }
       },
       {
-        "t": 11500,
+        "t": 12500,
         "pose": {
           "lat": 45.631536,
           "lng": -0.9868809,
           "elevationM": 14,
-          "headingDeg": 234,
-          "pitchDeg": 3.35,
+          "headingDeg": 119.7,
+          "pitchDeg": 7.6,
           "rollDeg": 0,
           "fovDeg": 25.2
         }
       },
       {
-        "t": 15300,
+        "t": 18500,
         "pose": {
           "lat": 45.631536,
           "lng": -0.9868809,
           "elevationM": 14,
-          "headingDeg": 236.2,
-          "pitchDeg": 4.1,
+          "headingDeg": 117.4,
+          "pitchDeg": 15.2,
           "rollDeg": 0,
           "fovDeg": 25.2
         }
       },
       {
-        "t": 22200,
+        "t": 22500,
         "pose": {
           "lat": 45.631536,
           "lng": -0.9868809,
           "elevationM": 14,
-          "headingDeg": 234.1,
-          "pitchDeg": 7.35,
+          "headingDeg": 117.6,
+          "pitchDeg": 15.7,
           "rollDeg": 0,
           "fovDeg": 25.2
         }
       },
       {
-        "t": 27800,
+        "t": 29000,
         "pose": {
           "lat": 45.631536,
           "lng": -0.9868809,
           "elevationM": 14,
-          "headingDeg": 230.3,
-          "pitchDeg": 6.4,
+          "headingDeg": 121.6,
+          "pitchDeg": 9.6,
           "rollDeg": 0,
           "fovDeg": 25.2
         }
       },
       {
-        "t": 33600,
+        "t": 36500,
         "pose": {
           "lat": 45.631536,
           "lng": -0.9868809,
           "elevationM": 14,
-          "headingDeg": 232.9,
-          "pitchDeg": 2.7,
-          "rollDeg": 0,
-          "fovDeg": 25.2
-        }
-      },
-      {
-        "t": 37500,
-        "pose": {
-          "lat": 45.631536,
-          "lng": -0.9868809,
-          "elevationM": 14,
-          "headingDeg": 235.6,
-          "pitchDeg": 3.9,
+          "headingDeg": 125,
+          "pitchDeg": 3.2,
           "rollDeg": 0,
           "fovDeg": 25.2
         }
@@ -230,8 +160,8 @@
           "lat": 45.631536,
           "lng": -0.9868809,
           "elevationM": 14,
-          "headingDeg": 234.8,
-          "pitchDeg": 7.1,
+          "headingDeg": 123,
+          "pitchDeg": 5.6,
           "rollDeg": 0,
           "fovDeg": 25.2
         }
@@ -285,7 +215,7 @@
     },
     "roads": {
       "src": "sky-test-halos.roads.json",
-      "playbackSrc": "playback.c2ab60e8377be18922f1.json",
+      "playbackSrc": "playback.cb722cd4698038e9976e.json",
       "takenOn": "2026-10-30",
       "attribution": "Roads © IGN, BD TOPO, in France; © OpenStreetMap contributors elsewhere, as drawn today"
     },
@@ -296,6 +226,7 @@
     },
     "railways": {
       "src": "sky-test-halos.railways.json",
+      "playbackSrc": "playback.e70ea3d9a3c02785b5d4.json",
       "takenOn": "2026-10-30",
       "attribution": "Railways © IGN, BD TOPO, in France; © OpenStreetMap contributors elsewhere, as drawn today"
     },

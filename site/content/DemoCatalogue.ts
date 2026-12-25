@@ -503,10 +503,10 @@ export class DemoCatalogue {
           videoSrc: "/demo-data/sky-test-crepuscular-rays.mp4",
           title: { en: "Crepuscular rays", fr: "Rayons crépusculaires", es: "Rayos crepusculares", it: "Raggi crepuscolari" },
           blurb: {
-            en: "In this simulated sky over Royan, the wind moves gaps in the clouds. Follow the beams down through the haze to the patches of sunlight sweeping across the fields.",
-            fr: "Dans ce ciel simulé au-dessus de Royan, le vent déplace les trouées entre les nuages. Le regard suit les rayons à travers la brume, jusqu’aux taches de soleil qui glissent sur les champs.",
-            es: "En este cielo simulado sobre Royan, el viento desplaza los claros entre las nubes. La mirada sigue los rayos a través de la bruma hasta las manchas de sol que recorren los campos.",
-            it: "In questo cielo simulato sopra Royan, il vento sposta i varchi fra le nuvole. Lo sguardo segue i raggi attraverso la foschia fino alle chiazze di sole che scorrono sui campi."
+            en: "At 8:48 am over Royan, beams of sunlight fan out in the morning haze. Follow them up to the moving clouds, then back to the horizon in this simulated sky.",
+            fr: "À 8 h 48 au-dessus de Royan, les rayons du Soleil forment un éventail dans la brume du matin. Dans ce ciel simulé, le regard remonte les faisceaux jusqu’aux nuages poussés par le vent, puis revient vers l’horizon.",
+            es: "A las 8:48 en Royan, los rayos del Sol se abren en abanico en la bruma matinal. En este cielo simulado, la mirada sigue los haces hasta las nubes que arrastra el viento y vuelve al horizonte.",
+            it: "Alle 8:48 sopra Royan, i raggi del Sole si aprono a ventaglio nella foschia del mattino. In questo cielo simulato, lo sguardo risale lungo i raggi fino alle nuvole spinte dal vento, poi torna all’orizzonte."
           }
         },
         {
