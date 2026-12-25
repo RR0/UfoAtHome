@@ -534,6 +534,16 @@ ${retired}
 /kp/*
   Access-Control-Allow-Origin: *
   Cache-Control: public, max-age=86400
+
+# The recorded air traffic: fetched by scenes embedded anywhere, which showed an empty sky without it. A day of cache, the index
+# revalidated since it gains a day each time one is archived.
+/aircraft/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=86400
+
+/aircraft/index.json
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=0, must-revalidate
 `, "utf8")
 
     await writeFile(join(this.out, "robots.txt"),
