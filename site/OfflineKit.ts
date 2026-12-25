@@ -205,7 +205,8 @@ if ("serviceWorker" in navigator) {
     return [
       ...pageUrls,
       "/style.css", "/manifest.webmanifest", "/offline.html",
-      "/favicon.ico", "/icon-192.png", "/apple-touch-icon.png", "/logo.png", "/logo-96.png",
+      "/favicon.ico", "/icon-192.png", "/apple-touch-icon.png", "/logo.png", "/logo-96.png", 
+      "/sky/day-sky.webp", "/sky/day-sea.webp", "/sky/night-sky.webp", "/sky/night-sea.webp",
       ...libFiles.map(file => `/lib/${version}/${file}`)
     ]
   }

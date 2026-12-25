@@ -180,6 +180,7 @@ class SiteBuilder {
       await cp(join(this.root, "site", "assets", asset), join(this.out, asset))
     }
     await cp(join(this.root, "site", "assets", "method"), join(this.out, "method"), { recursive: true })
+    await cp(join(this.root, "site", "assets", "sky"), join(this.out, "sky"), { recursive: true })
     await cp(join(this.root, "site", "shots"), join(this.out, "shots"), { recursive: true })
     await cp(join(this.root, "public", "demo-data"), join(this.out, "demo-data"), { recursive: true })
     await buildPlaybackAnnexes(join(this.out, "demo-data"))
