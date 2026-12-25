@@ -104,7 +104,7 @@ const preloadNext = () => {
 
 const armSlideTimer = () => {
   clearTimeout(slideTimer)
-  if (auto && onScreen && !loading) slideTimer = setTimeout(() => { if (auto) show(index + 1) }, MAX_SLIDE_MS)
+  if (auto && onScreen && !loading && ufo()?.playbackState === "playing") slideTimer = setTimeout(() => { if (auto) show(index + 1) }, MAX_SLIDE_MS)
 }
 
 const show = async next => {
@@ -120,6 +120,7 @@ const show = async next => {
   if (loading) return
   loading = true
   ufo()?.removeEventListener("timeupdate", preloadNext)
+  ufo()?.removeEventListener("playbackchange", armSlideTimer)
   try {
     if (slide.observer) stage.setAttribute("observer", slide.observer)
     else stage.removeAttribute("observer")
@@ -142,6 +143,9 @@ const show = async next => {
         player.currentTime = highlight - LEAD_IN_MS
       }
       player.addEventListener("timeupdate", preloadNext)
+      // A loaded file may still wait for terrain, the sky and its first draw.
+      // Count the preview only once the renderer releases the playback clock.
+      player.addEventListener("playbackchange", armSlideTimer)
       if (onScreen) player.play()
     }
   } catch {

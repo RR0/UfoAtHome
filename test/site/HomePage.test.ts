@@ -15,6 +15,14 @@ describe("HomePage carousel", () => {
     const player = Object.assign(new EventTarget(), {
       play: vi.fn(), pause: vi.fn(), currentTime: 0, seekableDuration: 270000, playbackState: "paused"
     })
+    player.play.mockImplementation(() => {
+      player.playbackState = "playing"
+      player.dispatchEvent(new Event("playbackchange"))
+    })
+    player.pause.mockImplementation(() => {
+      player.playbackState = "paused"
+      player.dispatchEvent(new Event("playbackchange"))
+    })
     const preload = vi.fn()
     Object.assign(stage, { preloadFromSrc: preload, loadFromSrc: load, scene: { ufoElement: player }, sightingData: { summaryTime: 59 } })
     new Function("IntersectionObserver", page.script(language))(class { observe() {} })
@@ -69,6 +77,7 @@ describe("HomePage carousel", () => {
   it("prepares only the next demo on playback, never on a seek or on every tick", async () => {
     const { player, preload, load } = mount("fr")
     await vi.advanceTimersByTimeAsync(0)
+    player.playbackState = "paused"
     player.dispatchEvent(new Event("timeupdate"))
     expect(preload).not.toHaveBeenCalled()
     player.playbackState = "playing"
@@ -77,6 +86,19 @@ describe("HomePage carousel", () => {
     const demo = catalogue.demos.find(demo => demo.id === "valensole")!
     expect(preload).toHaveBeenCalledExactlyOnceWith(demo.playSrc)
     expect(load).toHaveBeenCalledOnce()
+  })
+
+  it("does not consume the preview window while a loaded recording waits for its first frame", async () => {
+    const { player, load } = mount("fr")
+    player.play.mockImplementation(() => {}) // The renderer still holds the clock.
+    await vi.advanceTimersByTimeAsync(30000)
+    expect(load).toHaveBeenCalledOnce()
+    player.playbackState = "playing"
+    player.dispatchEvent(new Event("playbackchange"))
+    await vi.advanceTimersByTimeAsync(23999)
+    expect(load).toHaveBeenCalledOnce()
+    await vi.advanceTimersByTimeAsync(1001)
+    expect(load).toHaveBeenCalledTimes(2)
   })
 
   it("opens the case at the featured account, keeps its full-player link and clears it on a standalone demo", async () => {

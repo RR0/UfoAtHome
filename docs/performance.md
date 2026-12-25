@@ -6651,3 +6651,28 @@ attempt. [Raw rejected-attempt results and its reproduction patch](experiments/a
 are retained so the same failed investigation need not be repeated. The objective
 is unfinished; pausing it does not claim that the atmosphere or 60 FPS goal has
 been achieved.
+
+## First visible frame and carousel playback clock
+
+A readiness notification ran before the first `renderOnce` and the subsequent
+`prepareViewChanges`. `SceneElement` releases its loader and observation clock on
+that notification. Synchronous first-draw and pipeline-preparation work could
+therefore consume observation time before the browser could show the first image.
+The release now follows that drawing, preparation and drawing-scope cleanup. No
+render pass, shader, sample count or physical model is changed or added.
+
+The home-page carousel also armed its 25-second preview timer as soon as the
+recording file was loaded, even while the renderer still held the clock. It now
+arms only when playback is actually running, listens for playback-state changes,
+and clears the listener when replacing the recording. The intentional featured
+preview start position is unchanged. Preparing a scene can still take time, and
+keeping the outgoing image during replacement is unchanged; this correction does
+not claim to shorten that preparation or remove all transition waits.
+
+Validation: 301 targeted tests passed across `SceneRendererPerformance`,
+`HomePage`, `SceneElement` and `UfoElement`. New deterministic regression cases
+verify release after a simulated 2-second drawing plus 3-second preparation, with
+no extra draw/preparation on subsequent frames, and preservation of the carousel
+preview window after a 30-second readiness delay. These are synthetic functional
+checks, not measured startup gains. No atmospheric research experiment or
+automatic objective was restarted.

@@ -6543,7 +6543,6 @@ export class SceneRenderer {
       this.skyHoldUntilMs = null
       this.skyGlow?.setWithheld(false)
       this.iceHalos?.setUrgent(false)
-      this.onFirstFrameHold?.(false)
       if (this.skyColoursStale && this.lastAstronomy) this.applySkyColours(this.lastAstronomy)
     }
     this.frameDirty = false
@@ -6570,6 +6569,9 @@ export class SceneRenderer {
     } finally {
       this.resolution.endDrawing()
     }
+    // Starting playback here must follow the actual first draw and its pipeline
+    // preparation: their synchronous cost belongs to loading, not the observation.
+    if (firstView) this.onFirstFrameHold?.(false)
     if (this.poseFollows) this.startExposure()
   }
 
