@@ -1,0 +1,248 @@
+
+> @rr0/ufoathome@0.253.0 build:embed-scene
+> tsc --noEmit && vite build --config vite.embed-scene.config.ts
+
+vite v6.4.3 building for production...
+transforming...
+[plugin vite:resolve] Module "node:assert" has been externalized for browser compatibility, imported by "/Users/javarome/project/@rr0/UfoAtHome/node_modules/@rr0/common/dist/assert/Assert.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+✓ 1151 modules transformed.
+rendering chunks...
+[plugin vite:reporter] 
+(!) /private/tmp/rr0-native-sky-direct-diffuse/src/engine/persistence/sightingJson.ts is dynamically imported by /private/tmp/rr0-native-sky-direct-diffuse/src/component/SceneElement.ts but also statically imported by /private/tmp/rr0-native-sky-direct-diffuse/src/component/UfoElement.ts, dynamic import will not move module into another chunk.
+
+computing gzip size...
+dist-embed-scene/logo-h2-w4Mwu.png                            21.73 kB
+dist-embed-scene/sky-glows.bin-GidUKaxR.gz                    48.34 kB
+dist-embed-scene/wind-BjklexY7.ogg                           251.58 kB
+dist-embed-scene/stars-mag7.5-B43R6Wvg.bin                   412.66 kB
+dist-embed-scene/stars-mag7.5-9-BLV2tFmZ.bin                 923.01 kB
+dist-embed-scene/thunder-DA48qs_v.wav                      1,323.04 kB
+dist-embed-scene/lunar-relief.bin-ByThqxUn.gz              2,298.25 kB
+dist-embed-scene/BirdKindMessages_en-c_-L7frF.js               0.07 kB │ gzip:   0.08 kB
+dist-embed-scene/KiteKindMessages_en-_EwcUf2T.js               0.07 kB │ gzip:   0.08 kB
+dist-embed-scene/BirdKindMessages_es-8Zo2t0o4.js               0.07 kB │ gzip:   0.09 kB
+dist-embed-scene/DroneKindMessages_es-B9XFRYnQ.js              0.07 kB │ gzip:   0.08 kB
+dist-embed-scene/DroneKindMessages_it-CSGsCaJQ.js              0.07 kB │ gzip:   0.08 kB
+dist-embed-scene/DroneKindMessages_en-CLygXcsv.js              0.07 kB │ gzip:   0.08 kB
+dist-embed-scene/DroneKindMessages_fr-CAX15_pk.js              0.07 kB │ gzip:   0.08 kB
+dist-embed-scene/BirdKindMessages_fr-C1TuqqEj.js               0.07 kB │ gzip:   0.09 kB
+dist-embed-scene/KiteKindMessages_es-GvvHRMvv.js               0.07 kB │ gzip:   0.09 kB
+dist-embed-scene/BirdKindMessages_it-DQZcrCkf.js               0.08 kB │ gzip:   0.09 kB
+dist-embed-scene/BalloonKindMessages_es-BfoEjhe1.js            0.08 kB │ gzip:   0.09 kB
+dist-embed-scene/BalloonKindMessages_fr-C3QJIuDJ.js            0.08 kB │ gzip:   0.09 kB
+dist-embed-scene/KiteKindMessages_it-9TGDUEH3.js               0.08 kB │ gzip:   0.09 kB
+dist-embed-scene/BalloonKindMessages_it-CkO7mqHp.js            0.08 kB │ gzip:   0.09 kB
+dist-embed-scene/BalloonKindMessages_en-C6tZ-5gT.js            0.08 kB │ gzip:   0.09 kB
+dist-embed-scene/AirshipKindMessages_en-DzGapVTV.js            0.08 kB │ gzip:   0.09 kB
+dist-embed-scene/LanternKindMessages_en-CQXdJ-k6.js            0.08 kB │ gzip:   0.09 kB
+dist-embed-scene/AirshipKindMessages_es-TE93uMSC.js            0.08 kB │ gzip:   0.09 kB
+dist-embed-scene/AirshipKindMessages_it-Cwa3MnJ-.js            0.08 kB │ gzip:   0.09 kB
+dist-embed-scene/FlareKindMessages_en-j3CY_TxX.js              0.09 kB │ gzip:   0.09 kB
+dist-embed-scene/AirshipKindMessages_fr-BTXNsW5W.js            0.09 kB │ gzip:   0.09 kB
+dist-embed-scene/KiteKindMessages_fr-DBn_beYy.js               0.09 kB │ gzip:   0.09 kB
+dist-embed-scene/FlareKindMessages_it-CmZmb3RP.js              0.09 kB │ gzip:   0.09 kB
+dist-embed-scene/LanternKindMessages_it-B8J-29Mj.js            0.09 kB │ gzip:   0.09 kB
+dist-embed-scene/LanternKindMessages_fr-D7tQa_tQ.js            0.09 kB │ gzip:   0.10 kB
+dist-embed-scene/LanternKindMessages_es-BOO6kPjs.js            0.09 kB │ gzip:   0.10 kB
+dist-embed-scene/FlareKindMessages_es-CZgrFIOO.js              0.10 kB │ gzip:   0.10 kB
+dist-embed-scene/FlareKindMessages_fr-B2MezoN2.js              0.10 kB │ gzip:   0.10 kB
+dist-embed-scene/BeamKindMessages_en-5RezNkyz.js               0.13 kB │ gzip:   0.13 kB
+dist-embed-scene/BeamKindMessages_it-X53Fuf2U.js               0.13 kB │ gzip:   0.13 kB
+dist-embed-scene/BeamKindMessages_es-B5vSWVjK.js               0.13 kB │ gzip:   0.14 kB
+dist-embed-scene/BeamKindMessages_fr--28-36OI.js               0.13 kB │ gzip:   0.13 kB
+dist-embed-scene/ReentryTypeNames_en-CBu890Bd.js               0.15 kB │ gzip:   0.13 kB
+dist-embed-scene/ReentryTypeNames_it-Yfq-TDip.js               0.15 kB │ gzip:   0.14 kB
+dist-embed-scene/ReentryTypeNames_es-_LnketjJ.js               0.15 kB │ gzip:   0.15 kB
+dist-embed-scene/ReentryTypeNames_fr-BXq89mrz.js               0.15 kB │ gzip:   0.15 kB
+dist-embed-scene/SearchlightKindMessages_en-CwJDAjsc.js        0.16 kB │ gzip:   0.14 kB
+dist-embed-scene/AuroraKindMessages_en-D_W4giJa.js             0.17 kB │ gzip:   0.15 kB
+dist-embed-scene/SearchlightKindMessages_es-CCCgZyTQ.js        0.18 kB │ gzip:   0.15 kB
+dist-embed-scene/AuroraKindMessages_it-DcwuoMkp.js             0.18 kB │ gzip:   0.15 kB
+dist-embed-scene/SearchlightKindMessages_it-CyWpJL5c.js        0.18 kB │ gzip:   0.15 kB
+dist-embed-scene/SearchlightKindMessages_fr-DsxiUhmK.js        0.18 kB │ gzip:   0.16 kB
+dist-embed-scene/AuroraKindMessages_fr-6IzUVbRH.js             0.19 kB │ gzip:   0.16 kB
+dist-embed-scene/AuroraKindMessages_es-jJ5_ltZq.js             0.19 kB │ gzip:   0.17 kB
+dist-embed-scene/ReentryKindMessages_en-CIa1BrH0.js            0.22 kB │ gzip:   0.15 kB
+dist-embed-scene/LaunchKindMessages_en-w0he8lXk.js             0.23 kB │ gzip:   0.19 kB
+dist-embed-scene/LaunchKindMessages_it-DT9K--rF.js             0.23 kB │ gzip:   0.19 kB
+dist-embed-scene/ReentryKindMessages_it-5grANLEu.js            0.23 kB │ gzip:   0.17 kB
+dist-embed-scene/LaunchKindMessages_es-BAswDn16.js             0.24 kB │ gzip:   0.20 kB
+dist-embed-scene/ReentryKindMessages_es-D86wh41f.js            0.24 kB │ gzip:   0.17 kB
+dist-embed-scene/ReentryKindMessages_fr-ti3S7n4P.js            0.25 kB │ gzip:   0.18 kB
+dist-embed-scene/LaunchKindMessages_fr-JoNv8v5J.js             0.25 kB │ gzip:   0.21 kB
+dist-embed-scene/QuantityMessages_it-BXK4Y8o0.js               0.35 kB │ gzip:   0.24 kB
+dist-embed-scene/QuantityMessages_en-CvI2-NBi.js               0.36 kB │ gzip:   0.23 kB
+dist-embed-scene/QuantityMessages_es-DvkTPrhr.js               0.37 kB │ gzip:   0.24 kB
+dist-embed-scene/QuantityMessages_fr-BXuAb3Yc.js               0.38 kB │ gzip:   0.25 kB
+dist-embed-scene/AuroraEditorMessages_en-CpU3BS-B.js           0.39 kB │ gzip:   0.25 kB
+dist-embed-scene/AuroraEditorMessages_fr-0DtPXXAs.js           0.42 kB │ gzip:   0.28 kB
+dist-embed-scene/AuroraEditorMessages_it-Dn2UHyk9.js           0.42 kB │ gzip:   0.29 kB
+dist-embed-scene/AuroraEditorMessages_es-i8-psDHN.js           0.43 kB │ gzip:   0.29 kB
+dist-embed-scene/GenerativeKitMessages-nPgHZBom.js             0.57 kB │ gzip:   0.23 kB
+dist-embed-scene/Outlines-sIILecJ-.js                          0.60 kB │ gzip:   0.31 kB
+dist-embed-scene/SearchlightEditorMessages_en-BWTcGHYC.js      0.64 kB │ gzip:   0.37 kB
+dist-embed-scene/SearchlightEditorMessages_es-PS4IIWFS.js      0.68 kB │ gzip:   0.42 kB
+dist-embed-scene/SearchlightEditorMessages_it-Br2IjowF.js      0.69 kB │ gzip:   0.41 kB
+dist-embed-scene/SearchlightEditorMessages_fr-CpaD2Il2.js      0.73 kB │ gzip:   0.45 kB
+dist-embed-scene/LanternEditorMessages_en-DaT3UNfD.js          0.74 kB │ gzip:   0.44 kB
+dist-embed-scene/LanternEditorMessages_es-TDV5lKeJ.js          0.83 kB │ gzip:   0.49 kB
+dist-embed-scene/LanternEditorMessages_it-MRkJnDQp.js          0.84 kB │ gzip:   0.49 kB
+dist-embed-scene/ModuleThree-C0x43xOz.js                       0.86 kB │ gzip:   0.49 kB
+dist-embed-scene/LanternEditorMessages_fr-9mByTFMG.js          0.87 kB │ gzip:   0.52 kB
+dist-embed-scene/KiteEditorMessages_en-DmTdPH3H.js             0.95 kB │ gzip:   0.52 kB
+dist-embed-scene/KiteEditorMessages_es-CMQmoakR.js             1.04 kB │ gzip:   0.57 kB
+dist-embed-scene/KiteEditorMessages_it-CwuL4WsT.js             1.06 kB │ gzip:   0.57 kB
+dist-embed-scene/BalloonEditorMessages_en-B2n2FutN.js          1.11 kB │ gzip:   0.57 kB
+dist-embed-scene/AuroraParameterTexts_en-shkUd-dT.js           1.13 kB │ gzip:   0.62 kB
+dist-embed-scene/KiteEditorMessages_fr-D9tD8hR8.js             1.15 kB │ gzip:   0.64 kB
+dist-embed-scene/LaunchEditorMessages_en-BnzNAYW9.js           1.15 kB │ gzip:   0.62 kB
+dist-embed-scene/PerceptionMessages_en-B2O6DR64.js             1.16 kB │ gzip:   0.62 kB
+dist-embed-scene/AirshipEditorMessages_en-CFafbbN8.js          1.19 kB │ gzip:   0.63 kB
+dist-embed-scene/PerceptionMessages_es-BmkP6OqD.js             1.19 kB │ gzip:   0.64 kB
+dist-embed-scene/PerceptionMessages_it-DPlxRmxu.js             1.20 kB │ gzip:   0.65 kB
+dist-embed-scene/BalloonEditorMessages_es-BXppdrpF.js          1.22 kB │ gzip:   0.61 kB
+dist-embed-scene/AuroraParameterTexts_it-DHniBj_2.js           1.24 kB │ gzip:   0.67 kB
+dist-embed-scene/AuroraParameterTexts_fr-CoJnicWs.js           1.26 kB │ gzip:   0.70 kB
+dist-embed-scene/BalloonEditorMessages_it-Dx0JODqK.js          1.26 kB │ gzip:   0.64 kB
+dist-embed-scene/PerceptionMessages_fr-B59TnGBC.js             1.27 kB │ gzip:   0.69 kB
+dist-embed-scene/ContrailGrowth-DwHS8If9.js                    1.27 kB │ gzip:   0.63 kB
+dist-embed-scene/BalloonEditorMessages_fr-BmUizmQy.js          1.27 kB │ gzip:   0.66 kB
+dist-embed-scene/AuroraParameterTexts_es-CwGYyafK.js           1.28 kB │ gzip:   0.69 kB
+dist-embed-scene/BirdEditorMessages_en-CN1OJud9.js             1.30 kB │ gzip:   0.69 kB
+dist-embed-scene/AirshipEditorMessages_es-ht4kFQUD.js          1.30 kB │ gzip:   0.71 kB
+dist-embed-scene/LaunchEditorMessages_es-BE0dEl7I.js           1.32 kB │ gzip:   0.72 kB
+dist-embed-scene/LaunchEditorMessages_it-DPQaR8HY.js           1.33 kB │ gzip:   0.71 kB
+dist-embed-scene/DroneEditorMessages_en-BViHK30c.js            1.33 kB │ gzip:   0.70 kB
+dist-embed-scene/AirshipEditorMessages_it-Cfl9mFjn.js          1.34 kB │ gzip:   0.69 kB
+dist-embed-scene/LaunchEditorMessages_fr-Ds_VOB8c.js           1.36 kB │ gzip:   0.73 kB
+dist-embed-scene/AirshipEditorMessages_fr-Bhj6QKCL.js          1.37 kB │ gzip:   0.75 kB
+dist-embed-scene/BirdEditorMessages_es-DDEnjRrz.js             1.39 kB │ gzip:   0.77 kB
+dist-embed-scene/BeamParameterTexts_en-DZB75ouZ.js             1.40 kB │ gzip:   0.75 kB
+dist-embed-scene/BirdEditorMessages_it-BmLyiPYp.js             1.44 kB │ gzip:   0.78 kB
+dist-embed-scene/AirshipParameterTexts_en-DZxqhSI3.js          1.47 kB │ gzip:   0.77 kB
+dist-embed-scene/DroneEditorMessages_it-CYi-jmVN.js            1.47 kB │ gzip:   0.80 kB
+dist-embed-scene/DroneEditorMessages_es-D6bhIOAa.js            1.47 kB │ gzip:   0.80 kB
+dist-embed-scene/BeamParameterTexts_es-AeZmsufG.js             1.48 kB │ gzip:   0.86 kB
+dist-embed-scene/BirdEditorMessages_fr-hL72V8wm.js             1.50 kB │ gzip:   0.83 kB
+dist-embed-scene/BeamParameterTexts_it-CPwmQX-g.js             1.52 kB │ gzip:   0.85 kB
+dist-embed-scene/DroneEditorMessages_fr-CvV0RyOT.js            1.53 kB │ gzip:   0.83 kB
+dist-embed-scene/SearchlightParameterTexts_en-BwanYoMW.js      1.55 kB │ gzip:   0.75 kB
+dist-embed-scene/BeamParameterTexts_fr-BHG3fW40.js             1.56 kB │ gzip:   0.89 kB
+dist-embed-scene/AirshipParameterTexts_es-BDJUZOmr.js          1.61 kB │ gzip:   0.90 kB
+dist-embed-scene/AirshipParameterTexts_fr-Cj-D0Xb_.js          1.63 kB │ gzip:   0.92 kB
+dist-embed-scene/AirshipParameterTexts_it-BhC9cEbs.js          1.63 kB │ gzip:   0.90 kB
+dist-embed-scene/DroneParameterTexts_en-sL1dR2RG.js            1.68 kB │ gzip:   0.91 kB
+dist-embed-scene/SearchlightParameterTexts_it-BjhuOJre.js      1.73 kB │ gzip:   0.84 kB
+dist-embed-scene/SearchlightParameterTexts_es-Cz_rg-Xe.js      1.76 kB │ gzip:   0.86 kB
+dist-embed-scene/SearchlightParameterTexts_fr-B7eZQIdG.js      1.77 kB │ gzip:   0.89 kB
+dist-embed-scene/DroneParameterTexts_it-DfvWjvoc.js            1.81 kB │ gzip:   1.04 kB
+dist-embed-scene/DroneParameterTexts_es-Bg8_8XVE.js            1.82 kB │ gzip:   1.05 kB
+dist-embed-scene/DroneParameterTexts_fr-B8Ym7Yz6.js            1.82 kB │ gzip:   1.06 kB
+dist-embed-scene/BeamEditorMessages_en-DDvPWAdd.js             1.90 kB │ gzip:   0.90 kB
+dist-embed-scene/BeamEditorMessages_es-BhCkhUkN.js             2.05 kB │ gzip:   0.99 kB
+dist-embed-scene/FilmChrome-DYiyzoB_.js                        2.05 kB │ gzip:   1.07 kB
+dist-embed-scene/ReentryParameterTexts_en-5BOfwCsS.js          2.12 kB │ gzip:   1.09 kB
+dist-embed-scene/BeamEditorMessages_it-DVweRQFi.js             2.15 kB │ gzip:   1.01 kB
+dist-embed-scene/ReentryParameterTexts_it-MTb9Vuq0.js          2.22 kB │ gzip:   1.20 kB
+dist-embed-scene/ReentryParameterTexts_fr-BgUJROXF.js          2.25 kB │ gzip:   1.23 kB
+dist-embed-scene/BeamEditorMessages_fr-CtX6uP-x.js             2.26 kB │ gzip:   1.04 kB
+dist-embed-scene/ReentryParameterTexts_es-ze1-U4jB.js          2.26 kB │ gzip:   1.23 kB
+dist-embed-scene/KiteParameterTexts_en-DIgHwCdT.js             2.53 kB │ gzip:   1.19 kB
+dist-embed-scene/BalloonParameterTexts_en-CHm_vRVx.js          2.59 kB │ gzip:   1.22 kB
+dist-embed-scene/KiteParameterTexts_it-DqU1GhOy.js             2.70 kB │ gzip:   1.33 kB
+dist-embed-scene/KiteParameterTexts_es-B27qQeJV.js             2.76 kB │ gzip:   1.34 kB
+dist-embed-scene/BalloonParameterTexts_es-BYaljnsn.js          2.79 kB │ gzip:   1.42 kB
+dist-embed-scene/BalloonParameterTexts_it-BqBPIfav.js          2.80 kB │ gzip:   1.41 kB
+dist-embed-scene/KiteParameterTexts_fr-XUZaew38.js             2.81 kB │ gzip:   1.40 kB
+dist-embed-scene/BalloonParameterTexts_fr-IhyPRhYG.js          2.83 kB │ gzip:   1.45 kB
+dist-embed-scene/GenerativeKitMessages_en-7v60xN8w.js          2.84 kB │ gzip:   1.36 kB
+dist-embed-scene/GenerativeKitMessages_es-_iYkoRhK.js          3.02 kB │ gzip:   1.49 kB
+dist-embed-scene/BirdParameterTexts_en-C6FkYUww.js             3.03 kB │ gzip:   1.49 kB
+dist-embed-scene/GenerativeKitMessages_it-DAgB31P1.js          3.05 kB │ gzip:   1.49 kB
+dist-embed-scene/SearchlightSystem-BTGZjqeH.js                 3.12 kB │ gzip:   1.64 kB
+dist-embed-scene/GenerativeKitMessages_fr-BY5yUJwK.js          3.13 kB │ gzip:   1.52 kB
+dist-embed-scene/DecoyFlare-DUt1_LcW.js                        3.14 kB │ gzip:   1.50 kB
+dist-embed-scene/UfoMessages_en-D4rzIRDP.js                    3.19 kB │ gzip:   1.50 kB
+dist-embed-scene/BirdParameterTexts_es-T8JyeNlI.js             3.22 kB │ gzip:   1.69 kB
+dist-embed-scene/BirdParameterTexts_fr-BiTR-olu.js             3.25 kB │ gzip:   1.72 kB
+dist-embed-scene/BirdParameterTexts_it-oQY4DX6B.js             3.26 kB │ gzip:   1.69 kB
+dist-embed-scene/LanternParameterTexts_en-CcnGd8UH.js          3.41 kB │ gzip:   1.53 kB
+dist-embed-scene/LaunchParameterTexts_en-DvrCwbDM.js           3.54 kB │ gzip:   1.56 kB
+dist-embed-scene/LanternParameterTexts_es-CUTgNutZ.js          3.59 kB │ gzip:   1.73 kB
+dist-embed-scene/ContrailSystem-DUEibQPF.js                    3.64 kB │ gzip:   1.77 kB
+dist-embed-scene/LanternParameterTexts_it-CzNnIUrX.js          3.65 kB │ gzip:   1.75 kB
+dist-embed-scene/LaunchParameterTexts_it-CWDx9nJy.js           3.78 kB │ gzip:   1.67 kB
+dist-embed-scene/LaunchSimulation-CBQhlwVi.js                  3.80 kB │ gzip:   1.77 kB
+dist-embed-scene/LanternParameterTexts_fr-P2JwYOUy.js          3.80 kB │ gzip:   1.81 kB
+dist-embed-scene/LaunchParameterTexts_es--RUAegVp.js           3.85 kB │ gzip:   1.70 kB
+dist-embed-scene/AirshipFlight-DJ96xC3M.js                     3.97 kB │ gzip:   1.94 kB
+dist-embed-scene/LaunchParameterTexts_fr-Bh_1zVzy.js           3.98 kB │ gzip:   1.76 kB
+dist-embed-scene/ControlPasses-G6QNjFXd.js                     4.01 kB │ gzip:   1.87 kB
+dist-embed-scene/LaserBeam-B5vQe07t.js                         4.20 kB │ gzip:   1.92 kB
+dist-embed-scene/ReentryEditorMessages_en-D7_EPa0_.js          4.35 kB │ gzip:   1.81 kB
+dist-embed-scene/ReentrySimulation-swaruU90.js                 4.35 kB │ gzip:   1.90 kB
+dist-embed-scene/UfoMessages_es-BlT1d61x.js                    4.63 kB │ gzip:   2.13 kB
+dist-embed-scene/UfoMessages_fr-We5uNZha.js                    4.69 kB │ gzip:   2.15 kB
+dist-embed-scene/UfoMessages_it-DFfbqbnd.js                    4.70 kB │ gzip:   2.11 kB
+dist-embed-scene/ReentryEditorMessages_es-B-YW26T6.js          4.78 kB │ gzip:   2.04 kB
+dist-embed-scene/ReentryEditorMessages_it-zEwHKFy4.js          4.82 kB │ gzip:   2.03 kB
+dist-embed-scene/ReentryEditorMessages_fr-YNaqx-MM.js          4.85 kB │ gzip:   2.05 kB
+dist-embed-scene/AdsbLolArchiveProvider-KyJM7blK.js            4.91 kB │ gzip:   2.32 kB
+dist-embed-scene/HeadlightSystem-CxXDdlbb.js                   5.03 kB │ gzip:   2.15 kB
+dist-embed-scene/Flightradar24Provider-C3ffu0pA.js             5.08 kB │ gzip:   2.28 kB
+dist-embed-scene/DroneParameters-CKCAnpMQ.js                   5.29 kB │ gzip:   1.91 kB
+dist-embed-scene/RoadMarkings-C3oJCHLk.js                      5.67 kB │ gzip:   2.33 kB
+dist-embed-scene/SkyLantern-km7LbS8S.js                        5.70 kB │ gzip:   2.77 kB
+dist-embed-scene/BeamSystem-BTyFAqSu.js                        5.91 kB │ gzip:   2.68 kB
+dist-embed-scene/AuroraEditor-oVqZ6TjG.js                      5.96 kB │ gzip:   2.06 kB
+dist-embed-scene/WaterSystem-DXxaDvfG.js                       6.55 kB │ gzip:   2.89 kB
+dist-embed-scene/VideoButton-Cy_r767Z.js                       7.31 kB │ gzip:   2.47 kB
+dist-embed-scene/GenerativeKit-CtzHLEr5.js                     7.35 kB │ gzip:   3.45 kB
+dist-embed-scene/SceneNames_en-9HfhZDxR.js                     7.66 kB │ gzip:   3.25 kB
+dist-embed-scene/SearchlightEditor-4WhH2ltv.js                 7.66 kB │ gzip:   2.48 kB
+dist-embed-scene/KiteFlight-C-XKTMbI.js                        8.11 kB │ gzip:   3.73 kB
+dist-embed-scene/vehicleRuntime-DC7hAkDX.js                    8.55 kB │ gzip:   3.53 kB
+dist-embed-scene/ModuleSession-3dDdtKqC.js                     8.94 kB │ gzip:   3.21 kB
+dist-embed-scene/LaunchPlume-BvnTDZrp.js                       9.52 kB │ gzip:   3.96 kB
+dist-embed-scene/LiveScenery-BLWPCjRo.js                       9.68 kB │ gzip:   3.59 kB
+dist-embed-scene/ReferenceSystem-C6aSKpWC.js                  10.16 kB │ gzip:   3.93 kB
+dist-embed-scene/DroneEditor-C2JImFYp.js                      10.48 kB │ gzip:   3.51 kB
+dist-embed-scene/PlayerInspection-BA0hQOQ2.js                 10.64 kB │ gzip:   3.94 kB
+dist-embed-scene/DroneFlight-CsBV-jnX.js                      10.70 kB │ gzip:   4.43 kB
+dist-embed-scene/SceneNames_it-DysxMqlV.js                    11.01 kB │ gzip:   4.78 kB
+dist-embed-scene/SceneNames_es-BpQvX0LT.js                    11.04 kB │ gzip:   4.81 kB
+dist-embed-scene/SceneNames_fr-Dzd9sL0m.js                    11.38 kB │ gzip:   4.91 kB
+dist-embed-scene/LanternEditor-BblkhPJ0.js                    11.51 kB │ gzip:   3.92 kB
+dist-embed-scene/TimelineTracks-Dy7tS0oO.js                   11.69 kB │ gzip:   3.86 kB
+dist-embed-scene/BalloonFlight-ByMTQqOt.js                    13.36 kB │ gzip:   5.77 kB
+dist-embed-scene/KiteEditor-tMCMf67n.js                       13.86 kB │ gzip:   4.71 kB
+dist-embed-scene/BalloonEditor-Bea0CrZU.js                    14.49 kB │ gzip:   4.89 kB
+dist-embed-scene/AirshipEditor-CvnIbcvt.js                    14.74 kB │ gzip:   4.89 kB
+dist-embed-scene/AuroraSimulation-ClfDWykT.js                 15.21 kB │ gzip:   5.81 kB
+dist-embed-scene/browser-CltifEM0.js                          15.48 kB │ gzip:   7.40 kB
+dist-embed-scene/CropSystem-kWaO1tMX.js                       15.68 kB │ gzip:   6.71 kB
+dist-embed-scene/BirdEditor-DZU5rIAS.js                       16.59 kB │ gzip:   5.50 kB
+dist-embed-scene/BirdFlock-BVJ8-BEm.js                        17.34 kB │ gzip:   7.01 kB
+dist-embed-scene/LaunchEditor-CHcEldoj.js                     18.33 kB │ gzip:   5.53 kB
+dist-embed-scene/BeamEditor-FMbnMJvY.js                       19.98 kB │ gzip:   5.86 kB
+dist-embed-scene/TraceSystem-hX19XUaw.js                      21.12 kB │ gzip:   6.89 kB
+dist-embed-scene/ThermalPass-D7dcZCo4.js                      21.50 kB │ gzip:   7.35 kB
+dist-embed-scene/RailwaySystem-BECMBM_0.js                    22.00 kB │ gzip:   8.75 kB
+dist-embed-scene/SatellitePasses-Pfro2-0Z.js                  26.31 kB │ gzip:  12.52 kB
+dist-embed-scene/Aurora-RHwmGQDQ.js                           27.53 kB │ gzip:  10.28 kB
+dist-embed-scene/ReentryEditor-D3_xwr9d.js                    33.68 kB │ gzip:  10.71 kB
+dist-embed-scene/GLTFLoader-D8N_g1nq.js                       44.38 kB │ gzip:  13.35 kB
+dist-embed-scene/trafficRuntime-B7tTS9x6.js                   45.86 kB │ gzip:  17.04 kB
+dist-embed-scene/surroundingsSources-DotW6nbP.js              47.66 kB │ gzip:  17.12 kB
+dist-embed-scene/OffThreadTracer-B9mraMgZ.js                  49.19 kB │ gzip:  15.01 kB
+dist-embed-scene/ParameterForm-Du6EWLV-.js                    54.71 kB │ gzip:  16.69 kB
+dist-embed-scene/sightingSchema-Z9YDUQSl.js                  113.55 kB │ gzip:  14.39 kB
+dist-embed-scene/PrepareRailwaysAhead-BGTF8OZ6.js            169.57 kB │ gzip:  49.56 kB
+dist-embed-scene/VideoExport-BSFo_RgE.js                     238.71 kB │ gzip:  59.74 kB
+dist-embed-scene/rr0-scene.mjs                             2,353.63 kB │ gzip: 722.12 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 3.78s
