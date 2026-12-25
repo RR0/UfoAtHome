@@ -14,6 +14,8 @@ export interface Demo {
   readonly src: string
   /** Which recording the View/Edit links point at, when `src` is a several-observer case. */
   readonly editSrc?: string
+  /** Optional capture of this recording for browsers unable to run the 3D player. */
+  readonly videoSrc?: string
   /**
    * What the full-size Player opens, when it is not `src`: the case.json of a several-observer case
    * whose card can only show one of them. A card's sky is a bare `<rr0-scene>`, which plays one
@@ -498,6 +500,7 @@ export class DemoCatalogue {
         {
           id: "crepuscular-rays",
           src: "/demo-data/sky-test-crepuscular-rays.json",
+          videoSrc: "/demo-data/sky-test-crepuscular-rays.mp4",
           title: { en: "Crepuscular rays", fr: "Rayons crépusculaires", es: "Rayos crepusculares", it: "Raggi crepuscolari" },
           blurb: {
             en: "A fixed view over Royan in simulated weather. As the wind carries gaps in the clouds across the Sun, shafts of light sweep through the haze and bright patches cross the fields.",
