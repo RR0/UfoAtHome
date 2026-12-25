@@ -1,0 +1,474 @@
+{
+  "name": "sky-test-laser-meudon",
+  "readyMs": 2255,
+  "initial": {
+    "posterHidden": true,
+    "referencesShown": false,
+    "canvasDisplay": "block",
+    "terrain": true,
+    "buffer": [
+      1500,
+      844
+    ],
+    "ratio": 1.5,
+    "decor": 401,
+    "ways": 608,
+    "cloudMode": "volume",
+    "viewSize": [
+      192,
+      108
+    ],
+    "maxDrawBuffers": 8,
+    "maxColorAttachments": 8,
+    "componentSupported": true,
+    "sourceScales": [
+      1,
+      3.7335738041094346e-8,
+      0
+    ]
+  },
+  "checks": {
+    "firstDefaultMs": 24.100000023841858,
+    "defaultHDR": {
+      "changed": 0,
+      "maxBits": 0,
+      "maxRadianceAbsolute": 0,
+      "maxRadianceRelative": 0,
+      "nonfinite": 0,
+      "components": 5064000
+    },
+    "attachments": [
+      1,
+      1,
+      1
+    ],
+    "componentsUnavailable": true,
+    "glError": 0
+  },
+  "defaults": [
+    {
+      "baseline": {
+        "gpu": 7.21125,
+        "cpu": 2.100000023841858
+      },
+      "candidate": {
+        "gpu": 7.268833,
+        "cpu": 1.899999976158142
+      }
+    },
+    {
+      "candidate": {
+        "gpu": 7.379041,
+        "cpu": 1.899999976158142
+      },
+      "baseline": {
+        "gpu": 7.127,
+        "cpu": 2
+      }
+    },
+    {
+      "baseline": {
+        "gpu": 8.261249,
+        "cpu": 2.099999964237213
+      },
+      "candidate": {
+        "gpu": 7.0815,
+        "cpu": 2.300000011920929
+      }
+    },
+    {
+      "candidate": {
+        "gpu": 7.233041,
+        "cpu": 2.099999964237213
+      },
+      "baseline": {
+        "gpu": 7.256041,
+        "cpu": 2
+      }
+    },
+    {
+      "baseline": {
+        "gpu": 7.079166,
+        "cpu": 2.599999964237213
+      },
+      "candidate": {
+        "gpu": 7.136,
+        "cpu": 2.300000011920929
+      }
+    },
+    {
+      "candidate": {
+        "gpu": 7.229125,
+        "cpu": 2.899999976158142
+      },
+      "baseline": {
+        "gpu": 7.311624,
+        "cpu": 2.5
+      }
+    },
+    {
+      "baseline": {
+        "gpu": 7.161749,
+        "cpu": 2.699999988079071
+      },
+      "candidate": {
+        "gpu": 7.827166,
+        "cpu": 2.599999964237213
+      }
+    },
+    {
+      "candidate": {
+        "gpu": 7.231124,
+        "cpu": 2.600000023841858
+      },
+      "baseline": {
+        "gpu": 7.388791,
+        "cpu": 3
+      }
+    },
+    {
+      "baseline": {
+        "gpu": 7.431833,
+        "cpu": 2.699999988079071
+      },
+      "candidate": {
+        "gpu": 7.487625,
+        "cpu": 2.400000035762787
+      }
+    },
+    {
+      "candidate": {
+        "gpu": 7.119416,
+        "cpu": 2.899999976158142
+      },
+      "baseline": {
+        "gpu": 7.407625,
+        "cpu": 2.899999976158142
+      }
+    },
+    {
+      "baseline": {
+        "gpu": 7.888291,
+        "cpu": 3.200000047683716
+      },
+      "candidate": {
+        "gpu": 7.383666,
+        "cpu": 2.5
+      }
+    },
+    {
+      "candidate": {
+        "gpu": 7.349333,
+        "cpu": 3.199999988079071
+      },
+      "baseline": {
+        "gpu": 7.247749,
+        "cpu": 2
+      }
+    }
+  ],
+  "optional": {
+    "supported": true,
+    "first": {
+      "gpu": 7.846749,
+      "cpu": 9.900000035762787
+    },
+    "activationWallMs": 20.600000023841858,
+    "hdr": {
+      "changed": 47,
+      "maxBits": 2,
+      "maxRadianceAbsolute": 0.00048828125,
+      "maxRadianceRelative": 0.0012285012285012285,
+      "nonfinite": 0,
+      "components": 5064000
+    },
+    "sourceResults": {
+      "sun": {
+        "revision": 1,
+        "relativeL1": 4.108831043827845e-8,
+        "maxRelative": 3.195792261341539e-7,
+        "nonfinite": 0,
+        "energy": [
+          3545.4995408096147,
+          1137.7353746887145,
+          4.2019371687535865e-8,
+          2407.764164340755,
+          0
+        ],
+        "nonzero": [
+          82944,
+          24848,
+          7884,
+          82944,
+          0
+        ],
+        "totalChanged": 714,
+        "maxTotalAbsolute": 2.384185791015625e-7,
+        "components": 82944
+      },
+      "moon": {
+        "revision": 2,
+        "relativeL1": 6.685192190270889e-8,
+        "maxRelative": 3.991341729435767e-7,
+        "nonfinite": 0,
+        "energy": [
+          503598916.02905273,
+          73278703.43087292,
+          207546134.04139662,
+          145564317.1508789,
+          77209760.40735531
+        ],
+        "nonzero": [
+          82944,
+          82944,
+          82944,
+          82944,
+          41472
+        ],
+        "totalChanged": 8174,
+        "maxTotalAbsolute": 0.03125,
+        "components": 82944
+      }
+    },
+    "rows": [
+      {
+        "candidate": {
+          "gpu": 7.420874,
+          "cpu": 1.9000000357627869
+        },
+        "components": {
+          "gpu": 7.212333,
+          "cpu": 1.800000011920929
+        }
+      },
+      {
+        "components": {
+          "gpu": 7.46525,
+          "cpu": 2
+        },
+        "candidate": {
+          "gpu": 7.641291,
+          "cpu": 2
+        }
+      },
+      {
+        "candidate": {
+          "gpu": 7.142374,
+          "cpu": 2
+        },
+        "components": {
+          "gpu": 7.111958,
+          "cpu": 2.199999988079071
+        }
+      },
+      {
+        "components": {
+          "gpu": 7.299041,
+          "cpu": 2.200000047683716
+        },
+        "candidate": {
+          "gpu": 7.942874,
+          "cpu": 2.300000011920929
+        }
+      },
+      {
+        "candidate": {
+          "gpu": 7.114249,
+          "cpu": 2
+        },
+        "components": {
+          "gpu": 7.19575,
+          "cpu": 2.400000035762787
+        }
+      },
+      {
+        "components": {
+          "gpu": 7.450333,
+          "cpu": 1.899999976158142
+        },
+        "candidate": {
+          "gpu": 7.085416,
+          "cpu": 2.199999988079071
+        }
+      },
+      {
+        "candidate": {
+          "gpu": 7.306541,
+          "cpu": 1.7999999523162842
+        },
+        "components": {
+          "gpu": 7.539249,
+          "cpu": 2.100000023841858
+        }
+      },
+      {
+        "components": {
+          "gpu": 7.333874,
+          "cpu": 1.9000000357627869
+        },
+        "candidate": {
+          "gpu": 7.787749,
+          "cpu": 2.200000047683716
+        }
+      },
+      {
+        "candidate": {
+          "gpu": 8.013624,
+          "cpu": 1.9000000357627869
+        },
+        "components": {
+          "gpu": 7.292499,
+          "cpu": 2.100000023841858
+        }
+      },
+      {
+        "components": {
+          "gpu": 7.151499,
+          "cpu": 2
+        },
+        "candidate": {
+          "gpu": 7.190625,
+          "cpu": 2
+        }
+      },
+      {
+        "candidate": {
+          "gpu": 7.276291,
+          "cpu": 1.800000011920929
+        },
+        "components": {
+          "gpu": 7.152333,
+          "cpu": 2
+        }
+      },
+      {
+        "components": {
+          "gpu": 7.789583,
+          "cpu": 2.199999988079071
+        },
+        "candidate": {
+          "gpu": 7.203833,
+          "cpu": 1.800000011920929
+        }
+      }
+    ],
+    "updateRows": [
+      {
+        "candidate": {
+          "gpu": 9.002999,
+          "cpu": 1.800000011920929
+        },
+        "components": {
+          "gpu": 14.636041,
+          "cpu": 2.400000035762787
+        }
+      },
+      {
+        "components": {
+          "gpu": 10.136208,
+          "cpu": 1.800000011920929
+        },
+        "candidate": {
+          "gpu": 15.513166,
+          "cpu": 1.9000000357627869
+        }
+      },
+      {
+        "candidate": {
+          "gpu": 8.793374,
+          "cpu": 1.899999976158142
+        },
+        "components": {
+          "gpu": 15.723916,
+          "cpu": 1.600000023841858
+        }
+      },
+      {
+        "components": {
+          "gpu": 10.286958,
+          "cpu": 2
+        },
+        "candidate": {
+          "gpu": 15.529458,
+          "cpu": 1.600000023841858
+        }
+      },
+      {
+        "candidate": {
+          "gpu": 8.950833,
+          "cpu": 2
+        },
+        "components": {
+          "gpu": 15.492208,
+          "cpu": 1.800000011920929
+        }
+      },
+      {
+        "components": {
+          "gpu": 10.181499,
+          "cpu": 1.800000011920929
+        },
+        "candidate": {
+          "gpu": 15.3505,
+          "cpu": 1.899999976158142
+        }
+      },
+      {
+        "candidate": {
+          "gpu": 8.914333,
+          "cpu": 2.5
+        },
+        "components": {
+          "gpu": 15.985458,
+          "cpu": 2
+        }
+      },
+      {
+        "components": {
+          "gpu": 10.468916,
+          "cpu": 2.399999976158142
+        },
+        "candidate": {
+          "gpu": 14.83475,
+          "cpu": 2
+        }
+      }
+    ],
+    "restored": {
+      "changed": 0,
+      "maxBits": 0,
+      "maxRadianceAbsolute": 0,
+      "maxRadianceRelative": 0,
+      "nonfinite": 0,
+      "components": 5064000
+    },
+    "bytesPerSource": 1327104,
+    "descriptor": {
+      "sunScale": 1,
+      "moonScale": 3.7335738041094346e-8,
+      "horizonDip": 0.006445782592368952,
+      "otherAirglow": [
+        0.00016341673661689709,
+        0.00017193510184508842,
+        0.00018724725529208262,
+        0.00017193510184508842
+      ],
+      "otherArtificial": [
+        0.005427919713444543,
+        0.005020421964300618,
+        0.001975370186398906,
+        0.005020421964300618
+      ],
+      "umbraGlow": 0,
+      "adaptation": {
+        "rodShare": 0,
+        "inverseSemiSaturation": 1.5865251411456627,
+        "exposureScale": 1
+      }
+    },
+    "glError": 0
+  },
+  "errors": [
+    "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. _BufferGeometry"
+  ]
+}

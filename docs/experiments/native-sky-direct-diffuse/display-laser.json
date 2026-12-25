@@ -1,0 +1,23 @@
+{
+  "size": [
+    2000,
+    1600
+  ],
+  "changedPixelsInCanvas": 3,
+  "maxRgb8Difference": 1,
+  "changedBoundingBox": [
+    153,
+    416,
+    1275,
+    675
+  ],
+  "fixedSkyRegion": [
+    1200,
+    0,
+    2000,
+    300
+  ],
+  "skyChangedComponents": 0,
+  "skyComponents": 720000,
+  "note": "Same displayed sky pixels corroborate equal finishing/exposure in this pair; no independent radiometric calibration or global quality proof."
+}

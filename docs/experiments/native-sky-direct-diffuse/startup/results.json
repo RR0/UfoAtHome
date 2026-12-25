@@ -1,0 +1,285 @@
+{
+  "rows": [
+    {
+      "name": "sky-test-laser-meudon",
+      "pair": 0,
+      "mode": "baseline",
+      "readyMs": 1454,
+      "data": {
+        "geometryWarnings": [
+          {
+            "message": "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values.",
+            "stack": "Error\n    at console.error (<anonymous>:2:198)\n    at error (http://127.0.0.1:51883/@fs/private/tmp/rr0-native-sky-vite-cache/deps/chunk-SNV26VJN.js?v=61c9fda4:311:15)\n    at _BufferGeometry.computeBoundingSphere (http://127.0.0.1:51883/@fs/private/tmp/rr0-native-sky-vite-cache/deps/chunk-SNV26VJN.js?v=61c9fda4:10994:9)\n    at Frustum.intersectsObject (http://127.0.0.1:51883/@fs/private/tmp/rr0-native-sky-vite-cache/deps/chunk-SNV26VJN.js?v=61c9fda4:14421:54)\n    at projectObject (http://127.0.0.1:51883/@fs/private/tmp/rr0-native-sky-vite-cache/deps/chunk-SNV26VJN.js?v=61c9fda4:42179:50)\n    at projectObject (http://127.0.0.1:51883/@fs/private/tmp/rr0-native-sky-vite-cache/deps/chunk-SNV26VJN.js?v=61c9fda4:42209:9)\n    at projectObject (http://127.0.0.1:51883/@fs/private/tmp/rr0-native-sky-vite-cache/deps/chunk-SNV26VJN.js?v=61c9fda4:42209:9)\n    at WebGLRenderer.render (http://127.0.0.1:51883/@fs/private/tmp/rr0-native-sky-vite-cache/deps/chunk-SNV26VJN.js?v=61c9fda4:42084:7)\n    at renderer.render (http://127.0.0.1:51883/src/render3d/DepthBuffer.ts:29:14)\n    at EquidistantProjectionPass.render (http://127.0.0.1:51883/src/render3d/EquidistantProjectionPass.ts:253:16)"
+          }
+        ],
+        "buffer": [
+          1500,
+          844
+        ],
+        "terrain": true,
+        "posterHidden": true,
+        "referencesShown": false,
+        "decor": 401,
+        "ways": 608,
+        "frames": 2,
+        "glError": 0
+      },
+      "errors": [
+        "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. _BufferGeometry"
+      ]
+    },
+    {
+      "name": "sky-test-laser-meudon",
+      "pair": 0,
+      "mode": "candidate",
+      "readyMs": 1174,
+      "data": {
+        "geometryWarnings": [
+          {
+            "message": "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values.",
+            "stack": "Error\n    at console.error (<anonymous>:2:198)\n    at error (http://127.0.0.1:51883/@fs/private/tmp/rr0-native-sky-vite-cache/deps/chunk-SNV26VJN.js?v=61c9fda4:311:15)\n    at _BufferGeometry.computeBoundingSphere (http://127.0.0.1:51883/@fs/private/tmp/rr0-native-sky-vite-cache/deps/chunk-SNV26VJN.js?v=61c9fda4:10994:9)\n    at Frustum.intersectsObject (http://127.0.0.1:51883/@fs/private/tmp/rr0-native-sky-vite-cache/deps/chunk-SNV26VJN.js?v=61c9fda4:14421:54)\n    at projectObject (http://127.0.0.1:51883/@fs/private/tmp/rr0-native-sky-vite-cache/deps/chunk-SNV26VJN.js?v=61c9fda4:42179:50)\n    at projectObject (http://127.0.0.1:51883/@fs/private/tmp/rr0-native-sky-vite-cache/deps/chunk-SNV26VJN.js?v=61c9fda4:42209:9)\n    at projectObject (http://127.0.0.1:51883/@fs/private/tmp/rr0-native-sky-vite-cache/deps/chunk-SNV26VJN.js?v=61c9fda4:42209:9)\n    at WebGLRenderer.render (http://127.0.0.1:51883/@fs/private/tmp/rr0-native-sky-vite-cache/deps/chunk-SNV26VJN.js?v=61c9fda4:42084:7)\n    at renderer.render (http://127.0.0.1:51883/src/render3d/DepthBuffer.ts:29:14)\n    at EquidistantProjectionPass.render (http://127.0.0.1:51883/src/render3d/EquidistantProjectionPass.ts:253:16)"
+          }
+        ],
+        "buffer": [
+          1500,
+          844
+        ],
+        "terrain": true,
+        "posterHidden": true,
+        "referencesShown": false,
+        "decor": 401,
+        "ways": 608,
+        "frames": 2,
+        "glError": 0
+      },
+      "errors": [
+        "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. _BufferGeometry"
+      ]
+    },
+    {
+      "name": "sky-test-laser-meudon",
+      "pair": 1,
+      "mode": "candidate",
+      "readyMs": 1198,
+      "data": {
+        "geometryWarnings": [
+          {
+            "message": "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values.",
+            "stack": "Error\n    at console.error (<anonymous>:2:198)\n    at error (http://127.0.0.1:51883/@fs/private/tmp/rr0-native-sky-vite-cache/deps/chunk-SNV26VJN.js?v=61c9fda4:311:15)\n    at _BufferGeometry.computeBoundingSphere (http://127.0.0.1:51883/@fs/private/tmp/rr0-native-sky-vite-cache/deps/chunk-SNV26VJN.js?v=61c9fda4:10994:9)\n    at Frustum.intersectsObject (http://127.0.0.1:51883/@fs/private/tmp/rr0-native-sky-vite-cache/deps/chunk-SNV26VJN.js?v=61c9fda4:14421:54)\n    at projectObject (http://127.0.0.1:51883/@fs/private/tmp/rr0-native-sky-vite-cache/deps/chunk-SNV26VJN.js?v=61c9fda4:42179:50)\n    at projectObject (http://127.0.0.1:51883/@fs/private/tmp/rr0-native-sky-vite-cache/deps/chunk-SNV26VJN.js?v=61c9fda4:42209:9)\n    at projectObject (http://127.0.0.1:51883/@fs/private/tmp/rr0-native-sky-vite-cache/deps/chunk-SNV26VJN.js?v=61c9fda4:42209:9)\n    at WebGLRenderer.render (http://127.0.0.1:51883/@fs/private/tmp/rr0-native-sky-vite-cache/deps/chunk-SNV26VJN.js?v=61c9fda4:42084:7)\n    at renderer.render (http://127.0.0.1:51883/src/render3d/DepthBuffer.ts:29:14)\n    at EquidistantProjectionPass.render (http://127.0.0.1:51883/src/render3d/EquidistantProjectionPass.ts:253:16)"
+          }
+        ],
+        "buffer": [
+          1500,
+          844
+        ],
+        "terrain": true,
+        "posterHidden": true,
+        "referencesShown": false,
+        "decor": 401,
+        "ways": 608,
+        "frames": 2,
+        "glError": 0
+      },
+      "errors": [
+        "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. _BufferGeometry"
+      ]
+    },
+    {
+      "name": "sky-test-laser-meudon",
+      "pair": 1,
+      "mode": "baseline",
+      "readyMs": 1387,
+      "data": {
+        "geometryWarnings": [
+          {
+            "message": "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values.",
+            "stack": "Error\n    at console.error (<anonymous>:2:198)\n    at error (http://127.0.0.1:51883/@fs/private/tmp/rr0-native-sky-vite-cache/deps/chunk-SNV26VJN.js?v=61c9fda4:311:15)\n    at _BufferGeometry.computeBoundingSphere (http://127.0.0.1:51883/@fs/private/tmp/rr0-native-sky-vite-cache/deps/chunk-SNV26VJN.js?v=61c9fda4:10994:9)\n    at Frustum.intersectsObject (http://127.0.0.1:51883/@fs/private/tmp/rr0-native-sky-vite-cache/deps/chunk-SNV26VJN.js?v=61c9fda4:14421:54)\n    at projectObject (http://127.0.0.1:51883/@fs/private/tmp/rr0-native-sky-vite-cache/deps/chunk-SNV26VJN.js?v=61c9fda4:42179:50)\n    at projectObject (http://127.0.0.1:51883/@fs/private/tmp/rr0-native-sky-vite-cache/deps/chunk-SNV26VJN.js?v=61c9fda4:42209:9)\n    at projectObject (http://127.0.0.1:51883/@fs/private/tmp/rr0-native-sky-vite-cache/deps/chunk-SNV26VJN.js?v=61c9fda4:42209:9)\n    at WebGLRenderer.render (http://127.0.0.1:51883/@fs/private/tmp/rr0-native-sky-vite-cache/deps/chunk-SNV26VJN.js?v=61c9fda4:42084:7)\n    at renderer.render (http://127.0.0.1:51883/src/render3d/DepthBuffer.ts:29:14)\n    at EquidistantProjectionPass.render (http://127.0.0.1:51883/src/render3d/EquidistantProjectionPass.ts:253:16)"
+          }
+        ],
+        "buffer": [
+          1500,
+          844
+        ],
+        "terrain": true,
+        "posterHidden": true,
+        "referencesShown": false,
+        "decor": 401,
+        "ways": 608,
+        "frames": 2,
+        "glError": 0
+      },
+      "errors": [
+        "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. _BufferGeometry"
+      ]
+    },
+    {
+      "name": "observer-silly-le-long",
+      "pair": 0,
+      "mode": "baseline",
+      "readyMs": 1511,
+      "data": {
+        "geometryWarnings": [],
+        "buffer": [
+          1500,
+          844
+        ],
+        "terrain": true,
+        "posterHidden": true,
+        "referencesShown": false,
+        "decor": 394,
+        "ways": 397,
+        "frames": 1,
+        "glError": 0
+      },
+      "errors": []
+    },
+    {
+      "name": "observer-silly-le-long",
+      "pair": 0,
+      "mode": "candidate",
+      "readyMs": 1494,
+      "data": {
+        "geometryWarnings": [],
+        "buffer": [
+          1500,
+          844
+        ],
+        "terrain": true,
+        "posterHidden": true,
+        "referencesShown": false,
+        "decor": 394,
+        "ways": 397,
+        "frames": 1,
+        "glError": 0
+      },
+      "errors": []
+    },
+    {
+      "name": "observer-silly-le-long",
+      "pair": 1,
+      "mode": "candidate",
+      "readyMs": 1453,
+      "data": {
+        "geometryWarnings": [],
+        "buffer": [
+          1500,
+          844
+        ],
+        "terrain": true,
+        "posterHidden": true,
+        "referencesShown": false,
+        "decor": 394,
+        "ways": 397,
+        "frames": 1,
+        "glError": 0
+      },
+      "errors": []
+    },
+    {
+      "name": "observer-silly-le-long",
+      "pair": 1,
+      "mode": "baseline",
+      "readyMs": 1486,
+      "data": {
+        "geometryWarnings": [],
+        "buffer": [
+          1500,
+          844
+        ],
+        "terrain": true,
+        "posterHidden": true,
+        "referencesShown": false,
+        "decor": 394,
+        "ways": 397,
+        "frames": 1,
+        "glError": 0
+      },
+      "errors": []
+    },
+    {
+      "name": "observer-maffliers",
+      "pair": 0,
+      "mode": "baseline",
+      "readyMs": 1744,
+      "data": {
+        "geometryWarnings": [],
+        "buffer": [
+          1500,
+          844
+        ],
+        "terrain": true,
+        "posterHidden": true,
+        "referencesShown": false,
+        "decor": 1027,
+        "ways": 245,
+        "frames": 1,
+        "glError": 0
+      },
+      "errors": []
+    },
+    {
+      "name": "observer-maffliers",
+      "pair": 0,
+      "mode": "candidate",
+      "readyMs": 1738,
+      "data": {
+        "geometryWarnings": [],
+        "buffer": [
+          1500,
+          844
+        ],
+        "terrain": true,
+        "posterHidden": true,
+        "referencesShown": false,
+        "decor": 1027,
+        "ways": 245,
+        "frames": 1,
+        "glError": 0
+      },
+      "errors": []
+    },
+    {
+      "name": "observer-maffliers",
+      "pair": 1,
+      "mode": "candidate",
+      "readyMs": 1935,
+      "data": {
+        "geometryWarnings": [],
+        "buffer": [
+          1500,
+          844
+        ],
+        "terrain": true,
+        "posterHidden": true,
+        "referencesShown": false,
+        "decor": 1027,
+        "ways": 245,
+        "frames": 1,
+        "glError": 0
+      },
+      "errors": []
+    },
+    {
+      "name": "observer-maffliers",
+      "pair": 1,
+      "mode": "baseline",
+      "readyMs": 2252,
+      "data": {
+        "geometryWarnings": [],
+        "buffer": [
+          1500,
+          844
+        ],
+        "terrain": true,
+        "posterHidden": true,
+        "referencesShown": false,
+        "decor": 1027,
+        "ways": 245,
+        "frames": 1,
+        "glError": 0
+      },
+      "errors": []
+    }
+  ],
+  "scope": "Fresh pages/WebGL contexts; warm local Vite/server and unspecified driver caches;not hardware-cold/site network guarantee."
+}

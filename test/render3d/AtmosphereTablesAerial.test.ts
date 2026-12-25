@@ -11,7 +11,7 @@ function fixture(){
  const renderer={getRenderTarget:()=>active,getActiveCubeFace:()=>2,getActiveMipmapLevel:()=>1,setRenderTarget:vi.fn((target:any)=>{active=target}),autoClear:true,
   copyFramebufferToTexture:vi.fn((destination:any)=>{destination.userData.epoch=active.texture.userData.epoch})}
  Object.defineProperty(table,'ready',{value:true})
- Object.assign(table,{renderer,aerial,paths,aerialRevision:1,pathsReady:false,pathsDrawn:false,
+ Object.assign(table,{componentSources:new Set(),componentRevisions:new Map(),componentRevision:0,renderer,aerial,paths,aerialRevision:1,pathsReady:false,pathsDrawn:false,
   aerialMaterial:{uniforms:{uSourceMu:sourceMu}},skyViewMaterial:{uniforms:{uObserverRadius:{value:0},uSourceMu:{value:0}}},sunView:{},moonView:{},
   pathsMaterial:{uniforms:{uTerms:{value:aerial.texture},uSourceMu:sourceMu,uSunMoon:{value:new Vector4()}}},
   draw:(material:any)=>{

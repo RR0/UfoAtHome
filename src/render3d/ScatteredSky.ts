@@ -5,7 +5,7 @@ import { NightSkyBrightness } from "../engine/atmosphere/NightSkyBrightness.js"
 import { LightPollutionAround } from "../engine/atmosphere/LightPollutionAround.js"
 import { AerialPerspective } from "../engine/atmosphere/AerialPerspective.js"
 import type { AerialVolume } from "./AerialVolume.js"
-import { AtmosphereTables } from "./AtmosphereTables.js"
+import { AtmosphereTables, type SkyViewComponents } from "./AtmosphereTables.js"
 
 export interface ScatteredSkyState {
   /** The observer's eye above sea level. */
@@ -38,6 +38,32 @@ export interface ScatteredSkyState {
    * re-entry. Its magnitude is above the air, as theirs are.
    */
   readonly flare?: { readonly altitudeDeg: number; readonly azimuthDeg: number; readonly magnitude: number }
+}
+
+/** Linear, unexposed XYZ + scotopic radiance; adapted RGB terms must never be added here. */
+export interface SkyRadianceSource {
+  readonly view: SkyViewComponents
+  readonly azimuth: Vector2
+  /** Native source factor (including the Sun sky floor), NOT local cloud transmission. */
+  readonly scale: number
+}
+
+export interface SkyRadianceComponents {
+  readonly sun: SkyRadianceSource
+  readonly moon: SkyRadianceSource
+  readonly flare?: SkyRadianceSource
+  /** Independent native terms. Their directional functions remain in the native sky shader. */
+  readonly other: {
+    readonly airglow: Vector4
+    readonly artificial: Vector4
+    readonly townsGlow: readonly number[]
+    readonly umbraGlow: number
+    readonly umbraExcess: readonly number[]
+    readonly umbraTint: Vector3
+    readonly umbraReferenceUv: Vector2
+  }
+  readonly horizonDip: number
+  readonly adaptation: { readonly rodShare: number, readonly inverseSemiSaturation: number, readonly exposureScale: number }
 }
 
 /** The colours the rest of the scene takes from the sky: its ambient light, and the air's — all of it
@@ -102,6 +128,7 @@ export class ScatteredSky {
   private readonly onChange: () => void
   private state?: ScatteredSkyState
   private drawnKey = ""
+  private componentsRequested = false
   private hasViews = false
   private adaptingLuminance = 1
 
@@ -208,6 +235,8 @@ export class ScatteredSky {
           return mix(uTownsGlow[k * ROWS + ROWS - 1], 1.0, (altitude - TOWNS_ALTITUDES[ROWS - 1]) / (90.0 - TOWNS_ALTITUDES[ROWS - 1]));
         }
         float townsFactor(vec3 dir) {
+          // Every azimuth column has the same analytic zenith limit; atan(0, 0) is undefined.
+          if (dir.y >= 1.0) return 1.0;
           float altitude = degrees(asin(clamp(dir.y, 0.0, 1.0)));
           // Round the horizon by azimuth: north is -z and east +x (see azimuthVector).
           float at = fract(atan(dir.x, -dir.z) / 6.283185307179586) * ${LightPollutionAround.AZIMUTHS}.0;
@@ -262,11 +291,8 @@ export class ScatteredSky {
           return max(vec3(0.0), (1.0 - uRodShare) * rgb / max(xyz.y, 1e-12) + uRodShare * tint) * response;
         }
 
-        void main() {
-          vec3 dir = normalize(vDirection);
-          vec4 light = uSunScale * fetchView(uSunView, viewUv(dir, uSunAzimuth)) + uMoonScale * fetchView(uMoonView, viewUv(dir, uMoonAzimuth));
-          if (uFlareScale > 0.0) light += uFlareScale * fetchView(uFlareView, viewUv(dir, uFlareAzimuth));
-          if (dir.y > 0.0 && uUmbraGlow > 0.0) {
+        /** Native independent sky contributions, still linear XYZ + scotopic. */
+        vec4 skyUmbraRadiance(vec3 dir) {
             // The day sky's own horizon, at a quarter of the way round from the Sun, as the glow's measure: the
             // light that comes from lit air beyond the Moon's shadow, a hundred kilometres off.
             vec4 reference = fetchView(uSunView, uUmbraRefUv);
@@ -277,16 +303,29 @@ export class ScatteredSky {
             int below = int(floor(at));
             int above = below + 1 == ${ScatteredSky.UMBRA_AZIMUTHS} ? 0 : below + 1;
             float excess = mix(uUmbraExcess[below], uUmbraExcess[above], fract(at));
-            light += excess * glowProfile * vec4(reference.y * uUmbraTint, reference.w);
-          }
+            return excess * glowProfile * vec4(reference.y * uUmbraTint, reference.w);
+
+        }
+        vec4 skyAirglowRadiance(float vanRhijn, float airMass) {
+          return uAirglow * vanRhijn * pow(10.0, -0.4 * EXTINCTION * (airMass - 1.0));
+        }
+        vec4 skyArtificialRadiance(vec3 dir, float airMass) {
+          return uArtificial * townsFactor(dir) * (1.0 - pow(10.0, -0.4 * EXTINCTION * airMass)) / ARTIFICIAL_ZENITH_FRACTION;
+        }
+
+        void main() {
+          vec3 dir = normalize(vDirection);
+          vec4 light = uSunScale * fetchView(uSunView, viewUv(dir, uSunAzimuth)) + uMoonScale * fetchView(uMoonView, viewUv(dir, uMoonAzimuth));
+          if (uFlareScale > 0.0) light += uFlareScale * fetchView(uFlareView, viewUv(dir, uFlareAzimuth));
+          if (dir.y > 0.0 && uUmbraGlow > 0.0) light += skyUmbraRadiance(dir);
           if (dir.y > 0.0) {
             float sinZenith2 = 1.0 - dir.y * dir.y;
             float vanRhijn = inversesqrt(max(1.0 - AIRGLOW_RATIO * AIRGLOW_RATIO * sinZenith2, 1e-4));
             float airMass = inversesqrt(max(1.0 - 0.96 * sinZenith2, 1e-3));
-            light += uAirglow * vanRhijn * pow(10.0, -0.4 * EXTINCTION * (airMass - 1.0));
+            light += skyAirglowRadiance(vanRhijn, airMass);
             // NightSkyBrightness.artificialShape: the scattered fraction here over the zenith's.
             // Times how much more of the towns lies that way (LightPollutionAround), only where there are any.
-            if (uArtificial.y > 0.0) light += uArtificial * townsFactor(dir) * (1.0 - pow(10.0, -0.4 * EXTINCTION * airMass)) / ARTIFICIAL_ZENITH_FRACTION;
+            if (uArtificial.y > 0.0) light += skyArtificialRadiance(dir, airMass);
           }
           light *= uExposureScale;
           gl_FragColor = vec4(relativeOf(light.xyz, light.w), 1.0);
@@ -294,6 +333,51 @@ export class ScatteredSky {
         }
       `
     })
+  }
+
+  /** Opt-in physical source views. Unsupported five-output hardware returns false.
+   * The current display keeps its legacy total and arithmetic; no readback is added. */
+  enableRadianceComponents(): boolean {
+    if (this.componentsRequested) return true
+    if (!this.tables.skyViewComponentsSupported) return false
+    this.tables.enableSkyViewComponents("sun")
+    this.tables.enableSkyViewComponents("moon")
+    if (this.state?.flare) this.tables.enableSkyViewComponents("flare")
+    this.componentsRequested = true
+    this.drawnKey = ""
+    if (this.state && this.tables.ready) this.draw(this.state)
+    return true
+  }
+
+  disableRadianceComponents(): void {
+    if (!this.componentsRequested) return
+    this.componentsRequested = false
+    for (const source of ["sun", "moon", "flare"] as const) this.tables.disableSkyViewComponents(source)
+    this.drawnKey = ""
+    if (this.state && this.tables.ready) this.draw(this.state)
+  }
+
+  /** Cached, same-view component textures and the CURRENT native source/adaptation parameters.
+   * XYZ is cd/m²; alpha is scotopic cd/m², before source scale/exposure/adaptation.
+   * A missing view is unavailable, not a zero single-scattering contribution. */
+  get radianceComponents(): SkyRadianceComponents | undefined {
+    const sun = this.tables.skyViewComponents("sun"), moon = this.tables.skyViewComponents("moon")
+    if (!sun || !moon) return
+    const u = this.material.uniforms, flare = this.tables.skyViewComponents("flare")
+    const flareVisible = (u.uFlareScale.value as number) > 0
+    if (flareVisible && !flare) return
+    return {
+      sun: { view: sun, azimuth: (u.uSunAzimuth.value as Vector2).clone(), scale: u.uSunScale.value as number },
+      moon: { view: moon, azimuth: (u.uMoonAzimuth.value as Vector2).clone(), scale: u.uMoonScale.value as number },
+      flare: flareVisible && flare ? { view: flare, azimuth: (u.uFlareAzimuth.value as Vector2).clone(), scale: u.uFlareScale.value as number } : undefined,
+      other: {
+        airglow: (u.uAirglow.value as Vector4).clone(), artificial: (u.uArtificial.value as Vector4).clone(),
+        townsGlow: Array.from(u.uTownsGlow.value as ArrayLike<number>), umbraGlow: u.uUmbraGlow.value as number, umbraExcess: [...u.uUmbraExcess.value as number[]],
+        umbraTint: (u.uUmbraTint.value as Vector3).clone(), umbraReferenceUv: (u.uUmbraRefUv.value as Vector2).clone()
+      },
+      horizonDip: u.uHorizonDip.value as number,
+      adaptation: { rodShare: u.uRodShare.value as number, inverseSemiSaturation: u.uInverseSemiSaturation.value as number, exposureScale: u.uExposureScale.value as number }
+    }
   }
 
   get supported(): boolean {
@@ -416,6 +500,7 @@ export class ScatteredSky {
     const flareRedrawn = flare !== undefined && (redrawn || this.drawnFlareAltitude === undefined
       || Math.abs(flare.altitudeDeg - this.drawnFlareAltitude) > ScatteredSky.FLARE_REDRAW_DEG)
     if (flareRedrawn) {
+      if (this.componentsRequested) this.tables.enableSkyViewComponents("flare")
       this.tables.renderFlareView(state.altitudeM, flare.altitudeDeg)
       this.drawnFlareAltitude = flare.altitudeDeg
       if (!redrawn && !this.adaptationHeld) void this.readBack()

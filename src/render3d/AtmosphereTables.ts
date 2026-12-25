@@ -54,6 +54,19 @@ import { PixelRead } from "./PixelRead.js"
 /** The sources a sky view is drawn for: the Sun, the Moon, and a third, far and bright (see renderFlareView). */
 export type SkyViewSource = "sun" | "moon" | "flare"
 
+/** Unexposed native XYZ + scotopic radiance per unit of the solar spectrum.
+ * These are atmospheric single scattering, not the resolved source disc.
+ * The ground boundary is kept separate from multiple atmospheric scattering. */
+export interface SkyViewComponents {
+  readonly total: Texture
+  readonly rayleigh: Texture
+  readonly aerosol: Texture
+  readonly multiple: Texture
+  readonly ground: Texture
+  readonly revision: number
+}
+
+
 interface SharedTables {
   /** Four attachments of half floats, as their raw sixteen bits. */
   readonly transmittance: Uint16Array[]
@@ -99,6 +112,10 @@ export class AtmosphereTables {
   private readonly transmittanceMaterial: RawShaderMaterial
   private readonly multipleMaterial: RawShaderMaterial
   private readonly skyViewMaterial: RawShaderMaterial
+  private skyViewComponentsMaterial?: RawShaderMaterial
+  private readonly componentSources = new Set<SkyViewSource>()
+  private readonly componentRevisions = new Map<SkyViewSource, number>()
+  private componentRevision = 0
   private transmittanceReady = false
   private multipleRows = 0
   private multipleColumn = 0
@@ -284,6 +301,67 @@ export class AtmosphereTables {
     return this.flareView.texture
   }
 
+  /** Five outputs retain the exact legacy total alongside four physical terms.
+   * Default rendering requires no extra target, texture, pass or shader variant. */
+  get skyViewComponentsSupported(): boolean {
+    if (!this.supported) return false
+    const gl = this.renderer.getContext() as WebGL2RenderingContext
+    return gl.getParameter(gl.MAX_DRAW_BUFFERS) >= 5 && gl.getParameter(gl.MAX_COLOR_ATTACHMENTS) >= 5
+  }
+
+  /** Request cached component outputs on the next view draw. No synchronous readback.
+   * False means unsupported hardware, never an invented zero direct component. */
+  enableSkyViewComponents(source: SkyViewSource): boolean {
+    if (this.componentSources.has(source)) return true
+    if (!this.skyViewComponentsSupported) return false
+    const target = this.viewOf(source)
+    target.dispose()
+    for (const name of ["single Rayleigh", "single aerosol", "multiple atmosphere", "Lambert ground boundary"]) {
+      const texture = target.texture.clone()
+      texture.name = `${source}: ${name} (XYZ + scotopic)`
+      target.textures.push(texture)
+    }
+    this.componentSources.add(source)
+    return true
+  }
+
+  /** Release optional outputs while keeping the legacy total texture identity. */
+  disableSkyViewComponents(source: SkyViewSource): void {
+    if (!this.componentSources.delete(source)) return
+    this.componentRevisions.delete(source)
+    const target = this.viewOf(source), extra = target.textures.slice(1)
+    target.dispose()
+    target.textures.length = 1
+    for (const texture of extra) texture.dispose()
+  }
+
+  /** Available only after the requested source was actually drawn. This getter never marches rays. */
+  skyViewComponents(source: SkyViewSource): SkyViewComponents | undefined {
+    if (this.renderer.getContext().isContextLost?.()) return
+    const revision = this.componentRevisions.get(source)
+    if (revision === undefined) return
+    const textures = this.viewOf(source).textures
+    return { total: textures[0], rayleigh: textures[1], aerosol: textures[2], multiple: textures[3], ground: textures[4], revision }
+  }
+
+  private drawSkyView(source: SkyViewSource): void {
+    let material = this.skyViewMaterial
+    if (this.componentSources.has(source)) {
+      this.skyViewComponentsMaterial ??= new RawShaderMaterial({
+        glslVersion: GLSL3,
+        defines: { SKY_VIEW_COMPONENTS: 1 },
+        uniforms: this.skyViewMaterial.uniforms,
+        vertexShader: AtmosphereTables.VERTEX,
+        fragmentShader: AtmosphereTables.SKY_VIEW_FRAGMENT,
+        depthTest: false,
+        depthWrite: false
+      })
+      material = this.skyViewComponentsMaterial
+    }
+    this.draw(material, this.viewOf(source))
+    if (this.componentSources.has(source)) this.componentRevisions.set(source, ++this.componentRevision)
+  }
+
   /** Whether both air-only tables are complete and the sky views can be drawn from them. */
   get ready(): boolean {
     return this.supported && (this.adopted !== undefined || (this.transmittanceReady && this.multipleRows >= AtmosphereTables.MULTIPLE_ROWS))
@@ -317,6 +395,7 @@ export class AtmosphereTables {
   /** Starts the tables over for the same air — after a lost context, which took their contents. */
   invalidate(): void {
     this.pendingAerial = undefined
+    this.componentRevisions.clear()
     this.pathsDrawn = this.pathsReady = false
     // Adopted tables are data textures, which three uploads again on its own.
     if (this.adopted) return
@@ -441,9 +520,9 @@ export class AtmosphereTables {
     const uniforms = this.skyViewMaterial.uniforms
     uniforms.uObserverRadius.value = AtmosphereProfile.GROUND_RADIUS_M + Math.max(altitudeM, 2)
     uniforms.uSourceMu.value = Math.sin((sunAltitudeDeg * Math.PI) / 180)
-    this.draw(this.skyViewMaterial, this.sunView)
+    this.drawSkyView("sun")
     uniforms.uSourceMu.value = Math.sin((moonAltitudeDeg * Math.PI) / 180)
-    this.draw(this.skyViewMaterial, this.moonView)
+    this.drawSkyView("moon")
     if (this.aerial && this.aerialMaterial && this.paths && this.pathsMaterial) {
       this.aerialMaterial.uniforms.uSourceMu.value.set(Math.sin(sunAltitudeDeg * Math.PI / 180), uniforms.uSourceMu.value)
       this.draw(this.aerialMaterial, this.aerial)
@@ -463,7 +542,7 @@ export class AtmosphereTables {
     const uniforms = this.skyViewMaterial.uniforms
     uniforms.uObserverRadius.value = AtmosphereProfile.GROUND_RADIUS_M + Math.max(altitudeM, 2)
     uniforms.uSourceMu.value = Math.sin((altitudeDeg * Math.PI) / 180)
-    this.draw(this.skyViewMaterial, this.flareView)
+    this.drawSkyView("flare")
     this.renderer.setRenderTarget(previousTarget)
   }
 
@@ -544,6 +623,7 @@ export class AtmosphereTables {
     this.transmittanceMaterial.dispose()
     this.multipleMaterial.dispose()
     this.skyViewMaterial.dispose()
+    this.skyViewComponentsMaterial?.dispose()
     this.quad.geometry.dispose()
   }
 
@@ -702,8 +782,15 @@ export class AtmosphereTables {
      * multiple-scattering table; false scatters isotropically, single scattering only, and fills
      * \`scattered\` with the share of light the ray scatters before it leaves.
      */
-    void march(vec3 origin, vec3 dir, vec3 sun, bool view, int steps, out vec4 radiance[4], out vec4 scattered[4]) {
+    void march(vec3 origin, vec3 dir, vec3 sun, bool view, int steps, out vec4 radiance[4], out vec4 scattered[4]
+      #ifdef SKY_VIEW_COMPONENTS
+        , out vec4 singleRayleigh[4], out vec4 singleAerosol[4], out vec4 diffuseMultiple[4], out vec4 groundBoundary[4]
+      #endif
+    ) {
       for (int k = 0; k < 4; k++) { radiance[k] = vec4(0.0); scattered[k] = vec4(0.0); }
+      #ifdef SKY_VIEW_COMPONENTS
+        for (int k = 0; k < 4; k++) { singleRayleigh[k] = vec4(0.0); singleAerosol[k] = vec4(0.0); diffuseMultiple[k] = vec4(0.0); groundBoundary[k] = vec4(0.0); }
+      #endif
       float r = length(origin);
       float mu = dot(origin, dir) / r;
       float toGround = distanceToGround(r, mu);
@@ -740,6 +827,14 @@ export class AtmosphereTables {
           vec4 sampleT = exp(-extinction * dt);
           vec4 integrated = mix(source * dt, source * (1.0 - sampleT) / max(extinction, vec4(1e-30)), step(vec4(1e-30), extinction));
           radiance[k] += throughput[k] * integrated;
+          #ifdef SKY_VIEW_COMPONENTS
+            vec4 sourceR = lit * toSun[k] * rs * pr;
+            vec4 sourceA = lit * toSun[k] * as * pa;
+            vec4 sourceM = view ? multiple[k] * (rs + as) : vec4(0.0);
+            singleRayleigh[k] += throughput[k] * mix(sourceR * dt, sourceR * (1.0 - sampleT) / max(extinction, vec4(1e-30)), step(vec4(1e-30), extinction));
+            singleAerosol[k] += throughput[k] * mix(sourceA * dt, sourceA * (1.0 - sampleT) / max(extinction, vec4(1e-30)), step(vec4(1e-30), extinction));
+            diffuseMultiple[k] += throughput[k] * mix(sourceM * dt, sourceM * (1.0 - sampleT) / max(extinction, vec4(1e-30)), step(vec4(1e-30), extinction));
+          #endif
           scattered[k] += throughput[k] * (rs + as) * dt;
           throughput[k] *= sampleT;
         }
@@ -750,7 +845,12 @@ export class AtmosphereTables {
         float muSun = dot(p, sun) / pr2;
         if (muSun > 0.0) {
           transmittanceToTop(pr2, muSun, toSun);
-          for (int k = 0; k < 4; k++) radiance[k] += throughput[k] * toSun[k] * muSun * GROUND_ALBEDO / PI;
+          for (int k = 0; k < 4; k++) {
+            radiance[k] += throughput[k] * toSun[k] * muSun * GROUND_ALBEDO / PI;
+            #ifdef SKY_VIEW_COMPONENTS
+              groundBoundary[k] += throughput[k] * toSun[k] * muSun * GROUND_ALBEDO / PI;
+            #endif
+          }
         }
       }
     }
@@ -850,7 +950,13 @@ export class AtmosphereTables {
     uniform vec4 uCieY[4];
     uniform vec4 uCieZ[4];
     uniform vec4 uScotopic[4];
-    out vec4 outColor;
+    layout(location = 0) out vec4 outColor;
+    #ifdef SKY_VIEW_COMPONENTS
+      layout(location = 1) out vec4 outRayleigh;
+      layout(location = 2) out vec4 outAerosol;
+      layout(location = 3) out vec4 outMultiple;
+      layout(location = 4) out vec4 outGround;
+    #endif
 
     void main() {
       vec2 uv = gl_FragCoord.xy / vec2(${AtmosphereTables.SKY_VIEW_WIDTH}.0, ${AtmosphereTables.SKY_VIEW_HEIGHT}.0);
@@ -870,12 +976,29 @@ export class AtmosphereTables {
       vec3 source = vec3(0.0, uSourceMu, sqrt(max(1.0 - uSourceMu * uSourceMu, 0.0)));
       vec4 radiance[4];
       vec4 unused[4];
-      march(vec3(0.0, r, 0.0), dir, source, true, STEPS, radiance, unused);
+      #ifdef SKY_VIEW_COMPONENTS
+        vec4 singleRayleigh[4], singleAerosol[4], diffuseMultiple[4], groundBoundary[4];
+      #endif
+      march(vec3(0.0, r, 0.0), dir, source, true, STEPS, radiance, unused
+        #ifdef SKY_VIEW_COMPONENTS
+          , singleRayleigh, singleAerosol, diffuseMultiple, groundBoundary
+        #endif
+      );
       vec4 xyzs = vec4(0.0);
       for (int k = 0; k < 4; k++) {
         xyzs += vec4(dot(radiance[k], uCieX[k]), dot(radiance[k], uCieY[k]), dot(radiance[k], uCieZ[k]), dot(radiance[k], uScotopic[k]));
       }
       outColor = xyzs;
+      #ifdef SKY_VIEW_COMPONENTS
+        vec4 rXyzs = vec4(0.0), aXyzs = vec4(0.0), mXyzs = vec4(0.0), gXyzs = vec4(0.0);
+        for (int k = 0; k < 4; k++) {
+          rXyzs += vec4(dot(singleRayleigh[k], uCieX[k]), dot(singleRayleigh[k], uCieY[k]), dot(singleRayleigh[k], uCieZ[k]), dot(singleRayleigh[k], uScotopic[k]));
+          aXyzs += vec4(dot(singleAerosol[k], uCieX[k]), dot(singleAerosol[k], uCieY[k]), dot(singleAerosol[k], uCieZ[k]), dot(singleAerosol[k], uScotopic[k]));
+          mXyzs += vec4(dot(diffuseMultiple[k], uCieX[k]), dot(diffuseMultiple[k], uCieY[k]), dot(diffuseMultiple[k], uCieZ[k]), dot(diffuseMultiple[k], uScotopic[k]));
+          gXyzs += vec4(dot(groundBoundary[k], uCieX[k]), dot(groundBoundary[k], uCieY[k]), dot(groundBoundary[k], uCieZ[k]), dot(groundBoundary[k], uScotopic[k]));
+        }
+        outRayleigh = rXyzs; outAerosol = aXyzs; outMultiple = mXyzs; outGround = gXyzs;
+      #endif
     }
   `
 }
