@@ -189,6 +189,7 @@
     },
     "roads": {
       "src": "sky-test-halos.roads.json",
+      "playbackSrc": "playback.4535b7c0cd2acc649eda.json",
       "takenOn": "2026-10-30",
       "attribution": "Roads © IGN, BD TOPO, in France; © OpenStreetMap contributors elsewhere, as drawn today"
     },
