@@ -38,15 +38,30 @@ export class SkyRibbons {
     twin.onBeforeCompile = shader => {
       Object.assign(shader.uniforms, PointSources.output)
       shader.vertexShader = SkyRibbons.patchOutput(shader.vertexShader)
+      shader.fragmentShader = SkyRibbons.patchOutputFragment(shader.fragmentShader)
     }
-    twin.customProgramCacheKey = () => "sky-ribbon-output-separated"
+    twin.customProgramCacheKey = () => "sky-ribbon-output-cut"
     SkyRibbons.twins.set(material, twin)
     return twin
   }
 
+  /** Each vertex where the picture has it, and the way it is seen, for the fragments between them to be hidden one by one (see patchOutputFragment). */
   static patchOutput(vertexShader: string): string {
     return vertexShader
-      .replace("void main() {", `${PointSources.OUTPUT_UNIFORMS_GLSL}\nvoid main() {`)
-      .replace(PointSources.PROJECT_ANCHOR, `${PointSources.PROJECT_ANCHOR}\n${PointSources.OUTPUT_PROJECTION_GLSL}`)
+      .replace("void main() {", `${PointSources.OUTPUT_UNIFORMS_GLSL}\nvarying vec3 vSkyDirection;\nvoid main() {`)
+      .replace(PointSources.PROJECT_ANCHOR, `${PointSources.PROJECT_ANCHOR}
+        vSkyDirection = normalize(mvPosition.xyz);
+        ${PointSources.OUTPUT_PROJECTION_GLSL.replace("vColor.rgb *= 1.0 - covered;", "")}`)
+  }
+
+  /**
+   * What stands in front of the sky taken off at each pixel, not at each vertex as a point's is: a streak is narrower than the horizon is sharp, but
+   * a rocket's cloud twenty degrees across has a vertex every few degrees, and shone over the sea under the horizon and round the clouds in
+   * triangles.
+   */
+  static patchOutputFragment(fragmentShader: string): string {
+    return fragmentShader
+      .replace("void main() {", `${PointSources.COVER_UNIFORMS_GLSL}\nvoid main() {`)
+      .replace("#include <color_fragment>", `#include <color_fragment>\n${PointSources.COVER_FRAGMENT_GLSL}`)
   }
 }

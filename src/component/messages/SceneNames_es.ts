@@ -154,6 +154,7 @@ export const sceneNames_es: SceneNames = {
     vehicle: "Vehículo",
     observer: "Testigo",
     aircraft: "Aeronave",
+    ship: "Barco",
     entity: "Ser",
     animal: "Animal",
     road: "Carretera"

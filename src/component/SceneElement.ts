@@ -58,6 +58,7 @@ import type { Sighting } from "../engine/model/Sighting.js"
 import { EstimateInputs } from "./EstimateInputs.js"
 import type { ObserverPose } from "../engine/model/ObserverTrack.js"
 import type { Weather } from "../engine/model/Weather.js"
+import type { LinkedReading } from "../engine/persistence/caseJson.js"
 import type { SightingRecordingJson } from "../engine/persistence/sightingJson.js"
 import { HostLocale, selectLocale } from "../i18n/locale.js"
 import { loadSceneNames, UFO_SUPPORTED_LANGUAGES } from "./messages/index.js"
@@ -893,8 +894,23 @@ export class SceneElement extends HTMLElement {
 
   private skyEventsMerged?: { stated?: SkyEventsJson, fireballs?: readonly ReentryJson[], aurora?: AuroraJson, shown?: SkyEventsJson }
 
+  /** The events of the account and of the reading on show together, the same object while neither changes. */
+  private skyEventsRead?: { account?: SkyEventsJson, reading?: SkyEventsJson, both?: SkyEventsJson }
+
+  /** The events of the sky `sighting` states, with those the reading on show brings from a recording of its own (see LinkedReading). */
+  private withReadingEvents(account: SkyEventsJson | undefined): SkyEventsJson | undefined {
+    const reading = (this.interpretationAsked as LinkedReading | undefined)?.skyEvents
+    if (!reading) return account
+    const known = this.skyEventsRead
+    if (known && known.account === account && known.reading === reading) return known.both
+    const both = { ...account } as Record<string, unknown[] | undefined>
+    for (const [kind, events] of Object.entries(reading)) both[kind] = [...both[kind] ?? [], ...events as unknown[]]
+    this.skyEventsRead = { account, reading, both: both as SkyEventsJson }
+    return this.skyEventsRead.both
+  }
+
   private skyEventsOf(sighting: Sighting): SkyEventsJson | undefined {
-    const stated = sighting.skyEvents
+    const stated = this.withReadingEvents(sighting.skyEvents)
     const fireballs = this.fireballs?.reentries
     // The archive's aurora only where the recording states none: one it states is what was there.
     const aurora = stated?.auroras?.length ? undefined : this.archivedAurora?.aurora
@@ -2964,7 +2980,8 @@ export class SceneElement extends HTMLElement {
     // Every instant, like the decor: a satellite crosses a pixel in a fraction of a frame, and a pose
     // long enough to trail the stars trails a satellite across the whole picture.
     this.pushSatellitesAt(startDate, t, observer)
-    // What happened in the sky while it runs (see SkyEventsJson): facts, drawn whatever interpretation is on show, or none.
+    // What happened in the sky while it runs (see SkyEventsJson): the recording's own, drawn whatever interpretation is on show, or none, and
+    // those the reading on show brings with it.
     // The re-entries every instant too: a piece crosses degrees a second. Placed on the Earth, so seen from the observer's real place, not
     // the scene's origin. And the fireballs a camera network recorded during it, drawn the same way at their real instant.
     this.ensureFireballs(startDate)

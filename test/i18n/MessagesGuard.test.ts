@@ -45,7 +45,7 @@ const ENGLISH_UP_FRONT_STILL = new Set<string>()
 
 /** Every kind of decor object, each with the parameters it publishes (see DecorParameterSets.of). */
 const DECOR_KINDS: DecorKind[] = ["terrace", "wall", "building", "tree", "crop", "mound", "streetlight", "vehicle", "observer", "aircraft",
-  "trafficlight", "crossing", "roadsign", "shrub", "bridge", "wire", "entity", "lamp"]
+  "trafficlight", "crossing", "roadsign", "shrub", "bridge", "wire", "entity", "lamp", "ship"]
 
 const code = Object.entries(SOURCES).map(([file, text]) => ({ file, text }))
   .filter(({ file }) => !file.includes("/messages/") && !file.startsWith("generated/") && !file.startsWith("i18n/"))

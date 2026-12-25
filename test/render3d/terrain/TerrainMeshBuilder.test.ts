@@ -67,6 +67,21 @@ describe("buildTerrainMesh", () => {
     expect(colors.getW(Math.floor(colors.count / 2) + 10)).toBe(1)
   })
 
+  it("stands someone at sea on the sea, over its bed however deep, and leaves them on land where there is any", async () => {
+    const depth = (heights: number): ElevationProvider => ({
+      getElevationGrid: async (bounds, resolution) => ({ heights: new Float32Array(resolution.width * resolution.height).fill(heights), ...resolution, bounds })
+    })
+    const at = (heights: number, onSurface = true) =>
+      buildTerrainMesh(24.42, -17.15, { elevation: depth(heights), imagery: new BlankImagery() }, 5000, undefined, undefined, undefined, onSurface)
+    const deep = await at(-3700)
+    expect(deep.overSea).toBe(true)
+    // The bed is ground, far under the sea's level at y = 0, not a gap filled up to it.
+    const heights = deep.mesh.geometry.getAttribute("position")
+    expect(heights.getY(Math.floor(heights.count / 2))).toBeLessThan(-400)
+    expect((await at(12)).overSea).toBeFalsy()
+    expect((await at(-3700, false)).overSea).toBeFalsy()
+  })
+
   it("reads the photograph at the coordinates each vertex really has, not across whatever came back", async () => {
     // BlankImagery returns three times the span it was asked for, which is what a tiled provider
     // does. The patch must therefore use the middle third of the image and leave the rest alone:

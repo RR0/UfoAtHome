@@ -51,6 +51,11 @@ export type DecorKind =
   | "wall"
   | "building" | "tree" | "crop" | "mound" | "streetlight" | "vehicle" | "observer" | "aircraft"
   /**
+   * A ship, bow towards `headingDeg`: it floats, a tenth of its `sizeM.heightM` under the level of the sea. A witness on board stands on it by
+   * their own place and height above the water (`pose.elevationM`), and its `track` goes with them.
+   */
+  | "ship"
+  /**
    * A traffic light: a head of three lamps (red, amber, green) on a post at the kerb, facing the traffic it stops, or a pedestrian's of two (red, green)
    * facing across the road. `headingDeg` is the direction its lenses look, toward whoever reads it. Its lamps are its `lights`, from the
    * "traffic-signal" or "pedestrian-signal" rig, each lit for its share of the cycle (see LIGHT_RIGS): a red light at night is a light source a

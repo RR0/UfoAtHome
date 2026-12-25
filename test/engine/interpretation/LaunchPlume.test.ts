@@ -181,6 +181,35 @@ describe("LaunchPlumeSighting", () => {
       }
     })
 
+    test("a burst high up is a shell round the stage, thrown every way at the speed stated", () => {
+      const burst = { kind: "burst" as const, fromT: 0, untilT: 1000, speedKmPerS: 2, massKgPerS: 500, lifetimeS: 600 }
+      const t = 60000
+      const stage = stageAt(t)
+      const offsets = LaunchPlumeSighting.puffsAt([coasting([burst])], t).map(puff => ecef(puff.at).map((c, i) => c - stage[i]))
+      expect(offsets).toHaveLength(LaunchPlumeSighting.BURST_PUFFS)
+      for (const offset of offsets) {
+        expect(Math.hypot(...offset)).toBeGreaterThan(100)
+        expect(Math.hypot(...offset)).toBeLessThan(140)
+      }
+      // As much one way as the other.
+      for (const axis of [0, 1, 2]) expect(Math.abs(offsets.reduce((sum, offset) => sum + offset[axis], 0) / offsets.length)).toBeLessThan(15)
+    })
+
+    test("a burst in the air of 170 km opens no globe: it sweeps its own mass of air in a few kilometres", () => {
+      const low = { ...coasting([{ kind: "burst", fromT: 0, untilT: 1000, speedKmPerS: 2, massKgPerS: 500, lifetimeS: 600 }]) }
+      low.track = low.track.map(point => ({ ...point, altitudeKm: 170 }))
+      const positions = LaunchPlumeSighting.puffsAt([low], 60000).map(puff => ecef(puff.at))
+      const middle = [0, 1, 2].map(c => positions.reduce((sum, p) => sum + p[c], 0) / positions.length)
+      for (const p of positions) expect(Math.hypot(...p.map((c, i) => c - middle[i]))).toBeLessThan(40)
+    })
+
+    test("a puff whose middle has set still shows while a part of it is over the horizon", () => {
+      const wide = coasting([{ kind: "burst", fromT: 0, untilT: 1000, speedKmPerS: 0, expansionKmPerS: 10, massKgPerS: 500, lifetimeS: 600 }])
+      const views = LaunchPlumeSighting.viewsAt([wide], 90000, { lat: 0, lng: 38, heightM: 0 }, SUN)
+      expect(views.some(view => view.centre.altitudeDeg < 0)).toBe(true)
+      for (const view of views) expect(view.centre.altitudeDeg + view.radiusDeg * LaunchPlumeSighting.REACH_OF_RADIUS).toBeGreaterThanOrEqual(0)
+    })
+
     test("with jets of its own and no ascent burn stated, a stage lets go only its jets", () => {
       const puffs = LaunchPlumeSighting.puffsAt([coasting([vent])], 60000)
       expect(puffs.length).toBeGreaterThan(0)

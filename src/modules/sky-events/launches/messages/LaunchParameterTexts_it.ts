@@ -46,6 +46,7 @@ export const launchParameterTexts_it = {
   what: "Cosa",
   engineBurn: "Accensione del motore",
   propellantVented: "Propellenti scaricati",
+  gasBurst: "Gas rilasciato in tutte le direzioni",
   from: "Da",
   secondsOfTheRecordingNegativeBefore2: "Secondi della registrazione; negativi prima del suo inizio.",
   until: "Fino a",

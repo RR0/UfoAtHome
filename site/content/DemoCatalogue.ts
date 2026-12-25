@@ -105,10 +105,10 @@ export class DemoCatalogue {
       section: "sightings",
       heading: { en: "Real sightings", fr: "Des observations réelles", es: "Avistamientos reales", it: "Avvistamenti reali" },
       intro: {
-        en: "Twenty-four documented cases, each replayed in the sky of its own reported date, time and place.",
-        fr: "Vingt-quatre dossiers documentés, chacun rejoué dans le ciel de sa propre date, heure et lieu déclarés.",
-        es: "Veinticuatro casos documentados, cada uno reproducido en el cielo de su propia fecha, hora y lugar declarados.",
-        it: "Ventiquattro casi documentati, ciascuno riprodotto nel cielo della propria data, ora e luogo dichiarati."
+        en: "Twenty-five documented cases, each replayed in the sky of its own reported date, time and place.",
+        fr: "Vingt-cinq dossiers documentés, chacun rejoué dans le ciel de sa propre date, heure et lieu déclarés.",
+        es: "Veinticinco casos documentados, cada uno reproducido en el cielo de su propia fecha, hora y lugar declarados.",
+        it: "Venticinque casi documentati, ciascuno riprodotto nel cielo della propria data, ora e luogo dichiarati."
       },
       demos: [
         {
@@ -382,6 +382,19 @@ export class DemoCatalogue {
             fr: "Un A320 d'Air France à 11 700 m près de Coulommiers, 13 h 14, au-dessus d'une couche d'altocumulus. Un disque brun-rouge sombre reste immobile en dessous et à gauche, est laissé derrière en deux minutes, puis devient transparent et disparaît. La copilote l'a vu suivre l'avion et changer de forme.",
             es: "Un A320 de Air France a 11.700 m cerca de Coulommiers, 13:14, sobre una capa de altocúmulos. Un disco pardo rojizo oscuro permanece inmóvil por debajo y a la izquierda, queda atrás en dos minutos, luego se vuelve transparente y desaparece. La copiloto lo vio seguir al avión y cambiar de forma.",
             it: "Un A320 Air France a 11.700 m vicino a Coulommiers, 13:14, sopra uno strato di altocumuli. Un disco bruno-rosso scuro resta immobile sotto e a sinistra, viene lasciato indietro in due minuti, poi diventa trasparente e scompare. La copilota lo vide tenere il passo dell'aereo e cambiare forma."
+          }
+        },
+        {
+          id: "canarias-1976",
+          src: "/demo-data/observer-canarias-osaka-bay.json",
+          readingSrc: "/demo-data/interpretation-canarias-osaka-bay-poseidon.json",
+          playSrc: "/demo-data/case-canarias-1976.json",
+          title: { en: "At sea off the Canaries, 1976", fr: "En mer au large des Canaries, 1976", es: "En el mar frente a Canarias, 1976", it: "In mare al largo delle Canarie, 1976" },
+          blurb: {
+            en: "22 June 1976, from the bridge of the container ship Osaka Bay: a disc rises behind the cumulus, swells for ten minutes into a globe 24° high with the stars showing through it, and fades. Her officers took its bearing and altitude every five minutes. The reading shown fires two Poseidon missiles 800 km off and follows their gas in the last sunlight, over a sea that has the waves of the wind she logged. Compare with the corvette Atrevida, whose commander judged it near.",
+            fr: "22 juin 1976, depuis la passerelle du porte-conteneurs Osaka Bay : un disque monte derrière les cumulus, enfle pendant dix minutes en un globe haut de 24° à travers lequel on voit les étoiles, puis pâlit. Ses officiers en ont relevé la direction et la hauteur toutes les cinq minutes. La lecture montrée tire deux missiles Poseidon à 800 km et suit leurs gaz dans les derniers rayons du Soleil, sur une mer qui a les vagues du vent noté à bord. Comparez avec la corvette Atrevida, dont le commandant l'a jugé proche.",
+            es: "22 de junio de 1976, desde el puente del portacontenedores Osaka Bay: un disco sube tras los cúmulos, crece durante diez minutos hasta ser un globo de 24° de altura a través del cual se ven las estrellas, y se apaga. Sus oficiales midieron su dirección y su altura cada cinco minutos. La lectura mostrada lanza dos misiles Poseidon a 800 km y sigue su gas en los últimos rayos del Sol, sobre un mar con las olas del viento anotado a bordo. Compárelo con la corbeta Atrevida, cuyo comandante lo creyó cercano.",
+            it: "22 giugno 1976, dalla plancia della portacontainer Osaka Bay: un disco sale dietro i cumuli, cresce per dieci minuti fino a un globo alto 24° attraverso il quale si vedono le stelle, e svanisce. I suoi ufficiali ne rilevarono direzione e altezza ogni cinque minuti. La lettura mostrata lancia due missili Poseidon a 800 km e ne segue il gas negli ultimi raggi del Sole, su un mare che ha le onde del vento annotato a bordo. Confrontatela con la corvetta Atrevida, il cui comandante lo giudicò vicino."
           }
         },
         {

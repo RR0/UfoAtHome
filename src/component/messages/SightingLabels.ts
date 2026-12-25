@@ -313,6 +313,8 @@ export interface SightingLabels {
   decorCrossing: string
   /** A road sign on its post — see DecorKind's own "roadsign". */
   decorRoadSign: string
+  /** A ship — see DecorKind's own "ship". */
+  decorShip: string
   /** A lamp of a room or a terrace — see DecorKind's own "lamp". */
   decorLamp: string
   decorVehicle: string

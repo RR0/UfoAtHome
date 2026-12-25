@@ -20,7 +20,7 @@ export const LAUNCH_KIND: SkyEventKind<LaunchJson, LaunchKindMessages> = {
     const name = said.read(launch.title) || launch.vehicle?.mission || texts.name
     const jet = puff.release === undefined || puff.release === "burn" ? undefined
       : launch.jets?.find((candidate, index) => `jet:${candidate.id ?? index}` === puff.release)
-    const part = puff.release === undefined || puff.release === "burn" ? texts.ascent : jet?.kind === "vent" ? texts.vent : texts.burn
+    const part = puff.release === undefined || puff.release === "burn" ? texts.ascent : jet?.kind === "burst" ? texts.burst : jet?.kind === "vent" ? texts.vent : texts.burn
     return {
       name,
       detail: texts.detail.replace("{name}", name).replace("{part}", part)

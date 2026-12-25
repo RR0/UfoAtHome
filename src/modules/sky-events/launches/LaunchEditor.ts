@@ -167,6 +167,7 @@ export class LaunchEditor {
         <div id="launch-timeline" class="launch-timeline"></div>
         <button id="launch-jet-add-burn" type="button" title="${m.addJet}">${Icons.PLUS} ${m.jetBurn}</button>
         <button id="launch-jet-add-vent" type="button" title="${m.addJet}">${Icons.PLUS} ${m.jetVent}</button>
+        <button id="launch-jet-add-burst" type="button" title="${m.addJet}">${Icons.PLUS} ${m.jetBurst}</button>
         <p class="launch-intro">${m.timelineNote}</p>
         <fieldset id="launch-path" class="launch-path">
           <legend>${m.path}</legend>
@@ -195,6 +196,7 @@ export class LaunchEditor {
     this.timeline = new TimelineTracks(this.element("launch-timeline"), t => this.host.seekTo(t), { addKeyframeHere: m.addHere, keyframeHere: m.here, zoomHint: m.zoomHint })
     this.element("launch-jet-add-burn").addEventListener("click", () => this.addJet("burn", this.host.currentTime()))
     this.element("launch-jet-add-vent").addEventListener("click", () => this.addJet("vent", this.host.currentTime()))
+    this.element("launch-jet-add-burst").addEventListener("click", () => this.addJet("burst", this.host.currentTime()))
     this.element("launch-place-delete").addEventListener("click", () => this.removePlace())
     this.element("launch-jet-delete").addEventListener("click", () => this.removeJet())
     this.placeForm = undefined
@@ -217,7 +219,7 @@ export class LaunchEditor {
   private static readonly JET_COLOR = "#4f8fd6"
 
   private jetLabel(jet: LaunchJetJson, index: number): string {
-    return `${jet.kind === "vent" ? this.messages.jetVent : this.messages.jetBurn} ${index + 1}`
+    return `${jet.kind === "burst" ? this.messages.jetBurst : jet.kind === "vent" ? this.messages.jetVent : this.messages.jetBurn} ${index + 1}`
   }
 
   /** The rows of the part's timeline (see the class), drawn again only when what they show has changed (see TimelineTracks.show). */
@@ -396,7 +398,7 @@ export class LaunchEditor {
   }
 
   /**
-   * A jet of `kind` from `t` for half a minute: a burn straight back, propellant vented sideways. Adding the first jet to a launch whose
+   * A jet of `kind` from `t` for half a minute: a burn straight back, propellant vented sideways; a burst, which is gas let out at once, for a second. Adding the first jet to a launch whose
    * burn of the ascent was not given its ends states them, so that the ascent's burn stays drawn (see LaunchJson.jets).
    */
   private addJet(kind: LaunchJetKind, t: number): void {
@@ -404,7 +406,8 @@ export class LaunchEditor {
     if (!launch) return
     const track = launch.track
     const from = Math.round(t)
-    const jet: LaunchJetJson = kind === "vent" ? { kind, fromT: from, untilT: from + 30000, angleDeg: 90 } : { kind, fromT: from, untilT: from + 30000 }
+    const jet: LaunchJetJson = kind === "vent" ? { kind, fromT: from, untilT: from + 30000, angleDeg: 90 }
+      : kind === "burst" ? { kind, fromT: from, untilT: from + 1000 } : { kind, fromT: from, untilT: from + 30000 }
     if (!launch.jets?.length && launch.burnFromT === undefined && launch.burnUntilT === undefined) {
       launch.burnFromT = track[0].t
       launch.burnUntilT = track[track.length - 1].t

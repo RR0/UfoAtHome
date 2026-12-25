@@ -1,0 +1,59 @@
+{
+ "id": "Canarias1976",
+ "title": "Canarias",
+ "time": "1976-06-22 21:13",
+ "summary": {
+  "en": "Evening of 22 June 1976. A light rises in the west and swells into a huge transparent globe, seen from all the Canary Islands and from two ships: the Osaka Bay, 400 km to the south, whose officers take its bearing and altitude every five minutes, and the corvette Atrevida, whose commander judges it near. Two Poseidon missiles were being tested that evening.",
+  "fr": "Soir du 22 juin 1976. Une lumière monte à l'ouest et enfle en un immense globe transparent, vu de toutes les Canaries et de deux navires : l'Osaka Bay, à 400 km au sud, dont les officiers relèvent la direction et la hauteur toutes les cinq minutes, et la corvette Atrevida, dont le commandant le juge proche. Deux missiles Poseidon étaient essayés ce soir-là.",
+  "es": "Atardecer del 22 de junio de 1976. Una luz sube por el oeste y crece hasta ser un inmenso globo transparente, visto desde todas las Canarias y desde dos barcos: el Osaka Bay, 400 km al sur, cuyos oficiales miden su dirección y su altura cada cinco minutos, y la corbeta Atrevida, cuyo comandante lo cree cercano. Aquella noche se ensayaban dos misiles Poseidon.",
+  "it": "Sera del 22 giugno 1976. Una luce sale a ovest e cresce fino a diventare un immenso globo trasparente, visto da tutte le Canarie e da due navi: la Osaka Bay, 400 km a sud, i cui ufficiali ne rilevano direzione e altezza ogni cinque minuti, e la corvetta Atrevida, il cui comandante lo giudica vicino. Quella sera si provavano due missili Poseidon."
+ },
+ "events": [
+  {
+   "type": "event",
+   "eventType": "sighting",
+   "id": "osaka-bay",
+   "time": "1976-06-22 21:13",
+   "title": {
+    "en": "Captain R. Moore, s.s. Osaka Bay",
+    "fr": "Le capitaine R. Moore, s.s. Osaka Bay"
+   },
+   "url": "observer-canarias-osaka-bay.json"
+  },
+  {
+   "type": "event",
+   "eventType": "sighting",
+   "interpretationOf": "osaka-bay",
+   "title": {
+    "en": "Two Poseidon C-3 missiles fired from a submarine 800 to 1,000 km to the west, their gas still in the Sun",
+    "fr": "Deux missiles Poseidon C-3 tirés d'un sous-marin de 800 à 1 000 km à l'ouest, leurs gaz encore au soleil",
+    "es": "Dos misiles Poseidon C-3 lanzados desde un submarino entre 800 y 1.000 km al oeste, su gas todavía al sol",
+    "it": "Due missili Poseidon C-3 lanciati da un sottomarino da 800 a 1.000 km a ovest, il loro gas ancora al sole"
+   },
+   "url": "interpretation-canarias-osaka-bay-poseidon.json"
+  },
+  {
+   "type": "event",
+   "eventType": "sighting",
+   "id": "atrevida",
+   "time": "1976-06-22 21:27",
+   "title": {
+    "en": "The commander of the corvette Atrevida",
+    "fr": "Le commandant de la corvette Atrevida"
+   },
+   "url": "observer-canarias-atrevida.json"
+  },
+  {
+   "type": "event",
+   "eventType": "sighting",
+   "interpretationOf": "atrevida",
+   "title": {
+    "en": "Two Poseidon C-3 missiles fired from a submarine 800 to 1,000 km to the west, their gas still in the Sun",
+    "fr": "Deux missiles Poseidon C-3 tirés d'un sous-marin de 800 à 1 000 km à l'ouest, leurs gaz encore au soleil",
+    "es": "Dos misiles Poseidon C-3 lanzados desde un submarino entre 800 y 1.000 km al oeste, su gas todavía al sol",
+    "it": "Due missili Poseidon C-3 lanciati da un sottomarino da 800 a 1.000 km a ovest, il loro gas ancora al sole"
+   },
+   "url": "interpretation-canarias-atrevida-poseidon.json"
+  }
+ ]
+}

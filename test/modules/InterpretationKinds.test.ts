@@ -113,4 +113,13 @@ describe("kinds of interpretation", () => {
     const read = await CaseFile.interpretationOf({ eventType: "interpretation", url: "reading.json" } as never, "https://example.org/case.json", async () => recording)
     expect(read.toys).toEqual([{ id: "b", lineM: 2 }])
   })
+
+  it("bring the events of the sky their own recording states, which stay out of the interpretation", async () => {
+    const launch = { id: "missile", track: [], jets: [] }
+    const recording = { version: 5, timeline: { keyframes: [] }, skyEvents: { launches: [launch] } }
+    const read = await CaseFile.interpretationOf({ eventType: "sighting", url: "reading.json" } as never, "https://example.org/case.json", async () => recording)
+    expect(read.bodies).toEqual([])
+    expect(read.skyEvents?.launches?.map(event => event.id)).toEqual(["missile"])
+    expect((await CaseFile.interpretationOf({ url: "x.json" } as never, "https://example.org/case.json", async () => ({ version: 5, timeline: { keyframes: [] } }))).skyEvents).toBeUndefined()
+  })
 })

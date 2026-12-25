@@ -115,6 +115,7 @@ import type { WaterSurface } from "./terrain/WaterProvider.js"
 import type { RailwayLine } from "./terrain/RailwayProvider.js"
 import type { RailwaySystem } from "./RailwaySystem.js"
 import type { WaterSystem } from "./WaterSystem.js"
+import type { OpenSea } from "./OpenSea.js"
 import type { CropSystem } from "./CropSystem.js"
 import type { CropField } from "./terrain/CropProvider.js"
 import type { StatedRoad } from "../engine/model/Road.js"
@@ -897,6 +898,11 @@ export class SceneRenderer {
   /** The rivers, lakes and ponds laid on the patch, the module that draws them (loaded the first time a place has any, see buildWater), and their credit. */
   private waterSystem?: WaterSystem
   private waterSystemLoading?: Promise<WaterSystem>
+  /** Whether the patch of the place is the bed of the open sea, its zero the sea's level (see TerrainBuildResult.overSea). */
+  private overSea = false
+  /** The sea round someone who is on it (see syncOpenSea), and what is loading it. */
+  private openSea?: OpenSea
+  private openSeaLoading?: Promise<void>
   private waterAttribution?: string
   /** The water last fetched, and the place it was fetched for, as roadWays. */
   private waterSurfaces?: { lat: number; lng: number; radiusM: number; surfaces: WaterSurface[] }
@@ -1495,6 +1501,7 @@ export class SceneRenderer {
     }
     this.roadSystem.group.visible = visible
     if (this.waterSystem) this.waterSystem.group.visible = visible
+    if (this.openSea) this.openSea.group.visible = visible && this.atSea
     if (this.railwaySystem) this.railwaySystem.group.visible = visible
     if (this.cropSystem) this.cropSystem.group.visible = visible
   }
@@ -1819,7 +1826,7 @@ export class SceneRenderer {
     void buildTerrainMesh(lat, lng, { elevation: providers.elevation, imagery: providers.imagery }, wanted.radiusM, undefined, {
       innerM: 0,
       referenceElevationM: this.siteElevationM
-    }, this.groundCover).then(({ mesh }) => {
+    }, this.groundCover, this.overSea).then(({ mesh }) => {
       if (token !== this.lookPatchToken || this.terrainProviders !== providers || !this.terrainMesh) {
         this.disposeMesh(mesh)
         return
@@ -1871,7 +1878,8 @@ export class SceneRenderer {
     const offset = geoToLocalMeters(next.lat, next.lng, origin.lat, origin.lng)
     const distance = Math.hypot(offset.x, offset.z)
     if (distance < TerrainReach.rebuildDistanceFor(next.radiusM) || distance > next.radiusM / 2) return
-    const ground = buildTerrainMesh(next.lat, next.lng, this.terrainProviders, next.radiusM, { route }, undefined, this.groundCover)
+    const ground = buildTerrainMesh(next.lat, next.lng, this.terrainProviders, next.radiusM, { route }, undefined, this.groundCover,
+      !TerrainReach.flying(this.observerElevationM))
     const ahead = this.ahead = new TerrainAhead(next, base, ground)
     const eye = geoToLocalMeters(pose.lat, pose.lng, next.lat, next.lng)
     void this.prepareTerrain(ahead, eye, pose.elevationM).catch(() => {
@@ -2058,13 +2066,14 @@ export class SceneRenderer {
       prepared.stop()
       this.ahead = undefined
     } else this.discardAhead()
-    const build = () => buildTerrainMesh(lat, lng, this.terrainProviders, radiusM, { route: this.observerRoute }, undefined, this.groundCover)
+    const build = () => buildTerrainMesh(lat, lng, this.terrainProviders, radiusM, { route: this.observerRoute }, undefined, this.groundCover,
+      !TerrainReach.flying(this.observerElevationM))
     const ground = prepared ? prepared.ground.catch(error => {
       if (token !== this.terrainBuildToken) throw error
       return build()
     }) : build()
     this.awaitArrival(ground, SceneRenderer.TERRAIN_PATIENCE_MS)
-      .then(({ mesh, attribution, originElevationM, water, waterLater }) => {
+      .then(({ mesh, attribution, originElevationM, overSea, water, waterLater }) => {
         if (token !== this.terrainBuildToken) {
           prepared?.roads?.system.dispose()
           prepared?.rails?.system.dispose()
@@ -2072,6 +2081,7 @@ export class SceneRenderer {
           return
         }
         this.setSiteElevation(originElevationM ?? 0)
+        this.overSea = overSea === true
         // A patch reads zero at its own origin: it is built from real elevations with the observer's
         // own subtracted (see TerrainMeshBuilder). So a fresh patch would put the ground back at
         // zero under a observer who has spent a kilometre climbing, and the whole world with them.
@@ -2115,6 +2125,8 @@ export class SceneRenderer {
         // compass HUD. The disc's own depth is what would otherwise decide that layering, and at
         // these distances it cannot (see applyGroundDepthWrite).
         mesh.renderOrder = TERRAIN_RENDER_ORDER
+        // The sea is level: every patch of it has the same zero, whatever the bed did between the two.
+        if (overSea) mesh.position.y = 0
         // No manual color.setRGB(...this.baseFogColor) tint here anymore (unlike before this
         // session) — the mesh is real-lit now (see TerrainMeshBuilder's own material doc comment),
         // so celestialLight/skyLight (already current from the last setAstronomy tick, since those
@@ -2197,7 +2209,7 @@ export class SceneRenderer {
       innerM: nearRadiusM * SceneRenderer.FAR_RING_OPEN_SHARE,
       referenceElevationM,
       gridSize: TerrainReach.farRingGridFor(radiusM)
-    }, this.groundCover), SceneRenderer.TERRAIN_PATIENCE_MS).then(({ mesh }) => {
+    }, this.groundCover, this.overSea), SceneRenderer.TERRAIN_PATIENCE_MS).then(({ mesh }) => {
       if (token !== this.farRingToken || this.terrainProviders !== providers) {
         this.disposeMesh(mesh)
         return
@@ -2563,6 +2575,37 @@ export class SceneRenderer {
       this.waterSystem = system
       return system
     })
+  }
+
+  /** Whether the observer is over the open sea, near enough to it for its surface to be drawn: from a flying aircraft it is its photograph. */
+  private get atSea(): boolean {
+    return this.overSea && !TerrainReach.flying(this.observerElevationM)
+  }
+
+  /** Lays the sea out as it is at this instant round an observer who is on it (see OpenSea), loading what draws it the first time. */
+  private syncOpenSea(): void {
+    const atSea = this.atSea
+    if (!this.openSea) {
+      if (!atSea || this.openSeaLoading) return
+      this.openSeaLoading = import("./OpenSea.js").then(({ OpenSea }) => {
+        this.openSea = new OpenSea()
+        this.scene.add(this.openSea.group)
+        Reflections.reflectOn(this.openSea.group)
+        this.syncOpenSea()
+        this.compileGroundChange(this.openSea.group)
+        this.render()
+      })
+      this.awaitArrival(this.openSeaLoading, SceneRenderer.ROADS_PATIENCE_MS).catch(error => console.warn("Open sea not drawn:", error))
+      return
+    }
+    this.openSea.group.visible = atSea && !this.placeMeshShown
+    if (!this.openSea.group.visible) return
+    const from = this.decorReferencePose, to = this.decorCurrentPose
+    const passed = from?.lat !== undefined && from.lng !== undefined && to?.lat !== undefined && to.lng !== undefined
+      ? geoToLocalMeters(to.lat, to.lng, from.lat, from.lng) : { x: 0, z: 0 }
+    const eye = this.camera.position
+    this.openSea.update(this.decorTime, eye.x, eye.z, -this.siteElevationM, eye.y - this.seaSurfaceYAt(eye.x, eye.z), this.curveCentre(), passed,
+      this.weather.windSpeed, this.weather.windDirectionDeg)
   }
 
   private clearWater(): void {
@@ -7401,6 +7444,7 @@ export class SceneRenderer {
       this.renderer.getDrawingBufferSize(this.pointScratch).y, this.terrainMesh, this.precipitationGround)
     const horizonSlope = SceneRenderer.horizonSlope(this.siteElevationM + this.camera.position.y)
     this.layeredClouds?.setHorizonSlope(horizonSlope)
+    this.syncOpenSea()
     if (this.cloudMesh && this.cloudUniforms) this.cloudUniforms.rimDrop.value = CLOUD_RADIUS * horizonSlope * this.cloudMesh.scale.y
     if (this.cirrusUniforms) this.cirrusUniforms.rimDrop.value = CLOUD_RADIUS * 1.04 * horizonSlope
     this.grass.update(this.terrainMesh, this.camera.position, this.groundCover.value.x, this.roadSystem,
@@ -8264,7 +8308,7 @@ export class SceneRenderer {
       role = { temperatureK: conditions.surfaceAirK, emissivity: SceneRenderer.GROUND_EMISSIVITY, ground: true, balance: Thermal.MATERIALS.ground } as import("./ThermalPass.js").ThermalGround
     } else if (object === this.cropSystem?.group) {
       role = { temperatureK: conditions.surfaceAirK, emissivity: Thermal.DEFAULT_EMISSIVITY, balance: Thermal.MATERIALS.leaves }
-    } else if (object === this.waterSystem?.group) role = { temperatureK: conditions.seaK, emissivity: 1, water: true }
+    } else if (object === this.waterSystem?.group || object === this.openSea?.group) role = { temperatureK: conditions.seaK, emissivity: 1, water: true }
     // A body moves: the air it is in is read where it is at each frame (see ThermalPass).
     else if (object === this.bodySystem.group) role = "in-air"
     // What the decor is made of, at the air's temperature where it stands, moved by the Sun and the sky (see Thermal.surfaceExcessK).
@@ -8302,7 +8346,7 @@ export class SceneRenderer {
     switch (kind) {
       case "tree": case "shrub": case "crop": return Thermal.MATERIALS.leaves
       case "wall": case "terrace": case "bridge": case "mound": return Thermal.MATERIALS.stone
-      case "streetlight": case "lamp": case "trafficlight": case "roadsign": case "wire": case "entity": return Thermal.MATERIALS.metal
+      case "streetlight": case "lamp": case "trafficlight": case "roadsign": case "wire": case "entity": case "ship": return Thermal.MATERIALS.metal
       case "crossing": return Thermal.MATERIALS.asphalt
       default: return Thermal.MATERIALS.building
     }
@@ -9465,6 +9509,7 @@ export class SceneRenderer {
     this.grass.dispose()
     this.roadSystem.dispose()
     this.waterSystem?.dispose()
+    this.openSea?.dispose()
     this.railwaySystem?.dispose()
     this.cropSystem?.dispose()
     this.traceSystem?.dispose()

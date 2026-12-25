@@ -529,6 +529,7 @@ export class SightingSummary {
       case "lamp": return this.labels.decorLamp
       case "vehicle": return this.labels.decorVehicle
       case "aircraft": return this.labels.decorAircraft
+      case "ship": return this.labels.decorShip
       default: return this.labels.decorObserver
     }
   }

@@ -13,6 +13,7 @@ export const launchEditorMessages_en: LaunchEditorMessages = {
   deleteJet: "Remove this jet",
   jetBurn: "Engine burn",
   jetVent: "Propellant vented",
+  jetBurst: "Burst",
   addLaunchNowhere: "Give the recording a place first: a launch is put in front of the witness",
   derivedNote: "An empty field shows, greyed, the value used: the default, or what the engine implies. Clear a field to go back to it.",
   timelineNote: "On the timeline, a row pressed is the one shown below: the path, or a jet. A diamond pressed takes the scene to its instant; drag it to move it in time. The \"+\" of a row adds at the playhead. The hatched parts are before the recording's start or after its end.",

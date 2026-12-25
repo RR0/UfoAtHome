@@ -1,4 +1,5 @@
 // Named imports only — see SceneRenderer.ts's own top-of-file comment on why (tree-shaking).
+import { SeaState } from "../../engine/place/SeaState.js"
 import { TerrainCoverage } from "./TerrainCoverage.js"
 import { computeTerrainNormals } from "./TerrainNormals.js"
 import { NearRelief } from "./NearRelief.js"
@@ -89,6 +90,11 @@ export interface TerrainBuildResult {
    * — undefined if the elevation source had nothing there. */
   originElevationM?: number
   /**
+   * Whether the place is on the open sea (see SeaState.isAtSea): the relief is then the seabed under it, and the patch's zero, as its
+   * originElevationM, the sea's level and not the bed's, which is where someone there is.
+   */
+  overSea?: boolean
+  /**
    * The water the patch's relief was pressed down to (see WaterBeds), for the scene to draw on it: undefined when there was no water provider or it did
    * not answer in WATER_WAIT_MS, and the relief is then the bare earth's.
    */
@@ -142,7 +148,9 @@ export async function buildTerrainMesh(
   radiusM: number = DEFAULT_RADIUS_M,
   hints?: ElevationHints,
   ring?: FarRingOptions,
-  groundCover?: GroundCover
+  groundCover?: GroundCover,
+  /** Whether whoever is there would be on the sea if it is one, on a ship or in the water (not flying over it, who sees its photograph), or whether the patch a ring goes round was. */
+  onSurface = false
 ): Promise<TerrainBuildResult> {
   const fadeEndM = radiusM
   const fullOpacityM = radiusM * FULL_OPACITY_FRACTION
@@ -174,6 +182,9 @@ export async function buildTerrainMesh(
   if (elevationGrid.width !== elevationGrid.height || elevationGrid.width < 3 || elevationGrid.heights.length !== elevationGrid.width * elevationGrid.height) {
     throw new Error("The ground came as a grid that is not square")
   }
+  const middle = elevationGrid.heights[Math.floor(elevationGrid.heights.length / 2)]
+  const overSea = onSurface && (ring !== undefined || (middle > ElevationGaps.NO_GROUND_M && SeaState.isAtSea(middle, observerLat, observerLng)))
+  if (overSea) ElevationGaps.keepSeabed(elevationGrid.heights)
   ElevationGaps.fill(elevationGrid.heights, elevationGrid.width)
   if (water && water.length > 0) {
     WaterBeds.flatten(elevationGrid, water, hints?.route)
@@ -182,7 +193,7 @@ export async function buildTerrainMesh(
   const gridSize = elevationGrid.width
   const segments = gridSize - 1
   const centerIndex = Math.floor(gridSize / 2)
-  const centreElevation = elevationGrid.heights[centerIndex * gridSize + centerIndex]
+  const centreElevation = overSea && !ring ? 0 : elevationGrid.heights[centerIndex * gridSize + centerIndex]
   const observerElevation = ring?.referenceElevationM ?? centreElevation
 
   const curved = ring !== undefined || radiusM > TerrainReach.ROADS_MAX_RADIUS_M
@@ -322,6 +333,7 @@ export async function buildTerrainMesh(
   const mesh = new Mesh(geometry, material)
   if (!ring) registerGrass(mesh, imageryTexture, observerLat, observerLng)
   if (near && Number.isFinite(centreElevation)) {
+    if (overSea) ElevationGaps.keepSeabed(near.grid.heights)
     ElevationGaps.fill(near.grid.heights, near.grid.width)
     NearRelief.install(mesh, near.window, near.grid, centreElevation, TERRAIN_BASE_Y + TERRAIN_Y_OFFSET)
   }
@@ -368,6 +380,7 @@ export async function buildTerrainMesh(
     mesh,
     attribution: providers.imagery.attribution,
     originElevationM: Number.isFinite(centreElevation) ? centreElevation : undefined,
+    ...(overSea ? { overSea } : {}),
     ...(water ? { water } : waterAsked ? { waterLater: waterAsked } : {})
   }
 }
@@ -380,7 +393,14 @@ export async function buildTerrainMesh(
 export class ElevationGaps {
   /** Lower than any dry ground on Earth (the shore of the Dead Sea is at −430 m): a value below it is no ground. */
   static readonly LOWEST_GROUND_M = -500
+  /** A height this low says there is no ground: the IGN's −9999, deeper than any seabed save the bottom of a few trenches. */
+  static readonly NO_GROUND_M = -9990
   private static readonly MAX_PASSES = 64
+
+  /** Keeps the bed of a deep sea as ground, at LOWEST_GROUND_M: under a sea that is drawn over it, how far down it is does not show. */
+  static keepSeabed(heights: Float32Array | number[]): void {
+    for (let i = 0; i < heights.length; i++) if (heights[i] < ElevationGaps.LOWEST_GROUND_M && heights[i] > ElevationGaps.NO_GROUND_M) heights[i] = ElevationGaps.LOWEST_GROUND_M
+  }
 
   /** Fills in place every posting of a square grid `size` a side that holds no ground, with the mean of its neighbours that do, from the edge of each gap in. */
   static fill(heights: Float32Array | number[], size: number): void {

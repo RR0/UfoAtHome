@@ -14,6 +14,7 @@ export interface LaunchKindMessages {
   burn: string
   /** The part: vented propellant. */
   vent: string
+  burst: string
 }
 
 /** One chunk per language (see MessageCatalog). */

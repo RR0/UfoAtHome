@@ -209,7 +209,8 @@ export class LaunchParameters {
         label: "what",
         choices: [
           { value: "burn", label: "engineBurn" },
-          { value: "vent", label: "propellantVented" }
+          { value: "vent", label: "propellantVented" },
+          { value: "burst", label: "gasBurst" }
         ],
         group: LaunchParameters.JET_GROUP
       },

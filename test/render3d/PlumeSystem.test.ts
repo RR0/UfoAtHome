@@ -32,6 +32,14 @@ describe("PlumeSystem", () => {
     expect(system.count).toBe(0)
   })
 
+  test("a wide puff is not put out by a cloud before its middle: the picture cuts the cloud out of it", () => {
+    const system = new PlumeSystem()
+    system.set([puff({ radiusDeg: 15 })], 1, clear, () => 0)
+    expect(system.count).toBe(1)
+    expect(PlumeSystem.throughClouds(0.5, () => 0.3)).toBeCloseTo(0.3)
+    expect(PlumeSystem.throughClouds(2, () => 0)).toBeCloseTo(0.5)
+  })
+
   test("a puff is brightest at its middle and gone at its rim, in the colour the light has left it", () => {
     const system = new PlumeSystem()
     system.set([puff()], 1, clear, () => 1)

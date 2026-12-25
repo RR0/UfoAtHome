@@ -15,6 +15,7 @@ export interface LaunchEditorMessages {
   deleteJet: string
   jetBurn: string
   jetVent: string
+  jetBurst: string
   /** The adding button when the recording has no place to put a launch at. */
   addLaunchNowhere: string
   /** Under the fields: what an empty field means. */

@@ -4818,6 +4818,42 @@
         "license": "CC0 1.0",
         "sourceUrl": "https://github.com/RR0/UfoAtHome/blob/main/scripts/build-kites.ts"
       }
+    },
+    {
+      "id": "ufoathome-ship-container",
+      "kind": "ship",
+      "name": "Container ship of the 1970s, bridge aft (Liverpool Bay class dimensions)",
+      "file": "ufoathome-ship-container/ship.gltf",
+      "headingOffsetDeg": 0,
+      "sizeM": {
+        "widthM": 32.36,
+        "lengthM": 289.5,
+        "heightM": 50
+      },
+      "credit": {
+        "title": "Container ship, at the dimensions of the Liverpool Bay class",
+        "author": "UFO@home",
+        "license": "CC0 1.0",
+        "sourceUrl": "https://github.com/RR0/UfoAtHome/blob/main/scripts/build-ships.ts"
+      }
+    },
+    {
+      "id": "ufoathome-ship-corvette",
+      "kind": "ship",
+      "name": "Corvette of the 1950s, open bridge (Atrevida class dimensions)",
+      "file": "ufoathome-ship-corvette/ship.gltf",
+      "headingOffsetDeg": 0,
+      "sizeM": {
+        "widthM": 10.2,
+        "lengthM": 75.5,
+        "heightM": 22
+      },
+      "credit": {
+        "title": "Corvette, at the dimensions of the Atrevida class",
+        "author": "UFO@home",
+        "license": "CC0 1.0",
+        "sourceUrl": "https://github.com/RR0/UfoAtHome/blob/main/scripts/build-ships.ts"
+      }
     }
   ]
 }

@@ -181,6 +181,11 @@ export class TerrainReach {
   static curvatureDropM(distanceM: number): number {
     return distanceM * distanceM / (2 * TerrainReach.SIGHT_EARTH_RADIUS_M)
   }
+
+  /** How far the horizon of a calm sea is from an eye `heightM` above it, metres. */
+  static horizonDistanceM(heightM: number): number {
+    return Math.sqrt(2 * TerrainReach.SIGHT_EARTH_RADIUS_M * Math.max(0, heightM))
+  }
   /**
    * How far above the lowest ground of the patch of the place the eye has to be for the land beyond it to show: from a hill, a valley and the
    * plain past it are in view out to the horizon of that height (sqrt(2Rh): 16 km at 20 m), far past the patch, where the sky below the horizon

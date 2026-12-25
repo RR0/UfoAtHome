@@ -18,6 +18,7 @@ import { FacadeGeometry, type FacadeWindowSource } from "./FacadeGeometry.js"
 import { FacadeTexture } from "./FacadeTexture.js"
 import { WireGeometry } from "./WireGeometry.js"
 import { DryStoneWall } from "./DryStoneWall.js"
+import { ShipGeometry } from "./ShipGeometry.js"
 import { StreetFurnitureGeometry } from "./StreetFurnitureGeometry.js"
 import { TrafficSignals } from "../engine/model/LightRig.js"
 import { LampMark } from "./colorSpace.js"
@@ -882,6 +883,8 @@ export class DecorSystem {
   static groundUnderFootprint(object: DecorObject, x: number, z: number, headingDeg: number | undefined,
     ground: (x: number, z: number) => number, altitudeM = 0): number {
     const size = DecorSystem.sizeOf(object)
+    // Afloat: the sea is level under it, and hides the bottom of it.
+    if (object.kind === "ship") return ground(x, z) - ShipGeometry.SUBMERGED_SHARE * size.heightM
     if (altitudeM > size.heightM) return ground(x, z)
     const heading = (headingDeg ?? 0) * Math.PI / 180
     // A bridge stands on the ground UNDER ITS SPAN, the road it crosses: its deck is `heightM` above it, and its two ends come down to that same level
@@ -2075,6 +2078,8 @@ for (int i = 0; i < ${count}; i++) {
               ? StreetFurnitureGeometry.crossing(DecorSystem.sizeOf(object).widthM, DecorSystem.sizeOf(object).lengthM)
             : object.kind === "roadsign"
               ? StreetFurnitureGeometry.roadSign(object.sign)
+            : object.kind === "ship"
+              ? ShipGeometry.build()
             : object.kind === "lamp"
               ? buildRoomLamp(lit, object.lamp, object.color)
             : object.kind === "vehicle"
@@ -2174,6 +2179,8 @@ for (int i = 0; i < ${count}; i++) {
               ? StreetFurnitureGeometry.trafficLight(false)
             : kind === "roadsign"
               ? StreetFurnitureGeometry.roadSign(undefined)
+            : kind === "ship"
+              ? ShipGeometry.build()
             : kind === "lamp"
               ? buildRoomLamp(false, { shade: !!shade })
             : kind === "vehicle"

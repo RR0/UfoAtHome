@@ -46,6 +46,7 @@ export const launchParameterTexts_en = {
   what: "What",
   engineBurn: "Engine burn",
   propellantVented: "Propellant vented",
+  gasBurst: "Gas let out all round",
   from: "From",
   secondsOfTheRecordingNegativeBefore2: "Seconds of the recording; negative before it began.",
   until: "Until",

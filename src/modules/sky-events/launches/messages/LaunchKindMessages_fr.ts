@@ -6,5 +6,6 @@ export const launchKindMessages_fr: LaunchKindMessages = {
   detail: "{name} — {part}, à {distance}, à {height} d'altitude",
   ascent: "échappement de la montée",
   burn: "échappement d'un allumage",
-  vent: "ergols vidangés"
+  vent: "ergols vidangés",
+  burst: "gaz lâché dans toutes les directions"
 } satisfies LaunchKindMessages

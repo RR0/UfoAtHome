@@ -13,6 +13,7 @@ export const launchEditorMessages_es: LaunchEditorMessages = {
   deleteJet: "Quitar este chorro",
   jetBurn: "Encendido del motor",
   jetVent: "Propelentes purgados",
+  jetBurst: "Estallido",
   addLaunchNowhere: "Dé primero un lugar a la grabación: un lanzamiento se pone delante del testigo",
   derivedNote: "Un campo vacío muestra, en gris, el valor usado: el predeterminado, o lo que implica el motor. Vacíe un campo para volver a él.",
   timelineNote: "En la línea de tiempo, una fila pulsada es la que se detalla debajo: la trayectoria, o un chorro. Un rombo pulsado lleva la escena a su instante; arrástrelo para moverlo en el tiempo. El «+» de una fila añade en el cabezal. Las partes rayadas están antes del inicio de la grabación o después de su final.",

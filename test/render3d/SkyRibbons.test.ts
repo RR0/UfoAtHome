@@ -10,7 +10,11 @@ describe("SkyRibbons", () => {
     const patched = SkyRibbons.patchOutput(ShaderLib.basic.vertexShader)
     expect(patched).toContain("uOutputHalfFovRad")
     expect(patched.indexOf("uOutputHalfFovRad")).toBeLessThan(patched.indexOf("void main"))
-    expect(patched).toContain("vColor.rgb *= 1.0 - covered;")
+    // Hidden pixel by pixel, not vertex by vertex: a cloud of exhaust is far wider than the horizon is sharp.
+    expect(patched).not.toContain("vColor.rgb *= 1.0 - covered;")
+    const fragment = SkyRibbons.patchOutputFragment(ShaderLib.basic.fragmentShader)
+    expect(fragment).toContain("diffuseColor.rgb *= 1.0 - covered;")
+    expect(fragment.indexOf("uniform sampler2D uOcclusion")).toBeLessThan(fragment.indexOf("void main"))
   })
 
   it("is one twin per material, drawn without depth", () => {

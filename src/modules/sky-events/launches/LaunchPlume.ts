@@ -58,7 +58,9 @@ export interface LaunchJetJson {
   /**
    * "burn": the engine burns, and what leaves it is its exhaust, with the vehicle's plume (its flow,
    * its velocity, its collar and trail). "vent": propellant let out of the tanks, slower and colder,
-   * which turns to particles almost wholly. "burn" when absent.
+   * which turns to particles almost wholly. "burst": gas let out all round at once, as when the thrust of
+   * a solid motor is ended by opening ports round it: a shell that grows about the stage, whose edge is
+   * brighter than its middle because the eye looks along it there; it has no direction. "burn" when absent.
    */
   kind?: LaunchJetKind
   /** When it starts and stops, ms of the recording. */
@@ -91,7 +93,7 @@ export interface LaunchJetJson {
   lifetimeS?: number
 }
 
-export type LaunchJetKind = "burn" | "vent"
+export type LaunchJetKind = "burn" | "vent" | "burst"
 
 export interface LaunchVehicle {
   /** "Falcon 9". */
@@ -158,6 +160,8 @@ export interface LaunchRelease {
   initialRadiusKm: number
   /** The parts of what it lets go that spread and fade each at their own pace, with the share of the mass each is. */
   populations: { share: number; expansionKmPerS: number; lifetimeS: number }[]
+  /** Whether it leaves the stage all round at once, at `fromT`, and not in one direction for as long as it lasts (see LaunchJetKind). */
+  allRound?: boolean
 }
 
 /** One puff of a plume at one instant, as it is in space. */
@@ -299,8 +303,17 @@ export class LaunchPlumeSighting {
    * its radius: the radius is where its column has fallen to a seventh of the middle's (see PlumeSystem).
    */
   static readonly SIGMA_OF_RADIUS = 0.5
+  /** How far from its middle a puff is still drawn, in radii (see PlumeSystem.RINGS). */
+  static readonly REACH_OF_RADIUS = 1.25
   /** At most this many puffs are let go by one burn or one jet. */
   static readonly MAX_PUFFS = 320
+  /** The directions a burst is thrown in, spread evenly round the stage: each its own flight, its own light. */
+  static readonly BURST_PUFFS = 240
+  /**
+   * How fast the radius of each puff of a burst grows, as a share of the speed it is thrown at: the shell's own thickness, the gas not all
+   * leaving at one speed, and enough that the puffs of BURST_PUFFS directions meet, each some 0.23 of the shell's radius from the next.
+   */
+  static readonly BURST_SPREAD_OF_SPEED = 0.2
   private static readonly DEG = Math.PI / 180
   /** The Earth's rotation, rad/s: a stage's heading is that of its velocity in space, not over the turning ground. */
   private static readonly EARTH_ROTATION = 7.2921159e-5
@@ -351,15 +364,17 @@ export class LaunchPlumeSighting {
     const key = `jet:${jet.id ?? index}`
     if ((jet.kind ?? "burn") === "burn") return LaunchPlumeSighting.engineRelease(launch, key, jet)
     const vent = LaunchPlumeSighting.VENT_DEFAULTS
+    const allRound = jet.kind === "burst"
+    const speedKmPerS = jet.speedKmPerS ?? vent.speedKmPerS
     return {
-      key, fromT: jet.fromT, untilT: jet.untilT,
+      key, ...(allRound ? { allRound } : {}), fromT: jet.fromT, untilT: jet.untilT,
       angleDeg: jet.angleDeg ?? 0, azimuthDeg: jet.azimuthDeg ?? 0, spinPeriodS: jet.spinPeriodS,
-      speedKmPerS: jet.speedKmPerS ?? vent.speedKmPerS,
+      speedKmPerS,
       massKgPerS: jet.massKgPerS ?? vent.massKgPerS,
       condensedShare: jet.condensedShare ?? vent.condensedShare,
       particleRadiusUm: jet.particleRadiusUm ?? vent.particleRadiusUm,
       initialRadiusKm: jet.initialRadiusKm ?? vent.initialRadiusKm,
-      populations: [{ share: 1, expansionKmPerS: jet.expansionKmPerS ?? vent.expansionKmPerS, lifetimeS: jet.lifetimeS ?? vent.lifetimeS }]
+      populations: [{ share: 1, expansionKmPerS: jet.expansionKmPerS ?? (allRound ? speedKmPerS * LaunchPlumeSighting.BURST_SPREAD_OF_SPEED : vent.expansionKmPerS), lifetimeS: jet.lifetimeS ?? vent.lifetimeS }]
     }
   }
 
@@ -432,10 +447,15 @@ export class LaunchPlumeSighting {
         // Puffs are let go on a grid of the whole jet, so that a puff is the same puff from one frame to
         // the next and its flight is worked out once; the last one is wherever the stage is now.
         const stepMs = Math.max(LaunchPlumeSighting.PUFF_EVERY_S * 1000, (release.untilT - release.fromT) / LaunchPlumeSighting.MAX_PUFFS)
-        const emitted: number[] = []
-        for (let at = release.fromT; at < until; at += stepMs) emitted.push(at)
-        emitted.push(until)
-        const massPerPuffKg = release.massKgPerS * (stepMs / 1000)
+        const emitted: { at: number, direction?: number }[] = []
+        if (release.allRound) for (let direction = 0; direction < LaunchPlumeSighting.BURST_PUFFS; direction++) emitted.push({ at: release.fromT, direction })
+        else {
+          for (let at = release.fromT; at < until; at += stepMs) emitted.push({ at })
+          emitted.push({ at: until })
+        }
+        const massPerPuffKg = release.allRound
+          ? release.massKgPerS * (release.untilT - release.fromT) / 1000 / LaunchPlumeSighting.BURST_PUFFS
+          : release.massKgPerS * (stepMs / 1000)
         // Extinction cross-section per kilogram of particles, in green light: the efficiency of a
         // particle of that size, over the mass of a sphere of ice of that radius.
         const efficiency = LaunchPlumeSighting.extinctionEfficiency(release.particleRadiusUm, LaunchPlumeSighting.WAVELENGTHS_UM[1])
@@ -446,14 +466,14 @@ export class LaunchPlumeSighting {
           const radiusAt = (ageS: number) => release.initialRadiusKm + population.expansionKmPerS * ageS
           // Oldest first, so that each puff knows where the one before it now is.
           const flown: { ageS: number; position: [number, number, number] }[] = []
-          for (const at of emitted) {
+          for (const { at, direction } of emitted) {
             const ageS = (tMs - at) / 1000
             if (ageS > population.lifetimeS) continue
-            const onGrid = at !== until || until === release.untilT
-            const key = `${release.key}|${index}|${at}`
+            const onGrid = direction !== undefined || at !== until || until === release.untilT
+            const key = `${release.key}|${index}|${at}|${direction ?? ""}`
             let path = onGrid ? paths.get(key) : undefined
             if (!path) {
-              path = LaunchPlumeSighting.launchPuff(launch, release, at, massPerPuffKg * population.share, radiusAt)
+              path = LaunchPlumeSighting.launchPuff(launch, release, at, massPerPuffKg * population.share, radiusAt, direction)
               if (!path) continue
               if (onGrid) paths.set(key, path)
             }
@@ -464,7 +484,7 @@ export class LaunchPlumeSighting {
             // A puff stands for the stretch of exhaust between it and the one let go before it: half
             // the distance between them now is its least radius, so a string of puffs is a continuous
             // trail, or a continuous arm of a spiral, and not a string of beads.
-            const neighbour = flown[i - 1] ?? flown[i + 1]
+            const neighbour = release.allRound ? undefined : flown[i - 1] ?? flown[i + 1]
             const gapKm = neighbour ? Math.hypot(position[0] - neighbour.position[0], position[1] - neighbour.position[1], position[2] - neighbour.position[2]) : 0
             const radiusKm = radiusAt(ageS) + gapKm / 2
             // The column through the middle of a puff spread as a diffusing cloud is, a Gaussian of a
@@ -490,7 +510,10 @@ export class LaunchPlumeSighting {
     const views: PlumePuffView[] = []
     for (const puff of LaunchPlumeSighting.puffsAt(launches, tMs)) {
       const centre = ReentrySighting.seenFrom(observer, puff.at)
-      if (centre.altitudeDeg < 0) continue
+      // Gone only once all of it is under the horizon, not its middle: a globe thousands of kilometres across is still half the sky's height
+      // when its centre has set, and the ground or the sea hides what is under them.
+      const radiusDeg = Math.atan2(puff.radiusKm, centre.distanceKm) / LaunchPlumeSighting.DEG
+      if (centre.altitudeDeg + radiusDeg * LaunchPlumeSighting.REACH_OF_RADIUS < 0) continue
       const light = LaunchPlumeSighting.sunlightAt(puff.at, sun)
       if (light.lit <= 0) continue
       const phase = LaunchPlumeSighting.scatteringPhase(observer, puff.at, sun)
@@ -501,7 +524,7 @@ export class LaunchPlumeSighting {
         release: puff.release,
         heightKm: puff.at.heightM / 1000,
         centre,
-        radiusDeg: Math.atan2(puff.radiusKm, centre.distanceKm) / LaunchPlumeSighting.DEG,
+        radiusDeg,
         luminanceCdM2,
         sunTransmittance: light.transmittance,
         colour: puff.colour,
@@ -517,7 +540,8 @@ export class LaunchPlumeSighting {
    * stage's velocity plus the jet's, in the direction the jet points then (see LaunchJetJson). The
    * stage is taken to point along its velocity in space.
    */
-  private static launchPuff(launch: LaunchJson, release: LaunchRelease, emitted: number, massKg: number, radiusAt: (ageS: number) => number): ExhaustPath | undefined {
+  private static launchPuff(launch: LaunchJson, release: LaunchRelease, emitted: number, massKg: number, radiusAt: (ageS: number) => number,
+    burstDirection?: number): ExhaustPath | undefined {
     const track = { id: launch.id, track: launch.track, fragments: [] }
     const at = ReentrySighting.leadAt(track, emitted)
     if (!at) return undefined
@@ -553,10 +577,18 @@ export class LaunchPlumeSighting {
     const spin = release.spinPeriodS ? 360 * ((emitted - release.fromT) / 1000) / release.spinPeriodS : 0
     const azimuth = (release.azimuthDeg + spin) * LaunchPlumeSighting.DEG
     const angle = release.angleDeg * LaunchPlumeSighting.DEG
-    const direction = [0, 1, 2].map(c =>
+    const direction = burstDirection !== undefined ? LaunchPlumeSighting.burstDirection(burstDirection) : [0, 1, 2].map(c =>
       -forward[c] * Math.cos(angle) + Math.sin(angle) * (Math.cos(azimuth) * side[c] + Math.sin(azimuth) * right[c]))
     const thrown = [0, 1, 2].map(c => velocity[c] + release.speedKmPerS * direction[c]) as [number, number, number]
     return new ExhaustPath(p, thrown, massKg, radiusAt, release.particleRadiusUm)
+  }
+
+  /** The `index`th of BURST_PUFFS directions spread evenly over a sphere: a Fibonacci lattice, each the golden angle round from the last. */
+  private static burstDirection(index: number): [number, number, number] {
+    const z = 1 - (2 * index + 1) / LaunchPlumeSighting.BURST_PUFFS
+    const across = Math.sqrt(1 - z * z)
+    const turn = index * Math.PI * (3 - Math.sqrt(5))
+    return [across * Math.cos(turn), across * Math.sin(turn), z]
   }
 
   /** The point at these Earth-fixed coordinates, km, on the sphere earthCentred puts it on. */

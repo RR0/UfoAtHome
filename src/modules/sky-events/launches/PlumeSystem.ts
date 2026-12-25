@@ -86,7 +86,7 @@ export class PlumeSystem {
     this.drawn = []
     for (const view of views) {
       if (shown >= PlumeSystem.MAX_PUFFS) break
-      const through = transmission(view.centre)
+      const through = PlumeSystem.throughClouds(view.radiusDeg, () => transmission(view.centre))
       if (through <= 0) continue
       const arriving = air(view.centre)
       const colour = [0, 1, 2].map(channel => Math.min(
@@ -109,6 +109,18 @@ export class PlumeSystem {
     ;(geometry.getAttribute("position") as BufferAttribute).needsUpdate = true
     ;(geometry.getAttribute("color") as BufferAttribute).needsUpdate = true
   }
+
+  /**
+   * What the clouds let past of a puff `radiusDeg` wide: what they let past at its middle while it is small, and all of it once it is wide, since
+   * the cloud then stands in front of a part of it only, which the picture cuts out of it pixel by pixel (see SkyRibbons.patchOutputFragment). A
+   * globe forty degrees across went out whole each time a cumulus passed before its middle.
+   */
+  static throughClouds(radiusDeg: number, atMiddle: () => number): number {
+    const wide = Math.min(1, Math.max(0, (radiusDeg - PlumeSystem.SMALL_DEG) / (PlumeSystem.WIDE_DEG - PlumeSystem.SMALL_DEG)))
+    return wide >= 1 ? 1 : wide + (1 - wide) * atMiddle()
+  }
+  private static readonly SMALL_DEG = 1
+  private static readonly WIDE_DEG = 3
 
   private pushPuff(vertex: number, view: PlumePuffView, colour: readonly [number, number, number]): number {
     const centre = horizontalToCartesian(view.centre.altitudeDeg, view.centre.azimuthDeg, PlumeSystem.RADIUS)

@@ -1,5 +1,6 @@
 import type { AgentRef, InterpretationEventJson, InterpretationJson } from "../interpretation/Interpretation.js"
 import type { SightingRecordingJson } from "./sightingJson.js"
+import type { SkyEventsJson } from "../model/SkyEvents.js"
 import type { InterviewMedium } from "./interviewJson.js"
 import { Provenance } from "./Provenance.js"
 import type { UncertainConditionsJson } from "../scenario/UncertainConditions.js"
@@ -98,6 +99,14 @@ export interface CaseEventJson {
   sealed?: boolean
   /** What an event says of itself where its title is not enough: an interview's, what it established. Translatable. */
   summary?: SaidText
+}
+
+/**
+ * A reading as its own recording gives it to the account it is laid over: its interpretation and, beside it, the events of the sky its recording
+ * states (a launch, a re-entry): facts of that evening the reading brings, shown while it is.
+ */
+export interface LinkedReading extends InterpretationJson {
+  skyEvents?: SkyEventsJson
 }
 
 /** Reading a case file for what UFO@home replays of it. */
@@ -220,7 +229,7 @@ export class CaseFile {
    * a sighting's is, whose `interpretation` holds the bodies. Older form: the bodies stated in the
    * event itself, or in a file at `url` that holds them directly.
    */
-  static async interpretationOf(event: InterpretationEventJson, caseUrl: string, fetchJson: (url: string) => Promise<unknown>): Promise<InterpretationJson> {
+  static async interpretationOf(event: InterpretationEventJson, caseUrl: string, fetchJson: (url: string) => Promise<unknown>): Promise<LinkedReading> {
     // Any value may be written with its provenance beside it, as in a recording (see Provenance);
     // what the scene reads is the bare value.
     if (event.bodies) {
@@ -238,7 +247,10 @@ export class CaseFile {
       const { fromSightingJson } = await import("./sightingJson.js")
       stated = fromSightingJson(file as unknown as SightingRecordingJson).interpretation ?? stated
     }
-    return CaseFile.withModelsFrom({ title: event.title ?? stated.title, bodies: stated.bodies ?? [], smoke: stated.smoke, findings: stated.findings, ...InterpretationKinds.computedPart(stated, InterpretationRegistry.kinds()) }, fileUrl)
+    const reading = CaseFile.withModelsFrom({ title: event.title ?? stated.title, bodies: stated.bodies ?? [], smoke: stated.smoke, findings: stated.findings, ...InterpretationKinds.computedPart(stated, InterpretationRegistry.kinds()) }, fileUrl)
+    if (!("timeline" in file) || !(file as { skyEvents?: unknown }).skyEvents) return reading
+    const { fromSightingJson } = await import("./sightingJson.js")
+    return { ...reading, skyEvents: fromSightingJson(file as unknown as SightingRecordingJson).skyEvents }
   }
 
   /** An interpretation with its bodies' model addresses made absolute against the file that states

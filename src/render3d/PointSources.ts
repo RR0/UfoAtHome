@@ -203,6 +203,36 @@ uniform sampler2D uSolidOcclusion;
 uniform float uSeparateSolidOcclusion;
 uniform float uPointOcclusionMode;`
 
+  /** `covered`: how much of the sky along `viewDirection` something stands in front of. */
+  private static readonly COVER_GLSL = `
+    // What is in front of the sky along that direction: found in the small picture of the source's
+    // view, where the ground and the clouds were drawn (alpha is their cover).
+    vec2 seenAt = vec2(viewDirection.x / -viewDirection.z / (uSrcTanHalfFovY * uOutputAspect), viewDirection.y / -viewDirection.z / uSrcTanHalfFovY) * 0.5 + 0.5;
+    float covered = 0.0;
+    if (uPointOcclusionMode > 0.5 && viewDirection.z < 0.0 && all(lessThan(abs(seenAt - 0.5), vec2(0.5)))) {
+      covered = texture2D(uOcclusion, seenAt).a;
+      if (uSeparateSolidOcclusion > 0.5 && uPointOcclusionMode > 1.5) {
+        float solid = texture2D(uSolidOcclusion, seenAt).r;
+        covered = solid + (1.0 - solid) * covered;
+      }
+    }`
+
+  /** The same, in the fragment shader of what is wide enough for the ground or a cloud to cut it: `vSkyDirection` is the way seen (see SkyRibbons). */
+  static readonly COVER_UNIFORMS_GLSL = `
+uniform float uOutputAspect;
+uniform float uSrcTanHalfFovY;
+uniform sampler2D uOcclusion;
+uniform sampler2D uSolidOcclusion;
+uniform float uSeparateSolidOcclusion;
+uniform float uPointOcclusionMode;
+varying vec3 vSkyDirection;`
+  static readonly COVER_FRAGMENT_GLSL = `
+  {
+    vec3 viewDirection = normalize(vSkyDirection);
+    ${PointSources.COVER_GLSL}
+    diffuseColor.rgb *= 1.0 - covered;
+  }`
+
   /**
    * Puts a vertex where the eye's picture puts its direction, and dims it by what stands in front of
    * the sky there. Shared by every sky light drawn into the picture's own pixels: the points, and the
@@ -243,17 +273,7 @@ uniform float uPointOcclusionMode;`
     }
     // Behind the eye there is no picture: left outside it, where nothing is drawn.
     gl_Position = viewDirection.z > 0.0 ? vec4(2.0, 2.0, 2.0, 1.0) : vec4(placed, 0.0, 1.0);
-    // What is in front of the sky along that direction: found in the small picture of the source's
-    // view, where the ground and the clouds were drawn (alpha is their cover).
-    vec2 seenAt = vec2(viewDirection.x / -viewDirection.z / (uSrcTanHalfFovY * uOutputAspect), viewDirection.y / -viewDirection.z / uSrcTanHalfFovY) * 0.5 + 0.5;
-    float covered = 0.0;
-    if (uPointOcclusionMode > 0.5 && viewDirection.z < 0.0 && all(lessThan(abs(seenAt - 0.5), vec2(0.5)))) {
-      covered = texture2D(uOcclusion, seenAt).a;
-      if (uSeparateSolidOcclusion > 0.5 && uPointOcclusionMode > 1.5) {
-        float solid = texture2D(uSolidOcclusion, seenAt).r;
-        covered = solid + (1.0 - solid) * covered;
-      }
-    }
+    ${PointSources.COVER_GLSL}
     vColor.rgb *= 1.0 - covered;
   }`
 

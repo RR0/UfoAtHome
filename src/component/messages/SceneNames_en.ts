@@ -59,6 +59,7 @@ export const sceneNames_en = {
   vehicle: "Vehicle",
   observer: "Observer",
   aircraft: "Aircraft",
+  ship: "Ship",
   // Not "creature" and not "alien": the account says a being was there and says nothing about what
   // it was, which is the whole of what this project is willing to assert.
   entity: "Being",

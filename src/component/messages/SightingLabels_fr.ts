@@ -210,6 +210,7 @@ export const sightingLabels_fr: SightingLabels = {
   decorRoad: "Route",
   decorCrossing: "Passage piéton",
   decorRoadSign: "Panneau de signalisation",
+  decorShip: "Navire",
   decorLamp: "Lampe",
   decorVehicle: "Véhicule",
   decorObserver: "Autre témoin",

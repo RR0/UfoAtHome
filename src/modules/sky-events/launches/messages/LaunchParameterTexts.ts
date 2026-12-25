@@ -50,6 +50,7 @@ export interface LaunchParameterTexts {
   what: string
   engineBurn: string
   propellantVented: string
+  gasBurst: string
   from: string
   secondsOfTheRecordingNegativeBefore2: string
   until: string
