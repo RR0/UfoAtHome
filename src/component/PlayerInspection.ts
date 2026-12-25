@@ -1,3 +1,4 @@
+import { TouchHold } from "./TouchHold.js"
 import { SceneFieldOverlay } from "./SceneFieldOverlay.js"
 import { Magnification } from "../engine/instrument/Magnification.js"
 import type { ProjectionKind } from "../engine/instrument/Instrument.js"
@@ -57,7 +58,7 @@ export interface InspectionHost {
  */
 export class PlayerInspection {
   static readonly CSS = `${SceneFieldOverlay.CSS}
-.inspecting canvas#canvas, .inspecting #canvas { cursor: grab; touch-action: none; }
+.inspecting canvas#canvas, .inspecting #canvas { cursor: grab; }
 .inspecting.inspect-dragging canvas#canvas, .inspecting.inspect-dragging #canvas { cursor: grabbing; }
 /* Under the heading, clear of the bar the controls show in at the bottom. */
 .sfo-inspect { left: 50%; top: 40px; transform: translateX(-50%); color: #fff; }
@@ -72,6 +73,8 @@ export class PlayerInspection {
   private static readonly HELD_DEG = 0.001
 
   private readonly overlay: SceneFieldOverlay
+  /** A finger turns the view while inspecting, and scrolls the page again once done. */
+  private readonly touchHold: TouchHold
   private active = false
   /** The pointers down on the picture: one turns the view, two pinch it. */
   private readonly pointers = new Map<number, { x: number, y: number }>()
@@ -86,6 +89,7 @@ export class PlayerInspection {
       style.textContent = PlayerInspection.CSS
       host.root.append(style)
     }
+    this.touchHold = new TouchHold(host.canvas)
     this.overlay = new SceneFieldOverlay(host.stage, () => host.canvas)
   }
 
@@ -99,6 +103,7 @@ export class PlayerInspection {
     this.host.scene.setInspecting(true)
     const { canvas, stage } = this.host
     stage.classList.add("inspecting")
+    this.touchHold.hold()
     canvas.addEventListener("pointerdown", this.onPointerDown)
     canvas.addEventListener("pointermove", this.onPointerMove)
     canvas.addEventListener("pointerup", this.onPointerUp)
@@ -117,6 +122,7 @@ export class PlayerInspection {
     this.host.scene.setInspecting(false)
     const { canvas, stage } = this.host
     stage.classList.remove("inspecting", "inspect-dragging")
+    this.touchHold.release()
     canvas.removeEventListener("pointerdown", this.onPointerDown)
     canvas.removeEventListener("pointermove", this.onPointerMove)
     canvas.removeEventListener("pointerup", this.onPointerUp)

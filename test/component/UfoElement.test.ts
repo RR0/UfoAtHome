@@ -1117,6 +1117,8 @@ describe("UfoElement", () => {
       await element.toggleInspection()
       expect(element.inspecting).toBe(true)
       expect(element.playbackState).not.toBe("playing")
+      // A finger turning the view does not scroll the page too.
+      expect(element.canvasElement.style.touchAction).toBe("none")
       element.canvasElement.click()
       expect(element.playbackState).not.toBe("playing")
       expect(element.shadowRoot!.getElementById("inspect")!.getAttribute("aria-pressed")).toBe("true")
@@ -1133,6 +1135,7 @@ describe("UfoElement", () => {
       element.setLookOffset(30, 10)
       document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }))
       expect(element.inspecting).toBe(false)
+      expect(element.canvasElement.style.touchAction).not.toBe("none")
       expect(element.frameShiftPx).toEqual({ x: 0, y: 0 })
       expect(inspections).toEqual([true, false])
       await element.toggleInspection()

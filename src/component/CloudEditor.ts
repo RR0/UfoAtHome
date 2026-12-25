@@ -150,7 +150,6 @@ export function setupCloudEditor(controls: HTMLElement, scene: SceneElement, bef
     return { x: (event.clientX - rect.left) / rect.width * 2 - 1, y: 1 - (event.clientY - rect.top) / rect.height * 2 }
   }
   manipulate.addEventListener("change", () => {
-    canvas.style.touchAction = manipulate.checked ? "none" : ""
     canvas.style.cursor = manipulate.checked ? "crosshair" : ""
   })
   canvas.addEventListener("click", event => {
@@ -253,8 +252,8 @@ export function setupCloudEditor(controls: HTMLElement, scene: SceneElement, bef
   }
   return {
     sync,
-    stopManipulation() { drag = undefined; manipulate.checked = false; canvas.style.touchAction = ""; canvas.style.cursor = "" },
-    reset() { drag = undefined; manipulate.checked = false; canvas.style.cursor = ""; canvas.style.touchAction = ""; instanceList.show(""); lastTime = -1; sync() },
+    stopManipulation() { drag = undefined; manipulate.checked = false; canvas.style.cursor = "" },
+    reset() { drag = undefined; manipulate.checked = false; canvas.style.cursor = ""; instanceList.show(""); lastTime = -1; sync() },
 
   }
 }

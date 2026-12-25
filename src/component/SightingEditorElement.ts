@@ -1,3 +1,4 @@
+import { TouchHold } from "./TouchHold.js"
 import { PointMenu } from "./PointMenu.js"
 import { QuantityElement } from "./QuantityElement.js"
 import { TimeSpan } from "../engine/model/TimeSpan.js"
@@ -1417,6 +1418,11 @@ export class SightingEditorElement extends HTMLElement {
     if (this.pressOnSelected && Math.hypot(event.clientX - this.pressOnSelected.x, event.clientY - this.pressOnSelected.y) > CLICK_SLOP_PX) this.pressOnSelected = undefined
     this.onDragPointerMove(event)
   }
+  /** The browser took the touch away (a system gesture, a call): the drag ends where it is, and is no click on anything. */
+  private readonly handleDragPointerCancel = (): void => {
+    this.pressOnSelected = undefined
+    this.endDrag()
+  }
   /** A press on what was already selected: released without moving, it is a click again on it, which deselects it. */
   private pressOnSelected?: { x: number, y: number, deselect: () => void }
   /** Ends the drag; a press on a decor object that never moved was a click on it, and selects it —
@@ -1497,6 +1503,8 @@ export class SightingEditorElement extends HTMLElement {
     // This canvas is used for drag-to-record shape placement instead — a plain click shouldn't
     // also toggle the nested player's playback (every recording drag ends in a native "click").
     this.ufoElement.enableClickToPlay = false
+    // A finger on the picture turns the view or carries what it grabs: it never scrolls the page under it.
+    new TouchHold(this.ufoElement.canvasElement).hold()
     // The nested ufo's own overlay toolbar sits on top of the canvas with a full-width seek bar —
     // that would intercept dragging/resizing a shape positioned near the bottom of the canvas.
     // This recorder drives its own external Play/Seek/Loop row (below, not overlapping) instead.
@@ -6131,6 +6139,7 @@ export class SightingEditorElement extends HTMLElement {
     this.setCanvasCursor(this.canvasMode() === "picture" ? "pan" : this.hoverCursor)
     document.removeEventListener("pointermove", this.handleDragPointerMove)
     document.removeEventListener("pointerup", this.handleDragPointerUp)
+    document.removeEventListener("pointercancel", this.handleDragPointerCancel)
     if (state?.kind === "anchor") this.fitReferenceToLandmarks()
   }
 
@@ -13759,13 +13768,11 @@ export class SightingEditorElement extends HTMLElement {
 
   private toggleRecording(): void {
     this.endDrag()
-    const canvas = this.ufoElement.canvasElement
     if (this.isRecording) {
       this.recorder?.stop()
       this.isRecording = false
       this.setRecordButtonLabel(false)
       this.setCanvasCursor(undefined)
-      canvas.style.touchAction = ""
       this.sourceSelect.disabled = false
       this.addShapeButton.disabled = false
       this.ufoElement.refresh()
@@ -13776,7 +13783,6 @@ export class SightingEditorElement extends HTMLElement {
       this.isRecording = true
       this.setRecordButtonLabel(true)
       this.setCanvasCursor("record")
-      canvas.style.touchAction = "none"
       // Prevents switching/adding a shape mid-drag from leaving the toolbar pointing at a
       // different shape than the one actually being recorded into.
       this.sourceSelect.disabled = true
@@ -15551,6 +15557,7 @@ export class SightingEditorElement extends HTMLElement {
   private startDragListening(): void {
     document.addEventListener("pointermove", this.handleDragPointerMove)
     document.addEventListener("pointerup", this.handleDragPointerUp)
+    document.addEventListener("pointercancel", this.handleDragPointerCancel)
   }
 
   private onDragPointerMove(event: PointerEvent): void {
@@ -15686,6 +15693,7 @@ export class SightingEditorElement extends HTMLElement {
     this.setCanvasCursor(this.hoverCursor)
     document.removeEventListener("pointermove", this.handleDragPointerMove)
     document.removeEventListener("pointerup", this.handleDragPointerUp)
+    document.removeEventListener("pointercancel", this.handleDragPointerCancel)
   }
 
   /**
