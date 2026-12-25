@@ -51,9 +51,9 @@
   --neutral-bg: rgba(120, 133, 155, 0.14);
 
   /* The sky behind the head of every page, and the sea under its horizon (see .hero): real frames of the simulation, one place by day
-     and by night (scripts/site-sky). The veil is what keeps the words readable over the clouds. */
-  --sky-picture: url("/sky/day-sky.webp");
-  --sea-picture: url("/sky/day-sea.webp");
+     and by night (scripts/site-sky). Only their previews are named here, which the build writes into this sheet (see build.ts). */
+  --sky-preview: url("/sky/day-sky-preview.webp");
+  --sea-preview: url("/sky/day-sea-preview.webp");
   --sky-ground: #a9bbdb;
   --sky-veil: linear-gradient(100deg, rgba(246, 248, 252, 0.6) 0%, rgba(246, 248, 252, 0.42) 45%, rgba(246, 248, 252, 0) 85%);
 
@@ -98,8 +98,8 @@
     --header-bg: rgba(7, 10, 18, 0.82);
     --backdrop: radial-gradient(120% 80% at 50% 120%, rgba(60, 92, 140, 0.28) 0%, transparent 60%),
                 radial-gradient(80% 50% at 85% -10%, rgba(245, 196, 81, 0.07) 0%, transparent 70%);
-    --sky-picture: url("/sky/night-sky.webp");
-    --sea-picture: url("/sky/night-sea.webp");
+    --sky-preview: url("/sky/night-sky-preview.webp");
+    --sea-preview: url("/sky/night-sea-preview.webp");
     --sky-ground: #1d2a48;
     --sky-veil: linear-gradient(100deg, rgba(7, 10, 18, 0.5) 0%, rgba(7, 10, 18, 0.3) 45%, rgba(7, 10, 18, 0) 85%);
     --ok: #8fd7a4;
@@ -227,38 +227,48 @@ section.band:first-of-type { border-top: 0; }
 .hero { padding: clamp(1.75rem, 4vw, 3rem) 0 1.25rem; position: relative; }
 /* The sky and the sea, which meet on the page's first separation, whatever the height of the head: that line is the horizon. The sky
    starts above the page's top so that the header, which lets a little through, stands in the same sky. Both are one panorama, placed
-   by the way the section looks (--gaze, see SkyGaze): as tall as the head, and tall enough that a wide window sees 100 of its 260
-   degrees at most. The two boxes are the same size, so that one formula gives both pictures the same scale. */
-.hero::before, .hero::after {
-  --panorama: max(100%, 34vw);
-  content: ""; position: absolute; left: 0; right: 0; height: calc(100% + 8rem); z-index: -1; pointer-events: none;
+   by the way the section looks (--gaze, from 0 to 1: see SkyGaze): as tall as the head, and tall enough that a wide window sees 100
+   of its 260 degrees at most.
+   Pictures moved by a transform, never a background whose position changes: WebKit asks for a background's picture again at every
+   frame of such an animation, and shows none meanwhile. */
+.sky {
+  position: absolute; inset: -8rem 0 0; z-index: -1; pointer-events: none; overflow-x: clip; container-type: size;
+  --panorama: max(100cqh, 34vw);
+  --panorama-width: calc(var(--panorama) * 260 / 34);
 }
-.hero::before {
-  bottom: 0; background: var(--sky-veil), var(--sky-picture) var(--gaze) 100% / auto var(--panorama) no-repeat var(--sky-ground);
-}
+.sky-air, .sky-sea { position: absolute; left: 0; right: 0; overflow: clip; }
+.sky-air { top: 0; bottom: 0; background: var(--sky-ground); }
+/* What keeps the words readable over the clouds. */
+.sky-air::after { content: ""; position: absolute; inset: 0; background: var(--sky-veil); }
 /* 8 degrees of sea under 34 of sky, lost in the page's ground before there is much to read. */
-.hero::after {
-  --depth: calc(var(--panorama) * 8 / 34);
-  top: 100%; background: var(--sea-picture) var(--gaze) 0 / auto var(--depth) no-repeat;
-  mask-image: linear-gradient(rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.35) 2rem, transparent min(6rem, var(--depth)));
+.sky-sea {
+  top: 100%; height: min(6rem, calc(var(--panorama) * 8 / 34));
+  mask-image: linear-gradient(rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.35) 2rem, transparent);
 }
+/* Under each picture, a few hundred bytes of it, in this sheet itself: the sky is there before its picture is. */
+.sky picture {
+  position: absolute; left: 0; width: var(--panorama-width); background: var(--preview) 0 0 / 100% 100% no-repeat;
+  transform: translateX(calc((100cqw - var(--panorama-width)) * var(--gaze)));
+}
+.sky-air picture { bottom: 0; height: var(--panorama); --preview: var(--sky-preview); }
+.sky-sea picture { top: 0; height: calc(var(--panorama) * 8 / 34); --preview: var(--sea-preview); }
+.sky img { display: block; width: 100%; height: 100%; }
 section.band:is(.hero + *, .hero + dialog + *) { border-top-color: transparent; padding-top: 3.5rem; }
 
 /* Going to another section turns the head: the page opens on the way the last one looked, then turns to its own. The rest of the page
    only fades from one to the next. */
-@property --gaze { syntax: "<percentage>"; inherits: true; initial-value: 50%; }
-@keyframes turn-the-head { from { --gaze: var(--gaze-from); } }
+@keyframes turn-the-head { from { transform: translateX(calc((100cqw - var(--panorama-width)) * var(--gaze-from))); } }
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
   ::view-transition-group(root) { animation-duration: 0.3s; }
-  .turning .hero { animation: turn-the-head 1.2s cubic-bezier(0.35, 0, 0.15, 1); }
+  .turning .sky picture { animation: turn-the-head 1.2s cubic-bezier(0.35, 0, 0.15, 1); }
 }
 /* Over a sky, the quiet inks are too quiet. */
 .hero { --ink-dim: #26324a; --glow-dim: #5a4006; --sky: #0a3c60; --sky-dim: #0a3c60; padding-bottom: 2.5rem; }
 @media (prefers-color-scheme: dark) {
   .hero { --ink-dim: #d3dbea; --glow-dim: #f0cd7c; --sky: #a9e2ff; --sky-dim: #a9e2ff; }
 }
-@media print { .hero::before, .hero::after { display: none; } }
+@media print { .sky { display: none; } }
 .hero h1 { max-width: 16ch; }
 .hero .lede { max-width: 46ch; }
 .hero-actions { display: flex; gap: 0.8rem; flex-wrap: wrap; margin-top: 1.8rem; }

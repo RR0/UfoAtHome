@@ -204,6 +204,8 @@ class SiteSky {
     for (const [part, top, height] of [["sky", 0, horizon], ["sea", horizon, picture.height - horizon]] as [string, number, number][]) {
       const out = path.join(this.root, "site", "assets", "sky", `${name}-${part}.webp`)
       execFileSync("cwebp", ["-quiet", "-q", "84", "-sharp_yuv", "-m", "6", "-crop", "0", String(top), String(picture.width), String(height), ppm, "-o", out])
+      // What the style sheet holds of it, seen until the picture is there.
+      execFileSync("cwebp", ["-quiet", "-q", "70", "-resize", "160", "0", out, "-o", out.replace(".webp", "-preview.webp")])
       console.log(`${path.relative(this.root, out)} ${picture.width}x${height} (${Math.round(statSync(out).size / 1024)} KB)`)
     }
   }

@@ -7,7 +7,7 @@ describe("SkyGaze", () => {
   const of = (slug: string) => SkyGaze.of({ slug } as PageMeta)
 
   it("turns from one end of the panorama to the other along the menu", () => {
-    expect(["", "play", "edit", "demos", "docs", "faq"].map(of)).toEqual(["0%", "20%", "40%", "60%", "80%", "100%"])
+    expect(["", "play", "edit", "demos", "docs", "faq"].map(of)).toEqual(["0", "0.2", "0.4", "0.6", "0.8", "1"])
   })
 
   it("keeps a section's gaze on the pages under it", () => {
@@ -15,6 +15,11 @@ describe("SkyGaze", () => {
   })
 
   it("looks half way on a page out of the menu", () => {
-    expect(of("privacy")).toBe("50%")
+    expect(of("privacy")).toBe("0.5")
+  })
+
+  it("puts the sky in the head of a page, and leaves a page without one as it is", () => {
+    expect(SkyGaze.behind(`<section class="band hero"><h1>FAQ</h1></section>`)).toMatch(/^<section class="band hero"><div class="sky"[\s\S]*<h1>FAQ/)
+    expect(SkyGaze.behind("<p>app</p>")).toBe("<p>app</p>")
   })
 })

@@ -175,7 +175,7 @@ class SiteBuilder {
     for (const language of SITE_LANGUAGES) {
       await writeFile(join(this.out, "demos", `index.${language}.json`), JSON.stringify(demoIndex[language]), "utf8")
     }
-    await cp(join(this.root, "site", "style.css"), join(this.out, "style.css"))
+    await writeFile(join(this.out, "style.css"), await this.styleSheet(), "utf8")
     for (const asset of ["favicon.ico", "icon-192.png", "apple-touch-icon.png", "logo.png", "logo-96.png"]) {
       await cp(join(this.root, "site", "assets", asset), join(this.out, asset))
     }
@@ -320,6 +320,16 @@ class SiteBuilder {
    * in 404.html, which by definition only runs where nothing else matched. What is left in it is
    * the retired French tree; see `retiredFrenchPaths`.
    */
+  /** The style sheet, the previews of the sky written into it: there with the page's first paint, when a file of their own would not be. */
+  private async styleSheet(): Promise<string> {
+    let css = await readFile(join(this.root, "site", "style.css"), "utf8")
+    for (const [url, name] of [...css.matchAll(/url\("\/sky\/([\w-]+-preview\.webp)"\)/g)]) {
+      const bytes = await readFile(join(this.root, "site", "assets", "sky", name))
+      css = css.replace(url, `url("data:image/webp;base64,${bytes.toString("base64")}")`)
+    }
+    return css
+  }
+
   /**
    * The one thing a redirect rule is still for here: the French tree this site had for about an
    * hour on 2026-09-05, before its addresses stopped depending on the language they were read in.
@@ -388,6 +398,10 @@ ${retired}
 /*
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+
+# The sky every page's head stands in: kept, or a phone asks for it again at each page.
+/sky/*
+  Cache-Control: public, max-age=604800
 
 # The whole point of this site is that its components run on OTHER people's pages: a page elsewhere
 # loads /lib/rr0-sighting.mjs cross-origin, and that module then fetches its own hashed assets
