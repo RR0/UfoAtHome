@@ -45,6 +45,8 @@ interface CaseRecording {
  */
 const RECORDINGS: CaseRecording[] = [
   { published: "observer-socorro.json", dossier: "Socorro/sighting.json" },
+  { published: "interpretation-socorro-1.json", dossier: "Socorro/interpretation-socorro-1.json" },
+  { published: "interpretation-socorro-2.json", dossier: "Socorro/interpretation-socorro-2.json" },
   { published: "observer-valensole.json", dossier: "Valensole/sighting.json" },
   { published: "observer-valensole-pv-1965-07-02.json", dossier: "Valensole/observer-valensole-pv-1965-07-02.json" },
   { published: "observer-wilcox.json", dossier: "Wilcox/sighting.json" },
@@ -115,6 +117,25 @@ const RECORDINGS: CaseRecording[] = [
   { published: "interpretation-lubbock-george-plovers.json", dossier: "Lubbock/interpretation-lubbock-george-plovers.json" },
   { published: "observer-trans-en-provence.json", dossier: "TransEnProvence/observer-trans-en-provence.json" },
   { published: "interpretation-trans-en-provence-gepan.json", dossier: "TransEnProvence/interpretation-trans-en-provence-gepan.json" },
+  // The Canaries, 22 June 1976: two ships, a physician, and the missiles' gas seen from each.
+  { published: "observer-canarias-osaka-bay.json", dossier: "Canarias/observer-canarias-osaka-bay.json" },
+  { published: "observer-canarias-atrevida.json", dossier: "Canarias/observer-canarias-atrevida.json" },
+  { published: "observer-canarias-padron.json", dossier: "Canarias/observer-canarias-padron.json" },
+  { published: "interpretation-canarias-osaka-bay-poseidon.json", dossier: "Canarias/interpretation-canarias-osaka-bay-poseidon.json" },
+  { published: "interpretation-canarias-atrevida-poseidon.json", dossier: "Canarias/interpretation-canarias-atrevida-poseidon.json" },
+  { published: "interpretation-canarias-padron-poseidon.json", dossier: "Canarias/interpretation-canarias-padron-poseidon.json" },
+  { published: "interpretation-canarias-padron-poseidon-2220.json", dossier: "Canarias/interpretation-canarias-padron-poseidon-2220.json" },
+  // The photograph of the Capitol, and the lamps reflected in a filter.
+  { published: "observer-washington-capitol.json", dossier: "Washington/observer-washington-capitol.json" },
+  { published: "sky-test-washington-capitol.json", dossier: "Washington/sky-test-washington-capitol.json" },
+  // The airships of 1896-1897: the case names its recordings beside itself, in a directory of its own here.
+  { published: "airships-1897/observer-sacramento-snyder.json", dossier: "Airships/observer-sacramento-snyder.json" },
+  { published: "airships-1897/observer-waterloo-casebeer-ewald.json", dossier: "Airships/observer-waterloo-casebeer-ewald.json" },
+  { published: "airships-1897/observer-evanston-davis-street.json", dossier: "Airships/observer-evanston-davis-street.json" },
+  { published: "airships-1897/interpretation-evanston-balloon.json", dossier: "Airships/interpretation-evanston-balloon.json" },
+  { published: "airships-1897/observer-evanston-hough.json", dossier: "Airships/observer-evanston-hough.json" },
+  { published: "airships-1897/observer-milwaukee-moore.json", dossier: "Airships/observer-milwaukee-moore.json" },
+  { published: "airships-1897/interpretation-milwaukee-kite.json", dossier: "Airships/interpretation-milwaukee-kite.json" },
   // The Western US Event: one recording for each video and its readings, under the same names on both hosts.,
   { published: "interpretation-western-us-event-w1-1-luu2.json", dossier: "WesternUSEvent/interpretation-western-us-event-w1-1-luu2.json" },
   { published: "interpretation-western-us-event-w1-2-aaro-flares.json", dossier: "WesternUSEvent/interpretation-western-us-event-w1-2-aaro-flares.json" },

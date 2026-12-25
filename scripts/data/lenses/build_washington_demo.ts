@@ -33,7 +33,7 @@ import { fileURLToPath } from "node:url"
 
 const OUT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "public", "demo-data", "sky-test-washington-capitol.json")
 /** The photograph, at 2000 x 1322 px: a scan wider and finer than rr0.org's 344 x 286 crop of it, hosted beside the demo. */
-const PHOTO = "/demo-data/washington-capitol-1952.jpg"
+const PHOTO = "washington-capitol-1952.jpg"
 /** The photograph, then a moment, then the walk: straight towards the dome, a stop, a step to the left, a stop. */
 const PHOTO_S = 12
 const WALK_FROM_S = 14
