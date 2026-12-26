@@ -27,4 +27,9 @@ describe("SkyGaze", () => {
     expect(SkyGaze.SCRIPT).toContain('var sections = ["","play","edit","demos","docs","faq"]')
     expect(() => new Function(SkyGaze.SCRIPT.replace(/<\/?script>/g, ""))).not.toThrow()
   })
+
+  it("draws in a section's text without what would run in it", () => {
+    expect(SkyGaze.SCRIPT).toContain(`main.querySelectorAll("script, dialog, .sky")`)
+    expect(SkyGaze.SCRIPT).toContain("layer.inert = true")
+  })
 })
