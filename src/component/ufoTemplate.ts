@@ -332,18 +332,12 @@ canvas[data-cursor="rotate"] {
   flex-direction: column;
   gap: 0.1em;
 }
-/* The toolbar and the corner buttons show only while the pointer is over the picture, playing or
-   paused. Not :focus-within: a clicked button or range keeps focus after the pointer leaves, and
-   would keep them stuck on screen; :focus-visible is only set when the keyboard moved the focus,
-   which is exactly when a reader needs to see where it went. A touch screen has no hover to reveal
-   them by, and keeps them shown. */
+/* A hidden toolbar also gives its height back to the caption. */
 @media (hover: hover) {
   .auto-hide {
     opacity: 0;
     pointer-events: none;
   }
-  /* The toolbar gives up its height as well as its opacity, so that the account's sentence above it
-     comes down to take its place instead of hanging where the bar was. */
   .toolbar.auto-hide {
     grid-template-rows: 0fr;
   }
@@ -805,17 +799,19 @@ canvas[data-cursor="rotate"] {
    and a focus ring on the button just tapped — either would keep the controls over the picture for
    ever after a tap, where they are meant to go after a few seconds (see UfoElement.revealControls). */
 @media (hover: hover) {
-  .stage:hover .auto-hide,
-  .stage:has(:focus-visible) .auto-hide {
+  /* A keyboard user must still see the focused control. The canvas itself can have
+     :focus-visible after F, and must not keep the controls up. Leave open menus in place. */
+  .stage:not(.fullscreen-idle):is(:hover, :has(:focus-visible)) .auto-hide,
+  .stage.fullscreen-idle:has(.auto-hide :focus-visible, [aria-expanded="true"]) .auto-hide {
     opacity: 1;
     pointer-events: auto;
   }
-  .stage:hover .toolbar.auto-hide,
-  .stage:has(:focus-visible) .toolbar.auto-hide {
+  .stage:not(.fullscreen-idle):is(:hover, :has(:focus-visible)) .toolbar.auto-hide,
+  .stage.fullscreen-idle:has(.auto-hide :focus-visible, [aria-expanded="true"]) .toolbar.auto-hide {
     grid-template-rows: 1fr;
   }
-  .stage:hover .toolbar.auto-hide .toolbar-inner,
-  .stage:has(:focus-visible) .toolbar.auto-hide .toolbar-inner {
+  .stage:not(.fullscreen-idle):is(:hover, :has(:focus-visible)) .toolbar.auto-hide .toolbar-inner,
+  .stage.fullscreen-idle:has(.auto-hide :focus-visible, [aria-expanded="true"]) .toolbar.auto-hide .toolbar-inner {
     overflow: visible;
   }
 }
@@ -864,7 +860,7 @@ canvas[data-cursor="rotate"] {
   overflow: hidden;
   text-overflow: ellipsis;
   /* A label never takes the pointer, whatever else says so: it spans the whole width of the top, over the corner of the observer's map, and the rule that
-     gives the controls over the picture their pointer while it is hovered (.stage:hover .auto-hide, more specific than this) gave it too. The pointer that went
+     gives the controls over the picture their pointer while it is hovered (more specific than this) gave it too. The pointer that went
      under the title left the map, and its zoom buttons went with it, before it could reach them. */
   pointer-events: none !important;
   z-index: 2;

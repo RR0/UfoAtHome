@@ -1100,6 +1100,7 @@ export class UfoElement extends HTMLElement {
     document.removeEventListener("pointerup", this.handlePointerRelease, true)
     document.removeEventListener("pointercancel", this.handlePointerRelease, true)
     window.clearTimeout(this.controlsIdleTimer)
+    this.stopFullscreenIdle?.()
     this.observerMapResizeObserver?.disconnect()
     this.chromeResizeObserver?.disconnect()
     this.controlsFitObserver?.disconnect()
@@ -2743,6 +2744,8 @@ export class UfoElement extends HTMLElement {
     const height = rect?.height || window.innerHeight
     const aspect = fills && height > 0 ? width / height : undefined
     if (aspect === this.screenAspect) return
+    if (!fills) this.stopFullscreenIdle?.()
+    else if (this.screenAspect === undefined && !this.hoverless) this.trackFullscreenIdle()
     this.screenAspect = aspect
     if (fills) window.addEventListener("resize", this.handleScreenResize)
     else window.removeEventListener("resize", this.handleScreenResize)
@@ -2998,8 +3001,39 @@ export class UfoElement extends HTMLElement {
     this.stageElement.classList.toggle("controls-held", held)
   }
 
-  /** How long the controls stay after the last touch, while playing, on a screen with no hover. */
+  /** Time after the last touch during playback, or the last mouse movement in fullscreen. */
   private static readonly CONTROLS_IDLE_MS = 3000
+
+  private stopFullscreenIdle?: () => void
+
+  /** A fullscreen picture stays hovered even with the mouse at rest. Listen on the actual
+   * fullscreen target, which may also contain the scene's own controls outside our shadow. */
+  private trackFullscreenIdle(): void {
+    const target = this.fullscreenTarget
+    const listeners = new AbortController()
+    let timer: number | undefined
+    const setIdle = (idle: boolean) => {
+      this.stageElement.classList.toggle("fullscreen-idle", idle)
+      if (target !== this.stageElement) target.classList.toggle("fullscreen-idle", idle)
+    }
+    const reveal = () => {
+      window.clearTimeout(timer)
+      setIdle(false)
+      timer = window.setTimeout(() => {
+        if (!this.pointerHeld) setIdle(true)
+      }, UfoElement.CONTROLS_IDLE_MS)
+    }
+    for (const type of ["pointermove", "pointerdown", "pointerup", "pointercancel", "keydown", "wheel"]) {
+      target.addEventListener(type, reveal, { capture: true, passive: true, signal: listeners.signal })
+    }
+    this.stopFullscreenIdle = () => {
+      listeners.abort()
+      window.clearTimeout(timer)
+      setIdle(false)
+      this.stopFullscreenIdle = undefined
+    }
+    reveal()
+  }
 
   private controlsIdleTimer?: number
   private wasPlaying = false

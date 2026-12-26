@@ -80,11 +80,13 @@ export const css = `
   .credits-btn {
     opacity: 0;
     transition: opacity 0.2s;
+    pointer-events: none;
   }
-  .stage:hover .credits-btn,
+  .stage:not(.fullscreen-idle):hover .credits-btn,
   .credits-btn:focus-visible,
   .stage:has(.credits-panel:popover-open) .credits-btn {
     opacity: 1;
+    pointer-events: auto;
   }
 }
 .credits-panel {
