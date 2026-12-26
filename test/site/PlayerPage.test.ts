@@ -32,12 +32,12 @@ afterEach(() => {
 })
 
 describe("Player page when WebGL is blocked or lost", () => {
-  it("plays the matching capture in place of a failed scene and honours play=false", async () => {
+  it.each([path, "/demo-data/sky-test-clouds.json"])("plays the matching capture for %s and honours play=false", async src => {
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null)
     for (const search of ["", "?play=false"]) {
       const { open, video, status } = player(search)
-      await open(demo)
-      expect(video()?.getAttribute("src")).toBe(path.replace(".json", ".mp4"))
+      await open(location.origin + src)
+      expect(video()?.getAttribute("src")).toBe(src.replace(".json", ".mp4"))
       expect(video()?.autoplay).toBe(!search)
       expect(video()?.muted).toBe(true)
       expect(status.textContent).toBe("")

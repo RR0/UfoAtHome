@@ -489,6 +489,7 @@ export class DemoCatalogue {
         {
           id: "clouds",
           src: "/demo-data/sky-test-clouds.json",
+          videoSrc: "/demo-data/sky-test-clouds.mp4",
           title: { en: "Cloud layers in motion", fr: "Couches nuageuses en mouvement", es: "Capas de nubes en movimiento", it: "Strati di nubi in movimento" },
           blurb: {
             en: "Cloud layers you can set — altitude, thickness, coverage, size, density, wind — down to individual clouds driven one by one.",

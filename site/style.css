@@ -380,7 +380,7 @@ html:has(#method-film[open]) { overflow: hidden; }
    than inherited. */
 .stage-padded { padding: 0.9rem; }
 .stage-padded rr0-sighting-editor { display: block; }
-#player-stage > video { display: block; width: 100%; max-height: 75vh; aspect-ratio: 4 / 3; background: #000; }
+#player-stage > video { display: block; width: 100%; max-height: 75vh; aspect-ratio: auto 4 / 3; background: #000; }
 /* An editor is a card of its own (the design handoff's): around it the page's card was a second frame, so a stage that holds one
    draws nothing. */
 .stage:has(> :is(rr0-sighting-editor, rr0-case-editor)) { border: 0; border-radius: 0; background: none; padding: 0; overflow: visible; }
