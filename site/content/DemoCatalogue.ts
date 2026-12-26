@@ -654,12 +654,13 @@ export class DemoCatalogue {
         {
           id: "reentry",
           src: "/demo-data/sky-test-reentry.json",
+          playSrc: "/demo-data/case-reentry.json",
           title: { en: "A re-entry", fr: "Une rentrée atmosphérique", es: "Una reentrada", it: "Un rientro atmosferico" },
           blurb: {
-            en: "Zond 4's launcher breaking up over Kentucky, 3 March 1968 at 21:45: the burning string that 78 reports turned into a formation, a cigar with windows, a silent craft.",
-            fr: "Le lanceur de Zond 4 se désagrégeant au-dessus du Kentucky, 3 mars 1968 à 21 h 45 : la file brûlante dont 78 signalements ont fait une formation, un cigare à fenêtres, un appareil silencieux.",
-            es: "El lanzador de Zond 4 desintegrándose sobre Kentucky, 3 de marzo de 1968 a las 21:45: la fila ardiente que 78 informes convirtieron en una formación, un cigarro con ventanas, una nave silenciosa.",
-            it: "Il lanciatore di Zond 4 che si disintegra sopra il Kentucky, 3 marzo 1968 alle 21:45: la fila ardente che 78 segnalazioni trasformarono in una formazione, un sigaro con finestre, un velivolo silenzioso."
+            en: "A stage of Zond 4’s launcher breaks up over Kentucky on 3 March 1968. Zoom in on the fragments, then compare the same pass with the naked eye, in video and in a half-second photograph. Both camera views simulate a modern phone.",
+            fr: "Le 3 mars 1968, un étage du lanceur de Zond 4 se désagrège au-dessus du Kentucky. Examinez les fragments au zoom, puis comparez le même passage à l’œil nu, en vidéo et sur une photo posée une demi-seconde. Les deux prises de vue simulent un téléphone moderne.",
+            es: "El 3 de marzo de 1968, una etapa del lanzador de Zond 4 se desintegra sobre Kentucky. Amplíe los fragmentos y compare el mismo paso a simple vista, en vídeo y en una foto de medio segundo. Ambas tomas simulan un móvil moderno.",
+            it: "Il 3 marzo 1968 uno stadio del lanciatore di Zond 4 si disintegra sopra il Kentucky. Ingrandite i frammenti, poi confrontate lo stesso passaggio a occhio nudo, in video e in una foto con mezzo secondo di esposizione. Le due riprese simulano uno smartphone moderno."
           }
         },
         {

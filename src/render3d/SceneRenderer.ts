@@ -1,6 +1,6 @@
 import { SkyDetection, type SkyTracking } from "./SkyDetection.js"
 import { DepthBuffer } from "./DepthBuffer.js"
-import { PictureMapping } from "./PictureMapping.js"
+import { PictureMapping, type ResampledKind } from "./PictureMapping.js"
 import { ImpactSurface } from "../audio/ImpactSurface.js"
 import type { SurfaceWeather } from "../engine/weather/GroundPrecipitation.js"
 import type { CropStage } from "../engine/model/Crops.js"
@@ -91,7 +91,7 @@ import { ProbeIrradiance } from "./ProbeIrradiance.js"
 import { FrameMeter } from "./FrameMeter.js"
 import { CutoutCoverage } from "./CutoutCoverage.js"
 import { FiniteLight } from "./FiniteLight.js"
-import { RetinalBleaching, type BleachingSource } from "./RetinalBleaching.js"
+import { RetinalBleaching, type BleachingFrame, type BleachingSource } from "./RetinalBleaching.js"
 import { EmitterLights, type FarEmitter, type NearEmitter } from "./EmitterLights.js"
 import type { FacadeWindowSource } from "./FacadeGeometry.js"
 import { PhoneDevelopment } from "../engine/instrument/PhoneDevelopment.js"
@@ -7409,23 +7409,25 @@ export class SceneRenderer {
   private bleachRetina(): void {
     EYE_UNIFORMS.uRetinaOn.value = 0
     if (!this.witnessVision) return
-    const sources: BleachingSource[] = []
-    for (const emitter of this.emitterLights.farEmitters) {
-      const point = this.screenPointOf(emitter.direction)
-      if (!point || Math.abs(point.ndcX) > 1.2 || Math.abs(point.ndcY) > 1.2) continue
-      sources.push({ ndcX: point.ndcX, ndcY: point.ndcY, lux: Photometry.luminanceOf(emitter.lux) })
-    }
     const size = this.renderer.getDrawingBufferSize(this.retinaSize)
     const aspect = size.x / Math.max(size.y, 1)
     const field = { width: this.camera.fov * aspect, height: this.camera.fov }
-    const last = this.retina?.atMs
-    const jumped = last === undefined || this.recordingTimeMs < last || this.recordingTimeMs - last > RetinalBleaching.JUMP_MS
-    // A jump in the recording (a seek, either way, or a scene opened part way through) is brought to as the recording made it, when the
-    // scene can say what it was (see setRetinaHistory): its past, replayed.
-    if (jumped && this.retinaHistory && this.recordingTimeMs > 0) {
+    if (this.retinaHistory && !this.lookYawDeg && !this.lookPitchDeg) {
+      const projection = [aspect, this.fieldStretch, this.projectionKind, this.instrument.id].join("/")
+      if (this.retinaProjection !== projection) {
+        this.retina?.dispose()
+        this.retina = undefined
+        this.retinaProjection = projection
+      }
       this.retina ??= new RetinalBleaching()
-      this.retina.replay(0, this.recordingTimeMs, at => this.historicBleachingAt(at, aspect), field, this.retinaHistoryOf)
+      this.retina.replay(0, this.recordingTimeMs, at => this.historicBleachingAt(at, aspect), field, this.retinaHistoryOf, this.retinaUntilMs)
     } else {
+      const sources: BleachingSource[] = []
+      for (const emitter of this.emitterLights.farEmitters) {
+        const point = this.screenPointOf(emitter.direction)
+        if (!point || Math.abs(point.ndcX) > 1.2 || Math.abs(point.ndcY) > 1.2) continue
+        sources.push({ ndcX: point.ndcX, ndcY: point.ndcY, lux: Photometry.luminanceOf(emitter.lux) })
+      }
       if (!this.retina && sources.length === 0) return
       this.retina ??= new RetinalBleaching()
       this.retina.advance(this.recordingTimeMs, sources, field)
@@ -7446,31 +7448,40 @@ export class SceneRenderer {
    * observer's pose then (where they looked, so where on the retina it fell). The meteors of a shower are left out, never bright enough
    * to bleach anything (see EmitterLights.SKY_LIGHTING_MAGNITUDE); a look turned by hand, which the recording does not hold, too.
    */
-  setRetinaHistory(history: typeof this.retinaHistory, of?: unknown): void {
+  setRetinaHistory(history: typeof this.retinaHistory, of?: unknown, untilMs = Infinity): void {
+    if (of !== this.retinaHistoryOf || !!history !== !!this.retinaHistory) {
+      this.retina?.dispose()
+      this.retina = undefined
+    }
+    this.retinaUntilMs = untilMs
     this.retinaHistory = history
     this.retinaHistoryOf = of
   }
 
   /** The recording `retinaHistory` tells the past of: the retinas a replay kept are forgotten when it changes. */
   private retinaHistoryOf?: unknown
+  private retinaProjection?: string
+  private retinaUntilMs = Infinity
 
   /** What bleached the eye at a past instant of the recording, where it fell on the picture as the observer then looked. */
-  private historicBleachingAt(atMs: number, aspect: number): BleachingSource[] {
+  private historicBleachingAt(atMs: number, aspect: number): BleachingFrame | [] {
     const past = this.retinaHistory?.(atMs)
     if (!past || past.views.length === 0) return []
     const pose = past.pose
     const orientation = this.historicQuaternion.setFromEuler(this.historicEuler.set(
-      (pose?.pitchDeg ?? 0) * DEG_TO_RAD, -(pose?.headingDeg ?? 0) * DEG_TO_RAD, (pose?.rollDeg ?? 0) * DEG_TO_RAD, "YXZ")).invert()
+      (pose?.pitchDeg ?? 0) * DEG_TO_RAD, -(pose?.headingDeg ?? 0) * DEG_TO_RAD, (pose?.rollDeg ?? 0) * DEG_TO_RAD, "YXZ"))
     const fovDeg = pose?.fovDeg !== undefined ? this.displayedFovDeg(pose.fovDeg) : this.camera.fov
+    const kind = this.resampledAt(fovDeg) ? this.mappingFor(orientation) : undefined
+    orientation.invert()
     const sources: BleachingSource[] = []
     for (const view of past.views) {
       const emitter = this.farEmitterOf(view.head, view.magnitude)
       if (!emitter) continue
-      const point = this.screenPointIn(this.historicDirection.copy(emitter.direction).applyQuaternion(orientation), fovDeg, aspect)
+      const point = this.screenPointIn(this.historicDirection.copy(emitter.direction).applyQuaternion(orientation), fovDeg, aspect, kind)
       if (!point || Math.abs(point.ndcX) > 1.2 || Math.abs(point.ndcY) > 1.2) continue
       sources.push({ ndcX: point.ndcX, ndcY: point.ndcY, lux: Photometry.luminanceOf(emitter.lux) })
     }
-    return sources
+    return { sources, fieldDeg: { width: fovDeg * aspect, height: fovDeg } }
   }
 
   private readonly historicQuaternion = new Quaternion()
@@ -8321,7 +8332,11 @@ export class SceneRenderer {
 
   /** Whether the eye is drawn through its lens rather than resampled to an equidistant picture: a narrow field. */
   private get eyeAsLens(): boolean {
-    return this.projectionKind === "equidistant" && !this.lensOptics && this.camera.fov <= SceneRenderer.EYE_LENS_MAX_FOV_DEG
+    return this.eyeAsLensAt(this.camera.fov)
+  }
+
+  private eyeAsLensAt(fovDeg: number): boolean {
+    return this.projectionKind === "equidistant" && !this.lensOptics && fovDeg <= SceneRenderer.EYE_LENS_MAX_FOV_DEG
   }
 
   private usableDepthOfFieldPass(): DepthOfFieldPass | undefined {
@@ -8518,14 +8533,22 @@ export class SceneRenderer {
     if (!this.equidistantPass) this.equidistantPass = new EquidistantProjectionPass(size.x, size.y)
     else this.equidistantPass.resize(size.x, size.y)
     this.equidistantPass.sharpness.set(this.instrument, this.lensOptics, size.y)
-    this.equidistantPass.kind = this.projectionKind === "cylindrical" ? "cylindrical" : this.instrument?.frame ? "equidistant" : PictureMapping.eye(this.camera.quaternion)
+    this.equidistantPass.kind = this.mappingFor(this.camera.quaternion)
     return this.equidistantPass
   }
 
   /** Whether the picture is resampled from a pinhole render rather than drawn through one: an eye's beyond its lens's field, or a curved
    * screen's (see EquidistantProjectionPass). */
   private get resampled(): boolean {
-    return this.projectionKind === "cylindrical" || (this.projectionKind === "equidistant" && !this.eyeAsLens)
+    return this.resampledAt(this.camera.fov)
+  }
+
+  private resampledAt(fovDeg: number): boolean {
+    return this.projectionKind === "cylindrical" || (this.projectionKind === "equidistant" && !this.eyeAsLensAt(fovDeg))
+  }
+
+  private mappingFor(orientation: Quaternion): ResampledKind {
+    return this.projectionKind === "cylindrical" ? "cylindrical" : this.instrument?.frame ? "equidistant" : PictureMapping.eye(orientation)
   }
 
   /**
@@ -8600,14 +8623,12 @@ export class SceneRenderer {
     const aspect = size.x / Math.max(size.y, 1)
     // An eye's picture can hold what is beside and even behind the axis, once its field is wide
     // enough to be drawn through the cube; only a pinhole's cannot.
-    return this.screenPointIn(local, this.camera.fov, aspect)
+    return this.screenPointIn(local, this.camera.fov, aspect, this.resampled ? this.equidistantPass?.kind : undefined)
   }
 
   /** Where a direction in the camera's own frame lands on the picture, for a vertical field of `fovDeg` (see screenPointOf). */
-  private screenPointIn(local: Vector3, fovDeg: number, aspect: number): { ndcX: number; ndcY: number } | undefined {
-    if (this.resampled && this.equidistantPass) {
-      return EquidistantProjectionPass.ndcFor(local, fovDeg, aspect, this.equidistantPass.kind)
-    }
+  private screenPointIn(local: Vector3, fovDeg: number, aspect: number, kind?: ResampledKind): { ndcX: number; ndcY: number } | undefined {
+    if (kind) return EquidistantProjectionPass.ndcFor(local, fovDeg, aspect, kind)
     if (local.z >= 0) return undefined
     const tanHalf = Math.tan((fovDeg / 2) * DEG_TO_RAD)
     return { ndcX: local.x / -local.z / (aspect * tanHalf), ndcY: local.y / -local.z / tanHalf }

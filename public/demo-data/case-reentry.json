@@ -1,0 +1,41 @@
+{
+  "id": "Zond4",
+  "title": "Zond 4",
+  "time": "1968-03-03 21:45:35",
+  "summary": {
+    "fr": "Rentrée d’un étage du lanceur de Zond 4 vue depuis Owensboro. Comparez l’œil nu et un téléphone moderne simulé, puis examinez la fragmentation au zoom. La luminosité et les durées des traînées sont estimées.",
+    "en": "Re-entry of a Zond 4 rocket stage seen from Owensboro. Compare the naked eye with a simulated modern phone, then zoom in on the breakup. Trail brightness and duration are estimates.",
+    "es": "Reentrada de una etapa del lanzador de Zond 4 desde Owensboro. Compare la vista directa con un móvil moderno simulado y observe la fragmentación con zoom. El brillo y la duración de las estelas son estimaciones.",
+    "it": "Rientro di uno stadio del lanciatore di Zond 4 visto da Owensboro. Confrontate la vista a occhio nudo con uno smartphone moderno simulato, poi osservate la frammentazione con lo zoom. La luminosità e la durata delle scie sono stimate."
+  },
+  "events": [
+    {
+      "type": "event",
+      "eventType": "sighting",
+      "time": "1968-03-03 21:45:35",
+      "title": { "fr": "Œil nu", "en": "Naked eye", "es": "A simple vista", "it": "A occhio nudo" },
+      "url": "sky-test-reentry-eye.json"
+    },
+    {
+      "type": "event",
+      "eventType": "sighting",
+      "time": "1968-03-03 21:45:35",
+      "title": { "fr": "Vidéo · 1/60 s", "en": "Video · 1/60 s", "es": "Vídeo · 1/60 s", "it": "Video · 1/60 s" },
+      "url": "sky-test-reentry-video.json"
+    },
+    {
+      "type": "event",
+      "eventType": "sighting",
+      "time": "1968-03-03 21:45:35",
+      "title": { "fr": "Photo · 1/2 s", "en": "Photo · 1/2 s", "es": "Foto · 1/2 s", "it": "Foto · 1/2 s" },
+      "url": "sky-test-reentry-photo.json"
+    },
+    {
+      "type": "event",
+      "eventType": "sighting",
+      "time": "1968-03-03 21:45:35",
+      "title": { "fr": "Détail au zoom", "en": "Zoomed detail", "es": "Detalle con zoom", "it": "Dettaglio con zoom" },
+      "url": "sky-test-reentry.json"
+    }
+  ]
+}

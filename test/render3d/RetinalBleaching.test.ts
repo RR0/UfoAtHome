@@ -96,4 +96,24 @@ describe("RetinalBleaching", () => {
     expect(worst).toBeLessThan(1e-4)
     expect((kept as unknown as { snapshots: Map<number, unknown> }).snapshots.has(40000)).toBe(true)
   })
+
+  it("replays the same moving flash through zooms, partial frames, short seeks and cached boundaries", () => {
+    const history = {}
+    const zoom = { width: 10.7, height: 6 }
+    const frame = (t: number) => ({
+      sources: t > 600 && t <= 1600 ? [{ ndcX: (t - 1100) / 2000, ndcY: 0, lux: 8.5e5 }] : [],
+      fieldDeg: t < 1800 ? FIELD : zoom
+    })
+    const retina = new RetinalBleaching()
+    const bytes = (eye: RetinalBleaching) => eye.texture.image.data as Uint16Array
+    for (const t of [55000, 1275, 1390, 1050, 1100, 1375, 0, 1970, 55000, 1275]) {
+      retina.replay(0, t, frame, zoom, history, 1600)
+      const direct = new RetinalBleaching()
+      direct.replay(0, t, at => frame(at).sources, FIELD, history, 1600)
+      expect(bytes(retina).every((v, i) => v === bytes(direct)[i])).toBe(true)
+      expect(retina.atMs).toBe(t)
+    }
+    retina.replay(0, 1275, () => [], FIELD, {})
+    expect(retina.any).toBe(false)
+  })
 })

@@ -3008,7 +3008,9 @@ export class SceneElement extends HTMLElement {
       const then = resolveObserverPoseAt(sighting, at)
       const place = { lat: then?.lat ?? lat, lng: then?.lng ?? lng, heightM: then ? this.altitudeOf(then) : observer.elevationM }
       return { views: ReentrySighting.viewsAt(dazzling, at, place), pose: then }
-    }, sighting)
+    }, sighting, Math.max(0, ...dazzling.flatMap(event => [
+      event.track.at(-1)?.t ?? 0, ...event.fragments.map(piece => piece.untilT ?? piece.track?.at(-1)?.t ?? 0)
+    ])))
     // The events of the sky drawn by their kinds (see SkyEventKind): the launches, the beams, the re-entries, and any a module brought; placed
     // and lit by the renderer at this instant, which knows where its scene and its observer stand, what its air is and what date it is.
     this.skyEventsStartDate = startDate

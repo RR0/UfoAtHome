@@ -1,6 +1,10 @@
 import { describe, expect, test } from "vitest"
 import { Mesh } from "three"
 import { ExposureSampling } from "../../../src/engine/model/ExposureSampling.js"
+import { Instruments } from "../../../src/engine/instrument/Instrument.js"
+import eye from "../../../public/demo-data/sky-test-reentry-eye.json"
+import video from "../../../public/demo-data/sky-test-reentry-video.json"
+import photo from "../../../public/demo-data/sky-test-reentry-photo.json"
 import demo from "../../../public/demo-data/sky-test-reentry.json"
 import { fromSightingJson, type SightingRecordingJson } from "../../../src/engine/persistence/sightingJson.js"
 import { ReentrySighting } from "../../../src/modules/sky-events/reentries/Reentry.js"
@@ -11,6 +15,24 @@ describe("Re-entry demonstration", () => {
   const events = sighting.skyEvents!.reentries!
   const pose = (t: number) => sighting.observerTrack.getInterpolatedPoseAt(t)!
   const observer = { lat: pose(0).lat!, lng: pose(0).lng!, heightM: 240 }
+
+  test("all three instruments follow the same breakup at the same fixed vertical field", () => {
+    const field = Instruments.fieldOfViewDeg(Instruments.byId(video.instrument))
+    for (const recording of [eye, video, photo]) {
+      expect(recording.skyEvents).toEqual(demo.skyEvents)
+      expect(recording.weatherTrack).toEqual(demo.weatherTrack)
+      expect(recording.time).toBe(demo.time)
+      expect(recording.durationSeconds).toBe(demo.durationSeconds)
+      expect(recording.observerTrack.keyframes).toEqual(demo.observerTrack.keyframes.map(key => ({
+        ...key, pose: { ...key.pose, fovDeg: field }
+      })))
+    }
+    expect(eye).not.toHaveProperty("instrument")
+    expect(photo.instrument).toBe(video.instrument)
+    expect(photo.iso).toBe(video.iso)
+    expect(photo.exposureSeconds).toBe(0.5)
+    expect(video.exposureSeconds).toBe(1 / 60)
+  })
 
   test("the tracking shot keeps the leading piece in view and opens out to the whole sky", () => {
     for (let t = 1000; t <= 140000; t += 500) {

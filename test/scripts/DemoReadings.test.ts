@@ -31,7 +31,7 @@ describe("Catalogue playback", () => {
     const available = session.readingsOf(featured)
     if (!available.length) {
       expect(chosen).toBe(featured)
-      expect(["saint-lo", "chelyabinsk", "csg2"]).toContain(item.id)
+      expect(["saint-lo", "chelyabinsk", "reentry", "csg2"]).toContain(item.id)
       return
     }
     expect(available).toContain(chosen)

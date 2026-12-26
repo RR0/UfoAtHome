@@ -1477,6 +1477,15 @@ export class SightingElement extends HTMLElement {
   private selectObserver(src: string): void {
     const entry = this.entries.find(e => e.src === src)
     if (!entry) return
+    // Two views of the same interval can be compared at the playhead. A shared date alone
+    // says nothing about alignment, and a link's requested starting position takes precedence.
+    const previous = !this.startPending && this.entries.find(candidate => candidate.src === this.currentSrc)
+    const before = previous && this.plain(previous)
+    const next = this.plain(entry)
+    const aligned = before && before.time?.includes("T") && before.time === next.time
+      && before.utcOffsetHours === next.utcOffsetHours && before.timeZone === next.timeZone
+      && before.durationSeconds !== undefined && before.durationSeconds === next.durationSeconds
+    const keepMs = aligned ? this.sceneElement.ufoElement.currentTime : 0
     this.stopDiagnostics()
     this.currentSrc = src
     this.observerSelect.value = src
@@ -1490,7 +1499,7 @@ export class SightingElement extends HTMLElement {
     // Kept even then, for a thumbnail to put it back when the mouse leaves (see ScenePoster.restore).
     // Not when the page asks for one of its readings: that reading's cover is the one to show (see chooseInterpretation), and the account's,
     // put up meanwhile, stood for half a second over a reading opened from the case's history before giving way to it.
-    const up = this.showCover
+    const up = this.showCover && keepMs === 0
     if (this.askedInterpretation()) { /* the reading's cover comes with it */ }
     else if (entry.sighting.image) this.sceneElement.showPoster(entry.sighting.image, entry.src ? new URL(entry.src, location.href).href : undefined, up)
     else this.sceneElement.showPoster(this.caseSource?.json.image, this.caseSource?.url, up)
@@ -1515,7 +1524,7 @@ export class SightingElement extends HTMLElement {
       this.startPending = false
       const seconds = this.startSeconds(entry)
       if (seconds !== undefined) this.sceneElement.ufoElement.currentTime = Math.max(0, seconds) * 1000
-    }
+    } else if (keepMs > 0) this.sceneElement.ufoElement.currentTime = keepMs
     this.offerInterpretations(entry)
     this.updateAccountLine()
     // A different observer is a different recording: what it states, and what an assessor makes of
