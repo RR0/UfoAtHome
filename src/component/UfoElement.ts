@@ -38,7 +38,7 @@ import { ObserverPath } from "../engine/place/ObserverPath.js"
 import { resolveDecorPlacementAt } from "../engine/model/Decor.js"
 import { localMetersToGeo } from "../render3d/terrain/GeoProjection.js"
 import { ObserverMapRenderer } from "../render/ObserverMapRenderer.js"
-import type { MapBackdrop } from "../render/MapBackdrop.js"
+import type { MapBackdrop, MapBackdropSource } from "../render/MapBackdrop.js"
 import { ObserverMapView } from "../render/ObserverMapView.js"
 import type { ObserverMapMarker, ObserverMapDecor, ObserverMapTarget } from "../render/ObserverMapRenderer.js"
 import { defaultImageryProvider } from "../render3d/terrain/defaultTerrainProviders.js"
@@ -3428,13 +3428,13 @@ export class UfoElement extends HTMLElement {
    * The photographs of other times the map may be laid over (see MapBackdrop), set by a composing element that wants them offered: the editor,
    * whose author places the fields and the hedges of the day by them. Absent, the map has today's photograph and no choice to make.
    */
-  set observerMapBackdrops(backdrops: ReadonlyArray<MapBackdrop>) {
+  set observerMapBackdrops(backdrops: ReadonlyArray<MapBackdrop | MapBackdropSource>) {
     this.mapBackdrops = backdrops
     this.mapBackdropsGround = undefined
     void this.offerMapBackdrops()
   }
 
-  private mapBackdrops: ReadonlyArray<MapBackdrop> = []
+  private mapBackdrops: ReadonlyArray<MapBackdrop | MapBackdropSource> = []
   /** Those of them that have a photograph of the ground shown. */
   private offeredMapBackdrops: MapBackdrop[] = []
   /** The ground they were last asked about. */
@@ -3450,9 +3450,10 @@ export class UfoElement extends HTMLElement {
     const backdrops = this.mapBackdrops
     const lat = (ground.south + ground.north) / 2
     const lng = (ground.west + ground.east) / 2
-    const covered = await Promise.all(backdrops.map(backdrop => backdrop.covers(lat, lng)))
+    const offered = await Promise.all(backdrops.map(async backdrop =>
+      "at" in backdrop ? backdrop.at(lat, lng) : await backdrop.covers(lat, lng) ? [backdrop] : []))
     if (this.mapBackdropsGround !== ground || this.mapBackdrops !== backdrops) return
-    this.offeredMapBackdrops = backdrops.filter((_, i) => covered[i])
+    this.offeredMapBackdrops = offered.flat()
     if (this.mapBackdrop && !this.offeredMapBackdrops.includes(this.mapBackdrop)) this.chooseMapBackdrop(undefined)
     this.fillMapBackdrops()
   }
