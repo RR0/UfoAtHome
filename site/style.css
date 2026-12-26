@@ -275,9 +275,17 @@ section.band:is(.hero + *, .hero + dialog + *) { border-top-color: transparent; 
   .hero { --ink-dim: #d3dbea; --glow-dim: #f0cd7c; --sky: #a9e2ff; --sky-dim: #a9e2ff; }
 }
 @media print { .sky { display: none; } }
-.hero h1 { max-width: 16ch; }
-.hero .lede { max-width: 46ch; }
-.hero-actions { display: flex; gap: 0.8rem; flex-wrap: wrap; margin-top: 1.8rem; }
+/* As tall in every section and every language, or the horizon would jump from one to the next: room for a title of two lines and a
+   lede of two, three on a phone. test/site/HeroTexts.test.ts holds the texts to it. */
+.hero {
+  --title-size: max(min(2.1rem, 8.2vw), min(5.5vw, 3.4rem)); --lede-size: 1.2rem; --lede-lines: 2;
+}
+.hero > .wrap { min-height: calc(var(--title-size) * 2.8 + var(--lede-size) * 1.6 * var(--lede-lines) + 3.3rem); }
+.hero h1 { max-width: 20ch; font-size: var(--title-size); text-wrap: balance; }
+.hero .lede { max-width: 50ch; font-size: var(--lede-size); margin-bottom: 0; }
+@media (max-width: 700px) { .hero { --lede-size: 1.08rem; } }
+@media (max-width: 560px) { .hero { --lede-lines: 3; } }
+.hero-actions { display: flex; gap: 0.8rem; flex-wrap: wrap; align-items: center; margin-bottom: 1.8rem; }
 
 .btn {
   display: inline-block; padding: 0.6rem 1.15rem; border-radius: 999px; font-weight: 600;
@@ -294,16 +302,10 @@ section.band:is(.hero + *, .hero + dialog + *) { border-top-color: transparent; 
 }
 
 /* Method film on the front page */
-.method-layout { display: grid; grid-template-columns: 1.04fr 1fr; gap: 1.45rem 2.5rem; align-items: center; }
-.method-copy h1 { text-wrap: balance; }
-@media (min-width: 851px) {
-  .method-copy h1 { font-size: clamp(2.15rem,3.55vw,3rem); max-width: 100%; }
-}
+.method-layout { display: grid; grid-template-columns: 1fr 20rem; gap: 2.5rem; align-items: start; }
 .method-copy { grid-column: 1; grid-row: 1; }
-.method-copy .lede { margin: 0; text-wrap: pretty; font-size: clamp(1.05rem,1.8vw,1.17rem); }
 .method-copy .lede strong { color: var(--ink); }
-.method-layout .hero-actions { margin-top: 0; align-items: center; grid-column: 1/-1; }
-.method-layout .btn {
+.hero-actions .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: .55rem; min-height: 44px;
 }
 .more-demos {
@@ -348,17 +350,13 @@ html:has(#method-film[open]) { overflow: hidden; }
 #method-film video { display: block; width: 100%; height: auto; aspect-ratio: 16/9; background: black; }
 .film-links { padding: 1.05rem 1.25rem; flex-wrap: wrap; font-size: .94rem; font-weight: 600; }
 .film-links a { text-decoration: none; }
-@media (max-width: 850px) {
+@media (max-width: 1270px) {
   .method-layout { display: block; }
   .method-layout .method-still { display: none; }
-  .method-layout .hero-actions { margin-top: 1.25rem; }
-  .method-layout .lede { max-width: 58ch; }
 }
 @media (max-width: 700px) {
-  .method-layout .hero-actions { justify-content: center; gap: .6rem; }
-  .method-layout .btn { flex: 1 1 100%; text-align: center; }
+  .hero-actions { justify-content: center; gap: .6rem; }
   .band.hero { padding-block: 1.55rem 1.05rem; }
-  .hero + dialog + .band { padding-top: 1.3rem; }
   .film-links { display: grid; gap: 1rem; }
   .film-header, .film-links { padding-inline: 1rem; }
 }

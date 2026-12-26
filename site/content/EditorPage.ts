@@ -172,9 +172,8 @@ if (docs) {
   <div class="wrap">
     <p class="eyebrow">The editor</p>
     <h1>Record a sighting.</h1>
-    <p class="lede">Everything below is live. Nothing you do here is uploaded anywhere — the
-      recording exists in your browser until you press <strong>Save</strong>, which hands you the case
-      and its sightings, files that are yours.</p>
+    <p class="lede">Nothing is uploaded: the recording stays in your browser, and <strong>Save</strong>
+      hands you its files.</p>
   </div>
 </section>
 
@@ -665,9 +664,8 @@ if (docs) {
   <div class="wrap">
     <p class="eyebrow">L'éditeur</p>
     <h1>Enregistrer une observation.</h1>
-    <p class="lede">Tout ce qui suit est en état de marche. Rien de ce que vous faites ici n'est
-      envoyé nulle part : l'enregistrement n'existe que dans votre navigateur jusqu'à ce que vous
-      appuyiez sur <strong>Sauver</strong>, qui vous remet le dossier et ses observations, des fichiers qui sont les vôtres.</p>
+    <p class="lede">Rien n'est envoyé&nbsp;: l'enregistrement reste dans votre navigateur, et
+      <strong>Sauver</strong> vous en remet les fichiers.</p>
   </div>
 </section>
 
@@ -1194,9 +1192,8 @@ if (docs) {
   <div class="wrap">
     <p class="eyebrow">El editor</p>
     <h1>Registrar un avistamiento.</h1>
-    <p class="lede">Todo lo que sigue funciona de verdad. Nada de lo que hagas aquí se envía a ningún
-      sitio: el registro existe en tu navegador hasta que pulses <strong>Guardar</strong>, que te entrega
-      el caso y sus observaciones, archivos que son tuyos.</p>
+    <p class="lede">No se envía nada: el registro se queda en tu navegador, y <strong>Guardar</strong>
+      te entrega sus archivos.</p>
   </div>
 </section>
 
@@ -1708,9 +1705,8 @@ if (docs) {
   <div class="wrap">
     <p class="eyebrow">L'editor</p>
     <h1>Registrare un avvistamento.</h1>
-    <p class="lede">Tutto ciò che segue funziona davvero. Niente di ciò che fai qui viene inviato da
-      nessuna parte: la registrazione esiste nel tuo browser finché non premi
-      <strong>Salva</strong>, che ti consegna il caso e le sue osservazioni, file che sono tuoi.</p>
+    <p class="lede">Nulla viene inviato: la registrazione resta nel tuo browser, e <strong>Salva</strong>
+      te ne consegna i file.</p>
   </div>
 </section>
 

@@ -430,9 +430,9 @@ if (asked) {
 <section class="band hero">
   <div class="wrap">
     <p class="eyebrow">Player</p>
-    <h1 id="player-heading">Play any reconstruction.</h1>
-    <p class="lede" id="player-lede">Point it at a reconstruction someone published, or open one
-      from your own files. It is replayed in the real sky of the date and place it states.</p>
+    <h1 id="player-heading">Play a reconstruction.</h1>
+    <p class="lede" id="player-lede">A published reconstruction, or one of your own, replayed under
+      the real sky of its date and place.</p>
   </div>
 </section>
 
@@ -471,9 +471,9 @@ ${this.form("en")}
 <section class="band hero">
   <div class="wrap">
     <p class="eyebrow">Lecteur</p>
-    <h1 id="player-heading">Rejouer n'importe quelle reconstitution.</h1>
-    <p class="lede" id="player-lede">Pointez-le vers une reconstitution publiée par quelqu'un, ou
-      ouvrez-en une depuis vos fichiers. Elle est rejouée sous le ciel réel de la date et du lieu qu'elle énonce.</p>
+    <h1 id="player-heading">Rejouer une reconstitution.</h1>
+    <p class="lede" id="player-lede">Une reconstitution publiée, ou la vôtre, rejouée sous le ciel réel
+      de sa date et de son lieu.</p>
   </div>
 </section>
 
@@ -512,9 +512,9 @@ ${this.form("fr")}
 <section class="band hero">
   <div class="wrap">
     <p class="eyebrow">Reproductor</p>
-    <h1 id="player-heading">Reproducir cualquier reconstrucción.</h1>
-    <p class="lede" id="player-lede">Apúntalo a una reconstrucción que alguien haya publicado, o abre
-      una desde tus archivos. Se reproduce bajo el cielo real de la fecha y el lugar que indica.</p>
+    <h1 id="player-heading">Reproducir una reconstrucción.</h1>
+    <p class="lede" id="player-lede">Una reconstrucción publicada, o una tuya, reproducida bajo el cielo
+      real de su fecha y su lugar.</p>
   </div>
 </section>
 
@@ -553,9 +553,9 @@ ${this.form("es")}
 <section class="band hero">
   <div class="wrap">
     <p class="eyebrow">Lettore</p>
-    <h1 id="player-heading">Riprodurre qualsiasi ricostruzione.</h1>
-    <p class="lede" id="player-lede">Puntalo su una ricostruzione pubblicata da qualcuno, oppure
-      aprine una dai tuoi file. Viene riprodotta sotto il cielo reale della data e del luogo che indica.</p>
+    <h1 id="player-heading">Riprodurre una ricostruzione.</h1>
+    <p class="lede" id="player-lede">Una ricostruzione pubblicata, o una tua, riprodotta sotto il cielo
+      reale della sua data e del suo luogo.</p>
   </div>
 </section>
 
