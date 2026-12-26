@@ -86,13 +86,33 @@
    }
   },
   {
-   "t": 159000,
+   "t": 32000,
    "label": "B",
+   "note": {
+    "fr": "La vue se resserre sur les deux branches de la traînée de poussières. Le vent les déforme en soufflant à des vitesses différentes selon l’altitude.",
+    "en": "The view closes in on the twin dust trails. Winds at different heights carry them at different speeds, distorting their shape.",
+    "es": "La vista se acerca a las dos ramas de la estela de polvo. El viento las deforma al soplar a distintas velocidades según la altitud.",
+    "it": "La vista si avvicina ai due rami della scia di polveri. Il vento li deforma soffiando a velocità diverse a seconda della quota."
+   }
+  },
+  {
+   "t": 159000,
+   "label": "C",
    "note": {
     "fr": "L'onde de choc arrive : un claquement, puis un roulement de tonnerre, deux minutes et demie après l'éclair, le temps que le son parcoure les 46 km depuis la rupture.",
     "en": "The shock wave arrives: a crack, then a roll of thunder, two and a half minutes after the flash, the time sound takes to cover the 46 km from the break-up.",
     "es": "Llega la onda de choque: un chasquido y luego un retumbar de trueno, dos minutos y medio después del destello, el tiempo que tarda el sonido en recorrer los 46 km desde la ruptura.",
     "it": "Arriva l'onda d'urto: uno schiocco, poi un rombo di tuono, due minuti e mezzo dopo il lampo, il tempo che il suono impiega a percorrere i 46 km dalla rottura."
+   }
+  },
+  {
+   "t": 178000,
+   "label": "D",
+   "note": {
+    "fr": "Au-dessus de la traînée, une poche plus chaude a entraîné des poussières en s’élevant. Sa forme et sa vitesse de montée sont estimées.",
+    "en": "A hotter pocket has carried dust above the trail as it rose. Its shape and ascent speed are estimates.",
+    "es": "Una bolsa más caliente ha elevado polvo por encima de la estela. Su forma y velocidad de ascenso son estimaciones.",
+    "it": "Una sacca più calda ha sollevato polveri sopra la scia. La forma e la velocità di salita sono stimate."
    }
   }
  ],
@@ -200,14 +220,36 @@
     }
    },
    {
-    "t": 60000,
+    "t": 35000,
     "pose": {
      "lat": 55.1597,
      "lng": 61.4026,
      "elevationM": 0,
-     "headingDeg": 205,
-     "pitchDeg": 12,
-     "fovDeg": 75
+     "headingDeg": 220,
+     "pitchDeg": 35,
+     "fovDeg": 65
+    }
+   },
+   {
+    "t": 55000,
+    "pose": {
+     "lat": 55.1597,
+     "lng": 61.4026,
+     "elevationM": 0,
+     "headingDeg": 231,
+     "pitchDeg": 34,
+     "fovDeg": 32
+    }
+   },
+   {
+    "t": 85000,
+    "pose": {
+     "lat": 55.1597,
+     "lng": 61.4026,
+     "elevationM": 0,
+     "headingDeg": 227,
+     "pitchDeg": 35,
+     "fovDeg": 32
     }
    },
    {
@@ -216,9 +258,31 @@
      "lat": 55.1597,
      "lng": 61.4026,
      "elevationM": 0,
-     "headingDeg": 175,
-     "pitchDeg": 6,
-     "fovDeg": 75
+     "headingDeg": 193,
+     "pitchDeg": 36,
+     "fovDeg": 72
+    }
+   },
+   {
+    "t": 160000,
+    "pose": {
+     "lat": 55.1597,
+     "lng": 61.4026,
+     "elevationM": 0,
+     "headingDeg": 200,
+     "pitchDeg": 34,
+     "fovDeg": 72
+    }
+   },
+   {
+    "t": 188000,
+    "pose": {
+     "lat": 55.1597,
+     "lng": 61.4026,
+     "elevationM": 0,
+     "headingDeg": 228,
+     "pitchDeg": 37,
+     "fovDeg": 42
     }
    },
    {
@@ -227,9 +291,9 @@
      "lat": 55.1597,
      "lng": 61.4026,
      "elevationM": 0,
-     "headingDeg": 195,
-     "pitchDeg": 10,
-     "fovDeg": 75
+     "headingDeg": 221,
+     "pitchDeg": 36,
+     "fovDeg": 55
     }
    }
   ]
@@ -981,18 +1045,49 @@
     ],
     "dust": {
      "value": [
-      { "t": 0, "widthM": 40, "opticalDepth": 0 },
-      { "t": 4000, "widthM": 75, "opticalDepth": 0.006 },
-      { "t": 7470, "widthM": 210, "opticalDepth": 0.018 },
-      { "t": 8410, "widthM": 620, "opticalDepth": 0.045 },
-      { "t": 9940, "widthM": 1800, "opticalDepth": 0.11 },
-      { "t": 10180, "widthM": 2000, "opticalDepth": 0.16 },
-      { "t": 10900, "widthM": 1900, "opticalDepth": 0.09 },
-      { "t": 11920, "widthM": 1600, "opticalDepth": 0.08 },
-      { "t": 12900, "widthM": 500, "opticalDepth": 0 }
+      { "t": 0, "widthM": 40, "opticalDepth": 0, "riseMS": 0 },
+      { "t": 4000, "widthM": 75, "opticalDepth": 0.006, "riseMS": 1 },
+      { "t": 7470, "widthM": 210, "opticalDepth": 0.018, "riseMS": 3 },
+      { "t": 8410, "widthM": 620, "opticalDepth": 0.045, "riseMS": 7 },
+      { "t": 9940, "widthM": 1800, "opticalDepth": 0.11, "riseMS": 14 },
+      { "t": 10180, "widthM": 2000, "opticalDepth": 0.16, "riseMS": 15 },
+      { "t": 10650, "widthM": 1910, "opticalDepth": 0.1, "riseMS": 14 },
+      { "t": 10900, "widthM": 1900, "opticalDepth": 0.09, "riseMS": 14, "hotRiseMS": 34 },
+      { "t": 11000, "widthM": 1850, "opticalDepth": 0.09, "riseMS": 14, "hotRiseMS": 17 },
+      { "t": 11100, "widthM": 1820, "opticalDepth": 0.1, "riseMS": 14, "hotRiseMS": 47 },
+      { "t": 11220, "widthM": 1770, "opticalDepth": 0.1, "riseMS": 14, "hotRiseMS": 20 },
+      { "t": 11480, "widthM": 1720, "opticalDepth": 0.13, "riseMS": 14, "hotRiseMS": 80 },
+      { "t": 11770, "widthM": 1630, "opticalDepth": 0.085, "riseMS": 13 },
+      { "t": 11920, "widthM": 1600, "opticalDepth": 0.08, "riseMS": 13 },
+      { "t": 12900, "widthM": 500, "opticalDepth": 0, "riseMS": 5 }
      ],
      "basis": "assumed",
-     "rationale": "Borovička et al. (2013), Extended Data Figs 7–9. Fresh illuminated trail about 2 km wide in the thick part. Profile, optical depths, expansion and small-scale variations assumed. No reconstruction of wind drift or splitting."
+     "rationale": "Borovička et al. (2013), Extended Data Figs 6–9. Fresh column about 2 km wide in its dense part. Bulk rise about 500 m in 50 s. Initial vertical speed of the lowest hotspot about 80 m/s. Deposit times, strengths, widths, other rise speeds and optical depths are estimates."
+    },
+    "dustWind": {
+     "value": [
+      { "heightM": 18000, "eastMS": 6, "northMS": -6 },
+      { "heightM": 22000, "eastMS": 7, "northMS": -7 },
+      { "heightM": 26500, "eastMS": 6, "northMS": -5 },
+      { "heightM": 29000, "eastMS": 12, "northMS": -2 },
+      { "heightM": 32000, "eastMS": 21, "northMS": -4 },
+      { "heightM": 36000, "eastMS": 42, "northMS": -5 },
+      { "heightM": 40000, "eastMS": 61, "northMS": -4 },
+      { "heightM": 45000, "eastMS": 84, "northMS": -3 },
+      { "heightM": 50000, "eastMS": 94, "northMS": -5 },
+      { "heightM": 55000, "eastMS": 89, "northMS": -8 },
+      { "heightM": 60000, "eastMS": 80, "northMS": -6 },
+      { "heightM": 65000, "eastMS": 59, "northMS": -3 },
+      { "heightM": 70000, "eastMS": 32, "northMS": 8 },
+      { "heightM": 76000, "eastMS": 36, "northMS": -4 }
+     ],
+     "basis": "assumed",
+     "rationale": "Approximate east and north components from Popova et al. (2013), Science supplementary material, Figs S24–S27, https://www.meteorites.ru/menu/publication/popova_ea_2013_science.pdf#page=47. Interpreted between 00 and 06 UTC, not a local sounding at the time of the flash."
+    },
+    "dustCoolingS": {
+     "value": 65,
+     "basis": "assumed",
+     "rationale": "Effective decay time of rise speed estimated from the ascent over three minutes in Borovička et al. (2013), Extended Data Fig. 9."
     },
     "fragments": [
      {

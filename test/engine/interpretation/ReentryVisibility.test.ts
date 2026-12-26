@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest"
-import { Color, Mesh } from "three"
+import { Mesh } from "three"
 import demo from "../../../public/demo-data/sky-test-chelyabinsk.json"
 import { fromSightingJson, type SightingRecordingJson } from "../../../src/engine/persistence/sightingJson.js"
 import { Instruments } from "../../../src/engine/instrument/Instrument.js"
@@ -22,30 +22,30 @@ describe("Chelyabinsk", () => {
   })
 
   test("dust remains after extinction only where lit and above the horizon", () => {
-    const samples = (altitudeDeg: number, t: number) => ReentryDust.samples(events[0], t, {
+    const samples = (altitudeDeg: number, t: number) => ReentryDust.columns(events[0], t, {
       observer, pixelRad: 0.001, relativeScale: 1,
       sun: { magnitude: -26.74, altitudeDeg, azimuthDeg: 160 },
       air: { transmittanceFromSpace: () => [1, 1, 1] },
       transmittanceFromSpace: () => [1, 1, 1], cloudTransmission: () => 1
-    } as unknown as SkyEventFrame)
+    } as unknown as SkyEventFrame).flat()
     expect(samples(10, -1)).toHaveLength(0)
     expect(ReentrySighting.viewsAt(events, 17000, observer)).toHaveLength(0)
     expect(samples(10, 17000).some(row => row.tint.g > 0)).toBe(true)
     expect(samples(-30, 17000).every(row => row.tint.g === 0)).toBe(true)
   })
 
-  test("the two sides of a curved dust column meet without gaps", () => {
+  test("the edges of adjoining luminous train segments meet without gaps", () => {
     const system = new ReentrySystem()
-    const column = Array.from({ length: 10 }, (_, i) => ({
-      position: { altitudeDeg: 35 + i * i * 0.02, azimuthDeg: 150 + i, distanceKm: 55 },
-      radiusRad: 0.02, tint: new Color(1, 1, 1)
-    }))
+    const [piece] = ReentrySighting.viewsAt(events, 8000, observer)
     try {
-      system.set([], 6, () => 1, () => [0, 0, 0], 0.002, undefined, 1, [column])
+      system.set([piece], 6, () => 1, () => [1e-4, 1e-4, 1e-4], 0.002)
       const mesh = system.object.children.find(child => child instanceof Mesh) as Mesh
       const points = mesh.geometry.getAttribute("position")
+      expect(piece.train.length).toBeGreaterThan(2)
+      expect(mesh.geometry.drawRange.count).toBe((piece.train.length - 1) * 24)
+      expect(points.array.slice(0, 15).some(value => value !== 0)).toBe(true)
       // Five vertices in each cross-section, two sections per segment.
-      for (let i = 5; i < (column.length - 2) * 10; i += 10) {
+      for (let i = 5; i < (piece.train.length - 2) * 10; i += 10) {
         expect(points.array.slice(3 * i, 3 * (i + 5))).toEqual(points.array.slice(3 * (i + 5), 3 * (i + 10)))
       }
     } finally {

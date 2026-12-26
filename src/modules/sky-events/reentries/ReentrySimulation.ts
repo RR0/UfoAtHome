@@ -25,7 +25,7 @@ export class ReentrySimulation implements SkyEventSimulation<ReentryJson> {
 
   update(reentries: readonly ReentryJson[], t: number, frame: SkyEventFrame): void {
     const views = reentries.length === 0 ? [] : ReentrySighting.viewsAt(reentries, t, frame.observer)
-    const dust = reentries.filter(event => event.dust?.length).map(event => ReentryDust.samples(event, t, frame))
+    const dust = reentries.flatMap(event => ReentryDust.columns(event, t, frame))
     if (views.length === 0 && !dust.length && !this.pieces.hasLight) return
     this.pieces.set(views, frame.magnitudeLimit, position => frame.cloudTransmission(position),
       (position, magnitude) => frame.arrivingIlluminance(position, magnitude, 1), frame.pixelRad, frame.detection, frame.relativeScale, dust)

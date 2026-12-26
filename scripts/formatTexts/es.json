@@ -1,4 +1,8 @@
 {
+ "Wind at plume altitude, ordered by increasing height in metres, with eastward and northward velocities in metres per second.": "Viento a la altura de la estela, por altitud creciente en metros, con velocidades hacia el este y el norte en metros por segundo.",
+ "Time in seconds for the initial rise speed to fall by a factor of e as the plume mixes with its surroundings.": "Tiempo en segundos en el que la mezcla con el aire circundante divide la velocidad ascendente inicial por e.",
+ "Initial rise speed of the bulk of the column in metres per second, zero for cold dust.": "Velocidad inicial de ascenso de la columna en metros por segundo, cero para polvo frío.",
+ "Initial rise speed of a local hot pocket in metres per second, if present.": "Velocidad inicial de ascenso de una posible bolsa caliente en metros por segundo.",
  "Sunlit dust along the lead track, by deposition time in milliseconds, fresh width in metres and optical depth.": "Polvo iluminado por el Sol a lo largo de la trayectoria, con tiempo de depósito en milisegundos, anchura inicial en metros y profundidad óptica.",
  "Effective radius of the luminous train in metres.": "Radio efectivo de la estela luminosa en metros. Esta estimación es independiente del tamaño del fragmento sólido.",
  "Integrated light of a fully developed train relative to its head.": "Luz total de la estela completa en relación con la de su cabeza. Proporción supuesta antes de la respuesta del instrumento.",

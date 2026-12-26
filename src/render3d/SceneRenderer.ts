@@ -1156,6 +1156,7 @@ export class SceneRenderer {
   private layeredClouds?: LayeredCloudSystem
   private cloudLayerOffsetsM: Record<string, { x: number; z: number }> = {}
   private cloudAgeS = 0
+  private windHistory?: SkyEventFrame["windHistory"]
   private readonly cloudOffsetM = new Vector3()
   private readonly cloudFieldOffset = new Vector3()
   private cloudMesh?: Mesh
@@ -1577,7 +1578,9 @@ export class SceneRenderer {
   }
 
   /** ageS: the seconds since the recording's start, over which the clouds have changed as well as moved (see VolumetricCloudLayer.setAge). */
-  setCloudOffset(offsetM: { x: number; z: number }, layersM: Record<string, { x: number; z: number }> = {}, ageS = 0): void {
+  setCloudOffset(offsetM: { x: number; z: number }, layersM: Record<string, { x: number; z: number }> = {}, ageS = 0,
+    windHistory?: SkyEventFrame["windHistory"]): void {
+    this.windHistory = windHistory
     this.shadowsDirty = true
     this.cloudOffsetM.set(offsetM.x, 0, offsetM.z)
     this.cloudLayerOffsetsM = layersM
@@ -3675,6 +3678,7 @@ export class SceneRenderer {
         transmittanceTo: (x, y, z) => this.transmittanceTo(x, y, z),
         groundYAt: (x, z) => this.groundYUnder(x, z),
         clouds: this.skyEventClouds(),
+        windHistory: this.windHistory,
         // Towards where it blows (see Weather.windDirectionDeg).
         wind: {
           eastMS: Math.sin(this.weather.windDirectionDeg * DEG_TO_RAD) * this.weather.windSpeed,

@@ -1,3 +1,4 @@
+import { DustCloud } from "./DustCloud.js"
 import type { DustSample } from "./ReentryDust.js"
 import { BufferAttribute, BufferGeometry, Color, Group, Mesh, Points, Vector3, type MeshBasicMaterial, type PointsMaterial } from "three"
 import type { HorizontalPosition } from "../../../engine/astronomy/CelestialPositions.js"
@@ -45,6 +46,7 @@ export class ReentrySystem {
 
   readonly object = new Group()
   private readonly tiers: Points[]
+  private readonly dust = new DustCloud()
   private readonly trains: Mesh
   private readonly positions: Float32Array
   private readonly colors: Float32Array
@@ -83,7 +85,7 @@ export class ReentrySystem {
       SkyRibbons.material())
     this.trains.frustumCulled = false
     SkyRibbons.track(this.trains)
-    this.object.add(this.trains)
+    this.object.add(this.trains, this.dust.mesh)
   }
 
   /** The drawn piece nearest a direction, within `thresholdCos` of it, the brightest when several are as near: what a pointer is on. */
@@ -112,7 +114,7 @@ export class ReentrySystem {
   }
 
   get hasLight(): boolean {
-    return this.shown > 0 || this.trains.geometry.drawRange.count > 0
+    return this.shown > 0 || this.trains.geometry.drawRange.count > 0 || this.dust.mesh.geometry.drawRange.count > 0
   }
 
   /**
@@ -152,12 +154,7 @@ export class ReentrySystem {
       source.multiplyScalar(visibility)
       byTier[starBrightnessTierIndex(brightness)].push({ x, y, z, r: source.r, g: source.g, b: source.b })
     }
-    for (const column of dust) {
-      vertex = this.pushSections(vertex, column.map(({ position, radiusRad, tint }) => ({
-        point: horizontalToCartesian(position.altitudeDeg, position.azimuthDeg, ReentrySystem.RADIUS),
-        halfWidth: radiusRad * ReentrySystem.RADIUS, brightness: 1, tint
-      })), true)
-    }
+    this.dust.set(dust, ReentrySystem.RADIUS)
     this.shown = shown
     this.tiers.forEach((points, index) => {
       const entries = byTier[index]
@@ -229,16 +226,14 @@ export class ReentrySystem {
       if (flux > 0 && row.brightness > 0) visible = true
       row.tint.multiplyScalar(trainLightRatio / area)
     }
-    return visible ? this.pushSections(vertex, sections, false) : vertex
+    return visible ? this.pushSections(vertex, sections) : vertex
   }
 
-  private pushSections(vertex: number, sections: TrainSection[], diffuse: boolean): number {
+  private pushSections(vertex: number, sections: TrainSection[]): number {
     if (sections.length < 2) return vertex
-    // Adjacent strips must share the exact same edge. Estimate the tangent
-    // across several deposits for wide clouds to avoid folds at small eddies.
-    const span = diffuse ? 5 : 1
+    // Adjacent strips must share the exact same edge.
     const perpendicular = (i: number) => {
-      const normal = this.cross(sections[Math.max(0, i - span)].point, sections[Math.min(sections.length - 1, i + span)].point)
+      const normal = this.cross(sections[Math.max(0, i - 1)].point, sections[Math.min(sections.length - 1, i + 1)].point)
       const length = Math.hypot(normal.x, normal.y, normal.z)
       return length > 1e-9 ? { x: normal.x / length, y: normal.y / length, z: normal.z / length } : undefined
     }
@@ -247,18 +242,18 @@ export class ReentrySystem {
       if (vertex + 2 * ReentrySystem.ROW > this.positions.length / 3) break
       const next = perpendicular(i)
       if (previous && next) {
-        vertex = this.pushRow(vertex, sections[i - 1], previous, diffuse)
-        vertex = this.pushRow(vertex, sections[i], next, diffuse)
+        vertex = this.pushRow(vertex, sections[i - 1], previous)
+        vertex = this.pushRow(vertex, sections[i], next)
       }
       previous = next
     }
     return vertex
   }
 
-  private pushRow(vertex: number, section: TrainSection, perp: Vector, diffuse: boolean): number {
+  private pushRow(vertex: number, section: TrainSection, perp: Vector): number {
     const { point, halfWidth, brightness, tint } = section
-    const wake = halfWidth * (diffuse ? 2 : 4)
-    const shoulder = (diffuse ? 0.5 : ReentrySystem.SHOULDER) * brightness
+    const wake = halfWidth * 4
+    const shoulder = ReentrySystem.SHOULDER * brightness
     vertex = this.push(vertex, this.across(point, perp, wake, -1), 0, tint)
     vertex = this.push(vertex, this.across(point, perp, halfWidth, -1), shoulder, tint)
     vertex = this.push(vertex, point, brightness, tint)
@@ -291,6 +286,7 @@ export class ReentrySystem {
       points.geometry.dispose()
       ;(points.material as PointsMaterial).dispose()
     }
+    this.dust.dispose()
     this.trains.geometry.dispose()
     ;(this.trains.material as MeshBasicMaterial).dispose()
     this.object.removeFromParent()

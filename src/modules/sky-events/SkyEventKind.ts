@@ -1,3 +1,4 @@
+import type { WeatherKeyframe } from "../../engine/model/WeatherTrack.js"
 import type { SkyDetection } from "../../render3d/SkyDetection.js"
 import type { Material, Object3D, Vector3 } from "three"
 import type { AerialPerspective, Rgb } from "../../engine/atmosphere/AerialPerspective.js"
@@ -39,6 +40,8 @@ export interface SkyEventFrame {
   groundYAt: (x: number, z: number) => number
   /** The wind, metres a second towards the east and towards the north. */
   wind?: { eastMS: number, northMS: number }
+  /** Earlier winds to integrate from the instant each parcel was released. */
+  windHistory?: readonly WeatherKeyframe[]
   /** Where the observer really stands now, on the Earth, metres above the sea: what is placed on the Earth (a re-entry 300 km off) is seen
    * from here, not from the scene's origin. */
   observer: { lat: number, lng: number, heightM: number }

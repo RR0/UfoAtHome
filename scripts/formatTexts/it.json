@@ -1,4 +1,8 @@
 {
+ "Wind at plume altitude, ordered by increasing height in metres, with eastward and northward velocities in metres per second.": "Vento alla quota della scia, per quota crescente in metri, con velocità verso est e nord in metri al secondo.",
+ "Time in seconds for the initial rise speed to fall by a factor of e as the plume mixes with its surroundings.": "Tempo in secondi in cui la miscelazione con l’aria circostante divide la velocità ascensionale iniziale per e.",
+ "Initial rise speed of the bulk of the column in metres per second, zero for cold dust.": "Velocità iniziale di salita della colonna in metri al secondo, nulla per polveri fredde.",
+ "Initial rise speed of a local hot pocket in metres per second, if present.": "Velocità iniziale di salita di un’eventuale sacca calda in metri al secondo.",
  "Sunlit dust along the lead track, by deposition time in milliseconds, fresh width in metres and optical depth.": "Polveri illuminate dal Sole lungo la traiettoria, con tempo di deposizione in millisecondi, larghezza iniziale in metri e spessore ottico.",
  "Effective radius of the luminous train in metres.": "Raggio effettivo della scia luminosa in metri. La stima è indipendente dalle dimensioni del frammento solido.",
  "Integrated light of a fully developed train relative to its head.": "Luce totale della scia completa rispetto a quella della testa. Rapporto ipotizzato prima della risposta dello strumento.",

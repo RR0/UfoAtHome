@@ -836,18 +836,49 @@
         ],
         "dust": {
           "value": [
-            { "t": 0, "widthM": 40, "opticalDepth": 0 },
-            { "t": 4000, "widthM": 75, "opticalDepth": 0.006 },
-            { "t": 7470, "widthM": 210, "opticalDepth": 0.018 },
-            { "t": 8410, "widthM": 620, "opticalDepth": 0.045 },
-            { "t": 9940, "widthM": 1800, "opticalDepth": 0.11 },
-            { "t": 10180, "widthM": 2000, "opticalDepth": 0.16 },
-            { "t": 10900, "widthM": 1900, "opticalDepth": 0.09 },
-            { "t": 11920, "widthM": 1600, "opticalDepth": 0.08 },
-            { "t": 12900, "widthM": 500, "opticalDepth": 0 }
+            { "t": 0, "widthM": 40, "opticalDepth": 0, "riseMS": 0 },
+            { "t": 4000, "widthM": 75, "opticalDepth": 0.006, "riseMS": 1 },
+            { "t": 7470, "widthM": 210, "opticalDepth": 0.018, "riseMS": 3 },
+            { "t": 8410, "widthM": 620, "opticalDepth": 0.045, "riseMS": 7 },
+            { "t": 9940, "widthM": 1800, "opticalDepth": 0.11, "riseMS": 14 },
+            { "t": 10180, "widthM": 2000, "opticalDepth": 0.16, "riseMS": 15 },
+            { "t": 10650, "widthM": 1910, "opticalDepth": 0.1, "riseMS": 14 },
+            { "t": 10900, "widthM": 1900, "opticalDepth": 0.09, "riseMS": 14, "hotRiseMS": 34 },
+            { "t": 11000, "widthM": 1850, "opticalDepth": 0.09, "riseMS": 14, "hotRiseMS": 17 },
+            { "t": 11100, "widthM": 1820, "opticalDepth": 0.1, "riseMS": 14, "hotRiseMS": 47 },
+            { "t": 11220, "widthM": 1770, "opticalDepth": 0.1, "riseMS": 14, "hotRiseMS": 20 },
+            { "t": 11480, "widthM": 1720, "opticalDepth": 0.13, "riseMS": 14, "hotRiseMS": 80 },
+            { "t": 11770, "widthM": 1630, "opticalDepth": 0.085, "riseMS": 13 },
+            { "t": 11920, "widthM": 1600, "opticalDepth": 0.08, "riseMS": 13 },
+            { "t": 12900, "widthM": 500, "opticalDepth": 0, "riseMS": 5 }
           ],
           "basis": "assumed",
-          "rationale": "Borovička et al. (2013), Extended Data Figs 7–9. Fresh illuminated trail about 2 km wide in the thick part. Profile, optical depths, expansion and small-scale variations assumed. No reconstruction of wind drift or splitting."
+          "rationale": "Borovička et al. (2013), Extended Data Figs 6–9. Fresh column about 2 km wide in its dense part. Bulk rise about 500 m in 50 s. Initial vertical speed of the lowest hotspot about 80 m/s. Deposit times, strengths, widths, other rise speeds and optical depths are estimates."
+        },
+        "dustWind": {
+          "value": [
+            { "heightM": 18000, "eastMS": 6, "northMS": -6 },
+            { "heightM": 22000, "eastMS": 7, "northMS": -7 },
+            { "heightM": 26500, "eastMS": 6, "northMS": -5 },
+            { "heightM": 29000, "eastMS": 12, "northMS": -2 },
+            { "heightM": 32000, "eastMS": 21, "northMS": -4 },
+            { "heightM": 36000, "eastMS": 42, "northMS": -5 },
+            { "heightM": 40000, "eastMS": 61, "northMS": -4 },
+            { "heightM": 45000, "eastMS": 84, "northMS": -3 },
+            { "heightM": 50000, "eastMS": 94, "northMS": -5 },
+            { "heightM": 55000, "eastMS": 89, "northMS": -8 },
+            { "heightM": 60000, "eastMS": 80, "northMS": -6 },
+            { "heightM": 65000, "eastMS": 59, "northMS": -3 },
+            { "heightM": 70000, "eastMS": 32, "northMS": 8 },
+            { "heightM": 76000, "eastMS": 36, "northMS": -4 }
+          ],
+          "basis": "assumed",
+          "rationale": "Approximate east and north components from Popova et al. (2013), Science supplementary material, Figs S24–S27, https://www.meteorites.ru/menu/publication/popova_ea_2013_science.pdf#page=47. Interpreted between 00 and 06 UTC, not a local sounding at the time of the flash."
+        },
+        "dustCoolingS": {
+          "value": 65,
+          "basis": "assumed",
+          "rationale": "Effective decay time of rise speed estimated from the ascent over three minutes in Borovička et al. (2013), Extended Data Fig. 9."
         },
         "fragments": [
           {

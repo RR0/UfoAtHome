@@ -44,7 +44,21 @@ export interface ReentryJson {
   /** The pieces seen, each following the same path some seconds behind the leading point. */
   fragments: ReentryFragment[]
   /** Sunlit dust along the lead track, by deposition time in milliseconds, fresh width in metres and optical depth. */
-  dust?: { t: number, widthM: number, opticalDepth: number }[]
+  dust?: DustDeposit[]
+  /** Wind at plume altitude, ordered by increasing height in metres, with eastward and northward velocities in metres per second. */
+  dustWind?: { heightM: number, eastMS: number, northMS: number }[]
+  /** Time in seconds for the initial rise speed to fall by a factor of e as the plume mixes with its surroundings. */
+  dustCoolingS?: number
+}
+
+export interface DustDeposit {
+  t: number
+  widthM: number
+  opticalDepth: number
+  /** Initial rise speed of the bulk of the column in metres per second, zero for cold dust. */
+  riseMS?: number
+  /** Initial rise speed of a local hot pocket in metres per second, if present. */
+  hotRiseMS?: number
 }
 
 /** Where a re-entry was seen in the sky from where the witness stood: where it appeared and went out, and for how long. */
