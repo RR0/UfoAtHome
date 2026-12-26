@@ -2551,6 +2551,10 @@ ${EditorTheme.fields(".app")}
   color: var(--ink-dim);
 }
 .form-section > :is(label, .field):not(:has(> input[type="checkbox"], > input[type="radio"])) > :first-child { flex: 1 0 100%; }
+/* The kinds of reported trace: their name on its line, as a field's is, then each box kept with its own. */
+#physicalTraces { display: flex; flex-wrap: wrap; gap: 6px 16px; font: 600 13px/1.3 var(--sans); color: var(--ink-dim); }
+#physicalTraces > :first-child { flex: 1 0 100%; }
+#physicalTraces > label { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-weight: 400; user-select: none; }
 /* Two fields whose values are long texts (a picture's name, "MM1, plate 23 of the Condon report", and its address): side by side, sharing
    the line, where it is wide enough for both, one under the other where it is not, never one cut short in a column beside nothing. */
 .form-section > .field-pair { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 14px 16px; min-width: 0; }

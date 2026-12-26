@@ -3,6 +3,8 @@ import valensole from "../../public/demo-data/observer-valensole.json"
 import july from "../../public/demo-data/observer-valensole-pv-1965-07-02.json"
 import { fromSightingJson, toSightingJson } from "../../src/engine/persistence/sightingJson.js"
 import { CaseSession } from "../../src/component/CaseSession.js"
+import { HynekAssessor } from "../../src/modules/assessors/HynekAssessor.js"
+import { ReportedBeings } from "../../src/engine/interpretation/ReportedBeings.js"
 import type { CaseJson } from "../../src/engine/persistence/caseJson.js"
 import type { SightingRecordingJson } from "../../src/engine/persistence/sightingJson.js"
 
@@ -45,6 +47,21 @@ describe("A case being edited", () => {
     expect(session.changed(track)).toBe(false)
     expect(session.changed(reading)).toBe(false)
     expect(track.aside && reading.aside).toBe(true)
+  })
+
+  it("tells the witness's own reading from an analyst's, for the evaluation methods to read it with the account", async () => {
+    const session = new CaseSession(caseJson(), url)
+    const [track, analyst] = session.tracks
+    session.keep(track, structuredClone(valensole) as unknown as SightingRecordingJson, true)
+    const reading = session.separateWitnessReading(track)!
+    expect(CaseSession.isWitnessReading(reading, track)).toBe(true)
+    expect(CaseSession.isWitnessReading(analyst, track)).toBe(false)
+
+    const apart = fromSightingJson(track.recording!)
+    expect((await new HynekAssessor().assess(apart)).verdict).toBe("ce2")
+    const claim = fromSightingJson(reading.recording!).interpretation
+    expect((await new HynekAssessor().assess(ReportedBeings.withWitnessReading(apart, claim))).verdict).toBe("ce3")
+    expect(apart.interpretation).toBeUndefined()
   })
 
   it("uses the observation time for the witness reading, preserving a date given in the case", () => {

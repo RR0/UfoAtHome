@@ -429,6 +429,13 @@ recording = {
     "place": {"value": {"name": "Trans-en-Provence, Var, France", "locations": [{"lat": LAT0, "lng": LNG0}]}, "basis": "derived", "rationale": place_why},
     "observer": {"id": "Trans-en-Provence-1981-Nicolai", "title": "Renato Nicolaï (déposition du 9 janvier 1981)"},
     "account": {
+        "physicalTraces": [{
+            "value": {"id": "trace-ring", "kind": "imprint", "title": said("Deux cercles concentriques de 2,20 m et 2,40 m de diamètre, la couronne entre eux large de 10 cm",
+                "Two concentric circles 2.20 m and 2.40 m in diameter, the crown between them 10 cm wide",
+                "Dos círculos concéntricos de 2,20 m y 2,40 m de diámetro, con una corona de 10 cm de ancho entre ellos",
+                "Due cerchi concentrici di 2,20 m e 2,40 m di diametro, con una corona larga 10 cm tra loro")},
+            "basis": "established", "source": {"document": "Velasco, Report on the Analysis of Anomalous Physical Traces, 1990", "url": "https://rr0.org/time/1/9/9/0/Velasco_TransEnProvence/"}
+        }],
         "observerOccupation": said("ancien employé de la S.C.N.I., en invalidité (cœur)", "former S.C.N.I. employee, on a disability pension (heart)",
                                    "antiguo empleado de la S.C.N.I., con pensión de invalidez (corazón)", "ex dipendente della S.C.N.I., in invalidità (cuore)"),
         "source": {"value": "on-site", "basis": "stated", "rationale": "Statement to the gendarmerie at the property on 9 January 1981; GEPAN interviewed him there on 17 February 1981."},

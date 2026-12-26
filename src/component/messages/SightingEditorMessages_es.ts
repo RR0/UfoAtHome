@@ -724,6 +724,16 @@ export const sightingEditorMessages_es: SightingEditorMessages = {
       "beings": "Seres vistos con un objeto anómalo por su apariencia, sus movimientos o una incongruencia. En blanco, según los seres que sitúa la escena",
       "traces": "Huellas físicas o químicas, efectos sobre personas, máquinas o circuitos eléctricos"
     },
+    "physicalTraces": "Huellas señaladas",
+    "physicalTracesHint": "Lo que se constató después en el lugar, se haya explicado o no desde entonces",
+    "physicalTraceKinds": {
+      "burn": "quemadura",
+      "imprint": "agujero o marca",
+      "vegetation": "vegetación dañada",
+      "soil": "suelo alterado",
+      "residue": "residuo",
+      "other": "otra"
+    },
     "fromRecording": "deducido",
     "unknown": "no se sabe",
     "yes": "sí",

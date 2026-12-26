@@ -527,6 +527,12 @@ export class CaseSession {
     return [account.event.id, account.recording?.id].filter((id): id is string => id !== undefined)
   }
 
+  /** Whether `reading` is `account`'s own witness's: the one who made it is the one who saw. */
+  static isWitnessReading(reading: CaseTrack, account: CaseTrack): boolean {
+    const observer = account.recording?.observer?.id
+    return observer !== undefined && (reading.event.by ?? []).some(by => ("people" in by ? by.people : "id" in by ? by.id : undefined) === observer)
+  }
+
   /** The readings that interpret an account. */
   readingsOf(account: CaseTrack): CaseTrack[] {
     const ids = this.idsOf(account)

@@ -251,6 +251,11 @@ export interface BodyJson {
    */
   model: DecorModelRef
   /**
+   * Whether it is a being the witness reports, and not a thing: what the evaluation methods count as occupants (see ReportedBeings). Read
+   * in the witness's own reading only. When absent, true of the `figure` primitive alone.
+   */
+  being?: boolean
+  /**
    * The settings of its model, by the key the model publishes them under (see ModelParameters.parameters): the colour of a sky lantern's
    * paper, say. Which of them applies, and how, is the model's own to say (ModelParameters.bindings), as for a decor object's
    * (see DecorObject.modelParameters); a primitive has none.

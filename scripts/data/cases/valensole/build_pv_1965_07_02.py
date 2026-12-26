@@ -40,6 +40,8 @@ d["id"] = "1965-07-01-MasseMaurice-pv-1965-07-02"
 d["observer"] = {"id": "MasseMaurice", "title": "Maurice Masse (procès-verbal du 2 juillet 1965)"}
 d["durationSeconds"] = DURATION_MS // 1000
 d["tags"] = ["RR3", "landing"]
+# What the gendarmes measured from the evening of 2 July on: true of this version too.
+d["account"] = {"physicalTraces": [d["account"]["physicalTraces"][0]]}
 d["sources"] = [{
     "type": "article",
     "title": "Procès-verbal n° 445 du 2 juillet 1965, gendarmerie de Valensole",
@@ -114,9 +116,9 @@ d["interpretation"] = {
         {"id": "craft", "title": {"fr": "L'engin", "en": "The craft", "es": "La nave", "it": "Il velivolo"},
          "model": {"id": "ufoathome-valensole-craft"}, "outlineNode": "hull", "track": craft_track},
         {"id": "homme-a-terre", "title": {"fr": "L'homme à terre", "en": "The man on the ground", "es": "El hombre en el suelo", "it": "L'uomo a terra"},
-         "model": {"id": "ufoathome-valensole-being-pv-1965-07-02"}, "track": man_track},
+         "model": {"id": "ufoathome-valensole-being-pv-1965-07-02"}, "being": True, "track": man_track},
         {"id": "passager", "title": {"fr": "Le passager", "en": "The passenger", "es": "El pasajero", "it": "Il passeggero"},
-         "model": {"id": "ufoathome-valensole-being-pv-1965-07-02"}, "track": passenger_track}
+         "model": {"id": "ufoathome-valensole-being-pv-1965-07-02"}, "being": True, "track": passenger_track}
     ]
 }
 with open(TARGET, "w", encoding="utf-8") as out:

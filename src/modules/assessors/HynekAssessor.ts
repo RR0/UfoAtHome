@@ -2,6 +2,8 @@ import type { Assessment, Assessor } from "../../engine/assessment/Assessor.js"
 import type { Sighting } from "../../engine/model/Sighting.js"
 import { computeBodyPosition, sightingTimeToDate } from "../../engine/astronomy/CelestialPositions.js"
 import { NearestApproach } from "../../engine/shape/NearestApproach.js"
+import { ReportedBeings } from "../../engine/interpretation/ReportedBeings.js"
+import { CoverageAssessor } from "./CoverageAssessor.js"
 
 /** How far the Sun may be below the horizon and the sighting still count as made by daylight.
  * Civil twilight: the Sun is down, and there is still enough light to see a shape as a shape rather
@@ -14,23 +16,22 @@ const CLOSE_ENCOUNTER_M = 150
 
 /**
  * Classifies a recording the way J. Allen Hynek's own scheme does — as far as a recording can be
- * classified at all, which today is two of his six classes.
+ * classified at all, which today is five of his six classes.
  *
  * The six, in the order they outrank each other: CE3 with entities, CE2 with a physical trace, CE1
  * close enough for detail, RV radar-visual, DD a daylight disc, NL a nocturnal light.
  *
- * Four of the six are decided here — CE3, CE1, DD and NL. It reads the DATA, and for the other two
- * the data has nowhere to say it at all:
+ * All but radar-visual are decided here. It reads the DATA, and for that one the data has nowhere to
+ * say it: no instrument in the registry is a radar.
  *
- * - A physical trace. Nothing in the model records one — there is no trace, no burn, no stalled
- *   engine among Decor, Timeline, Weather and the rest.
- * - Radar. No instrument in the registry is one, so no recording can state a radar-visual.
+ * A physical trace counts as soon as one is reported (see PhysicalTrace), explained since or not:
+ * Hynek classifies reports, where Poher and Ballester-Guasp rate what remains of them.
  *
- * An earlier version read all four off the recording's TAGS, which was wrong twice over: a tag is a
+ * An earlier version read four of them off the recording's TAGS, which was wrong twice over: a tag is a
  * non-authoritative note that helps somebody search, never an assertion the file makes, and taking
- * one as a classification's ground would have this scheme conclude from a comment. So those four
- * criteria come back marked unsupported — a statement about the format, and one worth making,
- * rather than a silent absence.
+ * one as a classification's ground would have this scheme conclude from a comment. So radar comes
+ * back marked unsupported — a statement about the format, and one worth making, rather than a
+ * silent absence.
  */
 export class HynekAssessor implements Assessor {
 
@@ -40,30 +41,33 @@ export class HynekAssessor implements Assessor {
 
   async assess(sighting: Sighting): Promise<Assessment> {
     const daylight = HynekAssessor.daylight(sighting)
-    // Beings the observer reported, placed in the scene — the account's own statement that there
-    // were any, which is exactly what this tier turns on. A decor "observer" is a companion who was
-    // there and does not count: same silhouette, opposite claim (see DecorKind's "entity").
-    const entities = sighting.decor
-      .map((object, index) => ({ object, index }))
-      .filter(({ object }) => object.kind === "entity")
+    // Beings the observer reported — the account's own statement that there were any, which is
+    // exactly what this tier turns on. A decor "observer" is a companion who was there and does not
+    // count: same silhouette, opposite claim (see DecorKind's "entity").
+    const entities = ReportedBeings.paths(sighting)
+    const traces = (sighting.account?.physicalTraces ?? []).map((_, index) => `account.physicalTraces.${index}`)
     const approach = NearestApproach.of(sighting)
     const close = approach !== undefined && approach.m <= CLOSE_ENCOUNTER_M
     return {
       verdict: entities.length > 0
         ? "ce3"
-        : close
-          ? "ce1"
-          : daylight === undefined ? undefined : daylight ? "dd" : "nl",
+        : traces.length > 0
+          ? "ce2"
+          : close
+            ? "ce1"
+            : daylight === undefined ? undefined : daylight ? "dd" : "nl",
       criteria: [
         {
           id: "entities",
           // Stated: a being placed in the scene is the recording asserting one was seen.
           basis: entities.length > 0 ? "stated" : undefined,
-          paths: entities.map(({ index }) => `decor.${index}`)
+          paths: entities
         },
-        // Marked unsupported and not merely unanswered: an author cannot fill these in, because
-        // there is nowhere in the format to put them. See the class comment for each.
-        { id: "traces", paths: [], unsupported: true },
+        {
+          id: "traces",
+          basis: traces.length > 0 ? CoverageAssessor.basisAt(traces[0], sighting) ?? "stated" : undefined,
+          paths: traces
+        },
         {
           id: "proximity",
           // Never stated: no observer measured a distance. It comes out of their own walk against the
@@ -72,6 +76,8 @@ export class HynekAssessor implements Assessor {
           basis: approach?.basis,
           paths: approach?.paths ?? []
         },
+        // Marked unsupported and not merely unanswered: an author cannot fill it in, because there is
+        // nowhere in the format to put it. See the class comment.
         { id: "radar", paths: [], unsupported: true },
         {
           id: "daylight",

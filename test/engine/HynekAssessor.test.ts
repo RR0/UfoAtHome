@@ -46,19 +46,18 @@ describe("HynekAssessor", () => {
   })
 
   it("reports as unsupported what no recording could say, not as merely unanswered", async () => {
-    // Not a shortcoming of the assessor: nothing in the model records a physical trace, no distance
-    // is stored, and no instrument in the registry is a radar. An author cannot fill those in, so
+    // Not a shortcoming of the assessor: no instrument in the registry is a radar. An author cannot fill that in, so
     // saying "unanswered" would send them to do the impossible.
     const assessment = await hynek.create()
       .assess(fromSightingJson({ version: 5, timeline: { keyframes: [] }, ...evening } as SightingRecordingJson))
     const of = (id: string) => assessment.criteria.find(criterion => criterion.id === id)!
 
-    for (const id of ["traces", "radar"]) {
-      expect(of(id).unsupported).toBe(true)
-      expect(of(id).basis).toBeUndefined()
-    }
-    // Both answerable now, and both unanswered here: this recording places no being, and its
+    expect(of("radar").unsupported).toBe(true)
+    expect(of("radar").basis).toBeUndefined()
+    // All answerable, and all unanswered here: this recording states no trace and no being, and its
     // observer never moved, so nothing establishes a distance.
+    expect(of("traces").unsupported).toBeUndefined()
+    expect(of("traces").basis).toBeUndefined()
     expect(of("entities").unsupported).toBeUndefined()
     expect(of("entities").basis).toBeUndefined()
     expect(of("proximity").unsupported).toBeUndefined()
@@ -83,6 +82,29 @@ describe("HynekAssessor", () => {
       .assess(fromSightingJson({ version: 5, timeline: { keyframes: [] }, ...withBeings } as SightingRecordingJson))
     expect(assessment.criteria.find(criterion => criterion.id === "entities")!.paths)
       .toEqual(["decor.0", "decor.1"])
+  })
+
+  const body = (more: object) => ({ id: "b", model: { id: "some-model" }, track: [{ t: 0, eastM: 0, northM: 300, onGround: true }], ...more })
+
+  it("reaches CE3 from the beings of the witness's own reading", async () => {
+    expect(await classify({ ...evening, witnessReading: { bodies: [body({ being: true })] } } as never)).toBe("ce3")
+    // The standing silhouette is only ever a being's; any other model has to say so.
+    expect(await classify({ ...evening, witnessReading: { bodies: [body({ model: { id: "figure" } })] } } as never)).toBe("ce3")
+    expect(await classify({ ...evening, witnessReading: { bodies: [body({})] } } as never)).toBe("dd")
+  })
+
+  it("does not count the people a hypothesis puts in the place of what was seen", async () => {
+    expect(await classify({ ...evening, interpretation: { bodies: [body({ being: true })] } } as never)).toBe("dd")
+  })
+
+  it("reaches CE2 from a trace reported, under beings and over proximity", async () => {
+    const account = { physicalTraces: [{ value: { id: "t", kind: "imprint" }, basis: "established" }] } as never
+    expect(await classify({ ...evening, account })).toBe("ce2")
+    expect(await classify({ ...evening, account, witnessReading: { bodies: [body({ being: true })] } } as never)).toBe("ce3")
+    const assessment = await hynek.create()
+      .assess(fromSightingJson({ version: 5, timeline: { keyframes: [] }, ...evening, account } as SightingRecordingJson))
+    expect(assessment.criteria.find(criterion => criterion.id === "traces"))
+      .toMatchObject({ basis: "established", paths: ["account.physicalTraces.0"] })
   })
 
   it("does not take a companion for a being: same silhouette, opposite claim", async () => {

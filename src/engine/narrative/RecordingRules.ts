@@ -124,7 +124,8 @@ export class RecordingRules {
    not have, and no real surroundings when the place is only known to about 0.1 degree; say so
    instead. Roads the map lacks go in \`roads\`. An obstacle that explains why the account describes what it does (a
    tree line the phenomenon went behind) may be added from a survey or open data, with its
-   provenance. A decor of kind "entity" counts as seen; a companion who saw nothing is an
+   provenance. A decor of kind "entity" counts as seen, as does a body of the witness's
+   reading marked \`being: true\`; a companion who saw nothing is an
    "observer", placed only where the account puts them: someone in another vehicle whose type and
    position are unknown is left out and listed in your report, not drawn as a pedestrian in the road.
    The eye is 1.6 m above the ground plus the pose's \`elevationM\`: for a high seat (a tractor cab, a
@@ -149,7 +150,9 @@ export class RecordingRules {
       file: `\`account\` is about the observer and how the account travelled: \`observerAgeYears\` (at the
    time), \`observerOccupation\` (in their words), \`source\` (how it reached whoever wrote the
    recording: on-site, interview, telephone, questionnaire, letter, social-media, press) and \`followedUp\`
-   (whether they were gone back to). Where the account can be read goes in \`sources\`, in the
+   (whether they were gone back to). Marks found on the place afterwards (burns, holes, withered
+   plants) go in its \`physicalTraces\`, each with an \`id\`, a \`kind\` and a \`title\`, reported and not
+   judged. Where the account can be read goes in \`sources\`, in the
    shape of an RR0 source: [{type ("book" | "article", none for a web page or a post), title,
    authors, url, publication: {publisher, time}, index}]. Always give the documents you worked from. Each other person present is a \`decor\` object of kind
    "observer".`

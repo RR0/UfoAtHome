@@ -719,6 +719,16 @@ export const sightingEditorMessages_en: SightingEditorMessages = {
       "beings": "Beings seen with an object anomalous by its appearance, movements or an incongruity. Left blank, read from the beings the scene places",
       "traces": "Physical or chemical traces left, effects on people, machines or electrical circuits"
     },
+    "physicalTraces": "Reported traces",
+    "physicalTracesHint": "What was found on the place afterwards, whether or not it was explained since",
+    "physicalTraceKinds": {
+      "burn": "burn",
+      "imprint": "hole or print",
+      "vegetation": "damaged plants",
+      "soil": "altered soil",
+      "residue": "residue",
+      "other": "other"
+    },
     "fromRecording": "worked out",
     "unknown": "unknown",
     "yes": "yes",

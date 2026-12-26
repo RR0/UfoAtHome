@@ -1,3 +1,4 @@
+import { ReportedBeings } from "../../engine/interpretation/ReportedBeings.js"
 import type { Assessment, AssessmentCriterion, Assessor } from "../../engine/assessment/Assessor.js"
 import type { Sighting } from "../../engine/model/Sighting.js"
 import type { Basis } from "../../engine/persistence/Provenance.js"
@@ -168,9 +169,9 @@ export class BallesterGuaspAssessor implements Assessor {
         }
         case "beings": {
           // The beings the scene places, which the account states; none placed is the scene saying there were none.
-          const beings = sighting.decor.map((object, index) => ({ object, index })).filter(({ object }) => object.kind === "entity")
+          const beings = ReportedBeings.paths(sighting)
           return beings.length > 0
-            ? { value: 1, basis: "stated", paths: beings.map(({ index }) => `decor.${index}`) }
+            ? { value: 1, basis: "stated", paths: beings }
             : { value: 0, basis: "derived", paths: ["decor"] }
         }
         default:

@@ -7678,6 +7678,26 @@ describe("SightingEditorElement assessment", () => {
     expect(select("strangeness-movement").classList.contains("wanted")).toBe(true)
   })
 
+  it("states a reported trace by a tick of its kind, and keeps what its source says of the others", async () => {
+    const element = await mount()
+    const box = (kind: string) => element.shadowRoot!.getElementById(`physicalTrace-${kind}`) as HTMLInputElement
+    const tick = (kind: string, checked: boolean) => {
+      box(kind).checked = checked
+      box(kind).dispatchEvent(new Event("change"))
+    }
+    tick("imprint", true)
+    tick("burn", true)
+    expect(element.sightingData.account?.physicalTraces).toEqual([{ id: "trace-imprint", kind: "imprint" }, { id: "trace-burn", kind: "burn" }])
+    element.sightingData = { ...element.sightingData, account: { physicalTraces: [{ id: "hole", kind: "imprint", title: "A hole" }] } }
+    expect(box("imprint").checked).toBe(true)
+    expect(box("burn").checked).toBe(false)
+    tick("soil", true)
+    expect(element.sightingData.account?.physicalTraces).toEqual([{ id: "hole", kind: "imprint", title: "A hole" }, { id: "trace-soil", kind: "soil" }])
+    tick("imprint", false)
+    tick("soil", false)
+    expect(element.sightingData.account?.physicalTraces).toBeUndefined()
+  })
+
   it("says, in one line, what share of the questions the observer answered", async () => {
     // A chip is one line and half its value is the shape of it. What the figure cannot say — WHICH
     // questions went unanswered — is said by the marks on the fields that would answer them.

@@ -1252,6 +1252,9 @@ export class CaseEditorElement extends HTMLElement {
         .map(reading => ({ reading, interpretation: CaseEditorElement.plainInterpretation(reading.recording) }))
         .filter(({ interpretation }) => interpretation?.bodies?.length || InterpretationKinds.computes(interpretation, InterpretationRegistry.kinds()))
         .map(({ reading, interpretation }) => ({ id: reading.event.id ?? session.proposedId(reading), label: this.labelOf(reading, session.tracks.indexOf(reading)), interpretation: interpretation! }))
+      const witnessed = track.kind === "observer" ? readings.find(reading => CaseSession.isWitnessReading(reading, track))
+        : account && CaseSession.isWitnessReading(track, account) ? track : undefined
+      this.editor.witnessReading = CaseEditorElement.plainInterpretation(witnessed?.recording)
       this.editor.hvs = track.kind === "observer" ? this.hvsOf(session, track) : undefined
       // Before the recording, for its witnesses linked to their own observations to stand where those have them as it loads (see WitnessLinks).
       await this.giveCase(session, track)

@@ -1,3 +1,4 @@
+import { ReportedBeings } from "../../engine/interpretation/ReportedBeings.js"
 import type { Assessment, AssessmentCriterion, Assessor } from "../../engine/assessment/Assessor.js"
 import type { Sighting } from "../../engine/model/Sighting.js"
 import type { Basis } from "../../engine/persistence/Provenance.js"
@@ -37,7 +38,7 @@ type Trajectory = "unknown" | "still" | "straight" | "abnormal" | "erratic"
  * - A landing from the interpretation the recording holds, a body of it on the ground at one instant and in the air at another: an
  *   assumption, somebody's reading.
  * - Traces and occupants from what the investigators judged (account.strangeness, see Ballester-Guasp's same factors), and occupants also
- *   from beings the scene places (a decor entity), which the account states.
+ *   from beings the account states (see ReportedBeings).
  *
  * What this project reads its own way, and says so: the angular size Poher pairs with levels 1 and 2 is not read, the trajectory alone
  * telling them apart; the trajectory is the one the observer saw, their own movement in it (a pilot's, a walker's), as the account gives
@@ -149,10 +150,10 @@ export class PoherAssessor implements Assessor {
       : { shown: false, paths: [] }
   }
 
-  /** Beings the scene places, which the account states, or the investigators judged there were. */
+  /** Beings the account states (see ReportedBeings), or the investigators judged there were. */
   private occupants(sighting: Sighting): Fact {
-    const placed = sighting.decor.findIndex(object => object.kind === "entity")
-    if (placed >= 0) return { shown: true, basis: "stated", paths: [`decor.${placed}`] }
+    const paths = ReportedBeings.paths(sighting)
+    if (paths.length > 0) return { shown: true, basis: "stated", paths }
     return this.judged(sighting, "beings")
   }
 

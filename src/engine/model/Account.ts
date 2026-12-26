@@ -1,3 +1,4 @@
+import type { PhysicalTrace } from "./PhysicalTrace.js"
 import type { SaidText } from "./SaidText.js"
 import type { SightingTime } from "./Sighting.js"
 import type { ObserverSettings } from "../observer/ObserverProvider.js"
@@ -118,6 +119,11 @@ export interface Account {
    * witnesses' first statements". Its provenance says how it was reached.
    */
   strangeness?: Partial<Record<StrangenessFactor, boolean>>
+  /**
+   * The marks reported on the place after the phenomenon, whether or not they were explained since. Absent means none is known of.
+   * Each one's provenance says who found it.
+   */
+  physicalTraces?: PhysicalTrace[]
   /**
    * The conditions of this account and of the sighting as the observer lived it: what the error laws of the values they give read
    * (see docs/witness-error-model.md and WitnessError). Each absent means unknown.

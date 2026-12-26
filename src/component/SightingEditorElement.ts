@@ -250,6 +250,7 @@ import { HelpPopover } from "./HelpPopover.js"
 import { PlaceholderFields } from "./PlaceholderFields.js"
 import { FieldQualifier } from "./FieldQualifier.js"
 import { AccountEvaluationFields } from "./AccountEvaluationFields.js"
+import { ReportedBeings } from "../engine/interpretation/ReportedBeings.js"
 import type { UfoLanguage } from "./messages/index.js"
 import type { SightingEditorMessages } from "./messages/SightingEditorMessages.js"
 import { SummaryDescription } from "./SummaryDescription.js"
@@ -8682,6 +8683,9 @@ export class SightingEditorElement extends HTMLElement {
    */
   readings: { id: string, label: string, interpretation: InterpretationJson }[] = []
 
+  /** The witness's own reading, when the case holds it apart from this recording: what the evaluation methods read with it. */
+  witnessReading?: InterpretationJson
+
   /** Keeps or removes a variant of the account: a change of the author's, which goes into the history. */
   private editVariants(change: (variants: InterpretationJson[]) => InterpretationJson[]): void {
     this.touch()
@@ -9635,7 +9639,7 @@ export class SightingEditorElement extends HTMLElement {
    */
   private async runAssessments(): Promise<void> {
     const token = ++this.assessmentToken
-    const reading = await new SightingAssessments(this.messages).read(this.ufoElement.sighting)
+    const reading = await new SightingAssessments(this.messages).read(ReportedBeings.withWitnessReading(this.ufoElement.sighting, this.witnessReading))
     // Nothing to draw into once the editor has left the page (or the page itself is gone, as it is when
     // a test file ends while a reading is still under way).
     if (token !== this.assessmentToken || !this.isConnected) return

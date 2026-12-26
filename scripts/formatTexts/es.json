@@ -819,5 +819,10 @@
  "Author's reconstruction for the date stated, independent of the survey and publication dates.": "Reconstrucción del autor para la fecha indicada, independiente de las fechas del levantamiento y de publicación.",
  "Local exclusions, independent of the survey annex.": "Exclusiones locales independientes del anexo del levantamiento.",
  "Standalone survey for recordings whose photograph remains live.": "Levantamiento independiente para las observaciones cuya fotografía se obtiene bajo demanda.",
- "Date used to choose the survey.": "Fecha utilizada para elegir el levantamiento."
+ "Date used to choose the survey.": "Fecha utilizada para elegir el levantamiento.",
+ "The marks reported on the place after the phenomenon, whether or not they were explained since.": "Las huellas constatadas en el lugar después del fenómeno, se hayan explicado o no desde entonces.",
+ "What it is known by in the recording.": "Aquello por lo que se la conoce en la grabación.",
+ "What kind of mark it is.": "De qué tipo de huella se trata.",
+ "What was found, as its source describes it.": "Lo que se encontró, tal como lo describe su fuente.",
+ "Whether it is a being the witness reports, and not a thing: what the evaluation methods count as occupants (see ReportedBeings).": "Si es un ser que el testigo refiere, y no una cosa: lo que los métodos de evaluación cuentan como ocupantes (véase ReportedBeings)."
 }
