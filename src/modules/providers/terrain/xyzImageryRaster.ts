@@ -16,6 +16,13 @@ const TILE_SIZE_PX = 256
  */
 const MAX_GRID_SIZE = 5
 
+export interface ImageryRasterOptions {
+  /** The deepest zoom the service has tiles at, where that is short of what the pixels asked for would take. */
+  maxZoom?: number
+  /** Whether the survey has holes and an edge: a tile it does not have (404) is then left empty, unless it has none of them. */
+  gaps?: boolean
+}
+
 /** Shared by ImageryProvider implementations that fetch a Z/Y/X (or Z/X/Y) tile grid of ordinary
  * images (as opposed to AwsTerrariumElevationProvider's numeric PNG decode) and stitch/resize them
  * into one canvas — currently EsriWorldImageryProvider and EoxSentinel2ImageryProvider.
@@ -29,7 +36,8 @@ export async function fetchImageryRaster(
   bounds: GeoBounds,
   resolution: { width: number; height: number },
   buildUrl: (tile: TileCoord) => string,
-  fetchImpl: typeof fetch
+  fetchImpl: typeof fetch,
+  options: ImageryRasterOptions = {}
 ): Promise<ImageryTexture> {
   const centerLat = (bounds.south + bounds.north) / 2
   const centerLng = (bounds.west + bounds.east) / 2
@@ -45,7 +53,7 @@ export async function fetchImageryRaster(
   // its edge, in the worst case, leaving exactly one whole tile of margin on that side. So half the
   // grid, in whole tiles, must reach half the span. Past MAX_GRID_SIZE the zoom steps back instead:
   // a coarser photograph is a disappointment, and fifty fetches to a free service is a rudeness.
-  const { zoom, gridSize } = imageryTilePlan(centerLat, spanM, Math.max(resolution.width, resolution.height))
+  const { zoom, gridSize } = imageryTilePlan(centerLat, spanM, Math.max(resolution.width, resolution.height), options.maxZoom)
   const { tiles, bounds: gridBounds } = tileGridAround(centerLng, centerLat, zoom, gridSize)
 
   const rasterSize = gridSize * TILE_SIZE_PX
@@ -56,15 +64,19 @@ export async function fetchImageryRaster(
   if (!rasterCtx) throw new Error("2D canvas context unavailable")
 
   const originTile = tiles[0]
+  let drawn = 0
   await Promise.all(
     tiles.map(async tile => {
       const url = buildUrl(tile)
       const response = await fetchImpl(url)
+      if (options.gaps && response.status === 404) return
       if (!response.ok) throw new Error(`Imagery tile fetch failed (${response.status}): ${url}`)
       const bitmap = await createImageBitmap(await response.blob())
       rasterCtx.drawImage(bitmap, (tile.x - originTile.x) * TILE_SIZE_PX, (tile.y - originTile.y) * TILE_SIZE_PX)
+      drawn++
     })
   )
+  if (drawn === 0) throw new Error("No imagery tile here")
 
   // The asked-for size is a CEILING, not an order: enlarging the raster to meet it would spend
   // memory on texels carrying nothing the tiles held, and the caller's own reason for naming a size
@@ -87,8 +99,8 @@ export async function fetchImageryRaster(
  * `latDeg`, wanted at no more than `maxPixels` on a side. See fetchImageryRaster for the reasoning;
  * separated out so the decision can be checked without a canvas or a network.
  */
-export function imageryTilePlan(latDeg: number, spanM: number, maxPixels: number): { zoom: number; gridSize: number; mPerPixel: number } {
-  let zoom = chooseZoomForPixelSize(latDeg, spanM / Math.max(1, maxPixels))
+export function imageryTilePlan(latDeg: number, spanM: number, maxPixels: number, maxZoom = Infinity): { zoom: number; gridSize: number; mPerPixel: number } {
+  let zoom = Math.min(maxZoom, chooseZoomForPixelSize(latDeg, spanM / Math.max(1, maxPixels)))
   let gridSize = gridSizeFor(latDeg, zoom, spanM)
   while (gridSize > MAX_GRID_SIZE && zoom > 0) {
     zoom--

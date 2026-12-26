@@ -56,6 +56,8 @@ export const ufoMessages_fr: UfoMessages = {
   zoomMapIn: "Zoomer",
   zoomMapOut: "Dézoomer",
   fitMap: "Revenir au trajet entier",
+  mapBackdrop: "Photographie aérienne du fond de carte",
+  mapBackdropToday: "Aujourd'hui",
   placeObserverHere: "Placer le témoin ici",
   showReferences: "Voir les photos des lieux",
   hideReferences: "Masquer les photos des lieux",

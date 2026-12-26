@@ -18,6 +18,8 @@ export const html = `
         <button id="map-zoom-out" type="button">−</button>
         <button id="map-fit" type="button" hidden>⤢</button>
       </div>
+      <!-- Photographs of the same ground at other times, where there are any (see MapBackdrop). -->
+      <select id="map-backdrop" class="map-backdrop" hidden></select>
     </div>
   </div>
   <div id="tooltip" class="tooltip" hidden></div>
@@ -1130,15 +1132,37 @@ canvas[data-cursor="rotate"] {
   line-height: 1;
   cursor: pointer;
 }
-.map-zoom button[hidden] {
+.map-zoom button[hidden],
+.map-backdrop[hidden] {
   display: none;
 }
+/* Between the zoom buttons and the north arrow. */
+.map-backdrop {
+  position: absolute;
+  top: 4px;
+  left: calc(4px + 1.8em);
+  max-width: calc(100% - 5em);
+  height: 1.7em;
+  padding: 0 0.2em;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font: inherit;
+  font-size: 0.75em;
+  cursor: pointer;
+}
+.map-backdrop option {
+  background: #222;
+  color: #fff;
+}
 @media (hover: hover) {
-  .map-zoom {
+  .map-zoom,
+  .map-backdrop {
     opacity: 0;
   }
-  .observer-map-panel:hover .map-zoom,
-  .observer-map-panel:has(:focus-visible) .map-zoom {
+  .observer-map-panel:hover :is(.map-zoom, .map-backdrop),
+  .observer-map-panel:has(:focus-visible) :is(.map-zoom, .map-backdrop) {
     opacity: 1;
   }
 }

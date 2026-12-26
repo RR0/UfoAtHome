@@ -1922,6 +1922,40 @@ describe("the observer's own map", () => {
     document.body.innerHTML = ""
   })
 
+  it("offers the photographs of other times this ground has, says which is shown, and goes back to today's", async () => {
+    const element = await mountWithMap(movingObserver())
+    const select = element.shadowRoot!.getElementById("map-backdrop") as HTMLSelectElement
+    expect(select.hidden).toBe(true)
+    const asked: string[] = []
+    const backdrop = (period: string, covered: boolean) => ({
+      period,
+      covers: async () => covered,
+      imagery: {
+        attribution: `${period} survey`,
+        getImageryTexture: async (bounds: object) => {
+          asked.push(period)
+          return { source: document.createElement("canvas"), width: 1, height: 1, bounds: bounds as never }
+        }
+      }
+    })
+    element.creditShownExternally = true
+    element.observerMapBackdrops = [backdrop("1965-1980", false), backdrop("1950-1965", true)]
+    await vi.waitFor(() => expect(select.hidden).toBe(false))
+    expect([...select.options].map(option => option.value)).toEqual(["", "1950-1965"])
+    expect(asked).toEqual([])
+
+    const footer = () => (element as unknown as { observerMapFooterLine?: string }).observerMapFooterLine
+    select.value = "1950-1965"
+    select.dispatchEvent(new Event("input"))
+    await vi.waitFor(() => expect(asked).toEqual(["1950-1965"]))
+    expect(footer()).toBe("1950-1965 survey")
+
+    // Another recording starts from today's photograph again.
+    element.sightingData = movingObserver() as never
+    expect(select.value).toBe("")
+    expect(footer()).not.toBe("1950-1965 survey")
+  })
+
   it("offers the button to every recording that states a place, asked for or not", async () => {
     // The button depends on the RECORDING, the open state on the page — two different questions.
     // A reader wanting to know where this happened is not something a page can predict, so the

@@ -1,3 +1,4 @@
+import { IgnHistoricalImagery } from "../modules/providers/terrain/IgnHistoricalImagery.js"
 import { TouchHold } from "./TouchHold.js"
 import { PointMenu } from "./PointMenu.js"
 import { QuantityElement } from "./QuantityElement.js"
@@ -1480,6 +1481,7 @@ export class SightingEditorElement extends HTMLElement {
     this.sceneElement.accountInTheRound = false
     this.sceneElement.editing = true
     this.ufoElement = this.sceneElement.ufoElement
+    this.ufoElement.observerMapBackdrops = IgnHistoricalImagery.all()
     // What is drawn here is stored in the instrument's own frame: never widened to the screen (see UfoElement.fillsScreen).
     this.ufoElement.fillsScreen = false
     // A shape is lined up on the scene under the pointer: the scene holds still — see Stance.

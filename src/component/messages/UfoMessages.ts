@@ -89,6 +89,9 @@ export interface UfoMessages {
   zoomMapIn: string
   zoomMapOut: string
   fitMap: string
+  /** The choice of the photograph the map is laid over, and its first entry; the others are spans of years (see MapBackdrop). */
+  mapBackdrop: string
+  mapBackdropToday: string
   /** What hovering bare ground says when a click there moves the observer — the editor's map only. */
   placeObserverHere: string
   /** The account's own named moments (see Milestone) — the marks on the bar, the caption, and the

@@ -57,6 +57,8 @@ export const ufoMessages_en: UfoMessages = {
   zoomMapIn: "Zoom in",
   zoomMapOut: "Zoom out",
   fitMap: "Back to the whole path",
+  mapBackdrop: "Aerial photograph under the map",
+  mapBackdropToday: "Today",
   placeObserverHere: "Put the witness here",
   showReferences: "Show the pictures of the place",
   hideReferences: "Hide the pictures of the place",
