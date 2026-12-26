@@ -63,10 +63,10 @@ export const html = `
 <!-- What Alt does while the view is turned by a drag (see SightingEditorElement.showViewDragHint). -->
 <p id="view-drag-hint" class="view-drag-hint" role="status" hidden></p>
 <div class="toolbar playback-row">
-  <button id="play-pause" type="button" class="icon-btn" data-icon="▶">${Icons.PLAY}</button>
+  <button id="play-pause" aria-keyshortcuts="K Space" type="button" class="icon-btn" data-icon="▶">${Icons.PLAY}</button>
   <!-- The sound: the player's own button is hidden here with its controls (see SightingEditorElement.syncSoundControls), and stands where the player has it: between play and the time. -->
   <div class="editor-volume">
-    <button id="editor-mute" type="button" class="icon-btn" aria-pressed="false"></button>
+    <button id="editor-mute" aria-keyshortcuts="M" type="button" class="icon-btn" aria-pressed="false"></button>
     <input id="editor-volume" type="range" min="0" max="1" step="0.05" value="1"/>
   </div>
   <span id="time-start" class="time-label">0:00</span>

@@ -451,26 +451,26 @@ describe("UfoElement", () => {
     const element = await mount()
     element.sightingData = twoKeyframeSighting() // needs a real duration — see "disables Play..." below
     const button = element.shadowRoot!.getElementById("play-pause") as HTMLButtonElement
-    expect(button.title).toBe("Play")
+    expect(button.title).toBe("Play (K)")
 
     button.click()
-    expect(button.title).toBe("Pause")
+    expect(button.title).toBe("Pause (K)")
 
     button.click()
-    expect(button.title).toBe("Play")
+    expect(button.title).toBe("Play (K)")
   })
 
   it("clicking the canvas also toggles play/pause", async () => {
     const element = await mount()
     element.sightingData = twoKeyframeSighting()
     const button = element.shadowRoot!.getElementById("play-pause") as HTMLButtonElement
-    expect(button.title).toBe("Play")
+    expect(button.title).toBe("Play (K)")
 
     element.canvasElement.click()
-    expect(button.title).toBe("Pause")
+    expect(button.title).toBe("Pause (K)")
 
     element.canvasElement.click()
-    expect(button.title).toBe("Play")
+    expect(button.title).toBe("Play (K)")
   })
 
   it("disables Play (button and canvas click) when the observation has zero duration — nothing to play", async () => {
@@ -490,10 +490,10 @@ describe("UfoElement", () => {
     element.sightingData = twoKeyframeSighting() // a real duration — otherwise Play is disabled regardless, see above
     element.enableClickToPlay = false
     const button = element.shadowRoot!.getElementById("play-pause") as HTMLButtonElement
-    expect(button.title).toBe("Play")
+    expect(button.title).toBe("Play (K)")
 
     element.canvasElement.click()
-    expect(button.title).toBe("Play")
+    expect(button.title).toBe("Play (K)")
   })
 
   it("loads French labels when navigator.languages prefers fr, with no language picker", async () => {
@@ -503,7 +503,7 @@ describe("UfoElement", () => {
     const button = element.shadowRoot!.getElementById("play-pause") as HTMLButtonElement
     // The dynamic import() of the fr messages module resolves over more than one tick under
     // Vitest's transform pipeline — poll rather than assume a single setTimeout(0) is enough.
-    await waitFor(() => button.title === "Lecture")
+    await waitFor(() => button.title === "Lecture (K)")
     spy.mockRestore()
   })
 
@@ -513,7 +513,7 @@ describe("UfoElement", () => {
     element.sightingData = twoKeyframeSighting()
     await new Promise(resolve => setTimeout(resolve, 20)) // no fr/en module load is triggered; just let any microtasks settle
     const button = element.shadowRoot!.getElementById("play-pause") as HTMLButtonElement
-    expect(button.title).toBe("Play")
+    expect(button.title).toBe("Play (K)")
     spy.mockRestore()
   })
 
@@ -524,7 +524,7 @@ describe("UfoElement", () => {
     expect(button.getAttribute("aria-label")).toBe("No sighting duration")
 
     element.sightingData = twoKeyframeSighting()
-    expect(button.title).toBe("Play")
+    expect(button.title).toBe("Play (K)")
   })
 
   it("the toolbar shows only under the pointer, playing or paused", async () => {
@@ -648,7 +648,7 @@ describe("UfoElement", () => {
     // height did not stop it taking 1541 px inside a 601 px viewport.
     expect(target.style.aspectRatio).toBe("auto")
     expect(document.body.style.overflow).toBe("hidden")
-    expect(button.title).toBe("Exit fullscreen")
+    expect(button.title).toBe("Exit fullscreen (F)")
   })
 
   describe("a finger on the fullscreen button", () => {
@@ -798,7 +798,7 @@ describe("UfoElement", () => {
         button.click()
         await Promise.resolve()
         expect(element.canvasElement.width).toBe(853)
-        expect(button.title).toBe("Exit fullscreen")
+        expect(button.title).toBe("Exit fullscreen (F)")
       } finally {
         delete (root as { fullscreenElement?: Element }).fullscreenElement
         Object.defineProperty(document, "fullscreenElement", { value: null, writable: true, configurable: true })
@@ -907,7 +907,7 @@ describe("UfoElement", () => {
 
     expect(target.getAttribute("style")).toBe("outline: 1px solid red")
     expect(document.body.style.overflow).toBe("")
-    expect(button.title).toBe("Fullscreen")
+    expect(button.title).toBe("Fullscreen (F)")
   })
 
   it("leaves the CSS stand-in on Escape, the way real fullscreen does", async () => {
@@ -958,7 +958,7 @@ describe("UfoElement", () => {
   it("fullscreenchange updates the button's title between Fullscreen and Exit fullscreen", async () => {
     const element = await mount()
     const button = element.shadowRoot!.getElementById("fullscreen") as HTMLButtonElement
-    expect(button.title).toBe("Fullscreen")
+    expect(button.title).toBe("Fullscreen (F)")
 
     // As a browser has it: the stage's own shadow root names the stage, the document only its host.
     const root = element.shadowRoot!
@@ -967,12 +967,12 @@ describe("UfoElement", () => {
     const spy = vi.spyOn(document, "fullscreenElement", "get").mockReturnValue(element)
     try {
       document.dispatchEvent(new Event("fullscreenchange"))
-      expect(button.title).toBe("Exit fullscreen")
+      expect(button.title).toBe("Exit fullscreen (F)")
 
       current = null
       spy.mockReturnValue(null)
       document.dispatchEvent(new Event("fullscreenchange"))
-      expect(button.title).toBe("Fullscreen")
+      expect(button.title).toBe("Fullscreen (F)")
     } finally {
       spy.mockRestore()
       delete (root as { fullscreenElement?: Element }).fullscreenElement
@@ -2162,6 +2162,37 @@ describe("the account's named moments", () => {
     expect(toggles).toBe(1)
     seek.dispatchEvent(new KeyboardEvent("keydown", { key: "f", ctrlKey: true, bubbles: true, composed: true }))
     expect(toggles).toBe(1)
+  })
+
+  it("keeps playback shortcuts in the focused player and lets buttons handle Space", async () => {
+    const element = await mount()
+    const other = await mount()
+    element.ambientSound = () => true
+    element.sightingData = withMilestones() as never
+    other.sightingData = withMilestones() as never
+    const canvas = element.canvasElement
+    const press = (target: Element, key: string, options: KeyboardEventInit = {}) =>
+      target.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, composed: true, cancelable: true, ...options }))
+    canvas.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true }))
+    expect(element.shadowRoot!.activeElement).toBe(canvas)
+    expect(press(canvas, " ")).toBe(false)
+    expect(element.playbackState).toBe("playing")
+    expect(other.playbackState).toBe("stopped")
+    const mute = element.shadowRoot!.getElementById("mute")!
+    expect(press(mute, " ")).toBe(true)
+    press(canvas, "k", { repeat: true })
+    press(canvas, "k", { isComposing: true })
+    press(canvas, "k", { metaKey: true })
+    press(document.body, "k")
+    expect(element.playbackState).toBe("playing")
+    press(mute, "K")
+    expect(element.playbackState).toBe("paused")
+    const muted = element.muted
+    press(canvas, "m")
+    expect(element.muted).toBe(!muted)
+    press(element.shadowRoot!.getElementById("seek")!, " ")
+    expect(element.playbackState).toBe("playing")
+    element.pause()
   })
 
   it("follows a finger dragged along the bar, which the zero-wide thumb cannot be grabbed by", async () => {

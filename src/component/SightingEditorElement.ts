@@ -1396,13 +1396,12 @@ export class SightingEditorElement extends HTMLElement {
       // The File group's text editor is a contenteditable, not one of those: its arrows and Delete are the text's.
       if (target instanceof HTMLElement && (target.isContentEditable || target.closest(".cm-editor"))) return
       if (ARROW_KEYS.has(event.key)) {
-        // Only what is selected on the canvas moves; with nothing selected and the scene itself in focus (a press on it focuses the editor:
-        // see the constructor), the arrows walk the observer.
+        // With nothing selected, the arrows walk the observer only when the scene itself has focus.
         const moved = this.arrowKeyTarget()
         if (moved === "shapes") this.moveOrResizeSelectedShapes(event)
         else if (moved === "decor") this.moveSelectedDecor(event)
         else if (moved === "body") this.moveSelectedBody(event)
-        else if (moved === "observer" && target === this) this.walkOrTurn(event)
+        else if (moved === "observer" && (target === this || target === this.ufoElement.canvasElement)) this.walkOrTurn(event)
       } else {
         // deleteShape() and deleteDecor() are the single entry points every deletion path
         // (this key, the toolbar button, the context menu) funnels through. What the key deletes is what is selected on the canvas: the
@@ -2204,11 +2203,6 @@ export class SightingEditorElement extends HTMLElement {
     this.labelMilestoneNote = this.shadow.getElementById("label-milestone-note")!
 
     this.ufoElement.canvasElement.addEventListener("pointerdown", event => {
-      // Touching the canvas is working in the editor, so the editor takes the focus — which is what
-      // its own keydown listener needs to see anything at all, the canvas itself taking none. Also
-      // the right thing on its own terms: it takes focus away from whatever field the author was
-      // typing in, exactly as clicking anything else would.
-      this.focus({ preventScroll: true })
       // The right button opens the menu of what is under it (see onContextMenu): it neither drags nor clicks, and a selection it presses on stays.
       if (event.button === 0) this.onPointerDown(event)
     })
@@ -2258,6 +2252,7 @@ export class SightingEditorElement extends HTMLElement {
     // mute and volume, as the player holds them, and told back whenever they change (see syncSoundControls).
     const mute = this.shadow.getElementById("editor-mute") as HTMLButtonElement
     const volume = this.shadow.getElementById("editor-volume") as HTMLInputElement
+    this.ufoElement.bindPlaybackKeys(this, this.playPauseButton, mute, () => this.isRecording)
     mute.addEventListener("click", () => {
       this.sceneElement.resumeWeatherAudio()
       this.ufoElement.toggleMuted()
@@ -2760,13 +2755,7 @@ export class SightingEditorElement extends HTMLElement {
   }
 
   connectedCallback(): void {
-    // Focusable so that it can BE the thing focus is inside — the canvas takes no focus of its own,
-    // so without this, clicking a shape and pressing Delete would send the key to <body> and never
-    // reach the keydown listener, which is scoped to this element. -1 rather than 0: not a tab stop
-    // of the surrounding page, since every control that deserves one is already inside.
-    //
-    // Here and not in the constructor: a custom element may not touch its own attributes before it
-    // is connected, and `tabIndex` is an attribute. Respects one already set by the page.
+    // The host can also receive focus programmatically, without adding a tab stop.
     if (!this.hasAttribute("tabindex")) this.tabIndex = -1
     // The constructor could only read the browser's list if this editor was created before being put
     // anywhere; the page it now stands in may declare a language (see HostLocale).
@@ -7487,7 +7476,7 @@ export class SightingEditorElement extends HTMLElement {
     volume.hidden = !audible
     mute.innerHTML = muted ? PlayerIcons.MUTED : PlayerIcons.VOLUME
     const label = !audible ? this.messages.noSound : this.ufoElement.muted ? this.messages.unmute : this.messages.mute
-    mute.title = label ?? ""
+    mute.title = audible && label ? `${label} (M)` : label ?? ""
     mute.setAttribute("aria-label", label ?? "")
     mute.setAttribute("aria-pressed", String(muted))
     volume.title = this.messages.volume ?? ""
@@ -7504,7 +7493,7 @@ export class SightingEditorElement extends HTMLElement {
     Icons.show(this.playPauseButton, isPlaying ? "⏸" : "▶")
     this.playPauseButton.disabled = !hasDuration
     const label = !hasDuration ? this.messages.noDuration : isPlaying ? this.messages.pause : this.messages.play
-    this.playPauseButton.title = label
+    this.playPauseButton.title = hasDuration && label ? `${label} (K)` : label
     this.playPauseButton.setAttribute("aria-label", label)
     this.seekInput.max = String(this.ufoElement.seekableDuration)
     // Skips the field while it's focused — same "don't fight active input" reasoning as

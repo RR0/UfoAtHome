@@ -1546,6 +1546,7 @@ export class SceneElement extends HTMLElement {
     // Otherwise the nested <rr0-ufo>'s own fullscreen button would fullscreen just its own stage
     // (its transparent overlay canvas + toolbar), hiding the 3D backdrop — a sibling outside it.
     this.ufoElement.fullscreenTarget = this.stageElement
+    this.ufoElement.bindPlaybackKeys(this)
     // The overlay widened to the screen, or narrowed back: the sky follows (see applyFrameFormat).
     this.ufoElement.addEventListener(UfoElement.FRAME_FORMAT_EVENT, () => this.applyFrameFormat())
     // There is a scene around the phenomenon to look round, from the witness's place (see PlayerInspection).
