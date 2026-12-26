@@ -636,11 +636,14 @@ export class AtmosphereTables {
     return { key: this.mediumKey, uniforms: this.skyViewMaterial.uniforms }
   }
 
-  drawPath(material: RawShaderMaterial, target: WebGLRenderTarget): void {
+  drawPath(material: RawShaderMaterial, target: WebGLRenderTarget, accumulate = false): void {
+    const autoClear = this.renderer.autoClear
     const previous = this.renderer.getRenderTarget(), face = this.renderer.getActiveCubeFace(), level = this.renderer.getActiveMipmapLevel()
     try {
+      if (accumulate) this.renderer.autoClear = false
       this.draw(material, target)
     } finally {
+      this.renderer.autoClear = autoClear
       this.renderer.setRenderTarget(previous, face, level)
     }
   }

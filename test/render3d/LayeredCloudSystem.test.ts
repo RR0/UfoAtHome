@@ -52,7 +52,7 @@ describe("LayeredCloudSystem sunlit gaps", () => {
   it("carries a gap with the deck, including the direct beam used to light the ground", () => {
     const clouds = new LayeredCloudSystem(new Group(), 700, "volume")
     clouds.update({ ...DEFAULT_WEATHER, cloudLayers: [layer] }, 0)
-    expect(clouds.shaftDeck?.material.uniforms).toBe(clouds.shadowLayers[0])
+    expect(clouds.solarLayers[0].material.uniforms).toBe(clouds.shadowLayers[0])
     const up = new Vector3(0, 1, 0), west = new Vector3(-850, 1800, 0).normalize()
     clouds.setOffsets({ x: 0, z: 0 }, {})
     expect(clouds.transmissionAt(up)).toBe(1)
@@ -61,17 +61,17 @@ describe("LayeredCloudSystem sunlit gaps", () => {
     expect(clouds.transmissionAt(up)).toBe(0)
     expect(clouds.transmissionAt(west)).toBe(1)
     clouds.dispose()
-    expect(clouds.shaftDeck).toBeUndefined()
+    expect(clouds.solarLayers).toHaveLength(0)
   })
 
-  it("clears the openings and the air pass when the sheet no longer qualifies", () => {
+  it("clears explicit gaps but keeps automatic sunlight on every visible surface", () => {
     const clouds = new LayeredCloudSystem(new Group(), 700, "surface")
     clouds.update({ ...DEFAULT_WEATHER, cloudLayers: [layer] }, 0)
-    const sheet = clouds.shaftDeck!
+    const sheet = clouds.solarLayers[0]
     expect(sheet.material.uniforms.gapCount.value).toBe(1)
     for (const layers of [[layer, { ...layer, id: "other" }], [{ ...layer, lightShafts: false }], [{ ...layer, type: "cirrus" as const }]]) {
       clouds.update({ ...DEFAULT_WEATHER, cloudLayers: layers }, 0)
-      expect(clouds.shaftDeck).toBeUndefined()
+      expect(clouds.solarLayers).toHaveLength(layers.length)
       expect(sheet.material.uniforms.gapCount.value).toBe(0)
     }
     clouds.dispose()

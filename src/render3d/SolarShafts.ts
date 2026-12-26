@@ -1,10 +1,13 @@
 import { FloatType, RedFormat, HalfFloatType, LinearFilter, RepeatWrapping, WebGLRenderTarget,
-  GLSL3, RawShaderMaterial, Vector3, type ShaderMaterial, type IUniform } from "three"
+  GLSL3, RawShaderMaterial, Vector3, type IUniform } from "three"
 import { AtmosphereTables } from "./AtmosphereTables.js"
 import { openingKey, SURFACE_TRANSMISSION_GLSL, DECK_SHELL_RATIO, cloudFragment, type CloudUniforms } from "./CloudSystem.js"
 import { AerialPerspective } from "../engine/atmosphere/AerialPerspective.js"
 import { DiscTransmission } from "./DiscTransmission.js"
 import { ScatteredSky } from "./ScatteredSky.js"
+import { CLOUD_AIR_LENGTH_M, cloudPictureFragment, VolumetricCloudLayer } from "./VolumetricClouds.js"
+import { fieldVisibility, layerHeight, SolarField, type SolarLayer } from "./SolarField.js"
+import { AtmosphereProfile } from "../engine/atmosphere/AtmosphereProfile.js"
 
 const air = new AerialPerspective(1)
 const vertexShader = "in vec3 position; void main(){gl_Position=vec4(position.xy,0.,1.);}"
@@ -26,16 +29,17 @@ const fieldShader = (size: number) => `
     result = vec4(surfaceBeam(sinh(grid) * layerHeight / fieldScale, vec3(0.,1.,0.)));
   }`
 
-const prefixShader = (width: number, height: number, steps: number) => AtmosphereTables.COMMON + `
+const prefixShader = (width: number, height: number, steps: number, sheet: boolean) => AtmosphereTables.COMMON + `
   uniform vec4 uCieX[4], uCieY[4], uCieZ[4], uScotopic[4];
-  uniform vec3 rays[9];
   uniform float uObserverRadius, deckHeight;
-  uniform sampler2D field;
-  uniform vec2 shift;
   layout(location=0) out vec4 lost;
   layout(location=1) out vec4 prefix;
   layout(location=2) out vec4 through;
 
+  ${sheet ? `
+  uniform vec3 rays[9];
+  uniform sampler2D field;
+  uniform vec2 shift;
   // p relative to observer, c = squared cloud radius minus squared radial
   // distance at p (expanded to avoid cancellation). Each ray has its own hit.
   float visibility(vec3 p, float c) {
@@ -59,6 +63,7 @@ const prefixShader = (width: number, height: number, steps: number) => Atmospher
     return clamp(mean,0.,1.);
   }
 
+  ` : fieldVisibility}
   vec4 convert(vec4 a, int k) {
     return vec4(dot(a,uCieX[k]),dot(a,uCieY[k]),dot(a,uCieZ[k]),dot(a,uScotopic[k]));
   }
@@ -109,7 +114,7 @@ const prefixShader = (width: number, height: number, steps: number) => Atmospher
     // Same RGB approximation for materials as AerialVolume.
     vec3 tau=vec3(${air.rayleigh.join(",")})*column.x
       +vec3(${air.aerosol.join(",")})*(AEROSOL_HEIGHT*uAerosolExtinction[1].w*column.y);
-    through=vec4(exp(-tau),1.);
+    through=vec4(exp(-tau),exp(min(len/${CLOUD_AIR_LENGTH_M}.,10.)));
   }`
 
 const lookup = `
@@ -138,67 +143,95 @@ const foreground = `
 
 const size = 1024, width = 512, height = 128
 
-/** Direct solar scattering below one thin sheet. No per-frame readback.
- * Keep the field in cloud coordinates and the air integral in world directions. */
+/** Single solar scattering along the common clear path before the nearest
+ * cloud base. The angular integral is shared by the sky and all receivers. */
 export class SolarShafts {
-  private readonly field = new WebGLRenderTarget(size, size, { format: RedFormat, type: HalfFloatType, depthBuffer: false })
+  private readonly field?: WebGLRenderTarget
+  private readonly volume?: SolarField
   private readonly result = new WebGLRenderTarget(width, height, { count: 3, type: FloatType, minFilter: LinearFilter,
     magFilter: LinearFilter, wrapS: RepeatWrapping, depthBuffer: false })
   private readonly anchor = new Vector3()
-  private readonly map: RawShaderMaterial
+  private readonly map?: RawShaderMaterial
   private readonly pass: RawShaderMaterial
-  private readonly sheet: CloudUniforms
+  private readonly sheet?: CloudUniforms
   private readonly previous = new Vector3()
   private readonly rays = Array.from({ length: 9 }, () => new Vector3())
   private shape?: string
   private key?: string
 
-  constructor(private readonly sky: ScatteredSky, readonly deck: ShaderMaterial, private readonly source: DiscTransmission) {
-    this.sheet = deck.uniforms as CloudUniforms
-    this.map = shader({ ...this.sheet, fieldOffset: { value: this.anchor } }, fieldShader(size))
+  constructor(private readonly sky: ScatteredSky, private readonly layers: SolarLayer[], private readonly source: DiscTransmission) {
+    // The thin sheet has a cheaper exact translation cache, independent of the Sun.
+    const first = layers[0].layer
+    if (layers.length === 1 && !(first instanceof VolumetricCloudLayer)) {
+      this.sheet = first
+      this.field = new WebGLRenderTarget(size, size, { format: RedFormat, type: HalfFloatType, depthBuffer: false })
+      this.map = shader({ ...first, fieldOffset: { value: this.anchor } }, fieldShader(size))
+    } else {
+      this.volume = new SolarField(layers, source, sky.tables)
+    }
     this.pass = shader({ ...sky.tables.pathInputs.uniforms, rays: { value: source.directions },
-      deckHeight: { value: 0 }, field: { value: this.field.texture }, shift: { value: [0, 0] } }, prefixShader(width, height, 48))
+      deckHeight: { value: 0 }, field: { value: (this.field ?? this.volume!.target).texture },
+      span: this.volume?.span ?? { value: 0 }, shift: { value: [0, 0] } }, prefixShader(width, height, 48, !!this.sheet))
     sky.material.uniforms.uLost = { value: this.result.textures[0] }
-    Object.assign(deck.uniforms, sky.material.uniforms, {
-      uPrefix: { value: this.result.textures[1] }, uThrough: { value: this.result.textures[2] }
-    })
     sky.material.fragmentShader = ScatteredSky.fragment(lookup)
-    deck.fragmentShader = cloudFragment(ScatteredSky.radianceShader() + lookup + foreground)
-    sky.material.needsUpdate = deck.needsUpdate = true
+    sky.material.needsUpdate = true
+    for (const { layer, material } of layers) {
+      Object.assign(material.uniforms, sky.material.uniforms, {
+        uPrefix: { value: this.result.textures[1] }, uThrough: { value: this.result.textures[2] }
+      })
+      const code = ScatteredSky.radianceShader() + lookup + foreground
+      material.fragmentShader = layer instanceof VolumetricCloudLayer ? cloudPictureFragment(code) : cloudFragment(code)
+      material.needsUpdate = true
+    }
   }
 
-  update(playing: boolean): void {
-    const u = this.sheet, offset = u.fieldOffset.value, h = u.layerHeight.value
-    const tables = this.sky.tables
+  matches(layers: SolarLayer[]): boolean {
+    return layers.length === this.layers.length && layers.every(({material},i) => material === this.layers[i].material)
+  }
+
+  private updateSheet(u: CloudUniforms, playing: boolean): boolean {
+    const offset = u.fieldOffset.value, h = u.layerHeight.value
     const shape = [h, u.fieldScale.value, u.fibrous.value, openingKey(u), u.coverage.value, u.opticalDensity.value].join(",")
-    const key = [shape, u.uBelowM.value, tables.pathInputs.key, this.pass.uniforms.uObserverRadius.value].join(",")
-    // Playback budget: 1/32 of the finest atlas cell and 50 microradians
-    // per solar ray. A stationary frame uses the precise new coordinates.
-    if (this.key === key && offset.distanceTo(this.previous) <= (playing ? h * 2 * extent / (32 * size) : 0)
-      && this.rays.every((ray, i) => ray.distanceTo(this.source.directions[i]) <= (playing ? .00005 : 0))) return
+    if (shape === this.shape && offset.distanceTo(this.previous) <= (playing ? h * 2 * extent / (32 * size) : 0)) return false
     if (shape !== this.shape || Math.max(Math.abs(this.anchor.x-offset.x), Math.abs(this.anchor.z-offset.z)) > h * 0.9) {
       this.anchor.copy(offset)
-      tables.drawPath(this.map, this.field)
+      this.sky.tables.drawPath(this.map!, this.field!)
       this.shape = shape
     }
     this.pass.uniforms.shift.value = [(offset.x - this.anchor.x) / h, (offset.z - this.anchor.z) / h]
-    this.pass.uniforms.deckHeight.value = -u.uBelowM.value
-    tables.drawPath(this.pass, this.result)
     this.previous.copy(offset)
+    return true
+  }
+
+  update(playing: boolean): void {
+    const tables = this.sky.tables
+    const height = Math.min(...this.layers.map(layerHeight))
+    const r = this.pass.uniforms.uObserverRadius.value, ground = AtmosphereProfile.GROUND_RADIUS_M
+    const key = [height, tables.pathInputs.key, r].join(",")
+    const sunChanged = this.rays.some((ray,i) => ray.distanceTo(this.source.directions[i]) > (playing ? .00005 : 0))
+    const reach = Math.sqrt((r-ground)*(r+ground)) + Math.sqrt((r+height-ground)*(r+height+ground))
+    const changed = this.sheet ? this.updateSheet(this.sheet, playing) : this.volume!.update(playing, height, reach, sunChanged)
+    if (!changed && !sunChanged && key === this.key) return
+    this.pass.uniforms.deckHeight.value = height
+    tables.drawPath(this.pass, this.result)
     this.rays.forEach((ray, i) => ray.copy(this.source.directions[i]))
     this.key = key
   }
 
   dispose(): void {
     const sky = this.sky.material
-    for (const name of [...Object.keys(sky.uniforms), "uPrefix", "uThrough"]) delete this.deck.uniforms[name]
+    for (const {layer, material} of this.layers) {
+      for (const name of [...Object.keys(sky.uniforms), "uPrefix", "uThrough"]) delete material.uniforms[name]
+      material.fragmentShader = layer instanceof VolumetricCloudLayer ? cloudPictureFragment() : cloudFragment()
+      material.needsUpdate = true
+    }
     delete sky.uniforms.uLost
     sky.fragmentShader = ScatteredSky.fragment()
-    this.deck.fragmentShader = cloudFragment()
-    sky.needsUpdate = this.deck.needsUpdate = true
-    this.map.dispose()
+    sky.needsUpdate = true
+    this.map?.dispose()
     this.pass.dispose()
-    this.field.dispose()
+    this.field?.dispose()
+    this.volume?.dispose()
     this.result.dispose()
   }
 }

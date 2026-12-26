@@ -10,6 +10,7 @@ import type { CloudUniforms } from "./CloudSystem.js"
 import { CLOUD_EARTH_RADIUS_M, cloudSeed, createCloudDetail, createCloudNoise, VolumetricCloudLayer } from "./VolumetricClouds.js"
 import type { CloudLight } from "./VolumetricClouds.js"
 import { RainbowEffect } from "./RainbowEffect.js"
+import type { SolarLayer } from "./SolarField.js"
 import type { IceHaloEffect } from "./IceHaloEffect.js"
 
 export type CloudRendering = "surface" | "volume"
@@ -18,8 +19,6 @@ type Deck = { layer: CloudLayer; parentId: string; instance?: CloudInstance; vol
 /** Owns a stable render object per layer. Timeline interpolation only changes uniforms. */
 export class LayeredCloudSystem {
   private readonly decks = new Map<string, Deck>()
-  /** Single opt-in sheet, shared by the sky and cloud-shadow passes. */
-  shaftDeck?: Mesh<SphereGeometry, ShaderMaterial>
   private noise?: ReturnType<typeof createCloudNoise>
   private detail?: ReturnType<typeof createCloudDetail>
   private halo?: IceHaloEffect
@@ -52,7 +51,6 @@ export class LayeredCloudSystem {
           density: instance.density, darkness: instance.darkness ?? layer.darkness,
           seed: instance.seed ?? cloudSeed(layer), instances: undefined } }))
     ]})
-    this.shaftDeck = undefined
     const only = layers.length === 1 ? layers[0].layer : undefined
     const sheet = only?.lightShafts && only.type !== "cirrus" ? only : undefined
     const wanted = new Set(layers.map(entry => entry.key))
@@ -98,7 +96,6 @@ export class LayeredCloudSystem {
         deck.volume.mesh.renderOrder = order
       }
       if (deck.surface && deck.uniforms) {
-        if (layer === sheet) this.shaftDeck = deck.surface
         deck.surface.renderOrder = order
         deck.surface.scale.y = layer.baseM < eyeM ? -1 : 1
         deck.surface.visible = layer.coverage > 0 && layer.density > 0
@@ -269,14 +266,19 @@ export class LayeredCloudSystem {
     return [...this.decks.values()].flatMap(deck => [deck.volume?.mesh, deck.surface].filter((mesh): mesh is NonNullable<typeof mesh> => mesh !== undefined))
   }
 
-  /** Each visible deck contributes once, including separate local masses. */
-  get shadowLayers(): (VolumetricCloudLayer | CloudUniforms)[] {
-    const layers: (VolumetricCloudLayer | CloudUniforms)[] = []
-    for (const deck of this.decks.values()) {
-      if (deck.volume?.mesh.visible) layers.push(deck.volume)
-      else if (deck.surface?.visible && deck.uniforms) layers.push(deck.uniforms)
+  /** Keep each receiver paired with its actual extinction field, including
+   * individually placed clouds. The thin-sheet option only selects geometry. */
+  get solarLayers(): SolarLayer[] {
+    const layers: SolarLayer[] = []
+    for (const { volume, surface, uniforms } of this.decks.values()) {
+      if (volume?.mesh.visible) layers.push({ layer: volume, material: volume.mesh.material })
+      else if (surface?.visible && uniforms) layers.push({ layer: uniforms, material: surface.material })
     }
     return layers
+  }
+
+  get shadowLayers(): (VolumetricCloudLayer | CloudUniforms)[] {
+    return this.solarLayers.map(({ layer }) => layer)
   }
 
   get volumes(): VolumetricCloudLayer[] {
@@ -326,7 +328,6 @@ export class LayeredCloudSystem {
     this.halo = undefined
     for (const deck of this.decks.values()) this.disposeDeck(deck)
     this.decks.clear()
-    this.shaftDeck = undefined
     this.noise?.dispose()
     this.detail?.dispose()
   }

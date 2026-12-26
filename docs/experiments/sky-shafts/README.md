@@ -1,12 +1,53 @@
-# Rayons crépusculaires sous une couche mince
+# Rayons crépusculaires sous les nuages
 
 [Comparer les trois rendus dans le navigateur](comparer.html) · [Prototype WebGL](../../../scripts/perf/sky-shafts/shafts.js) · [Mesures](summary.json)
+
+## Calcul automatique dans le lecteur et l’éditeur
+
+[SceneRenderer](../../../src/render3d/SceneRenderer.ts) recherche les couches visibles au-dessus de l’observateur, y compris celles déduites de l’ancienne météo. Les nuages volumétriques gardent leur géométrie, leur évolution, leur densité et leurs masses individuelles. Le cas d’une seule surface dispose toujours de sa carte de transmission translatable. Le paramètre historique `lightShafts: true` sélectionne encore la géométrie mince d’une couche d’eau isolée. Aucun paramètre ni aucune trouée explicite ne sont nécessaires pour activer le calcul.
+
+### Trajet et échantillonnage
+
+[Les directions du disque solaire](../../../src/render3d/DiscTransmission.ts) déterminent neuf directions sur le disque. Pour chacune, [SolarField](../../../src/render3d/SolarField.ts) projette les points de l’air sur un plan perpendiculaire au rayon. Sous toutes les bases, les points d’une même droite ont le même trajet solaire dans les nuages. On intersecte les sphères de base et de sommet et on intègre l’extinction du volume avec les mêmes 48 échantillons que pour le disque. Les neuf cartes de 161 × 161 points emploient des coordonnées en sinus hyperbolique pour privilégier la proximité de l’œil tout en atteignant l’horizon. Les transmissions de toutes les couches se multiplient **direction par direction**, avant la moyenne sur le disque.
+
+[SolarShafts](../../../src/render3d/SolarShafts.ts) intègre ensuite 48 intervalles dans l’air, dans 512 × 128 directions, avec les 15 longueurs d’onde et la diffusion multiple du ciel. Seule la composante solaire de diffusion simple est amputée de sa part occultée. La composition des volumes retire d’abord l’atténuation approchée sur le trajet commun afin de ne pas y compter deux fois la brume. La carte d’ombres du sol conserve sa projection locale et sa résolution. Les calculs de production restent sur le GPU.
+
+L’intégration des rayons s’arrête à la **base la plus basse**. Les intervalles entre couches, l’intérieur des volumes et l’air devant les objets opaques du relief ne font pas l’objet de cette correction. Le calcul demande un observateur sous la couche, le disque solaire entièrement levé et le ciel spectral WebGL avec filtrage linéaire des textures flottantes. Il ne fonctionne pas de nuit, pendant les éclipses ou lorsque l’observateur se trouve dans la tranche d’altitude d’un volume visible. Une trouée peut laisser voir le Soleil sans créer de contraste perceptible dans l’air.
+
+### Contrôle numérique
+
+Dans Chrome à 2 s, [checkNative](../../../scripts/perf/sky-shafts/quality.js) compare l’ombre atmosphérique à une intégration directe indépendante des cartes, sur 59 × 15 directions intermédiaires et 96 intervalles pour les volumes, 113 × 29 et 384 intervalles pour la surface. Chaque rayon de référence repart du point de diffusion. La marche à travers le nuage lui-même conserve le modèle d’extinction du moteur. L’écart L2 est la norme de la différence divisée par celle de la lumière du trajet clair. Le maximum est calculé point par point et par composante. Ce contrôle mesure la discrétisation du modèle.
+
+| Scène | Écart L2 | Maximum | Variation L2 de la référence quand on double les intervalles |
+|---|---:|---:|---:|
+| Cumulus avec masse individuelle (`sky-test-clouds`) | 0,26 % | 1,58 % | 0,20 % |
+| Deux couches (`observer-maffliers`) | 0,27 % | 0,61 % | 0,004 % |
+| Royan en volume, Soleil bas | 0,46 % | 3,63 % | 0,08 % |
+| Royan, couche mince de la démo | 0,78 % | 3,48 % | 0,016 % |
+
+Pour reproduire la variante volumétrique de Royan, retirer `lightShafts` de la démo et fixer la couverture de la couche à 0,52, sa base à 1 450 m, son épaisseur à 470 m, sa taille à 1 600 m et sa densité à 1. Le fichier du catalogue reste inchangé.
+
+En lecture, le champ volumétrique admet au plus 2 m de variation par coordonnée, réduits pour les couches basses et selon le pas central. Le calcul au sol admet 1/16 du pas central, soit 0,59 m. La comparaison porte sur le dernier calcul effectif. Un arrêt restitue les valeurs courantes. Sur les cumulus et Royan en volume, en avançant de 16, 34, 65, 108, 155 et 200 ms depuis 2 s, l’écart L2 supplémentaire par rapport à un recalcul immédiat reste inférieur à 0,06 % du trajet clair. L’écart quadratique moyen de transmission au sol reste inférieur à 0,0015 sur une échelle de 0 à 1, avec un écart local maximal de 0,0182. Ces échantillons ne constituent pas une borne générale.
+
+### Coût du calcul automatique
+
+Même poste, Chrome de test, même scène, même cadrage, même GPU et terrain chargé. Comparaison avec `c908d2fc`, sur 2,1 s à partir de la seconde 2, en ordre alterné ABBA. Les deux séries les plus variables, Maffliers et les halos, ont aussi été rejouées en ordre BAAB. Largeur de la cible de rendu de 1 500 pixels pour les cumulus et Maffliers, de 1 125 pour les autres, identique avant et après. Les colonnes de temps donnent les médianes des mesures par passage, avant puis après. Le nombre d’intervalles est cumulé sur tous les passages de chaque version.
+
+| Scène | Démarrage local (ms) | Intervalle médian (ms) | Intervalle au 95ᵉ centile (ms) | Intervalles mesurés |
+|---|---:|---:|---:|---:|
+| Cumulus avec masse individuelle | 1 067 → 1 156 | 9,05 → 9,45 | 20,70 → 21,20 | 346 → 337 |
+| Royan en volume | 1 134 → 1 106 | 8,30 → 8,30 | 18,35 → 18,25 | 448 → 457 |
+| Maffliers | 2 459 → 2 517 | 8,95 → 9,25 | 18,10 → 16,30 | 827 → 796 |
+| Halos et cirrus | 1 616 → 1 679 | 8,30 → 8,35 | 9,55 → 11,00 | 1 003 → 958 |
+| Royan en couche mince | 993 → 952 | 8,30 → 8,30 | 9,50 → 9,40 | 503 → 500 |
+
+Un intervalle dépasse 50 ms avant la généralisation, aucun après. La variation du nombre d’images sur ces courts extraits va de −4,5 % à +2 %. Le démarrage de la scène des halos a atteint 3 133 ms une fois, puis 1 629 à 1 729 ms lors des répétitions. La fréquence et le temps de calcul ne sont pas garantis sur un autre GPU ou avec des changements plus rapides de météo.
 
 ## Démo du catalogue
 
 [Rayons crépusculaires](../../../public/demo-data/sky-test-crepuscular-rays.json) se trouve dans « Ce que contient le ciel », à `/demos/sky/#crepuscular-rays`. À Royan le 29 octobre 2026 à 8 h 48 (UTC+1), le Soleil est à environ 10° de hauteur vers l’est-sud-est. Le vent de 8 m/s déplace une couche synthétique de stratocumulus à 2 250 m. Les variations de densité de cette couche suffisent à produire les faisceaux. La scène ne définit aucune ouverture dans `openings`. Le premier plan reste largement à l’ombre. Le relief et le décor sont ceux de la démo des halos.
 
-La démo active [SolarShafts](../../../src/render3d/SolarShafts.ts) par `lightShafts` sur une unique couche d’eau sans masses individuelles. Le ciel, le disque solaire et la carte des ombres au sol partagent le champ de transmission. La carte au sol garde sa projection locale et sa propre résolution. Les objets opaques masquent les rayons, sans correction de la diffusion dans l’air entre ces objets et la caméra. Le calcul du ciel suppose le disque solaire entièrement levé et l’observateur sous la couche. Il est désactivé pendant une éclipse, pour la Lune et sans les capacités WebGL nécessaires.
+La démo conserve `lightShafts: true` pour retrouver le même ciel en couche mince dans le lecteur et l’éditeur. Les scènes en volume bénéficient automatiquement du même calcul de diffusion sous les nuages.
 
 ### Mouvement du regard
 

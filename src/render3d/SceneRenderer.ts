@@ -7,6 +7,7 @@ import { RailwayCuttings, type PreparedCut } from "./RailwayCuttings.js"
 import { PlaybackQueue } from "./PlaybackQueue.js"
 import { OcclusionCandidates } from "./OcclusionCandidates.js"
 import { TreeInstances } from "./TreeInstances.js"
+import { layerHeight } from "./SolarField.js"
 import { SolarShafts } from "./SolarShafts.js"
 import { LayeredCloudSystem } from "./LayeredCloudSystem.js"
 import { FilmExposure } from "../engine/instrument/FilmExposure.js"
@@ -5755,24 +5756,35 @@ export class SceneRenderer {
   }
 
   private prepareSolarShafts(): void {
-    const sky = this.scatteredSky, deck = this.layeredClouds?.shaftDeck
-    if (!sky?.ready || !sky.tables.ready || !deck || !deck.visible || deck.material.uniforms.uBelowM.value >= 0
+    const sky = this.scatteredSky
+    const layers = this.layeredClouds?.solarLayers ?? []
+    if (!this.layeredClouds) {
+      if (this.cloudMaterial && this.cloudUniforms) layers.push({ layer: this.cloudUniforms, material: this.cloudMaterial })
+      if (this.cirrusMaterial && this.cirrusUniforms) layers.push({ layer: this.cirrusUniforms, material: this.cirrusMaterial })
+    }
+    const above = layers.filter(deck => layerHeight(deck) > 0)
+    // An observer embedded in a volume has no common clear path beneath
+    // the stack. Do not light that volume as if only a higher veil existed.
+    const inside = layers.some(({ layer }) => layer instanceof VolumetricCloudLayer
+      && layer.uniforms.baseM.value <= layer.uniforms.eyeM.value
+      && layer.uniforms.baseM.value + layer.uniforms.thicknessM.value > layer.uniforms.eyeM.value)
+    if (!sky?.ready || !sky.tables.ready || !above.length || inside
       || this.shadowSource !== this.solarTransmission || this.solarTransmission.directions.some(ray => ray.y <= 0)
       || this.lastAstronomy?.eclipse || !this.renderer.extensions.has("OES_texture_float_linear")) {
       this.shafts?.dispose()
       this.shafts = undefined
       return
     }
-    if (this.shafts?.deck !== deck.material) {
+    if (!this.shafts?.matches(above)) {
       this.shafts?.dispose()
-      this.shafts = new SolarShafts(sky, deck.material, this.solarTransmission)
+      this.shafts = new SolarShafts(sky, above, this.solarTransmission)
     }
     this.shafts.update(this.framesDriven)
   }
 
   /** Share one field between the main view, mirror and reflection probes. */
   private prepareCloudShadows(): void {
-    if (this.shafts || this.layeredClouds?.shaftDeck) this.prepareSolarShafts()
+    if (this.shafts || this.shadowSource === this.solarTransmission) this.prepareSolarShafts()
     if (!(this.scene.fog instanceof AerialFog)) return
     const light = this.scene.fog.color
     light.eye.copy(this.camera.position)
@@ -5797,7 +5809,7 @@ export class SceneRenderer {
       || this.renderer.extensions.has("EXT_color_buffer_half_float"))) return
     const { x, y, z } = source.directions[4]
     this.cloudShadows ??= new CloudShadows()
-    light.cloudMap = this.cloudShadows.draw(this.renderer, layers, source)
+    light.cloudMap = this.cloudShadows.draw(this.renderer, layers, source, this.framesDriven && !!this.shafts)
     light.eye.sub(this.cloudShadows.shift)
     light.clearBeam.copy(this.clearBeam)
     light.projection.set(x / y, z / y, height)
@@ -9709,6 +9721,7 @@ export class SceneRenderer {
     if (running === this.animationsRunning && drivenNow === this.framesDriven) return
     const wasRunning = this.animationsRunning
     this.animationsRunning = running
+    if (this.framesDriven && !drivenNow && this.shafts) this.shadowsDirty = true
     this.framesDriven = drivenNow
     if (!drivenNow) this.playbackQueue?.clear()
     if (running && !wasRunning) {

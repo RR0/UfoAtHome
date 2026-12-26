@@ -96,6 +96,7 @@ export class EmitterLights {
     PlumeSystem: "none: a launch plume is lit by the Sun, it gives out no light of its own",
     AuroraSystem: "emitters: an aurora, far, as one source where it is brightest, of the magnitude its whole sky gives (see AuroraSimulation.lightGround)",
     CloudSystem: "none: clouds are lit, they do not give out light",
+    SolarField: "none: this is the transmission of existing sunlight through the cloud layers",
     LayeredCloudSystem: "none: clouds are lit, they do not give out light",
     DecorSystem: "own lights: the streetlamps, with shadows for the nearest (SceneRenderer.addStreetlightLight); emitters: the lit windows of facades, facing out (see SceneRenderer.castWindowLight), and the room of the witness's window lit by its lamp (DecorSystem.setRoomLight); NOT YET its lesser lamps (traffic lights, a car's rear lights), drawn lit but lighting nothing",
     RoadSystem: "own lights: the lamps it places along a street are the decor's streetlamps (see DecorSystem)",

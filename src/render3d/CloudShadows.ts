@@ -8,6 +8,7 @@ import { openingKey, SURFACE_TRANSMISSION_GLSL } from "./CloudSystem.js"
 import type { CloudUniforms } from "./CloudSystem.js"
 import { DiscTransmission } from "./DiscTransmission.js"
 import { cloudTransmissionShader, VolumetricCloudLayer } from "./VolumetricClouds.js"
+import { extinctionState, withinDrift } from "./CloudExtinction.js"
 
 type Layer = VolumetricCloudLayer | CloudUniforms
 
@@ -47,6 +48,7 @@ export class CloudShadows {
   readonly shift = new Vector3()
   private readonly fieldOffset = { value: new Vector3() }
   private surfaceKey?: string
+  private previous: number[] = []
   private readonly rays = target(N * 3)
   private readonly map = target(N)
   private readonly scene = new Scene()
@@ -117,13 +119,21 @@ export class CloudShadows {
       u.fibrous.value, openingKey(u), ...source.directions.flatMap(d => d.toArray())].join(",")
   }
 
-  draw(renderer: WebGLRenderer, layers: Layer[], source: DiscTransmission) {
+  draw(renderer: WebGLRenderer, layers: Layer[], source: DiscTransmission, playing = false) {
     for (const [layer, material] of this.materials) if (!layers.includes(layer)) {
       material.dispose()
       this.materials.delete(layer)
     }
     const key = this.surface(layers, source)
     if (key && key === this.surfaceKey) return this.map.texture
+    // A volume also deforms. Bound drift from the last raster to 1/16
+    // of the finest ground cell and at most 5 microradians per incident ray.
+    // Always use the current density on a still or seek.
+    const limit = SCALE_M / (16 * HALF)
+    const state = key || !playing ? [] : [...source.directions.flatMap(d => d.toArray().map(v => v * limit / .000005)),
+      ...layers.flatMap(extinctionState)]
+    if (!key && playing && this.materials.size === layers.length && layers.every(layer => this.materials.has(layer))
+      && withinDrift(state, this.previous, limit)) return this.map.texture
     this.surfaceKey = undefined
     const previous = renderer.getRenderTarget()
     const face = renderer.getActiveCubeFace(), level = renderer.getActiveMipmapLevel()
@@ -145,6 +155,7 @@ export class CloudShadows {
       renderer.setRenderTarget(this.map)
       this.plane.material = this.resolve
       renderer.render(this.scene, this.camera)
+      this.previous = state
       this.surfaceKey = key
       return this.map.texture
     } finally {

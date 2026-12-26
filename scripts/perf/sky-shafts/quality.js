@@ -11,6 +11,7 @@ export function check(r,prepare,api){
     const {width:w,height:h}=target
     const a=new Float32Array(w*h*4)
     r.renderer.readRenderTargetPixels(target,0,0,w,h,a,undefined,index)
+    if(r.renderer.getContext().isContextLost())throw Error('GPU context lost')
     if(!a.every(Number.isFinite))throw Error('non-finite sample')
     return a
   }
@@ -23,7 +24,7 @@ export function check(r,prepare,api){
   }
   const loss=read(api.result,0), prefix=read(api.result,1)
   api.dispose()
-  const width=113,height=29
+  const [width,height]=r.shafts?.volume ? [59,15] : [113,29]
   function evaluate(steps){
     const ref=prepare(r,{width,height,steps,exact:true})
     ref.set('on')
@@ -32,7 +33,8 @@ export function check(r,prepare,api){
     ref.dispose()
     return result
   }
-  const [ref,p]=evaluate(192),[denser,p2]=evaluate(384)
+  const steps=r.shafts?.volume ? 48 : 192
+  const [ref,p]=evaluate(steps),[denser,p2]=evaluate(2*steps)
   const calc=(fn,expected,base)=>{
     let error=0,norm=0,max=0
     const ratios=[]
@@ -51,6 +53,6 @@ export function check(r,prepare,api){
   const result={width,height,loss:calc(f(loss),denser,denser),prefix:calc(f(prefix),p2,p2),
     lossOverPrefix:calc(f(loss),denser,p2),referenceChange:calc(i=>ref[i],denser,p2),
     prefixChange:calc(i=>p[i],p2,p2)}
-  if(!Number.isFinite(result.loss.l2)) throw Error('Invalid reference')
+  if(!Number.isFinite(result.loss.l2) || !Number.isFinite(result.lossOverPrefix.l2)) throw Error('Invalid reference')
   return result
 }

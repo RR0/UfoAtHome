@@ -2,6 +2,7 @@
 // No scene, weather or quality changes. Only one visible thin shell is supported.
 import { FloatType, RedFormat, HalfFloatType, LinearFilter, RepeatWrapping, WebGLRenderTarget,
   GLSL3, RawShaderMaterial, Vector3 } from 'three'
+import { cloudTransmissionShader } from '../../../src/render3d/VolumetricClouds.ts'
 import { ScatteredSky } from '../../../src/render3d/ScatteredSky.ts'
 import { AtmosphereTables } from '../../../src/render3d/AtmosphereTables.ts'
 import { SURFACE_TRANSMISSION_GLSL, DECK_SHELL_RATIO } from '../../../src/render3d/CloudSystem.ts'
@@ -155,15 +156,41 @@ function composition(cloud, moon) {
 // Use the same angular domain down to the depressed horizon.
 export function reference(r, {width, height, steps}) {
   const tables = r.scatteredSky.tables
-  const sheet = r.layeredClouds.shaftDeck.material.uniforms
+  const layers = r.shafts.layers
+  const sheet = r.shafts.sheet
+  const uniforms = {...tables.pathInputs.uniforms, ...sheet, rays:{value:r.shadowSource.directions},
+    deckHeight:{value:r.shafts.pass.uniforms.deckHeight.value}}
+  let code = prefixShader(width,height,steps,true,true)
+  if (!sheet) {
+    // No projected field here. Intersect all nine rays from each actual air
+    // sample, then march through each volume with its native extinction.
+    let definitions = '', transmission = '1.'
+    layers.forEach(({layer},i)=>{
+      if (!layer.uniforms) throw Error('Use a single surface or volumes only for this reference')
+      const id = `v${i}_`
+      for (const [k,v] of Object.entries(layer.uniforms)) uniforms[id+k]=v
+      definitions += cloudTransmissionShader(id) + `
+        float ${id}beam(vec3 p, vec3 l) {
+          float c = dot(p,p) + 2.*(${id}R+${id}eyeM)*p.y;
+          float b = dot(p,l);
+          float enter = ${id}rootsFrom(l.y,${id}baseM,b,c).y;
+          float exitM = ${id}rootsFrom(l.y,${id}baseM+${id}thicknessM,b,c).y;
+          return ${id}integrateCloud(p,l,max(0.,enter),exitM);
+        }
+      `
+      transmission += ` * ${id}beam(p,l)`
+    })
+    code = code.replace(SURFACE_TRANSMISSION_GLSL,definitions)
+      .replace('surfaceBeam(vec2(0.),d)', transmission)
+  }
   const result = new WebGLRenderTarget(width, height, {count:3, type:FloatType, depthBuffer:false})
-  const pass = shader({...tables.pathInputs.uniforms, ...sheet, rays:{value:r.shadowSource.directions},
-    deckHeight:{value:-sheet.uBelowM.value}}, prefixShader(width,height,steps,true,true))
+  const pass = shader(uniforms,code)
   // Split this offline reference into short draws for the GPU watchdog.
   result.scissorTest = true
   return {result, set(){}, update(){
-    for(let y=0;y<height;y+=4) {
-      result.scissor.set(0,y,width,Math.min(4,height-y))
+    const rows = sheet ? 4 : 1
+    for(let y=0;y<height;y+=rows) {
+      result.scissor.set(0,y,width,Math.min(rows,height-y))
       tables.drawPath(pass,result)
       r.renderer.readRenderTargetPixels(result,0,y,1,1,new Float32Array(4))
     }

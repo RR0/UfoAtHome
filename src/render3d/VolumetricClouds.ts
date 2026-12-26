@@ -7,6 +7,7 @@ import { cloudInstanceStands, MAX_LENTICULAR_PLATES } from "../engine/model/Clou
 import { LightPollutionAround } from "../engine/atmosphere/LightPollutionAround.js"
 
 export const CLOUD_EARTH_RADIUS_M = 6371000
+export const CLOUD_AIR_LENGTH_M = 55000
 const NOISE_SIZE = 64
 const EXTINCTION_PER_M = 0.03
 const DIRECT_SAMPLES = 48
@@ -300,11 +301,11 @@ float altitude(vec3 p) {
   float delta = 2.0 * R * y + dot(vec3(p.x, y, p.z), vec3(p.x, y, p.z));
   return delta / (sqrt(max(0.0, R * R + delta)) + R);
 }
-vec2 clipLocalFrom(vec3 dir, vec2 interval, vec2 origin) {
+vec2 clipLocalFrom(vec3 dir, vec2 interval, vec3 origin) {
   if (localSize.x <= 0.0) return interval;
   vec3 center = localCenter - offsetM - vec3(0.0, eyeM, 0.0);
   center.y -= dot(center.xz, center.xz) / (2.0 * R);
-  center.xz -= origin;
+  center -= origin;
   float radius = length(localSize) * 0.5 + 25.0;
   float b = dot(dir, center);
   float d = b * b - dot(center, center) + radius * radius;
@@ -312,7 +313,7 @@ vec2 clipLocalFrom(vec3 dir, vec2 interval, vec2 origin) {
   return vec2(max(interval.x, b - sqrt(d)), min(interval.y, b + sqrt(d)));
 }
 vec2 clipLocal(vec3 dir, vec2 interval) {
-  return clipLocalFrom(dir, interval, vec2(0.0));
+  return clipLocalFrom(dir, interval, vec3(0.0));
 }
 // An individual cloud (localSize set) is a piece of its layer's own field — the same noise at the
 // same scale, seed and offset, under the same threshold — told apart from its neighbours by
@@ -727,7 +728,7 @@ void main() {
     // the sky seen in that direction behind it (the same air, lit the same way, and near the horizon as much of it as the eye can see
     // through). So a far cloud is not painted with a colour of haze, which was one colour all round the horizon and never the sky's
     // there (a cream band under Valensole's clouds, against a blue-grey sky): it lets the sky drawn behind it through, and fades into it.
-    float clearAir = exp(-length(p) / 55000.0);
+    float clearAir = exp(-length(p) / ${CLOUD_AIR_LENGTH_M}.0);
     lit *= mix(1.0, 0.32, darkness);
     // The towns' light, after the deck's darkness, which is how the Sun's light is drawn and would take a fifth of it: what the base
     // shows of the towns is what a cloud's base sends back of them, belowColor itself (see SceneRenderer.TOWNS_UNDER_OVERCAST). Seen from
@@ -765,7 +766,9 @@ void main() {
 
 /** Lays a deck's small picture (see CloudPicture) over the scene, on the deck's own shell: where it is in the scene's order, hidden by what
  * the cloud is hidden by, using the march's physical depth rather than the shell radius. */
-const PICTURE_FRAGMENT = `precision highp float;
+export const cloudPictureFragment = (foreground = "") => `precision highp float;
+${foreground}
+varying vec3 vCloudDirection;
 uniform sampler2D cloudPicture;
 // The part of the drawing the camera's view fills, in its pixels: where it starts and how wide and high it is.
 uniform vec4 pictureView;
@@ -774,12 +777,21 @@ void main() {
   vec2 uv = (gl_FragCoord.xy - pictureView.xy) / pictureView.zw;
   vec4 cloud = texture2D(cloudPicture, uv);
   if (cloud.a < 0.002) discard;
-  gl_FragColor = vec4(cloud.rgb / cloud.a, cloud.a);
+  vec3 color = cloud.rgb / cloud.a;
+  ${foreground ? `
+  // The march fades each sample by exp(-distance/55 km). Factor out only the
+  // common path below the lowest cloud, now integrated by the spectral pass.
+  vec3 dir = normalize(vCloudDirection);
+  if (dir.y >= -sin(uHorizonDip)) {
+    cloud.a = min(1., cloud.a * textureLod(uThrough, shaftUv(dir), 0.).a);
+    color = withForeground(dir, color, cloud.a);
+  }` : ""}
+  gl_FragColor = vec4(color, cloud.a);
   gl_FragDepth = texture2D(cloudDepth, uv).r;
 }`
 
 /**
- * A deck's march, drawn apart into a small picture of the camera's view, which the deck then lays over the scene (PICTURE_FRAGMENT).
+ * A deck's march, drawn apart into a small picture of the camera's view, which the deck then lays over the scene (cloudPictureFragment).
  *
  * WHY. The march is what a frame costs: at every pixel of the sky, some fifty readings of the field and three more towards the Sun for each
  * that found cloud (183 of the 194 ms of the clouds' test sky at 2.7 million pixels). A cloud has nothing as fine as a pixel to show: what
@@ -932,6 +944,18 @@ export function cloudTransmissionShader(prefix: string): string {
   const definitions = FRAGMENT.slice(0, FRAGMENT.indexOf("// What only the drawn deck needs"))
     .replace("varying vec3 vCloudDirection;", "")
   const body = `
+float integrateCloud(vec3 origin, vec3 dir, float start, float end) {
+  vec2 localInterval = clipLocalFrom(dir, vec2(start, end), origin);
+  start = localInterval.x; end = localInterval.y;
+  if (end <= start) return 1.0;
+  float ds = (end - start) / ${DIRECT_SAMPLES}.0;
+  float tau = 0.0;
+  for (int i = 0; i < ${DIRECT_SAMPLES}; i++) {
+    tau += densityAt(origin + dir * (start + (float(i) + 0.5) * ds)) * ds * EXTINCTION;
+    if (tau >= ${DIRECT_DEPTH_LIMIT}.0) return 0.0;
+  }
+  return exp(-tau);
+}
 float transmissionFrom(vec2 origin, vec3 dir, float distanceM) {
   float along = dot(origin, dir.xz);
   float r2 = dot(origin, origin);
@@ -945,22 +969,12 @@ float transmissionFrom(vec2 origin, vec3 dir, float distanceM) {
   }
   vec2 ground = rootsFrom(dir.y, seaM, along, r2);
   if (ground.x <= ground.y && ground.x >= 0.0) end = min(end, ground.x);
-  vec2 localInterval = clipLocalFrom(dir, vec2(start, end), origin);
-  start = localInterval.x; end = localInterval.y;
-  end = min(end, distanceM);
-  if (end <= start) return 1.0;
-  float ds = (end - start) / ${DIRECT_SAMPLES}.0;
-  float tau = 0.0;
-  for (int i = 0; i < ${DIRECT_SAMPLES}; i++) {
-    tau += densityAt(vec3(origin.x, 0.0, origin.y) + dir * (start + (float(i) + 0.5) * ds)) * ds * EXTINCTION;
-    if (tau >= ${DIRECT_DEPTH_LIMIT}.0) return 0.0;
-  }
-  return exp(-tau);
+  return integrateCloud(vec3(origin.x, 0., origin.y), dir, start, min(end, distanceM));
 }
 float transmissionAt(vec3 dir, float distanceM) {
   return transmissionFrom(vec2(0.0), dir, distanceM);
 }`
-  const names = /\b(noiseMap|sunDir|sunColor|ambientColor|skyRadiance|offsetM|seedOffset|localCenter|localSize|localRotation|lens|lensPlates|evolution|thinness|baseM|thicknessM|seaM|eyeM|coverage|sizeM|density|darkness|flatness|SLICE|EXTINCTION|LENS_DENSITY|CARVE|CARVE_FINE|CARVE_MOST|DETAIL_MEAN|FAR_GAP_MEAN|FAR_GAP_SEEN|VEIL_REACH|VEIL_DENSITY|GATHERING|detailMap|MAX_HOLES|holeCount|holeCenter|holeSize|holeRotation|R|rootsFrom|roots|altitude|coverageThreshold|localCoords|ellipsoidRadius|clipLocalFrom|clipLocal|densityAt|transmissionFrom|transmissionAt)\b/g
+  const names = /\b(noiseMap|sunDir|sunColor|ambientColor|skyRadiance|offsetM|seedOffset|localCenter|localSize|localRotation|lens|lensPlates|evolution|thinness|baseM|thicknessM|seaM|eyeM|coverage|sizeM|density|darkness|flatness|SLICE|EXTINCTION|LENS_DENSITY|CARVE|CARVE_FINE|CARVE_MOST|DETAIL_MEAN|FAR_GAP_MEAN|FAR_GAP_SEEN|VEIL_REACH|VEIL_DENSITY|GATHERING|detailMap|MAX_HOLES|holeCount|holeCenter|holeSize|holeRotation|R|rootsFrom|roots|altitude|coverageThreshold|localCoords|ellipsoidRadius|clipLocalFrom|clipLocal|densityAt|integrateCloud|transmissionFrom|transmissionAt)\b/g
   return (definitions + body).replace(names, name => prefix + name)
 }
 
@@ -1014,7 +1028,7 @@ export class VolumetricCloudLayer {
       blending: NoBlending, depthWrite: true, depthTest: true, depthFunc: AlwaysDepth, side: BackSide })
     const material = new ShaderMaterial({
       uniforms: { cloudPicture: { value: null }, cloudDepth: { value: null }, pictureView: { value: new Vector4(0, 0, 1, 1) } },
-      vertexShader: VERTEX, fragmentShader: PICTURE_FRAGMENT, transparent: true, depthWrite: false, depthTest: true, side: BackSide })
+      vertexShader: VERTEX, fragmentShader: cloudPictureFragment(), transparent: true, depthWrite: false, depthTest: true, side: BackSide })
     this.mesh = new Mesh(new SphereGeometry(radius, 32, 16), material)
     this.mesh.frustumCulled = false
     this.picture = new CloudPicture(this.mesh, march)
