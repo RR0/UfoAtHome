@@ -49,6 +49,21 @@ export interface ReentryJson {
   dustWind?: { heightM: number, eastMS: number, northMS: number }[]
   /** Time in seconds for the initial rise speed to fall by a factor of e as the plume mixes with its surroundings. */
   dustCoolingS?: number
+  /** Air density and temperature by increasing altitude for fragment ablation, in metres, kg/m³ and kelvins. */
+  dustAir?: { heightM: number, densityKgM3: number, temperatureK: number }[]
+}
+
+export interface FragmentAblation {
+  /** Initial mass of the fragment in kilograms at the start of the calculation. */
+  massKg?: number
+  /** Density of the solid in kilograms per cubic metre. */
+  densityKgM3?: number
+  /** Effective ablation coefficient in seconds squared per square kilometre. */
+  sigma?: number
+  /** Effective scattering area in square metres per kilogram lost, including the fraction forming fine dust. */
+  scatteringM2Kg?: number
+  /** Start of separate ablation in recording milliseconds, by default the birth of the fragment. */
+  fromT?: number
 }
 
 export interface DustDeposit {
@@ -108,6 +123,12 @@ export interface ReentryKeyframe {
  */
 export interface ReentryFragment {
   id?: string
+  /** Separate geographical trajectory in recording time, replacing the shared track and lag. */
+  track?: ReentryKeyframe[]
+  /** Dust deposited on this fragment’s path, overriding its ablation estimate. */
+  dust?: DustDeposit[]
+  /** Estimate the dust released by this fragment from its mass, material and speed. */
+  ablation?: FragmentAblation
   /** Seconds behind the leading point, along the same path. 0 when absent: the leading piece itself. */
   lagS?: number
   /** When it is first seen, ms of the recording — when it broke off, or when it began to glow. The
@@ -154,6 +175,8 @@ export interface ReentryFragment {
  * ReentrySighting.shedPieces).
  */
 export interface ReentrySheds {
+  /** Ablation parameters per shed piece, if known. */
+  ablation?: FragmentAblation
   /** When it begins and stops shedding, ms of the recording. Its own life when absent. */
   fromT?: number
   untilT?: number
@@ -196,6 +219,9 @@ export interface SkyPoint {
 
 /** A burning piece as it flies: a fragment of the re-entry, or one a fragment shed (see ReentrySheds). */
 export interface ReentryPiece {
+  track?: ReentryKeyframe[]
+  dust?: DustDeposit[]
+  ablation?: FragmentAblation
   id: string
   fromT: number
   untilT: number
@@ -273,6 +299,8 @@ export class ReentrySighting {
    * followed by a long, dazzling tail" (CORDS, Did I see a meteor or a reentry?).
    */
   static readonly DEFAULT_TRAIN_S = 4
+  /** Illustrative assumptions for a compact stony fragment, activated only by a stated mass. */
+  static readonly DEFAULT_ABLATION = { massKg: 0, densityKgM3: 3300, sigma: 0.01, scatteringM2Kg: 100 }
   // Illustrative emission parameters, not inferred from the type of falling object.
   static readonly DEFAULT_TRAIN_RADIUS_M = 16
   static readonly DEFAULT_TRAIN_LIGHT_RATIO = 0.1
@@ -326,7 +354,7 @@ export class ReentrySighting {
   /**
    * Where the leading point of `reentry` is at `t`, or undefined outside its track.
    */
-  static leadAt(reentry: ReentryJson, t: number): GeoPoint | undefined {
+  static leadAt(reentry: Pick<ReentryJson, "track">, t: number): GeoPoint | undefined {
     const track = reentry.track
     if (track.length < 2 || t < track[0].t || t > track[track.length - 1].t) return undefined
     let i = 0
@@ -346,8 +374,9 @@ export class ReentrySighting {
    */
   static mayDazzle(reentry: ReentryJson): boolean {
     const lowestKm = Math.max(1, Math.min(...reentry.track.map(keyframe => keyframe.altitudeKm)))
-    const nearest = 5 * Math.log10(lowestKm / ReentrySighting.STANDARD_DISTANCE_KM)
     return reentry.fragments.some(fragment => {
+      const height = fragment.track?.length ? Math.max(1, Math.min(...fragment.track.map(k => k.altitudeKm))) : lowestKm
+      const nearest = 5 * Math.log10(height / ReentrySighting.STANDARD_DISTANCE_KM)
       const brightest = Math.min(fragment.absoluteMagnitude, ...(fragment.lightCurve ?? []).map(point => point.absoluteMagnitude))
       return brightest + nearest <= ReentrySighting.DAZZLING_MAGNITUDE
     })
@@ -469,11 +498,13 @@ export class ReentrySighting {
     const last = reentry.track[reentry.track.length - 1]?.t ?? 0
     const pieces: ReentryPiece[] = []
     reentry.fragments.forEach((fragment, index) => {
-      const lagMs = (fragment.lagS ?? 0) * 1000
+      const track = fragment.track
+      const lagMs = track ? 0 : (fragment.lagS ?? 0) * 1000
       const piece: ReentryPiece = {
         id: fragment.id ?? String(index),
-        fromT: fragment.fromT ?? first,
-        untilT: fragment.untilT ?? last,
+        track, dust: fragment.dust, ablation: fragment.ablation,
+        fromT: fragment.fromT ?? track?.[0]?.t ?? first,
+        untilT: fragment.untilT ?? track?.[track.length - 1]?.t ?? last,
         lagMsAt: () => lagMs,
         acrossKmAt: () => 0,
         belowKmAt: () => 0,
@@ -524,6 +555,7 @@ export class ReentrySighting {
       const sinceS = (at: number) => Math.max(0, at - breakT) / 1000
       pieces.push({
         id: `${parent.id}.${phase}.${rank}`,
+        track: parent.track, ablation: sheds.ablation,
         fromT: breakT,
         untilT: Math.min(breakT + lifeMs, ReentrySighting.endOf(parent)),
         lagMsAt: at => lagAtBreak + 1000 * ReentrySighting.lagOfBraking(2 * dropBack, sinceS(at)),
@@ -570,13 +602,14 @@ export class ReentrySighting {
   /** Where a piece is at `t`: on the track its lag behind the leading point, then off it sideways by its drift and below it by its sinking. */
   static pieceAt(reentry: ReentryJson, piece: ReentryPiece, t: number): GeoPoint | undefined {
     const behind = t - piece.lagMsAt(t)
-    const at = ReentrySighting.leadAt(reentry, behind)
+    const path = piece.track ? { track: piece.track } : reentry
+    const at = ReentrySighting.leadAt(path, behind)
     if (!at) return undefined
     const acrossKm = piece.acrossKmAt(t)
     const heightM = at.heightM - piece.belowKmAt(t) * 1000
     if (acrossKm === 0) return { ...at, heightM }
     // Which way the path runs here, from a point a second before, to step off it at right angles.
-    const before = ReentrySighting.leadAt(reentry, behind - 1000) ?? at
+    const before = ReentrySighting.leadAt(path, Math.max(path.track[0].t, behind - 1000)) ?? at
     return { ...ReentrySighting.across(before, at, acrossKm), heightM }
   }
 

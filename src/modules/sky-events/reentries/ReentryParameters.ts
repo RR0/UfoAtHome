@@ -13,6 +13,7 @@ export class ReentryParameters {
   private static readonly NAME = "name"
   private static readonly OBJECT = "object"
   private static readonly LIGHT = "light"
+  private static readonly DUST = "dustPlume"
   private static readonly WHEN = "when"
   private static readonly SEEN = "seenByTheWitness"
 
@@ -86,6 +87,7 @@ export class ReentryParameters {
       ...reentry.track.map(place => place.t),
       ...reentry.fragments.flatMap(fragment => [
         ...(fragment.fromT === undefined ? [] : [fragment.fromT]), ...(fragment.untilT === undefined ? [] : [fragment.untilT]),
+        ...(fragment.track ?? []).map(point => point.t),
         ...(fragment.lightCurve ?? []).map(point => point.t)
       ])
     ]
@@ -151,11 +153,13 @@ export class ReentryParameters {
   }
 
   /** Where the track starts and ends, for what a piece's life is when it does not say. */
-  private static trackEnd(context: unknown, end: "first" | "last"): number | undefined {
-    const track = (context as ReentryJson | undefined)?.track
+  private static trackEnd(item: ParameterHolder, context: unknown, end: "first" | "last"): number | undefined {
+    const track = (item as unknown as ReentryFragment).track ?? (context as ReentryJson | undefined)?.track
     if (!track?.length) return undefined
     return end === "first" ? track[0].t : track[track.length - 1].t
   }
+
+  private static readonly estimatesDust = (item: ParameterHolder) => !(item as unknown as ReentryFragment).dust
 
   /** One burning piece: when it is seen, how far behind the leading point, how bright and of what colour. */
   static readonly FRAGMENT: ParameterSet = {
@@ -187,15 +191,34 @@ export class ReentryParameters {
       },
       {
         type: "number", key: "lagS", min: 0, max: 600, step: 0.1, unit: "s", group: ReentryParameters.WHEN, effective: () => 0,
-        label: "behindTheLead",
+        visibleWhen: item => !(item as unknown as ReentryFragment).track, label: "behindTheLead",
         hint: "secondsBehindTheLeadingPointAlong"
       },
+      {
+        type: "number", key: "ablation.massKg", min: 0, max: 1e10, step: 0.001, unit: "kg", group: ReentryParameters.DUST,
+        label: "initialMass", hint: "dustMassHint", visibleWhen: ReentryParameters.estimatesDust
+      },
+      {
+        type: "number", key: "ablation.densityKgM3", min: 1, max: 30000, step: 1, unit: "kg/m³", group: ReentryParameters.DUST,
+        label: "solidDensity", effective: () => ReentrySighting.DEFAULT_ABLATION.densityKgM3, visibleWhen: ReentryParameters.estimatesDust
+      },
+      {
+        type: "number", key: "ablation.sigma", min: 0, max: 10, step: 0.001, unit: "s²/km²", group: ReentryParameters.DUST,
+        label: "ablationCoefficient", effective: () => ReentrySighting.DEFAULT_ABLATION.sigma, visibleWhen: ReentryParameters.estimatesDust
+      },
+      {
+        type: "number", key: "ablation.scatteringM2Kg", min: 0, max: 100000, step: 0.1, unit: "m²/kg", group: ReentryParameters.DUST,
+        label: "dustScattering", hint: "dustScatteringHint", effective: () => ReentrySighting.DEFAULT_ABLATION.scatteringM2Kg,
+        visibleWhen: ReentryParameters.estimatesDust
+      },
+      ReentryParameters.instant("ablation.fromT", "ablationStart", "dustStartHint",
+        { group: ReentryParameters.DUST, visibleWhen: ReentryParameters.estimatesDust }),
       ReentryParameters.instant("fromT", "seenFrom",
         "whenItBreaksOffOrBegins",
-        { group: ReentryParameters.WHEN, effective: (_: ParameterHolder, context?: unknown) => ReentryParameters.trackEnd(context, "first") }),
+        { group: ReentryParameters.WHEN, effective: (item: ParameterHolder, context?: unknown) => ReentryParameters.trackEnd(item, context, "first") }),
       ReentryParameters.instant("untilT", "outAt",
         "whenItHasBurnedUpOr",
-        { group: ReentryParameters.WHEN, effective: (_: ParameterHolder, context?: unknown) => ReentryParameters.trackEnd(context, "last") })
+        { group: ReentryParameters.WHEN, effective: (item: ParameterHolder, context?: unknown) => ReentryParameters.trackEnd(item, context, "last") })
     ] satisfies ParameterSpec[])
   }
 

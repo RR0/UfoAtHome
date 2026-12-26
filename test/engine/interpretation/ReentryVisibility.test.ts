@@ -7,6 +7,7 @@ import { SkyDetection } from "../../../src/render3d/SkyDetection.js"
 import type { SkyEventFrame } from "../../../src/modules/sky-events/SkyEventKind.js"
 import { ReentrySighting } from "../../../src/modules/sky-events/reentries/Reentry.js"
 import { ReentrySystem } from "../../../src/modules/sky-events/reentries/ReentrySystem.js"
+import { DustSource } from "../../../src/modules/sky-events/reentries/DustSource.js"
 import { ReentryDust } from "../../../src/modules/sky-events/reentries/ReentryDust.js"
 
 describe("Chelyabinsk", () => {
@@ -15,10 +16,24 @@ describe("Chelyabinsk", () => {
   const observer = { lat: 55.1597, lng: 61.4026, heightM: 250 }
 
   test("the single incoming head breaks into several pieces at the recorded heights", () => {
-    expect(ReentrySighting.viewsAt(events, 7000, observer)).toHaveLength(1)
+    expect(ReentrySighting.viewsAt(events, 6500, observer)).toHaveLength(1)
     expect(ReentrySighting.viewsAt(events, 10000, observer).length).toBeGreaterThan(5)
-    expect(ReentrySighting.viewsAt(events, 11500, observer).length).toBeGreaterThan(10)
+    expect(ReentrySighting.viewsAt(events, 10500, observer).length).toBeGreaterThan(10)
     expect(events[0].fragments[0].trainS).toBe(0.1)
+  })
+
+  test("the two reported paths continue below 27 km with separate deposits and extinction times", () => {
+    const [collective, first, second] = DustSource.of(events[0])
+    expect(collective.stop).toBeLessThan(first.stop)
+    expect(first.start).toBe(second.start)
+    expect(first.at(first.start)).toEqual(second.at(second.start))
+    expect(second.at(10360)?.lng).toBeCloseTo(61.125, 3)
+    expect(second.at(second.stop)?.heightM).toBe(18000)
+    expect(first.at(second.stop)!.lat).toBeGreaterThan(second.at(second.stop)!.lat)
+    expect(first.at(first.stop)?.heightM).toBe(13600)
+    expect(first.stop).toBeGreaterThan(second.stop)
+    expect(ReentrySighting.viewsAt(events, 12500, observer).some(view => view.fragmentId === "piece-2")).toBe(false)
+    expect(ReentrySighting.leadAt(events[0], 9200)?.heightM).toBe(29700)
   })
 
   test("dust remains after extinction only where lit and above the horizon", () => {

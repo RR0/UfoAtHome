@@ -12,10 +12,10 @@
     "cctv"
   ],
   "description": {
-    "fr": "Le même superbolide, filmé par une caméra de surveillance fixée à trois mètres au-dessus de la rue et relevée vers le ciel du sud-ouest, là où il passe à son plus brillant. On le voit traverser l'image et se fragmenter, tandis que la rue s'illumine en bas, que ses ombres tournent, et que l'image brûle puis se rattrape à mesure que son exposition suit la lumière. La caméra est un type, pas un modèle : capteur CCD de 1/3 de pouce, objectif de 3,6 mm, exposition qui suit en une demi-seconde, le réglage par défaut de ces caméras. Fixée, elle ne bouge pas. La traînée verticale qu'un CCD dessine sous une lumière trop forte n'est pas rendue.",
-    "en": "The same superbolide, filmed by a security camera fixed three metres above the street and tilted up at the south-western sky, where it passes at its brightest. It is seen crossing the picture and breaking up, while the street lights up below, its shadows swing round, and the picture burns and catches up as its exposure follows the light. The camera is a type, not a model: a 1/3-inch CCD, a 3.6 mm lens, an exposure that follows in half a second, these cameras' default setting. Fixed, it does not move. The vertical streak a CCD draws under a light too strong for it is not rendered.",
-    "es": "El mismo superbólido, grabado por una cámara de vigilancia fijada a tres metros sobre la calle y levantada hacia el cielo del suroeste, donde pasa en su máximo brillo. Se le ve cruzar la imagen y fragmentarse, mientras la calle se ilumina abajo, sus sombras giran y la imagen se quema y luego se recupera a medida que su exposición sigue la luz. La cámara es un tipo, no un modelo: sensor CCD de 1/3 de pulgada, objetivo de 3,6 mm, exposición que sigue en medio segundo, el ajuste por defecto de estas cámaras. Fija, no se mueve. No se representa la estela vertical que un CCD dibuja bajo una luz demasiado fuerte.",
-    "it": "Lo stesso superbolide, filmato da una telecamera di sorveglianza fissata a tre metri sopra la strada e alzata verso il cielo di sud-ovest, dove passa al suo massimo splendore. Lo si vede attraversare l'immagine e frammentarsi, mentre la strada si illumina in basso, le sue ombre ruotano e l'immagine brucia per poi riprendersi man mano che l'esposizione segue la luce. La telecamera è un tipo, non un modello: sensore CCD da 1/3 di pollice, obiettivo da 3,6 mm, esposizione che segue in mezzo secondo, l'impostazione predefinita di queste telecamere. Fissa, non si muove. La striscia verticale che un CCD disegna sotto una luce troppo forte non è resa."
+    "fr": "Le même superbolide, filmé par une caméra de surveillance fixée à trois mètres au-dessus de la rue et relevée vers le ciel au sud-sud-ouest. On le voit traverser l'image et se fragmenter, tandis que la rue s'illumine en bas, que ses ombres tournent, et que l'image brûle puis se rattrape à mesure que son exposition suit la lumière. La caméra est un type, pas un modèle : capteur CCD de 1/3 de pouce, objectif de 3,6 mm, exposition qui suit en une demi-seconde, le réglage par défaut de ces caméras. Fixée, elle ne bouge pas. La traînée verticale qu'un CCD dessine sous une lumière trop forte n'est pas rendue.",
+    "en": "The same superbolide, filmed by a security camera fixed three metres above the street and tilted up at the south-southwestern sky. It is seen crossing the picture and breaking up, while the street lights up below, its shadows swing round, and the picture burns and catches up as its exposure follows the light. The camera is a type, not a model: a 1/3-inch CCD, a 3.6 mm lens, an exposure that follows in half a second, these cameras' default setting. Fixed, it does not move. The vertical streak a CCD draws under a light too strong for it is not rendered.",
+    "es": "El mismo superbólido, grabado por una cámara de vigilancia fijada a tres metros sobre la calle y levantada hacia el cielo del sur-suroeste. Se le ve cruzar la imagen y fragmentarse, mientras la calle se ilumina abajo, sus sombras giran y la imagen se quema y luego se recupera a medida que su exposición sigue la luz. La cámara es un tipo, no un modelo: sensor CCD de 1/3 de pulgada, objetivo de 3,6 mm, exposición que sigue en medio segundo, el ajuste por defecto de estas cámaras. Fija, no se mueve. No se representa la estela vertical que un CCD dibuja bajo una luz demasiado fuerte.",
+    "it": "Lo stesso superbolide, filmato da una telecamera di sorveglianza fissata a tre metri sopra la strada e alzata verso il cielo di sud-sud-ovest. Lo si vede attraversare l'immagine e frammentarsi, mentre la strada si illumina in basso, le sue ombre ruotano e l'immagine brucia per poi riprendersi man mano che l'esposizione segue la luce. La telecamera è un tipo, non un modello: sensore CCD da 1/3 di pollice, obiettivo da 3,6 mm, esposizione che segue in mezzo secondo, l'impostazione predefinita di queste telecamere. Fissa, non si muove. La striscia verticale che un CCD disegna sotto una luce troppo forte non è resa."
   },
   "time": "2013-02-15T09:20:23",
   "utcOffsetHours": 6,
@@ -71,8 +71,8 @@
           "lat": 55.1597,
           "lng": 61.4026,
           "elevationM": 3,
-          "headingDeg": 230,
-          "pitchDeg": 20,
+          "headingDeg": 207,
+          "pitchDeg": 23,
           "fovDeg": 53
         }
       },
@@ -82,8 +82,8 @@
           "lat": 55.1597,
           "lng": 61.4026,
           "elevationM": 3,
-          "headingDeg": 230,
-          "pitchDeg": 20,
+          "headingDeg": 207,
+          "pitchDeg": 23,
           "fovDeg": 53
         }
       }
@@ -780,80 +780,169 @@
         },
         "track": [
           {
-            "t": -2000,
+            "t": -2200,
             "lat": {
-              "value": 54.5152,
+              "value": 54.445,
               "basis": "stated",
-              "rationale": "Borovička et al. 2013 (Nature 503, 235) and Golubaev et al. 2015: observed from 95.1 km over 54°30'55\" N 64°00'03\" E, azimuth of travel 283.4°, slope 18.5°, 19.03 km/s; the points down the path are derived from these along a straight line (the Earth's curve over 250 km ignored)."
+              "rationale": "Popova et al. (2013), Science, supplementary Table S1. Time relative to 03:20:23 UTC."
             },
             "lng": {
-              "value": 64.0008,
+              "value": 64.565,
               "basis": "stated",
-              "rationale": "Borovička et al. 2013 (Nature 503, 235) and Golubaev et al. 2015: observed from 95.1 km over 54°30'55\" N 64°00'03\" E, azimuth of travel 283.4°, slope 18.5°, 19.03 km/s; the points down the path are derived from these along a straight line (the Earth's curve over 250 km ignored)."
+              "rationale": "Popova et al. (2013), Science, supplementary Table S1. Time relative to 03:20:23 UTC."
             },
             "altitudeKm": {
-              "value": 95.1,
+              "value": 97.1,
               "basis": "stated",
-              "rationale": "Borovička et al. 2013 (Nature 503, 235) and Golubaev et al. 2015: observed from 95.1 km over 54°30'55\" N 64°00'03\" E, azimuth of travel 283.4°, slope 18.5°, 19.03 km/s; the points down the path are derived from these along a straight line (the Earth's curve over 250 km ignored)."
+              "rationale": "Popova et al. (2013), Science, supplementary Table S1. Time relative to 03:20:23 UTC."
             }
           },
           {
-            "t": 10300,
+            "t": 6800,
             "lat": {
-              "value": 54.92,
-              "basis": "derived",
-              "rationale": "Borovička et al. 2013 (Nature 503, 235) and Golubaev et al. 2015: observed from 95.1 km over 54°30'55\" N 64°00'03\" E, azimuth of travel 283.4°, slope 18.5°, 19.03 km/s; the points down the path are derived from these along a straight line (the Earth's curve over 250 km ignored)."
+              "value": 54.764,
+              "basis": "stated",
+              "rationale": "Popova et al. (2013), Science, supplementary Table S1. Time relative to 03:20:23 UTC."
             },
             "lng": {
-              "value": 61.05,
-              "basis": "derived",
-              "rationale": "Borovička et al. 2013 (Nature 503, 235) and Golubaev et al. 2015: observed from 95.1 km over 54°30'55\" N 64°00'03\" E, azimuth of travel 283.4°, slope 18.5°, 19.03 km/s; the points down the path are derived from these along a straight line (the Earth's curve over 250 km ignored)."
+              "value": 62.109,
+              "basis": "stated",
+              "rationale": "Popova et al. (2013), Science, supplementary Table S1. Time relative to 03:20:23 UTC."
             },
             "altitudeKm": {
-              "value": 30,
-              "basis": "derived",
-              "rationale": "Borovička et al. 2013 (Nature 503, 235) and Golubaev et al. 2015: observed from 95.1 km over 54°30'55\" N 64°00'03\" E, azimuth of travel 283.4°, slope 18.5°, 19.03 km/s; the points down the path are derived from these along a straight line (the Earth's curve over 250 km ignored)."
+              "value": 43.9,
+              "basis": "stated",
+              "rationale": "Popova et al. (2013), Science, supplementary Table S1. Time relative to 03:20:23 UTC."
             }
           },
           {
-            "t": 15000,
+            "t": 9200,
             "lat": {
-              "value": 55.02,
-              "basis": "derived",
-              "rationale": "Borovička et al. 2013 (Nature 503, 235) and Golubaev et al. 2015: observed from 95.1 km over 54°30'55\" N 64°00'03\" E, azimuth of travel 283.4°, slope 18.5°, 19.03 km/s; the points down the path are derived from these along a straight line (the Earth's curve over 250 km ignored)."
+              "value": 54.845,
+              "basis": "stated",
+              "rationale": "Popova et al. (2013), Science, supplementary Table S1. Time relative to 03:20:23 UTC."
             },
             "lng": {
-              "value": 60.27,
-              "basis": "derived",
-              "rationale": "Borovička et al. 2013 (Nature 503, 235) and Golubaev et al. 2015: observed from 95.1 km over 54°30'55\" N 64°00'03\" E, azimuth of travel 283.4°, slope 18.5°, 19.03 km/s; the points down the path are derived from these along a straight line (the Earth's curve over 250 km ignored)."
+              "value": 61.412,
+              "basis": "stated",
+              "rationale": "Popova et al. (2013), Science, supplementary Table S1. Time relative to 03:20:23 UTC."
             },
             "altitudeKm": {
-              "value": 12.6,
+              "value": 29.7,
               "basis": "stated",
-              "rationale": "Borovička et al. 2013 (Nature 503, 235) and Golubaev et al. 2015: observed from 95.1 km over 54°30'55\" N 64°00'03\" E, azimuth of travel 283.4°, slope 18.5°, 19.03 km/s; the points down the path are derived from these along a straight line (the Earth's curve over 250 km ignored)."
+              "rationale": "Popova et al. (2013), Science, supplementary Table S1. Time relative to 03:20:23 UTC."
+            }
+          },
+          {
+            "t": 9650,
+            "lat": {
+              "value": 54.859,
+              "basis": "stated",
+              "rationale": "Popova et al. (2013), Science, supplementary Table S1. Time relative to 03:20:23 UTC."
+            },
+            "lng": {
+              "value": 61.278,
+              "basis": "stated",
+              "rationale": "Popova et al. (2013), Science, supplementary Table S1. Time relative to 03:20:23 UTC."
+            },
+            "altitudeKm": {
+              "value": 27,
+              "basis": "stated",
+              "rationale": "Popova et al. (2013), Science, supplementary Table S1. Time relative to 03:20:23 UTC."
+            }
+          },
+          {
+            "t": 10400,
+            "lat": {
+              "value": 54.876,
+              "basis": "stated",
+              "rationale": "Popova et al. (2013), Science, supplementary Table S1. Time relative to 03:20:23 UTC."
+            },
+            "lng": {
+              "value": 61.128,
+              "basis": "stated",
+              "rationale": "Popova et al. (2013), Science, supplementary Table S1. Time relative to 03:20:23 UTC."
+            },
+            "altitudeKm": {
+              "value": 23.9,
+              "basis": "stated",
+              "rationale": "Popova et al. (2013), Science, supplementary Table S1. Time relative to 03:20:23 UTC."
+            }
+          },
+          {
+            "t": 11700,
+            "lat": {
+              "value": 54.905,
+              "basis": "stated",
+              "rationale": "Popova et al. (2013), Science, supplementary Table S1. Time relative to 03:20:23 UTC."
+            },
+            "lng": {
+              "value": 60.865,
+              "basis": "stated",
+              "rationale": "Popova et al. (2013), Science, supplementary Table S1. Time relative to 03:20:23 UTC."
+            },
+            "altitudeKm": {
+              "value": 18.5,
+              "basis": "stated",
+              "rationale": "Popova et al. (2013), Science, supplementary Table S1. Time relative to 03:20:23 UTC."
+            }
+          },
+          {
+            "t": 12040,
+            "lat": {
+              "value": 54.911,
+              "basis": "assumed",
+              "rationale": "Interpolated near the reported overtaking of the southern fragment, Popova et al. (2013), supplementary material p. 19, Fig. S15."
+            },
+            "lng": {
+              "value": 60.806,
+              "basis": "assumed",
+              "rationale": "Interpolated near the reported overtaking of the southern fragment, Popova et al. (2013), supplementary material p. 19, Fig. S15."
+            },
+            "altitudeKm": {
+              "value": 17.3,
+              "basis": "assumed",
+              "rationale": "Interpolated near the reported overtaking of the southern fragment, Popova et al. (2013), supplementary material p. 19, Fig. S15."
+            }
+          },
+          {
+            "t": 13800,
+            "lat": {
+              "value": 54.931,
+              "basis": "stated",
+              "rationale": "Popova et al. (2013), Science, supplementary Table S1. Time relative to 03:20:23 UTC."
+            },
+            "lng": {
+              "value": 60.625,
+              "basis": "stated",
+              "rationale": "Popova et al. (2013), Science, supplementary Table S1. Time relative to 03:20:23 UTC."
+            },
+            "altitudeKm": {
+              "value": 13.6,
+              "basis": "stated",
+              "rationale": "Popova et al. (2013), Science, supplementary Table S1. Time relative to 03:20:23 UTC."
             }
           }
         ],
         "dust": {
           "value": [
             { "t": 0, "widthM": 40, "opticalDepth": 0, "riseMS": 0 },
-            { "t": 4000, "widthM": 75, "opticalDepth": 0.006, "riseMS": 1 },
-            { "t": 7470, "widthM": 210, "opticalDepth": 0.018, "riseMS": 3 },
-            { "t": 8410, "widthM": 620, "opticalDepth": 0.045, "riseMS": 7 },
-            { "t": 9940, "widthM": 1800, "opticalDepth": 0.11, "riseMS": 14 },
-            { "t": 10180, "widthM": 2000, "opticalDepth": 0.16, "riseMS": 15 },
-            { "t": 10650, "widthM": 1910, "opticalDepth": 0.1, "riseMS": 14 },
-            { "t": 10900, "widthM": 1900, "opticalDepth": 0.09, "riseMS": 14, "hotRiseMS": 34 },
-            { "t": 11000, "widthM": 1850, "opticalDepth": 0.09, "riseMS": 14, "hotRiseMS": 17 },
-            { "t": 11100, "widthM": 1820, "opticalDepth": 0.1, "riseMS": 14, "hotRiseMS": 47 },
-            { "t": 11220, "widthM": 1770, "opticalDepth": 0.1, "riseMS": 14, "hotRiseMS": 20 },
-            { "t": 11480, "widthM": 1720, "opticalDepth": 0.13, "riseMS": 14, "hotRiseMS": 80 },
-            { "t": 11770, "widthM": 1630, "opticalDepth": 0.085, "riseMS": 13 },
-            { "t": 11920, "widthM": 1600, "opticalDepth": 0.08, "riseMS": 13 },
-            { "t": 12900, "widthM": 500, "opticalDepth": 0, "riseMS": 5 }
+            { "t": 3600, "widthM": 75, "opticalDepth": 0.006, "riseMS": 1 },
+            { "t": 6620, "widthM": 210, "opticalDepth": 0.018, "riseMS": 3 },
+            { "t": 7460, "widthM": 620, "opticalDepth": 0.045, "riseMS": 7 },
+            { "t": 8840, "widthM": 1800, "opticalDepth": 0.11, "riseMS": 14 },
+            { "t": 9080, "widthM": 2000, "opticalDepth": 0.16, "riseMS": 15 },
+            { "t": 9370, "widthM": 1910, "opticalDepth": 0.1, "riseMS": 14 },
+            { "t": 9480, "widthM": 1900, "opticalDepth": 0.09, "riseMS": 14, "hotRiseMS": 34 },
+            { "t": 9550, "widthM": 1850, "opticalDepth": 0.09, "riseMS": 14, "hotRiseMS": 17 },
+            { "t": 9650, "widthM": 1820, "opticalDepth": 0.1, "riseMS": 14, "hotRiseMS": 47 },
+            { "t": 9780, "widthM": 1770, "opticalDepth": 0.1, "riseMS": 14, "hotRiseMS": 20 },
+            { "t": 10010, "widthM": 1720, "opticalDepth": 0.13, "riseMS": 14, "hotRiseMS": 80 },
+            { "t": 10180, "widthM": 1230, "opticalDepth": 0.04, "riseMS": 10 },
+            { "t": 10320, "widthM": 460, "opticalDepth": 0, "riseMS": 4 }
           ],
           "basis": "assumed",
-          "rationale": "Borovička et al. (2013), Extended Data Figs 6–9. Fresh column about 2 km wide in its dense part. Bulk rise about 500 m in 50 s. Initial vertical speed of the lowest hotspot about 80 m/s. Deposit times, strengths, widths, other rise speeds and optical depths are estimates."
+          "rationale": "Borovička et al. (2013), Extended Data Figs 6–9. Fresh column about 2 km wide in its dense part. Bulk rise about 500 m in 50 s. Initial vertical speed of the lowest hotspot about 80 m/s. Deposit times, strengths, widths, other rise speeds and optical depths are estimates. Collective cloud only, including its residual hot pockets near 26 km. Separate fragment wakes follow their own paths."
         },
         "dustWind": {
           "value": [
@@ -890,7 +979,7 @@
             },
             "lightCurve": [
               {
-                "t": -2000,
+                "t": -2200,
                 "absoluteMagnitude": {
                   "value": -3,
                   "basis": "assumed",
@@ -898,7 +987,7 @@
                 }
               },
               {
-                "t": 1000,
+                "t": 900,
                 "absoluteMagnitude": {
                   "value": -8,
                   "basis": "assumed",
@@ -906,7 +995,7 @@
                 }
               },
               {
-                "t": 4000,
+                "t": 3600,
                 "absoluteMagnitude": {
                   "value": -13,
                   "basis": "assumed",
@@ -914,7 +1003,7 @@
                 }
               },
               {
-                "t": 6000,
+                "t": 5400,
                 "absoluteMagnitude": {
                   "value": -17,
                   "basis": "assumed",
@@ -922,7 +1011,7 @@
                 }
               },
               {
-                "t": 7500,
+                "t": 6700,
                 "absoluteMagnitude": {
                   "value": -21,
                   "basis": "assumed",
@@ -930,7 +1019,7 @@
                 }
               },
               {
-                "t": 9000,
+                "t": 8030,
                 "absoluteMagnitude": {
                   "value": -24.5,
                   "basis": "assumed",
@@ -938,7 +1027,7 @@
                 }
               },
               {
-                "t": 10300,
+                "t": 9200,
                 "absoluteMagnitude": {
                   "value": -27.5,
                   "basis": "stated",
@@ -946,7 +1035,7 @@
                 }
               },
               {
-                "t": 11000,
+                "t": 9810,
                 "absoluteMagnitude": {
                   "value": -25,
                   "basis": "assumed",
@@ -954,7 +1043,7 @@
                 }
               },
               {
-                "t": 12000,
+                "t": 10600,
                 "absoluteMagnitude": {
                   "value": -20,
                   "basis": "assumed",
@@ -962,7 +1051,7 @@
                 }
               },
               {
-                "t": 13500,
+                "t": 11900,
                 "absoluteMagnitude": {
                   "value": -14,
                   "basis": "assumed",
@@ -970,7 +1059,7 @@
                 }
               },
               {
-                "t": 15000,
+                "t": 13800,
                 "absoluteMagnitude": {
                   "value": -8,
                   "basis": "assumed",
@@ -985,9 +1074,39 @@
             },
             "sheds": {
               "value": [
-                { "fromT": 7470, "untilT": 8410, "perS": 3, "lifeS": 1.4, "magnitudeDrop": 5, "dropBack": 0.045, "spreadKmS": 0.12, "sinkKmS": 0.045, "trainS": 0.1 },
-                { "fromT": 8410, "untilT": 10300, "perS": 10, "lifeS": 2.5, "magnitudeDrop": 5, "dropBack": 0.07, "spreadKmS": 0.2, "sinkKmS": 0.08, "trainS": 0.1 },
-                { "fromT": 11380, "untilT": 11920, "perS": 15, "lifeS": 2, "magnitudeDrop": 4.5, "dropBack": 0.085, "spreadKmS": 0.15, "sinkKmS": 0.06, "trainS": 0.1 }
+                {
+                  "fromT": 6620,
+                  "untilT": 7460,
+                  "perS": 3,
+                  "lifeS": 1.4,
+                  "magnitudeDrop": 5,
+                  "dropBack": 0.045,
+                  "spreadKmS": 0.12,
+                  "sinkKmS": 0.045,
+                  "trainS": 0.1
+                },
+                {
+                  "fromT": 7460,
+                  "untilT": 9200,
+                  "perS": 10,
+                  "lifeS": 2.5,
+                  "magnitudeDrop": 5,
+                  "dropBack": 0.07,
+                  "spreadKmS": 0.2,
+                  "sinkKmS": 0.08,
+                  "trainS": 0.1
+                },
+                {
+                  "fromT": 9870,
+                  "untilT": 10380,
+                  "perS": 15,
+                  "lifeS": 2,
+                  "magnitudeDrop": 4.5,
+                  "dropBack": 0.085,
+                  "spreadKmS": 0.15,
+                  "sinkKmS": 0.06,
+                  "trainS": 0.1
+                }
               ],
               "basis": "assumed",
               "rationale": "Borovička et al. (2013), doi:10.1038/nature12671. First significant mass loss near 45 km, severe break-up at 40–30 km, further disruption at 26–24 km. Times interpolated on this track. Rates, offsets, light and lifetimes are illustrative, not individual identified fragments."
@@ -996,74 +1115,81 @@
               "value": 0.1,
               "basis": "assumed",
               "rationale": "Prompt luminous wake only, assumed about 0.1 s following IMO Handbook for Meteor Observers, section 2.9.3. Sunlit dust is modelled separately."
-            }
-          },
-          {
-            "id": "piece-1",
-            "sheds": [],
-            "lagS": {
-              "value": 0.4,
-              "basis": "assumed",
-              "rationale": "After the break-up between 45 and 30 km, pieces carried on along the same path, the largest reaching Lake Chebarkul (Borovička et al. 2013). Their spacing and brightness here are assumed."
             },
-            "fromT": {
-              "value": 9500,
+            "ablation": {
+              "value": {
+                "massKg": 1830,
+                "densityKgM3": 3300,
+                "sigma": 0.01,
+                "scatteringM2Kg": 200,
+                "fromT": 9650
+              },
               "basis": "assumed",
-              "rationale": "After the break-up between 45 and 30 km, pieces carried on along the same path, the largest reaching Lake Chebarkul (Borovička et al. 2013). Their spacing and brightness here are assumed."
-            },
-            "untilT": {
-              "value": 15000,
-              "basis": "stated",
-              "rationale": "Borovička et al. 2013 (Nature 503, 235) and Golubaev et al. 2015: observed from 95.1 km over 54°30'55\" N 64°00'03\" E, azimuth of travel 283.4°, slope 18.5°, 19.03 km/s; the points down the path are derived from these along a straight line (the Earth's curve over 250 km ignored)."
-            },
-            "absoluteMagnitude": {
-              "value": -15,
-              "basis": "assumed",
-              "rationale": "After the break-up between 45 and 30 km, pieces carried on along the same path, the largest reaching Lake Chebarkul (Borovička et al. 2013). Their spacing and brightness here are assumed."
-            },
-            "color": {
-              "value": "#ffd9a0",
-              "basis": "assumed",
-              "rationale": "After the break-up between 45 and 30 km, pieces carried on along the same path, the largest reaching Lake Chebarkul (Borovička et al. 2013). Their spacing and brightness here are assumed."
-            },
-            "trainS": {
-              "value": 0.1,
-              "basis": "assumed",
-              "rationale": "Prompt luminous wake only, assumed about 0.1 s following IMO Handbook for Meteor Observers, section 2.9.3. Sunlit dust is modelled separately."
+              "rationale": "Borovička et al. (2013), Extended Data Fig. 6d, F1: density and ablation coefficient from the fit. Initial mass estimated by integrating the single-body law back from the fitted terminal mass of 450 kg on the approximate Popova et al. path. Association between the studies, spherical shape, drag coefficient of one, start time and effective scattering area are assumptions."
             }
           },
           {
             "id": "piece-2",
             "sheds": [],
-            "lagS": {
-              "value": 0.9,
-              "basis": "assumed",
-              "rationale": "After the break-up between 45 and 30 km, pieces carried on along the same path, the largest reaching Lake Chebarkul (Borovička et al. 2013). Their spacing and brightness here are assumed."
-            },
             "fromT": {
-              "value": 9500,
+              "value": 9650,
               "basis": "assumed",
-              "rationale": "After the break-up between 45 and 30 km, pieces carried on along the same path, the largest reaching Lake Chebarkul (Borovička et al. 2013). Their spacing and brightness here are assumed."
+              "rationale": "Approximate emergence at 27 km, Popova et al., supplementary Table S1 and Fig. S15."
             },
             "untilT": {
-              "value": 15000,
-              "basis": "stated",
-              "rationale": "Borovička et al. 2013 (Nature 503, 235) and Golubaev et al. 2015: observed from 95.1 km over 54°30'55\" N 64°00'03\" E, azimuth of travel 283.4°, slope 18.5°, 19.03 km/s; the points down the path are derived from these along a straight line (the Earth's curve over 250 km ignored)."
+              "value": 12040,
+              "basis": "assumed",
+              "rationale": "Estimated from the distance between measured endpoints and the mean speed of 13.05 km/s (Popova et al., supplementary material p. 19)."
             },
             "absoluteMagnitude": {
               "value": -13,
               "basis": "assumed",
-              "rationale": "After the break-up between 45 and 30 km, pieces carried on along the same path, the largest reaching Lake Chebarkul (Borovička et al. 2013). Their spacing and brightness here are assumed."
+              "rationale": "Assumed colour and brightness of the southern fragment in Fig. S15, Popova et al. (2013)."
             },
             "color": {
               "value": "#ffd9a0",
               "basis": "assumed",
-              "rationale": "After the break-up between 45 and 30 km, pieces carried on along the same path, the largest reaching Lake Chebarkul (Borovička et al. 2013). Their spacing and brightness here are assumed."
+              "rationale": "Assumed colour and brightness of the southern fragment in Fig. S15, Popova et al. (2013)."
             },
             "trainS": {
               "value": 0.1,
               "basis": "assumed",
               "rationale": "Prompt luminous wake only, assumed about 0.1 s following IMO Handbook for Meteor Observers, section 2.9.3. Sunlit dust is modelled separately."
+            },
+            "track": {
+              "value": [
+                {
+                  "t": 9650,
+                  "lat": 54.859,
+                  "lng": 61.278,
+                  "altitudeKm": 27
+                },
+                {
+                  "t": 10360,
+                  "lat": 54.86,
+                  "lng": 61.125,
+                  "altitudeKm": 24.9
+                },
+                {
+                  "t": 12040,
+                  "lat": 54.899,
+                  "lng": 60.806,
+                  "altitudeKm": 18
+                }
+              ],
+              "basis": "assumed",
+              "rationale": "Popova et al. (2013), supplementary material pp. 19–20, Fig. S15. The last two positions are measured for the southern fragment. Common origin at 27 km and timing relative to 03:20:23 UTC are estimated."
+            },
+            "ablation": {
+              "value": {
+                "massKg": 6920,
+                "densityKgM3": 3300,
+                "sigma": 0.05,
+                "scatteringM2Kg": 110,
+                "fromT": 9650
+              },
+              "basis": "assumed",
+              "rationale": "Borovička et al. (2013), Extended Data Fig. 6d, F2: density and ablation coefficient from the fit. Initial mass estimated by integrating the single-body law back from the fitted terminal mass of 30 kg on the approximate Popova et al. path. Association between the studies, spherical shape, drag coefficient of one, start time and effective scattering area are assumptions."
             }
           }
         ]
@@ -1089,7 +1215,7 @@
     },
     "roads": {
       "src": "sky-test-chelyabinsk.roads.json",
-      "playbackSrc": "playback.c8c0e9ba666be01a9f03.json",
+      "playbackSrc": "playback.06b9a363a6c070ce877f.json",
       "takenOn": "2026-12-13",
       "attribution": "Roads © IGN, BD TOPO, in France; © OpenStreetMap contributors elsewhere, as drawn today"
     },

@@ -101,6 +101,16 @@ describe("ReentryEditor", () => {
     expect(reentry.track[0].altitudeKm).toBe(95)
   })
 
+  test("the dust parameters belong to the selected fragment and editing preserves earlier recordings", async () => {
+    const event = chelyabinsk()
+    event.fragments[0].ablation = { massKg: 50 }
+    const { sighting } = await build({ reentries: [event] })
+    typed(container.querySelector('#reentry-fragment-parameters [data-key="ablation.massKg"]')!, "120")
+    typed(container.querySelector('#reentry-fragment-parameters [data-key="ablation.sigma"]')!, "0.025")
+    expect(sighting.skyEvents!.reentries![0].fragments[0].ablation).toEqual({ massKg: 120, sigma: 0.025 })
+    expect(event.fragments[0].ablation).toEqual({ massKg: 50 })
+  })
+
   test("the + of the path puts a point at the playhead, where the fireball is then, and shows it", async () => {
     const { sighting } = await build({ reentries: [chelyabinsk()] }, 4000)
     adds()[0].click()

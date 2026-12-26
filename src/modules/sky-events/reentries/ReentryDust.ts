@@ -1,3 +1,4 @@
+import { DustSource } from "./DustSource.js"
 import { DustMotion } from "./DustMotion.js"
 import { Color } from "three"
 import { ForwardDiffraction } from "../../../engine/atmosphere/ForwardDiffraction.js"
@@ -31,11 +32,14 @@ export class ReentryDust {
   }
 
   static columns(event: ReentryJson, now: number, frame: SkyEventFrame): DustSample[][] {
-    const profile = event.dust
-    const sun = frame.sun
-    if (!profile || profile.length < 2 || !sun || event.track.length < 2) return []
-    const start = Math.max(profile[0].t, event.track[0].t)
-    const stop = Math.min(profile[profile.length - 1].t, event.track[event.track.length - 1].t)
+    if (!frame.sun) return []
+    return DustSource.of(event).flatMap(source => ReentryDust.plume(event, source, now, frame))
+  }
+
+  private static plume(event: ReentryJson, source: DustSource, now: number, frame: SkyEventFrame): DustSample[][] {
+    const { profile, start, stop, at, step, points } = source
+    const sun = frame.sun!
+
     const end = Math.min(now, stop)
     if (end <= start) return []
     const light = horizontalToCartesian(sun.altitudeDeg, sun.azimuthDeg, 1)
@@ -43,16 +47,16 @@ export class ReentryDust {
     const cooling = Math.max(0.01, event.dustCoolingS ?? 60)
     const hot = profile.some(row => (row.hotRiseMS ?? 0) > 0)
     const columns: DustSample[][] = hot ? [[], [], []] : [[], []]
-    // Keep the deposit grid fixed as the head moves, even on a short trajectory.
-    const step = (stop - start) / Math.min(512, Math.max(32, Math.ceil((stop - start) / 30)))
+    const last = Math.min(points.length - 1, Math.ceil((end - start) / step))
+    const tip = end === stop ? points[last] : at(end)
     let k = 1, phase = 0
-    for (let i = 0; i <= Math.ceil((end - start) / step); i++) {
-      const t = Math.min(start + i * step, end)
-      const point = ReentrySighting.leadAt(event, t)
+    for (let i = 0; i <= last; i++) {
+      const t = i === last ? end : start + i * step
+      const point = i === last ? tip : points[i]
       if (!point) continue
       while (k < profile.length - 1 && profile[k].t < t) k++
       const a = profile[k - 1], b = profile[k]
-      const f = (t - a.t) / Math.max(1, b.t - a.t)
+      const f = b.t > a.t ? (t - a.t) / (b.t - a.t) : 0
       const mix = (x: number, y: number) => Math.max(0, x + f * (y - x))
       const width = mix(a.widthM, b.widthM)
       const depth = mix(a.opticalDepth, b.opticalDepth)
@@ -68,8 +72,8 @@ export class ReentryDust {
       // In a vertical entry gravity acts along the track, so the transverse
       // component driving the vortex pair vanishes. For a shallow entry the
       // two cores roll outwards in the horizontal normal to the path.
-      const before = ReentrySighting.leadAt(event, start + Math.max(0, i - 1) * step) ?? point
-      const after = ReentrySighting.leadAt(event, Math.min(end, t + step)) ?? point
+      const before = points[i - 1] ?? point
+      const after = (i + 1 >= last ? tip : points[i + 1]) ?? point
       const east = 111195 * Math.cos(point.lat * Math.PI / 180) * (((after.lng - before.lng + 540) % 360) - 180)
       const north = 111195 * (after.lat - before.lat)
       const pathM = Math.hypot(east, north, after.heightM - before.heightM) / 2
@@ -94,12 +98,15 @@ export class ReentryDust {
       // on sparse paths. The two sides evolve separately as they roll up.
       phase += Math.min(0.9, 2.4 * pathM / Math.max(1, width))
       const eddy = ReentryDust.fluctuation(phase * 0.4) + 0.4 * ReentryDust.fluctuation(phase + 0.2 * turnover)
-      const wobble = 0.12 * width * mixing * eddy
+      // Unresolved turbulent displacements grow on the diffusion scale,
+      // including after the bulk rise slows. Cold dust stays unsplit.
+      const stirring = mixing * Math.sqrt(2 * diffusivity * age)
+      const wobble = (0.12 * width * mixing + stirring) * eddy
       for (let side = 0; side < 2; side++) {
         const sign = side ? 1 : -1
         const roll = split * ReentryDust.fluctuation(sign * phase + 0.3 * turnover)
         const shifted = DustMotion.move(point, drift.eastM + sign * offset * north / length,
-          drift.northM - sign * offset * east / length, rise + wobble + 0.24 * width * mixing * roll)
+          drift.northM - sign * offset * east / length, rise + wobble + (0.24 * width * mixing + stirring) * roll)
         const size = radius * (1 + 0.35 * mixing * (0.5 * eddy + roll))
         columns[side].push(ReentryDust.project(frame, shifted, size, pathM, depth * width * (1 - hotShare) / 4, light, solarLux))
       }
