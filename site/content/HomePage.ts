@@ -289,7 +289,7 @@ show(0)`
       en: {
         eyebrow: "Free software · embeddable anywhere",
         edit: "Reconstruct a sighting",
-        intro: "<strong>Reconstruct</strong> the witness's sighting, then <strong>project</strong> it, along with the attempts to explain it, into the real world.",
+        intro: "<strong>Reconstruct</strong> the sighting, then <strong>project</strong> it into the real world, with the attempts to explain it.",
         watch: "Watch the method in action",
         demos: "Explore demos",
         title: "From a 2D sighting to 3D readings",
@@ -302,7 +302,7 @@ show(0)`
       fr: {
         eyebrow: "Logiciel libre · intégrable partout",
         edit: "Reconstituer une observation",
-        intro: "<strong>Reconstituer</strong> l'observation du témoin, puis la <strong>projeter</strong>, elle et ses tentatives d'explications, dans le monde réel.",
+        intro: "<strong>Reconstituer</strong> l'observation, puis la <strong>projeter</strong> dans le monde réel, avec ses tentatives d'explications.",
         watch: "Découvrir la méthode en vidéo",
         demos: "Voir les démos",
         title: "De l’observation 2D aux lectures 3D",
@@ -315,7 +315,7 @@ show(0)`
       es: {
         eyebrow: "Software libre · integrable en cualquier sitio",
         edit: "Reconstruye un avistamiento",
-        intro: "<strong>Reconstruir</strong> la observación del testigo y luego <strong>proyectarla</strong>, junto con los intentos de explicarla, en el mundo real.",
+        intro: "<strong>Reconstruir</strong> la observación y luego <strong>proyectarla</strong> en el mundo real, con los intentos de explicarla.",
         watch: "Ver el método en vídeo",
         demos: "Ver ejemplos",
         title: "De la observación en 2D a las lecturas en 3D",
@@ -328,7 +328,7 @@ show(0)`
       it: {
         eyebrow: "Software libero · integrabile ovunque",
         edit: "Ricostruisci un avvistamento",
-        intro: "<strong>Ricostruire</strong> l'osservazione del testimone, poi <strong>proiettarla</strong>, insieme ai tentativi di spiegarla, nel mondo reale.",
+        intro: "<strong>Ricostruire</strong> l'osservazione, poi <strong>proiettarla</strong> nel mondo reale, con i tentativi di spiegarla.",
         watch: "Scopri il metodo in video",
         demos: "Guarda gli esempi",
         title: "Dall’osservazione 2D alle letture 3D",

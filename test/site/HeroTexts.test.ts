@@ -9,12 +9,12 @@ import { PlayerPage } from "../../site/content/PlayerPage.js"
 
 /**
  * The heads of the menu's sections are one height, whatever the language, for the horizon to stay where it is from one to the next
- * (`.hero` in style.css): two lines of title, and three of lede on a phone, four on the narrowest. These are the lengths that hold in them.
+ * (`.hero` in style.css): two lines of title, and three of lede on the narrowest phone. These are the lengths that hold in them.
  */
 describe("The texts of the sections' heads", () => {
 
   const TITLE = 42
-  const LEDE = 115
+  const LEDE = 104
 
   const pages = { home: new HomePage(new DemoCatalogue()), play: new PlayerPage(), edit: new EditorPage(), demos: new DemosPage(), docs: new DocsPage(), faq: new FaqPage() }
 
