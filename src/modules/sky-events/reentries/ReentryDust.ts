@@ -145,7 +145,10 @@ export class ReentryDust {
     const outgoing = frame.transmittanceFromSpace(position)
     const scatter = solarLux * (1 - Math.exp(-depth)) * frame.cloudTransmission(position) / (4 * Math.PI)
     tint.setRGB(incident[0] * outgoing[0], incident[1] * outgoing[1], incident[2] * outgoing[2])
-    const visible = frame.detection ? SkyDetection.visibility(scatter * tint.g * radius / optical,
+    // Dust is part of the sunlit scene. For a camera, sum the overlapping parcels
+    // before exposure and tone mapping, like any cloud. Applying a stellar detection
+    // limit to each parcel erased fine structure even brighter than the sky.
+    const visible = frame.detection?.visual ? SkyDetection.visibility(scatter * tint.g * radius / optical,
       frame.detection.trainLimitCdM2(position.altitudeDeg, 4 * optical ** 2)) : 1
     tint.multiplyScalar(visible * scatter * frame.relativeScale * radius / radiusRad)
     return sample

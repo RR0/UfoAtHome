@@ -20,7 +20,8 @@ export class SkyDetection {
   private readonly previous = new Vector3()
   readonly resolutionRad: number
   readonly seconds: number
-  private readonly visual: boolean
+  /** Visual contrast thresholding applies before the eye finish. A sensor records scene radiance. */
+  readonly visual: boolean
   private readonly thresholdLux: number
   private readonly zenith: number
 

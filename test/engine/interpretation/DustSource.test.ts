@@ -1,4 +1,6 @@
 import { describe, expect, test } from "vitest"
+import { Instruments } from "../../../src/engine/instrument/Instrument.js"
+import { SkyDetection } from "../../../src/render3d/SkyDetection.js"
 import { DustSource } from "../../../src/modules/sky-events/reentries/DustSource.js"
 import { ReentryDust } from "../../../src/modules/sky-events/reentries/ReentryDust.js"
 import { ReentrySighting, type ReentryJson, type ReentryFragment } from "../../../src/modules/sky-events/reentries/Reentry.js"
@@ -14,6 +16,26 @@ describe("fragment dust", () => {
     air: { transmittanceFromSpace: () => [1, 1, 1] },
     transmittanceFromSpace: () => [1, 1, 1], cloudTransmission: () => 1
   } as unknown as SkyEventFrame
+
+  test("a camera integrates sunlit dust independently of the stellar cutoff, with optical dilution and cloud cover", () => {
+    const dust = [0, 2000].map(t => ({ t, widthM: 16, opticalDepth: 0.02, riseMS: 0 }))
+    const event = { ...fireball, dust, fragments: [] }
+    const sample = (id: string, limit: number, transmission = 1) => {
+      const instrument = Instruments.byId(id)
+      const detection = new SkyDetection(instrument, Instruments.fieldOfViewDeg(instrument), undefined,
+        instrument.exposureSeconds, limit, () => 270)
+      return ReentryDust.columns(event, 3000, { ...frame, detection, cloudTransmission: () => transmission })[0][0]
+    }
+    for (const id of ["dashcam", "cctv"]) {
+      const parcel = sample(id, -8)
+      expect(parcel.tint.g).toBeGreaterThan(0)
+      expect(parcel.tint.g).toBeCloseTo(sample(id, 6).tint.g)
+      expect(sample(id, -8, 0).tint.g).toBe(0)
+    }
+    expect(sample("dashcam", -8).radiusRad).toBeLessThan(sample("cctv", -8).radiusRad)
+    expect(sample("dashcam", -8).tint.g).toBeGreaterThan(sample("cctv", -8).tint.g)
+    expect(sample("eye", -8).tint.g).toBeLessThan(sample("eye", 6).tint.g)
+  })
 
   test("the head and dust use the same path, even with lag or a separate track", () => {
     const other = track.map(k => ({ ...k, lat: 0.2, t: 500 + k.t }))
