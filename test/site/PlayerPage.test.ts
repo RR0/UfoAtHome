@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
+import { DemoCatalogue, demoPlayUrl } from "../../site/content/DemoCatalogue.js"
 import { PlayerPage } from "../../site/content/PlayerPage.js"
 
 const path = "/demo-data/sky-test-crepuscular-rays.json"
@@ -28,6 +29,21 @@ afterEach(() => {
 })
 
 describe("Player page when WebGL is blocked or lost", () => {
+  it("never substitutes a video for any catalogue entry when WebGL refuses to start", async () => {
+    const { open, create, status, video } = player()
+    create.mockImplementation(() => { throw new DOMException("GPU disabled", "WebGLUnavailableError") })
+    const entries = new DemoCatalogue().demos
+    expect(entries.length).toBeGreaterThan(0)
+    for (const entry of entries) {
+      const file = new URL(demoPlayUrl(entry), location.origin).searchParams.get("file")!
+      expect(new URL(file).pathname).toMatch(/\.json$/)
+      await open(file)
+      expect(video(), entry.id).toBeNull()
+      expect(status.textContent, entry.id).toContain("WebGL 2")
+    }
+    expect(create).toHaveBeenCalledTimes(entries.length)
+  })
+
   it.each([path, "/demo-data/sky-test-clouds.json"])("can retry %s after a refused context without a video", async src => {
     const { open, create, video, status, play } = player()
     expect(create).not.toHaveBeenCalled()
