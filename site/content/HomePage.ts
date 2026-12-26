@@ -9,10 +9,10 @@ export class HomePage implements SitePage {
     slug: "",
     navLabel: { en: "Home", fr: "Accueil", es: "Inicio", it: "Home" },
     title: {
-      en: "Reconstruct what the witness saw",
-      fr: "Reconstituer ce que le témoin a vu",
-      es: "Reconstruir lo que vio el testigo",
-      it: "Ricostruire ciò che ha visto il testimone"
+      en: "Understand what the witness saw",
+      fr: "Comprendre ce que le témoin a vu",
+      es: "Comprender lo que vio el testigo",
+      it: "Comprendere ciò che ha visto il testimone"
     },
     description: {
       en: "UFO@home is a free, open-source tool that replays a UFO sighting as its witness described it — "
@@ -289,7 +289,7 @@ show(0)`
       en: {
         eyebrow: "Free software · embeddable anywhere",
         edit: "Reconstruct a sighting",
-        intro: "Reconstruct in <strong>2D</strong> what the witness describes, then test explanations in <strong>3D</strong> against the known facts.",
+        intro: "<strong>Reconstruct</strong> the witness's sighting, then <strong>project</strong> it, along with the attempts to explain it, into the real world.",
         watch: "Watch the method in action",
         demos: "Explore demos",
         title: "From a 2D sighting to 3D readings",
@@ -302,7 +302,7 @@ show(0)`
       fr: {
         eyebrow: "Logiciel libre · intégrable partout",
         edit: "Reconstituer une observation",
-        intro: "Reconstituer en <strong>2D</strong> ce que le témoin décrit, puis confronter en <strong>3D</strong> les explications aux faits connus.",
+        intro: "<strong>Reconstituer</strong> l'observation du témoin, puis la <strong>projeter</strong>, elle et ses tentatives d'explications, dans le monde réel.",
         watch: "Découvrir la méthode en vidéo",
         demos: "Voir les démos",
         title: "De l’observation 2D aux lectures 3D",
@@ -315,7 +315,7 @@ show(0)`
       es: {
         eyebrow: "Software libre · integrable en cualquier sitio",
         edit: "Reconstruye un avistamiento",
-        intro: "Reconstruir en <strong>2D</strong> lo que describe el testigo y contrastar en <strong>3D</strong> las explicaciones con los hechos.",
+        intro: "<strong>Reconstruir</strong> la observación del testigo y luego <strong>proyectarla</strong>, junto con los intentos de explicarla, en el mundo real.",
         watch: "Ver el método en vídeo",
         demos: "Ver ejemplos",
         title: "De la observación en 2D a las lecturas en 3D",
@@ -328,7 +328,7 @@ show(0)`
       it: {
         eyebrow: "Software libero · integrabile ovunque",
         edit: "Ricostruisci un avvistamento",
-        intro: "Ricostruire in <strong>2D</strong> ciò che descrive il testimone, poi confrontare in <strong>3D</strong> le spiegazioni con i fatti.",
+        intro: "<strong>Ricostruire</strong> l'osservazione del testimone, poi <strong>proiettarla</strong>, insieme ai tentativi di spiegarla, nel mondo reale.",
         watch: "Scopri il metodo in video",
         demos: "Guarda gli esempi",
         title: "Dall’osservazione 2D alle letture 3D",

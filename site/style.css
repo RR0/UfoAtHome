@@ -276,7 +276,7 @@ section.band:is(.hero + *, .hero + dialog + *) { border-top-color: transparent; 
 }
 @media print { .sky { display: none; } }
 /* As tall in every section and every language, or the horizon would jump from one to the next: room for a title of two lines and a
-   lede of two, three on a phone. test/site/HeroTexts.test.ts holds the texts to it. */
+   lede of two, three on a phone, four on the narrowest. test/site/HeroTexts.test.ts holds the texts to it. */
 .hero {
   --title-size: max(min(2.1rem, 8.2vw), min(5.5vw, 3.4rem)); --lede-size: 1.2rem; --lede-lines: 2;
 }
@@ -285,6 +285,7 @@ section.band:is(.hero + *, .hero + dialog + *) { border-top-color: transparent; 
 .hero .lede { max-width: 50ch; font-size: var(--lede-size); margin-bottom: 0; }
 @media (max-width: 700px) { .hero { --lede-size: 1.08rem; } }
 @media (max-width: 560px) { .hero { --lede-lines: 3; } }
+@media (max-width: 359px) { .hero { --lede-lines: 4; } }
 .hero-actions { display: flex; gap: 0.8rem; flex-wrap: wrap; align-items: center; margin-bottom: 1.8rem; }
 
 .btn {
