@@ -326,48 +326,73 @@ describe("lit from below by a beam", () => {
     volume.setLights(lights, { x: 0, y: 1.6, z: 0 })
     return volume
   }
-  const toward = (p: { x: number, y: number, z: number }) => {
-    const length = Math.hypot(p.x, p.y, p.z)
-    return { x: p.x / length, y: p.y / length, z: p.z / length }
-  }
+  const eye = { x: 0, y: 1.6, z: 0 }
 
-  const atBase = (x: number, z = 0) => toward({ x, y: 1500 - 1.6, z })
-  // The test deck's transport length: 1 / (EXTINCTION × density 1 × (1 − 0.85)), 222 m; its albedo through 800 m, 0.73.
-  const z0 = 1 / (VolumetricCloudLayer.EXTINCTION * (1 - VolumetricCloudLayer.CLOUD_ASYMMETRY))
-
-  it("sends back a pale patch where the beam meets the base: a tenth of a cd/m² for a skytracker's head, not the tens of a spot as wide as the beam", () => {
+  it("places the return inside the cloud and conserves the returned flux across the core and halo", () => {
     const volume = lit()
-    const [r] = volume.beamsPatchAt(atBase(3000))
-    // 3 × 10⁸ cd at 1.5 km is 133 lux on 26 m; spread by the cloud over its transport length, it comes back at some 0.08 cd/m².
-    expect(r).toBeGreaterThan(0.05)
-    expect(r).toBeLessThan(0.12)
+    const u = volume.uniforms
+    expect(u.lightCount.value).toBe(1)
+    expect(u.lightCenter.value[0].x).toBe(3000)
+    expect(u.lightCenter.value[0].y).toBeGreaterThan(layer.baseM - eye.y)
+    expect(u.lightCenter.value[0].y).toBeLessThan(layer.baseM + 200)
+    const peak = u.lightPeak.value[0].x
+    expect(peak).toBeGreaterThan(0.05)
+    expect(peak).toBeLessThan(0.12)
+    const { x: halo2, y: core2, z: ratio } = u.lightSpread.value[0]
+    expect(core2).toBeLessThan(halo2)
+    expect(core2 * ratio).toBeCloseTo(halo2, 6)
+    const sharpness = 4 * Math.LN2 / lamp.fwhmRad ** 2
+    const depth = layer.thicknessM * VolumetricCloudLayer.EXTINCTION * (1 - VolumetricCloudLayer.CLOUD_ASYMMETRY)
+    const returned = peak * 2 * Math.PI ** 2 * halo2
+    expect(returned / (lamp.rgb[0] * Math.PI / sharpness)).toBeCloseTo(depth / (4 / 3 + depth), 2)
     volume.dispose()
   })
 
-  it("sends back the deck's albedo of the beam's flux, over a patch as wide as the transport length", () => {
+  it("follows a slanting beam to the water it encounters, and leaves no patch in a gap", () => {
     const volume = lit()
-    const centre = volume.beamsPatchAt(atBase(3000))[1]
-    // Two hundred metres aside, still a third of the middle; forty metres aside, nearly all of it: no edge at the beam's own width.
-    expect(volume.beamsPatchAt(atBase(3000, 40))[1]).toBeGreaterThan(0.9 * centre)
-    expect(volume.beamsPatchAt(atBase(3000, z0))[1]).toBeGreaterThan(0.3 * centre)
-    expect(volume.beamsPatchAt(atBase(3000, z0))[1]).toBeLessThan(0.4 * centre)
-    // Its luminance summed over the base, times pi: what came back of the flux, I pi / sharpness.
-    let flux = 0
-    for (let rho = 5; rho < 20000; rho += 10) flux += Math.PI * volume.beamsPatchAt(atBase(3000, rho))[1] * 2 * Math.PI * rho * 10
-    const sharpness = 4 * Math.LN2 / (Math.PI / 180) ** 2
-    const reduced = 800 / z0
-    expect(flux / (3e8 * Math.PI / sharpness)).toBeCloseTo(reduced / (4 / 3 + reduced), 1)
+    const beam = { ...lamp, axis: { x: 0.6, y: 0.8, z: 0 } }
+    let bottom = 1500
+    volume.densityAt = p => p.y > bottom ? 1 : 0
+    volume.setLights([beam], eye)
+    const low = volume.uniforms.lightCenter.value[0].clone()
+    bottom += 240
+    volume.setLights([beam], eye)
+    const high = volume.uniforms.lightCenter.value[0]
+    expect(high.y - low.y).toBeCloseTo(240, -1)
+    expect(high.x - low.x).toBeCloseTo(180, -1)
+    bottom = 2400
+    volume.setLights([beam], eye)
+    expect(volume.uniforms.lightCount.value).toBe(0)
     volume.dispose()
   })
 
-  it("is as bright as what the clouds below its base let through, and nothing with no light", () => {
-    const half = lit([{ ...lamp, throughCloudsBelow: () => 0.5 }])
-    const full = lit()
-    expect(half.beamsPatchAt(atBase(3000))[0]).toBeCloseTo(full.beamsPatchAt(atBase(3000))[0] / 2, 6)
-    const none = lit([])
-    expect(none.beamsPatchAt(atBase(3000))).toEqual([0, 0, 0])
-    expect(none.uniforms.lightCount.value).toBe(0)
-    for (const volume of [half, full, none]) volume.dispose()
+  it("loses and recovers the return as an isolated cloud drifts across the beam", () => {
+    const volume = lit()
+    volume.update({ ...layer, coverage: 0 }, eye.y, {
+      id: "bank", eastM: lamp.x, northM: 0, widthM: 600, depthM: 600, rotationDeg: 0,
+      baseM: layer.baseM, thicknessM: layer.thicknessM, density: 1
+    })
+    for (const offset of [0, 1000, 0]) {
+      volume.setOffset(offset, 0)
+      volume.setLights([lamp], eye)
+      expect(volume.uniforms.lightCount.value).toBe(offset ? 0 : 1)
+    }
+    volume.dispose()
+  })
+
+  it("dims a return through lower clouds and in a translucent wisp, then clears it when switched off", () => {
+    const volume = lit()
+    const u = volume.uniforms
+    const full = u.lightPeak.value[0].x
+    volume.setLights([{ ...lamp, throughCloudsBelow: () => 0.5 }], eye)
+    expect(u.lightPeak.value[0].x).toBeCloseTo(full / 2, 6)
+    volume.densityAt = () => 0.005
+    volume.setLights([lamp], eye)
+    expect(u.lightPeak.value[0].x).toBeGreaterThan(0)
+    expect(u.lightPeak.value[0].x).toBeLessThan(0.15 * full)
+    volume.setLights([], eye)
+    expect(u.lightCount.value).toBe(0)
+    volume.dispose()
   })
 })
 

@@ -847,10 +847,10 @@ export class DemoCatalogue {
           src: "/demo-data/sky-test-skytracker.json",
           title: { en: "A skytracker on the clouds", fr: "Un skytracker sur les nuages", es: "Un skytracker en las nubes", it: "Uno skytracker sulle nuvole" },
           blurb: {
-            en: "East of Lyon on a November night, a deck of stratocumulus at 900 m broken only by narrow lanes: a four-headed xenon skytracker 3 km off sends its beams up in a cloverleaf. The beams are pale from here; what stands out are the four patches of light running over the base of the clouds. Place, searchlight and clouds are assumed.",
-            fr: "À l'est de Lyon une nuit de novembre, un plafond de stratocumulus à 900 m à peine troué de couloirs étroits : un skytracker au xénon à quatre têtes, à 3 km, envoie ses faisceaux en trèfle. D'ici les faisceaux sont pâles ; ce qui se voit, ce sont les quatre taches de lumière qui courent sur la base des nuages. Le lieu, le projecteur et les nuages sont supposés.",
-            es: "Al este de Lyon una noche de noviembre, un techo de estratocúmulos a 900 m apenas roto por pasillos estrechos: un skytracker de xenón de cuatro cabezales, a 3 km, envía sus haces en trébol. Desde aquí los haces son pálidos; lo que destaca son las cuatro manchas de luz que corren por la base de las nubes. El lugar, el reflector y las nubes son supuestos.",
-            it: "A est di Lione una notte di novembre, un tetto di stratocumuli a 900 m appena rotto da stretti corridoi: uno skytracker allo xeno a quattro teste, a 3 km, manda i suoi fasci a quadrifoglio. Da qui i fasci sono pallidi; ciò che si vede sono le quattro macchie di luce che corrono sulla base delle nuvole. Il luogo, il proiettore e le nuvole sono ipotizzati."
+            en: "East of Lyon, searchlights 3 km away sweep across broken stratocumulus at 900 m. Watch the patches fade in gaps and reappear on cloud edges. Can you see the beams below them? The site, weather and light show are hypothetical.",
+            fr: "À l’est de Lyon, des projecteurs à 3 km de l’observateur balayent des stratocumulus à 900 m. Suivez les taches lumineuses qui s’estompent dans les trouées et réapparaissent au bord des nuages. Distinguez-vous les faisceaux en dessous ? Le lieu, la météo et le spectacle sont fictifs.",
+            es: "Al este de Lyon, unos reflectores a 3 km del observador barren los estratocúmulos a 900 m. Las manchas de luz se desvanecen en los claros y reaparecen en los bordes de las nubes. ¿Se distinguen los haces por debajo? El lugar, el tiempo y el espectáculo son hipotéticos.",
+            it: "A est di Lione, alcuni proiettori a 3 km dall’osservatore illuminano gli stratocumuli a 900 m. Le chiazze di luce svaniscono nei varchi e riappaiono ai bordi delle nuvole. Si distinguono i fasci sotto le nuvole? Il luogo, il tempo e lo spettacolo sono ipotetici."
           }
         },
         {

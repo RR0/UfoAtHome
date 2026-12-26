@@ -2,6 +2,8 @@ import { AdditiveBlending, BufferAttribute, BufferGeometry, DoubleSide, Group, M
 import type { Vector3 } from "three"
 import type { AerialPerspective } from "../../../engine/atmosphere/AerialPerspective.js"
 import type { SkyEventFrame, SkyEventPickContext, SkyEventSimulation } from "../SkyEventKind.js"
+import { SkyDetection } from "../../../render3d/SkyDetection.js"
+import { Photometry } from "../../../render3d/Photometry.js"
 import { LaserBeamSighting } from "./LaserBeam.js"
 import { AtmosphereProfile } from "../../../engine/atmosphere/AtmosphereProfile.js"
 import type { BeamJson, BeamView } from "./LaserBeam.js"
@@ -36,6 +38,8 @@ export interface BeamLine {
   id: string
   points: BeamPlaced[]
   spectrum: BeamSpectrum
+  /** Optional visual contrast test for the shaft, independent of what reaches a cloud. */
+  detection?: SkyDetection
 }
 
 /**
@@ -156,7 +160,7 @@ export class BeamSystem implements SkyEventSimulation<BeamJson> {
       this.drawn.push({ id: line.id, points: placed })
       for (let i = 0; i + 1 < placed.length; i++) {
         if (this.segments >= BeamSystem.MAX_SEGMENTS) break
-        const next = this.pushSegment(vertex, placed[i], placed[i + 1], line.spectrum, frame)
+        const next = this.pushSegment(vertex, placed[i], placed[i + 1], line, frame)
         if (next > vertex) this.segments++
         vertex = next
       }
@@ -211,7 +215,7 @@ export class BeamSystem implements SkyEventSimulation<BeamJson> {
   private static readonly SMOOTH_RATIO = 1.08
   private static readonly MAX_HALVINGS = 6
 
-  private pushSegment(vertex: number, a: Placed, b: Placed, spectrum: BeamSpectrum, frame: BeamFrame, halvings = 0): number {
+  private pushSegment(vertex: number, a: Placed, b: Placed, line: BeamLine, frame: BeamFrame, halvings = 0): number {
     const along = { x: b.x - a.x, y: b.y - a.y, z: b.z - a.z }
     const length = Math.hypot(along.x, along.y, along.z)
     if (length < 1e-6) return vertex
@@ -226,8 +230,20 @@ export class BeamSystem implements SkyEventSimulation<BeamJson> {
       const cosTurn = (direction.x * toEye.x + direction.y * toEye.y + direction.z * toEye.z) / distance
       const sinTurn = Math.sqrt(Math.max(0, 1 - cosTurn * cosTurn))
       // The haze's share as uneven as the haze is there (see LaserBeamSighting.patchAt); the air's own, even.
-      const scattered = spectrum.scatteredAt(frame.air, point.altitudeM, point.haze, cosTurn)
-      return { sinTurn, scattered, through: frame.transmittanceTo(point.x, point.y, point.z) }
+      const scattered = line.spectrum.scatteredAt(frame.air, point.altitudeM, point.haze, cosTurn)
+      const through = frame.transmittanceTo(point.x, point.y, point.z)
+      const detection = line.detection
+      let visibility = 1
+      if (detection?.visual) {
+        // Approximate a local stretch by a patch one optical width across.
+        // Test its mean luminance before the pixel floor and the halo split.
+        const width = Math.max(point.widthM / distance, detection.resolutionRad)
+        const luminance = Photometry.luminanceOf([scattered[0] * through[0], scattered[1] * through[1], scattered[2] * through[2]])
+          * point.powerW / (distance * width * Math.max(sinTurn, 1e-3))
+        const altitude = Math.asin(-toEye.y / distance) * 180 / Math.PI
+        visibility = SkyDetection.visibility(luminance, detection.trainLimitCdM2(altitude, width ** 2))
+      }
+      return { sinTurn, scattered, through, visibility }
     }
     const minShownAt = (point: Placed): number => BeamSystem.MIN_PIXELS * frame.pixelRad * Math.hypot(point.x - frame.eye.x, point.y - frame.eye.y, point.z - frame.eye.z)
     const distanceTo = (point: Placed): number => Math.hypot(point.x - frame.eye.x, point.y - frame.eye.y, point.z - frame.eye.z)
@@ -239,13 +255,14 @@ export class BeamSystem implements SkyEventSimulation<BeamJson> {
       const grown = Math.min(1, Math.max(0, ratio - 1))
       return BeamSystem.HALO_SHARE * grown * grown * (3 - 2 * grown)
     }
-    const lights = new Map([a, b].map(point => [point, lightAt(point)]))
+    const startLight = lightAt(a), endLight = lightAt(b)
+    if (!startLight.visibility && !endLight.visibility) return vertex
     const endOf = (point: Placed, widthM: number, share: number) => {
       const shown = Math.max(widthM, minShownAt(point))
-      const { sinTurn, scattered, through } = lights.get(point)!
+      const { sinTurn, scattered, through, visibility } = point === a ? startLight : endLight
       // A ribbon that fades from its middle to nothing at its edges carries half the light of a flat one as wide: its middle is twice as bright.
       // Its luminance, cd/m²: its light per metre and per steradian towards the eye over the area a metre of it covers (see LaserBeamSighting.luminanceCdM2).
-      const luminance = (2 * share * point.powerW) / (shown * Math.max(sinTurn, 1e-3))
+      const luminance = (2 * share * visibility * point.powerW) / (shown * Math.max(sinTurn, 1e-3))
       const level = scattered.map((channel, c) => Math.min(BeamSystem.BRIGHTEST_RELATIVE, luminance * channel * frame.relativeScale * through[c])) as [number, number, number]
       const toPoint = { x: frame.eye.x - point.x, y: frame.eye.y - point.y, z: frame.eye.z - point.z }
       const across = this.normalise(this.cross(direction, toPoint))
@@ -261,7 +278,7 @@ export class BeamSystem implements SkyEventSimulation<BeamJson> {
         x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, z: (a.z + b.z) / 2, altitudeM: (a.altitudeM + b.altitudeM) / 2,
         widthM: (a.widthM + b.widthM) / 2, powerW: Math.sqrt(a.powerW * b.powerW), haze: (a.haze + b.haze) / 2
       }
-      return this.pushSegment(this.pushSegment(vertex, a, middle, spectrum, frame, halvings + 1), middle, b, spectrum, frame, halvings + 1)
+      return this.pushSegment(this.pushSegment(vertex, a, middle, line, frame, halvings + 1), middle, b, line, frame, halvings + 1)
     }
     // Nothing past what the buffers hold, however finely the stretches near the eye were cut.
     if ((vertex + BeamSystem.VERTICES_PER_SEGMENT) * 3 > this.positions.length) return vertex
