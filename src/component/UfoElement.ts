@@ -3655,8 +3655,9 @@ export class UfoElement extends HTMLElement {
    * missing-imagery note either way. */
   private get observerMapFooterLine(): string | undefined {
     if (this.observerMapImageryFailed) return (this.messages?.mapImageryUnavailable ?? "")
-    // A photograph of another time always says so on the map itself: nothing else tells it from the ground of the day.
-    if (this.mapBackdrop) return this.mapBackdrop.imagery.attribution
+    // A photograph of another time always says so on the map itself: nothing else tells it from the ground of the day. Whose it is goes
+    // with the other credits (see observerMapCredit).
+    if (this.mapBackdrop && this.creditShownExternally) return this.mapBackdrop.period
     return this.creditShownExternally ? undefined : this.observerMapImageryCredit
   }
 
@@ -3727,6 +3728,7 @@ export class UfoElement extends HTMLElement {
     const side = this.observerMapPanel.clientWidth
     if (side === 0) return
     const pixels = Math.round(side * (globalThis.devicePixelRatio ?? 1))
+    this.observerMapRenderer.pixelRatio = pixels / side
     this.measureObserverMapBox()
     if (this.observerMapCanvas.width === pixels) return
     this.observerMapCanvas.width = pixels

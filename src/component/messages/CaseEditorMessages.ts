@@ -90,6 +90,9 @@ export interface CaseEditorMessages extends InputFileMessages {
   showRender: string
   caseHeading: string
   caseSummary: string
+  /** The (i) of the event on show, and the link in it that lists what its scene owes to others. */
+  eventInfo: string
+  eventCredits: string
   caseId: string
   /** With `{id}`. */
   idDuplicated: string

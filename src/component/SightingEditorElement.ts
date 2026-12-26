@@ -83,6 +83,7 @@ import { TimelineMarks } from "./TimelineMarks.js"
 import type { TimelineMark } from "./TimelineMarks.js"
 import { SceneElement, registerScene, SCENE_ELEMENT_NAME, SATELLITES_CHANGE_EVENT, FIREBALLS_CHANGE_EVENT, REFERENCES_CHANGE_EVENT, AIRCRAFT_CHANGE_EVENT } from "./SceneElement.js"
 import type { AircraftFlightView } from "./SceneElement.js"
+import { SceneCredits } from "./SceneCredits.js"
 import { AircraftFlightsPanel } from "./AircraftFlightsPanel.js"
 import type { SatellitePass } from "../engine/astronomy/SatellitePasses.js"
 import { Recorder } from "../engine/record/Recorder.js"
@@ -1119,6 +1120,11 @@ export class SightingEditorElement extends HTMLElement {
    */
   private recordingScenery?: string
 
+  /** Lists in `list` what the scene on show owes to others, its map's photograph included: for whoever holds this editor to show. */
+  fillCredits(list: HTMLElement): void {
+    SceneCredits.fill(list, this.sceneElement)
+  }
+
   /** The survey the scenery of the recording is taken from, or "none": its own (see recordingScenery), else the one the browser remembers. */
   private get sceneryInUse(): string | undefined {
     return this.recordingScenery ?? this.sceneryChoice
@@ -1488,8 +1494,8 @@ export class SightingEditorElement extends HTMLElement {
     this.ufoElement.steadyObserver = true
     // No title over the scene: it covered its top, over what is pointed at and selected there, and the editor's heading says it already.
     this.ufoElement.titleShown = false
-    // Nor the © of its credits, over its corner: in the editor each source is credited where its data is set (each group's source, each
-    // picture's credit), and in the file.
+    // Nor the © of its credits, over its corner: whatever holds this editor lists them (see fillCredits), and each source is credited
+    // where its data is set (each group's source, each picture's credit), and in the file.
     this.sceneElement.ownCredits = false
     // A click on bare ground of the map puts the observer there, at the playhead — the same edit as
     // typing the two coordinates, and through the same path (see updateObserver).
@@ -9602,6 +9608,8 @@ export class SightingEditorElement extends HTMLElement {
     "bg-movement": { panel: "observer", fields: ["strangeness-movement"] },
     "bg-incongruity": { panel: "observer", fields: ["strangeness-incongruity"] },
     "bg-close": { panel: "observer", fields: ["strangeness-close"] },
+    // Hynek's (see HynekAssessor): a trace reported, explained since or not.
+    traces: { panel: "observer", fields: ["physicalTraces"] },
     "bg-traces": { panel: "observer", fields: ["strangeness-traces"] },
     "poher-traces": { panel: "observer", fields: ["strangeness-traces"] },
     "poher-occupants": { panel: "observer", fields: ["strangeness-beings"] }

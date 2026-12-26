@@ -661,6 +661,23 @@ describe("CaseEditorElement", () => {
     }
   })
 
+  it("lists what the recording on show owes to others behind a link in its own information panel", async () => {
+    const root = (await open("account.json")).shadowRoot!
+    const [info, panel, link, list] = ["event-info", "event-info-panel", "event-credits", "event-credits-list"].map(id => root.getElementById(id)!)
+    expect(info.hidden).toBe(false)
+    expect(panel.hidden).toBe(true)
+    info.click()
+    expect(panel.hidden).toBe(false)
+    expect(list.hidden).toBe(true)
+    link.click()
+    expect(list.hidden).toBe(false)
+    expect(list.textContent).toContain("Thunder")
+    // Shut and opened again, the panel starts from its link.
+    info.click()
+    info.click()
+    expect(list.hidden).toBe(true)
+  })
+
   it("shows a case title said in several languages in the editor's, and writes an edit there without losing the others", async () => {
     const element = await open(undefined, { id: "X", title: { en: "Phantom airships", fr: "Dirigeables fantômes" } })
     const root = element.shadowRoot!

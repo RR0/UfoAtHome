@@ -1948,12 +1948,14 @@ describe("the observer's own map", () => {
     select.value = "1950-1965"
     select.dispatchEvent(new Event("input"))
     await vi.waitFor(() => expect(asked).toEqual(["1950-1965"]))
-    expect(footer()).toBe("1950-1965 survey")
+    // The period stays on the map; whose photograph it is goes with the other credits.
+    expect(footer()).toBe("1950-1965")
+    await vi.waitFor(() => expect(element.observerMapCredit).toBe("1950-1965 survey"))
 
     // Another recording starts from today's photograph again.
     element.sightingData = movingObserver() as never
     expect(select.value).toBe("")
-    expect(footer()).not.toBe("1950-1965 survey")
+    expect(footer()).not.toBe("1950-1965")
   })
 
   it("offers the button to every recording that states a place, asked for or not", async () => {

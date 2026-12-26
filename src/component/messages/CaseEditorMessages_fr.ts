@@ -64,6 +64,8 @@ export const caseEditorMessages_fr: CaseEditorMessages = {
   cancel: "Annuler",
   showRender: "Afficher ou masquer le rendu de ce qui est ouvert",
   caseSummary: "Description du dossier",
+  eventInfo: "À propos",
+  eventCredits: "Crédits",
   caseHeading: "Dossier",
   caseId: "Identifiant",
   idDuplicated: "Deux éléments du dossier portent l'identifiant « {id} » : une lecture qui le désigne est ambiguë.",

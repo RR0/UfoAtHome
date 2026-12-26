@@ -36,6 +36,10 @@ class RecordingContext {
   lineJoin = ""
   lineCap = ""
 
+  readonly scales: number[] = []
+  scale(x: number): void {
+    this.scales.push(x)
+  }
   save(): void {}
   restore(): void {}
   clearRect(): void {}
@@ -276,4 +280,18 @@ it("reuses painted markers and invalidates their hit targets for edits, zoom and
   expect(renderer.hitTest(last.x, last.y)?.t).toBe(20)
   renderer.paint({ ...frame, markers: [] })
   expect(renderer.hitTest(last.x, last.y)).toBeUndefined()
+})
+
+it("measures in the page's pixels on a dense screen, and is still pointed at in the canvas's own", () => {
+  const marker = { ...CENTER, t: 10, label: "B", current: false }
+  const { frame, context } = frameWith({ position: undefined, markers: [marker] })
+  context.canvas.width = context.canvas.height = 400
+  const renderer = new ObserverMapRenderer(context as unknown as CanvasRenderingContext2D)
+  renderer.pixelRatio = 2
+  renderer.paint(frame)
+  expect(context.scales).toEqual([2])
+  // The mark is at the centre: 100 of the page's 200 pixels, 200 of the canvas's 400.
+  expect(context.texts.find(t => t.text === "B")).toMatchObject({ x: expect.closeTo(100, 1), y: expect.closeTo(100, 1) })
+  expect(renderer.hitTest(200, 200)?.label).toBe("B")
+  expect(renderer.hitTest(100, 100)).toBeUndefined()
 })

@@ -64,6 +64,8 @@ export const caseEditorMessages_en: CaseEditorMessages = {
   cancel: "Cancel",
   showRender: "Show or hide what is open",
   caseSummary: "Case description",
+  eventInfo: "About",
+  eventCredits: "Credits",
   caseHeading: "Case",
   caseId: "ID",
   idDuplicated: "Two items of the case have the ID “{id}”: a reading that names it is ambiguous.",

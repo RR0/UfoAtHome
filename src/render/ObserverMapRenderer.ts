@@ -159,13 +159,21 @@ export class ObserverMapRenderer {
    */
   private targets: Array<ObserverMapTarget & { x: number; y: number; radius: number }> = []
 
+  /**
+   * How many of the canvas's own pixels make one pixel of the page. Everything here is measured in the page's: a letter drawn nine
+   * canvas pixels high is four and a half on a screen of double density, and nobody reads that.
+   */
+  pixelRatio = 1
+
   constructor(private readonly ctx: CanvasRenderingContext2D) {}
 
   /**
    * What the pointer is over, in the canvas's own pixels — nearest first, so the observer wins over
    * a moment they are standing on, which is what somebody pointing at the dot means.
    */
-  hitTest(x: number, y: number): ObserverMapTarget | undefined {
+  hitTest(canvasX: number, canvasY: number): ObserverMapTarget | undefined {
+    const x = canvasX / this.pixelRatio
+    const y = canvasY / this.pixelRatio
     let best: (ObserverMapTarget & { x: number; y: number; radius: number }) | undefined
     let bestDistance = Infinity
     for (const target of this.targets) {
@@ -181,16 +189,17 @@ export class ObserverMapRenderer {
   }
 
   private get width(): number {
-    return this.ctx.canvas.width
+    return this.ctx.canvas.width / this.pixelRatio
   }
 
   private get height(): number {
-    return this.ctx.canvas.height
+    return this.ctx.canvas.height / this.pixelRatio
   }
 
   paint(frame: ObserverMapFrame): void {
     const { ctx } = this
     ctx.save()
+    if (this.pixelRatio !== 1) ctx.scale(this.pixelRatio, this.pixelRatio)
     this.targets = []
     ctx.clearRect(0, 0, this.width, this.height)
     this.paintGround(frame)
@@ -417,6 +426,7 @@ export class ObserverMapRenderer {
    * Keep the hit targets in the very order in which the markers were drawn. */
   private markerLayer?: {
     ctx: CanvasRenderingContext2D
+    pixelRatio: number
     bounds: GeoBounds
     markers: ObserverMapMarker[]
     targets: Array<ObserverMapTarget & { x: number; y: number; radius: number }>
@@ -426,7 +436,8 @@ export class ObserverMapRenderer {
     const { bounds, markers } = frame
     if (!markers.length) return
     const saved = this.markerLayer
-    const same = saved && saved.ctx.canvas.width === this.width && saved.ctx.canvas.height === this.height
+    const { width: pixelsWide, height: pixelsHigh } = this.ctx.canvas
+    const same = saved && saved.ctx.canvas.width === pixelsWide && saved.ctx.canvas.height === pixelsHigh && saved.pixelRatio === this.pixelRatio
       && saved.bounds.north === bounds.north && saved.bounds.south === bounds.south
       && saved.bounds.east === bounds.east && saved.bounds.west === bounds.west
       && saved.markers.length === markers.length && markers.every((m, i) => {
@@ -436,18 +447,21 @@ export class ObserverMapRenderer {
       })
     if (same) {
       for (const target of saved.targets) this.targets.push(target)
-      this.ctx.drawImage(saved.ctx.canvas, 0, 0)
+      this.ctx.drawImage(saved.ctx.canvas, 0, 0, this.width, this.height)
       return
     }
     const ctx = saved?.ctx ?? this.ctx.canvas.ownerDocument?.createElement("canvas").getContext("2d")
     if (!ctx) return this.drawMarkers(frame, this.ctx)
-    if (ctx.canvas.width !== this.width) ctx.canvas.width = this.width
-    if (ctx.canvas.height !== this.height) ctx.canvas.height = this.height
-    ctx.clearRect(0, 0, this.width, this.height)
+    if (ctx.canvas.width !== pixelsWide) ctx.canvas.width = pixelsWide
+    if (ctx.canvas.height !== pixelsHigh) ctx.canvas.height = pixelsHigh
+    ctx.clearRect(0, 0, pixelsWide, pixelsHigh)
     const start = this.targets.length
+    ctx.save()
+    if (this.pixelRatio !== 1) ctx.scale(this.pixelRatio, this.pixelRatio)
     this.drawMarkers(frame, ctx)
-    this.markerLayer = { ctx, bounds: { ...bounds }, markers: markers.map(m => ({ ...m })), targets: this.targets.slice(start) }
-    this.ctx.drawImage(ctx.canvas, 0, 0)
+    ctx.restore()
+    this.markerLayer = { ctx, pixelRatio: this.pixelRatio, bounds: { ...bounds }, markers: markers.map(m => ({ ...m })), targets: this.targets.slice(start) }
+    this.ctx.drawImage(ctx.canvas, 0, 0, this.width, this.height)
   }
 
   /** The named moments, each at the place the observer had reached by then — which is what turns the
@@ -542,7 +556,7 @@ export class ObserverMapRenderer {
     ctx.lineWidth = 1
     ctx.fill()
     ctx.stroke()
-    ctx.font = "bold 9px sans-serif"
+    ctx.font = "bold 11px sans-serif"
     ctx.textAlign = "center"
     ctx.textBaseline = "top"
     ctx.strokeText("N", x, y + 6)
@@ -562,14 +576,14 @@ export class ObserverMapRenderer {
    */
   private paintFooter(bounds: GeoBounds, attribution?: string): void {
     const { ctx } = this
-    ctx.font = "9px sans-serif"
+    ctx.font = "11px sans-serif"
     ctx.textBaseline = "bottom"
     const lines = attribution ? this.wrap(attribution, this.width - 20) : []
     let y = this.height - 4
     ctx.textAlign = "right"
     for (const line of lines.slice().reverse()) {
       this.paintOutlinedText(line, this.width - 6, y)
-      y -= 11
+      y -= 13
     }
     const centerLat = (bounds.south + bounds.north) / 2
     const widthM = Math.abs(geoToLocalMeters(centerLat, bounds.east, centerLat, bounds.west).x)

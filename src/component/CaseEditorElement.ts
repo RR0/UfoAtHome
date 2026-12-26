@@ -201,6 +201,7 @@ ${PlaybackOption.css}
   #case-tabs { display: inline-flex; gap: 4px; }
   #save-case { scroll-margin-block: calc(var(--rr0-sticky-top, 0px) + 1rem) 1rem; }
   .editor-head .head-actions #save-case:enabled,
+  .crumbs > #event-info[aria-expanded="true"],
   .editor-head .head-actions .icon-btn[aria-expanded="true"],
   .editor-head .head-actions .icon-btn[aria-pressed="true"],
   #group-readings[aria-pressed="true"] {
@@ -273,7 +274,7 @@ ${PlaybackOption.css}
   /* A field frozen with its event has to LOOK frozen: one that takes nothing while looking as it always did is the silent loss again. */
   .event-id-row input:disabled { opacity: .5; cursor: not-allowed; }
   /* The event open: the way back to the case, its kind over its title as on its card, and on the right its Undo and Redo. */
-  .crumbs { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "kind kind" "title nav";
+  .crumbs { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "kind kind kind" "title nav info" "about about about";
     align-items: center; column-gap: 10px; row-gap: 4px; margin: 0 0 12px; padding: 0 0 12px; border-bottom: 1px solid var(--line); }
   .crumbs > .crumb-meta { grid-area: kind; }
   #crumb-by { min-width: 0; overflow-wrap: anywhere; }
@@ -281,6 +282,14 @@ ${PlaybackOption.css}
   .crumbs > .crumb-title { grid-area: title; }
   .crumbs > .crumb-nav { grid-area: nav; display: flex; gap: 6px; }
   .crumbs > .crumb-nav[hidden] { display: none; }
+  .crumbs > #event-info { grid-area: info; box-sizing: border-box; width: 36px; height: 36px; min-width: 36px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+  .crumbs > #event-info[hidden] { display: none; }
+  .event-info-panel { grid-area: about; font: 400 13px/1.5 var(--tl-sans); color: var(--ink-dim); overflow-wrap: anywhere; }
+  .event-info-panel[hidden] { display: none; }
+  .event-info-panel button { min-width: 0; min-height: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+  .event-info-panel button:hover { color: var(--ink); }
+  .event-info-panel ul { margin: 4px 0 0; padding-inline-start: 1.2em; }
+  .event-info-panel a { color: inherit; }
   .cited { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0 0 14px; padding: 10px 14px;
     border: 1px solid var(--glow-dim); border-radius: 10px; background: var(--warn-bg); font-size: 14px; }
   .cited[hidden] { display: none; }
@@ -357,6 +366,12 @@ ${PlaybackOption.css}
       <!-- The observation's Undo and Redo, where the events before and after were stepped to: the history beside it does that
            (dicté 2026-11-21, « pour gagner de la hauteur »; see SightingEditorElement.historyControls). -->
       <span id="history-slot" class="history-slot crumb-nav"></span>
+      <!-- Last of the row and lit while its panel is open, as the player's own (see sightingTemplate). -->
+      <button id="event-info" type="button" class="icon-btn" aria-controls="event-info-panel" aria-expanded="false">${caseInfoIcon}</button>
+      <div id="event-info-panel" class="event-info-panel" hidden>
+        <button id="event-credits" type="button" aria-controls="event-credits-list" aria-expanded="false"></button>
+        <ul id="event-credits-list" hidden></ul>
+      </div>
     </nav>
     <!-- Over the observation opened from an interview's link to one of its moments: where it was quoted, and the way back (§5). -->
     <div id="cited" class="cited" role="status" hidden>
@@ -570,6 +585,8 @@ export class CaseEditorElement extends HTMLElement {
       summary.hidden = !summary.hidden
       info.setAttribute("aria-expanded", String(!summary.hidden))
     })
+    this.byId("event-info").addEventListener("click", () => this.showEventInfo(this.byId("event-info-panel").hidden))
+    this.byId("event-credits").addEventListener("click", () => this.showCredits(this.byId("event-credits-list").hidden))
     this.caseTitle = new InlineTitle(this.byId("case-heading"), title => this.writeCaseField("title", title))
     this.crumbAuthor = new InlineTitle(this.byId("crumb-author"), value => this.writeEventAuthor(value))
     this.eventTitle = new InlineTitle(this.byId("crumb-title"), title => this.writeEventTitle(title))
@@ -788,6 +805,21 @@ export class CaseEditorElement extends HTMLElement {
     this.makeCase(false, json)
   }
 
+  /** Opens or shuts what is to be known of the recording on show; its credits wait for their own link, as in the player's panel. */
+  private showEventInfo(shown: boolean): void {
+    this.byId("event-info").setAttribute("aria-expanded", String(shown))
+    this.byId("event-info-panel").hidden = !shown
+    this.showCredits(false)
+  }
+
+  /** What the recording on show owes to others, read as it is asked for: the map's photograph may have changed since. */
+  private showCredits(shown: boolean): void {
+    const list = this.byId("event-credits-list")
+    if (shown) this.editor.fillCredits(list)
+    this.byId("event-credits").setAttribute("aria-expanded", String(shown))
+    list.hidden = !shown
+  }
+
   /** The editor that holds the recording on show, for whoever needs more of it than this element offers. */
   get sightingEditor(): SightingEditorElement {
     return this.editor
@@ -837,6 +869,9 @@ export class CaseEditorElement extends HTMLElement {
     text("label-back-to-interview", m.backToInterview)
     this.byId("case-info").title = m.caseSummary
     this.byId("case-info").setAttribute("aria-label", m.caseSummary)
+    this.byId("event-info").title = m.eventInfo
+    this.byId("event-info").setAttribute("aria-label", m.eventInfo)
+    text("event-credits", m.eventCredits)
     this.byId("save-case").title = m.exportButton
     this.byId("save-case").setAttribute("aria-label", m.exportButton)
     this.byId("read-case").setAttribute("aria-label", m.readButton)
@@ -1766,6 +1801,10 @@ export class CaseEditorElement extends HTMLElement {
     const open = events.findIndex(({ item }) => item.interview ? item.interview === this.currentInterview : item.track === this.current)
     const current = events[open]
     this.revealOpenEvent(this.byId("event-scroll"), current?.item.interview ?? current?.item.track)
+    // An interview draws no scene, and owes nobody a credit for one. Another event on show starts with its own panel shut.
+    this.byId("event-info").hidden = !current || !!current.item.interview
+    if (this.infoEvent !== current?.item.track || current?.item.interview) this.showEventInfo(false)
+    this.infoEvent = current?.item.track
     if (current) {
       const kind = this.kindOf(current.item)
       const pill = this.byId("crumb-kind")
@@ -1848,6 +1887,8 @@ export class CaseEditorElement extends HTMLElement {
   /** The case's title, its heading, written where it is shown. */
   private readonly caseTitle: InlineTitle
   private readonly caseSummary: InlineTitle
+  /** The event whose information panel may be open. */
+  private infoEvent?: CaseTrack
   /** The case's id, beside what it is, written in place as its title is. */
   private readonly caseId: InlineTitle
   /** The open event's title, in the line over it under its chip (an interview's, a reading's, an observation's), written there too. */

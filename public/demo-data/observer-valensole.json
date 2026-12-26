@@ -28,6 +28,61 @@
   "es": "La vista de Maurice Masse, desde que sale de detrás de la conejera (la nave a 90 m) hasta la partida. Se acerca a lo largo de la viña hasta 6 m, queda inmovilizado, luego el tubo central se recoge dentro de la nave, sus 6 patas empiezan a girar, se eleva y se va en oblicuo — lo que el observador sigue con la vista durante unas decenas de metros antes de que desaparezca “peor que un relámpago”. Dimensiones declaradas: 3,5 m de ancho por 2,5 m de alto, “del tamaño de un Renault Dauphine”, de un color mate neutro — nunca descrita como luminosa. El relato se reproduce en 3D: la máquina es un modelo construido según el relato (un casco oval de 3,49 m de diámetro, una cúpula transparente, seis patas inclinadas y el pivote central que perforó el agujero), su distancia se lee a partir de su anchura — 90 m en el primer instante, 6,5 m donde se detiene — y los 2 seres de menos de un metro, primero en cuclillas y luego de pie, permanecen junto a ella hasta que vuelven a subir. Lo que se mide contra el óvalo que dibujó es solo el casco, ni las patas ni la cúpula, que dibujó por separado. El lugar mostrado es el del memorial, al borde de la D6A: el punto exacto del aterrizaje está más apartado, en parcelas privadas aún cultivadas.",
   "it": "La vista di Maurice Masse, da quando esce da dietro la conigliera (il velivolo a 90 m) fino alla partenza. Risale lungo la vigna fino a 6 m, viene immobilizzato, poi il tubo centrale viene ritirato nel velivolo, le sue 6 gambe cominciano a girare, si solleva e se ne va in obliquo — cosa che l'osservatore segue con gli occhi per qualche decina di metri prima che svanisca “peggio di un lampo”. Dimensioni riportate: 3,5 m di larghezza per 2,5 m di altezza, “la dimensione di una Renault Dauphine”, di un colore neutro opaco — mai descritto come luminoso. Il resoconto è riprodotto in 3D: la macchina è un modello costruito secondo il resoconto (uno scafo ovale di 3,49 m di diametro, una cupola trasparente, sei gambe inclinate e il perno centrale che ha scavato il buco), la sua distanza letta dalla sua larghezza — 90 m al primo istante, 6,5 m dove si ferma — e i 2 esseri, alti meno di un metro, prima accovacciati e poi in piedi, stanno accanto a essa finché non risalgono a bordo. Ciò che è misurato rispetto all'ovale che disegnò è solo lo scafo, né le gambe né la cupola, che disegnò separatamente. Il luogo mostrato è quello del memoriale, al bordo della D6A: il punto esatto dell'atterraggio è più arretrato, in appezzamenti privati ancora coltivati."
  },
+ "account": {
+  "physicalTraces": [
+   {
+    "value": {
+     "id": "trace-hole",
+     "kind": "imprint",
+     "title": {
+      "fr": "Cuvette de 1,20 m environ, trou central de 18 cm de diamètre et d'une quarantaine de centimètres de profondeur, quatre sillons d'environ 2 m en croix",
+      "en": "Hollow about 1.20 m across, central hole 18 cm wide and some 40 cm deep, four furrows about 2 m long forming a cross",
+      "es": "Hondonada de 1,20 m aproximadamente, agujero central de 18 cm de diámetro y unos 40 cm de profundidad, cuatro surcos de unos 2 m en cruz",
+      "it": "Conca di circa 1,20 m, buco centrale di 18 cm di diametro e profondo una quarantina di centimetri, quattro solchi di circa 2 m a croce"
+     }
+    },
+    "basis": "established",
+    "source": {
+     "document": "Gendarmerie nationale, procès-verbal n° 105, 5 July 1965",
+     "url": "https://www.geipan.fr/sites/default/files/PV%20n%C2%B0445%20%281965309761%29.pdf"
+    }
+   },
+   {
+    "value": {
+     "id": "trace-soil",
+     "kind": "soil",
+     "title": {
+      "fr": "Terre pétrifiée tout autour du trou",
+      "en": "Earth petrified all around the hole",
+      "es": "Tierra petrificada alrededor del agujero",
+      "it": "Terra pietrificata tutt'intorno al buco"
+     }
+    },
+    "basis": "established",
+    "source": {
+     "document": "Le Dauphiné Libéré, 4 July 1965",
+     "url": "https://rr0.org/time/1/9/6/5/07/04/Valensole_DauphineLibere/"
+    }
+   },
+   {
+    "value": {
+     "id": "trace-lavender",
+     "kind": "vegetation",
+     "title": {
+      "fr": "Plus rien ne pousse sur 3 m environ, plants de lavande rabougris et flétris autour",
+      "en": "Nothing growing any more over about 3 yards, lavender plants stunted and withered around",
+      "es": "Ya no crece nada en unos 3 m, plantas de lavanda raquíticas y marchitas alrededor",
+      "it": "Non cresce più nulla su circa 3 m, piante di lavanda stentate e avvizzite intorno"
+     }
+    },
+    "basis": "established",
+    "source": {
+     "document": "Flying Saucer Review, vol. 14, n° 1, January 1968",
+     "url": "https://rr0.org/time/1/9/6/8/01/FSR-v14-n1/05/"
+    }
+   }
+  ]
+ },
  "tags": [
   "RR3",
   "landing",
@@ -42,6 +97,15 @@
    "publication": {
     "publisher": "Le Dauphiné Libéré",
     "time": "1965-07-04"
+   }
+  },
+  {
+   "type": "article",
+   "title": "A Visit to Valensole",
+   "url": "https://rr0.org/time/1/9/6/8/01/FSR-v14-n1/05/",
+   "publication": {
+    "publisher": "Flying Saucer Review",
+    "time": "1968-01"
    }
   }
  ],
@@ -837,66 +901,168 @@
    "id": "vine-1",
    "kind": "crop",
    "title": {
-    "fr": "Vigne longée par le observateur",
-    "en": "The vine the observer walked along",
-    "es": "La viña junto a la que caminó el observador",
-    "it": "La vigna lungo cui camminò l'osservatore"
+    "fr": "Vigne près du monticule",
+    "en": "Vines by the heap",
+    "es": "Viña junto al montículo",
+    "it": "Vigna presso il mucchio"
    },
-   "eastM": 4.33,
-   "northM": 5.38,
-   "headingDeg": 139,
+   "note": {
+    "fr": "Pâté de vigne accolé au monticule, d'après le plan orienté de la Flying Saucer Review (janvier 1968), son bord à 23 m de l'engin comme l'estime Charles Bowen. Son étendue, l'écart des rangs et leur sens sont supposés : ce plan n'est pas à l'échelle.",
+    "en": "Block of vines against the heap, after the oriented plan of the Flying Saucer Review (January 1968), its edge 23 m from the craft as Charles Bowen estimates. How far it reaches, how far apart its rows are and which way they run are supposed: that plan is not to scale.",
+    "es": "Viña contigua al montículo, según el plano orientado de la Flying Saucer Review (enero de 1968), con su borde a 23 m de la nave como estima Charles Bowen. Su extensión, la separación y el sentido de las hileras son supuestos: ese plano no está a escala.",
+    "it": "Vigna addossata al mucchio, secondo la pianta orientata della Flying Saucer Review (gennaio 1968), col bordo a 23 m dal velivolo come stima Charles Bowen. Estensione, distanza e verso dei filari sono supposti: quella pianta non è in scala."
+   },
+   "eastM": 0.15,
+   "northM": -44.59,
+   "headingDeg": 124,
    "color": "#3f4a2e",
    "sizeM": {
-    "widthM": 0.8,
+    "widthM": 15.5,
     "heightM": 1.1
    },
    "localEdit": {
-    "eastM": 4.33,
-    "northM": 5.38
+    "eastM": 0.15,
+    "northM": -44.59
    }
   },
   {
    "id": "vine-2",
    "kind": "crop",
    "title": {
-    "fr": "Vigne longée par le observateur",
-    "en": "The vine the observer walked along",
-    "es": "La viña junto a la que caminó el observador",
-    "it": "La vigna lungo cui camminò l'osservatore"
+    "fr": "Vigne près du monticule",
+    "en": "Vines by the heap",
+    "es": "Viña junto al montículo",
+    "it": "Vigna presso il mucchio"
    },
-   "eastM": -15.52,
-   "northM": 28.21,
-   "headingDeg": 139,
+   "note": {
+    "fr": "Pâté de vigne accolé au monticule, d'après le plan orienté de la Flying Saucer Review (janvier 1968), son bord à 23 m de l'engin comme l'estime Charles Bowen. Son étendue, l'écart des rangs et leur sens sont supposés : ce plan n'est pas à l'échelle.",
+    "en": "Block of vines against the heap, after the oriented plan of the Flying Saucer Review (January 1968), its edge 23 m from the craft as Charles Bowen estimates. How far it reaches, how far apart its rows are and which way they run are supposed: that plan is not to scale.",
+    "es": "Viña contigua al montículo, según el plano orientado de la Flying Saucer Review (enero de 1968), con su borde a 23 m de la nave como estima Charles Bowen. Su extensión, la separación y el sentido de las hileras son supuestos: ese plano no está a escala.",
+    "it": "Vigna addossata al mucchio, secondo la pianta orientata della Flying Saucer Review (gennaio 1968), col bordo a 23 m dal velivolo come stima Charles Bowen. Estensione, distanza e verso dei filari sono supposti: quella pianta non è in scala."
+   },
+   "eastM": 25.52,
+   "northM": -61.7,
+   "headingDeg": 124,
    "color": "#3f4a2e",
    "sizeM": {
-    "widthM": 0.8,
+    "widthM": 15.5,
     "heightM": 1.1
    },
    "localEdit": {
-    "eastM": -15.52,
-    "northM": 28.21
+    "eastM": 25.52,
+    "northM": -61.7
    }
   },
   {
    "id": "vine-3",
    "kind": "crop",
    "title": {
-    "fr": "Vigne longée par le observateur",
-    "en": "The vine the observer walked along",
-    "es": "La viña junto a la que caminó el observador",
-    "it": "La vigna lungo cui camminò l'osservatore"
+    "fr": "Vigne près du monticule",
+    "en": "Vines by the heap",
+    "es": "Viña junto al montículo",
+    "it": "Vigna presso il mucchio"
    },
-   "eastM": -35.37,
-   "northM": 51.04,
-   "headingDeg": 139,
+   "note": {
+    "fr": "Pâté de vigne accolé au monticule, d'après le plan orienté de la Flying Saucer Review (janvier 1968), son bord à 23 m de l'engin comme l'estime Charles Bowen. Son étendue, l'écart des rangs et leur sens sont supposés : ce plan n'est pas à l'échelle.",
+    "en": "Block of vines against the heap, after the oriented plan of the Flying Saucer Review (January 1968), its edge 23 m from the craft as Charles Bowen estimates. How far it reaches, how far apart its rows are and which way they run are supposed: that plan is not to scale.",
+    "es": "Viña contigua al montículo, según el plano orientado de la Flying Saucer Review (enero de 1968), con su borde a 23 m de la nave como estima Charles Bowen. Su extensión, la separación y el sentido de las hileras son supuestos: ese plano no está a escala.",
+    "it": "Vigna addossata al mucchio, secondo la pianta orientata della Flying Saucer Review (gennaio 1968), col bordo a 23 m dal velivolo come stima Charles Bowen. Estensione, distanza e verso dei filari sono supposti: quella pianta non è in scala."
+   },
+   "eastM": 9.55,
+   "northM": -30.67,
+   "headingDeg": 124,
    "color": "#3f4a2e",
    "sizeM": {
-    "widthM": 0.8,
+    "widthM": 15.5,
     "heightM": 1.1
    },
    "localEdit": {
-    "eastM": -35.37,
-    "northM": 51.04
+    "eastM": 9.55,
+    "northM": -30.67
+   }
+  },
+  {
+   "id": "vine-4",
+   "kind": "crop",
+   "title": {
+    "fr": "Vigne près du monticule",
+    "en": "Vines by the heap",
+    "es": "Viña junto al montículo",
+    "it": "Vigna presso il mucchio"
+   },
+   "note": {
+    "fr": "Pâté de vigne accolé au monticule, d'après le plan orienté de la Flying Saucer Review (janvier 1968), son bord à 23 m de l'engin comme l'estime Charles Bowen. Son étendue, l'écart des rangs et leur sens sont supposés : ce plan n'est pas à l'échelle.",
+    "en": "Block of vines against the heap, after the oriented plan of the Flying Saucer Review (January 1968), its edge 23 m from the craft as Charles Bowen estimates. How far it reaches, how far apart its rows are and which way they run are supposed: that plan is not to scale.",
+    "es": "Viña contigua al montículo, según el plano orientado de la Flying Saucer Review (enero de 1968), con su borde a 23 m de la nave como estima Charles Bowen. Su extensión, la separación y el sentido de las hileras son supuestos: ese plano no está a escala.",
+    "it": "Vigna addossata al mucchio, secondo la pianta orientata della Flying Saucer Review (gennaio 1968), col bordo a 23 m dal velivolo come stima Charles Bowen. Estensione, distanza e verso dei filari sono supposti: quella pianta non è in scala."
+   },
+   "eastM": 34.92,
+   "northM": -47.78,
+   "headingDeg": 124,
+   "color": "#3f4a2e",
+   "sizeM": {
+    "widthM": 15.5,
+    "heightM": 1.1
+   },
+   "localEdit": {
+    "eastM": 34.92,
+    "northM": -47.78
+   }
+  },
+  {
+   "id": "vine-5",
+   "kind": "crop",
+   "title": {
+    "fr": "Vigne près du monticule",
+    "en": "Vines by the heap",
+    "es": "Viña junto al montículo",
+    "it": "Vigna presso il mucchio"
+   },
+   "note": {
+    "fr": "Pâté de vigne accolé au monticule, d'après le plan orienté de la Flying Saucer Review (janvier 1968), son bord à 23 m de l'engin comme l'estime Charles Bowen. Son étendue, l'écart des rangs et leur sens sont supposés : ce plan n'est pas à l'échelle.",
+    "en": "Block of vines against the heap, after the oriented plan of the Flying Saucer Review (January 1968), its edge 23 m from the craft as Charles Bowen estimates. How far it reaches, how far apart its rows are and which way they run are supposed: that plan is not to scale.",
+    "es": "Viña contigua al montículo, según el plano orientado de la Flying Saucer Review (enero de 1968), con su borde a 23 m de la nave como estima Charles Bowen. Su extensión, la separación y el sentido de las hileras son supuestos: ese plano no está a escala.",
+    "it": "Vigna addossata al mucchio, secondo la pianta orientata della Flying Saucer Review (gennaio 1968), col bordo a 23 m dal velivolo come stima Charles Bowen. Estensione, distanza e verso dei filari sono supposti: quella pianta non è in scala."
+   },
+   "eastM": 18.94,
+   "northM": -16.74,
+   "headingDeg": 124,
+   "color": "#3f4a2e",
+   "sizeM": {
+    "widthM": 15.5,
+    "heightM": 1.1
+   },
+   "localEdit": {
+    "eastM": 18.94,
+    "northM": -16.74
+   }
+  },
+  {
+   "id": "vine-6",
+   "kind": "crop",
+   "title": {
+    "fr": "Vigne près du monticule",
+    "en": "Vines by the heap",
+    "es": "Viña junto al montículo",
+    "it": "Vigna presso il mucchio"
+   },
+   "note": {
+    "fr": "Pâté de vigne accolé au monticule, d'après le plan orienté de la Flying Saucer Review (janvier 1968), son bord à 23 m de l'engin comme l'estime Charles Bowen. Son étendue, l'écart des rangs et leur sens sont supposés : ce plan n'est pas à l'échelle.",
+    "en": "Block of vines against the heap, after the oriented plan of the Flying Saucer Review (January 1968), its edge 23 m from the craft as Charles Bowen estimates. How far it reaches, how far apart its rows are and which way they run are supposed: that plan is not to scale.",
+    "es": "Viña contigua al montículo, según el plano orientado de la Flying Saucer Review (enero de 1968), con su borde a 23 m de la nave como estima Charles Bowen. Su extensión, la separación y el sentido de las hileras son supuestos: ese plano no está a escala.",
+    "it": "Vigna addossata al mucchio, secondo la pianta orientata della Flying Saucer Review (gennaio 1968), col bordo a 23 m dal velivolo come stima Charles Bowen. Estensione, distanza e verso dei filari sono supposti: quella pianta non è in scala."
+   },
+   "eastM": 44.31,
+   "northM": -33.85,
+   "headingDeg": 124,
+   "color": "#3f4a2e",
+   "sizeM": {
+    "widthM": 15.5,
+    "heightM": 1.1
+   },
+   "localEdit": {
+    "eastM": 44.31,
+    "northM": -33.85
    }
   },
   {
@@ -908,13 +1074,19 @@
     "es": "Campo de lavanda",
     "it": "Campo di lavanda"
    },
-   "eastM": -14.7,
-   "northM": 16.91,
-   "headingDeg": 49,
+   "note": {
+    "fr": "Rangs à 20° du nord, d'après le plan de la trace. Les limites du champ sont supposées : aucun plan ne les donne.",
+    "en": "Rows 20° from north, after the plan of the trace. The limits of the field are supposed: no plan gives them.",
+    "es": "Hileras a 20° del norte, según el plano de la huella. Los límites del campo son supuestos: ningún plano los da.",
+    "it": "Filari a 20° dal nord, secondo la pianta della traccia. I limiti del campo sono supposti: nessuna pianta li dà."
+   },
+   "eastM": -66.22,
+   "northM": -79.7,
+   "headingDeg": 20,
    "color": "#574a6b",
    "localEdit": {
-    "eastM": -14.7,
-    "northM": 16.91
+    "eastM": -66.22,
+    "northM": -79.7
    }
   },
   {
@@ -926,13 +1098,19 @@
     "es": "Campo de lavanda",
     "it": "Campo di lavanda"
    },
-   "eastM": -30.18,
-   "northM": -11.39,
-   "headingDeg": 49,
+   "note": {
+    "fr": "Rangs à 20° du nord, d'après le plan de la trace. Les limites du champ sont supposées : aucun plan ne les donne.",
+    "en": "Rows 20° from north, after the plan of the trace. The limits of the field are supposed: no plan gives them.",
+    "es": "Hileras a 20° del norte, según el plano de la huella. Los límites del campo son supuestos: ningún plano los da.",
+    "it": "Filari a 20° dal nord, secondo la pianta della traccia. I limiti del campo sono supposti: nessuna pianta li dà."
+   },
+   "eastM": -40.3,
+   "northM": -41.24,
+   "headingDeg": 20,
    "color": "#574a6b",
    "localEdit": {
-    "eastM": -30.18,
-    "northM": -11.39
+    "eastM": -40.3,
+    "northM": -41.24
    }
   },
   {
@@ -944,13 +1122,19 @@
     "es": "Campo de lavanda",
     "it": "Campo di lavanda"
    },
-   "eastM": -7.35,
-   "northM": 8.45,
-   "headingDeg": 49,
+   "note": {
+    "fr": "Rangs à 20° du nord, d'après le plan de la trace. Les limites du champ sont supposées : aucun plan ne les donne.",
+    "en": "Rows 20° from north, after the plan of the trace. The limits of the field are supposed: no plan gives them.",
+    "es": "Hileras a 20° del norte, según el plano de la huella. Los límites del campo son supuestos: ningún plano los da.",
+    "it": "Filari a 20° dal nord, secondo la pianta della traccia. I limiti del campo sono supposti: nessuna pianta li dà."
+   },
+   "eastM": -50.77,
+   "northM": -70.0,
+   "headingDeg": 20,
    "color": "#574a6b",
    "localEdit": {
-    "eastM": -7.35,
-    "northM": 8.45
+    "eastM": -50.77,
+    "northM": -70.0
    }
   },
   {
@@ -962,13 +1146,19 @@
     "es": "Campo de lavanda",
     "it": "Campo di lavanda"
    },
-   "eastM": -45.66,
-   "northM": -39.69,
-   "headingDeg": 49,
+   "note": {
+    "fr": "Rangs à 20° du nord, d'après le plan de la trace. Les limites du champ sont supposées : aucun plan ne les donne.",
+    "en": "Rows 20° from north, after the plan of the trace. The limits of the field are supposed: no plan gives them.",
+    "es": "Hileras a 20° del norte, según el plano de la huella. Los límites del campo son supuestos: ningún plano los da.",
+    "it": "Filari a 20° dal nord, secondo la pianta della traccia. I limiti del campo sono supposti: nessuna pianta li dà."
+   },
+   "eastM": -61.24,
+   "northM": -98.75,
+   "headingDeg": 20,
    "color": "#574a6b",
    "localEdit": {
-    "eastM": -45.66,
-    "northM": -39.69
+    "eastM": -61.24,
+    "northM": -98.75
    }
   },
   {
@@ -980,13 +1170,19 @@
     "es": "Campo de lavanda",
     "it": "Campo di lavanda"
    },
-   "eastM": -22.83,
-   "northM": -19.85,
-   "headingDeg": 49,
+   "note": {
+    "fr": "Rangs à 20° du nord, d'après le plan de la trace. Les limites du champ sont supposées : aucun plan ne les donne.",
+    "en": "Rows 20° from north, after the plan of the trace. The limits of the field are supposed: no plan gives them.",
+    "es": "Hileras a 20° del norte, según el plano de la huella. Los límites del campo son supuestos: ningún plano los da.",
+    "it": "Filari a 20° dal nord, secondo la pianta della traccia. I limiti del campo sono supposti: nessuna pianta li dà."
+   },
+   "eastM": -14.39,
+   "northM": -2.79,
+   "headingDeg": 20,
    "color": "#574a6b",
    "localEdit": {
-    "eastM": -22.83,
-    "northM": -19.85
+    "eastM": -14.39,
+    "northM": -2.79
    }
   },
   {
@@ -998,13 +1194,19 @@
     "es": "Campo de lavanda",
     "it": "Campo di lavanda"
    },
-   "eastM": 0,
-   "northM": 0,
-   "headingDeg": 49,
+   "note": {
+    "fr": "Rangs à 20° du nord, d'après le plan de la trace. Les limites du champ sont supposées : aucun plan ne les donne.",
+    "en": "Rows 20° from north, after the plan of the trace. The limits of the field are supposed: no plan gives them.",
+    "es": "Hileras a 20° del norte, según el plano de la huella. Los límites del campo son supuestos: ningún plano los da.",
+    "it": "Filari a 20° dal nord, secondo la pianta della traccia. I limiti del campo sono supposti: nessuna pianta li dà."
+   },
+   "eastM": -24.86,
+   "northM": -31.54,
+   "headingDeg": 20,
    "color": "#574a6b",
    "localEdit": {
-    "eastM": 0,
-    "northM": 0
+    "eastM": -24.86,
+    "northM": -31.54
    }
   },
   {
@@ -1016,13 +1218,19 @@
     "es": "Campo de lavanda",
     "it": "Campo di lavanda"
    },
-   "eastM": 22.83,
-   "northM": 19.85,
-   "headingDeg": 49,
+   "note": {
+    "fr": "Rangs à 20° du nord, d'après le plan de la trace. Les limites du champ sont supposées : aucun plan ne les donne.",
+    "en": "Rows 20° from north, after the plan of the trace. The limits of the field are supposed: no plan gives them.",
+    "es": "Hileras a 20° del norte, según el plano de la huella. Los límites del campo son supuestos: ningún plano los da.",
+    "it": "Filari a 20° dal nord, secondo la pianta della traccia. I limiti del campo sono supposti: nessuna pianta li dà."
+   },
+   "eastM": -35.32,
+   "northM": -60.3,
+   "headingDeg": 20,
    "color": "#574a6b",
    "localEdit": {
-    "eastM": 22.83,
-    "northM": 19.85
+    "eastM": -35.32,
+    "northM": -60.3
    }
   },
   {
@@ -1034,13 +1242,19 @@
     "es": "Campo de lavanda",
     "it": "Campo di lavanda"
    },
-   "eastM": -38.31,
-   "northM": -48.14,
-   "headingDeg": 49,
+   "note": {
+    "fr": "Rangs à 20° du nord, d'après le plan de la trace. Les limites du champ sont supposées : aucun plan ne les donne.",
+    "en": "Rows 20° from north, after the plan of the trace. The limits of the field are supposed: no plan gives them.",
+    "es": "Hileras a 20° del norte, según el plano de la huella. Los límites del campo son supuestos: ningún plano los da.",
+    "it": "Filari a 20° dal nord, secondo la pianta della traccia. I limiti del campo sono supposti: nessuna pianta li dà."
+   },
+   "eastM": -45.79,
+   "northM": -89.05,
+   "headingDeg": 20,
    "color": "#574a6b",
    "localEdit": {
-    "eastM": -38.31,
-    "northM": -48.14
+    "eastM": -45.79,
+    "northM": -89.05
    }
   },
   {
@@ -1052,13 +1266,19 @@
     "es": "Campo de lavanda",
     "it": "Campo di lavanda"
    },
-   "eastM": -15.48,
-   "northM": -28.3,
-   "headingDeg": 49,
+   "note": {
+    "fr": "Rangs à 20° du nord, d'après le plan de la trace. Les limites du champ sont supposées : aucun plan ne les donne.",
+    "en": "Rows 20° from north, after the plan of the trace. The limits of the field are supposed: no plan gives them.",
+    "es": "Hileras a 20° del norte, según el plano de la huella. Los límites del campo son supuestos: ningún plano los da.",
+    "it": "Filari a 20° dal nord, secondo la pianta della traccia. I limiti del campo sono supposti: nessuna pianta li dà."
+   },
+   "eastM": -4.21,
+   "northM": -7.56,
+   "headingDeg": 20,
    "color": "#574a6b",
    "localEdit": {
-    "eastM": -15.48,
-    "northM": -28.3
+    "eastM": -4.21,
+    "northM": -7.56
    }
   },
   {
@@ -1070,13 +1290,19 @@
     "es": "Campo de lavanda",
     "it": "Campo di lavanda"
    },
-   "eastM": 7.35,
-   "northM": -8.45,
-   "headingDeg": 49,
+   "note": {
+    "fr": "Rangs à 20° du nord, d'après le plan de la trace. Les limites du champ sont supposées : aucun plan ne les donne.",
+    "en": "Rows 20° from north, after the plan of the trace. The limits of the field are supposed: no plan gives them.",
+    "es": "Hileras a 20° del norte, según el plano de la huella. Los límites del campo son supuestos: ningún plano los da.",
+    "it": "Filari a 20° dal nord, secondo la pianta della traccia. I limiti del campo sono supposti: nessuna pianta li dà."
+   },
+   "eastM": -23.02,
+   "northM": -59.24,
+   "headingDeg": 20,
    "color": "#574a6b",
    "localEdit": {
-    "eastM": 7.35,
-    "northM": -8.45
+    "eastM": -23.02,
+    "northM": -59.24
    }
   },
   {
@@ -1088,13 +1314,19 @@
     "es": "Campo de lavanda",
     "it": "Campo di lavanda"
    },
-   "eastM": 30.18,
-   "northM": 11.39,
-   "headingDeg": 49,
+   "note": {
+    "fr": "Rangs à 20° du nord, d'après le plan de la trace. Les limites du champ sont supposées : aucun plan ne les donne.",
+    "en": "Rows 20° from north, after the plan of the trace. The limits of the field are supposed: no plan gives them.",
+    "es": "Hileras a 20° del norte, según el plano de la huella. Los límites del campo son supuestos: ningún plano los da.",
+    "it": "Filari a 20° dal nord, secondo la pianta della traccia. I limiti del campo sono supposti: nessuna pianta li dà."
+   },
+   "eastM": -33.48,
+   "northM": -88.0,
+   "headingDeg": 20,
    "color": "#574a6b",
    "localEdit": {
-    "eastM": 30.18,
-    "northM": 11.39
+    "eastM": -33.48,
+    "northM": -88.0
    }
   },
   {
@@ -1106,13 +1338,19 @@
     "es": "Campo de lavanda",
     "it": "Campo di lavanda"
    },
-   "eastM": -53.79,
-   "northM": -76.44,
-   "headingDeg": 49,
+   "note": {
+    "fr": "Rangs à 20° du nord, d'après le plan de la trace. Les limites du champ sont supposées : aucun plan ne les donne.",
+    "en": "Rows 20° from north, after the plan of the trace. The limits of the field are supposed: no plan gives them.",
+    "es": "Hileras a 20° del norte, según el plano de la huella. Los límites del campo son supuestos: ningún plano los da.",
+    "it": "Filari a 20° dal nord, secondo la pianta della traccia. I limiti del campo sono supposti: nessuna pianta li dà."
+   },
+   "eastM": -13.52,
+   "northM": -65.89,
+   "headingDeg": 20,
    "color": "#574a6b",
    "localEdit": {
-    "eastM": -53.79,
-    "northM": -76.44
+    "eastM": -13.52,
+    "northM": -65.89
    }
   },
   {
@@ -1124,13 +1362,19 @@
     "es": "Campo de lavanda",
     "it": "Campo di lavanda"
    },
-   "eastM": -30.96,
-   "northM": -56.6,
-   "headingDeg": 49,
+   "note": {
+    "fr": "Rangs à 20° du nord, d'après le plan de la trace. Les limites du champ sont supposées : aucun plan ne les donne.",
+    "en": "Rows 20° from north, after the plan of the trace. The limits of the field are supposed: no plan gives them.",
+    "es": "Hileras a 20° del norte, según el plano de la huella. Los límites del campo son supuestos: ningún plano los da.",
+    "it": "Filari a 20° dal nord, secondo la pianta della traccia. I limiti del campo sono supposti: nessuna pianta li dà."
+   },
+   "eastM": -23.99,
+   "northM": -94.65,
+   "headingDeg": 20,
    "color": "#574a6b",
    "localEdit": {
-    "eastM": -30.96,
-    "northM": -56.6
+    "eastM": -23.99,
+    "northM": -94.65
    }
   },
   {
@@ -1142,13 +1386,19 @@
     "es": "Campo de lavanda",
     "it": "Campo di lavanda"
    },
-   "eastM": -8.13,
-   "northM": -36.75,
-   "headingDeg": 49,
+   "note": {
+    "fr": "Rangs à 20° du nord, d'après le plan de la trace. Les limites du champ sont supposées : aucun plan ne les donne.",
+    "en": "Rows 20° from north, after the plan of the trace. The limits of the field are supposed: no plan gives them.",
+    "es": "Hileras a 20° del norte, según el plano de la huella. Los límites del campo son supuestos: ningún plano los da.",
+    "it": "Filari a 20° dal nord, secondo la pianta della traccia. I limiti del campo sono supposti: nessuna pianta li dà."
+   },
+   "eastM": -4.02,
+   "northM": -72.54,
+   "headingDeg": 20,
    "color": "#574a6b",
    "localEdit": {
-    "eastM": -8.13,
-    "northM": -36.75
+    "eastM": -4.02,
+    "northM": -72.54
    }
   },
   {
@@ -1160,13 +1410,19 @@
     "es": "Campo de lavanda",
     "it": "Campo di lavanda"
    },
-   "eastM": 14.7,
-   "northM": -16.91,
-   "headingDeg": 49,
+   "note": {
+    "fr": "Rangs à 20° du nord, d'après le plan de la trace. Les limites du champ sont supposées : aucun plan ne les donne.",
+    "en": "Rows 20° from north, after the plan of the trace. The limits of the field are supposed: no plan gives them.",
+    "es": "Hileras a 20° del norte, según el plano de la huella. Los límites del campo son supuestos: ningún plano los da.",
+    "it": "Filari a 20° dal nord, secondo la pianta della traccia. I limiti del campo sono supposti: nessuna pianta li dà."
+   },
+   "eastM": -14.49,
+   "northM": -101.3,
+   "headingDeg": 20,
    "color": "#574a6b",
    "localEdit": {
-    "eastM": 14.7,
-    "northM": -16.91
+    "eastM": -14.49,
+    "northM": -101.3
    }
   },
   {
@@ -1178,13 +1434,19 @@
     "es": "Campo de lavanda",
     "it": "Campo di lavanda"
    },
-   "eastM": -46.45,
-   "northM": -84.9,
-   "headingDeg": 49,
+   "note": {
+    "fr": "Rangs à 20° du nord, d'après le plan de la trace. Les limites du champ sont supposées : aucun plan ne les donne.",
+    "en": "Rows 20° from north, after the plan of the trace. The limits of the field are supposed: no plan gives them.",
+    "es": "Hileras a 20° del norte, según el plano de la huella. Los límites del campo son supuestos: ningún plano los da.",
+    "it": "Filari a 20° dal nord, secondo la pianta della traccia. I limiti del campo sono supposti: nessuna pianta li dà."
+   },
+   "eastM": 5.82,
+   "northM": -78.25,
+   "headingDeg": 20,
    "color": "#574a6b",
    "localEdit": {
-    "eastM": -46.45,
-    "northM": -84.9
+    "eastM": 5.82,
+    "northM": -78.25
    }
   },
   {
@@ -1196,13 +1458,19 @@
     "es": "Campo de lavanda",
     "it": "Campo di lavanda"
    },
-   "eastM": -23.62,
-   "northM": -65.05,
-   "headingDeg": 49,
+   "note": {
+    "fr": "Rangs à 20° du nord, d'après le plan de la trace. Les limites du champ sont supposées : aucun plan ne les donne.",
+    "en": "Rows 20° from north, after the plan of the trace. The limits of the field are supposed: no plan gives them.",
+    "es": "Hileras a 20° del norte, según el plano de la huella. Los límites del campo son supuestos: ningún plano los da.",
+    "it": "Filari a 20° dal nord, secondo la pianta della traccia. I limiti del campo sono supposti: nessuna pianta li dà."
+   },
+   "eastM": -4.65,
+   "northM": -107.01,
+   "headingDeg": 20,
    "color": "#574a6b",
    "localEdit": {
-    "eastM": -23.62,
-    "northM": -65.05
+    "eastM": -4.65,
+    "northM": -107.01
    }
   },
   {
@@ -1214,13 +1482,19 @@
     "es": "Campo de lavanda",
     "it": "Campo di lavanda"
    },
-   "eastM": -0.79,
-   "northM": -45.2,
-   "headingDeg": 49,
+   "note": {
+    "fr": "Rangs à 20° du nord, d'après le plan de la trace. Les limites du champ sont supposées : aucun plan ne les donne.",
+    "en": "Rows 20° from north, after the plan of the trace. The limits of the field are supposed: no plan gives them.",
+    "es": "Hileras a 20° del norte, según el plano de la huella. Los límites del campo son supuestos: ningún plano los da.",
+    "it": "Filari a 20° dal nord, secondo la pianta della traccia. I limiti del campo sono supposti: nessuna pianta li dà."
+   },
+   "eastM": -15.11,
+   "northM": -135.76,
+   "headingDeg": 20,
    "color": "#574a6b",
    "localEdit": {
-    "eastM": -0.79,
-    "northM": -45.2
+    "eastM": -15.11,
+    "northM": -135.76
    }
   },
   {
@@ -1232,13 +1506,19 @@
     "es": "Campo de lavanda",
     "it": "Campo di lavanda"
    },
-   "eastM": 22.04,
-   "northM": -25.36,
-   "headingDeg": 49,
+   "note": {
+    "fr": "Rangs à 20° du nord, d'après le plan de la trace. Les limites du champ sont supposées : aucun plan ne les donne.",
+    "en": "Rows 20° from north, after the plan of the trace. The limits of the field are supposed: no plan gives them.",
+    "es": "Hileras a 20° del norte, según el plano de la huella. Los límites del campo son supuestos: ningún plano los da.",
+    "it": "Filari a 20° dal nord, secondo la pianta della traccia. I limiti del campo sono supposti: nessuna pianta li dà."
+   },
+   "eastM": 15.32,
+   "northM": -84.9,
+   "headingDeg": 20,
    "color": "#574a6b",
    "localEdit": {
-    "eastM": 22.04,
-    "northM": -25.36
+    "eastM": 15.32,
+    "northM": -84.9
    }
   },
   {
@@ -1250,13 +1530,19 @@
     "es": "Campo de lavanda",
     "it": "Campo di lavanda"
    },
-   "eastM": -61.93,
-   "northM": -113.19,
-   "headingDeg": 49,
+   "note": {
+    "fr": "Rangs à 20° du nord, d'après le plan de la trace. Les limites du champ sont supposées : aucun plan ne les donne.",
+    "en": "Rows 20° from north, after the plan of the trace. The limits of the field are supposed: no plan gives them.",
+    "es": "Hileras a 20° del norte, según el plano de la huella. Los límites del campo son supuestos: ningún plano los da.",
+    "it": "Filari a 20° dal nord, secondo la pianta della traccia. I limiti del campo sono supposti: nessuna pianta li dà."
+   },
+   "eastM": 4.85,
+   "northM": -113.66,
+   "headingDeg": 20,
    "color": "#574a6b",
    "localEdit": {
-    "eastM": -61.93,
-    "northM": -113.19
+    "eastM": 4.85,
+    "northM": -113.66
    }
   },
   {
@@ -1268,13 +1554,19 @@
     "es": "Campo de lavanda",
     "it": "Campo di lavanda"
    },
-   "eastM": -39.1,
-   "northM": -93.35,
-   "headingDeg": 49,
+   "note": {
+    "fr": "Rangs à 20° du nord, d'après le plan de la trace. Les limites du champ sont supposées : aucun plan ne les donne.",
+    "en": "Rows 20° from north, after the plan of the trace. The limits of the field are supposed: no plan gives them.",
+    "es": "Hileras a 20° del norte, según el plano de la huella. Los límites del campo son supuestos: ningún plano los da.",
+    "it": "Filari a 20° dal nord, secondo la pianta della traccia. I limiti del campo sono supposti: nessuna pianta li dà."
+   },
+   "eastM": 24.82,
+   "northM": -91.55,
+   "headingDeg": 20,
    "color": "#574a6b",
    "localEdit": {
-    "eastM": -39.1,
-    "northM": -93.35
+    "eastM": 24.82,
+    "northM": -91.55
    }
   },
   {
@@ -1286,1165 +1578,19 @@
     "es": "Campo de lavanda",
     "it": "Campo di lavanda"
    },
-   "eastM": -16.27,
-   "northM": -73.5,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": -16.27,
-    "northM": -73.5
-   }
-  },
-  {
-   "id": "lavender-023",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": 6.56,
-   "northM": -53.66,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": 6.56,
-    "northM": -53.66
-   }
-  },
-  {
-   "id": "lavender-024",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": 29.39,
-   "northM": -33.81,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": 29.39,
-    "northM": -33.81
-   }
-  },
-  {
-   "id": "lavender-025",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": -77.41,
-   "northM": -141.49,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": -77.41,
-    "northM": -141.49
-   }
-  },
-  {
-   "id": "lavender-026",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": -54.58,
-   "northM": -121.65,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": -54.58,
-    "northM": -121.65
-   }
-  },
-  {
-   "id": "lavender-027",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": -31.75,
-   "northM": -101.8,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": -31.75,
-    "northM": -101.8
-   }
-  },
-  {
-   "id": "lavender-028",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": -8.92,
-   "northM": -81.96,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": -8.92,
-    "northM": -81.96
-   }
-  },
-  {
-   "id": "lavender-029",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": 13.91,
-   "northM": -62.11,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": 13.91,
-    "northM": -62.11
-   }
-  },
-  {
-   "id": "lavender-030",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": 36.74,
-   "northM": -42.26,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": 36.74,
-    "northM": -42.26
-   }
-  },
-  {
-   "id": "lavender-031",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": -70.06,
-   "northM": -149.95,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": -70.06,
-    "northM": -149.95
-   }
-  },
-  {
-   "id": "lavender-032",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": -47.23,
-   "northM": -130.1,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": -47.23,
-    "northM": -130.1
-   }
-  },
-  {
-   "id": "lavender-033",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": -24.4,
-   "northM": -110.25,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": -24.4,
-    "northM": -110.25
-   }
-  },
-  {
-   "id": "lavender-034",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": -1.57,
-   "northM": -90.41,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": -1.57,
-    "northM": -90.41
-   }
-  },
-  {
-   "id": "lavender-035",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": 21.26,
-   "northM": -70.56,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": 21.26,
-    "northM": -70.56
-   }
-  },
-  {
-   "id": "lavender-036",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": 44.09,
-   "northM": -50.72,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": 44.09,
-    "northM": -50.72
-   }
-  },
-  {
-   "id": "lavender-037",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": -85.54,
-   "northM": -178.24,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": -85.54,
-    "northM": -178.24
-   }
-  },
-  {
-   "id": "lavender-038",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": -62.71,
-   "northM": -158.4,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": -62.71,
-    "northM": -158.4
-   }
-  },
-  {
-   "id": "lavender-039",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": -39.88,
-   "northM": -138.55,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": -39.88,
-    "northM": -138.55
-   }
-  },
-  {
-   "id": "lavender-040",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": -17.05,
-   "northM": -118.71,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": -17.05,
-    "northM": -118.71
-   }
-  },
-  {
-   "id": "lavender-041",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": 5.78,
-   "northM": -98.86,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": 5.78,
-    "northM": -98.86
-   }
-  },
-  {
-   "id": "lavender-042",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": 28.61,
-   "northM": -79.02,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": 28.61,
-    "northM": -79.02
-   }
-  },
-  {
-   "id": "lavender-043",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": 51.44,
-   "northM": -59.17,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": 51.44,
-    "northM": -59.17
-   }
-  },
-  {
-   "id": "lavender-044",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": -78.2,
-   "northM": -186.7,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": -78.2,
-    "northM": -186.7
-   }
-  },
-  {
-   "id": "lavender-045",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": -55.37,
-   "northM": -166.85,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": -55.37,
-    "northM": -166.85
-   }
-  },
-  {
-   "id": "lavender-046",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": -32.54,
-   "northM": -147.01,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": -32.54,
-    "northM": -147.01
-   }
-  },
-  {
-   "id": "lavender-047",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": -9.71,
-   "northM": -127.16,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": -9.71,
-    "northM": -127.16
-   }
-  },
-  {
-   "id": "lavender-048",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": 13.12,
-   "northM": -107.31,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": 13.12,
-    "northM": -107.31
-   }
-  },
-  {
-   "id": "lavender-049",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": 35.95,
-   "northM": -87.47,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": 35.95,
-    "northM": -87.47
-   }
-  },
-  {
-   "id": "lavender-050",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": -70.85,
-   "northM": -195.15,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": -70.85,
-    "northM": -195.15
-   }
-  },
-  {
-   "id": "lavender-051",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": -48.02,
-   "northM": -175.3,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": -48.02,
-    "northM": -175.3
-   }
-  },
-  {
-   "id": "lavender-052",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": -25.19,
-   "northM": -155.46,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": -25.19,
-    "northM": -155.46
-   }
-  },
-  {
-   "id": "lavender-053",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": -2.36,
-   "northM": -135.61,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": -2.36,
-    "northM": -135.61
-   }
-  },
-  {
-   "id": "lavender-054",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": 20.47,
-   "northM": -115.77,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": 20.47,
-    "northM": -115.77
-   }
-  },
-  {
-   "id": "lavender-055",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": 43.3,
-   "northM": -95.92,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": 43.3,
-    "northM": -95.92
-   }
-  },
-  {
-   "id": "lavender-056",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": -63.5,
-   "northM": -203.6,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": -63.5,
-    "northM": -203.6
-   }
-  },
-  {
-   "id": "lavender-057",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": -40.67,
-   "northM": -183.76,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": -40.67,
-    "northM": -183.76
-   }
-  },
-  {
-   "id": "lavender-058",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": -17.84,
-   "northM": -163.91,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": -17.84,
-    "northM": -163.91
-   }
-  },
-  {
-   "id": "lavender-059",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": 4.99,
-   "northM": -144.06,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": 4.99,
-    "northM": -144.06
-   }
-  },
-  {
-   "id": "lavender-060",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": 27.82,
-   "northM": -124.22,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": 27.82,
-    "northM": -124.22
-   }
-  },
-  {
-   "id": "lavender-061",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": 50.65,
-   "northM": -104.37,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": 50.65,
-    "northM": -104.37
-   }
-  },
-  {
-   "id": "lavender-062",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": -33.32,
-   "northM": -192.21,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": -33.32,
-    "northM": -192.21
-   }
-  },
-  {
-   "id": "lavender-063",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": -10.49,
-   "northM": -172.36,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": -10.49,
-    "northM": -172.36
-   }
-  },
-  {
-   "id": "lavender-064",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": 12.34,
-   "northM": -152.52,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": 12.34,
-    "northM": -152.52
-   }
-  },
-  {
-   "id": "lavender-065",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": 35.17,
-   "northM": -132.67,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": 35.17,
-    "northM": -132.67
-   }
-  },
-  {
-   "id": "lavender-066",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": 58,
-   "northM": -112.83,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": 58,
-    "northM": -112.83
-   }
-  },
-  {
-   "id": "lavender-067",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": -25.98,
-   "northM": -200.66,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": -25.98,
-    "northM": -200.66
-   }
-  },
-  {
-   "id": "lavender-068",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": -3.15,
-   "northM": -180.82,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": -3.15,
-    "northM": -180.82
-   }
-  },
-  {
-   "id": "lavender-069",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": 19.68,
-   "northM": -160.97,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": 19.68,
-    "northM": -160.97
-   }
-  },
-  {
-   "id": "lavender-070",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": 42.51,
-   "northM": -141.12,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": 42.51,
-    "northM": -141.12
-   }
-  },
-  {
-   "id": "lavender-071",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": 65.34,
-   "northM": -121.28,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": 65.34,
-    "northM": -121.28
-   }
-  },
-  {
-   "id": "lavender-072",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": 4.2,
-   "northM": -189.27,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": 4.2,
-    "northM": -189.27
-   }
-  },
-  {
-   "id": "lavender-073",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": 27.03,
-   "northM": -169.42,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": 27.03,
-    "northM": -169.42
-   }
-  },
-  {
-   "id": "lavender-074",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": 49.86,
-   "northM": -149.58,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": 49.86,
-    "northM": -149.58
-   }
-  },
-  {
-   "id": "lavender-075",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": 72.69,
-   "northM": -129.73,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": 72.69,
-    "northM": -129.73
-   }
-  },
-  {
-   "id": "lavender-076",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": 11.55,
-   "northM": -197.72,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": 11.55,
-    "northM": -197.72
-   }
-  },
-  {
-   "id": "lavender-077",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": 34.38,
-   "northM": -177.88,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": 34.38,
-    "northM": -177.88
-   }
-  },
-  {
-   "id": "lavender-078",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": 57.21,
-   "northM": -158.03,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": 57.21,
-    "northM": -158.03
-   }
-  },
-  {
-   "id": "lavender-079",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": 41.73,
-   "northM": -186.33,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": 41.73,
-    "northM": -186.33
-   }
-  },
-  {
-   "id": "lavender-080",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": 64.56,
-   "northM": -166.48,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": 64.56,
-    "northM": -166.48
-   }
-  },
-  {
-   "id": "lavender-081",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": 49.08,
-   "northM": -194.78,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": 49.08,
-    "northM": -194.78
-   }
-  },
-  {
-   "id": "lavender-082",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": 71.91,
-   "northM": -174.94,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": 71.91,
-    "northM": -174.94
-   }
-  },
-  {
-   "id": "lavender-083",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": 56.42,
-   "northM": -203.23,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": 56.42,
-    "northM": -203.23
-   }
-  },
-  {
-   "id": "lavender-084",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": 79.25,
-   "northM": -183.39,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": 79.25,
-    "northM": -183.39
-   }
-  },
-  {
-   "id": "lavender-085",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": 86.6,
-   "northM": -191.84,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": 86.6,
-    "northM": -191.84
-   }
-  },
-  {
-   "id": "lavender-086",
-   "kind": "crop",
-   "title": {
-    "fr": "Champ de lavande",
-    "en": "Lavender field",
-    "es": "Campo de lavanda",
-    "it": "Campo di lavanda"
-   },
-   "eastM": 93.95,
-   "northM": -200.29,
-   "headingDeg": 49,
-   "color": "#574a6b",
-   "localEdit": {
-    "eastM": 93.95,
-    "northM": -200.29
+   "note": {
+    "fr": "Rangs à 20° du nord, d'après le plan de la trace. Les limites du champ sont supposées : aucun plan ne les donne.",
+    "en": "Rows 20° from north, after the plan of the trace. The limits of the field are supposed: no plan gives them.",
+    "es": "Hileras a 20° del norte, según el plano de la huella. Los límites del campo son supuestos: ningún plano los da.",
+    "it": "Filari a 20° dal nord, secondo la pianta della traccia. I limiti del campo sono supposti: nessuna pianta li dà."
+   },
+   "eastM": 14.35,
+   "northM": -120.3,
+   "headingDeg": 20,
+   "color": "#574a6b",
+   "localEdit": {
+    "eastM": 14.35,
+    "northM": -120.3
    }
   }
  ],
@@ -2510,6 +1656,7 @@
     "model": {
      "id": "ufoathome-valensole-being-pv-1965-08-18"
     },
+    "being": true,
     "track": {
      "value": [
       {
@@ -2552,6 +1699,7 @@
     "model": {
      "id": "ufoathome-valensole-being-pv-1965-08-18"
     },
+    "being": true,
     "track": {
      "value": [
       {

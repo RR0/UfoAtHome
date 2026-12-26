@@ -64,6 +64,8 @@ export const caseEditorMessages_it: CaseEditorMessages = {
   cancel: "Annulla",
   showRender: "Mostrare o nascondere ciò che è aperto",
   caseSummary: "Descrizione del caso",
+  eventInfo: "Informazioni",
+  eventCredits: "Crediti",
   caseHeading: "Caso",
   caseId: "Identificativo",
   idDuplicated: "Due elementi del caso hanno l'identificativo «{id}»: una lettura che lo designa è ambigua.",
