@@ -2,7 +2,7 @@ import { EditorTheme } from "./EditorTheme.js"
 export const html = `
 <div class="stage" id="stage">
   <div class="frame" id="frame">
-    <canvas id="canvas" width="640" height="360"></canvas>
+    <canvas id="canvas" tabindex="-1" width="640" height="360"></canvas>
     <!-- What the editor draws over the picture to be handled (the frame of a selected object, its handles): on a canvas of the
          screen's own resolution, drawn in the picture's coordinates, since the picture's own is 360 pixels high and stretched
          to the screen, which blurred every line of it (see UfoElement.paintChrome). Inert to the pointer. -->
@@ -110,10 +110,10 @@ export const html = `
     </div>
     <div class="controls">
       <div class="controls-left">
-        <button id="play-pause" type="button" class="round"></button>
+        <button id="play-pause" aria-keyshortcuts="K Space" type="button" class="round"></button>
         <!-- The slider unfolds beside the button while the pointer is over either, as on the video sites. -->
         <div class="volume">
-          <button id="mute" type="button" class="round" aria-pressed="false"></button>
+          <button id="mute" aria-keyshortcuts="M" type="button" class="round" aria-pressed="false"></button>
           <input id="volume" type="range" min="0" max="1" step="0.05" value="1"/>
         </div>
         <!-- The position and the length in one place, and one click for both: they switch together
@@ -138,7 +138,7 @@ export const html = `
         <!-- Only in a player too narrow for everything: it folds the buttons below away, and unfolds
              them over the ones on the left (see UfoElement.fitControls). -->
         <button id="controls-more" type="button" class="controls-more" aria-expanded="false"></button>
-        <button id="fullscreen" type="button"></button>
+        <button id="fullscreen" aria-keyshortcuts="F" type="button"></button>
       </div>
     </div>
    </div>

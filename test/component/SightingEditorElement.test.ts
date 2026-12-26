@@ -2125,7 +2125,7 @@ describe("SightingEditorElement Delete/Backspace key", () => {
     // the rest of this file uses, and what the element listens for.
     canvas.dispatchEvent(new MouseEvent("pointerdown", { clientX: 320, clientY: 180, bubbles: true }))
 
-    // The canvas takes no focus of its own, so the editor has to be the thing that holds it.
+    expect(nestedUfo(element).shadowRoot!.activeElement).toBe(canvas)
     expect(document.activeElement).toBe(element)
   })
 })
@@ -4216,12 +4216,51 @@ describe("SightingEditorElement playback controls", () => {
     playPauseButton.click()
 
     expect(playPauseButton.dataset.icon).toBe("⏸")
-    expect(playPauseButton.title).toBe("Pause")
+    expect(playPauseButton.title).toBe("Pause (K)")
 
     playPauseButton.click()
 
     expect(playPauseButton.dataset.icon).toBe("▶")
-    expect(playPauseButton.title).toBe("Play")
+    expect(playPauseButton.title).toBe("Play (K)")
+  })
+
+  it("uses the editor's playback controls and keeps focus inside the scene for a second F", async () => {
+    const editor = await mount()
+    setDuration(editor, "10")
+    const player = nestedUfo(editor).shadowRoot!
+    const canvas = player.getElementById("canvas")!
+    const fullscreen = vi.spyOn(player.getElementById("fullscreen")!, "click").mockImplementation(() => {})
+    const play = editor.shadowRoot!.getElementById("play-pause")!
+    const press = (target: Element, key: string, repeat = false) =>
+      target.dispatchEvent(new KeyboardEvent("keydown", { key, repeat, bubbles: true, composed: true, cancelable: true }))
+    play.focus()
+    press(play, "F")
+    expect(player.activeElement).toBe(canvas)
+    press(canvas, "f", true)
+    expect(fullscreen).toHaveBeenCalledTimes(1)
+    press(canvas, "f")
+    expect(fullscreen).toHaveBeenCalledTimes(2)
+    press(canvas, " ")
+    expect(play.dataset.icon).toBe("⏸")
+    press(editor, "k")
+    expect(play.dataset.icon).toBe("▶")
+  })
+
+  it("leaves typing, selection and other forms alone, including nested text editors", async () => {
+    const editor = await mount()
+    setDuration(editor, "10")
+    const fields = document.createElement("div")
+    fields.innerHTML = '<input><textarea></textarea><select></select><div contenteditable="true"><span></span></div><div class="cm-editor"></div>'
+    editor.shadowRoot!.appendChild(fields)
+    const fullscreen = vi.spyOn(nestedUfo(editor).shadowRoot!.getElementById("fullscreen")!, "click").mockImplementation(() => {})
+    for (const field of [...fields.querySelectorAll("*"), document.body]) {
+      for (const key of ["f", "k", "m", " "]) {
+        const event = new KeyboardEvent("keydown", { key, bubbles: true, composed: true, cancelable: true })
+        field.dispatchEvent(event)
+        expect(event.defaultPrevented).toBe(false)
+      }
+    }
+    expect(fullscreen).not.toHaveBeenCalled()
   })
 
   it("dragging the seek input moves the nested ufo's own currentTime", async () => {

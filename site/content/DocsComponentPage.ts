@@ -256,8 +256,11 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
     <p>The toolbar and the corner buttons show only while the pointer is over the picture, playing
       or paused, or when the keyboard moves the focus onto them. A touch screen, which has no
       pointer to hover with, keeps them shown.</p>
-    <p>With the time bar focused, the keys work as on a video site: <kbd>←</kbd> goes back 5 s,
-      <kbd>→</kbd> forward 5 s, and <kbd>Space</kbd> plays or pauses. Playing or pausing, from a key, the button or a
+    <p>When the player or editor has focus, <kbd>F</kbd> toggles fullscreen, <kbd>K</kbd> plays or pauses
+      and <kbd>M</kbd> mutes or restores sound. These shortcuts leave text fields and menus alone.
+      <kbd>Space</kbd> also plays or pauses on the picture or time bar. On the player's time bar,
+      <kbd>←</kbd> goes back 5 s and <kbd>→</kbd> goes forward 5 s.
+      Playing or pausing, from a key, the button or a
       click on the picture, shows its sign for a moment in the middle of the picture.</p>
     <h3 id="vision-optics">Peripheral vision and lens sharpness</h3>
     <p>For a visual observation, fine details and small colour differences soften with angular distance from the witness's
@@ -371,9 +374,12 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
     <p>La barre d'outils et les boutons du coin n'apparaissent que tant que le pointeur survole
       l'image, en lecture comme en pause, ou quand le clavier y amène le focus. Un écran tactile, qui
       n'a pas de pointeur pour survoler, les garde affichés.</p>
-    <p>Quand la barre de temps a le focus, les touches font comme sur un site de vidéos :
-      <kbd>←</kbd> recule de 5 s, <kbd>→</kbd> avance de 5 s, et <kbd>Espace</kbd> lance ou met en
-      pause. Chaque lancement ou mise en pause, au clavier, au bouton ou d'un clic sur l'image,
+    <p>Quand le lecteur ou l'éditeur a le focus, <kbd>F</kbd> active ou quitte le plein écran,
+      <kbd>K</kbd> lance la lecture ou la met en pause et <kbd>M</kbd> coupe ou rétablit le son.
+      Ces raccourcis laissent la main aux champs de saisie et aux listes déroulantes.
+      Sur l'image ou la barre de temps, <kbd>Espace</kbd> permet aussi de lancer ou de suspendre la lecture.
+      Sur la barre de temps du lecteur, <kbd>←</kbd> recule de 5 s et <kbd>→</kbd> avance de 5 s.
+      Chaque lancement ou mise en pause, au clavier, au bouton ou d'un clic sur l'image,
       affiche brièvement son symbole au centre de l'image.</p>
     <h3 id="vision-optics">Vision périphérique et piqué des objectifs</h3>
     <p>Lors d'une observation visuelle, les détails fins et les petites différences de couleur s'estompent à mesure qu'on s'écarte
@@ -490,8 +496,12 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
     <p>La barra de herramientas y los botones de la esquina solo se muestran mientras el puntero está sobre la imagen, en reproducción
       o en pausa, o cuando el teclado lleva el foco hasta ellos. Una pantalla táctil, que no tiene
       puntero con el que pasar por encima, los mantiene visibles.</p>
-    <p>Con la barra de tiempo enfocada, las teclas funcionan como en un sitio de vídeos: <kbd>←</kbd> retrocede 5 s,
-      <kbd>→</kbd> avanza 5 s y <kbd>Espacio</kbd> reproduce o pausa. Reproducir o pausar, con una tecla, con el botón o con un
+    <p>Cuando el reproductor o el editor tiene el foco, <kbd>F</kbd> activa o desactiva la pantalla completa,
+      <kbd>K</kbd> inicia o pausa la reproducción y <kbd>M</kbd> silencia o restaura el sonido.
+      Los atajos no interfieren con los campos de texto ni con las listas desplegables.
+      Sobre la imagen o la barra de tiempo, <kbd>Espacio</kbd> también inicia o pausa la reproducción.
+      En la barra de tiempo del reproductor, <kbd>←</kbd> retrocede 5 s y <kbd>→</kbd> avanza 5 s.
+      Reproducir o pausar, con una tecla, con el botón o con un
       clic en la imagen, muestra su símbolo un instante en el centro de la imagen.</p>
     <h3 id="vision-optics">Visión periférica y nitidez del objetivo</h3>
     <p>En una observación visual, los detalles finos y las pequeñas diferencias de color se atenúan al alejarse de la dirección
@@ -606,8 +616,12 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
     <p>La barra degli strumenti e i pulsanti dell'angolo compaiono solo mentre il puntatore è sopra l'immagine, in riproduzione
       o in pausa, o quando la tastiera vi porta il focus. Uno schermo tattile, che non ha
       un puntatore con cui passarci sopra, li tiene visibili.</p>
-    <p>Con la barra del tempo attiva, i tasti funzionano come su un sito di video: <kbd>←</kbd> torna indietro di 5 s,
-      <kbd>→</kbd> va avanti di 5 s e <kbd>Spazio</kbd> avvia o mette in pausa. Avviare o mettere in pausa, con un tasto, con il pulsante o con un
+    <p>Quando il lettore o l'editor ha il focus, <kbd>F</kbd> attiva o disattiva lo schermo intero,
+      <kbd>K</kbd> avvia o mette in pausa la riproduzione e <kbd>M</kbd> disattiva o riattiva l'audio.
+      Le scorciatoie lasciano liberi i campi di testo e gli elenchi a discesa.
+      Sull'immagine o sulla barra del tempo, anche <kbd>Spazio</kbd> avvia o mette in pausa la riproduzione.
+      Sulla barra del tempo del lettore, <kbd>←</kbd> torna indietro di 5 s e <kbd>→</kbd> avanza di 5 s.
+      Avviare o mettere in pausa, con un tasto, con il pulsante o con un
       clic sull'immagine, ne mostra il simbolo per un istante al centro dell'immagine.</p>
     <h3 id="vision-optics">Visione periferica e nitidezza degli obiettivi</h3>
     <p>In un'osservazione visiva i dettagli fini e le piccole differenze di colore si attenuano allontanandosi dalla direzione

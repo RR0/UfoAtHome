@@ -301,6 +301,7 @@ export class SightingElement extends HTMLElement {
     // This element has an info panel with a credits list in it, so the map need not print its own
     // licence over the ground in 8-pixel type — see UfoElement.creditShownExternally.
     this.sceneElement.ufoElement.creditShownExternally = true
+    this.sceneElement.ufoElement.bindPlaybackKeys(this)
     // Listed in this element's own info panel: the scene's own credits button would say it twice.
     this.sceneElement.ownCredits = false
     // The playback layer's toggles stay under the timeline, among the player's own buttons (see

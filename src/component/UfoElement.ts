@@ -963,13 +963,15 @@ export class UfoElement extends HTMLElement {
     }
     this.playPauseButton.addEventListener("pointerdown", preparePlay)
     this.canvas.addEventListener("pointerdown", event => {
-      if (this.enableClickToPlay && !this.minified && !this.inspecting && !this.tapRevealedOnly) preparePlay(event)
+      if (this.minified) return
+      // Give a click on the picture the same shortcuts as a click on a control.
+      this.canvas.focus({ preventScroll: true })
+      if (this.enableClickToPlay && !this.inspecting && !this.tapRevealedOnly) preparePlay(event)
     })
     this.playPauseButton.addEventListener("click", () => this.togglePlayPause())
     this.fullscreenButton.addEventListener("click", () => this.toggleFullscreen())
     this.fullscreenButton.addEventListener("touchend", this.handleFullscreenTouch)
-    // F, as on the video sites — from wherever the focus is within the player.
-    this.addEventListener("keydown", this.handleFullscreenKey)
+    this.bindPlaybackKeys(this)
     this.observerMapButton.addEventListener("click", () => this.toggleObserverMap())
     this.referencesButton.addEventListener("click", () => this.toggleReferences())
     this.tracesButton.addEventListener("click", () => this.toggleTraces())
@@ -2878,34 +2880,44 @@ export class UfoElement extends HTMLElement {
   /** How far the arrow keys move the seek bar, as on a video site. */
   private static readonly SEEK_KEY_STEP_MS = 5000
 
-  /** The seek bar focused, the keys of a video player: left/right go back/forward 5 s, space plays
-   * or pauses. The range input's own arrows would move it by its 1 ms step, and its space nothing. */
-  /**
-   * F toggles fullscreen while the focus is anywhere in the player. Not while typing: a field, a
-   * select or an editable area keeps its letters — the editor is full of them, and it is not a
-   * player anyway (it takes the canvas for drawing, see enableClickToPlay).
-   */
-  private readonly handleFullscreenKey = (event: KeyboardEvent): void => {
-    if (event.key.toLowerCase() !== "f" || event.altKey || event.ctrlKey || event.metaKey) return
-    if (!this.enableClickToPlay) return
-    const typing = event.composedPath().some(node =>
-      node instanceof HTMLElement && (node.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(node.tagName)
-        && (node as HTMLInputElement).type !== "range"))
-    if (typing) return
-    event.preventDefault()
-    this.toggleFullscreen()
+  private unbindPlaybackKeys?: () => void
+
+  /** One listener on the outermost player or editor, including its own toolbar. Use the actual
+   * buttons so disabled controls, audio unlock and the editor's feedback work just as on a click. */
+  bindPlaybackKeys(scope: HTMLElement, play = this.playPauseButton, mute = this.muteButton, recording?: () => boolean): void {
+    this.unbindPlaybackKeys?.()
+    const onKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || this.minified) return
+      const key = event.key.toLowerCase()
+      if (key !== "f" && key !== "m" && key !== "k" && key !== " ") return
+      // The target seen outside a shadow root is its host. Check the actual field, including
+      // editable descendants and CodeMirror, before interpreting a letter as a command.
+      const target = event.composedPath()[0]
+      if (!(target instanceof HTMLElement) || target.isContentEditable ||
+        target.closest('input:not([type="range"]), textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"], .cm-editor')) return
+      // Space activates the focused button, link or disclosure. K works there too.
+      if (key === " " && target !== scope && target !== this.canvas && !target.matches('input[type="range"]')) return
+      const button = key === "f" ? this.fullscreenButton : key === "m" ? mute : play
+      if (button.disabled || (button === play && recording?.())) return
+      event.preventDefault()
+      if (event.repeat) return
+      // Native fullscreen makes everything outside the scene inert, including the editor
+      // itself. Move focus inside first so a second F can still leave fullscreen.
+      if (button === this.fullscreenButton && !this.shadow.activeElement) this.canvas.focus({ preventScroll: true })
+      button.click()
+    }
+    scope.addEventListener("keydown", onKey)
+    this.unbindPlaybackKeys = () => scope.removeEventListener("keydown", onKey)
   }
 
+  /** Arrow keys on the seek bar move by five seconds instead of the range input's 1 ms step. */
   private readonly handleSeekKey = (event: KeyboardEvent): void => {
-    if (event.altKey || event.ctrlKey || event.metaKey) return
+    if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return
     const step = event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : 0
     if (step) {
       event.preventDefault()
       const duration = this.player.seekableDuration
       this.player.seek(Math.min(duration, Math.max(0, this.player.time + step * UfoElement.SEEK_KEY_STEP_MS)))
-    } else if (event.key === " ") {
-      event.preventDefault()
-      this.togglePlayPause()
     }
   }
 
@@ -3126,7 +3138,8 @@ export class UfoElement extends HTMLElement {
     const hasDuration = this.player.seekableDuration > 0
     if (this.playPauseButton.disabled !== !hasDuration) this.playPauseButton.disabled = !hasDuration
     const label = !hasDuration ? (this.messages?.noDuration ?? "") : isPlaying ? (this.messages?.pause ?? "") : (this.messages?.play ?? "")
-    if (this.playPauseButton.title !== label) this.playPauseButton.title = label
+    const title = hasDuration && label ? `${label} (K)` : label
+    if (this.playPauseButton.title !== title) this.playPauseButton.title = title
     if (this.playPauseButton.getAttribute("aria-label") !== label) this.playPauseButton.setAttribute("aria-label", label)
   }
 
@@ -3924,7 +3937,7 @@ export class UfoElement extends HTMLElement {
     }
     UfoElement.setIcon(this.muteButton, this.mutedState ? PlayerIcons.MUTED : PlayerIcons.VOLUME)
     const label = this.mutedState ? (this.messages?.unmute ?? "") : (this.messages?.mute ?? "")
-    this.muteButton.title = label
+    this.muteButton.title = label ? `${label} (M)` : ""
     this.muteButton.setAttribute("aria-label", label)
     this.muteButton.setAttribute("aria-pressed", String(this.mutedState))
     this.volumeInput.value = String(this.level)
@@ -3933,8 +3946,9 @@ export class UfoElement extends HTMLElement {
   private updateFullscreenButton(): void {
     const isFullscreen = this.isFullscreen
     UfoElement.setIcon(this.fullscreenButton, isFullscreen ? PlayerIcons.EXIT_FULLSCREEN : PlayerIcons.ENTER_FULLSCREEN)
-    this.fullscreenButton.title = isFullscreen ? (this.messages?.exitFullscreen ?? "") : (this.messages?.fullscreen ?? "")
-    this.fullscreenButton.setAttribute("aria-label", this.fullscreenButton.title)
+    const label = isFullscreen ? this.messages?.exitFullscreen : this.messages?.fullscreen
+    this.fullscreenButton.title = label ? `${label} (F)` : ""
+    this.fullscreenButton.setAttribute("aria-label", label ?? "")
   }
 
   /**
