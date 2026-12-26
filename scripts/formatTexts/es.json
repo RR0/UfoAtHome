@@ -1,4 +1,6 @@
 {
+ "Effective radius of the luminous train in metres.": "Radio efectivo de la estela luminosa en metros. Esta estimación es independiente del tamaño del fragmento sólido.",
+ "Integrated light of a fully developed train relative to its head.": "Luz total de la estela completa en relación con la de su cabeza. Proporción supuesta antes de la respuesta del instrumento.",
  "Legacy thin-sheet geometry for one water layer without individual masses.": "Geometría antigua de lámina delgada para una capa de nubes de agua sin masas individuales.",
  "Up to eight gaps in a lightShafts sheet.": "Hasta ocho claros en una capa con lightShafts.",
  "Puddle coverage lost to evaporation per minute, in percentage points (zero keeps meltwater).": "Pérdida de cobertura de charcos por evaporación por minuto en puntos porcentuales (cero conserva el agua de deshielo).",

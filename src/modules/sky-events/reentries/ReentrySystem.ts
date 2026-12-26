@@ -1,7 +1,6 @@
 import { BufferAttribute, BufferGeometry, Color, Group, Mesh, Points, Vector3, type MeshBasicMaterial, type PointsMaterial } from "three"
-import { EyeAdaptation } from "../../../engine/atmosphere/EyeAdaptation.js"
 import type { HorizontalPosition } from "../../../engine/astronomy/CelestialPositions.js"
-import type { ReentryFragmentView, SkyPoint } from "./Reentry.js"
+import type { ReentryFragmentView } from "./Reentry.js"
 import { PointSources } from "../../../render3d/PointSources.js"
 import { SkyRibbons } from "../../../render3d/SkyRibbons.js"
 import { horizontalToCartesian, magnitudeToBrightness, STAR_BRIGHTNESS_TIERS, starBrightnessTierIndex } from "../../../render3d/skyColors.js"
@@ -10,6 +9,12 @@ interface Vector {
   x: number
   y: number
   z: number
+}
+
+interface TrainSection {
+  point: Vector
+  halfWidth: number
+  brightness: number
 }
 
 /**
@@ -29,17 +34,11 @@ interface Vector {
 export class ReentrySystem {
   /** Drawn where meteors are, just inside the star sphere, for the same reason. */
   private static readonly RADIUS = 840
-  /** Room for the streaks of a break-up's whole cloud of pieces (see ReentrySheds): some hundred and twenty, eight segments each. */
-  private static readonly MAX_SEGMENTS = 1024
-  private static readonly VERTICES_PER_SEGMENT = 12
-  /** The glare of the tail, degrees: wider than a meteor's (see MeteorSystem), whose 0.05 left a streak under a pixel wide on a screen, and
-   * a re-entry's streaks as bright as its heads behind them in every photograph of one invisible. */
-  private static readonly MIN_HALF_WIDTH_DEG = 0.1
-  private static readonly BRIGHT_HALF_WIDTH_DEG = 0.22
-  /** How bright the tail starts, as a share of its head: nearly as bright right behind it, as the photographs show, and never brighter. */
-  private static readonly TRAIN_SHARE = 0.9
-  /** How the tail dies away along its length: the power of the share of it left (a meteor's dies faster, at 1.6). */
-  private static readonly TRAIN_FALLOFF = 1.2
+  /** Each cross section runs from a faint outer edge through a narrow hot core to the other edge. */
+  private static readonly ROW = 5
+  private static readonly INDICES_PER_SEGMENT = (ReentrySystem.ROW - 1) * 6
+  /** Linear intensity at the edge of the core, relative to its centre. */
+  private static readonly SHOULDER = 0.045
 
   readonly object = new Group()
   private readonly tiers: Points[]
@@ -59,10 +58,21 @@ export class ReentrySystem {
       this.object.add(points)
       return points
     })
-    const vertices = ReentrySystem.MAX_SEGMENTS * ReentrySystem.VERTICES_PER_SEGMENT
+    // Two rows per segment, shared by all four strips. The static index buffer lets the
+    // diffuse wake ride in the same draw as the core without duplicating their vertices.
+    const segments = 2048
+    const vertices = segments * 2 * ReentrySystem.ROW
     this.positions = new Float32Array(vertices * 3)
     this.colors = new Float32Array(vertices * 3)
     const geometry = new BufferGeometry()
+    const indices = []
+    for (let start = 0; start < vertices; start += 2 * ReentrySystem.ROW) {
+      for (let i = start; i < start + ReentrySystem.ROW - 1; i++) {
+        const j = i + ReentrySystem.ROW
+        indices.push(i, j, i + 1, j, j + 1, i + 1)
+      }
+    }
+    geometry.setIndex(indices)
     geometry.setAttribute("position", new BufferAttribute(this.positions, 3))
     geometry.setAttribute("color", new BufferAttribute(this.colors, 3))
     geometry.setDrawRange(0, 0)
@@ -103,7 +113,7 @@ export class ReentrySystem {
    * air's `light` (see SatelliteField.set, the same two).
    */
   set(views: ReadonlyArray<ReentryFragmentView>, magnitudeLimit: number, transmission: (position: HorizontalPosition) => number,
-    light: (position: HorizontalPosition, magnitude: number) => readonly [number, number, number]): void {
+    light: (position: HorizontalPosition, magnitude: number) => readonly [number, number, number], pixelRad: number): void {
     const byTier: { x: number; y: number; z: number; r: number; g: number; b: number }[][] = this.tiers.map(() => [])
     let vertex = 0
     let shown = 0
@@ -124,8 +134,9 @@ export class ReentrySystem {
       const shade = view.fade
       // The hue of its own fire on the light that arrives: a share per channel, the brightest kept.
       const peak = Math.max(tint.r, tint.g, tint.b) || 1
-      byTier[starBrightnessTierIndex(brightness)].push({ x, y, z, r: (r * tint.r * shade) / peak, g: (g * tint.g * shade) / peak, b: (b * tint.b * shade) / peak })
-      vertex = this.pushTrain(vertex, view.train, brightness, tint)
+      tint.setRGB(r * tint.r, g * tint.g, b * tint.b).multiplyScalar(shade / peak)
+      byTier[starBrightnessTierIndex(brightness)].push({ x, y, z, r: tint.r, g: tint.g, b: tint.b })
+      vertex = this.pushTrain(vertex, view, tint, pixelRad)
     }
     this.shown = shown
     this.tiers.forEach((points, index) => {
@@ -143,47 +154,63 @@ export class ReentrySystem {
       points.geometry = geometry
     })
     const geometry = this.trains.geometry
-    geometry.setDrawRange(0, vertex)
-    ;(geometry.getAttribute("position") as BufferAttribute).needsUpdate = true
-    ;(geometry.getAttribute("color") as BufferAttribute).needsUpdate = true
+    geometry.setDrawRange(0, vertex / (2 * ReentrySystem.ROW) * ReentrySystem.INDICES_PER_SEGMENT)
+    for (const name of ["position", "color"]) {
+      const attribute = geometry.getAttribute(name) as BufferAttribute
+      attribute.clearUpdateRanges()
+      attribute.addUpdateRange(0, vertex * 3)
+      attribute.needsUpdate = true
+    }
   }
 
-  /** A piece's tail: bright at the head, dying away along the path behind it (see TRAIN_FALLOFF). */
-  private pushTrain(vertex: number, train: readonly SkyPoint[], brightness: number, tint: Color): number {
+  /**
+   * Distribute the train's illuminance over its projected solid angle. The same linear
+   * light is seen through the air as at the head, before eye adaptation or camera exposure.
+   * Neither the display pixel floor nor inspection magnification can add flux to a line.
+   */
+  private pushTrain(vertex: number, view: ReentryFragmentView, light: Color, resolutionRad: number): number {
+    const { train, trainRadiusM, trainLightRatio } = view
     const segments = train.length - 1
-    for (let i = 0; i < segments; i++) {
-      if (vertex + ReentrySystem.VERTICES_PER_SEGMENT > ReentrySystem.MAX_SEGMENTS * ReentrySystem.VERTICES_PER_SEGMENT) return vertex
-      const near = 1 - i / segments
-      const far = 1 - (i + 1) / segments
-      const from = horizontalToCartesian(train[i].altitudeDeg, train[i].azimuthDeg, ReentrySystem.RADIUS)
-      const to = horizontalToCartesian(train[i + 1].altitudeDeg, train[i + 1].azimuthDeg, ReentrySystem.RADIUS)
-      const width = (share: number) =>
-        ReentrySystem.RADIUS * (((ReentrySystem.MIN_HALF_WIDTH_DEG + ReentrySystem.BRIGHT_HALF_WIDTH_DEG * brightness * share) * Math.PI) / 180)
-      const glow = (share: number) => ReentrySystem.TRAIN_SHARE * brightness * share ** ReentrySystem.TRAIN_FALLOFF
-      vertex = this.pushRibbon(vertex, from, to, width(near), width(far), glow(near), glow(far), tint)
+    if (segments <= 0 || !trainLightRatio) return vertex
+    const radius = ReentrySystem.RADIUS
+    const sections = train.map((sample, i) => ({
+      point: horizontalToCartesian(sample.altitudeDeg, sample.azimuthDeg, radius),
+      halfWidth: radius * Math.max(resolutionRad, trainRadiusM / (1000 * sample.distanceKm)),
+      brightness: (1 - view.trainFraction * i / segments) ** 2
+    }))
+    // Integrate the tent with two faint wings across its width, then along the
+    // sampled arc. Positions and widths are in sky-shell units, area in steradians.
+    const integral = (row: TrainSection) => row.brightness * row.halfWidth * (1 + 4 * ReentrySystem.SHOULDER)
+    let area = 0
+    for (let i = 1; i <= segments; i++) {
+      const a = sections[i - 1], b = sections[i]
+      const length = Math.hypot(b.point.x - a.point.x, b.point.y - a.point.y, b.point.z - a.point.z)
+      area += length * (integral(a) + integral(b)) / (2 * radius * radius)
+    }
+    if (!(area > 0)) return vertex
+    light.multiplyScalar(trainLightRatio / area)
+    for (let i = 1; i <= segments; i++) {
+      if (vertex + 2 * ReentrySystem.ROW > this.positions.length / 3) break
+      const from = sections[i - 1], to = sections[i]
+      const normal = this.cross(from.point, to.point)
+      const length = Math.hypot(normal.x, normal.y, normal.z)
+      if (length < 1e-9) continue
+      const perp = { x: normal.x / length, y: normal.y / length, z: normal.z / length }
+      vertex = this.pushRow(vertex, from, perp, light)
+      vertex = this.pushRow(vertex, to, perp, light)
     }
     return vertex
   }
 
-  /** One segment of a tail as two quads sharing a bright core — see MeteorSystem.pushRibbon. */
-  private pushRibbon(vertex: number, from: Vector, to: Vector, halfFrom: number, halfTo: number, brightFrom: number, brightTo: number, tint: Color): number {
-    const along = { x: to.x - from.x, y: to.y - from.y, z: to.z - from.z }
-    if (Math.hypot(along.x, along.y, along.z) < 1e-9) return vertex
-    const perp = this.normalise(this.cross(this.normalise(from), this.normalise(along)))
-    for (const [inner, outer] of [[-1, 0], [0, 1]] as const) {
-      const a = this.across(from, perp, halfFrom, inner)
-      const b = this.across(to, perp, halfTo, inner)
-      const c = this.across(from, perp, halfFrom, outer)
-      const d = this.across(to, perp, halfTo, outer)
-      const dim = (offset: number, brightness: number) => (offset === 0 ? brightness : 0)
-      vertex = this.push(vertex, a, dim(inner, brightFrom), tint)
-      vertex = this.push(vertex, b, dim(inner, brightTo), tint)
-      vertex = this.push(vertex, c, dim(outer, brightFrom), tint)
-      vertex = this.push(vertex, b, dim(inner, brightTo), tint)
-      vertex = this.push(vertex, d, dim(outer, brightTo), tint)
-      vertex = this.push(vertex, c, dim(outer, brightFrom), tint)
-    }
-    return vertex
+  private pushRow(vertex: number, section: TrainSection, perp: Vector, tint: Color): number {
+    const { point, halfWidth, brightness } = section
+    const wake = halfWidth * 4
+    const shoulder = ReentrySystem.SHOULDER * brightness
+    vertex = this.push(vertex, this.across(point, perp, wake, -1), 0, tint)
+    vertex = this.push(vertex, this.across(point, perp, halfWidth, -1), shoulder, tint)
+    vertex = this.push(vertex, point, brightness, tint)
+    vertex = this.push(vertex, this.across(point, perp, halfWidth, 1), shoulder, tint)
+    return this.push(vertex, this.across(point, perp, wake, 1), 0, tint)
   }
 
   private across(point: Vector, perp: Vector, halfWidth: number, offset: number): Vector {
@@ -195,22 +222,15 @@ export class ReentrySystem {
     this.positions[i] = point.x
     this.positions[i + 1] = point.y
     this.positions[i + 2] = point.z
-    // A share of white for a streak on a dark sky, as a meteor's (see MeteorSystem.push), in the
-    // colour of this piece's own fire.
-    const value = EyeAdaptation.relativeOfResponse(Math.max(0, Math.min(1, brightness)))
-    this.colors[i] = value * tint.r
-    this.colors[i + 1] = value * tint.g
-    this.colors[i + 2] = value * tint.b
+    // Keep a superbolide below the half-float target's overflow limit (as for the solar disc).
+    this.colors[i] = Math.min(60000, brightness * tint.r)
+    this.colors[i + 1] = Math.min(60000, brightness * tint.g)
+    this.colors[i + 2] = Math.min(60000, brightness * tint.b)
     return vertex + 1
   }
 
   private cross(a: Vector, b: Vector): Vector {
     return { x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x }
-  }
-
-  private normalise(v: Vector): Vector {
-    const length = Math.hypot(v.x, v.y, v.z) || 1
-    return { x: v.x / length, y: v.y / length, z: v.z / length }
   }
 
   dispose(): void {

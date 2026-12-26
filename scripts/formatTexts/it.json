@@ -1,4 +1,6 @@
 {
+ "Effective radius of the luminous train in metres.": "Raggio effettivo della scia luminosa in metri. La stima è indipendente dalle dimensioni del frammento solido.",
+ "Integrated light of a fully developed train relative to its head.": "Luce totale della scia completa rispetto a quella della testa. Rapporto ipotizzato prima della risposta dello strumento.",
  "Legacy thin-sheet geometry for one water layer without individual masses.": "Geometria preesistente a strato sottile per uno strato di nubi d’acqua senza masse individuali.",
  "Up to eight gaps in a lightShafts sheet.": "Fino a otto aperture in uno strato con lightShafts.",
  "Puddle coverage lost to evaporation per minute, in percentage points (zero keeps meltwater).": "Riduzione della copertura delle pozzanghere per evaporazione al minuto in punti percentuali (zero conserva l’acqua di fusione).",

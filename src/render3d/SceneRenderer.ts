@@ -1236,6 +1236,8 @@ export class SceneRenderer {
    * recording made through a lens, which is most of them once real photographs are in. */
   private equidistantPass?: EquidistantProjectionPass
   private instrument: Instrument = Instruments.default
+  private recordedFieldDeg?: number
+  private apertureNumber?: number
   private objective = false
 
   private get witnessVision(): boolean {
@@ -3667,6 +3669,7 @@ export class SceneRenderer {
         siteElevationM: this.siteElevationM,
         eye: this.camera.position,
         pixelRad: this.contrailPixelRad(),
+        resolutionRad: this.skyResolutionRad(),
         relativeScale: this.relativeScale,
         air: this.air,
         transmittanceTo: (x, y, z) => this.transmittanceTo(x, y, z),
@@ -3695,6 +3698,15 @@ export class SceneRenderer {
       origin: this.bodyOrigin, eye: this.camera.position, pixelRad: this.contrailPixelRad(),
       sun: sun ? horizontalToCartesian(sun.altitudeDeg, sun.azimuthDeg, 1) : undefined
     }, id => this.contrailTint(id))
+  }
+
+  /** A crop cannot improve the recorded optics. The unaided eye's best resolution stays
+   * fixed even when the reader narrows the displayed field. */
+  private skyResolutionRad(): number {
+    const instrument = this.instrument
+    if (instrument.category === "eye") return Math.sqrt(PointSources.CONE_SOLID_ANGLE)
+    const stopped = this.apertureNumber === undefined ? instrument : { ...instrument, fNumber: this.apertureNumber }
+    return (Instruments.resolutionDeg(stopped, this.recordedFieldDeg ?? this.camera.fov) ?? 0) * DEG_TO_RAD
   }
 
   /** The angle of one pixel of the picture, radians: what a trail is never drawn thinner than. */
@@ -6450,7 +6462,9 @@ export class SceneRenderer {
    * at. Drawing the same star whatever the sighting was made with is the same mistake as rendering
    * every observer through a camera lens, which this class already stopped making.
    */
-  setInstrument(instrument: Instrument, fNumber?: number): void {
+  setInstrument(instrument: Instrument, fNumber?: number, recordedFieldDeg?: number): void {
+    this.recordedFieldDeg = recordedFieldDeg
+    this.apertureNumber = fNumber
     this.instrument = instrument
     this.projectionKind = instrument.projection
     this.grain = instrument.detailUm !== undefined && instrument.frame

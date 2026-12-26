@@ -178,6 +178,14 @@ export class ReentryParameters {
         hint: "howLongAStretchOfIts"
       },
       {
+        type: "number", key: "trainRadiusM", min: 0, max: 10000, step: 0.1, unit: "m", group: ReentryParameters.LIGHT,
+        effective: () => ReentrySighting.DEFAULT_TRAIN_RADIUS_M, label: "trainRadius", hint: "luminousRadius"
+      },
+      {
+        type: "number", key: "trainLightRatio", min: 0, max: 1000, step: 0.1, unit: "%", scale: 100, group: ReentryParameters.LIGHT,
+        effective: () => ReentrySighting.DEFAULT_TRAIN_LIGHT_RATIO, label: "trainLight", hint: "relativeTrainLight"
+      },
+      {
         type: "number", key: "lagS", min: 0, max: 600, step: 0.1, unit: "s", group: ReentryParameters.WHEN, effective: () => 0,
         label: "behindTheLead",
         hint: "secondsBehindTheLeadingPointAlong"

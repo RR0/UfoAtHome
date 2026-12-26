@@ -26,7 +26,7 @@ export class ReentrySimulation implements SkyEventSimulation<ReentryJson> {
     const views = reentries.length === 0 ? [] : ReentrySighting.viewsAt(reentries, t, frame.observer)
     if (views.length === 0 && this.pieces.count === 0) return
     this.pieces.set(views, frame.magnitudeLimit, position => frame.cloudTransmission(position),
-      (position, magnitude) => frame.arrivingIlluminance(position, magnitude, 1))
+      (position, magnitude) => frame.arrivingIlluminance(position, magnitude, 1), Math.max(frame.pixelRad, frame.resolutionRad ?? 0))
     frame.lightFrom(views.map(view => ({ position: view.head, magnitude: view.magnitude })))
     // Its dazzle goes out with it (see ReentryFragmentView.fade): the veil of a dazzling piece saturates as its dot does.
     frame.glareFrom(views.map(view => ({ key: `${view.reentryId}:${view.fragmentId}`, position: view.head, magnitude: view.magnitude, fade: view.fade })))

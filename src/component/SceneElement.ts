@@ -2752,7 +2752,8 @@ export class SceneElement extends HTMLElement {
     // fiftieth of a second is enough to smear a moving object); the sky needs a pose long enough to
     // move a whole pixel, which is tens of seconds.
     // The pose BEHIND the instant, ending on it — see ExposureSampling.windowEndingAt.
-    const window = ExposureSampling.windowEndingAt(t, this.exposureSeconds())
+    const sighting = this.ufoElement.sighting
+    const window = ExposureSampling.windowEndingAt(t, sighting.exposureAt(t) ?? 0)
     const exposureSeconds = window.seconds
     const degPerPixel = this.degreesPerPixelAt(t)
     // Two demands, and the pose is drawn at the coarser: what the SKY did (SkyDrift) and what the
@@ -2765,8 +2766,13 @@ export class SceneElement extends HTMLElement {
     // standing against it did, and what the observer's own phenomenon did — which used to have its
     // own streak on the overlay and is now drawn in this scene like everything else, so its travel
     // has to be sampled here too (see UfoElement.exposureTimes for how it is counted).
+    const reentries = exposureSeconds > 0 ? this.skyEventsShown?.reentries : undefined
+    const pose = reentries?.length ? resolveObserverPoseAt(sighting, t) : undefined
     const instants = Math.max(
       sky,
+      reentries && pose?.lat !== undefined && pose.lng !== undefined
+        ? ExposureSampling.reentryInstants(reentries, { lat: pose.lat, lng: pose.lng, heightM: this.altitudeOf(pose) }, window.fromMs, t, degPerPixel)
+        : 1,
       this.ufoElement.exposureTimes(t).length,
       ExposureSampling.instants(
         this.decorWithTraffic(this.ufoElement.sighting),
@@ -2814,13 +2820,6 @@ export class SceneElement extends HTMLElement {
     })
   }
 
-  /** How long this recording says the shutter was open — its own setting, or the device's when it
-   * has only one (an Instamatic's ninetieth). Zero for an eye, which has no shutter to leave a
-   * trail with. One value for the whole observation: see Sighting.exposureSeconds. */
-  private exposureSeconds(): number {
-    return this.ufoElement.sighting.exposure ?? 0
-  }
-
   /** The scale of the image, in degrees of sky per pixel — what turns the sky's drift into a length
    * on the picture. Taken from the drawing buffer's own height and the field being rendered, so a
    * narrow lens (where a trail is longest) and a wide eye each get their own answer. */
@@ -2858,7 +2857,8 @@ export class SceneElement extends HTMLElement {
     // to now, which decides whether its blades put a star on the Sun (see Instruments.bladesShowing).
     // The one looked through at `t`: a witness who looked, then photographed, is seen through his eyes and then through the camera.
     const instrument = sighting.instrumentAt(t)
-    this.sceneRenderer.setInstrument(instrument, resolveObserverPoseAt(sighting, t)?.fNumber)
+    const recorded = statedPoseAt(sighting, t)
+    this.sceneRenderer.setInstrument(instrument, recorded?.fNumber, recorded?.fovDeg)
     if (sighting.changesInstrument && instrument.id !== this.framedInstrumentId) this.applyFrameFormat(t)
     // The towns' glow where the observer is at `t`, if the recording states one (see LightPollutionTrack): the sky it brightens is
     // restated by the setAstronomy below, and the stars with it. Only when the figure changes, which a sample at a time it rarely does.

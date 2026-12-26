@@ -198,3 +198,25 @@ describe("ReentrySighting", () => {
     expect(peak.magnitude).toBeLessThan(-20)
   })
 })
+
+describe("Fragment dispersion", () => {
+  test("a release is bounded by the parent's life and adjacent pieces can drift to either side", () => {
+    const event = reentry([{ id: "stage", fromT: 5000, untilT: 15000, absoluteMagnitude: -3,
+      sheds: [{ fromT: 0, untilT: 20000, perS: 4, lifeS: 3, magnitudeDrop: 3, dropBack: 0.1, spreadKmS: 0.1 }] }])
+    const pieces = ReentrySighting.piecesOf(event).slice(1)
+    expect(pieces).toHaveLength(40)
+    expect(pieces.every(p => p.fromT >= 5000 && p.untilT <= 15000)).toBe(true)
+    const offsets = pieces.slice(0, 10).map(p => p.acrossKmAt(p.fromT + 1000))
+    expect(Math.min(...offsets)).toBeLessThan(-0.02)
+    expect(Math.max(...offsets)).toBeGreaterThan(0.02)
+  })
+
+  test("a later flash does not relight all previously detached fragments", () => {
+    const event = reentry([{ absoluteMagnitude: -2, lightCurve: [
+      { t: 2000, absoluteMagnitude: -2 }, { t: 3000, absoluteMagnitude: -6 }, { t: 4000, absoluteMagnitude: -2 }
+    ], sheds: [{ untilT: 1000, perS: 1, lifeS: 15, magnitudeDrop: 3, dropBack: 0.1 }] }])
+    const [parent, piece] = ReentrySighting.piecesOf(event)
+    expect(parent.magnitudeAt(3000)).toBeLessThan(parent.magnitudeAt(2000))
+    expect(piece.magnitudeAt(3000)).toBe(piece.magnitudeAt(2000))
+  })
+})

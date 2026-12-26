@@ -27,6 +27,8 @@ export interface SkyEventFrame {
   eye: Vector3
   /** The angle of one pixel of the picture, radians: nothing is drawn thinner. */
   pixelRad: number
+  /** Angular detail retained by the instrument before any display magnification, radians. */
+  resolutionRad?: number
   /** What a candela per square metre is in the scene's own light (see ScatteredSky.relativeScale). */
   relativeScale: number
   air: AerialPerspective

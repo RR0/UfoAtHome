@@ -116,6 +116,10 @@ export interface ReentryFragment {
   /** How long a stretch of its own past path still glows behind it, seconds: the tail observers
    * describe. 4 when absent (see ReentrySighting.DEFAULT_TRAIN_S). */
   trainS?: number
+  /** Effective radius of the luminous train in metres. Assumed when unknown, independent of the solid fragment's size. */
+  trainRadiusM?: number
+  /** Integrated light of a fully developed train relative to its head. An assumed ratio before instrument response. */
+  trainLightRatio?: number
   /**
    * The smaller pieces it sheds as it breaks up, each of which burns, brakes and drifts away on its own (see ReentrySheds): a slow
    * crumbling over its flight, and the bursts of its break-up events, a few seconds each, when hundreds come off at once (Hayabusa's bus:
@@ -189,6 +193,8 @@ export interface ReentryPiece {
   magnitudeAt(t: number): number
   color: string
   trainMs: number
+  trainRadiusM: number
+  trainLightRatio: number
 }
 
 /** A detonation of a re-entry, heard (see ReentrySighting.detonationsOf). */
@@ -219,6 +225,10 @@ export interface ReentryFragmentView {
   color: string
   /** The glowing stretch of path behind it, from the head back, oldest last. */
   train: SkyPoint[]
+  /** Fraction of the luminous lifetime covered by these samples. */
+  trainFraction: number
+  trainRadiusM: number
+  trainLightRatio: number
 }
 
 /**
@@ -243,6 +253,9 @@ export class ReentrySighting {
    * followed by a long, dazzling tail" (CORDS, Did I see a meteor or a reentry?).
    */
   static readonly DEFAULT_TRAIN_S = 4
+  // Illustrative emission parameters, not inferred from the type of falling object.
+  static readonly DEFAULT_TRAIN_RADIUS_M = 16
+  static readonly DEFAULT_TRAIN_LIGHT_RATIO = 0.1
 
   /**
    * How a burning piece crumbles when its recording says nothing of it: what every recorded break-up shows behind its heads, small pieces
@@ -403,15 +416,18 @@ export class ReentrySighting {
         const full = piece.magnitudeAt(t) + 5 * Math.log10(head.distanceKm / ReentrySighting.STANDARD_DISTANCE_KM)
         const magnitude = full + (1 - fade) * Math.max(0, ReentrySighting.FADED_MAGNITUDE - full)
         const train: SkyPoint[] = [head]
-        for (let k = 1; k <= ReentrySighting.TRAIN_POINTS; k++) {
+        const duration = Math.min(t - piece.fromT, piece.trainMs)
+        for (let k = 1; duration > 0 && k <= ReentrySighting.TRAIN_POINTS; k++) {
           // Never further back than where it broke off: a piece has no tail from before it existed.
-          const back = Math.min((piece.trainMs * k) / ReentrySighting.TRAIN_POINTS, t - piece.fromT)
+          const back = duration * k / ReentrySighting.TRAIN_POINTS
           const past = ReentrySighting.pieceAt(reentry, piece, t - back)
           if (!past) break
           train.push(ReentrySighting.seenFrom(observer, past))
-          if (back >= t - piece.fromT) break
         }
-        views.push({ reentryId: reentry.id, fragmentId: piece.id, head, magnitude, fade, color: piece.color, train })
+        // The integral of the quadratic decay over the part of the train already formed.
+        const fraction = piece.trainMs > 0 ? (train.length - 1) / ReentrySighting.TRAIN_POINTS * duration / piece.trainMs : 0
+        views.push({ reentryId: reentry.id, fragmentId: piece.id, head, magnitude, fade, color: piece.color, train,
+          trainFraction: fraction, trainRadiusM: piece.trainRadiusM, trainLightRatio: piece.trainLightRatio * (1 - (1 - fraction) ** 3) })
       }
     }
     return views
@@ -435,6 +451,8 @@ export class ReentrySighting {
         belowKmAt: () => 0,
         magnitudeAt: at => ReentrySighting.absoluteMagnitudeAt(fragment, at),
         color: fragment.color ?? ReentrySighting.DEFAULT_COLOR,
+        trainRadiusM: Math.max(0, fragment.trainRadiusM ?? ReentrySighting.DEFAULT_TRAIN_RADIUS_M),
+        trainLightRatio: Math.max(0, fragment.trainLightRatio ?? ReentrySighting.DEFAULT_TRAIN_LIGHT_RATIO),
         trainMs: (fragment.trainS ?? ReentrySighting.DEFAULT_TRAIN_S) * 1000
       }
       pieces.push(piece)
@@ -452,7 +470,7 @@ export class ReentrySighting {
    * the piece's rank, so a replay sheds the same ones.
    */
   static shedPieces(parent: ReentryPiece, sheds: ReentrySheds, phase = 0): ReentryPiece[] {
-    const fromT = sheds.fromT ?? parent.fromT
+    const fromT = Math.max(sheds.fromT ?? parent.fromT, parent.fromT)
     const untilT = Math.min(sheds.untilT ?? parent.untilT, parent.untilT)
     if (!(sheds.perS > 0) || untilT <= fromT) return []
     const count = Math.floor(((untilT - fromT) / 1000) * sheds.perS)
@@ -469,6 +487,9 @@ export class ReentrySighting {
       const dropBack = sheds.dropBack * (0.5 + random(4))
       const drift = spread * (2 * random(5) - 1)
       const sinking = sink * (0.5 + random(6))
+      // Use the recorded curve as an upper envelope, so the end of a fireball flare is
+      // respected and earlier fragments cannot all flare up to the new peak together.
+      const atBreak = parent.magnitudeAt(breakT)
       const lagAtBreak = parent.lagMsAt(breakT)
       const acrossAtBreak = parent.acrossKmAt(breakT)
       const belowAtBreak = parent.belowKmAt(breakT)
@@ -480,8 +501,10 @@ export class ReentrySighting {
         lagMsAt: at => lagAtBreak + 1000 * ReentrySighting.lagOfBraking(2 * dropBack, sinceS(at)),
         acrossKmAt: at => acrossAtBreak + drift * sinceS(at),
         belowKmAt: at => belowAtBreak + sinking * sinceS(at),
-        magnitudeAt: at => parent.magnitudeAt(Math.min(at, parent.untilT)) + drop,
+        magnitudeAt: at => Math.max(atBreak, parent.magnitudeAt(at)) + drop,
         color: parent.color,
+        trainRadiusM: parent.trainRadiusM,
+        trainLightRatio: parent.trainLightRatio,
         trainMs
       })
     }
@@ -503,14 +526,17 @@ export class ReentrySighting {
     return parent.untilT
   }
 
-  /** A number in [0, 1) from a string, the same every time (FNV-1a). */
+  /** FNV-1a, then mix the entire word as in CloudMotionHash. Adjacent final digits (the
+   * parameter salts) otherwise gave almost identical lifetimes, braking and drift. */
   private static hash(text: string): number {
     let h = 2166136261
     for (let i = 0; i < text.length; i++) {
       h ^= text.charCodeAt(i)
       h = Math.imul(h, 16777619)
     }
-    return (h >>> 0) / 4294967296
+    h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d)
+    h = Math.imul(h ^ (h >>> 12), 0x297a2d39)
+    return ((h ^ (h >>> 15)) >>> 0) / 4294967296
   }
 
   /** Where a piece is at `t`: on the track its lag behind the leading point, then off it sideways by its drift and below it by its sinking. */

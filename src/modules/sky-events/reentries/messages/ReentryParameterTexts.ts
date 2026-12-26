@@ -39,6 +39,10 @@ export interface ReentryParameterTexts {
   itsBrightnessSeenFrom100Km: string
   colour: string
   train: string
+  trainRadius: string
+  luminousRadius: string
+  trainLight: string
+  relativeTrainLight: string
   howLongAStretchOfIts: string
   behindTheLead: string
   secondsBehindTheLeadingPointAlong: string

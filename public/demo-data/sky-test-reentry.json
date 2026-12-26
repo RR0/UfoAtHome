@@ -2,7 +2,7 @@
   "version": 5,
   "id": "sky-test-reentry",
   "image": "https://ufoathome.org/demo-data/share/sky-test-reentry.jpg",
-  "summaryTime": 52,
+  "summaryTime": 30,
   "tags": [
     "reentry",
     "space debris",
@@ -10,10 +10,10 @@
     "historical"
   ],
   "description": {
-    "en": "A test sky for a re-entry: Zond 4's launcher coming down over the eastern United States on 3 March 1968 at about 21:45 EST, seen from Owensboro, Kentucky, one of the places it was reported from. Not an observer's account: the re-entry as the sources establish it. Hundreds saw it; William Hartmann studied 78 reports for the Condon committee and found the pieces called a 'formation', a cigar with lit windows, or a craft passing low and silent. The path follows the orbit's inclination through the places it was seen from; its timing, height and the pieces' brightness are assumed, each with its reason in the file.",
-    "fr": "Un ciel d'essai pour une rentrée atmosphérique : le lanceur de Zond 4 retombant sur l'est des États-Unis le 3 mars 1968 vers 21 h 45 heure de l'Est, vu d'Owensboro (Kentucky), l'un des lieux d'où il a été signalé. Ce n'est pas le compte rendu d'un observateur : c'est la rentrée telle que les sources l'établissent. Des centaines de personnes l'ont vue ; William Hartmann a étudié 78 signalements pour la commission Condon et y a trouvé une « formation », un cigare aux fenêtres éclairées, un appareil passant bas et en silence. La trajectoire suit l'inclinaison de l'orbite à travers les lieux d'observation ; son horaire, sa hauteur et l'éclat des morceaux sont supposés, chacun avec sa raison dans le fichier.",
-    "es": "Un cielo de prueba para una reentrada: el lanzador de Zond 4 cayendo sobre el este de Estados Unidos el 3 de marzo de 1968 hacia las 21:45 hora del Este, visto desde Owensboro (Kentucky), uno de los lugares desde donde se informó. No es el relato de un observador: es la reentrada tal como la establecen las fuentes. Cientos de personas la vieron; William Hartmann estudió 78 informes para la comisión Condon y encontró una «formación», un cigarro con ventanas iluminadas, una nave que pasaba baja y en silencio. La trayectoria sigue la inclinación de la órbita a través de los lugares de observación; su horario, su altura y el brillo de los fragmentos se suponen, cada uno con su razón en el archivo.",
-    "it": "Un cielo di prova per un rientro atmosferico: il lanciatore di Zond 4 che ricade sugli Stati Uniti orientali il 3 marzo 1968 verso le 21:45 ora dell'Est, visto da Owensboro (Kentucky), uno dei luoghi da cui fu segnalato. Non è il resoconto di un osservatore: è il rientro come lo stabiliscono le fonti. Centinaia di persone lo videro; William Hartmann studiò 78 segnalazioni per la commissione Condon e vi trovò una «formazione», un sigaro con finestre illuminate, un velivolo che passava basso e in silenzio. La traiettoria segue l'inclinazione dell'orbita attraverso i luoghi di osservazione; orario, altezza e luminosità dei pezzi sono supposti, ciascuno con la sua ragione nel file."
+    "en": "From Owensboro, Kentucky, follow the re-entry of a stage of Zond 4’s launcher over the eastern United States on 3 March 1968 around 21:45 EST. William Hartmann studied 78 reports for the Condon committee. Witnesses variously described a formation, a cigar with lit windows or a low, silent craft. The reconstruction combines the orbital inclination with the locations of the reports. The timing, altitude, brightness and fragmentation are estimates. The view zooms in on the fragments, then pulls back to show the sky. More strongly braked pieces fall behind, while transverse motion separates their trails.",
+    "fr": "Depuis Owensboro, dans le Kentucky, suivez la rentrée d’un étage du lanceur de Zond 4 au-dessus de l’est des États-Unis le 3 mars 1968 vers 21 h 45, heure de l’Est. Parmi les 78 signalements étudiés par William Hartmann pour la commission Condon, certains décrivent une formation, d’autres un cigare aux fenêtres éclairées ou un appareil silencieux volant à basse altitude. Cette reconstitution combine l’inclinaison de l’orbite et les lieux d’observation. L’horaire, l’altitude, l’éclat et le déroulement de la fragmentation sont des hypothèses. Le zoom permet de suivre les fragments avant le retour au plan large. Les débris les plus freinés prennent du retard et leurs vitesses transversales écartent les traînées.",
+    "es": "Desde Owensboro, Kentucky, siga la reentrada de una etapa del lanzador de Zond 4 sobre el este de Estados Unidos el 3 de marzo de 1968 hacia las 21:45, hora del Este. William Hartmann estudió 78 informes para la comisión Condon. Algunos describen una formación, otros un cigarro con ventanas iluminadas o una nave silenciosa a baja altura. La reconstrucción combina la inclinación orbital y los lugares de observación. El horario, la altitud, el brillo y la fragmentación son hipotéticos. El zoom permite seguir los fragmentos antes de volver al plano general. Los que más se frenan se rezagan y el movimiento transversal separa sus estelas.",
+    "it": "Da Owensboro, nel Kentucky, seguite il rientro di uno stadio del lanciatore di Zond 4 sugli Stati Uniti orientali il 3 marzo 1968 verso le 21:45, ora della costa orientale. William Hartmann studiò 78 segnalazioni per la commissione Condon. Alcune descrivono una formazione, altre un sigaro con finestre illuminate o un velivolo silenzioso a bassa quota. La ricostruzione combina l’inclinazione orbitale e i luoghi di osservazione. L’orario, la quota, la luminosità e la frammentazione sono ipotetici. Lo zoom permette di seguire i frammenti prima di tornare al campo lungo. I frammenti più frenati rimangono indietro e il moto trasversale separa le scie."
   },
   "sources": [
     {
@@ -72,6 +72,17 @@
       "publication": {
         "time": "2008-09-29"
       }
+    },
+    {
+      "title": "Is it a bird? Is it a plane? Is it... aliens?",
+      "authors": [
+        "NBC News"
+      ],
+      "url": "https://www.facebook.com/NBCNews/videos/is-it-a-bird-is-it-a-plane-is-it-aliensno-but-it-still-looks-pretty-cool-httpnbc/1451178721568820/",
+      "publication": {
+        "time": "2016"
+      },
+      "index": "Visual comparison only (Las Vegas, 00:07–00:24). A different re-entry, not evidence for the 1968 trajectory or timings."
     }
   ],
   "time": "1968-03-03T21:45:35",
@@ -127,9 +138,20 @@
           "lat": 37.7719,
           "lng": -87.1112,
           "elevationM": 120,
-          "headingDeg": 189.3,
-          "pitchDeg": 8.0,
-          "fovDeg": 80
+          "headingDeg": 204.38,
+          "pitchDeg": 11.53,
+          "fovDeg": 45
+        }
+      },
+      {
+        "t": 5000,
+        "pose": {
+          "lat": 37.7719,
+          "lng": -87.1112,
+          "elevationM": 120,
+          "headingDeg": 202.86,
+          "pitchDeg": 12.32,
+          "fovDeg": 10
         }
       },
       {
@@ -138,9 +160,20 @@
           "lat": 37.7719,
           "lng": -87.1112,
           "elevationM": 120,
-          "headingDeg": 183.3,
-          "pitchDeg": 10.5,
-          "fovDeg": 80
+          "headingDeg": 199.83,
+          "pitchDeg": 13.81,
+          "fovDeg": 2.85
+        }
+      },
+      {
+        "t": 15000,
+        "pose": {
+          "lat": 37.7719,
+          "lng": -87.1112,
+          "elevationM": 120,
+          "headingDeg": 196.08,
+          "pitchDeg": 15.54,
+          "fovDeg": 3.2
         }
       },
       {
@@ -149,9 +182,20 @@
           "lat": 37.7719,
           "lng": -87.1112,
           "elevationM": 120,
-          "headingDeg": 174.0,
-          "pitchDeg": 14.5,
-          "fovDeg": 80
+          "headingDeg": 191.34,
+          "pitchDeg": 17.54,
+          "fovDeg": 3.8
+        }
+      },
+      {
+        "t": 25000,
+        "pose": {
+          "lat": 37.7719,
+          "lng": -87.1112,
+          "elevationM": 120,
+          "headingDeg": 185.28,
+          "pitchDeg": 19.82,
+          "fovDeg": 4.35
         }
       },
       {
@@ -160,9 +204,20 @@
           "lat": 37.7719,
           "lng": -87.1112,
           "elevationM": 120,
-          "headingDeg": 158.7,
-          "pitchDeg": 19.4,
-          "fovDeg": 80
+          "headingDeg": 177.48,
+          "pitchDeg": 22.31,
+          "fovDeg": 5.25
+        }
+      },
+      {
+        "t": 35000,
+        "pose": {
+          "lat": 37.7719,
+          "lng": -87.1112,
+          "elevationM": 120,
+          "headingDeg": 167.49,
+          "pitchDeg": 24.77,
+          "fovDeg": 6.35
         }
       },
       {
@@ -171,9 +226,20 @@
           "lat": 37.7719,
           "lng": -87.1112,
           "elevationM": 120,
-          "headingDeg": 134.6,
-          "pitchDeg": 23.3,
-          "fovDeg": 80
+          "headingDeg": 155.15,
+          "pitchDeg": 26.73,
+          "fovDeg": 7.45
+        }
+      },
+      {
+        "t": 45000,
+        "pose": {
+          "lat": 37.7719,
+          "lng": -87.1112,
+          "elevationM": 120,
+          "headingDeg": 141.03,
+          "pitchDeg": 27.56,
+          "fovDeg": 10
         }
       },
       {
@@ -182,9 +248,20 @@
           "lat": 37.7719,
           "lng": -87.1112,
           "elevationM": 120,
-          "headingDeg": 106.1,
-          "pitchDeg": 22.3,
-          "fovDeg": 80
+          "headingDeg": 126.61,
+          "pitchDeg": 26.86,
+          "fovDeg": 21
+        }
+      },
+      {
+        "t": 55000,
+        "pose": {
+          "lat": 37.7719,
+          "lng": -87.1112,
+          "elevationM": 120,
+          "headingDeg": 113.57,
+          "pitchDeg": 24.87,
+          "fovDeg": 52
         }
       },
       {
@@ -193,9 +270,20 @@
           "lat": 37.7719,
           "lng": -87.1112,
           "elevationM": 120,
-          "headingDeg": 84.1,
-          "pitchDeg": 17.2,
+          "headingDeg": 102.79,
+          "pitchDeg": 22.23,
           "fovDeg": 80
+        }
+      },
+      {
+        "t": 65000,
+        "pose": {
+          "lat": 37.7719,
+          "lng": -87.1112,
+          "elevationM": 120,
+          "headingDeg": 94.3,
+          "pitchDeg": 19.5,
+          "fovDeg": 52
         }
       },
       {
@@ -204,9 +292,20 @@
           "lat": 37.7719,
           "lng": -87.1112,
           "elevationM": 120,
-          "headingDeg": 70.4,
-          "pitchDeg": 12.2,
-          "fovDeg": 80
+          "headingDeg": 87.71,
+          "pitchDeg": 16.98,
+          "fovDeg": 21
+        }
+      },
+      {
+        "t": 75000,
+        "pose": {
+          "lat": 37.7719,
+          "lng": -87.1112,
+          "elevationM": 120,
+          "headingDeg": 82.58,
+          "pitchDeg": 14.77,
+          "fovDeg": 8
         }
       },
       {
@@ -215,9 +314,20 @@
           "lat": 37.7719,
           "lng": -87.1112,
           "elevationM": 120,
-          "headingDeg": 62.1,
-          "pitchDeg": 8.3,
-          "fovDeg": 80
+          "headingDeg": 78.53,
+          "pitchDeg": 12.87,
+          "fovDeg": 3.1
+        }
+      },
+      {
+        "t": 85000,
+        "pose": {
+          "lat": 37.7719,
+          "lng": -87.1112,
+          "elevationM": 120,
+          "headingDeg": 75.58,
+          "pitchDeg": 11.39,
+          "fovDeg": 2.4
         }
       },
       {
@@ -226,9 +336,20 @@
           "lat": 37.7719,
           "lng": -87.1112,
           "elevationM": 120,
-          "headingDeg": 56.6,
-          "pitchDeg": 8.0,
-          "fovDeg": 80
+          "headingDeg": 72.88,
+          "pitchDeg": 9.97,
+          "fovDeg": 2
+        }
+      },
+      {
+        "t": 95000,
+        "pose": {
+          "lat": 37.7719,
+          "lng": -87.1112,
+          "elevationM": 120,
+          "headingDeg": 70.65,
+          "pitchDeg": 8.74,
+          "fovDeg": 1.75
         }
       },
       {
@@ -237,9 +358,20 @@
           "lat": 37.7719,
           "lng": -87.1112,
           "elevationM": 120,
-          "headingDeg": 52.9,
-          "pitchDeg": 8.0,
-          "fovDeg": 80
+          "headingDeg": 68.79,
+          "pitchDeg": 7.66,
+          "fovDeg": 1.5
+        }
+      },
+      {
+        "t": 105000,
+        "pose": {
+          "lat": 37.7719,
+          "lng": -87.1112,
+          "elevationM": 120,
+          "headingDeg": 67.21,
+          "pitchDeg": 6.7,
+          "fovDeg": 1.3
         }
       },
       {
@@ -248,9 +380,20 @@
           "lat": 37.7719,
           "lng": -87.1112,
           "elevationM": 120,
-          "headingDeg": 50.2,
-          "pitchDeg": 8.0,
-          "fovDeg": 80
+          "headingDeg": 65.85,
+          "pitchDeg": 5.85,
+          "fovDeg": 1.16
+        }
+      },
+      {
+        "t": 115000,
+        "pose": {
+          "lat": 37.7719,
+          "lng": -87.1112,
+          "elevationM": 120,
+          "headingDeg": 64.68,
+          "pitchDeg": 5.08,
+          "fovDeg": 1.1
         }
       },
       {
@@ -259,9 +402,20 @@
           "lat": 37.7719,
           "lng": -87.1112,
           "elevationM": 120,
-          "headingDeg": 48.1,
-          "pitchDeg": 8.0,
-          "fovDeg": 80
+          "headingDeg": 63.66,
+          "pitchDeg": 4.39,
+          "fovDeg": 1.05
+        }
+      },
+      {
+        "t": 125000,
+        "pose": {
+          "lat": 37.7719,
+          "lng": -87.1112,
+          "elevationM": 120,
+          "headingDeg": 62.76,
+          "pitchDeg": 3.76,
+          "fovDeg": 1.2
         }
       },
       {
@@ -270,9 +424,20 @@
           "lat": 37.7719,
           "lng": -87.1112,
           "elevationM": 120,
-          "headingDeg": 46.5,
-          "pitchDeg": 8.0,
-          "fovDeg": 80
+          "headingDeg": 61.97,
+          "pitchDeg": 3.17,
+          "fovDeg": 2.4
+        }
+      },
+      {
+        "t": 135000,
+        "pose": {
+          "lat": 37.7719,
+          "lng": -87.1112,
+          "elevationM": 120,
+          "headingDeg": 61.26,
+          "pitchDeg": 2.64,
+          "fovDeg": 6
         }
       },
       {
@@ -281,9 +446,9 @@
           "lat": 37.7719,
           "lng": -87.1112,
           "elevationM": 120,
-          "headingDeg": 46.5,
-          "pitchDeg": 8.0,
-          "fovDeg": 80
+          "headingDeg": 60.62,
+          "pitchDeg": 2.13,
+          "fovDeg": 12
         }
       }
     ]
@@ -585,12 +750,12 @@
             "lagS": {
               "value": 0,
               "basis": "assumed",
-              "rationale": "Hartmann: 'most observers saw 2 or 3 main pieces'. Their spacing and brightness are not given: a few seconds apart along the path, and a fireball's magnitudes, are assumed."
+              "rationale": "Hartmann: 'most observers saw 2 or 3 main pieces'. Their spacing and brightness are not given: lags of 0, 0.64 and 2.1 s along the path, and a fireball's magnitudes, are assumed."
             },
             "absoluteMagnitude": {
-              "value": -3,
+              "value": -3.4,
               "basis": "assumed",
-              "rationale": "Hartmann: 'most observers saw 2 or 3 main pieces'. Their spacing and brightness are not given: a few seconds apart along the path, and a fireball's magnitudes, are assumed."
+              "rationale": "Hartmann: 'most observers saw 2 or 3 main pieces'. Their spacing and brightness are not given: lags of 0, 0.64 and 2.1 s along the path, and a fireball's magnitudes, are assumed."
             },
             "color": {
               "value": "#ffc070",
@@ -598,7 +763,7 @@
               "rationale": "Hartmann 1968, Condon report section VI chapter 2: golden-orange"
             },
             "trainS": {
-              "value": 5.0,
+              "value": 2.6,
               "basis": "assumed",
               "rationale": "A streak of several seconds of path behind each piece, as the photographs show: assumed."
             },
@@ -609,38 +774,55 @@
             },
             "lightCurve": {
               "value": [
-                {
-                  "t": 108000,
-                  "absoluteMagnitude": -3
-                },
-                {
-                  "t": 109300,
-                  "absoluteMagnitude": -4.5
-                },
-                {
-                  "t": 113000,
-                  "absoluteMagnitude": -3
-                }
+                { "t": 8700, "absoluteMagnitude": -3.4 },
+                { "t": 10000, "absoluteMagnitude": -4.3 },
+                { "t": 12500, "absoluteMagnitude": -3.4 },
+                { "t": 25700, "absoluteMagnitude": -3.4 },
+                { "t": 27000, "absoluteMagnitude": -4.7 },
+                { "t": 29500, "absoluteMagnitude": -3.4 },
+                { "t": 49700, "absoluteMagnitude": -3.4 },
+                { "t": 51000, "absoluteMagnitude": -4.4 },
+                { "t": 53500, "absoluteMagnitude": -3.4 },
+                { "t": 82700, "absoluteMagnitude": -3.4 },
+                { "t": 84000, "absoluteMagnitude": -4.5 },
+                { "t": 86500, "absoluteMagnitude": -3.4 },
+                { "t": 108000, "absoluteMagnitude": -3.4 },
+                { "t": 109300, "absoluteMagnitude": -4.9 },
+                { "t": 111800, "absoluteMagnitude": -3.4 }
               ],
               "basis": "assumed",
-              "rationale": "Hartmann: 'observers near the end of the trajectory saw more'. A break-up comes apart in events of a few seconds, each with a flare of light and hundreds of fragments (Borovicka and Watanabe on Hayabusa, in Zander & Löhle, A review of airborne observations for space debris re-entry break-up and dispersion, CEAS Space Journal 17 (2025)); the burst of pieces follows from the flare (see ReentrySighting.flareBursts). One event as the stage reaches about 70 km over West Virginia, a magnitude and a half brighter: assumed."
+              "rationale": "Assumed brief brightening at each simulated release of fragments. Hartmann reports more pieces towards the end. Neither the times nor the amplitudes were measured."
+            },
+            "sheds": {
+              "value": [
+                { "perS": 5, "lifeS": 4.8, "magnitudeDrop": 3.5, "dropBack": 0.065, "spreadKmS": 0.15, "sinkKmS": 0.07, "trainS": 0.75 },
+                { "perS": 2, "lifeS": 4.8, "magnitudeDrop": 3.5, "dropBack": 0.065, "spreadKmS": 0.15, "sinkKmS": -0.09, "trainS": 0.45 },
+                { "fromT": 9100, "untilT": 11100, "perS": 14, "lifeS": 5.5, "magnitudeDrop": 3.2, "dropBack": 0.07, "spreadKmS": 0.2, "sinkKmS": 0.11, "trainS": 1.2 },
+                { "fromT": 26100, "untilT": 28100, "perS": 14, "lifeS": 5.5, "magnitudeDrop": 3.2, "dropBack": 0.07, "spreadKmS": 0.2, "sinkKmS": 0.11, "trainS": 1.2 },
+                { "fromT": 50100, "untilT": 52100, "perS": 14, "lifeS": 5.5, "magnitudeDrop": 3.2, "dropBack": 0.07, "spreadKmS": 0.2, "sinkKmS": 0.11, "trainS": 1.2 },
+                { "fromT": 83100, "untilT": 85100, "perS": 14, "lifeS": 5.5, "magnitudeDrop": 3.2, "dropBack": 0.07, "spreadKmS": 0.2, "sinkKmS": 0.11, "trainS": 1.2 },
+                { "fromT": 108400, "untilT": 110400, "perS": 14, "lifeS": 5.5, "magnitudeDrop": 3.2, "dropBack": 0.07, "spreadKmS": 0.2, "sinkKmS": 0.11, "trainS": 1.2 },
+                { "perS": 7, "lifeS": 1.55, "magnitudeDrop": 4.7, "dropBack": 0.23, "spreadKmS": 0.18, "sinkKmS": 0.12, "trainS": 0.18 }
+              ],
+              "basis": "assumed",
+              "rationale": "Hartmann describes golden sparks behind a few leading pieces. Continuous shedding and short bursts, with differential drag and a much smaller transverse velocity, illustrate that description. Negative sink models a small upward velocity relative to the nominal path. Rates, velocities, luminous lifetimes and trail persistence are illustrative, not measurements of Zond 4. See Zander and Löhle (2025) for variability between re-entries."
             }
           },
           {
             "id": "b",
             "lagS": {
-              "value": 3,
+              "value": 0.64,
               "basis": "assumed",
-              "rationale": "Hartmann: 'most observers saw 2 or 3 main pieces'. Their spacing and brightness are not given: a few seconds apart along the path, and a fireball's magnitudes, are assumed."
+              "rationale": "Hartmann: 'most observers saw 2 or 3 main pieces'. Their spacing and brightness are not given: lags of 0, 0.64 and 2.1 s along the path, and a fireball's magnitudes, are assumed."
             },
             "absoluteMagnitude": {
-              "value": -2.2,
+              "value": -2.6,
               "basis": "assumed",
-              "rationale": "Hartmann: 'most observers saw 2 or 3 main pieces'. Their spacing and brightness are not given: a few seconds apart along the path, and a fireball's magnitudes, are assumed."
+              "rationale": "Hartmann: 'most observers saw 2 or 3 main pieces'. Their spacing and brightness are not given: lags of 0, 0.64 and 2.1 s along the path, and a fireball's magnitudes, are assumed."
             },
             "color": "#ffb060",
             "trainS": {
-              "value": 4.5,
+              "value": 2.3,
               "basis": "assumed",
               "rationale": "A streak of several seconds of path behind each piece, as the photographs show: assumed."
             },
@@ -651,38 +833,60 @@
             },
             "lightCurve": {
               "value": [
-                {
-                  "t": 109000,
-                  "absoluteMagnitude": -2.2
-                },
-                {
-                  "t": 110300,
-                  "absoluteMagnitude": -3.7
-                },
-                {
-                  "t": 114000,
-                  "absoluteMagnitude": -2.2
-                }
+                { "t": 16700, "absoluteMagnitude": -2.6 },
+                { "t": 18000, "absoluteMagnitude": -3.5 },
+                { "t": 20500, "absoluteMagnitude": -2.6 },
+                { "t": 37700, "absoluteMagnitude": -2.6 },
+                { "t": 39000, "absoluteMagnitude": -3.9 },
+                { "t": 41500, "absoluteMagnitude": -2.6 },
+                { "t": 64700, "absoluteMagnitude": -2.6 },
+                { "t": 66000, "absoluteMagnitude": -3.6 },
+                { "t": 68500, "absoluteMagnitude": -2.6 },
+                { "t": 93700, "absoluteMagnitude": -2.6 },
+                { "t": 95000, "absoluteMagnitude": -3.7 },
+                { "t": 97500, "absoluteMagnitude": -2.6 },
+                { "t": 109000, "absoluteMagnitude": -2.6 },
+                { "t": 110300, "absoluteMagnitude": -4.1 },
+                { "t": 112800, "absoluteMagnitude": -2.6 }
               ],
               "basis": "assumed",
-              "rationale": "Hartmann: 'observers near the end of the trajectory saw more'. A break-up comes apart in events of a few seconds, each with a flare of light and hundreds of fragments (Borovicka and Watanabe on Hayabusa, in Zander & Löhle, A review of airborne observations for space debris re-entry break-up and dispersion, CEAS Space Journal 17 (2025)); the burst of pieces follows from the flare (see ReentrySighting.flareBursts). One event as the stage reaches about 70 km over West Virginia, a magnitude and a half brighter: assumed."
+              "rationale": "Assumed brief brightening at each simulated release of fragments. Hartmann reports more pieces towards the end. Neither the times nor the amplitudes were measured."
+            },
+            "fromT": {
+              "value": 1140,
+              "basis": "derived",
+              "rationale": "Start of the available track plus this piece’s assumed lag."
+            },
+            "sheds": {
+              "value": [
+                { "perS": 3, "lifeS": 4.8, "magnitudeDrop": 3.5, "dropBack": 0.065, "spreadKmS": 0.15, "sinkKmS": 0.07, "trainS": 0.75 },
+                { "perS": 2, "lifeS": 4.8, "magnitudeDrop": 3.5, "dropBack": 0.065, "spreadKmS": 0.15, "sinkKmS": -0.09, "trainS": 0.45 },
+                { "fromT": 17100, "untilT": 19100, "perS": 14, "lifeS": 5.5, "magnitudeDrop": 3.2, "dropBack": 0.07, "spreadKmS": 0.2, "sinkKmS": 0.11, "trainS": 1.2 },
+                { "fromT": 38100, "untilT": 40100, "perS": 14, "lifeS": 5.5, "magnitudeDrop": 3.2, "dropBack": 0.07, "spreadKmS": 0.2, "sinkKmS": 0.11, "trainS": 1.2 },
+                { "fromT": 65100, "untilT": 67100, "perS": 14, "lifeS": 5.5, "magnitudeDrop": 3.2, "dropBack": 0.07, "spreadKmS": 0.2, "sinkKmS": 0.11, "trainS": 1.2 },
+                { "fromT": 94100, "untilT": 96100, "perS": 14, "lifeS": 5.5, "magnitudeDrop": 3.2, "dropBack": 0.07, "spreadKmS": 0.2, "sinkKmS": 0.11, "trainS": 1.2 },
+                { "fromT": 109400, "untilT": 111400, "perS": 14, "lifeS": 5.5, "magnitudeDrop": 3.2, "dropBack": 0.07, "spreadKmS": 0.2, "sinkKmS": 0.11, "trainS": 1.2 },
+                { "perS": 4, "lifeS": 1.55, "magnitudeDrop": 4.7, "dropBack": 0.23, "spreadKmS": 0.18, "sinkKmS": 0.12, "trainS": 0.18 }
+              ],
+              "basis": "assumed",
+              "rationale": "Hartmann describes golden sparks behind a few leading pieces. Continuous shedding and short bursts, with differential drag and a much smaller transverse velocity, illustrate that description. Negative sink models a small upward velocity relative to the nominal path. Rates, velocities, luminous lifetimes and trail persistence are illustrative, not measurements of Zond 4. See Zander and Löhle (2025) for variability between re-entries."
             }
           },
           {
             "id": "c",
             "lagS": {
-              "value": 7,
+              "value": 2.1,
               "basis": "assumed",
-              "rationale": "Hartmann: 'most observers saw 2 or 3 main pieces'. Their spacing and brightness are not given: a few seconds apart along the path, and a fireball's magnitudes, are assumed."
+              "rationale": "Hartmann: 'most observers saw 2 or 3 main pieces'. Their spacing and brightness are not given: lags of 0, 0.64 and 2.1 s along the path, and a fireball's magnitudes, are assumed."
             },
             "absoluteMagnitude": {
-              "value": -1.5,
+              "value": -1.7,
               "basis": "assumed",
-              "rationale": "Hartmann: 'most observers saw 2 or 3 main pieces'. Their spacing and brightness are not given: a few seconds apart along the path, and a fireball's magnitudes, are assumed."
+              "rationale": "Hartmann: 'most observers saw 2 or 3 main pieces'. Their spacing and brightness are not given: lags of 0, 0.64 and 2.1 s along the path, and a fireball's magnitudes, are assumed."
             },
             "color": "#ffa050",
             "trainS": {
-              "value": 3.75,
+              "value": 1.7,
               "basis": "assumed",
               "rationale": "A streak of several seconds of path behind each piece, as the photographs show: assumed."
             },
@@ -693,21 +897,39 @@
             },
             "lightCurve": {
               "value": [
-                {
-                  "t": 110000,
-                  "absoluteMagnitude": -1.5
-                },
-                {
-                  "t": 111300,
-                  "absoluteMagnitude": -3.0
-                },
-                {
-                  "t": 115000,
-                  "absoluteMagnitude": -1.5
-                }
+                { "t": 29700, "absoluteMagnitude": -1.7 },
+                { "t": 31000, "absoluteMagnitude": -2.6 },
+                { "t": 33500, "absoluteMagnitude": -1.7 },
+                { "t": 55700, "absoluteMagnitude": -1.7 },
+                { "t": 57000, "absoluteMagnitude": -3 },
+                { "t": 59500, "absoluteMagnitude": -1.7 },
+                { "t": 76700, "absoluteMagnitude": -1.7 },
+                { "t": 78000, "absoluteMagnitude": -2.7 },
+                { "t": 80500, "absoluteMagnitude": -1.7 },
+                { "t": 110000, "absoluteMagnitude": -1.7 },
+                { "t": 111300, "absoluteMagnitude": -3.2 },
+                { "t": 113800, "absoluteMagnitude": -1.7 }
               ],
               "basis": "assumed",
-              "rationale": "Hartmann: 'observers near the end of the trajectory saw more'. A break-up comes apart in events of a few seconds, each with a flare of light and hundreds of fragments (Borovicka and Watanabe on Hayabusa, in Zander & Löhle, A review of airborne observations for space debris re-entry break-up and dispersion, CEAS Space Journal 17 (2025)); the burst of pieces follows from the flare (see ReentrySighting.flareBursts). One event as the stage reaches about 70 km over West Virginia, a magnitude and a half brighter: assumed."
+              "rationale": "Assumed brief brightening at each simulated release of fragments. Hartmann reports more pieces towards the end. Neither the times nor the amplitudes were measured."
+            },
+            "fromT": {
+              "value": 2600,
+              "basis": "derived",
+              "rationale": "Start of the available track plus this piece’s assumed lag."
+            },
+            "sheds": {
+              "value": [
+                { "perS": 2, "lifeS": 4.8, "magnitudeDrop": 3.5, "dropBack": 0.065, "spreadKmS": 0.15, "sinkKmS": 0.07, "trainS": 0.75 },
+                { "perS": 2, "lifeS": 4.8, "magnitudeDrop": 3.5, "dropBack": 0.065, "spreadKmS": 0.15, "sinkKmS": -0.09, "trainS": 0.45 },
+                { "fromT": 30100, "untilT": 32100, "perS": 14, "lifeS": 5.5, "magnitudeDrop": 3.2, "dropBack": 0.07, "spreadKmS": 0.2, "sinkKmS": 0.11, "trainS": 1.2 },
+                { "fromT": 56100, "untilT": 58100, "perS": 14, "lifeS": 5.5, "magnitudeDrop": 3.2, "dropBack": 0.07, "spreadKmS": 0.2, "sinkKmS": 0.11, "trainS": 1.2 },
+                { "fromT": 77100, "untilT": 79100, "perS": 14, "lifeS": 5.5, "magnitudeDrop": 3.2, "dropBack": 0.07, "spreadKmS": 0.2, "sinkKmS": 0.11, "trainS": 1.2 },
+                { "fromT": 110400, "untilT": 112400, "perS": 14, "lifeS": 5.5, "magnitudeDrop": 3.2, "dropBack": 0.07, "spreadKmS": 0.2, "sinkKmS": 0.11, "trainS": 1.2 },
+                { "perS": 2, "lifeS": 1.55, "magnitudeDrop": 4.7, "dropBack": 0.23, "spreadKmS": 0.18, "sinkKmS": 0.12, "trainS": 0.18 }
+              ],
+              "basis": "assumed",
+              "rationale": "Hartmann describes golden sparks behind a few leading pieces. Continuous shedding and short bursts, with differential drag and a much smaller transverse velocity, illustrate that description. Negative sink models a small upward velocity relative to the nominal path. Rates, velocities, luminous lifetimes and trail persistence are illustrative, not measurements of Zond 4. See Zander and Löhle (2025) for variability between re-entries."
             }
           },
           {
@@ -733,6 +955,7 @@
               "rationale": "Hartmann: 'observers near the end of the trajectory saw more'. When and how many are not given: the leading piece is assumed to shed three more over West Virginia."
             },
             "color": "#ff9a40",
+            "sheds": { "value": [], "basis": "assumed", "rationale": "No further visible subdivision assumed for this late fragment." },
             "trainS": {
               "value": 2.5,
               "basis": "assumed",
@@ -762,6 +985,7 @@
               "rationale": "Hartmann: 'observers near the end of the trajectory saw more'. When and how many are not given: the leading piece is assumed to shed three more over West Virginia."
             },
             "color": "#ff9a40",
+            "sheds": { "value": [], "basis": "assumed", "rationale": "No further visible subdivision assumed for this late fragment." },
             "trainS": {
               "value": 2.5,
               "basis": "assumed",
@@ -791,6 +1015,7 @@
               "rationale": "Hartmann: 'observers near the end of the trajectory saw more'. When and how many are not given: the leading piece is assumed to shed three more over West Virginia."
             },
             "color": "#ff9a40",
+            "sheds": { "value": [], "basis": "assumed", "rationale": "No further visible subdivision assumed for this late fragment." },
             "trainS": {
               "value": 2.0,
               "basis": "assumed",
