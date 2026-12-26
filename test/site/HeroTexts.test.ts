@@ -32,6 +32,7 @@ describe("The texts of the sections' heads", () => {
         expect(title.length, title).toBeLessThanOrEqual(TITLE)
         expect(lede.length, lede).toBeLessThanOrEqual(LEDE)
         expect(head).not.toContain("hero-actions")
+        expect(head).not.toMatch(/<(strong|b)\b/)
       })
     }
   }

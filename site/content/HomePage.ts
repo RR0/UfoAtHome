@@ -289,7 +289,7 @@ show(0)`
       en: {
         eyebrow: "Free software · embeddable anywhere",
         edit: "Reconstruct a sighting",
-        intro: "<strong>Reconstruct</strong> the sighting, then <strong>project</strong> it into the real world, with the attempts to explain it.",
+        intro: "Reconstruct the sighting in the real world, and compare the attempts to explain it.",
         watch: "Watch the method in action",
         demos: "Explore demos",
         title: "From a 2D sighting to 3D readings",
@@ -302,7 +302,7 @@ show(0)`
       fr: {
         eyebrow: "Logiciel libre · intégrable partout",
         edit: "Reconstituer une observation",
-        intro: "<strong>Reconstituer</strong> l'observation, puis la <strong>projeter</strong> dans le monde réel, avec ses tentatives d'explications.",
+        intro: "Reconstituer l'observation dans le monde réel, et comparer ses tentatives d'explications.",
         watch: "Découvrir la méthode en vidéo",
         demos: "Voir les démos",
         title: "De l’observation 2D aux lectures 3D",
@@ -315,7 +315,7 @@ show(0)`
       es: {
         eyebrow: "Software libre · integrable en cualquier sitio",
         edit: "Reconstruye un avistamiento",
-        intro: "<strong>Reconstruir</strong> la observación y luego <strong>proyectarla</strong> en el mundo real, con los intentos de explicarla.",
+        intro: "Reconstruir la observación en el mundo real y comparar los intentos de explicarla.",
         watch: "Ver el método en vídeo",
         demos: "Ver ejemplos",
         title: "De la observación en 2D a las lecturas en 3D",
@@ -328,7 +328,7 @@ show(0)`
       it: {
         eyebrow: "Software libero · integrabile ovunque",
         edit: "Ricostruisci un avvistamento",
-        intro: "<strong>Ricostruire</strong> l'osservazione, poi <strong>proiettarla</strong> nel mondo reale, con i tentativi di spiegarla.",
+        intro: "Ricostruire l'osservazione nel mondo reale e confrontare i tentativi di spiegarla.",
         watch: "Scopri il metodo in video",
         demos: "Guarda gli esempi",
         title: "Dall’osservazione 2D alle letture 3D",

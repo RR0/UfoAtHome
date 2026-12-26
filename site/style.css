@@ -304,7 +304,6 @@ section.band:is(.hero + *, .hero + dialog + *) { border-top-color: transparent; 
 /* Method film on the front page */
 .method-layout { display: grid; grid-template-columns: 1fr 20rem; gap: 2.5rem; align-items: start; }
 .method-copy { grid-column: 1; grid-row: 1; }
-.method-copy .lede strong { color: var(--ink); }
 .hero-actions .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: .55rem; min-height: 44px;
 }

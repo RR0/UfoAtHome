@@ -172,7 +172,7 @@ if (docs) {
   <div class="wrap">
     <p class="eyebrow">The editor</p>
     <h1>Record a sighting.</h1>
-    <p class="lede">Nothing is uploaded: the recording stays in your browser, and <strong>Save</strong>
+    <p class="lede">Nothing is uploaded: the recording stays in your browser, and “Save”
       hands you its files.</p>
   </div>
 </section>
@@ -664,8 +664,8 @@ if (docs) {
   <div class="wrap">
     <p class="eyebrow">L'éditeur</p>
     <h1>Enregistrer une observation.</h1>
-    <p class="lede">Rien n'est envoyé&nbsp;: l'enregistrement reste dans votre navigateur, et
-      <strong>Sauver</strong> vous en remet les fichiers.</p>
+    <p class="lede">Rien n'est envoyé&nbsp;: tout reste dans votre navigateur, et
+      «&nbsp;Sauver&nbsp;» vous remet les fichiers.</p>
   </div>
 </section>
 
@@ -1192,7 +1192,7 @@ if (docs) {
   <div class="wrap">
     <p class="eyebrow">El editor</p>
     <h1>Registrar un avistamiento.</h1>
-    <p class="lede">No se envía nada: el registro se queda en tu navegador, y <strong>Guardar</strong>
+    <p class="lede">No se envía nada: el registro se queda en tu navegador, y «Guardar»
       te entrega sus archivos.</p>
   </div>
 </section>
@@ -1705,7 +1705,7 @@ if (docs) {
   <div class="wrap">
     <p class="eyebrow">L'editor</p>
     <h1>Registrare un avvistamento.</h1>
-    <p class="lede">Nulla viene inviato: la registrazione resta nel tuo browser, e <strong>Salva</strong>
+    <p class="lede">Nulla viene inviato: la registrazione resta nel tuo browser, e «Salva»
       te ne consegna i file.</p>
   </div>
 </section>
