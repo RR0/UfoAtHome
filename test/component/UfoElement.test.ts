@@ -651,6 +651,75 @@ describe("UfoElement", () => {
     expect(button.title).toBe("Exit fullscreen (F)")
   })
 
+  it("hides fullscreen controls at rest even while paused, and wakes on a move or a key", async () => {
+    const element = await mount()
+    const root = element.shadowRoot!
+    const stage = root.getElementById("stage")!
+    const button = root.getElementById("fullscreen")!
+    const idle = () => stage.classList.contains("fullscreen-idle")
+    vi.useFakeTimers()
+    try {
+      button.click()
+      vi.advanceTimersByTime(2500)
+      element.canvasElement.dispatchEvent(new MouseEvent("pointermove", { bubbles: true }))
+      vi.advanceTimersByTime(2500)
+      expect(idle()).toBe(false)
+      vi.advanceTimersByTime(500)
+      expect(idle()).toBe(true)
+      element.canvasElement.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true }))
+      expect(idle()).toBe(false)
+      vi.advanceTimersByTime(3000)
+      expect(idle()).toBe(true)
+      stage.dispatchEvent(new MouseEvent("pointermove"))
+      expect(idle()).toBe(false)
+      button.click()
+      stage.dispatchEvent(new MouseEvent("pointermove"))
+      vi.advanceTimersByTime(4000)
+      expect(idle()).toBe(false)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it("waits for the end of a drag and resets the picture and the enclosing scene on exit", async () => {
+    const scene = document.createElement("div")
+    const element = document.createElement(UFO_ELEMENT_NAME) as UfoElement
+    scene.appendChild(element)
+    element.fullscreenTarget = scene
+    document.body.appendChild(scene)
+    await element.ready
+    const stage = element.shadowRoot!.getElementById("stage")!
+    const button = element.shadowRoot!.getElementById("fullscreen")!
+    vi.useFakeTimers()
+    try {
+      button.click()
+      const seek = element.shadowRoot!.getElementById("seek")!
+      seek.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, composed: true }))
+      vi.advanceTimersByTime(4000)
+      expect(stage.classList.contains("fullscreen-idle")).toBe(false)
+      seek.dispatchEvent(new MouseEvent("pointerup", { bubbles: true, composed: true }))
+      vi.advanceTimersByTime(3000)
+      for (const layer of [scene, stage]) expect(layer.classList.contains("fullscreen-idle")).toBe(true)
+      button.click()
+      for (const layer of [scene, stage]) expect(layer.classList.contains("fullscreen-idle")).toBe(false)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it("keeps the existing touch behaviour in fullscreen", async () => {
+    const element = await mount()
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === "(hover: none)" }))
+    vi.useFakeTimers()
+    try {
+      element.shadowRoot!.getElementById("fullscreen")!.click()
+      vi.advanceTimersByTime(4000)
+      expect(element.fullscreenTarget.classList.contains("fullscreen-idle")).toBe(false)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   describe("a finger on the fullscreen button", () => {
     /** Lifts a finger at that point from the button, which is 34 pixels wide at the origin. */
     function lift(button: HTMLButtonElement, clientX: number, clientY: number): Event {
@@ -2438,6 +2507,6 @@ describe("the title laid over the picture", () => {
     // top of the picture, took the pointer from the map's corner, and the zoom buttons that show while the map is hovered went before the pointer reached them.
     const rule = /\.player-title \{[^}]*\}/.exec(css)![0]
     expect(rule).toMatch(/pointer-events:\s*none\s*!important/)
-    expect(css).toMatch(/\.stage:hover \.auto-hide[^{]*\{[^}]*pointer-events:\s*auto/)
+    expect(css).toMatch(/\.stage:not\(\.fullscreen-idle\)[^{]*:hover[^{]* \.auto-hide[^{]*\{[^}]*pointer-events:\s*auto/)
   })
 })
