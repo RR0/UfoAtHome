@@ -380,6 +380,45 @@
       }
     },
     {
+     "id": "unoccupied-house",
+     "kind": "building",
+     "title": {
+      "fr": "Maison inoccupée",
+      "en": "Unoccupied house",
+      "es": "Casa deshabitada",
+      "it": "Casa disabitata"
+     },
+     "note": {
+      "fr": "La petite maison inoccupée en bordure du champ, dont ni le procès-verbal ni la déposition ne parlent : Charles Bowen la voit en août 1967. Sa direction vient de son plan (Flying Saucer Review, janvier 1968). Sa distance à l'engin, 39 m, et sa taille sont supposées, tirées de ce plan et d'une photographie du même article. Le toit à quatre pans et le mur nu sont ceux de la photographie, les couleurs sont supposées.",
+      "en": "The small unoccupied house at the edge of the field, which neither the gendarmes' report nor the statement mentions: Charles Bowen sees it in August 1967. Its direction is from his plan (Flying Saucer Review, January 1968). Its distance from the craft, 39 m, and its size are supposed, drawn from that plan and a photograph of the same article. The hipped roof and the bare wall are the photograph's, the colours are supposed.",
+      "es": "La casita deshabitada al borde del campo, que ni el acta ni la declaración mencionan: Charles Bowen la ve en agosto de 1967. Su dirección procede de su plano (Flying Saucer Review, enero de 1968). Su distancia a la nave, 39 m, y su tamaño son supuestos, deducidos de ese plano y de una fotografía del mismo artículo. El tejado a cuatro aguas y el muro liso son los de la fotografía, los colores son supuestos.",
+      "it": "La casetta disabitata al margine del campo, di cui né il verbale né la deposizione parlano: Charles Bowen la vede nell'agosto 1967. La direzione viene dalla sua pianta (Flying Saucer Review, gennaio 1968). La distanza dal velivolo, 39 m, e le dimensioni sono supposte, ricavate da quella pianta e da una fotografia dello stesso articolo. Il tetto a padiglione e il muro spoglio sono quelli della fotografia, i colori sono supposti."
+     },
+     "eastM": -9.0,
+     "northM": -127.8,
+     "headingDeg": 34,
+     "lit": false,
+     "sizeM": {
+      "widthM": 8,
+      "lengthM": 8,
+      "heightM": 6.7
+     },
+     "floors": 1,
+     "roof": {
+      "shape": "hip",
+      "riseM": 1.9,
+      "color": "#8a6a55"
+     },
+     "facade": {
+      "color": "#a89c86",
+      "openings": "plain"
+     },
+     "localEdit": {
+      "eastM": -9.0,
+      "northM": -127.8
+     }
+    },
+    {
      "id": "vine-1",
      "kind": "crop",
      "title": {
@@ -562,30 +601,6 @@
       "es": "Hileras a 20° del norte, según el plano de la huella. Los límites del campo son supuestos: ningún plano los da.",
       "it": "Filari a 20° dal nord, secondo la pianta della traccia. I limiti del campo sono supposti: nessuna pianta li dà."
      },
-     "eastM": -66.22,
-     "northM": -79.7,
-     "headingDeg": 20,
-     "color": "#574a6b",
-     "localEdit": {
-      "eastM": -66.22,
-      "northM": -79.7
-     }
-    },
-    {
-     "id": "lavender-002",
-     "kind": "crop",
-     "title": {
-      "fr": "Champ de lavande",
-      "en": "Lavender field",
-      "es": "Campo de lavanda",
-      "it": "Campo di lavanda"
-     },
-     "note": {
-      "fr": "Rangs à 20° du nord, d'après le plan de la trace. Les limites du champ sont supposées : aucun plan ne les donne.",
-      "en": "Rows 20° from north, after the plan of the trace. The limits of the field are supposed: no plan gives them.",
-      "es": "Hileras a 20° del norte, según el plano de la huella. Los límites del campo son supuestos: ningún plano los da.",
-      "it": "Filari a 20° dal nord, secondo la pianta della traccia. I limiti del campo sono supposti: nessuna pianta li dà."
-     },
      "eastM": -40.3,
      "northM": -41.24,
      "headingDeg": 20,
@@ -596,7 +611,7 @@
      }
     },
     {
-     "id": "lavender-003",
+     "id": "lavender-002",
      "kind": "crop",
      "title": {
       "fr": "Champ de lavande",
@@ -620,31 +635,7 @@
      }
     },
     {
-     "id": "lavender-004",
-     "kind": "crop",
-     "title": {
-      "fr": "Champ de lavande",
-      "en": "Lavender field",
-      "es": "Campo de lavanda",
-      "it": "Campo di lavanda"
-     },
-     "note": {
-      "fr": "Rangs à 20° du nord, d'après le plan de la trace. Les limites du champ sont supposées : aucun plan ne les donne.",
-      "en": "Rows 20° from north, after the plan of the trace. The limits of the field are supposed: no plan gives them.",
-      "es": "Hileras a 20° del norte, según el plano de la huella. Los límites del campo son supuestos: ningún plano los da.",
-      "it": "Filari a 20° dal nord, secondo la pianta della traccia. I limiti del campo sono supposti: nessuna pianta li dà."
-     },
-     "eastM": -61.24,
-     "northM": -98.75,
-     "headingDeg": 20,
-     "color": "#574a6b",
-     "localEdit": {
-      "eastM": -61.24,
-      "northM": -98.75
-     }
-    },
-    {
-     "id": "lavender-005",
+     "id": "lavender-003",
      "kind": "crop",
      "title": {
       "fr": "Champ de lavande",
@@ -668,7 +659,7 @@
      }
     },
     {
-     "id": "lavender-006",
+     "id": "lavender-004",
      "kind": "crop",
      "title": {
       "fr": "Champ de lavande",
@@ -692,7 +683,7 @@
      }
     },
     {
-     "id": "lavender-007",
+     "id": "lavender-005",
      "kind": "crop",
      "title": {
       "fr": "Champ de lavande",
@@ -716,7 +707,7 @@
      }
     },
     {
-     "id": "lavender-008",
+     "id": "lavender-006",
      "kind": "crop",
      "title": {
       "fr": "Champ de lavande",
@@ -740,7 +731,7 @@
      }
     },
     {
-     "id": "lavender-009",
+     "id": "lavender-007",
      "kind": "crop",
      "title": {
       "fr": "Champ de lavande",
@@ -764,7 +755,7 @@
      }
     },
     {
-     "id": "lavender-010",
+     "id": "lavender-008",
      "kind": "crop",
      "title": {
       "fr": "Champ de lavande",
@@ -788,7 +779,7 @@
      }
     },
     {
-     "id": "lavender-011",
+     "id": "lavender-009",
      "kind": "crop",
      "title": {
       "fr": "Champ de lavande",
@@ -812,7 +803,7 @@
      }
     },
     {
-     "id": "lavender-012",
+     "id": "lavender-010",
      "kind": "crop",
      "title": {
       "fr": "Champ de lavande",
@@ -836,7 +827,7 @@
      }
     },
     {
-     "id": "lavender-013",
+     "id": "lavender-011",
      "kind": "crop",
      "title": {
       "fr": "Champ de lavande",
@@ -860,7 +851,7 @@
      }
     },
     {
-     "id": "lavender-014",
+     "id": "lavender-012",
      "kind": "crop",
      "title": {
       "fr": "Champ de lavande",
@@ -884,7 +875,7 @@
      }
     },
     {
-     "id": "lavender-015",
+     "id": "lavender-013",
      "kind": "crop",
      "title": {
       "fr": "Champ de lavande",
@@ -908,7 +899,7 @@
      }
     },
     {
-     "id": "lavender-016",
+     "id": "lavender-014",
      "kind": "crop",
      "title": {
       "fr": "Champ de lavande",
@@ -932,7 +923,7 @@
      }
     },
     {
-     "id": "lavender-017",
+     "id": "lavender-015",
      "kind": "crop",
      "title": {
       "fr": "Champ de lavande",
@@ -956,79 +947,55 @@
      }
     },
     {
+     "id": "lavender-016",
+     "kind": "crop",
+     "title": {
+      "fr": "Champ de lavande",
+      "en": "Lavender field",
+      "es": "Campo de lavanda",
+      "it": "Campo di lavanda"
+     },
+     "note": {
+      "fr": "Rangs à 20° du nord, d'après le plan de la trace. Les limites du champ sont supposées : aucun plan ne les donne.",
+      "en": "Rows 20° from north, after the plan of the trace. The limits of the field are supposed: no plan gives them.",
+      "es": "Hileras a 20° del norte, según el plano de la huella. Los límites del campo son supuestos: ningún plano los da.",
+      "it": "Filari a 20° dal nord, secondo la pianta della traccia. I limiti del campo sono supposti: nessuna pianta li dà."
+     },
+     "eastM": 16.28,
+     "northM": -82.27,
+     "headingDeg": 20,
+     "color": "#574a6b",
+     "localEdit": {
+      "eastM": 16.28,
+      "northM": -82.27
+     }
+    },
+    {
+     "id": "lavender-017",
+     "kind": "crop",
+     "title": {
+      "fr": "Champ de lavande",
+      "en": "Lavender field",
+      "es": "Campo de lavanda",
+      "it": "Campo di lavanda"
+     },
+     "note": {
+      "fr": "Rangs à 20° du nord, d'après le plan de la trace. Les limites du champ sont supposées : aucun plan ne les donne.",
+      "en": "Rows 20° from north, after the plan of the trace. The limits of the field are supposed: no plan gives them.",
+      "es": "Hileras a 20° del norte, según el plano de la huella. Los límites del campo son supuestos: ningún plano los da.",
+      "it": "Filari a 20° dal nord, secondo la pianta della traccia. I limiti del campo sono supposti: nessuna pianta li dà."
+     },
+     "eastM": 5.81,
+     "northM": -111.03,
+     "headingDeg": 20,
+     "color": "#574a6b",
+     "localEdit": {
+      "eastM": 5.81,
+      "northM": -111.03
+     }
+    },
+    {
      "id": "lavender-018",
-     "kind": "crop",
-     "title": {
-      "fr": "Champ de lavande",
-      "en": "Lavender field",
-      "es": "Campo de lavanda",
-      "it": "Campo di lavanda"
-     },
-     "note": {
-      "fr": "Rangs à 20° du nord, d'après le plan de la trace. Les limites du champ sont supposées : aucun plan ne les donne.",
-      "en": "Rows 20° from north, after the plan of the trace. The limits of the field are supposed: no plan gives them.",
-      "es": "Hileras a 20° del norte, según el plano de la huella. Los límites del campo son supuestos: ningún plano los da.",
-      "it": "Filari a 20° dal nord, secondo la pianta della traccia. I limiti del campo sono supposti: nessuna pianta li dà."
-     },
-     "eastM": -15.11,
-     "northM": -135.76,
-     "headingDeg": 20,
-     "color": "#574a6b",
-     "localEdit": {
-      "eastM": -15.11,
-      "northM": -135.76
-     }
-    },
-    {
-     "id": "lavender-019",
-     "kind": "crop",
-     "title": {
-      "fr": "Champ de lavande",
-      "en": "Lavender field",
-      "es": "Campo de lavanda",
-      "it": "Campo di lavanda"
-     },
-     "note": {
-      "fr": "Rangs à 20° du nord, d'après le plan de la trace. Les limites du champ sont supposées : aucun plan ne les donne.",
-      "en": "Rows 20° from north, after the plan of the trace. The limits of the field are supposed: no plan gives them.",
-      "es": "Hileras a 20° del norte, según el plano de la huella. Los límites del campo son supuestos: ningún plano los da.",
-      "it": "Filari a 20° dal nord, secondo la pianta della traccia. I limiti del campo sono supposti: nessuna pianta li dà."
-     },
-     "eastM": 15.32,
-     "northM": -84.9,
-     "headingDeg": 20,
-     "color": "#574a6b",
-     "localEdit": {
-      "eastM": 15.32,
-      "northM": -84.9
-     }
-    },
-    {
-     "id": "lavender-020",
-     "kind": "crop",
-     "title": {
-      "fr": "Champ de lavande",
-      "en": "Lavender field",
-      "es": "Campo de lavanda",
-      "it": "Campo di lavanda"
-     },
-     "note": {
-      "fr": "Rangs à 20° du nord, d'après le plan de la trace. Les limites du champ sont supposées : aucun plan ne les donne.",
-      "en": "Rows 20° from north, after the plan of the trace. The limits of the field are supposed: no plan gives them.",
-      "es": "Hileras a 20° del norte, según el plano de la huella. Los límites del campo son supuestos: ningún plano los da.",
-      "it": "Filari a 20° dal nord, secondo la pianta della traccia. I limiti del campo sono supposti: nessuna pianta li dà."
-     },
-     "eastM": 4.85,
-     "northM": -113.66,
-     "headingDeg": 20,
-     "color": "#574a6b",
-     "localEdit": {
-      "eastM": 4.85,
-      "northM": -113.66
-     }
-    },
-    {
-     "id": "lavender-021",
      "kind": "crop",
      "title": {
       "fr": "Champ de lavande",
@@ -1052,7 +1019,7 @@
      }
     },
     {
-     "id": "lavender-022",
+     "id": "lavender-019",
      "kind": "crop",
      "title": {
       "fr": "Champ de lavande",
