@@ -1,3 +1,4 @@
+import type { SkyDetection } from "../../render3d/SkyDetection.js"
 import type { Material, Object3D, Vector3 } from "three"
 import type { AerialPerspective, Rgb } from "../../engine/atmosphere/AerialPerspective.js"
 import type { Sighting } from "../../engine/model/Sighting.js"
@@ -27,8 +28,8 @@ export interface SkyEventFrame {
   eye: Vector3
   /** The angle of one pixel of the picture, radians: nothing is drawn thinner. */
   pixelRad: number
-  /** Angular detail retained by the instrument before any display magnification, radians. */
-  resolutionRad?: number
+  /** Point and extended source thresholds before display magnification. */
+  detection?: SkyDetection
   /** What a candela per square metre is in the scene's own light (see ScatteredSky.relativeScale). */
   relativeScale: number
   air: AerialPerspective
@@ -43,6 +44,7 @@ export interface SkyEventFrame {
   observer: { lat: number, lng: number, heightM: number }
   /** The real instant, or undefined when the recording states no date: then nothing lit by the Sun can be lit. */
   date?: Date
+  sun?: HorizontalPosition & { magnitude: number }
   /** The faintest magnitude seen now, by this eye or instrument through this sky. */
   magnitudeLimit: number
   /** The share of a light from a direction of the sky that the clouds let through. */

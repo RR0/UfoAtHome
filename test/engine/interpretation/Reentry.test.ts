@@ -220,3 +220,25 @@ describe("Fragment dispersion", () => {
     expect(piece.magnitudeAt(3000)).toBe(piece.magnitudeAt(2000))
   })
 })
+
+describe("Light deposited on the path", () => {
+  const observer = { lat: 0.1, lng: 1, heightM: 0 }
+
+  test("a flare does not light the previous kilometres, but leaves a brighter trail behind it", () => {
+    const event = reentry([{ absoluteMagnitude: -4, trainS: 2, lightCurve: [
+      { t: 14500, absoluteMagnitude: -4 }, { t: 15000, absoluteMagnitude: -12 }, { t: 15500, absoluteMagnitude: -4 }
+    ] }])
+    const [peak] = ReentrySighting.viewsAt([event], 15000, observer)
+    const [after] = ReentrySighting.viewsAt([event], 15500, observer)
+    expect(peak.trainMagnitudes[0]).toBe(peak.magnitude)
+    expect(peak.trainMagnitudes.at(-1)!).toBeGreaterThan(peak.magnitude + 7)
+    expect(Math.min(...after.trainMagnitudes)).toBeCloseTo(peak.magnitude)
+    expect(after.magnitude).toBeGreaterThan(peak.magnitude + 7)
+  })
+
+  test("even a piece without a luminous trail has measurable motion", () => {
+    const [piece] = ReentrySighting.viewsAt([reentry([{ absoluteMagnitude: -4, trainS: 0 }])], 15000, observer)
+    expect(piece.train).toHaveLength(1)
+    expect(piece.motion!.past.azimuthDeg).not.toBe(piece.head.azimuthDeg)
+  })
+})

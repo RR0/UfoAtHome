@@ -1,3 +1,4 @@
+import { SkyDetection, type SkyTracking } from "./SkyDetection.js"
 import { DepthBuffer } from "./DepthBuffer.js"
 import { PictureMapping } from "./PictureMapping.js"
 import { ImpactSurface } from "../audio/ImpactSurface.js"
@@ -1236,8 +1237,7 @@ export class SceneRenderer {
    * recording made through a lens, which is most of them once real photographs are in. */
   private equidistantPass?: EquidistantProjectionPass
   private instrument: Instrument = Instruments.default
-  private recordedFieldDeg?: number
-  private apertureNumber?: number
+  private skyOptics?: { fNumber?: number, fieldDeg?: number, seconds?: number, tracking?: SkyTracking }
   private objective = false
 
   private get witnessVision(): boolean {
@@ -3659,7 +3659,7 @@ export class SceneRenderer {
     for (const [key, layer] of this.skyEventLayers) {
       if (!layer.simulation) continue
       frame ??= {
-        observer, date, magnitudeLimit,
+        observer, date, magnitudeLimit, sun: this.lastAstronomy?.sun,
         cloudTransmission: position => this.cloudTransmission(position),
         arrivingIlluminance: (position, magnitude, through) => this.arrivingIlluminance(position, magnitude, through),
         transmittanceFromSpace: position => this.air.transmittanceFromSpace(this.siteElevationM + this.observerElevationM, position.altitudeDeg),
@@ -3669,7 +3669,7 @@ export class SceneRenderer {
         siteElevationM: this.siteElevationM,
         eye: this.camera.position,
         pixelRad: this.contrailPixelRad(),
-        resolutionRad: this.skyResolutionRad(),
+        detection: this.skyDetection(magnitudeLimit),
         relativeScale: this.relativeScale,
         air: this.air,
         transmittanceTo: (x, y, z) => this.transmittanceTo(x, y, z),
@@ -3700,13 +3700,15 @@ export class SceneRenderer {
     }, id => this.contrailTint(id))
   }
 
-  /** A crop cannot improve the recorded optics. The unaided eye's best resolution stays
-   * fixed even when the reader narrows the displayed field. */
-  private skyResolutionRad(): number {
-    const instrument = this.instrument
-    if (instrument.category === "eye") return Math.sqrt(PointSources.CONE_SOLID_ANGLE)
-    const stopped = this.apertureNumber === undefined ? instrument : { ...instrument, fNumber: this.apertureNumber }
-    return (Instruments.resolutionDeg(stopped, this.recordedFieldDeg ?? this.camera.fov) ?? 0) * DEG_TO_RAD
+  private skyDetection(magnitudeLimit: number): SkyDetection | undefined {
+    const sky = this.scatteredSky?.ambient
+    if (!sky) return undefined
+    const scale = Math.max(this.relativeScale, 1e-30)
+    const zenith = Photometry.luminanceOf(sky.zenith) / scale
+    const horizon = Photometry.luminanceOf(sky.horizon) / scale
+    const optics = this.skyOptics
+    return new SkyDetection(this.instrument, optics?.fieldDeg ?? this.camera.fov, optics?.fNumber, optics?.seconds,
+      magnitudeLimit, altitude => horizon + (zenith - horizon) * Math.sqrt(Math.max(0, Math.sin(altitude * DEG_TO_RAD))), optics?.tracking)
   }
 
   /** The angle of one pixel of the picture, radians: what a trail is never drawn thinner than. */
@@ -6462,9 +6464,8 @@ export class SceneRenderer {
    * at. Drawing the same star whatever the sighting was made with is the same mistake as rendering
    * every observer through a camera lens, which this class already stopped making.
    */
-  setInstrument(instrument: Instrument, fNumber?: number, recordedFieldDeg?: number): void {
-    this.recordedFieldDeg = recordedFieldDeg
-    this.apertureNumber = fNumber
+  setInstrument(instrument: Instrument, fNumber?: number, fieldDeg?: number, seconds?: number, tracking?: SkyTracking): void {
+    this.skyOptics = { fNumber, fieldDeg, seconds, tracking }
     this.instrument = instrument
     this.projectionKind = instrument.projection
     this.grain = instrument.detailUm !== undefined && instrument.frame

@@ -43,6 +43,8 @@ export interface ReentryJson {
   track: ReentryKeyframe[]
   /** The pieces seen, each following the same path some seconds behind the leading point. */
   fragments: ReentryFragment[]
+  /** Sunlit dust along the lead track, by deposition time in milliseconds, fresh width in metres and optical depth. */
+  dust?: { t: number, widthM: number, opticalDepth: number }[]
 }
 
 /** Where a re-entry was seen in the sky from where the witness stood: where it appeared and went out, and for how long. */
@@ -214,6 +216,8 @@ export interface ReentryFragmentView {
   reentryId: string
   fragmentId: string
   head: SkyPoint
+  /** Last direction, sampled independently of playback speed and train duration. */
+  motion?: { past: SkyPoint, seconds: number }
   /** Its apparent visual magnitude from here, before any air or cloud: the absolute magnitude moved
    * to its real distance, and faded in or out at the ends of its life. */
   magnitude: number
@@ -225,6 +229,8 @@ export interface ReentryFragmentView {
   color: string
   /** The glowing stretch of path behind it, from the head back, oldest last. */
   train: SkyPoint[]
+  /** Apparent magnitudes at deposition, in the same order as the train points. */
+  trainMagnitudes: number[]
   /** Fraction of the luminous lifetime covered by these samples. */
   trainFraction: number
   trainRadiusM: number
@@ -415,18 +421,26 @@ export class ReentrySighting {
         // linearly in magnitude, its light falls off geometrically, as a cooling glow does.
         const full = piece.magnitudeAt(t) + 5 * Math.log10(head.distanceKm / ReentrySighting.STANDARD_DISTANCE_KM)
         const magnitude = full + (1 - fade) * Math.max(0, ReentrySighting.FADED_MAGNITUDE - full)
+        const dt = Math.min(20, t - piece.fromT)
+        const previous = dt > 0 ? ReentrySighting.pieceAt(reentry, piece, t - dt) : undefined
+        const motion = previous ? { past: ReentrySighting.seenFrom(observer, previous), seconds: dt / 1000 } : undefined
         const train: SkyPoint[] = [head]
+        const trainMagnitudes = [magnitude]
         const duration = Math.min(t - piece.fromT, piece.trainMs)
         for (let k = 1; duration > 0 && k <= ReentrySighting.TRAIN_POINTS; k++) {
           // Never further back than where it broke off: a piece has no tail from before it existed.
           const back = duration * k / ReentrySighting.TRAIN_POINTS
           const past = ReentrySighting.pieceAt(reentry, piece, t - back)
           if (!past) break
-          train.push(ReentrySighting.seenFrom(observer, past))
+          const sample = ReentrySighting.seenFrom(observer, past)
+          train.push(sample)
+          const emitted = piece.magnitudeAt(t - back) + 5 * Math.log10(sample.distanceKm / ReentrySighting.STANDARD_DISTANCE_KM)
+          const atBirth = fadeMs > 0 ? Math.min(1, (t - back - piece.fromT) / fadeMs) : 1
+          trainMagnitudes.push(emitted + (1 - atBirth) * Math.max(0, ReentrySighting.FADED_MAGNITUDE - emitted))
         }
         // The integral of the quadratic decay over the part of the train already formed.
         const fraction = piece.trainMs > 0 ? (train.length - 1) / ReentrySighting.TRAIN_POINTS * duration / piece.trainMs : 0
-        views.push({ reentryId: reentry.id, fragmentId: piece.id, head, magnitude, fade, color: piece.color, train,
+        views.push({ reentryId: reentry.id, fragmentId: piece.id, head, magnitude, fade, color: piece.color, train, motion, trainMagnitudes,
           trainFraction: fraction, trainRadiusM: piece.trainRadiusM, trainLightRatio: piece.trainLightRatio * (1 - (1 - fraction) ** 3) })
       }
     }

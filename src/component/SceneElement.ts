@@ -2858,7 +2858,12 @@ export class SceneElement extends HTMLElement {
     // The one looked through at `t`: a witness who looked, then photographed, is seen through his eyes and then through the camera.
     const instrument = sighting.instrumentAt(t)
     const recorded = statedPoseAt(sighting, t)
-    this.sceneRenderer.setInstrument(instrument, recorded?.fNumber, recorded?.fovDeg)
+    // Estimate tracking from the recording, independently of playback cadence and reader zoom.
+    const earlier = Math.max(0, t - 20)
+    const prior = recorded && earlier < t && this.skyEventsShown?.reentries?.length && instant?.viewAt === undefined
+      && !sighting.observerTrack.turnIsViewOnly(earlier, t) ? statedPoseAt(sighting, earlier) : undefined
+    this.sceneRenderer.setInstrument(instrument, recorded?.fNumber, recorded?.fovDeg, sighting.exposureAt(t),
+      prior && recorded ? { from: prior, to: recorded, seconds: (t - earlier) / 1000 } : undefined)
     if (sighting.changesInstrument && instrument.id !== this.framedInstrumentId) this.applyFrameFormat(t)
     // The towns' glow where the observer is at `t`, if the recording states one (see LightPollutionTrack): the sky it brightens is
     // restated by the setAstronomy below, and the stars with it. Only when the figure changes, which a sample at a time it rarely does.

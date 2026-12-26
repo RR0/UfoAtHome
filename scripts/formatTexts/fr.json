@@ -1,4 +1,5 @@
 {
+ "Sunlit dust along the lead track, by deposition time in milliseconds, fresh width in metres and optical depth.": "Poussières éclairées par le Soleil le long de la trajectoire, selon le temps de dépôt en millisecondes, la largeur initiale en mètres et l’épaisseur optique.",
  "Effective radius of the luminous train in metres.": "Rayon effectif de la traînée lumineuse en mètres. Cette estimation est indépendante de la taille du fragment solide.",
  "Integrated light of a fully developed train relative to its head.": "Lumière totale de la traînée complète rapportée à celle de sa tête. Ce rapport est une hypothèse avant la réponse de l’instrument.",
  "Legacy thin-sheet geometry for one water layer without individual masses.": "Ancienne géométrie en couche mince pour une couche de nuages d’eau sans masses individuelles.",

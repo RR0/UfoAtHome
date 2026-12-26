@@ -834,6 +834,21 @@
             }
           }
         ],
+        "dust": {
+          "value": [
+            { "t": 0, "widthM": 40, "opticalDepth": 0 },
+            { "t": 4000, "widthM": 75, "opticalDepth": 0.006 },
+            { "t": 7470, "widthM": 210, "opticalDepth": 0.018 },
+            { "t": 8410, "widthM": 620, "opticalDepth": 0.045 },
+            { "t": 9940, "widthM": 1800, "opticalDepth": 0.11 },
+            { "t": 10180, "widthM": 2000, "opticalDepth": 0.16 },
+            { "t": 10900, "widthM": 1900, "opticalDepth": 0.09 },
+            { "t": 11920, "widthM": 1600, "opticalDepth": 0.08 },
+            { "t": 12900, "widthM": 500, "opticalDepth": 0 }
+          ],
+          "basis": "assumed",
+          "rationale": "Borovička et al. (2013), Extended Data Figs 7–9. Fresh illuminated trail about 2 km wide in the thick part. Profile, optical depths, expansion and small-scale variations assumed. No reconstruction of wind drift or splitting."
+        },
         "fragments": [
           {
             "id": "main",
@@ -937,14 +952,24 @@
               "basis": "stated",
               "rationale": "Every video shows it white, brighter than the Sun at its peak."
             },
-            "trainS": {
-              "value": 3,
+            "sheds": {
+              "value": [
+                { "fromT": 7470, "untilT": 8410, "perS": 3, "lifeS": 1.4, "magnitudeDrop": 5, "dropBack": 0.045, "spreadKmS": 0.12, "sinkKmS": 0.045, "trainS": 0.1 },
+                { "fromT": 8410, "untilT": 10300, "perS": 10, "lifeS": 2.5, "magnitudeDrop": 5, "dropBack": 0.07, "spreadKmS": 0.2, "sinkKmS": 0.08, "trainS": 0.1 },
+                { "fromT": 11380, "untilT": 11920, "perS": 15, "lifeS": 2, "magnitudeDrop": 4.5, "dropBack": 0.085, "spreadKmS": 0.15, "sinkKmS": 0.06, "trainS": 0.1 }
+              ],
               "basis": "assumed",
-              "rationale": "A bright glowing wake behind the head, as videos show; the dust trail that stayed for minutes, lit by the Sun, is not drawn."
+              "rationale": "Borovička et al. (2013), doi:10.1038/nature12671. First significant mass loss near 45 km, severe break-up at 40–30 km, further disruption at 26–24 km. Times interpolated on this track. Rates, offsets, light and lifetimes are illustrative, not individual identified fragments."
+            },
+            "trainS": {
+              "value": 0.1,
+              "basis": "assumed",
+              "rationale": "Prompt luminous wake only, assumed about 0.1 s following IMO Handbook for Meteor Observers, section 2.9.3. Sunlit dust is modelled separately."
             }
           },
           {
             "id": "piece-1",
+            "sheds": [],
             "lagS": {
               "value": 0.4,
               "basis": "assumed",
@@ -971,13 +996,14 @@
               "rationale": "After the break-up between 45 and 30 km, pieces carried on along the same path, the largest reaching Lake Chebarkul (Borovička et al. 2013). Their spacing and brightness here are assumed."
             },
             "trainS": {
-              "value": 1.5,
+              "value": 0.1,
               "basis": "assumed",
-              "rationale": "After the break-up between 45 and 30 km, pieces carried on along the same path, the largest reaching Lake Chebarkul (Borovička et al. 2013). Their spacing and brightness here are assumed."
+              "rationale": "Prompt luminous wake only, assumed about 0.1 s following IMO Handbook for Meteor Observers, section 2.9.3. Sunlit dust is modelled separately."
             }
           },
           {
             "id": "piece-2",
+            "sheds": [],
             "lagS": {
               "value": 0.9,
               "basis": "assumed",
@@ -1004,9 +1030,9 @@
               "rationale": "After the break-up between 45 and 30 km, pieces carried on along the same path, the largest reaching Lake Chebarkul (Borovička et al. 2013). Their spacing and brightness here are assumed."
             },
             "trainS": {
-              "value": 1.5,
+              "value": 0.1,
               "basis": "assumed",
-              "rationale": "After the break-up between 45 and 30 km, pieces carried on along the same path, the largest reaching Lake Chebarkul (Borovička et al. 2013). Their spacing and brightness here are assumed."
+              "rationale": "Prompt luminous wake only, assumed about 0.1 s following IMO Handbook for Meteor Observers, section 2.9.3. Sunlit dust is modelled separately."
             }
           }
         ]
