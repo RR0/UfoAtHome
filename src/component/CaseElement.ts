@@ -640,7 +640,7 @@ export class CaseElement extends HTMLElement {
       reader.shownPlayer = id => {
         const shown = this.entries.find(candidate => candidate.event.id === id)
         if (!shown?.url) return undefined
-        const replay = document.createElement(SIGHTING_ELEMENT_NAME) as SightingElement
+        const replay = new (customElements.get(SIGHTING_ELEMENT_NAME) as typeof SightingElement)()
         replay.readRecording = this.readRecording
         replay.setAttribute(CASE_NAMED_ATTRIBUTE, "")
         replay.setAttribute(HIDE_PICKERS_ATTRIBUTE, "")
@@ -679,7 +679,7 @@ export class CaseElement extends HTMLElement {
         this.markCitedMoments()
       }, 300)
     } else {
-      const player = document.createElement(SIGHTING_ELEMENT_NAME) as SightingElement
+      const player = new (customElements.get(SIGHTING_ELEMENT_NAME) as typeof SightingElement)()
       // Pointed at the case, not at the file alone: a recording read from its case carries the case's readings and its other witnesses.
       player.readRecording = this.readRecording
       player.setAttribute(CASE_NAMED_ATTRIBUTE, "")

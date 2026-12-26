@@ -292,7 +292,10 @@ export class SightingElement extends HTMLElement {
     // Created imperatively rather than left inline in the template markup — see
     // SightingEditorElement's constructor for why (an inline tag parsed from
     // template.content.cloneNode(true) isn't upgraded to its class instance yet at this point).
-    this.sceneElement = document.createElement(SCENE_ELEMENT_NAME) as SceneElement
+    // createElement reports constructor exceptions globally and returns an unusable
+    // element. Propagate a refused WebGL context to the player before touching the scene.
+    const Scene = customElements.get(SCENE_ELEMENT_NAME) as typeof SceneElement
+    this.sceneElement = new Scene()
     // Until the first recording is known, there is no provisional sky to prepare.
     // Standalone scenes/editors still prepare their own empty scene normally.
     this.sceneElement.holdForNewScene(new Promise<void>(resolve => { this.firstRecordingArrived = resolve }))

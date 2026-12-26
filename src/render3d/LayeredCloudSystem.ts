@@ -281,6 +281,10 @@ export class LayeredCloudSystem {
     return this.solarLayers.map(({ layer }) => layer)
   }
 
+  releasePictures(): void {
+    for (const deck of this.decks.values()) deck.volume?.releasePicture()
+  }
+
   get volumes(): VolumetricCloudLayer[] {
     return [...this.decks.values()].flatMap(deck => deck.volume?.mesh.visible ? [deck.volume] : [])
   }

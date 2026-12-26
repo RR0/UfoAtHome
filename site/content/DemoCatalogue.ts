@@ -14,8 +14,6 @@ export interface Demo {
   readonly src: string
   /** Which recording the View/Edit links point at, when `src` is a several-observer case. */
   readonly editSrc?: string
-  /** Optional capture of this recording for browsers unable to run the 3D player. */
-  readonly videoSrc?: string
   /**
    * What the full-size Player opens, when it is not `src`: the case.json of a several-observer case
    * whose card can only show one of them. A card's sky is a bare `<rr0-scene>`, which plays one
@@ -489,7 +487,6 @@ export class DemoCatalogue {
         {
           id: "clouds",
           src: "/demo-data/sky-test-clouds.json",
-          videoSrc: "/demo-data/sky-test-clouds.mp4",
           title: { en: "Cloud layers in motion", fr: "Couches nuageuses en mouvement", es: "Capas de nubes en movimiento", it: "Strati di nubi in movimento" },
           blurb: {
             en: "Cloud layers you can set — altitude, thickness, coverage, size, density, wind — down to individual clouds driven one by one.",
@@ -501,7 +498,6 @@ export class DemoCatalogue {
         {
           id: "crepuscular-rays",
           src: "/demo-data/sky-test-crepuscular-rays.json",
-          videoSrc: "/demo-data/sky-test-crepuscular-rays.mp4",
           title: { en: "Crepuscular rays", fr: "Rayons crépusculaires", es: "Rayos crepusculares", it: "Raggi crepuscolari" },
           blurb: {
             en: "At 8:48 am over Royan, beams of sunlight fan out in the morning haze. Follow them up to the moving clouds, then back to the horizon in this simulated sky.",

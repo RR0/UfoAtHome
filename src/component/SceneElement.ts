@@ -1516,6 +1516,9 @@ export class SceneElement extends HTMLElement {
       this.loader.style.animationDelay = !this.poster.up && this.holding ? "0s" : ""
       this.applyHold()
     })
+    this.sceneRenderer.onContextChange = lost => {
+      this.dispatchEvent(new CustomEvent("scenecontextchange", { bubbles: true, composed: true, detail: { lost } }))
+    }
     this.sceneRenderer.onFirstFrameHold = holding => {
       this.holding = holding
       this.applyHold()

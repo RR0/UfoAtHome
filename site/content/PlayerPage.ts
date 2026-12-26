@@ -1,4 +1,3 @@
-import { DemoCatalogue } from "./DemoCatalogue.js"
 import { RecordingTitle } from "./RecordingTitle.js"
 import { PlayUrl } from "./PlayUrl.js"
 import type { PageMeta, SiteLanguage, SitePage } from "../SitePage.js"
@@ -35,19 +34,18 @@ export class PlayerPage implements SitePage {
 
   script(language: SiteLanguage): string {
     const demoTitles = JSON.stringify(RecordingTitle.demoTitles(language))
-    const videos = new DemoCatalogue().demos.filter(demo => demo.videoSrc).map(demo => [demo.src, demo.videoSrc])
     const messages = JSON.stringify({
       noGraphics: ({
-        en: "WebGL 2 is unavailable. Try another browser or check hardware acceleration.",
-        fr: "WebGL 2 est indisponible. Essayez un autre navigateur ou vérifiez l’accélération graphique.",
-        es: "WebGL 2 no está disponible. Prueba otro navegador o revisa la aceleración gráfica.",
-        it: "WebGL 2 non è disponibile. Prova un altro browser o verifica l’accelerazione grafica."
+        en: "The browser could not start WebGL 2. Quit the browser completely, reopen it and try again.",
+        fr: "Le navigateur n’a pas pu démarrer WebGL 2. Quittez complètement le navigateur, rouvrez-le et réessayez.",
+        es: "El navegador no ha podido iniciar WebGL 2. Cierra el navegador por completo, vuelve a abrirlo e inténtalo de nuevo.",
+        it: "Il browser non ha potuto avviare WebGL 2. Chiudi completamente il browser, riaprilo e riprova."
       })[language],
-      video: ({
-        en: "Recorded video of this simulation. WebGL 2 is unavailable for live rendering.",
-        fr: "Vidéo de la simulation. WebGL 2 est indisponible pour le rendu en temps réel.",
-        es: "Vídeo de la simulación. WebGL 2 no está disponible para la representación en tiempo real.",
-        it: "Video della simulazione. WebGL 2 non è disponibile per il rendering in tempo reale."
+      lost: ({
+        en: "WebGL 2 interrupted. Playback will resume when the browser restores graphics.",
+        fr: "WebGL 2 interrompu. La lecture reprendra dès que le navigateur rétablira le rendu.",
+        es: "WebGL 2 se ha interrumpido. La reproducción continuará cuando el navegador restablezca los gráficos.",
+        it: "WebGL 2 interrotto. La riproduzione riprenderà quando il browser ripristinerà la grafica."
       })[language],
       playbackError: ({
         en: "The recording was downloaded but could not be played.",
@@ -96,7 +94,6 @@ export class PlayerPage implements SitePage {
     })
     return `const messages = ${messages}
 const demoTitles = ${demoTitles}
-const demoVideos = new Map(${JSON.stringify(videos)})
 let stage = document.getElementById("player-stage")
 
 /* A case is read by <rr0-case>, an observation alone by <rr0-sighting>: the page mounts whichever the file asks for, keeping the id, the
@@ -105,7 +102,10 @@ let stage = document.getElementById("player-stage")
 const isCase = json => !!json && typeof json === "object" && Array.isArray(json.events) && !json.timeline
 const asElement = name => {
   if (stage.tagName.toLowerCase() === name) return stage
-  const next = document.createElement(name)
+  // Only allocate a scene once we know the recording needs one. A constructor failure
+  // must reach the caller, not leave an unupgraded element in the document.
+  const Player = customElements.get(name)
+  const next = new Player()
   next.id = stage.id
   for (const { name: attribute, value } of [...stage.attributes]) {
     if (attribute !== "id") next.setAttribute(attribute, value)
@@ -167,8 +167,8 @@ const announce = (sighting, source, fallbackTitle) => {
  * reader picked. The page's own language first, then English, then whatever the recording has.
  * Plain text, cut into paragraphs on blank lines: a recording is data, not markup.
  */
-const describe = (recording = stage.sightingData) => {
-  const said = recording?.description
+const describe = () => {
+  const said = stage.sightingData?.description
   const text = typeof said === "string" ? said
     : said ? (said[pageLanguage] ?? said.en ?? Object.values(said).find(Boolean)) : undefined
   description.replaceChildren(...(text ?? "").split(/\\n\\s*\\n/).map(part => part.trim()).filter(Boolean).map(part => {
@@ -177,7 +177,7 @@ const describe = (recording = stage.sightingData) => {
     return paragraph
   }))
   // The chips carry it (their Summary box, opened on a click): not twice on the page.
-  description.hidden = description.childElementCount === 0 || (stage.localName !== "div" && stage.hasAttribute("show-labels"))
+  description.hidden = description.childElementCount === 0 || stage.hasAttribute("show-labels")
 }
 /* The recording the player is showing, as its own address: on a case with several witnesses, the one picked. */
 let shownSrc
@@ -206,7 +206,7 @@ listenToStage()
 const reveal = (source, sighting, fallbackTitle) => {
   stageBox.hidden = false
   announce(sighting, source, fallbackTitle)
-  describe(stage.localName === "div" ? sighting : undefined)
+  describe()
 }
 
 
@@ -240,47 +240,24 @@ const startPlaying = () => {
   if (playsAtOnce) stage.scene?.ufoElement?.play()
 }
 
-// A failed custom element upgrade can leave a sighting without a usable scene.
-// Test WebGL only on that failure path so working players never need a second context.
-const graphicsUnavailable = () => {
-  if (stage.localName !== "rr0-sighting" || stage.scene?.ufoElement) return false
-  const gl = document.createElement("canvas").getContext("webgl2")
-  gl?.getExtension("WEBGL_lose_context")?.loseContext()
-  return !gl
-}
-
-let watching
-const showVideo = (source, sighting, seconds = 0, play = playsAtOnce) => {
-  const url = new URL(source, location.href)
-  const src = url.origin === location.origin && demoVideos.get(url.pathname)
-  if (!src) {
-    stageBox.hidden = true
+const reportFailure = error => {
+  if (error.name === "WebGLUnavailableError") {
     say(messages.noGraphics, "error")
     return
   }
-  const holder = asElement("div")
-  const video = document.createElement("video")
-  video.controls = true
-  video.muted = true
-  video.playsInline = true
-  video.autoplay = play
-  const title = titleOf(sighting, source)
-  video.setAttribute("aria-label", title)
-  video.src = src
-  if (seconds > 0) video.currentTime = seconds
-  const note = document.createElement("p")
-  note.className = "small"
-  note.textContent = messages.video
-  const link = document.createElement("a")
-  link.href = src
-  link.textContent = title
-  video.addEventListener("error", () => note.replaceChildren(messages.playbackError + " ", link))
-  holder.replaceChildren(video, note)
-  reveal(source, sighting)
-  say("")
+  console.error(error)
+  say(messages.playbackError, "error")
 }
 
+// The same scene and its clock survive a temporary loss, including local files.
+stageBox.addEventListener("scenecontextchange", event => {
+  if (event.detail.lost) say(messages.lost, "error")
+  else if (status.textContent === messages.lost) say("")
+})
+
+let opening = 0
 const openUrl = async requested => {
+  const request = ++opening
   say(messages.loading)
   // Always a whole address (https://…): a bare name or a path of this site makes a link that works here only.
   if (!/^https?:[/][/]/i.test(requested)) {
@@ -297,41 +274,25 @@ const openUrl = async requested => {
       refused ||= await answeredButUnreadable(candidate)
       continue
     }
+    if (request !== opening) return
     if (!response.ok) continue
     try {
       sighting = await response.json()
     } catch (error) {
-      say(messages.badJson + error.message, "error")
+      if (request === opening) say(messages.badJson + error.message, "error")
       return
     }
     const source = new URL(candidate, location.href).href
-    watching?.abort()
-    const watch = new AbortController()
-    watching = watch
+    if (request !== opening) return
     try {
       const player = asElement(isCase(sighting) ? "rr0-case" : "rr0-sighting")
-      if (graphicsUnavailable()) {
-        showVideo(source, sighting)
-      } else {
-        const scene = player.localName === "rr0-sighting" ? player.scene : undefined
-        const canvas = scene?.shadowRoot?.getElementById("scene-canvas")
-        let loaded = false
-        canvas?.addEventListener("webglcontextlost", () => {
-          watch.abort()
-          showVideo(source, sighting, scene.ufoElement.currentTime / 1000, loaded ? scene.ufoElement.playRequested : playsAtOnce)
-        }, { signal: watch.signal })
-        await player.loadFromSrc(candidate)
-        if (watch.signal.aborted) return
-        reveal(source, sighting, requested)
-        say("")
-        startPlaying()
-        loaded = true
-      }
+      await player.loadFromSrc(candidate)
+      if (request !== opening) return
+      reveal(source, sighting, requested)
+      if (status.textContent !== messages.lost) say("")
+      startPlaying()
     } catch (error) {
-      if (!watch.signal.aborted) {
-        console.error(error)
-        say(messages.playbackError, "error")
-      }
+      if (request === opening) reportFailure(error)
       return
     }
     const next = new URL(location.href)
@@ -340,6 +301,7 @@ const openUrl = async requested => {
     history.replaceState(null, "", next)
     return
   }
+  if (request !== opening) return
   say(refused ? messages.cors : messages.notFound, "error")
 }
 
@@ -370,6 +332,13 @@ const openFiles = async files => {
   } catch (error) {
     return say(messages.badJson + error.message, "error")
   }
+  opening++
+  let player
+  try {
+    player = asElement("rr0-sighting")
+  } catch (error) {
+    return reportFailure(error)
+  }
   localUrls.forEach(url => URL.revokeObjectURL(url))
   localUrls = []
   const byName = new Map(files.filter(file => file !== recording).map(file => [file.name, file]))
@@ -391,9 +360,6 @@ const openFiles = async files => {
     return url
   }
   const played = withLocalFiles(sighting)
-  watching?.abort()
-  const player = asElement("rr0-sighting")
-  if (graphicsUnavailable()) return say(messages.noGraphics, "error")
   player.sightingData = played
   reveal(null, sighting, recording.name.replace(/\\.json$/i, ""))
   say(unresolved.size > 0 ? messages.unresolved + [...unresolved].join(", ") : "", unresolved.size > 0 ? "error" : undefined)
@@ -473,7 +439,7 @@ if (asked) {
 <section class="band">
   <div class="wrap">
     <div class="stage stage-padded" id="player-stage-box" hidden>
-      <rr0-sighting id="player-stage"></rr0-sighting>
+      <div id="player-stage"></div>
       <div class="stage-caption">
         <div class="player-description" id="player-description" hidden></div>
       </div>
@@ -514,7 +480,7 @@ ${this.form("en")}
 <section class="band">
   <div class="wrap">
     <div class="stage stage-padded" id="player-stage-box" hidden>
-      <rr0-sighting id="player-stage"></rr0-sighting>
+      <div id="player-stage"></div>
       <div class="stage-caption">
         <div class="player-description" id="player-description" hidden></div>
       </div>
@@ -555,7 +521,7 @@ ${this.form("fr")}
 <section class="band">
   <div class="wrap">
     <div class="stage stage-padded" id="player-stage-box" hidden>
-      <rr0-sighting id="player-stage"></rr0-sighting>
+      <div id="player-stage"></div>
       <div class="stage-caption">
         <div class="player-description" id="player-description" hidden></div>
       </div>
@@ -596,7 +562,7 @@ ${this.form("es")}
 <section class="band">
   <div class="wrap">
     <div class="stage stage-padded" id="player-stage-box" hidden>
-      <rr0-sighting id="player-stage"></rr0-sighting>
+      <div id="player-stage"></div>
       <div class="stage-caption">
         <div class="player-description" id="player-description" hidden></div>
       </div>

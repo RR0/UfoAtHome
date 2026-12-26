@@ -1377,8 +1377,17 @@ export class SceneRenderer {
     // Scene edges are multisampled in the linear targets. The final canvas displays a
     // fullscreen image, with no geometry edges to resolve a second time.
     DepthBuffer.install()
+    // Acquire the real drawing context before Three installs its error listeners and
+    // retries with different attributes. Reopening the same canvas returns that same
+    // context and keeps Three's opaque clear colour (passing context changes it).
+    if (!canvas.getContext("webgl2", { alpha: true, antialias: false })) {
+      throw new DOMException("Cannot create the scene WebGL 2 context", "WebGLUnavailableError")
+    }
     this.renderer = new WebGLRenderer({ canvas, antialias: false, reversedDepthBuffer: true })
     DepthBuffer.configure(this.renderer)
+    // After Three and DepthBuffer have restored their own state.
+    canvas.addEventListener("webglcontextlost", this.contextLost)
+    canvas.addEventListener("webglcontextrestored", this.contextRestored)
     // The display's own ratio at most, and less while the frames are late — see AdaptiveResolution.
     this.resolution = new AdaptiveResolution(Math.min(window.devicePixelRatio || 1, 2), this.renderer.getContext())
     this.renderer.setPixelRatio(this.resolution.pixelRatio)
@@ -6546,7 +6555,7 @@ export class SceneRenderer {
     // A change, which the ambient motions (see animate) are not: see AdaptiveResolution.noteChange.
     this.resolution.noteChange(performance.now())
     // Out of sight, a change is only remembered: resume() draws it.
-    if (this.suspended) return
+    if (this.suspended || this.contextReleased) return
     // What moves on its own may have changed with this (the camera turned to the Sun, or away).
     this.syncAnimationLoop()
     this.flushChange()
@@ -6890,6 +6899,33 @@ export class SceneRenderer {
   }
 
   private contextReleased = false
+  private interrupted = false
+  onContextChange?: (lost: boolean) => void
+
+  private readonly contextLost = (event: Event): void => {
+    event.preventDefault()
+    if (this.contextReleased) return // intentional release on disconnect
+    this.interrupted = true
+    this.stopContext()
+    this.onFirstFrameHold?.(true)
+    this.onContextChange?.(true)
+  }
+
+  private readonly contextRestored = (): void => {
+    this.resolution.restoreTimer(this.renderer.getContext())
+    const resume = this.interrupted
+    this.interrupted = false
+    this.contextReleased = false
+    if (resume) this.startHold()
+    // Adopted air tables are CPU-backed and already ready. Even a paused scene
+    // must regenerate the GPU sky views that the ordinary table pump skips.
+    if (this.lastAstronomy) this.scatteredSky?.update(this.scatteredSkyState(this.lastAstronomy))
+    this.pumpScatteredSky()
+    this.compileNextFrameOffThread()
+    this.syncAnimationLoop()
+    this.render()
+    if (resume) this.onContextChange?.(false)
+  }
 
   /**
    * Gives the graphics context back to the browser while this scene is out of the document, and
@@ -6904,6 +6940,32 @@ export class SceneRenderer {
    */
   releaseContext(): void {
     if (this.contextReleased) return
+    this.stopContext()
+    this.renderer.forceContextLoss()
+  }
+
+  private disposeFramePasses(): void {
+    this.depthOfFieldPass?.dispose()
+    this.equidistantPass?.dispose()
+    this.equidistantPass = undefined
+    this.finishPass?.dispose()
+    this.finishPass = undefined
+    this.ghostPass?.dispose()
+    this.ghostPass = undefined
+    this.depthOfFieldPass = undefined
+    this.exposureAccumulation?.dispose()
+    this.exposureAccumulation = undefined
+  }
+
+  private stopContext(): void {
+    // Dispose targets with their owning context. After restoration their old Three
+    // disposal listeners would try to delete foreign framebuffers and textures.
+    this.shafts?.dispose()
+    this.shafts = undefined
+    this.cloudShadows?.dispose()
+    this.cloudShadows = undefined
+    this.shadowsDirty = true
+    this.layeredClouds?.releasePictures()
     this.discardAhead()
     this.playbackQueue?.clear()
     this.railwayWorker?.abort()
@@ -6912,29 +6974,18 @@ export class SceneRenderer {
     this.cancelFlush()
     this.cancelStillSettle()
     this.cancelExposure()
+    this.disposeFramePasses()
     this.compiling = undefined
     this.cancelScatteredSkyPump()
     // Tables half built are given up with the context that held them, and the page's other scenes are no longer told to wait for them
     // (see AtmosphereTables.shared): a case's first player, replaced as the case opens, kept the mark, and the player that took its
     // place never drew its sky views, nor adapted its eye to them.
     this.scatteredSky?.invalidate()
-    this.renderer.forceContextLoss()
   }
 
   restoreContext(): void {
-    if (!this.contextReleased) return
-    this.shafts?.dispose()
-    this.shafts = undefined
-    this.cloudShadows?.dispose()
-    this.cloudShadows = undefined
-    this.shadowsDirty = true
-    this.contextReleased = false
+    if (!this.contextReleased || this.interrupted) return
     this.renderer.forceContextRestore()
-    this.scatteredSky?.invalidate()
-    this.pumpScatteredSky()
-    this.compileNextFrameOffThread()
-    this.syncAnimationLoop()
-    this.render()
   }
 
   /** Whether the scene is out of sight, and so draws and computes nothing — see suspend. */
@@ -9625,14 +9676,8 @@ export class SceneRenderer {
     this.rainbow = undefined
     this.skyGlow?.dispose()
     this.skyGlow = undefined
-    this.depthOfFieldPass?.dispose()
-    this.finishPass?.dispose()
-    this.ghostPass?.dispose()
-    this.ghostPass = undefined
-    this.depthOfFieldPass = undefined
     this.cancelExposure()
-    this.exposureAccumulation?.dispose()
-    this.exposureAccumulation = undefined
+    this.disposeFramePasses()
     this.cometTail?.dispose()
     this.cometTail = undefined
     this.satelliteField?.dispose()
@@ -9668,6 +9713,8 @@ export class SceneRenderer {
     }
     if (this.scene.fog instanceof AerialFog) this.scene.fog.dispose()
     this.compileTarget.dispose()
+    this.renderer.domElement.removeEventListener("webglcontextlost", this.contextLost)
+    this.renderer.domElement.removeEventListener("webglcontextrestored", this.contextRestored)
     this.renderer.dispose()
   }
 

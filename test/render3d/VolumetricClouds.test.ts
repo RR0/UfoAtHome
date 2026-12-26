@@ -1,6 +1,6 @@
 import { bufferChecksum } from "./bufferChecksum.js"
 import { beforeAll, afterAll, describe, expect, it } from "vitest"
-import { Group, Vector3 } from "three"
+import { Group, Vector3, WebGLRenderTarget } from "three"
 import { CLOUD_EARTH_RADIUS_M as R, cloudRayInterval, cloudSeed, cloudTransmissionShader, createCloudDetail, createCloudNoise, VolumetricCloudLayer } from "../../src/render3d/VolumetricClouds.js"
 import type { CloudLight, CloudPicture } from "../../src/render3d/VolumetricClouds.js"
 import { LayeredCloudSystem } from "../../src/render3d/LayeredCloudSystem.js"
@@ -17,6 +17,19 @@ describe("curved cloud shell", () => {
     expect(bufferChecksum(texture.image.data as Uint8Array)).toBe(678248549)
     expect(bufferChecksum(detail.image.data as Uint8Array)).toBe(2925206879)
     detail.dispose()
+  })
+
+  it("forgets the cached cloud picture and drops its GPU target when the context goes away", () => {
+    const deck = new VolumetricCloudLayer(texture, 10000)
+    const picture = deck.mesh.userData.cloudPicture as CloudPicture
+    const target = new WebGLRenderTarget(2, 2)
+    let releases = 0
+    target.addEventListener("dispose", () => { releases++ })
+    Object.assign(picture, { target, drawnCount: 7 })
+    deck.releasePicture()
+    expect(picture).toMatchObject({ target: undefined, drawnCount: -1 })
+    deck.dispose()
+    expect(releases).toBe(1)
   })
 
   it("uses the simpler shader only for decks without holes or individual clouds", () => {

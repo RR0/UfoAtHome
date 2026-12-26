@@ -930,9 +930,15 @@ export class CloudPicture {
     return true
   }
 
-  dispose(): void {
+  release(): void {
+    this.forget()
     this.target?.depthTexture?.dispose()
     this.target?.dispose()
+    this.target = undefined
+  }
+
+  dispose(): void {
+    this.release()
     this.march.dispose()
   }
 }
@@ -1350,6 +1356,11 @@ export class VolumetricCloudLayer {
       if (tau >= DIRECT_DEPTH_LIMIT) return 0
     }
     return Math.exp(-tau)
+  }
+
+  /** A restored context has neither the previous depth nor the cached march. */
+  releasePicture(): void {
+    this.picture.release()
   }
 
   dispose(): void {
