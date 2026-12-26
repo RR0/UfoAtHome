@@ -1,5 +1,5 @@
 {
- "Opt in to a thin surface and integrate sunlight below it.": "Utiliser une couche mince et calculer la diffusion de la lumière solaire sous cette couche.",
+ "Legacy thin-sheet geometry for one water layer without individual masses.": "Ancienne géométrie en couche mince pour une couche de nuages d’eau sans masses individuelles.",
  "Up to eight gaps in a lightShafts sheet.": "Jusqu’à huit trouées dans une couche avec lightShafts.",
  "Puddle coverage lost to evaporation per minute, in percentage points (zero keeps meltwater).": "Perte de couverture des flaques par évaporation par minute en points de pourcentage (zéro conserve l’eau de fonte).",
  "Snow cover lost per minute in percentage points, zero keeps the snow (default).": "Perte de couverture neigeuse par minute en points de pourcentage, zéro conserve la neige (par défaut).",
