@@ -76,7 +76,7 @@ One or more models for every decor kind, realistic where one has been found:
 | building | wooden farmhouse with a porch (realistic) | Mehdi Shahsavan (CC BY 4.0) |
 | tree | realistic broadleaf trees, pines and a juniper (see "The trees" below) | Jungle Jim, Jagobo, Nicholas-3D (CC BY 4.0) |
 | shrub | rosemary willow shrubs, two in leaf and two leafless (see "The trees" below) | PlantCatalog (CC BY 4.0) |
-| crop | lavender in flower, vines pruned as low bushes (see "The plants of a field" below) | chocolatemoth, iGauravRajput (CC BY 4.0) |
+| crop | lavender in flower, vines pruned as low bushes (see "The plants of a field" below) | MeanElephant9598, emm (CC BY 4.0) |
 | streetlight | curved-arm street lamp | Kenney, City Kit Roads 2.0 (CC0) |
 | aircraft | narrow-body airliner | Poly by Google (CC BY 3.0) |
 | observer, entity | five realistic people in plain country clothes, drawn by default (an observer or an entity that names no model is one of them, picked by its id: never a built-in shape) | MakeHuman system assets (CC0), built by `scripts/people/build_people.py` |
@@ -162,6 +162,6 @@ second collection (a pine and a juniper snag) are not kept.
 ### The plants of a field
 
 A `crop` is a piece of a field, 272 plants in one mesh, and its model is ONE plant (see `src/render3d/CropPlants.ts`): one unit high, its first
-vertex over its foot, one picture with an alpha channel. A recording names it (`"model": {"id": "chocolatemoth-lavender-tuft"}`); without one the
+vertex over its foot, one picture with an alpha channel. A recording names it (`"model": {"id": "meanelephant9598-lavender-tuft"}`); without one the
 plants are domes of the piece's `color`. `scripts/build-crop-plants.mjs` makes such a plant out of a detailed model by picturing it on a few cards:
 a model of any weight does, provided it shows a whole plant.

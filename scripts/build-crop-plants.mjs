@@ -1,10 +1,11 @@
 /**
- * Makes the plants a cultivated field is drawn with (see CropPlants) out of detailed models no field could hold: the lavender tuft is 478,000 triangles.
+ * Makes the plants a cultivated field is drawn with (see CropPlants) out of detailed models no field could hold: the scanned vine is 78,000 triangles.
  *
  * Each model is photographed from three sides and from above, without its background, and the four pictures are put on a few cards that cross: 17 triangles
  * a vine and 18 a lavender tuft, fewer than the dome they replace.
  *
- * The models are not in the repository (Sketchfab asks for an account): unzip each, then, outside the sandbox since Chrome needs its own sockets,
+ * The models are not in the repository (Sketchfab asks for an account): unzip each, shrink the vine's 8192 px picture to a 4096 px JPEG (Chrome does not
+ * survive it), then, outside the sandbox since Chrome needs its own sockets,
  *   PLAYWRIGHT_MODULE=/path/to/node_modules/playwright node scripts/build-crop-plants.mjs lavender <glTF directory>
  *   PLAYWRIGHT_MODULE=/path/to/node_modules/playwright node scripts/build-crop-plants.mjs vine <glTF directory>
  */
@@ -14,7 +15,7 @@ import path from "node:path"
 import { fileURLToPath } from "node:url"
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
-const OUT = { lavender: "chocolatemoth-lavender/tuft.glb", vine: "igauravrajput-vine/bush.glb" }
+const OUT = { lavender: "meanelephant9598-lavender/tuft.glb", vine: "emm-grapevine/bush.glb" }
 
 /** Runs in the page: `kind` is the plant, `bytes` of the GLB come back in base 64. */
 async function bake(kind) {
@@ -23,55 +24,38 @@ async function bake(kind) {
   const { GLTFExporter } = await import("three/addons/exporters/GLTFExporter.js")
   const source = (await new GLTFLoader().loadAsync("/model/scene.gltf")).scene
   source.updateMatrixWorld(true)
+  // Their own colours, unlit: the scene the plant stands in brings its light. The violet of the lavender is brought to the greyer one of a field; the
+  // scan of the vine, taken in full daylight, to what its leaves send back, and its two blue plastic stakes are left out.
   source.traverse(part => {
-    if (part.isMesh) part.material = new T.MeshLambertMaterial({ map: part.material.map, color: part.material.color, side: T.DoubleSide })
+    if (!part.isMesh) return
+    part.material = new T.MeshBasicMaterial({ map: part.material.map, side: T.DoubleSide })
+    part.material.onBeforeCompile = shader => {
+      shader.fragmentShader = shader.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\n" + (kind === "lavender"
+        ? `float grey = dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15));
+           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(grey), 0.4) * 0.8;`
+        : `if (diffuseColor.b > diffuseColor.g * 1.02 && diffuseColor.b > diffuseColor.r * 1.25) discard;
+           diffuseColor.rgb *= 0.6;`))
+    }
   })
-  const plant = new T.Group()
-  if (kind === "lavender") {
-    // The model's violet is a pure one, which no field is: brought to the greyer violet of flowering spikes, and its green to that of the stems.
-    // The spikes that hang under the tuft would be under the ground.
-    let baseY = Infinity
-    const greens = []
+  const plant = new T.Group().add(source)
+  if (kind === "vine") {
+    // The disc of soil scanned with the vine: the ground is the scene's. What is left stands on the foot of the stock.
+    const whole = new T.Box3().setFromObject(source, true), cut = whole.min.y + 0.17 * (whole.max.y - whole.min.y)
+    const foot = new T.Vector3(), v = new T.Vector3()
+    let low = 0
     source.traverse(part => {
       if (!part.isMesh) return
-      const { r, g, b } = part.material.color
-      const flower = b > g
-      part.material.color.setRGB(...(flower ? [0.23, 0.155, 0.4] : [0.17, 0.22, 0.11]))
-      if (!flower) greens.push(part)
-    })
-    baseY = Math.min(...greens.slice(-1).map(part => new T.Box3().setFromObject(part, true).min.y))
-    source.traverse(part => {
-      if (!part.isMesh) return
-      const at = part.geometry.getAttribute("position"), index = part.geometry.getIndex(), v = new T.Vector3(), kept = []
+      const at = part.geometry.getAttribute("position"), index = part.geometry.getIndex(), kept = []
       for (let i = 0; i < index.count; i += 3) {
-        const low = [0, 1, 2].some(k => v.fromBufferAttribute(at, index.getX(i + k)).applyMatrix4(part.matrixWorld).y < baseY)
-        if (!low) kept.push(index.getX(i), index.getX(i + 1), index.getX(i + 2))
+        const heights = [0, 1, 2].map(k => v.fromBufferAttribute(at, index.getX(i + k)).applyMatrix4(part.matrixWorld).y)
+        if (Math.min(...heights) < cut) continue
+        kept.push(index.getX(i), index.getX(i + 1), index.getX(i + 2))
+        if (heights[0] < cut + 0.05 * (whole.max.y - whole.min.y)) { foot.add(v.fromBufferAttribute(at, index.getX(i)).applyMatrix4(part.matrixWorld)); low++ }
       }
       part.geometry.setIndex(kept)
     })
-    plant.add(source)
-  } else {
-    // The model is a bunch of hanging shoots: a dozen of them round a stock make the bush pruned low, without wires, of the vines of the South.
-    const box = new T.Box3().setFromObject(source), centre = box.getCenter(new T.Vector3())
-    source.position.set(-centre.x, -box.max.y, -centre.z)
-    // In July they rise and arch out from the head of the stock, the outer ones falling back towards the ground. [turn, lean from upright, from what height, size]
-    const shoots = [
-      ...[0.35, 0.75, 0.5, 0.85, 0.4, 0.7].map((lean, i) => [i * Math.PI / 3, Math.PI - lean, 0.3, 0.66]),
-      ...[1.15, 0.95, 1.2, 1, 1.1].map((lean, i) => [0.4 + i * Math.PI * 0.4, lean, 0.72, 0.5]), [0, Math.PI, 0.35, 0.6]
-    ]
-    for (const [turn, lean, y, size] of shoots) {
-      const shoot = new T.Group(), tilt = new T.Group()
-      tilt.add(source.clone())
-      tilt.scale.setScalar(size)
-      tilt.rotation.z = lean
-      shoot.add(tilt)
-      shoot.position.y = y
-      shoot.rotation.y = turn
-      plant.add(shoot)
-    }
-    const stock = new T.Mesh(new T.CylinderGeometry(0.075, 0.05, 0.36, 9), new T.MeshLambertMaterial({ color: new T.Color().setRGB(0.1, 0.075, 0.055) }))
-    stock.position.y = 0.18
-    plant.add(stock)
+    foot.divideScalar(low)
+    source.position.set(-foot.x, -cut, -foot.z)
   }
   plant.updateMatrixWorld(true)
   const box = new T.Box3()
@@ -80,9 +64,11 @@ async function bake(kind) {
     const at = part.geometry.getAttribute("position"), index = part.geometry.getIndex(), v = new T.Vector3()
     for (let i = 0; i < index.count; i++) box.expandByPoint(v.fromBufferAttribute(at, index.getX(i)).applyMatrix4(part.matrixWorld))
   })
-  const floor = kind === "vine" ? 0 : box.min.y
-  const centre = box.getCenter(new T.Vector3())
-  const reach = Math.max(box.max.x - centre.x, box.max.z - centre.z) * 1.02
+  // The leaves of the lavender curve down to a point under it: sunk that much, or the tuft was a ball laid on the ground.
+  const floor = box.min.y + (kind === "lavender" ? 0.13 * (box.max.y - box.min.y) : 0)
+  // Round its foot, not the middle of its leaves: it stands where it is planted.
+  const centre = kind === "vine" ? new T.Vector3() : box.getCenter(new T.Vector3())
+  const reach = Math.max(box.max.x - centre.x, box.max.z - centre.z, centre.x - box.min.x, centre.z - box.min.z) * 1.02
   const height = box.max.y - floor
 
   const SIDE = 512, SAMPLES = 4
@@ -90,11 +76,7 @@ async function bake(kind) {
   renderer.setSize(SIDE * SAMPLES, SIDE * SAMPLES)
   renderer.setClearColor(0, 0)
   const scene = new T.Scene()
-  // The sky's own light, and hardly any side: the scene the plant stands in brings the Sun.
-  scene.add(new T.HemisphereLight(0xffffff, 0x55504a, 2.6), plant)
-  const sun = new T.DirectionalLight(0xffffff, 0.7)
-  sun.position.set(0.2, 1, 0.1)
-  scene.add(sun)
+  scene.add(plant)
   const atlas = new OffscreenCanvas(SIDE * 2, SIDE * 2)
   const paper = atlas.getContext("2d", { willReadFrequently: true })
   const views = [0, Math.PI / 3, 2 * Math.PI / 3]

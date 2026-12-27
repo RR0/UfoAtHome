@@ -487,29 +487,29 @@
       }
     },
     {
-      "id": "chocolatemoth-lavender-tuft",
+      "id": "meanelephant9598-lavender-tuft",
       "kind": "crop",
-      "name": "Lavender in flower (tufts, from a detailed model)",
-      "file": "chocolatemoth-lavender/tuft.glb",
+      "name": "Lavender in flower (tufts with their foliage)",
+      "file": "meanelephant9598-lavender/tuft.glb",
       "sizeM": { "widthM": 0.55, "lengthM": 0.55, "heightM": 0.35 },
       "credit": {
-        "title": "Lavender model (pictured on cards, colours toned down)",
-        "author": "chocolatemoth",
+        "title": "Lavender+plant+3d+model (pictured on cards, colours toned down)",
+        "author": "MeanElephant9598",
         "license": "CC BY 4.0",
-        "sourceUrl": "https://sketchfab.com/3d-models/lavender-model-99251e71291548f9ba5a76b909db776e"
+        "sourceUrl": "https://sketchfab.com/3d-models/lavenderplant3dmodel-15d9e4e5a6dc4f979c03457e530e4735"
       }
     },
     {
-      "id": "igauravrajput-vine-bush",
+      "id": "emm-grapevine-bush",
       "kind": "crop",
-      "name": "Vines pruned as low bushes, without wires (from a detailed model)",
-      "file": "igauravrajput-vine/bush.glb",
-      "sizeM": { "widthM": 1.17, "lengthM": 1.17, "heightM": 1.1 },
+      "name": "Vines pruned as low bushes, without wires (from a scanned one)",
+      "file": "emm-grapevine/bush.glb",
+      "sizeM": { "widthM": 1.2, "lengthM": 1.2, "heightM": 1.1 },
       "credit": {
-        "title": "Vine plant 3d model free (its shoots set round a stock, pictured on cards)",
-        "author": "iGauravRajput",
+        "title": "Day 219: Grapevine plant - 1scanaday (without its soil and stakes, pictured on cards)",
+        "author": "emm",
         "license": "CC BY 4.0",
-        "sourceUrl": "https://sketchfab.com/3d-models/vine-plant-3d-model-free-1d5f592d1bdb4ceea2467ca395082178"
+        "sourceUrl": "https://sketchfab.com/3d-models/day-219-grapevine-plant-1scanaday-f59fa3cd369941af8bab9716aac768e2"
       }
     },
     {
