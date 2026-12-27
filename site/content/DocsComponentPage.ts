@@ -256,6 +256,8 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
     <p>Hover over the picture to show the controls. In fullscreen, they fade after 3 seconds
       without mouse movement, even when paused. Move the mouse or press a key to bring them back.
       They stay visible while you drag a slider, use a menu or navigate the controls with the keyboard.</p>
+    <p>Press <kbd>U</kbd> to hide the controls on the picture, including the map. Moving the mouse leaves them hidden.
+      Press <kbd>U</kbd> again to bring them back and resume automatic hiding. The map returns only if it was open.</p>
     <p>When the player or editor has focus, <kbd>F</kbd> toggles fullscreen, <kbd>K</kbd> plays or pauses
       and <kbd>M</kbd> mutes or restores sound. These shortcuts leave text fields and menus alone.
       <kbd>Space</kbd> also plays or pauses on the picture or time bar. On the player's time bar,
@@ -374,6 +376,8 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
     <p>Survolez l'image pour afficher les commandes. En plein écran, elles s'effacent après 3 secondes
       sans mouvement de la souris, même en pause. Bougez la souris ou appuyez sur une touche pour les retrouver.
       Elles restent visibles pendant un glissement, quand un menu est ouvert ou quand vous parcourez les commandes au clavier.</p>
+    <p>Appuyez sur <kbd>U</kbd> pour masquer les commandes sur l’image, carte comprise. Elles restent masquées même si vous bougez la souris.
+      Appuyez de nouveau sur <kbd>U</kbd> pour les retrouver et rétablir le masquage automatique. La carte revient si elle était ouverte.</p>
     <p>Quand le lecteur ou l'éditeur a le focus, <kbd>F</kbd> active ou quitte le plein écran,
       <kbd>K</kbd> lance la lecture ou la met en pause et <kbd>M</kbd> coupe ou rétablit le son.
       Ces raccourcis laissent la main aux champs de saisie et aux listes déroulantes.
@@ -496,6 +500,8 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
     <p>Pase el puntero sobre la imagen para ver los controles. En pantalla completa se ocultan tras 3 segundos
       sin mover el ratón, incluso en pausa. Mueva el ratón o pulse una tecla para volver a verlos.
       Siguen visibles al arrastrar un control, abrir un menú o recorrer los controles con el teclado.</p>
+    <p>Pulse <kbd>U</kbd> para ocultar los controles sobre la imagen, incluido el mapa. Permanecen ocultos aunque mueva el ratón.
+      Vuelva a pulsar <kbd>U</kbd> para mostrarlos y reactivar la ocultación automática. El mapa vuelve si estaba abierto.</p>
     <p>Cuando el reproductor o el editor tiene el foco, <kbd>F</kbd> activa o desactiva la pantalla completa,
       <kbd>K</kbd> inicia o pausa la reproducción y <kbd>M</kbd> silencia o restaura el sonido.
       Los atajos no interfieren con los campos de texto ni con las listas desplegables.
@@ -616,6 +622,8 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
     <p>Passa il puntatore sull'immagine per vedere i comandi. A schermo intero scompaiono dopo 3 secondi
       senza muovere il mouse, anche in pausa. Muovi il mouse o premi un tasto per farli riapparire.
       Restano visibili mentre trascini un cursore, usi un menu o passi da un comando all'altro con la tastiera.</p>
+    <p>Premi <kbd>U</kbd> per nascondere i comandi sull’immagine, compresa la mappa. Restano nascosti anche se muovi il mouse.
+      Premi di nuovo <kbd>U</kbd> per mostrarli e ripristinare la modalità automatica. La mappa riappare se era aperta.</p>
     <p>Quando il lettore o l'editor ha il focus, <kbd>F</kbd> attiva o disattiva lo schermo intero,
       <kbd>K</kbd> avvia o mette in pausa la riproduzione e <kbd>M</kbd> disattiva o riattiva l'audio.
       Le scorciatoie lasciano liberi i campi di testo e gli elenchi a discesa.

@@ -1922,6 +1922,56 @@ describe("the observer's own map", () => {
     document.body.innerHTML = ""
   })
 
+  it("U hides the controls and open map until U is pressed again, without editing the recording", async () => {
+    const element = await mountWithMap(movingObserver())
+    const { button, panel } = mapParts(element)
+    const root = element.shadowRoot!
+    const stage = root.getElementById("stage")!
+    const changed = vi.fn()
+    element.addEventListener("observermapchange", changed)
+    const press = (key: string, options: KeyboardEventInit = {}) =>
+      root.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, composed: true, cancelable: true, ...options }))
+    button.focus()
+    expect(press("u", { ctrlKey: true })).toBe(true)
+    expect(stage.classList.contains("controls-hidden")).toBe(false)
+    expect(press("U")).toBe(false)
+    expect(root.activeElement).toBe(element.canvasElement)
+    press("u", { repeat: true })
+    stage.dispatchEvent(new MouseEvent("pointermove"))
+    expect(stage.classList.contains("controls-hidden")).toBe(true)
+    expect(element.observerMapOpen).toBe(true)
+    expect(button.getAttribute("aria-pressed")).toBe("true")
+    press("u")
+    expect(stage.classList.contains("controls-hidden")).toBe(false)
+    expect(panel.hidden).toBe(false)
+    expect(changed).not.toHaveBeenCalled()
+  })
+
+  it("one U brings back idle fullscreen controls without opening a closed map", async () => {
+    const element = await mount()
+    element.sightingData = stationaryObserver() as never
+    const stage = element.fullscreenTarget
+    const toolbar = element.shadowRoot!.getElementById("toolbar")!
+    vi.useFakeTimers()
+    try {
+      element.shadowRoot!.getElementById("fullscreen")!.click()
+      vi.advanceTimersByTime(3000)
+      // jsdom does not apply the hover media query. Mirror the toolbar's hit testing at rest.
+      const css = vi.spyOn(window, "getComputedStyle").mockImplementation(() =>
+        ({ pointerEvents: stage.classList.contains("fullscreen-idle") ? "none" : "auto" } as CSSStyleDeclaration))
+      element.canvasElement.dispatchEvent(new KeyboardEvent("keydown", { key: "u", bubbles: true, composed: true }))
+      expect(css).toHaveBeenCalledWith(toolbar)
+      expect(stage.classList.contains("fullscreen-idle")).toBe(false)
+      expect(stage.classList.contains("controls-hidden")).toBe(false)
+      expect(element.observerMapOpen).toBe(false)
+      vi.advanceTimersByTime(3000)
+      expect(stage.classList.contains("fullscreen-idle")).toBe(true)
+    } finally {
+      vi.restoreAllMocks()
+      vi.useRealTimers()
+    }
+  })
+
   it("offers the button to every recording that states a place, asked for or not", async () => {
     // The button depends on the RECORDING, the open state on the page — two different questions.
     // A reader wanting to know where this happened is not something a page can predict, so the

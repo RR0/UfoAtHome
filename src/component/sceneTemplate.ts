@@ -70,6 +70,9 @@ export const css = `
   line-height: 1;
   padding: 0;
 }
+.stage.controls-hidden :is(.credits-btn, .credits-panel) {
+  visibility: hidden;
+}
 .credits-btn[hidden] {
   display: none;
 }
