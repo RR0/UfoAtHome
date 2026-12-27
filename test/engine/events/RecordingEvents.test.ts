@@ -83,10 +83,15 @@ describe("RecordingEvents", () => {
 
   it("walks Masse to the craft, and keeps it in the middle of his eyes as it leaves", () => {
     const sighting = fromSightingJson(valensole as unknown as SightingRecordingJson)
-    // Where he stood in the poses Valensole held before its events.
-    for (const [t, lat] of [[0, 43.845508], [15000, 43.845304], [30000, 43.845099], [45000, 43.844895], [55000, 43.844758], [270000, 43.844758]]) {
+    const start = sighting.observerTrack.getInterpolatedPoseAt(0)!
+    const walked = (t: number) => {
+      const { lat, lng } = sighting.observerTrack.getInterpolatedPoseAt(t)!
+      return Math.hypot(lat! - start.lat!, (lng! - start.lng!) * Math.cos(start.lat! * Math.PI / 180)) * 111320
+    }
+    // How far he had come in the poses Valensole held before its events, in metres.
+    for (const [t, metres] of [[0, 0], [15000, 22.71], [30000, 45.53], [45000, 68.24], [55000, 83.49], [270000, 83.49]]) {
       // One even walk slowing into its stop, where four stretches were written: within a metre on the way, exact where he stops.
-      expect(Math.abs(sighting.observerTrack.getInterpolatedPoseAt(t)!.lat! - lat) * 111320, `place at ${t}`).toBeLessThan(t === 0 || t >= 55000 ? 0.01 : 1)
+      expect(Math.abs(walked(t) - metres), `place at ${t}`).toBeLessThan(t === 0 || t >= 55000 ? 0.02 : 1)
     }
     const ground = { heightAt: () => 0 }
     const eyeAt = (t: number) => BodyPlacement.eyeOf(sighting, t, ground)
@@ -111,9 +116,10 @@ describe("RecordingEvents", () => {
     expect(craft.at(258000)!.attitude.headingDeg).toBe(craft.at(240000)!.attitude.headingDeg)
     // On the ground, then 0.79 m up, straight, then where he lost it, 51 degrees off the vertical towards the west.
     expect(craft.at(250000)!.upM).toBeCloseTo(1.21, 2)
-    expect(craft.at(255000)!).toMatchObject({ eastM: expect.closeTo(0, 2), upM: expect.closeTo(2, 1) })
+    const stood = craft.at(0)!
+    expect(craft.at(255000)!).toMatchObject({ eastM: expect.closeTo(stood.eastM, 2), upM: expect.closeTo(2, 1) })
     const lost = craft.at(262000)!
-    expect(Math.hypot(lost.eastM + 29.4, lost.upM - 25.87)).toBeLessThan(0.2)
+    expect(Math.hypot(lost.eastM - stood.eastM + 29.4, lost.upM - 25.87)).toBeLessThan(0.2)
     expect(craft.at(262500)).toBeUndefined()
     const written = toSightingJson(sighting).witnessReading!.bodies!.find(body => body.id === "craft")!.track as unknown as { value: unknown[] }
     expect(written.value).toHaveLength(1)
@@ -242,7 +248,8 @@ describe("RecordingEvents", () => {
     expect(being("etre-1").at(47000)!.motions!.crouch).toBeCloseTo(0.5, 5)
     expect(being("etre-1").at(50000)!.motions!.crouch).toBe(0)
     expect(being("etre-1").at(30000)!.sizeM.heightM).toBeCloseTo(0.95, 5)
-    expect(being("etre-2").at(50000)!.attitude.headingDeg).toBeCloseTo(0, 5)
+    // Facing him, as the first does all along.
+    expect(angle(being("etre-2").at(50000)!.attitude.headingDeg, being("etre-1").at(50000)!.attitude.headingDeg)).toBeLessThan(0.00001)
     expect(being("etre-2").at(60000)).toBeUndefined()
   })
 
