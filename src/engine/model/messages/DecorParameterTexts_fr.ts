@@ -171,5 +171,7 @@ export const decorParameterTexts_fr = {
   fromSurveyedRoad: "D'après la route relevée",
   fromSurveyedRoadHint: "Reprend le tracé, le revêtement, la largeur et le nom d'une route que le relevé donne autour du lieu, la plus proche d'abord. Le relevé est de son jour : corrigez le tracé si la route passait autrement à l'époque. Le relevé ne la dessine plus en pâle : c'est cette route désormais.",
   drawnByHand: "Aucune (tracée à la main)",
-  unnamedRoad: "Route sans nom"
+  unnamedRoad: "Route sans nom",
+  standingPlants: "Plants présents",
+  standingPlantsHint: "La part des plants présents, de 0 à 1 : un champ jeune, éclairci ou dépérissant a des manques dans ses rangs. Vide : tous."
 } satisfies DecorParameterTexts

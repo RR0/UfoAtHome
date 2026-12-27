@@ -528,7 +528,7 @@ const CROP_ROW_SPACING_M = 1.4
  * plant standing above the soil, so the height a recording states is the height a reader measures
  * (see scaleFor and naturalSize).
  */
-function buildCrop(): Group {
+function buildCrop(object?: Pick<DecorObject, "id" | "standing">): Group {
   const group = new Group()
   // Seven facets round and three up: a plant is half a metre across, and the ring after that is
   // invisible at any distance a reader is ever looking at one from. Every segment here is paid for
@@ -536,6 +536,7 @@ function buildCrop(): Group {
   const clump = new SphereGeometry(CROP_CLUMP_RADIUS_M, 7, 3, 0, Math.PI * 2, 0, Math.PI / 2)
   clump.scale(1, CROP_CLUMP_HEIGHT_M / CROP_CLUMP_RADIUS_M, 1)
   const patch = DecorSystem.repeatOnGrid(clump, CROP_CLUMPS_PER_ROW, CROP_CLUMP_SPACING_M, CROP_ROWS_PER_PATCH, CROP_ROW_SPACING_M)
+  if (object?.standing !== undefined) DecorSystem.thin(patch, clump.getAttribute("position").count, object.standing, object.id)
   const mesh = addPart(group, patch, [0.26, 0.28, 0.22], 0)
   // Casts, as a plant does. It was once left out for its cost — a field is tens of thousands of
   // plants drawn a second time into the shadow map — on the argument that nobody would see it; a
@@ -1092,6 +1093,20 @@ export class DecorSystem {
   /** The sub-group named above, or the group itself for anything built before it existed. */
   static bodyOf(group: Object3D): Object3D {
     return group.getObjectByName(DecorSystem.BODY_NAME) ?? group
+  }
+
+  /** Leaves only `share` of the copies repeatOnGrid made, each of `vertices` vertices: the others are no longer drawn. The same ones for a same seed. */
+  static thin(grid: BufferGeometry, vertices: number, share: number, seed: string): void {
+    let state = 2166136261
+    for (let i = 0; i < seed.length; i++) state = Math.imul(state ^ seed.charCodeAt(i), 16777619)
+    const kept = Array.from({ length: grid.getAttribute("position").count / vertices }, () => {
+      state = state + 0x6d2b79f5 | 0
+      let mixed = Math.imul(state ^ state >>> 15, 1 | state)
+      mixed = mixed + Math.imul(mixed ^ mixed >>> 7, 61 | mixed) ^ mixed
+      return ((mixed ^ mixed >>> 14) >>> 0) / 4294967296 < share
+    })
+    const index = grid.getIndex()!
+    grid.setIndex(new Uint32BufferAttribute(Uint32Array.from(index.array).filter((_, i) => kept[Math.floor(index.array[i] / vertices)]), 1))
   }
 
   /**
@@ -2126,7 +2141,7 @@ for (int i = 0; i < ${count}; i++) {
           : object.kind === "wall"
             ? DryStoneWall.build(object)
           : object.kind === "crop"
-            ? buildCrop()
+            ? buildCrop(object)
             : object.kind === "terrace"
               ? buildTerrace()
             : object.kind === "mound"

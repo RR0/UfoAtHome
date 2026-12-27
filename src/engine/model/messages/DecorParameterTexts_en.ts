@@ -171,5 +171,7 @@ export const decorParameterTexts_en = {
   fromSurveyedRoad: "After the surveyed road",
   fromSurveyedRoadHint: "Takes the line, surface, width and name of a road the survey reports round the place, nearest first. The survey is of its own day: correct the line if the road ran otherwise then. The survey no longer draws it faint: it is this road now.",
   drawnByHand: "None (drawn by hand)",
-  unnamedRoad: "Unnamed road"
+  unnamedRoad: "Unnamed road",
+  standingPlants: "Plants standing",
+  standingPlantsHint: "The share of the plants that stand, from 0 to 1: a young, thinned or failing field has gaps along its rows. Empty: all of them."
 } satisfies DecorParameterTexts

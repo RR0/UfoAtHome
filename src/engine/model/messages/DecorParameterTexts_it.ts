@@ -171,5 +171,7 @@ export const decorParameterTexts_it = {
   fromSurveyedRoad: "Secondo la strada rilevata",
   fromSurveyedRoadHint: "Riprende il tracciato, il fondo, la larghezza e il nome di una strada che il rilievo dà intorno al luogo, la più vicina per prima. Il rilievo è del suo giorno: correggete il tracciato se la strada passava altrimenti all'epoca. Il rilievo non la disegna più chiara: ora è questa strada.",
   drawnByHand: "Nessuna (disegnata a mano)",
-  unnamedRoad: "Strada senza nome"
+  unnamedRoad: "Strada senza nome",
+  standingPlants: "Piante presenti",
+  standingPlantsHint: "La parte delle piante presenti, da 0 a 1: un campo giovane, diradato o deperito ha dei vuoti nei filari. Vuoto: tutte."
 } satisfies DecorParameterTexts

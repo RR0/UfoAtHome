@@ -72,11 +72,17 @@ export class DecorParameterSets {
     if (object.kind === "bridge") parameters.push(...DecorParameterSets.bridge())
     if (object.kind === "wire") parameters.push(...DecorParameterSets.wire())
     if (object.kind === "lamp") parameters.push(...DecorParameterSets.lamp())
+    if (object.kind === "crop") parameters.push(...DecorParameterSets.crop())
     if (object.kind === "road") parameters.push(...DecorParameterSets.road(choices.surveyedRoads))
     // What the model publishes is written under `modelParameters`, so that no key of its can be taken for one of the object's own.
     if (published?.parameters) parameters.push(...published.parameters.map(spec => ({ ...spec, key: `modelParameters.${spec.key}` })))
     if (parameters.length === 0) return undefined
     return { kind: `decor-${object.kind}`, title: "properties", parameters }
+  }
+
+  /** How much of a field stands. */
+  private static crop(): NumberParameter[] {
+    return [{ type: "number", key: "standing", min: 0, max: 1, step: 0.05, effective: () => 1, label: "standingPlants", hint: "standingPlantsHint" }]
   }
 
   /** The floors of a building. */

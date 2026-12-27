@@ -171,5 +171,7 @@ export const decorParameterTexts_es = {
   fromSurveyedRoad: "Según la carretera relevada",
   fromSurveyedRoadHint: "Toma el trazado, el firme, el ancho y el nombre de una carretera que el levantamiento da alrededor del lugar, la más cercana primero. El levantamiento es de su día: corrija el trazado si la carretera pasaba de otro modo entonces. El levantamiento ya no la dibuja pálida: ahora es esta carretera.",
   drawnByHand: "Ninguna (dibujada a mano)",
-  unnamedRoad: "Carretera sin nombre"
+  unnamedRoad: "Carretera sin nombre",
+  standingPlants: "Plantas presentes",
+  standingPlantsHint: "La parte de las plantas presentes, de 0 a 1: un campo joven, aclarado o deteriorado tiene huecos en sus hileras. Vacío: todas."
 } satisfies DecorParameterTexts

@@ -820,6 +820,7 @@
   "The roads the account's own plan draws, in their older form: read into the decor as objects of the kind \"road\" (see DecorRoads), which is where they are written now.": "Las carreteras que dibuja el plano del relato, en su forma antigua: leídas en el decorado como objetos del tipo \"road\" (ver DecorRoads), donde ahora se escriben.",
   "Kind \"road\": its centre line, in metres east and north of the observer's place at t=0, when it bends.": "Para el tipo \"road\": su eje, en metros al este y al norte del lugar del testigo en t=0, cuando gira.",
   "Kind \"road\": what it is built of, which decides how it is drawn.": "Para el tipo \"road\": su firme, que decide cómo se dibuja.",
+  "Kind \"crop\": the share of its plants that stand, from 0 to 1: a young, thinned or failing field has gaps along its rows.": "Para el tipo \"crop\": la parte de sus plantas presentes, de 0 a 1: un campo joven, aclarado o deteriorado tiene huecos en sus hileras.",
   "Where this object comes from, when a document says so: the plan, the report it was read off.": "De dónde viene este objeto, cuando un documento lo dice: el plano, el informe del que se tomó.",
   "The traffic along it: a road's, or any line's.": "El tráfico que la recorre: el de una carretera, o de cualquier línea.",
   "Its sound power, dB(A), when it is said directly: a generator, a pump, a crowd.": "Su potencia sonora, en dB(A), cuando se dice directamente: un generador, una bomba, una multitud.",

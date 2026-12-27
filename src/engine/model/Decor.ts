@@ -809,6 +809,11 @@ export interface DecorObject {
   /** Kind "road": what it is built of, which decides how it is drawn. Absent: paved. */
   surface?: DecorRoadSurface
   /**
+   * Kind "crop": the share of its plants that stand, from 0 to 1: a young, thinned or failing field has gaps along its rows. Absent: all of them.
+   * Which ones are missing follows from the object's id, so that a field is the same at every play.
+   */
+  standing?: number
+  /**
    * Kind "road": the way of a survey of roads it was taken from (see RoadWay.id), when the author adopted one rather than drew it: the survey's
    * network, drawn faint as of its own day, then no longer draws that way, which is this road now, the author's to correct and to give a traffic.
    */

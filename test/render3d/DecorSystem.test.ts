@@ -1012,3 +1012,20 @@ describe("DecorSystem, a vehicle's tell-tales", () => {
     for (const x of right.arrows) expect(Math.abs(x - right.eye.x)).toBeLessThan(0.15)
   })
 })
+
+describe("a field with gaps along its rows", () => {
+  const plants = (standing?: number, id = "field") => {
+    const mesh = parts(DecorSystem.build({ id, kind: "crop", eastM: 0, northM: 0, headingDeg: 0, standing }, false))[0] as Mesh
+    const each = mesh.userData.cropVerticesPerClump as number
+    return new Set(Array.from(mesh.geometry.getIndex()!.array, vertex => Math.floor(vertex / each)))
+  }
+
+  it("draws the share of its plants that stands, the same ones at every play", () => {
+    expect(plants().size).toBe(272)
+    expect(plants(1).size).toBe(272)
+    expect(plants(0).size).toBe(0)
+    expect(plants(0.4).size / 272).toBeCloseTo(0.4, 1)
+    expect(plants(0.4)).toEqual(plants(0.4))
+    expect(plants(0.4, "other")).not.toEqual(plants(0.4))
+  })
+})

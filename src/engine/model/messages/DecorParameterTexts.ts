@@ -180,6 +180,8 @@ export interface DecorParameterTexts {
   fromSurveyedRoadHint: string
   drawnByHand: string
   unnamedRoad: string
+  standingPlants: string
+  standingPlantsHint: string
 }
 
 export const DECOR_PARAMETER_TEXTS = Messages.catalog<DecorParameterTexts>({
