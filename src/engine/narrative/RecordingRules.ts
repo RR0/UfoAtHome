@@ -143,7 +143,8 @@ export class RecordingRules {
    small swing past and back that ends a human look, so state no extra keyframe for them. An observer who follows a moving phenomenon looks 0.15 to 0.2 s behind it, so keep
    the gaze on the same path, sampled as densely, or it leaves the field. An observer in a car who looks where they are going
    states the heading of the road: the player turns the look into each bend a little before the car. When the car itself swings
-   (a skid), the vehicle's \`track\` turns, not the gaze, which stays where the driver wants to go. A recording made to show something (a sky test, a
+   (a skid), its driver swings with it: give the vehicle's \`track\` and the look the same headings at the same instants, or the cabin turns
+   round a head that seems to move by itself. A recording made to show something (a sky test, a
    demonstration) and not to replay an account never holds still: from one keyframe to the next the look keeps moving, a slow pan
    along what is shown, a drift up or down, a few steps, and no stretch of more than about 3 s is the same view (a still view is a
    photograph, not a replay); an observer's own account keeps the stillness it states. \`instrument\` is "eye" unless a camera was used.`
