@@ -72,6 +72,22 @@ describe("the maps a recording brings", () => {
     expect(told).toHaveBeenCalledWith("recording:plan")
   })
 
+  it("says nothing of a picture that comes once the player has left the page, and shows it if it is put back", async () => {
+    let refuse = (): void => {}
+    const read = vi.spyOn(ObserverMapPictures as unknown as { read: () => Promise<never> }, "read").mockImplementation(() => new Promise((_, reject) => { refuse = () => reject(new TypeError("offline")) }))
+    const element = await mount({ images: [{ id: "sketch", src: "https://x.example/sketch.png", ...CENTER, widthM: 40 }] })
+    await vi.waitFor(() => expect(read).toHaveBeenCalled())
+    const settled = vi.fn()
+    element.addEventListener("mappicturesettled", settled)
+    element.remove()
+    refuse()
+    await vi.waitFor(() => expect(element.mapPictureFailure("https://x.example/sketch.png")).toBeDefined())
+    await new Promise(resolve => setTimeout(resolve))
+    expect(settled).not.toHaveBeenCalled()
+    document.body.append(element)
+    expect(settled).toHaveBeenCalledOnce()
+  })
+
   describe("a picture placed by hand", () => {
     const image: ObserverMapImage = { id: "sketch", src: "sketch.png", ...CENTER, widthM: 40 }
 

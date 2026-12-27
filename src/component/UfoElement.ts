@@ -1113,6 +1113,7 @@ export class UfoElement extends HTMLElement {
     // an element being constructed has none yet — it fell back to the browser's languages, so the
     // phenomenon inside a Spanish page's editor spoke the browser's French.
     this.ready = this.loadLocaleMessages()
+    if (this.mapPicturesWaiting) this.showMapPictures()
     const src = this.getAttribute("src")
     if (src) {
       void this.loadFromSrc(src)
@@ -3545,9 +3546,17 @@ export class UfoElement extends HTMLElement {
   addressOf: (src: string) => string = src => src
 
   private readonly mapPictures = new ObserverMapPictures(() => {
+    // One that comes once the player has left the page has nothing to be drawn on: told when it is put back (see connectedCallback).
+    if (this.isConnected) this.showMapPictures()
+    else this.mapPicturesWaiting = true
+  })
+  private mapPicturesWaiting = false
+
+  private showMapPictures(): void {
+    this.mapPicturesWaiting = false
     this.paintObserverMap(this.currentTime)
     this.dispatchEvent(new CustomEvent("mappicturesettled"))
-  })
+  }
 
   /** Why a picture laid over the map could not be read, once it was asked for. */
   mapPictureFailure(src: string): PictureFailure | undefined {
